@@ -1,0 +1,21 @@
+// Item: std.math.max
+// Category: places
+// About: math.max is called in a module constant, which a function reads.
+// Spec: 14.5, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant
+// expect output: 12 40
+
+use std.math
+
+const smallest_order = math.max(5, 12)
+
+fn order_size(asked: Int) -> Int {
+    math.max(asked, smallest_order)
+}
+
+fn main() {
+    print(order_size(3), order_size(40))
+}

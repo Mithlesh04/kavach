@@ -1,0 +1,23 @@
+schema = 1
+item = "text-builder.remove"
+category = "edges"
+about = "{says}"
+spec = "2.18"
+since = "1.0.0"
+source = "ai"
+uses = "text-builder.to_string"
+template = '''
+fn main() {
+    let b = TextBuilder({start})
+    b.remove({from}, {to})
+    print("[" + b.to_string() + "]")
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "start", "from", "to", "out", "says"]
+rows = [
+  ["empty-range", '"chai"',   "1", "1",  "[chai]", "An empty range takes nothing out."],
+  ["past-end",    '"chai"',   "2", "99", "[ch]",   "An end past the text is clamped to its end."],
+  ["all",         '"chai"',   "0", "4",  "[]",     "Removing every character leaves the builder empty."],
+  ["devanagari",  '"नमस्ते"', "2", "6",  "[नम]",   "Positions count characters, not bytes."],
+]

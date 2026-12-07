@@ -1,0 +1,13 @@
+// Item: int.abs
+// Category: basic
+// About: abs gives how far a negative balance is from zero.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 250
+
+fn main() {
+    const balance = -250
+    print(balance.abs())
+}

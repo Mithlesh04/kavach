@@ -1,0 +1,31 @@
+// Item: std.grpc.serve
+// Category: edges
+// About: One server answers every method; the handler tells them apart by call.method.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.call, std.grpc.read, std.grpc.reply, std.net.listen
+// Needs: net
+// expect output: 6 4
+
+use std.grpc
+use std.net
+
+pub type Count {
+    n: Int
+}
+
+fn counts(call: GrpcCall) -> GrpcReply {
+    const c = grpc.read<Count>(call) catch _ => Count(n: 0)
+    grpc.reply(Count(n: if call.method == "/game.Count/Up" { c.n + 1 } else { c.n - 1 }))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, counts)
+    const target = `http://{listener.address()}`
+    const up = try grpc.call<Count, Count>(target, "/game.Count/Up", Count(n: 5))
+    const down = try grpc.call<Count, Count>(target, "/game.Count/Down", Count(n: 5))
+    print(`{up.n} {down.n}`)
+}

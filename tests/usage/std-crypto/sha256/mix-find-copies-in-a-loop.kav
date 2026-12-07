@@ -1,0 +1,24 @@
+// Item: std.crypto.sha256
+// Category: mix
+// About: In a for loop, files whose digest is already in a list are reported as copies.
+// Spec: 14.19, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.contains, list.push
+// expect output: b.txt is a copy
+
+use std.crypto
+
+fn main() {
+    const files = [("a.txt", "logo"), ("b.txt", "logo"), ("c.txt", "icon")]
+    let seen: [Bytes] = []
+    for (name, body) in files {
+        const digest: Bytes = crypto.sha256(body.bytes())
+        if seen.contains(digest) {
+            print(`{name} is a copy`)
+        } else {
+            seen.push(digest)
+        }
+    }
+}

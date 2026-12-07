@@ -1,0 +1,36 @@
+// Item: kavach-cli.fix
+// Category: forms
+// About: kavach fix takes out an else if that an earlier condition already covers.
+// Spec: 12.7, 4.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if, never-runs
+// Stages: check, fix
+// Fix:
+//     fn shipping(total: Int) -> String {
+//         if total > 100 {
+//             "free shipping"
+//         } else {
+//             "paid shipping"
+//         }
+//     }
+//
+//     fn main() {
+//         print(shipping(5000))
+//     }
+// expect warning
+
+fn shipping(total: Int) -> String {
+    if total > 100 {
+        "free shipping"
+    } else if total > 1000 {           // warning: check
+        "free gift"
+    } else {
+        "paid shipping"
+    }
+}
+
+fn main() {
+    print(shipping(5000))
+}

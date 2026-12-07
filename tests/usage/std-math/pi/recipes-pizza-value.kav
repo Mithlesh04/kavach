@@ -1,0 +1,22 @@
+// Item: std.math.pi
+// Category: recipes
+// About: Which of two pizzas costs less for each square centimetre.
+// Spec: 14.5, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// expect output: large
+
+use std.math
+
+fn per_area(price: Float, diameter: Float) -> Float {
+    const radius = diameter / 2.0
+    price / (math.pi * radius * radius)
+}
+
+fn main() {
+    const small = per_area(8.0, 25.0)
+    const large = per_area(14.0, 35.0)
+    print(if large < small { "large" } else { "small" })
+}

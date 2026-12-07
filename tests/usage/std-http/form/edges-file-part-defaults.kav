@@ -1,0 +1,28 @@
+// Item: std.http.form
+// Category: edges
+// About: A plain field has no file name; a file part without its own type is text/plain.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.Form.next, std.http.FormPart.read
+// expect output: note none text/plain 2
+// expect output: upload a.txt text/plain 5
+
+use std.http
+
+fn main() ! HttpError {
+    const crlf = `\u{D}\n`
+    const body = `--B{crlf}content-disposition: form-data; name="note"{crlf}{crlf}hi{crlf}` +
+        `--B{crlf}content-disposition: form-data; name="upload"; filename="a.txt"{crlf}{crlf}hello{crlf}--B--{crlf}`
+    const kind = Header(name: "content-type", value: "multipart/form-data; boundary=B")
+    const form = try http.form(Request(method: "POST", path: "/", headers: [kind], body: body.bytes()))
+    while true {
+        const part = (try form.next()) ?? break
+        let size = 0
+        while true {
+            size += ((try part.read()) ?? break).len()
+        }
+        print(`{part.name} {part.filename ?? "none"} {part.content_type} {size}`)
+    }
+}

@@ -1,0 +1,16 @@
+// Item: std.system.gpus
+// Category: inputs
+// About: KAVACH_FAKE_GPUS gives system.gpus() a list of its own, ranked as real GPUs are: the discrete one first.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.join
+// Env: KAVACH_FAKE_GPUS=UHD770:0x8086:integrated:dx12;RX7900:0x1002:discrete:vulkan
+// expect output: RX7900 vulkan, UHD770 dx12
+
+use std.system
+
+fn main() {
+    print(system.gpus().map(g => `{g.name} {g.backend}`).join(", "))
+}

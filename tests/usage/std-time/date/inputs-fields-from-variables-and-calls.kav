@@ -1,0 +1,22 @@
+// Item: std.time.Date
+// Category: inputs
+// About: A Date's fields may come from a variable, an expression and a function's result.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2026-11-04
+// expect output: 2026 11 4
+
+use std.time
+
+fn next_month(month: Int) -> Int {
+    month % 12 + 1
+}
+
+fn main() {
+    const year = 2026
+    const due = time.Date(year: year, month: next_month(10), day: 2 + 2)
+    print(due.iso())
+    print(`{due.year} {due.month} {due.day}`)
+}

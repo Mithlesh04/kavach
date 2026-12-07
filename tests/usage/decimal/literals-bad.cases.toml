@@ -1,0 +1,21 @@
+schema = 1
+item = "decimal"
+category = "literals"
+about = "{code} is not a valid {type}, so it is a compile error."
+spec = "2.1, 1.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const amount: {type} = {code}       // error: type-mismatch
+    print(amount)
+}
+'''
+expect_compile_error = true
+columns = ["case", "type", "code"]
+rows = [
+  ["text-two-points",   "Decimal",  "Decimal(\"1.5.0\")"],
+  ["text-empty",        "Decimal",  "Decimal(\"\")"],
+  ["text-comma",        "Decimal",  "Decimal(\"1,50\")"],
+  ["infinity",          "Decimal",  "infinity"],
+]

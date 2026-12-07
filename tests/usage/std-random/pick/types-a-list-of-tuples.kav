@@ -1,0 +1,15 @@
+// Item: std.random.pick
+// Category: types
+// About: random.pick of a list of tuples gives an optional tuple, read through ?.
+// Spec: 14.15, 2.3, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 20
+
+use std.random
+
+fn main() {
+    const menu = [("tea", 20), ("chai", 20), ("lassi", 20)]
+    print(random.pick(menu)?.1 ?? 0)
+}

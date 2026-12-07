@@ -1,0 +1,16 @@
+// Item: int.neg
+// Category: forms
+// About: x.neg() and -x are two ways to write the same thing.
+// Spec: 2.16, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: -40 -40
+
+fn flip(debt: Int) {
+    print(debt.neg(), -debt)
+}
+
+fn main() {
+    flip(40)
+}

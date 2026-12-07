@@ -1,0 +1,31 @@
+schema = 1
+item = "std.json.decode"
+category = "types"
+about = "decode<{type}> reads {text} as {shown}."
+spec = "2.12, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.json
+
+fn main() ! JsonError {
+    print(try json.decode<{type}>({text}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "type", "text", "shown"]
+rows = [
+  ['an-int',                    'Int',            '"42"',                                  '42'],
+  ['a-uint8',                   'UInt8',          '"255"',                                 '255'],
+  ['a-float-from-a-whole',      'Float',          '"1"',                                   '1.0'],
+  ['a-decimal-keeps-places',    'Decimal',        '"2.50"',                                '2.50'],
+  ['a-bigint-from-text',        'BigInt',         '`"123456789012345678901234567890"`',    '123456789012345678901234567890'],
+  ['a-bool',                    'Bool',           '"true"',                                'true'],
+  ['a-string',                  'String',         '`"chai"`',                              'chai'],
+  ['a-list',                    '[Int]',          '"[1, 2]"',                              '[1, 2]'],
+  ['a-dict',                    '{String: Int}',  '`\{"a": 1}`',                           '{"a": 1}'],
+  ['an-optional-null',          'Int?',           '"null"',                                'none'],
+  ['an-optional-value',         'Int?',           '"5"',                                   '5'],
+  ['bytes-from-base64',         'Bytes',          '`"aGk="`',                              'Bytes(6869)'],
+  ['a-json',                    'Json',           '`\{"a": [1, true]}`',                   '{"a":[1,true]}'],
+]

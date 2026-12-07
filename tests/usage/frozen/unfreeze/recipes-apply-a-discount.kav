@@ -1,0 +1,22 @@
+// Item: unfreeze
+// Category: recipes
+// About: A shop's frozen catalog is copied with unfreeze() and each price is cut by a percentage.
+// Spec: 2.20, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for
+// expect output: {"tea": 18, "cake": 54}
+
+fn discounted(prices: Frozen<{String: Int}>, percent: Int) -> {String: Int} {
+    let out = prices.unfreeze()
+    for (name, price) in prices {
+        out[name] = price - price * percent / 100
+    }
+    out
+}
+
+fn main() {
+    const catalog = {"tea": 20, "cake": 60}.freeze()
+    print(discounted(catalog, 10))
+}

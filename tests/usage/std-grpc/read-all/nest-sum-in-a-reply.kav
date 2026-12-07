@@ -1,0 +1,27 @@
+// Item: std.grpc.read_all
+// Category: nest
+// About: A handler reads every message with grpc.read_all inside the reply it builds.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.encode, std.grpc.reply, std.grpc.decode, list.map, list.sum
+// expect output: 18
+
+use std.grpc
+
+type Item {
+    qty: Int
+}
+
+fn add_up(call: GrpcCall) -> GrpcReply {
+    grpc.reply(Item(qty: (grpc.read_all<Item>(call) catch _ => []).map(i => i.qty).sum()))
+}
+
+fn main() ! GrpcError {
+    const all = [grpc.encode(Item(qty: 5)), grpc.encode(Item(qty: 6)), grpc.encode(Item(qty: 7))]
+    match add_up(GrpcCall(method: "/shop.Cart/AddUp", message: all[0], messages: all)) {
+        GrpcReply.Message(data) => print((try grpc.decode<Item>(data)).qty),
+        _ => print("not a message"),
+    }
+}

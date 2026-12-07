@@ -1,0 +1,21 @@
+// Item: kavach-cli.check
+// Category: stages
+// About: A conversion whose value is known only while running passes kavach check; kavach run panics on 300 (run/stages-value-known-while-running).
+// Spec: 2.1, 5.6, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int, std.cli.args
+// Command: kavach check
+// File: kavach.toml
+//     [package]
+//     name = "stock"
+//     version = "0.1.0"
+// expect exit: 0
+
+use std.cli
+
+fn main() ! Error {
+    const count = try Int(cli.args()[0])
+    print(Int8(count))
+}

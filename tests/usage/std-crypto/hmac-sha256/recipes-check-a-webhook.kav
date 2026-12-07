@@ -1,0 +1,23 @@
+// Item: std.crypto.hmac_sha256
+// Category: recipes
+// About: A webhook receiver accepts a body only when the HMAC sent with it matches the one made with the shared secret.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.equal
+// expect output: accepted
+// expect output: refused
+
+use std.crypto
+
+fn receive(secret: Bytes, body: String, sent: Bytes) -> String {
+    if crypto.equal(crypto.hmac_sha256(secret, body.bytes()), sent) { "accepted" } else { "refused" }
+}
+
+fn main() {
+    const secret = "Jefe".bytes()
+    const sent = crypto.hmac_sha256(secret, "what do ya want for nothing?".bytes())
+    print(receive(secret, "what do ya want for nothing?", sent))
+    print(receive(secret, "what do ya want for everything?", sent))
+}

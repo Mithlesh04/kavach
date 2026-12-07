@@ -1,0 +1,35 @@
+// Item: ptr.read_volatile
+// Category: stages
+// About: A test block that reads a register in memory of its own reaches raw memory, so kavach test runs it in native code.
+// Spec: 6.5, 11.2, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, test, assert
+// Only: native
+// Stages: check, build, release, fmt, test
+// File: kavach.toml
+//     [package]
+//     name = "device"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: true
+// expect test pass
+
+fn is_ready(status: Ptr<UInt32>) -> Bool {
+    unsafe { status.read_volatile() & 0x80 != 0 }
+}
+
+fn main() {
+    const status: Ptr<UInt32> = unsafe { alloc(1) }
+    unsafe { status.write(0, 0x80) }
+    print(is_ready(status))
+    unsafe { free(status) }
+}
+
+test "a cleared status is not ready" {
+    const status: Ptr<UInt32> = unsafe { alloc(1) }
+    assert not is_ready(status)
+    unsafe { free(status) }
+}

@@ -1,0 +1,22 @@
+// Item: std.table.Table.print
+// Category: basic
+// About: print writes a table as a grid, each column as wide as its widest cell.
+// Spec: 14.34
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: name      qty
+// expect output: pen        12
+// expect output: notebook    3
+// expect output: [2 rows × 2 columns]
+
+use std.table
+
+type Stock {
+    name: String
+    qty: Int
+}
+
+fn main() {
+    print(table.of([Stock(name: "pen", qty: 12), Stock(name: "notebook", qty: 3)]))
+}

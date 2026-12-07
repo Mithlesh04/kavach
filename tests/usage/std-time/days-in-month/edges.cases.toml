@@ -1,0 +1,23 @@
+schema = 1
+item = "std.time.days_in_month"
+category = "edges"
+about = "Month {month} of {year} has {days} days: {name}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.time
+
+fn main() {
+    print(time.days_in_month({year}, {month}))
+}
+"""
+expect_output = ["{days}"]
+columns = ["name", "year", "month", "days"]
+rows = [
+  ["january-of-year-one", "1", "1", "31"],
+  ["december-of-9999", "9999", "12", "31"],
+  ["february-of-2400", "2400", "2", "29"],
+  ["february-of-2100", "2100", "2", "28"],
+  ["a-30-day-month", "2026", "9", "30"],
+]

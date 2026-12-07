@@ -1,0 +1,25 @@
+// Item: std.log.info
+// Category: inputs
+// About: The event may be a variable or a function's result, and its text fields are quoted.
+// Spec: 14.12, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: INFO SignedIn(user: "Asha")
+// expect output: INFO SignedIn(user: "Ben")
+
+use std.log
+
+type SignedIn: LogEvent {
+    user: String
+}
+
+fn signed_in(name: String) -> SignedIn {
+    SignedIn(user: name)
+}
+
+fn main() {
+    const first = SignedIn(user: "Asha")
+    log.info(first)
+    log.info(signed_in("Ben"))
+}

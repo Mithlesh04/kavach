@@ -1,0 +1,23 @@
+// Item: std.fs.copy
+// Category: edges
+// About: fs.copy copies a file with its permissions, so a private key stays private.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.set_permissions, std.fs.info
+// Needs: files
+// Only: linux, macos
+// expect output: true
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-copy-edges"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/id.key`, "not a real key")
+    try fs.set_permissions(`{dir}/id.key`, 0o600)
+    try fs.copy(`{dir}/id.key`, `{dir}/id.key.bak`)
+    print((try fs.info(`{dir}/id.key.bak`)).permissions == 0o600)
+    try fs.remove_all(dir)
+}

@@ -1,0 +1,23 @@
+// Item: std.math.fma
+// Category: recipes
+// About: A dot product adds each pair's product with fma, one rounding per step.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 5.5
+
+use std.math
+
+fn dot(left: [Float], right: [Float]) -> Float {
+    let total = 0.0
+    for i in 0..left.len() {
+        total = math.fma(left[i], right[i], total)
+    }
+    total
+}
+
+fn main() {
+    print(dot([1.5, 2.0, -0.5], [4.0, 0.25, 2.0]))
+}

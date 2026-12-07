@@ -1,0 +1,31 @@
+schema = 1
+item = "std.fs.create_writer"
+category = "inputs"
+about = "A writer from create_writer takes {name}."
+spec = "14.3, 2.13"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.FileWriter.write, std.fs.FileWriter.write_text, std.fs.FileWriter.finish, std.fs.read_bytes"
+needs = "files"
+template = """
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-create-writer-inputs"
+    const path = dir + "/out.bin"
+    try fs.create_dir(dir)
+    const w = try fs.create_writer(path)
+    {writes}
+    print(try w.finish())
+    print(try fs.read_bytes(path))
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["{count}", "Bytes({hex})"]
+columns = ["name", "writes", "count", "hex"]
+rows = [
+  ["Bytes with write",            "try w.write(Bytes([1, 2, 3]))",                       "3", "010203"],
+  ["text with write_text",        'try w.write_text("ok")',                              "2", "6f6b"],
+  ["text, then Bytes",            "try w.write_text(\"a\")\n    try w.write(Bytes([0]))", "2", "6100"],
+  ["the bytes of a text with write", 'try w.write("hi".bytes())',                      "2", "6869"],
+]

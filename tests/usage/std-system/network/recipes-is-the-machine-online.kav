@@ -1,0 +1,25 @@
+// Item: std.system.network
+// Category: recipes
+// About: A sync tool waits until an adapter other than the loopback one is connected.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.any
+// Needs: machine
+// expect output: false
+// expect output: true
+
+use std.system
+
+fn online(adapters: [Adapter]) -> Bool {
+    adapters.any(a => a.connected and a.kind != AdapterKind.Loopback)
+}
+
+fn main() {
+    const lo = Adapter(name: "lo", description: "Loopback", kind: AdapterKind.Loopback, connected: true, mbps: 0, addresses: ["127.0.0.1"])
+    const wired = Adapter(name: "eth0", description: "Wired", kind: AdapterKind.Ethernet, connected: true, mbps: 1000, addresses: ["192.0.2.10"])
+    print(online([lo]))
+    print(online([lo, wired]))
+    const _now = online(system.network())
+}

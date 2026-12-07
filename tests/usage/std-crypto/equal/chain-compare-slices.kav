@@ -1,0 +1,17 @@
+// Item: std.crypto.equal
+// Category: chain
+// About: Slices of two digests feed crypto.equal: the first 16 bytes of one digest equal themselves.
+// Spec: 14.19, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.sha256
+// expect output: true false
+
+use std.crypto
+
+fn main() {
+    const a = crypto.sha256("a".bytes())
+    const b = crypto.sha256("b".bytes())
+    print(`{crypto.equal(a[0:16], a[:16])} {crypto.equal(a[0:16], b[0:16])}`)
+}

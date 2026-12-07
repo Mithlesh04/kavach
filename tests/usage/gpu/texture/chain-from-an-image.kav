@@ -1,0 +1,19 @@
+// Item: std.gpu.texture
+// Category: chain
+// About: An image's width, height and pixels are what `gpu.texture` takes.
+// Spec: 14.24, 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.image.new
+// Needs: gpu
+// expect output: 1 x 2
+
+use std.gpu
+use std.image
+
+fn main() ! GpuError uses Window, Console {
+    const img = image.new(1, 2, [0, 0, 0, 255, 255, 255, 255, 255])
+    const tex = try gpu.texture(img.width, img.height, img.pixels)
+    print(`{tex.width} x {tex.height}`)
+}

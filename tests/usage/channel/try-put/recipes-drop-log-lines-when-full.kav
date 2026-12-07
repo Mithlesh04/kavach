@@ -1,0 +1,26 @@
+// Item: sender.try_put
+// Category: recipes
+// About: Log lines go into a small queue with try_put, and the ones that don't fit are counted as dropped instead of waiting.
+// Spec: 9.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, sender.close
+// expect output: start
+// expect output: load
+// expect output: 2 dropped
+
+fn main() {
+    const (log, lines) = Channel<String>(capacity: 2)
+    let dropped = 0
+    for event in ["start", "load", "save", "stop"] {
+        if not log.try_put(event) {
+            dropped += 1
+        }
+    }
+    log.close()
+    for line in lines {
+        print(line)
+    }
+    print(`{dropped} dropped`)
+}

@@ -1,0 +1,31 @@
+schema = 1
+item = "std.math.gamma"
+category = "edges"
+about = "gamma of the {type} {value}: {show} is {shown}."
+spec = "14.5, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn spread(value: {type}) {
+    const result = math.gamma(value)
+    print({show})
+}
+
+fn main() {
+    spread({value})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "show", "shown"]
+rows = [
+  ["one",                "Float",    "1.0",     "result.near(1.0)",     "true"],
+  ["two",                "Float",    "2.0",     "result.near(1.0)",     "true"],
+  ["minus-one",          "Float",    "-1.0",    "result.is_nan()",      "true"],
+  ["minus-ten",          "Float",    "-10.0",   "result.is_nan()",      "true"],
+  ["far-past",           "Float",    "1000.0",  "result",               "inf"],
+  ["Float32-zero",       "Float32",  "0.0",     "result",               "inf"],
+  ["Float32-minus-zero", "Float32",  "-0.0",    "result",               "-inf"],
+  ["Float32-four",       "Float32",  "4.0",     "result.near(6.0)",     "true"],
+]

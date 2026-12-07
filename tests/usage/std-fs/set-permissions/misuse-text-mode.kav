@@ -1,0 +1,16 @@
+// Item: std.fs.set_permissions
+// Category: misuse
+// About: The mode is a number written in octal, not text like "rwxr-xr-x".
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     try fs.set_permissions("usage-fs-set-permissions-misuse.sh", 0o755)
+// expect compile error
+
+use std.fs
+
+fn main() ! FsError {
+    try fs.set_permissions("usage-fs-set-permissions-misuse.sh", "rwxr-xr-x")     // error: type-mismatch
+}

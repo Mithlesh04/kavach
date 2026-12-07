@@ -1,0 +1,17 @@
+// Item: string.remove_suffix
+// Category: recipes
+// About: Turn a Markdown file name into a page title.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.replace, string.capitalize
+// expect output: Getting started
+
+fn title_of(file: String) -> String {
+    file.remove_suffix(".md").replace("-", " ").capitalize()
+}
+
+fn main() {
+    print(title_of("getting-started.md"))
+}

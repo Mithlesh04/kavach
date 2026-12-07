@@ -1,0 +1,15 @@
+// Item: anonymous-record
+// Category: misuse
+// About: Reading a field an anonymous record doesn't have is refused, as for a declared record.
+// Spec: 2.14, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(size.h)
+// expect compile error
+
+fn main() {
+    const size = (w: 2, h: 3)
+    print(size.height)          // error: no-field
+}

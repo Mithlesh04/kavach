@@ -1,0 +1,19 @@
+// Item: string.last_index_of
+// Category: nest
+// About: last_index_of and index_of are compared to tell whether a part appears once.
+// Spec: 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.index_of
+// expect output: true
+// expect output: false
+
+fn once(text: String, part: String) -> Bool {
+    text.index_of(part) == text.last_index_of(part)
+}
+
+fn main() {
+    print(once("a.b", "."))
+    print(once("a.b.c", "."))
+}

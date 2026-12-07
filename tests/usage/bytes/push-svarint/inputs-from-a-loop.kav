@@ -1,0 +1,19 @@
+// Item: bytes.push_svarint
+// Category: inputs
+// About: push_svarint takes the differences between readings worked out in a loop.
+// Spec: 2.13, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Bytes(0a7b05)
+
+fn main() {
+    const readings = [10, 5, 10]
+    let out = Bytes([])
+    let last = 0
+    for r in readings {
+        out.push_svarint(r - last)
+        last = r
+    }
+    print(out)
+}

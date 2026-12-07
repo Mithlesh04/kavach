@@ -1,0 +1,19 @@
+// Item: agent
+// Category: basic
+// About: An agent's handler becomes a method of the running agent that `start` gives, and a send can fail, so it takes `try`.
+// Spec: 8.3, 8.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 5
+
+agent Counter {
+    on add(a: Int, b: Int) -> Int {
+        a + b
+    }
+}
+
+fn main() ! Error {
+    const bot = Counter.start()
+    print(try bot.add(2, 3))
+}

@@ -1,0 +1,14 @@
+// Item: list.group_by
+// Category: chain
+// About: The keys of group_by's dict come in the order each was first seen.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.keys
+// expect output: [3, 4]
+
+fn main() {
+    const words = ["tea", "milk", "toy", "salt"]
+    print(words.group_by(w => w.len()).keys())
+}

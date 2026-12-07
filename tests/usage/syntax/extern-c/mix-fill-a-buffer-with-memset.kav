@@ -1,0 +1,31 @@
+// Item: extern c
+// Category: mix
+// About: C's memset fills memory that Kavach allocated, given as a Ptr, and its result is thrown away on purpose.
+// Spec: 10.7, 6.4, 3.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 7
+// expect output: 0
+
+extern c "c" {
+    fn memset(p: Ptr<UInt8>, value: Int32, n: UInt64) -> Ptr<UInt8>
+}
+
+fn main() {
+    unsafe {
+        const buffer: Ptr<UInt8> = alloc(5)
+        const _ = memset(buffer, 7, 4)
+        print(buffer[3])
+        print(buffer[4])
+        free(buffer)
+    }
+}

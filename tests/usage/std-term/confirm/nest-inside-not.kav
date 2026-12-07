@@ -1,0 +1,15 @@
+// Item: std.term.confirm
+// Category: nest
+// About: The answer of term.confirm can be used inside another expression, here not.
+// Spec: 14.13, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Skip the tests? [y/N] true
+
+use std.term
+
+fn main() {
+    const run_tests = not term.confirm("Skip the tests?", default: false)
+    print(run_tests)
+}

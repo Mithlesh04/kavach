@@ -1,0 +1,14 @@
+// Item: json.list
+// Category: chain
+// About: The items list() gives are filtered and mapped to text.
+// Spec: 2.12, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.map, list.join
+// expect output: a,c
+
+fn main() {
+    const doc: Json = ["a", 1, "c", none]
+    print((doc.list() ?? []).filter(j => j.text() != none).map(j => j.text() ?? "").join(","))
+}

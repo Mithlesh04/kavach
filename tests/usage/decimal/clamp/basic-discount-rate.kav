@@ -1,0 +1,13 @@
+// Item: decimal.clamp
+// Category: basic
+// About: clamp keeps a discount rate from 0 to 0.30.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0.30
+
+fn main() {
+    const rate: Decimal = 0.45
+    print(rate.clamp(0, 0.30))
+}

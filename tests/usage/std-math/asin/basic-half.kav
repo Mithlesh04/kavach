@@ -1,0 +1,15 @@
+// Item: std.math.asin
+// Category: basic
+// About: The angle whose sine is 0.5 is near pi / 6.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(math.asin(0.5).near(math.pi / 6.0))
+}

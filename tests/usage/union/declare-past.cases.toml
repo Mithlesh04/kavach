@@ -1,0 +1,24 @@
+schema = 1
+item = "union"
+category = "declare"
+about = "{make} does not fit a {ty}: {name}."
+spec = "2.6, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+{decl}
+
+fn main() {
+    const value: {ty} = {make}      // error: {code}
+    print(value)
+}
+'''
+expect_compile_error = true
+columns = ["name", "decl", "ty", "make", "code"]
+rows = [
+  ["bare-variant",          "type Status = Pending | Paid",                  "Status",         "Paid",                          "variant"],
+  ["field-of-another-type", "type Shape = Circle(radius: Int) | Dot",        "Shape",          "Shape.Circle(radius: \"2\")",   "type-mismatch"],
+  ["not-a-member",          "type Item = String | Int",                      "Item",           "true",                          "type-mismatch"],
+  ["list-of-a-member",      "type Item = String | Int",                      "[Item]",         "[true]",                        "type-mismatch"],
+  ["other-union",           "type Status = Pending | Paid\ntype Mode = Pending | Off", "Status", "Mode.Pending",          "type-mismatch"],
+]

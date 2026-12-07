@@ -1,0 +1,16 @@
+// Item: std.net.free_port
+// Category: nest
+// About: The port net.free_port gives is free when asked about at once.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.is_free
+// Needs: net
+// expect output: true
+
+use std.net
+
+fn main() ! Error {
+    print(net.is_free(try net.free_port()))
+}

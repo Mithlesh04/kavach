@@ -1,0 +1,12 @@
+// Item: string.slice
+// Category: basic
+// About: s[start:end] gives the characters from start up to, not including, end.
+// Spec: 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: mas
+
+fn main() {
+    print("masala"[0:3])
+}

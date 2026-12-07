@@ -1,0 +1,37 @@
+schema = 1
+item = "kavach-cli.run"
+category = "forms"
+about = "kavach run {flags} gives the program SHOP_PORT {shown}, though .env beside kavach.toml says 8080."
+spec = "10.5, 10.13"
+since = "1.0.0"
+source = "ai"
+uses = "env, reveal"
+command = "kavach run {flags}"
+template = '''
+fn main() {
+    const port = reveal(env("SHOP_PORT") catch "unset")
+    print(`listening on {{port}}`)
+}
+'''
+expect_output = ["listening on {shown}"]
+columns = ["name", "flags", "shown"]
+rows = [
+  ["env",                "--env SHOP_PORT=9000",                       "9000"],
+  ["env-file",           "--env-file .env.test",                       "7000"],
+  ["no-env-file",        "--no-env-file",                              "unset"],
+  ["env-beats-env-file", "--env-file .env.test --env SHOP_PORT=9000",  "9000"],
+  ["no-flag",            "",                                           "8080"],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "shop"
+version = "0.1.0"
+'''
+".env" = '''
+SHOP_PORT=8080
+'''
+".env.test" = '''
+SHOP_PORT=7000
+'''

@@ -1,0 +1,16 @@
+// Item: int.bit_or
+// Category: misuse
+// About: bit_or takes the receiver's own type, so a UInt8 and a UInt16 are refused.
+// Spec: 2.16, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(UInt16(low).bit_or(high))
+// expect compile error
+
+fn main() {
+    const low: UInt8 = 0x0f
+    const high: UInt16 = 0xf000
+    print(low.bit_or(high))       // error: type-mismatch
+}

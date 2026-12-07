@@ -1,0 +1,25 @@
+// Item: catch
+// Category: misuse
+// About: A catch's value must have the type of the call's value.
+// Spec: 5.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail
+// Fix:
+//     const age = parse_age(200) catch 0
+// expect compile error
+
+type AgeError = TooLarge(value: Int)
+
+fn parse_age(n: Int) -> Int ! AgeError {
+    if n > 150 {
+        fail AgeError.TooLarge(value: n)
+    }
+    n
+}
+
+fn main() {
+    const age = parse_age(200) catch "none"     // error: type-mismatch
+    print(age)
+}

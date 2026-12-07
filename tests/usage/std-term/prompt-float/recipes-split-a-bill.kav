@@ -1,0 +1,17 @@
+// Item: std.term.prompt_float
+// Category: recipes
+// About: A script splits a bill typed at the prompt between three people.
+// Spec: 14.13, 14.6, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Stdin:
+//     90
+// expect output: Bill? Each pays 30.0
+
+use std.term
+
+fn main() {
+    const bill = term.prompt_float("Bill?") ?? 0.0
+    print(`Each pays {bill / 3.0}`)
+}

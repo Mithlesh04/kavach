@@ -1,0 +1,15 @@
+// Item: decimal.round_even
+// Category: chain
+// About: 0.5 to 0 places goes to the even 0, and max then lifts it to 1.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: decimal.max
+// expect output: 1
+
+fn main() {
+    const units: Decimal = 0.5
+    const least: Decimal = 1
+    print(units.round_even(0).max(least))
+}

@@ -1,0 +1,15 @@
+// Item: std.regex.Regex.replace
+// Category: nest
+// About: replace is called inside a template.
+// Spec: 14.8, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [x-ray]
+
+use std.regex
+
+fn main() ! Error {
+    const space = try regex.new("\s+")
+    print(`[{space.replace("x   ray", "-")}]`)
+}

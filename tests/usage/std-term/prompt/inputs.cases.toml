@@ -1,0 +1,22 @@
+schema = 1
+item = "std.term.prompt"
+category = "inputs"
+about = "term.prompt takes its question as {how} and prints it, then a space, before reading."
+spec = "14.13"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.term
+
+fn main() {
+    const topic = "City"
+    print(term.prompt({question}) ?? "none given")
+}
+"""
+expect_output = ["{shown} none given"]
+columns = ["how", "question", "shown"]
+rows = [
+  ["variable",   'topic',               "City"],
+  ["expression", 'topic + "?"',         "City?"],
+  ["method",     'topic.lower() + ":"', "city:"],
+]

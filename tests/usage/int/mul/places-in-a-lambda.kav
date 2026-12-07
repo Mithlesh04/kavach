@@ -1,0 +1,14 @@
+// Item: int.mul
+// Category: places
+// About: mul is called inside a lambda given to map, squaring each side.
+// Spec: 2.16, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [9, 25]
+
+fn main() {
+    const sides = [3, 5]
+    print(sides.map(n => n.mul(n)))
+}

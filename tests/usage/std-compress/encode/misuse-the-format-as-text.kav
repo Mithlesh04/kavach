@@ -1,0 +1,17 @@
+// Item: std.compress.encode
+// Category: misuse
+// About: The format is a Format value, not its name; a name from a header goes through from_name.
+// Spec: 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const packed = compress.encode("abc".bytes(), Format.Gzip)
+// expect compile error
+
+use std.compress
+
+fn main() {
+    const packed = compress.encode("abc".bytes(), "gzip")     // error: type-mismatch
+    print(packed.len())
+}

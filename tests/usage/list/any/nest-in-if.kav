@@ -1,0 +1,18 @@
+// Item: list.any
+// Category: nest
+// About: any in an if condition decides which message to print.
+// Spec: 2.2, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// expect output: check the fridge
+
+fn main() {
+    const temperatures = [3.5, 4.0, 9.5]
+    if temperatures.any(t => t > 8.0) {
+        print("check the fridge")
+    } else {
+        print("all cold")
+    }
+}

@@ -1,0 +1,25 @@
+// Item: kavach-toml.build.release
+// Category: basic
+// About: [build.release] is accepted though it isn't read yet, so the program runs as without it.
+// Spec: 10.11, 7.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "bank"
+//     version = "0.1.0"
+//
+//     [build.release]
+//     contracts = "public"
+// expect output: 70
+
+fn withdraw(balance: Int, amount: Int) -> Int
+    require amount > 0
+{
+    balance - amount
+}
+
+fn main() {
+    print(withdraw(100, 30))
+}

@@ -1,0 +1,13 @@
+// Item: list.len
+// Category: nest
+// About: len inside an index reads the last item by its position.
+// Spec: 2.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Mei
+
+fn main() {
+    const names = ["Asha", "Ravi", "Mei"]
+    print(names[names.len() - 1])
+}

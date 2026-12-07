@@ -1,0 +1,23 @@
+schema = 1
+item = "ring.is_full"
+category = "edges"
+about = "A Ring<Int, max: {max}> made from {first} is full: {shown}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const recent = Ring<Int, max: {max}>({first})
+    print(recent.is_full())
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "max", "first", "shown"]
+rows = [
+  ["empty",           "2",   "[]",           "false"],
+  ["one-short",       "3",   "[1, 2]",       "false"],
+  ["exactly-full",    "2",   "[1, 2]",       "true"],
+  ["given-more",      "2",   "[1, 2, 3, 4]", "true"],
+  ["size-1-one-item", "1",   "[9]",          "true"],
+  ["large-size",      "500", "[1, 2, 3]",    "false"],
+]

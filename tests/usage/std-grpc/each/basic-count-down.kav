@@ -1,0 +1,33 @@
+// Item: std.grpc.each
+// Category: basic
+// About: grpc.each runs a function for each message a streaming answer sends, as it arrives.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.serve, std.grpc.read, std.grpc.reply_stream, std.net.listen
+// Needs: net
+// expect output: 3
+// expect output: 2
+// expect output: 1
+// expect output: lift off
+
+use std.grpc
+use std.net
+
+pub type Count {
+    n: Int
+}
+
+fn count_down(call: GrpcCall) -> GrpcReply {
+    const from = grpc.read<Count>(call) catch _ => Count(n: 0)
+    grpc.reply_stream((1..=from.n).map(i => Count(n: from.n + 1 - i)))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, count_down)
+    const target = `http://{listener.address()}`
+    try grpc.each<Count, Count>(target, "/space.Launch/CountDown", Count(n: 3), c => print(c.n))
+    print("lift off")
+}

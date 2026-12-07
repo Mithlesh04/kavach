@@ -1,0 +1,15 @@
+// Item: bigint.min
+// Category: chain
+// About: The smaller value feeds abs.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bigint.abs
+// expect output: 9223372036854775809
+
+fn main() {
+    const low: BigInt = -9223372036854775809
+    const zero: BigInt = 0
+    print(low.min(zero).abs())
+}

@@ -1,0 +1,14 @@
+// Item: std.vec.Mat3.determinant
+// Category: basic
+// About: The determinant of a scaling is the product of its factors.
+// Spec: 14.28
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 10.0
+
+use std.vec
+
+fn main() {
+    print(Mat3.scaling(Vec3(x: 1.0, y: 2.0, z: 5.0)).determinant())
+}

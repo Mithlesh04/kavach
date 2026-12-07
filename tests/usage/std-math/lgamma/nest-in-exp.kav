@@ -1,0 +1,19 @@
+// Item: std.math.lgamma
+// Category: nest
+// About: Choosing 2 of 6 things through lgamma, inside exp, gives near 15 without big factorials.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.exp, float.near
+// expect output: true
+
+use std.math
+
+fn choose(n: Float, k: Float) -> Float {
+    math.exp(math.lgamma(n + 1.0) - math.lgamma(k + 1.0) - math.lgamma(n - k + 1.0))
+}
+
+fn main() {
+    print(choose(6.0, 2.0).near(15.0))
+}

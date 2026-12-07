@@ -1,0 +1,26 @@
+// Item: std.math.isqrt
+// Category: recipes
+// About: Photos are laid out in a grid as near square as their count allows.
+// Spec: 14.5, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// expect output: 4 x 3
+// expect output: 4 x 4
+
+use std.math
+
+fn grid(photos: Int) -> String {
+    let columns = math.isqrt(photos)
+    if columns * columns < photos {
+        columns += 1
+    }
+    const rows = (photos + columns - 1) / columns
+    `{columns} x {rows}`
+}
+
+fn main() {
+    print(grid(10))
+    print(grid(16))
+}

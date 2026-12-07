@@ -1,0 +1,23 @@
+// Item: std.test.Gen.int
+// Category: basic
+// About: gen.int(1, 30) gives a row from 1 to 30, so every label made from it is 5 or 6 characters long.
+// Spec: 14.7, 11.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Sample, ensure
+// expect test pass
+
+type Seat: Sample {
+    row: Int
+
+    fn sample(gen: Gen) -> Seat {
+        Seat(row: gen.int(1, 30))
+    }
+}
+
+fn row_label(s: Seat) -> String
+    ensure result.len() >= 5 and result.len() <= 6
+{
+    `row {s.row}`
+}

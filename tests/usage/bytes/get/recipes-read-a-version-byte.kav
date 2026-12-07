@@ -1,0 +1,20 @@
+// Item: bytes.get
+// Category: recipes
+// About: Read a file's version byte, which an old file doesn't have.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.bytes, bytes.plus
+// expect output: v2
+// expect output: unknown
+
+fn version(header: Bytes) -> String {
+    const v = header.get(4) ?? 0
+    if v == 0 { "unknown" } else { `v{v}` }
+}
+
+fn main() {
+    print(version("KAV1".bytes() + Bytes([2])))
+    print(version("KAV1".bytes()))
+}

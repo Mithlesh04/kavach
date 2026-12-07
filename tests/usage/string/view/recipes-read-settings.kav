@@ -1,0 +1,19 @@
+// Item: string.view
+// Category: recipes
+// About: Parse key=value settings with views, copying out only what is kept.
+// Spec: 2.18, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lines
+// expect output: {"host": "example.com", "port": "8080"}
+
+fn main() {
+    const settings = `host = example.com\nport = 8080`
+    let found: {String: String} = {:}
+    for line in settings.view().lines() {
+        const parts = line.split("=")
+        found[parts[0].trim().to_string()] = parts[1].trim().to_string()
+    }
+    print(found)
+}

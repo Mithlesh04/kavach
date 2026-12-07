@@ -1,0 +1,23 @@
+schema = 1
+item = "std.time.parse_time"
+category = "edges"
+about = "parse_time reads {text} as {iso}: {name}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.time
+
+fn main() ! Error {
+    print((try time.parse_time("{text}")).iso())
+}
+"""
+expect_output = ["{iso}"]
+columns = ["name", "text", "iso"]
+rows = [
+  ["midnight", "00:00", "00:00:00"],
+  ["the-last-millisecond", "23:59:59.999", "23:59:59.999"],
+  ["one-digit-of-fraction", "12:00:00.5", "12:00:00.500"],
+  ["nine-digits-of-fraction-cut-to-three", "12:00:00.123456789", "12:00:00.123"],
+  ["zero-milliseconds-not-written", "07:08:09.000", "07:08:09"],
+]

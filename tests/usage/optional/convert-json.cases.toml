@@ -1,0 +1,27 @@
+schema = 1
+item = "optional"
+category = "convert"
+about = "An optional written to JSON with {code} is its value, or null for none."
+spec = "2.7, 2.12"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.stringify"
+template = '''
+use std.json
+
+fn show(value: Int?) {
+    print({code})
+}
+
+fn main() {
+    show(5)
+    show(none)
+}
+'''
+expect_output = ["{present}", "{missing}"]
+columns = ["name", "code", "present", "missing"]
+rows = [
+  ["alone",     "json.stringify(value)",           "5",            "null"],
+  ["in-a-list", "json.stringify([value])",         "[5]",          "[null]"],
+  ["in-a-dict", "json.stringify({\"n\": value})",  "{\"n\":5}",    "{\"n\":null}"],
+]

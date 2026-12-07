@@ -1,0 +1,24 @@
+// Item: std.crypto.sha384
+// Category: mix
+// About: A record's method hashes the record's own bytes.
+// Spec: 14.19, 2.4, 2.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, method
+// expect output: 48
+
+use std.crypto
+
+type Certificate {
+    der: Bytes
+
+    fn fingerprint(self) -> Bytes<len: 48> {
+        crypto.sha384(self.der)
+    }
+}
+
+fn main() {
+    const cert = Certificate(der: Bytes([48, 130, 1, 10]))
+    print(cert.fingerprint().len())
+}

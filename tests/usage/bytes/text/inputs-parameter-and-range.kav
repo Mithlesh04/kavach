@@ -1,0 +1,20 @@
+// Item: bytes.text
+// Category: inputs
+// About: text reads Bytes given to a function, and text(start, end) reads part of them.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: नमस्ते
+// expect output: not UTF-8
+// expect output: nama
+
+fn decode(data: Bytes) -> String {
+    data.text() ?? "not UTF-8"
+}
+
+fn main() {
+    print(decode("नमस्ते".bytes()))
+    print(decode(Bytes([255, 0])))
+    print("namaste".bytes().text(0, 4) ?? "?")
+}

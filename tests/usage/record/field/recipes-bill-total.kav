@@ -1,0 +1,25 @@
+// Item: record.field
+// Category: recipes
+// About: A bill's total is the sum of each line's quantity times its price, read from the fields.
+// Spec: 2.4, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum
+// expect output: tea: 40
+// expect output: cake: 90
+// expect output: total: 130
+
+type Line {
+    item: String
+    qty: Int
+    price: Int
+}
+
+fn main() {
+    const bill = [Line(item: "tea", qty: 2, price: 20), Line(item: "cake", qty: 1, price: 90)]
+    for line in bill {
+        print(`{line.item}: {line.qty * line.price}`)
+    }
+    print(`total: {bill.sum(l => l.qty * l.price)}`)
+}

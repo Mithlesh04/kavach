@@ -1,0 +1,20 @@
+// Item: shared.update_with
+// Category: basic
+// About: update_with changes the value and gives a result in one step: seats are taken only when enough are left.
+// Spec: 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: shared.get, if
+// expect output: true false 1
+
+fn reserve(seats: Shared<Int>, wanted: Int) -> Bool {
+    seats.update_with(left => if left >= wanted { (left - wanted, true) } else { (left, false) })
+}
+
+fn main() {
+    const seats = Shared(3)
+    const first = reserve(seats, 2)
+    const second = reserve(seats, 2)
+    print(`{first} {second} {seats.get()}`)
+}

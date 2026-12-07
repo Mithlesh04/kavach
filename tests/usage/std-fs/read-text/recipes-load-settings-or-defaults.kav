@@ -1,0 +1,30 @@
+// Item: std.fs.read_text
+// Category: recipes
+// About: A program loads its settings file, and uses default settings when the file isn't there yet.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, catch, match
+// Needs: files
+// expect output: theme = light
+// expect output: theme = dark
+
+use std.fs
+
+fn load(path: String) -> String uses Fs.read {
+    fs.read_text(path) catch e => match e {
+        fs.NotFound(_) => "theme = light",
+        _ => panic("can't read the settings"),
+    }
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-read-text-recipes"
+    const path = `{dir}/settings.toml`
+    try fs.create_dir(dir)
+    print(load(path))
+    try fs.write_text(path, "theme = dark")
+    print(load(path))
+    try fs.remove_all(dir)
+}

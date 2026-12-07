@@ -1,0 +1,23 @@
+schema = 1
+item = "std.random.int"
+category = "edges"
+about = "random.int({from}, {until}) holds one value, so it always gives {from}: {name}."
+spec = "14.15"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.random
+
+fn main() {
+    print(random.int({from}, {until}))
+}
+"""
+expect_output = ["{from}"]
+columns = ["name", "from", "until"]
+rows = [
+  ["zero", "0", "1"],
+  ["a-positive-number", "5", "6"],
+  ["a-negative-number", "-3", "-2"],
+  ["the-largest-int-minus-one", "9223372036854775806", "9223372036854775807"],
+  ["the-smallest-int", "-9223372036854775808", "-9223372036854775807"],
+]

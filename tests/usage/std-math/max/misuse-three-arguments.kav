@@ -1,0 +1,16 @@
+// Item: std.math.max
+// Category: misuse
+// About: math.max takes two numbers, not three; the largest of three is one max inside another.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(math.max(math.max(4, 9), 2))
+// expect compile error
+
+use std.math
+
+fn main() {
+    print(math.max(4, 9, 2))       // error: arguments
+}

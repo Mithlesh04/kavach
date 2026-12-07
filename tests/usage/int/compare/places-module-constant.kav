@@ -1,0 +1,14 @@
+// Item: int.compare
+// Category: places
+// About: compare works out a module constant: two equal numbers compare as 0.
+// Spec: 2.16, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0
+
+const same = 3.compare(3)
+
+fn main() {
+    print(same)
+}

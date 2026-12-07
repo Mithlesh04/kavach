@@ -1,0 +1,24 @@
+// Item: kavach-cli.fix
+// Category: forms
+// About: kavach fix makes = in an if condition ==.
+// Spec: 12.7, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// Stages: check, fix
+// Fix:
+//     fn main() {
+//         const stock = 0
+//         if stock == 0 {
+//             print("sold out")
+//         }
+//     }
+// expect compile error
+
+fn main() {
+    const stock = 0
+    if stock = 0 {                     // error: check
+        print("sold out")
+    }
+}

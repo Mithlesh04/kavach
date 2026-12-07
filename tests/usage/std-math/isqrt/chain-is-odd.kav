@@ -1,0 +1,15 @@
+// Item: std.math.isqrt
+// Category: chain
+// About: The whole square root feeds is_odd.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.is_odd
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(math.isqrt(50).is_odd())
+}

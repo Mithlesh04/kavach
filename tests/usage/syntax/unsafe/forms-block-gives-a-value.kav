@@ -1,0 +1,27 @@
+// Item: unsafe
+// Category: forms
+// About: An unsafe block is an expression: its last line is its value, which may be kept outside it.
+// Spec: 6.4, 1.9, 6.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: block, const
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 9
+
+fn main() {
+    const third = unsafe {
+        const slots: Ptr<Int> = alloc(3)
+        slots.write(2, 9)
+        const value = slots.read(2)
+        free(slots)
+        value
+    }
+    print(third)
+}

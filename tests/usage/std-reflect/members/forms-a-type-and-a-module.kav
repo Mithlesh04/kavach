@@ -1,0 +1,37 @@
+// Item: std.reflect.members
+// Category: forms
+// About: members is asked of a type, T.members(), or of a module, m.members(), which lists what the module declares pub, sorted by name.
+// Spec: 14.32, 10.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/prices.kav
+//     pub const tax_rate = 18
+//
+//     pub fn total(prices: [Int]) -> Int {
+//         prices.sum(p => p)
+//     }
+// expect output: Constant tax_rate
+// expect output: Function total
+// expect output: Field amount
+// expect output: 30 18
+
+use prices
+
+type Price {
+    amount: Int
+}
+
+fn main() {
+    for m in prices.members() {
+        print(m.kind, m.name)
+    }
+    for m in Price.members() {
+        print(m.kind, m.name)
+    }
+    print(prices.total([Price(amount: 30).amount]), prices.tax_rate)
+}

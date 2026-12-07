@@ -1,0 +1,12 @@
+// Item: string.is_blank
+// Category: basic
+// About: is_blank is true for text of only spaces.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    print("   ".is_blank())
+}

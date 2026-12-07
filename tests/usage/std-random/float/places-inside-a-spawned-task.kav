@@ -1,0 +1,17 @@
+// Item: std.random.float
+// Category: places
+// About: random.float is called in a spawned task, and its number comes back through wait.
+// Spec: 14.15, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn
+// expect output: true
+
+use std.random
+
+fn main() {
+    const task = spawn random.float()
+    const x = task.wait() catch -1.0
+    print(x >= 0.0 and x < 1.0)
+}

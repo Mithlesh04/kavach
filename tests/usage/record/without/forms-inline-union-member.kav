@@ -1,0 +1,19 @@
+// Item: without
+// Category: forms
+// About: Item without Bool is the union of the members left, and a value of one of them fits it.
+// Spec: 2.24, 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect output: number 6
+
+type Item = String | Int | Bool
+
+fn main() {
+    const picked: Item without Bool = 5
+    match picked {
+        s: String => print(`text {s}`),
+        n: Int => print(`number {n + 1}`),
+    }
+}

@@ -1,0 +1,24 @@
+schema = 1
+item = "list.sum"
+category = "edges"
+about = "sum over {what} is {shown}."
+spec = "2.2, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    print(items.sum({f}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "f", "shown"]
+rows = [
+  ["empty-int",        "an empty list, with an Int lambda",  "[Int]",      "[]",                   "n => n",              "0"],
+  ["empty-float",      "an empty list, with a Float lambda", "[Int]",      "[]",                   "n => Float(n)",       "0.0"],
+  ["one",              "a list of one",                      "[Int]",      "[-7]",                 "n => n",              "-7"],
+  ["cancels-out",      "numbers that cancel out",            "[Int]",      "[5, -5]",              "n => n",              "0"],
+  ["unicode-text",     "the lengths of text",                "[String]",   "[\"chai\", \"\"]",     "w => w.len()",        "4"],
+  ["nested",           "the lengths of lists",               "[[Int]]",    "[[1, 2], [], [3]]",    "r => r.len()",        "3"],
+  ["int8-widened",     "Int8 items widened to Int",          "[Int8]",     "[127, 127]",           "n => Int(n)",         "254"],
+]

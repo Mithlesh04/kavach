@@ -1,0 +1,15 @@
+// Item: bytes.slice
+// Category: misuse
+// About: The parts of a slice are Ints: a byte read from the data is widened first.
+// Spec: 2.13, 2.19, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(data[1:Int(data[0]) + 1])
+// expect compile error
+
+fn main() {
+    const data = Bytes([2, 7, 8, 9])
+    print(data[1:data[0] + 1])         // error: type-mismatch
+}

@@ -1,0 +1,14 @@
+// Item: float.bits
+// Category: mix
+// About: A shift and a mask take the exponent field out of 1.0's bits.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.bit-and
+// expect output: 1023
+
+fn main() {
+    const one = 1.0
+    print((one.bits() >> 52) & 2047)
+}

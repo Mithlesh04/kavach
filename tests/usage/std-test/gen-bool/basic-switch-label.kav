@@ -1,0 +1,23 @@
+// Item: std.test.Gen.bool
+// Category: basic
+// About: gen.bool() gives true or false, so a switch's label is always on or off.
+// Spec: 14.7, 11.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Sample, ensure
+// expect test pass
+
+type Switch: Sample {
+    on: Bool
+
+    fn sample(gen: Gen) -> Switch {
+        Switch(on: gen.bool())
+    }
+}
+
+fn label(s: Switch) -> String
+    ensure result == "on" or result == "off"
+{
+    if s.on { "on" } else { "off" }
+}

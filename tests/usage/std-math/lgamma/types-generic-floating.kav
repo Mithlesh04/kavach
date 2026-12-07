@@ -1,0 +1,21 @@
+// Item: std.math.lgamma
+// Category: types
+// About: A generic function bound by Floating calls lgamma on a Float and on a Float32, each in its own type.
+// Spec: 14.5, 2.9, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics, float.near, std.math.ln
+// expect output: true true
+
+use std.math
+
+fn log_factorial<T: Floating>(n: T) -> T {
+    math.lgamma(n + 1.0)
+}
+
+fn main() {
+    const small: Float32 = 3.0
+    const ln_six: Float32 = 1.7917595
+    print(log_factorial(3.0).near(math.ln(6.0)), log_factorial(small).near(ln_six))
+}

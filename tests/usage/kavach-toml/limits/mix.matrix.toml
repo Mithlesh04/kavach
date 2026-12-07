@@ -1,0 +1,47 @@
+schema = 1
+item = "kavach-toml.limits"
+category = "mix"
+about = "[limits] with file_lines {file}, fn_lines {fn}, level {level}, include {include} and exclude {exclude} lets a short program compile and run with no message."
+spec = "12.1, 10.11"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[limits]\n{file.line}\n{fn.line}\n{level.line}\n{include.line}\n{exclude.line}\n" }
+template = """
+fn total(prices: [Int]) -> Int {
+    prices.sum(p => p)
+}
+
+fn main() {
+    print(total([120, 80, 45]))
+}
+"""
+expect_output = ["245"]
+
+[axes]
+file = [
+  { name = "left-out", line = "" },
+  { name = "500",      line = "file_lines = 500" },
+  { name = "100000",   line = "file_lines = 100_000" },
+]
+fn = [
+  { name = "left-out", line = "" },
+  { name = "80",       line = "fn_lines = 80" },
+  { name = "1000",     line = "fn_lines = 1_000" },
+]
+level = [
+  { name = "left-out", line = "" },
+  { name = "error",    line = "level = \"error\"" },
+  { name = "warn",     line = "level = \"warn\"" },
+  { name = "off",      line = "level = \"off\"" },
+]
+include = [
+  { name = "left-out", line = "" },
+  { name = "kav",      line = "include = [\"**/*.kav\"]" },
+  { name = "docs",     line = "include = [\"**/*.kav\", \"docs/**/*.md\"]" },
+]
+exclude = [
+  { name = "left-out", line = "" },
+  { name = "empty",    line = "exclude = []" },
+  { name = "generated", line = "exclude = [\"src/generated/**\"]" },
+]

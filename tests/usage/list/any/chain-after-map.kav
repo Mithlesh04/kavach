@@ -1,0 +1,14 @@
+// Item: list.any
+// Category: chain
+// About: any ends a chain after map, asking whether any word is long.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: false
+
+fn main() {
+    const words = ["tea", "milk"]
+    print(words.map(w => w.len()).any(n => n > 4))
+}

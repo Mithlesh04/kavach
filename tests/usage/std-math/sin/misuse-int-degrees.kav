@@ -1,0 +1,18 @@
+// Item: std.math.sin
+// Category: misuse
+// About: sin takes radians as a Float; an Int of degrees is not converted on its own.
+// Spec: 14.5, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.to_radians
+// Fix:
+//     print(math.sin(math.to_radians(Float(degrees))))
+// expect compile error
+
+use std.math
+
+fn main() {
+    const degrees: Int = 30
+    print(math.sin(degrees))       // error: type-mismatch
+}

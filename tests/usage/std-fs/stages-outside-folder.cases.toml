@@ -1,0 +1,48 @@
+schema = 1
+item = "{func}"
+category = "stages"
+about = "Inside uses Fs(folder), {func} on a path outside the folder compiles, though the path is a constant written out, and fails with Denied only when it runs; the file outside is kept."
+spec = "8.1, 14.3"
+since = "1.0.0"
+source = "ai"
+needs = "files"
+uses = "std.fs.create_dir, std.fs.write_text, std.fs.read_text, std.fs.remove_all"
+template = '''
+use std.fs
+
+const path = "usage-fs-stages-{case}/outside.txt"
+
+fn reach() -> String uses Fs("./usage-fs-stages-{case}/inside") {
+    {call} catch e => return `{{e}}`
+    "reached"
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-stages-{case}"
+    try fs.create_dir(`{{dir}}/inside`)
+    try fs.write_text(path, "kept")
+    print(reach())
+    print(try fs.read_text(path))
+    try fs.remove_all(dir)
+}
+'''
+expect_output = ['Denied(path: "usage-fs-stages-{case}/outside.txt")', "kept"]
+columns = ["func", "case", "call"]
+rows = [
+  ["std.fs.read_text",       "read-text",       'const _text = fs.read_text(path)'],
+  ["std.fs.read_bytes",      "read-bytes",      'const _data = fs.read_bytes(path)'],
+  ["std.fs.map",             "map",             'const _data = fs.map(path)'],
+  ["std.fs.open",            "open",            'const _reader = fs.open(path)'],
+  ["std.fs.info",            "info",            'const _info = fs.info(path)'],
+  ["std.fs.list",            "list",            'const _names = fs.list(path)'],
+  ["std.fs.watch",           "watch",           'const _watcher = fs.watch(path)'],
+  ["std.fs.write_text",      "write-text",      'fs.write_text(path, "lost")'],
+  ["std.fs.append_text",     "append-text",     'fs.append_text(path, "lost")'],
+  ["std.fs.write_bytes",     "write-bytes",     'fs.write_bytes(path, "lost".bytes())'],
+  ["std.fs.write_durable",   "write-durable",   'fs.write_durable(path, "lost".bytes())'],
+  ["std.fs.create_writer",   "create-writer",   'const _writer = fs.create_writer(path)'],
+  ["std.fs.remove",          "remove",          'fs.remove(path)'],
+  ["std.fs.remove_all",      "remove-all",      'fs.remove_all(path)'],
+  ["std.fs.set_read_only",   "set-read-only",   'fs.set_read_only(path, true)'],
+  ["std.fs.set_permissions", "set-permissions", 'fs.set_permissions(path, 0o644)'],
+]

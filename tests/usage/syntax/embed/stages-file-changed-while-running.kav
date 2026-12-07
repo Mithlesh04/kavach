@@ -1,0 +1,25 @@
+// Item: embed
+// Category: stages
+// About: embed reads the file when the program is compiled, so the program rewriting that file while it runs doesn't change the bytes it gives.
+// Spec: 10.16, 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, bytes.len, try
+// Needs: files
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: assets/header.bin
+//     GIF89a
+// expect output: 7
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    try fs.write_text("assets/header.bin", "a much longer file\n")
+    print(embed("assets/header.bin").len())
+    try fs.write_text("assets/header.bin", "GIF89a\n")
+}

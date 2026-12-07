@@ -1,0 +1,15 @@
+// Item: std.random.int
+// Category: basic
+// About: random.int gives a whole number from the first argument up to, not including, the second.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.random
+
+fn main() {
+    const roll = random.int(1, 7)
+    print(roll >= 1 and roll < 7)
+}

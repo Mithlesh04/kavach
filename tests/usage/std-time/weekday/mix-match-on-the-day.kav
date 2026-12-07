@@ -1,0 +1,28 @@
+// Item: std.time.Date.weekday
+// Category: mix
+// About: A match on the Weekday gives each day its opening hours.
+// Spec: 14.4, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect output: Saturday 10-14
+// expect output: Sunday closed
+// expect output: Monday 9-18
+
+use std.time
+
+fn hours(day: time.Weekday) -> String {
+    match day {
+        time.Weekday.Saturday => "10-14"
+        time.Weekday.Sunday => "closed"
+        _ => "9-18"
+    }
+}
+
+fn main() {
+    for n in 7..=9 {
+        const day = time.Date(year: 2026, month: 11, day: n).weekday()
+        print(`{day} {hours(day)}`)
+    }
+}

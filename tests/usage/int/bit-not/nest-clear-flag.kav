@@ -1,0 +1,14 @@
+// Item: int.bit_not
+// Category: nest
+// About: bit_not inside & clears one flag.
+// Spec: 2.16, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 9
+
+fn main() {
+    const flags = 0b1011
+    const write = 0b0010
+    print(flags & write.bit_not())
+}

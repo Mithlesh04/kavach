@@ -1,0 +1,16 @@
+// Item: string.is_empty
+// Category: misuse
+// About: is_empty gives a Bool, which can't be stored as an Int.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const empty: Bool = note.is_empty()
+// expect compile error
+
+fn main() {
+    const note = ""
+    const empty: Int = note.is_empty()     // error: type-mismatch
+    print(empty)
+}

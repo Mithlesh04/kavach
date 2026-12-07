@@ -1,0 +1,19 @@
+// Item: std.math.tan
+// Category: nest
+// About: tan equals sin over cos: their difference, inside one expression, is near 0.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.sin, std.math.cos, float.near
+// expect output: true
+
+use std.math
+
+fn gap(angle: Float) -> Float {
+    math.tan(angle) - math.sin(angle) / math.cos(angle)
+}
+
+fn main() {
+    print(gap(0.4).near(0.0))
+}

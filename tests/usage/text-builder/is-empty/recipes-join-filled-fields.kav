@@ -1,0 +1,27 @@
+// Item: text-builder.is_empty
+// Category: recipes
+// About: Join the filled-in parts of an address, with a comma only between them.
+// Spec: 2.18, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.is_empty, text-builder.push, text-builder.to_string
+// expect output: 12 MG Road, Bengaluru
+
+fn address(parts: [String]) -> String {
+    let out = TextBuilder()
+    for part in parts {
+        if part.is_empty() {
+            continue
+        }
+        if not out.is_empty() {
+            out.push(", ")
+        }
+        out.push(part)
+    }
+    out.to_string()
+}
+
+fn main() {
+    print(address(["12 MG Road", "", "Bengaluru"]))
+}

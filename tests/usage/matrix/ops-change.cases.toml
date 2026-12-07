@@ -1,0 +1,29 @@
+schema = 1
+item = "matrix"
+category = "ops"
+about = "On let grid = a 2 by 3 matrix of zeros, `{change}` gives the rows {shown}."
+spec = "14.33, 2.19, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.tensor
+
+fn main() {{
+    let grid = tensor.zeros<Int>([2, 3])
+    {change}
+    print(grid.to_rows())
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "change", "shown"]
+rows = [
+  ["set-one-number",   "grid[0, 1] = 5",                         "[[0, 5, 0], [0, 0, 0]]"],
+  ["set-from-the-end", "grid[#1, #1] = 7",                       "[[0, 0, 0], [0, 0, 7]]"],
+  ["set-a-column",     "grid[:, 0] = 9",                         "[[9, 0, 0], [9, 0, 0]]"],
+  ["set-a-row",        "grid[0, :] = tensor.of([4, 5, 6])",      "[[4, 5, 6], [0, 0, 0]]"],
+  ["set-all",          "grid[:, :] = 4",                         "[[4, 4, 4], [4, 4, 4]]"],
+  ["add-a-number",     "grid += 1",                              "[[1, 1, 1], [1, 1, 1]]"],
+  ["add-a-row",        "grid += tensor.of([1, 2, 3])",           "[[1, 2, 3], [1, 2, 3]]"],
+  ["matmul-assign",    "grid @= tensor.ones<Int>([3, 1])",       "[[0], [0]]"],
+  ["set-by-a-mask",    "grid[grid.eq(0)] = 2",                   "[[2, 2, 2], [2, 2, 2]]"],
+]

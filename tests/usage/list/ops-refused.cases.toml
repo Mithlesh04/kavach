@@ -1,0 +1,22 @@
+schema = 1
+item = "list"
+category = "ops"
+about = "`{line}` is refused when compiling: {why}."
+spec = "1.8, 2.2, 2.19"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const scores = [70, 80, 90]
+    {line}     // error: {code}
+}}
+'''
+expect_compile_error = true
+columns = ["id", "line", "code", "why"]
+rows = [
+  ["set-slice-of-const",    "scores[0:2] = [1, 2]",              "cannot-change", "a const list never changes"],
+  ["written-negative-two",  "print(scores[-2])",                 "not-kavach",    "counting from the end is written `scores[#2]`"],
+  ["known-index-past-end",  "print(scores[3])",                  "always-fails",  "the const list has 3 items, so index 3 always panics"],
+  ["hash-zero-index",       "print(scores[#0])",                 "always-fails",  "`#0` as an index is one past the last item"],
+  ["order-of-sets",         "print([Set.of(1)] < [Set.of(2)])",  "type-mismatch", "a set has no order, so a list of sets has none"],
+]

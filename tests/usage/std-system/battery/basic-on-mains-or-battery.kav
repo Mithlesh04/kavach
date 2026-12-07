@@ -1,0 +1,24 @@
+// Item: std.system.battery
+// Category: basic
+// About: system.battery() is none on a machine with no battery, so a program reads it with if let.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// Needs: machine
+// expect output: checked
+
+use std.system
+
+fn on_mains() -> Bool uses System {
+    if let b = system.battery() {
+        return b.on_power
+    }
+    true
+}
+
+fn main() {
+    const _mains = on_mains()
+    print("checked")
+}

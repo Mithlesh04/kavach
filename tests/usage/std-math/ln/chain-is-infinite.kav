@@ -1,0 +1,19 @@
+// Item: std.math.ln
+// Category: chain
+// About: ln of 0 is minus infinity, and is_infinite says so.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.is_infinite
+// expect output: true
+
+use std.math
+
+fn log_is_infinite(value: Float) -> Bool {
+    math.ln(value).is_infinite()
+}
+
+fn main() {
+    print(log_is_infinite(0.0))
+}

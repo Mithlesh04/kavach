@@ -1,0 +1,31 @@
+// Item: std.json.decode_texts
+// Category: mix
+// About: A field not named takes its default, and the record's invariant is checked on what was read.
+// Spec: 2.12, 7.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: invariant, catch
+// expect output: Booking(room: 12, nights: 1)
+// expect output: refused
+
+use std.json
+
+type Booking {
+    room: Int
+    nights: Int = 1
+
+    invariant nights > 0
+}
+
+fn read(names: [String], texts: [String?]) -> String {
+    const b = json.decode_texts<Booking>(names, texts) catch _ => {
+        return "refused"
+    }
+    `{b}`
+}
+
+fn main() {
+    print(read(["room"], ["12"]))
+    print(read(["room", "nights"], ["12", "0"]))
+}

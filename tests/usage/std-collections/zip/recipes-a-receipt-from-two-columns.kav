@@ -1,0 +1,22 @@
+// Item: std.collections.zip
+// Category: recipes
+// About: A receipt pairs item names with their prices, one line each, then the total.
+// Spec: 14.9, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum
+// expect output: tea 20.00
+// expect output: samosa 15.50
+// expect output: total 35.50
+
+use std.collections
+
+fn main() {
+    const items = ["tea", "samosa"]
+    const prices: [Decimal] = [20.00, 15.50]
+    for (item, price) in collections.zip(items, prices) {
+        print(item, price)
+    }
+    print("total", prices.sum(p => p))
+}

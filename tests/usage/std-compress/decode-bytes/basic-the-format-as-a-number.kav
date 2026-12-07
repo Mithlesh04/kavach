@@ -1,0 +1,16 @@
+// Item: std.compress.decode_bytes
+// Category: basic
+// About: compress.decode_bytes takes the format as its number, gzip being 0, and most, with every argument given.
+// Spec: 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.encode
+// expect output: hello hello hello
+
+use std.compress
+
+fn main() ! CompressError {
+    const packed = compress.encode("hello hello hello".bytes(), Format.Gzip)
+    print((try compress.decode_bytes(packed, 0, 1_000)).text() ?? "")
+}

@@ -1,0 +1,14 @@
+// Item: std.tensor.Tensor.to_rows
+// Category: basic
+// About: to_rows gives a matrix's rows as a list of lists.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [[1.5], [2.5]]
+
+use std.tensor
+
+fn main() {
+    print(tensor.of_rows([[1.5], [2.5]]).to_rows())
+}

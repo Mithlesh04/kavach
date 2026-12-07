@@ -1,0 +1,24 @@
+// Item: with
+// Category: forms
+// About: A field that is itself a record is changed with a with inside the with.
+// Spec: 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Pune Mumbai
+
+type Address {
+    city: String
+    pin: Int
+}
+
+type Customer {
+    name: String
+    address: Address
+}
+
+fn main() {
+    const asha = Customer(name: "Asha", address: Address(city: "Pune", pin: 411001))
+    const moved = asha with { address: asha.address with { city: "Mumbai" } }
+    print(asha.address.city, moved.address.city)
+}

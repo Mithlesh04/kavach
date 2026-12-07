@@ -1,0 +1,15 @@
+// Item: float.min
+// Category: places
+// About: min works out a module constant before main starts.
+// Spec: 14.2, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 95.5
+
+const limit = 95.5
+const top_speed = limit.min(120.0)
+
+fn main() {
+    print(top_speed)
+}

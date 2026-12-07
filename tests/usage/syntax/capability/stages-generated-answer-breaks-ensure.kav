@@ -1,0 +1,27 @@
+// Item: capability
+// Category: stages
+// About: kavach test fakes a declared capability: each call gives a generated success value, so a Quote with a price of -1 is tried, and an ensure that trusts the price fails there.
+// Spec: 11.5, 11.3, 11.2, 8.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ensure
+// Stages: test
+// expect test fail
+
+type Quote {
+    price: Int
+}
+
+type PriceError = Unknown | Denied(reason: String)
+
+capability Prices {
+    fn quote(item: String) -> Quote ! PriceError
+}
+
+fn price_of(item: String) -> Int ! PriceError uses Prices
+    ensure result >= 0
+{
+    const q = try Prices.quote(item)
+    q.price
+}

@@ -1,0 +1,19 @@
+// Item: std.log.name_span
+// Category: inputs
+// About: The name may be built from a method and a route's pattern, never from ids.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: named
+
+use std.log
+
+fn main() {
+    const method = "POST"
+    const route = "/orders"
+    log.span(method) {
+        log.name_span(`{method} {route}`)
+        print("named")
+    }
+}

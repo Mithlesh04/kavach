@@ -1,0 +1,14 @@
+// Item: ring.last
+// Category: nest
+// About: last with ?? reads a dict by the newest key, inside the brackets of the read.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 31
+
+fn main() {
+    const ages = {"asha": 31, "ravi": 27}
+    const seen = Ring<String, max: 2>(["ravi", "asha"])
+    print(ages[seen.last() ?? ""] ?? 0)
+}

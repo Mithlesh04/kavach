@@ -1,0 +1,17 @@
+// Item: dict.values
+// Category: inputs
+// About: values is called on the dict a function gives back.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [1.5, 2.5]
+
+fn menu() -> {String: Float} {
+    const prices = {"tea": 1.5, "coffee": 2.5}
+    prices
+}
+
+fn main() {
+    print(menu().values())
+}

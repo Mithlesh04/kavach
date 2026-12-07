@@ -1,0 +1,16 @@
+// Item: std.random.shuffle
+// Category: chain
+// About: The first two of a shuffled list are two different items of it.
+// Spec: 14.15, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2 true
+
+use std.random
+
+fn main() {
+    const players = ["Asha", "Ben", "Chen", "Dara"]
+    const pair = random.shuffle(players)[0:2]
+    print(`{pair.len()} {pair[0] != pair[1]}`)
+}

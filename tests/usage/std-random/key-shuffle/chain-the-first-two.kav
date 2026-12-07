@@ -1,0 +1,18 @@
+// Item: std.random.Key.shuffle
+// Category: chain
+// About: A keyed shuffle feeds a slice, and the same key picks the same pair.
+// Spec: 14.15, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.random
+
+fn pair(seed: Int) -> [String] {
+    random.key(seed).shuffle(["Asha", "Ben", "Chen", "Dara"])[0:2]
+}
+
+fn main() {
+    print(pair(4) == pair(4))
+}

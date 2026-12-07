@@ -1,0 +1,14 @@
+// Item: list.parallel_map
+// Category: nest
+// About: parallel_map inside a map's lambda works on each batch, and each batch keeps its order.
+// Spec: 9.3, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [[2, 3], [4]]
+
+fn main() {
+    const batches = [[1, 2], [3]]
+    print(batches.map(b => b.parallel_map(n => n + 1)))
+}

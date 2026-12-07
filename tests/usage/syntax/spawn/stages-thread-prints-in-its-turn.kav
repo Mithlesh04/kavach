@@ -1,0 +1,26 @@
+// Item: spawn
+// Category: stages
+// About: A spawn thread task may compute ahead in a built program, but its print still waits for its turn, so run and build print the same order.
+// Spec: 9.7, 9.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: task.wait, try, for
+// expect output: main goes on
+// expect output: summed 1000000 squares
+// expect output: 333333833333500000
+
+fn squares(n: Int) -> Int {
+    let total = 0
+    for i in 1..=n {
+        total += i * i
+    }
+    print(`summed {n} squares`)
+    total
+}
+
+fn main() ! Error {
+    const job = spawn thread squares(1_000_000)
+    print("main goes on")
+    print(try job.wait())
+}

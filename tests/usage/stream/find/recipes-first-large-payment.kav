@@ -1,0 +1,18 @@
+// Item: stream.find
+// Category: recipes
+// About: Find the first payment over 1000, or 0 when there is none.
+// Spec: 2.22, 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: optional
+// Known-bug: not built (spec 2.22)
+// expect output: 1200
+
+fn first_large(payments: Stream<Int>) -> Int {
+    payments.find(p => p > 1000) ?? 0
+}
+
+fn main() {
+    print(first_large([250, 1200, 3000]))
+}

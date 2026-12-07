@@ -1,0 +1,16 @@
+// Item: int.leading_zeros
+// Category: places
+// About: leading_zeros works out a module constant: the bits the largest id needs.
+// Spec: 14.2, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: const
+// expect output: 10
+
+const max_id: UInt16 = 600
+const id_bits = 16 - max_id.leading_zeros()
+
+fn main() {
+    print(id_bits)
+}

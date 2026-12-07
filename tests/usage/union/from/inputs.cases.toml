@@ -1,0 +1,23 @@
+schema = 1
+item = "union.from"
+category = "inputs"
+about = "from takes a value that comes from {name}."
+spec = "2.6"
+since = "1.0.0"
+source = "ai"
+uses = "union.value"
+template = '''
+type Code = Ok = 200 | NotFound = 404 | Failed = 500
+
+fn main() {
+    print(Code.from({code}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "code", "shown"]
+rows = [
+  ["a-literal",               "404",                     "NotFound"],
+  ["arithmetic",              "400 + 4",                 "NotFound"],
+  ["a-call",                  "Code.Failed.value()",     "Failed"],
+  ["a-value-no-variant-has",  "201",                     "none"],
+]

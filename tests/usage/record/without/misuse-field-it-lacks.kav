@@ -1,0 +1,23 @@
+// Item: without
+// Category: misuse
+// About: A name that isn't a field of the record is refused.
+// Spec: 2.24, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     type Short = User without password
+// expect compile error
+
+type User {
+    id: Int
+    name: String
+    secret password: String
+}
+
+type Short = User without phone        // error: no-field
+
+fn main() {
+    const s: Short = (id: 1, name: "Asha")
+    print(s)
+}

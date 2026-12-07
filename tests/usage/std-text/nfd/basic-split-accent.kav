@@ -1,0 +1,15 @@
+// Item: std.text.nfd
+// Category: basic
+// About: nfd splits a letter and its accent into two code points.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.len
+// expect output: 2
+
+use std.text
+
+fn main() {
+    print(text.nfd(`\u{E9}`).len())
+}

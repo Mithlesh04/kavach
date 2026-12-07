@@ -1,0 +1,20 @@
+// Item: std.crypto.p256_public
+// Category: recipes
+// About: A P-256 public key is shared as URL-safe base64 text; the receiver decodes it and checks a signature with it.
+// Spec: 14.19, 14.20
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.p256_secret, std.crypto.p256_sign, std.crypto.p256_verify, std.base64.encode, std.base64.decode
+// expect output: true
+
+use std.base64
+use std.crypto
+
+fn main() ! Error {
+    const key = crypto.p256_secret()
+    const shared = base64.encode(try crypto.p256_public(key), url: true, pad: false)
+    const signature = try crypto.p256_sign(key, "login challenge 91".bytes())
+    const received = try base64.decode(shared, url: true)
+    print(crypto.p256_verify(received, "login challenge 91".bytes(), signature))
+}

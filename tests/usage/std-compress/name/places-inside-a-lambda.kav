@@ -1,0 +1,16 @@
+// Item: std.compress.Format.name
+// Category: places
+// About: name is called inside a lambda given to map, to list what a server can send.
+// Spec: 14.21, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.join
+// expect output: gzip, deflate, zstd, br, lz4
+
+use std.compress
+
+fn main() {
+    const formats = [Format.Gzip, Format.Deflate, Format.Zstd, Format.Brotli, Format.Lz4]
+    print(formats.map(f => f.name()).join(", "))
+}

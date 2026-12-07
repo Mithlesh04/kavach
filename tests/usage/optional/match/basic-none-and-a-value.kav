@@ -1,0 +1,21 @@
+// Item: match
+// Category: basic
+// About: A match on an optional has a none arm and a name arm that takes the value.
+// Spec: 4.3, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3 items
+// expect output: empty
+
+fn describe(count: Int?) -> String {
+    match count {
+        none => "empty",
+        n => `{n} items`,
+    }
+}
+
+fn main() {
+    print(describe(3))
+    print(describe(none))
+}

@@ -1,0 +1,17 @@
+// Item: std.random.float
+// Category: misuse
+// About: random.float takes no arguments; another range is made by scaling its result.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const price = random.float() * 10.0
+// expect compile error
+
+use std.random
+
+fn main() {
+    const price = random.float(0.0, 10.0)     // error: arguments
+    print(price < 10.0)
+}

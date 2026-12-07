@@ -1,0 +1,19 @@
+// Item: list.for_each
+// Category: inputs
+// About: for_each takes a lambda with a block body that does two things for each item.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: tea: 20
+// expect output: with tax: 22
+// expect output: rusk: 30
+// expect output: with tax: 33
+
+fn main() {
+    const prices = [("tea", 20), ("rusk", 30)]
+    prices.for_each(p => {
+        print(`{p.0}: {p.1}`)
+        print(`with tax: {p.1 + p.1 / 10}`)
+    })
+}

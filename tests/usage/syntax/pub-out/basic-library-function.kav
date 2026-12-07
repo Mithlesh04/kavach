@@ -1,0 +1,32 @@
+// Item: pub(out)
+// Category: basic
+// About: pub(out) in a library offers a function to the packages that depend on it.
+// Spec: 10.1, 10.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, package
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [dependencies]
+//     money = { path = "money" }
+// File: money/kavach.toml
+//     [package]
+//     name = "money"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: money/src/lib.kav
+//     pub(out) fn cents(amount: Int) -> Int {
+//         amount * 100
+//     }
+// expect output: 300
+
+use money
+
+fn main() {
+    print(money.cents(3))
+}

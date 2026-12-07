@@ -1,0 +1,13 @@
+// Item: dict.get
+// Category: basic
+// About: get gives the value of a key as an optional, so ?? gives a default for a missing key.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4 0
+
+fn main() {
+    const prices = {"tea": 4, "milk": 9}
+    print(`{prices.get("tea") ?? 0} {prices.get("salt") ?? 0}`)
+}

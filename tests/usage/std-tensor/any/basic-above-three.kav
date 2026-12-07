@@ -1,0 +1,14 @@
+// Item: std.tensor.Tensor.any
+// Category: basic
+// About: any says whether any number passes a test.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.tensor
+
+fn main() {
+    print(tensor.of([1, 2, 3, 4]).any(x => x > 3))
+}

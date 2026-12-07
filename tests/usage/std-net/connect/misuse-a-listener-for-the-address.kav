@@ -1,0 +1,18 @@
+// Item: std.net.connect
+// Category: misuse
+// About: net.connect takes the address as text, so a Listener must give its address first.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const conn = try net.connect(listener.address())
+// expect compile error
+
+use std.net
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const conn = try net.connect(listener)       // error: type-mismatch
+    conn.close()
+}

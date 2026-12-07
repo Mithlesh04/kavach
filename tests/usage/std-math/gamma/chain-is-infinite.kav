@@ -1,0 +1,19 @@
+// Item: std.math.gamma
+// Category: chain
+// About: gamma above about 171.6 is infinity, and is_infinite says so.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.is_infinite
+// expect output: true false
+
+use std.math
+
+fn too_big(x: Float) -> Bool {
+    math.gamma(x).is_infinite()
+}
+
+fn main() {
+    print(too_big(180.0), too_big(10.0))
+}

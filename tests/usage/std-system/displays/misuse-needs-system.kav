@@ -1,0 +1,22 @@
+// Item: std.system.displays
+// Category: misuse
+// About: Listing displays needs System, so a public function must list it.
+// Spec: 14.25, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn screens() -> Int uses System {
+//         system.displays().len()
+//     }
+// expect compile error
+
+use std.system
+
+pub fn screens() -> Int {
+    system.displays().len()         // error: capability
+}
+
+fn main() {
+    print(screens() >= 0)
+}

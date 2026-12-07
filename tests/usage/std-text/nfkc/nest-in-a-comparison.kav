@@ -1,0 +1,14 @@
+// Item: std.text.nfkc
+// Category: nest
+// About: nfkc's result is compared with plain text.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.text
+
+fn main() {
+    print(text.nfkc(`\u{FB01}le`) == "file")
+}

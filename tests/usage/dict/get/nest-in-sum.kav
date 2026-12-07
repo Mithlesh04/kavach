@@ -1,0 +1,15 @@
+// Item: dict.get
+// Category: nest
+// About: get is used inside a list's sum lambda to price each item of an order.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum
+// expect output: 13
+
+fn main() {
+    const prices = {"tea": 4, "milk": 9}
+    const order = ["tea", "sugar", "milk"]
+    print(order.sum(name => prices.get(name) ?? 0))
+}

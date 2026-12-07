@@ -1,0 +1,19 @@
+// Item: std.system.free_port
+// Category: basic
+// About: system.free_port on a port nobody holds ends no program and gives an empty list.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.free_port
+// Needs: net, machine
+// expect output: []
+
+use std.net
+use std.system
+
+fn main() ! Error uses Net, System.critical.write, Console {
+    const port = try net.free_port()
+    const ended = try system.free_port(port)
+    print(ended)
+}

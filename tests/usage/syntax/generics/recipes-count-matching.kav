@@ -1,0 +1,19 @@
+// Item: generics
+// Category: recipes
+// About: One generic helper counts the items that pass a check, for numbers and for words alike.
+// Spec: 2.9, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: function-values, lambda, list.filter, list.len
+// expect output: 2
+// expect output: 1
+
+fn count_where<T>(items: [T], keep: fn(T) -> Bool) -> Int {
+    items.filter(keep).len()
+}
+
+fn main() {
+    print(count_where([3, 8, 12], n => n > 5))
+    print(count_where(["a", "bb"], word => word.len() == 2))
+}

@@ -1,0 +1,24 @@
+// Item: kavach-cli.fix
+// Category: forms
+// About: kavach fix makes a loop over 0..=xs.len() that reads xs[i] a loop over 0..xs.len().
+// Spec: 12.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// Stages: check, fix
+// Fix:
+//     fn main() {
+//         const items = ["tea", "rice"]
+//         for i in 0..items.len() {
+//             print(items[i])
+//         }
+//     }
+// expect warning
+
+fn main() {
+    const items = ["tea", "rice"]
+    for i in 0..=items.len() {         // warning: check
+        print(items[i])
+    }
+}

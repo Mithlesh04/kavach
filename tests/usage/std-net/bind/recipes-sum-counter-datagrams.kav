@@ -1,0 +1,32 @@
+// Item: std.net.bind
+// Category: recipes
+// About: A metrics collector binds a UDP socket and adds up the counter lines another socket sends it, in whatever order they come.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.UdpSocket.send, std.net.UdpSocket.receive, std.net.UdpSocket.address, string.split
+// Needs: net
+// expect output: orders: 6
+
+use std.net
+
+fn collect(sock: UdpSocket, count: Int) -> Int ! NetError uses Net {
+    let total = 0
+    for _ in 0..count {
+        const d = try sock.receive().timeout(5.seconds)
+        const parts = (d.data.text() ?? "").split(":")
+        const amount = Int(parts[1]) catch _ => 0
+        total += amount
+    }
+    total
+}
+
+fn main() ! Error {
+    const collector = try net.bind("127.0.0.1:0")
+    const sender = try net.bind("127.0.0.1:0")
+    for amount in [1, 2, 3] {
+        try sender.send(`orders:{amount}`.bytes(), collector.address())
+    }
+    print(`orders: {try collect(collector, 3)}`)
+}

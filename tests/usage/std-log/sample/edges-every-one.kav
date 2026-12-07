@@ -1,0 +1,22 @@
+// Item: std.log.sample
+// Category: edges
+// About: With every: 1, every event is written; a debug call still counts though it is left out.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: INFO Tick(n: 1)
+// expect output: INFO Tick(n: 3)
+
+use std.log
+
+type Tick: LogEvent {
+    n: Int
+}
+
+fn main() {
+    const ticks = log.sample<Tick>(every: 1)
+    ticks.info(Tick(n: 1))
+    ticks.debug(Tick(n: 2))
+    ticks.info(Tick(n: 3))
+}

@@ -1,0 +1,15 @@
+// Item: ring.last
+// Category: basic
+// About: last gives the newest item pushed, as an optional.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 22.5
+
+fn main() {
+    let temps: Ring<Float, max: 3> = Ring()
+    temps.push(21.0)
+    temps.push(22.5)
+    print(temps.last() ?? 0.0)
+}

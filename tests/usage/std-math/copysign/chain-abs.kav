@@ -1,0 +1,19 @@
+// Item: std.math.copysign
+// Category: chain
+// About: The result feeds abs, which gives the size back.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.abs
+// expect output: 7.5
+
+use std.math
+
+fn size(value: Float, sign: Float) -> Float {
+    math.copysign(value, sign).abs()
+}
+
+fn main() {
+    print(size(7.5, -1.0))
+}

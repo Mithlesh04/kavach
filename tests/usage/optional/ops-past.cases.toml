@@ -1,0 +1,23 @@
+schema = 1
+item = "optional"
+category = "ops"
+about = "An optional has no {name}: handle none first."
+spec = "2.7, 1.8, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn compare(present: Int?, missing: Int?) {
+    print({code})       // error: type-mismatch
+}
+
+fn main() {
+    compare(5, none)
+}
+'''
+expect_compile_error = true
+columns = ["name", "code"]
+rows = [
+  ["order",       "present < missing"],
+  ["arithmetic",  "present + 1"],
+  ["sort",        "[present, missing].sort()"],
+]

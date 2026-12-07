@@ -1,0 +1,26 @@
+schema = 1
+item = "distinct"
+category = "convert"
+about = "A NetId turned into {name} with {code}."
+spec = "2.21, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+type NetId = distinct Int
+
+fn main() {
+    const net = NetId(7)
+    print({code})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "code", "shown"]
+rows = [
+  ["its-value",     "net.value * 2",          "14"],
+  ["text",          "String(net)",            "7"],
+  ["a-template",    "`net {net}`",          "net 7"],
+  ["in-a-list",     "[net, NetId(9)]",        "[7, 9]"],
+  ["in-a-dict",     "{\"a\": net}",           "{\"a\": 7}"],
+  ["an-optional",   "[net, NetId(1)].find(n => n > NetId(5))", "7"],
+  ["sorted",        "[NetId(9), net, NetId(2)].sort()", "[2, 7, 9]"],
+]

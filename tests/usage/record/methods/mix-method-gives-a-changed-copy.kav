@@ -1,0 +1,24 @@
+// Item: record.methods
+// Category: mix
+// About: A method gives a changed copy with with, and the value it was called on keeps its fields.
+// Spec: 2.5, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: with
+// expect output: 2 5
+
+type Rect {
+    width: Int
+    height: Int
+
+    fn wider(self, by: Int) -> Rect {
+        self with { width: self.width + by }
+    }
+}
+
+fn main() {
+    const small = Rect(width: 2, height: 1)
+    const big = small.wider(3)
+    print(small.width, big.width)
+}

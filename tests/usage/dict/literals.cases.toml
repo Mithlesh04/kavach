@@ -1,0 +1,29 @@
+schema = 1
+item = "dict"
+category = "literals"
+about = "The dict literal `{code}` of type `{type}` prints as `{shown}`."
+spec = "2.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const value: {type} = {code}
+    print(value)
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "type", "code", "shown"]
+rows = [
+  ["text-keys",        "Dict<String, Int>",               '{"asha": 31, "ravi": 27}',          '{"asha": 31, "ravi": 27}'],
+  ["name-keys-are-text", "Dict<String, String>",          '{name: "Asha", city: "Pune"}',      '{"name": "Asha", "city": "Pune"}'],
+  ["int-keys-keep-order", "Dict<Int, String>",            '{404: "Not Found", 200: "OK"}',     '{404: "Not Found", 200: "OK"}'],
+  ["float-keys",       "Dict<Float, String>",             '{0.5: "half", 2.0: "two"}',         '{0.5: "half", 2.0: "two"}'],
+  ["bool-keys",        "Dict<Bool, String>",              '{true: "yes", false: "no"}',        '{true: "yes", false: "no"}'],
+  ["tuple-keys",       "Dict<(Int, Int), String>",        '{(0, 0): "start", (2, 1): "end"}',  '{(0, 0): "start", (2, 1): "end"}'],
+  ["key-with-a-space", "Dict<String, Int>",               '{"first name": 1}',                 '{"first name": 1}'],
+  ["unicode-keys",     "Dict<String, Int>",               '{"नमस्ते": 2, "chai": 1}',          '{"नमस्ते": 2, "chai": 1}'],
+  ["dict-values",      "Dict<String, Dict<String, Int>>", '{"north": {"jan": 120}}',           '{"north": {"jan": 120}}'],
+  ["limited-list-values", "Dict<String, [Int]<max: 3>>",  '{"small": [1, 2]}',                 '{"small": [1, 2]}'],
+  ["optional-values",  "Dict<String, Int?>",              '{"asha": 31, "ravi": none}',        '{"asha": 31, "ravi": none}'],
+  ["decimal-values",   "Dict<String, Decimal>",           '{"tea": 12.50}',                    '{"tea": 12.50}'],
+]

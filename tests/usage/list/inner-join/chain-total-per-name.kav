@@ -1,0 +1,26 @@
+// Item: list.inner_join
+// Category: chain
+// About: The joined rows feed a sum per key: each user's total spend, by name.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.group_by, dict.map_values, list.sum
+// expect output: {"asha": 4.0, "ravi": 5.0}
+
+type User {
+    id: Int
+    name: String
+}
+
+type Order {
+    user_id: Int
+    total: Float
+}
+
+fn main() {
+    const users = [User(id: 1, name: "asha"), User(id: 2, name: "ravi")]
+    const orders = [Order(user_id: 1, total: 2.5), Order(user_id: 2, total: 5.0), Order(user_id: 1, total: 1.5)]
+    const rows = orders.inner_join(users, .user_id, .id, (o, u) => (u.name, o.total))
+    print(rows.group_by(r => r.0).map_values(g => g.sum(r => r.1)))
+}

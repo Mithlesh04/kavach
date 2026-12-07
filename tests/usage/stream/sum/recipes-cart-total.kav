@@ -1,0 +1,18 @@
+// Item: stream.sum
+// Category: recipes
+// About: Add up a shopping cart, each line's quantity times its price.
+// Spec: 2.22, 14.2, 2.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: anonymous-record
+// Known-bug: not built (spec 2.22)
+// expect output: 105
+
+fn total(cart: Stream<(qty: Int, price: Int)>) -> Int {
+    cart.sum(line => line.qty * line.price)
+}
+
+fn main() {
+    print(total([(qty: 2, price: 30), (qty: 1, price: 45)]))
+}

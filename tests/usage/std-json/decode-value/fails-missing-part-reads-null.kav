@@ -1,0 +1,24 @@
+// Item: std.json.decode_value
+// Category: fails
+// About: A key the document lacks reads as Null, and a record can't be decoded from Null.
+// Spec: 2.12, 5.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.index, match
+// expect output: invalid, 1 problem
+
+use std.json
+
+type User {
+    name: String
+}
+
+fn main() ! JsonError {
+    const doc = try json.parse(`\{"users": []}`)
+    match json.decode_value<User>(doc["user"]) {
+        ok(u) => print(u),
+        err(JsonError.Invalid(problems)) => print(`invalid, {problems.len()} problem`),
+        err(e) => print(e),
+    }
+}

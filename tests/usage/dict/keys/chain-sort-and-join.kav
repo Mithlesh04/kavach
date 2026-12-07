@@ -1,0 +1,14 @@
+// Item: dict.keys
+// Category: chain
+// About: The keys are sorted and joined into one line of text.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sort, list.join
+// expect output: asha, mei, ravi
+
+fn main() {
+    const ages = {"ravi": 27, "asha": 31, "mei": 40}
+    print(ages.keys().sort().join(", "))
+}

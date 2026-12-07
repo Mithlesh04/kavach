@@ -1,0 +1,13 @@
+// Item: kavach-cli.version
+// Category: basic
+// About: kavach --version prints the compiler's version and commit, and ends with exit code 0.
+// Spec: 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach --version
+// expect exit: 0
+
+fn main() {
+    print("not this one")
+}

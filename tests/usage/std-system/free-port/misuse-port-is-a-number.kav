@@ -1,0 +1,20 @@
+// Item: std.system.free_port
+// Category: misuse
+// About: A port is a whole number, not text.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const ended = try system.free_port(8080)
+// expect compile error
+
+use std.system
+
+fn clear() -> Int ! SystemError uses System.critical.write {
+    const ended = try system.free_port("8080")         // error: type-mismatch
+    ended.len()
+}
+
+fn main() {
+}

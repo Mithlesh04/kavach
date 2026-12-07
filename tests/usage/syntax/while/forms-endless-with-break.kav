@@ -1,0 +1,20 @@
+// Item: while
+// Category: forms
+// About: `while true` is an endless loop that a break leaves.
+// Spec: 4.5, 4.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: break, let
+// expect output: 64
+
+fn main() {
+    let size = 1
+    while true {
+        size *= 2
+        if size >= 50 {
+            break
+        }
+    }
+    print(size)
+}

@@ -1,0 +1,18 @@
+// Item: std.window.events
+// Category: basic
+// About: A test chooses the fake window's events; `events()` gives them in order, one at each call, and `[]` after the last.
+// Spec: 14.22, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// expect test pass
+
+use std.window
+
+test "the scripted events come in order" uses Window with Window = fake(events: [Event.Focused(on: true), Event.Closed]) {
+    const win = try window.open("Notes", 800, 600)
+    assert win.events() == [Event.Focused(on: true)]
+    assert win.events() == [Event.Closed]
+    assert win.events() == []
+}

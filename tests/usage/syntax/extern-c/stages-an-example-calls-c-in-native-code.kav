@@ -1,0 +1,32 @@
+// Item: extern c
+// Category: stages
+// About: A function that calls C gets no generated values, and kavach test runs its example in a native program, as kavach build builds it.
+// Spec: 10.7, 11.2, 7.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, example
+// Only: native
+// Stages: check, build, release, fmt, test
+// File: kavach.toml
+//     [package]
+//     name = "distances"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 6
+// expect test pass
+
+extern c "c" {
+    fn llabs(n: Int) -> Int
+}
+
+fn size_of_change(change: Int) -> Int
+    example size_of_change(-7) == 7
+{
+    unsafe { llabs(change) }
+}
+
+fn main() {
+    print(size_of_change(-6))
+}

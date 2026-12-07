@@ -1,0 +1,18 @@
+// Item: module-constant
+// Category: basic
+// About: A const at the top of the file is read by a function.
+// Spec: 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 236
+
+const tax_percent = 18
+
+fn with_tax(price: Int) -> Int {
+    price + price * tax_percent / 100
+}
+
+fn main() {
+    print(with_tax(200))
+}

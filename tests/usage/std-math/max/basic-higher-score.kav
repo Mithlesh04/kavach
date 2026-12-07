@@ -1,0 +1,16 @@
+// Item: std.math.max
+// Category: basic
+// About: math.max gives the higher of two scores.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 88
+
+use std.math
+
+fn main() {
+    const first_try = 72
+    const second_try = 88
+    print(math.max(first_try, second_try))
+}

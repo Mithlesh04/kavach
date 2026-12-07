@@ -1,0 +1,22 @@
+schema = 1
+item = "{func}"
+category = "stages"
+about = "main has every capability, but a test block has none it isn't given: {func} needs Process, so calling it in a test without uses Process is refused by kavach check, and no program is run."
+spec = "11.8, 14.23, 8.1, 13.6"
+since = "1.0.0"
+source = "ai"
+stages = "check"
+uses = "test"
+template = '''
+use std.process
+
+test "{func} in a test" {
+    {call}    // error: capability
+}
+'''
+expect_compile_error = true
+columns = ["func", "call"]
+rows = [
+  ["std.process.run",   'const _done = try process.run("git", ["--version"])'],
+  ["std.process.start", 'const _child = try process.start("git", ["--version"])'],
+]

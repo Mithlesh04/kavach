@@ -1,0 +1,13 @@
+// Item: list.median
+// Category: basic
+// About: median gives the middle value in sorted order, as a Float for whole numbers.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4.0
+
+fn main() {
+    const waits = [3, 9, 4]
+    print(waits.median(w => w) ?? 0.0)
+}

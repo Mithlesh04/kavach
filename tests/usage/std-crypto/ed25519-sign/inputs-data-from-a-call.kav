@@ -1,0 +1,25 @@
+// Item: std.crypto.ed25519_sign
+// Category: inputs
+// About: The data may be a function's result and the key a variable passed in.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_secret, std.crypto.ed25519_public, std.crypto.ed25519_verify
+// expect output: true
+
+use std.crypto
+
+fn receipt(order: Int) -> Bytes {
+    `receipt for order {order}`.bytes()
+}
+
+fn signed(key: Bytes, order: Int) -> Bytes ! CryptoError {
+    try crypto.ed25519_sign(key, receipt(order))
+}
+
+fn main() ! CryptoError {
+    const key = crypto.ed25519_secret()
+    const signature = try signed(key, 7)
+    print(crypto.ed25519_verify(try crypto.ed25519_public(key), receipt(7), signature))
+}

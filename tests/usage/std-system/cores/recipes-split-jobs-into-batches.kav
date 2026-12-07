@@ -1,0 +1,22 @@
+// Item: std.system.cores
+// Category: recipes
+// About: A program splits its jobs into one batch per thread, so every job lands in a batch.
+// Spec: 14.25, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: machine
+// expect output: 13
+// expect output: true
+
+use std.system
+
+fn batch_size(jobs: Int, threads: Int) -> Int {
+    (jobs + threads - 1) / threads
+}
+
+fn main() {
+    print(batch_size(100, 8))
+    const threads = system.cores().logical
+    print(batch_size(100, threads) * threads >= 100)
+}

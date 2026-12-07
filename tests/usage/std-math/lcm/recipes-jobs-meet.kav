@@ -1,0 +1,29 @@
+// Item: std.math.lcm
+// Category: recipes
+// About: Jobs run every few minutes meet when their least common multiple comes round; none when it doesn't fit in Int.
+// Spec: 14.5, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, optional
+// expect output: 60
+// expect output: none
+
+use std.math
+
+fn all_meet(periods: [Int]) -> Int? {
+    let together = 1
+    for period in periods {
+        const next = math.lcm(together, period)
+        if next == none {
+            return none
+        }
+        together = next ?? 0
+    }
+    together
+}
+
+fn main() {
+    print(all_meet([4, 6, 10]))
+    print(all_meet([4611686018427387904, 3]))
+}

@@ -1,0 +1,14 @@
+// Item: list.unique
+// Category: chain
+// About: unique then sort gives each word once, in order.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sort
+// expect output: ["apple", "fig", "pear"]
+
+fn main() {
+    const fruits = ["pear", "fig", "pear", "apple"]
+    print(fruits.unique().sort())
+}

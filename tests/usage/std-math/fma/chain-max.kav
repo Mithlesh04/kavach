@@ -1,0 +1,19 @@
+// Item: std.math.fma
+// Category: chain
+// About: The fused result feeds max, which keeps it at least 0.0.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.max
+// expect output: 0.0
+
+use std.math
+
+fn balance(rate: Float, months: Float, start: Float) -> Float {
+    math.fma(rate, months, start).max(0.0)
+}
+
+fn main() {
+    print(balance(-25.0, 6.0, 100.0))
+}

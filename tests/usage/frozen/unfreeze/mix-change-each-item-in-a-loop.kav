@@ -1,0 +1,18 @@
+// Item: unfreeze
+// Category: mix
+// About: A copy from unfreeze() has each item raised in a for loop, while the frozen list stays as it was.
+// Spec: 2.20, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: [110, 260] [100, 250]
+
+fn main() {
+    const prices = [100, 250].freeze()
+    let raised = prices.unfreeze()
+    for i in 0..raised.len() {
+        raised[i] += 10
+    }
+    print(raised, prices)
+}

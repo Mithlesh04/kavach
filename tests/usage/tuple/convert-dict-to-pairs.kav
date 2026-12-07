@@ -1,0 +1,17 @@
+// Item: tuple
+// Category: convert
+// About: A dict's to_list gives its entries as (key, value) tuples, which sort by value through a key on the tuple's item.
+// Spec: 14.2, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.to_list, list.sort_by
+// expect output: [("ravi", 27), ("asha", 31)]
+// expect output: asha
+
+fn main() {
+    const ages = {"asha": 31, "ravi": 27}
+    const pairs = ages.to_list().sort_by(p => p.1)
+    print(pairs)
+    print(pairs[#1].0)
+}

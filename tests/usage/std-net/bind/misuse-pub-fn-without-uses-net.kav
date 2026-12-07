@@ -1,0 +1,21 @@
+// Item: std.net.bind
+// Category: misuse
+// About: A public function that binds a UDP socket must list Net in its uses clause.
+// Spec: 14.10, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn open_socket() -> UdpSocket ! NetError uses Net {
+//         try net.bind("127.0.0.1:0")
+//     }
+// expect compile error
+
+use std.net
+
+pub fn open_socket() -> UdpSocket ! NetError {
+    try net.bind("127.0.0.1:0")       // error: capability
+}
+
+fn main() {
+}

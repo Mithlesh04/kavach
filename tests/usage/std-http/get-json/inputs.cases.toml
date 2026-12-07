@@ -1,0 +1,33 @@
+schema = 1
+item = "std.http.get_json"
+category = "inputs"
+about = "http.get_json decodes the answer into the type {type}."
+spec = "14.11, 2.12"
+since = "1.0.0"
+source = "ai"
+uses = "std.http.serve, std.http.json_response, std.json.of, std.net.listen"
+needs = "net"
+template = """
+use std.http
+use std.json
+use std.net
+
+fn answer(r: Request) -> Response {
+    http.json_response(200, json.of({value}))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, answer)
+    print(try http.get_json<{type}>("http://" + listener.address() + "/"))
+}
+"""
+expect_output = ["{shown}"]
+columns = ["type", "value", "shown"]
+rows = [
+  ["Int",      "7",            "7"],
+  ["Bool",     "true",         "true"],
+  ["String",   "\"masala\"",   "masala"],
+  ["[Int]",    "[1, 2]",       "[1, 2]"],
+  ["Float",    "2.5",          "2.5"],
+]

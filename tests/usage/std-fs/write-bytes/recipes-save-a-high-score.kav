@@ -1,0 +1,31 @@
+// Item: std.fs.write_bytes
+// Category: recipes
+// About: A game saves its high score as four little-endian bytes and reads it back when it starts again.
+// Spec: 14.3, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.read_bytes, bytes.read
+// Needs: files
+// expect output: Bytes(68100000)
+// expect output: 4200
+
+use std.fs
+
+fn save_score(path: String, score: UInt32) ! FsError uses Fs.write {
+    try fs.write_bytes(path, Bytes.of<UInt32>(score))
+}
+
+fn load_score(path: String) -> UInt32 ! FsError uses Fs.read {
+    (try fs.read_bytes(path)).read<UInt32>(0) ?? UInt32(0)
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-write-bytes-recipes"
+    const path = `{dir}/score.bin`
+    try fs.create_dir(dir)
+    try save_score(path, UInt32(4200))
+    print(try fs.read_bytes(path))
+    print(try load_score(path))
+    try fs.remove_all(dir)
+}

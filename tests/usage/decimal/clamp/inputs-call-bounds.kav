@@ -1,0 +1,21 @@
+// Item: decimal.clamp
+// Category: inputs
+// About: clamp takes its bounds from function calls.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 5.00
+
+fn lowest_fee() -> Decimal {
+    5.00
+}
+
+fn highest_fee() -> Decimal {
+    50.00
+}
+
+fn main() {
+    const fee: Decimal = 1.99
+    print(fee.clamp(lowest_fee(), highest_fee()))
+}

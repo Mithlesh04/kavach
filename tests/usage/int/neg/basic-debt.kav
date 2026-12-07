@@ -1,0 +1,13 @@
+// Item: int.neg
+// Category: basic
+// About: neg is the unary - of a number, called as a method.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: -40
+
+fn main() {
+    const debt = 40
+    print(debt.neg())
+}

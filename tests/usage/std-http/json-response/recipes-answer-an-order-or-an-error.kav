@@ -1,0 +1,36 @@
+// Item: std.http.json_response
+// Category: recipes
+// About: An order handler answers 201 with a JSON receipt, or 400 with a JSON message when the body isn't an order.
+// Spec: 14.11, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.read_json, std.json.of, std.json.stringify, std.json.decode
+// expect output: 201 2 x chai
+// expect output: 400 not an order
+
+use std.http
+use std.json
+
+type Order {
+    item: String
+    qty: Int
+}
+
+type Reply {
+    message: String
+}
+
+fn take(r: Request) -> Response {
+    const order = http.read_json<Order>(r) catch _ => return http.json_response(400, json.of(Reply(message: "not an order")))
+    http.json_response(201, json.of(Reply(message: `{order.qty} x {order.item}`)))
+}
+
+fn main() ! Error {
+    const good = json.stringify(Order(item: "chai", qty: 2)).bytes()
+    for body in [good, "two chai".bytes()] {
+        const answer = take(Request(method: "POST", path: "/orders", headers: [], body: body))
+        const reply = try json.decode<Reply>(answer.body.text() ?? "")
+        print(`{answer.status} {reply.message}`)
+    }
+}

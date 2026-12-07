@@ -1,0 +1,16 @@
+// Item: float.is_infinite
+// Category: misuse
+// About: Whole numbers have no infinity, so an Int has no is_infinite.
+// Spec: 14.2, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const limit: Int? = none
+//     print(limit == none)
+// expect compile error
+
+fn main() {
+    const limit = 100
+    print(limit.is_infinite())       // error: no-method
+}

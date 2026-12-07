@@ -1,0 +1,24 @@
+schema = 1
+item = "float"
+category = "convert"
+about = "Float32 of the Float {value} is rounded to single precision, giving {shown}."
+spec = "2.1, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn narrow(value: Float) -> Float32 {
+    Float32(value)
+}
+
+fn main() {
+    print(narrow({value}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "value", "shown"]
+rows = [
+  ["tenth",              "0.1",          "0.1"],
+  ["needs-25-bits",      "16777217.0",   "16777216.0"],
+  ["negative-zero",      "-0.0",         "-0.0"],
+  ["infinity",           "infinity",     "inf"],
+]

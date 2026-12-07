@@ -1,0 +1,23 @@
+schema = 1
+item = "std.regex.Regex.replace_all"
+category = "edges"
+about = "{says}"
+spec = "14.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.regex
+
+fn main() ! Error {
+    const pattern = try regex.new({pattern})
+    print(pattern.replace_all({input}, "#"))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "pattern", "input", "out", "says"]
+rows = [
+  ["no-match",   '"\d"',    '"abc"',    "abc",  "Text without a match comes back as it was."],
+  ["each-digit", '"\d"',    '"a1b22"',  "a#b##", "Each match is replaced on its own."],
+  ["runs",       '"\d+"',   '"a1b22"',  "a#b#", "A run is one match."],
+  ["unicode",    '"[éè]"',  '"élève"',  "#l#ve", "Matches in Unicode text."],
+]

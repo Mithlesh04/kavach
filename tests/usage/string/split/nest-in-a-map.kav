@@ -1,0 +1,13 @@
+// Item: string.split
+// Category: nest
+// About: split is called inside map's lambda, giving a list of lists.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [["a", "b"], ["c"]]
+
+fn main() {
+    print(["a b", "c"].map(s => s.split(" ")))
+}

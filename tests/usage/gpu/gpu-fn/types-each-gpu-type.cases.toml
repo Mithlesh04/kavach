@@ -1,0 +1,27 @@
+schema = 1
+item = "gpu fn"
+category = "types"
+about = "A `gpu fn` takes and gives `{type}`, and a list of them maps through it."
+spec = "15.1, 15.2"
+since = "1.0.0"
+source = "ai"
+needs = "gpu"
+template = """
+gpu fn step(v: {type}) -> {type} {{
+    {body}
+}}
+
+fn main() {{
+    const items: [{type}] = {input}
+    print(items.map(step))
+}}
+"""
+expect_output = ["{output}"]
+columns = ["name", "type", "body", "input", "output"]
+rows = [
+  ["int32",   "Int32",   "v - 10",       "[0, 10, -5]",       "[-10, 0, -15]"],
+  ["uint32",  "UInt32",  "v * 3",        "[0, 1, 1000000]",   "[0, 3, 3000000]"],
+  ["float32", "Float32", "v * 2.0 + 0.5", "[1.0, -0.25, 0.0]", "[2.5, 0.0, 0.5]"],
+  ["bool",    "Bool",    "not v",        "[true, false]",     "[false, true]"],
+  ["tuple",   "(Int32, Bool)", "(v.0 + 1, not v.1)", "[(1, true), (-1, false)]", "[(2, false), (0, true)]"],
+]

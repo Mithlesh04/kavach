@@ -1,0 +1,20 @@
+// Item: std.math.clamp
+// Category: fails
+// About: lo above hi breaks clamp's contract on floats too: a panic.
+// Spec: 14.5, 14.2, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0.5
+// expect panic
+
+use std.math
+
+fn keep(value: Float, lo: Float, hi: Float) -> Float {
+    math.clamp(value, lo, hi)
+}
+
+fn main() {
+    print(keep(0.5, 0.0, 1.0))
+    print(keep(0.5, 1.0, 0.0))
+}

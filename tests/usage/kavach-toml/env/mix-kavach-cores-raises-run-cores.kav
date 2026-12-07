@@ -1,0 +1,23 @@
+// Item: env.KAVACH_CORES
+// Category: mix
+// About: KAVACH_CORES=2 wins over [run] cores = 1 too, so on a machine with at least two cores system.cores() says 2.
+// Spec: 4.9, 10.11, 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.system.cores, kavach-toml.run.cores
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [run]
+//     cores = 1
+// Env: KAVACH_CORES=2
+// expect output: 2
+
+use std.system
+
+fn main() {
+    print(system.cores().logical)
+}

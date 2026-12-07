@@ -1,0 +1,25 @@
+// Item: shared.update_with
+// Category: recipes
+// About: Tasks take ticket numbers from one shared counter, each knowing the number it took, in the order of their turns.
+// Spec: 6.2, 9.1, 9.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: shared.get, spawn, task.wait, try
+// expect output: asha has ticket 100
+// expect output: ravi has ticket 101
+// expect output: next ticket: 102
+
+fn issue(next: Shared<Int>, name: String) -> String {
+    const number = next.update_with(n => (n + 1, n))
+    `{name} has ticket {number}`
+}
+
+fn main() ! Error {
+    const next = Shared(100)
+    const asha = spawn issue(next, "asha")
+    const ravi = spawn issue(next, "ravi")
+    print(try asha.wait())
+    print(try ravi.wait())
+    print(`next ticket: {next.get()}`)
+}

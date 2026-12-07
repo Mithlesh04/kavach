@@ -1,0 +1,16 @@
+// Item: ring.is_empty
+// Category: misuse
+// About: is_empty takes no argument; to ask about one item, use contains.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const recent = Ring<Int, max: 2>([5])
+//     print(recent.contains(0))
+// expect compile error
+
+fn main() {
+    const recent = Ring<Int, max: 2>([5])
+    print(recent.is_empty(0))   // error: arguments
+}

@@ -1,0 +1,24 @@
+// Item: list.left_join
+// Category: basic
+// About: left_join keeps every order, giving none for the user when no id matches.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [(2.5, "asha"), (4.0, "unknown")]
+
+type User {
+    id: Int
+    name: String
+}
+
+type Order {
+    user_id: Int
+    total: Float
+}
+
+fn main() {
+    const users = [User(id: 1, name: "asha")]
+    const orders = [Order(user_id: 1, total: 2.5), Order(user_id: 9, total: 4.0)]
+    print(orders.left_join(users, .user_id, .id, (o, u) => (o.total, u?.name ?? "unknown")))
+}

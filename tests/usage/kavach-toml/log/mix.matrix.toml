@@ -1,0 +1,41 @@
+schema = 1
+item = "kavach-toml.log"
+category = "mix"
+about = "[log] with level {level}, an event type's level {levels} and rotation keys {rotation} writes a warning about the till in each combination."
+spec = "14.12, 10.11"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+uses = "std.log"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[log]\n{level.line}\n{rotation.line}\n\n[log.levels]\n{levels.line}\n" }
+template = """
+use std.log
+
+type TillShort: LogEvent {
+    amount: Int
+}
+
+fn main() {
+    log.warn(TillShort(amount: 40))
+    print("closed")
+}
+"""
+expect_output = ["WARN TillShort(amount: 40)", "closed"]
+
+[axes]
+level = [
+  { name = "left-out", line = "" },
+  { name = "debug",    line = "level = \"debug\"" },
+  { name = "info",     line = "level = \"info\"" },
+  { name = "warn",     line = "level = \"warn\"" },
+]
+levels = [
+  { name = "none",     line = "" },
+  { name = "debug",    line = "TillShort = \"debug\"" },
+  { name = "warn",     line = "TillShort = \"warn\"" },
+]
+rotation = [
+  { name = "left-out", line = "" },
+  { name = "max-bytes", line = "max_bytes = 2_000_000" },
+  { name = "keep",     line = "keep = 3" },
+]

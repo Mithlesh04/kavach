@@ -1,0 +1,17 @@
+// Item: char.is_letter
+// Category: inputs
+// About: is_letter counts the letters of a parameter.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, list.count
+// expect output: 2
+
+fn letters(code: String) -> Int {
+    code.chars().count(c => c.is_letter())
+}
+
+fn main() {
+    print(letters("R2-D2"))
+}

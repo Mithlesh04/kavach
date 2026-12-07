@@ -1,0 +1,16 @@
+// Item: float.is_infinite
+// Category: inputs
+// About: A product past the largest Float, worked out while running, is infinite.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true false
+
+fn grow(value: Float) -> Float {
+    value * 10.0
+}
+
+fn main() {
+    print(grow(1e308).is_infinite(), grow(1e300).is_infinite())
+}

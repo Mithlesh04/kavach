@@ -1,0 +1,21 @@
+// Item: kavach-cli.run
+// Category: inputs
+// About: With a file, kavach run gives the program the arguments after --.
+// Spec: 10.5, 10.9, 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.args
+// Command: kavach run report.kav -- 3
+// File: report.kav
+//     use std.cli
+//
+//     fn main() ! Error {
+//         const days = try Int(cli.args()[0])
+//         print(`report for {days} days`)
+//     }
+// expect output: report for 3 days
+
+fn main() {
+    print("not this one")
+}

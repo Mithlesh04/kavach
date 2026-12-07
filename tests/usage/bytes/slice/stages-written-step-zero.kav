@@ -1,0 +1,15 @@
+// Item: bytes.slice
+// Category: stages
+// About: A step of 0 written in a slice is refused while compiling; worked out while running, it panics, as fails-step-worked-out-zero shows.
+// Spec: 2.13, 2.19, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(data[::1])
+// expect compile error
+
+fn main() {
+    const data = Bytes([1, 2, 3])
+    print(data[::0])                   // error: always-fails
+}

@@ -1,0 +1,29 @@
+// Item: std.test.Gen.pick
+// Category: recipes
+// About: Support tickets get a priority picked from three, so the hours to reply are always one of three.
+// Spec: 14.7, 11.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Sample, ensure
+// expect test pass
+
+type Ticket: Sample {
+    priority: String
+
+    fn sample(gen: Gen) -> Ticket {
+        Ticket(priority: gen.pick(["low", "normal", "urgent"]))
+    }
+}
+
+fn reply_hours(t: Ticket) -> Int
+    ensure result == 1 or result == 8 or result == 48
+{
+    if t.priority == "urgent" {
+        1
+    } else if t.priority == "normal" {
+        8
+    } else {
+        48
+    }
+}

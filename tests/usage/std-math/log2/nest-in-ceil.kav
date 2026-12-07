@@ -1,0 +1,19 @@
+// Item: std.math.log2
+// Category: nest
+// About: log2 inside ceil gives the bits needed for 100 values.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.ceil
+// expect output: 7.0
+
+use std.math
+
+fn bits_for(values: Float) -> Float {
+    math.ceil(math.log2(values))
+}
+
+fn main() {
+    print(bits_for(100.0))
+}

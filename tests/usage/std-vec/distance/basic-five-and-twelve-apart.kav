@@ -1,0 +1,14 @@
+// Item: std.vec.Vec2.distance
+// Category: basic
+// About: distance gives how far one point is from another.
+// Spec: 14.28
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 13.0
+
+use std.vec
+
+fn main() {
+    print(Vec2(x: 2.0, y: 3.0).distance(Vec2(x: 7.0, y: 15.0)))
+}

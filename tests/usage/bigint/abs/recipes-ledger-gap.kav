@@ -1,0 +1,16 @@
+// Item: bigint.abs
+// Category: recipes
+// About: The gap between two ledger totals, whichever is larger.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 12345 12345
+
+fn gap(first: BigInt, second: BigInt) -> BigInt {
+    (first - second).abs()
+}
+
+fn main() {
+    print(gap(10 ** 30, 10 ** 30 + 12345), gap(10 ** 30 + 12345, 10 ** 30))
+}

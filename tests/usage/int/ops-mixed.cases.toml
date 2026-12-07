@@ -1,0 +1,28 @@
+schema = 1
+item = "int"
+category = "ops"
+about = "{left} {op} {right}: two number types with no implicit conversion between them, a compile error."
+spec = "2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn combine(first: {left}, second: {right}) {
+    print(first {op} second)       // error: type-mismatch
+}
+
+fn main() {
+    combine(1, 2)
+}
+'''
+expect_compile_error = true
+columns = ["case", "left", "op", "right"]
+rows = [
+  ["UInt8-plus-Int8",           "UInt8",           "+",   "Int8"],
+  ["Int-times-UInt64",          "Int",             "*",   "UInt64"],
+  ["Int32-less-than-Int",       "Int32",           "<",   "Int"],
+  ["bits-12-minus-Int16",       "Int<bits: 12>",   "-",   "Int16"],
+  ["UInt16-and-UInt32",         "UInt16",          "&",   "UInt32"],
+  ["Int-plus-Decimal",          "Int",             "+",   "Decimal"],
+  ["Int32-plus-BigInt",         "Int32",           "+",   "BigInt"],
+  ["range-plus-other-range",    "Int<range: 1..=6>", "+", "Int<range: 0..=9>"],
+]

@@ -1,0 +1,16 @@
+// Item: std.time.Date.add_days
+// Category: nest
+// About: The date add_days gives is used inside interpolation, through its weekday.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Date.weekday
+// expect output: delivery on Thursday
+
+use std.time
+
+fn main() {
+    const ordered = time.Date(year: 2026, month: 11, day: 4)
+    print(`delivery on {ordered.add_days(1).weekday()}`)
+}

@@ -1,0 +1,20 @@
+schema = 1
+item = "std.reflect.has_member"
+category = "edges"
+about = "\"chai\".has_member(\"{member}\") is {has}: {name}."
+spec = "14.32"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    print("chai".has_member("{member}"))
+}
+"""
+expect_output = ["{has}"]
+columns = ["name", "member", "has"]
+rows = [
+  ["an-empty-name", "", "false"],
+  ["another-case", "Len", "false"],
+  ["another-language-name", "toUpperCase", "false"],
+  ["a-built-in-method", "trim", "true"],
+]

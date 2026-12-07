@@ -1,0 +1,16 @@
+// Item: std.log.count
+// Category: edges
+// About: Zero and the largest Int are both numbers a counter takes.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: done
+
+use std.log
+
+fn main() {
+    log.count("retries", 0)
+    log.count("bytes_seen", 9223372036854775807)
+    print("done")
+}

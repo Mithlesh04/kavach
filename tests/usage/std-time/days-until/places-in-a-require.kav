@@ -1,0 +1,21 @@
+// Item: std.time.Date.days_until
+// Category: places
+// About: days_until can be used in a function's require, as it reads no clock.
+// Spec: 14.4, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require
+// expect output: 3
+
+use std.time
+
+fn nights(check_in: time.Date, check_out: time.Date) -> Int
+    require check_in.days_until(check_out) > 0
+{
+    check_in.days_until(check_out)
+}
+
+fn main() {
+    print(nights(time.Date(year: 2026, month: 12, day: 30), time.Date(year: 2027, month: 1, day: 2)))
+}

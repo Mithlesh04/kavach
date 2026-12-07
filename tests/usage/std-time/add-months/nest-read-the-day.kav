@@ -1,0 +1,14 @@
+// Item: std.time.Date.add_months
+// Category: nest
+// About: A field is read straight from the date add_months gives: January 31 and one month is February 28 in 2026.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 28
+
+use std.time
+
+fn main() {
+    print(time.Date(year: 2026, month: 1, day: 31).add_months(1).day)
+}

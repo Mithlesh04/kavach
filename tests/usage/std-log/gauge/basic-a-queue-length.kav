@@ -1,0 +1,15 @@
+// Item: std.log.gauge
+// Category: basic
+// About: log.gauge records the latest value of a name, such as a queue's length.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: measured
+
+use std.log
+
+fn main() {
+    log.gauge("queue_length", 12.0)
+    print("measured")
+}

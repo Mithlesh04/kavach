@@ -1,0 +1,16 @@
+// Item: set.sum
+// Category: misuse
+// About: sum adds numbers: a lambda giving text is a type mismatch.
+// Spec: 14.2, 2.9, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const words = Set.of("tea", "jam")
+//     print(words.sum(w => w.len()))
+// expect compile error
+
+fn main() {
+    const words = Set.of("tea", "jam")
+    print(words.sum(w => w))     // error: type-mismatch
+}

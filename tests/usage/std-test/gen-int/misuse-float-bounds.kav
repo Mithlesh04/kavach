@@ -1,0 +1,23 @@
+// Item: std.test.Gen.int
+// Category: misuse
+// About: gen.int takes whole-number bounds; Float bounds are refused.
+// Spec: 14.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Sample
+// Fix:
+//         Score(points: gen.int(0, 10))
+// expect compile error
+
+type Score: Sample {
+    points: Int
+
+    fn sample(gen: Gen) -> Score {
+        Score(points: gen.int(0.0, 10.0))       // error: type-mismatch
+    }
+}
+
+fn main() {
+    print(Score(points: 3))
+}

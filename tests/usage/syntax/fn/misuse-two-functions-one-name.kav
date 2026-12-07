@@ -1,0 +1,28 @@
+// Item: fn
+// Category: misuse
+// About: Two functions can't share a name with different parameters, as Kavach has no overloading.
+// Spec: 1.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn square_area(side: Int) -> Int {
+//         side * side
+//     }
+//
+//     fn rect_area(width: Int, height: Int) -> Int {
+//         width * height
+//     }
+// expect compile error
+
+fn area(side: Int) -> Int {
+    side * side
+}
+
+fn area(width: Int, height: Int) -> Int {     // error: not-kavach
+    width * height
+}
+
+fn main() {
+    print(area(3))
+}

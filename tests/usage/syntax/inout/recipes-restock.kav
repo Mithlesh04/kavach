@@ -1,0 +1,20 @@
+// Item: inout
+// Category: recipes
+// About: A restock function takes the whole stock dict as inout, since one of its entries can't be.
+// Spec: 3.9, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, optional
+// expect output: {"tea": 5, "rice": 4}
+
+fn restock(inout stock: {String: Int}, item: String, count: Int) {
+    stock[item] = (stock[item] ?? 0) + count
+}
+
+fn main() {
+    let stock = {"tea": 2}
+    restock(stock, "tea", 3)
+    restock(stock, "rice", 4)
+    print(stock)
+}

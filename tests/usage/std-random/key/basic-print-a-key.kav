@@ -1,0 +1,14 @@
+// Item: std.random.key
+// Category: basic
+// About: random.key makes the key for a seed, a record of two UInt32 words.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Key(high: 0, low: 42)
+
+use std.random
+
+fn main() {
+    print(random.key(42))
+}

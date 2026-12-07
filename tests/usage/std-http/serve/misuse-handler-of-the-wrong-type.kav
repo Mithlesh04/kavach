@@ -1,0 +1,25 @@
+// Item: std.http.serve
+// Category: misuse
+// About: http.serve's handler takes a Request and gives a Response, not text to text.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen
+// Fix:
+//     fn hello(r: Request) -> Response {
+//         http.text(200, `hello {r.path}`)
+//     }
+// expect compile error
+
+use std.http
+use std.net
+
+fn hello(path: String) -> String {
+    `hello {path}`
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    try http.serve(listener, hello)      // error: type-mismatch
+}

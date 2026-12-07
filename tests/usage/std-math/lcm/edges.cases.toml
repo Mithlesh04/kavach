@@ -1,0 +1,27 @@
+schema = 1
+item = "std.math.lcm"
+category = "edges"
+about = "lcm({a}, {b}) is {shown}."
+spec = "14.5, 2.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn common(a: Int, b: Int) {
+    print(math.lcm(a, b))
+}
+
+fn main() {
+    common({a}, {b})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "a", "b", "shown"]
+rows = [
+  ["ones",              "1",                    "1",    "1"],
+  ["same",              "7",                    "7",    "7"],
+  ["one-divides-other", "5",                    "20",   "20"],
+  ["just-fits",         "4611686018427387904",  "2",    "4611686018427387904"],
+  ["past-int",          "4611686018427387904",  "3",    "none"],
+]

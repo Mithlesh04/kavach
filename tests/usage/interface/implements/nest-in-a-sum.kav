@@ -1,0 +1,26 @@
+// Item: interface.implements
+// Category: nest
+// About: Method calls on two interface values are added inside a template.
+// Spec: 2.15, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: total area 13
+
+interface Shape {
+    fn area(self) -> Int
+}
+
+type Square: Shape {
+    side: Int
+
+    fn area(self) -> Int {
+        self.side * self.side
+    }
+}
+
+fn main() {
+    const a: Shape = Square(side: 2)
+    const b: Shape = Square(side: 3)
+    print(`total area {a.area() + b.area()}`)
+}

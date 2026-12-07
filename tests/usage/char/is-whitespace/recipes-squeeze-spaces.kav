@@ -1,0 +1,30 @@
+// Item: char.is_whitespace
+// Category: recipes
+// About: Collapse each run of white space in a line into one space, with none at the ends.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, string.is_empty
+// expect output: [a b c]
+
+fn squeeze(line: String) -> String {
+    let result = ""
+    let gap = false
+    for c in line.chars() {
+        if c.is_whitespace() {
+            gap = true
+        } else {
+            if gap and not result.is_empty() {
+                result += " "
+            }
+            result += `{c}`
+            gap = false
+        }
+    }
+    result
+}
+
+fn main() {
+    print("[" + squeeze(`  a \t b  c `) + "]")
+}

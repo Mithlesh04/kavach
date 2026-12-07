@@ -1,0 +1,21 @@
+// Item: habits.rust
+// Category: recipes
+// About: Rust's `if let Some(price) = menu.get(item)` in Kavach: reading a dict gives an optional, and `if let` takes its value.
+// Spec: 2.7, 4.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, if-let, optional, for
+// expect output: tea: 20
+// expect output: juice: not on the menu
+
+fn main() {
+    const menu = {"tea": 20, "coffee": 35}
+    for item in ["tea", "juice"] {
+        if let price = menu[item] {
+            print(`{item}: {price}`)
+        } else {
+            print(`{item}: not on the menu`)
+        }
+    }
+}

@@ -1,0 +1,16 @@
+// Item: std.text.find_float
+// Category: recipes
+// About: Add up the prices written on the lines of a receipt.
+// Spec: 14.9, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum
+// expect output: 47.75
+
+use std.text
+
+fn main() {
+    const receipt = ["chai .... 12.50", "samosa .. 30.00", "tip ..... 5.25"]
+    print(receipt.sum(line => text.find_float(line) ?? 0.0))
+}

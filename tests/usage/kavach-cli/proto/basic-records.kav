@@ -1,0 +1,30 @@
+// Item: kavach-cli.proto
+// Category: basic
+// About: kavach proto file prints the proto3 file for the program's record types, and ends with exit code 0.
+// Spec: 10.5, 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record
+// Command: kavach proto src/main.kav
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect exit: 0
+
+type Order {
+    id: Int
+    item: String
+    qty: Int
+}
+
+type Placed {
+    total: Float
+}
+
+fn main() {
+    const order = Order(id: 7, item: "pen", qty: 2)
+    const placed = Placed(total: 5.0)
+    print(`{order.item} {placed.total}`)
+}

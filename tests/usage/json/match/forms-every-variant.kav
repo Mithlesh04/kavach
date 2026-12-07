@@ -1,0 +1,27 @@
+// Item: match
+// Category: forms
+// About: A match lists every Json variant, so no catch-all arm is needed.
+// Spec: 2.12, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: null
+// expect output: bool false
+// expect output: object of 1
+
+fn kind(j: Json) -> String {
+    match j {
+        Json.Null => "null",
+        Json.Boolean(value) => `bool {value}`,
+        Json.Number(digits) => `number {digits}`,
+        Json.Text(value) => `text {value}`,
+        Json.Array(items) => `list of {items.len()}`,
+        Json.Object(fields) => `object of {fields.len()}`,
+    }
+}
+
+fn main() {
+    print(kind(none))
+    print(kind(false))
+    print(kind({"a": 1}))
+}

@@ -1,0 +1,16 @@
+// Item: int.bit_or
+// Category: recipes
+// About: Build a Unix file mode from the owner's, the group's and everyone's rights.
+// Spec: 2.16, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 420
+
+fn mode(owner: UInt16, group: UInt16, others: UInt16) -> UInt16 {
+    (owner << 6).bit_or(group << 3).bit_or(others)
+}
+
+fn main() {
+    print(mode(0o6, 0o4, 0o4))
+}

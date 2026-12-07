@@ -1,0 +1,19 @@
+// Item: std.math.asin
+// Category: inputs
+// About: asin takes an expression: the angle of a ramp from its height over its length.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn ramp_angle(height: Float, length: Float) -> Float {
+    math.asin(height / length)
+}
+
+fn main() {
+    print(ramp_angle(3.0, 6.0).near(math.pi / 6.0))
+}

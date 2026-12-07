@@ -1,0 +1,17 @@
+// Item: std.regex.Regex.replace
+// Category: misuse
+// About: replace takes the text and what to put: one argument is not enough.
+// Spec: 14.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(digit.replace("a1", "#"))
+// expect compile error
+
+use std.regex
+
+fn main() ! Error {
+    const digit = try regex.new("\d")
+    print(digit.replace("a1"))             // error: arguments
+}

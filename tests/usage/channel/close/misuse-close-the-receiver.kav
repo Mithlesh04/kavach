@@ -1,0 +1,20 @@
+// Item: sender.close
+// Category: misuse
+// About: Only the Sender end closes a channel; the Receiver has no close.
+// Spec: 9.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: sender.put, for
+// Fix:
+//     send.close()
+// expect compile error
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    send.put(3)
+    receive.close()         // error: no-method
+    for n in receive {
+        print(n)
+    }
+}

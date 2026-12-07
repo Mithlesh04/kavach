@@ -1,0 +1,18 @@
+// Item: std.math.floor
+// Category: inputs
+// About: floor takes an expression: the number of whole pages for 45 lines at 10 a page.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4.0
+
+use std.math
+
+fn full_pages(lines: Float, per_page: Float) -> Float {
+    math.floor(lines / per_page)
+}
+
+fn main() {
+    print(full_pages(45.0, 10.0))
+}

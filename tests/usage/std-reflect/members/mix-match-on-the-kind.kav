@@ -1,0 +1,31 @@
+// Item: std.reflect.members
+// Category: mix
+// About: A match on each member's kind tells fields from methods.
+// Spec: 14.32, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect output: field balance
+// expect output: method deposit(amount: Int)
+
+use std.reflect.{MemberKind}
+
+type Account {
+    balance: Int
+
+    fn deposit(self, amount: Int) -> Account {
+        self with { balance: self.balance + amount }
+    }
+}
+
+fn main() {
+    for m in Account.members() {
+        const params = m.params.map(p => `{p.name}: {p.type_name}`).join(", ")
+        match m.kind {
+            MemberKind.Field => print(`field {m.name}`),
+            MemberKind.Method => print(`method {m.name}({params})`),
+            _ => print(`other {m.name}`),
+        }
+    }
+}

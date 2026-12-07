@@ -1,0 +1,19 @@
+// Item: bytes.write
+// Category: recipes
+// About: Build a message whose first two bytes give the length of its body.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.of, bytes.plus
+// expect output: Bytes(00026869)
+
+fn frame(body: String) -> Bytes {
+    let out = Bytes.of<UInt16>(0) + body.bytes()
+    out.write<UInt16>(0, UInt16(out.len() - 2), big_endian: true)
+    out
+}
+
+fn main() {
+    print(frame("hi"))
+}

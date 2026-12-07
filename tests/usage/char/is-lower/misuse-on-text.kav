@@ -1,0 +1,15 @@
+// Item: char.is_lower
+// Category: misuse
+// About: is_lower is a Char method: text is checked through its chars.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, list.all
+// Fix:
+//     print("abc".chars().all(c => c.is_lower()))
+// expect compile error
+
+fn main() {
+    print("abc".is_lower())            // error: no-method
+}

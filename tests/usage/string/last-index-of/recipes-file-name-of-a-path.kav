@@ -1,0 +1,20 @@
+// Item: string.last_index_of
+// Category: recipes
+// About: Get a file's name from a path: the text after the last slash.
+// Spec: 14.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.slice
+// expect output: README.md
+// expect output: notes.txt
+
+fn file_name(path: String) -> String {
+    const slash = path.last_index_of("/") ?? -1
+    path[slash + 1:]
+}
+
+fn main() {
+    print(file_name("docs/spec/README.md"))
+    print(file_name("notes.txt"))
+}

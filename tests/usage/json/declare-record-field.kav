@@ -1,0 +1,19 @@
+// Item: json
+// Category: declare
+// About: A record field of type Json holds any JSON value and prints it as compact JSON text.
+// Spec: 2.12, 2.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record
+// expect output: click [1,2]
+
+type Event {
+    kind: String
+    data: Json
+}
+
+fn main() {
+    const event = Event(kind: "click", data: [1, 2])
+    print(event.kind, event.data)
+}

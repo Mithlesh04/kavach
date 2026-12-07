@@ -1,0 +1,17 @@
+// Item: stream.find
+// Category: basic
+// About: find(f) gives the first item f is true for, or none.
+// Spec: 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// expect output: 2
+
+fn run(s: Stream<Int>) {
+    print(s.find(n => n > 1))
+}
+
+fn main() {
+    run([1, 2, 3])
+}

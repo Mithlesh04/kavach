@@ -1,0 +1,16 @@
+// Item: set.contains
+// Category: misuse
+// About: includes is another language's name: Kavach's is contains.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const allowed = Set.of("asha", "ravi")
+//     print(allowed.contains("ravi"))
+// expect compile error
+
+fn main() {
+    const allowed = Set.of("asha", "ravi")
+    print(allowed.includes("ravi"))     // error: not-kavach
+}

@@ -1,0 +1,29 @@
+// Item: std.fs.chunks
+// Category: nest
+// About: The stream fs.chunks gives is passed straight into a function that adds up its pieces.
+// Spec: 14.3, 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, bytes.len, for
+// Known-bug: not built (spec 2.22)
+// Needs: files
+// expect output: 26
+
+use std.fs
+
+fn total(pieces: Stream<Bytes>) -> Int {
+    let sum = 0
+    for piece in pieces {
+        sum += piece.len()
+    }
+    sum
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-chunks-nest"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/abc.txt`, "abcdefghijklmnopqrstuvwxyz")
+    print(total(try fs.chunks(`{dir}/abc.txt`, 10)))
+    try fs.remove_all(dir)
+}

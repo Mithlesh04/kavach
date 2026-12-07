@@ -1,0 +1,27 @@
+// Item: std.time.freeze
+// Category: recipes
+// About: A 30-day trial is checked without waiting 30 days: the clock is frozen, then moved on with sleep.
+// Spec: 14.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: clock
+// Uses: test, std.time.now_ms, std.time.sleep
+// expect test pass
+
+use std.time
+
+fn trial_ended(started: Int, now: Int) -> Bool
+    require started >= 0 and now >= started
+{
+    now - started >= 30.days.ms
+}
+
+test "a trial ends after 30 days" {
+    time.freeze(1_767_225_600_000)
+    const started = time.now_ms()
+    time.sleep(29.days)
+    assert not trial_ended(started, time.now_ms())
+    time.sleep(1.days)
+    assert trial_ended(started, time.now_ms())
+}

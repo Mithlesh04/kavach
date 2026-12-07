@@ -1,0 +1,24 @@
+// Item: for
+// Category: places
+// About: A return inside a for loop in a function leaves the loop and the function.
+// Spec: 4.4, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// expect output: -4
+// expect output: none
+
+fn first_negative(values: [Int]) -> Int? {
+    for value in values {
+        if value < 0 {
+            return value
+        }
+    }
+    none
+}
+
+fn main() {
+    print(first_negative([3, -4, -9]))
+    print(first_negative([1]))
+}

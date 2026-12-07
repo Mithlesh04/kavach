@@ -1,0 +1,15 @@
+// Item: std.term.underline
+// Category: nest
+// About: term.underline can style text that holds a bold number; both give plain text when output is not a terminal.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.bold
+// expect output: Chapter 1
+
+use std.term
+
+fn main() {
+    print(term.underline("Chapter " + term.bold("1")))
+}

@@ -1,0 +1,21 @@
+// Item: uses
+// Category: places
+// About: A method of a type lists what it uses, as a function does.
+// Spec: 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Chai Corner sells tea
+
+type Shop {
+    name: String
+
+    fn announce(self, item: String) uses Console {
+        print(`{self.name} sells {item}`)
+    }
+}
+
+fn main() {
+    const shop = Shop(name: "Chai Corner")
+    shop.announce("tea")
+}

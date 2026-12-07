@@ -1,0 +1,17 @@
+// Item: string.capitalize
+// Category: recipes
+// About: Turn a status code written in snake_case into a label for the screen.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.replace
+// expect output: Out of stock
+
+fn label(status: String) -> String {
+    status.replace("_", " ").capitalize()
+}
+
+fn main() {
+    print(label("out_of_stock"))
+}

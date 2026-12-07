@@ -1,0 +1,14 @@
+// Item: anonymous-record
+// Category: places
+// About: A lambda given to map builds an anonymous record for each item.
+// Spec: 2.14, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [(word: "tea", size: 3), (word: "chai", size: 4)]
+
+fn main() {
+    const words = ["tea", "chai"]
+    print(words.map(w => (word: w, size: w.len())))
+}

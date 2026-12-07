@@ -1,0 +1,24 @@
+schema = 1
+item = "bigint"
+category = "convert"
+about = "Reading the text \"{text}\" as a BigInt gives {shown}; text that is not a whole number takes the fallback, 0."
+spec = "2.1, 5.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn read(text: String) -> BigInt {
+    BigInt(text) catch _ => 0
+}
+
+fn main() {
+    print(read("{text}"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "text", "shown"]
+rows = [
+  ["spaces-negative",  " -42 ",                                        "-42"],
+  ["41-digits",        "99999999999999999999999999999999999999999",    "99999999999999999999999999999999999999999"],
+  ["empty",            "",                                             "0"],
+  ["letters",          "12ab",                                         "0"],
+]

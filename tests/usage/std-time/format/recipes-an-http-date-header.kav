@@ -1,0 +1,19 @@
+// Item: std.time.DateTime.format
+// Category: recipes
+// About: A Last-Modified header holds an HTTP date: the moment in UTC, with English names and GMT.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.utc
+// expect output: Last-Modified: Wed, 04 Nov 2026 09:05:30 GMT
+
+use std.time
+
+fn http_date(ms: Int) -> String {
+    time.utc(ms).format("ddd, DD MMM YYYY HH:mm:ss 'GMT'")
+}
+
+fn main() {
+    print(`Last-Modified: {http_date(1_793_783_130_000)}`)
+}

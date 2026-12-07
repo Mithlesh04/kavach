@@ -1,0 +1,15 @@
+// Item: std.random.Key.uniform
+// Category: chain
+// About: A key from split feeds uniform, and the draw repeats on every run.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.Key.split
+// expect output: true
+
+use std.random
+
+fn main() {
+    print(random.key(8).split(2)[1].uniform<Float32>() == random.key(8).split(2)[1].uniform<Float32>())
+}

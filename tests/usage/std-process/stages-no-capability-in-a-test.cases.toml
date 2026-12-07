@@ -1,0 +1,22 @@
+schema = 1
+item = "{func}"
+category = "stages"
+about = "{func} needs no capability, so a test block given none may call it: kavach check accepts it and the test passes."
+spec = "14.23, 11.8"
+since = "1.0.0"
+source = "ai"
+stages = "check, test"
+uses = "test"
+template = '''
+use std.process
+
+test "{func} needs nothing in a test" {
+    assert {call} >= 0
+}
+'''
+expect_test = "pass"
+columns = ["func", "call"]
+rows = [
+  ["std.process.cpu_ms",     'process.cpu_ms()'],
+  ["std.process.peak_bytes", 'process.peak_bytes()'],
+]

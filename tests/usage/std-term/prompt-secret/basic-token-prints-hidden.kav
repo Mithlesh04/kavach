@@ -1,0 +1,15 @@
+// Item: std.term.prompt_secret
+// Category: basic
+// About: term.prompt_secret prints its question; at the end of input the default Secret is used, and it prints with its text hidden.
+// Spec: 14.13, 8.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: API token? Secret(text: <secret>)
+
+use std.term
+
+fn main() {
+    const token = term.prompt_secret("API token?") ?? Secret(text: "local-dev")
+    print(token)
+}

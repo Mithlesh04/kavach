@@ -1,0 +1,19 @@
+// Item: std.process.start
+// Category: misuse
+// About: child.next() gives Output?, none once the program has ended, so it can't be kept as an Output.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.Child.next
+// Fix:
+//     const first = child.next() ?? return
+// expect compile error
+
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    const child = try process.start("git", ["--version"])
+    const first: Output = child.next()         // error: type-mismatch
+    print(first)
+}

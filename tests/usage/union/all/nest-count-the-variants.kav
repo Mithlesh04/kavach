@@ -1,0 +1,14 @@
+// Item: union.all
+// Category: nest
+// About: The list all() gives is counted inside a template.
+// Spec: 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3 states
+
+type Status = Pending | Paid | Refunded
+
+fn main() {
+    print(`{Status.all().len()} states`)
+}

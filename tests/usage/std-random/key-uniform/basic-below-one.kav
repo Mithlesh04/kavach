@@ -1,0 +1,15 @@
+// Item: std.random.Key.uniform
+// Category: basic
+// About: uniform gives a number from 0.0 up to, not including, 1.0, worked out from the key alone.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.random
+
+fn main() {
+    const x = random.key(3).uniform<Float>()
+    print(x >= 0.0 and x < 1.0)
+}

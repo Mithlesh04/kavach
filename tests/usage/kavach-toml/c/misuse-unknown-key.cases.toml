@@ -1,0 +1,22 @@
+schema = 1
+item = "kavach-toml.c"
+category = "misuse"
+about = "[c] has only sources and defines, so {key} is an error that names them."
+spec = "10.11, 10.7"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"calc\"\nunsafe = true\n\n[c]\n{key} = [\"{value}\"]  # error: check\n" }
+fix = { "kavach.toml" = "[package]\nname = \"calc\"\nunsafe = true\n\n[c]\n" }
+template = """
+fn main() {
+    print("never runs")
+}
+"""
+expect_compile_error = true
+columns = ["key", "value"]
+rows = [
+  ["source",   "c/answer.c" ],
+  ["includes", "c/include" ],
+  ["flags",    "-O3" ],
+  ["define",   "ANSWER=42" ],
+]

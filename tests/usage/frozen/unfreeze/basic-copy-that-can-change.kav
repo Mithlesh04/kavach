@@ -1,0 +1,15 @@
+// Item: unfreeze
+// Category: basic
+// About: unfreeze() gives a copy that can change, and the frozen value keeps what it held.
+// Spec: 2.20
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: {"cpu": 4, "memory": 512} {"cpu": 2, "memory": 512}
+
+fn main() {
+    const limits = {"cpu": 2, "memory": 512}.freeze()
+    let mine = limits.unfreeze()
+    mine["cpu"] = 4
+    print(mine, limits)
+}

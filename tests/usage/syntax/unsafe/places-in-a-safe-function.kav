@@ -1,0 +1,35 @@
+// Item: unsafe
+// Category: places
+// About: unsafe code wrapped in a small safe function is called from code that has no unsafe block.
+// Spec: 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, for
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 30
+
+fn sum_of_squares(count: Int) -> Int {
+    unsafe {
+        const squares: Ptr<Int> = alloc(count)
+        for i in 0..count {
+            squares.write(i, i * i)
+        }
+        let total = 0
+        for i in 0..count {
+            total += squares.read(i)
+        }
+        free(squares)
+        total
+    }
+}
+
+fn main() {
+    print(sum_of_squares(5))
+}

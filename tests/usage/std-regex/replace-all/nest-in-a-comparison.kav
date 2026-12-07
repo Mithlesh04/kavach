@@ -1,0 +1,16 @@
+// Item: std.regex.Regex.replace_all
+// Category: nest
+// About: replace_all's result is measured inside a comparison.
+// Spec: 14.8, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.len
+// expect output: true
+
+use std.regex
+
+fn main() ! Error {
+    const vowel = try regex.new("[aeiou]")
+    print(vowel.replace_all("banana", "").len() == 3)
+}

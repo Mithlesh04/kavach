@@ -1,0 +1,14 @@
+// Item: std.crypto.aes_key
+// Category: basic
+// About: crypto.aes_key gives a new 256-bit AES key.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 256 bits
+
+use std.crypto
+
+fn main() {
+    print(`{crypto.aes_key().len() * 8} bits`)
+}

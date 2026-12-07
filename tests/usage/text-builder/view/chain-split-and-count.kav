@@ -1,0 +1,15 @@
+// Item: text-builder.view
+// Category: chain
+// About: A view's split counts the fields of a builder with nothing copied.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: text-builder.push
+// expect output: 3
+
+fn main() {
+    let row = TextBuilder("tea")
+    row.push(",2,40")
+    print(row.view().split(",").len())
+}

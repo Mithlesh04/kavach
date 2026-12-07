@@ -1,0 +1,16 @@
+// Item: int.is_even
+// Category: misuse
+// About: is_even is for whole numbers; a Float has no is_even.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const count = 4
+//     print(count.is_even())
+// expect compile error
+
+fn main() {
+    const count = 4.0
+    print(count.is_even())       // error: no-method
+}

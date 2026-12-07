@@ -1,0 +1,16 @@
+// Item: operator.compare
+// Category: basic
+// About: `<=` and `==` compare two numbers and give a Bool.
+// Spec: 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+// expect output: false
+
+fn main() {
+    const price = 450
+    const budget = 500
+    print(price <= budget)
+    print(price == budget)
+}

@@ -1,0 +1,18 @@
+// Item: list.is_empty
+// Category: nest
+// About: is_empty, inside not and an if, picks the message to print.
+// Spec: 2.2, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// expect output: 2 waiting
+
+fn main() {
+    const queue = ["asha", "ravi"]
+    if not queue.is_empty() {
+        print(`{queue.len()} waiting`)
+    } else {
+        print("nobody waiting")
+    }
+}

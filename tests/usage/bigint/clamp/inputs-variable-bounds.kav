@@ -1,0 +1,15 @@
+// Item: bigint.clamp
+// Category: inputs
+// About: clamp takes its bounds from variables.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: -9223372036854775808
+
+fn main() {
+    const low: BigInt = -9223372036854775808
+    const high: BigInt = 9223372036854775807
+    const reading: BigInt = -(2 ** 80)
+    print(reading.clamp(low, high))
+}

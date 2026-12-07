@@ -1,0 +1,16 @@
+// Item: bigint.max
+// Category: chain
+// About: max lifts a value to at least 0, then min caps it.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bigint.min
+// expect output: 100
+
+fn main() {
+    const value: BigInt = 2 ** 90
+    const zero: BigInt = 0
+    const cap: BigInt = 100
+    print(value.max(zero).min(cap))
+}

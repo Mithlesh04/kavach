@@ -1,0 +1,14 @@
+// Item: text-builder.capacity
+// Category: basic
+// About: TextBuilder.capacity(n) makes an empty builder with room for n bytes.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: text-builder.len, text-builder.is_empty
+// expect output: 0 true
+
+fn main() {
+    const b = TextBuilder.capacity(100)
+    print(b.len(), b.is_empty())
+}

@@ -1,0 +1,24 @@
+// Item: std.grpc.read
+// Category: misuse
+// About: grpc.read gives the type named in its brackets, so it can't be kept as another.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const order: Order = try grpc.read<Order>(call)
+// expect compile error
+
+use std.grpc
+
+type Order {
+    id: Int
+}
+
+fn id(call: GrpcCall) -> Int ! GrpcError {
+    const order: Int = try grpc.read<Order>(call)      // error: type-mismatch
+    order
+}
+
+fn main() {
+}

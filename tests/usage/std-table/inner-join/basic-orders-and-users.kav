@@ -1,0 +1,17 @@
+// Item: std.table.Table.inner_join
+// Category: basic
+// About: inner_join pairs each order with its user and makes a table of the rows.
+// Spec: 14.34
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["Asha", "Ben", "Asha"]
+
+use std.table
+
+fn main() {
+    const orders = table.of([(user_id: 1, total: 5.0), (user_id: 2, total: 7.5), (user_id: 1, total: 2.5)])
+    const users = table.of([(id: 1, name: "Asha"), (id: 2, name: "Ben")])
+    const named = orders.inner_join(users, .user_id, .id, (o, u) => (name: u.name, total: o.total))
+    print(named["name"])
+}

@@ -1,0 +1,30 @@
+// Item: std.json.of
+// Category: recipes
+// About: Build the body of a web reply from the records a handler found.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter
+// expect output: {"success":true,"items":[{"sku":"p-1","qty":2}],"next":null}
+
+use std.json
+
+type Line {
+    sku: String
+    qty: Int
+}
+
+type Reply {
+    success: Bool
+    items: [Line]
+    next: String?
+}
+
+fn reply(lines: [Line]) -> Json {
+    json.of(Reply(success: true, items: lines.filter(l => l.qty > 0), next: none))
+}
+
+fn main() {
+    print(reply([Line(sku: "p-1", qty: 2), Line(sku: "p-2", qty: 0)]))
+}

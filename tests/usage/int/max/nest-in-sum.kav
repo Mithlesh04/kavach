@@ -1,0 +1,14 @@
+// Item: int.max
+// Category: nest
+// About: A total that went below zero counts as zero before shipping is added.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 5
+
+fn main() {
+    const total = -20
+    const shipping = 5
+    print(total.max(0) + shipping)
+}

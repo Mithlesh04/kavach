@@ -1,0 +1,25 @@
+// Item: dict.is_empty
+// Category: recipes
+// About: An empty cart gets a message; a full one lists its lines.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.to_list, for, return
+// expect output: your cart is empty
+// expect output: 2 x tea
+
+fn show(cart: {String: Int}) {
+    if cart.is_empty() {
+        print("your cart is empty")
+        return
+    }
+    for (item, qty) in cart.to_list() {
+        print(`{qty} x {item}`)
+    }
+}
+
+fn main() {
+    show({:})
+    show({"tea": 2})
+}

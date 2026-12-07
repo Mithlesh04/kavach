@@ -1,0 +1,17 @@
+// Item: std.cli.on_stop
+// Category: chain
+// About: A hold let go with done still says no stop was asked for, as none came.
+// Spec: 14.6, 5.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.StopHold.done, std.cli.StopHold.asked
+// expect output: false
+
+use std.cli
+
+fn main() {
+    const hold = cli.on_stop()
+    hold.done()
+    print(hold.asked())
+}

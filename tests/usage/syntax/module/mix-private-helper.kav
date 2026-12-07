@@ -1,0 +1,28 @@
+// Item: module
+// Category: mix
+// About: A module's pub function calls a private helper of the same module; the entry file sees only the pub one.
+// Spec: 10.1, 3.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub, list.map
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/names.kav
+//     fn tidy(name: String) -> String {
+//         name.trim().lower()
+//     }
+//
+//     pub fn tidy_all(names: [String]) -> [String] {
+//         names.map(n => tidy(n))
+//     }
+// expect output: ["asha", "ravi"]
+
+use names
+
+fn main() {
+    print(names.tidy_all(["  Asha", "RAVI "]))
+}

@@ -1,0 +1,16 @@
+// Item: std.term.prompt_secret
+// Category: chain
+// About: The secret's text, its length, and reveal of that length chain after term.prompt_secret.
+// Spec: 14.13, 8.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.len, reveal
+// expect output: PIN? 4
+
+use std.term
+
+fn main() {
+    const pin = term.prompt_secret("PIN?") ?? Secret(text: "4821")
+    print(reveal(pin.text.len()))
+}

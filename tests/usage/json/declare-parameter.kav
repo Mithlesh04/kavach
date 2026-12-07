@@ -1,0 +1,19 @@
+// Item: json
+// Category: declare
+// About: A Json parameter takes a literal, which becomes a Json value at the call.
+// Spec: 2.12, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, json.text
+// expect output: ok
+// expect output: unknown
+
+fn status_of(reply: Json) -> String {
+    reply["status"].text() ?? "unknown"
+}
+
+fn main() {
+    print(status_of({"status": "ok"}))
+    print(status_of([1, 2]))
+}

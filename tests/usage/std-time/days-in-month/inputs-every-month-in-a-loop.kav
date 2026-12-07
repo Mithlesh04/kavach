@@ -1,0 +1,19 @@
+// Item: std.time.days_in_month
+// Category: inputs
+// About: The month may be a loop variable, the year a constant.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+
+use std.time
+
+fn main() {
+    const year = 2026
+    let lengths: [Int] = []
+    for month in 1..=12 {
+        lengths.push(time.days_in_month(year, month))
+    }
+    print(lengths)
+}

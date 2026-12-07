@@ -1,0 +1,13 @@
+// Item: string.is_blank
+// Category: chain
+// About: is_blank is mapped over the parts of a split.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, list.map
+// expect output: [false, true, false]
+
+fn main() {
+    print("a,  ,b".split(",").map(p => p.is_blank()))
+}

@@ -1,0 +1,14 @@
+// Item: float.bits
+// Category: nest
+// About: Shifting the bits right by 63 leaves the sign bit: 1 for a negative number.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1 0
+
+fn main() {
+    const loss = -2.0
+    const gain = 2.0
+    print(loss.bits() >> 63, gain.bits() >> 63)
+}

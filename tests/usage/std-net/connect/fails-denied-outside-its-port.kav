@@ -1,0 +1,30 @@
+// Item: std.net.connect
+// Category: fails
+// About: Inside a function with uses Net(port: 9), connecting to another port fails with Denied before anything is sent.
+// Spec: 14.10, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: net
+// expect output: Denied
+
+use std.net
+
+fn reach(address: String) -> String uses Net(port: 9) {
+    match net.connect(address) {
+        ok(conn) => {
+            conn.close()
+            "connected"
+        }
+        err(e) => match e {
+            NetError.Denied(_) => "Denied",
+            _ => "another error",
+        },
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    print(reach(listener.address()))
+    listener.close()
+}

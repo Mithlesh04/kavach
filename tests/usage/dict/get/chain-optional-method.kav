@@ -1,0 +1,14 @@
+// Item: dict.get
+// Category: chain
+// About: The optional from get goes on to upper through ?., with a default when the key is missing.
+// Spec: 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper
+// expect output: PUNE -
+
+fn main() {
+    const cities = {"asha": "pune"}
+    print(`{cities.get("asha")?.upper() ?? "-"} {cities.get("ravi")?.upper() ?? "-"}`)
+}

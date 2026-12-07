@@ -1,0 +1,16 @@
+// Item: operator.arithmetic
+// Category: misuse
+// About: An Int and a Float can't be added: there are no implicit conversions, so convert one first.
+// Spec: 1.8, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(Float(fare) + tip)
+// expect compile error
+
+fn main() {
+    const fare: Int = 120
+    const tip: Float = 10.5
+    print(fare + tip)       // error: type-mismatch
+}

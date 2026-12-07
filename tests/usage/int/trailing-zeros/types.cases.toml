@@ -1,0 +1,28 @@
+schema = 1
+item = "int.trailing_zeros"
+category = "types"
+about = "trailing_zeros works on a {type} and gives an Int: {value}.trailing_zeros() is {shown}."
+spec = "14.2, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn zeros(value: {type}) -> Int {
+    value.trailing_zeros()
+}
+
+fn main() {
+    print(zeros({value}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["type", "value", "shown"]
+rows = [
+  ["Int8",    "-8",                    "3"],
+  ["Int16",   "1200",                  "4"],
+  ["Int32",   "-70000",                "4"],
+  ["Int",     "42",                    "1"],
+  ["UInt8",   "200",                   "3"],
+  ["UInt16",  "60000",                 "5"],
+  ["UInt32",  "4000000000",            "11"],
+  ["UInt64",  "18000000000000000000",  "19"],
+]

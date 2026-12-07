@@ -1,0 +1,21 @@
+// Item: std.base64.encode
+// Category: inputs
+// About: encode takes url and pad from a parameter: the URL-safe alphabet uses - and _.
+// Spec: 14.20
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: +/+/
+// expect output: -_-_
+
+use std.base64
+
+fn token(data: Bytes, for_url: Bool) -> String {
+    base64.encode(data, url: for_url, pad: not for_url)
+}
+
+fn main() {
+    const data = Bytes([251, 255, 191])
+    print(token(data, false))
+    print(token(data, true))
+}

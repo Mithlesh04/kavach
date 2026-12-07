@@ -1,0 +1,16 @@
+// Item: std.time.parse_moment
+// Category: places
+// About: parse_moment is called in the lambda given to map, with catch giving -1 for text without an offset.
+// Spec: 14.4, 14.2, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, catch
+// expect output: [1000, -1]
+
+use std.time
+
+fn main() {
+    const texts = ["1970-01-01T00:00:01Z", "1970-01-01T00:00:01"]
+    print(texts.map(text => time.parse_moment(text) catch _ => -1))
+}

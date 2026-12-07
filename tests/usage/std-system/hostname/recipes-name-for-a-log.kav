@@ -1,0 +1,22 @@
+// Item: std.system.hostname
+// Category: recipes
+// About: A log tags its lines with the machine's name, or "unknown" where the system gives "".
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: machine
+// expect output: [build-01] started
+// expect output: [unknown] started
+
+use std.system
+
+fn log_tag(host: String) -> String {
+    if host == "" { "[unknown]" } else { `[{host}]` }
+}
+
+fn main() {
+    print(`{log_tag("build-01")} started`)
+    print(`{log_tag("")} started`)
+    const _tag = log_tag(system.hostname())
+}

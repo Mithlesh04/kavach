@@ -1,0 +1,12 @@
+// Item: char.is_whitespace
+// Category: basic
+// About: is_whitespace is true for a space.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    print(' '.is_whitespace())
+}

@@ -1,0 +1,14 @@
+// Item: json.object
+// Category: basic
+// About: object() gives the fields of a Json Object as a dict.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.keys
+// expect output: ["id", "name"]
+
+fn main() {
+    const doc: Json = {"id": 7, "name": "Asha"}
+    print((doc.object() ?? {:}).keys())
+}

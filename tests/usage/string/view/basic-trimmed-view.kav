@@ -1,0 +1,12 @@
+// Item: string.view
+// Category: basic
+// About: view gives a StrView of the text; its trim copies nothing and prints as text.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: id=42
+
+fn main() {
+    print("  id=42  ".view().trim())
+}

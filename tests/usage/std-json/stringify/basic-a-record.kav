@@ -1,0 +1,20 @@
+// Item: std.json.stringify
+// Category: basic
+// About: stringify writes a record as compact JSON text.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: {"name":"Asha","tags":["admin"]}
+
+use std.json
+
+type User {
+    name: String
+    tags: [String]
+}
+
+fn main() {
+    const text = json.stringify(User(name: "Asha", tags: ["admin"]))
+    print(text)
+}

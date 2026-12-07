@@ -1,0 +1,24 @@
+// Item: list.inner_join
+// Category: basic
+// About: inner_join pairs each order with the user whose id is its user_id.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [("ravi", 5.0), ("asha", 2.5)]
+
+type User {
+    id: Int
+    name: String
+}
+
+type Order {
+    user_id: Int
+    total: Float
+}
+
+fn main() {
+    const users = [User(id: 1, name: "asha"), User(id: 2, name: "ravi")]
+    const orders = [Order(user_id: 2, total: 5.0), Order(user_id: 1, total: 2.5)]
+    print(orders.inner_join(users, .user_id, .id, (o, u) => (u.name, o.total)))
+}

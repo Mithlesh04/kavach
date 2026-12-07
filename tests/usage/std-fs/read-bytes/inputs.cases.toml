@@ -1,0 +1,32 @@
+schema = 1
+item = "std.fs.read_bytes"
+category = "inputs"
+about = "read_bytes takes its path as {name}."
+spec = "14.3, 2.13"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.write_bytes"
+needs = "files"
+template = """
+use std.fs
+
+fn blob_path(folder: String) -> String {
+    folder + "/blob.bin"
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-read-bytes-inputs"
+    try fs.create_dir(dir)
+    try fs.write_bytes(dir + "/blob.bin", Bytes([10, 20, 30]))
+    {setup}
+    print(try fs.read_bytes({path}))
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["Bytes(0a141e)"]
+columns = ["name", "setup", "path"]
+rows = [
+  ["a literal",           '// the path is written out', '"usage-fs-read-bytes-inputs/blob.bin"'],
+  ["a variable",          'const path = dir + "/blob.bin"', 'path'],
+  ["a function's result", '// the path comes from a call', 'blob_path(dir)'],
+]

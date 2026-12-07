@@ -1,0 +1,18 @@
+// Item: std.crypto.random_bytes
+// Category: fails
+// About: Asking for more than 1 GB fails with a MemoryError, and a MemoryError not handled is a panic whose message starts with out of memory.
+// Spec: 14.19, 5.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic: out of memory:
+
+use std.crypto
+
+fn padding(size: Int) -> Bytes {
+    crypto.random_bytes(size)
+}
+
+fn main() {
+    print(padding(2_000_000_000).len())
+}

@@ -1,0 +1,14 @@
+// Item: list.join
+// Category: chain
+// About: The parts from split, reversed with a slice, are joined again with another separator.
+// Spec: 14.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split
+// expect output: 08/12/2026
+
+fn main() {
+    const iso = "2026-12-08"
+    print(iso.split("-")[::-1].join("/"))
+}

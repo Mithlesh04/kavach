@@ -1,0 +1,29 @@
+schema = 1
+item = "kavach-toml.run.gpu"
+category = "basic"
+about = "[run] gpu = \"{value}\" chooses where a gpu fn's map runs, and its results are the CPU's."
+spec = "15.2, 15.6, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "gpu fn, list.map"
+needs = "gpu"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[run]\ngpu = \"{value}\"\n" }
+template = """
+gpu fn double(x: Float32) -> Float32 {
+    x * 2.0
+}
+
+fn main() {
+    const lengths: [Float32] = [1.0, 2.5, 4.0]
+    print(lengths.map(double))
+}
+"""
+expect_output = ["[2.0, 5.0, 8.0]"]
+columns = ["value"]
+rows = [
+  ["auto"],
+  ["AUTO"],
+  ["low-power"],
+  ["Low-Power"],
+  ["0"],
+]

@@ -1,0 +1,13 @@
+// Item: string.slice
+// Category: chain
+// About: upper works on a slice of text.
+// Spec: 2.19, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper
+// expect output: CHAI
+
+fn main() {
+    print("masala chai"[7:].upper())
+}

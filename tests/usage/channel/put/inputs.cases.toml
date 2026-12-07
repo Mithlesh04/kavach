@@ -1,0 +1,30 @@
+schema = 1
+item = "sender.put"
+category = "inputs"
+about = "put takes {name} as the value to send."
+spec = "9.4"
+since = "1.0.0"
+source = "ai"
+uses = "receiver.take"
+template = """
+fn seven() -> Int {
+    7
+}
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    const count = 7
+    send.put({value})
+    print(receive.take())
+    print(count + seven())
+}
+"""
+expect_output = ["Item(value: 7)", "14"]
+columns = ["name", "value"]
+rows = [
+  ["a-literal", "7"],
+  ["a-variable", "count"],
+  ["an-expression", "count * 2 - count"],
+  ["a-call-result", "seven()"],
+  ["an-if-expression", "if count > 0 { 7 } else { 0 }"],
+]

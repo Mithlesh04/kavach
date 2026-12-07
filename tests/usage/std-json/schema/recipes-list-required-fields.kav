@@ -1,0 +1,22 @@
+// Item: std.json.schema
+// Category: recipes
+// About: Tell a user which fields a sign-up form needs, read from the form's type.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.index, json.list, json.text, list.map, list.join
+// expect output: Please fill in: name, email
+
+use std.json
+
+type SignUp {
+    name: String
+    email: String
+    referrer: String?
+}
+
+fn main() {
+    const required = json.schema<SignUp>()["required"].list() ?? []
+    print(`Please fill in: {required.map(f => f.text() ?? "").join(", ")}`)
+}

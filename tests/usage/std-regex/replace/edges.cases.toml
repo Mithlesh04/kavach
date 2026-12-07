@@ -1,0 +1,22 @@
+schema = 1
+item = "std.regex.Regex.replace"
+category = "edges"
+about = "{says}"
+spec = "14.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.regex
+
+fn main() ! Error {
+    const pattern = try regex.new({pattern})
+    print(pattern.replace({input}, "_"))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "pattern", "input", "out", "says"]
+rows = [
+  ["no-match", '"\d"',  '"abc"',   "abc",   "Text without a match comes back as it was."],
+  ["whole",    '".+"',  '"abc"',   "_",     "A match of the whole text replaces all of it."],
+  ["empty",    '"x*"',  '"ab"',    "_ab",   "An empty first match is at the start."],
+]

@@ -1,0 +1,16 @@
+// Item: std.crypto.token
+// Category: places
+// About: A token may be a module constant, made once before main runs, such as an id for this run.
+// Spec: 14.19, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 43
+
+use std.crypto
+
+const run_id = crypto.token()
+
+fn main() {
+    print(run_id.len())
+}

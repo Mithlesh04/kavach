@@ -1,0 +1,25 @@
+// Item: use
+// Category: mix
+// About: A pub module constant brought in with use is read inside a for loop.
+// Spec: 10.2, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, const
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/config.kav
+//     pub const tax_percent = 10
+// expect output: 110
+// expect output: 220
+
+use config
+
+fn main() {
+    for price in [100, 200] {
+        print(price + price * config.tax_percent / 100)
+    }
+}

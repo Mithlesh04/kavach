@@ -1,0 +1,14 @@
+// Item: std.text.nfc
+// Category: basic
+// About: nfc joins a letter and its combining accent into one code point.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.text
+
+fn main() {
+    print(text.nfc(`e\u{301}`) == `\u{E9}`)
+}

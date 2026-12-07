@@ -1,0 +1,19 @@
+// Item: std.math.sin
+// Category: recipes
+// About: The height a 5 metre ramp rises at 30 degrees, to two places.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.to_radians, std.math.round
+// expect output: 2.5
+
+use std.math
+
+fn ramp_rise(length: Float, degrees: Float) -> Float {
+    math.round(length * math.sin(math.to_radians(degrees)), 2)
+}
+
+fn main() {
+    print(ramp_rise(5.0, 30.0))
+}

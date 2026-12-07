@@ -1,0 +1,25 @@
+schema = 1
+item = "operator.bits"
+category = "types"
+about = "On two {type} values, `&`, `|` and `^` of {a} and {b} give {out}."
+spec = "1.8, 2.1"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    const left: {type} = {a}
+    const right: {type} = {b}
+    print(left & right, left | right, left ^ right)
+}
+"""
+expect_output = ["{out}"]
+columns = ["case", "type", "a", "b", "out"]
+rows = [
+  ["Int",     "Int",            "12",            "10",            "8 14 6"],
+  ["Int8",    "Int8",           "-1",            "15",            "15 -1 -16"],
+  ["Int32",   "Int32",          "0x7fff_ffff",   "0x0f",          "15 2147483647 2147483632"],
+  ["UInt8",   "UInt8",          "0b1111_0000",   "0b1010_1010",   "160 250 90"],
+  ["UInt16",  "UInt16",         "0xff00",        "0x0ff0",        "3840 65520 61680"],
+  ["UInt64",  "UInt64",         "18446744073709551615", "1",      "1 18446744073709551615 18446744073709551614"],
+  ["bits12",  "UInt<bits: 12>", "4095",          "0x0f0",         "240 4095 3855"],
+]

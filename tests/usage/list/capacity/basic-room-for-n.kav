@@ -1,0 +1,22 @@
+// Item: list.capacity
+// Category: basic
+// About: List.capacity(n) makes an empty list of at most n items, for an n known only while running.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.push, list.is_full
+// expect output: ["Asha", "Ravi"]
+// expect output: true
+
+fn new_queue(size: Int) -> [String] {
+    List.capacity(size)
+}
+
+fn main() {
+    let queue = new_queue(2)
+    queue.push("Asha")
+    queue.push("Ravi")
+    print(queue)
+    print(queue.is_full())
+}

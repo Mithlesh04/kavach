@@ -1,0 +1,25 @@
+schema = 1
+item = "bytes.write"
+category = "edges"
+about = "{says}"
+spec = "2.13"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn fill(start: Bytes, at: Int) -> Bytes {
+    let data = start
+    data.write<UInt16>(at, 65535)
+    data
+}
+
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["whole",  "fill(Bytes([0, 0]), 0)",    "Bytes(ffff)",   "A write may cover all the bytes."],
+  ["at-end", "fill(Bytes([0, 0, 0]), 1)", "Bytes(00ffff)", "A write may end at the last byte."],
+  ["start",  "fill(Bytes([1, 1, 1]), 0)", "Bytes(ffff01)", "A write changes only the bytes it covers."],
+]

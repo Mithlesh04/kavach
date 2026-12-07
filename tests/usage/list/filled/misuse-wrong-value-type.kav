@@ -1,0 +1,14 @@
+// Item: list.filled
+// Category: misuse
+// About: filled's value must be of the list's item type: text for a list of Int is refused.
+// Spec: 2.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(List<Int, len: 3>.filled(0))
+// expect compile error
+
+fn main() {
+    print(List<Int, len: 3>.filled("0"))        // error: type-mismatch
+}

@@ -1,0 +1,29 @@
+// Item: std.fs.set_read_only
+// Category: edges
+// About: Setting read-only twice keeps it read-only, and false makes the file writable again.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.info, std.fs.read_text
+// Needs: files
+// expect output: true
+// expect output: false
+// expect output: v2
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-set-read-only-edges"
+    const path = `{dir}/notes.txt`
+    try fs.create_dir(dir)
+    try fs.write_text(path, "v1")
+    try fs.set_read_only(path, true)
+    try fs.set_read_only(path, true)
+    print((try fs.info(path)).read_only)
+    try fs.set_read_only(path, false)
+    print((try fs.info(path)).read_only)
+    try fs.write_text(path, "v2")
+    print(try fs.read_text(path))
+    try fs.remove_all(dir)
+}

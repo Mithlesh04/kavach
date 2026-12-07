@@ -1,0 +1,16 @@
+// Item: list.sort_by
+// Category: misuse
+// About: sort_by takes only its key, so a `descending:` argument is refused; negate the key instead.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const ages = [31, 27, 40]
+//     print(ages.sort_by(a => -a))
+// expect compile error
+
+fn main() {
+    const ages = [31, 27, 40]
+    print(ages.sort_by(a => a, descending: true))     // error: arguments
+}

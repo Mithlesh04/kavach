@@ -1,0 +1,15 @@
+// Item: freeze
+// Category: chain
+// About: map on a frozen list makes a new list that isn't frozen, so it can be pushed to.
+// Spec: 2.20
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.push
+// expect output: [2, 3, 9]
+
+fn main() {
+    let more = [1, 2].freeze().map(n => n + 1)
+    more.push(9)
+    print(more)
+}

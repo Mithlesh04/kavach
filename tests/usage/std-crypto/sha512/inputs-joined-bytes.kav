@@ -1,0 +1,15 @@
+// Item: std.crypto.sha512
+// Category: inputs
+// About: The bytes may be an expression joining two parts; the digest depends only on the bytes.
+// Spec: 14.19, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.crypto
+
+fn main() {
+    const head = "order ".bytes()
+    print(crypto.sha512(head + "7".bytes()) == crypto.sha512("order 7".bytes()))
+}

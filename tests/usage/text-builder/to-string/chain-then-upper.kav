@@ -1,0 +1,14 @@
+// Item: text-builder.to_string
+// Category: chain
+// About: String's methods work on what to_string gives.
+// Spec: 2.18, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper
+// expect output: CHAI
+
+fn main() {
+    const b = TextBuilder("chai")
+    print(b.to_string().upper())
+}

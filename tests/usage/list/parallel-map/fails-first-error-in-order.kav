@@ -1,0 +1,25 @@
+// Item: list.parallel_map
+// Category: fails
+// About: Given a function that can fail, parallel_map fails with the first error in the items' order, not the first to happen.
+// Spec: 9.3, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, try, catch, match
+// expect output: [-250]
+
+type Limit = Over(n: Int)
+
+fn checked(n: Int) -> Int ! Limit {
+    if n > 100 {
+        fail Limit.Over(n: n)
+    }
+    n * 2
+}
+
+fn main() {
+    const doubled = [5, 250, 40, 900].parallel_map(n => try checked(n), max: 2) catch e => match e {
+        Limit.Over(n) => [-n],
+    }
+    print(doubled)
+}

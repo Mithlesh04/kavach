@@ -1,0 +1,23 @@
+// Item: partial.has
+// Category: mix
+// About: with changes exactly the fields has is true for, and keeps the others.
+// Spec: 2.24, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: with
+// expect output: false Asha
+// expect output: true none
+
+type User {
+    name: String
+    nick?: String
+}
+
+fn main() {
+    const asha = User(name: "Asha", nick: "ash")
+    const changes: partial User = (nick: none)
+    const updated = asha with changes
+    print(changes.has(name), updated.name)
+    print(changes.has(nick), updated.nick)
+}

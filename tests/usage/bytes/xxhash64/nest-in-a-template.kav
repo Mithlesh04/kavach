@@ -1,0 +1,13 @@
+// Item: bytes.xxhash64
+// Category: nest
+// About: xxhash64 is filled into a template.
+// Spec: 2.13, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: hash 17241709254077376921
+
+fn main() {
+    const data = Bytes([])
+    print(`hash {data.xxhash64()}`)
+}

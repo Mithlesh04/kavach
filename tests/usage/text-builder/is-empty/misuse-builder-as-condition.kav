@@ -1,0 +1,17 @@
+// Item: text-builder.is_empty
+// Category: misuse
+// About: A builder is not a Bool: ask is_empty.
+// Spec: 2.18, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     if not b.is_empty() {
+// expect compile error
+
+fn main() {
+    const b = TextBuilder("x")
+    if b {                          // error: type-mismatch
+        print("has text")
+    }
+}

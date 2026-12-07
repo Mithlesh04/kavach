@@ -1,0 +1,32 @@
+schema = 1
+item = "match"
+category = "forms"
+about = "The pattern `{pattern}` against {value} gives {out}: {why}."
+spec = "4.3"
+since = "1.0.0"
+source = "ai"
+template = """
+fn check(n: Int) -> String {
+    match n {
+        {pattern} => "hit"
+        _ => "miss"
+    }
+}
+
+fn main() {
+    print(check({value}))
+}
+"""
+expect_output = ["{out}"]
+columns = ["case", "pattern", "value", "out", "why"]
+rows = [
+  ["literal-equal",      '7',                        '7',   "hit",  "the exact value"],
+  ["literal-other",      '7',                        '8',   "miss", "another value goes on to `_`"],
+  ["range-low-end",      '1..=9',                    '1',   "hit",  "a range pattern includes its start"],
+  ["range-high-end",     '1..=9',                    '9',   "hit",  "`..=` includes its end"],
+  ["range-past-end",     '1..=9',                    '10',  "miss", "a value past the range"],
+  ["guard-holds",        'big if big > 100',         '150', "hit",  "a name with a guard that holds"],
+  ["guard-fails",        'big if big > 100',         '50',  "miss", "a guard that fails goes on to the next arm"],
+  ["range-and-guard",    '1..=9 if n % 2 == 0',      '4',   "hit",  "a range with a guard, both hold"],
+  ["range-guard-fails",  '1..=9 if n % 2 == 0',      '3',   "miss", "in the range, but the guard fails"],
+]

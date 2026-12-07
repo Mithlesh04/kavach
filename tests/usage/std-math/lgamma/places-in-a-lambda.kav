@@ -1,0 +1,16 @@
+// Item: std.math.lgamma
+// Category: places
+// About: lgamma is called inside a lambda, for each number of a list.
+// Spec: 14.5, 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda, list.map, std.math.ln, float.near
+// expect output: true true true
+
+use std.math
+
+fn main() {
+    const logs = [3.0, 4.0, 5.0].map(n => math.lgamma(n))
+    print(logs[0].near(math.ln(2.0)), logs[1].near(math.ln(6.0)), logs[2].near(math.ln(24.0)))
+}

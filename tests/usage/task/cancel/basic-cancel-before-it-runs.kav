@@ -1,0 +1,23 @@
+// Item: task.cancel
+// Category: basic
+// About: cancel stops a task that is waiting to run, so its work never happens and wait fails.
+// Spec: 9.6, 9.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, catch, std.time.sleep_ms
+// Needs: clock
+// expect output: cancelled
+// expect output: done
+
+use std.time
+
+fn main() {
+    const reminder = spawn {
+        time.sleep_ms(60_000)
+        print("reminder")
+    }
+    reminder.cancel()
+    reminder.wait() catch _ => print("cancelled")
+    print("done")
+}

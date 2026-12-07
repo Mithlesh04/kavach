@@ -1,0 +1,13 @@
+// Item: list.group_by
+// Category: basic
+// About: group_by puts the items with the same key together, keys in the order first seen.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: {4: ["asha", "ravi", "amit"], 2: ["om"]}
+
+fn main() {
+    const names = ["asha", "ravi", "om", "amit"]
+    print(names.group_by(n => n.len()))
+}

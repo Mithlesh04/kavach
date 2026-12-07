@@ -1,0 +1,23 @@
+schema = 1
+item = "bigint"
+category = "declare"
+about = "A BigInt made with {bind}, {form.name}, holds {form.shown}."
+spec = "1.4, 2.1"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+fn main() {
+    {form.code}
+    print(total)
+}
+'''
+expect_output = ["{form.shown}"]
+
+[axes]
+bind = ["let", "const"]
+form = [
+  { name = "with its type written",       code = "{bind} total: BigInt = 5",                                  shown = "5" },
+  { name = "by conversion",               code = "{bind} total = BigInt(5)",                                  shown = "5" },
+  { name = "from a literal past Int",     code = "{bind} total = 123456789012345678901234567890",             shown = "123456789012345678901234567890" },
+]

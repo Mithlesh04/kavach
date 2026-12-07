@@ -1,0 +1,12 @@
+// Item: bytes.text
+// Category: basic
+// About: text reads UTF-8 bytes as text, or gives none.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: hi
+
+fn main() {
+    print(Bytes([104, 105]).text() ?? "?")
+}

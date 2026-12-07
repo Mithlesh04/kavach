@@ -1,0 +1,14 @@
+// Item: string.contains
+// Category: misuse
+// About: contains looks for one part, not a list of them.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(["tea", "chai"].any(w => "masala chai".contains(w)))
+// expect compile error
+
+fn main() {
+    print("masala chai".contains(["tea", "chai"]))     // error: type-mismatch
+}

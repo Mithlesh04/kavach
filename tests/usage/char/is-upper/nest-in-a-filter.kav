@@ -1,0 +1,13 @@
+// Item: char.is_upper
+// Category: nest
+// About: is_upper is the test inside a filter, to make initials.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, list.filter, list.join
+// expect output: NYC
+
+fn main() {
+    print("New York City".chars().filter(c => c.is_upper()).join(""))
+}

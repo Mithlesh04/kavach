@@ -1,0 +1,23 @@
+schema = 1
+item = "list.pop"
+category = "edges"
+about = "pop on {what} gives {taken} and leaves {left}."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    let items: {type} = {code}
+    const taken = items.pop()
+    print(taken)
+    print(items)
+}}
+'''
+expect_output = ["{taken}", "{left}"]
+columns = ["id", "what", "type", "code", "taken", "left"]
+rows = [
+  ["one",           "a list of one",            "[Int]",           "[7]",                   "7",       "[]"],
+  ["unicode-text",  "a list of Unicode text",   "[String]",        "[\"a\", \"नमस्ते\"]",   "नमस्ते",  "[\"a\"]"],
+  ["nested",        "a list of lists",          "[[Int]]",         "[[1], []]",             "[]",      "[[1]]"],
+  ["full-limited",  "a full limited list",      "[Int]<max: 2>",   "[1, 2]",                "2",       "[1]"],
+]

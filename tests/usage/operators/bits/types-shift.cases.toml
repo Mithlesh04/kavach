@@ -1,0 +1,22 @@
+schema = 1
+item = "operator.bits"
+category = "types"
+about = "On a {type}, {value} shifted left and right by {by} gives {out}."
+spec = "1.8, 2.1"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    const value: {type} = {value}
+    print(value << {by}, value >> {by})
+}
+"""
+expect_output = ["{out}"]
+columns = ["case", "type", "value", "by", "out"]
+rows = [
+  ["Int",           "Int",            "1",       "4",  "16 0"],
+  ["Int-negative",  "Int",            "-16",     "2",  "-64 -4"],
+  ["Int8-by-zero",  "Int8",           "-128",    "0",  "-128 -128"],
+  ["UInt16",        "UInt16",         "0x00ff",  "8",  "65280 0"],
+  ["bits12-top",    "UInt<bits: 12>", "1",       "11", "2048 0"],
+]

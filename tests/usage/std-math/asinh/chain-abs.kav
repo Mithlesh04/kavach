@@ -1,0 +1,15 @@
+// Item: std.math.asinh
+// Category: chain
+// About: asinh is odd, so asinh of a negative number feeds abs to give asinh of the positive one.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.abs, float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(math.asinh(-3.0).abs().near(math.asinh(3.0)))
+}

@@ -1,0 +1,14 @@
+// Item: std.io.read_line
+// Category: nest
+// About: The optional io.read_line gives is used inside a template, with a default for the end of input.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: hello, guest
+
+use std.io
+
+fn main() {
+    print(`hello, {io.read_line() ?? "guest"}`)
+}

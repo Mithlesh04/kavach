@@ -1,0 +1,21 @@
+// Item: std.grpc.read
+// Category: edges
+// About: An empty message reads as a record of defaults and zero values.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0 1
+
+use std.grpc
+
+type Order {
+    id: Int
+    qty: Int = 1
+}
+
+fn main() ! GrpcError {
+    const call = GrpcCall(method: "/shop.Orders/Place", message: Bytes([]), messages: [Bytes([])])
+    const order = try grpc.read<Order>(call)
+    print(`{order.id} {order.qty}`)
+}

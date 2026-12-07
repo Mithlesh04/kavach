@@ -1,0 +1,15 @@
+// Item: bytes.index
+// Category: misuse
+// About: A byte is a UInt8, so it is compared with a number, not a Char.
+// Spec: 2.13, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(data[0] == 104)
+// expect compile error
+
+fn main() {
+    const data = "hi".bytes()
+    print(data[0] == 'h')              // error: type-mismatch
+}

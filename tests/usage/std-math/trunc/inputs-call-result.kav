@@ -1,0 +1,18 @@
+// Item: std.math.trunc
+// Category: inputs
+// About: trunc takes the result of a call that may be negative, and cuts toward zero.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: -3.0
+
+use std.math
+
+fn change(before: Float, after: Float) -> Float {
+    after - before
+}
+
+fn main() {
+    print(math.trunc(change(10.0, 6.5)))
+}

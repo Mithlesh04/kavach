@@ -1,0 +1,32 @@
+schema = 1
+item = "float"
+category = "ops"
+about = "3.0 {op.code} 2.0 on two {type.type} values gives {op.shown}."
+spec = "1.8, 2.1"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+fn apply(left: {type.type}, right: {type.type}) {
+    print(left {op.code} right)
+}
+
+fn main() {
+    apply(3.0, 2.0)
+}
+'''
+expect_output = ["{op.shown}"]
+
+[axes]
+type = { from = "values", family = ["float"] }
+op = [
+  { name = "add",           code = "+",   shown = "5.0" },
+  { name = "subtract",      code = "-",   shown = "1.0" },
+  { name = "multiply",      code = "*",   shown = "6.0" },
+  { name = "divide",        code = "/",   shown = "1.5" },
+  { name = "remainder",     code = "%",   shown = "1.0" },
+  { name = "less",          code = "<",   shown = "false" },
+  { name = "less-or-equal", code = "<=",  shown = "false" },
+  { name = "greater",       code = ">",   shown = "true" },
+  { name = "at-least",      code = ">=",  shown = "true" },
+]

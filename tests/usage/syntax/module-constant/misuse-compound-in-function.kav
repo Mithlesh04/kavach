@@ -1,0 +1,24 @@
+// Item: module-constant
+// Category: misuse
+// About: A function can't add to a module constant: keep the count in a variable and pass it.
+// Spec: 1.13, 1.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.compound-assignment
+// Fix:
+//     fn record(visits: Int) -> Int {
+//         visits + 1
+//     }
+// expect compile error
+
+const visits = 0
+
+fn record() {
+    visits += 1             // error: cannot-change
+}
+
+fn main() {
+    record()
+    print(visits)
+}

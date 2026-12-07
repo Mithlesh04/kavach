@@ -1,0 +1,51 @@
+// Item: try
+// Category: forms
+// About: In a function that says `! Error`, try passes on errors of any type, and a match can tell them apart.
+// Spec: 5.2, 5.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, match, error-type
+// expect output: file missing
+// expect output: text broken
+// expect output: ok 3
+
+type FileError = Missing
+type ParseError = Broken
+
+fn step_one(n: Int) -> Int ! FileError {
+    if n == 1 {
+        fail FileError.Missing
+    }
+    n
+}
+
+fn step_two(n: Int) -> Int ! ParseError {
+    if n == 2 {
+        fail ParseError.Broken
+    }
+    n
+}
+
+fn run(n: Int) -> Int ! Error {
+    const first = try step_one(n)
+    try step_two(first)
+}
+
+fn describe(e: Error) -> String {
+    match e {
+        FileError.Missing => "file missing",
+        ParseError.Broken => "text broken",
+        _ => "other",
+    }
+}
+
+fn main() {
+    for n in [1, 2, 3] {
+        const shown = match run(n) {
+            ok(v) => `ok {v}`,
+            err(e) => describe(e),
+        }
+        print(shown)
+    }
+}

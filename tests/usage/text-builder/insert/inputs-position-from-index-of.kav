@@ -1,0 +1,16 @@
+// Item: text-builder.insert
+// Category: inputs
+// About: insert takes a position worked out with index_of.
+// Spec: 2.18, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.index_of, text-builder.to_string
+// expect output: Hello, world
+
+fn main() {
+    const greeting = "Hello world"
+    let b = TextBuilder(greeting)
+    b.insert(greeting.index_of(" ") ?? 0, ",")
+    print(b.to_string())
+}

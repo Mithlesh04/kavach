@@ -1,0 +1,17 @@
+// Item: list.map
+// Category: inputs
+// About: map takes a lambda with a block body; the block's last line is the result.
+// Spec: 2.2, 3.3, 1.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["100 + 10", "250 + 25"]
+
+fn main() {
+    const prices = [100, 250]
+    const labels = prices.map(p => {
+        const tax = p / 10
+        `{p} + {tax}`
+    })
+    print(labels)
+}

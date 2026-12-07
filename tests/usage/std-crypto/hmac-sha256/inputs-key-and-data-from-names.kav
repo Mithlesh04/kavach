@@ -1,0 +1,18 @@
+// Item: std.crypto.hmac_sha256
+// Category: inputs
+// About: The key and the data may be variables; another key gives another value.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+// expect output: false
+
+use std.crypto
+
+fn main() {
+    const key = "webhook secret".bytes()
+    const body = "order=7&paid=true".bytes()
+    print(crypto.hmac_sha256(key, body) == crypto.hmac_sha256("webhook secret".bytes(), body))
+    print(crypto.hmac_sha256(key, body) == crypto.hmac_sha256("other secret".bytes(), body))
+}

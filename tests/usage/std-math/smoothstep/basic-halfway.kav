@@ -1,0 +1,16 @@
+// Item: std.math.smoothstep
+// Category: basic
+// About: Halfway from 10 to 20, the smooth step is 0.5.
+// Spec: 14.5, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float
+// expect output: 0.5
+
+use std.math
+
+fn main() {
+    const distance: Float32 = 15.0
+    print(math.smoothstep(10.0, 20.0, distance))
+}

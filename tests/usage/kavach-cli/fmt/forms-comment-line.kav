@@ -1,0 +1,18 @@
+// Item: kavach-cli.fmt
+// Category: forms
+// About: A comment on a line of its own is indented like the code below it.
+// Spec: 12.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Stages: fmt
+// Fix:
+//     fn main() {
+//         // the shop opens at nine
+//         print("shop is open")
+//     }
+
+fn main() {
+// the shop opens at nine
+    print("shop is open")
+}

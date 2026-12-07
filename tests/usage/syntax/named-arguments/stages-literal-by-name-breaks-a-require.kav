@@ -1,0 +1,19 @@
+// Item: named-arguments
+// Category: stages
+// About: A literal passed by name is a known argument too, so a call it makes break a require is found when compiling, not when running.
+// Spec: 3.2, 7.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require
+// expect compile error
+
+fn share(total: Int, people: Int = 1) -> Int
+    require people > 0
+{
+    total / people
+}
+
+fn main() {
+    print(share(people: 0, total: 90))      // error: always-fails
+}

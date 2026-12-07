@@ -1,0 +1,18 @@
+// Item: kavach-cli.check
+// Category: forms
+// About: kavach check --format json gives one line per message, with the line and the code unknown-name for a misspelled name.
+// Spec: 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach check --format json
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect compile error
+
+fn main() {
+    const total = 200
+    print(totl)                        // error: unknown-name
+}

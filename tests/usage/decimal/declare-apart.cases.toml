@@ -1,0 +1,24 @@
+schema = 1
+item = "decimal"
+category = "declare"
+about = "A {first} is not a {second}, so giving one to the other without converting it is a compile error."
+spec = "2.1, 2.9"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const amount: {first} = 1.5
+    const copy: {second} = amount       // error: type-mismatch
+    print(copy)
+}
+'''
+expect_compile_error = true
+columns = ["case", "first", "second"]
+rows = [
+  ["fixed-places-to-plain",   "Decimal<digits: 10, places: 2>",  "Decimal"],
+  ["plain-to-fixed-places",   "Decimal",                         "Decimal<digits: 10, places: 2>"],
+  ["other-places",            "Decimal<digits: 10, places: 2>",  "Decimal<digits: 10, places: 3>"],
+  ["other-digits",            "Decimal<digits: 10, places: 2>",  "Decimal<digits: 12, places: 2>"],
+  ["Decimal-to-Float",        "Decimal",                         "Float"],
+  ["Float-to-Decimal",        "Float",                           "Decimal"],
+]

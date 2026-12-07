@@ -1,0 +1,21 @@
+// Item: continue
+// Category: places
+// About: A match arm inside a loop may be a continue, which skips to the next item.
+// Spec: 4.6, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, match, let
+// expect output: 200
+
+fn main() {
+    let total = 0
+    for price in [120, -1, 80] {
+        const valid = match price {
+            _ if price < 0 => continue
+            _ => price
+        }
+        total += valid
+    }
+    print(total)
+}

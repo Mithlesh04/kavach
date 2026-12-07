@@ -1,0 +1,18 @@
+// Item: std.base64.encode
+// Category: nest
+// About: encode is called inside a template, to make a Basic sign-in header.
+// Spec: 14.20, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.bytes
+// expect output: Basic YXNoYTpzZWNyZXQ=
+
+use std.base64
+
+fn main() {
+    const user = "asha"
+    const password = "secret"
+    const pair = `{user}:{password}`
+    print(`Basic {base64.encode(pair.bytes())}`)
+}

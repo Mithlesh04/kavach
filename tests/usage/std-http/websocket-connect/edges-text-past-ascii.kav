@@ -1,0 +1,40 @@
+// Item: std.http.websocket_connect
+// Category: edges
+// About: Text past ASCII and empty text go over a WebSocket and come back unchanged.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.websocket, std.http.WebSocket.send_text, std.http.WebSocket.receive, std.net.listen
+// Needs: net
+// expect output: [नमस्ते ☕]
+// expect output: []
+
+use std.http
+use std.net
+
+fn echo(r: Request) -> Response {
+    http.websocket(r, ws => {
+        while true {
+            const message = (try ws.receive()) ?? break
+            match message {
+                WsMessage.Text(text) => try ws.send_text(text),
+                WsMessage.Binary(data) => try ws.send_bytes(data),
+            }
+        }
+    })
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, echo)
+    const ws = try http.websocket_connect(`ws://{listener.address()}/`)
+    for words in ["नमस्ते ☕", ""] {
+        try ws.send_text(words)
+        match (try ws.receive()) ?? WsMessage.Binary(data: Bytes([])) {
+            WsMessage.Text(text) => print(`[{text}]`),
+            WsMessage.Binary(_) => print("binary"),
+        }
+    }
+    ws.close()
+}

@@ -1,0 +1,15 @@
+// Item: std.regex.Regex.replace
+// Category: basic
+// About: replace changes only the first match.
+// Spec: 14.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: a#b2
+
+use std.regex
+
+fn main() ! Error {
+    const digit = try regex.new("\d")
+    print(digit.replace("a1b2", "#"))
+}

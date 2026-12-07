@@ -1,0 +1,31 @@
+// Item: std.fs.write_durable
+// Category: recipes
+// About: A counter of invoice numbers is kept on the disk with write_durable, so a number given out is never given again after a power cut.
+// Spec: 14.3, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.read_bytes, bytes.read, catch
+// Needs: files
+// expect output: 1
+// expect output: 2
+// expect output: 3
+
+use std.fs
+
+fn next_invoice(path: String) -> Int ! FsError uses Fs {
+    const saved = fs.read_bytes(path) catch _ => Bytes.of<Int>(0)
+    const next = (saved.read<Int>(0) ?? 0) + 1
+    try fs.write_durable(path, Bytes.of<Int>(next))
+    next
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-write-durable-recipes"
+    const path = `{dir}/invoice.counter`
+    try fs.create_dir(dir)
+    for _ in 0..3 {
+        print(try next_invoice(path))
+    }
+    try fs.remove_all(dir)
+}

@@ -1,0 +1,17 @@
+// Item: std.math.is_prime
+// Category: misuse
+// About: is_prime takes an Int; a Float is a compile error.
+// Spec: 14.5, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(math.is_prime(7))
+// expect compile error
+
+use std.math
+
+fn main() {
+    const n = 7.0
+    print(math.is_prime(n))       // error: type-mismatch
+}

@@ -1,0 +1,25 @@
+schema = 1
+item = "int.pow"
+category = "fails"
+about = "{base}.pow({exponent}) on {type} panics: {why}."
+spec = "14.2, 1.8, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn power(base: {type}, exponent: {type}) -> {type} {
+    base.pow(exponent)
+}
+
+fn main() {
+    print(power({base}, {exponent}))
+}
+'''
+expect_panic = ""
+columns = ["case", "type", "base", "exponent", "why"]
+rows = [
+  ["Int8-past",          "Int8",    "2",    "7",    "128 doesn't fit"],
+  ["UInt32-past",        "UInt32",  "2",    "32",   "2 to the 32 doesn't fit"],
+  ["Int-past",           "Int",     "2",    "63",   "2 to the 63 doesn't fit"],
+  ["negative-exponent",  "Int",     "3",    "-1",   "the exponent is negative"],
+  ["Int32-negative-exponent", "Int32", "2", "-2",   "the exponent is negative"],
+]

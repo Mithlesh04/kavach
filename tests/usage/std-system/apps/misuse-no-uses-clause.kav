@@ -1,0 +1,22 @@
+// Item: std.system.apps
+// Category: misuse
+// About: A public function that lists the applications installed must name System.critical.read.
+// Spec: 14.25, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn has_app(name: String) -> Bool uses System.critical.read {
+//         system.apps().any(a => a.name == name)
+//     }
+// expect compile error
+
+use std.system
+
+pub fn has_app(name: String) -> Bool {
+    system.apps().any(a => a.name == name)         // error: capability
+}
+
+fn main() {
+    print(has_app("git") or true)
+}

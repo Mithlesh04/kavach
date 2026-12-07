@@ -1,0 +1,18 @@
+// Item: string.capitalize
+// Category: inputs
+// About: capitalize works on a parameter.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Asha
+// expect output: Ravi
+
+fn greet_name(name: String) -> String {
+    name.capitalize()
+}
+
+fn main() {
+    print(greet_name("asha"))
+    print(greet_name("Ravi"))
+}

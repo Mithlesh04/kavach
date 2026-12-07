@@ -1,0 +1,14 @@
+// Item: int.trailing_zeros
+// Category: places
+// About: trailing_zeros is called inside a lambda given to map.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [2, 3, 0]
+
+fn main() {
+    const sizes = [12, 40, 7]
+    print(sizes.map(n => n.trailing_zeros()))
+}

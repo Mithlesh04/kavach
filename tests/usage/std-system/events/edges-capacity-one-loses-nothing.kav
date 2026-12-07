@@ -1,0 +1,33 @@
+// Item: std.system.events
+// Category: edges
+// About: With a channel of capacity 1, every event still arrives in order: while the channel is full, system.events waits.
+// Spec: 14.25, 9.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, Channel
+// expect test pass
+
+use std.system
+
+const script: [SystemEvent] = [
+    SystemEvent.DeviceAdded(id: "usb-1"),
+    SystemEvent.VolumeMounted(path: "/media/usage/PEN"),
+    SystemEvent.VolumeUnmounted(path: "/media/usage/PEN"),
+    SystemEvent.DeviceRemoved(id: "usb-1"),
+]
+
+fn heard() -> [SystemEvent] ! Error uses System {
+    const (send, events) = Channel<SystemEvent>(capacity: 1)
+    const listening = spawn system.events(send)
+    let out: [SystemEvent] = []
+    for e in events {
+        out.push(e)
+    }
+    try listening.wait()
+    out
+}
+
+test "a full channel loses nothing" uses System with System = fake(events: script) {
+    assert (try heard()) == script
+}

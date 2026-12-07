@@ -1,0 +1,28 @@
+// Item: std.table.Table.to_csv
+// Category: basic
+// About: to_csv writes the header and a line for each row, cells as print writes them.
+// Spec: 14.34, 1.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: region,month,amount
+// expect output: north,1,120.0
+// expect output: south,1,80.0
+// expect output: north,2,100.0
+
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+fn main() {
+    const sales = table.of([
+        Sale(region: "north", month: 1, amount: 120.0),
+        Sale(region: "south", month: 1, amount: 80.0),
+        Sale(region: "north", month: 2, amount: 100.0),
+    ])
+    print(sales.to_csv(), end: "")
+}

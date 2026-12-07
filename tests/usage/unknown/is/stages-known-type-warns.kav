@@ -1,0 +1,17 @@
+// Item: unknown.is
+// Category: stages
+// About: is on an Unknown is checked while running; the same check on a name whose type is known is answered while compiling, as a warning.
+// Spec: 2.23, 2.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect warning
+// expect output: true
+// expect output: true
+
+fn main() {
+    const count = 41
+    const held: Unknown = count
+    print(held is Int)
+    print(count is Int)                 // warning: check
+}

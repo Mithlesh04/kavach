@@ -1,0 +1,13 @@
+// Item: string.count
+// Category: chain
+// About: count works on what lower gives.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lower
+// expect output: 3
+
+fn main() {
+    print("BaNAna".lower().count("a"))
+}

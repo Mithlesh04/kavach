@@ -1,0 +1,37 @@
+// Item: kavach-cli.build
+// Category: recipes
+// About: kavach build at a workspace's root builds every member, and ends with exit code 0 when all of them build.
+// Spec: 10.14, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.workspace.members
+// Command: kavach build
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [workspace]
+//     members = ["apps/*"]
+// File: apps/api/kavach.toml
+//     [package]
+//     name = "api"
+//     version = "0.1.0"
+// File: apps/api/src/main.kav
+//     fn main() {
+//         print("api ready")
+//     }
+// File: apps/admin/kavach.toml
+//     [package]
+//     name = "admin"
+//     version = "0.1.0"
+// File: apps/admin/src/main.kav
+//     fn main() {
+//         print("admin ready")
+//     }
+// expect exit: 0
+
+fn main() {
+    print("shop ready")
+}

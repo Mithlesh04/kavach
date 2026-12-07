@@ -1,0 +1,18 @@
+// Item: spawn
+// Category: basic
+// About: spawn runs a call as a task, and wait gives its result.
+// Spec: 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: task.wait
+// expect output: total 330
+
+fn with_tax(price: Int) -> Int {
+    price + price / 10
+}
+
+fn main() ! Error {
+    const total = spawn with_tax(300)
+    print(`total {try total.wait()}`)
+}

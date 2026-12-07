@@ -1,0 +1,19 @@
+// Item: kavach-cli.check
+// Category: misuse
+// About: --format takes json; another value is an argument kavach check doesn't take, so it prints its usage with exit code 2.
+// Spec: 10.5, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach check --format xml
+// Fix:
+//     kavach check --format json
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect exit: 2
+
+fn main() {
+    print("shop is open")
+}

@@ -1,0 +1,21 @@
+// Item: bigint.max
+// Category: recipes
+// About: The high score over all rounds, where scores pass Int's largest value.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 18446744073709551616
+
+fn best(scores: [BigInt]) -> BigInt {
+    let top: BigInt = 0
+    for score in scores {
+        top = top.max(score)
+    }
+    top
+}
+
+fn main() {
+    print(best([10 ** 19, 2 ** 64, 9 * 10 ** 18]))
+}

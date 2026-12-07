@@ -1,0 +1,26 @@
+// Item: unknown.match
+// Category: edges
+// About: An Int? in an Unknown matches an Int? arm, not an Int arm, even while it holds a number.
+// Spec: 2.23, 4.3, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: an optional Int
+// expect output: an optional Int
+// expect output: a number 30
+
+fn describe(u: Unknown) -> String {
+    match u {
+        n: Int => `a number {n}`,
+        _: Int? => "an optional Int",
+        _ => "other",
+    }
+}
+
+fn main() {
+    const age: Int? = none
+    const known: Int? = 30
+    print(describe(age))
+    print(describe(known))
+    print(describe(30))
+}

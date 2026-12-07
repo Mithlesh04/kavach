@@ -1,0 +1,21 @@
+// Item: const
+// Category: mix
+// About: A const takes the value of a match over a union.
+// Spec: 1.4, 4.3, 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect output: done
+
+type Status = Pending | Paid | Refunded
+
+fn main() {
+    const status = Status.Paid
+    const label = match status {
+        Status.Pending => "waiting"
+        Status.Paid => "done"
+        Status.Refunded => "returned"
+    }
+    print(label)
+}

@@ -1,0 +1,27 @@
+// Item: std.json.decode
+// Category: inputs
+// About: decode takes its text from a function's parameter, called with a template and with a variable.
+// Spec: 2.12, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 5
+// expect output: 7
+
+use std.json
+
+type Box {
+    size: Int
+}
+
+fn size_of(text: String) -> Int ! JsonError {
+    const box = try json.decode<Box>(text)
+    box.size
+}
+
+fn main() ! JsonError {
+    const size = 5
+    print(try size_of(`\{"size": {size}}`))
+    const stored = `\{"size": 7}`
+    print(try size_of(stored))
+}

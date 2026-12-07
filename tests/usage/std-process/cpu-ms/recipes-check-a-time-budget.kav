@@ -1,0 +1,26 @@
+// Item: std.process.cpu_ms
+// Category: recipes
+// About: A batch job reads its processor time before and after its work and reports whether the work kept within a budget.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 49995000
+// expect output: within budget
+
+use std.process
+
+fn report(before_ms: Int, budget_ms: Int) -> String {
+    const spent = process.cpu_ms() - before_ms
+    if spent > budget_ms { "over budget" } else { "within budget" }
+}
+
+fn main() {
+    const before = process.cpu_ms()
+    let total = 0
+    for i in 0..10_000 {
+        total += i
+    }
+    print(total)
+    print(report(before, 60_000))
+}

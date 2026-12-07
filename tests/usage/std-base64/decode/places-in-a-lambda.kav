@@ -1,0 +1,15 @@
+// Item: std.base64.decode
+// Category: places
+// About: decode, with catch, runs inside a map's lambda.
+// Spec: 14.20, 3.3, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, bytes.text
+// expect output: ["f", "fo"]
+
+use std.base64
+
+fn main() {
+    print(["Zg", "Zm8"].map(token => (base64.decode(token) catch _ => Bytes([])).text() ?? "?"))
+}

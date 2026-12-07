@@ -1,0 +1,19 @@
+// Item: named-arguments
+// Category: edges
+// About: An empty list as a default gives no items when the argument is left out.
+// Spec: 3.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len
+// expect output: 0
+// expect output: 3
+
+fn count(items: [Int] = []) -> Int {
+    items.len()
+}
+
+fn main() {
+    print(count())
+    print(count(items: [4, 5, 6]))
+}

@@ -1,0 +1,21 @@
+// Item: std.fs.symlink
+// Category: misuse
+// About: Making a link changes the file system, so a function with only Fs.read can't do it.
+// Spec: 14.3, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn point_latest(target: String) ! FsError uses Fs.write {
+//         try fs.symlink(target, "latest")
+//     }
+// expect compile error
+
+use std.fs
+
+pub fn point_latest(target: String) ! FsError uses Fs.read {
+    try fs.symlink(target, "latest")        // error: capability
+}
+
+fn main() {
+}

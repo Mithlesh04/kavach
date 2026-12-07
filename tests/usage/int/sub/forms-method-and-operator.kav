@@ -1,0 +1,16 @@
+// Item: int.sub
+// Category: forms
+// About: x.sub(y) and x - y are two ways to write the same difference.
+// Spec: 2.16, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 12 12
+
+fn stock_left(stock: Int, sold: Int) {
+    print(stock.sub(sold), stock - sold)
+}
+
+fn main() {
+    stock_left(20, 8)
+}

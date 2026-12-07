@@ -1,0 +1,21 @@
+// Item: std.math.log
+// Category: types
+// About: A generic function bound by Floating counts digits with log, for a Float and a Float32.
+// Spec: 14.5, 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics, std.math.floor
+// expect output: 3.0 6.0
+
+use std.math
+
+fn digits<T: Floating>(value: T, base: T) -> T {
+    math.floor(math.log(value, base)) + 1.0
+}
+
+fn main() {
+    const count: Float32 = 50.0
+    const two: Float32 = 2.0
+    print(digits(200.0, 10.0), digits(count, two))
+}

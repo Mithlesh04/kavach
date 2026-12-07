@@ -1,0 +1,17 @@
+// Item: std.tensor.ones
+// Category: basic
+// About: tensor.ones gives a tensor of ones in the shape asked for.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [2, 1]
+// expect output: [1.0, 1.0]
+
+use std.tensor
+
+fn main() {
+    const t = tensor.ones<Float>([2, 1])
+    print(t.shape)
+    print(t.items)
+}

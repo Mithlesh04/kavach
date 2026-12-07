@@ -1,0 +1,14 @@
+// Item: list.pivot
+// Category: chain
+// About: pivot's dict of dicts feeds map_values, counting the months each region sold in.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.map_values, dict.len
+// expect output: {"north": 2, "south": 1}
+
+fn main() {
+    const sales = [("north", 1), ("south", 1), ("north", 2), ("north", 1)]
+    print(sales.pivot(s => s.0, s => s.1, g => g.len()).map_values(row => row.len()))
+}

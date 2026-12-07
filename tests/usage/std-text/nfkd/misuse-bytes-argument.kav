@@ -1,0 +1,16 @@
+// Item: std.text.nfkd
+// Category: misuse
+// About: nfkd takes text, not Bytes.
+// Spec: 14.9, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(text.nfkd("a"))
+// expect compile error
+
+use std.text
+
+fn main() {
+    print(text.nfkd("a".bytes()))          // error: type-mismatch
+}

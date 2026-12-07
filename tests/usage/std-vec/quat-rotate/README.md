@@ -1,0 +1,9 @@
+# std.vec.Quat.rotate
+
+`q.rotate(v)`: the `Vec3` `v` turned by `q`. Spec [14.28](../../../../docs/spec/14-standard-library/28-vec.md).
+
+Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable-and-experimental-features)): it has `basic` cases only. The other categories wait until `std.vec` is stable.
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-a-half-turn](basic-a-half-turn.kav) | basic | positive | a vector turned |

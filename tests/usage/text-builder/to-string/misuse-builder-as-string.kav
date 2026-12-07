@@ -1,0 +1,16 @@
+// Item: text-builder.to_string
+// Category: misuse
+// About: A builder is not a String: to_string copies its text out.
+// Spec: 2.18, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const text_out: String = b.to_string()
+// expect compile error
+
+fn main() {
+    const b = TextBuilder("chai")
+    const text_out: String = b      // error: type-mismatch
+    print(text_out)
+}

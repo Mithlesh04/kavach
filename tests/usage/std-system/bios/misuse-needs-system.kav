@@ -1,0 +1,22 @@
+// Item: std.system.bios
+// Category: misuse
+// About: Reading the firmware needs System, so a public function must list it.
+// Spec: 14.25, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn firmware_version() -> String uses System {
+//         system.bios().version
+//     }
+// expect compile error
+
+use std.system
+
+pub fn firmware_version() -> String uses Console {
+    system.bios().version         // error: capability
+}
+
+fn main() {
+    print(firmware_version() != "")
+}

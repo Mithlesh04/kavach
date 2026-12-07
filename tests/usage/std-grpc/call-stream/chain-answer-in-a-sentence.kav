@@ -1,0 +1,30 @@
+// Item: std.grpc.call_stream
+// Category: chain
+// About: grpc.call_stream's answer is read and turned into upper-case text in one chain.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.serve, std.grpc.read_all, std.grpc.reply, std.net.listen, list.join, string.upper
+// Needs: net
+// expect output: TEA+TOAST
+
+use std.grpc
+use std.net
+
+pub type Word {
+    text: String
+}
+
+fn joined(call: GrpcCall) -> GrpcReply {
+    const words = grpc.read_all<Word>(call) catch _ => []
+    grpc.reply(Word(text: words.map(w => w.text).join("+")))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, joined)
+    const target = `http://{listener.address()}`
+    const words = [Word(text: "tea"), Word(text: "toast")]
+    print((try grpc.call_stream<Word, Word>(target, "/text.Words/Join", words)).text.upper())
+}

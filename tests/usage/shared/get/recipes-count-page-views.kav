@@ -1,0 +1,24 @@
+// Item: shared.get
+// Category: recipes
+// About: Two tasks count page views in one Shared counter, and main reads the total with get once both are done.
+// Spec: 6.2, 9.1, 9.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: shared.update, spawn, task.wait, catch, for
+// expect output: 3 pages, 3 views
+
+fn visit(views: Shared<Int>, pages: [String]) -> Int {
+    for _ in pages {
+        views.update(n => n + 1)
+    }
+    pages.len()
+}
+
+fn main() {
+    const views = Shared(0)
+    const shop = spawn visit(views, ["/", "/cart"])
+    const help = spawn visit(views, ["/help"])
+    const seen = (shop.wait() catch 0) + (help.wait() catch 0)
+    print(`{seen} pages, {views.get()} views`)
+}

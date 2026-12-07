@@ -1,0 +1,18 @@
+// Item: string.ends_with
+// Category: inputs
+// About: ends_with takes its part from a parameter.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+// expect output: false
+
+fn is_kind(file: String, extension: String) -> Bool {
+    file.ends_with("." + extension)
+}
+
+fn main() {
+    print(is_kind("main.kav", "kav"))
+    print(is_kind("main.kav", "rs"))
+}

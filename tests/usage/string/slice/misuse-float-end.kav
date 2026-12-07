@@ -1,0 +1,14 @@
+// Item: string.slice
+// Category: misuse
+// About: The parts of a slice are Ints, not floats.
+// Spec: 2.19, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print("chai"[0:2])
+// expect compile error
+
+fn main() {
+    print("chai"[0:2.0])               // error: type-mismatch
+}

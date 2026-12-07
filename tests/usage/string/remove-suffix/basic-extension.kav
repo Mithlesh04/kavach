@@ -1,0 +1,12 @@
+// Item: string.remove_suffix
+// Category: basic
+// About: remove_suffix takes a part off the end of text.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: notes
+
+fn main() {
+    print("notes.txt".remove_suffix(".txt"))
+}

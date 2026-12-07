@@ -1,0 +1,53 @@
+// Item: std.grpc.serve
+// Category: recipes
+// About: A stock service answers two methods, refuses to reserve more than it has, and names a method it doesn't know.
+// Spec: 14.14, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.call, std.grpc.read, std.grpc.reply, std.grpc.failed, std.net.listen, match
+// Needs: net
+// expect output: pens: 12
+// expect output: reserved, 7 left
+// expect output: Status(code: 9, message: "only 12 pens left")
+// expect output: Status(code: 12, message: "no method /shop.Stock/Sell")
+
+use std.grpc
+use std.net
+
+pub type Ask {
+    qty: Int
+}
+
+pub type Stock {
+    left: Int
+}
+
+const in_stock = 12
+
+fn stock(call: GrpcCall) -> GrpcReply {
+    const ask = grpc.read<Ask>(call) catch _ => return grpc.failed(3, "not an ask")
+    match call.method {
+        "/shop.Stock/Get" => grpc.reply(Stock(left: in_stock)),
+        "/shop.Stock/Reserve" => if ask.qty > in_stock {
+            grpc.failed(9, `only {in_stock} pens left`)
+        } else {
+            grpc.reply(Stock(left: in_stock - ask.qty))
+        },
+        _ => grpc.failed(12, `no method {call.method}`),
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, stock)
+    const target = `http://{listener.address()}`
+    print(`pens: {(try grpc.call<Ask, Stock>(target, "/shop.Stock/Get", Ask(qty: 0))).left}`)
+    print(`reserved, {(try grpc.call<Ask, Stock>(target, "/shop.Stock/Reserve", Ask(qty: 5))).left} left`)
+    for method in ["/shop.Stock/Reserve", "/shop.Stock/Sell"] {
+        match grpc.call<Ask, Stock>(target, method, Ask(qty: 20)) {
+            ok(s) => print(`reserved, {s.left} left`),
+            err(e) => print(e),
+        }
+    }
+}

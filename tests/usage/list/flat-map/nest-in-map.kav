@@ -1,0 +1,14 @@
+// Item: list.flat_map
+// Category: nest
+// About: flat_map inside a map's lambda repeats each number within its own row.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [[1, 1, 2, 2], [3, 3]]
+
+fn main() {
+    const rows = [[1, 2], [3]]
+    print(rows.map(r => r.flat_map(n => [n, n])))
+}

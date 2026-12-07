@@ -1,0 +1,25 @@
+// Item: std.fs.open
+// Category: nest
+// About: The reader fs.open gives is passed straight into another function that reads from it.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.FileReader.read_at, std.fs.FileReader.size
+// Needs: files
+// expect output: 12 bytes, starts with ID3
+
+use std.fs
+
+fn describe(reader: FileReader) -> String ! FsError uses Fs.read {
+    const tag = (try reader.read_at(0, 3)).text() ?? "?"
+    `{try reader.size()} bytes, starts with {tag}`
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-open-nest"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/song.mp3`, "ID3 and more")
+    print(try describe(try fs.open(`{dir}/song.mp3`)))
+    try fs.remove_all(dir)
+}

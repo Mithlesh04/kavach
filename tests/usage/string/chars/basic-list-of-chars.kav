@@ -1,0 +1,12 @@
+// Item: string.chars
+// Category: basic
+// About: chars gives the characters of a text as a list of Char.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ['c', 'h', 'a', 'i']
+
+fn main() {
+    print("chai".chars())
+}

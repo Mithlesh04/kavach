@@ -1,0 +1,14 @@
+// Item: set.is_empty
+// Category: inputs
+// About: is_empty is called on the set filter gives back.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.filter
+// expect output: true
+
+fn main() {
+    const scores = Set.of(40, 55, 61)
+    print(scores.filter(s => s > 90).is_empty())
+}

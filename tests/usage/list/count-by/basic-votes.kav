@@ -1,0 +1,13 @@
+// Item: list.count_by
+// Category: basic
+// About: count_by counts how many items have each key, in the order first seen.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: {"yes": 3, "no": 1}
+
+fn main() {
+    const votes = ["yes", "no", "yes", "yes"]
+    print(votes.count_by(v => v))
+}

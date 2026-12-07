@@ -1,0 +1,28 @@
+// Item: std.cli.parse
+// Category: recipes
+// About: A backup tool reads its folder, how many copies to keep and a dry-run flag, and says what it would do.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.exit, catch
+// args: --source photos --keep 3 --dry-run
+// expect output: would keep the 3 newest backups of photos
+
+use std.cli
+
+type Options {
+    source: String
+    keep: Int = 7
+    dry_run: Bool = false
+}
+
+fn main() {
+    const options = cli.parse<Options>() catch e => {
+        print(e)
+        cli.exit(2)
+        return
+    }
+    const verb = if options.dry_run { "would keep" } else { "keeping" }
+    print(`{verb} the {options.keep} newest backups of {options.source}`)
+}

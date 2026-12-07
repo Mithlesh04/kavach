@@ -1,0 +1,20 @@
+// Item: std.math.round
+// Category: fails
+// About: places below 0 panics when rounding half to even too.
+// Spec: 14.5, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2.0
+// expect panic
+
+use std.math
+
+fn bankers(value: Float, places: Int) -> Float {
+    math.round(value, places, even: true)
+}
+
+fn main() {
+    print(bankers(2.5, 0))
+    print(bankers(2.5, -1))
+}

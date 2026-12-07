@@ -1,0 +1,18 @@
+// Item: std.grpc.encode
+// Category: nest
+// About: The size of grpc.encode's message is read in place, inside print.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+
+use std.grpc
+
+type Count {
+    n: Int
+}
+
+fn main() {
+    print(grpc.encode(Count(n: 150)).len())
+}

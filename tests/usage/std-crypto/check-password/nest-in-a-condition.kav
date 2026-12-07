@@ -1,0 +1,20 @@
+// Item: std.crypto.check_password
+// Category: nest
+// About: crypto.check_password decides a branch of a login.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.hash_password
+// expect output: welcome
+
+use std.crypto
+
+fn main() {
+    const stored = crypto.hash_password("open sesame")
+    if crypto.check_password("open sesame", stored) {
+        print("welcome")
+    } else {
+        print("try again")
+    }
+}

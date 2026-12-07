@@ -1,0 +1,16 @@
+// Item: std.crypto.check_password
+// Category: forms
+// About: The password and the hash may be passed by their names, password and hash.
+// Spec: 14.19, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.hash_password
+// expect output: true
+
+use std.crypto
+
+fn main() {
+    const stored = crypto.hash_password("tiger")
+    print(crypto.check_password(password: "tiger", hash: stored))
+}

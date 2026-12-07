@@ -1,0 +1,13 @@
+// Item: int.is_odd
+// Category: basic
+// About: is_odd says whether a house number is on the odd side of the street.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    const house = 27
+    print(house.is_odd())
+}

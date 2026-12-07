@@ -1,0 +1,35 @@
+// Item: std.net.connect
+// Category: recipes
+// About: A client connects and reads the first line a server sends, as SMTP and FTP clients read the greeting's code.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.Listener.accept, std.net.Connection.read, std.net.Connection.write, string.split
+// Needs: net
+// expect output: 220
+
+use std.net
+
+fn greet(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    try conn.write(`220 shop.example ready\n`.bytes())
+    conn.close()
+}
+
+fn banner_code(address: String) -> String ! NetError uses Net {
+    const conn = try net.connect(address)
+    let banner = ""
+    while not banner.contains(`\n`) {
+        banner = banner + (((try conn.read().timeout(5.seconds)) ?? break).text() ?? "")
+    }
+    conn.close()
+    banner.split(" ")[0]
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn greet(listener)
+    print(try banner_code(listener.address()))
+    try server.wait()
+}

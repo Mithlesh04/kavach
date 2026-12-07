@@ -1,0 +1,21 @@
+// Item: std.grpc.read
+// Category: inputs
+// About: When the client sent several messages, grpc.read gives the first.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.encode
+// expect output: 1
+
+use std.grpc
+
+type Count {
+    n: Int
+}
+
+fn main() ! GrpcError {
+    const all = [grpc.encode(Count(n: 1)), grpc.encode(Count(n: 2)), grpc.encode(Count(n: 3))]
+    const call = GrpcCall(method: "/game.Count/Add", message: all[0], messages: all)
+    print((try grpc.read<Count>(call)).n)
+}

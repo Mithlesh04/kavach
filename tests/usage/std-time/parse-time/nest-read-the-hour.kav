@@ -1,0 +1,18 @@
+// Item: std.time.parse_time
+// Category: nest
+// About: A field of the Time parse_time gives is read inside a condition.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: evening
+
+use std.time
+
+fn main() ! Error {
+    if (try time.parse_time("18:45")).hour >= 17 {
+        print("evening")
+    } else {
+        print("day")
+    }
+}

@@ -1,0 +1,17 @@
+// Item: std.math.sinh
+// Category: misuse
+// About: sinh takes a Float or a Float32; an Int is not converted on its own.
+// Spec: 14.5, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(math.sinh(Float(steps)))
+// expect compile error
+
+use std.math
+
+fn main() {
+    const steps: Int = 2
+    print(math.sinh(steps))       // error: type-mismatch
+}

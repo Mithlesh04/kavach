@@ -1,0 +1,23 @@
+// Item: fn
+// Category: forms
+// About: A function with no parameters is called directly, through a lambda with no parameters, and through a function value.
+// Spec: 3.1, 3.3, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda, function-values
+// expect output: namaste
+// expect output: namaste
+// expect output: namaste
+
+fn greeting() -> String {
+    "namaste"
+}
+
+fn main() {
+    const later = () => greeting()
+    const named: fn() -> String = greeting
+    print(greeting())
+    print(later())
+    print(named())
+}

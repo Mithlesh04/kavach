@@ -1,0 +1,14 @@
+// Item: int.sub
+// Category: nest
+// About: sub inside a division finds the middle of a span.
+// Spec: 2.16, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 20
+
+fn main() {
+    const start = 10
+    const end = 50
+    print(end.sub(start) / 2)
+}

@@ -1,0 +1,20 @@
+// Item: json.decimal
+// Category: recipes
+// About: An invoice total is worked out exactly from the prices and quantities of its JSON lines.
+// Spec: 2.12, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse, json.list, json.int, for, operator.compound-assignment
+// expect output: total 40.03
+
+use std.json
+
+fn main() ! JsonError {
+    const invoice = try json.parse(`\{"lines": [\{"price": 19.99, "qty": 2}, \{"price": 0.05, "qty": 1}]}`)
+    let total: Decimal = 0
+    for line in invoice["lines"].list() ?? [] {
+        total += (line["price"].decimal() ?? 0.0) * Decimal(line["qty"].int() ?? 0)
+    }
+    print(`total {total}`)
+}

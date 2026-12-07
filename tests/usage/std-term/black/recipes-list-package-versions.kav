@@ -1,0 +1,24 @@
+// Item: std.term.black
+// Category: recipes
+// About: A list of packages shows each version in black, which prints as plain text when output is not a terminal.
+// Spec: 14.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, string.pad_right
+// expect output: http  1.2.0
+// expect output: json  0.9.1
+
+use std.term
+
+type Package {
+    name: String
+    version: String
+}
+
+fn main() {
+    const packages = [Package(name: "http", version: "1.2.0"), Package(name: "json", version: "0.9.1")]
+    for p in packages {
+        print(p.name.pad_right(6) + term.black(p.version))
+    }
+}

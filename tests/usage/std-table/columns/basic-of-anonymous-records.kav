@@ -1,0 +1,14 @@
+// Item: std.table.Table.columns
+// Category: basic
+// About: columns gives the fields' names in order, for anonymous records too.
+// Spec: 14.34
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["name", "age"]
+
+use std.table
+
+fn main() {
+    print(table.of([(name: "Asha", age: 31)]).columns())
+}

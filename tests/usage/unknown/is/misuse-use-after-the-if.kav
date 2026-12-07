@@ -1,0 +1,18 @@
+// Item: unknown.is
+// Category: misuse
+// About: Narrowing holds only inside the if: after it, the value is an Unknown again.
+// Spec: 2.23, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     if u is Int { print(u + 1) }
+// expect compile error
+
+fn main() {
+    const u: Unknown = 41
+    if u is Int {
+        print("a number")
+    }
+    print(u + 1)                    // error: type-mismatch
+}

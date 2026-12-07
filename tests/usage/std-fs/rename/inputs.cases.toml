@@ -1,0 +1,34 @@
+schema = 1
+item = "std.fs.rename"
+category = "inputs"
+about = "fs.rename takes its paths as {name}."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.write_text, std.fs.list"
+needs = "files"
+template = """
+use std.fs
+
+fn done_name(folder: String) -> String {
+    folder + "/done.txt"
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-rename-inputs"
+    try fs.create_dir(dir)
+    try fs.write_text(dir + "/todo.txt", "x")
+    {setup}
+    try fs.rename({paths})
+    print(try fs.list(dir))
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ['["done.txt"]']
+columns = ["name", "setup", "paths"]
+rows = [
+  ["literals",            "// both paths are written out", '"usage-fs-rename-inputs/todo.txt", "usage-fs-rename-inputs/done.txt"'],
+  ["variables",           'const old_path = dir + "/todo.txt"', 'old_path, dir + "/done.txt"'],
+  ["a function's result", "// the new name comes from a call", 'dir + "/todo.txt", done_name(dir)'],
+  ["named arguments",     "// both parameters are named",  'from: dir + "/todo.txt", to: dir + "/done.txt"'],
+]

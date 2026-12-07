@@ -1,0 +1,16 @@
+// Item: std.math.max
+// Category: mix
+// About: math.max inside a lambda over a list of tuples picks each day's higher reading.
+// Spec: 14.5, 2.3, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, list.map, lambda
+// expect output: [5, 9, 7]
+
+use std.math
+
+fn main() {
+    const readings = [(5, 2), (4, 9), (7, 7)]
+    print(readings.map(pair => math.max(pair.0, pair.1)))
+}

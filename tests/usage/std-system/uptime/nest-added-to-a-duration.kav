@@ -1,0 +1,15 @@
+// Item: std.system.uptime
+// Category: nest
+// About: The uptime is used inside Duration arithmetic.
+// Spec: 14.25, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: machine
+// expect output: true
+
+use std.system
+
+fn main() uses System {
+    print(system.uptime() + 1.seconds > 1.seconds)
+}

@@ -1,0 +1,21 @@
+schema = 1
+item = "kavach-toml.capabilities.default"
+category = "misuse"
+about = "{capability} can't be a default capability, so listing it in [capabilities] default is an error."
+spec = "8.1, 10.11"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[capabilities]\ndefault = [\"Console\", \"{capability}\"]  # error: check\n" }
+fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[capabilities]\ndefault = [\"Console\"]\n" }
+template = """
+fn main() {
+    print("never runs")
+}
+"""
+expect_compile_error = true
+columns = ["name", "capability"]
+rows = [
+  ["system-critical", "System.critical"],
+  ["approvals",       "Approvals"],
+  ["foreign",         "Foreign"],
+]

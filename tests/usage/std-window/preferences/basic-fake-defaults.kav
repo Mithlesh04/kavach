@@ -1,0 +1,19 @@
+// Item: std.window.preferences
+// Category: basic
+// About: Under `with Window = fake`, the desktop preferences are the defaults: light, the blue accent, no high contrast, no reduced motion, text scale 1.
+// Spec: 14.22.4, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// expect test pass
+
+use std.window
+
+test "the fake preferences are the defaults" uses Window with Window = fake {
+    const p = window.preferences()
+    assert p.theme == Theme.Light
+    assert p.accent == (r: 0.0, g: 0.47, b: 0.84)
+    assert not p.high_contrast and not p.reduced_motion
+    assert p.text_scale == 1.0
+}

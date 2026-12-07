@@ -1,0 +1,22 @@
+# std.reflect.members
+
+`T.members() -> [Member]` and `m.members() -> [Member]`: every field and method of type `T`, or what module `m` offers, sorted by name. Each `Member` has `name`, `kind` (`Method`, `Field`, `Function`, `Type`, `Constant`), `params` (without `self`), `result` (`Nothing` for none) and `origin` (`BuiltIn`, `Declared`, `Extended(module)`). Known while compiling. Needs no `use std.reflect`, except to name `MemberKind` and the other types. Spec [14.32](../../../../docs/spec/14-standard-library/32-reflect.md).
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-fields-of-a-record](basic-fields-of-a-record.kav) | basic | positive | a record's fields |
+| [forms-a-type-and-a-module](forms-a-type-and-a-module.kav) | forms | positive | `T.members()` and `m.members()` of the program's own module |
+| n/a | layout | | made by the tool from other cases |
+| [inputs-a-generic-type-with-methods](inputs-a-generic-type-with-methods.kav) | inputs | positive | a generic type, parameters |
+| n/a | types | | a record and a generic type are in other cases; collections and built-in types in conformance below |
+| [nest-the-count-in-a-message](nest-the-count-in-a-message.kav) | nest | positive | its length in a message |
+| [chain-only-the-methods](chain-only-the-methods.kav) | chain | positive | `filter`, then `map` |
+| [places-in-a-module-constant](places-in-a-module-constant.kav) | places | positive | a module constant |
+| [mix-match-on-the-kind](mix-match-on-the-kind.kav) | mix | positive | a `match` on `kind` |
+| [edges-empty-and-nothing](edges-empty-and-nothing.kav) | edges | positive | no members, a result of `Nothing` |
+| [misuse-a-name-as-an-argument](misuse-a-name-as-an-argument.kav) | misuse | negative | an argument given |
+| n/a | fails | | known while compiling: it never fails |
+| [recipes-a-csv-header-from-a-record](recipes-a-csv-header-from-a-record.kav) | recipes | positive | a CSV header from the fields |
+| n/a | stages | | always worked out while compiling, so every stage gives the same list |
+
+Extended members, collections' members, modules' members and built-ins: conformance [reflect-lists-members](../../../conformance/14-standard-library/reflect-lists-members.kav), [reflect-std-members-include-built-ins](../../../conformance/14-standard-library/reflect-std-members-include-built-ins.kav), [reflect-std-members-leave-out-hooks](../../../conformance/14-standard-library/reflect-std-members-leave-out-hooks.kav).

@@ -1,0 +1,21 @@
+// Item: unknown.is
+// Category: basic
+// About: Inside if u is Int, an Unknown is an Int and takes arithmetic.
+// Spec: 2.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 42
+// expect output: not a number
+
+fn next(u: Unknown) -> String {
+    if u is Int {
+        return `{u + 1}`
+    }
+    "not a number"
+}
+
+fn main() {
+    print(next(41))
+    print(next("41"))
+}

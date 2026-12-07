@@ -1,0 +1,17 @@
+// Item: bytes.of_list
+// Category: recipes
+// About: Write a list of points as a count followed by the numbers, ready to save.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.of, bytes.plus, bytes.len
+// expect output: Bytes(020000000000803f00000040)
+// expect output: 12
+
+fn main() {
+    const xs: [Float32] = [1.0, 2.0]
+    const file = Bytes.of<UInt32>(UInt32(xs.len())) + Bytes.of_list<Float32>(xs)
+    print(file)
+    print(file.len())
+}

@@ -1,0 +1,18 @@
+// Item: std.time.Date.days_until
+// Category: recipes
+// About: A 14-day trial shows how many days are left.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Date.add_days
+// expect output: 5 days left in your trial
+
+use std.time
+
+fn main() {
+    const started = time.Date(year: 2026, month: 11, day: 1)
+    const ends = started.add_days(14)
+    const today = time.Date(year: 2026, month: 11, day: 10)
+    print(`{today.days_until(ends)} days left in your trial`)
+}

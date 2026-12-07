@@ -1,0 +1,14 @@
+// Item: int.div
+// Category: chain
+// About: div, then abs: -7 / 2 is -3, so 3.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.abs
+// expect output: 3
+
+fn main() {
+    const offset = -7
+    print(offset.div(2).abs())
+}

@@ -1,0 +1,22 @@
+// Item: match
+// Category: basic
+// About: match picks the arm for a union's variant and gives that arm's value.
+// Spec: 4.3, 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: money back
+
+type Status = Pending | Paid | Refunded
+
+fn label(status: Status) -> String {
+    match status {
+        Status.Pending => "waiting"
+        Status.Paid => "paid"
+        Status.Refunded => "money back"
+    }
+}
+
+fn main() {
+    print(label(Status.Refunded))
+}

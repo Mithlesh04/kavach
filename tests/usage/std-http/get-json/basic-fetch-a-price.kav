@@ -1,0 +1,30 @@
+// Item: std.http.get_json
+// Category: basic
+// About: http.get_json fetches a page and decodes its JSON body into a record.
+// Spec: 14.11, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.json_response, std.json.of, std.net.listen
+// Needs: net
+// expect output: tea costs 20
+
+use std.http
+use std.json
+use std.net
+
+pub type Price {
+    item: String
+    rupees: Int
+}
+
+fn prices(r: Request) -> Response {
+    http.json_response(200, json.of(Price(item: "tea", rupees: 20)))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, prices)
+    const price = try http.get_json<Price>(`http://{listener.address()}/price`)
+    print(`{price.item} costs {price.rupees}`)
+}

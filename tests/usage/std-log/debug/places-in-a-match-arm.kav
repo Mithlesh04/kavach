@@ -1,0 +1,33 @@
+// Item: std.log.debug
+// Category: places
+// About: log.debug works inside a match arm; with [log] level = "debug" its line is written.
+// Spec: 14.12, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.log.level, match
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [log]
+//     level = "debug"
+// expect output: DEBUG Skipped(id: 2)
+// expect output: 1 3
+
+use std.log
+
+type Skipped: LogEvent {
+    id: Int
+}
+
+fn main() {
+    for id in 1..=3 {
+        match id % 2 {
+            0 => log.debug(Skipped(id: id)),
+            _ => print(id, end: " "),
+        }
+    }
+    print()
+}

@@ -1,0 +1,19 @@
+// Item: int.checked_pow
+// Category: chain
+// About: ?.is_odd() runs on the power only when it fits.
+// Spec: 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.is_odd
+// expect output: true
+// expect output: none
+
+fn odd_power(base: Int8, exponent: Int8) -> Bool? {
+    base.checked_pow(exponent)?.is_odd()
+}
+
+fn main() {
+    print(odd_power(3, 3))
+    print(odd_power(3, 5))
+}

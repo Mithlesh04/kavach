@@ -1,0 +1,17 @@
+// Item: std.time.utc
+// Category: inputs
+// About: The moment may be a variable or an expression over one.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2026-01-01T00:00:00
+// expect output: 2026-01-01T01:30:00
+
+use std.time
+
+fn main() {
+    const start = 1_767_225_600_000
+    print(time.utc(start).iso())
+    print(time.utc(start + 90 * 60_000).iso())
+}

@@ -1,0 +1,23 @@
+schema = 1
+item = "list"
+category = "limits"
+about = "A list of fixed length {type} holds exactly {len} items, always."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    let items: {type} = {code}
+    items[0] = items[#1]
+    print(`{{items.len()}} {{items}}`)
+}}
+'''
+expect_output = ["{len} {shown}"]
+columns = ["id", "type", "code", "len", "shown"]
+rows = [
+  ["len-1",          "[Float]<len: 1>",         "[2.5]",                  "1", "[2.5]"],
+  ["len-3",          "[Float]<len: 3>",         "[1.0, 2.0, 3.0]",        "3", "[3.0, 2.0, 3.0]"],
+  ["list-spelling",  "List<Int, len: 2>",       "[4, 9]",                 "2", "[9, 9]"],
+  ["text-items",     "[String]<len: 2>",        "[\"chai\", \"nimbu\"]",  "2", "[\"nimbu\", \"nimbu\"]"],
+  ["nested-lists",   "[[Int]]<len: 2>",         "[[1], [2, 3]]",          "2", "[[2, 3], [2, 3]]"],
+]

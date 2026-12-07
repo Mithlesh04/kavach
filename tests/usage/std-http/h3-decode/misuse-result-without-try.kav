@@ -1,0 +1,17 @@
+// Item: std.http.h3.decode
+// Category: misuse
+// About: h3.decode may fail on a block it can't read, so its result needs try, catch or match.
+// Spec: 14.11, 5.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const headers = try h3.decode(Bytes([0, 0, 209]))
+// expect compile error
+
+use std.http.h3
+
+fn main() ! H3Error {
+    const headers = h3.decode(Bytes([0, 0, 209]))       // error: can-fail
+    print(headers.len())
+}

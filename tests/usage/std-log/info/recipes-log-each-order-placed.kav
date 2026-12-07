@@ -1,0 +1,38 @@
+// Item: std.log.info
+// Category: recipes
+// About: A checkout writes one info event for each order it places, with the order's total.
+// Spec: 14.12, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum
+// expect output: INFO OrderPlaced(order_id: 1, total: 60.00)
+// expect output: INFO OrderPlaced(order_id: 2, total: 15.50)
+// expect output: 2 orders placed
+
+use std.log
+
+type OrderPlaced: LogEvent {
+    order_id: Int
+    total: Decimal
+}
+
+type Order {
+    id: Int
+    prices: [Decimal]
+}
+
+fn place(order: Order) {
+    log.info(OrderPlaced(order_id: order.id, total: order.prices.sum(p => p)))
+}
+
+fn main() {
+    const orders = [
+        Order(id: 1, prices: [20.00, 40.00]),
+        Order(id: 2, prices: [15.50]),
+    ]
+    for order in orders {
+        place(order)
+    }
+    print(`{orders.len()} orders placed`)
+}

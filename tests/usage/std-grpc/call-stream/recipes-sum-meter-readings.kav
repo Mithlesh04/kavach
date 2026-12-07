@@ -1,0 +1,43 @@
+// Item: std.grpc.call_stream
+// Category: recipes
+// About: A meter sends the day's readings on one call, and the server answers with their count, total and highest.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.serve, std.grpc.read_all, std.grpc.reply, std.grpc.failed, std.net.listen, list.sum
+// Needs: net
+// expect output: 4 readings, 750 W in all, 340 W at most
+
+use std.grpc
+use std.net
+
+pub type Reading {
+    watts: Int
+}
+
+pub type Summary {
+    count: Int
+    total: Int
+    highest: Int
+}
+
+fn summarize(call: GrpcCall) -> GrpcReply {
+    const readings = grpc.read_all<Reading>(call) catch _ => return grpc.failed(3, "a reading didn't decode")
+    let highest = 0
+    for r in readings {
+        if r.watts > highest {
+            highest = r.watts
+        }
+    }
+    grpc.reply(Summary(count: readings.len(), total: readings.sum(r => r.watts), highest: highest))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, summarize)
+    const target = `http://{listener.address()}`
+    const readings = [120, 340, 90, 200].map(w => Reading(watts: w))
+    const s = try grpc.call_stream<Reading, Summary>(target, "/power.Meter/Upload", readings)
+    print(`{s.count} readings, {s.total} W in all, {s.highest} W at most`)
+}

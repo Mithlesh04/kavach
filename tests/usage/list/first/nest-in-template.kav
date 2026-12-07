@@ -1,0 +1,18 @@
+// Item: list.first
+// Category: nest
+// About: first with ?? sits inside a template string.
+// Spec: 2.2, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: next up: Asha
+// expect output: next up: nobody
+
+fn announce(queue: [String]) {
+    print(`next up: {queue.first() ?? "nobody"}`)
+}
+
+fn main() {
+    announce(["Asha", "Ravi"])
+    announce([])
+}

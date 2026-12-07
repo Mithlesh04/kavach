@@ -1,0 +1,19 @@
+// Item: only
+// Category: mix
+// About: The value only gives matches a written-out anonymous record of the same fields, and == compares them.
+// Spec: 2.24, 2.14, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true false
+
+type User {
+    id: Int
+    name: String
+    email: String
+}
+
+fn main() {
+    const asha = User(id: 1, name: "Asha", email: "a@x.in")
+    print(asha.only(id, name) == (id: 1, name: "Asha"), asha.only(id, name) == (id: 2, name: "Asha"))
+}

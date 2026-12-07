@@ -1,0 +1,22 @@
+schema = 1
+item = "std.term.magenta"
+category = "edges"
+about = "term.magenta gives {edge} text back unchanged when output is not a terminal."
+spec = "14.13"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.term
+
+fn main() {
+    print(term.magenta({text}) == {text})
+}
+"""
+expect_output = ["true"]
+columns = ["edge", "text"]
+rows = [
+  ["empty",   '""'],
+  ["hindi",   '"नमस्ते"'],
+  ["symbols", '"✓ 100% [ok]"'],
+  ["long",    '"ab".repeat(5000)'],
+]

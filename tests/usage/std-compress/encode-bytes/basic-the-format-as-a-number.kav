@@ -1,0 +1,17 @@
+// Item: std.compress.encode_bytes
+// Category: basic
+// About: compress.encode_bytes takes the format as its number, zstd being 2, with every argument given; decode reads what it makes.
+// Spec: 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.decode
+// expect output: true
+
+use std.compress
+
+fn main() ! CompressError {
+    const data = "numbers ".repeat(100).bytes()
+    const packed = compress.encode_bytes(data, 2, 3)
+    print(try compress.decode(packed, Format.Zstd) == data)
+}

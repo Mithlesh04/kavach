@@ -1,0 +1,33 @@
+// Item: partial.has
+// Category: recipes
+// About: An audit log lists the names of the fields a change sets or clears.
+// Spec: 2.24, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.push
+// expect output: ["email", "nick"]
+
+type User {
+    name: String
+    email: String
+    nick?: String
+}
+
+fn touched(changes: partial User) -> [String] {
+    let names: [String] = []
+    if changes.has(name) {
+        names.push("name")
+    }
+    if changes.has(email) {
+        names.push("email")
+    }
+    if changes.has(nick) {
+        names.push("nick")
+    }
+    names
+}
+
+fn main() {
+    print(touched((email: "asha@new.in", nick: none)))
+}

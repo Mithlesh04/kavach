@@ -1,0 +1,23 @@
+// Item: std.math.tanh
+// Category: mix
+// About: tanh after a for loop over tuples: one neuron's weighted sum squashed.
+// Spec: 14.5, 2.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, tuple, float.near
+// expect output: true
+
+use std.math
+
+fn neuron(pairs: [(Float, Float)]) -> Float {
+    let total = 0.0
+    for pair in pairs {
+        total += pair.0 * pair.1
+    }
+    math.tanh(total)
+}
+
+fn main() {
+    print(neuron([(1.0, 2.0), (0.5, -1.0)]).near(math.tanh(1.5)))
+}

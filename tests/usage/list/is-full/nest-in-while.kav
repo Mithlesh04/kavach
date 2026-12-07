@@ -1,0 +1,19 @@
+// Item: list.is_full
+// Category: nest
+// About: is_full inside a while condition fills a batch until it has no room.
+// Spec: 2.2, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, list.push
+// expect output: [0, 1, 2]
+
+fn main() {
+    let batch: [Int]<max: 3> = []
+    let next = 0
+    while not batch.is_full() {
+        batch.push(next)
+        next += 1
+    }
+    print(batch)
+}

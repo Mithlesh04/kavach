@@ -1,0 +1,15 @@
+// Item: std.term.cyan
+// Category: chain
+// About: chars on the result of term.cyan gives only the text's own characters when output is not a terminal.
+// Spec: 14.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, list.len
+// expect output: 4
+
+use std.term
+
+fn main() {
+    print(term.cyan("hint").chars().len())
+}

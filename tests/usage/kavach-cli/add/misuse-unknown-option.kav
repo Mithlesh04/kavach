@@ -1,0 +1,27 @@
+// Item: kavach-cli.add
+// Category: misuse
+// About: A folder is given with --path; kavach add has no --folder, so it prints its usage with exit code 2.
+// Spec: 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach add geometry --folder libs/geometry
+// Fix:
+//     kavach add geometry --path libs/geometry
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: libs/geometry/kavach.toml
+//     [package]
+//     name = "geometry"
+//     version = "0.1.0"
+// File: libs/geometry/src/lib.kav
+//     pub fn area(width: Float, height: Float) -> Float {
+//         width * height
+//     }
+// expect exit: 2
+
+fn main() {
+    print("shop is open")
+}

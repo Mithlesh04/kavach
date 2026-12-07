@@ -1,0 +1,26 @@
+// Item: module-constant
+// Category: mix
+// About: A module constant holds a list of records that a loop reads with an if.
+// Spec: 1.13, 4.4, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if
+// expect output: basic fits 3
+// expect output: team fits 3
+
+type Plan {
+    name: String
+    seats: Int
+}
+
+const plans = [Plan(name: "solo", seats: 1), Plan(name: "basic", seats: 5), Plan(name: "team", seats: 20)]
+
+fn main() {
+    const needed = 3
+    for plan in plans {
+        if plan.seats >= needed {
+            print(`{plan.name} fits {needed}`)
+        }
+    }
+}

@@ -1,0 +1,15 @@
+// Item: std.math.pi
+// Category: chain
+// About: pi feeds fract, which keeps the part after the 3.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.fract
+// expect output: 0.14159265358979312
+
+use std.math
+
+fn main() {
+    print(math.pi.fract())
+}

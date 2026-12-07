@@ -1,0 +1,20 @@
+// Item: list.swap
+// Category: nest
+// About: swap on a list kept in a record's field changes that field where it is.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record
+// expect output: Team(name: "blue", order: ["Mei", "Asha"])
+
+type Team {
+    name: String
+    order: [String]
+}
+
+fn main() {
+    let team = Team(name: "blue", order: ["Asha", "Mei"])
+    team.order.swap(0, 1)
+    print(team)
+}

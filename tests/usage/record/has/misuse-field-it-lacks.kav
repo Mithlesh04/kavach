@@ -1,0 +1,20 @@
+// Item: partial.has
+// Category: misuse
+// About: has of a name that isn't a field of the partial is refused.
+// Spec: 2.24, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(changes.has(name))
+// expect compile error
+
+type User {
+    name: String
+    nick?: String
+}
+
+fn main() {
+    const changes: partial User = (name: "Asha")
+    print(changes.has(email))      // error: no-field
+}

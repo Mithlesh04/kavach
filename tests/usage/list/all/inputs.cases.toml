@@ -1,0 +1,25 @@
+schema = 1
+item = "list.all"
+category = "inputs"
+about = "all given {what} is {shown}."
+spec = "2.2, 3.3, 3.4"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn is_valid(code: String) -> Bool {{
+    code.len() == 4
+}}
+
+fn main() {{
+    const codes = ["A100", "B200", "C3"]
+    print(codes.all({test}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "test", "shown"]
+rows = [
+  ["named-function", "a named function",               "is_valid",                          "false"],
+  ["lambda",         "a lambda that calls it on more",  "c => is_valid(c + \"00\") or is_valid(c)", "true"],
+  ["negated",        "a lambda with not",              "c => not is_valid(c)",              "false"],
+  ["slice",          "a lambda on a slice of each",    "c => is_valid(c[:1] + \"999\")",    "true"],
+]

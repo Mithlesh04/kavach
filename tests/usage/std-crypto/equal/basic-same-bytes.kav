@@ -1,0 +1,16 @@
+// Item: std.crypto.equal
+// Category: basic
+// About: crypto.equal says whether two Bytes hold the same bytes.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+// expect output: false
+
+use std.crypto
+
+fn main() {
+    print(crypto.equal("token-7".bytes(), "token-7".bytes()))
+    print(crypto.equal("token-7".bytes(), "token-8".bytes()))
+}

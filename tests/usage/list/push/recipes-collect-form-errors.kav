@@ -1,0 +1,20 @@
+// Item: list.push
+// Category: recipes
+// About: Each empty field of a form adds an error to a list.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, string.is_empty
+// expect output: ["email is required", "city is required"]
+
+fn main() {
+    const fields = [("name", "Asha"), ("email", ""), ("city", "")]
+    let errors: [String] = []
+    for (field, value) in fields {
+        if value.is_empty() {
+            errors.push(`{field} is required`)
+        }
+    }
+    print(errors)
+}

@@ -1,0 +1,14 @@
+// Item: std.term.underline
+// Category: basic
+// About: An underlined heading prints as plain text when output is not a terminal.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Contents
+
+use std.term
+
+fn main() {
+    print(term.underline("Contents"))
+}

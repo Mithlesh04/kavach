@@ -1,0 +1,28 @@
+// Item: env.KAVACH_GPU_WORDS
+// Category: basic
+// About: KAVACH_GPU_WORDS=64 makes a map of 100 items run on the GPU in several passes, with the same results.
+// Spec: 15.2, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fn, list.map, list.push, env.KAVACH_GPU
+// Needs: gpu
+// Env: KAVACH_GPU=on KAVACH_GPU_WORDS=64
+// expect output: 100
+// expect output: 0.0
+// expect output: 198.0
+
+gpu fn double(x: Float32) -> Float32 {
+    x * 2.0
+}
+
+fn main() {
+    let lengths: [Float32] = []
+    for i in 0..100 {
+        lengths.push(Float32(i))
+    }
+    const doubled = lengths.map(double)
+    print(doubled.len())
+    print(doubled[0])
+    print(doubled[99])
+}

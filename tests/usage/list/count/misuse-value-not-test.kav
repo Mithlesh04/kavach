@@ -1,0 +1,16 @@
+// Item: list.count
+// Category: misuse
+// About: count takes a test, not the value to count as in Python; a value is refused.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const votes = ["yes", "no", "yes"]
+//     print(votes.count(v => v == "yes"))
+// expect compile error
+
+fn main() {
+    const votes = ["yes", "no", "yes"]
+    print(votes.count("yes"))       // error: type-mismatch
+}

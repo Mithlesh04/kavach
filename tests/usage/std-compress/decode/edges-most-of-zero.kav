@@ -1,0 +1,20 @@
+// Item: std.compress.decode
+// Category: edges
+// About: Compressed empty data holds no bytes, so it decodes even with most: 0, in every format.
+// Spec: 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.encode
+// expect output: [0, 0, 0, 0, 0]
+
+use std.compress
+
+fn main() ! Error {
+    let sizes: [Int] = []
+    for format in [Format.Gzip, Format.Deflate, Format.Zstd, Format.Brotli, Format.Lz4] {
+        const packed = compress.encode(Bytes([]), format)
+        sizes.push((try compress.decode(packed, format, most: 0)).len())
+    }
+    print(sizes)
+}

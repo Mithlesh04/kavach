@@ -1,0 +1,32 @@
+// Item: literal
+// Category: places
+// About: A tagged literal gives a module constant its value, which a function of the file reads.
+// Spec: 10.15, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: const, type
+// expect output: home is /
+
+type Route {
+    text: String
+}
+
+literal route: Route check check_route
+
+fn check_route(text: String) -> [LiteralProblem] {
+    if text.starts_with("/") {
+        return []
+    }
+    [LiteralProblem(at: 0, message: "a route starts with /")]
+}
+
+const home = route"/"
+
+fn describe() -> String {
+    `home is {home.text}`
+}
+
+fn main() {
+    print(describe())
+}

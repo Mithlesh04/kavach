@@ -1,0 +1,17 @@
+// Item: std.app.open_file
+// Category: basic
+// About: Under `kavach test` with the fake window, the open dialog shows nothing and the person cancels, so it gives `none`.
+// Spec: 14.30, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.app.Filter
+// expect test pass
+
+use std.app
+
+test "a cancelled dialog gives none" uses Window with Window = fake {
+    const images = Filter(name: "Images", extensions: ["png", "jpg"])
+    const chosen = app.open_file("Choose a photo", filters: [images]) ?? "nothing chosen"
+    assert chosen == "nothing chosen"
+}

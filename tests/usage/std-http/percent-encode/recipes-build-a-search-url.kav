@@ -1,0 +1,23 @@
+// Item: std.http.percent_encode
+// Category: recipes
+// About: A search URL is built from names and values, each encoded so that & and spaces can't change its meaning.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.push, list.join
+// expect output: /search?q=tea%20%26%20cake&city=S%C3%A3o%20Paulo
+
+use std.http
+
+fn query(names: [String], values: [String]) -> String {
+    let parts: [String] = []
+    for i in 0..names.len() {
+        parts.push(`{http.percent_encode(names[i])}={http.percent_encode(values[i])}`)
+    }
+    parts.join("&")
+}
+
+fn main() {
+    print(`/search?{query(["q", "city"], ["tea & cake", "São Paulo"])}`)
+}

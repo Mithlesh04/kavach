@@ -1,0 +1,28 @@
+schema = 1
+item = "bytes"
+category = "declare"
+about = "Bytes bound with {bind}, the type {annot}, and the value made {value}."
+spec = "1.4, 2.13"
+since = "1.0.0"
+source = "ai"
+strength = "full"
+template = '''
+fn main() {
+    {bind} header{annot.code} = {value.code}
+    print(header)
+}
+'''
+expect_output = ["Bytes(0102)"]
+
+[axes]
+bind = ["let", "const"]
+annot = [
+  { name = "inferred", code = "" },
+  { name = "written",  code = ": Bytes" },
+]
+value = [
+  { name = "from a list",            code = "Bytes([1, 2])" },
+  { name = "from a list of numbers", code = "Bytes.of_list<UInt8>([1, 2])" },
+  { name = "by joining",             code = "Bytes([1]) + Bytes([2])" },
+  { name = "from a number",          code = "Bytes.of<UInt16>(513)" },
+]

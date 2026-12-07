@@ -1,0 +1,19 @@
+// Item: std.cli.parse
+// Category: nest
+// About: The record cli.parse gives is used inside an expression without a name of its own.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// args: --limit 4
+// expect output: 8
+
+use std.cli
+
+type Args {
+    limit: Int = 10
+}
+
+fn main() ! Error {
+    print((try cli.parse<Args>()).limit * 2)
+}

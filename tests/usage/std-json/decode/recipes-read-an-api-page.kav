@@ -1,0 +1,27 @@
+// Item: std.json.decode
+// Category: recipes
+// About: Read one page of orders from a web service, skipping fields the program doesn't use.
+// Spec: 2.12, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [1, 2] 12.50 more: no
+
+use std.json
+
+type Order {
+    id: Int
+    total: Decimal
+}
+
+type Page {
+    orders: [Order]
+    next: String?
+}
+
+fn main() ! JsonError {
+    const reply = `\{"orders": [\{"id": 1, "total": 12.50}, \{"id": 2, "total": 7.25}], "next": null, "served_by": "eu-1"}`
+    const page = try json.decode<Page>(reply, unknown: JsonUnknown.Ignore)
+    print(page.orders.map(o => o.id), page.orders[0].total, `more: {page.next ?? "no"}`)
+}

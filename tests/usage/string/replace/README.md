@@ -1,0 +1,22 @@
+# string.replace
+
+`s.replace(old: String, new: String) -> String`: `s` with every `old` replaced by `new`. Spec [14.2](../../../../docs/spec/14-standard-library/02-built-in-methods.md).
+
+Conformance: [text-replace-changes-every-match](../../../conformance/14-standard-library/text-replace-changes-every-match.kav).
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-every-match](basic-every-match.kav) | basic | positive | replace changes every separator in a date. |
+| n/a | forms | | One way to write it: a method call |
+| n/a | layout | | Made by the tool from the other cases; no line break changes what it means |
+| [inputs-variables](inputs-variables.kav) | inputs | positive | replace takes what to find and what to put from variables. |
+| n/a | types | | It takes and gives fixed types, with no generics |
+| [nest-in-a-conversion](nest-in-a-conversion.kav) | nest | positive | replace is called inside a conversion to read a price written with a comma. |
+| [chain-then-upper](chain-then-upper.kav) | chain | positive | upper works on what replace gives. |
+| n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
+| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
+| [misuse-count-argument](misuse-count-argument.kav) | misuse | negative | replace takes no count: it always changes every match. |
+| n/a | fails | | It never fails: every text gives a result (14.2) |
+| [recipes-url-slug](recipes-url-slug.kav) | recipes | positive | Make the slug of a URL from a title. |
+| n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

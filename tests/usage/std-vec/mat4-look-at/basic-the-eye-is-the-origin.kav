@@ -1,0 +1,17 @@
+// Item: std.vec.Mat4.look_at
+// Category: basic
+// About: A view matrix takes the eye's own point to the origin.
+// Spec: 14.28
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.vec
+
+fn main() {
+    const eye = Vec3(x: 0.0, y: 0.0, z: 5.0)
+    const view = Mat4.look_at(eye, Vec3(x: 0.0, y: 0.0, z: 0.0), Vec3(x: 0.0, y: 1.0, z: 0.0))
+    const seen = view @ Vec4(x: eye.x, y: eye.y, z: eye.z, w: 1.0)
+    print((seen - Vec4(x: 0.0, y: 0.0, z: 0.0, w: 1.0)).length() < 0.000001)
+}

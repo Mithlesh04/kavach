@@ -1,0 +1,19 @@
+// Item: std.grpc.failed
+// Category: misuse
+// About: grpc.failed's code is a number, not the status's name.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     grpc.failed(5, "no such order")
+// expect compile error
+
+use std.grpc
+
+fn find(call: GrpcCall) -> GrpcReply {
+    grpc.failed("NOT_FOUND", "no such order")      // error: type-mismatch
+}
+
+fn main() {
+}

@@ -1,0 +1,20 @@
+// Item: std.gpu.canvas
+// Category: fails
+// About: Each part of a clear colour is from 0 to 1, and a part outside that is a contract failure.
+// Spec: 14.24, 7.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: frame.clear
+// Needs: gpu
+// expect panic
+
+use std.gpu
+
+fn main() ! GpuError uses Window {
+    const canvas = try gpu.canvas(2, 2)
+    const frame = try canvas.frame()
+    const red = Float32(canvas.width) * 0.75      // 1.5, known only while running
+    frame.clear(red, 0.0, 0.0)
+    frame.show()
+}

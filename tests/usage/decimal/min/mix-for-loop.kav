@@ -1,0 +1,18 @@
+// Item: decimal.min
+// Category: mix
+// About: A for loop over a slice keeps the cheapest quote seen so far.
+// Spec: 14.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.slice
+// expect output: 9.99
+
+fn main() {
+    const quotes: [Decimal] = [12.50, 9.99, 11.25]
+    let best = quotes[0]
+    for quote in quotes[1:] {
+        best = best.min(quote)
+    }
+    print(best)
+}

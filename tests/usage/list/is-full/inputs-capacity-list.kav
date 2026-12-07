@@ -1,0 +1,21 @@
+// Item: list.is_full
+// Category: inputs
+// About: is_full on a list from List.capacity turns true once it holds its size.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.capacity, list.push
+// expect output: false
+// expect output: true
+
+fn report(size: Int) {
+    let seats: [Int] = List.capacity(size, [1])
+    print(seats.is_full())
+    seats.push(2)
+    print(seats.is_full())
+}
+
+fn main() {
+    report(2)
+}

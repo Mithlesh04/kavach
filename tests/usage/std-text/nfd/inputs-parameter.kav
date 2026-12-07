@@ -1,0 +1,19 @@
+// Item: std.text.nfd
+// Category: inputs
+// About: nfd works on a parameter, to count a word's code points once split.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.len
+// expect output: 5
+
+use std.text
+
+fn split_length(word: String) -> Int {
+    text.nfd(word).len()
+}
+
+fn main() {
+    print(split_length(`caf\u{E9}`))
+}

@@ -1,0 +1,21 @@
+// Item: std.fs.list
+// Category: misuse
+// About: Listing a folder reads the file system, so a public function must list Fs.read.
+// Spec: 14.3, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn backups(folder: String) -> [String] ! FsError uses Fs.read {
+//         try fs.list(folder)
+//     }
+// expect compile error
+
+use std.fs
+
+pub fn backups(folder: String) -> [String] ! FsError {
+    try fs.list(folder)         // error: capability
+}
+
+fn main() {
+}

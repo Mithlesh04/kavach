@@ -1,0 +1,14 @@
+// Item: bigint.max
+// Category: inputs
+// About: max takes an expression as its argument.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 18446744073709551616
+
+fn main() {
+    const base: BigInt = 2
+    const floor: BigInt = 1000
+    print(floor.max(base ** 64))
+}

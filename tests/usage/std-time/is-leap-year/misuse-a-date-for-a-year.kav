@@ -1,0 +1,17 @@
+// Item: std.time.is_leap_year
+// Category: misuse
+// About: is_leap_year takes the year, not the Date.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(time.is_leap_year(due.year))
+// expect compile error
+
+use std.time
+
+fn main() {
+    const due = time.Date(year: 2026, month: 11, day: 4)
+    print(time.is_leap_year(due))     // error: type-mismatch
+}

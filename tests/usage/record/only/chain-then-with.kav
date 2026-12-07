@@ -1,0 +1,20 @@
+// Item: only
+// Category: chain
+// About: The anonymous record only gives is copied at once with with, changing one field.
+// Spec: 2.24, 2.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: with
+// expect output: (id: 1, name: "Asha R")
+
+type User {
+    id: Int
+    name: String
+    email: String
+}
+
+fn main() {
+    const asha = User(id: 1, name: "Asha", email: "asha@example.com")
+    print(asha.only(id, name) with { name: "Asha R" })
+}

@@ -1,0 +1,17 @@
+// Item: dict.len
+// Category: inputs
+// About: len is called on the dict a function gives back.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+
+fn opening_stock() -> {String: Int} {
+    const stock = {"tea": 4, "milk": 0, "sugar": 2}
+    stock
+}
+
+fn main() {
+    print(opening_stock().len())
+}

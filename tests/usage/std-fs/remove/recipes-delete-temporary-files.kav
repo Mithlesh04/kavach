@@ -1,0 +1,31 @@
+// Item: std.fs.remove
+// Category: recipes
+// About: The temporary files a job left in a folder are deleted, and the rest is kept.
+// Spec: 14.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.list, string.ends_with, for
+// Needs: files
+// expect output: ["report.pdf"]
+
+use std.fs
+
+fn clean_up(dir: String) ! FsError uses Fs {
+    for name in try fs.list(dir) {
+        if name.ends_with(".tmp") {
+            try fs.remove(`{dir}/{name}`)
+        }
+    }
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-remove-recipes"
+    try fs.create_dir(dir)
+    for name in ["page-1.tmp", "report.pdf", "page-2.tmp"] {
+        try fs.write_text(`{dir}/{name}`, "x")
+    }
+    try clean_up(dir)
+    print(try fs.list(dir))
+    try fs.remove_all(dir)
+}

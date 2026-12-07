@@ -1,0 +1,18 @@
+// Item: std.math.lcm
+// Category: inputs
+// About: lcm takes the results of calls.
+// Spec: 14.5, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 30
+
+use std.math
+
+fn every(days: Int) -> Int {
+    days
+}
+
+fn main() {
+    print(math.lcm(every(10), every(15)) ?? 0)
+}

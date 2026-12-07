@@ -1,0 +1,13 @@
+// Item: char.is_alphanumeric
+// Category: chain
+// About: is_alphanumeric is called on a character read by index.
+// Spec: 14.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.index
+// expect output: true
+
+fn main() {
+    print("x7"[1].is_alphanumeric())
+}

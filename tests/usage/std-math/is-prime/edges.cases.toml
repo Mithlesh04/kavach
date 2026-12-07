@@ -1,0 +1,28 @@
+schema = 1
+item = "std.math.is_prime"
+category = "edges"
+about = "is_prime({n}) is {shown}."
+spec = "14.5"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn check(n: Int) {
+    print(math.is_prime(n))
+}
+
+fn main() {
+    check({n})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "n", "shown"]
+rows = [
+  ["three",                   "3",                    "true"],
+  ["four",                    "4",                    "false"],
+  ["square-of-prime",         "25",                   "false"],
+  ["largest-prime-below-2-63", "9223372036854775783", "true"],
+  ["largest-int",             "9223372036854775807",  "false"],
+  ["smallest-int",            "-9223372036854775808", "false"],
+]

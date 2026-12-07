@@ -1,0 +1,22 @@
+// Item: hooks
+// Category: recipes
+// About: A list of rows keeps one slot per row by calling a hook with the row's name as its key, so a name seen twice gets the same id.
+// Spec: 3.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: site_id, for, list.push
+// expect output: true false
+
+hook fn use_slot() -> Int {
+    site_id()
+}
+
+fn main() {
+    const names = ["milk", "eggs", "milk"]
+    let slots: [Int] = []
+    for name in names {
+        slots.push(use_slot(key: name))
+    }
+    print(slots[0] == slots[2], slots[0] == slots[1])
+}

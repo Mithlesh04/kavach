@@ -1,0 +1,14 @@
+// Item: list.sort_by
+// Category: nest
+// About: The key of sort_by calls min on each inner list, with a default for an empty one.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.min
+// expect output: [[], [2, 8], [5, 9], [7]]
+
+fn main() {
+    const batches = [[5, 9], [2, 8], [7], []]
+    print(batches.sort_by(b => b.min() ?? 0))
+}

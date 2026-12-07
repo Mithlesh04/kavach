@@ -1,0 +1,17 @@
+// Item: stream.sum
+// Category: fails
+// About: A running sum that goes past the largest Int panics.
+// Spec: 2.22, 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// expect panic
+
+fn total(amounts: Stream<Int>) -> Int {
+    amounts.sum(a => a)
+}
+
+fn main() {
+    print(total([9223372036854775807, 1]))
+}

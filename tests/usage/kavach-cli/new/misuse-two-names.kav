@@ -1,0 +1,15 @@
+// Item: kavach-cli.new
+// Category: misuse
+// About: kavach new makes one project at a time; a second name is an argument it doesn't take, so it ends with exit code 2.
+// Spec: 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach new shop admin
+// Fix:
+//     kavach new shop
+// expect exit: 2
+
+fn main() {
+    print("not this one")
+}

@@ -1,0 +1,17 @@
+// Item: operator.arithmetic
+// Category: basic
+// About: `+`, `-`, `*` and `/` work out a bill from whole numbers.
+// Spec: 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 240
+// expect output: 200
+
+fn main() {
+    const tea = 120
+    const cake = 180
+    const discount = 60
+    print(tea + cake - discount)
+    print((tea + cake) * 2 / 3)
+}

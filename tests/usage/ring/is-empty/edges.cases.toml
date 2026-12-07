@@ -1,0 +1,22 @@
+schema = 1
+item = "ring.is_empty"
+category = "edges"
+about = "A Ring<{type}, max: {max}> made from {first} is empty: {shown}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const recent = Ring<{type}, max: {max}>({first})
+    print(recent.is_empty())
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "type", "max", "first", "shown"]
+rows = [
+  ["no-items",          "Int",    "3", "[]",        "true"],
+  ["size-0-given-some", "Int",    "0", "[1, 2]",    "true"],
+  ["holds-none",        "Int?",   "2", "[none]",    "false"],
+  ["holds-empty-text",  "String", "2", '[""]',      "false"],
+  ["holds-empty-list",  "[Int]",  "2", "[[]]",      "false"],
+]

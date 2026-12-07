@@ -1,0 +1,23 @@
+schema = 1
+item = "list.std"
+category = "edges"
+about = "std of {what} is {shown}."
+spec = "14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    print(items.std({args}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "args", "shown"]
+rows = [
+  ["empty",            "an empty list",                  "[Int]",     "[]",            "x => x",                  "none"],
+  ["one",              "one value, sample form",         "[Int]",     "[5]",           "x => x",                  "none"],
+  ["one-population",   "one value, population form",     "[Int]",     "[5]",           "x => x, correction: 0",   "0.0"],
+  ["all-equal",        "equal values",                   "[Int]",     "[4, 4]",        "x => x",                  "0.0"],
+  ["floats",           "two floats",                     "[Float]",   "[0.5, 1.5]",    "x => x",                  "0.7071067811865476"],
+  ["zero-and-ten",     "0 and 10",                       "[Int]",     "[0, 10]",       "x => x",                  "7.0710678118654755"],
+]

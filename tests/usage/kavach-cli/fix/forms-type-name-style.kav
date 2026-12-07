@@ -1,0 +1,28 @@
+// Item: kavach-cli.fix
+// Category: forms
+// About: kavach fix renames a type in the wrong style to PascalCase, where it is declared and where it is used.
+// Spec: 12.7, 1.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: names, record
+// Stages: check, fix
+// Fix:
+//     type CartItem {
+//         name: String
+//     }
+//
+//     fn main() {
+//         const item = CartItem(name: "tea")
+//         print(item.name)
+//     }
+// expect compile error
+
+type cart_item {                       // error: style
+    name: String
+}
+
+fn main() {
+    const item = cart_item(name: "tea")
+    print(item.name)
+}

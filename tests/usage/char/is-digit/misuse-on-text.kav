@@ -1,0 +1,14 @@
+// Item: char.is_digit
+// Category: misuse
+// About: is_digit is a method of Char, not of text.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print('7'.is_digit())
+// expect compile error
+
+fn main() {
+    print("7".is_digit())              // error: no-method
+}

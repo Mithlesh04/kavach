@@ -1,0 +1,23 @@
+// Item: ask
+// Category: misuse
+// About: `ask` needs the `Ai` capability, so a function whose `uses` leaves it out can't call it.
+// Spec: 8.4, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn rate(review: String) -> Rating ! AiError uses Ai {
+//         try ask<Rating>(`Rate this review: {review}`)
+//     }
+// expect compile error
+
+type Rating {
+    stars: Int<range: 1..=5>
+}
+
+fn rate(review: String) -> Rating ! AiError uses Console {
+    try ask<Rating>(`Rate this review: {review}`)        // error: capability
+}
+
+fn main() {
+}

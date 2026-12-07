@@ -1,0 +1,14 @@
+// Item: list.median
+// Category: chain
+// About: The lengths map gives feed median, halfway between the two middle ones.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: 3.5
+
+fn main() {
+    const words = ["tea", "milk", "om", "sugar"]
+    print(words.map(w => w.len()).median(n => n) ?? 0.0)
+}

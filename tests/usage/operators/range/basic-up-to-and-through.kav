@@ -1,0 +1,15 @@
+// Item: operator.range
+// Category: basic
+// About: `a..b` leaves b out and `a..=b` takes it in.
+// Spec: 1.8, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: range.to_list
+// expect output: [1, 2, 3]
+// expect output: [1, 2, 3, 4]
+
+fn main() {
+    print((1..4).to_list())
+    print((1..=4).to_list())
+}

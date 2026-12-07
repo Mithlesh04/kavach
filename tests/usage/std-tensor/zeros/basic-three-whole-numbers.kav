@@ -1,0 +1,14 @@
+// Item: std.tensor.zeros
+// Category: basic
+// About: tensor.zeros gives a tensor of zeros of the type asked for.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [0, 0, 0]
+
+use std.tensor
+
+fn main() {
+    print(tensor.zeros<Int>([3]).items)
+}

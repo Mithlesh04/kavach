@@ -1,0 +1,17 @@
+// Item: std.compress.encode
+// Category: places
+// About: Compressed bytes may be a module constant, worked out once before main runs.
+// Spec: 14.21, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.decode
+// expect output: 1400
+
+use std.compress
+
+const packed_page = compress.encode("<p>Welcome</p>".repeat(100).bytes(), Format.Gzip)
+
+fn main() ! CompressError {
+    print((try compress.decode(packed_page, Format.Gzip)).len())
+}

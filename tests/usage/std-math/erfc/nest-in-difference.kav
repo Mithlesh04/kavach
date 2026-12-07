@@ -1,0 +1,15 @@
+// Item: std.math.erfc
+// Category: nest
+// About: 1 minus erfc, inside one expression, is near erf.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.erf, float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    print((1.0 - math.erfc(0.3)).near(math.erf(0.3)))
+}

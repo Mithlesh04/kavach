@@ -1,0 +1,17 @@
+// Item: int.compare
+// Category: recipes
+// About: Order two versions by major number, then by minor number.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true true
+
+fn compare_versions(major_a: Int, minor_a: Int, major_b: Int, minor_b: Int) -> Int {
+    const by_major = major_a.compare(major_b)
+    if by_major != 0 { by_major } else { minor_a.compare(minor_b) }
+}
+
+fn main() {
+    print(compare_versions(2, 4, 2, 10) < 0, compare_versions(3, 0, 2, 9) > 0)
+}

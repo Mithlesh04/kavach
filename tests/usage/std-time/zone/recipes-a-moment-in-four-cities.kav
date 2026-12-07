@@ -1,0 +1,22 @@
+// Item: std.time.zone
+// Category: recipes
+// About: A world clock shows one moment on the clocks of four cities.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Zone.format, for
+// expect output: Europe/London 09:05
+// expect output: Asia/Kolkata 14:35
+// expect output: America/New_York 04:05
+// expect output: Asia/Tokyo 18:05
+
+use std.time
+
+fn main() ! Error {
+    const at = 1_793_783_130_000
+    for name in ["Europe/London", "Asia/Kolkata", "America/New_York", "Asia/Tokyo"] {
+        const z = try time.zone(name)
+        print(`{name} {z.format(at, "HH:mm")}`)
+    }
+}

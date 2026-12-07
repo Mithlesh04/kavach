@@ -1,0 +1,15 @@
+// Item: list.get
+// Category: chain
+// About: The optional from get feeds a method through ?., and ?? gives a value when the item is missing.
+// Spec: 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: RAVI
+// expect output: ?
+
+fn main() {
+    const names = ["asha", "ravi"]
+    print(names.get(1)?.upper() ?? "?")
+    print(names.get(5)?.upper() ?? "?")
+}

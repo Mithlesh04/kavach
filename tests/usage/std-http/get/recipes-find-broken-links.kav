@@ -1,0 +1,35 @@
+// Item: std.http.get
+// Category: recipes
+// About: A link checker gets each page of a site and lists the ones that don't answer 200.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.text, std.net.listen, list.push, list.join
+// Needs: net
+// expect output: broken links: /offers, /old-menu
+
+use std.http
+use std.net
+
+fn shop(r: Request) -> Response {
+    match r.path {
+        "/menu" => http.text(200, "tea, coffee"),
+        "/cart" => http.text(200, "empty"),
+        _ => http.text(404, "no page"),
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, shop)
+    const base = `http://{listener.address()}`
+    let broken: [String] = []
+    for path in ["/menu", "/offers", "/cart", "/old-menu"] {
+        const page = try http.get(`{base}{path}`)
+        if page.status != 200 {
+            broken.push(path)
+        }
+    }
+    print(`broken links: {broken.join(", ")}`)
+}

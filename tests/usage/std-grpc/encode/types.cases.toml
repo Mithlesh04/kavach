@@ -1,0 +1,29 @@
+schema = 1
+item = "std.grpc.encode"
+category = "types"
+about = "grpc.encode writes a field of type {field_type} holding {value} as {bytes}."
+spec = "14.14"
+since = "1.0.0"
+source = "ai"
+uses = "bytes.to_list"
+template = """
+use std.grpc
+
+type Box {
+    value: {field_type}
+}
+
+fn main() {
+    print(grpc.encode(Box(value: {value})).to_list())
+}
+"""
+expect_output = ["{bytes}"]
+columns = ["case", "field_type", "value", "bytes"]
+rows = [
+  ["int-of-two-bytes",   "Int",    "300",       "[8, 172, 2]"],
+  ["sized-int",          "Int8",   "5",         "[8, 5]"],
+  ["bool-true",          "Bool",   "true",      "[8, 1]"],
+  ["text",               "String", "\"hi\"",    "[10, 2, 104, 105]"],
+  ["packed-ints",        "[Int]",  "[1, 2]",    "[10, 2, 1, 2]"],
+  ["packed-bools",       "[Bool]", "[true, false, true]", "[10, 3, 1, 0, 1]"],
+]

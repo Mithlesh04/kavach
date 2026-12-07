@@ -1,0 +1,29 @@
+// Item: test
+// Category: stages
+// About: Test blocks are left out of the program kavach run makes, so a false assert in one changes nothing there and fails only under kavach test.
+// Spec: 11.8, 11.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: assert, require
+// expect output: 30
+// expect test fail
+
+fn total(prices: [Int]) -> Int
+    require prices.len() < 1_000
+    require prices.all(p => p >= 0 and p < 1_000_000)
+{
+    let sum = 0
+    for p in prices {
+        sum += p
+    }
+    sum
+}
+
+fn main() {
+    print(total([10, 20]))
+}
+
+test "an empty basket costs one" {
+    assert total([]) == 1
+}

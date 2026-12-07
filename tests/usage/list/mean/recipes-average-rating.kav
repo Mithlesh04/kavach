@@ -1,0 +1,15 @@
+// Item: list.mean
+// Category: recipes
+// About: A product's average rating from its reviews.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len
+// expect output: rated 4.0 from 4 reviews
+
+fn main() {
+    const ratings = [5, 4, 4, 3]
+    const average = ratings.mean(r => r) ?? 0.0
+    print(`rated {average} from {ratings.len()} reviews`)
+}

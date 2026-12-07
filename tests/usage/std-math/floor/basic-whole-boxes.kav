@@ -1,0 +1,15 @@
+// Item: std.math.floor
+// Category: basic
+// About: floor gives the whole number at or below a value: 7.8 boxes fill 7 whole boxes.
+// Spec: 14.5, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 7.0
+
+use std.math
+
+fn main() {
+    const boxes = 7.8
+    print(math.floor(boxes))
+}

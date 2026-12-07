@@ -1,0 +1,23 @@
+// Item: std.system.disks
+// Category: nest
+// About: Each disk's kind from system.disks() is matched inside a lambda to count the solid-state drives.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, match
+// Needs: machine
+// expect output: true
+
+use std.system
+
+fn is_ssd(kind: DiskKind) -> Bool {
+    match kind {
+        DiskKind.Ssd => true,
+        _ => false,
+    }
+}
+
+fn main() uses System {
+    print(system.disks().filter(d => is_ssd(d.kind)).len() >= 0)
+}

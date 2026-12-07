@@ -1,0 +1,18 @@
+// Item: std.http.request
+// Category: misuse
+// About: http.request takes headers as Header values, not as lines of text.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const headers = [Header(name: "x-token", value: "abc")]
+// expect compile error
+
+use std.http
+
+fn main() ! Error {
+    const headers = ["x-token: abc"]
+    const answer = try http.request("GET", "http://127.0.0.1:8080/", headers: headers)     // error: type-mismatch
+    print(answer.status)
+}

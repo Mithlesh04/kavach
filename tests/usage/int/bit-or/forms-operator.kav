@@ -1,0 +1,14 @@
+// Item: int.bit_or
+// Category: forms
+// About: bit_or called as a method and written as | give the same bits.
+// Spec: 2.16, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 14 14
+
+fn main() {
+    const flags = 12
+    const extra = 10
+    print(flags.bit_or(extra), flags | extra)
+}

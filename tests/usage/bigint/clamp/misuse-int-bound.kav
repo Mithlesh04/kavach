@@ -1,0 +1,16 @@
+// Item: bigint.clamp
+// Category: misuse
+// About: clamp's bounds are BigInts, so an Int variable as a bound is a compile error.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(total.clamp(0, BigInt(most)))
+// expect compile error
+
+fn main() {
+    const total: BigInt = 2 ** 70
+    const most: Int = 100
+    print(total.clamp(0, most))       // error: type-mismatch
+}

@@ -1,0 +1,14 @@
+// Item: string.remove_prefix
+// Category: misuse
+// About: remove_prefix takes text, not a number.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print("v2".remove_prefix("v"))
+// expect compile error
+
+fn main() {
+    print("v2".remove_prefix(1))           // error: type-mismatch
+}

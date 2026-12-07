@@ -1,0 +1,19 @@
+// Item: kavach-cli.check
+// Category: stages
+// About: An index past the end of a list whose length is known is found by kavach check, before anything runs.
+// Spec: 1.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.index
+// Command: kavach check
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect compile error
+
+fn main() {
+    const prices = [120, 80]
+    print(prices[2])                   // error: always-fails
+}

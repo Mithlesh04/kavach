@@ -1,0 +1,19 @@
+// Item: list.get
+// Category: nest
+// About: get with ?? inside arithmetic adds two neighbours, with 0 for one past the end.
+// Spec: 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 135
+// expect output: 60
+
+fn pair_total(scores: [Int], at: Int) -> Int {
+    (scores.get(at) ?? 0) + (scores.get(at + 1) ?? 0)
+}
+
+fn main() {
+    const scores = [90, 45, 60]
+    print(pair_total(scores, 0))
+    print(pair_total(scores, 2))
+}

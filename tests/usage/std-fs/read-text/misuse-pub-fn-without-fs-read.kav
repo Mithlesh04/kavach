@@ -1,0 +1,21 @@
+// Item: std.fs.read_text
+// Category: misuse
+// About: A public function that reads a file must list Fs.read in its uses clause.
+// Spec: 14.3, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn load_settings(path: String) -> String ! FsError uses Fs.read {
+//         try fs.read_text(path)
+//     }
+// expect compile error
+
+use std.fs
+
+pub fn load_settings(path: String) -> String ! FsError {
+    try fs.read_text(path)          // error: capability
+}
+
+fn main() {
+}

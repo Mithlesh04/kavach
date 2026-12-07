@@ -1,0 +1,26 @@
+schema = 1
+item = "std.math.fma"
+category = "edges"
+about = "fma({a}, {b}, {c}) on {type} is {shown}."
+spec = "14.5, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn fused(a: {type}, b: {type}, c: {type}) {
+    print({show})
+}
+
+fn main() {
+    fused({a}, {b}, {c})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "a", "b", "c", "show", "shown"]
+rows = [
+  ["halves",                "Float",    "0.5",       "0.5",   "0.25",      "math.fma(a, b, c)",          "0.5"],
+  ["infinity-times-zero",   "Float",    "math.inf",  "0.0",   "1.0",       "math.fma(a, b, c).is_nan()", "true"],
+  ["infinity-added",        "Float",    "2.0",       "3.0",   "math.inf",  "math.fma(a, b, c)",          "inf"],
+  ["Float32",               "Float32",  "1.5",       "2.0",   "0.25",      "math.fma(a, b, c)",          "3.25"],
+]

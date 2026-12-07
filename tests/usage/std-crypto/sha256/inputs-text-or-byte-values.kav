@@ -1,0 +1,17 @@
+// Item: std.crypto.sha256
+// Category: inputs
+// About: The bytes may come from text or be written as numbers; equal bytes give equal digests.
+// Spec: 14.19, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+// expect output: false
+
+use std.crypto
+
+fn main() {
+    const message = "abc"
+    print(crypto.sha256(message.bytes()) == crypto.sha256(Bytes([97, 98, 99])))
+    print(crypto.sha256(message.bytes()) == crypto.sha256("abd".bytes()))
+}

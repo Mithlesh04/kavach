@@ -1,0 +1,23 @@
+// Item: stream.count
+// Category: misuse
+// About: A stream counted twice is read twice, so the second count is refused.
+// Spec: 2.22, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// Fix:
+//     const kept = lines.to_list()
+//     const errors = kept.count(l => l.contains("ERROR"))
+//     const warnings = kept.count(l => l.contains("WARN"))
+// expect compile error
+
+fn report(lines: Stream<String>) {
+    const errors = lines.count(l => l.contains("ERROR"))
+    const warnings = lines.count(l => l.contains("WARN"))      // error: check
+    print(errors, warnings)
+}
+
+fn main() {
+    report(["ERROR a", "WARN b"])
+}

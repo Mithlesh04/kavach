@@ -1,0 +1,15 @@
+// Item: shared.get
+// Category: nest
+// About: get is used inside arithmetic inside a text template.
+// Spec: 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: shared.update
+// expect output: 6 hits
+
+fn main() {
+    const hits = Shared(0)
+    hits.update(n => n + 3)
+    print(`{hits.get() * 2} hits`)
+}

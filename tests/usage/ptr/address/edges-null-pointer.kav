@@ -1,0 +1,23 @@
+// Item: ptr.address
+// Category: edges
+// About: The null pointer's address is 0.
+// Spec: 6.5, 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "device"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 0
+
+fn main() {
+    unsafe {
+        const nothing: Ptr<UInt32> = Ptr.from_int(0)
+        print(nothing.address())
+    }
+}

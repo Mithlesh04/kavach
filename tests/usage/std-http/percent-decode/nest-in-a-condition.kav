@@ -1,0 +1,17 @@
+// Item: std.http.percent_decode
+// Category: nest
+// About: http.percent_decode is called inside an if condition, with catch giving a fallback.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: a search for tea
+
+use std.http
+
+fn main() {
+    const raw = "tea%20"
+    if (http.percent_decode(raw) catch _ => "").trim() == "tea" {
+        print("a search for tea")
+    }
+}

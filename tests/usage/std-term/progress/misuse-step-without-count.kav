@@ -1,0 +1,19 @@
+// Item: std.term.progress
+// Category: misuse
+// About: step needs how many more steps are done.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.Progress.step
+// Fix:
+//     bar = bar.step(1)
+// expect compile error
+
+use std.term
+
+fn main() {
+    let bar = term.progress(3)
+    bar = bar.step()       // error: arguments
+    bar.done()
+}

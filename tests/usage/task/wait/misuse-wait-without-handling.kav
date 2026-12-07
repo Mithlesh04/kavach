@@ -1,0 +1,20 @@
+// Item: task.wait
+// Category: misuse
+// About: wait gives T ! Error, so its value needs try, catch or match before it is used.
+// Spec: 9.1, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn
+// Fix:
+//     print((job.wait() catch 0) + 1)
+// expect compile error
+
+fn double(n: Int) -> Int {
+    n * 2
+}
+
+fn main() {
+    const job = spawn double(4)
+    print(job.wait() + 1)           // error: can-fail
+}

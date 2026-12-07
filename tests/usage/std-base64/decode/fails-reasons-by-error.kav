@@ -1,0 +1,27 @@
+// Item: std.base64.decode
+// Category: fails
+// About: Each Base64Error is matched to give the reason a token was refused.
+// Spec: 14.20, 5.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: bad character at 1
+// expect output: bad length
+// expect output: ok
+
+use std.base64
+
+fn reason(token: String) -> String {
+    match base64.decode(token, url: true) {
+        ok(_) => "ok",
+        err(Base64Error.BadCharacter(at)) => `bad character at {at}`,
+        err(Base64Error.BadLength) => "bad length",
+        err(_) => "other",
+    }
+}
+
+fn main() {
+    print(reason("a+bc"))
+    print(reason("abcde"))
+    print(reason("AQID"))
+}

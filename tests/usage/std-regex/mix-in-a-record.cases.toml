@@ -1,0 +1,34 @@
+schema = 1
+item = "{item}"
+category = "mix"
+about = "A record's field holds what {item} gives, and prints inside the record."
+spec = "14.8, 2.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "record"
+template = '''
+use std.regex
+
+type Found {
+    value: {type}
+}
+
+fn main() ! Error {
+    const digits = try regex.new("(?<n>\d+)")
+    print(Found(value: {expr}))
+}
+'''
+expect_output = ["Found(value: {shown})"]
+columns = ["case", "item", "type", "expr", "shown"]
+rows = [
+  ["new",            "std.regex.new",                  "Regex",              'digits',                                         'Regex("(?<n>\\d+)")'],
+  ["advanced",       "std.regex.advanced",             "Bool",               'digits == (try regex.advanced("(?<n>\d+)"))',    "true"],
+  ["is-match",       "std.regex.Regex.is_match",       "Bool",               'digits.is_match("a1")',                          "true"],
+  ["find",           "std.regex.Regex.find",           "String?",            'digits.find("a12")',                             '"12"'],
+  ["find-all",       "std.regex.Regex.find_all",       "[String]",           'digits.find_all("1 22")',                        '["1", "22"]'],
+  ["captures",       "std.regex.Regex.captures",       "[String?]?",         'digits.captures("a1")',                          '["1", "1"]'],
+  ["named-captures", "std.regex.Regex.named_captures", "{String: String}?",  'digits.named_captures("a1")',                    '{"n": "1"}'],
+  ["replace",        "std.regex.Regex.replace",        "String",             'digits.replace("a1b2", "#")',                    '"a#b2"'],
+  ["replace-all",    "std.regex.Regex.replace_all",    "String",             'digits.replace_all("a1b2", "${n}0")',            '"a10b20"'],
+  ["split",          "std.regex.Regex.split",          "[String]",           'digits.split("a1b")',                            '["a", "b"]'],
+]

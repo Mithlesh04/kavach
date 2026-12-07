@@ -1,0 +1,19 @@
+// Item: freeze
+// Category: places
+// About: A record field written as Frozen<T> holds a value made with freeze(), read through the record.
+// Spec: 2.20, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record
+// expect output: worker 2
+
+type Config {
+    name: String
+    limits: Frozen<{String: Int}>
+}
+
+fn main() {
+    const config = Config(name: "worker", limits: {"cpu": 2}.freeze())
+    print(config.name, config.limits["cpu"] ?? 0)
+}

@@ -1,0 +1,13 @@
+// Item: json.text
+// Category: nest
+// About: The text read from a Json goes inside a template with a default.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: hello guest
+
+fn main() {
+    const doc: Json = {"id": 7}
+    print(`hello {doc["name"].text() ?? "guest"}`)
+}

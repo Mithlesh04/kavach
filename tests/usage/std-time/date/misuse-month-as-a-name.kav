@@ -1,0 +1,17 @@
+// Item: std.time.Date
+// Category: misuse
+// About: A Date's month is a number from 1 to 12, never its name.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const due = time.Date(year: 2026, month: 11, day: 4)
+// expect compile error
+
+use std.time
+
+fn main() {
+    const due = time.Date(year: 2026, month: "Nov", day: 4)   // error: type-mismatch
+    print(due.iso())
+}

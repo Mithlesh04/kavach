@@ -1,0 +1,25 @@
+// Item: arena
+// Category: recipes
+// About: The lines and parts of a CSV text live only inside an arena; only the total, a number, comes out.
+// Spec: 6.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, string.lines, string.split, int.convert, catch
+// expect output: 135
+
+fn total_of(csv: String) -> Int {
+    arena {
+        let total = 0
+        for line in csv.lines() {
+            const parts = line.split(",")
+            const amount = Int(parts[1]) catch 0
+            total += amount
+        }
+        total
+    }
+}
+
+fn main() {
+    print(total_of(`tea,30\ncake,45\nsoup,60`))
+}

@@ -1,0 +1,16 @@
+// Item: string.count
+// Category: inputs
+// About: count takes its part from a parameter.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2
+
+fn times(text: String, word: String) -> Int {
+    text.count(word)
+}
+
+fn main() {
+    print(times("tea or chai or coffee", "or"))
+}

@@ -1,0 +1,17 @@
+// Item: std.text.nfc
+// Category: misuse
+// About: nfc is a function of std.text, not a method of String.
+// Spec: 14.9, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(text.nfc(name))
+// expect compile error
+
+use std.text
+
+fn main() {
+    const name = "José"
+    print(name.nfc())                      // error: no-method
+}

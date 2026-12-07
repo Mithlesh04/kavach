@@ -1,0 +1,31 @@
+// Item: embed
+// Category: recipes
+// About: Embedded files are told apart by their first bytes: a GIF starts with GIF89a.
+// Spec: 10.16, 2.13, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes, bytes.text, if
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: assets/anim.gif
+//     GIF89a and the rest of an image
+// File: assets/notes.txt
+//     plain notes
+// expect output: anim.gif is a GIF image
+// expect output: notes.txt is not an image
+
+fn kind_of(data: Bytes) -> String {
+    if (data[0:6].text() ?? "") == "GIF89a" {
+        return "a GIF image"
+    }
+    "not an image"
+}
+
+fn main() {
+    print(`anim.gif is {kind_of(embed("assets/anim.gif"))}`)
+    print(`notes.txt is {kind_of(embed("assets/notes.txt"))}`)
+}

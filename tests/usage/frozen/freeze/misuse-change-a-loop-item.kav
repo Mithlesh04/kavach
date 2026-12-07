@@ -1,0 +1,19 @@
+// Item: freeze
+// Category: misuse
+// About: A for loop's item from a value frozen all the way down is frozen, and so is a let that takes it.
+// Spec: 2.20, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     let row_copy = row.unfreeze()
+// expect compile error
+
+fn main() {
+    const grid = [[1, 2], [3]].freeze()
+    for row in grid {
+        let row_copy = row
+        row_copy.push(0)              // error: type-mismatch
+        print(row_copy)
+    }
+}

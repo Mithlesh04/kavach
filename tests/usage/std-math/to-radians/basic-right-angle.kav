@@ -1,0 +1,16 @@
+// Item: std.math.to_radians
+// Category: basic
+// About: A right angle of 90 degrees is near pi / 2 radians.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    const degrees = 90.0
+    print(math.to_radians(degrees).near(math.pi / 2.0))
+}

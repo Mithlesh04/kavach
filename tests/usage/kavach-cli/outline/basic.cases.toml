@@ -1,0 +1,43 @@
+schema = 1
+item = "kavach-cli.outline"
+category = "basic"
+about = "{command} prints the module without function bodies, and ends with exit code 0."
+spec = "13.3, 10.1"
+since = "1.0.0"
+source = "ai"
+command = "{command}"
+template = '''
+use orders
+
+fn main() {
+    print(orders.total_paid([orders.Order(id: 1, amount: 100, paid: true)]))
+}
+'''
+expect_exit = 0
+columns = ["name", "command"]
+rows = [
+  ["file",   "kavach outline src/orders.kav"],
+  ["module", "kavach outline orders"],
+  ["kv",     "kv outline src/orders.kav"],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "shop"
+version = "0.1.0"
+'''
+"src/orders.kav" = '''
+pub type Order {
+    id: Int
+    amount: Int
+    paid: Bool
+}
+
+/// Sum of all paid orders.
+pub fn total_paid(orders: [Order]) -> Int
+    example total_paid([]) == 0
+{
+    orders.filter(o => o.paid).sum(o => o.amount)
+}
+'''

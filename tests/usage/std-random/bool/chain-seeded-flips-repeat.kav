@@ -1,0 +1,23 @@
+// Item: std.random.bool
+// Category: chain
+// About: Ten flips under one seed are mapped into a list, and the list repeats.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.seeded, list.map
+// expect output: true
+// expect output: 10
+
+use std.random
+
+fn flips(seed: Int) -> [Bool] {
+    random.seeded(seed) {
+        (0..10).map(i => random.bool())
+    }
+}
+
+fn main() {
+    print(flips(21) == flips(21))
+    print(flips(21).len())
+}

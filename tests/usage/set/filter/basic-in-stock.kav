@@ -1,0 +1,13 @@
+// Item: set.filter
+// Category: basic
+// About: filter gives a new set of the values that pass the test, in insertion order.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Set.of(250, 900)
+
+fn main() {
+    const amounts = Set.of(40, 250, 90, 900)
+    print(amounts.filter(a => a > 100))
+}

@@ -1,0 +1,14 @@
+// Item: bigint.clamp
+// Category: chain
+// About: The clamped value feeds abs.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bigint.abs
+// expect output: 1000
+
+fn main() {
+    const change: BigInt = -(10 ** 25)
+    print(change.clamp(-1000, 1000).abs())
+}

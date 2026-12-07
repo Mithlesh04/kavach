@@ -1,0 +1,15 @@
+// Item: bigint.max
+// Category: nest
+// About: max is worked out inside a list literal.
+// Spec: 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [0, 9223372036854775808]
+
+fn main() {
+    const low: BigInt = -9223372036854775809
+    const high: BigInt = 9223372036854775808
+    const zero: BigInt = 0
+    print([low.max(zero), high.max(zero)])
+}

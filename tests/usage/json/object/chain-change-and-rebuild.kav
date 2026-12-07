@@ -1,0 +1,18 @@
+// Item: json.object
+// Category: chain
+// About: A field is added to the dict object() gives, and json.of builds a new Json from it.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.of
+// expect output: {"id":7,"seen":true}
+
+use std.json
+
+fn main() {
+    const doc: Json = {"id": 7}
+    let fields = doc.object() ?? {:}
+    fields["seen"] = true
+    print(json.of(fields))
+}

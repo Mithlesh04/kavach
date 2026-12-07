@@ -1,0 +1,23 @@
+// Item: set.capacity
+// Category: recipes
+// About: A raffle picks a number of different winners known only while running.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.add, set.is_full, for
+// expect output: Set.of("asha", "ravi")
+
+fn winners(count: Int, entries: [String]) -> Set<String> {
+    let picked: Set<String> = Set.capacity(count)
+    for name in entries {
+        if not picked.is_full() {
+            picked.add(name)
+        }
+    }
+    picked
+}
+
+fn main() {
+    print(winners(2, ["asha", "asha", "ravi", "mei"]))
+}

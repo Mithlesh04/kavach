@@ -1,0 +1,19 @@
+// Item: std.base64.encode
+// Category: recipes
+// About: Make a data URL that carries a short text inside a link.
+// Spec: 14.20, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.bytes
+// expect output: data:text/plain;base64,SGVsbG8sIEthdmFjaCE=
+
+use std.base64
+
+fn data_url(kind: String, body: String) -> String {
+    `data:{kind};base64,{base64.encode(body.bytes())}`
+}
+
+fn main() {
+    print(data_url("text/plain", "Hello, Kavach!"))
+}

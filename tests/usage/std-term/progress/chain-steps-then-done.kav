@@ -1,0 +1,16 @@
+// Item: std.term.progress
+// Category: chain
+// About: step gives the bar back, so steps and done can follow term.progress in one chain.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.Progress.step, std.term.Progress.done
+// expect output: copied 3 files
+
+use std.term
+
+fn main() {
+    term.progress(3).step(1).step(2).done()
+    print("copied 3 files")
+}

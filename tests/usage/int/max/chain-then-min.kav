@@ -1,0 +1,14 @@
+// Item: int.max
+// Category: chain
+// About: max then min keeps a level from 1 to 10.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.min
+// expect output: 1
+
+fn main() {
+    const level = 0
+    print(level.max(1).min(10))
+}

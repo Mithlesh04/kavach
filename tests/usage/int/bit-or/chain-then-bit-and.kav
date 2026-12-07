@@ -1,0 +1,14 @@
+// Item: int.bit_or
+// Category: chain
+// About: bit_or, then bit_and, sets a flag and keeps the low four bits.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.bit_and
+// expect output: 9
+
+fn main() {
+    const flags = 0b0001
+    print(flags.bit_or(0b1000).bit_and(0b1111))
+}

@@ -1,0 +1,25 @@
+schema = 1
+item = "{item}"
+category = "stages"
+about = "{call} gives {shown} whether total is a constant the compiler knows or a parameter known only while running."
+spec = "14.2, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn at_run_time(total: BigInt) -> BigInt {
+    {call}
+}
+
+fn main() {
+    const total: BigInt = {value}
+    print({call}, at_run_time({value}))
+}
+'''
+expect_output = ["{shown} {shown}"]
+columns = ["item", "value", "call", "shown"]
+rows = [
+  ["bigint.abs",    "-(2 ** 70)",  "total.abs()",            "1180591620717411303424"],
+  ["bigint.min",    "2 ** 65",     "total.min(2 ** 64)",     "18446744073709551616"],
+  ["bigint.max",    "2 ** 64",     "total.max(2 ** 65)",     "36893488147419103232"],
+  ["bigint.clamp",  "2 ** 70",     "total.clamp(0, 1000)",   "1000"],
+]

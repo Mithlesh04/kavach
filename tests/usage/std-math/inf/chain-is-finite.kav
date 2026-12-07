@@ -1,0 +1,15 @@
+// Item: std.math.inf
+// Category: chain
+// About: inf feeds is_finite, which says it is not a finite number.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.is_finite
+// expect output: false
+
+use std.math
+
+fn main() {
+    print(math.inf.is_finite())
+}

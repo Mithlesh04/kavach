@@ -1,0 +1,28 @@
+schema = 1
+item = "list"
+category = "ops"
+about = "`{line}` with `at` of {at}, known only while running, panics."
+spec = "2.19"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn change(scores: [Int], at: Int) {{
+    let copy = scores
+    {line}
+    print(copy)
+}}
+
+fn main() {{
+    change([70, 80, 90], {at})
+}}
+'''
+expect_panic = "{panic}"
+columns = ["id", "line", "at", "panic"]
+rows = [
+  ["read-past-end",        "print(scores[at])",   "3",  "index 3 is out of range: the list has 3 items"],
+  ["read-negative",        "print(scores[at])",   "-1", "index -1 is out of range: the list has 3 items"],
+  ["read-from-end-past",   "print(scores[#at])",  "4",  ""],
+  ["set-past-end",         "copy[at] = 1",        "5",  ""],
+  ["set-slice-too-few",    "copy[0:at] = [1]",    "2",  "the slice has 2 items, but 1 was given"],
+  ["step-worked-out-zero", "print(scores[::at])", "0",  "the step of a slice can't be 0"],
+]

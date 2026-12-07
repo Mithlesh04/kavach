@@ -1,0 +1,13 @@
+// Item: bytes.read_varint
+// Category: nest
+// About: The value read_varint gives is widened and doubled.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 600
+
+fn main() {
+    const data = Bytes([172, 2])
+    print(Int(data.read_varint(0)?.value ?? 0) * 2)
+}

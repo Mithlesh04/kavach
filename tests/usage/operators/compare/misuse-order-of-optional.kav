@@ -1,0 +1,16 @@
+// Item: operator.compare
+// Category: misuse
+// About: An optional has no order, so `<` on it is refused; give a default first.
+// Spec: 1.8, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.default
+// Fix:
+//     print((stock ?? 0) < 5)
+// expect compile error
+
+fn main() {
+    const stock: Int? = 3
+    print(stock < 5)        // error: type-mismatch
+}

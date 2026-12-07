@@ -1,0 +1,18 @@
+// Item: within
+// Category: basic
+// About: A task given a time limit with within that ends in time gives its value as usual.
+// Spec: 9.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, duration
+// expect output: 5
+
+fn add(a: Int, b: Int) -> Int {
+    a + b
+}
+
+fn main() ! Error {
+    const job = spawn add(2, 3) within 1.seconds
+    print(try job.wait())
+}

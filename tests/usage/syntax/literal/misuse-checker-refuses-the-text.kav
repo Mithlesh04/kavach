@@ -1,0 +1,32 @@
+// Item: literal
+// Category: misuse
+// About: A literal whose text the tag's checker finds a problem in is refused when compiling.
+// Spec: 10.15, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: type
+// Fix:
+//     fn main() {
+//         const orders = route"/orders"
+//         print(orders.text)
+//     }
+// expect compile error
+
+type Route {
+    text: String
+}
+
+literal route: Route check check_route
+
+fn check_route(text: String) -> [LiteralProblem] {
+    if text.starts_with("/") {
+        return []
+    }
+    [LiteralProblem(at: 0, message: "a route starts with /")]
+}
+
+fn main() {
+    const orders = route"orders"        // error: literal
+    print(orders.text)
+}

@@ -1,0 +1,14 @@
+// Item: std.tensor.Tensor.split_at
+// Category: basic
+// About: split_at cuts before each point given.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [[1], [2, 3], [4, 5]]
+
+use std.tensor
+
+fn main() {
+    print(tensor.of([1, 2, 3, 4, 5]).split_at([1, 3]).map(p => p.items))
+}

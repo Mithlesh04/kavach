@@ -1,0 +1,25 @@
+// Item: provide
+// Category: mix
+// About: A function reads a field of the current value with ?. and gives a default with ?? when nothing is provided.
+// Spec: 3.12, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: optional, record
+// expect output: false
+// expect output: true
+
+type Theme {
+    dark: Bool
+}
+
+fn is_dark() -> Bool {
+    Theme.current()?.dark ?? false
+}
+
+fn main() {
+    print(is_dark())
+    provide Theme = Theme(dark: true) {
+        print(is_dark())
+    }
+}

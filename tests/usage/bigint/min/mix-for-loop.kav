@@ -1,0 +1,18 @@
+// Item: bigint.min
+// Category: mix
+// About: A for loop keeps the smallest total seen so far.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 36893488147419103232
+
+fn main() {
+    const totals: [BigInt] = [2 ** 70, 2 ** 65, 2 ** 80]
+    let least = totals[0]
+    for total in totals {
+        least = least.min(total)
+    }
+    print(least)
+}

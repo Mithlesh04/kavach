@@ -1,0 +1,32 @@
+schema = 1
+item = "float"
+category = "ops"
+about = "{left} {op} {right} on {type} follows IEEE 754 and gives {shown}, never a panic."
+spec = "2.1, 1.8, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn apply(left: {type}, right: {type}) -> {type} {
+    left {op} right
+}
+
+fn main() {
+    print(apply({left}, {right}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "left", "op", "right", "shown"]
+rows = [
+  ["infinity-minus-infinity",        "Float",    "infinity",  "-",  "infinity",  "NaN"],
+  ["infinity-times-zero",            "Float",    "infinity",  "*",  "0.0",       "NaN"],
+  ["infinity-plus-one",              "Float",    "infinity",  "+",  "1.0",       "inf"],
+  ["one-over-infinity",              "Float",    "1.0",       "/",  "infinity",  "0.0"],
+  ["minus-one-over-infinity",        "Float",    "-1.0",      "/",  "infinity",  "-0.0"],
+  ["negative-zero-plus-zero",        "Float",    "-0.0",      "+",  "0.0",       "0.0"],
+  ["negative-zero-plus-negative-zero", "Float",  "-0.0",      "+",  "-0.0",      "-0.0"],
+  ["remainder-keeps-left-sign",      "Float",    "-7.5",      "%",  "2.0",       "-1.5"],
+  ["tenths-rounded-each-step",       "Float",    "0.1",       "+",  "0.2",       "0.30000000000000004"],
+  ["Float32-zero-over-zero",         "Float32",  "0.0",       "/",  "0.0",       "NaN"],
+  ["Float32-one-over-negative-zero", "Float32",  "1.0",       "/",  "-0.0",      "-inf"],
+  ["Float32-remainder",              "Float32",  "5.5",       "%",  "-2.0",      "1.5"],
+]

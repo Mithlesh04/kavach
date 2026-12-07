@@ -1,0 +1,18 @@
+// Item: std.crypto.sha384
+// Category: recipes
+// About: Channel binding data for tls-server-end-point is its label followed by the SHA-384 digest of the server's certificate.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 69
+
+use std.crypto
+
+fn channel_binding(certificate: Bytes) -> Bytes {
+    "tls-server-end-point:".bytes() + crypto.sha384(certificate)
+}
+
+fn main() {
+    print(channel_binding(Bytes([48, 130, 1, 10])).len())
+}

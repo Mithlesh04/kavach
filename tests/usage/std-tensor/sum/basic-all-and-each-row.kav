@@ -1,0 +1,17 @@
+// Item: std.tensor.Tensor.sum
+// Category: basic
+// About: sum adds every number, or each row's along axis 1.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 10
+// expect output: [3, 7]
+
+use std.tensor
+
+fn main() {
+    const m = tensor.of_rows([[1, 2], [3, 4]])
+    print(m.sum())
+    print(m.sum(axis: 1).items)
+}

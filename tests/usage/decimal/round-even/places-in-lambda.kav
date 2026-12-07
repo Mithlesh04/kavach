@@ -1,0 +1,14 @@
+// Item: decimal.round_even
+// Category: places
+// About: round_even runs inside a lambda: each tie goes to its even digit.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [0.12, 0.14, 0.14]
+
+fn main() {
+    const rates: [Decimal] = [0.125, 0.135, 0.145]
+    print(rates.map(r => r.round_even(2)))
+}

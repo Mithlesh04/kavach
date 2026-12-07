@@ -1,0 +1,24 @@
+// Item: embed
+// Category: misuse
+// About: A path in backticks with a {…} in it is not known when compiling, so it is refused.
+// Spec: 10.16, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: assets/code.txt
+//     AB
+// Fix:
+//     fn main() {
+//         print(embed("assets/code.txt")[0])
+//     }
+// expect compile error
+
+fn main() {
+    const name = "code.txt"
+    print(embed(`assets/{name}`)[0])      // error: embedded-file
+}

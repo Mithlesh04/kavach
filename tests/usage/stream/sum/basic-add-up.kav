@@ -1,0 +1,17 @@
+// Item: stream.sum
+// Category: basic
+// About: sum(f) adds up f of each item as the stream is read.
+// Spec: 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// expect output: 6
+
+fn run(s: Stream<Int>) {
+    print(s.sum(n => n))
+}
+
+fn main() {
+    run([1, 2, 3])
+}

@@ -1,0 +1,20 @@
+// Item: std.log.debug
+// Category: basic
+// About: log.debug writes at level debug, which is below the default lowest level, info, so nothing is written.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: cache checked
+
+use std.log
+
+type CacheLookup: LogEvent {
+    key: String
+    hit: Bool
+}
+
+fn main() {
+    log.debug(CacheLookup(key: "user:7", hit: false))
+    print("cache checked")
+}

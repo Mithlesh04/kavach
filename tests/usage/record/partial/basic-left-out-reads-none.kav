@@ -1,0 +1,25 @@
+// Item: partial
+// Category: basic
+// About: A field left out of a partial value reads as none.
+// Spec: 2.24
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: unchanged
+// expect output: asha@new.in
+
+type User {
+    id: Int
+    name: String
+    email: String
+    nick?: String
+    secret password: String
+}
+
+type Changes = partial User without id, password
+
+fn main() {
+    const changes: Changes = (email: "asha@new.in")
+    print(changes.name ?? "unchanged")
+    print(changes.email ?? "-")
+}

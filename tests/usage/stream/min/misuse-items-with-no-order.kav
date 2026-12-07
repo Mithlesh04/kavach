@@ -1,0 +1,19 @@
+// Item: stream.min
+// Category: misuse
+// About: min needs items with an order; anonymous records have none.
+// Spec: 2.22, 1.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// Fix:
+//     print(s.map(p => p.age).min())
+// expect compile error
+
+fn youngest(s: Stream<(name: String, age: Int)>) {
+    print(s.min())                    // error: type-mismatch
+}
+
+fn main() {
+    youngest([(name: "Asha", age: 31), (name: "Ravi", age: 25)])
+}

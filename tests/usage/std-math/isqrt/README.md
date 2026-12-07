@@ -1,0 +1,24 @@
+# std.math.isqrt
+
+`math.isqrt(n)` is, for an `Int` not below 0, the whole square root: the largest whole number whose square is at most `n`, worked out in whole numbers, so exact for every `Int`: `isqrt(17)` is `4`. A negative `n` breaks its contract: a panic ([14.5](../../../../docs/spec/14-standard-library/05-math.md)).
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-grid-side](basic-grid-side.kav) | basic | positive | isqrt(17) is 4 |
+| [conformance: math-isqrt-comb-and-perm](../../../conformance/14-standard-library/math-isqrt-comb-and-perm.kav) | basic | conformance | already a conformance test, linked, not copied |
+| n/a | forms |  | one argument, written one way; only `abs`, `min`, `max` and `clamp` have a method form too |
+| n/a | layout |  | made by the tool from the other cases |
+| [inputs-call-result](inputs-call-result.kav) | inputs | positive | isqrt of a call's result |
+| n/a | types |  | takes and gives `Int` only; another type is misuse |
+| [nest-is-square](nest-is-square.kav) | nest | positive | isqrt inside a comparison |
+| [chain-is-odd](chain-is-odd.kav) | chain | positive | isqrt, then is_odd |
+| [places-module-constant.cases.toml](../places-module-constant.cases.toml) | places | positive, 1 row | in a module constant |
+| [mix-for-loop.cases.toml](../mix-for-loop.cases.toml) | mix | positive, 1 row | in an `if` inside a `for` loop |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | around squares, past 53 bits |
+| [misuse-float-argument](misuse-float-argument.kav) | misuse | negative | a Float argument |
+| [fails-negative](fails-negative.kav) | fails | failure | isqrt of a negative number breaks its contract: a panic |
+| [conformance: math-isqrt-of-a-negative-number-panics](../../../conformance/14-standard-library/math-isqrt-of-a-negative-number-panics.kav) | fails | conformance | already a conformance test, linked, not copied |
+| [recipes-photo-grid](recipes-photo-grid.kav) | recipes | positive | photos are laid out in a grid as near square as their count allows |
+| [stages-known.cases.toml](../stages-known.cases.toml) | stages | negative, 1 row | a negative value known while compiling breaks the contract: a compile error (7.7) |
+| [stages-running.cases.toml](../stages-running.cases.toml) | stages | failure, 1 row | the same value through a parameter: a panic |
+| [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

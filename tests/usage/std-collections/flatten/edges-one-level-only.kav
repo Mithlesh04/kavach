@@ -1,0 +1,14 @@
+// Item: std.collections.flatten
+// Category: edges
+// About: flatten takes away one level of lists, not every level.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [[1], [2, 3]]
+
+use std.collections
+
+fn main() {
+    print(collections.flatten([[[1]], [[2, 3]]]))
+}

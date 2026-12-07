@@ -1,0 +1,26 @@
+schema = 1
+item = "std.time.Date.add_days"
+category = "edges"
+about = "add_days({days}) from {from} gives {to}: {name}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.time
+
+fn main() {
+    const from = time.Date(year: {year}, month: {month}, day: {day})
+    print(from.add_days({days}).iso())
+}
+"""
+expect_output = ["{to}"]
+columns = ["name", "year", "month", "day", "days", "from", "to"]
+rows = [
+  ["zero-days-is-the-same-date", "2026", "11", "4", "0", "2026-11-04", "2026-11-04"],
+  ["into-a-new-year", "2026", "12", "31", "1", "2026-12-31", "2027-01-01"],
+  ["onto-a-leap-day", "2024", "2", "28", "1", "2024-02-28", "2024-02-29"],
+  ["past-february-without-a-leap-day", "2026", "2", "28", "1", "2026-02-28", "2026-03-01"],
+  ["a-whole-common-year", "2026", "1", "1", "365", "2026-01-01", "2027-01-01"],
+  ["back-into-february", "2026", "3", "1", "-1", "2026-03-01", "2026-02-28"],
+  ["back-across-1970", "1970", "1", "1", "-1", "1970-01-01", "1969-12-31"],
+]

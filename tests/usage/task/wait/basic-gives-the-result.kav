@@ -1,0 +1,18 @@
+// Item: task.wait
+// Category: basic
+// About: wait gives the value of the spawned call once the task has ended.
+// Spec: 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, try
+// expect output: hello asha
+
+fn greet(name: String) -> String {
+    `hello {name}`
+}
+
+fn main() ! Error {
+    const job = spawn greet("asha")
+    print(try job.wait())
+}

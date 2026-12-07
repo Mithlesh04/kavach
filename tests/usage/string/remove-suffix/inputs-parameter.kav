@@ -1,0 +1,18 @@
+// Item: string.remove_suffix
+// Category: inputs
+// About: remove_suffix takes its part from a parameter.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: main
+// expect output: main.rs
+
+fn stem(file: String, extension: String) -> String {
+    file.remove_suffix("." + extension)
+}
+
+fn main() {
+    print(stem("main.kav", "kav"))
+    print(stem("main.rs", "kav"))
+}

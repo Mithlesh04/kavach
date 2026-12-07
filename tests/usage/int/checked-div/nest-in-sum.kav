@@ -1,0 +1,16 @@
+// Item: int.checked_div
+// Category: nest
+// About: checked_div with a default is used inside a sum.
+// Spec: 5.6, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 31
+
+fn share(total: Int, parts: Int) -> Int {
+    (total.checked_div(parts) ?? 0) + 1
+}
+
+fn main() {
+    print(share(90, 3))
+}

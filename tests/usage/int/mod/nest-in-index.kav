@@ -1,0 +1,15 @@
+// Item: int.mod
+// Category: nest
+// About: mod inside an index wraps a weekday backwards.
+// Spec: 14.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: sat
+
+fn main() {
+    const days = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+    const today = 1
+    const offset = -3
+    print(days[(today + offset).mod(7)])
+}

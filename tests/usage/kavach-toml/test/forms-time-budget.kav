@@ -1,0 +1,24 @@
+// Item: kavach-toml.test.time_budget
+// Category: forms
+// About: time_budget is written as a time with its unit, here in minutes.
+// Spec: 11.9, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [test]
+//     time_budget = "2m"
+// expect test pass
+
+fn count(items: [String]) -> Int {
+    items.len()
+}
+
+test "an empty basket holds nothing" {
+    assert count([]) == 0
+}

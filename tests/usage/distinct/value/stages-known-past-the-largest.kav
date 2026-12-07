@@ -1,0 +1,16 @@
+// Item: distinct.value
+// Category: stages
+// About: A distinct Int8 made from a sum of known values past 127 is refused while compiling.
+// Spec: 2.21, 1.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect compile error
+
+type Score = distinct Int8
+
+fn main() {
+    const top: Int8 = 127
+    const next = Score(top + 1)         // error: always-fails
+    print(next.value)
+}

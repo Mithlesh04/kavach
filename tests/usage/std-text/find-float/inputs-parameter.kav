@@ -1,0 +1,20 @@
+// Item: std.text.find_float
+// Category: inputs
+// About: find_float reads a parameter, with a default when it holds no number.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 36.6
+// expect output: 0.0
+
+use std.text
+
+fn temperature(reading: String) -> Float {
+    text.find_float(reading) ?? 0.0
+}
+
+fn main() {
+    print(temperature("temp=36.6C"))
+    print(temperature("no reading"))
+}

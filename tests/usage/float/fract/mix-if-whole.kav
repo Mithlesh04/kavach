@@ -1,0 +1,17 @@
+// Item: float.fract
+// Category: mix
+// About: An if tells a whole number of hours from a part, by comparing fract with 0.0.
+// Spec: 14.2, 4.1, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// expect output: whole part
+
+fn label(hours: Float) -> String {
+    if hours.fract() == 0.0 { "whole" } else { "part" }
+}
+
+fn main() {
+    print(label(3.0), label(3.5))
+}

@@ -1,0 +1,22 @@
+// Item: record.field
+// Category: places
+// About: A field of each record is read inside a for loop over a list.
+// Spec: 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 5
+
+type Line {
+    item: String
+    qty: Int
+}
+
+fn main() {
+    const lines = [Line(item: "tea", qty: 2), Line(item: "cake", qty: 3)]
+    let count = 0
+    for line in lines {
+        count += line.qty
+    }
+    print(count)
+}

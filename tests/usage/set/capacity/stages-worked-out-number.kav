@@ -1,0 +1,18 @@
+// Item: set.capacity
+// Category: stages
+// About: The same size worked out while running is what Set.capacity is for: it compiles and makes a set of at most 3 values.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Set.of("asha") false
+
+fn make(names: [String]) -> Set<String> {
+    Set.capacity(names.len())
+}
+
+fn main() {
+    let seen = make(["asha", "ravi", "mei"])
+    seen.add("asha")
+    print(`{seen} {seen.is_full()}`)
+}

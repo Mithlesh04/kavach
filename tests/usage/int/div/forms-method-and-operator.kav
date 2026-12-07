@@ -1,0 +1,16 @@
+// Item: int.div
+// Category: forms
+// About: x.div(y) and x / y are two ways to write the same division.
+// Spec: 2.16, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3 3
+
+fn boxes(items: Int, size: Int) {
+    print(items.div(size), items / size)
+}
+
+fn main() {
+    boxes(17, 5)
+}

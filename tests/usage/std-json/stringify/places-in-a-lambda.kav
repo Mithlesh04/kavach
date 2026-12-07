@@ -1,0 +1,20 @@
+// Item: std.json.stringify
+// Category: places
+// About: stringify runs in a lambda given to map; the list of texts prints each one quoted.
+// Spec: 2.12, 3.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: ["{\"id\":1}", "{\"id\":2}"]
+
+use std.json
+
+type Order {
+    id: Int
+}
+
+fn main() {
+    const orders = [Order(id: 1), Order(id: 2)]
+    print(orders.map(o => json.stringify(o)))
+}

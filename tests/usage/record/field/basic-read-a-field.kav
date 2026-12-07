@@ -1,0 +1,18 @@
+// Item: record.field
+// Category: basic
+// About: A field of a record is read with a dot and its name.
+// Spec: 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: tea
+
+type Order {
+    id: Int
+    item: String
+}
+
+fn main() {
+    const order = Order(id: 7, item: "tea")
+    print(order.item)
+}

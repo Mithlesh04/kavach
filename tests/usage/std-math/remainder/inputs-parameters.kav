@@ -1,0 +1,19 @@
+// Item: std.math.remainder
+// Category: inputs
+// About: Both numbers come from parameters: the signed gap from a reading to the nearest whole step.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn off_grid(position: Float, step: Float) -> Float {
+    math.remainder(position, step)
+}
+
+fn main() {
+    print(off_grid(9.5, 2.5).near(-0.5))
+}

@@ -1,0 +1,27 @@
+// Item: partial
+// Category: recipes
+// About: A PATCH handler reads changes from a JSON body and applies them to a stored profile.
+// Spec: 2.24, 2.12, 5.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.decode, with
+// expect output: Profile(name: "Asha", city: "Mumbai", bio: none)
+
+use std.json
+
+type Profile {
+    name: String
+    city: String
+    bio?: String
+}
+
+fn patch(profile: Profile, body: String) -> Profile ! JsonError {
+    const changes = try json.decode<partial Profile>(body)
+    profile with changes
+}
+
+fn main() ! JsonError {
+    const asha = Profile(name: "Asha", city: "Pune", bio: "tea lover")
+    print(try patch(asha, `\{"city": "Mumbai", "bio": null}`))
+}

@@ -1,0 +1,14 @@
+// Item: int.div
+// Category: nest
+// About: div inside a product drops the part that doesn't divide.
+// Spec: 2.16, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 15
+
+fn main() {
+    const items = 17
+    const per_box = 5
+    print(items.div(per_box) * per_box)
+}

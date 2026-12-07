@@ -1,0 +1,23 @@
+schema = 1
+item = "operator.arithmetic"
+category = "types"
+about = "A minus before a {type} of {value} gives {out}."
+spec = "1.8, 2.1"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    const amount: {type} = {value}
+    print(-amount)
+}
+"""
+expect_output = ["{out}"]
+columns = ["type", "value", "out"]
+rows = [
+  ["Int",     "5",                               "-5"],
+  ["Int8",    "-127",                            "127"],
+  ["Float",   "2.5",                             "-2.5"],
+  ["Float32", "0.5",                             "-0.5"],
+  ["Decimal", "19.99",                           "-19.99"],
+  ["BigInt",  "123456789012345678901234567890",  "-123456789012345678901234567890"],
+]

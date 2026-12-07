@@ -1,0 +1,30 @@
+schema = 1
+item = "{item}"
+category = "places"
+about = "{item} is called on each line inside a for loop."
+spec = "14.8, 4.4"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.regex
+
+fn main() ! Error {
+    for line in ["a1", "b22"] {
+        print({expr})
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "item", "expr", "out"]
+rows = [
+  ["new",            "std.regex.new",                  '(try regex.new(line)).is_match("a1")',                "true\nfalse"],
+  ["advanced",       "std.regex.advanced",             '(try regex.advanced(line)).is_match("b22")',          "false\ntrue"],
+  ["is-match",       "std.regex.Regex.is_match",       '(try regex.new("\d\d")).is_match(line)',              "false\ntrue"],
+  ["find",           "std.regex.Regex.find",           '(try regex.new("\d+")).find(line) ?? ""',             "1\n22"],
+  ["find-all",       "std.regex.Regex.find_all",       '(try regex.new("\d")).find_all(line)',                "[\"1\"]\n[\"2\", \"2\"]"],
+  ["captures",       "std.regex.Regex.captures",       '(try regex.new("([a-z])(\d+)")).captures(line)',      "[\"a1\", \"a\", \"1\"]\n[\"b22\", \"b\", \"22\"]"],
+  ["named-captures", "std.regex.Regex.named_captures", '(try regex.new("(?<d>\d+)")).named_captures(line)',   "{\"d\": \"1\"}\n{\"d\": \"22\"}"],
+  ["replace",        "std.regex.Regex.replace",        '(try regex.new("\d")).replace(line, "#")',            "a#\nb#2"],
+  ["replace-all",    "std.regex.Regex.replace_all",    '(try regex.new("\d")).replace_all(line, "#")',        "a#\nb##"],
+  ["split",          "std.regex.Regex.split",          '(try regex.new("[a-z]")).split(line)',                "[\"\", \"1\"]\n[\"\", \"22\"]"],
+]

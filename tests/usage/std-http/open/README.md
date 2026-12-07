@@ -1,0 +1,17 @@
+# std.http.open
+
+`http.open(url, limits: FetchLimits = FetchLimits()) -> Session ! HttpError` opens one HTTP/1.1 connection to the server of `url` and keeps it for several requests: `s.get(path)`, `s.post(path, body)`, `s.request(method, path, …)`, then `s.close()`. The URL's path is not used. It needs `Net` ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)).
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-two-requests-one-session](basic-two-requests-one-session.kav) | basic | positive | Two gets on one session |
+| [inputs-path-is-not-used](inputs-path-is-not-used.kav) | inputs | positive | The URL's path is ignored |
+| [nest-open-in-a-call](nest-open-in-a-call.kav) | nest | positive | The session passed straight to a function |
+| [chain-session-post-then-get](chain-session-post-then-get.kav) | chain | positive | Post then get, each answer used at once |
+| [misuse-path-as-number](misuse-path-as-number.kav) | misuse | negative | A number where the path goes |
+| [fails-bad-urls.cases.toml](fails-bad-urls.cases.toml) | fails | failure, 3 rows | URLs refused before connecting |
+| [recipes-page-through-results](recipes-page-through-results.kav) | recipes | positive | Pages fetched on one session until one is empty |
+| [conformance: http-sessions-reuse-one-connection](../../../conformance/14-standard-library/http-sessions-reuse-one-connection.kav) | edges | positive | Covered by conformance: one connection, lengths and chunks |
+| [conformance: http-sessions-fail-once-the-server-closes](../../../conformance/14-standard-library/http-sessions-fail-once-the-server-closes.kav) | fails | failure | Covered by conformance: the server closed the connection |
+| [conformance: http-every-call-refuses-urls-that-are-not-http](../../../conformance/14-standard-library/http-every-call-refuses-urls-that-are-not-http.kav) | fails | failure | Covered by conformance: `ws://` |
+| [stages-test-needs-uses.cases.toml](../stages-test-needs-uses.cases.toml), row `std.http.open` | stages | negative | `main` has every capability; a `test` block without `uses` is refused at check |

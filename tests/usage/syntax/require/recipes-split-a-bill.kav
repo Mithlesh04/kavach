@@ -1,0 +1,21 @@
+// Item: require
+// Category: recipes
+// About: A bill is split evenly and rounded up so it is always covered; the function says what it needs from its caller.
+// Spec: 7.1, 7.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 33334
+// expect output: 2500
+
+fn split_bill(paise: Int, people: Int) -> Int
+    require paise >= 0
+    require people > 0
+{
+    (paise + people - 1) / people
+}
+
+fn main() {
+    print(split_bill(100000, 3))
+    print(split_bill(2500, 1))
+}

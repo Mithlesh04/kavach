@@ -1,0 +1,21 @@
+// Item: std.fs.set_owner
+// Category: fails
+// About: On Windows a file has no Unix owner, so set_owner with an id fails with the spec's reason.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text
+// Needs: files
+// Only: windows
+// expect output: Failed(path: "usage-fs-set-owner-windows/a.txt", reason: "owners and groups are Unix ids: Windows has none")
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-set-owner-windows"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/a.txt`, "x")
+    fs.set_owner(`{dir}/a.txt`, owner: 1000) catch e => print(e)
+    try fs.remove_all(dir)
+}

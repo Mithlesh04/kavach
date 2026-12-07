@@ -1,0 +1,12 @@
+// Item: std.reflect.has_member
+// Category: basic
+// About: x.has_member(name) says whether x's type has a field or method of that name.
+// Spec: 14.32
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true false
+
+fn main() {
+    print(`{"chai".has_member("upper")} {"chai".has_member("shout")}`)
+}

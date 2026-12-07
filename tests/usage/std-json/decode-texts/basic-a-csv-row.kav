@@ -1,0 +1,20 @@
+// Item: std.json.decode_texts
+// Category: basic
+// About: decode_texts makes a record from one text for each field, as the cells of a CSV row hold them.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Sale(item: "tea", qty: 2, price: 1.5)
+
+use std.json
+
+type Sale {
+    item: String
+    qty: Int
+    price: Float
+}
+
+fn main() ! JsonError {
+    print(try json.decode_texts<Sale>(["item", "qty", "price"], ["tea", "2", "1.5"]))
+}

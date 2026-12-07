@@ -1,0 +1,28 @@
+// Item: kavach-cli.proto
+// Category: edges
+// About: A generic type has no one message, so kavach proto skips it with a comment and still ends with exit code 0.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics, record
+// Command: kavach proto src/main.kav
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect exit: 0
+
+type Page<T> {
+    items: [T]
+    next: Int
+}
+
+type Order {
+    id: Int
+}
+
+fn main() {
+    const page = Page(items: [Order(id: 1)], next: 2)
+    print(page.next)
+}

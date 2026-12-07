@@ -1,0 +1,23 @@
+schema = 1
+item = "std.term.gray"
+category = "inputs"
+about = "term.gray takes its text as {how} and gives it back unchanged when output is not a terminal."
+spec = "14.13"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.term
+
+fn main() {
+    const word = "skipped"
+    print(term.gray({arg}))
+}
+"""
+expect_output = ["{shown}"]
+columns = ["how", "arg", "shown"]
+rows = [
+  ["variable",   'word',           "skipped"],
+  ["expression", 'word + "!"',     "skipped!"],
+  ["method",     'word.upper()',   "SKIPPED"],
+  ["slice",      'word[:4]',       "skip"],
+]

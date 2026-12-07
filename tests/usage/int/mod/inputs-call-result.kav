@@ -1,0 +1,16 @@
+// Item: int.mod
+// Category: inputs
+// About: mod of a negative call result has the sign of the divisor.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4
+
+fn steps_back() -> Int {
+    -3
+}
+
+fn main() {
+    print(steps_back().mod(7))
+}

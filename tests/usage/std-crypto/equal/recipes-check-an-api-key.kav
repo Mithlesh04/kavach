@@ -1,0 +1,22 @@
+// Item: std.crypto.equal
+// Category: recipes
+// About: A server keeps only the digest of an API key, and checks a sent key by comparing digests in constant time.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.sha256
+// expect output: ok
+// expect output: denied
+
+use std.crypto
+
+fn allowed(stored_digest: Bytes, sent_key: String) -> String {
+    if crypto.equal(crypto.sha256(sent_key.bytes()), stored_digest) { "ok" } else { "denied" }
+}
+
+fn main() {
+    const stored_digest = crypto.sha256("sk-live-1234".bytes())
+    print(allowed(stored_digest, "sk-live-1234"))
+    print(allowed(stored_digest, "sk-live-1235"))
+}

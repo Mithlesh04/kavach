@@ -1,0 +1,29 @@
+// Item: std.fs.set_owner
+// Category: recipes
+// About: A copy is given the owner and group of the file it came from; where the ids are none, as on Windows, nothing changes.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.copy, std.fs.info
+// Needs: files
+// expect output: true true
+
+use std.fs
+
+fn copy_keeping_owner(source: String, target: String) ! FsError uses Fs {
+    try fs.copy(source, target)
+    const info = try fs.info(source)
+    try fs.set_owner(target, owner: info.owner, group: info.group)
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-set-owner-recipes"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/upload.bin`, "data")
+    try copy_keeping_owner(`{dir}/upload.bin`, `{dir}/upload.bak`)
+    const original = try fs.info(`{dir}/upload.bin`)
+    const copy = try fs.info(`{dir}/upload.bak`)
+    print(`{copy.owner == original.owner} {copy.group == original.group}`)
+    try fs.remove_all(dir)
+}

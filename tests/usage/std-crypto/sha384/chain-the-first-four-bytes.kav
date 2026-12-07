@@ -1,0 +1,14 @@
+// Item: std.crypto.sha384
+// Category: chain
+// About: The digest feeds a slice.
+// Spec: 14.19, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Bytes(38b060a7)
+
+use std.crypto
+
+fn main() {
+    print(crypto.sha384("".bytes())[0:4])
+}

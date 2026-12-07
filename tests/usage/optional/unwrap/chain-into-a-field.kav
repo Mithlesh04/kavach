@@ -1,0 +1,22 @@
+// Item: optional.unwrap
+// Category: chain
+// About: A field and a method are read from the record unwrap gives.
+// Spec: 2.7, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper
+// expect warning
+// expect output: ASHA
+
+type User {
+    name: String
+}
+
+fn find_user(id: Int) -> User? {
+    if id == 7 { User(name: "Asha") } else { none }
+}
+
+fn main() {
+    print(find_user(7).unwrap().name.upper())    // warning: check
+}

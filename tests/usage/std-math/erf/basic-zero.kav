@@ -1,0 +1,15 @@
+// Item: std.math.erf
+// Category: basic
+// About: The error function of 0.0 is 0.0.
+// Spec: 14.5, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0.0
+
+use std.math
+
+fn main() {
+    const center = 0.0
+    print(math.erf(center))
+}

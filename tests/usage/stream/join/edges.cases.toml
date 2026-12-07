@@ -1,0 +1,25 @@
+schema = 1
+item = "stream.join"
+category = "edges"
+about = "join over {name} gives {shown}."
+spec = "2.22, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn run(s: Stream<String>) {
+    print(s.join("-"))
+}
+
+fn main() {
+    run({source})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "source", "shown"]
+rows = [
+  ["empty",      "[]",               ""],
+  ["one-item",   "[\"a\"]",          "a"],
+  ["three",      "[\"a\", \"b\", \"c\"]", "a-b-c"],
+  ["unicode",    "[\"चाय\", \"पानी\"]", "चाय-पानी"],
+]
+known_bug = { "empty" = "not built (spec 2.22)", "one-item" = "not built (spec 2.22)", "three" = "not built (spec 2.22)", "unicode" = "not built (spec 2.22)" }

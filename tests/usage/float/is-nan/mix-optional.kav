@@ -1,0 +1,20 @@
+// Item: float.is_nan
+// Category: mix
+// About: A NaN reading becomes none, so the type says a value may be missing.
+// Spec: 14.2, 2.7, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: optional
+// expect output: none 2.5
+
+fn clean(reading: Float) -> Float? {
+    if reading.is_nan() {
+        return none
+    }
+    reading
+}
+
+fn main() {
+    print(clean(0.0 / 0.0), clean(2.5))
+}

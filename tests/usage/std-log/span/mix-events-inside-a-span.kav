@@ -1,0 +1,29 @@
+// Item: std.log.span
+// Category: mix
+// About: Events written inside a span are written to standard output as anywhere else, in order with print.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log.info
+// expect output: INFO Started(job: "import")
+// expect output: working
+// expect output: INFO Finished(job: "import")
+
+use std.log
+
+type Started: LogEvent {
+    job: String
+}
+
+type Finished: LogEvent {
+    job: String
+}
+
+fn main() {
+    log.span("import") {
+        log.info(Started(job: "import"))
+        print("working")
+        log.info(Finished(job: "import"))
+    }
+}

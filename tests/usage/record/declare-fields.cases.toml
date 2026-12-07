@@ -1,0 +1,32 @@
+schema = 1
+item = "record"
+category = "declare"
+about = "A record field declared as {decl} is made with {make} and prints as {shown}."
+spec = "2.4, 2.7, 2.14, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Box {
+    {decl}
+}
+
+fn main() {
+    print({make})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "decl", "make", "shown"]
+rows = [
+  ["default-left-out",       "count: Int = 3",            "Box()",                        "Box(count: 3)"],
+  ["default-given",          "count: Int = 3",            "Box(count: 9)",                "Box(count: 9)"],
+  ["may-be-left-out",        "note?: String",             "Box()",                        "Box(note: none)"],
+  ["may-be-left-out-given",  "note?: String",             "Box(note: \"hot\")",           "Box(note: \"hot\")"],
+  ["optional-given-none",    "note: String?",             "Box(note: none)",              "Box(note: none)"],
+  ["optional-with-default",  "note: String? = \"hi\"",    "Box()",                        "Box(note: \"hi\")"],
+  ["list",                   "tags: [String]",            "Box(tags: [\"a\", \"b\"])",    "Box(tags: [\"a\", \"b\"])"],
+  ["empty-list-default",     "tags: [String] = []",       "Box()",                        "Box(tags: [])"],
+  ["dict",                   "stock: {String: Int}",      "Box(stock: {\"pen\": 2})",     "Box(stock: {\"pen\": 2})"],
+  ["tuple",                  "pair: (Int, String)",       "Box(pair: (1, \"a\"))",        "Box(pair: (1, \"a\"))"],
+  ["anonymous-record",       "size: (w: Int, h: Int)",    "Box(size: (w: 2, h: 3))",      "Box(size: (w: 2, h: 3))"],
+  ["inline-union",           "id: String | Int",          "Box(id: 7)",                   "Box(id: 7)"],
+]

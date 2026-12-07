@@ -1,0 +1,22 @@
+// Item: kavach-cli.fix
+// Category: edges
+// About: kavach fix leaves a wrongly styled name whose fixed spelling is already taken; the error stays.
+// Spec: 1.5, 12.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: names
+// Stages: check, fix
+// Fix:
+//     fn main() {
+//         const total_price = 120
+//         const totalPrice = 138
+//         print(total_price + totalPrice)
+//     }
+// expect compile error
+
+fn main() {
+    const total_price = 120
+    const totalPrice = 138             // error: style
+    print(total_price + totalPrice)
+}

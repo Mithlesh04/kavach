@@ -1,0 +1,21 @@
+// Item: std.net.listen_quic
+// Category: fails
+// About: Inside a function with uses Net(port: 4433), listening for QUIC at another port fails with Denied.
+// Spec: 14.10, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: net
+// expect output: Denied(address: "127.0.0.1:0")
+
+use std.net
+
+fn serve_h3(cert: String, key: String) -> String uses Net(port: 4433) {
+    const listener = net.listen_quic("127.0.0.1:0", cert, key, protocols: ["h3"]) catch e => return `{e}`
+    listener.close()
+    "listening"
+}
+
+fn main() {
+    print(serve_h3("cert", "key"))
+}

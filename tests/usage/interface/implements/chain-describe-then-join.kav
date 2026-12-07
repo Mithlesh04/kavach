@@ -1,0 +1,26 @@
+// Item: interface.implements
+// Category: chain
+// About: What an interface method gives is changed and joined in one chain.
+// Spec: 2.15, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, string.upper, list.join
+// expect output: ASHA, RAVI
+
+interface Describe {
+    fn describe(self) -> String
+}
+
+type User: Describe {
+    name: String
+
+    fn describe(self) -> String {
+        self.name
+    }
+}
+
+fn main() {
+    const people: [Describe] = [User(name: "asha"), User(name: "ravi")]
+    print(people.map(p => p.describe().upper()).join(", "))
+}

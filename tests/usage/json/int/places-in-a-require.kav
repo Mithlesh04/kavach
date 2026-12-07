@@ -1,0 +1,19 @@
+// Item: json.int
+// Category: places
+// About: A require clause reads a Json field with int() before the function runs.
+// Spec: 2.12, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require
+// expect output: 120
+
+fn line_total(line: Json) -> Int
+    require line["qty"].int() != none
+{
+    (line["qty"].int() ?? 0) * (line["price"].int() ?? 0)
+}
+
+fn main() {
+    print(line_total({"qty": 3, "price": 40}))
+}

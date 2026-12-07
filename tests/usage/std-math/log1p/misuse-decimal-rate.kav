@@ -1,0 +1,17 @@
+// Item: std.math.log1p
+// Category: misuse
+// About: log1p takes a Float or a Float32; a Decimal rate must be converted first.
+// Spec: 14.5, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(math.log1p(Float(rate)))
+// expect compile error
+
+use std.math
+
+fn main() {
+    const rate: Decimal = 0.05
+    print(math.log1p(rate))       // error: type-mismatch
+}

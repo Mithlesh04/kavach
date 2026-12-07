@@ -1,0 +1,18 @@
+// Item: std.json.items
+// Category: misuse
+// About: A read of json.items can fail, so the statement that reads it handles the error with try or catch.
+// Spec: 2.12, 2.22, 5.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.12)
+// Fix:
+//     print(try json.items<Int>(chunks).count(n => n > 1))
+// expect compile error
+
+use std.json
+
+fn main() ! JsonError {
+    const chunks = ["[1, 2, 3]".bytes()]
+    print(json.items<Int>(chunks).count(n => n > 1))     // error: can-fail
+}

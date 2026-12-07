@@ -1,0 +1,28 @@
+schema = 1
+item = "require"
+category = "forms"
+about = "A require written as {what} holds for a good call."
+spec = "7.1, 7.5"
+since = "1.0.0"
+source = "ai"
+template = """
+fn pick(items: [Int], at: Int) -> Int
+{contract}
+{
+    items[at]
+}
+
+fn main() {
+    print(pick([4, 5, 6], 1))
+}
+"""
+expect_output = ["5"]
+columns = ["name", "what", "contract"]
+rows = [
+  ["one", "one comparison", "    require at >= 0"],
+  ["two-lines", "two lines, each checked", "    require at >= 0\n    require at < items.len()"],
+  ["and", "two parts joined with and", "    require at >= 0 and at < items.len()"],
+  ["not", "a condition with not", "    require not items.is_empty()"],
+  ["all", "a collection method with a lambda, for all items", "    require items.all(i => i > 0)"],
+  ["any", "a collection method with a lambda, for some item", "    require items.any(i => i == 5)"],
+]

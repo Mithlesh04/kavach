@@ -1,0 +1,22 @@
+// Item: stream.all
+// Category: recipes
+// About: Check that every guest is 18 or older before letting the group in.
+// Spec: 2.22, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// Known-bug: not built (spec 2.22)
+// expect output: check each id
+
+fn all_adults(ages: Stream<Int>) -> Bool {
+    ages.all(a => a >= 18)
+}
+
+fn main() {
+    if all_adults([21, 34, 17]) {
+        print("come in")
+    } else {
+        print("check each id")
+    }
+}

@@ -1,0 +1,22 @@
+schema = 1
+item = "list"
+category = "literals"
+about = "The literal {code} doesn't fit {type}: a compile error."
+spec = "2.2, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}     // error: type-mismatch
+    print(items)
+}}
+'''
+expect_compile_error = true
+columns = ["id", "type", "code"]
+rows = [
+  ["text-in-int-list",      "[Int]",      "[1, \"2\"]"],
+  ["none-in-plain-list",    "[Int]",      "[1, none]"],
+  ["float-in-int-list",     "[Int]",      "[1, 2.5]"],
+  ["byte-past-255",         "[UInt8]",    "[0, 256]"],
+  ["nested-depth-differs",  "[[Int]]",    "[[1], 2]"],
+]

@@ -1,0 +1,45 @@
+// Item: approve
+// Category: places
+// About: `approve` comes after `can` and `limit` in an agent, and a call inside both runs.
+// Spec: 8.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: agent, limit, capability
+// expect output: refunded 20
+// expect output: refunded 25
+
+type RefundError = Declined | Denied(reason: String)
+
+capability Refunds {
+    fn refund(order_id: Int, amount: Int) -> Int ! RefundError
+}
+
+type TestRefunds: Refunds {
+    fn refund(self, order_id: Int, amount: Int) -> Int ! RefundError {
+        amount
+    }
+}
+
+agent Desk {
+    can Refunds.refund
+
+    limit Refunds.refund {
+        amount <= 500
+        count <= 10 per day
+    }
+
+    approve Refunds.refund when amount > 100 by "finance" within 1.days
+
+    on refund(order_id: Int, amount: Int) -> Int ! RefundError {
+        try Refunds.refund(order_id, amount)
+    }
+}
+
+fn main() ! Error {
+    const desk = Desk.start(Refunds: TestRefunds())
+    for (order_id, amount) in [(1, 20), (2, 25)] {
+        const paid = try desk.refund(order_id, amount)
+        print(`refunded {paid}`)
+    }
+}

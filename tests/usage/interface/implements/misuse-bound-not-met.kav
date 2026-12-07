@@ -1,0 +1,30 @@
+// Item: interface.implements
+// Category: misuse
+// About: A type that doesn't implement the interface can't be given where the bound asks for it.
+// Spec: 2.8, 2.9, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(shout(User(name: "Asha")))
+// expect compile error
+
+interface Describe {
+    fn describe(self) -> String
+}
+
+type User: Describe {
+    name: String
+
+    fn describe(self) -> String {
+        self.name
+    }
+}
+
+fn shout<T: Describe>(item: T) -> String {
+    item.describe()
+}
+
+fn main() {
+    print(shout(42))           // error: type-mismatch
+}

@@ -1,0 +1,14 @@
+// Item: std.time.days_in_month
+// Category: basic
+// About: days_in_month gives how many days a month of a year has.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 28
+
+use std.time
+
+fn main() {
+    print(time.days_in_month(2026, 2))
+}

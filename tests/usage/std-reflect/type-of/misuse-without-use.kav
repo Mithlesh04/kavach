@@ -1,0 +1,14 @@
+// Item: std.reflect.type_of
+// Category: misuse
+// About: type_of is a function of std.reflect, so the module is named with use first.
+// Spec: 14.32
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use std.reflect
+// expect compile error
+
+fn main() {
+    print(reflect.type_of(42))     // error: unknown-name
+}

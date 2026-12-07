@@ -1,0 +1,19 @@
+// Item: int.checked_div
+// Category: chain
+// About: ?.abs() runs on the quotient only when there is one.
+// Spec: 5.6, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.abs
+// expect output: 3
+// expect output: none
+
+fn size_of_share(total: Int, parts: Int) -> Int? {
+    total.checked_div(parts)?.abs()
+}
+
+fn main() {
+    print(size_of_share(-7, 2))
+    print(size_of_share(-7, 0))
+}

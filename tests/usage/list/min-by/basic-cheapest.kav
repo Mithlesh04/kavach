@@ -1,0 +1,18 @@
+// Item: list.min_by
+// Category: basic
+// About: min_by gives the item whose key is smallest, as an optional.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: rusk
+
+type Item {
+    name: String
+    price: Int
+}
+
+fn main() {
+    const items = [Item(name: "tea", price: 20), Item(name: "rusk", price: 15), Item(name: "chai", price: 25)]
+    print(items.min_by(.price)?.name ?? "nothing")
+}

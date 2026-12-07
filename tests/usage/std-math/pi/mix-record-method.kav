@@ -1,0 +1,23 @@
+// Item: std.math.pi
+// Category: mix
+// About: math.pi in a method of a record: the area of a circle of radius 1.
+// Spec: 14.5, 2.5, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record.methods
+// expect output: 3.141592653589793
+
+use std.math
+
+type Circle {
+    radius: Float
+
+    fn area(self) -> Float {
+        math.pi * self.radius * self.radius
+    }
+}
+
+fn main() {
+    print(Circle(radius: 1.0).area())
+}

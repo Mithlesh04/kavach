@@ -1,0 +1,16 @@
+// Item: std.net.free_port
+// Category: basic
+// About: net.free_port gives a TCP port number the system chose, from 1 to 65535.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: net
+// expect output: true
+
+use std.net
+
+fn main() ! Error {
+    const port = try net.free_port()
+    print(port >= 1 and port <= 65535)
+}

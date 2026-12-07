@@ -1,0 +1,39 @@
+schema = 1
+item = "dict"
+category = "shapes"
+about = "A dict of {key.type} keys and {value.type} values{limit.code}, {fill.name}, bound with {bind} and kept {nest.name}, keeps its keys."
+spec = "2.2, 1.11"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+fn main() {{
+    {bind} inner: Dict<{key.type}, {value.type}{limit.code}> = {fill.code}
+    const outer = {nest.code}
+    print(inner.len())
+    print(inner.contains_key({key.sample}))
+    print({nest.count})
+}}
+'''
+expect_output = ["{fill.len}", "{fill.has}", "{fill.len}"]
+
+[axes]
+bind = ["let", "const"]
+key = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text"] }
+value = { from = "values", family = ["float", "decimal", "bool", "char", "text"] }
+limit = [
+  { name = "none",    code = "" },
+  { name = "max-2",   code = ", max: 2" },
+  { name = "max-100", code = ", max: 100" },
+]
+fill = [
+  { name = "empty", code = "{{:}}",                                                                len = "0", has = "false" },
+  { name = "one",   code = "{{[{key.sample}]: {value.sample}}}",                                   len = "1", has = "true" },
+  { name = "many",  code = "{{[{key.sample}]: {value.sample}, [{key.other}]: {value.other}}}",     len = "2", has = "true" },
+  { name = "holds-none", code = "{{[{key.sample}]: none}}     // error: type-mismatch", expect_compile_error = true },
+]
+nest = [
+  { name = "flat",    code = "inner",         count = "outer.len()" },
+  { name = "in-list", code = "[inner]",       count = "outer[0].len()" },
+  { name = "in-set",  code = "Set.of(inner)", count = "outer.to_list()[0].len()" },
+]

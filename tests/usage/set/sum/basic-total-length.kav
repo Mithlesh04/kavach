@@ -1,0 +1,13 @@
+// Item: set.sum
+// Category: basic
+// About: sum adds what the lambda gives for each value of the set.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 11
+
+fn main() {
+    const fruits = Set.of("pear", "fig", "pear", "kiwi")
+    print(fruits.sum(f => f.len()))
+}

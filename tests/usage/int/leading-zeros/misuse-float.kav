@@ -1,0 +1,16 @@
+// Item: int.leading_zeros
+// Category: misuse
+// About: leading_zeros is for whole numbers; a Float has none.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const ratio: UInt8 = 2
+//     print(ratio.leading_zeros())
+// expect compile error
+
+fn main() {
+    const ratio = 2.0
+    print(ratio.leading_zeros())       // error: no-method
+}

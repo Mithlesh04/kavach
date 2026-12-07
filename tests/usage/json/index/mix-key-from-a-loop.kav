@@ -1,0 +1,17 @@
+// Item: json.index
+// Category: mix
+// About: A for loop reads a Json with each key of a list, and a missing key reads as null.
+// Spec: 2.12, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: name "Asha"
+// expect output: city null
+
+fn main() {
+    const user: Json = {"name": "Asha", "age": 31}
+    for key in ["name", "city"] {
+        print(key, user[key])
+    }
+}

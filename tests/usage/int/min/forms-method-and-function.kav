@@ -1,0 +1,16 @@
+// Item: int.min
+// Category: forms
+// About: x.min(y) and math.min(x, y) are two ways to write the same thing.
+// Spec: 14.2, 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.min
+// expect output: 25 25
+
+use std.math
+
+fn main() {
+    const fee = 30
+    print(fee.min(25), math.min(fee, 25))
+}

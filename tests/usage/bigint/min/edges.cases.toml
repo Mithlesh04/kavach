@@ -1,0 +1,23 @@
+schema = 1
+item = "bigint.min"
+category = "edges"
+about = "The smaller of {left} and {right} is {shown}."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn smaller(left: BigInt, right: BigInt) -> BigInt {
+    left.min(right)
+}
+
+fn main() {
+    print(smaller({left}, {right}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "left", "right", "shown"]
+rows = [
+  ["equal",              "2 ** 70",       "2 ** 70",       "1180591620717411303424"],
+  ["one-apart",          "2 ** 64",       "2 ** 64 - 1",   "18446744073709551615"],
+  ["huge-negative",      "-(2 ** 127)",   "0",             "-170141183460469231731687303715884105728"],
+]

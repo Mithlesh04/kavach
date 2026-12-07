@@ -1,0 +1,18 @@
+// Item: dict.to_list
+// Category: misuse
+// About: to_list gives pairs, not keys: a list of text needs keys() instead.
+// Spec: 14.2, 2.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const stock = {"tea": 4, "milk": 0}
+//     const names: [String] = stock.keys()
+//     print(names)
+// expect compile error
+
+fn main() {
+    const stock = {"tea": 4, "milk": 0}
+    const names: [String] = stock.to_list()     // error: type-mismatch
+    print(names)
+}

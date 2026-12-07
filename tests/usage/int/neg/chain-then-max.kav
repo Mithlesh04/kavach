@@ -1,0 +1,14 @@
+// Item: int.neg
+// Category: chain
+// About: neg, then max with 0, keeps only what is owed back.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.max
+// expect output: 0
+
+fn main() {
+    const balance = 40
+    print(balance.neg().max(0))
+}

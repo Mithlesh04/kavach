@@ -1,0 +1,23 @@
+schema = 1
+item = "list.join"
+category = "edges"
+about = "join of {what} gives {shown}."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    print(items.join({sep}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "sep", "shown"]
+rows = [
+  ["unicode-text",     "Unicode text",                         "[String]",  '["नमस्ते", "chai"]',   '" · "',     "नमस्ते · chai"],
+  ["long-separator",   "two items with a word between",        "[String]",  '["salt", "pepper"]',   '" and "',   "salt and pepper"],
+  ["only-empty-items", "two empty items",                      "[String]",  '["", ""]',             '"-"',       "-"],
+  ["item-holds-sep",   "an item that holds the separator",     "[String]",  '["a,b", "c"]',         '","',       "a,b,c"],
+  ["chars",            "characters with no separator",         "[Char]",    "['c', 'h', 'a', 'i']", '""',        "chai"],
+  ["one-char",         "one character",                        "[Char]",    "['क']",                '", "',      "क"],
+]

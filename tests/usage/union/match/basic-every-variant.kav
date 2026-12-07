@@ -1,0 +1,20 @@
+// Item: match
+// Category: basic
+// About: A match on an enum has one arm for each variant and gives a value.
+// Spec: 4.3, 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: waiting
+
+type Status = Pending | Paid | Refunded
+
+fn main() {
+    const status = Status.Pending
+    const text = match status {
+        Status.Pending => "waiting",
+        Status.Paid => "done",
+        Status.Refunded => "returned",
+    }
+    print(text)
+}

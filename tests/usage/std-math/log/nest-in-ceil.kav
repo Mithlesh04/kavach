@@ -1,0 +1,19 @@
+// Item: std.math.log
+// Category: nest
+// About: log inside ceil gives how many rounds of 3-way splits reach one item out of 200.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.ceil
+// expect output: 5.0
+
+use std.math
+
+fn rounds(items: Float) -> Float {
+    math.ceil(math.log(items, 3.0))
+}
+
+fn main() {
+    print(rounds(200.0))
+}

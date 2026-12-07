@@ -1,0 +1,13 @@
+// Item: string.words
+// Category: chain
+// About: The length of each word is mapped from words.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, string.len
+// expect output: [3, 5, 3]
+
+fn main() {
+    print("the quick fox".words().map(w => w.len()))
+}

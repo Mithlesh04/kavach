@@ -1,0 +1,15 @@
+// Item: bytes.read
+// Category: misuse
+// About: read gives a number?, so it needs a default before arithmetic.
+// Spec: 2.13, 2.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print((data.read<UInt16>(0) ?? 0) + 1)
+// expect compile error
+
+fn main() {
+    const data = Bytes([1, 0])
+    print(data.read<UInt16>(0) + 1)        // error: type-mismatch
+}

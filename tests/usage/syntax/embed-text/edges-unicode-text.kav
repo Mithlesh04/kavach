@@ -1,0 +1,20 @@
+// Item: embed_text
+// Category: edges
+// About: A UTF-8 file in Devanagari is embedded as the same text.
+// Spec: 10.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.trim
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: assets/greeting.txt
+//     नमस्ते दुनिया
+// expect output: नमस्ते दुनिया
+
+fn main() {
+    print(embed_text("assets/greeting.txt").trim())
+}

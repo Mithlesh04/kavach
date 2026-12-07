@@ -1,0 +1,17 @@
+// Item: string.chars
+// Category: inputs
+// About: chars works on a parameter, to count its vowels.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.count, string.contains
+// expect output: 3
+
+fn vowels(word: String) -> Int {
+    word.chars().count(c => "aeiou".contains(c))
+}
+
+fn main() {
+    print(vowels("masala"))
+}

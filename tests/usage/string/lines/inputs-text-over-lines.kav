@@ -1,0 +1,16 @@
+// Item: string.lines
+// Category: inputs
+// About: lines reads a constant written as text over lines.
+// Spec: 14.2, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["apples 3", "pears 5"]
+
+fn main() {
+    const report = `
+        apples 3
+        pears 5
+        `
+    print(report.lines())
+}

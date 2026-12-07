@@ -1,0 +1,14 @@
+// Item: std.time.Duration
+// Category: chain
+// About: A duration scaled by a whole number feeds an addition, and the result's ms is read at the end.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 6250
+
+use std.time
+
+fn main() {
+    print((2.seconds * 3 + 250.ms).ms)
+}

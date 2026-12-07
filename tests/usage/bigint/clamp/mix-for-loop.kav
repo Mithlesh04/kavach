@@ -1,0 +1,18 @@
+// Item: bigint.clamp
+// Category: mix
+// About: A for loop adds deposits, each kept from 0 to a million.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 1000005
+
+fn main() {
+    const deposits: [BigInt] = [5, 10 ** 25, -3]
+    let kept: BigInt = 0
+    for deposit in deposits {
+        kept += deposit.clamp(0, 1000000)
+    }
+    print(kept)
+}

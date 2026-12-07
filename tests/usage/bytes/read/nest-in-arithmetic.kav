@@ -1,0 +1,18 @@
+// Item: bytes.read
+// Category: nest
+// About: Two numbers read from a header are multiplied.
+// Spec: 2.13, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 6
+
+fn area(header: Bytes) -> Int {
+    const width = header.read<UInt16>(0) ?? 0
+    const height = header.read<UInt16>(2) ?? 0
+    Int(width) * Int(height)
+}
+
+fn main() {
+    print(area(Bytes([2, 0, 3, 0])))
+}

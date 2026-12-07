@@ -1,0 +1,18 @@
+// Item: std.crypto.ed25519_public
+// Category: basic
+// About: crypto.ed25519_public gives the public key that goes with a secret key: the same one each time.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_secret
+// expect output: true
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.ed25519_secret()
+    const first = try crypto.ed25519_public(key)
+    const second = try crypto.ed25519_public(key)
+    print(first == second)
+}

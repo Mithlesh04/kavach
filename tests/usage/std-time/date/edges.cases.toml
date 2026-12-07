@@ -1,0 +1,23 @@
+schema = 1
+item = "std.time.Date"
+category = "edges"
+about = "The date {iso}, {name}, can be made."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.time
+
+fn main() {
+    print(time.Date(year: {year}, month: {month}, day: {day}).iso())
+}
+"""
+expect_output = ["{iso}"]
+columns = ["name", "year", "month", "day", "iso"]
+rows = [
+  ["the-first-day-of-year-one", "1", "1", "1", "0001-01-01"],
+  ["the-last-day-of-9999", "9999", "12", "31", "9999-12-31"],
+  ["a-leap-day", "2024", "2", "29", "2024-02-29"],
+  ["a-leap-day-of-a-century-divisible-by-400", "2000", "2", "29", "2000-02-29"],
+  ["the-last-day-of-a-30-day-month", "2026", "4", "30", "2026-04-30"],
+]

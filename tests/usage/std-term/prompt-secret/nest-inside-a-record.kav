@@ -1,0 +1,20 @@
+// Item: std.term.prompt_secret
+// Category: nest
+// About: The Secret term.prompt_secret gives, or its default, can fill a field of a record as it is made.
+// Spec: 14.13, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Token? asha
+
+use std.term
+
+type Login {
+    user: String
+    token: Secret
+}
+
+fn main() {
+    const login = Login(user: "asha", token: term.prompt_secret("Token?") ?? Secret(text: "dev"))
+    print(login.user)
+}

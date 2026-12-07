@@ -1,0 +1,14 @@
+// Item: decimal.abs
+// Category: chain
+// About: The size of a loss feeds round.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: decimal.round
+// expect output: 2.3
+
+fn main() {
+    const loss: Decimal = -2.345
+    print(loss.abs().round(1))
+}

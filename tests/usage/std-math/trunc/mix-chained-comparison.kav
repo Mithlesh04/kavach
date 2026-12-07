@@ -1,0 +1,19 @@
+// Item: std.math.trunc
+// Category: mix
+// About: trunc in a chained comparison: whether a number's whole part is a single digit.
+// Spec: 14.5, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.compare
+// expect output: true false true
+
+use std.math
+
+fn single_digit(value: Float) -> Bool {
+    0.0 <= math.trunc(value) < 10.0
+}
+
+fn main() {
+    print(single_digit(9.99), single_digit(10.2), single_digit(-0.5))
+}

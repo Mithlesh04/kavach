@@ -1,0 +1,42 @@
+// Item: task.cancel
+// Category: mix
+// About: Cancelling a task cancels the tasks it spawned too, and their Drop cleanup runs before wait fails.
+// Spec: 9.6, 9.2, 6.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, try, catch, drop, std.time.sleep_ms
+// Needs: clock
+// expect output: released inner
+// expect output: outer stopped
+
+use std.time
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`released {self.name}`)
+    }
+}
+
+fn inner_work() -> Int {
+    const _guard = Guard(name: "inner")
+    time.sleep_ms(60_000)
+    1
+}
+
+fn outer_work() -> Int ! Error {
+    const inner = spawn inner_work()
+    try inner.wait()
+}
+
+fn main() {
+    const outer = spawn outer_work()
+    time.sleep_ms(10)
+    outer.cancel()
+    const _n = outer.wait() catch _ => {
+        print("outer stopped")
+        0
+    }
+}

@@ -1,0 +1,19 @@
+// Item: std.math.smoothstep
+// Category: nest
+// About: smoothstep inside mix blends two brightness levels by a smooth fade.
+// Spec: 14.5, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.mix, float
+// expect output: 30.0
+
+use std.math
+
+fn glow(at: Float32) -> Float32 {
+    math.mix(20.0, 40.0, math.smoothstep(0.0, 1.0, at))
+}
+
+fn main() {
+    print(glow(0.5))
+}

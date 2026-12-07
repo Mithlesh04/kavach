@@ -1,0 +1,15 @@
+// Item: std.json.decode
+// Category: nest
+// About: decode, with a fallback from catch, is summed inside a template.
+// Spec: 2.12, 5.3, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, list.sum
+// expect output: total 6
+
+use std.json
+
+fn main() {
+    print(`total {(json.decode<[Int]>("[1, 2, 3]") catch _ => []).sum()}`)
+}

@@ -1,0 +1,28 @@
+schema = 1
+item = "int.is_even"
+category = "types"
+about = "is_even works on a {type} and gives a Bool: {value}.is_even() is {shown}."
+spec = "14.2, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn check(value: {type}) -> Bool {
+    value.is_even()
+}
+
+fn main() {
+    print(check({value}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["type", "value", "shown"]
+rows = [
+  ["Int8",    "-7",                    "false"],
+  ["Int16",   "1200",                  "true"],
+  ["Int32",   "-70000",                "true"],
+  ["Int",     "42",                    "true"],
+  ["UInt8",   "3",                     "false"],
+  ["UInt16",  "60000",                 "true"],
+  ["UInt32",  "4000000001",            "false"],
+  ["UInt64",  "18000000000000000000",  "true"],
+]

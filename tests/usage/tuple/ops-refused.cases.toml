@@ -1,0 +1,20 @@
+schema = 1
+item = "tuple"
+category = "ops"
+about = "{what} is refused when compiling."
+spec = "1.8, 2.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const pair = (1, "b")
+    print({expr})     // error: type-mismatch
+}}
+'''
+expect_compile_error = true
+columns = ["id", "what", "expr"]
+rows = [
+  ["order-of-a-set-item",  "Ordering tuples that hold sets, which have no order", "(pair.0, Set.of(2)) < (1, Set.of(3))"],
+  ["sizes-differ",         "Comparing tuples of two and three items",             'pair == (1, "b", 3)'],
+  ["item-types-differ",    "Comparing (Int, String) with (String, Int)",          'pair < ("b", 1)'],
+]

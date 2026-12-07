@@ -1,0 +1,22 @@
+// Item: example
+// Category: misuse
+// About: An example must be a Bool expression; a bare call says nothing about its result.
+// Spec: 7.6, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require
+// Fix:
+//     example add_tax(100) == 118
+// expect compile error
+
+fn add_tax(price: Int) -> Int
+    require price >= 0 and price < 1_000_000
+    example add_tax(100)            // error: type-mismatch
+{
+    price + price * 18 / 100
+}
+
+fn main() {
+    print(add_tax(100))
+}

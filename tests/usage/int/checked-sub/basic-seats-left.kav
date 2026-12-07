@@ -1,0 +1,13 @@
+// Item: int.checked_sub
+// Category: basic
+// About: checked_sub gives the difference when it fits in the type.
+// Spec: 5.6, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1
+
+fn main() {
+    const seats: UInt8 = 3
+    print(seats.checked_sub(2))
+}

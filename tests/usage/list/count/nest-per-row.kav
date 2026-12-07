@@ -1,0 +1,14 @@
+// Item: list.count
+// Category: nest
+// About: count inside map's lambda counts the positive numbers of each row.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [2, 0, 0]
+
+fn main() {
+    const rows = [[1, -2, 3], [-1], []]
+    print(rows.map(r => r.count(n => n > 0)))
+}

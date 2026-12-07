@@ -1,0 +1,20 @@
+// Item: std.text.find_ints
+// Category: recipes
+// About: Compare two version numbers by their parts, where comparing the text would be wrong.
+// Spec: 14.9, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+// expect output: false
+
+use std.text
+
+fn newer(a: String, b: String) -> Bool {
+    text.find_ints(a) > text.find_ints(b)
+}
+
+fn main() {
+    print(newer("v1.10.2", "v1.9.7"))
+    print("v1.10.2" > "v1.9.7")
+}

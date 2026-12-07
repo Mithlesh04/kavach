@@ -1,0 +1,16 @@
+// Item: list.var
+// Category: misuse
+// About: NumPy's ddof is not var's argument; Kavach names it correction.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const readings = [2, 4, 6]
+//     print(readings.var(r => r, correction: 0) ?? 0.0)
+// expect compile error
+
+fn main() {
+    const readings = [2, 4, 6]
+    print(readings.var(r => r, ddof: 0) ?? 0.0)     // error: arguments
+}

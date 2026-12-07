@@ -1,0 +1,26 @@
+// Item: std.system.ids
+// Category: recipes
+// About: A licence check keys the machine by its system UUID, or by its first MAC address where the UUID isn't told.
+// Spec: 14.25, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.find
+// Needs: machine
+// expect output: 00:11:22:33:44:55
+// expect output: unknown
+
+use std.system
+
+fn machine_key(ids: Ids) -> String {
+    if ids.system_uuid != "" {
+        return ids.system_uuid
+    }
+    ids.macs.find(m => m != "") ?? "unknown"
+}
+
+fn main() uses System.critical.read, Console {
+    print(machine_key(Ids(system_uuid: "", board_serial: "", macs: ["00:11:22:33:44:55"])))
+    print(machine_key(Ids(system_uuid: "", board_serial: "", macs: [])))
+    const _here = machine_key(system.ids())
+}

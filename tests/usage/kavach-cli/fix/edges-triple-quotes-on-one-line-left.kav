@@ -1,0 +1,22 @@
+// Item: kavach-cli.fix
+// Category: edges
+// About: Text in """ that starts on the line of its quotes and goes on to the next has no backtick form that reads the same, so kavach fix leaves it.
+// Spec: 12.7, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string
+// Stages: check, fix
+// Fix:
+//     fn main() {
+//         const note = """milk
+//     rice"""
+//         print(note)
+//     }
+// expect compile error
+
+fn main() {
+    const note = """milk
+rice"""                                // error: check
+    print(note)
+}

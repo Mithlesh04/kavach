@@ -1,0 +1,18 @@
+// Item: std.clipboard.write_image
+// Category: forms
+// About: The picture can be passed by its parameter's name, `img:`.
+// Spec: 14.17, 3.2, 14.29, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.clipboard.read_image, std.image.new
+// expect test pass
+
+use std.clipboard
+use std.image
+
+test "the picture passed by name" uses Clipboard {
+    const blue = image.new(1, 1, [0, 0, 255, 255])
+    try clipboard.write_image(img: blue)
+    assert (try clipboard.read_image()) == blue
+}

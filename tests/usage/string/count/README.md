@@ -1,0 +1,22 @@
+# string.count
+
+`s.count(part: String) -> Int`: how many times `part` is in `s`, not counting overlaps. Spec [14.2](../../../../docs/spec/14-standard-library/02-built-in-methods.md).
+
+Conformance: [text-count-on-empty-text-and-runs](../../../conformance/14-standard-library/text-count-on-empty-text-and-runs.kav).
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-commas](basic-commas.kav) | basic | positive | count gives how many times a part is in the text. |
+| n/a | forms | | One way to write it: a method call |
+| n/a | layout | | Made by the tool from the other cases; no line break changes what it means |
+| [inputs-parameter](inputs-parameter.kav) | inputs | positive | count takes its part from a parameter. |
+| n/a | types | | It takes and gives fixed types, with no generics |
+| [nest-in-a-template](nest-in-a-template.kav) | nest | positive | count is added to inside a template to give how many fields a line has. |
+| [chain-after-lower](chain-after-lower.kav) | chain | positive | count works on what lower gives. |
+| n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
+| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
+| [misuse-test-instead-of-part](misuse-test-instead-of-part.kav) | misuse | negative | Text's count takes a part, not a test as a list's count does. |
+| n/a | fails | | It never fails: every text gives a result (14.2) |
+| [recipes-check-csv-fields](recipes-check-csv-fields.kav) | recipes | positive | Check that each CSV line has as many fields as the header. |
+| n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

@@ -1,0 +1,31 @@
+schema = 1
+item = "union"
+category = "declare"
+about = "A union declared as {name} holds {make} and prints it."
+spec = "2.6, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+{decl}
+
+fn main() {
+    const value: {ty} = {make}
+    print(value)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "decl", "ty", "make", "shown"]
+rows = [
+  ["enum",               "type Status = Pending | Paid | Refunded",                          "Status",                 "Status.Paid",                     "Paid"],
+  ["variant-fields",     "type Shape = Circle(radius: Int) | Rect(width: Int, height: Int)", "Shape",                  "Shape.Rect(width: 2, height: 3)", "Rect(width: 2, height: 3)"],
+  ["field-default",      "type Shape = Circle(radius: Int = 1) | Dot",                       "Shape",                  "Shape.Circle()",                  "Circle(radius: 1)"],
+  ["field-text",         "type Note = Empty | Text(body: String)",                           "Note",                   "Note.Text(body: \"hi\")",         "Text(body: \"hi\")"],
+  ["number-values",      "type Code = Ok = 200 | NotFound = 404",                            "Code",                   "Code.NotFound",                   "NotFound"],
+  ["text-values",        "type Method = Get = \"GET\" | Post = \"POST\"",                    "Method",                 "Method.Post",                     "Post"],
+  ["inline-alias-int",   "type Item = String | Int",                                         "Item",                   "5",                               "5"],
+  ["inline-alias-text",  "type Item = String | Int",                                         "Item",                   "\"five\"",                        "five"],
+  ["inline-with-none",   "type Item = String | Int",                                         "Item?",                  "none",                            "none"],
+  ["inline-written",     "",                                         "Bool | [Int]",           "[1, 2]",                          "[1, 2]"],
+  ["inline-record",      "type Point {\n    x: Int\n}",                                    "Point | String",         "Point(x: 1)",                     "Point(x: 1)"],
+  ["inline-none-member", "",                                         "String | Int | none",    "none",                            "none"],
+]

@@ -1,0 +1,28 @@
+schema = 1
+item = "std.math.exp2"
+category = "edges"
+about = "exp2 of the {type} {value}: {show} is {shown}."
+spec = "14.5, 14.2, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn double(value: {type}) {
+    const grown = math.exp2(value)
+    print({show})
+}
+
+fn main() {
+    double({value})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "show", "shown"]
+rows = [
+  ["zero",          "Float",    "0.0",      "grown.near(1.0)",       "true"],
+  ["minus-one",     "Float",    "-1.0",     "grown.near(0.5)",       "true"],
+  ["past-largest",  "Float",    "2000.0",   "grown.is_infinite()",   "true"],
+  ["Float32",       "Float32",  "3.0",      "grown.near(8.0)",       "true"],
+  ["Float32-past",  "Float32",  "200.0",    "grown.is_infinite()",   "true"],
+]

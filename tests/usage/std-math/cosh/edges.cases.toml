@@ -1,0 +1,28 @@
+schema = 1
+item = "std.math.cosh"
+category = "edges"
+about = "cosh of the {type} {value}: {show} is {shown}."
+spec = "14.5, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn curve(value: {type}) {
+    const result = math.cosh(value)
+    print({show})
+}
+
+fn main() {
+    curve({value})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "show", "shown"]
+rows = [
+  ["minus-zero",      "Float",    "-0.0",      "result.near(1.0)",   "true"],
+  ["negative-even",   "Float",    "-1.0",      "result.near(math.cosh(1.0))", "true"],
+  ["big-negative",    "Float",    "-1000.0",   "result",             "inf"],
+  ["Float32-zero",    "Float32",  "0.0",       "result.near(1.0)",   "true"],
+  ["Float32-big",     "Float32",  "-100.0",    "result",             "inf"],
+]

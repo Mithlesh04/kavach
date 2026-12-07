@@ -1,0 +1,24 @@
+// Item: std.process.start
+// Category: inputs
+// About: start takes folder:, so the program's relative paths start in that folder.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.Child.next, std.process.Child.wait, std.fs.create_dir, std.fs.write_text, std.fs.remove_all
+// Needs: process, files
+// expect output: Out(line: "ce013625030ba8dba906f756967f9e9ca394464a")
+// expect output: 0
+
+use std.fs
+use std.process
+
+fn main() ! Error uses Fs, Process, Console {
+    const dir = "usage-proc-start-folder"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/note.txt`, `hello\n`)
+    const child = try process.start("git", ["hash-object", "note.txt"], folder: dir)
+    print(child.next())
+    print(child.wait().code)
+    try fs.remove_all(dir)
+}

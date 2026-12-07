@@ -1,0 +1,21 @@
+// Item: std.fs.copy
+// Category: misuse
+// About: Copying writes a new file, so a public function must list Fs.write.
+// Spec: 14.3, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn back_up(path: String) ! FsError uses Fs.write {
+//         try fs.copy(path, `{path}.bak`)
+//     }
+// expect compile error
+
+use std.fs
+
+pub fn back_up(path: String) ! FsError {
+    try fs.copy(path, `{path}.bak`)     // error: capability
+}
+
+fn main() {
+}

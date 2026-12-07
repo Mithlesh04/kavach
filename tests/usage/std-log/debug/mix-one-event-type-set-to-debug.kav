@@ -1,0 +1,31 @@
+// Item: std.log.debug
+// Category: mix
+// About: [log.levels] sets one event type to "debug", so its debug events are written while other debug events stay left out.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.log.levels
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [log.levels]
+//     CacheMiss = "debug"
+// expect output: DEBUG CacheMiss(key: "cart:3")
+
+use std.log
+
+type CacheMiss: LogEvent {
+    key: String
+}
+
+type CacheHit: LogEvent {
+    key: String
+}
+
+fn main() {
+    log.debug(CacheHit(key: "cart:2"))
+    log.debug(CacheMiss(key: "cart:3"))
+}

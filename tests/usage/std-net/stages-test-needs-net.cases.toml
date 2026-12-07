@@ -1,0 +1,29 @@
+schema = 1
+item = "{func}"
+category = "stages"
+about = "main has every capability, but a test block has none it isn't given: {func} needs Net, so calling it in a test without uses Net is refused by kavach check, and nothing goes on the network."
+spec = "11.8, 14.10, 14.25, 8.1, 13.6"
+since = "1.0.0"
+source = "ai"
+stages = "check"
+uses = "test"
+template = '''
+use std.net
+
+test "{func} in a test" {
+    {call}    // error: capability
+}
+'''
+expect_compile_error = true
+columns = ["func", "call"]
+rows = [
+  ["std.net.listen",       'const _listener = try net.listen("127.0.0.1:0")'],
+  ["std.net.connect",      'const _conn = try net.connect("127.0.0.1:9")'],
+  ["std.net.connect_tls",  'const _conn = try net.connect_tls("shop.example:443")'],
+  ["std.net.listen_tls",   'const _listener = try net.listen_tls("127.0.0.1:0", "cert", "key")'],
+  ["std.net.bind",         'const _sock = try net.bind("127.0.0.1:0")'],
+  ["std.net.connect_quic", 'const _conn = try net.connect_quic("shop.example:443", ["h3"])'],
+  ["std.net.listen_quic",  'const _listener = try net.listen_quic("127.0.0.1:0", "cert", "key")'],
+  ["std.net.free_port",    'const _port = try net.free_port()'],
+  ["std.net.is_free",      'const _free = net.is_free(8080)'],
+]

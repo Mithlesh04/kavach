@@ -1,0 +1,14 @@
+// Item: string.index
+// Category: misuse
+// About: An index gives a Char, so it is compared with a Char, not text.
+// Spec: 2.19, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print("chai"[1] == 'h')
+// expect compile error
+
+fn main() {
+    print("chai"[1] == "h")            // error: type-mismatch
+}

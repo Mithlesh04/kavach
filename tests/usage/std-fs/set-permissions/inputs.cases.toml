@@ -1,0 +1,37 @@
+schema = 1
+item = "std.fs.set_permissions"
+category = "inputs"
+about = "set_permissions takes its mode as {name}."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.write_text, std.fs.info"
+needs = "files"
+only = "linux, macos"
+template = """
+use std.fs
+
+fn private_mode() -> Int {
+    0o600
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-set-permissions-inputs"
+    const path = dir + "/key.pem"
+    try fs.create_dir(dir)
+    try fs.write_text(path, "secret")
+    {setup}
+    try fs.set_permissions(path, {mode})
+    print((try fs.info(path)).permissions == 0o600)
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["true"]
+columns = ["name", "setup", "mode"]
+rows = [
+  ["an octal literal",      "// the mode is written out",      "0o600"],
+  ["a decimal literal",     "// 384 is 0o600",                 "384"],
+  ["a variable",            "const owner_only = 0o600",        "owner_only"],
+  ["an expression",         "const read_write = 0o400 + 0o200", "read_write"],
+  ["a function's result",   "// the mode comes from a call",   "private_mode()"],
+]

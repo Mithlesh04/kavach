@@ -1,0 +1,21 @@
+schema = 1
+item = "float"
+category = "limits"
+about = "The literal {code} is past {type}'s largest value, so giving it to a {type} is a compile error."
+spec = "2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const reading: {type} = {code}       // error: type-mismatch
+    print(reading)
+}
+'''
+expect_compile_error = true
+columns = ["case", "type", "code"]
+rows = [
+  ["Float32-above",  "Float32",  "3.5e38"],
+  ["Float32-below",  "Float32",  "-1e39"],
+  ["Float-above",    "Float",    "1e309"],
+  ["Float-below",    "Float",    "-2e308"],
+]

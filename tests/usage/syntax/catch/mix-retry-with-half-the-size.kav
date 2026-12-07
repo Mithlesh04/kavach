@@ -1,0 +1,28 @@
+// Item: catch
+// Category: mix
+// About: A handler can call the same function again with a smaller size until it fits.
+// Spec: 5.3, 3.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, recursion
+// expect output: 1000
+// expect output: 750
+
+type SpaceError = TooBig(asked: Int)
+
+fn reserve(size: Int) -> Int ! SpaceError {
+    if size > 1000 {
+        fail SpaceError.TooBig(asked: size)
+    }
+    size
+}
+
+fn fit(size: Int) -> Int {
+    reserve(size) catch _ => fit(size / 2)
+}
+
+fn main() {
+    print(fit(1000))
+    print(fit(3000))
+}

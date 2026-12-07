@@ -1,0 +1,18 @@
+// Item: const
+// Category: misuse
+// About: push changes a list, so it can't be called on a const list.
+// Spec: 1.4, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.push
+// Fix:
+//     let queue = ["print"]
+//     queue.push("scan")
+// expect compile error
+
+fn main() {
+    const queue = ["print"]
+    queue.push("scan")      // error: cannot-change
+    print(queue)
+}

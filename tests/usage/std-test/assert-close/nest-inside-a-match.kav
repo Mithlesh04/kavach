@@ -1,0 +1,18 @@
+// Item: std.test.assert_close
+// Category: nest
+// About: The result of test.assert_close can be matched as ok or err inside another expression.
+// Spec: 14.7, 5.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect output: close
+
+use std.test
+
+fn main() {
+    print(match test.assert_close(0.7 * 3.0, 2.1) {
+        ok(_) => "close",
+        err(_) => "not close",
+    })
+}

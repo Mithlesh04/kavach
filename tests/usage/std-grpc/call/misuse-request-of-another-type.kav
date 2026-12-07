@@ -1,0 +1,26 @@
+// Item: std.grpc.call
+// Category: misuse
+// About: grpc.call's request must be the type named first in its brackets.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const placed = try grpc.call<Order, Placed>(target, "/shop.Orders/Place", Order(id: 7))
+// expect compile error
+
+use std.grpc
+
+pub type Order {
+    id: Int
+}
+
+pub type Placed {
+    id: Int
+}
+
+fn main() ! Error {
+    const target = "http://127.0.0.1:50051"
+    const placed = try grpc.call<Order, Placed>(target, "/shop.Orders/Place", "order 7")     // error: type-mismatch
+    print(placed.id)
+}

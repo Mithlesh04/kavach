@@ -1,0 +1,34 @@
+// Item: pub use
+// Category: misuse
+// About: pub use re-exports only names that are pub where they are declared.
+// Spec: 10.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/prices.kav
+//     fn round_up(cents: Int) -> Int {
+//         (cents + 99) / 100 * 100
+//     }
+//
+//     pub fn rounded(cents: Int) -> Int {
+//         round_up(cents)
+//     }
+// Fix:
+//     pub use prices.{rounded}
+//
+//     fn main() {
+//         print(rounded(1234))
+//     }
+// expect compile error
+
+pub use prices.{round_up}       // error: private
+
+fn main() {
+    print(round_up(1234))
+}

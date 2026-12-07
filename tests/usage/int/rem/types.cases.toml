@@ -1,0 +1,30 @@
+schema = 1
+item = "int.rem"
+category = "types"
+about = "rem takes and gives a {type}: {left}.rem({right}) is {shown}, with the sign of {left}."
+spec = "2.16, 1.8, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn apply(left: {type}, right: {type}) -> {type} {
+    left.rem(right)
+}
+
+fn main() {
+    print(apply({left}, {right}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["type", "left", "right", "shown"]
+rows = [
+  ["Int8",            "12",                    "-7",   "5"],
+  ["Int16",           "-1200",                 "700",  "-500"],
+  ["Int32",           "120000",                "-7",   "6"],
+  ["Int",             "-42",                   "5",    "-2"],
+  ["UInt8",           "200",                   "3",    "2"],
+  ["UInt16",          "60000",                 "7",    "3"],
+  ["UInt32",          "4000000000",            "3",    "1"],
+  ["UInt64",          "18000000000000000000",  "7",    "4"],
+  ["Int<bits: 12>",   "-2000",                 "3",    "-2"],
+  ["UInt<bits: 12>",  "4095",                  "5",    "0"],
+]

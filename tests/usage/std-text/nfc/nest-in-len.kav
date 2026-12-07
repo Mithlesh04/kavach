@@ -1,0 +1,16 @@
+// Item: std.text.nfc
+// Category: nest
+// About: The length of nfc's result counts the joined letter once.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.len
+// expect output: 2 1
+
+use std.text
+
+fn main() {
+    const accent = `e\u{301}`
+    print(accent.len(), text.nfc(accent).len())
+}

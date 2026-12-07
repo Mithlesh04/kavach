@@ -1,0 +1,17 @@
+// Item: set.add
+// Category: inputs
+// About: The value given to add is worked out from each word of a list.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lower
+// expect output: Set.of("tea", "milk")
+
+fn main() {
+    let kinds: Set<String> = Set.of()
+    for word in ["Tea", "MILK", "tea"] {
+        kinds.add(word.lower())
+    }
+    print(kinds)
+}

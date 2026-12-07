@@ -1,0 +1,21 @@
+// Item: receiver.take
+// Category: edges
+// About: take on an empty channel waits, and the task that puts runs in the meantime.
+// Spec: 9.4, 9.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, sender.put
+// expect output: waiting
+// expect output: producing
+// expect output: Item(value: 9)
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    const _producer = spawn {
+        print("producing")
+        send.put(9)
+    }
+    print("waiting")
+    print(receive.take())
+}

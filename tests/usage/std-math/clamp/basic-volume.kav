@@ -1,0 +1,15 @@
+// Item: std.math.clamp
+// Category: basic
+// About: math.clamp keeps a volume from 0 to 10.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 10
+
+use std.math
+
+fn main() {
+    const asked = 14
+    print(math.clamp(asked, 0, 10))
+}

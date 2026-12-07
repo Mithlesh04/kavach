@@ -1,0 +1,18 @@
+// Item: stream.for_each
+// Category: recipes
+// About: Print each item of a receipt on its own line.
+// Spec: 2.22, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// expect output: - tea
+// expect output: - toast
+
+fn receipt(items: Stream<String>) {
+    items.for_each(item => print(`- {item}`))
+}
+
+fn main() {
+    receipt(["tea", "toast"])
+}

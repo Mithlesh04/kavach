@@ -1,0 +1,18 @@
+// Item: std.crypto.hmac_sha256
+// Category: stages
+// About: The same index past the HMAC's end, passed in as a parameter, is not known while compiling, so it panics while running.
+// Spec: 14.19, 2.13, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic
+
+use std.crypto
+
+fn byte_at(digest: Bytes<len: 32>, at: Int) -> UInt8 {
+    digest[at]
+}
+
+fn main() {
+    print(byte_at(crypto.hmac_sha256("key".bytes(), "abc".bytes()), 32))
+}

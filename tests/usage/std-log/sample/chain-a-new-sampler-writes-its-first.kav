@@ -1,0 +1,21 @@
+// Item: std.log.sample
+// Category: chain
+// About: A sampler's level method may be called on it at once; a new sampler always writes its first event.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: WARN Retrying(attempt: 1)
+// expect output: WARN Retrying(attempt: 2)
+
+use std.log
+
+type Retrying: LogEvent {
+    attempt: Int
+}
+
+fn main() {
+    for attempt in 1..=2 {
+        log.sample<Retrying>(every: 10).warn(Retrying(attempt: attempt))
+    }
+}

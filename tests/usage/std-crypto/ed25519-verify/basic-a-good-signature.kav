@@ -1,0 +1,19 @@
+// Item: std.crypto.ed25519_verify
+// Category: basic
+// About: crypto.ed25519_verify is true when the signature is the data signed by the key the public key goes with.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_secret, std.crypto.ed25519_public, std.crypto.ed25519_sign
+// expect output: true
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.ed25519_secret()
+    const public = try crypto.ed25519_public(key)
+    const data = "release 1.0".bytes()
+    const signature = try crypto.ed25519_sign(key, data)
+    print(crypto.ed25519_verify(public, data, signature))
+}

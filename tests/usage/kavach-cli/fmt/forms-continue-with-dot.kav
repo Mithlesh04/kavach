@@ -1,0 +1,23 @@
+// Item: kavach-cli.fmt
+// Category: forms
+// About: A line starting with . continues the one before, so it gets one more level.
+// Spec: 12.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.join
+// Stages: fmt
+// Fix:
+//     fn main() {
+//         const names = ["asha", "ravi"]
+//         const shown = names
+//             .join(", ")
+//         print(shown)
+//     }
+
+fn main() {
+    const names = ["asha", "ravi"]
+    const shown = names
+.join(", ")
+    print(shown)
+}

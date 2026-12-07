@@ -1,0 +1,28 @@
+// Item: std.table.Table.map
+// Category: basic
+// About: map to a record gives a table with new columns; map to a number gives a list.
+// Spec: 14.34
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [60.0, 40.0, 50.0]
+// expect output: [1, 1, 2]
+
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+fn main() {
+    const sales = table.of([
+        Sale(region: "north", month: 1, amount: 120.0),
+        Sale(region: "south", month: 1, amount: 80.0),
+        Sale(region: "north", month: 2, amount: 100.0),
+    ])
+    const taxed = sales.map(s => (region: s.region, tax: s.amount * 0.5))
+    print(taxed["tax"])
+    print(sales.map(s => s.month))
+}

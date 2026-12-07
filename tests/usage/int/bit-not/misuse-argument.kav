@@ -1,0 +1,15 @@
+// Item: int.bit_not
+// Category: misuse
+// About: bit_not takes no argument.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(mask.bit_not())
+// expect compile error
+
+fn main() {
+    const mask: UInt8 = 0b0000_1111
+    print(mask.bit_not(0xff))       // error: arguments
+}

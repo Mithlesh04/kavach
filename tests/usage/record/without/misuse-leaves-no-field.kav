@@ -1,0 +1,21 @@
+// Item: without
+// Category: misuse
+// About: A without that leaves out every field of the record is refused.
+// Spec: 2.24, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     type IdOnly = User without password
+// expect compile error
+
+type User {
+    id: Int
+    secret password: String
+}
+
+type IdOnly = User without id, password       // error: check
+
+fn main() {
+    print(User(id: 1, password: "s3cret").id)
+}

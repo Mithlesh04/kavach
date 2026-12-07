@@ -1,0 +1,18 @@
+// Item: habits.swift
+// Category: recipes
+// About: Swift's `if let age = ages["Asha"]` and `ages["Meera"] ?? 0` read the same in Kavach.
+// Spec: 4.2, 2.7, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if-let, operator.default, dict
+// expect output: Asha is 31
+// expect output: 0
+
+fn main() {
+    const ages = {"Asha": 31, "Ravi": 28}
+    if let age = ages["Asha"] {
+        print(`Asha is {age}`)
+    }
+    print(ages["Meera"] ?? 0)
+}

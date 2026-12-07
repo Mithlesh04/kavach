@@ -1,0 +1,23 @@
+// Item: std.collections.zip
+// Category: inputs
+// About: The lists may be function results and items of other types, such as records.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [(1, Item(name: "pen")), (2, Item(name: "cap"))]
+
+use std.collections
+
+type Item {
+    name: String
+}
+
+fn ids() -> [Int] {
+    [1, 2]
+}
+
+fn main() {
+    const items = [Item(name: "pen"), Item(name: "cap")]
+    print(collections.zip(ids(), items))
+}

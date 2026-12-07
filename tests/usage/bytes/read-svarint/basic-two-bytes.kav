@@ -1,0 +1,12 @@
+// Item: bytes.read_svarint
+// Category: basic
+// About: read_svarint reads a signed LEB128 number: 192 0 is 64.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 64
+
+fn main() {
+    print(Bytes([192, 0]).read_svarint(0)?.value ?? 0)
+}

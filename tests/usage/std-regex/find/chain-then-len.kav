@@ -1,0 +1,16 @@
+// Item: std.regex.Regex.find
+// Category: chain
+// About: len works on find's match.
+// Spec: 14.8, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.len
+// expect output: 3
+
+use std.regex
+
+fn main() ! Error {
+    const number = try regex.new("\d+")
+    print((number.find("abc123") ?? "").len())
+}

@@ -1,0 +1,25 @@
+schema = 1
+item = "std.net.is_free"
+category = "inputs"
+about = "net.is_free takes the port as {name}."
+spec = "14.25"
+since = "1.0.0"
+source = "ai"
+uses = "std.net.free_port"
+needs = "net"
+template = """
+use std.net
+
+fn main() ! Error {
+    const port = try net.free_port()
+    print(port > 0)
+    print(net.is_free({port}))
+}
+"""
+expect_output = ["true", "true"]
+columns = ["name", "port"]
+rows = [
+  ["variable", 'port'],
+  ["call-result", 'try net.free_port()'],
+  ["expression", 'port + 0'],
+]

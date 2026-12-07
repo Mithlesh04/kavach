@@ -1,0 +1,21 @@
+// Item: int.sub
+// Category: recipes
+// About: Each order is taken from the stock in turn, and what is left is shown.
+// Spec: 2.16, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 5
+
+fn remaining(stock: UInt32, orders: [UInt32]) -> UInt32 {
+    let left = stock
+    for order in orders {
+        left = left.sub(order)
+    }
+    left
+}
+
+fn main() {
+    print(remaining(100, [30, 25, 40]))
+}

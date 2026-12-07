@@ -1,0 +1,9 @@
+# std.tensor.Spectrum.ifft
+
+`s.ifft(axis: Int? = none) -> Spectrum<T>`: the inverse transform, divided by the length. Spec [14.33](../../../../docs/spec/14-standard-library/33-tensor.md).
+
+Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable-and-experimental-features)): it has `basic` cases only. The other categories wait until `std.tensor` is stable.
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-back-to-the-signal](basic-back-to-the-signal.kav) | basic | positive | the inverse transform |

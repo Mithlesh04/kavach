@@ -1,0 +1,29 @@
+// Item: module
+// Category: forms
+// About: Two files named report.kav in different folders are two modules, told apart by their folder.
+// Spec: 10.1, 10.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/sales/report.kav
+//     pub fn title() -> String {
+//         "sales"
+//     }
+// File: src/stock/report.kav
+//     pub fn title() -> String {
+//         "stock"
+//     }
+// expect output: sales and stock
+
+use sales.report as sales_report
+use stock.report as stock_report
+
+fn main() {
+    print(`{sales_report.title()} and {stock_report.title()}`)
+}

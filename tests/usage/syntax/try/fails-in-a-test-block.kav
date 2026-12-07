@@ -1,0 +1,21 @@
+// Item: try
+// Category: fails
+// About: A try that fails inside a test block fails the test.
+// Spec: 5.2, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, fail, catch
+// expect test fail
+
+type ParseError = Bad(text: String)
+
+fn parse_qty(text: String) -> Int ! ParseError {
+    const n = Int(text) catch _ => fail ParseError.Bad(text: text)
+    n
+}
+
+test "a quantity written in words is read" {
+    const qty = try parse_qty("twelve")
+    assert qty == 12
+}

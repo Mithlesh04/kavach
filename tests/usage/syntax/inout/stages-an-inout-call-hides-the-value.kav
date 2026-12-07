@@ -1,0 +1,22 @@
+// Item: inout
+// Category: stages
+// About: After an inout call the compiler no longer knows the variable's value, so an overflow after it is a panic while running, not a compile error.
+// Spec: 3.9, 1.8, 2.1, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int
+// expect output: 121
+// expect panic
+
+fn bump(inout level: Int8) {
+    level += 1
+}
+
+fn main() {
+    let level: Int8 = 120
+    bump(level)
+    print(level)
+    level += 10
+    print(level)
+}

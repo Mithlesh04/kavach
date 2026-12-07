@@ -1,0 +1,25 @@
+// Item: std.time.is_leap_year
+// Category: recipes
+// About: The next leap year after a given year is found with a while loop.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while
+// expect output: 2028
+// expect output: 2104
+
+use std.time
+
+fn next_leap_year(after: Int) -> Int {
+    let year = after + 1
+    while not time.is_leap_year(year) {
+        year += 1
+    }
+    year
+}
+
+fn main() {
+    print(next_leap_year(2026))
+    print(next_leap_year(2096))
+}

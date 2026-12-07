@@ -1,0 +1,18 @@
+// Item: std.crypto.ed25519_sign
+// Category: forms
+// About: The key and the data may be passed by their names, key and data.
+// Spec: 14.19, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_secret, std.crypto.ed25519_public, std.crypto.ed25519_verify
+// expect output: true
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.ed25519_secret()
+    const data = "order 7".bytes()
+    const signature = try crypto.ed25519_sign(key: key, data: data)
+    print(crypto.ed25519_verify(try crypto.ed25519_public(key), data, signature))
+}

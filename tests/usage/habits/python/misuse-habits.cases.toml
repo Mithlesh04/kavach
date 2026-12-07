@@ -1,0 +1,32 @@
+schema = 1
+item = "habits.python"
+category = "misuse"
+about = "{about}"
+spec = "1.4, 1.7, 2.2, 2.7, 4.1, 13.6, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    {before}
+    {line}     // error: {code}
+    {after}
+}
+'''
+fix = '''
+fn main() {
+    {before}
+    {fixed}
+    {after}
+}
+'''
+expect_compile_error = true
+columns = ["id", "before", "line", "fixed", "after", "code", "about"]
+rows = [
+  ["none-for-missing", 'const team = "sales"', 'const manager: String? = None', 'const manager: String? = none', 'print(`{team}: {manager ?? "nobody"}`)', "not-kavach", "A Python habit: `None` for a missing value is refused; Kavach's missing value is `none`."],
+  ["capital-true", 'const stock = 3', 'const is_open = True', 'const is_open = true', 'print(is_open, stock)', "unknown-name", "A Python habit: `True` with a capital is no name Kavach knows; its Bool values are `true` and `false`."],
+  ["list-as-condition", 'const cart: [String] = []', 'if cart { print("checkout") }', 'if not cart.is_empty() { print("checkout") }', 'print(cart.len())', "type-mismatch", "A Python habit: a list as a condition is refused, as Kavach has no truthiness; ask `is_empty()`."],
+  ["append", 'let queue = ["Asha"]', 'queue.append("Ravi")', 'queue.push("Ravi")', 'print(queue)', "no-method", "A Python habit: a list has no `append`; Kavach's is `push`."],
+  ["strip", 'const raw = "  tea  "', 'const item = raw.strip()', 'const item = raw.trim()', 'print(item)', "no-method", "A Python habit: text has no `strip`; Kavach's is `trim`."],
+  ["f-string-in-a-const", 'const qty = 2', 'const label = f"{qty} cups"', 'const label = `{qty} cups`', 'print(label)', "not-kavach", "A Python habit: an f-string is refused; a template that fills in values is written in backticks."],
+  ["raw-string-path", 'const name = "today.txt"', 'const folder = r"C:\logs"', 'const folder = "C:\logs"', 'print(folder, name)', "not-kavach", "A Python habit: `r\"…\"` is refused, as text in quotes is raw already; drop the `r`."],
+]

@@ -1,0 +1,16 @@
+// Item: std.random.Key.split
+// Category: places
+// About: split may make a module constant, since a key needs no capability; it is worked out before main.
+// Spec: 14.15, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 8
+
+use std.random
+
+const keys = random.key(42).split(8)
+
+fn main() {
+    print(keys.len())
+}

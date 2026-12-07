@@ -1,0 +1,18 @@
+// Item: stream.filter
+// Category: basic
+// About: filter gives a new stream of the items that pass.
+// Spec: 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: stream.to_list
+// Known-bug: not built (spec 2.22)
+// expect output: [2, 4]
+
+fn evens(s: Stream<Int>) -> [Int] {
+    s.filter(n => n % 2 == 0).to_list()
+}
+
+fn main() {
+    print(evens([1, 2, 3, 4]))
+}

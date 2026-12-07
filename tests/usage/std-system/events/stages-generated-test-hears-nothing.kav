@@ -1,0 +1,25 @@
+// Item: std.system.events
+// Category: stages
+// About: Run for real, system.events listens until its task is cancelled; in a generated test nothing changes, so it closes the channel at once and the count is 0.
+// Spec: 14.25, 11.5, 11.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ensure, channel, spawn
+// Stages: test
+// expect test pass
+
+use std.system
+
+fn changes_heard() -> Int ! Error uses System
+    ensure result == 0
+{
+    const (send, events) = Channel<SystemEvent>(capacity: 4)
+    const listening = spawn system.events(send)
+    let count = 0
+    for _e in events {
+        count += 1
+    }
+    try listening.wait()
+    count
+}

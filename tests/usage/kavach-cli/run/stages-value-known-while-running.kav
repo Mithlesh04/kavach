@@ -1,0 +1,21 @@
+// Item: kavach-cli.run
+// Category: stages
+// About: A conversion that doesn't fit, with a value known only while running, passes kavach check and panics under kavach run.
+// Spec: 2.1, 5.6, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int, std.cli.args
+// Command: kavach run -- 300
+// File: kavach.toml
+//     [package]
+//     name = "stock"
+//     version = "0.1.0"
+// expect panic
+
+use std.cli
+
+fn main() ! Error {
+    const count = try Int(cli.args()[0])
+    print(Int8(count))
+}

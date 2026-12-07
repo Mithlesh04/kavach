@@ -1,0 +1,27 @@
+schema = 1
+item = "float.is_nan"
+category = "edges"
+about = "{value}, as {type}, is NaN: {shown}."
+spec = "14.2, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn check(value: {type}) -> Bool {
+    value.is_nan()
+}
+
+fn main() {
+    print(check({value}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "shown"]
+rows = [
+  ["negative-zero",         "Float",    "-0.0",                     "false"],
+  ["smallest",              "Float",    "5e-324",                   "false"],
+  ["largest",               "Float",    "1.7976931348623157e308",   "false"],
+  ["minus-infinity",        "Float",    "-infinity",                "false"],
+  ["infinity-minus-itself", "Float",    "infinity - infinity",      "true"],
+  ["Float32-largest",       "Float32",  "3.4028235e38",             "false"],
+  ["Float32-zero-over-zero", "Float32", "0.0 / 0.0",                "true"],
+]

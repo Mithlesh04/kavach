@@ -1,0 +1,15 @@
+// Item: union.name
+// Category: basic
+// About: name() gives a variant's name as text.
+// Spec: 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Refunded
+
+type Status = Pending | Paid | Refunded
+
+fn main() {
+    const status = Status.Refunded
+    print(status.name())
+}

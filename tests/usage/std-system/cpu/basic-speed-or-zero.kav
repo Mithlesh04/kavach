@@ -1,0 +1,19 @@
+// Item: std.system.cpu
+// Category: basic
+// About: system.cpu() gives the processor's model, maker and rated speed, 0 where the system doesn't say.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: machine
+// expect output: true
+
+use std.system
+
+pub fn rated_mhz() -> Int uses System {
+    system.cpu().mhz
+}
+
+fn main() {
+    print(rated_mhz() >= 0)
+}

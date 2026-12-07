@@ -1,0 +1,32 @@
+schema = 1
+item = "int"
+category = "declare"
+about = "A {spelling.type} made with {bind}, {form.name}, holds {spelling.value}."
+spec = "1.4, 2.1, 2.9"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+fn main() {
+    {form.code}
+    print(count)
+}
+'''
+expect_output = ["{spelling.value}"]
+
+[axes]
+bind = ["let", "const"]
+spelling = [
+  { name = "Int8",          type = "Int8",                value = "-5" },
+  { name = "int-bits-8",    type = "Int<bits: 8>",        value = "-5" },
+  { name = "UInt64",        type = "UInt64",              value = "7" },
+  { name = "uint-bits-64",  type = "UInt<bits: 64>",      value = "7" },
+  { name = "int-bits-64",   type = "Int<bits: 64>",       value = "42" },
+  { name = "uint-bits-3",   type = "UInt<bits: 3>",       value = "7" },
+  { name = "range-left-out", type = "Int<range: 0..10>",  value = "9" },
+  { name = "range-included", type = "Int<range: -3..=3>", value = "-3" },
+]
+form = [
+  { name = "with its type written",  code = "{bind} count: {spelling.type} = {spelling.value}" },
+  { name = "by conversion",          code = "{bind} count = {spelling.type}({spelling.value})" },
+]

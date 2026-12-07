@@ -1,0 +1,19 @@
+// Item: main
+// Category: forms
+// About: A file with no main runs its top-level statements in order, and they may call its functions.
+// Spec: 1.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: let, for
+// expect output: 1 4 9
+
+fn square(n: Int) -> Int {
+    n * n
+}
+
+let parts: [String] = []
+for n in 1..=3 {
+    parts.push(String(square(n)))
+}
+print(parts.join(" "))

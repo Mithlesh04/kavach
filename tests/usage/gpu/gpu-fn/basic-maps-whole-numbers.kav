@@ -1,0 +1,19 @@
+// Item: gpu fn
+// Category: basic
+// About: A `gpu fn` maps a list of `Int32`s, and gives what calling it on each item gives.
+// Spec: 15.1, 15.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// Needs: gpu
+// expect output: [5, 7, 9]
+
+gpu fn next_odd(n: Int32) -> Int32 {
+    n * 2 + 1
+}
+
+fn main() {
+    const ns: [Int32] = [2, 3, 4]
+    print(ns.map(next_odd))
+}

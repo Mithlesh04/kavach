@@ -1,0 +1,35 @@
+// Item: error-type
+// Category: mix
+// About: Errors are values, so a loop can sort good rows from each kind of bad row.
+// Spec: 5.1, 5.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, catch, match, for, list.push
+// expect output: [7, 12] 2 ["x9"]
+
+type RowError = Blank | BadId(text: String)
+
+fn read_id(text: String) -> Int ! RowError {
+    if text.is_empty() {
+        fail RowError.Blank
+    }
+    const id = Int(text) catch _ => fail RowError.BadId(text: text)
+    id
+}
+
+fn main() {
+    let ids: [Int] = []
+    let blank = 0
+    let bad: [String] = []
+    for row in ["7", "", "x9", "12", ""] {
+        match read_id(row) {
+            ok(id) => ids.push(id)
+            err(RowError.Blank) => {
+                blank += 1
+            }
+            err(RowError.BadId(text)) => bad.push(text)
+        }
+    }
+    print(`{ids} {blank} {bad}`)
+}

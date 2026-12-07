@@ -1,0 +1,16 @@
+// Item: std.io.is_terminal
+// Category: stages
+// About: Under kavach test the output goes to the test, not to a terminal, so io.is_terminal is false there on any machine.
+// Spec: 14.6, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// Stages: test
+// expect test pass
+
+use std.io
+
+test "a test's output is not a terminal" {
+    assert not io.is_terminal()
+}

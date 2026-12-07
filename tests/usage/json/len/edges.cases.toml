@@ -1,0 +1,25 @@
+schema = 1
+item = "json.len"
+category = "edges"
+about = "len() of the JSON {text} gives {shown}."
+spec = "2.12"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.parse"
+template = '''
+use std.json
+
+fn main() ! JsonError {
+    const value = try json.parse({text})
+    print(value.len())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "text", "shown"]
+rows = [
+  ["an-array-of-arrays", "\"[[], [1, 2]]\"",            "2"],
+  ["an-empty-object",    "`\\{}`",                      "0"],
+  ["an-empty-array",     "\"[]\"",                      "0"],
+  ["null",               "\"null\"",                    "0"],
+  ["an-object",          "`\\{\"a\": 1, \"b\": 2}`",    "2"],
+]

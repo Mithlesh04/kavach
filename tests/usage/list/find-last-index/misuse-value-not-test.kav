@@ -1,0 +1,16 @@
+// Item: list.find_last_index
+// Category: misuse
+// About: find_last_index takes a test, not the value to look for; a value is refused.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const visits = [4, 7, 1, 7]
+//     print(visits.find_last_index(v => v == 7))
+// expect compile error
+
+fn main() {
+    const visits = [4, 7, 1, 7]
+    print(visits.find_last_index(7))       // error: type-mismatch
+}

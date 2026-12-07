@@ -1,0 +1,51 @@
+schema = 1
+item = "limit"
+category = "edges"
+about = "A call that takes {how} one past the limit is refused with `Denied`, and the call before it ran."
+spec = "8.3"
+since = "1.0.0"
+source = "ai"
+uses = "agent, capability, can"
+template = """
+type PayError = Declined | Denied(reason: String)
+
+capability Wallet {{
+    fn pay(amount: Int) -> Int ! PayError
+}}
+
+type TestWallet: Wallet {{
+    fn pay(self, amount: Int) -> Int ! PayError {{
+        amount
+    }}
+}}
+
+agent Cashier {{
+    can Wallet.pay
+
+    limit Wallet.pay {{
+        {rule}
+    }}
+
+    on pay(amount: Int) -> Int ! PayError {{
+        try Wallet.pay(amount)
+    }}
+}}
+
+fn main() {{
+    const cashier = Cashier.start(Wallet: TestWallet())
+    for amount in [{first}, {second}] {{
+        const paid = cashier.pay(amount) catch e => {{
+            print(e)
+            continue
+        }}
+        print(`paid {{paid}}`)
+    }}
+}}
+"""
+expect_output = ["paid {first}", "Denied(reason: \"limit broken: {rule}\")"]
+columns = ["name", "how", "rule", "first", "second"]
+rows = [
+  ["per-call", "an amount",        "amount <= 100",              "100", "101"],
+  ["sum",      "a window's sum",   "sum(amount) <= 100 per day", "60",  "41"],
+  ["count",    "a window's count", "count <= 1 per day",         "5",   "5"],
+]

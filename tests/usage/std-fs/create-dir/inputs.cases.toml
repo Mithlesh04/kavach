@@ -1,0 +1,32 @@
+schema = 1
+item = "std.fs.create_dir"
+category = "inputs"
+about = "fs.create_dir takes its path as {name}."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.list"
+needs = "files"
+template = """
+use std.fs
+
+fn year_folder(root: String, year: String) -> String {
+    root + "/" + year
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-create-dir-inputs"
+    {setup}
+    try fs.create_dir({path})
+    print(try fs.list(dir))
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ['["2026"]']
+columns = ["name", "setup", "path"]
+rows = [
+  ["a literal",           "// the path is written out",    '"usage-fs-create-dir-inputs/2026"'],
+  ["a variable",          'const path = dir + "/2026"',    "path"],
+  ["an expression",       "// the path is built in place", 'dir + "/" + "2026"'],
+  ["a function's result", "// the path comes from a call", 'year_folder(dir, "2026")'],
+]

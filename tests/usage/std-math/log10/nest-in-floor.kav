@@ -1,0 +1,19 @@
+// Item: std.math.log10
+// Category: nest
+// About: log10 inside floor, plus one, counts the digits of 1000.0.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.floor
+// expect output: 4.0
+
+use std.math
+
+fn digits(value: Float) -> Float {
+    math.floor(math.log10(value)) + 1.0
+}
+
+fn main() {
+    print(digits(1000.0))
+}

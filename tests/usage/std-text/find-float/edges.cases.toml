@@ -1,0 +1,21 @@
+schema = 1
+item = "std.text.find_float"
+category = "edges"
+about = "{says}"
+spec = "14.9"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.text
+
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["after-letter", 'text.find_float("x1.25") ?? 0.0',  "1.25", "Digits right after a letter are read."],
+  ["two-dots",     'text.find_float("1.2.3") ?? 0.0',  "1.2",  "One dot is taken; the next ends the number."],
+  ["none",         'text.find_float("no number")',     "none", "Text without digits gives none."],
+]

@@ -1,0 +1,13 @@
+// Item: list.find_index
+// Category: chain
+// About: find_index on a slice counts positions in the slice, not in the list it was cut from.
+// Spec: 14.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1
+
+fn main() {
+    const readings = [5, 8, 3, 8]
+    print(readings[2:].find_index(r => r == 8))
+}

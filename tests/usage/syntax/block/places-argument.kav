@@ -1,0 +1,15 @@
+// Item: block
+// Category: places
+// About: A block may be given straight to a function as an argument.
+// Spec: 1.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 7
+
+fn main() {
+    print({
+        const base = 5
+        base + 2
+    })
+}

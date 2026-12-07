@@ -1,0 +1,19 @@
+// Item: std.time.parse_time
+// Category: places
+// About: parse_time is called in the lambda given to map, and a match gives -1 for text that isn't a time.
+// Spec: 14.4, 14.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, match
+// expect output: [9, -1, 17]
+
+use std.time
+
+fn main() {
+    const texts = ["09:30", "9:30", "17:05"]
+    print(texts.map(text => match time.parse_time(text) {
+        ok(t) => t.hour,
+        err(_) => -1,
+    }))
+}

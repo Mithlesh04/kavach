@@ -1,0 +1,19 @@
+// Item: std.math.atan
+// Category: chain
+// About: The angle feeds abs, so a slope down gives the same size as a slope up.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.abs, float.near
+// expect output: true
+
+use std.math
+
+fn steepness(slope: Float) -> Float {
+    math.atan(slope).abs()
+}
+
+fn main() {
+    print(steepness(-1.0).near(math.pi / 4.0))
+}

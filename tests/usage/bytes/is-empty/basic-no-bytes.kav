@@ -1,0 +1,12 @@
+// Item: bytes.is_empty
+// Category: basic
+// About: is_empty is true for Bytes with no bytes.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    print(Bytes([]).is_empty())
+}

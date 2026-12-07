@@ -1,0 +1,23 @@
+schema = 1
+item = "record"
+category = "ops"
+about = "A record with no operator interface has no {op}."
+spec = "1.8, 2.16"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Point {
+    x: Int
+}
+
+fn main() {
+    print(Point(x: 1) {op} Point(x: 2))     // error: operators
+}
+'''
+expect_compile_error = true
+columns = ["name", "op"]
+rows = [
+  ["greater-equal", ">="],
+  ["plus",          "+"],
+  ["times",         "*"],
+]

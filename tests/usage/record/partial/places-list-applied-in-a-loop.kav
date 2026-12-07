@@ -1,0 +1,26 @@
+// Item: partial
+// Category: places
+// About: A list of partial changes is applied to a record one by one in a loop.
+// Spec: 2.24, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: with
+// expect output: Asha R none
+
+type User {
+    id: Int
+    name: String
+    nick?: String
+}
+
+type Changes = partial User without id
+
+fn main() {
+    let user = User(id: 1, name: "Asha")
+    const steps: [Changes] = [(name: "Asha R"), (nick: "ash"), (nick: none)]
+    for step in steps {
+        user = user with step
+    }
+    print(user.name, user.nick)
+}

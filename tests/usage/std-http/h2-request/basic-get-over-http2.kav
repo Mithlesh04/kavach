@@ -1,0 +1,33 @@
+// Item: std.http.h2.request
+// Category: basic
+// About: h2.request sends one GET over HTTP/2 without TLS to the program's own http.serve and reads the answer.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.text, std.net.listen, std.net.connect
+// Needs: net
+// expect output: 200
+// expect output: hello over GET /menu
+
+use std.http
+use std.http.h2
+use std.net
+
+fn hello(r: Request) -> Response {
+    http.text(200, `hello over {r.method} {r.path}`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, hello)
+    const conn = try net.connect(listener.address())
+    const reply = try h2.request(conn, [
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/menu"),
+    ], Bytes([]))
+    print(reply.headers.get(":status") ?? "?")
+    print(reply.body.text() ?? "?")
+}

@@ -1,0 +1,26 @@
+// Item: std.system.running
+// Category: recipes
+// About: A memory report names the program that holds the most memory, or "none".
+// Spec: 14.25, 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.max_by
+// Needs: machine
+// expect output: postgres
+// expect output: none
+
+use std.system
+
+fn biggest(programs: [RunningApp]) -> String {
+    programs.max_by(p => p.memory)?.name ?? "none"
+}
+
+fn main() uses System.critical.read, Console {
+    print(biggest([
+        RunningApp(pid: 101, name: "shell", path: "", memory: 4_000_000),
+        RunningApp(pid: 202, name: "postgres", path: "/usr/bin/postgres", memory: 200_000_000),
+    ]))
+    print(biggest([]))
+    const _here = biggest(system.running())
+}

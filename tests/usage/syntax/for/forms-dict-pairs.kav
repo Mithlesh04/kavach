@@ -1,0 +1,16 @@
+// Item: for
+// Category: forms
+// About: for over a dict gives each key and value, in the order they were added.
+// Spec: 4.4, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Pune 411001
+// expect output: Agra 282001
+
+fn main() {
+    const pins = {"Pune": 411001, "Agra": 282001}
+    for (city, pin) in pins {
+        print(city, pin)
+    }
+}

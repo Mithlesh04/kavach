@@ -1,0 +1,19 @@
+// Item: string.lower
+// Category: inputs
+// About: lower works on a parameter and on a constant.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: asha@example.com
+// expect output: new
+
+fn key_of(email: String) -> String {
+    email.lower()
+}
+
+fn main() {
+    print(key_of("Asha@Example.COM"))
+    const tag = "NEW"
+    print(tag.lower())
+}

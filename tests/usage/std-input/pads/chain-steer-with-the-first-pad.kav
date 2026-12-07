@@ -1,0 +1,25 @@
+// Item: std.input.pads
+// Category: chain
+// About: A game loop reads the pads each frame and keeps its value when none is connected.
+// Spec: 14.26, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, for, if
+// expect test pass
+
+use std.input
+
+fn steer(heading: Float) -> Float uses Input {
+    for pad in input.pads() {
+        if pad.is_down("South") {
+            return 0.0
+        }
+        return heading + pad.left.x
+    }
+    heading
+}
+
+test "no pad keeps the heading" uses Input with Input = fake {
+    assert steer(90.0) == 90.0
+}

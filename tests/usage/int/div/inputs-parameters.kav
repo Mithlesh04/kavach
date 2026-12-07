@@ -1,0 +1,16 @@
+// Item: int.div
+// Category: inputs
+// About: div divides two parameters.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 30
+
+fn per_person(total: Int32, people: Int32) -> Int32 {
+    total.div(people)
+}
+
+fn main() {
+    print(per_person(90, 3))
+}

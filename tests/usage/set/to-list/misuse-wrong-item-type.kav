@@ -1,0 +1,18 @@
+// Item: set.to_list
+// Category: misuse
+// About: to_list keeps the set's value type: a set of text gives a list of text, not of numbers.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const codes = Set.of("200", "404")
+//     const numbers: [String] = codes.to_list()
+//     print(numbers)
+// expect compile error
+
+fn main() {
+    const codes = Set.of("200", "404")
+    const numbers: [Int] = codes.to_list()     // error: type-mismatch
+    print(numbers)
+}

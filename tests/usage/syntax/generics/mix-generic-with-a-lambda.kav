@@ -1,0 +1,19 @@
+// Item: generics
+// Category: mix
+// About: A generic function takes a list and a function over its item type, and the lambda's parameter type comes from the list.
+// Spec: 2.9, 3.3, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda, function-values, list.map
+// expect output: [10, 20]
+// expect output: ["A"]
+
+fn apply_all<T>(items: [T], step: fn(T) -> T) -> [T] {
+    items.map(step)
+}
+
+fn main() {
+    print(apply_all([1, 2], n => n * 10))
+    print(apply_all(["a"], s => s.upper()))
+}

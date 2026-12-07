@@ -1,0 +1,23 @@
+schema = 1
+item = "ring"
+category = "declare"
+about = "A ring declared as `{decl}` holds {shown}."
+spec = "2.2, 1.4"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    {decl}
+    print(`{{recent}} {{recent.len()}}`)
+}}
+'''
+expect_output = ["{shown} {len}"]
+columns = ["id", "decl", "shown", "len"]
+rows = [
+  ["let-typed-ring-call",   "let recent: Ring<Int, max: 3> = Ring()",                          "[]",        "0"],
+  ["const-typed-ring-call", "const recent: Ring<Int, max: 3> = Ring()",                        "[]",        "0"],
+  ["let-ring-type-call",    "let recent = Ring<Int, max: 3>()",                                "[]",        "0"],
+  ["const-from-list",       "const recent = Ring<Int, max: 3>([4, 5])",                        "[4, 5]",    "2"],
+  ["let-typed-from-list",   "let recent: Ring<Int, max: 3> = Ring<Int, max: 3>([4, 5, 6, 7])", "[5, 6, 7]", "3"],
+  ["plain-ring-type",       "const recent: Ring<Int> = Ring<Int, max: 3>([4])",                "[4]",       "1"],
+]

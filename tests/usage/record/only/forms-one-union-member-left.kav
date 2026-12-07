@@ -1,0 +1,14 @@
+// Item: only
+// Category: forms
+// About: An inline union with one member kept is that type itself, so its methods work.
+// Spec: 2.24, 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper
+// expect output: HI
+
+fn main() {
+    const greeting: (String | Int | Bool) only String = "hi"
+    print(greeting.upper())
+}

@@ -1,0 +1,26 @@
+schema = 1
+item = "std.net.bind"
+category = "inputs"
+about = "net.bind takes its address as {name}."
+spec = "14.10"
+since = "1.0.0"
+source = "ai"
+uses = "std.net.UdpSocket.address, std.net.UdpSocket.close"
+needs = "net"
+template = """
+use std.net
+
+fn main() ! Error {
+    const host = "127.0.0.1"
+    const sock = try net.bind({address})
+    print(sock.address().starts_with(host + ":"))
+    sock.close()
+}
+"""
+expect_output = ["true"]
+columns = ["name", "address"]
+rows = [
+  ["literal", '"127.0.0.1:0"'],
+  ["joined-text", 'host + ":0"'],
+  ["parts-joined", '[host, "0"].join(":")'],
+]

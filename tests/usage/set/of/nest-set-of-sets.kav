@@ -1,0 +1,13 @@
+// Item: set.of
+// Category: nest
+// About: Set.of inside Set.of makes a set of sets; two sets with the same values in another order are one value.
+// Spec: 14.2, 2.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1
+
+fn main() {
+    const teams = Set.of(Set.of("asha", "ravi"), Set.of("ravi", "asha"))
+    print(teams.len())
+}

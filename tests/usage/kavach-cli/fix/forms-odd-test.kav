@@ -1,0 +1,26 @@
+// Item: kavach-cli.fix
+// Category: forms
+// About: kavach fix makes x % 2 == 1 on a signed number x % 2 != 0, which negative odd numbers pass too.
+// Spec: 12.7, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.rem
+// Stages: check, fix
+// Fix:
+//     fn is_odd(count: Int) -> Bool {
+//         count % 2 != 0
+//     }
+//
+//     fn main() {
+//         print(is_odd(-3))
+//     }
+// expect warning
+
+fn is_odd(count: Int) -> Bool {
+    count % 2 == 1                     // warning: check
+}
+
+fn main() {
+    print(is_odd(-3))
+}

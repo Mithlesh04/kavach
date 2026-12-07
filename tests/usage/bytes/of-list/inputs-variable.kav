@@ -1,0 +1,13 @@
+// Item: bytes.of_list
+// Category: inputs
+// About: Bytes.of_list takes a list from a variable.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Bytes(e8030000)
+
+fn main() {
+    const counts: [UInt16] = [1000, 0]
+    print(Bytes.of_list<UInt16>(counts))
+}

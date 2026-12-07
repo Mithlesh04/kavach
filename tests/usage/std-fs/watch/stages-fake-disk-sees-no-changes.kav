@@ -1,0 +1,20 @@
+// Item: std.fs.watch
+// Category: stages
+// About: Under kavach test the files are the fake disk's, and a watcher of it sees no changes, even after the test writes: poll is empty and next gives none at once.
+// Spec: 14.3, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.fs.write_text, std.fs.create_dir
+// Stages: test
+// expect test pass
+
+use std.fs
+
+test "a watcher of the disk in memory hears nothing" uses Fs with Fs = fake {
+    try fs.create_dir("shaders")
+    const watcher = try fs.watch("shaders")
+    try fs.write_text("shaders/sky.wgsl", "// sky")
+    assert watcher.poll().is_empty()
+    assert watcher.next() == none
+}

@@ -1,0 +1,28 @@
+schema = 1
+item = "int"
+category = "literals"
+about = "The {case} literal {code} gives a {type} that prints as {shown}."
+spec = "1.7, 2.1, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const value: {type} = {code}
+    print(value)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "code", "shown"]
+rows = [
+  ["hex-byte",              "UInt8",              "0xff",                     "255"],
+  ["octal-mode",            "UInt16",             "0o777",                    "511"],
+  ["binary-largest-int8",   "Int8",               "0b0111_1111",              "127"],
+  ["grouped-smallest-int32", "Int32",             "-2_147_483_648",           "-2147483648"],
+  ["grouped-hex-uint64",    "UInt64",             "0xffff_ffff_ffff_ffff",    "18446744073709551615"],
+  ["binary-12-bits",        "UInt<bits: 12>",     "0b1111_1111_1111",         "4095"],
+  ["negative-hex-24-bits",  "Int<bits: 24>",      "-0x80_0000",               "-8388608"],
+  ["octal-in-range",        "Int<range: 1..=6>",  "0o6",                      "6"],
+  ["grouped-int",           "Int",                "1_000_000",                "1000000"],
+  ["text-read-while-compiling", "Int8",           "Int8(\"-12\")",            "-12"],
+  ["wide-128-bits",         "UInt<bits: 128>",    "2 ** 100",                 "1267650600228229401496703205376"],
+]

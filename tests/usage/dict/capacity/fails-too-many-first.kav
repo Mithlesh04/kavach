@@ -1,0 +1,16 @@
+// Item: dict.capacity
+// Category: fails
+// About: Dict.capacity given more first entries than n panics.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic
+
+fn make(size: Int) -> {String: Int} {
+    Dict.capacity(size, {"asha": 1, "ravi": 2, "mei": 3})
+}
+
+fn main() {
+    print(make(2))
+}

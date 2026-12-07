@@ -1,0 +1,19 @@
+// Item: decimal.round
+// Category: mix
+// About: Each line's tax is rounded to cents inside a for loop that adds them up.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 4.55
+
+fn main() {
+    const lines: [Decimal] = [19.99, 5.25]
+    const rate: Decimal = 0.18
+    let tax: Decimal = 0
+    for line in lines {
+        tax += (line * rate).round(2)
+    }
+    print(tax)
+}

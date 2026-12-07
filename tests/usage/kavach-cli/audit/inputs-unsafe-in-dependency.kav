@@ -1,0 +1,40 @@
+// Item: kavach-cli.audit
+// Category: inputs
+// About: kavach audit looks across all dependencies: unsafe code in a path dependency makes --fail-on-unsafe end with exit code 1.
+// Spec: 10.5, 10.12, 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe
+// Command: kavach audit --fail-on-unsafe
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     buffers = { path = "libs/buffers", unsafe = true }
+// File: libs/buffers/kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     unsafe = true
+// File: libs/buffers/src/lib.kav
+//     pub fn third_of(first: Int, second: Int, third: Int) -> Int {
+//         unsafe {
+//             const items: Ptr<Int> = alloc(3)
+//             items.write(0, first)
+//             items.write(1, second)
+//             items.write(2, third)
+//             const picked = items.read(2)
+//             free(items)
+//             picked
+//         }
+//     }
+// expect exit: 1
+
+use buffers
+
+fn main() {
+    print(buffers.third_of(1, 2, 3))
+}

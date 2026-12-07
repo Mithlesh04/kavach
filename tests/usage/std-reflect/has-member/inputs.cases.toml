@@ -1,0 +1,31 @@
+schema = 1
+item = "std.reflect.has_member"
+category = "inputs"
+about = "{value} has a member named {member}: {has}."
+spec = "14.32"
+since = "1.0.0"
+source = "ai"
+template = """
+type Order {
+    id: Int
+
+    fn total(self) -> Int {
+        self.id * 10
+    }
+}
+
+fn main() {
+    const order = Order(id: 7)
+    print({value}.has_member("{member}"))
+    print(order.id)
+}
+"""
+expect_output = ["{has}", "7"]
+columns = ["name", "value", "member", "has"]
+rows = [
+  ["a-record-field", "order", "id", "true"],
+  ["a-record-method", "order", "total", "true"],
+  ["a-record-without-it", "order", "price", "false"],
+  ["a-list-method", "[1, 2]", "len", "true"],
+  ["a-call-result", "Order(id: 1)", "total", "true"],
+]

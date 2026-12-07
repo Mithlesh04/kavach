@@ -1,0 +1,23 @@
+schema = 1
+item = "dict.map_values"
+category = "edges"
+about = "map_values over {what} gives {shown}."
+spec = "14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const table: {type} = {code}
+    print(table.map_values({f}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "f", "shown"]
+rows = [
+  ["empty",        "an empty dict",          "Dict<String, Int>",    '{:}',                    "n => n * 2",       '{:}'],
+  ["one",          "a dict of one key",      "Dict<String, Int>",    '{"tea": -3}',            "n => n * n",       '{"tea": 9}'],
+  ["unicode-keys", "Unicode keys",           "Dict<String, Int>",    '{"नमस्ते": 1}',          "n => n + 1",       '{"नमस्ते": 2}'],
+  ["to-optional",  "values to optionals",    "Dict<String, Int>",    '{"a": 0, "b": 5}',       "n => [7].get(n)",  '{"a": 7, "b": none}'],
+  ["list-values",  "list values to lengths", "Dict<String, [Int]>",  '{"a": [1, 2], "b": []}', "g => g.len()",     '{"a": 2, "b": 0}'],
+  ["tuple-keys",   "tuple keys",             "Dict<(Int, Int), Int>", '{(0, 1): 2}',           "n => n > 1",       '{(0, 1): true}'],
+]

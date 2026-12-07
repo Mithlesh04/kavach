@@ -1,0 +1,13 @@
+// Item: bytes.index
+// Category: chain
+// About: An index reads a byte of what bytes gives.
+// Spec: 2.13, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.bytes
+// expect output: 105
+
+fn main() {
+    print("hi".bytes()[1])
+}

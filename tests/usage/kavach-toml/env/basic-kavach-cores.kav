@@ -1,0 +1,16 @@
+// Item: env.KAVACH_CORES
+// Category: basic
+// About: KAVACH_CORES=1 caps a lone file at one core, so system.cores() says 1 on any machine.
+// Spec: 4.9, 10.11, 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.system.cores
+// Env: KAVACH_CORES=1
+// expect output: 1
+
+use std.system
+
+fn main() {
+    print(system.cores().logical)
+}

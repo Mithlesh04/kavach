@@ -1,0 +1,27 @@
+schema = 1
+item = "dict"
+category = "convert"
+about = "`{target}(orders)` with catch makes {given} a limited dict, or gives the fallback when it doesn't fit."
+spec = "2.2, 2.9"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn keep(orders: {{String: Int}}) {{
+    const fallback: {target} = {{:}}
+    const kept = {target}(orders) catch _ => fallback
+    print(`{{kept.len()}} {{kept.is_full()}}`)
+}}
+
+fn main() {{
+    keep({given})
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "target", "given", "shown"]
+rows = [
+  ["max-fits",    "Dict<String, Int, max: 2>", '{"tea": 1}',                    "1 false"],
+  ["max-exact",   "Dict<String, Int, max: 2>", '{"tea": 1, "milk": 2}',         "2 true"],
+  ["max-over",    "Dict<String, Int, max: 2>", '{"tea": 1, "milk": 2, "salt": 3}', "0 false"],
+  ["max-0-empty", "Dict<String, Int, max: 0>", '{:}',                           "0 true"],
+  ["max-0-over",  "Dict<String, Int, max: 0>", '{"tea": 1}',                    "0 true"],
+]

@@ -1,0 +1,34 @@
+schema = 1
+item = "std.fs.remove"
+category = "inputs"
+about = "fs.remove takes its path as {name}."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.write_text, std.fs.exists"
+needs = "files"
+template = """
+use std.fs
+
+fn stale(folder: String) -> String {
+    folder + "/stale.tmp"
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-remove-inputs"
+    try fs.create_dir(dir)
+    try fs.write_text(dir + "/stale.tmp", "old")
+    {setup}
+    try fs.remove({path})
+    print(fs.exists(dir + "/stale.tmp"))
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["false"]
+columns = ["name", "setup", "path"]
+rows = [
+  ["a literal",           "// the path is written out",       '"usage-fs-remove-inputs/stale.tmp"'],
+  ["a variable",          'const path = dir + "/stale.tmp"',  "path"],
+  ["an expression",       "// the path is built in place",    'dir + "/stale.tmp"'],
+  ["a function's result", "// the path comes from a call",    "stale(dir)"],
+]

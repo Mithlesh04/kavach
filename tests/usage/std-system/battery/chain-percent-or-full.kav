@@ -1,0 +1,16 @@
+// Item: std.system.battery
+// Category: chain
+// About: The battery's charge is read through the optional with ?. and given a default of 100 with ??, in one chain.
+// Spec: 14.25, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: machine
+// expect output: true
+
+use std.system
+
+fn main() {
+    const minutes = system.battery()?.minutes_left ?? -1
+    print(minutes >= -1)
+}

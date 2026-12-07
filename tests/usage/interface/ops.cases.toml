@@ -1,0 +1,43 @@
+schema = 1
+item = "interface"
+category = "ops"
+about = "Two interface values are equal when they hold the same type with equal values: {name} gives {result}."
+spec = "2.15, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+interface Describe {
+    fn describe(self) -> String
+}
+
+type User: Describe {
+    name: String
+
+    fn describe(self) -> String {
+        self.name
+    }
+}
+
+type Tag: Describe {
+    name: String
+
+    fn describe(self) -> String {
+        self.name
+    }
+}
+
+fn main() {
+    const all: [Describe] = [User(name: "Asha"), Tag(name: "Asha")]
+    const right: Describe = {right}
+    print({left} {op} right)
+}
+'''
+expect_output = ["{result}"]
+columns = ["name", "left", "op", "right", "result"]
+rows = [
+  ["same-type-equal-values",  "all[0]", "==", "User(name: \"Asha\")", "true"],
+  ["same-type-other-values",  "all[0]", "==", "User(name: \"Ravi\")", "false"],
+  ["other-types-same-fields", "all[1]", "==", "all[0]",               "false"],
+  ["not-equal-other-types",   "all[1]", "!=", "all[0]",               "true"],
+  ["not-equal-same-values",   "all[1]", "!=", "Tag(name: \"Asha\")",  "false"],
+]

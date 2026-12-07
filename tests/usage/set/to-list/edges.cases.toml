@@ -1,0 +1,23 @@
+schema = 1
+item = "set.to_list"
+category = "edges"
+about = "to_list of {values} is {shown}."
+spec = "14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const values: {type} = {values}
+    print(values.to_list())
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "type", "values", "shown"]
+rows = [
+  ["empty",        "Set<Int>",            "Set.of()",                      "[]"],
+  ["one",          "Set<String>",         'Set.of("tea")',                 '["tea"]'],
+  ["unicode",      "Set<String>",         'Set.of("नमस्ते", "chai")',      '["नमस्ते", "chai"]'],
+  ["tuples",       "Set<(Int, String)>",  'Set.of((2, "b"), (1, "a"))',    '[(2, "b"), (1, "a")]'],
+  ["nested-sets",  "Set<Set<Int>>",       "Set.of(Set.of(1), Set.of(2))",  "[Set.of(1), Set.of(2)]"],
+  ["optionals",    "Set<Int?>",           "Set.of(none, 3)",               "[none, 3]"],
+]

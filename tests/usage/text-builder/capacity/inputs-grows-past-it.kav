@@ -1,0 +1,17 @@
+// Item: text-builder.capacity
+// Category: inputs
+// About: A builder grows past its capacity when more text is pushed.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: text-builder.push, text-builder.to_string, text-builder.len
+// expect output: AshaRavi 8
+
+fn main() {
+    let out = TextBuilder.capacity(4)
+    for name in ["Asha", "Ravi"] {
+        out.push(name)
+    }
+    print(out.to_string(), out.len())
+}

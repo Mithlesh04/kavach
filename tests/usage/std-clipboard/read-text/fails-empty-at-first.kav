@@ -1,0 +1,22 @@
+// Item: std.clipboard.read_text
+// Category: fails
+// About: The fake clipboard starts empty, so reading text fails with `Empty`, which a `match` names.
+// Spec: 14.17, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, match
+// expect test pass
+
+use std.clipboard
+
+fn pasted() -> String uses Clipboard {
+    clipboard.read_text() catch e => match e {
+        ClipboardError.Empty => "nothing copied",
+        ClipboardError.Unavailable(reason) => `no clipboard: {reason}`,
+    }
+}
+
+test "an empty clipboard has nothing to paste" uses Clipboard {
+    assert pasted() == "nothing copied"
+}

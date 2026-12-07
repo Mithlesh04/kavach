@@ -1,0 +1,14 @@
+// Item: list.last
+// Category: nest
+// About: last with ?? sits inside a comparison that tells whether a reading went up.
+// Spec: 2.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.first
+// expect output: true
+
+fn main() {
+    const readings = [19, 20, 22]
+    print((readings.last() ?? 0) > (readings.first() ?? 0))
+}

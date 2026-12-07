@@ -1,0 +1,18 @@
+// Item: stream.join
+// Category: chain
+// About: join reads what filter and map give, item by item.
+// Spec: 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: stream.filter, stream.map, string.upper
+// Known-bug: not built (spec 2.22)
+// expect output: A-B
+
+fn run(s: Stream<String>) {
+    print(s.filter(w => w != "").map(w => w.upper()).join("-"))
+}
+
+fn main() {
+    run(["a", "", "b"])
+}

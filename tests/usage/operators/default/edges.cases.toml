@@ -1,0 +1,21 @@
+schema = 1
+item = "operator.default"
+category = "edges"
+about = "A {type}? holding {present} is a value, so `??` keeps it and doesn't take {fallback}."
+spec = "2.7, 4.1"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    const value: {type}? = {present}
+    print(value ?? {fallback})
+}
+"""
+expect_output = ["{out}"]
+columns = ["case", "type", "present", "fallback", "out"]
+rows = [
+  ["zero",        "Int",     "0",      "99",        "0"],
+  ["false",       "Bool",    "false",  "true",      "false"],
+  ["empty-text",  "String",  '""',     '"guest"',   ""],
+  ["empty-list",  "[Int]",   "[]",     "[1]",       "[]"],
+]

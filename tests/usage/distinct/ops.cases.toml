@@ -1,0 +1,17 @@
+schema = 1
+item = "distinct"
+category = "ops"
+about = "A distinct {type} compares with == and != as the value it holds."
+spec = "2.21, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Held = distinct {type}
+
+fn main() {
+    print(Held({sample}) == Held({sample}), Held({sample}) != Held({other}), Held({sample}) == Held({other}))
+}
+'''
+expect_output = ["true true false"]
+rows_from = "values"
+where = { family = "int" }

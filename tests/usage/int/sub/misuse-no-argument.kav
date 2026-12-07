@@ -1,0 +1,15 @@
+// Item: int.sub
+// Category: misuse
+// About: sub needs the value to take away.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(stock.sub(8))
+// expect compile error
+
+fn main() {
+    const stock = 20
+    print(stock.sub())       // error: arguments
+}

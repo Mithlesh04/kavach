@@ -1,0 +1,16 @@
+// Item: set.capacity
+// Category: fails
+// About: Set.capacity given more different first values than n panics.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic
+
+fn make(size: Int) -> Set<Int> {
+    Set.capacity(size, [1, 2, 3])
+}
+
+fn main() {
+    print(make(2))
+}

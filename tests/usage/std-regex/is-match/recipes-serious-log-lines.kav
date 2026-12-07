@@ -1,0 +1,17 @@
+// Item: std.regex.Regex.is_match
+// Category: recipes
+// About: Keep the log lines that are warnings or errors.
+// Spec: 14.8, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter
+// expect output: ["WARN disk at 80%", "ERROR disk full"]
+
+use std.regex
+
+fn main() ! Error {
+    const serious = try regex.new("^(ERROR|WARN) ")
+    const lines = ["INFO start", "WARN disk at 80%", "ERROR disk full", "INFO stop"]
+    print(lines.filter(line => serious.is_match(line)))
+}

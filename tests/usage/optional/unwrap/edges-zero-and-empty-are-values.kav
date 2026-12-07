@@ -1,0 +1,17 @@
+// Item: optional.unwrap
+// Category: edges
+// About: An optional holding 0 or empty text holds a value, so unwrap gives it and doesn't panic.
+// Spec: 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect warning
+// expect output: 0
+// expect output: 0
+
+fn main() {
+    const count: Int? = 0
+    const note: String? = ""
+    print(count.unwrap())                    // warning: check
+    print(note.unwrap().len())               // warning: check
+}

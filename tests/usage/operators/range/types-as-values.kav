@@ -1,0 +1,16 @@
+// Item: operator.range
+// Category: types
+// About: A range is a value: a list holds ranges, and each prints as its start and the end it leaves out.
+// Spec: 2.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [0..2, 5..7]
+// expect output: [2, 2]
+
+fn main() {
+    const shifts = [0..2, 5..=6]
+    print(shifts)
+    print(shifts.map(s => s.len()))
+}

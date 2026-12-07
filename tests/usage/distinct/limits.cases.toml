@@ -1,0 +1,19 @@
+schema = 1
+item = "distinct"
+category = "limits"
+about = "A distinct {type} holds the smallest and largest {type}."
+spec = "2.21, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Held = distinct {type}
+
+fn main() {
+    const lo = Held({min})
+    const hi = Held({max})
+    print(lo, hi)
+}
+'''
+expect_output = ["{min} {max}"]
+rows_from = "values"
+where = { family = "int" }

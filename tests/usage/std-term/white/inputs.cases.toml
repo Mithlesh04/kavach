@@ -1,0 +1,23 @@
+schema = 1
+item = "std.term.white"
+category = "inputs"
+about = "term.white takes its text as {how} and gives it back unchanged when output is not a terminal."
+spec = "14.13"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.term
+
+fn main() {
+    const word = "note"
+    print(term.white({arg}))
+}
+"""
+expect_output = ["{shown}"]
+columns = ["how", "arg", "shown"]
+rows = [
+  ["variable",   'word',           "note"],
+  ["expression", 'word + "!"',     "note!"],
+  ["method",     'word.upper()',   "NOTE"],
+  ["slice",      'word[:2]',       "no"],
+]

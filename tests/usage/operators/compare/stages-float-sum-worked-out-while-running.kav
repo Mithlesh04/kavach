@@ -1,0 +1,20 @@
+// Item: operator.compare
+// Category: stages
+// About: `==` on a sum of float constants is exact and gives no warning; the same sum worked out while running differs in its last bits, so `==` warns and near is the right check.
+// Spec: 1.8, 2.1, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: let, float.near
+// expect warning
+// expect output: true
+// expect output: false
+// expect output: true
+
+fn main() {
+    print(0.1 + 0.2 == 0.3)
+    let price = 0.1
+    const total = price + 0.2
+    print(total == 0.3)               // warning: check
+    print(total.near(0.3))
+}

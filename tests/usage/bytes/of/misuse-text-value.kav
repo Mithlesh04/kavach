@@ -1,0 +1,14 @@
+// Item: bytes.of
+// Category: misuse
+// About: Bytes.of takes a number; text becomes bytes with bytes().
+// Spec: 2.13, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print("a".bytes())
+// expect compile error
+
+fn main() {
+    print(Bytes.of<UInt8>("a"))            // error: type-mismatch
+}

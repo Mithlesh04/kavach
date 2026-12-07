@@ -1,0 +1,17 @@
+// Item: ring.len
+// Category: recipes
+// About: A chat shows how many of its last five messages it holds.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ring.push, for
+// expect output: showing 3 of the last 5 messages
+
+fn main() {
+    let recent = Ring<String, max: 5>()
+    for msg in ["hi", "how are you", "fine"] {
+        recent.push(msg)
+    }
+    print(`showing {recent.len()} of the last 5 messages`)
+}

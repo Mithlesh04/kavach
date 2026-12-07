@@ -1,0 +1,19 @@
+// Item: std.log.traceparent
+// Category: basic
+// About: log.traceparent gives the current span's W3C header, whose second part is the trace id.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 00
+// expect output: 4bf92f3577b34da6a3ce929d0e0e4736
+
+use std.log
+
+fn main() {
+    log.span("job", from: "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01") {
+        const parts = (log.traceparent() ?? "").split("-")
+        print(parts[0])
+        print(parts[1])
+    }
+}

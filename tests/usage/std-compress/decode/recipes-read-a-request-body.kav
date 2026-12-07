@@ -1,0 +1,25 @@
+// Item: std.compress.decode
+// Category: recipes
+// About: A server reads a gzip request body as text, refusing one that expands past 1 MB.
+// Spec: 14.21, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.encode, catch
+// expect output: name=asha&city=pune
+// expect output: refused: too large
+
+use std.compress
+
+fn read_body(body: Bytes) -> String {
+    const data = compress.decode(body, Format.Gzip, most: 1_000_000) catch e => match e {
+        CompressError.TooLarge(_) => return "refused: too large",
+        CompressError.Corrupt(why) => return `refused: {why}`,
+    }
+    data.text() ?? "refused: not text"
+}
+
+fn main() {
+    print(read_body(compress.encode("name=asha&city=pune".bytes(), Format.Gzip)))
+    print(read_body(compress.encode("a".repeat(2_000_000).bytes(), Format.Gzip)))
+}

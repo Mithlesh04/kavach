@@ -1,0 +1,16 @@
+// Item: dict.len
+// Category: inputs
+// About: len counts keys added while the program runs, and a key set again counts once.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2
+
+fn main() {
+    let visits: {String: Int} = {:}
+    for name in ["asha", "ravi", "asha"] {
+        visits[name] = (visits[name] ?? 0) + 1
+    }
+    print(visits.len())
+}

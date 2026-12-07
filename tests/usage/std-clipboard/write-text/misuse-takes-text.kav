@@ -1,0 +1,19 @@
+// Item: std.clipboard.write_text
+// Category: misuse
+// About: `write_text` takes text; a number must be turned into text first.
+// Spec: 14.17
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     try clipboard.write_text(`{total}`)
+// expect compile error
+
+use std.clipboard
+
+fn copy_total(total: Int) ! ClipboardError uses Clipboard {
+    try clipboard.write_text(total)         // error: type-mismatch
+}
+
+fn main() {
+}

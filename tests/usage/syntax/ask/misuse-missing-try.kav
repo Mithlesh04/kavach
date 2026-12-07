@@ -1,0 +1,22 @@
+// Item: ask
+// Category: misuse
+// About: `ask` can fail with an `AiError`, so its result needs `try`, `catch` or `match`.
+// Spec: 8.4, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const r = try ask<Rating>(`Rate this review: {review}`)
+// expect compile error
+
+type Rating {
+    stars: Int<range: 1..=5>
+}
+
+fn rate(review: String) -> Int ! AiError uses Ai {
+    const r = ask<Rating>(`Rate this review: {review}`)     // error: can-fail
+    r.stars
+}
+
+fn main() {
+}

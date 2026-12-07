@@ -1,0 +1,13 @@
+// Item: kavach-cli.help
+// Category: basic
+// About: kavach --help prints the usage of every command, and ends with exit code 0.
+// Spec: 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach --help
+// expect exit: 0
+
+fn main() {
+    print("not this one")
+}

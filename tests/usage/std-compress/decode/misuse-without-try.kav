@@ -1,0 +1,23 @@
+// Item: std.compress.decode
+// Category: misuse
+// About: decode fails on data that is too large or not in its format, so the error must be handled.
+// Spec: 14.21, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.encode
+// Fix:
+//     fn main() ! CompressError {
+//         const packed = compress.encode("abc".bytes(), Format.Gzip)
+//         const back = try compress.decode(packed, Format.Gzip)
+//         print(back.len())
+//     }
+// expect compile error
+
+use std.compress
+
+fn main() {
+    const packed = compress.encode("abc".bytes(), Format.Gzip)
+    const back = compress.decode(packed, Format.Gzip)     // error: can-fail
+    print(back.len())
+}

@@ -1,0 +1,16 @@
+# sender.try_put
+
+`send.try_put(v) -> Bool` adds `v` if the channel has room and gives `true`. When it is full or closed, or its receivers are all gone, it gives `false` at once and `v` is let go. It never waits. Spec [9.4](../../../../docs/spec/09-concurrency.md#94-channels).
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-room-gives-true](basic-room-gives-true.kav) | basic | positive | room, so `true` |
+| n/a | inputs | | takes one value, as `put` does: see [put/inputs.cases.toml](../put/inputs.cases.toml) |
+| [nest-in-a-filter](nest-in-a-filter.kav) | nest | positive | `filter` drops the member whose inbox is full |
+| n/a | chain | | gives a `Bool`, which has no methods to chain |
+| [edges-after-the-receiver-goes](edges-after-the-receiver-goes.kav) | edges | positive | no receiver left, so `false` |
+| [misuse-on-the-receiver](misuse-on-the-receiver.kav) | misuse | negative | the `Receiver` has no `try_put` |
+| [recipes-drop-log-lines-when-full](recipes-drop-log-lines-when-full.kav) | recipes | positive | log lines that don't fit are counted as dropped |
+| n/a | stages | | nothing in it is known while compiling: room depends on the takers, and the turns (9.7) make it the same at every stage |
+
+Already in the conformance tests ([tests/conformance/09-concurrency](../../../conformance/09-concurrency/README.md)): `try-put-never-waits` (full and closed channels), `a-channel-with-no-receivers-takes-nothing`.

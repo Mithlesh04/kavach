@@ -1,0 +1,33 @@
+schema = 1
+item = "std.fs.read_text"
+category = "inputs"
+about = "read_text takes its path as {name}."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.write_text, std.fs.create_dir, std.fs.remove_all"
+needs = "files"
+template = """
+use std.fs
+
+fn note_path(folder: String) -> String {
+    folder + "/note.txt"
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-read-text-inputs"
+    try fs.create_dir(dir)
+    try fs.write_text(dir + "/note.txt", "green tea")
+    {setup}
+    print(try fs.read_text({path}))
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["green tea"]
+columns = ["name", "setup", "path"]
+rows = [
+  ["a literal",           '// the path is written out', '"usage-fs-read-text-inputs/note.txt"'],
+  ["a variable",          'const path = dir + "/note.txt"', 'path'],
+  ["an expression",       '// the path is built in place', 'dir + "/note.txt"'],
+  ["a function's result", '// the path comes from a call', 'note_path(dir)'],
+]

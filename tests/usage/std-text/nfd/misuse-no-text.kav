@@ -1,0 +1,16 @@
+// Item: std.text.nfd
+// Category: misuse
+// About: nfd takes the text to change.
+// Spec: 14.9, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(text.nfd("é"))
+// expect compile error
+
+use std.text
+
+fn main() {
+    print(text.nfd())                      // error: arguments
+}

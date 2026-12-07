@@ -1,0 +1,43 @@
+// Item: agent
+// Category: forms
+// About: Two agents share a model and settings through functions with no parameters, and one changes a setting with `with`.
+// Spec: 8.3, 8.5, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: with
+// expect output: 7
+// expect output: 12
+
+fn quick() -> Model {
+    Model(name: "claude-haiku-5-5")
+}
+
+fn standard() -> AgentSettings {
+    AgentSettings(state: false)
+}
+
+agent Adder {
+    model quick()
+    settings standard()
+    can Ai
+
+    on run(a: Int, b: Int) -> Int {
+        a + b
+    }
+}
+
+agent Multiplier {
+    model quick()
+    settings standard() with { mode: AgentMode.Observe }
+    can Ai
+
+    on run(a: Int, b: Int) -> Int {
+        a * b
+    }
+}
+
+fn main() ! Error {
+    print(try Adder.start().run(3, 4))
+    print(try Multiplier.start().run(3, 4))
+}

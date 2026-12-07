@@ -1,0 +1,25 @@
+// Item: std.math.round
+// Category: mix
+// About: round in a for loop with if: the ratings that round to five stars are counted.
+// Spec: 14.5, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if
+// expect output: 2
+
+use std.math
+
+fn five_stars(ratings: [Float]) -> Int {
+    let count = 0
+    for rating in ratings {
+        if math.round(rating) >= 5.0 {
+            count += 1
+        }
+    }
+    count
+}
+
+fn main() {
+    print(five_stars([4.4, 4.5, 3.49, 4.95]))
+}

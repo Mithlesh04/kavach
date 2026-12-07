@@ -1,0 +1,17 @@
+// Item: union.parse
+// Category: chain
+// About: ?. reads through the optional parse gives, and ?? gives a default.
+// Spec: 2.6, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union.name, operator.optional-chain
+// expect output: Paid
+// expect output: unknown
+
+type Status = Pending | Paid | Refunded
+
+fn main() {
+    print(Status.parse("Paid")?.name() ?? "unknown")
+    print(Status.parse("paid")?.name() ?? "unknown")
+}

@@ -1,0 +1,21 @@
+schema = 1
+item = "bytes.read"
+category = "edges"
+about = "{says}"
+spec = "2.13"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["past-end", "Bytes([1, 2, 3]).read<UInt16>(2)",      "none", "One byte left is no UInt16."],
+  ["negative", "Bytes([1, 2]).read<UInt8>(-1)",         "none", "A negative place gives none."],
+  ["int8",     "Bytes([255]).read<Int8>(0) ?? 0",       "-1",   "255 read as an Int8 is -1."],
+  ["float32",  "Bytes([0, 0, 192, 63]).read<Float32>(0) ?? 0.0", "1.5", "Four bytes read as a Float32."],
+  ["last",     "Bytes([1, 2, 3]).read<UInt8>(2) ?? 0",  "3",    "The last byte is read at its place."],
+]

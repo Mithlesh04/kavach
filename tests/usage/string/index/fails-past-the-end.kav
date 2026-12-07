@@ -1,0 +1,16 @@
+// Item: string.index
+// Category: fails
+// About: An index worked out past the end panics, naming the index and the length.
+// Spec: 2.19, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic: index 4 is out of range: the text has 4 characters
+
+fn at(word: String, i: Int) -> Char {
+    word[i]
+}
+
+fn main() {
+    print(at("chai", 4))
+}

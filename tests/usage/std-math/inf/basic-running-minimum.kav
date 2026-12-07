@@ -1,0 +1,24 @@
+// Item: std.math.inf
+// Category: basic
+// About: A search for the smallest price starts from infinity, which every price is below.
+// Spec: 14.5, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2.25
+
+use std.math
+
+fn cheapest(prices: [Float]) -> Float {
+    let best = math.inf
+    for price in prices {
+        if price < best {
+            best = price
+        }
+    }
+    best
+}
+
+fn main() {
+    print(cheapest([4.5, 2.25, 3.0]))
+}

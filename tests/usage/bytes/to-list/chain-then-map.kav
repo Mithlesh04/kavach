@@ -1,0 +1,13 @@
+// Item: bytes.to_list
+// Category: chain
+// About: map works on the list to_list gives.
+// Spec: 2.13, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [66, 67]
+
+fn main() {
+    print("AB".bytes().to_list().map(b => Int(b) + 1))
+}

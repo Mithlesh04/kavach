@@ -1,0 +1,22 @@
+// Item: std.log.gauge
+// Category: nest
+// About: gauge is called in a helper inside a loop; only the latest value counts.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0.25
+// expect output: 0.5
+
+use std.log
+
+fn report(load: Float) {
+    log.gauge("cpu_load", load)
+    print(load)
+}
+
+fn main() {
+    for load in [0.25, 0.5] {
+        report(load)
+    }
+}

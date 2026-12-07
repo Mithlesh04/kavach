@@ -1,0 +1,18 @@
+// Item: int.clamp
+// Category: inputs
+// About: The ends of clamp come from variables and the value from a call.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 18
+
+fn age_from_form() -> Int {
+    12
+}
+
+fn main() {
+    const youngest = 18
+    const oldest = 99
+    print(age_from_form().clamp(youngest, oldest))
+}

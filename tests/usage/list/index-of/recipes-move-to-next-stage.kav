@@ -1,0 +1,21 @@
+// Item: list.index_of
+// Category: recipes
+// About: A document moves to the stage after its own, and stays at the last one.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.get
+// expect output: review
+// expect output: published
+
+fn next_stage(stage: String) -> String {
+    const stages = ["draft", "review", "published"]
+    const at = stages.index_of(stage) ?? 0
+    stages.get(at + 1) ?? stage
+}
+
+fn main() {
+    print(next_stage("draft"))
+    print(next_stage("published"))
+}

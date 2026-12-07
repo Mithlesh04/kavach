@@ -1,0 +1,19 @@
+// Item: text-builder.clear
+// Category: places
+// About: One builder is cleared and filled again on each round of a loop.
+// Spec: 2.18, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: text-builder.push, text-builder.to_string
+// expect output: row 1
+// expect output: row 2
+
+fn main() {
+    let row = TextBuilder()
+    for n in 1..=2 {
+        row.clear()
+        row.push(`row {n}`)
+        print(row.to_string())
+    }
+}

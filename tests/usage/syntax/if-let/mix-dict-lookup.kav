@@ -1,0 +1,24 @@
+// Item: if let
+// Category: mix
+// About: if let reads a dict entry, which is an optional, and runs only for a key that is there.
+// Spec: 4.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.get
+// expect output: asha is 31
+// expect output: no age for mei
+
+fn show(ages: {String: Int}, name: String) {
+    if let age = ages.get(name) {
+        print(`{name} is {age}`)
+    } else {
+        print(`no age for {name}`)
+    }
+}
+
+fn main() {
+    const ages = {"asha": 31}
+    show(ages, "asha")
+    show(ages, "mei")
+}

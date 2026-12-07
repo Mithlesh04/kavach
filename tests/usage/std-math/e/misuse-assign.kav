@@ -1,0 +1,19 @@
+// Item: std.math.e
+// Category: misuse
+// About: math.e is a constant of the module, so it can't be given a new value.
+// Spec: 14.5, 1.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     let growth = math.e
+//     growth = 3.0
+//     print(growth)
+// expect compile error
+
+use std.math
+
+fn main() {
+    math.e = 3.0       // error: cannot-change
+    print(math.e)
+}

@@ -1,0 +1,25 @@
+// Item: std.reflect.has_member
+// Category: recipes
+// About: A loader checks that a plugin's type has the hooks it needs before it calls them.
+// Spec: 14.32
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: start: true, stop: false
+// expect output: started thumbnails
+
+type Thumbnails {
+    size: Int
+
+    fn start(self) -> String {
+        "started thumbnails"
+    }
+}
+
+fn main() {
+    const plugin = Thumbnails(size: 128)
+    print(`start: {plugin.has_member("start")}, stop: {plugin.has_member("stop")}`)
+    if plugin.size > 0 {
+        print(plugin.start())
+    }
+}

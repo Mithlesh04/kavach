@@ -1,0 +1,15 @@
+// Item: std.time.parse_time
+// Category: chain
+// About: A time read as ISO text is written again on a 12-hour clock.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Time.format
+// expect output: 6:45 PM
+
+use std.time
+
+fn main() ! Error {
+    print((try time.parse_time("18:45")).format("h:mm A"))
+}

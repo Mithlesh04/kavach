@@ -1,0 +1,19 @@
+// Item: std.math.log10
+// Category: inputs
+// About: log10 takes the result of a call: the decibels of a power ratio.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn ratio(power: Float, reference: Float) -> Float {
+    power / reference
+}
+
+fn main() {
+    print((10.0 * math.log10(ratio(500.0, 5.0))).near(20.0))
+}

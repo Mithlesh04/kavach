@@ -1,0 +1,16 @@
+// Item: dict.is_full
+// Category: misuse
+// About: is_full takes no argument: the limit is in the dict's type or value.
+// Spec: 2.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const seats: {String: Int}<max: 2> = {"asha": 1}
+//     print(seats.is_full())
+// expect compile error
+
+fn main() {
+    const seats: {String: Int}<max: 2> = {"asha": 1}
+    print(seats.is_full(2))     // error: arguments
+}

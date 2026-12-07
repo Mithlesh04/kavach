@@ -1,0 +1,22 @@
+// Item: continue
+// Category: forms
+// About: In a while loop, continue goes back to the condition; the count is changed before it.
+// Spec: 4.6, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, let
+// expect output: 1
+// expect output: 3
+// expect output: 5
+
+fn main() {
+    let n = 0
+    while n < 6 {
+        n += 1
+        if n % 2 == 0 {
+            continue
+        }
+        print(n)
+    }
+}

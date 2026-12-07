@@ -1,0 +1,24 @@
+schema = 1
+item = "list.index_of"
+category = "edges"
+about = "index_of on {what} gives {shown}."
+spec = "14.2, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    print(items.index_of({value}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "value", "shown"]
+rows = [
+  ["empty",        "an empty list",                        "[Int]",      "[]",                         "0",                         "none"],
+  ["first",        "a value that repeats from the start",  "[Int]",      "[4, 4, 4]",                  "4",                         "0"],
+  ["chars",        "characters with an accent",            "[Char]",     "['a', 'é']",                 "'é'",                       "1"],
+  ["bools",        "Bools",                                "[Bool]",     "[true, true, false]",        "false",                     "2"],
+  ["int-min",      "the smallest Int",                     "[Int]",      "[0, -9223372036854775808]",  "-9223372036854775808",      "1"],
+  ["unicode",      "text in two scripts",                  "[String]",   '["chai", "नमस्ते"]',          '"नमस्ते"',                   "1"],
+  ["case",         "text that differs only in case",       "[String]",   '["Asha", "asha"]',           '"asha"',                    "1"],
+]

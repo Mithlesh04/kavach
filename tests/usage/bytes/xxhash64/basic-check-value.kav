@@ -1,0 +1,12 @@
+// Item: bytes.xxhash64
+// Category: basic
+// About: xxhash64 gives the XXH64 hash of the bytes, a UInt64.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 10139926970967174787
+
+fn main() {
+    print("123456789".bytes().xxhash64())
+}

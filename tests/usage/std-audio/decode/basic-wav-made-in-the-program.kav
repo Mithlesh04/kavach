@@ -1,0 +1,23 @@
+// Item: std.audio.decode
+// Category: basic
+// About: The bytes of a WAV file the program writes itself, 16-bit and mono at 8,000 frames a second, decode to a sound of 4 frames.
+// Spec: 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes
+// expect output: 8000 1 4
+
+use std.audio
+
+fn main() ! AudioError {
+    const header: [UInt8] = [
+        82, 73, 70, 70, 44, 0, 0, 0, 87, 65, 86, 69,          // "RIFF", 44 more bytes, "WAVE"
+        102, 109, 116, 32, 16, 0, 0, 0, 1, 0, 1, 0,           // "fmt ", 16 bytes: whole numbers, 1 channel
+        64, 31, 0, 0, 128, 62, 0, 0, 2, 0, 16, 0,             // 8,000 frames a second, 16,000 bytes, 2 a frame, 16 bits
+        100, 97, 116, 97, 8, 0, 0, 0,                         // "data", 8 bytes
+    ]
+    const samples: [UInt8] = [0, 0, 0, 64, 0, 192, 0, 0]
+    const tone = try audio.decode(Bytes(header + samples))
+    print(`{tone.rate} {tone.channels} {tone.frames}`)
+}

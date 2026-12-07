@@ -1,0 +1,20 @@
+// Item: char.is_letter
+// Category: recipes
+// About: File a name under its first letter, skipping marks before it, or under # when it has none.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, list.find, string.upper
+// expect output: A
+// expect output: #
+
+fn shelf_of(name: String) -> String {
+    const first = name.chars().find(c => c.is_letter()) ?? '#'
+    `{first}`.upper()
+}
+
+fn main() {
+    print(shelf_of("'asha'"))
+    print(shelf_of("42"))
+}

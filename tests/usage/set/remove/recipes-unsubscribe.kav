@@ -1,0 +1,17 @@
+// Item: set.remove
+// Category: recipes
+// About: Addresses that unsubscribe are removed; one never subscribed changes nothing.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: Set.of("asha@x.in", "mei@x.in")
+
+fn main() {
+    let subscribers = Set.of("asha@x.in", "ravi@x.in", "mei@x.in")
+    for email in ["ravi@x.in", "zoe@x.in"] {
+        subscribers.remove(email)
+    }
+    print(subscribers)
+}

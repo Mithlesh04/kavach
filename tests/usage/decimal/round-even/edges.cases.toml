@@ -1,0 +1,27 @@
+schema = 1
+item = "decimal.round_even"
+category = "edges"
+about = "{value} rounded to {places} places, a half to the even digit, is {shown}."
+spec = "14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn cut(amount: Decimal, places: Int) -> Decimal {
+    amount.round_even(places)
+}
+
+fn main() {
+    print(cut({value}, {places}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "value", "places", "shown"]
+rows = [
+  ["odd-half-up",          "3.5",      "0",  "4"],
+  ["negative-odd-half",    "-3.5",     "0",  "-4"],
+  ["tie-with-zeros-after", "0.0150",   "2",  "0.02"],
+  ["just-below-half",      "2.4999",   "0",  "2"],
+  ["just-above-half",      "2.5001",   "0",  "3"],
+  ["one-place",            "7.45",     "1",  "7.4"],
+  ["fewer-places-kept",    "1.5",      "4",  "1.5"],
+]

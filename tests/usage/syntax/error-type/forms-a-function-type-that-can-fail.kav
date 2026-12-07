@@ -1,0 +1,25 @@
+// Item: error-type
+// Category: forms
+// About: A function type can say what its functions fail with, and calling such a value is a call that can fail.
+// Spec: 3.4, 5.1, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: function-values, fail, catch
+// expect output: 31
+// expect output: -1
+
+type AgeError = TooLarge(value: Int)
+
+fn check_age(age: Int) -> Int ! AgeError {
+    if age > 150 {
+        fail AgeError.TooLarge(value: age)
+    }
+    age
+}
+
+fn main() {
+    const checker: fn(Int) -> Int ! AgeError = check_age
+    print(checker(31) catch -1)
+    print(checker(200) catch -1)
+}

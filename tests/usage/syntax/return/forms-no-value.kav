@@ -1,0 +1,21 @@
+// Item: return
+// Category: forms
+// About: In a function with no ->, a bare return leaves it with nothing.
+// Spec: 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, if, string.is_empty
+// expect output: hello Asha
+
+fn greet(name: String) {
+    if name.is_empty() {
+        return
+    }
+    print(`hello {name}`)
+}
+
+fn main() {
+    greet("")
+    greet("Asha")
+}

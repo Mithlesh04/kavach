@@ -1,0 +1,19 @@
+// Item: kavach-cli.fmt
+// Category: stages
+// About: kavach fmt never renames: a name in the wrong style keeps its spelling, which kavach check refuses and kavach fix renames.
+// Spec: 12.7, 1.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: names
+// Stages: fmt
+// Fix:
+//     fn main() {
+//         const totalPrice = 138
+//         print(totalPrice)
+//     }
+
+fn main() {
+const totalPrice = 138
+print(totalPrice)
+}

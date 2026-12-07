@@ -1,0 +1,29 @@
+schema = 1
+item = "record"
+category = "ops"
+about = "Records compare field by field: {left} {op} {right} is {result}."
+spec = "1.8, 2.4"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Point {
+    x: Int
+    y: Int = 0
+    tags: [String] = []
+}
+
+fn main() {
+    print({left} {op} {right})
+}
+'''
+expect_output = ["{result}"]
+columns = ["name", "left", "op", "right", "result"]
+rows = [
+  ["equal-fields",            "Point(x: 1, y: 2)",              "==", "Point(x: 1, y: 2)",              "true"],
+  ["one-field-differs",       "Point(x: 1, y: 2)",              "==", "Point(x: 1, y: 3)",              "false"],
+  ["not-equal",               "Point(x: 1, y: 2)",              "!=", "Point(x: 1, y: 3)",              "true"],
+  ["default-same-as-written", "Point(x: 1)",                    "==", "Point(x: 1, y: 0, tags: [])",    "true"],
+  ["list-field-deep",         "Point(x: 1, tags: [\"a\"])",     "==", "Point(x: 1, tags: [\"a\"])",     "true"],
+  ["list-field-order",        "Point(x: 1, tags: [\"a\", \"b\"])", "==", "Point(x: 1, tags: [\"b\", \"a\"])", "false"],
+  ["in-lists",                "[Point(x: 1)]",                  "==", "[Point(x: 1)]",                  "true"],
+]

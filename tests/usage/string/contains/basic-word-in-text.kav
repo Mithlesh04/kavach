@@ -1,0 +1,12 @@
+// Item: string.contains
+// Category: basic
+// About: contains tells whether a part is in the text.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    print("masala chai".contains("chai"))
+}

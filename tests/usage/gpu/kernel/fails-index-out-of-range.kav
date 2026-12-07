@@ -1,0 +1,23 @@
+// Item: gpu kernel fn
+// Category: fails
+// About: An index past the end of a list in a kernel panics, as it would on the CPU.
+// Spec: 15.7, 15.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.run, inout
+// Known-bug: not built (spec 15.7)
+// Needs: gpu
+// expect panic
+
+use std.gpu
+
+gpu kernel fn shift(i: Int32, inout xs: [Int32]) {
+    xs[i] = xs[i + 1]
+}
+
+fn main() {
+    let xs: [Int32] = [1, 2, 3]
+    gpu.run(shift, xs.len(), xs)
+    print(xs)
+}

@@ -1,0 +1,21 @@
+// Item: std.crypto.decrypt
+// Category: fails
+// About: Sealed data with a byte added was changed, so decrypt fails with Tampered.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.aes_key, std.crypto.encrypt
+// expect output: tampered
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.aes_key()
+    const sealed = try crypto.encrypt(key, "card 4242".bytes())
+    const opened = crypto.decrypt(key, sealed + Bytes([0])) catch e => match e {
+        CryptoError.Tampered => "tampered".bytes(),
+        CryptoError.BadKey(_) => "bad key".bytes(),
+    }
+    print(opened.text() ?? "")
+}

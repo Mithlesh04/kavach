@@ -1,0 +1,21 @@
+schema = 1
+item = "string.index_of"
+category = "edges"
+about = "{says}"
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["missing",    '"chai".index_of("x")',       "none", "A part that isn't there gives none."],
+  ["first-many", '"banana".index_of("a")',     "1",    "Of several matches, the first one's position."],
+  ["whole",      '"chai".index_of("chai")',    "0",    "The whole text is at 0."],
+  ["devanagari", '"नमस्ते".index_of("स")',     "2",    "Positions count characters, not bytes."],
+  ["after-emoji", '"😀a".index_of("a")',        "1",    "An emoji counts as one position."],
+]

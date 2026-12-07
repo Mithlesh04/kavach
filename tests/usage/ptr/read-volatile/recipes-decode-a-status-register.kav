@@ -1,0 +1,39 @@
+// Item: ptr.read_volatile
+// Category: recipes
+// About: A device's status register is read once with read_volatile, and its ready and error bits are turned into a word.
+// Spec: 6.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, fn, if, operator.bits
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "device"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: busy
+// expect output: ready
+// expect output: error
+
+fn state(status: Ptr<UInt32>) -> String {
+    const bits = unsafe { status.read_volatile() }
+    if (bits & 0x01) != 0 {
+        "error"
+    } else if (bits & 0x80) != 0 {
+        "ready"
+    } else {
+        "busy"
+    }
+}
+
+fn main() {
+    const status: Ptr<UInt32> = unsafe { alloc(1) }
+    print(state(status))
+    unsafe { status.write(0, 0x80) }
+    print(state(status))
+    unsafe { status.write(0, 0x81) }
+    print(state(status))
+    unsafe { free(status) }
+}

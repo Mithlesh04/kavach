@@ -1,0 +1,13 @@
+// Item: list.count
+// Category: basic
+// About: count gives how many items the test is true for.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+
+fn main() {
+    const scores = [72, 35, 90, 41]
+    print(scores.count(s => s >= 40))
+}

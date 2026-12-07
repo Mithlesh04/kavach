@@ -1,0 +1,21 @@
+// Item: std.process.run
+// Category: stages
+// About: Process has no fake yet, so kavach test makes no generated cases for a function that uses it: its ensure, which no result meets, is never tried, and the run passes.
+// Spec: 14.23, 11.2, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ensure
+// Needs: process
+// Stages: test
+// expect test pass
+
+use std.process
+
+// No count of characters is below 0: a generated case would fail here.
+fn tries(word: String) -> Int uses Process("kavach-usage-no-such-tool")
+    ensure result < 0
+{
+    const _done = process.run("kavach-usage-no-such-tool", [word]) catch _ => return word.len()
+    word.len()
+}

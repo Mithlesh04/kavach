@@ -1,0 +1,19 @@
+// Item: list.all
+// Category: chain
+// About: all follows filter in a chain: every big order is paid.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, record
+// expect output: true
+
+type Order {
+    total: Int
+    paid: Bool
+}
+
+fn main() {
+    const orders = [Order(total: 900, paid: true), Order(total: 50, paid: false)]
+    print(orders.filter(o => o.total > 100).all(.paid))
+}

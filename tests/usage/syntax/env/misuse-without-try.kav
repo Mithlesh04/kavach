@@ -1,0 +1,20 @@
+// Item: env
+// Category: misuse
+// About: env can fail, so a call to it without try, catch or match is refused.
+// Spec: 10.13, 5.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: reveal
+// Env: SHOP_PORT=8080
+// Fix:
+//     fn main() ! Error uses Env, Console {
+//         const port = try env("SHOP_PORT")
+//         print(reveal(port))
+//     }
+// expect compile error
+
+fn main() ! Error uses Env, Console {
+    const port = env("SHOP_PORT")       // error: can-fail
+    print(reveal(port))
+}

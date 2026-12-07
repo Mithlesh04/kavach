@@ -1,0 +1,36 @@
+// Item: fail
+// Category: mix
+// About: Errors from fail are handled one by one with a match on ok and each err variant.
+// Spec: 5.1, 5.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, for, catch
+// expect output: Age is 42
+// expect output: Please enter an age
+// expect output: 'abc' is not a number
+// expect output: 200 is too large
+
+type AgeError = Empty | NotANumber(text: String) | TooLarge(value: Int)
+
+fn parse_age(text: String) -> Int ! AgeError {
+    if text.is_empty() {
+        fail AgeError.Empty
+    }
+    const n = Int(text) catch _ => fail AgeError.NotANumber(text: text)
+    if n > 150 {
+        fail AgeError.TooLarge(value: n)
+    }
+    n
+}
+
+fn main() {
+    for input in ["42", "", "abc", "200"] {
+        match parse_age(input) {
+            ok(age) => print(`Age is {age}`)
+            err(AgeError.Empty) => print("Please enter an age")
+            err(AgeError.NotANumber(text)) => print(`'{text}' is not a number`)
+            err(AgeError.TooLarge(value)) => print(`{value} is too large`)
+        }
+    }
+}

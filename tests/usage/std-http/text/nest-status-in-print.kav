@@ -1,0 +1,14 @@
+// Item: std.http.text
+// Category: nest
+// About: http.text is called inside a comparison, its status read in place.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.http
+
+fn main() {
+    print(http.text(404, "no page").status >= 400)
+}

@@ -1,0 +1,23 @@
+// Item: debug
+// Category: recipes
+// About: A discount is worked out with debug lines that show each step while developing, and only the final price is printed.
+// Spec: 1.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, if
+// expect output: 1800
+// expect output: 450
+
+fn final_price(paise: Int, count: Int) -> Int {
+    const full = paise * count
+    debug("full", full)
+    const percent = if count >= 3 { 10 } else { 0 }
+    debug("discount percent", percent)
+    full - full * percent / 100
+}
+
+fn main() {
+    print(final_price(500, 4))
+    print(final_price(450, 1))
+}

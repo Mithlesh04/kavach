@@ -1,0 +1,28 @@
+// Item: std.process.start
+// Category: nest
+// About: child.next() is used inside a loop's ?? to count the lines a program prints until it ends.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.Child.next, std.fs.create_dir, std.fs.write_text, std.fs.remove_all
+// Needs: process, files
+// expect output: 2
+
+use std.fs
+use std.process
+
+fn main() ! Error uses Fs, Process, Console {
+    const dir = "usage-proc-start-count"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/a.txt`, "a")
+    try fs.write_text(`{dir}/b.txt`, "b")
+    const child = try process.start("git", ["hash-object", `{dir}/a.txt`, `{dir}/b.txt`])
+    let lines = 0
+    while true {
+        const _line = child.next() ?? break
+        lines += 1
+    }
+    print(lines)
+    try fs.remove_all(dir)
+}

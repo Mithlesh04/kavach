@@ -1,0 +1,17 @@
+// Item: operator.power
+// Category: stages
+// About: A run with 4 digits prints the PIN count, but kavach test also tries a negative and a huge digit count, for which a whole-number power panics.
+// Spec: 1.8, 5.6, 11.2, 11.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 10000
+// expect test fail
+
+fn pin_count(digits: Int) -> Int {
+    10 ** digits
+}
+
+fn main() {
+    print(pin_count(4))
+}

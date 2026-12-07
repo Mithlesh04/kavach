@@ -1,0 +1,19 @@
+// Item: std.font.shape
+// Category: misuse
+// About: The size is a `Float` of pixels to the em; an `Int` variable must be converted.
+// Spec: 14.31
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     sans.shape(text, Float(size)).width
+// expect compile error
+
+use std.font
+
+fn width_of(sans: Font, text: String, size: Int) -> Float {
+    sans.shape(text, size).width        // error: type-mismatch
+}
+
+fn main() {
+}

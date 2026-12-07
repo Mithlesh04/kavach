@@ -1,0 +1,14 @@
+// Item: string.lower
+// Category: misuse
+// About: lower takes no argument.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print("CHAI".lower())
+// expect compile error
+
+fn main() {
+    print("CHAI".lower(true))          // error: arguments
+}

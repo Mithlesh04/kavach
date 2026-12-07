@@ -1,0 +1,18 @@
+// Item: std.window.title
+// Category: basic
+// About: `title()` gives the title `set_title` last gave the window, or the one it opened with.
+// Spec: 14.22, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.set_title
+// expect test pass
+
+use std.window
+
+test "the title follows set_title" uses Window with Window = fake {
+    const win = try window.open("Editor", 800, 600)
+    assert win.title() == "Editor"
+    win.set_title("notes.txt - Editor")
+    assert win.title() == "notes.txt - Editor"
+}

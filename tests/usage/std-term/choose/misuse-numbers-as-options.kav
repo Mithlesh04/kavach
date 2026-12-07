@@ -1,0 +1,17 @@
+// Item: std.term.choose
+// Category: misuse
+// About: The options of term.choose are text, so numbers must be written as text.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const size = term.choose("Cup size?", ["250", "350", "500"]) ?? 0
+// expect compile error
+
+use std.term
+
+fn main() {
+    const size = term.choose("Cup size?", [250, 350, 500]) ?? 0       // error: type-mismatch
+    print(size)
+}

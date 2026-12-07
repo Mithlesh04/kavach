@@ -1,0 +1,32 @@
+// Item: std.window.present
+// Category: chain
+// About: Pixels made in a loop, four numbers each, are shown at the window's size.
+// Spec: 14.22.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, for, list.push, std.window.size
+// expect test pass
+
+use std.window
+
+fn gradient(width: Int, height: Int) -> [UInt8] {
+    let pixels: [UInt8] = []
+    for y in 0..height {
+        for x in 0..width {
+            pixels.push(UInt8(x * 255 / (width - 1)))
+            pixels.push(UInt8(y * 255 / (height - 1)))
+            pixels.push(UInt8(64))
+            pixels.push(UInt8(255))
+        }
+    }
+    pixels
+}
+
+test "a gradient fills the window" uses Window with Window = fake {
+    const win = try window.open("Gradient", 32, 16)
+    const s = win.size()
+    const pixels = gradient(s.width, s.height)
+    assert pixels.len() == 32 * 16 * 4
+    try win.present(pixels, s.width, s.height)
+}

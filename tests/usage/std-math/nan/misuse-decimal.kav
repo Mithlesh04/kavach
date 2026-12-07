@@ -1,0 +1,17 @@
+// Item: std.math.nan
+// Category: misuse
+// About: math.nan is a Float, and a Decimal has no NaN, so it can't be a Decimal.
+// Spec: 14.5, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const gap: Float = math.nan
+// expect compile error
+
+use std.math
+
+fn main() {
+    const gap: Decimal = math.nan       // error: type-mismatch
+    print(gap)
+}

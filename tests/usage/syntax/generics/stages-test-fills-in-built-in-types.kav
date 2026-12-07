@@ -1,0 +1,23 @@
+// Item: generics
+// Category: stages
+// About: A generic function is right for main's one-item list, and kavach test, filling T with Int and String, finds the list where it gives the first item instead of the last.
+// Spec: 2.9, 11.2, 11.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ensure, list
+// expect output: tea
+// expect test fail
+
+fn last_or<T: Comparable>(items: [T], fallback: T) -> T
+    ensure items.is_empty() or result == items[items.len() - 1]
+{
+    if items.is_empty() {
+        return fallback
+    }
+    items[0]
+}
+
+fn main() {
+    print(last_or(["tea"], "water"))
+}

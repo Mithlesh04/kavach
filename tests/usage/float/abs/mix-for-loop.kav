@@ -1,0 +1,18 @@
+// Item: float.abs
+// Category: mix
+// About: A for loop adds up how far each move went, whatever its direction.
+// Spec: 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 4.5
+
+fn main() {
+    const moves = [-1.5, 2.5, -0.5]
+    let travelled = 0.0
+    for m in moves {
+        travelled += m.abs()
+    }
+    print(travelled)
+}

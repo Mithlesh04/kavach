@@ -1,0 +1,19 @@
+// Item: std.test.assert_all_close
+// Category: recipes
+// About: A test checks prices with 18% tax added against the prices printed on a menu, as close floats.
+// Spec: 14.7, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, list.map
+// expect test pass
+
+use std.test
+
+fn with_tax(prices: [Float], rate: Float) -> [Float] {
+    prices.map(p => p * (1.0 + rate))
+}
+
+test "eighteen percent on three prices" {
+    try test.assert_all_close(with_tax([10.0, 25.5, 99.99], 0.18), [11.8, 30.09, 117.9882])
+}

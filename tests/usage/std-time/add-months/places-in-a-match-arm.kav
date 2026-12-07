@@ -1,0 +1,28 @@
+// Item: std.time.Date.add_months
+// Category: places
+// About: add_months gives the value of a match arm, chosen by a plan's name.
+// Spec: 14.4, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect output: monthly 2026-12-04
+// expect output: yearly 2027-11-04
+// expect output: trial 2026-11-04
+
+use std.time
+
+fn renewal(plan: String, start: time.Date) -> time.Date {
+    match plan {
+        "monthly" => start.add_months(1)
+        "yearly" => start.add_months(12)
+        _ => start
+    }
+}
+
+fn main() {
+    const start = time.Date(year: 2026, month: 11, day: 4)
+    for plan in ["monthly", "yearly", "trial"] {
+        print(`{plan} {renewal(plan, start).iso()}`)
+    }
+}

@@ -1,0 +1,33 @@
+schema = 1
+item = "int"
+category = "convert"
+about = "Under catch, converting {past} into {type} fails with a SizeError, whose text names both."
+spec = "2.1, 2.9, 5.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn narrow(value: Int) -> {type} ! SizeError {
+    try {type}(value)
+}
+
+fn main() {
+    const result = narrow({past}) catch e => {
+        print(e)
+        {fallback}
+    }
+    print(result)
+}
+'''
+expect_output = ["{past} doesn't fit in {type}", "{fallback}"]
+columns = ["case", "type", "past", "fallback"]
+rows = [
+  ["Int8",          "Int8",               "300",          "0"],
+  ["Int16",         "Int16",              "-40000",       "0"],
+  ["Int32",         "Int32",              "3000000000",   "0"],
+  ["UInt8",         "UInt8",              "-1",           "0"],
+  ["UInt16",        "UInt16",             "70000",        "0"],
+  ["UInt32",        "UInt32",             "-5",           "0"],
+  ["UInt64",        "UInt64",             "-1",           "0"],
+  ["Int-bits-24",   "Int<bits: 24>",      "8388608",      "0"],
+  ["range",         "Int<range: 1..=6>",  "9",            "1"],
+]

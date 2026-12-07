@@ -1,0 +1,16 @@
+// Item: list.unique
+// Category: misuse
+// About: unique takes no key; the first item with each key is unique_by.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const words = ["ab", "c", "de"]
+//     print(words.unique_by(w => w.len()))
+// expect compile error
+
+fn main() {
+    const words = ["ab", "c", "de"]
+    print(words.unique(w => w.len()))   // error: arguments
+}

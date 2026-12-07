@@ -1,0 +1,23 @@
+// Item: json.bigint
+// Category: recipes
+// About: Post ids sent as text, as JavaScript-safe APIs send them, are read to find the newest.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse, json.list, for, if
+// expect output: since_id=99050118621198921729
+
+use std.json
+
+fn main() ! JsonError {
+    const feed = try json.parse(`[\{"id_str": "99050118621198921728"}, \{"id_str": "99050118621198921729"}, \{"id_str": "1"}]`)
+    let newest: BigInt = 0
+    for post in feed.list() ?? [] {
+        const id = post["id_str"].bigint() ?? 0
+        if id > newest {
+            newest = id
+        }
+    }
+    print(`since_id={newest}`)
+}

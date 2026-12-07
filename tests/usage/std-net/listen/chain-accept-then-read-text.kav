@@ -1,0 +1,30 @@
+// Item: std.net.listen
+// Category: chain
+// About: A listener accepts a connection, and what the client sent is read, turned into text and changed in one chain.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.connect, std.net.Listener.accept, std.net.Connection.read, std.net.Connection.write, string.upper
+// Needs: net
+// expect output: ORDER 7
+
+use std.net
+
+fn send_order(address: String) ! NetError uses Net {
+    const conn = try net.connect(address)
+    try conn.write("order 7".bytes())
+    conn.close()
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const client = spawn send_order(listener.address())
+    const conn = try listener.accept()
+    let all = Bytes([])
+    while true {
+        all = all + ((try conn.read().timeout(5.seconds)) ?? break)
+    }
+    print((all.text() ?? "?").upper())
+    try client.wait()
+}

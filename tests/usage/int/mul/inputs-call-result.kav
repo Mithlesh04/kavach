@@ -1,0 +1,17 @@
+// Item: int.mul
+// Category: inputs
+// About: mul takes a function's result as its argument.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4096
+
+fn page_count() -> UInt32 {
+    8
+}
+
+fn main() {
+    const page_size: UInt32 = 512
+    print(page_size.mul(page_count()))
+}

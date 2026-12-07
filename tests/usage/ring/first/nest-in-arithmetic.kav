@@ -1,0 +1,13 @@
+// Item: ring.first
+// Category: nest
+// About: first and last, each with ??, inside arithmetic give the change over the window.
+// Spec: 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 15
+
+fn main() {
+    const prices = Ring<Int, max: 3>([90, 100, 110, 115])
+    print((prices.last() ?? 0) - (prices.first() ?? 0))
+}

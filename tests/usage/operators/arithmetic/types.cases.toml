@@ -1,0 +1,42 @@
+schema = 1
+item = "operator.arithmetic"
+category = "types"
+about = "On two {type} values, `{a} {op} {b}` is {out}."
+spec = "1.8, 2.1, 2.2"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    const left: {type} = {a}
+    const right: {type} = {b}
+    print(left {op} right)
+}
+"""
+expect_output = ["{out}"]
+columns = ["case", "type", "a", "op", "b", "out"]
+rows = [
+  ["Int-add",       "Int",               "7",                               "+", "5",                   "12"],
+  ["Int-sub",       "Int",               "7",                               "-", "12",                  "-5"],
+  ["Int-mul",       "Int",               "7",                               "*", "-3",                  "-21"],
+  ["Int-div",       "Int",               "-7",                              "/", "2",                   "-3"],
+  ["Int-rem",       "Int",               "-7",                              "%", "3",                   "-1"],
+  ["Int8-add",      "Int8",              "100",                             "+", "27",                  "127"],
+  ["Int16-mul",     "Int16",             "300",                             "*", "-100",                "-30000"],
+  ["Int32-div",     "Int32",             "2147483647",                      "/", "2",                   "1073741823"],
+  ["UInt8-sub",     "UInt8",             "200",                             "-", "200",                 "0"],
+  ["UInt16-rem",    "UInt16",            "65535",                           "%", "256",                 "255"],
+  ["UInt32-add",    "UInt32",            "4000000000",                      "+", "294967295",           "4294967295"],
+  ["UInt64-add",    "UInt64",            "18000000000000000000",            "+", "446744073709551615",  "18446744073709551615"],
+  ["bits12-sub",    "Int<bits: 12>",     "-2000",                           "-", "48",                  "-2048"],
+  ["ubits12-mul",   "UInt<bits: 12>",    "1365",                            "*", "3",                   "4095"],
+  ["range-add",     "Int<range: 1..=6>", "2",                               "+", "4",                   "6"],
+  ["Float-add",     "Float",             "2.5",                             "+", "0.25",                "2.75"],
+  ["Float-div",     "Float",             "7.0",                             "/", "2.0",                 "3.5"],
+  ["Float32-mul",   "Float32",           "1.5",                             "*", "4.0",                 "6.0"],
+  ["Decimal-add",   "Decimal",           "19.99",                           "+", "0.25",                "20.24"],
+  ["Decimal-sub",   "Decimal",           "19.99",                           "-", "0.75",                "19.24"],
+  ["BigInt-mul",    "BigInt",            "123456789012345678901234567890",  "*", "10",                  "1234567890123456789012345678900"],
+  ["BigInt-sub",    "BigInt",            "123456789012345678901234567890",  "-", "-1",                  "123456789012345678901234567891"],
+  ["String-add",    "String",            '"tea"',                           "+", '" time"',             "tea time"],
+  ["list-add",      "[Int]",             "[1]",                             "+", "[2, 3]",              "[1, 2, 3]"],
+]

@@ -1,0 +1,33 @@
+schema = 1
+item = "std.compress.decode"
+category = "fails"
+about = "Data encoded as {from} isn't in {to}, so decoding it as {to} fails with Corrupt."
+spec = "14.21"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.compress
+
+fn main() {
+    const packed = compress.encode("hello ".repeat(20).bytes(), Format.{from})
+    const back = compress.decode(packed, Format.{to}) catch e => match e {
+        CompressError.TooLarge(_) => {
+            print("too large")
+            return
+        },
+        CompressError.Corrupt(_) => {
+            print("corrupt")
+            return
+        },
+    }
+    print(back.len())
+}
+"""
+expect_output = ["corrupt"]
+columns = ["name", "from", "to"]
+rows = [
+  ["gzip-read-as-zstd", "Gzip", "Zstd"],
+  ["zstd-read-as-gzip", "Zstd", "Gzip"],
+  ["gzip-read-as-lz4", "Gzip", "Lz4"],
+  ["lz4-read-as-zstd", "Lz4", "Zstd"],
+]

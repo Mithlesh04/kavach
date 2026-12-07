@@ -1,0 +1,31 @@
+schema = 1
+item = "std.http.request"
+category = "fails"
+about = "http.request with {why} fails with BadMessage before anything is sent."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.http
+
+fn main() uses Net, Console {
+    const headers = [Header(name: "{name}", value: "1")]
+    match http.request("{method}", "http://localhost/", headers: headers) {
+        ok(r) => print(r.status),
+        err(e) => match e {
+            HttpError.BadMessage(_) => print("BadMessage"),
+            _ => print(e),
+        },
+    }
+}
+"""
+expect_output = ["BadMessage"]
+columns = ["why", "method", "name"]
+rows = [
+  ["a-space-in-the-method",   "GE T",  "x-id"],
+  ["an-empty-method",         "",      "x-id"],
+  ["a-bracket-in-the-method", "GET(",  "x-id"],
+  ["a-space-in-a-name",       "GET",   "x id"],
+  ["a-colon-in-a-name",       "GET",   "x:id"],
+  ["an-empty-name",           "GET",   ""],
+]

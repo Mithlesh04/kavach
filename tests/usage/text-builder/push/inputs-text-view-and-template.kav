@@ -1,0 +1,20 @@
+// Item: text-builder.push
+// Category: inputs
+// About: push takes a String from a variable, a StrView and a template.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, text-builder.to_string
+// expect output: Asha Rao, 4
+
+fn main() {
+    const name = "Asha"
+    const raw = "  Rao  "
+    let out = TextBuilder()
+    out.push(name)
+    out.push(" ")
+    out.push(raw.view().trim())
+    out.push(`, {name.len()}`)
+    print(out.to_string())
+}

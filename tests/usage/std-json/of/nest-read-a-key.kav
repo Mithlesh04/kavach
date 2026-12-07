@@ -1,0 +1,20 @@
+// Item: std.json.of
+// Category: nest
+// About: A key of the Json that json.of gives is read in the same expression.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.index, json.text
+// expect output: Asha
+
+use std.json
+
+type User {
+    name: String
+    age: Int
+}
+
+fn main() {
+    print(json.of(User(name: "Asha", age: 31))["name"].text() ?? "?")
+}

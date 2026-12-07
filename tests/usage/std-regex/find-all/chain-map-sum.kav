@@ -1,0 +1,16 @@
+// Item: std.regex.Regex.find_all
+// Category: chain
+// About: The matches find_all gives are read as numbers and added.
+// Spec: 14.8, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.sum
+// expect output: 60
+
+use std.regex
+
+fn main() ! Error {
+    const number = try regex.new("\d+")
+    print(number.find_all("10 + 20 + 30").map(s => Int(s) catch 0).sum(n => n))
+}

@@ -1,0 +1,16 @@
+// Item: std.term.dim
+// Category: nest
+// About: term.dim can be called in a lambda that map runs for each step.
+// Spec: 14.13, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.join
+// expect output: fetch > build > test
+
+use std.term
+
+fn main() {
+    const steps = ["fetch", "build", "test"]
+    print(steps.map(s => term.dim(s)).join(" > "))
+}

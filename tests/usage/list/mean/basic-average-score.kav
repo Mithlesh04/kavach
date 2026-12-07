@@ -1,0 +1,13 @@
+// Item: list.mean
+// Category: basic
+// About: mean gives the average of the lambda's values, as a Float, or none for an empty list.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 90.0
+
+fn main() {
+    const scores = [80, 90, 100]
+    print(scores.mean(s => s) ?? 0.0)
+}

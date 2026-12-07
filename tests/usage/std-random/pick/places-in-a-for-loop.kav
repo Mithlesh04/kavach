@@ -1,0 +1,20 @@
+// Item: std.random.pick
+// Category: places
+// About: random.pick runs once for each table in a for loop, each pick from the menu.
+// Spec: 14.15, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: true
+
+use std.random
+
+fn main() {
+    const menu = ["dal", "rice", "roti"]
+    let all_on_menu = true
+    for _ in 0..4 {
+        all_on_menu = all_on_menu and menu.contains(random.pick(menu) ?? "")
+    }
+    print(all_on_menu)
+}

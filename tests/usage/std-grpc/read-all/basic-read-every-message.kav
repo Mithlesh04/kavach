@@ -1,0 +1,21 @@
+// Item: std.grpc.read_all
+// Category: basic
+// About: grpc.read_all decodes every message the client sent on a call, in order.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.encode, list.map
+// expect output: [5, 6, 7]
+
+use std.grpc
+
+type Item {
+    qty: Int
+}
+
+fn main() ! GrpcError {
+    const all = [grpc.encode(Item(qty: 5)), grpc.encode(Item(qty: 6)), grpc.encode(Item(qty: 7))]
+    const call = GrpcCall(method: "/shop.Cart/AddUp", message: all[0], messages: all)
+    print((try grpc.read_all<Item>(call)).map(i => i.qty))
+}

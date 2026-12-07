@@ -1,0 +1,23 @@
+schema = 1
+item = "std.json.encode_texts"
+category = "edges"
+about = "encode_texts of {name}, not a record, gives one text, its own: {shown}."
+spec = "2.12, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.json
+
+fn main() {
+    print(json.encode_texts({value}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "value", "shown"]
+rows = [
+  ['an-int',        '42',          '["42"]'],
+  ['text',          '"tea"',       '["tea"]'],
+  ['unicode-text',  '"चाय"',       '["चाय"]'],
+  ['a-list',        '[1, 2]',      '["[1, 2]"]'],
+  ['a-float',       '0.5',         '["0.5"]'],
+]

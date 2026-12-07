@@ -1,0 +1,25 @@
+schema = 1
+item = "dict"
+category = "declare"
+about = "A dict declared with {bind} and the type written as `{annot}` holds its keys."
+spec = "2.2, 1.4, 2.10"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    {bind} ages{annot} = {{"asha": 31, "ravi": 27}}
+    print(ages)
+}}
+'''
+expect_output = ['{{"asha": 31, "ravi": 27}}']
+columns = ["id", "bind", "annot"]
+rows = [
+  ["const-inferred",       "const", ""],
+  ["let-inferred",         "let",   ""],
+  ["const-braces",         "const", ': {String: Int}'],
+  ["let-dict-name",        "let",   ": Dict<String, Int>"],
+  ["const-max-braces",     "const", ': {String: Int}<max: 2>'],
+  ["let-max-dict-name",    "let",   ": Dict<String, Int, max: 4>"],
+  ["const-max-no-types",   "const", ": Dict<max: 2>"],
+  ["let-optional-values",  "let",   ': {String: Int?}'],
+]

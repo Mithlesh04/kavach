@@ -1,0 +1,20 @@
+// Item: std.cli.exit
+// Category: basic
+// About: cli.exit ends the program at once with the code given, so nothing after it runs.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: nothing to do
+// expect exit: 0
+
+use std.cli
+
+fn main() {
+    const orders: [Int] = []
+    if orders.is_empty() {
+        print("nothing to do")
+        cli.exit(0)
+    }
+    print("working")
+}

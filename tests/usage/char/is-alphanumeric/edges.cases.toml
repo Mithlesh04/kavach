@@ -1,0 +1,21 @@
+schema = 1
+item = "char.is_alphanumeric"
+category = "edges"
+about = "{says}"
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["digit",         "'7'.is_alphanumeric()", "true",  "A digit from 0 to 9 counts."],
+  ["accent",        "'é'.is_alphanumeric()", "true",  "An accented letter counts."],
+  ["arabic-indic",  "'٣'.is_alphanumeric()", "false", "An Arabic-Indic three is no letter, and digits are only 0 to 9."],
+  ["dot",           "'.'.is_alphanumeric()", "false", "A mark doesn't count."],
+  ["space",         "' '.is_alphanumeric()", "false", "A space doesn't count."],
+]

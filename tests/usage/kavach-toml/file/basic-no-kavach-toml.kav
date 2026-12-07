@@ -1,0 +1,16 @@
+// Item: kavach-toml
+// Category: basic
+// About: A file run with no kavach.toml gets every default, so a pub function prints without writing `uses`.
+// Spec: 10.9, 10.11, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: no project, defaults only
+
+pub fn announce(text: String) {
+    print(text)
+}
+
+fn main() {
+    announce("no project, defaults only")
+}

@@ -1,0 +1,17 @@
+// Item: std.system.devices
+// Category: misuse
+// About: A device's kind is text such as "usb"; there is no DeviceKind type.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const usb = system.devices().filter(d => d.kind == "usb")
+// expect compile error
+
+use std.system
+
+fn main() uses System {
+    const usb = system.devices().filter(d => d.kind == DeviceKind.Usb)         // error: unknown-name
+    print(usb.len())
+}

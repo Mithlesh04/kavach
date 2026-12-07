@@ -1,0 +1,26 @@
+schema = 1
+item = "std.net.listen"
+category = "inputs"
+about = "net.listen takes its address as {name}, and listens on the host it names."
+spec = "14.10"
+since = "1.0.0"
+source = "ai"
+uses = "std.net.Listener.address, std.net.Listener.close"
+needs = "net"
+template = """
+use std.net
+
+fn main() ! Error {
+    const host = "127.0.0.1"
+    const listener = try net.listen({address})
+    print(listener.address().starts_with(host + ":"))
+    listener.close()
+}
+"""
+expect_output = ["true"]
+columns = ["name", "address"]
+rows = [
+  ["literal", '"127.0.0.1:0"'],
+  ["joined-text", 'host + ":0"'],
+  ["reuse-port-named-off", '"127.0.0.1:0", reuse_port: false'],
+]

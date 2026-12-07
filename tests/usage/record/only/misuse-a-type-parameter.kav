@@ -1,0 +1,23 @@
+// Item: only
+// Category: misuse
+// About: only on a type parameter is refused, as its fields aren't known where it is written.
+// Spec: 2.24, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn greet(u: User only name) -> String {
+// expect compile error
+
+type User {
+    id: Int
+    name: String
+}
+
+fn greet<T>(u: T only name) -> String {      // error: type-mismatch
+    `hello {u.name}`
+}
+
+fn main() {
+    print(User(id: 1, name: "Asha").name)
+}

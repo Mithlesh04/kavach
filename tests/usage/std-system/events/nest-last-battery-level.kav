@@ -1,0 +1,31 @@
+// Item: std.system.events
+// Category: nest
+// About: An event's field is taken out inside a match arm: the last battery level the machine told.
+// Spec: 14.25, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, Channel, match
+// expect test pass
+
+use std.system
+
+fn last_level() -> Int ! Error uses System {
+    const (send, events) = Channel<SystemEvent>(capacity: 4)
+    const listening = spawn system.events(send)
+    let level = -1
+    for e in events {
+        match e {
+            SystemEvent.BatteryLevel(percent) => {
+                level = percent
+            },
+            _ => {},
+        }
+    }
+    try listening.wait()
+    level
+}
+
+test "the last level wins" uses System with System = fake(events: [SystemEvent.BatteryLevel(percent: 80), SystemEvent.OnBattery, SystemEvent.BatteryLevel(percent: 79)]) {
+    assert (try last_level()) == 79
+}

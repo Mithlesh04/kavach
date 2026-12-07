@@ -1,0 +1,15 @@
+// Item: int.is_odd
+// Category: misuse
+// About: is_odd takes no argument; the remainder by 2 is not passed in.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(house.is_odd())
+// expect compile error
+
+fn main() {
+    const house = 27
+    print(house.is_odd(2))       // error: arguments
+}

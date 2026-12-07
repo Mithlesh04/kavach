@@ -1,0 +1,15 @@
+// Item: std.math.atan
+// Category: nest
+// About: Four times atan of 1, inside one product, is near pi.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    print((4.0 * math.atan(1.0)).near(math.pi))
+}

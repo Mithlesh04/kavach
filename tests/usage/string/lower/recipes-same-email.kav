@@ -1,0 +1,17 @@
+// Item: string.lower
+// Category: recipes
+// About: Tell whether two typed emails are the same, ignoring case and spaces around them.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.trim
+// expect output: true
+
+fn same_user(a: String, b: String) -> Bool {
+    a.trim().lower() == b.trim().lower()
+}
+
+fn main() {
+    print(same_user("Asha@Example.com", " asha@example.COM"))
+}

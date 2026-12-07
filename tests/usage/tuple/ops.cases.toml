@@ -1,0 +1,35 @@
+schema = 1
+item = "tuple"
+category = "ops"
+about = "With older = (30, \"Ravi\") and younger = (25, \"Asha\"), `{expr}` is {shown}."
+spec = "1.8, 2.3, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const older = (30, "Ravi")
+    const younger = (25, "Asha")
+    print({expr})
+    print(younger.1)
+}}
+'''
+expect_output = ["{shown}", "Asha"]
+columns = ["id", "expr", "shown"]
+rows = [
+  ["equal",               "older == younger",                          "false"],
+  ["not-equal",           "older != younger",                          "true"],
+  ["equal-same-values",   'older == (30, "Ravi")',                     "true"],
+  ["less-first-decides",  "younger < older",                           "true"],
+  ["less-second-decides", '(30, "Asha") < older',                      "true"],
+  ["greater",             "older > younger",                           "true"],
+  ["less-or-equal-same",  'older <= (30, "Ravi")',                     "true"],
+  ["chained",             'younger < older <= (30, "Ravi")',           "true"],
+  ["capitals-first",      '(older.0, "Zebra") < (30, "apple")',        "true"],
+  ["first-item",          "older.0",                                   "30"],
+  ["second-item",         "older.1",                                   "Ravi"],
+  ["items-in-arithmetic", "older.0 - younger.0",                       "5"],
+  ["sorted-list",         '[older, younger, (25, "Aarav")].sort()',    '[(25, "Aarav"), (25, "Asha"), (30, "Ravi")]'],
+  ["largest",             "[older, younger].max() ?? younger",         '(30, "Ravi")'],
+  ["set-holds-once",      'Set.of(older, younger, (30, "Ravi")).len()', "2"],
+  ["list-contains",       '[older].contains((30, "Ravi"))',            "true"],
+]

@@ -1,0 +1,24 @@
+// Item: std.window.preferences
+// Category: chain
+// About: A program draws its text at its own size times `text_scale`, and picks colours from `theme`.
+// Spec: 14.22.4, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, if
+// expect test pass
+
+use std.window
+
+fn body_size() -> Float uses Window {
+    14.0 * window.preferences().text_scale
+}
+
+fn background() -> String uses Window {
+    if window.preferences().theme == Theme.Dark { "black" } else { "white" }
+}
+
+test "text and colours follow the preferences" uses Window with Window = fake {
+    assert body_size() == 14.0
+    assert background() == "white"
+}

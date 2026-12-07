@@ -1,0 +1,20 @@
+// Item: std.math.erfc
+// Category: inputs
+// About: erfc takes an expression: the share of a normal distribution beyond 3 standard deviations, both sides.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.sqrt
+// expect output: true
+
+use std.math
+
+fn beyond(deviations: Float) -> Float {
+    math.erfc(deviations / math.sqrt(2.0))
+}
+
+fn main() {
+    const share = beyond(3.0)
+    print(share > 0.0026 and share < 0.0028)
+}

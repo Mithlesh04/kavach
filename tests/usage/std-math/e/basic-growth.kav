@@ -1,0 +1,16 @@
+// Item: std.math.e
+// Category: basic
+// About: e times an amount is the amount after continuous growth for one period.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    const start = 1000.0
+    print((start * math.e).near(2718.281828459045))
+}

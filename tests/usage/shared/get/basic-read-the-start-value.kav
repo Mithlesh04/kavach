@@ -1,0 +1,13 @@
+// Item: shared.get
+// Category: basic
+// About: get gives the value a Shared holds.
+// Spec: 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ready
+
+fn main() {
+    const status = Shared("ready")
+    print(status.get())
+}

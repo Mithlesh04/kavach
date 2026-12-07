@@ -1,0 +1,22 @@
+schema = 1
+item = "operator.compare"
+category = "edges"
+about = "`{expr}` is {out}: {why}."
+spec = "1.8"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    print({expr})
+}
+"""
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "why"]
+rows = [
+  ["text-by-code-point",  '"Apple" < "apple" < "zebra" < "Éclair"',        'true', "capitals, then small letters, then accented ones"],
+  ["char-by-code-point",  "'a' < 'é'",                                     'true', "a Char compares by its code point"],
+  ["empty-list-first",    '[0] > []',                                      'true', "the list that runs out first is the smaller"],
+  ["false-before-true",   'false < true',                                  'true', "`false` comes before `true`"],
+  ["neighbours-only",     '1 != 2 != 1',                                   'true', "a chain compares only neighbours"],
+  ["int-limits",          '-9223372036854775808 < 9223372036854775807',    'true', "the smallest Int is below the largest"],
+]

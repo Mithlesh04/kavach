@@ -1,0 +1,23 @@
+# error-type
+
+`! E` after a function's return type says which errors it can give. Error types are ordinary types; `! Error` takes any error, and `Error(message)` makes one from text. A call that can fail must be handled with `try`, `catch` or `match`. Spec [5.1](../../../../docs/spec/05-errors.md#51-declaring-errors), [5.4](../../../../docs/spec/05-errors.md#54-match-handle-each-case), [5.5](../../../../docs/spec/05-errors.md#55-the-error-catch-all).
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-declare-what-can-fail](basic-declare-what-can-fail.kav) | basic | positive | a function that says what it can fail with |
+| [forms-full-signature-order](forms-full-signature-order.kav) | forms | positive | `! E` between the return type and the contracts |
+| [forms-a-function-type-that-can-fail](forms-a-function-type-that-can-fail.kav) | forms | positive | a function value whose type says `! E` |
+| [mix-count-errors-by-variant](mix-count-errors-by-variant.kav) | mix | positive | sort rows by the kind of error |
+| [misuse-unhandled-method-call](misuse-unhandled-method-call.kav) | misuse | negative | a method that can fail, not handled |
+| [misuse-a-failing-function-as-one-that-cannot-fail](misuse-a-failing-function-as-one-that-cannot-fail.kav) | misuse | negative | a function that can fail as a value of a type that can't |
+| [misuse-match-misses-an-error](misuse-match-misses-an-error.kav) | misuse | negative | a match that misses an error variant |
+| [edges-message-in-another-script](edges-message-in-another-script.kav) | edges | positive | an Error message in Devanagari |
+| [recipes-parse-a-port-setting](recipes-parse-a-port-setting.kav) | recipes | positive | one error type for each way a port setting is wrong |
+| [errors-cannot-be-ignored](../../../conformance/05-errors/errors-cannot-be-ignored.kav) | misuse | conformance | a call that can fail, not handled |
+| [error-with-a-message](../../../conformance/05-errors/error-with-a-message.kav) | forms | conformance | `Error(message)` and `main` returning it |
+| [match-on-an-error-names-its-type](../../../conformance/05-errors/match-on-an-error-names-its-type.kav) | mix | conformance | match on an `Error` by type and variant |
+| [match-on-an-error-needs-a-catch-all](../../../conformance/05-errors/match-on-an-error-needs-a-catch-all.kav) | misuse | conformance | a match on an `Error` without `_` |
+| [match-on-an-error-needs-the-type-name](../../../conformance/05-errors/match-on-an-error-needs-the-type-name.kav) | misuse | conformance | a variant without its type |
+| [main-error-exits-with-1](../../../conformance/05-errors/main-error-exits-with-1.kav) | places | conformance | `main` with `! Error` |
+| n/a | layout | | made by the tool from other cases |
+| n/a | stages | | `! E` is checked when compiling, and the errors it names are values at every stage; `kavach test` counts them as expected results (11.2) |

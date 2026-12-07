@@ -1,0 +1,21 @@
+// Item: const
+// Category: misuse
+// About: A field of a record held in a const can't be set.
+// Spec: 1.4, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     let user = User(name: "Asha")
+//     user.name = "Ravi"
+// expect compile error
+
+type User {
+    name: String
+}
+
+fn main() {
+    const user = User(name: "Asha")
+    user.name = "Ravi"      // error: cannot-change
+    print(user)
+}

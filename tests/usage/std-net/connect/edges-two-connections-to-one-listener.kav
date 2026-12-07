@@ -1,0 +1,32 @@
+// Item: std.net.connect
+// Category: edges
+// About: Two connections to the same listener are two connections, each accepted on its own.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.Listener.accept
+// Needs: net
+// expect output: 2 connections
+
+use std.net
+
+fn count_two(listener: Listener) -> Int ! NetError uses Net {
+    let count = 0
+    for _ in 0..2 {
+        const conn = try listener.accept()
+        count += 1
+        conn.close()
+    }
+    count
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn count_two(listener)
+    const first = try net.connect(listener.address())
+    const second = try net.connect(listener.address())
+    print(`{try server.wait()} connections`)
+    first.close()
+    second.close()
+}

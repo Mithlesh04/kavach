@@ -1,0 +1,14 @@
+// Item: std.collections.zip
+// Category: basic
+// About: collections.zip pairs the items at the same position of two lists.
+// Spec: 14.9, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [("Asha", 91), ("Ben", 78)]
+
+use std.collections
+
+fn main() {
+    print(collections.zip(["Asha", "Ben"], [91, 78]))
+}

@@ -1,0 +1,20 @@
+schema = 1
+item = "bytes.read_svarint"
+category = "edges"
+about = "{says}"
+spec = "2.13"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["zero",           "Bytes([0]).read_svarint(0)?.value ?? 9",   "0",    "The byte 0 is 0."],
+  ["largest-one",    "Bytes([63]).read_svarint(0)?.value ?? 0",  "63",   "63 is the largest number of one byte."],
+  ["smallest-one",   "Bytes([64]).read_svarint(0)?.value ?? 0",  "-64",  "The byte 64 has its sign bit set: -64."],
+  ["runs-past-end",  "Bytes([128]).read_svarint(0)",             "none", "A number that goes on past the end gives none."],
+]

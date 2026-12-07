@@ -1,0 +1,19 @@
+// Item: operator.bits
+// Category: basic
+// About: `&` keeps the bits two numbers share, so a mask tests one flag.
+// Spec: 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 8
+// expect output: true
+// expect output: false
+
+fn main() {
+    print(0b1100 & 0b1010)
+    const permissions = 0b110
+    const can_write = 0b010
+    const can_run = 0b001
+    print(permissions & can_write != 0)
+    print(permissions & can_run != 0)
+}

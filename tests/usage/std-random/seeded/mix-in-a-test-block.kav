@@ -1,0 +1,21 @@
+// Item: std.random.seeded
+// Category: mix
+// About: Under kavach test the seed wins over the Random fake, so a seeded block gives the same numbers as it does in a test and out of one.
+// Spec: 14.15, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// expect test pass
+
+use std.random
+
+fn world(seed: Int) -> [Int] uses Random {
+    random.seeded(seed) {
+        [random.int(0, 100), random.int(0, 100), random.int(0, 100)]
+    }
+}
+
+test "a world from one seed is the same twice" {
+    assert world(5) == world(5)
+}

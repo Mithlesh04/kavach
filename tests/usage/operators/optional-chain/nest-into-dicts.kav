@@ -1,0 +1,16 @@
+// Item: operator.optional-chain
+// Category: nest
+// About: A chain of `?.` reads into nested dicts, and `??` gives a default at the end.
+// Spec: 2.7, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.get, operator.default
+// expect output: 5432
+// expect output: 0
+
+fn main() {
+    const settings: {String: {String: Int}} = {"db": {"port": 5432}}
+    print(settings.get("db")?.get("port") ?? 0)
+    print(settings.get("cache")?.get("port") ?? 0)
+}

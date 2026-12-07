@@ -1,0 +1,31 @@
+// Item: std.fs.chunks
+// Category: recipes
+// About: A file is copied piece by piece into a writer, so a large file is never held in memory whole.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.create_writer, std.fs.FileWriter.write, std.fs.FileWriter.finish, std.fs.read_text, for
+// Needs: files
+// expect output: 13 bytes copied
+// expect output: hello, world!
+
+use std.fs
+
+fn copy_in_pieces(from: String, to: String) -> Int ! FsError uses Fs {
+    const w = try fs.create_writer(to)
+    for piece in try fs.chunks(from, 4) {
+        try w.write(piece)
+    }
+    try w.finish()
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-chunks-recipes"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/source.txt`, "hello, world!")
+    const size = try copy_in_pieces(`{dir}/source.txt`, `{dir}/copy.txt`)
+    print(`{size} bytes copied`)
+    print(try fs.read_text(`{dir}/copy.txt`))
+    try fs.remove_all(dir)
+}

@@ -1,0 +1,30 @@
+// Item: std.fs.list
+// Category: recipes
+// About: The files a folder holds are listed and their sizes added up.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.info, for
+// Needs: files
+// expect output: 3 files, 12 bytes
+
+use std.fs
+
+fn folder_size(dir: String) -> Int ! FsError uses Fs.read {
+    let total = 0
+    for name in try fs.list(dir) {
+        total += (try fs.info(`{dir}/{name}`)).size
+    }
+    total
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-list-recipes"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/a.txt`, "one")
+    try fs.write_text(`{dir}/b.txt`, "four")
+    try fs.write_text(`{dir}/c.txt`, "seven")
+    print(`{(try fs.list(dir)).len()} files, {try folder_size(dir)} bytes`)
+    try fs.remove_all(dir)
+}

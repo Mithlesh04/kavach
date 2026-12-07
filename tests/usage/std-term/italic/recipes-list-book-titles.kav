@@ -1,0 +1,19 @@
+// Item: std.term.italic
+// Category: recipes
+// About: A reading list shows each book title in italics; it prints as plain text when output is not a terminal.
+// Spec: 14.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, string.title
+// expect output: Reading Dune
+// expect output: Reading The Hobbit
+
+use std.term
+
+fn main() {
+    const books = ["dune", "the hobbit"]
+    for b in books {
+        print("Reading " + term.italic(b.title()))
+    }
+}

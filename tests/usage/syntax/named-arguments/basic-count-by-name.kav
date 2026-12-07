@@ -1,0 +1,18 @@
+// Item: named-arguments
+// Category: basic
+// About: A parameter with a default is left out once and given by name once.
+// Spec: 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1 x tea
+// expect output: 2 x tea
+
+fn order(item: String, count: Int = 1) -> String {
+    `{count} x {item}`
+}
+
+fn main() {
+    print(order("tea"))
+    print(order("tea", count: 2))
+}

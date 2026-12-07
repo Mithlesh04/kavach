@@ -1,0 +1,22 @@
+// Item: dict.contains_key
+// Category: recipes
+// About: A second sign-up with an email already taken is refused.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, dict.len
+// expect output: a@x.in is taken
+// expect output: 2
+
+fn main() {
+    let emails: {String: String} = {:}
+    for (email, name) in [("a@x.in", "Asha"), ("r@x.in", "Ravi"), ("a@x.in", "Anil")] {
+        if emails.contains_key(email) {
+            print(`{email} is taken`)
+        } else {
+            emails[email] = name
+        }
+    }
+    print(emails.len())
+}

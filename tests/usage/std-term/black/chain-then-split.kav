@@ -1,0 +1,15 @@
+// Item: std.term.black
+// Category: chain
+// About: split on the result of term.black splits the plain text when output is not a terminal.
+// Spec: 14.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split
+// expect output: ["v1", "0", "0"]
+
+use std.term
+
+fn main() {
+    print(term.black("v1.0.0").split("."))
+}

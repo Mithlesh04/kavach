@@ -1,0 +1,20 @@
+// Item: std.fs.write_bytes
+// Category: basic
+// About: write_bytes saves any bytes, here a PNG file's signature, and read_bytes gives them back.
+// Spec: 14.3, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.read_bytes
+// Needs: files
+// expect output: Bytes(89504e470d0a1a0a)
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-write-bytes-basic"
+    try fs.create_dir(dir)
+    try fs.write_bytes(`{dir}/logo.png`, Bytes([137, 80, 78, 71, 13, 10, 26, 10]))
+    print(try fs.read_bytes(`{dir}/logo.png`))
+    try fs.remove_all(dir)
+}

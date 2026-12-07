@@ -1,0 +1,14 @@
+// Item: int.sub
+// Category: places
+// About: sub is called inside a lambda given to map.
+// Spec: 2.16, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [9, 6, 2]
+
+fn main() {
+    const floors = [10, 7, 3]
+    print(floors.map(n => n.sub(1)))
+}

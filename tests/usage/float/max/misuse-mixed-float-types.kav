@@ -1,0 +1,16 @@
+// Item: float.max
+// Category: misuse
+// About: max takes the same float type, so a Float32 and a Float are a compile error.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(narrow.max(Float32(wide)))
+// expect compile error
+
+fn main() {
+    const narrow: Float32 = 1.5
+    const wide: Float = 2.5
+    print(narrow.max(wide))       // error: type-mismatch
+}

@@ -1,0 +1,17 @@
+// Item: stream.join
+// Category: types
+// About: join works on a stream of Char too.
+// Spec: 2.22, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// expect output: k-v
+
+fn spell(letters: Stream<Char>) -> String {
+    letters.join("-")
+}
+
+fn main() {
+    print(spell(['k', 'v']))
+}

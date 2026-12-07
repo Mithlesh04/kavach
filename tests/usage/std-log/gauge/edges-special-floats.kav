@@ -1,0 +1,17 @@
+// Item: std.log.gauge
+// Category: edges
+// About: Zero, a negative value and -0.0 are values a gauge takes.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: done
+
+use std.log
+
+fn main() {
+    log.gauge("temperature_c", -12.5)
+    log.gauge("temperature_c", 0.0)
+    log.gauge("temperature_c", -0.0)
+    print("done")
+}

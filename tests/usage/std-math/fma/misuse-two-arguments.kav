@@ -1,0 +1,16 @@
+// Item: std.math.fma
+// Category: misuse
+// About: fma takes three numbers, a * b + c; with two it is a compile error.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(math.fma(2.0, 3.0, 0.0))
+// expect compile error
+
+use std.math
+
+fn main() {
+    print(math.fma(2.0, 3.0))       // error: arguments
+}

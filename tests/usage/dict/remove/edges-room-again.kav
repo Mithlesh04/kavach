@@ -1,0 +1,18 @@
+// Item: dict.remove
+// Category: edges
+// About: Removing a key from a full limited dict makes room for a new one.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.is_full
+// expect output: false
+// expect output: {"ravi": 2, "mei": 3}
+
+fn main() {
+    let seats: {String: Int}<max: 2> = {"asha": 1, "ravi": 2}
+    seats.remove("asha")
+    print(seats.is_full())
+    seats["mei"] = 3
+    print(seats)
+}

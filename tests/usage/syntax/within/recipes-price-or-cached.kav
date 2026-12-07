@@ -1,0 +1,28 @@
+// Item: within
+// Category: recipes
+// About: A live price is worked out in a task with a deadline, and the cached price is used when the task runs out of time.
+// Spec: 9.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, catch, while, duration
+// expect output: 300
+// expect output: 250
+
+fn live_price(item: String) -> Int {
+    let n = 0
+    while item == "slow" {
+        n = n % 1000 + 1
+    }
+    item.len() * 100 + n
+}
+
+fn price_or_cached(item: String, cached: Int) -> Int {
+    const job = spawn live_price(item) within 50.ms
+    job.wait() catch _ => cached
+}
+
+fn main() {
+    print(price_or_cached("tea", 250))
+    print(price_or_cached("slow", 250))
+}

@@ -1,0 +1,20 @@
+// Item: optional.unwrap
+// Category: stages
+// About: A let that a branch in a loop may set is no longer known to be none, so unwrap of it panics while running instead of being refused.
+// Spec: 2.7, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: let, for, list.enumerate
+// expect warning
+// expect panic
+
+fn main() {
+    let found: Int? = none
+    for (index, word) in ["pen", "ink"].enumerate() {
+        if word == "cap" {
+            found = index
+        }
+    }
+    print(found.unwrap())            // warning: check
+}

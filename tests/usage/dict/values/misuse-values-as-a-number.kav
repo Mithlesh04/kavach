@@ -1,0 +1,18 @@
+// Item: dict.values
+// Category: misuse
+// About: values gives every value, not their total: sum adds them.
+// Spec: 2.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const stock = {"tea": 4, "milk": 0}
+//     const total: Int = stock.values().sum(n => n)
+//     print(total)
+// expect compile error
+
+fn main() {
+    const stock = {"tea": 4, "milk": 0}
+    const total: Int = stock.values()     // error: type-mismatch
+    print(total)
+}

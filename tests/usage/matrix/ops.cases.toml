@@ -1,0 +1,45 @@
+schema = 1
+item = "matrix"
+category = "ops"
+about = "For a = [[1.0, 2.0], [3.0, 4.0]] and b = [[5.0, 6.0], [7.0, 8.0]], `{expr}` is {shown}."
+spec = "2.17, 14.33, 2.19"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.tensor
+
+fn main() {{
+    const a = tensor.of_rows([[1.0, 2.0], [3.0, 4.0]])
+    const b = tensor.of_rows([[5.0, 6.0], [7.0, 8.0]])
+    print({expr})
+    print(a.shape == b.shape)
+}}
+'''
+expect_output = ["{shown}", "true"]
+columns = ["id", "expr", "shown"]
+rows = [
+  ["matmul-b-then-a",     "(b @ a).to_rows()",                        "[[23.0, 34.0], [31.0, 46.0]]"],
+  ["matmul-transposed",   "(a @ b.transpose()).to_rows()",            "[[17.0, 23.0], [39.0, 53.0]]"],
+  ["matmul-identity",     "(a @ tensor.eye<Float>(2)).to_rows()",     "[[1.0, 2.0], [3.0, 4.0]]"],
+  ["matmul-sum",          "(a @ b).sum()",                            "134.0"],
+  ["vector-times-matrix", "(tensor.of([1.0, 1.0]) @ a).items",        "[4.0, 6.0]"],
+  ["matrix-times-vector", "(a @ tensor.of([1.0, 0.0])).items",        "[1.0, 3.0]"],
+  ["shapes-of-a-product", "(tensor.ones<Float>([2, 3]) @ tensor.ones<Float>([3, 1])).shape", "[2, 1]"],
+  ["plus",                "(a + b).to_rows()",                        "[[6.0, 8.0], [10.0, 12.0]]"],
+  ["minus",               "(b - a).to_rows()",                        "[[4.0, 4.0], [4.0, 4.0]]"],
+  ["plus-a-number",       "(a + 1.0).to_rows()",                      "[[2.0, 3.0], [4.0, 5.0]]"],
+  ["divide-by-a-number",  "(b / 2.0).to_rows()",                      "[[2.5, 3.0], [3.5, 4.0]]"],
+  ["power",               "(a ** 2.0).to_rows()",                     "[[1.0, 4.0], [9.0, 16.0]]"],
+  ["negate",              "(-a).to_rows()",                           "[[-1.0, -2.0], [-3.0, -4.0]]"],
+  ["one-number",          "a[1, 0]",                                  "3.0"],
+  ["from-the-end",        "b[#1, #1]",                                "8.0"],
+  ["last-row",            "a[#1, :].items",                           "[3.0, 4.0]"],
+  ["first-column",        "b[:, 0].items",                            "[5.0, 7.0]"],
+  ["top-row-as-matrix",   "a[0:1, :].to_rows()",                      "[[1.0, 2.0]]"],
+  ["column-sums",         "a.sum(axis: 0).items",                     "[4.0, 6.0]"],
+  ["row-sums",            "a.sum(axis: 1).items",                     "[3.0, 7.0]"],
+  ["row-largest",         "b.max(axis: 1).items",                     "[6.0, 8.0]"],
+  ["mean",                "a.mean()",                                 "2.5"],
+  ["broadcast-a-row",     "(a * tensor.of([10.0, 1.0])).to_rows()",   "[[10.0, 2.0], [30.0, 4.0]]"],
+  ["mask-count",          "(a > 2.0).items",                          "[false, false, true, true]"],
+]

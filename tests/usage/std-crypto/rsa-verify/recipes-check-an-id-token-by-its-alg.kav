@@ -1,0 +1,23 @@
+// Item: std.crypto.rsa_verify
+// Category: recipes
+// About: A client checks an ID token's RSA signature with the provider's key, choosing PSS only when the token's alg says PS256.
+// Spec: 14.19, 14.20
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.base64.decode
+// expect output: RS256: true
+// expect output: PS256: false
+
+use std.base64
+use std.crypto
+
+fn main() ! Base64Error {
+    // The provider's 2048-bit key and a PKCS #1 v1.5 signature of "order 7", as in conformance crypto-checks-rsa-signatures.
+    const n = try base64.decode("n/X6qmPrGtY/vKBPHFOrHvoo6ZhSbWNb0J7vOOkq5+jGDw0Srhm3U1HUynDDQZxPRaVbqJ6XBHuWGArbDiNO/4nZPkbv3Qsn3iwIYhpzaBSdWH7aDHeN2SqSj0IPs2SpFV2Avd2UQK9AsHaMsiGBn6DH8FwRgXGc0jJJFO+XUv+mPvdjp+BJiPXNNYld6O23lD43BpuqwOIGR6kpVyuHuEpNN+8bUb2w/XkdZzXzUg4uyohMlFN3R0UVqWRdpgkf0HROx077HloirQ9mm4nreEv72C0ZJNmJ55zoaPVJngaG8hv5bSd7ju53hL/FGQCG+z4Jyi8/7VppKKEpsYwDsQ==")
+    const e = Bytes([1, 0, 1])
+    const signature = try base64.decode("bEaocGLZwSCIKK03BIJrefinHTiIHuFs/8jvcy3tosd1KPbTSggbFJXHeAG0JRYOZ3p6KkqLcOxRkPhrD0SO2v2H263tuBdKefpX3A5XSA91+NhF0ndQqjMs/0OiUa8nfRB2+mHKxdJkMk9H7xSOrPs3CDDD4gCd05IFanePbHclEPlsPusc6x9OgF0K5KBwu5DHhAMQcqCSbRvZ/Ko4xOaVDgdukBFqzVtJge9bdtyxlQ7EKGFSg7YpTpFMhDjstLg+vTOyBlUiJ+8UGWs93jDYz9u9E4S6iiATS5lnEd6OyUkCZ+bSTFLHO8aXaSOk5MtA5OB35UjyZfv7LMy/MQ==")
+    for alg in ["RS256", "PS256"] {
+        print(`{alg}: {crypto.rsa_verify(n, e, "order 7".bytes(), signature, pss: alg == "PS256")}`)
+    }
+}

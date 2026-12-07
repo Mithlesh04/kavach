@@ -1,0 +1,15 @@
+// Item: env.KAVACH_TRACE
+// Category: basic
+// About: KAVACH_TRACE writes the program's spans to a file, so what the program prints is unchanged.
+// Spec: 14.12, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: files
+// Env: KAVACH_TRACE=trace.json
+// expect output: 3 orders
+
+fn main() {
+    const orders = [7, 8, 9]
+    print(`{orders.len()} orders`)
+}

@@ -1,0 +1,16 @@
+// Item: operator.bits
+// Category: misuse
+// About: Both sides of `&` are one type: a UInt8 and an Int are refused until one is converted.
+// Spec: 1.8, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(Int(flags) & mask)
+// expect compile error
+
+fn main() {
+    const flags: UInt8 = 12
+    const mask: Int = 10
+    print(flags & mask)     // error: type-mismatch
+}

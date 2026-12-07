@@ -1,0 +1,31 @@
+// Item: kavach-cli.fmt
+// Category: forms
+// About: Several brackets opened on one line count once: the items of total([ are one level deeper, not two.
+// Spec: 12.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum
+// Stages: fmt
+// Fix:
+//     fn total(prices: [Int]) -> Int {
+//         prices.sum(p => p)
+//     }
+//
+//     fn main() {
+//         print(total([
+//             120,
+//             80,
+//         ]))
+//     }
+
+fn total(prices: [Int]) -> Int {
+    prices.sum(p => p)
+}
+
+fn main() {
+    print(total([
+                120,
+                80,
+            ]))
+}

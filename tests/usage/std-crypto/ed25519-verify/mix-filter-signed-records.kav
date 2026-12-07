@@ -1,0 +1,25 @@
+// Item: std.crypto.ed25519_verify
+// Category: mix
+// About: Records that hold a message and its signature are filtered by whether the signature verifies.
+// Spec: 14.19, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, list.map, std.crypto.ed25519_secret, std.crypto.ed25519_public, std.crypto.ed25519_sign
+// expect output: ["deploy 7"]
+
+use std.crypto
+
+type Signed {
+    message: String
+    signature: Bytes
+}
+
+fn main() ! CryptoError {
+    const key = crypto.ed25519_secret()
+    const public = try crypto.ed25519_public(key)
+    const good = try crypto.ed25519_sign(key, "deploy 7".bytes())
+    const inbox = [Signed(message: "deploy 7", signature: good), Signed(message: "deploy 8", signature: good)]
+    const trusted = inbox.filter(s => crypto.ed25519_verify(public, s.message.bytes(), s.signature))
+    print(trusted.map(s => s.message))
+}

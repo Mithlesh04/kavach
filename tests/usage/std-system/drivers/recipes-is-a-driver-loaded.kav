@@ -1,0 +1,27 @@
+// Item: std.system.drivers
+// Category: recipes
+// About: A GPU tool checks whether the driver it needs is loaded, and which version.
+// Spec: 14.25, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.find
+// Needs: machine
+// expect output: nvidia 550.54
+// expect output: amdgpu not loaded
+
+use std.system
+
+fn driver_state(drivers: [Driver], name: String) -> String {
+    if let d = drivers.find(d => d.name == name) {
+        return `{name} {d.version}`
+    }
+    `{name} not loaded`
+}
+
+fn main() {
+    const loaded = [Driver(name: "nvidia", version: "550.54"), Driver(name: "usbhid", version: "")]
+    print(driver_state(loaded, "nvidia"))
+    print(driver_state(loaded, "amdgpu"))
+    const _here = driver_state(system.drivers(), "nvidia")
+}

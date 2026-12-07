@@ -1,0 +1,16 @@
+// Item: bytes.get
+// Category: inputs
+// About: get takes its index from a variable, with a default for a missing byte.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 30
+// expect output: 0
+
+fn main() {
+    const data = Bytes([10, 20, 30])
+    const last = data.len() - 1
+    print(data.get(last) ?? 0)
+    print(data.get(last + 1) ?? 0)
+}

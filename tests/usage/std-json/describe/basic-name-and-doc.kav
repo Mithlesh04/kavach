@@ -1,0 +1,20 @@
+// Item: std.json.describe
+// Category: basic
+// About: json.describe gives a named function's name and its doc comment.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: with_tax: Adds tax to a price.
+
+use std.json
+
+/// Adds tax to a price.
+fn with_tax(price: Int) -> Int {
+    price + price / 10
+}
+
+fn main() {
+    const d = json.describe(with_tax)
+    print(`{d.name}: {d.doc}`)
+}

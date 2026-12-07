@@ -1,0 +1,16 @@
+schema = 1
+item = "tuple"
+category = "limits"
+about = "A tuple of two {type}s holds {min} and {max}, the type's smallest and largest values."
+spec = "2.3, 2.1, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const bounds: ({type}, {type}) = ({min}, {max})
+    print(bounds)
+}}
+'''
+expect_output = ["({min}, {max})"]
+rows_from = "values"
+where = { family = "int" }

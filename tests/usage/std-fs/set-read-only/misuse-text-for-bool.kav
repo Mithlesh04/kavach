@@ -1,0 +1,16 @@
+// Item: std.fs.set_read_only
+// Category: misuse
+// About: set_read_only takes a Bool, not the word "yes".
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     try fs.set_read_only("usage-fs-set-read-only-misuse.txt", true)
+// expect compile error
+
+use std.fs
+
+fn main() ! FsError {
+    try fs.set_read_only("usage-fs-set-read-only-misuse.txt", "yes")     // error: type-mismatch
+}

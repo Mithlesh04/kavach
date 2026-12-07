@@ -1,0 +1,14 @@
+// Item: decimal.clamp
+// Category: nest
+// About: A clamped quantity is used inside a product.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 20.25
+
+fn main() {
+    const quantity: Decimal = 12
+    const price: Decimal = 2.25
+    print(quantity.clamp(1, 9) * price)
+}

@@ -1,0 +1,14 @@
+// Item: float.min
+// Category: types
+// About: min of two Float32 values is a Float32.
+// Spec: 14.2, 2.1, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0.1
+
+fn main() {
+    const left: Float32 = 0.1
+    const right: Float32 = 0.2
+    print(left.min(right))
+}

@@ -1,0 +1,24 @@
+// Item: fn
+// Category: mix
+// About: A function that can fail returns early with fail, and the caller gives a default with catch.
+// Spec: 3.1, 3.5, 5.1, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, catch, union, if
+// expect output: 1
+// expect output: -1
+
+type StockError = Empty(item: String) | Unknown(item: String)
+
+fn take(item: String, left: Int) -> Int ! StockError {
+    if left == 0 {
+        fail StockError.Empty(item: item)
+    }
+    left - 1
+}
+
+fn main() {
+    print(take("tea", 2) catch -1)
+    print(take("rice", 0) catch -1)
+}

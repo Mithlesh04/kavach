@@ -1,0 +1,13 @@
+// Item: int.wrapping_add
+// Category: basic
+// About: wrapping_add wraps a UInt8 counter from 255 back to 0.
+// Spec: 5.6, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0
+
+fn main() {
+    const counter: UInt8 = 255
+    print(counter.wrapping_add(1))
+}

@@ -1,0 +1,22 @@
+schema = 1
+item = "list.pop"
+category = "inputs"
+about = "pop on {what} gives {taken} and leaves {left}."
+spec = "14.2, 2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    let rows = [[1, 2], [3]]
+    const taken = {place}.pop()
+    print(taken)
+    print(rows)
+}}
+'''
+expect_output = ["{taken}", "{left}"]
+columns = ["id", "what", "place", "taken", "left"]
+rows = [
+  ["variable",       "a let list",               "rows",      "[3]",  "[[1, 2]]"],
+  ["item",           "an item of a list",        "rows[0]",   "2",    "[[1], [3]]"],
+  ["item-from-end",  "the last item of a list",  "rows[#1]",  "3",    "[[1, 2], []]"],
+]

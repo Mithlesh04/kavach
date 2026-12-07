@@ -1,0 +1,19 @@
+// Item: std.system.terminate
+// Category: misuse
+// About: terminate can fail with a SystemError, so its call needs try, catch or match.
+// Spec: 14.25, 5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     try system.terminate(pid, force: true)
+// expect compile error
+
+use std.system
+
+fn stop_now(pid: Int) ! SystemError uses System.critical.write {
+    system.terminate(pid, force: true)         // error: can-fail
+}
+
+fn main() {
+}

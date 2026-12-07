@@ -1,0 +1,28 @@
+// Item: spawn process
+// Category: recipes
+// About: Each report is read in a process of its own, and one that fails to read gives a fallback instead of stopping the program.
+// Spec: 9.8, 9.1, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: task.wait, catch, try, for, int.convert
+// Needs: process
+// expect output: 42
+// expect output: could not read oops
+// expect output: -1
+
+fn parse_report(text: String) -> Int ! Error {
+    const n = try Int(text)
+    n * 2
+}
+
+fn main() {
+    for text in ["21", "oops"] {
+        const job = spawn process parse_report(text)
+        const value = job.wait() catch _ => {
+            print(`could not read {text}`)
+            -1
+        }
+        print(value)
+    }
+}

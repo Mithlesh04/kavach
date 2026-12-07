@@ -1,0 +1,21 @@
+// Item: match
+// Category: mix
+// About: A for loop over an array matches each item's variant.
+// Spec: 2.12, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.list, for
+// expect output: 3 texts
+
+fn main() {
+    const doc: Json = ["a", 1, "b", true, "c"]
+    let texts = 0
+    for item in doc.list() ?? [] {
+        match item {
+            Json.Text(_) => { texts += 1 }
+            _ => {}
+        }
+    }
+    print(`{texts} texts`)
+}

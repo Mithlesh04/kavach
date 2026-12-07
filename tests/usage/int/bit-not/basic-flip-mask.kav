@@ -1,0 +1,13 @@
+// Item: int.bit_not
+// Category: basic
+// About: bit_not is the ~ of a whole number: it flips every bit.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 240
+
+fn main() {
+    const mask: UInt8 = 0b0000_1111
+    print(mask.bit_not())
+}

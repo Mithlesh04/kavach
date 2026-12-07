@@ -1,0 +1,16 @@
+// Item: int.checked_sub
+// Category: chain
+// About: checked_sub, then checked_sub again on the value, with ?? at the end.
+// Spec: 5.6, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0
+
+fn remaining(budget: UInt8, rent: UInt8, food: UInt8) -> UInt8 {
+    budget.checked_sub(rent)?.checked_sub(food) ?? 0
+}
+
+fn main() {
+    print(remaining(100, 70, 40))
+}

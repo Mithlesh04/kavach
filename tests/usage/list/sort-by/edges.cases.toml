@@ -1,0 +1,23 @@
+schema = 1
+item = "list.sort_by"
+category = "edges"
+about = "sort_by of {what} gives {shown}."
+spec = "14.2, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    print(items.sort_by({key}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "key", "shown"]
+rows = [
+  ["empty",         "an empty list",                           "[String]",  "[]",                                "w => w.len()",        "[]"],
+  ["one",           "one item",                                "[Int]",     "[4]",                               "n => -n",             "[4]"],
+  ["all-equal",     "items whose keys are all equal",          "[String]",  '["b", "a", "c"]',                   "w => w.len()",           '["b", "a", "c"]'],
+  ["bool-key",      "a Bool key: false comes first",           "[Int]",     "[1, 2, 3, 4]",                      "n => n % 2 == 0",     "[1, 3, 2, 4]"],
+  ["char-key",      "a Char key, by code point",               "[String]",  '["éclair", "apple", "Banana"]',     "w => w[0]",           '["Banana", "apple", "éclair"]'],
+  ["text-key",      "a text key in two scripts",               "[String]",  '["नमस्ते", "chai"]',                  "w => w",              '["chai", "नमस्ते"]'],
+]

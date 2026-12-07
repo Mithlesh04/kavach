@@ -1,0 +1,24 @@
+// Item: std.http.websocket
+// Category: edges
+// About: When the session closes at once, the client's receive gives none.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.websocket_connect, std.http.WebSocket.receive, std.http.WebSocket.close, std.net.listen
+// Needs: net
+// expect output: none
+
+use std.http
+use std.net
+
+fn goodbye(r: Request) -> Response {
+    http.websocket(r, ws => ws.close())
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, goodbye)
+    const ws = try http.websocket_connect(`ws://{listener.address()}/`)
+    print(try ws.receive())
+}

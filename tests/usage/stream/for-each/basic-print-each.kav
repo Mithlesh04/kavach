@@ -1,0 +1,18 @@
+// Item: stream.for_each
+// Category: basic
+// About: for_each(f) calls f on every item, in order.
+// Spec: 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// expect output: asha
+// expect output: ravi
+
+fn run(s: Stream<String>) {
+    s.for_each(n => print(n))
+}
+
+fn main() {
+    run(["asha", "ravi"])
+}

@@ -1,0 +1,25 @@
+// Item: ensure
+// Category: mix
+// About: An ensure on an inout parameter is checked after each call, so the round that breaks it panics.
+// Spec: 7.2, 7.4, 3.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: inout, for
+// expect output: 6
+// expect output: 2
+// expect panic: contract failed: ensure tank >= 0
+
+fn drain(inout tank: Int, amount: Int)
+    ensure tank >= 0
+{
+    tank -= amount
+}
+
+fn main() {
+    let tank = 10
+    for amount in [4, 4, 4] {
+        drain(tank, amount)
+        print(tank)
+    }
+}

@@ -1,0 +1,19 @@
+// Item: list.map
+// Category: nest
+// About: The list a GPU `map` gives is read by index and by `len` inside other expressions.
+// Spec: 15.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fn, list.len
+// Needs: gpu
+// expect output: 3 items, the last is 30
+
+gpu fn tenfold(n: Int32) -> Int32 {
+    n * 10
+}
+
+fn main() {
+    const ns: [Int32] = [1, 2, 3]
+    print(`{ns.map(tenfold).len()} items, the last is {ns.map(tenfold)[2]}`)
+}

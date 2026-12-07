@@ -1,0 +1,15 @@
+// Item: std.http.hpack.huffman
+// Category: basic
+// About: hpack.huffman decodes Huffman-coded text, here RFC 7541's www.example.com.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: www.example.com
+
+use std.http.hpack
+
+fn main() ! HpackError {
+    const text = try hpack.huffman(Bytes([241, 227, 194, 229, 242, 58, 107, 160, 171, 144, 244, 255]))
+    print(text.text() ?? "?")
+}

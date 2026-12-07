@@ -1,0 +1,13 @@
+// Item: json.int
+// Category: nest
+// About: Numbers read with int() are added, each with a default.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 15
+
+fn main() {
+    const doc: Json = {"a": 10, "b": 5, "c": "x"}
+    print((doc["a"].int() ?? 0) + (doc["b"].int() ?? 0) + (doc["c"].int() ?? 0))
+}

@@ -1,0 +1,19 @@
+// Item: char.is_digit
+// Category: inputs
+// About: is_digit checks each character of a parameter, to accept a postal code.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, list.all
+// expect output: true
+// expect output: false
+
+fn all_digits(code: String) -> Bool {
+    code.chars().all(c => c.is_digit())
+}
+
+fn main() {
+    print(all_digits("560001"))
+    print(all_digits("56A001"))
+}

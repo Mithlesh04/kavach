@@ -1,0 +1,22 @@
+// Item: std.system.board
+// Category: misuse
+// About: A Board has no serial number: the board's serial comes from system.ids(), which needs System.critical.read.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn serial() -> String uses System.critical.read {
+//         system.ids().board_serial
+//     }
+// expect compile error
+
+use std.system
+
+fn serial() -> String uses System {
+    system.board().serial         // error: no-field
+}
+
+fn main() {
+    print(serial() != "")
+}

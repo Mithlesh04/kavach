@@ -1,0 +1,22 @@
+// Item: ring.capacity
+// Category: nest
+// About: Ring.capacity inside a record's construction gives the field a size from a parameter.
+// Spec: 2.2, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["b", "c"]
+
+type Feed {
+    name: String
+    recent: Ring<String>
+}
+
+fn feed(name: String, size: Int) -> Feed {
+    Feed(name: name, recent: Ring.capacity(size, ["a", "b", "c"]))
+}
+
+fn main() {
+    const news = feed("news", 2)
+    print(news.recent)
+}

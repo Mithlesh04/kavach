@@ -1,0 +1,20 @@
+// Item: std.crypto.ed25519_sign
+// Category: chain
+// About: A signature made for one text fails to verify another, and one key's signature fails with another key.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_secret, std.crypto.ed25519_public, std.crypto.ed25519_verify
+// expect output: false false
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.ed25519_secret()
+    const other = crypto.ed25519_secret()
+    const signature = try crypto.ed25519_sign(key, "pay 10".bytes())
+    const wrong_data = crypto.ed25519_verify(try crypto.ed25519_public(key), "pay 1000".bytes(), signature)
+    const wrong_key = crypto.ed25519_verify(try crypto.ed25519_public(other), "pay 10".bytes(), signature)
+    print(`{wrong_data} {wrong_key}`)
+}

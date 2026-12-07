@@ -1,0 +1,16 @@
+// Item: std.system.memory
+// Category: misuse
+// About: A Memory has total and available; there is no free field.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(system.memory().available > 0)
+// expect compile error
+
+use std.system
+
+fn main() uses System {
+    print(system.memory().free > 0)         // error: no-field
+}

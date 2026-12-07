@@ -1,0 +1,13 @@
+// Item: panic
+// Category: places
+// About: A panic inside a test block fails the test.
+// Spec: 5.6, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// expect test fail
+
+test "the refund flow is written" {
+    panic("not written yet")
+}

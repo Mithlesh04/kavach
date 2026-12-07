@@ -1,0 +1,16 @@
+// Item: std.math.copysign
+// Category: misuse
+// About: copysign needs a size and a sign; with one argument it is a compile error.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(math.copysign(2.5, -1.0))
+// expect compile error
+
+use std.math
+
+fn main() {
+    print(math.copysign(2.5))       // error: arguments
+}

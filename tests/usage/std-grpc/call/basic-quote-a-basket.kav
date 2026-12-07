@@ -1,0 +1,35 @@
+// Item: std.grpc.call
+// Category: basic
+// About: grpc.call sends a typed request to a server the program runs itself and decodes the typed answer.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.serve, std.grpc.read, std.grpc.reply, std.net.listen
+// Needs: net
+// expect output: 2 items, 45 rupees
+
+use std.grpc
+use std.net
+
+pub type Basket {
+    items: [String]
+}
+
+pub type Quote {
+    count: Int
+    rupees: Int
+}
+
+fn quote(call: GrpcCall) -> GrpcReply {
+    const basket = grpc.read<Basket>(call) catch _ => Basket(items: [])
+    grpc.reply(Quote(count: basket.items.len(), rupees: 20 + 25 * (basket.items.len() - 1)))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, quote)
+    const target = `http://{listener.address()}`
+    const q = try grpc.call<Basket, Quote>(target, "/shop.Prices/Quote", Basket(items: ["tea", "toast"]))
+    print(`{q.count} items, {q.rupees} rupees`)
+}

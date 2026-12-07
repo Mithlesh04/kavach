@@ -1,0 +1,14 @@
+// Item: const
+// Category: basic
+// About: Two consts name values that never change, and an expression reads them.
+// Spec: 1.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 36
+
+fn main() {
+    const tax_rate = 18
+    const price = 200
+    print(price * tax_rate / 100)
+}

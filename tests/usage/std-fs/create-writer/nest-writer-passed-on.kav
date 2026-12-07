@@ -1,0 +1,27 @@
+// Item: std.fs.create_writer
+// Category: nest
+// About: The writer create_writer gives is passed straight into a function that writes the rows.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.FileWriter.write_text, std.fs.FileWriter.finish, std.fs.read_text, for
+// Needs: files
+// expect output: 3 rows, 9 bytes
+
+use std.fs
+
+fn save_rows(w: FileWriter, rows: [String]) -> Int ! FsError uses Fs.write {
+    for row in rows {
+        try w.write_text(row)
+    }
+    try w.finish()
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-create-writer-nest"
+    try fs.create_dir(dir)
+    const size = try save_rows(try fs.create_writer(`{dir}/rows.txt`), ["ab;", "cd;", "ef;"])
+    print(`3 rows, {size} bytes`)
+    try fs.remove_all(dir)
+}

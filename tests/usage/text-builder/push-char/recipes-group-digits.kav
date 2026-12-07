@@ -1,0 +1,27 @@
+// Item: text-builder.push_char
+// Category: recipes
+// About: Write a number with a comma between each group of three digits.
+// Spec: 2.18, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, list.enumerate, text-builder.to_string
+// expect output: 1,234,567
+// expect output: 999
+
+fn grouped(n: Int) -> String {
+    const digits = String(n)
+    let out = TextBuilder()
+    for (i, c) in digits.chars().enumerate() {
+        if i > 0 and (digits.len() - i) % 3 == 0 {
+            out.push_char(',')
+        }
+        out.push_char(c)
+    }
+    out.to_string()
+}
+
+fn main() {
+    print(grouped(1234567))
+    print(grouped(999))
+}

@@ -1,0 +1,24 @@
+// Item: std.system.cpu
+// Category: recipes
+// About: A benchmark writes a header naming the processor, and says "unknown" for what the system doesn't tell.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.system.cores, string.ends_with
+// Needs: machine
+// expect output: unknown processor, speed unknown, 4 threads
+// expect output: true
+
+use std.system
+
+fn header(cpu: Cpu, threads: Int) -> String {
+    const model = if cpu.model == "" { "unknown processor" } else { cpu.model }
+    const speed = if cpu.mhz == 0 { "speed unknown" } else { `{cpu.mhz} MHz` }
+    `{model}, {speed}, {threads} threads`
+}
+
+fn main() {
+    print(header(Cpu(model: "", vendor: "", mhz: 0), 4))
+    print(header(system.cpu(), system.cores().logical).ends_with(" threads"))
+}

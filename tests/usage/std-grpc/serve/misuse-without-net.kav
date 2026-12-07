@@ -1,0 +1,24 @@
+// Item: std.grpc.serve
+// Category: misuse
+// About: A public function that serves gRPC must list Net in its uses clause.
+// Spec: 14.14, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn run(listener: Listener) ! NetError uses Net {
+// expect compile error
+
+use std.grpc
+use std.net
+
+fn answer(call: GrpcCall) -> GrpcReply {
+    grpc.failed(12, "nothing here")
+}
+
+pub fn run(listener: Listener) ! NetError {
+    try grpc.serve(listener, answer)       // error: capability
+}
+
+fn main() {
+}

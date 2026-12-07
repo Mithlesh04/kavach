@@ -1,0 +1,17 @@
+// Item: std.crypto.hmac_sha256
+// Category: types
+// About: A Bytes<len: 32> digest may be the key, as any Bytes may, and the HMAC is a Bytes<len: 32>.
+// Spec: 14.19, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.sha256
+// expect output: 32
+
+use std.crypto
+
+fn main() {
+    const key: Bytes<len: 32> = crypto.sha256("master".bytes())
+    const mac: Bytes<len: 32> = crypto.hmac_sha256(key, "order 7".bytes())
+    print(mac.len())
+}

@@ -1,0 +1,30 @@
+schema = 1
+item = "record"
+category = "literals"
+about = "A record value written as {make} prints with every field in declared order."
+spec = "2.4, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Order {
+    id: Int
+    item: String
+    qty: Int = 1
+    note?: String
+}
+
+fn main() {
+    print({make})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "make", "shown"]
+rows = [
+  ["every-field-in-order",   "Order(id: 7, item: \"tea\", qty: 2, note: \"hot\")",   "Order(id: 7, item: \"tea\", qty: 2, note: \"hot\")"],
+  ["fields-in-another-order", "Order(note: \"hot\", qty: 2, item: \"tea\", id: 7)",  "Order(id: 7, item: \"tea\", qty: 2, note: \"hot\")"],
+  ["defaults-left-out",      "Order(id: 7, item: \"tea\")",                          "Order(id: 7, item: \"tea\", qty: 1, note: none)"],
+  ["optional-given-none",    "Order(id: 7, item: \"tea\", note: none)",              "Order(id: 7, item: \"tea\", qty: 1, note: none)"],
+  ["expressions-as-values",  "Order(id: 3 + 4, item: \"te\" + \"a\", qty: 2 * 6)", "Order(id: 7, item: \"tea\", qty: 12, note: none)"],
+  ["unicode-text",           "Order(id: 7, item: \"चाय\")",                          "Order(id: 7, item: \"चाय\", qty: 1, note: none)"],
+  ["empty-text",             "Order(id: 0, item: \"\")",                             "Order(id: 0, item: \"\", qty: 1, note: none)"],
+]

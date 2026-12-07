@@ -1,0 +1,29 @@
+// Item: std.http.form
+// Category: basic
+// About: http.form reads a multipart form a part at a time, each field's name and text.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.Form.next, std.http.FormPart.text
+// expect output: item=tea, qty=2
+
+use std.http
+
+fn fields(r: Request) -> String ! HttpError {
+    const form = try http.form(r)
+    let seen: [String] = []
+    while true {
+        const part = (try form.next()) ?? break
+        seen.push(`{part.name}={try part.text()}`)
+    }
+    seen.join(", ")
+}
+
+fn main() ! HttpError {
+    const crlf = `\u{D}\n`
+    const body = `--B{crlf}content-disposition: form-data; name="item"{crlf}{crlf}tea{crlf}` +
+        `--B{crlf}content-disposition: form-data; name="qty"{crlf}{crlf}2{crlf}--B--{crlf}`
+    const kind = Header(name: "content-type", value: "multipart/form-data; boundary=B")
+    print(try fields(Request(method: "POST", path: "/order", headers: [kind], body: body.bytes())))
+}

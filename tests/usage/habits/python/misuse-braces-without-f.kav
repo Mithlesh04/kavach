@@ -1,0 +1,20 @@
+// Item: habits.python
+// Category: misuse
+// About: A Python habit: `{user}` in quotes without the `f` is printed as written, with a warning that says to use backticks.
+// Spec: 1.7, 1.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: const, print
+// Fix:
+//     fn main() {
+//         const user = "Asha"
+//         print(`Welcome back, {user}`)
+//     }
+// expect warning
+// expect output: Welcome back, {user}
+
+fn main() {
+    const user = "Asha"     // warning: unused
+    print("Welcome back, {user}")     // warning: check
+}

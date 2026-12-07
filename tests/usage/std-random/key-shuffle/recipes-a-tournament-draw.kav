@@ -1,0 +1,23 @@
+// Item: std.random.Key.shuffle
+// Category: recipes
+// About: A tournament draws its first-round pairs from the year's key, so anyone can check the draw by running it again.
+// Spec: 14.15, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2 matches
+// expect output: true
+
+use std.random
+
+fn draw(year: Int, teams: [String]) -> [[String]] {
+    const order = random.key(year).shuffle(teams)
+    [order[0:2], order[2:4]]
+}
+
+fn main() {
+    const teams = ["Lions", "Tigers", "Bears", "Wolves"]
+    const matches = draw(2026, teams)
+    print(`{matches.len()} matches`)
+    print(matches == draw(2026, teams))
+}

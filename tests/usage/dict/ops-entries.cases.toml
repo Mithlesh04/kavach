@@ -1,0 +1,23 @@
+schema = 1
+item = "dict"
+category = "ops"
+about = "`{change}` changes the list under a key in place, giving {shown}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+uses = "list.push, list.swap"
+template = '''
+fn main() {{
+    let groups = {{"small": [1, 2], "large": [9]}}
+    {change}
+    print(groups)
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "change", "shown"]
+rows = [
+  ["swap-in-entry",        'groups["small"].swap(0, 1)',  '{"small": [2, 1], "large": [9]}'],
+  ["plus-equals-entry",    'groups["large"] += [10, 11]', '{"small": [1, 2], "large": [9, 10, 11]}'],
+  ["set-a-new-list",       'groups["mid"] = [5]',         '{"small": [1, 2], "large": [9], "mid": [5]}'],
+  ["replace-a-list",       'groups["small"] = []',        '{"small": [], "large": [9]}'],
+]

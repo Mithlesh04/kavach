@@ -1,0 +1,15 @@
+// Item: kavach-cli.run
+// Category: inputs
+// About: kavach run runs a file of top-level statements with no fn main, as a script.
+// Spec: 10.9, 1.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach run hello.kav
+// File: hello.kav
+//     print("Hello, world!")
+// expect output: Hello, world!
+
+fn main() {
+    print("not this one")
+}

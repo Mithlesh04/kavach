@@ -1,0 +1,17 @@
+// Item: stream.find_index
+// Category: basic
+// About: find_index(f) gives the position of the first item f is true for.
+// Spec: 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// expect output: 1
+
+fn run(s: Stream<Int>) {
+    print(s.find_index(n => n > 4))
+}
+
+fn main() {
+    run([4, 5, 6])
+}

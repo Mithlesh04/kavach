@@ -1,0 +1,15 @@
+// Item: std.math.exp2
+// Category: nest
+// About: exp2 inside log2 gives a number near the one it started from.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.log2, float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(math.log2(math.exp2(3.5)).near(3.5))
+}

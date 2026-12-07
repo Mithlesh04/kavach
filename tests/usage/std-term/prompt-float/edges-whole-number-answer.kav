@@ -1,0 +1,16 @@
+// Item: std.term.prompt_float
+// Category: edges
+// About: A whole number typed as the answer is a number too, read as a Float.
+// Spec: 14.13, 14.6, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Stdin:
+//     3
+// expect output: Rate? 3.0
+
+use std.term
+
+fn main() {
+    print(term.prompt_float("Rate?") ?? 0.0)
+}

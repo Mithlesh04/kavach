@@ -1,0 +1,17 @@
+// Item: int.compare
+// Category: nest
+// About: compare is the test of an if.
+// Spec: 2.16, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// expect output: same
+
+fn order(left: Int, right: Int) -> String {
+    if left.compare(right) == 0 { "same" } else { "different" }
+}
+
+fn main() {
+    print(order(7, 7))
+}

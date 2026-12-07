@@ -1,0 +1,19 @@
+// Item: list.first
+// Category: chain
+// About: first follows a sort_by and feeds ?. to read a field of the item it gives.
+// Spec: 2.2, 2.7, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sort_by
+// expect output: 3
+
+type Task {
+    name: String
+    hours: Int
+}
+
+fn main() {
+    const tasks = [Task(name: "paint", hours: 5), Task(name: "sweep", hours: 3)]
+    print(tasks.sort_by(t => t.hours).first()?.hours ?? 0)
+}

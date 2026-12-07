@@ -1,0 +1,17 @@
+// Item: operator.optional-chain
+// Category: edges
+// About: An optional that holds empty text is present, so `?.len()` gives 0, not none.
+// Spec: 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.len
+// expect output: 0
+// expect output: none
+
+fn main() {
+    const blank: String? = ""
+    const absent: String? = none
+    print(blank?.len())
+    print(absent?.len())
+}

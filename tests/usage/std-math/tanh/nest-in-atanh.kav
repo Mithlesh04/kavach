@@ -1,0 +1,15 @@
+// Item: std.math.tanh
+// Category: nest
+// About: tanh inside atanh gives a number near the one it started from.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.atanh, float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(math.atanh(math.tanh(0.25)).near(0.25))
+}

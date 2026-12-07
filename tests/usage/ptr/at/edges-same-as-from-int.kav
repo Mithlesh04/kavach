@@ -1,0 +1,24 @@
+// Item: ptr.at
+// Category: edges
+// About: Ptr.at is the same as Ptr.from_int: both give a pointer holding the address they were given.
+// Spec: 6.5, 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.address
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "device"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: true
+
+fn main() {
+    unsafe {
+        const by_at: Ptr<UInt32> = Ptr.at(4096)
+        const by_int: Ptr<UInt32> = Ptr.from_int(4096)
+        print(by_at.address() == by_int.address())
+    }
+}

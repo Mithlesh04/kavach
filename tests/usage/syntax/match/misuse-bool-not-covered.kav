@@ -1,0 +1,23 @@
+// Item: match
+// Category: misuse
+// About: A match on a Bool must cover both true and false.
+// Spec: 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     match ready {
+//         true => "start"
+//         false => "wait"
+//     }
+// expect compile error
+
+fn action(ready: Bool) -> String {
+    match ready {           // error: not-covered
+        true => "start"
+    }
+}
+
+fn main() {
+    print(action(true))
+}

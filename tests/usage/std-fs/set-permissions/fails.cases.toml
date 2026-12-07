@@ -1,0 +1,26 @@
+schema = 1
+item = "std.fs.set_permissions"
+category = "fails"
+about = "set_permissions with the mode {name} fails before anything changes."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.write_text"
+needs = "files"
+template = """
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-set-permissions-fails"
+    try fs.create_dir(dir)
+    try fs.write_text(dir + "/a.txt", "x")
+    fs.set_permissions(dir + "/a.txt", {mode}) catch e => print(e)
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ['Failed(path: "usage-fs-set-permissions-fails/a.txt", reason: "permissions are 0o0 to 0o7777")']
+columns = ["name", "mode"]
+rows = [
+  ["-1, below the smallest",   "-1"],
+  ["0o20000, far past the largest", "0o20000"],
+]

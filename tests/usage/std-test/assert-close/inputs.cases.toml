@@ -1,0 +1,23 @@
+schema = 1
+item = "std.test.assert_close"
+category = "inputs"
+about = "test.assert_close takes {how}, and 100.4 is close enough to 100.0 with it."
+spec = "14.7"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.test
+
+fn main() ! Error {
+    const measured = 100.4
+    try test.assert_close(measured, 100.0{tolerances})
+    print("within tolerance")
+}
+"""
+expect_output = ["within tolerance"]
+columns = ["how", "tolerances"]
+rows = [
+  ["rel",          ", rel: 0.01"],
+  ["abs",          ", abs: 0.5"],
+  ["rel-and-abs",  ", rel: 0.001, abs: 0.5"],
+]

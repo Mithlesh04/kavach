@@ -1,0 +1,29 @@
+schema = 1
+item = "std.math.log2"
+category = "edges"
+about = "log2 of the {type} {value}: {show} is {shown}."
+spec = "14.5, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn twos(value: {type}) {
+    const log = math.log2(value)
+    print({show})
+}
+
+fn main() {
+    twos({value})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "show", "shown"]
+rows = [
+  ["one",               "Float",    "1.0",      "log.near(0.0)",    "true"],
+  ["half",              "Float",    "0.5",      "log.near(-1.0)",   "true"],
+  ["zero",              "Float",    "0.0",      "log",              "-inf"],
+  ["negative",          "Float",    "-1.0",     "log.is_nan()",     "true"],
+  ["Float32-zero",      "Float32",  "0.0",      "log",              "-inf"],
+  ["Float32-half",      "Float32",  "0.5",      "log.near(-1.0)",   "true"],
+]

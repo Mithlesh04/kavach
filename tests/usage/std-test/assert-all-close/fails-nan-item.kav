@@ -1,0 +1,15 @@
+// Item: std.test.assert_all_close
+// Category: fails
+// About: A NaN item is close to nothing, not even NaN, so test.assert_all_close fails with NotClose.
+// Spec: 14.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: not close
+
+use std.test
+
+fn main() {
+    const nan = 0.0 / 0.0
+    test.assert_all_close([1.0, nan], [1.0, nan]) catch _ => print("not close")
+}

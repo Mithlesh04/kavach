@@ -1,0 +1,25 @@
+// Item: std.term.progress
+// Category: recipes
+// About: A copy job steps its bar once per file; the bar prints nothing when output is not a terminal, so only the summary shows.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, std.term.Progress.step, std.term.Progress.done
+// expect output: copied 3 of 4 files
+
+use std.term
+
+fn main() {
+    const files = ["a.csv", "b.csv", "notes.txt", "c.csv"]
+    let bar = term.progress(files.len())
+    let copied = 0
+    for f in files {
+        if f.ends_with(".csv") {
+            copied += 1
+        }
+        bar = bar.step(1)
+    }
+    bar.done()
+    print(`copied {copied} of {files.len()} files`)
+}

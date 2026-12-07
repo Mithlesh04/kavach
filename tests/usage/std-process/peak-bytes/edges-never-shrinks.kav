@@ -1,0 +1,24 @@
+// Item: std.process.peak_bytes
+// Category: edges
+// About: The most memory held so far never goes down, even after more memory is used and let go.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.process
+
+fn build(n: Int) -> Int {
+    let items: [Int] = []
+    for i in 0..n {
+        items.push(i)
+    }
+    items.len()
+}
+
+fn main() {
+    const before = process.peak_bytes()
+    const _made = build(100_000)
+    print(process.peak_bytes() >= before)
+}

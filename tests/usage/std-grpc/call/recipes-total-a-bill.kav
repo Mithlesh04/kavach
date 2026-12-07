@@ -1,0 +1,47 @@
+// Item: std.grpc.call
+// Category: recipes
+// About: A till asks a price service for each item of a bill, skips the item it has no price for, and adds up the rest.
+// Spec: 14.14, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.serve, std.grpc.read, std.grpc.reply, std.grpc.failed, std.net.listen, match, for
+// Needs: net
+// expect output: skipped: Status(code: 5, message: "no price for cake")
+// expect output: total: 55 rupees
+
+use std.grpc
+use std.net
+
+pub type Item {
+    name: String
+}
+
+pub type Price {
+    rupees: Int
+}
+
+fn prices(call: GrpcCall) -> GrpcReply {
+    const item = grpc.read<Item>(call) catch _ => return grpc.failed(3, "not an item")
+    match item.name {
+        "tea" => grpc.reply(Price(rupees: 20)),
+        "samosa" => grpc.reply(Price(rupees: 15)),
+        _ => grpc.failed(5, `no price for {item.name}`),
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, prices)
+    const target = `http://{listener.address()}`
+    let total = 0
+    for name in ["tea", "samosa", "tea", "cake"] {
+        match grpc.call<Item, Price>(target, "/shop.Prices/Get", Item(name: name)) {
+            ok(price) => {
+                total += price.rupees
+            },
+            err(e) => print(`skipped: {e}`),
+        }
+    }
+    print(`total: {total} rupees`)
+}

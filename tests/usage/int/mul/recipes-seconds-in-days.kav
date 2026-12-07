@@ -1,0 +1,16 @@
+// Item: int.mul
+// Category: recipes
+// About: The seconds in a number of days, as hours, minutes and seconds multiplied in turn.
+// Spec: 2.16, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 604800
+
+fn seconds(days: Int) -> Int {
+    days.mul(24).mul(60).mul(60)
+}
+
+fn main() {
+    print(seconds(7))
+}

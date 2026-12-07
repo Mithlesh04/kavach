@@ -1,0 +1,31 @@
+// Item: std.fs.info
+// Category: edges
+// About: A match on the kind fs.info gives tells files from folders.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, std.fs.write_text
+// Needs: files
+// expect output: a.txt is a file
+// expect output: sub is a folder
+
+use std.fs
+
+fn describe(dir: String, name: String) -> String ! FsError uses Fs.read {
+    const what = match (try fs.info(`{dir}/{name}`)).kind {
+        FileKind.File => "a file",
+        FileKind.Folder => "a folder",
+        FileKind.Link => "a link",
+    }
+    `{name} is {what}`
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-info-kinds"
+    try fs.create_dir(`{dir}/sub`)
+    try fs.write_text(`{dir}/a.txt`, "x")
+    print(try describe(dir, "a.txt"))
+    print(try describe(dir, "sub"))
+    try fs.remove_all(dir)
+}

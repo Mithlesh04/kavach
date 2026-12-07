@@ -1,0 +1,33 @@
+// Item: std.log.span
+// Category: recipes
+// About: A worker runs each job from a queue in a span that continues the trace its message carries.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log.trace_id, record
+// expect output: job 1 in trace 4bf92f3577b34da6a3ce929d0e0e4736
+// expect output: job 2 in trace 0af7651916cd43dd8448eb211c80319c
+
+use std.log
+
+type Message {
+    job: Int
+    traceparent: String
+}
+
+fn run(message: Message) {
+    log.span("job", from: message.traceparent) {
+        print(`job {message.job} in trace {log.trace_id() ?? "none"}`)
+    }
+}
+
+fn main() {
+    const queue = [
+        Message(job: 1, traceparent: "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"),
+        Message(job: 2, traceparent: "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"),
+    ]
+    for message in queue {
+        run(message)
+    }
+}

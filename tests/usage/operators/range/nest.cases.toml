@@ -1,0 +1,21 @@
+schema = 1
+item = "operator.range"
+category = "nest"
+about = "`{expr}` is {out}: {why}."
+spec = "1.8, 2.2"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    print({expr})
+}
+"""
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "why"]
+rows = [
+  ["add-before-range",     '(0..2 + 1).to_list()',          '[0, 1, 2]',     "`+` binds tighter than `..`"],
+  ["both-ends-worked-out", '(1 + 1..2 * 3).to_list()',      '[2, 3, 4, 5]',  "each end is worked out before the range is made"],
+  ["negative-start",       '(-2..=0).to_list()',            '[-2, -1, 0]',   "a minus binds tighter than `..=`"],
+  ["range-then-equals",    '0..=4 == 0..5',                 'true',          "two ranges with the same numbers are equal"],
+  ["map-over-range",       '(1..=3).map(i => i * 10)',      '[10, 20, 30]',  "a range has the list methods that read"],
+]

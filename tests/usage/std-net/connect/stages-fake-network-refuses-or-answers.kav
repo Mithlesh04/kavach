@@ -1,0 +1,31 @@
+// Item: std.net.connect
+// Category: stages
+// About: Run for real, connect looks the name up and goes on the network; in a test given Net = fake nothing leaves the machine: the connect is refused, times out or reaches the fake server, and fails no other way.
+// Spec: 11.8, 11.5, 11.2, 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, match
+// Stages: test
+// expect test pass
+
+use std.net
+
+fn outcome(address: String) -> String uses Net {
+    const conn = net.connect(address) catch e => return kind(e)
+    conn.close()
+    "reached"
+}
+
+fn kind(e: NetError) -> String {
+    match e {
+        NetError.Refused(_address) => "refused"
+        NetError.TimedOut(_address) => "timed out"
+        NetError.Failed(_address, _reason) => "failed"
+        NetError.Denied(_address) => "denied"
+    }
+}
+
+test "a connect on the fake network" uses Net with Net = fake {
+    assert ["reached", "refused", "timed out"].contains(outcome("shop.invalid:80"))
+}

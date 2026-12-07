@@ -1,0 +1,29 @@
+// Item: operator.optional-chain
+// Category: recipes
+// About: A chain of `?.` reads a customer's city when both the customer and the address may be missing.
+// Spec: 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.default
+// expect output: Pune
+// expect output: unknown
+// expect output: unknown
+
+type Address {
+    city: String
+}
+
+type Customer {
+    address: Address?
+}
+
+fn shipping_city(customer: Customer?) -> String {
+    customer?.address?.city ?? "unknown"
+}
+
+fn main() {
+    print(shipping_city(Customer(address: Address(city: "Pune"))))
+    print(shipping_city(Customer(address: none)))
+    print(shipping_city(none))
+}

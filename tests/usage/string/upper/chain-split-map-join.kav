@@ -1,0 +1,13 @@
+// Item: string.upper
+// Category: chain
+// About: upper is applied to each word of a split, and the words are joined again.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, list.map, list.join
+// expect output: MASALA-CHAI
+
+fn main() {
+    print("masala chai".split(" ").map(w => w.upper()).join("-"))
+}

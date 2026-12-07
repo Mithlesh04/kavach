@@ -1,0 +1,26 @@
+// Item: spawn
+// Category: places
+// About: Each arm of a match can spawn its own task, and the task the arm chose is waited for.
+// Spec: 9.1, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, for, task.wait
+// expect output: tea 30
+// expect output: cake 45
+
+fn price_of(item: String) -> Int {
+    item.len() * 10
+}
+
+fn main() {
+    for order in ["tea", "cake"] {
+        const job = match order {
+            "tea" => spawn price_of(order),
+            _ => spawn {
+                price_of(order) + 5
+            },
+        }
+        print(`{order} {job.wait() catch 0}`)
+    }
+}

@@ -1,0 +1,17 @@
+// Item: stream.contains
+// Category: recipes
+// About: Check whether a username someone wants is already taken.
+// Spec: 2.22, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// expect output: true
+
+fn is_taken(names: Stream<String>, wanted: String) -> Bool {
+    names.contains(wanted)
+}
+
+fn main() {
+    print(is_taken(["asha", "ravi"], "ravi"))
+}

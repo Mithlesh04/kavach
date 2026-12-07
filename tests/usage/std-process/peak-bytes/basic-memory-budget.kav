@@ -1,0 +1,18 @@
+// Item: std.process.peak_bytes
+// Category: basic
+// About: process.peak_bytes() gives the most memory this program has held so far, read with no capability.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.process
+
+pub fn grew_past(limit: Int) -> Bool {
+    process.peak_bytes() > limit
+}
+
+fn main() {
+    print(grew_past(0))
+}

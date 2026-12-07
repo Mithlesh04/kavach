@@ -1,0 +1,14 @@
+// Item: int.is_even
+// Category: nest
+// About: is_even inside a lambda keeps the even ticket numbers.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter
+// expect output: [4, -2, 0]
+
+fn main() {
+    const tickets = [3, 4, -2, 0, 7]
+    print(tickets.filter(t => t.is_even()))
+}

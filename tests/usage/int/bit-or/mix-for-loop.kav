@@ -1,0 +1,18 @@
+// Item: int.bit_or
+// Category: mix
+// About: bit_or in a for loop joins every chosen option into one set of flags.
+// Spec: 2.16, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 21
+
+fn main() {
+    const chosen = [0b00001, 0b00100, 0b10000]
+    let options = 0
+    for flag in chosen {
+        options = options.bit_or(flag)
+    }
+    print(options)
+}

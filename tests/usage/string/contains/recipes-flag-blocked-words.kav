@@ -1,0 +1,21 @@
+// Item: string.contains
+// Category: recipes
+// About: Flag a message that mentions a blocked word, whatever its case.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lower, list.any
+// expect output: true
+// expect output: false
+
+fn flagged(message: String, blocked: [String]) -> Bool {
+    const lowered = message.lower()
+    blocked.any(word => lowered.contains(word))
+}
+
+fn main() {
+    const blocked = ["spam", "scam"]
+    print(flagged("Win money, no SCAM!", blocked))
+    print(flagged("Lunch at noon?", blocked))
+}

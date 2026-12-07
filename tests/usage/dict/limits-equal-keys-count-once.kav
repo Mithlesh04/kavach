@@ -1,0 +1,13 @@
+// Item: dict
+// Category: limits
+// About: Keys of a literal that are equal while compiling count once against the limit, so 0.0 and -0.0 fill one place.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1 true
+
+fn main() {
+    const labels: {Float: String}<max: 1> = {0.0: "zero", [-0.0]: "zero"}
+    print(`{labels.len()} {labels.is_full()}`)
+}

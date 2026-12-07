@@ -1,0 +1,18 @@
+// Item: const
+// Category: stages
+// About: A const set to a call's result is not a known value, so dividing by it is not refused while compiling and panics while running when the call gives 0.
+// Spec: 1.4, 1.8, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, operator.arithmetic
+// expect panic: division by zero
+
+fn seats_left(booked: Int) -> Int {
+    40 - booked
+}
+
+fn main() {
+    const free = seats_left(40)
+    print(`{1200 / free} rupees a seat`)
+}

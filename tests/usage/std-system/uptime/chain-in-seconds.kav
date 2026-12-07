@@ -1,0 +1,15 @@
+// Item: std.system.uptime
+// Category: chain
+// About: The milliseconds of the uptime are read and turned into seconds in one expression.
+// Spec: 14.25, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: machine
+// expect output: true
+
+use std.system
+
+fn main() uses System {
+    print(system.uptime().ms / 1000 >= 0)
+}

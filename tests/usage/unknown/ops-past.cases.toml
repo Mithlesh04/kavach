@@ -1,0 +1,22 @@
+schema = 1
+item = "unknown"
+category = "ops"
+about = "{name} on an Unknown is refused until its type is checked."
+spec = "2.23, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const u: Unknown = [1, 2]
+    print({code})      // error: {err}
+}
+'''
+expect_compile_error = true
+columns = ["name", "code", "err"]
+rows = [
+  ["an-index",       "u[0]",          "type-mismatch"],
+  ["an-operator",    "u + [3]",       "type-mismatch"],
+  ["an-order",       "u < [3]",       "type-mismatch"],
+  ["a-conversion",   "Int(u)",        "type-mismatch"],
+  ["a-field",        "u.first",       "no-field"],
+]

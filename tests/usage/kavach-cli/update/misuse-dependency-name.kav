@@ -1,0 +1,19 @@
+// Item: kavach-cli.update
+// Category: misuse
+// About: kavach update fetches every git dependency and takes no name, so a name is an argument it doesn't take: exit code 2.
+// Spec: 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach update geometry
+// Fix:
+//     kavach update
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect exit: 2
+
+fn main() {
+    print("shop is open")
+}

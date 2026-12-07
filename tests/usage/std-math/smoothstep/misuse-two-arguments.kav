@@ -1,0 +1,16 @@
+// Item: std.math.smoothstep
+// Category: misuse
+// About: smoothstep needs both edges and the value; with two arguments it is a compile error.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(math.smoothstep(0.0, 1.0, 0.5))
+// expect compile error
+
+use std.math
+
+fn main() {
+    print(math.smoothstep(1.0, 0.5))       // error: arguments
+}

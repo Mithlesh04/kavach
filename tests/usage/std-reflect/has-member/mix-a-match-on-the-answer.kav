@@ -1,0 +1,21 @@
+// Item: std.reflect.has_member
+// Category: mix
+// About: A match on has_member's Bool picks what to print.
+// Spec: 14.32, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect output: no coupon to apply
+
+type Cart {
+    items: Int
+}
+
+fn main() {
+    const cart = Cart(items: 2)
+    match cart.has_member("coupon") {
+        true => print("apply the coupon"),
+        false => print("no coupon to apply"),
+    }
+}

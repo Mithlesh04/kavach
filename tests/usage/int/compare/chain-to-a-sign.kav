@@ -1,0 +1,15 @@
+// Item: int.compare
+// Category: chain
+// About: compare, then max and min, gives -1, 0 or 1 whatever size compare returns.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.max, int.min
+// expect output: -1
+
+fn main() {
+    const small = 3
+    const large = 8
+    print(small.compare(large).max(-1).min(1))
+}

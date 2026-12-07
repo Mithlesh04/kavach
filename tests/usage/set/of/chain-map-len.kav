@@ -1,0 +1,13 @@
+// Item: set.of
+// Category: chain
+// About: The set Set.of makes goes on to map and len, counting the different word lengths.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.map, set.len
+// expect output: 2
+
+fn main() {
+    print(Set.of("tea", "milk", "jam").map(w => w.len()).len())
+}

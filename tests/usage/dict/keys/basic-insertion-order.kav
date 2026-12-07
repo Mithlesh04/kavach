@@ -1,0 +1,13 @@
+// Item: dict.keys
+// Category: basic
+// About: keys gives the keys in the order they were first added, not sorted.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [404, 200]
+
+fn main() {
+    const messages = {404: "Not Found", 200: "OK"}
+    print(messages.keys())
+}

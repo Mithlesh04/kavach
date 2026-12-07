@@ -1,0 +1,16 @@
+// Item: std.math.round
+// Category: misuse
+// About: even is written by name; a Bool in the second place is taken as places, an Int, so it is a compile error.
+// Spec: 14.5, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(math.round(2.5, even: true))
+// expect compile error
+
+use std.math
+
+fn main() {
+    print(math.round(2.5, true))       // error: type-mismatch
+}

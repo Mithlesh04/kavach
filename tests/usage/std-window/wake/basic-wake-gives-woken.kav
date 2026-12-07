@@ -1,0 +1,17 @@
+// Item: std.window.wake
+// Category: basic
+// About: `wake()` makes the window's next `events()` give a `Woken` event.
+// Spec: 14.22.1, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// expect test pass
+
+use std.window
+
+test "wake gives Woken" uses Window with Window = fake {
+    const win = try window.open("Clock", 320, 200)
+    win.wake()
+    assert win.events() == [Event.Woken]
+}

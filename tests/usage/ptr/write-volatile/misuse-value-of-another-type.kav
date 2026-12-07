@@ -1,0 +1,26 @@
+// Item: ptr.write_volatile
+// Category: misuse
+// About: write_volatile stores a value of the pointer's type, so text given to a UInt32 register is refused.
+// Spec: 6.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "device"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// Fix:
+//     data.write_volatile(65)
+// expect compile error
+
+fn main() {
+    unsafe {
+        const data: Ptr<UInt32> = alloc(1)
+        data.write_volatile("A")                // error: type-mismatch
+        free(data)
+    }
+}

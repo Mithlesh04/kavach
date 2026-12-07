@@ -1,0 +1,25 @@
+// Item: env
+// Category: inputs
+// About: A .env file beside kavach.toml gives the program variables that the shell didn't set.
+// Spec: 10.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: reveal, try
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: .env
+//     # settings for local runs
+//
+//     USAGE_SHOP_NAME="corner shop"
+//     USAGE_SHOP_CITY=Pune
+// expect output: corner shop in Pune
+
+fn main() ! Error uses Env, Console {
+    const name = reveal(try env("USAGE_SHOP_NAME"))
+    const city = reveal(try env("USAGE_SHOP_CITY"))
+    print(`{name} in {city}`)
+}

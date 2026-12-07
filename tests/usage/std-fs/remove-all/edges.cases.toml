@@ -1,0 +1,29 @@
+schema = 1
+item = "std.fs.remove_all"
+category = "edges"
+about = "fs.remove_all deletes {name}."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.create_dir, std.fs.write_text, std.fs.exists"
+needs = "files"
+template = """
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-remove-all-edges"
+    try fs.create_dir(dir + "/empty")
+    try fs.write_text(dir + "/single.txt", "x")
+    try fs.create_dir(dir + "/फ़ाइलें/a/b")
+    try fs.remove_all({path})
+    print(fs.exists({path}))
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["false"]
+columns = ["name", "path"]
+rows = [
+  ["a single file",                 'dir + "/single.txt"'],
+  ["an empty folder",               'dir + "/empty"'],
+  ["nested folders with a Unicode name", 'dir + "/फ़ाइलें"'],
+]

@@ -1,0 +1,30 @@
+schema = 1
+item = "int"
+category = "convert"
+about = "Reading the text \"{text}\" as {type} gives {shown}; text that is not such a number takes the fallback, -1 or 0."
+spec = "2.1, 5.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn read(text: String) -> {type} {
+    {type}(text) catch _ => {fallback}
+}
+
+fn main() {
+    print(read("{text}"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "text", "fallback", "shown"]
+rows = [
+  ["Int8-largest",        "Int8",            "127",           "-1",  "127"],
+  ["Int8-past",           "Int8",            "128",           "-1",  "-1"],
+  ["Int16-spaces",        "Int16",           "  -300  ",      "-1",  "-300"],
+  ["Int32-smallest",      "Int32",           "-2147483648",   "-1",  "-2147483648"],
+  ["UInt16-largest",      "UInt16",          "65535",         "0",   "65535"],
+  ["UInt32-negative",     "UInt32",          "-1",            "0",   "0"],
+  ["UInt-bits-12",        "UInt<bits: 12>",  "4095",          "0",   "4095"],
+  ["UInt-bits-12-past",   "UInt<bits: 12>",  "4096",          "0",   "0"],
+  ["Int-empty",           "Int",             "",              "-1",  "-1"],
+  ["Int-fraction",        "Int",             "2.5",           "-1",  "-1"],
+]

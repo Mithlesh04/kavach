@@ -1,0 +1,19 @@
+// Item: std.math.expm1
+// Category: recipes
+// About: The interest on a million at a tiny continuous daily rate, kept to the cent by expm1.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.round
+// expect output: 30.0
+
+use std.math
+
+fn interest(balance: Float, daily_rate: Float, days: Float) -> Float {
+    math.round(balance * math.expm1(daily_rate * days), 2)
+}
+
+fn main() {
+    print(interest(1000000.0, 0.000001, 30.0))
+}

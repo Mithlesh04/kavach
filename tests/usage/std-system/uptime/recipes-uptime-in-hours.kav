@@ -1,0 +1,22 @@
+// Item: std.system.uptime
+// Category: recipes
+// About: A status page says how many whole hours the machine has been up.
+// Spec: 14.25, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.starts_with
+// Needs: machine
+// expect output: up 1 h
+// expect output: true
+
+use std.system
+
+fn uptime_text(up: Duration) -> String {
+    `up {up.ms / 3_600_000} h`
+}
+
+fn main() {
+    print(uptime_text(90.minutes))
+    print(uptime_text(system.uptime()).starts_with("up "))
+}

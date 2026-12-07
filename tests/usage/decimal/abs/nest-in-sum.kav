@@ -1,0 +1,15 @@
+// Item: decimal.abs
+// Category: nest
+// About: abs of a difference is used inside a sum.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4.75
+
+fn main() {
+    const paid: Decimal = 10.5
+    const owed: Decimal = 14.25
+    const fee: Decimal = 1
+    print((paid - owed).abs() + fee)
+}

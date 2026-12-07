@@ -1,0 +1,28 @@
+schema = 1
+item = "decimal"
+category = "declare"
+about = "A {spelling.type} made with {bind}, {form.name}, holds {spelling.value}."
+spec = "1.4, 2.1, 2.9"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+fn main() {
+    {form.code}
+    print(price)
+}
+'''
+expect_output = ["{spelling.value}"]
+
+[axes]
+bind = ["let", "const"]
+spelling = [
+  { name = "Decimal",          type = "Decimal",                         value = "2.5" },
+  { name = "ten-digits-two-places", type = "Decimal<digits: 10, places: 2>", value = "2.5" },
+  { name = "four-places",      type = "Decimal<digits: 4, places: 4>",   value = "0.25" },
+  { name = "places-first",     type = "Decimal<places: 2, digits: 10>",  value = "7" },
+]
+form = [
+  { name = "with its type written",  code = "{bind} price: {spelling.type} = {spelling.value}" },
+  { name = "by conversion",          code = "{bind} price = {spelling.type}({spelling.value})" },
+]

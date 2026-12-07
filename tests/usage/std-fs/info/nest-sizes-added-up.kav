@@ -1,0 +1,22 @@
+// Item: std.fs.info
+// Category: nest
+// About: The sizes fs.info gives are added up inside one expression.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text
+// Needs: files
+// expect output: 7 bytes in all
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-info-nest"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/a.txt`, "abc")
+    try fs.write_text(`{dir}/b.txt`, "defg")
+    const total = (try fs.info(`{dir}/a.txt`)).size + (try fs.info(`{dir}/b.txt`)).size
+    print(`{total} bytes in all`)
+    try fs.remove_all(dir)
+}

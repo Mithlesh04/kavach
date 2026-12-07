@@ -1,0 +1,36 @@
+// Item: std.grpc.each_stream
+// Category: basic
+// About: grpc.each_stream sends every request, then runs a function for each message of the answer.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.serve, std.grpc.read_all, std.grpc.reply_stream, std.net.listen
+// Needs: net
+// expect output: tea 3
+// expect output: masala 6
+
+use std.grpc
+use std.net
+
+pub type Word {
+    text: String
+}
+
+pub type Measured {
+    text: String
+    letters: Int
+}
+
+fn measure(call: GrpcCall) -> GrpcReply {
+    const words = grpc.read_all<Word>(call) catch _ => []
+    grpc.reply_stream(words.map(w => Measured(text: w.text, letters: w.text.len())))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, measure)
+    const target = `http://{listener.address()}`
+    const words = [Word(text: "tea"), Word(text: "masala")]
+    try grpc.each_stream<Word, Measured>(target, "/text.Words/Measure", words, m => print(`{m.text} {m.letters}`))
+}

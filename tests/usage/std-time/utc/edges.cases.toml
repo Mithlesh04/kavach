@@ -1,0 +1,23 @@
+schema = 1
+item = "std.time.utc"
+category = "edges"
+about = "time.utc({ms}) is {text}: {name}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.time
+
+fn main() {
+    print(time.utc({ms}).iso())
+}
+"""
+expect_output = ["{text}"]
+columns = ["name", "ms", "text"]
+rows = [
+  ["just-under-a-second", "999", "1970-01-01T00:00:00.999"],
+  ["one-second", "1_000", "1970-01-01T00:00:01"],
+  ["a-leap-day", "951_782_400_000", "2000-02-29T00:00:00"],
+  ["the-last-millisecond-of-1999", "946_684_799_999", "1999-12-31T23:59:59.999"],
+  ["the-last-millisecond-of-2025", "1_767_225_599_999", "2025-12-31T23:59:59.999"],
+]

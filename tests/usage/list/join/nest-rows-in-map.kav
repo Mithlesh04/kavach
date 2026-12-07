@@ -1,0 +1,14 @@
+// Item: list.join
+// Category: nest
+// About: join inside map's lambda joins each row, and an outer join joins the rows.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: name,city;Asha,Pune;Ravi,Goa
+
+fn main() {
+    const rows = [["name", "city"], ["Asha", "Pune"], ["Ravi", "Goa"]]
+    print(rows.map(row => row.join(",")).join(";"))
+}

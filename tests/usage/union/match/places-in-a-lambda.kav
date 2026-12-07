@@ -1,0 +1,20 @@
+// Item: match
+// Category: places
+// About: A lambda given to map is a match on each item.
+// Spec: 4.3, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [1, 0, -1]
+
+type Status = Pending | Paid | Refunded
+
+fn main() {
+    const statuses = [Status.Paid, Status.Pending, Status.Refunded]
+    print(statuses.map(s => match s {
+        Status.Paid => 1,
+        Status.Pending => 0,
+        Status.Refunded => -1,
+    }))
+}

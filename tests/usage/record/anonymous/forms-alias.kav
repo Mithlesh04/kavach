@@ -1,0 +1,20 @@
+// Item: anonymous-record
+// Category: forms
+// About: An alias names an anonymous record type, and values flow between the alias and the written-out shape.
+// Spec: 2.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 6 6
+
+type Size = (w: Int, h: Int)
+
+fn area(s: Size) -> Int {
+    s.w * s.h
+}
+
+fn main() {
+    const written: (w: Int, h: Int) = (w: 2, h: 3)
+    const named: Size = written
+    print(area(written), area(named))
+}

@@ -1,0 +1,41 @@
+// Item: try
+// Category: basic
+// About: Two try calls in a row pass the first error on to the caller, and the second call doesn't run.
+// Spec: 5.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, catch
+// expect output: 9
+// expect output: Missing(path: "you.txt")
+// expect output: -1
+
+type ProfileError = Missing(path: String) | Broken(line: Int)
+
+fn read_file(path: String) -> String ! ProfileError {
+    if path != "me.txt" {
+        fail ProfileError.Missing(path: path)
+    }
+    "name=Asha"
+}
+
+fn parse_profile(text: String) -> Int ! ProfileError {
+    if not text.contains("=") {
+        fail ProfileError.Broken(line: 1)
+    }
+    text.len()
+}
+
+fn load_profile(path: String) -> Int ! ProfileError {
+    const text = try read_file(path)
+    const size = try parse_profile(text)
+    size
+}
+
+fn main() {
+    print(load_profile("me.txt") catch _ => -1)
+    print(load_profile("you.txt") catch e => {
+        print(e)
+        -1
+    })
+}

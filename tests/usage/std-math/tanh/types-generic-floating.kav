@@ -1,0 +1,21 @@
+// Item: std.math.tanh
+// Category: types
+// About: A generic function bound by Floating calls tanh on a Float and on a Float32, each in its own type.
+// Spec: 14.5, 2.9, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics, float.near
+// expect output: true true
+
+use std.math
+
+fn squash<T: Floating>(signal: T) -> T {
+    math.tanh(signal)
+}
+
+fn main() {
+    const half: Float32 = 0.5
+    const tanh_half: Float32 = 0.46211717
+    print(squash(0.5).near(0.46211715726000974), squash(half).near(tanh_half))
+}

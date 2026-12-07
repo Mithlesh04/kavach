@@ -1,0 +1,19 @@
+// Item: std.math.floor
+// Category: nest
+// About: floor inside Int(...) turns a negative amount into the whole number below it.
+// Spec: 14.5, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int
+// expect output: -3
+
+use std.math
+
+fn bucket(value: Float) -> Int {
+    Int(math.floor(value))
+}
+
+fn main() {
+    print(bucket(-2.25))
+}

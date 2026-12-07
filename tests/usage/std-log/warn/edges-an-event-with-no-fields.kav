@@ -1,0 +1,16 @@
+// Item: std.log.warn
+// Category: edges
+// About: An event with no fields is written as its type's name alone.
+// Spec: 14.12, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: WARN LowMemory
+
+use std.log
+
+type LowMemory: LogEvent {}
+
+fn main() {
+    log.warn(LowMemory())
+}

@@ -1,0 +1,44 @@
+// Item: extern c
+// Category: recipes
+// About: Scores are sorted by C's qsort, which calls back a Kavach function to compare two of them, behind a safe function.
+// Spec: 10.7, 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, fn, for, list.push, int
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "scores"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: [3, 7, 19, 42]
+
+extern c "c" {
+    fn qsort(items: Ptr<Int32>, count: UInt64, size: UInt64, compare: fn(Ptr<Int32>, Ptr<Int32>) -> Int32)
+}
+
+fn by_value(a: Ptr<Int32>, b: Ptr<Int32>) -> Int32 {
+    unsafe { a.read(0) - b.read(0) }
+}
+
+fn sorted(scores: [Int32]) -> [Int32] {
+    let result: [Int32] = []
+    unsafe {
+        const buffer: Ptr<Int32> = alloc(scores.len())
+        for i in 0..scores.len() {
+            buffer[i] = scores[i]
+        }
+        qsort(buffer, UInt64(scores.len()), 4, by_value)
+        for i in 0..scores.len() {
+            result.push(buffer[i])
+        }
+        free(buffer)
+    }
+    result
+}
+
+fn main() {
+    print(sorted([42, 7, 19, 3]))
+}

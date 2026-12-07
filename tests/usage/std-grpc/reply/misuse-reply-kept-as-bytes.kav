@@ -1,0 +1,21 @@
+// Item: std.grpc.reply
+// Category: misuse
+// About: grpc.reply gives a GrpcReply for a handler to return, not the message's bytes.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const data: Bytes = grpc.encode(Placed(id: 7))
+// expect compile error
+
+use std.grpc
+
+type Placed {
+    id: Int
+}
+
+fn main() {
+    const data: Bytes = grpc.reply(Placed(id: 7))       // error: type-mismatch
+    print(data.len())
+}

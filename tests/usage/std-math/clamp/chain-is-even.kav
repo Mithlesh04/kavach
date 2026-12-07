@@ -1,0 +1,16 @@
+// Item: std.math.clamp
+// Category: chain
+// About: The clamped value feeds is_even.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.is_even
+// expect output: false
+
+use std.math
+
+fn main() {
+    const page = -8
+    print(math.clamp(page, 1, 50).is_even())
+}

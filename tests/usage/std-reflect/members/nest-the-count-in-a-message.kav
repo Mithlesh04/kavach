@@ -1,0 +1,21 @@
+// Item: std.reflect.members
+// Category: nest
+// About: The number of members is used inside interpolation.
+// Spec: 14.32
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Point has 3 members
+
+type Point {
+    x: Int
+    y: Int
+
+    fn sum(self) -> Int {
+        self.x + self.y
+    }
+}
+
+fn main() {
+    print(`Point has {Point.members().len()} members`)
+}

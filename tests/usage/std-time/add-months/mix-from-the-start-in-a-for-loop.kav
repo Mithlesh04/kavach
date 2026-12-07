@@ -1,0 +1,21 @@
+// Item: std.time.Date.add_months
+// Category: mix
+// About: In a for loop, each month is counted from the start, so the 31st comes back whenever a month has one.
+// Spec: 14.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 2026-01-31
+// expect output: 2026-02-28
+// expect output: 2026-03-31
+// expect output: 2026-04-30
+
+use std.time
+
+fn main() {
+    const start = time.Date(year: 2026, month: 1, day: 31)
+    for n in 0..4 {
+        print(start.add_months(n).iso())
+    }
+}

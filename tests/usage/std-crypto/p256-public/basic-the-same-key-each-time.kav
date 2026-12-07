@@ -1,0 +1,18 @@
+// Item: std.crypto.p256_public
+// Category: basic
+// About: crypto.p256_public gives the public key that goes with a P-256 secret key: the same one each time.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.p256_secret
+// expect output: true
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.p256_secret()
+    const first = try crypto.p256_public(key)
+    const second = try crypto.p256_public(key)
+    print(first == second)
+}

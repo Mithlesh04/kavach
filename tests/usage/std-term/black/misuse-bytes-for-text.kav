@@ -1,0 +1,17 @@
+// Item: std.term.black
+// Category: misuse
+// About: term.black takes text, so Bytes must be read as text first.
+// Spec: 14.13, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(term.black(data.text() ?? ""))
+// expect compile error
+
+use std.term
+
+fn main() {
+    const data = "v1".bytes()
+    print(term.black(data))       // error: type-mismatch
+}

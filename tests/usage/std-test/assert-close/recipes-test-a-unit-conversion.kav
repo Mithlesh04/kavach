@@ -1,0 +1,20 @@
+// Item: std.test.assert_close
+// Category: recipes
+// About: A test checks a Celsius to Fahrenheit conversion against values from a table, as close floats.
+// Spec: 14.7, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// expect test pass
+
+use std.test
+
+fn to_fahrenheit(celsius: Float) -> Float {
+    celsius * 9.0 / 5.0 + 32.0
+}
+
+test "body temperature and the point where both scales meet" {
+    try test.assert_close(to_fahrenheit(37.0), 98.6)
+    try test.assert_close(to_fahrenheit(-40.0), -40.0)
+}

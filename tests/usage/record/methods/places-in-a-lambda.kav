@@ -1,0 +1,23 @@
+// Item: record.methods
+// Category: places
+// About: A method is called inside a lambda given to map.
+// Spec: 2.5, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [6, 1]
+
+type Rect {
+    width: Int
+    height: Int
+
+    fn area(self) -> Int {
+        self.width * self.height
+    }
+}
+
+fn main() {
+    const rects = [Rect(width: 2, height: 3), Rect(width: 1, height: 1)]
+    print(rects.map(r => r.area()))
+}

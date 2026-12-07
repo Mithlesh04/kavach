@@ -1,0 +1,18 @@
+// Item: list.get
+// Category: stages
+// About: get never fails, so a known index past the end compiles and gives none, the same as one worked out while running.
+// Spec: 2.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: none
+// expect output: none
+// expect output: none
+
+fn main() {
+    const scores = [90, 75, 60]
+    const at = 5
+    print(scores.get(5))
+    print(scores.get(at))
+    print(scores.get("chai!".len()))
+}

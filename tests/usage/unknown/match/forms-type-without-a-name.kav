@@ -1,0 +1,24 @@
+// Item: unknown.match
+// Category: forms
+// About: An arm _: T takes a type without naming the value, for one type or several.
+// Spec: 2.23, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: a float
+// expect output: text
+// expect output: other
+
+fn kind(u: Unknown) -> String {
+    match u {
+        _: Float => "a float",
+        _: String | Char => "text",
+        _ => "other",
+    }
+}
+
+fn main() {
+    print(kind(2.5))
+    print(kind('x'))
+    print(kind(7))
+}

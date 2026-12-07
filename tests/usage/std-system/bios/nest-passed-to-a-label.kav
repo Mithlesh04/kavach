@@ -1,0 +1,20 @@
+// Item: std.system.bios
+// Category: nest
+// About: The firmware's version is passed straight from system.bios() to another function.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.starts_with
+// Needs: machine
+// expect output: true
+
+use std.system
+
+fn label(version: String) -> String {
+    "firmware " + version
+}
+
+fn main() {
+    print(label(system.bios().version).starts_with("firmware "))
+}

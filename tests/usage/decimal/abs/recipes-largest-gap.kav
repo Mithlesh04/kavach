@@ -1,0 +1,19 @@
+// Item: decimal.abs
+// Category: recipes
+// About: The largest gap between a budget and what was spent, up or down.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: decimal.max, for
+// expect output: 6.55
+
+fn main() {
+    const planned: [Decimal] = [120.00, 45.50, 80.00]
+    const spent: [Decimal] = [118.25, 52.05, 79.90]
+    let worst: Decimal = 0
+    for i in 0..planned.len() {
+        worst = worst.max((spent[i] - planned[i]).abs())
+    }
+    print(worst)
+}

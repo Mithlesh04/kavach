@@ -1,0 +1,15 @@
+// Item: std.random.Key.fold
+// Category: fails
+// About: fold requires a number from 0 up, so -1 is a contract failure.
+// Spec: 14.15, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic: contract failed
+
+use std.random
+
+fn main() {
+    const i = [-1][0]
+    print(random.key(42).fold(i))
+}

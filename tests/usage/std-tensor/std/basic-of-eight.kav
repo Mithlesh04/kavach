@@ -1,0 +1,14 @@
+// Item: std.tensor.Tensor.std
+// Category: basic
+// About: std with correction 0 gives the population standard deviation.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2.0
+
+use std.tensor
+
+fn main() {
+    print(tensor.of([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]).std(correction: 0))
+}

@@ -1,0 +1,21 @@
+// Item: int.bit_and
+// Category: mix
+// About: bit_and in a for loop counts the users who may write.
+// Spec: 2.16, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if
+// expect output: 2
+
+fn main() {
+    const write = 0b010
+    const users = [0b110, 0b100, 0b011, 0b001]
+    let writers = 0
+    for rights in users {
+        if rights.bit_and(write) != 0 {
+            writers += 1
+        }
+    }
+    print(writers)
+}

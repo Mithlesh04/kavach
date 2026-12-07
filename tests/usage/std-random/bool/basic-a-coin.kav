@@ -1,0 +1,14 @@
+// Item: std.random.bool
+// Category: basic
+// About: random.bool gives true or false.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.random
+
+fn main() {
+    print([true, false].contains(random.bool()))
+}

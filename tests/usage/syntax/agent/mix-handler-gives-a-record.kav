@@ -1,0 +1,25 @@
+// Item: agent
+// Category: mix
+// About: A handler gives a record value made from its parameters, and the sender prints it.
+// Spec: 8.8, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: type
+// expect output: Bill(item: "chai", total: 60)
+
+type Bill {
+    item: String
+    total: Int
+}
+
+agent Till {
+    on bill(item: String, count: Int) -> Bill {
+        Bill(item: item, total: count * 20)
+    }
+}
+
+fn main() ! Error {
+    const till = Till.start()
+    print(try till.bill("chai", 3))
+}

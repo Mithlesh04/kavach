@@ -1,0 +1,21 @@
+// Item: std.fs.chunks
+// Category: stages
+// About: Under kavach test with Fs = fake, fs.chunks reads in pieces a file the test wrote to the disk in memory; the last piece is shorter.
+// Spec: 11.8, 11.5, 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.fs.write_bytes
+// Stages: test
+// expect test pass
+
+use std.fs
+
+test "a file on the disk in memory comes in pieces" uses Fs with Fs = fake {
+    try fs.write_bytes("upload.bin", "abcdefghij".bytes())
+    let sizes: [Int] = []
+    for piece in try fs.chunks("upload.bin", 4) {
+        sizes.push(piece.len())
+    }
+    assert sizes == [4, 4, 2]
+}

@@ -1,0 +1,22 @@
+// Item: std.log.name_span
+// Category: mix
+// About: In a for loop, each round's span is renamed on its own, and each round's span has its trace.
+// Spec: 14.12, 4.4, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, std.log.trace_id
+// expect output: POST /orders true
+// expect output: GET /orders/{id} true
+
+use std.log
+
+fn main() {
+    const routes = ["POST /orders", "GET /orders/{id}"]
+    for route in routes {
+        log.span("request") {
+            log.name_span(route)
+            print(route, log.trace_id() != none)
+        }
+    }
+}

@@ -1,0 +1,23 @@
+// Item: without
+// Category: places
+// About: Inside a generic function, Pair<T, Int> without right keeps the field whose type is T.
+// Spec: 2.24, 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: (left: "a")
+// expect output: (left: 2.5)
+
+type Pair<A, B> {
+    left: A
+    right: B
+}
+
+fn lefts<T>(p: Pair<T, Int>) -> Pair<T, Int> without right {
+    p.without(right)
+}
+
+fn main() {
+    print(lefts(Pair(left: "a", right: 1)))
+    print(lefts(Pair(left: 2.5, right: 1)))
+}

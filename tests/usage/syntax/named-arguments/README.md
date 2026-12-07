@@ -1,0 +1,19 @@
+# named-arguments
+
+Any parameter can be passed by name, after the positional arguments. A parameter may have a default, which may read the parameters before it: `fn area(w: Int, h: Int = w) -> Int`. Spec [3.2](../../../../docs/spec/03-functions.md#32-named-arguments-and-defaults).
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-count-by-name](basic-count-by-name.kav) | basic | positive | a default left out, then given by name |
+| [forms.cases.toml](forms.cases.toml) | forms | positive, 10 rows | literal, earlier-parameter, method-call and optional defaults; all left out; a later one named; on a method |
+| [places-task-and-lambda](places-task-and-lambda.kav) | places | positive | named arguments in a `spawn` call and inside a lambda |
+| [mix-with-inout](mix-with-inout.kav) | mix | positive | an `inout` parameter beside a default |
+| [edges-empty-list-default](edges-empty-list-default.kav) | edges | positive | `[]` as a default |
+| [misuse-default-reads-a-later-parameter](misuse-default-reads-a-later-parameter.kav) | misuse | negative | a default reads a parameter after it |
+| [recipes-build-a-link](recipes-build-a-link.kav) | recipes | positive | a link with a default host and scheme |
+| [stages-literal-by-name-breaks-a-require](stages-literal-by-name-breaks-a-require.kav) | stages | negative | `people: 0` given by name is a known argument, so the broken require is found when compiling |
+| n/a | layout | | made by the tool from the cases above |
+
+How each call is written, positional, named, reversed and with defaults left out, is the matrix [fn/inputs-calls.matrix.toml](../fn/inputs-calls.matrix.toml).
+
+Already covered by the conformance tests, so not written again: [named-arguments-and-defaults](../../../conformance/03-functions/named-arguments-and-defaults.kav), [named-arguments-go-in-any-order](../../../conformance/03-functions/named-arguments-go-in-any-order.kav), [positional-arguments-come-first](../../../conformance/03-functions/positional-arguments-come-first.kav), [an-argument-is-given-once](../../../conformance/03-functions/an-argument-is-given-once.kav), [an-argument-named-twice-is-an-error](../../../conformance/03-functions/an-argument-named-twice-is-an-error.kav), [unknown-argument-names-are-an-error](../../../conformance/03-functions/unknown-argument-names-are-an-error.kav), [a-parameter-without-a-default-must-be-given](../../../conformance/03-functions/a-parameter-without-a-default-must-be-given.kav), [a-default-has-the-parameters-type](../../../conformance/03-functions/a-default-has-the-parameters-type.kav) and [a-default-may-read-earlier-parameters](../../../conformance/03-functions/a-default-may-read-earlier-parameters.kav).

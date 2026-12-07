@@ -1,0 +1,26 @@
+// Item: match
+// Category: recipes
+// About: Greet a user by nickname when they gave one, and by full name when not.
+// Spec: 4.3, 2.7, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Hello, Asha Rao
+// expect output: Hi Ravi
+
+type User {
+    name: String
+    nickname?: String
+}
+
+fn greet(user: User) -> String {
+    match user.nickname {
+        none => `Hello, {user.name}`,
+        nick => `Hi {nick}`,
+    }
+}
+
+fn main() {
+    print(greet(User(name: "Asha Rao")))
+    print(greet(User(name: "Ravi Kumar", nickname: "Ravi")))
+}

@@ -1,0 +1,19 @@
+// Item: std.agents.answer
+// Category: misuse
+// About: `approved` is a `Bool`, not a word.
+// Spec: 14.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     try agents.answer(id, approved: true, by: "asha")
+// expect compile error
+
+use std.agents
+
+fn approve(id: String) ! ApprovalError uses Approvals {
+    try agents.answer(id, approved: "yes", by: "asha")      // error: type-mismatch
+}
+
+fn main() {
+}

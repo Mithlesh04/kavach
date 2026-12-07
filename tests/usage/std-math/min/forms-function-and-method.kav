@@ -1,0 +1,17 @@
+// Item: std.math.min
+// Category: forms
+// About: math.min(a, b) and the method a.min(b) are two ways to write the same thing.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.min
+// expect output: 1.0 1.0
+
+use std.math
+
+fn main() {
+    const asked = 2.5
+    const limit = 1.0
+    print(math.min(asked, limit), asked.min(limit))
+}

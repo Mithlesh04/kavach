@@ -1,0 +1,32 @@
+// Item: ptr.write_volatile
+// Category: recipes
+// About: A light's control register is switched on and off by a safe function that writes it with write_volatile.
+// Spec: 6.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, fn, for, if, ptr.read_volatile
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "board"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 1
+// expect output: 0
+// expect output: 1
+
+fn set_light(control: Ptr<UInt32>, on: Bool) {
+    const value: UInt32 = if on { 1 } else { 0 }
+    unsafe { control.write_volatile(value) }
+}
+
+fn main() {
+    const light: Ptr<UInt32> = unsafe { alloc(1) }
+    for on in [true, false, true] {
+        set_light(light, on)
+        print(unsafe { light.read_volatile() })
+    }
+    unsafe { free(light) }
+}

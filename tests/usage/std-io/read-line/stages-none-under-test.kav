@@ -1,0 +1,27 @@
+// Item: std.io.read_line
+// Category: stages
+// About: kavach run reads the line given on standard input; under kavach test io.read_line gives none at once, so a test never waits for typing.
+// Spec: 14.3, 14.6, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// Stdin:
+//     asha
+// expect output: hello, asha
+// expect test pass
+
+use std.io
+
+fn greeting() -> String {
+    const name = io.read_line() ?? "friend"
+    `hello, {name}`
+}
+
+fn main() {
+    print(greeting())
+}
+
+test "a test reads no input" {
+    assert greeting() == "hello, friend"
+}

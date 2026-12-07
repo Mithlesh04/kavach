@@ -1,0 +1,37 @@
+// Item: std.http.websocket
+// Category: basic
+// About: A handler answers with http.websocket, and its session answers each text message.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.websocket_connect, std.http.WebSocket.receive, std.http.WebSocket.send_text, std.net.listen
+// Needs: net
+// expect output: HELLO
+
+use std.http
+use std.net
+
+fn shout(r: Request) -> Response {
+    http.websocket(r, ws => {
+        while true {
+            const message = (try ws.receive()) ?? break
+            match message {
+                WsMessage.Text(text) => try ws.send_text(text.upper()),
+                WsMessage.Binary(_) => {},
+            }
+        }
+    })
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, shout)
+    const ws = try http.websocket_connect(`ws://{listener.address()}/shout`)
+    try ws.send_text("hello")
+    match (try ws.receive()) ?? WsMessage.Text(text: "nothing") {
+        WsMessage.Text(text) => print(text),
+        WsMessage.Binary(_) => print("binary"),
+    }
+    ws.close()
+}

@@ -1,0 +1,21 @@
+# set.len
+
+`s.len() -> Int` gives how many values the set holds; equal values count once ([14.2](../../../../docs/spec/14-standard-library/02-built-in-methods.md)).
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-count-values](basic-count-values.kav) | basic | positive | four names, one repeated |
+| n/a | forms | | it has one form: the method call |
+| n/a | layout | | made by the tool from the other cases |
+| [inputs-call-result](inputs-call-result.kav) | inputs | positive | a function's result |
+| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [nest-in-condition](nest-in-condition.kav) | nest | positive | compared with a list's len |
+| [chain-is-odd](chain-is-odd.kav) | chain | positive | len, then is_odd |
+| n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
+| n/a | mix | | the recipes use it with other features |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | empty, zeros, nested, tuples, full |
+| [misuse-len-function](misuse-len-function.kav) | misuse | negative | `len(tags)` is refused |
+| n/a | fails | | it never fails while running |
+| [recipes-count-distinct-colours](recipes-count-distinct-colours.kav) | recipes | positive | different colours in a picture |
+| n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so values known while compiling and values worked out while running give the same result in every stage |
+| [conformance: sets-hold-each-value-once](../../../conformance/14-standard-library/sets-hold-each-value-once.kav) | basic | positive | len after add and remove |

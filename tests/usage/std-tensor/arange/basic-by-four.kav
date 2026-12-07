@@ -1,0 +1,14 @@
+// Item: std.tensor.arange
+// Category: basic
+// About: tensor.arange counts from start by step, leaving out end.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [2, 6, 10]
+
+use std.tensor
+
+fn main() {
+    print(tensor.arange(2, 11, 4).items)
+}

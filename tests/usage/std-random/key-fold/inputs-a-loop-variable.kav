@@ -1,0 +1,20 @@
+// Item: std.random.Key.fold
+// Category: inputs
+// About: The number may be a loop variable, one key for each step.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.unique
+// expect output: 5
+
+use std.random
+
+fn main() {
+    const k = random.key(42)
+    let keys: [random.Key] = []
+    for step in 0..5 {
+        keys.push(k.fold(step))
+    }
+    print(keys.unique().len())
+}

@@ -1,0 +1,20 @@
+// Item: std.time.DateTime.format
+// Category: mix
+// About: One moment is written with each pattern of a list, in a for loop.
+// Spec: 14.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, std.time.utc
+// expect output: 2026-11-04
+// expect output: 04.11.2026
+// expect output: Nov 4, 2026
+
+use std.time
+
+fn main() {
+    const at = time.utc(1_793_783_130_000)
+    for pattern in ["YYYY-MM-DD", "DD.MM.YYYY", "MMM D, YYYY"] {
+        print(at.format(pattern))
+    }
+}

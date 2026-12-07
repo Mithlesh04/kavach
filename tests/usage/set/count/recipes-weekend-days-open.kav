@@ -1,0 +1,15 @@
+// Item: set.count
+// Category: recipes
+// About: How many of a shop's open days are weekend days.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.contains
+// expect output: 2 weekend days open
+
+fn main() {
+    const open_days = Set.of("mon", "tue", "sat", "sun")
+    const weekend = Set.of("sat", "sun")
+    print(`{open_days.count(d => weekend.contains(d))} weekend days open`)
+}

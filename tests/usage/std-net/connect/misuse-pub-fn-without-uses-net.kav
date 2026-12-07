@@ -1,0 +1,21 @@
+// Item: std.net.connect
+// Category: misuse
+// About: A public function that connects must list Net in its uses clause.
+// Spec: 14.10, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn dial(address: String) -> Connection ! NetError uses Net {
+//         try net.connect(address)
+//     }
+// expect compile error
+
+use std.net
+
+pub fn dial(address: String) -> Connection ! NetError {
+    try net.connect(address)       // error: capability
+}
+
+fn main() {
+}

@@ -1,0 +1,27 @@
+schema = 1
+item = "std.http.json_response"
+category = "edges"
+about = "http.json_response of {how} decodes back unchanged."
+spec = "14.11, 2.12"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.of, std.json.decode"
+template = """
+use std.http
+use std.json
+
+fn main() ! Error {
+    const original: {type} = {value}
+    const answer = http.json_response(200, json.of(original))
+    print((try json.decode<{type}>(answer.body.text() ?? "")) == original)
+}
+"""
+expect_output = ["true"]
+columns = ["how", "type", "value"]
+rows = [
+  ["an-empty-list",        "[Int]",    "[]"],
+  ["empty-text",           "String",   "\"\""],
+  ["text-past-ascii",      "String",   "\"चाय\""],
+  ["the-largest-int",      "Int",      "9223372036854775807"],
+  ["no-value",             "Int?",     "none"],
+]

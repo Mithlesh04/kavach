@@ -1,0 +1,21 @@
+// Item: inout
+// Category: fails
+// About: Adding one to an inout Int8 that holds 127 overflows, which is a panic.
+// Spec: 3.9, 2.1, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int
+// expect output: start
+// expect panic
+
+fn bump(inout n: Int8) {
+    n += 1
+}
+
+fn main() {
+    let level: Int8 = 127
+    print("start")
+    bump(level)
+    print(level)
+}

@@ -1,0 +1,15 @@
+// Item: std.math.gamma
+// Category: nest
+// About: Two gammas in a quotient give the ways to order 3 of 6 things: 6! / 3!.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    print((math.gamma(7.0) / math.gamma(4.0)).near(120.0))
+}

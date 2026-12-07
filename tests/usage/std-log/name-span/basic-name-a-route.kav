@@ -1,0 +1,19 @@
+// Item: std.log.name_span
+// Category: basic
+// About: log.name_span renames the current span; the span and its trace go on as before.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log.trace_id
+// expect output: true
+
+use std.log
+
+fn main() {
+    log.span("GET") {
+        const before = log.trace_id()
+        log.name_span("GET /orders/:id")
+        print(log.trace_id() == before)
+    }
+}

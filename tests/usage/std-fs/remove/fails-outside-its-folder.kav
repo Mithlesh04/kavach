@@ -1,0 +1,26 @@
+// Item: std.fs.remove
+// Category: fails
+// About: Inside uses Fs("folder"), removing a file outside the folder fails with Denied, and the file stays.
+// Spec: 14.3, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.exists
+// Needs: files
+// expect output: Denied(path: "usage-fs-remove-fails/keep.db")
+// expect output: true
+
+use std.fs
+
+fn clean(path: String) ! FsError uses Fs("./usage-fs-remove-fails/tmp") {
+    try fs.remove(path)
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-remove-fails"
+    try fs.create_dir(`{dir}/tmp`)
+    try fs.write_text(`{dir}/keep.db`, "data")
+    clean(`{dir}/keep.db`) catch e => print(e)
+    print(fs.exists(`{dir}/keep.db`))
+    try fs.remove_all(dir)
+}

@@ -1,0 +1,15 @@
+// Item: list.pop
+// Category: basic
+// About: pop takes the last item out of a let list and gives it as an optional.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: plate
+// expect output: ["cup"]
+
+fn main() {
+    let stack = ["cup", "plate"]
+    print(stack.pop() ?? "nothing")
+    print(stack)
+}

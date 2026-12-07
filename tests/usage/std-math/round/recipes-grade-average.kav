@@ -1,0 +1,19 @@
+// Item: std.math.round
+// Category: recipes
+// About: A grade point average from three grades, rounded to two places.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.mean
+// expect output: 3.67
+
+use std.math
+
+fn average(grades: [Float]) -> Float {
+    math.round(grades.mean(g => g) ?? 0.0, 2)
+}
+
+fn main() {
+    print(average([3.7, 3.3, 4.0]))
+}

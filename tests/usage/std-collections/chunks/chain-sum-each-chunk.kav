@@ -1,0 +1,15 @@
+// Item: std.collections.chunks
+// Category: chain
+// About: Each chunk is summed, giving a total per batch.
+// Spec: 14.9, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.sum
+// expect output: [3, 7, 5]
+
+use std.collections
+
+fn main() {
+    print(collections.chunks([1, 2, 3, 4, 5], 2).map(batch => batch.sum(n => n)))
+}

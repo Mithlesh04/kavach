@@ -1,0 +1,19 @@
+// Item: std.math.ln
+// Category: recipes
+// About: The years money takes to double at 7 percent a year, rounded up to whole years.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.ceil
+// expect output: 11.0
+
+use std.math
+
+fn years_to_double(rate: Float) -> Float {
+    math.ceil(math.ln(2.0) / math.ln(1.0 + rate))
+}
+
+fn main() {
+    print(years_to_double(0.07))
+}

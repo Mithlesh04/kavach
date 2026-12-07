@@ -1,0 +1,17 @@
+// Item: json.float
+// Category: recipes
+// About: The average star rating of reviews read from JSON.
+// Spec: 2.12, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse, json.list, list.map, list.sum
+// expect output: average 4.5
+
+use std.json
+
+fn main() ! JsonError {
+    const reviews = try json.parse(`[\{"stars": 4}, \{"stars": 5}, \{"stars": 4.5}]`)
+    const stars = (reviews.list() ?? []).map(r => r["stars"].float() ?? 0.0)
+    print(`average {stars.sum(s => s) / Float(stars.len())}`)
+}

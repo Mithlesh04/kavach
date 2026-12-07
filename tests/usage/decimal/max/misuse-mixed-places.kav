@@ -1,0 +1,16 @@
+// Item: decimal.max
+// Category: misuse
+// About: A Decimal with fixed places is another type, so it is not given where a plain Decimal is expected.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(bid.max(Decimal(reserve)))
+// expect compile error
+
+fn main() {
+    const bid: Decimal = 99.75
+    const reserve: Decimal<digits: 10, places: 2> = 100.00
+    print(bid.max(reserve))       // error: type-mismatch
+}

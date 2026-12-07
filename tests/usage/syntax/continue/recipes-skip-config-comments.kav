@@ -1,0 +1,24 @@
+// Item: continue
+// Category: recipes
+// About: Reading settings lines, continue skips blank lines and lines that start with `#`.
+// Spec: 4.6, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, let, if, string.is_empty, string.starts_with, operator.logic
+// expect output: port=8080
+// expect output: host=local
+// expect output: 2 settings
+
+fn main() {
+    const lines = ["# settings", "port=8080", "", "host=local"]
+    let count = 0
+    for line in lines {
+        if line.is_empty() or line.starts_with("#") {
+            continue
+        }
+        count += 1
+        print(line)
+    }
+    print(`{count} settings`)
+}

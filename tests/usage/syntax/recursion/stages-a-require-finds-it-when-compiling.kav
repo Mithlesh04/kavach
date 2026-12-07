@@ -1,0 +1,22 @@
+// Item: recursion
+// Category: stages
+// About: With a require that states where the recursion ends, the same literal argument is a compile error instead of a panic.
+// Spec: 3.8, 7.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require
+// expect compile error
+
+fn steps_to_zero(n: Int) -> Int
+    require n >= 0
+{
+    if n == 0 {
+        return 0
+    }
+    1 + steps_to_zero(n - 1)
+}
+
+fn main() {
+    print(steps_to_zero(-1))        // error: always-fails
+}

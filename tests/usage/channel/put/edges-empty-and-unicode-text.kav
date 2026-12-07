@@ -1,0 +1,20 @@
+// Item: sender.put
+// Category: edges
+// About: put passes empty text and Devanagari text through a channel unchanged.
+// Spec: 9.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: sender.close, for
+// expect output: []
+// expect output: [नमस्ते]
+
+fn main() {
+    const (send, receive) = Channel<String>(capacity: 2)
+    send.put("")
+    send.put("नमस्ते")
+    send.close()
+    for word in receive {
+        print(`[{word}]`)
+    }
+}

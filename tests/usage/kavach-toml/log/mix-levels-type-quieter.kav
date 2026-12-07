@@ -1,0 +1,36 @@
+// Item: kavach-toml.log.levels
+// Category: mix
+// About: An event type's own level in [log.levels] wins over [log] level, so a noisy type is left out while others are written.
+// Spec: 14.12, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [log]
+//     level = "info"
+//
+//     [log.levels]
+//     CacheMiss = "error"
+// expect output: WARN Sold(item: "tea")
+// expect output: ERROR CacheMiss(key: "tea")
+
+use std.log
+
+type CacheMiss: LogEvent {
+    key: String
+}
+
+type Sold: LogEvent {
+    item: String
+}
+
+fn main() {
+    log.warn(CacheMiss(key: "rice"))
+    log.warn(Sold(item: "tea"))
+    log.error(CacheMiss(key: "tea"))
+}

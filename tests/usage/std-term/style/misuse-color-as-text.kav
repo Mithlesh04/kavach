@@ -1,0 +1,16 @@
+// Item: std.term.style
+// Category: misuse
+// About: A color is a Color value, not its name as text.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(term.style("FAIL", fg: Color.Red))
+// expect compile error
+
+use std.term
+
+fn main() {
+    print(term.style("FAIL", fg: "red"))       // error: type-mismatch
+}

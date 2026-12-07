@@ -1,0 +1,25 @@
+// Item: std.json.stringify
+// Category: recipes
+// About: Write a log as JSON lines, one compact object for each event.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: {"level":"info","message":"started","port":8080}
+// expect output: {"level":"warn","message":"slow reply","port":null}
+
+use std.json
+
+type Event {
+    level: String
+    message: String
+    port: Int?
+}
+
+fn main() {
+    const events = [Event(level: "info", message: "started", port: 8080), Event(level: "warn", message: "slow reply", port: none)]
+    for event in events {
+        print(json.stringify(event))
+    }
+}

@@ -1,0 +1,21 @@
+schema = 1
+item = "text-builder.len"
+category = "edges"
+about = "{says}"
+spec = "2.18"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const b = TextBuilder({start})
+    print(b.len())
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "start", "out", "says"]
+rows = [
+  ["empty",      '""',       "0", "An empty builder has length 0."],
+  ["devanagari", '"नमस्ते"', "6", "A vowel sign is a character of its own."],
+  ["emoji",      '"😀😀"',   "2", "An emoji is one character."],
+  ["tab",        '`a\tb`',   "3", "A tab written as an escape is one character."],
+]

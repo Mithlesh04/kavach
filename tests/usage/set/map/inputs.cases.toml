@@ -1,0 +1,24 @@
+schema = 1
+item = "set.map"
+category = "inputs"
+about = "map given {what} gives {shown}."
+spec = "14.2, 3.3, 3.4"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn bucket(score: Int) -> String {{
+    if score >= 50 {{ "pass" }} else {{ "fail" }}
+}}
+
+fn main() {{
+    const scores = Set.of(70, 20, 90)
+    print(scores.map({f}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "f", "shown"]
+rows = [
+  ["named-function", "a named function",          "bucket",                       'Set.of("pass", "fail")'],
+  ["lambda",         "a lambda that calls it",    "s => bucket(s).len()",         "Set.of(4)"],
+  ["to-tuple",       "a lambda giving a tuple",   "s => (bucket(s), s / 10)",     'Set.of(("pass", 7), ("fail", 2), ("pass", 9))'],
+]

@@ -1,0 +1,33 @@
+schema = 1
+item = "std.process.run"
+category = "inputs"
+about = "process.run takes {way}."
+spec = "14.23"
+since = "1.0.0"
+source = "ai"
+needs = "process"
+template = """
+use std.process
+
+fn version_flags() -> [String] {
+    ["--version"]
+}
+
+fn tool_name() -> String {
+    "git"
+}
+
+fn main() ! ProcessError uses Process, Console {
+    const done = try process.run({program}, {args})
+    print(done.code)
+}
+"""
+expect_output = ["0"]
+columns = ["case", "way", "program", "args"]
+rows = [
+  ["list-literal",       "a list literal",                 '"git"',       '["--version"]'],
+  ["expression-in-list", "an expression inside the list",  '"git"',       '["--ver" + "sion"]'],
+  ["args-from-a-call",   "a call that gives the list",     '"git"',       "version_flags()"],
+  ["program-from-a-call", "the program from a call",       "tool_name()", '["--version"]'],
+  ["folder-and-env",     "folder and env given",           '"git"',       '["--version"], folder: "", env: {:}'],
+]

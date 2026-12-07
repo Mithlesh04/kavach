@@ -1,0 +1,17 @@
+// Item: std.image.pixel
+// Category: misuse
+// About: A pixel's place is whole numbers, not `Float`s.
+// Spec: 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(dot.pixel(0, 0))
+// expect compile error
+
+use std.image
+
+fn main() {
+    const dot = image.new(1, 1, [0, 0, 0, 255])
+    print(dot.pixel(0.0, 0.0))          // error: type-mismatch
+}

@@ -1,0 +1,26 @@
+schema = 1
+item = "std.compress.encode"
+category = "edges"
+about = "{data.name} encoded as {format} decodes to the same bytes."
+spec = "14.21"
+since = "1.0.0"
+source = "ai"
+strength = "full"
+template = """
+use std.compress
+
+fn main() ! Error {
+    const data = {data.code}
+    const packed = compress.encode(data, Format.{format})
+    print(try compress.decode(packed, Format.{format}) == data)
+}
+"""
+expect_output = ["true"]
+
+[axes]
+format = ["Gzip", "Deflate", "Zstd", "Brotli", "Lz4"]
+data = [
+  { name = "no-bytes", code = "Bytes([])" },
+  { name = "one-zero-byte", code = "Bytes([0])" },
+  { name = "every-byte-value-once", code = "Bytes((0..256).map(n => UInt8(n)))" },
+]

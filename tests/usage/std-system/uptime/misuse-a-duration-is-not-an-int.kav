@@ -1,0 +1,17 @@
+// Item: std.system.uptime
+// Category: misuse
+// About: The uptime is a Duration; its milliseconds are its ms field.
+// Spec: 14.25, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const up: Int = system.uptime().ms
+// expect compile error
+
+use std.system
+
+fn main() uses System {
+    const up: Int = system.uptime()         // error: type-mismatch
+    print(up > 0)
+}

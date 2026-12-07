@@ -1,0 +1,22 @@
+// Item: std.regex.advanced
+// Category: inputs
+// About: regex.advanced takes a lookahead pattern from a parameter.
+// Spec: 14.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.regex.Regex.find
+// expect output: 5
+// expect output: none
+
+use std.regex
+
+fn amount_before(unit: String, line: String) -> String? ! RegexError {
+    const pattern = try regex.advanced(`\\d+(?= {unit})`)
+    pattern.find(line)
+}
+
+fn main() ! Error {
+    print(try amount_before("kg", "5 kg and 7 lb"))
+    print(try amount_before("g", "5 kg and 7 lb"))
+}

@@ -1,0 +1,19 @@
+// Item: std.json.describe
+// Category: edges
+// About: A function with no doc comment, no parameters and no capabilities gives empty text and empty lists.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [] 0 [] []
+
+use std.json
+
+fn answer() -> Int {
+    42
+}
+
+fn main() {
+    const d = json.describe(answer)
+    print(`[{d.doc}]`, d.params.len(), d.capabilities, d.examples)
+}

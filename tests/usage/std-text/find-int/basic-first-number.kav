@@ -1,0 +1,14 @@
+// Item: std.text.find_int
+// Category: basic
+// About: find_int gives the first whole number written inside text.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 204
+
+use std.text
+
+fn main() {
+    print(text.find_int("Room 204, floor 2") ?? 0)
+}

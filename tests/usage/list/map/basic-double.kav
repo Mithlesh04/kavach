@@ -1,0 +1,13 @@
+// Item: list.map
+// Category: basic
+// About: map gives a new list with each item passed through the lambda.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [40, 90]
+
+fn main() {
+    const portions = [20, 45]
+    print(portions.map(p => p * 2))
+}

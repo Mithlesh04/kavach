@@ -1,0 +1,25 @@
+// Item: std.log.traceparent
+// Category: mix
+// About: The header goes into an optional field of a message record; outside a span the field is none.
+// Spec: 14.12, 2.7, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, optional
+// expect output: Message(body: "boot", traceparent: none)
+// expect output: true
+
+use std.log
+
+type Message {
+    body: String
+    traceparent: String?
+}
+
+fn main() {
+    print(Message(body: "boot", traceparent: log.traceparent()))
+    log.span("send") {
+        const message = Message(body: "order 7", traceparent: log.traceparent())
+        print(message.traceparent != none)
+    }
+}

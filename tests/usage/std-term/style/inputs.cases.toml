@@ -1,0 +1,24 @@
+schema = 1
+item = "std.term.style"
+category = "inputs"
+about = "term.style called with {how} gives its text back unchanged when output is not a terminal."
+spec = "14.13"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.term
+
+fn main() {
+    print(term.style("ready"{colors}))
+}
+"""
+expect_output = ["ready"]
+columns = ["how", "colors"]
+rows = [
+  ["only-fg",       ', fg: Color.Green'],
+  ["only-bg",       ', bg: Color.Blue'],
+  ["both",          ', fg: Color.Black, bg: Color.Cyan'],
+  ["neither",       ''],
+  ["explicit-none", ', fg: none, bg: none'],
+  ["picked",        ', fg: [Color.Red, Color.Magenta][1]'],
+]

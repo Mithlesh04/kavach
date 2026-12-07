@@ -1,0 +1,18 @@
+// Item: int.checked_add
+// Category: inputs
+// About: checked_add adds two parameters and gives none when their sum doesn't fit.
+// Spec: 5.6, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 30000
+// expect output: none
+
+fn total(left: Int16, right: Int16) -> Int16? {
+    left.checked_add(right)
+}
+
+fn main() {
+    print(total(10000, 20000))
+    print(total(20000, 20000))
+}

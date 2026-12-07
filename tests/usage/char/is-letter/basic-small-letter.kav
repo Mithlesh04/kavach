@@ -1,0 +1,12 @@
+// Item: char.is_letter
+// Category: basic
+// About: is_letter is true for a letter.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    print('a'.is_letter())
+}

@@ -1,0 +1,19 @@
+// Item: generics
+// Category: basic
+// About: A generic function takes a value of any type and gives a list holding it twice; the type comes from the argument.
+// Spec: 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list
+// expect output: ["ha", "ha"]
+// expect output: [3, 3]
+
+fn repeat_twice<T>(item: T) -> [T] {
+    [item, item]
+}
+
+fn main() {
+    print(repeat_twice("ha"))
+    print(repeat_twice(3))
+}

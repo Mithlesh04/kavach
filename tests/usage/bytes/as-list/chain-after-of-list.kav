@@ -1,0 +1,13 @@
+// Item: bytes.as_list
+// Category: chain
+// About: as_list reads back what Bytes.of_list wrote.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.of_list
+// expect output: [5, -5]
+
+fn main() {
+    print(Bytes.of_list<Int32>([5, -5]).as_list<Int32>() ?? [])
+}

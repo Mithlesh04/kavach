@@ -1,0 +1,13 @@
+// Item: list.unique_by
+// Category: basic
+// About: unique_by keeps the first item with each key, in order.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["tea", "milk", "om"]
+
+fn main() {
+    const words = ["tea", "milk", "toy", "salt", "om"]
+    print(words.unique_by(w => w.len()))
+}

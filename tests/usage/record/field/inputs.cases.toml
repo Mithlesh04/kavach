@@ -1,0 +1,25 @@
+schema = 1
+item = "record.field"
+category = "inputs"
+about = "A field is read from {name}."
+spec = "2.4, 2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Order {
+    id: Int
+    item: String
+}
+
+fn main() {
+    print({code}.item)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "code", "shown"]
+rows = [
+  ["a-literal",        "Order(id: 7, item: \"tea\")",                                 "tea"],
+  ["a-list-item",      "[Order(id: 7, item: \"tea\"), Order(id: 8, item: \"cake\")][1]", "cake"],
+  ["a-with-copy",      "(Order(id: 7, item: \"tea\") with { item: \"milk\" })",       "milk"],
+  ["a-dict-value",     "({\"a\": Order(id: 7, item: \"tea\")}[\"a\"] ?? Order(id: 0, item: \"-\"))", "tea"],
+]

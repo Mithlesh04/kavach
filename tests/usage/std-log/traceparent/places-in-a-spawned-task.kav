@@ -1,0 +1,22 @@
+// Item: std.log.traceparent
+// Category: places
+// About: Inside a task spawned in a span, traceparent names the span's trace, as the task keeps it.
+// Spec: 14.12, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, string.split
+// expect output: 4bf92f3577b34da6a3ce929d0e0e4736
+
+use std.log
+
+fn header_trace() -> String {
+    (log.traceparent() ?? "").split("-")[1]
+}
+
+fn main() {
+    log.span("job", from: "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01") {
+        const task = spawn header_trace()
+        print(task.wait() catch "none")
+    }
+}

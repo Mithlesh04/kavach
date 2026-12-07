@@ -1,0 +1,37 @@
+// Item: std.log.warn
+// Category: recipes
+// About: A sender retries a failing upload and writes a warning for each attempt that failed.
+// Spec: 14.12, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: WARN Retrying(attempt: 1, reason: "timeout")
+// expect output: WARN Retrying(attempt: 2, reason: "timeout")
+// expect output: sent on attempt 3
+
+use std.log
+
+type Retrying: LogEvent {
+    attempt: Int
+    reason: String
+}
+
+type UploadError = Timeout
+
+fn upload(attempt: Int) -> Int ! UploadError {
+    if attempt < 3 {
+        fail UploadError.Timeout
+    }
+    attempt
+}
+
+fn main() {
+    for attempt in 1..=5 {
+        const done = upload(attempt) catch _ => {
+            log.warn(Retrying(attempt: attempt, reason: "timeout"))
+            continue
+        }
+        print(`sent on attempt {done}`)
+        break
+    }
+}

@@ -1,0 +1,16 @@
+// Item: shared.get
+// Category: edges
+// About: A Shared made with an empty list, its type written, gives the empty list.
+// Spec: 6.2, 2.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len
+// expect output: []
+// expect output: 0
+
+fn main() {
+    const log: Shared<[String]> = Shared([])
+    print(log.get())
+    print(log.get().len())
+}

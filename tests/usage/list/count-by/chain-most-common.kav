@@ -1,0 +1,14 @@
+// Item: list.count_by
+// Category: chain
+// About: The counts, turned into pairs and sorted by count, put the most common word first.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.to_list, list.sort_by
+// expect output: [("b", 3), ("a", 2), ("c", 1)]
+
+fn main() {
+    const words = ["c", "a", "b", "a", "b", "b"]
+    print(words.count_by(w => w).to_list().sort_by(p => -p.1))
+}

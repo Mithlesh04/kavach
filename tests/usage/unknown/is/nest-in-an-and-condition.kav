@@ -1,0 +1,19 @@
+// Item: unknown.is
+// Category: nest
+// About: In an if condition joined by and, the value is narrowed after is, so it can be compared as an Int.
+// Spec: 2.23, 2.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true false false
+
+fn is_big(u: Unknown) -> Bool {
+    if u is Int and u > 100 {
+        return true
+    }
+    false
+}
+
+fn main() {
+    print(is_big(500), is_big(5), is_big("500"))
+}

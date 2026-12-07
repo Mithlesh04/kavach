@@ -1,0 +1,14 @@
+// Item: float.max
+// Category: chain
+// About: max lifts a share to at least 0.0, then min caps it at 1.0.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.min
+// expect output: 1.0
+
+fn main() {
+    const share = 1.75
+    print(share.max(0.0).min(1.0))
+}

@@ -1,0 +1,17 @@
+// Item: operator.optional-chain
+// Category: types
+// About: `?.` calls a method on an optional String, giving an optional result.
+// Spec: 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper, operator.default
+// expect output: CHAI
+// expect output: nothing
+
+fn main() {
+    const drink: String? = "chai"
+    const empty: String? = none
+    print(drink?.upper())
+    print(empty?.upper() ?? "nothing")
+}

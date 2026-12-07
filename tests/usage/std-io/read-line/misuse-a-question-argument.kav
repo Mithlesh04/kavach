@@ -1,0 +1,18 @@
+// Item: std.io.read_line
+// Category: misuse
+// About: io.read_line takes no question; the question is printed first with io.write.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     io.write("Name? ")
+//     const name = io.read_line() ?? "guest"
+// expect compile error
+
+use std.io
+
+fn main() {
+    const name = io.read_line("Name? ") ?? "guest"       // error: arguments
+    print(name)
+}

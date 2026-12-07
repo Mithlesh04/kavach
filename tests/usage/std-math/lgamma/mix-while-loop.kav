@@ -1,0 +1,19 @@
+// Item: std.math.lgamma
+// Category: mix
+// About: lgamma in a while loop's test finds the first n whose n! passes e to the power 100.
+// Spec: 14.5, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while
+// expect output: 38
+
+use std.math
+
+fn main() {
+    let n = 1
+    while math.lgamma(Float(n) + 1.0) <= 100.0 {
+        n += 1
+    }
+    print(n)
+}

@@ -1,0 +1,28 @@
+// Item: std.reflect.members
+// Category: edges
+// About: A type with no fields or methods has no members, and a method that gives nothing has the result Nothing.
+// Spec: 14.32
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: []
+// expect output: Method log() -> Nothing
+
+type Marker {}
+
+type Counter {
+    n: Int
+
+    fn log(self) {
+        print(self.n)
+    }
+}
+
+fn main() {
+    print(Marker.members())
+    for m in Counter.members() {
+        if m.name == "log" {
+            print(`{m.kind} {m.name}() -> {m.result}`)
+        }
+    }
+}

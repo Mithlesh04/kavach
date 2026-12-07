@@ -1,0 +1,25 @@
+// Item: error-type
+// Category: edges
+// About: An Error made from a message in Devanagari prints that message unchanged.
+// Spec: 5.5, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, catch
+// expect output: उम्र गलत है: -2
+// expect output: 0
+
+fn check(age: Int) -> Int ! Error {
+    if age < 0 {
+        fail Error(`उम्र गलत है: {age}`)
+    }
+    age
+}
+
+fn main() {
+    const age = check(-2) catch e => {
+        print(e)
+        0
+    }
+    print(age)
+}

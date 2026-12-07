@@ -1,0 +1,13 @@
+// Item: list.max_by
+// Category: basic
+// About: max_by gives the item whose key is largest, as an optional.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ravi
+
+fn main() {
+    const scores = [("asha", 71), ("ravi", 88), ("mei", 64)]
+    print((scores.max_by(s => s.1) ?? ("nobody", 0)).0)
+}

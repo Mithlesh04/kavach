@@ -1,0 +1,19 @@
+// Item: std.http.websocket
+// Category: misuse
+// About: http.websocket takes a session function, not text to send.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     http.websocket(r, ws => try ws.send_text("welcome"))
+// expect compile error
+
+use std.http
+
+fn chat(r: Request) -> Response {
+    http.websocket(r, "welcome")       // error: type-mismatch
+}
+
+fn main() {
+}

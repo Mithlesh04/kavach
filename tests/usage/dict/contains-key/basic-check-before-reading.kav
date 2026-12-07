@@ -1,0 +1,15 @@
+// Item: dict.contains_key
+// Category: basic
+// About: contains_key says whether a dict holds a key, before its value is used.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: tea is in stock
+
+fn main() {
+    const stock = {"tea": 4, "milk": 0}
+    if stock.contains_key("tea") {
+        print("tea is in stock")
+    }
+}

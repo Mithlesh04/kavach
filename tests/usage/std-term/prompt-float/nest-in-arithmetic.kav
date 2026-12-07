@@ -1,0 +1,14 @@
+// Item: std.term.prompt_float
+// Category: nest
+// About: The number term.prompt_float gives, or its default, can be used inside arithmetic.
+// Spec: 14.13, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Price? 5.0
+
+use std.term
+
+fn main() {
+    print((term.prompt_float("Price?") ?? 2.5) * 2.0)
+}

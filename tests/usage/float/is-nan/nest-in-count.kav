@@ -1,0 +1,15 @@
+// Item: float.is_nan
+// Category: nest
+// About: is_nan inside a lambda counts the missing readings in a list.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.count
+// expect output: 2
+
+fn main() {
+    const missing = 0.0 / 0.0
+    const readings = [1.5, missing, 2.5, missing]
+    print(readings.count(r => r.is_nan()))
+}

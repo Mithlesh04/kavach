@@ -1,0 +1,15 @@
+// Item: operator.power
+// Category: misuse
+// About: Both sides of `**` are the same number type: an Int to a Float power is refused.
+// Spec: 1.8, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(Float(area) ** 0.5)
+// expect compile error
+
+fn main() {
+    const area: Int = 16
+    print(area ** 0.5)      // error: type-mismatch
+}

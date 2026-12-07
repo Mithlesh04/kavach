@@ -1,0 +1,16 @@
+// Item: list.join
+// Category: recipes
+// About: A header and a row are written as comma-separated lines.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: date,item,price
+// expect output: 2026-12-08,tea,20
+
+fn main() {
+    const header = ["date", "item", "price"]
+    const row = ["2026-12-08", "tea", "20"]
+    print(header.join(","))
+    print(row.join(","))
+}

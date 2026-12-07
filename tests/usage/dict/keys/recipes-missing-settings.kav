@@ -1,0 +1,16 @@
+// Item: dict.keys
+// Category: recipes
+// About: The settings a program needs that the file doesn't give are reported.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.contains
+// expect output: missing: ["port"]
+
+fn main() {
+    const required = ["host", "port", "user"]
+    const settings = {"host": "db.local", "user": "app"}
+    const given = settings.keys()
+    print(`missing: {required.filter(k => not given.contains(k))}`)
+}

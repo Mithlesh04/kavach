@@ -1,0 +1,19 @@
+// Item: std.system.cores
+// Category: basic
+// About: A program sizes its pool of workers from system.cores(), which needs no capability.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: machine
+// expect output: true
+
+use std.system
+
+pub fn workers() -> Int {
+    system.cores().logical
+}
+
+fn main() {
+    print(workers() >= 1)
+}

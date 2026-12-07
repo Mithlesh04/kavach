@@ -1,0 +1,16 @@
+// Item: freeze
+// Category: nest
+// About: A frozen value is given straight to a function that only reads its parameter.
+// Spec: 2.20
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+
+fn longest(words: [String]) -> Int {
+    words.map(w => w.len()).max() ?? 0
+}
+
+fn main() {
+    print(longest(["a", "abc", "ab"].freeze()))
+}

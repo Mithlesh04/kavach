@@ -1,0 +1,20 @@
+schema = 1
+item = "bytes"
+category = "ops"
+about = "{says}"
+spec = "1.8, 2.13"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const data = Bytes([1])
+    print({expr})                  // error: type-mismatch
+}
+'''
+expect_compile_error = true
+columns = ["case", "expr", "says"]
+rows = [
+  ["plus-list", "data + [2]",       "+ joins Bytes only with Bytes, not a list."],
+  ["plus-int",  "data + 2",         "+ joins Bytes only with Bytes, not a number."],
+  ["less-text", 'data < "a"',       "Bytes are compared only with Bytes."],
+]

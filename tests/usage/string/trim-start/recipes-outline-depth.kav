@@ -1,0 +1,26 @@
+// Item: string.trim_start
+// Category: recipes
+// About: Read how deep each item of an outline is from its indentation.
+// Spec: 14.2, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lines, string.len
+// expect output: 0 Fruits
+// expect output: 1 Mango
+// expect output: 1 Apple
+// expect output: 0 Tea
+
+fn main() {
+    const outline = `
+        Fruits
+          Mango
+          Apple
+        Tea
+        `
+    for line in outline.lines() {
+        const item = line.trim_start()
+        const depth = (line.len() - item.len()) / 2
+        print(`{depth} {item}`)
+    }
+}

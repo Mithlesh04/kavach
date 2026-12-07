@@ -1,0 +1,18 @@
+// Item: list.sort_by
+// Category: recipes
+// About: Files are listed largest first.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, tuple
+// expect output: 5100 KB song.mp3
+// expect output: 2400 KB photo.jpg
+// expect output: 12 KB notes.txt
+
+fn main() {
+    const files = [("photo.jpg", 2400), ("notes.txt", 12), ("song.mp3", 5100)]
+    for (name, kb) in files.sort_by(f => -f.1) {
+        print(`{kb} KB {name}`)
+    }
+}

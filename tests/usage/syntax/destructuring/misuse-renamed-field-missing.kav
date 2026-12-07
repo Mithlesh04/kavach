@@ -1,0 +1,20 @@
+// Item: destructuring
+// Category: misuse
+// About: Taking a field the record doesn't have is refused, even with a new name for it.
+// Spec: 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const { name: full_name } = person
+// expect compile error
+
+type Person {
+    name: String
+}
+
+fn main() {
+    const person = Person(name: "Asha")
+    const { nmae: full_name } = person      // error: no-field
+    print(full_name)
+}

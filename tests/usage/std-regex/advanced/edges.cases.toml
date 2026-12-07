@@ -1,0 +1,23 @@
+schema = 1
+item = "std.regex.advanced"
+category = "edges"
+about = "{says}"
+spec = "14.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.regex
+
+fn main() ! Error {
+    const pattern = try regex.advanced({pattern})
+    print(pattern.find({input}) ?? "none")
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "pattern", "input", "out", "says"]
+rows = [
+  ["negative-lookbehind", '"(?<!-)\d+"',   '"-5 7"',     "7",    "(?<!…) skips a number with a minus before it."],
+  ["negative-lookahead",  '"\d+(?!\d|%)"', '"50% 20"',   "20",   "(?!…) skips a number followed by a percent sign."],
+  ["plain-pattern",       '"\d+"',         '"a12"',      "12",   "A plain pattern works on the advanced engine too."],
+  ["backreference-none",  '"(\w)\1"',      '"abc"',      "none", "No doubled letter gives none."],
+]

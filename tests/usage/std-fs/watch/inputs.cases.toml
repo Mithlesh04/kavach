@@ -1,0 +1,29 @@
+schema = 1
+item = "std.fs.watch"
+category = "inputs"
+about = "fs.watch watches {name}."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.Watcher.poll, std.fs.Watcher.close, std.fs.write_text"
+needs = "files"
+template = """
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-watch-inputs"
+    try fs.create_dir(dir + "/levels/one")
+    try fs.write_text(dir + "/levels/one/map.txt", "x")
+    const w = try fs.watch({path})
+    print(w.poll().len())
+    w.close()
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["0"]
+columns = ["name", "path"]
+rows = [
+  ["a folder",                 'dir + "/levels"'],
+  ["a folder inside a folder", 'dir + "/levels/one"'],
+  ["a single file",            'dir + "/levels/one/map.txt"'],
+]

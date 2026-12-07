@@ -1,0 +1,25 @@
+// Item: embed_text
+// Category: stages
+// About: embed_text reads the file when the program is compiled, so the program rewriting that file while it runs doesn't change the text it gives.
+// Spec: 10.16, 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, string.trim, try
+// Needs: files
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: assets/help.txt
+//     Press F1 for help.
+// expect output: Press F1 for help.
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    try fs.write_text("assets/help.txt", "Changed while running.\n")
+    print(embed_text("assets/help.txt").trim())
+    try fs.write_text("assets/help.txt", "Press F1 for help.\n")
+}

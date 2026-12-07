@@ -1,0 +1,12 @@
+// Item: string.trim_start
+// Category: basic
+// About: trim_start takes the spaces off the start only.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [chai  ]
+
+fn main() {
+    print("[" + "  chai  ".trim_start() + "]")
+}

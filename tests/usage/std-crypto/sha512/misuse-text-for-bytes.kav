@@ -1,0 +1,16 @@
+// Item: std.crypto.sha512
+// Category: misuse
+// About: crypto.sha512 takes Bytes, so text is turned into bytes first.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(crypto.sha512("file".bytes()).len())
+// expect compile error
+
+use std.crypto
+
+fn main() {
+    print(crypto.sha512("file").len())     // error: type-mismatch
+}

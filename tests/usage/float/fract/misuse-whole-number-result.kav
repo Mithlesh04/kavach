@@ -1,0 +1,16 @@
+// Item: float.fract
+// Category: misuse
+// About: fract gives a float, so it can't be stored as an Int.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const part = hours.fract()
+// expect compile error
+
+fn main() {
+    const hours = 7.5
+    const part: Int = hours.fract()       // error: type-mismatch
+    print(part)
+}

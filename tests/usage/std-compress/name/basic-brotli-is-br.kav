@@ -1,0 +1,14 @@
+// Item: std.compress.Format.name
+// Category: basic
+// About: A format's name is the one HTTP headers use: Brotli's is br.
+// Spec: 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: br
+
+use std.compress
+
+fn main() {
+    print(Format.Brotli.name())
+}

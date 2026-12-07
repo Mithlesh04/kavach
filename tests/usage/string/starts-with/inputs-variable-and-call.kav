@@ -1,0 +1,20 @@
+// Item: string.starts_with
+// Category: inputs
+// About: starts_with takes its part from a variable and from a function.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+// expect output: false
+
+fn prefix_of(kind: String) -> String {
+    kind + ":"
+}
+
+fn main() {
+    const secure = "https"
+    const url = "https://kavachlang.com"
+    print(url.starts_with(secure))
+    print(url.starts_with(prefix_of("ftp")))
+}

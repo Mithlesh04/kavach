@@ -1,0 +1,14 @@
+// Item: set.map
+// Category: recipes
+// About: The different domains of a set of email addresses.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split
+// expect output: Set.of("shop.in", "mail.com")
+
+fn main() {
+    const users = Set.of("asha@shop.in", "ravi@mail.com", "mei@shop.in")
+    print(users.map(u => u.split("@")[1]))
+}

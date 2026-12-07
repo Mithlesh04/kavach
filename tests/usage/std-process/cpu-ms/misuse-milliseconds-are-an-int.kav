@@ -1,0 +1,17 @@
+// Item: std.process.cpu_ms
+// Category: misuse
+// About: cpu_ms() gives whole milliseconds as an Int, not a Duration.
+// Spec: 14.23, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const spent: Int = process.cpu_ms()
+// expect compile error
+
+use std.process
+
+fn main() {
+    const spent: Duration = process.cpu_ms()         // error: type-mismatch
+    print(spent)
+}

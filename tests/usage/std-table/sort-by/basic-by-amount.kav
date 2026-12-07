@@ -1,0 +1,25 @@
+// Item: std.table.Table.sort_by
+// Category: basic
+// About: sort_by orders a table's rows by a key.
+// Spec: 14.34
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [1, 2, 1]
+
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+fn main() {
+    const sales = table.of([
+        Sale(region: "north", month: 1, amount: 120.0),
+        Sale(region: "south", month: 1, amount: 80.0),
+        Sale(region: "north", month: 2, amount: 100.0),
+    ])
+    print(sales.sort_by(.amount)["month"])
+}

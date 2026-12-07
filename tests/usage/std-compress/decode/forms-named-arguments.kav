@@ -1,0 +1,16 @@
+// Item: std.compress.decode
+// Category: forms
+// About: Every argument may be passed by its name, data, format and most.
+// Spec: 14.21, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.encode
+// expect output: 500
+
+use std.compress
+
+fn main() ! CompressError {
+    const packed = compress.encode("x".repeat(500).bytes(), Format.Deflate)
+    print((try compress.decode(data: packed, format: Format.Deflate, most: 1_000)).len())
+}

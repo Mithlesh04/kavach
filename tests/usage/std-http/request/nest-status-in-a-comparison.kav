@@ -1,0 +1,24 @@
+// Item: std.http.request
+// Category: nest
+// About: The status of a DELETE sent with http.request is compared in place.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.net.listen
+// Needs: net
+// expect output: removed: true
+
+use std.http
+use std.net
+
+fn remove(r: Request) -> Response {
+    Response(status: if r.method == "DELETE" { 204 } else { 405 }, headers: [], body: Bytes([]))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, remove)
+    const url = `http://{listener.address()}/orders/7`
+    print(`removed: {(try http.request("DELETE", url)).status == 204}`)
+}

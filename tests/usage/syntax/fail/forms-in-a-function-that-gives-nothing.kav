@@ -1,0 +1,24 @@
+// Item: fail
+// Category: forms
+// About: A function with no return value writes only `! E`, and fail still leaves it with the error.
+// Spec: 5.1, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, error-type
+// expect output: saved milk
+// expect output: not saved: Empty
+
+type SaveError = Empty
+
+fn save(note: String) ! SaveError {
+    if note.is_empty() {
+        fail SaveError.Empty
+    }
+    print(`saved {note}`)
+}
+
+fn main() {
+    save("milk") catch e => print(`not saved: {e}`)
+    save("") catch e => print(`not saved: {e}`)
+}

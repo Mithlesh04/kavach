@@ -1,0 +1,23 @@
+// Item: kavach-cli.run
+// Category: inputs
+// About: Inside a project, kavach run src/main.kav runs the entry file with the project's modules.
+// Spec: 10.5, 10.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach run src/main.kav
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/prices.kav
+//     pub fn with_tax(amount: Int) -> Int {
+//         amount + amount * 18 / 100
+//     }
+// expect output: 236
+
+use prices
+
+fn main() {
+    print(prices.with_tax(200))
+}

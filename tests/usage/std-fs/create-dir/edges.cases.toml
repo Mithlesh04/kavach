@@ -1,0 +1,27 @@
+schema = 1
+item = "std.fs.create_dir"
+category = "edges"
+about = "fs.create_dir makes {name}."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.exists"
+needs = "files"
+template = """
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-create-dir-edges"
+    try fs.create_dir({path})
+    print(fs.exists({path}))
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["true"]
+columns = ["name", "path"]
+rows = [
+  ["a folder with a Unicode name",     'dir + "/फ़ोटो"'],
+  ["a folder with a space in its name", 'dir + "/my photos"'],
+  ["six folders at once",              'dir + "/a/b/c/d/e/f"'],
+  ["a folder whose name has a dot",    'dir + "/v1.2"'],
+]

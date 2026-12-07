@@ -1,0 +1,27 @@
+// Item: std.term.confirm
+// Category: edges
+// About: y and yes give true, n and no give false, and any other answer gives the default.
+// Spec: 14.13, 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, operator.range
+// Stdin:
+//     y
+//     yes
+//     n
+//     no
+//     maybe
+// expect output: Go on? [Y/n] true
+// expect output: Go on? [Y/n] true
+// expect output: Go on? [Y/n] false
+// expect output: Go on? [Y/n] false
+// expect output: Go on? [Y/n] true
+
+use std.term
+
+fn main() {
+    for _ in 0..5 {
+        print(term.confirm("Go on?", default: true))
+    }
+}

@@ -1,0 +1,30 @@
+schema = 1
+item = "std.fs.exists"
+category = "edges"
+about = "fs.exists of {name} is {answer}."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.create_dir, std.fs.write_text"
+needs = "files"
+template = """
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-exists-edges"
+    try fs.create_dir(dir + "/sub/deeper")
+    try fs.write_text(dir + "/नोट.txt", "x")
+    try fs.write_text(dir + "/empty.txt", "")
+    print(fs.exists({path}))
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["{answer}"]
+columns = ["name", "path", "answer"]
+rows = [
+  ["a folder",                      "dir",                        "true"],
+  ["a folder inside folders",       'dir + "/sub/deeper"',        "true"],
+  ["a file with a Unicode name",    'dir + "/नोट.txt"',           "true"],
+  ["an empty file",                 'dir + "/empty.txt"',         "true"],
+  ["a name inside a missing folder", 'dir + "/nothing/here.txt"', "false"],
+]

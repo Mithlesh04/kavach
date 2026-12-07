@@ -1,0 +1,29 @@
+// Item: record.methods
+// Category: places
+// About: A method is called on a value a match arm takes out of a variant.
+// Spec: 2.5, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect output: 6
+
+type Rect {
+    width: Int
+    height: Int
+
+    fn area(self) -> Int {
+        self.width * self.height
+    }
+}
+
+type Slot = Empty | Full(rect: Rect)
+
+fn main() {
+    const slot = Slot.Full(rect: Rect(width: 2, height: 3))
+    const area = match slot {
+        Slot.Full(rect) => rect.area(),
+        Slot.Empty => 0,
+    }
+    print(area)
+}

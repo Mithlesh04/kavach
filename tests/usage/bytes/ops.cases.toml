@@ -1,0 +1,23 @@
+schema = 1
+item = "bytes"
+category = "ops"
+about = "{says}"
+spec = "1.8, 2.13"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["plus",      "Bytes([1]) + Bytes([2, 3])",             "Bytes(010203)",        "+ puts one Bytes after the other."],
+  ["plus-empty", "Bytes([]) + Bytes([7])",                "Bytes(07)",            "Joining empty Bytes changes nothing."],
+  ["equal",     '"hi".bytes() == Bytes([104, 105])',      "true",                 "Bytes holding the same bytes are ==."],
+  ["not-equal", "Bytes([1]) != Bytes([1]) + Bytes([0])",  "true",                 "A longer value is another value."],
+  ["less",      "Bytes([1, 2]) < Bytes([1, 3])",          "true",                 "Bytes compare byte by byte."],
+  ["shorter",   "Bytes([1]) < Bytes([1]) + Bytes([0])",   "true",                 "The one that runs out first is the smaller."],
+  ["sort",      "[Bytes([2]), Bytes([1])].sort()",        "[Bytes(01), Bytes(02)]", "A list of Bytes sorts."],
+]

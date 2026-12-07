@@ -1,0 +1,13 @@
+// Item: json.index
+// Category: chain
+// About: Key and index reads chain, and a method reads the end.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2.5
+
+fn main() {
+    const doc: Json = {"items": [{"price": 1.0}, {"price": 2.5}]}
+    print(doc["items"][1]["price"].float() ?? 0.0)
+}

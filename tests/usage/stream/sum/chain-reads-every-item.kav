@@ -1,0 +1,22 @@
+// Item: stream.sum
+// Category: chain
+// About: sum reads every item, each through map first.
+// Spec: 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: stream.map
+// Known-bug: not built (spec 2.22)
+// expect output: read 1
+// expect output: read 2
+// expect output: 3
+
+fn seen(x: Int) -> Int {
+    print(`read {x}`)
+    x
+}
+
+fn main() {
+    const s: Stream<Int> = [1, 2]
+    print(s.map(seen).sum(n => n))
+}

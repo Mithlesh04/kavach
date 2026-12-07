@@ -1,0 +1,37 @@
+// Item: within
+// Category: mix
+// About: A task stopped by its time limit runs the drop of what it held before wait fails.
+// Spec: 9.6, 6.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, catch, drop
+// expect output: released stock
+// expect output: timed out after 30 ms
+// expect output: 0
+
+type Lock: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`released {self.name}`)
+    }
+}
+
+fn hold_and_spin(name: String) -> Int {
+    const _lock = Lock(name: name)
+    let n = 0
+    while true {
+        n = n % 1000 + 1
+    }
+    n
+}
+
+fn main() {
+    const job = spawn hold_and_spin("stock") within 30.ms
+    const n = job.wait() catch e => {
+        print(e)
+        0
+    }
+    print(n)
+}

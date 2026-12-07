@@ -1,0 +1,27 @@
+// Item: kavach-toml.workspace.members
+// Category: basic
+// About: A root package may also list workspace members, `*` matching any folder, and its own program still runs.
+// Spec: 10.14, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "rath"
+//     version = "0.1.0"
+//
+//     [workspace]
+//     members = ["packages/*"]
+// File: packages/router/kavach.toml
+//     [package]
+//     name = "router"
+//     version = "0.1.0"
+// File: packages/router/src/lib.kav
+//     pub(out) fn routes() -> Int {
+//         3
+//     }
+// expect output: rath runs
+
+fn main() {
+    print("rath runs")
+}

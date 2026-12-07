@@ -1,0 +1,12 @@
+// Item: char.is_lower
+// Category: basic
+// About: is_lower is true for a small letter.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    print('a'.is_lower())
+}

@@ -1,0 +1,16 @@
+// Item: decimal.round_even
+// Category: inputs
+// About: round_even is called on a function's result: half of 10.05 is 5.025, a tie that goes to 5.02.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 5.02
+
+fn share(total: Decimal, people: Decimal) -> Decimal {
+    total / people
+}
+
+fn main() {
+    print(share(10.05, 2).round_even(2))
+}

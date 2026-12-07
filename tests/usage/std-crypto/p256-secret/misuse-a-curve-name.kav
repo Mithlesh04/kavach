@@ -1,0 +1,17 @@
+// Item: std.crypto.p256_secret
+// Category: misuse
+// About: crypto.p256_secret takes no curve name: the curve is in the function's name.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const key = crypto.p256_secret()
+// expect compile error
+
+use std.crypto
+
+fn main() {
+    const key = crypto.p256_secret("P-256")     // error: arguments
+    print(key.len() > 0)
+}

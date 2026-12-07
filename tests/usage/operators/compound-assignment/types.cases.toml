@@ -1,0 +1,37 @@
+schema = 1
+item = "operator.compound-assignment"
+category = "types"
+about = "On a {type} let of {start}, `{op}= {operand}` leaves {out}."
+spec = "1.8, 2.1, 2.2"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    let value: {type} = {start}
+    value {op}= {operand}
+    print(value)
+}
+"""
+expect_output = ["{out}"]
+columns = ["case", "type", "start", "op", "operand", "out"]
+rows = [
+  ["Int-sub",           "Int",               "10",           "-",  "4",            "6"],
+  ["Int-mul",           "Int",               "10",           "*",  "4",            "40"],
+  ["Int-div",           "Int",               "10",           "/",  "4",            "2"],
+  ["Int-rem",           "Int",               "10",           "%",  "4",            "2"],
+  ["Int-pow",           "Int",               "10",           "**", "3",            "1000"],
+  ["Int-shl",           "Int",               "3",            "<<", "4",            "48"],
+  ["Int-shr",           "Int",               "-64",          ">>", "3",            "-8"],
+  ["UInt8-add-to-max",  "UInt8",             "250",          "+",  "5",            "255"],
+  ["UInt8-and",         "UInt8",             "0b1111_0000",  "&",  "0b0011_1100",  "48"],
+  ["UInt8-or",          "UInt8",             "0b1000_0000",  "|",  "1",            "129"],
+  ["UInt8-xor",         "UInt8",             "255",          "^",  "15",           "240"],
+  ["bits12-sub",        "UInt<bits: 12>",    "4095",         "-",  "95",           "4000"],
+  ["range-add",         "Int<range: 1..=6>", "2",            "+",  "3",            "5"],
+  ["Float-add",         "Float",             "1.5",          "+",  "0.25",         "1.75"],
+  ["Float-div",         "Float",             "1.0",          "/",  "4.0",          "0.25"],
+  ["Decimal-add",       "Decimal",           "10.50",        "+",  "0.25",         "10.75"],
+  ["BigInt-mul",        "BigInt",            "123456789012345678901234567890", "*", "2", "246913578024691357802469135780"],
+  ["String-add",        "String",            '"tea"',        "+",  '" cup"',       "tea cup"],
+  ["list-add",          "[Int]",             "[1]",          "+",  "[2, 3]",       "[1, 2, 3]"],
+]

@@ -1,0 +1,14 @@
+// Item: std.math.min
+// Category: nest
+// About: math.min inside math.min gives the smallest of three.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: -4
+
+use std.math
+
+fn main() {
+    print(math.min(math.min(7, -4), 2))
+}

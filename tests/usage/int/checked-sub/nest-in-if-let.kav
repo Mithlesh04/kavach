@@ -1,0 +1,23 @@
+// Item: int.checked_sub
+// Category: nest
+// About: The result of checked_sub is tested with if let.
+// Spec: 5.6, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// expect output: short
+// expect output: 5 left
+
+fn report(stock: UInt32, wanted: UInt32) -> String {
+    if let left = stock.checked_sub(wanted) {
+        `{left} left`
+    } else {
+        "short"
+    }
+}
+
+fn main() {
+    print(report(2, 9))
+    print(report(9, 4))
+}

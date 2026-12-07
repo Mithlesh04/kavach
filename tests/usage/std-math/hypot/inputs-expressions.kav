@@ -1,0 +1,19 @@
+// Item: std.math.hypot
+// Category: inputs
+// About: hypot takes two differences: the distance between two points.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn distance(ax: Float, ay: Float, bx: Float, by: Float) -> Float {
+    math.hypot(bx - ax, by - ay)
+}
+
+fn main() {
+    print(distance(1.0, 2.0, 6.0, 14.0).near(13.0))
+}

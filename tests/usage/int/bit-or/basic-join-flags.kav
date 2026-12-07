@@ -1,0 +1,14 @@
+// Item: int.bit_or
+// Category: basic
+// About: bit_or is the | of a whole number: it joins two sets of flags.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 6
+
+fn main() {
+    const read = 4
+    const write = 2
+    print(read.bit_or(write))
+}

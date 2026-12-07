@@ -1,0 +1,27 @@
+// Item: kavach-cli.fmt
+// Category: forms
+// About: Each open { adds 4 spaces, so code two blocks deep gets 8 and three deep gets 12, whatever it had.
+// Spec: 12.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if
+// Stages: fmt
+// Fix:
+//     fn main() {
+//         const stock = [3, 0, 7]
+//         for count in stock {
+//             if count == 0 {
+//                 print("sold out")
+//             }
+//         }
+//     }
+
+fn main() {
+  const stock = [3, 0, 7]
+  for count in stock {
+        if count == 0 {
+     print("sold out")
+        }
+  }
+}

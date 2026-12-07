@@ -1,0 +1,19 @@
+// Item: json.is_null
+// Category: places
+// About: is_null() is the condition of a while loop that walks a chain of nested Json objects.
+// Spec: 2.12, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, json.int, operator.compound-assignment
+// expect output: 6
+
+fn main() {
+    let node: Json = {"value": 1, "next": {"value": 2, "next": {"value": 3}}}
+    let total = 0
+    while not node.is_null() {
+        total += node["value"].int() ?? 0
+        node = node["next"]
+    }
+    print(total)
+}

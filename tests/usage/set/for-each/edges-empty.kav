@@ -1,0 +1,14 @@
+// Item: set.for_each
+// Category: edges
+// About: for_each over an empty set never calls the lambda.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: done
+
+fn main() {
+    const none_yet: Set<String> = Set.of()
+    none_yet.for_each(t => print(t))
+    print("done")
+}

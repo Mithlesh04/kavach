@@ -1,0 +1,16 @@
+// Item: list.first
+// Category: misuse
+// About: first gives an optional, so multiplying it is refused until ?? gives a plain number.
+// Spec: 2.2, 2.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const prices = [20, 35]
+//     print((prices.first() ?? 0) * 2)
+// expect compile error
+
+fn main() {
+    const prices = [20, 35]
+    print(prices.first() * 2)       // error: type-mismatch
+}

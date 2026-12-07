@@ -1,0 +1,20 @@
+schema = 1
+item = "list"
+category = "declare"
+about = "Declaring a list as `{line}` is refused: {why}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const scores = [90, 75, 60]
+    {line}     // error: {code}
+}}
+'''
+expect_compile_error = true
+columns = ["id", "line", "code", "why"]
+rows = [
+  ["len-inside-brackets",  "const top: [Int, len: 3] = scores",       "check",      "the length goes after the type, `[Int]<len: 3>`"],
+  ["max-conversion-no-try", "const top = List<Int, max: 2>(scores)",  "can-fail",   "making a plain list limited may fail, so it needs `try` or `catch`"],
+  ["len-conversion-no-try", "const top = List<Int, len: 3>(scores)",  "can-fail",   "a plain list may not have exactly 3 items, so it needs `try` or `catch`"],
+]

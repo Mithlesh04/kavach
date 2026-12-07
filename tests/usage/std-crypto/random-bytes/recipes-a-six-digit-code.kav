@@ -1,0 +1,21 @@
+// Item: std.crypto.random_bytes
+// Category: recipes
+// About: A six-digit one-time code is made from four secure random bytes, padded with zeros.
+// Spec: 14.19, 2.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.read, string.pad_left
+// expect output: 6 true
+
+use std.crypto
+
+fn one_time_code() -> String {
+    const n = Int(crypto.random_bytes(4).read<UInt32>(0) ?? 0) % 1_000_000
+    String(n).pad_left(6, '0')
+}
+
+fn main() {
+    const code = one_time_code()
+    print(`{code.len()} {code.chars().all(c => c.is_digit())}`)
+}

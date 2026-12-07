@@ -1,0 +1,24 @@
+// Item: never-runs
+// Category: basic
+// About: A match arm after the catch-all `_` can never match, so it gets a warning, and the program still runs.
+// Spec: 4.7, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect warning
+// expect output: done
+// expect output: waiting
+
+fn label(status: String) -> String {
+    match status {
+        "paid" => "done",
+        _ => "waiting",
+        "late" => "chase",              // warning: check
+    }
+}
+
+fn main() {
+    print(label("paid"))
+    print(label("late"))
+}

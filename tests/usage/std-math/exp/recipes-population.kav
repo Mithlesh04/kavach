@@ -1,0 +1,19 @@
+// Item: std.math.exp
+// Category: recipes
+// About: 500 cells growing at 10% an hour, continuously, number about 1359 after 10 hours.
+// Spec: 14.5, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.round, int
+// expect output: 1359
+
+use std.math
+
+fn population(start: Float, rate: Float, hours: Float) -> Int {
+    Int(math.round(start * math.exp(rate * hours)))
+}
+
+fn main() {
+    print(population(500.0, 0.1, 10.0))
+}

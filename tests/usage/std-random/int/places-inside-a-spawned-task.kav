@@ -1,0 +1,17 @@
+// Item: std.random.int
+// Category: places
+// About: random.int is called in a spawned task, and its number comes back through wait.
+// Spec: 14.15, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn
+// expect output: true
+
+use std.random
+
+fn main() {
+    const task = spawn random.int(1, 7)
+    const roll = task.wait() catch 0
+    print(roll >= 1 and roll < 7)
+}

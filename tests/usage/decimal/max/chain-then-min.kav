@@ -1,0 +1,14 @@
+// Item: decimal.max
+// Category: chain
+// About: max lifts a tip to at least 1, then min caps it at 5.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: decimal.min
+// expect output: 5
+
+fn main() {
+    const tip: Decimal = 7.25
+    print(tip.max(1).min(5))
+}

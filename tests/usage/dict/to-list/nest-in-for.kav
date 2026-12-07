@@ -1,0 +1,16 @@
+// Item: dict.to_list
+// Category: nest
+// About: A for loop takes each pair of to_list apart into a name and a count.
+// Spec: 14.2, 4.4, 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: tea: 4
+// expect output: milk: 0
+
+fn main() {
+    const stock = {"tea": 4, "milk": 0}
+    for (name, count) in stock.to_list() {
+        print(`{name}: {count}`)
+    }
+}

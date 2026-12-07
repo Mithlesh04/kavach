@@ -1,0 +1,24 @@
+schema = 1
+item = "dict.contains_key"
+category = "edges"
+about = "contains_key of {key} in {what} is {has}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const table: {type} = {code}
+    print(table.contains_key({key}))
+}}
+'''
+expect_output = ["{has}"]
+columns = ["id", "what", "type", "code", "key", "has"]
+rows = [
+  ["empty",           "an empty dict",                "Dict<String, Int>",        '{:}',                '"tea"',   "false"],
+  ["none-value",      "a dict whose value is none",   "Dict<String, Int?>",       '{"tea": none}',      '"tea"',   "true"],
+  ["case-differs",    "a dict with `Tea`",            "Dict<String, Int>",        '{"Tea": 4}',         '"tea"',   "false"],
+  ["negative-zero",   "a dict with the key 0.0",      "Dict<Float, Int>",         '{0.0: 1}',           "-0.0",    "true"],
+  ["tuple-key",       "a dict of tuple keys",         "Dict<(Int, String), Int>", '{(1, "a"): 5}',      '(1, "a")', "true"],
+  ["dict-key",        "a dict whose keys are dicts",  "Dict<Dict<String, Int>, String>", '{[{"a": 1, "b": 2}]: "ab"}', '{"b": 2, "a": 1}', "true"],
+  ["unicode-key",     "a dict of Unicode keys",       "Dict<String, Int>",        '{"नमस्ते": 1}',      '"नमस्ते"', "true"],
+]

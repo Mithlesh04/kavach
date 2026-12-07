@@ -1,0 +1,16 @@
+// Item: std.crypto.equal
+// Category: inputs
+// About: crypto.equal takes a function's result and bytes written as numbers.
+// Spec: 14.19, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.sha256
+// expect output: true
+
+use std.crypto
+
+fn main() {
+    const prefix = crypto.sha256("abc".bytes())[0:4]
+    print(crypto.equal(prefix, Bytes([0xba, 0x78, 0x16, 0xbf])))
+}

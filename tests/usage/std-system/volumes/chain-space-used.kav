@@ -1,0 +1,16 @@
+// Item: std.system.volumes
+// Category: chain
+// About: Each volume's used space, its total less what is free, is worked out and checked in one chain.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.all
+// Needs: machine
+// expect output: true
+
+use std.system
+
+fn main() uses System {
+    print(system.volumes().map(v => v.total - v.available).all(used => used >= 0))
+}

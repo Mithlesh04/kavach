@@ -1,0 +1,20 @@
+// Item: std.json.schema
+// Category: nest
+// About: The schema is read three keys deep, in the same expression, to find a field's type.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.index, json.text
+// expect output: number
+
+use std.json
+
+type Point {
+    x: Int
+    y: Float
+}
+
+fn main() {
+    print(json.schema<Point>()["properties"]["y"]["type"].text() ?? "?")
+}

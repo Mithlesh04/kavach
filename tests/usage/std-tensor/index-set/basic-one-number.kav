@@ -1,0 +1,16 @@
+// Item: std.tensor.Tensor.index_set
+// Category: basic
+// About: One number of a let tensor is changed by its place.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [0, 0, 0, 5]
+
+use std.tensor
+
+fn main() {
+    let m = tensor.zeros<Int>([2, 2])
+    m[1, 1] = 5
+    print(m.items)
+}

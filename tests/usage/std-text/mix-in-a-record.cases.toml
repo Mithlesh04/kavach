@@ -1,0 +1,30 @@
+schema = 1
+item = "std.text.{func}"
+category = "mix"
+about = "A record's field holds what text.{func} gives, and prints inside the record."
+spec = "14.9, 2.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "record"
+template = '''
+use std.text
+
+type Found {
+    value: {type}
+}
+
+fn main() {
+    print(Found(value: {expr}))
+}
+'''
+expect_output = ["Found(value: {shown})"]
+columns = ["func", "type", "expr", "shown"]
+rows = [
+  ["find_int",   "Int?",   'text.find_int("room 12")',     "12"],
+  ["find_ints",  "[Int]",  'text.find_ints("1-2")',        "[1, 2]"],
+  ["find_float", "Float?", 'text.find_float("none here")', "none"],
+  ["nfc",        "String", 'text.nfc("chai")',             '"chai"'],
+  ["nfd",        "Int",    'text.nfd(`\u{E9}`).len()',     "2"],
+  ["nfkc",       "String", 'text.nfkc(`\u{FB01}le`)',      '"file"'],
+  ["nfkd",       "String", 'text.nfkd("x²")',              '"x2"'],
+]

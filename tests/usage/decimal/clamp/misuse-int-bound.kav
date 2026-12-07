@@ -1,0 +1,16 @@
+// Item: decimal.clamp
+// Category: misuse
+// About: clamp's bounds are Decimals, so an Int variable as a bound is a compile error.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(quantity.clamp(1, Decimal(stock)))
+// expect compile error
+
+fn main() {
+    const quantity: Decimal = 12
+    const stock: Int = 10
+    print(quantity.clamp(1, stock))       // error: type-mismatch
+}

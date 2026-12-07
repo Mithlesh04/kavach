@@ -1,0 +1,23 @@
+// Item: std.fs.create_writer
+// Category: edges
+// About: finish called a second time gives the same count again, with sync or without.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.FileWriter.write_text, std.fs.FileWriter.finish
+// Needs: files
+// expect output: 5 5
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-create-writer-twice"
+    try fs.create_dir(dir)
+    const w = try fs.create_writer(`{dir}/note.txt`)
+    try w.write_text("hello")
+    const first = try w.finish(sync: true)
+    const second = try w.finish()
+    print(`{first} {second}`)
+    try fs.remove_all(dir)
+}

@@ -1,0 +1,22 @@
+schema = 1
+item = "text-builder.clear"
+category = "edges"
+about = "{says}"
+spec = "2.18"
+since = "1.0.0"
+source = "ai"
+uses = "text-builder.push, text-builder.to_string"
+template = '''
+fn main() {
+    let b = TextBuilder({start})
+    b.clear()
+    b.push({more})
+    print("[" + b.to_string() + "]")
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "start", "more", "out", "says"]
+rows = [
+  ["already-empty", '""',    '""',    "[]",    "Clearing an empty builder leaves it empty."],
+  ["then-push",     '"old"', '"new"', "[new]", "Text pushed after clear is all the text."],
+]

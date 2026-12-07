@@ -1,0 +1,21 @@
+schema = 1
+item = "std.regex.Regex.named_captures"
+category = "edges"
+about = "{says}"
+spec = "14.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.regex
+
+fn main() ! Error {
+    const pattern = try regex.new({pattern})
+    print(pattern.named_captures({input}))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "pattern", "input", "out", "says"]
+rows = [
+  ["no-match",  '"(?<n>\d)"',   '"abc"',  "none",          "No match gives none."],
+  ["one-name",  '"(?<n>\d)"',   '"a1"',   '{"n": "1"}',  "One named group gives a dict of one."],
+]

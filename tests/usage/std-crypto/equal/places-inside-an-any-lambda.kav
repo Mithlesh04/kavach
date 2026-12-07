@@ -1,0 +1,17 @@
+// Item: std.crypto.equal
+// Category: places
+// About: crypto.equal is called inside the lambda any tests each stored key with.
+// Spec: 14.19, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.any
+// expect output: true false
+
+use std.crypto
+
+fn main() {
+    const keys = ["key-a".bytes(), "key-b".bytes()]
+    const sent = "key-b".bytes()
+    print(`{keys.any(k => crypto.equal(k, sent))} {keys.any(k => crypto.equal(k, "key-c".bytes()))}`)
+}

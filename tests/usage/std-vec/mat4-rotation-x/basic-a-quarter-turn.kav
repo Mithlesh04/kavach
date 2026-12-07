@@ -1,0 +1,16 @@
+// Item: std.vec.Mat4.rotation_x
+// Category: basic
+// About: A quarter turn around x takes the z axis to minus y.
+// Spec: 14.28, 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.math
+use std.vec
+
+fn main() {
+    const turned = Mat4.rotation_x(math.pi / 2.0) @ Vec4(x: 0.0, y: 0.0, z: 1.0, w: 1.0)
+    print((turned - Vec4(x: 0.0, y: -1.0, z: 0.0, w: 1.0)).length() < 0.000001)
+}

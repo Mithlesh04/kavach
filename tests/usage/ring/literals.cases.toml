@@ -1,0 +1,27 @@
+schema = 1
+item = "ring"
+category = "literals"
+about = "A ring written as `{code}` prints as {shown}."
+spec = "2.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const recent = {code}
+    print(recent)
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "code", "shown"]
+rows = [
+  ["empty-call",       "Ring<Int, max: 2>()",                      "[]"],
+  ["from-one",         "Ring<Int, max: 2>([1])",                   "[1]"],
+  ["from-more-than-n", "Ring<Int, max: 2>([1, 2, 3])",             "[2, 3]"],
+  ["text",             'Ring<String, max: 2>(["tea"])',            '["tea"]'],
+  ["floats",           "Ring<Float, max: 3>([0.5, 2.0])",          "[0.5, 2.0]"],
+  ["bools",            "Ring<Bool, max: 1>([true, false])",        "[false]"],
+  ["tuples",           'Ring<(Int, String), max: 2>([(1, "a")])',  '[(1, "a")]'],
+  ["optionals",        "Ring<Int?, max: 2>([none, 3])",            "[none, 3]"],
+  ["uint8-largest",    "Ring<UInt8, max: 2>([255])",               "[255]"],
+  ["from-a-range",     "Ring<Int, max: 3>((1..=5).to_list())",     "[3, 4, 5]"],
+]

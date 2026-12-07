@@ -1,0 +1,15 @@
+// Item: std.cli.args
+// Category: fails
+// About: Taking the first argument when there is none is an index out of range, which panics.
+// Spec: 14.6, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic
+
+use std.cli
+
+fn main() {
+    const file = cli.args()[0]
+    print(file)
+}

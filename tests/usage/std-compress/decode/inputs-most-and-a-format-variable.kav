@@ -1,0 +1,19 @@
+// Item: std.compress.decode
+// Category: inputs
+// About: The format may be a variable and most a named argument from a constant.
+// Spec: 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.encode
+// expect output: 1000
+
+use std.compress
+
+const limit = 1_000_000
+
+fn main() ! Error {
+    const format = Format.Deflate
+    const packed = compress.encode("z".repeat(1_000).bytes(), format)
+    print((try compress.decode(packed, format, most: limit)).len())
+}

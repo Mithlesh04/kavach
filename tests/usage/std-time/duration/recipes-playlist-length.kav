@@ -1,0 +1,21 @@
+// Item: std.time.Duration
+// Category: recipes
+// About: The length of a playlist is the sum of its tracks, written as minutes and seconds.
+// Spec: 14.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, string.pad_left
+// expect output: 11:05
+
+use std.time
+
+fn main() {
+    const tracks = [3.minutes + 45.seconds, 4.minutes + 20.seconds, 3.minutes]
+    let total = 0.seconds
+    for track in tracks {
+        total += track
+    }
+    const seconds = total.ms / 1_000
+    print(`{seconds / 60}:{String(seconds % 60).pad_left(2, '0')}`)
+}

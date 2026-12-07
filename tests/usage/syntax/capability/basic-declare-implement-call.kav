@@ -1,0 +1,42 @@
+// Item: capability
+// Category: basic
+// About: A capability is declared, an ordinary type implements it, and an agent started with that type calls it.
+// Spec: 8.2, 8.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: agent, can
+// expect output: 20
+
+type Quote {
+    price: Int
+}
+
+type PriceError = Unknown | Denied(reason: String)
+
+capability Prices {
+    fn quote(item: String) -> Quote ! PriceError
+}
+
+type FixedPrices: Prices {
+    fn quote(self, item: String) -> Quote ! PriceError {
+        if item != "tea" {
+            fail PriceError.Unknown
+        }
+        Quote(price: 20)
+    }
+}
+
+agent Till {
+    can Prices
+
+    on price(item: String) -> Int ! PriceError {
+        const q = try Prices.quote(item)
+        q.price
+    }
+}
+
+fn main() ! Error {
+    const till = Till.start(Prices: FixedPrices())
+    print(try till.price("tea"))
+}

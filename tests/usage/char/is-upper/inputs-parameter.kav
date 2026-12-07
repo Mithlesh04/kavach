@@ -1,0 +1,17 @@
+// Item: char.is_upper
+// Category: inputs
+// About: is_upper counts the capitals of a parameter.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, list.count
+// expect output: 2
+
+fn capitals(text_in: String) -> Int {
+    text_in.chars().count(c => c.is_upper())
+}
+
+fn main() {
+    print(capitals("New Delhi"))
+}

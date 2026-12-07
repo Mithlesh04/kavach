@@ -1,0 +1,22 @@
+schema = 1
+item = "list.flat_map"
+category = "edges"
+about = "flat_map over {what} gives {shown}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    print(items.flat_map({f}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "f", "shown"]
+rows = [
+  ["one",            "a list of one",                  "[Int]",       "[4]",                     "n => [n, n + 1]",         "[4, 5]"],
+  ["some-empty",     "lambdas giving some empty lists", "[Int]",      "[0, 2]",                  "n => (0..n).to_list()",   "[0, 1]"],
+  ["unicode-text",   "Unicode text",                   "[String]",    "[\"नमस्ते\", \"chai\"]",  "w => [w]",                "[\"नमस्ते\", \"chai\"]"],
+  ["one-level-only", "lists of lists, one level",      "[[[Int]]]",   "[[[1]], [[2], [3]]]",     "x => x",                  "[[1], [2], [3]]"],
+  ["to-tuples",      "items to pairs",                 "[String]",    "[\"a\", \"b\"]",          "s => [(s, 1)]",           "[(\"a\", 1), (\"b\", 1)]"],
+]

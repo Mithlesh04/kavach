@@ -1,0 +1,24 @@
+// Item: require
+// Category: stages
+// About: A function passes its guest count plus one to a function that requires more than zero people; main's values keep it, and kavach test finds -1, which breaks it.
+// Spec: 7.1, 7.4, 11.2, 11.3, 11.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn
+// expect output: 30
+// expect test fail
+
+fn per_person(total: Int, people: Int) -> Int
+    require people > 0
+{
+    total / people
+}
+
+fn split_bill(total: Int, guests: Int) -> Int {
+    per_person(total, guests + 1)
+}
+
+fn main() {
+    print(split_bill(90, 2))
+}

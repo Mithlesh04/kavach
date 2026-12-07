@@ -1,0 +1,18 @@
+// Item: std.fs.create_writer
+// Category: misuse
+// About: A writer's write takes Bytes; text goes through write_text.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.FileWriter.write
+// Fix:
+//     try w.write_text("header")
+// expect compile error
+
+use std.fs
+
+fn main() ! FsError {
+    const w = try fs.create_writer("usage-fs-create-writer-misuse.txt")
+    try w.write("header")       // error: type-mismatch
+}

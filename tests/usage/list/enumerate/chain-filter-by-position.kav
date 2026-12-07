@@ -1,0 +1,14 @@
+// Item: list.enumerate
+// Category: chain
+// About: enumerate, filter and map keep the items at even positions.
+// Spec: 2.2, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.map
+// expect output: ["a", "c", "e"]
+
+fn main() {
+    const letters = ["a", "b", "c", "d", "e"]
+    print(letters.enumerate().filter(p => p.0 % 2 == 0).map(p => p.1))
+}

@@ -1,0 +1,14 @@
+// Item: list.swap
+// Category: basic
+// About: swap changes the places of two items of a let list.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["Ravi", "Asha", "Mei"]
+
+fn main() {
+    let ranking = ["Asha", "Ravi", "Mei"]
+    ranking.swap(0, 1)
+    print(ranking)
+}

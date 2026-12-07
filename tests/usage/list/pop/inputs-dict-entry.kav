@@ -1,0 +1,16 @@
+// Item: list.pop
+// Category: inputs
+// About: pop on a dict entry takes the last item out of the list stored there.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict
+// expect output: Ravi
+// expect output: {"early": ["Asha"]}
+
+fn main() {
+    let shifts = {"early": ["Asha", "Ravi"]}
+    print(shifts["early"].pop() ?? "nobody")
+    print(shifts)
+}

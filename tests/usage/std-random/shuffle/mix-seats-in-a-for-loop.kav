@@ -1,0 +1,20 @@
+// Item: std.random.shuffle
+// Category: mix
+// About: A for loop over the shuffled guests gives each a seat number, every seat once.
+// Spec: 14.15, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.enumerate
+// expect output: 6
+
+use std.random
+
+fn main() {
+    const guests = ["Asha", "Ben", "Chen"]
+    let seats = 0
+    for (seat, _guest) in random.shuffle(guests).enumerate() {
+        seats += seat + 1
+    }
+    print(seats)
+}

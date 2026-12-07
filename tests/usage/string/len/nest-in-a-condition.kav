@@ -1,0 +1,18 @@
+// Item: string.len
+// Category: nest
+// About: len is compared inside an if to check a password's length.
+// Spec: 14.2, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: too short
+// expect output: ok
+
+fn check(password: String) -> String {
+    if password.len() < 8 { "too short" } else { "ok" }
+}
+
+fn main() {
+    print(check("chai123"))
+    print(check("masala-chai"))
+}

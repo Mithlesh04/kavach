@@ -1,0 +1,15 @@
+// Item: std.term.prompt_float
+// Category: chain
+// About: The number term.prompt_float gives, or its default, feeds abs.
+// Spec: 14.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.abs
+// expect output: Change? 0.5
+
+use std.term
+
+fn main() {
+    print((term.prompt_float("Change?") ?? -0.5).abs())
+}

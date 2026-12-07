@@ -1,0 +1,27 @@
+// Item: operator.is
+// Category: edges
+// About: After `is` has ruled out two members of a three-member union, the last else has the one left.
+// Spec: 2.15, 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if, operator.logic
+// expect output: 8
+// expect output: HI
+// expect output: false
+
+fn show(value: Int | String | Bool) {
+    if value is Int {
+        print(value * 2)
+    } else if value is String {
+        print(value.upper())
+    } else {
+        print(not value)
+    }
+}
+
+fn main() {
+    show(4)
+    show("hi")
+    show(true)
+}

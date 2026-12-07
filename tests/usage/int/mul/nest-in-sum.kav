@@ -1,0 +1,14 @@
+// Item: int.mul
+// Category: nest
+// About: mul inside a sum: an area plus a border.
+// Spec: 2.16, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 25
+
+fn main() {
+    const width = 4
+    const height = 6
+    print(width.mul(height) + 1)
+}

@@ -1,0 +1,15 @@
+// Item: int.rem
+// Category: misuse
+// About: rem takes one argument.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(items.rem(5))
+// expect compile error
+
+fn main() {
+    const items = 17
+    print(items.rem(5, 2))       // error: arguments
+}

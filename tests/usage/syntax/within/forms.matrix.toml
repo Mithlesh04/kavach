@@ -1,0 +1,54 @@
+schema = 1
+item = "within"
+category = "forms"
+about = "spawn{kind.word} of {body.say} within {limit.say}: a task that {outcome.say}."
+spec = "9.6, 9.8, 14.4"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, catch, duration"
+strength = "3-wise"
+check = ["same-every-core-count", "ends-in-time"]
+template = """
+fn work(forever: Bool) -> Int {
+    let n = 0
+    while forever {
+        n = n % 1000 + 1
+    }
+    n + 7
+}
+
+fn main() {
+    const limit = 40.ms
+    const job = spawn{kind.word} {body.code} within {limit.code}
+    const result = job.wait() catch e => {
+        print(e)
+        -1
+    }
+    print(result)
+    print(limit.ms)
+}
+"""
+expect_output = ["7", "40"]
+
+[axes]
+kind = [
+  { name = "plain", word = "" },
+  { name = "thread", word = " thread" },
+  { name = "cores", word = " cores" },
+]
+body = [
+  { name = "call", say = "a call", code = "work({outcome.forever})" },
+  { name = "block", say = "a block", code = "{{ work({outcome.forever}) }}" },
+]
+limit = [
+  { name = "unit", say = "40.ms", code = "40.ms" },
+  { name = "name", say = "a name for 40 ms", code = "limit" },
+  { name = "sum", say = "a sum of two durations", code = "(20.ms + 20.ms)" },
+]
+outcome = [
+  { name = "in-time", say = "ends in time gives its value", forever = "false" },
+  { name = "stuck", say = "never ends is stopped and wait fails", forever = "true", expect_output = ["timed out after 40 ms", "-1", "40"] },
+]
+
+[run]
+cores = [1, 2, "all"]

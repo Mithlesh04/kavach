@@ -1,0 +1,27 @@
+// Item: kavach-toml.run.gpu
+// Category: fails
+// About: [run] gpu naming device 99, on a machine with fewer than 100 GPUs, stops the program at its start with exit code 1.
+// Spec: 15.6, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fn, list.map
+// Needs: gpu
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [run]
+//     gpu = "99"
+// expect exit: 1
+
+gpu fn double(x: Float32) -> Float32 {
+    x * 2.0
+}
+
+fn main() {
+    print("never printed")
+    const lengths: [Float32] = [1.0, 2.5, 4.0]
+    print(lengths.map(double))
+}

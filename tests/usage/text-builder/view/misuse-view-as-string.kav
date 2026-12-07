@@ -1,0 +1,19 @@
+// Item: text-builder.view
+// Category: misuse
+// About: A view is not a String: where a String is taken, to_string copies the text out.
+// Spec: 2.18, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(shout(b.to_string()))
+// expect compile error
+
+fn shout(word: String) -> String {
+    word.upper()
+}
+
+fn main() {
+    const b = TextBuilder("hi")
+    print(shout(b.view()))          // error: type-mismatch
+}

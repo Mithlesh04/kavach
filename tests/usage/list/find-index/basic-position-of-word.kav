@@ -1,0 +1,13 @@
+// Item: list.find_index
+// Category: basic
+// About: find_index gives the position of the first item the test is true for.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1
+
+fn main() {
+    const items = ["tea", "milk", "sugar"]
+    print(items.find_index(w => w.len() == 4))
+}

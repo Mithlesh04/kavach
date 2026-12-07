@@ -1,0 +1,14 @@
+// Item: list.find_last_index
+// Category: chain
+// About: find_last_index runs on the list map gives.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: 3
+
+fn main() {
+    const counts = [1, 4, 2, 3]
+    print(counts.map(c => c * 2).find_last_index(c => c > 5))
+}

@@ -1,0 +1,14 @@
+// Item: list.max
+// Category: nest
+// About: max inside map's lambda gives each row's largest as an optional, which prints as none for an empty row.
+// Spec: 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [3, none, 5]
+
+fn main() {
+    const rows = [[3, 1], [], [5]]
+    print(rows.map(r => r.max()))
+}

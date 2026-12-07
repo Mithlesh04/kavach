@@ -1,0 +1,22 @@
+// Item: std.system.user
+// Category: recipes
+// About: A server refuses to start with administrator or root rights, and says why.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: machine
+// expect output: refused: run this as a normal user
+// expect output: starting
+
+use std.system
+
+fn start_check(me: User) -> String {
+    if me.admin { "refused: run this as a normal user" } else { "starting" }
+}
+
+fn main() {
+    print(start_check(User(name: "root", home: "/root", admin: true)))
+    print(start_check(User(name: "asha", home: "/home/asha", admin: false)))
+    const _now = start_check(system.user())
+}

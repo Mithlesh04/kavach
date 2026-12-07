@@ -1,0 +1,16 @@
+// Item: ring.first
+// Category: chain
+// About: The optional from first chains through ?. to a String method.
+// Spec: 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: TEA
+// expect output: none
+
+fn main() {
+    const orders = Ring<String, max: 2>(["coffee", "tea", "juice"])
+    const none_yet = Ring<String, max: 2>()
+    print(orders.first()?.upper() ?? "")
+    print(none_yet.first()?.upper())
+}

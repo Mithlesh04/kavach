@@ -1,0 +1,31 @@
+// Item: unknown.match
+// Category: types
+// About: Type arms check a generic type with its argument and a tuple type.
+// Spec: 2.23, 4.3, 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: a box of 2
+// expect output: a box of text
+// expect output: a pair adding to 5
+// expect output: other
+
+type Box<T> {
+    item: T
+}
+
+fn kind(u: Unknown) -> String {
+    match u {
+        b: Box<Int> => `a box of {b.item + 1}`,
+        _: Box<String> => "a box of text",
+        p: (Int, Int) => `a pair adding to {p.0 + p.1}`,
+        _ => "other",
+    }
+}
+
+fn main() {
+    print(kind(Box(item: 1)))
+    print(kind(Box(item: "a")))
+    print(kind((2, 3)))
+    print(kind(Box(item: 2.5)))
+}

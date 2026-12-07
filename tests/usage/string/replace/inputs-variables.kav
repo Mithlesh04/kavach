@@ -1,0 +1,14 @@
+// Item: string.replace
+// Category: inputs
+// About: replace takes what to find and what to put from variables.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Hello, Ravi!
+
+fn main() {
+    const template_text = "Hello, NAME!"
+    const name = "Ravi"
+    print(template_text.replace("NAME", name))
+}

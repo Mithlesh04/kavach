@@ -1,0 +1,23 @@
+// Item: std.math.ln
+// Category: mix
+// About: ln behind an optional: a function gives none for a number with no logarithm, and ?? fills it in.
+// Spec: 14.5, 2.7, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: optional, if, float.near
+// expect output: 0.0 true
+
+use std.math
+
+fn safe_ln(value: Float) -> Float? {
+    if value > 0.0 {
+        math.ln(value)
+    } else {
+        none
+    }
+}
+
+fn main() {
+    print(safe_ln(-1.0) ?? 0.0, (safe_ln(math.e) ?? 0.0).near(1.0))
+}

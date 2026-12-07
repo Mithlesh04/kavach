@@ -1,0 +1,17 @@
+// Item: kavach-cli.run
+// Category: basic
+// About: kavach run with no file, inside a project, runs the project's src/main.kav.
+// Spec: 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach run
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect output: shop is open
+
+fn main() {
+    print("shop is open")
+}

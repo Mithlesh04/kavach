@@ -1,0 +1,17 @@
+// Item: std.random.bool
+// Category: misuse
+// About: random.bool is always half and half; another chance is a comparison with random.float.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const rare = random.float() < 0.3
+// expect compile error
+
+use std.random
+
+fn main() {
+    const rare = random.bool(0.3)     // error: arguments
+    print(rare or not rare)
+}

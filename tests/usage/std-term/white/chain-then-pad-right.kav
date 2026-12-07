@@ -1,0 +1,15 @@
+// Item: std.term.white
+// Category: chain
+// About: pad_right on the result of term.white counts only the text's characters when output is not a terminal.
+// Spec: 14.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.pad_right
+// expect output: note..
+
+use std.term
+
+fn main() {
+    print(term.white("note").pad_right(6, fill: '.'))
+}

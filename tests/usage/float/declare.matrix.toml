@@ -1,0 +1,26 @@
+schema = 1
+item = "float"
+category = "declare"
+about = "A {spelling.type} made with {bind}, {form.name}, holds {spelling.value}."
+spec = "1.4, 2.1"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+fn main() {
+    {form.code}
+    print(ratio)
+}
+'''
+expect_output = ["{spelling.value}"]
+
+[axes]
+bind = ["let", "const"]
+spelling = [
+  { name = "Float",    type = "Float",    value = "2.5" },
+  { name = "Float32",  type = "Float32",  value = "-0.75" },
+]
+form = [
+  { name = "with its type written",  code = "{bind} ratio: {spelling.type} = {spelling.value}" },
+  { name = "by conversion",          code = "{bind} ratio = {spelling.type}({spelling.value})" },
+]

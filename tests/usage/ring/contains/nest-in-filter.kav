@@ -1,0 +1,14 @@
+// Item: ring.contains
+// Category: nest
+// About: contains inside a filter's lambda keeps the ids seen lately.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [4, 5]
+
+fn main() {
+    const recent_ids = Ring<Int, max: 3>([1, 2, 3, 4, 5])
+    const asked = [1, 4, 5, 9]
+    print(asked.filter(id => recent_ids.contains(id) and id > 3))
+}

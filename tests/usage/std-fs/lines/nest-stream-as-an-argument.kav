@@ -1,0 +1,31 @@
+// Item: std.fs.lines
+// Category: nest
+// About: The stream fs.lines gives is passed straight into a function that reads it.
+// Spec: 14.3, 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.len, for
+// Known-bug: not built (spec 2.22)
+// Needs: files
+// expect output: 9
+
+use std.fs
+
+fn longest(lines: Stream<String>) -> Int {
+    let best = 0
+    for line in lines {
+        if line.len() > best {
+            best = line.len()
+        }
+    }
+    best
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-lines-nest"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/words.txt`, `tea\nchocolate\njam`)
+    print(longest(try fs.lines(`{dir}/words.txt`)))
+    try fs.remove_all(dir)
+}

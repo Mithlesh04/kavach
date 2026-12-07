@@ -1,0 +1,18 @@
+// Item: std.random.Key.split
+// Category: edges
+// About: split(0) gives no keys, and split(1) one key unlike its parent.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: []
+// expect output: 1 true
+
+use std.random
+
+fn main() {
+    const k = random.key(3)
+    print(k.split(0))
+    const one = k.split(1)
+    print(`{one.len()} {one[0] != k}`)
+}

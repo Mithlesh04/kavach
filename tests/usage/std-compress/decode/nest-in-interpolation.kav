@@ -1,0 +1,16 @@
+// Item: std.compress.decode
+// Category: nest
+// About: decode is called inside interpolation, and its length read there.
+// Spec: 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.encode
+// expect output: got 300 bytes
+
+use std.compress
+
+fn main() ! Error {
+    const packed = compress.encode("abc".repeat(100).bytes(), Format.Gzip)
+    print(`got {(try compress.decode(packed, Format.Gzip)).len()} bytes`)
+}

@@ -1,0 +1,19 @@
+// Item: int.neg
+// Category: recipes
+// About: A ledger is undone by an entry of the opposite sign for each one, so the two add up to 0.
+// Spec: 2.16, 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.sum
+// expect output: [-500, 120, -75] 0
+
+fn undo(entries: [Int]) -> [Int] {
+    entries.map(e => e.neg())
+}
+
+fn main() {
+    const ledger = [500, -120, 75]
+    const reversal = undo(ledger)
+    print(reversal, ledger.sum(e => e) + reversal.sum(e => e))
+}

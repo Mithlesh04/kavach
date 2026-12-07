@@ -1,0 +1,38 @@
+// Item: std.grpc.read_all
+// Category: recipes
+// About: A cart handler reads every line a client streamed and answers with the cart's total, checked by calling it directly.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.encode, std.grpc.decode, std.grpc.reply, std.grpc.failed, list.sum
+// expect output: 3 lines, 170 rupees
+
+use std.grpc
+
+type CartLine {
+    rupees: Int
+    qty: Int
+}
+
+type Total {
+    lines: Int
+    rupees: Int
+}
+
+fn total(call: GrpcCall) -> GrpcReply {
+    const lines = grpc.read_all<CartLine>(call) catch _ => return grpc.failed(3, "a line didn't decode")
+    grpc.reply(Total(lines: lines.len(), rupees: lines.sum(l => l.rupees * l.qty)))
+}
+
+fn main() ! GrpcError {
+    const cart = [CartLine(rupees: 20, qty: 3), CartLine(rupees: 50, qty: 1), CartLine(rupees: 30, qty: 2)]
+    const messages = cart.map(l => grpc.encode(l))
+    match total(GrpcCall(method: "/shop.Cart/Total", message: messages[0], messages: messages)) {
+        GrpcReply.Message(data) => {
+            const t = try grpc.decode<Total>(data)
+            print(`{t.lines} lines, {t.rupees} rupees`)
+        },
+        _ => print("no total"),
+    }
+}

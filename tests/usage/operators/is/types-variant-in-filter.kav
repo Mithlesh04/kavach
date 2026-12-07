@@ -1,0 +1,16 @@
+// Item: operator.is
+// Category: types
+// About: `is` checks a declared union's variant, and gives a Bool a lambda can return.
+// Spec: 2.15, 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.len
+// expect output: 2
+
+type Shape = Circle(radius: Float) | Square(side: Float)
+
+fn main() {
+    const shapes = [Shape.Circle(radius: 1.0), Shape.Square(side: 2.0), Shape.Circle(radius: 3.0)]
+    print(shapes.filter(s => s is Shape.Circle).len())
+}

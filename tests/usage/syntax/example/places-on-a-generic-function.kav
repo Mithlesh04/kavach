@@ -1,0 +1,20 @@
+// Item: example
+// Category: places
+// About: A generic function's examples may call it with different types.
+// Spec: 7.6, 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics
+// expect test pass
+
+fn first_or<T>(items: [T], fallback: T) -> T
+    example first_or([4, 5], 0) == 4
+    example first_or(["tea"], "none") == "tea"
+{
+    if items.is_empty() {
+        fallback
+    } else {
+        items[0]
+    }
+}

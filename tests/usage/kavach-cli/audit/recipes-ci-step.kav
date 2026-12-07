@@ -1,0 +1,30 @@
+// Item: kavach-cli.audit
+// Category: recipes
+// About: A CI step runs kavach audit --fail-on-unsafe on a shop that uses a pure path dependency, and passes.
+// Spec: 10.5, 10.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach audit --fail-on-unsafe
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     geometry = { path = "libs/geometry" }
+// File: libs/geometry/kavach.toml
+//     [package]
+//     name = "geometry"
+//     version = "0.1.0"
+// File: libs/geometry/src/lib.kav
+//     pub fn area(width: Float, height: Float) -> Float {
+//         width * height
+//     }
+// expect exit: 0
+
+use geometry
+
+fn main() {
+    print(geometry.area(2.0, 3.5))
+}

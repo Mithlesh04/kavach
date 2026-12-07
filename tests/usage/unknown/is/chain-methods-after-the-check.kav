@@ -1,0 +1,22 @@
+// Item: unknown.is
+// Category: chain
+// About: After is String, text methods are chained on the narrowed value.
+// Spec: 2.23, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.trim, string.upper
+// expect output: HELLO
+// expect output: -
+
+fn shout(u: Unknown) -> String {
+    if u is String {
+        return u.trim().upper()
+    }
+    "-"
+}
+
+fn main() {
+    print(shout("  hello "))
+    print(shout(42))
+}

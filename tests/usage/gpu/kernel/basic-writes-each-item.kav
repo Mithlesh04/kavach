@@ -1,0 +1,23 @@
+// Item: gpu kernel fn
+// Category: basic
+// About: `gpu.run` runs a `gpu kernel fn` once for each number from 0 to n - 1, and it writes the items of its `inout` list.
+// Spec: 15.7, 14.24
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.run, inout
+// Known-bug: not built (spec 15.7)
+// Needs: gpu
+// expect output: [2, 4, 6, 8]
+
+use std.gpu
+
+gpu kernel fn double_all(i: Int32, inout xs: [Int32]) {
+    xs[i] = xs[i] * 2
+}
+
+fn main() {
+    let xs: [Int32] = [1, 2, 3, 4]
+    gpu.run(double_all, xs.len(), xs)
+    print(xs)
+}

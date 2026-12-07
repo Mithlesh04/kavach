@@ -1,0 +1,32 @@
+// Item: std.http.request
+// Category: recipes
+// About: A PUT with a bearer token in its authorization header is let in, and one without it is refused.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.text, std.net.listen, std.http.Request.header
+// Needs: net
+// expect output: with the token: 204
+// expect output: without it: 401
+
+use std.http
+use std.net
+
+fn update(r: Request) -> Response {
+    if (r.header("authorization") ?? "") != "Bearer s3cret" {
+        return http.text(401, "who are you?")
+    }
+    Response(status: 204, headers: [], body: Bytes([]))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, update)
+    const url = `http://{listener.address()}/prices/tea`
+    const token = [Header(name: "authorization", value: "Bearer s3cret")]
+    const allowed = try http.request("PUT", url, headers: token, body: "25".bytes())
+    print(`with the token: {allowed.status}`)
+    const refused = try http.request("PUT", url, body: "25".bytes())
+    print(`without it: {refused.status}`)
+}

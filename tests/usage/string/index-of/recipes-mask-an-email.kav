@@ -1,0 +1,18 @@
+// Item: string.index_of
+// Category: recipes
+// About: Hide the user part of an email address, keeping its first letter and the domain.
+// Spec: 14.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.slice
+// expect output: a***@example.com
+
+fn masked(email: String) -> String {
+    const at = email.index_of("@") ?? 0
+    email[:1] + "***" + email[at:]
+}
+
+fn main() {
+    print(masked("asha@example.com"))
+}

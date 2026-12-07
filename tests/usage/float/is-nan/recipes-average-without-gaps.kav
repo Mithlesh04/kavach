@@ -1,0 +1,15 @@
+// Item: float.is_nan
+// Category: recipes
+// About: The average of sensor readings leaves out the missing ones, which are NaN.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.mean
+// expect output: 21.0
+
+fn main() {
+    const missing = 0.0 / 0.0
+    const readings = [20.5, missing, 21.5]
+    print(readings.filter(r => not r.is_nan()).mean(r => r) ?? 0.0)
+}

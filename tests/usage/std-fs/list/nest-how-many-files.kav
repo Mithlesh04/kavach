@@ -1,0 +1,23 @@
+// Item: std.fs.list
+// Category: nest
+// About: The list of names is used at once inside a comparison.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, list.len
+// Needs: files
+// expect output: two uploads waiting
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-list-nest"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/a.jpg`, "a")
+    try fs.write_text(`{dir}/b.jpg`, "b")
+    if (try fs.list(dir)).len() == 2 {
+        print("two uploads waiting")
+    }
+    try fs.remove_all(dir)
+}

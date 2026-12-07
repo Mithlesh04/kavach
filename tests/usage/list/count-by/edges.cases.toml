@@ -1,0 +1,25 @@
+schema = 1
+item = "list.count_by"
+category = "edges"
+about = "count_by on {what} gives the counts {shown}, read as pairs."
+spec = "14.2, 2.2"
+since = "1.0.0"
+source = "ai"
+uses = "dict.to_list"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    print(items.count_by(x => x).to_list())
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "shown"]
+rows = [
+  ["empty",          "an empty list",             "[Int]",       "[]",                                  "[]"],
+  ["one",            "a list of one",             "[Int]",       "[7]",                                 "[(7, 1)]"],
+  ["all-equal",      "equal items",               "[Int]",       "[0, 0, 0]",                           "[(0, 3)]"],
+  ["unicode-text",   "Unicode text",              "[String]",    "[\"नमस्ते\", \"chai\", \"नमस्ते\"]",  "[(\"नमस्ते\", 2), (\"chai\", 1)]"],
+  ["list-keys",      "lists as keys",             "[[Int]]",     "[[1], [1], []]",                      "[([1], 2), ([], 1)]"],
+  ["optionals",      "optional items",            "[Int?]",      "[1, none, none]",                     "[(1, 1), (none, 2)]"],
+  ["bools",          "Bools",                     "[Bool]",      "[true, false, true]",                 "[(true, 2), (false, 1)]"],
+]

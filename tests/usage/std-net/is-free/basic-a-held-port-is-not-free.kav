@@ -1,0 +1,19 @@
+// Item: std.net.is_free
+// Category: basic
+// About: A port this program already listens on is not free.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.Listener.address
+// Needs: net
+// expect output: false
+
+use std.net
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const port = try Int(listener.address().split(":")[1])
+    print(net.is_free(port))
+    listener.close()
+}

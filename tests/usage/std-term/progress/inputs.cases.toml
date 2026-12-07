@@ -1,0 +1,26 @@
+schema = 1
+item = "std.term.progress"
+category = "inputs"
+about = "term.progress takes its total as {how}, and the bar prints nothing when output is not a terminal."
+spec = "14.13"
+since = "1.0.0"
+source = "ai"
+uses = "std.term.Progress.step, std.term.Progress.done"
+template = """
+use std.term
+
+fn main() {
+    const files = ["a.csv", "b.csv", "c.csv"]
+    let bar = term.progress({total})
+    bar = bar.step({steps})
+    bar.done()
+    print(files.len())
+}
+"""
+expect_output = ["3"]
+columns = ["how", "total", "steps"]
+rows = [
+  ["literal",     "100",               "50"],
+  ["list-length", "files.len()",       "files.len()"],
+  ["expression",  "files.len() * 2",   "2"],
+]

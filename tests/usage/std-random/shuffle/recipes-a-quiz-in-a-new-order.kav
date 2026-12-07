@@ -1,0 +1,23 @@
+// Item: std.random.shuffle
+// Category: recipes
+// About: A quiz asks its questions in a new order each time, every question once.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sort
+// expect output: 3 questions
+// expect output: true
+
+use std.random
+
+fn quiz_order(questions: [String]) -> [String] uses Random {
+    random.shuffle(questions)
+}
+
+fn main() {
+    const questions = ["2 + 2?", "Capital of India?", "Largest ocean?"]
+    const order = quiz_order(questions)
+    print(`{order.len()} questions`)
+    print(order.sort() == questions.sort())
+}

@@ -1,0 +1,12 @@
+// Item: char.is_upper
+// Category: basic
+// About: is_upper is true for a capital letter.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    print('A'.is_upper())
+}

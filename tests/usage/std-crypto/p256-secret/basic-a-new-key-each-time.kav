@@ -1,0 +1,14 @@
+// Item: std.crypto.p256_secret
+// Category: basic
+// About: crypto.p256_secret gives a new P-256 secret key each time it is called.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: false
+
+use std.crypto
+
+fn main() {
+    print(crypto.p256_secret() == crypto.p256_secret())
+}

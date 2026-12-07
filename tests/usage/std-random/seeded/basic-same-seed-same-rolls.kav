@@ -1,0 +1,21 @@
+// Item: std.random.seeded
+// Category: basic
+// About: random.seeded runs its block with numbers drawn from the seed, so the same seed gives the same numbers.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.int
+// expect output: true
+
+use std.random
+
+fn main() {
+    const first = random.seeded(42) {
+        [random.int(1, 7), random.int(1, 7), random.int(1, 7)]
+    }
+    const again = random.seeded(42) {
+        [random.int(1, 7), random.int(1, 7), random.int(1, 7)]
+    }
+    print(first == again)
+}

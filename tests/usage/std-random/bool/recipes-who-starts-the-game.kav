@@ -1,0 +1,19 @@
+// Item: std.random.bool
+// Category: recipes
+// About: A coin toss decides which of two players starts a game.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.random
+
+fn first_player(players: [String]) -> String uses Random {
+    if random.bool() { players[0] } else { players[1] }
+}
+
+fn main() {
+    const players = ["Asha", "Ben"]
+    print(players.contains(first_player(players)))
+}

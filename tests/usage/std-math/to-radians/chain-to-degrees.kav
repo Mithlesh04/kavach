@@ -1,0 +1,19 @@
+// Item: std.math.to_radians
+// Category: chain
+// About: Radians feed to_degrees, which gives an angle near the first one back.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.to_degrees, float.near
+// expect output: true
+
+use std.math
+
+fn round_trip(degrees: Float) -> Float {
+    math.to_degrees(math.to_radians(degrees))
+}
+
+fn main() {
+    print(round_trip(37.5).near(37.5))
+}

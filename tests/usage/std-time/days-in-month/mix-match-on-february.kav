@@ -1,0 +1,22 @@
+// Item: std.time.days_in_month
+// Category: mix
+// About: February's length is matched to say what kind of year it is.
+// Spec: 14.4, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, for
+// expect output: 2024 leap
+// expect output: 2026 common
+
+use std.time
+
+fn main() {
+    for year in [2024, 2026] {
+        const kind = match time.days_in_month(year, 2) {
+            29 => "leap"
+            _ => "common"
+        }
+        print(`{year} {kind}`)
+    }
+}

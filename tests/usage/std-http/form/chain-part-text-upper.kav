@@ -1,0 +1,23 @@
+// Item: std.http.form
+// Category: chain
+// About: The first part of a form is read as text and made upper case in one chain.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.Form.next, std.http.FormPart.text, string.upper
+// expect output: CHAI
+
+use std.http
+
+fn first_field(r: Request) -> String ! HttpError {
+    const part = (try (try http.form(r)).next()) ?? return ""
+    (try part.text()).upper()
+}
+
+fn main() ! HttpError {
+    const crlf = `\u{D}\n`
+    const body = `--B{crlf}content-disposition: form-data; name="drink"{crlf}{crlf}chai{crlf}--B--{crlf}`
+    const kind = Header(name: "content-type", value: "multipart/form-data; boundary=B")
+    print(try first_field(Request(method: "POST", path: "/", headers: [kind], body: body.bytes())))
+}

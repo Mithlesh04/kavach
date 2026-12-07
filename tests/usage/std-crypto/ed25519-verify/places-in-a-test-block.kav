@@ -1,0 +1,17 @@
+// Item: std.crypto.ed25519_verify
+// Category: places
+// About: crypto.ed25519_verify is asserted on inside a test block.
+// Spec: 14.19, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_secret, std.crypto.ed25519_public, std.crypto.ed25519_sign
+// expect test pass
+
+use std.crypto
+
+test "a signature doesn't verify other data" {
+    const key = crypto.ed25519_secret()
+    const signature = try crypto.ed25519_sign(key, "pay 10".bytes())
+    assert not crypto.ed25519_verify(try crypto.ed25519_public(key), "pay 1000".bytes(), signature)
+}

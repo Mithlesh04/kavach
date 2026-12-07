@@ -1,0 +1,20 @@
+// Item: names
+// Category: mix
+// About: An inner block may declare a name the outer block has; outside it, the outer one is seen again.
+// Spec: 1.4, 1.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, const
+// expect output: 1
+// expect output: 2
+// expect output: total
+
+fn main() {
+    const label = "total"
+    for n in 1..=2 {
+        const label = n
+        print(label)
+    }
+    print(label)
+}

@@ -1,0 +1,23 @@
+// Item: std.gpu.canvas
+// Category: basic
+// About: A canvas is cleared to one colour, shown, and its pixels read back as four `UInt8`s each.
+// Spec: 14.24.1, 14.24
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: frame.clear, frame.show, canvas.pixels
+// Needs: gpu
+// expect output: [0, 255, 0, 255]
+// expect output: 36
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const canvas = try gpu.canvas(3, 3)
+    const frame = try canvas.frame()
+    frame.clear(0.0, 1.0, 0.0)
+    frame.show()
+    const pixels = canvas.pixels()
+    print(pixels[0:4])
+    print(pixels.len())
+}

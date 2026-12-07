@@ -1,0 +1,18 @@
+// Item: stream.count
+// Category: recipes
+// About: Count the lines of a log that start with ERROR.
+// Spec: 2.22, 14.2, 1.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.starts_with
+// Known-bug: not built (spec 2.22)
+// expect output: errors: 2
+
+fn errors(lines: Stream<String>) -> Int {
+    lines.count(l => l.starts_with("ERROR"))
+}
+
+fn main() {
+    print("errors:", errors(["ERROR disk", "INFO ok", "ERROR net"]))
+}

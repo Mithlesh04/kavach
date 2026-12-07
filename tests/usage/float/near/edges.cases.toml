@@ -1,0 +1,28 @@
+schema = 1
+item = "float.near"
+category = "edges"
+about = "{left} is near {right}, as {type}: {shown}, by the default tolerances of close floats."
+spec = "14.2, 14.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn close(left: {type}, right: {type}) -> Bool {
+    left.near(right)
+}
+
+fn main() {
+    print(close({left}, {right}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "left", "right", "shown"]
+rows = [
+  ["billion-within-a-billionth",     "Float",    "1000000000.0",  "1000000000.5",  "true"],
+  ["billion-past-a-billionth",       "Float",    "1000000000.0",  "1000000003.0",  "false"],
+  ["huge-within-a-billionth",        "Float",    "1e300",         "1.0000000001e300", "true"],
+  ["tiny-of-both-signs",             "Float",    "-1e-13",        "1e-13",         "true"],
+  ["far-from-zero",                  "Float",    "0.0",           "1e-9",          "false"],
+  ["zeros-of-both-signs",            "Float",    "-0.0",          "0.0",           "true"],
+  ["Float32-within-a-hundred-thousandth", "Float32", "100000.0", "100000.5",       "true"],
+  ["Float32-past-a-hundred-thousandth",   "Float32", "100000.0", "100002.0",       "false"],
+]

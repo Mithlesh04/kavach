@@ -1,0 +1,16 @@
+// Item: std.regex.Regex.named_captures
+// Category: nest
+// About: A named group is read as a number inside arithmetic.
+// Spec: 14.8, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2027
+
+use std.regex
+
+fn main() ! Error {
+    const date = try regex.new("(?<year>\d{4})")
+    const parts = date.named_captures("in 2026") ?? {:}
+    print((Int(parts["year"] ?? "0") catch 0) + 1)
+}

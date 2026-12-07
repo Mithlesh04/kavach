@@ -1,0 +1,22 @@
+// Item: dict.is_full
+// Category: recipes
+// About: A server keeps at most two sessions and turns the next user away.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.keys, for
+// expect output: mei: try later
+// expect output: ["asha", "ravi"]
+
+fn main() {
+    let sessions: {String: Int}<max: 2> = {:}
+    for (user, started) in [("asha", 900), ("ravi", 905), ("mei", 910)] {
+        if sessions.is_full() {
+            print(`{user}: try later`)
+        } else {
+            sessions[user] = started
+        }
+    }
+    print(sessions.keys())
+}

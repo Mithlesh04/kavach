@@ -1,0 +1,31 @@
+// Item: std.http.post_json
+// Category: edges
+// About: Text past ASCII with quotes, and an empty list, go out as JSON and come back unchanged.
+// Spec: 14.11, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.read_json, std.http.json_response, std.http.text, std.json.of, std.net.listen
+// Needs: net
+// expect output: true
+
+use std.http
+use std.json
+use std.net
+
+pub type Note {
+    text: String
+    tags: [String]
+}
+
+fn echo(r: Request) -> Response {
+    const note = http.read_json<Note>(r) catch _ => return http.text(400, "not a note")
+    http.json_response(200, json.of(note))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, echo)
+    const note = Note(text: `नमस्ते "दोस्त"`, tags: [])
+    print((try http.post_json<Note>(`http://{listener.address()}/`, json.of(note))) == note)
+}

@@ -1,0 +1,25 @@
+// Item: std.log.gauge
+// Category: mix
+// About: In a for loop over records, each queue's length goes to its own series, named by an attribute.
+// Spec: 14.12, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, record
+// expect output: email 4
+// expect output: sms 0
+
+use std.log
+
+type Queue {
+    name: String
+    waiting: [Int]
+}
+
+fn main() {
+    const queues = [Queue(name: "email", waiting: [1, 2, 3, 4]), Queue(name: "sms", waiting: [])]
+    for queue in queues {
+        log.gauge("queue_length", Float(queue.waiting.len()), attributes: {"queue": queue.name})
+        print(queue.name, queue.waiting.len())
+    }
+}

@@ -1,0 +1,16 @@
+// Item: std.window.monitors
+// Category: basic
+// About: Under the fake window there is one monitor, named `Fake`, 1920 by 1080 at scale 1, and it is the main one.
+// Spec: 14.22.3, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// expect test pass
+
+use std.window
+
+test "one fake monitor" uses Window with Window = fake {
+    const screens = window.monitors()
+    assert screens == [Monitor(name: "Fake", x: 0, y: 0, width: 1920, height: 1080, scale: 1.0, main: true)]
+}

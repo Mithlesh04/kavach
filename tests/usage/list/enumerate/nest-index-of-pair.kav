@@ -1,0 +1,13 @@
+// Item: list.enumerate
+// Category: nest
+// About: An item of enumerate's list is a tuple, read by position.
+// Spec: 2.2, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1 milk
+
+fn main() {
+    const pair = ["tea", "milk"].enumerate()[1]
+    print(`{pair.0} {pair.1}`)
+}

@@ -1,0 +1,17 @@
+// Item: destructuring
+// Category: basic
+// About: A tuple a function gives is taken apart into two names at once.
+// Spec: 1.12, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 200 OK
+
+fn fetch() -> (Int, String) {
+    (200, "OK")
+}
+
+fn main() {
+    const (code, message) = fetch()
+    print(code, message)
+}

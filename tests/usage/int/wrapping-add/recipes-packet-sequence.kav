@@ -1,0 +1,16 @@
+// Item: int.wrapping_add
+// Category: recipes
+// About: A 16-bit packet sequence number goes to the next one, and after 65535 starts again at 0.
+// Spec: 5.6, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 42 0
+
+fn next_sequence(sequence: UInt16) -> UInt16 {
+    sequence.wrapping_add(1)
+}
+
+fn main() {
+    print(next_sequence(41), next_sequence(65535))
+}

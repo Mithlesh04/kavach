@@ -1,0 +1,16 @@
+// Item: std.crypto.sha256
+// Category: misuse
+// About: crypto.sha256 takes Bytes, so text is turned into bytes first.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(crypto.sha256("abc".bytes()))
+// expect compile error
+
+use std.crypto
+
+fn main() {
+    print(crypto.sha256("abc"))     // error: type-mismatch
+}

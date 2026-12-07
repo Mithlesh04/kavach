@@ -1,0 +1,19 @@
+// Item: std.grpc.decode
+// Category: basic
+// About: grpc.decode reads a Protocol Buffers message into a record.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 42
+
+use std.grpc
+
+type Count {
+    n: Int
+}
+
+fn main() ! GrpcError {
+    const count = try grpc.decode<Count>(Bytes([8, 42]))
+    print(count.n)
+}

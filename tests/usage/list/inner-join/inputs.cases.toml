@@ -1,0 +1,33 @@
+schema = 1
+item = "list.inner_join"
+category = "inputs"
+about = "inner_join given {what} gives {shown}."
+spec = "14.2, 3.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+type User {{
+    id: Int
+    name: String
+}}
+
+type Order {{
+    user_id: Int
+    total: Float
+}}
+
+fn main() {{
+    const users = [User(id: 1, name: "asha"), User(id: 2, name: "ravi")]
+    const orders = [Order(user_id: 2, total: 5.0), Order(user_id: 1, total: 2.5)]
+    print(orders.inner_join({other}, {keys}, {row}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "other", "keys", "row", "shown"]
+rows = [
+  ["field-lambdas",  "`.field` keys",                    "users",                                 ".user_id, .id",                        "(o, u) => (u.name, o.total)",  "[(\"ravi\", 5.0), (\"asha\", 2.5)]"],
+  ["full-lambdas",   "lambda keys",                      "users",                                 "o => o.user_id, u => u.id",            "(o, u) => u.name",             "[\"ravi\", \"asha\"]"],
+  ["worked-out-keys", "keys worked out by arithmetic",   "users",                                 "o => o.user_id * 10, u => u.id * 10",  "(o, u) => o.total",            "[5.0, 2.5]"],
+  ["slice",          "a slice as the other list",        "users[:1]",                             ".user_id, .id",                        "(o, u) => (u.name, o.total)",  "[(\"asha\", 2.5)]"],
+  ["two-matches",    "an other list with a key twice",   "users + [User(id: 2, name: \"ravi2\")]", ".user_id, .id",                       "(o, u) => u.name",             "[\"ravi\", \"ravi2\", \"asha\"]"],
+]

@@ -1,0 +1,14 @@
+// Item: std.compress.level_fits
+// Category: forms
+// About: The format and the level may be passed by their names.
+// Spec: 14.21, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.compress
+
+fn main() {
+    print(compress.level_fits(format: Format.Brotli, level: 11))
+}

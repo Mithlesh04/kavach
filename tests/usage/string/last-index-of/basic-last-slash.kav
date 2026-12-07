@@ -1,0 +1,12 @@
+// Item: string.last_index_of
+// Category: basic
+// About: last_index_of gives the position of the last match.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+
+fn main() {
+    print("a/b/c".last_index_of("/"))
+}

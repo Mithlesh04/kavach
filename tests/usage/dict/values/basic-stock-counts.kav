@@ -1,0 +1,13 @@
+// Item: dict.values
+// Category: basic
+// About: values gives the values in the order their keys were first added.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [4, 0, 2]
+
+fn main() {
+    const stock = {"tea": 4, "milk": 0, "sugar": 2}
+    print(stock.values())
+}

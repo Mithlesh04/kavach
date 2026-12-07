@@ -1,0 +1,14 @@
+// Item: int.max
+// Category: places
+// About: max is called inside a lambda given to map, raising each value to at least 0.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [0, 5, 0]
+
+fn main() {
+    const changes = [-3, 5, -1]
+    print(changes.map(n => n.max(0)))
+}

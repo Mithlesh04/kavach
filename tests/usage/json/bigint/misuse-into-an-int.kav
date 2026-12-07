@@ -1,0 +1,16 @@
+// Item: json.bigint
+// Category: misuse
+// About: bigint() gives a BigInt?, which doesn't fit an Int.
+// Spec: 2.12, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const id: BigInt = doc["id"].bigint() ?? 0
+// expect compile error
+
+fn main() {
+    const doc: Json = {"id": 7}
+    const id: Int = doc["id"].bigint() ?? 0      // error: type-mismatch
+    print(id)
+}

@@ -1,0 +1,13 @@
+// Item: json.index
+// Category: nest
+// About: A read Json item goes into a template.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: first tag: "a"
+
+fn main() {
+    const doc: Json = {"tags": ["a", "b"]}
+    print(`first tag: {doc["tags"][0]}`)
+}

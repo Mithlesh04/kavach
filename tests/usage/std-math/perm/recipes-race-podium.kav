@@ -1,0 +1,19 @@
+// Item: std.math.perm
+// Category: recipes
+// About: The ways the first three places of a race of 12 horses can finish.
+// Spec: 14.5, 2.7, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1320 possible podiums
+
+use std.math
+
+fn podiums(horses: Int) -> Int {
+    math.perm(horses, 3) ?? 0
+}
+
+fn main() {
+    const ways = podiums(12)
+    print(`{ways} possible podiums`)
+}

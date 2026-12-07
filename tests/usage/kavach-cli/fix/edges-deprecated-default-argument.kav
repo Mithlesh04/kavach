@@ -1,0 +1,36 @@
+// Item: kavach-cli.fix
+// Category: edges
+// About: A parameter the call leaves out stands for its default in the fix expression, so the rewritten call names the default.
+// Spec: 12.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: deprecated, named-arguments
+// Stages: check, fix
+// Fix:
+//     deprecated "use with_rate instead" fix with_rate(amount, rate)
+//     fn with_tax(amount: Int, rate: Int = 18) -> Int {
+//         amount + amount * rate / 100
+//     }
+//
+//     fn with_rate(amount: Int, rate: Int) -> Int {
+//         amount + amount * rate / 100
+//     }
+//
+//     fn main() {
+//         print(with_rate(100, 18))
+//     }
+// expect warning
+
+deprecated "use with_rate instead" fix with_rate(amount, rate)
+fn with_tax(amount: Int, rate: Int = 18) -> Int {
+    amount + amount * rate / 100
+}
+
+fn with_rate(amount: Int, rate: Int) -> Int {
+    amount + amount * rate / 100
+}
+
+fn main() {
+    print(with_tax(100))               // warning: check
+}

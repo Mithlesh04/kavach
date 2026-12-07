@@ -1,0 +1,16 @@
+// Item: std.math.cosh
+// Category: nest
+// About: cosh minus sinh, inside one expression, is near exp(-x).
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.sinh, std.math.exp, float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    const x = 1.5
+    print((math.cosh(x) - math.sinh(x)).near(math.exp(-x)))
+}

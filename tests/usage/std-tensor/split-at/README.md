@@ -1,0 +1,9 @@
+# std.tensor.Tensor.split_at
+
+`t.split_at(points: [Int], axis: Int = 0) -> [Tensor<T>]`: parts cut before each point. Spec [14.33](../../../../docs/spec/14-standard-library/33-tensor.md).
+
+Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable-and-experimental-features)): it has `basic` cases only. The other categories wait until `std.tensor` is stable.
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-at-one-and-three](basic-at-one-and-three.kav) | basic | positive | parts cut at points |

@@ -1,0 +1,18 @@
+schema = 1
+item = "distinct.value"
+category = "types"
+about = ".value of a distinct {type} is a {type}, and prints as {shown}."
+spec = "2.21, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Held = distinct {type}
+
+fn main() {
+    const held = Held({sample})
+    const plain: {type} = held.value
+    print(plain)
+}
+'''
+expect_output = ["{shown}"]
+rows_from = "values"

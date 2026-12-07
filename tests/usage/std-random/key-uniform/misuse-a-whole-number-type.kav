@@ -1,0 +1,17 @@
+// Item: std.random.Key.uniform
+// Category: misuse
+// About: uniform needs a Floating type; a whole number comes from random.int or key.categorical.
+// Spec: 14.15, 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const x = random.key(3).uniform<Float>()
+// expect compile error
+
+use std.random
+
+fn main() {
+    const x = random.key(3).uniform<Int>()     // error: type-mismatch
+    print(x)
+}

@@ -1,0 +1,19 @@
+// Item: std.log.traceparent
+// Category: misuse
+// About: log.traceparent gives a String?, none outside a span, so it needs a default before text methods.
+// Spec: 14.12, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const header: String = log.traceparent() ?? ""
+// expect compile error
+
+use std.log
+
+fn main() {
+    log.span("request") {
+        const header: String = log.traceparent()     // error: type-mismatch
+        print(header.len())
+    }
+}

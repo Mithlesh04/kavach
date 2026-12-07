@@ -1,0 +1,19 @@
+// Item: std.system.lock
+// Category: misuse
+// About: lock takes no arguments: it locks this session, not a user named.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     try system.lock()
+// expect compile error
+
+use std.system
+
+fn step_away() ! SystemError uses System.critical.write {
+    try system.lock("asha")         // error: arguments
+}
+
+fn main() {
+}

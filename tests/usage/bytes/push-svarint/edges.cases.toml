@@ -1,0 +1,23 @@
+schema = 1
+item = "bytes.push_svarint"
+category = "edges"
+about = "push_svarint({n}) adds the bytes {shown}: {says}."
+spec = "2.13"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    let out = Bytes([])
+    out.push_svarint({n})
+    print(out)
+}
+'''
+expect_output = ["Bytes({shown})"]
+columns = ["case", "n", "shown", "says"]
+rows = [
+  ["zero",           "0",    "00",   "0 is one byte"],
+  ["largest-one",    "63",   "3f",   "63 is the largest number of one byte"],
+  ["sixty-four",     "64",   "c000", "64 needs a second byte, as its sign bit would be set"],
+  ["smallest-one",   "-64",  "40",   "-64 is the smallest number of one byte"],
+  ["minus-65",       "-65",  "bf7f", "-65 needs a second byte"],
+]

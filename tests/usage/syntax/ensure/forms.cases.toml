@@ -1,0 +1,27 @@
+schema = 1
+item = "ensure"
+category = "forms"
+about = "An ensure written as {what} holds for the result."
+spec = "7.2, 7.5"
+since = "1.0.0"
+source = "ai"
+uses = "list.filter"
+template = """
+fn positives(items: [Int]) -> [Int]
+{contract}
+{
+    items.filter(i => i > 0)
+}
+
+fn main() {
+    print(positives([3, -1, 4]))
+}
+"""
+expect_output = ["[3, 4]"]
+columns = ["name", "what", "contract"]
+rows = [
+  ["one", "one collection check", "    ensure result.all(i => i > 0)"],
+  ["two-lines", "two lines, each checked", "    ensure result.all(i => i > 0)\n    ensure result.len() <= items.len()"],
+  ["and", "two parts joined with and, reading the parameter too", "    ensure result.len() <= items.len() and result.all(i => items.contains(i))"],
+  ["after-require", "a line after a require", "    require items.len() < 100\n    ensure result.len() <= items.len()"],
+]

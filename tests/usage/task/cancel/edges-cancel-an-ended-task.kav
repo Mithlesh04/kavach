@@ -1,0 +1,21 @@
+// Item: task.cancel
+// Category: edges
+// About: Cancelling a task that has already ended does nothing: wait still gives its value.
+// Spec: 9.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, try
+// expect output: 42
+// expect output: 42
+
+fn double(n: Int) -> Int {
+    n * 2
+}
+
+fn main() ! Error {
+    const job = spawn double(21)
+    print(try job.wait())
+    job.cancel()
+    print(try job.wait())
+}

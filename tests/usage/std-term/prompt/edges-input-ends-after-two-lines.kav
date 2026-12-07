@@ -1,0 +1,20 @@
+// Item: std.term.prompt
+// Category: edges
+// About: Two prompts read two lines in order; when input ends before the third, that prompt gives none.
+// Spec: 14.13, 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Stdin:
+//     Asha
+//     Pune
+// expect output: Name? City? Country? Asha, Pune, none
+
+use std.term
+
+fn main() {
+    const name = term.prompt("Name?") ?? "none"
+    const city = term.prompt("City?") ?? "none"
+    const country = term.prompt("Country?") ?? "none"
+    print(`{name}, {city}, {country}`)
+}

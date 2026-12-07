@@ -1,0 +1,16 @@
+// Item: json.decimal
+// Category: basic
+// About: decimal() reads a Json Number exactly, so 0.1 + 0.2 is 0.3.
+// Spec: 2.12, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse
+// expect output: 0.3
+
+use std.json
+
+fn main() ! JsonError {
+    const doc = try json.parse(`\{"a": 0.1, "b": 0.2}`)
+    print((doc["a"].decimal() ?? 0.0) + (doc["b"].decimal() ?? 0.0))
+}

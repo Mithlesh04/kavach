@@ -1,0 +1,17 @@
+// Item: set.remove
+// Category: inputs
+// About: The values given to remove come from walking another set.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Set.of(1, 4)
+
+fn main() {
+    let waiting = Set.of(1, 2, 3, 4)
+    const served = Set.of(3, 2)
+    for id in served {
+        waiting.remove(id)
+    }
+    print(waiting)
+}

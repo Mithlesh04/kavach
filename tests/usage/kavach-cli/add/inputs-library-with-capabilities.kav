@@ -1,0 +1,28 @@
+// Item: kavach-cli.add
+// Category: inputs
+// About: kavach add accepts a library that uses a capability, which it writes into the dependency's can.
+// Spec: 10.5, 10.12, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: uses, std.fs.read_text
+// Command: kavach add catalog --path libs/catalog
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: libs/catalog/kavach.toml
+//     [package]
+//     name = "catalog"
+//     version = "0.1.0"
+// File: libs/catalog/src/lib.kav
+//     use std.fs
+//
+//     pub fn load(path: String) -> String ! FsError uses Fs {
+//         try fs.read_text(path)
+//     }
+// expect exit: 0
+
+fn main() {
+    print("shop is open")
+}

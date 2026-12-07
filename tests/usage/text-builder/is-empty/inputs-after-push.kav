@@ -1,0 +1,15 @@
+// Item: text-builder.is_empty
+// Category: inputs
+// About: is_empty is false once text is pushed.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: text-builder.push
+// expect output: false
+
+fn main() {
+    let b = TextBuilder()
+    b.push("a")
+    print(b.is_empty())
+}

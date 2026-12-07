@@ -1,0 +1,15 @@
+// Item: dict.get
+// Category: recipes
+// About: Known words are translated; the others stay as they are.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.join
+// expect output: chai and paani
+
+fn main() {
+    const hindi = {"water": "paani", "tea": "chai"}
+    const words = ["tea", "and", "water"]
+    print(words.map(w => hindi.get(w) ?? w).join(" "))
+}

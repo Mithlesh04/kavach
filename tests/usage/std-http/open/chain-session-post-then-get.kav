@@ -1,0 +1,27 @@
+// Item: std.http.open
+// Category: chain
+// About: A session from http.open posts, then gets, and each answer's text is used at once.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.text, std.net.listen, std.http.Session.post, std.http.Session.get, string.upper
+// Needs: net
+// expect output: POST TEA
+// expect output: GET
+
+use std.http
+use std.net
+
+fn echo(r: Request) -> Response {
+    http.text(200, `{r.method} {r.body.text() ?? ""}`.trim())
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, echo)
+    const api = try http.open(`http://{listener.address()}`)
+    print(((try api.post("/cart", "tea".bytes())).body.text() ?? "").upper())
+    print((try api.get("/cart")).body.text() ?? "")
+    api.close()
+}

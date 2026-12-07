@@ -1,0 +1,27 @@
+schema = 1
+item = "std.fs.set_owner"
+category = "fails"
+about = "set_owner with {name} fails before anything changes."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.write_text"
+needs = "files"
+only = "linux, macos"
+template = """
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-set-owner-fails"
+    try fs.create_dir(dir)
+    try fs.write_text(dir + "/a.txt", "x")
+    fs.set_owner(dir + "/a.txt", {ids}) catch e => print(e)
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ['Failed(path: "usage-fs-set-owner-fails/a.txt", reason: "owner and group ids are 0 to 4294967295")']
+columns = ["name", "ids"]
+rows = [
+  ["an owner one past the largest id", "owner: 4294967296"],
+  ["a group one past the largest id",  "group: 4294967296"],
+]

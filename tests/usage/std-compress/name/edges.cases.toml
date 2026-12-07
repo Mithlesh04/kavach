@@ -1,0 +1,23 @@
+schema = 1
+item = "std.compress.Format.name"
+category = "edges"
+about = "Format.{format}'s name is {text}."
+spec = "14.21"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.compress
+
+fn main() {
+    print(Format.{format}.name())
+}
+"""
+expect_output = ["{text}"]
+columns = ["format", "text"]
+rows = [
+  ["Gzip", "gzip"],
+  ["Deflate", "deflate"],
+  ["Zstd", "zstd"],
+  ["Brotli", "br"],
+  ["Lz4", "lz4"],
+]

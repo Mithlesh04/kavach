@@ -1,0 +1,22 @@
+// Item: std.fs.copy_all
+// Category: edges
+// About: fs.copy_all of an empty folder makes an empty folder at the target.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.create_dir, std.fs.list, std.fs.info
+// Needs: files
+// expect output: Folder
+// expect output: []
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-copy-all-edges"
+    try fs.create_dir(`{dir}/empty`)
+    try fs.copy_all(`{dir}/empty`, `{dir}/copy`)
+    print((try fs.info(`{dir}/copy`)).kind)
+    print(try fs.list(`{dir}/copy`))
+    try fs.remove_all(dir)
+}

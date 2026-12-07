@@ -1,0 +1,22 @@
+// Item: std.json.stringify
+// Category: inputs
+// About: The indent comes from a variable worked out while running.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [
+// expect output:     1,
+// expect output:     2
+// expect output: ]
+
+use std.json
+
+fn width(pretty: Bool) -> Int {
+    if pretty { 4 } else { 0 }
+}
+
+fn main() {
+    const indent = width(true)
+    print(json.stringify([1, 2], indent: indent))
+}

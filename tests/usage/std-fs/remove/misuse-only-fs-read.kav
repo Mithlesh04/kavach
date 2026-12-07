@@ -1,0 +1,21 @@
+// Item: std.fs.remove
+// Category: misuse
+// About: Deleting changes the file system, so a function with only Fs.read can't remove a file.
+// Spec: 14.3, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn tidy(path: String) ! FsError uses Fs.write {
+//         try fs.remove(path)
+//     }
+// expect compile error
+
+use std.fs
+
+pub fn tidy(path: String) ! FsError uses Fs.read {
+    try fs.remove(path)         // error: capability
+}
+
+fn main() {
+}

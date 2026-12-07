@@ -1,0 +1,23 @@
+// Item: std.test.Gen.pick
+// Category: nest
+// About: gen.pick can be called inside a text expression.
+// Spec: 14.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Sample, ensure, string.starts_with
+// expect test pass
+
+type Label: Sample {
+    text: String
+
+    fn sample(gen: Gen) -> Label {
+        Label(text: "size " + gen.pick(["S", "M"]))
+    }
+}
+
+fn shown(l: Label) -> String
+    ensure result.starts_with("size ")
+{
+    l.text
+}

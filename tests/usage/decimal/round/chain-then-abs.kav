@@ -1,0 +1,14 @@
+// Item: decimal.round
+// Category: chain
+// About: A rounded refund feeds abs.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: decimal.abs
+// expect output: 3.46
+
+fn main() {
+    const refund: Decimal = -3.456
+    print(refund.round(2).abs())
+}

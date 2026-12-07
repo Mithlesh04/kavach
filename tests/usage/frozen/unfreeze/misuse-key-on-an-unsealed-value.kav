@@ -1,0 +1,20 @@
+// Item: unfreeze
+// Category: misuse
+// About: unfreeze(key: …) on a value frozen without a key is refused.
+// Spec: 2.20, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const opened = frozen.unfreeze()
+// expect compile error
+
+type Key {
+    n: Int
+}
+
+fn main() {
+    const frozen = [1, 2].freeze()
+    const opened = frozen.unfreeze(key: Key(n: 1))      // error: type-mismatch
+    print(opened)
+}

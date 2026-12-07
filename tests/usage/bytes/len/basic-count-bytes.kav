@@ -1,0 +1,12 @@
+// Item: bytes.len
+// Category: basic
+// About: len gives how many bytes there are.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4
+
+fn main() {
+    print("chai".bytes().len())
+}

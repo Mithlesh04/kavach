@@ -1,0 +1,22 @@
+// Item: std.system.users
+// Category: misuse
+// About: uses System doesn't cover listing the accounts: System.critical.read is written by name.
+// Spec: 14.25, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn admins() -> Int uses System.critical.read {
+//         system.users().filter(a => a.admin).len()
+//     }
+// expect compile error
+
+use std.system
+
+pub fn admins() -> Int uses System {
+    system.users().filter(a => a.admin).len()         // error: capability
+}
+
+fn main() {
+    print(admins() >= 0)
+}

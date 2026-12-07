@@ -1,0 +1,14 @@
+// Item: lambda
+// Category: mix
+// About: A lambda gives an optional's value or a default with ??, for each item of a list.
+// Spec: 3.3, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: optional, list.map
+// expect output: [5, 0, 7]
+
+fn main() {
+    const stock: [Int?] = [5, none, 7]
+    print(stock.map(left => left ?? 0))
+}

@@ -1,0 +1,25 @@
+// Item: std.fs.chunks
+// Category: basic
+// About: fs.chunks gives a file's bytes in pieces of the size asked, the last one shorter.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, bytes.text, for
+// Needs: files
+// expect output: abcd
+// expect output: efgh
+// expect output: ij
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-chunks-basic"
+    const path = `{dir}/letters.txt`
+    try fs.create_dir(dir)
+    try fs.write_text(path, "abcdefghij")
+    for piece in try fs.chunks(path, 4) {
+        print(piece.text() ?? "?")
+    }
+    try fs.remove_all(dir)
+}

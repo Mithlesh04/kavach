@@ -1,0 +1,16 @@
+// Item: const
+// Category: recipes
+// About: Consts name a hall's size and its bookings, and a last const works out the free seats.
+// Spec: 1.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 18 seats free
+
+fn main() {
+    const rows = 4
+    const seats_per_row = 12
+    const booked = 30
+    const free = rows * seats_per_row - booked
+    print(`{free} seats free`)
+}

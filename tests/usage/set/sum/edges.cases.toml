@@ -1,0 +1,22 @@
+schema = 1
+item = "set.sum"
+category = "edges"
+about = "sum over {values} with `{f}` is {shown}."
+spec = "14.2, 2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const values: {type} = {values}
+    print(values.sum({f}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "type", "values", "f", "shown"]
+rows = [
+  ["empty-int",        "Set<Int>",     "Set.of()",                "n => n",         "0"],
+  ["empty-float",      "Set<Float>",   "Set.of()",                "x => x",         "0.0"],
+  ["equal-once",       "Set<Int>",     "Set.of(5, 5)",            "n => n",         "5"],
+  ["floats-exact",     "Set<Float>",   "Set.of(0.1, 0.2, 0.3)",   "x => x",         "0.6"],
+  ["floats-cancel",    "Set<Float>",   "Set.of(1e20, 1.0, -1e20)", "x => x",        "1.0"],
+]

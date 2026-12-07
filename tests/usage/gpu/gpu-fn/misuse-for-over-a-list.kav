@@ -1,0 +1,28 @@
+// Item: gpu fn
+// Category: misuse
+// About: A `gpu fn` loops with `for` only over a range, never over a list.
+// Spec: 15.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     gpu fn total(n: Int32) -> Int32 {
+//         let sum = 0
+//         for i in 1..4 {
+//             sum += n * i
+//         }
+//         sum
+//     }
+// expect compile error
+
+gpu fn total(n: Int32) -> Int32 {
+    let sum = 0
+    for i in [1, 2, 3] {            // error: gpu
+        sum += n * i
+    }
+    sum
+}
+
+fn main() {
+    print(total(2))
+}

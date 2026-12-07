@@ -1,0 +1,17 @@
+// Item: string.words
+// Category: recipes
+// About: Count the words of a short essay, as an editor shows them.
+// Spec: 14.2, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len
+// expect output: 9 words
+
+fn main() {
+    const essay = `
+        Tea is grown in Assam.
+        It is drunk   everywhere.
+        `
+    print(`{essay.words().len()} words`)
+}

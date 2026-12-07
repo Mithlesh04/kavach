@@ -1,0 +1,20 @@
+schema = 1
+item = "ring.to_list"
+category = "inputs"
+about = "to_list called on {what} gives {shown}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const recent = Ring<Int, max: 2>([1, 2, 3])
+    print({recv}.to_list())
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "recv", "shown"]
+rows = [
+  ["variable",       "a variable",                          "recent",                                "[2, 3]"],
+  ["list-item",      "an item of a list",                   "[recent][0]",                           "[2, 3]"],
+  ["smaller-ring",   "a ring of 1 made from its items",     "Ring<Int, max: 1>(recent.to_list())",   "[3]"],
+]

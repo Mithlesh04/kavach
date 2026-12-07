@@ -1,0 +1,16 @@
+// Item: ring.first
+// Category: misuse
+// About: first gives an optional, so adding to it needs ?? first.
+// Spec: 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const recent = Ring<Int, max: 2>([4, 5])
+//     print((recent.first() ?? 0) + 1)
+// expect compile error
+
+fn main() {
+    const recent = Ring<Int, max: 2>([4, 5])
+    print(recent.first() + 1)       // error: type-mismatch
+}

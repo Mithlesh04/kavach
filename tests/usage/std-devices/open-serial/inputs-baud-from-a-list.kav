@@ -1,0 +1,30 @@
+// Item: std.devices.open_serial
+// Category: inputs
+// About: A baud rate worked out from a variable is checked before any port is opened: 0 fails with `Failed` naming the path.
+// Spec: 14.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect output: refused before opening: usage-no-such-port
+
+use std.devices
+
+fn main() uses Serial, Console {
+    const speeds = [0, 9_600]
+    const port = devices.open_serial("usage-no-such-port", speeds[0]) catch e => match e {
+        DeviceError.Failed(path, _) => {
+            print(`refused before opening: {path}`)
+            return
+        }
+        DeviceError.NotFound(path) => {
+            print(`not found: {path}`)
+            return
+        }
+        DeviceError.Denied(path) => {
+            print(`denied: {path}`)
+            return
+        }
+    }
+    port.close()
+}

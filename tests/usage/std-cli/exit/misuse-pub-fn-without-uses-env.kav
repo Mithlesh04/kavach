@@ -1,0 +1,21 @@
+// Item: std.cli.exit
+// Category: misuse
+// About: A public function that ends the program must list Env in its uses clause.
+// Spec: 14.6, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn stop(code: Int) uses Env {
+//         cli.exit(code)
+//     }
+// expect compile error
+
+use std.cli
+
+pub fn stop(code: Int) {
+    cli.exit(code)       // error: capability
+}
+
+fn main() {
+}

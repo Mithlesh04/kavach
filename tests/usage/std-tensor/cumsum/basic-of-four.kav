@@ -1,0 +1,14 @@
+// Item: std.tensor.Tensor.cumsum
+// Category: basic
+// About: cumsum gives the running sums.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [1, 3, 6, 10]
+
+use std.tensor
+
+fn main() {
+    print(tensor.of([1, 2, 3, 4]).cumsum().items)
+}

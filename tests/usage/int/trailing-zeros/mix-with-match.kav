@@ -1,0 +1,21 @@
+// Item: int.trailing_zeros
+// Category: mix
+// About: A match on trailing_zeros tells how well an address is aligned.
+// Spec: 14.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect output: odd small aligned
+
+fn align(address: Int) -> String {
+    match address.trailing_zeros() {
+        0 => "odd",
+        1..=2 => "small",
+        _ => "aligned",
+    }
+}
+
+fn main() {
+    print(align(7), align(12), align(64))
+}

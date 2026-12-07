@@ -1,0 +1,25 @@
+// Item: habits.javascript
+// Category: misuse
+// About: A JavaScript habit: adding up into an outside variable inside `for_each` changes only the lambda's copy, with a warning, so the total stays 0.
+// Spec: 3.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda, list.for_each, list.sum, let
+// Fix:
+//     fn main() {
+//         const prices = [20, 35, 15]
+//         const total = prices.sum(p => p)
+//         print(total)
+//     }
+// expect warning
+// expect output: 0
+
+fn main() {
+    const prices = [20, 35, 15]
+    let total = 0
+    prices.for_each(p => {
+        total += p      // warning: check
+    })
+    print(total)
+}

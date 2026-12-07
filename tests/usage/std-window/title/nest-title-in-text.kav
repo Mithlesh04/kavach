@@ -1,0 +1,17 @@
+// Item: std.window.title
+// Category: nest
+// About: `title()` is read inside a template and its length inside a comparison.
+// Spec: 14.22, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, string.len
+// expect test pass
+
+use std.window
+
+test "the title in a sentence" uses Window with Window = fake {
+    const win = try window.open("Shop", 640, 480)
+    assert `window: {win.title()}` == "window: Shop"
+    assert win.title().len() == 4
+}

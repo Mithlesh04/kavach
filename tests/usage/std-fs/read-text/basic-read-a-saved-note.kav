@@ -1,0 +1,21 @@
+// Item: std.fs.read_text
+// Category: basic
+// About: A note saved with write_text is read back whole with read_text.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.create_dir, std.fs.remove_all
+// Needs: files
+// expect output: milk, eggs, bread
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-read-text-basic"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/shopping.txt`, "milk, eggs, bread")
+    const list = try fs.read_text(`{dir}/shopping.txt`)
+    print(list)
+    try fs.remove_all(dir)
+}

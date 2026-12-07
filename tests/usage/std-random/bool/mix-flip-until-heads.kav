@@ -1,0 +1,19 @@
+// Item: std.random.bool
+// Category: mix
+// About: A while loop flips a coin until it comes up true, counting the flips.
+// Spec: 14.15, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while
+// expect output: true
+
+use std.random
+
+fn main() {
+    let flips = 1
+    while not random.bool() {
+        flips += 1
+    }
+    print(flips >= 1)
+}

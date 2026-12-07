@@ -1,0 +1,19 @@
+// Item: if
+// Category: misuse
+// About: An optional is not a condition: there is no truthiness, so test it with if let or compare with none.
+// Spec: 4.1, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     if let coupon = code {
+//         print(`using {coupon}`)
+//     }
+// expect compile error
+
+fn main() {
+    const code: String? = "SAVE10"
+    if code {               // error: type-mismatch
+        print("using a coupon")
+    }
+}

@@ -1,0 +1,13 @@
+// Item: dict.map_values
+// Category: nest
+// About: map_values inside map_values changes the values of a dict of dicts.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: {"north": {"jan": 10, "feb": 20}, "south": {"jan": 50}}
+
+fn main() {
+    const sales = {"north": {"jan": 1, "feb": 2}, "south": {"jan": 5}}
+    print(sales.map_values(months => months.map_values(n => n * 10)))
+}

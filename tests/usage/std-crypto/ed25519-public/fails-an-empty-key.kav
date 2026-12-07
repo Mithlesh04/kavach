@@ -1,0 +1,18 @@
+// Item: std.crypto.ed25519_public
+// Category: fails
+// About: No bytes are no Ed25519 secret key, so crypto.ed25519_public fails with BadKey.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: bad key
+
+use std.crypto
+
+fn main() {
+    const public = crypto.ed25519_public(Bytes([])) catch e => match e {
+        CryptoError.BadKey(_) => "bad key".bytes(),
+        CryptoError.Tampered => "tampered".bytes(),
+    }
+    print(public.text() ?? "?")
+}

@@ -1,0 +1,17 @@
+// Item: list.sum
+// Category: misuse
+// About: sum's lambda must give a number: a lambda giving text is refused; join puts text together.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.join
+// Fix:
+//     const words = ["tea", "sugar"]
+//     print(words.join(""))
+// expect compile error
+
+fn main() {
+    const words = ["tea", "sugar"]
+    print(words.sum(w => w))            // error: type-mismatch
+}

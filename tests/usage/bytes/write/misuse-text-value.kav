@@ -1,0 +1,16 @@
+// Item: bytes.write
+// Category: misuse
+// About: write's value is a number of the type it names, not text.
+// Spec: 2.13, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     data.write<UInt16>(0, 1)
+// expect compile error
+
+fn main() {
+    let data = Bytes([0, 0])
+    data.write<UInt16>(0, "1")         // error: type-mismatch
+    print(data)
+}

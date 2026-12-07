@@ -1,0 +1,13 @@
+// Item: dict.len
+// Category: nest
+// About: len is used inside a template string, next to the dict's limit.
+// Spec: 2.2, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2 of 4 shelves used
+
+fn main() {
+    const shelves: {String: Int}<max: 4> = {"tea": 4, "milk": 2}
+    print(`{shelves.len()} of 4 shelves used`)
+}

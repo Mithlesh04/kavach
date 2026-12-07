@@ -1,0 +1,25 @@
+// Item: std.http.new_client
+// Category: basic
+// About: http.new_client gives a client whose get fetches a page like http.get.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.text, std.http.Client.get, std.net.listen
+// Needs: net
+// expect output: 200 fresh bread
+
+use std.http
+use std.net
+
+fn bakery(r: Request) -> Response {
+    http.text(200, "fresh bread")
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, bakery)
+    const web = http.new_client()
+    const page = try web.get(`http://{listener.address()}/`)
+    print(`{page.status} {page.body.text() ?? ""}`)
+}

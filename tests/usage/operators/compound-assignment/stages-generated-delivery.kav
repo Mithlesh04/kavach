@@ -1,0 +1,20 @@
+// Item: operator.compound-assignment
+// Category: stages
+// About: A run that adds 30 to a stock of 20 prints 50, but kavach test also tries the largest Int8 and finds that `+=` overflows.
+// Spec: 1.8, 5.6, 11.2, 11.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: let
+// expect output: 50
+// expect test fail
+
+fn restock(stock: Int8, delivered: Int8) -> Int8 {
+    let total = stock
+    total += delivered
+    total
+}
+
+fn main() {
+    print(restock(20, 30))
+}

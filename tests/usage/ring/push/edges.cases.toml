@@ -1,0 +1,27 @@
+schema = 1
+item = "ring.push"
+category = "edges"
+about = "push of {arg} onto Ring<{type}, max: {max}> holding {first} gives {shown}."
+spec = "2.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    let recent = Ring<{type}, max: {max}>({first})
+    recent.push({arg})
+    print(recent)
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "type", "max", "first", "arg", "shown"]
+rows = [
+  ["onto-empty",        "Int",    "2", "[]",          "5",          "[5]"],
+  ["max-1-replaces",    "Int",    "1", "[4]",         "5",          "[5]"],
+  ["max-0-keeps-none",  "Int",    "0", "[]",          "5",          "[]"],
+  ["full-drops-oldest", "Int",    "3", "[1, 2, 3]",   "4",          "[2, 3, 4]"],
+  ["unicode-text",      "String", "2", '["chai"]',    '"नमस्ते"',    '["chai", "नमस्ते"]'],
+  ["smallest-int8",     "Int8",   "2", "[127]",       "-128",       "[127, -128]"],
+  ["none-item",         "Int?",   "2", "[1]",         "none",       "[1, none]"],
+  ["empty-list-item",   "[Int]",  "2", "[[1]]",       "[]",         "[[1], []]"],
+  ["same-value-twice",  "Int",    "2", "[7]",         "7",          "[7, 7]"],
+]

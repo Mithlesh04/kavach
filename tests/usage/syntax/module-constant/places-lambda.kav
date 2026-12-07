@@ -1,0 +1,16 @@
+// Item: module-constant
+// Category: places
+// About: A lambda reads a module constant.
+// Spec: 1.13, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [15, 25]
+
+const bonus = 5
+
+fn main() {
+    const scores = [10, 20]
+    print(scores.map(score => score + bonus))
+}

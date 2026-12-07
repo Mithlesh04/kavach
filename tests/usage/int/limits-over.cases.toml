@@ -1,0 +1,19 @@
+schema = 1
+item = "int"
+category = "limits"
+about = "Adding 1 to {type}'s largest value, worked out while running, panics."
+spec = "2.1, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn step_up(value: {type}, by: {type}) -> {type} {
+    value + by
+}
+
+fn main() {
+    print(step_up({max}, 1))
+}
+'''
+expect_panic = "integer overflow: {max} + 1 doesn't fit in {type}"
+rows_from = "values"
+where = { family = "int" }

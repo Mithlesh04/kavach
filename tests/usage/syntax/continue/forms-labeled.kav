@@ -1,0 +1,23 @@
+// Item: continue
+// Category: forms
+// About: `continue name` goes on with the next round of the labeled outer loop.
+// Spec: 4.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, let
+// expect output: 2 orders accepted
+
+fn main() {
+    const orders = [["tea", "cake"], ["tea", "???"], ["coffee"]]
+    let accepted = 0
+    orders_loop: for order in orders {
+        for item in order {
+            if item == "???" {
+                continue orders_loop
+            }
+        }
+        accepted += 1
+    }
+    print(`{accepted} orders accepted`)
+}

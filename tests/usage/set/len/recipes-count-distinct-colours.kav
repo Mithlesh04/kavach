@@ -1,0 +1,17 @@
+// Item: set.len
+// Category: recipes
+// About: The number of different colours in a picture's pixels.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.capacity
+// expect output: 3
+
+fn distinct_count(items: [String]) -> Int {
+    Set.capacity(items.len(), items).len()
+}
+
+fn main() {
+    print(distinct_count(["red", "red", "blue", "green", "blue"]))
+}

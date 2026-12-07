@@ -1,0 +1,17 @@
+// Item: std.term.red
+// Category: misuse
+// About: term.red takes text, so a number must be turned into text first.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(term.red(`{failures}`) + " failed")
+// expect compile error
+
+use std.term
+
+fn main() {
+    const failures = 3
+    print(term.red(failures) + " failed")       // error: type-mismatch
+}

@@ -1,0 +1,21 @@
+// Item: std.fs.read_bytes
+// Category: chain
+// About: The Bytes of a file are turned into text and the text into capitals, one call after another.
+// Spec: 14.3, 2.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, bytes.text, string.upper
+// Needs: files
+// expect output: READY
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-read-bytes-chain"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/state.txt`, "ready")
+    const shout = ((try fs.read_bytes(`{dir}/state.txt`)).text() ?? "").upper()
+    print(shout)
+    try fs.remove_all(dir)
+}

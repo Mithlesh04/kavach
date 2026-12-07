@@ -1,0 +1,17 @@
+// Item: let
+// Category: misuse
+// About: A let keeps the type it was declared with, so a value of another type can't be stored in it.
+// Spec: 1.4, 2.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     let status = "waiting"
+//     status = "done"
+// expect compile error
+
+fn main() {
+    let status = "waiting"
+    status = 3              // error: type-mismatch
+    print(status)
+}

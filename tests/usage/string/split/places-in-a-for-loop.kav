@@ -1,0 +1,15 @@
+// Item: string.split
+// Category: places
+// About: split runs in the header of a for loop.
+// Spec: 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: x=1
+// expect output: y=2
+
+fn main() {
+    for pair in "x=1;y=2".split(";") {
+        print(pair)
+    }
+}

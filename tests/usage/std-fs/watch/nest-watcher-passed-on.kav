@@ -1,0 +1,23 @@
+// Item: std.fs.watch
+// Category: nest
+// About: The watcher fs.watch gives is passed straight into a function that counts what changed.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.Watcher.poll
+// Needs: files
+// expect output: 0 changes
+
+use std.fs
+
+fn changes(w: Watcher) -> Int {
+    w.poll().len()
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-watch-nest"
+    try fs.create_dir(dir)
+    print(`{changes(try fs.watch(dir))} changes`)
+    try fs.remove_all(dir)
+}

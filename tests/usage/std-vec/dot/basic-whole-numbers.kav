@@ -1,0 +1,14 @@
+// Item: std.vec.Vec2.dot
+// Category: basic
+// About: dot multiplies the parts in pairs and adds them.
+// Spec: 14.28
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2
+
+use std.vec
+
+fn main() {
+    print(Vec2(x: 3, y: 4).dot(Vec2(x: 2, y: -1)))
+}

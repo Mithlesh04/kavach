@@ -1,0 +1,16 @@
+// Item: set.count
+// Category: misuse
+// About: count takes a test, not a value: a set holds each value once, so contains says whether it is there.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const tags = Set.of("new", "sale")
+//     print(tags.count(t => t == "new"))
+// expect compile error
+
+fn main() {
+    const tags = Set.of("new", "sale")
+    print(tags.count("new"))     // error: type-mismatch
+}

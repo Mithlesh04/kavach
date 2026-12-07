@@ -1,0 +1,16 @@
+// Item: list.get
+// Category: misuse
+// About: get gives an optional, so adding to it is refused until ?? gives a plain number.
+// Spec: 2.2, 2.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const scores = [90, 75]
+//     print((scores.get(0) ?? 0) + 5)
+// expect compile error
+
+fn main() {
+    const scores = [90, 75]
+    print(scores.get(0) + 5)        // error: type-mismatch
+}

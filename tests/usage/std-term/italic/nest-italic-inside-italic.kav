@@ -1,0 +1,14 @@
+// Item: std.term.italic
+// Category: nest
+// About: term.italic can style text that already holds italic text; when output is not a terminal both give plain text.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: very rough draft
+
+use std.term
+
+fn main() {
+    print(term.italic(term.italic("very") + " rough draft"))
+}

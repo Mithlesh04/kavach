@@ -1,0 +1,31 @@
+// Item: std.json.describe
+// Category: stages
+// About: A named function is described while compiling, as a constant; a function value is described while running, and a lambda has no description.
+// Spec: 2.12, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if-let
+// expect output: Doubles a number.
+// expect output: Doubles a number.
+// expect output: no description
+
+use std.json
+
+/// Doubles a number.
+fn twice(n: Int) -> Int {
+    n * 2
+}
+
+fn describe_value(f: fn(Int) -> Int) -> String {
+    if let d = json.describe(f) {
+        return d.doc
+    }
+    "no description"
+}
+
+fn main() {
+    print(json.describe(twice).doc)
+    print(describe_value(twice))
+    print(describe_value(n => n + 1))
+}

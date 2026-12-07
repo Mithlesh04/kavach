@@ -1,0 +1,19 @@
+// Item: std.crypto.p256_verify
+// Category: basic
+// About: crypto.p256_verify is true when the signature is the data signed by the key the public key goes with.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.p256_secret, std.crypto.p256_public, std.crypto.p256_sign
+// expect output: true
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.p256_secret()
+    const public = try crypto.p256_public(key)
+    const data = "release 1.0".bytes()
+    const signature = try crypto.p256_sign(key, data)
+    print(crypto.p256_verify(public, data, signature))
+}

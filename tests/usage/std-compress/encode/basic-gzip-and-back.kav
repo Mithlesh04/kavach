@@ -1,0 +1,17 @@
+// Item: std.compress.encode
+// Category: basic
+// About: compress.encode compresses bytes in a format, and decode in the same format gives them back.
+// Spec: 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.decode
+// expect output: true
+
+use std.compress
+
+fn main() ! Error {
+    const page = "<p>Hello</p>".repeat(50).bytes()
+    const packed = compress.encode(page, Format.Gzip)
+    print(try compress.decode(packed, Format.Gzip) == page)
+}

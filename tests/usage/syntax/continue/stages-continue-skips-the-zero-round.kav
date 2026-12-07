@@ -1,0 +1,19 @@
+// Item: continue
+// Category: stages
+// About: A for over known numbers whose body can continue is not checked while compiling, so dividing by the loop's number compiles, and the continue skips the 0 round while running.
+// Spec: 4.6, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, operator.arithmetic
+// expect output: 12
+// expect output: 6
+
+fn main() {
+    for parts in 0..3 {
+        if parts == 0 {
+            continue
+        }
+        print(12 / parts)
+    }
+}

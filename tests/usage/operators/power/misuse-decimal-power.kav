@@ -1,0 +1,15 @@
+// Item: operator.power
+// Category: misuse
+// About: `**` is not defined for Decimal; multiply instead.
+// Spec: 2.1, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(rate * rate)
+// expect compile error
+
+fn main() {
+    const rate: Decimal = 1.05
+    print(rate ** 2)        // error: type-mismatch
+}

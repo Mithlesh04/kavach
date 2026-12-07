@@ -1,0 +1,39 @@
+// Item: agent
+// Category: misuse
+// About: `start` needs, for each declared capability, a value whose type implements it.
+// Spec: 8.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: capability
+// Fix:
+//     const clerk = Clerk.start(Ledger: Book())
+// expect compile error
+
+type LedgerError = Full | Denied(reason: String)
+
+capability Ledger {
+    fn add(amount: Int) -> Int ! LedgerError
+}
+
+type Book: Ledger {
+    fn add(self, amount: Int) -> Int ! LedgerError {
+        amount
+    }
+}
+
+type Note {
+    text: String
+}
+
+agent Clerk {
+    can Ledger.add
+
+    on record(amount: Int) -> Int ! LedgerError {
+        try Ledger.add(amount)
+    }
+}
+
+fn main() {
+    const clerk = Clerk.start(Ledger: Note(text: "no"))     // error: type-mismatch
+}

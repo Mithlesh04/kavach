@@ -1,0 +1,17 @@
+// Item: float.compare
+// Category: inputs
+// About: compare takes a function's result as its argument.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn target() -> Float {
+    100.0
+}
+
+fn main() {
+    const reached = 87.5
+    print(reached.compare(target()) < 0)
+}

@@ -1,0 +1,26 @@
+schema = 1
+item = "decimal"
+category = "convert"
+about = "Reading the text \"{text}\" as a Decimal gives {shown}, keeping the scale written; text that is not a number takes the fallback, 0."
+spec = "2.1, 5.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn read(text: String) -> Decimal {
+    Decimal(text) catch _ => 0
+}
+
+fn main() {
+    print(read("{text}"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "text", "shown"]
+rows = [
+  ["exponent",     "2.5e3",        "2500"],
+  ["spaces",       "  12.000  ",   "12.000"],
+  ["many-digits",  "-123456789012345678901234567890.25", "-123456789012345678901234567890.25"],
+  ["comma",        "1,5",          "0"],
+  ["empty",        "",             "0"],
+  ["letters",      "ten",          "0"],
+]

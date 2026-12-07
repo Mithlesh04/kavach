@@ -1,0 +1,14 @@
+// Item: ring.len
+// Category: stages
+// About: A ring's len is a call, not a known value, so indexing a list by it compiles and panics while running, where `names[2]` would be a compile error.
+// Spec: 1.8, 2.19, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic
+
+fn main() {
+    const names = ["asha", "ravi"]
+    const recent = Ring<Int, max: 3>([7, 8])
+    print(names[recent.len()])
+}

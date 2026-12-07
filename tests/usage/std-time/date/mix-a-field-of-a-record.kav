@@ -1,0 +1,21 @@
+// Item: std.time.Date
+// Category: mix
+// About: A Date is a field of the program's own record, and prints inside it as a record.
+// Spec: 14.4, 2.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record
+// expect output: Invoice(number: 7, due: Date(year: 2026, month: 12, day: 1))
+
+use std.time
+
+type Invoice {
+    number: Int
+    due: time.Date
+}
+
+fn main() {
+    const invoice = Invoice(number: 7, due: time.Date(year: 2026, month: 12, day: 1))
+    print(invoice)
+}

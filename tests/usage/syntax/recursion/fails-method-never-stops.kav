@@ -1,0 +1,21 @@
+// Item: recursion
+// Category: fails
+// About: A method that calls itself without end runs out of stack, which is a panic that names the function, never a crash.
+// Spec: 3.8, 3.13, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record
+// expect panic: walk
+
+type Walker {
+    steps: Int
+
+    fn walk(self) -> Int {
+        Walker(steps: self.steps + 1).walk()
+    }
+}
+
+fn main() {
+    print(Walker(steps: 0).walk())
+}

@@ -1,0 +1,15 @@
+// Item: std.math.perm
+// Category: chain
+// About: perm's optional result goes on through ?? and then min.
+// Spec: 14.5, 2.7, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.min
+// expect output: 1000
+
+use std.math
+
+fn main() {
+    print((math.perm(10, 4) ?? 0).min(1000))
+}

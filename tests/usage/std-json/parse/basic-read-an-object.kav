@@ -1,0 +1,16 @@
+// Item: std.json.parse
+// Category: basic
+// About: parse reads JSON text into a Json value whose fields can be read.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.index, json.text, json.int
+// expect output: Asha 31
+
+use std.json
+
+fn main() ! JsonError {
+    const doc = try json.parse(`\{"name": "Asha", "age": 31}`)
+    print(doc["name"].text() ?? "guest", doc["age"].int() ?? 0)
+}

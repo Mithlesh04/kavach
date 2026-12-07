@@ -1,0 +1,19 @@
+// Item: std.system.battery
+// Category: nest
+// About: The battery's charge, or 100 with no battery, is passed straight to another function.
+// Spec: 14.25, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: machine
+// expect output: true
+
+use std.system
+
+fn in_range(percent: Int) -> Bool {
+    percent >= 0 and percent <= 100
+}
+
+fn main() {
+    print(in_range(system.battery()?.percent ?? 100))
+}

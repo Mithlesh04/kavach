@@ -1,0 +1,24 @@
+// Item: record.field
+// Category: edges
+// About: A field inside a field is set through a let, and the record it was copied from keeps its value.
+// Spec: 2.4, 6.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Pune Mumbai
+
+type Address {
+    city: String
+}
+
+type Customer {
+    name: String
+    address: Address
+}
+
+fn main() {
+    const asha = Customer(name: "Asha", address: Address(city: "Pune"))
+    let moved = asha
+    moved.address.city = "Mumbai"
+    print(asha.address.city, moved.address.city)
+}

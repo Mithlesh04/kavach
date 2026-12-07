@@ -1,0 +1,14 @@
+// Item: destructuring
+// Category: forms
+// About: A dict is taken apart by key: a present key gives its value, and a missing key with a default gives the default.
+// Spec: 1.12, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: example.org 8080
+
+fn main() {
+    const settings = {"host": "example.org"}
+    const ["host": host, port = "8080"] = settings
+    print(host, port)
+}

@@ -1,0 +1,16 @@
+// Item: for
+// Category: basic
+// About: for runs its body once for each item of a list, in order.
+// Spec: 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Hello, Asha
+// expect output: Hello, Ravi
+
+fn main() {
+    const guests = ["Asha", "Ravi"]
+    for guest in guests {
+        print(`Hello, {guest}`)
+    }
+}

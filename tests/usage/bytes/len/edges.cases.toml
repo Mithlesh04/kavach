@@ -1,0 +1,21 @@
+schema = 1
+item = "bytes.len"
+category = "edges"
+about = "{says}"
+spec = "2.13"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["empty",   "Bytes([]).len()",               "0", "Empty Bytes have length 0."],
+  ["uint64",  "Bytes.of<UInt64>(1).len()",     "8", "A UInt64 is 8 bytes."],
+  ["float32", "Bytes.of<Float32>(1.5).len()",  "4", "A Float32 is 4 bytes."],
+  ["slice",   "Bytes([1, 2, 3])[1:].len()",    "2", "A slice has the length of what it took."],
+  ["emoji",   '"😀".bytes().len()',             "4", "An emoji is 4 bytes in UTF-8."],
+]

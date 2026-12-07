@@ -1,0 +1,31 @@
+schema = 1
+item = "std.fs.set_permissions"
+category = "edges"
+about = "set_permissions takes {name}, and fs.info gives the same bits back."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.write_text, std.fs.info"
+needs = "files"
+only = "linux, macos"
+template = """
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-set-permissions-edges"
+    const path = dir + "/edge.txt"
+    try fs.create_dir(dir)
+    try fs.write_text(path, "x")
+    try fs.set_permissions(path, {mode})
+    print((try fs.info(path)).permissions == {mode})
+    try fs.set_permissions(path, 0o644)
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["true"]
+columns = ["name", "mode"]
+rows = [
+  ["the smallest mode, no bits at all", "0o0"],
+  ["every bit for everyone",            "0o777"],
+  ["read-only for everyone",            "0o444"],
+]

@@ -1,0 +1,20 @@
+// Item: std.random.int
+// Category: inputs
+// About: The bounds may be variables, expressions and a list's length.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+// expect output: true
+
+use std.random
+
+fn main() {
+    const low = 100
+    const n = random.int(low, low + 10)
+    print(n >= 100 and n < 110)
+    const names = ["Asha", "Ben", "Chen"]
+    const i = random.int(0, names.len())
+    print(i >= 0 and i < 3)
+}

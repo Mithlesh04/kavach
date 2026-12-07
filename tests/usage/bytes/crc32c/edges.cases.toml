@@ -1,0 +1,19 @@
+schema = 1
+item = "bytes.crc32c"
+category = "edges"
+about = "{says}"
+spec = "2.13"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["one-changed", '"123456789".bytes().crc32c() != "123456788".bytes().crc32c()', "true", "A changed byte changes the checksum."],
+  ["swapped",     '"ab".bytes().crc32c() != "ba".bytes().crc32c()',               "true", "Swapped bytes change the checksum."],
+  ["same",        'Bytes([1, 2]).crc32c() == Bytes([1, 2]).crc32c()',             "true", "Equal bytes give equal checksums."],
+]

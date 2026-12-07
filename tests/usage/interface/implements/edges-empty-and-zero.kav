@@ -1,0 +1,32 @@
+// Item: interface.implements
+// Category: edges
+// About: An empty list of interface values sums to 0, and so does one square of side 0.
+// Spec: 2.15, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum
+// expect output: 0 0
+// expect output: 0
+
+interface Shape {
+    fn area(self) -> Int
+}
+
+type Square: Shape {
+    side: Int
+
+    fn area(self) -> Int {
+        self.side * self.side
+    }
+}
+
+fn total(shapes: [Shape]) -> Int {
+    shapes.sum(s => s.area())
+}
+
+fn main() {
+    const none_yet: [Shape] = []
+    print(none_yet.len(), total(none_yet))
+    print(total([Square(side: 0)]))
+}

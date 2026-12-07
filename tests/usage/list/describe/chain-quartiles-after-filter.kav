@@ -1,0 +1,15 @@
+// Item: list.describe
+// Category: chain
+// About: filter drops a bad reading, then describe's quartiles fall between sorted values.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter
+// expect output: 17.5 32.5
+
+fn main() {
+    const readings = [-5, 10, 40, 20, 30]
+    const s = readings.filter(r => r > 0).describe(r => r)
+    print(`{s?.q1 ?? 0.0} {s?.q3 ?? 0.0}`)
+}

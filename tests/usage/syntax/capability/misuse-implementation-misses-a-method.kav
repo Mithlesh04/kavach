@@ -1,0 +1,38 @@
+// Item: capability
+// Category: misuse
+// About: A type that implements a capability must give every one of its methods.
+// Spec: 8.2, 2.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     type FixedPrices: Prices {
+//         fn quote(self, item: String) -> Quote ! PriceError {
+//             Quote(price: 20)
+//         }
+//
+//         fn stock(self, item: String) -> Int ! PriceError {
+//             5
+//         }
+//     }
+// expect compile error
+
+type Quote {
+    price: Int
+}
+
+type PriceError = Unknown | Denied(reason: String)
+
+capability Prices {
+    fn quote(item: String) -> Quote ! PriceError
+    fn stock(item: String) -> Int ! PriceError
+}
+
+type FixedPrices: Prices {      // error: type-mismatch
+    fn quote(self, item: String) -> Quote ! PriceError {
+        Quote(price: 20)
+    }
+}
+
+fn main() {
+}

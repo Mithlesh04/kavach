@@ -1,0 +1,23 @@
+// Item: kavach-cli.proto
+// Category: misuse
+// About: kavach proto prints the file to standard output and has no --out, so it prints its usage with exit code 2.
+// Spec: 10.5, 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach proto src/main.kav --out shop.proto
+// Fix:
+//     kavach proto src/main.kav
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect exit: 2
+
+type Order {
+    id: Int
+}
+
+fn main() {
+    print(Order(id: 7).id)
+}

@@ -1,0 +1,23 @@
+// Item: ring.capacity
+// Category: recipes
+// About: A moving average over a window whose size is known only while running.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ring.push, ring.to_list, list.mean, list.push, for
+// expect output: [1.0, 2.0, 4.0]
+
+fn moving_average(window: Int, values: [Float]) -> [Float] {
+    let recent: Ring<Float> = Ring.capacity(window)
+    let averages: [Float] = []
+    for v in values {
+        recent.push(v)
+        averages.push(recent.to_list().mean(x => x) ?? 0.0)
+    }
+    averages
+}
+
+fn main() {
+    print(moving_average(2, [1.0, 3.0, 5.0]))
+}

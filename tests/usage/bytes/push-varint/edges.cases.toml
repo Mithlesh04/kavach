@@ -1,0 +1,22 @@
+schema = 1
+item = "bytes.push_varint"
+category = "edges"
+about = "push_varint({n}) adds the bytes {shown}: {says}."
+spec = "2.13"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    let out = Bytes([])
+    out.push_varint({n})
+    print(out)
+}
+'''
+expect_output = ["Bytes({shown})"]
+columns = ["case", "n", "shown", "says"]
+rows = [
+  ["zero",          "0",                     "00",                   "0 is one byte"],
+  ["one-byte-max",  "127",                   "7f",                   "127 is the largest number of one byte"],
+  ["two-bytes-min", "128",                   "8001",                 "128 needs a second byte"],
+  ["largest",       "18446744073709551615",  "ffffffffffffffffff01", "the largest UInt64 is ten bytes"],
+]

@@ -1,0 +1,14 @@
+// Item: std.crypto.ed25519_secret
+// Category: basic
+// About: crypto.ed25519_secret gives a new secret key each time it is called.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: false
+
+use std.crypto
+
+fn main() {
+    print(crypto.ed25519_secret() == crypto.ed25519_secret())
+}

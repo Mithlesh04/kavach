@@ -1,0 +1,16 @@
+// Item: decimal.abs
+// Category: forms
+// About: math.abs(d) is the method d.abs() written as a function.
+// Spec: 14.2, 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.abs
+// expect output: 19.90 19.90
+
+use std.math
+
+fn main() {
+    const refund: Decimal = -19.90
+    print(refund.abs(), math.abs(refund))
+}

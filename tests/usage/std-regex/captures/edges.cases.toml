@@ -1,0 +1,23 @@
+schema = 1
+item = "std.regex.Regex.captures"
+category = "edges"
+about = "{says}"
+spec = "14.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.regex
+
+fn main() ! Error {
+    const pattern = try regex.new({pattern})
+    print(pattern.captures({input}))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "pattern", "input", "out", "says"]
+rows = [
+  ["no-match",       '"(\d)"',    '"abc"',  "none",                "No match gives none."],
+  ["optional-group", '"(a)?b"',   '"b"',    '["b", none]',         "A group that didn't take part is none."],
+  ["no-groups",      '"b+"',      '"abbc"', '["bb"]',              "With no groups, only the whole match."],
+  ["nested",         '"((a)b)"',  '"ab"',   '["ab", "ab", "a"]',   "Groups count by their opening parenthesis."],
+]

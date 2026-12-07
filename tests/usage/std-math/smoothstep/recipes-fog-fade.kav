@@ -1,0 +1,19 @@
+// Item: std.math.smoothstep
+// Category: recipes
+// About: Fog fades in from 20 to 100 metres: how thick it is at 40 and at 60 metres.
+// Spec: 14.5, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float
+// expect output: 0.15625 0.5
+
+use std.math
+
+fn fog(distance: Float32) -> Float32 {
+    math.smoothstep(20.0, 100.0, distance)
+}
+
+fn main() {
+    print(fog(40.0), fog(60.0))
+}

@@ -1,0 +1,14 @@
+// Item: std.math.log
+// Category: basic
+// About: The logarithm of 243.0 to base 3.0 is 5.0.
+// Spec: 14.5, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 5.0
+
+use std.math
+
+fn main() {
+    print(math.log(243.0, 3.0))
+}

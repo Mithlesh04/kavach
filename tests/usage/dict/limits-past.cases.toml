@@ -1,0 +1,21 @@
+schema = 1
+item = "dict"
+category = "limits"
+about = "A literal of 3 keys doesn't fit `{type}`: a compile error."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const ages: {type} = {{"asha": 31, "ravi": 27, "mei": 40}}     // error: type-mismatch
+    print(ages)
+}}
+'''
+expect_compile_error = true
+columns = ["id", "type"]
+rows = [
+  ["dict-spelling-max-2",   "Dict<String, Int, max: 2>"],
+  ["dict-spelling-max-0",   "Dict<String, Int, max: 0>"],
+  ["inferred-types-max-1",  "Dict<max: 1>"],
+  ["brace-spelling-max-2",  '{String: Int}<max: 2>'],
+]

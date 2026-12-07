@@ -1,0 +1,23 @@
+// Item: std.system.gpus
+// Category: recipes
+// About: A program sends its work to the first discrete or integrated GPU, or keeps it on the processor when there is none.
+// Spec: 14.25, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.find
+// Env: KAVACH_FAKE_GPUS=Basic:0x1414:software:dx12;UHD770:0x8086:integrated:dx12
+// expect output: UHD770
+// expect output: cpu
+
+use std.system
+
+fn pick(gpus: [GpuInfo]) -> String {
+    const best = gpus.find(g => g.kind == GpuKind.Discrete or g.kind == GpuKind.Integrated)
+    best?.name ?? "cpu"
+}
+
+fn main() {
+    print(pick(system.gpus()))
+    print(pick([]))
+}

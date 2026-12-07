@@ -1,0 +1,34 @@
+// Item: std.window.events
+// Category: mix
+// About: After `listen_input()`, a `Key` going down whose `name` is `z` with Ctrl held is Ctrl+Z, whatever key place it has.
+// Spec: 14.22, 14.22.2, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.listen_input, match, std.window.Modifiers
+// expect test pass
+
+use std.window
+
+fn undo_count(win: AppWindow) -> Int uses Window, Input {
+    win.listen_input()
+    let undos = 0
+    let got = win.events()
+    while not got.is_empty() {
+        for e in got {
+            match e {
+                Event.Key(_, true, "z", _, m) if m.ctrl => {
+                    undos += 1
+                },
+                _ => {}
+            }
+        }
+        got = win.events()
+    }
+    undos
+}
+
+test "ctrl+z is found by its name" uses Window, Input with Window = fake(events: [Event.Key(key: "KeyY", down: true, name: "z", modifiers: Modifiers(ctrl: true)), Event.Key(key: "KeyZ", down: true, name: "z"), Event.Key(key: "KeyZ", down: true, name: "z", modifiers: Modifiers(ctrl: true))]) {
+    const win = try window.open("Editor", 800, 600)
+    assert undo_count(win) == 2
+}

@@ -1,0 +1,16 @@
+// Item: std.system.os
+// Category: misuse
+// About: An Os has only a name and a version, so asking for its kind is refused.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(system.os().name)
+// expect compile error
+
+use std.system
+
+fn main() {
+    print(system.os().kind)         // error: no-field
+}

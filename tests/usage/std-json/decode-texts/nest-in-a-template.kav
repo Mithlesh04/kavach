@@ -1,0 +1,21 @@
+// Item: std.json.decode_texts
+// Category: nest
+// About: A field of what decode_texts gives, with a fallback from catch, is read inside a template.
+// Spec: 2.12, 5.3, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, record.field
+// expect output: 3 cups
+
+use std.json
+
+type Order {
+    item: String
+    qty: Int
+}
+
+fn main() {
+    const order = json.decode_texts<Order>(["item", "qty"], ["cups", "3"]) catch _ => Order(item: "?", qty: 0)
+    print(`{order.qty} {order.item}`)
+}

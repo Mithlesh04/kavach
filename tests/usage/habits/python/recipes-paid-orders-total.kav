@@ -1,0 +1,25 @@
+// Item: habits.python
+// Category: recipes
+// About: A Python list comprehension and f-string, `sum(o.amount for o in orders if o.paid)`, written the Kavach way with filter, sum and a template.
+// Spec: 2.4, 3.3, 14.2, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, list.sum, list.len
+// expect output: 2 paid orders, total 35
+
+type Order {
+    item: String
+    amount: Int
+    paid: Bool
+}
+
+fn main() {
+    const orders = [
+        Order(item: "tea", amount: 20, paid: true),
+        Order(item: "cake", amount: 90, paid: false),
+        Order(item: "samosa", amount: 15, paid: true)
+    ]
+    const paid = orders.filter(.paid)
+    print(`{paid.len()} paid orders, total {paid.sum(.amount)}`)
+}

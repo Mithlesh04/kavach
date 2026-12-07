@@ -1,0 +1,20 @@
+// Item: while
+// Category: forms
+// About: A while condition may join two tests with `and`.
+// Spec: 4.5, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.logic, let
+// expect output: 3 items for 90
+
+fn main() {
+    const prices = [30, 25, 35, 40]
+    let i = 0
+    let spent = 0
+    while i < prices.len() and spent + prices[i] <= 100 {
+        spent += prices[i]
+        i += 1
+    }
+    print(`{i} items for {spent}`)
+}

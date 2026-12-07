@@ -1,0 +1,26 @@
+// Item: std.time.Date.weekday
+// Category: nest
+// About: weekday is compared with a Weekday variant inside a condition.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2026-11-07 weekend
+// expect output: 2026-11-09 workday
+
+use std.time
+
+fn kind(d: time.Date) -> String {
+    if d.weekday() == time.Weekday.Saturday or d.weekday() == time.Weekday.Sunday {
+        "weekend"
+    } else {
+        "workday"
+    }
+}
+
+fn main() {
+    for day in [7, 9] {
+        const d = time.Date(year: 2026, month: 11, day: day)
+        print(`{d.iso()} {kind(d)}`)
+    }
+}

@@ -1,0 +1,28 @@
+// Item: std.reflect.members
+// Category: chain
+// About: Members are filtered by kind and mapped to their names.
+// Spec: 14.32, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.map
+// expect output: ["cancel", "pay"]
+
+use std.reflect.{MemberKind}
+
+type Order {
+    id: Int
+    paid: Bool
+
+    fn pay(self) -> Order {
+        self with { paid: true }
+    }
+
+    fn cancel(self) -> Order {
+        self with { paid: false }
+    }
+}
+
+fn main() {
+    print(Order.members().filter(m => m.kind == MemberKind.Method).map(m => m.name))
+}

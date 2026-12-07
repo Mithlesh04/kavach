@@ -1,0 +1,16 @@
+// Item: ring.last
+// Category: misuse
+// About: last gives an optional, so a String method on it goes through ?. or ??.
+// Spec: 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const names = Ring<String, max: 2>(["asha"])
+//     print(names.last()?.upper() ?? "")
+// expect compile error
+
+fn main() {
+    const names = Ring<String, max: 2>(["asha"])
+    print(names.last().upper())     // error: type-mismatch
+}

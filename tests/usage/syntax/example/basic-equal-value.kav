@@ -1,0 +1,16 @@
+// Item: example
+// Category: basic
+// About: An example shows one call and the value it gives, and kavach test checks it.
+// Spec: 7.6, 11.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require
+// expect test pass
+
+fn add_tax(price: Int) -> Int
+    require price >= 0 and price < 1_000_000
+    example add_tax(100) == 118
+{
+    price + price * 18 / 100
+}

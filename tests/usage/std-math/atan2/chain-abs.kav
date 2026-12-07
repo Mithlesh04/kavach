@@ -1,0 +1,15 @@
+// Item: std.math.atan2
+// Category: chain
+// About: The angle feeds abs: how far a point below the axis is turned, either way.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.abs, float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(math.atan2(-1.0, -1.0).abs().near(3.0 * math.pi / 4.0))
+}

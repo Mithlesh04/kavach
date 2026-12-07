@@ -1,0 +1,20 @@
+// Item: assert
+// Category: mix
+// About: Each side of a failed comparison is worked out once, so a call on one side runs once.
+// Spec: 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn
+// expect output: counting
+// expect panic: assertion failed: count_items(items) == 3 (left: 2, right: 3)
+
+fn count_items(items: [String]) -> Int {
+    print("counting")
+    items.len()
+}
+
+fn main() {
+    const items = ["pen", "ink"]
+    assert count_items(items) == 3
+}

@@ -1,0 +1,13 @@
+// Item: string.lower
+// Category: nest
+// About: lower is called inside a template.
+// Spec: 14.2, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: user-asha
+
+fn main() {
+    const name = "ASHA"
+    print(`user-{name.lower()}`)
+}

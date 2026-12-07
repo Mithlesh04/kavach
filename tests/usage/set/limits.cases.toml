@@ -1,0 +1,28 @@
+schema = 1
+item = "set"
+category = "limits"
+about = "A `Set<Int{limit}>` given the values {values} holds {len} of them, and is_full says {full}."
+spec = "2.2, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const values: [Int] = {values}
+    let seen: Set<Int{limit}> = Set.of()
+    for value in values {{
+        seen.add(value)
+    }}
+    print(`{{seen.len()}} {{seen.is_full()}}`)
+}}
+'''
+expect_output = ["{len} {full}"]
+columns = ["id", "limit", "values", "len", "full"]
+rows = [
+  ["max-2-empty",           ", max: 2",   "[]",        "0", "false"],
+  ["max-2-one",             ", max: 2",   "[4]",       "1", "false"],
+  ["max-2-full",            ", max: 2",   "[4, 9]",    "2", "true"],
+  ["max-2-same-value",      ", max: 2",   "[4, 4]",    "1", "false"],
+  ["max-2-full-then-again", ", max: 2",   "[4, 9, 4]", "2", "true"],
+  ["max-0-empty",           ", max: 0",   "[]",        "0", "true"],
+  ["max-100-three",         ", max: 100", "[1, 2, 3]", "3", "false"],
+]

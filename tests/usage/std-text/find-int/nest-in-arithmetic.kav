@@ -1,0 +1,14 @@
+// Item: std.text.find_int
+// Category: nest
+// About: find_int's number is added to inside arithmetic.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 31
+
+use std.text
+
+fn main() {
+    print((text.find_int("age 30") ?? 0) + 1)
+}

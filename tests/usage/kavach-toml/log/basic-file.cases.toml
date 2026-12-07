@@ -1,0 +1,30 @@
+schema = 1
+item = "kavach-toml.log.file"
+category = "basic"
+about = "With [log] file set{extra_about}, events still go to standard output too, as console is true by default."
+spec = "14.12, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.log"
+needs = "files"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[log]\nfile = \"logs/app.log\"\n{extra}\n" }
+template = """
+use std.log
+
+type Sold: LogEvent {
+    item: String
+}
+
+fn main() {
+    log.info(Sold(item: "tea"))
+}
+"""
+expect_output = ["INFO Sold(item: \"tea\")"]
+columns = ["name", "extra", "extra_about"]
+rows = [
+  ["alone",        "",                                  "" ],
+  ["max-bytes",    "max_bytes = 1_000_000",             " and max_bytes = 1_000_000" ],
+  ["keep",         "keep = 2",                          " and keep = 2" ],
+  ["both",         "max_bytes = 500\nkeep = 1",         ", max_bytes = 500 and keep = 1" ],
+  ["console-true", "console = true",                    " and console = true written out" ],
+]

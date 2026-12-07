@@ -1,0 +1,28 @@
+schema = 1
+item = "std.fs.write_durable"
+category = "edges"
+about = "write_durable replaces a longer file with {name}."
+spec = "14.3, 2.13"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.write_text, std.fs.read_bytes, bytes.len"
+needs = "files"
+template = """
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-write-durable-edges"
+    try fs.create_dir(dir)
+    try fs.write_text(dir + "/edge.bin", "an older and longer file")
+    try fs.write_durable(dir + "/edge.bin", Bytes({items}))
+    print((try fs.read_bytes(dir + "/edge.bin")).len())
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["{count}"]
+columns = ["name", "items", "count"]
+rows = [
+  ["no bytes",    "[]",        "0"],
+  ["one byte",    "[0]",       "1"],
+  ["three bytes", "[1, 2, 3]", "3"],
+]

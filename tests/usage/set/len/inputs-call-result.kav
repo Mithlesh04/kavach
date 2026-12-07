@@ -1,0 +1,17 @@
+// Item: set.len
+// Category: inputs
+// About: len is called on the set a function gives back.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2
+
+fn sizes_sold() -> Set<String> {
+    const sold = Set.of("S", "M", "S")
+    sold
+}
+
+fn main() {
+    print(sizes_sold().len())
+}

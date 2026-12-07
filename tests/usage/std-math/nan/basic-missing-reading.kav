@@ -1,0 +1,23 @@
+// Item: std.math.nan
+// Category: basic
+// About: A sensor function gives NaN for a missing reading, and is_nan finds it.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.is_nan
+// expect output: true 21.5
+
+use std.math
+
+fn reading(ok: Bool) -> Float {
+    if ok {
+        21.5
+    } else {
+        math.nan
+    }
+}
+
+fn main() {
+    print(reading(false).is_nan(), reading(true))
+}

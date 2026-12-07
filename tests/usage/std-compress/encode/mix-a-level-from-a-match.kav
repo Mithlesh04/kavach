@@ -1,0 +1,26 @@
+// Item: std.compress.encode
+// Category: mix
+// About: A match on the format picks each format's highest level, or none for lz4's one level.
+// Spec: 14.21, 2.6, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, for, std.compress.decode
+// expect output: zstd true
+// expect output: br true
+// expect output: lz4 true
+
+use std.compress
+
+fn main() ! CompressError {
+    const data = "row,row,row;".repeat(50).bytes()
+    for format in [Format.Zstd, Format.Brotli, Format.Lz4] {
+        const level = match format {
+            Format.Zstd => 22,
+            Format.Brotli => 11,
+            _ => none,
+        }
+        const packed = compress.encode(data, format, level: level)
+        print(`{format.name()} {try compress.decode(packed, format) == data}`)
+    }
+}

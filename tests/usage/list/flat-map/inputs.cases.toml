@@ -1,0 +1,24 @@
+schema = 1
+item = "list.flat_map"
+category = "inputs"
+about = "flat_map given {what} gives {shown}."
+spec = "2.2, 3.3, 3.4"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn spellings(word: String) -> [String] {{
+    [word, word.upper()]
+}}
+
+fn main() {{
+    const words = ["tea", "ink"]
+    print(words.flat_map({f}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "f", "shown"]
+rows = [
+  ["named-function", "a named function",               "spellings",                                    "[\"tea\", \"TEA\", \"ink\", \"INK\"]"],
+  ["lambda-slice",   "a lambda that slices its result", "w => spellings(w)[1:]",                       "[\"TEA\", \"INK\"]"],
+  ["lambda-empty",   "a lambda that gives empty lists", "w => spellings(w).filter(s => s.is_empty())", "[]"],
+]

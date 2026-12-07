@@ -1,0 +1,22 @@
+// Item: use
+// Category: places
+// About: An entry file with no main, a script, starts with use and then runs its statements.
+// Spec: 10.2, 1.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/cart.kav
+//     pub fn total(prices: [Int]) -> Int {
+//         prices.sum(p => p)
+//     }
+// expect output: 10
+
+use cart
+
+const prices = [1, 2, 3, 4]
+print(cart.total(prices))

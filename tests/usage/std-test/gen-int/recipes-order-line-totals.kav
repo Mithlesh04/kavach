@@ -1,0 +1,24 @@
+// Item: std.test.Gen.int
+// Category: recipes
+// About: Order lines with 1 to 20 items at 50 to 500 each always total from 50 to 10000.
+// Spec: 14.7, 11.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Sample, ensure
+// expect test pass
+
+type Line: Sample {
+    quantity: Int
+    unit_price: Int
+
+    fn sample(gen: Gen) -> Line {
+        Line(quantity: gen.int(1, 20), unit_price: gen.int(50, 500))
+    }
+}
+
+fn line_total(line: Line) -> Int
+    ensure result >= 50 and result <= 10_000
+{
+    line.quantity * line.unit_price
+}

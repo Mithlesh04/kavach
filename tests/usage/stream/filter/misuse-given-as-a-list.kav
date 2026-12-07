@@ -1,0 +1,23 @@
+// Item: stream.filter
+// Category: misuse
+// About: What filter gives is a stream, not a list, so a list parameter refuses it.
+// Spec: 2.22, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// Fix:
+//     print(largest(s.filter(n => n > 0).to_list()))
+// expect compile error
+
+fn largest(xs: [Int]) -> Int {
+    xs.max() ?? 0
+}
+
+fn report(s: Stream<Int>) {
+    print(largest(s.filter(n => n > 0)))       // error: type-mismatch
+}
+
+fn main() {
+    report([1, -2, 3])
+}

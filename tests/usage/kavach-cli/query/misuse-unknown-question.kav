@@ -1,0 +1,23 @@
+// Item: kavach-cli.query
+// Category: misuse
+// About: kavach query asks callers, uses, fails, type, find or tokens; who is an argument it doesn't take, so it prints its usage with exit code 2.
+// Spec: 10.5, 13.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach query who total_paid
+// Fix:
+//     kavach query callers total_paid
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect exit: 2
+
+fn total_paid(amounts: [Int]) -> Int {
+    amounts.sum(a => a)
+}
+
+fn main() {
+    print(total_paid([100, 50]))
+}

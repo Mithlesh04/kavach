@@ -1,0 +1,41 @@
+// Item: interface.implements
+// Category: recipes
+// About: Send one message through every channel a customer chose, email or SMS, held as one interface.
+// Spec: 2.8, 2.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: email to asha@example.com: your order shipped
+// expect output: sms to 98450 12345: your order shipped
+
+interface Notifier {
+    fn send(self, message: String) -> String
+}
+
+type Email: Notifier {
+    address: String
+
+    fn send(self, message: String) -> String {
+        `email to {self.address}: {message}`
+    }
+}
+
+type Sms: Notifier {
+    phone: String
+
+    fn send(self, message: String) -> String {
+        `sms to {self.phone}: {message}`
+    }
+}
+
+fn notify_all(channels: [Notifier], message: String) {
+    for channel in channels {
+        print(channel.send(message))
+    }
+}
+
+fn main() {
+    const channels: [Notifier] = [Email(address: "asha@example.com"), Sms(phone: "98450 12345")]
+    notify_all(channels, "your order shipped")
+}

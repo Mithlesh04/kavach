@@ -1,0 +1,12 @@
+// Item: bytes.get
+// Category: basic
+// About: get gives byte i as a UInt8?.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 8
+
+fn main() {
+    print(Bytes([7, 8]).get(1))
+}

@@ -1,0 +1,39 @@
+schema = 1
+item = "int"
+category = "convert"
+about = "A {from.type} holding 5 converts to {to.type} with `{to.type}(value)`, exactly."
+spec = "2.1, 1.11"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+fn widen(value: {from.type}) -> {to.type} {
+    {to.type}(value)
+}
+
+fn main() {
+    print(widen(5))
+}
+'''
+expect_output = ["{to.shown}"]
+
+[axes]
+from = { from = "values", family = ["int"] }
+to = [
+  { name = "Int8",            type = "Int8",               shown = "5" },
+  { name = "Int16",           type = "Int16",              shown = "5" },
+  { name = "Int32",           type = "Int32",              shown = "5" },
+  { name = "Int",             type = "Int",                shown = "5" },
+  { name = "UInt8",           type = "UInt8",              shown = "5" },
+  { name = "UInt16",          type = "UInt16",             shown = "5" },
+  { name = "UInt32",          type = "UInt32",             shown = "5" },
+  { name = "UInt64",          type = "UInt64",             shown = "5" },
+  { name = "int-bits-12",     type = "Int<bits: 12>",      shown = "5" },
+  { name = "uint-bits-12",    type = "UInt<bits: 12>",     shown = "5" },
+  { name = "uint-bits-128",   type = "UInt<bits: 128>",    shown = "5" },
+  { name = "range",           type = "Int<range: 1..=6>",  shown = "5" },
+  { name = "Float",           type = "Float",              shown = "5.0" },
+  { name = "Float32",         type = "Float32",            shown = "5.0" },
+  { name = "Decimal",         type = "Decimal",            shown = "5" },
+  { name = "BigInt",          type = "BigInt",             shown = "5" },
+]

@@ -1,0 +1,22 @@
+// Item: std.regex.new
+// Category: inputs
+// About: regex.new takes its pattern from a parameter, passing its error on with try.
+// Spec: 14.8, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.regex.Regex.is_match
+// expect output: true
+// expect output: false
+
+use std.regex
+
+fn matches(pattern: String, line: String) -> Bool ! RegexError {
+    const compiled = try regex.new(pattern)
+    compiled.is_match(line)
+}
+
+fn main() ! Error {
+    print(try matches("^[a-z]+$", "chai"))
+    print(try matches("^[a-z]+$", "Chai"))
+}

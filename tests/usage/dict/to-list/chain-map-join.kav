@@ -1,0 +1,14 @@
+// Item: dict.to_list
+// Category: chain
+// About: The pairs of to_list are turned into text and joined, as a query string is built.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.join
+// expect output: page=2&size=20
+
+fn main() {
+    const query = {"page": 2, "size": 20}
+    print(query.to_list().map(p => `{p.0}={p.1}`).join("&"))
+}

@@ -1,0 +1,14 @@
+// Item: std.term.black
+// Category: basic
+// About: A version number in black prints as plain text when output is not a terminal.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: v1.0.0
+
+use std.term
+
+fn main() {
+    print(term.black("v1.0.0"))
+}

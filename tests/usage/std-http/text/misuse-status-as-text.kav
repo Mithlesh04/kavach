@@ -1,0 +1,17 @@
+// Item: std.http.text
+// Category: misuse
+// About: http.text's status is a number, not text.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const answer = http.text(200, "ok")
+// expect compile error
+
+use std.http
+
+fn main() {
+    const answer = http.text("200", "ok")      // error: type-mismatch
+    print(answer.status)
+}

@@ -1,0 +1,16 @@
+// Item: anonymous-record
+// Category: nest
+// About: An anonymous record literal is written right inside a call's argument list.
+// Spec: 2.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 12
+
+fn area(size: (w: Int, h: Int)) -> Int {
+    size.w * size.h
+}
+
+fn main() {
+    print(area((w: 3, h: 4)))
+}

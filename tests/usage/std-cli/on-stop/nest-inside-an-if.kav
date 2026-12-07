@@ -1,0 +1,15 @@
+// Item: std.cli.on_stop
+// Category: nest
+// About: The hold cli.on_stop gives is asked inside an if, and no stop has been asked for.
+// Spec: 14.6, 5.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.StopHold.asked
+// expect output: running
+
+use std.cli
+
+fn main() {
+    print(if cli.on_stop(grace: 1.seconds).asked() { "stopping" } else { "running" })
+}

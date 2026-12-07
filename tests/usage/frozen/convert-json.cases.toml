@@ -1,0 +1,29 @@
+schema = 1
+item = "frozen"
+category = "convert"
+about = "A frozen value is written to JSON as its value: {name}."
+spec = "2.20, 2.12"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.stringify"
+template = '''
+use std.json
+
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn main() {
+    print(json.stringify({code}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "code", "shown"]
+rows = [
+  ["a-record",            "Order(id: 7, lines: [\"tea\"]).freeze()",                    "{\"id\":7,\"lines\":[\"tea\"]}"],
+  ["a-list-of-records",   "[Order(id: 7, lines: [])].freeze()",                         "[{\"id\":7,\"lines\":[]}]"],
+  ["top-level-only",      "[Order(id: 7, lines: [\"tea\"])].freeze(nested: false)",     "[{\"id\":7,\"lines\":[\"tea\"]}]"],
+  ["a-dict-of-records",   "{\"a\": Order(id: 1, lines: [])}.freeze()",                  "{\"a\":{\"id\":1,\"lines\":[]}}"],
+  ["a-field-of-a-record", "Order(id: 7, lines: [\"tea\"]).freeze().lines",              "[\"tea\"]"],
+]

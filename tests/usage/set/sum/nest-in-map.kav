@@ -1,0 +1,14 @@
+// Item: set.sum
+// Category: nest
+// About: sum on each set is used inside a list's map.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [3, 0, 9]
+
+fn main() {
+    const groups = [Set.of(1, 2), Set.of(), Set.of(4, 5)]
+    print(groups.map(g => g.sum(n => n)))
+}

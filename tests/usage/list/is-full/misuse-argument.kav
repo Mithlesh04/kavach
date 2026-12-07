@@ -1,0 +1,16 @@
+// Item: list.is_full
+// Category: misuse
+// About: is_full takes no argument: the limit is in the list's type or value, not given to the call.
+// Spec: 2.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const seats: [Int]<max: 2> = [3, 5]
+//     print(seats.is_full())
+// expect compile error
+
+fn main() {
+    const seats: [Int]<max: 2> = [3, 5]
+    print(seats.is_full(2))     // error: arguments
+}

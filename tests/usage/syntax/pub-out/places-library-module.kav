@@ -1,0 +1,36 @@
+// Item: pub(out)
+// Category: places
+// About: pub(out) in another module of a library, src/rates.kav, is reached as the module money.rates.
+// Spec: 10.1, 10.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, package
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [dependencies]
+//     money = { path = "money" }
+// File: money/kavach.toml
+//     [package]
+//     name = "money"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: money/src/lib.kav
+//     pub(out) fn cents(amount: Int) -> Int {
+//         amount * 100
+//     }
+// File: money/src/rates.kav
+//     pub(out) fn vat_percent() -> Int {
+//         20
+//     }
+// expect output: 20
+
+use money.rates
+
+fn main() {
+    print(rates.vat_percent())
+}

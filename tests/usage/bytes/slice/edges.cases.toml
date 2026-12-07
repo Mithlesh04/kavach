@@ -1,0 +1,21 @@
+schema = 1
+item = "bytes.slice"
+category = "edges"
+about = "{says}"
+spec = "2.13, 2.19"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["reversed",    "Bytes([1, 2, 3])[::-1]",   "Bytes(030201)", "A step of -1 turns the bytes around."],
+  ["last-two",    "Bytes([1, 2, 3])[#2:]",    "Bytes(0203)",   "#2 starts two bytes from the end."],
+  ["every-other", "Bytes([1, 2, 3])[::2]",    "Bytes(0103)",   "A step of 2 takes every second byte."],
+  ["backwards",   "Bytes([1, 2, 3])[2:1]",    "Bytes()",       "A start after the end gives no bytes."],
+  ["all",         "Bytes([1, 2])[:]",         "Bytes(0102)",   "[:] is all the bytes."],
+]

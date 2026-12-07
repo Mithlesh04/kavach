@@ -1,0 +1,30 @@
+schema = 1
+item = "std.math.sqrt"
+category = "edges"
+about = "The square root of the {type} {value} is {shown}."
+spec = "14.5, 5.9, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn root(value: {type}) {
+    print({show})
+}
+
+fn main() {
+    root({value})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "show", "shown"]
+rows = [
+  ["zero",              "Float",    "0.0",       "math.sqrt(value)",           "0.0"],
+  ["one",               "Float",    "1.0",       "math.sqrt(value)",           "1.0"],
+  ["a-quarter",         "Float",    "0.25",      "math.sqrt(value)",           "0.5"],
+  ["infinity",          "Float",    "math.inf",  "math.sqrt(value)",           "inf"],
+  ["negative-is-nan",   "Float",    "-1.0",      "math.sqrt(value).is_nan()",  "true"],
+  ["nan",               "Float",    "math.nan",  "math.sqrt(value).is_nan()",  "true"],
+  ["Float32",           "Float32",  "6.25",      "math.sqrt(value)",           "2.5"],
+  ["Float32-zero",      "Float32",  "0.0",       "math.sqrt(value)",           "0.0"],
+]

@@ -1,0 +1,24 @@
+schema = 1
+item = "std.math.comb"
+category = "fails"
+about = "comb({n}, {k}) with a negative number breaks comb's contract: a panic."
+spec = "14.5, 7.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn choose(n: Int, k: Int) -> Int {
+    math.comb(n, k) ?? 0
+}
+
+fn main() {
+    print(choose({n}, {k}))
+}
+'''
+expect_panic = ""
+columns = ["case", "n", "k"]
+rows = [
+  ["negative-n",  "-1",  "2"],
+  ["negative-k",  "5",   "-1"],
+]

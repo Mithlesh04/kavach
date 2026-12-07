@@ -1,0 +1,20 @@
+// Item: std.font.atlas
+// Category: misuse
+// About: An atlas's boxes are a dict by glyph number, so a box is found by its glyph's `id`, and it may be missing.
+// Spec: 14.31
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const box = atlas.boxes[glyph.id] ?? GlyphBox(x: 0, y: 0, width: 0, height: 0, left: 0, top: 0, color: false)
+// expect compile error
+
+use std.font
+
+fn box_width(atlas: Atlas, glyph: Glyph) -> Int {
+    const box: GlyphBox = atlas.boxes[glyph.id]     // error: type-mismatch
+    box.width
+}
+
+fn main() {
+}

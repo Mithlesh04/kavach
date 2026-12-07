@@ -1,0 +1,19 @@
+// Item: list.join
+// Category: inputs
+// About: join takes its separator from a parameter, and its list from chars().
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars
+// expect output: k.a.v
+// expect output: k a v
+
+fn spaced(word: String, sep: String) -> String {
+    word.chars().join(sep)
+}
+
+fn main() {
+    print(spaced("kav", "."))
+    print(spaced("kav", " "))
+}

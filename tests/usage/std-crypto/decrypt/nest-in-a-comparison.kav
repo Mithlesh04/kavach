@@ -1,0 +1,18 @@
+// Item: std.crypto.decrypt
+// Category: nest
+// About: decrypt is called inside a comparison with the original bytes.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.aes_key, std.crypto.encrypt
+// expect output: true
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.aes_key()
+    const data = Bytes([0, 1, 2, 255])
+    const sealed = try crypto.encrypt(key, data)
+    print(try crypto.decrypt(key, sealed) == data)
+}

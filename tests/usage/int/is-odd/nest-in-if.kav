@@ -1,0 +1,17 @@
+// Item: int.is_odd
+// Category: nest
+// About: is_odd is the test of an if, so negative odd numbers count too.
+// Spec: 14.2, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// expect output: odd
+
+fn side(number: Int) -> String {
+    if number.is_odd() { "odd" } else { "even" }
+}
+
+fn main() {
+    print(side(-3))
+}

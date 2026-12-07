@@ -1,0 +1,16 @@
+// Item: std.compress.decode
+// Category: basic
+// About: compress.decode gives back the bytes compressed in a format.
+// Spec: 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.encode
+// expect output: 4000
+
+use std.compress
+
+fn main() ! Error {
+    const packed = compress.encode("0123456789".repeat(400).bytes(), Format.Zstd)
+    print((try compress.decode(packed, Format.Zstd)).len())
+}

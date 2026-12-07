@@ -1,0 +1,18 @@
+// Item: std.compress.decode_bytes
+// Category: misuse
+// About: decode_bytes takes every argument, most too; decode is the one with a default limit.
+// Spec: 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const back = try compress.decode(packed, Format.Gzip)
+// expect compile error
+
+use std.compress
+
+fn main() ! CompressError {
+    const packed = compress.encode("abc".bytes(), Format.Gzip)
+    const back = try compress.decode_bytes(packed, 0)     // error: arguments
+    print(back.len())
+}

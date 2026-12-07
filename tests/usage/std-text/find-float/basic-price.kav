@@ -1,0 +1,14 @@
+// Item: std.text.find_float
+// Category: basic
+// About: find_float gives the first number with its fraction.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 19.99
+
+use std.text
+
+fn main() {
+    print(text.find_float("Price: 19.99 USD") ?? 0.0)
+}

@@ -1,0 +1,34 @@
+// Item: limit
+// Category: misuse
+// About: Inside a `limit` block only the limited method's arguments are in scope, by their names.
+// Spec: 8.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: agent, capability
+// Fix:
+//     limit Wallet.pay {
+//         amount <= 500
+//     }
+// expect compile error
+
+type PayError = Declined | Denied(reason: String)
+
+capability Wallet {
+    fn pay(amount: Int) -> Int ! PayError
+}
+
+agent Cashier {
+    can Wallet.pay
+
+    limit Wallet.pay {
+        price <= 500                // error: unknown-name
+    }
+
+    on pay(amount: Int) -> Int ! PayError {
+        try Wallet.pay(amount)
+    }
+}
+
+fn main() {
+}

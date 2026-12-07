@@ -1,0 +1,16 @@
+// Item: float.is_nan
+// Category: types
+// About: A Float32 has is_nan too: zero over zero is NaN.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true false
+
+fn ratio(part: Float32, whole: Float32) -> Float32 {
+    part / whole
+}
+
+fn main() {
+    print(ratio(0.0, 0.0).is_nan(), ratio(1.0, 2.0).is_nan())
+}

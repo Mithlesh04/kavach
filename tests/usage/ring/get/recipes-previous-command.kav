@@ -1,0 +1,15 @@
+// Item: ring.get
+// Category: recipes
+// About: A shell's history of the last three commands gives the one before the newest.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ring.len
+// expect output: make
+
+fn main() {
+    const history = Ring<String, max: 3>(["ls", "cd src", "make", "make test"])
+    const steps_back = 1
+    print(history.get(history.len() - 1 - steps_back) ?? "")
+}

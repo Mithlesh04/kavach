@@ -1,0 +1,39 @@
+// Item: std.http.h2.request
+// Category: recipes
+// About: A service posts a JSON order to another service over HTTP/2, as services that call each other do without TLS.
+// Spec: 14.11, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.read_json, std.http.text, std.json.stringify, std.net.listen, std.net.connect
+// Needs: net
+// expect output: 201 packed 2 x chai
+
+use std.http
+use std.http.h2
+use std.json
+use std.net
+
+pub type Order {
+    item: String
+    qty: Int
+}
+
+fn orders(r: Request) -> Response {
+    const order = http.read_json<Order>(r) catch _ => return http.text(400, "not an order")
+    http.text(201, `packed {order.qty} x {order.item}`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, orders)
+    const body = json.stringify(Order(item: "chai", qty: 2)).bytes()
+    const reply = try h2.request(try net.connect(listener.address()), [
+        Header(name: ":method", value: "POST"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/orders"),
+        Header(name: "content-type", value: "application/json"),
+    ], body)
+    print(`{reply.headers.get(":status") ?? "?"} {reply.body.text() ?? "?"}`)
+}

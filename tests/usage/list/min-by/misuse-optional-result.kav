@@ -1,0 +1,23 @@
+// Item: list.min_by
+// Category: misuse
+// About: min_by gives an optional, as the list may be empty, so it can't go into a plain record variable.
+// Spec: 14.2, 2.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const items = [Item(name: "tea", price: 20), Item(name: "rusk", price: 15)]
+//     const cheapest = items.min_by(.price) ?? Item(name: "none", price: 0)
+//     print(cheapest.name)
+// expect compile error
+
+type Item {
+    name: String
+    price: Int
+}
+
+fn main() {
+    const items = [Item(name: "tea", price: 20), Item(name: "rusk", price: 15)]
+    const cheapest: Item = items.min_by(.price)     // error: type-mismatch
+    print(cheapest.name)
+}

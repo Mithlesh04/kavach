@@ -1,0 +1,17 @@
+// Item: env
+// Category: misuse
+// About: env needs the capability Env, so a function that doesn't list it can't call env.
+// Spec: 10.13, 8.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: reveal, catch
+// Fix:
+//     fn main() uses Env, Console {
+//         print(reveal(env("SHOP_PORT") catch "8080"))
+//     }
+// expect compile error
+
+fn main() {
+    print(reveal(env("SHOP_PORT") catch "8080"))    // error: capability
+}

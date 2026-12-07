@@ -1,0 +1,30 @@
+// Item: kavach-cli.update
+// Category: basic
+// About: kavach update in a project whose only dependency is a folder has no git dependency to fetch, and ends with exit code 0.
+// Spec: 10.5, 10.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach update
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     geometry = { path = "libs/geometry" }
+// File: libs/geometry/kavach.toml
+//     [package]
+//     name = "geometry"
+//     version = "0.1.0"
+// File: libs/geometry/src/lib.kav
+//     pub fn area(width: Float, height: Float) -> Float {
+//         width * height
+//     }
+// expect exit: 0
+
+use geometry
+
+fn main() {
+    print(geometry.area(2.0, 3.5))
+}

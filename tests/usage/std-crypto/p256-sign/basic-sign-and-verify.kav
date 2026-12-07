@@ -1,0 +1,17 @@
+// Item: std.crypto.p256_sign
+// Category: basic
+// About: crypto.p256_sign signs data with a P-256 secret key, and the public key that goes with it verifies the signature.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.p256_secret, std.crypto.p256_public, std.crypto.p256_verify
+// expect output: true
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.p256_secret()
+    const signature = try crypto.p256_sign(key, "order 7".bytes())
+    print(crypto.p256_verify(try crypto.p256_public(key), "order 7".bytes(), signature))
+}

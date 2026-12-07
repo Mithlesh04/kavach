@@ -1,0 +1,31 @@
+// Item: task.wait
+// Category: recipes
+// About: Prices from several shops are looked up at once, and the cheapest is kept, skipping a shop whose lookup failed.
+// Spec: 9.1, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, catch, fail, for, list.push, if
+// expect output: cheapest: 40
+
+fn price_at(shop: String) -> Int ! Error {
+    if shop == "closed shop" {
+        fail Error("closed")
+    }
+    shop.len() * 10
+}
+
+fn main() {
+    let jobs: [Task<Int>] = []
+    for shop in ["corner", "market", "closed shop", "mall"] {
+        jobs.push(spawn price_at(shop))
+    }
+    let best = -1
+    for job in jobs {
+        const price = job.wait() catch _ => -1
+        if price >= 0 and (best < 0 or price < best) {
+            best = price
+        }
+    }
+    print(`cheapest: {best}`)
+}

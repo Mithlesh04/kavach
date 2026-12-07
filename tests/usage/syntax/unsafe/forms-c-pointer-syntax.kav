@@ -1,0 +1,27 @@
+// Item: unsafe
+// Category: forms
+// About: C's pointer syntax works inside unsafe: *p, p[i] and p + n read and write the same memory as read and write.
+// Spec: 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 15
+
+fn main() {
+    unsafe {
+        const counts: Ptr<Int32> = alloc(3)
+        *counts = 7
+        counts[1] = 8
+        const last = counts + 2
+        *last = *counts + counts[1]
+        print(counts[2])
+        free(counts)
+    }
+}

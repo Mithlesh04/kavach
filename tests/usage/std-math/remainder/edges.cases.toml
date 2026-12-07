@@ -1,0 +1,28 @@
+schema = 1
+item = "std.math.remainder"
+category = "edges"
+about = "remainder({x}, {y}) on {type} is near {near}: x minus the nearest multiple of y, an even one at a tie."
+spec = "14.5, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn left(x: {type}, y: {type}) {
+    print(math.remainder(x, y).near({near}))
+}
+
+fn main() {
+    left({x}, {y})
+}
+'''
+expect_output = ["true"]
+columns = ["case", "type", "x", "y", "near"]
+rows = [
+  ["tie-goes-down-to-even",  "Float",    "5.0",     "2.0",    "1.0"],
+  ["tie-goes-up-to-even",    "Float",    "3.0",     "2.0",    "-1.0"],
+  ["exact-multiple",         "Float",    "9.0",     "3.0",    "0.0"],
+  ["negative-past-half",     "Float",    "-370.0",  "360.0",  "-10.0"],
+  ["smaller-than-y",         "Float",    "0.25",    "1.0",    "0.25"],
+  ["Float32",                "Float32",  "7.0",     "4.0",    "-1.0"],
+]

@@ -1,0 +1,17 @@
+// Item: std.time.Date.add_days
+// Category: chain
+// About: Moving forward and then back by the same number of days gives the same date.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+// expect output: 2027-02-12
+
+use std.time
+
+fn main() {
+    const start = time.Date(year: 2026, month: 11, day: 4)
+    print(start.add_days(400).add_days(-400) == start)
+    print(start.add_days(100).iso())
+}

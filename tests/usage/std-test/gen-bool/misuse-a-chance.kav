@@ -1,0 +1,23 @@
+// Item: std.test.Gen.bool
+// Category: misuse
+// About: gen.bool() takes no arguments: there is no chance to give it.
+// Spec: 14.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Sample
+// Fix:
+//         Coin(heads: gen.bool())
+// expect compile error
+
+type Coin: Sample {
+    heads: Bool
+
+    fn sample(gen: Gen) -> Coin {
+        Coin(heads: gen.bool(0.5))       // error: arguments
+    }
+}
+
+fn main() {
+    print(Coin(heads: true))
+}

@@ -1,0 +1,16 @@
+// Item: std.system.volumes
+// Category: misuse
+// About: A Volume's free space is its available field; there is no free field.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(system.volumes().all(v => v.available >= 0))
+// expect compile error
+
+use std.system
+
+fn main() uses System {
+    print(system.volumes().all(v => v.free >= 0))         // error: no-field
+}

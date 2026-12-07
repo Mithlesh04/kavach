@@ -1,0 +1,25 @@
+schema = 1
+item = "operator.arithmetic"
+category = "nest"
+about = "`{expr}` is {out}: {why}."
+spec = "1.8"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    print({expr})
+}
+"""
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "why"]
+rows = [
+  ["mul-before-add",         '2 + 3 * 4',              '14', "`*` binds tighter than `+`"],
+  ["parentheses-first",      '(2 + 3) * 4',            '20', "parentheses group first"],
+  ["sub-left-to-right",      '10 - 4 - 3',             '3',  "`-` groups from the left"],
+  ["div-left-to-right",      '20 / 2 / 5',             '2',  "`/` groups from the left"],
+  ["rem-and-mul-one-level",  '7 % 4 * 2',              '6',  "`%` and `*` share a level, left to right"],
+  ["minus-before-mul",       '-2 * 3',                 '-6', "a minus in front binds tighter than `*`"],
+  ["minus-after-operator",   '2 * -3',                 '-6', "a minus may follow an operator"],
+  ["inside-a-conversion",    'String(3 * 4).len()',    '2',  "the product is worked out before the call"],
+  ["method-before-operator", '"tea".len() * 2',        '6',  "a method call binds tighter than any operator"],
+]

@@ -1,0 +1,26 @@
+schema = 1
+item = "json"
+category = "limits"
+about = "A Number keeps the digits it was written with: {text} prints as it was written."
+spec = "2.12"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.parse"
+template = '''
+use std.json
+
+fn main() ! JsonError {
+    const value = try json.parse("{text}")
+    print(value)
+}
+'''
+expect_output = ["{text}"]
+columns = ["text"]
+rows = [
+  ["0.10"],
+  ["-0"],
+  ["1E5"],
+  ["-2.5e10"],
+  ["123456789012345678901234567890"],
+  ["0.000000000000000000000000000001"],
+]

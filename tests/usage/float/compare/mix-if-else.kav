@@ -1,0 +1,24 @@
+// Item: float.compare
+// Category: mix
+// About: The sign of compare picks one of three branches of an if.
+// Spec: 2.16, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// expect output: up down flat
+
+fn trend(today: Float, yesterday: Float) -> String {
+    const order = today.compare(yesterday)
+    if order > 0 {
+        "up"
+    } else if order < 0 {
+        "down"
+    } else {
+        "flat"
+    }
+}
+
+fn main() {
+    print(trend(2.5, 2.0), trend(1.0, 2.0), trend(2.0, 2.0))
+}

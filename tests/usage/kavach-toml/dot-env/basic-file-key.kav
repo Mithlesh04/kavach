@@ -1,0 +1,25 @@
+// Item: kavach-toml.env.file
+// Category: basic
+// About: [env] file names the .env file to read instead of .env, so the other file's value is the one seen.
+// Spec: 10.13, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: env, reveal
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [env]
+//     file = ".env.local"
+// File: .env
+//     SHOP_PORT=8080
+// File: .env.local
+//     SHOP_PORT=9000
+// expect output: listening on 9000
+
+fn main() {
+    const port = reveal(env("SHOP_PORT") catch "unset")
+    print(`listening on {port}`)
+}

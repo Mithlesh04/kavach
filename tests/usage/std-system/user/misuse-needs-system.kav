@@ -1,0 +1,22 @@
+// Item: std.system.user
+// Category: misuse
+// About: Reading who the program runs as needs System, so a public function must list it.
+// Spec: 14.25, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn is_admin() -> Bool uses System {
+//         system.user().admin
+//     }
+// expect compile error
+
+use std.system
+
+pub fn is_admin() -> Bool {
+    system.user().admin         // error: capability
+}
+
+fn main() {
+    print(is_admin() or true)
+}

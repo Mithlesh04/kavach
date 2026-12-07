@@ -1,0 +1,21 @@
+// Item: kavach-cli.fmt
+// Category: inputs
+// About: kavach fmt --check with one file checks only that file, so an unformatted file beside it doesn't count.
+// Spec: 10.5, 12.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach fmt --check src/main.kav
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/draft.kav
+//     pub fn discount(amount: Int) -> Int {
+//     amount / 10
+//     }
+// expect exit: 0
+
+fn main() {
+    print("shop is open")
+}

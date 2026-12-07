@@ -1,0 +1,25 @@
+// Item: std.http.form
+// Category: misuse
+// About: http.form may fail, so the form it gives needs try, catch or match.
+// Spec: 14.11, 5.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const form = try http.form(r)
+// expect compile error
+
+use std.http
+
+fn count(r: Request) -> Int ! HttpError {
+    const form = http.form(r)       // error: can-fail
+    let parts = 0
+    while true {
+        const _part = (try form.next()) ?? break
+        parts += 1
+    }
+    parts
+}
+
+fn main() {
+}

@@ -1,0 +1,21 @@
+// Item: std.net.is_free
+// Category: misuse
+// About: A public function that asks whether a port is free must list Net in its uses clause.
+// Spec: 14.25, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn can_serve(port: Int) -> Bool uses Net {
+//         net.is_free(port)
+//     }
+// expect compile error
+
+use std.net
+
+pub fn can_serve(port: Int) -> Bool {
+    net.is_free(port)       // error: capability
+}
+
+fn main() {
+}

@@ -1,0 +1,35 @@
+// Item: pub(read)
+// Category: places
+// About: A function of the type's own module changes a pub(read) field in place through an inout parameter.
+// Spec: 10.1, 3.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub, inout
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/counter.kav
+//     pub type Counter {
+//         pub(read) count: Int
+//     }
+//
+//     pub fn start() -> Counter {
+//         Counter(count: 0)
+//     }
+//
+//     pub fn tick(inout c: Counter) {
+//         c.count += 1
+//     }
+// expect output: 2
+
+use counter
+
+fn main() {
+    let c = counter.start()
+    counter.tick(c)
+    counter.tick(c)
+    print(c.count)
+}

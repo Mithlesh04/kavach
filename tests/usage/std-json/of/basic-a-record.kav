@@ -1,0 +1,19 @@
+// Item: std.json.of
+// Category: basic
+// About: json.of turns a record into a Json object, its fields in the order they are declared.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: {"name":"Asha","age":31}
+
+use std.json
+
+type User {
+    name: String
+    age: Int
+}
+
+fn main() {
+    print(json.of(User(name: "Asha", age: 31)))
+}

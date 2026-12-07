@@ -1,0 +1,19 @@
+// Item: std.system.lock
+// Category: misuse
+// About: lock can fail with a SystemError, so its call needs try, catch or match.
+// Spec: 14.25, 5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     system.lock() catch e => print(e)
+// expect compile error
+
+use std.system
+
+fn step_away() uses System.critical.write, Console {
+    system.lock()         // error: can-fail
+}
+
+fn main() {
+}

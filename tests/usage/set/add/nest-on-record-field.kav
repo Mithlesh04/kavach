@@ -1,0 +1,20 @@
+// Item: set.add
+// Category: nest
+// About: add on a record's field changes the set inside the record.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record
+// expect output: Order(id: 7, tags: Set.of("new", "gift"))
+
+type Order {
+    id: Int
+    tags: Set<String>
+}
+
+fn main() {
+    let order = Order(id: 7, tags: Set.of("new"))
+    order.tags.add("gift")
+    print(order)
+}

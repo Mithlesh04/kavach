@@ -1,0 +1,19 @@
+// Item: std.math.to_radians
+// Category: inputs
+// About: to_radians takes the result of a call: the angle a clock's minute hand turns in 15 minutes.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn minute_hand(minutes: Float) -> Float {
+    minutes * 6.0
+}
+
+fn main() {
+    print(math.to_radians(minute_hand(15.0)).near(math.pi / 2.0))
+}

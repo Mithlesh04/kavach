@@ -1,0 +1,21 @@
+// Item: std.reflect.has_member
+// Category: nest
+// About: has_member decides a branch, worked out while compiling.
+// Spec: 14.32
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: no discount field
+
+type Cart {
+    items: Int
+}
+
+fn main() {
+    const cart = Cart(items: 2)
+    if cart.has_member("discount") {
+        print("has a discount field")
+    } else {
+        print("no discount field")
+    }
+}

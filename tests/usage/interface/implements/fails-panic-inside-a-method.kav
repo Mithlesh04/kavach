@@ -1,0 +1,31 @@
+// Item: interface.implements
+// Category: fails
+// About: An index past the end inside a method called through an interface value panics, as a direct call would.
+// Spec: 2.15, 2.19, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: dal
+// expect panic
+
+interface Picker {
+    fn pick(self, i: Int) -> String
+}
+
+type Menu: Picker {
+    dishes: [String]
+
+    fn pick(self, i: Int) -> String {
+        self.dishes[i]
+    }
+}
+
+fn order(p: Picker, i: Int) -> String {
+    p.pick(i)
+}
+
+fn main() {
+    const menu = Menu(dishes: ["dal", "rice"])
+    print(order(menu, 0))
+    print(order(menu, 5))
+}

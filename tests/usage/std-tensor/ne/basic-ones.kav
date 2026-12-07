@@ -1,0 +1,14 @@
+// Item: std.tensor.Tensor.ne
+// Category: basic
+// About: ne compares item by item and gives a mask.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [false, true, false]
+
+use std.tensor
+
+fn main() {
+    print(tensor.of([1, 2, 1]).ne(1).items)
+}

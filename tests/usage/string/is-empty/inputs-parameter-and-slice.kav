@@ -1,0 +1,21 @@
+// Item: string.is_empty
+// Category: inputs
+// About: is_empty works on a parameter and on a slice's result.
+// Spec: 14.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: no note
+// expect output: call back
+// expect output: true
+
+fn describe(note: String) -> String {
+    if note.is_empty() { "no note" } else { note }
+}
+
+fn main() {
+    print(describe(""))
+    print(describe("call back"))
+    const name = "Asha"
+    print(name[4:].is_empty())
+}

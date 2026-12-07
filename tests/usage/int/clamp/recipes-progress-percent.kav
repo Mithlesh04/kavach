@@ -1,0 +1,17 @@
+// Item: int.clamp
+// Category: recipes
+// About: Show a download's progress as a percent that never leaves 0 to 100.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 25% 100%
+
+fn percent(done: Int, total: Int) -> String {
+    const value = (done * 100 / total).clamp(0, 100)
+    `{value}%`
+}
+
+fn main() {
+    print(percent(30, 120), percent(150, 120))
+}

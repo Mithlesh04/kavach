@@ -1,0 +1,27 @@
+// Item: fn
+// Category: recipes
+// About: An invoice adds up its lines, each worked out by one function with defaults for the count and the discount.
+// Spec: 3.1, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: named-arguments
+// expect output: 9000
+// expect output: 10800
+// expect output: 800
+// expect output: total 20600
+
+fn line_total(paise: Int, count: Int = 1, discount_percent: Int = 0) -> Int {
+    const full = paise * count
+    full - full * discount_percent / 100
+}
+
+fn main() {
+    const tea = line_total(4500, count: 2)
+    const kettle = line_total(12000, discount_percent: 10)
+    const cups = line_total(250, count: 4, discount_percent: 20)
+    print(tea)
+    print(kettle)
+    print(cups)
+    print(`total {tea + kettle + cups}`)
+}

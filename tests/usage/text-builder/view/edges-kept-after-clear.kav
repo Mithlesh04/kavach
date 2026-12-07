@@ -1,0 +1,16 @@
+// Item: text-builder.view
+// Category: edges
+// About: A view taken before clear keeps the text the builder had.
+// Spec: 2.18, 6.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: text-builder.clear, text-builder.len
+// expect output: draft 0
+
+fn main() {
+    let b = TextBuilder("draft")
+    const old = b.view()
+    b.clear()
+    print(old, b.len())
+}

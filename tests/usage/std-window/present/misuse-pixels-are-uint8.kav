@@ -1,0 +1,20 @@
+// Item: std.window.present
+// Category: misuse
+// About: `present` takes a `[UInt8]`, as `std.image` gives pixels, not a list of `Int`s.
+// Spec: 14.22.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const pixels: [UInt8] = [0, 0, 0, 255]
+// expect compile error
+
+use std.window
+
+fn show_black(win: AppWindow) ! WindowError uses Window {
+    const pixels: [Int] = [0, 0, 0, 255]
+    try win.present(pixels, 1, 1)           // error: type-mismatch
+}
+
+fn main() {
+}

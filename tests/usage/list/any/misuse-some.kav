@@ -1,0 +1,16 @@
+// Item: list.any
+// Category: misuse
+// About: JavaScript's some is refused with a message that names any.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const delays = [0, 20, 5]
+//     print(delays.any(d => d > 15))
+// expect compile error
+
+fn main() {
+    const delays = [0, 20, 5]
+    print(delays.some(d => d > 15))     // error: not-kavach
+}

@@ -1,0 +1,18 @@
+// Item: float.compare
+// Category: nest
+// About: compare is used as the test of an if.
+// Spec: 2.16, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: tie
+
+fn main() {
+    const home = 2.5
+    const away = 2.5
+    if home.compare(away) == 0 {
+        print("tie")
+    } else {
+        print("no tie")
+    }
+}

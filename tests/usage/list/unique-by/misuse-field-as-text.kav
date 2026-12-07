@@ -1,0 +1,21 @@
+// Item: list.unique_by
+// Category: misuse
+// About: unique_by takes a lambda, not a field's name in text as pandas' subset does.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const sales = [Sale(region: "north", amount: 1.0), Sale(region: "north", amount: 2.0)]
+//     print(sales.unique_by(.region).len())
+// expect compile error
+
+type Sale {
+    region: String
+    amount: Float
+}
+
+fn main() {
+    const sales = [Sale(region: "north", amount: 1.0), Sale(region: "north", amount: 2.0)]
+    print(sales.unique_by("region").len())      // error: type-mismatch
+}

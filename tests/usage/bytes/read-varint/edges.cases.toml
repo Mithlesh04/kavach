@@ -1,0 +1,21 @@
+schema = 1
+item = "bytes.read_varint"
+category = "edges"
+about = "{says}"
+spec = "2.13"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["zero",        "Bytes([0]).read_varint(0)?.value ?? 9",      "0",    "The byte 0 is the number 0."],
+  ["one-byte",    "Bytes([127]).read_varint(0)?.value ?? 0",    "127",  "The largest one-byte number."],
+  ["two-bytes",   "Bytes([128, 1]).read_varint(0)?.value ?? 0", "128",  "The smallest two-byte number."],
+  ["padded",      "Bytes([128, 0]).read_varint(0)?.next ?? 0",  "2",    "A number written with more bytes than it needs is read whole."],
+  ["outside",     "Bytes([1]).read_varint(5)",                  "none", "A place outside the bytes gives none."],
+]

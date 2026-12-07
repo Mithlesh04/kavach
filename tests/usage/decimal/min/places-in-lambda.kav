@@ -1,0 +1,15 @@
+// Item: decimal.min
+// Category: places
+// About: min runs inside a lambda that caps each quote.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [10, 7.25]
+
+fn main() {
+    const quotes: [Decimal] = [12.50, 7.25]
+    const cap: Decimal = 10
+    print(quotes.map(q => q.min(cap)))
+}

@@ -1,0 +1,16 @@
+// Item: json.list
+// Category: nest
+// About: The items list() gives are looped over in a for.
+// Spec: 2.12, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: pen
+// expect output: ink
+
+fn main() {
+    const doc: Json = {"items": [{"name": "pen"}, {"name": "ink"}]}
+    for item in doc["items"].list() ?? [] {
+        print(item["name"].text() ?? "-")
+    }
+}

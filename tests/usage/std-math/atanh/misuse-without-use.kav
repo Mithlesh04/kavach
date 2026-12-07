@@ -1,0 +1,18 @@
+// Item: std.math.atanh
+// Category: misuse
+// About: atanh belongs to std.math, which must be brought in with use.
+// Spec: 14.1, 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use std.math
+//
+//     fn main() {
+//         print(math.atanh(0.5))
+//     }
+// expect compile error
+
+fn main() {
+    print(math.atanh(0.5))       // error: unknown-name
+}

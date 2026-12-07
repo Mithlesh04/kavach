@@ -1,0 +1,23 @@
+schema = 1
+item = "kavach-toml.env"
+category = "mix"
+about = "With {sources} and SHOP_LOG_LEVEL set in the real environment, the real environment wins."
+spec = "10.13, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "env, reveal"
+env = { SHOP_LOG_LEVEL = "error" }
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[env]\n{env_section}\n", ".env" = "{dot_env}" }
+template = """
+fn main() {
+    print(reveal(env("SHOP_LOG_LEVEL") catch "unset"))
+}
+"""
+expect_output = ["error"]
+columns = ["name", "sources", "env_section", "dot_env"]
+rows = [
+  ["over-file",          "a .env value",                  "",                                   "SHOP_LOG_LEVEL=debug\n" ],
+  ["over-vars",          "an [env.vars] value",           "vars = { SHOP_LOG_LEVEL = \"warn\" }",  "" ],
+  ["over-both",          "a .env and an [env.vars] value", "vars = { SHOP_LOG_LEVEL = \"warn\" }", "SHOP_LOG_LEVEL=debug\n" ],
+  ["nothing-else",       "nothing in the project",        "",                                   "" ],
+]

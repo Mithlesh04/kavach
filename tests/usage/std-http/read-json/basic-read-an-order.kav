@@ -1,0 +1,24 @@
+// Item: std.http.read_json
+// Category: basic
+// About: http.read_json decodes a request's JSON body into a record.
+// Spec: 14.11, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.stringify
+// expect output: 2 x samosa
+
+use std.http
+use std.json
+
+type Order {
+    item: String
+    qty: Int
+}
+
+fn main() ! Error {
+    const body = json.stringify(Order(item: "samosa", qty: 2)).bytes()
+    const request = Request(method: "POST", path: "/orders", headers: [], body: body)
+    const order = try http.read_json<Order>(request)
+    print(`{order.qty} x {order.item}`)
+}

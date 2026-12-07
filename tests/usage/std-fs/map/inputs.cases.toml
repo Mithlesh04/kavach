@@ -1,0 +1,31 @@
+schema = 1
+item = "std.fs.map"
+category = "inputs"
+about = "fs.map maps {name} of a file."
+spec = "14.3, 2.19"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.write_text, bytes.text"
+needs = "files"
+template = """
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-map-inputs"
+    const path = dir + "/letters.txt"
+    try fs.create_dir(dir)
+    try fs.write_text(path, "abcdefgh")
+    const part = try fs.map({args})
+    print("[" + (part.text() ?? "?") + "]")
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["[{shown}]"]
+columns = ["name", "args", "shown"]
+rows = [
+  ["the whole",                       "path",                  "abcdefgh"],
+  ["a part, with at and len",         "path, at: 2, len: 3",   "cde"],
+  ["the rest, from at to the end",    "path, at: 6",           "gh"],
+  ["the start, with len alone",       "path, len: 2",          "ab"],
+  ["nothing, with len 0",             "path, at: 3, len: 0",   ""],
+]

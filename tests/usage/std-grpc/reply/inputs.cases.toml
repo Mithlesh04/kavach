@@ -1,0 +1,30 @@
+schema = 1
+item = "std.grpc.reply"
+category = "inputs"
+about = "grpc.reply takes {how}, and its message decodes back to the same value."
+spec = "14.14"
+since = "1.0.0"
+source = "ai"
+uses = "std.grpc.decode"
+template = """
+use std.grpc
+
+type Total {
+    sum: Int
+    count: Int
+}
+
+fn main() ! GrpcError {
+{before}    match grpc.reply({arg}) {
+        GrpcReply.Message(data) => print((try grpc.decode<Total>(data)) == Total(sum: 30, count: 2)),
+        _ => print("not one message"),
+    }
+}
+"""
+expect_output = ["true"]
+columns = ["how", "before", "arg"]
+rows = [
+  ["a-record-literal",   "",                                                    "Total(sum: 30, count: 2)"],
+  ["a-variable",         "    const made = Total(sum: 30, count: 2)\n",         "made"],
+  ["a-computed-record",  "    const prices = [10, 20]\n",                       "Total(sum: prices.sum(), count: prices.len())"],
+]

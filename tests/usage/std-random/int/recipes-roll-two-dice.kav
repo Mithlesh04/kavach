@@ -1,0 +1,19 @@
+// Item: std.random.int
+// Category: recipes
+// About: A board game rolls two dice and adds them, for a total from 2 to 12.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.random
+
+fn roll() -> Int uses Random {
+    random.int(1, 7)
+}
+
+fn main() {
+    const total = roll() + roll()
+    print(total >= 2 and total <= 12)
+}

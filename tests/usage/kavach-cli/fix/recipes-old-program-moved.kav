@@ -1,0 +1,26 @@
+// Item: kavach-cli.fix
+// Category: recipes
+// About: A program written for an older Kavach, with Int.parse, a slice method and a changed const, moves to today's Kavach with one kavach fix.
+// Spec: 12.7, 1.4, 2.1, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: let, int, list.slice
+// Stages: check, fix
+// Fix:
+//     fn main() ! Error {
+//         const prices = [120, 80, 45, 300]
+//         const extra = try Int("1")
+//         let shown = 2
+//         shown += extra
+//         print(prices[:shown])
+//     }
+// expect compile error
+
+fn main() ! Error {
+    const prices = [120, 80, 45, 300]
+    const extra = try Int.parse("1")   // error: check
+    const shown = 2
+    shown += extra                     // error: cannot-change
+    print(prices.take(shown))          // error: check
+}

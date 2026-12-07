@@ -1,0 +1,19 @@
+// Item: std.agents.waiting
+// Category: chain
+// About: The requests can be filtered by the role they ask, then counted; under test there are none.
+// Spec: 14.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.len, test
+// expect test pass
+
+use std.agents
+
+fn for_finance() -> Int uses Approvals {
+    agents.waiting().filter(r => r.by == "finance").len()
+}
+
+test "no request waits for finance" uses Approvals {
+    assert for_finance() == 0
+}

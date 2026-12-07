@@ -1,0 +1,26 @@
+// Item: std.io.read_line
+// Category: edges
+// About: An empty line is read as empty text, not as the end of input, which only none marks.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, list.push
+// Stdin:
+//     tea
+//
+//     milk
+// expect output: 3
+// expect output: true
+
+use std.io
+
+fn main() {
+    let lines: [String] = []
+    while true {
+        const line = io.read_line() ?? break
+        lines.push(line)
+    }
+    print(lines.len())
+    print(lines[1].is_empty())
+}

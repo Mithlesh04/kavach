@@ -1,0 +1,13 @@
+// Item: set.all
+// Category: basic
+// About: all says whether every value of the set passes the test.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true false
+
+fn main() {
+    const amounts = Set.of(120, 45, 300)
+    print(`{amounts.all(a => a > 0)} {amounts.all(a => a > 100)}`)
+}

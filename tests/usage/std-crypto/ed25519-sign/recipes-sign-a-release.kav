@@ -1,0 +1,25 @@
+// Item: std.crypto.ed25519_sign
+// Category: recipes
+// About: A release manifest is signed once; users check it with the public key, and a changed manifest fails the check.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_secret, std.crypto.ed25519_public, std.crypto.ed25519_verify
+// expect output: kavach-1.0.zip: trusted
+// expect output: kavach-1.0.zip (changed): rejected
+
+use std.crypto
+
+fn status(public: Bytes, manifest: String, signature: Bytes) -> String {
+    if crypto.ed25519_verify(public, manifest.bytes(), signature) { "trusted" } else { "rejected" }
+}
+
+fn main() ! CryptoError {
+    const release_key = crypto.ed25519_secret()
+    const public = try crypto.ed25519_public(release_key)
+    const manifest = "kavach-1.0.zip size=1048576"
+    const signature = try crypto.ed25519_sign(release_key, manifest.bytes())
+    print(`kavach-1.0.zip: {status(public, manifest, signature)}`)
+    print(`kavach-1.0.zip (changed): {status(public, "kavach-1.0.zip size=1048577", signature)}`)
+}

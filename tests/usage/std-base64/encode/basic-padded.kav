@@ -1,0 +1,14 @@
+// Item: std.base64.encode
+// Category: basic
+// About: encode writes bytes as base64 text, padded with =.
+// Spec: 14.20
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: aGVsbG8=
+
+use std.base64
+
+fn main() {
+    print(base64.encode("hello".bytes()))
+}

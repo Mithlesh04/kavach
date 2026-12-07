@@ -1,0 +1,16 @@
+// Item: std.crypto.hash_password
+// Category: chain
+// About: The stored text splits on $ into its fields, the first being the algorithm's name.
+// Spec: 14.19, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split
+// expect output: argon2id v=19
+
+use std.crypto
+
+fn main() {
+    const fields = crypto.hash_password("correct horse").split("$")
+    print(`{fields[1]} {fields[2]}`)
+}

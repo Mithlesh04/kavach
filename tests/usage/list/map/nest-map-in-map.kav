@@ -1,0 +1,13 @@
+// Item: list.map
+// Category: nest
+// About: map inside another map's lambda scales every number of a grid.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [[10, 20], [30]]
+
+fn main() {
+    const grid = [[1, 2], [3]]
+    print(grid.map(row => row.map(n => n * 10)))
+}

@@ -1,0 +1,17 @@
+// Item: std.term.choose
+// Category: misuse
+// About: term.choose gives Int?, none when the answer is not an option, so an Int needs a default.
+// Spec: 14.13, 2.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const drink: Int = term.choose("Drink?", ["tea", "coffee"]) ?? 0
+// expect compile error
+
+use std.term
+
+fn main() {
+    const drink: Int = term.choose("Drink?", ["tea", "coffee"])       // error: type-mismatch
+    print(drink)
+}

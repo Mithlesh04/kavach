@@ -1,0 +1,24 @@
+// Item: argument-order
+// Category: recipes
+// About: A sign-up script asks its questions inside one call's arguments, and they are asked in the order they are written, not the order of the parameters.
+// Spec: 3.10, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: named-arguments
+// expect output: city?
+// expect output: name?
+// expect output: Asha from Pune
+
+fn ask(question: String, answer: String) -> String {
+    print(question)
+    answer
+}
+
+fn greeting(name: String, city: String) -> String {
+    `{name} from {city}`
+}
+
+fn main() {
+    print(greeting(city: ask("city?", "Pune"), name: ask("name?", "Asha")))
+}

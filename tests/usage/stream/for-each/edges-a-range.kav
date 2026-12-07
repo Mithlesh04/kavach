@@ -1,0 +1,18 @@
+// Item: stream.for_each
+// Category: edges
+// About: for_each over a range reads its numbers in order.
+// Spec: 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// expect output: 3
+// expect output: 4
+
+fn run(s: Stream<Int>) {
+    s.for_each(n => print(n))
+}
+
+fn main() {
+    run(3..=4)
+}

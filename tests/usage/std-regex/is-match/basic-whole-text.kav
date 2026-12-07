@@ -1,0 +1,15 @@
+// Item: std.regex.Regex.is_match
+// Category: basic
+// About: is_match tells whether the pattern matches anywhere in the text.
+// Spec: 14.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.regex
+
+fn main() ! Error {
+    const year = try regex.new("^\d{4}$")
+    print(year.is_match("2026"))
+}

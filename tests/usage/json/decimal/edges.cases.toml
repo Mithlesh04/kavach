@@ -1,0 +1,26 @@
+schema = 1
+item = "json.decimal"
+category = "edges"
+about = "decimal() of the JSON {text} gives {shown}."
+spec = "2.12"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.parse"
+template = '''
+use std.json
+
+fn main() ! JsonError {
+    const value = try json.parse({text})
+    print(value.decimal())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "text", "shown"]
+rows = [
+  ["a-tenth",          "\"0.1\"",        "0.1"],
+  ["keeps-its-scale",  "\"2.50\"",       "2.50"],
+  ["a-whole-number",   "\"7\"",          "7"],
+  ["text-holding-one", "`\"19.99\"`",    "19.99"],
+  ["past-the-exponent-limit", "\"1e10001\"", "none"],
+  ["a-bool",           "\"true\"",       "none"],
+]

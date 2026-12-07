@@ -1,0 +1,28 @@
+// Item: std.log.warn
+// Category: places
+// About: log.warn works inside a spawned task; its line is written before the task's result is read.
+// Spec: 14.12, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn
+// expect output: WARN SlowReply(ms: 1200)
+// expect output: 1200
+
+use std.log
+
+type SlowReply: LogEvent {
+    ms: Int
+}
+
+fn check(ms: Int) -> Int {
+    if ms > 1000 {
+        log.warn(SlowReply(ms: ms))
+    }
+    ms
+}
+
+fn main() {
+    const task = spawn check(1200)
+    print(task.wait() catch 0)
+}

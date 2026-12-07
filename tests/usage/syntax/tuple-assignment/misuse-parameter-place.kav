@@ -1,0 +1,25 @@
+// Item: tuple-assignment
+// Category: misuse
+// About: A parameter can't be a place in a tuple assignment, as it can't be given a value with `=`.
+// Spec: 1.14, 1.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     let low = a
+//     let high = b
+//     if low > high {
+//         (low, high) = (high, low)
+//     }
+// expect compile error
+
+fn ordered(a: Int, b: Int) -> String {
+    if a > b {
+        (a, b) = (b, a)     // error: cannot-change
+    }
+    `{a} {b}`
+}
+
+fn main() {
+    print(ordered(9, 2))
+}

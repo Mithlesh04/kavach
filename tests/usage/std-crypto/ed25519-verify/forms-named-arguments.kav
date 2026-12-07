@@ -1,0 +1,18 @@
+// Item: std.crypto.ed25519_verify
+// Category: forms
+// About: The public key, the data and the signature may be passed by their names.
+// Spec: 14.19, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_secret, std.crypto.ed25519_public, std.crypto.ed25519_sign
+// expect output: true
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.ed25519_secret()
+    const data = "release 1.0".bytes()
+    const signature = try crypto.ed25519_sign(key, data)
+    print(crypto.ed25519_verify(public: try crypto.ed25519_public(key), data: data, signature: signature))
+}

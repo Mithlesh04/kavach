@@ -1,0 +1,13 @@
+// Item: string.starts_with
+// Category: chain
+// About: starts_with after lower checks a prefix whatever its case.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lower
+// expect output: true
+
+fn main() {
+    print("HTTPS://Example.com".lower().starts_with("https://"))
+}

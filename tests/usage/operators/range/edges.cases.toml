@@ -1,0 +1,21 @@
+schema = 1
+item = "operator.range"
+category = "edges"
+about = "`{expr}` is {out}: {why}."
+spec = "1.8, 2.2"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    print({expr})
+}
+"""
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "why"]
+rows = [
+  ["empty",                 '(5..5).to_list()',                                    '[]',  "a range that leaves out its only number is empty"],
+  ["one-number",            '(5..=5).to_list()',                                   '[5]', "`5..=5` holds only 5"],
+  ["empty-length",          '(5..5).len()',                                        '0',   "an empty range has length 0"],
+  ["empty-sum",             '(3..3).sum(i => i)',                                  '0',   "the sum of an empty range is 0"],
+  ["largest-int-included",  '(9223372036854775806..=9223372036854775807).len()',   '2',   "`..=` can end at the largest Int"],
+]

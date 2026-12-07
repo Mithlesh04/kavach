@@ -1,0 +1,14 @@
+// Item: union.value
+// Category: basic
+// About: value() gives the number a variant carries.
+// Spec: 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+
+type Size = Small = 1 | Medium = 2 | Large = 3
+
+fn main() {
+    print(Size.Large.value())
+}

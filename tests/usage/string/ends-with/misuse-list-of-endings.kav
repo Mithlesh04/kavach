@@ -1,0 +1,14 @@
+// Item: string.ends_with
+// Category: misuse
+// About: ends_with takes text: a list of endings is not one part.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print([".png", ".jpg"].any(e => "photo.png".ends_with(e)))
+// expect compile error
+
+fn main() {
+    print("photo.png".ends_with([".png", ".jpg"]))     // error: type-mismatch
+}

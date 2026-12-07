@@ -1,0 +1,27 @@
+schema = 1
+item = "kavach-toml.env.vars"
+category = "basic"
+about = "A {kind} in [env.vars], written {written}, reaches the program as the text {shown}."
+spec = "10.13, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "env, reveal"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[env.vars]\nSHOP_SETTING = {written}\n" }
+template = """
+fn main() {
+    print(reveal(env("SHOP_SETTING") catch "unset"))
+}
+"""
+expect_output = ["{shown}"]
+columns = ["kind", "written", "shown"]
+rows = [
+  ["text",           "\"info\"",        "info" ],
+  ["empty-text",     "\"\"",            "" ],
+  ["whole-number",   "8080",            "8080" ],
+  ["negative",       "-3",              "-3" ],
+  ["float",          "1.5",             "1.5" ],
+  ["true",           "true",            "true" ],
+  ["false",          "false",           "false" ],
+  ["date",           "1979-05-27",      "1979-05-27" ],
+  ["unicode-text",   "\"नमस्ते\"",       "नमस्ते" ],
+]

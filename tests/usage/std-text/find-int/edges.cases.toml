@@ -1,0 +1,24 @@
+schema = 1
+item = "std.text.find_int"
+category = "edges"
+about = "{says}"
+spec = "14.9"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.text
+
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["leading-zeros", 'text.find_int("bond 007") ?? 0',   "7",    "Leading zeros are digits of the number."],
+  ["fraction",      'text.find_int("12.5 kg") ?? 0',    "12",   "A dot ends a whole number."],
+  ["double-minus",  'text.find_int("--5") ?? 0',        "-5",   "A minus after another minus is the sign."],
+  ["unicode-minus", 'text.find_int("−5") ?? 0',         "5",    "Only - is a sign: the minus sign U+2212 is another mark."],
+  ["other-digits",  'text.find_int("٣")',               "none", "Only 0 to 9 are digits."],
+  ["empty",         'text.find_int("")',                "none", "Empty text holds no number."],
+]

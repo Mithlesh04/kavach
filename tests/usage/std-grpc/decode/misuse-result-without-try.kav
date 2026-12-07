@@ -1,0 +1,21 @@
+// Item: std.grpc.decode
+// Category: misuse
+// About: grpc.decode may fail, so its result needs try, catch or match.
+// Spec: 14.14, 5.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const count = try grpc.decode<Count>(Bytes([8, 42]))
+// expect compile error
+
+use std.grpc
+
+type Count {
+    n: Int
+}
+
+fn main() ! GrpcError {
+    const count = grpc.decode<Count>(Bytes([8, 42]))       // error: can-fail
+    print(count.n)
+}

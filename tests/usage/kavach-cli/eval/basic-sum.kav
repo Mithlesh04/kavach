@@ -1,0 +1,15 @@
+// Item: kavach-cli.eval
+// Category: basic
+// About: kavach eval works out one expression and prints its value.
+// Spec: 10.5, 10.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum
+// Known-bug: not built (spec 10.5)
+// Command: kavach eval "[1, 2, 3].sum(n => n)"
+// expect output: 6
+
+fn main() {
+    print("not this one")
+}

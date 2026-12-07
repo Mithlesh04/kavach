@@ -1,0 +1,23 @@
+// Item: std.term.confirm
+// Category: recipes
+// About: A clean-up script asks before deleting temporary files and deletes them when the answer is yes.
+// Spec: 14.13, 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// Stdin:
+//     yes
+// expect output: Delete 2 files? [y/N] deleted
+// expect output: 0 files left
+
+use std.term
+
+fn main() {
+    let files = ["a.tmp", "b.tmp"]
+    if term.confirm(`Delete {files.len()} files?`, default: false) {
+        files = []
+        print("deleted")
+    }
+    print(`{files.len()} files left`)
+}

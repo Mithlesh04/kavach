@@ -1,0 +1,28 @@
+// Item: deprecated
+// Category: stages
+// About: kavach check warns about a deprecated call that only a test block makes, though kavach run never reaches it, and the test still passes.
+// Spec: 12.6, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert
+// expect warning
+// expect output: Hello, Asha
+// expect test pass
+
+deprecated "use greeting instead" fix greeting(name)
+fn hello(name: String) -> String {
+    greeting(name)
+}
+
+fn greeting(name: String) -> String {
+    `Hello, {name}`
+}
+
+fn main() {
+    print(greeting("Asha"))
+}
+
+test "the old name still greets" {
+    assert hello("Asha") == "Hello, Asha"      // warning: check
+}

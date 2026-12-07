@@ -1,0 +1,19 @@
+// Item: string.remove_prefix
+// Category: recipes
+// About: Read the token from an Authorization header, or none when it isn't a Bearer token.
+// Spec: 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.starts_with
+// expect output: abc123
+// expect output: none
+
+fn token_of(header: String) -> String? {
+    if header.starts_with("Bearer ") { header.remove_prefix("Bearer ") } else { none }
+}
+
+fn main() {
+    print(token_of("Bearer abc123"))
+    print(token_of("Basic xyz"))
+}

@@ -1,0 +1,44 @@
+schema = 1
+item = "list.parallel_map"
+category = "stages"
+about = "parallel_map over {size.name} items with {limit.name} gives the results map gives, in the items' order, in run and build and at every core count."
+spec = "9.3, 9.7, 9.8"
+since = "1.0.0"
+source = "ai"
+uses = "list.map, list.len"
+strength = "full"
+check = ["same-every-core-count", "same-every-repeat", "ends-in-time"]
+template = '''
+fn work(n: Int) -> Int {
+    let total = 0
+    for i in 0..n * 100 {
+        total += i % 7
+    }
+    total + n
+}
+
+fn main() {
+    const items = (0..{size.count}).to_list()[::-1]
+    const results = items.parallel_map(n => work(n){limit.code})
+    print(results == items.map(n => work(n)))
+    print(results.len())
+}
+'''
+expect_output = ["true", "{size.count}"]
+
+[axes]
+size = [
+  { name = "no", count = "0" },
+  { name = "one", count = "1" },
+  { name = "twelve", count = "12" },
+]
+limit = [
+  { name = "no-max", code = "" },
+  { name = "max-0", code = ", max: 0" },
+  { name = "max-1", code = ", max: 1" },
+  { name = "max-3", code = ", max: 3" },
+]
+
+[run]
+cores = [1, 2, "all"]
+repeat = 5

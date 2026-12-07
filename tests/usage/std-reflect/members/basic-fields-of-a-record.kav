@@ -1,0 +1,20 @@
+// Item: std.reflect.members
+// Category: basic
+// About: T.members() lists a type's fields and methods, sorted by name, each with its kind and result type.
+// Spec: 14.32
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Field id: Int
+// expect output: Field total: Float
+
+type Order {
+    total: Float
+    id: Int
+}
+
+fn main() {
+    for m in Order.members() {
+        print(`{m.kind} {m.name}: {m.result}`)
+    }
+}

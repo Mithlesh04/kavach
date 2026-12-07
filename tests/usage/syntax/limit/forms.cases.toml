@@ -1,0 +1,53 @@
+schema = 1
+item = "limit"
+category = "forms"
+about = "A `limit` block with {how} lets two small calls run."
+spec = "8.3"
+since = "1.0.0"
+source = "ai"
+uses = "agent, capability, can"
+template = """
+type PayError = Declined | Denied(reason: String)
+
+capability Wallet {{
+    fn pay(amount: Int) -> Int ! PayError
+}}
+
+type TestWallet: Wallet {{
+    fn pay(self, amount: Int) -> Int ! PayError {{
+        amount
+    }}
+}}
+
+agent Cashier {{
+    can Wallet.pay
+
+    limit Wallet.pay {{
+        {rule}
+    }}
+
+    on pay(amount: Int) -> Int ! PayError {{
+        try Wallet.pay(amount)
+    }}
+}}
+
+fn main() ! Error {{
+    const cashier = Cashier.start(Wallet: TestWallet())
+    const first = try cashier.pay(10)
+    const second = try cashier.pay(20)
+    print(`paid {{first}}`)
+    print(`paid {{second}}`)
+}}
+"""
+expect_output = ["paid 10", "paid 20"]
+columns = ["name", "how", "rule"]
+rows = [
+  ["per-call",       "a rule checked on every call",      "amount <= 100"],
+  ["sum-per-minute", "a sum per minute",                  "sum(amount) <= 100 per minute"],
+  ["sum-per-hour",   "a sum per hour",                    "sum(amount) <= 100 per hour"],
+  ["count-per-day",  "a count per day",                   "count <= 5 per day"],
+  ["count-per-week", "a count per week",                  "count <= 5 per week"],
+  ["count-per-month", "a count per month",                "count <= 5 per month"],
+  ["held",           "calls under way at once",           "held <= 1"],
+  ["several-rules",  "several rules, one a line",         "amount <= 100\n        sum(amount) <= 1_000 per day\n        count <= 10 per hour"],
+]

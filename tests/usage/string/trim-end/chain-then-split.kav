@@ -1,0 +1,13 @@
+// Item: string.trim_end
+// Category: chain
+// About: split after trim_end still keeps the empty part a last separator leaves.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split
+// expect output: ["a", "b", ""]
+
+fn main() {
+    print("a;b;  ".trim_end().split(";"))
+}

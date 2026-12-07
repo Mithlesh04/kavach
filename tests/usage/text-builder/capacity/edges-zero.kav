@@ -1,0 +1,15 @@
+// Item: text-builder.capacity
+// Category: edges
+// About: A capacity of 0 is an empty builder that still takes text.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: text-builder.push, text-builder.to_string
+// expect output: ok
+
+fn main() {
+    let b = TextBuilder.capacity(0)
+    b.push("ok")
+    print(b.to_string())
+}

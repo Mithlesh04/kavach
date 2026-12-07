@@ -1,0 +1,20 @@
+// Item: ring.capacity
+// Category: misuse
+// About: The first items given to Ring.capacity must be of the ring's item type.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn recent(size: Int) -> Ring<Int> {
+//         Ring.capacity(size, [1, 2])
+//     }
+// expect compile error
+
+fn recent(size: Int) -> Ring<Int> {
+    Ring.capacity(size, ["1", "2"])     // error: type-mismatch
+}
+
+fn main() {
+    print(recent(2))
+}

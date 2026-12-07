@@ -1,0 +1,16 @@
+// Item: matrix
+// Category: ops
+// About: Setting a number of a matrix changes it, so the matrix must be a let.
+// Spec: 14.33, 2.19, 1.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect compile error
+
+use std.tensor
+
+fn main() {
+    const grid = tensor.zeros<Int>([2, 2])
+    grid[0, 0] = 1          // error: cannot-change
+    print(grid.to_rows())
+}

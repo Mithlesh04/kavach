@@ -1,0 +1,14 @@
+// Item: std.random.bytes
+// Category: chain
+// About: Two calls' bytes are joined with + and the length read at the end, for more than one call may give.
+// Spec: 14.15, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 131072
+
+use std.random
+
+fn main() {
+    print((random.bytes(65_536) + random.bytes(65_536)).len())
+}

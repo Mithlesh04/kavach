@@ -1,0 +1,14 @@
+// Item: list.map
+// Category: chain
+// About: The lengths map gives feed filter and len, counting the long words.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.len
+// expect output: 2
+
+fn main() {
+    const words = ["tea", "sugar", "milk", "cardamom"]
+    print(words.map(w => w.len()).filter(n => n > 3).len())
+}

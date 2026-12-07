@@ -1,0 +1,17 @@
+// Item: std.net.free_port
+// Category: misuse
+// About: net.free_port can fail with a NetError, so its result is taken with try or catch.
+// Spec: 14.25, 5.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const port = try net.free_port()
+// expect compile error
+
+use std.net
+
+fn main() ! Error {
+    const port: Int = net.free_port()       // error: can-fail
+    print(port > 0)
+}

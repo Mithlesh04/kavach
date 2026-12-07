@@ -1,0 +1,23 @@
+// Item: std.random.seeded
+// Category: places
+// About: A seeded block run by a spawned task draws from its seed in that task, so it gives what the same block gives in main.
+// Spec: 14.15, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn
+// expect output: true
+
+use std.random
+
+fn rolls(seed: Int) -> [Int] uses Random {
+    random.seeded(seed) {
+        [random.int(0, 1_000_000), random.int(0, 1_000_000)]
+    }
+}
+
+fn main() {
+    const task = spawn rolls(7)
+    const empty: [Int] = []
+    print((task.wait() catch empty) == rolls(7))
+}

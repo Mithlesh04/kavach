@@ -1,0 +1,18 @@
+// Item: kavach-cli.run
+// Category: edges
+// About: kavach run refuses a program the parser can't read, and runs none of it.
+// Spec: 10.5, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach run
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect compile error
+
+fn main() {
+    print("never runs")
+    const = 5                      // error: syntax
+}

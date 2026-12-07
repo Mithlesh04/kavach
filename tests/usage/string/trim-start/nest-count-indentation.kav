@@ -1,0 +1,17 @@
+// Item: string.trim_start
+// Category: nest
+// About: trim_start's length is subtracted from the line's to count its indentation.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.len
+// expect output: 4
+
+fn indent_of(line: String) -> Int {
+    line.len() - line.trim_start().len()
+}
+
+fn main() {
+    print(indent_of("    return total"))
+}

@@ -1,0 +1,24 @@
+schema = 1
+item = "std.json.parse"
+category = "inputs"
+about = "parse takes its text as {name}."
+spec = "2.12, 1.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.json
+
+fn main() ! JsonError {
+    {setup}
+    print(try json.parse({input}))
+}
+'''
+expect_output = ["[1,2,3]"]
+columns = ["name", "setup", "input"]
+rows = [
+  ['a-template-written-in-place', '// the text is written in the call', '`[1, 2, 3]`'],
+  ['a-variable',                  'const text = "[1, 2, 3]"',            'text'],
+  ['a-template-with-a-value',     'const last = 3',                      '`[1, 2, {last}]`'],
+  ['a-call-result',               'const make = () => "[1, 2, 3]"',      'make()'],
+  ['joined-parts',                'const parts = ["[1", "2", "3]"]',     'parts.join(", ")'],
+]

@@ -1,0 +1,15 @@
+// Item: std.math.log1p
+// Category: nest
+// About: log1p inside expm1 gives a tiny number near the one it started from.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.expm1, float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(math.expm1(math.log1p(1e-15)).near(1e-15))
+}

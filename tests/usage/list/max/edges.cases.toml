@@ -1,0 +1,25 @@
+schema = 1
+item = "list.max"
+category = "edges"
+about = "max of {what} gives {shown}."
+spec = "14.2, 1.8, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    print(items.max())
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "shown"]
+rows = [
+  ["one",          "one item",                          "[Int]",       "[7]",                                  "7"],
+  ["negatives",    "only negative numbers",             "[Int]",       "[-9, -2, -5]",                         "-2"],
+  ["int-limits",   "the Int limits",                    "[Int]",       "[9223372036854775807, -9223372036854775808]", "9223372036854775807"],
+  ["uint64",       "the largest UInt64",                "[UInt64]",    "[18446744073709551615, 0]",            "18446744073709551615"],
+  ["bools",        "Bools",                             "[Bool]",      "[false, true, false]",                 "true"],
+  ["text-accent",  "text: accents come after letters",  "[String]",    '["zebra", "Éclair", "apple"]',         "Éclair"],
+  ["text-scripts", "text in two scripts",               "[String]",    '["chai", "नमस्ते"]',                    "नमस्ते"],
+  ["lists",        "lists: the first difference wins",  "[[Int]]",     "[[1, 9], [2]]",                        "[2]"],
+]

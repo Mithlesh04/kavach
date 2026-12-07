@@ -1,0 +1,21 @@
+// Item: text-builder.to_string
+// Category: recipes
+// About: Build a CSV report line by line and give it back as a String.
+// Spec: 2.18, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: text-builder.push, string.lines
+// expect output: ["item,count", "tea,3", "coffee,1"]
+
+fn report(names: [String], counts: [Int]) -> String {
+    let out = TextBuilder(`item,count\n`)
+    for i in 0..names.len() {
+        out.push(`{names[i]},{counts[i]}\n`)
+    }
+    out.to_string()
+}
+
+fn main() {
+    print(report(["tea", "coffee"], [3, 1]).lines())
+}

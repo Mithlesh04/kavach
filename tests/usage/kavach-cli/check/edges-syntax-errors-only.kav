@@ -1,0 +1,18 @@
+// Item: kavach-cli.check
+// Category: edges
+// About: A file with a syntax error gets only that error: the misspelled name after it isn't reported.
+// Spec: 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach check
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect compile error
+
+fn main() {
+    const = 5                          // error: syntax
+    print(totl)
+}

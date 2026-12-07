@@ -1,0 +1,21 @@
+schema = 1
+item = "text-builder.is_empty"
+category = "edges"
+about = "{says}"
+spec = "2.18"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const b = {make}
+    print(b.is_empty())
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "make", "out", "says"]
+rows = [
+  ["new",             "TextBuilder()",           "true",  "TextBuilder() is empty."],
+  ["from-empty-text", 'TextBuilder("")',         "true",  "A builder of empty text is empty."],
+  ["space",           'TextBuilder(" ")',        "false", "A space is a character."],
+  ["capacity",        "TextBuilder.capacity(64)", "true", "Room for text is not text."],
+]

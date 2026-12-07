@@ -1,0 +1,15 @@
+// Item: std.math.ln
+// Category: nest
+// About: ln inside exp gives a number near the one it started from.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.exp, float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(math.exp(math.ln(42.0)).near(42.0))
+}

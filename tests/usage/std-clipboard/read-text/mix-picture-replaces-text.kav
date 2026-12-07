@@ -1,0 +1,19 @@
+// Item: std.clipboard.read_text
+// Category: mix
+// About: The clipboard holds one thing at a time, so after a picture is written there is no text to read.
+// Spec: 14.17, 14.29, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.clipboard.write_text, std.clipboard.write_image, std.image.new
+// expect test pass
+
+use std.clipboard
+use std.image
+
+test "a picture takes the text's place" uses Clipboard {
+    try clipboard.write_text("logo")
+    try clipboard.write_image(image.new(1, 1, [0, 0, 0, 255]))
+    const text = clipboard.read_text() catch _ => "no text"
+    assert text == "no text"
+}

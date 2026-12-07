@@ -1,0 +1,23 @@
+// Item: std.test.Gen.int
+// Category: chain
+// About: abs on the number gen.int(-5, 5) gives is from 0 to 5.
+// Spec: 14.7, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Sample, ensure, int.abs
+// expect test pass
+
+type Offset: Sample {
+    distance: Int
+
+    fn sample(gen: Gen) -> Offset {
+        Offset(distance: gen.int(-5, 5).abs())
+    }
+}
+
+fn steps(o: Offset) -> Int
+    ensure result >= 0 and result <= 5
+{
+    o.distance
+}

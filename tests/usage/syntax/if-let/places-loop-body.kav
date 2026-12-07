@@ -1,0 +1,20 @@
+// Item: if let
+// Category: places
+// About: Inside a loop, if let picks out the items of a list of optionals that hold a value.
+// Spec: 4.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, let
+// expect output: 15
+
+fn main() {
+    const readings: [Int?] = [4, none, 11, none]
+    let total = 0
+    for reading in readings {
+        if let value = reading {
+            total += value
+        }
+    }
+    print(total)
+}

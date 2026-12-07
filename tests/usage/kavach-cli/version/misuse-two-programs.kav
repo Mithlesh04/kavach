@@ -1,0 +1,19 @@
+// Item: kavach-cli.version
+// Category: misuse
+// About: kavach version reads one program; a second is an argument it doesn't take, so it prints its usage with exit code 2.
+// Spec: 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach version .kavach/bin/shop .kavach/bin/admin
+// Fix:
+//     kavach version .kavach/bin/shop
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect exit: 2
+
+fn main() {
+    print("shop is open")
+}

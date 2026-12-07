@@ -1,0 +1,20 @@
+// Item: std.math.cos
+// Category: nest
+// About: cos and sin inside a tuple give a point on the unit circle.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Uses: std.math.sin, float.near, tuple
+// Source: ai
+// Schema: 1
+// expect output: true true
+
+use std.math
+
+fn point(angle: Float) -> (Float, Float) {
+    (math.cos(angle), math.sin(angle))
+}
+
+fn main() {
+    const (x, y) = point(math.pi)
+    print(x.near(-1.0), y.near(0.0))
+}

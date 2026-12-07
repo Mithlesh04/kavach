@@ -1,0 +1,24 @@
+// Item: std.collections.flatten
+// Category: recipes
+// About: A blog lists every tag its posts use, each once, in the order first seen.
+// Spec: 14.9, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.map, list.unique
+// expect output: ["rust", "web", "kavach"]
+
+use std.collections
+
+type Post {
+    title: String
+    tags: [String]
+}
+
+fn main() {
+    const posts = [
+        Post(title: "Fast servers", tags: ["rust", "web"]),
+        Post(title: "First steps", tags: ["kavach", "web"]),
+    ]
+    print(collections.flatten(posts.map(p => p.tags)).unique())
+}

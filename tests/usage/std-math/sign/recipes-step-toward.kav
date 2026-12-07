@@ -1,0 +1,23 @@
+// Item: std.math.sign
+// Category: recipes
+// About: A game piece moves one step at a time toward its target and stops there.
+// Spec: 14.5, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 2.0
+
+use std.math
+
+fn step_toward(position: Float, target: Float) -> Float {
+    position + math.sign(target - position)
+}
+
+fn main() {
+    let position = 0.0
+    for _ in 0..3 {
+        position = step_toward(position, 2.0)
+    }
+    print(position)
+}

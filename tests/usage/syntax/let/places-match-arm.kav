@@ -1,0 +1,30 @@
+// Item: let
+// Category: places
+// About: A let inside a match arm's block counts up the arm's value.
+// Spec: 1.4, 4.3, 1.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, for
+// expect output: 9
+// expect output: 8
+
+type Shape = Square(side: Int) | Strip(count: Int, width: Int)
+
+fn area(shape: Shape) -> Int {
+    match shape {
+        Shape.Square(side) => side * side
+        Shape.Strip(count, width) => {
+            let total = 0
+            for _ in 0..count {
+                total += width
+            }
+            total
+        }
+    }
+}
+
+fn main() {
+    print(area(Shape.Square(side: 3)))
+    print(area(Shape.Strip(count: 4, width: 2)))
+}

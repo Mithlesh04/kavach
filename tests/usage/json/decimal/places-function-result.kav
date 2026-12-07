@@ -1,0 +1,20 @@
+// Item: json.decimal
+// Category: places
+// About: A function gives the Decimal read from a Json field, keeping its scale.
+// Spec: 2.12, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse, fn
+// expect output: 5.50
+
+use std.json
+
+fn price_of(item: Json) -> Decimal {
+    item["price"].decimal() ?? 0.0
+}
+
+fn main() ! JsonError {
+    const item = try json.parse(`\{"name": "tea", "price": 5.50}`)
+    print(price_of(item))
+}

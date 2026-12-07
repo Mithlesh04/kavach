@@ -1,0 +1,32 @@
+schema = 1
+item = "std.http.post"
+category = "inputs"
+about = "http.post takes its body as {how}; the handler gets {size} bytes."
+spec = "14.11, 2.13"
+since = "1.0.0"
+source = "ai"
+uses = "std.http.serve, std.http.text, std.net.listen"
+needs = "net"
+template = """
+use std.http
+use std.net
+
+fn count(r: Request) -> Response {
+    http.text(200, "got " + String(r.body.len()))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, count)
+    const answer = try http.post("http://" + listener.address() + "/count", {body})
+    print(answer.body.text() ?? "")
+}
+"""
+expect_output = ["got {size}"]
+columns = ["how", "body", "size"]
+rows = [
+  ["text-made-bytes",     "\"hello\".bytes()",          "5"],
+  ["listed-bytes",        "Bytes([1, 2, 3])",           "3"],
+  ["a-call-result",       "\"ab\".repeat(3).bytes()",   "6"],
+  ["joined-bytes",        "Bytes([1]) + Bytes([2])",    "2"],
+]

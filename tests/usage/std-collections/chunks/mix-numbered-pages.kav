@@ -1,0 +1,19 @@
+// Item: std.collections.chunks
+// Category: mix
+// About: A for loop over the chunks with enumerate numbers each page.
+// Spec: 14.9, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.enumerate
+// expect output: page 1: ["Asha", "Ben"]
+// expect output: page 2: ["Chen"]
+
+use std.collections
+
+fn main() {
+    const names = ["Asha", "Ben", "Chen"]
+    for (i, page) in collections.chunks(names, 2).enumerate() {
+        print(`page {i + 1}: {page}`)
+    }
+}

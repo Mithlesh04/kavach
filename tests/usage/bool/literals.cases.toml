@@ -1,0 +1,19 @@
+schema = 1
+item = "bool"
+category = "literals"
+about = "The literal {code} prints as {code}."
+spec = "1.7, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const flag = {code}
+    print(flag, [flag])
+}
+'''
+expect_output = ["{code} [{code}]"]
+columns = ["code"]
+rows = [
+  ["true"],
+  ["false"],
+]

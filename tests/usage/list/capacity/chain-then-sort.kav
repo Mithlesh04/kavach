@@ -1,0 +1,17 @@
+// Item: list.capacity
+// Category: chain
+// About: The list List.capacity makes feeds sort, which gives a new list.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sort
+// expect output: [1, 2, 3]
+
+fn ranked(size: Int) -> [Int] {
+    List.capacity(size, [3, 1, 2]).sort()
+}
+
+fn main() {
+    print(ranked(4))
+}

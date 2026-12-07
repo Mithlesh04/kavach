@@ -1,0 +1,14 @@
+// Item: string.trim_start
+// Category: misuse
+// About: trim_start takes no argument.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print("  chai".trim_start())
+// expect compile error
+
+fn main() {
+    print("  chai".trim_start(2))      // error: arguments
+}

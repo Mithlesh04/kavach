@@ -1,0 +1,20 @@
+// Item: break
+// Category: basic
+// About: break leaves the loop at once, so the items after it are not visited.
+// Spec: 4.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if
+// expect output: 12
+// expect output: 7
+
+fn main() {
+    const readings = [12, 7, -1, 30]
+    for reading in readings {
+        if reading < 0 {
+            break
+        }
+        print(reading)
+    }
+}

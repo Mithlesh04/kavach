@@ -1,0 +1,13 @@
+// Item: list.contains
+// Category: basic
+// About: contains says whether a value is one of the list's items.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true false
+
+fn main() {
+    const guests = ["Asha", "Ravi"]
+    print(`{guests.contains("Ravi")} {guests.contains("ravi")}`)
+}

@@ -1,0 +1,15 @@
+// Item: std.http.text
+// Category: chain
+// About: The body of http.text's response is turned back into text and split into lines.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lines
+// expect output: 2
+
+use std.http
+
+fn main() {
+    print((http.text(200, `one\ntwo`).body.text() ?? "").lines().len())
+}

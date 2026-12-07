@@ -1,0 +1,26 @@
+schema = 1
+item = "lambda"
+category = "places"
+about = "A lambda is made in this place: {place}."
+spec = "3.3, 3.4, 1.13, 7.5, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "const, for, match, spawn, require, record, list.map, list.sum, list.all"
+template = """
+{top}fn main() {
+    {body}
+}
+"""
+expect_output = ["{out}"]
+columns = ["place", "top", "body", "out"]
+rows = [
+  ["module-constant", "const tax: fn(Int) -> Int = price => price / 10\n\n", "print(tax(250))", "25"],
+  ["record-field", "type Rule {\n    apply: fn(Int) -> Int\n}\n\n", "const rule = Rule(apply: n => n + 1)\n    print(rule.apply(4))", "5"],
+  ["list-item", "", "const steps: [fn(Int) -> Int] = [n => n + 1, n => n * 3]\n    print(steps[1](steps[0](1)))", "6"],
+  ["function-result", "fn scaler(factor: Int) -> fn(Int) -> Int {\n    n => n * factor\n}\n\n", "print(scaler(3)(7))", "21"],
+  ["match-arm", "", "const mode = 2\n    const step: fn(Int) -> Int = match mode {\n        1 => (n => n + 1),\n        _ => (n => n * 2),\n    }\n    print(step(10))", "20"],
+  ["for-loop", "", "for factor in [3] {\n        const times = n => n * factor\n        print(times(5))\n    }", "15"],
+  ["task-call", "", "const job = spawn [1, 2, 3].map(n => n * n)\n    print(job.wait() catch [])", "[1, 4, 9]"],
+  ["require-contract", "fn total(prices: [Int]) -> Int\n    require prices.all(p => p >= 0)\n{\n    prices.sum(p => p)\n}\n\n", "print(total([3, 4]))", "7"],
+  ["text-template", "", "const shout = word => word.upper()\n    print(`{{shout(\"hi\")}}!`)", "HI!"],
+]

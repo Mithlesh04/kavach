@@ -1,0 +1,27 @@
+schema = 1
+item = "list.get"
+category = "edges"
+about = "get({at}) on {what} gives {shown}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn read(items: {type}, at: Int) {{
+    print(items.get(at))
+}}
+
+fn main() {{
+    read({code}, {at})
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "at", "shown"]
+rows = [
+  ["empty",           "an empty list",          "[Int]",      "[]",                    "0",                      "none"],
+  ["one-at-0",        "a list of one",          "[Int]",      "[7]",                   "0",                      "7"],
+  ["last",            "the last position",      "[Int]",      "[7, 8, 9]",             "2",                      "9"],
+  ["unicode-text",    "a list of Unicode text", "[String]",   "[\"chai\", \"नमस्ते\"]", "1",                     "नमस्ते"],
+  ["nested",          "a list of lists",        "[[Int]]",    "[[1, 2], [3]]",         "0",                      "[1, 2]"],
+  ["largest-index",   "the largest Int",        "[Int]",      "[7]",                   "9223372036854775807",    "none"],
+  ["smallest-index",  "the smallest Int",       "[Int]",      "[7]",                   "-9223372036854775808",   "none"],
+]

@@ -1,0 +1,14 @@
+// Item: std.crypto.sha512
+// Category: places
+// About: crypto.sha512 is called inside a test block.
+// Spec: 14.19, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect test pass
+
+use std.crypto
+
+test "a SHA-512 digest is 64 bytes" {
+    assert crypto.sha512("file".bytes()).len() == 64
+}

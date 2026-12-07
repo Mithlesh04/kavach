@@ -1,0 +1,9 @@
+# std.vec.Vec2.distance
+
+`a.distance(b)`: how far `b` is from `a`. Spec [14.28](../../../../docs/spec/14-standard-library/28-vec.md).
+
+Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable-and-experimental-features)): it has `basic` cases only. The other categories wait until `std.vec` is stable.
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-five-and-twelve-apart](basic-five-and-twelve-apart.kav) | basic | positive | how far apart |

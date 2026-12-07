@@ -1,0 +1,28 @@
+schema = 1
+item = "kavach-toml.limits"
+category = "basic"
+about = "[limits] {key} = {value} is valid, and a short file with a short function compiles and runs with no message."
+spec = "12.1, 10.11"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[limits]\n{key} = {value}\n" }
+template = """
+fn main() {
+    print("short")
+}
+"""
+expect_output = ["short"]
+columns = ["name", "key", "value"]
+rows = [
+  ["file-lines-default",   "file_lines", "500" ],
+  ["file-lines-larger",    "file_lines", "2_000" ],
+  ["fn-lines-default",     "fn_lines",   "80" ],
+  ["fn-lines-larger",      "fn_lines",   "200" ],
+  ["level-error",          "level",      "\"error\"" ],
+  ["level-warn",           "level",      "\"warn\"" ],
+  ["level-off",            "level",      "\"off\"" ],
+  ["include-default",      "include",    "[\"**/*.kav\"]" ],
+  ["include-docs",         "include",    "[\"**/*.kav\", \"docs/**/*.md\"]" ],
+  ["exclude-empty",        "exclude",    "[]" ],
+  ["exclude-generated",    "exclude",    "[\"src/generated/**\"]" ],
+]

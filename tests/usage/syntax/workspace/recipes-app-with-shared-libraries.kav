@@ -1,0 +1,49 @@
+// Item: workspace
+// Category: recipes
+// About: A shop app at the workspace root uses a report member, which uses a prices member, all listed by one pattern.
+// Spec: 10.14, 10.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: package, use, pub(out), list.sum
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [workspace]
+//     members = ["packages/*"]
+//
+//     [dependencies]
+//     report = { path = "packages/report" }
+// File: packages/prices/kavach.toml
+//     [package]
+//     name = "prices"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: packages/prices/src/lib.kav
+//     pub(out) fn with_tax(amount: Int) -> Int {
+//         amount + amount / 10
+//     }
+// File: packages/report/kavach.toml
+//     [package]
+//     name = "report"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [dependencies]
+//     prices = { path = "../prices" }
+// File: packages/report/src/lib.kav
+//     use prices
+//
+//     pub(out) fn day_total(sales: [Int]) -> String {
+//         `{sales.len()} sales, {sales.sum(s => prices.with_tax(s))} with tax`
+//     }
+// expect output: 3 sales, 660 with tax
+
+use report
+
+fn main() {
+    print(report.day_total([100, 200, 300]))
+}

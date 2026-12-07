@@ -1,0 +1,20 @@
+// Item: text-builder.view
+// Category: recipes
+// About: Look for a word in a log being built, and count its lines, without copying it out.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: text-builder.push, text-builder.push_char
+// expect output: true
+// expect output: 3
+
+fn main() {
+    let log = TextBuilder()
+    for line in ["start", "error: disk full", "stop"] {
+        log.push(line)
+        log.push_char('\n')
+    }
+    print(log.view().contains("error"))
+    print(log.view().lines().len())
+}

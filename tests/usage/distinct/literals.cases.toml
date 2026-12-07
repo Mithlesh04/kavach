@@ -1,0 +1,29 @@
+schema = 1
+item = "distinct"
+category = "literals"
+about = "A NetId made from {name} holds 7."
+spec = "2.21"
+since = "1.0.0"
+source = "ai"
+template = '''
+type NetId = distinct Int
+
+fn seven() -> Int {
+    7
+}
+
+fn main() {
+    const other = NetId(6)
+    print({make})
+    print(seven() == other.value + 1)
+}
+'''
+expect_output = ["7", "true"]
+columns = ["name", "make"]
+rows = [
+  ["a-literal",          "NetId(7)"],
+  ["arithmetic",         "NetId(3 + 4)"],
+  ["a-call",             "NetId(seven())"],
+  ["another-ones-value", "NetId(other.value + 1)"],
+  ["a-negative-literal", "NetId(-7).value * -1"],
+]

@@ -1,0 +1,17 @@
+// Item: kavach-cli.audit
+// Category: forms
+// About: kavach audit --fail-on-unsafe ends with exit code 0 when no code in the program or its dependencies is unsafe.
+// Spec: 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach audit --fail-on-unsafe
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect exit: 0
+
+fn main() {
+    print("shop is open")
+}

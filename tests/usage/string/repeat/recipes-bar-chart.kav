@@ -1,0 +1,17 @@
+// Item: string.repeat
+// Category: recipes
+// About: Draw a bar chart of sales, one # for each sale.
+// Spec: 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Mon |###
+// expect output: Tue |#####
+// expect output: Wed |
+
+fn main() {
+    const sales = [("Mon", 3), ("Tue", 5), ("Wed", 0)]
+    for (day, count) in sales {
+        print(day + " |" + "#".repeat(count))
+    }
+}

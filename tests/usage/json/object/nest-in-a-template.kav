@@ -1,0 +1,13 @@
+// Item: json.object
+// Category: nest
+// About: The dict object() gives is read inside a template.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2 fields
+
+fn main() {
+    const doc: Json = {"a": 1, "b": 2}
+    print(`{(doc.object() ?? {:}).len()} fields`)
+}

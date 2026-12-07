@@ -1,0 +1,35 @@
+// Item: std.grpc.decode
+// Category: recipes
+// About: Saved readings are decoded one by one, the broken ones counted and skipped instead of stopping the job.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.encode, match, for
+// expect output: 200 W from 2 readings, 1 broken
+
+use std.grpc
+
+type Reading {
+    watts: Int
+}
+
+fn main() {
+    // The middle message starts field 1 as a number, and the number never comes.
+    const saved = [grpc.encode(Reading(watts: 120)), Bytes([8]), grpc.encode(Reading(watts: 80))]
+    let total = 0
+    let good = 0
+    let broken = 0
+    for data in saved {
+        match grpc.decode<Reading>(data) {
+            ok(r) => {
+                total += r.watts
+                good += 1
+            },
+            err(_) => {
+                broken += 1
+            },
+        }
+    }
+    print(`{total} W from {good} readings, {broken} broken`)
+}

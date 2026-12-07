@@ -1,0 +1,13 @@
+// Item: dict.map_values
+// Category: recipes
+// About: Prices in paise become prices in rupees, the keys kept.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: {"tea": 2.0, "coffee": 3.5}
+
+fn main() {
+    const paise = {"tea": 200, "coffee": 350}
+    print(paise.map_values(p => Float(p) / 100.0))
+}

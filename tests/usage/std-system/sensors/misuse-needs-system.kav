@@ -1,0 +1,22 @@
+// Item: std.system.sensors
+// Category: misuse
+// About: Reading sensors needs System, so a public function must list it.
+// Spec: 14.25, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn fans() -> Int uses System {
+//         system.sensors().filter(s => s.kind == SensorKind.Fan).len()
+//     }
+// expect compile error
+
+use std.system
+
+pub fn fans() -> Int {
+    system.sensors().filter(s => s.kind == SensorKind.Fan).len()         // error: capability
+}
+
+fn main() {
+    print(fans() >= 0)
+}

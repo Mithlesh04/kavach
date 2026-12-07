@@ -1,0 +1,17 @@
+// Item: shared.update
+// Category: misuse
+// About: The function given to update must give a value of the Shared's own type.
+// Spec: 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: shared.get
+// Fix:
+//     counter.update(n => n + 1)
+// expect compile error
+
+fn main() {
+    const counter = Shared(0)
+    counter.update(_ => "one more")         // error: type-mismatch
+    print(counter.get())
+}

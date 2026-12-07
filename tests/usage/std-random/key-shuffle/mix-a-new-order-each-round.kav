@@ -1,0 +1,22 @@
+// Item: std.random.Key.shuffle
+// Category: mix
+// About: A for loop shuffles the players with the key folded for each round, and every round has all of them.
+// Spec: 14.15, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, std.random.Key.fold, list.sort
+// expect output: round 0 true
+// expect output: round 1 true
+// expect output: round 2 true
+
+use std.random
+
+fn main() {
+    const players = ["Asha", "Ben", "Chen"]
+    const k = random.key(30)
+    for round in 0..3 {
+        const order = k.fold(round).shuffle(players)
+        print(`round {round}`, order.sort() == players.sort())
+    }
+}

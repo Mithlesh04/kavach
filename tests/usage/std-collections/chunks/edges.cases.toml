@@ -1,0 +1,23 @@
+schema = 1
+item = "std.collections.chunks"
+category = "edges"
+about = "chunks of {items} in lists of {size} is {result}: {name}."
+spec = "14.9"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.collections
+
+fn main() {
+    const items: [Int] = {items}
+    print(collections.chunks(items, {size}))
+}
+"""
+expect_output = ["{result}"]
+columns = ["name", "items", "size", "result"]
+rows = [
+  ["size-one", "[1, 2, 3]", "1", "[[1], [2], [3]]"],
+  ["an-exact-fit", "[1, 2, 3, 4]", "2", "[[1, 2], [3, 4]]"],
+  ["one-item", "[9]", "5", "[[9]]"],
+  ["size-equal-to-the-length", "[1, 2, 3]", "3", "[[1, 2, 3]]"],
+]

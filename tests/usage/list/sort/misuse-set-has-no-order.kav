@@ -1,0 +1,17 @@
+// Item: list.sort
+// Category: misuse
+// About: A set has no order and no sort; sort its values as a list instead.
+// Spec: 14.2, 1.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.of, set.to_list
+// Fix:
+//     const tags = Set.of("sale", "new")
+//     print(tags.to_list().sort())
+// expect compile error
+
+fn main() {
+    const tags = Set.of("sale", "new")
+    print(tags.sort())                      // error: no-method
+}

@@ -1,0 +1,22 @@
+schema = 1
+item = "on"
+category = "forms"
+about = "{mode} before a float sum gives the same exact sum as the sum on one core."
+spec = "4.9, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "list.sum"
+template = """
+fn main() {
+    const prices = [0.1, 0.2, 0.3]
+    print({mode} prices.sum(p => p))
+    print(prices.sum(p => p))
+}
+"""
+expect_output = ["0.6", "0.6"]
+columns = ["name", "mode"]
+rows = [
+  ["cores", "on cores"],
+  ["cores-1", "on cores(1)"],
+  ["cores-3", "on cores(3)"],
+]

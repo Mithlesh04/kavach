@@ -1,0 +1,17 @@
+// Item: let
+// Category: misuse
+// About: A second let of the same name in the same scope is refused; give the first one a new value instead.
+// Spec: 1.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     let attempts = 1
+//     attempts = 2
+// expect compile error
+
+fn main() {
+    let attempts = 1
+    let attempts = 2        // error: duplicate
+    print(attempts)
+}

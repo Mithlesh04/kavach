@@ -1,0 +1,16 @@
+// Item: string.slice
+// Category: inputs
+// About: The ends of a slice are worked out from variables and from index_of.
+// Spec: 2.19, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.index_of
+// expect output: example.com
+
+fn main() {
+    const email = "asha@example.com"
+    const at = email.index_of("@") ?? 0
+    const start = at + 1
+    print(email[start:])
+}

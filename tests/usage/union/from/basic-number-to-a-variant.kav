@@ -1,0 +1,14 @@
+// Item: union.from
+// Category: basic
+// About: Size.from(value) gives the variant that carries that value.
+// Spec: 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Medium
+
+type Size = Small = 1 | Medium = 2 | Large = 3
+
+fn main() {
+    print(Size.from(2) ?? Size.Small)
+}

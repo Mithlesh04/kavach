@@ -1,0 +1,28 @@
+// Item: std.log.count
+// Category: recipes
+// About: A sales import adds each order's items to a counter whose series is the order's region.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.sum
+// expect output: 9 items in 3 orders
+
+use std.log
+
+type Order {
+    region: String
+    items: Int
+}
+
+fn main() {
+    const orders = [
+        Order(region: "north", items: 2),
+        Order(region: "south", items: 3),
+        Order(region: "north", items: 4),
+    ]
+    for order in orders {
+        log.count("items_sold", order.items, attributes: {"region": order.region})
+    }
+    print(`{orders.sum(o => o.items)} items in {orders.len()} orders`)
+}

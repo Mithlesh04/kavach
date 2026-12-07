@@ -1,0 +1,20 @@
+// Item: std.term.bold
+// Category: recipes
+// About: A receipt adds up its prices and shows the total under a bold label; it prints as plain text when output is not a terminal.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: Total: 200
+
+use std.term
+
+fn main() {
+    const prices = [120, 45, 35]
+    let total = 0
+    for p in prices {
+        total += p
+    }
+    print(term.bold("Total:") + ` {total}`)
+}

@@ -1,0 +1,24 @@
+// Item: invariant
+// Category: edges
+// About: A value exactly at its invariant's limit is allowed, on create and on change.
+// Spec: 7.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0
+// expect output: 24
+
+type Slot {
+    start: Int
+    end: Int
+
+    invariant start >= 0
+    invariant start <= end and end <= 24
+}
+
+fn main() {
+    let slot = Slot(start: 0, end: 0)
+    print(slot.start)
+    slot.end = 24
+    print(slot.end)
+}

@@ -1,0 +1,17 @@
+// Item: text-builder.replace
+// Category: inputs
+// About: replace takes a range worked out from where a part is found.
+// Spec: 2.18, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.index_of, text-builder.to_string
+// expect output: price: 45
+
+fn main() {
+    const label = "price: 40"
+    let b = TextBuilder(label)
+    const at = label.index_of("40") ?? 0
+    b.replace(at, at + 2, "45")
+    print(b.to_string())
+}

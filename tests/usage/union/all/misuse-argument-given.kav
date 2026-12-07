@@ -1,0 +1,16 @@
+// Item: union.all
+// Category: misuse
+// About: all takes no argument.
+// Spec: 2.6, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(Status.all())
+// expect compile error
+
+type Status = Pending | Paid | Refunded
+
+fn main() {
+    print(Status.all(2))        // error: arguments
+}

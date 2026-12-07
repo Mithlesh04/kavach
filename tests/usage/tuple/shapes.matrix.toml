@@ -1,0 +1,34 @@
+schema = 1
+item = "tuple"
+category = "shapes"
+about = "A tuple of {elem.type} and {second.name}, bound with {bind} and kept {nest.name}, is found by the same items."
+spec = "2.3, 1.8, 2.2"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+fn main() {{
+    const second: {second.type} = {second.code}
+    {bind} pair: ({elem.type}, {second.type}) = ({elem.sample}, second)
+    const outer = {nest.code}
+    print([pair].contains(({elem.sample}, second)))
+    print({nest.check})
+}}
+'''
+expect_output = ["true", "true"]
+
+[axes]
+bind = ["let", "const"]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text"] }
+second = [
+  { name = "text",       type = "String", code = "\"chai\"" },
+  { name = "list",       type = "[Int]",  code = "[1, 2]" },
+  { name = "none",       type = "Int?",   code = "none" },
+  { name = "none-as-text", type = "String", code = "none     // error: type-mismatch", expect_compile_error = true },
+]
+nest = [
+  { name = "flat",       code = "pair",                      check = "[outer].contains(pair)" },
+  { name = "in-list",    code = "[pair, pair]",              check = "outer.len() == 2 and outer.contains(pair)" },
+  { name = "as-dict-key", code = "{{[pair]: \"seen\"}}",     check = "outer[pair] == \"seen\"" },
+  { name = "in-set",     code = "Set.of(pair, pair)",        check = "outer.len() == 1" },
+]

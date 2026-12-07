@@ -1,0 +1,24 @@
+// Item: std.http.get
+// Category: chain
+// About: The body of http.get's response becomes text, then words, then a count, in one chain.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.text, std.net.listen, string.split, list.len
+// Needs: net
+// expect output: 3
+
+use std.http
+use std.net
+
+fn teas(r: Request) -> Response {
+    http.text(200, "green,black,white")
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, teas)
+    const count = ((try http.get(`http://{listener.address()}/teas`)).body.text() ?? "").split(",").len()
+    print(count)
+}

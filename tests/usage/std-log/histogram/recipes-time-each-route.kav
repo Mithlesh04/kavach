@@ -1,0 +1,28 @@
+// Item: std.log.histogram
+// Category: recipes
+// About: A server records each request's time in milliseconds, one series per route pattern, never per path.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.max
+// expect output: slowest 250 ms
+
+use std.log
+
+type Request {
+    route: String
+    ms: Int
+}
+
+fn main() {
+    const requests = [
+        Request(route: "/orders/:id", ms: 12),
+        Request(route: "/orders/:id", ms: 250),
+        Request(route: "/carts", ms: 31),
+    ]
+    for request in requests {
+        log.histogram("request_ms", Float(request.ms), attributes: {"http.route": request.route})
+    }
+    print(`slowest {requests.map(r => r.ms).max() ?? 0} ms`)
+}

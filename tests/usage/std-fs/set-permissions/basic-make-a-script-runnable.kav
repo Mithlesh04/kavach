@@ -1,0 +1,23 @@
+// Item: std.fs.set_permissions
+// Category: basic
+// About: set_permissions sets a file's Unix bits, which fs.info then gives back.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.info
+// Needs: files
+// Only: linux, macos
+// expect output: true
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-set-permissions-basic"
+    const path = `{dir}/deploy.sh`
+    try fs.create_dir(dir)
+    try fs.write_text(path, `echo hi\n`)
+    try fs.set_permissions(path, 0o755)
+    print((try fs.info(path)).permissions == 0o755)
+    try fs.remove_all(dir)
+}

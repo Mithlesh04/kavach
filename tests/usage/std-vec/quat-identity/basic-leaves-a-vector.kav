@@ -1,0 +1,16 @@
+// Item: std.vec.Quat.identity
+// Category: basic
+// About: The identity quaternion leaves a vector as it is.
+// Spec: 14.28
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.vec.Quat.rotate
+// expect output: true
+
+use std.vec
+
+fn main() {
+    const q: Quat<Float> = Quat.identity()
+    print(q.rotate(Vec3(x: 1.0, y: 2.0, z: 3.0)) == Vec3(x: 1.0, y: 2.0, z: 3.0))
+}

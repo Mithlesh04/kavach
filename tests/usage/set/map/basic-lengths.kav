@@ -1,0 +1,13 @@
+// Item: set.map
+// Category: basic
+// About: map gives a new set of the lambda's results, in insertion order, with equal results kept once.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Set.of(3, 4)
+
+fn main() {
+    const words = Set.of("tea", "milk", "jam")
+    print(words.map(w => w.len()))
+}

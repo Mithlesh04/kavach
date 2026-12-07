@@ -1,0 +1,22 @@
+// Item: break
+// Category: stages
+// About: A for over known numbers whose body can break is not checked while compiling, so when the break is never reached the index past the end panics while running.
+// Spec: 4.6, 1.8, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, list.index
+// expect output: 4
+// expect output: 2
+// expect output: 7
+// expect panic: index 3 is out of range: the list has 3 items
+
+fn main() {
+    const stock = [4, 2, 7]
+    for i in 0..4 {
+        if stock[i] == 0 {
+            break
+        }
+        print(stock[i])
+    }
+}

@@ -1,0 +1,21 @@
+// Item: std.crypto.p256_sign
+// Category: misuse
+// About: crypto.p256_sign can fail with a CryptoError, so the error must be handled.
+// Spec: 14.19, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.p256_secret
+// Fix:
+//     fn main() ! CryptoError {
+//         const signature = try crypto.p256_sign(crypto.p256_secret(), "order 7".bytes())
+//         print(signature.len() > 0)
+//     }
+// expect compile error
+
+use std.crypto
+
+fn main() {
+    const signature = crypto.p256_sign(crypto.p256_secret(), "order 7".bytes())     // error: can-fail
+    print(signature.len() > 0)
+}

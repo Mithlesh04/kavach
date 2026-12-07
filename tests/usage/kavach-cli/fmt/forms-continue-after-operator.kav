@@ -1,0 +1,24 @@
+// Item: kavach-cli.fmt
+// Category: forms
+// About: A line that continues an expression ending in an operator gets one more level.
+// Spec: 12.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Stages: fmt
+// Fix:
+//     fn main() {
+//         const price = 120
+//         const tax = 18
+//         const total = price +
+//             tax
+//         print(total)
+//     }
+
+fn main() {
+    const price = 120
+    const tax = 18
+    const total = price +
+    tax
+    print(total)
+}

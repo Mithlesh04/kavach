@@ -1,0 +1,36 @@
+// Item: ptr.write_volatile
+// Category: stages
+// About: A test block gives a send function memory of its own instead of a device's, and kavach test runs it in native code, as it reaches raw memory.
+// Spec: 6.5, 11.2, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, test, assert, ptr.read_volatile
+// Only: native
+// Stages: check, build, release, fmt, test
+// File: kavach.toml
+//     [package]
+//     name = "serial"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 72
+// expect test pass
+
+fn send_byte(data: Ptr<UInt32>, byte: UInt8) {
+    unsafe { data.write_volatile(UInt32(byte)) }
+}
+
+fn main() {
+    const data: Ptr<UInt32> = unsafe { alloc(1) }
+    send_byte(data, 72)
+    print(unsafe { data.read_volatile() })
+    unsafe { free(data) }
+}
+
+test "the byte reaches the data register" {
+    const data: Ptr<UInt32> = unsafe { alloc(1) }
+    send_byte(data, 65)
+    assert unsafe { data.read_volatile() } == 65
+    unsafe { free(data) }
+}

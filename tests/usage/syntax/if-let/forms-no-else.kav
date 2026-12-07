@@ -1,0 +1,17 @@
+// Item: if let
+// Category: forms
+// About: if let with no else does nothing when the optional is none.
+// Spec: 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: note: bring ID
+// expect output: end
+
+fn main() {
+    const note: String? = "bring ID"
+    const warning: String? = none
+    if let text = note { print(`note: {text}`) }
+    if let text = warning { print(`warning: {text}`) }
+    print("end")
+}

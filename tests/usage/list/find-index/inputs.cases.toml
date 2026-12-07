@@ -1,0 +1,25 @@
+schema = 1
+item = "list.find_index"
+category = "inputs"
+about = "find_index given the test {test} gives {shown}."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn stock() -> [Int] {{
+    [4, 7, 1, 7, 9]
+}}
+
+fn main() {{
+    print(stock().find_index({test}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "test", "shown"]
+rows = [
+  ["equal",        "x => x == 7",                   "1"],
+  ["above",        "x => x > 8",                    "4"],
+  ["even",         "x => x % 2 == 0",               "0"],
+  ["two-tests",    "x => x != 4 and x != 7",        "2"],
+  ["no-match",     "x => x < 0",                    "none"],
+]

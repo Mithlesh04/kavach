@@ -1,0 +1,17 @@
+// Item: std.cli.args
+// Category: edges
+// About: A program run with no arguments gets an empty list, never its own name.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: []
+// expect output: true
+
+use std.cli
+
+fn main() {
+    const args = cli.args()
+    print(args)
+    print(args.is_empty())
+}

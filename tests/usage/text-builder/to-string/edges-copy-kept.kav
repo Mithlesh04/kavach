@@ -1,0 +1,16 @@
+// Item: text-builder.to_string
+// Category: edges
+// About: The String to_string gave keeps its text when the builder changes after.
+// Spec: 2.18, 6.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: text-builder.replace
+// expect output: v1 v2
+
+fn main() {
+    let b = TextBuilder("v1")
+    const saved = b.to_string()
+    b.replace(0, 2, "v2")
+    print(saved, b.to_string())
+}

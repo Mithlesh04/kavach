@@ -1,0 +1,14 @@
+// Item: int.wrapping_add
+// Category: places
+// About: wrapping_add is called inside a lambda given to map, over a list of UInt8.
+// Spec: 5.6, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [4, 20]
+
+fn main() {
+    const levels: [UInt8] = [250, 10]
+    print(levels.map(n => n.wrapping_add(10)))
+}

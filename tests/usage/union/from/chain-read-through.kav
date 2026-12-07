@@ -1,0 +1,15 @@
+// Item: union.from
+// Category: chain
+// About: ?. calls name() on what from gives, when it holds a variant.
+// Spec: 2.6, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union.name, operator.optional-chain
+// expect output: UnitedKingdom
+
+type Country = India = "IN" | UnitedKingdom = "GB"
+
+fn main() {
+    print(Country.from("GB")?.name() ?? "-")
+}

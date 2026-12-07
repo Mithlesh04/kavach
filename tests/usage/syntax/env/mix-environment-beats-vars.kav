@@ -1,0 +1,24 @@
+// Item: env
+// Category: mix
+// About: A variable set in the real environment wins over [env.vars] and over the .env file.
+// Spec: 10.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: reveal, try
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [env]
+//     vars = { USAGE_LOG_LEVEL = "info" }
+// File: .env
+//     USAGE_LOG_LEVEL=debug
+// Env: USAGE_LOG_LEVEL=warn
+// expect output: warn
+
+fn main() ! Error uses Env, Console {
+    print(reveal(try env("USAGE_LOG_LEVEL")))
+}

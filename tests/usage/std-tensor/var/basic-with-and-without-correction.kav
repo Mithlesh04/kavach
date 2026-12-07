@@ -1,0 +1,17 @@
+// Item: std.tensor.Tensor.var
+// Category: basic
+// About: var divides by the count minus 1, or by the count with correction 0.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3.3333333333333335
+// expect output: 2.5
+
+use std.tensor
+
+fn main() {
+    const t = tensor.of([1.0, 2.0, 4.0, 5.0])
+    print(t.var())
+    print(t.var(correction: 0))
+}

@@ -1,0 +1,19 @@
+// Item: std.math.gamma
+// Category: inputs
+// About: gamma takes a fraction from a parameter: gamma(0.5) is near the square root of pi.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.sqrt, float.near
+// expect output: true
+
+use std.math
+
+fn spread(x: Float) -> Float {
+    math.gamma(x)
+}
+
+fn main() {
+    print(spread(0.5).near(math.sqrt(math.pi)))
+}

@@ -1,0 +1,32 @@
+// Item: kavach-cli.fix
+// Category: forms
+// About: kavach fix adds the uses a pub function needs: Fs, for a function that writes a file.
+// Spec: 12.7, 8.1, 13.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: uses, pub, std.fs.write_text
+// Stages: check, fix
+// File: kavach.toml
+//     [package]
+//     name = "notes"
+//     version = "0.1.0"
+// File: src/store.kav
+//     use std.fs
+//
+//     pub fn save(text: String) ! FsError {          // error: capability
+//         try fs.write_text("notes.txt", text)
+//     }
+// Fix: src/store.kav
+//     use std.fs
+//
+//     pub fn save(text: String) ! FsError uses Fs {
+//         try fs.write_text("notes.txt", text)
+//     }
+// expect compile error
+
+use store
+
+fn main() ! Error {
+    try store.save("buy milk")
+}

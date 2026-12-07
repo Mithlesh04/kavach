@@ -1,0 +1,21 @@
+// Item: std.json.encode_texts
+// Category: nest
+// About: The list encode_texts gives is counted inside a template.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len
+// expect output: 3 cells
+
+use std.json
+
+type Point {
+    x: Int
+    y: Int
+    z: Int
+}
+
+fn main() {
+    print(`{json.encode_texts(Point(x: 1, y: 2, z: 3)).len()} cells`)
+}

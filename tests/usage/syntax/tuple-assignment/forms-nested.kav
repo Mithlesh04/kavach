@@ -1,0 +1,16 @@
+// Item: tuple-assignment
+// Category: forms
+// About: Tuples nest on both sides of a tuple assignment.
+// Spec: 1.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2 1 4
+
+fn main() {
+    let left = 1
+    let right = 2
+    let count = 3
+    ((left, right), count) = ((right, left), count + 1)
+    print(left, right, count)
+}

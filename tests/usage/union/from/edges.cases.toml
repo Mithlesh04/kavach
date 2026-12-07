@@ -1,0 +1,22 @@
+schema = 1
+item = "union.from"
+category = "edges"
+about = "from of {text} gives {shown}: it reads a value exactly, never a name."
+spec = "2.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Country = India = "IN" | UnitedKingdom = "GB" | Nowhere = ""
+
+fn main() {
+    print(Country.from({text}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "text", "shown"]
+rows = [
+  ["the-value",         "\"IN\"",     "India"],
+  ["the-name-not-value", "\"India\"", "none"],
+  ["other-case",        "\"in\"",     "none"],
+  ["empty-text-value",  "\"\"",       "Nowhere"],
+]

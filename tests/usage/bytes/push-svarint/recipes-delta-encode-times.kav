@@ -1,0 +1,22 @@
+// Item: bytes.push_svarint
+// Category: recipes
+// About: Store times as the signed differences between them, which take fewer bytes.
+// Spec: 2.13, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.len
+// expect output: Bytes(e807037e)
+// expect output: 4 bytes, not 24
+
+fn main() {
+    const times = [1000, 1003, 1001]
+    let out = Bytes([])
+    let last = 0
+    for t in times {
+        out.push_svarint(t - last)
+        last = t
+    }
+    print(out)
+    print(`{out.len()} bytes, not {times.len() * 8}`)
+}

@@ -1,0 +1,33 @@
+schema = 1
+item = "int"
+category = "convert"
+about = "{past} doesn't fit in {type}, so converting it panics with a message naming both."
+spec = "2.1, 2.9, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn narrow(value: BigInt) -> {type} {
+    {type}(value)
+}
+
+fn main() {
+    print(narrow({past}))
+}
+'''
+expect_panic = "{past} doesn't fit in {type}"
+columns = ["case", "type", "past"]
+rows = [
+  ["Int8-above",          "Int8",               "128"],
+  ["Int8-below",          "Int8",               "-129"],
+  ["Int16-above",         "Int16",              "32768"],
+  ["Int32-below",         "Int32",              "-2147483649"],
+  ["Int-above",           "Int",                "9223372036854775808"],
+  ["UInt8-below",         "UInt8",              "-1"],
+  ["UInt16-above",        "UInt16",             "65536"],
+  ["UInt32-above",        "UInt32",             "4294967296"],
+  ["UInt64-above",        "UInt64",             "18446744073709551616"],
+  ["Int-bits-12-below",   "Int<bits: 12>",      "-2049"],
+  ["UInt-bits-12-below",  "UInt<bits: 12>",     "-1"],
+  ["range-above",         "Int<range: 1..=6>",  "7"],
+  ["range-below",         "Int<range: 1..=6>",  "0"],
+]

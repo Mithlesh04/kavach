@@ -1,0 +1,28 @@
+schema = 1
+item = "int.trailing_zeros"
+category = "edges"
+about = "{value}.trailing_zeros() on {type} is {shown}: for 0 it is the width."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn zeros(value: {type}) -> Int {
+    value.trailing_zeros()
+}
+
+fn main() {
+    print(zeros({value}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "shown"]
+rows = [
+  ["UInt8-zero",        "UInt8",    "0",              "8"],
+  ["UInt8-one",         "UInt8",    "1",              "0"],
+  ["Int8-smallest",     "Int8",     "-128",           "7"],
+  ["Int16-minus-one",   "Int16",    "-1",             "0"],
+  ["UInt16-top-bit",    "UInt16",   "0x8000",         "15"],
+  ["Int32-smallest",    "Int32",    "-2147483648",    "31"],
+  ["Int-power-of-two",  "Int",      "1024",           "10"],
+  ["UInt64-zero",       "UInt64",   "0",              "64"],
+]

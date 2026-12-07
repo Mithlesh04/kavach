@@ -1,0 +1,13 @@
+// Item: text-builder.to_string
+// Category: basic
+// About: to_string gives the builder's text as a String.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: chai
+
+fn main() {
+    const b = TextBuilder("chai")
+    print(b.to_string())
+}

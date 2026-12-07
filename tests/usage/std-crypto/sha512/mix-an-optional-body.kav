@@ -1,0 +1,16 @@
+// Item: std.crypto.sha512
+// Category: mix
+// About: A body that may be missing from a dict is given a default of no bytes before it is hashed.
+// Spec: 14.19, 2.7, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: optional, dict.get
+// expect output: Bytes(cf83e135)
+
+use std.crypto
+
+fn main() {
+    const bodies = {"index.html": "<p>Hi</p>".bytes()}
+    print(crypto.sha512(bodies.get("about.html") ?? Bytes([]))[0:4])
+}

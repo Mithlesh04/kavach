@@ -1,0 +1,17 @@
+// Item: std.log.count
+// Category: inputs
+// About: The number may be a variable, and attributes name the series, in any order.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: counted 3
+
+use std.log
+
+fn main() {
+    const items = 3
+    log.count("items_sold", items, attributes: {"region": "north", "channel": "web"})
+    log.count("items_sold", items, attributes: {"channel": "web", "region": "north"})
+    print(`counted {items}`)
+}

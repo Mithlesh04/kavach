@@ -1,0 +1,38 @@
+// Item: std.http.new_client
+// Category: recipes
+// About: A stock check makes one client and passes it to the function that asks for each item.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.text, std.http.Client.get, std.net.listen
+// Needs: net
+// expect output: in stock: 12
+
+use std.http
+use std.net
+
+fn stock(r: Request) -> Response {
+    match r.path {
+        "/stock/tea" => http.text(200, "7"),
+        "/stock/coffee" => http.text(200, "5"),
+        _ => http.text(404, "0"),
+    }
+}
+
+fn count(web: Client, url: String) -> Int ! HttpError uses Net {
+    const page = try web.get(url)
+    Int(page.body.text() ?? "0") catch _ => 0
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, stock)
+    const web = http.new_client()
+    const base = `http://{listener.address()}/stock`
+    let total = 0
+    for item in ["tea", "coffee"] {
+        total += try count(web, `{base}/{item}`)
+    }
+    print(`in stock: {total}`)
+}

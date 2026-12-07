@@ -1,0 +1,16 @@
+// Item: bytes.as_list
+// Category: misuse
+// About: as_list gives an optional list, so it needs a default.
+// Spec: 2.13, 2.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const values: [UInt16] = data.as_list<UInt16>() ?? []
+// expect compile error
+
+fn main() {
+    const data = Bytes([1, 0])
+    const values: [UInt16] = data.as_list<UInt16>()    // error: type-mismatch
+    print(values)
+}

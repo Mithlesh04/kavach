@@ -1,0 +1,17 @@
+// Item: std.log.traceparent
+// Category: chain
+// About: The header feeds split, giving its four parts.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split
+// expect output: 4
+
+use std.log
+
+fn main() {
+    log.span("request") {
+        print((log.traceparent() ?? "").split("-").len())
+    }
+}

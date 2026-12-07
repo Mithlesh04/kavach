@@ -1,0 +1,27 @@
+// Item: std.fs.create_writer
+// Category: basic
+// About: A writer from create_writer writes a CSV export piece by piece; finish gives how many bytes the file holds.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.FileWriter.write_text, std.fs.FileWriter.finish, std.fs.read_text, for
+// Needs: files
+// expect output: 19
+// expect output: id,qty;1,4;2,9;3,1;
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-create-writer-basic"
+    const path = `{dir}/export.csv`
+    try fs.create_dir(dir)
+    const w = try fs.create_writer(path)
+    try w.write_text("id,qty;")
+    for row in ["1,4;", "2,9;", "3,1;"] {
+        try w.write_text(row)
+    }
+    print(try w.finish())
+    print(try fs.read_text(path))
+    try fs.remove_all(dir)
+}

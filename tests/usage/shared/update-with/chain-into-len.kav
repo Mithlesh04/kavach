@@ -1,0 +1,16 @@
+// Item: shared.update_with
+// Category: chain
+// About: The text update_with gives back feeds the next method call.
+// Spec: 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.join, string.len, shared.get
+// expect output: 8
+// expect output: ["tea", "cake", "jam"]
+
+fn main() {
+    const names = Shared(["tea", "cake"])
+    print(names.update_with(xs => (xs + ["jam"], xs.join("+"))).len())
+    print(names.get())
+}

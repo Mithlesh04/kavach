@@ -1,0 +1,16 @@
+// Item: float.abs
+// Category: misuse
+// About: abs of a Float is a Float, so it can't be given to an Int without converting it.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const size: Int = Int(drift.abs())
+// expect compile error
+
+fn main() {
+    const drift = -2.5
+    const size: Int = drift.abs()       // error: type-mismatch
+    print(size)
+}

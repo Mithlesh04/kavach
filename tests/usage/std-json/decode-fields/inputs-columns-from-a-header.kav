@@ -1,0 +1,22 @@
+// Item: std.json.decode_fields
+// Category: inputs
+// About: The names come from splitting a header line, and the values from a list of Json literals.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split
+// expect output: Row(id: 7, name: "pen")
+
+use std.json
+
+type Row {
+    id: Int
+    name: String
+}
+
+fn main() ! JsonError {
+    const names = "id,name".split(",")
+    const values: [Json] = [7, "pen"]
+    print(try json.decode_fields<Row>(names, values))
+}

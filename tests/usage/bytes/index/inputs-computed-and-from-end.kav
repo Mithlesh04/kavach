@@ -1,0 +1,15 @@
+// Item: bytes.index
+// Category: inputs
+// About: The index is worked out from len, or counted from the end with #.
+// Spec: 2.13, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 71
+// expect output: 78
+
+fn main() {
+    const data = Bytes([137, 80, 78, 71])
+    print(data[data.len() - 1])
+    print(data[#2])
+}

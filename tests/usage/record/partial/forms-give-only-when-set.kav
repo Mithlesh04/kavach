@@ -1,0 +1,28 @@
+// Item: partial
+// Category: forms
+// About: An if let gives a field only when an optional holds a value, and leaves it out otherwise.
+// Spec: 2.24, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if-let
+// expect output: (name: "Asha", nick: "ash")
+// expect output: (name: "Asha")
+
+type User {
+    name: String
+    nick?: String
+}
+
+fn changes_from(new_nick: String?) -> partial User {
+    let changes: partial User = (name: "Asha")
+    if let nick = new_nick {
+        changes.nick = nick
+    }
+    changes
+}
+
+fn main() {
+    print(changes_from("ash"))
+    print(changes_from(none))
+}

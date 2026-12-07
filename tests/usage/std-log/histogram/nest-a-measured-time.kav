@@ -1,0 +1,18 @@
+// Item: std.log.histogram
+// Category: nest
+// About: A conversion inside the call turns a whole number of milliseconds into the Float histogram takes.
+// Spec: 14.12, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3 requests
+
+use std.log
+
+fn main() {
+    const times = [12, 250, 7]
+    for ms in times {
+        log.histogram("request_ms", Float(ms))
+    }
+    print(`{times.len()} requests`)
+}

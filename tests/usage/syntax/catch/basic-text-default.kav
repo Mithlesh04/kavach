@@ -1,0 +1,24 @@
+// Item: catch
+// Category: basic
+// About: catch with a value gives that value when the call fails, and the call's own value when it doesn't.
+// Spec: 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail
+// expect output: pen
+// expect output: unknown
+
+type LookupError = Missing(id: Int)
+
+fn lookup(id: Int) -> String ! LookupError {
+    if id > 2 {
+        fail LookupError.Missing(id: id)
+    }
+    "pen"
+}
+
+fn main() {
+    print(lookup(1) catch "unknown")
+    print(lookup(5) catch "unknown")
+}

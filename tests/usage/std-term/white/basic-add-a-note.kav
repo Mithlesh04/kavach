@@ -1,0 +1,14 @@
+// Item: std.term.white
+// Category: basic
+// About: A white label in front of plain text prints as plain text when output is not a terminal.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: note: draft saved
+
+use std.term
+
+fn main() {
+    print(term.white("note:") + " draft saved")
+}

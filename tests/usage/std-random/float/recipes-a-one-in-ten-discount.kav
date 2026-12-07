@@ -1,0 +1,18 @@
+// Item: std.random.float
+// Category: recipes
+// About: A shop gives one visitor in ten a discount, by comparing random.float with 0.1.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.random
+
+fn offer() -> String uses Random {
+    if random.float() < 0.1 { "10% off" } else { "full price" }
+}
+
+fn main() {
+    print(["10% off", "full price"].contains(offer()))
+}

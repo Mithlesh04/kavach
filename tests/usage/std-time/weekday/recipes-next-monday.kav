@@ -1,0 +1,23 @@
+// Item: std.time.Date.weekday
+// Category: recipes
+// About: A weekly report starts on the next Monday after a given day.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, std.time.Date.add_days
+// expect output: 2026-11-09
+
+use std.time
+
+fn next_monday(from: time.Date) -> time.Date {
+    let day = from.add_days(1)
+    while day.weekday() != time.Weekday.Monday {
+        day = day.add_days(1)
+    }
+    day
+}
+
+fn main() {
+    print(next_monday(time.Date(year: 2026, month: 11, day: 4)).iso())
+}

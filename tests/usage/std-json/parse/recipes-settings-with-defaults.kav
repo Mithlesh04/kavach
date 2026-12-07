@@ -1,0 +1,32 @@
+// Item: std.json.parse
+// Category: recipes
+// About: Read a settings file written with comments, and fall back to defaults for what it leaves out or when it can't be read.
+// Spec: 2.12, 2.7, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, json.index, json.text, json.int, json.bool
+// expect output: Settings(host: "localhost", port: 9000, debug: false)
+// expect output: Settings(host: "localhost", port: 8080, debug: false)
+
+use std.json
+
+type Settings {
+    host: String
+    port: Int
+    debug: Bool
+}
+
+fn load(text: String) -> Settings {
+    const doc = json.parse(text, comments: true) catch _ => Json.Null
+    Settings(
+        host: doc["host"].text() ?? "localhost",
+        port: doc["port"].int() ?? 8080,
+        debug: doc["debug"].bool() ?? false,
+    )
+}
+
+fn main() {
+    print(load(`\{"port": 9000, // the port for development\n}`))
+    print(load("not json"))
+}

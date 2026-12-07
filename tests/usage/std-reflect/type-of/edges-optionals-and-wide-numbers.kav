@@ -1,0 +1,22 @@
+// Item: std.reflect.type_of
+// Category: edges
+// About: An optional is of kind Optional, an empty list keeps its item type, and a wider whole number is of kind Int.
+// Spec: 14.32
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: String? Optional
+// expect output: [String] List
+// expect output: Int
+
+use std.reflect
+
+fn main() {
+    const nickname: String? = none
+    const t = reflect.type_of(nickname)
+    print(`{t.name} {t.kind}`)
+    const names: [String] = []
+    print(`{reflect.type_of(names)} {reflect.type_of(names).kind}`)
+    const huge: Int<bits: 128> = 5
+    print(reflect.type_of(huge).kind)
+}

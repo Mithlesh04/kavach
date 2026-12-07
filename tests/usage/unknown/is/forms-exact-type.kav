@@ -1,0 +1,17 @@
+// Item: unknown.is
+// Category: forms
+// About: is compares the whole type, with a generic type's arguments.
+// Spec: 2.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true false
+
+type Box<T> {
+    item: T
+}
+
+fn main() {
+    const boxed: Unknown = Box(item: "a")
+    print(boxed is Box<String>, boxed is Box<Int>)
+}

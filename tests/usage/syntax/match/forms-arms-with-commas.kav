@@ -1,0 +1,22 @@
+// Item: match
+// Category: forms
+// About: Arms may end with commas, and a match on text compares exact values.
+// Spec: 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: go
+// expect output: ask again
+
+fn reply(answer: String) -> String {
+    match answer {
+        "yes" => "go",
+        "no" => "stop",
+        _ => "ask again",
+    }
+}
+
+fn main() {
+    print(reply("yes"))
+    print(reply("maybe"))
+}

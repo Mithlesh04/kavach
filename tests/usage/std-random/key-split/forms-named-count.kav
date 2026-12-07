@@ -1,0 +1,14 @@
+// Item: std.random.Key.split
+// Category: forms
+// About: The count may be passed by name, n:, as any parameter can.
+// Spec: 14.15, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+
+use std.random
+
+fn main() {
+    print(random.key(1).split(n: 3).len())
+}

@@ -1,0 +1,21 @@
+// Item: std.fs.map
+// Category: chain
+// About: The first bytes of a mapped file become text and then capitals, one call after another.
+// Spec: 14.3, 2.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, bytes.text, string.upper
+// Needs: files
+// expect output: MAGIC
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-map-chain"
+    const path = `{dir}/trace.bin`
+    try fs.create_dir(dir)
+    try fs.write_text(path, "magic and then the body")
+    print(((try fs.map(path, at: 0, len: 5)).text() ?? "").upper())
+    try fs.remove_all(dir)
+}

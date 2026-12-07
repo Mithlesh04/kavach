@@ -1,0 +1,23 @@
+schema = 1
+item = "std.text.find_ints"
+category = "edges"
+about = "{says}"
+spec = "14.9"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.text
+
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["empty",        'text.find_ints("")',            "[]",      "Empty text holds no numbers."],
+  ["no-digits",    'text.find_ints("chai")',        "[]",      "Text without digits holds no numbers."],
+  ["signs",        'text.find_ints("a-1 -2")',      "[1, -2]", "A minus after a letter is no sign; after a space it is."],
+  ["dot",          'text.find_ints("1.5")',         "[1, 5]",  "A dot ends a number, so a fraction gives two."],
+  ["other-digits", 'text.find_ints("٣ and 3")',     "[3]",     "Only 0 to 9 are digits."],
+]

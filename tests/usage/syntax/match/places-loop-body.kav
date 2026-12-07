@@ -1,0 +1,22 @@
+// Item: match
+// Category: places
+// About: Inside a loop, a match's value is passed straight to push.
+// Spec: 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, let, list.push, list.join
+// expect output: cold, mild, cold, hot
+
+fn main() {
+    const temperatures = [3, 18, -2, 35]
+    let labels: [String] = []
+    for t in temperatures {
+        labels.push(match t {
+            _ if t < 10 => "cold"
+            10..=29 => "mild"
+            _ => "hot"
+        })
+    }
+    print(labels.join(", "))
+}

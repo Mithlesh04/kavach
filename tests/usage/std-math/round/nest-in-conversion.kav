@@ -1,0 +1,19 @@
+// Item: std.math.round
+// Category: nest
+// About: round inside Int(...) gives the nearest whole number as an Int.
+// Spec: 14.5, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int
+// expect output: -3
+
+use std.math
+
+fn nearest(value: Float) -> Int {
+    Int(math.round(value))
+}
+
+fn main() {
+    print(nearest(-2.5))
+}

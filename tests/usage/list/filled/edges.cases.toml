@@ -1,0 +1,23 @@
+schema = 1
+item = "list.filled"
+category = "edges"
+about = "List<{type}, len: {n}>.filled({value}) is {shown}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    print(List<{type}, len: {n}>.filled({value}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "type", "n", "value", "shown"]
+rows = [
+  ["len-0",          "Int",       "0",   "7",              "[]"],
+  ["len-1",          "Int",       "1",   "7",              "[7]"],
+  ["unicode-text",   "String",    "2",   "\"नमस्ते\"",     "[\"नमस्ते\", \"नमस्ते\"]"],
+  ["empty-lists",    "[Int]",     "2",   "[]",             "[[], []]"],
+  ["none",           "Int?",      "2",   "none",           "[none, none]"],
+  ["largest-uint8",  "UInt8",     "2",   "255",            "[255, 255]"],
+  ["tuples",         "(Int, Bool)", "1", "(0, true)",      "[(0, true)]"],
+]

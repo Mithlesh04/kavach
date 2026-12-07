@@ -1,0 +1,21 @@
+// Item: std.time.parse_date
+// Category: mix
+// About: A date read from text fills a field of the program's own record.
+// Spec: 14.4, 2.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record
+// expect output: Booking(guest: "Asha", arrives: Date(year: 2026, month: 12, day: 24))
+
+use std.time
+
+type Booking {
+    guest: String
+    arrives: time.Date
+}
+
+fn main() ! Error {
+    const booking = Booking(guest: "Asha", arrives: try time.parse_date("2026-12-24"))
+    print(booking)
+}

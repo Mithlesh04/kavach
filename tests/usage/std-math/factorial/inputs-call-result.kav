@@ -1,0 +1,18 @@
+// Item: std.math.factorial
+// Category: inputs
+// About: factorial takes the result of a call.
+// Spec: 14.5, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 24
+
+use std.math
+
+fn guests(names: [String]) -> Int {
+    names.len()
+}
+
+fn main() {
+    print(math.factorial(guests(["asha", "ravi", "meera", "john"])))
+}

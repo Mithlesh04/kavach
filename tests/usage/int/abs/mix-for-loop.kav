@@ -1,0 +1,21 @@
+// Item: int.abs
+// Category: mix
+// About: abs inside a for loop adds up how far a robot moved, whichever way each step went.
+// Spec: 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 10
+
+fn distance(steps: [Int]) -> Int {
+    let total = 0
+    for step in steps {
+        total += step.abs()
+    }
+    total
+}
+
+fn main() {
+    print(distance([3, -4, 2, -1]))
+}

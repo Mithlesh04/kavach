@@ -1,0 +1,56 @@
+schema = 1
+item = "sender.put"
+category = "stages"
+about = "{load.senders} {kind.name} tasks put into one channel of capacity {cap}, and the taker counts and sums the same in run and build, at every core count."
+spec = "9.4, 9.7, 9.8"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, receiver.take, if-let, task.wait, list.push, for"
+strength = "full"
+check = ["same-every-core-count", "same-every-repeat", "ends-in-time"]
+template = '''
+fn send_range(send: Sender<Int>, start: Int, count: Int) -> Int {
+    for i in start..start + count {
+        send.put(i)
+    }
+    count
+}
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: {cap})
+    let senders: [Task<Int>] = []
+    for k in 0..{load.senders} {
+        senders.push(spawn{kind.word} send_range(send, k * 100, {load.count}))
+    }
+    let sum = 0
+    for _ in 0..{load.total} {
+        if let Taken.Item(value) = receive.take() {
+            sum += value
+        }
+    }
+    let sent = 0
+    for task in senders {
+        const count = task.wait() catch 0
+        sent += count
+    }
+    print(`{{sent}} {{sum}}`)
+}
+'''
+expect_output = ["{load.total} {load.sum}"]
+
+[axes]
+kind = [
+  { name = "plain", word = "" },
+  { name = "thread", word = " thread" },
+  { name = "cores", word = " cores" },
+]
+cap = ["1", "4"]
+load = [
+  { name = "one-value", senders = "1", count = "1", total = "1", sum = "0" },
+  { name = "three-by-fifty", senders = "3", count = "50", total = "150", sum = "18675" },
+  { name = "eight-by-hundred", senders = "8", count = "100", total = "800", sum = "319600" },
+]
+
+[run]
+cores = [1, 2, "all"]
+repeat = 5

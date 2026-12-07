@@ -1,0 +1,24 @@
+schema = 1
+item = "decimal.max"
+category = "edges"
+about = "The larger of {left} and {right} is {shown}."
+spec = "14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn larger(left: Decimal, right: Decimal) -> Decimal {
+    left.max(right)
+}
+
+fn main() {
+    print(larger({left}, {right}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "left", "right", "shown"]
+rows = [
+  ["negatives",           "-0.01",   "-0.001",   "-0.001"],
+  ["tiny-and-zero",       "0.000000000000000000000000000001", "0", "0.000000000000000000000000000001"],
+  ["past-38-digits",      "123456789012345678901234567890123456789", "-1", "123456789012345678901234567890123456789"],
+  ["equal",               "-3.25",   "-3.25",    "-3.25"],
+]

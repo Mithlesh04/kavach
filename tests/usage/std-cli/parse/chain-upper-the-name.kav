@@ -1,0 +1,20 @@
+// Item: std.cli.parse
+// Category: chain
+// About: A field of the parsed record feeds the next call in one chain.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper
+// args: --name asha
+// expect output: ASHA
+
+use std.cli
+
+type Args {
+    name: String = "guest"
+}
+
+fn main() ! Error {
+    print((try cli.parse<Args>()).name.upper())
+}

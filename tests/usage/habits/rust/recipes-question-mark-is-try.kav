@@ -1,0 +1,36 @@
+// Item: habits.rust
+// Category: recipes
+// About: Rust's `Result<i64, QtyError>` and `?` in Kavach: the error type goes after `!`, and `try` passes the error on.
+// Spec: 5.1, 5.2, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, try, catch, union, for
+// expect output: 60
+// expect output: refused: TooMany(qty: 12)
+// expect output: 0
+
+type QtyError = NotANumber(text: String) | TooMany(qty: Int)
+
+fn read_qty(text: String) -> Int ! QtyError {
+    const qty = Int(text) catch _ => fail QtyError.NotANumber(text: text)
+    if qty > 10 {
+        fail QtyError.TooMany(qty: qty)
+    }
+    qty
+}
+
+fn order_total(qty_text: String, price: Int) -> Int ! QtyError {
+    const qty = try read_qty(qty_text)
+    qty * price
+}
+
+fn main() {
+    for text in ["3", "12"] {
+        const total = order_total(text, 20) catch e => {
+            print(`refused: {e}`)
+            0
+        }
+        print(total)
+    }
+}

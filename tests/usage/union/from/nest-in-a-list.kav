@@ -1,0 +1,14 @@
+// Item: union.from
+// Category: nest
+// About: from results inside a list literal print as the variant or none.
+// Spec: 2.6, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [Ok, none]
+
+type Code = Ok = 200 | NotFound = 404
+
+fn main() {
+    print([Code.from(200), Code.from(1)])
+}

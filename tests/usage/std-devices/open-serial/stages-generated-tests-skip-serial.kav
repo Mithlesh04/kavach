@@ -1,0 +1,21 @@
+// Item: std.devices.open_serial
+// Category: stages
+// About: Serial has no fake yet, so kavach test makes no generated cases for a function that uses it: its ensure, which no result meets, is never tried, and the run passes.
+// Spec: 11.2, 11.5, 14.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ensure
+// Stages: test
+// expect test pass
+
+use std.devices
+
+// No count of characters is below 0: a generated case would fail here.
+// A baud of 0 fails before any port is opened, even if it ran.
+fn probe(path: String) -> Int uses Serial
+    ensure result < 0
+{
+    const _port = devices.open_serial(path, 0) catch _ => return path.len()
+    path.len()
+}

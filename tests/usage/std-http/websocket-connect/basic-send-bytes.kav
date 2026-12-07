@@ -1,0 +1,37 @@
+// Item: std.http.websocket_connect
+// Category: basic
+// About: http.websocket_connect opens a client WebSocket that sends bytes and gets them back.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.websocket, std.http.WebSocket.send_bytes, std.http.WebSocket.receive, std.net.listen
+// Needs: net
+// expect output: 3 bytes back
+
+use std.http
+use std.net
+
+fn echo(r: Request) -> Response {
+    http.websocket(r, ws => {
+        while true {
+            const message = (try ws.receive()) ?? break
+            match message {
+                WsMessage.Binary(data) => try ws.send_bytes(data),
+                WsMessage.Text(text) => try ws.send_text(text),
+            }
+        }
+    })
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, echo)
+    const ws = try http.websocket_connect(`ws://{listener.address()}/echo`)
+    try ws.send_bytes(Bytes([1, 2, 3]))
+    match (try ws.receive()) ?? WsMessage.Text(text: "nothing") {
+        WsMessage.Binary(data) => print(`{data.len()} bytes back`),
+        WsMessage.Text(text) => print(text),
+    }
+    ws.close()
+}

@@ -1,0 +1,20 @@
+// Item: named-arguments
+// Category: misuse
+// About: A default may read only the parameters before it, so a default that reads a later one is an error.
+// Spec: 3.2, 1.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn area(height: Int = 2, width: Int = height) -> Int {
+//         width * height
+//     }
+// expect compile error
+
+fn area(width: Int = height, height: Int = 2) -> Int {     // error: unknown-name
+    width * height
+}
+
+fn main() {
+    print(area())
+}

@@ -1,0 +1,21 @@
+// Item: std.term.green
+// Category: recipes
+// About: A test run marks each passed test with a green ok and counts them; the marks print as plain text when output is not a terminal.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: ok parses dates
+// expect output: ok rounds prices
+// expect output: 2 passed
+
+use std.term
+
+fn main() {
+    const passed = ["parses dates", "rounds prices"]
+    for name in passed {
+        print(term.green("ok") + " " + name)
+    }
+    print(`{passed.len()} passed`)
+}

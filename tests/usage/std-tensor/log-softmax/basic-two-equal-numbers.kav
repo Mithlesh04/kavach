@@ -1,0 +1,14 @@
+// Item: std.tensor.Tensor.log_softmax
+// Category: basic
+// About: log_softmax of two equal numbers is minus ln 2 each.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [-0.6931471805599453, -0.6931471805599453]
+
+use std.tensor
+
+fn main() {
+    print(tensor.of([0.0, 0.0]).log_softmax().items)
+}

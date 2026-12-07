@@ -1,0 +1,18 @@
+// Item: std.random.key
+// Category: chain
+// About: A new key feeds fold and then uniform; the folded key is not the key it came from.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.Key.fold, std.random.Key.uniform
+// expect output: true
+// expect output: true
+
+use std.random
+
+fn main() {
+    print(random.key(42).fold(1) != random.key(42))
+    const x = random.key(42).fold(1).uniform<Float>()
+    print(x >= 0.0 and x < 1.0)
+}

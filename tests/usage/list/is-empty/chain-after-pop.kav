@@ -1,0 +1,18 @@
+// Item: list.is_empty
+// Category: chain
+// About: is_empty ends a chain of filter and map, and turns true once pop takes the last item.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.map, list.pop
+// expect output: false
+// expect output: true
+
+fn main() {
+    let names = ["Asha", "ravi"].filter(n => n.len() > 3).map(n => n.upper())
+    print(names.is_empty())
+    const _ = names.pop()
+    const _ = names.pop()
+    print(names.is_empty())
+}

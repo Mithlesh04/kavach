@@ -1,0 +1,16 @@
+// Item: text-builder.capacity
+// Category: misuse
+// About: TextBuilder(text) takes the text to start with; room is given with TextBuilder.capacity(n).
+// Spec: 2.18, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     let b = TextBuilder.capacity(100)
+// expect compile error
+
+fn main() {
+    let b = TextBuilder(100)        // error: type-mismatch
+    b.push("x")
+    print(b.to_string())
+}

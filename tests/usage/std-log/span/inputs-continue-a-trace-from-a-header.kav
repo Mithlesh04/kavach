@@ -1,0 +1,19 @@
+// Item: std.log.span
+// Category: inputs
+// About: With from:, a span continues the trace a W3C traceparent header names; the name may be a variable.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log.trace_id
+// expect output: 4bf92f3577b34da6a3ce929d0e0e4736
+
+use std.log
+
+fn main() {
+    const header = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
+    const name = "import job"
+    log.span(name, from: header) {
+        print(log.trace_id() ?? "")
+    }
+}

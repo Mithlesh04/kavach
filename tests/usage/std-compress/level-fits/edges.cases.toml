@@ -1,0 +1,32 @@
+schema = 1
+item = "std.compress.level_fits"
+category = "edges"
+about = "Level {level} {answer} {format}: {name}."
+spec = "14.21"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.compress
+
+fn main() {
+    print(compress.level_fits(Format.{format}, {level}))
+}
+"""
+expect_output = ["{fits}"]
+columns = ["name", "format", "level", "fits", "answer"]
+rows = [
+  ["gzip-stored", "Gzip", "0", "true", "fits"],
+  ["gzip-highest", "Gzip", "9", "true", "fits"],
+  ["gzip-past-the-highest", "Gzip", "10", "false", "doesn't fit"],
+  ["deflate-below-zero", "Deflate", "-1", "false", "doesn't fit"],
+  ["zstd-zero", "Zstd", "0", "false", "doesn't fit"],
+  ["zstd-lowest", "Zstd", "1", "true", "fits"],
+  ["zstd-highest", "Zstd", "22", "true", "fits"],
+  ["zstd-past-the-highest", "Zstd", "23", "false", "doesn't fit"],
+  ["brotli-lowest", "Brotli", "0", "true", "fits"],
+  ["brotli-highest", "Brotli", "11", "true", "fits"],
+  ["brotli-past-the-highest", "Brotli", "12", "false", "doesn't fit"],
+  ["lz4-its-one-level", "Lz4", "0", "true", "fits"],
+  ["lz4-level-one", "Lz4", "1", "false", "doesn't fit"],
+  ["none-for-zstd", "Zstd", "none", "true", "fits"],
+]

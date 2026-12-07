@@ -1,0 +1,21 @@
+// Item: std.log.sample
+// Category: places
+// About: A sampler made in main is used inside a lambda that for_each calls, and counts every call.
+// Spec: 14.12, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.for_each
+// expect output: INFO Polled(round: 1)
+// expect output: INFO Polled(round: 4)
+
+use std.log
+
+type Polled: LogEvent {
+    round: Int
+}
+
+fn main() {
+    const polls = log.sample<Polled>(every: 3)
+    [1, 2, 3, 4, 5].for_each(round => polls.info(Polled(round: round)))
+}

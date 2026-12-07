@@ -1,0 +1,34 @@
+// Item: shared.weak
+// Category: recipes
+// About: A list of weak links to sessions shows which are still active: a session whose block has ended is gone.
+// Spec: 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: weak.shared, shared.get, if-let, for, record
+// expect output: active: asha
+// expect output: ended
+
+type Session {
+    user: String
+}
+
+fn open_session(user: String) -> Weak<Session> {
+    const session = Shared(Session(user: user))
+    session.weak()
+}
+
+fn describe(link: Weak<Session>) -> String {
+    if let session = link.shared() {
+        return `active: {session.get().user}`
+    }
+    "ended"
+}
+
+fn main() {
+    const kept = Shared(Session(user: "asha"))
+    const links = [kept.weak(), open_session("ravi")]
+    for link in links {
+        print(describe(link))
+    }
+}

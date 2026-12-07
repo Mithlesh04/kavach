@@ -1,0 +1,26 @@
+// Item: ptr.write_volatile
+// Category: inputs
+// About: The value given to write_volatile may be worked out from the register's own value.
+// Spec: 6.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.read_volatile, operator.bits
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "device"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 33
+
+fn main() {
+    unsafe {
+        const control: Ptr<UInt32> = alloc(1)
+        control.write_volatile(0x01)
+        control.write_volatile(control.read_volatile() | 0x20)
+        print(control.read_volatile())
+        free(control)
+    }
+}

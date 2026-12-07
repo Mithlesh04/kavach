@@ -1,0 +1,15 @@
+// Item: distinct.value
+// Category: basic
+// About: .value gives back the value a distinct type holds, as its own type.
+// Spec: 2.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 8
+
+type NetId = distinct Int
+
+fn main() {
+    const net = NetId(7)
+    print(net.value + 1)
+}

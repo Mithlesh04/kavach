@@ -1,0 +1,29 @@
+// Item: sender.close
+// Category: recipes
+// About: A worker handles jobs from a queue until it is closed, then gives back how many it did.
+// Spec: 9.4, 9.1, 9.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, try, sender.put, for
+// expect output: resize a.png
+// expect output: resize b.png
+// expect output: resize c.png
+// expect output: 3 images resized
+
+fn main() ! Error {
+    const (jobs, queue) = Channel<String>(capacity: 4)
+    const worker = spawn {
+        let done = 0
+        for file in queue {
+            print(`resize {file}`)
+            done += 1
+        }
+        done
+    }
+    for file in ["a.png", "b.png", "c.png"] {
+        jobs.put(file)
+    }
+    jobs.close()
+    print(`{try worker.wait()} images resized`)
+}

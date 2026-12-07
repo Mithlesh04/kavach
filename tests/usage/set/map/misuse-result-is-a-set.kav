@@ -1,0 +1,18 @@
+// Item: set.map
+// Category: misuse
+// About: A set's map gives a set, not a list: to_list makes the list.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const words = Set.of("tea", "milk")
+//     const sizes: [Int] = words.map(w => w.len()).to_list()
+//     print(sizes)
+// expect compile error
+
+fn main() {
+    const words = Set.of("tea", "milk")
+    const sizes: [Int] = words.map(w => w.len())     // error: type-mismatch
+    print(sizes)
+}

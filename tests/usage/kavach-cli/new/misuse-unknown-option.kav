@@ -1,0 +1,15 @@
+// Item: kavach-cli.new
+// Category: misuse
+// About: kavach new takes a name and no --template; an option it doesn't take prints its usage with exit code 2.
+// Spec: 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach new my-app --template web
+// Fix:
+//     kavach new my-app
+// expect exit: 2
+
+fn main() {
+    print("not this one")
+}

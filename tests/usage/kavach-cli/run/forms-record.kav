@@ -1,0 +1,21 @@
+// Item: kavach-cli.run
+// Category: forms
+// About: kavach run --record runs the program as usual while it writes the journal.
+// Spec: 10.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.now_ms
+// Needs: clock
+// Command: kavach run --record run.journal
+// File: kavach.toml
+//     [package]
+//     name = "dice"
+//     version = "0.1.0"
+// expect output: clock read: true
+
+use std.time
+
+fn main() {
+    print(`clock read: {time.now_ms() > 0}`)
+}

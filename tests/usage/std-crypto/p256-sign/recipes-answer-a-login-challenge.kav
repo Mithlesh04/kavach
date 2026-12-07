@@ -1,0 +1,24 @@
+// Item: std.crypto.p256_sign
+// Category: recipes
+// About: A client proves it holds its key by signing the server's challenge, as WebAuthn does; an old challenge doesn't pass.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.p256_secret, std.crypto.p256_public, std.crypto.p256_verify
+// expect output: challenge 91: signed in
+// expect output: challenge 90: refused
+
+use std.crypto
+
+fn check(public: Bytes, challenge: String, answer: Bytes) -> String {
+    if crypto.p256_verify(public, challenge.bytes(), answer) { "signed in" } else { "refused" }
+}
+
+fn main() ! CryptoError {
+    const device = crypto.p256_secret()
+    const public = try crypto.p256_public(device)
+    const answer = try crypto.p256_sign(device, "challenge 91".bytes())
+    print(`challenge 91: {check(public, "challenge 91", answer)}`)
+    print(`challenge 90: {check(public, "challenge 90", answer)}`)
+}

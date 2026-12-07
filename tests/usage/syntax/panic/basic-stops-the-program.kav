@@ -1,0 +1,23 @@
+// Item: panic
+// Category: basic
+// About: panic stops the program with its message and exit code 101, and nothing after it runs.
+// Spec: 5.6, 5.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: checking stock
+// expect panic: stock can't be negative
+// expect exit: 101
+
+fn check(stock: Int) {
+    if stock < 0 {
+        panic("stock can't be negative")
+    }
+    print("stock is fine")
+}
+
+fn main() {
+    print("checking stock")
+    check(-1)
+    print("done")
+}

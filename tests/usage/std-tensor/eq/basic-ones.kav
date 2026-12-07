@@ -1,0 +1,14 @@
+// Item: std.tensor.Tensor.eq
+// Category: basic
+// About: eq compares item by item and gives a mask.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [true, false, true]
+
+use std.tensor
+
+fn main() {
+    print(tensor.of([1, 2, 1]).eq(1).items)
+}

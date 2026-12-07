@@ -1,0 +1,36 @@
+// Item: std.clipboard.write_text
+// Category: stages
+// About: A test that reaches C runs in native code, which has no Clipboard fake yet: a test that uses the clipboard is listed as not run there, and doesn't fail kavach test.
+// Spec: 11.2, 11.8, 14.17
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, extern
+// Stages: test
+// File: kavach.toml
+//     [package]
+//     name = "usage-clipboard-native"
+//     version = "0.1.0"
+//     unsafe = true
+// expect test pass
+
+use std.clipboard
+
+extern c "m" {
+    fn erf(x: Float) -> Float
+}
+
+fn error_function(x: Float) -> Float {
+    unsafe { erf(x) }
+}
+
+// The interpreter stops at the C call; native code doesn't run the test,
+// as it has no Clipboard fake. Run, the branch is skipped, so the clipboard
+// is never touched, and the assert fails.
+test "a C call and the clipboard" uses Clipboard {
+    const zero = error_function(0.0)
+    if zero > 1.0 {
+        try clipboard.write_text("never copied")
+    }
+    assert zero == 1.0
+}

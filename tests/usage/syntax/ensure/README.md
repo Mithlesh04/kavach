@@ -1,0 +1,22 @@
+# ensure
+
+`ensure condition` says what a function promises; `result` is its return value, and parameters are their values from before the call (an `inout` one its new value). It is checked only when the function succeeds. A false one is a panic: `contract failed: ensure …`. Spec [7.2](../../../../docs/spec/07-contracts.md#72-ensure-what-the-function-promises), [7.4](../../../../docs/spec/07-contracts.md#74-how-contracts-are-checked), [7.5](../../../../docs/spec/07-contracts.md#75-contracts-must-be-pure).
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-holds](basic-holds.kav) | basic | positive | an ensure that holds |
+| [forms.cases.toml](forms.cases.toml) | forms | positive, 4 rows | one line, two lines, `and`, after a require |
+| [forms-an-inout-parameter-after-the-call](forms-an-inout-parameter-after-the-call.kav) | forms | positive | ensure sees an `inout` parameter's new value |
+| [places-on-a-method](places-on-a-method.kav) | places | failure | a method's ensure compares result with `self` |
+| [places-on-a-generic-function](places-on-a-generic-function.kav) | places | positive | a lambda in an ensure reads `result` |
+| [mix-inout-in-a-loop](mix-inout-in-a-loop.kav) | mix | failure | checked after each call of a loop |
+| [misuse-calls-a-function-that-prints](misuse-calls-a-function-that-prints.kav) | misuse | negative | an ensure that uses a capability |
+| [edges-a-bool-result](edges-a-bool-result.kav) | edges | positive | a Bool `result` |
+| [recipes-discount-never-raises-a-price](recipes-discount-never-raises-a-price.kav) | recipes | positive | a discount promises a price from zero to the old price |
+| [ensure-failure-panics](../../../conformance/07-contracts/ensure-failure-panics.kav) | fails | conformance | a false ensure panics with its text |
+| [ensure-sees-values-before-the-call](../../../conformance/07-contracts/ensure-sees-values-before-the-call.kav) | forms | conformance | parameters hold their values from before the call |
+| [ensure-skipped-on-error](../../../conformance/07-contracts/ensure-skipped-on-error.kav) | mix | conformance | not checked when the function fails |
+| [a-result-that-always-breaks-an-ensure](../../../conformance/07-contracts/a-result-that-always-breaks-an-ensure.kav) | misuse | conformance | a known result breaks it |
+| [a-contract-cannot-read-a-name-of-the-body](../../../conformance/07-contracts/a-contract-cannot-read-a-name-of-the-body.kav) | misuse | conformance | an ensure reads a name of the body |
+| [stages-test-finds-a-zero-price](stages-test-finds-a-zero-price.kav) | stages | positive; failure under test | holds for main's price; `kavach test` finds the price 0 |
+| n/a | layout | | made by the tool from other cases |

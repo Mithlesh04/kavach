@@ -1,0 +1,18 @@
+// Item: std.time.utc
+// Category: places
+// About: time.utc can make a module constant, as it needs no capability and can't fail.
+// Spec: 14.4, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1970-01-01T00:00:00
+// expect output: Thursday
+
+use std.time
+
+const epoch = time.utc(0)
+
+fn main() {
+    print(epoch.iso())
+    print(epoch.date.weekday())
+}

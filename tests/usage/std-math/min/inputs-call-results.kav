@@ -1,0 +1,22 @@
+// Item: std.math.min
+// Category: inputs
+// About: math.min takes the results of two calls.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 40
+
+use std.math
+
+fn by_road(km: Int) -> Int {
+    km * 2
+}
+
+fn by_rail(km: Int) -> Int {
+    km + 15
+}
+
+fn main() {
+    print(math.min(by_road(20), by_rail(30)))
+}

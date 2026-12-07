@@ -1,0 +1,16 @@
+// Item: int.checked_pow
+// Category: nest
+// About: A power that doesn't fit takes a default with ??.
+// Spec: 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0
+
+fn grow(base: UInt8, times: UInt8) -> UInt8 {
+    base.checked_pow(times) ?? 0
+}
+
+fn main() {
+    print(grow(3, 6))
+}

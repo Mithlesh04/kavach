@@ -1,0 +1,25 @@
+schema = 1
+item = "list.push"
+category = "edges"
+about = "push of {value} onto {what} gives {shown}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    let items: {type} = {code}
+    items.push({value})
+    print(items)
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "value", "shown"]
+rows = [
+  ["onto-empty",       "an empty list",                  "[Int]",              "[]",          "1",             "[1]"],
+  ["inferred-type",    "an empty list with a max only",  "List<max: 2>",       "[]",          "\"chai\"",      "[\"chai\"]"],
+  ["last-room",        "a list one short of its max",    "[Int]<max: 2>",      "[1]",         "2",             "[1, 2]"],
+  ["unicode-text",     "a list of text",                 "[String]",           "[\"a\"]",     "\"नमस्ते\"",    "[\"a\", \"नमस्ते\"]"],
+  ["a-list",           "a list of lists",                "[[Int]]",            "[[1]]",       "[]",            "[[1], []]"],
+  ["none",             "a list of optionals",            "[Int?]",             "[1]",         "none",          "[1, none]"],
+  ["largest-uint8",    "a list of UInt8",                "[UInt8]",            "[]",          "255",           "[255]"],
+]

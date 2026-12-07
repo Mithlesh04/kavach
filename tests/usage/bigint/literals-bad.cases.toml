@@ -1,0 +1,21 @@
+schema = 1
+item = "bigint"
+category = "literals"
+about = "{code} is not a whole number, so it is not a valid BigInt: a compile error."
+spec = "2.1, 1.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const total: BigInt = {code}       // error: type-mismatch
+    print(total)
+}
+'''
+expect_compile_error = true
+columns = ["case", "code"]
+rows = [
+  ["fraction",        "2.5"],
+  ["text-fraction",   "BigInt(\"12.5\")"],
+  ["text-empty",      "BigInt(\"\")"],
+  ["infinity",        "infinity"],
+]

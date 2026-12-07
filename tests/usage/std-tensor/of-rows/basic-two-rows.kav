@@ -1,0 +1,17 @@
+// Item: std.tensor.of_rows
+// Category: basic
+// About: tensor.of_rows makes a matrix; its items are kept row by row.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [2, 3]
+// expect output: [1, 2, 3, 4, 5, 6]
+
+use std.tensor
+
+fn main() {
+    const m = tensor.of_rows([[1, 2, 3], [4, 5, 6]])
+    print(m.shape)
+    print(m.items)
+}

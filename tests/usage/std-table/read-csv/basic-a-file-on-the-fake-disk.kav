@@ -1,0 +1,26 @@
+// Item: std.table.read_csv
+// Category: basic
+// About: read_csv reads a CSV file's rows into a table, on the fake disk of a test.
+// Spec: 14.34, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text
+// Needs: files
+// expect test pass
+
+use std.fs
+use std.table
+
+type Sale {
+    region: String
+    amount: Float
+}
+
+test "a CSV file reads into a table" uses Fs with Fs = fake {
+    try fs.write_text("sales.csv", `region,amount\nnorth,120.0\nsouth,80.0\n`)
+    const sales = try table.read_csv<Sale>("sales.csv")
+    assert sales.len() == 2
+    assert sales[1].region == "south"
+    assert sales["amount"] == [120.0, 80.0]
+}

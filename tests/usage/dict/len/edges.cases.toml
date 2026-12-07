@@ -1,0 +1,24 @@
+schema = 1
+item = "dict.len"
+category = "edges"
+about = "len of {what} is {len}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const table: {type} = {code}
+    print(table.len())
+}}
+'''
+expect_output = ["{len}"]
+columns = ["id", "what", "type", "code", "len"]
+rows = [
+  ["empty",            "an empty dict",                 "Dict<String, Int>",          '{:}',                              "0"],
+  ["one",              "a dict of one key",             "Dict<String, Int>",          '{"tea": 4}',                       "1"],
+  ["unicode-keys",     "Unicode keys",                  "Dict<String, Int>",          '{"नमस्ते": 1, "chai": 2}',         "2"],
+  ["nested-counts-top", "a dict of dicts",              "Dict<String, Dict<String, Int>>", '{"north": {"jan": 1, "feb": 2}}', "1"],
+  ["zero-keys-are-one", "the keys 0.0 and -0.0",        "Dict<Float, String>",        '{0.0: "zero", [-0.0]: "zero"}',      "1"],
+  ["none-values-count", "keys whose values are none",   "Dict<String, Int?>",         '{"tea": none, "milk": none}',      "2"],
+  ["full-limited",     "a full limited dict",           "Dict<String, Int, max: 1>",  '{"tea": 4}',                       "1"],
+]

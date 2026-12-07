@@ -1,0 +1,21 @@
+// Item: union.name
+// Category: recipes
+// About: Write a log line with an order's status in lower case.
+// Spec: 2.6, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lower
+// expect output: order=7 status=paid
+// expect output: order=8 status=refunded
+
+type Status = Pending | Paid | Refunded
+
+fn log_line(order_id: Int, status: Status) -> String {
+    `order={order_id} status={status.name().lower()}`
+}
+
+fn main() {
+    print(log_line(7, Status.Paid))
+    print(log_line(8, Status.Refunded))
+}

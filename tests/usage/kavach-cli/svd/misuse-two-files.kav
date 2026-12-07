@@ -1,0 +1,36 @@
+// Item: kavach-cli.svd
+// Category: misuse
+// About: kavach svd reads one SVD file; a second file is an argument it doesn't take, so it prints its usage with exit code 2.
+// Spec: 10.5, 6.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach svd chip.svd chip.svd
+// Fix:
+//     kavach svd chip.svd
+// File: chip.svd
+//     <?xml version="1.0" encoding="utf-8"?>
+//     <device schemaVersion="1.3">
+//       <name>DEMO</name>
+//       <version>1.0</version>
+//       <addressUnitBits>8</addressUnitBits>
+//       <width>32</width>
+//       <size>32</size>
+//       <peripherals>
+//         <peripheral>
+//           <name>GPIOA</name>
+//           <baseAddress>0x40020000</baseAddress>
+//           <registers>
+//             <register>
+//               <name>IDR</name>
+//               <addressOffset>0x10</addressOffset>
+//             </register>
+//           </registers>
+//         </peripheral>
+//       </peripherals>
+//     </device>
+// expect exit: 2
+
+fn main() {
+    print("not this one")
+}

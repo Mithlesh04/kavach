@@ -1,0 +1,22 @@
+schema = 1
+item = "string.ends_with"
+category = "edges"
+about = "{says}"
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["case",       '"CHAI".ends_with("ai")',      "false", "Capitals are not small letters."],
+  ["longer",     '"ai".ends_with("chai")',      "false", "A part longer than the text is not at its end."],
+  ["whole",      '"chai".ends_with("chai")',    "true",  "The whole text is at its own end."],
+  ["devanagari", '"नमस्ते".ends_with("स्ते")',   "true",  "ends_with works in any script."],
+  ["newline",    '`line\n`.ends_with(`\n`)',    "true",  "A line break can end text."],
+  ["empty-text", '"".ends_with("a")',           "false", "Empty text ends with nothing that has characters."],
+]

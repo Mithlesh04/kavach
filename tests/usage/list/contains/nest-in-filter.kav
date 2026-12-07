@@ -1,0 +1,15 @@
+// Item: list.contains
+// Category: nest
+// About: contains inside a filter's lambda keeps the orders from allowed cities.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter
+// expect output: ["Pune", "Goa"]
+
+fn main() {
+    const allowed = ["Pune", "Goa"]
+    const cities = ["Pune", "Agra", "Goa"]
+    print(cities.filter(c => allowed.contains(c)))
+}

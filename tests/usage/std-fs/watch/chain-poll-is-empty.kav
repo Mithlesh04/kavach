@@ -1,0 +1,19 @@
+// Item: std.fs.watch
+// Category: chain
+// About: fs.watch, poll and is_empty follow each other in one chain.
+// Spec: 14.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.Watcher.poll, list.is_empty
+// Needs: files
+// expect output: true
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-watch-chain"
+    try fs.create_dir(dir)
+    print((try fs.watch(dir)).poll().is_empty())
+    try fs.remove_all(dir)
+}

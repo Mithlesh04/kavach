@@ -1,0 +1,24 @@
+// Item: std.term.gray
+// Category: recipes
+// About: A test summary greys out the skipped tests; they print as plain text when output is not a terminal.
+// Spec: 14.13, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if
+// expect output: login
+// expect output: export (skipped)
+
+use std.term
+
+type Outcome {
+    name: String
+    skipped: Bool
+}
+
+fn main() {
+    const outcomes = [Outcome(name: "login", skipped: false), Outcome(name: "export", skipped: true)]
+    for o in outcomes {
+        print(if o.skipped { term.gray(o.name + " (skipped)") } else { o.name })
+    }
+}

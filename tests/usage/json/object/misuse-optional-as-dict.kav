@@ -1,0 +1,16 @@
+// Item: json.object
+// Category: misuse
+// About: object() gives an optional dict, which doesn't fit a dict without a default.
+// Spec: 2.12, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const fields: {String: Json} = doc.object() ?? {:}
+// expect compile error
+
+fn main() {
+    const doc: Json = {"id": 7}
+    const fields: {String: Json} = doc.object()      // error: type-mismatch
+    print(fields)
+}

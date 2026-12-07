@@ -1,0 +1,23 @@
+schema = 1
+item = "ring.push"
+category = "inputs"
+about = "push given {what} adds {shown} as the newest item."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    let readings = Ring<Int, max: 3>([4, 8])
+    readings.push({arg})
+    print(readings)
+}}
+'''
+expect_output = ["[4, 8, {shown}]"]
+columns = ["id", "what", "arg", "shown"]
+rows = [
+  ["literal",       "a number",                      "15",                              "15"],
+  ["expression",    "arithmetic on its length",      "readings.len() * 10",             "20"],
+  ["own-newest",    "its own newest item",           "readings.last() ?? 0",            "8"],
+  ["optional-or",   "a missing item with ??",        "readings.get(7) ?? -1",           "-1"],
+  ["method-result", "the sum of its items",          "readings.to_list().sum(n => n)",  "12"],
+]

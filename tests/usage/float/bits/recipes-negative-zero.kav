@@ -1,0 +1,16 @@
+// Item: float.bits
+// Category: recipes
+// About: Negative zero equals zero, so its sign bit tells the two apart.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true false
+
+fn is_negative_zero(value: Float) -> Bool {
+    value == 0.0 and value.bits() >> 63 == 1
+}
+
+fn main() {
+    print(is_negative_zero(-0.0), is_negative_zero(0.0))
+}

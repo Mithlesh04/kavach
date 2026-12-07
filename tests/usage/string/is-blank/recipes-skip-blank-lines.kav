@@ -1,0 +1,19 @@
+// Item: string.is_blank
+// Category: recipes
+// About: Print only the lines of a note that hold some text.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lines
+// expect output: buy milk
+// expect output: call Ravi
+
+fn main() {
+    const note = `buy milk\n   \ncall Ravi`
+    for line in note.lines() {
+        if not line.is_blank() {
+            print(line)
+        }
+    }
+}

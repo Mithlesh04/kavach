@@ -1,0 +1,16 @@
+// Item: std.time.is_leap_year
+// Category: places
+// About: is_leap_year can give a module constant, worked out once before main starts.
+// Spec: 14.4, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.time
+
+const next_year_is_leap = time.is_leap_year(2028)
+
+fn main() {
+    print(next_year_is_leap)
+}

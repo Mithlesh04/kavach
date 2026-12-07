@@ -1,0 +1,14 @@
+// Item: std.tensor.stack
+// Category: basic
+// About: stack puts tensors of one shape along a new axis.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [[1, 2], [3, 4]]
+
+use std.tensor
+
+fn main() {
+    print(tensor.stack([tensor.of([1, 2]), tensor.of([3, 4])]).to_rows())
+}

@@ -1,0 +1,20 @@
+// Item: std.grpc.encode
+// Category: places
+// About: grpc.encode is used inside a test block, to pin the bytes another language's code expects.
+// Spec: 14.14, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, bytes.to_list
+// expect test pass
+
+use std.grpc
+
+type Order {
+    id: Int
+    item: String
+}
+
+test "an order is field 1 as a number and field 2 as text" {
+    assert grpc.encode(Order(id: 7, item: "pen")).to_list() == [8, 7, 18, 3, 112, 101, 110]
+}

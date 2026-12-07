@@ -1,0 +1,17 @@
+// Item: bigint.min
+// Category: inputs
+// About: min takes a function's result as its argument.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1267650600228229401496703205376
+
+fn limit() -> BigInt {
+    2 ** 100
+}
+
+fn main() {
+    const wanted: BigInt = 2 ** 120
+    print(wanted.min(limit()))
+}

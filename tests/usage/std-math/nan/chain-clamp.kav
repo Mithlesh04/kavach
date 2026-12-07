@@ -1,0 +1,15 @@
+// Item: std.math.nan
+// Category: chain
+// About: NaN feeds clamp, which gives NaN back, and is_nan says so.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.clamp, float.is_nan
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(math.nan.clamp(0.0, 1.0).is_nan())
+}

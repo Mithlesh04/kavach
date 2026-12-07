@@ -1,0 +1,17 @@
+// Item: std.fs.read_text
+// Category: misuse
+// About: read_text can fail, so its result must be taken with try, catch or match.
+// Spec: 14.3, 5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const text = fs.read_text("usage-fs-read-text-misuse.txt") catch e => ""
+// expect compile error
+
+use std.fs
+
+fn main() {
+    const text = fs.read_text("usage-fs-read-text-misuse.txt")      // error: can-fail
+    print(text)
+}

@@ -1,0 +1,20 @@
+// Item: std.random.pick
+// Category: recipes
+// About: A chat bot greets a user with one of several greetings, with a default for an empty list.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.ends_with
+// expect output: true
+
+use std.random
+
+fn greet(name: String) -> String uses Random {
+    const greetings = ["Hello", "Namaste", "Welcome"]
+    `{random.pick(greetings) ?? "Hello"}, {name}!`
+}
+
+fn main() {
+    print(greet("Asha").ends_with(", Asha!"))
+}

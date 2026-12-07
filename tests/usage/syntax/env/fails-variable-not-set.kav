@@ -1,0 +1,14 @@
+// Item: env
+// Category: fails
+// About: env fails when the variable is not set; passed on with try, the error ends main with exit code 1.
+// Spec: 10.13, 5.5, 5.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: reveal, try
+// expect exit: 1
+
+fn main() ! Error uses Env, Console {
+    const key = reveal(try env("USAGE_NEVER_SET_KEY"))
+    print(key)
+}

@@ -1,0 +1,27 @@
+schema = 1
+item = "std.math.erf"
+category = "edges"
+about = "erf of the {type} {value} is near {near}: it stays from -1 to 1."
+spec = "14.5, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn spread(value: {type}) {
+    print(math.erf(value).near({near}))
+}
+
+fn main() {
+    spread({value})
+}
+'''
+expect_output = ["true"]
+columns = ["case", "type", "value", "near"]
+rows = [
+  ["far-positive",   "Float",    "10.0",   "1.0"],
+  ["far-negative",   "Float",    "-10.0",  "-1.0"],
+  ["one",            "Float",    "1.0",    "0.8427007929497149"],
+  ["Float32-zero",   "Float32",  "0.0",    "0.0"],
+  ["Float32-far",    "Float32",  "6.0",    "1.0"],
+]

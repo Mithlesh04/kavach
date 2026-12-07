@@ -1,0 +1,25 @@
+schema = 1
+item = "int.neg"
+category = "edges"
+about = "{value}.neg() on {type} is {shown}."
+spec = "2.16, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn flip(value: {type}) -> {type} {
+    value.neg()
+}
+
+fn main() {
+    print(flip({value}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "shown"]
+rows = [
+  ["Int8-largest",          "Int8",           "127",                   "-127"],
+  ["Int8-one-above-smallest", "Int8",         "-127",                  "127"],
+  ["Int-zero",              "Int",            "0",                     "0"],
+  ["Int-largest",           "Int",            "9223372036854775807",   "-9223372036854775807"],
+  ["bits-12-largest",       "Int<bits: 12>",  "2047",                  "-2047"],
+]

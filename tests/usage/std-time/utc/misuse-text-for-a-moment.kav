@@ -1,0 +1,16 @@
+// Item: std.time.utc
+// Category: misuse
+// About: time.utc takes a moment in milliseconds; text is read with parse_moment first.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(time.utc(1_793_783_130_000).iso())
+// expect compile error
+
+use std.time
+
+fn main() {
+    print(time.utc("2026-11-04T09:05:30Z").iso())     // error: type-mismatch
+}

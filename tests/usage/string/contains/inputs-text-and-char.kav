@@ -1,0 +1,21 @@
+// Item: string.contains
+// Category: inputs
+// About: contains takes text from a variable and a Char from a loop.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+// expect output: 3
+
+fn main() {
+    const word = "chai"
+    print("masala chai".contains(word))
+    let vowels = 0
+    for c in "masala".chars() {
+        if "aeiou".contains(c) {
+            vowels += 1
+        }
+    }
+    print(vowels)
+}

@@ -1,0 +1,17 @@
+// Item: std.net.connect_quic
+// Category: misuse
+// About: net.connect_quic always offers protocols, so the list is not optional.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const conn = try net.connect_quic("127.0.0.1:4433", ["h3"])
+// expect compile error
+
+use std.net
+
+fn main() ! Error {
+    const conn = try net.connect_quic("127.0.0.1:4433")       // error: arguments
+    conn.close()
+}

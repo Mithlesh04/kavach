@@ -1,0 +1,28 @@
+// Item: extern c
+// Category: forms
+// About: extern c "m" declares a function of C's math library, which is always there, with a Float as C's double.
+// Spec: 10.7, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, fn
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "shapes"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 4.0
+
+extern c "m" {
+    fn sqrt(x: Float) -> Float
+}
+
+fn side_of_square(area: Float) -> Float {
+    unsafe { sqrt(area) }
+}
+
+fn main() {
+    print(side_of_square(16.0))
+}

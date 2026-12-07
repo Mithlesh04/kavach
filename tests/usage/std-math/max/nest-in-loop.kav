@@ -1,0 +1,20 @@
+// Item: std.math.max
+// Category: nest
+// About: math.max inside a loop keeps the highest reading seen.
+// Spec: 14.5, 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 31
+
+use std.math
+
+fn main() {
+    const readings = [12, 31, -4, 30]
+    let highest = readings[0]
+    for r in readings {
+        highest = math.max(highest, r)
+    }
+    print(highest)
+}

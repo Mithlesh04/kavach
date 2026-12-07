@@ -1,0 +1,20 @@
+// Item: std.compress.encode
+// Category: types
+// About: The level is an Int?, so a variable of that type may be passed, none meaning the format's usual level.
+// Spec: 14.21, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.decode
+// expect output: true true
+
+use std.compress
+
+fn main() ! CompressError {
+    const data = "abc".repeat(100).bytes()
+    const usual: Int? = none
+    const best: Int? = 11
+    const a = compress.encode(data, Format.Brotli, level: usual)
+    const b = compress.encode(data, Format.Brotli, level: best)
+    print(`{try compress.decode(a, Format.Brotli) == data} {try compress.decode(b, Format.Brotli) == data}`)
+}

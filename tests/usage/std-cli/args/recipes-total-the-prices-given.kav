@@ -1,0 +1,21 @@
+// Item: std.cli.args
+// Category: recipes
+// About: A small tool adds up the prices given as its arguments, counting one that isn't a number as 0.
+// Spec: 14.6, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, int, catch
+// args: 120 80 tea 45
+// expect output: total 245
+
+use std.cli
+
+fn main() {
+    let total = 0
+    for text in cli.args() {
+        const price = Int(text) catch _ => 0
+        total += price
+    }
+    print(`total {total}`)
+}

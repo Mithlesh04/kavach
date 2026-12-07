@@ -1,0 +1,27 @@
+schema = 1
+item = "std.math.gcd"
+category = "edges"
+about = "gcd({a}, {b}) is {shown}."
+spec = "14.5"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn common(a: Int, b: Int) {
+    print(math.gcd(a, b))
+}
+
+fn main() {
+    common({a}, {b})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "a", "b", "shown"]
+rows = [
+  ["primes",            "7",                    "13",                   "1"],
+  ["one-divides-other", "9",                    "27",                   "9"],
+  ["same",              "42",                   "42",                   "42"],
+  ["largest-and-one",   "9223372036854775807",  "1",                    "1"],
+  ["largest-twice",     "9223372036854775807",  "9223372036854775807",  "9223372036854775807"],
+]

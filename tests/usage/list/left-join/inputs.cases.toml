@@ -1,0 +1,32 @@
+schema = 1
+item = "list.left_join"
+category = "inputs"
+about = "left_join with {what} as the other list gives {shown}."
+spec = "14.2, 2.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+type User {{
+    id: Int
+    name: String
+}}
+
+type Order {{
+    user_id: Int
+    total: Float
+}}
+
+fn main() {{
+    const users = [User(id: 1, name: "asha"), User(id: 2, name: "ravi")]
+    const orders = [Order(user_id: 2, total: 5.0), Order(user_id: 1, total: 2.5), Order(user_id: 3, total: 7.0)]
+    print(orders.left_join({other}, .user_id, .id, (o, u) => (u?.name ?? "none", o.total)))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "other", "shown"]
+rows = [
+  ["variable",       "a variable",                 "users",                                    "[(\"ravi\", 5.0), (\"asha\", 2.5), (\"none\", 7.0)]"],
+  ["slice-first",    "a slice of its first item",  "users[:1]",                                "[(\"none\", 5.0), (\"asha\", 2.5), (\"none\", 7.0)]"],
+  ["slice-rest",     "a slice of the rest",        "users[1:]",                                "[(\"ravi\", 5.0), (\"none\", 2.5), (\"none\", 7.0)]"],
+  ["joined",         "a list joined with `+`",     "users + [User(id: 3, name: \"mei\")]",     "[(\"ravi\", 5.0), (\"asha\", 2.5), (\"mei\", 7.0)]"],
+]

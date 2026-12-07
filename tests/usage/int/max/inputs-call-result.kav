@@ -1,0 +1,17 @@
+// Item: int.max
+// Category: inputs
+// About: The argument of max is a function's result.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 99
+
+fn floor_price() -> Int {
+    99
+}
+
+fn main() {
+    const offer = 80
+    print(offer.max(floor_price()))
+}

@@ -1,0 +1,18 @@
+// Item: on
+// Category: basic
+// About: An on cores loop adds whole numbers into a let and gives the same total as one core.
+// Spec: 4.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 480
+
+fn main() {
+    const prices = [120, 45, 300, 15]
+    let total = 0
+    on cores for i in 0..prices.len() {
+        total += prices[i]
+    }
+    print(total)
+}

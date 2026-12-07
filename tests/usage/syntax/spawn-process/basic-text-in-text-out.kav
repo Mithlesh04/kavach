@@ -1,0 +1,19 @@
+// Item: spawn process
+// Category: basic
+// About: spawn process runs a call in a process of its own, and wait gives its value back.
+// Spec: 9.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: task.wait
+// Needs: process
+// expect output: ready!
+
+fn shout(text: String) -> String {
+    `{text}!`
+}
+
+fn main() ! Error {
+    const job = spawn process shout("ready")
+    print(try job.wait())
+}

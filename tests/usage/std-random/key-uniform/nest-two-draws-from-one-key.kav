@@ -1,0 +1,15 @@
+// Item: std.random.Key.uniform
+// Category: nest
+// About: Two draws from one key start at the same place, so they are equal.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.random
+
+fn main() {
+    const k = random.key(1)
+    print(k.uniform<Float>() == k.uniform<Float>())
+}

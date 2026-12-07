@@ -1,0 +1,15 @@
+// Item: std.log.histogram
+// Category: basic
+// About: log.histogram records how the values of a name spread, such as each request's time in milliseconds.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: timed
+
+use std.log
+
+fn main() {
+    log.histogram("checkout_ms", 42.0)
+    print("timed")
+}

@@ -1,0 +1,21 @@
+// Item: std.fs.watch
+// Category: basic
+// About: A watcher made on a folder nobody changes has nothing to report: poll gives an empty list.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.Watcher.poll, std.fs.Watcher.close
+// Needs: files
+// expect output: []
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-watch-basic"
+    try fs.create_dir(`{dir}/shaders`)
+    const w = try fs.watch(`{dir}/shaders`)
+    print(w.poll())
+    w.close()
+    try fs.remove_all(dir)
+}

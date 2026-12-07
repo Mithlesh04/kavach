@@ -1,0 +1,26 @@
+// Item: habits.java
+// Category: recipes
+// About: A Java class with a field, a constructor and a `deposit` method, in Kavach: a record with a default and a method that gives back a changed copy.
+// Spec: 2.4, 2.5, 6.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, with, record.methods
+// expect output: Asha has 500
+// expect output: 0
+
+type Account {
+    owner: String
+    balance: Int = 0
+
+    fn deposit(self, amount: Int) -> Account {
+        self with { balance: self.balance + amount }
+    }
+}
+
+fn main() {
+    const opened = Account(owner: "Asha")
+    const topped = opened.deposit(500)
+    print(`{topped.owner} has {topped.balance}`)
+    print(opened.balance)
+}

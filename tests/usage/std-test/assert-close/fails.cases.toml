@@ -1,0 +1,21 @@
+schema = 1
+item = "std.test.assert_close"
+category = "fails"
+about = "test.assert_close fails with NotClose for {a} and {b} ({case}), and the handler runs."
+spec = "14.7"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.test
+
+fn main() {
+    test.assert_close({a}, {b}) catch _ => print("not close")
+}
+"""
+expect_output = ["not close"]
+columns = ["case", "a", "b"]
+rows = [
+  ["nan",                 "0.0 / 0.0",  "0.0 / 0.0"],
+  ["infinity-and-largest", "1.0 / 0.0", "1.7976931348623157e308"],
+  ["opposite-infinities", "1.0 / 0.0",  "-1.0 / 0.0"],
+]

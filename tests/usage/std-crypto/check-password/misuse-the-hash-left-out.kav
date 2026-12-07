@@ -1,0 +1,16 @@
+// Item: std.crypto.check_password
+// Category: misuse
+// About: A password is checked against the stored hash, which must be given.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(crypto.check_password("tiger", crypto.hash_password("tiger")))
+// expect compile error
+
+use std.crypto
+
+fn main() {
+    print(crypto.check_password("tiger"))     // error: arguments
+}

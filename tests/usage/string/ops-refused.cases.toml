@@ -1,0 +1,23 @@
+schema = 1
+item = "string"
+category = "ops"
+about = "{says}"
+spec = "1.8, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const label = "total: "
+    print({expr})                  // error: type-mismatch
+}
+'''
+expect_compile_error = true
+columns = ["case", "expr", "says"]
+rows = [
+  ["plus-float", "label + 2.5",   "+ doesn't turn a Float into text: write String(2.5)."],
+  ["plus-bool",  "label + true",  "+ doesn't turn a Bool into text."],
+  ["plus-char",  "label + 'x'",   "+ joins a String only with a String, not a Char."],
+  ["plus-list",  'label + ["a"]', "+ doesn't join text and a list."],
+  ["less-int",   "label < 5",     "Text is compared only with text."],
+  ["equal-int",  "label == 5",    "Text is equal only to text."],
+]

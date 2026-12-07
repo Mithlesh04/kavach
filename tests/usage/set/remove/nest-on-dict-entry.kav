@@ -1,0 +1,14 @@
+// Item: set.remove
+// Category: nest
+// About: remove on a dict entry changes the set under that key, where it is.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: {"asha": Set.of("admin"), "ravi": Set.of("read")}
+
+fn main() {
+    let roles = {"asha": Set.of("admin", "read"), "ravi": Set.of("read")}
+    roles["asha"].remove("read")
+    print(roles)
+}

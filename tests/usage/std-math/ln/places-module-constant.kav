@@ -1,0 +1,21 @@
+// Item: std.math.ln
+// Category: places
+// About: ln is called in a module constant, which a function reads.
+// Spec: 14.5, 1.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, float.near
+// expect output: true
+
+use std.math
+
+const ln_two = math.ln(2.0)
+
+fn halvings(ratio: Float) -> Float {
+    math.ln(ratio) / ln_two
+}
+
+fn main() {
+    print(halvings(8.0).near(3.0))
+}

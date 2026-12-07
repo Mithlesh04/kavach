@@ -1,0 +1,23 @@
+schema = 1
+item = "std.term.yellow"
+category = "inputs"
+about = "term.yellow takes its text as {how} and gives it back unchanged when output is not a terminal."
+spec = "14.13"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.term
+
+fn main() {
+    const word = "slow"
+    print(term.yellow({arg}))
+}
+"""
+expect_output = ["{shown}"]
+columns = ["how", "arg", "shown"]
+rows = [
+  ["variable",   'word',           "slow"],
+  ["expression", 'word + "!"',     "slow!"],
+  ["method",     'word.upper()',   "SLOW"],
+  ["slice",      'word[:3]',       "slo"],
+]

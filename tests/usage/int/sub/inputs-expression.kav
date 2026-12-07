@@ -1,0 +1,14 @@
+// Item: int.sub
+// Category: inputs
+// About: sub takes an expression as its argument.
+// Spec: 2.16, 3.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 40
+
+fn main() {
+    const total = 100
+    const paid = 30
+    print(total.sub(paid * 2))
+}

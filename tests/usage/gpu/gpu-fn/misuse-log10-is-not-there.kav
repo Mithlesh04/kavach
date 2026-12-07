@@ -1,0 +1,22 @@
+// Item: gpu fn
+// Category: misuse
+// About: A `gpu fn` may call only the `math` functions 15.1 lists, and `math.log10` is not one of them.
+// Spec: 15.1, 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     gpu fn level(x: Float32) -> Float32 {
+//         math.log2(x) / math.log2(10.0)
+//     }
+// expect compile error
+
+use std.math
+
+gpu fn level(x: Float32) -> Float32 {
+    math.log10(x)                   // error: gpu
+}
+
+fn main() {
+    print(level(100.0))
+}

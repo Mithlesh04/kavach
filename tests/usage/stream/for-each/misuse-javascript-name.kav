@@ -1,0 +1,19 @@
+// Item: stream.for_each
+// Category: misuse
+// About: forEach is JavaScript's name: Kavach's is for_each.
+// Spec: 2.22, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// Fix:
+//     s.for_each(n => print(n))
+// expect compile error
+
+fn run(s: Stream<Int>) {
+    s.forEach(n => print(n))      // error: not-kavach
+}
+
+fn main() {
+    run([1, 2])
+}

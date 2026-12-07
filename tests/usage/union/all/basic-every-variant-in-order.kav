@@ -1,0 +1,14 @@
+// Item: union.all
+// Category: basic
+// About: Status.all() gives every variant of an enum in the order they are written.
+// Spec: 2.6, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [Pending, Paid, Refunded]
+
+type Status = Pending | Paid | Refunded
+
+fn main() {
+    print(Status.all())
+}

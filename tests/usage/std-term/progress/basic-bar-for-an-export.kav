@@ -1,0 +1,17 @@
+// Item: std.term.progress
+// Category: basic
+// About: A progress bar made and finished prints nothing when output is not a terminal, so only the program's own line shows.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.Progress.done
+// expect output: export finished
+
+use std.term
+
+fn main() {
+    const bar = term.progress(10)
+    bar.done()
+    print("export finished")
+}

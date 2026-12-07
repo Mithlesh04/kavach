@@ -1,0 +1,29 @@
+// Item: kavach-toml.test
+// Category: basic
+// About: [test] with cases, deep_cases and time_budget set is valid, and kavach test runs the tests under it.
+// Spec: 11.9, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, example
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [test]
+//     cases = 50
+//     deep_cases = 2_000
+//     time_budget = "500ms"
+// expect test pass
+
+fn discount(price: Int) -> Int
+    require price >= 0
+    example discount(200) == 180
+{
+    price - price / 10
+}
+
+test "a sale takes a tenth off" {
+    assert discount(1_000) == 900
+}

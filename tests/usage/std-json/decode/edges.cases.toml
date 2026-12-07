@@ -1,0 +1,32 @@
+schema = 1
+item = "std.json.decode"
+category = "edges"
+about = "decode reads {name}: {text}."
+spec = "2.12, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.json
+
+type Order {
+    id: Int
+    tags: [String] = []
+    note: String?
+}
+
+fn main() ! JsonError {
+    print(try json.decode<Order>({text}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "text", "shown"]
+rows = [
+  ['only-the-required-field',  '`\{"id": 1}`',                       'Order(id: 1, tags: [], note: none)'],
+  ['an-empty-list',            '`\{"id": 2, "tags": []}`',           'Order(id: 2, tags: [], note: none)'],
+  ['null-for-an-optional',     '`\{"id": 3, "note": null}`',         'Order(id: 3, tags: [], note: none)'],
+  ['unicode-text',             '`\{"id": 4, "note": "चाय"}`',        'Order(id: 4, tags: [], note: "चाय")'],
+  ['the-largest-int',          '`\{"id": 9223372036854775807}`',     'Order(id: 9223372036854775807, tags: [], note: none)'],
+  ['the-smallest-int',         '`\{"id": -9223372036854775808}`',    'Order(id: -9223372036854775808, tags: [], note: none)'],
+  ['keys-in-another-order',    '`\{"tags": ["x"], "id": 5}`',        'Order(id: 5, tags: ["x"], note: none)'],
+  ['white-space-around',       '`\n  \{ "id" : 6 }  \n`',            'Order(id: 6, tags: [], note: none)'],
+]

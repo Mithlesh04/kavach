@@ -1,0 +1,27 @@
+// Item: std.log.traceparent
+// Category: nest
+// About: A header taken in one span and given to later spans through from:, in place or in a helper, joins the same trace.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log.span, std.log.trace_id
+// expect output: true
+
+use std.log
+
+fn worker(header: String) -> String? {
+    log.span("worker", from: header) {
+        log.trace_id()
+    }
+}
+
+fn main() {
+    const header = log.span("producer") {
+        log.traceparent() ?? ""
+    }
+    const id = log.span("check", from: header) {
+        log.trace_id()
+    }
+    print(worker(header) == id)
+}

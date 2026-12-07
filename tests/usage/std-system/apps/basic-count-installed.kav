@@ -1,0 +1,20 @@
+// Item: std.system.apps
+// Category: basic
+// About: system.apps() lists the applications installed and needs System.critical.read; only the count's sign is printed.
+// Spec: 14.25, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len
+// Needs: machine
+// expect output: true
+
+use std.system
+
+fn installed() -> Int uses System.critical.read {
+    system.apps().len()
+}
+
+fn main() {
+    print(installed() >= 0)
+}

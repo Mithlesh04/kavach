@@ -1,0 +1,21 @@
+schema = 1
+item = "json"
+category = "declare"
+about = "A Json held as {name} prints as compact JSON text."
+spec = "2.12, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    {code}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "code", "shown"]
+rows = [
+  ["a-typed-const",    "const doc: Json = {\"id\": 7}\n    print(doc)",                   "{\"id\":7}"],
+  ["a-let",            "let doc: Json = [1]\n    doc = [1, 2]\n    print(doc)",          "[1,2]"],
+  ["a-list-of-json",   "const docs: [Json] = [1, \"a\", true]\n    print(docs)",         "[1, \"a\", true]"],
+  ["a-dict-of-json",   "const fields: {String: Json} = {\"n\": 1}\n    print(fields)",   "{\"n\": 1}"],
+  ["an-optional-null", "const maybe: Json? = Json.Null\n    print(maybe)",               "null"],
+]

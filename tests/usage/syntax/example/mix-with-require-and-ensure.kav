@@ -1,0 +1,30 @@
+// Item: example
+// Category: mix
+// About: Examples come after require and ensure; one reads a field of a call that can fail without try, one expects an error.
+// Spec: 7.6, 7.1, 7.2, 3.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require, ensure, invariant, fail, with
+// expect test pass
+
+type BankError = InsufficientFunds(needed: Int)
+
+type Account {
+    owner: String
+    balance: Int
+
+    invariant balance >= 0
+}
+
+pub fn withdraw(account: Account, amount: Int) -> Account ! BankError
+    require amount > 0
+    ensure result.balance == account.balance - amount
+    example withdraw(Account(owner: "Asha", balance: 100), 30).balance == 70
+    example withdraw(Account(owner: "Asha", balance: 10), 50) fails BankError.InsufficientFunds(needed: 40)
+{
+    if amount > account.balance {
+        fail BankError.InsufficientFunds(needed: amount - account.balance)
+    }
+    account with { balance: account.balance - amount }
+}

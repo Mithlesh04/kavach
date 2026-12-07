@@ -1,0 +1,15 @@
+// Item: std.math.is_prime
+// Category: basic
+// About: 97 is a prime number.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.math
+
+fn main() {
+    const tickets = 97
+    print(math.is_prime(tickets))
+}

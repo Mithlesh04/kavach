@@ -1,0 +1,20 @@
+// Item: std.input.is_down
+// Category: inputs
+// About: `pad.is_down` takes the button's name from a variable, and a pad made by hand holds the buttons it lists.
+// Spec: 14.26
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.input.Pad, for
+// expect output: South true
+// expect output: Start false
+// expect output: DPadUp true
+
+use std.input
+
+fn main() {
+    const pad = Pad(id: 0, name: "Test pad", buttons: ["South", "DPadUp"], left: (x: 0.0, y: 0.0), right: (x: 0.0, y: 0.0), left_trigger: 0.0, right_trigger: 0.0)
+    for button in ["South", "Start", "DPadUp"] {
+        print(`{button} {pad.is_down(button)}`)
+    }
+}

@@ -1,0 +1,19 @@
+// Item: std.math.lgamma
+// Category: inputs
+// About: lgamma takes the result of a call: ln(n!) for n from a count of items.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.ln, float.near
+// expect output: true
+
+use std.math
+
+fn plus_one(count: Int) -> Float {
+    Float(count) + 1.0
+}
+
+fn main() {
+    print(math.lgamma(plus_one(5)).near(math.ln(120.0)))
+}

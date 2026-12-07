@@ -1,0 +1,25 @@
+schema = 1
+item = "std.http.new_client"
+category = "fails"
+about = "A client's get of a URL with {why} fails with BadUrl before anything is sent."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.http.Client.get"
+template = """
+use std.http
+
+fn main() uses Net, Console {
+    const web = http.new_client()
+    match web.get("{url}") {
+        ok(r) => print(r.status),
+        err(e) => print(e),
+    }
+}
+"""
+expect_output = ["BadUrl(url: \"{url}\")"]
+columns = ["why", "url"]
+rows = [
+  ["a-gopher-url",        "gopher://localhost/"],
+  ["a-user-before-host",  "https://root@localhost/"],
+]

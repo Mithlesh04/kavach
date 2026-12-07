@@ -1,0 +1,20 @@
+// Item: float.is_infinite
+// Category: mix
+// About: An infinite limit becomes none, the whole-number form of no limit.
+// Spec: 14.2, 1.7, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: optional, infinity
+// expect output: none 12
+
+fn cap(limit: Float) -> Int? {
+    if limit.is_infinite() {
+        return none
+    }
+    Int(limit)
+}
+
+fn main() {
+    print(cap(infinity), cap(12.0))
+}

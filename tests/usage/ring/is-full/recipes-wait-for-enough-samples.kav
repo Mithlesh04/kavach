@@ -1,0 +1,24 @@
+// Item: ring.is_full
+// Category: recipes
+// About: An average is shown only once the ring holds three samples.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ring.push, ring.to_list, list.mean, for, if
+// expect output: warming up
+// expect output: warming up
+// expect output: average 8.0
+// expect output: average 10.0
+
+fn main() {
+    let samples = Ring<Int, max: 3>()
+    for reading in [7, 9, 8, 13] {
+        samples.push(reading)
+        if samples.is_full() {
+            print(`average {samples.to_list().mean(s => s) ?? 0.0}`)
+        } else {
+            print("warming up")
+        }
+    }
+}

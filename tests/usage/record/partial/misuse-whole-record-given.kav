@@ -1,0 +1,22 @@
+// Item: partial
+// Category: misuse
+// About: A whole record doesn't fit where a partial is expected; a literal does.
+// Spec: 2.24, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const changes: Changes = (name: "Asha", nick: "ash")
+// expect compile error
+
+type User {
+    name: String
+    nick?: String
+}
+
+type Changes = partial User
+
+fn main() {
+    const changes: Changes = User(name: "Asha", nick: "ash")      // error: type-mismatch
+    print(changes)
+}

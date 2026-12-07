@@ -1,0 +1,17 @@
+// Item: std.http.get_json
+// Category: misuse
+// About: http.get_json gives the type named in its brackets, so it can't be kept as another type.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const count: Int = try http.get_json<Int>("http://127.0.0.1:8080/count")
+// expect compile error
+
+use std.http
+
+fn main() ! Error {
+    const count: String = try http.get_json<Int>("http://127.0.0.1:8080/count")     // error: type-mismatch
+    print(count)
+}

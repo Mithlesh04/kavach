@@ -1,0 +1,14 @@
+// Item: list.flat_map
+// Category: recipes
+// About: Every tag of every post, each once.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.unique
+// expect output: ["kavach", "news", "release", "tips"]
+
+fn main() {
+    const posts = [["kavach", "news"], ["release"], ["news", "tips"]]
+    print(posts.flat_map(tags => tags).unique())
+}

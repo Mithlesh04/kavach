@@ -1,0 +1,26 @@
+// Item: never-runs
+// Category: forms
+// About: An else if that repeats an earlier condition of its chain can't be true, so it gets a warning.
+// Spec: 4.7, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// expect warning
+// expect output: 1 day
+// expect output: 5 days
+
+fn delivery(mode: String) -> String {
+    if mode == "fast" {
+        "1 day"
+    } else if mode == "fast" {          // warning: check
+        "2 days"
+    } else {
+        "5 days"
+    }
+}
+
+fn main() {
+    print(delivery("fast"))
+    print(delivery("post"))
+}

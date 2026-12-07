@@ -1,0 +1,24 @@
+// Item: std.http.post
+// Category: nest
+// About: The status of http.post's response is used inside a template, without a variable.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.text, std.net.listen
+// Needs: net
+// expect output: order sent: 201
+
+use std.http
+use std.net
+
+fn take(r: Request) -> Response {
+    http.text(201, "made")
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, take)
+    const url = `http://{listener.address()}/orders`
+    print(`order sent: {(try http.post(url, "tea".bytes())).status}`)
+}

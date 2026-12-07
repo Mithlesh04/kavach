@@ -1,0 +1,14 @@
+// Item: int.clamp
+// Category: chain
+// About: The clamped value is squared.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.pow
+// expect output: 100
+
+fn main() {
+    const reading = 14
+    print(reading.clamp(0, 10).pow(2))
+}

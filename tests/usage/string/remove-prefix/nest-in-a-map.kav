@@ -1,0 +1,13 @@
+// Item: string.remove_prefix
+// Category: nest
+// About: remove_prefix is called inside map's lambda.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: ["a", "b"]
+
+fn main() {
+    print(["#a", "#b"].map(t => t.remove_prefix("#")))
+}

@@ -1,0 +1,22 @@
+# char.is_whitespace
+
+`c.is_whitespace() -> Bool`: whether `c` is white space: a space, a tab, a line break, and Unicode's other spaces. Spec [14.2](../../../../docs/spec/14-standard-library/02-built-in-methods.md).
+
+Conformance: [a-char-says-what-kind-it-is](../../../conformance/14-standard-library/a-char-says-what-kind-it-is.kav).
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-space](basic-space.kav) | basic | positive | is_whitespace is true for a space. |
+| n/a | forms | | One way to write it: a method call |
+| n/a | layout | | Made by the tool from the other cases; no line break changes what it means |
+| [inputs-parameter](inputs-parameter.kav) | inputs | positive | is_whitespace takes a Char given to a function. |
+| n/a | types | | It takes a Char and gives a Bool |
+| [nest-in-a-count](nest-in-a-count.kav) | nest | positive | is_whitespace is the test inside a count. |
+| [chain-after-index](chain-after-index.kav) | chain | positive | is_whitespace is called on a character read by index. |
+| n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
+| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
+| [misuse-other-name](misuse-other-name.kav) | misuse | negative | The method is is_whitespace; is_space is not a method. |
+| n/a | fails | | It never fails: every Char gives a Bool (14.2) |
+| [recipes-squeeze-spaces](recipes-squeeze-spaces.kav) | recipes | positive | Collapse each run of white space in a line into one space, with none at the ends. |
+| n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

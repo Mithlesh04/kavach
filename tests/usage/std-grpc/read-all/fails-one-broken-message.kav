@@ -1,0 +1,26 @@
+// Item: std.grpc.read_all
+// Category: fails
+// About: When one of the messages is cut off, grpc.read_all fails with BadMessage.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.encode
+// expect output: BadMessage
+
+use std.grpc
+
+type Note {
+    text: String
+}
+
+fn main() {
+    const all = [grpc.encode(Note(text: "hi")), Bytes([10, 9, 104])]
+    match grpc.read_all<Note>(GrpcCall(method: "/notes.Notes/Add", message: all[0], messages: all)) {
+        ok(notes) => print(notes.len()),
+        err(e) => match e {
+            GrpcError.BadMessage(_) => print("BadMessage"),
+            _ => print(e),
+        },
+    }
+}

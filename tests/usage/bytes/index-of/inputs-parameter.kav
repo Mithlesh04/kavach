@@ -1,0 +1,18 @@
+// Item: bytes.index_of
+// Category: inputs
+// About: index_of takes its part from a parameter.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2
+// expect output: none
+
+fn find(data: Bytes, part: Bytes) -> Int? {
+    data.index_of(part)
+}
+
+fn main() {
+    print(find(Bytes([9, 9, 13, 10, 7]), Bytes([13, 10])))
+    print(find(Bytes([9, 9]), Bytes([13, 10])))
+}

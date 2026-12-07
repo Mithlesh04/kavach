@@ -1,0 +1,16 @@
+// Item: std.math.clamp
+// Category: recipes
+// About: Raw slider values are kept to a percentage from 0 to 100.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [0, 42, 100]
+
+use std.math
+
+fn main() {
+    const raw = [-5, 42, 130]
+    print(raw.map(v => math.clamp(v, 0, 100)))
+}

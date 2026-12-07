@@ -1,0 +1,19 @@
+schema = 1
+item = "bytes.of_list"
+category = "edges"
+about = "{says}"
+spec = "2.13"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["empty", "Bytes.of_list<UInt32>([])",                    "Bytes()",           "An empty list gives no bytes."],
+  ["int16", "Bytes.of_list<Int16>([1, -1])",                "Bytes(0100ffff)",   "Each number little-endian, in order."],
+  ["big",   "Bytes.of_list<UInt32>([1], big_endian: true)", "Bytes(00000001)",   "Big-endian applies to each number."],
+]

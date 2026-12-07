@@ -1,0 +1,20 @@
+// Item: std.text.nfkd
+// Category: recipes
+// About: Make a URL slug: split accents and compatibility characters off, keep ASCII, join the words with -.
+// Spec: 14.9, 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lower, string.chars, list.filter, list.join, string.words
+// expect output: creme-brulee-no1
+
+use std.text
+
+fn slug(title: String) -> String {
+    const plain = text.nfkd(title).lower().chars().filter(c => Int(c) < 128).join("")
+    plain.words().join("-")
+}
+
+fn main() {
+    print(slug("Crème Brûlée №1"))
+}

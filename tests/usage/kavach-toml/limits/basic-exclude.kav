@@ -1,0 +1,24 @@
+// Item: kavach-toml.limits.exclude
+// Category: basic
+// About: A file that matches exclude isn't counted, so src/main.kav runs though it is over file_lines.
+// Spec: 12.1, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [limits]
+//     file_lines = 3
+//     exclude = ["src/main.kav"]
+// expect output: 200
+
+fn total(prices: [Int]) -> Int {
+    prices.sum(p => p)
+}
+
+fn main() {
+    print(total([120, 80]))
+}

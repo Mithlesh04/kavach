@@ -1,0 +1,17 @@
+// Item: std.system.user
+// Category: basic
+// About: system.user() gives the user this program runs as, with whether it has administrator rights now; nothing of it is printed.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: machine
+// expect output: read
+
+use std.system
+
+fn main() {
+    const me: User = system.user()
+    const _admin: Bool = me.admin
+    print("read")
+}

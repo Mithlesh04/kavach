@@ -1,0 +1,19 @@
+// Item: stream.join
+// Category: misuse
+// About: join is for text and characters: a stream of Int is refused.
+// Spec: 2.22, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// Fix:
+//     print(s.map(n => String(n)).join("-"))
+// expect compile error
+
+fn run(s: Stream<Int>) {
+    print(s.join("-"))      // error: type-mismatch
+}
+
+fn main() {
+    run([1, 2])
+}

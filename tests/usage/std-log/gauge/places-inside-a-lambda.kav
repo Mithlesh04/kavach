@@ -1,0 +1,17 @@
+// Item: std.log.gauge
+// Category: places
+// About: log.gauge works inside a lambda that for_each calls.
+// Spec: 14.12, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.for_each
+// expect output: 2 readings
+
+use std.log
+
+fn main() {
+    const readings = [41.5, 43.0]
+    readings.for_each(c => log.gauge("disk_temperature_c", c))
+    print(`{readings.len()} readings`)
+}

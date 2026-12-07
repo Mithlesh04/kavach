@@ -1,0 +1,22 @@
+// Item: std.system.ports
+// Category: misuse
+// About: A public function that lists the ports in use must name System.critical.read.
+// Spec: 14.25, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn held(port: Int) -> Bool uses System.critical.read {
+//         system.ports().any(p => p.port == port)
+//     }
+// expect compile error
+
+use std.system
+
+pub fn held(port: Int) -> Bool uses System {
+    system.ports().any(p => p.port == port)         // error: capability
+}
+
+fn main() {
+    print(held(8080) or true)
+}

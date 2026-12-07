@@ -1,0 +1,15 @@
+// Item: decimal.min
+// Category: chain
+// About: The smaller rate feeds round.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: decimal.round
+// expect output: 0.07
+
+fn main() {
+    const offered: Decimal = 0.0745
+    const ceiling: Decimal = 0.08
+    print(offered.min(ceiling).round(2))
+}

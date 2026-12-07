@@ -1,0 +1,16 @@
+// Item: std.collections.zip
+// Category: places
+// About: A module constant may be made with zip, as its value uses only calls and literals.
+// Spec: 14.9, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [("S", 1), ("M", 2), ("L", 3)]
+
+use std.collections
+
+const sizes = collections.zip(["S", "M", "L"], [1, 2, 3])
+
+fn main() {
+    print(sizes)
+}

@@ -1,0 +1,19 @@
+// Item: std.collections.chunks
+// Category: recipes
+// About: An API takes at most three ids a request, so the ids are sent in batches joined with commas.
+// Spec: 14.9, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.join
+// expect output: GET /users?ids=11,12,13
+// expect output: GET /users?ids=14,15
+
+use std.collections
+
+fn main() {
+    const ids = [11, 12, 13, 14, 15]
+    for batch in collections.chunks(ids, 3) {
+        print(`GET /users?ids={batch.map(id => String(id)).join(",")}`)
+    }
+}

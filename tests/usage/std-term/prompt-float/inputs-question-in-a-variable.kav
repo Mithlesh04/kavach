@@ -1,0 +1,15 @@
+// Item: std.term.prompt_float
+// Category: inputs
+// About: term.prompt_float takes its question from a variable.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Weight in kg? 2.25
+
+use std.term
+
+fn main() {
+    const question = "Weight in kg?"
+    print(term.prompt_float(question) ?? 2.25)
+}

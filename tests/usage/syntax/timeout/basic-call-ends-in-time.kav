@@ -1,0 +1,18 @@
+// Item: timeout
+// Category: basic
+// About: .timeout on a call that ends in time gives the call's value.
+// Spec: 9.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, duration, list.sum
+// expect output: 12
+
+fn total_of(prices: [Int]) -> Int {
+    prices.sum(p => p)
+}
+
+fn main() ! Error {
+    const total = try total_of([3, 4, 5]).timeout(1.seconds)
+    print(total)
+}

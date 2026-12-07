@@ -1,0 +1,30 @@
+// Item: kavach-toml.limits.files
+// Category: basic
+// About: [limits.files] gives a file that include names, not only a .kav file, its own limit.
+// Spec: 12.1, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [limits]
+//     file_lines = 3
+//     include = ["**/*.kav", "notes/*.txt"]
+//
+//     [limits.files]
+//     "src/main.kav" = 1_000
+//     "notes/todo.txt" = 10
+// File: notes/todo.txt
+//     restock tea
+//     call the baker
+//     pay the rent
+//     sweep the shop
+//     count the till
+// expect output: 5 tasks
+
+fn main() {
+    print("5 tasks")
+}

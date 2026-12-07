@@ -1,0 +1,20 @@
+// Item: std.json.schema
+// Category: chain
+// About: The required list is taken from the schema and counted.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.get, json.len
+// expect output: 2
+
+use std.json
+
+type Point {
+    x: Int
+    y: Int
+}
+
+fn main() {
+    print(json.schema<Point>().get("required").len())
+}

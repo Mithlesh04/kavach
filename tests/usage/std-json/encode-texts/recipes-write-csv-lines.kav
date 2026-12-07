@@ -1,0 +1,27 @@
+// Item: std.json.encode_texts
+// Category: recipes
+// About: Write a list of records as CSV lines under a header, an empty cell for each none.
+// Spec: 2.12, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.map, list.join
+// expect output: sku,qty,note
+// expect output: p-1,2,gift
+// expect output: p-2,5,
+
+use std.json
+
+type Line {
+    sku: String
+    qty: Int
+    note: String?
+}
+
+fn main() {
+    const lines = [Line(sku: "p-1", qty: 2, note: "gift"), Line(sku: "p-2", qty: 5, note: none)]
+    print("sku,qty,note")
+    for line in lines {
+        print(json.encode_texts(line).map(t => t ?? "").join(","))
+    }
+}

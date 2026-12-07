@@ -1,0 +1,18 @@
+// Item: list.parallel_map
+// Category: fails
+// About: A panic in one item's task is a panic where parallel_map was called, with the message the spec gives.
+// Spec: 9.3, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: start
+// expect panic: an item of `parallel_map` panicked: division by zero
+
+fn shares(parts: [Int]) -> [Int] {
+    parts.parallel_map(p => 100 / p, max: 2)
+}
+
+fn main() {
+    print("start")
+    print(shares([4, 0, 5]))
+}

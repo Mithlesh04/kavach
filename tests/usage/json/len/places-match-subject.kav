@@ -1,0 +1,25 @@
+// Item: json.len
+// Category: places
+// About: len() of a Json is the value a match compares.
+// Spec: 2.12, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect output: empty cart
+// expect output: 1 item
+// expect output: 3 items
+
+fn describe(cart: Json) -> String {
+    match cart["items"].len() {
+        0 => "empty cart",
+        1 => "1 item",
+        _ => `{cart["items"].len()} items`,
+    }
+}
+
+fn main() {
+    print(describe({"items": []}))
+    print(describe({"items": ["pen"]}))
+    print(describe({"items": ["pen", "ink", "nib"]}))
+}

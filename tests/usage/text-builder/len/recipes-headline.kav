@@ -1,0 +1,28 @@
+// Item: text-builder.len
+// Category: recipes
+// About: Add words to a headline until the next one would pass 20 characters.
+// Spec: 2.18, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.words, text-builder.is_empty, text-builder.push, text-builder.to_string
+// expect output: Kavach ships its
+
+fn headline(words: [String], limit: Int) -> String {
+    let out = TextBuilder()
+    for w in words {
+        const extra = if out.is_empty() { w.len() } else { w.len() + 1 }
+        if out.len() + extra > limit {
+            break
+        }
+        if not out.is_empty() {
+            out.push(" ")
+        }
+        out.push(w)
+    }
+    out.to_string()
+}
+
+fn main() {
+    print(headline("Kavach ships its first release today".words(), 20))
+}

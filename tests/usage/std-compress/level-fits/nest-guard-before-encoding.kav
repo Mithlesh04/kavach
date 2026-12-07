@@ -1,0 +1,18 @@
+// Item: std.compress.level_fits
+// Category: nest
+// About: level_fits guards encode, so a level from outside never panics; another format's level falls back to none.
+// Spec: 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.encode, std.compress.decode
+// expect output: true
+
+use std.compress
+
+fn main() ! Error {
+    const asked = 20
+    const level = if compress.level_fits(Format.Gzip, asked) { asked } else { none }
+    const data = "abc".repeat(10).bytes()
+    print(try compress.decode(compress.encode(data, Format.Gzip, level: level), Format.Gzip) == data)
+}

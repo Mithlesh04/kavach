@@ -1,0 +1,14 @@
+// Item: list.filter
+// Category: chain
+// About: The names filter keeps feed map, which writes them in capitals.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, string.starts_with, string.upper
+// expect output: ["ASHA", "ANIL"]
+
+fn main() {
+    const names = ["Asha", "Ravi", "Anil"]
+    print(names.filter(n => n.starts_with("A")).map(n => n.upper()))
+}

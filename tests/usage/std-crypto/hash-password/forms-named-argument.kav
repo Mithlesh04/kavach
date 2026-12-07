@@ -1,0 +1,16 @@
+// Item: std.crypto.hash_password
+// Category: forms
+// About: The password may be passed by its name, password.
+// Spec: 14.19, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.check_password
+// expect output: true
+
+use std.crypto
+
+fn main() {
+    const stored = crypto.hash_password(password: "correct horse")
+    print(crypto.check_password("correct horse", stored))
+}

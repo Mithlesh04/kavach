@@ -1,0 +1,12 @@
+// Item: char.is_digit
+// Category: basic
+// About: is_digit is true for a digit from 0 to 9.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    print('0'.is_digit())
+}

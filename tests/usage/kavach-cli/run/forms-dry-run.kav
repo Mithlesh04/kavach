@@ -1,0 +1,20 @@
+// Item: kavach-cli.run
+// Category: forms
+// About: kavach run --dry-run runs a program that writes a file, answering the write with a simulated result.
+// Spec: 10.5, 8.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text
+// Command: kavach run --dry-run
+// File: kavach.toml
+//     [package]
+//     name = "report"
+//     version = "0.1.0"
+// expect exit: 0
+
+use std.fs
+
+fn main() ! Error {
+    try fs.write_text("out/report.txt", "total 3")
+}

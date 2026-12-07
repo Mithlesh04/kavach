@@ -1,0 +1,20 @@
+// Item: std.math.sin
+// Category: types
+// About: A generic function bound by Floating calls sin on a Float and on a Float32, each in its own type.
+// Spec: 14.5, 2.9, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics, float.near
+// expect output: 1.0 true
+
+use std.math
+
+fn wave<T: Floating>(angle: T) -> T {
+    math.sin(angle)
+}
+
+fn main() {
+    const sixth: Float32 = 0.5235988
+    print(wave(math.pi / 2.0), wave(sixth).near(0.5))
+}

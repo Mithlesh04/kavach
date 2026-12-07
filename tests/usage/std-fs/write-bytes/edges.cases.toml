@@ -1,0 +1,31 @@
+schema = 1
+item = "std.fs.write_bytes"
+category = "edges"
+about = "write_bytes writes {name} over an older, longer file."
+spec = "14.3, 2.13"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.read_bytes, bytes.len"
+needs = "files"
+template = """
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-write-bytes-edges"
+    try fs.create_dir(dir)
+    try fs.write_bytes(dir + "/edge.bin", Bytes([1, 1, 1, 1, 1, 1, 1, 1]))
+    try fs.write_bytes(dir + "/edge.bin", Bytes({items}))
+    const back = try fs.read_bytes(dir + "/edge.bin")
+    print(back.len())
+    print(back == Bytes({items}))
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["{count}", "true"]
+columns = ["name", "items", "count"]
+rows = [
+  ["no bytes",                    "[]",               "0"],
+  ["one zero byte",               "[0]",              "1"],
+  ["the largest byte",            "[255, 255]",       "2"],
+  ["bytes that are not UTF-8",    "[192, 128, 255]",  "3"],
+]

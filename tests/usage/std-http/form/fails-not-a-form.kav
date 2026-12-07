@@ -1,0 +1,44 @@
+// Item: std.http.form
+// Category: fails
+// About: A body that isn't multipart/form-data, has no boundary or is cut off fails with BadMessage.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.Form.next, std.http.FormPart.text
+// expect output: plain text: BadMessage
+// expect output: no boundary: BadMessage
+// expect output: cut off: BadMessage
+
+use std.http
+
+fn read_all(r: Request) -> Int ! HttpError {
+    const form = try http.form(r)
+    let parts = 0
+    while true {
+        const part = (try form.next()) ?? break
+        const _text = try part.text()
+        parts += 1
+    }
+    parts
+}
+
+fn tried(kind: String, body: String) -> String {
+    const r = Request(method: "POST", path: "/", headers: [Header(name: "content-type", value: kind)], body: body.bytes())
+    match read_all(r) {
+        ok(n) => `{n} parts`,
+        err(e) => match e {
+            HttpError.BadMessage(_) => "BadMessage",
+            _ => `{e}`,
+        },
+    }
+}
+
+fn main() {
+    const crlf = `\u{D}\n`
+    const whole = `--B{crlf}content-disposition: form-data; name="a"{crlf}{crlf}x{crlf}--B--{crlf}`
+    const cut = `--B{crlf}content-disposition: form-data; name="a"{crlf}{crlf}x`
+    print(`plain text: {tried("text/plain", "a=x")}`)
+    print(`no boundary: {tried("multipart/form-data", whole)}`)
+    print(`cut off: {tried("multipart/form-data; boundary=B", cut)}`)
+}

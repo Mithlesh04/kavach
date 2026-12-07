@@ -1,0 +1,17 @@
+// Item: float.is_finite
+// Category: recipes
+// About: A share is shown only when it is a finite number; dividing by zero shows n/a.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0.25 n/a
+
+fn share(part: Float, whole: Float) -> String {
+    const value = part / whole
+    if value.is_finite() { String(value) } else { "n/a" }
+}
+
+fn main() {
+    print(share(1.0, 4.0), share(1.0, 0.0))
+}

@@ -1,0 +1,15 @@
+// Item: std.tensor.random_int
+// Category: basic
+// About: tensor.random_int draws whole numbers from from up to, not including, until.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.tensor
+
+fn main() {
+    const rolls = tensor.random_int([100], 1, 7)
+    print(rolls.items.all(n => n >= 1 and n < 7))
+}

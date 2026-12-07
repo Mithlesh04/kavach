@@ -1,0 +1,28 @@
+// Item: unknown.match
+// Category: nest
+// About: A type arm takes a union out of an Unknown, and a match inside the arm reads its variants.
+// Spec: 2.23, 4.3, 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: due 40
+// expect output: paid
+// expect output: not a payment
+
+type Payment = Paid | Due(amount: Int)
+
+fn describe(u: Unknown) -> String {
+    match u {
+        p: Payment => match p {
+            Payment.Paid => "paid",
+            Payment.Due(amount) => `due {amount}`,
+        },
+        _ => "not a payment",
+    }
+}
+
+fn main() {
+    print(describe(Payment.Due(amount: 40)))
+    print(describe(Payment.Paid))
+    print(describe(40))
+}

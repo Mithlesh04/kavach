@@ -1,0 +1,19 @@
+// Item: std.log.sample
+// Category: stages
+// About: every: 0 written in the code always breaks sample's require, so it is refused while compiling; worked out while running, it panics (see the fails case).
+// Spec: 14.12, 7.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect compile error
+
+use std.log
+
+type Tick: LogEvent {
+    n: Int
+}
+
+fn main() {
+    const ticks = log.sample<Tick>(every: 0)     // error: always-fails
+    ticks.info(Tick(n: 1))
+}

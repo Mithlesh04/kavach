@@ -1,0 +1,21 @@
+schema = 1
+item = "kavach-toml.ai"
+category = "misuse"
+about = "[ai] has only the key provider, so {key} is an error; keys and models are not settings of kavach.toml."
+spec = "10.11, 8.4"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"helpdesk\"\n\n[ai]\n{key} = {value}  # error: check\n" }
+fix = { "kavach.toml" = "[package]\nname = \"helpdesk\"\n\n[ai]\nprovider = \"anthropic\"\n" }
+template = """
+fn main() {
+    print("never runs")
+}
+"""
+expect_compile_error = true
+columns = ["key", "value"]
+rows = [
+  ["api_key",   "\"sk-test\"" ],
+  ["model",     "\"claude-opus-5-5\"" ],
+  ["providers", "[\"anthropic\"]" ],
+]

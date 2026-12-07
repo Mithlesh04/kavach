@@ -1,0 +1,16 @@
+// Item: std.compress.Format.name
+// Category: chain
+// About: Each format's name, read back with from_name, is the same format.
+// Spec: 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.from_name, list.all
+// expect output: true
+
+use std.compress
+
+fn main() {
+    const formats = [Format.Gzip, Format.Deflate, Format.Zstd, Format.Brotli, Format.Lz4]
+    print(formats.all(f => compress.from_name(f.name()) == f))
+}

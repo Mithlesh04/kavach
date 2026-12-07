@@ -1,0 +1,21 @@
+schema = 1
+item = "list.filled"
+category = "inputs"
+about = "filled given {what} makes {shown}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const mark = "-"
+    print(List<String, len: 3>.filled({value}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "value", "shown"]
+rows = [
+  ["variable",      "a const",               "mark",                 "[\"-\", \"-\", \"-\"]"],
+  ["expression",    "text joined with +",    "mark + mark",          "[\"--\", \"--\", \"--\"]"],
+  ["method-result", "a method's result",     "mark.repeat(3)",       "[\"---\", \"---\", \"---\"]"],
+  ["slice",         "a slice of a text",     "mark[0:1]",            "[\"-\", \"-\", \"-\"]"],
+]

@@ -1,0 +1,23 @@
+// Item: std.json.parse
+// Category: stages
+// About: Text written in the program and the same text read while running parse to equal values.
+// Spec: 2.12, 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.io.read_line, json.equals
+// Stdin:
+//     {"name": "Asha", "tags": ["a"]}
+// expect output: true
+
+use std.io
+use std.json
+
+const written = `\{"name": "Asha", "tags": ["a"]}`
+
+fn main() ! JsonError {
+    const typed = io.read_line() ?? ""
+    const known = try json.parse(written)
+    const read = try json.parse(typed)
+    print(known == read)
+}

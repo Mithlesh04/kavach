@@ -1,0 +1,12 @@
+// Item: string.words
+// Category: basic
+// About: words gives the parts of text between runs of spaces.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["masala", "chai"]
+
+fn main() {
+    print("  masala   chai ".words())
+}

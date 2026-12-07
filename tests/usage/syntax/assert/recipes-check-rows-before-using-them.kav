@@ -1,0 +1,21 @@
+// Item: assert
+// Category: recipes
+// About: A script checks what it assumes about its rows with assert before it works out an average, so bad data would stop it at the first broken assumption.
+// Spec: 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, string.split, list.push, list.sum, int
+// expect output: average age 33
+
+fn main() {
+    const rows = ["asha,31", "ravi,28", "meena,40"]
+    let ages: [Int] = []
+    for row in rows {
+        const parts = row.split(",")
+        assert parts.len() == 2
+        ages.push(Int(parts[1]) catch 0)
+    }
+    assert ages.len() == rows.len()
+    print(`average age {ages.sum(age => age) / ages.len()}`)
+}

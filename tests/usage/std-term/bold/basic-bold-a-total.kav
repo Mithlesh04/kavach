@@ -1,0 +1,14 @@
+// Item: std.term.bold
+// Category: basic
+// About: A bold label in front of a number prints as plain text when output is not a terminal.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Total: 42
+
+use std.term
+
+fn main() {
+    print(term.bold("Total:") + " 42")
+}

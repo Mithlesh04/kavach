@@ -1,0 +1,17 @@
+// Item: std.math.to_radians
+// Category: recipes
+// About: Where a point 10 units away at 30 degrees lies, to three places.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.cos, std.math.sin, std.math.round
+// expect output: 8.66 5.0
+
+use std.math
+
+fn main() {
+    const distance = 10.0
+    const angle = math.to_radians(30.0)
+    print(math.round(distance * math.cos(angle), 3), math.round(distance * math.sin(angle), 3))
+}

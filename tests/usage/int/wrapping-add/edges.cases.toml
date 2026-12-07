@@ -1,0 +1,28 @@
+schema = 1
+item = "int.wrapping_add"
+category = "edges"
+about = "{left}.wrapping_add({right}) on {type} wraps at the type's width to {shown}."
+spec = "5.6, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn bump(left: {type}, right: {type}) -> {type} {
+    left.wrapping_add(right)
+}
+
+fn main() {
+    print(bump({left}, {right}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "left", "right", "shown"]
+rows = [
+  ["Int8-largest-plus-one",     "Int8",            "127",                   "1",    "-128"],
+  ["Int8-smallest-minus-one",   "Int8",            "-128",                  "-1",   "127"],
+  ["UInt16-past-by-two",        "UInt16",          "65535",                 "2",    "1"],
+  ["UInt64-largest-plus-one",   "UInt64",          "18446744073709551615",  "1",    "0"],
+  ["Int-no-wrap",               "Int",             "40",                    "2",    "42"],
+  ["UInt-bits-12-largest",      "UInt<bits: 12>",  "4095",                  "1",    "0"],
+  ["Int-bits-24-largest",       "Int<bits: 24>",   "8388607",               "1",    "-8388608"],
+  ["UInt-bits-128-largest",     "UInt<bits: 128>", "340282366920938463463374607431768211455", "1", "0"],
+]

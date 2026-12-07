@@ -1,0 +1,13 @@
+// Item: string.starts_with
+// Category: nest
+// About: starts_with is the test inside a filter.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter
+// expect output: ["#kavach", "#rust"]
+
+fn main() {
+    print(["#kavach", "hello", "#rust"].filter(w => w.starts_with("#")))
+}

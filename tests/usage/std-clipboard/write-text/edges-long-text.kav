@@ -1,0 +1,19 @@
+// Item: std.clipboard.write_text
+// Category: edges
+// About: A text of 100,000 characters is kept whole.
+// Spec: 14.17, 14.2, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.clipboard.read_text, string.repeat
+// expect test pass
+
+use std.clipboard
+
+test "a long text is kept whole" uses Clipboard {
+    const log = "ab".repeat(50_000)
+    try clipboard.write_text(log)
+    const back = try clipboard.read_text()
+    assert back.len() == 100_000
+    assert back == log
+}

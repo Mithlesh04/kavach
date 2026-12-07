@@ -1,0 +1,14 @@
+// Item: std.tensor.Tensor.argmax
+// Category: basic
+// About: argmax gives the place of the first largest number.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0
+
+use std.tensor
+
+fn main() {
+    print(tensor.of([5.0, -1.0, 5.0]).argmax())
+}

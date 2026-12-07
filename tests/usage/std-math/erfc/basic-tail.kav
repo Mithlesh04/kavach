@@ -1,0 +1,16 @@
+// Item: std.math.erfc
+// Category: basic
+// About: erfc of 0.0 is near 1: half of each tail of the bell curve on either side.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    const center = 0.0
+    print(math.erfc(center).near(1.0))
+}

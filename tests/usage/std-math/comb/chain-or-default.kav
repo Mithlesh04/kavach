@@ -1,0 +1,15 @@
+// Item: std.math.comb
+// Category: chain
+// About: comb's optional result goes on through ?? and then is_even.
+// Spec: 14.5, 2.7, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.is_even
+// expect output: true
+
+use std.math
+
+fn main() {
+    print((math.comb(4, 2) ?? 1).is_even())
+}

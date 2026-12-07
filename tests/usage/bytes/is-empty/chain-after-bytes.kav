@@ -1,0 +1,13 @@
+// Item: bytes.is_empty
+// Category: chain
+// About: is_empty works on what bytes gives for empty text.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.bytes
+// expect output: true
+
+fn main() {
+    print("".bytes().is_empty())
+}

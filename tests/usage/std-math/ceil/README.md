@@ -1,0 +1,22 @@
+# std.math.ceil
+
+`math.ceil(x)` is the whole number at or above `x`, for `Float` or `Float32`, in the same type, exact ([14.5](../../../../docs/spec/14-standard-library/05-math.md)).
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-buses-needed](basic-buses-needed.kav) | basic | positive | ceil of 3.2 |
+| [conformance: math-functions](../../../conformance/14-standard-library/math-functions.kav) | basic | conformance | already a conformance test, linked, not copied |
+| n/a | forms |  | one argument, written one way; only `abs`, `min`, `max` and `clamp` have a method form too |
+| n/a | layout |  | made by the tool from the other cases |
+| [inputs-expression](inputs-expression.kav) | inputs | positive | ceil of a division |
+| [types-generic-floating.cases.toml](../types-generic-floating.cases.toml) | types | positive, 1 row | in a function generic over `Floating`, for `Float` and `Float32` |
+| [nest-in-product](nest-in-product.kav) | nest | positive | ceil inside a product |
+| [chain-min](chain-min.kav) | chain | positive | ceil, then min |
+| [places-module-constant.cases.toml](../places-module-constant.cases.toml) | places | positive, 1 row | in a module constant |
+| [mix-for-loop.cases.toml](../mix-for-loop.cases.toml) | mix | positive, 1 row | in an `if` inside a `for` loop |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | near zero, negative, whole, infinities, NaN, Float32 |
+| [conformance: math-round-floor-and-ceil-of-negatives](../../../conformance/14-standard-library/math-round-floor-and-ceil-of-negatives.kav) | edges | conformance | already a conformance test, linked, not copied |
+| [misuse-places](misuse-places.kav) | misuse | negative | ceil takes no places |
+| n/a | fails |  | a float function never panics: past its domain it gives `NaN` or an infinity, in edges.cases.toml |
+| [recipes-boxes-needed](recipes-boxes-needed.kav) | recipes | positive | how many boxes items need, a part-full box counting as one |
+| [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

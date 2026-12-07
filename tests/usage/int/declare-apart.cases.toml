@@ -1,0 +1,27 @@
+schema = 1
+item = "int"
+category = "declare"
+about = "{first} and {second} are two types, and there are no implicit conversions, so giving one to the other is a compile error."
+spec = "2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const reading: {first} = {value}
+    const copy: {second} = reading       // error: type-mismatch
+    print(copy)
+}
+'''
+expect_compile_error = true
+columns = ["case", "first", "second", "value"]
+rows = [
+  ["Int8-to-Int16",        "Int8",               "Int16",                "5"],
+  ["Int32-to-Int",         "Int32",              "Int",                  "5"],
+  ["Int-to-UInt64",        "Int",                "UInt64",               "5"],
+  ["UInt8-to-Int8",        "UInt8",              "Int8",                 "5"],
+  ["signed-to-unsigned-bits", "Int<bits: 12>",   "UInt<bits: 12>",       "5"],
+  ["bits-12-to-bits-13",   "UInt<bits: 12>",     "UInt<bits: 13>",       "5"],
+  ["range-to-UInt8",       "Int<range: 0..=255>", "UInt8",               "5"],
+  ["UInt8-to-range",       "UInt8",              "Int<range: 0..=255>",  "5"],
+  ["range-to-range",       "Int<range: 1..=6>",  "Int<range: 1..=7>",    "5"],
+]

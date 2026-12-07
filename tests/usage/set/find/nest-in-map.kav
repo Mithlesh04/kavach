@@ -1,0 +1,14 @@
+// Item: set.find
+// Category: nest
+// About: find on a set is used inside a list's map, giving an optional for each id.
+// Spec: 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [(1, "tea"), none]
+
+fn main() {
+    const stock = Set.of((1, "tea"), (2, "milk"))
+    print([1, 5].map(id => stock.find(item => item.0 == id)))
+}

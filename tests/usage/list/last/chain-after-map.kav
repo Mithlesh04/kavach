@@ -1,0 +1,14 @@
+// Item: list.last
+// Category: chain
+// About: last follows map and feeds a text method through `?.`.
+// Spec: 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: 5
+
+fn main() {
+    const words = ["tea", "sugar"]
+    print(words.map(w => w.upper()).last()?.len() ?? 0)
+}

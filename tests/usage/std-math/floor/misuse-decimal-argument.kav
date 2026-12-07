@@ -1,0 +1,17 @@
+// Item: std.math.floor
+// Category: misuse
+// About: floor takes a Float or a Float32; a Decimal must be converted first.
+// Spec: 14.5, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(math.floor(Float(price)))
+// expect compile error
+
+use std.math
+
+fn main() {
+    const price: Decimal = 19.99
+    print(math.floor(price))       // error: type-mismatch
+}

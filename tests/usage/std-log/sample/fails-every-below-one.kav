@@ -1,0 +1,20 @@
+// Item: std.log.sample
+// Category: fails
+// About: every must be 1 or more, so a negative rate breaks sample's require.
+// Spec: 14.12, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic: contract failed
+
+use std.log
+
+type Tick: LogEvent {
+    n: Int
+}
+
+fn main() {
+    const rate = [-2][0]
+    const ticks = log.sample<Tick>(every: rate)
+    ticks.info(Tick(n: 1))
+}

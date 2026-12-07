@@ -1,0 +1,26 @@
+// Item: std.log.debug
+// Category: nest
+// About: Inside a loop, only the info events are written; the debug events between them are left out.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: INFO Step(n: 1)
+// expect output: INFO Step(n: 2)
+
+use std.log
+
+type Step: LogEvent {
+    n: Int
+}
+
+type Detail: LogEvent {
+    n: Int
+}
+
+fn main() {
+    for n in 1..=2 {
+        log.debug(Detail(n: n))
+        log.info(Step(n: n))
+    }
+}

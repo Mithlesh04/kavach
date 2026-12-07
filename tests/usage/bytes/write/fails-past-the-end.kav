@@ -1,0 +1,18 @@
+// Item: bytes.write
+// Category: fails
+// About: A write whose bytes don't all fit panics: it never makes the Bytes longer.
+// Spec: 2.13, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic
+
+fn stamp(data: Bytes, at: Int) -> Bytes {
+    let out = data
+    out.write<UInt32>(at, 1)
+    out
+}
+
+fn main() {
+    print(stamp(Bytes([0, 0, 0, 0]), 1))
+}

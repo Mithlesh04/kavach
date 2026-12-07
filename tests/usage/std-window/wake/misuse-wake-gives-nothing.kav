@@ -1,0 +1,19 @@
+// Item: std.window.wake
+// Category: misuse
+// About: `wake()` gives no value, so it can't be kept in a variable.
+// Spec: 14.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     win.wake()
+// expect compile error
+
+use std.window
+
+fn nudge(win: AppWindow) uses Window {
+    const woke = win.wake()         // error: no-value
+}
+
+fn main() {
+}

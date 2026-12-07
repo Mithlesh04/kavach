@@ -1,0 +1,36 @@
+schema = 1
+item = "int"
+category = "limits"
+about = "The literal {value} is outside {type}, so giving it to a {type} is a compile error."
+spec = "2.1, 1.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const value: {type} = {value}       // error: type-mismatch
+    print(value)
+}
+'''
+expect_compile_error = true
+columns = ["case", "type", "value"]
+rows = [
+  ["Int8-above",          "Int8",               "128"],
+  ["Int8-below",          "Int8",               "-129"],
+  ["Int16-above",         "Int16",              "32768"],
+  ["Int16-below",         "Int16",              "-32769"],
+  ["Int32-above",         "Int32",              "2147483648"],
+  ["Int32-below",         "Int32",              "-2147483649"],
+  ["Int-above",           "Int",                "9223372036854775808"],
+  ["Int-below",           "Int",                "-9223372036854775809"],
+  ["UInt8-above",         "UInt8",              "256"],
+  ["UInt16-above",        "UInt16",             "65536"],
+  ["UInt16-below",        "UInt16",             "-1"],
+  ["UInt32-above",        "UInt32",             "4294967296"],
+  ["UInt64-above",        "UInt64",             "18446744073709551616"],
+  ["UInt64-below",        "UInt64",             "-1"],
+  ["Int-bits-12-above",   "Int<bits: 12>",      "2048"],
+  ["Int-bits-12-below",   "Int<bits: 12>",      "-2049"],
+  ["UInt-bits-12-below",  "UInt<bits: 12>",     "-1"],
+  ["range-above",         "Int<range: 1..=6>",  "7"],
+  ["range-below",         "Int<range: 1..=6>",  "0"],
+]

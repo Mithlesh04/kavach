@@ -1,0 +1,22 @@
+// Item: std.cli.parse
+// Category: basic
+// About: cli.parse reads options into a record, one option per field, leaving a field not given at its default.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// args: --input orders.csv --limit 5
+// expect output: orders.csv 5 false
+
+use std.cli
+
+type Args {
+    input: String
+    limit: Int = 10
+    verbose: Bool = false
+}
+
+fn main() ! Error {
+    const args = try cli.parse<Args>()
+    print(`{args.input} {args.limit} {args.verbose}`)
+}

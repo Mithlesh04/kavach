@@ -1,0 +1,23 @@
+// Item: std.test.Gen.int
+// Category: nest
+// About: Two gen.int calls inside a sum give the total of two dice, from 2 to 12.
+// Spec: 14.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Sample, ensure
+// expect test pass
+
+type Throw: Sample {
+    total: Int
+
+    fn sample(gen: Gen) -> Throw {
+        Throw(total: gen.int(1, 6) + gen.int(1, 6))
+    }
+}
+
+fn is_double_six(t: Throw) -> Bool
+    ensure t.total >= 2 and t.total <= 12
+{
+    t.total == 12
+}

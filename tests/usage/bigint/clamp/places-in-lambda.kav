@@ -1,0 +1,14 @@
+// Item: bigint.clamp
+// Category: places
+// About: clamp runs inside a lambda that keeps each value from 0 to 100.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [0, 7, 100]
+
+fn main() {
+    const values: [BigInt] = [-(2 ** 70), 7, 2 ** 70]
+    print(values.map(v => v.clamp(0, 100)))
+}

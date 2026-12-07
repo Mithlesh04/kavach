@@ -1,0 +1,16 @@
+// Item: std.math.tan
+// Category: misuse
+// About: tan takes one angle; a rise and a run are not its arguments.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(math.tan(0.5))
+// expect compile error
+
+use std.math
+
+fn main() {
+    print(math.tan(1.0, 2.0))       // error: arguments
+}

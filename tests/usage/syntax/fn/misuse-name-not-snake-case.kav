@@ -1,0 +1,20 @@
+// Item: fn
+// Category: misuse
+// About: A function's name is written in snake_case; a PascalCase or camelCase name is an error that carries its fix.
+// Spec: 1.5, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn total_price(price: Int, count: Int) -> Int {
+//         price * count
+//     }
+// expect compile error
+
+fn totalPrice(price: Int, count: Int) -> Int {     // error: style
+    price * count
+}
+
+fn main() {
+    print(totalPrice(40, 3))
+}

@@ -1,0 +1,15 @@
+// Item: std.log.span
+// Category: edges
+// About: A span whose block is empty still runs as a span, and the code after it goes on.
+// Spec: 14.12, 4.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: done
+
+use std.log
+
+fn main() {
+    log.span("idle") {}
+    print("done")
+}

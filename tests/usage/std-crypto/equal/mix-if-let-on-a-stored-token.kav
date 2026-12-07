@@ -1,0 +1,26 @@
+// Item: std.crypto.equal
+// Category: mix
+// About: A token is looked up in a dict with if let, then compared with crypto.equal.
+// Spec: 14.19, 2.7, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if-let, dict.get
+// expect output: asha: ok
+// expect output: ravi: no token
+
+use std.crypto
+
+fn check(tokens: {String: Bytes}, user: String, sent: Bytes) -> String {
+    if let stored = tokens.get(user) {
+        if crypto.equal(stored, sent) { "ok" } else { "wrong token" }
+    } else {
+        "no token"
+    }
+}
+
+fn main() {
+    const tokens = {"asha": "t-41".bytes()}
+    print(`asha: {check(tokens, "asha", "t-41".bytes())}`)
+    print(`ravi: {check(tokens, "ravi", "t-41".bytes())}`)
+}

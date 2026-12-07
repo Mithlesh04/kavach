@@ -1,0 +1,29 @@
+schema = 1
+item = "optional"
+category = "declare"
+about = "A {elem.type}? used as {place.name} holds {fill.name}."
+spec = "2.7, 1.11"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+{place.decl}
+
+fn main() {
+    {place.body}
+}
+'''
+expect_output = ["{fill.shown}"]
+
+[axes]
+place = [
+  { name = "a local constant", decl = "", body = "const held: {elem.type}? = {fill.code}\n    print(held)" },
+  { name = "a parameter",      decl = "fn show(held: {elem.type}?) {\n    print(held)\n}", body = "show({fill.code})" },
+  { name = "a record field",   decl = "type Slot {\n    held: {elem.type}?\n}", body = "print(Slot(held: {fill.code}).held)" },
+  { name = "a field that may be left out", decl = "type Slot {\n    held?: {elem.type}\n}", body = "print(Slot(held: {fill.code}).held)" },
+]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text"] }
+fill = [
+  { name = "a value", code = "{elem.sample}", shown = "{elem.shown}" },
+  { name = "none",    code = "none",          shown = "none" },
+]

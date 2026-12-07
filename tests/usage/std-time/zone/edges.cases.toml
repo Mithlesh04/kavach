@@ -1,0 +1,23 @@
+schema = 1
+item = "std.time.zone"
+category = "edges"
+about = "The zone {zone} writes the moment 0 as {text}: {name}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.time
+
+fn main() ! Error {
+    print((try time.zone("{zone}")).iso(0))
+}
+"""
+expect_output = ["{text}"]
+columns = ["name", "zone", "text"]
+rows = [
+  ["utc-writes-z", "UTC", "1970-01-01T00:00:00Z"],
+  ["etc-utc-writes-z", "Etc/UTC", "1970-01-01T00:00:00Z"],
+  ["an-offset-of-zero-writes-z", "+00:00", "1970-01-01T00:00:00Z"],
+  ["a-negative-offset", "-08:00", "1969-12-31T16:00:00-08:00"],
+  ["a-named-zone-east-of-greenwich", "Asia/Kolkata", "1970-01-01T05:30:00+05:30"],
+]

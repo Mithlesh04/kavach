@@ -1,0 +1,16 @@
+// Item: std.gpu.texture
+// Category: basic
+// About: A texture made from pixels has the width and height it was given.
+// Spec: 14.24
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: gpu
+// expect output: 2 x 1
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const tex = try gpu.texture(2, 1, [255, 0, 0, 255, 0, 0, 255, 255])
+    print(`{tex.width} x {tex.height}`)
+}

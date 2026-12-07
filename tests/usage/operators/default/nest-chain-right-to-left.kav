@@ -1,0 +1,19 @@
+// Item: operator.default
+// Category: nest
+// About: `a ?? b ?? c` groups from the right, so the first value present wins.
+// Spec: 2.7, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Ravi
+// expect output: guest
+// expect output: none
+
+fn main() {
+    const nick: String? = none
+    const name: String? = "Ravi"
+    const missing: String? = none
+    print(nick ?? name ?? "guest")
+    print(nick ?? missing ?? "guest")
+    print(nick ?? missing)
+}

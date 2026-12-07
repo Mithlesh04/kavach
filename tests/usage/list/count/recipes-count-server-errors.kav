@@ -1,0 +1,15 @@
+// Item: list.count
+// Category: recipes
+// About: count tells how many requests ended with a server error.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len
+// expect output: 2 of 5 requests failed on the server
+
+fn main() {
+    const statuses = [200, 500, 404, 200, 503]
+    const errors = statuses.count(s => s >= 500)
+    print(`{errors} of {statuses.len()} requests failed on the server`)
+}

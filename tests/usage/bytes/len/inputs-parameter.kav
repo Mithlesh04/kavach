@@ -1,0 +1,18 @@
+// Item: bytes.len
+// Category: inputs
+// About: len works on Bytes given to a function, from a list and from text.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+// expect output: 2
+
+fn size(data: Bytes) -> Int {
+    data.len()
+}
+
+fn main() {
+    print(size(Bytes([1, 2, 3])))
+    print(size("é".bytes()))
+}

@@ -1,0 +1,18 @@
+// Item: set.remove
+// Category: misuse
+// About: remove takes a value of the set's own type: text ids are not numbers.
+// Spec: 14.2, 2.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     let ids = Set.of(101, 102)
+//     ids.remove(101)
+//     print(ids)
+// expect compile error
+
+fn main() {
+    let ids = Set.of(101, 102)
+    ids.remove("101")     // error: type-mismatch
+    print(ids)
+}

@@ -1,0 +1,15 @@
+// Item: std.math.sign
+// Category: basic
+// About: sign tells whether a change in temperature went down, stayed or went up.
+// Spec: 14.5, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: -1.0
+
+use std.math
+
+fn main() {
+    const change = -12.5
+    print(math.sign(change))
+}

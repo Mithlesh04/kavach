@@ -1,0 +1,20 @@
+// Item: operator.range
+// Category: stages
+// About: A slice of an endless range with a written step gives its numbers; the same slice with a step worked out to 0 while running panics.
+// Spec: 1.8, 2.19, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len, infinity
+// expect output: [12, 15]
+// expect panic
+
+fn spacing(stops: [Int]) -> Int {
+    stops.len() - 1
+}
+
+fn main() {
+    print((10..infinity)[2:8:3])
+    const step = spacing([7])
+    print((10..infinity)[2:8:step])
+}

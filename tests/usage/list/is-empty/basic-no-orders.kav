@@ -1,0 +1,14 @@
+// Item: list.is_empty
+// Category: basic
+// About: is_empty says whether a list has no items.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true false
+
+fn main() {
+    const pending: [String] = []
+    const done = ["order-1"]
+    print(`{pending.is_empty()} {done.is_empty()}`)
+}

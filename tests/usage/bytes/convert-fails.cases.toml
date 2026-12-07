@@ -1,0 +1,19 @@
+schema = 1
+item = "bytes"
+category = "convert"
+about = "{says}"
+spec = "2.13, 2.9, 5.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["fixed-too-long",  "Bytes<len: 2>(Bytes([1]) + Bytes([2, 3])) catch Bytes([0, 0])", "Bytes(0000)", "Three bytes are no Bytes<len: 2>: the SizeError is caught."],
+  ["fixed-too-short", "Bytes<len: 2>(Bytes([1]) + Bytes([])) catch Bytes([9, 9])",     "Bytes(0909)", "One byte is no Bytes<len: 2>: the SizeError is caught."],
+  ["text-not-utf8",   'Bytes([255, 254]).text() ?? "not text"',                       "not text",    "Bytes that aren't UTF-8 give no text."],
+]

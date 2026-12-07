@@ -1,0 +1,17 @@
+// Item: std.text.find_ints
+// Category: misuse
+// About: find_ints reads one text, not a list of them.
+// Spec: 14.9, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// Fix:
+//     print(["1 a", "2 b"].map(s => text.find_ints(s)))
+// expect compile error
+
+use std.text
+
+fn main() {
+    print(text.find_ints(["1 a", "2 b"]))      // error: type-mismatch
+}

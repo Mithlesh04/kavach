@@ -1,0 +1,20 @@
+// Item: std.process.run
+// Category: fails
+// About: Under uses Process("git"), a name without a / matches only that name on PATH, so the path "./git" is refused with Denied.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: process
+// expect output: Denied(program: "./git")
+
+use std.process
+
+fn local_git() -> String uses Process("git") {
+    const done = process.run("./git", ["--version"]) catch e => return `{e}`
+    `{done.code}`
+}
+
+fn main() {
+    print(local_git())
+}

@@ -1,0 +1,14 @@
+// Item: std.grpc.failed
+// Category: basic
+// About: grpc.failed makes an answer with a gRPC status other than OK.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Failed(code: 5, message: "no order 7")
+
+use std.grpc
+
+fn main() {
+    print(grpc.failed(5, "no order 7"))
+}

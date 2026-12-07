@@ -1,0 +1,20 @@
+schema = 1
+item = "string.pad_left"
+category = "edges"
+about = "{says}"
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["zero",    '"ab".pad_left(0)',          "ab",  "A width of 0 leaves the text as it was."],
+  ["equal",   '"abc".pad_left(3)',         "abc", "Text already that wide is not padded."],
+  ["empty",   "\"\".pad_left(3, '-')",     "---", "Empty text becomes only the fill."],
+  ["unicode", "\"नम\".pad_left(4, '.')",   "..नम", "Width counts characters, in any script."],
+]

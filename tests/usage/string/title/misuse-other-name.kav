@@ -1,0 +1,14 @@
+// Item: string.title
+// Category: misuse
+// About: The method is title; title_case is not a method.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print("masala chai".title())
+// expect compile error
+
+fn main() {
+    print("masala chai".title_case())      // error: no-method
+}

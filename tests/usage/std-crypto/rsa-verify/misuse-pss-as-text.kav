@@ -1,0 +1,20 @@
+// Item: std.crypto.rsa_verify
+// Category: misuse
+// About: pss is a Bool that says which RSA padding was used, not the algorithm's name as text.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(crypto.rsa_verify(n, e, data, signature, pss: true))
+// expect compile error
+
+use std.crypto
+
+fn check(n: Bytes, e: Bytes, data: Bytes, signature: Bytes) {
+    print(crypto.rsa_verify(n, e, data, signature, pss: "PS256"))     // error: type-mismatch
+}
+
+fn main() {
+    check(Bytes([1]), Bytes([1, 0, 1]), "order 7".bytes(), Bytes([]))
+}

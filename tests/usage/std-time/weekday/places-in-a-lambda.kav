@@ -1,0 +1,16 @@
+// Item: std.time.Date.weekday
+// Category: places
+// About: weekday is called inside the lambda given to count, to count the Mondays of a month.
+// Spec: 14.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.count
+// expect output: 5
+
+use std.time
+
+fn main() {
+    const days = time.days_in_month(2026, 11)
+    print((1..=days).count(day => time.Date(year: 2026, month: 11, day: day).weekday() == time.Weekday.Monday))
+}

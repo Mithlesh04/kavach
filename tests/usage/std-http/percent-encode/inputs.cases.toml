@@ -1,0 +1,22 @@
+schema = 1
+item = "std.http.percent_encode"
+category = "inputs"
+about = "http.percent_encode takes its text as {how}."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.http
+
+fn main() {
+    print(http.percent_encode({arg}))
+}
+"""
+expect_output = ["chai%20%26%20toast"]
+columns = ["how", "arg"]
+rows = [
+  ["a-literal",      "\"chai & toast\""],
+  ["a-call-result",  "\"CHAI & TOAST\".lower()"],
+  ["a-list-item",    "[\"chai & toast\", \"tea\"][0]"],
+  ["joined-text",    "\"chai\" + \" & \" + \"toast\""],
+]

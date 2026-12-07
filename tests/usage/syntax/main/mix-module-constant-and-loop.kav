@@ -1,0 +1,18 @@
+// Item: main
+// Category: mix
+// About: main reads a module constant as the end of a loop's range.
+// Spec: 1.3, 1.13, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, for
+// expect output: 1
+// expect output: 2
+
+const rounds = 2
+
+fn main() {
+    for round in 1..=rounds {
+        print(round)
+    }
+}

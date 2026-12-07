@@ -1,0 +1,18 @@
+// Item: std.process.run
+// Category: edges
+// About: A program that prints nothing gives empty out.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.is_empty
+// Needs: process
+// expect output: true
+
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    // No such setting: git prints nothing on standard output.
+    const done = try process.run("git", ["config", "--get", "usagecase.absentkey"])
+    print(done.out.is_empty())
+}

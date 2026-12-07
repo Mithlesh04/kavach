@@ -1,0 +1,15 @@
+// Item: bigint.min
+// Category: places
+// About: min works in a module constant, worked out before main starts.
+// Spec: 14.2, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 18446744073709551616
+
+const cap: BigInt = 2 ** 64
+const limit = cap.min(10 ** 30)
+
+fn main() {
+    print(limit)
+}

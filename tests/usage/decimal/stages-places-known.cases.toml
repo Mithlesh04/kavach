@@ -1,0 +1,20 @@
+schema = 1
+item = "decimal"
+category = "stages"
+about = "{code}: a literal beside an operator takes the fixed-places type, so one that doesn't fit it is refused while compiling, not rounded."
+spec = "2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const price: Decimal<digits: 10, places: 2> = 19.99
+    print({code})       // error: type-mismatch
+}
+'''
+expect_compile_error = true
+columns = ["case", "code"]
+rows = [
+  ["times-three-places",   "price * 0.185"],
+  ["plus-three-places",    "price + 0.001"],
+  ["plus-too-many-digits", "price + 100000000"],
+]

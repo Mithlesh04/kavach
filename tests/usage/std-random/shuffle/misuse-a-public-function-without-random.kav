@@ -1,0 +1,22 @@
+// Item: std.random.shuffle
+// Category: misuse
+// About: A pub function that shuffles must list Random in its uses clause.
+// Spec: 14.15, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn deal(cards: [String]) -> [String] uses Random {
+//         random.shuffle(cards)
+//     }
+// expect compile error
+
+use std.random
+
+pub fn deal(cards: [String]) -> [String] {
+    random.shuffle(cards)     // error: capability
+}
+
+fn main() {
+    print(deal(["ace"]))
+}

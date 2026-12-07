@@ -1,0 +1,21 @@
+// Item: std.math.pi
+// Category: places
+// About: math.pi in a module constant: the radians in one degree, which a function reads.
+// Spec: 14.5, 1.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, float.near
+// expect output: true
+
+use std.math
+
+const one_degree = math.pi / 180.0
+
+fn radians(degrees: Float) -> Float {
+    degrees * one_degree
+}
+
+fn main() {
+    print(radians(180.0).near(math.pi))
+}

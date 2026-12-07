@@ -1,0 +1,28 @@
+schema = 1
+item = "int"
+category = "ops"
+about = "{type} {op} by zero, worked out while running, panics."
+spec = "1.8, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn share(total: {type}, parts: {type}) -> {type} {
+    total {op} parts
+}
+
+fn main() {
+    print(share(12, 0))
+}
+'''
+expect_panic = "{message}"
+columns = ["case", "type", "op", "message"]
+rows = [
+  ["Int8-divide",          "Int8",            "/",  "division by zero"],
+  ["Int16-divide",         "Int16",           "/",  "division by zero"],
+  ["UInt32-divide",        "UInt32",          "/",  "division by zero"],
+  ["UInt64-divide",        "UInt64",          "/",  "division by zero"],
+  ["UInt-bits-12-divide",  "UInt<bits: 12>",  "/",  "division by zero"],
+  ["Int32-remainder",      "Int32",           "%",  ""],
+  ["UInt8-remainder",      "UInt8",           "%",  ""],
+  ["Int-bits-24-remainder", "Int<bits: 24>",  "%",  ""],
+]

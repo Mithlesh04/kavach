@@ -1,0 +1,18 @@
+// Item: std.vec.Quat.matrix
+// Category: basic
+// About: A quarter turn around z, as a matrix, takes the x axis to the y axis.
+// Spec: 14.28, 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.vec.Quat.around
+// expect output: true
+
+use std.math
+use std.vec
+
+fn main() {
+    const quarter = Quat.around(Vec3(x: 0.0, y: 0.0, z: 1.0), math.pi / 2.0)
+    const turned = quarter.matrix() @ Vec4(x: 1.0, y: 0.0, z: 0.0, w: 1.0)
+    print(turned.distance(Vec4(x: 0.0, y: 1.0, z: 0.0, w: 1.0)) < 0.000001)
+}

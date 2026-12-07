@@ -1,0 +1,39 @@
+schema = 1
+item = "env.KAVACH_BACKEND"
+category = "stages"
+about = "A program kavach build makes with Cranelift runs spawn cores tasks on one core, in turn, and prints what the other builds print, with KAVACH_CORES={cores}."
+spec = "9.8, 10.11, 4.9"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, env.KAVACH_CORES, for"
+stages = "build, release"
+env = { KAVACH_BACKEND = "cranelift", KAVACH_CORES = "{cores}" }
+template = '''
+fn squares(n: Int) -> Int {
+    let total = 0
+    for i in 1..=n {
+        total += i * i
+    }
+    total
+}
+
+fn main() {
+    let jobs: [Task<Int>] = []
+    for _ in 0..4 {
+        jobs.push(spawn cores squares(1000))
+    }
+    let sum = 0
+    for job in jobs {
+        const part = job.wait() catch 0
+        sum += part
+    }
+    print(sum)
+}
+'''
+expect_output = ["1335334000"]
+columns = ["name", "cores"]
+rows = [
+  ["one-core",   "1"],
+  ["two-cores",  "2"],
+  ["four-cores", "4"],
+]

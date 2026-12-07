@@ -1,0 +1,22 @@
+// Item: std.fs.list
+// Category: basic
+// About: fs.list gives the names in a folder, sorted, whatever order they were made in.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, for
+// Needs: files
+// expect output: ["slot1.sav", "slot2.sav", "slot3.sav"]
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-list-basic"
+    try fs.create_dir(dir)
+    for slot in [3, 1, 2] {
+        try fs.write_text(`{dir}/slot{slot}.sav`, "progress")
+    }
+    print(try fs.list(dir))
+    try fs.remove_all(dir)
+}

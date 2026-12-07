@@ -1,0 +1,19 @@
+// Item: std.math.sqrt
+// Category: recipes
+// About: The root mean square of two voltage samples.
+// Spec: 14.5, 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum
+// expect output: 3.5355339059327378
+
+use std.math
+
+fn rms(samples: [Float]) -> Float {
+    math.sqrt(samples.sum(v => v * v) / Float(samples.len()))
+}
+
+fn main() {
+    print(rms([3.0, 4.0]))
+}

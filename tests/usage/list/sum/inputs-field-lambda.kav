@@ -1,0 +1,19 @@
+// Item: list.sum
+// Category: inputs
+// About: sum takes a `.field` lambda that reads a number field of each record.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record
+// expect output: 55
+
+type Item {
+    name: String
+    price: Int
+}
+
+fn main() {
+    const cart = [Item(name: "tea", price: 20), Item(name: "rusk", price: 35)]
+    print(cart.sum(.price))
+}

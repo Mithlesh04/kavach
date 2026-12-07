@@ -1,0 +1,23 @@
+// Item: let
+// Category: mix
+// About: Two let counters change inside a loop, each in its own branch of an if.
+// Spec: 1.4, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if
+// expect output: 2 big, 2 small
+
+fn main() {
+    const orders = [250, 40, 900, 15]
+    let big = 0
+    let small = 0
+    for amount in orders {
+        if amount >= 100 {
+            big += 1
+        } else {
+            small += 1
+        }
+    }
+    print(`{big} big, {small} small`)
+}

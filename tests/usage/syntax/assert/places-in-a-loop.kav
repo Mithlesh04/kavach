@@ -1,0 +1,18 @@
+// Item: assert
+// Category: places
+// About: An assert in a loop is checked every round, and the first false one stops the program.
+// Spec: 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 3
+// expect output: 1
+// expect panic: assertion failed: qty > 0 (left: 0, right: 0)
+
+fn main() {
+    for qty in [3, 1, 0, 2] {
+        assert qty > 0
+        print(qty)
+    }
+}

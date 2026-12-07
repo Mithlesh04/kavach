@@ -1,0 +1,15 @@
+// Item: std.vec.Mat4.mat3
+// Category: basic
+// About: mat3 of a translation is the identity: the moving is dropped.
+// Spec: 14.28
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.vec
+
+fn main() {
+    const m3 = Mat4.translation(Vec3(x: 5.0, y: 6.0, z: 7.0)).mat3()
+    print(m3 == Mat3.identity())
+}

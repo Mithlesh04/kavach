@@ -1,0 +1,17 @@
+// Item: string.view
+// Category: inputs
+// About: view works on a parameter, and the view's parts are read as numbers.
+// Spec: 2.18, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 8080
+
+fn port_of(line: String) -> Int {
+    const parts = line.view().split("=")
+    Int(parts[1]) catch 0
+}
+
+fn main() {
+    print(port_of("port=8080"))
+}

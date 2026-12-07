@@ -1,0 +1,17 @@
+// Item: dict.is_empty
+// Category: edges
+// About: A dict whose last key was removed is empty again.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.remove
+// expect output: false
+// expect output: true
+
+fn main() {
+    let orders = {"asha": 2}
+    print(orders.is_empty())
+    orders.remove("asha")
+    print(orders.is_empty())
+}

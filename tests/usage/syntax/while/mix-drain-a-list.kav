@@ -1,0 +1,19 @@
+// Item: while
+// Category: mix
+// About: A while loop takes items off the end of a list with pop until it is empty.
+// Spec: 4.5, 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.pop, list.is_empty, operator.logic, operator.default
+// expect output: copy
+// expect output: scan
+// expect output: print
+
+fn main() {
+    let jobs = ["print", "scan", "copy"]
+    while not jobs.is_empty() {
+        const job = jobs.pop() ?? "none"
+        print(job)
+    }
+}

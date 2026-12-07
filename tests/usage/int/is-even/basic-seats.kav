@@ -1,0 +1,13 @@
+// Item: int.is_even
+// Category: basic
+// About: is_even says whether a count splits into pairs.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    const seats = 14
+    print(seats.is_even())
+}

@@ -1,0 +1,17 @@
+// Item: string.replace
+// Category: recipes
+// About: Make the slug of a URL from a title.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.trim, string.lower
+// expect output: masala-chai-recipe
+
+fn slug(title: String) -> String {
+    title.trim().lower().replace(" ", "-")
+}
+
+fn main() {
+    print(slug(" Masala Chai Recipe "))
+}

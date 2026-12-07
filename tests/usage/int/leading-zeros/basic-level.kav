@@ -1,0 +1,13 @@
+// Item: int.leading_zeros
+// Category: basic
+// About: leading_zeros counts the 0 bits before the highest 1.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+
+fn main() {
+    const level: UInt8 = 0b0001_0000
+    print(level.leading_zeros())
+}

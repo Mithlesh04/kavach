@@ -1,0 +1,22 @@
+schema = 1
+item = "kavach-toml.package.edition"
+category = "misuse"
+about = "edition = \"{edition}\" names an edition Kavach doesn't have, which is an error that names the ones it has."
+spec = "10.8, 10.11"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\nedition = \"{edition}\"  # error: check\n" }
+fix = { "kavach.toml" = "[package]\nname = \"shop\"\nedition = \"2026\"\n" }
+template = """
+fn main() {
+    print("never runs")
+}
+"""
+expect_compile_error = true
+columns = ["edition"]
+rows = [
+  ["2062"],
+  ["2025"],
+  ["2026.1"],
+  ["latest"],
+]

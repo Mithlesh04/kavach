@@ -1,0 +1,37 @@
+// Item: interface.implements
+// Category: inputs
+// About: A parameter of an interface type takes a record literal, a variable and a call's result.
+// Spec: 2.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 9
+// expect output: 4
+// expect output: 25
+
+interface Shape {
+    fn area(self) -> Int
+}
+
+type Square: Shape {
+    side: Int
+
+    fn area(self) -> Int {
+        self.side * self.side
+    }
+}
+
+fn biggest(sides: [Int]) -> Square {
+    Square(side: sides.max() ?? 0)
+}
+
+fn report(s: Shape) -> Int {
+    s.area()
+}
+
+fn main() {
+    const small = Square(side: 2)
+    print(report(Square(side: 3)))
+    print(report(small))
+    print(report(biggest([2, 5, 3])))
+}

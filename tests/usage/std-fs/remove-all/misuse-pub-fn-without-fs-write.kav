@@ -1,0 +1,21 @@
+// Item: std.fs.remove_all
+// Category: misuse
+// About: Deleting a folder changes the file system, so a public function must list Fs.write.
+// Spec: 14.3, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn clean(folder: String) ! FsError uses Fs.write {
+//         try fs.remove_all(folder)
+//     }
+// expect compile error
+
+use std.fs
+
+pub fn clean(folder: String) ! FsError {
+    try fs.remove_all(folder)       // error: capability
+}
+
+fn main() {
+}

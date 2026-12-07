@@ -1,0 +1,20 @@
+// Item: string.is_empty
+// Category: recipes
+// About: Show a default name when a form field is left empty or only spaces.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.trim
+// expect output: guest
+// expect output: Asha
+
+fn display_name(name: String) -> String {
+    const cleaned = name.trim()
+    if cleaned.is_empty() { "guest" } else { cleaned }
+}
+
+fn main() {
+    print(display_name("  "))
+    print(display_name(" Asha"))
+}

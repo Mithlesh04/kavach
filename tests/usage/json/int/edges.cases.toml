@@ -1,0 +1,26 @@
+schema = 1
+item = "json.int"
+category = "edges"
+about = "int() of the JSON {text} gives {shown}."
+spec = "2.12"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.parse"
+template = '''
+use std.json
+
+fn main() ! JsonError {
+    const value = try json.parse({text})
+    print(value.int())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "text", "shown"]
+rows = [
+  ["whole",          "\"7\"",                    "7"],
+  ["negative",       "\"-42\"",                  "-42"],
+  ["largest",        "\"9223372036854775807\"",  "9223372036854775807"],
+  ["a-fraction-of-zero", "\"7.0\"",              "none"],
+  ["text-of-a-number", "`\"7\"`",                "none"],
+  ["null",           "\"null\"",                 "none"],
+]

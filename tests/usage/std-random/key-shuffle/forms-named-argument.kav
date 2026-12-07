@@ -1,0 +1,15 @@
+// Item: std.random.Key.shuffle
+// Category: forms
+// About: The list may be passed by name, items:, and gives the same order as passing it by position.
+// Spec: 14.15, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.random
+
+fn main() {
+    const k = random.key(9)
+    print(k.shuffle(items: [1, 2, 3, 4]) == k.shuffle([1, 2, 3, 4]))
+}

@@ -1,0 +1,19 @@
+// Item: kavach-toml.agents.folder
+// Category: basic
+// About: [agents] folder names where agents keep their state; a program with no agent runs as without it.
+// Spec: 8.5, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "helpdesk"
+//     version = "0.1.0"
+//
+//     [agents]
+//     folder = "state/agents"
+// expect output: no agents yet
+
+fn main() {
+    print("no agents yet")
+}

@@ -1,0 +1,15 @@
+// Item: print
+// Category: nest
+// About: print called inside a lambda prints once for each item.
+// Spec: 1.10, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.for_each
+// expect output: asha
+// expect output: ravi
+
+fn main() {
+    const names = ["asha", "ravi"]
+    names.for_each(name => print(name))
+}

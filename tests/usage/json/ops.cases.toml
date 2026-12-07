@@ -1,0 +1,24 @@
+schema = 1
+item = "json"
+category = "ops"
+about = "Two Json values compare by variant and contents: {left} {op} {right} is {result}."
+spec = "2.12, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const left: Json = {left}
+    const right: Json = {right}
+    print(left {op} right)
+}
+'''
+expect_output = ["{result}"]
+columns = ["name", "left", "op", "right", "result"]
+rows = [
+  ["same-list",             "[1, \"a\"]",              "==", "[1, \"a\"]",              "true"],
+  ["list-order-counts",     "[1, 2]",                  "==", "[2, 1]",                  "false"],
+  ["object-order-does-not", "{\"a\": 1, \"b\": [2]}",  "==", "{\"b\": [2], \"a\": 1}",  "true"],
+  ["text-and-number",       "\"1\"",                   "==", "1",                       "false"],
+  ["two-nulls",             "none",                    "==", "none",                    "true"],
+  ["not-equal",             "true",                    "!=", "false",                   "true"],
+]

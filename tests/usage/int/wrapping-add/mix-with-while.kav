@@ -1,0 +1,19 @@
+// Item: int.wrapping_add
+// Category: mix
+// About: A while loop steps a UInt8 tick past 255, and it wraps round.
+// Spec: 5.6, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while
+// expect output: 3
+
+fn main() {
+    let tick: UInt8 = 250
+    let rounds = 0
+    while rounds < 3 {
+        tick = tick.wrapping_add(3)
+        rounds += 1
+    }
+    print(tick)
+}

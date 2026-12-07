@@ -1,0 +1,24 @@
+schema = 1
+item = "list.sort"
+category = "inputs"
+about = "sort of {what} gives {shown}."
+spec = "14.2, 2.19"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn readings() -> [Int] {{
+    [30, 10, 20]
+}}
+
+fn main() {{
+    print(({code}).sort())
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "code", "shown"]
+rows = [
+  ["call-result",  "a function's result",           "readings()",                    "[10, 20, 30]"],
+  ["joined",       "two lists joined with +",       "readings() + [5]",              "[5, 10, 20, 30]"],
+  ["slice",        "a slice",                       "readings()[1:]",                "[10, 20]"],
+  ["mapped",       "a mapped list",                 "readings().map(r => -r)",       "[-30, -20, -10]"],
+]

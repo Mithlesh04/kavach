@@ -1,0 +1,29 @@
+// Item: use
+// Category: misuse
+// About: use of a module that doesn't exist is refused.
+// Spec: 10.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/cart.kav
+//     pub fn total(prices: [Int]) -> Int {
+//         prices.sum(p => p)
+//     }
+// Fix:
+//     use cart
+//
+//     fn main() {
+//         print(cart.total([3, 4]))
+//     }
+// expect compile error
+
+use crat                        // error: unknown-name
+
+fn main() {
+    print(crat.total([3, 4]))
+}

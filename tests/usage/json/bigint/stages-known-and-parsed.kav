@@ -1,0 +1,17 @@
+// Item: json.bigint
+// Category: stages
+// About: bigint() gives the same BigInt from a Json known while compiling, holding it as text, as from the number parsed while running.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse
+// expect output: 12345678901234567890 12345678901234567890
+
+use std.json
+
+fn main() ! JsonError {
+    const known: Json = {"id": "12345678901234567890"}
+    const parsed = try json.parse(`\{"id": 12345678901234567890}`)
+    print(known["id"].bigint() ?? 0, parsed["id"].bigint() ?? 0)
+}

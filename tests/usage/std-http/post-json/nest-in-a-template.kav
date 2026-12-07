@@ -1,0 +1,26 @@
+// Item: std.http.post_json
+// Category: nest
+// About: The answer of http.post_json is used inside a template, without a variable.
+// Spec: 14.11, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.read_json, std.http.json_response, std.http.text, std.json.of, std.net.listen
+// Needs: net
+// expect output: doubled: 42
+
+use std.http
+use std.json
+use std.net
+
+fn double(r: Request) -> Response {
+    const n = http.read_json<Int>(r) catch _ => return http.text(400, "not a number")
+    http.json_response(200, json.of(n * 2))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, double)
+    const url = `http://{listener.address()}/double`
+    print(`doubled: {try http.post_json<Int>(url, json.of(21))}`)
+}

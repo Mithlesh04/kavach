@@ -1,0 +1,25 @@
+schema = 1
+item = "ring.capacity"
+category = "inputs"
+about = "Ring.capacity given {what} as its size, with [1, 2, 3, 4] first, keeps {shown}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn make(size: Int) -> Ring<Int> {{
+    Ring.capacity({arg}, [1, 2, 3, 4])
+}}
+
+fn main() {{
+    print(make(2))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "arg", "shown"]
+rows = [
+  ["parameter",     "a parameter (2)",             "size",                  "[3, 4]"],
+  ["expression",    "arithmetic on it (3)",        "size + 1",              "[2, 3, 4]"],
+  ["call-result",   "a method's result (3)",       "[size, 3].max() ?? 0",  "[2, 3, 4]"],
+  ["zero",          "a parameter times 0",         "size * 0",              "[]"],
+  ["below-zero",    "a number below 0",            "size - 5",              "[]"],
+]

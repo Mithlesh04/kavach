@@ -1,0 +1,18 @@
+// Item: std.window.wake
+// Category: edges
+// About: `wake()` on a closed window does nothing, and a closed window has no events left to give.
+// Spec: 14.22.1, 14.22, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.close
+// expect test pass
+
+use std.window
+
+test "waking a closed window does nothing" uses Window with Window = fake {
+    const win = try window.open("Clock", 320, 200)
+    win.close()
+    win.wake()
+    assert win.events() == []
+}

@@ -1,0 +1,28 @@
+// Item: std.system.disks
+// Category: recipes
+// About: A build tool puts its cache on the first fixed solid-state drive, or says none.
+// Spec: 14.25, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.find
+// Needs: machine
+// expect output: nvme0n1
+// expect output: none
+
+use std.system
+
+fn cache_disk(disks: [Disk]) -> String {
+    disks.find(d => d.kind == DiskKind.Ssd and not d.removable)?.name ?? "none"
+}
+
+fn main() {
+    const disks = [
+        Disk(name: "sda", model: "Disk A", size: 500_000_000_000, kind: DiskKind.Hdd, removable: false),
+        Disk(name: "sdb", model: "Pen", size: 32_000_000_000, kind: DiskKind.Ssd, removable: true),
+        Disk(name: "nvme0n1", model: "Disk B", size: 1_000_000_000_000, kind: DiskKind.Ssd, removable: false),
+    ]
+    print(cache_disk(disks))
+    print(cache_disk([]))
+    const _cache = cache_disk(system.disks())
+}

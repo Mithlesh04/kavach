@@ -1,0 +1,20 @@
+// Item: only
+// Category: places
+// About: A lambda given to map keeps two fields of each record.
+// Spec: 2.24, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [(id: 1, name: "Asha"), (id: 2, name: "Ravi")]
+
+type User {
+    id: Int
+    name: String
+    email: String
+}
+
+fn main() {
+    const users = [User(id: 1, name: "Asha", email: "a@x.in"), User(id: 2, name: "Ravi", email: "r@x.in")]
+    print(users.map(u => u.only(id, name)))
+}

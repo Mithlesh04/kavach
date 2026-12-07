@@ -1,0 +1,16 @@
+// Item: std.system.cpu
+// Category: misuse
+// About: A Cpu has a model, a maker and a speed; the number of cores comes from system.cores().
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(system.cores().physical)
+// expect compile error
+
+use std.system
+
+fn main() uses System {
+    print(system.cpu().cores)         // error: no-field
+}

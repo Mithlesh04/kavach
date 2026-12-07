@@ -1,0 +1,18 @@
+// Item: bytes.of
+// Category: inputs
+// About: Bytes.of takes its number from a parameter and big_endian from a variable.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Bytes(1f90)
+// expect output: Bytes(901f)
+
+fn port_bytes(port: UInt16, network: Bool) -> Bytes {
+    Bytes.of<UInt16>(port, big_endian: network)
+}
+
+fn main() {
+    print(port_bytes(8080, true))
+    print(port_bytes(8080, false))
+}

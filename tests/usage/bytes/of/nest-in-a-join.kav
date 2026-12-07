@@ -1,0 +1,13 @@
+// Item: bytes.of
+// Category: nest
+// About: Bytes.of is joined with + to the bytes of a text.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.plus, string.bytes
+// expect output: Bytes(00026869)
+
+fn main() {
+    print(Bytes.of<UInt16>(2, big_endian: true) + "hi".bytes())
+}

@@ -1,0 +1,33 @@
+// Item: std.grpc.serve_talks
+// Category: basic
+// About: grpc.serve_talks answers each message of a conversation as soon as it arrives.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.talk_with, std.grpc.read, std.grpc.reply, std.net.listen
+// Needs: net
+// expect output: you said: hi
+// expect output: you said: bye
+
+use std.grpc
+use std.net
+
+pub type Line {
+    text: String
+}
+
+fn echo(call: GrpcCall) -> GrpcReply {
+    const line = grpc.read<Line>(call) catch _ => Line(text: "")
+    grpc.reply(Line(text: `you said: {line.text}`))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve_talks(listener, echo, ["/chat.Echo/Talk"])
+    const target = `http://{listener.address()}`
+    try grpc.talk_with<Line, Line>(target, "/chat.Echo/Talk", [Line(text: "hi")], l => {
+        print(l.text)
+        if l.text == "you said: hi" { [Line(text: "bye")] } else { none }
+    })
+}

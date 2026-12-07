@@ -1,0 +1,20 @@
+// Item: named-arguments
+// Category: recipes
+// About: A link builder takes a path and has defaults for the host and for https, which callers name only when they differ.
+// Spec: 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// expect output: https://kavachlang.com/docs
+// expect output: http://localhost/x
+
+fn link(path: String, host: String = "kavachlang.com", secure: Bool = true) -> String {
+    const scheme = if secure { "https" } else { "http" }
+    `{scheme}://{host}/{path}`
+}
+
+fn main() {
+    print(link("docs"))
+    print(link("x", secure: false, host: "localhost"))
+}

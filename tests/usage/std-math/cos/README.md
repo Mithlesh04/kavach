@@ -1,0 +1,21 @@
+# std.math.cos
+
+`math.cos(x)` is the cosine of an angle `x` in radians, for `Float` or `Float32`, in the same type, within one unit in the last place, the same bits everywhere ([14.5](../../../../docs/spec/14-standard-library/05-math.md)).
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-sixty-degrees](basic-sixty-degrees.kav) | basic | positive | cos of pi / 3 |
+| [conformance: math-angles-exp-and-ln](../../../conformance/14-standard-library/math-angles-exp-and-ln.kav) | basic | conformance | already a conformance test, linked, not copied |
+| n/a | forms |  | one argument, written one way; only `abs`, `min`, `max` and `clamp` have a method form too |
+| n/a | layout |  | made by the tool from the other cases |
+| [inputs-parameter](inputs-parameter.kav) | inputs | positive | the angle from a parameter |
+| [types-generic-floating.cases.toml](../types-generic-floating.cases.toml) | types | positive, 1 row | in a function generic over `Floating`, for `Float` and `Float32` |
+| [nest-in-point](nest-in-point.kav) | nest | positive | cos inside a tuple |
+| [chain-max](chain-max.kav) | chain | positive | cos, then max |
+| [places-module-constant.cases.toml](../places-module-constant.cases.toml) | places | positive, 1 row | in a module constant |
+| [mix-for-loop.cases.toml](../mix-for-loop.cases.toml) | mix | positive, 1 row | in an `if` inside a `for` loop |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | zeros, turns, a negative angle, Float32 |
+| [misuse-without-use](misuse-without-use.kav) | misuse | negative | math without `use std.math` |
+| n/a | fails |  | a float function never panics: past its domain it gives `NaN` or an infinity, in edges.cases.toml |
+| [recipes-ladder-base](recipes-ladder-base.kav) | recipes | positive | how far from the wall a 10 m ladder stands at each angle, to the centimetre |
+| [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

@@ -1,0 +1,23 @@
+schema = 1
+item = "{item}"
+category = "stages"
+about = "{call} passes known values that break {item}'s contract, so it always panics and is a compile error."
+spec = "14.5, 7.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn main() {
+    print({call})       // error: always-fails
+}
+'''
+expect_compile_error = true
+columns = ["case", "item", "call"]
+rows = [
+  ["isqrt-negative",   "std.math.isqrt",  "math.isqrt(-4)"],
+  ["comb-negative-n",  "std.math.comb",   "math.comb(-1, 2) ?? 0"],
+  ["comb-negative-k",  "std.math.comb",   "math.comb(5, -1) ?? 0"],
+  ["perm-negative-n",  "std.math.perm",   "math.perm(-1, 2) ?? 0"],
+  ["perm-negative-k",  "std.math.perm",   "math.perm(5, -1) ?? 0"],
+]

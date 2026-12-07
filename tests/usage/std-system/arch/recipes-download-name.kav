@@ -1,0 +1,22 @@
+// Item: std.system.arch
+// Category: recipes
+// About: An updater names the download for this machine from its system and architecture.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.system.os, string.ends_with
+// Needs: machine
+// expect output: shop-linux-aarch64.tar.gz
+// expect output: true
+
+use std.system
+
+fn download_name(os: String, arch: String) -> String {
+    `shop-{os}-{arch}.tar.gz`
+}
+
+fn main() {
+    print(download_name("linux", "aarch64"))
+    print(download_name(system.os().name, system.arch()).ends_with(".tar.gz"))
+}

@@ -1,0 +1,19 @@
+// Item: operator.arithmetic
+// Category: types
+// About: `Div<Int>` lets a type be divided by an Int on the right, giving the type back.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Duration(seconds: 30)
+
+type Duration: Div<Int> {
+    seconds: Int
+
+    fn div(self, other: Int) -> Duration { Duration(seconds: self.seconds / other) }
+}
+
+fn main() {
+    const lap = Duration(seconds: 90)
+    print(lap / 3)
+}

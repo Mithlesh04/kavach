@@ -1,0 +1,16 @@
+// Item: std.random.Key.shuffle
+// Category: types
+// About: key.shuffle of a list of tuples gives a list of the same tuples, which sort back to the list.
+// Spec: 14.15, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sort
+// expect output: [("a", 1), ("b", 2), ("c", 3)]
+
+use std.random
+
+fn main() {
+    const pairs = [("b", 2), ("c", 3), ("a", 1)]
+    print(random.key(5).shuffle(pairs).sort())
+}

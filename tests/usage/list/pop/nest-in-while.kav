@@ -1,0 +1,18 @@
+// Item: list.pop
+// Category: nest
+// About: pop inside print, in a while loop, empties a stack newest first.
+// Spec: 14.2, 4.5, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while
+// expect output: c
+// expect output: b
+// expect output: a
+
+fn main() {
+    let undo = ["a", "b", "c"]
+    while not undo.is_empty() {
+        print(undo.pop() ?? "")
+    }
+}

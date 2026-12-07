@@ -1,0 +1,25 @@
+// Item: within
+// Category: fails
+// About: try on the wait of a task that ran out of time ends main with the time limit's error.
+// Spec: 9.6, 5.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, try
+// expect output: waiting
+// expect stderr: error: timed out after 30 ms
+// expect exit: 1
+
+fn spin(start: Int) -> Int {
+    let n = start
+    while true {
+        n = n % 1000 + 1
+    }
+    n
+}
+
+fn main() ! Error {
+    const job = spawn spin(0) within 30.ms
+    print("waiting")
+    print(try job.wait())
+}

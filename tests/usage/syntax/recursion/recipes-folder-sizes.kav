@@ -1,0 +1,27 @@
+// Item: recursion
+// Category: recipes
+// About: The size of a folder tree is its own size plus the size of each child folder, worked out by recursion.
+// Spec: 3.8, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.sum
+// expect output: 35
+
+type Folder {
+    name: String
+    size: Int
+    children: [Folder]
+}
+
+fn total_size(folder: Folder) -> Int {
+    folder.size + folder.children.sum(child => total_size(child))
+}
+
+fn main() {
+    const raw = Folder(name: "raw", size: 20, children: [])
+    const photos = Folder(name: "photos", size: 10, children: [raw])
+    const docs = Folder(name: "docs", size: 4, children: [])
+    const home = Folder(name: "home", size: 1, children: [docs, photos])
+    print(total_size(home))
+}

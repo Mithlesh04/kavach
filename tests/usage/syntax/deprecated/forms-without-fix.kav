@@ -1,0 +1,19 @@
+// Item: deprecated
+// Category: forms
+// About: fix is optional: deprecated with only a message still warns at each call.
+// Spec: 12.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn
+// expect warning
+// expect output: 18
+
+deprecated "tax is now worked out by the billing service"
+fn tax_percent(state: String) -> Int {
+    if state == "KA" { 18 } else { 12 }
+}
+
+fn main() {
+    print(tax_percent("KA"))        // warning: check
+}

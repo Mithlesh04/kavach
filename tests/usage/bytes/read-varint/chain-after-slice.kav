@@ -1,0 +1,13 @@
+// Item: bytes.read_varint
+// Category: chain
+// About: read_varint reads a slice that starts at the number.
+// Spec: 2.13, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.slice
+// expect output: 300
+
+fn main() {
+    print(Bytes([9, 172, 2])[1:].read_varint(0)?.value ?? 0)
+}

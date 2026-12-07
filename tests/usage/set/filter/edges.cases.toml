@@ -1,0 +1,23 @@
+schema = 1
+item = "set.filter"
+category = "edges"
+about = "filter over {values} with `{f}` gives {shown}."
+spec = "14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const values: {type} = {values}
+    print(values.filter({f}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "type", "values", "f", "shown"]
+rows = [
+  ["empty",         "Set<Int>",          "Set.of()",              "n => n > 0",           "Set.of()"],
+  ["none-pass",     "Set<Int>",          "Set.of(1, 2)",          "n => n > 5",           "Set.of()"],
+  ["all-pass",      "Set<Int>",          "Set.of(3, 1)",          "n => n > 0",           "Set.of(3, 1)"],
+  ["unicode",       "Set<String>",       'Set.of("chai", "नमस्ते")', 'w => w.starts_with("न")', 'Set.of("नमस्ते")'],
+  ["tuples",        "Set<(Int, Bool)>",  "Set.of((1, true), (2, false))", "p => p.1",     "Set.of((1, true))"],
+  ["optionals",     "Set<Int?>",         "Set.of(1, none)",       "n => n == none",       "Set.of(none)"],
+]

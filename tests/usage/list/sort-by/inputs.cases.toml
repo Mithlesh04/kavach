@@ -1,0 +1,37 @@
+schema = 1
+item = "list.sort_by"
+category = "inputs"
+about = "sort_by given {what} puts the names in the order {shown}."
+spec = "14.2, 3.3, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Person {{
+    name: String
+    age: Int
+}}
+
+fn name_of(p: Person) -> String {{
+    p.name
+}}
+
+fn main() {{
+    const people = [
+        Person(name: "Asha", age: 31),
+        Person(name: "Ravi", age: 27),
+        Person(name: "Meera", age: 31),
+        Person(name: "Dev", age: 19),
+    ]
+    print(people.sort_by({key}).map(name_of))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "key", "shown"]
+rows = [
+  ["field-lambda",    "a .field lambda; equal ages keep their order",   ".age",                     '["Dev", "Ravi", "Asha", "Meera"]'],
+  ["named-function",  "a named function",                               "name_of",                  '["Asha", "Dev", "Meera", "Ravi"]'],
+  ["negated-key",     "a negated number, for largest first",            "p => -p.age",              '["Asha", "Meera", "Ravi", "Dev"]'],
+  ["tuple-key",       "a tuple of age and name",                        "p => (p.age, p.name)",     '["Dev", "Ravi", "Asha", "Meera"]'],
+  ["mixed-tuple",     "a tuple of oldest first, then name",             "p => (-p.age, p.name)",    '["Asha", "Meera", "Ravi", "Dev"]'],
+  ["call-in-key",     "a key that calls a method",                      "p => p.name.len()",        '["Dev", "Asha", "Ravi", "Meera"]'],
+]

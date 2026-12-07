@@ -1,0 +1,23 @@
+schema = 1
+item = "std.term.cyan"
+category = "inputs"
+about = "term.cyan takes its text as {how} and gives it back unchanged when output is not a terminal."
+spec = "14.13"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.term
+
+fn main() {
+    const word = "hint"
+    print(term.cyan({arg}))
+}
+"""
+expect_output = ["{shown}"]
+columns = ["how", "arg", "shown"]
+rows = [
+  ["variable",   'word',           "hint"],
+  ["expression", 'word + "!"',     "hint!"],
+  ["method",     'word.upper()',   "HINT"],
+  ["slice",      'word[:2]',       "hi"],
+]

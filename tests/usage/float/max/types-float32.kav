@@ -1,0 +1,14 @@
+// Item: float.max
+// Category: types
+// About: max of two Float32 values is a Float32.
+// Spec: 14.2, 2.1, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0.5
+
+fn main() {
+    const low: Float32 = -0.75
+    const high: Float32 = 0.5
+    print(low.max(high))
+}

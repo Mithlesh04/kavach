@@ -1,0 +1,19 @@
+// Item: std.window.title
+// Category: edges
+// About: The title is kept by `std.window`, so a Unicode title, and a title after `close()`, read back as set.
+// Spec: 14.22, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.close
+// expect test pass
+
+use std.window
+
+test "the title stays after close" uses Window with Window = fake {
+    const win = try window.open("", 320, 200)
+    assert win.title() == ""
+    win.set_title("नमस्ते - संपादक")
+    win.close()
+    assert win.title() == "नमस्ते - संपादक"
+}

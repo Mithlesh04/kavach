@@ -1,0 +1,29 @@
+// Item: kavach-toml.run.cores
+// Category: mix
+// About: An on cores(8) loop under [run] cores = 1 runs on the one core it may use and gives the one-core result.
+// Spec: 4.9, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: on
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [run]
+//     cores = 1
+// expect output: [100, 200, 300, 400]
+// expect output: 1000
+
+fn main() {
+    const prices = [10, 20, 30, 40]
+    let totals = [0, 0, 0, 0]
+    let grand_total = 0
+    on cores(8) for i in 0..4 {
+        totals[i] = prices[i] * 10
+        grand_total += prices[i] * 10
+    }
+    print(totals)
+    print(grand_total)
+}

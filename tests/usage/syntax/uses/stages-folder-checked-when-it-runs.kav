@@ -1,0 +1,25 @@
+// Item: uses
+// Category: stages
+// About: Fs.read is checked while compiling, but the folder in uses Fs.read("…") only when the program runs: a path written out that leaves the folder compiles, and the read fails with Denied.
+// Spec: 8.1, 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.read_text, std.fs.write_text, std.fs.create_dir, std.fs.remove_all
+// Needs: files
+// expect output: Denied(path: "usage-uses-stages/prices.txt")
+// expect output: tea 20
+
+use std.fs
+
+fn load_report() -> String uses Fs.read("./usage-uses-stages/reports") {
+    fs.read_text("usage-uses-stages/prices.txt") catch e => `{e}`
+}
+
+fn main() ! FsError uses Fs, Console {
+    try fs.create_dir("usage-uses-stages/reports")
+    try fs.write_text("usage-uses-stages/prices.txt", "tea 20")
+    print(load_report())
+    print(try fs.read_text("usage-uses-stages/prices.txt"))
+    try fs.remove_all("usage-uses-stages")
+}

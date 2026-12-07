@@ -1,0 +1,13 @@
+// Item: bytes.text
+// Category: chain
+// About: text reads a slice of bytes.
+// Spec: 2.13, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.slice
+// expect output: ch
+
+fn main() {
+    print("chai".bytes()[0:2].text() ?? "")
+}

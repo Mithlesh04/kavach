@@ -1,0 +1,13 @@
+// Item: text-builder.len
+// Category: basic
+// About: len gives how many characters a builder holds.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4
+
+fn main() {
+    const b = TextBuilder("chai")
+    print(b.len())
+}

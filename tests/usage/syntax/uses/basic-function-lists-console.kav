@@ -1,0 +1,16 @@
+// Item: uses
+// Category: basic
+// About: A function lists the capability it uses with `uses`, and main may call it.
+// Spec: 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: hello, asha
+
+fn greet(name: String) uses Console {
+    print(`hello, {name}`)
+}
+
+fn main() {
+    greet("asha")
+}

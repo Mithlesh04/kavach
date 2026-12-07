@@ -1,0 +1,31 @@
+// Item: partial
+// Category: forms
+// About: x with changes sets the given fields, clears the cleared ones and keeps the rest.
+// Spec: 2.24, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: with
+// expect output: asha@new.in
+// expect output: none
+// expect output: Asha
+
+type User {
+    id: Int
+    name: String
+    email: String
+    nick?: String
+    secret password: String
+}
+
+fn update(u: User, changes: (partial User without id, password)) -> User {
+    u with changes
+}
+
+fn main() {
+    const asha = User(id: 1, name: "Asha", email: "asha@example.com", nick: "ash", password: "s3cret")
+    const moved = update(asha, (email: "asha@new.in", nick: none))
+    print(moved.email)
+    print(moved.nick)
+    print(moved.name)
+}

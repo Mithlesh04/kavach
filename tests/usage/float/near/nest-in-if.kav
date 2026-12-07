@@ -1,0 +1,21 @@
+// Item: float.near
+// Category: nest
+// About: Ten payments of 0.1, added one by one, are near 1.0, which an if tests.
+// Spec: 14.2, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: balanced
+
+fn main() {
+    let total = 0.0
+    for _ in 0..10 {
+        total += 0.1
+    }
+    if total.near(1.0) {
+        print("balanced")
+    } else {
+        print("off")
+    }
+}

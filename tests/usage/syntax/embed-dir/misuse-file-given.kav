@@ -1,0 +1,26 @@
+// Item: embed_dir
+// Category: misuse
+// About: embed_dir takes a folder; a file is refused, as embed is for one file.
+// Spec: 10.16, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: embed
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: assets/pages/home.txt
+//     Welcome
+// File: assets/pages/about.txt
+//     About us
+// Fix:
+//     fn main() {
+//         print(embed_dir("assets/pages").len())
+//     }
+// expect compile error
+
+fn main() {
+    print(embed_dir("assets/pages/home.txt").len())     // error: embedded-file
+}

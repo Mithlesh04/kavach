@@ -1,0 +1,17 @@
+// Item: json.list
+// Category: misuse
+// About: list() gives a [Json]?, so a for over it needs a default.
+// Spec: 2.12, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     for tag in doc["tags"].list() ?? [] {
+// expect compile error
+
+fn main() {
+    const doc: Json = {"tags": ["a"]}
+    for tag in doc["tags"].list() {        // error: type-mismatch
+        print(tag)
+    }
+}

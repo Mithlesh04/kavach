@@ -1,0 +1,16 @@
+// Item: std.term.green
+// Category: nest
+// About: term.green can be one branch of an if expression whose value is printed.
+// Spec: 14.13, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// expect output: done
+
+use std.term
+
+fn main() {
+    const finished = true
+    print(if finished { term.green("done") } else { "waiting" })
+}

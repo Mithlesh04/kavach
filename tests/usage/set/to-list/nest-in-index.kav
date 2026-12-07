@@ -1,0 +1,13 @@
+// Item: set.to_list
+// Category: nest
+// About: to_list is indexed, so the first value added is read by position.
+// Spec: 14.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: asha
+
+fn main() {
+    const queue = Set.of("asha", "ravi")
+    print(queue.to_list()[0])
+}

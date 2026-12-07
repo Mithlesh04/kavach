@@ -1,0 +1,21 @@
+// Item: std.crypto.ed25519_public
+// Category: misuse
+// About: crypto.ed25519_public fails with BadKey for a key of another kind, so its error must be handled.
+// Spec: 14.19, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_secret
+// Fix:
+//     fn main() ! CryptoError {
+//         const public = try crypto.ed25519_public(crypto.ed25519_secret())
+//         print(public.len() > 0)
+//     }
+// expect compile error
+
+use std.crypto
+
+fn main() {
+    const public = crypto.ed25519_public(crypto.ed25519_secret())     // error: can-fail
+    print(public.len() > 0)
+}

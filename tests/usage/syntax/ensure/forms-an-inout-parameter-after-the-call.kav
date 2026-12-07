@@ -1,0 +1,21 @@
+// Item: ensure
+// Category: forms
+// About: For an inout parameter, ensure sees the new value the caller gets back.
+// Spec: 7.2, 3.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: inout
+// expect output: 110
+
+fn add_tax(inout total: Int, percent: Int)
+    ensure total > 100
+{
+    total = total + total * percent / 100
+}
+
+fn main() {
+    let total = 100
+    add_tax(total, 10)
+    print(total)
+}

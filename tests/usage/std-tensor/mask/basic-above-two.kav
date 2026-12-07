@@ -1,0 +1,15 @@
+// Item: std.tensor.Tensor.mask
+// Category: basic
+// About: A mask made by a comparison picks numbers out, in order.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [3, 4]
+
+use std.tensor
+
+fn main() {
+    const t = tensor.of([1, 2, 3, 4])
+    print(t[t > 2].items)
+}

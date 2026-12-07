@@ -1,0 +1,25 @@
+// Item: block
+// Category: places
+// About: A match arm can be a block, and its last expression is the arm's value.
+// Spec: 1.9, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect output: 40 cm
+// expect output: 3 m
+
+fn describe(centimeters: Int) -> String {
+    match centimeters {
+        0..=99 => `{centimeters} cm`
+        _ => {
+            const meters = centimeters / 100
+            `{meters} m`
+        }
+    }
+}
+
+fn main() {
+    print(describe(40))
+    print(describe(300))
+}

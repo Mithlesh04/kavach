@@ -1,0 +1,19 @@
+// Item: operator.arithmetic
+// Category: stages
+// About: A sum of literals past Int is worked out exactly as a BigInt, but the same sum with its first number in a let is Int arithmetic the compiler knows always overflows.
+// Spec: 2.1, 1.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: let, print
+// Fix:
+//     print(9223372036854775807 + 1)
+//     let largest = BigInt(9223372036854775807)
+//     print(largest + 1)
+// expect compile error
+
+fn main() {
+    print(9223372036854775807 + 1)
+    let largest = 9223372036854775807
+    print(largest + 1)                // error: always-fails
+}

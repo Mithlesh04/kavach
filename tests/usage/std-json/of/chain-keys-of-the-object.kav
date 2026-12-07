@@ -1,0 +1,21 @@
+// Item: std.json.of
+// Category: chain
+// About: The object json.of gives is read as a dict and its keys are listed.
+// Spec: 2.12, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.object, dict.keys
+// expect output: ["sku", "qty", "note"]
+
+use std.json
+
+type Line {
+    sku: String
+    qty: Int
+    note: String?
+}
+
+fn main() {
+    print(json.of(Line(sku: "p-1", qty: 2, note: none)).object()?.keys() ?? [])
+}

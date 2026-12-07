@@ -1,0 +1,19 @@
+// Item: std.random.bytes
+// Category: places
+// About: random.bytes is called on each turn of a for loop, adding up the lengths.
+// Spec: 14.15, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 24
+
+use std.random
+
+fn main() {
+    let total = 0
+    for _ in 0..3 {
+        total += random.bytes(8).len()
+    }
+    print(total)
+}

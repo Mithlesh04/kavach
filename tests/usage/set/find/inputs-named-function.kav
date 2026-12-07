@@ -1,0 +1,17 @@
+// Item: set.find
+// Category: inputs
+// About: find takes a named function as its test.
+// Spec: 14.2, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ravi@shop.in
+
+fn is_email(text: String) -> Bool {
+    text.contains("@")
+}
+
+fn main() {
+    const contacts = Set.of("98400 12345", "ravi@shop.in", "asha@shop.in")
+    print(contacts.find(is_email) ?? "none")
+}

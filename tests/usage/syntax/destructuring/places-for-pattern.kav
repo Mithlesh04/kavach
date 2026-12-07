@@ -1,0 +1,17 @@
+// Item: destructuring
+// Category: places
+// About: A for loop takes each tuple of a list apart into names.
+// Spec: 1.12, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: tea costs 20
+// expect output: coffee costs 35
+
+fn main() {
+    const menu = [("tea", 20), ("coffee", 35)]
+    for (drink, price) in menu {
+        print(`{drink} costs {price}`)
+    }
+}

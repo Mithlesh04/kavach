@@ -1,0 +1,14 @@
+// Item: int.clamp
+// Category: nest
+// About: clamp inside a lambda limits each reading to a byte's range.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [0, 50, 255]
+
+fn main() {
+    const readings = [-5, 50, 500]
+    print(readings.map(r => r.clamp(0, 255)))
+}

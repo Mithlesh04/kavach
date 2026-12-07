@@ -1,0 +1,24 @@
+schema = 1
+item = "bigint"
+category = "declare"
+about = "A {first} is not a {second}: there are no implicit conversions, so giving one to the other is a compile error."
+spec = "2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const count: {first} = 5
+    const copy: {second} = count       // error: type-mismatch
+    print(copy)
+}
+'''
+expect_compile_error = true
+columns = ["case", "first", "second"]
+rows = [
+  ["BigInt-to-Int",          "BigInt",           "Int"],
+  ["Int-to-BigInt",          "Int",              "BigInt"],
+  ["BigInt-to-UInt64",       "BigInt",           "UInt64"],
+  ["BigInt-to-Decimal",      "BigInt",           "Decimal"],
+  ["UInt-bits-128-to-BigInt", "UInt<bits: 128>", "BigInt"],
+  ["BigInt-to-Int-bits-256", "BigInt",           "Int<bits: 256>"],
+]

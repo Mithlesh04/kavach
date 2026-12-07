@@ -1,0 +1,17 @@
+// Item: json.bool
+// Category: misuse
+// About: bool() gives a Bool?, which can't be an if condition without a default.
+// Spec: 2.12, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     if doc["paid"].bool() ?? false {
+// expect compile error
+
+fn main() {
+    const doc: Json = {"paid": true}
+    if doc["paid"].bool() {             // error: type-mismatch
+        print("paid")
+    }
+}

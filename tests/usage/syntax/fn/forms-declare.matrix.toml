@@ -1,0 +1,155 @@
+schema = 1
+item = "fn"
+category = "forms"
+about = "A {form} with {count} {param.type} parameters and a {ret} result gives back its first argument."
+spec = "3.1, 3.3, 3.4, 2.5, 2.7, 2.9, 5.3"
+since = "1.0.0"
+source = "ai"
+uses = "lambda, function-values, generics"
+strength = "pairwise"
+template = """
+{ret.top}{form.top}fn main() {
+    {form.prep}{ret.use}{count.mark}
+}
+"""
+expect_output = ["{param.shown}"]
+
+# Every field below that holds Kavach code uses `{name.field}` only for
+# the axes; a `{` followed by a space or a line end is Kavach's own.
+
+[axes]
+param = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text"] }
+
+# How many parameters, all of the parameter's type. With more than one,
+# the body reads each of them (an unread parameter is a warning, 1.4) and
+# gives back the first.
+[[axes.count]]
+name = "one"
+decl = "first: {form.ptype}"
+types = "{form.ptype}"
+names = "first"
+args = "{param.sample}"
+pick = "first"
+mark = ""
+
+[[axes.count]]
+name = "two"
+decl = "first: {form.ptype}, second: {form.ptype}"
+types = "{form.ptype}, {form.ptype}"
+names = "first, second"
+args = "{param.sample}, {param.other}"
+pick = "[first, second][0]"
+mark = ""
+
+[[axes.count]]
+name = "three"
+decl = "first: {form.ptype}, second: {form.ptype}, third: {form.ptype}"
+types = "{form.ptype}, {form.ptype}, {form.ptype}"
+names = "first, second, third"
+args = "{param.sample}, {param.other}, {param.other}"
+pick = "[first, second, third][0]"
+mark = ""
+
+# Bad: two parameters, and the call gives only one (3.1, 3.4).
+[[axes.count]]
+name = "two-given-one"
+decl = "first: {form.ptype}, second: {form.ptype}"
+types = "{form.ptype}, {form.ptype}"
+names = "first, second"
+args = "{param.sample}"
+pick = "[first, second][0]"
+mark = "    // error: arguments"
+expect_compile_error = true
+
+# What the function gives back, and how main uses it.
+[[axes.ret]]
+name = "value"
+top = ""
+sig = " -> {form.ptype}"
+body = "{count.pick}"
+use = "print({form.call}({count.args}))"
+
+[[axes.ret]]
+name = "optional"
+top = ""
+sig = " -> {form.ptype}?"
+body = "{count.pick}"
+use = "print({form.call}({count.args}))"
+
+[[axes.ret]]
+name = "no"
+top = ""
+sig = ""
+body = "print({count.pick})"
+use = "{form.call}({count.args})"
+
+[[axes.ret]]
+name = "can-fail"
+top = "type Problem = Missing | Broken\n\n"
+sig = " -> {form.ptype} ! Problem"
+body = "{count.pick}"
+use = "print({form.call}({count.args}) catch {param.other})"
+
+# How the function is declared and reached.
+[[axes.form]]
+name = "fn"
+ptype = "{param.type}"
+call = "pick"
+prep = ""
+top = """
+fn pick({count.decl}){ret.sig} {
+    {ret.body}
+}
+
+"""
+
+[[axes.form]]
+name = "function in a type"
+ptype = "{param.type}"
+call = "Picker.pick"
+prep = ""
+top = """
+type Picker {
+    label: String
+
+    fn pick({count.decl}){ret.sig} {
+        {ret.body}
+    }
+}
+
+"""
+
+[[axes.form]]
+name = "generic fn"
+ptype = "T"
+call = "pick<{param.type}>"
+prep = ""
+top = """
+fn pick<T>({count.decl}){ret.sig} {
+    {ret.body}
+}
+
+"""
+
+[[axes.form]]
+name = "function value"
+ptype = "{param.type}"
+call = "chosen"
+prep = "const chosen: fn({count.types}){ret.sig} = pick\n    "
+top = """
+fn pick({count.decl}){ret.sig} {
+    {ret.body}
+}
+
+"""
+
+[[axes.form]]
+name = "lambda"
+ptype = "{param.type}"
+call = "pick"
+top = ""
+prep = """
+const pick: fn({count.types}){ret.sig} = ({count.names}) => {
+        {ret.body}
+    }
+    """

@@ -1,0 +1,17 @@
+// Item: kavach-cli.run
+// Category: forms
+// About: kv is a short alias for kavach, so kv run runs the project.
+// Spec: 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kv run
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect output: shop is open
+
+fn main() {
+    print("shop is open")
+}

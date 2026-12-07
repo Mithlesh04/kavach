@@ -1,0 +1,31 @@
+// Item: literal
+// Category: mix
+// About: A checker that gives a union value lets a tagged literal be matched on like any variant.
+// Spec: 10.15, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, match, fail
+// expect output: send a page
+
+type Level = Low | High
+
+literal level: Level check read_level
+
+fn read_level(text: String) -> Level ! [LiteralProblem] {
+    if text == "low" {
+        return Level.Low
+    }
+    if text == "high" {
+        return Level.High
+    }
+    fail [LiteralProblem(at: 0, length: text.len(), message: "a level is low or high")]
+}
+
+fn main() {
+    const alert = level"high"
+    print(match alert {
+        Level.Low => "write a log line",
+        Level.High => "send a page",
+    })
+}

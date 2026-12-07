@@ -1,0 +1,25 @@
+schema = 1
+item = "json.list"
+category = "edges"
+about = "list() of the JSON {text} gives {shown}."
+spec = "2.12"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.parse"
+template = '''
+use std.json
+
+fn main() ! JsonError {
+    const value = try json.parse({text})
+    print(value.list())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "text", "shown"]
+rows = [
+  ["numbers",      "\"[1, 2]\"",       "[1, 2]"],
+  ["empty",        "\"[]\"",           "[]"],
+  ["nested",       "\"[[1], []]\"",    "[[1], []]"],
+  ["an-object",    "`\\{\"a\": 1}`",   "none"],
+  ["text",         "`\"[1]\"`",        "none"],
+]

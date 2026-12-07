@@ -1,0 +1,22 @@
+// Item: std.text.nfc
+// Category: inputs
+// About: nfc makes two parameters written with different code points compare equal.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: false
+// expect output: true
+
+use std.text
+
+fn same_name(a: String, b: String) -> Bool {
+    text.nfc(a) == text.nfc(b)
+}
+
+fn main() {
+    const typed = `Jos\u{E9}`
+    const pasted = `Jose\u{301}`
+    print(typed == pasted)
+    print(same_name(typed, pasted))
+}

@@ -1,0 +1,20 @@
+// Item: std.process.start
+// Category: fails
+// About: Under uses Process("git"), start of the path "./git" is refused with Denied, as run's is.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: process
+// expect output: Denied(program: "./git")
+
+use std.process
+
+fn start_local() -> String uses Process("git") {
+    const child = process.start("./git", ["--version"]) catch e => return `{e}`
+    `{child.wait().code}`
+}
+
+fn main() {
+    print(start_local())
+}

@@ -1,0 +1,21 @@
+// Item: std.fs.write_durable
+// Category: misuse
+// About: write_durable changes a file, so a function with only Fs.read can't call it.
+// Spec: 14.3, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn commit(path: String, data: Bytes) ! FsError uses Fs.write {
+//         try fs.write_durable(path, data)
+//     }
+// expect compile error
+
+use std.fs
+
+pub fn commit(path: String, data: Bytes) ! FsError uses Fs.read {
+    try fs.write_durable(path, data)        // error: capability
+}
+
+fn main() {
+}

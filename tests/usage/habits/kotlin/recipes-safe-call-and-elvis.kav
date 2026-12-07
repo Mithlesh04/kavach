@@ -1,0 +1,26 @@
+// Item: habits.kotlin
+// Category: recipes
+// About: Kotlin's `customer.address?.city ?: "no city"` in Kavach: `?.` reads through an optional, and `??` gives the default.
+// Spec: 2.7, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, optional, operator.optional-chain, operator.default, for
+// expect output: Asha: Pune
+// expect output: Ravi: no city
+
+type Address {
+    city: String
+}
+
+type Customer {
+    name: String
+    address?: Address
+}
+
+fn main() {
+    const customers = [Customer(name: "Asha", address: Address(city: "Pune")), Customer(name: "Ravi")]
+    for customer in customers {
+        print(`{customer.name}: {customer.address?.city ?? "no city"}`)
+    }
+}

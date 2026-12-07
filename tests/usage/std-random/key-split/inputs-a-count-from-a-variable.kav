@@ -1,0 +1,18 @@
+// Item: std.random.Key.split
+// Category: inputs
+// About: The count may be a variable or a list's length.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 8
+// expect output: 3
+
+use std.random
+
+fn main() {
+    const workers = 8
+    print(random.key(1).split(workers).len())
+    const jobs = ["parse", "check", "write"]
+    print(random.key(1).split(jobs.len()).len())
+}

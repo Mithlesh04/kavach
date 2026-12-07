@@ -1,0 +1,18 @@
+// Item: std.clipboard.write_text
+// Category: inputs
+// About: Each write replaces what was there, and text built from a variable and Unicode text are kept as written.
+// Spec: 14.17, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.clipboard.read_text
+// expect test pass
+
+use std.clipboard
+
+test "the last write wins" uses Clipboard {
+    const order = 12
+    try clipboard.write_text(`order {order}`)
+    try clipboard.write_text("नमस्ते, चाय")
+    assert (try clipboard.read_text()) == "नमस्ते, चाय"
+}

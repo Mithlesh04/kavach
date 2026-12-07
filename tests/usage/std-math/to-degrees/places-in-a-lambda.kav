@@ -1,0 +1,16 @@
+// Item: std.math.to_degrees
+// Category: places
+// About: to_degrees is called inside a lambda; halving pi halves the exact result.
+// Spec: 14.5, 3.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda, list.map
+// expect output: [180.0, 90.0]
+
+use std.math
+
+fn main() {
+    const angles = [math.pi, math.pi / 2.0]
+    print(angles.map(a => math.to_degrees(a)))
+}

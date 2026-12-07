@@ -1,0 +1,25 @@
+// Item: panic
+// Category: recipes
+// About: Each panel of a dashboard is drawn in a task of its own, so a panel whose code panics stops only its task and the others are still shown.
+// Spec: 5.6, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, for, catch
+// expect output: [clock]
+// expect output: weather failed
+// expect output: [news]
+
+fn render(name: String) -> String {
+    if name == "weather" {
+        panic("the weather feed is empty")
+    }
+    `[{name}]`
+}
+
+fn main() {
+    for name in ["clock", "weather", "news"] {
+        const drawing = spawn render(name)
+        print(drawing.wait() catch _ => `{name} failed`)
+    }
+}

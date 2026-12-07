@@ -1,0 +1,22 @@
+// Item: argument-order
+// Category: basic
+// About: The items of a list literal are worked out once each, left to right, so calls that print show their lines in the order written.
+// Spec: 3.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list
+// expect output: 1
+// expect output: 2
+// expect output: 3
+// expect output: 3
+
+fn say(n: Int) -> Int {
+    print(n)
+    n
+}
+
+fn main() {
+    const items = [say(1), say(2), say(3)]
+    print(items.len())
+}

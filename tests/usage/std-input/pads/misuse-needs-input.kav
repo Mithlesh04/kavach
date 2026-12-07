@@ -1,0 +1,19 @@
+// Item: std.input.pads
+// Category: misuse
+// About: Reading gamepads needs `Input`; a function that lists only `Window` can't.
+// Spec: 14.26, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn pad_count() -> Int uses Input {
+// expect compile error
+
+use std.input
+
+fn pad_count() -> Int uses Window {
+    input.pads().len()          // error: capability
+}
+
+fn main() {
+}

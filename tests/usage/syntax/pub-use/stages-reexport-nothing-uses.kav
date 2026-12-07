@@ -1,0 +1,30 @@
+// Item: pub use
+// Category: stages
+// About: A pub use of a private name is refused by check even when the program never uses that name.
+// Spec: 10.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/prices.kav
+//     fn round_up(cents: Int) -> Int {
+//         (cents + 99) / 100 * 100
+//     }
+//
+//     pub fn rounded(cents: Int) -> Int {
+//         round_up(cents)
+//     }
+// File: src/shop.kav
+//     pub use prices.{rounded, round_up}  // error: private
+// expect compile error
+
+use shop
+
+fn main() {
+    print(shop.rounded(1234))
+}

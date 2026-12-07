@@ -1,0 +1,22 @@
+schema = 1
+item = "std.text.nfd"
+category = "edges"
+about = "{says}"
+spec = "14.9"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.text
+
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["ascii",    'text.nfd("chai")',            "chai", "Plain ASCII is the same split."],
+  ["hangul",   'text.nfd("한").len()',        "3",    "A Hangul syllable splits into its three letters."],
+  ["ligature", 'text.nfd("ﬁ") == "ﬁ"',        "true", "nfd keeps compatibility characters as they are."],
+  ["empty",    '"[" + text.nfd("") + "]"',    "[]",   "Empty text stays empty."],
+]

@@ -1,0 +1,19 @@
+// Item: std.http.get3
+// Category: misuse
+// About: A public function that fetches over HTTP/3 must list Net in its uses clause.
+// Spec: 14.11, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn front_page(url: String) -> Response ! HttpError uses Net {
+// expect compile error
+
+use std.http
+
+pub fn front_page(url: String) -> Response ! HttpError {
+    try http.get3(url)          // error: capability
+}
+
+fn main() {
+}

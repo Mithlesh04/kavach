@@ -1,0 +1,15 @@
+// Item: std.math.log
+// Category: chain
+// About: The logarithm to base 5 feeds near, as any base but 2 and 10 may be one unit in the last place off.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(math.log(625.0, 5.0).near(4.0))
+}

@@ -1,0 +1,34 @@
+// Item: std.log.error
+// Category: places
+// About: log.error works inside a type's method.
+// Spec: 14.12, 2.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ERROR Overdrawn(account: 12, short: 30)
+// expect output: false
+
+use std.log
+
+type Overdrawn: LogEvent {
+    account: Int
+    short: Int
+}
+
+type Account {
+    id: Int
+    balance: Int
+
+    fn can_pay(self, amount: Int) -> Bool {
+        if amount > self.balance {
+            log.error(Overdrawn(account: self.id, short: amount - self.balance))
+            return false
+        }
+        true
+    }
+}
+
+fn main() {
+    const account = Account(id: 12, balance: 70)
+    print(account.can_pay(100))
+}

@@ -1,0 +1,15 @@
+// Item: string.index
+// Category: stages
+// About: A negative index written in the code is refused while compiling and names the # form; worked out while running, it panics (fails-negative-worked-out).
+// Spec: 2.19, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(word[#1])
+// expect compile error
+
+fn main() {
+    const word = "chai"
+    print(word[-1])                 // error: not-kavach
+}

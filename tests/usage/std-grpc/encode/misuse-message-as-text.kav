@@ -1,0 +1,21 @@
+// Item: std.grpc.encode
+// Category: misuse
+// About: grpc.encode gives Bytes, not text.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const message: Bytes = grpc.encode(Count(n: 1))
+// expect compile error
+
+use std.grpc
+
+type Count {
+    n: Int
+}
+
+fn main() {
+    const message: String = grpc.encode(Count(n: 1))     // error: type-mismatch
+    print(message)
+}

@@ -1,0 +1,23 @@
+// Item: std.fs.copy
+// Category: basic
+// About: fs.copy makes a backup of a file; both then hold the same text.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.read_text
+// Needs: files
+// expect output: balance = 120
+// expect output: balance = 120
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-copy-basic"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/wallet.txt`, "balance = 120")
+    try fs.copy(`{dir}/wallet.txt`, `{dir}/wallet.bak`)
+    print(try fs.read_text(`{dir}/wallet.txt`))
+    print(try fs.read_text(`{dir}/wallet.bak`))
+    try fs.remove_all(dir)
+}

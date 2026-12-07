@@ -1,0 +1,24 @@
+schema = 1
+item = "stream.filter"
+category = "edges"
+about = "filter over {name} gives {shown}."
+spec = "2.22, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn run(s: Stream<Int>) {
+    print(s.filter(n => n % 2 == 0).to_list())
+}
+
+fn main() {
+    run({source})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "source", "shown"]
+rows = [
+  ["empty",           "[]",      "[]"],
+  ["one-that-fails",  "[3]",     "[]"],
+  ["a-range",         "1..=6",   "[2, 4, 6]"],
+]
+known_bug = { "empty" = "not built (spec 2.22)", "one-that-fails" = "not built (spec 2.22)", "a-range" = "not built (spec 2.22)" }

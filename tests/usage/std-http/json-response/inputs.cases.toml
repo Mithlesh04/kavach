@@ -1,0 +1,26 @@
+schema = 1
+item = "std.http.json_response"
+category = "inputs"
+about = "http.json_response takes {how}, and its body decodes back to the same value."
+spec = "14.11, 2.12"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.of, std.json.decode"
+template = """
+use std.http
+use std.json
+
+fn main() ! Error {
+    const answer = http.json_response(200, {value})
+    const back = try json.decode<{type}>(answer.body.text() ?? "")
+    print(back == {original})
+}
+"""
+expect_output = ["true"]
+columns = ["how", "value", "type", "original"]
+rows = [
+  ["a-list-through-json-of", "json.of([1, 2, 3])",  "[Int]",  "[1, 2, 3]"],
+  ["text-through-json-of",   "json.of(\"masala\")", "String", "\"masala\""],
+  ["a-bool-through-json-of", "json.of(false)",      "Bool",   "false"],
+  ["a-json-literal",         "[1, 2, 3]",           "[Int]",  "[1, 2, 3]"],
+]

@@ -1,0 +1,20 @@
+// Item: partial.has
+// Category: nest
+// About: has is used inside an if condition to say what a change will do.
+// Spec: 2.24, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: nick cleared
+
+type User {
+    name: String
+    nick?: String
+}
+
+fn main() {
+    const changes: partial User = (nick: none)
+    if changes.has(nick) and changes.nick == none {
+        print("nick cleared")
+    }
+}

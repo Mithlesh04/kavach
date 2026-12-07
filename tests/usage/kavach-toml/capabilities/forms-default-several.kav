@@ -1,0 +1,25 @@
+// Item: kavach-toml.capabilities.default
+// Category: forms
+// About: default may list several capabilities, so a pub function reads the environment and prints without `uses`.
+// Spec: 8.1, 10.11, 10.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: env, reveal
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [capabilities]
+//     default = ["Console", "Env"]
+// Env: SHOP_GREETING=namaste
+// expect output: namaste
+
+pub fn greet() {
+    print(reveal(env("SHOP_GREETING") catch "unset"))
+}
+
+fn main() {
+    greet()
+}

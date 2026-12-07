@@ -1,0 +1,16 @@
+// Item: int.trailing_zeros
+// Category: recipes
+// About: An address starts a 4 KiB page when its lowest 12 bits are all 0.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true false
+
+fn starts_page(address: UInt64) -> Bool {
+    address.trailing_zeros() >= 12
+}
+
+fn main() {
+    print(starts_page(8192), starts_page(6144))
+}

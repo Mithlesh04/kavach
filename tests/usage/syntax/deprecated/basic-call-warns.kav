@@ -1,0 +1,23 @@
+// Item: deprecated
+// Category: basic
+// About: A call to a deprecated function gives a warning with its message, and the function still runs.
+// Spec: 12.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn
+// expect warning
+// expect output: 1200
+
+deprecated "use to_paise instead" fix to_paise(rupees)
+fn paise(rupees: Int) -> Int {
+    rupees * 100
+}
+
+fn to_paise(rupees: Int) -> Int {
+    rupees * 100
+}
+
+fn main() {
+    print(paise(12))                // warning: check
+}

@@ -1,0 +1,19 @@
+// Item: std.log.sample
+// Category: misuse
+// About: A sampler is for an event type, one that implements LogEvent.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     type Line: LogEvent {
+//         text: String
+//     }
+//     const _lines = log.sample<Line>(every: 2)
+// expect compile error
+
+use std.log
+
+fn main() {
+    const _lines = log.sample<String>(every: 2)     // error: type-mismatch
+}

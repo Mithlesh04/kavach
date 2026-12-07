@@ -1,0 +1,29 @@
+// Item: pub(read)
+// Category: places
+// About: Another module reads a pub(read) field inside a lambda that sums a list of records.
+// Spec: 10.1, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub, lambda, list.sum
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/bank.kav
+//     pub type Account {
+//         pub(read) balance: Int
+//     }
+//
+//     pub fn opened_with(amount: Int) -> Account {
+//         Account(balance: amount)
+//     }
+// expect output: 60
+
+use bank
+
+fn main() {
+    const accounts = [bank.opened_with(10), bank.opened_with(50)]
+    print(accounts.sum(a => a.balance))
+}

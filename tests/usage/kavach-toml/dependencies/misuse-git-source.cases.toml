@@ -1,0 +1,25 @@
+schema = 1
+item = "kavach-toml.dependencies"
+category = "misuse"
+about = "A git source {about_text} is refused, so nothing is fetched."
+spec = "10.12, 10.11"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies.money]\ngit = \"{url}\"  # error: check\ntag = \"v1.0.0\"\n" }
+fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies.money]\ngit = \"https://github.com/example/money\"\ntag = \"v1.0.0\"\n" }
+template = """
+use money
+
+fn main() {
+    print("never runs")
+}
+"""
+expect_compile_error = true
+columns = ["name", "url", "about_text"]
+rows = [
+  ["http",          "http://github.com/example/money",               "over http://, which is unencrypted," ],
+  ["git-protocol",  "git://github.com/example/money",                "over git://, which is unencrypted," ],
+  ["ftp",           "ftp://example.com/money.git",                   "over ftp://, a transport git sources can't use," ],
+  ["token",         "https://me:token@github.com/example/money",     "holding a password or token, which kavach.toml would commit," ],
+]

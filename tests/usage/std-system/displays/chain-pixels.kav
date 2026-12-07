@@ -1,0 +1,16 @@
+// Item: std.system.displays
+// Category: chain
+// About: Each display's size in pixels is worked out and checked in one chain.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.all
+// Needs: machine
+// expect output: true
+
+use std.system
+
+fn main() uses System {
+    print(system.displays().map(d => d.width * d.height).all(pixels => pixels >= 0))
+}

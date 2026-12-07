@@ -1,0 +1,23 @@
+schema = 1
+item = "operator.power"
+category = "fails"
+about = "On {type}, `{a} ** {b}` worked out while running panics: {why}."
+spec = "1.8, 5.6"
+since = "1.0.0"
+source = "ai"
+template = """
+fn power(base: {type}, exponent: {type}) -> {type} {
+    base ** exponent
+}
+
+fn main() {
+    print(power({a}, {b}))
+}
+"""
+expect_panic = ""
+columns = ["case", "type", "a", "b", "why"]
+rows = [
+  ["negative-exponent",  "Int",   "2",  "-1", "a whole number's exponent can't be negative"],
+  ["Int8-past-largest",  "Int8",  "2",  "7",  "128 doesn't fit in Int8"],
+  ["Int-past-largest",   "Int",   "10", "19", "10 to the 19th doesn't fit in Int"],
+]

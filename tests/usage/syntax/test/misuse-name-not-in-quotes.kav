@@ -1,0 +1,19 @@
+// Item: test
+// Category: misuse
+// About: A test block's name is text in quotes; a bare word there can't be read.
+// Spec: 11.8, 1.6, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: assert
+// Fix:
+//     test "adds two numbers" {
+// expect compile error
+
+fn add(a: Int, b: Int) -> Int {
+    a + b
+}
+
+test adds_two_numbers {             // error: syntax
+    assert add(2, 3) == 5
+}

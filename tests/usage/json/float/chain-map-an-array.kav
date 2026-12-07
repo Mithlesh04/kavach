@@ -1,0 +1,14 @@
+// Item: json.float
+// Category: chain
+// About: Each item of a Json array is read with float() by map.
+// Spec: 2.12, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.list, list.map
+// expect output: [1.5, 2.0, 0.0]
+
+fn main() {
+    const doc: Json = [1.5, 2, "x"]
+    print((doc.list() ?? []).map(n => n.float() ?? 0.0))
+}

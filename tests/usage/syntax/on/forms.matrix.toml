@@ -1,0 +1,55 @@
+schema = 1
+item = "on"
+category = "forms"
+about = "A loop written {label.say}{mode.code} over {size.n} rounds, adding with {add.say}, gives the one-core result."
+spec = "4.9"
+since = "1.0.0"
+source = "ai"
+uses = "for, list.push"
+strength = "3-wise"
+check = ["same-every-core-count"]
+template = """
+fn main() {
+    let out: [Int] = []
+    for _ in 0..{size.n} {
+        out.push(0)
+    }
+    let total = 0
+    {label.code}{mode.code} for i in 0..{size.n} {
+        out[i] = i * 3
+        {add.code}
+    }
+    let check = 0
+    for v in out {
+        check += v
+    }
+    print(`{{out.len()}} {{total}} {{check}}`)
+}
+"""
+expect_output = ["{size.n} {size.total} {size.check}"]
+
+[axes]
+mode = [
+  { name = "cores", code = "on cores" },
+  { name = "cores-2", code = "on cores(2)" },
+  { name = "cores-1", code = "on cores(1)" },
+  { name = "threads-4", code = "on threads(4)" },
+  { name = "threads-1", code = "on threads(1)" },
+]
+label = [
+  { name = "no-label", code = "", say = "" },
+  { name = "label", code = "rounds: ", say = "with a label, " },
+]
+add = [
+  { name = "plus-equals", code = "total += i", say = "+=" },
+  { name = "written-out", code = "total = total + i", say = "a sum written out" },
+  { name = "modulo", code = "total = (total + i) % 1_000_000_007", say = "a sum modulo a number" },
+]
+size = [
+  { name = "none", n = "0", total = "0", check = "0" },
+  { name = "one", n = "1", total = "0", check = "0" },
+  { name = "thousand", n = "1000", total = "499500", check = "1498500" },
+]
+
+[run]
+cores = [1, 2, "all"]

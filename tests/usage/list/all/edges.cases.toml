@@ -1,0 +1,23 @@
+schema = 1
+item = "list.all"
+category = "edges"
+about = "all over {what} is {shown}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    print(items.all({test}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "test", "shown"]
+rows = [
+  ["one-true",       "one item that passes",       "[Int]",      "[1]",                     "n => n > 0",              "true"],
+  ["one-false",      "one item that fails",        "[Int]",      "[1]",                     "n => n > 1",              "false"],
+  ["first-fails",    "only the first item failing", "[Int]",     "[0, 2, 3]",               "n => n > 0",              "false"],
+  ["unicode-text",   "Unicode text",               "[String]",   "[\"chai\", \"नमस्ते\"]",  "w => not w.is_empty()",   "true"],
+  ["nested",         "a list of empty lists",      "[[Int]]",    "[[], []]",                "r => r.is_empty()",       "true"],
+  ["optionals",      "a list of optionals",        "[Int?]",     "[none, 4]",               "n => n != none",          "false"],
+]

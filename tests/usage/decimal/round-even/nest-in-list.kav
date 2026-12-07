@@ -1,0 +1,14 @@
+// Item: decimal.round_even
+// Category: nest
+// About: Two ties rounded inside a list literal go to their even digits.
+// Spec: 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [0.2, 0.4]
+
+fn main() {
+    const low: Decimal = 0.25
+    const high: Decimal = 0.35
+    print([low.round_even(1), high.round_even(1)])
+}

@@ -1,0 +1,22 @@
+// Item: without
+// Category: mix
+// About: without on a frozen record gives a value that isn't frozen, so a let can change it.
+// Spec: 2.24, 2.20
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: freeze
+// expect output: Asha R
+
+type User {
+    id: Int
+    name: String
+    secret password: String
+}
+
+fn main() {
+    const frozen = User(id: 1, name: "Asha", password: "s3cret").freeze()
+    let shown = frozen.without(password)
+    shown.name = "Asha R"
+    print(shown.name)
+}

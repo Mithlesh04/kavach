@@ -1,0 +1,23 @@
+schema = 1
+item = "kavach-toml.build"
+category = "misuse"
+about = "[build] has no key {key}, so writing it is an error that names the keys the section has."
+spec = "10.11"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"notes\"\n\n[build]\n{key} = {value}  # error: check\n" }
+fix = { "kavach.toml" = "[package]\nname = \"notes\"\n\n[build]\n" }
+template = """
+fn main() {
+    print("never runs")
+}
+"""
+expect_compile_error = true
+columns = ["key", "value"]
+rows = [
+  ["name",         "\"Notes\"" ],
+  ["displayname",  "\"Notes\"" ],
+  ["category",     "[\"Game\"]" ],
+  ["compress",     "true" ],
+  ["windowed",     "true" ],
+]

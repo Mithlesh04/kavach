@@ -1,0 +1,29 @@
+// Item: unsafe
+// Category: fails
+// About: A record read through a pointer is checked against its invariant, so zeroed memory read as a record that needs a count above 0 panics.
+// Spec: 6.4, 7.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, invariant
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "shelves"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect panic: contract failed: invariant count > 0
+
+type Stock {
+    count: Int32
+    invariant count > 0
+}
+
+fn main() {
+    unsafe {
+        const shelf: Ptr<Stock> = alloc(1)
+        print(shelf.read(0).count)
+        free(shelf)
+    }
+}

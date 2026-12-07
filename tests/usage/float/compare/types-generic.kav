@@ -1,0 +1,16 @@
+// Item: float.compare
+// Category: types
+// About: Floats meet Comparable, so a generic function calls compare on a Float and on a Float32.
+// Spec: 2.16, 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1.25 0.5
+
+fn first_of<T: Comparable>(left: T, right: T) -> T {
+    if left.compare(right) <= 0 { left } else { right }
+}
+
+fn main() {
+    print(first_of(2.5, 1.25), first_of(Float32(0.75), Float32(0.5)))
+}

@@ -1,0 +1,16 @@
+// Item: int.count_ones
+// Category: inputs
+// About: count_ones of a function's result counts its 1 bits.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 5
+
+fn permissions() -> UInt16 {
+    0b0000_0111_0101
+}
+
+fn main() {
+    print(permissions().count_ones())
+}

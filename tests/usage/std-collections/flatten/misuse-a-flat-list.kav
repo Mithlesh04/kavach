@@ -1,0 +1,16 @@
+// Item: std.collections.flatten
+// Category: misuse
+// About: flatten takes a list of lists; a flat list has nothing to flatten.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(collections.flatten([[1, 2], [3]]))
+// expect compile error
+
+use std.collections
+
+fn main() {
+    print(collections.flatten([1, 2, 3]))     // error: type-mismatch
+}

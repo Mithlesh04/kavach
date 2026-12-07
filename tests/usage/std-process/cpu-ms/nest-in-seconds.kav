@@ -1,0 +1,14 @@
+// Item: std.process.cpu_ms
+// Category: nest
+// About: cpu_ms() is used inside arithmetic, as a report in seconds does.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.process
+
+fn main() {
+    print(process.cpu_ms() / 1000 >= 0)
+}

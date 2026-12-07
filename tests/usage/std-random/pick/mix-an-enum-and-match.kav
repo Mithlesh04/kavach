@@ -1,0 +1,22 @@
+// Item: std.random.pick
+// Category: mix
+// About: random.pick chooses a variant of an enum, which a match turns into a label.
+// Spec: 14.15, 2.6, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, match
+// expect output: true
+
+use std.random
+
+type Size = Small | Large
+
+fn main() {
+    const size = random.pick(Size.all()) ?? Size.Small
+    const label = match size {
+        Size.Small => "S",
+        Size.Large => "L",
+    }
+    print(["S", "L"].contains(label))
+}

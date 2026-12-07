@@ -1,0 +1,16 @@
+// Item: std.math.lcm
+// Category: basic
+// About: Buses every 6 and every 8 minutes meet again after 24 minutes, their least common multiple.
+// Spec: 14.5, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 24
+
+use std.math
+
+fn main() {
+    const first = 6
+    const second = 8
+    print(math.lcm(first, second) ?? 0)
+}

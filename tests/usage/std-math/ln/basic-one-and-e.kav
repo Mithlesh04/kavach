@@ -1,0 +1,15 @@
+// Item: std.math.ln
+// Category: basic
+// About: The natural logarithm of 1 is near 0, and of e near 1.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true true
+
+use std.math
+
+fn main() {
+    print(math.ln(1.0).near(0.0), math.ln(math.e).near(1.0))
+}

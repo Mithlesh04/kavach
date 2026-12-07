@@ -1,0 +1,20 @@
+// Item: std.window.monitors
+// Category: chain
+// About: The main monitor's size places a window in its middle, before the window is opened.
+// Spec: 14.22.3, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, list.filter, std.window.set_position, std.window.position
+// expect test pass
+
+use std.window
+
+test "a window opens in the middle of the main monitor" uses Window with Window = fake {
+    const main_screen = window.monitors().filter(m => m.main)[0]
+    const x = main_screen.x + (main_screen.width - 800) / 2
+    const y = main_screen.y + (main_screen.height - 600) / 2
+    const win = try window.open("Centred", 800, 600)
+    win.set_position(x, y)
+    assert win.position() == (x: 560, y: 240)
+}

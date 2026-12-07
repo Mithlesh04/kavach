@@ -1,0 +1,42 @@
+// Item: pub(out)
+// Category: misuse
+// About: A type a library marks only pub stays in that package: another package can't name it.
+// Spec: 10.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, package, pub
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [dependencies]
+//     money = { path = "money" }
+// File: money/kavach.toml
+//     [package]
+//     name = "money"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: money/src/lib.kav
+//     pub type Rate {
+//         pub percent: Int
+//     }
+//
+//     pub(out) fn tax(cents: Int) -> Int {
+//         cents * Rate(percent: 10).percent / 100
+//     }
+// Fix:
+//     use money
+//
+//     fn main() {
+//         print(money.tax(500))
+//     }
+// expect compile error
+
+use money
+
+fn main() {
+    print(money.Rate(percent: 10).percent)     // error: private
+}

@@ -1,0 +1,17 @@
+// Item: std.math.fma
+// Category: basic
+// About: fma works out price times count plus a fee in one rounding.
+// Spec: 14.5, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 11.5
+
+use std.math
+
+fn main() {
+    const price = 2.5
+    const count = 4.0
+    const fee = 1.5
+    print(math.fma(price, count, fee))
+}

@@ -1,0 +1,24 @@
+// Item: std.crypto.hmac_sha256
+// Category: places
+// About: crypto.hmac_sha256 is called inside the lambda that filter keeps messages by.
+// Spec: 14.19, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.map, std.crypto.equal
+// expect output: ["pay 10"]
+
+use std.crypto
+
+type Message {
+    body: String
+    mac: Bytes
+}
+
+fn main() {
+    const key = "shared".bytes()
+    const good = crypto.hmac_sha256(key, "pay 10".bytes())
+    const received = [Message(body: "pay 10", mac: good), Message(body: "pay 1000", mac: good)]
+    const kept = received.filter(m => crypto.equal(crypto.hmac_sha256(key, m.body.bytes()), m.mac))
+    print(kept.map(m => m.body))
+}

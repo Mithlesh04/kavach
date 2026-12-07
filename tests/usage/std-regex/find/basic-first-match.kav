@@ -1,0 +1,15 @@
+// Item: std.regex.Regex.find
+// Category: basic
+// About: find gives the first match, or none.
+// Spec: 14.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 66
+
+use std.regex
+
+fn main() ! Error {
+    const number = try regex.new("\d+")
+    print(number.find("order 66 shipped") ?? "")
+}

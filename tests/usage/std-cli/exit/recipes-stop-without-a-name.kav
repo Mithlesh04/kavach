@@ -1,0 +1,21 @@
+// Item: std.cli.exit
+// Category: recipes
+// About: A greeting tool run without a name prints how to use it and ends with code 2.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.args
+// expect output: usage: greet <name>
+// expect exit: 2
+
+use std.cli
+
+fn main() {
+    const args = cli.args()
+    if args.is_empty() {
+        print("usage: greet <name>")
+        cli.exit(2)
+    }
+    print(`hello, {args[0]}`)
+}

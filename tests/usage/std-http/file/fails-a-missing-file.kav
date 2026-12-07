@@ -1,0 +1,21 @@
+// Item: std.http.file
+// Category: fails
+// About: http.file of a file that isn't there fails with the FsError NotFound, naming the path.
+// Spec: 14.11, 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.text
+// Needs: files
+// expect output: NotFound(path: "usage-http-file-missing/report.pdf")
+// expect output: 404
+
+use std.http
+
+fn main() uses Fs.read, Console {
+    const answer = http.file("usage-http-file-missing/report.pdf") catch e => {
+        print(e)
+        http.text(404, "no such file")
+    }
+    print(answer.status)
+}

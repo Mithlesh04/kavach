@@ -1,0 +1,22 @@
+// Item: partial
+// Category: edges
+// About: == compares the states, so a cleared field is not equal to one left out.
+// Spec: 2.24
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: false true
+
+type User {
+    name: String
+    nick?: String
+}
+
+type Changes = partial User
+
+fn main() {
+    const left_out: Changes = (name: "Asha")
+    const cleared: Changes = (name: "Asha", nick: none)
+    const cleared_too: Changes = (name: "Asha", nick: none)
+    print(left_out == cleared, cleared == cleared_too)
+}

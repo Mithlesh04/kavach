@@ -1,0 +1,21 @@
+// Item: std.fs.map
+// Category: misuse
+// About: Mapping a file reads it, so a public function that maps one must list Fs.read.
+// Spec: 14.3, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn load_model(path: String) -> Bytes ! FsError uses Fs.read {
+//         try fs.map(path)
+//     }
+// expect compile error
+
+use std.fs
+
+pub fn load_model(path: String) -> Bytes ! FsError {
+    try fs.map(path)                // error: capability
+}
+
+fn main() {
+}

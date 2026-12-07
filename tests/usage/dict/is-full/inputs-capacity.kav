@@ -1,0 +1,17 @@
+// Item: dict.is_full
+// Category: inputs
+// About: is_full is called on a dict made by Dict.capacity, whose limit belongs to the value.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.capacity
+// expect output: true
+
+fn make_index(size: Int) -> {String: Int} {
+    Dict.capacity(size, {"asha": 1})
+}
+
+fn main() {
+    print(make_index(1).is_full())
+}

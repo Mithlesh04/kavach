@@ -1,0 +1,21 @@
+// Item: std.fs.write_bytes
+// Category: misuse
+// About: A public function that writes bytes to a file must list Fs.write in its uses clause.
+// Spec: 14.3, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn save_thumbnail(path: String, data: Bytes) ! FsError uses Fs.write {
+//         try fs.write_bytes(path, data)
+//     }
+// expect compile error
+
+use std.fs
+
+pub fn save_thumbnail(path: String, data: Bytes) ! FsError {
+    try fs.write_bytes(path, data)      // error: capability
+}
+
+fn main() {
+}

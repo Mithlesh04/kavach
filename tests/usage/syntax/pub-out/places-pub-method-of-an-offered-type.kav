@@ -1,0 +1,37 @@
+// Item: pub(out)
+// Category: places
+// About: The pub methods of a pub(out) type are offered to other packages with the type.
+// Spec: 10.1, 2.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, package, pub
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [dependencies]
+//     money = { path = "money" }
+// File: money/kavach.toml
+//     [package]
+//     name = "money"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: money/src/lib.kav
+//     pub(out) type Price {
+//         pub cents: Int
+//
+//         pub fn whole(self) -> Int {
+//             self.cents / 100
+//         }
+//     }
+// expect output: 5
+
+use money
+
+fn main() {
+    const p = money.Price(cents: 550)
+    print(p.whole())
+}

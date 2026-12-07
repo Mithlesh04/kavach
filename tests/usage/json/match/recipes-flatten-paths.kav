@@ -1,0 +1,27 @@
+// Item: match
+// Category: recipes
+// About: A config held as Json is written out as one dotted path per value, as an env file lists settings.
+// Spec: 2.12, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: recursion, for, destructuring
+// expect output: config.db.host = "localhost"
+// expect output: config.db.port = 5432
+// expect output: config.debug = false
+
+fn walk(path: String, value: Json) {
+    match value {
+        Json.Object(fields) => {
+            for (key, item) in fields {
+                walk(`{path}.{key}`, item)
+            }
+        }
+        _ => print(`{path} = {value}`),
+    }
+}
+
+fn main() {
+    const config: Json = {"db": {"host": "localhost", "port": 5432}, "debug": false}
+    walk("config", config)
+}

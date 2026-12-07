@@ -1,0 +1,24 @@
+schema = 1
+item = "set.sum"
+category = "inputs"
+about = "sum given {what} gives {shown}."
+spec = "14.2, 3.3, 3.4"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn with_tax(price: Int) -> Int {{
+    price + price / 10
+}}
+
+fn main() {{
+    const prices = Set.of(100, 250, 100)
+    print(prices.sum({f}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "f", "shown"]
+rows = [
+  ["named-function",  "a named function",        "with_tax",                "385"],
+  ["lambda",          "a lambda that calls it",  "p => with_tax(p) - p",    "35"],
+  ["to-float",        "a lambda giving a Float", "p => Float(p) / 4.0",     "87.5"],
+]

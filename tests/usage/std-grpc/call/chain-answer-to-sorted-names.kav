@@ -1,0 +1,32 @@
+// Item: std.grpc.call
+// Category: chain
+// About: A list in grpc.call's answer is sorted and joined in one chain.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.serve, std.grpc.reply, std.net.listen, list.sort, list.join
+// Needs: net
+// expect output: chai, lassi, tea
+
+use std.grpc
+use std.net
+
+pub type Ask {
+    shop: Int
+}
+
+pub type Menu {
+    drinks: [String]
+}
+
+fn menu(call: GrpcCall) -> GrpcReply {
+    grpc.reply(Menu(drinks: ["tea", "chai", "lassi"]))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, menu)
+    const target = `http://{listener.address()}`
+    print((try grpc.call<Ask, Menu>(target, "/shop.Menu/Get", Ask(shop: 1))).drinks.sort().join(", "))
+}

@@ -1,0 +1,38 @@
+// Item: std.http.form
+// Category: recipes
+// About: An upload handler prints each plain field and counts the bytes of each file, a piece at a time.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.Form.next, std.http.FormPart.text, std.http.FormPart.read, std.http.text
+// expect output: title = holiday
+// expect output: 200 received 9 bytes
+
+use std.http
+
+fn upload(r: Request) -> Response ! HttpError {
+    const form = try http.form(r)
+    let received = 0
+    while true {
+        const part = (try form.next()) ?? break
+        if part.filename == none {
+            print(`{part.name} = {try part.text()}`)
+            continue
+        }
+        while true {
+            received += ((try part.read()) ?? break).len()
+        }
+    }
+    http.text(200, `received {received} bytes`)
+}
+
+fn main() ! HttpError {
+    const crlf = `\r\n`
+    const body = `--B{crlf}content-disposition: form-data; name="title"{crlf}{crlf}holiday{crlf}` +
+        `--B{crlf}content-disposition: form-data; name="photo"; filename="a.jpg"{crlf}` +
+        `content-type: image/jpeg{crlf}{crlf}123456789{crlf}--B--{crlf}`
+    const kind = Header(name: "content-type", value: "multipart/form-data; boundary=B")
+    const answer = try upload(Request(method: "POST", path: "/photos", headers: [kind], body: body.bytes()))
+    print(`{answer.status} {answer.body.text() ?? ""}`)
+}

@@ -1,0 +1,19 @@
+// Item: std.text.find_ints
+// Category: inputs
+// About: find_ints reads a parameter.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len
+// expect output: 3
+
+use std.text
+
+fn how_many(line: String) -> Int {
+    text.find_ints(line).len()
+}
+
+fn main() {
+    print(how_many("10:30 to 11"))
+}

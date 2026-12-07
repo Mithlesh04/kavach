@@ -1,0 +1,13 @@
+// Item: int.trailing_zeros
+// Category: nest
+// About: 1 shifted left by trailing_zeros is the lowest set bit.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 8
+
+fn main() {
+    const value = 40
+    print(1 << value.trailing_zeros())
+}

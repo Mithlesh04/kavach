@@ -1,0 +1,22 @@
+// Item: std.grpc.call_stream
+// Category: misuse
+// About: grpc.call_stream takes a list of requests; one request is sent with grpc.call.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const b = try grpc.call_stream<Price, Price>(target, "/shop.Till/Bill", [Price(rupees: 20)])
+// expect compile error
+
+use std.grpc
+
+pub type Price {
+    rupees: Int
+}
+
+fn main() ! Error {
+    const target = "http://127.0.0.1:50051"
+    const b = try grpc.call_stream<Price, Price>(target, "/shop.Till/Bill", Price(rupees: 20))     // error: type-mismatch
+    print(b.rupees)
+}

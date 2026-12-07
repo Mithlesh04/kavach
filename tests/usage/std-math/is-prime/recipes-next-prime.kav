@@ -1,0 +1,23 @@
+// Item: std.math.is_prime
+// Category: recipes
+// About: A hash table's size is the first prime at or above the size asked for.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while
+// expect output: 101 1009
+
+use std.math
+
+fn next_prime(from: Int) -> Int {
+    let n = from
+    while not math.is_prime(n) {
+        n += 1
+    }
+    n
+}
+
+fn main() {
+    print(next_prime(100), next_prime(1000))
+}

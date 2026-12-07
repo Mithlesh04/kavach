@@ -1,0 +1,33 @@
+// Item: std.net.connect
+// Category: chain
+// About: What a server sends on a new connection is read whole, turned into text and split into lines.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.Connection.read, std.net.Connection.write, string.lines
+// Needs: net
+// expect output: ["tea", "coffee"]
+
+use std.net
+
+fn send_menu(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    try conn.write(`tea\ncoffee\n`.bytes())
+    conn.close()
+}
+
+fn read_all(conn: Connection) -> Bytes ! NetError uses Net {
+    let all = Bytes([])
+    while true {
+        all = all + ((try conn.read().timeout(5.seconds)) ?? break)
+    }
+    all
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn send_menu(listener)
+    print(((try read_all(try net.connect(listener.address()))).text() ?? "").lines())
+    try server.wait()
+}

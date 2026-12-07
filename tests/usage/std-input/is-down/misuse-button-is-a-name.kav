@@ -1,0 +1,20 @@
+// Item: std.input.is_down
+// Category: misuse
+// About: A button is named by its place, as text, not by a number.
+// Spec: 14.26
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.input.Pad
+// Fix:
+//     pad.is_down("South")
+// expect compile error
+
+use std.input
+
+fn jumping(pad: Pad) -> Bool {
+    pad.is_down(0)              // error: type-mismatch
+}
+
+fn main() {
+}

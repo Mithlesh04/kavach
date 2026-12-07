@@ -1,0 +1,14 @@
+// Item: list.push
+// Category: basic
+// About: push adds an item to the end of a let list.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["tea", "milk"]
+
+fn main() {
+    let cart = ["tea"]
+    cart.push("milk")
+    print(cart)
+}

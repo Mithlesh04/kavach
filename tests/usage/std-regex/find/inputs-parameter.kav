@@ -1,0 +1,21 @@
+// Item: std.regex.Regex.find
+// Category: inputs
+// About: find reads a line given to a function, with a default for no match.
+// Spec: 14.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ERROR
+// expect output: -
+
+use std.regex
+
+fn level(line: String, levels: Regex) -> String {
+    levels.find(line) ?? "-"
+}
+
+fn main() ! Error {
+    const levels = try regex.new("INFO|WARN|ERROR")
+    print(level("12:01 ERROR disk full", levels))
+    print(level("12:02 all good", levels))
+}

@@ -1,0 +1,16 @@
+// Item: std.regex.Regex.named_captures
+// Category: chain
+// About: The dict named_captures gives is counted.
+// Spec: 14.8, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.len
+// expect output: 2
+
+use std.regex
+
+fn main() ! Error {
+    const pair = try regex.new("(?<key>\w+)=(?<value>\w+)")
+    print((pair.named_captures("a=1") ?? {:}).len())
+}

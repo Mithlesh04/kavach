@@ -1,0 +1,21 @@
+schema = 1
+item = "unknown"
+category = "declare"
+about = "An Unknown is written in {name}, and a value goes in with nothing written for it."
+spec = "2.23, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    {code}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "code", "shown"]
+rows = [
+  ["list-items",   "const items: [Unknown] = [1, \"two\", [3.0]]\n    print(items)",                                  "[1, \"two\", [3.0]]"],
+  ["dict-values",  "const settings: {String: Unknown} = {\"port\": 8080, \"name\": \"shop\"}\n    print(settings)", "{\"port\": 8080, \"name\": \"shop\"}"],
+  ["a-tuple-part", "const pair: (String, Unknown) = (\"port\", 8080)\n    print(pair)",                               "(\"port\", 8080)"],
+  ["an-optional",  "const maybe: Unknown? = none\n    print(maybe)",                                                  "none"],
+  ["a-whole-list", "const xs = [1, 2]\n    const one: Unknown = xs\n    print(one is [Int])",                       "true"],
+]

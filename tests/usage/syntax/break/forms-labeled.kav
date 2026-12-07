@@ -1,0 +1,23 @@
+// Item: break
+// Category: forms
+// About: `break name` leaves the labeled outer loop from inside an inner one.
+// Spec: 4.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, let, string.starts_with
+// expect output: B1
+
+fn main() {
+    const rows = [["A1", "A2"], ["B1", "B2"]]
+    let found = "none"
+    search: for row in rows {
+        for seat in row {
+            if seat.starts_with("B") {
+                found = seat
+                break search
+            }
+        }
+    }
+    print(found)
+}

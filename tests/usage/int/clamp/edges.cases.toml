@@ -1,0 +1,28 @@
+schema = 1
+item = "int.clamp"
+category = "edges"
+about = "{value}.clamp({lo}, {hi}) on {type} is {shown}: both ends are included."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn limit(value: {type}, lo: {type}, hi: {type}) -> {type} {
+    value.clamp(lo, hi)
+}
+
+fn main() {
+    print(limit({value}, {lo}, {hi}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "lo", "hi", "shown"]
+rows = [
+  ["at-lo",               "Int",                 "-10",                   "-10",   "10",   "-10"],
+  ["at-hi",               "Int8",                "10",                    "-10",   "10",   "10"],
+  ["lo-equals-hi",        "Int16",               "-300",                  "4",     "4",    "4"],
+  ["below-smallest-end",  "Int8",                "-128",                  "-127",  "127",  "-127"],
+  ["whole-range",         "UInt8",               "200",                   "0",     "255",  "200"],
+  ["UInt64-largest",      "UInt64",              "18446744073709551615",  "0",     "9",    "9"],
+  ["bits-12",             "UInt<bits: 12>",      "4095",                  "100",   "200",  "200"],
+  ["range",               "Int<range: 1..=6>",   "1",                     "2",     "5",    "2"],
+]

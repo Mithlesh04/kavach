@@ -1,0 +1,22 @@
+// Item: std.cli.exit
+// Category: edges
+// About: cli.exit inside a loop ends the program there, with code 0, and the loop's later rounds never run.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1
+// expect output: 2
+// expect output: 3
+// expect exit: 0
+
+use std.cli
+
+fn main() {
+    for n in 1..=10 {
+        print(n)
+        if n == 3 {
+            cli.exit(0)
+        }
+    }
+}

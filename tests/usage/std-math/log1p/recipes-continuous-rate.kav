@@ -1,0 +1,19 @@
+// Item: std.math.log1p
+// Category: recipes
+// About: The continuously compounded rate that matches 5 percent a year, to four places.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.round
+// expect output: 0.0488
+
+use std.math
+
+fn continuous_rate(yearly: Float) -> Float {
+    math.round(math.log1p(yearly), 4)
+}
+
+fn main() {
+    print(continuous_rate(0.05))
+}

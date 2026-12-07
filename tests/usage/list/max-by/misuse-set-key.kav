@@ -1,0 +1,16 @@
+// Item: list.max_by
+// Category: misuse
+// About: max_by's key needs an order, and a set has none; its size has one.
+// Spec: 14.2, 1.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const teams = [Set.of("asha"), Set.of("ravi", "mei")]
+//     print(teams.max_by(t => t.len()))
+// expect compile error
+
+fn main() {
+    const teams = [Set.of("asha"), Set.of("ravi", "mei")]
+    print(teams.max_by(t => t))         // error: type-mismatch
+}

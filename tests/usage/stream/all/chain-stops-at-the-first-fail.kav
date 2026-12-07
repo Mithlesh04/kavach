@@ -1,0 +1,22 @@
+// Item: stream.all
+// Category: chain
+// About: all stops reading at the first item that fails.
+// Spec: 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: stream.map
+// Known-bug: not built (spec 2.22)
+// expect output: read 1
+// expect output: read 2
+// expect output: false
+
+fn seen(x: Int) -> Int {
+    print(`read {x}`)
+    x
+}
+
+fn main() {
+    const s: Stream<Int> = [1, 2, 3]
+    print(s.map(seen).all(n => n < 2))
+}

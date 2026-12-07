@@ -1,0 +1,20 @@
+// Item: std.clipboard.write_image
+// Category: misuse
+// About: `write_image` takes an `Image`, not the raw list of its pixels.
+// Spec: 14.17, 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     try clipboard.write_image(image.new(1, 1, pixels))
+// expect compile error
+
+use std.clipboard
+use std.image
+
+fn copy_dot(pixels: [UInt8]) ! ClipboardError uses Clipboard {
+    try clipboard.write_image(pixels)       // error: type-mismatch
+}
+
+fn main() {
+}

@@ -1,0 +1,14 @@
+// Item: float.max
+// Category: nest
+// About: max is worked out inside a list literal.
+// Spec: 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [2.5, 1.0]
+
+fn main() {
+    const left = 2.5
+    const right = -1.0
+    print([left.max(right), right.max(1.0)])
+}

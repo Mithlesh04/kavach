@@ -1,0 +1,17 @@
+// Item: stream.index_of
+// Category: basic
+// About: index_of(x) gives the position of the first item equal to x.
+// Spec: 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// expect output: 2
+
+fn run(s: Stream<Int>) {
+    print(s.index_of(6))
+}
+
+fn main() {
+    run([4, 5, 6])
+}

@@ -1,0 +1,14 @@
+// Item: std.crypto.sha512
+// Category: nest
+// About: The digest's length, 64 bytes, is read inside interpolation.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 64 bytes
+
+use std.crypto
+
+fn main() {
+    print(`{crypto.sha512("file".bytes()).len()} bytes`)
+}

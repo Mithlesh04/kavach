@@ -1,0 +1,21 @@
+// Item: kavach-toml.build.console
+// Category: stages
+// About: With console = false, kavach build makes a Windows window program, whose printed lines go nowhere: it prints nothing and ends with exit code 0.
+// Spec: 10.5, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Only: windows
+// Stages: build, release
+// File: kavach.toml
+//     [package]
+//     name = "notes"
+//     version = "1.2.0"
+//
+//     [build]
+//     console = false
+// expect exit: 0
+
+fn main() {
+    print("saved 3 notes")
+}

@@ -1,0 +1,17 @@
+// Item: ring.last
+// Category: recipes
+// About: The newest status of a job, and how many were seen.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ring.push, ring.len, for
+// expect output: now: done, seen 3
+
+fn main() {
+    let statuses = Ring<String, max: 10>()
+    for event in ["started", "running", "done"] {
+        statuses.push(event)
+    }
+    print(`now: {statuses.last() ?? "unknown"}, seen {statuses.len()}`)
+}

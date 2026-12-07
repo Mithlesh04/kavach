@@ -1,0 +1,28 @@
+schema = 1
+item = "distinct"
+category = "declare"
+about = "A distinct type can't hold {held}: only built-in numbers, Bool, Char and String."
+spec = "2.21, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Point {
+    x: Int
+}
+
+type Held = distinct {held}      // error: type-mismatch
+
+fn main() {
+    print(Point(x: 1))
+}
+'''
+expect_compile_error = true
+columns = ["name", "held"]
+rows = [
+  ["a-list",     "[Int]"],
+  ["a-dict",     "{String: Int}"],
+  ["an-optional", "Int?"],
+  ["a-tuple",    "(Int, Int)"],
+  ["bytes",      "Bytes"],
+  ["a-record",   "Point"],
+]

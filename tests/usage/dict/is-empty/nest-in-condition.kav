@@ -1,0 +1,16 @@
+// Item: dict.is_empty
+// Category: nest
+// About: is_empty is part of a condition joined with `and`.
+// Spec: 2.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.contains_key
+// expect output: make tea
+
+fn main() {
+    const stock = {"tea": 4, "milk": 1}
+    if not stock.is_empty() and stock.contains_key("tea") {
+        print("make tea")
+    }
+}

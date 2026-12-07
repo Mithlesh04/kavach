@@ -1,0 +1,26 @@
+schema = 1
+item = "char"
+category = "literals"
+about = "The Char written {says} has code point {point}."
+spec = "1.7, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print(Int({code}))
+}
+'''
+expect_output = ["{point}"]
+columns = ["case", "code", "point", "says"]
+rows = [
+  ["plain",        "'a'",        "97",     "as a plain letter"],
+  ["accent",       "'ñ'",        "241",    "as an accented letter"],
+  ["space",        "' '",        "32",     "as a space"],
+  ["double-quote", "'\"'",       "34",     "as a double quote, which needs no escape"],
+  ["newline",      "'\\n'",      "10",     "with the line break escape"],
+  ["tab",          "'\\t'",      "9",      "with the tab escape"],
+  ["return",       "'\\r'",      "13",     "with the carriage return escape"],
+  ["backslash",    "'\\\\'",     "92",     "with the backslash escape"],
+  ["backtick",     "'\\`'",      "96",     "with the backtick escape"],
+  ["emoji",        "'🙏'",        "128591", "as an emoji"],
+]

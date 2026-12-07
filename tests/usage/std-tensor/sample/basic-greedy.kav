@@ -1,0 +1,16 @@
+// Item: std.tensor.Tensor.sample
+// Category: basic
+// About: At temperature 0, sample gives the first largest logit, whatever the key.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.key
+// expect output: 1
+
+use std.random
+use std.tensor
+
+fn main() {
+    print(tensor.of([1.0, 3.0, 3.0]).sample(random.key(5), temperature: 0.0))
+}

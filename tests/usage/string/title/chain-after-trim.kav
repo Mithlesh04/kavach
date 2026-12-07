@@ -1,0 +1,13 @@
+// Item: string.title
+// Category: chain
+// About: title works on what trim gives.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.trim
+// expect output: [Masala Chai]
+
+fn main() {
+    print("[" + "  masala chai ".trim().title() + "]")
+}

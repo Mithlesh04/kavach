@@ -1,0 +1,26 @@
+// Item: return
+// Category: places
+// About: A return inside a while loop leaves the loop and the function at once.
+// Spec: 3.1, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, if, list.len
+// expect output: 2
+// expect output: -1
+
+fn first_empty_shelf(stock: [Int]) -> Int {
+    let i = 0
+    while i < stock.len() {
+        if stock[i] == 0 {
+            return i
+        }
+        i += 1
+    }
+    -1
+}
+
+fn main() {
+    print(first_empty_shelf([4, 7, 0, 0]))
+    print(first_empty_shelf([1, 2]))
+}

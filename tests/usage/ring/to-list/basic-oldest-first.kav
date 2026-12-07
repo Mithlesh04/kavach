@@ -1,0 +1,16 @@
+// Item: ring.to_list
+// Category: basic
+// About: to_list gives the ring's items as a plain list, oldest first.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [20, 30, 40]
+
+fn main() {
+    let latency: Ring<Int, max: 3> = Ring()
+    for ms in [10, 20, 30, 40] {
+        latency.push(ms)
+    }
+    print(latency.to_list())
+}

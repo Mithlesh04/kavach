@@ -1,0 +1,13 @@
+// Item: set.to_list
+// Category: basic
+// About: to_list gives the set's values as a list, in insertion order.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["pear", "fig", "apple"]
+
+fn main() {
+    const fruits = Set.of("pear", "fig", "pear", "apple")
+    print(fruits.to_list())
+}

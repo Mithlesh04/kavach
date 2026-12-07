@@ -1,0 +1,34 @@
+// Item: pub
+// Category: places
+// About: A record with a pub field and a private one is made by a pub function of its module; other modules read only the pub field.
+// Spec: 10.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, type
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/tickets.kav
+//     pub type Ticket {
+//         pub number: Int
+//         code: String
+//     }
+//
+//     pub fn issue(number: Int) -> Ticket {
+//         Ticket(number: number, code: `T-{number}`)
+//     }
+//
+//     pub fn code_of(t: Ticket) -> String {
+//         t.code
+//     }
+// expect output: 12 T-12
+
+use tickets
+
+fn main() {
+    const t = tickets.issue(12)
+    print(`{t.number} {tickets.code_of(t)}`)
+}

@@ -1,0 +1,27 @@
+schema = 1
+item = "std.math.copysign"
+category = "edges"
+about = "copysign({size}, {sign}) on {type} is {shown}."
+spec = "14.5, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn signed(size: {type}, sign: {type}) {
+    print(math.copysign(size, sign))
+}
+
+fn main() {
+    signed({size}, {sign})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "size", "sign", "shown"]
+rows = [
+  ["positive-zero-sign",   "Float",    "-4.0",      "0.0",        "4.0"],
+  ["infinity-size",        "Float",    "math.inf",  "-1.0",       "-inf"],
+  ["infinity-sign",        "Float",    "1.0",       "-math.inf",  "-1.0"],
+  ["zero-size",            "Float",    "0.0",       "-2.0",       "-0.0"],
+  ["Float32",              "Float32",  "1.5",       "-2.0",       "-1.5"],
+]

@@ -1,0 +1,26 @@
+// Item: unsafe
+// Category: edges
+// About: p.offset(4) moves 4 bytes on, while p + 1 moves one whole value on: for a UInt32 both reach the second one.
+// Spec: 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 258
+// expect output: 258
+
+fn main() {
+    unsafe {
+        const words: Ptr<UInt32> = alloc(2)
+        words[1] = 258
+        print(words.offset(4).read(0))
+        print((words + 1).read(0))
+        free(words)
+    }
+}

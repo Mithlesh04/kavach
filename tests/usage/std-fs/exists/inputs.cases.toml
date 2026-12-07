@@ -1,0 +1,33 @@
+schema = 1
+item = "std.fs.exists"
+category = "inputs"
+about = "fs.exists takes its path as {name}."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.write_text"
+needs = "files"
+template = """
+use std.fs
+
+fn lock_path(folder: String) -> String {
+    folder + "/app.lock"
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-exists-inputs"
+    try fs.create_dir(dir)
+    try fs.write_text(dir + "/app.lock", "1")
+    {setup}
+    print(fs.exists({path}))
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["true"]
+columns = ["name", "setup", "path"]
+rows = [
+  ["a literal",           "// the path is written out",      '"usage-fs-exists-inputs/app.lock"'],
+  ["a variable",          'const path = dir + "/app.lock"',  "path"],
+  ["an expression",       "// the path is built in place",   'dir + "/app.lock"'],
+  ["a function's result", "// the path comes from a call",   "lock_path(dir)"],
+]

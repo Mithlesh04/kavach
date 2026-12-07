@@ -1,0 +1,23 @@
+schema = 1
+item = "dict.is_full"
+category = "edges"
+about = "is_full of {what} is {full}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const seats: {type} = {code}
+    print(seats.is_full())
+}}
+'''
+expect_output = ["{full}"]
+columns = ["id", "what", "type", "code", "full"]
+rows = [
+  ["max-0-empty",      "an empty dict of at most 0",        "Dict<String, Int, max: 0>",   '{:}',                   "true"],
+  ["max-1-one",        "a dict of at most 1 holding 1",     "Dict<String, Int, max: 1>",   '{"asha": 1}',           "true"],
+  ["max-2-one",        "a dict of at most 2 holding 1",     "Dict<String, Int, max: 2>",   '{"asha": 1}',           "false"],
+  ["inferred-types",   "`Dict<max: 1>` holding 1",          "Dict<max: 1>",                '{"asha": 1}',           "true"],
+  ["equal-keys",       "0.0 and -0.0 in a dict of at most 2", "Dict<Float, Int, max: 2>",  '{0.0: 1, [-0.0]: 2}',   "false"],
+  ["max-100-two",      "a dict of at most 100 holding 2",   "Dict<String, Int, max: 100>", '{"asha": 1, "ravi": 2}', "false"],
+]

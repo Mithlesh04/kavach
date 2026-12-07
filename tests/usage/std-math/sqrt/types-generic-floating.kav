@@ -1,0 +1,20 @@
+// Item: std.math.sqrt
+// Category: types
+// About: A generic function bound by Floating calls sqrt on a Float and on a Float32, each in its own type.
+// Spec: 14.5, 2.9, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics
+// expect output: 1.5 0.5
+
+use std.math
+
+fn root<T: Floating>(value: T) -> T {
+    math.sqrt(value)
+}
+
+fn main() {
+    const quarter: Float32 = 0.25
+    print(root(2.25), root(quarter))
+}

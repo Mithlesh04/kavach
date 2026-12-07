@@ -1,0 +1,22 @@
+// Item: partial
+// Category: misuse
+// About: A field that isn't optional in the record can't be cleared with none.
+// Spec: 2.24, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const changes: Changes = (nick: none)
+// expect compile error
+
+type User {
+    name: String
+    nick?: String
+}
+
+type Changes = partial User
+
+fn main() {
+    const changes: Changes = (name: none)      // error: type-mismatch
+    print(changes)
+}

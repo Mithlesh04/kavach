@@ -1,0 +1,16 @@
+// Item: if
+// Category: places
+// About: A module constant may take its value from an if over other constants.
+// Spec: 4.1, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant
+// expect output: fast
+
+const workers = 8
+const mode = if workers > 4 { "fast" } else { "safe" }
+
+fn main() {
+    print(mode)
+}

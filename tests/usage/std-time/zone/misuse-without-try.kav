@@ -1,0 +1,20 @@
+// Item: std.time.zone
+// Category: misuse
+// About: time.zone can fail for a name it doesn't know, so the error must be handled.
+// Spec: 14.4, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn main() ! Error {
+//         const berlin = try time.zone("Europe/Berlin")
+//         print(berlin.iso(0))
+//     }
+// expect compile error
+
+use std.time
+
+fn main() {
+    const berlin = time.zone("Europe/Berlin")     // error: can-fail
+    print(berlin.iso(0))
+}

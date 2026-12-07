@@ -1,0 +1,42 @@
+schema = 1
+item = "task.cancel"
+category = "stages"
+about = "cancel stops a {kind.name} task stuck in a loop {body.say}, in run and build, at every core count."
+spec = "9.6, 9.8"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, catch, while"
+strength = "full"
+check = ["same-every-core-count", "ends-in-time"]
+template = '''
+{body.helper}
+fn spin() -> Int {
+    let n = 0
+    while true {
+        {body.code}
+    }
+    n
+}
+
+fn main() {
+    const worker = spawn{kind.word} spin()
+    worker.cancel()
+    const n = worker.wait() catch _ => -1
+    print(n)
+}
+'''
+expect_output = ["-1"]
+
+[axes]
+kind = [
+  { name = "plain", word = "" },
+  { name = "thread", word = " thread" },
+  { name = "cores", word = " cores" },
+]
+body = [
+  { name = "no-call", helper = "", code = "n = n % 1000 + 1", say = "that never calls or waits" },
+  { name = "call", helper = "fn step(n: Int) -> Int {{\n    n % 1000 + 1\n}}\n", code = "n = step(n)", say = "that calls a function" },
+]
+
+[run]
+cores = [1, 2, "all"]

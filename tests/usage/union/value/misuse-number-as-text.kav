@@ -1,0 +1,17 @@
+// Item: union.value
+// Category: misuse
+// About: value() of a number-valued enum is an Int, so it doesn't fit a String.
+// Spec: 2.6, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const shown: String = String(Code.NotFound.value())
+// expect compile error
+
+type Code = Ok = 200 | NotFound = 404
+
+fn main() {
+    const shown: String = Code.NotFound.value()      // error: type-mismatch
+    print(shown)
+}

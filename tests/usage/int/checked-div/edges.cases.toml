@@ -1,0 +1,27 @@
+schema = 1
+item = "int.checked_div"
+category = "edges"
+about = "{left}.checked_div({right}) on {type} is {shown}: none for a division by zero or a result that doesn't fit."
+spec = "5.6, 1.8, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn divide(left: {type}, right: {type}) -> {type}? {
+    left.checked_div(right)
+}
+
+fn main() {
+    print(divide({left}, {right}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "left", "right", "shown"]
+rows = [
+  ["Int8-smallest-by-minus-one",  "Int8",     "-128",   "-1",   "none"],
+  ["Int16-smallest-by-minus-one", "Int16",    "-32768", "-1",   "none"],
+  ["Int16-smallest-by-one",       "Int16",    "-32768", "1",    "-32768"],
+  ["UInt8-by-zero",               "UInt8",    "7",      "0",    "none"],
+  ["Int32-zero-by-zero",          "Int32",    "0",      "0",    "none"],
+  ["truncates-toward-zero",       "Int",      "-7",     "2",    "-3"],
+  ["bits-12-by-zero",             "Int<bits: 12>", "5", "0",    "none"],
+]

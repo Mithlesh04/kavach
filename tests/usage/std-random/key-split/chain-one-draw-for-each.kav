@@ -1,0 +1,19 @@
+// Item: std.random.Key.split
+// Category: chain
+// About: Each key from split feeds its own draw, and the list of draws repeats.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.Key.uniform, list.map
+// expect output: true
+
+use std.random
+
+fn rates(seed: Int) -> [Float] {
+    random.key(seed).split(4).map(k => k.uniform<Float>())
+}
+
+fn main() {
+    print(rates(5) == rates(5))
+}

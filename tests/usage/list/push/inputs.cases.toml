@@ -1,0 +1,23 @@
+schema = 1
+item = "list.push"
+category = "inputs"
+about = "push given {what} adds {shown} at the end."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    let scores = [70]
+    scores.push({arg})
+    print(scores)
+}}
+'''
+expect_output = ["[70, {shown}]"]
+columns = ["id", "what", "arg", "shown"]
+rows = [
+  ["literal",       "a number",                     "90",                    "90"],
+  ["expression",    "arithmetic on an item",        "scores[0] + 1",         "71"],
+  ["own-item",      "the list's own first item",    "scores[0]",             "70"],
+  ["method-result", "the list's length",            "scores.len()",          "1"],
+  ["optional-or",   "an optional with ??",          "scores.get(4) ?? 0",    "0"],
+]

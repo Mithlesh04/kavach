@@ -1,0 +1,16 @@
+// Item: std.math.trunc
+// Category: places
+// About: trunc is called inside a lambda, for each value of a list.
+// Spec: 14.5, 3.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda, list.map
+// expect output: [1.0, -1.0, 0.0]
+
+use std.math
+
+fn main() {
+    const values = [1.9, -1.9, 0.5]
+    print(values.map(v => math.trunc(v)))
+}

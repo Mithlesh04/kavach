@@ -1,0 +1,12 @@
+// Item: string.capitalize
+// Category: basic
+// About: capitalize puts the first character in upper case and keeps the rest.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Ravi kumar
+
+fn main() {
+    print("ravi kumar".capitalize())
+}

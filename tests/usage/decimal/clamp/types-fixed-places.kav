@@ -1,0 +1,16 @@
+// Item: decimal.clamp
+// Category: types
+// About: clamp of a Decimal with fixed places gives that type.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.1)
+// expect output: 0.30
+
+fn main() {
+    const rate: Decimal<digits: 4, places: 2> = 0.45
+    const lowest: Decimal<digits: 4, places: 2> = 0
+    const highest: Decimal<digits: 4, places: 2> = 0.30
+    print(rate.clamp(lowest, highest))
+}

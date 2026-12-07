@@ -1,0 +1,39 @@
+// Item: std.log.traceparent
+// Category: recipes
+// About: A producer puts its span's header on each queued message, and the consumer continues that trace.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log.span, std.log.trace_id, record, string.split
+// expect output: order 7 in the same trace: true
+// expect output: order 8 in the same trace: true
+
+use std.log
+
+type Message {
+    order_id: Int
+    traceparent: String
+}
+
+fn consume(message: Message) -> String? {
+    log.span("consume", from: message.traceparent) {
+        log.trace_id()
+    }
+}
+
+fn produce() -> [Message] {
+    log.span("produce") {
+        const header = log.traceparent() ?? ""
+        const queue = [7, 8].map(id => Message(order_id: id, traceparent: header))
+        queue
+    }
+}
+
+fn main() {
+    const queue = produce()
+    const trace = queue[0].traceparent.split("-")[1]
+    for message in queue {
+        print(`order {message.order_id} in the same trace: {consume(message) == trace}`)
+    }
+}

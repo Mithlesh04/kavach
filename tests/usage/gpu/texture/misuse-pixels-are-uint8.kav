@@ -1,0 +1,18 @@
+// Item: std.gpu.texture
+// Category: misuse
+// About: A texture's pixels are a `[UInt8]`, not a list of floats.
+// Spec: 14.24
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const pixels: [UInt8] = [255, 128, 0, 255]
+// expect compile error
+
+use std.gpu
+
+fn main() ! GpuError uses Window {
+    const pixels: [Float32] = [1.0, 0.5, 0.0, 1.0]
+    const tex = try gpu.texture(1, 1, pixels)        // error: type-mismatch
+    print(tex.width)
+}

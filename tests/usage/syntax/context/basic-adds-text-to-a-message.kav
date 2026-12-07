@@ -1,0 +1,26 @@
+// Item: context
+// Category: basic
+// About: context puts a short explanation in front of the message of an error that try passes on, and leaves a success unchanged.
+// Spec: 5.7, 5.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, fail, catch, error-type
+// expect output: port = 80
+// expect output: loading settings: no file x.toml
+
+fn read_settings(path: String) -> String ! Error {
+    if path != "app.toml" {
+        fail Error(`no file {path}`)
+    }
+    "port = 80"
+}
+
+fn load(path: String) -> String ! Error {
+    try read_settings(path) context "loading settings"
+}
+
+fn main() {
+    print(load("app.toml") catch e => `{e}`)
+    print(load("x.toml") catch e => `{e}`)
+}

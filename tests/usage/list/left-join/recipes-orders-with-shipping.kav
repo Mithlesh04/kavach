@@ -1,0 +1,18 @@
+// Item: list.left_join
+// Category: recipes
+// About: Every order is listed with its shipping status, or `not shipped`.
+// Spec: 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.for_each
+// expect output: 101: delivered
+// expect output: 102: not shipped
+// expect output: 103: in transit
+
+fn main() {
+    const orders = [101, 102, 103]
+    const shipped = [(101, "delivered"), (103, "in transit")]
+    const rows = orders.left_join(shipped, o => o, s => s.0, (o, s) => `{o}: {s?.1 ?? "not shipped"}`)
+    rows.for_each(r => print(r))
+}

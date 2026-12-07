@@ -1,0 +1,25 @@
+// Item: std.system.os
+// Category: recipes
+// About: A program picks where to keep its settings from the system's name.
+// Spec: 14.25, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// Needs: machine
+// Only: linux
+// expect output: .config/shop
+
+use std.system
+
+fn settings_folder(os: Os) -> String {
+    match os.name {
+        "windows" => "AppData/Roaming/shop",
+        "macos" => "Library/Application Support/shop",
+        _ => ".config/shop",
+    }
+}
+
+fn main() {
+    print(settings_folder(system.os()))
+}

@@ -1,0 +1,14 @@
+// Item: std.tensor.Tensor.det
+// Category: basic
+// About: det of a diagonal matrix is the product of its diagonal.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 6.0
+
+use std.tensor
+
+fn main() {
+    print(tensor.of_rows([[3.0, 0.0], [0.0, 2.0]]).det())
+}

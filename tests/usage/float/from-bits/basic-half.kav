@@ -1,0 +1,12 @@
+// Item: float.from_bits
+// Category: basic
+// About: Float.from_bits reads IEEE 754 bits back as the Float 0.5.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0.5
+
+fn main() {
+    print(Float.from_bits(4602678819172646912))
+}

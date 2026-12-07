@@ -1,0 +1,15 @@
+// Item: std.random.bool
+// Category: places
+// About: random.bool works in a test block, where Random draws from the test run's seed.
+// Spec: 14.15, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// expect test pass
+
+use std.random
+
+test "a coin lands on a side" {
+    assert [true, false].contains(random.bool())
+}

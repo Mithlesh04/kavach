@@ -1,0 +1,37 @@
+// Item: operator.is
+// Category: stages
+// About: `is` on a value whose type the compiler knows is always true and warns; on an interface value it is checked while running.
+// Spec: 2.15, 2.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: interface, fn
+// expect warning
+// expect output: true
+// expect output: true false
+
+interface Pet {
+    fn kind(self) -> String
+}
+
+type Dog: Pet {
+    name: String
+
+    fn kind(self) -> String { "dog" }
+}
+
+type Fish: Pet {
+    color: String
+
+    fn kind(self) -> String { "fish" }
+}
+
+fn is_dog(pet: Pet) -> Bool {
+    pet is Dog
+}
+
+fn main() {
+    const rex = Dog(name: "Rex")
+    print(rex is Dog)                 // warning: check
+    print(is_dog(rex), is_dog(Fish(color: "gold")))
+}

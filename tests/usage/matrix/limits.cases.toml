@@ -1,0 +1,20 @@
+schema = 1
+item = "matrix"
+category = "limits"
+about = "A 1 by 2 matrix of {type} holds {min} and {max}, the type's smallest and largest values."
+spec = "2.17, 14.33, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.tensor
+
+fn main() {{
+    const rows: [[{type}]] = [[{min}, {max}]]
+    const grid = tensor.of_rows(rows)
+    print(grid.to_rows())
+    print(grid.shape)
+}}
+'''
+expect_output = ["[[{min}, {max}]]", "[1, 2]"]
+rows_from = "values"
+where = { family = "int" }

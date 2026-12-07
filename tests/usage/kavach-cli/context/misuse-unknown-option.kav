@@ -1,0 +1,23 @@
+// Item: kavach-cli.context
+// Category: misuse
+// About: The token budget is --budget; kavach context has no --tokens, so it prints its usage with exit code 2.
+// Spec: 10.5, 13.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach context total_paid --tokens 2000
+// Fix:
+//     kavach context total_paid --budget 2000
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect exit: 2
+
+fn total_paid(amounts: [Int]) -> Int {
+    amounts.sum(a => a)
+}
+
+fn main() {
+    print(total_paid([100, 50]))
+}

@@ -1,0 +1,15 @@
+// Item: std.random.int
+// Category: forms
+// About: The bounds may be passed by name, from: and until:, as any parameter can.
+// Spec: 14.15, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.random
+
+fn main() {
+    const roll = random.int(from: 1, until: 7)
+    print(roll >= 1 and roll < 7)
+}

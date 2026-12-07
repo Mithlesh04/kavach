@@ -1,0 +1,16 @@
+// Item: union.from
+// Category: misuse
+// About: An enum with number values takes a number in from, not text.
+// Spec: 2.6, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(Code.from(404))
+// expect compile error
+
+type Code = Ok = 200 | NotFound = 404
+
+fn main() {
+    print(Code.from("404"))        // error: type-mismatch
+}

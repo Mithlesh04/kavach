@@ -1,0 +1,24 @@
+// Item: bytes.read_varint
+// Category: recipes
+// About: Write a list of numbers as varints and read them all back.
+// Spec: 2.13, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.push_varint
+// expect output: [3, 270, 86942]
+
+fn main() {
+    let out = Bytes([])
+    for n in [3, 270, 86942] {
+        out.push_varint(UInt64(n))
+    }
+    let numbers: [UInt64] = []
+    let at = 0
+    while at < out.len() {
+        const found = out.read_varint(at) ?? (value: 0, next: out.len())
+        numbers.push(found.value)
+        at = found.next
+    }
+    print(numbers)
+}

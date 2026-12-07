@@ -1,0 +1,20 @@
+// Item: std.clipboard.read_text
+// Category: nest
+// About: The pasted text is passed straight to another function as its argument.
+// Spec: 14.17, 14.2, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.clipboard.write_text, string.words
+// expect test pass
+
+use std.clipboard
+
+fn word_count(text: String) -> Int {
+    text.words().len()
+}
+
+test "the words of the pasted text are counted" uses Clipboard {
+    try clipboard.write_text("please refund order 7")
+    assert word_count(try clipboard.read_text()) == 4
+}

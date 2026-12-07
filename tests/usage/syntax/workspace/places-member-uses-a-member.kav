@@ -1,0 +1,49 @@
+// Item: workspace
+// Category: places
+// About: One workspace member uses another by a path from its own folder, and the root uses the first.
+// Spec: 10.14, 10.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: package, use, pub(out)
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [workspace]
+//     members = ["packages/*"]
+//
+//     [dependencies]
+//     invoices = { path = "packages/invoices" }
+// File: packages/money/kavach.toml
+//     [package]
+//     name = "money"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: packages/money/src/lib.kav
+//     pub(out) fn cents(amount: Int) -> Int {
+//         amount * 100
+//     }
+// File: packages/invoices/kavach.toml
+//     [package]
+//     name = "invoices"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [dependencies]
+//     money = { path = "../money" }
+// File: packages/invoices/src/lib.kav
+//     use money
+//
+//     pub(out) fn line(item: String, amount: Int) -> String {
+//         `{item}: {money.cents(amount)} cents`
+//     }
+// expect output: tea: 300 cents
+
+use invoices
+
+fn main() {
+    print(invoices.line("tea", 3))
+}

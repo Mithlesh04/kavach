@@ -1,0 +1,20 @@
+// Item: int.add
+// Category: mix
+// About: add in a for loop keeps a running total of steps walked each day.
+// Spec: 2.16, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 4000
+// expect output: 9500
+// expect output: 12500
+
+fn main() {
+    const steps: [Int32] = [4000, 5500, 3000]
+    let walked: Int32 = 0
+    for day in steps {
+        walked = walked.add(day)
+        print(walked)
+    }
+}

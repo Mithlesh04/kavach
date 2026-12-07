@@ -1,0 +1,17 @@
+// Item: shared.get
+// Category: misuse
+// About: get gives a value, not a variable, so push on it is refused; change a Shared with update.
+// Spec: 6.2, 6.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.push
+// Fix:
+//     cart.update(items => items + ["cake"])
+// expect compile error
+
+fn main() {
+    const cart = Shared(["tea"])
+    cart.get().push("cake")         // error: cannot-change
+    print(cart.get())
+}

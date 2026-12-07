@@ -1,0 +1,13 @@
+// Item: int.count_ones
+// Category: nest
+// About: Eight flags less the ones set is how many are off.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 5
+
+fn main() {
+    const flags: UInt8 = 0b1011_0000
+    print(8 - flags.count_ones())
+}

@@ -1,0 +1,16 @@
+// Item: set.add
+// Category: fails
+// About: Adding a new value to a set with max 2 in its type that holds 2 panics.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+// expect panic
+
+fn main() {
+    let sizes: Set<String, max: 2> = Set.of("S", "M")
+    print(sizes.is_full())
+    sizes.add("L")
+    print(sizes)
+}

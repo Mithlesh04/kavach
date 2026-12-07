@@ -1,0 +1,20 @@
+// Item: never-runs
+// Category: mix
+// About: while true says an endless loop is meant, so it gets no warning, and a break inside ends it.
+// Spec: 4.7, 4.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, break, if
+// expect output: 8
+
+fn main() {
+    let stock = 1
+    while true {
+        stock *= 2
+        if stock > 5 {
+            break
+        }
+    }
+    print(stock)
+}

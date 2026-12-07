@@ -1,0 +1,16 @@
+// Item: json.len
+// Category: nest
+// About: len() of a Json Array bounds a range loop over its items.
+// Spec: 2.12, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0 pen
+// expect output: 1 ink
+
+fn main() {
+    const doc: Json = ["pen", "ink"]
+    for i in 0..doc.len() {
+        print(i, doc[i].text() ?? "-")
+    }
+}

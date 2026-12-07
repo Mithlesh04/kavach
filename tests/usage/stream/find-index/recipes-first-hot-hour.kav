@@ -1,0 +1,18 @@
+// Item: stream.find_index
+// Category: recipes
+// About: Find the first hour of the day hotter than 30 degrees.
+// Spec: 2.22, 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: optional
+// Known-bug: not built (spec 2.22)
+// expect output: 2
+
+fn first_hot_hour(temps: Stream<Int>) -> Int? {
+    temps.find_index(t => t > 30)
+}
+
+fn main() {
+    print(first_hot_hour([24, 28, 31, 33]))
+}

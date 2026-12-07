@@ -1,0 +1,25 @@
+schema = 1
+item = "dict.map_values"
+category = "inputs"
+about = "map_values given {what} gives {shown}."
+spec = "14.2, 3.3, 3.4"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn with_tax(price: Int) -> Int {{
+    price + price / 10
+}}
+
+fn main() {{
+    const prices = {{"tea": 100, "milk": 250}}
+    print(prices.map_values({f}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "f", "shown"]
+rows = [
+  ["named-function", "a named function",        "with_tax",                    '{"tea": 110, "milk": 275}'],
+  ["lambda",         "a lambda that calls it",  "p => with_tax(p) - p",        '{"tea": 10, "milk": 25}'],
+  ["to-text",        "a lambda giving text",    "p => String(with_tax(p))",    '{"tea": "110", "milk": "275"}'],
+  ["to-tuple",       "a lambda giving a tuple", "p => (p, with_tax(p))",       '{"tea": (100, 110), "milk": (250, 275)}'],
+]

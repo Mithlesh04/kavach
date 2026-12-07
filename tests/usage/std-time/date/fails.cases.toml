@@ -1,0 +1,25 @@
+schema = 1
+item = "std.time.Date"
+category = "fails"
+about = "A Date of {name} can't exist, so making one breaks its invariant."
+spec = "14.4, 7.3"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.time
+
+fn main() {
+    const day = [{day}][0]
+    const d = time.Date(year: {year}, month: {month}, day: day)
+    print(d.iso())
+}
+"""
+expect_panic = ""
+columns = ["name", "year", "month", "day"]
+rows = [
+  ["february-29-of-1900", "1900", "2", "29"],
+  ["april-31", "2026", "4", "31"],
+  ["day-zero", "2026", "5", "0"],
+  ["month-13", "2026", "13", "1"],
+  ["day-32", "2026", "1", "32"],
+]

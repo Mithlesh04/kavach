@@ -1,0 +1,17 @@
+// Item: fn
+// Category: stages
+// About: A function with no contract runs fine for the value main gives, and kavach test finds the largest Int, which overflows.
+// Spec: 3.1, 11.2, 11.3, 11.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 900
+// expect test fail
+
+fn doubled(price: Int) -> Int {
+    price * 2
+}
+
+fn main() {
+    print(doubled(450))
+}

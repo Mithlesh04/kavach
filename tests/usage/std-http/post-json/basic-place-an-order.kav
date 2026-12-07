@@ -1,0 +1,37 @@
+// Item: std.http.post_json
+// Category: basic
+// About: http.post_json sends a record as JSON and decodes the JSON answer into another record.
+// Spec: 14.11, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.read_json, std.http.json_response, std.http.text, std.json.of, std.net.listen
+// Needs: net
+// expect output: receipt 7: 2 x chai
+
+use std.http
+use std.json
+use std.net
+
+pub type Order {
+    item: String
+    qty: Int
+}
+
+pub type Receipt {
+    number: Int
+    line: String
+}
+
+fn orders(r: Request) -> Response {
+    const order = http.read_json<Order>(r) catch _ => return http.text(400, "not an order")
+    http.json_response(200, json.of(Receipt(number: 7, line: `{order.qty} x {order.item}`)))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, orders)
+    const url = `http://{listener.address()}/orders`
+    const receipt = try http.post_json<Receipt>(url, json.of(Order(item: "chai", qty: 2)))
+    print(`receipt {receipt.number}: {receipt.line}`)
+}

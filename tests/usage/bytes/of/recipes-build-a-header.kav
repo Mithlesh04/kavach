@@ -1,0 +1,17 @@
+// Item: bytes.of
+// Category: recipes
+// About: Build a file header: a magic text, a version and a size, big-endian.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.bytes, bytes.plus
+// expect output: Bytes(4b56000100000005)
+
+fn header(version: UInt16, size: UInt32) -> Bytes {
+    "KV".bytes() + Bytes.of<UInt16>(version, big_endian: true) + Bytes.of<UInt32>(size, big_endian: true)
+}
+
+fn main() {
+    print(header(1, 5))
+}

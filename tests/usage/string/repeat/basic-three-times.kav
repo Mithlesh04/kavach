@@ -1,0 +1,12 @@
+// Item: string.repeat
+// Category: basic
+// About: repeat gives the text that many times.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ababab
+
+fn main() {
+    print("ab".repeat(3))
+}

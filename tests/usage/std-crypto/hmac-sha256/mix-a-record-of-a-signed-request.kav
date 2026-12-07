@@ -1,0 +1,26 @@
+// Item: std.crypto.hmac_sha256
+// Category: mix
+// About: A record holds a request and its HMAC, and a method checks one against the other.
+// Spec: 14.19, 2.4, 2.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, method, std.crypto.equal
+// expect output: true false
+
+use std.crypto
+
+type Signed {
+    body: Bytes
+    mac: Bytes
+
+    fn is_from(self, key: Bytes) -> Bool {
+        crypto.equal(crypto.hmac_sha256(key, self.body), self.mac)
+    }
+}
+
+fn main() {
+    const key = "shared".bytes()
+    const request = Signed(body: "order=7".bytes(), mac: crypto.hmac_sha256(key, "order=7".bytes()))
+    print(`{request.is_from(key)} {request.is_from("guess".bytes())}`)
+}

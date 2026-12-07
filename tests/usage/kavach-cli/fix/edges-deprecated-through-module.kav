@@ -1,0 +1,35 @@
+// Item: kavach-cli.fix
+// Category: edges
+// About: A deprecated call made through its module keeps the module on the replacement from that module.
+// Spec: 12.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: deprecated, use
+// Stages: check, fix
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/billing.kav
+//     deprecated "use refund_order instead" fix refund_order(order_id)
+//     pub fn refund(order_id: Int) -> String {
+//         `refunded {order_id}`
+//     }
+//
+//     pub fn refund_order(order_id: Int) -> String {
+//         `refunded {order_id}`
+//     }
+// Fix:
+//     use billing
+//
+//     fn main() {
+//         print(billing.refund_order(42))
+//     }
+// expect warning
+
+use billing
+
+fn main() {
+    print(billing.refund(42))          // warning: check
+}

@@ -1,0 +1,14 @@
+// Item: dict.remove
+// Category: fails
+// About: remove on the entry of a key the dict doesn't hold panics, naming the key.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic
+
+fn main() {
+    let sales = {"north": {"jan": 1}}
+    sales["south"].remove("jan")
+    print(sales)
+}

@@ -1,0 +1,19 @@
+// Item: std.math.log1p
+// Category: chain
+// About: log1p of -1 is ln of 0, minus infinity, and is_infinite says so.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.is_infinite
+// expect output: true
+
+use std.math
+
+fn total_loss(rate: Float) -> Bool {
+    math.log1p(rate).is_infinite()
+}
+
+fn main() {
+    print(total_loss(-1.0))
+}

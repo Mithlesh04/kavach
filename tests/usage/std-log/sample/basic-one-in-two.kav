@@ -1,0 +1,23 @@
+// Item: std.log.sample
+// Category: basic
+// About: log.sample<E>(every: n) writes the first event, then each nth call after it.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: INFO Polled(round: 1)
+// expect output: INFO Polled(round: 3)
+// expect output: INFO Polled(round: 5)
+
+use std.log
+
+type Polled: LogEvent {
+    round: Int
+}
+
+fn main() {
+    const polls = log.sample<Polled>(every: 2)
+    for round in 1..=5 {
+        polls.info(Polled(round: round))
+    }
+}

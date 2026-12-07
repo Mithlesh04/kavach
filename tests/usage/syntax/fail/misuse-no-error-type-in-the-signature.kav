@@ -1,0 +1,23 @@
+// Item: fail
+// Category: misuse
+// About: A function without `! E` in its signature can't fail.
+// Spec: 5.1, 5, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn check_age(age: Int) -> Int ! AgeError {
+// expect compile error
+
+type AgeError = TooLarge(value: Int)
+
+fn check_age(age: Int) -> Int {
+    if age > 150 {
+        fail AgeError.TooLarge(value: age)      // error: can-fail
+    }
+    age
+}
+
+fn main() {
+    print(check_age(30))
+}

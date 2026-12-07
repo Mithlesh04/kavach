@@ -1,0 +1,13 @@
+// Item: int.wrapping_add
+// Category: chain
+// About: wrapping_add twice past the largest UInt8 goes round to 1.
+// Spec: 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1
+
+fn main() {
+    const tick: UInt8 = 255
+    print(tick.wrapping_add(1).wrapping_add(1))
+}

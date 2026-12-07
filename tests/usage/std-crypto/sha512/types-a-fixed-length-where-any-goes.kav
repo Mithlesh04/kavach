@@ -1,0 +1,18 @@
+// Item: std.crypto.sha512
+// Category: types
+// About: The Bytes<len: 64> crypto.sha512 gives may go where plain Bytes are asked for.
+// Spec: 14.19, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 64
+
+use std.crypto
+
+fn size_of(data: Bytes) -> Int {
+    data.len()
+}
+
+fn main() {
+    print(size_of(crypto.sha512("file".bytes())))
+}

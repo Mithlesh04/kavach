@@ -1,0 +1,25 @@
+schema = 1
+item = "frozen"
+category = "declare"
+about = "A Frozen<{type}> written in a const takes a plain value as a frozen copy, and prints as the value."
+spec = "2.20, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const frozen: Frozen<{type}> = {value}
+    print(frozen)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["type", "value", "shown"]
+rows = [
+  ["[Int]",              "[1, 2]",               "[1, 2]"],
+  ["[[Int]]",            "[[1], [2, 3]]",        "[[1], [2, 3]]"],
+  ["{String: Int}",      "{\"cpu\": 2}",         "{\"cpu\": 2}"],
+  ["(Int, String)",      "(1, \"a\")",           "(1, \"a\")"],
+  ["(w: Int, h: Int)",   "(w: 2, h: 3)",         "(w: 2, h: 3)"],
+  ["String",             "\"chai\"",             "chai"],
+  ["Int",                "42",                   "42"],
+  ["[String]",           "[]",                   "[]"],
+]

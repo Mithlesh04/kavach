@@ -1,0 +1,33 @@
+schema = 1
+item = "std.fs.list"
+category = "inputs"
+about = "fs.list takes its folder as {name}."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.write_text"
+needs = "files"
+template = """
+use std.fs
+
+fn inbox(folder: String) -> String {
+    folder + "/inbox"
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-list-inputs"
+    try fs.create_dir(dir + "/inbox")
+    try fs.write_text(dir + "/inbox/mail.eml", "hi")
+    {setup}
+    print(try fs.list({folder}))
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ['["mail.eml"]']
+columns = ["name", "setup", "folder"]
+rows = [
+  ["a literal",           "// the folder is written out",  '"usage-fs-list-inputs/inbox"'],
+  ["a variable",          'const folder = dir + "/inbox"', "folder"],
+  ["an expression",       "// the folder is built in place", 'dir + "/inbox"'],
+  ["a function's result", "// the folder comes from a call", "inbox(dir)"],
+]

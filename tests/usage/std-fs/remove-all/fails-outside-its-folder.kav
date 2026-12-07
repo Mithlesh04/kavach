@@ -1,0 +1,26 @@
+// Item: std.fs.remove_all
+// Category: fails
+// About: Inside uses Fs("folder"), remove_all of a folder outside it fails with Denied, and the folder stays.
+// Spec: 14.3, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.create_dir, std.fs.exists
+// Needs: files
+// expect output: Denied(path: "usage-fs-remove-all-fails/photos")
+// expect output: true
+
+use std.fs
+
+fn wipe(path: String) ! FsError uses Fs("./usage-fs-remove-all-fails/tmp") {
+    try fs.remove_all(path)
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-remove-all-fails"
+    try fs.create_dir(`{dir}/tmp`)
+    try fs.create_dir(`{dir}/photos`)
+    wipe(`{dir}/photos`) catch e => print(e)
+    print(fs.exists(`{dir}/photos`))
+    try fs.remove_all(dir)
+}

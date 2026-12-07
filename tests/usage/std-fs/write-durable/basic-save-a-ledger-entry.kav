@@ -1,0 +1,20 @@
+// Item: std.fs.write_durable
+// Category: basic
+// About: write_durable saves a ledger to the disk before it returns, and the file reads back like any other.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.read_bytes
+// Needs: files
+// expect output: Bytes(2b3130)
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-write-durable-basic"
+    try fs.create_dir(dir)
+    try fs.write_durable(`{dir}/ledger.bin`, "+10".bytes())
+    print(try fs.read_bytes(`{dir}/ledger.bin`))
+    try fs.remove_all(dir)
+}

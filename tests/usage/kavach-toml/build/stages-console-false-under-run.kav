@@ -1,0 +1,20 @@
+// Item: kavach-toml.build.console
+// Category: stages
+// About: console = false describes the executable kavach build makes; kavach run makes none, so there the program prints as usual.
+// Spec: 10.5, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Stages: check, run
+// File: kavach.toml
+//     [package]
+//     name = "notes"
+//     version = "1.2.0"
+//
+//     [build]
+//     console = false
+// expect output: saved 3 notes
+
+fn main() {
+    print("saved 3 notes")
+}

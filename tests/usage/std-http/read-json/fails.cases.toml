@@ -1,0 +1,34 @@
+schema = 1
+item = "std.http.read_json"
+category = "fails"
+about = "read_json of a body that is {how} fails with JsonError.{variant}."
+spec = "14.11, 2.12"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.http
+
+type Order {
+    item: String
+    qty: Int
+}
+
+fn main() {
+    const request = Request(method: "POST", path: "/", headers: [], body: {body})
+    match http.read_json<Order>(request) {
+        ok(o) => print(o),
+        err(e) => match e {
+            JsonError.Syntax(_, _, _) => print("Syntax"),
+            JsonError.Invalid(_) => print("Invalid"),
+            _ => print(e),
+        },
+    }
+}
+"""
+expect_output = ["{variant}"]
+columns = ["how", "body", "variant"]
+rows = [
+  ["not-json",            "\"two samosas\".bytes()", "Syntax"],
+  ["empty",               "Bytes([])",                "Syntax"],
+  ["a-number-not-a-record", "\"5\".bytes()",          "Invalid"],
+]

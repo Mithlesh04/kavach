@@ -1,0 +1,17 @@
+// Item: string.trim
+// Category: recipes
+// About: Read tags typed with spaces around the commas, dropping empty ones.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, list.map, list.filter, string.is_empty
+// expect output: ["tea", "snacks", "sweets"]
+
+fn tags(input: String) -> [String] {
+    input.split(",").map(t => t.trim()).filter(t => not t.is_empty())
+}
+
+fn main() {
+    print(tags(" tea, snacks ,, sweets "))
+}

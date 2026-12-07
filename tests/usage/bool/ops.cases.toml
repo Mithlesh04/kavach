@@ -1,0 +1,25 @@
+schema = 1
+item = "bool"
+category = "ops"
+about = "{says}"
+spec = "1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["and",        "true and false",       "false", "and is true only when both sides are."],
+  ["or",         "true or false",        "true",  "or is true when either side is."],
+  ["not",        "not true",             "false", "not turns true to false."],
+  ["equal",      "true == true",         "true",  "Two equal Bools are ==."],
+  ["not-equal",  "true != false",        "true",  "!= on Bools is true when they differ."],
+  ["and-first",  "true or false and false",     "true",  "and binds tighter than or."],
+  ["not-first",  "not false and true",     "true",  "not binds tighter than and."],
+  ["grouped",    "not (true or true)",     "false", "Parentheses group as written."],
+  ["compare",    "(1 < 2) == true",      "true",  "A comparison gives a Bool, which compares with ==."],
+]

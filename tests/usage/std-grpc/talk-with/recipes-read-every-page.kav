@@ -1,0 +1,45 @@
+// Item: std.grpc.talk_with
+// Category: recipes
+// About: A client reads a long list page by page, asking for the next page until the server says it sent the last.
+// Spec: 14.14, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.serve_talks, std.grpc.read, std.grpc.reply, std.grpc.failed, std.net.listen, list.join
+// Needs: net
+// expect output: page 1: Asha, Ravi
+// expect output: page 2: Meera, John
+// expect output: page 3: Zoya
+
+use std.grpc
+use std.net
+
+pub type PageAsk {
+    page: Int
+}
+
+pub type Page {
+    page: Int
+    names: [String]
+    last: Bool
+}
+
+const people = ["Asha", "Ravi", "Meera", "John", "Zoya"]
+const per_page = 2
+
+fn pages(call: GrpcCall) -> GrpcReply {
+    const ask = grpc.read<PageAsk>(call) catch _ => return grpc.failed(3, "not a page")
+    const start = (ask.page - 1) * per_page
+    const names = people[start:start + per_page]
+    grpc.reply(Page(page: ask.page, names: names, last: start + per_page >= people.len()))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve_talks(listener, pages, ["/people.List/Pages"])
+    const target = `http://{listener.address()}`
+    try grpc.talk_with<PageAsk, Page>(target, "/people.List/Pages", [PageAsk(page: 1)], p => {
+        print(`page {p.page}: {p.names.join(", ")}`)
+        if p.last { none } else { [PageAsk(page: p.page + 1)] }
+    })
+}

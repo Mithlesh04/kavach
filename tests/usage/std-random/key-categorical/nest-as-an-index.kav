@@ -1,0 +1,15 @@
+// Item: std.random.Key.categorical
+// Category: nest
+// About: categorical's index picks a list item inside an index expression.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: blue
+
+use std.random
+
+fn main() {
+    const colors = ["red", "green", "blue"]
+    print(colors[random.key(2).categorical([0.0, 0.0, 2.5])])
+}

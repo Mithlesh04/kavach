@@ -1,0 +1,26 @@
+schema = 1
+item = "let"
+category = "forms"
+about = "A let written as {form} can change: `{change}`."
+spec = "1.4, 1.12, 2.1, 2.7"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    {decl}
+    {change}
+    print({show})
+}
+"""
+expect_output = ["{out}"]
+columns = ["form", "decl", "change", "show", "out"]
+rows = [
+  ["inferred",     'let total = 10',                   'total = 12',         'total',         '12'],
+  ["annotated",    'let total: Int = 10',              'total += 2',         'total',         '12'],
+  ["sized",        'let level: UInt8 = 250',           'level += 5',         'level',         '255'],
+  ["bits",         'let register: UInt<bits: 12> = 4000', 'register -= 1',   'register',      '3999'],
+  ["optional",     'let found: Int? = none',           'found = 12',         'found ?? 0',    '12'],
+  ["tuple",        'let (low, high) = (1, 9)',         'low = high',         'low, high',     '9 9'],
+  ["list-literal", 'let [first, second] = [4, 6]',     'first += second',    'first, second', '10 6'],
+  ["empty-list",   'let names: [String] = []',         'names.push("asha")', 'names',         '["asha"]'],
+]

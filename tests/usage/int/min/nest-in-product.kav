@@ -1,0 +1,15 @@
+// Item: int.min
+// Category: nest
+// About: The smaller of stock and order, times the price, is the bill.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 12
+
+fn main() {
+    const stock = 4
+    const ordered = 7
+    const price = 3
+    print(stock.min(ordered) * price)
+}

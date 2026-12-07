@@ -1,0 +1,16 @@
+// Item: json.len
+// Category: recipes
+// About: A page of results from an API says how many items it shows out of the total.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse, json.int
+// expect output: showing 3 of 10
+
+use std.json
+
+fn main() ! JsonError {
+    const page = try json.parse(`\{"items": [\{"id": 1}, \{"id": 2}, \{"id": 3}], "total": 10}`)
+    print(`showing {page["items"].len()} of {page["total"].int() ?? 0}`)
+}

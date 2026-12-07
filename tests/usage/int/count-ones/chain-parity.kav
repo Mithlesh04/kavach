@@ -1,0 +1,14 @@
+// Item: int.count_ones
+// Category: chain
+// About: count_ones, then is_odd, gives a byte's parity.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.is_odd
+// expect output: true
+
+fn main() {
+    const word: UInt8 = 0b0110_1000
+    print(word.count_ones().is_odd())
+}

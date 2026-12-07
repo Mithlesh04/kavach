@@ -1,0 +1,19 @@
+// Item: std.math.acosh
+// Category: inputs
+// About: acosh takes an expression: the point along a hanging chain at a given height.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn reach(height: Float, scale: Float) -> Float {
+    scale * math.acosh(height / scale)
+}
+
+fn main() {
+    print(reach(2.0, 2.0).near(0.0))
+}

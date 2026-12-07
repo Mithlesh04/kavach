@@ -1,0 +1,22 @@
+schema = 1
+item = "union"
+category = "convert"
+about = "A union value turned into {name} with {code}."
+spec = "2.6, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+{decl}
+
+fn main() {
+    print({code})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "decl", "code", "shown"]
+rows = [
+  ["text",                   "type Shape = Circle(radius: Int) | Rect(width: Int, height: Int)", "String(Shape.Rect(width: 2, height: 3))", "Rect(width: 2, height: 3)"],
+  ["template",               "type Status = Pending | Paid",                                      "`got {Status.Paid}`",                     "got Paid"],
+  ["text-value-prints-name", "type Country = India = \"IN\" | UnitedKingdom = \"GB\"",            "Country.UnitedKingdom",                   "UnitedKingdom"],
+  ["text-of-a-list",         "type Status = Pending | Paid",                                      "String([Status.Paid, Status.Pending])",   "[Paid, Pending]"],
+]

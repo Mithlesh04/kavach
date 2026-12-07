@@ -1,0 +1,25 @@
+schema = 1
+item = "int.bit_or"
+category = "edges"
+about = "{left}.bit_or({right}) on {type} is {shown}."
+spec = "2.16, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn apply(left: {type}, right: {type}) -> {type} {
+    left.bit_or(right)
+}
+
+fn main() {
+    print(apply({left}, {right}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "left", "right", "shown"]
+rows = [
+  ["Int8-smallest",         "Int8",     "0",                     "-128",                  "-128"],
+  ["UInt16-two-halves",     "UInt16",   "0xff00",                "0x00ff",                "65535"],
+  ["Int-zeros",             "Int",      "0",                     "0",                     "0"],
+  ["UInt64-largest",        "UInt64",   "18446744073709551615",  "0",                     "18446744073709551615"],
+  ["Int16-minus-one",       "Int16",    "-1",                    "5",                     "-1"],
+]

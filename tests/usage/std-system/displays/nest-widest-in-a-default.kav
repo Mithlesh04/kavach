@@ -1,0 +1,16 @@
+// Item: std.system.displays
+// Category: nest
+// About: The widest display's width, or 0 with no display, is worked out inside one expression.
+// Spec: 14.25, 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.max_by
+// Needs: machine
+// expect output: true
+
+use std.system
+
+fn main() {
+    print((system.displays().max_by(d => d.width)?.width ?? 0) >= 0)
+}

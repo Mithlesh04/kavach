@@ -1,0 +1,14 @@
+// Item: float.from_bits
+// Category: misuse
+// About: Float.from_bits takes a UInt64, so text is a compile error.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(Float.from_bits(4602678819172646912))
+// expect compile error
+
+fn main() {
+    print(Float.from_bits("0x3fe0000000000000"))       // error: type-mismatch
+}

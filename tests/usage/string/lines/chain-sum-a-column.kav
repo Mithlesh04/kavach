@@ -1,0 +1,14 @@
+// Item: string.lines
+// Category: chain
+// About: Each line's second word is read as a number and the numbers are added.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, list.map, list.sum
+// expect output: 8
+
+fn main() {
+    const stock = `apples 3\npears 5`
+    print(stock.lines().map(l => Int(l.split(" ")[1]) catch 0).sum(n => n))
+}

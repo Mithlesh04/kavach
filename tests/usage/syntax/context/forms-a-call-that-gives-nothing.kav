@@ -1,0 +1,28 @@
+// Item: context
+// Category: forms
+// About: context also follows a try on a call that gives no value.
+// Spec: 5.7, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, fail, catch
+// expect output: saved 1
+// expect output: saving the report: Full
+
+type SaveError = Full
+
+fn save(pages: Int) ! SaveError {
+    if pages > 1 {
+        fail SaveError.Full
+    }
+    print(`saved {pages}`)
+}
+
+fn save_report(pages: Int) ! SaveError {
+    try save(pages) context "saving the report"
+}
+
+fn main() {
+    save_report(1) catch e => print(`{e}`)
+    save_report(3) catch e => print(`{e}`)
+}

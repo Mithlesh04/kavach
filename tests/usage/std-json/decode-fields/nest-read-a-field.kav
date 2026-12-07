@@ -1,0 +1,20 @@
+// Item: std.json.decode_fields
+// Category: nest
+// About: A field of the record decode_fields gives, with a fallback from catch, is read in place.
+// Spec: 2.12, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, record.field
+// expect output: ink
+
+use std.json
+
+type Row {
+    id: Int
+    name: String
+}
+
+fn main() {
+    print((json.decode_fields<Row>(["id", "name"], [json.of(2), json.of("ink")]) catch _ => Row(id: 0, name: "")).name)
+}

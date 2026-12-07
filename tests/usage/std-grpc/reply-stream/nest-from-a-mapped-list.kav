@@ -1,0 +1,32 @@
+// Item: std.grpc.reply_stream
+// Category: nest
+// About: A handler streams values it maps from the request, building the list inside the call.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.decode, list.map
+// expect output: 2 4 6
+
+use std.grpc
+
+type Count {
+    n: Int
+}
+
+fn doubles(limit: Int) -> GrpcReply {
+    grpc.reply_stream((1..=limit).map(n => Count(n: n * 2)))
+}
+
+fn main() ! GrpcError {
+    match doubles(3) {
+        GrpcReply.Stream(messages) => {
+            let seen: [String] = []
+            for data in messages {
+                seen.push(String((try grpc.decode<Count>(data)).n))
+            }
+            print(seen.join(" "))
+        },
+        _ => print("not a stream"),
+    }
+}

@@ -1,0 +1,16 @@
+// Item: std.math.atan
+// Category: basic
+// About: The angle of a slope of 1 is near pi / 4.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    const slope = 1.0
+    print(math.atan(slope).near(math.pi / 4.0))
+}

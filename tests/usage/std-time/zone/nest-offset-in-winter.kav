@@ -1,0 +1,14 @@
+// Item: std.time.zone
+// Category: nest
+// About: A zone made inside an expression gives its offset at a moment: Berlin is an hour ahead in November.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3600
+
+use std.time
+
+fn main() ! Error {
+    print((try time.zone("Europe/Berlin")).offset_seconds(1_793_783_130_000))
+}

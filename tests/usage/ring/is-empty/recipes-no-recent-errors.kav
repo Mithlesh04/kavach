@@ -1,0 +1,20 @@
+// Item: ring.is_empty
+// Category: recipes
+// About: A service is healthy when its ring of recent errors is empty.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ring.push, for, if
+// expect output: healthy
+
+fn main() {
+    let errors: Ring<String, max: 5> = Ring()
+    for line in ["ok", "ok", "ok"] {
+        if line != "ok" {
+            errors.push(line)
+        }
+    }
+    const status = if errors.is_empty() { "healthy" } else { "check logs" }
+    print(status)
+}

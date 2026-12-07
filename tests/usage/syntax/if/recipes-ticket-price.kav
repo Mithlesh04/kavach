@@ -1,0 +1,30 @@
+// Item: if
+// Category: recipes
+// About: A ticket's price is chosen by age with an else-if chain that gives a value.
+// Spec: 4.1, 1.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 3 0
+// expect output: 12 150
+// expect output: 35 300
+// expect output: 70 200
+
+fn ticket_price(age: Int) -> Int {
+    if age < 5 {
+        0
+    } else if age < 18 {
+        150
+    } else if age >= 60 {
+        200
+    } else {
+        300
+    }
+}
+
+fn main() {
+    for age in [3, 12, 35, 70] {
+        print(age, ticket_price(age))
+    }
+}

@@ -1,0 +1,21 @@
+// Item: std.regex.Regex.split
+// Category: recipes
+// About: Read the settings of a line whose pairs are separated by ; or , with any spaces.
+// Spec: 14.8, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split
+// expect output: host -> a
+// expect output: port -> 80
+// expect output: debug -> true
+
+use std.regex
+
+fn main() ! Error {
+    const gaps = try regex.new("\s*[;,]\s*")
+    for field in gaps.split("host=a ; port=80, debug=true") {
+        const pair = field.split("=")
+        print(`{pair[0]} -> {pair[1]}`)
+    }
+}

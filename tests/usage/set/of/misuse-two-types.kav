@@ -1,0 +1,16 @@
+// Item: set.of
+// Category: misuse
+// About: A set's values have one type: a number and text can't go in one Set.of.
+// Spec: 2.2, 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const codes = Set.of("200", "404")
+//     print(codes)
+// expect compile error
+
+fn main() {
+    const codes = Set.of(200, "404")     // error: type-mismatch
+    print(codes)
+}

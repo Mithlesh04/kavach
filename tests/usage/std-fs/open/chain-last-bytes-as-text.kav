@@ -1,0 +1,21 @@
+// Item: std.fs.open
+// Category: chain
+// About: Open, read the last bytes, turn them into text and into capitals, one call after another.
+// Spec: 14.3, 2.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.FileReader.read_at, bytes.text, string.upper
+// Needs: files
+// expect output: END
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-open-chain"
+    const path = `{dir}/archive.dat`
+    try fs.create_dir(dir)
+    try fs.write_text(path, "entries ... end")
+    print(((try (try fs.open(path)).read_at(3, 3, from_end: true)).text() ?? "").upper())
+    try fs.remove_all(dir)
+}

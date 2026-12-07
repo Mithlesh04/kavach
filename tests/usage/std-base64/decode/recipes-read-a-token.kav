@@ -1,0 +1,21 @@
+// Item: std.base64.decode
+// Category: recipes
+// About: Read the middle part of a JWT-like token, URL-safe base64 without padding.
+// Spec: 14.20, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, bytes.text
+// expect output: {"sub":"asha"}
+
+use std.base64
+
+fn payload(token: String) -> String {
+    const parts = token.split(".")
+    const data = base64.decode(parts[1], url: true) catch _ => Bytes([])
+    data.text() ?? ""
+}
+
+fn main() {
+    print(payload("e30.eyJzdWIiOiJhc2hhIn0.c2ln"))
+}

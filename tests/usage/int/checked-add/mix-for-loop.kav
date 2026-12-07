@@ -1,0 +1,22 @@
+// Item: int.checked_add
+// Category: mix
+// About: checked_add with if let in a for loop stops filling a tank before it overflows.
+// Spec: 5.6, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, break
+// expect output: full at 200
+
+fn main() {
+    const pours: [UInt8] = [100, 100, 100]
+    let tank: UInt8 = 0
+    for pour in pours {
+        if let next = tank.checked_add(pour) {
+            tank = next
+        } else {
+            print("full at", tank)
+            break
+        }
+    }
+}

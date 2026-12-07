@@ -1,0 +1,18 @@
+// Item: list.swap
+// Category: misuse
+// About: swap takes two Int positions: text positions are refused.
+// Spec: 2.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     let ranking = ["Asha", "Ravi"]
+//     ranking.swap(0, 1)
+//     print(ranking)
+// expect compile error
+
+fn main() {
+    let ranking = ["Asha", "Ravi"]
+    ranking.swap("Asha", "Ravi")        // error: type-mismatch
+    print(ranking)
+}

@@ -1,0 +1,19 @@
+// Item: std.window.monitors
+// Category: misuse
+// About: Listing the monitors needs `Window`, and a `pub` function must say so.
+// Spec: 14.22.3, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn screen_count() -> Int uses Window {
+// expect compile error
+
+use std.window
+
+pub fn screen_count() -> Int {
+    window.monitors().len()         // error: capability
+}
+
+fn main() {
+}

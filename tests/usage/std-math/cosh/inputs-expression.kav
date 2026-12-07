@@ -1,0 +1,19 @@
+// Item: std.math.cosh
+// Category: inputs
+// About: cosh takes an expression: the height of a hanging chain at a point.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn chain_height(scale: Float, x: Float) -> Float {
+    scale * math.cosh(x / scale)
+}
+
+fn main() {
+    print(chain_height(2.0, 0.0).near(2.0))
+}

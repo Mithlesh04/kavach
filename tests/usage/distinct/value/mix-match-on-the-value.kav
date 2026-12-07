@@ -1,0 +1,25 @@
+// Item: distinct.value
+// Category: mix
+// About: A match on .value picks an arm by the number a distinct type holds.
+// Spec: 2.21, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect output: not found
+// expect output: other 503
+
+type HttpCode = distinct Int
+
+fn meaning(code: HttpCode) -> String {
+    match code.value {
+        200 => "ok",
+        404 => "not found",
+        _ => `other {code.value}`,
+    }
+}
+
+fn main() {
+    print(meaning(HttpCode(404)))
+    print(meaning(HttpCode(503)))
+}

@@ -1,0 +1,15 @@
+// Item: std.time.parse_moment
+// Category: nest
+// About: The moment parse_moment gives is passed straight to time.utc.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.utc
+// expect output: 2026-11-04T09:05:30
+
+use std.time
+
+fn main() ! Error {
+    print(time.utc(try time.parse_moment("2026-11-04T14:35:30+05:30")).iso())
+}

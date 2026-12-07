@@ -1,0 +1,16 @@
+// Item: std.random.shuffle
+// Category: places
+// About: random.shuffle works in a test block, where Random draws from the test run's seed.
+// Spec: 14.15, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, list.sort
+// expect test pass
+
+use std.random
+
+test "a shuffle keeps every card" {
+    const cards = ["ace", "king", "queen", "jack"]
+    assert random.shuffle(cards).sort() == cards.sort()
+}

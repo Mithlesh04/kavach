@@ -1,0 +1,22 @@
+// Item: unknown.match
+// Category: chain
+// About: In a String arm, text methods are chained on the value the arm names.
+// Spec: 2.23, 4.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.trim, string.lower
+// expect output: new arrivals
+// expect output: untagged
+
+fn tag(u: Unknown) -> String {
+    match u {
+        s: String => s.trim().lower(),
+        _ => "untagged",
+    }
+}
+
+fn main() {
+    print(tag("  New Arrivals "))
+    print(tag(3))
+}

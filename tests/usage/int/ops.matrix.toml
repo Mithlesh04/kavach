@@ -1,0 +1,34 @@
+schema = 1
+item = "int"
+category = "ops"
+about = "3 {op.code} 2 on two {type.type} values gives {op.shown}."
+spec = "1.8, 2.1"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+fn apply(left: {type.type}, right: {type.type}) {
+    print(left {op.code} right)
+}
+
+fn main() {
+    apply(3, 2)
+}
+'''
+expect_output = ["{op.shown}"]
+
+[axes]
+type = { from = "values", family = ["int"] }
+op = [
+  { name = "add",           code = "+",   shown = "5" },
+  { name = "subtract",      code = "-",   shown = "1" },
+  { name = "multiply",      code = "*",   shown = "6" },
+  { name = "divide",        code = "/",   shown = "1" },
+  { name = "remainder",     code = "%",   shown = "1" },
+  { name = "equal",         code = "==",  shown = "false" },
+  { name = "not-equal",     code = "!=",  shown = "true" },
+  { name = "less",          code = "<",   shown = "false" },
+  { name = "less-or-equal", code = "<=",  shown = "false" },
+  { name = "greater",       code = ">",   shown = "true" },
+  { name = "at-least",      code = ">=",  shown = "true" },
+]

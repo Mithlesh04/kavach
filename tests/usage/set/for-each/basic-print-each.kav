@@ -1,0 +1,13 @@
+// Item: set.for_each
+// Category: basic
+// About: for_each calls the lambda on each value, in insertion order, for what it does.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: tag new
+// expect output: tag sale
+
+fn main() {
+    Set.of("new", "sale", "new").for_each(t => print(`tag {t}`))
+}

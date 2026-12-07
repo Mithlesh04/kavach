@@ -1,0 +1,16 @@
+// Item: std.random.Key.shuffle
+// Category: places
+// About: key.shuffle works in a test block; the Random fake doesn't change it, so the order is the key's.
+// Spec: 14.15, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// expect test pass
+
+use std.random
+
+test "a keyed deal is the same twice" {
+    const k = random.key(9)
+    assert k.shuffle(["ace", "king", "queen"]) == k.shuffle(["ace", "king", "queen"])
+}

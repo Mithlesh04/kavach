@@ -1,0 +1,18 @@
+schema = 1
+item = "bytes.xxhash64"
+category = "edges"
+about = "{says}"
+spec = "2.13"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["past-int", '"123456789".bytes().xxhash64() > 9223372036854775807', "true", "The hash may be above the largest Int: it is a UInt64."],
+  ["same",     'Bytes([1, 2]).xxhash64() == Bytes([1, 2]).xxhash64()', "true", "Equal bytes give equal hashes."],
+]

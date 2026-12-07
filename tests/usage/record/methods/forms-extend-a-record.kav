@@ -1,0 +1,23 @@
+// Item: record.methods
+// Category: forms
+// About: extend adds a method to a record declared earlier, and it is called like the others.
+// Spec: 2.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 7.5
+
+type Rect {
+    width: Float
+    height: Float
+}
+
+extend Rect {
+    fn half_area(self) -> Float {
+        self.width * self.height / 2.0
+    }
+}
+
+fn main() {
+    print(Rect(width: 3.0, height: 5.0).half_area())
+}

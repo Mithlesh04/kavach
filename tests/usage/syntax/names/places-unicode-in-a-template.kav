@@ -1,0 +1,17 @@
+// Item: names
+// Category: places
+// About: A name in Devanagari works as a parameter and inside a template.
+// Spec: 1.5, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: template
+// expect output: नमस्ते, आशा
+
+fn नमस्ते_कहो(नाम: String) -> String {
+    `नमस्ते, {नाम}`
+}
+
+fn main() {
+    print(नमस्ते_कहो("आशा"))
+}

@@ -1,0 +1,21 @@
+// Item: catch
+// Category: places
+// About: A test block can catch an error and check the value its handler gives.
+// Spec: 5.3, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, fail
+// expect test pass
+
+type QtyError = Bad(text: String)
+
+fn parse_qty(text: String) -> Int ! QtyError {
+    const n = Int(text) catch _ => fail QtyError.Bad(text: text)
+    n
+}
+
+test "text that is no number gives the default" {
+    const qty = parse_qty("many") catch -1
+    assert qty == -1
+}

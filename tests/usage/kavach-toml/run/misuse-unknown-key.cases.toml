@@ -1,0 +1,23 @@
+schema = 1
+item = "kavach-toml.run"
+category = "misuse"
+about = "[run] has no key {key}, so writing it is an error that names the keys the section has."
+spec = "10.11"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[run]\n{key} = {value}  # error: check\n" }
+fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[run]\n" }
+template = """
+fn main() {
+    print("never runs")
+}
+"""
+expect_compile_error = true
+columns = ["key", "value"]
+rows = [
+  ["taks",      "\"threads\"" ],
+  ["tasks",     "\"threads\"" ],
+  ["core",      "2" ],
+  ["gpus",      "\"cpu\"" ],
+  ["watchnan",  "true" ],
+]

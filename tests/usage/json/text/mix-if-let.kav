@@ -1,0 +1,21 @@
+// Item: json.text
+// Category: mix
+// About: if let takes the text from a Json only when the field holds text.
+// Spec: 2.12, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if-let, string.split
+// expect output: example.com
+// expect output: no email
+
+fn main() {
+    const users: [Json] = [{"email": "asha@example.com"}, {"email": 42}]
+    for user in users {
+        if let email = user["email"].text() {
+            print(email.split("@")[1])
+        } else {
+            print("no email")
+        }
+    }
+}

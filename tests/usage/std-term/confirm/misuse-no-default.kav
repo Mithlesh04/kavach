@@ -1,0 +1,18 @@
+// Item: std.term.confirm
+// Category: misuse
+// About: term.confirm needs default, the answer for the end of input or an unclear reply.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     if term.confirm("Delete the cache?", default: false) {
+// expect compile error
+
+use std.term
+
+fn main() {
+    if term.confirm("Delete the cache?") {       // error: arguments
+        print("deleted")
+    }
+}

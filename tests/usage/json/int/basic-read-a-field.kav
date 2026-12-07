@@ -1,0 +1,13 @@
+// Item: json.int
+// Category: basic
+// About: int() gives a whole number a Json Number holds, as an Int?.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 31
+
+fn main() {
+    const doc: Json = {"age": 31}
+    print(doc["age"].int() ?? 0)
+}

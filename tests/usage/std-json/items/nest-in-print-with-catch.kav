@@ -1,0 +1,17 @@
+// Item: std.json.items
+// Category: nest
+// About: json.items and the sum that reads it stand inside print, with a catch for a failed read.
+// Spec: 2.12, 2.22, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.12)
+// Uses: stream.sum, catch, string.bytes
+// expect output: 6
+
+use std.json
+
+fn main() {
+    const chunks = ["[1, 2".bytes(), ", 3]".bytes()]
+    print(json.items<Int>(chunks).sum(n => n) catch _ => -1)
+}

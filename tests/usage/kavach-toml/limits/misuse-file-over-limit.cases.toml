@@ -1,0 +1,22 @@
+schema = 1
+item = "kavach-toml.limits.file_lines"
+category = "misuse"
+about = "With file_lines = 3 and level {level}, a .kav file longer than 3 lines is a compile error at its first line past the limit."
+spec = "12.1, 10.11, 13.6"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[limits]\nfile_lines = 3\n{line}\n" }
+fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[limits]\nfile_lines = 3\n{line}\n\n[limits.files]\n\"src/main.kav\" = 10\n" }
+template = """
+fn main() {
+    const prices = [120, 80]
+    const total = prices.sum(p => p)
+    print(total)                    // error: too-long
+}
+"""
+expect_compile_error = true
+columns = ["level", "line"]
+rows = [
+  ["left-out", "" ],
+  ["error",    "level = \"error\"" ],
+]

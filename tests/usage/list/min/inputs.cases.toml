@@ -1,0 +1,24 @@
+schema = 1
+item = "list.min"
+category = "inputs"
+about = "min of {what} gives {shown}."
+spec = "14.2, 2.19"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn temps() -> [Float] {{
+    [21.5, -3.0, 18.25]
+}}
+
+fn main() {{
+    print(({code}).min() ?? 0.0)
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "code", "shown"]
+rows = [
+  ["call-result",  "a function's result",           "temps()",                       "-3.0"],
+  ["slice",        "a slice without the smallest",  "temps()[::2]",                  "18.25"],
+  ["mapped",       "a mapped list",                 "temps().map(t => t * 2.0)",     "-6.0"],
+  ["joined",       "two lists joined with +",       "temps() + [-10.5]",             "-10.5"],
+]

@@ -1,0 +1,12 @@
+// Item: string.trim
+// Category: basic
+// About: trim takes the spaces off both ends.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [chai]
+
+fn main() {
+    print("[" + "  chai  ".trim() + "]")
+}

@@ -1,0 +1,15 @@
+// Item: std.collections.chunks
+// Category: inputs
+// About: The items may come from a range and the size from a variable.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9]]
+
+use std.collections
+
+fn main() {
+    const page_size = 4
+    print(collections.chunks((0..10).map(i => i), page_size))
+}

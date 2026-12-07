@@ -1,0 +1,19 @@
+// Item: json.bigint
+// Category: mix
+// About: if let takes a BigInt written as text in JSON and compares it with a limit.
+// Spec: 2.12, 4.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse, if-let, operator.compare
+// expect output: over the limit
+
+use std.json
+
+fn main() ! JsonError {
+    const account = try json.parse(`\{"balance": "98765432109876543210"}`)
+    const limit: BigInt = 10000000000000000000
+    if let balance = account["balance"].bigint() {
+        print(if balance > limit { "over the limit" } else { "within the limit" })
+    }
+}

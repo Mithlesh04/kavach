@@ -1,0 +1,17 @@
+// Item: std.math.max
+// Category: chain
+// About: The larger of two values feeds min, which caps it at 100.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.min
+// expect output: 100
+
+use std.math
+
+fn main() {
+    const asked = 140
+    const floor = 20
+    print(math.max(asked, floor).min(100))
+}

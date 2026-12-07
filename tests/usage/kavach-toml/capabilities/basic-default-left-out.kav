@@ -1,0 +1,20 @@
+// Item: kavach-toml.capabilities.default
+// Category: basic
+// About: Without [capabilities] the default is ["Console"], so a pub function prints without writing `uses`.
+// Spec: 8.1, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect output: order 7 shipped
+
+pub fn report(order: Int) {
+    print(`order {order} shipped`)
+}
+
+fn main() {
+    report(7)
+}

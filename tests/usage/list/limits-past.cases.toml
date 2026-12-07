@@ -1,0 +1,24 @@
+schema = 1
+item = "list"
+category = "limits"
+about = "A literal of {count} items doesn't fit {type}: a compile error."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}     // error: type-mismatch
+    print(items)
+}}
+'''
+expect_compile_error = true
+columns = ["id", "type", "code", "count"]
+rows = [
+  ["max-0-given-one",       "[Int]<max: 0>",              "[1]",                 "1"],
+  ["max-1-given-two-text",  "[String]<max: 1>",           "[\"a\", \"b\"]",      "2"],
+  ["list-spelling-over",    "List<Float, max: 2>",        "[0.5, 1.5, 2.5]",     "3"],
+  ["len-given-fewer",       "[Float]<len: 3>",            "[1.0]",               "1"],
+  ["len-given-more",        "List<Int, len: 2>",          "[1, 2, 3]",           "3"],
+  ["len-given-none",        "[Int]<len: 1>",              "[]",                  "0"],
+  ["inner-limit-over",      "[[Int]<max: 1>]",            "[[1, 2]]",            "2 inner"],
+]

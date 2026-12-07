@@ -1,0 +1,19 @@
+// Item: std.system.remove_user
+// Category: misuse
+// About: A user is removed by name, as text, never by a number.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     try system.remove_user("web-01")
+// expect compile error
+
+use std.system
+
+fn retire() ! SystemError uses System.critical.write {
+    try system.remove_user(1001)         // error: type-mismatch
+}
+
+fn main() {
+}

@@ -1,0 +1,16 @@
+// Item: std.crypto.check_password
+// Category: edges
+// About: A space more, a letter in another case, and empty text are all other passwords.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.hash_password
+// expect output: false false false
+
+use std.crypto
+
+fn main() {
+    const stored = crypto.hash_password("tiger")
+    print(`{crypto.check_password("tiger ", stored)} {crypto.check_password("TIGER", stored)} {crypto.check_password("", stored)}`)
+}

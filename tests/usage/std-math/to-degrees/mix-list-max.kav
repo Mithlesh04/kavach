@@ -1,0 +1,17 @@
+// Item: std.math.to_degrees
+// Category: mix
+// About: to_degrees of the largest angle of a list, which max gives as an optional.
+// Spec: 14.5, 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.max, optional
+// expect output: true
+
+use std.math
+
+fn main() {
+    const angles = [2.0, 0.5, 1.0]
+    const largest = angles.max() ?? 0.0
+    print(math.to_degrees(largest) > 90.0)
+}

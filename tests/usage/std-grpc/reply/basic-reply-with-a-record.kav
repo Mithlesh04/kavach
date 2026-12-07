@@ -1,0 +1,22 @@
+// Item: std.grpc.reply
+// Category: basic
+// About: grpc.reply makes an answer holding one message: the value as Protocol Buffers.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.decode
+// expect output: placed 7
+
+use std.grpc
+
+type Placed {
+    id: Int
+}
+
+fn main() ! GrpcError {
+    match grpc.reply(Placed(id: 7)) {
+        GrpcReply.Message(data) => print(`placed {(try grpc.decode<Placed>(data)).id}`),
+        _ => print("not one message"),
+    }
+}

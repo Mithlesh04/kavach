@@ -1,0 +1,17 @@
+// Item: int.rem
+// Category: inputs
+// About: rem takes a function's result as its argument.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1
+
+fn team_size() -> UInt16 {
+    4
+}
+
+fn main() {
+    const players: UInt16 = 21
+    print(players.rem(team_size()))
+}

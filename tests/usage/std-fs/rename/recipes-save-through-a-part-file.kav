@@ -1,0 +1,29 @@
+// Item: std.fs.rename
+// Category: recipes
+// About: A download is written under a .part name and renamed over the old file only once it is whole.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.read_text, std.fs.exists
+// Needs: files
+// expect output: version 2
+// expect output: false
+
+use std.fs
+
+fn finish_download(path: String, body: String) ! FsError uses Fs.write {
+    try fs.write_text(`{path}.part`, body)
+    try fs.rename(`{path}.part`, path)
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-rename-recipes"
+    const path = `{dir}/data.csv`
+    try fs.create_dir(dir)
+    try fs.write_text(path, "version 1")
+    try finish_download(path, "version 2")
+    print(try fs.read_text(path))
+    print(fs.exists(`{path}.part`))
+    try fs.remove_all(dir)
+}

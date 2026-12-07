@@ -1,0 +1,19 @@
+// Item: only
+// Category: forms
+// About: A kept field with a default may be left out of a literal of the new type.
+// Spec: 2.24
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: (name: "Asha", age: 0)
+
+type User {
+    id: Int
+    name: String
+    age: Int = 0
+}
+
+fn main() {
+    const short: User only name, age = (name: "Asha")
+    print(short)
+}

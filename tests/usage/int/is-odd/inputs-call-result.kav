@@ -1,0 +1,16 @@
+// Item: int.is_odd
+// Category: inputs
+// About: is_odd is called on a function's result.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: false
+
+fn players() -> Int {
+    10
+}
+
+fn main() {
+    print(players().is_odd())
+}

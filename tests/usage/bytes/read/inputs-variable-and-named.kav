@@ -1,0 +1,14 @@
+// Item: bytes.read
+// Category: inputs
+// About: read takes its place from a variable and big_endian by name.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 772
+
+fn main() {
+    const data = Bytes([1, 2, 3, 4])
+    const at = 2
+    print(data.read<UInt16>(at, big_endian: true) ?? 0)
+}

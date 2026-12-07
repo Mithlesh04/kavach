@@ -1,0 +1,15 @@
+// Item: std.crypto.random_bytes
+// Category: places
+// About: crypto.random_bytes is called inside a lambda given to map.
+// Spec: 14.19, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [12, 16, 32]
+
+use std.crypto
+
+fn main() {
+    print([12, 16, 32].map(size => crypto.random_bytes(size).len()))
+}

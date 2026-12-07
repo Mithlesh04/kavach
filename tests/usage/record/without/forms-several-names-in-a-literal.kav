@@ -1,0 +1,21 @@
+// Item: without
+// Category: forms
+// About: A literal is written where User without password, nick is the type.
+// Spec: 2.24
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: (id: 2, name: "Ravi", email: "ravi@example.com")
+
+type User {
+    id: Int
+    name: String
+    email: String
+    nick?: String
+    secret password: String
+}
+
+fn main() {
+    const card: User without password, nick = (id: 2, name: "Ravi", email: "ravi@example.com")
+    print(card)
+}

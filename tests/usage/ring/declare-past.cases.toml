@@ -1,0 +1,20 @@
+schema = 1
+item = "ring"
+category = "declare"
+about = "A ring variable given {what} is refused."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const recent: Ring<Int, max: 2> = {code}     // error: type-mismatch
+    print(recent)
+}}
+'''
+expect_compile_error = true
+columns = ["id", "what", "code"]
+rows = [
+  ["list-literal",     "a list literal: a ring is not a list",  "[1, 2]"],
+  ["set",              "a set",                                  "Set.of(1, 2)"],
+  ["ring-of-floats",   "a ring of another item type",            "Ring<Float, max: 2>()"],
+]

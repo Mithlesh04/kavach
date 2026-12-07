@@ -1,0 +1,14 @@
+// Item: std.collections.flatten
+// Category: basic
+// About: collections.flatten gives the items of all the lists, in order.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["pen", "cap", "ink"]
+
+use std.collections
+
+fn main() {
+    print(collections.flatten([["pen", "cap"], ["ink"]]))
+}

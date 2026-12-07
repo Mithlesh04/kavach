@@ -1,0 +1,19 @@
+// Item: std.math.log10
+// Category: chain
+// About: log10 of 0 is minus infinity; max turns it into a floor of 0.0.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.max
+// expect output: 0.0
+
+use std.math
+
+fn level(value: Float) -> Float {
+    math.log10(value).max(0.0)
+}
+
+fn main() {
+    print(level(0.0))
+}

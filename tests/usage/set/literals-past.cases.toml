@@ -1,0 +1,21 @@
+schema = 1
+item = "set"
+category = "literals"
+about = "`{line}` is refused when compiling: {why}."
+spec = "2.2, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    {line}     // error: type-mismatch
+    print(tags)
+}}
+'''
+expect_compile_error = true
+columns = ["id", "line", "why"]
+rows = [
+  ["values-of-two-types", 'const tags = Set.of(1, "new")',              "a set's values have one type: two kinds go through a union"],
+  ["value-of-another-type", 'const tags: Set<String> = Set.of("new", 1)', "the values are text, and 1 is a number"],
+  ["list-is-not-a-set",   "const tags: Set<Int> = [1, 2]",              "a list literal is a list: a set is made with `Set.of`"],
+  ["none-in-plain-set",   "const tags: Set<Int> = Set.of(1, none)",     "`none` fits only a `Set<Int?>`"],
+]

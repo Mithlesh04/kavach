@@ -1,0 +1,21 @@
+// Item: operator.compound-assignment
+// Category: misuse
+// About: A parameter can't be changed with `+=`; work on a let copy and give it back.
+// Spec: 1.8, 1.14, 1.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn next_page(page: Int) -> Int {
+//         page + 1
+//     }
+// expect compile error
+
+fn next_page(page: Int) -> Int {
+    page += 1               // error: cannot-change
+    page
+}
+
+fn main() {
+    print(next_page(3))
+}

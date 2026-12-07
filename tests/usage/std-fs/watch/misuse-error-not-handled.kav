@@ -1,0 +1,17 @@
+// Item: std.fs.watch
+// Category: misuse
+// About: fs.watch fails when nothing is at the path, so its result must be taken with try, catch or match.
+// Spec: 14.3, 5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const w = try fs.watch("usage-fs-watch-misuse")
+// expect compile error
+
+use std.fs
+
+fn main() ! FsError {
+    const w = fs.watch("usage-fs-watch-misuse")        // error: can-fail
+    print(w.poll())
+}

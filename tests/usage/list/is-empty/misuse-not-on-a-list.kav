@@ -1,0 +1,20 @@
+// Item: list.is_empty
+// Category: misuse
+// About: A list is not a Bool, so `not queue` is refused; is_empty asks the question.
+// Spec: 2.2, 1.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const queue: [String] = []
+//     if queue.is_empty() {
+//         print("nobody waiting")
+//     }
+// expect compile error
+
+fn main() {
+    const queue: [String] = []
+    if not queue {          // error: type-mismatch
+        print("nobody waiting")
+    }
+}

@@ -1,0 +1,27 @@
+schema = 1
+item = "{item}"
+category = "forms"
+about = "{item} gives the same result with its first argument passed by position and by name."
+spec = "14.8, 3.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.regex
+
+fn main() ! Error {
+    print({first})
+    print({second})
+}
+'''
+expect_output = ["{out}", "{out}"]
+columns = ["case", "item", "first", "second", "out"]
+rows = [
+  ["new",            "std.regex.new",                  '(try regex.new("\d+")).find("a12") ?? ""',                       '(try regex.new(pattern: "\d+")).find("a12") ?? ""',                    "12"],
+  ["advanced",       "std.regex.advanced",             '(try regex.advanced("\d+")).find("a12") ?? ""',                  '(try regex.advanced(pattern: "\d+")).find("a12") ?? ""',               "12"],
+  ["is-match",       "std.regex.Regex.is_match",       '(try regex.new("\d")).is_match("a1")',                           '(try regex.new("\d")).is_match(text: "a1")',                           "true"],
+  ["find",           "std.regex.Regex.find",           '(try regex.new("\d+")).find("a12") ?? ""',                       '(try regex.new("\d+")).find(text: "a12") ?? ""',                       "12"],
+  ["find-all",       "std.regex.Regex.find_all",       '(try regex.new("\d+")).find_all("1 22")',                        '(try regex.new("\d+")).find_all(text: "1 22")',                        '["1", "22"]'],
+  ["captures",       "std.regex.Regex.captures",       '(try regex.new("(\d)(\d)")).captures("12")',                     '(try regex.new("(\d)(\d)")).captures(text: "12")',                     '["12", "1", "2"]'],
+  ["named-captures", "std.regex.Regex.named_captures", '(try regex.new("(?<n>\d)")).named_captures("a1")',               '(try regex.new("(?<n>\d)")).named_captures(text: "a1")',               '{"n": "1"}'],
+  ["split",          "std.regex.Regex.split",          '(try regex.new(",")).split("a,b")',                              '(try regex.new(",")).split(text: "a,b")',                              '["a", "b"]'],
+]

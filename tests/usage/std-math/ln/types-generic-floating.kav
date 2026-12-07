@@ -1,0 +1,20 @@
+// Item: std.math.ln
+// Category: types
+// About: A generic function bound by Floating calls ln on Floats and on Float32s, each in its own type.
+// Spec: 14.5, 2.9, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics, float.near
+// expect output: true true
+
+use std.math
+
+fn log_ratio<T: Floating>(after: T, before: T) -> T {
+    math.ln(after / before)
+}
+
+fn main() {
+    const four: Float32 = 4.0
+    print(log_ratio(10.0, 1.0).near(math.ln(10.0)), log_ratio(four, four).near(0.0))
+}

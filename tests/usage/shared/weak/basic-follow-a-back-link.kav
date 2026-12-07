@@ -1,0 +1,26 @@
+// Item: shared.weak
+// Category: basic
+// About: A record keeps a Weak back-link to a Shared, and shared() gives the Shared back while it lives.
+// Spec: 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: weak.shared, shared.get, if-let, record
+// expect output: asha plays for blue
+
+type Team {
+    name: String
+}
+
+type Player {
+    name: String
+    team: Weak<Team>
+}
+
+fn main() {
+    const team = Shared(Team(name: "blue"))
+    const player = Player(name: "asha", team: team.weak())
+    if let found = player.team.shared() {
+        print(`{player.name} plays for {found.get().name}`)
+    }
+}

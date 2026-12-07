@@ -1,0 +1,14 @@
+// Item: std.vec.Vec2.length
+// Category: basic
+// About: length gives a vector's length.
+// Spec: 14.28
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 10.0
+
+use std.vec
+
+fn main() {
+    print(Vec2(x: 6.0, y: 8.0).length())
+}

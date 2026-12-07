@@ -1,0 +1,22 @@
+# int.neg
+
+`x.neg()` is the method of the `Neg` interface that signed whole numbers meet as they are: the same as `-x`. For the smallest value of a signed type the result doesn't fit, so it panics ([2.16](../../../../docs/spec/02-types/16-operators.md), [5.6](../../../../docs/spec/05-errors.md)).
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-debt](basic-debt.kav) | basic | positive | 40 becomes -40 |
+| [conformance: operators-in-generic-code](../../../conformance/02-types/operators-in-generic-code.kav) | basic | conformance | already a conformance test, linked, not copied |
+| [forms-method-and-minus](forms-method-and-minus.kav) | forms | positive | `x.neg()` and `-x` |
+| n/a | layout | | made by the tool from the other cases |
+| [inputs-call-result](inputs-call-result.kav) | inputs | positive | on a call's result |
+| [types.cases.toml](types.cases.toml) | types | positive, 5 rows | each signed type |
+| [nest-in-product](nest-in-product.kav) | nest | positive | inside a product |
+| [chain-then-max](chain-then-max.kav) | chain | positive | then `max` |
+| [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | inside `map`'s lambda |
+| [mix-in-a-for-loop](mix-in-a-for-loop.kav) | mix | positive | added up in a `for` loop |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | zero, each type's largest, one above the smallest |
+| [misuse-argument](misuse-argument.kav) | misuse | negative | an argument given |
+| [fails.cases.toml](fails.cases.toml) | fails | failure, 3 rows | the smallest value panics |
+| [conformance: a-negated-smallest-int-of-bits-panics](../../../conformance/02-types/a-negated-smallest-int-of-bits-panics.kav) | fails | conformance | already a conformance test, linked, not copied |
+| [recipes-undo-ledger](recipes-undo-ledger.kav) | recipes | positive | a ledger undone by opposite entries |
+| [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `neg`: a constant and a parameter give one result; whether a known overflow of `neg` or unary `-` is refused is open (1.8 names `+ - *`) |

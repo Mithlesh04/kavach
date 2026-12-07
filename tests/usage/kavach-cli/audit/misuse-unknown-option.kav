@@ -1,0 +1,19 @@
+// Item: kavach-cli.audit
+// Category: misuse
+// About: The option is --fail-on-unsafe; kavach audit doesn't take --strict, so it prints its usage with exit code 2.
+// Spec: 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach audit --strict
+// Fix:
+//     kavach audit --fail-on-unsafe
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect exit: 2
+
+fn main() {
+    print("shop is open")
+}

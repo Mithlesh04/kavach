@@ -1,0 +1,21 @@
+// Item: std.grpc.read
+// Category: chain
+// About: A list read with grpc.read is filtered and counted in one chain.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.encode, list.filter
+// expect output: 2
+
+use std.grpc
+
+type Prices {
+    rupees: [Int]
+}
+
+fn main() ! GrpcError {
+    const message = grpc.encode(Prices(rupees: [10, 250, 40, 900]))
+    const call = GrpcCall(method: "/shop.Prices/Check", message: message, messages: [message])
+    print((try grpc.read<Prices>(call)).rupees.filter(p => p > 100).len())
+}

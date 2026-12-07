@@ -1,0 +1,21 @@
+// Item: std.system.lock
+// Category: misuse
+// About: Locking the session changes the machine for everyone on it, so it needs System.critical.write.
+// Spec: 14.25, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn step_away() ! SystemError uses System.critical.write {
+//         try system.lock()
+//     }
+// expect compile error
+
+use std.system
+
+pub fn step_away() ! SystemError uses System {
+    try system.lock()         // error: capability
+}
+
+fn main() {
+}

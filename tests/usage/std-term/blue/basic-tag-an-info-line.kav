@@ -1,0 +1,14 @@
+// Item: std.term.blue
+// Category: basic
+// About: A blue tag in front of plain text prints as plain text when output is not a terminal.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: info 3 files changed
+
+use std.term
+
+fn main() {
+    print(term.blue("info") + " 3 files changed")
+}

@@ -1,0 +1,15 @@
+// Item: float.is_nan
+// Category: misuse
+// About: is_nan is for floats; a whole number is never NaN and has no is_nan.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(Float(count).is_nan())
+// expect compile error
+
+fn main() {
+    const count = 12
+    print(count.is_nan())       // error: no-method
+}

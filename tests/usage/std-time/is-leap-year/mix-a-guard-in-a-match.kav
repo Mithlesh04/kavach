@@ -1,0 +1,22 @@
+// Item: std.time.is_leap_year
+// Category: mix
+// About: is_leap_year is the guard of a match arm.
+// Spec: 14.4, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, for
+// expect output: 1900 365
+// expect output: 2000 366
+
+use std.time
+
+fn main() {
+    for year in [1900, 2000] {
+        const days = match year {
+            y if time.is_leap_year(y) => 366
+            _ => 365
+        }
+        print(`{year} {days}`)
+    }
+}

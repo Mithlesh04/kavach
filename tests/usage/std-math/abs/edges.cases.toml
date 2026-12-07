@@ -1,0 +1,29 @@
+schema = 1
+item = "std.math.abs"
+category = "edges"
+about = "math.abs of the {type} {value} is {shown}, of the same type."
+spec = "14.5, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn size(value: {type}) {
+    print({show})
+}
+
+fn main() {
+    size({value})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "show", "shown"]
+rows = [
+  ["Int-one-above-smallest",  "Int",      "-9223372036854775807", "math.abs(value)",           "9223372036854775807"],
+  ["Int32-zero",              "Int32",    "0",                    "math.abs(value)",           "0"],
+  ["UInt64-largest",          "UInt64",   "18446744073709551615", "math.abs(value)",           "18446744073709551615"],
+  ["Float-minus-infinity",    "Float",    "-math.inf",            "math.abs(value)",           "inf"],
+  ["Float-nan",               "Float",    "math.nan",             "math.abs(value).is_nan()",  "true"],
+  ["Float32-negative",        "Float32",  "-0.125",               "math.abs(value)",           "0.125"],
+  ["Decimal",                 "Decimal",  "-12.75",               "math.abs(value)",           "12.75"],
+]

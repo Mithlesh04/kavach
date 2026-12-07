@@ -1,0 +1,30 @@
+// Item: std.fs.append_text
+// Category: recipes
+// About: Each order is added to the end of a CSV log as it comes, and the log is read back at the end of the day.
+// Spec: 14.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.read_text, string.lines, list.len
+// Needs: files
+// expect output: 3 orders
+// expect output: A-3,75
+
+use std.fs
+
+fn record(log: String, order: String, amount: Int) ! FsError uses Fs.write {
+    try fs.append_text(log, `{order},{amount}\n`)
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-append-text-recipes"
+    const log = `{dir}/orders.csv`
+    try fs.create_dir(dir)
+    try record(log, "A-1", 250)
+    try record(log, "A-2", 120)
+    try record(log, "A-3", 75)
+    const entries = (try fs.read_text(log)).lines()
+    print(`{entries.len()} orders`)
+    print(entries[2])
+    try fs.remove_all(dir)
+}

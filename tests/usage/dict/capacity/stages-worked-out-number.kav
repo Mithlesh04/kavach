@@ -1,0 +1,18 @@
+// Item: dict.capacity
+// Category: stages
+// About: The same size worked out while running is what Dict.capacity is for: it compiles and makes a dict of at most 3 keys.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: {"asha": 1} false
+
+fn make(names: [String]) -> {String: Int} {
+    Dict.capacity(names.len())
+}
+
+fn main() {
+    let index = make(["asha", "ravi", "mei"])
+    index["asha"] = 1
+    print(`{index} {index.is_full()}`)
+}

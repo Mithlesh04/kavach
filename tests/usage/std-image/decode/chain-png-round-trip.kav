@@ -1,0 +1,16 @@
+// Item: std.image.decode
+// Category: chain
+// About: A picture written as PNG and decoded again in one chain is the same picture.
+// Spec: 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.image.png, std.image.new
+// expect output: true
+
+use std.image
+
+fn main() ! ImageError {
+    const flag = image.new(1, 3, [255, 153, 51, 255, 255, 255, 255, 255, 19, 136, 8, 255])
+    print((try image.decode(image.png(flag))) == flag)
+}

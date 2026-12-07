@@ -1,0 +1,29 @@
+schema = 1
+item = "kavach-toml.build"
+category = "misuse"
+about = "{about_text}: kavach build refuses it with an error that names the setting, and builds nothing."
+spec = "10.17, 10.11"
+since = "1.0.0"
+source = "ai"
+only = "native"
+files = { "kavach.toml" = "[package]\nname = \"notes\"\n{package_line}\n\n[build]\n{build_line}\n" }
+fix = { "kavach.toml" = "[package]\nname = \"notes\"\nversion = \"1.2.0\"\n\n[build]\n{fixed_line}\n" }
+template = """
+fn main() {
+    print("never runs")
+}
+"""
+expect_compile_error = true
+columns = ["name", "package_line", "build_line", "fixed_line", "about_text"]
+rows = [
+  ["display-name-slash",      "version = \"1.2.0\"",                       "display_name = \"Notes/Old\"  # error: check",          "display_name = \"Notes Old\"",        "A display_name with a `/`" ],
+  ["display-name-backslash",  "version = \"1.2.0\"",                       "display_name = \"Notes\\\\Old\"  # error: check",       "display_name = \"Notes Old\"",        "A display_name with a `\\`" ],
+  ["display-name-control",    "version = \"1.2.0\"",                       "display_name = \"Notes\\tOld\"  # error: check",        "display_name = \"Notes Old\"",        "A display_name with a tab, a control character" ],
+  ["category-space",          "version = \"1.2.0\"",                       "categories = [\"Office Tools\"]  # error: check",       "categories = [\"Office\"]",           "A category with a space" ],
+  ["category-dot",            "version = \"1.2.0\"",                       "categories = [\"Game.Arcade\"]  # error: check",        "categories = [\"Game\"]",             "A category with a `.`" ],
+  ["identifier-leading-dot",  "version = \"1.2.0\"",                       "identifier = \".example.notes\"  # error: check",       "identifier = \"com.example.notes\"",  "An identifier that starts with `.`" ],
+  ["identifier-trailing-dot", "version = \"1.2.0\"",                       "identifier = \"com.example.\"  # error: check",         "identifier = \"com.example.notes\"",  "An identifier that ends with `.`" ],
+  ["identifier-slash",        "version = \"1.2.0\"",                       "identifier = \"com.example/notes\"  # error: check",    "identifier = \"com.example.notes\"",  "An identifier with a `/`" ],
+  ["identifier-underscore",   "version = \"1.2.0\"",                       "identifier = \"com.example.my_notes\"  # error: check", "identifier = \"com.example.my-notes\"", "An identifier with a `_`" ],
+  ["version-past-65535",      "version = \"1.70000.0\"  # error: check",   "company = \"Example Ltd\"",                             "company = \"Example Ltd\"",           "A version number past 65535" ],
+]

@@ -1,0 +1,17 @@
+// Item: decimal.max
+// Category: forms
+// About: math.max(a, b) is the method a.max(b) written as a function.
+// Spec: 14.2, 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.max
+// expect output: 101.25 101.25
+
+use std.math
+
+fn main() {
+    const first_bid: Decimal = 99.75
+    const second_bid: Decimal = 101.25
+    print(first_bid.max(second_bid), math.max(first_bid, second_bid))
+}

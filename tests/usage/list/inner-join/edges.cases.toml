@@ -1,0 +1,25 @@
+schema = 1
+item = "list.inner_join"
+category = "edges"
+about = "inner_join of {what} gives {shown}."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const sizes: [Int] = {left}
+    const words: [String] = {right}
+    print(sizes.inner_join(words, n => n, w => w.len(), (n, w) => w))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "left", "right", "shown"]
+rows = [
+  ["empty-left",     "an empty list with another",          "[]",        "[\"a\", \"bb\"]",          "[]"],
+  ["empty-other",    "a list with an empty other",          "[1, 2]",    "[]",                       "[]"],
+  ["no-match",       "lists with no key in common",         "[5]",       "[\"a\"]",                  "[]"],
+  ["two-matches",    "one item that matches two",           "[1]",       "[\"a\", \"b\"]",           "[\"a\", \"b\"]"],
+  ["repeated-left",  "a key twice in the list",             "[2, 2]",    "[\"ab\"]",                 "[\"ab\", \"ab\"]"],
+  ["order",          "items in their order, matches in the other's", "[2, 1]", "[\"a\", \"bb\", \"cc\"]", "[\"bb\", \"cc\", \"a\"]"],
+  ["unicode-text",   "Unicode text, counted by characters", "[2]",       "[\"é!\", \"abc\"]",        "[\"é!\"]"],
+]

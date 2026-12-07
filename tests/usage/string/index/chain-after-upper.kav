@@ -1,0 +1,13 @@
+// Item: string.index
+// Category: chain
+// About: An index reads the first character of what upper gives.
+// Spec: 2.19, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper
+// expect output: C
+
+fn main() {
+    print("chai".upper()[0])
+}

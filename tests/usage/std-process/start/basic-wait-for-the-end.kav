@@ -1,0 +1,18 @@
+// Item: std.process.start
+// Category: basic
+// About: process.start gives a running program back; wait() waits for its end and gives its exit code.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.Child.wait
+// Needs: process
+// expect output: 0
+
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    const child = try process.start("git", ["--version"])
+    const exit = child.wait()
+    print(exit.code)
+}

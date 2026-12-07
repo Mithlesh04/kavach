@@ -1,0 +1,19 @@
+// Item: std.crypto.check_password
+// Category: chain
+// About: Attempts are mapped through the check and the successes counted.
+// Spec: 14.19, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.hash_password, list.map, list.count
+// expect output: [false, true, false]
+// expect output: 1
+
+use std.crypto
+
+fn main() {
+    const stored = crypto.hash_password("pin 4821")
+    const results = ["pin 4820", "pin 4821", "pin 4822"].map(p => crypto.check_password(p, stored))
+    print(results)
+    print(results.count(ok => ok))
+}

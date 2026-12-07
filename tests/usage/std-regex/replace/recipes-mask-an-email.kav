@@ -1,0 +1,15 @@
+// Item: std.regex.Regex.replace
+// Category: recipes
+// About: Hide an email's user name but its first letter; ${first} puts the named group back.
+// Spec: 14.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: a***@example.com
+
+use std.regex
+
+fn main() ! Error {
+    const user = try regex.new("(?<first>\w)[^@]*@")
+    print(user.replace("asha@example.com", "${first}***@"))
+}

@@ -1,0 +1,13 @@
+// Item: set.any
+// Category: basic
+// About: any says whether at least one value of the set passes the test.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    const tags = Set.of("new", "urgent", "gift")
+    print(tags.any(t => t == "urgent"))
+}

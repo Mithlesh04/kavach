@@ -1,0 +1,25 @@
+// Item: std.fs.lines
+// Category: edges
+// About: fs.lines gives Unicode lines whole and a blank line as empty text.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// Needs: files
+// expect output: [नमस्ते]
+// expect output: []
+// expect output: [chai ☕]
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-lines-edges"
+    const path = `{dir}/greetings.txt`
+    try fs.create_dir(dir)
+    try fs.write_text(path, `नमस्ते\n\nchai ☕`)
+    for line in try fs.lines(path) {
+        print(`[{line}]`)
+    }
+    try fs.remove_all(dir)
+}

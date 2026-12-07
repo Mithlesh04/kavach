@@ -1,0 +1,36 @@
+// Item: kavach-cli.fix
+// Category: forms
+// About: kavach fix rewrites a call to a deprecated function with its fix expression.
+// Spec: 12.7, 12.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: deprecated
+// Stages: check, fix
+// Fix:
+//     deprecated "use to_paise instead" fix to_paise(rupees)
+//     fn paise(rupees: Int) -> Int {
+//         rupees * 100
+//     }
+//
+//     fn to_paise(rupees: Int) -> Int {
+//         rupees * 100
+//     }
+//
+//     fn main() {
+//         print(to_paise(12))
+//     }
+// expect warning
+
+deprecated "use to_paise instead" fix to_paise(rupees)
+fn paise(rupees: Int) -> Int {
+    rupees * 100
+}
+
+fn to_paise(rupees: Int) -> Int {
+    rupees * 100
+}
+
+fn main() {
+    print(paise(12))                   // warning: check
+}

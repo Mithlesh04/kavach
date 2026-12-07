@@ -1,0 +1,17 @@
+// Item: std.crypto.hash_password
+// Category: places
+// About: crypto.hash_password is called inside a test block.
+// Spec: 14.19, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.check_password
+// expect test pass
+
+use std.crypto
+
+test "a stored password checks and a wrong one doesn't" {
+    const stored = crypto.hash_password("pin 4821")
+    assert crypto.check_password("pin 4821", stored)
+    assert not crypto.check_password("pin 4822", stored)
+}

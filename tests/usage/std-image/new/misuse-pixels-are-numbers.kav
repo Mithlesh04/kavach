@@ -1,0 +1,17 @@
+// Item: std.image.new
+// Category: misuse
+// About: An image's pixels are numbers from 0 to 255, not colour names.
+// Spec: 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const dot = image.new(1, 1, [255, 0, 0, 255])
+// expect compile error
+
+use std.image
+
+fn main() {
+    const dot = image.new(1, 1, ["red"])        // error: type-mismatch
+    print(dot.width)
+}

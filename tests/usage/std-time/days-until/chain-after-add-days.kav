@@ -1,0 +1,16 @@
+// Item: std.time.Date.days_until
+// Category: chain
+// About: days_until from a date add_days made back to the start is the negative of the days added.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Date.add_days
+// expect output: -100
+
+use std.time
+
+fn main() {
+    const start = time.Date(year: 2026, month: 11, day: 4)
+    print(start.add_days(100).days_until(start))
+}

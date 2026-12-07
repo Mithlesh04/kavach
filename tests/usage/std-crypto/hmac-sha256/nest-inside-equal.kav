@@ -1,0 +1,20 @@
+// Item: std.crypto.hmac_sha256
+// Category: nest
+// About: A webhook's signature is checked by passing the HMAC straight into crypto.equal.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.equal
+// expect output: accepted
+
+use std.crypto
+
+fn main() {
+    const key = "key".bytes()
+    const body = "The quick brown fox jumps over the lazy dog".bytes()
+    const sent = crypto.hmac_sha256(key, body)
+    if crypto.equal(crypto.hmac_sha256(key, body), sent) {
+        print("accepted")
+    }
+}

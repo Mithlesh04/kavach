@@ -1,0 +1,24 @@
+// Item: dict.is_full
+// Category: nest
+// About: A function checks is_full before adding a key, so a full dict is never added to.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: {"asha": 1, "ravi": 2}
+
+fn seat(guests: {String: Int}<max: 2>, name: String) -> {String: Int}<max: 2> {
+    let more = guests
+    if not more.is_full() {
+        more[name] = more.len() + 1
+    }
+    more
+}
+
+fn main() {
+    let guests: {String: Int}<max: 2> = {:}
+    for name in ["asha", "ravi", "mei"] {
+        guests = seat(guests, name)
+    }
+    print(guests)
+}

@@ -1,0 +1,22 @@
+// Item: match
+// Category: places
+// About: A recursive function matches nested Json to count its numbers.
+// Spec: 2.12, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4
+
+fn count_numbers(j: Json) -> Int {
+    match j {
+        Json.Number(_) => 1,
+        Json.Array(items) => items.sum(i => count_numbers(i)),
+        Json.Object(fields) => fields.values().sum(v => count_numbers(v)),
+        _ => 0,
+    }
+}
+
+fn main() {
+    const doc: Json = {"a": [1, 2, "x"], "b": {"c": 3, "d": [4]}}
+    print(count_numbers(doc))
+}

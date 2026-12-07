@@ -1,0 +1,15 @@
+// Item: string.remove_prefix
+// Category: inputs
+// About: remove_prefix takes its part from a constant, to find a URL's host.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: kavachlang.com
+// expect output: ftp://files.example
+
+fn main() {
+    const scheme = "https://"
+    print("https://kavachlang.com".remove_prefix(scheme))
+    print("ftp://files.example".remove_prefix(scheme))
+}

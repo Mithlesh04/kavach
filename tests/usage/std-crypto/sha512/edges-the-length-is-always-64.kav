@@ -1,0 +1,16 @@
+// Item: std.crypto.sha512
+// Category: edges
+// About: The digests of one byte and of a million bytes are both 64 bytes, as their type says.
+// Spec: 14.19, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 64 64
+
+use std.crypto
+
+fn main() {
+    const small: Bytes<len: 64> = crypto.sha512(Bytes([0]))
+    const large: Bytes<len: 64> = crypto.sha512("x".repeat(1_000_000).bytes())
+    print(`{small.len()} {large.len()}`)
+}

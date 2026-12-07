@@ -1,0 +1,27 @@
+// Item: context
+// Category: forms
+// About: The context text may be a template string with values filled in.
+// Spec: 5.7, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, fail, catch
+// expect output: fetching order 7: NotFound
+
+type OrderError = NotFound
+
+fn fetch(id: Int) -> String ! OrderError {
+    if id > 5 {
+        fail OrderError.NotFound
+    }
+    "pen"
+}
+
+fn describe(id: Int) -> String ! OrderError {
+    const item = try fetch(id) context `fetching order {id}`
+    `order {id}: {item}`
+}
+
+fn main() {
+    print(describe(7) catch e => `{e}`)
+}

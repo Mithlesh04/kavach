@@ -1,0 +1,18 @@
+// Item: std.math.isqrt
+// Category: nest
+// About: isqrt inside a comparison tells whether a number is a perfect square.
+// Spec: 14.5, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true false
+
+use std.math
+
+fn is_square(n: Int) -> Bool {
+    math.isqrt(n) * math.isqrt(n) == n
+}
+
+fn main() {
+    print(is_square(144), is_square(145))
+}

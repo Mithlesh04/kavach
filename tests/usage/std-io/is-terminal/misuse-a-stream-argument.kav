@@ -1,0 +1,16 @@
+// Item: std.io.is_terminal
+// Category: misuse
+// About: io.is_terminal asks about standard output and takes no argument.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(io.is_terminal())
+// expect compile error
+
+use std.io
+
+fn main() {
+    print(io.is_terminal("stderr"))       // error: arguments
+}

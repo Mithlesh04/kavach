@@ -1,0 +1,19 @@
+// Item: dict
+// Category: convert
+// About: A function makes a plain dict limited with try, so a dict with too many keys fails with a SizeError.
+// Spec: 2.2, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2 0
+
+fn top_two(scores: {String: Int}) -> {String: Int}<max: 2> ! SizeError {
+    try Dict<String, Int, max: 2>(scores)
+}
+
+fn main() {
+    const fallback: {String: Int}<max: 2> = {:}
+    const small = top_two({"asha": 9, "ravi": 7}) catch _ => fallback
+    const big = top_two({"asha": 9, "ravi": 7, "mei": 8}) catch _ => fallback
+    print(`{small.len()} {big.len()}`)
+}

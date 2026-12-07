@@ -1,0 +1,17 @@
+// Item: kavach-cli.run
+// Category: inputs
+// About: kavach run with a file in no project runs that file, not src/main.kav beside it.
+// Spec: 10.5, 10.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach run hello.kav
+// File: hello.kav
+//     fn main() {
+//         print("hello from one file")
+//     }
+// expect output: hello from one file
+
+fn main() {
+    print("hello from src")
+}

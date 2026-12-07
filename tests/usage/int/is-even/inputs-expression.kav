@@ -1,0 +1,14 @@
+// Item: int.is_even
+// Category: inputs
+// About: is_even is called on a sum in parentheses.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: false
+
+fn main() {
+    const left = 7
+    const right = 8
+    print((left + right).is_even())
+}

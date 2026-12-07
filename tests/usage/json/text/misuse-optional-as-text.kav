@@ -1,0 +1,16 @@
+// Item: json.text
+// Category: misuse
+// About: text() gives a String?, which doesn't fit a String without a default.
+// Spec: 2.12, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const name: String = doc["name"].text() ?? "guest"
+// expect compile error
+
+fn main() {
+    const doc: Json = {"name": "Asha"}
+    const name: String = doc["name"].text()      // error: type-mismatch
+    print(name)
+}

@@ -1,0 +1,18 @@
+// Item: std.system.drivers
+// Category: basic
+// About: system.drivers() lists the drivers loaded, each with a name and a version.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.len
+// Needs: machine
+// expect output: true
+
+use std.system
+
+fn main() uses System {
+    const drivers = system.drivers()
+    const names: [String] = drivers.map(d => d.name)
+    print(names.len() == drivers.len())
+}

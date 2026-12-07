@@ -1,0 +1,21 @@
+// Item: std.regex.advanced
+// Category: fails
+// About: An advanced pattern that isn't valid fails with a RegexError.
+// Spec: 14.8, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: bad pattern
+
+use std.regex
+
+fn check(pattern: String) -> String {
+    const _compiled = regex.advanced(pattern) catch _ => {
+        return "bad pattern"
+    }
+    "ok"
+}
+
+fn main() {
+    print(check("(?<=a"))
+}

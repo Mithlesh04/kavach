@@ -1,0 +1,13 @@
+// Item: string.upper
+// Category: nest
+// About: upper is compared with == to match text without caring about case.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    const answer = "Yes"
+    print(answer.upper() == "YES")
+}

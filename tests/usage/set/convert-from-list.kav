@@ -1,0 +1,18 @@
+// Item: set
+// Category: convert
+// About: A list becomes a set by adding its items one by one, each value kept once, in the order first seen.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.add
+// expect output: Set.of("tea", "milk", "sugar")
+
+fn main() {
+    const orders = ["tea", "milk", "tea", "sugar", "milk"]
+    let kinds: Set<String> = Set.of()
+    for item in orders {
+        kinds.add(item)
+    }
+    print(kinds)
+}

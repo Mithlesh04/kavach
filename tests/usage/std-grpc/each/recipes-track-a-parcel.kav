@@ -1,0 +1,45 @@
+// Item: std.grpc.each
+// Category: recipes
+// About: A shop app shows each step of a parcel as the server streams it, and says so when the parcel is unknown.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.serve, std.grpc.read, std.grpc.reply_stream, std.grpc.failed, std.net.listen
+// Needs: net
+// expect output: parcel 7: packed
+// expect output: parcel 7: shipped
+// expect output: parcel 7: delivered
+// expect output: can't track: Status(code: 5, message: "no parcel 99")
+
+use std.grpc
+use std.net
+
+pub type Parcel {
+    id: Int
+}
+
+pub type Step {
+    text: String
+}
+
+fn steps(call: GrpcCall) -> GrpcReply {
+    const parcel = grpc.read<Parcel>(call) catch _ => Parcel(id: 0)
+    if parcel.id != 7 {
+        return grpc.failed(5, `no parcel {parcel.id}`)
+    }
+    grpc.reply_stream(["packed", "shipped", "delivered"].map(t => Step(text: t)))
+}
+
+fn track(target: String, id: Int) ! GrpcError uses Net, Console {
+    try grpc.each<Parcel, Step>(target, "/shop.Parcels/Track", Parcel(id: id), s => print(`parcel {id}: {s.text}`))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, steps)
+    const target = `http://{listener.address()}`
+    for id in [7, 99] {
+        track(target, id) catch e => print(`can't track: {e}`)
+    }
+}

@@ -1,0 +1,14 @@
+// Item: float.bits
+// Category: places
+// About: bits is called inside a lambda given to map, to take each sign bit.
+// Spec: 14.2, 3.3, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [0, 1]
+
+fn main() {
+    const values = [1.0, -1.0]
+    print(values.map(v => v.bits() >> 63))
+}

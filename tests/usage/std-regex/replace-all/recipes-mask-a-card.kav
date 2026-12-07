@@ -1,0 +1,20 @@
+// Item: std.regex.Regex.replace_all
+// Category: recipes
+// About: Hide every digit of a card number but the last four.
+// Spec: 14.8, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.slice
+// expect output: **** **** **** 1234
+
+use std.regex
+
+fn masked(card: String, digit: Regex) -> String {
+    digit.replace_all(card[:#4], "*") + card[#4:]
+}
+
+fn main() ! Error {
+    const digit = try regex.new("\d")
+    print(masked("4111 1111 1111 1234", digit))
+}

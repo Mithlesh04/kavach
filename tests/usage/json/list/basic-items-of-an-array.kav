@@ -1,0 +1,13 @@
+// Item: json.list
+// Category: basic
+// About: list() gives the items of a Json Array.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2
+
+fn main() {
+    const doc: Json = {"tags": ["a", "b"]}
+    print((doc["tags"].list() ?? []).len())
+}

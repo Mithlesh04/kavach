@@ -1,0 +1,40 @@
+schema = 1
+item = "kavach-cli.build"
+category = "forms"
+about = "{command} builds the project and ends with exit code 0."
+spec = "10.5, 10.13, 10.17, 5.9"
+since = "1.0.0"
+source = "ai"
+command = "{command}"
+template = '''
+fn main() {
+    print("shop is open")
+}
+'''
+expect_exit = 0
+columns = ["name", "command"]
+rows = [
+  ["kv-alias",     "kv build"],
+  ["main-file",    "kavach build src/main.kav"],
+  ["compress",     "kavach build --compress"],
+  ["compress-max", "kavach build --compress=max"],
+  ["watch-nan",    "kavach build --watch-nan"],
+  ["tracy",        "kavach build --tracy"],
+  ["env",          "kavach build --env LOG_LEVEL=warn"],
+  ["env-file",     "kavach build --env-file .env.prod"],
+  ["no-env-file",  "kavach build --no-env-file"],
+  ["bundle",       "kavach build --bundle"],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "shop"
+version = "0.1.0"
+'''
+".env" = '''
+LOG_LEVEL=debug
+'''
+".env.prod" = '''
+LOG_LEVEL=info
+'''

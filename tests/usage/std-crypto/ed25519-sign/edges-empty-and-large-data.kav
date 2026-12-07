@@ -1,0 +1,21 @@
+// Item: std.crypto.ed25519_sign
+// Category: edges
+// About: Empty data and a megabyte of data are signed and verified like any other.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_secret, std.crypto.ed25519_public, std.crypto.ed25519_verify
+// expect output: true true
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.ed25519_secret()
+    const public = try crypto.ed25519_public(key)
+    const empty = Bytes([])
+    const large = "x".repeat(1_000_000).bytes()
+    const a = crypto.ed25519_verify(public, empty, try crypto.ed25519_sign(key, empty))
+    const b = crypto.ed25519_verify(public, large, try crypto.ed25519_sign(key, large))
+    print(`{a} {b}`)
+}

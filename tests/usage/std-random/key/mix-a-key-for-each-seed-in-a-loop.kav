@@ -1,0 +1,20 @@
+// Item: std.random.key
+// Category: mix
+// About: A for loop makes the key for each small seed, whose low word is the seed.
+// Spec: 14.15, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 0 0
+// expect output: 0 1
+// expect output: 0 2
+
+use std.random
+
+fn main() {
+    for seed in 0..3 {
+        const k = random.key(seed)
+        print(k.high, k.low)
+    }
+}

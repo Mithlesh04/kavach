@@ -1,0 +1,20 @@
+// Item: kavach-toml.build.console
+// Category: basic
+// About: console = false is only checked on Linux and macOS, so there the program prints as usual.
+// Spec: 10.5, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Only: linux, macos
+// File: kavach.toml
+//     [package]
+//     name = "notes"
+//     version = "1.2.0"
+//
+//     [build]
+//     console = false
+// expect output: window app
+
+fn main() {
+    print("window app")
+}

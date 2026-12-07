@@ -1,0 +1,18 @@
+// Item: string.pad_left
+// Category: nest
+// About: pad_left lines up prices inside a template.
+// Spec: 14.2, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: tea    |   20
+// expect output: samosa |  150
+
+fn row(item: String, price: Int) -> String {
+    `{item.pad_right(7)}| {String(price).pad_left(4)}`
+}
+
+fn main() {
+    print(row("tea", 20))
+    print(row("samosa", 150))
+}

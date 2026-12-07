@@ -1,0 +1,29 @@
+// Item: sender.put
+// Category: recipes
+// About: A worker task puts each order's total into a channel, and main adds the totals up as they come.
+// Spec: 9.4, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, sender.close, for, list.sum
+// expect output: 3 orders, 515 in all
+
+fn order_total(prices: [Int]) -> Int {
+    prices.sum(p => p)
+}
+
+fn main() {
+    const orders = [[120, 30], [45], [300, 15, 5]]
+    const (send, receive) = Channel<Int>(capacity: 2)
+    const _worker = spawn {
+        for prices in orders {
+            send.put(order_total(prices))
+        }
+        send.close()
+    }
+    let total = 0
+    for amount in receive {
+        total += amount
+    }
+    print(`{orders.len()} orders, {total} in all`)
+}

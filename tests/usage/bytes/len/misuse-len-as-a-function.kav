@@ -1,0 +1,15 @@
+// Item: bytes.len
+// Category: misuse
+// About: len is a method: len(data), as Python writes it, isn't Kavach.
+// Spec: 2.13, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(data.len())
+// expect compile error
+
+fn main() {
+    const data = Bytes([1, 2])
+    print(len(data))               // error: not-kavach
+}

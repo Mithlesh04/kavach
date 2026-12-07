@@ -1,0 +1,20 @@
+// Item: std.math.ln
+// Category: inputs
+// About: ln takes the result of a call: the time to double at a rate of growth.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn ratio(after: Float, before: Float) -> Float {
+    after / before
+}
+
+fn main() {
+    const years = math.ln(ratio(200.0, 100.0)) / math.ln(2.0)
+    print(years.near(1.0))
+}

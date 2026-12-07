@@ -1,0 +1,16 @@
+// Item: std.math.perm
+// Category: basic
+// About: There are 336 ways to fill a podium of 3 from 8 runners, in order.
+// Spec: 14.5, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 336
+
+use std.math
+
+fn main() {
+    const runners = 8
+    const places = 3
+    print(math.perm(runners, places) ?? 0)
+}

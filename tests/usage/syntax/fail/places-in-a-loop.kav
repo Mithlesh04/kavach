@@ -1,0 +1,30 @@
+// Item: fail
+// Category: places
+// About: fail inside a for loop leaves the function at the first bad item, and the rest of the loop doesn't run.
+// Spec: 5.1, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, catch, match
+// expect output: 35
+// expect output: -3
+
+type PriceError = Negative(price: Int)
+
+fn total(prices: [Int]) -> Int ! PriceError {
+    let sum = 0
+    for p in prices {
+        if p < 0 {
+            fail PriceError.Negative(price: p)
+        }
+        sum += p
+    }
+    sum
+}
+
+fn main() {
+    print(total([10, 20, 5]) catch _ => -1)
+    print(total([10, -3, -8]) catch e => match e {
+        PriceError.Negative(price) => price,
+    })
+}

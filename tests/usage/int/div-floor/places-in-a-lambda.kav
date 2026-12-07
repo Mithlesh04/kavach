@@ -1,0 +1,14 @@
+// Item: int.div_floor
+// Category: places
+// About: div_floor is called inside a lambda given to map.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [-4, -1, 0, 3]
+
+fn main() {
+    const offsets = [-7, -1, 0, 7]
+    print(offsets.map(n => n.div_floor(2)))
+}

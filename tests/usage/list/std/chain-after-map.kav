@@ -1,0 +1,14 @@
+// Item: list.std
+// Category: chain
+// About: map picks the amounts out of pairs, then std measures their spread.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: 20.0
+
+fn main() {
+    const sales = [("north", 10.0), ("south", 30.0), ("east", 50.0)]
+    print(sales.map(s => s.1).std(a => a) ?? 0.0)
+}

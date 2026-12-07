@@ -1,0 +1,25 @@
+// Item: with
+// Category: recipes
+// About: A sale makes a discounted copy of each product in a list, and the list it came from keeps its prices.
+// Spec: 2.4, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [Product(name: "pen", price: 90), Product(name: "ink", price: 180)]
+// expect output: [100, 200]
+
+type Product {
+    name: String
+    price: Int
+}
+
+fn on_sale(products: [Product], percent_off: Int) -> [Product] {
+    products.map(p => p with { price: p.price * (100 - percent_off) / 100 })
+}
+
+fn main() {
+    const products = [Product(name: "pen", price: 100), Product(name: "ink", price: 200)]
+    print(on_sale(products, 10))
+    print(products.map(p => p.price))
+}

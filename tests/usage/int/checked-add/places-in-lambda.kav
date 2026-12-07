@@ -1,0 +1,14 @@
+// Item: int.checked_add
+// Category: places
+// About: checked_add inside a lambda gives each level raised by 60, or none where it doesn't fit.
+// Spec: 5.6, 3.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [160, none]
+
+fn main() {
+    const levels: [UInt8] = [100, 200]
+    print(levels.map(level => level.checked_add(60)))
+}

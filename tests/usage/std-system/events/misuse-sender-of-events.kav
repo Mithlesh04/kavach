@@ -1,0 +1,23 @@
+// Item: std.system.events
+// Category: misuse
+// About: system.events puts SystemEvents into its channel, so it takes a Sender<SystemEvent>, not a sender of another type.
+// Spec: 14.25, 9.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const (send, events) = Channel<SystemEvent>(capacity: 16)
+// expect compile error
+
+use std.system
+
+fn watch() uses System {
+    const (send, events) = Channel<String>(capacity: 16)
+    spawn system.events(send)         // error: type-mismatch
+    for e in events {
+        print(e)
+    }
+}
+
+fn main() {
+}

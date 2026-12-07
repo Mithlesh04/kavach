@@ -1,0 +1,33 @@
+// Item: std.fs.exists
+// Category: stages
+// About: A test that reaches C runs in native code, which reaches no real file: a test that would read the real disk is listed as not run there, and doesn't fail kavach test.
+// Spec: 11.2, 11.8, 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, extern
+// Needs: files
+// Stages: test
+// File: kavach.toml
+//     [package]
+//     name = "usage-fs-native-real-disk"
+//     version = "0.1.0"
+//     unsafe = true
+// expect test pass
+
+use std.fs
+
+extern c "m" {
+    fn erf(x: Float) -> Float
+}
+
+fn error_function(x: Float) -> Float {
+    unsafe { erf(x) }
+}
+
+// The interpreter stops at the C call; native code doesn't run the test,
+// as it would read the real disk. Run, the assert would fail.
+test "a C call and the real disk" uses Fs {
+    const zero = error_function(0.0)
+    assert zero == 0.0 and fs.exists("usage-fs-exists-never-made.txt")
+}

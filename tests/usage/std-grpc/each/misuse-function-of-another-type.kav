@@ -1,0 +1,29 @@
+// Item: std.grpc.each
+// Category: misuse
+// About: grpc.each's function takes the answer's type, the second in its brackets.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     try grpc.each<Ask, News>(target, "/news.Feed/Watch", Ask(topic: "tea"), n => print(n.title))
+// expect compile error
+
+use std.grpc
+
+pub type Ask {
+    topic: String
+}
+
+pub type News {
+    title: String
+}
+
+fn show(title: String) {
+    print(title)
+}
+
+fn main() ! Error {
+    const target = "http://127.0.0.1:50051"
+    try grpc.each<Ask, News>(target, "/news.Feed/Watch", Ask(topic: "tea"), show)      // error: type-mismatch
+}

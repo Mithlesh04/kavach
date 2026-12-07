@@ -1,0 +1,14 @@
+// Item: list.mean
+// Category: chain
+// About: filter then mean averages only the passing marks.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter
+// expect output: 70.0
+
+fn main() {
+    const marks = [40, 60, 80]
+    print(marks.filter(m => m >= 50).mean(m => m) ?? 0.0)
+}

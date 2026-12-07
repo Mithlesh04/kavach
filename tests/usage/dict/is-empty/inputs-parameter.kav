@@ -1,0 +1,18 @@
+// Item: dict.is_empty
+// Category: inputs
+// About: is_empty is called on a dict given as a parameter.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: nothing to pay
+// expect output: 1 kind of item
+
+fn describe(cart: {String: Int}) -> String {
+    if cart.is_empty() { "nothing to pay" } else { `{cart.len()} kind of item` }
+}
+
+fn main() {
+    print(describe({:}))
+    print(describe({"tea": 2}))
+}

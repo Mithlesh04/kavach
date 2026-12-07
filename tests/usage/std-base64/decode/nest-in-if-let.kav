@@ -1,0 +1,17 @@
+// Item: std.base64.decode
+// Category: nest
+// About: decode, with catch, is nested in the expression an if let takes apart.
+// Spec: 14.20, 4.2, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.text
+// expect output: hi
+
+use std.base64
+
+fn main() {
+    if let words = (base64.decode("aGk") catch _ => Bytes([])).text() {
+        print(words)
+    }
+}

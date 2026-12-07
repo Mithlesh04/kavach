@@ -1,0 +1,32 @@
+schema = 1
+item = "fn"
+category = "places"
+about = "A function is called in this place: {place}."
+spec = "3.1, 3.2, 1.13, 7.5, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "const, if, for, match, lambda, spawn, require"
+template = """
+fn double(n: Int) -> Int {
+    n * 2
+}
+{top}
+fn main() {
+    {body}
+}
+"""
+expect_output = ["8"]
+columns = ["place", "top", "body"]
+rows = [
+  ["module-constant", "\nconst eight = double(4)\n", "print(eight)"],
+  ["if-branch", "", "const ready = true\n    if ready {\n        print(double(4))\n    }"],
+  ["for-loop", "", "for n in [4] {\n        print(double(n))\n    }"],
+  ["match-arm", "", "const size = 4\n    match size {\n        4 => print(double(size)),\n        _ => print(0),\n    }"],
+  ["lambda", "", "const twice = n => double(n)\n    print(twice(4))"],
+  ["task", "", "const task = spawn double(4)\n    print(task.wait() catch 0)"],
+  ["text-template", "", "print(`{{double(4)}}`)"],
+  ["another-calls-argument", "", "print(double(double(2)))"],
+  ["require-contract", "\nfn halve(n: Int) -> Int\n    require double(n) > 0\n{\n    n / 2\n}\n", "print(halve(16))"],
+  ["parameter-default", "\nfn padded(n: Int = double(4)) -> Int {\n    n\n}\n", "print(padded())"],
+  ["method-body", "\ntype Box {\n    size: Int\n\n    fn doubled(self) -> Int {\n        double(self.size)\n    }\n}\n", "print(Box(size: 4).doubled())"],
+]

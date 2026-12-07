@@ -1,0 +1,17 @@
+// Item: json.index
+// Category: stages
+// About: A Json known while compiling reads as null past its end, as a parsed one does; it is no compile error, as a list literal's index would be.
+// Spec: 2.12, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse
+// expect output: null null
+
+use std.json
+
+fn main() ! JsonError {
+    const known: Json = ["a"]
+    const parsed = try json.parse(`["a"]`)
+    print(known[5], parsed[5])
+}

@@ -1,0 +1,33 @@
+// Item: std.font.atlas
+// Category: inputs
+// About: `exact: true` draws coverage for one size; a distance atlas's spread is an eighth of its size, at least 2.
+// Spec: 14.31
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.base64.decode
+// expect output: true
+// expect output: 6.0 2.0
+
+use std.base64
+use std.font
+
+/// The test font of runtime/font/src/sample.ttf: 1,000 units to the em;
+/// glyph 1 is `A` (700 wide), 2 a space (300), 3 `B` (700).
+fn sample() -> Font ! Error {
+    const file = "AAEAAAAHAEAAAgAwY21hcAAAAAAAAAB8AAAAPGdseWYAAAAAAAAAuAAAAFpoZWFkAAAAAA" +
+        "AAARQAAAA2aGhlYQAAAAAAAAFMAAAAJGhtdHgAAAAAAAABcAAAABBsb2NhAAAAAAAAAYAA" +
+        "AAAUbWF4cAAAAAAAAAGUAAAABgAAAAEAAwABAAAADAAEADAAAAAIAAgAAgAAACAAQQBC//" +
+        "8AAAAgAEEAQv///+L/wP/BAAEAAAAAAAAAAAABAGQAAAJYArwAAwAAAQEBAQBkAAAB9AAA" +
+        "AAACvAAA/UQAAgBkAAACWAK8AAMABwAAAQEBAQEBAQEAZAAAAfQAAP6iAMgAAP84AAACvA" +
+        "AA/UQAyAAAASwAAAAAAAEAAAABAAAAAAAAXw889QAAA+gAAAAAAAAAAAAAAAAAAAAAAGQA" +
+        "AAJYArwAAAAIAAIAAQAAAAAAAQAAAyD/OABkArwAZABkAlgAAQAAAAAAAAAAAAAAAAAAAA" +
+        "QB9ABkArwAZAEsAGQCvABkAAAAAAAAAAAAAAAiAAAAIgAAAFoAAFAAAAQAAA=="
+    try font.load(try base64.decode(file))
+}
+
+fn main() ! Error {
+    const f = try sample()
+    print(f.atlas("AB", 12.0, exact: true).exact)
+    print(`{f.atlas("AB", 48.0).spread} {f.atlas("AB", 8.0).spread}`)
+}

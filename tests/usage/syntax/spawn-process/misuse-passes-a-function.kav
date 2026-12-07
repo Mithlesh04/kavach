@@ -1,0 +1,24 @@
+// Item: spawn process
+// Category: misuse
+// About: A function can't be copied into another process, so it can't be an argument of spawn process.
+// Spec: 9.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: process
+// Fix:
+//     fn double_all(prices: [Int]) -> [Int] {
+//         prices.map(p => p * 2)
+//     }
+//
+//     const job = spawn process double_all([10, 20])
+// expect compile error
+
+fn apply_all(prices: [Int], change: fn(Int) -> Int) -> [Int] {
+    prices.map(change)
+}
+
+fn main() {
+    const job = spawn process apply_all([10, 20], p => p * 2)     // error: type-mismatch
+    print(job.wait() catch [])
+}

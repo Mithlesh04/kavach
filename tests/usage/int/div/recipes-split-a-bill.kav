@@ -1,0 +1,17 @@
+// Item: int.div
+// Category: recipes
+// About: A bill in paise is split evenly between friends, and what can't be split is shown.
+// Spec: 2.16, 1.8, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: each pays 33333, 1 left over
+
+fn split(total: Int, people: Int) -> String {
+    const each = total.div(people)
+    `each pays {each}, {total - each * people} left over`
+}
+
+fn main() {
+    print(split(100_000, 3))
+}

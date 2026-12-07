@@ -1,0 +1,22 @@
+// Item: kavach-toml.package.unsafe
+// Category: basic
+// About: With unsafe = true the package may use an unsafe block to work with raw memory.
+// Spec: 6.4, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     unsafe = true
+// expect output: 255
+
+fn main() {
+    unsafe {
+        const bytes: Ptr<UInt8> = alloc(4)
+        bytes.write(2, 255)
+        print(bytes.read(2))
+        free(bytes)
+    }
+}

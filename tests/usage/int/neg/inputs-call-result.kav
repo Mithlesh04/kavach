@@ -1,0 +1,16 @@
+// Item: int.neg
+// Category: inputs
+// About: neg of a function's negative result is positive.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 15
+
+fn refund() -> Int {
+    -15
+}
+
+fn main() {
+    print(refund().neg())
+}

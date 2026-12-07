@@ -1,0 +1,24 @@
+// Item: std.math.sinh
+// Category: mix
+// About: sinh behind an optional: a result past the largest Float becomes none, and ?? fills it in.
+// Spec: 14.5, 2.7, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: optional, if, float.is_finite
+// expect output: -1.0
+
+use std.math
+
+fn safe_sinh(value: Float) -> Float? {
+    const result = math.sinh(value)
+    if result.is_finite() {
+        result
+    } else {
+        none
+    }
+}
+
+fn main() {
+    print(safe_sinh(1000.0) ?? -1.0)
+}

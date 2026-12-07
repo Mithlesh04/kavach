@@ -1,0 +1,20 @@
+// Item: std.http.serve
+// Category: inputs
+// About: http.serve takes its handler as a lambda written in place.
+// Spec: 14.11, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.text, std.http.get, std.net.listen
+// Needs: net
+// expect output: hello from /tea
+
+use std.http
+use std.net
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, r => http.text(200, `hello from {r.path}`))
+    const page = try http.get(`http://{listener.address()}/tea`)
+    print(page.body.text() ?? "")
+}

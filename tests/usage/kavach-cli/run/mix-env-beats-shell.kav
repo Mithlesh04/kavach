@@ -1,0 +1,20 @@
+// Item: kavach-cli.run
+// Category: mix
+// About: --env given to kavach run is stronger than the same variable in the real environment.
+// Spec: 10.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: env, reveal
+// Command: kavach run --env SHOP_PORT=9000
+// Env: SHOP_PORT=80
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect output: listening on 9000
+
+fn main() {
+    const port = reveal(env("SHOP_PORT") catch "unset")
+    print(`listening on {port}`)
+}

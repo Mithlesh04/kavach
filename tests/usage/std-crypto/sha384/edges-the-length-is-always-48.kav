@@ -1,0 +1,16 @@
+// Item: std.crypto.sha384
+// Category: edges
+// About: The digests of no bytes and of a million bytes are both 48 bytes, as their type says.
+// Spec: 14.19, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 48 48
+
+use std.crypto
+
+fn main() {
+    const small: Bytes<len: 48> = crypto.sha384(Bytes([]))
+    const large: Bytes<len: 48> = crypto.sha384("x".repeat(1_000_000).bytes())
+    print(`{small.len()} {large.len()}`)
+}

@@ -1,0 +1,27 @@
+// Item: deprecated
+// Category: forms
+// About: deprecated goes on its own line after the function's doc comment and before pub.
+// Spec: 12.6, 1.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: pub, comments
+// expect warning
+// expect output: 110
+// expect output: 118
+
+/// The price with the old flat tax.
+deprecated "use with_gst instead" fix with_gst(price)
+pub fn with_tax(price: Int) -> Int {
+    price + price / 10
+}
+
+/// The price with GST.
+pub fn with_gst(price: Int) -> Int {
+    price + price * 18 / 100
+}
+
+fn main() {
+    print(with_tax(100))            // warning: check
+    print(with_gst(100))
+}

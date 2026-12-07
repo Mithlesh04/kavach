@@ -1,0 +1,21 @@
+// Item: catch
+// Category: places
+// About: A catch inside a lambda handles each item's error there, so the map itself can't fail.
+// Spec: 5.3, 5.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, fail
+// expect output: [3, 0, 7]
+
+type QtyError = Bad(text: String)
+
+fn parse_qty(text: String) -> Int ! QtyError {
+    const n = Int(text) catch _ => fail QtyError.Bad(text: text)
+    n
+}
+
+fn main() {
+    const texts = ["3", "three", "7"]
+    print(texts.map(t => parse_qty(t) catch 0))
+}

@@ -1,0 +1,15 @@
+// Item: bytes.get
+// Category: misuse
+// About: get gives a UInt8?, so a default is needed before arithmetic.
+// Spec: 2.13, 2.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print((data.get(0) ?? 0) + 1)
+// expect compile error
+
+fn main() {
+    const data = Bytes([7])
+    print(data.get(0) + 1)             // error: type-mismatch
+}

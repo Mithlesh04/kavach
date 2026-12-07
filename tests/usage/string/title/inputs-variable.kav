@@ -1,0 +1,13 @@
+// Item: string.title
+// Category: inputs
+// About: title works on a variable holding a book's name.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: A Suitable Boy
+
+fn main() {
+    const book = "a suitable boy"
+    print(book.title())
+}

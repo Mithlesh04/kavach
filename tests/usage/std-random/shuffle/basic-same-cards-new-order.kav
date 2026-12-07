@@ -1,0 +1,19 @@
+// Item: std.random.shuffle
+// Category: basic
+// About: random.shuffle gives a copy with the same items, in some order, and leaves the list alone.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sort
+// expect output: true
+// expect output: ["ace", "king", "queen"]
+
+use std.random
+
+fn main() {
+    const cards = ["ace", "king", "queen"]
+    const dealt = random.shuffle(cards)
+    print(dealt.sort() == cards.sort())
+    print(cards)
+}

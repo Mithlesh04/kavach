@@ -1,0 +1,30 @@
+schema = 1
+item = "operator.arithmetic"
+category = "fails"
+about = "On {type}, `{a} {op} {b}` worked out while running panics."
+spec = "1.8, 2.1, 5.6"
+since = "1.0.0"
+source = "ai"
+template = """
+fn apply(left: {type}, right: {type}) -> {type} {
+    left {op} right
+}
+
+fn main() {
+    print(apply({a}, {b}))
+}
+"""
+expect_panic = "{msg}"
+columns = ["case", "type", "a", "op", "b", "msg"]
+rows = [
+  ["Int8-add-past-largest",   "Int8",              "127",                   "+", "1",  "integer overflow: 127 + 1 doesn't fit in Int8"],
+  ["Int32-add-past-largest",  "Int32",             "2147483647",            "+", "1",  "integer overflow: 2147483647 + 1 doesn't fit in Int32"],
+  ["Int8-mul-past-largest",   "Int8",              "64",                    "*", "2",  "integer overflow: 64 * 2 doesn't fit in Int8"],
+  ["UInt8-sub-below-zero",    "UInt8",             "0",                     "-", "1",  "integer overflow"],
+  ["Int-sub-below-smallest",  "Int",               "-9223372036854775808",  "-", "1",  "integer overflow"],
+  ["UInt12-add-past-largest", "UInt<bits: 12>",    "4095",                  "+", "1",  "integer overflow: 4095 + 1 doesn't fit in UInt<bits: 12>"],
+  ["range-add-past-end",      "Int<range: 1..=6>", "6",                     "+", "1",  "integer overflow: 6 + 1 doesn't fit in Int<range: 1..=6>"],
+  ["Int-div-by-zero",         "Int",               "10",                    "/", "0",  "division by zero"],
+  ["Int-rem-by-zero",         "Int",               "10",                    "%", "0",  ""],
+  ["Int-smallest-div-minus-one", "Int",            "-9223372036854775808",  "/", "-1", ""],
+]

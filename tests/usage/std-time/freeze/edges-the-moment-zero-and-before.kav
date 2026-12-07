@@ -1,0 +1,23 @@
+// Item: std.time.freeze
+// Category: edges
+// About: The clock can be frozen at the moment 0 and before it, and the monotonic clock starts at 0.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: clock
+// expect test pass
+
+use std.time
+
+test "frozen at 1970" {
+    time.freeze(0)
+    assert time.now().iso() == "1970-01-01T00:00:00"
+    assert time.monotonic_ms() == 0
+}
+
+test "frozen one millisecond before 1970" {
+    time.freeze(-1)
+    assert time.now().iso() == "1969-12-31T23:59:59.999"
+    assert time.today().iso() == "1969-12-31"
+}

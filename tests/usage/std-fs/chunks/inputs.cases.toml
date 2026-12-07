@@ -1,0 +1,36 @@
+schema = 1
+item = "std.fs.chunks"
+category = "inputs"
+about = "fs.chunks takes its piece size as {name}."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.write_text, bytes.len, for"
+needs = "files"
+template = """
+use std.fs
+
+fn piece_size() -> Int {
+    3
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-chunks-inputs"
+    const path = dir + "/data.bin"
+    try fs.create_dir(dir)
+    try fs.write_text(path, "1234567")
+    {setup}
+    for piece in try fs.chunks(path, {size}) {
+        print(piece.len())
+    }
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["3", "3", "1"]
+columns = ["name", "setup", "size"]
+rows = [
+  ["a literal",           "// the size is written out", "3"],
+  ["a variable",          "const size = 3",             "size"],
+  ["an expression",       "const half = 6",             "half / 2"],
+  ["a function's result", "// the size comes from a call", "piece_size()"],
+]

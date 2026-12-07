@@ -1,0 +1,20 @@
+// Item: std.math.remainder
+// Category: types
+// About: A generic function bound by Floating calls remainder on a Float and on a Float32.
+// Spec: 14.5, 2.9, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics, float.near
+// expect output: true true
+
+use std.math
+
+fn wrap<T: Floating>(angle: T) -> T {
+    math.remainder(angle, 360.0)
+}
+
+fn main() {
+    const back: Float32 = -190.0
+    print(wrap(370.0).near(10.0), wrap(back).near(170.0))
+}

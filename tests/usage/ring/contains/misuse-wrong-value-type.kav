@@ -1,0 +1,16 @@
+// Item: ring.contains
+// Category: misuse
+// About: contains takes the ring's item type: text asked of a ring of numbers is refused.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const recent = Ring<Int, max: 2>([1, 2])
+//     print(recent.contains(2))
+// expect compile error
+
+fn main() {
+    const recent = Ring<Int, max: 2>([1, 2])
+    print(recent.contains("2"))     // error: type-mismatch
+}

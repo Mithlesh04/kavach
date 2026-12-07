@@ -1,0 +1,17 @@
+// Item: std.time.freeze
+// Category: basic
+// About: In a test, time.freeze makes the clock read the moment given.
+// Spec: 14.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: clock
+// expect test pass
+
+use std.time
+
+test "the clock reads the frozen moment" {
+    time.freeze(1_767_225_600_000)
+    assert time.now_ms() == 1_767_225_600_000
+    assert time.now().iso() == "2026-01-01T00:00:00"
+}

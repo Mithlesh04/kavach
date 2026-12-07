@@ -1,0 +1,15 @@
+// Item: std.crypto.sha256
+// Category: types
+// About: crypto.sha256 gives a Bytes<len: 32>, so it fits where 32 bytes are asked for.
+// Spec: 14.19, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 32
+
+use std.crypto
+
+fn main() {
+    const digest: Bytes<len: 32> = crypto.sha256("order 7".bytes())
+    print(digest.len())
+}

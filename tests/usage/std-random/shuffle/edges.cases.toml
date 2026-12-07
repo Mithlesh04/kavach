@@ -1,0 +1,22 @@
+schema = 1
+item = "std.random.shuffle"
+category = "edges"
+about = "random.shuffle of {name} can only give {items} back."
+spec = "14.15"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.random
+
+fn main() {
+    const items: [Int] = {items}
+    print(random.shuffle(items))
+}
+"""
+expect_output = ["{items}"]
+columns = ["name", "items"]
+rows = [
+  ["no-items", "[]"],
+  ["one-item", "[7]"],
+  ["equal-items", "[3, 3, 3]"],
+]

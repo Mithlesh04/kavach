@@ -1,0 +1,17 @@
+// Item: std.system.ids
+// Category: basic
+// About: system.ids() reads what names this exact machine and needs System.critical.read; none of it is printed.
+// Spec: 14.25, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: machine
+// expect output: read
+
+use std.system
+
+fn main() uses System.critical.read {
+    const ids: Ids = system.ids()
+    const _macs: [String] = ids.macs
+    print("read")
+}

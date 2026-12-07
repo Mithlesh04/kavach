@@ -1,0 +1,25 @@
+schema = 1
+item = "std.grpc.failed"
+category = "edges"
+about = "grpc.failed keeps {how} as given."
+spec = "14.14"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.grpc
+
+fn main() {
+    match grpc.failed({code}, "{message}") {
+        GrpcReply.Failed(code, message) => print(String(code) + " [" + message + "]"),
+        _ => print("not failed"),
+    }
+}
+"""
+expect_output = ["{code} [{message}]"]
+columns = ["how", "code", "message"]
+rows = [
+  ["an-empty-message",     "2",  ""],
+  ["text-past-ascii",      "7",  "मना है"],
+  ["a-percent-sign",       "8",  "100% full"],
+  ["the-last-status-code", "16", "who are you"],
+]

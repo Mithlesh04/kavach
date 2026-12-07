@@ -1,0 +1,13 @@
+// Item: int.pow
+// Category: nest
+// About: 2.pow(bits) - 1 is the largest unsigned value of that many bits.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 255
+
+fn main() {
+    const bits = 8
+    print(2.pow(bits) - 1)
+}

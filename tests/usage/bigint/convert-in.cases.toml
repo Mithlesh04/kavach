@@ -1,0 +1,27 @@
+schema = 1
+item = "bigint"
+category = "convert"
+about = "BigInt of the {source} {value} is {shown}: whole numbers convert exactly, and a fraction is cut off."
+spec = "2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn widen(value: {source}) -> BigInt {
+    BigInt(value)
+}
+
+fn main() {
+    print(widen({value}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "source", "value", "shown"]
+rows = [
+  ["Int-smallest",        "Int",       "-9223372036854775808",        "-9223372036854775808"],
+  ["Int8-smallest",       "Int8",      "-128",                        "-128"],
+  ["Int-bits-128",        "Int<bits: 128>", "-(2 ** 127)",            "-170141183460469231731687303715884105728"],
+  ["Float-1e21",          "Float",     "1e21",                        "1000000000000000000000"],
+  ["Float-negative",      "Float",     "-2.7",                        "-2"],
+  ["Float32-2-to-24",     "Float32",   "16777216.0",                  "16777216"],
+  ["Decimal-with-fraction", "Decimal", "12345678901234567890123.9",   "12345678901234567890123"],
+]

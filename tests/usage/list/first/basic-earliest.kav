@@ -1,0 +1,13 @@
+// Item: list.first
+// Category: basic
+// About: first gives the first item as an optional.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 06:30
+
+fn main() {
+    const alarms = ["06:30", "07:00", "07:15"]
+    print(alarms.first() ?? "no alarm")
+}

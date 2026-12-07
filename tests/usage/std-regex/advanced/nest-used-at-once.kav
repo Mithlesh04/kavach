@@ -1,0 +1,15 @@
+// Item: std.regex.advanced
+// Category: nest
+// About: regex.advanced is called inside parentheses and used at once.
+// Spec: 14.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.regex.Regex.find
+// expect output: 7
+
+use std.regex
+
+fn main() ! Error {
+    print((try regex.advanced("\d+(?= lb)")).find("5 kg and 7 lb") ?? "")
+}

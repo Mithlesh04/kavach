@@ -1,0 +1,17 @@
+// Item: env.KAVACH_BACKEND
+// Category: basic
+// About: KAVACH_BACKEND=cranelift changes only which backend builds the program, not what it prints.
+// Spec: 10.5, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Env: KAVACH_BACKEND=cranelift
+// expect output: 135
+
+fn main() {
+    let total = 0
+    for i in 0..10 {
+        total += i * 3
+    }
+    print(total)
+}

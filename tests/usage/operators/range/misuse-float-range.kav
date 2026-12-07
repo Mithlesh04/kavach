@@ -1,0 +1,18 @@
+// Item: operator.range
+// Category: misuse
+// About: A range counts whole numbers only, so a range of Floats is refused.
+// Spec: 1.8, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     for step in 0..4 {
+//         print(Float(step) * 0.5)
+//     }
+// expect compile error
+
+fn main() {
+    for step in 0.0..2.0 {      // error: type-mismatch
+        print(step)
+    }
+}

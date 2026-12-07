@@ -1,0 +1,32 @@
+// Item: example
+// Category: places
+// About: Examples work on a method in a type's body and on a method added in an extend block.
+// Spec: 7.6, 2.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: extend, invariant
+// expect test pass
+
+type Box {
+    width: Int
+    height: Int
+
+    invariant width >= 0 and height >= 0
+    invariant width < 10_000 and height < 10_000
+
+    fn area(self) -> Int
+        example Box(width: 3, height: 4).area() == 12
+    {
+        self.width * self.height
+    }
+}
+
+extend Box {
+    fn is_square(self) -> Bool
+        example Box(width: 2, height: 2).is_square()
+        example not Box(width: 2, height: 3).is_square()
+    {
+        self.width == self.height
+    }
+}

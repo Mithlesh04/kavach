@@ -1,0 +1,20 @@
+// Item: int.compare
+// Category: inputs
+// About: compare takes function results on both sides.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn today() -> Int {
+    31
+}
+
+fn yesterday() -> Int {
+    30
+}
+
+fn main() {
+    print(today().compare(yesterday()) > 0)
+}

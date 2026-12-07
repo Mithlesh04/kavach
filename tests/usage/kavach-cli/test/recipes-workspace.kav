@@ -1,0 +1,41 @@
+// Item: kavach-cli.test
+// Category: recipes
+// About: kavach test at a workspace's root tests each member in the order members lists them, and passes when all pass.
+// Spec: 10.14, 11.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.workspace.members, example
+// Command: kavach test
+// File: kavach.toml
+//     [workspace]
+//     members = ["packages/prices", "packages/stock"]
+// File: packages/prices/kavach.toml
+//     [package]
+//     name = "prices"
+//     version = "0.1.0"
+// File: packages/prices/src/lib.kav
+//     pub fn with_tax(amount: Int) -> Int
+//         require amount >= 0
+//         require amount <= 1_000_000_000
+//         example with_tax(100) == 118
+//     {
+//         amount + amount * 18 / 100
+//     }
+// File: packages/stock/kavach.toml
+//     [package]
+//     name = "stock"
+//     version = "0.1.0"
+// File: packages/stock/src/lib.kav
+//     pub fn left(have: Int, sold: Int) -> Int
+//         require sold >= 0
+//         require sold <= have
+//         example left(10, 4) == 6
+//     {
+//         have - sold
+//     }
+// expect test pass
+
+fn main() {
+    print("workspace")
+}

@@ -1,0 +1,19 @@
+// Item: destructuring
+// Category: places
+// About: A let pattern inside a loop gives names that may change in that round.
+// Spec: 1.12, 1.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, let
+// expect output: 1..3
+// expect output: 4..10
+
+fn main() {
+    const spans = [(1, 2), (4, 6)]
+    for span in spans {
+        let (start, length) = span
+        length += start
+        print(`{start}..{length}`)
+    }
+}

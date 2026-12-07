@@ -1,0 +1,26 @@
+schema = 1
+item = "std.devices.open_serial"
+category = "edges"
+about = "With {name}, a baud of 0 fails with `Failed` before any port is opened, and the error holds the path as written."
+spec = "14.18, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "catch"
+template = """
+use std.devices
+
+fn main() uses Serial, Console {
+    const port = devices.open_serial({path}, 0) catch e => {
+        print(e)
+        return
+    }
+    port.close()
+}
+"""
+expect_output = ["Failed(path: {path}, reason: \"0 isn't a baud rate\")"]
+columns = ["name", "path"]
+rows = [
+  ["an-empty-path",       "\"\""],
+  ["a-unicode-path",      "\"पोर्ट-७\""],
+  ["a-path-with-spaces",  "\"usage no such port\""],
+]

@@ -1,0 +1,15 @@
+// Item: bytes.xxhash64
+// Category: misuse
+// About: xxhash64 gives a UInt64, which is not an Int.
+// Spec: 2.13, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const hash: UInt64 = Bytes([]).xxhash64()
+// expect compile error
+
+fn main() {
+    const hash: Int = Bytes([]).xxhash64()     // error: type-mismatch
+    print(hash)
+}

@@ -1,0 +1,15 @@
+// Item: std.term.italic
+// Category: chain
+// About: title on the result of term.italic capitalizes each word of the plain text.
+// Spec: 14.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.title
+// expect output: Second Draft
+
+use std.term
+
+fn main() {
+    print(term.italic("second draft").title())
+}

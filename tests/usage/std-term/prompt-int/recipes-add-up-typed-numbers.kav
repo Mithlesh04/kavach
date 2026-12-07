@@ -1,0 +1,25 @@
+// Item: std.term.prompt_int
+// Category: recipes
+// About: A script adds up the numbers typed until the input ends, asking again for each.
+// Spec: 14.13, 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, operator.default
+// Stdin:
+//     4
+//     5
+//     6
+// expect output: Number? Number? Number? Number? total 15
+
+use std.term
+
+fn main() {
+    let total = 0
+    let next = term.prompt_int("Number?")
+    while next != none {
+        total += next ?? 0
+        next = term.prompt_int("Number?")
+    }
+    print(`total {total}`)
+}

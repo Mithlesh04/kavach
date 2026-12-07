@@ -1,0 +1,22 @@
+// Item: std.time.days_in_month
+// Category: places
+// About: days_in_month can be used in a function's require, to keep a day inside its month.
+// Spec: 14.4, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require
+// expect output: 2028-02-29
+
+use std.time
+
+fn pay_day(year: Int, month: Int, day: Int) -> time.Date
+    require year >= 1 and year <= 9999 and month >= 1 and month <= 12
+    require day >= 1 and day <= time.days_in_month(year, month)
+{
+    time.Date(year: year, month: month, day: day)
+}
+
+fn main() {
+    print(pay_day(2028, 2, 29).iso())
+}

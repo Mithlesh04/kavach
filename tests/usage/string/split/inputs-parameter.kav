@@ -1,0 +1,18 @@
+// Item: string.split
+// Category: inputs
+// About: split takes its separator from a parameter, one or several characters long.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["a", "b", "c"]
+// expect output: ["a", "b"]
+
+fn fields(line: String, sep: String) -> [String] {
+    line.split(sep)
+}
+
+fn main() {
+    print(fields("a|b|c", "|"))
+    print(fields("a::b", "::"))
+}

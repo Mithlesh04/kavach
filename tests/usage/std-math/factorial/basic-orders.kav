@@ -1,0 +1,15 @@
+// Item: std.math.factorial
+// Category: basic
+// About: Six books can stand on a shelf in 6! = 720 orders.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 720
+
+use std.math
+
+fn main() {
+    const books = 6
+    print(math.factorial(books))
+}

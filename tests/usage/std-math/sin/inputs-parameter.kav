@@ -1,0 +1,19 @@
+// Item: std.math.sin
+// Category: inputs
+// About: sin takes an angle from a parameter: the height of a point on a wheel.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true true
+
+use std.math
+
+fn height(radius: Float, angle: Float) -> Float {
+    radius * math.sin(angle)
+}
+
+fn main() {
+    print(height(2.0, math.pi / 2.0).near(2.0), height(2.0, math.pi).near(0.0))
+}

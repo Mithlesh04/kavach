@@ -1,0 +1,25 @@
+schema = 1
+item = "list.unique"
+category = "edges"
+about = "unique of {what} gives {shown}."
+spec = "14.2, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    print(items.unique())
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "shown"]
+rows = [
+  ["empty",          "an empty list",            "[Int]",              "[]",                                "[]"],
+  ["one",            "a list of one",            "[Int]",              "[9]",                               "[9]"],
+  ["all-equal",      "equal items",              "[Int]",              "[5, 5, 5]",                         "[5]"],
+  ["unicode-text",   "Unicode text",             "[String]",           "[\"é\", \"e\", \"é\"]",             "[\"é\", \"e\"]"],
+  ["tuples",         "tuples",                   "[(Int, String)]",    "[(1, \"a\"), (1, \"a\"), (1, \"b\")]", "[(1, \"a\"), (1, \"b\")]"],
+  ["optionals",      "optionals",                "[Int?]",             "[none, 1, none]",                   "[none, 1]"],
+  ["bools",          "Bools",                    "[Bool]",             "[true, true, false]",               "[true, false]"],
+  ["uint8-limits",   "the limits of UInt8",      "[UInt8]",            "[255, 0, 255]",                     "[255, 0]"],
+]

@@ -1,0 +1,17 @@
+// Item: std.time.utc
+// Category: mix
+// About: The dates of two moments in UTC give the calendar days between them, with days_until.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Date.days_until
+// expect output: 1
+
+use std.time
+
+fn main() {
+    const late_evening = 1_767_225_599_000
+    const next_morning = 1_767_254_400_000
+    print(time.utc(late_evening).date.days_until(time.utc(next_morning).date))
+}

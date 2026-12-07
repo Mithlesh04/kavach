@@ -1,0 +1,16 @@
+// Item: std.text.find_ints
+// Category: nest
+// About: find_ints is counted inside a template.
+// Spec: 14.9, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len
+// expect output: 4 numbers
+
+use std.text
+
+fn main() {
+    const date = "2026-12-08 at 9"
+    print(`{text.find_ints(date).len()} numbers`)
+}

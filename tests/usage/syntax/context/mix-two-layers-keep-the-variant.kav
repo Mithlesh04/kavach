@@ -1,0 +1,34 @@
+// Item: context
+// Category: mix
+// About: Context added at two levels stacks, outer first, and a match still sees the original variant.
+// Spec: 5.7, 5.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, fail, catch, match
+// expect output: loading settings: reading app.toml: Missing
+// expect output: -1
+
+type SetupError = Missing
+
+fn read() -> Int ! SetupError {
+    fail SetupError.Missing
+}
+
+fn parse() -> Int ! SetupError {
+    try read() context "reading app.toml"
+}
+
+fn load() -> Int ! SetupError {
+    try parse() context "loading settings"
+}
+
+fn main() {
+    const port = load() catch e => {
+        print(e)
+        match e {
+            SetupError.Missing => -1,
+        }
+    }
+    print(port)
+}

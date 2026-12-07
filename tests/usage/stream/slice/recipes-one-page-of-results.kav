@@ -1,0 +1,20 @@
+// Item: stream.slice
+// Category: recipes
+// About: Show one page of products, two to a page, reading no further than that page.
+// Spec: 2.22, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: stream.to_list
+// Known-bug: not built (spec 2.22)
+// expect output: ["pad", "cup"]
+
+fn page(products: Stream<String>, number: Int) -> [String] {
+    const size = 2
+    const start = number * size
+    products[start:start + size].to_list()
+}
+
+fn main() {
+    print(page(["pen", "ink", "pad", "cup", "mat"], 1))
+}

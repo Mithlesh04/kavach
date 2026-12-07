@@ -1,0 +1,17 @@
+// Item: std.math.perm
+// Category: misuse
+// About: perm takes Ints; Floats are a compile error.
+// Spec: 14.5, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(math.perm(8, 3) ?? 0)
+// expect compile error
+
+use std.math
+
+fn main() {
+    const runners = 8.0
+    print(math.perm(runners, 3.0) ?? 0)       // error: type-mismatch
+}

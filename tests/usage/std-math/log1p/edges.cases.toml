@@ -1,0 +1,28 @@
+schema = 1
+item = "std.math.log1p"
+category = "edges"
+about = "log1p of the {type} {value}: {show} is {shown}."
+spec = "14.5, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn grow(value: {type}) {
+    const log = math.log1p(value)
+    print({show})
+}
+
+fn main() {
+    grow({value})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "show", "shown"]
+rows = [
+  ["zero",             "Float",    "0.0",     "log.near(0.0)",            "true"],
+  ["e-minus-one",      "Float",    "math.e - 1.0", "log.near(1.0)",       "true"],
+  ["minus-one",        "Float",    "-1.0",    "log",                      "-inf"],
+  ["below-minus-one",  "Float",    "-2.0",    "log.is_nan()",             "true"],
+  ["Float32-tiny",     "Float32",  "1e-20",   "log.near(1e-20)",          "true"],
+]

@@ -1,0 +1,15 @@
+// Item: set.add
+// Category: basic
+// About: add puts a value into a let set; a value it holds already changes nothing.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Set.of("new", "sale")
+
+fn main() {
+    let tags = Set.of("new")
+    tags.add("sale")
+    tags.add("new")
+    print(tags)
+}

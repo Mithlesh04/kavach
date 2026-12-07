@@ -1,0 +1,34 @@
+// Item: return
+// Category: recipes
+// About: Find the first invoice more than 30 days late, returning as soon as one is found.
+// Spec: 3.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, if, optional, operator.double-question
+// expect output: B7
+// expect output: none overdue
+
+type Invoice {
+    id: String
+    days_late: Int
+}
+
+fn first_overdue(invoices: [Invoice]) -> String? {
+    for invoice in invoices {
+        if invoice.days_late > 30 {
+            return invoice.id
+        }
+    }
+    none
+}
+
+fn main() {
+    const invoices = [
+        Invoice(id: "A1", days_late: 3),
+        Invoice(id: "B7", days_late: 45),
+        Invoice(id: "C2", days_late: 60),
+    ]
+    print(first_overdue(invoices) ?? "none overdue")
+    print(first_overdue([]) ?? "none overdue")
+}

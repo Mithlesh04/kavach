@@ -1,0 +1,14 @@
+// Item: string.len
+// Category: misuse
+// About: len is a method: len(text), as Python writes it, isn't Kavach.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print("chai".len())
+// expect compile error
+
+fn main() {
+    print(len("chai"))             // error: not-kavach
+}

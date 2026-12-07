@@ -1,0 +1,19 @@
+// Item: std.math.cbrt
+// Category: recipes
+// About: The side in metres of a cube-shaped tank that holds a number of litres.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.round
+// expect output: 2.0 1.5
+
+use std.math
+
+fn tank_side(litres: Float) -> Float {
+    math.round(math.cbrt(litres / 1000.0), 2)
+}
+
+fn main() {
+    print(tank_side(8000.0), tank_side(3375.0))
+}

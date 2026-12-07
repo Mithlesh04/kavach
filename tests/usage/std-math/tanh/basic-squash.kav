@@ -1,0 +1,16 @@
+// Item: std.math.tanh
+// Category: basic
+// About: tanh squashes a number into -1 to 1: tanh(0.5) is near sinh(0.5) / cosh(0.5).
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.sinh, std.math.cosh, float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    const signal = 0.5
+    print(math.tanh(signal).near(math.sinh(signal) / math.cosh(signal)))
+}

@@ -1,0 +1,15 @@
+// Item: std.term.prompt_int
+// Category: chain
+// About: The number term.prompt_int gives, or its default, feeds clamp.
+// Spec: 14.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.clamp
+// expect output: Volume? 100
+
+use std.term
+
+fn main() {
+    print((term.prompt_int("Volume?") ?? 140).clamp(0, 100))
+}

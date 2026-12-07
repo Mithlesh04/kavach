@@ -1,0 +1,16 @@
+// Item: std.log.trace_id
+// Category: basic
+// About: Inside a span, log.trace_id gives the trace's id, 32 hexadecimal digits.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 32
+
+use std.log
+
+fn main() {
+    log.span("request") {
+        print((log.trace_id() ?? "").len())
+    }
+}

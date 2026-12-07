@@ -1,0 +1,13 @@
+// Item: string.is_empty
+// Category: nest
+// About: is_empty is used inside a filter's lambda to drop empty text.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter
+// expect output: ["a", "b"]
+
+fn main() {
+    print(["a", "", "b"].filter(s => not s.is_empty()))
+}

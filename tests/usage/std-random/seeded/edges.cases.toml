@@ -1,0 +1,28 @@
+schema = 1
+item = "std.random.seeded"
+category = "edges"
+about = "The seed {seed}, {name}, gives numbers that repeat."
+spec = "14.15"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.random
+
+fn draws(seed: Int) -> [Int] {
+    random.seeded(seed) {
+        (0..4).map(i => random.int(0, 1_000_000))
+    }
+}
+
+fn main() {
+    print(draws({seed}) == draws({seed}))
+}
+"""
+expect_output = ["true"]
+columns = ["name", "seed"]
+rows = [
+  ["zero", "0"],
+  ["minus-one", "-1"],
+  ["the-largest-int", "9223372036854775807"],
+  ["the-smallest-int", "-9223372036854775808"],
+]

@@ -1,0 +1,16 @@
+// Item: std.random.Key.categorical
+// Category: inputs
+// About: The weights may be a variable, and the index is one whose weight is above 0.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.random
+
+fn main() {
+    const weights = [0.2, 0.0, 0.8]
+    const i = random.key(1).categorical(weights)
+    print(i == 0 or i == 2)
+}

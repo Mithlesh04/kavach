@@ -1,0 +1,23 @@
+schema = 1
+item = "std.time.Date.weekday"
+category = "edges"
+about = "{iso} fell on a {weekday}: {name}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.time
+
+fn main() {
+    print(time.Date(year: {year}, month: {month}, day: {day}).weekday())
+}
+"""
+expect_output = ["{weekday}"]
+columns = ["name", "year", "month", "day", "iso", "weekday"]
+rows = [
+  ["the-first-day-of-year-one", "1", "1", "1", "0001-01-01", "Monday"],
+  ["the-first-day-of-2000", "2000", "1", "1", "2000-01-01", "Saturday"],
+  ["a-leap-day", "2024", "2", "29", "2024-02-29", "Thursday"],
+  ["the-last-day-of-9999", "9999", "12", "31", "9999-12-31", "Friday"],
+  ["the-day-before-1970", "1969", "12", "31", "1969-12-31", "Wednesday"],
+]

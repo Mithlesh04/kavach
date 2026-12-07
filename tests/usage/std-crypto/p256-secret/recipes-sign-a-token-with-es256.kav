@@ -1,0 +1,28 @@
+// Item: std.crypto.p256_secret
+// Category: recipes
+// About: A service makes a P-256 key to sign the header and payload of its tokens with ES256, and checks them with the public key.
+// Spec: 14.19, 14.20
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.p256_public, std.crypto.p256_sign, std.crypto.p256_verify, std.base64.encode
+// expect output: true false
+
+use std.base64
+use std.crypto
+
+fn part(json: String) -> String {
+    base64.encode(json.bytes(), url: true, pad: false)
+}
+
+fn main() ! CryptoError {
+    const key = crypto.p256_secret()
+    const public = try crypto.p256_public(key)
+    const header = part(`\{"alg":"ES256"}`)
+    const asha = part(`\{"sub":"asha"}`)
+    const admin = part(`\{"sub":"admin"}`)
+    const signed = `{header}.{asha}`
+    const forged = `{header}.{admin}`
+    const signature = try crypto.p256_sign(key, signed.bytes())
+    print(`{crypto.p256_verify(public, signed.bytes(), signature)} {crypto.p256_verify(public, forged.bytes(), signature)}`)
+}

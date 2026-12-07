@@ -1,0 +1,17 @@
+// Item: std.math.log1p
+// Category: places
+// About: log1p is called in the lambda of sum, adding daily returns as logarithms.
+// Spec: 14.5, 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda, list.sum, std.math.expm1, float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    const daily = [0.01, -0.02, 0.015]
+    const total = math.expm1(daily.sum(r => math.log1p(r)))
+    print(total.near(1.01 * 0.98 * 1.015 - 1.0))
+}

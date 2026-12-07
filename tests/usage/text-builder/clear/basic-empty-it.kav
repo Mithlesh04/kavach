@@ -1,0 +1,15 @@
+// Item: text-builder.clear
+// Category: basic
+// About: clear empties a builder.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: text-builder.is_empty, text-builder.len
+// expect output: true 0
+
+fn main() {
+    let b = TextBuilder("draft")
+    b.clear()
+    print(b.is_empty(), b.len())
+}

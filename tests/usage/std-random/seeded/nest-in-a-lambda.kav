@@ -1,0 +1,23 @@
+// Item: std.random.seeded
+// Category: nest
+// About: A seeded block runs inside a lambda, one seed for each level of a game.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: true
+// expect output: 3
+
+use std.random
+
+fn levels() -> [[Int]] {
+    (1..=3).map(level => random.seeded(level) {
+        [random.int(0, 100), random.int(0, 100)]
+    })
+}
+
+fn main() {
+    print(levels() == levels())
+    print(levels().len())
+}

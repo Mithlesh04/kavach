@@ -1,0 +1,18 @@
+// Item: float.fract
+// Category: recipes
+// About: Hours given as a float are shown as whole hours and minutes.
+// Spec: 14.2, 2.1, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3h 15m
+
+fn clock(hours: Float) -> String {
+    const whole = Int(hours)
+    const minutes = Int(hours.fract() * 60.0)
+    `{whole}h {minutes}m`
+}
+
+fn main() {
+    print(clock(3.25))
+}

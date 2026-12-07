@@ -1,0 +1,22 @@
+// Item: std.random.seeded
+// Category: misuse
+// About: A seeded block still needs Random, so a pub function using one lists it.
+// Spec: 14.15, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn world(seed: Int) -> Int uses Random {
+//         random.seeded(seed) { random.int(0, 100) }
+//     }
+// expect compile error
+
+use std.random
+
+pub fn world(seed: Int) -> Int {
+    random.seeded(seed) { random.int(0, 100) }     // error: capability
+}
+
+fn main() {
+    print(world(7) == world(7))
+}

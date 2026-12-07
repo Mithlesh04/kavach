@@ -1,0 +1,29 @@
+// Item: std.json.decode_value
+// Category: recipes
+// About: Read the users from a reply that wraps them in a status and a data field, and give none back when the status is not ok.
+// Spec: 2.12, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse, json.index, json.text, catch
+// expect output: [User(id: 1, name: "Asha"), User(id: 2, name: "Ravi")]
+// expect output: []
+
+use std.json
+
+type User {
+    id: Int
+    name: String
+}
+
+fn users(reply: Json) -> [User] {
+    if (reply["status"].text() ?? "") != "ok" {
+        return []
+    }
+    json.decode_value<[User]>(reply["data"]) catch _ => []
+}
+
+fn main() ! JsonError {
+    print(users(try json.parse(`\{"status": "ok", "data": [\{"id": 1, "name": "Asha"}, \{"id": 2, "name": "Ravi"}]}`)))
+    print(users(try json.parse(`\{"status": "error", "message": "try later"}`)))
+}

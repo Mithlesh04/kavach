@@ -1,0 +1,26 @@
+schema = 1
+item = "{func}"
+category = "forms"
+about = "{func} takes its arguments by the names 14.5 gives them: {call} is {shown}."
+spec = "14.5, 3.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn main() {
+    print({call})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "func", "call", "shown"]
+rows = [
+  ["atan2",     "std.math.atan2",     "math.atan2(y: 1.0, x: 0.0).near(math.pi / 2.0)",  "true"],
+  ["clamp",     "std.math.clamp",     "math.clamp(15, lo: 0, hi: 10)",                    "10"],
+  ["comb",      "std.math.comb",      "math.comb(n: 5, k: 2) ?? 0",                       "10"],
+  ["copysign",  "std.math.copysign",  "math.copysign(x: 3.0, y: -0.0)",                   "-3.0"],
+  ["fma",       "std.math.fma",       "math.fma(a: 0.1, b: 10.0, c: -1.0)",               "5.551115123125783e-17"],
+  ["gcd",       "std.math.gcd",       "math.gcd(a: 48, b: 36)",                           "12"],
+  ["hypot",     "std.math.hypot",     "math.hypot(x: 6.0, y: 8.0).near(10.0)",            "true"],
+  ["lcm",       "std.math.lcm",       "math.lcm(a: 6, b: 8) ?? 0",                        "24"],
+]

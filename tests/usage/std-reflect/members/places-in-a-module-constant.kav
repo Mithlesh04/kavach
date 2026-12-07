@@ -1,0 +1,19 @@
+// Item: std.reflect.members
+// Category: places
+// About: A module constant may hold what members gives, as it is known while compiling.
+// Spec: 14.32, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["id", "total"]
+
+type Order {
+    id: Int
+    total: Float
+}
+
+const order_columns = Order.members().map(m => m.name)
+
+fn main() {
+    print(order_columns)
+}

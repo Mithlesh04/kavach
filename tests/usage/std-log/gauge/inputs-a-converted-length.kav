@@ -1,0 +1,16 @@
+// Item: std.log.gauge
+// Category: inputs
+// About: A whole number, such as a list's length, is converted to a Float for gauge, and attributes may be given.
+// Spec: 14.12, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3 waiting
+
+use std.log
+
+fn main() {
+    const waiting = ["a", "b", "c"]
+    log.gauge("queue_length", Float(waiting.len()), attributes: {"queue": "email"})
+    print(`{waiting.len()} waiting`)
+}

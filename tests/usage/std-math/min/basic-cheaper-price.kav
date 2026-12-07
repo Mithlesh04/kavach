@@ -1,0 +1,16 @@
+// Item: std.math.min
+// Category: basic
+// About: math.min gives the cheaper of two prices.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 18.5
+
+use std.math
+
+fn main() {
+    const shop = 21.0
+    const market = 18.5
+    print(math.min(shop, market))
+}

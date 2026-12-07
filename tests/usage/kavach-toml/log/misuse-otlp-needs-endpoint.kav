@@ -1,0 +1,27 @@
+// Item: kavach-toml.log.otlp.endpoint
+// Category: misuse
+// About: endpoint is required in [log.otlp], so the section without it is an error.
+// Spec: 14.12, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [log.otlp]  # error: check
+//     service = "shop"
+// Fix: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [log.otlp]
+//     endpoint = "http://localhost:4318"
+//     service = "shop"
+// expect compile error
+
+fn main() {
+    print("never runs")
+}

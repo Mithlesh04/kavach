@@ -1,0 +1,21 @@
+// Item: std.json.decode_texts
+// Category: chain
+// About: The record read from texts is written back as texts with encode_texts, giving the same cells.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.encode_texts
+// expect output: ["tea", "2", "1.5"]
+
+use std.json
+
+type Sale {
+    item: String
+    qty: Int
+    price: Float
+}
+
+fn main() ! JsonError {
+    print(json.encode_texts(try json.decode_texts<Sale>(["item", "qty", "price"], ["tea", "2", "1.5"])))
+}

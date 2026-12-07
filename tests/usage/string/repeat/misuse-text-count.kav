@@ -1,0 +1,14 @@
+// Item: string.repeat
+// Category: misuse
+// About: repeat takes an Int count, not text.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print("ab".repeat(3))
+// expect compile error
+
+fn main() {
+    print("ab".repeat("3"))            // error: type-mismatch
+}

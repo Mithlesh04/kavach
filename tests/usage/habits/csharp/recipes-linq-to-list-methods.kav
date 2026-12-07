@@ -1,0 +1,24 @@
+// Item: habits.csharp
+// Category: recipes
+// About: C#'s LINQ `sales.Where(s => s.Region == "north").Sum(s => s.Amount)` in Kavach: `filter` and `sum`, with the `.field` shorthand.
+// Spec: 3.3, 14.2, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, list.sum, lambda
+// expect output: north: 170
+
+type Sale {
+    region: String
+    amount: Int
+}
+
+fn main() {
+    const sales = [
+        Sale(region: "north", amount: 120),
+        Sale(region: "south", amount: 80),
+        Sale(region: "north", amount: 50)
+    ]
+    const north = sales.filter(.region == "north").sum(.amount)
+    print(`north: {north}`)
+}

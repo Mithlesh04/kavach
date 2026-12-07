@@ -1,0 +1,21 @@
+// Item: float.is_infinite
+// Category: recipes
+// About: The nearest store is found from infinity down; still infinite means there was none.
+// Spec: 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, float.min, infinity
+// expect output: 2.25 none found
+
+fn nearest(distances: [Float]) -> String {
+    let best = infinity
+    for d in distances {
+        best = best.min(d)
+    }
+    if best.is_infinite() { "none found" } else { String(best) }
+}
+
+fn main() {
+    print(nearest([4.5, 2.25]), nearest([]))
+}

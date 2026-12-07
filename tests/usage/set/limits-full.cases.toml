@@ -1,0 +1,22 @@
+schema = 1
+item = "set"
+category = "limits"
+about = "Adding the new value {value} to a full `{type}` panics."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    let seen: {type} = {start}
+    seen.add({value})
+    print(seen)
+}}
+'''
+expect_panic = ""
+columns = ["id", "type", "start", "value"]
+rows = [
+  ["int-max-1",           "Set<Int, max: 1>",     "Set.of(1)",           "2"],
+  ["inferred-type-max-1", "Set<max: 1>",          'Set.of("tea")',       '"milk"'],
+  ["float-max-2",         "Set<Float, max: 2>",   "Set.of(0.0, 1.5)",    "2.5"],
+  ["max-0",               "Set<Int, max: 0>",     "Set.of()",            "7"],
+]

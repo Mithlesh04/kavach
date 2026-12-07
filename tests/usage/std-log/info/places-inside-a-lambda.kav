@@ -1,0 +1,21 @@
+// Item: std.log.info
+// Category: places
+// About: log.info works inside a lambda, here one that for_each calls for every refund.
+// Spec: 14.12, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.for_each
+// expect output: INFO Refunded(order_id: 4)
+// expect output: INFO Refunded(order_id: 9)
+
+use std.log
+
+type Refunded: LogEvent {
+    order_id: Int
+}
+
+fn main() {
+    const refunds = [4, 9]
+    refunds.for_each(id => log.info(Refunded(order_id: id)))
+}

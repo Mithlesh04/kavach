@@ -1,0 +1,18 @@
+// Item: std.image.png
+// Category: basic
+// About: `image.png` gives a picture as the bytes of a PNG file, which `decode` reads back at the same size.
+// Spec: 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.image.decode, std.image.new
+// expect output: 3 x 1
+
+use std.image
+
+fn main() ! ImageError {
+    const bar = image.new(3, 1, [255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255])
+    const file: Bytes = image.png(bar)
+    const back = try image.decode(file)
+    print(`{back.width} x {back.height}`)
+}

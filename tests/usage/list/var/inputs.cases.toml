@@ -1,0 +1,22 @@
+schema = 1
+item = "list.var"
+category = "inputs"
+about = "var given {what} gives {shown}."
+spec = "14.2, 3.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const readings = [2, 4, 6]
+    print(readings.var({args}) ?? -1.0)
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "args", "shown"]
+rows = [
+  ["default",        "only the lambda",                     "r => r",                       "4.0"],
+  ["population",     "`correction: 0`",                     "r => r, correction: 0",        "2.6666666666666665"],
+  ["correction-two", "`correction: 2`",                     "r => r, correction: 2",        "8.0"],
+  ["scaled",         "a lambda that multiplies",            "r => r * 10",                  "400.0"],
+  ["to-float",       "a lambda giving a Float",             "r => Float(r) / 2.0",          "1.0"],
+]

@@ -1,0 +1,18 @@
+// Item: debug
+// Category: places
+// About: debug works inside a lambda's block, once for each item, without changing the lambda's result.
+// Spec: 1.10, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda, list.map, list.sum
+// expect output: 1100
+
+fn main() {
+    const prices = [200, 300]
+    const with_tax = prices.map(p => {
+        debug(p)
+        p + p / 10
+    })
+    print(with_tax.sum())
+}

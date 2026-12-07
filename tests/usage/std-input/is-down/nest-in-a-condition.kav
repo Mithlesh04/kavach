@@ -1,0 +1,22 @@
+// Item: std.input.is_down
+// Category: nest
+// About: Two `is_down` calls join in one condition: the bumpers held together.
+// Spec: 14.26
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.input.Pad, with
+// expect output: false
+// expect output: true
+
+use std.input
+
+fn both_bumpers(pad: Pad) -> Bool {
+    pad.is_down("LeftBumper") and pad.is_down("RightBumper")
+}
+
+fn main() {
+    const pad = Pad(id: 0, name: "Test pad", buttons: ["LeftBumper"], left: (x: 0.0, y: 0.0), right: (x: 0.0, y: 0.0), left_trigger: 0.0, right_trigger: 0.0)
+    print(both_bumpers(pad))
+    print(both_bumpers(pad with { buttons: ["LeftBumper", "RightBumper"] }))
+}

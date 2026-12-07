@@ -1,0 +1,21 @@
+// Item: std.fs.set_read_only
+// Category: misuse
+// About: Changing whether a file may be written needs Fs.write, not Fs.read.
+// Spec: 14.3, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn freeze(path: String) ! FsError uses Fs.write {
+//         try fs.set_read_only(path, true)
+//     }
+// expect compile error
+
+use std.fs
+
+pub fn freeze(path: String) ! FsError uses Fs.read {
+    try fs.set_read_only(path, true)        // error: capability
+}
+
+fn main() {
+}

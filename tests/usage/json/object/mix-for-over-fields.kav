@@ -1,0 +1,17 @@
+// Item: json.object
+// Category: mix
+// About: A for loop takes each key and value of the fields object() gives, in order.
+// Spec: 2.12, 4.4, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, destructuring
+// expect output: id 7
+// expect output: name "Asha"
+
+fn main() {
+    const user: Json = {"id": 7, "name": "Asha"}
+    for (key, value) in user.object() ?? {:} {
+        print(key, value)
+    }
+}

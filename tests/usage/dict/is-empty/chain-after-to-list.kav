@@ -1,0 +1,14 @@
+// Item: dict.is_empty
+// Category: chain
+// About: The pairs of to_list are filtered, and is_empty says whether any are left.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.to_list, list.filter, list.is_empty
+// expect output: false
+
+fn main() {
+    const stock = {"tea": 0, "milk": 3}
+    print(stock.to_list().filter(p => p.1 > 0).is_empty())
+}

@@ -1,0 +1,59 @@
+schema = 1
+item = "kavach-toml.run"
+category = "mix"
+about = "[run] with cores {cores}, threads {threads}, gpu {gpu} and watch_nan {nan} gives the same results at every core count."
+spec = "4.9, 5.9, 15.2, 15.6, 10.11"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+uses = "on, gpu fn, list.map"
+check = ["same-every-core-count"]
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[run]\n{cores.line}\n{threads.line}\n{gpu.line}\n{nan.line}\n" }
+template = """
+gpu fn double(x: Float32) -> Float32 {
+    x * 2.0
+}
+
+fn main() {
+    let squares = [0, 0, 0, 0]
+    on cores for i in 0..4 {
+        squares[i] = i * i
+    }
+    let cubes = [0, 0, 0, 0]
+    on threads(3) for i in 0..4 {
+        cubes[i] = i * i * i
+    }
+    const lengths: [Float32] = [1.0, 2.5]
+    print(squares)
+    print(cubes)
+    print(lengths.map(double))
+    print(1.5 * 2.0)
+}
+"""
+expect_output = ["[0, 1, 4, 9]", "[0, 1, 8, 27]", "[2.0, 5.0]", "3.0"]
+
+[axes]
+cores = [
+  { name = "left-out", line = "" },
+  { name = "1",        line = "cores = 1" },
+  { name = "2",        line = "cores = 2" },
+  { name = "512",      line = "cores = 512" },
+]
+threads = [
+  { name = "left-out", line = "" },
+  { name = "1",        line = "threads = 1" },
+  { name = "256",      line = "threads = 256" },
+]
+gpu = [
+  { name = "left-out", line = "" },
+  { name = "cpu",      line = "gpu = \"cpu\"" },
+  { name = "Off",      line = "gpu = \"Off\"" },
+]
+nan = [
+  { name = "left-out", line = "" },
+  { name = "true",     line = "watch_nan = true" },
+  { name = "false",    line = "watch_nan = false" },
+]
+
+[run]
+cores = [1, 2, "all"]

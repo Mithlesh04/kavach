@@ -1,0 +1,14 @@
+// Item: bytes.push_svarint
+// Category: basic
+// About: push_svarint adds a number in signed LEB128: -1 is the one byte 7f.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Bytes(7f)
+
+fn main() {
+    let out = Bytes([])
+    out.push_svarint(-1)
+    print(out)
+}

@@ -1,0 +1,25 @@
+schema = 1
+item = "optional"
+category = "ops"
+about = "On optionals, {code} is {result}."
+spec = "2.7, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn compare(present: Int?, missing: Int?) {
+    print({code})
+}
+
+fn main() {
+    compare(5, none)
+}
+'''
+expect_output = ["{result}"]
+columns = ["name", "code", "result"]
+rows = [
+  ["value-is-none",        "present == none or missing == present",    "false"],
+  ["none-is-none",         "missing == none and present != none",      "true"],
+  ["two-nones",            "missing == missing and present == present", "true"],
+  ["value-and-none",       "present == missing",                        "false"],
+  ["not-equal",            "present != missing",                        "true"],
+]

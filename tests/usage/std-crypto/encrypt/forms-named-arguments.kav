@@ -1,0 +1,17 @@
+// Item: std.crypto.encrypt
+// Category: forms
+// About: The key and the data may be passed by their names, key and data.
+// Spec: 14.19, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.aes_key, std.crypto.decrypt
+// expect output: true
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.aes_key()
+    const sealed = try crypto.encrypt(key: key, data: "card 4242".bytes())
+    print(try crypto.decrypt(key, sealed) == "card 4242".bytes())
+}

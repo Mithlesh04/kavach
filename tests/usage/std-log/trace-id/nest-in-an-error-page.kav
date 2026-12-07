@@ -1,0 +1,16 @@
+// Item: std.log.trace_id
+// Category: nest
+// About: The trace id of a continued trace goes into an error message inside interpolation.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Something went wrong. Quote 4bf92f3577b34da6a3ce929d0e0e4736 to support.
+
+use std.log
+
+fn main() {
+    log.span("GET", from: "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01") {
+        print(`Something went wrong. Quote {log.trace_id() ?? "?"} to support.`)
+    }
+}

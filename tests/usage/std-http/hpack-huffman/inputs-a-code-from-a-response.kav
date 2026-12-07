@@ -1,0 +1,15 @@
+// Item: std.http.hpack.huffman
+// Category: inputs
+// About: hpack.huffman decodes the Huffman-coded value no-cache from RFC 7541 C.4.2.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: no-cache
+
+use std.http.hpack
+
+fn main() ! HpackError {
+    const coded = Bytes([168, 235, 16, 100, 156, 191])
+    print((try hpack.huffman(coded)).text() ?? "?")
+}

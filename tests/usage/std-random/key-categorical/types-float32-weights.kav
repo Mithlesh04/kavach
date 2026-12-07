@@ -1,0 +1,15 @@
+// Item: std.random.Key.categorical
+// Category: types
+// About: categorical takes weights of any Floating type, so Float32 weights work as Float ones do.
+// Spec: 14.15, 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2
+
+use std.random
+
+fn main() {
+    const narrow: [Float32] = [Float32(0.0), Float32(0.0), Float32(3.5)]
+    print(random.key(1).categorical(narrow))
+}

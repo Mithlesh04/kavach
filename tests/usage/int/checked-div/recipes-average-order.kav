@@ -1,0 +1,23 @@
+// Item: int.checked_div
+// Category: recipes
+// About: Show the average order value, or a note when there are no orders yet.
+// Spec: 5.6, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// expect output: 250 per order
+// expect output: no orders yet
+
+fn average(total: Int, orders: Int) -> String {
+    if let each = total.checked_div(orders) {
+        `{each} per order`
+    } else {
+        "no orders yet"
+    }
+}
+
+fn main() {
+    print(average(1000, 4))
+    print(average(0, 0))
+}

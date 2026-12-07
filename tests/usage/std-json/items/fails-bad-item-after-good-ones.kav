@@ -1,0 +1,32 @@
+// Item: std.json.items
+// Category: fails
+// About: An item that isn't the type fails the read at that item, after the items before it were worked on.
+// Spec: 2.12, 2.22, 5.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.12)
+// Uses: for, match, string.bytes
+// expect output: 1
+// expect output: invalid
+
+use std.json
+
+type Order {
+    id: Int
+}
+
+fn print_ids(chunks: [Bytes]) ! JsonError {
+    for o in try json.items<Order>(chunks) {
+        print(o.id)
+    }
+}
+
+fn main() {
+    const chunks = [`[\{"id": 1}, \{"id": "two"}, \{"id": 3}]`.bytes()]
+    match print_ids(chunks) {
+        ok(_) => print("all read"),
+        err(JsonError.Invalid(_)) => print("invalid"),
+        err(e) => print(e),
+    }
+}

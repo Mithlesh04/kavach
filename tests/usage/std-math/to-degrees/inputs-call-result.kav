@@ -1,0 +1,15 @@
+// Item: std.math.to_degrees
+// Category: inputs
+// About: to_degrees takes the result of a call: the heading of a point from atan2.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.atan2, float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(math.to_degrees(math.atan2(1.0, 1.0)).near(45.0))
+}

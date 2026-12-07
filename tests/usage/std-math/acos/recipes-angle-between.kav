@@ -1,0 +1,20 @@
+// Item: std.math.acos
+// Category: recipes
+// About: The angle between two arrows, in whole degrees, from their dot product and lengths.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.hypot, std.math.to_degrees, std.math.round
+// expect output: 45.0 90.0
+
+use std.math
+
+fn angle_between(ax: Float, ay: Float, bx: Float, by: Float) -> Float {
+    const cosine = (ax * bx + ay * by) / (math.hypot(ax, ay) * math.hypot(bx, by))
+    math.round(math.to_degrees(math.acos(cosine)))
+}
+
+fn main() {
+    print(angle_between(1.0, 0.0, 1.0, 1.0), angle_between(1.0, 0.0, 0.0, 2.0))
+}

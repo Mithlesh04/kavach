@@ -1,0 +1,24 @@
+// Item: char.is_upper
+// Category: recipes
+// About: Turn a camelCase name into words for a label.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, string.lower
+// expect output: total paid amount
+
+fn words_of(name: String) -> String {
+    let label = ""
+    for c in name.chars() {
+        if c.is_upper() {
+            label += " "
+        }
+        label += `{c}`.lower()
+    }
+    label
+}
+
+fn main() {
+    print(words_of("totalPaidAmount"))
+}

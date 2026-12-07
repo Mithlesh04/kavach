@@ -1,0 +1,23 @@
+// Item: int.checked_sub
+// Category: recipes
+// About: Tell how many days are left before a deadline, or that it has passed.
+// Spec: 5.6, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// expect output: 20 days left
+// expect output: overdue
+
+fn days_left(today: UInt16, deadline: UInt16) -> String {
+    if let days = deadline.checked_sub(today) {
+        `{days} days left`
+    } else {
+        "overdue"
+    }
+}
+
+fn main() {
+    print(days_left(100, 120))
+    print(days_left(130, 120))
+}

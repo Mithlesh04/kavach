@@ -1,0 +1,16 @@
+// Item: tuple-assignment
+// Category: forms
+// About: The right side may be a const that holds a tuple, not only a tuple written out.
+// Spec: 1.14, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 640 480
+
+fn main() {
+    let width = 0
+    let height = 0
+    const screen = (640, 480)
+    (width, height) = screen
+    print(width, height)
+}

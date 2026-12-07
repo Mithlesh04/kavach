@@ -1,0 +1,21 @@
+// Item: std.fs.create_dir
+// Category: recipes
+// About: Uploads are sorted into a folder per year and month, made with their parents in one call each.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.list, for
+// Needs: files
+// expect output: ["01", "02", "03"]
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-create-dir-recipes"
+    for month in ["03", "01", "02"] {
+        try fs.create_dir(`{dir}/uploads/2026/{month}`)
+    }
+    print(try fs.list(`{dir}/uploads/2026`))
+    try fs.remove_all(dir)
+}

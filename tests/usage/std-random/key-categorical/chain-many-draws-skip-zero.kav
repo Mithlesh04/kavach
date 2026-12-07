@@ -1,0 +1,16 @@
+// Item: std.random.Key.categorical
+// Category: chain
+// About: A hundred draws, one per folded key, never give the index whose weight is 0.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.Key.fold, list.all
+// expect output: true
+
+use std.random
+
+fn main() {
+    const k = random.key(13)
+    print((0..100).map(i => k.fold(i).categorical([0.3, 0.0, 0.7])).all(j => j != 1))
+}

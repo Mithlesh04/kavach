@@ -1,0 +1,13 @@
+// Item: int.pow
+// Category: chain
+// About: pow of a pow: (3 squared) squared.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 81
+
+fn main() {
+    const base = 3
+    print(base.pow(2).pow(2))
+}

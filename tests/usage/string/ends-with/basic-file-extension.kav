@@ -1,0 +1,12 @@
+// Item: string.ends_with
+// Category: basic
+// About: ends_with tells whether text ends with a part.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    print("report.pdf".ends_with(".pdf"))
+}

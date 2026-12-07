@@ -1,0 +1,14 @@
+// Item: bytes.is_empty
+// Category: misuse
+// About: is_empty takes no argument.
+// Spec: 2.13, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(Bytes([]).is_empty())
+// expect compile error
+
+fn main() {
+    print(Bytes([]).is_empty(0))       // error: arguments
+}

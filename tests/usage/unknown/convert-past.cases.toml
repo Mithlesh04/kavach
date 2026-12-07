@@ -1,0 +1,26 @@
+schema = 1
+item = "unknown"
+category = "convert"
+about = "An Unknown never comes back out on its own: {name} is refused."
+spec = "2.23, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+interface Describe {
+    fn describe(self) -> String
+}
+
+fn main() {
+    const u: Unknown = 5
+    {code}      // error: type-mismatch
+}
+'''
+expect_compile_error = true
+columns = ["name", "code"]
+rows = [
+  ["into-text",        "const s: String = u"],
+  ["into-json",        "const j: Json = u"],
+  ["into-an-interface", "const d: Describe = u"],
+  ["into-an-optional", "const n: Int? = u"],
+  ["a-list-of-unknowns-into-ints", "const xs: [Int] = [u]"],
+]

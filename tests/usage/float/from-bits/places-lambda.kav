@@ -1,0 +1,14 @@
+// Item: float.from_bits
+// Category: places
+// About: Float.from_bits is called inside a lambda given to map.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [0.0, 1.0]
+
+fn main() {
+    const saved: [UInt64] = [0, 4607182418800017408]
+    print(saved.map(b => Float.from_bits(b)))
+}

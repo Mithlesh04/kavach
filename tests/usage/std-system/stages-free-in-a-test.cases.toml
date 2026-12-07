@@ -1,0 +1,24 @@
+schema = 1
+item = "{func}"
+category = "stages"
+about = "{func} is one of the basics free to read, so a test block given no capability may call it: kavach check accepts it and the test passes."
+spec = "14.25, 11.8, 8.1"
+since = "1.0.0"
+source = "ai"
+stages = "check, test"
+needs = "machine"
+uses = "test"
+template = '''
+use std.system
+
+test "{func} needs nothing in a test" {
+    const _fact = {call}
+}
+'''
+expect_test = "pass"
+columns = ["func", "call"]
+rows = [
+  ["std.system.os",    'system.os()'],
+  ["std.system.arch",  'system.arch()'],
+  ["std.system.cores", 'system.cores()'],
+]

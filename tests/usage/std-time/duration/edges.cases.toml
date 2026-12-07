@@ -1,0 +1,25 @@
+schema = 1
+item = "std.time.Duration"
+category = "edges"
+about = "A duration {name} has {ms} ms."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.time
+
+fn main() {
+    print(({code}).ms)
+}
+"""
+expect_output = ["{ms}"]
+columns = ["name", "code", "ms"]
+rows = [
+  ["of-zero-ms", "0.ms", "0"],
+  ["of-zero-days", "0.days", "0"],
+  ["of-one-ms", "1.ms", "1"],
+  ["of-one-day", "1.days", "86400000"],
+  ["below-zero-after-subtracting", "1.seconds - 2.seconds", "-1000"],
+  ["scaled-by-zero", "5.minutes * 0", "0"],
+  ["scaled-by-a-negative-number", "2.seconds * -3", "-6000"],
+]

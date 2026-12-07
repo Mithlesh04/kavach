@@ -1,0 +1,33 @@
+schema = 1
+item = "list.map"
+category = "edges"
+about = "A GPU `map` of {fill.name} list of `{elem.type}` through a `gpu fn` that gives each item back gives the same list."
+spec = "15.2, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "gpu fn"
+needs = "gpu"
+strength = "full"
+template = """
+gpu fn same(x: {elem.type}) -> {elem.type} {{
+    x
+}}
+
+fn main() {{
+    const xs: [{elem.type}] = {fill.code}
+    print(xs.map(same))
+}}
+"""
+expect_output = ["{fill.code}"]
+
+[axes]
+elem = [
+  { name = "Int32",   type = "Int32",   low = "-2147483648", high = "2147483647" },
+  { name = "UInt32",  type = "UInt32",  low = "0",           high = "4294967295" },
+  { name = "Float32", type = "Float32", low = "-0.5",        high = "2.5" },
+]
+fill = [
+  { name = "an empty", code = "[]" },
+  { name = "a one-item", code = "[{elem.low}]" },
+  { name = "a two-item", code = "[{elem.low}, {elem.high}]" },
+]

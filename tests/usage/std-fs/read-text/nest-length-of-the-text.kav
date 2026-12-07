@@ -1,0 +1,23 @@
+// Item: std.fs.read_text
+// Category: nest
+// About: The text read_text gives is used at once inside a larger expression.
+// Spec: 14.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, string.len
+// Needs: files
+// expect output: 10
+// expect output: true
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-read-text-nest"
+    const path = `{dir}/word.txt`
+    try fs.create_dir(dir)
+    try fs.write_text(path, "typewriter")
+    print((try fs.read_text(path)).len())
+    print((try fs.read_text(path)) == "typewriter")
+    try fs.remove_all(dir)
+}

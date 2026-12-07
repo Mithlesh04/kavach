@@ -1,0 +1,15 @@
+// Item: union.name
+// Category: chain
+// About: The text name() gives takes text methods.
+// Spec: 2.6, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper
+// expect output: PAID
+
+type Status = Pending | Paid | Refunded
+
+fn main() {
+    print(Status.Paid.name().upper())
+}

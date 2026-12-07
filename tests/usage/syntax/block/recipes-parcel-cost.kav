@@ -1,0 +1,22 @@
+// Item: block
+// Category: recipes
+// About: A parcel's cost is worked out in steps inside a block, and only the cost is kept.
+// Spec: 1.9, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// expect output: 70
+
+fn cost(weight_kg: Int) -> Int {
+    const total = {
+        const base = 50
+        const extra_kg = if weight_kg > 5 { weight_kg - 5 } else { 0 }
+        base + extra_kg * 10
+    }
+    total
+}
+
+fn main() {
+    print(cost(7))
+}

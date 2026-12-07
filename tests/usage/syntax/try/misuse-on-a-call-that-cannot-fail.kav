@@ -1,0 +1,20 @@
+// Item: try
+// Category: misuse
+// About: try on a call that can't fail is a warning and does nothing.
+// Spec: 5.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const doubled = double(4)
+// expect warning
+// expect output: 8
+
+fn double(n: Int) -> Int {
+    n * 2
+}
+
+fn main() {
+    const doubled = try double(4)       // warning: can-fail
+    print(doubled)
+}

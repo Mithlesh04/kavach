@@ -1,0 +1,21 @@
+// Item: without
+// Category: places
+// About: A list's item type is a type made with without, filled by map.
+// Spec: 2.24
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [(id: 1, name: "Asha"), (id: 2, name: "Ravi")]
+
+type User {
+    id: Int
+    name: String
+    secret password: String
+}
+
+fn main() {
+    const users = [User(id: 1, name: "Asha", password: "a"), User(id: 2, name: "Ravi", password: "b")]
+    const shown: [User without password] = users.map(u => u.without(password))
+    print(shown)
+}

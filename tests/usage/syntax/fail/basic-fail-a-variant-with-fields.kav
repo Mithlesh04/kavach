@@ -1,0 +1,29 @@
+// Item: fail
+// Category: basic
+// About: fail returns an error with fields from the function, and the caller's catch gets that error.
+// Spec: 5.1, 5.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, error-type
+// expect output: 21
+// expect output: TooCold(reading: -90)
+// expect output: -1
+
+type ReadingError = TooCold(reading: Int)
+
+fn check(reading: Int) -> Int ! ReadingError {
+    if reading < -50 {
+        fail ReadingError.TooCold(reading: reading)
+    }
+    reading
+}
+
+fn main() {
+    print(check(21) catch _ => -1)
+    const cold = check(-90) catch e => {
+        print(e)
+        -1
+    }
+    print(cold)
+}

@@ -1,0 +1,28 @@
+schema = 1
+item = "std.fs.append_text"
+category = "edges"
+about = "append_text adds {name}."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.write_text, std.fs.read_text"
+needs = "files"
+template = """
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-append-text-edges"
+    try fs.create_dir(dir)
+    try fs.write_text(dir + "/a.txt", {start})
+    try fs.append_text(dir + "/a.txt", {more})
+    print("[" + (try fs.read_text(dir + "/a.txt")) + "]")
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["[{shown}]"]
+columns = ["name", "start", "more", "shown"]
+rows = [
+  ["nothing to a file, which stays as it was", '"kept"', '""',       "kept"],
+  ["text to an empty file",                    '""',     '"first"',  "first"],
+  ["Unicode after Unicode",                    '"नम"',   '"स्ते"',    "नमस्ते"],
+]

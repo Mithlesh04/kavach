@@ -1,0 +1,13 @@
+// Item: list.len
+// Category: basic
+// About: len gives how many items a list holds.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+
+fn main() {
+    const scores = [90, 75, 60]
+    print(scores.len())
+}

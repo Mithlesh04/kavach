@@ -1,0 +1,15 @@
+// Item: std.crypto.token
+// Category: nest
+// About: A token goes straight into a reset link inside interpolation.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 50
+
+use std.crypto
+
+fn main() {
+    const link = `/reset/{crypto.token()}`
+    print(link.len())
+}

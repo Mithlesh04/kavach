@@ -1,0 +1,19 @@
+// Item: std.math.remainder
+// Category: nest
+// About: remainder inside a comparison: the shortest turn from 350 to 10 degrees is under 30 degrees.
+// Spec: 14.5, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.abs
+// expect output: true
+
+use std.math
+
+fn close_enough(from: Float, to: Float) -> Bool {
+    math.abs(math.remainder(to - from, 360.0)) < 30.0
+}
+
+fn main() {
+    print(close_enough(350.0, 10.0))
+}

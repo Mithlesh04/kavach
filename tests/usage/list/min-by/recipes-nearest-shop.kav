@@ -1,0 +1,19 @@
+// Item: list.min_by
+// Category: recipes
+// About: The nearest shop by distance.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record
+// expect output: go to corner
+
+type Shop {
+    name: String
+    km: Float
+}
+
+fn main() {
+    const shops = [Shop(name: "corner", km: 0.8), Shop(name: "mall", km: 3.5), Shop(name: "market", km: 1.2)]
+    print(`go to {shops.min_by(.km)?.name ?? "nowhere"}`)
+}

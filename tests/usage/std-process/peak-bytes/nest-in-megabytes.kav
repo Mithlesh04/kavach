@@ -1,0 +1,14 @@
+// Item: std.process.peak_bytes
+// Category: nest
+// About: peak_bytes() is used inside arithmetic, as a report in megabytes does.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.process
+
+fn main() {
+    print(process.peak_bytes() / 1_000_000 >= 0)
+}

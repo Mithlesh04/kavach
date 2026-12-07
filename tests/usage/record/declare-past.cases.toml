@@ -1,0 +1,27 @@
+schema = 1
+item = "record"
+category = "declare"
+about = "A field declared as {decl} refuses the value in {make}."
+spec = "2.4, 2.10"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Box {
+    {decl}
+}
+
+fn main() {
+    print({make})     // error: type-mismatch
+}
+'''
+expect_compile_error = true
+columns = ["name", "decl", "make"]
+rows = [
+  ["int-given-text",         "count: Int",          "Box(count: \"3\")"],
+  ["text-given-int",         "name: String",        "Box(name: 3)"],
+  ["bool-given-int",         "ok: Bool",            "Box(ok: 1)"],
+  ["list-given-other-items", "tags: [String]",      "Box(tags: [1, 2])"],
+  ["optional-given-int",     "note?: String",       "Box(note: 5)"],
+  ["plain-given-none",       "count: Int = 0",      "Box(count: none)"],
+  ["union-given-non-member", "id: String | Int",    "Box(id: true)"],
+]

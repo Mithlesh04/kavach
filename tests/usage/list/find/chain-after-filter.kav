@@ -1,0 +1,14 @@
+// Item: list.find
+// Category: chain
+// About: find runs on the list filter gives, so the first long word holding an `a` is found.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, string.contains
+// expect output: sugar
+
+fn main() {
+    const words = ["tea", "milk", "sugar", "cardamom"]
+    print(words.filter(w => w.len() > 3).find(w => w.contains("a")) ?? "-")
+}

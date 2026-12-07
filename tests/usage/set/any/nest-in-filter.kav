@@ -1,0 +1,14 @@
+// Item: set.any
+// Category: nest
+// About: any on each order's set of tags is the test of a list's filter.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.len
+// expect output: 1
+
+fn main() {
+    const orders = [Set.of("new"), Set.of("gift", "urgent"), Set.of()]
+    print(orders.filter(tags => tags.any(t => t == "urgent")).len())
+}

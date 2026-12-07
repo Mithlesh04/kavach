@@ -1,0 +1,14 @@
+// Item: std.compress.from_name
+// Category: forms
+// About: The name may be passed by its name, name.
+// Spec: 14.21, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Zstd
+
+use std.compress
+
+fn main() {
+    print(compress.from_name(name: "zstd"))
+}

@@ -1,0 +1,25 @@
+schema = 1
+item = "int"
+category = "ops"
+about = "Shifting a {type} by {by}, which is not from 0 to its width less one, panics."
+spec = "1.8, 2.1, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn shift(value: {type}, by: {type}) -> {type} {
+    value {op} by
+}
+
+fn main() {
+    print(shift(1, {by}))
+}
+'''
+expect_panic = ""
+columns = ["case", "type", "op", "by"]
+rows = [
+  ["Int8-right-by-8",         "Int8",            ">>",  "8"],
+  ["UInt16-right-by-16",      "UInt16",          ">>",  "16"],
+  ["UInt-bits-12-left-by-12", "UInt<bits: 12>",  "<<",  "12"],
+  ["Int32-left-by-minus-one", "Int32",           "<<",  "-1"],
+  ["UInt64-right-by-64",        "UInt64",        ">>",  "64"],
+]

@@ -1,0 +1,38 @@
+// Item: use
+// Category: recipes
+// About: A receipt is printed from two modules: tax keeps the rate and the sum, and receipt uses tax to write each line.
+// Spec: 10.2, 10.1, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: pub, const, for, module
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/tax.kav
+//     pub const rate_percent = 18
+//
+//     pub fn with_tax(amount: Int) -> Int {
+//         amount + amount * rate_percent / 100
+//     }
+// File: src/receipt.kav
+//     use tax
+//
+//     pub fn line(item: String, amount: Int) -> String {
+//         `{item}: {tax.with_tax(amount)}`
+//     }
+// expect output: tax 18%
+// expect output: tea: 118
+// expect output: cake: 295
+
+use receipt
+use tax
+
+fn main() {
+    print(`tax {tax.rate_percent}%`)
+    for (item, amount) in [("tea", 100), ("cake", 250)] {
+        print(receipt.line(item, amount))
+    }
+}

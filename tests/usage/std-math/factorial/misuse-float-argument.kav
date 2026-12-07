@@ -1,0 +1,17 @@
+// Item: std.math.factorial
+// Category: misuse
+// About: factorial takes an Int; for a Float, gamma(x + 1.0) is the function.
+// Spec: 14.5, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.gamma
+// Fix:
+//     print(math.gamma(5.0 + 1.0))
+// expect compile error
+
+use std.math
+
+fn main() {
+    print(math.factorial(5.0))       // error: type-mismatch
+}

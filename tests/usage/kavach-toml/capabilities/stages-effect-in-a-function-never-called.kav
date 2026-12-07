@@ -1,0 +1,24 @@
+// Item: kavach-toml.capabilities.default
+// Category: stages
+// About: With default = [], a print in a function without uses Console is refused by check, even though the function is never called.
+// Spec: 8.1, 10.11, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: uses
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [capabilities]
+//     default = []
+// expect compile error
+
+fn debug_total(total: Int) {
+    print(`total {total}`)      // error: capability
+}
+
+fn main() uses Console {
+    print("ready")
+}

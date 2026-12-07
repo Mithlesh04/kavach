@@ -1,0 +1,19 @@
+// Item: std.log.debug
+// Category: misuse
+// About: log.debug takes an event, not text, as every log function does.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     type CacheMiss: LogEvent {
+//         key: String
+//     }
+//     log.debug(CacheMiss(key: "user:7"))
+// expect compile error
+
+use std.log
+
+fn main() {
+    log.debug("cache miss for user:7")     // error: type-mismatch
+}

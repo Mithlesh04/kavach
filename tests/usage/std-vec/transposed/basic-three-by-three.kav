@@ -1,0 +1,15 @@
+// Item: std.vec.Mat3.transposed
+// Category: basic
+// About: transposed swaps a matrix's rows and columns.
+// Spec: 14.28
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Vec3(x: 1.0, y: 4.0, z: 7.0)
+
+use std.vec
+
+fn main() {
+    const m = Mat3(c0: Vec3(x: 1.0, y: 2.0, z: 3.0), c1: Vec3(x: 4.0, y: 5.0, z: 6.0), c2: Vec3(x: 7.0, y: 8.0, z: 9.0))
+    print(m.transposed().c0)
+}

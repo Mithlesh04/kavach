@@ -1,0 +1,27 @@
+schema = 1
+item = "std.http.get"
+category = "fails"
+about = "http.get of a URL with {why} fails with BadUrl before anything is sent."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.http
+
+fn main() uses Net, Console {
+    match http.get("{url}") {
+        ok(r) => print(r.status),
+        err(e) => print(e),
+    }
+}
+"""
+expect_output = ["BadUrl(url: \"{url}\")"]
+columns = ["why", "url"]
+rows = [
+  ["port-zero",            "http://localhost:0/"],
+  ["an-empty-port",        "http://localhost:/"],
+  ["a-port-of-letters",    "http://localhost:web/"],
+  ["a-host-past-ascii",    "http://café.example/"],
+  ["a-user-on-https",      "https://admin@localhost/"],
+  ["no-scheme",            "localhost/menu"],
+]

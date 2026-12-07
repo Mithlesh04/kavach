@@ -1,0 +1,23 @@
+// Item: std.test.Gen.word
+// Category: basic
+// About: gen.word() gives 1 to 8 letters, so a handle made from it is 2 to 9 characters long.
+// Spec: 14.7, 11.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Sample, ensure
+// expect test pass
+
+type Handle: Sample {
+    name: String
+
+    fn sample(gen: Gen) -> Handle {
+        Handle(name: gen.word())
+    }
+}
+
+fn mention(h: Handle) -> String
+    ensure result.len() >= 2 and result.len() <= 9
+{
+    "@" + h.name
+}

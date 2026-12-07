@@ -1,0 +1,21 @@
+// Item: list
+// Category: convert
+// About: A function makes a fixed-length list with try, and the caller falls back to a filled list when the length is wrong.
+// Spec: 2.2, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filled, try, catch
+// expect output: [1.0, 2.0, 3.0]
+// expect output: [0.0, 0.0, 0.0]
+
+fn as_point(values: [Float]) -> [Float]<len: 3> ! SizeError {
+    try List<Float, len: 3>(values)
+}
+
+fn main() {
+    const point = as_point([1.0, 2.0, 3.0]) catch _ => List<Float, len: 3>.filled(0.0)
+    const short = as_point([1.0]) catch _ => List<Float, len: 3>.filled(0.0)
+    print(point)
+    print(short)
+}

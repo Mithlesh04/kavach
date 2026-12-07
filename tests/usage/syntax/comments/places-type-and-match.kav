@@ -1,0 +1,26 @@
+// Item: comments
+// Category: places
+// About: Comments may sit beside a type's declaration and between the arms of a match.
+// Spec: 1.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect output: 6
+// expect output: 4
+
+// The shapes of a drawing.
+type Shape = Circle(radius: Int) | Square(side: Int)    // two kinds
+
+fn width(shape: Shape) -> Int {
+    match shape {
+        // A circle is as wide as two of its radius.
+        Shape.Circle(radius) => radius * 2
+        Shape.Square(side) => side    /* already a width */
+    }
+}
+
+fn main() {
+    print(width(Shape.Circle(radius: 3)))
+    print(width(Shape.Square(side: 4)))
+}

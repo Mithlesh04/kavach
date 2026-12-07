@@ -1,0 +1,19 @@
+// Item: decimal.clamp
+// Category: mix
+// About: Each order line's quantity is clamped inside a sum over records.
+// Spec: 14.2, 2.2, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.sum
+// expect output: 25.95
+
+type Line {
+    qty: Decimal
+    price: Decimal
+}
+
+fn main() {
+    const lines = [Line(qty: 12, price: 2.25), Line(qty: 3, price: 1.15)]
+    print(lines.sum(l => l.qty.clamp(1, 10) * l.price))
+}

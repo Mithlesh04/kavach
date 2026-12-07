@@ -1,0 +1,23 @@
+// Item: kavach-toml.architecture
+// Category: basic
+// About: [architecture] with layers and module rules is accepted, so the program runs as without it.
+// Spec: 12.4, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "company"
+//     version = "0.1.0"
+//
+//     [architecture]
+//     layers = ["apps", "agents", "libs"]
+//
+//     [architecture.modules]
+//     "libs/orders" = { may_use = ["libs/payments"] }
+//     "libs/payments" = { may_use = [] }
+// expect output: layers written down
+
+fn main() {
+    print("layers written down")
+}

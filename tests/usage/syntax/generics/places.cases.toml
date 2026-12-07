@@ -1,0 +1,27 @@
+schema = 1
+item = "generics"
+category = "places"
+about = "A generic function is called in this place: {place}."
+spec = "2.9, 1.13, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "const, lambda, spawn, for, record"
+template = """
+fn wrap<T>(item: T) -> [T] {
+    [item]
+}
+{top}
+fn main() {
+    {body}
+}
+"""
+expect_output = ["{out}"]
+columns = ["place", "top", "body", "out"]
+rows = [
+  ["module-constant", "\nconst names = wrap(\"a\")\n", "print(names)", "[\"a\"]"],
+  ["lambda", "", "print([1, 2].map(n => wrap(n)))", "[[1], [2]]"],
+  ["task", "", "const task = spawn wrap(true)\n    print(task.wait() catch [])", "[true]"],
+  ["for-loop", "", "for word in [\"x\"] {\n        print(wrap(word).len())\n    }", "1"],
+  ["another-generic-function", "\nfn wrapped_twice<T>(item: T) -> [[T]] {\n    wrap(wrap(item))\n}\n", "print(wrapped_twice(7))", "[[7]]"],
+  ["method-body", "\ntype Crate {\n    label: String\n\n    fn packed(self) -> [String] {\n        wrap(self.label)\n    }\n}\n", "print(Crate(label: \"tea\").packed())", "[\"tea\"]"],
+]

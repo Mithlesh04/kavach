@@ -1,0 +1,45 @@
+// Item: can
+// Category: mix
+// About: A method granted in `can` may have a `limit`, and a call that breaks it is refused with `Denied`.
+// Spec: 8.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: agent, limit, capability
+// expect output: added 40
+// expect output: Denied(reason: "limit broken: amount <= 50")
+
+type LedgerError = Full | Denied(reason: String)
+
+capability Ledger {
+    fn add(amount: Int) -> Int ! LedgerError
+}
+
+type Book: Ledger {
+    fn add(self, amount: Int) -> Int ! LedgerError {
+        amount
+    }
+}
+
+agent Clerk {
+    can Ledger.add
+
+    limit Ledger.add {
+        amount <= 50
+    }
+
+    on record(amount: Int) -> Int ! LedgerError {
+        try Ledger.add(amount)
+    }
+}
+
+fn main() {
+    const clerk = Clerk.start(Ledger: Book())
+    for amount in [40, 90] {
+        const added = clerk.record(amount) catch e => {
+            print(e)
+            continue
+        }
+        print(`added {added}`)
+    }
+}

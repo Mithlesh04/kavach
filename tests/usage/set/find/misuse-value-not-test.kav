@@ -1,0 +1,16 @@
+// Item: set.find
+// Category: misuse
+// About: find takes a test, not the value looked for; contains says whether a value is there.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const tags = Set.of("new", "sale")
+//     print(tags.contains("sale"))
+// expect compile error
+
+fn main() {
+    const tags = Set.of("new", "sale")
+    print(tags.find("sale"))     // error: type-mismatch
+}

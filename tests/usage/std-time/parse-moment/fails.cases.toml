@@ -1,0 +1,26 @@
+schema = 1
+item = "std.time.parse_moment"
+category = "fails"
+about = "parse_moment fails with Invalid for {text}: {name}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.time
+
+fn main() {
+    const at = time.parse_moment("{text}") catch e => {
+        print(`{{e}}`)
+        return
+    }
+    print(at)
+}
+"""
+expect_output = ["Invalid(text: \"{text}\")"]
+columns = ["name", "text"]
+rows = [
+  ["hour-24", "1970-01-01T24:00:00Z"],
+  ["a-date-alone", "1970-01-01Z"],
+  ["an-offset-without-its-colon", "1970-01-01T00:00:00+0530"],
+  ["a-time-with-no-date", "09:05:30Z"],
+]

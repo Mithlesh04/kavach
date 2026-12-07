@@ -1,0 +1,41 @@
+// Item: std.json.decode
+// Category: places
+// About: Each arm of a match decodes the body into the type its kind names.
+// Spec: 2.12, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, catch
+// expect output: 12
+// expect output: 9
+// expect output: 0
+
+use std.json
+
+type Circle {
+    r: Int
+}
+
+type Square {
+    side: Int
+}
+
+fn area(kind: String, body: String) -> Int {
+    match kind {
+        "circle" => {
+            const c = json.decode<Circle>(body) catch _ => Circle(r: 0)
+            3 * c.r * c.r
+        }
+        "square" => {
+            const s = json.decode<Square>(body) catch _ => Square(side: 0)
+            s.side * s.side
+        }
+        _ => 0,
+    }
+}
+
+fn main() {
+    print(area("circle", `\{"r": 2}`))
+    print(area("square", `\{"side": 3}`))
+    print(area("star", `\{"points": 5}`))
+}

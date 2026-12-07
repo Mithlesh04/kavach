@@ -1,0 +1,26 @@
+schema = 1
+item = "std.regex.new"
+category = "edges"
+about = "{says}"
+spec = "14.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.regex
+
+fn main() ! Error {
+    const pattern = try regex.new({pattern})
+    print(pattern.is_match({input}))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "pattern", "input", "out", "says"]
+rows = [
+  ["ignore-case", '"(?i)chai"',     '"CHAI"',     "true",  "(?i) makes matching ignore case."],
+  ["anchors",     '"^a$"',          '"ab"',       "false", "^ and $ hold the match to the whole text."],
+  ["empty",       '""',             '"chai"',     "true",  "An empty pattern matches anywhere."],
+  ["alternation", '"cat|dog"',      '"hotdog"',   "true",  "| matches either side."],
+  ["class",       '"^[a-c]+$"',     '"cab"',      "true",  "A class matches any of its characters."],
+  ["word-accent", '"^\w+$"',        '"café"',     "true",  "\\w covers letters with accents."],
+  ["literal-dot", '"a\.c"',         '"abc"',      "false", "\\. is a dot and nothing else."],
+]

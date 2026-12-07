@@ -1,0 +1,17 @@
+// Item: optional.unwrap
+// Category: nest
+// About: The value unwrap gives is used in arithmetic.
+// Spec: 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect warning
+// expect output: 11
+
+fn find(id: Int) -> Int? {
+    if id == 1 { 10 } else { none }
+}
+
+fn main() {
+    print(find(1).unwrap() + 1)                  // warning: check
+}

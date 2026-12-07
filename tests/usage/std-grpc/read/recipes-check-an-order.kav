@@ -1,0 +1,40 @@
+// Item: std.grpc.read
+// Category: recipes
+// About: An order handler reads each order with grpc.read and refuses one with no quantity, checked by calling the handler directly.
+// Spec: 14.14, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.encode, std.grpc.reply, std.grpc.failed, match
+// expect output: placed
+// expect output: refused (3): qty must be above 0
+
+use std.grpc
+
+type Order {
+    item: String
+    qty: Int
+}
+
+fn place(call: GrpcCall) -> GrpcReply {
+    const order = grpc.read<Order>(call) catch _ => return grpc.failed(3, "not an order")
+    if order.qty <= 0 {
+        return grpc.failed(3, "qty must be above 0")
+    }
+    grpc.reply(order)
+}
+
+fn show(reply: GrpcReply) -> String {
+    match reply {
+        GrpcReply.Message(_) => "placed",
+        GrpcReply.Stream(_) => "a stream",
+        GrpcReply.Failed(code, message) => `refused ({code}): {message}`,
+    }
+}
+
+fn main() {
+    for order in [Order(item: "pen", qty: 2), Order(item: "ink", qty: 0)] {
+        const message = grpc.encode(order)
+        print(show(place(GrpcCall(method: "/shop.Orders/Place", message: message, messages: [message]))))
+    }
+}

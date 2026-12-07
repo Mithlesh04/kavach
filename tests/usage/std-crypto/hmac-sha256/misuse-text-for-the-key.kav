@@ -1,0 +1,16 @@
+// Item: std.crypto.hmac_sha256
+// Category: misuse
+// About: The key is Bytes, as the data is.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(crypto.hmac_sha256("key".bytes(), "data".bytes()).len())
+// expect compile error
+
+use std.crypto
+
+fn main() {
+    print(crypto.hmac_sha256("key", "data".bytes()).len())     // error: type-mismatch
+}

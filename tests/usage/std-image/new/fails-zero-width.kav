@@ -1,0 +1,19 @@
+// Item: std.image.new
+// Category: fails
+// About: A width of 0, passed in by the caller, is outside 1 to 65,535, a contract failure, so `image.new` panics.
+// Spec: 14.29, 7.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: range, list.map
+// expect panic
+
+use std.image
+
+fn blank_strip(width: Int) -> Image {
+    image.new(width, 1, (0..width * 4).map(_ => UInt8(0)))
+}
+
+fn main() {
+    print(blank_strip(0).width)
+}

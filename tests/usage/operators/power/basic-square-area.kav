@@ -1,0 +1,13 @@
+// Item: operator.power
+// Category: basic
+// About: `a ** b` is a to the power b: a square's area is its side to the power 2.
+// Spec: 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 144
+
+fn main() {
+    const side = 12
+    print(side ** 2)
+}

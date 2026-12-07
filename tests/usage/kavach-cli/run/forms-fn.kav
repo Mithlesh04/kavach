@@ -1,0 +1,18 @@
+// Item: kavach-cli.run
+// Category: forms
+// About: kavach run file --fn name runs one function of the file that takes no arguments.
+// Spec: 10.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach run orders.kav --fn report
+// File: orders.kav
+//     fn report() {
+//         const totals = [120, 80]
+//         print(`{totals.len()} orders`)
+//     }
+// expect output: 2 orders
+
+fn main() {
+    print("not this one")
+}

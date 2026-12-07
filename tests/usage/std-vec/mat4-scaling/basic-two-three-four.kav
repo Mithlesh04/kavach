@@ -1,0 +1,15 @@
+// Item: std.vec.Mat4.scaling
+// Category: basic
+// About: A scaling multiplies each axis by its own factor.
+// Spec: 14.28
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Vec4(x: 2.0, y: 3.0, z: 4.0, w: 1.0)
+
+use std.vec
+
+fn main() {
+    const grow = Mat4.scaling(Vec3(x: 2.0, y: 3.0, z: 4.0))
+    print(grow @ Vec4(x: 1.0, y: 1.0, z: 1.0, w: 1.0))
+}

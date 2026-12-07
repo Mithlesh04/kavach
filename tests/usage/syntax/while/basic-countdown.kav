@@ -1,0 +1,21 @@
+// Item: while
+// Category: basic
+// About: while repeats its body while its condition holds.
+// Spec: 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: let
+// expect output: 3
+// expect output: 2
+// expect output: 1
+// expect output: go
+
+fn main() {
+    let seconds = 3
+    while seconds > 0 {
+        print(seconds)
+        seconds -= 1
+    }
+    print("go")
+}

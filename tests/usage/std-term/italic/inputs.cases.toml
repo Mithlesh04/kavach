@@ -1,0 +1,23 @@
+schema = 1
+item = "std.term.italic"
+category = "inputs"
+about = "term.italic takes its text as {how} and gives it back unchanged when output is not a terminal."
+spec = "14.13"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.term
+
+fn main() {
+    const word = "draft"
+    print(term.italic({arg}))
+}
+"""
+expect_output = ["{shown}"]
+columns = ["how", "arg", "shown"]
+rows = [
+  ["variable",   'word',           "draft"],
+  ["expression", 'word + "!"',     "draft!"],
+  ["method",     'word.upper()',   "DRAFT"],
+  ["slice",      'word[:2]',       "dr"],
+]

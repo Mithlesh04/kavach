@@ -1,0 +1,15 @@
+// Item: std.random.int
+// Category: nest
+// About: random.int picks an index inside an index expression.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: red
+
+use std.random
+
+fn main() {
+    const colors = ["red", "red", "red"]
+    print(colors[random.int(0, colors.len())])
+}

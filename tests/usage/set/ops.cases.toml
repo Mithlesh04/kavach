@@ -1,0 +1,24 @@
+schema = 1
+item = "set"
+category = "ops"
+about = "`{expr}` gives {shown}."
+spec = "1.8, 2.2, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    print({expr})
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "expr", "shown"]
+rows = [
+  ["lists-keep-their-order",  "Set.of([1, 2]) == Set.of([2, 1])",            "false"],
+  ["equal-values-once",       "Set.of(1) != Set.of(1, 1)",                   "false"],
+  ["one-more-value",          'Set.of("a") == Set.of("a", "b")',             "false"],
+  ["sets-of-sets",            "Set.of(Set.of(1, 2)) == Set.of(Set.of(2, 1))", "true"],
+  ["in-a-list",               "[Set.of(1, 2)] == [Set.of(2, 1)]",            "true"],
+  ["tuples",                  'Set.of((1, "a")) == Set.of((1, "a"))',        "true"],
+  ["zero-values-are-one",     "Set.of(0.0) == Set.of(-0.0)",                 "true"],
+  ["empty-sets",              "Set.of(1).filter(n => n > 1) == Set.of(2).filter(n => n > 2)", "true"],
+]

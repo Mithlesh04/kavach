@@ -1,0 +1,17 @@
+// Item: json.bigint
+// Category: chain
+// About: bigint() reads a number written as text, as big_as_text writes it.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.of
+// expect output: 99999999999999999999
+
+use std.json
+
+fn main() {
+    const big: BigInt = 99999999999999999999
+    const doc = json.of({"n": big}, big_as_text: true)
+    print(doc["n"].bigint() ?? 0)
+}

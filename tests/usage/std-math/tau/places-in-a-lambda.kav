@@ -1,0 +1,16 @@
+// Item: std.math.tau
+// Category: places
+// About: math.tau is read inside a lambda that turns parts of a turn into radians.
+// Spec: 14.5, 3.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda, list.map
+// expect output: [1.5707963267948966, 3.141592653589793]
+
+use std.math
+
+fn main() {
+    const parts = [0.25, 0.5]
+    print(parts.map(part => part * math.tau))
+}

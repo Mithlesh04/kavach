@@ -1,0 +1,18 @@
+// Item: stream.map
+// Category: recipes
+// About: Turn temperature readings in Celsius into Fahrenheit.
+// Spec: 2.22, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: stream.to_list
+// Known-bug: not built (spec 2.22)
+// expect output: [32, 212, 104]
+
+fn to_fahrenheit(readings: Stream<Int>) -> [Int] {
+    readings.map(c => c * 9 / 5 + 32).to_list()
+}
+
+fn main() {
+    print(to_fahrenheit([0, 100, 40]))
+}

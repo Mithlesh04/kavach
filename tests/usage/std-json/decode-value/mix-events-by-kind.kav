@@ -1,0 +1,40 @@
+// Item: std.json.decode_value
+// Category: mix
+// About: In a for loop, a match on each event's type picks the record its data is decoded into.
+// Spec: 2.12, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, match, json.list, json.text, catch
+// expect output: click at 3,4
+// expect output: key Enter
+// expect output: skipped scroll
+
+use std.json
+
+type Click {
+    x: Int
+    y: Int
+}
+
+type Key {
+    code: String
+}
+
+fn main() ! JsonError {
+    const doc = try json.parse(`[\{"type": "click", "data": \{"x": 3, "y": 4}}, \{"type": "key", "data": \{"code": "Enter"}}, \{"type": "scroll", "data": \{}}]`)
+    for event in doc.list() ?? [] {
+        const kind = event["type"].text() ?? ""
+        match kind {
+            "click" => {
+                const c = json.decode_value<Click>(event["data"]) catch _ => Click(x: 0, y: 0)
+                print(`click at {c.x},{c.y}`)
+            }
+            "key" => {
+                const k = json.decode_value<Key>(event["data"]) catch _ => Key(code: "?")
+                print(`key {k.code}`)
+            }
+            _ => print(`skipped {kind}`),
+        }
+    }
+}

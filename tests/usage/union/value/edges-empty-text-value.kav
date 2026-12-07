@@ -1,0 +1,14 @@
+// Item: union.value
+// Category: edges
+// About: A variant may carry empty text, and value() gives it back.
+// Spec: 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0 true
+
+type Suffix = Plain = "" | Draft = "-draft"
+
+fn main() {
+    print(Suffix.Plain.value().len(), Suffix.Plain.value() == "")
+}

@@ -1,0 +1,18 @@
+// Item: stream.index_of
+// Category: recipes
+// About: Find where a command sits in a menu.
+// Spec: 2.22, 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: optional
+// Known-bug: not built (spec 2.22)
+// expect output: 1
+
+fn position(menu: Stream<String>, choice: String) -> Int? {
+    menu.index_of(choice)
+}
+
+fn main() {
+    print(position(["open", "save", "quit"], "save"))
+}

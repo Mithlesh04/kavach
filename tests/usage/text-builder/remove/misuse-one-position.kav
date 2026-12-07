@@ -1,0 +1,16 @@
+// Item: text-builder.remove
+// Category: misuse
+// About: remove takes a start and an end; to remove to the end, give len as the end.
+// Spec: 2.18, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     b.remove(4, b.len())
+// expect compile error
+
+fn main() {
+    let b = TextBuilder("chai!")
+    b.remove(4)                     // error: arguments
+    print(b.to_string())
+}

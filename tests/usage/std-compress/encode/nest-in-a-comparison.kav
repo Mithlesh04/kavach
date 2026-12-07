@@ -1,0 +1,15 @@
+// Item: std.compress.encode
+// Category: nest
+// About: Text that repeats is compressed inside a comparison of lengths, and comes out smaller.
+// Spec: 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.compress
+
+fn main() {
+    const data = "a".repeat(10_000).bytes()
+    print(compress.encode(data, Format.Brotli).len() < data.len())
+}

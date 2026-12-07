@@ -1,0 +1,27 @@
+schema = 1
+item = "int.checked_pow"
+category = "edges"
+about = "({base}).checked_pow({exponent}) on {type} is {shown}."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn power(base: {type}, exponent: {type}) -> {type}? {
+    base.checked_pow(exponent)
+}
+
+fn main() {
+    print(power({base}, {exponent}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "base", "exponent", "shown"]
+rows = [
+  ["Int8-smallest-fits",    "Int8",     "-2",   "7",    "-128"],
+  ["UInt16-past",           "UInt16",   "10",   "5",    "none"],
+  ["UInt8-zero-base",       "UInt8",    "0",    "5",    "0"],
+  ["Int-past",              "Int",      "2",    "63",   "none"],
+  ["UInt64-top-bit",        "UInt64",   "2",    "63",   "9223372036854775808"],
+  ["Int16-negative-exponent", "Int16",  "2",    "-3",   "none"],
+  ["Int32-exponent-zero",   "Int32",    "-5",   "0",    "1"],
+]

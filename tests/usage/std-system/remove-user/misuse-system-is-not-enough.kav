@@ -1,0 +1,21 @@
+// Item: std.system.remove_user
+// Category: misuse
+// About: Deleting a user changes the machine, so it needs System.critical.write; uses System doesn't cover it.
+// Spec: 14.25, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn retire(name: String) ! SystemError uses System.critical.write {
+//         try system.remove_user(name)
+//     }
+// expect compile error
+
+use std.system
+
+pub fn retire(name: String) ! SystemError uses System {
+    try system.remove_user(name)         // error: capability
+}
+
+fn main() {
+}

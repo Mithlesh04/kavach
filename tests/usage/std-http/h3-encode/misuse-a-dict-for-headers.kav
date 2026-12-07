@@ -1,0 +1,17 @@
+// Item: std.http.h3.encode
+// Category: misuse
+// About: h3.encode takes a list of Header values, not a dict of names and values.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const block = h3.encode([Header(name: ":status", value: "200")])
+// expect compile error
+
+use std.http.h3
+
+fn main() {
+    const block = h3.encode({":status": "200"})       // error: type-mismatch
+    print(block.len())
+}

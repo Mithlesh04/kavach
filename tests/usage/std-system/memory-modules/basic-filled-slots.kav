@@ -1,0 +1,18 @@
+// Item: std.system.memory_modules
+// Category: basic
+// About: system.memory_modules() lists each memory slot; an empty slot has size 0, so the filled ones are a part of the list.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.len
+// Needs: machine
+// expect output: true
+
+use std.system
+
+fn main() uses System {
+    const slots = system.memory_modules()
+    const filled = slots.filter(m => m.size > 0)
+    print(filled.len() <= slots.len())
+}

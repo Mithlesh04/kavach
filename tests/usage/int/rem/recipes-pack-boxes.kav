@@ -1,0 +1,16 @@
+// Item: int.rem
+// Category: recipes
+// About: Items are packed in boxes of 12, and the loose ones left over are counted.
+// Spec: 2.16, 1.8, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4 boxes, 2 loose
+
+fn pack(items: Int, per_box: Int) -> String {
+    `{items / per_box} boxes, {items.rem(per_box)} loose`
+}
+
+fn main() {
+    print(pack(50, 12))
+}

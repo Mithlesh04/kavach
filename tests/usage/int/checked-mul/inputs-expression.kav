@@ -1,0 +1,15 @@
+// Item: int.checked_mul
+// Category: inputs
+// About: The argument of checked_mul is an expression.
+// Spec: 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 240
+
+fn main() {
+    const boxes: UInt16 = 4
+    const rows: UInt16 = 6
+    const per_row: UInt16 = 10
+    print(boxes.checked_mul(rows * per_row))
+}

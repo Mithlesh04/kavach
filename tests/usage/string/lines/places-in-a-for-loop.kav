@@ -1,0 +1,16 @@
+// Item: string.lines
+// Category: places
+// About: lines runs in the header of a for loop, numbering each line.
+// Spec: 14.2, 4.4, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.enumerate
+// expect output: 1: tea
+// expect output: 2: chai
+
+fn main() {
+    for (i, line) in `tea\nchai`.lines().enumerate() {
+        print(`{i + 1}: {line}`)
+    }
+}

@@ -1,0 +1,17 @@
+// Item: set.add
+// Category: recipes
+// About: Each visitor's address is added to a set, so repeats count once.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.len, for
+// expect output: 3 unique visitors
+
+fn main() {
+    let seen: Set<String> = Set.of()
+    for ip in ["10.0.0.1", "10.0.0.2", "10.0.0.1", "10.0.0.3"] {
+        seen.add(ip)
+    }
+    print(`{seen.len()} unique visitors`)
+}

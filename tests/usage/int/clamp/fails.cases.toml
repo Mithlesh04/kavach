@@ -1,0 +1,23 @@
+schema = 1
+item = "int.clamp"
+category = "fails"
+about = "clamp with lo {lo} above hi {hi} on {type} breaks its contract: a panic."
+spec = "14.2, 7.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn limit(value: {type}, lo: {type}, hi: {type}) -> {type} {
+    value.clamp(lo, hi)
+}
+
+fn main() {
+    print(limit(5, {lo}, {hi}))
+}
+'''
+expect_panic = ""
+columns = ["type", "lo", "hi"]
+rows = [
+  ["Int8",            "10",   "5"],
+  ["UInt64",          "9",    "8"],
+  ["UInt<bits: 12>",  "100",  "1"],
+]

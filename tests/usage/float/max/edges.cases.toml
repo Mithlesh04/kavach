@@ -1,0 +1,26 @@
+schema = 1
+item = "float.max"
+category = "edges"
+about = "The larger of {left} and {right}, as {type}, is {shown}."
+spec = "14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn larger(left: {type}, right: {type}) -> {type} {
+    left.max(right)
+}
+
+fn main() {
+    print(larger({left}, {right}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "left", "right", "shown"]
+rows = [
+  ["minus-infinity-and-minus-one",  "Float",    "-infinity",                "-1.0",       "-1.0"],
+  ["infinity-and-largest",          "Float",    "1.7976931348623157e308",   "infinity",   "inf"],
+  ["negative-smallest-and-zero",    "Float",    "-5e-324",                  "0.0",        "0.0"],
+  ["equal",                         "Float",    "-2.5",                     "-2.5",       "-2.5"],
+  ["Float32-smallest-and-zero",     "Float32",  "1e-45",                    "0.0",        "1e-45"],
+  ["Float32-lowest-and-minus-one",  "Float32",  "-3.4028235e38",            "-1.0",       "-1.0"],
+]

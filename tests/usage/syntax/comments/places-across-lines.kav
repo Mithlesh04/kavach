@@ -1,0 +1,14 @@
+// Item: comments
+// Category: places
+// About: A block comment that spans a line break inside a statement doesn't end the statement.
+// Spec: 1.2, 1.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 5
+
+fn main() {
+    const total = 2 + /* the base,
+        then the tax */ 3
+    print(total)
+}

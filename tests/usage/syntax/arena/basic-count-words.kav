@@ -1,0 +1,18 @@
+// Item: arena
+// Category: basic
+// About: An arena block works out a number from many short-lived values, and the number is copied out.
+// Spec: 6.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split
+// expect output: 4
+
+fn main() {
+    const text = "tea milk sugar tea"
+    const count = arena {
+        const words = text.split(" ")
+        words.len()
+    }
+    print(count)
+}

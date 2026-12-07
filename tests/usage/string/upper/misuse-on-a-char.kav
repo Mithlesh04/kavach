@@ -1,0 +1,15 @@
+// Item: string.upper
+// Category: misuse
+// About: upper is a method of text, not of Char: a character is turned into text first.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(`{letter}`.upper())
+// expect compile error
+
+fn main() {
+    const letter = 'ß'
+    print(letter.upper())          // error: no-method
+}

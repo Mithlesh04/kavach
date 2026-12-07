@@ -1,0 +1,23 @@
+// Item: std.json.stringify
+// Category: forms
+// About: stringify takes indent and big_as_text together, by name.
+// Spec: 2.12, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: {
+// expect output:   "id": "9007199254740993",
+// expect output:   "owner": "Ravi"
+// expect output: }
+
+use std.json
+
+type Account {
+    id: BigInt
+    owner: String
+}
+
+fn main() {
+    const account = Account(id: BigInt("9007199254740993"), owner: "Ravi")
+    print(json.stringify(account, indent: 2, big_as_text: true))
+}

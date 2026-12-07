@@ -1,0 +1,19 @@
+// Item: string.bytes
+// Category: inputs
+// About: bytes measures a parameter's size in bytes, which differs from its length in characters.
+// Spec: 2.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.len
+// expect output: 4 4
+// expect output: 6 18
+
+fn sizes(word: String) -> String {
+    `{word.len()} {word.bytes().len()}`
+}
+
+fn main() {
+    print(sizes("chai"))
+    print(sizes("नमस्ते"))
+}

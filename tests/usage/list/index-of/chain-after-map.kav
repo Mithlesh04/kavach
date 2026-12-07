@@ -1,0 +1,14 @@
+// Item: list.index_of
+// Category: chain
+// About: index_of runs on the list map gives, so a search ignores case.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, string.lower
+// expect output: 1
+
+fn main() {
+    const items = ["Tea", "MILK", "Sugar"]
+    print(items.map(w => w.lower()).index_of("milk"))
+}

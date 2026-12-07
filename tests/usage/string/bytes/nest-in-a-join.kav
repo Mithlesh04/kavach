@@ -1,0 +1,13 @@
+// Item: string.bytes
+// Category: nest
+// About: The bytes of two texts are joined with +.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.plus
+// expect output: Bytes(6162)
+
+fn main() {
+    print("a".bytes() + "b".bytes())
+}

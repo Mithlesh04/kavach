@@ -1,0 +1,29 @@
+// Item: ensure
+// Category: places
+// About: A method's ensure may compare result with self, and a false one panics with the contract's text.
+// Spec: 7.2, 7.4, 2.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+// expect panic: contract failed: ensure result.count > self.count
+
+type Counter {
+    count: Int
+
+    fn bump(self, by: Int) -> Counter
+        ensure result.count > self.count
+    {
+        self with { count: self.count + by }
+    }
+}
+
+fn main() {
+    const c = Counter(count: 1)
+    print(c.bump(2).count)
+    let step = 1
+    for _ in 0..2 {
+        step -= 1
+    }
+    print(c.bump(step).count)
+}

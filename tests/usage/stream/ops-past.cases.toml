@@ -1,0 +1,28 @@
+schema = 1
+item = "stream"
+category = "ops"
+about = "A stream can't be {name}: it needs every item, so keep them with to_list() first."
+spec = "2.22, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn look(s: Stream<Int>, t: Stream<Int>) {
+    print({code})      // error: {err}
+}
+
+fn main() {
+    look([1, 2], [1, 2])
+}
+'''
+expect_compile_error = true
+columns = ["name", "code", "err"]
+rows = [
+  ["printed",            "s",                "type-mismatch"],
+  ["compared",           "s == t",           "type-mismatch"],
+  ["indexed",            "s[0]",             "type-mismatch"],
+  ["counted-with-len",   "s.len()",          "no-method"],
+  ["sorted",             "s.sort()",         "no-method"],
+  ["read-for-its-first", "s.first()",        "no-method"],
+  ["read-for-its-last",  "s.last()",         "no-method"],
+]
+known_bug = { "printed" = "not built (spec 2.22)", "compared" = "not built (spec 2.22)", "indexed" = "not built (spec 2.22)", "counted-with-len" = "not built (spec 2.22)", "sorted" = "not built (spec 2.22)", "read-for-its-first" = "not built (spec 2.22)", "read-for-its-last" = "not built (spec 2.22)" }

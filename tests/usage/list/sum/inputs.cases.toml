@@ -1,0 +1,25 @@
+schema = 1
+item = "list.sum"
+category = "inputs"
+about = "sum given {what} is {shown}."
+spec = "2.2, 14.2, 3.3, 3.4"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn points(word: String) -> Int {{
+    word.len()
+}}
+
+fn main() {{
+    const words = ["tea", "sugar"]
+    print(words.sum({f}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "f", "shown"]
+rows = [
+  ["named-function", "a named function",                 "points",                        "8"],
+  ["lambda",         "a lambda that calls it",           "w => points(w) * 2",            "16"],
+  ["to-float",       "a lambda giving a Float",          "w => Float(points(w)) / 2.0",   "4.0"],
+  ["minus",          "a lambda that subtracts",          "w => points(w) - 3",            "2"],
+]

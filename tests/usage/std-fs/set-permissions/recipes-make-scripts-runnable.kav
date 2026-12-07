@@ -1,0 +1,37 @@
+// Item: std.fs.set_permissions
+// Category: recipes
+// About: Every shell script in a folder is made runnable, and the other files are left as they were.
+// Spec: 14.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.list, std.fs.info, string.ends_with, list.filter, list.push, for
+// Needs: files
+// Only: linux, macos
+// expect output: ["build.sh", "test.sh"]
+
+use std.fs
+
+fn runnable(dir: String) -> [String] ! FsError uses Fs.read {
+    let names: [String] = []
+    for name in try fs.list(dir) {
+        if (try fs.info(`{dir}/{name}`)).permissions == 0o755 {
+            names.push(name)
+        }
+    }
+    names
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-set-permissions-recipes"
+    try fs.create_dir(dir)
+    for name in ["build.sh", "README.md", "test.sh"] {
+        try fs.write_text(`{dir}/{name}`, "x")
+        try fs.set_permissions(`{dir}/{name}`, 0o644)
+    }
+    for name in (try fs.list(dir)).filter(n => n.ends_with(".sh")) {
+        try fs.set_permissions(`{dir}/{name}`, 0o755)
+    }
+    print(try runnable(dir))
+    try fs.remove_all(dir)
+}

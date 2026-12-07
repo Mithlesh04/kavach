@@ -1,0 +1,28 @@
+// Item: limit
+// Category: places
+// About: `limit Ai` limits an agent's asks by count, tokens and cost; an agent that asks nothing runs as usual.
+// Spec: 8.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: agent, can
+// expect output: 9
+
+agent Helper {
+    can Ai
+
+    limit Ai {
+        count <= 100 per day
+        tokens <= 50_000 per day
+        cost <= 2.50 per day
+    }
+
+    on square(n: Int) -> Int {
+        n * n
+    }
+}
+
+fn main() ! Error {
+    const helper = Helper.start()
+    print(try helper.square(3))
+}

@@ -1,0 +1,18 @@
+schema = 1
+item = "unfreeze"
+category = "types"
+about = "unfreeze() of a frozen list of {type} gives a copy that takes a push, and the frozen list keeps its one item."
+spec = "2.20"
+since = "1.0.0"
+source = "ai"
+uses = "list.push"
+template = '''
+fn main() {
+    const frozen: Frozen<[{type}]> = [{sample}]
+    let copy = frozen.unfreeze()
+    copy.push({other})
+    print(copy.len(), frozen.len())
+}
+'''
+expect_output = ["2 1"]
+rows_from = "values"

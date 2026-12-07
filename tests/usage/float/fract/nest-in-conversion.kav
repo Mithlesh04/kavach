@@ -1,0 +1,13 @@
+// Item: float.fract
+// Category: nest
+// About: The part of an hour above the whole hours, times 60, converted to whole minutes.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 45
+
+fn main() {
+    const hours = 2.75
+    print(Int(hours.fract() * 60.0))
+}

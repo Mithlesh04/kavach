@@ -1,0 +1,15 @@
+// Item: int.clamp
+// Category: misuse
+// About: clamp needs both ends, so one argument is a compile error.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(percent.clamp(0, 100))
+// expect compile error
+
+fn main() {
+    const percent = 120
+    print(percent.clamp(100))       // error: arguments
+}

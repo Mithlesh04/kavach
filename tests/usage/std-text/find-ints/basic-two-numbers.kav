@@ -1,0 +1,14 @@
+// Item: std.text.find_ints
+// Category: basic
+// About: find_ints gives every whole number written inside text, in order.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [2, 3]
+
+use std.text
+
+fn main() {
+    print(text.find_ints("2 adults, 3 children"))
+}

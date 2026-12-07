@@ -1,0 +1,20 @@
+// Item: std.net.listen
+// Category: edges
+// About: Two listeners at port 0 each get a port of their own, so their addresses differ.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.Listener.address
+// Needs: net
+// expect output: true
+
+use std.net
+
+fn main() ! Error {
+    const orders = try net.listen("127.0.0.1:0")
+    const payments = try net.listen("127.0.0.1:0")
+    print(orders.address() != payments.address())
+    orders.close()
+    payments.close()
+}

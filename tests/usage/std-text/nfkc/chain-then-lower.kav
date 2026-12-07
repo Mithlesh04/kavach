@@ -1,0 +1,15 @@
+// Item: std.text.nfkc
+// Category: chain
+// About: lower works on what nfkc gives for full-width capitals.
+// Spec: 14.9, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lower
+// expect output: abc
+
+use std.text
+
+fn main() {
+    print(text.nfkc(`\u{FF21}\u{FF22}\u{FF23}`).lower())
+}

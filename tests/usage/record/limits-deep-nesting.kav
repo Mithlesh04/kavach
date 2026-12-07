@@ -1,0 +1,37 @@
+// Item: record
+// Category: limits
+// About: Records may nest inside records to any depth, and a field may hold lists of lists.
+// Spec: 2.25, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 411001 3
+
+type Pin {
+    code: Int
+}
+
+type City {
+    pin: Pin
+}
+
+type State {
+    city: City
+}
+
+type Country {
+    state: State
+}
+
+type Address {
+    country: Country
+    grid: [[[Int]]]
+}
+
+fn main() {
+    const pune = Address(
+        country: Country(state: State(city: City(pin: Pin(code: 411001)))),
+        grid: [[[1, 2], [3]], [[4]]],
+    )
+    print(pune.country.state.city.pin.code, pune.grid[0][1][0])
+}

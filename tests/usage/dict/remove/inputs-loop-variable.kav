@@ -1,0 +1,17 @@
+// Item: dict.remove
+// Category: inputs
+// About: The key given to remove is a for loop's variable.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: {"sugar": 5}
+
+fn main() {
+    let stock = {"tea": 0, "milk": 0, "sugar": 5}
+    const sold_out = ["tea", "milk"]
+    for name in sold_out {
+        stock.remove(name)
+    }
+    print(stock)
+}

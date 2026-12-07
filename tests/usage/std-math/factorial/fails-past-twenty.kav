@@ -1,0 +1,20 @@
+// Item: std.math.factorial
+// Category: fails
+// About: 21! doesn't fit in Int, which factorial gives, so it panics.
+// Spec: 14.5, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2432902008176640000
+// expect panic
+
+use std.math
+
+fn ways(n: Int) -> Int {
+    math.factorial(n)
+}
+
+fn main() {
+    print(ways(20))
+    print(ways(21))
+}

@@ -1,0 +1,22 @@
+// Item: timeout
+// Category: fails
+// About: A call that fails in time gives its own error through .timeout, not a time limit's.
+// Spec: 9.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, fail
+// expect output: no stock for tea
+// expect output: 0
+
+fn reserve(item: String) -> Int ! Error {
+    fail Error(`no stock for {item}`)
+}
+
+fn main() {
+    const id = reserve("tea").timeout(1.seconds) catch e => {
+        print(e)
+        0
+    }
+    print(id)
+}

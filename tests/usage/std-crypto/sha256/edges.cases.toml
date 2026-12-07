@@ -1,0 +1,21 @@
+schema = 1
+item = "std.crypto.sha256"
+category = "edges"
+about = "The SHA-256 digest of {name} is the one FIPS 180-4 and its examples give."
+spec = "14.19"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.crypto
+
+fn main() {
+    print(crypto.sha256({data}))
+}
+"""
+expect_output = ["Bytes({digest})"]
+columns = ["name", "data", "digest"]
+rows = [
+  ["one-letter", "\"a\".bytes()", "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb"],
+  ["a-million-letters", "\"a\".repeat(1_000_000).bytes()", "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0"],
+  ["a-sentence-with-a-full-stop", "\"The quick brown fox jumps over the lazy dog.\".bytes()", "ef537f25c895bfa782526529a9b63d97aa631564d5d789c2b765448c8635fb6c"],
+]

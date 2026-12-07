@@ -1,0 +1,25 @@
+schema = 1
+item = "list"
+category = "convert"
+about = "`{expr}` turns a value into a list, or a list into another value: {shown}."
+spec = "2.2, 2.13, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    print({expr})
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "expr", "shown"]
+rows = [
+  ["range-inclusive-to-list", "(1..=4).to_list()",              "[1, 2, 3, 4]"],
+  ["range-exclusive-to-list", "(0..3).to_list()",               "[0, 1, 2]"],
+  ["empty-range-to-list",     "(5..5).to_list()",               "[]"],
+  ["bytes-to-list",           "Bytes([137, 80]).to_list()",     "[137, 80]"],
+  ["list-to-bytes",           "Bytes([72, 105]).len()",         "2"],
+  ["set-to-list",             "Set.of(3, 1, 3).to_list()",      "[3, 1]"],
+  ["ints-to-floats",          "[1, 2].map(n => Float(n))",      "[1.0, 2.0]"],
+  ["text-to-list",            "\"tea,milk\".split(\",\")",      "[\"tea\", \"milk\"]"],
+  ["list-to-text",            "[\"tea\", \"milk\"].join(\" + \")", "tea + milk"],
+]

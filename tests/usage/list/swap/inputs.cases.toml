@@ -1,0 +1,23 @@
+schema = 1
+item = "list.swap"
+category = "inputs"
+about = "swap given {what} gives {shown}."
+spec = "2.2, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    let lanes = [10, 20, 30, 40]
+    lanes.swap({args})
+    print(lanes)
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "args", "shown"]
+rows = [
+  ["literals",       "two numbers",                        "0, 3",                             "[40, 20, 30, 10]"],
+  ["expressions",    "positions worked out from the length", "0, lanes.len() - 1",             "[40, 20, 30, 10]"],
+  ["method-result",  "a position from index_of",           "lanes.index_of(30) ?? 0, 1",       "[10, 30, 20, 40]"],
+  ["from-an-item",   "a position worked out from an item", "lanes[0] / 10, 2",                 "[10, 30, 20, 40]"],
+  ["same-position",  "one position twice",                 "2, 2",                             "[10, 20, 30, 40]"],
+]

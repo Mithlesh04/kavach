@@ -1,0 +1,17 @@
+// Item: decimal.min
+// Category: inputs
+// About: min takes a function's result as its argument.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 250.00
+
+fn daily_cap() -> Decimal {
+    250.00
+}
+
+fn main() {
+    const spent: Decimal = 312.40
+    print(spent.min(daily_cap()))
+}

@@ -1,0 +1,19 @@
+schema = 1
+item = "char"
+category = "ops"
+about = "{says}"
+spec = "1.8, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const letter = 'a'
+    print({expr})                  // error: type-mismatch
+}
+'''
+expect_compile_error = true
+columns = ["case", "expr", "says"]
+rows = [
+  ["less-text",  'letter < "b"',  "A Char is compared only with a Char, not text."],
+  ["less-int",   "letter < 98",   "A Char is not a number: Int(letter) gives its code point."],
+]

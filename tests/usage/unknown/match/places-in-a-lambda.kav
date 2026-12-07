@@ -1,0 +1,18 @@
+// Item: unknown.match
+// Category: places
+// About: A lambda given to map is a match on each Unknown item.
+// Spec: 2.23, 4.3, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [2, 5, 0]
+
+fn main() {
+    const items: [Unknown] = [1, "hello", true]
+    print(items.map(i => match i {
+        n: Int => n + 1,
+        s: String => s.len(),
+        _ => 0,
+    }))
+}

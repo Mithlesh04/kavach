@@ -1,0 +1,18 @@
+// Item: std.image.png
+// Category: misuse
+// About: `image.png` gives `Bytes`, not text.
+// Spec: 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const file: Bytes = image.png(dot)
+// expect compile error
+
+use std.image
+
+fn main() {
+    const dot = image.new(1, 1, [0, 0, 0, 255])
+    const file: String = image.png(dot)         // error: type-mismatch
+    print(file)
+}

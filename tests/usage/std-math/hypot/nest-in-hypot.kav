@@ -1,0 +1,19 @@
+// Item: std.math.hypot
+// Category: nest
+// About: hypot inside hypot gives the length of a 3D box's diagonal.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn diagonal(x: Float, y: Float, z: Float) -> Float {
+    math.hypot(math.hypot(x, y), z)
+}
+
+fn main() {
+    print(diagonal(2.0, 3.0, 6.0).near(7.0))
+}

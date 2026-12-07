@@ -1,0 +1,16 @@
+// Item: ring.capacity
+// Category: chain
+// About: The ring from Ring.capacity chains into to_list and a slice.
+// Spec: 2.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [5, 4]
+
+fn last_two_reversed(items: [Int], size: Int) -> [Int] {
+    Ring.capacity(size, items).to_list()[::-1]
+}
+
+fn main() {
+    print(last_two_reversed([1, 2, 3, 4, 5], 2))
+}

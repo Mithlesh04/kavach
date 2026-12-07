@@ -1,0 +1,16 @@
+// Item: int.leading_zeros
+// Category: recipes
+// About: How many bits an id needs to tell a number of things apart.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1 8 10
+
+fn bits_for(count: UInt32) -> Int {
+    32 - (count - 1).leading_zeros()
+}
+
+fn main() {
+    print(bits_for(2), bits_for(256), bits_for(1000))
+}

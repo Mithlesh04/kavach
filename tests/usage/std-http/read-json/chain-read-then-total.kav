@@ -1,0 +1,23 @@
+// Item: std.http.read_json
+// Category: chain
+// About: A list read with read_json is mapped and summed in one chain.
+// Spec: 14.11, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.stringify, list.map, list.sum
+// expect output: 70
+
+use std.http
+use std.json
+
+type Line {
+    price: Int
+    qty: Int
+}
+
+fn main() ! Error {
+    const lines = [Line(price: 20, qty: 2), Line(price: 15, qty: 2)]
+    const request = Request(method: "POST", path: "/cart", headers: [], body: json.stringify(lines).bytes())
+    print((try http.read_json<[Line]>(request)).map(l => l.price * l.qty).sum())
+}

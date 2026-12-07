@@ -1,0 +1,20 @@
+// Item: operator.compound-assignment
+// Category: types
+// About: `-=` on a let of a type with Sub calls its sub method and stores the result.
+// Spec: 2.16, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Stock(units: 7)
+
+type Stock: Sub {
+    units: Int
+
+    fn sub(self, other: Stock) -> Stock { Stock(units: self.units - other.units) }
+}
+
+fn main() {
+    let shelf = Stock(units: 10)
+    shelf -= Stock(units: 3)
+    print(shelf)
+}

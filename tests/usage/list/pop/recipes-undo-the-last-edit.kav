@@ -1,0 +1,20 @@
+// Item: list.pop
+// Category: recipes
+// About: Each edit saves the text before it, and pop takes the last one back.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.push, for
+// expect output: hello world
+
+fn main() {
+    let text = ""
+    let history: [String] = []
+    for word in ["hello", " world", "!"] {
+        history.push(text)
+        text = text + word
+    }
+    text = history.pop() ?? text
+    print(text)
+}

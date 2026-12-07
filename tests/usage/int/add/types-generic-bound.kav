@@ -1,0 +1,22 @@
+// Item: int.add
+// Category: types
+// About: In a function on any T: Add, + on UInt8 values calls their add, overflow checks and all.
+// Spec: 2.16, 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 155
+
+fn total<T: Add>(items: [T], zero: T) -> T {
+    let sum = zero
+    for item in items {
+        sum = sum + item
+    }
+    sum
+}
+
+fn main() {
+    const weights: [UInt8] = [100, 50, 5]
+    print(total(weights, UInt8(0)))
+}

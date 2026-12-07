@@ -1,0 +1,25 @@
+schema = 1
+item = "float"
+category = "stages"
+about = "{left} {op} {right} written with literals is worked out exactly while compiling and rounded once, giving {known}; the same with parameters is rounded at each step while running, giving {running}."
+spec = "2.1, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn at_run_time(left: Float, right: Float) {
+    print(left {op} right)
+}
+
+fn main() {
+    print({left} {op} {right})
+    at_run_time({left}, {right})
+}
+'''
+expect_output = ["{known}", "{running}"]
+columns = ["case", "left", "op", "right", "known", "running"]
+rows = [
+  ["add-tenths",          "0.1",  "+",  "0.2",  "0.3",                 "0.30000000000000004"],
+  ["subtract-tenths",     "0.3",  "-",  "0.1",  "0.2",                 "0.19999999999999998"],
+  ["multiply",            "1.1",  "*",  "2.2",  "2.42",                "2.4200000000000004"],
+  ["divide-one-rounding", "1.0",  "/",  "3.0",  "0.3333333333333333",  "0.3333333333333333"],
+]

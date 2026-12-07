@@ -1,0 +1,20 @@
+// Item: union.all
+// Category: recipes
+// About: Count the orders in each status, listing every status, even one with no orders.
+// Spec: 2.6, 4.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.count
+// expect output: Pending: 1
+// expect output: Paid: 2
+// expect output: Refunded: 0
+
+type Status = Pending | Paid | Refunded
+
+fn main() {
+    const orders = [Status.Paid, Status.Pending, Status.Paid]
+    for status in Status.all() {
+        print(`{status}: {orders.count(o => o == status)}`)
+    }
+}

@@ -1,0 +1,15 @@
+// Item: float.is_finite
+// Category: places
+// About: is_finite is called inside a lambda given to all.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.all
+// expect output: true false
+
+fn main() {
+    const good = [1.5, 2.0]
+    const bad = [1.5, infinity]
+    print(good.all(v => v.is_finite()), bad.all(v => v.is_finite()))
+}

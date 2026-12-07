@@ -1,0 +1,20 @@
+// Item: std.window.title
+// Category: misuse
+// About: `set_title` takes text; a number must be turned into text first.
+// Spec: 14.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.window.set_title
+// Fix:
+//     win.set_title(`{count} unread`)
+// expect compile error
+
+use std.window
+
+fn show_count(win: AppWindow, count: Int) uses Window {
+    win.set_title(count)            // error: type-mismatch
+}
+
+fn main() {
+}

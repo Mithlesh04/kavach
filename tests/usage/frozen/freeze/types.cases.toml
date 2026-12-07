@@ -1,0 +1,16 @@
+schema = 1
+item = "freeze"
+category = "types"
+about = "A list of {type} frozen with freeze() reads its items as before."
+spec = "2.20, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const items: [{type}] = [{sample}, {other}]
+    const frozen = items.freeze()
+    print(frozen[0], frozen.len())
+}
+'''
+expect_output = ["{shown} 2"]
+rows_from = "values"

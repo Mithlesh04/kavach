@@ -1,0 +1,18 @@
+// Item: std.math.exp2
+// Category: misuse
+// About: exp2 takes a Float or a Float32; for whole powers of two there is the Int method pow.
+// Spec: 14.5, 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.pow
+// Fix:
+//     print(2.pow(bits))
+// expect compile error
+
+use std.math
+
+fn main() {
+    const bits: Int = 10
+    print(math.exp2(bits))       // error: type-mismatch
+}

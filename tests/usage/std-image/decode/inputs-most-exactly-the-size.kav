@@ -1,0 +1,17 @@
+// Item: std.image.decode
+// Category: inputs
+// About: `most:` caps the decoded pixels' bytes; a picture of exactly that many bytes is still read.
+// Spec: 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.image.png, std.image.new
+// expect output: 2 x 2
+
+use std.image
+
+fn main() ! ImageError {
+    const tile = image.new(2, 2, [0, 0, 0, 255, 255, 255, 255, 255, 255, 255, 255, 255, 0, 0, 0, 255])
+    const back = try image.decode(image.png(tile), most: 16)
+    print(`{back.width} x {back.height}`)
+}

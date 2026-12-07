@@ -1,0 +1,49 @@
+// Item: std.http.websocket_connect
+// Category: recipes
+// About: A client asks for several prices over one WebSocket, one message each, and prints each answer.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.websocket, std.http.WebSocket.send_text, std.http.WebSocket.receive, std.http.WebSocket.close, std.net.listen
+// Needs: net
+// expect output: tea 20
+// expect output: coffee 30
+// expect output: cake unknown
+
+use std.http
+use std.net
+
+fn price_of(item: String) -> String {
+    match item {
+        "tea" => "20",
+        "coffee" => "30",
+        _ => "unknown",
+    }
+}
+
+fn prices(r: Request) -> Response {
+    http.websocket(r, ws => {
+        while true {
+            const message = (try ws.receive()) ?? break
+            match message {
+                WsMessage.Text(item) => try ws.send_text(`{item} {price_of(item)}`),
+                WsMessage.Binary(_) => {},
+            }
+        }
+    })
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, prices)
+    const ws = try http.websocket_connect(`ws://{listener.address()}/prices`)
+    for item in ["tea", "coffee", "cake"] {
+        try ws.send_text(item)
+        match (try ws.receive()) ?? WsMessage.Text(text: "no answer") {
+            WsMessage.Text(text) => print(text),
+            WsMessage.Binary(_) => print("binary"),
+        }
+    }
+    ws.close()
+}

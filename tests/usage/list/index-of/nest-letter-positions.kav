@@ -1,0 +1,14 @@
+// Item: list.index_of
+// Category: nest
+// About: index_of inside map's lambda gives each letter's position in an alphabet, -1 when it isn't there.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, string.chars
+// expect output: [1, 0, 3, -1]
+
+fn main() {
+    const alphabet = "abcd".chars()
+    print("badz".chars().map(c => alphabet.index_of(c) ?? -1))
+}

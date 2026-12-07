@@ -1,0 +1,18 @@
+// Item: dict.keys
+// Category: misuse
+// About: keys gives every key, not one: it can't be stored as a String.
+// Spec: 2.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const ages = {"asha": 31}
+//     const first: String = ages.keys().first() ?? ""
+//     print(first)
+// expect compile error
+
+fn main() {
+    const ages = {"asha": 31}
+    const first: String = ages.keys()     // error: type-mismatch
+    print(first)
+}

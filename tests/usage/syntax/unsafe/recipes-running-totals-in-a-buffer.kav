@@ -1,0 +1,38 @@
+// Item: unsafe
+// Category: recipes
+// About: Daily sales are copied into a C-style buffer, turned into running totals in place, and copied back into a list by a safe function.
+// Spec: 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, for, list.push
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "sales"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: [5, 12, 12, 20]
+
+fn running_totals(sales: [Int]) -> [Int] {
+    let totals: [Int] = []
+    unsafe {
+        const buffer: Ptr<Int> = alloc(sales.len())
+        for i in 0..sales.len() {
+            buffer[i] = sales[i]
+        }
+        for i in 1..sales.len() {
+            buffer[i] = buffer[i] + buffer[i - 1]
+        }
+        for i in 0..sales.len() {
+            totals.push(buffer[i])
+        }
+        free(buffer)
+    }
+    totals
+}
+
+fn main() {
+    print(running_totals([5, 7, 0, 8]))
+}

@@ -1,0 +1,18 @@
+// Item: operator.logic
+// Category: basic
+// About: `and`, `or` and `not` join Bool values in words.
+// Spec: 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: false
+// expect output: true
+// expect output: true
+
+fn main() {
+    const paid = true
+    const in_stock = false
+    print(paid and in_stock)
+    print(paid or in_stock)
+    print(not in_stock)
+}

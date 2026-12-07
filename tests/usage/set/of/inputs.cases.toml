@@ -1,0 +1,22 @@
+schema = 1
+item = "set.of"
+category = "inputs"
+about = "Set.of given {what} holds {len} values."
+spec = "14.2, 2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const price = 40
+    print(Set.of({args}).len())
+}}
+'''
+expect_output = ["{len}"]
+columns = ["id", "what", "args", "len"]
+rows = [
+  ["variables",           "a variable twice",              "price, price",           "1"],
+  ["expressions",         "expressions with equal results", "price / 2, 10 + 10",    "1"],
+  ["variable-and-literal", "a variable and a literal",     "price, 41",              "2"],
+  ["calls",               "call results",                   "price.min(5), price.max(5)", "2"],
+  ["list-items",          "items read from a list",         "[price, 1][0], [price, 1][1]", "2"],
+]

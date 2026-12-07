@@ -1,0 +1,31 @@
+// Item: std.log.info
+// Category: nest
+// About: log.info runs inside a loop, with a call inside the event it writes; print and log lines come in order.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: start
+// expect output: INFO Paid(order_id: 1, total: 30)
+// expect output: INFO Paid(order_id: 2, total: 5)
+// expect output: end
+
+use std.log
+
+type Paid: LogEvent {
+    order_id: Int
+    total: Int
+}
+
+fn total(prices: [Int]) -> Int {
+    prices.sum(p => p)
+}
+
+fn main() {
+    print("start")
+    const orders = [[10, 20], [5]]
+    for i in 0..orders.len() {
+        log.info(Paid(order_id: i + 1, total: total(orders[i])))
+    }
+    print("end")
+}

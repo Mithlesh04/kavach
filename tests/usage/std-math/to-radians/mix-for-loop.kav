@@ -1,0 +1,23 @@
+// Item: std.math.to_radians
+// Category: mix
+// About: to_radians in a for loop: the four turns of a square add up to near a whole turn.
+// Spec: 14.5, 4.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, float.near
+// expect output: true
+
+use std.math
+
+fn total_turn(corners: [Float]) -> Float {
+    let total = 0.0
+    for corner in corners {
+        total += math.to_radians(corner)
+    }
+    total
+}
+
+fn main() {
+    print(total_turn([90.0, 90.0, 90.0, 90.0]).near(math.tau))
+}

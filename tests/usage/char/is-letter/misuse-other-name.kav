@@ -1,0 +1,14 @@
+// Item: char.is_letter
+// Category: misuse
+// About: The method is is_letter; is_alpha is not a method.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print('a'.is_letter())
+// expect compile error
+
+fn main() {
+    print('a'.is_alpha())              // error: no-method
+}

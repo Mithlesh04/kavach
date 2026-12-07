@@ -1,0 +1,33 @@
+// Item: kavach-toml.run.watch_nan
+// Category: recipes
+// About: A lab keeps the NaN watch on while it works on its numbers, and its mean guards the empty list, so the watch never fires.
+// Spec: 5.9, 10.11, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: optional, list.len
+// File: kavach.toml
+//     [package]
+//     name = "lab"
+//     version = "0.1.0"
+//
+//     [run]
+//     watch_nan = true
+// expect output: 5.0
+// expect output: 0.0
+
+fn mean(readings: [Float]) -> Float? {
+    if readings.len() == 0 {
+        return none
+    }
+    let total = 0.0
+    for reading in readings {
+        total += reading
+    }
+    total / Float(readings.len())
+}
+
+fn main() {
+    print(mean([2.0, 4.0, 9.0]) ?? 0.0)
+    print(mean([]) ?? 0.0)
+}

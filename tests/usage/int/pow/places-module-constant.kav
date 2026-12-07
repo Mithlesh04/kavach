@@ -1,0 +1,19 @@
+// Item: int.pow
+// Category: places
+// About: pow works out a module constant that a function reads.
+// Spec: 14.2, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: const
+// expect output: 5120
+
+const kilobyte = 2.pow(10)
+
+fn bytes_in(kilobytes: Int) -> Int {
+    kilobytes * kilobyte
+}
+
+fn main() {
+    print(bytes_in(5))
+}

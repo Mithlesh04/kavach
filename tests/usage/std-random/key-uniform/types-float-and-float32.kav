@@ -1,0 +1,18 @@
+// Item: std.random.Key.uniform
+// Category: types
+// About: uniform gives a Float or a Float32, as its type argument says.
+// Spec: 14.15, 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+// expect output: true
+
+use std.random
+
+fn main() {
+    const wide: Float = random.key(3).uniform<Float>()
+    const narrow: Float32 = random.key(3).uniform<Float32>()
+    print(wide >= 0.0 and wide < 1.0)
+    print(narrow >= Float32(0.0) and narrow < Float32(1.0))
+}

@@ -1,0 +1,33 @@
+schema = 1
+item = "list.unique_by"
+category = "inputs"
+about = "unique_by given {what} keeps the sales of {shown}."
+spec = "14.2, 3.3"
+since = "1.0.0"
+source = "ai"
+uses = "list.map"
+template = '''
+type Sale {{
+    region: String
+    month: Int
+    amount: Float
+}}
+
+fn main() {{
+    const sales = [
+        Sale(region: "north", month: 1, amount: 120.0),
+        Sale(region: "north", month: 7, amount: 100.0),
+        Sale(region: "south", month: 7, amount: 80.0),
+        Sale(region: "south", month: 1, amount: 60.0),
+    ]
+    print(sales.unique_by({key}).map(s => s.amount))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "key", "shown"]
+rows = [
+  ["field-lambda",  "a `.field` lambda",          ".region",                      "[120.0, 80.0]"],
+  ["int-key",       "a lambda giving an Int",      "s => s.month",                 "[120.0, 100.0]"],
+  ["tuple-key",     "a lambda giving a tuple",     "s => (s.region, s.month)",     "[120.0, 100.0, 80.0, 60.0]"],
+  ["bool-key",      "a lambda giving a Bool",      "s => s.amount > 90.0",         "[120.0, 80.0]"],
+]

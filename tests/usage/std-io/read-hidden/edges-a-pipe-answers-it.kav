@@ -1,0 +1,16 @@
+// Item: std.io.read_hidden
+// Category: edges
+// About: When standard input is a pipe, not a terminal, io.read_hidden reads an ordinary line from it.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Stdin:
+//     open sesame
+// expect output: open sesame
+
+use std.io
+
+fn main() {
+    print(io.read_hidden() ?? "")
+}

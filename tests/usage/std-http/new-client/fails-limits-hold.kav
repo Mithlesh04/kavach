@@ -1,0 +1,27 @@
+// Item: std.http.new_client
+// Category: fails
+// About: A client made with small limits fails with TooLarge on a body past them.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.text, std.http.Client.get, std.net.listen
+// Needs: net
+// expect output: TooLarge(field: "max_body_bytes", limit: 5)
+
+use std.http
+use std.net
+
+fn long(r: Request) -> Response {
+    http.text(200, "a body of thirty bytes, nearly")
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, long)
+    const web = http.new_client(limits: FetchLimits(max_body_bytes: 5))
+    match web.get(`http://{listener.address()}/`) {
+        ok(r) => print(r.status),
+        err(e) => print(e),
+    }
+}

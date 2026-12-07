@@ -1,0 +1,22 @@
+// Item: std.term.prompt_secret
+// Category: recipes
+// About: A lock screen asks for a PIN and compares it with the stored one; only the revealed result of the comparison is used.
+// Spec: 14.13, 8.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: reveal, if
+// Stdin:
+//     4821
+// expect output: PIN? unlocked
+
+use std.term
+
+fn main() {
+    const pin = term.prompt_secret("PIN?") ?? return
+    if reveal(pin.text == "4821") {
+        print("unlocked")
+    } else {
+        print("wrong PIN")
+    }
+}

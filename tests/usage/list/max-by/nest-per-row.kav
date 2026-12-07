@@ -1,0 +1,14 @@
+// Item: list.max_by
+// Category: nest
+// About: max_by inside map's lambda finds the longest word of each row.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: ["milk", "sugar"]
+
+fn main() {
+    const rows = [["tea", "om", "milk"], ["sugar"]]
+    print(rows.map(r => r.max_by(w => w.len()) ?? ""))
+}

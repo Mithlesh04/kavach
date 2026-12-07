@@ -1,0 +1,17 @@
+// Item: std.http.hpack.encode
+// Category: misuse
+// About: hpack.encode takes Header values, not header lines as text.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const block = hpack.encode([Header(name: "content-type", value: "text/plain")])
+// expect compile error
+
+use std.http.hpack
+
+fn main() {
+    const block = hpack.encode(["content-type: text/plain"])       // error: type-mismatch
+    print(block.len())
+}

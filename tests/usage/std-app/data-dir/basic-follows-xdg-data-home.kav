@@ -1,0 +1,22 @@
+// Item: std.app.data_dir
+// Category: basic
+// About: On Linux a program's data folder is `$XDG_DATA_HOME/name`, made if missing.
+// Spec: 14.30
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.exists
+// Needs: files
+// Only: linux
+// Env: XDG_DATA_HOME=/tmp/kavach-usage-data
+// expect output: /tmp/kavach-usage-data/Skyfall
+// expect output: true
+
+use std.app
+use std.fs
+
+fn main() ! Error uses Fs, Console {
+    const saves = try app.data_dir("Skyfall")
+    print(saves)
+    print(fs.exists(saves))
+}

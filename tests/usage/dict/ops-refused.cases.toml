@@ -1,0 +1,22 @@
+schema = 1
+item = "dict"
+category = "ops"
+about = "`{line}` is refused when compiling: {why}."
+spec = "1.8, 2.2, 2.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const prices = {{"tea": 4, "milk": 9}}
+    {line}     // error: {code}
+}}
+'''
+expect_compile_error = true
+columns = ["id", "line", "code", "why"]
+rows = [
+  ["order-of-dicts",      'print(prices < {"tea": 5})',   "type-mismatch", "a dict has no order"],
+  ["sort-list-of-dicts",  'print([prices, prices].sort())', "type-mismatch", "a list of dicts has no order, so it can't be sorted"],
+  ["remove-on-const",     'prices.remove("tea")',          "cannot-change", "remove changes the dict, so it needs a let"],
+  ["plus-equals-on-const", 'prices["tea"] += 1',           "cannot-change", "changing an entry changes the dict, so it needs a let"],
+  ["read-is-optional",    'print(prices["tea"] + 1)',      "type-mismatch", "a read gives an `Int?`: write `(prices[\"tea\"] ?? 0) + 1`"],
+]

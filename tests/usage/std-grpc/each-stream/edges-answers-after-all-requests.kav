@@ -1,0 +1,36 @@
+// Item: std.grpc.each_stream
+// Category: edges
+// About: The handler sees every request at once, so its first answer can already count them all.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.serve, std.grpc.read_all, std.grpc.reply_stream, std.net.listen
+// Needs: net
+// expect output: 1 of 4
+// expect output: 2 of 4
+
+use std.grpc
+use std.net
+
+pub type Step {
+    n: Int
+}
+
+pub type Seen {
+    n: Int
+    of: Int
+}
+
+fn first_two(call: GrpcCall) -> GrpcReply {
+    const steps = grpc.read_all<Step>(call) catch _ => []
+    grpc.reply_stream(steps[:2].map(s => Seen(n: s.n, of: steps.len())))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, first_two)
+    const target = `http://{listener.address()}`
+    const steps = (1..=4).map(n => Step(n: n))
+    try grpc.each_stream<Step, Seen>(target, "/game.Steps/Walk", steps, s => print(`{s.n} of {s.of}`))
+}

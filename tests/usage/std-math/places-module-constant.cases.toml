@@ -1,0 +1,51 @@
+schema = 1
+item = "{func}"
+category = "places"
+about = "{func} works out a module constant, {name}, before main starts: {show} is {shown}."
+spec = "14.5, 1.13"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+const {name} = {call}
+
+fn main() {
+    print({show})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "func", "name", "call", "show", "shown"]
+rows = [
+  ["abs",        "std.math.abs",        "offset",       "math.abs(-12)",                 "offset",                               "12"],
+  ["acos",       "std.math.acos",       "right_angle",  "math.acos(0.0)",                "right_angle.near(math.pi / 2.0)",      "true"],
+  ["acosh",      "std.math.acosh",      "rapidity",     "math.acosh(1.25)",              "rapidity.near(math.ln(2.0))",          "true"],
+  ["asin",       "std.math.asin",       "steepest",     "math.asin(1.0)",                "steepest.near(math.pi / 2.0)",         "true"],
+  ["asinh",      "std.math.asinh",      "level",        "math.asinh(1.0)",               "level.near(0.881373587019543)",        "true"],
+  ["atan",       "std.math.atan",       "diagonal",     "math.atan(1.0)",                "diagonal.near(math.pi / 4.0)",         "true"],
+  ["atan2",      "std.math.atan2",      "north",        "math.atan2(1.0, 0.0)",          "north.near(math.pi / 2.0)",            "true"],
+  ["atanh",      "std.math.atanh",      "spread",       "math.atanh(0.5)",               "spread.near(0.5493061443340549)",      "true"],
+  ["cbrt",       "std.math.cbrt",       "side",         "math.cbrt(-8.0)",               "side",                                 "-2.0"],
+  ["ceil",       "std.math.ceil",       "crates",       "math.ceil(7.2)",                "crates",                               "8.0"],
+  ["clamp",      "std.math.clamp",      "volume",       "math.clamp(14, 0, 10)",         "volume",                               "10"],
+  ["comb",       "std.math.comb",       "pairs",        "math.comb(6, 2)",               "pairs ?? 0",                           "15"],
+  ["copysign",   "std.math.copysign",   "debit",        "math.copysign(3.0, -0.0)",      "debit",                                "-3.0"],
+  ["cos",        "std.math.cos",        "brightest",    "math.cos(0.0)",                 "brightest.near(1.0)",                  "true"],
+  ["cosh",       "std.math.cosh",       "lowest",       "math.cosh(0.0)",                "lowest",                               "1.0"],
+  ["e",          "std.math.e",          "doubled",      "math.e * 2.0",                  "doubled.near(5.43656365691809)",       "true"],
+  ["erf",        "std.math.erf",        "centre",       "math.erf(0.0)",                 "centre",                               "0.0"],
+  ["erfc",       "std.math.erfc",       "both_tails",   "math.erfc(0.0)",                "both_tails.near(1.0)",                 "true"],
+  ["exp",        "std.math.exp",        "unit",         "math.exp(0.0)",                 "unit.near(1.0)",                       "true"],
+  ["exp2",       "std.math.exp2",       "kilo",         "math.exp2(10.0)",               "kilo",                                 "1024.0"],
+  ["expm1",      "std.math.expm1",      "gain",         "math.expm1(1.0)",               "gain.near(math.e - 1.0)",              "true"],
+  ["factorial",  "std.math.factorial",  "orders",       "math.factorial(5)",             "orders",                               "120"],
+  ["floor",      "std.math.floor",      "boxes",        "math.floor(7.8)",               "boxes",                                "7.0"],
+  ["fma",        "std.math.fma",        "fused",        "math.fma(0.1, 10.0, -1.0)",     "fused",                                "5.551115123125783e-17"],
+  ["gamma",      "std.math.gamma",      "ways",         "math.gamma(5.0)",               "ways",                                 "24.0"],
+  ["gcd",        "std.math.gcd",        "tile",         "math.gcd(48, 36)",              "tile",                                 "12"],
+  ["hypot",      "std.math.hypot",      "across",       "math.hypot(6.0, 8.0)",          "across.near(10.0)",                    "true"],
+  ["inf",        "std.math.inf",        "no_limit",     "math.inf",                      "no_limit",                             "inf"],
+  ["is-prime",   "std.math.is_prime",   "lucky",        "math.is_prime(97)",             "lucky",                                "true"],
+  ["isqrt",      "std.math.isqrt",      "side",         "math.isqrt(17)",                "side",                                 "4"],
+  ["lcm",        "std.math.lcm",        "meet",         "math.lcm(6, 8)",                "meet ?? 0",                            "24"],
+]

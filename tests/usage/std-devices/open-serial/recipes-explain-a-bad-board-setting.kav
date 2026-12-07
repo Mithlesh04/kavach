@@ -1,0 +1,33 @@
+// Item: std.devices.open_serial
+// Category: recipes
+// About: A board's settings come from a record, and a port that can't be opened is explained in one friendly line.
+// Spec: 14.18, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: type, match, catch
+// expect output: board "usage-no-such-port": check the settings (0 isn't a baud rate)
+
+use std.devices
+
+type Board {
+    path: String
+    baud: Int
+}
+
+fn explain(e: DeviceError) -> String {
+    match e {
+        DeviceError.NotFound(path) => `board "{path}": not plugged in`,
+        DeviceError.Denied(path) => `board "{path}": in use by another program`,
+        DeviceError.Failed(path, reason) => `board "{path}": check the settings ({reason})`,
+    }
+}
+
+fn main() uses Serial, Console {
+    const board = Board(path: "usage-no-such-port", baud: 0)
+    const port = devices.open_serial(board.path, board.baud) catch e => {
+        print(explain(e))
+        return
+    }
+    port.close()
+}

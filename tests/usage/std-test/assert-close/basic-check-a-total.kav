@@ -1,0 +1,16 @@
+// Item: std.test.assert_close
+// Category: basic
+// About: test.assert_close gives nothing when a sum of prices is close to the total wanted, so the program goes on.
+// Spec: 14.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: the total is 0.6
+
+use std.test
+
+fn main() ! Error {
+    const total = 0.1 + 0.2 + 0.3
+    try test.assert_close(total, 0.6)
+    print("the total is 0.6")
+}

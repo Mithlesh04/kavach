@@ -1,0 +1,12 @@
+// Item: string.index
+// Category: basic
+// About: s[i] gives the character at position i as a Char.
+// Spec: 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: c
+
+fn main() {
+    print("chai"[0])
+}

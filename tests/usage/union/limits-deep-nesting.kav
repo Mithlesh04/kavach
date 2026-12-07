@@ -1,0 +1,15 @@
+// Item: union
+// Category: limits
+// About: A variant may hold a list of its own union, nested as deep as the value needs.
+// Spec: 2.25, 2.6, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Node(items: [Leaf(value: 1), Node(items: [Node(items: [Leaf(value: 2)])])])
+
+type Tree = Leaf(value: Int) | Node(items: [Tree])
+
+fn main() {
+    const inner = Tree.Node(items: [Tree.Node(items: [Tree.Leaf(value: 2)])])
+    print(Tree.Node(items: [Tree.Leaf(value: 1), inner]))
+}

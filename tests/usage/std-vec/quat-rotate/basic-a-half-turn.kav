@@ -1,0 +1,16 @@
+// Item: std.vec.Quat.rotate
+// Category: basic
+// About: A half turn around y takes x to minus x.
+// Spec: 14.28, 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.math
+use std.vec
+
+fn main() {
+    const q = Quat.around(Vec3(x: 0.0, y: 1.0, z: 0.0), math.pi)
+    print(q.rotate(Vec3(x: 1.0, y: 0.0, z: 0.0)).distance(Vec3(x: -1.0, y: 0.0, z: 0.0)) < 0.000001)
+}

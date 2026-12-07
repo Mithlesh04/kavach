@@ -1,0 +1,19 @@
+// Item: bigint.max
+// Category: mix
+// About: An if tells which of two huge numbers max picked.
+// Spec: 14.2, 1.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// expect output: two to the 64
+
+fn main() {
+    const power: BigInt = 2 ** 64
+    const ten: BigInt = 10 ** 19
+    if power.max(ten) == power {
+        print("two to the 64")
+    } else {
+        print("ten to the 19")
+    }
+}

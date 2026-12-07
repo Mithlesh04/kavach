@@ -1,0 +1,28 @@
+// Item: match
+// Category: types
+// About: A record pattern inside a variant pattern takes the record's fields.
+// Spec: 4.3, 2.6, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: order 7 placed for 450
+// expect output: order 8 cancelled
+
+type Order {
+    id: Int
+    total: Int
+}
+
+type Event = Placed(order: Order) | Cancelled(id: Int)
+
+fn describe(event: Event) -> String {
+    match event {
+        Event.Placed(order: Order(id, total)) => `order {id} placed for {total}`,
+        Event.Cancelled(id) => `order {id} cancelled`,
+    }
+}
+
+fn main() {
+    print(describe(Event.Placed(order: Order(id: 7, total: 450))))
+    print(describe(Event.Cancelled(id: 8)))
+}

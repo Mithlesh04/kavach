@@ -1,0 +1,16 @@
+// Item: std.time.parse_time
+// Category: misuse
+// About: A 12-hour clock in a pattern needs A, so a pattern without it breaks parse_time's require.
+// Spec: 14.4, 7.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print((try time.parse_time("9:05 PM", "h:mm A")).iso())
+// expect panic: contract failed
+
+use std.time
+
+fn main() ! Error {
+    print((try time.parse_time("9:05", "h:mm")).iso())
+}

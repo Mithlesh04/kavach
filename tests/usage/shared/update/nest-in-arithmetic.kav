@@ -1,0 +1,13 @@
+// Item: shared.update
+// Category: nest
+// About: update gives the new value, which is used inside an arithmetic expression.
+// Spec: 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 50
+
+fn main() {
+    const hits = Shared(4)
+    print(hits.update(n => n + 1) * 10)
+}

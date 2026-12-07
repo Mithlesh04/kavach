@@ -1,0 +1,19 @@
+// Item: std.system.terminate
+// Category: misuse
+// About: A program is named by its pid, a whole number, not by text.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     try system.terminate(pid)
+// expect compile error
+
+use std.system
+
+fn stop(pid: Int) ! SystemError uses System.critical.write {
+    try system.terminate(`{pid}`)         // error: type-mismatch
+}
+
+fn main() {
+}

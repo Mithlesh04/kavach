@@ -1,0 +1,13 @@
+// Item: dict.map_values
+// Category: basic
+// About: map_values keeps the keys, in their order, and passes each value through the lambda.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: {"tea": 8, "milk": 18}
+
+fn main() {
+    const prices = {"tea": 4, "milk": 9}
+    print(prices.map_values(p => p * 2))
+}

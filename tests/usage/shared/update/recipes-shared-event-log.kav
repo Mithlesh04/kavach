@@ -1,0 +1,24 @@
+// Item: shared.update
+// Category: recipes
+// About: Tasks add lines to one shared event log, and each learns how long the log was after its line.
+// Spec: 6.2, 9.1, 9.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: shared.get, spawn, task.wait, try, list.len
+// expect output: 2
+// expect output: 3
+// expect output: ["started", "saved cart", "paid order"]
+
+fn record(log: Shared<[String]>, event: String) -> Int {
+    log.update(lines => lines + [event]).len()
+}
+
+fn main() ! Error {
+    const log = Shared(["started"])
+    const saving = spawn record(log, "saved cart")
+    const paying = spawn record(log, "paid order")
+    print(try saving.wait())
+    print(try paying.wait())
+    print(log.get())
+}

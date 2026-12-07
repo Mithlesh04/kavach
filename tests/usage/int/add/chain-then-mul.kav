@@ -1,0 +1,14 @@
+// Item: int.add
+// Category: chain
+// About: add, then mul: (10 + 5) * 2.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.mul
+// expect output: 30
+
+fn main() {
+    const price = 10
+    print(price.add(5).mul(2))
+}

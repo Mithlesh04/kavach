@@ -1,0 +1,14 @@
+// Item: optional.unwrap
+// Category: basic
+// About: unwrap gives the value an optional holds, with a warning outside tests as it says nothing of why.
+// Spec: 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect warning
+// expect output: 15
+
+fn main() {
+    const discount: Int? = 15
+    print(discount.unwrap())         // warning: check
+}

@@ -1,0 +1,18 @@
+// Item: unfreeze
+// Category: fails
+// About: A key of the right type that isn't equal fails with an error, which catch turns into a fallback.
+// Spec: 2.20, 5.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [0]
+
+type Key {
+    n: Int
+}
+
+fn main() {
+    const sealed = [1, 2].freeze(key: Key(n: 1))
+    const opened = sealed.unfreeze(key: Key(n: 2)) catch _ => [0]
+    print(opened)
+}

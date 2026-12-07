@@ -1,0 +1,18 @@
+// Item: with
+// Category: forms
+// About: with sets a field that may be left out back to none.
+// Spec: 2.4, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Task(title: "ship", note: none)
+
+type Task {
+    title: String
+    note?: String
+}
+
+fn main() {
+    const task = Task(title: "ship", note: "today")
+    print(task with { note: none })
+}

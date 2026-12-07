@@ -1,0 +1,22 @@
+// Item: kavach-cli.fix
+// Category: basic
+// About: kavach fix makes a const that the code changes a let, a safe fix.
+// Spec: 12.7, 1.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: const, let
+// Stages: check, fix
+// Fix:
+//     fn main() {
+//         let visitors = 1
+//         visitors = 2
+//         print(visitors)
+//     }
+// expect compile error
+
+fn main() {
+    const visitors = 1
+    visitors = 2                       // error: cannot-change
+    print(visitors)
+}

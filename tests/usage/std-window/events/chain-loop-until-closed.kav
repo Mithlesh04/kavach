@@ -1,0 +1,35 @@
+// Item: std.window.events
+// Category: chain
+// About: A window's loop reads `events()` until `Closed`, keeping the last size a `Resized` event gave.
+// Spec: 14.22, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, while, match
+// expect test pass
+
+use std.window
+
+fn last_size(win: AppWindow) -> (Int, Int) uses Window {
+    let size = (0, 0)
+    let open = true
+    while open {
+        for e in win.events() {
+            match e {
+                Event.Resized(w, h) => {
+                    size = (w, h)
+                },
+                Event.Closed => {
+                    open = false
+                },
+                _ => {}
+            }
+        }
+    }
+    size
+}
+
+test "the loop keeps the last size" uses Window with Window = fake(events: [Event.Resized(width: 1000, height: 700), Event.Redraw, Event.Resized(width: 1200, height: 800), Event.Closed]) {
+    const win = try window.open("Chart", 800, 600)
+    assert last_size(win) == (1200, 800)
+}

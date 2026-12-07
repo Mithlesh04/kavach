@@ -1,0 +1,23 @@
+// Item: module-constant
+// Category: stages
+// About: A module constant from a call whose known argument breaks the function's require is a compile error, not a panic before main starts.
+// Spec: 1.13, 7.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require, fn
+// Fix:
+//     const sale_price = price_after(500, 50)
+// expect compile error
+
+fn price_after(price: Int, rate: Int) -> Int
+    require rate <= 100
+{
+    price - price * rate / 100
+}
+
+const sale_price = price_after(500, 150)      // error: always-fails
+
+fn main() {
+    print(`{sale_price} rupees`)
+}

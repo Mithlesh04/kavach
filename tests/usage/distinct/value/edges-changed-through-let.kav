@@ -1,0 +1,19 @@
+// Item: distinct.value
+// Category: edges
+// About: A let changes the value it holds with op= on .value, and a whole new value with =.
+// Spec: 2.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 10
+// expect output: 1
+
+type Score = distinct Int
+
+fn main() {
+    let score = Score(7)
+    score.value += 3
+    print(score)
+    score = Score(1)
+    print(score)
+}

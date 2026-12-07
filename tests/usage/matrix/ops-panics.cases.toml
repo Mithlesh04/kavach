@@ -1,0 +1,27 @@
+schema = 1
+item = "matrix"
+category = "ops"
+about = "{what}: a panic."
+spec = "14.33, 2.19"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.tensor
+
+fn main() {{
+    const a = tensor.of_rows([[1.0, 2.0], [3.0, 4.0]])
+    const b = tensor.of_rows([[5.0, 6.0], [7.0, 8.0]])
+    print(a.shape == b.shape)
+    print({expr})
+}}
+'''
+expect_output = ["true"]
+expect_panic = ""
+columns = ["id", "what", "expr"]
+rows = [
+  ["product-sizes",     "A 2 by 2 matrix times a 3 by 3 one",       "(a @ tensor.ones<Float>([3, 3])).to_rows()"],
+  ["row-past-the-end",  "Row 2 of a matrix of 2 rows",              "a[2, 0]"],
+  ["column-below-zero", "A column worked out to -1",                "b[0, a.len() - 5]"],
+  ["broadcast-misfit",  "Adding a vector of 3 to rows of 2",        "(a + tensor.of([1.0, 2.0, 3.0])).to_rows()"],
+  ["det-not-square",    "det of a 1 by 3 matrix",                   "tensor.of_rows([[1.0, 2.0, 3.0]]).det()"],
+]

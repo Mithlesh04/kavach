@@ -1,0 +1,48 @@
+// Item: try
+// Category: forms
+// About: try works when the callee's error type is a member of the caller's union of error types.
+// Spec: 5.2, 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, catch, match
+// expect output: file: Missing(path: "you.txt")
+// expect output: 0
+// expect output: parse: Broken(line: 1)
+// expect output: 0
+
+type FileError = Missing(path: String)
+type ParseError = Broken(line: Int)
+type ProfileError = FileError | ParseError
+
+fn read_file(path: String) -> String ! FileError {
+    if path != "me.txt" {
+        fail FileError.Missing(path: path)
+    }
+    "name"
+}
+
+fn parse_profile(text: String) -> Int ! ParseError {
+    if text.len() < 5 {
+        fail ParseError.Broken(line: 1)
+    }
+    text.len()
+}
+
+fn load_profile(path: String) -> Int ! ProfileError {
+    const text = try read_file(path)
+    try parse_profile(text)
+}
+
+fn main() {
+    for path in ["you.txt", "me.txt"] {
+        const size = load_profile(path) catch e => {
+            match e {
+                f: FileError => print(`file: {f}`),
+                p: ParseError => print(`parse: {p}`),
+            }
+            0
+        }
+        print(size)
+    }
+}

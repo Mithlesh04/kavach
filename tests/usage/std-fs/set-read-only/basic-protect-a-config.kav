@@ -1,0 +1,25 @@
+// Item: std.fs.set_read_only
+// Category: basic
+// About: set_read_only makes a file read-only, which fs.info then reports.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.info
+// Needs: files
+// expect output: false
+// expect output: true
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-set-read-only-basic"
+    const path = `{dir}/config.toml`
+    try fs.create_dir(dir)
+    try fs.write_text(path, "port = 8080")
+    print((try fs.info(path)).read_only)
+    try fs.set_read_only(path, true)
+    print((try fs.info(path)).read_only)
+    try fs.set_read_only(path, false)
+    try fs.remove_all(dir)
+}

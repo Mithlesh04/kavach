@@ -1,0 +1,22 @@
+// Item: list.is_full
+// Category: recipes
+// About: Guests take seats until the list is full, then wait.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.push, for, if
+// expect output: seated ["asha", "ravi"], waiting ["mei"]
+
+fn main() {
+    let seats: [String]<max: 2> = []
+    let waiting: [String] = []
+    for name in ["asha", "ravi", "mei"] {
+        if seats.is_full() {
+            waiting.push(name)
+        } else {
+            seats.push(name)
+        }
+    }
+    print(`seated {seats}, waiting {waiting}`)
+}

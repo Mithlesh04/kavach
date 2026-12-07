@@ -1,0 +1,16 @@
+// Item: std.math.sinh
+// Category: places
+// About: sinh is called in the lambda of sum: as it is odd, sinh(-1) and sinh(1) add to near 0.
+// Spec: 14.5, 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda, list.sum, float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    const points = [-1.0, 1.0]
+    print(points.sum(x => math.sinh(x)).near(0.0))
+}

@@ -1,0 +1,21 @@
+// Item: std.fs.copy_all
+// Category: misuse
+// About: Copying a folder writes files, so a function with only Fs.read can't do it.
+// Spec: 14.3, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn snapshot(source: String, target: String) ! FsError uses Fs.write {
+//         try fs.copy_all(source, target)
+//     }
+// expect compile error
+
+use std.fs
+
+pub fn snapshot(source: String, target: String) ! FsError uses Fs.read {
+    try fs.copy_all(source, target)       // error: capability
+}
+
+fn main() {
+}

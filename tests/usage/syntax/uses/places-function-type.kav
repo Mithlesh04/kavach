@@ -1,0 +1,17 @@
+// Item: uses
+// Category: places
+// About: A function type with `uses ()` takes only functions that use no capability.
+// Spec: 3.4, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda
+// expect output: 42
+
+fn apply(f: fn(Int) -> Int uses (), n: Int) -> Int {
+    f(n)
+}
+
+fn main() {
+    print(apply(x => x * 2, 21))
+}

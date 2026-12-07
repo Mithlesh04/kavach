@@ -1,0 +1,17 @@
+// Item: std.http.text
+// Category: basic
+// About: http.text makes a response with a status and a text body.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 200
+// expect output: all good
+
+use std.http
+
+fn main() {
+    const answer = http.text(200, "all good")
+    print(answer.status)
+    print(answer.body.text() ?? "")
+}

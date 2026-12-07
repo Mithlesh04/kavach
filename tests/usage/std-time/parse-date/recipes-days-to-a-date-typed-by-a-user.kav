@@ -1,0 +1,18 @@
+// Item: std.time.parse_date
+// Category: recipes
+// About: A date typed in a form as day, month and year is read with a pattern, and the days to it are counted.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Date.days_until
+// expect output: 51 days to go
+
+use std.time
+
+fn main() ! Error {
+    const typed = "25/12/2026"
+    const event = try time.parse_date(typed, "DD/MM/YYYY")
+    const today = time.Date(year: 2026, month: 11, day: 4)
+    print(`{today.days_until(event)} days to go`)
+}

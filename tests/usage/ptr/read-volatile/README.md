@@ -1,0 +1,19 @@
+# ptr.read_volatile
+
+`p.read_volatile() -> T` gives the value at `p`, read from memory each time it runs, in program order with the other volatile reads and writes. A record is read field by field. It is allowed only inside `unsafe { … }` and runs in native code, so every case here is `Only: native`. Spec [6.5](../../../../docs/spec/06-memory.md#65-hardware-registers-volatile-memory).
+
+The cases read memory from `alloc`, never a real device's address: that would change the host.
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-read-a-status-word](basic-read-a-status-word.kav) | basic | positive | read a `UInt32` |
+| [inputs-pointer-made-from-an-address](inputs-pointer-made-from-an-address.kav) | inputs | positive | a pointer from `Ptr.at` |
+| [nest-in-a-bit-test](nest-in-a-bit-test.kav) | nest | positive | masked and compared in one condition |
+| [chain-field-of-a-record](chain-field-of-a-record.kav) | chain | positive | a field of a record read field by field |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | zeroed memory, `Bool`, the largest `UInt64`, the smallest `Int8` |
+| [misuse-given-an-index](misuse-given-an-index.kav) | misuse | negative | an index, which it doesn't take |
+| [conformance: read-volatile-needs-unsafe](../../../conformance/06-memory/read-volatile-needs-unsafe.kav) | misuse | conformance | outside `unsafe` |
+| [recipes-decode-a-status-register](recipes-decode-a-status-register.kav) | recipes | positive | a status register's bits as a word |
+| [stages-a-test-block-runs-in-native-code](stages-a-test-block-runs-in-native-code.kav) | stages | positive; passes under test | a test block reads memory of its own, and `kavach test` runs it in native code |
+| n/a | fails | | a misaligned address is undefined behaviour, which no case may check |
+| n/a | layout | | made by the tool from other cases |

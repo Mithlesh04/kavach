@@ -1,0 +1,22 @@
+// Item: std.json.decode_value
+// Category: places
+// About: decode_value runs in a lambda given to map, once for each item of an array.
+// Spec: 2.12, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, json.list, catch
+// expect output: [Item(name: "pen", qty: 2), Item(name: "?", qty: 0)]
+
+use std.json
+
+type Item {
+    name: String
+    qty: Int
+}
+
+fn main() ! JsonError {
+    const doc = try json.parse(`[\{"name": "pen", "qty": 2}, \{"name": 7}]`)
+    const items = (doc.list() ?? []).map(j => json.decode_value<Item>(j) catch _ => Item(name: "?", qty: 0))
+    print(items)
+}

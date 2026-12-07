@@ -1,0 +1,14 @@
+// Item: bigint.abs
+// Category: nest
+// About: abs of a difference is used inside a sum.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 9223372036854775809
+
+fn main() {
+    const low: BigInt = -9223372036854775808
+    const one: BigInt = 1
+    print(low.abs() + one)
+}

@@ -1,0 +1,18 @@
+// Item: stream.max
+// Category: recipes
+// About: Find the length of the longest name, or 0 when there are no names.
+// Spec: 2.22, 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: stream.map, string.len, optional
+// Known-bug: not built (spec 2.22)
+// expect output: 8
+
+fn longest(names: Stream<String>) -> Int {
+    names.map(n => n.len()).max() ?? 0
+}
+
+fn main() {
+    print(longest(["asha", "ravindra"]))
+}

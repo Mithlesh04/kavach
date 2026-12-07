@@ -1,0 +1,21 @@
+// Item: std.regex.Regex.find
+// Category: recipes
+// About: Find the first email address in a message.
+// Spec: 14.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: asha.rao@example.com
+// expect output: no email
+
+use std.regex
+
+fn first_email(message: String, email: Regex) -> String {
+    email.find(message) ?? "no email"
+}
+
+fn main() ! Error {
+    const email = try regex.new("[\w.+-]+@[\w-]+\.[\w.]+")
+    print(first_email("write to asha.rao@example.com or ravi@example.org", email))
+    print(first_email("call me", email))
+}

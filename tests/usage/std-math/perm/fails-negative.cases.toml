@@ -1,0 +1,24 @@
+schema = 1
+item = "std.math.perm"
+category = "fails"
+about = "perm({n}, {k}) with a negative number breaks perm's contract: a panic."
+spec = "14.5, 7.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn arrange(n: Int, k: Int) -> Int {
+    math.perm(n, k) ?? 0
+}
+
+fn main() {
+    print(arrange({n}, {k}))
+}
+'''
+expect_panic = ""
+columns = ["case", "n", "k"]
+rows = [
+  ["negative-n",  "-3",  "1"],
+  ["negative-k",  "4",   "-2"],
+]

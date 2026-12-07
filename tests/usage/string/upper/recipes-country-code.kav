@@ -1,0 +1,21 @@
+// Item: string.upper
+// Category: recipes
+// About: Turn what a user typed into a country code.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.trim
+// expect output: IN
+// expect output: US
+// expect output: GB
+
+fn country_code(typed: String) -> String {
+    typed.trim().upper()
+}
+
+fn main() {
+    for typed in ["in", " Us ", "GB"] {
+        print(country_code(typed))
+    }
+}

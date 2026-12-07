@@ -1,0 +1,24 @@
+// Item: std.fs.remove_all
+// Category: basic
+// About: fs.remove_all deletes a build folder with everything in it.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.create_dir, std.fs.write_text, std.fs.exists
+// Needs: files
+// expect output: false
+// expect output: true
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-remove-all-basic"
+    try fs.create_dir(`{dir}/build/obj/debug`)
+    try fs.write_text(`{dir}/build/app.exe`, "x")
+    try fs.write_text(`{dir}/build/obj/debug/a.o`, "y")
+    try fs.remove_all(`{dir}/build`)
+    print(fs.exists(`{dir}/build`))
+    print(fs.exists(dir))
+    try fs.remove_all(dir)
+}

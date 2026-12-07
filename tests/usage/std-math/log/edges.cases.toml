@@ -1,0 +1,29 @@
+schema = 1
+item = "std.math.log"
+category = "edges"
+about = "log({value}, {base}) on {type}: {show} is {shown}."
+spec = "14.5, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn logarithm(value: {type}, base: {type}) {
+    const log = math.log(value, base)
+    print({show})
+}
+
+fn main() {
+    logarithm({value}, {base})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "base", "show", "shown"]
+rows = [
+  ["base-2-is-log2",    "Float",    "8.0",     "2.0",   "log",              "3.0"],
+  ["base-10-is-log10",  "Float",    "1000.0",  "10.0",  "log",              "3.0"],
+  ["of-one",            "Float",    "1.0",     "7.0",   "log.near(0.0)",    "true"],
+  ["of-zero",           "Float",    "0.0",     "10.0",  "log",              "-inf"],
+  ["of-negative",       "Float",    "-8.0",    "2.0",   "log.is_nan()",     "true"],
+  ["Float32",           "Float32",  "243.0",   "3.0",   "log.near(5.0)",    "true"],
+]

@@ -1,0 +1,20 @@
+// Item: list.enumerate
+// Category: misuse
+// About: enumerate takes no start number, as Python's does; count from 1 by adding 1.
+// Spec: 2.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const steps = ["tea", "milk"]
+//     for (i, step) in steps.enumerate() {
+//         print(`{i + 1}. {step}`)
+//     }
+// expect compile error
+
+fn main() {
+    const steps = ["tea", "milk"]
+    for (i, step) in steps.enumerate(1) {       // error: arguments
+        print(`{i}. {step}`)
+    }
+}

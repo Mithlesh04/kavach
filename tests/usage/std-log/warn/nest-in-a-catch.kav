@@ -1,0 +1,27 @@
+// Item: std.log.warn
+// Category: nest
+// About: log.warn is called inside a catch, for an error the program handles.
+// Spec: 14.12, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.parse_date
+// expect output: WARN BadDate(text: "2026-02-30")
+// expect output: using today
+
+use std.log
+use std.time
+
+type BadDate: LogEvent {
+    text: String
+}
+
+fn main() {
+    const text = "2026-02-30"
+    const d = time.parse_date(text) catch _ => {
+        log.warn(BadDate(text: text))
+        print("using today")
+        return
+    }
+    print(d.iso())
+}

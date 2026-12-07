@@ -1,0 +1,17 @@
+// Item: std.window.open
+// Category: inputs
+// About: `window.open` takes its settings as named arguments, each with a default, after the title and size.
+// Spec: 14.22.3, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// expect test pass
+
+use std.window
+
+test "a palette window opens with its settings" uses Window with Window = fake {
+    const win = try window.open("Palette", 300, 500, resizable: false, always_on_top: true, decorated: false)
+    assert win.size() == (width: 300, height: 500)
+    assert win.title() == "Palette"
+}

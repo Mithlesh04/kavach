@@ -1,0 +1,14 @@
+// Item: int.compare
+// Category: basic
+// About: compare gives a number below 0 when the receiver comes first.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    const price = 80
+    const budget = 100
+    print(price.compare(budget) < 0)
+}

@@ -1,0 +1,26 @@
+// Item: freeze
+// Category: mix
+// About: A for loop reads the records of a frozen list and adds up their prices.
+// Spec: 2.20, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, record
+// expect output: tea 120
+// expect output: cake 80
+// expect output: total 200
+
+type Order {
+    item: String
+    rupees: Int
+}
+
+fn main() {
+    const orders = [Order(item: "tea", rupees: 120), Order(item: "cake", rupees: 80)].freeze()
+    let total = 0
+    for order in orders {
+        print(`{order.item} {order.rupees}`)
+        total += order.rupees
+    }
+    print(`total {total}`)
+}

@@ -1,0 +1,16 @@
+// Item: std.crypto.decrypt
+// Category: edges
+// About: Sealed empty data opens to empty data.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.aes_key, std.crypto.encrypt
+// expect output: 0
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.aes_key()
+    print((try crypto.decrypt(key, try crypto.encrypt(key, Bytes([])))).len())
+}

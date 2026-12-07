@@ -1,0 +1,15 @@
+schema = 1
+item = "string"
+category = "convert"
+about = "String(value) of a {type} gives its text, as print shows it."
+spec = "2.1, 1.11"
+since = "1.0.0"
+source = "ai"
+rows_from = "values"
+template = '''
+fn main() {
+    const value: {type} = {sample}
+    print("[" + String(value) + "]")
+}
+'''
+expect_output = ["[{shown}]"]

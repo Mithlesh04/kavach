@@ -1,0 +1,14 @@
+// Item: bytes.is_empty
+// Category: nest
+// About: is_empty is the test inside a filter.
+// Spec: 2.13, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.len
+// expect output: 1
+
+fn main() {
+    const parts: [Bytes] = [Bytes([]), Bytes([1])]
+    print(parts.filter(b => not b.is_empty()).len())
+}

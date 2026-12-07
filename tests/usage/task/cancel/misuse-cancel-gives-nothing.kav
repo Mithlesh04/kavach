@@ -1,0 +1,21 @@
+// Item: task.cancel
+// Category: misuse
+// About: cancel gives no value, so it can't be stored in a name.
+// Spec: 9.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn
+// Fix:
+//     job.cancel()
+// expect compile error
+
+fn double(n: Int) -> Int {
+    n * 2
+}
+
+fn main() {
+    const job = spawn double(2)
+    const stopped = job.cancel()        // error: no-value
+    print(stopped)
+}

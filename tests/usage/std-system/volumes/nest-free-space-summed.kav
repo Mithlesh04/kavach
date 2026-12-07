@@ -1,0 +1,16 @@
+// Item: std.system.volumes
+// Category: nest
+// About: system.volumes() is used inside a sum, as a disk report adds up the free space.
+// Spec: 14.25, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum
+// Needs: machine
+// expect output: true
+
+use std.system
+
+fn main() {
+    print(system.volumes().sum(v => v.available) >= 0)
+}

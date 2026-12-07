@@ -1,0 +1,15 @@
+// Item: list.capacity
+// Category: stages
+// About: The same size worked out while running is what List.capacity is for: it compiles and makes a list of at most 5.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [1] false
+
+fn main() {
+    const size = "chai!".len()
+    let seats: [Int] = List.capacity(size)
+    seats.push(1)
+    print(`{seats} {seats.is_full()}`)
+}

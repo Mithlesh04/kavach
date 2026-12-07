@@ -1,0 +1,28 @@
+// Item: if let
+// Category: recipes
+// About: if let takes the first late invoice that find gives, or says all are paid on time.
+// Spec: 4.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.find
+// expect output: remind invoice 12
+// expect output: all paid on time
+
+type Invoice {
+    id: Int
+    days_late: Int
+}
+
+fn remind(invoices: [Invoice]) {
+    if let late = invoices.find(i => i.days_late > 30) {
+        print(`remind invoice {late.id}`)
+    } else {
+        print("all paid on time")
+    }
+}
+
+fn main() {
+    remind([Invoice(id: 11, days_late: 0), Invoice(id: 12, days_late: 45)])
+    remind([Invoice(id: 13, days_late: 5)])
+}

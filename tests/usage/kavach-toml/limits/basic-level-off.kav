@@ -1,0 +1,25 @@
+// Item: kavach-toml.limits.level
+// Category: basic
+// About: With level = "off" a file far over file_lines and a function over fn_lines compile and run with no message.
+// Spec: 12.1, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [limits]
+//     file_lines = 3
+//     fn_lines = 2
+//     level = "off"
+// expect output: 200
+
+fn total(prices: [Int]) -> Int {
+    prices.sum(p => p)
+}
+
+fn main() {
+    print(total([120, 80]))
+}

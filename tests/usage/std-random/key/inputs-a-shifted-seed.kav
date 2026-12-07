@@ -1,0 +1,17 @@
+// Item: std.random.key
+// Category: inputs
+// About: The seed may be a variable or an expression; its top 32 bits go to high.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Key(high: 1, low: 0)
+// expect output: Key(high: 0, low: 2026)
+
+use std.random
+
+fn main() {
+    print(random.key(1 << 32))
+    const year = 2026
+    print(random.key(year))
+}

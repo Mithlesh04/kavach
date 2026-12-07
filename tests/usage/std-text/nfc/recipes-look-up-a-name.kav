@@ -1,0 +1,20 @@
+// Item: std.text.nfc
+// Category: recipes
+// About: Look up a name in a dict by a key that is the same however the name was typed.
+// Spec: 14.9, 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lower
+// expect output: 31
+
+use std.text
+
+fn key(name: String) -> String {
+    text.nfc(name).lower()
+}
+
+fn main() {
+    const ages = {[key(`Jos\u{E9}`)]: 31}
+    print(ages[key(`JOSE\u{301}`)] ?? 0)
+}

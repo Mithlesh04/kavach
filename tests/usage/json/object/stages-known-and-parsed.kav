@@ -1,0 +1,17 @@
+// Item: json.object
+// Category: stages
+// About: object() gives the same on a Json known while compiling as on the same Json parsed while running.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse
+// expect output: {"id": 7, "name": "Asha"} {"id": 7, "name": "Asha"}
+
+use std.json
+
+fn main() ! JsonError {
+    const known: Json = {"id": 7, "name": "Asha"}
+    const parsed = try json.parse(`\{"id": 7, "name": "Asha"}`)
+    print(known.object() ?? {:}, parsed.object() ?? {:})
+}

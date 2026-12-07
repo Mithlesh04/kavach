@@ -1,0 +1,33 @@
+// Item: std.json.parse
+// Category: mix
+// About: Each text is parsed in a for loop and a match names the kind of value it holds.
+// Spec: 2.12, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, match, catch
+// expect output: null
+// expect output: bool
+// expect output: number
+// expect output: text
+// expect output: array
+// expect output: object
+
+use std.json
+
+fn kind(doc: Json) -> String {
+    match doc {
+        Json.Null => "null",
+        Json.Boolean(_) => "bool",
+        Json.Number(_) => "number",
+        Json.Text(_) => "text",
+        Json.Array(_) => "array",
+        Json.Object(_) => "object",
+    }
+}
+
+fn main() {
+    for text in ["null", "true", "-2.5", `"hi"`, "[]", "{}"] {
+        print(kind(json.parse(text) catch _ => Json.Null))
+    }
+}

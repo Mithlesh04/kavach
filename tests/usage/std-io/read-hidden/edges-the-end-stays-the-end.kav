@@ -1,0 +1,19 @@
+// Item: std.io.read_hidden
+// Category: edges
+// About: After the end of input, io.read_hidden and io.read_line both keep giving none.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.io.read_line
+// expect output: none
+// expect output: none
+// expect output: none
+
+use std.io
+
+fn main() {
+    print(io.read_hidden())
+    print(io.read_line())
+    print(io.read_hidden())
+}

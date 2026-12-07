@@ -1,0 +1,22 @@
+// Item: std.crypto.ed25519_verify
+// Category: edges
+// About: An empty signature, a signature cut short, and a signature with one byte more are all false.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_secret, std.crypto.ed25519_public, std.crypto.ed25519_sign
+// expect output: false false false
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.ed25519_secret()
+    const public = try crypto.ed25519_public(key)
+    const data = "order 7".bytes()
+    const signature = try crypto.ed25519_sign(key, data)
+    const empty = crypto.ed25519_verify(public, data, Bytes([]))
+    const short = crypto.ed25519_verify(public, data, signature[:signature.len() - 1])
+    const long = crypto.ed25519_verify(public, data, signature + Bytes([0]))
+    print(`{empty} {short} {long}`)
+}

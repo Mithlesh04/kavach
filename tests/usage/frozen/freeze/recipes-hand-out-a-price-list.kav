@@ -1,0 +1,26 @@
+// Item: freeze
+// Category: recipes
+// About: A function hands out a frozen price list, and a plain function that only reads it adds up a bill.
+// Spec: 2.20
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for
+// expect output: 100
+
+fn price_list() -> Frozen<{String: Int}> {
+    {"tea": 20, "cake": 60}.freeze()
+}
+
+fn bill(prices: {String: Int}, items: [String]) -> Int {
+    let total = 0
+    for item in items {
+        total += prices[item] ?? 0
+    }
+    total
+}
+
+fn main() {
+    const prices = price_list()
+    print(bill(prices, ["tea", "cake", "tea"]))
+}

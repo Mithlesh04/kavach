@@ -1,0 +1,25 @@
+schema = 1
+item = "std.math.abs"
+category = "fails"
+about = "math.abs of {type}'s smallest value doesn't fit, so it panics, as the method does."
+spec = "14.5, 14.2, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn size(value: {type}) -> {type} {
+    math.abs(value)
+}
+
+fn main() {
+    print(size({value}))
+}
+'''
+expect_panic = ""
+columns = ["type", "value"]
+rows = [
+  ["Int",      "-9223372036854775808"],
+  ["Int32",    "-2147483648"],
+  ["Int16",    "-32768"],
+]

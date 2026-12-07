@@ -1,0 +1,23 @@
+schema = 1
+item = "tuple"
+category = "declare"
+about = "A tuple declared as `{decl}` holds its items."
+spec = "2.3, 1.4, 2.10"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    {decl}
+    print(pair)
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "decl", "shown"]
+rows = [
+  ["const-typed",         'const pair: (Int, String) = (7, "x")',         '(7, "x")'],
+  ["let-typed",           'let pair: (Int, String) = (7, "x")',           '(7, "x")'],
+  ["const-inferred",      'const pair = (7, "x")',                        '(7, "x")'],
+  ["optional-item-type",  'const pair: (Int?, String) = (7, "x")',        '(7, "x")'],
+  ["sized-number-item",   'const pair: (UInt8, String) = (255, "x")',     '(255, "x")'],
+  ["from-a-list-item",    'const pair = [(7, "x"), (8, "y")][0]',         '(7, "x")'],
+]

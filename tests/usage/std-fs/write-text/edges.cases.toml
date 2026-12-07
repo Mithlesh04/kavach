@@ -1,0 +1,29 @@
+schema = 1
+item = "std.fs.write_text"
+category = "edges"
+about = "write_text writes {name}, and the file holds exactly that afterwards."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.read_text"
+needs = "files"
+template = """
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-write-text-edges"
+    try fs.create_dir(dir)
+    try fs.write_text(dir + "/edge.txt", "an older and longer text")
+    try fs.write_text(dir + "/edge.txt", {text})
+    print("[" + (try fs.read_text(dir + "/edge.txt")) + "]")
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["[{shown}]"]
+columns = ["name", "text", "shown"]
+rows = [
+  ["empty text over a longer one", '""',             ""],
+  ["one character",                '"x"',            "x"],
+  ["Devanagari text",              '"नमस्ते"',        "नमस्ते"],
+  ["the same text again",          '"an older and longer text"', "an older and longer text"],
+]

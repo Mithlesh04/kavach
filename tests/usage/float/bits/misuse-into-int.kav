@@ -1,0 +1,16 @@
+// Item: float.bits
+// Category: misuse
+// About: bits gives a UInt64, so it can't be stored as an Int.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const raw: UInt64 = ratio.bits()
+// expect compile error
+
+fn main() {
+    const ratio = 0.5
+    const raw: Int = ratio.bits()       // error: type-mismatch
+    print(raw)
+}

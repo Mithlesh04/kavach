@@ -1,0 +1,21 @@
+// Item: std.http.hpack.encode
+// Category: recipes
+// About: A program checks that a response's headers take fewer bytes as an HPACK block than as HTTP/1.1 text lines.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.join, string.bytes
+// expect output: smaller as a block: true
+
+use std.http.hpack
+
+fn main() {
+    const head = [
+        Header(name: ":status", value: "200"),
+        Header(name: "content-type", value: "application/json"),
+        Header(name: "cache-control", value: "no-cache"),
+    ]
+    const lines = head.map(h => `{h.name}: {h.value}\r\n`).join("").bytes().len()
+    print(`smaller as a block: {hpack.encode(head).len() < lines}`)
+}

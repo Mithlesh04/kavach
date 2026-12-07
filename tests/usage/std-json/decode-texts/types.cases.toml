@@ -1,0 +1,32 @@
+schema = 1
+item = "std.json.decode_texts"
+category = "types"
+about = "A {type} field is read from the text {text} as {shown}."
+spec = "2.12, 2.1, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.json
+
+type Cell {
+    value: {type}
+}
+
+fn main() ! JsonError {
+    const cell = try json.decode_texts<Cell>(["value"], [{text}])
+    print(cell.value)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "type", "text", "shown"]
+rows = [
+  ['an-int',            'Int',      '"-42"',      '-42'],
+  ['a-uint8',           'UInt8',    '"255"',      '255'],
+  ['a-float',           'Float',    '"2.5"',      '2.5'],
+  ['a-float-infinity',  'Float',    '"-inf"',     '-inf'],
+  ['a-decimal',         'Decimal',  '"19.90"',    '19.90'],
+  ['a-bool',            'Bool',     '"false"',    'false'],
+  ['a-string',          'String',   '"चाय"',      'चाय'],
+  ['a-char',            'Char',     '"k"',        'k'],
+  ['an-optional-none',  'Int?',     'none',       'none'],
+]

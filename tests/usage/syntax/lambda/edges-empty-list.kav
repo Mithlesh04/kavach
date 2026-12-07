@@ -1,0 +1,14 @@
+// Item: lambda
+// Category: edges
+// About: A lambda given to map over an empty list never runs, and the result is an empty list.
+// Spec: 3.3, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: []
+
+fn main() {
+    const prices: [Int] = []
+    print(prices.map(p => p * 2))
+}

@@ -1,0 +1,19 @@
+// Item: string.upper
+// Category: inputs
+// About: upper works on a parameter and on text joined with +.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: NAMASTE
+// expect output: NAMASTE JI
+
+fn shout(word: String) -> String {
+    word.upper()
+}
+
+fn main() {
+    const greeting = "namaste"
+    print(shout(greeting))
+    print((greeting + " ji").upper())
+}

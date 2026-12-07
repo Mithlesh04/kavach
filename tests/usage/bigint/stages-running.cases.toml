@@ -1,0 +1,23 @@
+schema = 1
+item = "bigint"
+category = "stages"
+about = "{left} {op} {right} on Int parameters is worked out while running, so it keeps its type and panics instead of becoming a BigInt."
+spec = "2.1, 1.8, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn apply(left: Int, right: Int) -> Int {
+    left {op} right
+}
+
+fn main() {
+    print(apply({left}, {right}))
+}
+'''
+expect_panic = ""
+columns = ["case", "left", "op", "right"]
+rows = [
+  ["product",       "234234",                "*",   "23424293429030023"],
+  ["power",         "2",                     "**",  "70"],
+  ["sum-past-Int",  "9223372036854775807",   "+",   "1"],
+]

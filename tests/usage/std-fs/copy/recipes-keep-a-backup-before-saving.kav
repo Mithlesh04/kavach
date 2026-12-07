@@ -1,0 +1,31 @@
+// Item: std.fs.copy
+// Category: recipes
+// About: Before an editor saves a file, it copies the old version to a .bak file.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.exists, std.fs.write_text, std.fs.read_text
+// Needs: files
+// expect output: new text
+// expect output: old text
+
+use std.fs
+
+fn save(path: String, text: String) ! FsError uses Fs {
+    if fs.exists(path) {
+        try fs.copy(path, `{path}.bak`)
+    }
+    try fs.write_text(path, text)
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-copy-recipes"
+    const path = `{dir}/essay.txt`
+    try fs.create_dir(dir)
+    try save(path, "old text")
+    try save(path, "new text")
+    print(try fs.read_text(path))
+    print(try fs.read_text(`{path}.bak`))
+    try fs.remove_all(dir)
+}

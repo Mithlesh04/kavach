@@ -1,0 +1,55 @@
+// Item: kavach-cli.fmt
+// Category: recipes
+// About: A program pasted with mixed indentation and stray blank lines comes out of kavach fmt in the one layout.
+// Spec: 12.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, if
+// Stages: fmt
+// Fix:
+//     type Item {
+//         name: String
+//         price: Int
+//     }
+//
+//     fn main() {
+//         const cart = [
+//             Item(name: "tea", price: 120),
+//             Item(name: "rice", price: 80),
+//         ]
+//         // add up what is in the cart
+//         let total = 0
+//         for item in cart {
+//             if item.price > 100 {
+//                 print(`{item.name} is dear`)
+//             }
+//             total += item.price
+//         }
+//
+//         print(total)
+//     }
+
+type Item {
+  name: String
+      price: Int
+}
+
+fn main() {
+  const cart = [
+  Item(name: "tea", price: 120),
+          Item(name: "rice", price: 80),
+  ]
+        // add up what is in the cart
+  let total = 0
+  for item in cart {
+
+     if item.price > 100 {
+     print(`{item.name} is dear`)
+     }
+     total += item.price
+  }
+
+
+  print(total)
+}

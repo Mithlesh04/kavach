@@ -1,0 +1,16 @@
+// Item: int.pow
+// Category: forms
+// About: x.pow(n) and x ** n are two ways to write the same power.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 144 144
+
+fn square(side: Int) {
+    print(side.pow(2), side ** 2)
+}
+
+fn main() {
+    square(12)
+}

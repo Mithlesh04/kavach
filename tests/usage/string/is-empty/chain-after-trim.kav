@@ -1,0 +1,13 @@
+// Item: string.is_empty
+// Category: chain
+// About: is_empty after trim tells text of only spaces.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.trim
+// expect output: true
+
+fn main() {
+    print("   ".trim().is_empty())
+}

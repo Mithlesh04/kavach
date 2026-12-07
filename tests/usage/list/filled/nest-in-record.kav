@@ -1,0 +1,17 @@
+// Item: list.filled
+// Category: nest
+// About: filled makes the starting value of a record's fixed-length field.
+// Spec: 2.2, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record
+// expect output: Week(hours: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+
+type Week {
+    hours: [Float]<len: 7>
+}
+
+fn main() {
+    print(Week(hours: List<Float, len: 7>.filled(0.0)))
+}

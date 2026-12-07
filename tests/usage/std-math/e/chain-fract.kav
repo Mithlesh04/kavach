@@ -1,0 +1,15 @@
+// Item: std.math.e
+// Category: chain
+// About: e feeds fract, which keeps the part after the 2.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.fract
+// expect output: 0.7182818284590451
+
+use std.math
+
+fn main() {
+    print(math.e.fract())
+}

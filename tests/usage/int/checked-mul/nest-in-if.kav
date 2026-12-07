@@ -1,0 +1,21 @@
+// Item: int.checked_mul
+// Category: nest
+// About: checked_mul is compared with none inside an if.
+// Spec: 5.6, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// expect output: too big
+
+fn area(width: UInt8, height: UInt8) -> String {
+    if width.checked_mul(height) == none {
+        "too big"
+    } else {
+        "fits"
+    }
+}
+
+fn main() {
+    print(area(20, 20))
+}

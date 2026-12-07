@@ -1,0 +1,19 @@
+// Item: stream.slice
+// Category: misuse
+// About: A negative step needs the whole stream, so it is refused.
+// Spec: 2.22, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// Fix:
+//     print(s.to_list()[::-1])
+// expect compile error
+
+fn reversed(s: Stream<Int>) {
+    print(s[::-1].to_list())              // error: check
+}
+
+fn main() {
+    reversed([1, 2, 3])
+}

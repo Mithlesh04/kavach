@@ -1,0 +1,22 @@
+schema = 1
+item = "std.collections.flatten"
+category = "edges"
+about = "flatten of {lists} is {result}: {name}."
+spec = "14.9"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.collections
+
+fn main() {
+    const lists: [[Int]] = {lists}
+    print(collections.flatten(lists))
+}
+"""
+expect_output = ["{result}"]
+columns = ["name", "lists", "result"]
+rows = [
+  ["only-empty-lists", "[[], []]", "[]"],
+  ["one-list", "[[1, 2]]", "[1, 2]"],
+  ["empty-lists-between", "[[], [1], [], [2]]", "[1, 2]"],
+]

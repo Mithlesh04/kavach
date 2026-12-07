@@ -1,0 +1,17 @@
+// Item: string.title
+// Category: recipes
+// About: Clean up a name typed with extra spaces and odd capitals before saving it.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.words, list.join
+// expect output: Asha Rani
+
+fn clean_name(raw: String) -> String {
+    raw.words().join(" ").title()
+}
+
+fn main() {
+    print(clean_name("  aSHA   rani "))
+}

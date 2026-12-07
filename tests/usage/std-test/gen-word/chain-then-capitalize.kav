@@ -1,0 +1,23 @@
+// Item: std.test.Gen.word
+// Category: chain
+// About: capitalize on the word gen.word() gives puts an upper-case letter first.
+// Spec: 14.7, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Sample, ensure, string.capitalize, char.is_upper
+// expect test pass
+
+type City: Sample {
+    name: String
+
+    fn sample(gen: Gen) -> City {
+        City(name: gen.word().capitalize())
+    }
+}
+
+fn city_name(c: City) -> String
+    ensure result[0].is_upper()
+{
+    c.name
+}

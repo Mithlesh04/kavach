@@ -1,0 +1,16 @@
+// Item: std.math.log2
+// Category: mix
+// About: log2 of a list's largest item, which max gives as an optional.
+// Spec: 14.5, 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.max, optional, std.math.ceil
+// expect output: 10.0
+
+use std.math
+
+fn main() {
+    const sizes = [3.0, 17.0, 900.0]
+    print(math.ceil(math.log2(sizes.max() ?? 1.0)))
+}

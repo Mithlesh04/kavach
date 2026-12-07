@@ -1,0 +1,16 @@
+// Item: std.regex.Regex.find_all
+// Category: nest
+// About: find_all's count is filled into a template.
+// Spec: 14.8, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len
+// expect output: 3 words
+
+use std.regex
+
+fn main() ! Error {
+    const word = try regex.new("\w+")
+    print(`{word.find_all("to be, or").len()} words`)
+}

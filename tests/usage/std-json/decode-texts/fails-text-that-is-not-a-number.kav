@@ -1,0 +1,28 @@
+// Item: std.json.decode_texts
+// Category: fails
+// About: A cell that is not a number, for a Float field, is a problem at that field, expecting a number.
+// Spec: 2.12, 5.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, for
+// expect output: price: a number
+
+use std.json
+
+type Item {
+    name: String
+    price: Float
+}
+
+fn main() {
+    match json.decode_texts<Item>(["name", "price"], ["tea", "1,50"]) {
+        ok(i) => print(i),
+        err(JsonError.Invalid(problems)) => {
+            for p in problems {
+                print(`{p.path}: {p.expected}`)
+            }
+        }
+        err(e) => print(e),
+    }
+}

@@ -1,0 +1,28 @@
+// Item: within
+// Category: places
+// About: Each round of a loop spawns a task with its own time limit, worked out from the round's value.
+// Spec: 9.6, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, for, task.wait, catch, duration
+// expect output: timed out after 10 ms
+// expect output: timed out after 20 ms
+
+fn spin(start: Int) -> Int {
+    let n = start
+    while true {
+        n = n % 1000 + 1
+    }
+    n
+}
+
+fn main() {
+    for limit_ms in [10, 20] {
+        const job = spawn spin(0) within limit_ms.ms
+        const _n = job.wait() catch e => {
+            print(e)
+            0
+        }
+    }
+}

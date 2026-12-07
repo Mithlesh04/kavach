@@ -1,0 +1,18 @@
+// Item: std.compress.from_name
+// Category: inputs
+// About: The name may be a variable, such as a header value, or an item of a list.
+// Spec: 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Brotli
+// expect output: Zstd
+
+use std.compress
+
+fn main() {
+    const encoding = "br"
+    print(compress.from_name(encoding))
+    const offered = ["zstd", "gzip"]
+    print(compress.from_name(offered[0]))
+}

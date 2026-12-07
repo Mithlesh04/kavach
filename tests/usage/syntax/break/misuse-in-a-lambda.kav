@@ -1,0 +1,28 @@
+// Item: break
+// Category: misuse
+// About: A lambda's body is a function of its own, so a break inside it can't leave a loop outside.
+// Spec: 4.6, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.for_each
+// Fix:
+//     for name in names {
+//         if name == "stop" {
+//             break
+//         }
+//         print(name)
+//     }
+// expect compile error
+
+fn main() {
+    const names = ["asha", "stop", "ravi"]
+    for _ in 0..1 {
+        names.for_each(name => {
+            if name == "stop" {
+                break       // error: wrong-place
+            }
+            print(name)
+        })
+    }
+}

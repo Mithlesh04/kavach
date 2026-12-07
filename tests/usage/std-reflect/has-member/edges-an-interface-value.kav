@@ -1,0 +1,25 @@
+// Item: std.reflect.has_member
+// Category: edges
+// About: For an interface value, has_member asks the interface, not the type the value holds.
+// Spec: 14.32, 2.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true false
+
+interface Shape {
+    fn area(self) -> Float
+}
+
+type Circle: Shape {
+    radius: Float
+
+    fn area(self) -> Float {
+        3.0 * self.radius * self.radius
+    }
+}
+
+fn main() {
+    const s: Shape = Circle(radius: 1.0)
+    print(`{s.has_member("area")} {s.has_member("radius")}`)
+}

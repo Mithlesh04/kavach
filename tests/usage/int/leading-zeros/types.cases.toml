@@ -1,0 +1,28 @@
+schema = 1
+item = "int.leading_zeros"
+category = "types"
+about = "leading_zeros counts over a {type}'s own width: 1 has {shown}, and the result is an Int."
+spec = "14.2, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn zeros(value: {type}) -> Int {
+    value.leading_zeros()
+}
+
+fn main() {
+    print(zeros(1))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["type", "shown"]
+rows = [
+  ["Int8",    "7"],
+  ["Int16",   "15"],
+  ["Int32",   "31"],
+  ["Int",     "63"],
+  ["UInt8",   "7"],
+  ["UInt16",  "15"],
+  ["UInt32",  "31"],
+  ["UInt64",  "63"],
+]

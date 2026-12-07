@@ -1,0 +1,27 @@
+schema = 1
+item = "{func}"
+category = "stages"
+about = "main has every capability, but a test block has none it isn't given: {func} needs Env, so calling it in a test without uses Env is refused by kavach check."
+spec = "11.8, 14.6, 8.1, 13.6"
+since = "1.0.0"
+source = "ai"
+stages = "check"
+uses = "test"
+template = '''
+use std.cli
+
+type Options {
+    limit: Int = 10
+}
+
+test "{func} in a test" {
+    {call}    // error: capability
+}
+'''
+expect_compile_error = true
+columns = ["func", "call"]
+rows = [
+  ["std.cli.args",  'const _given = cli.args()'],
+  ["std.cli.exit",  'cli.exit(0)'],
+  ["std.cli.parse", 'const _options = try cli.parse<Options>()'],
+]

@@ -1,0 +1,15 @@
+// Item: text-builder.push_char
+// Category: basic
+// About: push_char adds one Char at the end of a builder.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: text-builder.to_string
+// expect output: chai
+
+fn main() {
+    let word = TextBuilder("cha")
+    word.push_char('i')
+    print(word.to_string())
+}

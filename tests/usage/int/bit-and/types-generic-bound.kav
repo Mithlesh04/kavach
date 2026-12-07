@@ -1,0 +1,18 @@
+// Item: int.bit_and
+// Category: types
+// About: In a function on any T: BitAnd, & on UInt16 values calls their bit_and.
+// Spec: 2.16, 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 240
+
+fn shared<T: BitAnd>(left: T, right: T) -> T {
+    left & right
+}
+
+fn main() {
+    const mine: UInt16 = 0x0ff0
+    const theirs: UInt16 = 0x00ff
+    print(shared(mine, theirs))
+}

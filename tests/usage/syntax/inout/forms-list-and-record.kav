@@ -1,0 +1,33 @@
+// Item: inout
+// Category: forms
+// About: An inout list grows with push and an inout record's field changes, and both changes reach the caller.
+// Spec: 3.9, 2.2, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.push, list.join, record
+// expect output: new, sale
+// expect output: User(name: "Asha", visits: 2)
+
+type User {
+    name: String
+    visits: Int
+}
+
+fn add_tag(inout tags: [String], tag: String) {
+    tags.push(tag)
+}
+
+fn visit(inout user: User) {
+    user.visits += 1
+}
+
+fn main() {
+    let tags = ["new"]
+    add_tag(tags, "sale")
+    let asha = User(name: "Asha", visits: 0)
+    visit(asha)
+    visit(asha)
+    print(tags.join(", "))
+    print(asha)
+}

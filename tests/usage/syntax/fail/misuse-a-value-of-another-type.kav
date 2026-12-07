@@ -1,0 +1,25 @@
+// Item: fail
+// Category: misuse
+// About: fail must give a value of the function's error type, not plain text.
+// Spec: 5.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     if age > 150 {
+//         fail AgeError.TooLarge(value: age)
+//     }
+// expect compile error
+
+type AgeError = TooLarge(value: Int)
+
+fn check_age(age: Int) -> Int ! AgeError {
+    if age > 150 {
+        fail "too large"            // error: type-mismatch
+    }
+    age
+}
+
+fn main() {
+    print(check_age(30) catch 0)
+}

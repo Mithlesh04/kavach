@@ -1,0 +1,18 @@
+// Item: stream.for_each
+// Category: edges
+// About: for_each on an empty stream never calls its lambda.
+// Spec: 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// expect output: done
+
+fn run(s: Stream<Int>) {
+    s.for_each(n => print(n))
+    print("done")
+}
+
+fn main() {
+    run([])
+}

@@ -1,0 +1,21 @@
+// Item: std.cli.on_stop
+// Category: edges
+// About: Two holds can be held at once; with no stop asked, letting both go lets the program end as usual.
+// Spec: 14.6, 5.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.StopHold.done, std.cli.StopHold.asked
+// expect output: false false
+// expect output: both let go
+
+use std.cli
+
+fn main() {
+    const saving = cli.on_stop(grace: 5.seconds)
+    const uploading = cli.on_stop(grace: 1.seconds)
+    print(`{saving.asked()} {uploading.asked()}`)
+    saving.done()
+    uploading.done()
+    print("both let go")
+}

@@ -1,0 +1,16 @@
+// Item: std.log.count
+// Category: fails
+// About: A counter only goes up: a difference that comes out negative breaks count's require.
+// Spec: 14.12, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic: contract failed
+
+use std.log
+
+fn main() {
+    const before = 10
+    const after = [7][0]
+    log.count("queue_drained", after - before)
+}

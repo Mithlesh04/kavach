@@ -1,0 +1,19 @@
+// Item: std.math.gcd
+// Category: recipes
+// About: A screen's size is reduced to its aspect ratio by the greatest common divisor.
+// Spec: 14.5, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 16:9 5:4
+
+use std.math
+
+fn aspect(width: Int, height: Int) -> String {
+    const common = math.gcd(width, height)
+    `{width / common}:{height / common}`
+}
+
+fn main() {
+    print(aspect(1920, 1080), aspect(1280, 1024))
+}

@@ -1,0 +1,25 @@
+// Item: with
+// Category: inputs
+// About: with copies the record a function call gives, with a value worked out from a parameter.
+// Spec: 2.4, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Settings(theme: "dark", font_size: 16)
+
+type Settings {
+    theme: String
+    font_size: Int
+}
+
+fn defaults() -> Settings {
+    Settings(theme: "light", font_size: 14)
+}
+
+fn for_user(theme: String, bigger_by: Int) -> Settings {
+    defaults() with { theme: theme, font_size: defaults().font_size + bigger_by }
+}
+
+fn main() {
+    print(for_user("dark", 2))
+}

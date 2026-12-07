@@ -1,0 +1,25 @@
+// Item: std.system.users
+// Category: recipes
+// About: An audit lists the accounts with administrator rights.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.map, list.join
+// Needs: machine
+// expect output: asha, ops
+
+use std.system
+
+fn admins(accounts: [Account]) -> String {
+    accounts.filter(a => a.admin).map(a => a.name).join(", ")
+}
+
+fn main() uses System.critical.read, Console {
+    print(admins([
+        Account(name: "asha", full_name: "Asha Rao", admin: true),
+        Account(name: "guest", full_name: "", admin: false),
+        Account(name: "ops", full_name: "Operations", admin: true),
+    ]))
+    const _here = admins(system.users())
+}

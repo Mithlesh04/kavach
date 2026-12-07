@@ -1,0 +1,29 @@
+schema = 1
+item = "std.math.ceil"
+category = "edges"
+about = "ceil of the {type} {value} is {shown}."
+spec = "14.5, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn up(value: {type}) {
+    print({show})
+}
+
+fn main() {
+    up({value})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "show", "shown"]
+rows = [
+  ["just-above-zero",  "Float",    "0.25",      "math.ceil(value)",          "1.0"],
+  ["negative",         "Float",    "-1.5",      "math.ceil(value)",          "-1.0"],
+  ["whole",            "Float",    "6.0",       "math.ceil(value)",          "6.0"],
+  ["infinity",         "Float",    "math.inf",  "math.ceil(value)",          "inf"],
+  ["minus-infinity",   "Float",    "-math.inf", "math.ceil(value)",          "-inf"],
+  ["nan",              "Float",    "math.nan",  "math.ceil(value).is_nan()", "true"],
+  ["Float32",          "Float32",  "2.25",      "math.ceil(value)",          "3.0"],
+]

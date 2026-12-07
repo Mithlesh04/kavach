@@ -1,0 +1,14 @@
+// Item: int.bit_not
+// Category: places
+// About: bit_not inside a lambda turns each mask of kept bits into a mask of cleared ones.
+// Spec: 2.16, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [254, 15]
+
+fn main() {
+    const masks: [UInt8] = [0b0000_0001, 0b1111_0000]
+    print(masks.map(m => m.bit_not()))
+}

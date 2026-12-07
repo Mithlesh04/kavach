@@ -1,0 +1,19 @@
+// Item: std.term.underline
+// Category: recipes
+// About: A table of contents numbers its underlined section names; they print as plain text when output is not a terminal.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, operator.range
+// expect output: 1. Install
+// expect output: 2. Usage
+
+use std.term
+
+fn main() {
+    const sections = ["Install", "Usage"]
+    for i in 0..sections.len() {
+        print(`{i + 1}. {term.underline(sections[i])}`)
+    }
+}

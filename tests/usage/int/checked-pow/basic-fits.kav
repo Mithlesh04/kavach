@@ -1,0 +1,13 @@
+// Item: int.checked_pow
+// Category: basic
+// About: checked_pow gives the power when it fits.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 10000
+
+fn main() {
+    const base: UInt16 = 10
+    print(base.checked_pow(4))
+}

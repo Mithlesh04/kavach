@@ -1,0 +1,29 @@
+// Item: ptr.at
+// Category: nest
+// About: Ptr.at is given an address worked out in each round, to reach each register of a block in turn.
+// Spec: 6.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, for, ptr.address, ptr.write_volatile
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "device"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 10 20 30
+
+fn main() {
+    unsafe {
+        const block: Ptr<UInt32> = alloc(3)
+        const base = block.address()
+        for i in 0..3 {
+            const register: Ptr<UInt32> = Ptr.at(base + 4 * i)
+            register.write_volatile(UInt32((i + 1) * 10))
+        }
+        print(block[0], block[1], block[2])
+        free(block)
+    }
+}

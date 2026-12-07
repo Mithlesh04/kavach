@@ -1,0 +1,14 @@
+// Item: float.min
+// Category: basic
+// About: min gives the cooler of two temperature readings.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 12.25
+
+fn main() {
+    const morning = 18.5
+    const evening = 12.25
+    print(morning.min(evening))
+}

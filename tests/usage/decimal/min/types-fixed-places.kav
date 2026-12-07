@@ -1,0 +1,15 @@
+// Item: decimal.min
+// Category: types
+// About: min of two Decimals with fixed places gives that type.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.1)
+// expect output: 9.99
+
+fn main() {
+    const quote: Decimal<digits: 6, places: 2> = 12.50
+    const budget: Decimal<digits: 6, places: 2> = 9.99
+    print(quote.min(budget))
+}

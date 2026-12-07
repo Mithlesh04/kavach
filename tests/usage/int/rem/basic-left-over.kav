@@ -1,0 +1,13 @@
+// Item: int.rem
+// Category: basic
+// About: rem is the % of a whole number: what is left over.
+// Spec: 2.16, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2
+
+fn main() {
+    const items = 17
+    print(items.rem(5))
+}

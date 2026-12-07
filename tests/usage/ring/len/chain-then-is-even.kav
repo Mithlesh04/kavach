@@ -1,0 +1,13 @@
+// Item: ring.len
+// Category: chain
+// About: The Int from len takes Int methods in the same chain.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: false
+
+fn main() {
+    const recent = Ring<String, max: 5>(["a", "b", "c"])
+    print(recent.len().is_even())
+}

@@ -1,0 +1,26 @@
+// Item: error-type
+// Category: misuse
+// About: A function that can fail doesn't fit a function type without `! E`.
+// Spec: 3.4, 5.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: function-values, fail
+// Fix:
+//     const checker: fn(Int) -> Int ! AgeError = check_age
+//     print(checker(31) catch -1)
+// expect compile error
+
+type AgeError = TooLarge(value: Int)
+
+fn check_age(age: Int) -> Int ! AgeError {
+    if age > 150 {
+        fail AgeError.TooLarge(value: age)
+    }
+    age
+}
+
+fn main() {
+    const checker: fn(Int) -> Int = check_age       // error: type-mismatch
+    print(checker(31))
+}

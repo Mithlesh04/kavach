@@ -1,0 +1,20 @@
+// Item: std.http.hpack.encode
+// Category: basic
+// About: hpack.encode gives each header the static table holds whole as one byte, its index with the top bit set.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.to_list
+// expect output: 130 132 135
+
+use std.http.hpack
+
+fn main() {
+    const block = hpack.encode([
+        Header(name: ":method", value: "GET"),
+        Header(name: ":path", value: "/"),
+        Header(name: ":scheme", value: "https"),
+    ])
+    print(block.to_list().map(b => `{b}`).join(" "))
+}

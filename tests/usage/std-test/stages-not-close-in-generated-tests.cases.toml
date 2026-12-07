@@ -1,0 +1,22 @@
+schema = 1
+item = "{func}"
+category = "stages"
+about = "In a test block a failed {func} fails the test; in a function's generated tests its NotClose is a declared error, an expected result, so kavach test passes though most generated prices aren't close."
+spec = "14.7, 11.2, 11.8"
+since = "1.0.0"
+source = "ai"
+stages = "test"
+template = '''
+use std.test
+
+fn checked_price(price: Float) -> Float ! NotClose {
+    {call}
+    price
+}
+'''
+expect_test = "pass"
+columns = ["func", "call"]
+rows = [
+  ["std.test.assert_close",     'try test.assert_close(price, 2.5)'],
+  ["std.test.assert_all_close", 'try test.assert_all_close([price], [2.5])'],
+]

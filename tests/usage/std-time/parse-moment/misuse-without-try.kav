@@ -1,0 +1,20 @@
+// Item: std.time.parse_moment
+// Category: misuse
+// About: parse_moment can fail, so its moment can't be used as an Int until the error is handled.
+// Spec: 14.4, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn main() ! Error {
+//         const at = try time.parse_moment("2026-11-04T09:05:30Z")
+//         print(at + 1_000)
+//     }
+// expect compile error
+
+use std.time
+
+fn main() {
+    const at = time.parse_moment("2026-11-04T09:05:30Z")     // error: can-fail
+    print(at + 1_000)
+}

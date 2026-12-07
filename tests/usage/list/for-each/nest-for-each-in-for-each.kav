@@ -1,0 +1,15 @@
+// Item: list.for_each
+// Category: nest
+// About: for_each inside another for_each's lambda visits every cell of a grid, row by row.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1
+// expect output: 2
+// expect output: 3
+
+fn main() {
+    const grid = [[1, 2], [], [3]]
+    grid.for_each(row => row.for_each(n => print(n)))
+}

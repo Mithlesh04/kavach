@@ -1,0 +1,16 @@
+// Item: std.math.comb
+// Category: misuse
+// About: comb gives an Int?, so adding to it without ?? is a compile error.
+// Spec: 14.5, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print((math.comb(5, 2) ?? 0) + 1)
+// expect compile error
+
+use std.math
+
+fn main() {
+    print(math.comb(5, 2) + 1)       // error: type-mismatch
+}

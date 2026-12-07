@@ -1,0 +1,23 @@
+// Item: std.system.board
+// Category: recipes
+// About: A bug report names the motherboard, leaving out what the system doesn't say.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.join, string.starts_with
+// Needs: machine
+// expect output: board: ASUSTeK PRIME B660M
+// expect output: true
+
+use std.system
+
+fn board_line(b: Board) -> String {
+    const parts = [b.maker, b.product, b.version].filter(p => p != "")
+    "board: " + parts.join(" ")
+}
+
+fn main() {
+    print(board_line(Board(maker: "ASUSTeK", product: "PRIME B660M", version: "")))
+    print(board_line(system.board()).starts_with("board: "))
+}

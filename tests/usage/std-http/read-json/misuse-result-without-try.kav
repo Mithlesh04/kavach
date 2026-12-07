@@ -1,0 +1,24 @@
+// Item: std.http.read_json
+// Category: misuse
+// About: read_json gives a value that may fail, so it needs try or catch.
+// Spec: 14.11, 5.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const order = try http.read_json<Order>(r)
+// expect compile error
+
+use std.http
+
+type Order {
+    item: String
+}
+
+fn item(r: Request) -> String ! JsonError {
+    const order = http.read_json<Order>(r)      // error: can-fail
+    order.item
+}
+
+fn main() {
+}

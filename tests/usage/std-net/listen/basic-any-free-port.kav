@@ -1,0 +1,21 @@
+// Item: std.net.listen
+// Category: basic
+// About: Listening at port 0 lets the system pick a free port, and the listener's address names the port it picked.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.Listener.address, std.net.Listener.close
+// Needs: net
+// expect output: true
+// expect output: true
+
+use std.net
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const address = listener.address()
+    print(address.starts_with("127.0.0.1:"))
+    print(not address.ends_with(":0"))
+    listener.close()
+}

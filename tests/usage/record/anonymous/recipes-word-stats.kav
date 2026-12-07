@@ -1,0 +1,20 @@
+// Item: anonymous-record
+// Category: recipes
+// About: A function counts the words of a sentence and finds the longest, giving both as named fields.
+// Spec: 2.14, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, list.len, list.sort_by
+// expect output: 4 words, longest: masala
+
+fn stats(sentence: String) -> (count: Int, longest: String) {
+    const words = sentence.split(" ")
+    const by_length = words.sort_by(w => -w.len())
+    (count: words.len(), longest: by_length.first() ?? "")
+}
+
+fn main() {
+    const result = stats("one cup masala tea")
+    print(`{result.count} words, longest: {result.longest}`)
+}

@@ -1,0 +1,20 @@
+// Item: std.regex.new
+// Category: recipes
+// About: Check user names: 3 to 16 small letters, digits or underscores.
+// Spec: 14.8, 1.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.regex.Regex.is_match
+// expect output: asha_31 true
+// expect output: x false
+// expect output: Ravi false
+
+use std.regex
+
+fn main() ! Error {
+    const valid = try regex.new("^[a-z0-9_]{3,16}$")
+    for name in ["asha_31", "x", "Ravi"] {
+        print(name, valid.is_match(name))
+    }
+}

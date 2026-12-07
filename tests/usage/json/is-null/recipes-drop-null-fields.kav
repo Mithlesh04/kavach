@@ -1,0 +1,20 @@
+// Item: json.is_null
+// Category: recipes
+// About: The names of a row's fields that hold a value are kept, and the null ones left out.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.object, for, list.push
+// expect output: ["name", "city"]
+
+fn main() {
+    const row: Json = {"name": "Asha", "phone": none, "city": "Pune"}
+    let kept: [String] = []
+    for (key, value) in row.object() ?? {:} {
+        if not value.is_null() {
+            kept.push(key)
+        }
+    }
+    print(kept)
+}

@@ -1,0 +1,15 @@
+// Item: std.regex.Regex.replace_all
+// Category: misuse
+// About: Text has no replace_all: a String's replace already changes every match.
+// Spec: 14.8, 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.replace
+// Fix:
+//     print("a-b-c".replace("-", "+"))
+// expect compile error
+
+fn main() {
+    print("a-b-c".replace_all("-", "+"))   // error: no-method
+}

@@ -1,0 +1,17 @@
+// Item: std.log.span
+// Category: basic
+// About: log.span runs its block as one span and gives the block's value.
+// Spec: 14.12, 4.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 5
+
+use std.log
+
+fn main() {
+    const total = log.span("sum") {
+        2 + 3
+    }
+    print(total)
+}

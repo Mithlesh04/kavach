@@ -1,0 +1,13 @@
+// Item: list.max
+// Category: recipes
+// About: An auction is sold for the highest bid.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: sold for 1550
+
+fn main() {
+    const bids = [1200, 1550, 1490]
+    print(`sold for {bids.max() ?? 0}`)
+}

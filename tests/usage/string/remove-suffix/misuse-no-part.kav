@@ -1,0 +1,14 @@
+// Item: string.remove_suffix
+// Category: misuse
+// About: remove_suffix needs the part to take off.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print("notes.txt".remove_suffix(".txt"))
+// expect compile error
+
+fn main() {
+    print("notes.txt".remove_suffix())     // error: arguments
+}

@@ -1,0 +1,14 @@
+// Item: list.min
+// Category: nest
+// About: min inside map's lambda gives each row's smallest, with a default for an empty row.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [1, 0, 5]
+
+fn main() {
+    const rows = [[3, 1], [], [5]]
+    print(rows.map(r => r.min() ?? 0))
+}

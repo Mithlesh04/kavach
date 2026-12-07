@@ -1,0 +1,24 @@
+schema = 1
+item = "set.count"
+category = "inputs"
+about = "count given {what} gives {shown}."
+spec = "14.2, 3.3, 3.4"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn is_weekend(day: Int) -> Bool {{
+    day >= 6
+}}
+
+fn main() {{
+    const days = Set.of(1, 6, 7, 3, 6)
+    print(days.count({f}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "f", "shown"]
+rows = [
+  ["named-function", "a named function",          "is_weekend",                  "2"],
+  ["lambda",         "a lambda that calls it",    "d => not is_weekend(d)",      "2"],
+  ["lambda-all",     "a lambda every value passes", "d => is_weekend(d) or d < 6", "4"],
+]

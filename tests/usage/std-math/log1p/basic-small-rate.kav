@@ -1,0 +1,16 @@
+// Item: std.math.log1p
+// Category: basic
+// About: log1p of a tiny rate keeps its digits, where ln(1.0 + rate) would lose them.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    const rate = 1e-10
+    print(math.log1p(rate).near(1e-10))
+}

@@ -1,0 +1,14 @@
+// Item: int.add
+// Category: places
+// About: add inside a lambda gives each seat number an offset.
+// Spec: 2.16, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [101, 102, 103]
+
+fn main() {
+    const seats = [1, 2, 3]
+    print(seats.map(seat => seat.add(100)))
+}

@@ -1,0 +1,21 @@
+// Item: std.crypto.ed25519_verify
+// Category: inputs
+// About: The data may be a loop variable's bytes; only the signed message verifies.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_secret, std.crypto.ed25519_public, std.crypto.ed25519_sign
+// expect output: release 1.0 true
+// expect output: release 1.1 false
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.ed25519_secret()
+    const public = try crypto.ed25519_public(key)
+    const signature = try crypto.ed25519_sign(key, "release 1.0".bytes())
+    for message in ["release 1.0", "release 1.1"] {
+        print(`{message} {crypto.ed25519_verify(public, message.bytes(), signature)}`)
+    }
+}

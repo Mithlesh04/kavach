@@ -1,0 +1,21 @@
+schema = 1
+item = "kavach-toml.dependencies"
+category = "misuse"
+about = "A dependency given as a version, money = {version}, is an error: there is no package registry yet."
+spec = "10.12, 10.11"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies]\nmoney = {version}  # error: check\n" }
+fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies.money]\ngit = \"https://github.com/example/money\"\ntag = \"v1.2.0\"\n" }
+template = """
+fn main() {
+    print("never runs")
+}
+"""
+expect_compile_error = true
+columns = ["name", "version"]
+rows = [
+  ["plain",  "\"1.2\"" ],
+  ["exact",  "\"1.2.0\"" ],
+  ["caret",  "\"^1.0\"" ],
+]

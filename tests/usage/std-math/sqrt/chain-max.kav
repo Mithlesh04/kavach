@@ -1,0 +1,19 @@
+// Item: std.math.sqrt
+// Category: chain
+// About: The square root feeds max, which keeps it at least 0.3.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.max
+// expect output: 0.3
+
+use std.math
+
+fn side(area: Float) -> Float {
+    math.sqrt(area).max(0.3)
+}
+
+fn main() {
+    print(side(0.0625))
+}

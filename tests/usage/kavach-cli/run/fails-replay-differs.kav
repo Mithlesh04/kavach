@@ -1,0 +1,21 @@
+// Item: kavach-cli.run
+// Category: fails
+// About: A replay whose program asks another question than the journal has next panics, naming both.
+// Spec: 10.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: env, reveal
+// Command: kavach run --replay run.journal
+// File: kavach.toml
+//     [package]
+//     name = "dice"
+//     version = "0.1.0"
+// File: run.journal
+//     {"journal":"run","version":1}
+//     {"call":"time.now_ms()","ok":1764921600123}
+// expect panic: the replay differs from the journal run.journal at answer 1: the journal has `time.now_ms()` there, but the program asks `env("HOME")`
+
+fn main() {
+    print(reveal(env("HOME") catch "none"))
+}

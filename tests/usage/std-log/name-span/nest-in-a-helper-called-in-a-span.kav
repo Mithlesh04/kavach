@@ -1,0 +1,23 @@
+// Item: std.log.name_span
+// Category: nest
+// About: name_span in a helper renames the span its caller is in, once the code knows the route.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 200
+
+use std.log
+
+fn route(path: String) -> Int {
+    if path.starts_with("/orders/") {
+        log.name_span("GET /orders/:id")
+    }
+    200
+}
+
+fn main() {
+    log.span("GET") {
+        print(route("/orders/7"))
+    }
+}

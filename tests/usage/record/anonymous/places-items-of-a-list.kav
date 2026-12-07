@@ -1,0 +1,14 @@
+// Item: anonymous-record
+// Category: places
+// About: A list holds anonymous records, and map reads one field from each.
+// Spec: 2.14, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.join
+// expect output: Asha,Ravi
+
+fn main() {
+    const people = [(name: "Asha", age: 31), (name: "Ravi", age: 25)]
+    print(people.map(p => p.name).join(","))
+}

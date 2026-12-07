@@ -1,0 +1,22 @@
+// Item: std.json.decode_texts
+// Category: inputs
+// About: The names come from splitting a header line, and the texts from a variable that may hold none.
+// Spec: 2.12, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split
+// expect output: Contact(name: "Asha", phone: none)
+
+use std.json
+
+type Contact {
+    name: String
+    phone: String?
+}
+
+fn main() ! JsonError {
+    const header = "name,phone"
+    const cells: [String?] = ["Asha", none]
+    print(try json.decode_texts<Contact>(header.split(","), cells))
+}

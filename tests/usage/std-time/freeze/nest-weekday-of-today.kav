@@ -1,0 +1,17 @@
+// Item: std.time.freeze
+// Category: nest
+// About: After a freeze, today's weekday is read inside an assert.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: clock
+// Uses: std.time.today, std.time.Date.weekday
+// expect test pass
+
+use std.time
+
+test "new year's day 2026 is a Thursday" {
+    time.freeze(1_767_225_600_000)
+    assert time.today().weekday() == time.Weekday.Thursday
+}

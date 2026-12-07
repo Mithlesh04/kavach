@@ -1,0 +1,23 @@
+// Item: std.grpc.talk_with
+// Category: misuse
+// About: talk_with's function gives a list of messages to send next, or none, never one message alone.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     if c.n < 4 { [Count(n: c.n + 1)] } else { none }
+// expect compile error
+
+use std.grpc
+
+pub type Count {
+    n: Int
+}
+
+fn main() ! Error {
+    const target = "http://127.0.0.1:50051"
+    try grpc.talk_with<Count, Count>(target, "/game.Count/Up", [Count(n: 1)], c => {
+        if c.n < 4 { Count(n: c.n + 1) } else { none }      // error: type-mismatch
+    })
+}

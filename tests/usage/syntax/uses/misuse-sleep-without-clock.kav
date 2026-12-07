@@ -1,0 +1,25 @@
+// Item: uses
+// Category: misuse
+// About: A function whose `uses` lists only Console can't wait, since `time.sleep` needs Clock.
+// Spec: 8.1, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.sleep
+// Fix:
+//     fn pause() uses Console, Clock {
+//         time.sleep(10.ms)
+//         print("done")
+//     }
+// expect compile error
+
+use std.time
+
+fn pause() uses Console {
+    time.sleep(10.ms)           // error: capability
+    print("done")
+}
+
+fn main() {
+    pause()
+}

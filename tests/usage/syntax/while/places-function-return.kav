@@ -1,0 +1,26 @@
+// Item: while
+// Category: places
+// About: A return inside a while loop leaves the loop and gives the function's result.
+// Spec: 4.5, 3.1, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: let, if, string.len
+// expect output: 2
+// expect output: none
+
+fn first_space(text: String) -> Int? {
+    let i = 0
+    while i < text.len() {
+        if text[i] == ' ' {
+            return i
+        }
+        i += 1
+    }
+    none
+}
+
+fn main() {
+    print(first_space("to be"))
+    print(first_space("word"))
+}

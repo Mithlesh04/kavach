@@ -1,0 +1,17 @@
+// Item: std.crypto.ed25519_sign
+// Category: mix
+// About: A signing error is caught and replaced by no bytes, which never verify.
+// Spec: 14.19, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, std.crypto.ed25519_secret, std.crypto.ed25519_public, std.crypto.ed25519_verify
+// expect output: 0 false
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const public = try crypto.ed25519_public(crypto.ed25519_secret())
+    const signature = crypto.ed25519_sign("not a key".bytes(), "order 7".bytes()) catch _ => Bytes([])
+    print(`{signature.len()} {crypto.ed25519_verify(public, "order 7".bytes(), signature)}`)
+}

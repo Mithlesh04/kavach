@@ -1,0 +1,13 @@
+// Item: set.len
+// Category: chain
+// About: The count len gives feeds is_odd.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.is_odd
+// expect output: true
+
+fn main() {
+    print(Set.of(1, 2, 3, 3).len().is_odd())
+}

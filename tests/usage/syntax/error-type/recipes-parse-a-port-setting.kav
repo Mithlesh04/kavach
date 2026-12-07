@@ -1,0 +1,37 @@
+// Item: error-type
+// Category: recipes
+// About: A port setting is read with one error type that names each way it can be wrong, and the caller says what to fix for each.
+// Spec: 5.1, 5.4, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, match, for, int
+// expect output: port 8080
+// expect output: no port given
+// expect output: "http" is not a number
+// expect output: 70000 is not between 1 and 65535
+
+type PortError = Missing | NotANumber(text: String) | OutOfRange(port: Int)
+
+fn parse_port(text: String) -> Int ! PortError {
+    if text.is_empty() {
+        fail PortError.Missing
+    }
+    const port = Int(text) catch _ => fail PortError.NotANumber(text: text)
+    if port < 1 or port > 65535 {
+        fail PortError.OutOfRange(port: port)
+    }
+    port
+}
+
+fn main() {
+    for typed in ["8080", "", "http", "70000"] {
+        const shown = match parse_port(typed) {
+            ok(port) => `port {port}`,
+            err(PortError.Missing) => "no port given",
+            err(PortError.NotANumber(text)) => `"{text}" is not a number`,
+            err(PortError.OutOfRange(port)) => `{port} is not between 1 and 65535`,
+        }
+        print(shown)
+    }
+}

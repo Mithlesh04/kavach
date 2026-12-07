@@ -1,0 +1,35 @@
+// Item: std.fs.info
+// Category: recipes
+// About: The largest file in a folder is found by its size, to see what fills the disk.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.list, string.repeat, for
+// Needs: files
+// expect output: big.log, 300 bytes
+
+use std.fs
+
+fn largest(dir: String) -> String ! FsError uses Fs.read {
+    let best = ""
+    let best_size = -1
+    for name in try fs.list(dir) {
+        const size = (try fs.info(`{dir}/{name}`)).size
+        if size > best_size {
+            best = name
+            best_size = size
+        }
+    }
+    `{best}, {best_size} bytes`
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-info-recipes"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/app.log`, "x".repeat(20))
+    try fs.write_text(`{dir}/big.log`, "x".repeat(300))
+    try fs.write_text(`{dir}/small.log`, "x".repeat(5))
+    print(try largest(dir))
+    try fs.remove_all(dir)
+}

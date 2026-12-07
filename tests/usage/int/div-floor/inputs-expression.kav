@@ -1,0 +1,14 @@
+// Item: int.div_floor
+// Category: inputs
+// About: The divisor of div_floor is an expression.
+// Spec: 14.2, 3.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: -4
+
+fn main() {
+    const offset = -7
+    const step = 1
+    print(offset.div_floor(step + 1))
+}

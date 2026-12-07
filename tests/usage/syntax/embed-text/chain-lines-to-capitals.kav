@@ -1,0 +1,22 @@
+// Item: embed_text
+// Category: chain
+// About: An embedded menu is split into lines, each turned to capitals, and joined again.
+// Spec: 10.16, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lines, list.map, string.upper, list.join
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: assets/menu.txt
+//     tea
+//     cake
+//     soup
+// expect output: TEA, CAKE, SOUP
+
+fn main() {
+    print(embed_text("assets/menu.txt").lines().map(l => l.upper()).join(", "))
+}

@@ -1,0 +1,20 @@
+// Item: std.math.trunc
+// Category: types
+// About: A generic function bound by Floating calls trunc on a Float and on a Float32, each in its own type.
+// Spec: 14.5, 2.9, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics
+// expect output: -2.0 2.0
+
+use std.math
+
+fn whole<T: Floating>(value: T) -> T {
+    math.trunc(value)
+}
+
+fn main() {
+    const almost_three: Float32 = 2.99
+    print(whole(-2.7), whole(almost_three))
+}

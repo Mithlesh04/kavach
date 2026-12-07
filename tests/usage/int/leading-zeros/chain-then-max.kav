@@ -1,0 +1,14 @@
+// Item: int.leading_zeros
+// Category: chain
+// About: leading_zeros, then max, gives at least 1.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.max
+// expect output: 1
+
+fn main() {
+    const mask: UInt8 = 0b1000_0000
+    print(mask.leading_zeros().max(1))
+}

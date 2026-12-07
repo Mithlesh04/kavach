@@ -1,0 +1,20 @@
+// Item: list.sum
+// Category: recipes
+// About: A cart's total is the sum of price times quantity.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record
+// expect output: total: 150
+
+type Line {
+    name: String
+    price: Int
+    qty: Int
+}
+
+fn main() {
+    const cart = [Line(name: "tea", price: 20, qty: 3), Line(name: "jam", price: 90, qty: 1)]
+    print(`total: {cart.sum(l => l.price * l.qty)}`)
+}

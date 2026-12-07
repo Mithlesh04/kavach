@@ -1,0 +1,15 @@
+// Item: shared.update
+// Category: edges
+// About: update can replace a list with an empty one, ignoring the old value.
+// Spec: 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: shared.get
+// expect output: []
+
+fn main() {
+    const queue = Shared(["tea", "cake"])
+    queue.update(_ => [])
+    print(queue.get())
+}

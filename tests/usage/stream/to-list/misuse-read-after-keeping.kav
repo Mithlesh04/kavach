@@ -1,0 +1,20 @@
+// Item: stream.to_list
+// Category: misuse
+// About: to_list reads the stream, so reading it again is refused: use the list kept.
+// Spec: 2.22, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// Fix:
+//     print(kept.len(), kept.count(n => n > 1))
+// expect compile error
+
+fn report(s: Stream<Int>) {
+    const kept = s.to_list()
+    print(kept.len(), s.count(n => n > 1))      // error: check
+}
+
+fn main() {
+    report([1, 2, 3])
+}

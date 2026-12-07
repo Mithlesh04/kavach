@@ -1,0 +1,13 @@
+// Item: string.bytes
+// Category: chain
+// About: to_list after bytes gives the UTF-8 bytes of an accented letter.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.to_list
+// expect output: [195, 169]
+
+fn main() {
+    print("é".bytes().to_list())
+}

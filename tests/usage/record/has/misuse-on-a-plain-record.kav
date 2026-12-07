@@ -1,0 +1,20 @@
+// Item: partial.has
+// Category: misuse
+// About: A plain record has no has method: every field is always there.
+// Spec: 2.24, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(asha.nick != none)
+// expect compile error
+
+type User {
+    name: String
+    nick?: String
+}
+
+fn main() {
+    const asha = User(name: "Asha")
+    print(asha.has(nick))      // error: no-method
+}

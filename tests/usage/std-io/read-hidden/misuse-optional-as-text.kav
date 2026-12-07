@@ -1,0 +1,17 @@
+// Item: std.io.read_hidden
+// Category: misuse
+// About: io.read_hidden gives String?, none at the end of input, so it can't be kept as a String without a default.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const password: String = io.read_hidden() ?? ""
+// expect compile error
+
+use std.io
+
+fn main() {
+    const password: String = io.read_hidden()       // error: type-mismatch
+    print(password.len())
+}

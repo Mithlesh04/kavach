@@ -1,0 +1,19 @@
+schema = 1
+item = "bytes.as_list"
+category = "edges"
+about = "{says}"
+spec = "2.13"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["empty",     "Bytes([]).as_list<UInt16>() ?? [9]",    "[]",    "No bytes are an empty list of numbers."],
+  ["one-short", "Bytes([1, 2, 3]).as_list<UInt32>()",    "none",  "3 bytes are no whole UInt32."],
+  ["int8",      "Bytes([255, 1]).as_list<Int8>() ?? []", "[-1, 1]", "Each byte read as an Int8."],
+]

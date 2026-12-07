@@ -1,0 +1,21 @@
+schema = 1
+item = "decimal"
+category = "limits"
+about = "The literal {value} has more digits than {type} holds, so it is a compile error, never rounded without a word."
+spec = "2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const amount: {type} = {value}       // error: type-mismatch
+    print(amount)
+}
+'''
+expect_compile_error = true
+columns = ["case", "type", "value"]
+rows = [
+  ["too-many-before-the-point",  "Decimal<digits: 4, places: 2>",   "100.0"],
+  ["negative-too-many-before",   "Decimal<digits: 10, places: 2>",  "-100000000"],
+  ["places-past-zero",           "Decimal<digits: 3, places: 0>",   "1.5"],
+  ["whole-part-past-none",       "Decimal<digits: 2, places: 2>",   "1.0"],
+]

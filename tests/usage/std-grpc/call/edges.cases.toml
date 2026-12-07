@@ -1,0 +1,41 @@
+schema = 1
+item = "std.grpc.call"
+category = "edges"
+about = "A request holding {how} goes to the server and comes back unchanged."
+spec = "14.14"
+since = "1.0.0"
+source = "ai"
+uses = "std.grpc.serve, std.grpc.read, std.grpc.reply, std.grpc.failed, std.net.listen"
+needs = "net"
+template = """
+use std.grpc
+use std.net
+
+pub type Note {
+    text: String
+    tags: [Int]
+}
+
+fn echo(call: GrpcCall) -> GrpcReply {
+    match grpc.read<Note>(call) {
+        ok(note) => grpc.reply(note),
+        err(_) => grpc.failed(3, "not a note"),
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, echo)
+    const note = Note(text: {text}, tags: {tags})
+    const back = try grpc.call<Note, Note>("http://" + listener.address(), "/notes.Notes/Echo", note)
+    print(back == note)
+}
+"""
+expect_output = ["true"]
+columns = ["how", "text", "tags"]
+rows = [
+  ["empty-text-and-list",  "\"\"",                     "[]"],
+  ["text-past-ascii",      "\"नमस्ते ☕\"",              "[1]"],
+  ["long-text",            "\"ab\".repeat(50_000)",     "[2, 3]"],
+  ["negative-numbers",     "\"minus\"",                "[-1, -9223372036854775808]"],
+]

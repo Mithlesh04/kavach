@@ -1,0 +1,27 @@
+// Item: std.crypto.check_password
+// Category: mix
+// About: A for loop counts wrong passwords and stops at the third with break.
+// Spec: 14.19, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, break, std.crypto.hash_password
+// expect output: locked after 3 wrong tries
+
+use std.crypto
+
+fn main() {
+    const stored = crypto.hash_password("tiger")
+    let wrong = 0
+    for typed in ["lion", "puma", "lynx", "tiger"] {
+        if crypto.check_password(typed, stored) {
+            print("welcome")
+            break
+        }
+        wrong += 1
+        if wrong == 3 {
+            print(`locked after {wrong} wrong tries`)
+            break
+        }
+    }
+}

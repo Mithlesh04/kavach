@@ -1,0 +1,23 @@
+// Item: std.math.hypot
+// Category: recipes
+// About: The length of a walk through points, adding each straight step.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.round, for
+// expect output: 11.0
+
+use std.math
+
+fn path_length(xs: [Float], ys: [Float]) -> Float {
+    let total = 0.0
+    for i in 1..xs.len() {
+        total += math.hypot(xs[i] - xs[i - 1], ys[i] - ys[i - 1])
+    }
+    math.round(total, 2)
+}
+
+fn main() {
+    print(path_length([0.0, 3.0, 3.0], [0.0, 4.0, 10.0]))
+}

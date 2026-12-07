@@ -1,0 +1,26 @@
+# fn
+
+`fn name(parameters) -> Result { body }` declares a function. The last expression is its result, `return` leaves early, and a function with no `->` gives nothing. Parameters never change, like a `const`. A full signature adds `! Error`, `uses`, contracts and examples, always in that order. Spec [3.1](../../../../docs/spec/03-functions.md#31-declaring-functions), [3.5](../../../../docs/spec/03-functions.md#35-the-full-signature), names [1.5](../../../../docs/spec/01-basics/05-names.md).
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-price-times-count](basic-price-times-count.kav) | basic | positive | two Int parameters, the product as the last expression |
+| [forms-declare.matrix.toml](forms-declare.matrix.toml) | forms | positive, negative; matrix, pairwise | parameter count × parameter type (values.toml) × result kind × form: fn, function in a type, generic fn, function value, lambda; bad: an argument left out |
+| [forms-declare-inout.matrix.toml](forms-declare-inout.matrix.toml) | forms | positive, negative; matrix, pairwise | an `inout` parameter of each type, in a fn, a function in a type and a generic fn, given a `let`, a list item or a field; bad: a function value, a `const` |
+| [forms-no-parameters](forms-no-parameters.kav) | forms | positive | no parameters: called directly, through a lambda, through a function value |
+| [inputs-calls.matrix.toml](inputs-calls.matrix.toml) | inputs | positive, negative; matrix, pairwise | how a call is written (positional, named, reversed, defaults) × how each argument is made × where the call stands; bad: a name that is no parameter, a wrong type |
+| [places.cases.toml](places.cases.toml) | places | positive, 11 rows | called from a module constant, `if`, `for`, `match`, a lambda, a task, a template, an argument, a `require`, a default, a method |
+| [places-in-a-test](places-in-a-test.kav) | places | positive | called in a `test` block |
+| [mix-match-in-a-loop](mix-match-in-a-loop.kav) | mix | positive | a function whose body is a `match`, called in a `for` loop |
+| [mix-fail-and-catch](mix-fail-and-catch.kav) | mix | positive | `fail` leaves early, the caller's `catch` gives a default |
+| [edges-underscore-parameters](edges-underscore-parameters.kav) | edges | positive | parameters `_seed` and `_`, never read |
+| [misuse-two-functions-one-name](misuse-two-functions-one-name.kav) | misuse | negative | no overloading |
+| [misuse-name-not-snake-case](misuse-name-not-snake-case.kav) | misuse | negative | a camelCase function name |
+| [recipes-invoice-lines](recipes-invoice-lines.kav) | recipes | positive | invoice lines with defaults for count and discount |
+| [stages-test-finds-an-overflow](stages-test-finds-an-overflow.kav) | stages | positive; failure under test | runs for main's price; `kavach test` finds the largest `Int`, which overflows |
+| n/a | layout | | made by the tool from the cases above |
+| n/a | chain, nest | | covered by [inputs-calls.matrix.toml](inputs-calls.matrix.toml) (`at` axis) and [function-values](../function-values/README.md) |
+
+The language sets no limit on the number of parameters and arguments ([3.13](../../../../docs/spec/03-functions.md#313-no-limit-on-parameters-and-arguments)), so there is no limit case. Many parameters arriving in place are checked by the conformance tests [thirty-two-parameters-arrive-in-place](../../../conformance/03-functions/thirty-two-parameters-arrive-in-place.kav) and [sixty-four-parameters-arrive-in-place](../../../conformance/03-functions/sixty-four-parameters-arrive-in-place.kav).
+
+Already covered by the conformance tests, so not written again: [03-functions](../../../conformance/03-functions/README.md), for example [return-exits-early](../../../conformance/03-functions/return-exits-early.kav), [no-rest-parameters](../../../conformance/03-functions/no-rest-parameters.kav), [too-many-arguments-are-an-error](../../../conformance/03-functions/too-many-arguments-are-an-error.kav), [unused-result-is-an-error](../../../conformance/03-functions/unused-result-is-an-error.kav), [parameters-cannot-be-reassigned](../../../conformance/03-functions/parameters-cannot-be-reassigned.kav), [signature-order-is-fixed](../../../conformance/03-functions/signature-order-is-fixed.kav) and [zero-to-sixteen-parameters-arrive-in-place](../../../conformance/03-functions/zero-to-sixteen-parameters-arrive-in-place.kav).

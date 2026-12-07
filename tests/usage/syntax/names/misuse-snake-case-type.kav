@@ -1,0 +1,16 @@
+// Item: names
+// Category: misuse
+// About: A union named in snake_case is refused: types use PascalCase.
+// Spec: 1.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     type OrderState = Open | Closed
+// expect compile error
+
+type order_state = Open | Closed    // error: style
+
+fn main() {
+    print(order_state.Open)
+}

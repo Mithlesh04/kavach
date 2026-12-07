@@ -1,0 +1,18 @@
+// Item: operator.default
+// Category: basic
+// About: `a ?? b` gives the optional's value when it has one, else the default on the right.
+// Spec: 2.7, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Asha
+// expect output: guest
+
+fn display_name(nick: String?) -> String {
+    nick ?? "guest"
+}
+
+fn main() {
+    print(display_name("Asha"))
+    print(display_name(none))
+}

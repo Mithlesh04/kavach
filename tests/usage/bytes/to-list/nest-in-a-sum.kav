@@ -1,0 +1,13 @@
+// Item: bytes.to_list
+// Category: nest
+// About: to_list's numbers are widened and added inside sum.
+// Spec: 2.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum
+// expect output: 510
+
+fn main() {
+    print(Bytes([255, 255]).to_list().sum(b => Int(b)))
+}

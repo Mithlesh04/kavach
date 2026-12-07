@@ -1,0 +1,17 @@
+// Item: std.window.events
+// Category: misuse
+// About: An `Event.Key` must say whether the key went down; only its other fields have defaults.
+// Spec: 14.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const press = Event.Key(key: "KeyW", down: true)
+// expect compile error
+
+use std.window
+
+fn main() {
+    const press = Event.Key(key: "KeyW")        // error: arguments
+    print(press)
+}

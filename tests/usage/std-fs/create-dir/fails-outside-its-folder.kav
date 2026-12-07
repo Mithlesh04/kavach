@@ -1,0 +1,25 @@
+// Item: std.fs.create_dir
+// Category: fails
+// About: Inside uses Fs("folder"), making a folder outside it fails with Denied, and nothing is made.
+// Spec: 14.3, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.exists
+// Needs: files
+// expect output: Denied(path: "usage-fs-create-dir-fails/cache")
+// expect output: false
+
+use std.fs
+
+fn prepare(path: String) ! FsError uses Fs("./usage-fs-create-dir-fails/build") {
+    try fs.create_dir(path)
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-create-dir-fails"
+    try fs.create_dir(`{dir}/build`)
+    prepare(`{dir}/cache`) catch e => print(e)
+    print(fs.exists(`{dir}/cache`))
+    try fs.remove_all(dir)
+}

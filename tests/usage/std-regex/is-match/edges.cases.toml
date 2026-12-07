@@ -1,0 +1,24 @@
+schema = 1
+item = "std.regex.Regex.is_match"
+category = "edges"
+about = "{says}"
+spec = "14.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.regex
+
+fn main() ! Error {
+    const pattern = try regex.new({pattern})
+    print(pattern.is_match({input}))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "pattern", "input", "out", "says"]
+rows = [
+  ["empty-anchored", '"^$"',    '""',       "true",  "^$ matches empty text."],
+  ["star-empty",     '"x*"',    '""',       "true",  "x* matches empty text, with no x."],
+  ["case",           '"chai"',  '"Chai"',   "false", "Without (?i), case counts."],
+  ["accent",         '"é"',     '"café"',   "true",  "A pattern may hold any Unicode character."],
+  ["no-match",       '"\d"',    '"abc"',    "false", "Text without a match gives false."],
+]

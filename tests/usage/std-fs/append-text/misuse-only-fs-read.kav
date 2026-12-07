@@ -1,0 +1,21 @@
+// Item: std.fs.append_text
+// Category: misuse
+// About: Appending changes a file, so Fs.read is not enough: the function needs Fs.write.
+// Spec: 14.3, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn note(line: String) ! FsError uses Fs.write {
+//         try fs.append_text("journal.txt", line)
+//     }
+// expect compile error
+
+use std.fs
+
+pub fn note(line: String) ! FsError uses Fs.read {
+    try fs.append_text("journal.txt", line)     // error: capability
+}
+
+fn main() {
+}

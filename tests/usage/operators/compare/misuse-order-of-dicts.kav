@@ -1,0 +1,16 @@
+// Item: operator.compare
+// Category: misuse
+// About: A dict has no order, so comparing two dicts with `<` is refused; `==` works.
+// Spec: 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(stock == restock)
+// expect compile error
+
+fn main() {
+    const stock = {"tea": 3}
+    const restock = {"tea": 5}
+    print(stock < restock)  // error: type-mismatch
+}

@@ -1,0 +1,29 @@
+// Item: habits.cpp
+// Category: misuse
+// About: A C++ habit: a function changes its parameter as if it were `int&`; a Kavach parameter is a copy, so the change is refused, and `inout` is the way to change the caller's variable.
+// Spec: 3.9, 6.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, inout, let
+// Fix:
+//     fn add_point(inout score: Int) {
+//         score += 1
+//     }
+//
+//     fn main() {
+//         let score = 10
+//         add_point(score)
+//         print(score)
+//     }
+// expect compile error
+
+fn add_point(score: Int) {
+    score += 1      // error: cannot-change
+}
+
+fn main() {
+    let score = 10
+    add_point(score)
+    print(score)
+}

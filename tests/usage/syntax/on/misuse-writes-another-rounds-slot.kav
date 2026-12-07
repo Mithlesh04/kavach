@@ -1,0 +1,20 @@
+// Item: on
+// Category: misuse
+// About: A round of an on cores loop may write only its own slot, out[i], not a slot of another round.
+// Spec: 4.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     on cores for i in 1..4 {
+//         out[i] = i - 1
+//     }
+// expect compile error
+
+fn main() {
+    let out: [Int] = [0, 0, 0, 0]
+    on cores for i in 0..3 {
+        out[i + 1] = i          // error: wrong-place
+    }
+    print(out)
+}

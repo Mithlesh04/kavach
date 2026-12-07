@@ -1,0 +1,14 @@
+// Item: list.flat_map
+// Category: basic
+// About: flat_map joins the lists the lambda gives into one list, in order.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split
+// expect output: ["tea", "milk", "sugar"]
+
+fn main() {
+    const orders = ["tea milk", "sugar"]
+    print(orders.flat_map(o => o.split(" ")))
+}

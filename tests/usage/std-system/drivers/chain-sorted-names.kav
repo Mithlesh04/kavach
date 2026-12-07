@@ -1,0 +1,17 @@
+// Item: std.system.drivers
+// Category: chain
+// About: The drivers are mapped to their names and sorted, in one chain.
+// Spec: 14.25, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.sort
+// Needs: machine
+// expect output: true
+
+use std.system
+
+fn main() {
+    const drivers = system.drivers()
+    print(drivers.map(d => d.name).sort().len() == drivers.len())
+}

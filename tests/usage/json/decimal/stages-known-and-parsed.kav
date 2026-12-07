@@ -1,0 +1,17 @@
+// Item: json.decimal
+// Category: stages
+// About: decimal() gives the same on a Json known while compiling as on the same Json parsed while running.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse
+// expect output: 19.99 19.99
+
+use std.json
+
+fn main() ! JsonError {
+    const known: Json = {"price": 19.99}
+    const parsed = try json.parse(`\{"price": 19.99}`)
+    print(known["price"].decimal() ?? 0.0, parsed["price"].decimal() ?? 0.0)
+}

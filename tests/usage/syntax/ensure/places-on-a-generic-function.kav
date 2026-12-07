@@ -1,0 +1,28 @@
+// Item: ensure
+// Category: places
+// About: A generic function's ensure can use a lambda that reads result, for each type it is called with.
+// Spec: 7.2, 7.5, 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics, require
+// expect output: 9
+// expect output: kiwi
+
+fn largest<T: Comparable>(items: [T]) -> T
+    require items.len() > 0
+    ensure items.all(i => i <= result)
+{
+    let best = items[0]
+    for i in items {
+        if i > best {
+            best = i
+        }
+    }
+    best
+}
+
+fn main() {
+    print(largest([3, 9, 2]))
+    print(largest(["kiwi", "apple"]))
+}

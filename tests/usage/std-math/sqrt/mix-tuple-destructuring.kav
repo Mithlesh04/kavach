@@ -1,0 +1,21 @@
+// Item: std.math.sqrt
+// Category: mix
+// About: sqrt with tuple destructuring: the distance between two points.
+// Spec: 14.5, 1.12, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, destructuring
+// expect output: 5.0
+
+use std.math
+
+fn distance(a: (Float, Float), b: (Float, Float)) -> Float {
+    const (ax, ay) = a
+    const (bx, by) = b
+    math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay))
+}
+
+fn main() {
+    print(distance((1.0, 2.0), (4.0, 6.0)))
+}

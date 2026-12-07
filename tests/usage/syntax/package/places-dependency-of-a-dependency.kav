@@ -1,0 +1,46 @@
+// Item: package
+// Category: places
+// About: A dependency's own path dependency is used too: the program reaches it through the first package.
+// Spec: 10.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub(out)
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [dependencies]
+//     invoices = { path = "invoices" }
+// File: invoices/kavach.toml
+//     [package]
+//     name = "invoices"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [dependencies]
+//     money = { path = "../money" }
+// File: invoices/src/lib.kav
+//     use money
+//
+//     pub(out) fn line(item: String, cents: Int) -> String {
+//         `{item}: {money.show(cents)}`
+//     }
+// File: money/kavach.toml
+//     [package]
+//     name = "money"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: money/src/lib.kav
+//     pub(out) fn show(cents: Int) -> String {
+//         `{cents / 100}.{cents % 100}`
+//     }
+// expect output: tea: 2.50
+
+use invoices
+
+fn main() {
+    print(invoices.line("tea", 250))
+}

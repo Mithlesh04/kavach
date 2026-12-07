@@ -1,0 +1,14 @@
+// Item: std.random.Key.categorical
+// Category: basic
+// About: categorical gives an index of the weights; a weight of 0 is never chosen, so one weight above 0 is always chosen.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1
+
+use std.random
+
+fn main() {
+    print(random.key(5).categorical([0.0, 1.0, 0.0]))
+}

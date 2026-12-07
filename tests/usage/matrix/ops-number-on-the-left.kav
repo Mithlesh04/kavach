@@ -1,0 +1,15 @@
+// Item: matrix
+// Category: ops
+// About: A number goes on the right of a matrix operator: `2.0 * m` is refused, and the message says to write `m * 2.0`.
+// Spec: 14.33, 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect compile error
+
+use std.tensor
+
+fn main() {
+    const m = tensor.of_rows([[1.0, 2.0], [3.0, 4.0]])
+    print((2.0 * m).to_rows())      // error: operators
+}

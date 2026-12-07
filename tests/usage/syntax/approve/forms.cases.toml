@@ -1,0 +1,45 @@
+schema = 1
+item = "approve"
+category = "forms"
+about = "An approval written {how} doesn't stop a call whose condition is false."
+spec = "8.3"
+since = "1.0.0"
+source = "ai"
+uses = "agent, capability, can"
+template = """
+type RefundError = Declined | Denied(reason: String)
+
+capability Refunds {{
+    fn refund(order_id: Int, amount: Int) -> Int ! RefundError
+}}
+
+type TestRefunds: Refunds {{
+    fn refund(self, order_id: Int, amount: Int) -> Int ! RefundError {{
+        amount
+    }}
+}}
+
+agent Desk {{
+    can Refunds.refund
+
+    {line}
+
+    on refund(order_id: Int, amount: Int) -> Int ! RefundError {{
+        try Refunds.refund(order_id, amount)
+    }}
+}}
+
+fn main() ! Error {{
+    const desk = Desk.start(Refunds: TestRefunds())
+    const paid = try desk.refund(7, 40)
+    print(`refunded {{paid}}`)
+}}
+"""
+expect_output = ["refunded 40"]
+columns = ["name", "how", "line"]
+rows = [
+  ["plain",          "with a role",                    "approve Refunds.refund when amount > 50 by \"finance\""],
+  ["within-days",    "with a deadline in days",        "approve Refunds.refund when amount > 50 by \"finance\" within 2.days"],
+  ["within-hours",   "with a deadline in hours",       "approve Refunds.refund when amount > 50 by \"finance\" within 12.hours"],
+  ["two-arguments",  "with a condition on two arguments", "approve Refunds.refund when amount > 50 and order_id < 100 by \"finance\""],
+]

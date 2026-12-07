@@ -1,0 +1,19 @@
+// Item: std.math.atan2
+// Category: inputs
+// About: atan2 takes two differences: the direction from one point to another.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn direction(from_x: Float, from_y: Float, to_x: Float, to_y: Float) -> Float {
+    math.atan2(to_y - from_y, to_x - from_x)
+}
+
+fn main() {
+    print(direction(2.0, 2.0, 0.0, 2.0).near(math.pi))
+}

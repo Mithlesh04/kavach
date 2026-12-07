@@ -1,0 +1,18 @@
+// Item: habits.python
+// Category: recipes
+// About: In Python `b = a` names the same list, so a push shows in both; in Kavach the second name gets its own list.
+// Spec: 6.1, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: let, list.push
+// expect output: [1, 2, 3]
+// expect output: [1, 2, 3, 4]
+
+fn main() {
+    const original = [1, 2, 3]
+    let copy = original
+    copy.push(4)
+    print(original)
+    print(copy)
+}

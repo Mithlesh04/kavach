@@ -1,0 +1,25 @@
+schema = 1
+item = "matrix"
+category = "ops"
+about = "{what} is refused when compiling."
+spec = "14.33, 2.9"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.tensor
+
+fn main() {{
+    const scores = tensor.of_rows([[1.0, 2.0], [3.0, 4.0]])
+    const counts = tensor.of_rows([[1, 2], [3, 4]])
+    print(scores.shape == counts.shape)
+    print({expr})     // error: type-mismatch
+}}
+'''
+expect_compile_error = true
+columns = ["id", "what", "expr"]
+rows = [
+  ["int-plus-float-matrix", "Adding a matrix of Ints to one of Floats",   "(counts + scores).items"],
+  ["float-times-int",       "A Float number times a matrix of Ints",      "(counts * 2.0).items"],
+  ["mean-of-ints",          "mean of a matrix of Ints: it needs Floating", "counts.mean()"],
+  ["det-of-ints",           "det of a matrix of Ints: it needs Floating",  "counts.det()"],
+]

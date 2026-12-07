@@ -1,0 +1,24 @@
+// Item: list.capacity
+// Category: recipes
+// About: A batch of orders sized by a number known only while running stops taking orders when it is full.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.is_full, list.push, for, break
+// expect output: ["A1", "A2"]
+
+fn batch_of(size: Int, orders: [String]) -> [String] {
+    let batch: [String] = List.capacity(size)
+    for order in orders {
+        if batch.is_full() {
+            break
+        }
+        batch.push(order)
+    }
+    batch
+}
+
+fn main() {
+    print(batch_of(2, ["A1", "A2", "A3"]))
+}

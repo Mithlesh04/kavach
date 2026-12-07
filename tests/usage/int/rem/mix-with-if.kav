@@ -1,0 +1,18 @@
+// Item: int.rem
+// Category: mix
+// About: In a for loop, an if on rem picks out every third number.
+// Spec: 2.16, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if
+// expect output: 3 fizz
+// expect output: 6 fizz
+
+fn main() {
+    for n in 1..=6 {
+        if n.rem(3) == 0 {
+            print(n, "fizz")
+        }
+    }
+}

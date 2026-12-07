@@ -1,0 +1,26 @@
+schema = 1
+item = "set.of"
+category = "edges"
+about = "Set.of({args}) of type `{type}` holds {len} values."
+spec = "14.2, 2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const values: {type} = Set.of({args})
+    print(values.len())
+}}
+'''
+expect_output = ["{len}"]
+columns = ["id", "type", "args", "len"]
+rows = [
+  ["empty",            "Set<Int>",           "",                      "0"],
+  ["one",              "Set<Int>",           "7",                     "1"],
+  ["all-equal",        "Set<Int>",           "7, 7, 7",               "1"],
+  ["zero-and-negative-zero", "Set<Float>",   "0.0, -0.0",             "1"],
+  ["unicode-equal",    "Set<String>",        '"नमस्ते", "नमस्ते"',     "1"],
+  ["case-differs",     "Set<String>",        '"Tea", "tea"',          "2"],
+  ["equal-dicts",      "Set<Dict<String, Int>>", '{"a": 1, "b": 2}, {"b": 2, "a": 1}', "1"],
+  ["largest-and-smallest", "Set<Int8>",      "-128, 127",             "2"],
+  ["none-twice",       "Set<Int?>",          "none, none",            "1"],
+]

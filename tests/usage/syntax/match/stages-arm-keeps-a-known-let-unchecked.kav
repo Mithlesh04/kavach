@@ -1,0 +1,18 @@
+// Item: match
+// Category: stages
+// About: Once a match tests a let, the let is no longer a known value, so a division by it in another arm is not refused while compiling, and the run takes the 0 arm.
+// Spec: 4.3, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: let, operator.arithmetic
+// expect output: nobody to share with
+
+fn main() {
+    let friends = 0
+    const text = match friends {
+        0 => "nobody to share with"
+        _ => `{900 / friends} rupees each`
+    }
+    print(text)
+}

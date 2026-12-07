@@ -1,0 +1,19 @@
+// Item: std.grpc.encode
+// Category: basic
+// About: grpc.encode writes a record as a Protocol Buffers message: field 1 as a number.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.to_list
+// expect output: [8, 1]
+
+use std.grpc
+
+type Count {
+    n: Int
+}
+
+fn main() {
+    print(grpc.encode(Count(n: 1)).to_list())
+}

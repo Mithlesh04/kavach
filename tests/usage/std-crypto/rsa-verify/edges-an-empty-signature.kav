@@ -1,0 +1,20 @@
+// Item: std.crypto.rsa_verify
+// Category: edges
+// About: An empty signature is false, never an error, for either padding.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.base64.decode
+// expect output: false false
+
+use std.base64
+use std.crypto
+
+fn main() ! Base64Error {
+    // A 2048-bit modulus, as in conformance crypto-checks-rsa-signatures.
+    const n = try base64.decode("n/X6qmPrGtY/vKBPHFOrHvoo6ZhSbWNb0J7vOOkq5+jGDw0Srhm3U1HUynDDQZxPRaVbqJ6XBHuWGArbDiNO/4nZPkbv3Qsn3iwIYhpzaBSdWH7aDHeN2SqSj0IPs2SpFV2Avd2UQK9AsHaMsiGBn6DH8FwRgXGc0jJJFO+XUv+mPvdjp+BJiPXNNYld6O23lD43BpuqwOIGR6kpVyuHuEpNN+8bUb2w/XkdZzXzUg4uyohMlFN3R0UVqWRdpgkf0HROx077HloirQ9mm4nreEv72C0ZJNmJ55zoaPVJngaG8hv5bSd7ju53hL/FGQCG+z4Jyi8/7VppKKEpsYwDsQ==")
+    const e = Bytes([1, 0, 1])
+    const data = "order 7".bytes()
+    print(`{crypto.rsa_verify(n, e, data, Bytes([]))} {crypto.rsa_verify(n, e, data, Bytes([]), pss: true)}`)
+}

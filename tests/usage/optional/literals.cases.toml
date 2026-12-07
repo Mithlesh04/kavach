@@ -1,0 +1,25 @@
+schema = 1
+item = "optional"
+category = "literals"
+about = "An Int? made by {name} is 5 for true and none for false."
+spec = "2.7, 4.1, 4.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn pick(found: Bool) -> Int? {
+    {code}
+}
+
+fn main() {
+    print(pick(true))
+    print(pick(false))
+}
+'''
+expect_output = ["5", "none"]
+columns = ["name", "code"]
+rows = [
+  ["an-if-with-a-none-branch", "if found { 5 } else { none }"],
+  ["an-if-with-none-first",    "if not found { none } else { 5 }"],
+  ["a-match-with-a-none-arm",  "match found {\n        true => 5,\n        _ => none,\n    }"],
+  ["an-early-return",          "if found { return 5 }\n    none"],
+]

@@ -1,0 +1,15 @@
+// Item: std.time.Date
+// Category: nest
+// About: A Date made inside a call is used at once, without a name.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Date.weekday
+// expect output: Friday
+
+use std.time
+
+fn main() {
+    print(time.Date(year: 2026, month: 12, day: 25).weekday())
+}

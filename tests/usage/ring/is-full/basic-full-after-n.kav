@@ -1,0 +1,18 @@
+// Item: ring.is_full
+// Category: basic
+// About: is_full turns true when the ring holds as many items as its size, and stays true as pushes drop the oldest.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: false true true
+
+fn main() {
+    let recent: Ring<Int, max: 2> = Ring()
+    recent.push(1)
+    const after_one = recent.is_full()
+    recent.push(2)
+    const after_two = recent.is_full()
+    recent.push(3)
+    print(`{after_one} {after_two} {recent.is_full()}`)
+}

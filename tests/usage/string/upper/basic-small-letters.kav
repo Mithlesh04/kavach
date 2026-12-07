@@ -1,0 +1,12 @@
+// Item: string.upper
+// Category: basic
+// About: upper gives the text in capital letters.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: CHAI
+
+fn main() {
+    print("chai".upper())
+}

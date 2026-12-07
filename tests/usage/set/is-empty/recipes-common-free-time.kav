@@ -1,0 +1,20 @@
+// Item: set.is_empty
+// Category: recipes
+// About: Two calendars with no slot in common say so.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.filter, set.contains, set.to_list, if
+// expect output: no common time
+
+fn main() {
+    const asha = Set.of("10:00", "14:00")
+    const ravi = Set.of("11:00", "15:00")
+    const both = asha.filter(t => ravi.contains(t))
+    if both.is_empty() {
+        print("no common time")
+    } else {
+        print(`meet at {both.to_list()[0]}`)
+    }
+}

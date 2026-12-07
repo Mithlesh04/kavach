@@ -1,0 +1,14 @@
+// Item: std.term.italic
+// Category: basic
+// About: An italic word in front of plain text prints as plain text when output is not a terminal.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: draft not published yet
+
+use std.term
+
+fn main() {
+    print(term.italic("draft") + " not published yet")
+}

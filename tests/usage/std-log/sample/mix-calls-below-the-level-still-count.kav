@@ -1,0 +1,30 @@
+// Item: std.log.sample
+// Category: mix
+// About: With [log] level = "warn", a sampled info event is left out, but its call still counts toward the sampler's every.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.log.level
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [log]
+//     level = "warn"
+// expect output: WARN Slow(ms: 3)
+
+use std.log
+
+type Slow: LogEvent {
+    ms: Int
+}
+
+fn main() {
+    const slow = log.sample<Slow>(every: 2)
+    slow.info(Slow(ms: 1))
+    slow.warn(Slow(ms: 2))
+    slow.warn(Slow(ms: 3))
+    slow.warn(Slow(ms: 4))
+}

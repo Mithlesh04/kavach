@@ -1,0 +1,21 @@
+// Item: std.net.listen_tls
+// Category: misuse
+// About: A TLS listener proves who it is with its certificate and its private key, so the key can't be left out.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const cert = try fs.read_text("server.pem")
+//     const key = try fs.read_text("server.key")
+//     const listener = try net.listen_tls("127.0.0.1:8443", cert, key)
+// expect compile error
+
+use std.fs
+use std.net
+
+fn main() ! Error {
+    const cert = try fs.read_text("server.pem")
+    const listener = try net.listen_tls("127.0.0.1:8443", cert)       // error: arguments
+    listener.close()
+}

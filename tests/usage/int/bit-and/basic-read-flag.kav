@@ -1,0 +1,13 @@
+// Item: int.bit_and
+// Category: basic
+// About: bit_and is the & of a whole number: it keeps the bits set in both.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4
+
+fn main() {
+    const flags = 0b1101
+    print(flags.bit_and(0b0100))
+}

@@ -1,0 +1,22 @@
+// Item: std.random.Key.fold
+// Category: places
+// About: Each spawn cores task gets the key folded for its step, so the numbers don't depend on which task runs first.
+// Spec: 14.15, 9.1, 9.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, std.random.Key.uniform, list.map
+// expect output: true
+
+use std.random
+
+fn step(key: random.Key) -> Float {
+    key.uniform<Float>()
+}
+
+fn main() {
+    const k = random.key(3)
+    const tasks = (0..4).map(i => spawn cores step(k.fold(i)))
+    const got = tasks.map(t => t.wait() catch -1.0)
+    print(got == (0..4).map(i => step(k.fold(i))))
+}

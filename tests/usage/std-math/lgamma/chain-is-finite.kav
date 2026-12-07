@@ -1,0 +1,15 @@
+// Item: std.math.lgamma
+// Category: chain
+// About: Where gamma(200.0) overflows, lgamma(200.0) is a finite number, and is_finite says so.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.is_finite
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(math.lgamma(200.0).is_finite())
+}

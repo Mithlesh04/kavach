@@ -1,0 +1,15 @@
+// Item: std.regex.Regex.replace_all
+// Category: basic
+// About: replace_all changes every match.
+// Spec: 14.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: a b c
+
+use std.regex
+
+fn main() ! Error {
+    const spaces = try regex.new("\s+")
+    print(spaces.replace_all(`a   b \t c`, " "))
+}

@@ -1,0 +1,32 @@
+// Item: std.net.connect
+// Category: basic
+// About: A client connects to a server, sends a question and reads the answer until the server closes.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.Listener.accept, std.net.Connection.read, std.net.Connection.write
+// Needs: net
+// expect output: open
+
+use std.net
+
+fn answer(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    const _question = try conn.read().timeout(5.seconds)
+    try conn.write("open".bytes())
+    conn.close()
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn answer(listener)
+    const conn = try net.connect(listener.address())
+    try conn.write("status?".bytes())
+    let reply = Bytes([])
+    while true {
+        reply = reply + ((try conn.read().timeout(5.seconds)) ?? break)
+    }
+    print(reply.text() ?? "?")
+    try server.wait()
+}

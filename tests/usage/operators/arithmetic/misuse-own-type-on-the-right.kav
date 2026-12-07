@@ -1,0 +1,22 @@
+// Item: operator.arithmetic
+// Category: misuse
+// About: A type's own operator has the type on the left: `2.0 * v` is refused, `v * 2.0` works.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(speed * 2.0)
+// expect compile error
+
+type Vec2: Mul<Float> {
+    x: Float
+    y: Float
+
+    fn mul(self, other: Float) -> Vec2 { Vec2(x: self.x * other, y: self.y * other) }
+}
+
+fn main() {
+    const speed = Vec2(x: 1.0, y: 0.5)
+    print(2.0 * speed)      // error: operators
+}

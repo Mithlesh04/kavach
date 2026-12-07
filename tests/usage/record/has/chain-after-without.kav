@@ -1,0 +1,20 @@
+// Item: partial.has
+// Category: chain
+// About: without on a partial keeps each field's state, so has still sees it.
+// Spec: 2.24
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: without
+// expect output: true false
+
+type User {
+    name: String
+    email: String
+    nick?: String
+}
+
+fn main() {
+    const changes: partial User = (name: "Asha", nick: none)
+    print(changes.without(email).has(nick), changes.without(name).has(email))
+}

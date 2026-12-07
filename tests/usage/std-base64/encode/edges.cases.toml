@@ -1,0 +1,25 @@
+schema = 1
+item = "std.base64.encode"
+category = "edges"
+about = "{says}"
+spec = "14.20"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.base64
+
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["one-byte",     'base64.encode("f".bytes())',                 "Zg==", "One byte gives two characters and two =."],
+  ["two-bytes",    'base64.encode("fo".bytes())',                "Zm8=", "Two bytes give three characters and one =."],
+  ["three-bytes",  'base64.encode("foo".bytes())',               "Zm9v", "Three bytes give four characters and no =."],
+  ["no-pad",       'base64.encode("f".bytes(), pad: false)',     "Zg",   "pad: false leaves the = out."],
+  ["zero",         "base64.encode(Bytes([0]))",                  "AA==", "A zero byte is A characters."],
+  ["max-standard", "base64.encode(Bytes([255]))",                "/w==", "255 uses / in the standard alphabet."],
+  ["max-url",      "base64.encode(Bytes([255]), url: true)",     "_w==", "255 uses _ in the URL-safe alphabet."],
+]

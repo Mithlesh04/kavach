@@ -1,0 +1,43 @@
+// Item: try
+// Category: places
+// About: try inside a method passes the error on through the method's own `! E`.
+// Spec: 5.2, 2.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, catch, for, match
+// expect output: 260
+// expect output: UnknownItem(name: "cup")
+// expect output: -1
+
+type CartError = UnknownItem(name: String)
+
+fn price_of(name: String) -> Int ! CartError {
+    match name {
+        "pen" => 10,
+        "book" => 250,
+        _ => fail CartError.UnknownItem(name: name),
+    }
+}
+
+type Cart {
+    items: [String]
+
+    fn total(self) -> Int ! CartError {
+        let sum = 0
+        for name in self.items {
+            const price = try price_of(name)
+            sum += price
+        }
+        sum
+    }
+}
+
+fn main() {
+    print(Cart(items: ["pen", "book"]).total() catch _ => -1)
+    const missing = Cart(items: ["pen", "cup"]).total() catch e => {
+        print(e)
+        -1
+    }
+    print(missing)
+}

@@ -1,0 +1,21 @@
+// Item: std.net.listen_quic
+// Category: misuse
+// About: A public function that listens for QUIC must list Net in its uses clause.
+// Spec: 14.10, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn open_h3(cert: String, key: String) -> Listener ! NetError uses Net {
+//         try net.listen_quic("0.0.0.0:4433", cert, key, protocols: ["h3"])
+//     }
+// expect compile error
+
+use std.net
+
+pub fn open_h3(cert: String, key: String) -> Listener ! NetError {
+    try net.listen_quic("0.0.0.0:4433", cert, key, protocols: ["h3"])       // error: capability
+}
+
+fn main() {
+}

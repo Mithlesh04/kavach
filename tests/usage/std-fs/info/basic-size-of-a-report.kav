@@ -1,0 +1,21 @@
+// Item: std.fs.info
+// Category: basic
+// About: fs.info says a file is a File and gives its size in bytes.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text
+// Needs: files
+// expect output: File 11
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-info-basic"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/report.txt`, `total: 420\n`)
+    const info = try fs.info(`{dir}/report.txt`)
+    print(`{info.kind} {info.size}`)
+    try fs.remove_all(dir)
+}

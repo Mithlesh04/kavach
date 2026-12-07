@@ -1,0 +1,19 @@
+// Item: if let
+// Category: misuse
+// About: The name if let gives lives only inside its block.
+// Spec: 4.2, 1.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const user = found ?? "guest"
+//     print(user)
+// expect compile error
+
+fn main() {
+    const found: String? = "Asha"
+    if let user = found {
+        print(user)
+    }
+    print(user)             // error: unknown-name
+}

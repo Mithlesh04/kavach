@@ -1,0 +1,15 @@
+// Item: std.math.ceil
+// Category: basic
+// About: ceil gives the whole number at or above a value: 3.2 buses' worth of people need 4 buses.
+// Spec: 14.5, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4.0
+
+use std.math
+
+fn main() {
+    const loads = 3.2
+    print(math.ceil(loads))
+}

@@ -1,0 +1,22 @@
+// Item: habits.javascript
+// Category: recipes
+// About: JavaScript's `{...defaults, theme: "dark"}` in Kavach: `with` makes a copy with one field changed, and the original keeps its value.
+// Spec: 2.4, 6.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, with
+// expect output: dark 14
+// expect output: light
+
+type Settings {
+    theme: String
+    font_size: Int
+}
+
+fn main() {
+    const defaults = Settings(theme: "light", font_size: 14)
+    const mine = defaults with { theme: "dark" }
+    print(mine.theme, mine.font_size)
+    print(defaults.theme)
+}

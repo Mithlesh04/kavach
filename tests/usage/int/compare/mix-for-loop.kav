@@ -1,0 +1,20 @@
+// Item: int.compare
+// Category: mix
+// About: compare in a for loop counts the prices under a budget.
+// Spec: 2.16, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if
+// expect output: 2
+
+fn main() {
+    const prices = [80, 120, 95, 100]
+    let affordable = 0
+    for price in prices {
+        if price.compare(100) < 0 {
+            affordable += 1
+        }
+    }
+    print(affordable)
+}

@@ -1,0 +1,46 @@
+schema = 1
+item = "spawn"
+category = "edges"
+about = "spawn{kind.word} in a loop starts {count.n} tasks, and waiting for each in order adds up their values."
+spec = "9.1, 9.2, 9.8"
+since = "1.0.0"
+source = "ai"
+uses = "for, list.push, task.wait"
+strength = "full"
+check = ["same-every-core-count", "same-every-repeat", "ends-in-time"]
+template = """
+fn square(n: Int) -> Int {
+    n * n
+}
+
+fn main() {
+    let jobs: [Task<Int>] = []
+    for i in 0..{count.n} {
+        jobs.push(spawn{kind.word} square(i))
+    }
+    let total = 0
+    for job in jobs {
+        const n = job.wait() catch 0
+        total += n
+    }
+    print(`{{jobs.len()}} {{total}}`)
+}
+"""
+expect_output = ["{count.n} {count.total}"]
+
+[axes]
+kind = [
+  { name = "plain", word = "" },
+  { name = "thread", word = " thread" },
+  { name = "cores", word = " cores" },
+]
+count = [
+  { name = "zero", n = "0", total = "0" },
+  { name = "one", n = "1", total = "0" },
+  { name = "two", n = "2", total = "1" },
+  { name = "thousand", n = "1000", total = "332833500" },
+]
+
+[run]
+cores = [1, 2, "all"]
+repeat = 5

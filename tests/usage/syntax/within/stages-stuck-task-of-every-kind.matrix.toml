@@ -1,0 +1,44 @@
+schema = 1
+item = "within"
+category = "stages"
+about = "A {kind.name} task stuck in a loop {body.say} is stopped by its time limit, in run and build, at every core count."
+spec = "9.6, 9.8"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, catch, while, duration"
+strength = "full"
+check = ["same-every-core-count", "ends-in-time"]
+template = '''
+{body.helper}
+fn spin() -> Int {
+    let n = 0
+    while true {
+        {body.code}
+    }
+    n
+}
+
+fn main() {
+    const stuck = spawn{kind.word} spin() within 50.ms
+    const _result = stuck.wait() catch e => {
+        print(e)
+        0
+    }
+    print("main goes on")
+}
+'''
+expect_output = ["timed out after 50 ms", "main goes on"]
+
+[axes]
+kind = [
+  { name = "plain", word = "" },
+  { name = "thread", word = " thread" },
+  { name = "cores", word = " cores" },
+]
+body = [
+  { name = "no-call", helper = "", code = "n = n % 1000 + 1", say = "that never calls or waits" },
+  { name = "call", helper = "fn step(n: Int) -> Int {{\n    n % 1000 + 1\n}}\n", code = "n = step(n)", say = "that calls a function" },
+]
+
+[run]
+cores = [1, 2, "all"]

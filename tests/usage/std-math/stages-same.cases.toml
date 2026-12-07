@@ -1,0 +1,77 @@
+schema = 1
+item = "{item}"
+category = "stages"
+about = "{known} in a module constant and the same call through parameters give the same value: math functions are worked out while running either way, the same bits everywhere."
+spec = "14.5, 1.13, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+const known = {known}
+
+fn running({params}) -> {result} {
+    {call}
+}
+
+fn main() {
+    const worked_out = running({args})
+    print({show})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "item", "known", "params", "result", "call", "args", "show", "shown"]
+rows = [
+  ["abs",         "std.math.abs",         "math.abs(-7)",                  "n: Int",                                  "Int",      "math.abs(n)",                    "-7",              "known, worked_out",                          "7 7"],
+  ["acos",        "std.math.acos",        "math.acos(0.5)",                "x: Float",                                "Float",    "math.acos(x)",                   "0.5",             "known.bits() == worked_out.bits()",          "true"],
+  ["acosh",       "std.math.acosh",       "math.acosh(2.0)",               "x: Float",                                "Float",    "math.acosh(x)",                  "2.0",             "known.bits() == worked_out.bits()",          "true"],
+  ["asin",        "std.math.asin",        "math.asin(0.5)",                "x: Float",                                "Float",    "math.asin(x)",                   "0.5",             "known.bits() == worked_out.bits()",          "true"],
+  ["asinh",       "std.math.asinh",       "math.asinh(1.0)",               "x: Float",                                "Float",    "math.asinh(x)",                  "1.0",             "known.bits() == worked_out.bits()",          "true"],
+  ["atan",        "std.math.atan",        "math.atan(1.0)",                "x: Float",                                "Float",    "math.atan(x)",                   "1.0",             "known.bits() == worked_out.bits()",          "true"],
+  ["atan2",       "std.math.atan2",       "math.atan2(1.0, 2.0)",          "y: Float, x: Float",                      "Float",    "math.atan2(y, x)",               "1.0, 2.0",        "known.bits() == worked_out.bits()",          "true"],
+  ["atanh",       "std.math.atanh",       "math.atanh(0.5)",               "x: Float",                                "Float",    "math.atanh(x)",                  "0.5",             "known.bits() == worked_out.bits()",          "true"],
+  ["cbrt",        "std.math.cbrt",        "math.cbrt(-8.0)",               "x: Float",                                "Float",    "math.cbrt(x)",                   "-8.0",            "known, worked_out",                          "-2.0 -2.0"],
+  ["ceil",        "std.math.ceil",        "math.ceil(2.25)",               "x: Float",                                "Float",    "math.ceil(x)",                   "2.25",            "known, worked_out",                          "3.0 3.0"],
+  ["clamp",       "std.math.clamp",       "math.clamp(15, 0, 10)",         "x: Int, lo: Int, hi: Int",                "Int",      "math.clamp(x, lo, hi)",          "15, 0, 10",       "known, worked_out",                          "10 10"],
+  ["comb",        "std.math.comb",        "math.comb(5, 2)",               "n: Int, k: Int",                          "Int?",     "math.comb(n, k)",                "5, 2",            "known, worked_out",                          "10 10"],
+  ["copysign",    "std.math.copysign",    "math.copysign(3.0, -0.0)",      "x: Float, y: Float",                      "Float",    "math.copysign(x, y)",            "3.0, -0.0",       "known, worked_out",                          "-3.0 -3.0"],
+  ["cos",         "std.math.cos",         "math.cos(1.0)",                 "x: Float",                                "Float",    "math.cos(x)",                    "1.0",             "known.bits() == worked_out.bits()",          "true"],
+  ["cosh",        "std.math.cosh",        "math.cosh(0.0)",                "x: Float",                                "Float",    "math.cosh(x)",                   "0.0",             "known, worked_out",                          "1.0 1.0"],
+  ["erf",         "std.math.erf",         "math.erf(0.0)",                 "x: Float",                                "Float",    "math.erf(x)",                    "0.0",             "known, worked_out",                          "0.0 0.0"],
+  ["erfc",        "std.math.erfc",        "math.erfc(0.5)",                "x: Float",                                "Float",    "math.erfc(x)",                   "0.5",             "known.bits() == worked_out.bits()",          "true"],
+  ["exp",         "std.math.exp",         "math.exp(1.0)",                 "x: Float",                                "Float",    "math.exp(x)",                    "1.0",             "known.bits() == worked_out.bits()",          "true"],
+  ["exp2",        "std.math.exp2",        "math.exp2(10.0)",               "x: Float",                                "Float",    "math.exp2(x)",                   "10.0",            "known, worked_out",                          "1024.0 1024.0"],
+  ["expm1",       "std.math.expm1",       "math.expm1(0.001)",             "x: Float",                                "Float",    "math.expm1(x)",                  "0.001",           "known.bits() == worked_out.bits()",          "true"],
+  ["factorial",   "std.math.factorial",   "math.factorial(5)",             "n: Int",                                  "Int",      "math.factorial(n)",              "5",               "known, worked_out",                          "120 120"],
+  ["floor",       "std.math.floor",       "math.floor(-2.5)",              "x: Float",                                "Float",    "math.floor(x)",                  "-2.5",            "known, worked_out",                          "-3.0 -3.0"],
+  ["fma",         "std.math.fma",         "math.fma(0.1, 10.0, -1.0)",     "a: Float, b: Float, c: Float",            "Float",    "math.fma(a, b, c)",              "0.1, 10.0, -1.0", "known, worked_out",                          "5.551115123125783e-17 5.551115123125783e-17"],
+  ["gamma",       "std.math.gamma",       "math.gamma(5.0)",               "x: Float",                                "Float",    "math.gamma(x)",                  "5.0",             "known, worked_out",                          "24.0 24.0"],
+  ["gcd",         "std.math.gcd",         "math.gcd(48, 36)",              "a: Int, b: Int",                          "Int",      "math.gcd(a, b)",                 "48, 36",          "known, worked_out",                          "12 12"],
+  ["hypot",       "std.math.hypot",       "math.hypot(3.0, 4.0)",          "x: Float, y: Float",                      "Float",    "math.hypot(x, y)",               "3.0, 4.0",        "known.bits() == worked_out.bits()",          "true"],
+  ["is-prime",    "std.math.is_prime",    "math.is_prime(97)",             "n: Int",                                  "Bool",     "math.is_prime(n)",               "97",              "known, worked_out",                          "true true"],
+  ["isqrt",       "std.math.isqrt",       "math.isqrt(17)",                "n: Int",                                  "Int",      "math.isqrt(n)",                  "17",              "known, worked_out",                          "4 4"],
+  ["lcm",         "std.math.lcm",         "math.lcm(6, 8)",                "a: Int, b: Int",                          "Int?",     "math.lcm(a, b)",                 "6, 8",            "known, worked_out",                          "24 24"],
+  ["lgamma",      "std.math.lgamma",      "math.lgamma(10.0)",             "x: Float",                                "Float",    "math.lgamma(x)",                 "10.0",            "known.bits() == worked_out.bits()",          "true"],
+  ["ln",          "std.math.ln",          "math.ln(0.0)",                  "x: Float",                                "Float",    "math.ln(x)",                     "0.0",             "known, worked_out",                          "-inf -inf"],
+  ["log",         "std.math.log",         "math.log(1024.0, 2.0)",         "x: Float, base: Float",                   "Float",    "math.log(x, base)",              "1024.0, 2.0",     "known, worked_out",                          "10.0 10.0"],
+  ["log10",       "std.math.log10",       "math.log10(1000.0)",            "x: Float",                                "Float",    "math.log10(x)",                  "1000.0",          "known, worked_out",                          "3.0 3.0"],
+  ["log1p",       "std.math.log1p",       "math.log1p(1e-20)",             "x: Float",                                "Float",    "math.log1p(x)",                  "1e-20",           "known, worked_out",                          "1e-20 1e-20"],
+  ["log2",        "std.math.log2",        "math.log2(8.0)",                "x: Float",                                "Float",    "math.log2(x)",                   "8.0",             "known, worked_out",                          "3.0 3.0"],
+  ["max",         "std.math.max",         "math.max(2.5, 1.0)",            "a: Float, b: Float",                      "Float",    "math.max(a, b)",                 "2.5, 1.0",        "known, worked_out",                          "2.5 2.5"],
+  ["min",         "std.math.min",         "math.min(2.5, 1.0)",            "a: Float, b: Float",                      "Float",    "math.min(a, b)",                 "2.5, 1.0",        "known, worked_out",                          "1.0 1.0"],
+  ["mix",         "std.math.mix",         "math.mix(2.0, 4.0, 0.25)",      "a: Float32, b: Float32, t: Float32",      "Float32",  "math.mix(a, b, t)",              "2.0, 4.0, 0.25",  "known, worked_out",                          "2.5 2.5"],
+  ["perm",        "std.math.perm",        "math.perm(5, 2)",               "n: Int, k: Int",                          "Int?",     "math.perm(n, k)",                "5, 2",            "known, worked_out",                          "20 20"],
+  ["pow",         "std.math.pow",         "math.pow(2.0, 0.5)",            "x: Float, y: Float",                      "Float",    "math.pow(x, y)",                 "2.0, 0.5",        "known.bits() == worked_out.bits()",          "true"],
+  ["remainder",   "std.math.remainder",   "math.remainder(5.5, 2.0)",      "x: Float, y: Float",                      "Float",    "math.remainder(x, y)",           "5.5, 2.0",        "known.bits() == worked_out.bits()",          "true"],
+  ["round",       "std.math.round",       "math.round(2.5)",               "x: Float",                                "Float",    "math.round(x)",                  "2.5",             "known, worked_out",                          "3.0 3.0"],
+  ["sign",        "std.math.sign",        "math.sign(-4.0)",               "x: Float",                                "Float",    "math.sign(x)",                   "-4.0",            "known, worked_out",                          "-1.0 -1.0"],
+  ["sin",         "std.math.sin",         "math.sin(1e22)",                "x: Float",                                "Float",    "math.sin(x)",                    "1e22",            "known, worked_out",                          "-0.8522008497671888 -0.8522008497671888"],
+  ["sinh",        "std.math.sinh",        "math.sinh(1.0)",                "x: Float",                                "Float",    "math.sinh(x)",                   "1.0",             "known.bits() == worked_out.bits()",          "true"],
+  ["smoothstep",  "std.math.smoothstep",  "math.smoothstep(0.0, 1.0, 0.5)", "edge0: Float32, edge1: Float32, x: Float32", "Float32", "math.smoothstep(edge0, edge1, x)", "0.0, 1.0, 0.5", "known, worked_out",                        "0.5 0.5"],
+  ["sqrt",        "std.math.sqrt",        "math.sqrt(2.0)",                "x: Float",                                "Float",    "math.sqrt(x)",                   "2.0",             "known, worked_out",                          "1.4142135623730951 1.4142135623730951"],
+  ["tan",         "std.math.tan",         "math.tan(1.0)",                 "x: Float",                                "Float",    "math.tan(x)",                    "1.0",             "known.bits() == worked_out.bits()",          "true"],
+  ["tanh",        "std.math.tanh",        "math.tanh(0.5)",                "x: Float",                                "Float",    "math.tanh(x)",                   "0.5",             "known.bits() == worked_out.bits()",          "true"],
+  ["to-degrees",  "std.math.to_degrees",  "math.to_degrees(math.pi)",      "x: Float",                                "Float",    "math.to_degrees(x)",             "math.pi",         "known, worked_out",                          "180.0 180.0"],
+  ["to-radians",  "std.math.to_radians",  "math.to_radians(180.0)",        "x: Float",                                "Float",    "math.to_radians(x)",             "180.0",           "known.bits() == worked_out.bits()",          "true"],
+  ["trunc",       "std.math.trunc",       "math.trunc(-2.7)",              "x: Float",                                "Float",    "math.trunc(x)",                  "-2.7",            "known, worked_out",                          "-2.0 -2.0"],
+]

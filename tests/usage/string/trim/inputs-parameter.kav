@@ -1,0 +1,17 @@
+// Item: string.trim
+// Category: inputs
+// About: trim cleans a field given to a function, tabs and line breaks too.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [Asha]
+
+fn clean(field: String) -> String {
+    field.trim()
+}
+
+fn main() {
+    const raw = `\t Asha \n`
+    print("[" + clean(raw) + "]")
+}

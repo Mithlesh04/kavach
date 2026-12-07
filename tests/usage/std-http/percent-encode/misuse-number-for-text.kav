@@ -1,0 +1,16 @@
+// Item: std.http.percent_encode
+// Category: misuse
+// About: http.percent_encode takes text; a number must be turned into text first.
+// Spec: 14.11, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(http.percent_encode(String(42)))
+// expect compile error
+
+use std.http
+
+fn main() {
+    print(http.percent_encode(42))      // error: type-mismatch
+}

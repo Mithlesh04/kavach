@@ -1,0 +1,13 @@
+// Item: set.len
+// Category: basic
+// About: len gives how many values a set holds, each counted once.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+
+fn main() {
+    const visitors = Set.of("asha", "ravi", "asha", "mei")
+    print(visitors.len())
+}

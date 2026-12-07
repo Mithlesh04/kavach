@@ -1,0 +1,19 @@
+// Item: std.math.ceil
+// Category: recipes
+// About: How many boxes items need, a part-full box counting as one.
+// Spec: 14.5, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int
+// expect output: 4 4
+
+use std.math
+
+fn boxes_needed(items: Int, per_box: Int) -> Int {
+    Int(math.ceil(Float(items) / Float(per_box)))
+}
+
+fn main() {
+    print(boxes_needed(23, 6), boxes_needed(24, 6))
+}

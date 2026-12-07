@@ -1,0 +1,24 @@
+schema = 1
+item = "list.filter"
+category = "edges"
+about = "filter on {what} gives {shown}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    print(items.filter({test}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "test", "shown"]
+rows = [
+  ["keeps-none",     "a test true for nothing",      "[Int]",      "[1, 2]",                    "n => n > 5",                "[]"],
+  ["keeps-all",      "a test true for everything",   "[Int]",      "[1, 2]",                    "n => n > 0",                "[1, 2]"],
+  ["one",            "a list of one",                "[Int]",      "[0]",                       "n => n == 0",               "[0]"],
+  ["unicode-text",   "Unicode text",                 "[String]",   "[\"chai\", \"नमस्ते\"]",    "w => w != \"chai\"",        "[\"नमस्ते\"]"],
+  ["nested",         "a list of lists",              "[[Int]]",    "[[1], [], [2, 3]]",         "r => not r.is_empty()",     "[[1], [2, 3]]"],
+  ["optionals",      "a list of optionals",          "[Int?]",     "[1, none, 3]",              "n => n != none",            "[1, 3]"],
+  ["repeated",       "equal items",                  "[Int]",      "[4, 4, 4]",                 "n => n == 4",               "[4, 4, 4]"],
+]

@@ -1,0 +1,25 @@
+schema = 1
+item = "list.sort"
+category = "edges"
+about = "sort of {what} gives {shown}."
+spec = "14.2, 1.8, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    print(items.sort())
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "shown"]
+rows = [
+  ["one",           "one item",                             "[Int]",          "[7]",                                                "[7]"],
+  ["equal-items",   "items that repeat",                    "[Int]",          "[2, 2, 1]",                                          "[1, 2, 2]"],
+  ["int-limits",    "the smallest and largest Int",         "[Int]",          "[9223372036854775807, -9223372036854775808, 0]",     "[-9223372036854775808, 0, 9223372036854775807]"],
+  ["uint8",         "UInt8 numbers",                        "[UInt8]",        "[200, 3, 255]",                                      "[3, 200, 255]"],
+  ["text-case",     "text with capitals and accents",       "[String]",       '["zebra", "Éclair", "apple", "Apple"]',              '["Apple", "apple", "zebra", "Éclair"]'],
+  ["text-scripts",  "text in two scripts",                  "[String]",       '["नमस्ते", "chai"]',                                  '["chai", "नमस्ते"]'],
+  ["bools",         "Bools",                                "[Bool]",         "[true, false, true]",                                "[false, true, true]"],
+  ["tuples",        "tuples, item by item",                 "[(Int, String)]", '[(2, "a"), (1, "b"), (1, "a")]',                    '[(1, "a"), (1, "b"), (2, "a")]'],
+]

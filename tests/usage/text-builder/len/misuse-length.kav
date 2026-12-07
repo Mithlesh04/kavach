@@ -1,0 +1,15 @@
+// Item: text-builder.len
+// Category: misuse
+// About: The method is len; length is not a method.
+// Spec: 2.18, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(b.len())
+// expect compile error
+
+fn main() {
+    const b = TextBuilder("chai")
+    print(b.length())               // error: no-method
+}

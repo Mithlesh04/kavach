@@ -1,0 +1,14 @@
+// Item: int.checked_sub
+// Category: places
+// About: checked_sub inside a lambda takes 5 from each stock count, giving none below zero.
+// Spec: 5.6, 3.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [7, none, 0]
+
+fn main() {
+    const stock: [UInt8] = [12, 3, 5]
+    print(stock.map(count => count.checked_sub(5)))
+}

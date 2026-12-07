@@ -1,0 +1,21 @@
+// Item: std.fs.open
+// Category: basic
+// About: fs.open gives a reader whose size is the file's size in bytes.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.FileReader.size
+// Needs: files
+// expect output: 11
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-open-basic"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/index.dat`, "hello world")
+    const reader = try fs.open(`{dir}/index.dat`)
+    print(try reader.size())
+    try fs.remove_all(dir)
+}

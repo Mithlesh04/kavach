@@ -1,0 +1,18 @@
+// Item: stream.min
+// Category: recipes
+// About: Find the cheapest price, or 0 when there are no prices.
+// Spec: 2.22, 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: optional
+// Known-bug: not built (spec 2.22)
+// expect output: 299
+
+fn cheapest(prices: Stream<Int>) -> Int {
+    prices.min() ?? 0
+}
+
+fn main() {
+    print(cheapest([499, 299, 350]))
+}

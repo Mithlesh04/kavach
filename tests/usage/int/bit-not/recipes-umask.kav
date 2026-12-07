@@ -1,0 +1,16 @@
+// Item: int.bit_not
+// Category: recipes
+// About: Apply a umask: the rights it names are taken out of a new file's mode.
+// Spec: 2.16, 1.7, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 493
+
+fn new_mode(wanted: UInt16, umask: UInt16) -> UInt16 {
+    wanted & umask.bit_not()
+}
+
+fn main() {
+    print(new_mode(0o777, 0o022))
+}

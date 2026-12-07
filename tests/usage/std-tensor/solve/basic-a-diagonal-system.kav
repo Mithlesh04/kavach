@@ -1,0 +1,15 @@
+// Item: std.tensor.Tensor.solve
+// Category: basic
+// About: solve finds x with a @ x == b.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [0.5, 0.5]
+
+use std.tensor
+
+fn main() ! Error {
+    const a = tensor.of_rows([[2.0, 0.0], [0.0, 4.0]])
+    print((try a.solve(tensor.of([1.0, 2.0]))).items)
+}

@@ -1,0 +1,23 @@
+schema = 1
+item = "text-builder.push_char"
+category = "edges"
+about = "{says}"
+spec = "2.18, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "text-builder.len, text-builder.to_string, string.chars"
+template = '''
+fn main() {
+    let b = TextBuilder("a")
+    b.push_char({c})
+    print(b.len(), b.to_string().chars())
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "c", "out", "says"]
+rows = [
+  ["tab",   "'\\t'", "2 ['a', '\\t']", "A tab written as an escape is one character."],
+  ["emoji", "'😀'",  "2 ['a', '😀']",   "An emoji is one character."],
+  ["mark",  "'ि'",   "2 ['a', 'ि']",    "A vowel sign is a character of its own."],
+  ["space", "' '",   "2 ['a', ' ']",    "A space is a character."],
+]

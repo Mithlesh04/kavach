@@ -1,0 +1,23 @@
+schema = 1
+item = "list.mean"
+category = "edges"
+about = "mean of {what} is {shown}."
+spec = "14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    print(items.mean(x => x))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "shown"]
+rows = [
+  ["one",            "one whole number",                    "[Int]",     "[7]",               "7.0"],
+  ["opposites",      "two opposite numbers",                "[Int]",     "[-3, 3]",           "0.0"],
+  ["half",           "whole numbers that don't divide evenly", "[Int]",  "[1, 2]",            "1.5"],
+  ["thirds",         "a mean that never ends in decimal",   "[Int]",     "[1, 1, 2]",         "1.3333333333333333"],
+  ["int8-largest",   "the largest Int8 twice, with no overflow", "[Int8]", "[127, 127]",      "127.0"],
+  ["exact-floats",   "floats added exactly, then divided once", "[Float]", "[0.1, 0.2, 0.3]", "0.2"],
+]

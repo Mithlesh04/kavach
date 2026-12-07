@@ -1,0 +1,17 @@
+// Item: float.near
+// Category: inputs
+// About: near takes a function's result as the value to compare with.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true false
+
+fn expected_total() -> Float {
+    0.6
+}
+
+fn main() {
+    let part = 0.2
+    print((part * 3.0).near(expected_total()), (part * 4.0).near(expected_total()))
+}

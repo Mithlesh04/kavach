@@ -1,0 +1,14 @@
+// Item: list.max_by
+// Category: chain
+// About: The winner from max_by, with a default, feeds a tuple field and upper.
+// Spec: 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper
+// expect output: RAVI
+
+fn main() {
+    const scores = [("asha", 71), ("ravi", 88), ("mei", 88)]
+    print((scores.max_by(s => s.1) ?? ("nobody", 0)).0.upper())
+}

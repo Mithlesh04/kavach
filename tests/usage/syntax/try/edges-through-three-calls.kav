@@ -1,0 +1,40 @@
+// Item: try
+// Category: edges
+// About: An error passed on by try through three calls reaches the top unchanged, fields and all.
+// Spec: 5.2, 5.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, catch, match, for
+// expect output: 30
+// expect output: disk full, 100 free
+
+type DiskError = Full(free: Int)
+
+fn write_block(size: Int) -> Int ! DiskError {
+    if size > 100 {
+        fail DiskError.Full(free: 100)
+    }
+    size
+}
+
+fn write_file(size: Int) -> Int ! DiskError {
+    try write_block(size)
+}
+
+fn write_all(sizes: [Int]) -> Int ! DiskError {
+    let total = 0
+    for s in sizes {
+        const written = try write_file(s)
+        total += written
+    }
+    total
+}
+
+fn main() {
+    print(write_all([10, 20]) catch _ => -1)
+    match write_all([10, 500]) {
+        ok(total) => print(total)
+        err(DiskError.Full(free)) => print(`disk full, {free} free`)
+    }
+}

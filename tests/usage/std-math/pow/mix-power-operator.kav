@@ -1,0 +1,19 @@
+// Item: std.math.pow
+// Category: mix
+// About: math.pow and the operator ** give the same power of two floats, to the last place or near it.
+// Spec: 14.5, 1.8, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.power, float.near
+// expect output: true
+
+use std.math
+
+fn root_two(base: Float) -> Float {
+    math.pow(base, 0.5)
+}
+
+fn main() {
+    print(root_two(2.0).near(2.0 ** 0.5))
+}

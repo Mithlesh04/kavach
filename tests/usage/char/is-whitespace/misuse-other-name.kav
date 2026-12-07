@@ -1,0 +1,14 @@
+// Item: char.is_whitespace
+// Category: misuse
+// About: The method is is_whitespace; is_space is not a method.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(' '.is_whitespace())
+// expect compile error
+
+fn main() {
+    print(' '.is_space())              // error: no-method
+}

@@ -1,0 +1,19 @@
+// Item: std.regex.Regex.split
+// Category: inputs
+// About: split reads a line given to a function.
+// Spec: 14.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["GET", "/home", "200"]
+
+use std.regex
+
+fn fields(line: String, gaps: Regex) -> [String] {
+    gaps.split(line)
+}
+
+fn main() ! Error {
+    const gaps = try regex.new("\s+")
+    print(fields("GET   /home  200", gaps))
+}

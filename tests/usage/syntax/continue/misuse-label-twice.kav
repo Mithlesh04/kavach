@@ -1,0 +1,32 @@
+// Item: continue
+// Category: misuse
+// About: Two loops, one inside the other, can't share a label.
+// Spec: 4.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// Fix:
+//     scan: for row in grid {
+//         for cell in row {
+//             if cell < 0 {
+//                 continue scan
+//             }
+//             print(cell)
+//         }
+//         print(row)
+//     }
+// expect compile error
+
+fn main() {
+    const grid = [[1, -2], [3]]
+    scan: for row in grid {
+        scan: for cell in row {     // error: duplicate
+            if cell < 0 {
+                continue scan
+            }
+            print(cell)
+        }
+        print(row)
+    }
+}

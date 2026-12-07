@@ -1,0 +1,18 @@
+// Item: list.swap
+// Category: misuse
+// About: Python's swap without parentheses is refused; swap, or tuple assignment with parentheses, does it.
+// Spec: 1.14, 2.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     let ranking = ["Asha", "Ravi"]
+//     ranking.swap(0, 1)
+//     print(ranking)
+// expect compile error
+
+fn main() {
+    let ranking = ["Asha", "Ravi"]
+    ranking[0], ranking[1] = ranking[1], ranking[0]     // error: not-kavach
+    print(ranking)
+}

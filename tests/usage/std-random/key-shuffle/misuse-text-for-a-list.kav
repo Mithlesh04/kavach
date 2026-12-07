@@ -1,0 +1,16 @@
+// Item: std.random.Key.shuffle
+// Category: misuse
+// About: key.shuffle takes a list; text is shuffled through its chars.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(random.key(1).shuffle("abc".chars()).len())
+// expect compile error
+
+use std.random
+
+fn main() {
+    print(random.key(1).shuffle("abc").len())     // error: type-mismatch
+}

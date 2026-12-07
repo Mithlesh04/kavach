@@ -1,0 +1,17 @@
+// Item: debug
+// Category: misuse
+// About: debug's sep: is a String, as print's is, so a number there is refused.
+// Spec: 1.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     debug(width, height, sep: "x")
+// expect compile error
+
+fn main() {
+    const width = 40
+    const height = 30
+    debug(width, height, sep: 0)        // error: type-mismatch
+    print(width * height)
+}

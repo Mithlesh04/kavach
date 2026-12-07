@@ -1,0 +1,24 @@
+// Item: std.compress.from_name
+// Category: recipes
+// About: A server answers in the first format of an Accept-Encoding header it knows, after dropping each name's q-value.
+// Spec: 14.21, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, string.trim, for
+// expect output: Brotli
+
+use std.compress
+
+fn pick(header: String) -> Format? {
+    for part in header.split(",") {
+        if let format = compress.from_name(part.split(";")[0].trim()) {
+            return format
+        }
+    }
+    none
+}
+
+fn main() {
+    print(pick("identity, br;q=0.9, gzip;q=0.8") ?? Format.Gzip)
+}

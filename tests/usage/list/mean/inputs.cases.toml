@@ -1,0 +1,31 @@
+schema = 1
+item = "list.mean"
+category = "inputs"
+about = "mean given {what} gives {shown}."
+spec = "14.2, 3.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Sale {{
+    region: String
+    month: Int
+    amount: Float
+}}
+
+fn main() {{
+    const sales = [
+        Sale(region: "north", month: 1, amount: 150.0),
+        Sale(region: "south", month: 7, amount: 50.0),
+        Sale(region: "north", month: 4, amount: 100.0),
+    ]
+    print(sales.mean({f}) ?? 0.0)
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "f", "shown"]
+rows = [
+  ["field-lambda",  "a `.field` lambda",            ".amount",               "100.0"],
+  ["int-field",     "a lambda giving an Int",        "s => s.month",          "4.0"],
+  ["arithmetic",    "a lambda that divides",         "s => s.amount / 2.0",   "50.0"],
+  ["negated",       "a lambda that negates",         "s => -s.amount",        "-100.0"],
+]

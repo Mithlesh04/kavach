@@ -1,0 +1,18 @@
+// Item: tuple-assignment
+// Category: places
+// About: Inside a loop, a tuple assignment steps two values of a sequence at once.
+// Spec: 1.14, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 21
+
+fn main() {
+    let previous = 0
+    let current = 1
+    for _ in 0..8 {
+        (previous, current) = (current, previous + current)
+    }
+    print(previous)
+}

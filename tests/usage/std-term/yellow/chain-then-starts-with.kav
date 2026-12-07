@@ -1,0 +1,15 @@
+// Item: std.term.yellow
+// Category: chain
+// About: starts_with on the result of term.yellow sees the plain text first, as no escape code comes before it.
+// Spec: 14.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.starts_with
+// expect output: true
+
+use std.term
+
+fn main() {
+    print(term.yellow("warning").starts_with("warn"))
+}

@@ -1,0 +1,14 @@
+// Item: std.crypto.sha384
+// Category: nest
+// About: The digest's length, 48 bytes, is read inside interpolation.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 48 bytes
+
+use std.crypto
+
+fn main() {
+    print(`{crypto.sha384("channel".bytes()).len()} bytes`)
+}

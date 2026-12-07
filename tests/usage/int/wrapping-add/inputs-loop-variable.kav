@@ -1,0 +1,20 @@
+// Item: int.wrapping_add
+// Category: inputs
+// About: A hash mixes each code point in with wrapping_add, so it never panics.
+// Spec: 5.6, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 250
+
+fn checksum(text: String) -> UInt8 {
+    let sum: UInt8 = 0
+    for c in text.chars() {
+        sum = sum.wrapping_add(UInt8(Int(c) % 256))
+    }
+    sum
+}
+
+fn main() {
+    print(checksum("ÿÿÿÿÿÿ"))
+}

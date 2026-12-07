@@ -1,0 +1,20 @@
+// Item: std.json.decode
+// Category: basic
+// About: decode reads JSON text straight into a record.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Point(x: 3, y: 4)
+
+use std.json
+
+type Point {
+    x: Int
+    y: Int
+}
+
+fn main() ! JsonError {
+    const p = try json.decode<Point>(`\{"x": 3, "y": 4}`)
+    print(p)
+}

@@ -1,0 +1,17 @@
+// Item: std.regex.Regex.is_match
+// Category: misuse
+// About: is_match takes text, not a number.
+// Spec: 14.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(digits.is_match(String(42)))
+// expect compile error
+
+use std.regex
+
+fn main() ! Error {
+    const digits = try regex.new("\d+")
+    print(digits.is_match(42))             // error: type-mismatch
+}

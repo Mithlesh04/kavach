@@ -1,0 +1,22 @@
+schema = 1
+item = "operator.logic"
+category = "edges"
+about = "`{expr}` is {out}: {why}."
+spec = "1.8"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    const yes = true
+    const no = false
+    print({expr})
+}
+"""
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "why"]
+rows = [
+  ["long-and",        'yes and yes and yes and no',   'false', "one false makes a chain of `and` false"],
+  ["long-or",         'no or no or no or yes',        'true',  "one true makes a chain of `or` true"],
+  ["bools-equal",     'yes == no',                    'false', "two Bools compare with `==`"],
+  ["not-of-compare",  'not (yes == no)',              'true',  "`not` of a comparison in parentheses"],
+]

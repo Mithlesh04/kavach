@@ -1,0 +1,17 @@
+// Item: json.float
+// Category: stages
+// About: float() gives the same on a Json known while compiling as on the same Json parsed while running.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse
+// expect output: 4.5 4.5
+
+use std.json
+
+fn main() ! JsonError {
+    const known: Json = {"rating": 4.5}
+    const parsed = try json.parse(`\{"rating": 4.5}`)
+    print(known["rating"].float() ?? 0.0, parsed["rating"].float() ?? 0.0)
+}

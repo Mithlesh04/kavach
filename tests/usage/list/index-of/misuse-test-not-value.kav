@@ -1,0 +1,17 @@
+// Item: list.index_of
+// Category: misuse
+// About: index_of takes a value, not a test; find_index takes a test.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.find_index
+// Fix:
+//     const temps = [18, 31, 24]
+//     print(temps.find_index(t => t > 30))
+// expect compile error
+
+fn main() {
+    const temps = [18, 31, 24]
+    print(temps.index_of(t => t > 30))      // error: type-mismatch
+}

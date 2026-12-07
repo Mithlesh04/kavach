@@ -1,0 +1,23 @@
+// Item: text-builder.insert
+// Category: recipes
+// About: Add the country code to a phone number that doesn't have one.
+// Spec: 2.18, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.starts_with, text-builder.to_string
+// expect output: +91 98450 12345
+// expect output: +1 555 0100
+
+fn with_code(phone: String) -> String {
+    let b = TextBuilder(phone)
+    if not phone.starts_with("+") {
+        b.insert(0, "+91 ")
+    }
+    b.to_string()
+}
+
+fn main() {
+    print(with_code("98450 12345"))
+    print(with_code("+1 555 0100"))
+}

@@ -1,0 +1,24 @@
+// Item: std.json.items
+// Category: places
+// About: json.items reads a Stream<Bytes> that a function takes as its parameter.
+// Spec: 2.12, 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.12)
+// Uses: stream.sum, string.bytes
+// expect output: 7
+
+use std.json
+
+type Line {
+    qty: Int
+}
+
+fn total(body: Stream<Bytes>) -> Int ! JsonError {
+    try json.items<Line>(body).sum(l => l.qty)
+}
+
+fn main() ! JsonError {
+    print(try total([`[\{"qty": 3}, \{"qty": 4}]`.bytes()]))
+}

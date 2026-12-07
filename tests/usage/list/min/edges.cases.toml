@@ -1,0 +1,25 @@
+schema = 1
+item = "list.min"
+category = "edges"
+about = "min of {what} gives {shown}."
+spec = "14.2, 1.8, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    print(items.min())
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "shown"]
+rows = [
+  ["one",          "one item",                        "[Int]",       "[7]",                                  "7"],
+  ["all-equal",    "equal items",                     "[Int]",       "[2, 2, 2]",                            "2"],
+  ["int-limits",   "the Int limits",                  "[Int]",       "[9223372036854775807, -9223372036854775808]", "-9223372036854775808"],
+  ["int8-limits",  "the Int8 limits",                 "[Int8]",      "[127, -128, 0]",                       "-128"],
+  ["uint8",        "UInt8 numbers",                   "[UInt8]",     "[255, 0, 9]",                          "0"],
+  ["bools",        "Bools",                           "[Bool]",      "[true, false]",                        "false"],
+  ["text-case",    "text: capitals come first",       "[String]",    '["apple", "Éclair", "Apple"]',         "Apple"],
+  ["lists",        "lists: the shorter is smaller",   "[[Int]]",     "[[1, 2, 3], [1, 2]]",                  "[1, 2]"],
+]

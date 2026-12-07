@@ -1,0 +1,21 @@
+// Item: std.grpc.decode
+// Category: edges
+// About: Fields missing from a message decode as their default, none, or the type's zero value.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1 none 0
+
+use std.grpc
+
+type Line {
+    qty: Int = 1
+    note: String?
+    price: Int
+}
+
+fn main() ! GrpcError {
+    const line = try grpc.decode<Line>(Bytes([]))
+    print(`{line.qty} {line.note} {line.price}`)
+}

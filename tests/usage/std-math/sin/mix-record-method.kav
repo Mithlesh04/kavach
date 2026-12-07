@@ -1,0 +1,24 @@
+// Item: std.math.sin
+// Category: mix
+// About: sin in a method of a record: how far a pendulum at a quarter turn swings out.
+// Spec: 14.5, 2.5, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record.methods
+// expect output: 2.0
+
+use std.math
+
+type Pendulum {
+    length: Float
+    angle: Float
+
+    fn offset(self) -> Float {
+        self.length * math.sin(self.angle)
+    }
+}
+
+fn main() {
+    print(Pendulum(length: 2.0, angle: math.pi / 2.0).offset())
+}

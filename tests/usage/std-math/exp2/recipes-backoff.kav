@@ -1,0 +1,19 @@
+// Item: std.math.exp2
+// Category: recipes
+// About: The waits before each retry double, and are capped at 10 seconds.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.round, float.min, range
+// expect output: [1.0, 2.0, 4.0, 8.0, 10.0, 10.0]
+
+use std.math
+
+fn waits(attempts: Int) -> [Float] {
+    (0..attempts).map(attempt => math.round(math.exp2(Float(attempt))).min(10.0))
+}
+
+fn main() {
+    print(waits(6))
+}

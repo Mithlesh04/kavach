@@ -1,0 +1,16 @@
+// Item: std.term.gray
+// Category: nest
+// About: term.gray can be called for each item of a list literal.
+// Spec: 14.13, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.join
+// expect output: old/older
+
+use std.term
+
+fn main() {
+    const versions = [term.gray("old"), term.gray("older")]
+    print(versions.join("/"))
+}

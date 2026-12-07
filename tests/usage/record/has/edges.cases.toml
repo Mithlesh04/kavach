@@ -1,0 +1,26 @@
+schema = 1
+item = "partial.has"
+category = "edges"
+about = "has(nick) is {result} when the field is {name}."
+spec = "2.24"
+since = "1.0.0"
+source = "ai"
+template = '''
+type User {
+    name: String
+    nick?: String
+}
+
+fn main() {
+    const changes: partial User = {literal}
+    print(changes.has(nick))
+}
+'''
+expect_output = ["{result}"]
+columns = ["name", "literal", "result"]
+rows = [
+  ["given",              "(nick: \"ash\")",                 "true"],
+  ["cleared",            "(nick: none)",                    "true"],
+  ["left-out",           "(name: \"Asha\")",                "false"],
+  ["given-with-another", "(name: \"Asha\", nick: \"ash\")", "true"],
+]

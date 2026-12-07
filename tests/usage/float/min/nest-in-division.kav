@@ -1,0 +1,14 @@
+// Item: float.min
+// Category: nest
+// About: The smaller of speed and limit is halved inside one expression.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 60.0
+
+fn main() {
+    const speed = 130.0
+    const limit = 120.0
+    print(speed.min(limit) / 2.0)
+}

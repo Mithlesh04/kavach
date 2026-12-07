@@ -1,0 +1,29 @@
+schema = 1
+item = "int.pow"
+category = "edges"
+about = "({base}).pow({exponent}) on {type} is {shown}, at the edge of what fits."
+spec = "14.2, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn power(base: {type}, exponent: {type}) -> {type} {
+    base.pow(exponent)
+}
+
+fn main() {
+    print(power({base}, {exponent}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "base", "exponent", "shown"]
+rows = [
+  ["Int-smallest",      "Int",     "-2",   "63",    "-9223372036854775808"],
+  ["Int-largest-power-of-two", "Int", "2", "62",    "4611686018427387904"],
+  ["Int8-smallest",     "Int8",    "-2",   "7",     "-128"],
+  ["UInt8-top-bit",     "UInt8",   "2",    "7",     "128"],
+  ["UInt64-top-bit",    "UInt64",  "2",    "63",    "9223372036854775808"],
+  ["Int32-billion",     "Int32",   "10",   "9",     "1000000000"],
+  ["exponent-zero",     "UInt32",  "7",    "0",     "1"],
+  ["one-to-a-big-power", "Int",    "1",    "1000",  "1"],
+  ["minus-one-odd",     "Int16",   "-1",   "1001",  "-1"],
+]

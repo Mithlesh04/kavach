@@ -1,0 +1,18 @@
+// Item: stream.flat_map
+// Category: basic
+// About: flat_map gives a new stream of the items each lambda's list holds, in order.
+// Spec: 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: stream.to_list
+// Known-bug: not built (spec 2.22)
+// expect output: [1, 1, 2, 2]
+
+fn run(s: Stream<Int>) {
+    print(s.flat_map(n => [n, n]).to_list())
+}
+
+fn main() {
+    run([1, 2])
+}

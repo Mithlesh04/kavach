@@ -1,0 +1,15 @@
+// Item: example
+// Category: edges
+// About: An example can compare a Float result that is exact, such as a half.
+// Spec: 7.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect test pass
+
+fn half(x: Float) -> Float
+    example half(3.0) == 1.5
+    example half(-0.5) == -0.25
+{
+    x / 2.0
+}

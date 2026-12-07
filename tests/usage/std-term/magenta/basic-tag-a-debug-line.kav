@@ -1,0 +1,14 @@
+// Item: std.term.magenta
+// Category: basic
+// About: A magenta tag in front of plain text prints as plain text when output is not a terminal.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: debug cache holds 12 items
+
+use std.term
+
+fn main() {
+    print(term.magenta("debug") + " cache holds 12 items")
+}

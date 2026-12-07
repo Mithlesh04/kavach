@@ -1,0 +1,25 @@
+// Item: habits.swift
+// Category: misuse
+// About: A Swift habit: text over lines in `"""`; Kavach writes it in backticks, with the same rules for the line breaks and the indentation.
+// Spec: 1.7, 12.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: const, print
+// Fix:
+//     fn main() {
+//         const note = `
+//             Dear Asha,
+//             your order shipped.
+//             `
+//         print(note)
+//     }
+// expect compile error
+
+fn main() {
+    const note = """      // error: not-kavach
+        Dear Asha,
+        your order shipped.
+        """
+    print(note)
+}

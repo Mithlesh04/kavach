@@ -1,0 +1,15 @@
+// Item: std.time.parse_date
+// Category: chain
+// About: A date read from text is moved a week on and written back.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Date.add_days, std.time.Date.format
+// expect output: 11 Nov 2026
+
+use std.time
+
+fn main() ! Error {
+    print((try time.parse_date("2026-11-04")).add_days(7).format("D MMM YYYY"))
+}

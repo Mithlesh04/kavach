@@ -1,0 +1,13 @@
+// Item: decimal.round
+// Category: forms
+// About: The number of places may be passed by name.
+// Spec: 14.2, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 19.99
+
+fn main() {
+    const price: Decimal = 19.987
+    print(price.round(places: 2))
+}

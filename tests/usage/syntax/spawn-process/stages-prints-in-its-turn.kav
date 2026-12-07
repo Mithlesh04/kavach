@@ -1,0 +1,25 @@
+// Item: spawn process
+// Category: stages
+// About: What a process task prints comes out in its turn, so the interpreter and a built program print the same lines in the same order.
+// Spec: 9.8, 9.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: task.wait, try
+// Needs: process
+// expect output: started
+// expect output: main goes on
+// expect output: doubling 21
+// expect output: 42
+
+fn double(n: Int) -> Int {
+    print(`doubling {n}`)
+    n * 2
+}
+
+fn main() ! Error {
+    print("started")
+    const job = spawn process double(21)
+    print("main goes on")
+    print(try job.wait())
+}

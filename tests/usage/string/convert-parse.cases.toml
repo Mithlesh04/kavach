@@ -1,0 +1,35 @@
+schema = 1
+item = "string"
+category = "convert"
+about = "Text read as a {type} with {type}(text) gives {shown} when the text is {says}."
+spec = "2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn read(raw: String) -> String {
+    match {type}(raw) {
+        ok(value) => String(value),
+        err(_) => "failed",
+    }
+}
+
+fn main() {
+    print(read({text}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "text", "says", "shown"]
+rows = [
+  ["int",            "Int",     '"42"',        "a whole number",                 "42"],
+  ["int-spaces",     "Int",     '"  -7 "',     "a whole number with spaces around", "-7"],
+  ["int8",           "Int8",    '"-128"',      "the smallest Int8",              "-128"],
+  ["uint8",          "UInt8",   '"255"',       "the largest UInt8",              "255"],
+  ["float",          "Float",   '"2.5"',       "a float",                        "2.5"],
+  ["float-exponent", "Float",   '"2.5e-1"',    "a float with an exponent",       "0.25"],
+  ["decimal",        "Decimal", '"19.90"',     "a decimal, keeping its places",  "19.90"],
+  ["bigint",         "BigInt",  '"123456789012345678901234567890"', "a whole number past Int", "123456789012345678901234567890"],
+  ["bool-true",      "Bool",    '"true"',      "true",                           "true"],
+  ["bool-false",     "Bool",    '" false "',   "false with spaces around",       "false"],
+  ["char",           "Char",    '"क"',         "one character",                  "क"],
+  ["char-space",     "Char",    '" "',         "one space, which is not trimmed", " "],
+]

@@ -1,0 +1,17 @@
+// Item: int.sub
+// Category: mix
+// About: A for loop over indexes gives the time between each lap mark and the one before.
+// Spec: 2.16, 4.4, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list
+// expect output: 5
+// expect output: 12
+
+fn main() {
+    const marks = [3, 8, 20]
+    for i in 1..marks.len() {
+        print(marks[i].sub(marks[i - 1]))
+    }
+}

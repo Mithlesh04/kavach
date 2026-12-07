@@ -1,0 +1,18 @@
+// Item: std.term.magenta
+// Category: nest
+// About: A function can give the result of term.magenta as its own value.
+// Spec: 14.13, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: trace: opened orders.db
+
+use std.term
+
+fn tag(level: String) -> String {
+    term.magenta(level + ":")
+}
+
+fn main() {
+    print(tag("trace") + " opened orders.db")
+}

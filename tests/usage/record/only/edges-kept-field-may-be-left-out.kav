@@ -1,0 +1,19 @@
+// Item: only
+// Category: edges
+// About: A kept field that may be left out stays so, and a literal without it holds none.
+// Spec: 2.24, 2.14, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: (id: 1, nick: none)
+
+type User {
+    id: Int
+    name: String
+    nick?: String
+}
+
+fn main() {
+    const short: User only id, nick = (id: 1)
+    print(short)
+}

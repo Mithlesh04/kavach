@@ -1,0 +1,17 @@
+// Item: std.math.isqrt
+// Category: misuse
+// About: isqrt is for Ints; the square root of a Float is sqrt.
+// Spec: 14.5, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.sqrt
+// Fix:
+//     print(math.sqrt(17.0))
+// expect compile error
+
+use std.math
+
+fn main() {
+    print(math.isqrt(17.0))       // error: type-mismatch
+}

@@ -1,0 +1,21 @@
+// Item: std.system.terminate
+// Category: misuse
+// About: Ending a program changes the machine, so it needs System.critical.write, which uses System doesn't cover.
+// Spec: 14.25, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn stop(pid: Int) ! SystemError uses System.critical.write {
+//         try system.terminate(pid)
+//     }
+// expect compile error
+
+use std.system
+
+pub fn stop(pid: Int) ! SystemError uses System {
+    try system.terminate(pid)         // error: capability
+}
+
+fn main() {
+}

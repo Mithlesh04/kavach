@@ -1,0 +1,17 @@
+// Item: decimal.min
+// Category: forms
+// About: math.min(a, b) is the method a.min(b) written as a function.
+// Spec: 14.2, 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.min
+// expect output: 9.99 9.99
+
+use std.math
+
+fn main() {
+    const quote: Decimal = 12.50
+    const budget: Decimal = 9.99
+    print(quote.min(budget), math.min(quote, budget))
+}

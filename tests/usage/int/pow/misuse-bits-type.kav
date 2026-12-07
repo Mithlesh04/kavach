@@ -1,0 +1,15 @@
+// Item: int.pow
+// Category: misuse
+// About: pow is for Int and Int8 to UInt64, not for an Int<bits: n>; convert first.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(Int(cell).pow(2))
+// expect compile error
+
+fn main() {
+    const cell: UInt<bits: 12> = 40
+    print(cell.pow(2))       // error: no-method
+}

@@ -1,0 +1,14 @@
+// Item: std.vec.Vec3.scale
+// Category: basic
+// About: scale multiplies each part by the same part of another vector.
+// Spec: 14.28
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Vec3(x: 1.0, y: 6.0, z: -4.0)
+
+use std.vec
+
+fn main() {
+    print(Vec3(x: 2.0, y: 3.0, z: 4.0).scale(Vec3(x: 0.5, y: 2.0, z: -1.0)))
+}

@@ -1,0 +1,14 @@
+// Item: string.pad_right
+// Category: misuse
+// About: pad_right's fill is named fill, not char.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print("Tea".pad_right(6, fill: '.'))
+// expect compile error
+
+fn main() {
+    print("Tea".pad_right(6, char: '.'))       // error: arguments
+}

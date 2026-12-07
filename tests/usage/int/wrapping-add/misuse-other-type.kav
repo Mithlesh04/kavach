@@ -1,0 +1,16 @@
+// Item: int.wrapping_add
+// Category: misuse
+// About: wrapping_add takes the receiver's own type, so an Int step for a UInt8 is refused.
+// Spec: 5.6, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(counter.wrapping_add(1))
+// expect compile error
+
+fn main() {
+    const counter: UInt8 = 255
+    const step = 1
+    print(counter.wrapping_add(step))       // error: type-mismatch
+}

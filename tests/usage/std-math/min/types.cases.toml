@@ -1,0 +1,24 @@
+schema = 1
+item = "std.math.min"
+category = "types"
+about = "math.min of two {type}s, {low} and {high}, is {low} in either order, still a {type}."
+spec = "14.5, 14.2, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn main() {
+    const low: {type} = {low}
+    const high: {type} = {high}
+    print(math.min(low, high), math.min(high, low))
+}
+'''
+expect_output = ["{low} {low}"]
+columns = ["type", "low", "high"]
+rows = [
+  ["BigInt",   "-123456789012345678901234567890",  "1"],
+  ["UInt16",   "7",       "60000"],
+  ["Int32",    "-70000",  "-5"],
+  ["Decimal",  "0.05",    "1.25"],
+]

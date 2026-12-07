@@ -1,0 +1,14 @@
+// Item: std.io.read_hidden
+// Category: nest
+// About: io.read_hidden is compared with none inside a print, at the end of input.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.io
+
+fn main() {
+    print(io.read_hidden() == none)
+}

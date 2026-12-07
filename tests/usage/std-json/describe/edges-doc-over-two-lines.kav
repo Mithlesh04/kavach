@@ -1,0 +1,20 @@
+// Item: std.json.describe
+// Category: edges
+// About: A doc comment over two lines is given as one text, its lines joined by a space.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Adds tax to a price. Rounds down.
+
+use std.json
+
+/// Adds tax to a price.
+/// Rounds down.
+fn with_tax(price: Int) -> Int {
+    price + price / 10
+}
+
+fn main() {
+    print(json.describe(with_tax).doc)
+}

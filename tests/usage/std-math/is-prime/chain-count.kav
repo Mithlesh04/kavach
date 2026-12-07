@@ -1,0 +1,15 @@
+// Item: std.math.is_prime
+// Category: chain
+// About: is_prime feeds a count over a range: there are 25 primes below 100.
+// Spec: 14.5, 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.count, range
+// expect output: 25
+
+use std.math
+
+fn main() {
+    print((1..100).count(n => math.is_prime(n)))
+}

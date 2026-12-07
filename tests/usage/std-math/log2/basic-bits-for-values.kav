@@ -1,0 +1,15 @@
+// Item: std.math.log2
+// Category: basic
+// About: log2 of 8.0 is 3.0: three bits tell eight values apart.
+// Spec: 14.5, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3.0
+
+use std.math
+
+fn main() {
+    const values = 8.0
+    print(math.log2(values))
+}

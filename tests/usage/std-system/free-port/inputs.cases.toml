@@ -1,0 +1,25 @@
+schema = 1
+item = "std.system.free_port"
+category = "inputs"
+about = "system.free_port with force {force} on a port nobody holds gives an empty list."
+spec = "14.25"
+since = "1.0.0"
+source = "ai"
+uses = "std.net.free_port"
+needs = "net, machine"
+template = """
+use std.net
+use std.system
+
+fn main() ! Error uses Net, System.critical.write, Console {
+    const port = try net.free_port()
+    print(try system.free_port({call}))
+}
+"""
+expect_output = ["[]"]
+columns = ["force", "call"]
+rows = [
+  ["left out",  "port"],
+  ["false",     "port, force: false"],
+  ["true",      "port, force: true"],
+]

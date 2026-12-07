@@ -1,0 +1,17 @@
+// Item: int.bit_and
+// Category: inputs
+// About: bit_and takes a mask returned by a function.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 15
+
+fn low_nibble() -> UInt8 {
+    0x0f
+}
+
+fn main() {
+    const reading: UInt8 = 0xaf
+    print(reading.bit_and(low_nibble()))
+}

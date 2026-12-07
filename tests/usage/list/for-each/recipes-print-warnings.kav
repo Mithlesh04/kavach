@@ -1,0 +1,15 @@
+// Item: list.for_each
+// Category: recipes
+// About: for_each writes one warning line for each failing service.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple
+// expect output: warning: db failed 3 times
+// expect output: warning: cache failed 1 times
+
+fn main() {
+    const failures = [("db", 3), ("cache", 1)]
+    failures.for_each(f => print(`warning: {f.0} failed {f.1} times`))
+}

@@ -1,0 +1,14 @@
+// Item: set.count
+// Category: nest
+// About: count is used inside a template string, next to len.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.len
+// expect output: 1 of 3 done
+
+fn main() {
+    const tasks = Set.of(("wash", true), ("cook", false), ("shop", false))
+    print(`{tasks.count(t => t.1)} of {tasks.len()} done`)
+}

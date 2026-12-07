@@ -1,0 +1,15 @@
+// Item: anonymous-record
+// Category: misuse
+// About: A literal whose field has another type than the one written is refused.
+// Spec: 2.14, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const size: (w: Int, h: Int) = (w: 2, h: 3)
+// expect compile error
+
+fn main() {
+    const size: (w: Int, h: Int) = (w: 2, h: "3")      // error: type-mismatch
+    print(size)
+}

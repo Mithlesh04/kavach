@@ -1,0 +1,12 @@
+// Item: bytes.as_list
+// Category: basic
+// About: as_list reads the bytes as little-endian numbers of one type.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [1, 2]
+
+fn main() {
+    print(Bytes([1, 0, 2, 0]).as_list<UInt16>() ?? [])
+}

@@ -1,0 +1,15 @@
+// Item: std.collections.chunks
+// Category: nest
+// About: The number of chunks is the number of pages, read inside interpolation.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4 pages
+
+use std.collections
+
+fn main() {
+    const rows = (1..=31).map(i => i)
+    print(`{collections.chunks(rows, 10).len()} pages`)
+}

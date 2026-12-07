@@ -1,0 +1,25 @@
+// Item: std.math.log
+// Category: mix
+// About: log reads a record's field: the loudness in decibels of a sound's power.
+// Spec: 14.5, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, std.math.round
+// expect output: fan 60.0
+
+use std.math
+
+type Sound {
+    name: String
+    power: Float
+}
+
+fn decibels(sound: Sound) -> Float {
+    math.round(10.0 * math.log(sound.power / 1e-12, 10.0))
+}
+
+fn main() {
+    const fan = Sound(name: "fan", power: 1e-6)
+    print(fan.name, decibels(fan))
+}

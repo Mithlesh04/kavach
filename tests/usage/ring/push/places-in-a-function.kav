@@ -1,0 +1,21 @@
+// Item: ring.push
+// Category: places
+// About: A function given a ring may push onto its own copy; the caller's ring doesn't change, and the copy keeps the size.
+// Spec: 2.2, 6.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [3, 9]
+// expect output: [2, 3]
+
+fn with_reading(r: Ring<Int>, reading: Int) -> Ring<Int> {
+    let copy = r
+    copy.push(reading)
+    copy
+}
+
+fn main() {
+    const recent = Ring<Int, max: 2>([1, 2, 3])
+    print(with_reading(recent, 9))
+    print(recent)
+}

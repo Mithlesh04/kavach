@@ -1,0 +1,19 @@
+// Item: json.index
+// Category: places
+// About: A function reads a key of a Json module constant.
+// Spec: 2.12, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, json.int
+// expect output: 8080
+
+const settings: Json = {"port": 8080, "host": "localhost"}
+
+fn port() -> Int {
+    settings["port"].int() ?? 80
+}
+
+fn main() {
+    print(port())
+}

@@ -1,0 +1,22 @@
+schema = 1
+item = "dict.is_empty"
+category = "edges"
+about = "is_empty of {what} is {empty}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const table: {type} = {code}
+    print(table.is_empty())
+}}
+'''
+expect_output = ["{empty}"]
+columns = ["id", "what", "type", "code", "empty"]
+rows = [
+  ["empty",            "an empty dict",                  "Dict<String, Int>",          '{:}',            "true"],
+  ["one",              "a dict of one key",              "Dict<String, Int>",          '{"tea": 4}',     "false"],
+  ["none-value",       "a key whose value is none",      "Dict<String, Int?>",         '{"tea": none}',  "false"],
+  ["empty-list-value", "a key whose value is empty",     "Dict<String, [Int]>",        '{"tea": []}',    "false"],
+  ["max-0",            "a dict that holds at most 0",    "Dict<String, Int, max: 0>",  '{:}',            "true"],
+]

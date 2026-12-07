@@ -1,0 +1,21 @@
+// Item: std.cli.parse
+// Category: inputs
+// About: An optional number field takes the value given, and an optional left out is none.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// args: --retries 3
+// expect output: 3 none
+
+use std.cli
+
+type Args {
+    retries: Int?
+    timeout: Float?
+}
+
+fn main() ! Error {
+    const args = try cli.parse<Args>()
+    print(`{args.retries} {args.timeout}`)
+}

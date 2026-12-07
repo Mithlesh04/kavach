@@ -1,0 +1,27 @@
+// Item: generics
+// Category: misuse
+// About: A record that doesn't say it implements Comparable can't be given for a type parameter with that bound.
+// Spec: 2.9, 2.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, interface
+// Fix:
+//     type Parcel: Comparable {
+//         weight: Int
+//
+//         fn compare(self, other: Parcel) -> Int { self.weight - other.weight }
+//     }
+// expect compile error
+
+type Parcel {
+    weight: Int
+}
+
+fn heavier<T: Comparable>(a: T, b: T) -> T {
+    if a > b { a } else { b }
+}
+
+fn main() {
+    print(heavier(Parcel(weight: 2), Parcel(weight: 5)))     // error: type-mismatch
+}

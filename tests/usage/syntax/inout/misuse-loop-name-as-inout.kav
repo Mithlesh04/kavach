@@ -1,0 +1,25 @@
+// Item: inout
+// Category: misuse
+// About: A for loop's name is a const for each turn, so it can't be given for an inout parameter; give the list's item instead.
+// Spec: 3.9, 4.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// Fix:
+//     for i in 0..scores.len() {
+//         bump(scores[i])
+//     }
+// expect compile error
+
+fn bump(inout n: Int) {
+    n += 1
+}
+
+fn main() {
+    let scores = [1, 2]
+    for score in scores {
+        bump(score)             // error: cannot-change
+    }
+    print(scores)
+}

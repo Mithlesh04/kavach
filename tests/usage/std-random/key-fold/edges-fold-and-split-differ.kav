@@ -1,0 +1,17 @@
+// Item: std.random.Key.fold
+// Category: edges
+// About: fold(j) and split(n)[j] are different keys, and fold takes 0 and 2^32 - 1.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+// expect output: true
+
+use std.random
+
+fn main() {
+    const k = random.key(42)
+    print(k.split(3)[1] != k.fold(1))
+    print(k.fold(0) != k.fold(4_294_967_295))
+}

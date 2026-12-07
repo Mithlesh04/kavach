@@ -1,0 +1,38 @@
+// Item: pub(read)
+// Category: mix
+// About: Another module reads a pub(read) field in an if, to choose what to print.
+// Spec: 10.1, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub, if
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/stock.kav
+//     pub type Shelf {
+//         pub(read) left: Int
+//     }
+//
+//     pub fn filled(n: Int) -> Shelf {
+//         Shelf(left: n)
+//     }
+// expect output: empty
+// expect output: 3 left
+
+use stock
+
+fn describe(s: stock.Shelf) -> String {
+    if s.left == 0 {
+        "empty"
+    } else {
+        `{s.left} left`
+    }
+}
+
+fn main() {
+    print(describe(stock.filled(0)))
+    print(describe(stock.filled(3)))
+}

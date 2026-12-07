@@ -1,0 +1,22 @@
+// Item: module-constant
+// Category: recipes
+// About: A module constant holds the coupon codes and their percents, and a function reads it.
+// Spec: 1.13, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.get, operator.default
+// expect output: 150
+// expect output: 200
+
+const coupons = {"SAVE10": 10, "SAVE25": 25}
+
+fn discounted(price: Int, code: String) -> Int {
+    const percent = coupons.get(code) ?? 0
+    price - price * percent / 100
+}
+
+fn main() {
+    print(discounted(200, "SAVE25"))
+    print(discounted(200, "BOGUS"))
+}

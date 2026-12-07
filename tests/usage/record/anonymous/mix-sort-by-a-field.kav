@@ -1,0 +1,14 @@
+// Item: anonymous-record
+// Category: mix
+// About: A list of anonymous records is sorted by one field with sort_by.
+// Spec: 2.14, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sort_by, list.map
+// expect output: ["Ravi", "Asha", "Meera"]
+
+fn main() {
+    const people = [(name: "Asha", age: 31), (name: "Ravi", age: 25), (name: "Meera", age: 40)]
+    print(people.sort_by(p => p.age).map(p => p.name))
+}

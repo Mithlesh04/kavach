@@ -1,0 +1,26 @@
+// Item: if let
+// Category: basic
+// About: if let runs its block with the value when an optional holds one, and else when it is none.
+// Spec: 4.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Hello, Asha
+// expect output: No such user
+
+fn find_user(id: Int) -> String? {
+    if id == 1 { "Asha" } else { none }
+}
+
+fn greet(id: Int) {
+    if let name = find_user(id) {
+        print(`Hello, {name}`)
+    } else {
+        print("No such user")
+    }
+}
+
+fn main() {
+    greet(1)
+    greet(2)
+}

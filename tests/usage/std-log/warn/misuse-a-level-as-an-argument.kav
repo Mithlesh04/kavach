@@ -1,0 +1,20 @@
+// Item: std.log.warn
+// Category: misuse
+// About: Each level is its own function; log.warn takes only the event.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     log.warn(Retrying(attempt: 2))
+// expect compile error
+
+use std.log
+
+type Retrying: LogEvent {
+    attempt: Int
+}
+
+fn main() {
+    log.warn(Retrying(attempt: 2), "retrying")     // error: arguments
+}

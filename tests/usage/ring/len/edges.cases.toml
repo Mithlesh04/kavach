@@ -1,0 +1,26 @@
+schema = 1
+item = "ring.len"
+category = "edges"
+about = "A Ring<Int, max: {max}> made from {first} and pushed {pushes} more times has len {len}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    let recent = Ring<Int, max: {max}>({first})
+    for n in 0..{pushes} {{
+        recent.push(n)
+    }}
+    print(recent.len())
+}}
+'''
+expect_output = ["{len}"]
+columns = ["id", "max", "first", "pushes", "len"]
+rows = [
+  ["empty",            "3",    "[]",        "0",   "0"],
+  ["max-0-pushed",     "0",    "[]",        "4",   "0"],
+  ["one",              "3",    "[9]",       "0",   "1"],
+  ["full-from-first",  "2",    "[1, 2, 3]", "0",   "2"],
+  ["full-from-pushes", "2",    "[]",        "5",   "2"],
+  ["large-size",       "1000", "[]",        "999", "999"],
+]

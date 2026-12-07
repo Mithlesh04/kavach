@@ -1,0 +1,20 @@
+// Item: kavach-cli.fix
+// Category: forms
+// About: kavach fix writes Int.parse(s), which is gone, as the conversion Int(s).
+// Spec: 12.7, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int
+// Stages: check, fix
+// Fix:
+//     fn main() ! Error {
+//         const qty = try Int("12")
+//         print(qty * 2)
+//     }
+// expect compile error
+
+fn main() ! Error {
+    const qty = try Int.parse("12")    // error: check
+    print(qty * 2)
+}

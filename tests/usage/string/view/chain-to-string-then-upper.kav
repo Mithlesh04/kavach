@@ -1,0 +1,13 @@
+// Item: string.view
+// Category: chain
+// About: A view's split part is copied out with to_string and put in capitals.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper
+// expect output: VALUE
+
+fn main() {
+    print("key=value".view().split("=")[1].to_string().upper())
+}

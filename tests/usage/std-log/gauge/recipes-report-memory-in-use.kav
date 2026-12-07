@@ -1,0 +1,25 @@
+// Item: std.log.gauge
+// Category: recipes
+// About: A cache reports how full it is as a gauge after each change, in percent.
+// Spec: 14.12, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.push
+// expect output: 25.0
+// expect output: 50.0
+
+use std.log
+
+fn report(entries: [String], capacity: Int) -> Float {
+    const percent = Float(entries.len()) * 100.0 / Float(capacity)
+    log.gauge("cache_full_percent", percent)
+    percent
+}
+
+fn main() {
+    let entries = ["tea"]
+    print(report(entries, 4))
+    entries.push("milk")
+    print(report(entries, 4))
+}

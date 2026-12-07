@@ -1,0 +1,20 @@
+// Item: operator.is
+// Category: misuse
+// About: The narrowing from `is` holds only inside the if: outside it the value is the whole union again.
+// Spec: 2.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     if label is String {
+//         print(label.upper())
+//     }
+// expect compile error
+
+fn main() {
+    const label: Int | String = "sale"
+    if label is String {
+        print("text")
+    }
+    print(label.upper())    // error: no-method
+}

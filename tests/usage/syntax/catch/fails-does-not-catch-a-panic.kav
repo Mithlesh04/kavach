@@ -1,0 +1,29 @@
+// Item: catch
+// Category: fails
+// About: catch handles an error value, never a panic: a failed require inside the call still stops the program.
+// Spec: 5.6, 7.1, 7.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require, fail
+// expect output: 5
+// expect panic: contract failed: require amount > 0
+
+type PayError = TooMuch(amount: Int)
+
+fn pay(amount: Int) -> Int ! PayError
+    require amount > 0
+{
+    if amount > 100 {
+        fail PayError.TooMuch(amount: amount)
+    }
+    amount
+}
+
+fn main() {
+    let amount = 5
+    for _ in 0..2 {
+        print(pay(amount) catch _ => 0)
+        amount -= 7
+    }
+}

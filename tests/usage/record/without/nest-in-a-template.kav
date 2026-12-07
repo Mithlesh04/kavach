@@ -1,0 +1,19 @@
+// Item: without
+// Category: nest
+// About: u.without(password) is filled into a template, and the password is not in the text at all.
+// Spec: 2.24, 1.7, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: shown: (id: 1, name: "Asha")
+
+type User {
+    id: Int
+    name: String
+    secret password: String
+}
+
+fn main() {
+    const asha = User(id: 1, name: "Asha", password: "s3cret")
+    print(`shown: {asha.without(password)}`)
+}

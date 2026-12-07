@@ -1,0 +1,13 @@
+// Item: int.leading_zeros
+// Category: nest
+// About: 64 less leading_zeros is how many bits a number needs.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 10
+
+fn main() {
+    const size = 1000
+    print(64 - size.leading_zeros())
+}

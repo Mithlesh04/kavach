@@ -1,0 +1,16 @@
+// Item: std.math.comb
+// Category: basic
+// About: There are 120 ways to pick a team of 3 from 10 players, in any order.
+// Spec: 14.5, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 120
+
+use std.math
+
+fn main() {
+    const players = 10
+    const team = 3
+    print(math.comb(players, team) ?? 0)
+}

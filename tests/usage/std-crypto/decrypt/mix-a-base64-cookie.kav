@@ -1,0 +1,19 @@
+// Item: std.crypto.decrypt
+// Category: mix
+// About: Sealed bytes travel as URL-safe base64 text, and are decoded before they are opened.
+// Spec: 14.19, 14.20
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.base64.encode, std.base64.decode, std.crypto.aes_key, std.crypto.encrypt
+// expect output: user=asha
+
+use std.base64
+use std.crypto
+
+fn main() ! Error {
+    const key = crypto.aes_key()
+    const cookie = base64.encode(try crypto.encrypt(key, "user=asha".bytes()), url: true, pad: false)
+    const sealed = try base64.decode(cookie, url: true)
+    print((try crypto.decrypt(key, sealed)).text() ?? "")
+}

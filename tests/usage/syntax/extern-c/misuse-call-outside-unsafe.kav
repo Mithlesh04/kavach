@@ -1,0 +1,29 @@
+// Item: extern c
+// Category: misuse
+// About: A call to a C function is unsafe, so one outside an unsafe block is refused.
+// Spec: 10.7, 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "distances"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// Fix:
+//     fn main() {
+//         unsafe {
+//             print(llabs(-42))
+//         }
+//     }
+// expect compile error
+
+extern c "c" {
+    fn llabs(n: Int) -> Int
+}
+
+fn main() {
+    print(llabs(-42))               // error: unsafe
+}

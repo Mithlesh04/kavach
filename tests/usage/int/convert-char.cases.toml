@@ -1,0 +1,23 @@
+schema = 1
+item = "int"
+category = "convert"
+about = "{type}({char}) gives the character's Unicode code point, {shown}, and {type}({shown}) of a code point gives the character back."
+spec = "2.1, 1.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const letter = {char}
+    const point = {type}(letter)
+    print(point, Char(point) == letter)
+}
+'''
+expect_output = ["{shown} true"]
+columns = ["case", "type", "char", "shown"]
+rows = [
+  ["ascii-to-Int",         "Int",      "'a'",            "97"],
+  ["ascii-to-UInt8",       "UInt8",    "'z'",            "122"],
+  ["devanagari-to-UInt32", "UInt32",   "'क'",            "2325"],
+  ["emoji-to-Int",         "Int",      "'\\u{1F600}'",   "128512"],
+  ["tab-to-Int16",         "Int16",    "'\\t'",          "9"],
+]

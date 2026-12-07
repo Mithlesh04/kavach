@@ -1,0 +1,36 @@
+// Item: std.process.start
+// Category: recipes
+// About: A tool's lines are read as they come and numbered, with its error lines marked, then its exit code is reported.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.Child.next, std.process.Child.wait, std.fs.create_dir, std.fs.write_text, std.fs.remove_all, match
+// Needs: process, files
+// expect output: 1: ce013625030ba8dba906f756967f9e9ca394464a
+// expect output: 2: e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+// expect output: exit 0
+
+use std.fs
+use std.process
+
+fn main() ! Error uses Fs, Process, Console {
+    const dir = "usage-proc-start-recipe"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/a.txt`, `hello\n`)
+    try fs.write_text(`{dir}/b.txt`, "")
+    const child = try process.start("git", ["hash-object", `{dir}/a.txt`, `{dir}/b.txt`])
+    let number = 0
+    while true {
+        const out = child.next() ?? break
+        match out {
+            Output.Out(line) => {
+                number += 1
+                print(`{number}: {line}`)
+            },
+            Output.Err(line) => print(`! {line}`),
+        }
+    }
+    print(`exit {child.wait().code}`)
+    try fs.remove_all(dir)
+}

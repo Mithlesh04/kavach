@@ -1,0 +1,17 @@
+// Item: std.base64.encode
+// Category: forms
+// About: encode gives the same text with its defaults left out and with every argument written by name.
+// Spec: 14.20, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.bytes
+// expect output: Zg==
+// expect output: Zg==
+
+use std.base64
+
+fn main() {
+    print(base64.encode("f".bytes()))
+    print(base64.encode(data: "f".bytes(), url: false, pad: true))
+}

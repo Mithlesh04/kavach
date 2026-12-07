@@ -1,0 +1,54 @@
+// Item: kavach-cli.svd
+// Category: edges
+// About: kavach svd reads a register with dim, a peripheral derived from another, a write-only register and a field named like a keyword.
+// Spec: 6.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach svd chip.svd
+// File: chip.svd
+//     <?xml version="1.0" encoding="utf-8"?>
+//     <device schemaVersion="1.3">
+//       <name>DEMO</name>
+//       <version>1.0</version>
+//       <addressUnitBits>8</addressUnitBits>
+//       <width>32</width>
+//       <size>32</size>
+//       <resetValue>0x00000000</resetValue>
+//       <resetMask>0xFFFFFFFF</resetMask>
+//       <peripherals>
+//         <peripheral>
+//           <name>TIMER0</name>
+//           <baseAddress>0x40010000</baseAddress>
+//           <registers>
+//             <register>
+//               <dim>2</dim>
+//               <dimIncrement>4</dimIncrement>
+//               <name>CH%s</name>
+//               <addressOffset>0x00</addressOffset>
+//             </register>
+//             <register>
+//               <name>CLEAR</name>
+//               <addressOffset>0x08</addressOffset>
+//               <access>write-only</access>
+//               <fields>
+//                 <field>
+//                   <name>IN</name>
+//                   <bitOffset>0</bitOffset>
+//                   <bitWidth>1</bitWidth>
+//                 </field>
+//               </fields>
+//             </register>
+//           </registers>
+//         </peripheral>
+//         <peripheral derivedFrom="TIMER0">
+//           <name>TIMER1</name>
+//           <baseAddress>0x40011000</baseAddress>
+//         </peripheral>
+//       </peripherals>
+//     </device>
+// expect exit: 0
+
+fn main() {
+    print("not this one")
+}

@@ -1,0 +1,32 @@
+// Item: pub
+// Category: misuse
+// About: A module constant without pub stays in its module, so another module can't read it.
+// Spec: 10.1, 1.13, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, const
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/config.kav
+//     const max_items = 50
+//
+//     pub fn has_room(count: Int) -> Bool {
+//         count < max_items
+//     }
+// Fix:
+//     use config
+//
+//     fn main() {
+//         print(config.has_room(10))
+//     }
+// expect compile error
+
+use config
+
+fn main() {
+    print(config.max_items)     // error: private
+}

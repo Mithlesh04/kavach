@@ -1,0 +1,21 @@
+schema = 1
+item = "std.grpc.failed"
+category = "inputs"
+about = "grpc.failed takes its code and message as {how}."
+spec = "14.14"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.grpc
+
+fn main() {
+{before}    print(grpc.failed({code}, {message}))
+}
+"""
+expect_output = ["Failed(code: {shown_code}, message: \"{shown_message}\")"]
+columns = ["how", "before", "code", "message", "shown_code", "shown_message"]
+rows = [
+  ["literals",    "",                                                 "7",           "\"denied\"",        "7", "denied"],
+  ["variables",   "    const invalid = 3\n    const why = \"not an order\"\n", "invalid", "why",    "3", "not an order"],
+  ["computed",    "    const id = 9\n",                                "1 + 4",       "`no order {id}`", "5", "no order 9"],
+]

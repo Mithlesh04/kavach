@@ -1,0 +1,12 @@
+// Item: string.split
+// Category: basic
+// About: split gives the parts between each separator.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["tea", "coffee"]
+
+fn main() {
+    print("tea,coffee".split(","))
+}

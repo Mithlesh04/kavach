@@ -1,0 +1,26 @@
+// Item: std.http.post_json
+// Category: chain
+// About: The list http.post_json gives back is sorted and joined in one chain.
+// Spec: 14.11, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.read_json, std.http.json_response, std.http.text, std.json.of, std.net.listen, list.sort, list.join
+// Needs: net
+// expect output: chai, lassi, tea
+
+use std.http
+use std.json
+use std.net
+
+fn echo(r: Request) -> Response {
+    const names = http.read_json<[String]>(r) catch _ => return http.text(400, "not names")
+    http.json_response(200, json.of(names))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, echo)
+    const url = `http://{listener.address()}/echo`
+    print((try http.post_json<[String]>(url, json.of(["tea", "chai", "lassi"]))).sort().join(", "))
+}

@@ -1,0 +1,14 @@
+// Item: int.bit_and
+// Category: forms
+// About: bit_and called as a method and written as & give the same bits.
+// Spec: 2.16, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 8 8
+
+fn main() {
+    const flags = 12
+    const mask = 10
+    print(flags.bit_and(mask), flags & mask)
+}

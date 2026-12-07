@@ -1,0 +1,31 @@
+schema = 1
+item = "list"
+category = "literals"
+about = "The list literal {code}, of type {type}, prints as {shown}."
+spec = "2.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    print(items)
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "type", "code", "shown"]
+rows = [
+  ["empty",            "[Int]",          "[]",                          "[]"],
+  ["one-int",          "[Int]",          "[42]",                        "[42]"],
+  ["many-ints",        "[Int]",          "[3, -1, 0]",                  "[3, -1, 0]"],
+  ["floats",           "[Float]",        "[1.0, 2.5, -0.75]",           "[1.0, 2.5, -0.75]"],
+  ["text",             "[String]",       "[\"Asha\", \"Ravi\"]",        "[\"Asha\", \"Ravi\"]"],
+  ["unicode-text",     "[String]",       "[\"नमस्ते\", \"chai\"]",      "[\"नमस्ते\", \"chai\"]"],
+  ["bools",            "[Bool]",         "[true, false]",               "[true, false]"],
+  ["optionals",        "[Int?]",         "[1, none, 3]",                "[1, none, 3]"],
+  ["nested",           "[[Int]]",        "[[1, 2], [], [3]]",           "[[1, 2], [], [3]]"],
+  ["tuples",           "[(Int, String)]", "[(1, \"one\"), (2, \"two\")]", "[(1, \"one\"), (2, \"two\")]"],
+  ["ranges",           "[Range<Int>]",   "[0..2, 5..=7]",               "[0..2, 5..8]"],
+  ["decimals",         "[Decimal]",      "[19.99, 0.50]",               "[19.99, 0.50]"],
+  ["sized-ints",       "[UInt8]",        "[0, 255]",                    "[0, 255]"],
+  ["negative-int8",    "[Int8]",         "[-128, 127]",                 "[-128, 127]"],
+]

@@ -1,0 +1,16 @@
+// Item: union
+// Category: limits
+// About: A union may have as many variants as it needs: the language sets no limit.
+// Spec: 2.25, 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union.all
+// expect output: 26 Z
+
+type Letter = A | B | C | D | E | F | G | H | I | J | K | L | M | N | O | P | Q | R | S | T | U | V | W | X | Y | Z
+
+fn main() {
+    const letters = Letter.all()
+    print(letters.len(), letters[25])
+}

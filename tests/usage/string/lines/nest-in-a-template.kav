@@ -1,0 +1,14 @@
+// Item: string.lines
+// Category: nest
+// About: The number of lines is filled into a template.
+// Spec: 14.2, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len
+// expect output: 3 lines
+
+fn main() {
+    const poem = `one\ntwo\nthree`
+    print(`{poem.lines().len()} lines`)
+}

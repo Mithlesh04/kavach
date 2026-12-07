@@ -1,0 +1,15 @@
+// Item: text-builder.insert
+// Category: basic
+// About: insert puts text before the character at a position.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: text-builder.to_string
+// expect output: masala chai
+
+fn main() {
+    let b = TextBuilder("chai")
+    b.insert(0, "masala ")
+    print(b.to_string())
+}

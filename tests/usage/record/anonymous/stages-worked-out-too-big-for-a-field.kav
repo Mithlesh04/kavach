@@ -1,0 +1,18 @@
+// Item: anonymous-record
+// Category: stages
+// About: The same field value, worked out only while running, panics when it doesn't fit its Int8 field.
+// Spec: 2.14, 2.1, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: (w: 30, h: 2)
+// expect panic
+
+fn size_of(w: Int, h: Int) -> (w: Int8, h: Int8) {
+    (w: Int8(w), h: Int8(h))
+}
+
+fn main() {
+    print(size_of(30, 2))
+    print(size_of(300, 2))
+}

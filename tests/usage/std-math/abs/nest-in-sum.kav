@@ -1,0 +1,16 @@
+// Item: std.math.abs
+// Category: nest
+// About: math.abs inside a lambda adds up the size of each step, up or down.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum
+// expect output: 10
+
+use std.math
+
+fn main() {
+    const steps = [3, -4, 2, -1]
+    print(steps.sum(s => math.abs(s)))
+}

@@ -1,0 +1,20 @@
+// Item: std.time.parse_date
+// Category: misuse
+// About: parse_date can fail, so its result must be handled with try, catch or match.
+// Spec: 14.4, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn main() ! Error {
+//         const due = try time.parse_date("2026-11-04")
+//         print(due.iso())
+//     }
+// expect compile error
+
+use std.time
+
+fn main() {
+    const due = time.parse_date("2026-11-04")     // error: can-fail
+    print(due.iso())
+}

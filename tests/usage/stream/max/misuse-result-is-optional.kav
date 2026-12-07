@@ -1,0 +1,20 @@
+// Item: stream.max
+// Category: misuse
+// About: max gives an Int?, which doesn't fit an Int without a default.
+// Spec: 2.22, 2.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// Fix:
+//     const top: Int = s.max() ?? 0
+// expect compile error
+
+fn run(s: Stream<Int>) {
+    const top: Int = s.max()      // error: type-mismatch
+    print(top)
+}
+
+fn main() {
+    run([1, 2])
+}

@@ -1,0 +1,19 @@
+// Item: set.sum
+// Category: inputs
+// About: sum takes a `.field` lambda on a set of records.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record
+// expect output: 30
+
+type Item {
+    name: String
+    grams: Int
+}
+
+fn main() {
+    const bag = Set.of(Item(name: "tea", grams: 10), Item(name: "jam", grams: 20))
+    print(bag.sum(.grams))
+}

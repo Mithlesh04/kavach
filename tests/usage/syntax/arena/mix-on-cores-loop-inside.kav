@@ -1,0 +1,20 @@
+// Item: arena
+// Category: mix
+// About: An on cores loop inside an arena may write numbers into a list declared before it, as numbers are copied.
+// Spec: 6.3, 4.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: on, list.map
+// expect output: [4, 5, 6]
+
+fn main() {
+    let sizes: [Int] = [0, 0, 0]
+    arena {
+        const words = ["tea", "milk", "sugar"].map(w => w + "!")
+        on cores for i in 0..3 {
+            sizes[i] = words[i].len()
+        }
+    }
+    print(sizes)
+}

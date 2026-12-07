@@ -1,0 +1,23 @@
+// Item: list.swap
+// Category: recipes
+// About: A song moves one place up a playlist; the first stays where it is.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// expect output: ["intro", "outro", "chorus"]
+// expect output: ["intro", "chorus"]
+
+fn move_up(songs: [String], at: Int) -> [String] {
+    let order = songs
+    if at > 0 {
+        order.swap(at - 1, at)
+    }
+    order
+}
+
+fn main() {
+    print(move_up(["intro", "chorus", "outro"], 2))
+    print(move_up(["intro", "chorus"], 0))
+}

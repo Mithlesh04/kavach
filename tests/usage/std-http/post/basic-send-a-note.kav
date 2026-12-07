@@ -1,0 +1,24 @@
+// Item: std.http.post
+// Category: basic
+// About: http.post sends a body to a server the program runs itself, and the handler reads it.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.text, std.net.listen
+// Needs: net
+// expect output: 200 saved: buy milk
+
+use std.http
+use std.net
+
+fn save(r: Request) -> Response {
+    http.text(200, `saved: {r.body.text() ?? ""}`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, save)
+    const answer = try http.post(`http://{listener.address()}/notes`, "buy milk".bytes())
+    print(`{answer.status} {answer.body.text() ?? ""}`)
+}

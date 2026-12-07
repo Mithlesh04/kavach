@@ -1,0 +1,22 @@
+schema = 1
+item = "operator.compound-assignment"
+category = "nest"
+about = "From 10, `value {stmt}` leaves {out}: {why}."
+spec = "1.8"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    let value = 10
+    value {stmt}
+    print(value)
+}
+"""
+expect_output = ["{out}"]
+columns = ["case", "stmt", "out", "why"]
+rows = [
+  ["whole-right-side",      '*= 2 + 1',          '30', "the whole right side is worked out first: 10 * (2 + 1)"],
+  ["power-on-the-right",    '-= 2 ** 3',         '2',  "10 - (2 ** 3)"],
+  ["call-on-the-right",     '+= [1, 2].len()',   '12', "a call's value on the right"],
+  ["reads-itself",          '+= value * 2',      '30', "the right side reads the old value: 10 + 20"],
+]

@@ -1,0 +1,23 @@
+// Item: gpu fn
+// Category: places
+// About: A `gpu fn` may call another `gpu fn`, and a `map` of the outer one runs both.
+// Spec: 15.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// Needs: gpu
+// expect output: [1, 4, 9, 16]
+
+gpu fn square(n: Int32) -> Int32 {
+    n * n
+}
+
+gpu fn square_of_next(n: Int32) -> Int32 {
+    square(n + 1)
+}
+
+fn main() {
+    const ns: [Int32] = [0, 1, 2, 3]
+    print(ns.map(square_of_next))
+}

@@ -1,0 +1,16 @@
+// Item: text-builder.len
+// Category: inputs
+// About: len counts what the builder holds after it changed.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: text-builder.push, text-builder.remove
+// expect output: 3
+
+fn main() {
+    let b = TextBuilder("ab")
+    b.push("cd")
+    b.remove(0, 1)
+    print(b.len())
+}

@@ -1,0 +1,25 @@
+schema = 1
+item = "int.bit_and"
+category = "edges"
+about = "{left}.bit_and({right}) on {type} is {shown}."
+spec = "2.16, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn apply(left: {type}, right: {type}) -> {type} {
+    left.bit_and(right)
+}
+
+fn main() {
+    print(apply({left}, {right}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "left", "right", "shown"]
+rows = [
+  ["UInt8-with-zero",       "UInt8",    "255",                   "0",                     "0"],
+  ["Int8-minus-one",        "Int8",     "-1",                    "-128",                  "-128"],
+  ["UInt64-largest",        "UInt64",   "18446744073709551615",  "18446744073709551615",  "18446744073709551615"],
+  ["Int-minus-one",         "Int",      "-1",                    "12",                    "12"],
+  ["UInt-bits-12",          "UInt<bits: 12>", "4095",            "2748",                  "2748"],
+]

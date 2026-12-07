@@ -1,0 +1,26 @@
+// Item: std.time.DateTime.format
+// Category: inputs
+// About: The pattern may be a constant or a function's result, and Date and Time take their own fields.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Date.format, std.time.Time.format
+// expect output: 2026-11-04 09:05
+// expect output: Wednesday 4 November
+// expect output: 9:05 AM
+
+use std.time
+
+const stamp = "YYYY-MM-DD HH:mm"
+
+fn long_date() -> String {
+    "dddd D MMMM"
+}
+
+fn main() {
+    const at = time.utc(1_793_783_130_000)
+    print(at.format(stamp))
+    print(at.date.format(long_date()))
+    print(at.time.format("h:mm A"))
+}

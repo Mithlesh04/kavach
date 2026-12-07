@@ -1,0 +1,28 @@
+// Item: recursion
+// Category: forms
+// About: A method added to a union with extend calls itself on each branch of a tree.
+// Spec: 3.8, 2.5, 2.6, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: extend, union, match, list.sum
+// expect output: 6
+
+type Tree = Leaf(value: Int) | Node(items: [Tree])
+
+extend Tree {
+    fn total(self) -> Int {
+        match self {
+            Tree.Leaf(value) => value,
+            Tree.Node(items) => items.sum(item => item.total()),
+        }
+    }
+}
+
+fn main() {
+    const tree = Tree.Node(items: [
+        Tree.Leaf(value: 1),
+        Tree.Node(items: [Tree.Leaf(value: 2), Tree.Leaf(value: 3)]),
+    ])
+    print(tree.total())
+}

@@ -1,0 +1,14 @@
+// Item: int.mod
+// Category: chain
+// About: mod, then pow.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.pow
+// expect output: 4
+
+fn main() {
+    const offset = -7
+    print(offset.mod(3).pow(2))
+}

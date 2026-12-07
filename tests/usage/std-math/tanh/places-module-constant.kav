@@ -1,0 +1,21 @@
+// Item: std.math.tanh
+// Category: places
+// About: tanh in a module constant, which a function reads.
+// Spec: 14.5, 1.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, float.near
+// expect output: true
+
+use std.math
+
+const saturated = math.tanh(20.0)
+
+fn is_saturated(level: Float) -> Bool {
+    level.near(saturated)
+}
+
+fn main() {
+    print(is_saturated(1.0))
+}

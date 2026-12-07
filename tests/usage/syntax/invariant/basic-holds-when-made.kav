@@ -1,0 +1,20 @@
+// Item: invariant
+// Category: basic
+// About: A value whose invariant holds is made and used as usual.
+// Spec: 7.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Account(owner: "Asha", balance: 10)
+
+type Account {
+    owner: String
+    balance: Int
+
+    invariant balance >= 0
+}
+
+fn main() {
+    const account = Account(owner: "Asha", balance: 10)
+    print(account)
+}

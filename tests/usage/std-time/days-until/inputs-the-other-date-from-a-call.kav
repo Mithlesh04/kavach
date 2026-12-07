@@ -1,0 +1,21 @@
+// Item: std.time.Date.days_until
+// Category: inputs
+// About: The other date may come from a function's result or be written in place.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 58
+// expect output: -3
+
+use std.time
+
+fn new_year(year: Int) -> time.Date {
+    time.Date(year: year, month: 1, day: 1)
+}
+
+fn main() {
+    const today = time.Date(year: 2026, month: 11, day: 4)
+    print(today.days_until(new_year(2027)))
+    print(today.days_until(time.Date(year: 2026, month: 11, day: 1)))
+}

@@ -1,0 +1,24 @@
+// Item: argument-order
+// Category: fails
+// About: A division by zero in the first argument panics after its own operands are worked out, so the second argument never is.
+// Spec: 3.10, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.divide
+// expect output: 6
+// expect output: 0
+// expect panic
+
+fn say(n: Int) -> Int {
+    print(n)
+    n
+}
+
+fn add(a: Int, b: Int) -> Int {
+    a + b
+}
+
+fn main() {
+    const _ = add(say(6) / say(0), say(3))
+}

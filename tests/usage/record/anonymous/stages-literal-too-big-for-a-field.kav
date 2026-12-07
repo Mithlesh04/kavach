@@ -1,0 +1,15 @@
+// Item: anonymous-record
+// Category: stages
+// About: A literal field value that doesn't fit its Int8 field is a compile error, as it is known while compiling.
+// Spec: 2.14, 2.1, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const size: (w: Int8, h: Int8) = (w: 30, h: 2)
+// expect compile error
+
+fn main() {
+    const size: (w: Int8, h: Int8) = (w: 300, h: 2)      // error: type-mismatch
+    print(size)
+}

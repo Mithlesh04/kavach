@@ -1,0 +1,20 @@
+// Item: std.test.assert_close
+// Category: misuse
+// About: test.assert_close can fail with NotClose, so its call needs try, catch or match.
+// Spec: 14.7, 5.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn main() ! Error {
+//         try test.assert_close(0.1 * 3.0, 0.3)
+//         print("checked")
+//     }
+// expect compile error
+
+use std.test
+
+fn main() {
+    test.assert_close(0.1 * 3.0, 0.3)       // error: can-fail
+    print("checked")
+}

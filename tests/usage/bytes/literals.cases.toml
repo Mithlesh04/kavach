@@ -1,0 +1,23 @@
+schema = 1
+item = "bytes"
+category = "literals"
+about = "{says}"
+spec = "2.13, 1.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["list",      "Bytes([104, 105])",                "Bytes(6869)",     "Bytes from a list of numbers."],
+  ["hex",       "Bytes([0xca, 0xfe])",              "Bytes(cafe)",     "The numbers may be written in hexadecimal."],
+  ["binary",    "Bytes([0b1, 0b10])",               "Bytes(0102)",     "The numbers may be written in binary."],
+  ["text",      '"hi".bytes()',                     "Bytes(6869)",     "Bytes from text, as UTF-8."],
+  ["number",    "Bytes.of<UInt16>(258)",            "Bytes(0201)",     "Bytes of one number, little-endian."],
+  ["numbers",   "Bytes.of_list<UInt8>([1, 2])",     "Bytes(0102)",     "Bytes of a list of numbers."],
+  ["joined",    "Bytes([1]) + Bytes([2])",          "Bytes(0102)",     "Bytes joined with +."],
+]

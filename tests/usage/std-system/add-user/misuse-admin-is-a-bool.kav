@@ -1,0 +1,19 @@
+// Item: std.system.add_user
+// Category: misuse
+// About: admin is a Bool, not text.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     try system.add_user("ops", pw, admin: true)
+// expect compile error
+
+use std.system
+
+fn make_ops(pw: String) ! SystemError uses System.critical.write {
+    try system.add_user("ops", pw, admin: "yes")         // error: type-mismatch
+}
+
+fn main() {
+}

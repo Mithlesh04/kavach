@@ -1,0 +1,29 @@
+schema = 1
+item = "int"
+category = "ops"
+about = "~ flips every one of {type}'s bits, so ~3 is {shown}."
+spec = "1.8, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn flip(mask: {type}) -> {type} {
+    ~mask
+}
+
+fn main() {
+    print(flip(3))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["type", "shown"]
+rows = [
+  ["Int8",            "-4"],
+  ["Int",             "-4"],
+  ["Int<bits: 12>",   "-4"],
+  ["UInt8",           "252"],
+  ["UInt16",          "65532"],
+  ["UInt32",          "4294967292"],
+  ["UInt64",          "18446744073709551612"],
+  ["UInt<bits: 12>",  "4092"],
+  ["UInt<bits: 3>",   "4"],
+]

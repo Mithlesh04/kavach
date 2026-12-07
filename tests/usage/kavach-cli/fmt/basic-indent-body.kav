@@ -1,0 +1,16 @@
+// Item: kavach-cli.fmt
+// Category: basic
+// About: kavach fmt indents a function's body by 4 spaces for its open {.
+// Spec: 12.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Stages: fmt
+// Fix:
+//     fn main() {
+//         print("shop is open")
+//     }
+
+fn main() {
+print("shop is open")
+}

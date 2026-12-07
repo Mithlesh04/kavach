@@ -1,0 +1,24 @@
+schema = 1
+item = "int.abs"
+category = "fails"
+about = "abs of {value} would be one past {type}'s largest value, so it panics."
+spec = "14.2, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn size(value: {type}) -> {type} {
+    value.abs()
+}
+
+fn main() {
+    print(size({value}))
+}
+'''
+expect_panic = ""
+columns = ["type", "value"]
+rows = [
+  ["Int16",                "-32768"],
+  ["Int32",                "-2147483648"],
+  ["Int<bits: 24>",        "-8388608"],
+  ["Int<range: -3..=2>",   "-3"],
+]

@@ -1,0 +1,19 @@
+// Item: std.http.open
+// Category: misuse
+// About: A session's get takes a path as text, not a number.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.Session.get
+// Fix:
+//     const user = try api.get("/users/1")
+// expect compile error
+
+use std.http
+
+fn main() ! Error {
+    const api = try http.open("http://127.0.0.1:8080")
+    const user = try api.get(1)      // error: type-mismatch
+    print(user.status)
+}

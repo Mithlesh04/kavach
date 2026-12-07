@@ -1,0 +1,38 @@
+schema = 1
+item = "argument-order"
+category = "forms"
+about = "Arguments written in this form are worked out once each, left to right as written: {form}."
+spec = "3.10, 3.2, 1.8"
+since = "1.0.0"
+source = "ai"
+uses = "named-arguments, list, dict, tuple, operator.or, operator.and"
+template = """
+fn say(n: Int) -> Int {
+    print(n)
+    n
+}
+
+fn add(a: Int, b: Int = say(9)) -> Int {
+    a + b
+}
+
+fn main() {
+    const _ = {code}
+}
+"""
+expect_output = ["{first}", "{second}", "{third}"]
+columns = ["form", "code", "first", "second", "third"]
+rows = [
+  ["positional", "add(say(1), say(2)) + say(3)", "1", "2", "3"],
+  ["named-in-reverse", "add(b: say(1), a: say(2)) + say(3)", "1", "2", "3"],
+  ["default-after-the-written-ones", "add(say(1)) + say(2)", "1", "9", "2"],
+  ["nested-calls", "add(add(say(1), say(2)), say(3))", "1", "2", "3"],
+  ["operator-in-an-argument", "add(say(1) - say(2), say(3))", "1", "2", "3"],
+  ["method-receiver-first", "add(say(1).wrapping_add(say(2)), say(3))", "1", "2", "3"],
+  ["list-items", "add([say(1), say(2)][1], say(3))", "1", "2", "3"],
+  ["tuple-items", "add((say(1), say(2)).0, say(3))", "1", "2", "3"],
+  ["dict-key-before-value", "add({say(1): say(2)}.len(), say(3))", "1", "2", "3"],
+  ["text-template-parts", "add(`{{say(1)}}{{say(2)}}`.len(), say(3))", "1", "2", "3"],
+  ["or-needs-its-right", "add(if say(1) > 5 or say(2) > 0 { say(3) } else { 0 }, 0)", "1", "2", "3"],
+  ["and-skips-its-right", "add(if say(1) > 5 and say(4) > 0 { say(8) } else { say(2) }, say(3))", "1", "2", "3"],
+]

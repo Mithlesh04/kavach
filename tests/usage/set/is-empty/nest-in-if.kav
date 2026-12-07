@@ -1,0 +1,18 @@
+// Item: set.is_empty
+// Category: nest
+// About: is_empty decides, inside an if expression, which text a function gives.
+// Spec: 14.2, 1.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: no tags
+// expect output: 2 tags
+
+fn label(tags: Set<String>) -> String {
+    if tags.is_empty() { "no tags" } else { `{tags.len()} tags` }
+}
+
+fn main() {
+    print(label(Set.of()))
+    print(label(Set.of("new", "sale")))
+}

@@ -1,0 +1,20 @@
+// Item: kavach-cli.version
+// Category: inputs
+// About: Without version_flag in kavach.toml, --version is an argument like any other, for the program to read.
+// Spec: 10.5, 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.args, kavach-toml.build.version_flag
+// Command: kavach run -- --version
+// File: kavach.toml
+//     [package]
+//     name = "notes"
+//     version = "1.2.0"
+// expect output: asked for --version
+
+use std.cli
+
+fn main() {
+    print(`asked for {cli.args().join(" ")}`)
+}

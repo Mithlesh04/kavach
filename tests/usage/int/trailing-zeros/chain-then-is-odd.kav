@@ -1,0 +1,14 @@
+// Item: int.trailing_zeros
+// Category: chain
+// About: trailing_zeros, then is_odd.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.is_odd
+// expect output: true
+
+fn main() {
+    const value: UInt32 = 0b1000
+    print(value.trailing_zeros().is_odd())
+}

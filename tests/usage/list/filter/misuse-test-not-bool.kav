@@ -1,0 +1,16 @@
+// Item: list.filter
+// Category: misuse
+// About: filter's lambda must give a Bool: a number is refused, as Kavach has no truthy values.
+// Spec: 2.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const stock = [3, 0, 7]
+//     print(stock.filter(n => n != 0))
+// expect compile error
+
+fn main() {
+    const stock = [3, 0, 7]
+    print(stock.filter(n => n))         // error: type-mismatch
+}

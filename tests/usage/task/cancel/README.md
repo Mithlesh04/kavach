@@ -1,0 +1,17 @@
+# task.cancel
+
+`task.cancel()` stops a task at its first stop point: a wait, the end of a loop's round, or the start of a function call. Every function it is in returns at once, their `Drop` cleanup runs, and the tasks it spawned are cancelled in turn. Cancelling a task that has ended does nothing. Cancelling is not an error: `catch` doesn't see it. Spec [9.6](../../../../docs/spec/09-concurrency.md#96-timeouts-and-cancellation).
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-cancel-before-it-runs](basic-cancel-before-it-runs.kav) | basic | positive | the work never happens; `wait` fails |
+| n/a | inputs | | takes nothing |
+| n/a | nest | | gives nothing |
+| n/a | chain | | gives nothing |
+| [edges-cancel-an-ended-task](edges-cancel-an-ended-task.kav) | edges | positive | does nothing to an ended task |
+| [mix-reaches-the-tasks-it-spawned](mix-reaches-the-tasks-it-spawned.kav) | mix | positive | inner tasks are cancelled and clean up |
+| [misuse-cancel-gives-nothing](misuse-cancel-gives-nothing.kav) | misuse | negative | no value to store |
+| [recipes-keep-the-first-answer](recipes-keep-the-first-answer.kav) | recipes | positive | the slower search is cancelled |
+| [stages-stuck-task-of-every-kind.matrix.toml](stages-stuck-task-of-every-kind.matrix.toml) | stages | positive, matrix | a stuck task of each kind, with or without calls, cancelled in run and build, on 1, 2 and all cores |
+
+Already in the conformance tests ([tests/conformance/09-concurrency](../../../conformance/09-concurrency/README.md)): `cancel-stops-a-task-that-never-waits`, `cancelled-tasks-stop-at-their-next-wait`, `cancelled-tasks-run-their-cleanup`, `cancelled-tasks-drop-at-once`, `cancelling-is-not-an-error`, `cancel-keeps-errors-of-calls`, `cancel-ends-a-process`, `waiting-for-a-cancelled-task-fails`, `a-failing-function-cancels-its-tasks`.

@@ -1,0 +1,15 @@
+// Item: std.random.int
+// Category: chain
+// About: A thousand rolls are mapped from a range and every one is checked to be in range.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.all
+// expect output: true
+
+use std.random
+
+fn main() {
+    print((0..1000).map(i => random.int(0, 6)).all(n => n >= 0 and n < 6))
+}

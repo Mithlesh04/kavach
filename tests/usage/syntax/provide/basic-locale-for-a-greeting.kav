@@ -1,0 +1,25 @@
+// Item: provide
+// Category: basic
+// About: A provided locale changes what a function called inside the block says, and outside it the default is used.
+// Spec: 3.12, 2.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: distinct, optional
+// expect output: namaste Asha
+// expect output: hello Asha
+
+type Locale = distinct String
+
+fn greet(name: String) -> String {
+    const locale = Locale.current() ?? Locale("en")
+    if locale.value == "hi" { `namaste {name}` } else { `hello {name}` }
+}
+
+fn main() {
+    const inside = provide Locale = Locale("hi") {
+        greet("Asha")
+    }
+    print(inside)
+    print(greet("Asha"))
+}

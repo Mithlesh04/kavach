@@ -1,0 +1,17 @@
+// Item: std.crypto.decrypt
+// Category: basic
+// About: crypto.decrypt gives back the data encrypt sealed with the same key.
+// Spec: 14.19, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.aes_key, std.crypto.encrypt
+// expect output: card 4242
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.aes_key()
+    const sealed = try crypto.encrypt(key, "card 4242".bytes())
+    print((try crypto.decrypt(key, sealed)).text() ?? "")
+}

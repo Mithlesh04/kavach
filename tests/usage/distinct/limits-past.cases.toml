@@ -1,0 +1,23 @@
+schema = 1
+item = "distinct"
+category = "limits"
+about = "Adding one to the value of a distinct {type} at its largest panics, as for a {type}."
+spec = "2.21, 2.1, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Held = distinct {type}
+
+fn bump(held: Held) -> Held {
+    let next = held
+    next.value += 1
+    next
+}
+
+fn main() {
+    print(bump(Held({max})))
+}
+'''
+expect_panic = ""
+rows_from = "values"
+where = { family = "int" }

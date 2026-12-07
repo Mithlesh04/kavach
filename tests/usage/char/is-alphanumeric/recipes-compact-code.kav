@@ -1,0 +1,17 @@
+// Item: char.is_alphanumeric
+// Category: recipes
+// About: Keep only the letters and digits of a code typed with dashes and spaces.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, list.filter, list.join
+// expect output: AB1234
+
+fn compact(code: String) -> String {
+    code.chars().filter(c => c.is_alphanumeric()).join("")
+}
+
+fn main() {
+    print(compact("AB-12 / 34"))
+}

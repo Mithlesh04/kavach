@@ -1,0 +1,15 @@
+// Item: bytes.as_list
+// Category: recipes
+// About: Find the loudest sample in a chunk of 16-bit audio.
+// Spec: 2.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.of_list, list.map, list.max
+// expect output: 300
+
+fn main() {
+    const chunk = Bytes.of_list<Int16>([100, -300, 200])
+    const samples = chunk.as_list<Int16>() ?? []
+    print(samples.map(s => Int(s).abs()).max() ?? 0)
+}

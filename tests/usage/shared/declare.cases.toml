@@ -1,0 +1,32 @@
+schema = 1
+item = "shared"
+category = "declare"
+about = "A Shared made {name} is one value: a change through a copy in a record shows through the name."
+spec = "6.2, 6.1"
+since = "1.0.0"
+source = "ai"
+uses = "shared.update, shared.get, record"
+template = """
+type Stats {
+    hits: Shared<Int>
+}
+
+fn bump(counter: Shared<Int>) {
+    counter.update(n => n + 5)
+}
+
+fn main() {
+    {decl}
+    const stats = Stats(hits: counter)
+    bump(stats.hits)
+    print(counter.get())
+}
+"""
+expect_output = ["5"]
+columns = ["name", "decl"]
+rows = [
+  ["inferred", "const counter = Shared(0)"],
+  ["with-its-type", "const counter: Shared<Int> = Shared(0)"],
+  ["copied-from-another-name", "const first = Shared(0)\n    const counter = first"],
+  ["taken-from-a-list", "const counters = [Shared(0)]\n    const counter = counters[0]"],
+]

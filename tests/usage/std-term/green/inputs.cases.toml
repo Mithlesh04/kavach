@@ -1,0 +1,23 @@
+schema = 1
+item = "std.term.green"
+category = "inputs"
+about = "term.green takes its text as {how} and gives it back unchanged when output is not a terminal."
+spec = "14.13"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.term
+
+fn main() {
+    const word = "passed"
+    print(term.green({arg}))
+}
+"""
+expect_output = ["{shown}"]
+columns = ["how", "arg", "shown"]
+rows = [
+  ["variable",   'word',           "passed"],
+  ["expression", 'word + "!"',     "passed!"],
+  ["method",     'word.upper()',   "PASSED"],
+  ["slice",      'word[:4]',       "pass"],
+]

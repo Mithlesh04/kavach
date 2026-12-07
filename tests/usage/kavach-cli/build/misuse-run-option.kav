@@ -1,0 +1,19 @@
+// Item: kavach-cli.build
+// Category: misuse
+// About: --dry-run belongs to kavach run; kavach build doesn't take it and ends with exit code 2.
+// Spec: 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach build --dry-run
+// Fix:
+//     kavach run --dry-run
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect exit: 2
+
+fn main() {
+    print("shop is open")
+}

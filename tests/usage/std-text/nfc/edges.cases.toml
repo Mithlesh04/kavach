@@ -1,0 +1,23 @@
+schema = 1
+item = "std.text.nfc"
+category = "edges"
+about = "{says}"
+spec = "14.9"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.text
+
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["ascii",     'text.nfc("chai")',                     "chai", "Plain ASCII is already in NFC."],
+  ["empty",     '"[" + text.nfc("") + "]"',             "[]",   "Empty text stays empty."],
+  ["composed",  'text.nfc("é").len()',                  "1",    "A letter that is already one code point stays one."],
+  ["built",     'text.nfc("e" + String(Char(769))).len()', "1", "A letter and an accent joined at run time become one code point."],
+  ["ligature",  'text.nfc("ﬁ") == "ﬁ"',                 "true", "nfc keeps compatibility characters as they are."],
+]

@@ -1,0 +1,20 @@
+// Item: dict.is_empty
+// Category: misuse
+// About: Kavach writes `not`, never `!`, before is_empty.
+// Spec: 1.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const cart = {"tea": 2}
+//     if not cart.is_empty() {
+//         print("checkout")
+//     }
+// expect compile error
+
+fn main() {
+    const cart = {"tea": 2}
+    if !cart.is_empty() {     // error: not-kavach
+        print("checkout")
+    }
+}

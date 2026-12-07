@@ -1,0 +1,14 @@
+// Item: int.abs
+// Category: places
+// About: abs works out a module constant before main starts.
+// Spec: 14.2, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 12
+
+const largest_drift = (-12).abs()
+
+fn main() {
+    print(largest_drift)
+}

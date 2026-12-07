@@ -1,0 +1,18 @@
+// Item: sender.try_put
+// Category: basic
+// About: try_put adds a value when the channel has room and gives true.
+// Spec: 9.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: receiver.take, if
+// expect output: queued
+// expect output: Item(value: 42)
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    if send.try_put(42) {
+        print("queued")
+    }
+    print(receive.take())
+}

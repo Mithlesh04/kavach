@@ -1,0 +1,25 @@
+schema = 1
+item = "float.from_bits"
+category = "edges"
+about = "The Float with the IEEE 754 bits {bits} is {shown}."
+spec = "14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn read(bits: UInt64) -> Float {
+    Float.from_bits(bits)
+}
+
+fn main() {
+    print(read({bits}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "bits", "shown"]
+rows = [
+  ["zero",              "0",                       "0.0"],
+  ["smallest",          "1",                       "5e-324"],
+  ["smallest-normal",   "4503599627370496",        "2.2250738585072014e-308"],
+  ["largest",           "9218868437227405311",     "1.7976931348623157e308"],
+  ["sign-bit-only",     "9223372036854775808",     "-0.0"],
+]

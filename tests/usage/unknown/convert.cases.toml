@@ -1,0 +1,23 @@
+schema = 1
+item = "unknown"
+category = "convert"
+about = "A value comes back out of an Unknown as {name}."
+spec = "2.23, 2.15"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const u: Unknown = {value}
+    print({code})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "value", "code", "shown"]
+rows = [
+  ["text",                "41",            "String(u)",                                           "41"],
+  ["a-template",          "[true]",        "`got {u}`",                                         "got [true]"],
+  ["an-int-after-is",     "41",            "if u is Int { u + 1 } else { 0 }",                    "42"],
+  ["a-list-after-is",     "[1, 2, 3]",     "if u is [Int] { u.sum(n => n) } else { -1 }",         "6"],
+  ["a-check-that-fails",  "[1, 2, 3]",     "if u is [Int32] { 1 } else { -1 }",                   "-1"],
+  ["text-after-is",       "\"kavach\"",    "if u is String { u.len() } else { 0 }",               "6"],
+]

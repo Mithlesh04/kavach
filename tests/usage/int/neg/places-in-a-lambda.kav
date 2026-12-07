@@ -1,0 +1,14 @@
+// Item: int.neg
+// Category: places
+// About: neg is called inside a lambda given to map.
+// Spec: 2.16, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [-5, 3, 0]
+
+fn main() {
+    const moves = [5, -3, 0]
+    print(moves.map(n => n.neg()))
+}

@@ -1,0 +1,19 @@
+// Item: std.math.smoothstep
+// Category: inputs
+// About: The edges and the value come from parameters: a fade from 0 to 4 at 3.
+// Spec: 14.5, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float
+// expect output: 0.84375
+
+use std.math
+
+fn fade(start: Float32, end: Float32, at: Float32) -> Float32 {
+    math.smoothstep(start, end, at)
+}
+
+fn main() {
+    print(fade(0.0, 4.0, 3.0))
+}

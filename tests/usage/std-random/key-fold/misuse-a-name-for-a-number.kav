@@ -1,0 +1,17 @@
+// Item: std.random.Key.fold
+// Category: misuse
+// About: fold takes a number, so a layer is folded in by its index, not its name.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const layer = random.key(0).fold(3)
+// expect compile error
+
+use std.random
+
+fn main() {
+    const layer = random.key(0).fold("layer 3")     // error: type-mismatch
+    print(layer)
+}

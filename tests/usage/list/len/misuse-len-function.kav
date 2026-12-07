@@ -1,0 +1,16 @@
+// Item: list.len
+// Category: misuse
+// About: len is a method: Python's len(xs) is refused with Kavach's way.
+// Spec: 2.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const scores = [90, 75, 60]
+//     print(scores.len())
+// expect compile error
+
+fn main() {
+    const scores = [90, 75, 60]
+    print(len(scores))      // error: not-kavach
+}

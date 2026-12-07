@@ -1,0 +1,20 @@
+// Item: operator.is
+// Category: basic
+// About: `x is T` checks which member of an inline union a value holds, and inside the if the value is that type.
+// Spec: 2.15, 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, let
+// expect output: 7
+
+fn main() {
+    const cells: [Int | String] = [3, "x", 4]
+    let total = 0
+    for cell in cells {
+        if cell is Int {
+            total += cell
+        }
+    }
+    print(total)
+}

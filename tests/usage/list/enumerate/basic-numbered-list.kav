@@ -1,0 +1,17 @@
+// Item: list.enumerate
+// Category: basic
+// About: enumerate in a for loop numbers each item, from 0.
+// Spec: 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 1. tea
+// expect output: 2. milk
+
+fn main() {
+    const steps = ["tea", "milk"]
+    for (i, step) in steps.enumerate() {
+        print(`{i + 1}. {step}`)
+    }
+}

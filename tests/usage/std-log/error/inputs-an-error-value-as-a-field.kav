@@ -1,0 +1,24 @@
+// Item: std.log.error
+// Category: inputs
+// About: An event's field may hold an error value, written as print writes the variant.
+// Spec: 14.12, 14.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone
+// expect output: ERROR ZoneMissing(reason: "UnknownZone(name: \"Mars/Olympus\")")
+
+use std.log
+use std.time
+
+type ZoneMissing: LogEvent {
+    reason: String
+}
+
+fn main() {
+    const z = time.zone("Mars/Olympus") catch e => {
+        log.error(ZoneMissing(reason: `{e}`))
+        return
+    }
+    print(z.iso(0))
+}

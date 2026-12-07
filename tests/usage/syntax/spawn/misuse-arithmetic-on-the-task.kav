@@ -1,0 +1,19 @@
+// Item: spawn
+// Category: misuse
+// About: spawn takes only the call right after it, so multiplying the spawn multiplies a task.
+// Spec: 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const total = spawn count(3 * 10)
+// expect compile error
+
+fn count(n: Int) -> Int {
+    n + 1
+}
+
+fn main() {
+    const total = spawn count(3) * 10       // error: type-mismatch
+    print(total.wait() catch 0)
+}

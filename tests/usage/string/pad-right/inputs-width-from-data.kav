@@ -1,0 +1,18 @@
+// Item: string.pad_right
+// Category: inputs
+// About: pad_right takes its width from the longest name, worked out at run time.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.max
+// expect output: [Asha    ]
+// expect output: [Ravindra]
+
+fn main() {
+    const names = ["Asha", "Ravindra"]
+    const width = names.map(n => n.len()).max() ?? 0
+    for name in names {
+        print("[" + name.pad_right(width) + "]")
+    }
+}

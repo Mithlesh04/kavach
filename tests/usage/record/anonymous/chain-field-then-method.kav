@@ -1,0 +1,17 @@
+// Item: anonymous-record
+// Category: chain
+// About: A call gives an anonymous record, a field is read from it, and a method is called on the field.
+// Spec: 2.14, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, list.len
+// expect output: 3
+
+fn parse(line: String) -> (name: String, tags: [String]) {
+    (name: line, tags: line.split("-"))
+}
+
+fn main() {
+    print(parse("red-tea-hot").tags.len())
+}

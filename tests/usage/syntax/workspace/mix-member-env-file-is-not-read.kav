@@ -1,0 +1,39 @@
+// Item: workspace
+// Category: mix
+// About: A member's .env file is its own: the root program, which uses the member, doesn't read it.
+// Spec: 10.14, 10.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: package, env, reveal, catch
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [workspace]
+//     members = ["packages/*"]
+//
+//     [dependencies]
+//     money = { path = "packages/money" }
+// File: packages/money/kavach.toml
+//     [package]
+//     name = "money"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: packages/money/.env
+//     USAGE_MEMBER_ONLY=from the member
+// File: packages/money/src/lib.kav
+//     pub(out) fn cents(amount: Int) -> Int {
+//         amount * 100
+//     }
+// expect output: 100
+// expect output: not set
+
+use money
+
+fn main() uses Env, Console {
+    print(money.cents(1))
+    print(reveal(env("USAGE_MEMBER_ONLY") catch "not set"))
+}

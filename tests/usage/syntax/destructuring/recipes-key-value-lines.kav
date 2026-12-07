@@ -1,0 +1,18 @@
+// Item: destructuring
+// Category: recipes
+// About: Each `key=value` line is split, and a list pattern with defaults takes the two parts.
+// Spec: 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, string.split
+// expect output: name is "Asha"
+// expect output: city is "Pune"
+// expect output: debug is ""
+
+fn main() {
+    for line in ["name=Asha", "city=Pune", "debug"] {
+        const [key = "", value = ""] = line.split("=")
+        print(`{key} is "{value}"`)
+    }
+}

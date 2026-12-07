@@ -1,0 +1,27 @@
+// Item: bytes.crc32c
+// Category: recipes
+// About: Add a CRC32C to a packet's end, then check a packet against it.
+// Spec: 2.13, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.of, bytes.read, bytes.slice, bytes.plus
+// expect output: Bytes(e3069283)
+// expect output: true
+// expect output: false
+
+fn seal(body: Bytes) -> Bytes {
+    body + Bytes.of<UInt32>(UInt32(body.crc32c()), big_endian: true)
+}
+
+fn is_intact(packet: Bytes) -> Bool {
+    const sum = packet.read<UInt32>(packet.len() - 4, big_endian: true) ?? 0
+    Int(sum) == packet[:#4].crc32c()
+}
+
+fn main() {
+    const packet = seal("123456789".bytes())
+    print(packet[#4:])
+    print(is_intact(packet))
+    print(is_intact(Bytes([0]) + packet[1:]))
+}

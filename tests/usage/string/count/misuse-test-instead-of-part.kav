@@ -1,0 +1,15 @@
+// Item: string.count
+// Category: misuse
+// About: Text's count takes a part, not a test as a list's count does.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.count
+// Fix:
+//     print("banana".chars().count(c => c == 'a'))
+// expect compile error
+
+fn main() {
+    print("banana".count(c => c == 'a'))        // error: type-mismatch
+}

@@ -1,0 +1,31 @@
+schema = 1
+item = "std.http.get"
+category = "edges"
+about = "A URL whose path is {how} reaches the handler as {path}."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.http.serve, std.http.text, std.net.listen"
+needs = "net"
+template = """
+use std.http
+use std.net
+
+fn echo(r: Request) -> Response {
+    http.text(200, r.path)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, echo)
+    const page = try http.get("http://" + listener.address() + "{url_path}")
+    print(page.body.text() ?? "")
+}
+"""
+expect_output = ["{path}"]
+columns = ["how", "url_path", "path"]
+rows = [
+  ["a-fragment-which-is-not-sent", "/menu#top", "/menu"],
+  ["dot-dot-sent-as-written",      "/a/../b",   "/a/../b"],
+  ["one-slash",                    "/",         "/"],
+]

@@ -1,0 +1,20 @@
+// Item: json.text
+// Category: recipes
+// About: Each user in a JSON list is greeted by name, or as a guest when the name is missing.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse, json.list, for
+// expect output: Hello, Asha!
+// expect output: Hello, Ravi!
+// expect output: Hello, guest!
+
+use std.json
+
+fn main() ! JsonError {
+    const users = try json.parse(`[\{"name": "Asha"}, \{"name": "Ravi"}, \{"id": 3}]`)
+    for user in users.list() ?? [] {
+        print(`Hello, {user["name"].text() ?? "guest"}!`)
+    }
+}

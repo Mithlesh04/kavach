@@ -1,0 +1,20 @@
+// Item: float.is_nan
+// Category: places
+// About: is_nan is the guard of a match arm.
+// Spec: 14.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect output: missing ok
+
+fn describe(reading: Float) -> String {
+    match reading {
+        _ if reading.is_nan() => "missing",
+        _ => "ok",
+    }
+}
+
+fn main() {
+    print(describe(0.0 / 0.0), describe(21.5))
+}

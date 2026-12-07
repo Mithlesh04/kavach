@@ -1,0 +1,17 @@
+// Item: set.is_full
+// Category: basic
+// About: is_full says whether a set with a max in its type holds that many values.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.add
+// expect output: false
+// expect output: true
+
+fn main() {
+    let sizes: Set<String, max: 2> = Set.of("S")
+    print(sizes.is_full())
+    sizes.add("M")
+    print(sizes.is_full())
+}

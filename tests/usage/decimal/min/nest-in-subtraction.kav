@@ -1,0 +1,15 @@
+// Item: decimal.min
+// Category: nest
+// About: The discount, capped by min, is taken off the price.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 14.75
+
+fn main() {
+    const price: Decimal = 20.00
+    const discount: Decimal = 7.50
+    const cap: Decimal = 5.25
+    print(price - discount.min(cap))
+}

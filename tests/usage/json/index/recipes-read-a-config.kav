@@ -1,0 +1,19 @@
+// Item: json.index
+// Category: recipes
+// About: Settings are read from a JSON config, each with a default when it is missing.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse, json.int, json.text, json.bool
+// expect output: localhost:8080 debug=true
+
+use std.json
+
+fn main() ! JsonError {
+    const config = try json.parse(`\{"server": \{"port": 8080}, "debug": true}`)
+    const host = config["server"]["host"].text() ?? "localhost"
+    const port = config["server"]["port"].int() ?? 80
+    const debug = config["debug"].bool() ?? false
+    print(`{host}:{port} debug={debug}`)
+}

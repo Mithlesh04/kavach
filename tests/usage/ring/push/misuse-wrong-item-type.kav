@@ -1,0 +1,18 @@
+// Item: ring.push
+// Category: misuse
+// About: push takes the ring's item type: text pushed onto a ring of numbers is refused.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     let temps: Ring<Float, max: 2> = Ring()
+//     temps.push(21.5)
+//     print(temps)
+// expect compile error
+
+fn main() {
+    let temps: Ring<Float, max: 2> = Ring()
+    temps.push("21.5")      // error: type-mismatch
+    print(temps)
+}

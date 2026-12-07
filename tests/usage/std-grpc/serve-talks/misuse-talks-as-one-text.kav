@@ -1,0 +1,23 @@
+// Item: std.grpc.serve_talks
+// Category: misuse
+// About: grpc.serve_talks takes a list of method names, even for one method.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen
+// Fix:
+//     try grpc.serve_talks(listener, answer, ["/chat.Echo/Talk"])
+// expect compile error
+
+use std.grpc
+use std.net
+
+fn answer(call: GrpcCall) -> GrpcReply {
+    grpc.failed(12, "nothing here")
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    try grpc.serve_talks(listener, answer, "/chat.Echo/Talk")      // error: type-mismatch
+}

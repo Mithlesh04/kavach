@@ -1,0 +1,26 @@
+schema = 1
+item = "json.float"
+category = "edges"
+about = "float() of the JSON {text} gives {shown}."
+spec = "2.12"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.parse"
+template = '''
+use std.json
+
+fn main() ! JsonError {
+    const value = try json.parse({text})
+    print(value.float())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "text", "shown"]
+rows = [
+  ["a-fraction",      "\"2.5\"",       "2.5"],
+  ["a-whole-number",  "\"7\"",         "7.0"],
+  ["an-exponent",     "\"1e3\"",       "1000.0"],
+  ["past-the-range",  "\"1e400\"",     "none"],
+  ["text-of-a-number", "`\"2.5\"`",    "none"],
+  ["null",            "\"null\"",      "none"],
+]

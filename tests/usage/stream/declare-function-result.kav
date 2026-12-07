@@ -1,0 +1,18 @@
+// Item: stream
+// Category: declare
+// About: A function can give back a stream, and nothing is read until the caller reads it.
+// Spec: 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: stream.filter, stream.to_list
+// Known-bug: not built (spec 2.22)
+// expect output: [2, 4]
+
+fn evens(numbers: Stream<Int>) -> Stream<Int> {
+    numbers.filter(n => n % 2 == 0)
+}
+
+fn main() {
+    print(evens(1..=5).to_list())
+}

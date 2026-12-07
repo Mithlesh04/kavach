@@ -1,0 +1,16 @@
+// Item: std.regex.Regex.captures
+// Category: chain
+// About: The groups captures gives are counted.
+// Spec: 14.8, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len
+// expect output: 4
+
+use std.regex
+
+fn main() ! Error {
+    const date = try regex.new("(\d+)-(\d+)-(\d+)")
+    print((date.captures("2026-12-08") ?? []).len())
+}

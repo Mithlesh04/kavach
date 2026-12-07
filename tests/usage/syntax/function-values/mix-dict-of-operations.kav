@@ -1,0 +1,25 @@
+// Item: function-values
+// Category: mix
+// About: A dict maps names to functions of one type, and a for loop calls each in the dict's order.
+// Spec: 3.4, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for
+// expect output: add 9
+// expect output: sub 5
+
+fn add(a: Int, b: Int) -> Int {
+    a + b
+}
+
+fn sub(a: Int, b: Int) -> Int {
+    a - b
+}
+
+fn main() {
+    const ops: {String: fn(Int, Int) -> Int} = {"add": add, "sub": sub}
+    for (name, op) in ops {
+        print(`{name} {op(7, 2)}`)
+    }
+}

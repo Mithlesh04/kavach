@@ -1,0 +1,15 @@
+// Item: env
+// Category: nest
+// About: env is nested in reveal and Int, so the port's text becomes a number that is added to.
+// Spec: 10.13, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: reveal, try, int.convert
+// Env: SHOP_PORT=8080
+// expect output: 8081
+
+fn main() ! Error uses Env, Console {
+    const port = try Int(reveal(try env("SHOP_PORT")))
+    print(port + 1)
+}

@@ -1,0 +1,16 @@
+// Item: float.is_nan
+// Category: inputs
+// About: is_nan is called on a function's result, worked out while running.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true false
+
+fn ratio(part: Float, whole: Float) -> Float {
+    part / whole
+}
+
+fn main() {
+    print(ratio(0.0, 0.0).is_nan(), ratio(1.0, 4.0).is_nan())
+}

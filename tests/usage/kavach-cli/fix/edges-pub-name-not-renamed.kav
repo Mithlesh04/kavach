@@ -1,0 +1,28 @@
+// Item: kavach-cli.fix
+// Category: edges
+// About: kavach fix leaves a pub name in the wrong style alone, as other files may use it; the error stays.
+// Spec: 1.5, 12.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: names, pub
+// Stages: check, fix
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/prices.kav
+//     pub fn withTax(amount: Int) -> Int {          // error: style
+//         amount + amount * 18 / 100
+//     }
+// Fix: src/prices.kav
+//     pub fn withTax(amount: Int) -> Int {
+//         amount + amount * 18 / 100
+//     }
+// expect compile error
+
+use prices
+
+fn main() {
+    print(prices.withTax(200))
+}

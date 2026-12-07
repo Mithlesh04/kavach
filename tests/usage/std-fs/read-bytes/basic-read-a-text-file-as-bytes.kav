@@ -1,0 +1,20 @@
+// Item: std.fs.read_bytes
+// Category: basic
+// About: read_bytes gives a file's contents as Bytes, here the UTF-8 of a short text.
+// Spec: 14.3, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text
+// Needs: files
+// expect output: Bytes(6869)
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-read-bytes-basic"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/greeting.txt`, "hi")
+    print(try fs.read_bytes(`{dir}/greeting.txt`))
+    try fs.remove_all(dir)
+}

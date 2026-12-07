@@ -1,0 +1,17 @@
+# std.http.post
+
+`http.post(url, body) -> Response ! HttpError` sends `POST url` with `body` (`Bytes`) and gives the `Response`. It needs `Net`. A body up to `buffered_body` (1 MB) reaches a handler whole in `r.body` ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)).
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-send-a-note](basic-send-a-note.kav) | basic | positive | Post text and read the handler's answer |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 4 rows | The body from text, a list of bytes, a call's result, joined bytes |
+| [nest-status-in-a-message](nest-status-in-a-message.kav) | nest | positive | The status inside a template |
+| [chain-answer-to-upper](chain-answer-to-upper.kav) | chain | positive | Body to text, trimmed, upper case |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | Empty, past ASCII, every byte, exactly 1 MB |
+| [misuse-text-for-bytes](misuse-text-for-bytes.kav) | misuse | negative | Text where `Bytes` go |
+| [fails-bad-urls.cases.toml](fails-bad-urls.cases.toml) | fails | failure, 3 rows | URLs refused before anything is sent |
+| [recipes-send-a-batch-of-log-lines](recipes-send-a-batch-of-log-lines.kav) | recipes | positive | Log lines posted in one batch |
+| [conformance: http-every-call-refuses-urls-that-are-not-http](../../../conformance/14-standard-library/http-every-call-refuses-urls-that-are-not-http.kav) | fails | failure | Covered by conformance: `ftp://` |
+| [stages-test-needs-uses.cases.toml](../stages-test-needs-uses.cases.toml), row `std.http.post` | stages | negative | `main` has every capability; a `test` block without `uses` is refused at check |
+| [stages-fake-network.cases.toml](../stages-fake-network.cases.toml), row `std.http.post` | stages | positive | under `kavach test` with `Net = fake` nothing leaves the machine: a failed connection, or a status of 200, 404 or 500 |

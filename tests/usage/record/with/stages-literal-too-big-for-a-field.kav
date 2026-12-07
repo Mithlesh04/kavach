@@ -1,0 +1,19 @@
+// Item: with
+// Category: stages
+// About: A with that gives an Int8 field a literal it doesn't fit is a compile error, as the value is known while compiling.
+// Spec: 2.4, 2.1, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(seat with { row: 30 })
+// expect compile error
+
+type Seat {
+    row: Int8
+}
+
+fn main() {
+    const seat = Seat(row: 10)
+    print(seat with { row: 300 })          // error: type-mismatch
+}

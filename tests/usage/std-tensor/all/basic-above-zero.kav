@@ -1,0 +1,14 @@
+// Item: std.tensor.Tensor.all
+// Category: basic
+// About: all says whether every number passes a test.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: false
+
+use std.tensor
+
+fn main() {
+    print(tensor.of([1, 2, 3, 4]).all(x => x > 1))
+}

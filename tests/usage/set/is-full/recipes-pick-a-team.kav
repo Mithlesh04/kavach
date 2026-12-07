@@ -1,0 +1,22 @@
+// Item: set.is_full
+// Category: recipes
+// About: A team of three takes players until it is full; a name given twice counts once.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.add, for, if
+// expect output: zoe waits
+// expect output: Set.of("asha", "ravi", "mei")
+
+fn main() {
+    let team: Set<String, max: 3> = Set.of()
+    for name in ["asha", "ravi", "asha", "mei", "zoe"] {
+        if team.is_full() {
+            print(`{name} waits`)
+        } else {
+            team.add(name)
+        }
+    }
+    print(team)
+}

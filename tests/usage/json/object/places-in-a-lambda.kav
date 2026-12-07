@@ -1,0 +1,14 @@
+// Item: json.object
+// Category: places
+// About: A lambda given to map counts the fields of each Json with object().
+// Spec: 2.12, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda, list.map
+// expect output: [1, 0, 2]
+
+fn main() {
+    const rows: [Json] = [{"a": 1}, {:}, {"a": 1, "b": 2}]
+    print(rows.map(row => (row.object() ?? {:}).len()))
+}

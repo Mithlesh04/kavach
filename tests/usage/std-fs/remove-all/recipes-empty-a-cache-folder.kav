@@ -1,0 +1,30 @@
+// Item: std.fs.remove_all
+// Category: recipes
+// About: A cache folder is emptied by deleting it with everything in it and making it again.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.create_dir, std.fs.write_text, std.fs.list
+// Needs: files
+// expect output: 2 entries before
+// expect output: []
+
+use std.fs
+
+fn clear_cache(cache: String) ! FsError uses Fs.write {
+    try fs.remove_all(cache)
+    try fs.create_dir(cache)
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-remove-all-recipes"
+    const cache = `{dir}/cache`
+    try fs.create_dir(`{cache}/thumbs`)
+    try fs.write_text(`{cache}/thumbs/a.png`, "x")
+    try fs.write_text(`{cache}/index.json`, "[]")
+    print(`{(try fs.list(cache)).len()} entries before`)
+    try clear_cache(cache)
+    print(try fs.list(cache))
+    try fs.remove_all(dir)
+}

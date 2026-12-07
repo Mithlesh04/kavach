@@ -1,0 +1,20 @@
+// Item: std.base64.decode
+// Category: mix
+// About: A record's Bytes field holds what decode gives, and prints as hexadecimal inside the record.
+// Spec: 14.20, 2.4, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record
+// expect output: Upload(name: "a.txt", data: Bytes(6869))
+
+use std.base64
+
+type Upload {
+    name: String
+    data: Bytes
+}
+
+fn main() ! Error {
+    print(Upload(name: "a.txt", data: try base64.decode("aGk=")))
+}

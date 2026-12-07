@@ -1,0 +1,16 @@
+// Item: std.time.days_in_month
+// Category: misuse
+// About: days_in_month needs the year as well as the month, as February's length depends on it.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(time.days_in_month(2026, 2))
+// expect compile error
+
+use std.time
+
+fn main() {
+    print(time.days_in_month(2))     // error: arguments
+}

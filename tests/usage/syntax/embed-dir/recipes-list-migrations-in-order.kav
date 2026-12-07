@@ -1,0 +1,27 @@
+// Item: embed_dir
+// Category: recipes
+// About: SQL migrations kept in a folder travel inside the program and are listed in the order of their names.
+// Spec: 10.16, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, dict.keys, dict.index, bytes.text, string.trim
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: migrations/002-add-price.sql
+//     alter table items add price
+// File: migrations/001-create.sql
+//     create table items
+// expect output: 001-create.sql: create table items
+// expect output: 002-add-price.sql: alter table items add price
+
+fn main() {
+    const steps = embed_dir("migrations")
+    for name in steps.keys() {
+        const sql = (steps[name]?.text() ?? "").trim()
+        print(`{name}: {sql}`)
+    }
+}

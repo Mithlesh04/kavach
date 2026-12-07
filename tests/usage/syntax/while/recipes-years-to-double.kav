@@ -1,0 +1,23 @@
+// Item: while
+// Category: recipes
+// About: A while loop adds yearly interest in whole rupees until savings have doubled, and counts the years.
+// Spec: 4.5, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: let
+// expect output: 8
+
+fn years_to_double(start: Int, percent: Int) -> Int {
+    let amount = start
+    let years = 0
+    while amount < start * 2 {
+        amount += amount * percent / 100
+        years += 1
+    }
+    years
+}
+
+fn main() {
+    print(years_to_double(1000, 10))
+}

@@ -1,0 +1,20 @@
+// Item: std.process.run
+// Category: basic
+// About: process.run runs a program to its end and gives its exit code, here from a function allowed to run git only.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: process
+// expect output: true
+
+use std.process
+
+fn has_git() -> Bool uses Process("git") {
+    const done = process.run("git", ["--version"]) catch _ => return false
+    done.code == 0
+}
+
+fn main() {
+    print(has_git())
+}

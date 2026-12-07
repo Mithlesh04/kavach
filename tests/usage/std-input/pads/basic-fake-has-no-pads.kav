@@ -1,0 +1,15 @@
+// Item: std.input.pads
+// Category: basic
+// About: With `with Input = fake`, no real gamepad is read and there is no pad.
+// Spec: 14.26, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// expect test pass
+
+use std.input
+
+test "the fake has no pads" uses Input with Input = fake {
+    assert input.pads() == []
+}

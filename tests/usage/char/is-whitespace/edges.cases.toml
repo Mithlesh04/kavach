@@ -1,0 +1,21 @@
+schema = 1
+item = "char.is_whitespace"
+category = "edges"
+about = "{says}"
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["newline",    "'\\n'.is_whitespace()", "true",  "A line break is white space."],
+  ["return",     "'\\r'.is_whitespace()", "true",  "A carriage return is white space."],
+  ["letter",     "'a'.is_whitespace()",   "false", "A letter is not white space."],
+  ["underscore", "'_'.is_whitespace()",   "false", "An underscore is not white space."],
+  ["zero",       "'0'.is_whitespace()",   "false", "A digit is not white space."],
+]

@@ -1,0 +1,19 @@
+// Item: json.text
+// Category: places
+// About: A function gives the text of a Json field as its result, with a default.
+// Spec: 2.12, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, operator.default
+// expect output: Home
+// expect output: untitled
+
+fn title(page: Json) -> String {
+    page["title"].text() ?? "untitled"
+}
+
+fn main() {
+    print(title({"title": "Home"}))
+    print(title({"title": 7}))
+}

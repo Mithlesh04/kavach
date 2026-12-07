@@ -1,0 +1,15 @@
+// Item: std.random.bool
+// Category: nest
+// About: random.bool chooses a branch of an if expression; both words have five letters.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 5
+
+use std.random
+
+fn main() {
+    const side = if random.bool() { "heads" } else { "tails" }
+    print(side.len())
+}

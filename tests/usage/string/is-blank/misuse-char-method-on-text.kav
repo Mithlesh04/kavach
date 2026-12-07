@@ -1,0 +1,14 @@
+// Item: string.is_blank
+// Category: misuse
+// About: is_whitespace is a Char method; text uses is_blank.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print("   ".is_blank())
+// expect compile error
+
+fn main() {
+    print("   ".is_whitespace())           // error: no-method
+}

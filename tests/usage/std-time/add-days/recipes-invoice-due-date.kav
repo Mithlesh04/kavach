@@ -1,0 +1,19 @@
+// Item: std.time.Date.add_days
+// Category: recipes
+// About: An invoice is due 30 days after it is written.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Invoice of 2026-11-20 is due on 2026-12-20
+
+use std.time
+
+fn due_date(written: time.Date) -> time.Date {
+    written.add_days(30)
+}
+
+fn main() {
+    const written = time.Date(year: 2026, month: 11, day: 20)
+    print(`Invoice of {written.iso()} is due on {due_date(written).iso()}`)
+}

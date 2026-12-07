@@ -1,0 +1,28 @@
+schema = 1
+item = "tuple"
+category = "literals"
+about = "The tuple {code} of type {type} prints as {shown}."
+spec = "2.3, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const value: {type} = {code}
+    print(value)
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "type", "code", "shown"]
+rows = [
+  ["three-kinds",      "(Int, Float, Bool)",      "(1, 2.5, true)",           "(1, 2.5, true)"],
+  ["nested-tuple",     "((Int, Int), String)",    '((1, 2), "a")',            '((1, 2), "a")'],
+  ["lists-inside",     "([Int], [String])",       '([1, 2], ["x"])',          '([1, 2], ["x"])'],
+  ["empty-list-inside", "([Int], Int)",           "([], 0)",                  "([], 0)"],
+  ["optional-none",    "(Int?, Int)",             "(none, 3)",                "(none, 3)"],
+  ["decimals",         "(Decimal, Decimal)",      "(19.99, 0.01)",            "(19.99, 0.01)"],
+  ["quoted-text",      "(String, Int)",           '(`say "hi"`, 1)',        '("say \"hi\"", 1)'],
+  ["unicode-text",     "(String, String)",        '("नमस्ते", "é")',           '("नमस्ते", "é")'],
+  ["five-items",       "(Int, Int, Int, Int, Int)", "(1, 2, 3, 4, 5)",        "(1, 2, 3, 4, 5)"],
+  ["float-forms",      "(Float, Float)",          "(0.1, 1.0e21)",            "(0.1, 1e21)"],
+  ["bigint",           "(BigInt, Int)",           "(123456789012345678901234567890, 1)", "(123456789012345678901234567890, 1)"],
+]

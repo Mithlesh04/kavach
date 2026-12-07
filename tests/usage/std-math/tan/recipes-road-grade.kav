@@ -1,0 +1,19 @@
+// Item: std.math.tan
+// Category: recipes
+// About: The grade of a road that climbs at 5 degrees, as a percent to one place.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.to_radians, std.math.round
+// expect output: 8.7
+
+use std.math
+
+fn grade_percent(degrees: Float) -> Float {
+    math.round(100.0 * math.tan(math.to_radians(degrees)), 1)
+}
+
+fn main() {
+    print(grade_percent(5.0))
+}

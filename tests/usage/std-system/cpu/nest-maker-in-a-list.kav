@@ -1,0 +1,17 @@
+// Item: std.system.cpu
+// Category: nest
+// About: The maker from system.cpu() is put straight into a list literal.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len
+// Needs: machine
+// expect output: 1
+
+use std.system
+
+fn main() uses System {
+    const makers = [system.cpu().vendor]
+    print(makers.len())
+}

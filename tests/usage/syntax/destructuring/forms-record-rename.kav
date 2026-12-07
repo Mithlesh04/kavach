@@ -1,0 +1,19 @@
+// Item: destructuring
+// Category: forms
+// About: A record is taken apart by field name, and `field: name` gives a field another name.
+// Spec: 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Asha is 31
+
+type Person {
+    name: String
+    age: Int
+}
+
+fn main() {
+    const person = Person(name: "Asha", age: 31)
+    const { name, age: years } = person
+    print(`{name} is {years}`)
+}

@@ -1,0 +1,15 @@
+// Item: std.io.colors
+// Category: edges
+// About: With NO_COLOR set, io.colors is false, as it is for output that isn't a terminal.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Env: NO_COLOR=1
+// expect output: false
+
+use std.io
+
+fn main() {
+    print(io.colors())
+}

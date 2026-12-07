@@ -1,0 +1,16 @@
+// Item: std.json.parse
+// Category: places
+// About: parse runs inside a lambda given to map, one line of text at a time.
+// Spec: 2.12, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, catch, json.int
+// expect output: [1, 0, 3]
+
+use std.json
+
+fn main() {
+    const lines = ["1", "x", "3"]
+    print(lines.map(line => (json.parse(line) catch _ => Json.Null).int() ?? 0))
+}

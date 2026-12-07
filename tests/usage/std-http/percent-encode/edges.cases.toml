@@ -1,0 +1,24 @@
+schema = 1
+item = "std.http.percent_encode"
+category = "edges"
+about = "http.percent_encode of {how} gives {encoded}."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.http
+
+fn main() {
+    print(http.percent_encode("{text}"))
+}
+"""
+expect_output = ["{encoded}"]
+columns = ["how", "text", "encoded"]
+rows = [
+  ["empty-text",               "",           ""],
+  ["a-path-with-a-query",      "a/b?c=d",    "a%2Fb%3Fc%3Dd"],
+  ["a-percent-sign",           "100%",       "100%25"],
+  ["three-byte-characters",    "日本",        "%E6%97%A5%E6%9C%AC"],
+  ["a-colon-and-an-at-sign",   "me@host:80", "me%40host%3A80"],
+  ["only-unreserved",          "Tea-2.0_~",  "Tea-2.0_~"],
+]

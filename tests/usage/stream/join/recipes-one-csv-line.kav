@@ -1,0 +1,18 @@
+// Item: stream.join
+// Category: recipes
+// About: Trim each field and join the fields into one CSV line.
+// Spec: 2.22, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: stream.map, string.trim
+// Known-bug: not built (spec 2.22)
+// expect output: asha,31,pune
+
+fn csv_line(fields: Stream<String>) -> String {
+    fields.map(f => f.trim()).join(",")
+}
+
+fn main() {
+    print(csv_line([" asha", "31 ", "pune"]))
+}

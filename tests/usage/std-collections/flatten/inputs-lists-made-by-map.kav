@@ -1,0 +1,14 @@
+// Item: std.collections.flatten
+// Category: inputs
+// About: The lists may come from map, one list for each item.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [1, 1, 2, 2, 3, 3]
+
+use std.collections
+
+fn main() {
+    print(collections.flatten([1, 2, 3].map(n => [n, n])))
+}

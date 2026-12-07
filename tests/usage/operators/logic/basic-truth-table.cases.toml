@@ -1,0 +1,28 @@
+schema = 1
+item = "operator.logic"
+category = "basic"
+about = "`{a} {op} {b}` is {out}."
+spec = "1.8"
+since = "1.0.0"
+source = "ai"
+template = """
+fn check(left: Bool, right: Bool) -> Bool {
+    left {op} right
+}
+
+fn main() {
+    print(check({a}, {b}))
+}
+"""
+expect_output = ["{out}"]
+columns = ["case", "a", "op", "b", "out"]
+rows = [
+  ["and-true-true",   "true",  "and", "true",  "true"],
+  ["and-true-false",  "true",  "and", "false", "false"],
+  ["and-false-true",  "false", "and", "true",  "false"],
+  ["and-false-false", "false", "and", "false", "false"],
+  ["or-true-true",    "true",  "or",  "true",  "true"],
+  ["or-true-false",   "true",  "or",  "false", "true"],
+  ["or-false-true",   "false", "or",  "true",  "true"],
+  ["or-false-false",  "false", "or",  "false", "false"],
+]

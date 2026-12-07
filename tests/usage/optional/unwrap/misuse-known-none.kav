@@ -1,0 +1,15 @@
+// Item: optional.unwrap
+// Category: misuse
+// About: unwrap on a value the compiler knows is none always panics, so it is refused.
+// Spec: 2.7, 1.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(missing ?? 0)
+// expect compile error
+
+fn main() {
+    const missing: Int? = none
+    print(missing.unwrap())          // error: always-fails
+}

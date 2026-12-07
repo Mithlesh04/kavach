@@ -1,0 +1,13 @@
+// Item: json.index
+// Category: basic
+// About: doc["key"] gives the field of a Json Object.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: "Asha"
+
+fn main() {
+    const doc: Json = {"name": "Asha"}
+    print(doc["name"])
+}

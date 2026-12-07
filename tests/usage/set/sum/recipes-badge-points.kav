@@ -1,0 +1,15 @@
+// Item: set.sum
+// Category: recipes
+// About: Each badge earned counts once toward the points.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict
+// expect output: 35
+
+fn main() {
+    const points = {"first-post": 10, "helper": 25, "streak": 15}
+    const earned = Set.of("helper", "first-post", "helper")
+    print(earned.sum(b => points[b] ?? 0))
+}

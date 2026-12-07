@@ -1,0 +1,28 @@
+schema = 1
+item = "std.grpc.decode"
+category = "inputs"
+about = "grpc.decode takes its message as {how}."
+spec = "14.14, 2.13, 2.19"
+since = "1.0.0"
+source = "ai"
+uses = "std.grpc.encode"
+template = """
+use std.grpc
+
+type Count {
+    n: Int
+}
+
+fn main() ! GrpcError {
+{before}    print((try grpc.decode<Count>({arg})).n)
+}
+"""
+expect_output = ["9"]
+columns = ["how", "before", "arg"]
+rows = [
+  ["listed-bytes",       "",                                            "Bytes([8, 9])"],
+  ["a-variable",         "    const saved = Bytes([8, 9])\n",           "saved"],
+  ["a-lambda-result",    "    const received = () => Bytes([8, 9])\n",  "received()"],
+  ["what-encode-gave",   "",                                            "grpc.encode(Count(n: 9))"],
+  ["a-slice",            "    const framed = Bytes([0, 8, 9])\n",       "framed[1:]"],
+]

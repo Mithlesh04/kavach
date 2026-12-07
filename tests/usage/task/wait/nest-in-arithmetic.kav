@@ -1,0 +1,23 @@
+// Item: task.wait
+// Category: nest
+// About: The values two waits give are used inside one arithmetic expression.
+// Spec: 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, try
+// expect output: 230
+
+fn price() -> Int {
+    100
+}
+
+fn tax() -> Int {
+    30
+}
+
+fn main() ! Error {
+    const p = spawn price()
+    const t = spawn tax()
+    print((try p.wait()) * 2 + (try t.wait()))
+}

@@ -1,0 +1,31 @@
+schema = 1
+item = "operator.compare"
+category = "types"
+about = "Two {type} values, {a} and {b}, compare with `<`, `==` and `>=`."
+spec = "1.8, 2.1, 2.3"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    const left: {type} = {a}
+    const right: {type} = {b}
+    print(left < right, left == right, left >= right)
+}
+"""
+expect_output = ["{out}"]
+columns = ["case", "type", "a", "b", "out"]
+rows = [
+  ["Int",                 "Int",           "3",                               "5",                     "true false false"],
+  ["Int8",                "Int8",          "-128",                            "127",                   "true false false"],
+  ["UInt64",              "UInt64",        "18446744073709551615",            "18446744073709551615",  "false true true"],
+  ["bits12",              "UInt<bits: 12>", "4095",                           "0",                     "false false true"],
+  ["Float",               "Float",         "2.5",                             "2.5",                   "false true true"],
+  ["Decimal",             "Decimal",       "19.99",                           "20.00",                 "true false false"],
+  ["BigInt",              "BigInt",        "123456789012345678901234567890",  "-1",                    "false false true"],
+  ["String",              "String",        '"Apple"',                         '"apple"',               "true false false"],
+  ["Char",                "Char",          "'Z'",                             "'a'",                   "true false false"],
+  ["Bool",                "Bool",          "false",                           "true",                  "true false false"],
+  ["tuple",               "(Int, String)", '(30, "Asha")',                    '(30, "Ravi")',          "true false false"],
+  ["list-shorter",        "[Int]",         "[1, 2]",                          "[1, 2, 3]",             "true false false"],
+  ["list-first-differs",  "[Int]",         "[1, 5]",                          "[2, 3]",                "true false false"],
+]

@@ -1,0 +1,19 @@
+// Item: std.math.exp2
+// Category: chain
+// About: A doubling wait feeds min, which caps it at 60.0 seconds.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.min
+// expect output: 60.0
+
+use std.math
+
+fn backoff(attempt: Float) -> Float {
+    math.exp2(attempt).min(60.0)
+}
+
+fn main() {
+    print(backoff(8.0))
+}

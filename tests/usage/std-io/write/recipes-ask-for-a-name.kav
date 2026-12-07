@@ -1,0 +1,19 @@
+// Item: std.io.write
+// Category: recipes
+// About: A prompt is written without a line end, so the answer read from input and the greeting follow it on one line.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.io.read_line
+// Stdin:
+//     Asha
+// expect output: Name? hello, Asha
+
+use std.io
+
+fn main() {
+    io.write("Name? ")
+    const name = io.read_line() ?? "guest"
+    print(`hello, {name}`)
+}

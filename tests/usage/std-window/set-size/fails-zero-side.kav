@@ -1,0 +1,17 @@
+// Item: std.window.set_size
+// Category: fails
+// About: Each side asked of `set_size` is at least 1; a width worked out to 0 is a contract failure, so the test fails.
+// Spec: 14.22.3, 7.7, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.size
+// expect test fail
+
+use std.window
+
+test "a side of 0 is refused" uses Window with Window = fake {
+    const win = try window.open("Viewer", 400, 300)
+    const narrower = win.size().width - 400
+    win.set_size(narrower, 300)
+}

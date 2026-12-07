@@ -1,0 +1,24 @@
+schema = 1
+item = "tuple"
+category = "declare"
+about = "The pattern {pattern}, bound with {bind}, takes (404, \"Not Found\", [1, 2]) apart into {show}."
+spec = "1.12, 2.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const response = (404, "Not Found", [1, 2])
+    {bind} {pattern} = response
+    print({show})
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "bind", "pattern", "show", "shown"]
+rows = [
+  ["all-names",          "const", "(code, text, tags)",                 "code, text, tags",          "404 Not Found [1, 2]"],
+  ["let-names",          "let",   "(code, text, tags)",                 "code, text, tags",          "404 Not Found [1, 2]"],
+  ["skip-one",           "const", "(code, _, tags)",                    "code, tags",                "404 [1, 2]"],
+  ["list-inside",        "const", "(code, text, [low, high])",          "code, text, low, high",     "404 Not Found 1 2"],
+  ["list-default",       "const", "(code, _, [_, _, third = 0])",       "code, third",               "404 0"],
+  ["list-rest",          "const", "(_, text, [...rest])",               "text, rest",                "Not Found [1, 2]"],
+]

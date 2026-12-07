@@ -1,0 +1,20 @@
+// Item: std.random.bytes
+// Category: recipes
+// About: A web server makes a session id from 32 random bytes, written as base64 for a cookie.
+// Spec: 14.15, 14.20
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.base64.encode
+// expect output: 43
+
+use std.base64
+use std.random
+
+fn session_id() -> String uses Random {
+    base64.encode(random.bytes(32), url: true, pad: false)
+}
+
+fn main() {
+    print(session_id().len())
+}

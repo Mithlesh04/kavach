@@ -1,0 +1,19 @@
+// Item: list.max_by
+// Category: recipes
+// About: The product with the most units sold.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record
+// expect output: top seller: coffee
+
+type Sale {
+    product: String
+    units: Int
+}
+
+fn main() {
+    const sales = [Sale(product: "tea", units: 40), Sale(product: "coffee", units: 55), Sale(product: "juice", units: 12)]
+    print(`top seller: {sales.max_by(.units)?.product ?? "none"}`)
+}

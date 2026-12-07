@@ -1,0 +1,25 @@
+// Item: kavach-cli.run
+// Category: fails
+// About: A replayed program that ends before it asked for every answer is an error with exit code 1.
+// Spec: 10.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.now_ms
+// Command: kavach run --replay run.journal
+// File: kavach.toml
+//     [package]
+//     name = "dice"
+//     version = "0.1.0"
+// File: run.journal
+//     {"journal":"run","version":1}
+//     {"call":"time.now_ms()","ok":1764921600123}
+//     {"call":"time.now_ms()","ok":1764921600500}
+// expect output: 1764921600123
+// expect exit: 1
+
+use std.time
+
+fn main() {
+    print(time.now_ms())
+}

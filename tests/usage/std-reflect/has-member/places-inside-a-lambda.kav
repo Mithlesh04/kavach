@@ -1,0 +1,14 @@
+// Item: std.reflect.has_member
+// Category: places
+// About: has_member works inside a lambda, asked of each item the lambda gets.
+// Spec: 14.32, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [true, true]
+
+fn main() {
+    const words = ["tea", "chai"]
+    print(words.map(w => w.has_member("upper")))
+}

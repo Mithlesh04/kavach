@@ -1,0 +1,29 @@
+// Item: std.crypto.aes_key
+// Category: recipes
+// About: Each customer gets their own key, so data sealed for one can't be opened with another's.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.encrypt, std.crypto.decrypt, dict
+// expect output: asha: invoice 7
+// expect output: ben: tampered
+
+use std.crypto
+
+fn open(key: Bytes, sealed: Bytes) -> String {
+    const data = crypto.decrypt(key, sealed) catch e => match e {
+        CryptoError.Tampered => return "tampered",
+        CryptoError.BadKey(_) => return "bad key",
+    }
+    data.text() ?? ""
+}
+
+fn main() ! CryptoError {
+    const keys = {"asha": crypto.aes_key(), "ben": crypto.aes_key()}
+    const asha_key = keys.get("asha") ?? Bytes([])
+    const ben_key = keys.get("ben") ?? Bytes([])
+    const sealed = try crypto.encrypt(asha_key, "invoice 7".bytes())
+    print(`asha: {open(asha_key, sealed)}`)
+    print(`ben: {open(ben_key, sealed)}`)
+}

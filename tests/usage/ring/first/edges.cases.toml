@@ -1,0 +1,24 @@
+schema = 1
+item = "ring.first"
+category = "edges"
+about = "first of a Ring<{type}, max: {max}> made from {items} is {shown}."
+spec = "2.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const recent = Ring<{type}, max: {max}>({items})
+    print(recent.first())
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "type", "max", "items", "shown"]
+rows = [
+  ["empty",           "Int",    "2", "[]",                  "none"],
+  ["one",             "Int",    "2", "[7]",                 "7"],
+  ["after-a-drop",    "Int",    "2", "[1, 2, 3]",           "2"],
+  ["size-0",          "Int",    "0", "[1]",                 "none"],
+  ["unicode-text",    "String", "2", '["नमस्ते", "chai"]',   "नमस्ते"],
+  ["largest-uint64",  "UInt64", "1", "[18446744073709551615]", "18446744073709551615"],
+  ["list-item",       "[Int]",  "2", "[[1, 2], [3]]",       "[1, 2]"],
+]

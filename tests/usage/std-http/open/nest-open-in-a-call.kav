@@ -1,0 +1,29 @@
+// Item: std.http.open
+// Category: nest
+// About: http.open's session is passed straight to a function that uses it.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.text, std.net.listen, std.http.Session.get
+// Needs: net
+// expect output: 200
+
+use std.http
+use std.net
+
+fn health(r: Request) -> Response {
+    http.text(200, "ok")
+}
+
+fn check(api: Session) -> Int ! HttpError uses Net {
+    const status = (try api.get("/health")).status
+    api.close()
+    status
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, health)
+    print(try check(try http.open(`http://{listener.address()}`)))
+}

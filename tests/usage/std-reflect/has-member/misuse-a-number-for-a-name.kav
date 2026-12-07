@@ -1,0 +1,14 @@
+// Item: std.reflect.has_member
+// Category: misuse
+// About: has_member takes the member's name as a text literal.
+// Spec: 14.32
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print("chai".has_member("len"))
+// expect compile error
+
+fn main() {
+    print("chai".has_member(3))     // error: type-mismatch
+}

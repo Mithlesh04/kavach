@@ -1,0 +1,17 @@
+// Item: std.crypto.ed25519_sign
+// Category: nest
+// About: The signature is made inside the call that verifies it.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_secret, std.crypto.ed25519_public, std.crypto.ed25519_verify
+// expect output: true
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.ed25519_secret()
+    const data = "ship order 7".bytes()
+    print(crypto.ed25519_verify(try crypto.ed25519_public(key), data, try crypto.ed25519_sign(key, data)))
+}

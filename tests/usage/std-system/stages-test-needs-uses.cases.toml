@@ -1,0 +1,48 @@
+schema = 1
+item = "{func}"
+category = "stages"
+about = "main has every capability, but a test block has none it isn't given: {func} needs {needs}, so calling it in a test without uses is refused by kavach check, and the machine is never read or changed."
+spec = "11.8, 14.25, 8.1, 13.6"
+since = "1.0.0"
+source = "ai"
+stages = "check"
+uses = "test"
+template = '''
+use std.system
+
+test "{func} in a test" {
+    {call}    // error: capability
+}
+'''
+expect_compile_error = true
+columns = ["func", "needs", "call"]
+rows = [
+  ["std.system.memory",         "System",                'const _memory = system.memory()'],
+  ["std.system.cpu",            "System",                'const _cpu = system.cpu()'],
+  ["std.system.gpus",           "System",                'const _gpus = system.gpus()'],
+  ["std.system.hostname",       "System",                'const _name = system.hostname()'],
+  ["std.system.uptime",         "System",                'const _up = system.uptime()'],
+  ["std.system.board",          "System",                'const _board = system.board()'],
+  ["std.system.bios",           "System",                'const _bios = system.bios()'],
+  ["std.system.model",          "System",                'const _model = system.model()'],
+  ["std.system.memory_modules", "System",                'const _modules = system.memory_modules()'],
+  ["std.system.disks",          "System",                'const _disks = system.disks()'],
+  ["std.system.volumes",        "System",                'const _volumes = system.volumes()'],
+  ["std.system.network",        "System",                'const _adapters = system.network()'],
+  ["std.system.displays",       "System",                'const _screens = system.displays()'],
+  ["std.system.battery",        "System",                'const _battery = system.battery()'],
+  ["std.system.sensors",        "System",                'const _sensors = system.sensors()'],
+  ["std.system.devices",        "System",                'const _devices = system.devices()'],
+  ["std.system.drivers",        "System",                'const _drivers = system.drivers()'],
+  ["std.system.user",           "System",                'const _me = system.user()'],
+  ["std.system.apps",           "System.critical.read",  'const _apps = system.apps()'],
+  ["std.system.ids",            "System.critical.read",  'const _ids = system.ids()'],
+  ["std.system.running",        "System.critical.read",  'const _running = system.running()'],
+  ["std.system.ports",          "System.critical.read",  'const _ports = system.ports()'],
+  ["std.system.users",          "System.critical.read",  'const _accounts = system.users()'],
+  ["std.system.terminate",      "System.critical.write", 'try system.terminate(4120)'],
+  ["std.system.free_port",      "System.critical.write", 'const _ended = try system.free_port(8080)'],
+  ["std.system.add_user",       "System.critical.write", 'try system.add_user("web-01", "not-a-real-password")'],
+  ["std.system.remove_user",    "System.critical.write", 'try system.remove_user("web-01")'],
+  ["std.system.lock",           "System.critical.write", 'try system.lock()'],
+]

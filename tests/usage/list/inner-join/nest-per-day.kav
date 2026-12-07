@@ -1,0 +1,25 @@
+// Item: list.inner_join
+// Category: nest
+// About: inner_join inside map's lambda names the buyers of each day's orders.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [["asha"], ["ravi"]]
+
+type User {
+    id: Int
+    name: String
+}
+
+type Order {
+    user_id: Int
+    total: Float
+}
+
+fn main() {
+    const users = [User(id: 1, name: "asha"), User(id: 2, name: "ravi")]
+    const days = [[Order(user_id: 1, total: 1.0)], [Order(user_id: 2, total: 2.0), Order(user_id: 3, total: 3.0)]]
+    print(days.map(d => d.inner_join(users, .user_id, .id, (o, u) => u.name)))
+}

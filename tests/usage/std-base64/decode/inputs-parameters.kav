@@ -1,0 +1,22 @@
+// Item: std.base64.decode
+// Category: inputs
+// About: decode takes the text and the alphabet from parameters.
+// Spec: 14.20
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.to_list
+// expect output: [251, 255, 191]
+// expect output: [251, 255, 191]
+
+use std.base64
+
+fn read(token: String, for_url: Bool) -> [UInt8] {
+    const data = base64.decode(token, url: for_url) catch _ => Bytes([])
+    data.to_list()
+}
+
+fn main() {
+    print(read("+/+/", false))
+    print(read("-_-_", true))
+}

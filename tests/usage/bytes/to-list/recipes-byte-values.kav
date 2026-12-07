@@ -1,0 +1,14 @@
+// Item: bytes.to_list
+// Category: recipes
+// About: Show the byte values of a text, separated by spaces.
+// Spec: 2.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.bytes, list.map, list.join
+// expect output: 72 105 33
+
+fn main() {
+    const data = "Hi!".bytes()
+    print(data.to_list().map(b => String(b)).join(" "))
+}

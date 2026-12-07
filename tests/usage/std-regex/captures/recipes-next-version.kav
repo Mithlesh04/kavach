@@ -1,0 +1,19 @@
+// Item: std.regex.Regex.captures
+// Category: recipes
+// About: Read the parts of a version tag and write the next minor version.
+// Spec: 14.8, 2.1, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: next minor: v2.11.0
+
+use std.regex
+
+fn main() ! Error {
+    const version = try regex.new("v(\d+)\.(\d+)\.(\d+)")
+    if let parts = version.captures("release v2.10.3 is out") {
+        const major = Int(parts[1] ?? "0") catch 0
+        const minor = Int(parts[2] ?? "0") catch 0
+        print(`next minor: v{major}.{minor + 1}.0`)
+    }
+}

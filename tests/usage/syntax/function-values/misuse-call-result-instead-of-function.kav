@@ -1,0 +1,22 @@
+// Item: function-values
+// Category: misuse
+// About: Where a function goes, a call's result is the wrong type; pass the function's name without calling it.
+// Spec: 3.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(twice(half, 20))
+// expect compile error
+
+fn half(n: Int) -> Int {
+    n / 2
+}
+
+fn twice(f: fn(Int) -> Int, n: Int) -> Int {
+    f(f(n))
+}
+
+fn main() {
+    print(twice(half(10), 20))      // error: type-mismatch
+}

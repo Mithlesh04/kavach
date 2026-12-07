@@ -1,0 +1,17 @@
+// Item: std.math.atan2
+// Category: basic
+// About: The point (0, 1), straight up, is at pi / 2 from the x axis.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    const x = 0.0
+    const y = 1.0
+    print(math.atan2(y, x).near(math.pi / 2.0))
+}

@@ -1,0 +1,27 @@
+schema = 1
+item = "std.math.isqrt"
+category = "edges"
+about = "isqrt({n}) is {shown}: the largest whole number whose square is at most {n}, worked out exactly."
+spec = "14.5"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn root(n: Int) {
+    print(math.isqrt(n))
+}
+
+fn main() {
+    root({n})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "n", "shown"]
+rows = [
+  ["two",                     "2",                     "1"],
+  ["one-below-a-square",      "99",                    "9"],
+  ["a-square",                "100",                   "10"],
+  ["square-past-53-bits",     "4611686014132420609",   "2147483647"],
+  ["one-below-that-square",   "4611686014132420608",   "2147483646"],
+]

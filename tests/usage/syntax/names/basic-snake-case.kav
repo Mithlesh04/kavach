@@ -1,0 +1,22 @@
+// Item: names
+// Category: basic
+// About: Values and functions are named in snake_case, types in PascalCase.
+// Spec: 1.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 450
+
+type LineItem {
+    unit_price: Int
+    quantity: Int
+}
+
+fn line_total(item: LineItem) -> Int {
+    item.unit_price * item.quantity
+}
+
+fn main() {
+    const first_item = LineItem(unit_price: 150, quantity: 3)
+    print(line_total(first_item))
+}

@@ -1,0 +1,16 @@
+// Item: decimal.min
+// Category: recipes
+// About: A refund is what was claimed, but never more than what was paid.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 49.99 20.00
+
+fn refund(paid: Decimal, claimed: Decimal) -> Decimal {
+    claimed.min(paid)
+}
+
+fn main() {
+    print(refund(49.99, 60.00), refund(49.99, 20.00))
+}

@@ -1,0 +1,29 @@
+// Item: require
+// Category: places
+// About: A method's require may read self, and a false one panics with the contract's text.
+// Spec: 7.1, 7.4, 2.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+// expect panic: contract failed: require n <= self.count
+
+type Stock {
+    count: Int
+
+    fn remove(self, n: Int) -> Stock
+        require n <= self.count
+    {
+        self with { count: self.count - n }
+    }
+}
+
+fn main() {
+    const pens = Stock(count: 5)
+    print(pens.remove(2).count)
+    let asked = 0
+    for _ in 0..3 {
+        asked += 3
+    }
+    print(pens.remove(asked).count)
+}

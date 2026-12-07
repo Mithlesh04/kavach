@@ -1,0 +1,28 @@
+schema = 1
+item = "task.wait"
+category = "edges"
+about = "wait gives back {name} from a task unchanged."
+spec = "9.1, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, try"
+template = """
+fn make() -> {type} {
+    {value}
+}
+
+fn main() ! Error {
+    const job = spawn make()
+    print(try job.wait())
+}
+"""
+expect_output = ["{shown}"]
+columns = ["name", "type", "value", "shown"]
+rows = [
+  ["none", "Int?", "none", "none"],
+  ["an-empty-list", "[Int]", "[]", "[]"],
+  ["empty-text", "String", "\"\"", ""],
+  ["zero", "Int", "0", "0"],
+  ["the-smallest-int", "Int", "-9223372036854775808", "-9223372036854775808"],
+  ["the-largest-int", "Int", "9223372036854775807", "9223372036854775807"],
+]

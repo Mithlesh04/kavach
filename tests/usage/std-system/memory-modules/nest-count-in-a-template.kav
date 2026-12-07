@@ -1,0 +1,16 @@
+// Item: std.system.memory_modules
+// Category: nest
+// About: A check on system.memory_modules() is worked out inside a text template.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len
+// Needs: machine
+// expect output: slots listed: true
+
+use std.system
+
+fn main() {
+    print(`slots listed: {system.memory_modules().len() >= 0}`)
+}

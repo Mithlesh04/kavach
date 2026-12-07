@@ -1,0 +1,20 @@
+// Item: std.term.blue
+// Category: recipes
+// About: A small logging function tags each line with a blue [info]; the tag prints as plain text when output is not a terminal.
+// Spec: 14.13, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [info] server started
+// expect output: [info] 3 routes loaded
+
+use std.term
+
+fn info(message: String) {
+    print(term.blue("[info]") + " " + message)
+}
+
+fn main() {
+    info("server started")
+    info("3 routes loaded")
+}

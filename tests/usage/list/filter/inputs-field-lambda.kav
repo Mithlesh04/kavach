@@ -1,0 +1,19 @@
+// Item: list.filter
+// Category: inputs
+// About: filter takes a `.field` lambda that reads a Bool field.
+// Spec: 2.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.map
+// expect output: [1, 3]
+
+type Order {
+    id: Int
+    paid: Bool
+}
+
+fn main() {
+    const orders = [Order(id: 1, paid: true), Order(id: 2, paid: false), Order(id: 3, paid: true)]
+    print(orders.filter(.paid).map(o => o.id))
+}

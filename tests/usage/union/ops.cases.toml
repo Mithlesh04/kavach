@@ -1,0 +1,24 @@
+schema = 1
+item = "union"
+category = "ops"
+about = "Union values compare by variant and fields: {left} {op} {right} is {result}."
+spec = "1.8, 2.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Shape = Circle(radius: Int) | Rect(width: Int, height: Int) | Dot
+
+fn main() {
+    print({left} {op} {right})
+}
+'''
+expect_output = ["{result}"]
+columns = ["name", "left", "op", "right", "result"]
+rows = [
+  ["same-variant-no-fields", "Shape.Dot",                  "==", "Shape.Dot",                  "true"],
+  ["same-variant-same-fields", "Shape.Circle(radius: 2)",  "==", "Shape.Circle(radius: 2)",    "true"],
+  ["same-variant-other-fields", "Shape.Circle(radius: 2)", "==", "Shape.Circle(radius: 3)",    "false"],
+  ["other-variant",          "Shape.Circle(radius: 2)",    "==", "Shape.Dot",                  "false"],
+  ["not-equal",              "Shape.Circle(radius: 2)",    "!=", "Shape.Rect(width: 2, height: 2)", "true"],
+  ["lists-of-variants",      "[Shape.Dot, Shape.Circle(radius: 1)]", "==", "[Shape.Dot, Shape.Circle(radius: 1)]", "true"],
+]

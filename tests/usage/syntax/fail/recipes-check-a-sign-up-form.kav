@@ -1,0 +1,30 @@
+// Item: fail
+// Category: recipes
+// About: Check sign-up forms and report why each bad one is refused.
+// Spec: 5.1, 5.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, for, string.contains, string.len
+// expect output: welcome asha
+// expect output: refused: NameTooShort(name: "al")
+// expect output: refused: BadEmail(email: "ravi.example.com")
+
+type SignUpError = NameTooShort(name: String) | BadEmail(email: String)
+
+fn check_sign_up(name: String, email: String) -> String ! SignUpError {
+    if name.len() < 3 {
+        fail SignUpError.NameTooShort(name: name)
+    }
+    if not email.contains("@") {
+        fail SignUpError.BadEmail(email: email)
+    }
+    `welcome {name}`
+}
+
+fn main() {
+    const forms = [("asha", "asha@example.com"), ("al", "al@example.com"), ("ravi", "ravi.example.com")]
+    for (name, email) in forms {
+        print(check_sign_up(name, email) catch e => `refused: {e}`)
+    }
+}

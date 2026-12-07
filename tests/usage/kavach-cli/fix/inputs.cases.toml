@@ -1,0 +1,30 @@
+schema = 1
+item = "kavach-cli.fix"
+category = "inputs"
+about = "{command} applies the safe fix to a project with one const the code changes, and ends with exit code 0."
+spec = "10.5, 12.7"
+since = "1.0.0"
+source = "ai"
+command = "{command}"
+template = '''
+fn main() {
+    const visitors = 1
+    visitors = 2
+    print(visitors)
+}
+'''
+expect_exit = 0
+columns = ["name", "command"]
+rows = [
+  ["project",  "kavach fix"],
+  ["folder",   "kavach fix src"],
+  ["file",     "kavach fix src/main.kav"],
+  ["kv-alias", "kv fix"],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "shop"
+version = "0.1.0"
+'''

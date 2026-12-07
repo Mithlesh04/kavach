@@ -1,0 +1,15 @@
+// Item: std.term.prompt_float
+// Category: basic
+// About: term.prompt_float prints its question; at the end of input it gives none, so the default is used.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Rate? 7.5
+
+use std.term
+
+fn main() {
+    const rate = term.prompt_float("Rate?") ?? 7.5
+    print(rate)
+}

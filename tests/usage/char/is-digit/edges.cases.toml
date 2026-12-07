@@ -1,0 +1,21 @@
+schema = 1
+item = "char.is_digit"
+category = "edges"
+about = "{says}"
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["nine",        "'9'.is_digit()",  "true",  "9 is a digit."],
+  ["superscript", "'²'.is_digit()",  "false", "A superscript two is not one of 0 to 9."],
+  ["full-width",  "'０'.is_digit()", "false", "A full-width zero is not one of 0 to 9."],
+  ["letter",      "'a'.is_digit()",  "false", "A letter is not a digit."],
+  ["space",       "' '.is_digit()",  "false", "A space is not a digit."],
+]

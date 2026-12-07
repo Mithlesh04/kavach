@@ -1,0 +1,17 @@
+// Item: std.regex.Regex.find_all
+// Category: misuse
+// About: find_all needs the text to search.
+// Spec: 14.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(number.find_all("1 2"))
+// expect compile error
+
+use std.regex
+
+fn main() ! Error {
+    const number = try regex.new("\d+")
+    print(number.find_all())               // error: arguments
+}

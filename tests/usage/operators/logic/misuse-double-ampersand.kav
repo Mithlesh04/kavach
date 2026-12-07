@@ -1,0 +1,18 @@
+// Item: operator.logic
+// Category: misuse
+// About: `&&` is not Kavach: logic is written in words.
+// Spec: 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     if ready and paid {
+// expect compile error
+
+fn main() {
+    const ready = true
+    const paid = true
+    if ready && paid {      // error: not-kavach
+        print("ship it")
+    }
+}

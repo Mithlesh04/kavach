@@ -1,0 +1,20 @@
+// Item: std.math.log2
+// Category: types
+// About: A generic function bound by Floating calls log2 on a Float and on a Float32.
+// Spec: 14.5, 2.9, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics, float.near
+// expect output: 3.0 true
+
+use std.math
+
+fn halvings<T: Floating>(value: T) -> T {
+    math.log2(value)
+}
+
+fn main() {
+    const quarter: Float32 = 0.25
+    print(halvings(8.0), halvings(quarter).near(-2.0))
+}

@@ -1,0 +1,16 @@
+// Item: main
+// Category: basic
+// About: The program starts at main, which calls a function declared after it.
+// Spec: 1.3, 1.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Welcome, Asha
+
+fn main() {
+    print(greeting("Asha"))
+}
+
+fn greeting(name: String) -> String {
+    `Welcome, {name}`
+}

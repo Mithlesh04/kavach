@@ -1,0 +1,24 @@
+schema = 1
+item = "kavach-toml.env"
+category = "mix"
+about = "With {sources}, the program sees {shown}: [env.vars] beats the .env file."
+spec = "10.13, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "env, reveal"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[env]\n{env_section}\n", ".env" = "{dot_env}", ".env.local" = "{dot_env_local}" }
+template = """
+fn main() {
+    print(reveal(env("SHOP_LOG_LEVEL") catch "unset"))
+}
+"""
+expect_output = ["{shown}"]
+columns = ["name", "sources", "env_section", "dot_env", "dot_env_local", "shown"]
+rows = [
+  ["file-only",            "only .env",                         "",                                                    "SHOP_LOG_LEVEL=debug\n", "",                   "debug" ],
+  ["vars-beat-file",       ".env and [env.vars]",               "vars = { SHOP_LOG_LEVEL = \"warn\" }",                   "SHOP_LOG_LEVEL=debug\n", "",                   "warn" ],
+  ["vars-only",            "only [env.vars]",                   "vars = { SHOP_LOG_LEVEL = \"warn\" }",                   "",                  "",                   "warn" ],
+  ["vars-beat-named-file", "[env] file and [env.vars]",         "file = \".env.local\"\nvars = { SHOP_LOG_LEVEL = \"warn\" }", "SHOP_LOG_LEVEL=debug\n", "SHOP_LOG_LEVEL=error\n", "warn" ],
+  ["named-file-only",      "[env] file and no [env.vars]",      "file = \".env.local\"",                               "SHOP_LOG_LEVEL=debug\n", "SHOP_LOG_LEVEL=error\n", "error" ],
+  ["neither",              "no file value and no [env.vars]",   "",                                                    "PORT=80\n",         "",                   "unset" ],
+]

@@ -1,0 +1,20 @@
+// Item: std.json.describe
+// Category: nest
+// About: The parameters of the description are counted inside a template.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len
+// expect output: 2 parameters
+
+use std.json
+
+/// The area of a rectangle.
+fn area(width: Int, height: Int) -> Int {
+    width * height
+}
+
+fn main() {
+    print(`{json.describe(area).params.len()} parameters`)
+}

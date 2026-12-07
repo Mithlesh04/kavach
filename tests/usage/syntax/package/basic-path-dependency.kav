@@ -1,0 +1,32 @@
+// Item: package
+// Category: basic
+// About: A dependency named by path in [dependencies] is a library whose src/lib.kav is the module of its name.
+// Spec: 10.12, 10.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub(out)
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [dependencies]
+//     greeting = { path = "greeting" }
+// File: greeting/kavach.toml
+//     [package]
+//     name = "greeting"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: greeting/src/lib.kav
+//     pub(out) fn hello(name: String) -> String {
+//         `hello, {name}`
+//     }
+// expect output: hello, Ravi
+
+use greeting
+
+fn main() {
+    print(greeting.hello("Ravi"))
+}

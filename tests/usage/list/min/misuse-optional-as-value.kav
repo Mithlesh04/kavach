@@ -1,0 +1,18 @@
+// Item: list.min
+// Category: misuse
+// About: min gives an optional, so it can't be kept as a plain Int without `??`.
+// Spec: 14.2, 2.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const scores = [72, 35, 90]
+//     const lowest: Int = scores.min() ?? 0
+//     print(lowest)
+// expect compile error
+
+fn main() {
+    const scores = [72, 35, 90]
+    const lowest: Int = scores.min()        // error: type-mismatch
+    print(lowest)
+}

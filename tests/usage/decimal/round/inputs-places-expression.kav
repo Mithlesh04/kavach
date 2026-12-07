@@ -1,0 +1,14 @@
+// Item: decimal.round
+// Category: inputs
+// About: The number of places is given as an expression.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0.07
+
+fn main() {
+    const rate: Decimal = 0.0745
+    const shown = 3
+    print(rate.round(shown - 1))
+}

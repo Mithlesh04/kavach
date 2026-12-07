@@ -1,0 +1,15 @@
+// Item: std.base64.encode
+// Category: places
+// About: encode runs inside a map's lambda.
+// Spec: 14.20, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, string.bytes
+// expect output: ["Zg==", "Zm8="]
+
+use std.base64
+
+fn main() {
+    print(["f", "fo"].map(word => base64.encode(word.bytes())))
+}

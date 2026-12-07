@@ -1,0 +1,49 @@
+schema = 1
+item = "spawn"
+category = "stages"
+about = "{load.tasks} {kind.name} tasks each sum {load.n} squares, and the program prints the same in run and build at every core count."
+spec = "9.1, 9.7, 9.8, 4.9"
+since = "1.0.0"
+source = "ai"
+uses = "task.wait, for, list.push, catch"
+strength = "full"
+check = ["same-every-core-count", "same-every-repeat", "ends-in-time"]
+template = '''
+fn squares(n: Int) -> Int {
+    let total = 0
+    for i in 1..=n {
+        total += i * i
+    }
+    total
+}
+
+fn main() {
+    let jobs: [Task<Int>] = []
+    for _ in 0..{load.tasks} {
+        jobs.push(spawn{kind.word} squares({load.n}))
+    }
+    let sum = 0
+    for job in jobs {
+        const part = job.wait() catch 0
+        sum += part
+    }
+    print(sum)
+}
+'''
+expect_output = ["{load.total}"]
+
+[axes]
+kind = [
+  { name = "plain", word = "" },
+  { name = "thread", word = " thread" },
+  { name = "cores", word = " cores" },
+]
+load = [
+  { name = "one-empty", tasks = "1", n = "0", total = "0" },
+  { name = "one-thousand", tasks = "1", n = "1000", total = "333833500" },
+  { name = "four-million", tasks = "4", n = "1_000_000", total = "1333335333334000000" },
+]
+
+[run]
+cores = [1, 2, "all"]
+repeat = 5

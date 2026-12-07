@@ -1,0 +1,16 @@
+// Item: std.time.Date.weekday
+// Category: chain
+// About: A week of dates is mapped to their weekdays, in order.
+// Spec: 14.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, std.time.Date.add_days
+// expect output: [Wednesday, Thursday, Friday, Saturday, Sunday, Monday, Tuesday]
+
+use std.time
+
+fn main() {
+    const start = time.Date(year: 2026, month: 11, day: 4)
+    print((0..7).map(i => start.add_days(i).weekday()))
+}

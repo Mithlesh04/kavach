@@ -1,0 +1,25 @@
+schema = 1
+item = "std.time.Date.add_months"
+category = "edges"
+about = "add_months({months}) from {from} gives {to}: {name}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.time
+
+fn main() {
+    const from = time.Date(year: {year}, month: {month}, day: {day})
+    print(from.add_months({months}).iso())
+}
+"""
+expect_output = ["{to}"]
+columns = ["name", "year", "month", "day", "months", "from", "to"]
+rows = [
+  ["zero-months-is-the-same-date", "2026", "11", "4", "0", "2026-11-04", "2026-11-04"],
+  ["into-a-shorter-month", "2026", "3", "31", "1", "2026-03-31", "2026-04-30"],
+  ["into-a-new-year", "2026", "12", "15", "1", "2026-12-15", "2027-01-15"],
+  ["back-into-the-old-year", "2026", "1", "15", "-1", "2026-01-15", "2025-12-15"],
+  ["a-leap-day-plus-a-year", "2024", "2", "29", "12", "2024-02-29", "2025-02-28"],
+  ["two-years-back", "2026", "5", "31", "-24", "2026-05-31", "2024-05-31"],
+]

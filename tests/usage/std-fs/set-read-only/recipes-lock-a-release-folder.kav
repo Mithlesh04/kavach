@@ -1,0 +1,35 @@
+// Item: std.fs.set_read_only
+// Category: recipes
+// About: Every file of a finished release is made read-only, so nobody changes it by mistake, and unlocked again to clean up.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.list, std.fs.info, for
+// Needs: files
+// expect output: 2 of 2 files locked
+
+use std.fs
+
+fn lock_all(dir: String, locked: Bool) ! FsError uses Fs {
+    for name in try fs.list(dir) {
+        try fs.set_read_only(`{dir}/{name}`, locked)
+    }
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-set-read-only-recipes"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/app.bin`, "program")
+    try fs.write_text(`{dir}/notes.txt`, "v1.0")
+    try lock_all(dir, true)
+    let locked = 0
+    for name in try fs.list(dir) {
+        if (try fs.info(`{dir}/{name}`)).read_only {
+            locked += 1
+        }
+    }
+    print(`{locked} of 2 files locked`)
+    try lock_all(dir, false)
+    try fs.remove_all(dir)
+}

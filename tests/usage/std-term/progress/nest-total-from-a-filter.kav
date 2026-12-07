@@ -1,0 +1,18 @@
+// Item: std.term.progress
+// Category: nest
+// About: The total of term.progress can be worked out by calls inside the call.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.len, std.term.Progress.done
+// expect output: 2 orders to ship
+
+use std.term
+
+fn main() {
+    const orders = [12, 0, 7]
+    const bar = term.progress(orders.filter(o => o > 0).len())
+    bar.done()
+    print("2 orders to ship")
+}

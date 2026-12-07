@@ -1,0 +1,18 @@
+// Item: text-builder.clear
+// Category: misuse
+// About: A String never changes, so it has no clear; a builder does.
+// Spec: 2.18, 2.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     let note = TextBuilder("draft")
+//     note.clear()
+//     print(note.to_string())
+// expect compile error
+
+fn main() {
+    let note = "draft"
+    note.clear()                    // error: no-method
+    print(note)
+}

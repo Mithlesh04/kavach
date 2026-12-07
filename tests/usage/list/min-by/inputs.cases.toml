@@ -1,0 +1,31 @@
+schema = 1
+item = "list.min_by"
+category = "inputs"
+about = "min_by given {what} picks the {shown} sale."
+spec = "14.2, 3.3, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Sale {{
+    region: String
+    month: Int
+    amount: Float
+}}
+
+fn main() {{
+    const sales = [
+        Sale(region: "north", month: 7, amount: 120.0),
+        Sale(region: "south", month: 1, amount: 80.0),
+        Sale(region: "east", month: 1, amount: 90.0),
+    ]
+    print(sales.min_by({key})?.region ?? "none")
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "key", "shown"]
+rows = [
+  ["field-lambda",  "a `.field` lambda on a Float",       ".amount",                     "south"],
+  ["int-tie",       "an Int key with a tie",              "s => s.month",                "south"],
+  ["tuple-key",     "a tuple key",                        "s => (s.month, -s.amount)",   "east"],
+  ["text-key",      "a text key",                         "s => s.region",               "east"],
+]

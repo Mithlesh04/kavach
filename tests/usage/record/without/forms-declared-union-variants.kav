@@ -1,0 +1,25 @@
+// Item: without
+// Category: forms
+// About: A match on DbError without NotFound covers only the variants it keeps.
+// Spec: 2.24, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect output: conflict on a7
+// expect output: Down
+
+type DbError = NotFound(key: String) | Conflict(key: String) | Down(reason: String)
+
+fn describe(e: DbError without NotFound) -> String {
+    match e {
+        DbError.Conflict(key) => `conflict on {key}`,
+        DbError.Down(reason) => `down: {reason}`,
+    }
+}
+
+fn main() {
+    print(describe(DbError.Conflict(key: "a7")))
+    const down: DbError without NotFound = DbError.Down(reason: "disk")
+    print(down.name())
+}

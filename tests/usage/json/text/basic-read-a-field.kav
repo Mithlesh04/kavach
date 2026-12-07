@@ -1,0 +1,13 @@
+// Item: json.text
+// Category: basic
+// About: text() gives the text a Json Text holds, as a String?.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Asha
+
+fn main() {
+    const doc: Json = {"name": "Asha"}
+    print(doc["name"].text() ?? "guest")
+}

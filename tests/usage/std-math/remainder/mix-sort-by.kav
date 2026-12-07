@@ -1,0 +1,16 @@
+// Item: std.math.remainder
+// Category: mix
+// About: remainder in the key of sort_by orders headings by how far each is from north.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sort_by, std.math.abs
+// expect output: [350.0, 20.0, 185.0]
+
+use std.math
+
+fn main() {
+    const headings = [185.0, 20.0, 350.0]
+    print(headings.sort_by(h => math.abs(math.remainder(h, 360.0))))
+}

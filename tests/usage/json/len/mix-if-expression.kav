@@ -1,0 +1,15 @@
+// Item: json.len
+// Category: mix
+// About: len() of a Json list of errors decides what an if expression gives.
+// Spec: 2.12, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if, operator.compare
+// expect output: 2 errors
+
+fn main() {
+    const reply: Json = {"errors": ["name is empty", "age is negative"]}
+    const count = reply["errors"].len()
+    print(if count == 0 { "ok" } else { `{count} errors` })
+}

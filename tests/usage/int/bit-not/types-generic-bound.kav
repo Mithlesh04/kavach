@@ -1,0 +1,18 @@
+// Item: int.bit_not
+// Category: types
+// About: In a function on any T: BitNot, ~ flips the bits of each type's own width.
+// Spec: 2.16, 2.9, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 65535 -1
+
+fn flip<T: BitNot>(value: T) -> T {
+    ~value
+}
+
+fn main() {
+    const no_flags: UInt16 = 0
+    const zero: Int8 = 0
+    print(flip(no_flags), flip(zero))
+}

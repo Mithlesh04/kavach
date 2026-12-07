@@ -1,0 +1,24 @@
+// Item: stream.flat_map
+// Category: misuse
+// About: A stream read inside a loop that comes round again is read twice, so it is refused.
+// Spec: 2.22, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// Fix:
+//     const kept = s.to_list()
+//     for round in 0..2 {
+//         print(round, kept.flat_map(n => [n, n]).count(n => n > 1))
+//     }
+// expect compile error
+
+fn report(s: Stream<Int>) {
+    for round in 0..2 {
+        print(round, s.flat_map(n => [n, n]).count(n => n > 1))      // error: check
+    }
+}
+
+fn main() {
+    report([1, 2])
+}

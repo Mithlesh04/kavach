@@ -1,0 +1,16 @@
+// Item: json.text
+// Category: chain
+// About: ?. calls a text method on what text() gives.
+// Spec: 2.12, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper, operator.optional-chain
+// expect output: PUNE
+// expect output: none
+
+fn main() {
+    const doc: Json = {"user": {"city": "Pune"}}
+    print(doc["user"]["city"].text()?.upper())
+    print(doc["user"]["zip"].text()?.upper())
+}

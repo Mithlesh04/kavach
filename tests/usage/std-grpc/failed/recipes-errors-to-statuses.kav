@@ -1,0 +1,48 @@
+// Item: std.grpc.failed
+// Category: recipes
+// About: An account handler turns each of its own errors into a gRPC status with grpc.failed, checked by calling it directly.
+// Spec: 14.14, 5.1, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.read, std.grpc.encode, std.grpc.reply, match, fail
+// expect output: Failed(code: 9, message: "locked until Monday")
+// expect output: Failed(code: 5, message: "no account 7")
+
+use std.grpc
+
+type Ask {
+    id: Int
+}
+
+type Balance {
+    rupees: Int
+}
+
+type AccountError = Missing(id: Int) | Locked(until: String)
+
+fn balance(id: Int) -> Int ! AccountError {
+    match id {
+        1 => 500,
+        2 => fail AccountError.Locked(until: "Monday"),
+        _ => fail AccountError.Missing(id: id),
+    }
+}
+
+fn get_balance(call: GrpcCall) -> GrpcReply {
+    const ask = grpc.read<Ask>(call) catch _ => return grpc.failed(3, "not an account")
+    match balance(ask.id) {
+        ok(rupees) => grpc.reply(Balance(rupees: rupees)),
+        err(e) => match e {
+            AccountError.Missing(id) => grpc.failed(5, `no account {id}`),
+            AccountError.Locked(until) => grpc.failed(9, `locked until {until}`),
+        },
+    }
+}
+
+fn main() {
+    for id in [2, 7] {
+        const message = grpc.encode(Ask(id: id))
+        print(get_balance(GrpcCall(method: "/bank.Accounts/Balance", message: message, messages: [message])))
+    }
+}

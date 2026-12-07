@@ -1,0 +1,24 @@
+// Item: literal
+// Category: misuse
+// About: A literal whose value checker fails is refused when compiling.
+// Spec: 10.15, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, catch
+// Fix:
+//     fn main() {
+//         print(kib"64")
+//     }
+// expect compile error
+
+literal kib: Int check read_kib
+
+fn read_kib(text: String) -> Int ! [LiteralProblem] {
+    const n = Int(text) catch _ => fail [LiteralProblem(at: 0, length: text.len(), message: "a size in KiB is a whole number")]
+    n * 1024
+}
+
+fn main() {
+    print(kib"lots")                    // error: literal
+}

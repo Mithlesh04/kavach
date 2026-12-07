@@ -1,0 +1,16 @@
+// Item: float.abs
+// Category: inputs
+// About: abs is called on the result of a function call.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2.25
+
+fn change(before: Float, after: Float) -> Float {
+    after - before
+}
+
+fn main() {
+    print(change(3.5, 1.25).abs())
+}

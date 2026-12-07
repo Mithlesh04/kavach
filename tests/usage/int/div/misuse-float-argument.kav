@@ -1,0 +1,16 @@
+// Item: int.div
+// Category: misuse
+// About: div of an Int takes an Int; a Float argument is refused.
+// Spec: 2.16, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(Float(items).div(rate))
+// expect compile error
+
+fn main() {
+    const items = 17
+    const rate = 2.5
+    print(items.div(rate))       // error: type-mismatch
+}

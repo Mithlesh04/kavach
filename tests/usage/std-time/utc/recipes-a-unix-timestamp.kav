@@ -1,0 +1,16 @@
+// Item: std.time.utc
+// Category: recipes
+// About: A Unix timestamp in seconds, as many APIs send it, is shown as a date and time in UTC.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.DateTime.format
+// expect output: 2026-11-04 09:05 UTC
+
+use std.time
+
+fn main() {
+    const created = 1_793_783_130
+    print(time.utc(created * 1_000).format("YYYY-MM-DD HH:mm 'UTC'"))
+}

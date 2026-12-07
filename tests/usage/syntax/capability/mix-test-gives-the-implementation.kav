@@ -1,0 +1,34 @@
+// Item: capability
+// Category: mix
+// About: A test block provides its own implementation of a capability with `with`, and a function that uses the capability calls it.
+// Spec: 8.2, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// expect test pass
+
+type Quote {
+    price: Int
+}
+
+type PriceError = Unknown | Denied(reason: String)
+
+capability Prices {
+    fn quote(item: String) -> Quote ! PriceError
+}
+
+type FixedPrices: Prices {
+    fn quote(self, item: String) -> Quote ! PriceError {
+        Quote(price: 20)
+    }
+}
+
+fn price_of(item: String) -> Int ! PriceError uses Prices {
+    const q = try Prices.quote(item)
+    q.price
+}
+
+test "the price comes from the test's implementation" with Prices = FixedPrices() {
+    assert (try price_of("tea")) == 20
+}

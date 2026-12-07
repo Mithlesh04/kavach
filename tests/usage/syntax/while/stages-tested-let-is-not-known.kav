@@ -1,0 +1,18 @@
+// Item: while
+// Category: stages
+// About: A let a while tests and changes is no longer a known value after the loop, so a division by it is not refused while compiling and panics while running when the loop never ran.
+// Spec: 4.5, 1.8, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: let, list.len, operator.arithmetic
+// expect panic: division by zero
+
+fn main() {
+    const orders: [Int] = []
+    let packed = 0
+    while packed < orders.len() {
+        packed += 1
+    }
+    print(`{100 / packed}% of the work per order`)
+}

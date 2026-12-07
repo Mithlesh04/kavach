@@ -1,0 +1,16 @@
+// Item: std.crypto.sha384
+// Category: stages
+// About: The digest is a Bytes<len: 48>, so an index written as 48 is past its end and refused while compiling.
+// Spec: 14.19, 2.13, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(crypto.sha384("abc".bytes())[47])
+// expect compile error
+
+use std.crypto
+
+fn main() {
+    print(crypto.sha384("abc".bytes())[48])     // error: always-fails
+}

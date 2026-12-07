@@ -1,0 +1,31 @@
+// Item: receiver.take
+// Category: recipes
+// About: A loop takes commands one at a time and handles each, stopping when the channel is closed.
+// Spec: 9.4, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, while, sender.put, sender.close
+// expect output: handling hello
+// expect output: handling ping
+// expect output: stopped
+
+fn next_command(inbox: Receiver<String>) -> String {
+    match inbox.take() {
+        Taken.Item(text) => text,
+        Taken.Closed => "stop",
+    }
+}
+
+fn main() {
+    const (send, inbox) = Channel<String>(capacity: 3)
+    send.put("hello")
+    send.put("ping")
+    send.close()
+    let command = next_command(inbox)
+    while command != "stop" {
+        print(`handling {command}`)
+        command = next_command(inbox)
+    }
+    print("stopped")
+}

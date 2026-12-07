@@ -1,0 +1,39 @@
+// Item: std.http.open
+// Category: recipes
+// About: One session fetches page after page of results until a page comes back empty.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.text, std.net.listen, std.http.Session.get, std.http.Session.close
+// Needs: net
+// expect output: tea,coffee,lassi in 2 pages
+
+use std.http
+use std.net
+
+fn items(r: Request) -> Response {
+    match r.path {
+        "/items/1" => http.text(200, "tea,coffee"),
+        "/items/2" => http.text(200, "lassi"),
+        _ => http.text(200, ""),
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, items)
+    const api = try http.open(`http://{listener.address()}`)
+    let found: [String] = []
+    let page = 1
+    while true {
+        const text = (try api.get(`/items/{page}`)).body.text() ?? ""
+        if text == "" {
+            break
+        }
+        found.push(text)
+        page += 1
+    }
+    api.close()
+    print(`{found.join(",")} in {found.len()} pages`)
+}

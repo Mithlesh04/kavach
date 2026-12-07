@@ -1,0 +1,18 @@
+// Item: partial.has
+// Category: basic
+// About: has says whether a field of a partial value was given.
+// Spec: 2.24
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+type User {
+    name: String
+    email: String
+}
+
+fn main() {
+    const changes: partial User = (email: "asha@new.in")
+    print(changes.has(email))
+}

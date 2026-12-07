@@ -1,0 +1,16 @@
+// Item: int.bit_and
+// Category: misuse
+// About: bit_and is for whole numbers and Bool; a Float has none.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const level = 12
+//     print(level.bit_and(10))
+// expect compile error
+
+fn main() {
+    const level = 12.0
+    print(level.bit_and(10.0))       // error: no-method
+}

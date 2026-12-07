@@ -1,0 +1,15 @@
+// Item: bigint.abs
+// Category: chain
+// About: The absolute value feeds min, which caps it.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bigint.min
+// expect output: 1000000
+
+fn main() {
+    const swing: BigInt = -123456789012345678901234567890
+    const cap: BigInt = 1000000
+    print(swing.abs().min(cap))
+}

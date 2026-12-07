@@ -1,0 +1,29 @@
+schema = 1
+item = "text-builder"
+category = "declare"
+about = "A TextBuilder made {make.name}, its type {annot}, takes text with push."
+spec = "2.18"
+since = "1.0.0"
+source = "ai"
+uses = "text-builder.push, text-builder.to_string"
+strength = "full"
+template = '''
+fn main() {
+    let b{annot.code} = {make.code}
+    b.push("!")
+    print(b.to_string())
+}
+'''
+expect_output = ["{make.out}"]
+
+[axes]
+annot = [
+  { name = "inferred", code = "" },
+  { name = "written",  code = ": TextBuilder" },
+]
+make = [
+  { name = "empty",     code = "TextBuilder()",              out = "!" },
+  { name = "from-text", code = 'TextBuilder("hi")',          out = "hi!" },
+  { name = "from-view", code = 'TextBuilder(" hi ".view().trim())', out = "hi!" },
+  { name = "capacity",  code = "TextBuilder.capacity(8)",    out = "!" },
+]

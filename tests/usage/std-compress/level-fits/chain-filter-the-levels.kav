@@ -1,0 +1,15 @@
+// Item: std.compress.level_fits
+// Category: chain
+// About: A range of numbers filtered by level_fits gives gzip's levels.
+// Spec: 14.21, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter
+// expect output: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+use std.compress
+
+fn main() {
+    print((-2..=12).filter(level => compress.level_fits(Format.Gzip, level)))
+}

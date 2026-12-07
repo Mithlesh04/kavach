@@ -1,0 +1,25 @@
+// Item: ptr.at
+// Category: edges
+// About: Ptr.at(0) is the null pointer: its address is 0, and its text is none, as Ptr.from_int(0)'s is.
+// Spec: 6.5, 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.address, optional
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "device"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 0
+// expect output: none
+
+fn main() {
+    unsafe {
+        const nothing: Ptr<UInt8> = Ptr.at(0)
+        print(nothing.address())
+        print(nothing.text())
+    }
+}

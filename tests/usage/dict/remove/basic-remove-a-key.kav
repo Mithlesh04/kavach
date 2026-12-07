@@ -1,0 +1,14 @@
+// Item: dict.remove
+// Category: basic
+// About: remove takes a key and its value out of a let dict; the other keys keep their order.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: {"tea": 2, "sugar": 1}
+
+fn main() {
+    let cart = {"tea": 2, "milk": 1, "sugar": 1}
+    cart.remove("milk")
+    print(cart)
+}

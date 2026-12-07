@@ -1,0 +1,24 @@
+schema = 1
+item = "generics"
+category = "forms"
+about = "A generic function written in this form: {form}."
+spec = "2.9"
+since = "1.0.0"
+source = "ai"
+template = """
+{decl}
+
+fn main() {
+    print({call})
+}
+"""
+expect_output = ["{out}"]
+columns = ["form", "decl", "call", "out"]
+rows = [
+  ["one-type-parameter", "fn wrap<T>(item: T) -> [T] {\n    [item]\n}", "wrap(5)", "[5]"],
+  ["type-written-at-the-call", "fn wrap<T>(item: T) -> [T] {\n    [item]\n}", "wrap<Int8>(5)", "[5]"],
+  ["two-type-parameters", "fn pair<A, B>(left: A, right: B) -> (A, B) {\n    (left, right)\n}", "pair(1, true)", "(1, true)"],
+  ["interface-bound", "fn bigger<T: Comparable>(a: T, b: T) -> T {\n    if a > b { a } else { b }\n}", "bigger(3, 9)", "9"],
+  ["number-bound", "fn twice<T: Number>(x: T) -> T {\n    x * 2\n}", "twice(Float32(1.5))", "3.0"],
+  ["number-parameter", "fn total<n: Int>(items: [Int]<len: n>) -> Int {\n    items.sum(x => x) + n\n}", "total<n: 3>([4, 5, 6])", "18"],
+]

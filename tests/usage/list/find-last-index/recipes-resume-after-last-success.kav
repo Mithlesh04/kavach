@@ -1,0 +1,15 @@
+// Item: list.find_last_index
+// Category: recipes
+// About: A build resumes after the last step that ended well.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.ends_with
+// expect output: resume from step 2
+
+fn main() {
+    const steps = ["fetch: ok", "build: ok", "test: failed", "deploy: skipped"]
+    const at = steps.find_last_index(s => s.ends_with(": ok")) ?? -1
+    print(`resume from step {at + 1}`)
+}

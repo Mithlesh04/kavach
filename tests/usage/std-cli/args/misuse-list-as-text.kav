@@ -1,0 +1,17 @@
+// Item: std.cli.args
+// Category: misuse
+// About: cli.args gives a list of text, so one argument is taken from it by index.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const file: String = cli.args()[0]
+// expect compile error
+
+use std.cli
+
+fn main() {
+    const file: String = cli.args()       // error: type-mismatch
+    print(file)
+}

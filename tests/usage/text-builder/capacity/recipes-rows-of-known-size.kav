@@ -1,0 +1,21 @@
+// Item: text-builder.capacity
+// Category: recipes
+// About: Make room up front for rows whose size is known, then build them.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: text-builder.push, text-builder.push_char, text-builder.to_string
+// expect output: row 1;row 2;row 3
+
+fn main() {
+    const rows = 3
+    let out = TextBuilder.capacity(rows * 8)
+    for n in 1..=rows {
+        out.push(`row {n}`)
+        if n < rows {
+            out.push_char(';')
+        }
+    }
+    print(out.to_string())
+}

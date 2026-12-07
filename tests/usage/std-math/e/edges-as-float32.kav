@@ -1,0 +1,15 @@
+// Item: std.math.e
+// Category: edges
+// About: e converted to a Float32 prints as the shortest text for single precision.
+// Spec: 14.5, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float32
+// expect output: 2.7182817
+
+use std.math
+
+fn main() {
+    print(Float32(math.e))
+}

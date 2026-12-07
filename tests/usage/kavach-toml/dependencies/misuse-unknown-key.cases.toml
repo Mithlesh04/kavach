@@ -1,0 +1,22 @@
+schema = 1
+item = "kavach-toml.dependencies"
+category = "misuse"
+about = "A dependency entry has no key {key}, so writing it is an error that names the keys an entry has."
+spec = "10.11, 10.12"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies.kit]\npath = \"libs/kit\"\n{key} = {value}  # error: check\n", "libs/kit/kavach.toml" = "[package]\nname = \"kit\"\nversion = \"0.1.0\"\n", "libs/kit/src/lib.kav" = "pub(out) fn ready() -> Bool {{\n    true\n}}\n" }
+fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies.kit]\npath = \"libs/kit\"\n" }
+template = """
+fn main() {
+    print("never runs")
+}
+"""
+expect_compile_error = true
+columns = ["key", "value"]
+rows = [
+  ["version",   "\"1.0\"" ],
+  ["folder",    "\"libs/kit\"" ],
+  ["caps",      "[\"Net\"]" ],
+  ["optional",  "true" ],
+]

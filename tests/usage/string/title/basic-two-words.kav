@@ -1,0 +1,12 @@
+// Item: string.title
+// Category: basic
+// About: title puts each word's first letter in upper case.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Masala Chai
+
+fn main() {
+    print("masala chai".title())
+}

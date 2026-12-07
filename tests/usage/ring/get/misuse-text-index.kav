@@ -1,0 +1,16 @@
+// Item: ring.get
+// Category: misuse
+// About: get takes an Int position, not text.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const recent = Ring<Int, max: 2>([4, 5])
+//     print(recent.get(0) ?? 0)
+// expect compile error
+
+fn main() {
+    const recent = Ring<Int, max: 2>([4, 5])
+    print(recent.get("0") ?? 0)     // error: type-mismatch
+}

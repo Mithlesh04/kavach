@@ -1,0 +1,19 @@
+// Item: module-constant
+// Category: forms
+// About: A module constant's value may come from a call of a function declared after it.
+// Spec: 1.13, 1.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [1, 4, 9, 16]
+
+const squares = make_squares(4)
+
+fn make_squares(count: Int) -> [Int] {
+    (1..=count).map(n => n * n)
+}
+
+fn main() {
+    print(squares)
+}

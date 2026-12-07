@@ -1,0 +1,15 @@
+// Item: std.input.buttons
+// Category: chain
+// About: The buttons are filtered to the four of the d-pad, then counted.
+// Spec: 14.26
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, string.starts_with, list.len
+// expect output: 4
+
+use std.input
+
+fn main() uses Input, Console {
+    print(input.buttons().filter(b => b.starts_with("DPad")).len())
+}

@@ -1,0 +1,24 @@
+// Item: kavach-cli.check
+// Category: inputs
+// About: kavach check in a project checks every module main uses, and finds the error in one of them.
+// Spec: 10.5, 10.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use
+// Command: kavach check
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/prices.kav
+//     pub fn with_tax(_amount: Int) -> Int {
+//         "no tax"                       // error: type-mismatch
+//     }
+// expect compile error
+
+use prices
+
+fn main() {
+    print(prices.with_tax(200))
+}

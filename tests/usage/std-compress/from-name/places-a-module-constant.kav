@@ -1,0 +1,16 @@
+// Item: std.compress.from_name
+// Category: places
+// About: A format read from a name may be a module constant, with a default when the name is unknown.
+// Spec: 14.21, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Gzip
+
+use std.compress
+
+const fallback = compress.from_name("compress") ?? Format.Gzip
+
+fn main() {
+    print(fallback)
+}

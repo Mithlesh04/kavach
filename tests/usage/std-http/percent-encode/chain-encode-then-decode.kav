@@ -1,0 +1,16 @@
+// Item: std.http.percent_encode
+// Category: chain
+// About: Text encoded with percent_encode and decoded with percent_decode comes back the same.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.percent_decode
+// expect output: true
+
+use std.http
+
+fn main() ! HttpError {
+    const name = "Asha & Ravi / 50% off ☕"
+    print((try http.percent_decode(http.percent_encode(name))) == name)
+}

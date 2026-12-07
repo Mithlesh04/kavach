@@ -1,0 +1,45 @@
+schema = 1
+item = "interface"
+category = "convert"
+about = "A list of interface values is turned into {name}."
+spec = "2.15, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+interface Describe {
+    fn describe(self) -> String
+}
+
+type User: Describe {
+    name: String
+
+    fn describe(self) -> String {
+        `User {{self.name}}`
+    }
+}
+
+type Rect: Describe {
+    w: Int
+    h: Int
+
+    fn describe(self) -> String {
+        `Rect {{self.w}}x{{self.h}}`
+    }
+}
+
+fn main() {
+    const all: [Describe] = [User(name: "Ravi"), Rect(w: 1, h: 1)]
+    print({code})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "code", "shown"]
+rows = [
+  ["a-list-of-text",  "all.map(d => d.describe())",                          "[\"User Ravi\", \"Rect 1x1\"]"],
+  ["a-dict-value",    "{\"r\": all[1]}.get(\"r\")?.describe() ?? \"-\"",     "Rect 1x1"],
+  ["an-optional",     "all.get(0)?.describe() ?? \"-\"",                     "User Ravi"],
+  ["a-tuple",         "(all[0], all.len())",                                 "(User(name: \"Ravi\"), 2)"],
+  ["printed-whole",   "all[0]",                                              "User(name: \"Ravi\")"],
+  ["a-list-printed",  "all",                                                 "[User(name: \"Ravi\"), Rect(w: 1, h: 1)]"],
+  ["back-with-is",    "all.map(d => if d is Rect { d.w * d.h } else { 0 })", "[0, 1]"],
+]

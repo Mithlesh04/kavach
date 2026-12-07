@@ -1,0 +1,29 @@
+schema = 1
+item = "ptr.write_volatile"
+category = "edges"
+about = "write_volatile of {value} into a {type} reads back as {value} ({name})."
+spec = "6.5, 6.4"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe"
+only = "native"
+files = { "kavach.toml" = "[package]\nname = \"device\"\nversion = \"0.1.0\"\nedition = \"2026\"\nunsafe = true\n" }
+template = """
+fn main() {
+    unsafe {
+        const cell: Ptr<{type}> = alloc(1)
+        cell.write_volatile({value})
+        print(cell.read(0))
+        free(cell)
+    }
+}
+"""
+expect_output = ["{value}"]
+columns = ["name", "type", "value"]
+rows = [
+  ["zero", "UInt32", "0"],
+  ["largest-uint8", "UInt8", "255"],
+  ["largest-uint64", "UInt64", "18446744073709551615"],
+  ["smallest-int", "Int", "-9223372036854775808"],
+  ["bool", "Bool", "true"],
+]

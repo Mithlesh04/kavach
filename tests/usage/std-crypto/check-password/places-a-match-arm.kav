@@ -1,0 +1,27 @@
+// Item: std.crypto.check_password
+// Category: places
+// About: crypto.check_password is called in one arm of a match over the ways to log in.
+// Spec: 14.19, 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, match, std.crypto.hash_password
+// expect output: true false false
+
+use std.crypto
+
+type Attempt = Password(text: String) | Locked
+
+fn allowed(attempt: Attempt, stored: String) -> Bool {
+    match attempt {
+        Attempt.Password(text) => crypto.check_password(text, stored),
+        Attempt.Locked => false,
+    }
+}
+
+fn main() {
+    const stored = crypto.hash_password("tiger")
+    const right = allowed(Attempt.Password(text: "tiger"), stored)
+    const wrong = allowed(Attempt.Password(text: "lion"), stored)
+    print(`{right} {wrong} {allowed(Attempt.Locked, stored)}`)
+}

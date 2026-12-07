@@ -1,0 +1,19 @@
+// Item: std.math.to_degrees
+// Category: nest
+// About: to_degrees inside a sum turns a heading in radians into a compass bearing.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn bearing(radians: Float) -> Float {
+    90.0 - math.to_degrees(radians)
+}
+
+fn main() {
+    print(bearing(math.pi / 2.0).near(0.0))
+}

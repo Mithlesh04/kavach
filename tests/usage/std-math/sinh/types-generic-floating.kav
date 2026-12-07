@@ -1,0 +1,21 @@
+// Item: std.math.sinh
+// Category: types
+// About: A generic function bound by Floating calls sinh on a Float and on a Float32, each in its own type.
+// Spec: 14.5, 2.9, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics, float.near
+// expect output: true true
+
+use std.math
+
+fn curve<T: Floating>(value: T) -> T {
+    math.sinh(value)
+}
+
+fn main() {
+    const one: Float32 = 1.0
+    const sinh_one: Float32 = 1.1752012
+    print(curve(1.0).near(1.1752011936438014), curve(one).near(sinh_one))
+}

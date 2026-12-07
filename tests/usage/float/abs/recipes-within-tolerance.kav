@@ -1,0 +1,16 @@
+// Item: float.abs
+// Category: recipes
+// About: A machined part passes when it is within a tolerance of its target size.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true false
+
+fn within(measured: Float, target: Float, tolerance: Float) -> Bool {
+    (measured - target).abs() <= tolerance
+}
+
+fn main() {
+    print(within(10.02, 10.0, 0.05), within(9.9, 10.0, 0.05))
+}

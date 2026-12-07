@@ -1,0 +1,27 @@
+schema = 1
+item = "decimal.round"
+category = "edges"
+about = "{value} rounded to {places} places, a half away from zero, is {shown}."
+spec = "14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn cut(amount: Decimal, places: Int) -> Decimal {
+    amount.round(places)
+}
+
+fn main() {
+    print(cut({value}, {places}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "value", "places", "shown"]
+rows = [
+  ["half-to-whole",          "0.5",       "0",  "1"],
+  ["negative-half-to-whole", "-0.5",      "0",  "-1"],
+  ["carries-to-next-digit",  "9.995",     "2",  "10.00"],
+  ["below-half-to-zero",     "0.004",     "2",  "0.00"],
+  ["to-whole",               "123.456",   "0",  "123"],
+  ["fewer-places-kept",      "1.000",     "5",  "1.000"],
+  ["past-38-digits",         "99999999999999999999999999999999999999.995", "2", "100000000000000000000000000000000000000.00"],
+]

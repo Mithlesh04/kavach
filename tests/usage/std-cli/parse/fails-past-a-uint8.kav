@@ -1,0 +1,25 @@
+// Item: std.cli.parse
+// Category: fails
+// About: A number too large for its field's type is refused with a CliError, never cut down to fit.
+// Spec: 14.6, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// args: --copies 300
+// expect output: refused
+// expect exit: 2
+
+use std.cli
+
+type Args {
+    copies: UInt8 = 1
+}
+
+fn main() {
+    const args = cli.parse<Args>() catch _ => {
+        print("refused")
+        cli.exit(2)
+        return
+    }
+    print(args.copies)
+}

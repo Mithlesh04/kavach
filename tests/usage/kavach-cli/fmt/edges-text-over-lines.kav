@@ -1,0 +1,25 @@
+// Item: kavach-cli.fmt
+// Category: edges
+// About: kavach fmt indents the line that opens a template over lines, but never changes the template's own lines.
+// Spec: 12.7, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string
+// Stages: fmt
+// Fix:
+//     fn main() {
+//         const note = `
+//       milk
+//     rice
+//       `
+//         print(note)
+//     }
+
+fn main() {
+  const note = `
+  milk
+rice
+  `
+  print(note)
+}

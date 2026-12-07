@@ -1,0 +1,47 @@
+// Item: limit
+// Category: mix
+// About: Limits are checked before approvals, so a call that breaks a limit is refused without asking anyone, and a small call needs neither.
+// Spec: 8.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: approve, agent, capability
+// expect output: paid 30
+// expect output: Denied(reason: "limit broken: amount <= 100")
+
+type PayError = Declined | Denied(reason: String)
+
+capability Wallet {
+    fn pay(amount: Int) -> Int ! PayError
+}
+
+type TestWallet: Wallet {
+    fn pay(self, amount: Int) -> Int ! PayError {
+        amount
+    }
+}
+
+agent Cashier {
+    can Wallet.pay
+
+    limit Wallet.pay {
+        amount <= 100
+    }
+
+    approve Wallet.pay when amount > 50 by "finance"
+
+    on pay(amount: Int) -> Int ! PayError {
+        try Wallet.pay(amount)
+    }
+}
+
+fn main() {
+    const cashier = Cashier.start(Wallet: TestWallet())
+    for amount in [30, 150] {
+        const paid = cashier.pay(amount) catch e => {
+            print(e)
+            continue
+        }
+        print(`paid {paid}`)
+    }
+}

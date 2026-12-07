@@ -1,0 +1,16 @@
+// Item: std.io.read_line
+// Category: edges
+// About: After the end of input, every later io.read_line gives none too.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: none
+// expect output: none
+
+use std.io
+
+fn main() {
+    print(io.read_line())
+    print(io.read_line())
+}

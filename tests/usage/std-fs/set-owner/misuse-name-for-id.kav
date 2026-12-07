@@ -1,0 +1,16 @@
+// Item: std.fs.set_owner
+// Category: misuse
+// About: Owners are Unix ids, numbers, never user names.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     try fs.set_owner("usage-fs-set-owner-misuse.txt", owner: 1000)
+// expect compile error
+
+use std.fs
+
+fn main() ! FsError {
+    try fs.set_owner("usage-fs-set-owner-misuse.txt", owner: "asha")      // error: type-mismatch
+}

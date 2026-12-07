@@ -1,0 +1,26 @@
+schema = 1
+item = "set"
+category = "convert"
+about = "`Set<Int, max: 2>(ids)` with catch makes {given} a limited set, or gives the fallback when it doesn't fit."
+spec = "2.2, 2.9"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn keep(ids: Set<Int>) {{
+    const fallback: Set<Int, max: 2> = Set.of()
+    const kept = Set<Int, max: 2>(ids) catch _ => fallback
+    print(`{{kept.len()}} {{kept.is_full()}}`)
+}}
+
+fn main() {{
+    keep({given})
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "given", "shown"]
+rows = [
+  ["fits",       "Set.of(1)",           "1 false"],
+  ["exact",      "Set.of(1, 2)",        "2 true"],
+  ["over",       "Set.of(1, 2, 3)",     "0 false"],
+  ["equal-once", "Set.of(1, 2, 1)",     "2 true"],
+]

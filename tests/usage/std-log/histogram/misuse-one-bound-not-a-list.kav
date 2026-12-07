@@ -1,0 +1,16 @@
+// Item: std.log.histogram
+// Category: misuse
+// About: bounds is a list of Floats, even when there is only one bound.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     log.histogram("payload_kb", 12.0, bounds: [64.0])
+// expect compile error
+
+use std.log
+
+fn main() {
+    log.histogram("payload_kb", 12.0, bounds: 64.0)     // error: type-mismatch
+}

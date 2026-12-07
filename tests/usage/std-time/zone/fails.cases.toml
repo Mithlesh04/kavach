@@ -1,0 +1,25 @@
+schema = 1
+item = "std.time.zone"
+category = "fails"
+about = "time.zone fails with UnknownZone for {zone}: {name}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.time
+
+fn main() {
+    const z = time.zone("{zone}") catch e => {
+        print(`{{e}}`)
+        return
+    }
+    print(z.iso(0))
+}
+"""
+expect_output = ["UnknownZone(name: \"{zone}\")"]
+columns = ["name", "zone"]
+rows = [
+  ["a-name-the-database-lacks", "Atlantis/Capital"],
+  ["a-city-without-its-region", "Kolkata"],
+  ["an-offset-of-60-minutes", "+05:60"],
+]

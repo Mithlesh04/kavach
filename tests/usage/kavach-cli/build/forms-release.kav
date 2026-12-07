@@ -1,0 +1,18 @@
+// Item: kavach-cli.build
+// Category: forms
+// About: kavach build --release makes an optimized build of the project.
+// Spec: 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 10.5)
+// Command: kavach build --release
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect exit: 0
+
+fn main() {
+    print("shop is open")
+}

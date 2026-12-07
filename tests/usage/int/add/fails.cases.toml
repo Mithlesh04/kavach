@@ -1,0 +1,25 @@
+schema = 1
+item = "int.add"
+category = "fails"
+about = "{left}.add({right}) doesn't fit in {type}, so it panics as + does."
+spec = "2.16, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn apply(left: {type}, right: {type}) -> {type} {
+    left.add(right)
+}
+
+fn main() {
+    print(apply({left}, {right}))
+}
+'''
+expect_panic = ""
+columns = ["case", "type", "left", "right"]
+rows = [
+  ["Int8",            "Int8",              "127",   "1"],
+  ["UInt8",           "UInt8",             "255",   "1"],
+  ["Int",             "Int",               "-9223372036854775808", "-1"],
+  ["UInt-bits-12",    "UInt<bits: 12>",    "4095",  "1"],
+  ["range",           "Int<range: 1..=6>", "6",     "1"],
+]

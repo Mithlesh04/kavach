@@ -1,0 +1,22 @@
+// Item: std.collections.zip
+// Category: mix
+// About: A for loop takes each pair apart in its pattern, and a running total adds the line prices.
+// Spec: 14.9, 4.4, 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, destructuring
+// expect output: 2 x 20
+// expect output: 1 x 35
+// expect output: 75
+
+use std.collections
+
+fn main() {
+    let total = 0
+    for (count, price) in collections.zip([2, 1], [20, 35]) {
+        print(`{count} x {price}`)
+        total += count * price
+    }
+    print(total)
+}

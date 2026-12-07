@@ -1,0 +1,17 @@
+// Item: std.term.bold
+// Category: misuse
+// About: term.bold takes text, so a whole number must be turned into text first.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print("Total: " + term.bold(`{total}`))
+// expect compile error
+
+use std.term
+
+fn main() {
+    const total = 42
+    print("Total: " + term.bold(total))       // error: type-mismatch
+}

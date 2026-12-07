@@ -1,0 +1,18 @@
+// Item: list.swap
+// Category: places
+// About: swap in a for loop reverses a list in place, one pair at a time.
+// Spec: 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: [5, 4, 3, 2, 1]
+
+fn main() {
+    let numbers = [1, 2, 3, 4, 5]
+    const n = numbers.len()
+    for i in 0..n / 2 {
+        numbers.swap(i, n - 1 - i)
+    }
+    print(numbers)
+}

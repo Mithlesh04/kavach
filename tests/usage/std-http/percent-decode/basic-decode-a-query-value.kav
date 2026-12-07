@@ -1,0 +1,14 @@
+// Item: std.http.percent_decode
+// Category: basic
+// About: http.percent_decode turns each %XX back into its byte.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: masala chai
+
+use std.http
+
+fn main() ! HttpError {
+    print(try http.percent_decode("masala%20chai"))
+}

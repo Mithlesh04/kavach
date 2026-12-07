@@ -1,0 +1,16 @@
+// Item: float.max
+// Category: recipes
+// About: A refund never takes a balance below zero.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0.0 14.5
+
+fn after_refund(balance: Float, refund: Float) -> Float {
+    (balance - refund).max(0.0)
+}
+
+fn main() {
+    print(after_refund(20.0, 25.5), after_refund(20.0, 5.5))
+}

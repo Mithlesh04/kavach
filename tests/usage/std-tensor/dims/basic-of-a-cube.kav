@@ -1,0 +1,14 @@
+// Item: std.tensor.Tensor.dims
+// Category: basic
+// About: dims counts a tensor's dimensions.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+
+use std.tensor
+
+fn main() {
+    print(tensor.zeros<Float>([2, 3, 4]).dims())
+}

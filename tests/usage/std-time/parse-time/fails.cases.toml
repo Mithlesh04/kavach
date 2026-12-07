@@ -1,0 +1,27 @@
+schema = 1
+item = "std.time.parse_time"
+category = "fails"
+about = "parse_time fails with Invalid for {text}: {name}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.time
+
+fn main() {
+    const t = time.parse_time("{text}") catch e => {
+        print(`{{e}}`)
+        return
+    }
+    print(t.iso())
+}
+"""
+expect_output = ["Invalid(text: \"{text}\")"]
+columns = ["name", "text"]
+rows = [
+  ["minute-60", "12:60"],
+  ["second-61", "12:00:61"],
+  ["a-dash-for-a-colon", "12-00"],
+  ["a-space-at-the-end", "12:00 "],
+  ["empty-text", ""],
+]

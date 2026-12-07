@@ -1,0 +1,14 @@
+// Item: float.min
+// Category: inputs
+// About: min takes an expression as its argument.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 7.5
+
+fn main() {
+    const price = 9.75
+    const budget = 10.0
+    print(price.min(budget - 2.5))
+}

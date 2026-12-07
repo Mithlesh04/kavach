@@ -1,0 +1,26 @@
+schema = 1
+item = "std.text.{func}"
+category = "forms"
+about = "text.{func} gives the same result with its text passed by position and by name, as s:."
+spec = "14.9, 3.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.text
+
+fn main() {
+    print(text.{func}({arg}){after})
+    print(text.{func}(s: {arg}){after})
+}
+'''
+expect_output = ["{out}", "{out}"]
+columns = ["func", "arg", "after", "out"]
+rows = [
+  ["find_int",   '"room 12"',    "",       "12"],
+  ["find_ints",  '"1 and 2"',    "",       "[1, 2]"],
+  ["find_float", '"pi 3.14"',    "",       "3.14"],
+  ["nfc",        '`e\u{301}`',   ".len()", "1"],
+  ["nfd",        '`\u{E9}`',     ".len()", "2"],
+  ["nfkc",       '`\u{FB01}`',   "",       "fi"],
+  ["nfkd",       '`\u{2460}`',   "",       "1"],
+]

@@ -1,0 +1,33 @@
+// Item: std.clipboard.write_image
+// Category: recipes
+// About: A square swatch of one colour is made and copied, to paste into a drawing program.
+// Spec: 14.17, 14.29, 7.1, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, require, for, list.push, std.image.new, std.clipboard.read_image
+// expect test pass
+
+use std.clipboard
+use std.image
+
+fn copy_swatch(side: Int, red: UInt8, green: UInt8, blue: UInt8) ! ClipboardError uses Clipboard
+    require side >= 1 and side <= 64
+{
+    let pixels: [UInt8] = []
+    for _ in 0..side * side {
+        pixels.push(red)
+        pixels.push(green)
+        pixels.push(blue)
+        pixels.push(255)
+    }
+    try clipboard.write_image(image.new(side, side, pixels))
+}
+
+test "a 3 by 3 swatch is copied" uses Clipboard {
+    try copy_swatch(3, 0, 128, 0)
+    const none_copied = image.new(1, 1, [0, 0, 0, 0])
+    const back = (try clipboard.read_image()) ?? none_copied
+    assert back.width == 3
+    assert back.pixel(2, 2) == (0, 128, 0, 255)
+}

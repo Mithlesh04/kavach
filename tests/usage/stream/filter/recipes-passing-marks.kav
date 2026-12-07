@@ -1,0 +1,18 @@
+// Item: stream.filter
+// Category: recipes
+// About: Keep the marks that pass, 40 or more.
+// Spec: 2.22, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: stream.to_list
+// Known-bug: not built (spec 2.22)
+// expect output: [72, 40]
+
+fn passed(marks: Stream<Int>) -> [Int] {
+    marks.filter(m => m >= 40).to_list()
+}
+
+fn main() {
+    print(passed([35, 72, 40, 18]))
+}

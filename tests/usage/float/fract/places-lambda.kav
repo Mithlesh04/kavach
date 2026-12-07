@@ -1,0 +1,14 @@
+// Item: float.fract
+// Category: places
+// About: fract is called inside a lambda given to map.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [0.25, 0.5]
+
+fn main() {
+    const times = [1.25, 2.5]
+    print(times.map(t => t.fract()))
+}

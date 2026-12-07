@@ -1,0 +1,20 @@
+// Item: list.filled
+// Category: recipes
+// About: A board of nine cells starts filled with dots, two moves are set, and it prints row by row.
+// Spec: 2.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.join, for
+// expect output: O..
+// expect output: .X.
+// expect output: ...
+
+fn main() {
+    let board = List<String, len: 9>.filled(".")
+    board[4] = "X"
+    board[0] = "O"
+    for row in 0..3 {
+        print(board[row * 3:row * 3 + 3].join(""))
+    }
+}

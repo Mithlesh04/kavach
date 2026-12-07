@@ -1,0 +1,23 @@
+// Item: embed
+// Category: basic
+// About: embed takes a file of the package into the program as Bytes, read when the program is compiled.
+// Spec: 10.16, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: assets/code.txt
+//     AB
+// expect output: 65
+// expect output: 66
+
+fn main() {
+    const code = embed("assets/code.txt")
+    print(code[0])
+    print(code[1])
+}

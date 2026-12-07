@@ -1,0 +1,16 @@
+// Item: std.fs.write_bytes
+// Category: misuse
+// About: write_bytes takes Bytes; text goes to write_text, or is turned into Bytes first.
+// Spec: 14.3, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     try fs.write_bytes("usage-fs-write-bytes-misuse.bin", "hello".bytes())
+// expect compile error
+
+use std.fs
+
+fn main() ! FsError {
+    try fs.write_bytes("usage-fs-write-bytes-misuse.bin", "hello")     // error: type-mismatch
+}

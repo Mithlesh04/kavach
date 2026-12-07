@@ -1,0 +1,26 @@
+schema = 1
+item = "float.fract"
+category = "edges"
+about = "fract of {value}, as {type}, is {shown}: the value less the whole number at or below it."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn above_floor(value: {type}) -> {type} {
+    value.fract()
+}
+
+fn main() {
+    print(above_floor({value}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "shown"]
+rows = [
+  ["negative-half",           "Float",    "-2.5",                "0.5"],
+  ["smallest",                "Float",    "5e-324",              "5e-324"],
+  ["negative-smallest",       "Float",    "-5e-324",             "1.0"],
+  ["last-half-before-2-52",   "Float",    "4503599627370495.5",  "0.5"],
+  ["Float32-negative-quarter", "Float32", "-0.25",               "0.75"],
+  ["Float32-last-half",       "Float32",  "8388607.5",           "0.5"],
+]

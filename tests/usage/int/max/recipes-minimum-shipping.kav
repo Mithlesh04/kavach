@@ -1,0 +1,16 @@
+// Item: int.max
+// Category: recipes
+// About: Shipping costs 5 per 100 grams, but never less than 40.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 40 100
+
+fn shipping(grams: Int) -> Int {
+    (grams / 100 * 5).max(40)
+}
+
+fn main() {
+    print(shipping(300), shipping(2000))
+}

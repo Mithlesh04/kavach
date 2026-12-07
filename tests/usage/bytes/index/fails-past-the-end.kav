@@ -1,0 +1,16 @@
+// Item: bytes.index
+// Category: fails
+// About: An index worked out past the end panics.
+// Spec: 2.13, 2.19, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic
+
+fn at(data: Bytes, i: Int) -> UInt8 {
+    data[i]
+}
+
+fn main() {
+    print(at(Bytes([1, 2]), 2))
+}

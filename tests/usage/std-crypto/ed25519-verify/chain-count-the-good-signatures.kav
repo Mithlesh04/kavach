@@ -1,0 +1,18 @@
+// Item: std.crypto.ed25519_verify
+// Category: chain
+// About: Messages are mapped through ed25519_verify, and the good ones counted.
+// Spec: 14.19, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_secret, std.crypto.ed25519_public, std.crypto.ed25519_sign, list.count
+// expect output: 1
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.ed25519_secret()
+    const public = try crypto.ed25519_public(key)
+    const signature = try crypto.ed25519_sign(key, "b".bytes())
+    print(["a", "b", "c"].count(m => crypto.ed25519_verify(public, m.bytes(), signature)))
+}

@@ -1,0 +1,20 @@
+// Item: list.filter
+// Category: recipes
+// About: filter keeps the products in stock, and their names are listed.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.map, list.join
+// expect output: available: tea, rusk
+
+type Product {
+    name: String
+    stock: Int
+}
+
+fn main() {
+    const products = [Product(name: "tea", stock: 4), Product(name: "jam", stock: 0), Product(name: "rusk", stock: 12)]
+    const available = products.filter(p => p.stock > 0).map(p => p.name)
+    print(`available: {available.join(", ")}`)
+}

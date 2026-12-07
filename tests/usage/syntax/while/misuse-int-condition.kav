@@ -1,0 +1,20 @@
+// Item: while
+// Category: misuse
+// About: A while condition must be a Bool: a count is not true or false.
+// Spec: 4.5, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     while remaining > 0 {
+//         remaining -= 1
+//     }
+// expect compile error
+
+fn main() {
+    let remaining = 3
+    while remaining {       // error: type-mismatch
+        remaining -= 1
+    }
+    print(remaining)
+}

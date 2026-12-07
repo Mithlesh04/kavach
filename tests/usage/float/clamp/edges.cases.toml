@@ -1,0 +1,28 @@
+schema = 1
+item = "float.clamp"
+category = "edges"
+about = "{value} limited to {low}..={high}, as {type}, is {shown}."
+spec = "14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn limit(value: {type}, low: {type}, high: {type}) -> {type} {
+    value.clamp(low, high)
+}
+
+fn main() {
+    print(limit({value}, {low}, {high}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "low", "high", "shown"]
+rows = [
+  ["at-low",                "Float",    "0.0",        "0.0",   "1.0",   "0.0"],
+  ["at-high",               "Float",    "1.0",        "0.0",   "1.0",   "1.0"],
+  ["low-equals-high",       "Float",    "3.5",        "2.5",   "2.5",   "2.5"],
+  ["infinity",              "Float",    "infinity",   "0.0",   "1.0",   "1.0"],
+  ["minus-infinity",        "Float",    "-infinity",  "0.0",   "1.0",   "0.0"],
+  ["infinite-bounds",       "Float",    "2.5",        "-infinity", "infinity", "2.5"],
+  ["Float32-below",         "Float32",  "-3.4028235e38", "-1.0", "1.0", "-1.0"],
+  ["Float32-inside",        "Float32",  "0.1",        "0.0",   "1.0",   "0.1"],
+]

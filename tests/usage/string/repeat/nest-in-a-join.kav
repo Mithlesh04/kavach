@@ -1,0 +1,12 @@
+// Item: string.repeat
+// Category: nest
+// About: repeat is used on both sides of a heading joined with +.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: === Menu ===
+
+fn main() {
+    print("=".repeat(3) + " Menu " + "=".repeat(3))
+}

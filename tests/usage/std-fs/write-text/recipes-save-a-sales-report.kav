@@ -1,0 +1,30 @@
+// Item: std.fs.write_text
+// Category: recipes
+// About: A program works out a short sales report and saves it as a text file.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.read_text, for
+// Needs: files
+// expect output: orders: 3
+// expect output: total: 245
+
+use std.fs
+
+fn report(sales: [Int]) -> String {
+    let total = 0
+    for amount in sales {
+        total += amount
+    }
+    `orders: {sales.len()}\ntotal: {total}`
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-write-text-recipes"
+    const path = `{dir}/report.txt`
+    try fs.create_dir(dir)
+    try fs.write_text(path, report([120, 80, 45]))
+    print(try fs.read_text(path))
+    try fs.remove_all(dir)
+}

@@ -1,0 +1,15 @@
+// Item: std.math.gamma
+// Category: basic
+// About: gamma(5.0) is 4!, 24.0.
+// Spec: 14.5, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 24.0
+
+use std.math
+
+fn main() {
+    const n = 5.0
+    print(math.gamma(n))
+}

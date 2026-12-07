@@ -1,0 +1,22 @@
+// Item: std.system.gpus
+// Category: misuse
+// About: Listing the GPUs needs System, so a public function must list it in its uses clause.
+// Spec: 14.25, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn gpu_count() -> Int uses System {
+//         system.gpus().len()
+//     }
+// expect compile error
+
+use std.system
+
+pub fn gpu_count() -> Int {
+    system.gpus().len()         // error: capability
+}
+
+fn main() {
+    print(gpu_count() >= 0)
+}

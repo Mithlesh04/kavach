@@ -1,0 +1,20 @@
+// Item: json.is_null
+// Category: mix
+// About: A field set to null and a missing field both read as Null; the fields' keys tell them apart.
+// Spec: 2.12, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.object, dict.contains_key, for, if
+// expect output: phone is null
+// expect output: fax is missing
+
+fn main() {
+    const contact: Json = {"name": "Asha", "phone": none}
+    const fields = contact.object() ?? {:}
+    for key in ["phone", "fax"] {
+        if contact[key].is_null() {
+            print(key, if fields.contains_key(key) { "is null" } else { "is missing" })
+        }
+    }
+}

@@ -1,0 +1,18 @@
+// Item: std.crypto.check_password
+// Category: basic
+// About: crypto.check_password says whether a password is the one a stored hash was made from.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.hash_password
+// expect output: true
+// expect output: false
+
+use std.crypto
+
+fn main() {
+    const stored = crypto.hash_password("correct horse")
+    print(crypto.check_password("correct horse", stored))
+    print(crypto.check_password("Correct horse", stored))
+}

@@ -1,0 +1,16 @@
+// Item: std.math.pow
+// Category: places
+// About: pow is called in the lambda of sum: the sum of the first three cubes.
+// Spec: 14.5, 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda, list.sum, float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    const sides = [1.0, 2.0, 3.0]
+    print(sides.sum(side => math.pow(side, 3.0)).near(36.0))
+}

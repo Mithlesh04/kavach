@@ -1,0 +1,43 @@
+schema = 1
+item = "arena"
+category = "stages"
+about = "An arena waits for its {count.tasks} {kind.name} tasks before it ends, so every task's change is in, in run and build, at every core count."
+spec = "6.3, 9.8, 6.2"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, shared.update, shared.get, string.split, for"
+strength = "full"
+check = ["same-every-core-count", "same-every-repeat", "ends-in-time"]
+template = '''
+fn mark(done: Shared<Int>, words: [String]) -> Int {
+    done.update(n => n + words.len())
+}
+
+fn main() {
+    const done = Shared(0)
+    arena {
+        const words = "red green blue".split(" ")
+        for _ in 0..{count.tasks} {
+            spawn{kind.word} mark(done, words)
+        }
+    }
+    print(done.get())
+}
+'''
+expect_output = ["{count.total}"]
+
+[axes]
+kind = [
+  { name = "plain", word = "" },
+  { name = "thread", word = " thread" },
+  { name = "cores", word = " cores" },
+]
+count = [
+  { name = "one", tasks = "1", total = "3" },
+  { name = "eight", tasks = "8", total = "24" },
+  { name = "hundred", tasks = "100", total = "300" },
+]
+
+[run]
+cores = [1, 2, "all"]
+repeat = 5

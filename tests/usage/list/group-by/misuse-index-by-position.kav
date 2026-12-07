@@ -1,0 +1,18 @@
+// Item: list.group_by
+// Category: misuse
+// About: group_by gives a dict, read by key, not a list of groups read by position.
+// Spec: 14.2, 2.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const names = ["asha", "ravi", "amit"]
+//     const groups = names.group_by(n => n[0:1])
+//     print(groups.values()[0])
+// expect compile error
+
+fn main() {
+    const names = ["asha", "ravi", "amit"]
+    const groups = names.group_by(n => n[0:1])
+    print(groups[0])                    // error: type-mismatch
+}

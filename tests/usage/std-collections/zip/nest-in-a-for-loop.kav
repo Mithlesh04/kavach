@@ -1,0 +1,18 @@
+// Item: std.collections.zip
+// Category: nest
+// About: A for loop walks the pairs zip gives, taking each apart.
+// Spec: 14.9, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: tea costs 20
+// expect output: coffee costs 35
+
+use std.collections
+
+fn main() {
+    for pair in collections.zip(["tea", "coffee"], [20, 35]) {
+        const (drink, price) = pair
+        print(`{drink} costs {price}`)
+    }
+}

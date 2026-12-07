@@ -1,0 +1,17 @@
+// Item: std.time.Date.weekday
+// Category: misuse
+// About: A Weekday is a variant, not text, so it is compared with a variant.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(d.weekday() == time.Weekday.Wednesday)
+// expect compile error
+
+use std.time
+
+fn main() {
+    const d = time.Date(year: 2026, month: 11, day: 4)
+    print(d.weekday() == "Wednesday")     // error: type-mismatch
+}

@@ -1,0 +1,27 @@
+// Item: match
+// Category: basic
+// About: A match on a Json covers its variants, each written with Json's name.
+// Spec: 2.12, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: number 7
+// expect output: text hi
+// expect output: list of 2
+// expect output: something else
+
+fn kind(j: Json) -> String {
+    match j {
+        Json.Number(digits) => `number {digits}`,
+        Json.Text(value) => `text {value}`,
+        Json.Array(items) => `list of {items.len()}`,
+        _ => "something else",
+    }
+}
+
+fn main() {
+    print(kind(7))
+    print(kind("hi"))
+    print(kind([1, 2]))
+    print(kind(none))
+}

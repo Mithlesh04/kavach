@@ -1,0 +1,26 @@
+// Item: kavach-cli.test
+// Category: fails
+// About: An example that doesn't hold fails the run, even when the generated cases pass.
+// Spec: 11.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: example
+// Command: kavach test
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect test fail
+
+fn with_tax(amount: Int) -> Int
+    require amount >= 0
+    require amount <= 1_000_000_000
+    example with_tax(100) == 120
+{
+    amount + amount * 18 / 100
+}
+
+fn main() {
+    print(with_tax(200))
+}

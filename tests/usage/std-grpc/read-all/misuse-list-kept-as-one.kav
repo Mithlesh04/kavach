@@ -1,0 +1,24 @@
+// Item: std.grpc.read_all
+// Category: misuse
+// About: grpc.read_all gives a list; one message is read with grpc.read.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const items: [Item] = try grpc.read_all<Item>(call)
+// expect compile error
+
+use std.grpc
+
+type Item {
+    qty: Int
+}
+
+fn first(call: GrpcCall) -> Int ! GrpcError {
+    const item: Item = try grpc.read_all<Item>(call)      // error: type-mismatch
+    item.qty
+}
+
+fn main() {
+}

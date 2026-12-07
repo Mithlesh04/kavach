@@ -1,0 +1,17 @@
+// Item: std.math.ln
+// Category: misuse
+// About: The natural logarithm is ln; log takes a base too, so log with one number is a compile error.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.log
+// Fix:
+//     print(math.ln(10.0))
+// expect compile error
+
+use std.math
+
+fn main() {
+    print(math.log(10.0))       // error: arguments
+}

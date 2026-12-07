@@ -1,0 +1,20 @@
+// Item: lambda
+// Category: mix
+// About: A lambda's body is a match over a union, so map gives each shape's area.
+// Spec: 3.3, 4.3, 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, union, list.map
+// expect output: [12, 9]
+
+type Shape = Circle(radius: Int) | Square(side: Int)
+
+fn main() {
+    const shapes = [Shape.Circle(radius: 2), Shape.Square(side: 3)]
+    const areas = shapes.map(s => match s {
+        Shape.Circle(radius) => 3 * radius * radius,
+        Shape.Square(side) => side * side,
+    })
+    print(areas)
+}

@@ -1,0 +1,15 @@
+// Item: std.math.sqrt
+// Category: basic
+// About: The side of a square of area 2.25 is its square root, 1.5.
+// Spec: 14.5, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1.5
+
+use std.math
+
+fn main() {
+    const area = 2.25
+    print(math.sqrt(area))
+}

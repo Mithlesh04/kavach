@@ -1,0 +1,26 @@
+// Item: std.random.seeded
+// Category: types
+// About: A seeded block gives whatever its last expression gives, here a record, and the same seed gives an equal one.
+// Spec: 14.15, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record
+// expect output: true
+
+use std.random
+
+type Room {
+    width: Int
+    height: Int
+}
+
+fn room(seed: Int) -> Room uses Random {
+    random.seeded(seed) {
+        Room(width: random.int(3, 10), height: random.int(3, 10))
+    }
+}
+
+fn main() {
+    print(room(11) == room(11))
+}

@@ -1,0 +1,27 @@
+// Item: std.fs.exists
+// Category: edges
+// About: Inside uses Fs.read("folder"), fs.exists of a path outside the folder gives false, even when something is there.
+// Spec: 14.3, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text
+// Needs: files
+// expect output: true
+// expect output: false
+
+use std.fs
+
+fn seen(path: String) -> Bool uses Fs.read("./usage-fs-exists-scope/public") {
+    fs.exists(path)
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-exists-scope"
+    try fs.create_dir(`{dir}/public`)
+    try fs.write_text(`{dir}/public/a.txt`, "a")
+    try fs.write_text(`{dir}/private.txt`, "b")
+    print(seen(`{dir}/public/a.txt`))
+    print(seen(`{dir}/private.txt`))
+    try fs.remove_all(dir)
+}

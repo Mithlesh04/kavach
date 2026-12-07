@@ -1,0 +1,17 @@
+// Item: fn
+// Category: places
+// About: A test block calls a function and checks what it gives back.
+// Spec: 3.1, 11.8, 11.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, string.upper
+// expect test pass
+
+fn shout(word: String) -> String {
+    word.upper() + "!"
+}
+
+test "shout writes the word in capitals" {
+    assert shout("chai") == "CHAI!"
+}

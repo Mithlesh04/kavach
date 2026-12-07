@@ -1,0 +1,21 @@
+schema = 1
+item = "ring.is_empty"
+category = "inputs"
+about = "is_empty called on {what} gives {shown}."
+spec = "2.2, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const recent = Ring<Int, max: 2>([5])
+    print({recv}.is_empty())
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "recv", "shown"]
+rows = [
+  ["variable",       "a variable",                              "recent",                                  "false"],
+  ["list-item",      "an item of a list",                       "[recent][0]",                             "false"],
+  ["made-empty",     "a ring made from none of its items",      "Ring<Int, max: 2>(recent.to_list()[1:])", "true"],
+  ["size-zero",      "a ring of size 0 made from its items",    "Ring<Int, max: 0>(recent.to_list())",     "true"],
+]

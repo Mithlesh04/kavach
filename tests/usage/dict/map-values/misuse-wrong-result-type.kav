@@ -1,0 +1,18 @@
+// Item: dict.map_values
+// Category: misuse
+// About: The lambda's result is the new value type: lists kept as they are don't fit a dict of Ints.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const groups = {"a": [1, 2], "b": [3]}
+//     const counts: {String: Int} = groups.map_values(g => g.len())
+//     print(counts)
+// expect compile error
+
+fn main() {
+    const groups = {"a": [1, 2], "b": [3]}
+    const counts: {String: Int} = groups.map_values(g => g)     // error: type-mismatch
+    print(counts)
+}

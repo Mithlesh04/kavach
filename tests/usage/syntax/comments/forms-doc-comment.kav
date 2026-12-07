@@ -1,0 +1,18 @@
+// Item: comments
+// Category: forms
+// About: A doc comment of three slashes describes the function below it and changes nothing it does.
+// Spec: 1.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 118
+
+/// The price with 18 percent tax added.
+/// Prices are whole rupees.
+fn with_tax(price: Int) -> Int {
+    price + price * 18 / 100
+}
+
+fn main() {
+    print(with_tax(100))
+}

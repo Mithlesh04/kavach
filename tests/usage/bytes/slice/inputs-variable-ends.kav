@@ -1,0 +1,16 @@
+// Item: bytes.slice
+// Category: inputs
+// About: The ends of a slice come from variables, to cut a header from a body.
+// Spec: 2.13, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Bytes(0102)
+// expect output: Bytes(6869)
+
+fn main() {
+    const message = Bytes([1, 2]) + "hi".bytes()
+    const header_size = 2
+    print(message[:header_size])
+    print(message[header_size:])
+}

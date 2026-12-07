@@ -1,0 +1,35 @@
+// Item: std.reflect.members
+// Category: inputs
+// About: For a generic type, members show its parameter's name; a method lists its parameters without self.
+// Spec: 14.32
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Method get() -> T Declared
+// expect output: Field item: T Declared
+// expect output: Method pair(other: T) -> [T] Declared
+
+use std.reflect
+
+type Box<T> {
+    item: T
+
+    fn get(self) -> T {
+        self.item
+    }
+
+    fn pair(self, other: T) -> [T] {
+        [self.item, other]
+    }
+}
+
+fn main() {
+    for m in Box.members() {
+        const params = m.params.map(p => `{p.name}: {p.type_name}`).join(", ")
+        if m.kind == reflect.MemberKind.Field {
+            print(`{m.kind} {m.name}: {m.result} {m.origin}`)
+        } else {
+            print(`{m.kind} {m.name}({params}) -> {m.result} {m.origin}`)
+        }
+    }
+}

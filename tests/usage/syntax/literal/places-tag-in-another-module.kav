@@ -1,0 +1,37 @@
+// Item: literal
+// Category: places
+// About: A pub tag declared in one module of the program is brought in by name and written in the entry file.
+// Spec: 10.15, 10.1, 10.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/paths.kav
+//     pub type Route {
+//         text: String
+//     }
+//
+//     pub literal route: Route check check_route
+//
+//     fn check_route(text: String) -> [LiteralProblem] {
+//         if text.starts_with("/") {
+//             return []
+//         }
+//         [LiteralProblem(at: 0, message: "a route starts with /")]
+//     }
+//
+//     pub fn path_of(r: Route) -> String {
+//         r.text
+//     }
+// expect output: /help
+
+use paths.{route, path_of}
+
+fn main() {
+    print(path_of(route"/help"))
+}

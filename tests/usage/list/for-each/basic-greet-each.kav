@@ -1,0 +1,14 @@
+// Item: list.for_each
+// Category: basic
+// About: for_each calls the lambda on every item, in order, for what it does.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Hello, Asha
+// expect output: Hello, Ravi
+
+fn main() {
+    const names = ["Asha", "Ravi"]
+    names.for_each(n => print(`Hello, {n}`))
+}

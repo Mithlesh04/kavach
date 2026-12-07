@@ -1,0 +1,22 @@
+schema = 1
+item = "string.starts_with"
+category = "edges"
+about = "{says}"
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["case",       '"Chai".starts_with("chai")',   "false", "A capital is not a small letter."],
+  ["longer",     '"ab".starts_with("abc")',      "false", "A part longer than the text is not at its start."],
+  ["whole",      '"chai".starts_with("chai")',   "true",  "The whole text is at its own start."],
+  ["devanagari", '"नमस्ते".starts_with("नम")',    "true",  "starts_with works in any script."],
+  ["emoji",      '"😀 hi".starts_with("😀")',     "true",  "An emoji may start text."],
+  ["empty-text", '"".starts_with("a")',          "false", "Empty text starts with nothing that has characters."],
+]

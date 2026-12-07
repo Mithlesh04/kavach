@@ -1,0 +1,40 @@
+schema = 1
+item = "list.map"
+category = "inputs"
+about = "`map` on the GPU takes {how}."
+spec = "15.2"
+since = "1.0.0"
+source = "ai"
+uses = "gpu fn, lambda"
+needs = "gpu"
+template = """
+type Wind {{
+    speed: Int32
+    gust: Int32
+}}
+
+gpu fn push(x: Int32, by: Int32) -> Int32 {{
+    x + by
+}}
+
+gpu fn twice(x: Int32) -> Int32 {{
+    x * 2
+}}
+
+fn main() {{
+    const wind = Wind(speed: 5, gust: 7)
+    const step: Int32 = 100
+    const xs: [Int32] = [1, 2, 3]
+    print(xs.map({f}))
+    print(wind.gust + step + push(twice(1), 0))
+}}
+"""
+expect_output = ["{output}", "109"]
+columns = ["name", "how", "f", "output"]
+rows = [
+  ["named-gpu-fn",        "a `gpu fn` by its name",                         "twice",                          "[2, 4, 6]"],
+  ["lambda-number",       "a lambda passing a number",                      "x => push(x, 10)",               "[11, 12, 13]"],
+  ["lambda-captured",     "a lambda passing a captured `Int32`",            "x => push(x, step)",             "[101, 102, 103]"],
+  ["lambda-record-field", "a lambda passing a captured record's field",     "x => push(x, wind.speed)",       "[6, 7, 8]"],
+  ["lambda-two-calls",    "a lambda made of two `gpu fn` calls",            "x => twice(push(x, 1))",         "[4, 6, 8]"],
+]

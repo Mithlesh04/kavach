@@ -1,0 +1,14 @@
+// Item: set.filter
+// Category: nest
+// About: filter is used inside a list's any, to find a group with two or more large values.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.any, set.len
+// expect output: true
+
+fn main() {
+    const groups = [Set.of(1, 50), Set.of(60, 70, 2)]
+    print(groups.any(g => g.filter(n => n > 10).len() >= 2))
+}

@@ -1,0 +1,12 @@
+// Item: string.replace
+// Category: basic
+// About: replace changes every separator in a date.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2026/12/08
+
+fn main() {
+    print("2026-12-08".replace("-", "/"))
+}

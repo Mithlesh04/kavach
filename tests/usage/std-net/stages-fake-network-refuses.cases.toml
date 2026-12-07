@@ -1,0 +1,29 @@
+schema = 1
+item = "{func}"
+category = "stages"
+about = "kavach run opens a real socket with {func}; in a test given Net = fake nothing goes on the network, and {func} fails."
+spec = "11.8, 11.5, 11.2, 14.10"
+since = "1.0.0"
+source = "ai"
+stages = "test"
+uses = "test"
+template = '''
+use std.net
+
+fn can_open() -> Bool uses Net {
+    const opened = {call} catch _ => return false
+    opened.close()
+    true
+}
+
+test "{func} fails on the fake network" uses Net with Net = fake {
+    assert not can_open()
+}
+'''
+expect_test = "pass"
+columns = ["func", "call"]
+rows = [
+  ["std.net.listen",       'net.listen("127.0.0.1:0")'],
+  ["std.net.bind",         'net.bind("127.0.0.1:0")'],
+  ["std.net.connect_quic", 'net.connect_quic("shop.example:443", ["h3"])'],
+]

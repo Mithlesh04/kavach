@@ -1,0 +1,21 @@
+schema = 1
+item = "char.is_lower"
+category = "edges"
+about = "{says}"
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["sharp-s",  "'ß'.is_lower()", "true",  "ß is a small letter."],
+  ["accent",   "'é'.is_lower()", "true",  "An accented small letter is lower case."],
+  ["cyrillic", "'ж'.is_lower()", "true",  "A Cyrillic small letter is lower case."],
+  ["capital",  "'A'.is_lower()", "false", "A capital is not lower case."],
+  ["digit",    "'7'.is_lower()", "false", "A digit has no case."],
+]

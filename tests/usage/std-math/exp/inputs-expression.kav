@@ -1,0 +1,19 @@
+// Item: std.math.exp
+// Category: inputs
+// About: exp takes an expression: continuous growth at a rate over some years.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn grown(start: Float, rate: Float, years: Float) -> Float {
+    start * math.exp(rate * years)
+}
+
+fn main() {
+    print(grown(100.0, 0.5, 2.0).near(100.0 * math.e))
+}

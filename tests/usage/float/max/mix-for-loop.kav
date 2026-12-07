@@ -1,0 +1,17 @@
+// Item: float.max
+// Category: mix
+// About: A for loop keeps the highest score, starting from minus infinity.
+// Spec: 14.2, 4.4, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, infinity
+// expect output: 9.25
+
+fn main() {
+    let best = -infinity
+    for s in [3.5, 9.25, 7.0] {
+        best = best.max(s)
+    }
+    print(best)
+}

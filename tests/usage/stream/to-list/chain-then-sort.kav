@@ -1,0 +1,22 @@
+// Item: stream.to_list
+// Category: chain
+// About: Every item is read first, then the list is sorted.
+// Spec: 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: stream.map, list.sort
+// Known-bug: not built (spec 2.22)
+// expect output: read 2
+// expect output: read 1
+// expect output: [1, 2]
+
+fn seen(x: Int) -> Int {
+    print(`read {x}`)
+    x
+}
+
+fn main() {
+    const s: Stream<Int> = [2, 1]
+    print(s.map(seen).to_list().sort())
+}

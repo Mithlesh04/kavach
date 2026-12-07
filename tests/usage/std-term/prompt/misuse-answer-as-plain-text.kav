@@ -1,0 +1,17 @@
+// Item: std.term.prompt
+// Category: misuse
+// About: term.prompt gives String?, as the input may end, so a String needs a default for none.
+// Spec: 14.13, 2.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const name: String = term.prompt("Your name?") ?? "friend"
+// expect compile error
+
+use std.term
+
+fn main() {
+    const name: String = term.prompt("Your name?")       // error: type-mismatch
+    print(name)
+}

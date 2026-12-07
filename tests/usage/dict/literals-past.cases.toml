@@ -1,0 +1,23 @@
+schema = 1
+item = "dict"
+category = "literals"
+about = "`{line}` is refused when compiling: {why}."
+spec = "2.2, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    {line}     // error: {code}
+    print(ages)
+}}
+'''
+expect_compile_error = true
+columns = ["id", "line", "code", "why"]
+rows = [
+  ["brackets-literal",   'const ages = ["asha": 31]',                    "not-kavach",    "a dict is written with braces, `{\"asha\": 31}`"],
+  ["brackets-empty",     'const ages: Dict<String, Int> = [:]',          "not-kavach",    "an empty dict is written `{:}`"],
+  ["brackets-type",      'const ages: [String: Int] = {:}',              "not-kavach",    "a dict's type is written `{String: Int}`"],
+  ["value-of-another-type", 'const ages: Dict<String, Int> = {"asha": "31"}', "type-mismatch", "the values are `Int`s, and \"31\" is text"],
+  ["key-of-another-type", 'const ages: Dict<String, Int> = {31: 31}',    "type-mismatch", "the keys are text, and 31 is a number"],
+  ["values-of-two-types", 'const ages = {"asha": 31, "ravi": "27"}',     "type-mismatch", "a dict's values have one type: two kinds go through a union"],
+]

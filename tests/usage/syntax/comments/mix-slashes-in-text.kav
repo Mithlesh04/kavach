@@ -1,0 +1,16 @@
+// Item: comments
+// Category: mix
+// About: Comment marks inside quoted text and templates are text, not comments.
+// Spec: 1.2, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: template
+// expect output: https://kavachlang.com
+// expect output: a /* not a comment */ b
+
+fn main() {
+    const site = "https://kavachlang.com"    // this one is a comment
+    print(site)
+    print(`a /* not a comment */ b`)
+}

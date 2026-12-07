@@ -1,0 +1,18 @@
+// Item: std.compress.decode_bytes
+// Category: fails
+// About: Data that isn't in the format the number names fails with Corrupt, as decode does.
+// Spec: 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: corrupt
+
+use std.compress
+
+fn main() {
+    const back = compress.decode_bytes("not brotli".bytes(), 3, 1_000) catch e => match e {
+        CompressError.TooLarge(_) => "too large".bytes(),
+        CompressError.Corrupt(_) => "corrupt".bytes(),
+    }
+    print(back.text() ?? "?")
+}

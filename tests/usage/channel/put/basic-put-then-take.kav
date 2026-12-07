@@ -1,0 +1,20 @@
+// Item: sender.put
+// Category: basic
+// About: put adds values to a channel, and a for loop over the receiver takes them in the same order.
+// Spec: 9.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: sender.close, for
+// expect output: tea
+// expect output: cake
+
+fn main() {
+    const (send, receive) = Channel<String>(capacity: 2)
+    send.put("tea")
+    send.put("cake")
+    send.close()
+    for order in receive {
+        print(order)
+    }
+}

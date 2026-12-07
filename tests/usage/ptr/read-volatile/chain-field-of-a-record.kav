@@ -1,0 +1,30 @@
+// Item: ptr.read_volatile
+// Category: chain
+// About: read_volatile of a record reads it field by field, and a field is taken from the result.
+// Spec: 6.5, 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, record, record.field
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "device"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 4
+
+type Point {
+    x: Int32
+    y: Int32
+}
+
+fn main() {
+    unsafe {
+        const cursor: Ptr<Point> = alloc(1)
+        cursor.write(0, Point(x: 3, y: 4))
+        print(cursor.read_volatile().y)
+        free(cursor)
+    }
+}

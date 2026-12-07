@@ -1,0 +1,26 @@
+// Item: record.methods
+// Category: chain
+// About: A method that gives a new record is followed by another method on that record.
+// Spec: 2.5, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: with
+// expect output: 15
+
+type Rect {
+    width: Int
+    height: Int
+
+    fn wider(self, by: Int) -> Rect {
+        self with { width: self.width + by }
+    }
+
+    fn area(self) -> Int {
+        self.width * self.height
+    }
+}
+
+fn main() {
+    print(Rect(width: 2, height: 3).wider(1).wider(2).area())
+}

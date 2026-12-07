@@ -1,0 +1,17 @@
+// Item: dict
+// Category: convert
+// About: A limited dict may be given where a plain one is expected, and it keeps its limit there.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2 true
+
+fn report(seats: {String: Int}) {
+    print(`{seats.len()} {seats.is_full()}`)
+}
+
+fn main() {
+    const seats: {String: Int}<max: 2> = {"asha": 1, "ravi": 2}
+    report(seats)
+}

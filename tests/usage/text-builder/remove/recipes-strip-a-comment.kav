@@ -1,0 +1,18 @@
+// Item: text-builder.remove
+// Category: recipes
+// About: Take an HTML comment out of a page being built.
+// Spec: 2.18, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.index_of, text-builder.to_string
+// expect output: <p>Hi</p><p>Bye</p>
+
+fn main() {
+    const page = "<p>Hi</p><!-- draft --><p>Bye</p>"
+    let b = TextBuilder(page)
+    const start = page.index_of("<!--") ?? 0
+    const end = (page.index_of("-->") ?? 0) + 3
+    b.remove(start, end)
+    print(b.to_string())
+}

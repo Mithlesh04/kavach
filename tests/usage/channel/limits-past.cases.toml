@@ -1,0 +1,21 @@
+schema = 1
+item = "channel"
+category = "limits"
+about = "A channel's capacity must be at least 1, so a capacity of {cap} worked out while running panics."
+spec = "9.4"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    const sizes: [Int] = []
+    const (send, receive) = Channel<Int>(capacity: {cap})
+    send.close()
+    print(receive.take())
+}
+"""
+expect_panic = ""
+columns = ["name", "cap"]
+rows = [
+  ["zero", "sizes.len()"],
+  ["minus-one", "sizes.len() - 1"],
+]

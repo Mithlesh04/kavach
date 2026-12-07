@@ -1,0 +1,22 @@
+// Item: std.random.Key.uniform
+// Category: recipes
+// About: Training a model keeps each of ten weights unless its draw is below 0.1, and the mask repeats for the same key.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.Key.fold, list.map
+// expect output: 10 weights
+// expect output: true
+
+use std.random
+
+fn mask(key: random.Key, size: Int) -> [Bool] {
+    (0..size).map(i => key.fold(i).uniform<Float32>() >= Float32(0.1))
+}
+
+fn main() {
+    const keep = mask(random.key(12), 10)
+    print(`{keep.len()} weights`)
+    print(keep == mask(random.key(12), 10))
+}

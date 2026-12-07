@@ -1,0 +1,16 @@
+// Item: int.div_floor
+// Category: misuse
+// About: div_floor takes the receiver's own type, so an Int divisor for an Int32 is refused.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(total.div_floor(Int32(parts)))
+// expect compile error
+
+fn main() {
+    const total: Int32 = 17
+    const parts = 5
+    print(total.div_floor(parts))       // error: type-mismatch
+}

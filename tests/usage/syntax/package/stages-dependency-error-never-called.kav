@@ -1,0 +1,36 @@
+// Item: package
+// Category: stages
+// About: An error in a dependency's function the program never calls is still shown by check, and nothing is built: only a dependency's warnings are hidden.
+// Spec: 10.12, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub(out)
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [dependencies]
+//     money = { path = "money" }
+// File: money/kavach.toml
+//     [package]
+//     name = "money"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: money/src/lib.kav
+//     pub(out) fn tax(cents: Int) -> Int {
+//         cents / 10
+//     }
+//
+//     pub(out) fn label(cents: Int) -> String {
+//         cents                   // error: type-mismatch
+//     }
+// expect compile error
+
+use money
+
+fn main() {
+    print(money.tax(500))
+}

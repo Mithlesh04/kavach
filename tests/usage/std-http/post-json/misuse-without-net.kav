@@ -1,0 +1,20 @@
+// Item: std.http.post_json
+// Category: misuse
+// About: A public function that posts JSON must list Net in its uses clause.
+// Spec: 14.11, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn send(url: String, count: Int) -> Int ! HttpError uses Net {
+// expect compile error
+
+use std.http
+use std.json
+
+pub fn send(url: String, count: Int) -> Int ! HttpError {
+    try http.post_json<Int>(url, json.of(count))       // error: capability
+}
+
+fn main() {
+}

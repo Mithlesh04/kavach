@@ -1,0 +1,31 @@
+schema = 1
+item = "std.grpc.serve"
+category = "inputs"
+about = "grpc.serve takes its handler as {how}."
+spec = "14.14, 3.4"
+since = "1.0.0"
+source = "ai"
+uses = "std.grpc.call, std.grpc.reply, std.net.listen"
+needs = "net"
+template = """
+use std.grpc
+use std.net
+
+pub type Count {
+    n: Int
+}
+
+{helper}fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, {handler})
+    const target = "http://" + listener.address()
+    print((try grpc.call<Count, Count>(target, "/game.Count/Get", Count(n: 0))).n)
+}
+"""
+expect_output = ["7"]
+columns = ["how", "helper", "handler"]
+rows = [
+  ["a-named-function",          "fn seven(call: GrpcCall) -> GrpcReply {\n    grpc.reply(Count(n: 7))\n}\n\n",                  "seven"],
+  ["a-lambda",                  "",                                                                                               "call => grpc.reply(Count(n: 7))"],
+  ["a-function-a-call-returns", "fn always(n: Int) -> fn(GrpcCall) -> GrpcReply {\n    call => grpc.reply(Count(n: n))\n}\n\n", "always(7)"],
+]

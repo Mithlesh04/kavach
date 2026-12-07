@@ -1,0 +1,20 @@
+schema = 1
+item = "string.last_index_of"
+category = "edges"
+about = "{says}"
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["missing",    '"chai".last_index_of("x")',     "none", "A part that isn't there gives none."],
+  ["once",       '"chai".last_index_of("h")',     "1",    "With one match, the last is the first."],
+  ["devanagari", '"नमनम".last_index_of("न")',     "2",    "Positions count characters, not bytes."],
+  ["whole",      '"chai".last_index_of("chai")',  "0",    "The whole text is at 0."],
+]

@@ -1,0 +1,17 @@
+// Item: bytes.crc32c
+// Category: inputs
+// About: crc32c of a slice is the checksum of just those bytes.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.slice
+// expect output: 3808858755
+
+fn body_sum(packet: Bytes) -> Int {
+    packet[2:].crc32c()
+}
+
+fn main() {
+    print(body_sum("xx123456789".bytes()))
+}

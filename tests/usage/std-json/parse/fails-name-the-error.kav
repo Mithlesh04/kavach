@@ -1,0 +1,31 @@
+// Item: std.json.parse
+// Category: fails
+// About: Text that is cut short, too deep or has a key twice gives a JsonError that names what went wrong.
+// Spec: 2.12, 5.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, string.repeat
+// expect output: syntax
+// expect output: too deep, limit 128
+// expect output: key id twice
+// expect output: ok
+
+use std.json
+
+fn problem(text: String) -> String {
+    match json.parse(text) {
+        ok(_) => "ok",
+        err(JsonError.Syntax(_, _, _)) => "syntax",
+        err(JsonError.TooDeep(limit)) => `too deep, limit {limit}`,
+        err(JsonError.DuplicateKey(key, _, _)) => `key {key} twice`,
+        err(_) => "other",
+    }
+}
+
+fn main() {
+    print(problem("[1,"))
+    print(problem("[".repeat(200) + "]".repeat(200)))
+    print(problem(`\{"id": 1, "id": 2}`))
+    print(problem(`\{"id": 1, "ids": [2]}`))
+}

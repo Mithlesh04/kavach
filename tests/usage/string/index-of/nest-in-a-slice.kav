@@ -1,0 +1,17 @@
+// Item: string.index_of
+// Category: nest
+// About: index_of's position is used inside slices to cut a pair in two.
+// Spec: 14.2, 2.19, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.slice
+// expect output: name
+// expect output: Asha
+
+fn main() {
+    const pair = "name=Asha"
+    const at = pair.index_of("=") ?? pair.len()
+    print(pair[:at])
+    print(pair[at + 1:])
+}

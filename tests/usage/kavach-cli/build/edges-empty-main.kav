@@ -1,0 +1,15 @@
+// Item: kavach-cli.build
+// Category: edges
+// About: A project whose main does nothing still builds, with exit code 0.
+// Spec: 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach build
+// File: kavach.toml
+//     [package]
+//     name = "empty"
+//     version = "0.1.0"
+// expect exit: 0
+
+fn main() {}

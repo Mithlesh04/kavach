@@ -1,0 +1,15 @@
+// Item: std.time.days_in_month
+// Category: nest
+// About: days_in_month gives the day field of a month's last date.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Date
+// expect output: 2024-02-29
+
+use std.time
+
+fn main() {
+    print(time.Date(year: 2024, month: 2, day: time.days_in_month(2024, 2)).iso())
+}

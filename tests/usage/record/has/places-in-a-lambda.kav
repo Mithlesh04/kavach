@@ -1,0 +1,19 @@
+// Item: partial.has
+// Category: places
+// About: has is called inside a lambda to count the changes that touch one field.
+// Spec: 2.24, 3.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.count
+// expect output: 2
+
+type User {
+    name: String
+    nick?: String
+}
+
+fn main() {
+    const steps: [partial User] = [(name: "Asha R"), (nick: "ash"), (nick: none)]
+    print(steps.count(step => step.has(nick)))
+}

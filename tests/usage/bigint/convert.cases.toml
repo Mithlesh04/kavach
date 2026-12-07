@@ -1,0 +1,31 @@
+schema = 1
+item = "bigint"
+category = "convert"
+about = "The BigInt {value} converts to {target} with `{target}(value)`, giving {shown}."
+spec = "2.1, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn convert(value: BigInt) -> {target} {
+    {target}(value)
+}
+
+fn main() {
+    print(convert({value}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "value", "target", "shown"]
+rows = [
+  ["to-Int",              "100",                     "Int",                "100"],
+  ["to-Int8",             "-100",                    "Int8",               "-100"],
+  ["to-UInt8",            "200",                     "UInt8",              "200"],
+  ["to-UInt64-largest",   "18446744073709551615",    "UInt64",             "18446744073709551615"],
+  ["to-range",            "5",                       "Int<range: 1..=6>",  "5"],
+  ["to-Int-bits-128",     "-(2 ** 100)",             "Int<bits: 128>",     "-1267650600228229401496703205376"],
+  ["to-UInt-bits-128",    "2 ** 100",                "UInt<bits: 128>",    "1267650600228229401496703205376"],
+  ["to-Float",            "2 ** 100",                "Float",              "1.2676506002282294e30"],
+  ["to-Float32",          "100",                     "Float32",            "100.0"],
+  ["to-Decimal",          "2 ** 100",                "Decimal",            "1267650600228229401496703205376"],
+  ["to-String",           "2 ** 64",                 "String",             "18446744073709551616"],
+]

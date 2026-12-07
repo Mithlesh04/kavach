@@ -1,0 +1,23 @@
+// Item: return
+// Category: places
+// About: A return inside a lambda ends only that call of the lambda, so map goes on with the next item.
+// Spec: 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda, list.map, list.join, if
+// expect output: sale refund free
+
+fn main() {
+    const amounts = [3, -1, 0]
+    const labels = amounts.map(n => {
+        if n < 0 {
+            return "refund"
+        }
+        if n == 0 {
+            return "free"
+        }
+        "sale"
+    })
+    print(labels.join(" "))
+}

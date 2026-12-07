@@ -1,0 +1,13 @@
+// Item: string.trim_start
+// Category: inputs
+// About: trim_start works on a line of code held in a variable.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: return total
+
+fn main() {
+    const line = "    return total"
+    print(line.trim_start())
+}

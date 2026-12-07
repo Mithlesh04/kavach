@@ -1,0 +1,25 @@
+schema = 1
+item = "list.map"
+category = "inputs"
+about = "map given {what} gives {shown}."
+spec = "2.2, 3.3, 3.4"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn with_tax(price: Int) -> Int {{
+    price + price / 10
+}}
+
+fn main() {{
+    const prices = [100, 250]
+    print(prices.map({f}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "f", "shown"]
+rows = [
+  ["named-function",  "a named function",               "with_tax",                         "[110, 275]"],
+  ["lambda",          "a lambda that calls it",         "p => with_tax(p) - p",             "[10, 25]"],
+  ["to-text",         "a lambda giving text",           "p => String(with_tax(p))",         "[\"110\", \"275\"]"],
+  ["to-tuple",        "a lambda giving a tuple",        "p => (p, with_tax(p))",            "[(100, 110), (250, 275)]"],
+]

@@ -1,0 +1,14 @@
+// Item: set.sum
+// Category: chain
+// About: The total sum gives feeds abs.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.abs
+// expect output: 7
+
+fn main() {
+    const changes = Set.of(-10, 5, -2)
+    print(changes.sum(c => c).abs())
+}

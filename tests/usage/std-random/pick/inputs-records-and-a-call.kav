@@ -1,0 +1,26 @@
+// Item: std.random.pick
+// Category: inputs
+// About: random.pick takes a list of records, and a list a function gives.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4
+// expect output: true
+
+use std.random
+
+type Prize {
+    name: String
+    points: Int
+}
+
+fn sizes() -> [String] {
+    ["S", "M", "L"]
+}
+
+fn main() {
+    const prizes = [Prize(name: "pen", points: 4), Prize(name: "cap", points: 4)]
+    print(random.pick(prizes)?.points ?? 0)
+    print(sizes().contains(random.pick(sizes()) ?? ""))
+}

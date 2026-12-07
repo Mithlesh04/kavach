@@ -1,0 +1,15 @@
+// Item: list.find_index
+// Category: recipes
+// About: find_index gives the first day the running total passes the budget.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: over budget on day 3
+
+fn main() {
+    const spent = [120, 340, 560, 800]
+    const budget = 500
+    const day = spent.find_index(total => total > budget) ?? -1
+    print(`over budget on day {day + 1}`)
+}

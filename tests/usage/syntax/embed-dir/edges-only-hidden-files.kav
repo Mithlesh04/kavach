@@ -1,0 +1,20 @@
+// Item: embed_dir
+// Category: edges
+// About: A folder whose only file starts with . gives an empty map, as such files are skipped.
+// Spec: 10.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.len
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: assets/empty/.keep
+//     kept so the folder exists
+// expect output: 0
+
+fn main() {
+    print(embed_dir("assets/empty").len())
+}

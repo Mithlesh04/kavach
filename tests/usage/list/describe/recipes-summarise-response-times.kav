@@ -1,0 +1,14 @@
+// Item: list.describe
+// Category: recipes
+// About: describe gives the median and the slowest of a list of response times.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: median 105.0 ms, slowest 300.0 ms
+
+fn main() {
+    const times_ms = [120, 80, 95, 300, 105]
+    const s = times_ms.describe(t => t)
+    print(`median {s?.median ?? 0.0} ms, slowest {s?.max ?? 0.0} ms`)
+}

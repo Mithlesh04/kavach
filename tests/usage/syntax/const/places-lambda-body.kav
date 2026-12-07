@@ -1,0 +1,18 @@
+// Item: const
+// Category: places
+// About: A const inside a lambda's block names a value for that call.
+// Spec: 1.4, 3.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, string.len
+// expect output: ["tea:3", "coffee:6"]
+
+fn main() {
+    const words = ["tea", "coffee"]
+    const labels = words.map(word => {
+        const size = word.len()
+        `{word}:{size}`
+    })
+    print(labels)
+}

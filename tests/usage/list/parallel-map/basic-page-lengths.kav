@@ -1,0 +1,13 @@
+// Item: list.parallel_map
+// Category: basic
+// About: parallel_map runs the lambda on each item in a task of its own and gives the results in the items' order.
+// Spec: 9.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [5, 11, 3]
+
+fn main() {
+    const pages = ["intro", "chapter one", "end"]
+    print(pages.parallel_map(p => p.len()))
+}

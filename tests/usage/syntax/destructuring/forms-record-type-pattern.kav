@@ -1,0 +1,19 @@
+// Item: destructuring
+// Category: forms
+// About: A record pattern with its type's name takes the fields by place.
+// Spec: 1.12, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3 4
+
+type Point {
+    x: Int
+    y: Int
+}
+
+fn main() {
+    const corner = Point(x: 3, y: 4)
+    const Point(x, y) = corner
+    print(x, y)
+}

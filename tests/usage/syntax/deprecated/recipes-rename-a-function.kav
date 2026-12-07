@@ -1,0 +1,31 @@
+// Item: deprecated
+// Category: recipes
+// About: An old refund function is kept for its callers, marked deprecated, and passes its work on to the new one with a default reason.
+// Spec: 12.6, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, named-arguments, fn
+// expect warning
+// expect output: refunded 4500 for A1: customer asked
+// expect output: refunded 4500 for A1: damaged
+
+type Order {
+    id: String
+    paise: Int
+}
+
+deprecated "use refund_order instead" fix refund_order(order)
+fn refund(order: Order) -> String {
+    refund_order(order)
+}
+
+fn refund_order(order: Order, reason: String = "customer asked") -> String {
+    `refunded {order.paise} for {order.id}: {reason}`
+}
+
+fn main() {
+    const order = Order(id: "A1", paise: 4500)
+    print(refund(order))                            // warning: check
+    print(refund_order(order, reason: "damaged"))
+}

@@ -1,0 +1,22 @@
+schema = 1
+item = "set"
+category = "declare"
+about = "A set declared with {bind} and the type written as `{annot}` holds its values."
+spec = "2.2, 1.4, 2.10"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    {bind} tags{annot} = Set.of("new", "sale")
+    print(tags)
+}}
+'''
+expect_output = ['Set.of("new", "sale")']
+columns = ["id", "bind", "annot"]
+rows = [
+  ["const-inferred",     "const", ""],
+  ["let-inferred",       "let",   ""],
+  ["const-typed",        "const", ": Set<String>"],
+  ["let-max",            "let",   ": Set<String, max: 2>"],
+  ["const-max-no-type",  "const", ": Set<max: 5>"],
+]

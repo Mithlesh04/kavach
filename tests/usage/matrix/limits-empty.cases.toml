@@ -1,0 +1,24 @@
+schema = 1
+item = "matrix"
+category = "limits"
+about = "A matrix of shape {shape} holds {len} numbers and has the rows {shown}."
+spec = "14.33"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.tensor
+
+fn main() {{
+    const grid = tensor.zeros<Int>({shape})
+    print(grid.len())
+    print(grid.to_rows())
+}}
+'''
+expect_output = ["{len}", "{shown}"]
+columns = ["id", "shape", "len", "shown"]
+rows = [
+  ["no-rows",       "[0, 3]", "0", "[]"],
+  ["empty-rows",    "[2, 0]", "0", "[[], []]"],
+  ["nothing",       "[0, 0]", "0", "[]"],
+  ["one-number",    "[1, 1]", "1", "[[0]]"],
+]

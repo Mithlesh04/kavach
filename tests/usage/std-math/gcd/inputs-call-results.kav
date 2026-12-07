@@ -1,0 +1,18 @@
+// Item: std.math.gcd
+// Category: inputs
+// About: gcd takes the results of calls.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 15
+
+use std.math
+
+fn minutes(hours: Int) -> Int {
+    hours * 60
+}
+
+fn main() {
+    print(math.gcd(minutes(1), 45))
+}

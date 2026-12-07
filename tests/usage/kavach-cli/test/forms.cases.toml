@@ -1,0 +1,42 @@
+schema = 1
+item = "kavach-cli.test"
+category = "forms"
+about = "{command} runs the examples, generated tests and test blocks, and passes when they hold."
+spec = "10.5, 11.9"
+since = "1.0.0"
+source = "ai"
+uses = "example, ensure, test"
+command = "{command}"
+template = '''
+fn with_tax(amount: Int) -> Int
+    require amount >= 0
+    require amount <= 1_000_000_000
+    ensure result >= amount
+    example with_tax(100) == 118
+{
+    amount + amount * 18 / 100
+}
+
+test "a bill of two items" {
+    assert with_tax(100) + with_tax(50) == 177
+}
+
+fn main() {
+    print(with_tax(200))
+}
+'''
+expect_test = "pass"
+columns = ["name", "command"]
+rows = [
+  ["main-file", "kavach test src/main.kav"],
+  ["kv-alias",  "kv test"],
+  ["seed",      "kavach test --seed 4211"],
+  ["deep",      "kavach test --deep"],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "shop"
+version = "0.1.0"
+'''

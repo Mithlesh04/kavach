@@ -1,0 +1,18 @@
+// Item: dict.to_list
+// Category: recipes
+// About: Scores turned into pairs and sorted give the top two.
+// Spec: 14.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sort_by, for
+// expect output: ravi 95
+// expect output: asha 82
+
+fn main() {
+    const scores = {"asha": 82, "ravi": 95, "mei": 77}
+    const ranked = scores.to_list().sort_by(p => -p.1)
+    for (name, score) in ranked[:2] {
+        print(`{name} {score}`)
+    }
+}

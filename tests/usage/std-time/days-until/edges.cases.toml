@@ -1,0 +1,26 @@
+schema = 1
+item = "std.time.Date.days_until"
+category = "edges"
+about = "From {from} to {to} is {days} days: {name}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.time
+
+fn main() {
+    const from = time.Date(year: {y1}, month: {m1}, day: {d1})
+    const to = time.Date(year: {y2}, month: {m2}, day: {d2})
+    print(from.days_until(to))
+}
+"""
+expect_output = ["{days}"]
+columns = ["name", "y1", "m1", "d1", "y2", "m2", "d2", "from", "to", "days"]
+rows = [
+  ["the-same-day", "2026", "11", "4", "2026", "11", "4", "2026-11-04", "2026-11-04", "0"],
+  ["one-day-back", "2026", "11", "4", "2026", "11", "3", "2026-11-04", "2026-11-03", "-1"],
+  ["a-leap-year", "2024", "1", "1", "2025", "1", "1", "2024-01-01", "2025-01-01", "366"],
+  ["a-common-year", "2026", "1", "1", "2027", "1", "1", "2026-01-01", "2027-01-01", "365"],
+  ["across-1970", "1969", "12", "31", "1970", "1", "1", "1969-12-31", "1970-01-01", "1"],
+  ["a-century-with-1900-not-leap", "1900", "1", "1", "2000", "1", "1", "1900-01-01", "2000-01-01", "36524"],
+]

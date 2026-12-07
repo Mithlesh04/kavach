@@ -1,0 +1,16 @@
+// Item: std.cli.exit
+// Category: misuse
+// About: cli.exit takes the exit code as a whole number, not as text.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     cli.exit(2)
+// expect compile error
+
+use std.cli
+
+fn main() {
+    cli.exit("2")       // error: type-mismatch
+}

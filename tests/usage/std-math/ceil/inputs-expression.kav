@@ -1,0 +1,18 @@
+// Item: std.math.ceil
+// Category: inputs
+// About: ceil takes an expression: 45 lines at 10 a page need 5 pages.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 5.0
+
+use std.math
+
+fn pages(lines: Float, per_page: Float) -> Float {
+    math.ceil(lines / per_page)
+}
+
+fn main() {
+    print(pages(45.0, 10.0))
+}

@@ -1,0 +1,14 @@
+// Item: int.mul
+// Category: chain
+// About: mul, then add: 2 * 7 + 1.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.add
+// expect output: 15
+
+fn main() {
+    const half = 7
+    print(half.mul(2).add(1))
+}

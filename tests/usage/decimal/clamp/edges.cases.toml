@@ -1,0 +1,24 @@
+schema = 1
+item = "decimal.clamp"
+category = "edges"
+about = "{value} limited to {low}..={high} is {shown}."
+spec = "14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn limit(value: Decimal, low: Decimal, high: Decimal) -> Decimal {
+    value.clamp(low, high)
+}
+
+fn main() {
+    print(limit({value}, {low}, {high}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "value", "low", "high", "shown"]
+rows = [
+  ["below-negative-low",   "-5.5",    "-1.25",  "1.25",   "-1.25"],
+  ["low-equals-high",      "3",       "2.5",    "2.5",    "2.5"],
+  ["inside",               "0.75",    "0",      "1",      "0.75"],
+  ["huge-above",           "123456789012345678901234567890123456789", "0", "100.5", "100.5"],
+]

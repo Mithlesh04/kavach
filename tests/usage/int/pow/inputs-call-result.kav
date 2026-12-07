@@ -1,0 +1,17 @@
+// Item: int.pow
+// Category: inputs
+// About: The exponent of pow is a function's result.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1000
+
+fn digits() -> Int {
+    3
+}
+
+fn main() {
+    const base = 10
+    print(base.pow(digits()))
+}

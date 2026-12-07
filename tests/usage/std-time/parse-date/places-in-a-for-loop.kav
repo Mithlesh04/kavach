@@ -1,0 +1,23 @@
+// Item: std.time.parse_date
+// Category: places
+// About: parse_date is called in a for loop, and text that isn't a date is skipped with continue.
+// Spec: 14.4, 4.6, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, continue, catch
+// expect output: 2026-11-04
+// expect output: skipped tomorrow
+// expect output: 2026-12-25
+
+use std.time
+
+fn main() {
+    for text in ["2026-11-04", "tomorrow", "2026-12-25"] {
+        const day = time.parse_date(text) catch _ => {
+            print(`skipped {text}`)
+            continue
+        }
+        print(day.iso())
+    }
+}

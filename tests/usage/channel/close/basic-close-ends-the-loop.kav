@@ -1,0 +1,22 @@
+// Item: sender.close
+// Category: basic
+// About: close says no more values will come, so a for loop over the receiver ends after the last one.
+// Spec: 9.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: sender.put, for
+// expect output: 60
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 3)
+    for price in [10, 20, 30] {
+        send.put(price)
+    }
+    send.close()
+    let total = 0
+    for price in receive {
+        total += price
+    }
+    print(total)
+}

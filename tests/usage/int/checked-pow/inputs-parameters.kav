@@ -1,0 +1,18 @@
+// Item: int.checked_pow
+// Category: inputs
+// About: checked_pow of parameters gives none when the power doesn't fit.
+// Spec: 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 100000
+// expect output: none
+
+fn power(base: Int32, exponent: Int32) -> Int32? {
+    base.checked_pow(exponent)
+}
+
+fn main() {
+    print(power(10, 5))
+    print(power(10, 10))
+}

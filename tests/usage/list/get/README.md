@@ -1,0 +1,22 @@
+# list.get
+
+`xs.get(i: Int) -> T?` gives the item at position `i`, or `none` when `i` is past the end or below 0 ([2.2](../../../../docs/spec/02-types/02-collections.md), [2.19](../../../../docs/spec/02-types/19-indexing-and-slicing.md)). `xs[i]` panics instead.
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-maybe-item](basic-maybe-item.kav) | basic | positive | an item, and none past the end |
+| n/a | forms | | it has one form: the method call |
+| n/a | layout | | made by the tool from the other cases |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 6 rows | literal, length arithmetic, index_of result, item arithmetic, length, negative |
+| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [nest-in-sum](nest-in-sum.kav) | nest | positive | `(xs.get(i) ?? 0) + …` |
+| [chain-optional-method](chain-optional-method.kav) | chain | positive | `get(i)?.upper() ?? "?"` |
+| n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
+| n/a | mix | | the recipes use it with other features |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | empty, one, last, Unicode, nested, largest and smallest Int |
+| [misuse-optional-arithmetic](misuse-optional-arithmetic.kav) | misuse | negative | `get(0) + 5` is refused |
+| n/a | fails | | it never fails while running |
+| [recipes-read-optional-arguments](recipes-read-optional-arguments.kav) | recipes | positive | optional arguments with defaults |
+| [stages-known-index-past-end](stages-known-index-past-end.kav) | stages | positive | a known index past the end compiles and gives none |
+| [conformance: get-of-a-negative-index-is-none](../../../conformance/02-types/get-of-a-negative-index-is-none.kav) | edges | positive | a negative index gives none |
+| [conformance: list-first-last-and-get-of-nothing-are-none](../../../conformance/02-types/list-first-last-and-get-of-nothing-are-none.kav) | edges | positive | get on an empty list |

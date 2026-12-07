@@ -1,0 +1,26 @@
+schema = 1
+item = "list"
+category = "declare"
+about = "A list declared with {bind} and the type written as `{annot}` holds its items."
+spec = "2.2, 1.4, 2.10"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    {bind} prices{annot} = [2.5, 4.0]
+    print(prices)
+}}
+'''
+expect_output = ["[2.5, 4.0]"]
+columns = ["id", "bind", "annot"]
+rows = [
+  ["const-inferred",      "const", ""],
+  ["let-inferred",        "let",   ""],
+  ["const-brackets",      "const", ": [Float]"],
+  ["let-list-name",       "let",   ": List<Float>"],
+  ["const-max-brackets",  "const", ": [Float]<max: 4>"],
+  ["let-max-list-name",   "let",   ": List<Float, max: 4>"],
+  ["const-len-brackets",  "const", ": [Float]<len: 2>"],
+  ["let-len-list-name",   "let",   ": List<Float, len: 2>"],
+  ["let-max-no-item",     "let",   ": List<max: 2>"],
+]

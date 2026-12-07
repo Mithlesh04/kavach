@@ -1,0 +1,30 @@
+// Item: std.log.error
+// Category: nest
+// About: log.error is called inside a match arm.
+// Spec: 14.12, 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.decode
+// expect output: ERROR BadUpload(reason: "corrupt")
+
+use std.compress
+use std.log
+
+type BadUpload: LogEvent {
+    reason: String
+}
+
+fn main() {
+    const body = compress.decode("not gzip".bytes(), Format.Gzip) catch e => match e {
+        CompressError.TooLarge(_) => {
+            log.error(BadUpload(reason: "too large"))
+            return
+        },
+        CompressError.Corrupt(_) => {
+            log.error(BadUpload(reason: "corrupt"))
+            return
+        },
+    }
+    print(body.len())
+}

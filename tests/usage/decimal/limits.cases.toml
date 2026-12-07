@@ -1,0 +1,26 @@
+schema = 1
+item = "decimal"
+category = "limits"
+about = "A {type} parameter takes {min} and {max}, and prints every digit, keeping the scale."
+spec = "2.1, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn keep(value: {type}) -> {type} {
+    value
+}
+
+fn main() {
+    print(keep({min}), keep({max}))
+}
+'''
+expect_output = ["{min} {max}"]
+columns = ["type", "min", "max"]
+rows = [
+  ["Decimal<digits: 10, places: 2>",  "-99999999.99",  "99999999.99"],
+  ["Decimal<digits: 4, places: 2>",   "-99.99",        "99.99"],
+  ["Decimal<digits: 2, places: 2>",   "-0.99",         "0.99"],
+  ["Decimal<digits: 3, places: 0>",   "-999",          "999"],
+  ["Decimal<digits: 1, places: 1>",   "-0.9",          "0.9"],
+  ["Decimal",                         "-123456789012345678901234567890.123456789",  "0.000000000000000000000000000000000000000001"],
+]

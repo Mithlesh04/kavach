@@ -1,0 +1,23 @@
+// Item: match
+// Category: forms
+// About: A variant pattern can name a field differently and ignore another with `_`.
+// Spec: 4.3, 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 6 wide
+// expect output: 4 wide
+
+type Shape = Circle(radius: Int) | Rect(width: Int, height: Int)
+
+fn width(shape: Shape) -> String {
+    match shape {
+        Shape.Circle(radius: r) => `{r * 2} wide`
+        Shape.Rect(width: w, height: _) => `{w} wide`
+    }
+}
+
+fn main() {
+    print(width(Shape.Circle(radius: 3)))
+    print(width(Shape.Rect(width: 4, height: 9)))
+}

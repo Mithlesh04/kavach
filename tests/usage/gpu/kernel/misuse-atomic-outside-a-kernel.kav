@@ -1,0 +1,23 @@
+// Item: gpu kernel fn
+// Category: misuse
+// About: Atomics work only in a `gpu kernel fn`, on an item of an `inout` list.
+// Spec: 15.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.atomic_add
+// Fix:
+//     gpu kernel fn bump(i: Int32, inout counts: [UInt32]) {
+//         const _ = gpu.atomic_add(counts[0], 1)
+//     }
+// Known-bug: not built (spec 15.7)
+// expect compile error
+
+use std.gpu
+
+fn bump(counts: [UInt32]) {
+    const _ = gpu.atomic_add(counts[0], 1)     // error: gpu
+}
+
+fn main() {
+}

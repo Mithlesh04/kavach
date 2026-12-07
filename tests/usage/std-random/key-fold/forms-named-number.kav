@@ -1,0 +1,15 @@
+// Item: std.random.Key.fold
+// Category: forms
+// About: The number may be passed by name, i:, as any parameter can, and gives the same key.
+// Spec: 14.15, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.random
+
+fn main() {
+    const k = random.key(42)
+    print(k.fold(i: 3) == k.fold(3))
+}

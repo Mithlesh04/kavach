@@ -1,0 +1,14 @@
+// Item: list.median
+// Category: recipes
+// About: One mansion pulls the mean far up; the median shows the typical price.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.mean
+// expect output: mean 99.0, median 47.0
+
+fn main() {
+    const prices = [42, 45, 47, 51, 310]
+    print(`mean {prices.mean(p => p) ?? 0.0}, median {prices.median(p => p) ?? 0.0}`)
+}

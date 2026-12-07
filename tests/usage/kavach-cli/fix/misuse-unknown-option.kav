@@ -1,0 +1,19 @@
+// Item: kavach-cli.fix
+// Category: misuse
+// About: kavach fix has no --all: it applies every safe fix without being asked, and an option it doesn't take ends with exit code 2.
+// Spec: 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach fix --all
+// Fix:
+//     kavach fix
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect exit: 2
+
+fn main() {
+    print("shop is open")
+}

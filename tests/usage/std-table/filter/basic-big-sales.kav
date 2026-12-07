@@ -1,0 +1,26 @@
+// Item: std.table.Table.filter
+// Category: basic
+// About: filter on a table gives a table.
+// Spec: 14.34
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["north", "north"]
+
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+fn main() {
+    const sales = table.of([
+        Sale(region: "north", month: 1, amount: 120.0),
+        Sale(region: "south", month: 1, amount: 80.0),
+        Sale(region: "north", month: 2, amount: 100.0),
+    ])
+    const big = sales.filter(.amount > 90.0)
+    print(big["region"])
+}

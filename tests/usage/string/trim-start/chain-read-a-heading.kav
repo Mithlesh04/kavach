@@ -1,0 +1,13 @@
+// Item: string.trim_start
+// Category: chain
+// About: trim_start, remove_prefix and trim_start again read a Markdown heading.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.remove_prefix
+// expect output: heading
+
+fn main() {
+    print("   # heading".trim_start().remove_prefix("#").trim_start())
+}

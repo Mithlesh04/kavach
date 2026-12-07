@@ -1,0 +1,51 @@
+schema = 1
+item = "receiver.take"
+category = "mix"
+about = "A two-stage pipeline, a {first.name} source and a {second.name} doubling stage over channels of capacity {cap}, gives every value in order."
+spec = "9.4, 9.7, 9.8"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, for, sender.put, sender.close, list.push"
+strength = "3-wise"
+check = ["same-every-core-count", "same-every-repeat", "ends-in-time"]
+template = """
+fn main() {
+    const (raw_send, raw) = Channel<Int>(capacity: {cap})
+    const (doubled_send, doubled) = Channel<Int>(capacity: {cap})
+    const _source = spawn{first.word} {
+        for i in 1..=5 {
+            raw_send.put(i)
+        }
+        raw_send.close()
+    }
+    const _double = spawn{second.word} {
+        for n in raw {
+            doubled_send.put(n * 2)
+        }
+        doubled_send.close()
+    }
+    let got: [Int] = []
+    for n in doubled {
+        got.push(n)
+    }
+    print(got)
+}
+"""
+expect_output = ["[2, 4, 6, 8, 10]"]
+
+[axes]
+first = [
+  { name = "plain", word = "" },
+  { name = "thread", word = " thread" },
+  { name = "cores", word = " cores" },
+]
+second = [
+  { name = "plain", word = "" },
+  { name = "thread", word = " thread" },
+  { name = "cores", word = " cores" },
+]
+cap = ["1", "3"]
+
+[run]
+cores = [1, 2, "all"]
+repeat = 5

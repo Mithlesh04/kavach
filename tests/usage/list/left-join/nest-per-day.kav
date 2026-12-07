@@ -1,0 +1,25 @@
+// Item: list.left_join
+// Category: nest
+// About: left_join inside map's lambda names each day's buyers, with a mark for an unknown one.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [["asha"], ["?"]]
+
+type User {
+    id: Int
+    name: String
+}
+
+type Order {
+    user_id: Int
+    total: Float
+}
+
+fn main() {
+    const users = [User(id: 1, name: "asha")]
+    const days = [[Order(user_id: 1, total: 1.0)], [Order(user_id: 5, total: 2.0)]]
+    print(days.map(d => d.left_join(users, .user_id, .id, (o, u) => u?.name ?? "?")))
+}

@@ -1,0 +1,16 @@
+// Item: int.mul
+// Category: forms
+// About: x.mul(y) and x * y are two ways to write the same product.
+// Spec: 2.16, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 24 24
+
+fn area(width: Int, height: Int) {
+    print(width.mul(height), width * height)
+}
+
+fn main() {
+    area(4, 6)
+}

@@ -1,0 +1,18 @@
+// Item: shared.weak
+// Category: misuse
+// About: A Weak doesn't hold its value, so it has no get; shared() gives the Shared, or none.
+// Spec: 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: weak.shared
+// Fix:
+//     print(link.shared()?.get() ?? 0)
+// expect compile error
+
+fn main() {
+    const stock = Shared(10)
+    const link = stock.weak()
+    print(link.get())               // error: no-method
+    print(stock.get())
+}

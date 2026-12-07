@@ -1,0 +1,19 @@
+// Item: std.math.acos
+// Category: chain
+// About: acos of a number below -1 is NaN, and is_nan says so.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.is_nan
+// expect output: true
+
+use std.math
+
+fn angle_is_missing(cosine: Float) -> Bool {
+    math.acos(cosine).is_nan()
+}
+
+fn main() {
+    print(angle_is_missing(-1.5))
+}

@@ -1,0 +1,26 @@
+schema = 1
+item = "operator.power"
+category = "types"
+about = "On two {type} values, `{a} ** {b}` is {out}."
+spec = "1.8, 2.1"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    const base: {type} = {a}
+    const exponent: {type} = {b}
+    print(base ** exponent)
+}
+"""
+expect_output = ["{out}"]
+columns = ["type", "a", "b", "out"]
+rows = [
+  ["Int",            "3",   "4",   "81"],
+  ["Int8",           "2",   "6",   "64"],
+  ["UInt8",          "2",   "7",   "128"],
+  ["UInt64",         "2",   "63",  "9223372036854775808"],
+  ["Int<bits: 12>",  "2",   "10",  "1024"],
+  ["Float",          "1.5", "2.0", "2.25"],
+  ["Float32",        "2.0", "3.0", "8.0"],
+  ["BigInt",         "2",   "70",  "1180591620717411303424"],
+]

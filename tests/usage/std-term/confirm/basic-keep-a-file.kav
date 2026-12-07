@@ -1,0 +1,19 @@
+// Item: std.term.confirm
+// Category: basic
+// About: term.confirm shows [y/N] for a false default; at the end of input it gives the default, so the file is kept.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// expect output: Overwrite notes.txt? [y/N] kept
+
+use std.term
+
+fn main() {
+    if term.confirm("Overwrite notes.txt?", default: false) {
+        print("overwritten")
+    } else {
+        print("kept")
+    }
+}

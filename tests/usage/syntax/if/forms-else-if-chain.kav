@@ -1,0 +1,28 @@
+// Item: if
+// Category: forms
+// About: else if chains test conditions in order, and the first that holds wins.
+// Spec: 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: F
+// expect output: C
+// expect output: A
+
+fn grade(score: Int) -> String {
+    if score >= 90 {
+        "A"
+    } else if score >= 75 {
+        "B"
+    } else if score >= 60 {
+        "C"
+    } else {
+        "F"
+    }
+}
+
+fn main() {
+    print(grade(12))
+    print(grade(60))
+    print(grade(95))
+}

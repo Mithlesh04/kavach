@@ -1,0 +1,19 @@
+// Item: set.all
+// Category: inputs
+// About: all takes a `.field` lambda on a set of records.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record
+// expect output: true
+
+type Seat {
+    row: Int
+    booked: Bool
+}
+
+fn main() {
+    const seats = Set.of(Seat(row: 1, booked: true), Seat(row: 2, booked: true))
+    print(seats.all(.booked))
+}

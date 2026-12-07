@@ -1,0 +1,16 @@
+// Item: shared.get
+// Category: chain
+// About: The list get gives feeds list methods directly.
+// Spec: 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.join, list.len
+// expect output: tea, cake
+// expect output: 2
+
+fn main() {
+    const names = Shared(["tea", "cake"])
+    print(names.get().join(", "))
+    print(names.get().len())
+}

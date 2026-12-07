@@ -1,0 +1,20 @@
+// Item: continue
+// Category: mix
+// About: continue with enumerate skips the header row and keeps each other row's number.
+// Spec: 4.6, 4.4, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.enumerate
+// expect output: 1: asha
+// expect output: 2: ravi
+
+fn main() {
+    const rows = ["name", "asha", "ravi"]
+    for (index, row) in rows.enumerate() {
+        if index == 0 {
+            continue
+        }
+        print(`{index}: {row}`)
+    }
+}

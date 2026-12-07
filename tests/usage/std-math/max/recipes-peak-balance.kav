@@ -1,0 +1,25 @@
+// Item: std.math.max
+// Category: recipes
+// About: The highest balance an account reached over its transactions.
+// Spec: 14.5, 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 380
+
+use std.math
+
+fn peak_balance(changes: [Int]) -> Int {
+    let balance = 0
+    let peak = 0
+    for change in changes {
+        balance += change
+        peak = math.max(peak, balance)
+    }
+    peak
+}
+
+fn main() {
+    print(peak_balance([120, -40, 300, -500, 80]))
+}

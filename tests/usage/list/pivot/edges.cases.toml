@@ -1,0 +1,24 @@
+schema = 1
+item = "list.pivot"
+category = "edges"
+about = "pivot of {what} has {shown} as its row count and row keys."
+spec = "14.2, 2.2"
+since = "1.0.0"
+source = "ai"
+uses = "dict.len, dict.keys"
+template = '''
+fn main() {{
+    const items: [(String, Int)] = {code}
+    const rows = items.pivot(i => i.0, i => i.1, g => g.len())
+    print(`{{rows.len()}} {{rows.keys()}}`)
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "code", "shown"]
+rows = [
+  ["empty",          "an empty list",                     "[]",                                         "0 []"],
+  ["one",            "one item",                          "[(\"a\", 1)]",                               "1 [\"a\"]"],
+  ["one-row",        "one row key, two column keys",      "[(\"a\", 1), (\"a\", 2)]",                   "1 [\"a\"]"],
+  ["first-seen",     "row keys in the order first seen",  "[(\"b\", 1), (\"a\", 1), (\"b\", 2)]",       "2 [\"b\", \"a\"]"],
+  ["unicode-text",   "Unicode row keys",                  "[(\"नमस्ते\", 1), (\"chai\", 1)]",          "2 [\"नमस्ते\", \"chai\"]"],
+]

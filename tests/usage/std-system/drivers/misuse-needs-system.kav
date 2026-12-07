@@ -1,0 +1,22 @@
+// Item: std.system.drivers
+// Category: misuse
+// About: Listing drivers needs System, so a public function must list it.
+// Spec: 14.25, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn driver_count() -> Int uses System {
+//         system.drivers().len()
+//     }
+// expect compile error
+
+use std.system
+
+pub fn driver_count() -> Int uses Console {
+    system.drivers().len()         // error: capability
+}
+
+fn main() {
+    print(driver_count() >= 0)
+}

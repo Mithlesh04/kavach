@@ -1,0 +1,48 @@
+schema = 1
+item = "pub(out)"
+category = "forms"
+about = "pub(out) before a {name} in a library lets the program that depends on it read `{read}`."
+spec = "10.1, 10.12"
+since = "1.0.0"
+source = "ai"
+uses = "use, package"
+template = """
+use money
+
+fn main() {
+    print({read})
+}
+"""
+expect_output = ["rupee"]
+columns = ["name", "decl", "read"]
+rows = [
+  ["function", '''
+pub(out) fn currency() -> String {
+    "rupee"
+}''', "money.currency()"],
+  ["module-constant", 'pub(out) const currency = "rupee"', "money.currency"],
+  ["record", '''
+pub(out) type Currency {
+    pub name: String
+}''', 'money.Currency(name: "rupee").name'],
+]
+
+[files]
+"kavach.toml" = """
+[package]
+name = "demo"
+version = "0.1.0"
+edition = "2026"
+
+[dependencies]
+money = { path = "money" }
+"""
+"money/kavach.toml" = """
+[package]
+name = "money"
+version = "0.1.0"
+edition = "2026"
+"""
+"money/src/lib.kav" = """
+{decl}
+"""

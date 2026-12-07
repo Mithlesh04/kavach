@@ -1,0 +1,21 @@
+// Item: std.json.schema
+// Category: basic
+// About: json.schema gives a record's JSON Schema as a Json: an object, with its required fields listed.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.get
+// expect output: "object" ["name","email"]
+
+use std.json
+
+type SignUp {
+    name: String
+    email: String
+}
+
+fn main() {
+    const s = json.schema<SignUp>()
+    print(s.get("type"), s.get("required"))
+}

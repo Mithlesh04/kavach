@@ -1,0 +1,27 @@
+schema = 1
+item = "string"
+category = "ops"
+about = "{says}"
+spec = "1.8, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["join",             '"tea" + "pot"',              "teapot", "+ joins two Strings."],
+  ["join-unicode",     '"नम" + "स्ते"',               "नमस्ते", "+ joins text in any script."],
+  ["join-empty",       '"" + "chai"',                "chai",   "Joining empty text changes nothing."],
+  ["equal",            '"chai" == "chai"',           "true",   "Equal text is ==."],
+  ["equal-case",       '"Chai" == "chai"',           "false",  "== tells capitals from small letters."],
+  ["not-equal",        '"tea" != "chai"',            "true",   "!= holds for different text."],
+  ["less-capital",     '"Apple" < "apple"',          "true",   "Every capital comes before every small letter."],
+  ["less-accent",      '"zebra" < "Éclair"',         "true",   "Accented letters come after plain ones: order is by code point."],
+  ["less-first-char",  '"b" > "abc"',                "true",   "The first character that differs decides the order."],
+  ["chain",            '"a" < "b" < "c"',            "true",   "Comparisons of text chain."],
+  ["sort",             '["pear", "Fig", "apple"].sort()', '["Fig", "apple", "pear"]', "A list of text sorts by code point."],
+]

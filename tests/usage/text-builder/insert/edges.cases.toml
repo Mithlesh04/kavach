@@ -1,0 +1,24 @@
+schema = 1
+item = "text-builder.insert"
+category = "edges"
+about = "{says}"
+spec = "2.18"
+since = "1.0.0"
+source = "ai"
+uses = "text-builder.to_string"
+template = '''
+fn main() {
+    let b = TextBuilder({start})
+    b.insert({at}, {more})
+    print(b.to_string())
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "start", "at", "more", "out", "says"]
+rows = [
+  ["at-end",     '"ab"', "2",  '"c"',    "abc",  "A position at the end adds the text there."],
+  ["past-end",   '"ab"', "99", '"!"',    "ab!",  "A position past the end is clamped to the end."],
+  ["nothing",    '"ab"', "1",  '""',     "ab",   "Inserting empty text changes nothing."],
+  ["devanagari", '"नम"', "1",  '"X"',    "नXम",  "Positions count characters, not bytes."],
+  ["into-empty", '""',   "0",  '"chai"', "chai", "Inserting into an empty builder gives the text."],
+]

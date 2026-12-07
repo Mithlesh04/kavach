@@ -1,0 +1,15 @@
+// Item: std.time.is_leap_year
+// Category: chain
+// About: The years 2000 to 2099 filtered by is_leap_year are 25.
+// Spec: 14.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.count
+// expect output: 25
+
+use std.time
+
+fn main() {
+    print((2000..2100).count(year => time.is_leap_year(year)))
+}

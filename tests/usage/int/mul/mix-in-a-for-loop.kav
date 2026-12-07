@@ -1,0 +1,18 @@
+// Item: int.mul
+// Category: mix
+// About: A for loop takes each (count, price) pair apart and adds up count times price.
+// Spec: 2.16, 4.4, 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, tuple
+// expect output: 150
+
+fn main() {
+    const lines = [(3, 40), (2, 15)]
+    let total = 0
+    for (count, price) in lines {
+        total += count.mul(price)
+    }
+    print(total)
+}

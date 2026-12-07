@@ -1,0 +1,23 @@
+schema = 1
+item = "std.test.assert_close"
+category = "edges"
+about = "test.assert_close finds {a} and {b} close, at the edge {edge}."
+spec = "14.7"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.test
+
+fn main() ! Error {
+    try test.assert_close({a}, {b})
+    print("close")
+}
+"""
+expect_output = ["close"]
+columns = ["edge", "a", "b"]
+rows = [
+  ["both-zeros",  "0.0",                          "-0.0"],
+  ["infinities",  "1.0 / 0.0",                    "1.0 / 0.0"],
+  ["float32",     "Float32(0.1) * Float32(3.0)",  "Float32(0.3)"],
+  ["tiny-and-0",  "1e-300",                       "0.0"],
+]

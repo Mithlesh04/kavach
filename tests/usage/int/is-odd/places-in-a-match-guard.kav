@@ -1,0 +1,21 @@
+// Item: int.is_odd
+// Category: places
+// About: is_odd is the guard of a match arm.
+// Spec: 14.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect output: odd zero even
+
+fn describe(number: Int) -> String {
+    match number {
+        0 => "zero",
+        _ if number.is_odd() => "odd",
+        _ => "even",
+    }
+}
+
+fn main() {
+    print(describe(-3), describe(0), describe(8))
+}

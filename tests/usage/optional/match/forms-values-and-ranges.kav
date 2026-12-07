@@ -1,0 +1,27 @@
+// Item: match
+// Category: forms
+// About: Arms on an Int? match an exact value, a range, none, and anything else.
+// Spec: 4.3, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: zero
+// expect output: few
+// expect output: many
+// expect output: unknown
+
+fn size(count: Int?) -> String {
+    match count {
+        0 => "zero",
+        1..=9 => "few",
+        none => "unknown",
+        _ => "many",
+    }
+}
+
+fn main() {
+    print(size(0))
+    print(size(4))
+    print(size(25))
+    print(size(none))
+}

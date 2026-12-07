@@ -1,0 +1,16 @@
+// Item: bytes.slice
+// Category: nest
+// About: A slice is compared with == to check a file's magic number.
+// Spec: 2.13, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn is_png(data: Bytes) -> Bool {
+    data[0:4] == Bytes([137, 80, 78, 71])
+}
+
+fn main() {
+    print(is_png(Bytes([137, 80, 78, 71, 13, 10])))
+}

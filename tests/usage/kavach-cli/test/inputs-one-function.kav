@@ -1,0 +1,26 @@
+// Item: kavach-cli.test
+// Category: inputs
+// About: kavach test file --fn name runs one function's examples and generated tests; the other function's wrong example isn't run.
+// Spec: 10.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: example
+// Command: kavach test orders.kav --fn count_paid
+// File: orders.kav
+//     fn count_paid(paid: [Bool]) -> Int
+//         example count_paid([true, false, true]) == 2
+//     {
+//         paid.filter(p => p).len()
+//     }
+//
+//     fn count(amounts: [Int]) -> Int
+//         example count([10, 20]) == 3
+//     {
+//         amounts.len()
+//     }
+// expect test pass
+
+fn main() {
+    print("not this one")
+}

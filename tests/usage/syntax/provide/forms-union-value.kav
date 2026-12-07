@@ -1,0 +1,26 @@
+// Item: provide
+// Category: forms
+// About: A union the program declares can be provided, and a match on the current value picks the colour.
+// Spec: 3.12, 2.6, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, match, optional
+// expect output: white
+// expect output: black
+
+type Mode = Light | Dark
+
+fn paint() -> String {
+    match Mode.current() ?? Mode.Light {
+        Mode.Light => "white",
+        Mode.Dark => "black",
+    }
+}
+
+fn main() {
+    print(paint())
+    provide Mode = Mode.Dark {
+        print(paint())
+    }
+}

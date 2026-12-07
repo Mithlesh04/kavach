@@ -1,0 +1,21 @@
+// Item: list.for_each
+// Category: inputs
+// About: for_each runs on the list a function gives, with a lambda that calls another function.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [ ] wash
+// expect output: [ ] cook
+
+fn chores() -> [String] {
+    ["wash", "cook"]
+}
+
+fn show(task: String) {
+    print(`[ ] {task}`)
+}
+
+fn main() {
+    chores().for_each(t => show(t))
+}

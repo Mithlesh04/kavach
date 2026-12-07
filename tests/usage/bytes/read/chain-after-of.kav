@@ -1,0 +1,13 @@
+// Item: bytes.read
+// Category: chain
+// About: read gives back the number Bytes.of wrote.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.of
+// expect output: 7
+
+fn main() {
+    print(Bytes.of<UInt32>(7, big_endian: true).read<UInt32>(0, big_endian: true) ?? 0)
+}

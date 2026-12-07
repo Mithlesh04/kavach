@@ -1,0 +1,17 @@
+// Item: list.max
+// Category: misuse
+// About: max takes no key as Python's does; max_by takes one.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.max_by
+// Fix:
+//     const words = ["tea", "cardamom", "milk"]
+//     print(words.max_by(w => w.len()) ?? "-")
+// expect compile error
+
+fn main() {
+    const words = ["tea", "cardamom", "milk"]
+    print(words.max(key: w => w.len()) ?? "-")      // error: arguments
+}

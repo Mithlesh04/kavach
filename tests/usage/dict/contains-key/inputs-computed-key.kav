@@ -1,0 +1,15 @@
+// Item: dict.contains_key
+// Category: inputs
+// About: The key given to contains_key is worked out by a call.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lower, string.trim
+// expect output: true
+
+fn main() {
+    const stock = {"tea": 4, "milk": 0}
+    const typed = "  TEA "
+    print(stock.contains_key(typed.trim().lower()))
+}

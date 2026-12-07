@@ -1,0 +1,25 @@
+schema = 1
+item = "list.any"
+category = "inputs"
+about = "any given {what} is {shown}."
+spec = "2.2, 3.3, 3.4"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn is_late(minutes: Int) -> Bool {{
+    minutes > 15
+}}
+
+fn main() {{
+    const delays = [5, 20, 0]
+    print(delays.any({test}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "test", "shown"]
+rows = [
+  ["named-function", "a named function",                  "is_late",                     "true"],
+  ["lambda",         "a lambda that calls it",            "d => is_late(d * 2)",         "true"],
+  ["never-true",     "a lambda true for no item",         "d => is_late(d - 10)",        "false"],
+  ["negated",        "a lambda with not",                 "d => not is_late(d)",         "true"],
+]

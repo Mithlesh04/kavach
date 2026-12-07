@@ -1,0 +1,18 @@
+// Item: std.audio.sound
+// Category: misuse
+// About: A sound's samples are `Float32`s, so a list of `Float`s is refused.
+// Spec: 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const samples: [Float32] = [0.0, 0.5, -0.5]
+// expect compile error
+
+use std.audio
+
+fn main() {
+    const samples: [Float] = [0.0, 0.5, -0.5]
+    const beep = audio.sound(samples, 48_000, 1)     // error: type-mismatch
+    print(beep.frames)
+}

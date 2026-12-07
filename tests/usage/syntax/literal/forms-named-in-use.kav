@@ -1,0 +1,45 @@
+// Item: literal
+// Category: forms
+// About: A tag a dependency offers is brought in by name with use braces, then written alone.
+// Spec: 10.15, 10.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: package, pub(out), use
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [dependencies]
+//     paths = { path = "paths" }
+// File: paths/kavach.toml
+//     [package]
+//     name = "paths"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: paths/src/lib.kav
+//     pub(out) type Route {
+//         text: String
+//     }
+//
+//     pub(out) literal route: Route check check_route
+//
+//     fn check_route(text: String) -> [LiteralProblem] {
+//         if text.starts_with("/") {
+//             return []
+//         }
+//         [LiteralProblem(at: 0, message: "a route starts with /")]
+//     }
+//
+//     pub(out) fn path_of(r: Route) -> String {
+//         r.text
+//     }
+// expect output: /cart
+
+use paths.{route, path_of}
+
+fn main() {
+    print(path_of(route"/cart"))
+}

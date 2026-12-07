@@ -1,0 +1,18 @@
+// Item: bigint.clamp
+// Category: forms
+// About: math.clamp(x, lo, hi) is the method x.clamp(lo, hi) written as a function.
+// Spec: 14.2, 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.clamp
+// expect output: 1000 1000
+
+use std.math
+
+fn main() {
+    const total: BigInt = 2 ** 70
+    const lowest: BigInt = 0
+    const highest: BigInt = 1000
+    print(total.clamp(lowest, highest), math.clamp(total, lowest, highest))
+}

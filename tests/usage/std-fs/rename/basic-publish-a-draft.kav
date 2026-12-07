@@ -1,0 +1,23 @@
+// Item: std.fs.rename
+// Category: basic
+// About: fs.rename gives a file a new name; the old name is gone and the text is kept.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.read_text, std.fs.exists
+// Needs: files
+// expect output: false
+// expect output: Hello, readers
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-rename-basic"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/post.draft`, "Hello, readers")
+    try fs.rename(`{dir}/post.draft`, `{dir}/post.md`)
+    print(fs.exists(`{dir}/post.draft`))
+    print(try fs.read_text(`{dir}/post.md`))
+    try fs.remove_all(dir)
+}

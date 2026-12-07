@@ -1,0 +1,42 @@
+// Item: std.grpc.reply
+// Category: recipes
+// About: A user service answers a lookup with grpc.reply when it finds the user and NOT_FOUND when it doesn't, checked by calling the handler directly.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.read, std.grpc.encode, std.grpc.decode, std.grpc.failed, list.find
+// expect output: found Ravi
+// expect output: Failed(code: 5, message: "no user 9")
+
+use std.grpc
+
+type UserAsk {
+    id: Int
+}
+
+type User {
+    id: Int
+    name: String
+}
+
+const users = [User(id: 1, name: "Asha"), User(id: 2, name: "Ravi")]
+
+fn look_up(call: GrpcCall) -> GrpcReply {
+    const ask = grpc.read<UserAsk>(call) catch _ => return grpc.failed(3, "not a lookup")
+    if let user = users.find(u => u.id == ask.id) {
+        grpc.reply(user)
+    } else {
+        grpc.failed(5, `no user {ask.id}`)
+    }
+}
+
+fn main() ! GrpcError {
+    for id in [2, 9] {
+        const message = grpc.encode(UserAsk(id: id))
+        match look_up(GrpcCall(method: "/accounts.Users/Get", message: message, messages: [message])) {
+            GrpcReply.Message(data) => print(`found {(try grpc.decode<User>(data)).name}`),
+            other => print(other),
+        }
+    }
+}

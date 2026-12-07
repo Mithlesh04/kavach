@@ -1,0 +1,25 @@
+schema = 1
+item = "dict.get"
+category = "edges"
+about = "get of {key} in {what} gives {shown}."
+spec = "2.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const table: {type} = {code}
+    print(table.get({key}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "key", "shown"]
+rows = [
+  ["missing-key",      "a dict without it",        "Dict<String, Int>",        '{"tea": 4}',        '"milk"',   "none"],
+  ["empty",            "an empty dict",            "Dict<String, Int>",        '{:}',               '"tea"',    "none"],
+  ["case-differs",     "a dict with `Tea`",        "Dict<String, Int>",        '{"Tea": 4}',        '"tea"',    "none"],
+  ["unicode-key",      "a dict of Unicode keys",   "Dict<String, Int>",        '{"नमस्ते": 2}',     '"नमस्ते"', "2"],
+  ["negative-zero",    "a dict with the key 0.0",  "Dict<Float, String>",      '{0.0: "zero"}',     "-0.0",     "zero"],
+  ["tuple-key",        "a dict of tuple keys",     "Dict<(Int, Int), String>", '{(0, 0): "start"}', "(0, 0)",   "start"],
+  ["list-key",         "a dict of list keys",      "Dict<[Int], String>",      '{[[1, 2]]: "pair"}', "[1, 2]",  "pair"],
+  ["list-key-order",   "a dict of list keys",      "Dict<[Int], String>",      '{[[1, 2]]: "pair"}', "[2, 1]",  "none"],
+]

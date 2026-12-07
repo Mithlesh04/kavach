@@ -1,0 +1,25 @@
+// Item: match
+// Category: misuse
+// About: Ranges that miss some Int values don't cover the Int, so the match needs a `_` arm.
+// Spec: 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     match day {
+//         1..=5 => "weekday"
+//         6..=7 => "weekend"
+//         _ => "not a day"
+//     }
+// expect compile error
+
+fn kind(day: Int) -> String {
+    match day {             // error: not-covered
+        1..=5 => "weekday"
+        6..=7 => "weekend"
+    }
+}
+
+fn main() {
+    print(kind(6))
+}

@@ -1,0 +1,25 @@
+// Item: std.io.read_line
+// Category: recipes
+// About: A till reads one price per line until the input ends, then prints the total.
+// Spec: 14.6, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, int, catch
+// Stdin:
+//     120
+//     80
+//     45
+// expect output: total 245
+
+use std.io
+
+fn main() {
+    let total = 0
+    while true {
+        const line = io.read_line() ?? break
+        const price = Int(line) catch _ => 0
+        total += price
+    }
+    print(`total {total}`)
+}

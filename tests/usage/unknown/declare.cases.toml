@@ -1,0 +1,16 @@
+schema = 1
+item = "unknown"
+category = "declare"
+about = "A {type} put in an Unknown keeps its type and prints as its value."
+spec = "2.23"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const held: {type} = {sample}
+    const u: Unknown = held
+    print(u, u is {type})
+}
+'''
+expect_output = ["{shown} true"]
+rows_from = "values"

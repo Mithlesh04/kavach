@@ -1,0 +1,15 @@
+// Item: habits.javascript
+// Category: recipes
+// About: JavaScript's `weights.filter(w => w < 100).map(w => `${w} kg`).join(", ")` in Kavach: the same chain, and the template fills in `{w}` without a `$`.
+// Spec: 3.3, 14.2, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.map, list.join, lambda
+// expect output: 45 kg, 80 kg
+
+fn main() {
+    const weights = [120, 45, 300, 80]
+    const light = weights.filter(w => w < 100).map(w => `{w} kg`)
+    print(light.join(", "))
+}

@@ -1,0 +1,16 @@
+// Item: std.random.int
+// Category: misuse
+// About: random.int takes whole numbers; a number from 0.0 to 1.0 comes from random.float.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(random.int(1, 7))
+// expect compile error
+
+use std.random
+
+fn main() {
+    print(random.int(1.0, 7.0))     // error: type-mismatch
+}

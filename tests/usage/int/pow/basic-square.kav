@@ -1,0 +1,13 @@
+// Item: int.pow
+// Category: basic
+// About: pow(2) squares the side of a square.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 144
+
+fn main() {
+    const side = 12
+    print(side.pow(2))
+}

@@ -1,0 +1,16 @@
+// Item: std.log.histogram
+// Category: inputs
+// About: bounds sets the buckets for values in seconds, and attributes name the series.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: recorded
+
+use std.log
+
+fn main() {
+    const seconds = 0.031
+    log.histogram("http.server.request.duration", seconds, bounds: [0.005, 0.01, 0.025, 0.05, 0.1], attributes: {"http.route": "/orders/:id"})
+    print("recorded")
+}

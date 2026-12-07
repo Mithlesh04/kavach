@@ -1,0 +1,13 @@
+// Item: string.pad_left
+// Category: chain
+// About: pad_left works on what upper gives.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper
+// expect output: **AB
+
+fn main() {
+    print("ab".upper().pad_left(4, '*'))
+}

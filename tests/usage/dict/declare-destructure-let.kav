@@ -1,0 +1,16 @@
+// Item: dict
+// Category: declare
+// About: With let, the names taken from a dict are variables, and changing them leaves the dict as it was.
+// Spec: 1.12, 1.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3 10 {"tea": 4, "milk": 0}
+
+fn main() {
+    const stock = {"tea": 4, "milk": 0}
+    let [tea = 0, sugar = 0] = stock
+    tea -= 1
+    sugar += 10
+    print(`{tea} {sugar} {stock}`)
+}

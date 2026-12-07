@@ -1,0 +1,22 @@
+// Item: std.fs.chunks
+// Category: chain
+// About: A stream of pieces has a list's reading methods, so count follows fs.chunks directly.
+// Spec: 14.3, 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, list.count, bytes.len
+// Known-bug: not built (spec 2.22)
+// Needs: files
+// expect output: 3
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-chunks-chain"
+    const path = `{dir}/ten.txt`
+    try fs.create_dir(dir)
+    try fs.write_text(path, "0123456789")
+    print((try fs.chunks(path, 3)).count(piece => piece.len() == 3))
+    try fs.remove_all(dir)
+}

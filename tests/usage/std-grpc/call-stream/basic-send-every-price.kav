@@ -1,0 +1,36 @@
+// Item: std.grpc.call_stream
+// Category: basic
+// About: grpc.call_stream sends each request as its own message on one call and gets one answer.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.serve, std.grpc.read_all, std.grpc.reply, std.net.listen, list.sum
+// Needs: net
+// expect output: 3 prices, 75 rupees
+
+use std.grpc
+use std.net
+
+pub type Price {
+    rupees: Int
+}
+
+pub type Bill {
+    count: Int
+    total: Int
+}
+
+fn bill(call: GrpcCall) -> GrpcReply {
+    const prices = grpc.read_all<Price>(call) catch _ => []
+    grpc.reply(Bill(count: prices.len(), total: prices.map(p => p.rupees).sum()))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, bill)
+    const target = `http://{listener.address()}`
+    const prices = [Price(rupees: 20), Price(rupees: 25), Price(rupees: 30)]
+    const b = try grpc.call_stream<Price, Bill>(target, "/shop.Till/Bill", prices)
+    print(`{b.count} prices, {b.total} rupees`)
+}

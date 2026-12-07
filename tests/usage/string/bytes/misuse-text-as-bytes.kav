@@ -1,0 +1,15 @@
+// Item: string.bytes
+// Category: misuse
+// About: Text is not Bytes: bytes() turns it into them.
+// Spec: 2.13, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const data: Bytes = "hi".bytes()
+// expect compile error
+
+fn main() {
+    const data: Bytes = "hi"           // error: type-mismatch
+    print(data)
+}

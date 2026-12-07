@@ -1,0 +1,21 @@
+schema = 1
+item = "kavach-toml.workspace"
+category = "misuse"
+about = "[workspace] has only the key members, so {key} is an error that names it."
+spec = "10.11, 10.14"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"rath\"\n\n[workspace]\n{key} = [\"packages/*\"]  # error: check\n" }
+fix = { "kavach.toml" = "[package]\nname = \"rath\"\n\n[workspace]\nmembers = [\"packages/*\"]\n" }
+template = """
+fn main() {
+    print("never runs")
+}
+"""
+expect_compile_error = true
+columns = ["key"]
+rows = [
+  ["member"],
+  ["packages"],
+  ["exclude"],
+]

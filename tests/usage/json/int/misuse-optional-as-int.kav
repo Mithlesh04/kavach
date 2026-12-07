@@ -1,0 +1,16 @@
+// Item: json.int
+// Category: misuse
+// About: int() gives an Int?, which doesn't fit an Int without a default.
+// Spec: 2.12, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const age: Int = doc["age"].int() ?? 0
+// expect compile error
+
+fn main() {
+    const doc: Json = {"age": 31}
+    const age: Int = doc["age"].int()      // error: type-mismatch
+    print(age)
+}

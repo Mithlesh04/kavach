@@ -1,0 +1,26 @@
+// Item: std.grpc.serve
+// Category: misuse
+// About: grpc.serve's handler takes a GrpcCall and gives a GrpcReply, not an HTTP Request and Response.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.text, std.net.listen
+// Fix:
+//     fn answer(call: GrpcCall) -> GrpcReply {
+//         grpc.failed(12, "nothing here")
+//     }
+// expect compile error
+
+use std.grpc
+use std.http
+use std.net
+
+fn answer(r: Request) -> Response {
+    http.text(404, "nothing here")
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    try grpc.serve(listener, answer)       // error: type-mismatch
+}

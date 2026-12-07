@@ -1,0 +1,21 @@
+schema = 1
+item = "ring.first"
+category = "inputs"
+about = "first called on {what} gives {shown}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const recent = Ring<String, max: 2>(["a", "b", "c"])
+    print({recv}.first() ?? "-")
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "recv", "shown"]
+rows = [
+  ["variable",       "a variable",                          "recent",                                      "b"],
+  ["list-item",      "an item of a list",                   "[recent][0]",                                 "b"],
+  ["smaller-ring",   "a ring of 1 made from its items",     "Ring<String, max: 1>(recent.to_list())",      "c"],
+  ["empty-ring",     "a ring made from none of its items",  "Ring<String, max: 2>(recent.to_list()[:0])",  "-"],
+]

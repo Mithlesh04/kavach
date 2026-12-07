@@ -1,0 +1,24 @@
+# std.cli.parse
+
+`cli.parse<T>() -> T ! CliError` parses the program's arguments into a record type `T`, one option per field (`max_count` is `--max-count`), or into a union type `T` whose variants are commands. A field without a default and not optional is required; `--help` gives the usage as the error. It needs `Env`. See [spec 14.6](../../../../docs/spec/14-standard-library/06-io-and-cli.md).
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-options-into-a-record](basic-options-into-a-record.kav) | basic | positive | options into a record, defaults kept |
+| [conformance: cli-parse-reads-a-command](../../../conformance/14-standard-library/cli-parse-reads-a-command.kav) | forms | positive | a union of commands |
+| [conformance: cli-parse-a-command-without-fields-takes-no-options](../../../conformance/14-standard-library/cli-parse-a-command-without-fields-takes-no-options.kav) | forms | positive | a command without fields |
+| [inputs-an-optional-number-given](inputs-an-optional-number-given.kav) | inputs | positive | optional fields, given and left out |
+| [conformance: cli-parse-reads-every-field-kind](../../../conformance/14-standard-library/cli-parse-reads-every-field-kind.kav) | inputs | positive | every kind of field |
+| [nest-double-the-limit](nest-double-the-limit.kav) | nest | positive | inside an expression |
+| [chain-upper-the-name](chain-upper-the-name.kav) | chain | positive | a field, then upper |
+| [edges-unicode-value](edges-unicode-value.kav) | edges | positive | a value past ASCII |
+| [edges-largest-int-value](edges-largest-int-value.kav) | edges | positive | the largest `Int` |
+| [fails-past-a-uint8](fails-past-a-uint8.kav) | fails | failure | 300 for a `UInt8` field |
+| [conformance: cli-parse-refuses-a-bad-value](../../../conformance/14-standard-library/cli-parse-refuses-a-bad-value.kav) | fails | failure | a value of the wrong type |
+| [conformance: cli-parse-reports-missing-options](../../../conformance/14-standard-library/cli-parse-reports-missing-options.kav) | fails | failure | a required option missing |
+| [conformance: cli-parse-refuses-an-unknown-option](../../../conformance/14-standard-library/cli-parse-refuses-an-unknown-option.kav) | fails | failure | an unknown option |
+| [misuse-parse-without-try](misuse-parse-without-try.kav) | misuse | negative | its error not handled |
+| [conformance: cli-parse-fields-are-plain-values](../../../conformance/14-standard-library/cli-parse-fields-are-plain-values.kav) | misuse | negative | a list field |
+| [conformance: cli-parse-needs-env](../../../conformance/14-standard-library/cli-parse-needs-env.kav) | misuse | negative | a `pub fn` without `uses Env` |
+| [recipes-backup-options](recipes-backup-options.kav) | recipes | positive | a backup tool's options, a flag among them |
+| [stages-test-needs-env.cases.toml](../stages-test-needs-env.cases.toml), row `std.cli.parse` | stages | negative | `main` has every capability; a `test` block without `uses Env` is refused at check |

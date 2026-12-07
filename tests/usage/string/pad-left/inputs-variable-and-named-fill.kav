@@ -1,0 +1,13 @@
+// Item: string.pad_left
+// Category: inputs
+// About: pad_left takes its width from a variable and its fill by name.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 000042
+
+fn main() {
+    const width = 6
+    print("42".pad_left(width, fill: '0'))
+}

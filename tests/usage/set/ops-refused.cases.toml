@@ -1,0 +1,20 @@
+schema = 1
+item = "set"
+category = "ops"
+about = "`{line}` is refused when compiling: {why}."
+spec = "1.8, 2.2, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const tags = Set.of("new", "sale")
+    {line}     // error: {code}
+}}
+'''
+expect_compile_error = true
+columns = ["id", "line", "code", "why"]
+rows = [
+  ["sort-list-of-sets",  "print([tags, tags].sort())",  "type-mismatch", "a set has no order, so a list of sets can't be sorted"],
+  ["remove-on-const",    'tags.remove("new")',          "cannot-change", "remove changes the set, so it needs a let"],
+  ["value-of-another-type", "print(tags.contains(1))",  "type-mismatch", "the set holds text, and 1 is a number"],
+]

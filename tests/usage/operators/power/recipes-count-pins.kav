@@ -1,0 +1,19 @@
+// Item: operator.power
+// Category: recipes
+// About: The number of PINs of a given length is 10 to the power of the length.
+// Spec: 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4 digits: 10000 PINs
+// expect output: 6 digits: 1000000 PINs
+
+fn pin_count(digits: Int) -> Int {
+    10 ** digits
+}
+
+fn main() {
+    for digits in [4, 6] {
+        print(`{digits} digits: {pin_count(digits)} PINs`)
+    }
+}

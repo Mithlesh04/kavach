@@ -1,0 +1,30 @@
+// Item: fail
+// Category: places
+// About: fail can be a match arm: the arm leaves the function with the error instead of giving a value.
+// Spec: 5.1, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, catch
+// expect output: Start
+// expect output: Unknown(text: "jump")
+// expect output: Stop
+
+type Command = Start | Stop
+type CommandError = Unknown(text: String)
+
+fn parse(text: String) -> Command ! CommandError {
+    match text {
+        "start" => Command.Start,
+        "stop" => Command.Stop,
+        _ => fail CommandError.Unknown(text: text),
+    }
+}
+
+fn main() {
+    print(parse("start") catch _ => Command.Stop)
+    print(parse("jump") catch e => {
+        print(e)
+        Command.Stop
+    })
+}

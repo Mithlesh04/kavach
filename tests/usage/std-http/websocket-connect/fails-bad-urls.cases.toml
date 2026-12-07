@@ -1,0 +1,24 @@
+schema = 1
+item = "std.http.websocket_connect"
+category = "fails"
+about = "http.websocket_connect of a URL with {why} fails with BadUrl before it connects."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.http
+
+fn main() uses Net, Console {
+    match http.websocket_connect("{url}") {
+        ok(ws) => ws.close(),
+        err(e) => print(e),
+    }
+}
+"""
+expect_output = ["BadUrl(url: \"{url}\")"]
+columns = ["why", "url"]
+rows = [
+  ["a-user-and-password", "ws://user:pw@localhost/chat"],
+  ["port-zero",           "ws://localhost:0/chat"],
+  ["an-empty-port",       "wss://localhost:/chat"],
+]

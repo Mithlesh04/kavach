@@ -1,0 +1,16 @@
+// Item: std.json.decode_value
+// Category: nest
+// About: decode_value, with a fallback from catch, is the receiver of a call inside print.
+// Spec: 2.12, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, list.len
+// expect output: 3
+
+use std.json
+
+fn main() ! JsonError {
+    const doc = try json.parse(`\{"ids": [4, 5, 6]}`)
+    print((json.decode_value<[Int]>(doc["ids"]) catch _ => []).len())
+}

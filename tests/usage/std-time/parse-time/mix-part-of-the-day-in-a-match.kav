@@ -1,0 +1,25 @@
+// Item: std.time.parse_time
+// Category: mix
+// About: The hour of a time read from text is matched against ranges to name the part of the day.
+// Spec: 14.4, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, for
+// expect output: 06:15 morning
+// expect output: 13:00 afternoon
+// expect output: 21:40 evening
+
+use std.time
+
+fn main() ! Error {
+    for text in ["06:15", "13:00", "21:40"] {
+        const t = try time.parse_time(text)
+        const part = match t.hour {
+            0..=11 => "morning"
+            12..=16 => "afternoon"
+            _ => "evening"
+        }
+        print(`{text} {part}`)
+    }
+}

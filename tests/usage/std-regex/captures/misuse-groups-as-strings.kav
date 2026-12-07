@@ -1,0 +1,18 @@
+// Item: std.regex.Regex.captures
+// Category: misuse
+// About: A group may not take part, so captures holds String? items.
+// Spec: 14.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const groups: [String?] = pair.captures("a=1") ?? []
+// expect compile error
+
+use std.regex
+
+fn main() ! Error {
+    const pair = try regex.new("(\w+)=(\w+)")
+    const groups: [String] = pair.captures("a=1") ?? []     // error: type-mismatch
+    print(groups)
+}

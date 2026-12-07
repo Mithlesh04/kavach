@@ -1,0 +1,55 @@
+schema = 1
+item = "kavach-toml"
+category = "mix"
+about = "[run] {run}, [limits] {limits}, [log] {log}, [capabilities] {caps} and [env.vars] {vars} in one kavach.toml each do their own work: the loop's result, the event and the variable are as each section says."
+spec = "10.11, 4.9, 12.1, 14.12, 8.1, 10.13"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+uses = "on, std.log, env, reveal"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[run]\n{run.line}\n\n[limits]\n{limits.line}\n\n[log]\n{log.line}\n\n[capabilities]\n{caps.line}\n\n[env.vars]\n{vars.line}\n" }
+template = """
+use std.log
+
+type Sold: LogEvent {
+    item: String
+}
+
+fn main() {
+    const prices = [120, 80, 45]
+    let doubled = [0, 0, 0]
+    on cores for i in 0..3 {
+        doubled[i] = prices[i] * 2
+    }
+    log.warn(Sold(item: "tea"))
+    print(doubled)
+    print(reveal(env("SHOP_CURRENCY") catch "unset"))
+}
+"""
+expect_output = ["WARN Sold(item: \"tea\")", "[240, 160, 90]", "{vars.shown}"]
+
+[axes]
+run = [
+  { name = "left-out",    line = "" },
+  { name = "one-core",    line = "cores = 1" },
+  { name = "two-cores",   line = "cores = 2\nthreads = 4" },
+]
+limits = [
+  { name = "left-out",    line = "" },
+  { name = "off",         line = "file_lines = 3\nlevel = \"off\"" },
+  { name = "roomy",       line = "file_lines = 1_000\nfn_lines = 200" },
+]
+log = [
+  { name = "left-out",    line = "" },
+  { name = "warn",        line = "level = \"warn\"" },
+  { name = "debug",       line = "level = \"debug\"\nconsole = true" },
+]
+caps = [
+  { name = "left-out",    line = "" },
+  { name = "none",        line = "default = []" },
+  { name = "console-env", line = "default = [\"Console\", \"Env\"]" },
+]
+vars = [
+  { name = "left-out",    line = "",                         shown = "unset" },
+  { name = "text",        line = "SHOP_CURRENCY = \"INR\"",  shown = "INR" },
+]

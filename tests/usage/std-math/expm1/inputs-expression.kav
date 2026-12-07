@@ -1,0 +1,19 @@
+// Item: std.math.expm1
+// Category: inputs
+// About: expm1 takes an expression: the interest earned on a balance at a small continuous rate.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn interest(balance: Float, rate: Float, years: Float) -> Float {
+    balance * math.expm1(rate * years)
+}
+
+fn main() {
+    print(interest(100.0, 0.5, 2.0).near(100.0 * (math.e - 1.0)))
+}

@@ -1,0 +1,16 @@
+// Item: decimal.abs
+// Category: misuse
+// About: abs of a Decimal is a Decimal, so it can't be stored as a Float without converting it.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const size: Float = Float(refund.abs())
+// expect compile error
+
+fn main() {
+    const refund: Decimal = -19.90
+    const size: Float = refund.abs()       // error: type-mismatch
+    print(size)
+}

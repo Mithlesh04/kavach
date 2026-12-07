@@ -1,0 +1,32 @@
+schema = 1
+item = "std.http.request"
+category = "edges"
+about = "A header value that is {how} reaches the handler unchanged."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.http.serve, std.http.text, std.net.listen, std.http.Request.header"
+needs = "net"
+template = """
+use std.http
+use std.net
+
+fn echo(r: Request) -> Response {
+    http.text(200, "[" + (r.header("x-note") ?? "none") + "]")
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, echo)
+    const headers = [Header(name: "X-Note", value: "{value}")]
+    const answer = try http.request("GET", "http://" + listener.address() + "/", headers: headers)
+    print(answer.body.text() ?? "")
+}
+"""
+expect_output = ["[{value}]"]
+columns = ["how", "value"]
+rows = [
+  ["past-ascii",       "नमस्ते"],
+  ["holding-a-colon",  "a: b"],
+  ["a-single-letter",  "x"],
+]

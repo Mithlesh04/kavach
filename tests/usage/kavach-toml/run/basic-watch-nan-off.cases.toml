@@ -1,0 +1,25 @@
+schema = 1
+item = "kavach-toml.run.watch_nan"
+category = "basic"
+about = "With watch_nan {name}, a float operation that gives NaN doesn't stop the program."
+spec = "5.9, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "float.is_nan, infinity"
+files = { "kavach.toml" = "[package]\nname = \"lab\"\n\n[run]\n{line}\n" }
+template = """
+fn spread(high: Float, low: Float) -> Float {
+    high - low
+}
+
+fn main() {
+    print(spread(infinity, infinity).is_nan())
+    print("still running")
+}
+"""
+expect_output = ["true", "still running"]
+columns = ["name", "line"]
+rows = [
+  ["left-out",      "" ],
+  ["false",         "watch_nan = false" ],
+]

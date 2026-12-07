@@ -1,0 +1,13 @@
+// Item: string.capitalize
+// Category: chain
+// About: capitalize after lower gives a name with only its first letter in capitals.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lower
+// expect output: Asha
+
+fn main() {
+    print("ASHA".lower().capitalize())
+}

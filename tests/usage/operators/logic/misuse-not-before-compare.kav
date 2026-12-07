@@ -1,0 +1,15 @@
+// Item: operator.logic
+// Category: misuse
+// About: `not` binds tighter than `>`, so `not count > 5` applies `not` to an Int; put the comparison in parentheses.
+// Spec: 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(not (count > 5))
+// expect compile error
+
+fn main() {
+    const count = 3
+    print(not count > 5)    // error: type-mismatch
+}

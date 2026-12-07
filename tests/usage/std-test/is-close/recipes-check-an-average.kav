@@ -1,0 +1,20 @@
+// Item: std.test.is_close
+// Category: recipes
+// About: The average of three temperature readings, worked out by the program, is close to the value worked out by hand.
+// Spec: 14.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum, float
+// expect output: true
+
+use std.test
+
+fn average(readings: [Float]) -> Float {
+    readings.sum(r => r) / Float(readings.len())
+}
+
+fn main() {
+    const mean = average([21.1, 22.4, 20.9])
+    print(test.is_close(mean, 21.4666666667))
+}

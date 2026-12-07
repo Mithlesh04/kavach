@@ -1,0 +1,14 @@
+// Item: int.mod
+// Category: places
+// About: mod is called inside a lambda given to map, keeping each day number in 0 to 6.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [6, 0, 6, 0]
+
+fn main() {
+    const days = [-1, 0, 6, 7]
+    print(days.map(d => d.mod(7)))
+}

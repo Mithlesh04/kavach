@@ -1,0 +1,14 @@
+// Item: std.term.green
+// Category: basic
+// About: A green word after plain text prints as plain text when output is not a terminal.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: build passed
+
+use std.term
+
+fn main() {
+    print("build " + term.green("passed"))
+}

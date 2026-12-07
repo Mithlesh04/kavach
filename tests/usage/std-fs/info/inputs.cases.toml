@@ -1,0 +1,33 @@
+schema = 1
+item = "std.fs.info"
+category = "inputs"
+about = "fs.info takes its path as {name}."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.write_text"
+needs = "files"
+template = """
+use std.fs
+
+fn photo(folder: String) -> String {
+    folder + "/photo.jpg"
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-info-inputs"
+    try fs.create_dir(dir)
+    try fs.write_text(dir + "/photo.jpg", "12345678")
+    {setup}
+    print((try fs.info({path})).size)
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["8"]
+columns = ["name", "setup", "path"]
+rows = [
+  ["a literal",           "// the path is written out",      '"usage-fs-info-inputs/photo.jpg"'],
+  ["a variable",          'const path = dir + "/photo.jpg"', "path"],
+  ["an expression",       "// the path is built in place",   'dir + "/photo.jpg"'],
+  ["a function's result", "// the path comes from a call",   "photo(dir)"],
+]

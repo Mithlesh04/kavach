@@ -1,0 +1,19 @@
+// Item: stream.slice
+// Category: misuse
+// About: #k counts from the end, which a stream doesn't know until it is read, so it is refused.
+// Spec: 2.22, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// Fix:
+//     print(s.to_list()[#2:])
+// expect compile error
+
+fn last_two(s: Stream<Int>) {
+    print(s[#2:].to_list())               // error: check
+}
+
+fn main() {
+    last_two([1, 2, 3])
+}

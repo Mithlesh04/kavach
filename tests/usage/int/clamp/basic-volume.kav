@@ -1,0 +1,13 @@
+// Item: int.clamp
+// Category: basic
+// About: clamp keeps a volume of 140 within 0 to 100.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 100
+
+fn main() {
+    const volume = 140
+    print(volume.clamp(0, 100))
+}

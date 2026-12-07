@@ -1,0 +1,20 @@
+// Item: bytes.read_varint
+// Category: inputs
+// About: read_varint takes its place from a variable, moving to next after each number.
+// Spec: 2.13, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1
+// expect output: 300
+// expect output: 5
+
+fn main() {
+    const data = Bytes([1, 172, 2, 5])
+    let at = 0
+    while at < data.len() {
+        const found = data.read_varint(at) ?? (value: 0, next: data.len())
+        print(found.value)
+        at = found.next
+    }
+}

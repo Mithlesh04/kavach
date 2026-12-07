@@ -1,0 +1,20 @@
+// Item: list.contains
+// Category: recipes
+// About: Comments from users on a block list are left out.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, tuple
+// expect output: asha: nice post
+// expect output: ravi: thanks
+
+fn main() {
+    const blocked = ["spam_bot", "troll42"]
+    const comments = [("asha", "nice post"), ("troll42", "bad"), ("ravi", "thanks")]
+    for (user, text) in comments {
+        if not blocked.contains(user) {
+            print(`{user}: {text}`)
+        }
+    }
+}

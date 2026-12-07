@@ -1,0 +1,15 @@
+// Item: std.time.Duration
+// Category: basic
+// About: A whole number followed by `seconds` is a Duration, and its `ms` field holds its milliseconds.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 30000
+
+use std.time
+
+fn main() {
+    const timeout = 30.seconds
+    print(timeout.ms)
+}

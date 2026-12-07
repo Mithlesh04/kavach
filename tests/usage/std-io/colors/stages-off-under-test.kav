@@ -1,0 +1,16 @@
+// Item: std.io.colors
+// Category: stages
+// About: Under kavach test the output is not a terminal, so io.colors is false there, whatever NO_COLOR says.
+// Spec: 14.6, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// Stages: test
+// expect test pass
+
+use std.io
+
+test "a test's output shows no colors" {
+    assert not io.colors()
+}

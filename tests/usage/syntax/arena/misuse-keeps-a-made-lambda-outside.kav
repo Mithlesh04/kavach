@@ -1,0 +1,23 @@
+// Item: arena
+// Category: misuse
+// About: A lambda made inside an arena can't be given to a variable declared before it; give it back as the arena's value.
+// Spec: 6.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda
+// Fix:
+//     const format = arena {
+//         const prefix = "#"
+//         n => `{prefix}{n}`
+//     }
+// expect compile error
+
+fn main() {
+    let format: fn(Int) -> String = n => `{n}`
+    arena {
+        const prefix = "#"
+        format = n => `{prefix}{n}`         // error: wrong-place
+    }
+    print(format(7))
+}

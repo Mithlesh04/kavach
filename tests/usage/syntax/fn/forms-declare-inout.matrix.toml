@@ -1,0 +1,115 @@
+schema = 1
+item = "fn"
+category = "forms"
+about = "A {form} with an inout {param.type} parameter gives a new value back to {place}."
+spec = "3.9, 3.4, 2.5, 2.9"
+since = "1.0.0"
+source = "ai"
+uses = "inout, generics"
+strength = "pairwise"
+template = """
+{place.top}{form.top}fn main() {
+    {place.setup}
+    {form.prep}{form.call}({place.arg}, {param.sample}){place.mark}
+    print({place.show})
+}
+"""
+expect_output = ["{param.shown}"]
+
+[axes]
+param = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text"] }
+
+# How the function with the inout parameter is declared.
+[[axes.form]]
+name = "fn"
+ptype = "{param.type}"
+call = "put"
+prep = ""
+top = """
+fn put(inout target: {form.ptype}, value: {form.ptype}) {
+    target = value
+}
+
+"""
+
+[[axes.form]]
+name = "function in a type"
+ptype = "{param.type}"
+call = "Setter.put"
+prep = ""
+top = """
+type Setter {
+    label: String
+
+    fn put(inout target: {form.ptype}, value: {form.ptype}) {
+        target = value
+    }
+}
+
+"""
+
+[[axes.form]]
+name = "generic fn"
+ptype = "T"
+call = "put<{param.type}>"
+prep = ""
+top = """
+fn put<T>(inout target: T, value: T) {
+    target = value
+}
+
+"""
+
+# Bad: a function with an inout parameter can't be a function value (3.9).
+[[axes.form]]
+name = "function value"
+ptype = "{param.type}"
+call = "put"
+prep = "const _chosen = put    // error: wrong-place\n    "
+top = """
+fn put(inout target: {form.ptype}, value: {form.ptype}) {
+    target = value
+}
+
+"""
+expect_compile_error = true
+
+# The place given for the inout parameter (3.9).
+[[axes.place]]
+name = "a let variable"
+top = ""
+setup = "let held: {param.type} = {param.other}"
+arg = "held"
+show = "held"
+mark = ""
+
+[[axes.place]]
+name = "a list item"
+top = ""
+setup = "let held: [{param.type}] = [{param.other}]"
+arg = "held[0]"
+show = "held[0]"
+mark = ""
+
+[[axes.place]]
+name = "a record field"
+top = """
+type Slot {
+    value: {param.type}
+}
+
+"""
+setup = "let held = Slot(value: {param.other})"
+arg = "held.value"
+show = "held.value"
+mark = ""
+
+# Bad: a const is not a place that can change (3.9).
+[[axes.place]]
+name = "a const"
+top = ""
+setup = "const held: {param.type} = {param.other}"
+arg = "held"
+show = "held"
+mark = "    // error: cannot-change"
+expect_compile_error = true

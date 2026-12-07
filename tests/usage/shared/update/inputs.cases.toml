@@ -1,0 +1,28 @@
+schema = 1
+item = "shared.update"
+category = "inputs"
+about = "update takes {name} that gives the new value."
+spec = "6.2, 3.3"
+since = "1.0.0"
+source = "ai"
+uses = "shared.get"
+template = """
+fn add_one(n: Int) -> Int {
+    n + 1
+}
+
+fn main() {
+    const counter = Shared(1)
+    counter.update({change})
+    print(counter.get())
+    print(add_one(0))
+}
+"""
+expect_output = ["2", "1"]
+columns = ["name", "change"]
+rows = [
+  ["a-lambda", "n => n + 1"],
+  ["a-named-function", "add_one"],
+  ["a-lambda-with-a-block", "n => {\n        const next = n + 1\n        next\n    }"],
+  ["a-lambda-calling-a-function", "n => add_one(n)"],
+]

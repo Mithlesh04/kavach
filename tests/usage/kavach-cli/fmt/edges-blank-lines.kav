@@ -1,0 +1,24 @@
+// Item: kavach-cli.fmt
+// Category: edges
+// About: kavach fmt keeps at most one blank line in a row, and none just inside { ... }.
+// Spec: 12.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Stages: fmt
+// Fix:
+//     fn main() {
+//         const price = 120
+//
+//         print(price)
+//     }
+
+fn main() {
+
+    const price = 120
+
+
+
+    print(price)
+
+}

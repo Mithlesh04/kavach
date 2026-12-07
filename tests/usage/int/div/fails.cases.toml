@@ -1,0 +1,23 @@
+schema = 1
+item = "int.div"
+category = "fails"
+about = "{left}.div({right}) on {type} panics: {why}."
+spec = "2.16, 1.8, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn apply(left: {type}, right: {type}) -> {type} {
+    left.div(right)
+}
+
+fn main() {
+    print(apply({left}, {right}))
+}
+'''
+expect_panic = "{message}"
+columns = ["case", "type", "left", "right", "why", "message"]
+rows = [
+  ["Int-by-zero",          "Int",     "7",     "0",   "a division by zero",                       "division by zero"],
+  ["UInt8-by-zero",        "UInt8",   "7",     "0",   "a division by zero",                       "division by zero"],
+  ["Int8-smallest-by-minus-one", "Int8", "-128", "-1", "the quotient, 128, doesn't fit",          ""],
+]

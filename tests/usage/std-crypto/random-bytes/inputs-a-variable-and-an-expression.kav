@@ -1,0 +1,15 @@
+// Item: std.crypto.random_bytes
+// Category: inputs
+// About: The count may be a variable or an expression.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 12 24
+
+use std.crypto
+
+fn main() {
+    const nonce_size = 12
+    print(`{crypto.random_bytes(nonce_size).len()} {crypto.random_bytes(nonce_size * 2).len()}`)
+}

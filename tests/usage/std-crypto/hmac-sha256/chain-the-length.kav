@@ -1,0 +1,14 @@
+// Item: std.crypto.hmac_sha256
+// Category: chain
+// About: The HMAC feeds a slice and then len.
+// Spec: 14.19, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 16
+
+use std.crypto
+
+fn main() {
+    print(crypto.hmac_sha256("k".bytes(), "data".bytes())[16:].len())
+}

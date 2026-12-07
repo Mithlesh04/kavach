@@ -1,0 +1,15 @@
+// Item: int.bit_and
+// Category: chain
+// About: bit_and, then count_ones, counts the flags two masks share.
+// Spec: 2.16, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.count_ones
+// expect output: 2
+
+fn main() {
+    const mine: UInt8 = 0b1011_0110
+    const theirs: UInt8 = 0b0011_1000
+    print(mine.bit_and(theirs).count_ones())
+}

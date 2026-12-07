@@ -1,0 +1,18 @@
+// Item: habits.python
+// Category: recipes
+// About: Python's `if not readings`, `readings[-1]` and `readings[:3]`, written the Kavach way with is_empty, `#1` and a slice.
+// Spec: 2.19, 4.1, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if, list.is_empty
+// expect output: latest 20, first three [12, 15, 11]
+
+fn main() {
+    const readings = [12, 15, 11, 18, 20]
+    if readings.is_empty() {
+        print("no readings")
+    } else {
+        print(`latest {readings[#1]}, first three {readings[:3]}`)
+    }
+}

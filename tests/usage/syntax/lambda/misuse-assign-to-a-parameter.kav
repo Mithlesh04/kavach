@@ -1,0 +1,19 @@
+// Item: lambda
+// Category: misuse
+// About: A lambda's parameter is a const, so assigning to it is an error; give the new value back instead.
+// Spec: 3.3, 4.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// Fix:
+//     const bumped = [1, 2].map(n => n + 1)
+// expect compile error
+
+fn main() {
+    const bumped = [1, 2].map(n => {
+        n += 1                  // error: cannot-change
+        n
+    })
+    print(bumped)
+}

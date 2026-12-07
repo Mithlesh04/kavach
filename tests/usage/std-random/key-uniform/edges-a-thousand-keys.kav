@@ -1,0 +1,17 @@
+// Item: std.random.Key.uniform
+// Category: edges
+// About: A thousand Float32 draws, one per folded key, are all at least 0.0 and below 1.0.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.Key.fold, list.all
+// expect output: true
+
+use std.random
+
+fn main() {
+    const k = random.key(77)
+    const draws = (0..1000).map(i => k.fold(i).uniform<Float32>())
+    print(draws.all(x => x >= Float32(0.0) and x < Float32(1.0)))
+}

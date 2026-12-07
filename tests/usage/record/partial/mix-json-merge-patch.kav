@@ -1,0 +1,30 @@
+// Item: partial
+// Category: mix
+// About: JSON decoded into a partial follows merge patch: missing is left out, null clears.
+// Spec: 2.24, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.decode, std.json.stringify, partial.has
+// expect output: false
+// expect output: true
+// expect output: {"email":"asha@new.in","nick":null}
+
+use std.json
+
+type User {
+    id: Int
+    name: String
+    email: String
+    nick?: String
+    secret password: String
+}
+
+type Changes = partial User without id, password
+
+fn main() ! JsonError {
+    const changes = try json.decode<Changes>(`\{"email": "asha@new.in", "nick": null}`)
+    print(changes.has(name))
+    print(changes.has(nick))
+    print(json.stringify(changes))
+}

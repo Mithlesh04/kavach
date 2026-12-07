@@ -1,0 +1,16 @@
+// Item: set.len
+// Category: misuse
+// About: len is a method, not a function: `len(tags)` is a habit from another language.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const tags = Set.of("new", "sale")
+//     print(tags.len())
+// expect compile error
+
+fn main() {
+    const tags = Set.of("new", "sale")
+    print(len(tags))     // error: not-kavach
+}

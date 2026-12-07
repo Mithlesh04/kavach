@@ -1,0 +1,21 @@
+// Item: break
+// Category: recipes
+// About: A loop over the working hours stops at the first hour that isn't booked.
+// Spec: 4.6, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, let, if, list.contains, operator.logic
+// expect output: first free hour: 11
+
+fn main() {
+    const booked = [9, 10, 12]
+    let free_hour = 0
+    for hour in 9..18 {
+        if not booked.contains(hour) {
+            free_hour = hour
+            break
+        }
+    }
+    print(`first free hour: {free_hour}`)
+}

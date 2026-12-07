@@ -1,0 +1,31 @@
+schema = 1
+item = "std.math.nan"
+category = "edges"
+about = "With NaN worked out while running, {code} gives {shown}."
+spec = "14.5, 1.8, 14.2, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn edge(missing: Float) {
+    print({code})
+}
+
+fn main() {
+    edge(math.nan)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "code", "shown"]
+rows = [
+  ["plus-one",         "(missing + 1.0).is_nan()",     "true"],
+  ["times-zero",       "(missing * 0.0).is_nan()",     "true"],
+  ["less-than",        "missing < 1.0",                "false"],
+  ["greater-than",     "missing > 1.0",                "false"],
+  ["is-finite",        "missing.is_finite()",          "false"],
+  ["is-infinite",      "missing.is_infinite()",        "false"],
+  ["as-float32",       "Float32(missing).is_nan()",    "true"],
+  ["min-with-number",  "missing.min(1.0).is_nan()",    "true"],
+  ["filtered-out",     "[1.5, missing, 2.5].filter(x => not x.is_nan())", "[1.5, 2.5]"],
+]

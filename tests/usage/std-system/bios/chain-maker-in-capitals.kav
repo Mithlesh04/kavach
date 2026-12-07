@@ -1,0 +1,16 @@
+// Item: std.system.bios
+// Category: chain
+// About: The firmware's maker is read and put in capitals in one chain.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper
+// Needs: machine
+// expect output: true
+
+use std.system
+
+fn main() {
+    print(system.bios().maker.upper().len() >= 0)
+}

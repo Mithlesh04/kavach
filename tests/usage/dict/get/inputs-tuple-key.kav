@@ -1,0 +1,16 @@
+// Item: dict.get
+// Category: inputs
+// About: get takes a tuple key, compared by value.
+// Spec: 2.2, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: door
+// expect output: none
+
+fn main() {
+    const grid: {(Int, Int): String} = {(0, 0): "start", (2, 1): "door"}
+    const row = 2
+    print(grid.get((row, 1)) ?? "?")
+    print(grid.get((1, row)))
+}

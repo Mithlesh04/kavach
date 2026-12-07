@@ -1,0 +1,35 @@
+// Item: kavach-toml.c.sources
+// Category: stages
+// About: The interpreter stops only at the first call of a C function, so a program with [c] sources that makes no C call prints the same in run and build.
+// Spec: 10.7, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: extern c, unsafe, if, const
+// File: kavach.toml
+//     [package]
+//     name = "calc"
+//     version = "0.1.0"
+//     unsafe = true
+//
+//     [c]
+//     sources = ["c/answer.c"]
+// File: c/answer.c
+//     int answer(void) {
+//         return 42;
+//     }
+// expect output: no C call made
+
+extern c "calc" {
+    fn answer() -> Int32
+}
+
+fn main() {
+    const ask_c = false
+    if ask_c {
+        unsafe {
+            print(answer())
+        }
+    }
+    print("no C call made")
+}

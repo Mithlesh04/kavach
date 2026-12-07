@@ -1,0 +1,18 @@
+// Item: std.math.sign
+// Category: nest
+// About: sign inside a product moves a step of 0.5 in the direction of the gap.
+// Spec: 14.5, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: -0.5
+
+use std.math
+
+fn step(gap: Float) -> Float {
+    math.sign(gap) * 0.5
+}
+
+fn main() {
+    print(step(-40.0))
+}

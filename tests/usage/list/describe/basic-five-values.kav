@@ -1,0 +1,15 @@
+// Item: list.describe
+// Category: basic
+// About: describe sums up the values: count, mean, smallest, quartiles, median and largest.
+// Spec: 14.2, 2.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 5 3.0
+// expect output: 1.0 2.0 3.0 4.0 5.0
+
+fn main() {
+    const s = [1, 2, 3, 4, 5].describe(x => x)
+    print(`{s?.count ?? 0} {s?.mean ?? 0.0}`)
+    print(`{s?.min ?? 0.0} {s?.q1 ?? 0.0} {s?.median ?? 0.0} {s?.q3 ?? 0.0} {s?.max ?? 0.0}`)
+}

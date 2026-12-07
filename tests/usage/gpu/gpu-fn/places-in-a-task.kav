@@ -1,0 +1,20 @@
+// Item: gpu fn
+// Category: places
+// About: A `map` of a `gpu fn` can run in a spawned task, and the task gives its result.
+// Spec: 15.2, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, list.map
+// Needs: gpu
+// expect output: [10, 20, 30]
+
+gpu fn tenfold(n: UInt32) -> UInt32 {
+    n * 10
+}
+
+fn main() ! Error {
+    const ns: [UInt32] = [1, 2, 3]
+    const task = spawn ns.map(tenfold)
+    print(try task.wait())
+}

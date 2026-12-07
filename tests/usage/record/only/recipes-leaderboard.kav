@@ -1,0 +1,29 @@
+// Item: only
+// Category: recipes
+// About: A leaderboard shows the top players with only their names and scores.
+// Spec: 2.24, 14.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sort_by, list.map
+// expect output: [(name: "Ravi", score: 90), (name: "Asha", score: 75)]
+
+type Player {
+    id: Int
+    name: String
+    score: Int
+    email: String
+}
+
+fn top(players: [Player], count: Int) -> [(Player only name, score)] {
+    players.sort_by(p => -p.score)[:count].map(p => p.only(name, score))
+}
+
+fn main() {
+    const players = [
+        Player(id: 1, name: "Asha", score: 75, email: "asha@example.com"),
+        Player(id: 2, name: "Ravi", score: 90, email: "ravi@example.com"),
+        Player(id: 3, name: "Meera", score: 60, email: "meera@example.com"),
+    ]
+    print(top(players, 2))
+}

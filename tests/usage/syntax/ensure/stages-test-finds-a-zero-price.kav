@@ -1,0 +1,21 @@
+// Item: ensure
+// Category: stages
+// About: An ensure that a discount lowers the price holds for main's price, and kavach test finds the price 0, for which it is false.
+// Spec: 7.2, 7.7, 11.2, 11.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require
+// expect output: 180
+// expect test fail
+
+fn discounted(price: Int) -> Int
+    require price >= 0 and price < 1_000_000
+    ensure result < price
+{
+    price * 9 / 10
+}
+
+fn main() {
+    print(discounted(200))
+}

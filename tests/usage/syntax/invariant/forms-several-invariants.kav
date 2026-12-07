@@ -1,0 +1,27 @@
+// Item: invariant
+// Category: forms
+// About: A type may have several invariants, one joined with and; the panic names the one that broke.
+// Spec: 7.3, 7.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Slot(start: 9, end: 17)
+// expect panic: contract failed: invariant start <= end and end <= 24
+
+type Slot {
+    start: Int
+    end: Int
+
+    invariant start >= 0
+    invariant start <= end and end <= 24
+}
+
+fn main() {
+    print(Slot(start: 9, end: 17))
+    let end = 17
+    for _ in 0..2 {
+        end -= 5
+    }
+    const short = Slot(start: 9, end: end)
+    print(short)
+}

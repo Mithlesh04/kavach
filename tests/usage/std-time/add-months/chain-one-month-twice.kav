@@ -1,0 +1,17 @@
+// Item: std.time.Date.add_months
+// Category: chain
+// About: One month twice can differ from two months at once, since the first step gives February's last day.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2026-03-28
+// expect output: 2026-03-31
+
+use std.time
+
+fn main() {
+    const end_of_january = time.Date(year: 2026, month: 1, day: 31)
+    print(end_of_january.add_months(1).add_months(1).iso())
+    print(end_of_january.add_months(2).iso())
+}

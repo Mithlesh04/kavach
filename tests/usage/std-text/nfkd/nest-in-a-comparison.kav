@@ -1,0 +1,14 @@
+// Item: std.text.nfkd
+// Category: nest
+// About: nfkd's result is compared with plain text.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.text
+
+fn main() {
+    print(text.nfkd(`\u{2460}`) == "1")
+}

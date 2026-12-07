@@ -1,0 +1,15 @@
+// Item: std.io.write
+// Category: basic
+// About: io.write prints text without a line end, so the next print continues the same line.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Total: 42
+
+use std.io
+
+fn main() {
+    io.write("Total: ")
+    print(42)
+}

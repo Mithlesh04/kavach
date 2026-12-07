@@ -1,0 +1,24 @@
+// Item: std.clipboard.write_text
+// Category: places
+// About: A method of a type copies text when the method lists `Clipboard` in its `uses`.
+// Spec: 14.17, 8.1, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, type, std.clipboard.read_text
+// expect test pass
+
+use std.clipboard
+
+type Ticket {
+    code: String
+
+    fn copy_code(self) ! ClipboardError uses Clipboard {
+        try clipboard.write_text(self.code)
+    }
+}
+
+test "a ticket copies its code" uses Clipboard {
+    try Ticket(code: "TK-4410").copy_code()
+    assert (try clipboard.read_text()) == "TK-4410"
+}

@@ -1,0 +1,16 @@
+// Item: bigint.abs
+// Category: forms
+// About: math.abs(b) is the method b.abs() written as a function.
+// Spec: 14.2, 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.abs
+// expect output: 1180591620717411303424 1180591620717411303424
+
+use std.math
+
+fn main() {
+    const debt: BigInt = -(2 ** 70)
+    print(debt.abs(), math.abs(debt))
+}

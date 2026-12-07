@@ -1,0 +1,23 @@
+// Item: std.fs.set_owner
+// Category: edges
+// About: On Windows, set_owner with neither id does nothing, and fs.info gives none for both.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.info
+// Needs: files
+// Only: windows
+// expect output: none none
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-set-owner-edges"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/a.txt`, "x")
+    try fs.set_owner(`{dir}/a.txt`)
+    const info = try fs.info(`{dir}/a.txt`)
+    print(`{info.owner} {info.group}`)
+    try fs.remove_all(dir)
+}

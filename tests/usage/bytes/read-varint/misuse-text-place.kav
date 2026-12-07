@@ -1,0 +1,14 @@
+// Item: bytes.read_varint
+// Category: misuse
+// About: read_varint takes the place as an Int.
+// Spec: 2.13, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(Bytes([1]).read_varint(0))
+// expect compile error
+
+fn main() {
+    print(Bytes([1]).read_varint("0"))     // error: type-mismatch
+}

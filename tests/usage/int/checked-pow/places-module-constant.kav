@@ -1,0 +1,14 @@
+// Item: int.checked_pow
+// Category: places
+// About: checked_pow works out a module constant: the bytes in a kibibyte.
+// Spec: 14.2, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1024
+
+const kibibyte = 2.checked_pow(10) ?? 0
+
+fn main() {
+    print(kibibyte)
+}

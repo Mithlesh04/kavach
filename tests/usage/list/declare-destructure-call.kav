@@ -1,0 +1,18 @@
+// Item: list
+// Category: declare
+// About: A list of lists from a function is taken apart into two named lists, each with a default.
+// Spec: 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter
+// expect output: [72, 88] [41]
+
+fn split_scores(scores: [Int]) -> [[Int]] {
+    [scores.filter(s => s >= 50), scores.filter(s => s < 50)]
+}
+
+fn main() {
+    const [passed = [], failed = []] = split_scores([72, 41, 88])
+    print(`{passed} {failed}`)
+}

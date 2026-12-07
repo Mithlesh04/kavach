@@ -1,0 +1,16 @@
+// Item: list.count_by
+// Category: misuse
+// About: count_by needs its key, even to count the items themselves.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const fruits = ["fig", "pear", "fig"]
+//     print(fruits.count_by(f => f))
+// expect compile error
+
+fn main() {
+    const fruits = ["fig", "pear", "fig"]
+    print(fruits.count_by())            // error: arguments
+}

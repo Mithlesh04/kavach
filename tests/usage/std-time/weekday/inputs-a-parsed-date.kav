@@ -1,0 +1,16 @@
+// Item: std.time.Date.weekday
+// Category: inputs
+// About: weekday works on a date read from text as on one made by hand.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.parse_date
+// expect output: Thursday
+
+use std.time
+
+fn main() ! Error {
+    const first = try time.parse_date("2026-01-01")
+    print(first.weekday())
+}

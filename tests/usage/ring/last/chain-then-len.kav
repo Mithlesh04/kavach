@@ -1,0 +1,13 @@
+// Item: ring.last
+// Category: chain
+// About: The optional from last chains through ?. to len.
+// Spec: 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 6
+
+fn main() {
+    const words = Ring<String, max: 2>(["to", "be", "नमस्ते"])
+    print(words.last()?.len() ?? 0)
+}

@@ -1,0 +1,15 @@
+// Item: shared.update
+// Category: basic
+// About: update gives the Shared a new value worked out from the old one.
+// Spec: 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: shared.get
+// expect output: ["tea", "cake"]
+
+fn main() {
+    const cart = Shared(["tea"])
+    cart.update(items => items + ["cake"])
+    print(cart.get())
+}

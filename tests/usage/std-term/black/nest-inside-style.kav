@@ -1,0 +1,15 @@
+// Item: std.term.black
+// Category: nest
+// About: term.black can be the text term.style puts on a background; both give it back plain.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.style
+// expect output: NEW in stock
+
+use std.term
+
+fn main() {
+    print(term.style(term.black("NEW"), bg: Color.Yellow) + " in stock")
+}

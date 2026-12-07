@@ -1,0 +1,34 @@
+// Item: std.log.info
+// Category: mix
+// About: With [log] level = "warn", an event type that [log.levels] sets to "info" is still written at info, and other info events are not.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.log.levels
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [log]
+//     level = "warn"
+//
+//     [log.levels]
+//     Shipped = "info"
+// expect output: INFO Shipped(order_id: 7)
+
+use std.log
+
+type Shipped: LogEvent {
+    order_id: Int
+}
+
+type Viewed: LogEvent {
+    order_id: Int
+}
+
+fn main() {
+    log.info(Viewed(order_id: 7))
+    log.info(Shipped(order_id: 7))
+}

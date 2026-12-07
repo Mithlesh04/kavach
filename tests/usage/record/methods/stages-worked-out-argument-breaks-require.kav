@@ -1,0 +1,29 @@
+// Item: record.methods
+// Category: stages
+// About: The same call, with an argument known only while running, panics when it breaks the require.
+// Spec: 2.5, 7.1, 7.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 6
+// expect panic: contract failed: require ways > 0
+
+type Cart {
+    items: Int
+
+    fn share(self, ways: Int) -> Int
+        require ways > 0
+    {
+        self.items / ways
+    }
+}
+
+fn per_person(cart: Cart, people: Int) -> Int {
+    cart.share(people)
+}
+
+fn main() {
+    const cart = Cart(items: 12)
+    print(per_person(cart, 2))
+    print(per_person(cart, 0))
+}

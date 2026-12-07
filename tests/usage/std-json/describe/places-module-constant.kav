@@ -1,0 +1,25 @@
+// Item: std.json.describe
+// Category: places
+// About: A function's description is kept in a module constant and read from another function.
+// Spec: 2.12, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Says hello.
+
+use std.json
+
+/// Says hello.
+fn greet(name: String) -> String {
+    `Hello, {name}`
+}
+
+const greet_info = json.describe(greet)
+
+fn help() -> String {
+    greet_info.doc
+}
+
+fn main() {
+    print(help())
+}

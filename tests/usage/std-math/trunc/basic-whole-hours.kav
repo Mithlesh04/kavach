@@ -1,0 +1,15 @@
+// Item: std.math.trunc
+// Category: basic
+// About: trunc drops the digits after the point: 9.99 hours are 9 whole hours.
+// Spec: 14.5, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 9.0
+
+use std.math
+
+fn main() {
+    const hours = 9.99
+    print(math.trunc(hours))
+}

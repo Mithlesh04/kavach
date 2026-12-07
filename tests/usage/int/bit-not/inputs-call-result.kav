@@ -1,0 +1,16 @@
+// Item: int.bit_not
+// Category: inputs
+// About: bit_not of a function's result.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: -13
+
+fn level() -> Int {
+    12
+}
+
+fn main() {
+    print(level().bit_not())
+}

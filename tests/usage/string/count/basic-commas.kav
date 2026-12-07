@@ -1,0 +1,12 @@
+// Item: string.count
+// Category: basic
+// About: count gives how many times a part is in the text.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+
+fn main() {
+    print("a,b,,c".count(","))
+}

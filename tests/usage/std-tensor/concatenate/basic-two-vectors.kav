@@ -1,0 +1,14 @@
+// Item: std.tensor.concatenate
+// Category: basic
+// About: concatenate joins tensors along an axis.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [1, 2, 3]
+
+use std.tensor
+
+fn main() {
+    print(tensor.concatenate([tensor.of([1, 2]), tensor.of([3])]).items)
+}

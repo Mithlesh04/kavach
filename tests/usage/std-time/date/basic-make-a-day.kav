@@ -1,0 +1,17 @@
+// Item: std.time.Date
+// Category: basic
+// About: A Date is made from its year, month and day, and prints as a record or as ISO 8601 text.
+// Spec: 14.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2026-12-25
+// expect output: Date(year: 2026, month: 12, day: 25)
+
+use std.time
+
+fn main() {
+    const holiday = time.Date(year: 2026, month: 12, day: 25)
+    print(holiday.iso())
+    print(holiday)
+}

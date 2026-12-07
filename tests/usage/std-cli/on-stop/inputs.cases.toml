@@ -1,0 +1,24 @@
+schema = 1
+item = "std.cli.on_stop"
+category = "inputs"
+about = "cli.on_stop takes its grace {name}; no stop is asked until a signal comes."
+spec = "14.6, 5.8"
+since = "1.0.0"
+source = "ai"
+uses = "std.cli.StopHold.asked, std.cli.StopHold.done"
+template = """
+use std.cli
+
+fn main() {
+    const hold = {call}
+    print(hold.asked())
+    hold.done()
+}
+"""
+expect_output = ["false"]
+columns = ["name", "call"]
+rows = [
+  ["left-at-its-default", 'cli.on_stop()'],
+  ["in-seconds", 'cli.on_stop(grace: 2.seconds)'],
+  ["in-milliseconds", 'cli.on_stop(grace: 500.ms)'],
+]

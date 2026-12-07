@@ -1,0 +1,23 @@
+schema = 1
+item = "distinct.value"
+category = "edges"
+about = ".value of {name} gives {shown}."
+spec = "2.21, 2.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Login = distinct String
+
+fn main() {
+    const maybe: Login? = {maybe}
+    print({code})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "maybe", "code", "shown"]
+rows = [
+  ["empty-text",          "Login(\"\")",        "(maybe?.value ?? \"-\").len()", "0"],
+  ["an-optional-present", "Login(\"ravi\")",    "maybe?.value ?? \"-\"",         "ravi"],
+  ["an-optional-none",    "none",               "maybe?.value ?? \"-\"",         "-"],
+  ["unicode",             "Login(\"नमस्ते\")",   "maybe?.value ?? \"-\"",         "नमस्ते"],
+]

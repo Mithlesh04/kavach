@@ -1,0 +1,18 @@
+// Item: std.time.is_leap_year
+// Category: nest
+// About: is_leap_year chooses between two values inside an if expression.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2024 366
+// expect output: 2026 365
+
+use std.time
+
+fn main() {
+    for year in [2024, 2026] {
+        const days = if time.is_leap_year(year) { 366 } else { 365 }
+        print(`{year} {days}`)
+    }
+}

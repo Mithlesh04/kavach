@@ -1,0 +1,17 @@
+// Item: std.system.arch
+// Category: misuse
+// About: The architecture is text, so it can't be kept in an Int.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const arch: String = system.arch()
+// expect compile error
+
+use std.system
+
+fn main() {
+    const arch: Int = system.arch()         // error: type-mismatch
+    print(arch)
+}

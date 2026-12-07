@@ -1,0 +1,28 @@
+schema = 1
+item = "std.math.expm1"
+category = "edges"
+about = "expm1 of the {type} {value}: {show} is {shown}."
+spec = "14.5, 14.2, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn grow(value: {type}) {
+    const grown = math.expm1(value)
+    print({show})
+}
+
+fn main() {
+    grow({value})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "show", "shown"]
+rows = [
+  ["zero",           "Float",    "0.0",      "grown.near(0.0)",        "true"],
+  ["one",            "Float",    "1.0",      "grown.near(math.e - 1.0)", "true"],
+  ["far-below",      "Float",    "-1000.0",  "grown.near(-1.0)",       "true"],
+  ["past-largest",   "Float",    "1000.0",   "grown.is_infinite()",    "true"],
+  ["Float32-tiny",   "Float32",  "1e-20",    "grown.near(1e-20)",      "true"],
+]

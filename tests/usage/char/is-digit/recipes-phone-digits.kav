@@ -1,0 +1,17 @@
+// Item: char.is_digit
+// Category: recipes
+// About: Read only the digits of a phone number typed with a plus, spaces and a dash.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, list.filter, list.join
+// expect output: 919845012345
+
+fn digits_of(phone: String) -> String {
+    phone.chars().filter(c => c.is_digit()).join("")
+}
+
+fn main() {
+    print(digits_of("+91 98450-12345"))
+}

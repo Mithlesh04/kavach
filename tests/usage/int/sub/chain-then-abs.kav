@@ -1,0 +1,14 @@
+// Item: int.sub
+// Category: chain
+// About: sub, then abs, gives the distance between two numbers.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.abs
+// expect output: 2
+
+fn main() {
+    const floor = 1
+    print(floor.sub(3).abs())
+}

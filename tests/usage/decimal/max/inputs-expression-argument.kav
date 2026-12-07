@@ -1,0 +1,14 @@
+// Item: decimal.max
+// Category: inputs
+// About: max is called on an expression, with a literal argument that takes the Decimal type.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0
+
+fn main() {
+    const balance: Decimal = -12.30
+    const credit: Decimal = 4.30
+    print((balance + credit).max(0))
+}

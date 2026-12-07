@@ -1,0 +1,15 @@
+// Item: unfreeze
+// Category: chain
+// About: The copy unfreeze() gives is plain, so it can be frozen again in the same chain.
+// Spec: 2.20
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: freeze
+// expect output: true
+
+fn main() {
+    const frozen = [1, 2].freeze()
+    const again = frozen.unfreeze().freeze()
+    print(again == frozen)
+}

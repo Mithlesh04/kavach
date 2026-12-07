@@ -1,0 +1,23 @@
+// Item: std.test.Gen.pick
+// Category: edges
+// About: gen.pick from a list of one item gives that item every time.
+// Spec: 14.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Sample, ensure
+// expect test pass
+
+type Plan: Sample {
+    name: String
+
+    fn sample(gen: Gen) -> Plan {
+        Plan(name: gen.pick(["free"]))
+    }
+}
+
+fn plan_name(p: Plan) -> String
+    ensure result == "free"
+{
+    p.name
+}

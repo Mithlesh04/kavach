@@ -1,0 +1,39 @@
+// Item: interface.implements
+// Category: forms
+// About: A generic function with the bound T: Describe takes any type that implements it.
+// Spec: 2.8, 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper
+// expect output: USER ASHA
+// expect output: TAG NEW
+
+interface Describe {
+    fn describe(self) -> String
+}
+
+type User: Describe {
+    name: String
+
+    fn describe(self) -> String {
+        `user {self.name}`
+    }
+}
+
+type Tag: Describe {
+    text: String
+
+    fn describe(self) -> String {
+        `tag {self.text}`
+    }
+}
+
+fn shout<T: Describe>(item: T) -> String {
+    item.describe().upper()
+}
+
+fn main() {
+    print(shout(User(name: "Asha")))
+    print(shout(Tag(text: "new")))
+}

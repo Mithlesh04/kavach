@@ -1,0 +1,21 @@
+schema = 1
+item = "comments"
+category = "forms"
+about = "A comment written {form} is skipped, and the code around it runs."
+spec = "1.2"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    {line}
+}
+"""
+expect_output = ["5"]
+columns = ["form", "line"]
+rows = [
+  ["after-the-code",     'print(2 + 3)    // the total'],
+  ["inside-a-line",      'print(2 + /* the tax */ 3)'],
+  ["before-the-code",    '/* the total */ print(2 + 3)'],
+  ["nested-inside-one",  'print(2 + /* old /* inner */ note */ 3)'],
+  ["block-at-line-end",  'print(2 + 3)    /* the total */'],
+]

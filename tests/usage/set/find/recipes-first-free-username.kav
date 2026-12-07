@@ -1,0 +1,15 @@
+// Item: set.find
+// Category: recipes
+// About: The first name tried that nobody has taken.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.contains
+// expect output: asha2
+
+fn main() {
+    const taken = Set.of("asha", "asha1")
+    const tries = Set.of("asha", "asha1", "asha2", "asha3")
+    print(tries.find(name => not taken.contains(name)) ?? "none")
+}

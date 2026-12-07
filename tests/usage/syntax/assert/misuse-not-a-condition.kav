@@ -1,0 +1,19 @@
+// Item: assert
+// Category: misuse
+// About: assert takes a Bool condition, not a number.
+// Spec: 11.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     assert total > 0
+// expect compile error
+
+fn main() {
+    let total = 0
+    for p in [4, 5] {
+        total += p
+    }
+    assert total                    // error: type-mismatch
+    print(total)
+}

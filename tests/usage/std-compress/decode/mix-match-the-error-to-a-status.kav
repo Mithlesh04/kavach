@@ -1,0 +1,27 @@
+// Item: std.compress.decode
+// Category: mix
+// About: decode's error is caught and matched to an HTTP status: 413 for too large, 400 for corrupt data.
+// Spec: 14.21, 5.3, 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, match, std.compress.encode
+// expect output: 413
+// expect output: 400
+// expect output: 200
+
+use std.compress
+
+fn status(body: Bytes) -> Int {
+    const _ = compress.decode(body, Format.Gzip, most: 100) catch e => match e {
+        CompressError.TooLarge(_) => return 413,
+        CompressError.Corrupt(_) => return 400,
+    }
+    200
+}
+
+fn main() {
+    print(status(compress.encode("x".repeat(101).bytes(), Format.Gzip)))
+    print(status("plain text".bytes()))
+    print(status(compress.encode("x".repeat(100).bytes(), Format.Gzip)))
+}

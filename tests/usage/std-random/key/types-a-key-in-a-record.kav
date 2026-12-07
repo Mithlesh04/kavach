@@ -1,0 +1,20 @@
+// Item: std.random.key
+// Category: types
+// About: A random.Key is a value, so a record can hold one, as a checkpoint does, and print it inside.
+// Spec: 14.15, 2.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record
+// expect output: Checkpoint(step: 3, key: Key(high: 0, low: 9))
+
+use std.random
+
+type Checkpoint {
+    step: Int
+    key: random.Key
+}
+
+fn main() {
+    print(Checkpoint(step: 3, key: random.key(9)))
+}

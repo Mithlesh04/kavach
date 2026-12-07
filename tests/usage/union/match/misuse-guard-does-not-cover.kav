@@ -1,0 +1,27 @@
+// Item: match
+// Category: misuse
+// About: An arm with a guard may not match, so it does not cover its variant on its own.
+// Spec: 4.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     match shape {
+//         Shape.Circle(radius) if radius > 10 => "big circle",
+//         Shape.Circle(radius: _) => "small circle",
+//         Shape.Dot => "dot",
+//     }
+// expect compile error
+
+type Shape = Circle(radius: Int) | Dot
+
+fn describe(shape: Shape) -> String {
+    match shape {                                   // error: not-covered
+        Shape.Circle(radius) if radius > 10 => "big circle",
+        Shape.Dot => "dot",
+    }
+}
+
+fn main() {
+    print(describe(Shape.Dot))
+}

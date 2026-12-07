@@ -1,0 +1,22 @@
+// Item: with
+// Category: stages
+// About: The same with, given a value worked out only while running, panics when it doesn't fit the Int8 field.
+// Spec: 2.4, 2.1, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Seat(row: 20)
+// expect panic
+
+type Seat {
+    row: Int8
+}
+
+fn move_to(seat: Seat, row: Int) -> Seat {
+    seat with { row: Int8(row) }
+}
+
+fn main() {
+    print(move_to(Seat(row: 10), 20))
+    print(move_to(Seat(row: 10), 300))
+}

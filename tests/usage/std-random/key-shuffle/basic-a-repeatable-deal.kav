@@ -1,0 +1,18 @@
+// Item: std.random.Key.shuffle
+// Category: basic
+// About: key.shuffle gives the same items in an order the key chooses, the same on every call.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sort
+// expect output: true true
+
+use std.random
+
+fn main() {
+    const cards = ["ace", "king", "queen", "jack"]
+    const k = random.key(9)
+    const dealt = k.shuffle(cards)
+    print(`{dealt.sort() == cards.sort()} {k.shuffle(cards) == dealt}`)
+}

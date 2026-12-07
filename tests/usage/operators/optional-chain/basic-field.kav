@@ -1,0 +1,22 @@
+// Item: operator.optional-chain
+// Category: basic
+// About: `x?.field` reads a field through an optional: none when x is none.
+// Spec: 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 250
+// expect output: none
+
+type Order {
+    total: Int
+}
+
+fn latest(found: Bool) -> Order? {
+    if found { Order(total: 250) } else { none }
+}
+
+fn main() {
+    print(latest(true)?.total)
+    print(latest(false)?.total)
+}

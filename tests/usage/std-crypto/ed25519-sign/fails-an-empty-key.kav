@@ -1,0 +1,24 @@
+// Item: std.crypto.ed25519_sign
+// Category: fails
+// About: Signing with a key that isn't an Ed25519 secret key fails with BadKey.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: bad key
+
+use std.crypto
+
+fn main() {
+    const signature = crypto.ed25519_sign(Bytes([]), "order 7".bytes()) catch e => match e {
+        CryptoError.BadKey(_) => {
+            print("bad key")
+            return
+        },
+        CryptoError.Tampered => {
+            print("tampered")
+            return
+        },
+    }
+    print(signature.len())
+}

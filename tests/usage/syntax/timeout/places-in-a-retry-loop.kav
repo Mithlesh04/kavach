@@ -1,0 +1,29 @@
+// Item: timeout
+// Category: places
+// About: A loop tries a slow call with a longer time limit each round; the first gives up, the second gets the value.
+// Spec: 9.6, 9.7, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, catch, duration, std.time.sleep_ms
+// Needs: clock
+// expect output: timed out after 10 ms
+// expect output: limit 10: -1
+// expect output: limit 500: 100
+
+use std.time
+
+fn slow_lookup(ms: Int) -> Int {
+    time.sleep_ms(ms)
+    ms
+}
+
+fn main() {
+    for limit_ms in [10, 500] {
+        const found = slow_lookup(100).timeout(limit_ms.ms) catch e => {
+            print(e)
+            -1
+        }
+        print(`limit {limit_ms}: {found}`)
+    }
+}

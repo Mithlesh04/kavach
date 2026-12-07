@@ -1,0 +1,19 @@
+// Item: std.term.white
+// Category: nest
+// About: term.white can be the value of a match arm.
+// Spec: 14.13, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect output: ok
+
+use std.term
+
+fn main() {
+    const code = 0
+    print(match code {
+        0 => term.white("ok"),
+        _ => "error",
+    })
+}

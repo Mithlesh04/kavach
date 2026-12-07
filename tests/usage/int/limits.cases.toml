@@ -1,0 +1,19 @@
+schema = 1
+item = "int"
+category = "limits"
+about = "A {type} parameter takes its smallest value, {min}, and its largest, {max}."
+spec = "2.1, 1.7, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn keep(value: {type}) -> {type} {
+    value
+}
+
+fn main() {
+    print(keep({min}), keep({max}))
+}
+'''
+expect_output = ["{min} {max}"]
+rows_from = "values"
+where = { family = "int" }

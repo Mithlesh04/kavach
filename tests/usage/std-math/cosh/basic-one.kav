@@ -1,0 +1,15 @@
+// Item: std.math.cosh
+// Category: basic
+// About: cosh(1.0) is near (e + 1 / e) / 2.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(math.cosh(1.0).near((math.e + 1.0 / math.e) / 2.0))
+}

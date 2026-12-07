@@ -1,0 +1,22 @@
+// Item: std.system.bios
+// Category: recipes
+// About: A support tool writes the firmware's maker and version, or "unknown" for each the system doesn't say.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.starts_with
+// Needs: machine
+// expect output: true
+
+use std.system
+
+fn or_unknown(text: String) -> String {
+    if text == "" { "unknown" } else { text }
+}
+
+fn main() {
+    const bios = system.bios()
+    const line = `firmware: {or_unknown(bios.maker)} {or_unknown(bios.version)}`
+    print(line.starts_with("firmware: "))
+}

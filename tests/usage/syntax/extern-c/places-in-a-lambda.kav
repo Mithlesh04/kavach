@@ -1,0 +1,26 @@
+// Item: extern c
+// Category: places
+// About: A C function is called from an unsafe block inside a lambda given to map.
+// Spec: 10.7, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, lambda, list.map
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "distances"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: [3, 0, 7]
+
+extern c "c" {
+    fn llabs(n: Int) -> Int
+}
+
+fn main() {
+    const moves = [-3, 0, 7]
+    const steps = moves.map(m => unsafe { llabs(m) })
+    print(steps)
+}

@@ -1,0 +1,13 @@
+// Item: string.remove_suffix
+// Category: chain
+// About: remove_suffix after trim_end takes a slash off a path written with a line break.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.trim_end
+// expect output: docs/spec
+
+fn main() {
+    print(`docs/spec/\n`.trim_end().remove_suffix("/"))
+}

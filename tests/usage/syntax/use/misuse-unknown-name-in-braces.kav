@@ -1,0 +1,29 @@
+// Item: use
+// Category: misuse
+// About: A name in use braces that the module doesn't declare is refused.
+// Spec: 10.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/cart.kav
+//     pub fn total(prices: [Int]) -> Int {
+//         prices.sum(p => p)
+//     }
+// Fix:
+//     use cart.{total}
+//
+//     fn main() {
+//         print(total([3, 4]))
+//     }
+// expect compile error
+
+use cart.{sum_all}              // error: unknown-name
+
+fn main() {
+    print(sum_all([3, 4]))
+}

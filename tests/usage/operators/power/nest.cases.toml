@@ -1,0 +1,21 @@
+schema = 1
+item = "operator.power"
+category = "nest"
+about = "`{expr}` is {out}: {why}."
+spec = "1.8"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    print({expr})
+}
+"""
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "why"]
+rows = [
+  ["power-before-mul",       '2 * 3 ** 2',      '18', "`**` binds tighter than `*`"],
+  ["parentheses-first",      '(2 * 3) ** 2',    '36', "parentheses group first"],
+  ["power-before-sub",       '10 - 2 ** 3',     '2',  "`**` binds tighter than `-`"],
+  ["negative-base-grouped",  '(-3) ** 2',       '9',  "a minus inside parentheses belongs to the base"],
+  ["three-right-to-left",    '2 ** 2 ** 2 ** 0', '4', "`**` groups from the right: 2 ** (2 ** (2 ** 0))"],
+]

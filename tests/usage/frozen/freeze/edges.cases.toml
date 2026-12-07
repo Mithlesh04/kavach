@@ -1,0 +1,22 @@
+schema = 1
+item = "freeze"
+category = "edges"
+about = "freeze() on {name} prints the value as it was."
+spec = "2.20, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const frozen = {code}.freeze()
+    print(frozen)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "code", "shown"]
+rows = [
+  ["an-empty-list",   "[0][1:]",          "[]"],
+  ["a-number",        "(42)",               "42"],
+  ["empty-text",      "\"\"",             ""],
+  ["unicode-text",    "\"नमस्ते\"",       "नमस्ते"],
+  ["a-deep-list",     "[[[1]]]",          "[[[1]]]"],
+]

@@ -1,0 +1,25 @@
+schema = 1
+item = "int.mod"
+category = "fails"
+about = "mod by 0 on {type} panics, as % does."
+spec = "14.2, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn wrap(left: {type}, right: {type}) -> {type} {
+    left.mod(right)
+}
+
+fn main() {
+    print(wrap(9, 0))
+}
+'''
+expect_panic = ""
+columns = ["type"]
+rows = [
+  ["Int8"],
+  ["UInt16"],
+  ["Int32"],
+  ["UInt64"],
+  ["UInt<bits: 12>"],
+]

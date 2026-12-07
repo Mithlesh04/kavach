@@ -1,0 +1,35 @@
+// Item: std.grpc.call
+// Category: places
+// About: grpc.call runs inside a spawned task, and its answer or error comes out of wait.
+// Spec: 14.14, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, std.grpc.serve, std.grpc.read, std.grpc.reply, std.net.listen
+// Needs: net
+// expect output: 10 + 20 = 30
+
+use std.grpc
+use std.net
+
+pub type Pair {
+    a: Int
+    b: Int
+}
+
+pub type Sum {
+    total: Int
+}
+
+fn add(call: GrpcCall) -> GrpcReply {
+    const pair = grpc.read<Pair>(call) catch _ => Pair(a: 0, b: 0)
+    grpc.reply(Sum(total: pair.a + pair.b))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, add)
+    const target = `http://{listener.address()}`
+    const task = spawn grpc.call<Pair, Sum>(target, "/math.Adder/Add", Pair(a: 10, b: 20))
+    print(`10 + 20 = {(try task.wait()).total}`)
+}

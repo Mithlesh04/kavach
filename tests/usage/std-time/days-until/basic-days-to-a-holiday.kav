@@ -1,0 +1,16 @@
+// Item: std.time.Date.days_until
+// Category: basic
+// About: days_until counts the days from one date to another.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 51
+
+use std.time
+
+fn main() {
+    const today = time.Date(year: 2026, month: 11, day: 4)
+    const holiday = time.Date(year: 2026, month: 12, day: 25)
+    print(today.days_until(holiday))
+}

@@ -1,0 +1,21 @@
+// Item: if
+// Category: mix
+// About: An if whose one branch is none and the other an Int gives an Int?.
+// Spec: 4.1, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.default
+// expect output: 50
+// expect output: none
+// expect output: 0
+
+fn discount(member: Bool) -> Int? {
+    if member { 50 } else { none }
+}
+
+fn main() {
+    print(discount(true))
+    print(discount(false))
+    print(discount(false) ?? 0)
+}

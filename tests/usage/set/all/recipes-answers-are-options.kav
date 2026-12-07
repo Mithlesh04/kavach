@@ -1,0 +1,16 @@
+// Item: set.all
+// Category: recipes
+// About: Every answer picked must be one of the options.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.contains
+// expect output: true
+// expect output: false
+
+fn main() {
+    const options = ["a", "b", "c", "d"]
+    print(Set.of("b", "d").all(p => options.contains(p)))
+    print(Set.of("a", "e").all(p => options.contains(p)))
+}

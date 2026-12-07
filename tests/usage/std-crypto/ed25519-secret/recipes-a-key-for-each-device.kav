@@ -1,0 +1,24 @@
+// Item: std.crypto.ed25519_secret
+// Category: recipes
+// About: Each device makes its own secret key and registers only the public key; a server checks each report against the device it claims to come from.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_public, std.crypto.ed25519_sign, std.crypto.ed25519_verify, dict
+// expect output: sensor-1: true
+// expect output: sensor-2: false
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const sensor1 = crypto.ed25519_secret()
+    const sensor2 = crypto.ed25519_secret()
+    const registered = {"sensor-1": try crypto.ed25519_public(sensor1), "sensor-2": try crypto.ed25519_public(sensor2)}
+    const report = "temp=21".bytes()
+    const signature = try crypto.ed25519_sign(sensor1, report)
+    for name in ["sensor-1", "sensor-2"] {
+        const public = registered.get(name) ?? Bytes([])
+        print(`{name}: {crypto.ed25519_verify(public, report, signature)}`)
+    }
+}

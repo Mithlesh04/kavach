@@ -1,0 +1,16 @@
+// Item: dict.keys
+// Category: nest
+// About: keys gives the list a for loop walks.
+// Spec: 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: asha
+// expect output: ravi
+
+fn main() {
+    const ages = {"asha": 31, "ravi": 27}
+    for name in ages.keys() {
+        print(name)
+    }
+}

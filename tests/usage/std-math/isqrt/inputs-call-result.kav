@@ -1,0 +1,18 @@
+// Item: std.math.isqrt
+// Category: inputs
+// About: isqrt takes the result of a call: the side of a square board for a count of cells.
+// Spec: 14.5, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+
+use std.math
+
+fn cells(rows: [[Int]]) -> Int {
+    rows.len() * rows[0].len()
+}
+
+fn main() {
+    print(math.isqrt(cells([[1, 2, 3], [4, 5, 6], [7, 8, 9]])))
+}

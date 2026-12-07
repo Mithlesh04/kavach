@@ -1,0 +1,13 @@
+// Item: int.checked_div
+// Category: basic
+// About: checked_div gives the quotient as an optional.
+// Spec: 5.6, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 25
+
+fn main() {
+    const total = 100
+    print(total.checked_div(4))
+}

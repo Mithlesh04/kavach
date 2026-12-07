@@ -1,0 +1,20 @@
+// Item: literal
+// Category: forms
+// About: A checker that gives the value makes the literal an Int, worked out when compiling.
+// Spec: 10.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, catch, int.convert
+// expect output: 65536
+
+literal kib: Int check read_kib
+
+fn read_kib(text: String) -> Int ! [LiteralProblem] {
+    const n = Int(text) catch _ => fail [LiteralProblem(at: 0, length: text.len(), message: "a size in KiB is a whole number")]
+    n * 1024
+}
+
+fn main() {
+    print(kib"64")
+}

@@ -1,0 +1,16 @@
+// Item: list.pivot
+// Category: misuse
+// About: pivot needs a cell lambda that says what each group of items gives.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const sales = [("north", 1), ("south", 1)]
+//     print(sales.pivot(s => s.0, s => s.1, g => g.len()))
+// expect compile error
+
+fn main() {
+    const sales = [("north", 1), ("south", 1)]
+    print(sales.pivot(s => s.0, s => s.1))          // error: arguments
+}

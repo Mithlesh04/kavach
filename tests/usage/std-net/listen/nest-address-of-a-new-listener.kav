@@ -1,0 +1,16 @@
+// Item: std.net.listen
+// Category: nest
+// About: The listener net.listen gives can be used inside a larger expression, without a name of its own.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.Listener.address
+// Needs: net
+// expect output: true
+
+use std.net
+
+fn main() ! Error {
+    print((try net.listen("127.0.0.1:0")).address().starts_with("127.0.0.1:"))
+}

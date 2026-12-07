@@ -1,0 +1,16 @@
+// Item: list.contains
+// Category: misuse
+// About: JavaScript's includes is refused with a message that names contains.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const guests = ["Asha", "Ravi"]
+//     print(guests.contains("Ravi"))
+// expect compile error
+
+fn main() {
+    const guests = ["Asha", "Ravi"]
+    print(guests.includes("Ravi"))      // error: not-kavach
+}

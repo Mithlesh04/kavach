@@ -1,0 +1,27 @@
+// Item: context
+// Category: misuse
+// About: context is a keyword only after a try expression; elsewhere the line can't be read.
+// Spec: 5.7, 1.6, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, fail
+// Fix:
+//     const text = try read_settings(path) context "loading settings"
+// expect compile error
+
+fn read_settings(path: String) -> String ! Error {
+    if path.is_empty() {
+        fail Error("no path")
+    }
+    "port = 80"
+}
+
+fn load(path: String) -> String ! Error {
+    const text = read_settings(path) context "loading settings"     // error: syntax
+    text
+}
+
+fn main() {
+    print(load("app.toml") catch e => `{e}`)
+}

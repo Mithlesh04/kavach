@@ -1,0 +1,22 @@
+// Item: std.net.bind
+// Category: edges
+// About: Two datagrams sent one after the other arrive as two, never joined into one, in whatever order they come.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.UdpSocket.send, std.net.UdpSocket.receive, list.sort
+// Needs: net
+// expect output: [1, 3]
+
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    try sock.send("a".bytes(), sock.address())
+    try sock.send("bcd".bytes(), sock.address())
+    const first = try sock.receive().timeout(5.seconds)
+    const second = try sock.receive().timeout(5.seconds)
+    print([first.data.len(), second.data.len()].sort())
+    sock.close()
+}

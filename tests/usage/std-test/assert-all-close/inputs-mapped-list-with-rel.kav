@@ -1,0 +1,18 @@
+// Item: std.test.assert_all_close
+// Category: inputs
+// About: test.assert_all_close takes lists held in variables, one made by map, and a rel tolerance.
+// Spec: 14.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: all close
+
+use std.test
+
+fn main() ! Error {
+    const prices = [10.0, 20.0, 40.0]
+    const with_tax = prices.map(p => p * 1.18)
+    try test.assert_all_close(with_tax, [11.8, 23.6, 47.2], rel: 1e-6)
+    print("all close")
+}

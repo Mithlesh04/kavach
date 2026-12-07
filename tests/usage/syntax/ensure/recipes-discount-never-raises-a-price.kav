@@ -1,0 +1,23 @@
+// Item: ensure
+// Category: recipes
+// About: A discount promises a price that is never below zero and never above the price before it.
+// Spec: 7.2, 7.1, 7.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require
+// expect output: 44910
+// expect output: 0
+
+fn discounted(paise: Int, percent: Int) -> Int
+    require paise >= 0 and paise < 1_000_000_000
+    require percent >= 0 and percent <= 100
+    ensure result >= 0 and result <= paise
+{
+    paise - paise * percent / 100
+}
+
+fn main() {
+    print(discounted(49900, 10))
+    print(discounted(49900, 100))
+}

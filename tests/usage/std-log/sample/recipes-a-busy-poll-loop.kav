@@ -1,0 +1,32 @@
+// Item: std.log.sample
+// Category: recipes
+// About: A poll loop writes only one in every five empty polls, so the log isn't flooded, and every order it finds; the sampler counts only its own calls.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: INFO EmptyPoll(round: 1)
+// expect output: INFO EmptyPoll(round: 6)
+// expect output: INFO Found(order_id: 7)
+// expect output: INFO EmptyPoll(round: 12)
+
+use std.log
+
+type EmptyPoll: LogEvent {
+    round: Int
+}
+
+type Found: LogEvent {
+    order_id: Int
+}
+
+fn main() {
+    const empty = log.sample<EmptyPoll>(every: 5)
+    for round in 1..=12 {
+        if round == 9 {
+            log.info(Found(order_id: 7))
+        } else {
+            empty.info(EmptyPoll(round: round))
+        }
+    }
+}

@@ -1,0 +1,19 @@
+// Item: std.random.key
+// Category: places
+// About: A pub function that makes and draws from a key needs no uses Random.
+// Spec: 14.15, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.Key.uniform
+// expect output: true
+
+use std.random
+
+pub fn noise(seed: Int) -> Float {
+    random.key(seed).uniform<Float>()
+}
+
+fn main() {
+    print(noise(3) == noise(3))
+}

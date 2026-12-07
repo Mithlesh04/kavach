@@ -1,0 +1,15 @@
+// Item: std.random.pick
+// Category: chain
+// About: The picked text feeds a method through optional chaining.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper
+// expect output: OK
+
+use std.random
+
+fn main() {
+    print(random.pick(["ok"])?.upper() ?? "")
+}

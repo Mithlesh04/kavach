@@ -1,0 +1,14 @@
+// Item: int.rem
+// Category: places
+// About: rem is called inside a lambda given to filter, keeping the multiples of 5.
+// Spec: 2.16, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter
+// expect output: [10, 15, 30]
+
+fn main() {
+    const amounts = [10, 15, 22, 30]
+    print(amounts.filter(n => n.rem(5) == 0))
+}

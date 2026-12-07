@@ -1,0 +1,28 @@
+// Item: std.json.describe
+// Category: recipes
+// About: Print a help line for each command of a tool, from its signature and doc comment.
+// Spec: 2.12, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.map, list.join
+// expect output: list_orders(): Lists the orders.
+// expect output: create_order(item, qty): Makes an order.
+
+use std.json
+
+/// Lists the orders.
+fn list_orders() -> [String] {
+    []
+}
+
+/// Makes an order.
+fn create_order(item: String, qty: Int) -> String {
+    `{qty} x {item}`
+}
+
+fn main() {
+    for d in [json.describe(list_orders), json.describe(create_order)] {
+        print(`{d.name}({d.params.map(p => p.name).join(", ")}): {d.doc}`)
+    }
+}

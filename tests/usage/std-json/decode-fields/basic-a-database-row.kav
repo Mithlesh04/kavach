@@ -1,0 +1,20 @@
+// Item: std.json.decode_fields
+// Category: basic
+// About: decode_fields makes a record from its fields' names and Json values, as a database row gives them.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.of
+// expect output: Product(sku: "p-1", price: 250)
+
+use std.json
+
+type Product {
+    sku: String
+    price: Int
+}
+
+fn main() ! JsonError {
+    print(try json.decode_fields<Product>(["sku", "price"], [json.of("p-1"), json.of(250)]))
+}

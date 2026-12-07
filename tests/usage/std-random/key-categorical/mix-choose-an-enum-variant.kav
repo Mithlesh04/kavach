@@ -1,0 +1,18 @@
+// Item: std.random.Key.categorical
+// Category: mix
+// About: categorical's index picks one of an enum's variants from Reply.all(), skipping the one weighted 0.
+// Spec: 14.15, 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union
+// expect output: true
+
+use std.random
+
+type Reply = Yes | No | Maybe
+
+fn main() {
+    const reply = Reply.all()[random.key(8).categorical([1.0, 0.0, 1.0])]
+    print(reply != Reply.No)
+}

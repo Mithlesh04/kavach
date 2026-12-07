@@ -1,0 +1,23 @@
+// Item: std.gpu.canvas
+// Category: misuse
+// About: A canvas draws, so it needs `Window` though it opens none, and a `pub` function must say so.
+// Spec: 14.24.1, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn blank() -> [UInt8] ! GpuError uses Window {
+// expect compile error
+
+use std.gpu
+
+pub fn blank() -> [UInt8] ! GpuError {
+    const canvas = try gpu.canvas(1, 1)          // error: capability
+    const frame = try canvas.frame()
+    frame.clear(1.0, 1.0, 1.0)
+    frame.show()
+    canvas.pixels()
+}
+
+fn main() {
+}

@@ -1,0 +1,15 @@
+// Item: float.compare
+// Category: chain
+// About: compare of two equal floats gives 0, which feeds is_even.
+// Spec: 2.16, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.is_even
+// expect output: true
+
+fn main() {
+    const left = 0.5
+    const right = 0.5
+    print(left.compare(right).is_even())
+}

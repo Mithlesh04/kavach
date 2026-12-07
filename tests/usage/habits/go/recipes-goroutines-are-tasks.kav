@@ -1,0 +1,21 @@
+// Item: habits.go
+// Category: recipes
+// About: Go's `go total(...)` with a channel or WaitGroup in Kavach: `spawn` starts a task, and `.wait()` gives its result.
+// Spec: 9.1, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, catch, list.sum
+// expect output: 120
+
+fn total(prices: [Int]) -> Int {
+    prices.sum(p => p)
+}
+
+fn main() {
+    const morning = spawn total([20, 35, 15])
+    const evening = spawn total([40, 10])
+    const first = morning.wait() catch 0
+    const second = evening.wait() catch 0
+    print(first + second)
+}

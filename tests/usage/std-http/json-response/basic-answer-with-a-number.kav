@@ -1,0 +1,19 @@
+// Item: std.http.json_response
+// Category: basic
+// About: http.json_response makes a response whose body is the JSON of a value.
+// Spec: 14.11, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.of, std.json.decode
+// expect output: 201
+// expect output: 7
+
+use std.http
+use std.json
+
+fn main() ! Error {
+    const answer = http.json_response(201, json.of(7))
+    print(answer.status)
+    print(try json.decode<Int>(answer.body.text() ?? ""))
+}

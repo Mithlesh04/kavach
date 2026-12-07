@@ -1,0 +1,17 @@
+// Item: std.math.atan
+// Category: misuse
+// About: atan takes one number; the angle of a point (x, y) is atan2(y, x).
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.atan2
+// Fix:
+//     print(math.atan2(1.0, 2.0))
+// expect compile error
+
+use std.math
+
+fn main() {
+    print(math.atan(1.0, 2.0))       // error: arguments
+}

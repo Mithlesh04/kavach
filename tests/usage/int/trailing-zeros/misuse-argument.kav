@@ -1,0 +1,15 @@
+// Item: int.trailing_zeros
+// Category: misuse
+// About: trailing_zeros takes no argument.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(flags.trailing_zeros())
+// expect compile error
+
+fn main() {
+    const flags: UInt8 = 0b1011_0000
+    print(flags.trailing_zeros(1))       // error: arguments
+}

@@ -1,0 +1,32 @@
+// Item: std.term.style
+// Category: recipes
+// About: A job list puts a PASS or FAIL badge in front of each job; the badges print as plain text when output is not a terminal.
+// Spec: 14.13, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if
+// expect output: PASS build
+// expect output: FAIL deploy
+
+use std.term
+
+type Job {
+    name: String
+    ok: Bool
+}
+
+fn badge(ok: Bool) -> String {
+    if ok {
+        term.style("PASS", fg: Color.Black, bg: Color.Green)
+    } else {
+        term.style("FAIL", fg: Color.White, bg: Color.Red)
+    }
+}
+
+fn main() {
+    const jobs = [Job(name: "build", ok: true), Job(name: "deploy", ok: false)]
+    for j in jobs {
+        print(badge(j.ok) + " " + j.name)
+    }
+}

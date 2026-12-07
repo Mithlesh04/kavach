@@ -1,0 +1,13 @@
+// Item: decimal.min
+// Category: basic
+// About: min gives the cheaper of two quotes.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 9.99
+
+fn main() {
+    const quote: Decimal = 12.50
+    print(quote.min(9.99))
+}

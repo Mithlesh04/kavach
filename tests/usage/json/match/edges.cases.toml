@@ -1,0 +1,27 @@
+schema = 1
+item = "match"
+category = "edges"
+about = "A Json.Number pattern gives the digits {text} as they were written."
+spec = "2.12, 4.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.parse"
+template = '''
+use std.json
+
+fn main() ! JsonError {
+    const value = try json.parse("{text}")
+    match value {
+        Json.Number(digits) => print(digits),
+        _ => print("not a number"),
+    }
+}
+'''
+expect_output = ["{text}"]
+columns = ["text"]
+rows = [
+  ["-0"],
+  ["0.10"],
+  ["1E5"],
+  ["12345678901234567890"],
+]

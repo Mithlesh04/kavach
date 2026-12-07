@@ -1,0 +1,19 @@
+// Item: unfreeze
+// Category: places
+// About: unfreeze() is the last line of a function, so the function gives a copy that can change.
+// Spec: 2.20, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.push
+// expect output: [1, 2, 3]
+
+fn editable(rows: Frozen<[Int]>) -> [Int] {
+    rows.unfreeze()
+}
+
+fn main() {
+    let rows = editable([1, 2].freeze())
+    rows.push(3)
+    print(rows)
+}

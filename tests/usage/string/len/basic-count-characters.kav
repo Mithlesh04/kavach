@@ -1,0 +1,12 @@
+// Item: string.len
+// Category: basic
+// About: len gives how many characters a text has.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4
+
+fn main() {
+    print("chai".len())
+}

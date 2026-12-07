@@ -1,0 +1,24 @@
+schema = 1
+item = "unknown"
+category = "convert"
+about = "JSON writes the value an Unknown holds: {name}."
+spec = "2.23, 2.12"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.stringify, std.json.of"
+template = '''
+use std.json
+
+fn main() {
+    const u: Unknown = {value}
+    print({code})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "value", "code", "shown"]
+rows = [
+  ["a-number",        "7",                       "json.stringify(u)",     "7"],
+  ["a-list",          "[\"a\", \"b\"]",          "json.stringify(u)",     "[\"a\",\"b\"]"],
+  ["a-dict",          "{\"a\": 1}",              "json.stringify(u)",     "{\"a\":1}"],
+  ["as-a-json-value", "[1, 2]",                  "json.of(u)",            "[1,2]"],
+]

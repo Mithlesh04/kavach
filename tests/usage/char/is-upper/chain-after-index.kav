@@ -1,0 +1,13 @@
+// Item: char.is_upper
+// Category: chain
+// About: is_upper is called on the first character of a name.
+// Spec: 14.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.index
+// expect output: true
+
+fn main() {
+    print("Asha"[0].is_upper())
+}

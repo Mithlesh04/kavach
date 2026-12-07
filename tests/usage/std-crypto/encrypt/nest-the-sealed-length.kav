@@ -1,0 +1,16 @@
+// Item: std.crypto.encrypt
+// Category: nest
+// About: The sealed bytes hold a nonce and a tag besides the ciphertext, so they are longer than the data.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.aes_key
+// expect output: true
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const data = "card 4242".bytes()
+    print((try crypto.encrypt(crypto.aes_key(), data)).len() > data.len())
+}

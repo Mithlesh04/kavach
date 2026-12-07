@@ -1,0 +1,24 @@
+schema = 1
+item = "list.map"
+category = "edges"
+about = "map over {what} gives {shown}."
+spec = "2.2, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    print(items.map({f}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "f", "shown"]
+rows = [
+  ["empty",          "an empty list",                "[Int]",      "[]",                      "n => n * 2",              "[]"],
+  ["one",            "a list of one",                "[Int]",      "[-3]",                    "n => n * n",              "[9]"],
+  ["unicode-text",   "Unicode text",                 "[String]",   "[\"chai\", \"नमस्ते\"]",  "w => w + \"!\"",           "[\"chai!\", \"नमस्ते!\"]"],
+  ["nested",         "a list of lists",              "[[Int]]",    "[[1], []]",               "r => r.len()",            "[1, 0]"],
+  ["to-optional",    "items to optionals",           "[Int]",      "[0, 5]",                  "n => [7].get(n)",         "[7, none]"],
+  ["past-int8",      "the largest Int8, widened",    "[Int8]",     "[127]",                   "n => Int(n) + 1",         "[128]"],
+  ["to-bool",        "numbers to Bools",             "[Int]",      "[1, 2]",                  "n => n.is_even()",        "[false, true]"],
+]

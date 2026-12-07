@@ -1,0 +1,19 @@
+// Item: std.math.mix
+// Category: nest
+// About: mix inside mix blends across a square: the middle of four corners is their average.
+// Spec: 14.5, 1.11
+// Since: 1.0.0
+// Uses: float
+// Source: ai
+// Schema: 1
+// expect output: 2.5
+
+use std.math
+
+fn corners(a: Float32, b: Float32, c: Float32, d: Float32, x: Float32, y: Float32) -> Float32 {
+    math.mix(math.mix(a, b, x), math.mix(c, d, x), y)
+}
+
+fn main() {
+    print(corners(1.0, 2.0, 3.0, 4.0, 0.5, 0.5))
+}

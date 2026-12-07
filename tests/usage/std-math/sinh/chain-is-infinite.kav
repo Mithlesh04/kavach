@@ -1,0 +1,15 @@
+// Item: std.math.sinh
+// Category: chain
+// About: sinh of a big number passes the largest Float, so it is infinity, and is_infinite says so.
+// Spec: 14.5, 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.is_infinite
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(math.sinh(1000.0).is_infinite())
+}

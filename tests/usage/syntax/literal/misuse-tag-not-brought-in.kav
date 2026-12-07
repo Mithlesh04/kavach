@@ -1,0 +1,51 @@
+// Item: literal
+// Category: misuse
+// About: A tag from a dependency is written through the package's name or brought in with use; written alone without that, it is unknown.
+// Spec: 10.15, 10.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: package, pub(out), use
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [dependencies]
+//     paths = { path = "paths" }
+// File: paths/kavach.toml
+//     [package]
+//     name = "paths"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: paths/src/lib.kav
+//     pub(out) type Route {
+//         text: String
+//     }
+//
+//     pub(out) literal route: Route check check_route
+//
+//     fn check_route(text: String) -> [LiteralProblem] {
+//         if text.starts_with("/") {
+//             return []
+//         }
+//         [LiteralProblem(at: 0, message: "a route starts with /")]
+//     }
+//
+//     pub(out) fn path_of(r: Route) -> String {
+//         r.text
+//     }
+// Fix:
+//     use paths
+//
+//     fn main() {
+//         print(paths.path_of(paths.route"/orders"))
+//     }
+// expect compile error
+
+use paths
+
+fn main() {
+    print(paths.path_of(route"/orders"))    // error: unknown-name
+}

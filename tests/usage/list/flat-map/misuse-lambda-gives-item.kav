@@ -1,0 +1,16 @@
+// Item: list.flat_map
+// Category: misuse
+// About: flat_map's lambda must give a list: a lambda giving one number is refused, and map is the method for that.
+// Spec: 2.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const words = ["tea", "sugar"]
+//     print(words.map(w => w.len()))
+// expect compile error
+
+fn main() {
+    const words = ["tea", "sugar"]
+    print(words.flat_map(w => w.len()))     // error: type-mismatch
+}

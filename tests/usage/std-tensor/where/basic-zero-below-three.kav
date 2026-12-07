@@ -1,0 +1,15 @@
+// Item: std.tensor.where
+// Category: basic
+// About: where keeps the numbers a mask marks and puts another in the rest.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [0, 0, 3, 4]
+
+use std.tensor
+
+fn main() {
+    const t = tensor.of([1, 2, 3, 4])
+    print(tensor.where(t > 2, t, 0).items)
+}

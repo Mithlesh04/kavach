@@ -1,0 +1,20 @@
+// Item: text-builder.push
+// Category: places
+// About: push runs in a for loop, adding a comma before every item but the first.
+// Spec: 2.18, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: text-builder.to_string
+// expect output: 1,4,9
+
+fn main() {
+    let csv = TextBuilder()
+    for n in 1..=3 {
+        if n > 1 {
+            csv.push(",")
+        }
+        csv.push(`{n * n}`)
+    }
+    print(csv.to_string())
+}

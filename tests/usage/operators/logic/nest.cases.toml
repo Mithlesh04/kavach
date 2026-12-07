@@ -1,0 +1,23 @@
+schema = 1
+item = "operator.logic"
+category = "nest"
+about = "`{expr}` is {out}: {why}."
+spec = "1.8"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    const yes = true
+    const no = false
+    print({expr})
+}
+"""
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "why"]
+rows = [
+  ["and-before-or",        'no and no or yes',         'true',  "`and` binds tighter than `or`: (no and no) or yes"],
+  ["not-before-and",       'not yes and no',           'false', "`not` binds tighter than `and`: (not yes) and no"],
+  ["not-before-or",        'not yes or yes',           'true',  "`not` binds tighter than `or`: (not yes) or yes"],
+  ["comparison-inside",    '1 < 2 and yes or no',      'true',  "the comparison is worked out first"],
+  ["parentheses",          'not (yes and no)',         'true',  "parentheses make `not` cover the whole"],
+]

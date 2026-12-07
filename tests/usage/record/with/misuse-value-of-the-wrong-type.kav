@@ -1,0 +1,21 @@
+// Item: with
+// Category: misuse
+// About: A with that gives a field a value of another type is refused.
+// Spec: 2.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const older = asha with { age: 32 }
+// expect compile error
+
+type User {
+    name: String
+    age: Int
+}
+
+fn main() {
+    const asha = User(name: "Asha", age: 31)
+    const older = asha with { age: "32" }      // error: type-mismatch
+    print(older)
+}

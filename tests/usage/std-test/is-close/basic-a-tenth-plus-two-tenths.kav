@@ -1,0 +1,14 @@
+// Item: std.test.is_close
+// Category: basic
+// About: 0.1 + 0.2 is not exactly 0.3, but test.is_close says the two are close.
+// Spec: 14.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.test
+
+fn main() {
+    print(test.is_close(0.1 + 0.2, 0.3))
+}

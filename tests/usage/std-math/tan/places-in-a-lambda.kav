@@ -1,0 +1,16 @@
+// Item: std.math.tan
+// Category: places
+// About: tan is called inside a lambda, for each angle of a list, rounded to three places.
+// Spec: 14.5, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda, list.map, std.math.to_radians, std.math.round
+// expect output: [0.577, 1.0, 1.732]
+
+use std.math
+
+fn main() {
+    const angles = [30.0, 45.0, 60.0]
+    print(angles.map(d => math.round(math.tan(math.to_radians(d)), 3)))
+}

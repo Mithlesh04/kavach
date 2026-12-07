@@ -1,0 +1,16 @@
+// Item: int.compare
+// Category: misuse
+// About: compare takes the receiver's own type, so an Int and a Float are refused.
+// Spec: 2.16, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(Float(count).compare(limit) < 0)
+// expect compile error
+
+fn main() {
+    const count = 7
+    const limit = 9.5
+    print(count.compare(limit) < 0)       // error: type-mismatch
+}

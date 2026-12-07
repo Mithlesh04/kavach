@@ -1,0 +1,27 @@
+schema = 1
+item = "std.math.tanh"
+category = "edges"
+about = "tanh of the {type} {value} is near {near}."
+spec = "14.5, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn squash(value: {type}) {
+    print(math.tanh(value).near({near}))
+}
+
+fn main() {
+    squash({value})
+}
+'''
+expect_output = ["true"]
+columns = ["case", "type", "value", "near"]
+rows = [
+  ["infinity",           "Float",    "math.inf",    "1.0"],
+  ["minus-infinity",     "Float",    "-math.inf",   "-1.0"],
+  ["tiny",               "Float",    "1e-20",       "1e-20"],
+  ["Float32-far",        "Float32",  "20.0",        "1.0"],
+  ["Float32-far-minus",  "Float32",  "-20.0",       "-1.0"],
+]

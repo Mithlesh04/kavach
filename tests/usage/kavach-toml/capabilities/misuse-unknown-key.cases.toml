@@ -1,0 +1,21 @@
+schema = 1
+item = "kavach-toml.capabilities"
+category = "misuse"
+about = "[capabilities] has only the key default, so {key} is an error that names it."
+spec = "10.11, 8.1"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[capabilities]\n{key} = [\"Console\"]  # error: check\n" }
+fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[capabilities]\ndefault = [\"Console\"]\n" }
+template = """
+fn main() {
+    print("never runs")
+}
+"""
+expect_compile_error = true
+columns = ["key"]
+rows = [
+  ["defaults"],
+  ["allow"],
+  ["uses"],
+]

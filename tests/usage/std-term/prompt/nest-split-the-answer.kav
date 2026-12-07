@@ -1,0 +1,15 @@
+// Item: std.term.prompt
+// Category: nest
+// About: term.prompt can sit inside a larger expression: its answer, or a default, is split into a list.
+// Spec: 14.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split
+// expect output: Tags? ["tea", "coffee"]
+
+use std.term
+
+fn main() {
+    print((term.prompt("Tags?") ?? "tea,coffee").split(","))
+}

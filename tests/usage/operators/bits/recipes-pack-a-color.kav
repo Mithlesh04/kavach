@@ -1,0 +1,19 @@
+// Item: operator.bits
+// Category: recipes
+// About: Red, green and blue are packed into one number with `<<` and `|`, and green is read back with `>>` and `&`.
+// Spec: 1.8, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 16744448
+// expect output: 128
+
+fn pack(red: Int, green: Int, blue: Int) -> Int {
+    red << 16 | green << 8 | blue
+}
+
+fn main() {
+    const orange = pack(255, 128, 0)
+    print(orange)
+    print(orange >> 8 & 0xff)
+}

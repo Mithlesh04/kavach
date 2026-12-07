@@ -1,0 +1,24 @@
+// Item: stream.map
+// Category: chain
+// About: Each item goes through map and the loop body before the next item is read.
+// Spec: 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// expect output: read 1
+// expect output: got 1
+// expect output: read 2
+// expect output: got 2
+
+fn seen(x: Int) -> Int {
+    print(`read {x}`)
+    x
+}
+
+fn main() {
+    const s: Stream<Int> = [1, 2]
+    for x in s.map(seen) {
+        print(`got {x}`)
+    }
+}

@@ -1,0 +1,15 @@
+// Item: string.split
+// Category: misuse
+// About: split needs a separator; words splits at white space.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.words
+// Fix:
+//     print("to be or".words())
+// expect compile error
+
+fn main() {
+    print("to be or".split())          // error: arguments
+}

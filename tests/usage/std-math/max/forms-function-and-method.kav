@@ -1,0 +1,17 @@
+// Item: std.math.max
+// Category: forms
+// About: math.max(a, b) and the method a.max(b) are two ways to write the same thing.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.max
+// expect output: 8 8
+
+use std.math
+
+fn main() {
+    const shorter = 3
+    const longer = 8
+    print(math.max(shorter, longer), shorter.max(longer))
+}

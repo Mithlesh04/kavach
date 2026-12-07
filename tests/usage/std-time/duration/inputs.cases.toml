@@ -1,0 +1,29 @@
+schema = 1
+item = "std.time.Duration"
+category = "inputs"
+about = "A unit after {name} makes a Duration of {ms} ms."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.time
+
+fn attempts() -> Int {
+    3
+}
+
+fn main() {
+    const retries = 4
+    const wait = {code}
+    print(`{{wait.ms}} {{retries + attempts()}}`)
+}
+"""
+expect_output = ["{ms} 7"]
+columns = ["name", "code", "ms"]
+rows = [
+  ["a-literal-with-underscores", "1_500.ms", "1500"],
+  ["a-variable", "retries.seconds", "4000"],
+  ["an-expression-in-parentheses", "(retries * 2).seconds", "8000"],
+  ["a-call-result", "attempts().minutes", "180000"],
+  ["hours", "retries.hours", "14400000"],
+]

@@ -1,0 +1,16 @@
+// Item: std.reflect.type_of
+// Category: chain
+// About: The type's name feeds a text method that writes it in capitals.
+// Spec: 14.32
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper
+// expect output: {STRING: FLOAT}
+
+use std.reflect
+
+fn main() {
+    const rates: {String: Float} = {"INR": 1.0}
+    print(reflect.type_of(rates).name.upper())
+}

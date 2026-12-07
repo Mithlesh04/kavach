@@ -1,0 +1,21 @@
+// Item: receiver.take
+// Category: misuse
+// About: take gives a Taken, not the value itself; match takes the value out.
+// Spec: 9.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: sender.put
+// Fix:
+//     const n = match receive.take() {
+//         Taken.Item(value) => value,
+//         Taken.Closed => 0,
+//     }
+// expect compile error
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    send.put(5)
+    const n: Int = receive.take()       // error: type-mismatch
+    print(n + 1)
+}

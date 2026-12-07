@@ -1,0 +1,25 @@
+// Item: std.http.text
+// Category: recipes
+// About: A handler answers the home page with 200 and any other path with a 404 that names it.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 200 welcome
+// expect output: 404 no page at /old
+
+use std.http
+
+fn page(r: Request) -> Response {
+    if r.path == "/" {
+        return http.text(200, "welcome")
+    }
+    http.text(404, `no page at {r.path}`)
+}
+
+fn main() {
+    for path in ["/", "/old"] {
+        const answer = page(Request(method: "GET", path: path, headers: [], body: Bytes([])))
+        print(`{answer.status} {answer.body.text() ?? ""}`)
+    }
+}

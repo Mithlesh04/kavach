@@ -1,0 +1,12 @@
+// Item: string.lower
+// Category: basic
+// About: lower gives the text in small letters.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: chai
+
+fn main() {
+    print("CHAI".lower())
+}

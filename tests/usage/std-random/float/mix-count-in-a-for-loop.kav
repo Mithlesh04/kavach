@@ -1,0 +1,21 @@
+// Item: std.random.float
+// Category: mix
+// About: A for loop counts the draws below 1.0, and every one of a hundred is.
+// Spec: 14.15, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 100
+
+use std.random
+
+fn main() {
+    let below = 0
+    for _ in 0..100 {
+        if random.float() < 1.0 {
+            below += 1
+        }
+    }
+    print(below)
+}

@@ -1,0 +1,34 @@
+// Item: std.grpc.talk_with
+// Category: edges
+// About: The first messages and each later turn may hold several messages, each answered as it arrives.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.serve_talks, std.grpc.read, std.grpc.reply, std.net.listen
+// Needs: net
+// expect output: 10
+// expect output: 20
+// expect output: 30
+
+use std.grpc
+use std.net
+
+pub type Count {
+    n: Int
+}
+
+fn tens(call: GrpcCall) -> GrpcReply {
+    const c = grpc.read<Count>(call) catch _ => Count(n: 0)
+    grpc.reply(Count(n: c.n * 10))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve_talks(listener, tens, ["/game.Count/Tens"])
+    const target = `http://{listener.address()}`
+    try grpc.talk_with<Count, Count>(target, "/game.Count/Tens", [Count(n: 1), Count(n: 2)], c => {
+        print(c.n)
+        if c.n == 20 { [Count(n: 3)] } else if c.n == 30 { none } else { [] }
+    })
+}

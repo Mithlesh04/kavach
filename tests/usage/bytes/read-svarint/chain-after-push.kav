@@ -1,0 +1,15 @@
+// Item: bytes.read_svarint
+// Category: chain
+// About: read_svarint reads back what push_svarint wrote.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.push_svarint
+// expect output: -1000
+
+fn main() {
+    let out = Bytes([])
+    out.push_svarint(-1000)
+    print(out.read_svarint(0)?.value ?? 0)
+}

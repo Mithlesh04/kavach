@@ -1,0 +1,14 @@
+// Item: std.text.find_float
+// Category: nest
+// About: find_float's number is doubled inside arithmetic.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 5.0
+
+use std.text
+
+fn main() {
+    print((text.find_float("2.5 kg") ?? 0.0) * 2.0)
+}

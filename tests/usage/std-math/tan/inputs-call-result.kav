@@ -1,0 +1,19 @@
+// Item: std.math.tan
+// Category: inputs
+// About: tan takes the result of a call: the height of a tree from its shadow's angle.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.to_radians, float.near
+// expect output: true
+
+use std.math
+
+fn tree_height(distance: Float, degrees: Float) -> Float {
+    distance * math.tan(math.to_radians(degrees))
+}
+
+fn main() {
+    print(tree_height(12.0, 45.0).near(12.0))
+}

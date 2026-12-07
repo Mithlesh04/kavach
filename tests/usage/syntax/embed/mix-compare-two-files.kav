@@ -1,0 +1,26 @@
+// Item: embed
+// Category: mix
+// About: The Bytes of two embedded files are compared with ==.
+// Spec: 10.16, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes, operator.equal
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: assets/a.txt
+//     same
+// File: assets/b.txt
+//     same
+// File: assets/c.txt
+//     other
+// expect output: true
+// expect output: false
+
+fn main() {
+    print(embed("assets/a.txt") == embed("assets/b.txt"))
+    print(embed("assets/a.txt") == embed("assets/c.txt"))
+}

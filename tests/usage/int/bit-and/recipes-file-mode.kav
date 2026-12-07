@@ -1,0 +1,16 @@
+// Item: int.bit_and
+// Category: recipes
+// About: Read a Unix file mode to tell whether its owner may write the file.
+// Spec: 2.16, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true false
+
+fn owner_can_write(mode: UInt16) -> Bool {
+    mode.bit_and(0o200) != 0
+}
+
+fn main() {
+    print(owner_can_write(0o644), owner_can_write(0o444))
+}

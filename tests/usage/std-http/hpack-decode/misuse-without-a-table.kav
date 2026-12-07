@@ -1,0 +1,17 @@
+// Item: std.http.hpack.decode
+// Category: misuse
+// About: hpack.decode needs the table of the blocks before it, so leaving it out is refused.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const decoded = try hpack.decode(Bytes([130]), hpack.new_table(4096))
+// expect compile error
+
+use std.http.hpack
+
+fn main() ! HpackError {
+    const decoded = try hpack.decode(Bytes([130]))       // error: arguments
+    print(decoded.headers.len())
+}

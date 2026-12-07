@@ -1,0 +1,27 @@
+// Item: without
+// Category: misuse
+// About: A match on DbError without NotFound may not have an arm for NotFound, as it could never match.
+// Spec: 2.24, 4.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     match e {
+//         DbError.Conflict(key) => `conflict on {key}`,
+//         DbError.Down(reason) => `down: {reason}`,
+//     }
+// expect compile error
+
+type DbError = NotFound(key: String) | Conflict(key: String) | Down(reason: String)
+
+fn describe(e: DbError without NotFound) -> String {
+    match e {
+        DbError.NotFound(key) => `no {key}`,      // error: check
+        DbError.Conflict(key) => `conflict on {key}`,
+        DbError.Down(reason) => `down: {reason}`,
+    }
+}
+
+fn main() {
+    print(describe(DbError.Down(reason: "disk")))
+}

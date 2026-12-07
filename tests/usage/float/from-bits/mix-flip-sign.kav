@@ -1,0 +1,14 @@
+// Item: float.from_bits
+// Category: mix
+// About: Flipping the sign bit with ^ and reading the bits back gives the negative.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.bits
+// expect output: -2.5
+
+fn main() {
+    const price = 2.5
+    print(Float.from_bits(price.bits() ^ 9223372036854775808))
+}

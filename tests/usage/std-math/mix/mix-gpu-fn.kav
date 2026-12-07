@@ -1,0 +1,19 @@
+// Item: std.math.mix
+// Category: mix
+// About: mix inside a gpu fn, which runs on the CPU when called directly.
+// Spec: 14.5, 15.1, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fn, float
+// expect output: 2.5
+
+use std.math
+
+gpu fn fade(from: Float32, to: Float32, amount: Float32) -> Float32 {
+    math.mix(from, to, amount)
+}
+
+fn main() {
+    print(fade(2.0, 4.0, 0.25))
+}

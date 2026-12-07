@@ -1,0 +1,14 @@
+// Item: std.tensor.Tensor.reshape
+// Category: basic
+// About: reshape puts the same numbers in another shape, row by row.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [[1, 2], [3, 4], [5, 6]]
+
+use std.tensor
+
+fn main() {
+    print(tensor.arange(1, 7, 1).reshape([3, 2]).to_rows())
+}

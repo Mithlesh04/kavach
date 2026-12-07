@@ -1,0 +1,14 @@
+// Item: std.tensor.eye
+// Category: basic
+// About: tensor.eye gives a square matrix with 1 on the diagonal.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+
+use std.tensor
+
+fn main() {
+    print(tensor.eye<Int>(3).to_rows())
+}

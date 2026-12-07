@@ -1,0 +1,15 @@
+// Item: habits.cpp
+// Category: recipes
+// About: As in C++, `/` between two whole numbers gives a whole number and `%` the remainder.
+// Spec: 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.arithmetic
+// expect output: each gets 3, 1 left over
+
+fn main() {
+    const sweets = 7
+    const children = 2
+    print(`each gets {sweets / children}, {sweets % children} left over`)
+}

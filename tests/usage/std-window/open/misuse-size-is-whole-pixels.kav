@@ -1,0 +1,17 @@
+// Item: std.window.open
+// Category: misuse
+// About: A window's width and height are whole pixels, an `Int`, not a `Float`.
+// Spec: 14.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const win = try window.open("Notes", 800, 600)
+// expect compile error
+
+use std.window
+
+fn main() ! WindowError uses Window {
+    const win = try window.open("Notes", 800.0, 600.0)      // error: type-mismatch
+    win.close()
+}

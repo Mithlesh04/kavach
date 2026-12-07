@@ -1,0 +1,20 @@
+// Item: std.json.encode_texts
+// Category: basic
+// About: encode_texts gives each field of a record as text, in the order the fields are written.
+// Spec: 2.12, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["7", "pen", "true"]
+
+use std.json
+
+type Order {
+    id: Int
+    item: String
+    paid: Bool
+}
+
+fn main() {
+    print(json.encode_texts(Order(id: 7, item: "pen", paid: true)))
+}

@@ -1,0 +1,16 @@
+// Item: bytes.push_varint
+// Category: misuse
+// About: push_varint takes a UInt64, not text.
+// Spec: 2.13, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     out.push_varint(1)
+// expect compile error
+
+fn main() {
+    let out = Bytes([])
+    out.push_varint("1")               // error: type-mismatch
+    print(out)
+}

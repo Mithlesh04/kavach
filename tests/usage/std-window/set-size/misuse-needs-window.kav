@@ -1,0 +1,19 @@
+// Item: std.window.set_size
+// Category: misuse
+// About: Changing a window's size needs `Window`, which a function that lists only `Input` doesn't have.
+// Spec: 14.22.3, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn grow(win: AppWindow) uses Window {
+// expect compile error
+
+use std.window
+
+fn grow(win: AppWindow) uses Input {
+    win.set_size(1280, 720)         // error: capability
+}
+
+fn main() {
+}

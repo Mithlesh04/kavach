@@ -1,0 +1,32 @@
+// Item: kavach-toml.log.level
+// Category: basic
+// About: With [log] level = "debug", the lowest level, events at every level are written.
+// Spec: 14.12, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [log]
+//     level = "debug"
+// expect output: DEBUG Restocked(item: "salt")
+// expect output: INFO Restocked(item: "rice")
+// expect output: WARN Restocked(item: "tea")
+// expect output: ERROR Restocked(item: "milk")
+
+use std.log
+
+type Restocked: LogEvent {
+    item: String
+}
+
+fn main() {
+    log.debug(Restocked(item: "salt"))
+    log.info(Restocked(item: "rice"))
+    log.warn(Restocked(item: "tea"))
+    log.error(Restocked(item: "milk"))
+}

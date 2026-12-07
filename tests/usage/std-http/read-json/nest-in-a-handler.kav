@@ -1,0 +1,31 @@
+// Item: std.http.read_json
+// Category: nest
+// About: A handler reads JSON with read_json inside its answer, falling back with catch.
+// Spec: 14.11, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.text, std.json.stringify
+// expect output: 200 chai x 3
+// expect output: 400 not an order
+
+use std.http
+use std.json
+
+type Order {
+    item: String
+    qty: Int
+}
+
+fn take(r: Request) -> Response {
+    const order = http.read_json<Order>(r) catch _ => return http.text(400, "not an order")
+    http.text(200, `{order.item} x {order.qty}`)
+}
+
+fn main() {
+    const good = json.stringify(Order(item: "chai", qty: 3)).bytes()
+    for body in [good, "chai please".bytes()] {
+        const answer = take(Request(method: "POST", path: "/", headers: [], body: body))
+        print(`{answer.status} {answer.body.text() ?? ""}`)
+    }
+}

@@ -1,0 +1,25 @@
+schema = 1
+item = "json.is_null"
+category = "edges"
+about = "is_null() of the JSON {text} gives {shown}."
+spec = "2.12"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.parse"
+template = '''
+use std.json
+
+fn main() ! JsonError {
+    const value = try json.parse({text})
+    print(value.is_null())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "text", "shown"]
+rows = [
+  ["null",         "\"null\"",      "true"],
+  ["zero",         "\"0\"",         "false"],
+  ["empty-text",   "`\"\"`",        "false"],
+  ["empty-array",  "\"[]\"",        "false"],
+  ["false",        "\"false\"",     "false"],
+]

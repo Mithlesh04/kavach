@@ -1,0 +1,33 @@
+// Item: error-type
+// Category: forms
+// About: In a full signature `! E` comes after the return type and before the contracts.
+// Spec: 3.5, 5.1, 7.1, 7.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, catch, require, ensure
+// expect output: (70, 35)
+// expect output: NotEnough(short: 20)
+// expect output: (10, 5)
+
+type TransferError = NotEnough(short: Int)
+
+pub fn transfer(from: Int, to: Int, amount: Int) -> (Int, Int)
+    ! TransferError
+    require amount > 0
+    ensure result.0 == from - amount
+{
+    if amount > from {
+        fail TransferError.NotEnough(short: amount - from)
+    }
+    (from - amount, to + amount)
+}
+
+fn main() {
+    print(transfer(100, 5, 30) catch _ => (0, 0))
+    const kept = transfer(10, 5, 30) catch e => {
+        print(e)
+        (10, 5)
+    }
+    print(kept)
+}

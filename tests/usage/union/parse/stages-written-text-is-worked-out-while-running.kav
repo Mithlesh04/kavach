@@ -1,0 +1,17 @@
+// Item: union.parse
+// Category: stages
+// About: parse of written text is still a call, not a known value, so unwrap of its none panics while running instead of being refused.
+// Spec: 2.6, 2.7, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: optional.unwrap
+// expect warning
+// expect panic
+
+type Status = Pending | Paid | Refunded
+
+fn main() {
+    const status = Status.parse("Lost").unwrap()     // warning: check
+    print(status)
+}

@@ -1,0 +1,19 @@
+// Item: list.min_by
+// Category: chain
+// About: filter then min_by finds the cheapest sale outside one region.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter
+// expect output: east
+
+type Sale {
+    region: String
+    amount: Float
+}
+
+fn main() {
+    const sales = [Sale(region: "north", amount: 120.0), Sale(region: "south", amount: 80.0), Sale(region: "east", amount: 90.0)]
+    print(sales.filter(s => s.region != "south").min_by(.amount)?.region ?? "none")
+}

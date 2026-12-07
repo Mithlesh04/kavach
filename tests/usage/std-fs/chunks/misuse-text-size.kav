@@ -1,0 +1,20 @@
+// Item: std.fs.chunks
+// Category: misuse
+// About: The piece size of fs.chunks is a whole number, not text.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     for piece in try fs.chunks("usage-fs-chunks-misuse.bin", 4096) {
+//         print(piece.len())
+//     }
+// expect compile error
+
+use std.fs
+
+fn main() ! FsError {
+    for piece in try fs.chunks("usage-fs-chunks-misuse.bin", "4096") {      // error: type-mismatch
+        print(piece.len())
+    }
+}

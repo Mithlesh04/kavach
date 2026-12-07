@@ -1,0 +1,16 @@
+// Item: string.repeat
+// Category: inputs
+// About: repeat takes its count from another text's length, to underline a title.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.len
+// expect output: Menu
+// expect output: ----
+
+fn main() {
+    const title = "Menu"
+    print(title)
+    print("-".repeat(title.len()))
+}

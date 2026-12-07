@@ -1,0 +1,17 @@
+// Item: std.window.open
+// Category: chain
+// About: Two windows opened one after the other have different numbers, which `std.gpu` draws into them by.
+// Spec: 14.22, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.number
+// expect test pass
+
+use std.window
+
+test "each window has its own number" uses Window with Window = fake {
+    const first = try window.open("One", 200, 100)
+    const second = try window.open("Two", 200, 100)
+    assert first.number() != second.number()
+}

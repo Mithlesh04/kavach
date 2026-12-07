@@ -1,0 +1,16 @@
+// Item: std.system.drivers
+// Category: nest
+// About: A check on system.drivers() is worked out inside a text template.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len
+// Needs: machine
+// expect output: drivers listed: true
+
+use std.system
+
+fn main() {
+    print(`drivers listed: {system.drivers().len() >= 0}`)
+}

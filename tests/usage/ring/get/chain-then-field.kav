@@ -1,0 +1,20 @@
+// Item: ring.get
+// Category: chain
+// About: The optional from get chains through ?. to a field of a record.
+// Spec: 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: door opened
+// expect output: none
+
+type Event {
+    id: Int
+    text: String
+}
+
+fn main() {
+    const events = Ring<Event, max: 2>([Event(id: 1, text: "boot"), Event(id: 2, text: "door opened")])
+    print(events.get(1)?.text ?? "")
+    print(events.get(2)?.id)
+}

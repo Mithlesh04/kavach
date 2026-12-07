@@ -1,0 +1,22 @@
+// Item: stream.map
+// Category: misuse
+// About: map reads the stream it is called on, so reading that stream again is refused.
+// Spec: 2.22, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// Fix:
+//     const kept = s.to_list()
+//     print(kept.map(n => n * 2), kept.count(n => n > 1))
+// expect compile error
+
+fn report(s: Stream<Int>) {
+    const doubled = s.map(n => n * 2).to_list()
+    const big = s.count(n => n > 1)            // error: check
+    print(doubled, big)
+}
+
+fn main() {
+    report([1, 2, 3])
+}

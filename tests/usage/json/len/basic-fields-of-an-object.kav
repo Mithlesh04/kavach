@@ -1,0 +1,13 @@
+// Item: json.len
+// Category: basic
+// About: len() counts the fields of a Json Object.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+
+fn main() {
+    const doc: Json = {"a": 1, "b": 2, "c": 3}
+    print(doc.len())
+}

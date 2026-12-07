@@ -1,0 +1,16 @@
+// Item: bytes.len
+// Category: nest
+// About: len is compared inside an if to check a message's size.
+// Spec: 2.13, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: too short
+
+fn check(message: Bytes) -> String {
+    if message.len() < 4 { "too short" } else { "ok" }
+}
+
+fn main() {
+    print(check(Bytes([1, 2])))
+}

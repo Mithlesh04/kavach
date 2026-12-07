@@ -1,0 +1,15 @@
+// Item: std.io.read_hidden
+// Category: chain
+// About: The hidden line is trimmed and measured in one chain, with empty text at the end of input.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.trim, string.len
+// expect output: 0
+
+use std.io
+
+fn main() {
+    print((io.read_hidden() ?? "").trim().len())
+}

@@ -1,0 +1,18 @@
+// Item: bytes.read
+// Category: recipes
+// About: Read an image's width and height from a PNG IHDR chunk, big-endian.
+// Spec: 2.13, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 640x480
+
+fn size_of(ihdr: Bytes) -> String {
+    const width = ihdr.read<UInt32>(0, big_endian: true) ?? 0
+    const height = ihdr.read<UInt32>(4, big_endian: true) ?? 0
+    `{width}x{height}`
+}
+
+fn main() {
+    print(size_of(Bytes([0, 0, 2, 128, 0, 0, 1, 224])))
+}

@@ -1,0 +1,15 @@
+// Item: std.text.nfc
+// Category: chain
+// About: upper works on what nfc gives.
+// Spec: 14.9, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper
+// expect output: true
+
+use std.text
+
+fn main() {
+    print(text.nfc(`e\u{301}`).upper() == `\u{C9}`)
+}

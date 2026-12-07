@@ -1,0 +1,9 @@
+# std.table.Table.write_csv
+
+`t.write_csv(path) ! CsvError`: writes the table as CSV, atomically; needs `Fs`. Spec [14.34](../../../../docs/spec/14-standard-library/34-table.md).
+
+Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable-and-experimental-features)): it has `basic` cases only. The other categories wait until `std.table` is stable.
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-a-file-on-the-fake-disk](basic-a-file-on-the-fake-disk.kav) | basic | positive | a table written to a file |

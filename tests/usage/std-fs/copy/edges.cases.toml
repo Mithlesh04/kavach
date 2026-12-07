@@ -1,0 +1,28 @@
+schema = 1
+item = "std.fs.copy"
+category = "edges"
+about = "fs.copy copies {name}."
+spec = "14.3, 2.13"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.write_bytes, std.fs.read_bytes"
+needs = "files"
+template = """
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-copy-edge-files"
+    try fs.create_dir(dir)
+    try fs.write_bytes(dir + "/a.bin", Bytes({items}))
+    try fs.copy(dir + "/a.bin", {to})
+    print((try fs.read_bytes({to})) == Bytes({items}))
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["true"]
+columns = ["name", "items", "to"]
+rows = [
+  ["an empty file",                  "[]",              'dir + "/empty.bin"'],
+  ["bytes that are not UTF-8",       "[255, 0, 128]",   'dir + "/raw.bin"'],
+  ["a file to a Unicode name",       "[1, 2]",          'dir + "/प्रति.bin"'],
+]

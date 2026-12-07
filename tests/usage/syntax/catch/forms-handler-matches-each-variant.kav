@@ -1,0 +1,33 @@
+// Item: catch
+// Category: forms
+// About: A catch handler can match on the error and give a different value for each variant.
+// Spec: 5.3, 5.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, match, for
+// expect output: 30
+// expect output: 0
+// expect output: 150
+
+type AgeError = Empty | TooLarge(value: Int)
+
+fn parse_age(n: Int) -> Int ! AgeError {
+    if n == 0 {
+        fail AgeError.Empty
+    }
+    if n > 150 {
+        fail AgeError.TooLarge(value: n)
+    }
+    n
+}
+
+fn main() {
+    for n in [30, 0, 200] {
+        const age = parse_age(n) catch e => match e {
+            AgeError.Empty => 0,
+            AgeError.TooLarge(value: _) => 150,
+        }
+        print(age)
+    }
+}

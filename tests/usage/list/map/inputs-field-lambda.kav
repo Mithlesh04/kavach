@@ -1,0 +1,19 @@
+// Item: list.map
+// Category: inputs
+// About: map takes a `.field` lambda that picks one field out of each record.
+// Spec: 2.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record
+// expect output: ["tea", "rusk"]
+
+type Item {
+    name: String
+    price: Int
+}
+
+fn main() {
+    const items = [Item(name: "tea", price: 20), Item(name: "rusk", price: 35)]
+    print(items.map(.name))
+}

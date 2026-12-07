@@ -1,0 +1,16 @@
+// Item: std.term.prompt_int
+// Category: edges
+// About: A negative whole number typed as the answer is read as a negative Int.
+// Spec: 14.13, 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Stdin:
+//     -3
+// expect output: Lowest floor? -3
+
+use std.term
+
+fn main() {
+    print(term.prompt_int("Lowest floor?") ?? 0)
+}

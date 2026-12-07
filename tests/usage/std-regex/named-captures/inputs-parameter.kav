@@ -1,0 +1,22 @@
+// Item: std.regex.Regex.named_captures
+// Category: inputs
+// About: named_captures reads a line given to a function.
+// Spec: 14.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2026
+// expect output: unknown
+
+use std.regex
+
+fn year_of(line: String, rule: Regex) -> String {
+    const parts = rule.named_captures(line) ?? {:}
+    parts["year"] ?? "unknown"
+}
+
+fn main() ! Error {
+    const date = try regex.new("(?<year>\d{4})-(?<month>\d{2})")
+    print(year_of("due 2026-10", date))
+    print(year_of("due soon", date))
+}

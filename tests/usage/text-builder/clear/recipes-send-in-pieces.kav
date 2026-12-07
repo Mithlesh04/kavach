@@ -1,0 +1,26 @@
+// Item: text-builder.clear
+// Category: recipes
+// About: Send a text in pieces of at most 10 characters, reusing one builder.
+// Spec: 2.18, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.words, text-builder.push, text-builder.len, text-builder.is_empty, text-builder.to_string
+// expect output: tea and
+// expect output: samosa at
+// expect output: four
+
+fn main() {
+    let piece = TextBuilder()
+    for w in "tea and samosa at four".words() {
+        if not piece.is_empty() and piece.len() + w.len() + 1 > 10 {
+            print(piece.to_string())
+            piece.clear()
+        }
+        if not piece.is_empty() {
+            piece.push(" ")
+        }
+        piece.push(w)
+    }
+    print(piece.to_string())
+}

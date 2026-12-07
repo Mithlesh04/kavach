@@ -1,0 +1,16 @@
+// Item: list.contains
+// Category: misuse
+// About: contains takes a value of the list's item type: text for a list of numbers is refused.
+// Spec: 2.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const codes = [200, 404]
+//     print(codes.contains(404))
+// expect compile error
+
+fn main() {
+    const codes = [200, 404]
+    print(codes.contains("404"))        // error: type-mismatch
+}

@@ -1,0 +1,17 @@
+// Item: ring.is_empty
+// Category: nest
+// About: is_empty inside an if, with not, chooses what to print.
+// Spec: 2.2, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: latest: 7
+
+fn main() {
+    const recent = Ring<Int, max: 3>([7])
+    if not recent.is_empty() {
+        print(`latest: {recent.last() ?? 0}`)
+    } else {
+        print("nothing yet")
+    }
+}

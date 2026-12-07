@@ -1,0 +1,21 @@
+// Item: string.chars
+// Category: recipes
+// About: Accept a PIN only when it is four characters, all digits.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.len, list.all, char.is_digit
+// expect output: true
+// expect output: false
+// expect output: false
+
+fn valid_pin(pin: String) -> Bool {
+    pin.len() == 4 and pin.chars().all(c => c.is_digit())
+}
+
+fn main() {
+    print(valid_pin("2580"))
+    print(valid_pin("25a0"))
+    print(valid_pin("258"))
+}

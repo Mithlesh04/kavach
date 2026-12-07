@@ -1,0 +1,14 @@
+// Item: std.tensor.Tensor.argmin
+// Category: basic
+// About: argmin gives the place of the smallest number.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1
+
+use std.tensor
+
+fn main() {
+    print(tensor.of([3.0, -1.0, 2.0]).argmin())
+}

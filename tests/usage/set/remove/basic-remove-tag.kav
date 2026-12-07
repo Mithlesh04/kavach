@@ -1,0 +1,14 @@
+// Item: set.remove
+// Category: basic
+// About: remove takes a value out of a let set; the others keep their order.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Set.of("new", "gift")
+
+fn main() {
+    let tags = Set.of("new", "sale", "gift")
+    tags.remove("sale")
+    print(tags)
+}

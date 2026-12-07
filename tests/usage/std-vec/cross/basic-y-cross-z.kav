@@ -1,0 +1,14 @@
+// Item: std.vec.Vec3.cross
+// Category: basic
+// About: The y axis crossed with the z axis is the x axis.
+// Spec: 14.28
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Vec3(x: 1.0, y: 0.0, z: 0.0)
+
+use std.vec
+
+fn main() {
+    print(Vec3(x: 0.0, y: 1.0, z: 0.0).cross(Vec3(x: 0.0, y: 0.0, z: 1.0)))
+}

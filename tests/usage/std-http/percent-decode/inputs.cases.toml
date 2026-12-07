@@ -1,0 +1,22 @@
+schema = 1
+item = "std.http.percent_decode"
+category = "inputs"
+about = "http.percent_decode takes {how}."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.http
+
+fn main() ! HttpError {
+    print(try http.percent_decode({arg}))
+}
+"""
+expect_output = ["a/b"]
+columns = ["how", "arg"]
+rows = [
+  ["capital-hex",     "\"a%2Fb\""],
+  ["small-hex",       "\"a%2fb\""],
+  ["a-call-result",   "\"A%2FB\".lower()"],
+  ["joined-text",     "\"a\" + \"%2F\" + \"b\""],
+]

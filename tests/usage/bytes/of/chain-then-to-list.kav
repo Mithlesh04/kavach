@@ -1,0 +1,13 @@
+// Item: bytes.of
+// Category: chain
+// About: to_list works on what Bytes.of gives.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.to_list
+// expect output: [254, 255]
+
+fn main() {
+    print(Bytes.of<Int16>(-2).to_list())
+}

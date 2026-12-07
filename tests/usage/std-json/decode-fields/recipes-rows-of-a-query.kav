@@ -1,0 +1,27 @@
+// Item: std.json.decode_fields
+// Category: recipes
+// About: Turn the rows of a database query, given as column names and Json cells, into records and add up a column.
+// Spec: 2.12, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.sum, catch
+// expect output: 3 lines, 9 items
+
+use std.json
+
+type Line {
+    sku: String
+    qty: Int
+}
+
+fn read_lines(columns: [String], rows: [[Json]]) -> [Line] {
+    rows.map(r => json.decode_fields<Line>(columns, r) catch _ => Line(sku: "?", qty: 0))
+}
+
+fn main() {
+    const columns = ["sku", "qty"]
+    const rows: [[Json]] = [["p-1", 2], ["p-2", 3], ["p-3", 4]]
+    const lines = read_lines(columns, rows)
+    print(`{lines.len()} lines, {lines.map(l => l.qty).sum()} items`)
+}

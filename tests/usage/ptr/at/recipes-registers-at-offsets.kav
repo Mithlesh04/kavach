@@ -1,0 +1,38 @@
+// Item: ptr.at
+// Category: recipes
+// About: A timer's registers sit at fixed offsets from its base; each is reached with Ptr.at and set with write_volatile.
+// Spec: 6.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, fn, ptr.address, ptr.write_volatile, ptr.read_volatile
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "board"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 1 1000 0
+
+const control_offset = 0
+const period_offset = 4
+const count_offset = 8
+
+fn register(base: Int, offset: Int) -> Ptr<UInt32> {
+    unsafe { Ptr.at(base + offset) }
+}
+
+fn main() {
+    const timer: Ptr<UInt32> = unsafe { alloc(3) }
+    const base = unsafe { timer.address() }
+    const control = register(base, control_offset)
+    const period = register(base, period_offset)
+    const count = register(base, count_offset)
+    unsafe {
+        period.write_volatile(1000)
+        control.write_volatile(1)
+        print(control.read_volatile(), period.read_volatile(), count.read_volatile())
+        free(timer)
+    }
+}

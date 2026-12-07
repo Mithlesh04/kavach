@@ -1,0 +1,19 @@
+// Item: std.http.file
+// Category: misuse
+// About: http.file may fail with an FsError, so a handler must catch it to give a Response.
+// Spec: 14.11, 5.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     http.file("./files/report.pdf") catch _ => http.text(404, "no such file")
+// expect compile error
+
+use std.http
+
+fn download(r: Request) -> Response uses Fs.read {
+    http.file("./files/report.pdf")       // error: can-fail
+}
+
+fn main() {
+}

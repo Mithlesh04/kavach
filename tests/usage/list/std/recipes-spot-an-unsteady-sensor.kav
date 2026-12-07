@@ -1,0 +1,19 @@
+// Item: list.std
+// Category: recipes
+// About: A sensor whose readings spread more than 1 degree is checked.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if
+// expect output: steady: ok
+// expect output: jumpy: check it
+
+fn main() {
+    const sensors = [("steady", [20.0, 20.0, 20.0]), ("jumpy", [18.0, 22.0, 20.0])]
+    for (name, readings) in sensors {
+        const spread = readings.std(r => r) ?? 0.0
+        const label = if spread > 1.0 { "check it" } else { "ok" }
+        print(`{name}: {label}`)
+    }
+}

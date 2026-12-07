@@ -1,0 +1,22 @@
+// Item: std.table.parse_csv
+// Category: basic
+// About: parse_csv reads a header and rows into a table, each cell by its field's type.
+// Spec: 14.34
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [120.0, 80.0]
+
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+fn main() ! CsvError {
+    const text = `region,month,amount\nnorth,1,120.0\nsouth,1,80.0\n`
+    const t = try table.parse_csv<Sale>(text)
+    print(t["amount"])
+}

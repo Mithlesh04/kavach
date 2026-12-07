@@ -1,0 +1,15 @@
+// Item: std.random.int
+// Category: fails
+// About: random.int requires until above from, so bounds written the wrong way round are a contract failure.
+// Spec: 14.15, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic: contract failed
+
+use std.random
+
+fn main() {
+    const high = [7][0]
+    print(random.int(high, 1))
+}

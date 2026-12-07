@@ -1,0 +1,14 @@
+// Item: string.starts_with
+// Category: misuse
+// About: starts_with takes text, not a number.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print("1st place".starts_with("1"))
+// expect compile error
+
+fn main() {
+    print("1st place".starts_with(1))      // error: type-mismatch
+}

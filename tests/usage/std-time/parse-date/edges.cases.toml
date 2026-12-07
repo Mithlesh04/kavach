@@ -1,0 +1,22 @@
+schema = 1
+item = "std.time.parse_date"
+category = "edges"
+about = "parse_date reads {text}: {name}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.time
+
+fn main() ! Error {
+    print((try time.parse_date("{text}")).iso())
+}
+"""
+expect_output = ["{text}"]
+columns = ["name", "text"]
+rows = [
+  ["the-first-day-of-year-one", "0001-01-01"],
+  ["the-last-day-of-9999", "9999-12-31"],
+  ["a-leap-day-of-2000", "2000-02-29"],
+  ["the-last-day-of-a-year", "2026-12-31"],
+]

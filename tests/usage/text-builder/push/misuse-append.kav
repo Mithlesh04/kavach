@@ -1,0 +1,16 @@
+// Item: text-builder.push
+// Category: misuse
+// About: A builder adds text with push; append is not a method.
+// Spec: 2.18, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     out.push("tea")
+// expect compile error
+
+fn main() {
+    let out = TextBuilder()
+    out.append("tea")               // error: no-method
+    print(out.to_string())
+}

@@ -1,0 +1,16 @@
+// Item: bytes.to_list
+// Category: misuse
+// About: to_list gives [UInt8], not [Int]: map widens each byte.
+// Spec: 2.13, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const values: [Int] = data.to_list().map(b => Int(b))
+// expect compile error
+
+fn main() {
+    const data = Bytes([1, 2])
+    const values: [Int] = data.to_list()       // error: type-mismatch
+    print(values)
+}

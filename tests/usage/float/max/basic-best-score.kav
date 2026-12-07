@@ -1,0 +1,13 @@
+// Item: float.max
+// Category: basic
+// About: max gives the better of two scores.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 9.75
+
+fn main() {
+    const first_try = 9.5
+    print(first_try.max(9.75))
+}

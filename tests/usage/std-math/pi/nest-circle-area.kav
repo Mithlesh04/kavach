@@ -1,0 +1,19 @@
+// Item: std.math.pi
+// Category: nest
+// About: pi is used inside the expression for a circle's area.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn area(radius: Float) -> Float {
+    math.pi * radius * radius
+}
+
+fn main() {
+    print(area(2.0).near(12.566370614359172))
+}

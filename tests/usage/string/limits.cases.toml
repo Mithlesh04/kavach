@@ -1,0 +1,24 @@
+schema = 1
+item = "string"
+category = "limits"
+about = "A String can hold {says}, and len counts its characters."
+spec = "2.1, 14.2, 1.10"
+since = "1.0.0"
+source = "ai"
+uses = "string.len, string.is_empty"
+template = '''
+fn main() {
+    const value = {code}
+    print(value.len(), value.is_empty())
+}
+'''
+expect_output = ["{len} {empty}"]
+columns = ["case", "code", "says", "len", "empty"]
+rows = [
+  ["empty",      '""',            "no characters at all",          "0",  "true"],
+  ["one",        '"a"',           "a single character",            "1",  "false"],
+  ["space",      '" "',           "a single space",                "1",  "false"],
+  ["devanagari", '"हिंदी"',        "Devanagari letters and marks",  "5",  "false"],
+  ["emoji",      '"😀👍"',          "two emoji",                     "2",  "false"],
+  ["mixed",      '"chai ☕ चाय"',    "several scripts in one text",   "10", "false"],
+]

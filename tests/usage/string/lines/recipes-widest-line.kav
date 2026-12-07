@@ -1,0 +1,18 @@
+// Item: string.lines
+// Category: recipes
+// About: Find how wide a box must be to hold the longest line of a banner.
+// Spec: 14.2, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.max, string.len
+// expect output: 15
+
+fn main() {
+    const banner = `
+        Kavach
+        safe by default
+        fast
+        `
+    print(banner.lines().map(l => l.len()).max() ?? 0)
+}

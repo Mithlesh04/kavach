@@ -1,0 +1,41 @@
+// Item: std.http.events
+// Category: basic
+// About: A handler answers with http.events, and its feed sends two named events.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.EventStream.send, std.net.listen, std.net.connect
+// Needs: net
+// expect output: event: status
+// expect output: data: ready
+// expect output: event: tick
+// expect output: data: 1
+
+use std.http
+use std.net
+
+fn clock(r: Request) -> Response {
+    http.events(r, out => {
+        try out.send("ready", event: "status")
+        try out.send("1", event: "tick")
+    })
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, clock)
+    const crlf = `\u{D}\n`
+    const conn = try net.connect(listener.address())
+    try conn.write(`GET /clock HTTP/1.1{crlf}host: x{crlf}{crlf}`.bytes())
+    let all = Bytes([])
+    while true {
+        all = all + ((try conn.read()) ?? break)
+    }
+    const text = all.text() ?? ""
+    for line in text[text.index_of(`{crlf}{crlf}`) ?? 0:].split(`\n`) {
+        if line.starts_with("event") or line.starts_with("data") {
+            print(line)
+        }
+    }
+}

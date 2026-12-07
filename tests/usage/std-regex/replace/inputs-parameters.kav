@@ -1,0 +1,19 @@
+// Item: std.regex.Regex.replace
+// Category: inputs
+// About: replace takes the text and what to put from parameters; $1 and $2 put the groups back.
+// Spec: 14.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Rao, Asha
+
+use std.regex
+
+fn last_first(name: String, rule: Regex, layout: String) -> String {
+    rule.replace(name, layout)
+}
+
+fn main() ! Error {
+    const two_words = try regex.new("(\w+) (\w+)")
+    print(last_first("Asha Rao", two_words, "$2, $1"))
+}

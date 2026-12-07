@@ -1,0 +1,27 @@
+// Item: argument-order
+// Category: places
+// About: A spawned call's arguments are worked out in the spawning code, in order, before the task starts.
+// Spec: 3.10, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn
+// expect output: 1
+// expect output: 2
+// expect output: 3
+// expect output: 6
+
+fn say(n: Int) -> Int {
+    print(n)
+    n
+}
+
+fn add(a: Int, b: Int) -> Int {
+    a + b
+}
+
+fn main() {
+    const task = spawn add(say(1), say(2))
+    const third = say(3)
+    print((task.wait() catch 0) + third)
+}

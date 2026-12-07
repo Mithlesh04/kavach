@@ -1,0 +1,16 @@
+// Item: ring.to_list
+// Category: chain
+// About: to_list, then map and join, writes the last lines of a log as one text.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2:warn | 3:error
+
+fn main() {
+    let log: Ring<String, max: 2> = Ring()
+    for line in ["1:info", "2:warn", "3:error"] {
+        log.push(line)
+    }
+    print(log.to_list().map(line => line.trim()).join(" | "))
+}

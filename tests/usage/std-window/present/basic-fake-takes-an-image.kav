@@ -1,0 +1,18 @@
+// Item: std.window.present
+// Category: basic
+// About: `present` shows an image's pixels in a window with no GPU; the fake window accepts them.
+// Spec: 14.22.5, 14.29, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.image.new
+// expect test pass
+
+use std.window
+use std.image
+
+test "an image is shown with present" uses Window with Window = fake {
+    const win = try window.open("Pixels", 2, 2)
+    const img = image.new(2, 2, [255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255])
+    try win.present(img.pixels, img.width, img.height)
+}

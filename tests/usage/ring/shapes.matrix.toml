@@ -1,0 +1,40 @@
+schema = 1
+item = "ring"
+category = "shapes"
+about = "A ring of at most {limit.n} {elem.type} made from {fill.name} first items, bound with {bind} and kept {nest.name}."
+spec = "2.2, 1.11"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+fn main() {{
+    const first: [{elem.type}] = {fill.code}
+    {bind} inner = Ring<{elem.type}, max: {limit.n}>(first)
+    const outer = {nest.code}
+    print(inner.len() <= {limit.n})
+    print(inner.is_empty())
+    print(inner.contains({elem.other}))
+    print({nest.count} == inner.len())
+}}
+'''
+expect_output = ["true", "{fill.empty}", "{fill.has_other}", "true"]
+
+[axes]
+bind = ["let", "const"]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text"] }
+limit = [
+  { name = "max-1",   n = "1" },
+  { name = "max-2",   n = "2" },
+  { name = "max-100", n = "100" },
+]
+fill = [
+  { name = "no",   code = "[]",                            empty = "true",  has_other = "false" },
+  { name = "one",  code = "[{elem.sample}]",               empty = "false", has_other = "false" },
+  { name = "two",  code = "[{elem.sample}, {elem.other}]", empty = "false", has_other = "true" },
+  { name = "holds-none", code = "[{elem.sample}, none]     // error: type-mismatch", expect_compile_error = true },
+]
+nest = [
+  { name = "flat",    code = "inner",           count = "outer.len()" },
+  { name = "in-list", code = "[inner]",         count = "outer[0].len()" },
+  { name = "in-dict", code = "{{\"k\": inner}}", count = "(outer[\"k\"] ?? inner).len()" },
+]

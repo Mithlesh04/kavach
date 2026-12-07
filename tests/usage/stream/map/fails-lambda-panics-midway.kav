@@ -1,0 +1,20 @@
+// Item: stream.map
+// Category: fails
+// About: A panic in map's lambda stops the run after the items before it have gone through every step.
+// Spec: 2.22, 1.8, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// expect output: 25
+// expect panic
+
+fn shares(parts: Stream<Int>) {
+    for share in parts.map(p => 100 / p) {
+        print(share)
+    }
+}
+
+fn main() {
+    shares([4, 0, 5])
+}

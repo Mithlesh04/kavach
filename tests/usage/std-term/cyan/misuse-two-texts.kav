@@ -1,0 +1,16 @@
+// Item: std.term.cyan
+// Category: misuse
+// About: term.cyan takes one text; join two texts before coloring them.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(term.cyan("hint: " + "save first"))
+// expect compile error
+
+use std.term
+
+fn main() {
+    print(term.cyan("hint:", "save first"))       // error: arguments
+}

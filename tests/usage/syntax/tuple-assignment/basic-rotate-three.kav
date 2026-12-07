@@ -1,0 +1,16 @@
+// Item: tuple-assignment
+// Category: basic
+// About: One tuple assignment moves three values around with no temporary variable.
+// Spec: 1.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: y z x
+
+fn main() {
+    let first = "x"
+    let second = "y"
+    let third = "z"
+    (first, second, third) = (second, third, first)
+    print(first, second, third)
+}

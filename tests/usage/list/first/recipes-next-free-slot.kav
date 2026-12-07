@@ -1,0 +1,14 @@
+// Item: list.first
+// Category: recipes
+// About: The earliest free slot is the first of the sorted times.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sort
+// expect output: next free slot: 09:15
+
+fn main() {
+    const slots = ["14:30", "09:15", "11:00"]
+    print(`next free slot: {slots.sort().first() ?? "none"}`)
+}

@@ -1,0 +1,20 @@
+// Item: std.window.wake
+// Category: places
+// About: A spawned task wakes the window, and the window's loop sees `Woken` once the task has finished.
+// Spec: 14.22.1, 9.1, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, spawn, task.wait
+// expect test pass
+
+use std.window
+
+test "a task wakes the window" uses Window with Window = fake {
+    const win = try window.open("Download", 320, 200)
+    const worker = spawn {
+        win.wake()
+    }
+    try worker.wait()
+    assert win.events() == [Event.Woken]
+}

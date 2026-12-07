@@ -1,0 +1,21 @@
+// Item: int.div
+// Category: mix
+// About: A match on the kilobytes div gives sorts file sizes into bands.
+// Spec: 2.16, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect output: small medium large
+
+fn band(bytes: Int) -> String {
+    match bytes.div(1024) {
+        0 => "small",
+        1..=9 => "medium",
+        _ => "large",
+    }
+}
+
+fn main() {
+    print(band(500), band(4096), band(20480))
+}

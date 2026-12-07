@@ -1,0 +1,17 @@
+// Item: list.map
+// Category: misuse
+// About: A lambda that only prints gives no value, so map has nothing to collect; for_each is for what a call does.
+// Spec: 2.2, 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const names = ["Asha", "Ravi"]
+//     names.for_each(n => print(n))
+// expect compile error
+
+fn main() {
+    const names = ["Asha", "Ravi"]
+    const shown = names.map(n => print(n))      // error: no-value
+    print(shown)
+}

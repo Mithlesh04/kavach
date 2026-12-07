@@ -1,0 +1,14 @@
+// Item: int.rem
+// Category: chain
+// About: rem keeps the sign of the left side, so abs gives the last digit.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.abs
+// expect output: 7
+
+fn main() {
+    const reading = -27
+    print(reading.rem(10).abs())
+}

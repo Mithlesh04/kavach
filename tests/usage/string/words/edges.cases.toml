@@ -1,0 +1,21 @@
+schema = 1
+item = "string.words"
+category = "edges"
+about = "{says}"
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["empty",      '"".words()',              "[]",                   "Empty text has no words."],
+  ["only-space", '"   ".words()',           "[]",                   "Text of only spaces has no words."],
+  ["one",        '"chai".words()',          '["chai"]',             "Text with no space is one word."],
+  ["devanagari", '"नमस्ते  दुनिया".words()', '["नमस्ते", "दुनिया"]',  "Words in any script."],
+  ["punctuation", '"hi, there!".words()',   '["hi,", "there!"]',    "Marks stay with their word: only white space splits."],
+]

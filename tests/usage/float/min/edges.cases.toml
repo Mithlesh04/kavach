@@ -1,0 +1,26 @@
+schema = 1
+item = "float.min"
+category = "edges"
+about = "The smaller of {left} and {right}, as {type}, is {shown}."
+spec = "14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn smaller(left: {type}, right: {type}) -> {type} {
+    left.min(right)
+}
+
+fn main() {
+    print(smaller({left}, {right}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "left", "right", "shown"]
+rows = [
+  ["infinity-and-one",            "Float",    "infinity",                 "1.0",                      "1.0"],
+  ["minus-infinity-and-lowest",   "Float",    "-infinity",                "-1.7976931348623157e308",  "-inf"],
+  ["smallest-and-zero",           "Float",    "5e-324",                   "0.0",                      "0.0"],
+  ["equal",                       "Float",    "2.5",                      "2.5",                      "2.5"],
+  ["Float32-largest-and-lowest",  "Float32",  "3.4028235e38",             "-3.4028235e38",            "-3.4028235e38"],
+  ["Float32-smallest-and-zero",   "Float32",  "1e-45",                    "0.0",                      "0.0"],
+]

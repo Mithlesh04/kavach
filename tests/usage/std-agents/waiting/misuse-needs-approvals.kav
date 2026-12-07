@@ -1,0 +1,21 @@
+// Item: std.agents.waiting
+// Category: misuse
+// About: Reading the waiting requests needs `Approvals`, which a function must list.
+// Spec: 14.16, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn count_waiting() -> Int uses Approvals {
+//         agents.waiting().len()
+//     }
+// expect compile error
+
+use std.agents
+
+fn count_waiting() -> Int uses Console {
+    agents.waiting().len()          // error: capability
+}
+
+fn main() {
+}

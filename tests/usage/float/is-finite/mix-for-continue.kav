@@ -1,0 +1,20 @@
+// Item: float.is_finite
+// Category: mix
+// About: A for loop skips values that aren't finite with continue.
+// Spec: 14.2, 4.4, 4.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, continue
+// expect output: 4.0
+
+fn main() {
+    let total = 0.0
+    for v in [2.5, infinity, 1.5] {
+        if not v.is_finite() {
+            continue
+        }
+        total += v
+    }
+    print(total)
+}

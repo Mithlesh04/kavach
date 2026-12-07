@@ -1,0 +1,18 @@
+// Item: std.io.write
+// Category: misuse
+// About: io.write gives no value, so its result can't be kept.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     io.write("saving... ")
+//     print("done")
+// expect compile error
+
+use std.io
+
+fn main() {
+    const shown = io.write("saving... ")       // error: no-value
+    print(shown)
+}

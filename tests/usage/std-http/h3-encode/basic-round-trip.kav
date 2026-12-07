@@ -1,0 +1,24 @@
+// Item: std.http.h3.encode
+// Category: basic
+// About: h3.encode gives a QPACK block that h3.decode reads back unchanged, text past ASCII too.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h3.decode
+// expect output: :status: 200
+// expect output: content-type: text/plain
+// expect output: x-shop: चाय
+
+use std.http.h3
+
+fn main() ! H3Error {
+    const block = h3.encode([
+        Header(name: ":status", value: "200"),
+        Header(name: "content-type", value: "text/plain"),
+        Header(name: "x-shop", value: "चाय"),
+    ])
+    for h in try h3.decode(block) {
+        print(`{h.name}: {h.value}`)
+    }
+}

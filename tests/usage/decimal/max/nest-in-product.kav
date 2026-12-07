@@ -1,0 +1,15 @@
+// Item: decimal.max
+// Category: nest
+// About: The larger of hours worked and the minimum is used inside a product.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 75
+
+fn main() {
+    const hours: Decimal = 2.5
+    const minimum: Decimal = 3
+    const rate: Decimal = 25
+    print(hours.max(minimum) * rate)
+}

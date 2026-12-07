@@ -1,0 +1,41 @@
+// Item: std.grpc.reply_stream
+// Category: recipes
+// About: A search handler streams every product whose name has the word asked for, checked by calling it directly.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.read, std.grpc.encode, std.grpc.decode, std.grpc.failed, list.filter, string.contains
+// expect output: green tea
+// expect output: lemon tea
+// expect output: 2 found
+
+use std.grpc
+
+type Query {
+    word: String
+}
+
+type Product {
+    name: String
+}
+
+const products = ["green tea", "coffee", "lemon tea", "cocoa"]
+
+fn search(call: GrpcCall) -> GrpcReply {
+    const q = grpc.read<Query>(call) catch _ => return grpc.failed(3, "not a query")
+    grpc.reply_stream(products.filter(p => p.contains(q.word)).map(p => Product(name: p)))
+}
+
+fn main() ! GrpcError {
+    const message = grpc.encode(Query(word: "tea"))
+    match search(GrpcCall(method: "/shop.Products/Search", message: message, messages: [message])) {
+        GrpcReply.Stream(messages) => {
+            for data in messages {
+                print((try grpc.decode<Product>(data)).name)
+            }
+            print(`{messages.len()} found`)
+        },
+        _ => print("not a stream"),
+    }
+}

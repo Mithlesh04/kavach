@@ -1,0 +1,16 @@
+// Item: string.trim_end
+// Category: inputs
+// About: trim_end takes a Windows line ending off a line given to a function.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [total=5]
+
+fn strip_ending(line: String) -> String {
+    line.trim_end()
+}
+
+fn main() {
+    print("[" + strip_ending(`total=5\r\n`) + "]")
+}

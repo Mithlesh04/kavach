@@ -1,0 +1,23 @@
+// Item: std.grpc.reply_stream
+// Category: misuse
+// About: grpc.reply_stream takes a list of values; one value is answered with grpc.reply.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     grpc.reply_stream([Update(seq: 1)])
+// expect compile error
+
+use std.grpc
+
+type Update {
+    seq: Int
+}
+
+fn watch(call: GrpcCall) -> GrpcReply {
+    grpc.reply_stream(Update(seq: 1))       // error: type-mismatch
+}
+
+fn main() {
+}

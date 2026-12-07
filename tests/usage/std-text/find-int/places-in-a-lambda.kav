@@ -1,0 +1,15 @@
+// Item: std.text.find_int
+// Category: places
+// About: find_int runs inside a map's lambda.
+// Spec: 14.9, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [1, 22, 0]
+
+use std.text
+
+fn main() {
+    print(["a1", "b22", "c"].map(s => text.find_int(s) ?? 0))
+}

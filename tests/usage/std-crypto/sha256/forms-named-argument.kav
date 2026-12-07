@@ -1,0 +1,14 @@
+// Item: std.crypto.sha256
+// Category: forms
+// About: The data may be passed by its name, data, as any parameter may; the digest is the same.
+// Spec: 14.19, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.crypto
+
+fn main() {
+    print(crypto.sha256(data: "abc".bytes()) == crypto.sha256("abc".bytes()))
+}

@@ -1,0 +1,41 @@
+// Item: std.log.debug
+// Category: recipes
+// About: A price lookup writes a debug event for each search; the owner turns them on with level = "debug" while finding a problem.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.log.level, list.find
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [log]
+//     level = "debug"
+// expect output: DEBUG PriceLookup(item: "tea", found: true)
+// expect output: DEBUG PriceLookup(item: "jam", found: false)
+// expect output: 20 0
+
+use std.log
+
+type PriceLookup: LogEvent {
+    item: String
+    found: Bool
+}
+
+type Price {
+    item: String
+    amount: Int
+}
+
+fn price(prices: [Price], item: String) -> Int {
+    const found = prices.find(p => p.item == item)
+    log.debug(PriceLookup(item: item, found: found != none))
+    found?.amount ?? 0
+}
+
+fn main() {
+    const prices = [Price(item: "tea", amount: 20), Price(item: "milk", amount: 35)]
+    print(price(prices, "tea"), price(prices, "jam"))
+}

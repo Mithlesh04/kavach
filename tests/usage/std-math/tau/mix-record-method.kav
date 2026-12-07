@@ -1,0 +1,23 @@
+// Item: std.math.tau
+// Category: mix
+// About: math.tau in a method of a record: the edge of a wheel of radius 0.5.
+// Spec: 14.5, 2.5, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record.methods
+// expect output: 3.141592653589793
+
+use std.math
+
+type Wheel {
+    radius: Float
+
+    fn circumference(self) -> Float {
+        math.tau * self.radius
+    }
+}
+
+fn main() {
+    print(Wheel(radius: 0.5).circumference())
+}

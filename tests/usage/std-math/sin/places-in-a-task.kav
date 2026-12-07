@@ -1,0 +1,21 @@
+// Item: std.math.sin
+// Category: places
+// About: sin runs inside a spawned task, with the same bits as everywhere else.
+// Spec: 14.5, 2.1, 9.1, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn
+// expect output: -0.8522008497671888
+
+use std.math
+
+fn far_wave(angle: Float) -> Float {
+    math.sin(angle)
+}
+
+fn main() {
+    const job = spawn far_wave(1e22)
+    const height = job.wait() catch _ => 0.0
+    print(height)
+}

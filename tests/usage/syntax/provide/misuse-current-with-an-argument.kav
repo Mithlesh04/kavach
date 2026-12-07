@@ -1,0 +1,26 @@
+// Item: provide
+// Category: misuse
+// About: current takes no arguments; the default for a missing value goes after ?? instead.
+// Spec: 3.12, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: optional, record
+// Fix:
+//     const theme = Theme.current() ?? Theme(dark: false)
+// expect compile error
+
+type Theme {
+    dark: Bool
+}
+
+fn is_dark() -> Bool {
+    const theme = Theme.current(Theme(dark: false)) ?? Theme(dark: false)     // error: arguments
+    theme.dark
+}
+
+fn main() {
+    provide Theme = Theme(dark: true) {
+        print(is_dark())
+    }
+}

@@ -1,0 +1,16 @@
+// Item: int.checked_div
+// Category: misuse
+// About: An optional can't be added to an Int: give a default first.
+// Spec: 5.6, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print((total.checked_div(parts) ?? 0) + 1)
+// expect compile error
+
+fn main() {
+    const total = 90
+    const parts = 3
+    print(total.checked_div(parts) + 1)       // error: type-mismatch
+}

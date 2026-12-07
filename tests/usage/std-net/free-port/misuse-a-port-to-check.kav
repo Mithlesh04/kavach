@@ -1,0 +1,16 @@
+// Item: std.net.free_port
+// Category: misuse
+// About: net.free_port takes no port: to ask about one port, net.is_free takes it.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(net.is_free(8080))
+// expect compile error
+
+use std.net
+
+fn main() ! Error {
+    print(try net.free_port(8080))       // error: arguments
+}

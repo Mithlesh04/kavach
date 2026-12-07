@@ -1,0 +1,13 @@
+// Item: char.is_lower
+// Category: nest
+// About: is_lower is the test inside an any.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, list.any
+// expect output: false
+
+fn main() {
+    print("NASA".chars().any(c => c.is_lower()))
+}

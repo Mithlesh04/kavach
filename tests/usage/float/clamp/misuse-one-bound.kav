@@ -1,0 +1,15 @@
+// Item: float.clamp
+// Category: misuse
+// About: clamp takes both bounds, so passing one is a compile error.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(volume.clamp(0.0, 1.0))
+// expect compile error
+
+fn main() {
+    const volume = 1.25
+    print(volume.clamp(1.0))       // error: arguments
+}

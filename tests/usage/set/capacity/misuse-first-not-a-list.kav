@@ -1,0 +1,20 @@
+// Item: set.capacity
+// Category: misuse
+// About: The first values of Set.capacity are given as a list, not as a set.
+// Spec: 2.2, 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn make(size: Int) -> Set<Int> {
+//         Set.capacity(size, [1, 2])
+//     }
+// expect compile error
+
+fn make(size: Int) -> Set<Int> {
+    Set.capacity(size, Set.of(1, 2))     // error: type-mismatch
+}
+
+fn main() {
+    print(make(3))
+}

@@ -1,0 +1,27 @@
+// Item: recursion
+// Category: mix
+// About: A binary search calls itself on half of a sorted list and gives an optional index.
+// Spec: 3.8, 2.7, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: optional, if, list
+// expect output: 3
+// expect output: none
+
+fn find(xs: [Int], target: Int, low: Int, high: Int) -> Int? {
+    if low >= high {
+        return none
+    }
+    const middle = (low + high) / 2
+    if xs[middle] == target {
+        return middle
+    }
+    if xs[middle] < target { find(xs, target, middle + 1, high) } else { find(xs, target, low, middle) }
+}
+
+fn main() {
+    const sorted = [2, 5, 8, 12, 20]
+    print(find(sorted, 12, 0, sorted.len()))
+    print(find(sorted, 7, 0, sorted.len()))
+}

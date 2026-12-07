@@ -1,0 +1,26 @@
+schema = 1
+item = "operator.arithmetic"
+category = "edges"
+about = "`{expr}` is {out}: {why}."
+spec = "1.7, 1.8, 2.1"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    print({expr})
+}
+"""
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "why"]
+rows = [
+  ["largest-int-plus-zero",    '9223372036854775807 + 0',   '9223372036854775807',  "the largest Int stays an Int"],
+  ["smallest-int-plus-one",    '-9223372036854775808 + 1',  '-9223372036854775807', "a minus before a literal belongs to it"],
+  ["literals-past-int",        '9223372036854775807 + 1',   '9223372036854775808',  "a constant past Int with no type written is a BigInt"],
+  ["zero-times-negative",      '0 * -5',                    '0',                    "whole numbers have no negative zero"],
+  ["rem-negative-divisor",     '7 % -3',                    '1',                    "`%` keeps the sign of the left side"],
+  ["float-over-zero",          '1.0 / 0.0',                 'inf',                  "a float divided by zero is infinity"],
+  ["float-over-negative-zero", '1.0 / -0.0',                '-inf',                 "`-0.0` is negative zero"],
+  ["exact-constant",           '0.1 + 0.2',                 '0.3',                  "a constant of literals is rounded once"],
+  ["text-plus-empty",          '"chai" + ""',               'chai',                 "joining empty text changes nothing"],
+  ["list-plus-empty",          '[1] + []',                  '[1]',                  "joining an empty list changes nothing"],
+]

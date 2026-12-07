@@ -1,0 +1,19 @@
+// Item: std.math.to_degrees
+// Category: recipes
+// About: A robot arm's joint angle, read in radians, shown in degrees to one place.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.round
+// expect output: 45.0
+
+use std.math
+
+fn shown(radians: Float) -> Float {
+    math.round(math.to_degrees(radians), 1)
+}
+
+fn main() {
+    print(shown(0.7854))
+}

@@ -1,0 +1,27 @@
+schema = 1
+item = "{item}"
+category = "stages"
+about = "The values {args} reach {item} through parameters, known only while running, so the call panics instead of failing to compile."
+spec = "14.5, 7.7, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn work({params}) -> {result} {
+    {call}
+}
+
+fn main() {
+    print(work({args}))
+}
+'''
+expect_panic = ""
+columns = ["case", "item", "params", "result", "call", "args"]
+rows = [
+  ["isqrt-negative",         "std.math.isqrt",  "n: Int",                 "Int",    "math.isqrt(n)",          "-4"],
+  ["comb-negative-n",        "std.math.comb",   "n: Int, k: Int",         "Int?",   "math.comb(n, k)",        "-1, 2"],
+  ["comb-negative-k",        "std.math.comb",   "n: Int, k: Int",         "Int?",   "math.comb(n, k)",        "5, -1"],
+  ["perm-negative-n",        "std.math.perm",   "n: Int, k: Int",         "Int?",   "math.perm(n, k)",        "-1, 2"],
+  ["perm-negative-k",        "std.math.perm",   "n: Int, k: Int",         "Int?",   "math.perm(n, k)",        "5, -1"],
+]

@@ -1,0 +1,23 @@
+// Item: ptr.at
+// Category: inputs
+// About: A register's address from a chip's manual is written as a hex literal; making the pointer reads nothing, and it holds that address.
+// Spec: 6.5, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.address
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "device"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 1073759232
+
+fn main() {
+    unsafe {
+        const uart_status: Ptr<UInt32> = Ptr.at(0x4000_4400)
+        print(uart_status.address())
+    }
+}

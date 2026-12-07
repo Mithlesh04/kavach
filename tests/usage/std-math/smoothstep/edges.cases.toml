@@ -1,0 +1,28 @@
+schema = 1
+item = "std.math.smoothstep"
+category = "edges"
+about = "smoothstep(2.0, 6.0, {value}) is {shown}: 0 at the first edge and below, 1 at the second and above."
+spec = "14.5, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn step(value: Float32) {
+    print(math.smoothstep(2.0, 6.0, value))
+}
+
+fn main() {
+    step({value})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "value", "shown"]
+rows = [
+  ["far-below",      "-100.0",   "0.0"],
+  ["at-first-edge",  "2.0",      "0.0"],
+  ["quarter",        "3.0",      "0.15625"],
+  ["middle",         "4.0",      "0.5"],
+  ["at-second-edge", "6.0",      "1.0"],
+  ["far-above",      "1e30",     "1.0"],
+]

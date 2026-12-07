@@ -1,0 +1,22 @@
+// Item: kavach-cli.build
+// Category: recipes
+// About: A service is built packed, with its log level set for production on the command line over [env.vars].
+// Spec: 10.5, 10.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: env, reveal
+// Command: kavach build --compress --env LOG_LEVEL=warn
+// File: kavach.toml
+//     [package]
+//     name = "orders"
+//     version = "1.4.0"
+//
+//     [env]
+//     vars = { LOG_LEVEL = "info" }
+// expect exit: 0
+
+fn main() {
+    const level = reveal(env("LOG_LEVEL") catch "debug")
+    print(`logging at {level}`)
+}

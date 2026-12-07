@@ -1,0 +1,19 @@
+// Item: std.random.Key.split
+// Category: basic
+// About: split makes n new keys, each unlike the key and the others.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.unique
+// expect output: 3
+// expect output: true
+
+use std.random
+
+fn main() {
+    const parent = random.key(42)
+    const keys = parent.split(3)
+    print(keys.unique().len())
+    print(not keys.contains(parent))
+}

@@ -1,0 +1,27 @@
+// Item: std.system.devices
+// Category: recipes
+// About: A video app names the cameras that are connected, or says none.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.map, list.join
+// Needs: machine
+// expect output: Desk Cam
+// expect output: none
+
+use std.system
+
+fn cameras(devices: [Device]) -> String {
+    const names = devices.filter(d => d.kind == "camera" and d.connected).map(d => d.name)
+    if names.len() == 0 { "none" } else { names.join(", ") }
+}
+
+fn main() {
+    const desk = Device(kind: "camera", name: "Desk Cam", maker: "Usage Co", driver: "uvcvideo", driver_version: "1.1", connected: true)
+    const old = Device(kind: "camera", name: "Old Cam", maker: "Usage Co", driver: "uvcvideo", driver_version: "1.0", connected: false)
+    const keys = Device(kind: "keyboard", name: "Keys", maker: "Usage Co", driver: "hid", driver_version: "", connected: true)
+    print(cameras([desk, old, keys]))
+    print(cameras([keys]))
+    const _found = cameras(system.devices())
+}

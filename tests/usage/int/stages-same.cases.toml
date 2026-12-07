@@ -1,0 +1,49 @@
+schema = 1
+item = "{item}"
+category = "stages"
+about = "{item} of a {type} constant, known while compiling, and of the same value passed in while running, give the same {shown}."
+spec = "1.8, 2.1, 2.16, 5.6, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn at_run_time(value: {type}) -> {result} {
+    {code}
+}
+
+fn main() {
+    const value: {type} = {value}
+    print({code}, at_run_time({value}))
+}
+'''
+expect_output = ["{shown} {shown}"]
+columns = ["case", "item", "type", "value", "code", "result", "shown"]
+rows = [
+  ["abs",             "int.abs",  "Int8",            "-127",                  "value.abs()",              "Int8",            "127"],
+  ["add",             "int.add",  "Int",             "7",                     "value.add(2)",             "Int",             "9"],
+  ["sub",             "int.sub",  "Int",             "7",                     "value.sub(2)",             "Int",             "5"],
+  ["mul",             "int.mul",  "Int",             "7",                     "value.mul(2)",             "Int",             "14"],
+  ["div",             "int.div",  "Int",             "-7",                    "value.div(2)",             "Int",             "-3"],
+  ["rem",             "int.rem",  "Int",             "-7",                    "value.rem(3)",             "Int",             "-1"],
+  ["neg",             "int.neg",  "Int",             "7",                     "value.neg()",              "Int",             "-7"],
+  ["compare",         "int.compare",  "Int",             "7",                     "value.compare(9)",         "Int",             "-1"],
+  ["bit-and",         "int.bit_and",  "Int",             "12",                    "value.bit_and(10)",        "Int",             "8"],
+  ["bit-or",          "int.bit_or",  "Int",             "12",                    "value.bit_or(10)",         "Int",             "14"],
+  ["bit-not",         "int.bit_not",  "UInt8",           "15",                    "value.bit_not()",          "UInt8",           "240"],
+  ["min",             "int.min",  "Int8",            "-128",                  "value.min(5)",             "Int8",            "-128"],
+  ["max",             "int.max",  "UInt64",          "18446744073709551615",  "value.max(1)",             "UInt64",          "18446744073709551615"],
+  ["clamp",           "int.clamp",  "Int",             "140",                   "value.clamp(0, 100)",      "Int",             "100"],
+  ["checked-add",     "int.checked_add",   "Int8",            "127",                   "value.checked_add(1)",     "Int8?",           "none"],
+  ["checked-sub",     "int.checked_sub",   "UInt8",           "0",                     "value.checked_sub(1)",     "UInt8?",          "none"],
+  ["checked-mul",     "int.checked_mul",   "Int16",           "200",                   "value.checked_mul(200)",   "Int16?",          "none"],
+  ["checked-div",     "int.checked_div",   "Int",             "12",                    "value.checked_div(0)",     "Int?",            "none"],
+  ["checked-pow",     "int.checked_pow",  "Int8",            "2",                     "value.checked_pow(7)",     "Int8?",           "none"],
+  ["wrapping-add",    "int.wrapping_add",   "UInt<bits: 12>",  "4090",                  "value.wrapping_add(10)",   "UInt<bits: 12>",  "4"],
+  ["pow",             "int.pow",  "Int",             "2",                     "value.pow(10)",            "Int",             "1024"],
+  ["is-even",         "int.is_even",  "Int",             "0",                     "value.is_even()",          "Bool",            "true"],
+  ["is-odd",          "int.is_odd",  "Int",             "-3",                    "value.is_odd()",           "Bool",            "true"],
+  ["count-ones",      "int.count_ones",  "UInt8",           "12",                    "value.count_ones()",       "Int",             "2"],
+  ["leading-zeros",   "int.leading_zeros",  "UInt8",           "12",                    "value.leading_zeros()",    "Int",             "4"],
+  ["trailing-zeros",  "int.trailing_zeros",  "UInt8",           "12",                    "value.trailing_zeros()",   "Int",             "2"],
+  ["div-floor",       "int.div_floor",  "Int",             "-7",                    "value.div_floor(2)",       "Int",             "-4"],
+  ["mod",             "int.mod",  "Int",             "-7",                    "value.mod(3)",             "Int",             "2"],
+]

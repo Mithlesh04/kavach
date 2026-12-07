@@ -1,0 +1,28 @@
+schema = 1
+item = "int.mod"
+category = "edges"
+about = "{left}.mod({right}) on {type} is {shown}, with the sign of {right}."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn wrap(left: {type}, right: {type}) -> {type} {
+    left.mod(right)
+}
+
+fn main() {
+    print(wrap({left}, {right}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "left", "right", "shown"]
+rows = [
+  ["minus-nine-by-four",    "Int",             "-9",     "4",       "3"],
+  ["nine-by-minus-four",    "Int",             "9",      "-4",      "-3"],
+  ["zero",                  "Int32",           "0",      "5",       "0"],
+  ["Int8-smallest",         "Int8",            "-128",   "127",     "126"],
+  ["Int8-largest-by-smallest", "Int8",         "127",    "-128",    "-1"],
+  ["UInt8",                 "UInt8",           "200",    "7",       "4"],
+  ["Int16-minus-one",       "Int16",           "-1",     "32767",   "32766"],
+  ["bits-12-minus-one",     "Int<bits: 12>",   "-1",     "10",      "9"],
+]

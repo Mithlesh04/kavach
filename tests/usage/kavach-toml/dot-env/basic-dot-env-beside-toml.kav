@@ -1,0 +1,20 @@
+// Item: kavach-toml.env.file
+// Category: basic
+// About: With no [env] section, the .env file beside kavach.toml gives the program its variables.
+// Spec: 10.13, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: env, reveal
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: .env
+//     SHOP_PORT=8080
+// expect output: listening on 8080
+
+fn main() {
+    const port = reveal(env("SHOP_PORT") catch "unset")
+    print(`listening on {port}`)
+}

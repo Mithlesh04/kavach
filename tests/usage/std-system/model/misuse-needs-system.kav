@@ -1,0 +1,22 @@
+// Item: std.system.model
+// Category: misuse
+// About: Reading the machine's model needs System, so a public function must list it.
+// Spec: 14.25, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn laptop_name() -> String uses System {
+//         system.model().product
+//     }
+// expect compile error
+
+use std.system
+
+pub fn laptop_name() -> String {
+    system.model().product         // error: capability
+}
+
+fn main() {
+    print(laptop_name() != "")
+}

@@ -1,0 +1,29 @@
+schema = 1
+item = "std.math.to_degrees"
+category = "edges"
+about = "to_degrees of the {type} {value}: {show} is {shown}."
+spec = "14.5, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn angle(value: {type}) {
+    const turned = math.to_degrees(value)
+    print({show})
+}
+
+fn main() {
+    angle({value})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "show", "shown"]
+rows = [
+  ["zero",             "Float",    "0.0",        "turned",                 "0.0"],
+  ["minus-zero",       "Float",    "-0.0",       "turned",                 "-0.0"],
+  ["whole-turn",       "Float",    "math.tau",   "turned.near(360.0)",     "true"],
+  ["minus-infinity",   "Float",    "-math.inf",  "turned",                 "-inf"],
+  ["nan",              "Float",    "math.nan",   "turned.is_nan()",        "true"],
+  ["Float32",          "Float32",  "1.5",        "turned.near(85.943665)", "true"],
+]

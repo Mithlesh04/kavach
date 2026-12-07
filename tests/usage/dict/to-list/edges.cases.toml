@@ -1,0 +1,22 @@
+schema = 1
+item = "dict.to_list"
+category = "edges"
+about = "to_list of {what} is {shown}."
+spec = "14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const table: {type} = {code}
+    print(table.to_list())
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "shown"]
+rows = [
+  ["empty",          "an empty dict",        "Dict<String, Int>",         '{:}',                   '[]'],
+  ["tuple-keys",     "tuple keys",           "Dict<(Int, Int), String>",  '{(0, 0): "start"}',     '[((0, 0), "start")]'],
+  ["none-values",    "optional values",      "Dict<String, Int?>",        '{"a": none, "b": 2}',   '[("a", none), ("b", 2)]'],
+  ["dict-values",    "dict values",          "Dict<String, Dict<String, Int>>", '{"n": {"jan": 1}}', '[("n", {"jan": 1})]'],
+  ["unicode",        "Unicode keys",         "Dict<String, Int>",         '{"नमस्ते": 1}',         '[("नमस्ते", 1)]'],
+]

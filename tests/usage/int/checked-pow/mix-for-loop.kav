@@ -1,0 +1,21 @@
+// Item: int.checked_pow
+// Category: mix
+// About: checked_pow in a for loop lists the powers of 10 a UInt16 holds, and none for the first that doesn't fit.
+// Spec: 14.2, 4.4, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 1
+// expect output: 10
+// expect output: 100
+// expect output: 1000
+// expect output: 10000
+// expect output: none
+
+fn main() {
+    const ten: UInt16 = 10
+    for n in 0..6 {
+        print(ten.checked_pow(UInt16(n)))
+    }
+}

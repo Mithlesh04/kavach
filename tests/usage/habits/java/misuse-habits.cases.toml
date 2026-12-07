@@ -1,0 +1,31 @@
+schema = 1
+item = "habits.java"
+category = "misuse"
+about = "{about}"
+spec = "1.1, 1.4, 1.8, 2.1, 2.2, 13.6, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    {before}
+    {line}     // error: {code}
+    {after}
+}
+'''
+fix = '''
+fn main() {
+    {before}
+    {fixed}
+    {after}
+}
+'''
+expect_compile_error = true
+columns = ["id", "before", "line", "fixed", "after", "code", "about"]
+rows = [
+  ["plus-a-number", 'const total = 120', 'print("Total: " + total)', 'print(`Total: {total}`)', 'print(total / 2)', "type-mismatch", "A Java habit: `\"Total: \" + total` is refused, as `+` joins text only with text; fill the number into a template."],
+  ["size-method", 'const names = ["Asha", "Ravi"]', 'print(names.size())', 'print(names.len())', 'print(names)', "no-method", "A Java habit: a list has no `size()`; Kavach's is `len()`."],
+  ["equals-method", 'const city = "Pune"', 'print(city.equals("Pune"))', 'print(city == "Pune")', 'print(city)', "no-method", "A Java habit: text has no `equals`; `==` compares text by its contents."],
+  ["int-type", 'const label = "count"', 'const count: int = 3', 'const count: Int = 3', 'print(label, count)', "unknown-name", "A Java habit: `int` in small letters is no Kavach type; a whole number is `Int`."],
+  ["semicolon", 'const price = 20', 'print(price);', 'print(price)', 'print(price * 2)', "not-kavach", "A Java habit: a `;` after a statement is refused; a statement ends at the end of its line."],
+  ["add-to-a-list", 'let cart = ["pen"]', 'cart.add("ink")', 'cart.push("ink")', 'print(cart)', "no-method", "A Java habit: a list has no `add`; Kavach's is `push`."],
+]

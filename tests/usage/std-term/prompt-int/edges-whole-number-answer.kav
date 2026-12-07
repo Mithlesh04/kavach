@@ -1,0 +1,16 @@
+// Item: std.term.prompt_int
+// Category: edges
+// About: A whole number typed as the answer is read as an Int and used in arithmetic.
+// Spec: 14.13, 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Stdin:
+//     12
+// expect output: Seats? 24
+
+use std.term
+
+fn main() {
+    print((term.prompt_int("Seats?") ?? 0) * 2)
+}

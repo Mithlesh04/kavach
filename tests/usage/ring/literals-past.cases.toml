@@ -1,0 +1,20 @@
+schema = 1
+item = "ring"
+category = "literals"
+about = "A ring made from {what} is refused: its items must be a list of the ring's item type."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const recent = {code}     // error: type-mismatch
+    print(recent)
+}}
+'''
+expect_compile_error = true
+columns = ["id", "what", "code"]
+rows = [
+  ["text-into-ints",  "text for a ring of numbers", 'Ring<Int, max: 2>(["one"])'],
+  ["a-set",           "a set instead of a list",    "Ring<Int, max: 2>(Set.of(1, 2))"],
+  ["a-single-item",   "one item, not a list",       "Ring<Int, max: 2>(5)"],
+]

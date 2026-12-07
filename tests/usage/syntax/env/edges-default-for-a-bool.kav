@@ -1,0 +1,14 @@
+// Item: env
+// Category: edges
+// About: A variable that is not set falls back to a default with catch, and the text becomes a Bool.
+// Spec: 10.13, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: reveal, try, catch, bool.convert
+// expect output: false
+
+fn main() ! Error uses Env, Console {
+    const debug = try Bool(reveal(env("USAGE_NEVER_SET_DEBUG") catch "false"))
+    print(debug)
+}

@@ -1,0 +1,19 @@
+// Item: std.math.remainder
+// Category: recipes
+// About: The shortest turn from one compass heading to another, signed, in whole degrees.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.round
+// expect output: 20.0 -20.0
+
+use std.math
+
+fn shortest_turn(from: Float, to: Float) -> Float {
+    math.round(math.remainder(to - from, 360.0))
+}
+
+fn main() {
+    print(shortest_turn(350.0, 10.0), shortest_turn(10.0, 350.0))
+}

@@ -1,0 +1,39 @@
+schema = 1
+item = "std.grpc.call"
+category = "inputs"
+about = "grpc.call takes its request as {how}."
+spec = "14.14"
+since = "1.0.0"
+source = "ai"
+uses = "std.grpc.serve, std.grpc.read, std.grpc.reply, std.net.listen"
+needs = "net"
+template = """
+use std.grpc
+use std.net
+
+pub type Count {
+    n: Int
+}
+
+const method = "/game.Count/Up"
+
+fn up(call: GrpcCall) -> GrpcReply {
+    const c = grpc.read<Count>(call) catch _ => Count(n: 0)
+    grpc.reply(Count(n: c.n + 1))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, up)
+    const target = "http://" + listener.address()
+{before}    print((try grpc.call<Count, Count>(target, method, {request})).n)
+}
+"""
+expect_output = ["42"]
+columns = ["how", "before", "request"]
+rows = [
+  ["a-record-literal",  "",                                          "Count(n: 41)"],
+  ["a-variable",        "    const saved = Count(n: 41)\n",          "saved"],
+  ["a-lambda-result",   "    const start = () => Count(n: 41)\n",    "start()"],
+  ["a-computed-field",  "",                                          "Count(n: 40 + 1)"],
+]

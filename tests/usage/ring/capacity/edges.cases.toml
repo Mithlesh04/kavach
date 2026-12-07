@@ -1,0 +1,26 @@
+schema = 1
+item = "ring.capacity"
+category = "edges"
+about = "Ring.capacity({n}, {first}) keeps {shown}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn ring_of(n: Int, first: [String]) -> Ring<String> {{
+    Ring.capacity(n, first)
+}}
+
+fn main() {{
+    print(ring_of({n}, {first}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "n", "first", "shown"]
+rows = [
+  ["one-keeps-newest",  "1",     '["a", "b", "c"]',  '["c"]'],
+  ["exactly-n",         "3",     '["a", "b", "c"]',  '["a", "b", "c"]'],
+  ["large-n",           "1000",  '["a", "b"]',       '["a", "b"]'],
+  ["below-zero",        "-5",    '["a", "b"]',       "[]"],
+  ["zero-no-items",     "0",     "[]",               "[]"],
+  ["unicode",           "2",     '["chai", "नमस्ते", "é"]', '["नमस्ते", "é"]'],
+]

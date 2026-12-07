@@ -1,0 +1,24 @@
+// Item: std.http.json_response
+// Category: nest
+// About: A handler returns http.json_response from inside an if, choosing the status in place.
+// Spec: 14.11, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.of
+// expect output: 404 200
+
+use std.http
+use std.json
+
+fn find(id: Int) -> Response {
+    if id > 100 {
+        http.json_response(404, json.of("no such order"))
+    } else {
+        http.json_response(200, json.of(id))
+    }
+}
+
+fn main() {
+    print(`{find(500).status} {find(7).status}`)
+}

@@ -1,0 +1,16 @@
+// Item: std.term.dim
+// Category: places
+// About: term.dim can run in a task; what the task gives is the plain text when output is not a terminal.
+// Spec: 14.13, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, catch
+// expect output: (cached) build
+
+use std.term
+
+fn main() {
+    const label = spawn term.dim("(cached)")
+    print((label.wait() catch "?") + " build")
+}

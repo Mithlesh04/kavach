@@ -1,0 +1,14 @@
+// Item: list.var
+// Category: chain
+// About: filter drops an outlier, then var measures the spread of the rest.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter
+// expect output: 2.0
+
+fn main() {
+    const readings = [1, 100, 3]
+    print(readings.filter(r => r < 50).var(r => r) ?? 0.0)
+}

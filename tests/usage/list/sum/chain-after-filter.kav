@@ -1,0 +1,14 @@
+// Item: list.sum
+// Category: chain
+// About: sum ends a chain: the paid orders are kept, then their totals added.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter
+// expect output: 450
+
+fn main() {
+    const totals = [200, -50, 250]
+    print(totals.filter(t => t > 0).sum(t => t))
+}

@@ -1,0 +1,20 @@
+// Item: int.compare
+// Category: types
+// About: A function on any T: Comparable calls compare on UInt16 and Int8 values alike.
+// Spec: 2.16, 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 80 -5
+
+fn earlier<T: Comparable>(left: T, right: T) -> T {
+    if left.compare(right) <= 0 { left } else { right }
+}
+
+fn main() {
+    const port_a: UInt16 = 8080
+    const port_b: UInt16 = 80
+    const low: Int8 = -5
+    const high: Int8 = 5
+    print(earlier(port_a, port_b), earlier(low, high))
+}

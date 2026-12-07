@@ -1,0 +1,23 @@
+// Item: match
+// Category: mix
+// About: A for loop adds up amounts from a match on each order's variant.
+// Spec: 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 150
+
+type Order = Paid(amount: Int) | Refunded(amount: Int) | Pending
+
+fn main() {
+    const orders = [Order.Paid(amount: 200), Order.Refunded(amount: 50), Order.Pending]
+    let total = 0
+    for order in orders {
+        total += match order {
+            Order.Paid(amount) => amount,
+            Order.Refunded(amount) => -amount,
+            Order.Pending => 0,
+        }
+    }
+    print(total)
+}

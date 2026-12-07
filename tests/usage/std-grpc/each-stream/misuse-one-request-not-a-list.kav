@@ -1,0 +1,21 @@
+// Item: std.grpc.each_stream
+// Category: misuse
+// About: grpc.each_stream takes a list of requests; one request with a stream back is grpc.each.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     try grpc.each_stream<Word, Word>(target, "/text.Words/Echo", [Word(text: "tea")], w => print(w.text))
+// expect compile error
+
+use std.grpc
+
+pub type Word {
+    text: String
+}
+
+fn main() ! Error {
+    const target = "http://127.0.0.1:50051"
+    try grpc.each_stream<Word, Word>(target, "/text.Words/Echo", Word(text: "tea"), w => print(w.text))     // error: type-mismatch
+}

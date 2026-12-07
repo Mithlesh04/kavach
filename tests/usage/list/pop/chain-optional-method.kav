@@ -1,0 +1,15 @@
+// Item: list.pop
+// Category: chain
+// About: The optional pop gives feeds a text method through `?.`.
+// Spec: 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: PLATE
+// expect output: ["cup"]
+
+fn main() {
+    let stack = ["cup", "plate"]
+    print(stack.pop()?.upper() ?? "")
+    print(stack)
+}

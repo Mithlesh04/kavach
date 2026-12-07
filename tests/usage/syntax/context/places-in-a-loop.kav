@@ -1,0 +1,40 @@
+// Item: context
+// Category: places
+// About: context inside a loop can name the line that failed.
+// Spec: 5.7, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, fail, catch, for
+// expect output: 3
+// expect output: line 2: Blank
+// expect output: -1
+
+type LineError = Blank
+
+fn check(line: String) -> Int ! LineError {
+    if line.is_empty() {
+        fail LineError.Blank
+    }
+    line.len()
+}
+
+fn total(lines: [String]) -> Int ! LineError {
+    let number = 0
+    let sum = 0
+    for line in lines {
+        number += 1
+        const size = try check(line) context `line {number}`
+        sum += size
+    }
+    sum
+}
+
+fn main() {
+    print(total(["ab", "c"]) catch _ => -1)
+    const failed = total(["ab", "", "c"]) catch e => {
+        print(e)
+        -1
+    }
+    print(failed)
+}

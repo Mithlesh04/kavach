@@ -1,0 +1,14 @@
+// Item: dict.map_values
+// Category: chain
+// About: The counts from map_values go to to_list and sort_by, giving the largest group first.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.to_list, list.sort_by
+// expect output: ("south", 3)
+
+fn main() {
+    const orders = {"north": [5, 8], "south": [1, 2, 3]}
+    print(orders.map_values(g => g.len()).to_list().sort_by(p => -p.1)[0])
+}

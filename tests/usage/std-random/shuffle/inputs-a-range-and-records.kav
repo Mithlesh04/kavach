@@ -1,0 +1,21 @@
+// Item: std.random.shuffle
+// Category: inputs
+// About: random.shuffle takes a list made from a range, and a list of records.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum
+// expect output: 45
+// expect output: 2
+
+use std.random
+
+type Player {
+    name: String
+}
+
+fn main() {
+    print(random.shuffle((0..10).map(i => i)).sum(n => n))
+    print(random.shuffle([Player(name: "Asha"), Player(name: "Ben")]).len())
+}

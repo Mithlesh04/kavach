@@ -1,0 +1,25 @@
+schema = 1
+item = "json.bool"
+category = "edges"
+about = "bool() of the JSON {text} gives {shown}."
+spec = "2.12"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.parse"
+template = '''
+use std.json
+
+fn main() ! JsonError {
+    const value = try json.parse({text})
+    print(value.bool())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "text", "shown"]
+rows = [
+  ["true",       "\"true\"",     "true"],
+  ["false",      "\"false\"",    "false"],
+  ["text-true",  "`\"true\"`",   "none"],
+  ["one",        "\"1\"",        "none"],
+  ["null",       "\"null\"",     "none"],
+]

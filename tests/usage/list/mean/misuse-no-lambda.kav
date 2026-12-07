@@ -1,0 +1,16 @@
+// Item: list.mean
+// Category: misuse
+// About: mean takes the lambda that gives each value, even for a list of numbers.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const prices = [10.0, 20.0]
+//     print(prices.mean(p => p) ?? 0.0)
+// expect compile error
+
+fn main() {
+    const prices = [10.0, 20.0]
+    print(prices.mean() ?? 0.0)                 // error: arguments
+}

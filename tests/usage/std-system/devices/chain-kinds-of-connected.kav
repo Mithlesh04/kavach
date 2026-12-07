@@ -1,0 +1,16 @@
+// Item: std.system.devices
+// Category: chain
+// About: The connected devices are picked out and mapped to their kinds, each one the spec lists, in one chain.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.map, list.all
+// Needs: machine
+// expect output: true
+
+use std.system
+
+fn main() {
+    print(system.devices().filter(d => d.connected).map(d => d.kind).all(kind => kind != ""))
+}

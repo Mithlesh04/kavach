@@ -1,0 +1,23 @@
+// Item: std.compress.Format.name
+// Category: recipes
+// About: A server writes the Content-Encoding header of a compressed answer from the format it chose.
+// Spec: 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.from_name
+// expect output: Content-Encoding: zstd
+// expect output: Vary: Accept-Encoding
+
+use std.compress
+
+fn headers(format: Format) -> [String] {
+    [`Content-Encoding: {format.name()}`, "Vary: Accept-Encoding"]
+}
+
+fn main() {
+    const format = compress.from_name("zstd") ?? Format.Gzip
+    for line in headers(format) {
+        print(line)
+    }
+}

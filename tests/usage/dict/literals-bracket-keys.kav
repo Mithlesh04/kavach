@@ -1,0 +1,18 @@
+// Item: dict
+// Category: literals
+// About: A key in brackets is the value of what is inside: a variable, an expression or a call.
+// Spec: 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: {"role": "admin", "roles": "admins", "owner": "Asha"}
+
+fn owner_key() -> String {
+    "owner"
+}
+
+fn main() {
+    const key = "role"
+    const roles = {[key]: "admin", [key + "s"]: "admins", [owner_key()]: "Asha"}
+    print(roles)
+}

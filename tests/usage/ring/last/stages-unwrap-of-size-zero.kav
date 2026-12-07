@@ -1,0 +1,13 @@
+// Item: ring.last
+// Category: stages
+// About: last of a ring of size 0 is none, but as a call's result it isn't known while compiling, so unwrap on it compiles and panics while running.
+// Spec: 1.8, 2.7, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic
+
+fn main() {
+    const recent = Ring<Int, max: 0>([1, 2])
+    print(recent.last().unwrap())
+}

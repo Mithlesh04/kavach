@@ -1,0 +1,16 @@
+// Item: float.abs
+// Category: forms
+// About: abs is written as a method or as the function math.abs, with the same result.
+// Spec: 14.2, 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.abs
+// expect output: 2.5 2.5
+
+use std.math
+
+fn main() {
+    const drift = -2.5
+    print(drift.abs(), math.abs(drift))
+}

@@ -1,0 +1,38 @@
+// Item: std.http.file
+// Category: recipes
+// About: A handler serves the pages of one folder by the request's path, refuses a path with .., and answers 404 for a missing page.
+// Spec: 14.11, 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.create_dir, std.fs.write_text, std.fs.remove_all, std.http.serve, std.http.get, std.http.text, std.net.listen, string.contains
+// Needs: files, net
+// expect output: /index.txt: 200 welcome
+// expect output: /prices.txt: 200 tea 20
+// expect output: /missing.txt: 404 no such page
+// expect output: /../secret.txt: 400 bad path
+
+use std.fs
+use std.http
+use std.net
+
+fn pages(r: Request) -> Response {
+    if r.path.contains("..") {
+        return http.text(400, "bad path")
+    }
+    http.file(`usage-http-file-recipe{r.path}`) catch _ => http.text(404, "no such page")
+}
+
+fn main() ! Error {
+    const dir = "usage-http-file-recipe"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/index.txt`, "welcome")
+    try fs.write_text(`{dir}/prices.txt`, "tea 20")
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, pages)
+    for path in ["/index.txt", "/prices.txt", "/missing.txt", "/../secret.txt"] {
+        const page = try http.get(`http://{listener.address()}{path}`)
+        print(`{path}: {page.status} {page.body.text() ?? ""}`)
+    }
+    try fs.remove_all(dir)
+}

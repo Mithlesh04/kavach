@@ -1,0 +1,25 @@
+schema = 1
+item = "float"
+category = "declare"
+about = "A {first} is not a {second}: there are no implicit conversions, so giving one to the other is a compile error."
+spec = "2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const reading: {first} = {value}
+    const copy: {second} = reading       // error: type-mismatch
+    print(copy)
+}
+'''
+expect_compile_error = true
+columns = ["case", "first", "second", "value"]
+rows = [
+  ["Float-to-Float32",    "Float",    "Float32",  "2.5"],
+  ["Float32-to-Float",    "Float32",  "Float",    "2.5"],
+  ["Float-to-Decimal",    "Float",    "Decimal",  "2.5"],
+  ["Decimal-to-Float",    "Decimal",  "Float",    "2.5"],
+  ["Float-to-Int",        "Float",    "Int",      "2.0"],
+  ["Int-to-Float",        "Int",      "Float",    "2"],
+  ["Float32-to-BigInt",   "Float32",  "BigInt",   "2.0"],
+]

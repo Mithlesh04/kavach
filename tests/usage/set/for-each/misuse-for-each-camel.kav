@@ -1,0 +1,16 @@
+// Item: set.for_each
+// Category: misuse
+// About: forEach is another language's name: Kavach's is for_each(f).
+// Spec: 14.2, 1.5, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const tags = Set.of("new", "sale")
+//     tags.for_each(t => print(t))
+// expect compile error
+
+fn main() {
+    const tags = Set.of("new", "sale")
+    tags.forEach(t => print(t))     // error: not-kavach
+}

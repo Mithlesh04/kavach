@@ -1,0 +1,23 @@
+// Item: std.test.Gen.int
+// Category: edges
+// About: gen.int(-10, -1) gives only negative numbers.
+// Spec: 14.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Sample, ensure
+// expect test pass
+
+type Debt: Sample {
+    balance: Int
+
+    fn sample(gen: Gen) -> Debt {
+        Debt(balance: gen.int(-10, -1))
+    }
+}
+
+fn owed(d: Debt) -> Int
+    ensure result >= 1 and result <= 10
+{
+    -d.balance
+}

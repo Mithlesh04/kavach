@@ -1,0 +1,31 @@
+schema = 1
+item = "int.max"
+category = "types"
+about = "max takes and gives a {type}: {left}.max({right}) is {shown}."
+spec = "14.2, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn larger(left: {type}, right: {type}) -> {type} {
+    left.max(right)
+}
+
+fn main() {
+    print(larger({left}, {right}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["type", "left", "right", "shown"]
+rows = [
+  ["Int8",               "12",                    "-7",      "12"],
+  ["Int16",              "1200",                  "-700",    "1200"],
+  ["Int32",              "120000",                "-70000",  "120000"],
+  ["Int",                "42",                    "-5",      "42"],
+  ["UInt8",              "200",                   "3",       "200"],
+  ["UInt16",             "60000",                 "3",       "60000"],
+  ["UInt32",             "4000000000",            "3",       "4000000000"],
+  ["UInt64",             "18000000000000000000",  "3",       "18000000000000000000"],
+  ["Int<bits: 12>",      "-2000",                 "5",       "5"],
+  ["UInt<bits: 12>",     "4095",                  "5",       "4095"],
+  ["Int<range: 1..=6>",  "4",                     "1",       "4"],
+]

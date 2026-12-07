@@ -1,0 +1,20 @@
+// Item: set.capacity
+// Category: nest
+// About: Sets made by Set.capacity are a dict's values, and each keeps its own limit.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.add, set.is_full
+// expect output: true false
+
+fn plan(size: Int) {
+    let rooms: {String: Set<String>} = {"small": Set.capacity(size), "large": Set.capacity(size * 2)}
+    rooms["small"].add("asha")
+    rooms["large"].add("ravi")
+    print(`{rooms["small"]?.is_full()} {rooms["large"]?.is_full()}`)
+}
+
+fn main() {
+    plan(1)
+}

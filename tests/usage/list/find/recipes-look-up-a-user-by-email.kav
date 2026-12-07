@@ -1,0 +1,21 @@
+// Item: list.find
+// Category: recipes
+// About: A user is looked up by an email typed with spaces and capitals.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, string.trim, string.lower
+// expect output: Ravi
+
+type User {
+    name: String
+    email: String
+}
+
+fn main() {
+    const users = [User(name: "Asha", email: "asha@shop.in"), User(name: "Ravi", email: "ravi@shop.in")]
+    const typed = " RAVI@shop.in "
+    const user = users.find(u => u.email == typed.trim().lower())
+    print(user?.name ?? "no such user")
+}

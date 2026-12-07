@@ -1,0 +1,27 @@
+schema = 1
+item = "timeout"
+category = "forms"
+about = ".timeout on {name} that ends in time gives what it gave."
+spec = "9.6, 9.4"
+since = "1.0.0"
+source = "ai"
+uses = "try, duration"
+template = """
+fn seven() -> Int {
+    7
+}
+
+fn main() ! Error {
+    {setup}
+    print(try {expr})
+}
+"""
+expect_output = ["{shown}"]
+columns = ["name", "setup", "expr", "shown"]
+rows = [
+  ["a-call", "const limit = 1.seconds", "seven().timeout(limit)", "7"],
+  ["a-task-wait", "const job = spawn seven()", "job.wait().timeout(1.seconds)", "7"],
+  ["a-channel-take", "const (send, receive) = Channel<Int>(capacity: 1)\n    send.put(7)", "receive.take().timeout(1.seconds)", "Item(value: 7)"],
+  ["a-method-call", "const prices = [seven(), 0]", "prices.sum(p => p).timeout(1.seconds)", "7"],
+  ["a-sum-of-durations", "const extra = 500.ms", "seven().timeout(1.seconds + extra)", "7"],
+]

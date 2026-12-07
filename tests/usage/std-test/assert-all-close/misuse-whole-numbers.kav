@@ -1,0 +1,16 @@
+// Item: std.test.assert_all_close
+// Category: misuse
+// About: test.assert_all_close compares lists of floats; lists of whole numbers are compared with == instead.
+// Spec: 14.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print([1, 2] == [1, 2])
+// expect compile error
+
+use std.test
+
+fn main() ! Error {
+    try test.assert_all_close([1, 2], [1, 2])       // error: type-mismatch
+}

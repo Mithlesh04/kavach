@@ -1,0 +1,16 @@
+// Item: std.regex.Regex.replace
+// Category: chain
+// About: upper works on what replace gives.
+// Spec: 14.8, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper
+// expect output: HELLO, ASHA
+
+use std.regex
+
+fn main() ! Error {
+    const name = try regex.new("NAME")
+    print(name.replace("hello, NAME", "Asha").upper())
+}

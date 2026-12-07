@@ -1,0 +1,16 @@
+// Item: std.term.underline
+// Category: misuse
+// About: term.underline takes one text; join the parts before styling them.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(term.underline("Chapter " + "1"))
+// expect compile error
+
+use std.term
+
+fn main() {
+    print(term.underline("Chapter", "1"))       // error: arguments
+}

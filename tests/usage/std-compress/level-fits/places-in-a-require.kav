@@ -1,0 +1,22 @@
+// Item: std.compress.level_fits
+// Category: places
+// About: level_fits is called in a function's require, so a wrong level is a mistake of the caller.
+// Spec: 14.21, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require, std.compress.encode, std.compress.decode
+// expect output: true
+
+use std.compress
+
+fn pack(data: Bytes, level: Int) -> Bytes
+    require compress.level_fits(Format.Zstd, level)
+{
+    compress.encode(data, Format.Zstd, level: level)
+}
+
+fn main() ! CompressError {
+    const data = "abc".repeat(100).bytes()
+    print(try compress.decode(pack(data, 19), Format.Zstd) == data)
+}

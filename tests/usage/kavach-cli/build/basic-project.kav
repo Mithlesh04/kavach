@@ -1,0 +1,17 @@
+// Item: kavach-cli.build
+// Category: basic
+// About: kavach build with no file, inside a project, compiles src/main.kav to an executable and ends with exit code 0.
+// Spec: 10.5, 10.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach build
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect exit: 0
+
+fn main() {
+    print("shop is open")
+}

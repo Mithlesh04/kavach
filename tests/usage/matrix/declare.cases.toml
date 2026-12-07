@@ -1,0 +1,25 @@
+schema = 1
+item = "matrix"
+category = "declare"
+about = "A matrix declared as `{decl}` has the rows [[1, 2], [3, 4]]."
+spec = "14.33, 1.4, 2.10"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.tensor
+
+fn main() {{
+    {decl}
+    print(grid.to_rows())
+}}
+'''
+expect_output = ["[[1, 2], [3, 4]]"]
+columns = ["id", "decl"]
+rows = [
+  ["const-inferred",    "const grid = tensor.of_rows([[1, 2], [3, 4]])"],
+  ["let-inferred",      "let grid = tensor.of_rows([[1, 2], [3, 4]])"],
+  ["const-typed",       "const grid: Tensor<Int> = tensor.of_rows([[1, 2], [3, 4]])"],
+  ["let-typed-sum",     "let grid: Tensor<Int> = tensor.zeros<Int>([2, 2]) + tensor.of_rows([[1, 2], [3, 4]])"],
+  ["from-arange",       "const grid = tensor.arange(1, 5, 1).reshape([2, 2])"],
+  ["from-a-transpose",  "const grid = tensor.of_rows([[1, 3], [2, 4]]).transpose()"],
+]

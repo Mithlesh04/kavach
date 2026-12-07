@@ -1,0 +1,23 @@
+schema = 1
+item = "list.is_empty"
+category = "inputs"
+about = "is_empty of {what} is {shown}."
+spec = "2.2, 2.19"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const prices = [10, 20]
+    print({expr}.is_empty())
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "expr", "shown"]
+rows = [
+  ["literal",       "a list literal",               "[prices[0]]",                    "false"],
+  ["variable",      "a const list",                 "prices",                         "false"],
+  ["expression",    "two lists joined with +",      "(prices + prices)",              "false"],
+  ["filter-result", "a filter that keeps nothing",  "prices.filter(p => p > 100)",    "true"],
+  ["empty-slice",   "a slice past the end",         "prices[5:]",                     "true"],
+  ["empty-range",   "an empty range",               "(prices[0]..prices[0])",         "true"],
+]

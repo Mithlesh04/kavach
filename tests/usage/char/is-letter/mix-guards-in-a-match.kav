@@ -1,0 +1,27 @@
+// Item: char.is_letter
+// Category: mix
+// About: is_letter and is_digit are guards in a match on a Char.
+// Spec: 14.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: char.is_digit
+// expect output: letter
+// expect output: digit
+// expect output: space
+// expect output: other
+
+fn kind(c: Char) -> String {
+    match c {
+        ' ' => "space",
+        _ if c.is_letter() => "letter",
+        _ if c.is_digit() => "digit",
+        _ => "other",
+    }
+}
+
+fn main() {
+    for c in "a7 !".chars() {
+        print(kind(c))
+    }
+}

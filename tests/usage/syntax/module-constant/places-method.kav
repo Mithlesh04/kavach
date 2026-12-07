@@ -1,0 +1,25 @@
+// Item: module-constant
+// Category: places
+// About: A method of a type reads a module constant.
+// Spec: 1.13, 2.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// expect output: 40
+// expect output: 0
+
+const free_above = 500
+
+type Cart {
+    total: Int
+
+    fn shipping(self) -> Int {
+        if self.total > free_above { 0 } else { 40 }
+    }
+}
+
+fn main() {
+    print(Cart(total: 300).shipping())
+    print(Cart(total: 800).shipping())
+}

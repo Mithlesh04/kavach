@@ -1,0 +1,14 @@
+// Item: set.to_list
+// Category: inputs
+// About: to_list is called on the set map gives back, with equal results kept once.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.map
+// expect output: [4, 3, 5]
+
+fn main() {
+    const fruits = Set.of("pear", "fig", "kiwi", "apple")
+    print(fruits.map(f => f.len()).to_list())
+}

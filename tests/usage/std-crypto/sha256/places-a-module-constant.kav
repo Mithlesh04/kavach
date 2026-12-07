@@ -1,0 +1,16 @@
+// Item: std.crypto.sha256
+// Category: places
+// About: A digest may be a module constant, worked out once before main runs.
+// Spec: 14.19, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Bytes(e3b0c442)
+
+use std.crypto
+
+const empty_digest = crypto.sha256(Bytes([]))
+
+fn main() {
+    print(empty_digest[0:4])
+}

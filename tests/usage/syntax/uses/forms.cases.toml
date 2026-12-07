@@ -1,0 +1,30 @@
+schema = 1
+item = "uses"
+category = "forms"
+about = "A function may be declared with the clause `{clause}`, and runs when nothing it calls needs more."
+spec = "8.1"
+since = "1.0.0"
+source = "ai"
+template = """
+fn report(total: Int) -> String {clause} {{
+    `total {{total}}`
+}}
+
+fn main() {{
+    print(report(3))
+}}
+"""
+expect_output = ["total 3"]
+columns = ["name", "clause"]
+rows = [
+  ["console",         "uses Console"],
+  ["two",             "uses Console, Clock"],
+  ["fs-read",         "uses Fs.read"],
+  ["fs-folder",       "uses Fs(\"./data\")"],
+  ["fs-read-folder",  "uses Fs.read(\"./data\")"],
+  ["net-host",        "uses Net(host: \"api.example.com\")"],
+  ["net-port",        "uses Net(port: 8080)"],
+  ["net-host-port",   "uses Net(host: \"127.0.0.1\", port: 5432)"],
+  ["gpu",             "uses Gpu"],
+  ["random",          "uses Random"],
+]

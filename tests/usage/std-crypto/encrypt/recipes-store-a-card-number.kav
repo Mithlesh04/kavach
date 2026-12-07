@@ -1,0 +1,21 @@
+// Item: std.crypto.encrypt
+// Category: recipes
+// About: A card number is sealed before it is stored, and opened only when a payment needs it.
+// Spec: 14.19, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.aes_key, std.crypto.decrypt, dict
+// expect output: stored 1 card
+// expect output: charging card 4242 4242 4242 4242
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.aes_key()
+    let cards: {String: Bytes} = {}
+    cards["asha"] = try crypto.encrypt(key, "4242 4242 4242 4242".bytes())
+    print(`stored {cards.len()} card`)
+    const sealed = cards.get("asha") ?? Bytes([])
+    print(`charging card {(try crypto.decrypt(key, sealed)).text() ?? ""}`)
+}

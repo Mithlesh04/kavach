@@ -1,0 +1,12 @@
+// Item: bytes.crc32c
+// Category: chain
+// About: % works on the Int crc32c gives, keeping its lowest byte.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 131
+
+fn main() {
+    print("123456789".bytes().crc32c() % 256)
+}

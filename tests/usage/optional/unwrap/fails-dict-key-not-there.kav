@@ -1,0 +1,18 @@
+// Item: optional.unwrap
+// Category: fails
+// About: unwrap of a dict read for a key that isn't there panics while running.
+// Spec: 2.7, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect warning
+// expect panic
+
+fn stock_of(item: String) -> Int {
+    const stock = {"pen": 3}
+    stock.get(item).unwrap()          // warning: check
+}
+
+fn main() {
+    print(stock_of("ink"))
+}

@@ -1,0 +1,27 @@
+schema = 1
+item = "std.math.perm"
+category = "edges"
+about = "perm({n}, {k}) is {shown}."
+spec = "14.5, 2.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn arrange(n: Int, k: Int) {
+    print(math.perm(n, k))
+}
+
+fn main() {
+    arrange({n}, {k})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "n", "k", "shown"]
+rows = [
+  ["one",           "5",    "1",    "5"],
+  ["none-of-none",  "0",    "0",    "1"],
+  ["k-past-n",      "3",    "4",    "0"],
+  ["all-of-ten",    "10",   "10",   "3628800"],
+  ["past-int",      "30",   "20",   "none"],
+]

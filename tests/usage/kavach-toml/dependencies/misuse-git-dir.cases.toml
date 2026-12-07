@@ -1,0 +1,25 @@
+schema = 1
+item = "kavach-toml.dependencies"
+category = "misuse"
+about = "dir = \"{dir}\" {about_text}, so the dependency is refused."
+spec = "10.12, 10.11"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies.router]\ngit = \"https://github.com/example/rath\"\ntag = \"v1.0.0\"\ndir = \"{dir}\"  # error: check\n" }
+fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies.router]\ngit = \"https://github.com/example/rath\"\ntag = \"v1.0.0\"\ndir = \"packages/router\"\n" }
+template = """
+use router
+
+fn main() {
+    print("never runs")
+}
+"""
+expect_compile_error = true
+columns = ["name", "dir", "about_text"]
+rows = [
+  ["slash-first",   "/packages/router",    "starts with /" ],
+  ["dash-first",    "-packages/router",    "starts with -" ],
+  ["dots-inside",   "packages/../router",  "has a .. part" ],
+  ["dots-first",    "../router",           "starts with a .. part" ],
+]

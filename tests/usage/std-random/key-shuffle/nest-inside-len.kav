@@ -1,0 +1,14 @@
+// Item: std.random.Key.shuffle
+// Category: nest
+// About: The shuffled copy is used inside interpolation, keeping its length.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4 players
+
+use std.random
+
+fn main() {
+    print(`{random.key(6).shuffle(["Asha", "Ben", "Chen", "Dara"]).len()} players`)
+}

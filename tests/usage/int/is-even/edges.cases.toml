@@ -1,0 +1,27 @@
+schema = 1
+item = "int.is_even"
+category = "edges"
+about = "{value}.is_even() on {type} is {shown}."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn check(value: {type}) -> Bool {
+    value.is_even()
+}
+
+fn main() {
+    print(check({value}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "shown"]
+rows = [
+  ["Int-smallest",     "Int",      "-9223372036854775808",  "true"],
+  ["Int-largest",      "Int",      "9223372036854775807",   "false"],
+  ["Int8-smallest",    "Int8",     "-128",                  "true"],
+  ["Int16-minus-one",  "Int16",    "-1",                    "false"],
+  ["UInt8-zero",       "UInt8",    "0",                     "true"],
+  ["UInt64-largest",   "UInt64",   "18446744073709551615",  "false"],
+  ["Int32-minus-two",  "Int32",    "-2",                    "true"],
+]

@@ -1,0 +1,30 @@
+// Item: unsafe
+// Category: basic
+// About: Inside unsafe, memory for two C-style records is allocated, one is written and read back, and the memory is freed.
+// Spec: 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "points"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 4
+
+type Point {
+    x: Int32
+    y: Int32
+}
+
+fn main() {
+    unsafe {
+        const points: Ptr<Point> = alloc(2)
+        points.write(1, Point(x: 3, y: 4))
+        print(points.read(1).y)
+        free(points)
+    }
+}

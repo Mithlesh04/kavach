@@ -1,0 +1,15 @@
+// Item: string.chars
+// Category: misuse
+// About: chars gives a list of Char, not of String.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const letters: [Char] = "chai".chars()
+// expect compile error
+
+fn main() {
+    const letters: [String] = "chai".chars()     // error: type-mismatch
+    print(letters)
+}

@@ -1,0 +1,23 @@
+// Item: std.grpc.read
+// Category: basic
+// About: grpc.read decodes a call's message into a record, as a handler does.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.encode
+// expect output: order 7: pen
+
+use std.grpc
+
+type Order {
+    id: Int
+    item: String
+}
+
+fn main() ! GrpcError {
+    const message = grpc.encode(Order(id: 7, item: "pen"))
+    const call = GrpcCall(method: "/shop.Orders/Place", message: message, messages: [message])
+    const order = try grpc.read<Order>(call)
+    print(`order {order.id}: {order.item}`)
+}

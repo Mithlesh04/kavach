@@ -1,0 +1,23 @@
+schema = 1
+item = "set.remove"
+category = "edges"
+about = "remove of {value} from {start} leaves {len} values."
+spec = "14.2, 2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    let seen: {type} = {start}
+    seen.remove({value})
+    print(seen.len())
+}}
+'''
+expect_output = ["{len}"]
+columns = ["id", "type", "start", "value", "len"]
+rows = [
+  ["the-only-value",   "Set<Int>",            "Set.of(5)",               "5",            "0"],
+  ["negative-zero",    "Set<Float>",          "Set.of(0.0, 1.5)",        "-0.0",         "1"],
+  ["dict-other-order", "Set<Dict<String, Int>>", 'Set.of({"a": 1, "b": 2})', '{"b": 2, "a": 1}', "0"],
+  ["list-other-order", "Set<[Int]>",          "Set.of([1, 2])",          "[2, 1]",       "1"],
+  ["unicode",          "Set<String>",         'Set.of("नमस्ते", "chai")', '"नमस्ते"',     "1"],
+]

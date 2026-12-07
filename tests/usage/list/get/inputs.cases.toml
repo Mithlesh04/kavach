@@ -1,0 +1,23 @@
+schema = 1
+item = "list.get"
+category = "inputs"
+about = "get with {what} as the position gives {shown}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const scores = [90, 75, 60]
+    print(scores.get({arg}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "arg", "shown"]
+rows = [
+  ["literal",       "a number",                      "0",                          "90"],
+  ["expression",    "arithmetic on the length",      "scores.len() - 1",           "60"],
+  ["method-result", "the position index_of finds",   "scores.index_of(75) ?? 0",   "75"],
+  ["from-an-item",  "a number worked out from an item", "scores[0] / 45",          "60"],
+  ["len-is-past",   "the length, one past the end",  "scores.len()",               "none"],
+  ["negative",      "a number below 0",              "-1",                         "none"],
+]

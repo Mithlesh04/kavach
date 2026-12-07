@@ -1,0 +1,16 @@
+// Item: std.math.abs
+// Category: forms
+// About: math.abs(x) and the method x.abs() are two ways to write the same thing.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.abs
+// expect output: 7 7
+
+use std.math
+
+fn main() {
+    const change = -7
+    print(math.abs(change), change.abs())
+}

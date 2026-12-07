@@ -1,0 +1,22 @@
+// Item: std.time.Duration
+// Category: places
+// About: A Duration can be a module constant that every function in the file reads.
+// Spec: 14.4, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 21600000
+// expect output: 4
+
+use std.time
+
+const backup_every = 6.hours
+
+fn backups_a_day() -> Int {
+    1.days.ms / backup_every.ms
+}
+
+fn main() {
+    print(backup_every.ms)
+    print(backups_a_day())
+}

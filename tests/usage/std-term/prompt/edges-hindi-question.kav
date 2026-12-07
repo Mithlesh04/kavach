@@ -1,0 +1,14 @@
+// Item: std.term.prompt
+// Category: edges
+// About: A question in Hindi is printed as written, followed by a space.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: आपका शहर? none
+
+use std.term
+
+fn main() {
+    print(term.prompt("आपका शहर?"))
+}

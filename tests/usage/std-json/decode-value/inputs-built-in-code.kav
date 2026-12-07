@@ -1,0 +1,23 @@
+// Item: std.json.decode_value
+// Category: inputs
+// About: decode_value reads a Json written as a literal and one made by json.of.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.of
+// expect output: User(name: "Asha", age: 31)
+// expect output: User(name: "Ravi", age: 2)
+
+use std.json
+
+type User {
+    name: String
+    age: Int
+}
+
+fn main() ! JsonError {
+    const written: Json = {"name": "Asha", "age": 31}
+    print(try json.decode_value<User>(written))
+    print(try json.decode_value<User>(json.of(User(name: "Ravi", age: 2))))
+}

@@ -1,0 +1,22 @@
+schema = 1
+item = "list.index_of"
+category = "inputs"
+about = "index_of given {what} gives {shown}."
+spec = "14.2, 2.19"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const days = ["mon", "tue", "wed", "tue"]
+    print(days.index_of({value}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "value", "shown"]
+rows = [
+  ["literal",      "a text literal",                  '"wed"',             "2"],
+  ["joined",       "two texts joined with +",         '"t" + "ue"',        "1"],
+  ["call-result",  "the result of lower",             '"MON".lower()',     "0"],
+  ["last-item",    "the list's own last item",        "days[#1]",          "1"],
+  ["missing",      "a value not in the list",         '"sun"',             "none"],
+]

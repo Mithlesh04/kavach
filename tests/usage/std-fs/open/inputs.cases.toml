@@ -1,0 +1,32 @@
+schema = 1
+item = "std.fs.open"
+category = "inputs"
+about = "A reader from fs.open reads {name}."
+spec = "14.3, 2.19"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.write_text, std.fs.FileReader.read_at, bytes.text"
+needs = "files"
+template = """
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-open-inputs"
+    try fs.create_dir(dir)
+    try fs.write_text(dir + "/table.dat", "HEAD-body-TAIL")
+    const reader = try fs.open(dir + "/table.dat")
+    {setup}
+    const part = try reader.read_at({args})
+    print("[" + (part.text() ?? "?") + "]")
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["[{shown}]"]
+columns = ["name", "setup", "args", "shown"]
+rows = [
+  ["from a literal offset",      '// the offset is written out', "0, 4",                 "HEAD"],
+  ["from a variable offset",     "const offset = 5",             "offset, 4",            "body"],
+  ["from an offset worked out",  "const start = 5",              "start + 5, 4",         "TAIL"],
+  ["from the end, named",        "// counted back from the end", "4, 4, from_end: true", "TAIL"],
+  ["more than the file holds",   "// clamped to the file",       "10, 100",              "TAIL"],
+]

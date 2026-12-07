@@ -1,0 +1,19 @@
+// Item: int.mod
+// Category: mix
+// About: A for loop over days, some before today, picks the cook from a rota with mod.
+// Spec: 14.2, 4.4, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list
+// expect output: -2 ravi
+// expect output: -1 mina
+// expect output: 0 asha
+// expect output: 1 ravi
+
+fn main() {
+    const cooks = ["asha", "ravi", "mina"]
+    for day in -2..2 {
+        print(day, cooks[day.mod(3)])
+    }
+}

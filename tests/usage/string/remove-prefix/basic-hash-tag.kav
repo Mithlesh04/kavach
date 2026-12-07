@@ -1,0 +1,12 @@
+// Item: string.remove_prefix
+// Category: basic
+// About: remove_prefix takes a part off the start of text.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: kavach
+
+fn main() {
+    print("#kavach".remove_prefix("#"))
+}

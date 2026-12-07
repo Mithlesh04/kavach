@@ -1,0 +1,21 @@
+schema = 1
+item = "kavach-toml.agents"
+category = "misuse"
+about = "[agents] has only the key folder, so {key} is an error that names it."
+spec = "10.11, 8.5"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"helpdesk\"\n\n[agents]\n{key} = {value}  # error: check\n" }
+fix = { "kavach.toml" = "[package]\nname = \"helpdesk\"\n\n[agents]\nfolder = \"agents\"\n" }
+template = """
+fn main() {
+    print("never runs")
+}
+"""
+expect_compile_error = true
+columns = ["key", "value"]
+rows = [
+  ["folders",   "\"agents\"" ],
+  ["journal",   "true" ],
+  ["state",     "\"state.json\"" ],
+]

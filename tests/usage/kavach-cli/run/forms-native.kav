@@ -1,0 +1,18 @@
+// Item: kavach-cli.run
+// Category: forms
+// About: kavach run --native runs the project as native code, with the same output as the interpreter.
+// Spec: 10.3, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach run --native
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect output: 3 items
+
+fn main() {
+    const items = ["tea", "rice", "milk"]
+    print(`{items.len()} items`)
+}

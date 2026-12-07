@@ -1,0 +1,17 @@
+// Item: list.is_full
+// Category: chain
+// About: is_full follows List.capacity directly, on a list made with as many first items as its size.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.capacity
+// expect output: true
+
+fn ready(size: Int) -> Bool {
+    List.capacity(size, ["tea", "milk"]).is_full()
+}
+
+fn main() {
+    print(ready(2))
+}

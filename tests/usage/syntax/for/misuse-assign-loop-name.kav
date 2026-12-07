@@ -1,0 +1,21 @@
+// Item: for
+// Category: misuse
+// About: The loop's name is a const for each round, so it can't be given a new value.
+// Spec: 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     for price in prices {
+//         const with_tax = price + 5
+//         print(with_tax)
+//     }
+// expect compile error
+
+fn main() {
+    const prices = [10, 20]
+    for price in prices {
+        price += 5          // error: cannot-change
+        print(price)
+    }
+}

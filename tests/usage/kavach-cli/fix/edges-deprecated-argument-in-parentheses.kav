@@ -1,0 +1,40 @@
+// Item: kavach-cli.fix
+// Category: edges
+// About: Where the fix expression uses a parameter inside an operator, an argument that is an expression goes in parentheses, so it keeps its meaning.
+// Spec: 12.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: deprecated
+// Stages: check, fix
+// Fix:
+//     deprecated "use half_of instead" fix half_of(n * 2)
+//     fn half(n: Int) -> Int {
+//         n
+//     }
+//
+//     fn half_of(n: Int) -> Int {
+//         n / 2
+//     }
+//
+//     fn main() {
+//         const a = 3
+//         const b = 4
+//         print(half_of((a + b) * 2))
+//     }
+// expect warning
+
+deprecated "use half_of instead" fix half_of(n * 2)
+fn half(n: Int) -> Int {
+    n
+}
+
+fn half_of(n: Int) -> Int {
+    n / 2
+}
+
+fn main() {
+    const a = 3
+    const b = 4
+    print(half(a + b))                 // warning: check
+}

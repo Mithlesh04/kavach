@@ -1,0 +1,24 @@
+// Item: provide
+// Category: stages
+// About: main provides a currency, but kavach test calls the function alone, where current() gives none and its panic is found.
+// Spec: 3.12, 11.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: distinct, optional, panic
+// expect output: 250 INR
+// expect test fail
+
+type Currency = distinct String
+
+fn price_label(amount: Int) -> String {
+    const currency = Currency.current() ?? panic("no currency provided")
+    `{amount} {currency.value}`
+}
+
+fn main() {
+    const label = provide Currency = Currency("INR") {
+        price_label(250)
+    }
+    print(label)
+}

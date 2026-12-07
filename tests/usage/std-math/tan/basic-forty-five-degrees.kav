@@ -1,0 +1,15 @@
+// Item: std.math.tan
+// Category: basic
+// About: The tangent of pi / 4, forty-five degrees, is near 1.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(math.tan(math.pi / 4.0).near(1.0))
+}

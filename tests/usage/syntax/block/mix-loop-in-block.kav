@@ -1,0 +1,20 @@
+// Item: block
+// Category: mix
+// About: A block holds a loop and a let, and gives the let's final value.
+// Spec: 1.9, 4.4, 1.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, let
+// expect output: 15
+
+fn main() {
+    const sum = {
+        let running = 0
+        for n in 1..=5 {
+            running += n
+        }
+        running
+    }
+    print(sum)
+}

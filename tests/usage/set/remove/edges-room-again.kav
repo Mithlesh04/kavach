@@ -1,0 +1,18 @@
+// Item: set.remove
+// Category: edges
+// About: Removing a value from a full limited set makes room for a new one.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.add, set.is_full
+// expect output: false
+// expect output: Set.of("M", "L")
+
+fn main() {
+    let sizes: Set<String, max: 2> = Set.of("S", "M")
+    sizes.remove("S")
+    print(sizes.is_full())
+    sizes.add("L")
+    print(sizes)
+}

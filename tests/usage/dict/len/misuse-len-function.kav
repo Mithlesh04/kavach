@@ -1,0 +1,16 @@
+// Item: dict.len
+// Category: misuse
+// About: len is a method, not a function: `len(stock)` is a habit from another language.
+// Spec: 2.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const stock = {"tea": 4, "milk": 0}
+//     print(stock.len())
+// expect compile error
+
+fn main() {
+    const stock = {"tea": 4, "milk": 0}
+    print(len(stock))     // error: not-kavach
+}

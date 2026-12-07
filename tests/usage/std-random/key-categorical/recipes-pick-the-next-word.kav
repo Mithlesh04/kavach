@@ -1,0 +1,23 @@
+// Item: std.random.Key.categorical
+// Category: recipes
+// About: A text generator picks the next word by its weight, never a word weighted 0, the same for the same key.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+// expect output: true
+
+use std.random
+
+fn next_word(key: random.Key, words: [String], weights: [Float]) -> String {
+    words[key.categorical(weights)]
+}
+
+fn main() {
+    const words = ["tea", "coffee", "milk"]
+    const weights = [0.6, 0.4, 0.0]
+    const word = next_word(random.key(21), words, weights)
+    print(word != "milk")
+    print(word == next_word(random.key(21), words, weights))
+}

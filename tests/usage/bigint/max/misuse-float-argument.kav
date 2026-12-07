@@ -1,0 +1,16 @@
+// Item: bigint.max
+// Category: misuse
+// About: max takes a BigInt, so a Float variable is a compile error.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(total.max(BigInt(estimate)))
+// expect compile error
+
+fn main() {
+    const total: BigInt = 2 ** 70
+    const estimate: Float = 1e21
+    print(total.max(estimate))       // error: type-mismatch
+}

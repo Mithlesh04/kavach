@@ -1,0 +1,20 @@
+// Item: std.net.listen_quic
+// Category: misuse
+// About: The protocols a QUIC listener takes are a list of text, even when there is one.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const listener = try net.listen_quic("0.0.0.0:4433", cert, key, protocols: ["h3"])
+// expect compile error
+
+use std.fs
+use std.net
+
+fn main() ! Error {
+    const cert = try fs.read_text("server.pem")
+    const key = try fs.read_text("server.key")
+    const listener = try net.listen_quic("0.0.0.0:4433", cert, key, protocols: "h3")      // error: type-mismatch
+    listener.close()
+}

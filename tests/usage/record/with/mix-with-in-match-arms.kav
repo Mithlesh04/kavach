@@ -1,0 +1,30 @@
+// Item: with
+// Category: mix
+// About: Each arm of a match gives a different with copy of one record.
+// Spec: 2.4, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect output: Order(id: 7, state: "paid")
+// expect output: Order(id: 7, state: "refunded")
+
+type Event = Pay | Refund
+
+type Order {
+    id: Int
+    state: String
+}
+
+fn apply(order: Order, event: Event) -> Order {
+    match event {
+        Event.Pay => order with { state: "paid" },
+        Event.Refund => order with { state: "refunded" },
+    }
+}
+
+fn main() {
+    const order = Order(id: 7, state: "new")
+    print(apply(order, Event.Pay))
+    print(apply(order, Event.Refund))
+}

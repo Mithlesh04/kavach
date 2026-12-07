@@ -1,0 +1,23 @@
+// Item: bytes.read_svarint
+// Category: recipes
+// About: Turn stored signed differences back into positions.
+// Spec: 2.13, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.push
+// expect output: [10, 5, 10]
+
+fn main() {
+    const deltas = Bytes([10, 123, 5])
+    let positions: [Int] = []
+    let position = 0
+    let at = 0
+    while at < deltas.len() {
+        const step = deltas.read_svarint(at) ?? (value: 0, next: deltas.len())
+        position += step.value
+        positions.push(position)
+        at = step.next
+    }
+    print(positions)
+}

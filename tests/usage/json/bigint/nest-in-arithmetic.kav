@@ -1,0 +1,17 @@
+// Item: json.bigint
+// Category: nest
+// About: A BigInt read from a Json is used in BigInt arithmetic.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse
+// expect output: 12345678901234567891
+
+use std.json
+
+fn main() ! JsonError {
+    const doc = try json.parse(`\{"id": 12345678901234567890}`)
+    const one: BigInt = 1
+    print((doc["id"].bigint() ?? 0) + one)
+}

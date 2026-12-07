@@ -1,0 +1,16 @@
+// Item: int.clamp
+// Category: forms
+// About: math.clamp(x, lo, hi) is the method x.clamp(lo, hi) written as a function, with the same result.
+// Spec: 14.2, 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.clamp
+// expect output: 10 10
+
+use std.math
+
+fn main() {
+    const level = 15
+    print(level.clamp(0, 10), math.clamp(level, 0, 10))
+}

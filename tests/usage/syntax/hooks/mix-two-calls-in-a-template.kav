@@ -1,0 +1,17 @@
+// Item: hooks
+// Category: mix
+// About: Two hook calls inside one text template are two places, numbered in the order they are written.
+// Spec: 3.11, 3.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: site_id, argument-order
+// expect output: a#1 b#2
+
+hook fn use_label(name: String) -> String {
+    `{name}#{site_id()}`
+}
+
+fn main() {
+    print(`{use_label("a")} {use_label("b")}`)
+}

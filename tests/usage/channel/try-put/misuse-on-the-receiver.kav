@@ -1,0 +1,16 @@
+// Item: sender.try_put
+// Category: misuse
+// About: try_put belongs to the Sender end; the Receiver has no such method.
+// Spec: 9.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(send.try_put(1))
+// expect compile error
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    print(receive.try_put(1))       // error: no-method
+    send.close()
+}

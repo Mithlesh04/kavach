@@ -1,0 +1,16 @@
+// Item: float.near
+// Category: types
+// About: A Float32 third, times 3, is near 1.0 by Float32's own tolerances.
+// Spec: 14.2, 14.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn third(value: Float32) -> Float32 {
+    value / 3.0
+}
+
+fn main() {
+    print((third(1.0) * 3.0).near(1.0))
+}

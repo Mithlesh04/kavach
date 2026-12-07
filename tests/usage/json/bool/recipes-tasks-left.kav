@@ -1,0 +1,21 @@
+// Item: json.bool
+// Category: recipes
+// About: The to-do items not marked done in JSON are listed; a missing done counts as not done.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse, json.list, json.text, for, operator.logic
+// expect output: call the bank
+// expect output: pay rent
+
+use std.json
+
+fn main() ! JsonError {
+    const todos = try json.parse(`[\{"title": "buy milk", "done": true}, \{"title": "call the bank", "done": false}, \{"title": "pay rent"}]`)
+    for todo in todos.list() ?? [] {
+        if not (todo["done"].bool() ?? false) {
+            print(todo["title"].text() ?? "?")
+        }
+    }
+}

@@ -1,0 +1,19 @@
+// Item: int.is_even
+// Category: recipes
+// About: A shopping list is shown with light and dark rows in turn, by whether the row number is even.
+// Spec: 14.2, 4.4, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.enumerate, for, if
+// expect output: tea: light
+// expect output: milk: dark
+// expect output: bread: light
+
+fn main() {
+    const items = ["tea", "milk", "bread"]
+    for (row, item) in items.enumerate() {
+        const shade = if row.is_even() { "light" } else { "dark" }
+        print(`{item}: {shade}`)
+    }
+}

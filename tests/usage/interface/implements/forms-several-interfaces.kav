@@ -1,0 +1,41 @@
+// Item: interface.implements
+// Category: forms
+// About: One type says it implements two interfaces, separated by a comma, and fits where either is expected.
+// Spec: 2.8, 2.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2 cups of tea 40
+
+interface Describe {
+    fn describe(self) -> String
+}
+
+interface Priced {
+    fn price(self) -> Int
+}
+
+type Tea: Describe, Priced {
+    cups: Int
+
+    fn describe(self) -> String {
+        `{self.cups} cups of tea`
+    }
+
+    fn price(self) -> Int {
+        self.cups * 20
+    }
+}
+
+fn label(item: Describe) -> String {
+    item.describe()
+}
+
+fn cost(item: Priced) -> Int {
+    item.price()
+}
+
+fn main() {
+    const order = Tea(cups: 2)
+    print(label(order), cost(order))
+}

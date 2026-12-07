@@ -1,0 +1,22 @@
+# string.bytes
+
+`s.bytes() -> Bytes`: the text `s` as UTF-8 bytes. Spec [2.13](../../../../docs/spec/02-types/13-bytes.md).
+
+Conformance: [bytes-hold-raw-data](../../../conformance/02-types/bytes-hold-raw-data.kav).
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-ascii](basic-ascii.kav) | basic | positive | bytes gives the text as UTF-8 Bytes, printed in hexadecimal. |
+| n/a | forms | | One way to write it: a method call |
+| n/a | layout | | Made by the tool from the other cases; no line break changes what it means |
+| [inputs-parameter](inputs-parameter.kav) | inputs | positive | bytes measures a parameter's size in bytes, which differs from its length in characters. |
+| n/a | types | | It takes and gives fixed types, with no generics |
+| [nest-in-a-join](nest-in-a-join.kav) | nest | positive | The bytes of two texts are joined with +. |
+| [chain-then-to-list](chain-then-to-list.kav) | chain | positive | to_list after bytes gives the UTF-8 bytes of an accented letter. |
+| n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
+| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | one row per case; each row says what it shows |
+| [misuse-text-as-bytes](misuse-text-as-bytes.kav) | misuse | negative | Text is not Bytes: bytes() turns it into them. |
+| n/a | fails | | It never fails: all text is UTF-8 (2.13) |
+| [recipes-fits-a-byte-limit](recipes-fits-a-byte-limit.kav) | recipes | positive | Check that a message fits a limit counted in bytes, not characters. |
+| n/a | stages | | The spec gives no check while compiling for it (2.13) |

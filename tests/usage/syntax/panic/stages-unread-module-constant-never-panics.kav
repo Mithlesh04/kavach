@@ -1,0 +1,23 @@
+// Item: panic
+// Category: stages
+// About: A module constant nothing reads is warned as unused when compiling and left out, so the panic in it never happens while running.
+// Spec: 1.13, 1.4, 5.6, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: const
+// expect warning
+// expect output: starting
+
+fn pick(sizes: [Int]) -> Int {
+    if sizes.is_empty() {
+        panic("no sizes given")
+    }
+    sizes[0]
+}
+
+const first_size = pick([])         // warning: unused
+
+fn main() {
+    print("starting")
+}

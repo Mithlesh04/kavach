@@ -1,0 +1,19 @@
+// Item: kavach-cli.fmt
+// Category: misuse
+// About: kavach fmt has one option, --check; an option it doesn't know is an error with exit code 2, and nothing is written.
+// Spec: 10.5, 12.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach fmt --diff
+// Fix:
+//     kavach fmt --check
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect exit: 2
+
+fn main() {
+    print("shop is open")
+}

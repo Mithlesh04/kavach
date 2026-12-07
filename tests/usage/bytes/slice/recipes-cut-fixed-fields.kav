@@ -1,0 +1,17 @@
+// Item: bytes.slice
+// Category: recipes
+// About: Cut a record of fixed-width fields into its parts.
+// Spec: 2.13, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.bytes, bytes.text
+// expect output: AB 12 hello
+
+fn main() {
+    const record = "AB12hello".bytes()
+    const code = record[0:2].text() ?? "?"
+    const number = record[2:4].text() ?? "?"
+    const rest = record[4:].text() ?? "?"
+    print(code, number, rest)
+}

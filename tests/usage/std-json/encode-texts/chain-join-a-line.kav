@@ -1,0 +1,21 @@
+// Item: std.json.encode_texts
+// Category: chain
+// About: The texts are mapped, a none becoming empty, and joined into one line.
+// Spec: 2.12, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.join
+// expect output: Asha;;Pune
+
+use std.json
+
+type Person {
+    name: String
+    phone: String?
+    city: String
+}
+
+fn main() {
+    print(json.encode_texts(Person(name: "Asha", phone: none, city: "Pune")).map(t => t ?? "").join(";"))
+}

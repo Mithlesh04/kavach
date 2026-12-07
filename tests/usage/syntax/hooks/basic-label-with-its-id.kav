@@ -1,0 +1,17 @@
+// Item: hooks
+// Category: basic
+// About: A hook reads the id of the place it is called from with site_id, and the first place is number 1.
+// Spec: 3.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: site_id
+// expect output: title#1
+
+hook fn use_label(name: String) -> String {
+    `{name}#{site_id()}`
+}
+
+fn main() {
+    print(use_label("title"))
+}

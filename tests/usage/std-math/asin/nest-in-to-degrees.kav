@@ -1,0 +1,15 @@
+// Item: std.math.asin
+// Category: nest
+// About: asin inside to_degrees gives the angle in degrees.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.to_degrees, float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(math.to_degrees(math.asin(1.0)).near(90.0))
+}

@@ -1,0 +1,22 @@
+schema = 1
+item = "kavach-toml.package"
+category = "basic"
+about = "[package] {key} set to {value} is a valid setting, and the program runs as without it."
+spec = "10.4, 10.11, 10.8, 10.17, 6.4"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\n{key} = {value}\n" }
+template = """
+fn main() {
+    print("runs")
+}
+"""
+expect_output = ["runs"]
+columns = ["key", "value"]
+rows = [
+  ["name",        "\"shop\"" ],
+  ["version",     "\"0.1.0\"" ],
+  ["edition",     "\"2026\"" ],
+  ["description", "\"Keeps the shop's orders\"" ],
+  ["unsafe",      "false" ],
+]

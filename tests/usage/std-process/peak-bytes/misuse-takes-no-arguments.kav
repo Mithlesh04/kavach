@@ -1,0 +1,16 @@
+// Item: std.process.peak_bytes
+// Category: misuse
+// About: peak_bytes() reads this program's own memory; it takes no program to ask about.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(process.peak_bytes() > 0)
+// expect compile error
+
+use std.process
+
+fn main() {
+    print(process.peak_bytes("git") > 0)         // error: arguments
+}

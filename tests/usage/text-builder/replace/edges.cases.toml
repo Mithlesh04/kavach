@@ -1,0 +1,24 @@
+schema = 1
+item = "text-builder.replace"
+category = "edges"
+about = "{says}"
+spec = "2.18"
+since = "1.0.0"
+source = "ai"
+uses = "text-builder.to_string"
+template = '''
+fn main() {
+    let b = TextBuilder("chai")
+    b.replace({start}, {end}, {more})
+    print(b.to_string())
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "start", "end", "more", "out", "says"]
+rows = [
+  ["empty-range", "2", "2",  '"-"',   "ch-ai", "An empty range puts the text in, as insert does."],
+  ["past-end",    "2", "99", '"!"',   "ch!",   "An end past the text is clamped to its end."],
+  ["with-empty",  "1", "3",  '""',    "ci",    "Replacing with empty text takes the characters out."],
+  ["whole",       "0", "4",  '"tea"', "tea",   "The whole range replaces all the text."],
+  ["longer",      "0", "1",  '"Ch"',  "Chhai", "The new text may be longer than what it replaces."],
+]

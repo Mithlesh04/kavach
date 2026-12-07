@@ -1,0 +1,17 @@
+// Item: std.time.Date.add_months
+// Category: misuse
+// About: The method is add_months, plural, even for one month.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(start.add_months(1).iso())
+// expect compile error
+
+use std.time
+
+fn main() {
+    const start = time.Date(year: 2026, month: 11, day: 4)
+    print(start.add_month(1).iso())     // error: no-method
+}

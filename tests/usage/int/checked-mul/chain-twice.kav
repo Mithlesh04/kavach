@@ -1,0 +1,18 @@
+// Item: int.checked_mul
+// Category: chain
+// About: Two products in a row with ?.: none as soon as one doesn't fit.
+// Spec: 5.6, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 120
+// expect output: none
+
+fn volume(width: Int16, depth: Int16, height: Int16) -> Int16? {
+    width.checked_mul(depth)?.checked_mul(height)
+}
+
+fn main() {
+    print(volume(4, 5, 6))
+    print(volume(100, 100, 100))
+}

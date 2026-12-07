@@ -1,0 +1,15 @@
+// Item: std.random.pick
+// Category: nest
+// About: random.pick's optional result gets a default inside interpolation.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: size M
+
+use std.random
+
+fn main() {
+    const left: [String] = []
+    print(`size {random.pick(left) ?? "M"}`)
+}

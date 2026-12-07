@@ -1,0 +1,15 @@
+// Item: anonymous-record
+// Category: forms
+// About: An anonymous record holds another one, and prints with both sets of names.
+// Spec: 2.14, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: (name: "Asha", at: (city: "Pune", pin: 411001))
+// expect output: Pune
+
+fn main() {
+    const person = (name: "Asha", at: (city: "Pune", pin: 411001))
+    print(person)
+    print(person.at.city)
+}

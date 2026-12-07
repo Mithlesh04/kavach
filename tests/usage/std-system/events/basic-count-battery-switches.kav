@@ -1,0 +1,31 @@
+// Item: std.system.events
+// Category: basic
+// About: A program spawns system.events and counts the times the machine moved to its battery, here from a fake's script.
+// Spec: 14.25, 11.8, 9.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, Channel, match
+// expect test pass
+
+use std.system
+
+fn battery_switches() -> Int ! Error uses System {
+    const (send, events) = Channel<SystemEvent>(capacity: 4)
+    const listening = spawn system.events(send)
+    let switches = 0
+    for e in events {
+        match e {
+            SystemEvent.OnBattery => {
+                switches += 1
+            },
+            _ => {},
+        }
+    }
+    try listening.wait()
+    switches
+}
+
+test "two moves to the battery" uses System with System = fake(events: [SystemEvent.OnBattery, SystemEvent.PluggedIn, SystemEvent.OnBattery]) {
+    assert (try battery_switches()) == 2
+}

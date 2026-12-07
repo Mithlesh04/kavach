@@ -1,0 +1,22 @@
+schema = 1
+item = "std.http.text"
+category = "edges"
+about = "http.text with {how} gives a body of {size} bytes."
+spec = "14.11, 2.13"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.http
+
+fn main() {
+    print(http.text(200, {body}).body.len())
+}
+"""
+expect_output = ["{size}"]
+columns = ["how", "body", "size"]
+rows = [
+  ["empty-text",        "\"\"",               "0"],
+  ["text-past-ascii",   "\"नमस्ते\"",          "18"],
+  ["one-letter",        "\"a\"",              "1"],
+  ["a-long-text",       "\"ab\".repeat(5000)", "10000"],
+]

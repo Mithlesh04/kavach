@@ -1,0 +1,17 @@
+// Item: std.io.write
+// Category: misuse
+// About: io.write takes text, so a number is written into a template first.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     io.write(`{total}`)
+// expect compile error
+
+use std.io
+
+fn main() {
+    const total = 42
+    io.write(total)       // error: type-mismatch
+}

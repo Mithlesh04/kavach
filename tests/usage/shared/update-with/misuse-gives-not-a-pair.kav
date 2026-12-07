@@ -1,0 +1,16 @@
+// Item: shared.update_with
+// Category: misuse
+// About: The function given to update_with must give a pair: the new value and the result.
+// Spec: 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const id = ids.update_with(n => (n + 1, n))
+// expect compile error
+
+fn main() {
+    const ids = Shared(1)
+    const id = ids.update_with(n => n + 1)      // error: type-mismatch
+    print(id)
+}

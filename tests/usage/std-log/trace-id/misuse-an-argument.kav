@@ -1,0 +1,18 @@
+// Item: std.log.trace_id
+// Category: misuse
+// About: log.trace_id takes no arguments: it reads the current span's trace.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(log.trace_id() ?? "")
+// expect compile error
+
+use std.log
+
+fn main() {
+    log.span("request") {
+        print(log.trace_id("request") ?? "")     // error: arguments
+    }
+}

@@ -1,0 +1,21 @@
+// Item: std.grpc.reply
+// Category: edges
+// About: grpc.reply of a record whose only field is none holds an empty message.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0
+
+use std.grpc
+
+type Note {
+    text: String?
+}
+
+fn main() {
+    match grpc.reply(Note(text: none)) {
+        GrpcReply.Message(data) => print(data.len()),
+        _ => print("not one message"),
+    }
+}

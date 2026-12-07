@@ -1,0 +1,17 @@
+// Item: test
+// Category: edges
+// About: Outside the start of a top-level line followed by quoted text, test is an ordinary name.
+// Spec: 1.6, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+
+fn test(n: Int) -> Int {
+    n + 1
+}
+
+fn main() {
+    const tries = test(2)
+    print(tries)
+}

@@ -1,0 +1,17 @@
+// Item: std.image.pixel
+// Category: chain
+// About: The pixels of a row are read one by one and their red parts added up.
+// Spec: 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.image.new, range, list.map, list.sum
+// expect output: 60
+
+use std.image
+
+fn main() {
+    const row = image.new(3, 1, [10, 0, 0, 255, 20, 0, 0, 255, 30, 0, 0, 255])
+    const reds = (0..row.width).map(x => Int(row.pixel(x, 0).0))
+    print(reds.sum(r => r))
+}

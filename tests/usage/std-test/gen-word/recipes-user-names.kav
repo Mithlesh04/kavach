@@ -1,0 +1,24 @@
+// Item: std.test.Gen.word
+// Category: recipes
+// About: A user name made from two generated words is lowercase and 3 to 17 characters long.
+// Spec: 14.7, 11.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Sample, ensure, string.lower
+// expect test pass
+
+type Signup: Sample {
+    first: String
+    last: String
+
+    fn sample(gen: Gen) -> Signup {
+        Signup(first: gen.word(), last: gen.word())
+    }
+}
+
+fn user_name(s: Signup) -> String
+    ensure result.len() >= 3 and result.len() <= 17 and result == result.lower()
+{
+    `{s.first}.{s.last}`
+}

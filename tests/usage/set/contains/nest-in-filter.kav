@@ -1,0 +1,15 @@
+// Item: set.contains
+// Category: nest
+// About: contains is the test inside a list's filter, keeping the orders from known customers.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter
+// expect output: [(1, "asha"), (3, "asha")]
+
+fn main() {
+    const known = Set.of("asha")
+    const orders = [(1, "asha"), (2, "mei"), (3, "asha")]
+    print(orders.filter(o => known.contains(o.1)))
+}

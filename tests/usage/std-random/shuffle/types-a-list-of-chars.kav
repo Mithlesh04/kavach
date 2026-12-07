@@ -1,0 +1,15 @@
+// Item: std.random.shuffle
+// Category: types
+// About: random.shuffle of a list of Chars gives a list of Chars, which sort and join back to the word.
+// Spec: 14.15, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, list.sort, list.join
+// expect output: act
+
+use std.random
+
+fn main() {
+    print(random.shuffle("cat".chars()).sort().join(""))
+}

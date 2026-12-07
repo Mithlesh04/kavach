@@ -1,0 +1,24 @@
+// Item: match
+// Category: mix
+// About: A for loop matches each dict read, which is optional, to count what is found and missing.
+// Spec: 4.3, 2.7, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: found 2, missing 1
+
+type Level = Low | High
+
+fn main() {
+    const levels = {"pen": Level.Low, "ink": Level.High}
+    let found = 0
+    let missing = 0
+    for item in ["pen", "ink", "cap"] {
+        match levels.get(item) {
+            Level.Low => { found += 1 }
+            Level.High => { found += 1 }
+            none => { missing += 1 }
+        }
+    }
+    print(`found {found}, missing {missing}`)
+}

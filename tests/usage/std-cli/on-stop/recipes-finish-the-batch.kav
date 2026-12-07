@@ -1,0 +1,26 @@
+// Item: std.cli.on_stop
+// Category: recipes
+// About: A job holds its stop while it saves a batch of orders, checks for a stop before each one, and lets go when done.
+// Spec: 14.6, 5.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.StopHold.asked, std.cli.StopHold.done, for
+// expect output: saved A-1
+// expect output: saved A-2
+// expect output: saved A-3
+// expect output: batch done
+
+use std.cli
+
+fn main() {
+    const hold = cli.on_stop(grace: 5.seconds)
+    for order in ["A-1", "A-2", "A-3"] {
+        if hold.asked() {
+            break
+        }
+        print(`saved {order}`)
+    }
+    hold.done()
+    print("batch done")
+}

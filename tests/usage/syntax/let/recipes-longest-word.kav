@@ -1,0 +1,23 @@
+// Item: let
+// Category: recipes
+// About: A let keeps the longest word seen so far while a loop walks a list.
+// Spec: 1.4, 4.4, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, string.len
+// expect output: samosa
+
+fn longest(words: [String]) -> String {
+    let best = ""
+    for word in words {
+        if word.len() > best.len() {
+            best = word
+        }
+    }
+    best
+}
+
+fn main() {
+    print(longest(["tea", "samosa", "chai"]))
+}

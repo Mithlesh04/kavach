@@ -1,0 +1,25 @@
+// Item: return
+// Category: forms
+// About: A function that gives an optional can return none early, and a plain value elsewhere.
+// Spec: 3.1, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, if, optional
+// expect output: 45
+// expect output: none
+
+fn find_price(name: String) -> Int? {
+    if name == "" {
+        return none
+    }
+    if name == "tea" {
+        return 45
+    }
+    none
+}
+
+fn main() {
+    print(find_price("tea"))
+    print(find_price(""))
+}

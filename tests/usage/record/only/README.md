@@ -1,0 +1,23 @@
+# only
+
+`R only a, b` is the record `R` with only the fields `a` and `b`, as an anonymous record; `U only A` keeps only the member or variant `A` of a union. `r.only(a, b)` makes such a value from a record. See spec [2.24](../../../../docs/spec/02-types/24-types-made-from-types.md).
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-keep-two-fields](basic-keep-two-fields.kav) | basic | positive | `u.only(id, name)` printed |
+| [forms-type-keeps-a-secret](forms-type-keeps-a-secret.kav) | forms | positive | A kept `secret` field stays secret |
+| [forms-one-union-member-left](forms-one-union-member-left.kav) | forms | positive | One member left is that type |
+| [forms-default-stays](forms-default-stays.kav) | forms | positive | A kept default may be left out |
+| n/a | layout | | Made by the tool from the other cases |
+| n/a | inputs | | It takes field names, never values |
+| [types-declared-union-variant](types-declared-union-variant.kav) | types | positive | One variant kept is still a `DbError` |
+| n/a | nest | | Inside `==` and `print` in mix-compares-with-a-literal |
+| [chain-then-with](chain-then-with.kav) | chain | positive | The result copied with `with` |
+| [places-in-a-map](places-in-a-map.kav) | places | positive | In a lambda given to `map` |
+| [mix-compares-with-a-literal](mix-compares-with-a-literal.kav) | mix | positive | `==` with a written-out anonymous record |
+| [edges-kept-field-may-be-left-out](edges-kept-field-may-be-left-out.kav) | edges | positive | A kept `nick?` field left out of a literal |
+| [misuse-name-written-twice](misuse-name-written-twice.kav) | misuse | negative | A name written twice |
+| [misuse-a-type-parameter](misuse-a-type-parameter.kav) | misuse | negative | `T only name` on a type parameter |
+| n/a | fails | | Worked out when compiling: nothing fails while running |
+| [recipes-leaderboard](recipes-leaderboard.kav) | recipes | positive | Top players with only name and score |
+| n/a | stages | | Worked out when compiling from types and field names: no value can change the result at any stage |

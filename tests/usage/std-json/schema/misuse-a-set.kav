@@ -1,0 +1,16 @@
+// Item: std.json.schema
+// Category: misuse
+// About: A set has no JSON Schema, so asking for one is refused; a list has one.
+// Spec: 2.12, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(json.schema<[String]>())
+// expect compile error
+
+use std.json
+
+fn main() {
+    print(json.schema<Set<String>>())     // error: type-mismatch
+}

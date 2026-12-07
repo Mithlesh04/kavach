@@ -1,0 +1,15 @@
+// Item: operator.default
+// Category: misuse
+// About: The default after `??` must fit the optional's type: an Int can't stand in for a String.
+// Spec: 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(code ?? "0")
+// expect compile error
+
+fn main() {
+    const code: String? = none
+    print(code ?? 0)        // error: type-mismatch
+}

@@ -1,0 +1,27 @@
+// Item: std.system.volumes
+// Category: recipes
+// About: A backup tool warns about each volume with less than a tenth of its space free.
+// Spec: 14.25, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter
+// Needs: machine
+// expect output: true
+// expect output: false
+// expect output: true
+
+use std.system
+
+fn nearly_full(v: Volume) -> Bool {
+    v.total > 0 and v.available * 10 < v.total
+}
+
+fn main() {
+    const pen = Volume(path: "/media/usage/PEN", label: "PEN", file_system: "vfat", total: 1_000, available: 50, removable: true)
+    const data = Volume(path: "/data", label: "DATA", file_system: "ext4", total: 1_000, available: 600, removable: false)
+    print(nearly_full(pen))
+    print(nearly_full(data))
+    const volumes = system.volumes()
+    print(volumes.filter(v => nearly_full(v)).len() <= volumes.len())
+}

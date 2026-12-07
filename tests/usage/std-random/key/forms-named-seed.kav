@@ -1,0 +1,14 @@
+// Item: std.random.key
+// Category: forms
+// About: The seed may be passed by name, seed:, as any parameter can.
+// Spec: 14.15, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Key(high: 0, low: 42)
+
+use std.random
+
+fn main() {
+    print(random.key(seed: 42))
+}

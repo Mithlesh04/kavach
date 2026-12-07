@@ -1,0 +1,26 @@
+schema = 1
+item = "std.net.bind"
+category = "fails"
+about = "net.bind fails with a NetError when the address is {name}."
+spec = "14.10"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+template = """
+use std.net
+
+fn main() {
+    const sock = net.bind({address}) catch _ => {
+        print("failed")
+        return
+    }
+    print("bound")
+    sock.close()
+}
+"""
+expect_output = ["failed"]
+columns = ["name", "address"]
+rows = [
+  ["missing-its-port", '"127.0.0.1"'],
+  ["port-past-65535", '"127.0.0.1:70000"'],
+]

@@ -1,0 +1,25 @@
+schema = 1
+item = "print"
+category = "edges"
+about = "print shows {value} as `{out}`."
+spec = "1.10, 1.11"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    {code}
+}
+"""
+expect_output = ["{out}"]
+columns = ["value", "code", "out"]
+rows = [
+  ["text in Devanagari",             'print("नमस्ते")',                                   'नमस्ते'],
+  ["a whole Float",                  'print(7.0)',                                        '7.0'],
+  ["a large Float",                  'print(1e21)',                                       '1e21'],
+  ["a Decimal with trailing zeros",  "const price: Decimal = 499.00\n    print(price)",  '499.00'],
+  ["a list with a missing optional", "const marks: [Int?] = [1, none]\n    print(marks)", '[1, none]'],
+  ["a quote inside text in a list",  'print([`say "hi"`])',                               '["say \"hi\""]'],
+  ["a tab inside text in a list",    'print([`a\tb`])',                                   '["a\tb"]'],
+  ["a tuple",                        'print((200, "OK"))',                                '(200, "OK")'],
+  ["a Char",                         "print('क')",                                        'क'],
+]

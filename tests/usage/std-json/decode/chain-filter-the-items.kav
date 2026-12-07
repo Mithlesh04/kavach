@@ -1,0 +1,21 @@
+// Item: std.json.decode
+// Category: chain
+// About: The decoded list is filtered, mapped and joined in one chain.
+// Spec: 2.12, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.map, list.join
+// expect output: pen, cup
+
+use std.json
+
+type Item {
+    name: String
+    stock: Int
+}
+
+fn main() ! JsonError {
+    const text = `[\{"name": "pen", "stock": 3}, \{"name": "ink", "stock": 0}, \{"name": "cup", "stock": 1}]`
+    print((try json.decode<[Item]>(text)).filter(i => i.stock > 0).map(i => i.name).join(", "))
+}

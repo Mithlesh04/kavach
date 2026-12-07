@@ -1,0 +1,24 @@
+// Item: std.net.connect
+// Category: nest
+// About: The connection net.connect gives can be used inside a comparison without a name of its own.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.Listener.accept, std.net.Connection.peer
+// Needs: net
+// expect output: true
+
+use std.net
+
+fn take_one(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    conn.close()
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn take_one(listener)
+    print((try net.connect(listener.address())).peer() == listener.address())
+    try server.wait()
+}

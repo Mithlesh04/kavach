@@ -1,0 +1,26 @@
+// Item: std.time.parse_time
+// Category: recipes
+// About: Opening hours read from text decide whether the shop is open at a given time.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 08:59 closed
+// expect output: 12:15 open
+// expect output: 17:30 closed
+
+use std.time
+
+fn minutes(t: time.Time) -> Int {
+    t.hour * 60 + t.minute
+}
+
+fn main() ! Error {
+    const opens = try time.parse_time("09:00")
+    const closes = try time.parse_time("17:30")
+    for text in ["08:59", "12:15", "17:30"] {
+        const now = minutes(try time.parse_time(text))
+        const open = now >= minutes(opens) and now < minutes(closes)
+        print(`{text} {if open { "open" } else { "closed" }}`)
+    }
+}

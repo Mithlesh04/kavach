@@ -1,0 +1,38 @@
+schema = 1
+item = "std.net.connect_tls"
+category = "inputs"
+about = "net.connect_tls with {name} still fails when the server doesn't answer with TLS."
+spec = "14.10"
+since = "1.0.0"
+source = "ai"
+uses = "std.net.listen, std.net.Listener.accept"
+needs = "net"
+template = """
+use std.net
+
+fn hang_up(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    conn.close()
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn hang_up(listener)
+    const address = listener.address()
+    match net.connect_tls({args}) {
+        ok(conn) => {
+            print("connected")
+            conn.close()
+        }
+        err(_) => print("failed"),
+    }
+    try server.wait()
+}
+"""
+expect_output = ["failed"]
+columns = ["name", "args"]
+rows = [
+  ["address-only", 'address'],
+  ["protocols-named", 'address, protocols: ["h2", "http/1.1"]'],
+  ["roots-empty", 'address, roots: ""'],
+]

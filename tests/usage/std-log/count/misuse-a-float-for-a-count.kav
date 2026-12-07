@@ -1,0 +1,16 @@
+// Item: std.log.count
+// Category: misuse
+// About: A counter adds whole numbers; a measured Float goes to a histogram.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     log.histogram("checkout_ms", 12.5)
+// expect compile error
+
+use std.log
+
+fn main() {
+    log.count("checkout_ms", 12.5)     // error: type-mismatch
+}

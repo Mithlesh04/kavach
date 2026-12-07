@@ -1,0 +1,14 @@
+// Item: std.random.Key.categorical
+// Category: forms
+// About: The weights may be passed by name, weights:, as any parameter can.
+// Spec: 14.15, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2
+
+use std.random
+
+fn main() {
+    print(random.key(5).categorical(weights: [0.0, 0.0, 4.0]))
+}

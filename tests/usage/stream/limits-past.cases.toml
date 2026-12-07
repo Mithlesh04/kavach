@@ -1,0 +1,23 @@
+schema = 1
+item = "stream"
+category = "limits"
+about = "to_list() of {name} asks for more than 1 GB in one go, so it panics."
+spec = "2.22, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn keep(s: Stream<Int>) -> [Int] {
+    s.to_list()
+}
+
+fn main() {
+    print(keep({source}).len())
+}
+'''
+expect_panic = ""
+columns = ["name", "source"]
+rows = [
+  ["ten-billion-numbers", "1..10_000_000_000"],
+  ["a-range-to-the-largest-int", "0..=9223372036854775807"],
+]
+known_bug = { "ten-billion-numbers" = "not built (spec 2.22)", "a-range-to-the-largest-int" = "not built (spec 2.22)" }

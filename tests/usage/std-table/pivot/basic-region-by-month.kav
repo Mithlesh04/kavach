@@ -1,0 +1,25 @@
+// Item: std.table.Table.pivot
+// Category: basic
+// About: pivot sums the amount for each region and month.
+// Spec: 14.34
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: {"north": {1: 120.0, 2: 100.0}, "south": {1: 80.0}}
+
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+fn main() {
+    const sales = table.of([
+        Sale(region: "north", month: 1, amount: 120.0),
+        Sale(region: "south", month: 1, amount: 80.0),
+        Sale(region: "north", month: 2, amount: 100.0),
+    ])
+    print(sales.pivot(.region, .month, g => g.sum(.amount)))
+}

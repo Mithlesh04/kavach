@@ -1,0 +1,23 @@
+schema = 1
+item = "list.median"
+category = "edges"
+about = "median of {what} is {shown}."
+spec = "14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    print(items.median(x => x))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "shown"]
+rows = [
+  ["one",            "one number",                         "[Int]",     "[7]",            "7.0"],
+  ["two",            "two numbers, halfway",               "[Int]",     "[1, 2]",         "1.5"],
+  ["unsorted",       "an odd count, unsorted",             "[Int]",     "[9, 1, 5]",      "5.0"],
+  ["repeated",       "a repeated middle value",            "[Int]",     "[2, 9, 2]",      "2.0"],
+  ["int8-limits",    "the smallest and largest Int8",      "[Int8]",    "[-128, 127]",    "-0.5"],
+  ["floats",         "two floats, halfway",                "[Float]",   "[0.5, 0.25]",    "0.375"],
+]

@@ -1,0 +1,18 @@
+// Item: std.math.log
+// Category: inputs
+// About: The base can be passed by name, and comes from a parameter.
+// Spec: 14.5, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3.0
+
+use std.math
+
+fn steps(value: Float, factor: Float) -> Float {
+    math.log(value, base: factor)
+}
+
+fn main() {
+    print(steps(8.0, 2.0))
+}

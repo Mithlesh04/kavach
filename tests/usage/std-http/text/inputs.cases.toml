@@ -1,0 +1,23 @@
+schema = 1
+item = "std.http.text"
+category = "inputs"
+about = "http.text takes its status and text as {how}."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.http
+
+fn main() {
+    const answer = http.text({status}, {body})
+    print(answer.status)
+    print(answer.body.text() ?? "")
+}
+"""
+expect_output = ["{shown_status}", "{shown_body}"]
+columns = ["how", "status", "body", "shown_status", "shown_body"]
+rows = [
+  ["literals",              "201",          "\"made\"",              "201", "made"],
+  ["a-list-item-and-a-call", "[200, 404][1]", "\"not here\".upper()", "404", "NOT HERE"],
+  ["computed",              "500 + 3",      "\"busy\" + \"!\"",      "503", "busy!"],
+]

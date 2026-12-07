@@ -1,0 +1,20 @@
+// Item: std.system.memory
+// Category: basic
+// About: system.memory() gives the machine's memory and how much is still free, the second never more than the first.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: machine
+// expect output: true
+
+use std.system
+
+pub fn room_left() -> Bool uses System {
+    const memory = system.memory()
+    memory.available <= memory.total
+}
+
+fn main() {
+    print(room_left())
+}

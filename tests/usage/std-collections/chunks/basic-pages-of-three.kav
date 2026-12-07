@@ -1,0 +1,14 @@
+// Item: std.collections.chunks
+// Category: basic
+// About: collections.chunks splits items into lists of a size, the last one shorter.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [["a", "b", "c"], ["d", "e", "f"], ["g"]]
+
+use std.collections
+
+fn main() {
+    print(collections.chunks(["a", "b", "c", "d", "e", "f", "g"], 3))
+}

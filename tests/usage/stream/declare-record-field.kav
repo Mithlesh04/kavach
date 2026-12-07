@@ -1,0 +1,18 @@
+// Item: stream
+// Category: declare
+// About: A record's field can hold a stream, and a list given to it is read item by item.
+// Spec: 2.22, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// expect output: 8
+
+type Feed {
+    items: Stream<Int>
+}
+
+fn main() {
+    const feed = Feed(items: [4, 4])
+    print(feed.items.sum(n => n))
+}

@@ -1,0 +1,15 @@
+// Item: use
+// Category: forms
+// About: use std.math brings in a standard library module, whose functions are called through its last name.
+// Spec: 10.2, 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.sqrt
+// expect output: 4.0
+
+use std.math
+
+fn main() {
+    print(math.sqrt(16.0))
+}

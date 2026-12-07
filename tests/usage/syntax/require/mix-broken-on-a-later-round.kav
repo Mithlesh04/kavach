@@ -1,0 +1,25 @@
+// Item: require
+// Category: mix
+// About: A require is checked on every call, so a loop runs until the round whose value breaks it.
+// Spec: 7.1, 7.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 25
+// expect output: 100
+// expect panic: contract failed: require whole > 0
+
+fn percent(part: Int, whole: Int) -> Int
+    require whole > 0
+{
+    part * 100 / whole
+}
+
+fn main() {
+    let whole = 4
+    for part in [1, 2, 3] {
+        print(percent(part, whole))
+        whole -= 2
+    }
+}

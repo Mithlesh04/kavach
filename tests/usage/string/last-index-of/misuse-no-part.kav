@@ -1,0 +1,14 @@
+// Item: string.last_index_of
+// Category: misuse
+// About: last_index_of needs the part to look for.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print("a/b".last_index_of("/"))
+// expect compile error
+
+fn main() {
+    print("a/b".last_index_of())           // error: arguments
+}

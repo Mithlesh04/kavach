@@ -1,0 +1,18 @@
+// Item: bigint.abs
+// Category: mix
+// About: A for loop adds up the sizes of errors too large for Int.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 200000000000000000001
+
+fn main() {
+    const errors: [BigInt] = [-(10 ** 20), 10 ** 20, -1]
+    let total: BigInt = 0
+    for error in errors {
+        total += error.abs()
+    }
+    print(total)
+}

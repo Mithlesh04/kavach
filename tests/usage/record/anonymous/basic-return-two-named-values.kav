@@ -1,0 +1,18 @@
+// Item: anonymous-record
+// Category: basic
+// About: A function gives back two named values as an anonymous record, read by name.
+// Spec: 2.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.min, list.max
+// expect output: 1 4
+
+fn minmax(xs: [Int]) -> (lo: Int, hi: Int) {
+    (lo: xs.min() ?? 0, hi: xs.max() ?? 0)
+}
+
+fn main() {
+    const spread = minmax([3, 1, 4])
+    print(spread.lo, spread.hi)
+}

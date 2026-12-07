@@ -1,0 +1,16 @@
+// Item: std.collections.chunks
+// Category: misuse
+// About: The items come first and the size second.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(collections.chunks([1, 2, 3], 2))
+// expect compile error
+
+use std.collections
+
+fn main() {
+    print(collections.chunks(2, [1, 2, 3]))     // error: type-mismatch
+}

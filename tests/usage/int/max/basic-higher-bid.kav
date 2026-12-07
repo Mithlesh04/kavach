@@ -1,0 +1,13 @@
+// Item: int.max
+// Category: basic
+// About: max gives the larger of two bids.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 150
+
+fn main() {
+    const bid = 120
+    print(bid.max(150))
+}

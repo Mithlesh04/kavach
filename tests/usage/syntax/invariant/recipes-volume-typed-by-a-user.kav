@@ -1,0 +1,27 @@
+// Item: invariant
+// Category: recipes
+// About: A volume can only be 0 to 100; a level typed by the user is made with catch, so a bad one gives an InvariantError instead of a panic.
+// Spec: 7.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, for, record
+// expect output: 40
+// expect output: invariant of `Volume` failed: level >= 0 and level <= 100
+// expect output: 100
+
+type Volume {
+    level: Int
+
+    invariant level >= 0 and level <= 100
+}
+
+fn main() {
+    for typed in [40, 120] {
+        const volume = Volume(level: typed) catch e => {
+            print(e)
+            Volume(level: 100)
+        }
+        print(volume.level)
+    }
+}

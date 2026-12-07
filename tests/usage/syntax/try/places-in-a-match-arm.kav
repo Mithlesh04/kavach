@@ -1,0 +1,33 @@
+// Item: try
+// Category: places
+// About: try can give the value of one match arm, while the other arms give theirs directly.
+// Spec: 5.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, fail, catch
+// expect output: 6
+// expect output: 45
+// expect output: -1
+
+type RateError = NoRoute(zone: String)
+
+fn remote_rate(zone: String, weight: Int) -> Int ! RateError {
+    if zone == "island" {
+        fail RateError.NoRoute(zone: zone)
+    }
+    weight * 15
+}
+
+fn shipping(zone: String, weight: Int) -> Int ! RateError {
+    match zone {
+        "local" => weight * 2,
+        _ => try remote_rate(zone, weight),
+    }
+}
+
+fn main() {
+    print(shipping("local", 3) catch _ => -1)
+    print(shipping("hills", 3) catch _ => -1)
+    print(shipping("island", 3) catch _ => -1)
+}

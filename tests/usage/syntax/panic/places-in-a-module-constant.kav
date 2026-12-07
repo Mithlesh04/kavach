@@ -1,0 +1,24 @@
+// Item: panic
+// Category: places
+// About: A panic while a module constant is worked out happens before main starts, so main prints nothing.
+// Spec: 5.6, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: const
+// expect panic: no sizes given
+// expect exit: 101
+
+fn pick(sizes: [Int]) -> Int {
+    if sizes.is_empty() {
+        panic("no sizes given")
+    }
+    sizes[0]
+}
+
+const first_size = pick([])
+
+fn main() {
+    print("starting")
+    print(first_size)
+}

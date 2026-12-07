@@ -1,0 +1,16 @@
+// Item: set.to_list
+// Category: edges
+// About: The list to_list gives has no limit, though the set is full.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.push
+// expect output: ["S", "M", "L"]
+
+fn main() {
+    const sizes: Set<String, max: 2> = Set.of("S", "M")
+    let all = sizes.to_list()
+    all.push("L")
+    print(all)
+}

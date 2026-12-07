@@ -1,0 +1,13 @@
+// Item: float.clamp
+// Category: basic
+// About: clamp keeps a volume from 0.0 to 1.0.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1.0
+
+fn main() {
+    const volume = 1.25
+    print(volume.clamp(0.0, 1.0))
+}

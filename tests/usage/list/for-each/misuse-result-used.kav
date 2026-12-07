@@ -1,0 +1,19 @@
+// Item: list.for_each
+// Category: misuse
+// About: for_each gives nothing, so keeping its result is refused; map gives a new list.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// Fix:
+//     const prices = [10, 20]
+//     const doubled = prices.map(p => p * 2)
+//     print(doubled)
+// expect compile error
+
+fn main() {
+    const prices = [10, 20]
+    const doubled = prices.for_each(p => print(p * 2))      // error: no-value
+    print(doubled)
+}

@@ -1,0 +1,13 @@
+// Item: dict.len
+// Category: basic
+// About: len gives how many keys a dict holds.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2
+
+fn main() {
+    const stock = {"tea": 4, "milk": 0}
+    print(stock.len())
+}

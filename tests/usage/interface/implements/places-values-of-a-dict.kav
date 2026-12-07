@@ -1,0 +1,38 @@
+// Item: interface.implements
+// Category: places
+// About: A dict holds values of different types that implement one interface, read in a for loop.
+// Spec: 2.8, 2.15, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for
+// expect output: a: User Asha
+// expect output: b: Rect 2x3
+
+interface Describe {
+    fn describe(self) -> String
+}
+
+type User: Describe {
+    name: String
+
+    fn describe(self) -> String {
+        `User {self.name}`
+    }
+}
+
+type Rect: Describe {
+    w: Int
+    h: Int
+
+    fn describe(self) -> String {
+        `Rect {self.w}x{self.h}`
+    }
+}
+
+fn main() {
+    const items: {String: Describe} = {"a": User(name: "Asha"), "b": Rect(w: 2, h: 3)}
+    for (key, item) in items {
+        print(`{key}: {item.describe()}`)
+    }
+}

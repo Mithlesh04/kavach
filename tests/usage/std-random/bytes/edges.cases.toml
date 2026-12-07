@@ -1,0 +1,20 @@
+schema = 1
+item = "std.random.bytes"
+category = "edges"
+about = "random.bytes({n}) gives {n} bytes: {name}."
+spec = "14.15"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.random
+
+fn main() {
+    print(random.bytes({n}).len())
+}
+"""
+expect_output = ["{n}"]
+columns = ["name", "n"]
+rows = [
+  ["one", "1"],
+  ["one-below-the-limit", "65535"],
+]

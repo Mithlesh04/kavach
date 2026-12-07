@@ -1,0 +1,16 @@
+// Item: std.io.colors
+// Category: misuse
+// About: io.colors asks whether output shows colors and takes no argument.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(io.colors())
+// expect compile error
+
+use std.io
+
+fn main() {
+    print(io.colors("red"))       // error: arguments
+}

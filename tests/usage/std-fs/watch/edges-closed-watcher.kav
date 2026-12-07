@@ -1,0 +1,21 @@
+// Item: std.fs.watch
+// Category: edges
+// About: Once a watcher is closed, next gives none at once instead of waiting.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.Watcher.close, std.fs.Watcher.next
+// Needs: files
+// expect output: none
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-watch-edges"
+    try fs.create_dir(dir)
+    const w = try fs.watch(dir)
+    w.close()
+    print(w.next())
+    try fs.remove_all(dir)
+}

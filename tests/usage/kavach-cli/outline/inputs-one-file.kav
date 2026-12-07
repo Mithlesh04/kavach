@@ -1,0 +1,28 @@
+// Item: kavach-cli.outline
+// Category: inputs
+// About: kavach outline takes a file in no project, with its types, signatures, contracts, examples and doc comments.
+// Spec: 13.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: example, require, record
+// Command: kavach outline stock.kav
+// File: stock.kav
+//     type Shelf {
+//         item: String
+//         count: Int
+//     }
+//
+//     /// What is left after a sale.
+//     fn left(shelf: Shelf, sold: Int) -> Int
+//         require sold >= 0
+//         require sold <= shelf.count
+//         example left(Shelf(item: "tea", count: 5), 2) == 3
+//     {
+//         shelf.count - sold
+//     }
+// expect exit: 0
+
+fn main() {
+    print("not this one")
+}

@@ -1,0 +1,21 @@
+// Item: std.math.log10
+// Category: places
+// About: log10 runs inside a spawned task, and wait gives its result.
+// Spec: 14.5, 9.1, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, std.math.floor
+// expect output: 4.0
+
+use std.math
+
+fn magnitude(value: Float) -> Float {
+    math.floor(math.log10(value))
+}
+
+fn main() {
+    const job = spawn magnitude(52000.0)
+    const order = job.wait() catch _ => -1.0
+    print(order)
+}

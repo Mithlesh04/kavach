@@ -1,0 +1,13 @@
+// Item: char.is_whitespace
+// Category: chain
+// About: is_whitespace is called on a character read by index.
+// Spec: 14.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.index
+// expect output: true
+
+fn main() {
+    print(`a\nb`[1].is_whitespace())
+}

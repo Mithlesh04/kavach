@@ -1,0 +1,43 @@
+// Item: try
+// Category: recipes
+// About: Read "name=age" lines into records, stopping at the first bad line and saying which.
+// Spec: 5.2, 5.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, catch, for, string.split, list.push
+// expect output: [Person(name: "asha", age: 31), Person(name: "ravi", age: 28)]
+// expect output: bad file: NoEquals(line: "ravi")
+// expect output: []
+
+type Person {
+    name: String
+    age: Int
+}
+
+type LineError = NoEquals(line: String) | BadAge(line: String)
+
+fn parse_line(line: String) -> Person ! LineError {
+    const parts = line.split("=")
+    if parts.len() != 2 {
+        fail LineError.NoEquals(line: line)
+    }
+    const age = Int(parts[1]) catch _ => fail LineError.BadAge(line: line)
+    Person(name: parts[0], age: age)
+}
+
+fn parse_all(lines: [String]) -> [Person] ! LineError {
+    let people: [Person] = []
+    for line in lines {
+        people.push(try parse_line(line))
+    }
+    people
+}
+
+fn main() {
+    print(parse_all(["asha=31", "ravi=28"]) catch _ => [])
+    print(parse_all(["asha=31", "ravi"]) catch e => {
+        print(`bad file: {e}`)
+        []
+    })
+}

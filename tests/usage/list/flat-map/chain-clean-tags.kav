@@ -1,0 +1,14 @@
+// Item: list.flat_map
+// Category: chain
+// About: flat_map splits lines of tags, then map trims them and filter drops the empty ones.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, string.trim, list.map, list.filter
+// expect output: ["red", "blue", "green"]
+
+fn main() {
+    const lines = ["red, blue", " green,"]
+    print(lines.flat_map(l => l.split(",")).map(t => t.trim()).filter(t => not t.is_empty()))
+}

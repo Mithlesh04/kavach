@@ -1,0 +1,17 @@
+// Item: dict.len
+// Category: recipes
+// About: Counting words into a dict, its len is how many different words there are.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, for
+// expect output: 4 different words
+
+fn main() {
+    let counts: {String: Int} = {:}
+    for word in "the cat and the hat".split(" ") {
+        counts[word] = (counts[word] ?? 0) + 1
+    }
+    print(`{counts.len()} different words`)
+}

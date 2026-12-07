@@ -1,0 +1,18 @@
+// Item: std.crypto.sha512
+// Category: recipes
+// About: The first 8 bytes of a SHA-512 digest serve as a short fingerprint for a cache key.
+// Spec: 14.19, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: cache/Bytes(ddaf35a193617aba)
+
+use std.crypto
+
+fn cache_key(body: String) -> String {
+    `cache/{crypto.sha512(body.bytes())[0:8]}`
+}
+
+fn main() {
+    print(cache_key("abc"))
+}

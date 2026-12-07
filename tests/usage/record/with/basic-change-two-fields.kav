@@ -1,0 +1,22 @@
+// Item: with
+// Category: basic
+// About: with makes a copy of a record with two fields changed and the rest kept.
+// Spec: 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: User(name: "Asha R", email: "asha@example.com", age: 32)
+// expect output: User(name: "Asha", email: "asha@example.com", age: 31)
+
+type User {
+    name: String
+    email: String
+    age: Int
+}
+
+fn main() {
+    const asha = User(name: "Asha", email: "asha@example.com", age: 31)
+    const renamed = asha with { name: "Asha R", age: 32 }
+    print(renamed)
+    print(asha)
+}

@@ -1,0 +1,25 @@
+// Item: record.methods
+// Category: stages
+// About: A method call whose known argument always breaks the method's require is a compile error.
+// Spec: 2.5, 7.1, 7.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(cart.share(2))
+// expect compile error
+
+type Cart {
+    items: Int
+
+    fn share(self, ways: Int) -> Int
+        require ways > 0
+    {
+        self.items / ways
+    }
+}
+
+fn main() {
+    const cart = Cart(items: 12)
+    print(cart.share(0))          // error: always-fails
+}

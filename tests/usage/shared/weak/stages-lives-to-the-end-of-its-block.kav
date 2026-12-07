@@ -1,0 +1,21 @@
+// Item: shared.weak
+// Category: stages
+// About: A Shared lives to the end of its block, not to its last use, so a Weak still finds it there in run and in build alike.
+// Spec: 6.2, 6.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: shared.get, if-let
+// expect output: 2
+// expect output: [3, 4]
+
+fn main() {
+    const prices = Shared([3, 4])
+    const link = prices.weak()
+    print(prices.get().len())
+    if let held = link.shared() {
+        print(held.get())
+    } else {
+        print("freed")
+    }
+}

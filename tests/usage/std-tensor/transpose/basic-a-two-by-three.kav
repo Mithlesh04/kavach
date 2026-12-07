@@ -1,0 +1,14 @@
+// Item: std.tensor.Tensor.transpose
+// Category: basic
+// About: transpose swaps a matrix's rows and columns.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [[1, 4], [2, 5], [3, 6]]
+
+use std.tensor
+
+fn main() {
+    print(tensor.of_rows([[1, 2, 3], [4, 5, 6]]).transpose().to_rows())
+}

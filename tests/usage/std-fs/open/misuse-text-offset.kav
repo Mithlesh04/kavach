@@ -1,0 +1,19 @@
+// Item: std.fs.open
+// Category: misuse
+// About: read_at takes its offset as a whole number, not as text.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.FileReader.read_at
+// Fix:
+//     const head = try reader.read_at(0, 4)
+// expect compile error
+
+use std.fs
+
+fn main() ! FsError {
+    const reader = try fs.open("usage-fs-open-misuse.dat")
+    const head = try reader.read_at("0", 4)     // error: type-mismatch
+    print(head)
+}

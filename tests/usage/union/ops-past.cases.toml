@@ -1,0 +1,21 @@
+schema = 1
+item = "union"
+category = "ops"
+about = "A union has no order or arithmetic: {left} {op} {right} is refused."
+spec = "1.8, 2.16"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Status = Pending | Paid | Refunded
+
+fn main() {
+    print({left} {op} {right})     // error: type-mismatch
+}
+'''
+expect_compile_error = true
+columns = ["name", "left", "op", "right"]
+rows = [
+  ["less-than", "Status.Pending", "<",  "Status.Paid"],
+  ["at-most",   "Status.Pending", "<=", "Status.Paid"],
+  ["plus",      "Status.Pending", "+",  "Status.Paid"],
+]

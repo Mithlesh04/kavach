@@ -1,0 +1,17 @@
+// Item: std.time.utc
+// Category: chain
+// About: A moment goes to a DateTime and back with utc_ms, and its date moves on a day.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.DateTime.utc_ms, std.time.Date.add_days
+// expect output: 1793783130000
+// expect output: 2026-11-05
+
+use std.time
+
+fn main() {
+    print(time.utc(1_793_783_130_000).utc_ms())
+    print(time.utc(1_793_783_130_000).date.add_days(1).iso())
+}

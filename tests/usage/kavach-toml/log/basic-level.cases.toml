@@ -1,0 +1,29 @@
+schema = 1
+item = "kavach-toml.log.level"
+category = "basic"
+about = "With [log] level = \"{level}\", an event at {level} is written and one at {below} is left out."
+spec = "14.12, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.log"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[log]\nlevel = \"{level}\"\n" }
+template = """
+use std.log
+
+type Restocked: LogEvent {
+    item: String
+}
+
+fn main() {
+    log.{below}(Restocked(item: "rice"))
+    log.{level}(Restocked(item: "tea"))
+    print("done")
+}
+"""
+expect_output = ["{shown} Restocked(item: \"tea\")", "done"]
+columns = ["level", "below", "shown"]
+rows = [
+  ["info",  "debug", "INFO" ],
+  ["warn",  "info",  "WARN" ],
+  ["error", "warn",  "ERROR" ],
+]

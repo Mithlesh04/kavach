@@ -1,0 +1,14 @@
+// Item: decimal.round
+// Category: places
+// About: round runs inside a lambda that map calls for each price.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [19.99, 4.5, 0.13]
+
+fn main() {
+    const prices: [Decimal] = [19.987, 4.5, 0.125]
+    print(prices.map(p => p.round(2)))
+}

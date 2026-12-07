@@ -1,0 +1,21 @@
+// Item: std.http.h2.request
+// Category: misuse
+// About: h2.request takes the body too, even an empty one, so leaving it out is refused.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.connect
+// Fix:
+//     const reply = try h2.request(conn, headers, Bytes([]))
+// expect compile error
+
+use std.http.h2
+use std.net
+
+fn main() ! Error {
+    const conn = try net.connect("127.0.0.1:8080")
+    const headers = [Header(name: ":method", value: "GET")]
+    const reply = try h2.request(conn, headers)       // error: arguments
+    print(reply.stream)
+}

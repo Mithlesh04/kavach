@@ -1,0 +1,23 @@
+schema = 1
+item = "std.regex.Regex.find"
+category = "edges"
+about = "{says}"
+spec = "14.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.regex
+
+fn main() ! Error {
+    const pattern = try regex.new({pattern})
+    print(pattern.find({input}) ?? "none")
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "pattern", "input", "out", "says"]
+rows = [
+  ["no-match",  '"\d"',   '"abc"',    "none", "Text without a match gives none."],
+  ["leftmost",  '"\d+"',  '"a1b22"',  "1",    "The match that starts first wins."],
+  ["greedy",    '"\d+"',  '"123"',    "123",  "+ takes as many as it can."],
+  ["lazy",      '"a+?"',  '"aaa"',    "a",    "+? takes as few as it can."],
+]

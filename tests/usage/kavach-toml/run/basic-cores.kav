@@ -1,0 +1,22 @@
+// Item: kavach-toml.run.cores
+// Category: basic
+// About: [run] cores = 1 caps the program at one core, so system.cores() says 1 on any machine.
+// Spec: 4.9, 10.11, 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.system.cores
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [run]
+//     cores = 1
+// expect output: 1
+
+use std.system
+
+fn main() {
+    print(system.cores().logical)
+}

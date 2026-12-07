@@ -1,0 +1,19 @@
+// Item: int.checked_add
+// Category: chain
+// About: ?. calls is_even on the sum only when there is one.
+// Spec: 5.6, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.is_even
+// expect output: true
+// expect output: none
+
+fn even_total(left: Int8, right: Int8) -> Bool? {
+    left.checked_add(right)?.is_even()
+}
+
+fn main() {
+    print(even_total(4, 2))
+    print(even_total(127, 1))
+}

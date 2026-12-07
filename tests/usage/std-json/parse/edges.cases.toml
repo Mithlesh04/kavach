@@ -1,0 +1,26 @@
+schema = 1
+item = "std.json.parse"
+category = "edges"
+about = "parse reads {name} and prints it back as compact JSON: {shown}."
+spec = "2.12, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.json
+
+fn main() ! JsonError {
+    print(try json.parse({text}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "text", "shown"]
+rows = [
+  ['an-empty-object',        '"{}"',                      '{}'],
+  ['tabs-and-line-breaks',   '`\t[ 1 , 2 ]\n`',           '[1,2]'],
+  ['a-number-past-int',      '"12345678901234567890"',    '12345678901234567890'],
+  ['an-exponent',            '"-2.5e10"',                 '-2.5e10'],
+  ['a-negative-zero',        '"-0.0"',                    '-0.0'],
+  ['unicode-text',           '`"नमस्ते"`',                '"नमस्ते"'],
+  ['an-escape-in-the-text',  '`"a\\u0041"`',              '"aA"'],
+  ['keys-keep-their-order',  '`\{"b": 1, "a": 2}`',       '{"b":1,"a":2}'],
+]

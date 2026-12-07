@@ -1,0 +1,26 @@
+schema = 1
+item = "list.capacity"
+category = "edges"
+about = "List.capacity({n}, {first}) for a list of {type} gives {shown}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn make(size: Int) {{
+    let items: [{type}] = List.capacity(size, {first})
+    print(`{{items}} {{items.is_full()}}`)
+}}
+
+fn main() {{
+    make({n})
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "type", "n", "first", "shown"]
+rows = [
+  ["zero-empty",     "Int",     "0",  "[]",              "[] true"],
+  ["one-unicode",    "String",  "1",  "[\"नमस्ते\"]",    "[\"नमस्ते\"] true"],
+  ["nested-full",    "[Int]",   "2",  "[[1], []]",       "[[1], []] true"],
+  ["room-left",      "Float",   "5",  "[0.5]",           "[0.5] false"],
+  ["optionals",      "Int?",    "2",  "[none]",          "[none] false"],
+]

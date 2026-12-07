@@ -1,0 +1,21 @@
+schema = 1
+item = "kavach-toml.agents"
+category = "misuse"
+about = "[agents.RefundBot] with {key} is an error that says where the key went: an agent's settings are in its code."
+spec = "8.5, 10.11"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"helpdesk\"\n\n[agents.RefundBot]  # error: check\n{key} = {value}\n" }
+fix = { "kavach.toml" = "[package]\nname = \"helpdesk\"\n" }
+template = """
+fn main() {
+    print("never runs")
+}
+"""
+expect_compile_error = true
+columns = ["key", "value"]
+rows = [
+  ["folder",    "\"bots/refund\"" ],
+  ["max_cost",  "5" ],
+  ["can",       "[\"Net\"]" ],
+]

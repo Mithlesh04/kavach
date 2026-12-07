@@ -1,0 +1,31 @@
+// Item: interface.implements
+// Category: stages
+// About: is on a value whose type is known is answered while compiling, as a warning; on an interface value it is checked while running.
+// Spec: 2.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect warning
+// expect output: true
+// expect output: 6
+
+interface Shape {
+    fn area(self) -> Int
+}
+
+type Square: Shape {
+    side: Int
+
+    fn area(self) -> Int {
+        self.side * self.side
+    }
+}
+
+fn main() {
+    const square = Square(side: 2)
+    print(square is Square)             // warning: check
+    const shape: Shape = square
+    if shape is Square {
+        print(shape.area() + shape.side)
+    }
+}

@@ -1,0 +1,15 @@
+// Item: std.agents.call_key
+// Category: nest
+// About: Outside a capability call from a durable handler, `call_key()` gives `none`, so `??` gives the default inside a template.
+// Spec: 14.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.coalesce
+// expect output: key: none here
+
+use std.agents
+
+fn main() {
+    print(`key: {agents.call_key() ?? "none here"}`)
+}

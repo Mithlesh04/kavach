@@ -1,0 +1,18 @@
+// Item: std.math.clamp
+// Category: nest
+// About: math.clamp inside a product limits a discount rate before it is used.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 25.0
+
+use std.math
+
+fn discount(price: Float, rate: Float) -> Float {
+    price * math.clamp(rate, 0.0, 0.25)
+}
+
+fn main() {
+    print(discount(100.0, 0.9))
+}

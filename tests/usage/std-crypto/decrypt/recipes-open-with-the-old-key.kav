@@ -1,0 +1,26 @@
+// Item: std.crypto.decrypt
+// Category: recipes
+// About: After a key change, data is opened with the new key first and with the old key when that fails.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.aes_key, std.crypto.encrypt
+// expect output: card 4242
+
+use std.crypto
+
+fn open(keys: [Bytes], sealed: Bytes) -> String {
+    for key in keys {
+        const data = crypto.decrypt(key, sealed) catch _ => continue
+        return data.text() ?? ""
+    }
+    "can't open"
+}
+
+fn main() ! CryptoError {
+    const old_key = crypto.aes_key()
+    const new_key = crypto.aes_key()
+    const sealed = try crypto.encrypt(old_key, "card 4242".bytes())
+    print(open([new_key, old_key], sealed))
+}

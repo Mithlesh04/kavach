@@ -1,0 +1,26 @@
+schema = 1
+item = "let"
+category = "types"
+about = "A let set to {elem.sample}, {annot.about}, {change.about}, prints its value."
+spec = "1.4, 1.7, 1.11, 2.1, 2.10"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = """
+fn main() {
+    let value{annot.code} = {elem.sample}
+{change.code}    print(value)
+}
+"""
+expect_output = ["{elem.shown}"]
+
+[axes]
+annot = [
+  { name = "annotated", about = "with its type {elem.type} written", code = ": {elem.type}" },
+  { name = "inferred",  about = "with no type written",               code = "" },
+]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text"] }
+change = [
+  { name = "kept", about = "never changed", code = "" },
+  { name = "undo", about = "changed and put back", code = "    const saved = value\n    value = {elem.other}\n    value = saved\n" },
+]

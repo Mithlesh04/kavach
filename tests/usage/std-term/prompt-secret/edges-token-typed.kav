@@ -1,0 +1,18 @@
+// Item: std.term.prompt_secret
+// Category: edges
+// About: A token typed through a pipe is read as an ordinary line and kept as a Secret; only its revealed length is printed.
+// Spec: 14.13, 14.6, 8.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: reveal
+// Stdin:
+//     hunter2
+// expect output: Token? 7
+
+use std.term
+
+fn main() {
+    const token = term.prompt_secret("Token?") ?? return
+    print(reveal(token.text.len()))
+}

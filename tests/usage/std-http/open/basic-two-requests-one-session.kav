@@ -1,0 +1,27 @@
+// Item: std.http.open
+// Category: basic
+// About: http.open gives a session that sends two requests to the same server, then closes.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.text, std.net.listen, std.http.Session.get, std.http.Session.close
+// Needs: net
+// expect output: page /a
+// expect output: page /b
+
+use std.http
+use std.net
+
+fn page(r: Request) -> Response {
+    http.text(200, `page {r.path}`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, page)
+    const api = try http.open(`http://{listener.address()}`)
+    print((try api.get("/a")).body.text() ?? "")
+    print((try api.get("/b")).body.text() ?? "")
+    api.close()
+}

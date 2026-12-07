@@ -1,0 +1,14 @@
+// Item: std.random.key
+// Category: nest
+// About: Keys compare by value inside a condition and interpolation.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true false
+
+use std.random
+
+fn main() {
+    print(`{random.key(7) == random.key(7)} {random.key(7) == random.key(8)}`)
+}

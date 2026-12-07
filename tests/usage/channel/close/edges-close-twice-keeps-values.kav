@@ -1,0 +1,22 @@
+// Item: sender.close
+// Category: edges
+// About: Closing a channel again does nothing, and the values already in it can still be taken.
+// Spec: 9.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: sender.put, receiver.take
+// expect output: Item(value: 1)
+// expect output: Item(value: 2)
+// expect output: Closed
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 2)
+    send.put(1)
+    send.put(2)
+    send.close()
+    send.close()
+    print(receive.take())
+    print(receive.take())
+    print(receive.take())
+}

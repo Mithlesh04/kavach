@@ -1,0 +1,27 @@
+schema = 1
+item = "int.min"
+category = "edges"
+about = "{left}.min({right}) on {type} is {shown}."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn smaller(left: {type}, right: {type}) -> {type} {
+    left.min(right)
+}
+
+fn main() {
+    print(smaller({left}, {right}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "left", "right", "shown"]
+rows = [
+  ["Int8-both-ends",      "Int8",                "127",                   "-128",                  "-128"],
+  ["Int-both-ends",       "Int",                 "-9223372036854775808",  "9223372036854775807",   "-9223372036854775808"],
+  ["UInt64-zero",         "UInt64",              "18446744073709551615",  "0",                     "0"],
+  ["equal",               "Int16",               "5",                     "5",                     "5"],
+  ["negative-pair",       "Int32",               "-1",                    "-2",                    "-2"],
+  ["bits-12",             "Int<bits: 12>",       "-2048",                 "2047",                  "-2048"],
+  ["range",               "Int<range: 1..=6>",   "6",                     "1",                     "1"],
+]

@@ -1,0 +1,16 @@
+// Item: std.collections.zip
+// Category: chain
+// About: The pairs zip gives feed a slice that drops the first pair.
+// Spec: 14.9, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [("Ben", 78), ("Chen", 64)]
+
+use std.collections
+
+fn main() {
+    const names = ["Asha", "Ben", "Chen"]
+    const scores = [91, 78, 64]
+    print(collections.zip(names, scores)[1:])
+}

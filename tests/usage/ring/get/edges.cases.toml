@@ -1,0 +1,25 @@
+schema = 1
+item = "ring.get"
+category = "edges"
+about = "get({index}) of a Ring<Int, max: {max}> made from {items} is {shown}."
+spec = "2.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const recent = Ring<Int, max: {max}>({items})
+    const index = {index}
+    print(recent.get(index))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "max", "items", "index", "shown"]
+rows = [
+  ["empty-zero",       "2", "[]",           "0",   "none"],
+  ["one-zero",         "2", "[5]",          "0",   "5"],
+  ["after-drop-zero",  "2", "[1, 2, 3]",    "0",   "2"],
+  ["after-drop-last",  "2", "[1, 2, 3]",    "1",   "3"],
+  ["full-at-size",     "2", "[1, 2, 3]",    "2",   "none"],
+  ["far-past",         "2", "[1, 2]",       "1000000", "none"],
+  ["size-0",           "0", "[1]",          "0",   "none"],
+]

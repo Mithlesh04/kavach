@@ -1,0 +1,16 @@
+// Item: json.decimal
+// Category: chain
+// About: The prices of a Json array are read as Decimals and summed exactly.
+// Spec: 2.12, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse, json.list, list.sum
+// expect output: 0.6
+
+use std.json
+
+fn main() ! JsonError {
+    const doc = try json.parse("[0.1, 0.2, 0.3]")
+    print((doc.list() ?? []).sum(p => p.decimal() ?? 0.0))
+}

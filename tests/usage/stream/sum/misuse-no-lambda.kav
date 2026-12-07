@@ -1,0 +1,19 @@
+// Item: stream.sum
+// Category: misuse
+// About: sum takes a lambda that gives the number to add.
+// Spec: 2.22, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// Fix:
+//     print(s.sum(n => n))
+// expect compile error
+
+fn run(s: Stream<Int>) {
+    print(s.sum())      // error: arguments
+}
+
+fn main() {
+    run([1, 2])
+}

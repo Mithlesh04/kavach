@@ -1,0 +1,21 @@
+// Item: dict
+// Category: declare
+// About: A dict of dicts taken apart by key, with a default for a key that may be missing at either level.
+// Spec: 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 9000
+// expect output: 8080
+// expect output: 8080
+
+fn port_of(settings: {String: {String: Int}}) -> Int {
+    const [server: [port = 8080]] = settings
+    port
+}
+
+fn main() {
+    print(port_of({"server": {"port": 9000, "retries": 3}}))
+    print(port_of({"server": {"retries": 3}}))
+    print(port_of({"client": {"port": 7000}}))
+}

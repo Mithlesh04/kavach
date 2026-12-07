@@ -1,0 +1,15 @@
+// Item: int.max
+// Category: misuse
+// About: max compares with one other value, so calling it with none is a compile error.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(reading.max(50))
+// expect compile error
+
+fn main() {
+    const reading = 42
+    print(reading.max())       // error: arguments
+}

@@ -1,0 +1,26 @@
+schema = 1
+item = "frozen"
+category = "ops"
+about = "Reading a frozen list with {code} works as on the plain list."
+spec = "2.20, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const frozen = [1, 2, 3].freeze()
+    print({code})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "code", "shown"]
+rows = [
+  ["equal",           "frozen == [1, 2, 3].freeze()", "true"],
+  ["not-equal",       "frozen != [3, 2, 1].freeze()", "true"],
+  ["order",           "frozen < [1, 2, 4].freeze()",  "true"],
+  ["length",          "frozen.len()",                 "3"],
+  ["an-item",         "frozen[1]",                    "2"],
+  ["a-slice",         "frozen[1:]",                   "[2, 3]"],
+  ["contains",        "frozen.contains(3)",           "true"],
+  ["sum",             "frozen.sum(n => n)",           "6"],
+  ["arithmetic-on-an-item", "frozen[0] + frozen[2]",  "4"],
+]

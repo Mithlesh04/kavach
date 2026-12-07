@@ -1,0 +1,18 @@
+// Item: std.log.name_span
+// Category: misuse
+// About: name_span gives nothing, so its result can't be kept.
+// Spec: 14.12, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     log.name_span("GET /orders/:id")
+// expect compile error
+
+use std.log
+
+fn main() {
+    log.span("GET") {
+        const _renamed = log.name_span("GET /orders/:id")     // error: no-value
+    }
+}

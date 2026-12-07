@@ -1,0 +1,16 @@
+// Item: bytes.get
+// Category: nest
+// About: get is the value an if let takes apart.
+// Spec: 2.13, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: too short
+
+fn sixth(data: Bytes) -> String {
+    if let b = data.get(5) { `byte {b}` } else { "too short" }
+}
+
+fn main() {
+    print(sixth(Bytes([1, 2, 3])))
+}

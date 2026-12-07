@@ -1,0 +1,14 @@
+// Item: int.count_ones
+// Category: places
+// About: count_ones inside a lambda counts the set bits of each mask.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [1, 2, 3]
+
+fn main() {
+    const masks = [0b001, 0b011, 0b111]
+    print(masks.map(mask => mask.count_ones()))
+}

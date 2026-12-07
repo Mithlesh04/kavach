@@ -1,0 +1,17 @@
+// Item: std.term.prompt_int
+// Category: misuse
+// About: term.prompt_int gives Int?, as the input may end, so an Int needs a default for none.
+// Spec: 14.13, 2.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const age: Int = term.prompt_int("Age?") ?? 18
+// expect compile error
+
+use std.term
+
+fn main() {
+    const age: Int = term.prompt_int("Age?")       // error: type-mismatch
+    print(age)
+}

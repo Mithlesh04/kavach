@@ -1,0 +1,24 @@
+schema = 1
+item = "bigint"
+category = "ops"
+about = "BigInt {op} {right}: two number types with no implicit conversion between them, a compile error."
+spec = "2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn combine(first: BigInt, second: {right}) {
+    print(first {op} second)       // error: type-mismatch
+}
+
+fn main() {
+    combine(1, 2)
+}
+'''
+expect_compile_error = true
+columns = ["case", "op", "right"]
+rows = [
+  ["times-Float",           "*",  "Float"],
+  ["less-than-UInt64",      "<",  "UInt64"],
+  ["plus-Decimal",          "+",  "Decimal"],
+  ["minus-UInt-bits-128",   "-",  "UInt<bits: 128>"],
+]

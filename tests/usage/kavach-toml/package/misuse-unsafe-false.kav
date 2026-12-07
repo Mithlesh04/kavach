@@ -1,0 +1,25 @@
+// Item: kavach-toml.package.unsafe
+// Category: misuse
+// About: unsafe = false, written out, refuses an unsafe block just as leaving the key out does.
+// Spec: 6.4, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     unsafe = false
+// Fix: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     unsafe = true
+// expect compile error
+
+fn main() {
+    unsafe {                    // error: unsafe
+        const bytes: Ptr<UInt8> = alloc(4)
+        free(bytes)
+    }
+}

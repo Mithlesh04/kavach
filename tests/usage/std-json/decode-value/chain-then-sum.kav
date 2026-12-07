@@ -1,0 +1,16 @@
+// Item: std.json.decode_value
+// Category: chain
+// About: The list decode_value gives is filtered and summed.
+// Spec: 2.12, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.sum
+// expect output: 9
+
+use std.json
+
+fn main() ! JsonError {
+    const doc = try json.parse(`\{"scores": [4, -2, 5]}`)
+    print((try json.decode_value<[Int]>(doc["scores"])).filter(s => s > 0).sum())
+}

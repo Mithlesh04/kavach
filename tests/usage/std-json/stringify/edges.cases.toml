@@ -1,0 +1,23 @@
+schema = 1
+item = "std.json.stringify"
+category = "edges"
+about = "stringify of {name} with indent {indent}."
+spec = "2.12"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.json
+
+fn main() {
+    print(json.stringify({value}, indent: {indent}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "value", "indent", "shown"]
+rows = [
+  ["indent-zero-is-compact",  '{"a": [1, 2]}',  "0",  '{"a":[1,2]}'],
+  ["indent-one",              '{"a": [1, 2]}',  "1",  "{\n \"a\": [\n  1,\n  2\n ]\n}"],
+  ["a-bare-text",             '"tea"',          "2",  '"tea"'],
+  ["a-bare-number",           '5',              "2",  '5'],
+  ["unicode-text",            '["चाय"]',        "0",  '["चाय"]'],
+]

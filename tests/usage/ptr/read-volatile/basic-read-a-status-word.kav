@@ -1,0 +1,25 @@
+// Item: ptr.read_volatile
+// Category: basic
+// About: read_volatile reads the value a pointer points at, from memory, each time it runs.
+// Spec: 6.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "device"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 128
+
+fn main() {
+    unsafe {
+        const status: Ptr<UInt32> = alloc(1)
+        status.write(0, 0x80)
+        print(status.read_volatile())
+        free(status)
+    }
+}

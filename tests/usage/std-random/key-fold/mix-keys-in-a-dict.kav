@@ -1,0 +1,19 @@
+// Item: std.random.Key.fold
+// Category: mix
+// About: Folded keys are kept in a dict by purpose, and the same number gives the same key again.
+// Spec: 14.15, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict
+// expect output: true
+// expect output: true
+
+use std.random
+
+fn main() {
+    const k = random.key(42)
+    const keys = {"init": k.fold(0), "dropout": k.fold(1)}
+    print(keys["init"] == k.fold(0))
+    print(keys["init"] != keys["dropout"])
+}

@@ -1,0 +1,17 @@
+// Item: std.test.is_close
+// Category: misuse
+// About: test.is_close compares floats; whole numbers are compared with == instead.
+// Spec: 14.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(seats == 3)
+// expect compile error
+
+use std.test
+
+fn main() {
+    const seats = 3
+    print(test.is_close(seats, 3))       // error: type-mismatch
+}

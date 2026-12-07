@@ -1,0 +1,16 @@
+// Item: std.math.log
+// Category: places
+// About: log is called inside a lambda, for each size of a list; round makes the powers whole.
+// Spec: 14.5, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda, list.map, std.math.round
+// expect output: [1.0, 2.0, 3.0]
+
+use std.math
+
+fn main() {
+    const sizes = [8.0, 64.0, 512.0]
+    print(sizes.map(size => math.round(math.log(size, 8.0))))
+}

@@ -1,0 +1,15 @@
+// Item: std.text.find_int
+// Category: chain
+// About: find_int reads the text a slice gives.
+// Spec: 14.9, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.slice
+// expect output: 10
+
+use std.text
+
+fn main() {
+    print(text.find_int("v2.10.3"[3:]) ?? 0)
+}

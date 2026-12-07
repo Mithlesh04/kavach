@@ -1,0 +1,17 @@
+// Item: json.bool
+// Category: nest
+// About: bool() with a default is the condition of an if.
+// Spec: 2.12, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: not shipped
+
+fn main() {
+    const doc: Json = {"shipped": false}
+    if doc["shipped"].bool() ?? false {
+        print("shipped")
+    } else {
+        print("not shipped")
+    }
+}

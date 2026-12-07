@@ -1,0 +1,26 @@
+schema = 1
+item = "json.bigint"
+category = "edges"
+about = "bigint() of the JSON {text} gives {shown}."
+spec = "2.12"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.parse"
+template = '''
+use std.json
+
+fn main() ! JsonError {
+    const value = try json.parse({text})
+    print(value.bigint())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "text", "shown"]
+rows = [
+  ["huge",            "\"123456789012345678901234567890\"",     "123456789012345678901234567890"],
+  ["small",           "\"5\"",                                  "5"],
+  ["text-holding-one", "`\"-98765432109876543210\"`",           "-98765432109876543210"],
+  ["text-not-a-number", "`\"abc\"`",                            "none"],
+  ["a-fraction",      "\"2.5\"",                                "none"],
+  ["a-bool",          "\"false\"",                              "none"],
+]

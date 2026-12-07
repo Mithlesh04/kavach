@@ -1,0 +1,18 @@
+// Item: recursion
+// Category: misuse
+// About: A lambda can't call itself by the name of the const it is stored in, as that name is used before it is declared; write a named function instead.
+// Spec: 3.8, 3.3, 1.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda
+// Fix:
+//     fn factorial(n: Int) -> Int {
+//         if n < 2 { 1 } else { n * factorial(n - 1) }
+//     }
+// expect compile error
+
+fn main() {
+    const factorial = (n: Int) => if n < 2 { 1 } else { n * factorial(n - 1) }     // error: unknown-name
+    print(factorial(5))
+}

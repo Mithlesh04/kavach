@@ -1,0 +1,18 @@
+// Item: kavach-cli.fmt
+// Category: edges
+// About: kavach fmt sets only the layout of lines: the spacing written inside a line stays as it is.
+// Spec: 12.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Stages: fmt
+// Fix:
+//     fn main() {
+//         const total=120+18
+//         print( total )
+//     }
+
+fn main() {
+        const total=120+18
+  print( total )
+}

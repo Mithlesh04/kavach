@@ -1,0 +1,32 @@
+// Item: std.fs.lines
+// Category: forms
+// About: The stream from fs.lines is taken in the loop's header with catch, which handles a file that can't be opened.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, catch
+// Needs: files
+// expect output: no file: NotFound(path: "usage-fs-lines-inputs/missing.log")
+// expect output: 0 lines
+
+use std.fs
+
+fn count(path: String) -> Int uses Fs.read, Console {
+    let n = 0
+    for _ in fs.lines(path) catch e => {
+        print(`no file: {e}`)
+        return n
+    } {
+        n += 1
+    }
+    n
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-lines-inputs"
+    try fs.create_dir(dir)
+    const found = count(`{dir}/missing.log`)
+    print(`{found} lines`)
+    try fs.remove_all(dir)
+}

@@ -1,0 +1,26 @@
+schema = 1
+item = "kavach-toml"
+category = "basic"
+about = "A kavach.toml that is {name} sets nothing, so every key keeps its default and print needs no `uses`."
+spec = "10.4, 10.11, 8.1"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "{toml}" }
+template = """
+pub fn announce(text: String) {
+    print(text)
+}
+
+fn main() {
+    announce("defaults")
+}
+"""
+expect_output = ["defaults"]
+columns = ["name", "toml"]
+rows = [
+  ["empty",                "" ],
+  ["only-a-comment",       "# settings come later\n" ],
+  ["an-empty-package",     "[package]\n" ],
+  ["only-a-name",          "[package]\nname = \"shop\"\n" ],
+  ["empty-sections",       "[package]\n\n[run]\n\n[limits]\n\n[log]\n" ],
+]

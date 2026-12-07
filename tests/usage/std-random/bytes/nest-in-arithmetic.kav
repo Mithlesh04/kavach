@@ -1,0 +1,14 @@
+// Item: std.random.bytes
+// Category: nest
+// About: The bytes' length is used inside arithmetic: eight bytes are 64 bits.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 64 bits
+
+use std.random
+
+fn main() {
+    print(`{random.bytes(8).len() * 8} bits`)
+}

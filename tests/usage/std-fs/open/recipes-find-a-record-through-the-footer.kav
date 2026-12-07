@@ -1,0 +1,29 @@
+// Item: std.fs.open
+// Category: recipes
+// About: A data file ends with a 4-byte footer that says where its index starts; the program reads the footer, then only the index.
+// Spec: 14.3, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_bytes, std.fs.FileReader.read_at, bytes.read, bytes.text
+// Needs: files
+// expect output: index: beta,gamma
+
+use std.fs
+
+fn index_of_file(path: String) -> String ! FsError uses Fs.read {
+    const f = try fs.open(path)
+    const footer = try f.read_at(4, 4, from_end: true)
+    const start = Int(footer.read<UInt32>(0) ?? UInt32(0))
+    const index = try f.read_at(start, (try f.size()) - 4 - start)
+    index.text() ?? "?"
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-open-recipes"
+    const path = `{dir}/table.dat`
+    try fs.create_dir(dir)
+    try fs.write_bytes(path, "alpha;beta,gamma".bytes() + Bytes.of<UInt32>(UInt32(6)))
+    print(`index: {try index_of_file(path)}`)
+    try fs.remove_all(dir)
+}

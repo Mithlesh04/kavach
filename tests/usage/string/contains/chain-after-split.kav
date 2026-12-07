@@ -1,0 +1,13 @@
+// Item: string.contains
+// Category: chain
+// About: contains is mapped over the parts of a split.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, list.map
+// expect output: [true, false]
+
+fn main() {
+    print("apple,berry".split(",").map(p => p.contains("pp")))
+}

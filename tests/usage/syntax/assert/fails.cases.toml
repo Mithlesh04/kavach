@@ -1,0 +1,28 @@
+schema = 1
+item = "assert"
+category = "fails"
+about = "A false assert with `{op}` panics and shows the value of each side."
+spec = "11.8"
+since = "1.0.0"
+source = "ai"
+uses = "for"
+template = """
+fn main() {
+    const prices = [4, 5]
+    let total = 0
+    for p in prices {
+        total += p
+    }
+    assert total {op} {limit}
+}
+"""
+expect_panic = "assertion failed: total {op} {limit} (left: 9, right: {limit})"
+columns = ["name", "op", "limit"]
+rows = [
+  ["equal", "==", "10"],
+  ["not-equal", "!=", "9"],
+  ["less", "<", "9"],
+  ["greater", ">", "9"],
+  ["less-or-equal", "<=", "8"],
+  ["greater-or-equal", ">=", "10"],
+]

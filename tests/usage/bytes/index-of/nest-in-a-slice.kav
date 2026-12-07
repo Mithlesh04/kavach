@@ -1,0 +1,15 @@
+// Item: bytes.index_of
+// Category: nest
+// About: index_of's position ends a slice that takes the first line of a message.
+// Spec: 2.13, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.slice, bytes.text
+// expect output: GET /
+
+fn main() {
+    const message = `GET /\r\nHost: a`.bytes()
+    const end = message.index_of(`\r\n`.bytes()) ?? message.len()
+    print(message[:end].text() ?? "?")
+}

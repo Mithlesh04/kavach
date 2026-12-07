@@ -1,0 +1,14 @@
+// Item: std.vec.Vec2.lerp
+// Category: basic
+// About: lerp gives the point a quarter of the way along.
+// Spec: 14.28
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Vec2(x: 2.5, y: 5.0)
+
+use std.vec
+
+fn main() {
+    print(Vec2(x: 0.0, y: 0.0).lerp(Vec2(x: 10.0, y: 20.0), 0.25))
+}

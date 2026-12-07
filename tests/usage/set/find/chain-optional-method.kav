@@ -1,0 +1,14 @@
+// Item: set.find
+// Category: chain
+// About: The optional from find goes on to upper through ?., with a default when nothing passes.
+// Spec: 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper
+// expect output: KIWI -
+
+fn main() {
+    const fruits = Set.of("fig", "kiwi", "pear")
+    print(`{fruits.find(f => f.starts_with("k"))?.upper() ?? "-"} {fruits.find(f => f.starts_with("z"))?.upper() ?? "-"}`)
+}

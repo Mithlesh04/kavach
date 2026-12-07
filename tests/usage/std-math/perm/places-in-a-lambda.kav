@@ -1,0 +1,16 @@
+// Item: std.math.perm
+// Category: places
+// About: perm is called inside a lambda, for each count of places.
+// Spec: 14.5, 3.3, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda, list.map
+// expect output: [5, 20, 60]
+
+use std.math
+
+fn main() {
+    const places = [1, 2, 3]
+    print(places.map(k => math.perm(5, k) ?? 0))
+}

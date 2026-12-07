@@ -1,0 +1,25 @@
+schema = 1
+item = "std.test.is_close"
+category = "inputs"
+about = "test.is_close of 0.1 + 0.2 and 0.3, kept in variables, {how}, is {shown}."
+spec = "14.7"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.test
+
+fn main() {
+    const total = 0.1 + 0.2
+    const expected = 0.3
+    print(test.is_close(total, expected{tolerances}))
+}
+"""
+expect_output = ["{shown}"]
+columns = ["how", "tolerances", "shown"]
+rows = [
+  ["default-tolerances", "",                                "true"],
+  ["exact",              ", rel: 0.0, abs: 0.0",            "false"],
+  ["one-step",           ", rel: 0.0, abs: 0.0, ulps: 1",   "true"],
+  ["tiny-share",         ", rel: 1e-17, abs: 0.0",          "false"],
+  ["wide-gap",           ", abs: 0.001",                    "true"],
+]

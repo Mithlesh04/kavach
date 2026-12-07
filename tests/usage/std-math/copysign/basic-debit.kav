@@ -1,0 +1,14 @@
+// Item: std.math.copysign
+// Category: basic
+// About: copysign gives an amount the sign of another number: 2.5 with -1.0's sign is -2.5.
+// Spec: 14.5, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: -2.5
+
+use std.math
+
+fn main() {
+    print(math.copysign(2.5, -1.0))
+}

@@ -1,0 +1,27 @@
+// Item: std.io.is_terminal
+// Category: recipes
+// About: A copy job redraws one progress line on a terminal, and prints a plain line per step when its output goes to a file or a pipe.
+// Spec: 14.6, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.io.write, for
+// expect output: 1 of 3 copied
+// expect output: 2 of 3 copied
+// expect output: 3 of 3 copied
+
+use std.io
+
+fn report(done: Int, total: Int) {
+    if io.is_terminal() {
+        io.write(`\r{done}/{total}`)
+    } else {
+        print(`{done} of {total} copied`)
+    }
+}
+
+fn main() {
+    for done in 1..=3 {
+        report(done, 3)
+    }
+}

@@ -1,0 +1,26 @@
+// Item: std.json.of
+// Category: places
+// About: json.of makes a module constant, read from a function.
+// Spec: 2.12, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.index, json.int
+// expect output: 30
+
+use std.json
+
+type Limits {
+    timeout: Int
+    retries: Int
+}
+
+const defaults = json.of(Limits(timeout: 30, retries: 3))
+
+fn timeout() -> Int {
+    defaults["timeout"].int() ?? 0
+}
+
+fn main() {
+    print(timeout())
+}

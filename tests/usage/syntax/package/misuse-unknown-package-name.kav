@@ -1,0 +1,38 @@
+// Item: package
+// Category: misuse
+// About: use of a package name that no dependency has is refused.
+// Spec: 10.12, 10.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [dependencies]
+//     geometry = { path = "geometry" }
+// File: geometry/kavach.toml
+//     [package]
+//     name = "geometry"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: geometry/src/lib.kav
+//     pub(out) fn area(w: Int, h: Int) -> Int {
+//         w * h
+//     }
+// Fix:
+//     use geometry
+//
+//     fn main() {
+//         print(geometry.area(3, 4))
+//     }
+// expect compile error
+
+use geometri                    // error: unknown-name
+
+fn main() {
+    print(geometri.area(3, 4))
+}

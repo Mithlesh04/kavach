@@ -1,0 +1,13 @@
+// Item: list.filled
+// Category: chain
+// About: The list filled makes feeds join, drawing a line of dashes.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.join
+// expect output: -----
+
+fn main() {
+    print(List<String, len: 5>.filled("-").join(""))
+}

@@ -1,0 +1,34 @@
+// Item: pub(read)
+// Category: basic
+// About: A pub(read) field is read by another module, and changed by a function of its own module with `with`.
+// Spec: 10.1, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub, with
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/bank.kav
+//     pub type Account {
+//         pub(read) balance: Int
+//         pub owner: String
+//     }
+//
+//     pub fn open(owner: String) -> Account {
+//         Account(balance: 0, owner: owner)
+//     }
+//
+//     pub fn deposit(a: Account, amount: Int) -> Account {
+//         a with { balance: a.balance + amount }
+//     }
+// expect output: Asha 50
+
+use bank
+
+fn main() {
+    const a = bank.deposit(bank.open("Asha"), 50)
+    print(`{a.owner} {a.balance}`)
+}

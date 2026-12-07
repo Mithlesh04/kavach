@@ -1,0 +1,26 @@
+schema = 1
+item = "float"
+category = "literals"
+about = "The literal {code}, written for a {type}, prints as {shown}."
+spec = "1.7, 2.1, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const reading: {type} = {code}
+    print(reading)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "code", "shown"]
+rows = [
+  ["point",                     "Float",    "3.14",          "3.14"],
+  ["exponent",                  "Float",    "1.5e2",         "150.0"],
+  ["negative-exponent",         "Float",    "25e-1",         "2.5"],
+  ["whole-number-for-Float",    "Float",    "3",             "3.0"],
+  ["whole-number-for-Float32",  "Float32",  "-12",           "-12.0"],
+  ["large-exponent",            "Float",    "4e21",          "4e21"],
+  ["rounded-once-to-Float32",   "Float32",  "16777217",      "16777216.0"],
+  ["constant-to-minus-infinity", "Float",   "1.0 / -0.0",    "-inf"],
+  ["text-read-while-compiling", "Float",    "Float(\"0.75\")", "0.75"],
+]

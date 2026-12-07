@@ -1,0 +1,26 @@
+schema = 1
+item = "std.json.of"
+category = "types"
+about = "json.of of {name} gives {shown}."
+spec = "2.12, 2.13"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.json
+
+fn main() {
+    print(json.of({value}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "value", "shown"]
+rows = [
+  ['a-char',          "'c'",                               '"c"'],
+  ['bytes',           'Bytes([104, 105])',                 '"aGk="'],
+  ['a-decimal',       'Decimal("2.50")',                   '2.50'],
+  ['a-bigint',        'BigInt("123456789012345678901")',   '123456789012345678901'],
+  ['a-uint8',         'UInt8(200)',                        '200'],
+  ['a-tuple',         '(1, "a", true)',                    '[1,"a",true]'],
+  ['nested-lists',    '[[1], [], [2, 3]]',                 '[[1],[],[2,3]]'],
+  ['a-dict',          '{"b": 1, "a": 2}',                  '{"b":1,"a":2}'],
+]

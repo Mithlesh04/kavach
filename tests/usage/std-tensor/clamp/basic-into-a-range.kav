@@ -1,0 +1,14 @@
+// Item: std.tensor.Tensor.clamp
+// Category: basic
+// About: clamp limits each number to a range.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [-1, 0, 5]
+
+use std.tensor
+
+fn main() {
+    print(tensor.of([-3, 0, 8]).clamp(-1, 5).items)
+}

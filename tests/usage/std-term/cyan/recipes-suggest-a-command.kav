@@ -1,0 +1,23 @@
+// Item: std.term.cyan
+// Category: recipes
+// About: A command-line tool suggests the closest command in cyan; the suggestion prints as plain text when output is not a terminal.
+// Spec: 14.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.find, string.starts_with
+// expect output: did you mean build?
+// expect output: did you mean help?
+
+use std.term
+
+fn suggest(typed: String) -> String {
+    const commands = ["build", "run", "test"]
+    const found = commands.find(c => c.starts_with(typed)) ?? "help"
+    "did you mean " + term.cyan(found) + "?"
+}
+
+fn main() {
+    print(suggest("bu"))
+    print(suggest("xyz"))
+}

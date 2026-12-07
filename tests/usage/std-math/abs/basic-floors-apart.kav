@@ -1,0 +1,16 @@
+// Item: std.math.abs
+// Category: basic
+// About: math.abs of a difference gives how many floors apart two rooms are.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 7
+
+use std.math
+
+fn main() {
+    const office = 3
+    const lab = 10
+    print(math.abs(office - lab))
+}

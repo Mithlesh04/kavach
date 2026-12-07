@@ -1,0 +1,19 @@
+// Item: std.fs.create_dir
+// Category: basic
+// About: fs.create_dir makes a folder, which fs.info then describes as a Folder.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.info
+// Needs: files
+// expect output: Folder
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-create-dir-basic"
+    try fs.create_dir(dir)
+    print((try fs.info(dir)).kind)
+    try fs.remove_all(dir)
+}

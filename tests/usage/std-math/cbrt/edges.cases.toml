@@ -1,0 +1,27 @@
+schema = 1
+item = "std.math.cbrt"
+category = "edges"
+about = "The cube root of the {type} {value} is near {near}."
+spec = "14.5, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn root(value: {type}) {
+    print(math.cbrt(value).near({near}))
+}
+
+fn main() {
+    root({value})
+}
+'''
+expect_output = ["true"]
+columns = ["case", "type", "value", "near"]
+rows = [
+  ["zero",              "Float",    "0.0",      "0.0"],
+  ["one",               "Float",    "1.0",      "1.0"],
+  ["tiny",              "Float",    "1e-300",   "1e-100"],
+  ["huge-negative",     "Float",    "-1e300",   "-1e100"],
+  ["Float32-negative",  "Float32",  "-27.0",    "-3.0"],
+]

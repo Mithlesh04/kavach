@@ -1,0 +1,16 @@
+// Item: std.term.white
+// Category: places
+// About: term.white can run in a task; what the task gives is the plain text when output is not a terminal.
+// Spec: 14.13, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, catch
+// expect output: note: draft saved
+
+use std.term
+
+fn main() {
+    const label = spawn term.white("note:")
+    print((label.wait() catch "?") + " draft saved")
+}

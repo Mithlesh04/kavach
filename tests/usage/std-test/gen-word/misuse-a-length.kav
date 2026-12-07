@@ -1,0 +1,23 @@
+// Item: std.test.Gen.word
+// Category: misuse
+// About: gen.word() takes no length: its words are 1 to 8 letters.
+// Spec: 14.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Sample
+// Fix:
+//         Tag(text: gen.word())
+// expect compile error
+
+type Tag: Sample {
+    text: String
+
+    fn sample(gen: Gen) -> Tag {
+        Tag(text: gen.word(5))       // error: arguments
+    }
+}
+
+fn main() {
+    print(Tag(text: "new"))
+}

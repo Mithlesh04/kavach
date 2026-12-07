@@ -1,0 +1,25 @@
+schema = 1
+item = "std.io.write"
+category = "inputs"
+about = "io.write prints its text, given as {name}, without a line end."
+spec = "14.6"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.io
+
+fn main() {
+    const word = "tea"
+    io.write({text})
+    print("|" + word)
+}
+"""
+expect_output = ["{shown}|tea"]
+columns = ["name", "text", "shown"]
+rows = [
+  ["literal", '"tea"', "tea"],
+  ["variable", 'word', "tea"],
+  ["joined-text", 'word + "s"', "teas"],
+  ["method-result", 'word.upper()', "TEA"],
+  ["list-joined", '["tea", "milk"].join(",")', "tea,milk"],
+]

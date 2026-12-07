@@ -1,0 +1,12 @@
+// Item: bytes.of
+// Category: basic
+// About: Bytes.of gives the bytes of one number, little-endian.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Bytes(01000000)
+
+fn main() {
+    print(Bytes.of<UInt32>(1))
+}

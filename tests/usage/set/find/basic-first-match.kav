@@ -1,0 +1,13 @@
+// Item: set.find
+// Category: basic
+// About: find gives the first value, in insertion order, that passes the test.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 250
+
+fn main() {
+    const amounts = Set.of(40, 250, 900)
+    print(amounts.find(a => a > 100) ?? 0)
+}

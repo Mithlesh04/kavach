@@ -1,0 +1,22 @@
+schema = 1
+item = "list.parallel_map"
+category = "edges"
+about = "parallel_map over {what} gives {shown}."
+spec = "9.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const items: [Int] = {items}
+    print(items.parallel_map(n => n * n{max}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "items", "max", "shown"]
+rows = [
+  ["empty",            "an empty list",                    "[]",          "",           "[]"],
+  ["one",              "a list of one",                    "[7]",         "",           "[49]"],
+  ["max-past-count",   "a `max` larger than the list",     "[1, 2]",      ", max: 10",  "[1, 4]"],
+  ["max-1",            "`max: 1`, one task at a time",     "[3, 2, 1]",   ", max: 1",   "[9, 4, 1]"],
+  ["negatives",        "negative numbers",                 "[-2, 5]",     ", max: 2",   "[4, 25]"],
+]

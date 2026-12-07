@@ -1,0 +1,21 @@
+// Item: operator.compare
+// Category: recipes
+// About: A chained comparison checks that a port number is between 1 and 65535.
+// Spec: 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 80 true
+// expect output: 0 false
+// expect output: 65536 false
+
+fn valid_port(port: Int) -> Bool {
+    1 <= port <= 65535
+}
+
+fn main() {
+    for port in [80, 0, 65536] {
+        print(port, valid_port(port))
+    }
+}

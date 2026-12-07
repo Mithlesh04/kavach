@@ -1,0 +1,23 @@
+schema = 1
+item = "stream"
+category = "declare"
+about = "A range that never ends is not a stream for now."
+spec = "2.22, 1.8, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn first_three(s: Stream<Int>) -> [Int] {
+    s[:3].to_list()
+}
+
+fn main() {
+    print(first_three({range}))      // error: type-mismatch
+}
+'''
+expect_compile_error = true
+columns = ["name", "range"]
+rows = [
+  ["from-one",  "1..infinity"],
+  ["from-zero", "0..infinity"],
+]
+known_bug = { "from-one" = "not built (spec 2.22)", "from-zero" = "not built (spec 2.22)" }

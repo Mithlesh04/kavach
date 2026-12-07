@@ -1,0 +1,30 @@
+// Item: std.term.red
+// Category: recipes
+// About: A check report labels each failed check in red and counts them; the labels print as plain text when output is not a terminal.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if
+// expect output: FAIL tests
+// expect output: FAIL docs
+// expect output: 2 of 3 checks failed
+
+use std.term
+
+type Check {
+    name: String
+    passed: Bool
+}
+
+fn main() {
+    const checks = [Check(name: "lint", passed: true), Check(name: "tests", passed: false), Check(name: "docs", passed: false)]
+    let failed = 0
+    for c in checks {
+        if not c.passed {
+            print(term.red("FAIL") + " " + c.name)
+            failed += 1
+        }
+    }
+    print(`{failed} of {checks.len()} checks failed`)
+}

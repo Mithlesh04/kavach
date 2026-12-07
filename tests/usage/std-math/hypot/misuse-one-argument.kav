@@ -1,0 +1,16 @@
+// Item: std.math.hypot
+// Category: misuse
+// About: hypot takes the two sides; with one it is a compile error.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(math.hypot(3.0, 4.0))
+// expect compile error
+
+use std.math
+
+fn main() {
+    print(math.hypot(3.0))       // error: arguments
+}

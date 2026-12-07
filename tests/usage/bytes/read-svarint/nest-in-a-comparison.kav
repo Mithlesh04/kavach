@@ -1,0 +1,12 @@
+// Item: bytes.read_svarint
+// Category: nest
+// About: The value read_svarint gives is used in a comparison.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    print((Bytes([127]).read_svarint(0)?.value ?? 0) < 0)
+}

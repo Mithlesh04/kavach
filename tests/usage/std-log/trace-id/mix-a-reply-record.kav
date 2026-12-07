@@ -1,0 +1,23 @@
+// Item: std.log.trace_id
+// Category: mix
+// About: The trace id goes into a reply record, which prints it as quoted text.
+// Spec: 14.12, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record
+// expect output: ErrorReply(status: 500, trace: "4bf92f3577b34da6a3ce929d0e0e4736")
+
+use std.log
+
+type ErrorReply {
+    status: Int
+    trace: String
+}
+
+fn main() {
+    const reply = log.span("GET", from: "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01") {
+        ErrorReply(status: 500, trace: log.trace_id() ?? "")
+    }
+    print(reply)
+}

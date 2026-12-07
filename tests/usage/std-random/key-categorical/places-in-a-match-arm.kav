@@ -1,0 +1,26 @@
+// Item: std.random.Key.categorical
+// Category: places
+// About: categorical is called inside a match arm, with weights the arm chooses.
+// Spec: 14.15, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, union
+// expect output: 0
+// expect output: 1
+
+use std.random
+
+type Level = Easy | Hard
+
+fn enemy(level: Level) -> Int {
+    match level {
+        Level.Easy => random.key(3).categorical([1.0, 0.0]),
+        Level.Hard => random.key(3).categorical([0.0, 1.0]),
+    }
+}
+
+fn main() {
+    print(enemy(Level.Easy))
+    print(enemy(Level.Hard))
+}

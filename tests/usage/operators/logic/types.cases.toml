@@ -1,0 +1,23 @@
+schema = 1
+item = "operator.logic"
+category = "types"
+about = "`and`, `or` and `not` take Bools from {source}."
+spec = "1.8, 2.2, 2.7, 2.15, 14.2"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    {setup}
+    print({expr})
+}
+"""
+expect_output = ["{out}"]
+columns = ["source", "setup", "expr", "out"]
+rows = [
+  ["comparisons",             'const age = 20',                    'age >= 18 and age < 65',                             'true'],
+  ["method calls",            'const word = "level"',              'word.starts_with("l") and word.ends_with("x")',      'false'],
+  ["list contains",           'const tags = ["new", "sale"]',      'tags.contains("old") or tags.contains("sale")',      'true'],
+  ["a test against none",     'const nick: String? = none',        'not (nick != none)',                                 'true'],
+  ["an is check",             'const id: String | Int = 7',        'id is Int and id > 5',                               'true'],
+  ["a Bool variable",         'const paid = false',                'not paid',                                           'true'],
+]

@@ -1,0 +1,16 @@
+// Item: std.compress.decode
+// Category: chain
+// About: Decoded bytes feed text and then lines.
+// Spec: 14.21, 2.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.encode, string.lines
+// expect output: 3
+
+use std.compress
+
+fn main() ! Error {
+    const packed = compress.encode(`one\ntwo\nthree`.bytes(), Format.Brotli)
+    print(((try compress.decode(packed, Format.Brotli)).text() ?? "").lines().len())
+}

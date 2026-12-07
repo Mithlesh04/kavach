@@ -1,0 +1,30 @@
+schema = 1
+item = "std.system.add_user"
+category = "fails"
+about = "add_user refuses the name {name} ({why}) with Failed, before anything changes."
+spec = "14.25"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.system
+
+// The name also holds a character Linux's and Windows' own tools refuse,
+// so even a broken check could make no user on any machine.
+fn main() uses System.critical.write, Console {
+    system.add_user({name}, "Pw-1234567!") catch e => {
+        match e {
+            SystemError.Failed(_) => print("refused"),
+            _ => print("another error"),
+        }
+    }
+}
+"""
+expect_output = ["refused"]
+columns = ["why", "name"]
+rows = [
+  ["a slash",              '"web/01"'],
+  ["a space",              '"ops team+"'],
+  ["starts with a digit",  '"9lives*"'],
+  ["starts with a dot",    '".hidden;"'],
+  ["a letter past ASCII",  '"café,"'],
+]

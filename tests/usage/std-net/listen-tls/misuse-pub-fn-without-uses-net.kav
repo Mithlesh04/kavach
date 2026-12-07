@@ -1,0 +1,21 @@
+// Item: std.net.listen_tls
+// Category: misuse
+// About: A public function that listens with TLS must list Net in its uses clause.
+// Spec: 14.10, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn open_secure(cert: String, key: String) -> Listener ! NetError uses Net {
+//         try net.listen_tls("0.0.0.0:8443", cert, key)
+//     }
+// expect compile error
+
+use std.net
+
+pub fn open_secure(cert: String, key: String) -> Listener ! NetError {
+    try net.listen_tls("0.0.0.0:8443", cert, key)       // error: capability
+}
+
+fn main() {
+}

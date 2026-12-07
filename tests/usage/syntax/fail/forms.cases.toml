@@ -1,0 +1,38 @@
+schema = 1
+item = "fail"
+category = "forms"
+about = "fail gives back {what}, and a catch handler prints it."
+spec = "5.1, 5.5, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "catch, error-type"
+template = """
+{declare}
+
+fn check(level: Int) -> Int ! {error_type} {
+    if level > 3 {
+        fail {value}
+    }
+    level
+}
+
+fn main() {
+    print(check(2) catch _ => -1)
+    const level = check(5) catch e => {
+        print(e)
+        -1
+    }
+    print(level)
+}
+"""
+expect_output = ["2", "{shown}", "-1"]
+columns = ["name", "what", "declare", "error_type", "value", "shown"]
+rows = [
+  ["unit-variant", "a variant with no fields", "type LevelError = TooHigh", "LevelError", "LevelError.TooHigh", "TooHigh"],
+  ["one-field", "a variant with one field", "type LevelError = TooHigh(level: Int)", "LevelError", "LevelError.TooHigh(level: level)", "TooHigh(level: 5)"],
+  ["two-fields", "a variant with two fields", "type LevelError = Over(level: Int, limit: Int)", "LevelError", "LevelError.Over(level: level, limit: 3)", "Over(level: 5, limit: 3)"],
+  ["text-field", "a variant whose field is text, shown quoted", "type LevelError = Bad(note: String)", "LevelError", 'LevelError.Bad(note: "too high")', 'Bad(note: "too high")'],
+  ["record", "a record used as an error type", "type LevelError { level: Int }", "LevelError", "LevelError(level: level)", "LevelError(level: 5)"],
+  ["text", "a plain String used as an error type", "// The error type is String.", "String", '"too high"', "too high"],
+  ["error-message", "an Error made from a message", "// The error type is the catch-all Error.", "Error", 'Error("level is too high")', "level is too high"],
+]

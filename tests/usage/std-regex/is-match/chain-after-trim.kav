@@ -1,0 +1,16 @@
+// Item: std.regex.Regex.is_match
+// Category: chain
+// About: is_match checks what trim gives.
+// Spec: 14.8, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.trim
+// expect output: true
+
+use std.regex
+
+fn main() ! Error {
+    const number = try regex.new("^\d+$")
+    print(number.is_match(" 42 ".trim()))
+}

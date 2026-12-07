@@ -1,0 +1,20 @@
+// Item: string.last_index_of
+// Category: inputs
+// About: last_index_of finds the last dot of a file name given to a function.
+// Spec: 14.2, 2.19, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.slice
+// expect output: [pdf]
+// expect output: []
+
+fn extension(file: String) -> String {
+    const dot = file.last_index_of(".") ?? file.len()
+    file[dot + 1:]
+}
+
+fn main() {
+    print("[" + extension("report.final.pdf") + "]")
+    print("[" + extension("README") + "]")
+}

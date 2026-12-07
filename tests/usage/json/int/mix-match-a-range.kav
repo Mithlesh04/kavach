@@ -1,0 +1,19 @@
+// Item: json.int
+// Category: mix
+// About: The Int read from a Json is matched against ranges of values.
+// Spec: 2.12, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect output: client error
+
+fn main() {
+    const reply: Json = {"status": 404}
+    const kind = match reply["status"].int() ?? 0 {
+        200..=299 => "ok",
+        400..=499 => "client error",
+        _ => "other",
+    }
+    print(kind)
+}

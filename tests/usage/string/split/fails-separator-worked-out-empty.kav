@@ -1,0 +1,17 @@
+// Item: string.split
+// Category: fails
+// About: A separator worked out to empty text panics when split runs.
+// Spec: 14.2, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic
+
+fn fields(line: String, sep: String) -> [String] {
+    line.split(sep)
+}
+
+fn main() {
+    const sep = "|".remove_prefix("|")
+    print(fields("a|b", sep))
+}

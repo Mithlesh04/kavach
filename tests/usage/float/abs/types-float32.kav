@@ -1,0 +1,13 @@
+// Item: float.abs
+// Category: types
+// About: abs of a Float32 is a Float32, printed in its shortest form.
+// Spec: 14.2, 2.1, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0.1
+
+fn main() {
+    const offset: Float32 = -0.1
+    print(offset.abs())
+}

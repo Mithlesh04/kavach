@@ -1,0 +1,32 @@
+schema = 1
+item = "std.math.inf"
+category = "edges"
+about = "With infinity worked out while running, {code} gives {shown}, as IEEE 754 says."
+spec = "14.5, 2.1, 1.11, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn edge(big: Float) {
+    print({code})
+}
+
+fn main() {
+    edge(math.inf)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "code", "shown"]
+rows = [
+  ["plus-one",          "big + 1.0",              "inf"],
+  ["negated",           "-big",                   "-inf"],
+  ["times-minus-one",   "big * -1.0",             "-inf"],
+  ["minus-itself",      "(big - big).is_nan()",   "true"],
+  ["times-zero",        "(big * 0.0).is_nan()",   "true"],
+  ["one-over",          "1.0 / big",              "0.0"],
+  ["minus-one-over",    "-1.0 / big",             "-0.0"],
+  ["above-largest",     "big > 1.7976931348623157e308", "true"],
+  ["as-float32",        "Float32(big)",           "inf"],
+  ["is-infinite",       "big.is_infinite()",      "true"],
+]

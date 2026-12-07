@@ -1,0 +1,14 @@
+// Item: bigint.min
+// Category: nest
+// About: The smaller of two values is used inside a product.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 85070591730234615847396907784232501249
+
+fn main() {
+    const top = BigInt(9_223_372_036_854_775_807)
+    const above = top + BigInt(1)
+    print(top.min(above) * top)
+}

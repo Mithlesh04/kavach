@@ -1,0 +1,18 @@
+// Item: std.math.trunc
+// Category: nest
+// About: trunc inside a subtraction leaves the part after the point.
+// Spec: 14.5, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0.75
+
+use std.math
+
+fn part(value: Float) -> Float {
+    value - math.trunc(value)
+}
+
+fn main() {
+    print(part(3.75))
+}

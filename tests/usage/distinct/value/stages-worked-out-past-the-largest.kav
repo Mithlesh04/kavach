@@ -1,0 +1,18 @@
+// Item: distinct.value
+// Category: stages
+// About: The same sum on .value worked out while running, from a parameter, panics instead.
+// Spec: 2.21, 1.8, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic
+
+type Score = distinct Int8
+
+fn next(score: Score) -> Score {
+    Score(score.value + 1)
+}
+
+fn main() {
+    print(next(Score(127)).value)
+}

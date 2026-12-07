@@ -1,0 +1,15 @@
+// Item: list.get
+// Category: recipes
+// About: Arguments that may be missing are read with get and a default.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: report.csv -> out.txt
+
+fn main() {
+    const args = ["report.csv"]
+    const input = args.get(0) ?? "data.csv"
+    const output = args.get(1) ?? "out.txt"
+    print(`{input} -> {output}`)
+}

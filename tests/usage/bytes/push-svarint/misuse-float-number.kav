@@ -1,0 +1,16 @@
+// Item: bytes.push_svarint
+// Category: misuse
+// About: push_svarint takes an Int, not a Float.
+// Spec: 2.13, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     out.push_svarint(Int(1.5))
+// expect compile error
+
+fn main() {
+    let out = Bytes([])
+    out.push_svarint(1.5)              // error: type-mismatch
+    print(out)
+}

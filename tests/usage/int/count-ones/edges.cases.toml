@@ -1,0 +1,28 @@
+schema = 1
+item = "int.count_ones"
+category = "edges"
+about = "{value}.count_ones() on {type}, over its width in two's complement, is {shown}."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn ones(value: {type}) -> Int {
+    value.count_ones()
+}
+
+fn main() {
+    print(ones({value}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "shown"]
+rows = [
+  ["Int8-smallest",     "Int8",     "-128",                  "1"],
+  ["Int16-minus-one",   "Int16",    "-1",                    "16"],
+  ["Int-zero",          "Int",      "0",                     "0"],
+  ["Int-largest",       "Int",      "9223372036854775807",   "63"],
+  ["Int-smallest",      "Int",      "-9223372036854775808",  "1"],
+  ["UInt32-largest",    "UInt32",   "4294967295",            "32"],
+  ["UInt64-largest",    "UInt64",   "18446744073709551615",  "64"],
+  ["UInt16-both-ends",  "UInt16",   "0x8001",                "2"],
+]

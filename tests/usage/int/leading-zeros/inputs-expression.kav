@@ -1,0 +1,14 @@
+// Item: int.leading_zeros
+// Category: inputs
+// About: leading_zeros of two masks joined with |.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 7
+
+fn main() {
+    const read: UInt16 = 0x0100
+    const write: UInt16 = 0x0010
+    print((read | write).leading_zeros())
+}

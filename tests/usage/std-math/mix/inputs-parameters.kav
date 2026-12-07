@@ -1,0 +1,19 @@
+// Item: std.math.mix
+// Category: inputs
+// About: The ends and the amount come from parameters: a colour channel a quarter of the way.
+// Spec: 14.5, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float
+// expect output: 64.0
+
+use std.math
+
+fn blend(from: Float32, to: Float32, amount: Float32) -> Float32 {
+    math.mix(from, to, amount)
+}
+
+fn main() {
+    print(blend(0.0, 256.0, 0.25))
+}

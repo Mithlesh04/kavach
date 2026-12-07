@@ -1,0 +1,18 @@
+// Item: list.left_join
+// Category: misuse
+// About: left_join needs the row lambda, which takes the other item as an optional.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const ids = [1, 2]
+//     const names = [(1, "asha")]
+//     print(ids.left_join(names, i => i, p => p.0, (i, p) => p?.1 ?? "?"))
+// expect compile error
+
+fn main() {
+    const ids = [1, 2]
+    const names = [(1, "asha")]
+    print(ids.left_join(names, i => i, p => p.0))       // error: arguments
+}

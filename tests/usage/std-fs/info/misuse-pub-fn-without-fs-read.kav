@@ -1,0 +1,21 @@
+// Item: std.fs.info
+// Category: misuse
+// About: Reading a file's details needs Fs.read, which a public function must list.
+// Spec: 14.3, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn size_of(path: String) -> Int ! FsError uses Fs.read {
+//         (try fs.info(path)).size
+//     }
+// expect compile error
+
+use std.fs
+
+pub fn size_of(path: String) -> Int ! FsError {
+    (try fs.info(path)).size        // error: capability
+}
+
+fn main() {
+}

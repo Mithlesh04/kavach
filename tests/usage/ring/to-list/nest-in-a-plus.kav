@@ -1,0 +1,13 @@
+// Item: ring.to_list
+// Category: nest
+// About: The list from to_list joins another list with +, and has no limit.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [2, 3, 7, 8, 9]
+
+fn main() {
+    const recent = Ring<Int, max: 2>([1, 2, 3])
+    print(recent.to_list() + [7, 8, 9])
+}

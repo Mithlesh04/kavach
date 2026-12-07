@@ -1,0 +1,30 @@
+// Item: unsafe
+// Category: misuse
+// About: A pointer made inside unsafe may leave it, but writing through it outside unsafe is refused.
+// Spec: 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// Fix:
+//     unsafe {
+//         cells.write(0, 5)
+//         print(cells.read(0))
+//         free(cells)
+//     }
+// expect compile error
+
+fn main() {
+    const cells: Ptr<Int32> = unsafe { alloc(2) }
+    cells.write(0, 5)                   // error: unsafe
+    unsafe {
+        print(cells.read(0))
+        free(cells)
+    }
+}

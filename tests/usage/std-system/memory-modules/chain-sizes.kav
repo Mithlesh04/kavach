@@ -1,0 +1,16 @@
+// Item: std.system.memory_modules
+// Category: chain
+// About: The slots are mapped to their sizes and checked in one chain: no size is below zero.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.all
+// Needs: machine
+// expect output: true
+
+use std.system
+
+fn main() uses System {
+    print(system.memory_modules().map(m => m.size).all(size => size >= 0))
+}

@@ -1,0 +1,14 @@
+// Item: string.pad_left
+// Category: misuse
+// About: pad_left's width is an Int, not text.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print("7".pad_left(3, '0'))
+// expect compile error
+
+fn main() {
+    print("7".pad_left("3", '0'))          // error: type-mismatch
+}

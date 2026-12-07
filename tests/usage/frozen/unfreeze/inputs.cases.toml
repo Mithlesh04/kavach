@@ -1,0 +1,28 @@
+schema = 1
+item = "unfreeze"
+category = "inputs"
+about = "unfreeze() is called on {name}, and the copy takes a push."
+spec = "2.20"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn main() {
+    const orders = [Order(id: 7, lines: ["tea"])].freeze()
+    let lines = {code}.unfreeze()
+    lines.push("cake")
+    print(lines)
+}
+'''
+expect_output = ["[\"tea\", \"cake\"]"]
+columns = ["name", "code"]
+rows = [
+  ["a-field-of-an-item",    "orders[0].lines"],
+  ["a-method-result",       "(orders.first() ?? panic(\"no orders\")).lines"],
+  ["a-filtered-item",       "orders.filter(o => o.id == 7)[0].lines"],
+  ["a-slice",               "orders[0].lines[0:1]"],
+]

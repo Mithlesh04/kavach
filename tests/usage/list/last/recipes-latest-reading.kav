@@ -1,0 +1,16 @@
+// Item: list.last
+// Category: recipes
+// About: The latest reading, and how far it moved since the first.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.first
+// expect output: now 23.5, up 2.0 since morning
+
+fn main() {
+    const readings = [21.5, 22.0, 23.5]
+    const latest = readings.last() ?? 0.0
+    const first = readings.first() ?? 0.0
+    print(`now {latest}, up {latest - first} since morning`)
+}

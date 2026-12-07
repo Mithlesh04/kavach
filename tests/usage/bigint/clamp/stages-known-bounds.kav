@@ -1,0 +1,13 @@
+// Item: bigint.clamp
+// Category: stages
+// About: Bounds the compiler knows, low above high, still panic while running: 7.7 refuses only a require that compares a parameter with a number.
+// Spec: 14.2, 7.7, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic
+
+fn main() {
+    const total: BigInt = 2 ** 70
+    print(total.clamp(1000, 0))
+}

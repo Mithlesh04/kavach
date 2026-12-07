@@ -1,0 +1,26 @@
+schema = 1
+item = "std.math.tan"
+category = "edges"
+about = "tan of the {type} {angle} is near {near}."
+spec = "14.5, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn slope(angle: {type}) {
+    print(math.tan(angle).near({near}))
+}
+
+fn main() {
+    slope({angle})
+}
+'''
+expect_output = ["true"]
+columns = ["case", "type", "angle", "near"]
+rows = [
+  ["zero",            "Float",    "0.0",                    "0.0"],
+  ["minus-eighth",    "Float",    "-math.pi / 4.0",         "-1.0"],
+  ["half-turn",       "Float",    "math.pi",                "0.0"],
+  ["Float32",         "Float32",  "Float32(math.pi) / 4.0", "1.0"],
+]

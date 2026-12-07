@@ -1,0 +1,32 @@
+// Item: error-type
+// Category: basic
+// About: `! E` after the return type says which errors a function can give, and each variant shows its name and fields.
+// Spec: 5.1, 5.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, match, for
+// expect output: 31
+// expect output: error: Empty
+// expect output: error: TooLarge(value: 200)
+
+type AgeError = Empty | TooLarge(value: Int)
+
+fn check(age: Int) -> Int ! AgeError {
+    if age == 0 {
+        fail AgeError.Empty
+    }
+    if age > 150 {
+        fail AgeError.TooLarge(value: age)
+    }
+    age
+}
+
+fn main() {
+    for age in [31, 0, 200] {
+        match check(age) {
+            ok(a) => print(a)
+            err(e) => print(`error: {e}`)
+        }
+    }
+}

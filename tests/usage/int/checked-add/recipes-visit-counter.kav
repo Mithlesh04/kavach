@@ -1,0 +1,16 @@
+// Item: int.checked_add
+// Category: recipes
+// About: A visit counter that stays at its largest value instead of overflowing.
+// Spec: 5.6, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 42 65535
+
+fn record_visit(count: UInt16) -> UInt16 {
+    count.checked_add(1) ?? count
+}
+
+fn main() {
+    print(record_visit(41), record_visit(65535))
+}

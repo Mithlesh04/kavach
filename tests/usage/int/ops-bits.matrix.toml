@@ -1,0 +1,28 @@
+schema = 1
+item = "int"
+category = "ops"
+about = "12 {op.code} {op.right} on {type} gives {op.shown}."
+spec = "1.8, 2.1"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+fn apply(left: {type}, right: {type}) {
+    print(left {op.code} right)
+}
+
+fn main() {
+    apply(12, {op.right})
+}
+'''
+expect_output = ["{op.shown}"]
+
+[axes]
+type = ["Int8", "Int16", "Int32", "Int", "UInt8", "UInt16", "UInt32", "UInt64", "Int<bits: 12>", "UInt<bits: 12>"]
+op = [
+  { name = "and",          code = "&",   right = "10",  shown = "8" },
+  { name = "or",           code = "|",   right = "10",  shown = "14" },
+  { name = "xor",          code = "^",   right = "10",  shown = "6" },
+  { name = "shift-left",   code = "<<",  right = "2",   shown = "48" },
+  { name = "shift-right",  code = ">>",  right = "2",   shown = "3" },
+]

@@ -1,0 +1,13 @@
+// Item: float.clamp
+// Category: nest
+// About: A clamped shade is used inside a subtraction.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0.75
+
+fn main() {
+    const shade = 0.25
+    print(1.0 - shade.clamp(0.0, 1.0))
+}

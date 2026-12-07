@@ -1,0 +1,21 @@
+// Item: kavach-cli.run
+// Category: misuse
+// About: An option meant for the program, written without -- before it, is an argument kavach run doesn't take: exit code 2.
+// Spec: 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach run --verbose
+// Fix:
+//     kavach run -- --verbose
+// File: kavach.toml
+//     [package]
+//     name = "report"
+//     version = "0.1.0"
+// expect exit: 2
+
+use std.cli
+
+fn main() {
+    print(cli.args().join(" "))
+}

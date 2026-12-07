@@ -1,0 +1,18 @@
+// Item: std.window.set_size
+// Category: basic
+// About: `set_size` asks for a new inside size; on the fake window the size reads back and a `Resized` event follows.
+// Spec: 14.22.3, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.size, std.window.events
+// expect test pass
+
+use std.window
+
+test "set_size gives a Resized event" uses Window with Window = fake {
+    const win = try window.open("Editor", 800, 600)
+    win.set_size(1024, 768)
+    assert win.size() == (width: 1024, height: 768)
+    assert win.events() == [Event.Resized(width: 1024, height: 768)]
+}

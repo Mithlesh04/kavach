@@ -1,0 +1,15 @@
+// Item: json.is_null
+// Category: misuse
+// About: is_null takes no argument: the key is read first with brackets.
+// Spec: 2.12, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(doc["note"].is_null())
+// expect compile error
+
+fn main() {
+    const doc: Json = {"note": none}
+    print(doc.is_null("note"))           // error: arguments
+}

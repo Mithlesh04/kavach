@@ -1,0 +1,17 @@
+// Item: std.time.Date.days_until
+// Category: misuse
+// About: days_until takes a Date, not text that looks like one.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(today.days_until(time.Date(year: 2026, month: 12, day: 25)))
+// expect compile error
+
+use std.time
+
+fn main() {
+    const today = time.Date(year: 2026, month: 11, day: 4)
+    print(today.days_until("2026-12-25"))     // error: type-mismatch
+}

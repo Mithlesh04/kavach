@@ -1,0 +1,24 @@
+schema = 1
+item = "std.test.assert_all_close"
+category = "edges"
+about = "test.assert_all_close finds {edge} close."
+spec = "14.7"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.test
+
+fn main() ! Error {
+    const got: [{type}] = {got}
+    const want: [{type}] = {want}
+    try test.assert_all_close(got, want)
+    print("all close")
+}
+"""
+expect_output = ["all close"]
+columns = ["edge", "type", "got", "want"]
+rows = [
+  ["empty-lists",   "Float",   "[]",                              "[]"],
+  ["one-item",      "Float",   "[2.5]",                           "[2.5]"],
+  ["float32-lists", "Float32", "[Float32(0.1) * Float32(3.0)]",   "[Float32(0.3)]"],
+]

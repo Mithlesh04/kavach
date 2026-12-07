@@ -1,0 +1,16 @@
+// Item: ring.first
+// Category: basic
+// About: first gives the oldest item the ring still holds, as an optional.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 20
+
+fn main() {
+    let visitors: Ring<Int, max: 3> = Ring()
+    for count in [10, 20, 30, 40] {
+        visitors.push(count)
+    }
+    print(visitors.first() ?? 0)
+}

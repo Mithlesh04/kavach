@@ -1,0 +1,30 @@
+// Item: error-type
+// Category: misuse
+// About: A match on a call that can fail must cover every variant of its error type.
+// Spec: 5.4, 4.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, fail
+// Fix:
+//         err(AgeError.TooLarge(value)) => print(`{value} is too large`)
+// expect compile error
+
+type AgeError = Empty | TooLarge(value: Int)
+
+fn check(age: Int) -> Int ! AgeError {
+    if age == 0 {
+        fail AgeError.Empty
+    }
+    if age > 150 {
+        fail AgeError.TooLarge(value: age)
+    }
+    age
+}
+
+fn main() {
+    match check(200) {              // error: not-covered
+        ok(age) => print(age)
+        err(AgeError.Empty) => print("empty")
+    }
+}

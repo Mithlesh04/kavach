@@ -1,0 +1,19 @@
+// Item: std.math.floor
+// Category: recipes
+// About: A rating shows one star for each whole point it has.
+// Spec: 14.5, 2.1, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int, string.repeat
+// expect output: **** **
+
+use std.math
+
+fn stars(rating: Float) -> String {
+    "*".repeat(Int(math.floor(rating)))
+}
+
+fn main() {
+    print(stars(4.7), stars(2.2))
+}

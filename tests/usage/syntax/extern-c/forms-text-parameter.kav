@@ -1,0 +1,28 @@
+// Item: extern c
+// Category: forms
+// About: A String parameter of a C function gets a copy of the text ending in a zero byte, so strlen counts its bytes.
+// Spec: 10.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, fn
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "texts"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 6
+
+extern c "c" {
+    fn strlen(s: String) -> UInt64
+}
+
+fn c_length(s: String) -> UInt64 {
+    unsafe { strlen(s) }
+}
+
+fn main() {
+    print(c_length("kavach"))
+}

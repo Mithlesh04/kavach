@@ -1,0 +1,15 @@
+// Item: int.checked_pow
+// Category: misuse
+// About: checked_pow is not for a range type; convert to Int first.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(Int(die).checked_pow(2))
+// expect compile error
+
+fn main() {
+    const die: Int<range: 1..=6> = 4
+    print(die.checked_pow(2))       // error: no-method
+}

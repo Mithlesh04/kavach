@@ -1,0 +1,15 @@
+// Item: decimal.round
+// Category: misuse
+// About: The number of places is an Int, so a float literal is a compile error.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(price.round(2))
+// expect compile error
+
+fn main() {
+    const price: Decimal = 19.987
+    print(price.round(2.0))       // error: type-mismatch
+}

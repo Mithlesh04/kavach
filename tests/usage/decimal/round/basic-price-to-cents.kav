@@ -1,0 +1,13 @@
+// Item: decimal.round
+// Category: basic
+// About: round(2) rounds a price to whole cents.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 19.99
+
+fn main() {
+    const price: Decimal = 19.987
+    print(price.round(2))
+}

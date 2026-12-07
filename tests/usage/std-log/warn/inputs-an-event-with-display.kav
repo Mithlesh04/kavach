@@ -1,0 +1,25 @@
+// Item: std.log.warn
+// Category: inputs
+// About: An event that implements Display is written in its own form; one from a variable is written the same way.
+// Spec: 14.12, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: WARN disk 91% full
+// expect output: WARN disk 95% full
+
+use std.log
+
+type DiskFull: LogEvent, Display {
+    percent: Int
+
+    fn display(self) -> String {
+        `disk {self.percent}% full`
+    }
+}
+
+fn main() {
+    const reading = DiskFull(percent: 91)
+    log.warn(reading)
+    log.warn(DiskFull(percent: reading.percent + 4))
+}

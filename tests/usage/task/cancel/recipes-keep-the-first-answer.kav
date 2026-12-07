@@ -1,0 +1,27 @@
+// Item: task.cancel
+// Category: recipes
+// About: Two searches start at once; the near one answers first, so the far one is cancelled and never answers.
+// Spec: 9.6, 9.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, try, std.time.sleep_ms
+// Needs: clock
+// expect output: near answered
+// expect output: using near
+
+use std.time
+
+fn search(place: String, ms: Int) -> String {
+    time.sleep_ms(ms)
+    print(`{place} answered`)
+    place
+}
+
+fn main() ! Error {
+    const near = spawn search("near", 10)
+    const far = spawn search("far", 60_000)
+    const found = try near.wait()
+    far.cancel()
+    print(`using {found}`)
+}

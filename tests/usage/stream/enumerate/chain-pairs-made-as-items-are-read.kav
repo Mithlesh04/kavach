@@ -1,0 +1,25 @@
+// Item: stream.enumerate
+// Category: chain
+// About: Each pair is made when its item is read, not before.
+// Spec: 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: stream.map
+// Known-bug: not built (spec 2.22)
+// expect output: read 5
+// expect output: got (0, 5)
+// expect output: read 6
+// expect output: got (1, 6)
+
+fn seen(x: Int) -> Int {
+    print(`read {x}`)
+    x
+}
+
+fn main() {
+    const s: Stream<Int> = [5, 6]
+    for pair in s.map(seen).enumerate() {
+        print(`got {pair}`)
+    }
+}

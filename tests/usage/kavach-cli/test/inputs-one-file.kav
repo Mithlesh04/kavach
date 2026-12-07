@@ -1,0 +1,21 @@
+// Item: kavach-cli.test
+// Category: inputs
+// About: kavach test with a file in no project tests that one file.
+// Spec: 10.9, 11.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: example
+// Command: kavach test orders.kav
+// File: orders.kav
+//     fn larger(first: Int, second: Int) -> Int
+//         example larger(2, 5) == 5
+//         example larger(7, 7) == 7
+//     {
+//         if first > second { first } else { second }
+//     }
+// expect test pass
+
+fn main() {
+    print("not this one")
+}

@@ -1,0 +1,19 @@
+// Item: string.ends_with
+// Category: recipes
+// About: Pick the image files out of a folder listing, whatever the case of their extension.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lower, list.filter
+// expect output: ["logo.PNG", "photo.jpg"]
+
+fn is_image(file: String) -> Bool {
+    const name = file.lower()
+    name.ends_with(".png") or name.ends_with(".jpg")
+}
+
+fn main() {
+    const files = ["logo.PNG", "notes.txt", "photo.jpg"]
+    print(files.filter(f => is_image(f)))
+}

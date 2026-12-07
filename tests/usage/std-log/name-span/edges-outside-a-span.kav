@@ -1,0 +1,20 @@
+// Item: std.log.name_span
+// Category: edges
+// About: Outside a span, name_span does nothing, and an empty name is still a name.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: none
+// expect output: true
+
+use std.log
+
+fn main() {
+    log.name_span("startup")
+    print(log.trace_id())
+    log.span("x") {
+        log.name_span("")
+        print(log.trace_id() != none)
+    }
+}

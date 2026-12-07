@@ -1,0 +1,30 @@
+// Item: std.math.mix
+// Category: recipes
+// About: Two colours blended a quarter of the way, one channel at a time.
+// Spec: 14.5, 2.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, float
+// expect output: Color(r: 63.75, g: 128.0, b: 191.25)
+
+use std.math
+
+type Color {
+    r: Float32
+    g: Float32
+    b: Float32
+}
+
+fn blend(from: Color, to: Color, amount: Float32) -> Color {
+    const r = math.mix(from.r, to.r, amount)
+    const g = math.mix(from.g, to.g, amount)
+    const b = math.mix(from.b, to.b, amount)
+    Color(r: r, g: g, b: b)
+}
+
+fn main() {
+    const sky = Color(r: 0.0, g: 128.0, b: 255.0)
+    const sunset = Color(r: 255.0, g: 128.0, b: 0.0)
+    print(blend(sky, sunset, 0.25))
+}

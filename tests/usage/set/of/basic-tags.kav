@@ -1,0 +1,13 @@
+// Item: set.of
+// Category: basic
+// About: Set.of makes a set of its values, each held once, in the order first given.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Set.of("new", "sale")
+
+fn main() {
+    const tags = Set.of("new", "sale", "new")
+    print(tags)
+}

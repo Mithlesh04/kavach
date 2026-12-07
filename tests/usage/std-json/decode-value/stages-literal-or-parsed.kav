@@ -1,0 +1,24 @@
+// Item: std.json.decode_value
+// Category: stages
+// About: A Json written as a literal and the same Json parsed while running decode to equal records.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse
+// expect output: true
+
+use std.json
+
+type Point {
+    x: Int
+    y: Int
+}
+
+fn main() ! JsonError {
+    const written: Json = {"x": 1, "y": 2}
+    const parsed = try json.parse(`\{"x": 1, "y": 2}`)
+    const known = try json.decode_value<Point>(written)
+    const read = try json.decode_value<Point>(parsed)
+    print(known == read)
+}

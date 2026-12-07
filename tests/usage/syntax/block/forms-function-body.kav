@@ -1,0 +1,17 @@
+// Item: block
+// Category: forms
+// About: A function's body is a block: its last expression is the result, with no return.
+// Spec: 1.9, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 25
+
+fn square(n: Int) -> Int {
+    const result_value = n * n
+    result_value
+}
+
+fn main() {
+    print(square(5))
+}

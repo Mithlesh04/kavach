@@ -1,0 +1,16 @@
+// Item: set.all
+// Category: inputs
+// About: all takes a named function as its test.
+// Spec: 14.2, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: false
+
+fn is_code(text: String) -> Bool {
+    text.len() == 3
+}
+
+fn main() {
+    print(Set.of("INR", "USD", "EURO").all(is_code))
+}

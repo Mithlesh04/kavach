@@ -1,0 +1,22 @@
+// Item: with
+// Category: places
+// About: A function gives back a copy made with with as its last line.
+// Spec: 2.4, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 110
+
+type Account {
+    owner: String
+    balance: Int
+}
+
+fn deposit(account: Account, amount: Int) -> Account {
+    account with { balance: account.balance + amount }
+}
+
+fn main() {
+    const start = Account(owner: "Asha", balance: 100)
+    print(deposit(start, 10).balance)
+}

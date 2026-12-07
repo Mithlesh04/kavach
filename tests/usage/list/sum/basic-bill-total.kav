@@ -1,0 +1,13 @@
+// Item: list.sum
+// Category: basic
+// About: sum adds what the lambda gives for each item.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 95
+
+fn main() {
+    const bill = [20, 35, 40]
+    print(bill.sum(p => p))
+}

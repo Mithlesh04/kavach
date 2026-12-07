@@ -1,0 +1,43 @@
+// Item: package
+// Category: recipes
+// About: A shop program shows its prices through a small money library it depends on by path.
+// Spec: 10.12, 10.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub(out), for, if
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [dependencies]
+//     money = { path = "money" }
+// File: money/kavach.toml
+//     [package]
+//     name = "money"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: money/src/lib.kav
+//     pub(out) fn rupees(paise: Int) -> String {
+//         const rest = paise % 100
+//         if rest < 10 {
+//             return `Rs {paise / 100}.0{rest}`
+//         }
+//         `Rs {paise / 100}.{rest}`
+//     }
+// expect output: tea Rs 30.00
+// expect output: cake Rs 45.05
+// expect output: total Rs 75.05
+
+use money
+
+fn main() {
+    let total = 0
+    for (item, paise) in [("tea", 3_000), ("cake", 4_505)] {
+        print(`{item} {money.rupees(paise)}`)
+        total += paise
+    }
+    print(`total {money.rupees(total)}`)
+}

@@ -1,0 +1,24 @@
+// Item: std.table.Table.write_csv
+// Category: basic
+// About: write_csv writes the column names and a line for each row, on the fake disk of a test.
+// Spec: 14.34, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.read_text
+// Needs: files
+// expect test pass
+
+use std.fs
+use std.table
+
+type Sale {
+    region: String
+    amount: Float
+}
+
+test "a table writes as a CSV file" uses Fs with Fs = fake {
+    const sales = table.of([Sale(region: "north", amount: 120.0), Sale(region: "south", amount: 80.0)])
+    try sales.write_csv("sales.csv")
+    assert (try fs.read_text("sales.csv")) == `region,amount\nnorth,120.0\nsouth,80.0\n`
+}

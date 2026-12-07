@@ -1,0 +1,27 @@
+schema = 1
+item = "std.math.lgamma"
+category = "edges"
+about = "lgamma of the {type} {value}: {show} is {shown}."
+spec = "14.5, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn log_spread(value: {type}) {
+    const result = math.lgamma(value)
+    print({show})
+}
+
+fn main() {
+    log_spread({value})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "show", "shown"]
+rows = [
+  ["three",          "Float",    "3.0",     "result.near(math.ln(2.0))",  "true"],
+  ["half",           "Float",    "0.5",     "result.near(0.5 * math.ln(math.pi))", "true"],
+  ["far-past-gamma", "Float",    "1e10",    "result > 2e11",              "true"],
+  ["Float32-four",   "Float32",  "4.0",     "result.near(1.7917595)",     "true"],
+]

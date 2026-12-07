@@ -1,0 +1,32 @@
+schema = 1
+item = "env.KAVACH_PASSES"
+category = "basic"
+about = "KAVACH_PASSES={passes} changes which optimizations run, and each has a plain lowering with the same result."
+spec = "10.11"
+since = "1.0.0"
+source = "ai"
+env = { KAVACH_PASSES = "{passes}" }
+template = """
+type Point {
+    x: Int
+    y: Int
+}
+
+fn main() {
+    let total = 0
+    for i in 0..10 {
+        const p = Point(x: i, y: i * 2)
+        total += p.x + p.y
+    }
+    print(total)
+}
+"""
+expect_output = ["135"]
+columns = ["passes"]
+rows = [
+  ["all"],
+  ["none"],
+  ["-sroa,-fuse"],
+  ["none,+inline"],
+  ["-moves"],
+]

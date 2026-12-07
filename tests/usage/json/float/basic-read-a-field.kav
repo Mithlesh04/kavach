@@ -1,0 +1,13 @@
+// Item: json.float
+// Category: basic
+// About: float() reads a Json Number as the nearest Float.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4.5
+
+fn main() {
+    const doc: Json = {"rating": 4.5}
+    print(doc["rating"].float() ?? 0.0)
+}

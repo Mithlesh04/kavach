@@ -1,0 +1,23 @@
+// Item: std.test.Gen.bool
+// Category: nest
+// About: gen.bool() can be the condition of an if expression that picks a payment method.
+// Spec: 14.7, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Sample, ensure, if
+// expect test pass
+
+type Payment: Sample {
+    method: String
+
+    fn sample(gen: Gen) -> Payment {
+        Payment(method: if gen.bool() { "card" } else { "cash" })
+    }
+}
+
+fn fee(p: Payment) -> Int
+    ensure result == 0 or result == 2
+{
+    if p.method == "card" { 2 } else { 0 }
+}

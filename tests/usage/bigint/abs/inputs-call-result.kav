@@ -1,0 +1,16 @@
+// Item: bigint.abs
+// Category: inputs
+// About: abs is called on a function's result.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 18446744073709551616
+
+fn change(before: BigInt, after: BigInt) -> BigInt {
+    after - before
+}
+
+fn main() {
+    print(change(2 ** 64, 0).abs())
+}

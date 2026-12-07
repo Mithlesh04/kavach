@@ -1,0 +1,36 @@
+schema = 1
+item = "habits.javascript"
+category = "misuse"
+about = "{about}"
+spec = "1.1, 1.4, 1.8, 2.1, 2.2, 2.7, 2.19, 4.1, 12.7, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    {before}
+    {line}     // error: {code}
+    {after}
+}
+'''
+fix = '''
+fn main() {
+    {before}
+    {fixed}
+    {after}
+}
+'''
+expect_compile_error = true
+columns = ["id", "before", "line", "fixed", "after", "code", "about"]
+rows = [
+  ["var", 'const price = 25', 'var total = price * 2', 'let total = price * 2', 'print(total)', "not-kavach", "A JavaScript habit: `var` is refused; a variable is `let`, and `kavach fix` writes it."],
+  ["null", 'const name = "Asha"', 'let nickname: String? = null', 'let nickname: String? = none', 'print(nickname ?? name)', "not-kavach", "A JavaScript habit: `null` is refused; a missing value is `none`."],
+  ["undefined", 'const prices = {"tea": 20}', 'print(prices["cake"] == undefined)', 'print(prices["cake"] == none)', 'print(prices.len())', "not-kavach", "A JavaScript habit: `undefined` for a missing key is refused; reading a dict gives an optional, `none` when the key is missing."],
+  ["length", 'const guests = ["Asha", "Ravi"]', 'print(guests.length)', 'print(guests.len())', 'print(guests)', "no-field", "A JavaScript habit: a list has no `length` field; its size is the method `len()`."],
+  ["console-log", 'const total = 42', 'console.log(total)', 'print(total)', 'print(total + 1)', "unknown-name", "A JavaScript habit: there is no `console`; Kavach writes to standard output with `print`."],
+  ["or-symbols", 'const (weekend, holiday) = (true, false)', 'if weekend || holiday { print("closed") }', 'if weekend or holiday { print("closed") }', 'print("checked")', "not-kavach", "A JavaScript habit: `||` is refused; logic is written in words, `or`."],
+  ["plus-a-number", 'const count = 3', 'print("Items: " + count)', 'print(`Items: {count}`)', 'print(count * 2)', "type-mismatch", "A JavaScript habit: `+` joins text only with text, so a number isn't turned into text; fill it into a template."],
+  ["empty-text-as-condition", 'const coupon = ""', 'if (coupon) { print(coupon) }', 'if not coupon.is_empty() { print(coupon) }', 'print("done")', "type-mismatch", "A JavaScript habit: text as a condition is refused, as Kavach has no truthiness; ask `is_empty()`."],
+  ["slice-method", 'const rows = [10, 20, 30, 40]', 'print(rows.slice(1, 3))', 'print(rows[1:3])', 'print(rows.len())', "not-kavach", "A JavaScript habit: `slice(1, 3)` is gone; a slice is written in brackets, `rows[1:3]`, and `kavach fix` writes it."],
+  ["reverse-method", 'const steps = [1, 2, 3]', 'print(steps.reverse())', 'print(steps[::-1])', 'print(steps)', "not-kavach", "A JavaScript habit: `reverse()` is gone; a reversed copy is the slice `steps[::-1]`."],
+  ["semicolon", 'const price = 20', 'const total = price * 2;', 'const total = price * 2', 'print(total)', "not-kavach", "A JavaScript habit: a `;` at the end of a statement is refused; a statement ends at the end of its line."],
+]

@@ -1,0 +1,16 @@
+// Item: decimal.clamp
+// Category: fails
+// About: clamp with its low bound above its high bound breaks its contract: a panic.
+// Spec: 14.2, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic
+
+fn limit(value: Decimal, low: Decimal, high: Decimal) -> Decimal {
+    value.clamp(low, high)
+}
+
+fn main() {
+    print(limit(0.5, 1.00, 0.00))
+}

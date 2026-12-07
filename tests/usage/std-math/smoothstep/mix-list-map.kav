@@ -1,0 +1,16 @@
+// Item: std.math.smoothstep
+// Category: mix
+// About: smoothstep inside the lambda of map, over a list of Float32 distances.
+// Spec: 14.5, 3.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, lambda, float
+// expect output: [0.0, 0.15625, 0.5, 0.84375, 1.0]
+
+use std.math
+
+fn main() {
+    const distances: [Float32] = [0.0, 2.5, 5.0, 7.5, 10.0]
+    print(distances.map(d => math.smoothstep(0.0, 10.0, d)))
+}

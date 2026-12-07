@@ -1,0 +1,25 @@
+schema = 1
+item = "std.json.of"
+category = "edges"
+about = "json.of of {name} gives {shown}."
+spec = "2.12"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.json
+
+fn main() {
+    print(json.of({value}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "value", "shown"]
+rows = [
+  ['empty-text',        '""',                       '""'],
+  ['unicode-text',      '"नमस्ते"',                 '"नमस्ते"'],
+  ['a-quote-in-text',   '`say "hi"`',               '"say \"hi\""'],
+  ['a-line-break',      '`a\nb`',                   '"a\nb"'],
+  ['the-largest-int',   '9223372036854775807',      '9223372036854775807'],
+  ['the-smallest-int',  '-9223372036854775808',     '-9223372036854775808'],
+  ['zero',              '0',                        '0'],
+]

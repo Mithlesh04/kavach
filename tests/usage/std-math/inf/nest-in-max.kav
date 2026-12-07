@@ -1,0 +1,15 @@
+// Item: std.math.inf
+// Category: nest
+// About: Minus infinity inside math.max loses to any number.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.max
+// expect output: 3.0
+
+use std.math
+
+fn main() {
+    print(math.max(-math.inf, 3.0))
+}

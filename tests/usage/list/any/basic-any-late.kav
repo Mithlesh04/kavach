@@ -1,0 +1,13 @@
+// Item: list.any
+// Category: basic
+// About: any is true when the test is true for at least one item.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    const delays = [0, 20, 5]
+    print(delays.any(d => d > 15))
+}

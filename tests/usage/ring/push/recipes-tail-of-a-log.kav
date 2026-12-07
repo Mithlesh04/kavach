@@ -1,0 +1,21 @@
+// Item: ring.push
+// Category: recipes
+// About: The last n lines of a log, as `tail` gives them.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ring.capacity, ring.to_list, for
+// expect output: ["warn: disk", "ready"]
+
+fn tail(lines: [String], n: Int) -> [String] {
+    let kept: Ring<String> = Ring.capacity(n)
+    for line in lines {
+        kept.push(line)
+    }
+    kept.to_list()
+}
+
+fn main() {
+    print(tail(["boot", "load", "warn: disk", "ready"], 2))
+}

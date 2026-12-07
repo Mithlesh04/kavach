@@ -1,0 +1,22 @@
+// Item: sender.try_put
+// Category: nest
+// About: try_put inside filter keeps the members whose inbox had room and drops the one that was full.
+// Spec: 9.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, receiver.take
+// expect output: 1
+// expect output: Item(value: 1)
+// expect output: Item(value: 0)
+
+fn main() {
+    const (ann, ann_inbox) = Channel<Int>(capacity: 1)
+    const (bob, bob_inbox) = Channel<Int>(capacity: 1)
+    bob.put(0)
+    let members = [ann, bob]
+    members = members.filter(m => m.try_put(1))
+    print(members.len())
+    print(ann_inbox.take())
+    print(bob_inbox.take())
+}

@@ -1,0 +1,26 @@
+schema = 1
+item = "unknown.is"
+category = "types"
+about = "An Unknown made from {value} is checked against {check}: {result}."
+spec = "2.23"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const u: Unknown = {value}
+    print(u is {check})
+}
+'''
+expect_output = ["{result}"]
+columns = ["name", "value", "check", "result"]
+rows = [
+  ["an-int-literal",         "7",            "Int",           "true"],
+  ["a-float-is-not-float32", "2.5",          "Float32",       "false"],
+  ["a-char",                 "'a'",          "Char",          "true"],
+  ["text-is-not-a-char",     "\"a\"",        "Char",          "false"],
+  ["a-bool-is-not-an-int",   "true",         "Int",           "false"],
+  ["a-tuple",                "(1, \"a\")",   "(Int, String)", "true"],
+  ["a-dict",                 "{\"a\": 1}",   "{String: Int}", "true"],
+  ["a-nested-list",          "[[1], [2]]",   "[[Int]]",       "true"],
+  ["a-list-of-other-items",  "[\"a\"]",      "[Char]",        "false"],
+]

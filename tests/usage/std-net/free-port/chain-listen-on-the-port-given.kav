@@ -1,0 +1,19 @@
+// Item: std.net.free_port
+// Category: chain
+// About: A program listens on the port net.free_port gave, and the listener's address names that port.
+// Spec: 14.25, 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.Listener.address
+// Needs: net
+// expect output: true
+
+use std.net
+
+fn main() ! Error {
+    const port = try net.free_port()
+    const listener = try net.listen(`127.0.0.1:{port}`)
+    print(listener.address().ends_with(`:{port}`))
+    listener.close()
+}

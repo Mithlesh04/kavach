@@ -1,0 +1,26 @@
+// Item: return
+// Category: misuse
+// About: A return's value must have the function's result type, so text from a function that gives an Int is refused.
+// Spec: 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn discount(percent: Int) -> Int {
+//         if percent > 50 {
+//             return 50
+//         }
+//         percent
+//     }
+// expect compile error
+
+fn discount(percent: Int) -> Int {
+    if percent > 50 {
+        return "too much"           // error: type-mismatch
+    }
+    percent
+}
+
+fn main() {
+    print(discount(70))
+}

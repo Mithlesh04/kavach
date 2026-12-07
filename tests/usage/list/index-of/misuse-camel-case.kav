@@ -1,0 +1,16 @@
+// Item: list.index_of
+// Category: misuse
+// About: JavaScript's `indexOf` is refused with a message naming Kavach's `index_of`.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const days = ["mon", "tue"]
+//     print(days.index_of("tue") ?? -1)
+// expect compile error
+
+fn main() {
+    const days = ["mon", "tue"]
+    print(days.indexOf("tue") ?? -1)        // error: not-kavach
+}

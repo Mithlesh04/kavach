@@ -1,0 +1,19 @@
+// Item: std.math.log2
+// Category: inputs
+// About: log2 takes the result of a call: how many halvings bring 1024 items to 1.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn items(count: Int) -> Float {
+    Float(count)
+}
+
+fn main() {
+    print(math.log2(items(1024)).near(10.0))
+}

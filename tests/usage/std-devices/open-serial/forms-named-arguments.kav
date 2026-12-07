@@ -1,0 +1,19 @@
+// Item: std.devices.open_serial
+// Category: forms
+// About: The path and the baud rate can be passed by name; a baud of 0 still fails before any port is opened.
+// Spec: 14.18, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch
+// expect output: Failed(path: "usage-no-such-port", reason: "0 isn't a baud rate")
+
+use std.devices
+
+fn main() uses Serial, Console {
+    const port = devices.open_serial(path: "usage-no-such-port", baud: 0) catch e => {
+        print(e)
+        return
+    }
+    port.close()
+}

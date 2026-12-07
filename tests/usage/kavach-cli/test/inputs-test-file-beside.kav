@@ -1,0 +1,28 @@
+// Item: kavach-cli.test
+// Category: inputs
+// About: kavach test runs the test blocks in orders.test.kav, beside the module they test.
+// Spec: 11.8, 11.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert
+// Command: kavach test
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/orders.kav
+//     pub fn count_paid(paid: [Bool]) -> Int {
+//         paid.filter(p => p).len()
+//     }
+// File: src/orders.test.kav
+//     test "count_paid counts only paid orders" {
+//         assert count_paid([true, false, true]) == 2
+//     }
+// expect test pass
+
+use orders
+
+fn main() {
+    print(orders.count_paid([true, false]))
+}

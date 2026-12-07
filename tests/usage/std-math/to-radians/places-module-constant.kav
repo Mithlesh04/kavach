@@ -1,0 +1,21 @@
+// Item: std.math.to_radians
+// Category: places
+// About: to_radians in a module constant, which a function reads.
+// Spec: 14.5, 1.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, std.math.sin, float.near
+// expect output: true
+
+use std.math
+
+const right_angle = math.to_radians(90.0)
+
+fn lift(length: Float) -> Float {
+    length * math.sin(right_angle)
+}
+
+fn main() {
+    print(lift(3.0).near(3.0))
+}

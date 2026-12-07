@@ -1,0 +1,23 @@
+// Item: std.json.describe
+// Category: misuse
+// About: Given a function value, describe gives an FnSchema?, so its fields are read after if let.
+// Spec: 2.12, 2.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     if let d = json.describe(handler) {
+//         return d.doc
+//     }
+//     "no description"
+// expect compile error
+
+use std.json
+
+fn doc_of(handler: fn() -> Int) -> String {
+    json.describe(handler).doc     // error: type-mismatch
+}
+
+fn main() {
+    print(doc_of(() => 1))
+}

@@ -1,0 +1,25 @@
+// Item: unknown.is
+// Category: recipes
+// About: Log fields of any type are written on one line, with text quoted and other values as they print.
+// Spec: 2.23, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, list.join
+// expect output: user="asha" attempts=3 locked=true
+
+fn field_text(value: Unknown) -> String {
+    if value is String {
+        return `"{value}"`
+    }
+    `{value}`
+}
+
+fn main() {
+    const fields: {String: Unknown} = {"user": "asha", "attempts": 3, "locked": true}
+    let parts: [String] = []
+    for (name, value) in fields {
+        parts.push(`{name}={field_text(value)}`)
+    }
+    print(parts.join(" "))
+}

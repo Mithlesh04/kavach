@@ -1,0 +1,15 @@
+// Item: text-builder.push
+// Category: basic
+// About: push adds text at the end of a builder.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: text-builder.to_string
+// expect output: tea time
+
+fn main() {
+    let line = TextBuilder("tea")
+    line.push(" time")
+    print(line.to_string())
+}

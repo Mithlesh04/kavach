@@ -1,0 +1,16 @@
+// Item: int.count_ones
+// Category: recipes
+// About: Count how many bits of a received byte differ from the byte that was sent.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+
+fn flipped_bits(sent: UInt8, received: UInt8) -> Int {
+    (sent ^ received).count_ones()
+}
+
+fn main() {
+    print(flipped_bits(0b1011_0110, 0b1001_0011))
+}

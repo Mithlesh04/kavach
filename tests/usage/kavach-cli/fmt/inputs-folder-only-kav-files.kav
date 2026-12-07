@@ -1,0 +1,20 @@
+// Item: kavach-cli.fmt
+// Category: inputs
+// About: kavach fmt --check with a folder looks only at its .kav files: a text file laid out any way doesn't count.
+// Spec: 10.5, 12.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach fmt --check src
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/notes.txt
+//     open at nine
+//             close at six
+// expect exit: 0
+
+fn main() {
+    print("shop is open")
+}

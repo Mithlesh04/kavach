@@ -1,0 +1,25 @@
+schema = 1
+item = "int.neg"
+category = "types"
+about = "neg takes and gives a signed {type}: {value}.neg() is {shown}."
+spec = "2.16, 1.8, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn flip(value: {type}) -> {type} {
+    value.neg()
+}
+
+fn main() {
+    print(flip({value}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["type", "value", "shown"]
+rows = [
+  ["Int8",           "12",      "-12"],
+  ["Int16",          "-700",    "700"],
+  ["Int32",          "120000",  "-120000"],
+  ["Int",            "42",      "-42"],
+  ["Int<bits: 12>",  "-2000",   "2000"],
+]

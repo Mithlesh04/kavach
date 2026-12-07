@@ -1,0 +1,15 @@
+// Item: list.find
+// Category: nest
+// About: find inside map's lambda looks up each id among pairs, with a default when it is missing.
+// Spec: 14.2, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, tuple
+// expect output: ["Ravi", "unknown", "Asha"]
+
+fn main() {
+    const customers = [(1, "Asha"), (2, "Ravi")]
+    const order_ids = [2, 3, 1]
+    print(order_ids.map(id => (customers.find(c => c.0 == id) ?? (0, "unknown")).1))
+}

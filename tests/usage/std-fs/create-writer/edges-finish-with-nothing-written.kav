@@ -1,0 +1,23 @@
+// Item: std.fs.create_writer
+// Category: edges
+// About: A writer finished with nothing written leaves an empty file and counts 0 bytes.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.FileWriter.finish, std.fs.read_text
+// Needs: files
+// expect output: 0
+// expect output: []
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-create-writer-empty"
+    try fs.create_dir(dir)
+    const w = try fs.create_writer(`{dir}/empty.log`)
+    print(try w.finish())
+    const text = try fs.read_text(`{dir}/empty.log`)
+    print(`[{text}]`)
+    try fs.remove_all(dir)
+}

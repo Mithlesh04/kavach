@@ -1,0 +1,23 @@
+// Item: operator.is
+// Category: recipes
+// About: A row of mixed cells is split with `is`: numbers are added up and the else branch keeps the text.
+// Spec: 2.15, 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, let, list.push, list.join
+// expect output: Asha Pune 65
+
+fn main() {
+    const row: [String | Int] = ["Asha", 40, "Pune", 25]
+    let total = 0
+    let labels: [String] = []
+    for cell in row {
+        if cell is Int {
+            total += cell
+        } else {
+            labels.push(cell)
+        }
+    }
+    print(labels.join(" "), total)
+}

@@ -1,0 +1,17 @@
+// Item: std.devices.open_serial
+// Category: stages
+// About: main has every capability, but a test block has none it isn't given: opening a port in a test without uses Serial is refused by kavach check, and no port is touched.
+// Spec: 11.8, 14.18, 8.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// Stages: check
+// expect compile error
+
+use std.devices
+
+test "a board answers ping" {
+    const board = try devices.open_serial("/dev/ttyUSB0", 115_200)    // error: capability
+    board.close()
+}

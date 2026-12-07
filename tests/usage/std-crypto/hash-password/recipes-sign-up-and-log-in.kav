@@ -1,0 +1,29 @@
+// Item: std.crypto.hash_password
+// Category: recipes
+// About: Sign-up stores only the password's hash; log-in checks the typed password against it.
+// Spec: 14.19, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.check_password, dict
+// expect output: asha: welcome
+// expect output: asha: wrong password
+// expect output: ben: no such user
+
+use std.crypto
+
+fn log_in(users: {String: String}, name: String, typed: String) -> String {
+    if let stored = users.get(name) {
+        if crypto.check_password(typed, stored) { "welcome" } else { "wrong password" }
+    } else {
+        "no such user"
+    }
+}
+
+fn main() {
+    let users: {String: String} = {}
+    users["asha"] = crypto.hash_password("correct horse")
+    print(`asha: {log_in(users, "asha", "correct horse")}`)
+    print(`asha: {log_in(users, "asha", "correct horses")}`)
+    print(`ben: {log_in(users, "ben", "correct horse")}`)
+}

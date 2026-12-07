@@ -1,0 +1,15 @@
+// Item: text-builder.replace
+// Category: basic
+// About: replace puts text in place of the characters from start up to end.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: text-builder.to_string
+// expect output: chai time
+
+fn main() {
+    let b = TextBuilder("tea time")
+    b.replace(0, 3, "chai")
+    print(b.to_string())
+}

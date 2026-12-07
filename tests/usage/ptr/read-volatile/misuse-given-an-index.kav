@@ -1,0 +1,27 @@
+// Item: ptr.read_volatile
+// Category: misuse
+// About: read_volatile reads the one value the pointer points at and takes no index, so one is refused.
+// Spec: 6.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "device"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// Fix:
+//     const second: Ptr<UInt32> = Ptr.at(registers.address() + 4)
+//     print(second.read_volatile())
+// expect compile error
+
+fn main() {
+    unsafe {
+        const registers: Ptr<UInt32> = alloc(2)
+        print(registers.read_volatile(1))       // error: arguments
+        free(registers)
+    }
+}

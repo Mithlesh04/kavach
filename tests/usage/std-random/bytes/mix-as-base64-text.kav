@@ -1,0 +1,16 @@
+// Item: std.random.bytes
+// Category: mix
+// About: Sixteen random bytes written as URL-safe base64 without padding take 22 characters.
+// Spec: 14.15, 14.20
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.base64.encode
+// expect output: 22
+
+use std.base64
+use std.random
+
+fn main() {
+    print(base64.encode(random.bytes(16), url: true, pad: false).len())
+}

@@ -1,0 +1,20 @@
+// Item: std.crypto.ed25519_public
+// Category: recipes
+// About: A public key is shared as base64 text; the receiver decodes it and checks a signature with it.
+// Spec: 14.19, 14.20
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_secret, std.crypto.ed25519_sign, std.crypto.ed25519_verify, std.base64.encode, std.base64.decode
+// expect output: true
+
+use std.base64
+use std.crypto
+
+fn main() ! Error {
+    const key = crypto.ed25519_secret()
+    const shared = base64.encode(try crypto.ed25519_public(key))
+    const signature = try crypto.ed25519_sign(key, "hello".bytes())
+    const received = try base64.decode(shared)
+    print(crypto.ed25519_verify(received, "hello".bytes(), signature))
+}

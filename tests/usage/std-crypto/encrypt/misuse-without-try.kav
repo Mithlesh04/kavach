@@ -1,0 +1,21 @@
+// Item: std.crypto.encrypt
+// Category: misuse
+// About: encrypt fails with BadKey for a key of the wrong size, so its error must be handled.
+// Spec: 14.19, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.aes_key
+// Fix:
+//     fn main() ! CryptoError {
+//         const sealed = try crypto.encrypt(crypto.aes_key(), "card 4242".bytes())
+//         print(sealed.len() > 0)
+//     }
+// expect compile error
+
+use std.crypto
+
+fn main() {
+    const sealed = crypto.encrypt(crypto.aes_key(), "card 4242".bytes())     // error: can-fail
+    print(sealed.len() > 0)
+}

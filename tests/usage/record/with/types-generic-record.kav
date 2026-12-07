@@ -1,0 +1,19 @@
+// Item: with
+// Category: types
+// About: with on a generic record gives a copy of the same type, so its fields keep their types.
+// Spec: 2.4, 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3 apples
+
+type Pair<A, B> {
+    left: A
+    right: B
+}
+
+fn main() {
+    const stock = Pair(left: 1, right: "apples")
+    const more = stock with { left: stock.left + 1 }
+    print(more.left + 1, more.right)
+}

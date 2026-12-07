@@ -1,0 +1,23 @@
+// Item: on
+// Category: mix
+// About: continue and break in an on cores loop work as on one core: rounds after the break change nothing.
+// Spec: 4.9, 4.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: break, continue, if
+// expect output: [1, 0, 1, 0, 0, 0]
+
+fn main() {
+    let marks: [Int] = [0, 0, 0, 0, 0, 0]
+    on cores for i in 0..6 {
+        if i % 2 != 0 {
+            continue
+        }
+        if i == 4 {
+            break
+        }
+        marks[i] = 1
+    }
+    print(marks)
+}

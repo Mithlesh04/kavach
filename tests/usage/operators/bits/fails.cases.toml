@@ -1,0 +1,25 @@
+schema = 1
+item = "operator.bits"
+category = "fails"
+about = "`{value} {op} {by}` worked out while running panics: {why}."
+spec = "1.8, 5.6"
+since = "1.0.0"
+source = "ai"
+template = """
+fn shift(value: Int, by: Int) -> Int {
+    value {op} by
+}
+
+fn main() {
+    print(shift({value}, {by}))
+}
+"""
+expect_panic = ""
+columns = ["case", "value", "op", "by", "why"]
+rows = [
+  ["left-by-negative",   "1", "<<", "-1", "a shift can't be negative"],
+  ["left-by-width",      "1", "<<", "64", "a shift must be less than the type's 64 bits"],
+  ["right-by-negative",  "8", ">>", "-1", "a shift can't be negative"],
+  ["right-by-width",     "8", ">>", "64", "a shift must be less than the type's 64 bits"],
+  ["left-past-largest",  "1", "<<", "63", "the result doesn't fit in an Int"],
+]

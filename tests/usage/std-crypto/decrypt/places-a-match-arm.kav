@@ -1,0 +1,27 @@
+// Item: std.crypto.decrypt
+// Category: places
+// About: crypto.decrypt is called in one arm of a match over how a value was stored.
+// Spec: 14.19, 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, match, std.crypto.aes_key, std.crypto.encrypt
+// expect output: plain text
+// expect output: sealed text
+
+use std.crypto
+
+type Stored = Plain(text: String) | Sealed(data: Bytes)
+
+fn read(key: Bytes, value: Stored) -> String ! CryptoError {
+    match value {
+        Stored.Plain(text) => text,
+        Stored.Sealed(data) => (try crypto.decrypt(key, data)).text() ?? "",
+    }
+}
+
+fn main() ! CryptoError {
+    const key = crypto.aes_key()
+    print(try read(key, Stored.Plain(text: "plain text")))
+    print(try read(key, Stored.Sealed(data: try crypto.encrypt(key, "sealed text".bytes()))))
+}

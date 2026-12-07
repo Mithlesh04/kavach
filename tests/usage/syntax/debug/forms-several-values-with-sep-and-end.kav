@@ -1,0 +1,14 @@
+// Item: debug
+// Category: forms
+// About: debug takes several values with sep: and end: as print does, and still writes nothing to standard output.
+// Spec: 1.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3 items
+
+fn main() {
+    const items = ["pen", "ink", "pad"]
+    debug("cart", items.len(), sep: " = ", end: "")
+    print(`{items.len()} items`)
+}

@@ -1,0 +1,21 @@
+// Item: require
+// Category: places
+// About: A generic function's require holds for each type it is called with.
+// Spec: 7.1, 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics
+// expect output: 2
+// expect output: b
+
+fn middle<T>(items: [T]) -> T
+    require items.len() > 0
+{
+    items[items.len() / 2]
+}
+
+fn main() {
+    print(middle([1, 2, 3]))
+    print(middle(["a", "b"]))
+}

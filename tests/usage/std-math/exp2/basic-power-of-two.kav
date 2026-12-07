@@ -1,0 +1,15 @@
+// Item: std.math.exp2
+// Category: basic
+// About: 2 to the power 10.0 is 1024.0.
+// Spec: 14.5, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1024.0
+
+use std.math
+
+fn main() {
+    const octaves = 10.0
+    print(math.exp2(octaves))
+}

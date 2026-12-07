@@ -1,0 +1,19 @@
+// Item: std.http.new_client
+// Category: misuse
+// About: A client's get takes a URL as text, not a port number.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.Client.get
+// Fix:
+//     const page = try web.get("http://127.0.0.1:8080/")
+// expect compile error
+
+use std.http
+
+fn main() ! Error {
+    const web = http.new_client()
+    const page = try web.get(8080)        // error: type-mismatch
+    print(page.status)
+}

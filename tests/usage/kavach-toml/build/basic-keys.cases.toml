@@ -1,0 +1,24 @@
+schema = 1
+item = "kavach-toml.build"
+category = "basic"
+about = "[build] {key} = {value} is a valid setting, and the program prints as it would without it."
+spec = "10.5, 10.11, 10.17"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"notes\"\nversion = \"1.2.0\"\n\n[build]\n{key} = {value}\n" }
+template = """
+fn main() {
+    print("notes ready")
+}
+"""
+expect_output = ["notes ready"]
+columns = ["key", "value"]
+rows = [
+  ["version_flag", "true" ],
+  ["console",      "true" ],
+  ["display_name", "\"Notes\"" ],
+  ["company",      "\"Example Ltd\"" ],
+  ["copyright",    "\"Copyright 2026 Example Ltd\"" ],
+  ["categories",   "[\"Office\", \"Utility\"]" ],
+  ["identifier",   "\"com.example.notes\"" ],
+]

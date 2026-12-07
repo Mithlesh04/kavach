@@ -1,0 +1,18 @@
+// Item: if
+// Category: stages
+// About: Once an if tests a let, the let is no longer a known value, so a division by it in the branch is not refused while compiling, and the run takes the else.
+// Spec: 4.1, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: let, operator.arithmetic
+// expect output: no guests yet
+
+fn main() {
+    let guests = 0
+    if guests > 0 {
+        print(`{600 / guests} rupees each`)
+    } else {
+        print("no guests yet")
+    }
+}

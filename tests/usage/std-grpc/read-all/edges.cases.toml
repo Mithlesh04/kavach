@@ -1,0 +1,29 @@
+schema = 1
+item = "std.grpc.read_all"
+category = "edges"
+about = "grpc.read_all of a call with {how} gives {count} items."
+spec = "14.14"
+since = "1.0.0"
+source = "ai"
+uses = "std.grpc.encode"
+template = """
+use std.grpc
+
+type Item {
+    qty: Int
+}
+
+fn main() ! GrpcError {
+    const all: [Bytes] = {messages}
+    const call = GrpcCall(method: "/shop.Cart/AddUp", message: Bytes([]), messages: all)
+    print((try grpc.read_all<Item>(call)).len())
+}
+"""
+expect_output = ["{count}"]
+columns = ["how", "messages", "count"]
+rows = [
+  ["no-messages",        "[]",                                   "0"],
+  ["one-message",        "[grpc.encode(Item(qty: 1))]",          "1"],
+  ["an-empty-message",   "[Bytes([])]",                          "1"],
+  ["a-hundred-messages", "(1..=100).map(n => grpc.encode(Item(qty: n)))", "100"],
+]

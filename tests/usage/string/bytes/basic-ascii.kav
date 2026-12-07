@@ -1,0 +1,12 @@
+// Item: string.bytes
+// Category: basic
+// About: bytes gives the text as UTF-8 Bytes, printed in hexadecimal.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Bytes(4f4b)
+
+fn main() {
+    print("OK".bytes())
+}

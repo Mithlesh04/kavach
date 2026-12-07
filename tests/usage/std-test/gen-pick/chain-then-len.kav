@@ -1,0 +1,23 @@
+// Item: std.test.Gen.pick
+// Category: chain
+// About: len on the text gen.pick gives is the length of one of the items.
+// Spec: 14.7, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Sample, ensure, string.len
+// expect test pass
+
+type Drink: Sample {
+    letters: Int
+
+    fn sample(gen: Gen) -> Drink {
+        Drink(letters: gen.pick(["tea", "coffee"]).len())
+    }
+}
+
+fn letters(d: Drink) -> Int
+    ensure result == 3 or result == 6
+{
+    d.letters
+}

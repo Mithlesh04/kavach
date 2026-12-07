@@ -1,0 +1,37 @@
+// Item: std.fs.read_bytes
+// Category: recipes
+// About: An upload's kind is told from its first bytes, not from its name.
+// Spec: 14.3, 2.13, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_bytes, bytes.slice
+// Needs: files
+// expect output: photo.jpg: jpeg
+// expect output: logo.jpg: png
+// expect output: notes.jpg: unknown
+
+use std.fs
+
+fn kind(data: Bytes) -> String {
+    if data[0:4] == Bytes([137, 80, 78, 71]) {
+        return "png"
+    }
+    if data[0:3] == Bytes([255, 216, 255]) {
+        return "jpeg"
+    }
+    "unknown"
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-read-bytes-recipes"
+    try fs.create_dir(dir)
+    try fs.write_bytes(`{dir}/photo.jpg`, Bytes([255, 216, 255, 224]))
+    try fs.write_bytes(`{dir}/logo.jpg`, Bytes([137, 80, 78, 71, 13, 10]))
+    try fs.write_bytes(`{dir}/notes.jpg`, "hi".bytes())
+    for name in ["photo.jpg", "logo.jpg", "notes.jpg"] {
+        const data = try fs.read_bytes(`{dir}/{name}`)
+        print(`{name}: {kind(data)}`)
+    }
+    try fs.remove_all(dir)
+}

@@ -1,0 +1,13 @@
+// Item: float.from_bits
+// Category: nest
+// About: The Float read from bits is used inside a product.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2.0
+
+fn main() {
+    const raw: UInt64 = 4602678819172646912
+    print(Float.from_bits(raw) * 4.0)
+}

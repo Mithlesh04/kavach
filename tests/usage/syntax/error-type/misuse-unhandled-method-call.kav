@@ -1,0 +1,30 @@
+// Item: error-type
+// Category: misuse
+// About: A method that can fail must be handled with try, catch or match, like any call that can fail.
+// Spec: 5, 5.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail
+// Fix:
+//     const left = pens.take(9) catch _ => pens
+// expect compile error
+
+type StockError = NotEnough(have: Int)
+
+type Shelf {
+    count: Int
+
+    fn take(self, want: Int) -> Shelf ! StockError {
+        if want > self.count {
+            fail StockError.NotEnough(have: self.count)
+        }
+        self with { count: self.count - want }
+    }
+}
+
+fn main() {
+    const pens = Shelf(count: 5)
+    const left = pens.take(9)           // error: can-fail
+    print(left.count)
+}

@@ -1,0 +1,18 @@
+// Item: std.crypto.equal
+// Category: misuse
+// About: crypto.equal compares Bytes; tokens kept as text are turned into bytes first.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(crypto.equal(sent.bytes(), stored.bytes()))
+// expect compile error
+
+use std.crypto
+
+fn main() {
+    const sent = "reset-41"
+    const stored = "reset-41"
+    print(crypto.equal(sent, stored))     // error: type-mismatch
+}

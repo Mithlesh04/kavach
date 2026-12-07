@@ -1,0 +1,37 @@
+// Item: catch
+// Category: forms
+// About: A handler block may try a second source with its own catch, as a chain of fallbacks.
+// Spec: 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail
+// expect output: from cache
+// expect output: built in
+
+type SourceError = Offline
+
+fn from_server(up: Bool) -> String ! SourceError {
+    if not up {
+        fail SourceError.Offline
+    }
+    "from server"
+}
+
+fn from_cache(filled: Bool) -> String ! SourceError {
+    if not filled {
+        fail SourceError.Offline
+    }
+    "from cache"
+}
+
+fn settings(up: Bool, filled: Bool) -> String {
+    from_server(up) catch _ => {
+        from_cache(filled) catch "built in"
+    }
+}
+
+fn main() {
+    print(settings(false, true))
+    print(settings(false, false))
+}

@@ -1,0 +1,18 @@
+// Item: json.decimal
+// Category: mix
+// About: The Decimal read from a Json is compared exactly with a limit in an if expression.
+// Spec: 2.12, 4.1, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse, if, operator.compare
+// expect output: free shipping
+
+use std.json
+
+fn main() ! JsonError {
+    const cart = try json.parse(`\{"total": 499.00}`)
+    const limit: Decimal = 499
+    const total = cart["total"].decimal() ?? 0.0
+    print(if total >= limit { "free shipping" } else { "shipping 40" })
+}

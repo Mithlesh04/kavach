@@ -1,0 +1,21 @@
+// Item: std.net.bind
+// Category: basic
+// About: Binding a UDP socket at port 0 lets the system pick a free port, which the socket's address names.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.UdpSocket.address, std.net.UdpSocket.close
+// Needs: net
+// expect output: true
+// expect output: true
+
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    const address = sock.address()
+    print(address.starts_with("127.0.0.1:"))
+    print(not address.ends_with(":0"))
+    sock.close()
+}

@@ -1,0 +1,28 @@
+// Item: std.math.inf
+// Category: recipes
+// About: The nearest store, where infinity marks a store out of reach and stays when none is in reach.
+// Spec: 14.5, 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.min, float.is_infinite, for
+// expect output: nearest store: 2.25 km
+// expect output: no store in reach
+
+use std.math
+
+fn nearest(distances: [Float]) -> String {
+    let best = math.inf
+    for distance in distances {
+        best = math.min(best, distance)
+    }
+    if best.is_infinite() {
+        return "no store in reach"
+    }
+    `nearest store: {best} km`
+}
+
+fn main() {
+    print(nearest([math.inf, 4.5, 2.25]))
+    print(nearest([math.inf, math.inf]))
+}

@@ -1,0 +1,19 @@
+// Item: std.grpc.decode
+// Category: chain
+// About: A packed list decoded with grpc.decode is summed in one chain.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum
+// expect output: 6
+
+use std.grpc
+
+type Basket {
+    counts: [Int]
+}
+
+fn main() ! GrpcError {
+    print((try grpc.decode<Basket>(Bytes([10, 3, 1, 2, 3]))).counts.sum())
+}

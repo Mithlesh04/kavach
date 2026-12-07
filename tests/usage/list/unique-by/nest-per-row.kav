@@ -1,0 +1,14 @@
+// Item: list.unique_by
+// Category: nest
+// About: unique_by inside map's lambda keeps the first word of each length in every row.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [["a", "bb"], ["dd"]]
+
+fn main() {
+    const rows = [["a", "bb", "c"], ["dd", "ee"]]
+    print(rows.map(r => r.unique_by(w => w.len())))
+}

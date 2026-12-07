@@ -1,0 +1,13 @@
+// Item: list.min
+// Category: basic
+// About: min gives the smallest item as an optional, so `??` gives a value for an empty list.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 35
+
+fn main() {
+    const scores = [72, 35, 90]
+    print(scores.min() ?? 0)
+}

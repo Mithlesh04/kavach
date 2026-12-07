@@ -1,0 +1,17 @@
+// Item: std.net.connect_tls
+// Category: misuse
+// About: The protocols offered with connect_tls are a list of text, even when there is one.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const conn = try net.connect_tls("127.0.0.1:443", protocols: ["h2"])
+// expect compile error
+
+use std.net
+
+fn main() ! Error {
+    const conn = try net.connect_tls("127.0.0.1:443", protocols: "h2")      // error: type-mismatch
+    conn.close()
+}

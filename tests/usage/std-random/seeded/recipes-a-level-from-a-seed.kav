@@ -1,0 +1,24 @@
+// Item: std.random.seeded
+// Category: recipes
+// About: A game builds a level's rooms from the level's seed, so every player who shares the seed gets the same level.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.int, list.map
+// expect output: 5 rooms
+// expect output: true
+
+use std.random
+
+fn rooms(seed: Int) -> [Int] uses Random {
+    random.seeded(seed) {
+        (0..5).map(_ => random.int(4, 12))
+    }
+}
+
+fn main() {
+    const level = rooms(2026)
+    print(`{level.len()} rooms`)
+    print(level == rooms(2026) and level.all(size => size >= 4 and size < 12))
+}

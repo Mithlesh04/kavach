@@ -1,0 +1,19 @@
+// Item: std.time.freeze
+// Category: stages
+// About: Under kavach test an example needs no freeze: its clock is already frozen at 2026-01-01 00:00 UTC.
+// Spec: 14.4, 7.6, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Stages: test
+// Needs: clock
+// Uses: example, std.time.today
+// expect test pass
+
+use std.time
+
+pub fn days_to_new_year() -> Int
+    example days_to_new_year() == 365
+{
+    time.today().days_until(time.Date(year: 2027, month: 1, day: 1))
+}

@@ -1,0 +1,17 @@
+// Item: std.crypto.decrypt
+// Category: forms
+// About: The key and the sealed bytes may be passed by their names, key and sealed.
+// Spec: 14.19, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.aes_key, std.crypto.encrypt
+// expect output: card 4242
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.aes_key()
+    const box = try crypto.encrypt(key, "card 4242".bytes())
+    print((try crypto.decrypt(key: key, sealed: box)).text() ?? "")
+}

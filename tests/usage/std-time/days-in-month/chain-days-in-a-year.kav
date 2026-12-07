@@ -1,0 +1,15 @@
+// Item: std.time.days_in_month
+// Category: chain
+// About: The twelve month lengths of a leap year, mapped and summed, are 366.
+// Spec: 14.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.sum
+// expect output: 366
+
+use std.time
+
+fn main() {
+    print((1..=12).map(m => time.days_in_month(2024, m)).sum(d => d))
+}

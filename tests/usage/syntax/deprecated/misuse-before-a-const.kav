@@ -1,0 +1,18 @@
+// Item: deprecated
+// Category: misuse
+// About: deprecated goes only before a function, so one before a module constant is refused.
+// Spec: 12.6, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant
+// Fix:
+//     const tax_percent = 18
+// expect compile error
+
+deprecated "use gst_percent instead"        // error: wrong-place
+const tax_percent = 18
+
+fn main() {
+    print(tax_percent)
+}

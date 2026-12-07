@@ -1,0 +1,21 @@
+// Item: panic
+// Category: stages
+// About: A panic for an empty list never runs with main's list, and kavach test finds it, as it always tries an empty list.
+// Spec: 5.6, 11.2, 11.3, 11.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.is_empty
+// expect output: 38
+// expect test fail
+
+fn first_size(sizes: [Int]) -> Int {
+    if sizes.is_empty() {
+        panic("no sizes given")
+    }
+    sizes[0]
+}
+
+fn main() {
+    print(first_size([38, 40]))
+}

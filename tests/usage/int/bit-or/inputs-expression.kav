@@ -1,0 +1,14 @@
+// Item: int.bit_or
+// Category: inputs
+// About: bit_or takes a shifted value as its argument.
+// Spec: 2.16, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 51207
+
+fn main() {
+    const high = 200
+    const low = 7
+    print(low.bit_or(high << 8))
+}

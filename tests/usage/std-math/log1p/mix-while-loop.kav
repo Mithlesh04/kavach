@@ -1,0 +1,23 @@
+// Item: std.math.log1p
+// Category: mix
+// About: log1p in a while loop's test counts the whole years until money doubles at 3 percent.
+// Spec: 14.5, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, std.math.ln
+// expect output: 24
+
+use std.math
+
+fn years_to_double(rate: Float) -> Int {
+    let years = 0
+    while Float(years) * math.log1p(rate) < math.ln(2.0) {
+        years += 1
+    }
+    years
+}
+
+fn main() {
+    print(years_to_double(0.03))
+}

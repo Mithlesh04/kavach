@@ -1,0 +1,13 @@
+// Item: list.var
+// Category: basic
+// About: var gives the sample variance: squared differences from the mean, divided by the count minus 1.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2.0
+
+fn main() {
+    const readings = [1, 3]
+    print(readings.var(r => r) ?? 0.0)
+}

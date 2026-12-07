@@ -1,0 +1,27 @@
+schema = 1
+item = "int.is_odd"
+category = "edges"
+about = "{value}.is_odd() on {type} is {shown}."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn check(value: {type}) -> Bool {
+    value.is_odd()
+}
+
+fn main() {
+    print(check({value}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "shown"]
+rows = [
+  ["Int-smallest",     "Int",      "-9223372036854775808",  "false"],
+  ["Int-largest",      "Int",      "9223372036854775807",   "true"],
+  ["Int8-largest",     "Int8",     "127",                   "true"],
+  ["Int16-minus-one",  "Int16",    "-1",                    "true"],
+  ["UInt8-zero",       "UInt8",    "0",                     "false"],
+  ["UInt32-largest",   "UInt32",   "4294967295",            "true"],
+  ["Int-minus-three",  "Int",      "-3",                    "true"],
+]

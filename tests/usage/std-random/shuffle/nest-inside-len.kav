@@ -1,0 +1,15 @@
+// Item: std.random.shuffle
+// Category: nest
+// About: The shuffled copy is used inside a call, keeping its length.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 5 teams
+
+use std.random
+
+fn main() {
+    const teams = ["red", "blue", "green", "gold", "grey"]
+    print(`{random.shuffle(teams).len()} teams`)
+}

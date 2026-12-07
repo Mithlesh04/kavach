@@ -1,0 +1,19 @@
+// Item: timeout
+// Category: mix
+// About: A take with a time limit on an empty channel falls back to Taken.Closed, and match tells the cases apart.
+// Spec: 9.6, 9.4, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: receiver.take, match, catch, sender.close
+// expect output: nothing came in time
+
+fn main() {
+    const (send, receive) = Channel<String>(capacity: 1)
+    const got = receive.take().timeout(20.ms) catch _ => Taken.Closed
+    match got {
+        Taken.Item(order) => print(`got {order}`),
+        Taken.Closed => print("nothing came in time"),
+    }
+    send.close()
+}

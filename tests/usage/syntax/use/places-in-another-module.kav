@@ -1,0 +1,30 @@
+// Item: use
+// Category: places
+// About: A module in a folder uses a module at the top of src, and the entry file uses only the folder module.
+// Spec: 10.2, 10.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/cart.kav
+//     pub fn total(prices: [Int]) -> Int {
+//         prices.sum(p => p)
+//     }
+// File: src/shop/report.kav
+//     use cart
+//
+//     pub fn summary(prices: [Int]) -> String {
+//         `{prices.len()} items, {cart.total(prices)} in all`
+//     }
+// expect output: 3 items, 12 in all
+
+use shop.report
+
+fn main() {
+    print(report.summary([2, 4, 6]))
+}

@@ -1,0 +1,20 @@
+schema = 1
+item = "kavach-toml.test"
+category = "mix"
+about = "[test] {key} = {value} is valid, and kavach run prints as without it."
+spec = "11.9, 10.11"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[test]\n{key} = {value}\n" }
+template = """
+fn main() {
+    print("ran")
+}
+"""
+expect_output = ["ran"]
+columns = ["key", "value"]
+rows = [
+  ["cases",       "1" ],
+  ["deep_cases",  "10_000" ],
+  ["time_budget", "\"1s\"" ],
+]

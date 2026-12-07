@@ -1,0 +1,19 @@
+// Item: std.regex.Regex.find_all
+// Category: inputs
+// About: find_all reads text given to a function.
+// Spec: 14.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["#kavach", "#rust"]
+
+use std.regex
+
+fn tags(post: String) -> [String] ! RegexError {
+    const tag = try regex.new("#\w+")
+    tag.find_all(post)
+}
+
+fn main() ! Error {
+    print(try tags("learning #kavach after #rust"))
+}

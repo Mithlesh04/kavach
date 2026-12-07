@@ -1,0 +1,13 @@
+// Item: list.all
+// Category: basic
+// About: all is true when the test is true for every item.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: false
+
+fn main() {
+    const paid = [true, true, false]
+    print(paid.all(p => p))
+}

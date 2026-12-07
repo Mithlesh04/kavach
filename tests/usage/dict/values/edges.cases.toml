@@ -1,0 +1,23 @@
+schema = 1
+item = "dict.values"
+category = "edges"
+about = "values of {what} is {shown}."
+spec = "2.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const table: {type} = {code}
+    print(table.values())
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "shown"]
+rows = [
+  ["empty",          "an empty dict",          "Dict<String, Int>",   '{:}',                    '[]'],
+  ["one",            "a dict of one key",      "Dict<String, Int>",   '{"tea": 4}',             '[4]'],
+  ["equal-values",   "two keys with one value", "Dict<String, Int>",  '{"tea": 1, "milk": 1}',  '[1, 1]'],
+  ["none-values",    "optional values",        "Dict<String, Int?>",  '{"tea": none, "milk": 2}', '[none, 2]'],
+  ["list-values",    "list values",            "Dict<String, [Int]>", '{"a": [1], "b": []}',    '[[1], []]'],
+  ["unicode-values", "Unicode text values",    "Dict<String, String>", '{"hi": "नमस्ते"}',      '["नमस्ते"]'],
+]

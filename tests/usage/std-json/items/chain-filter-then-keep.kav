@@ -1,0 +1,22 @@
+// Item: std.json.items
+// Category: chain
+// About: The items are filtered and mapped as they are read, and the ones left are kept in a list.
+// Spec: 2.12, 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.12)
+// Uses: stream.filter, stream.map, stream.to_list, string.bytes
+// expect output: ["pen", "cup"]
+
+use std.json
+
+type Item {
+    name: String
+    stock: Int
+}
+
+fn main() ! JsonError {
+    const chunks = [`[\{"name": "pen", "stock": 3}, \{"name": "ink", "stock": 0}, \{"name": "cup", "stock": 1}]`.bytes()]
+    print(try json.items<Item>(chunks).filter(i => i.stock > 0).map(i => i.name).to_list())
+}

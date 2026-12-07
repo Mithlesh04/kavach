@@ -1,0 +1,18 @@
+// Item: distinct.value
+// Category: misuse
+// About: .value of a const can't be changed.
+// Spec: 2.21, 1.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     let score = Score(7)
+// expect compile error
+
+type Score = distinct Int
+
+fn main() {
+    const score = Score(7)
+    score.value += 3            // error: cannot-change
+    print(score)
+}

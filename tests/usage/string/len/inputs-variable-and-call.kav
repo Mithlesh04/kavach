@@ -1,0 +1,19 @@
+// Item: string.len
+// Category: inputs
+// About: len works on text from a variable and on the text a function gives back.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4
+// expect output: 13
+
+fn greeting(name: String) -> String {
+    `Namaste, {name}`
+}
+
+fn main() {
+    const name = "Asha"
+    print(name.len())
+    print(greeting(name).len())
+}

@@ -1,0 +1,13 @@
+// Item: int.bit_not
+// Category: chain
+// About: bit_not twice gives the value back.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 42
+
+fn main() {
+    const answer = 42
+    print(answer.bit_not().bit_not())
+}

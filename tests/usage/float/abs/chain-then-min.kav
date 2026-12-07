@@ -1,0 +1,14 @@
+// Item: float.abs
+// Category: chain
+// About: The absolute value feeds min, which caps it at 5.0.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.min
+// expect output: 5.0
+
+fn main() {
+    const swing = -7.5
+    print(swing.abs().min(5.0))
+}

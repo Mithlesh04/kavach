@@ -1,0 +1,22 @@
+// Item: std.regex.Regex.captures
+// Category: inputs
+// About: captures reads a line given to a function and picks one group.
+// Spec: 14.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 8080
+// expect output: none
+
+use std.regex
+
+fn port_of(line: String, rule: Regex) -> String? {
+    const groups = rule.captures(line) ?? []
+    groups.get(1)
+}
+
+fn main() ! Error {
+    const port = try regex.new("port=(\d+)")
+    print(port_of("host=a port=8080", port))
+    print(port_of("host=a", port))
+}

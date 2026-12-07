@@ -1,0 +1,16 @@
+// Item: set.filter
+// Category: misuse
+// About: filter's test gives a Bool: a lambda giving a number is a type mismatch.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const ids = Set.of(1, 2, 3)
+//     print(ids.filter(n => n % 2 != 0))
+// expect compile error
+
+fn main() {
+    const ids = Set.of(1, 2, 3)
+    print(ids.filter(n => n % 2))     // error: type-mismatch
+}

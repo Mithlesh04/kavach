@@ -1,0 +1,22 @@
+schema = 1
+item = "tuple"
+category = "convert"
+about = "json.stringify writes the tuple {code} as the JSON array {shown}."
+spec = "2.12, 2.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.json
+
+fn main() {{
+    print(json.stringify({code}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "code", "shown"]
+rows = [
+  ["number-and-text",  '(1, "a")',          '[1,"a"]'],
+  ["nested",           "((1, 2), [3])",     "[[1,2],[3]]"],
+  ["bool-and-float",   "(true, 2.5)",       "[true,2.5]"],
+  ["three-texts",      '("a", "b", "c")',   '["a","b","c"]'],
+]

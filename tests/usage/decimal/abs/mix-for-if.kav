@@ -1,0 +1,20 @@
+// Item: decimal.abs
+// Category: mix
+// About: A for loop with an if counts the price moves of at least 1, up or down.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if
+// expect output: 2
+
+fn main() {
+    const moves: [Decimal] = [-0.50, 2.25, -3.10, 0.75]
+    let big = 0
+    for move in moves {
+        if move.abs() >= 1 {
+            big += 1
+        }
+    }
+    print(big)
+}

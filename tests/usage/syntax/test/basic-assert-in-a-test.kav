@@ -1,0 +1,24 @@
+// Item: test
+// Category: basic
+// About: A test block named by its text checks a function with assert, and kavach test runs it.
+// Spec: 11.8, 11.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: assert, require
+// expect test pass
+
+fn total(prices: [Int]) -> Int
+    require prices.len() < 1_000
+    require prices.all(p => p >= 0 and p < 1_000_000)
+{
+    let sum = 0
+    for p in prices {
+        sum += p
+    }
+    sum
+}
+
+test "total adds every price" {
+    assert total([10, 20, 5]) == 35
+}

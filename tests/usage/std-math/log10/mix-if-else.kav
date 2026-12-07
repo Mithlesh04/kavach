@@ -1,0 +1,26 @@
+// Item: std.math.log10
+// Category: mix
+// About: log10 with if and else: a view count gets a label by its number of digits.
+// Spec: 14.5, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if, int
+// expect output: small popular viral
+
+use std.math
+
+fn label(views: Float) -> String {
+    const digits = Int(math.log10(views)) + 1
+    if digits <= 3 {
+        "small"
+    } else if digits <= 6 {
+        "popular"
+    } else {
+        "viral"
+    }
+}
+
+fn main() {
+    print(label(42.0), label(25000.0), label(9e8))
+}

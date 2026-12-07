@@ -1,0 +1,19 @@
+// Item: std.log.histogram
+// Category: mix
+// About: A value may be measured inside a span, with bounds for seconds and attributes together.
+// Spec: 14.12, 4.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log.span
+// expect output: ok
+
+use std.log
+
+fn main() {
+    const status = log.span("GET") {
+        log.histogram("http.server.request.duration", 0.042, attributes: {"http.route": "/orders/:id"}, bounds: [0.01, 0.05, 0.1])
+        "ok"
+    }
+    print(status)
+}

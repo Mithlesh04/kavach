@@ -1,0 +1,14 @@
+// Item: float.near
+// Category: places
+// About: near is called inside a lambda given to all.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.all
+// expect output: true
+
+fn main() {
+    const results = [1.0, 0.9999999999]
+    print(results.all(r => r.near(1.0)))
+}

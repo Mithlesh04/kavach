@@ -1,0 +1,32 @@
+// Item: habits.java
+// Category: misuse
+// About: A Java habit: two methods of one name, one for an Int and one for a String; Kavach has no overloading, and one function takes a union instead.
+// Spec: 1.4, 2.6, 4.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, union, match
+// Fix:
+//     fn describe(value: Int | String) -> String {
+//         match value {
+//             qty: Int => `{qty} items`
+//             name: String => `item {name}`
+//         }
+//     }
+//
+//     fn main() {
+//         print(describe(3))
+//     }
+// expect compile error
+
+fn describe(qty: Int) -> String {
+    `{qty} items`
+}
+
+fn describe(name: String) -> String {     // error: not-kavach
+    `item {name}`
+}
+
+fn main() {
+    print(describe(3))
+}

@@ -1,0 +1,34 @@
+schema = 1
+item = "std.random.seeded"
+category = "inputs"
+about = "A seed given as {name} makes the block's numbers repeat."
+spec = "14.15"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.random
+
+fn level() -> Int {
+    9
+}
+
+fn world(seed: Int) -> [Float] {
+    random.seeded(seed) {
+        [random.float(), random.float()]
+    }
+}
+
+fn main() {
+    const base = 1_000
+    print(world({seed}) == world({seed}))
+    print(base + level())
+}
+"""
+expect_output = ["true", "1009"]
+columns = ["name", "seed"]
+rows = [
+  ["a-literal", "7"],
+  ["a-variable", "base"],
+  ["an-expression", "base + 3"],
+  ["a-call-result", "level()"],
+]

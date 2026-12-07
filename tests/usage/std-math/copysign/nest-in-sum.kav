@@ -1,0 +1,18 @@
+// Item: std.math.copysign
+// Category: nest
+// About: copysign inside a sum moves a position one step toward a target.
+// Spec: 14.5, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 9.0
+
+use std.math
+
+fn step_toward(position: Float, target: Float) -> Float {
+    position + math.copysign(1.0, target - position)
+}
+
+fn main() {
+    print(step_toward(10.0, 2.0))
+}

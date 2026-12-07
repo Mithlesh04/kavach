@@ -1,0 +1,28 @@
+schema = 1
+item = "std.math.clamp"
+category = "edges"
+about = "math.clamp({value}, {lo}, {hi}) on {type}: {show} is {shown}."
+spec = "14.5, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn keep(value: {type}, lo: {type}, hi: {type}) {
+    print({show})
+}
+
+fn main() {
+    keep({value}, {lo}, {hi})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "lo", "hi", "show", "shown"]
+rows = [
+  ["at-lo",            "Int",      "3",          "3",      "9",      "math.clamp(value, lo, hi)",            "3"],
+  ["at-hi",            "Int8",     "127",        "-128",   "127",    "math.clamp(value, lo, hi)",            "127"],
+  ["lo-equals-hi",     "UInt16",   "60000",      "7",      "7",      "math.clamp(value, lo, hi)",            "7"],
+  ["infinity",         "Float",    "math.inf",   "0.0",    "1.0",    "math.clamp(value, lo, hi)",            "1.0"],
+  ["nan-limit",        "Float",    "0.5",        "0.0",    "math.nan", "math.clamp(value, lo, hi).is_nan()", "true"],
+  ["Float32",          "Float32",  "-2.5",       "-1.0",   "1.0",    "math.clamp(value, lo, hi)",            "-1.0"],
+]

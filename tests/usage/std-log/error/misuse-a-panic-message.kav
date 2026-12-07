@@ -1,0 +1,20 @@
+// Item: std.log.error
+// Category: misuse
+// About: log.error records a failure as an event; it takes no text.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     type Failed: LogEvent {
+//         step: String
+//     }
+//     log.error(Failed(step: "import"))
+// expect compile error
+
+use std.log
+
+fn main() {
+    const step = "import"
+    log.error(`failed at {step}`)     // error: type-mismatch
+}

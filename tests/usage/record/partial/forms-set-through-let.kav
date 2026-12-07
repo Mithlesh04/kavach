@@ -1,0 +1,20 @@
+// Item: partial
+// Category: forms
+// About: A field of a partial in a let is given a value by assigning it.
+// Spec: 2.24
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: (name: "Asha R", nick: "ash")
+
+type User {
+    id: Int
+    name: String
+    nick?: String
+}
+
+fn main() {
+    let changes: partial User without id = (name: "Asha R")
+    changes.nick = "ash"
+    print(changes)
+}

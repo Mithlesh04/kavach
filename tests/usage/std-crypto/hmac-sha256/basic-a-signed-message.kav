@@ -1,0 +1,14 @@
+// Item: std.crypto.hmac_sha256
+// Category: basic
+// About: crypto.hmac_sha256 gives the HMAC-SHA-256 of data with a key.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Bytes(f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8)
+
+use std.crypto
+
+fn main() {
+    print(crypto.hmac_sha256("key".bytes(), "The quick brown fox jumps over the lazy dog".bytes()))
+}

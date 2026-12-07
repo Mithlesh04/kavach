@@ -1,0 +1,17 @@
+// Item: std.compress.from_name
+// Category: nest
+// About: from_name with a default gives encode its format in one expression.
+// Spec: 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.encode, std.compress.decode
+// expect output: true
+
+use std.compress
+
+fn main() ! Error {
+    const page = "<h1>Shop</h1>".repeat(20).bytes()
+    const packed = compress.encode(page, compress.from_name("identity") ?? Format.Gzip)
+    print(try compress.decode(packed, Format.Gzip) == page)
+}

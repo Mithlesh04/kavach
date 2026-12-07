@@ -1,0 +1,29 @@
+// Item: std.test.Gen.pick
+// Category: basic
+// About: gen.pick gives one of the sizes it is given, so every price is one of three.
+// Spec: 14.7, 11.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Sample, ensure
+// expect test pass
+
+type Cup: Sample {
+    size: String
+
+    fn sample(gen: Gen) -> Cup {
+        Cup(size: gen.pick(["S", "M", "L"]))
+    }
+}
+
+fn price(c: Cup) -> Int
+    ensure result == 20 or result == 30 or result == 40
+{
+    if c.size == "S" {
+        20
+    } else if c.size == "M" {
+        30
+    } else {
+        40
+    }
+}

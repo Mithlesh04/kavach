@@ -1,0 +1,14 @@
+// Item: lambda
+// Category: recipes
+// About: Keep the words longer than three letters, write them in capitals and join them, with dot shorthand lambdas.
+// Spec: 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.map, list.join, string.len, string.upper
+// expect output: COFFEE, CHAI, LASSI
+
+fn main() {
+    const drinks = ["tea", "coffee", "chai", "lassi"]
+    print(drinks.filter(.len() > 3).map(.upper()).join(", "))
+}

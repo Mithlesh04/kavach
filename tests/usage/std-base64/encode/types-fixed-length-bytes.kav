@@ -1,0 +1,15 @@
+// Item: std.base64.encode
+// Category: types
+// About: encode takes a Bytes<len: n> where Bytes are expected.
+// Spec: 14.20, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: AQID
+
+use std.base64
+
+fn main() {
+    const key: Bytes<len: 3> = Bytes([1, 2, 3])
+    print(base64.encode(key))
+}

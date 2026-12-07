@@ -1,0 +1,18 @@
+// Item: with
+// Category: edges
+// About: A with that sets a field to the value it already has gives a record equal to the first.
+// Spec: 2.4, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true false
+
+type User {
+    name: String
+    age: Int
+}
+
+fn main() {
+    const asha = User(name: "Asha", age: 31)
+    print((asha with { age: 31 }) == asha, (asha with { age: 32 }) == asha)
+}

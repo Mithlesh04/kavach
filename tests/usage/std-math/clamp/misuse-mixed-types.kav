@@ -1,0 +1,19 @@
+// Item: std.math.clamp
+// Category: misuse
+// About: math.clamp takes three numbers of one type; an Int8 level with Int limits is a compile error.
+// Spec: 14.5, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(math.clamp(Int(level), low, high))
+// expect compile error
+
+use std.math
+
+fn main() {
+    const level: Int8 = 40
+    const low: Int = 0
+    const high: Int = 10
+    print(math.clamp(level, low, high))       // error: type-mismatch
+}

@@ -1,0 +1,21 @@
+// Item: std.time.Date
+// Category: recipes
+// About: A report lists the first day of each quarter of a year.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 2027-01-01
+// expect output: 2027-04-01
+// expect output: 2027-07-01
+// expect output: 2027-10-01
+
+use std.time
+
+fn main() {
+    const year = 2027
+    for month in [1, 4, 7, 10] {
+        print(time.Date(year: year, month: month, day: 1).iso())
+    }
+}

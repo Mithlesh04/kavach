@@ -1,0 +1,20 @@
+// Item: std.agents.answer
+// Category: inputs
+// About: A denial passes `approved: false` and a `reason`, named, and fails the same way when no request waits.
+// Spec: 14.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// expect test pass
+
+use std.agents
+
+fn deny(id: String, person: String) -> Bool uses Approvals {
+    agents.answer(id, approved: false, by: person, reason: "duplicate") catch _ => return false
+    true
+}
+
+test "a denial with a reason" uses Approvals {
+    assert not deny("RefundBot-3-1", "asha")
+}

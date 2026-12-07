@@ -1,0 +1,17 @@
+// Item: set.for_each
+// Category: nest
+// About: for_each inside for_each walks every pair of two sets.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: S-red
+// expect output: S-blue
+// expect output: M-red
+// expect output: M-blue
+
+fn main() {
+    const sizes = Set.of("S", "M")
+    const colors = Set.of("red", "blue")
+    sizes.for_each(s => colors.for_each(c => print(`{s}-{c}`)))
+}

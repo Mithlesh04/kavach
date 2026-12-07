@@ -1,0 +1,26 @@
+// Item: std.fs.copy_all
+// Category: recipes
+// About: A project folder is copied as a snapshot before a tool changes it, so the old version can still be read.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.create_dir, std.fs.write_text, std.fs.read_text
+// Needs: files
+// expect output: now: port = 9000
+// expect output: before: port = 8080
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-copy-all-recipes"
+    try fs.create_dir(`{dir}/project/config`)
+    try fs.write_text(`{dir}/project/config/server.toml`, "port = 8080")
+    try fs.copy_all(`{dir}/project`, `{dir}/snapshots/1`)
+    try fs.write_text(`{dir}/project/config/server.toml`, "port = 9000")
+    const now = try fs.read_text(`{dir}/project/config/server.toml`)
+    const before = try fs.read_text(`{dir}/snapshots/1/config/server.toml`)
+    print(`now: {now}`)
+    print(`before: {before}`)
+    try fs.remove_all(dir)
+}

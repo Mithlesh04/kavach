@@ -1,0 +1,13 @@
+// Item: string.pad_right
+// Category: chain
+// About: pad_right works on what capitalize gives.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.capitalize
+// expect output: [Asha  ]
+
+fn main() {
+    print("[" + "asha".capitalize().pad_right(6) + "]")
+}

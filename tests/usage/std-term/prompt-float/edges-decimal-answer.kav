@@ -1,0 +1,16 @@
+// Item: std.term.prompt_float
+// Category: edges
+// About: A number with a decimal point typed as the answer is read as a Float and used in arithmetic.
+// Spec: 14.13, 14.6, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Stdin:
+//     2.5
+// expect output: Price? 5.0
+
+use std.term
+
+fn main() {
+    print((term.prompt_float("Price?") ?? 0.0) * 2.0)
+}

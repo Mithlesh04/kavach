@@ -1,0 +1,15 @@
+// Item: std.time.utc
+// Category: nest
+// About: The date field of the DateTime time.utc gives is used inside a call.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Date.weekday
+// expect output: Wednesday
+
+use std.time
+
+fn main() {
+    print(time.utc(1_793_783_130_000).date.weekday())
+}

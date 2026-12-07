@@ -1,0 +1,15 @@
+// Item: std.crypto.sha384
+// Category: places
+// About: crypto.sha384 is called inside a lambda given to map.
+// Spec: 14.19, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [48, 48]
+
+use std.crypto
+
+fn main() {
+    print(["first", "second"].map(name => crypto.sha384(name.bytes()).len()))
+}

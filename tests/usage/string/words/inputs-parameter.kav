@@ -1,0 +1,17 @@
+// Item: string.words
+// Category: inputs
+// About: words splits a parameter at tabs and line breaks too.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len
+// expect output: 4
+
+fn word_count(text_in: String) -> Int {
+    text_in.words().len()
+}
+
+fn main() {
+    print(word_count(`to be\tor\nnot`))
+}

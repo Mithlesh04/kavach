@@ -1,0 +1,26 @@
+// Item: names
+// Category: recipes
+// About: An order's total is worked out with snake_case values and functions and a PascalCase record type.
+// Spec: 1.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum
+// expect output: 150
+
+type OrderLine {
+    unit_price: Int
+    quantity: Int
+}
+
+fn line_total(line: OrderLine) -> Int {
+    line.unit_price * line.quantity
+}
+
+fn main() {
+    const order_lines = [
+        OrderLine(unit_price: 20, quantity: 3),
+        OrderLine(unit_price: 90, quantity: 1),
+    ]
+    print(order_lines.sum(line => line_total(line)))
+}

@@ -1,0 +1,16 @@
+// Item: int.checked_add
+// Category: misuse
+// About: checked_add gives an optional, which isn't an Int until a default is given.
+// Spec: 5.6, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const next: Int = count.checked_add(1) ?? 0
+// expect compile error
+
+fn main() {
+    const count = 41
+    const next: Int = count.checked_add(1)       // error: type-mismatch
+    print(next)
+}

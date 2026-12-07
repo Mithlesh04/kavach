@@ -1,0 +1,14 @@
+// Item: float.from_bits
+// Category: inputs
+// About: One more than 1.0's bits, given as an expression, is the next Float after 1.0.
+// Spec: 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.bits
+// expect output: 1.0000000000000002
+
+fn main() {
+    const one = 1.0
+    print(Float.from_bits(one.bits() + 1))
+}

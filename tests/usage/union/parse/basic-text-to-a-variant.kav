@@ -1,0 +1,14 @@
+// Item: union.parse
+// Category: basic
+// About: Status.parse(text) gives the variant with that name.
+// Spec: 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Refunded
+
+type Status = Pending | Paid | Refunded
+
+fn main() {
+    print(Status.parse("Refunded"))
+}

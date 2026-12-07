@@ -1,0 +1,18 @@
+// Item: ring.push
+// Category: misuse
+// About: push changes the ring, so a ring declared with const can't take it.
+// Spec: 2.2, 1.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     let recent = Ring<Int, max: 2>([1])
+//     recent.push(2)
+//     print(recent)
+// expect compile error
+
+fn main() {
+    const recent = Ring<Int, max: 2>([1])
+    recent.push(2)          // error: cannot-change
+    print(recent)
+}

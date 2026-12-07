@@ -1,0 +1,13 @@
+// Item: set.count
+// Category: basic
+// About: count gives how many values of the set pass the test.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2
+
+fn main() {
+    const words = Set.of("tea", "sugar", "milk", "tea", "cardamom")
+    print(words.count(w => w.len() > 4))
+}

@@ -1,0 +1,19 @@
+// Item: std.json.schema
+// Category: edges
+// About: A record with no fields is an object with no properties and nothing required.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.get
+// expect output: {} []
+
+use std.json
+
+type Ping {
+}
+
+fn main() {
+    const s = json.schema<Ping>()
+    print(s.get("properties"), s.get("required"))
+}

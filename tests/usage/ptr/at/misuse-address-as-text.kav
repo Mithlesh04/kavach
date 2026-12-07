@@ -1,0 +1,25 @@
+// Item: ptr.at
+// Category: misuse
+// About: Ptr.at takes the address as a whole number, so the address written as text is refused.
+// Spec: 6.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "device"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// Fix:
+//     const status: Ptr<UInt32> = Ptr.at(0x4000_4400)
+// expect compile error
+
+fn main() {
+    unsafe {
+        const status: Ptr<UInt32> = Ptr.at("0x4000_4400")      // error: type-mismatch
+        print(status.address())
+    }
+}

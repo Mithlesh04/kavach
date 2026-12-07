@@ -1,0 +1,15 @@
+// Item: comments
+// Category: misuse
+// About: Block comments nest, so a comment with one inside needs two closing marks.
+// Spec: 1.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     /* the old way /* kept for now */ */
+// expect compile error
+
+fn main() {
+    print("done")
+}
+/* the old way /* kept for now */      // error: syntax

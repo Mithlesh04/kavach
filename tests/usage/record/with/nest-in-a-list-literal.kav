@@ -1,0 +1,18 @@
+// Item: with
+// Category: nest
+// About: with copies are written as items of a list literal, next to the record they come from.
+// Spec: 2.4, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [Shirt(size: "M", price: 500), Shirt(size: "L", price: 500), Shirt(size: "XL", price: 550)]
+
+type Shirt {
+    size: String
+    price: Int
+}
+
+fn main() {
+    const medium = Shirt(size: "M", price: 500)
+    print([medium, medium with { size: "L" }, medium with { size: "XL", price: 550 }])
+}

@@ -1,0 +1,15 @@
+// Item: std.term.prompt_secret
+// Category: inputs
+// About: term.prompt_secret takes its question from a variable.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Database password? Secret(text: <secret>)
+
+use std.term
+
+fn main() {
+    const question = "Database password?"
+    print(term.prompt_secret(question) ?? Secret(text: "unset"))
+}

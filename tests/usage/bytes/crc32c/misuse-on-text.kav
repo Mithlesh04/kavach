@@ -1,0 +1,14 @@
+// Item: bytes.crc32c
+// Category: misuse
+// About: crc32c is a method of Bytes, not of text: turn text into bytes first.
+// Spec: 2.13, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print("abc".bytes().crc32c())
+// expect compile error
+
+fn main() {
+    print("abc".crc32c())              // error: no-method
+}

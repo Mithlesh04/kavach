@@ -1,0 +1,16 @@
+// Item: std.math.nan
+// Category: mix
+// About: A list holding NaN still sorts: NaN goes after every number.
+// Spec: 14.5, 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sort
+// expect output: [1.0, 3.0, NaN]
+
+use std.math
+
+fn main() {
+    const values = [3.0, math.nan, 1.0]
+    print(values.sort())
+}

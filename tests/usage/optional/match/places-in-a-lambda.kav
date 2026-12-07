@@ -1,0 +1,20 @@
+// Item: match
+// Category: places
+// About: A lambda given to map matches each optional item by the variants inside it.
+// Spec: 4.3, 2.7, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: ["on", "none", "off"]
+
+type Switch = On | Off
+
+fn main() {
+    const states: [Switch?] = [Switch.On, none, Switch.Off]
+    print(states.map(s => match s {
+        Switch.On => "on",
+        Switch.Off => "off",
+        none => "none",
+    }))
+}

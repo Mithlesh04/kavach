@@ -1,0 +1,21 @@
+// Item: std.net.listen
+// Category: misuse
+// About: A public function that listens must list Net in its uses clause.
+// Spec: 14.10, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn open_port() -> Listener ! NetError uses Net {
+//         try net.listen("127.0.0.1:0")
+//     }
+// expect compile error
+
+use std.net
+
+pub fn open_port() -> Listener ! NetError {
+    try net.listen("127.0.0.1:0")       // error: capability
+}
+
+fn main() {
+}

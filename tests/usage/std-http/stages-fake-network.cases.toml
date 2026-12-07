@@ -1,0 +1,35 @@
+schema = 1
+item = "{func}"
+category = "stages"
+about = "kavach run sends {func}'s request over the network; in a test given Net = fake nothing leaves the machine: the connection fails, or the fake server answers with a status of 200, 404 or 500."
+spec = "11.8, 11.5, 11.2, 14.11"
+since = "1.0.0"
+source = "ai"
+stages = "test"
+uses = "test, match"
+template = '''
+use std.http
+
+fn status_of() -> Int uses Net {
+    const response = {call} catch e => return code_of(e)
+    response.status
+}
+
+fn code_of(e: HttpError) -> Int {
+    match e {
+        HttpError.Network(_error) => 0
+        _ => -1
+    }
+}
+
+test "{func} on the fake network" uses Net with Net = fake {
+    assert [0, 200, 404, 500].contains(status_of())
+}
+'''
+expect_test = "pass"
+columns = ["func", "call"]
+rows = [
+  ["std.http.get",     'http.get("http://shop.example/menu")'],
+  ["std.http.post",    'http.post("http://shop.example/orders", "tea".bytes())'],
+  ["std.http.request", 'http.request("PUT", "http://shop.example/orders/7", body: "tea".bytes())'],
+]

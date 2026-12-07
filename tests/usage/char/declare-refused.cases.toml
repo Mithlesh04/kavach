@@ -1,0 +1,20 @@
+schema = 1
+item = "char"
+category = "declare"
+about = "A Char variable can't be given {says}."
+spec = "2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const grade: Char = {code}           // error: type-mismatch
+    print(grade)
+}
+'''
+expect_compile_error = true
+columns = ["case", "code", "says"]
+rows = [
+  ["text",   '"a"',  "text of one character: text is a String"],
+  ["number", "97",   "its code point: Char(97) converts it"],
+  ["bool",   "true", "a Bool"],
+]

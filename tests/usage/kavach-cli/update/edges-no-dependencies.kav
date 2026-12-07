@@ -1,0 +1,17 @@
+// Item: kavach-cli.update
+// Category: edges
+// About: kavach update in a project with no dependencies has nothing to fetch, and ends with exit code 0.
+// Spec: 10.5, 10.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach update
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect exit: 0
+
+fn main() {
+    print("shop is open")
+}

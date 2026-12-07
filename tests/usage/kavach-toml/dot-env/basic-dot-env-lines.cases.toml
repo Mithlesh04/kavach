@@ -1,0 +1,28 @@
+schema = 1
+item = "kavach-toml.env.file"
+category = "basic"
+about = "A .env line written {form} gives the program the text {shown}."
+spec = "10.13"
+since = "1.0.0"
+source = "ai"
+uses = "env, reveal"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n", ".env" = "{line}\n" }
+template = """
+fn main() {
+    print(reveal(env("SHOP_GREETING") catch "unset"))
+}
+"""
+expect_output = ["{shown}"]
+columns = ["form", "line", "shown"]
+rows = [
+  ["plain",                       'SHOP_GREETING=hello',                    'hello' ],
+  ["with-export",                 'export SHOP_GREETING=hello',             'hello' ],
+  ["after-a-comment-and-a-blank", "# the shop's greeting\n\nSHOP_GREETING=hello", 'hello' ],
+  ["in-double-quotes",            'SHOP_GREETING="Hello, world"',           'Hello, world' ],
+  ["with-an-escaped-quote",       'SHOP_GREETING="say \"hi\""',             'say "hi"' ],
+  ["with-an-escaped-backslash",   'SHOP_GREETING="C:\\shop"',               'C:\shop' ],
+  ["in-single-quotes",            "SHOP_GREETING='a\\nb'",                  'a\nb' ],
+  ["with-a-dollar-unquoted",      'SHOP_GREETING=$HOME',                    '$HOME' ],
+  ["with-a-dollar-single-quoted", "SHOP_GREETING='$HOME/shop'",             '$HOME/shop' ],
+  ["with-a-dollar-double-quoted", 'SHOP_GREETING="$HOME/shop"',             '$HOME/shop' ],
+]

@@ -1,0 +1,25 @@
+// Item: std.log.error
+// Category: mix
+// About: An event's field may be another record, written in its printed form inside the event's.
+// Spec: 14.12, 1.11, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record
+// expect output: ERROR ImportFailed(at: Place(file: "orders.csv", line: 3), reason: "no price")
+
+use std.log
+
+type Place {
+    file: String
+    line: Int
+}
+
+type ImportFailed: LogEvent {
+    at: Place
+    reason: String
+}
+
+fn main() {
+    log.error(ImportFailed(at: Place(file: "orders.csv", line: 3), reason: "no price"))
+}

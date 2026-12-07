@@ -1,0 +1,19 @@
+// Item: std.http.websocket_connect
+// Category: misuse
+// About: A public function that opens a WebSocket must list Net in its uses clause.
+// Spec: 14.11, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn join(url: String) -> WebSocket ! HttpError uses Net {
+// expect compile error
+
+use std.http
+
+pub fn join(url: String) -> WebSocket ! HttpError {
+    try http.websocket_connect(url)      // error: capability
+}
+
+fn main() {
+}

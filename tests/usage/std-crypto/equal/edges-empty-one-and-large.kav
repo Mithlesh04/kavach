@@ -1,0 +1,19 @@
+// Item: std.crypto.equal
+// Category: edges
+// About: Two empty Bytes are equal, one zero byte is not empty, and a megabyte equals its copy.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+// expect output: false
+// expect output: true
+
+use std.crypto
+
+fn main() {
+    print(crypto.equal(Bytes([]), "".bytes()))
+    print(crypto.equal(Bytes([0]), Bytes([])))
+    const big = "x".repeat(1_000_000).bytes()
+    print(crypto.equal(big, "x".repeat(1_000_000).bytes()))
+}

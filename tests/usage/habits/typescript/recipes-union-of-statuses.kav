@@ -1,0 +1,32 @@
+// Item: habits.typescript
+// Category: recipes
+// About: TypeScript's `type Status = "pending" | "shipped" | "delivered"` and a `switch` over it, in Kavach: a union of variants and a `match` that must cover each one.
+// Spec: 2.6, 2.4, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, record, match, for
+// expect output: 1: on the way
+// expect output: 2: arrived
+
+type Status = Pending | Shipped | Delivered
+
+type Parcel {
+    id: Int
+    status: Status
+}
+
+fn label(parcel: Parcel) -> String {
+    match parcel.status {
+        Status.Pending => "waiting"
+        Status.Shipped => "on the way"
+        Status.Delivered => "arrived"
+    }
+}
+
+fn main() {
+    const parcels = [Parcel(id: 1, status: Status.Shipped), Parcel(id: 2, status: Status.Delivered)]
+    for parcel in parcels {
+        print(`{parcel.id}: {label(parcel)}`)
+    }
+}

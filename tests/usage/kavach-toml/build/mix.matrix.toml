@@ -1,0 +1,43 @@
+schema = 1
+item = "kavach-toml.build"
+category = "mix"
+about = "[build] with version_flag {flag}, display_name {display}, identifier {identifier} and categories {categories} builds and runs the program unchanged."
+spec = "10.5, 10.11, 10.17"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+files = { "kavach.toml" = "[package]\nname = \"notes\"\nversion = \"1.2.0\"\n\n[build]\n{flag.line}\n{display.line}\n{identifier.line}\n{categories.line}\n{company.line}\n" }
+template = """
+fn main() {
+    const notes = ["milk", "tea"]
+    print(notes.len())
+}
+"""
+expect_output = ["2"]
+
+[axes]
+flag = [
+  { name = "left-out", line = "" },
+  { name = "true",     line = "version_flag = true" },
+  { name = "false",    line = "version_flag = false" },
+]
+display = [
+  { name = "left-out", line = "" },
+  { name = "word",     line = "display_name = \"Notes\"" },
+  { name = "spaces",   line = "display_name = \"My Notes 2\"" },
+  { name = "unicode",  line = "display_name = \"नोट्स\"" },
+]
+identifier = [
+  { name = "left-out", line = "" },
+  { name = "domain",   line = "identifier = \"com.example.notes\"" },
+  { name = "dashes",   line = "identifier = \"com.my-company.notes-app\"" },
+]
+categories = [
+  { name = "left-out", line = "" },
+  { name = "empty",    line = "categories = []" },
+  { name = "two",      line = "categories = [\"Office\", \"Utility\"]" },
+]
+company = [
+  { name = "left-out", line = "" },
+  { name = "both",     line = "company = \"Example Ltd\"\ncopyright = \"Copyright 2026 Example Ltd\"" },
+]

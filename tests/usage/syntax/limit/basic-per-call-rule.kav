@@ -1,0 +1,45 @@
+// Item: limit
+// Category: basic
+// About: A `limit` rule on a method's argument lets a call that keeps it run, and refuses one that breaks it with `Denied`, naming the rule.
+// Spec: 8.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: agent, capability, can
+// expect output: paid 300
+// expect output: Denied(reason: "limit broken: amount <= 500")
+
+type PayError = Declined | Denied(reason: String)
+
+capability Wallet {
+    fn pay(amount: Int) -> Int ! PayError
+}
+
+type TestWallet: Wallet {
+    fn pay(self, amount: Int) -> Int ! PayError {
+        amount
+    }
+}
+
+agent Cashier {
+    can Wallet.pay
+
+    limit Wallet.pay {
+        amount <= 500
+    }
+
+    on pay(amount: Int) -> Int ! PayError {
+        try Wallet.pay(amount)
+    }
+}
+
+fn main() {
+    const cashier = Cashier.start(Wallet: TestWallet())
+    for amount in [300, 800] {
+        const paid = cashier.pay(amount) catch e => {
+            print(e)
+            continue
+        }
+        print(`paid {paid}`)
+    }
+}

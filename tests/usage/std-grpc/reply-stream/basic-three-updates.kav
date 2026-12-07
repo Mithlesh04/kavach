@@ -1,0 +1,31 @@
+// Item: std.grpc.reply_stream
+// Category: basic
+// About: grpc.reply_stream makes an answer that streams one message for each value.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.decode
+// expect output: 1 packed
+// expect output: 2 shipped
+// expect output: 3 delivered
+
+use std.grpc
+
+type Update {
+    seq: Int
+    text: String
+}
+
+fn main() ! GrpcError {
+    const steps = [Update(seq: 1, text: "packed"), Update(seq: 2, text: "shipped"), Update(seq: 3, text: "delivered")]
+    match grpc.reply_stream(steps) {
+        GrpcReply.Stream(messages) => {
+            for data in messages {
+                const u = try grpc.decode<Update>(data)
+                print(`{u.seq} {u.text}`)
+            }
+        },
+        _ => print("not a stream"),
+    }
+}

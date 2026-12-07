@@ -1,0 +1,40 @@
+// Item: capability
+// Category: places
+// About: A capability call made in a task the handler spawned goes to the agent's implementation too.
+// Spec: 8.2, 8.5, 8.8, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: agent, spawn, task.wait
+// expect output: 30
+
+type Quote {
+    price: Int
+}
+
+type PriceError = Unknown | Denied(reason: String)
+
+capability Prices {
+    fn quote(item: String) -> Quote ! PriceError
+}
+
+type FixedPrices: Prices {
+    fn quote(self, item: String) -> Quote ! PriceError {
+        Quote(price: 30)
+    }
+}
+
+agent Till {
+    can Prices.quote
+
+    on price(item: String) -> Int ! Error {
+        const task = spawn Prices.quote(item)
+        const q = try task.wait()
+        q.price
+    }
+}
+
+fn main() ! Error {
+    const till = Till.start(Prices: FixedPrices())
+    print(try till.price("coffee"))
+}

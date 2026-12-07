@@ -1,0 +1,25 @@
+// Item: record.field
+// Category: mix
+// About: A field of a record that find may not give is read with ?. and a fallback.
+// Spec: 2.4, 2.7, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.find, optional
+// expect output: cake
+// expect output: none found
+
+type Order {
+    id: Int
+    item: String
+}
+
+fn item_of(orders: [Order], id: Int) -> String {
+    orders.find(o => o.id == id)?.item ?? "none found"
+}
+
+fn main() {
+    const orders = [Order(id: 7, item: "tea"), Order(id: 8, item: "cake")]
+    print(item_of(orders, 8))
+    print(item_of(orders, 9))
+}

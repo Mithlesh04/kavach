@@ -1,0 +1,17 @@
+// Item: stream.join
+// Category: basic
+// About: join(sep) gives the text items with sep between them.
+// Spec: 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// expect output: a, b, c
+
+fn run(s: Stream<String>) {
+    print(s.join(", "))
+}
+
+fn main() {
+    run(["a", "b", "c"])
+}

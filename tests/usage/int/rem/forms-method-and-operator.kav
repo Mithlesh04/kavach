@@ -1,0 +1,16 @@
+// Item: int.rem
+// Category: forms
+// About: x.rem(y) and x % y are two ways to write the same remainder.
+// Spec: 2.16, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2 2
+
+fn left_over(items: Int, size: Int) {
+    print(items.rem(size), items % size)
+}
+
+fn main() {
+    left_over(17, 5)
+}

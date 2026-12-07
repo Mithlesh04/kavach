@@ -1,0 +1,25 @@
+// Item: interface.implements
+// Category: misuse
+// About: An extend that says a union implements an interface but leaves out its method is refused.
+// Spec: 2.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     extend Status: Describe {
+//         fn describe(self) -> String { self.name() }
+//     }
+// expect compile error
+
+interface Describe {
+    fn describe(self) -> String
+}
+
+type Status = Paid | Due
+
+extend Status: Describe {          // error: type-mismatch
+}
+
+fn main() {
+    print(Status.Paid)
+}

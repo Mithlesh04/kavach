@@ -1,0 +1,15 @@
+// Item: std.time.zone
+// Category: basic
+// About: time.zone gives a named zone of the IANA database, whose iso writes a moment with its offset.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2026-11-04T14:35:30+05:30
+
+use std.time
+
+fn main() ! Error {
+    const india = try time.zone("Asia/Kolkata")
+    print(india.iso(1_793_783_130_000))
+}

@@ -1,0 +1,16 @@
+// Item: std.math.abs
+// Category: chain
+// About: The absolute value feeds is_even.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.is_even
+// expect output: true
+
+use std.math
+
+fn main() {
+    const offset = -12
+    print(math.abs(offset).is_even())
+}

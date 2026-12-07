@@ -1,0 +1,16 @@
+// Item: debug
+// Category: basic
+// About: debug shows a value while the program runs, and leaves standard output as it is.
+// Spec: 1.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum
+// expect output: total 1250
+
+fn main() {
+    const prices = [500, 750]
+    const total = prices.sum()
+    debug(total)
+    print(`total {total}`)
+}

@@ -1,0 +1,19 @@
+schema = 1
+item = "json"
+category = "ops"
+about = "A Json has no {name}: read it as a number or text first."
+spec = "2.12, 1.8, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const count: Json = 2
+    print({code})       // error: {err}
+}
+'''
+expect_compile_error = true
+columns = ["name", "code", "err"]
+rows = [
+  ["arithmetic",       "count + 1",       "type-mismatch"],
+  ["order",            "count < 3",       "type-mismatch"],
+]

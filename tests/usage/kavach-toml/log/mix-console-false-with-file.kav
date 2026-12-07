@@ -1,0 +1,29 @@
+// Item: kavach-toml.log.console
+// Category: mix
+// About: With console = false and a file, events go only to the file, so standard output shows just what print writes.
+// Spec: 14.12, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log
+// Needs: files
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [log]
+//     console = false
+//     file = "logs/app.log"
+// expect output: 1 sale
+
+use std.log
+
+type Sold: LogEvent {
+    item: String
+}
+
+fn main() {
+    log.warn(Sold(item: "tea"))
+    print("1 sale")
+}

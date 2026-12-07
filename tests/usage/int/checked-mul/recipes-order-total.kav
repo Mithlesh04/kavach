@@ -1,0 +1,23 @@
+// Item: int.checked_mul
+// Category: recipes
+// About: Work out an order's total in cents, refusing an order too large for an Int32.
+// Spec: 5.6, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// expect output: 59970 cents
+// expect output: order too large
+
+fn order_total(price_cents: Int32, quantity: Int32) -> String {
+    if let total = price_cents.checked_mul(quantity) {
+        `{total} cents`
+    } else {
+        "order too large"
+    }
+}
+
+fn main() {
+    print(order_total(1999, 30))
+    print(order_total(1999, 2000000))
+}

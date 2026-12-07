@@ -1,0 +1,14 @@
+// Item: std.term.cyan
+// Category: basic
+// About: A cyan label in front of plain text prints as plain text when output is not a terminal.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: hint: run kavach fmt
+
+use std.term
+
+fn main() {
+    print(term.cyan("hint:") + " run kavach fmt")
+}

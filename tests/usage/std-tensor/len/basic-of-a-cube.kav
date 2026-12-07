@@ -1,0 +1,14 @@
+// Item: std.tensor.Tensor.len
+// Category: basic
+// About: len counts every number of a tensor, in every dimension.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 24
+
+use std.tensor
+
+fn main() {
+    print(tensor.zeros<Float>([2, 3, 4]).len())
+}

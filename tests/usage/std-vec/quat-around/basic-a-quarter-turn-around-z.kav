@@ -1,0 +1,17 @@
+// Item: std.vec.Quat.around
+// Category: basic
+// About: A quarter turn around z, the axis given at any length, takes x to y.
+// Spec: 14.28, 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.vec.Quat.rotate
+// expect output: true
+
+use std.math
+use std.vec
+
+fn main() {
+    const q = Quat.around(Vec3(x: 0.0, y: 0.0, z: 3.0), math.pi / 2.0)
+    print(q.rotate(Vec3(x: 1.0, y: 0.0, z: 0.0)).distance(Vec3(x: 0.0, y: 1.0, z: 0.0)) < 0.000001)
+}

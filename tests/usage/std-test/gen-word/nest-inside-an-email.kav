@@ -1,0 +1,23 @@
+// Item: std.test.Gen.word
+// Category: nest
+// About: gen.word() can be called inside a text expression that makes an email address.
+// Spec: 14.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Sample, ensure, string.ends_with
+// expect test pass
+
+type Contact: Sample {
+    email: String
+
+    fn sample(gen: Gen) -> Contact {
+        Contact(email: gen.word() + "@example.com")
+    }
+}
+
+fn address(c: Contact) -> String
+    ensure result.ends_with("@example.com") and result.len() >= 13
+{
+    c.email
+}

@@ -1,0 +1,15 @@
+// Item: union.all
+// Category: chain
+// About: The variants from all() are mapped to their names and joined.
+// Spec: 2.6, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.join, union.name
+// expect output: Pending, Paid, Refunded
+
+type Status = Pending | Paid | Refunded
+
+fn main() {
+    print(Status.all().map(s => s.name()).join(", "))
+}

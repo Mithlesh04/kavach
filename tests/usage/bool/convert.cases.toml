@@ -1,0 +1,20 @@
+schema = 1
+item = "bool"
+category = "convert"
+about = "{says}"
+spec = "2.1, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["to-string",     '"[" + String(true) + "]"',  "[true]",        "String(true) is the text true."],
+  ["to-string-len", "String(false).len()",       "5",             "String(false) is the five characters of false."],
+  ["list",          "String([true, false])",     "[true, false]", "A list of Bools converts to text as print shows it."],
+  ["from-text",     'Bool("false")',             "false",         "Literal text is read while compiling."],
+]

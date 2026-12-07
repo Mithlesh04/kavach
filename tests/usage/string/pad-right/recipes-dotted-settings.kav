@@ -1,0 +1,18 @@
+// Item: string.pad_right
+// Category: recipes
+// About: Print settings as two columns, the names padded with dots.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: host.... example.com
+// expect output: port.... 8080
+// expect output: timeout. 30s
+
+fn main() {
+    const names = ["host", "port", "timeout"]
+    const values = ["example.com", "8080", "30s"]
+    for i in 0..names.len() {
+        print(names[i].pad_right(8, '.') + " " + values[i])
+    }
+}

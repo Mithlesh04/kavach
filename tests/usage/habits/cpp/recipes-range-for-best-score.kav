@@ -1,0 +1,20 @@
+// Item: habits.cpp
+// Category: recipes
+// About: C++'s `for (int s : scores)` over a vector, keeping the best, in Kavach: `for s in scores` and a `let`.
+// Spec: 4.4, 4.1, 1.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, let, list.len
+// expect output: best 95 of 4
+
+fn main() {
+    const scores = [72, 88, 95, 60]
+    let best = 0
+    for s in scores {
+        if s > best {
+            best = s
+        }
+    }
+    print(`best {best} of {scores.len()}`)
+}

@@ -1,0 +1,23 @@
+// Item: std.fs.append_text
+// Category: basic
+// About: append_text adds each entry to the end of a log file.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.read_text
+// Needs: files
+// expect output: boot;ready;done;
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-append-text-basic"
+    try fs.create_dir(dir)
+    const log = `{dir}/events.log`
+    for event in ["boot", "ready", "done"] {
+        try fs.append_text(log, `{event};`)
+    }
+    print(try fs.read_text(log))
+    try fs.remove_all(dir)
+}

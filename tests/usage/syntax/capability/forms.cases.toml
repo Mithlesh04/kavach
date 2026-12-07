@@ -1,0 +1,45 @@
+schema = 1
+item = "capability"
+category = "forms"
+about = "A capability is granted to an agent {name}, as `{grant}`, and its method is called through it."
+spec = "8.2, 8.3"
+since = "1.0.0"
+source = "ai"
+uses = "agent, can"
+template = """
+type Quote {{
+    price: Int
+}}
+
+type PriceError = Unknown | Denied(reason: String)
+
+capability Prices {{
+    fn quote(item: String) -> Quote ! PriceError
+}}
+
+type FixedPrices: Prices {{
+    fn quote(self, item: String) -> Quote ! PriceError {{
+        Quote(price: item.len() * 10)
+    }}
+}}
+
+agent Till {{
+    {grant}
+
+    on price(item: String) -> Int ! PriceError {{
+        const q = try Prices.quote(item)
+        q.price
+    }}
+}}
+
+fn main() ! Error {{
+    const till = Till.start(Prices: FixedPrices())
+    print(try till.price("chai"))
+}}
+"""
+expect_output = ["40"]
+columns = ["name", "grant"]
+rows = [
+  ["whole",      "can Prices"],
+  ["per-method", "can Prices.quote"],
+]

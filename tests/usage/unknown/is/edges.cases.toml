@@ -1,0 +1,25 @@
+schema = 1
+item = "unknown.is"
+category = "edges"
+about = "An Unknown made from {name} is checked against {check}: {result}."
+spec = "2.23, 2.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const held: {type} = {value}
+    const u: Unknown = held
+    print(u is {check})
+}
+'''
+expect_output = ["{result}"]
+columns = ["name", "type", "value", "check", "result"]
+rows = [
+  ["an-optional-none",             "Int?",          "none",      "Int?",          "true"],
+  ["none-is-not-an-int",           "Int?",          "none",      "Int",           "false"],
+  ["an-empty-list",                "[Int]",         "[]",        "[Int]",         "true"],
+  ["an-empty-list-of-other-items", "[Int]",         "[]",        "[String]",      "false"],
+  ["an-empty-dict",                "{String: Int}", "{:}",       "{String: Int}", "true"],
+  ["empty-text",                   "String",        "\"\"",      "String",        "true"],
+  ["a-deep-list",                  "[[[Int]]]",     "[[[1]]]",   "[[[Int]]]",     "true"],
+]

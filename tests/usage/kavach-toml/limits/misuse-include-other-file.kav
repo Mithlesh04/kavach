@@ -1,0 +1,41 @@
+// Item: kavach-toml.limits.include
+// Category: misuse
+// About: A config file that include names is held to file_lines too, so a config file over the limit is an error.
+// Spec: 12.1, 10.11, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [limits]
+//     file_lines = 3
+//     include = ["**/*.kav", "config/*.toml"]
+//
+//     [limits.files]
+//     "src/main.kav" = 1_000
+// File: config/prices.toml
+//     tea = 120
+//     rice = 80
+//     salt = 20
+//     milk = 45  # error: too-long
+//     sugar = 50
+// Fix: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [limits]
+//     file_lines = 3
+//     include = ["**/*.kav", "config/*.toml"]
+//
+//     [limits.files]
+//     "src/main.kav" = 1_000
+//     "config/prices.toml" = 10
+// expect compile error
+
+fn main() {
+    print("never runs")
+}

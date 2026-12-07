@@ -1,0 +1,14 @@
+// Item: std.tensor.Tensor.item
+// Category: basic
+// About: item gives the only number of a tensor that holds one.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 9
+
+use std.tensor
+
+fn main() {
+    print(tensor.full([1, 1], 9).item())
+}

@@ -1,0 +1,20 @@
+// Item: ring.contains
+// Category: recipes
+// About: A song played among the last two is skipped.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ring.push, for, if
+// expect output: skip a
+
+fn main() {
+    let played = Ring<String, max: 2>()
+    for song in ["a", "b", "a", "c", "a"] {
+        if played.contains(song) {
+            print(`skip {song}`)
+        } else {
+            played.push(song)
+        }
+    }
+}

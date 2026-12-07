@@ -1,0 +1,13 @@
+// Item: char.is_letter
+// Category: nest
+// About: is_letter is the test inside a filter.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, list.filter
+// expect output: ['a', 'b']
+
+fn main() {
+    print("a1b2".chars().filter(c => c.is_letter()))
+}

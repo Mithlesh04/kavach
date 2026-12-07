@@ -1,0 +1,23 @@
+// Item: std.log.info
+// Category: misuse
+// About: log.info takes one event; a list of events isn't an event, so each is logged on its own.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     for event in shipped {
+//         log.info(event)
+//     }
+// expect compile error
+
+use std.log
+
+type Shipped: LogEvent {
+    order_id: Int
+}
+
+fn main() {
+    const shipped = [Shipped(order_id: 1), Shipped(order_id: 2)]
+    log.info(shipped)     // error: type-mismatch
+}

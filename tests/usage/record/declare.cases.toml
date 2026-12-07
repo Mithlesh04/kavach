@@ -1,0 +1,19 @@
+schema = 1
+item = "record"
+category = "declare"
+about = "A record field of type {type} holds the value it was made with."
+spec = "2.4, 2.10, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Box {
+    item: {type}
+}
+
+fn main() {
+    const box = Box(item: {sample})
+    print(box.item)
+}
+'''
+expect_output = ["{shown}"]
+rows_from = "values"

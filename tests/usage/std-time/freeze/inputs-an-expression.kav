@@ -1,0 +1,18 @@
+// Item: std.time.freeze
+// Category: inputs
+// About: The frozen moment may be an expression over named numbers.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: clock
+// expect test pass
+
+use std.time
+
+test "nine in the morning on new year's day" {
+    const new_year = 1_767_225_600_000
+    const hour = 3_600_000
+    time.freeze(new_year + 9 * hour)
+    assert time.now().iso() == "2026-01-01T09:00:00"
+}

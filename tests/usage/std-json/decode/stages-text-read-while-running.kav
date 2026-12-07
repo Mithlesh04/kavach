@@ -1,0 +1,27 @@
+// Item: std.json.decode
+// Category: stages
+// About: Text written in the program and the same text read while running decode to equal records.
+// Spec: 2.12, 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.io.read_line
+// Stdin:
+//     {"x": 1, "y": 2}
+// expect output: Point(x: 1, y: 2) true
+
+use std.io
+use std.json
+
+type Point {
+    x: Int
+    y: Int
+}
+
+const written = `\{"x": 1, "y": 2}`
+
+fn main() ! JsonError {
+    const known = try json.decode<Point>(written)
+    const read = try json.decode<Point>(io.read_line() ?? "")
+    print(known, known == read)
+}

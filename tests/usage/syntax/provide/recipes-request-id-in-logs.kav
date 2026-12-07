@@ -1,0 +1,34 @@
+// Item: provide
+// Category: recipes
+// About: Each request's id is provided once, and every log line written while handling it shows that id without passing it down.
+// Spec: 3.12, 2.21, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: distinct, for, tuple, optional
+// expect output: [r1] start /home
+// expect output: [r1] done
+// expect output: [r2] start /cart
+// expect output: [r2] done
+// expect output: [-] idle
+
+type RequestId = distinct String
+
+fn note(message: String) {
+    const id = RequestId.current() ?? RequestId("-")
+    print(`[{id.value}] {message}`)
+}
+
+fn handle(path: String) {
+    note(`start {path}`)
+    note("done")
+}
+
+fn main() {
+    for (id, path) in [("r1", "/home"), ("r2", "/cart")] {
+        provide RequestId = RequestId(id) {
+            handle(path)
+        }
+    }
+    note("idle")
+}

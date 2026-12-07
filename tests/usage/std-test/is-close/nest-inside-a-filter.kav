@@ -1,0 +1,16 @@
+// Item: std.test.is_close
+// Category: nest
+// About: test.is_close can be the test of filter: only the reading close to 0.1 + 0.2 is kept.
+// Spec: 14.7, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.len
+// expect output: 1
+
+use std.test
+
+fn main() {
+    const readings = [0.3, 0.31, 0.29]
+    print(readings.filter(r => test.is_close(0.1 + 0.2, r)).len())
+}

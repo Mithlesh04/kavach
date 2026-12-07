@@ -1,0 +1,28 @@
+// Item: std.image.new
+// Category: inputs
+// About: The pixels can be a list the program builds: here a 3 by 2 picture, grey levels that grow to the right.
+// Spec: 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.push, std.image.pixel
+// expect output: (0, 0, 0, 255)
+// expect output: (200, 200, 200, 255)
+
+use std.image
+
+fn main() {
+    let pixels: [UInt8] = []
+    for _ in 0..2 {
+        for x in 0..3 {
+            const level = UInt8(x * 100)
+            pixels.push(level)
+            pixels.push(level)
+            pixels.push(level)
+            pixels.push(255)
+        }
+    }
+    const ramp = image.new(3, 2, pixels)
+    print(ramp.pixel(0, 1))
+    print(ramp.pixel(2, 1))
+}

@@ -1,0 +1,15 @@
+// Item: std.math.to_radians
+// Category: nest
+// About: to_radians inside cos: the cosine of 60 degrees is near 0.5.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.cos, float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(math.cos(math.to_radians(60.0)).near(0.5))
+}

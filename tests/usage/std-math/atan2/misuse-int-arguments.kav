@@ -1,0 +1,18 @@
+// Item: std.math.atan2
+// Category: misuse
+// About: atan2 takes Float or Float32 coordinates; Ints from a grid must be converted.
+// Spec: 14.5, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(math.atan2(Float(row), Float(column)))
+// expect compile error
+
+use std.math
+
+fn main() {
+    const row: Int = 3
+    const column: Int = 4
+    print(math.atan2(row, column))       // error: type-mismatch
+}

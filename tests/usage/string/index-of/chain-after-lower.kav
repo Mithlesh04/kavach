@@ -1,0 +1,13 @@
+// Item: string.index_of
+// Category: chain
+// About: index_of works on what lower gives.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lower
+// expect output: 2
+
+fn main() {
+    print("MaSala".lower().index_of("s") ?? -1)
+}

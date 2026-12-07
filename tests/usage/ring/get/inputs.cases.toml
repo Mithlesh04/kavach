@@ -1,0 +1,22 @@
+schema = 1
+item = "ring.get"
+category = "inputs"
+about = "get given {what} reads {shown} from a ring holding [20, 30, 40]."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const recent = Ring<Int, max: 3>([10, 20, 30, 40])
+    print(recent.get({arg}) ?? 0)
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "arg", "shown"]
+rows = [
+  ["literal",        "a number",                        "1",                         "30"],
+  ["last-position",  "its length minus one",            "recent.len() - 1",          "40"],
+  ["own-item",       "an index read from its own item", "(recent.first() ?? 0) / 10", "40"],
+  ["past-the-end",   "its length",                      "recent.len()",              "0"],
+  ["below-zero",     "a number below 0",                "0 - 1",                     "0"],
+]

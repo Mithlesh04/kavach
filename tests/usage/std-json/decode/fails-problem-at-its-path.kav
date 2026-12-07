@@ -1,0 +1,34 @@
+// Item: std.json.decode
+// Category: fails
+// About: A field of the wrong type and a missing field are each an Invalid error with the path and what was wanted.
+// Spec: 2.12, 5.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, for
+// expect output: path "x" wants a whole number that fits `Int`
+// expect output: path "" wants a field `y`
+
+use std.json
+
+type Point {
+    x: Int
+    y: Int
+}
+
+fn explain(text: String) {
+    match json.decode<Point>(text) {
+        ok(p) => print(p),
+        err(JsonError.Invalid(problems)) => {
+            for p in problems {
+                print(`path "{p.path}" wants {p.expected}`)
+            }
+        }
+        err(e) => print(e),
+    }
+}
+
+fn main() {
+    explain(`\{"x": "3", "y": 4}`)
+    explain(`\{"x": 3}`)
+}

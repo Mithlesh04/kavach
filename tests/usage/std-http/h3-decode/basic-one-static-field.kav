@@ -1,0 +1,17 @@
+// Item: std.http.h3.decode
+// Category: basic
+// About: h3.decode reads a QPACK block whose one field line names an entry of the static table.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: :method: GET
+
+use std.http.h3
+
+fn main() ! H3Error {
+    // A prefix of two zeros (no dynamic table), then 0xD1: static entry 17.
+    for h in try h3.decode(Bytes([0, 0, 209])) {
+        print(`{h.name}: {h.value}`)
+    }
+}

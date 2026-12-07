@@ -1,0 +1,20 @@
+// Item: std.time.Duration
+// Category: mix
+// About: Durations are added up with += in a for loop.
+// Spec: 14.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 95000
+
+use std.time
+
+fn main() {
+    const steps = [30.seconds, 1.minutes, 5_000.ms]
+    let total = 0.ms
+    for step in steps {
+        total += step
+    }
+    print(total.ms)
+}

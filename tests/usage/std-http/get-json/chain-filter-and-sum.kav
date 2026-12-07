@@ -1,0 +1,25 @@
+// Item: std.http.get_json
+// Category: chain
+// About: Numbers from http.get_json are filtered and summed in one chain.
+// Spec: 14.11, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.json_response, std.json.of, std.net.listen, list.filter, list.sum
+// Needs: net
+// expect output: 50
+
+use std.http
+use std.json
+use std.net
+
+fn bills(r: Request) -> Response {
+    http.json_response(200, json.of([5, 20, 30, 8]))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, bills)
+    const url = `http://{listener.address()}/bills`
+    print((try http.get_json<[Int]>(url)).filter(n => n >= 10).sum())
+}

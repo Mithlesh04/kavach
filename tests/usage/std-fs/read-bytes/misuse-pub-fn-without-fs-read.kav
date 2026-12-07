@@ -1,0 +1,21 @@
+// Item: std.fs.read_bytes
+// Category: misuse
+// About: A public function that reads a file's bytes must list Fs.read in its uses clause.
+// Spec: 14.3, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn load_icon(path: String) -> Bytes ! FsError uses Fs.read {
+//         try fs.read_bytes(path)
+//     }
+// expect compile error
+
+use std.fs
+
+pub fn load_icon(path: String) -> Bytes ! FsError {
+    try fs.read_bytes(path)         // error: capability
+}
+
+fn main() {
+}

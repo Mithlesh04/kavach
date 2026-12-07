@@ -1,0 +1,19 @@
+// Item: list.capacity
+// Category: nest
+// About: A list from List.capacity, stored as a dict's value, keeps its limit there.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict
+// expect output: true
+
+fn groups(size: Int) {
+    let teams: {String: [String]} = {"red": List.capacity(size)}
+    teams["red"].push("Asha")
+    print(teams["red"]?.is_full())
+}
+
+fn main() {
+    groups(1)
+}

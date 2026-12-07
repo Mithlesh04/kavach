@@ -1,0 +1,26 @@
+// Item: never-runs
+// Category: forms
+// About: An else if that compares the same variable in a way an earlier condition already covers can't be true, so it gets a warning.
+// Spec: 4.7, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// expect warning
+// expect output: free shipping
+// expect output: paid shipping
+
+fn shipping(total: Int) -> String {
+    if total > 100 {
+        "free shipping"
+    } else if total > 1000 {            // warning: check
+        "free gift"
+    } else {
+        "paid shipping"
+    }
+}
+
+fn main() {
+    print(shipping(5000))
+    print(shipping(50))
+}

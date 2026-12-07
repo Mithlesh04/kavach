@@ -1,0 +1,26 @@
+schema = 1
+item = "std.math.atan"
+category = "edges"
+about = "atan of the {type} {value} is near {near}."
+spec = "14.5, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn angle(value: {type}) {
+    print(math.atan(value).near({near}))
+}
+
+fn main() {
+    angle({value})
+}
+'''
+expect_output = ["true"]
+columns = ["case", "type", "value", "near"]
+rows = [
+  ["zero",        "Float",    "0.0",    "0.0"],
+  ["huge",        "Float",    "1e300",  "math.pi / 2.0"],
+  ["huge-minus",  "Float",    "-1e300", "-math.pi / 2.0"],
+  ["Float32",     "Float32",  "1.0",    "Float32(math.pi) / 4.0"],
+]

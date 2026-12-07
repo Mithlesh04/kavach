@@ -1,0 +1,14 @@
+// Item: int.bit_or
+// Category: nest
+// About: bit_or inside a comparison checks that all bits are set.
+// Spec: 2.16, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    const low: UInt8 = 0x0f
+    const high: UInt8 = 0xf0
+    print(low.bit_or(high) == 255)
+}

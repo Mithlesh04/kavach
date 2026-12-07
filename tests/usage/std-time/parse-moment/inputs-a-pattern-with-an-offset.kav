@@ -1,0 +1,17 @@
+// Item: std.time.parse_moment
+// Category: inputs
+// About: The text may be a variable, and a pattern with an offset field reads other ways of writing a moment.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1793783100000
+// expect output: 1793783130000
+
+use std.time
+
+fn main() ! Error {
+    const stamp = "04/11/2026 09:05 +00:00"
+    print(try time.parse_moment(stamp, "DD/MM/YYYY HH:mm Z"))
+    print(try time.parse_moment("2026-11-04 14:35:30 +0530", "YYYY-MM-DD HH:mm:ss ZZ"))
+}

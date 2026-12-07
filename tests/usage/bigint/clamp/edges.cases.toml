@@ -1,0 +1,23 @@
+schema = 1
+item = "bigint.clamp"
+category = "edges"
+about = "{value} limited to {low}..={high} is {shown}."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn limit(value: BigInt, low: BigInt, high: BigInt) -> BigInt {
+    value.clamp(low, high)
+}
+
+fn main() {
+    print(limit({value}, {low}, {high}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "value", "low", "high", "shown"]
+rows = [
+  ["low-equals-high",   "5",              "2 ** 64",   "2 ** 64",   "18446744073709551616"],
+  ["at-high",           "2 ** 64",        "0",         "2 ** 64",   "18446744073709551616"],
+  ["inside",            "-(2 ** 64)",     "-(2 ** 65)", "0",        "-18446744073709551616"],
+]

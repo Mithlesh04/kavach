@@ -1,0 +1,29 @@
+// Item: std.fs.lines
+// Category: misuse
+// About: A public function that reads a file line by line must list Fs.read.
+// Spec: 14.3, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn count_lines(path: String) -> Int ! FsError uses Fs.read {
+//         let n = 0
+//         for _ in try fs.lines(path) {
+//             n += 1
+//         }
+//         n
+//     }
+// expect compile error
+
+use std.fs
+
+pub fn count_lines(path: String) -> Int ! FsError {
+    let n = 0
+    for _ in try fs.lines(path) {       // error: capability
+        n += 1
+    }
+    n
+}
+
+fn main() {
+}

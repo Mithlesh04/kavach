@@ -1,0 +1,16 @@
+// Item: std.text.nfd
+// Category: chain
+// About: nfd then nfc gives back the joined form.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.text.nfc
+// expect output: true
+
+use std.text
+
+fn main() {
+    const word = `caf\u{E9}`
+    print(text.nfc(text.nfd(word)) == word)
+}

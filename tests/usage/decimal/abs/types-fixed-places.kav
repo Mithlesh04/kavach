@@ -1,0 +1,14 @@
+// Item: decimal.abs
+// Category: types
+// About: abs of a Decimal with fixed places keeps its type and its places.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.1)
+// expect output: 3.50
+
+fn main() {
+    const loss: Decimal<digits: 10, places: 2> = -3.50
+    print(loss.abs())
+}

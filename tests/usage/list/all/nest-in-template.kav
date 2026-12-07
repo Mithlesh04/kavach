@@ -1,0 +1,13 @@
+// Item: list.all
+// Category: nest
+// About: all sits inside a template string that reports a check.
+// Spec: 2.2, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: all in stock: true
+
+fn main() {
+    const stock = [3, 1, 7]
+    print(`all in stock: {stock.all(n => n > 0)}`)
+}

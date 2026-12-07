@@ -1,0 +1,16 @@
+// Item: set.sum
+// Category: fails
+// About: A whole-number sum that leaves its type panics, as + does.
+// Spec: 14.2, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic
+
+fn total(values: Set<Int8>) -> Int8 {
+    values.sum(v => v)
+}
+
+fn main() {
+    print(total(Set.of(100, 27, 1)))
+}

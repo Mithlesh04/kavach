@@ -1,0 +1,18 @@
+// Item: int.neg
+// Category: mix
+// About: A for loop adds up each move turned back, to find the way home.
+// Spec: 2.16, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: -5
+
+fn main() {
+    const moves = [3, -2, 4]
+    let back = 0
+    for step in moves {
+        back += step.neg()
+    }
+    print(back)
+}

@@ -1,0 +1,29 @@
+// Item: unsafe
+// Category: mix
+// About: p.text() copies the text up to the first zero byte, and gives none for a null pointer.
+// Spec: 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: optional
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: hi
+// expect output: none
+
+fn main() {
+    unsafe {
+        const greeting: Ptr<UInt8> = alloc(4)
+        greeting.write(0, 104)
+        greeting.write(1, 105)
+        print(greeting.text())
+        free(greeting)
+        const missing: Ptr<UInt8> = Ptr.from_int(0)
+        print(missing.text())
+    }
+}

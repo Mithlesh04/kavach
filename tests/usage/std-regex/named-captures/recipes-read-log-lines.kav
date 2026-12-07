@@ -1,0 +1,24 @@
+// Item: std.regex.Regex.named_captures
+// Category: recipes
+// About: Read the level and message of each log line with named groups.
+// Spec: 14.8, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lines, string.lower
+// expect output: warn: disk at 80%
+// expect output: error: disk full
+
+use std.regex
+
+fn main() ! Error {
+    const log = `[WARN] disk at 80%\n[INFO] all good\n[ERROR] disk full`
+    const entry = try regex.new("^\[(?<level>[A-Z]+)\] (?<message>.*)$")
+    for line in log.lines() {
+        const parts = entry.named_captures(line) ?? {:}
+        const level = parts["level"] ?? "INFO"
+        if level != "INFO" {
+            print(`{level.lower()}: {parts["message"] ?? ""}`)
+        }
+    }
+}

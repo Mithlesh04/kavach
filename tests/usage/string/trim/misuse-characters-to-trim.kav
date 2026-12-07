@@ -1,0 +1,14 @@
+// Item: string.trim
+// Category: misuse
+// About: trim takes no characters to remove, as Python's strip does; remove_prefix and remove_suffix take text off.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print("--chai--".remove_prefix("--").remove_suffix("--"))
+// expect compile error
+
+fn main() {
+    print("--chai--".trim("-"))        // error: arguments
+}

@@ -1,0 +1,14 @@
+// Item: bytes.push_varint
+// Category: basic
+// About: push_varint adds a number in unsigned LEB128 to the end of a let's bytes.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Bytes(ac02)
+
+fn main() {
+    let out = Bytes([])
+    out.push_varint(300)
+    print(out)
+}

@@ -1,0 +1,21 @@
+schema = 1
+item = "bytes.text"
+category = "edges"
+about = "{says}"
+spec = "2.13"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["empty",      '"[" + (Bytes([]).text() ?? "?") + "]"', "[]",    "No bytes are empty text."],
+  ["bad-byte",   "Bytes([255]).text()",                  "none",  "A byte that UTF-8 never uses gives none."],
+  ["cut-letter", '"é".bytes()[0:1].text()',              "none",  "Half of a letter's bytes is not UTF-8."],
+  ["clamped",    '"chai".bytes().text(2, 99) ?? "?"',    "ai",    "An end past the bytes is clamped."],
+  ["emoji",      'Bytes([240, 159, 152, 128]).text() ?? "?"', "😀", "Four bytes make one emoji."],
+]

@@ -1,0 +1,29 @@
+// Item: kavach-cli.audit
+// Category: fails
+// About: kavach audit --fail-on-unsafe ends with exit code 1 when it lists unsafe code, so CI can refuse it.
+// Spec: 10.5, 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe
+// Command: kavach audit --fail-on-unsafe
+// File: kavach.toml
+//     [package]
+//     name = "points"
+//     version = "0.1.0"
+//     unsafe = true
+// expect exit: 1
+
+type Point {
+    x: Int32
+    y: Int32
+}
+
+fn main() {
+    unsafe {
+        const points: Ptr<Point> = alloc(1)
+        points.write(0, Point(x: 3, y: 4))
+        print(points.read(0).y)
+        free(points)
+    }
+}

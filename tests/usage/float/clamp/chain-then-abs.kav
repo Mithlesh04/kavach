@@ -1,0 +1,14 @@
+// Item: float.clamp
+// Category: chain
+// About: The clamped value feeds abs.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.abs
+// expect output: 5.0
+
+fn main() {
+    const pull = -7.5
+    print(pull.clamp(-5.0, 5.0).abs())
+}

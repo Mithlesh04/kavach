@@ -1,0 +1,25 @@
+// Item: panic
+// Category: forms
+// About: panic can stand where a value is expected, as the arm of a match that can't happen in a correct program.
+// Spec: 5.6, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, for
+// expect output: 1
+// expect output: 3
+// expect panic: unknown level medium
+
+fn rate(level: String) -> Int {
+    match level {
+        "low" => 1,
+        "high" => 3,
+        _ => panic(`unknown level {level}`),
+    }
+}
+
+fn main() {
+    for level in ["low", "high", "medium"] {
+        print(rate(level))
+    }
+}

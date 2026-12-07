@@ -1,0 +1,18 @@
+// Item: operator.arithmetic
+// Category: recipes
+// About: A bill is split among friends with `/`, and `%` gives the rupees left over.
+// Spec: 1.8, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: each pays 416, 2 left over
+
+fn split(bill: Int, friends: Int) -> String {
+    const share = bill / friends
+    const left_over = bill % friends
+    `each pays {share}, {left_over} left over`
+}
+
+fn main() {
+    print(split(1250, 3))
+}

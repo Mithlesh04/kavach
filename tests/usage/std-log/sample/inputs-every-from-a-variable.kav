@@ -1,0 +1,23 @@
+// Item: std.log.sample
+// Category: inputs
+// About: every may be a variable.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: WARN Slow(ms: 101)
+// expect output: WARN Slow(ms: 105)
+
+use std.log
+
+type Slow: LogEvent {
+    ms: Int
+}
+
+fn main() {
+    const rate = 4
+    const slow = log.sample<Slow>(every: rate)
+    for ms in 101..=106 {
+        slow.warn(Slow(ms: ms))
+    }
+}

@@ -1,0 +1,14 @@
+// Item: float.from_bits
+// Category: chain
+// About: The Float read from 2.5's bits feeds fract.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.fract
+// expect output: 0.5
+
+fn main() {
+    const raw: UInt64 = 4612811918334230528
+    print(Float.from_bits(raw).fract())
+}

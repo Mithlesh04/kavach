@@ -1,0 +1,15 @@
+// Item: std.vec.Mat4.identity
+// Category: basic
+// About: The identity matrix gives a point back unchanged.
+// Spec: 14.28
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Vec4(x: 1.0, y: 2.0, z: 3.0, w: 1.0)
+
+use std.vec
+
+fn main() {
+    const m: Mat4<Float> = Mat4.identity()
+    print(m @ Vec4(x: 1.0, y: 2.0, z: 3.0, w: 1.0))
+}

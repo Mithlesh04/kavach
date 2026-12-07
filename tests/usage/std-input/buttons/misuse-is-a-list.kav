@@ -1,0 +1,17 @@
+// Item: std.input.buttons
+// Category: misuse
+// About: `buttons()` gives a list of names, not one name.
+// Spec: 14.26
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const first: String = input.buttons()[0]
+// expect compile error
+
+use std.input
+
+fn main() uses Input, Console {
+    const first: String = input.buttons()        // error: type-mismatch
+    print(first)
+}

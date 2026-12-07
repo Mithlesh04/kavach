@@ -1,0 +1,23 @@
+schema = 1
+item = "json.index"
+category = "edges"
+about = "Reading {name} never panics: it gives {shown}."
+spec = "2.12"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const doc: Json = {"tags": ["a"], "n": 5}
+    print({code})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "code", "shown"]
+rows = [
+  ["a-missing-key",          "doc[\"zip\"]",            "null"],
+  ["an-index-past-the-end",  "doc[\"tags\"][5]",        "null"],
+  ["a-key-of-a-number",      "doc[\"n\"][\"x\"]",        "null"],
+  ["an-index-of-an-object",  "doc[0]",                  "null"],
+  ["a-deep-missing-chain",   "doc[\"a\"][\"b\"][0][\"c\"]", "null"],
+  ["an-empty-key",           "doc[\"\"]",               "null"],
+]

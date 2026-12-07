@@ -1,0 +1,22 @@
+// Item: block
+// Category: misuse
+// About: A name made inside a block ends with the block, so it can't be read after it.
+// Spec: 1.9, 1.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const width = 4
+//     const area = {
+//         width * 3
+//     }
+//     print(area, width)
+// expect compile error
+
+fn main() {
+    const area = {
+        const width = 4
+        width * 3
+    }
+    print(area, width)      // error: unknown-name
+}

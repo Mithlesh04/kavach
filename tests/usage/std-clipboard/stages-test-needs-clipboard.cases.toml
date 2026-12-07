@@ -1,0 +1,24 @@
+schema = 1
+item = "{func}"
+category = "stages"
+about = "A test block has no capability it isn't given: {func} needs Clipboard, so calling it in a test without uses Clipboard is refused by kavach check."
+spec = "11.8, 14.17, 8.1, 13.6"
+since = "1.0.0"
+source = "ai"
+stages = "check"
+uses = "test"
+template = '''
+use std.clipboard
+use std.image
+
+test "{func} in a test" {
+    {call}    // error: capability
+}
+'''
+expect_compile_error = true
+columns = ["func", "call"]
+rows = [
+  ["std.clipboard.read_text",   'const _text = try clipboard.read_text()'],
+  ["std.clipboard.write_text",  'try clipboard.write_text("order 7: refunded")'],
+  ["std.clipboard.write_image", 'try clipboard.write_image(image.new(1, 1, [255, 0, 0, 255]))'],
+]

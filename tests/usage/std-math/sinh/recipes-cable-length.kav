@@ -1,0 +1,19 @@
+// Item: std.math.sinh
+// Category: recipes
+// About: The length of a hanging cable's curve, a * sinh(x / a), to two places.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.round
+// expect output: 11.75
+
+use std.math
+
+fn cable_length(sag_scale: Float, half_span: Float) -> Float {
+    math.round(sag_scale * math.sinh(half_span / sag_scale), 2)
+}
+
+fn main() {
+    print(cable_length(10.0, 10.0))
+}

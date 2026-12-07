@@ -1,0 +1,22 @@
+// Item: std.fs.lines
+// Category: chain
+// About: A stream of lines has a list's reading methods, so count follows fs.lines directly.
+// Spec: 14.3, 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.count, string.starts_with
+// Known-bug: not built (spec 2.22)
+// Needs: files
+// expect output: 2
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-lines-chain"
+    const path = `{dir}/todo.txt`
+    try fs.create_dir(dir)
+    try fs.write_text(path, `[x] milk\n[ ] eggs\n[x] bread`)
+    print((try fs.lines(path)).count(line => line.starts_with("[x]")))
+    try fs.remove_all(dir)
+}

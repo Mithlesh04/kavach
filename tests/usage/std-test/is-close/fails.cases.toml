@@ -1,0 +1,21 @@
+schema = 1
+item = "std.test.is_close"
+category = "fails"
+about = "test.is_close with {bad} breaks its contract, so the program panics."
+spec = "14.7, 7.1"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.test
+
+fn main() {
+    print(test.is_close(1.0, 1.0, {bad}))
+}
+"""
+expect_panic = ""
+columns = ["case", "bad"]
+rows = [
+  ["negative-abs",  "abs: -1e-9"],
+  ["negative-ulps", "ulps: -1"],
+  ["nan-rel",       "rel: 0.0 / 0.0"],
+]

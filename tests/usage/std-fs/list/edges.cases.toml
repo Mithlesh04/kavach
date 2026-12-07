@@ -1,0 +1,28 @@
+schema = 1
+item = "std.fs.list"
+category = "edges"
+about = "fs.list of a folder holding only {name} gives that one name."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.create_dir, std.fs.write_text"
+needs = "files"
+template = """
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-list-edges"
+    try fs.create_dir(dir + "/box")
+    {make}
+    print(try fs.list(dir + "/box"))
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["{shown}"]
+columns = ["name", "make", "shown"]
+rows = [
+  ["an empty folder",       'try fs.create_dir(dir + "/box/empty")',        '["empty"]'],
+  ["an empty file",         'try fs.write_text(dir + "/box/blank.txt", "")', '["blank.txt"]'],
+  ["a Unicode name",        'try fs.write_text(dir + "/box/चाय.txt", "x")',  '["चाय.txt"]'],
+  ["a name with no ending", 'try fs.write_text(dir + "/box/Makefile", "x")', '["Makefile"]'],
+]

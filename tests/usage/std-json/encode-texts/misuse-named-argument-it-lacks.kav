@@ -1,0 +1,21 @@
+// Item: std.json.encode_texts
+// Category: misuse
+// About: encode_texts takes only the value; a separator is joined afterwards, not passed to it.
+// Spec: 2.12, 3.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(json.encode_texts(Row(id: 1, name: "pen")).map(t => t ?? "").join(";"))
+// expect compile error
+
+use std.json
+
+type Row {
+    id: Int
+    name: String
+}
+
+fn main() {
+    print(json.encode_texts(Row(id: 1, name: "pen"), sep: ";"))     // error: arguments
+}

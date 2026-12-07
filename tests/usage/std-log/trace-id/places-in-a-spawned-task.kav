@@ -1,0 +1,21 @@
+// Item: std.log.trace_id
+// Category: places
+// About: Inside a task spawned in a span, trace_id gives the span's trace, as a task keeps the trace of the code that spawned it.
+// Spec: 14.12, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.log
+
+fn current() -> String? {
+    log.trace_id()
+}
+
+fn main() {
+    log.span("request") {
+        const task = spawn current()
+        print((task.wait() catch none) == log.trace_id())
+    }
+}

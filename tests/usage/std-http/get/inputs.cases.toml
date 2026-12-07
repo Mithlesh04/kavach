@@ -1,0 +1,33 @@
+schema = 1
+item = "std.http.get"
+category = "inputs"
+about = "http.get takes its URL as {how}; the handler sees the path {path}."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.http.serve, std.http.text, std.net.listen"
+needs = "net"
+template = """
+use std.http
+use std.net
+
+fn echo(r: Request) -> Response {
+    http.text(200, r.path)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, echo)
+    const base = "http://" + listener.address()
+    const page = try http.get({arg})
+    print(page.body.text() ?? "")
+}
+"""
+expect_output = ["{path}"]
+columns = ["how", "arg", "path"]
+rows = [
+  ["text-joined-in-place", "base + \"/menu\"",                        "/menu"],
+  ["a-template",           "`{base}/menu`",                            "/menu"],
+  ["a-list-item",          "[base + \"/first\", base + \"/second\"][1]", "/second"],
+  ["a-deep-path",          "base + \"/shop/tea/green\"",               "/shop/tea/green"],
+]

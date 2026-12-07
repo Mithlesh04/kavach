@@ -1,0 +1,22 @@
+// Item: kavach-cli.fix
+// Category: forms
+// About: kavach fix writes var, which isn't Kavach, as let.
+// Spec: 12.7, 1.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: let
+// Stages: check, fix
+// Fix:
+//     fn main() {
+//         let count = 0
+//         count += 1
+//         print(count)
+//     }
+// expect compile error
+
+fn main() {
+    var count = 0                      // error: not-kavach
+    count += 1
+    print(count)
+}

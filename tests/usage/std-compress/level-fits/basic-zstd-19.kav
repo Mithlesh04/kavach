@@ -1,0 +1,14 @@
+// Item: std.compress.level_fits
+// Category: basic
+// About: compress.level_fits says whether a level is one of a format's levels.
+// Spec: 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.compress
+
+fn main() {
+    print(compress.level_fits(Format.Zstd, 19))
+}

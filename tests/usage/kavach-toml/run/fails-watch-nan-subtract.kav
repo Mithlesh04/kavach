@@ -1,0 +1,26 @@
+// Item: kavach-toml.run.watch_nan
+// Category: fails
+// About: With watch_nan = true, inf - inf in the program's code panics and names the operation.
+// Spec: 5.9, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: infinity
+// File: kavach.toml
+//     [package]
+//     name = "lab"
+//     version = "0.1.0"
+//
+//     [run]
+//     watch_nan = true
+// expect output: 2.5
+// expect panic: NaN watch: inf - inf gives NaN
+
+fn spread(high: Float, low: Float) -> Float {
+    high - low
+}
+
+fn main() {
+    print(spread(4.0, 1.5))
+    print(spread(infinity, infinity))
+}

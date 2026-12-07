@@ -1,0 +1,20 @@
+// Item: std.time.parse_moment
+// Category: mix
+// About: The gap between two moments read from text is compared with a Duration's milliseconds.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Duration
+// expect output: 2500
+// expect output: slow
+
+use std.time
+
+fn main() ! Error {
+    const sent = try time.parse_moment("2026-11-04T09:05:30Z")
+    const answered = try time.parse_moment("2026-11-04T09:05:32.500Z")
+    const took = answered - sent
+    print(took)
+    print(if took > 2.seconds.ms { "slow" } else { "fast" })
+}

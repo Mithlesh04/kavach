@@ -1,0 +1,18 @@
+// Item: require
+// Category: edges
+// About: A require on a Float holds for a small positive value.
+// Spec: 7.1, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 20.0
+
+fn speed(distance: Float, hours: Float) -> Float
+    require hours > 0.0
+{
+    distance / hours
+}
+
+fn main() {
+    print(speed(10.0, 0.5))
+}

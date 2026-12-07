@@ -1,0 +1,21 @@
+// Item: std.json.items
+// Category: forms
+// About: json.items takes json.decode's named arguments, here skipping fields the type doesn't have.
+// Spec: 2.12, 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.12)
+// Uses: stream.to_list, string.bytes
+// expect output: [Order(id: 1), Order(id: 2)]
+
+use std.json
+
+type Order {
+    id: Int
+}
+
+fn main() ! JsonError {
+    const chunks = [`[\{"id": 1, "note": "gift"}, \{"id": 2}]`.bytes()]
+    print(try json.items<Order>(chunks, unknown: JsonUnknown.Ignore).to_list())
+}

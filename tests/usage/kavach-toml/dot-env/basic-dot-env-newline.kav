@@ -1,0 +1,20 @@
+// Item: kavach-toml.env.file
+// Category: basic
+// About: A \n inside a double-quoted .env value is a line break, so the value prints on two lines.
+// Spec: 10.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: env, reveal
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: .env
+//     SHOP_BANNER="Open today\nClosed on Sunday"
+// expect output: Open today
+// expect output: Closed on Sunday
+
+fn main() {
+    print(reveal(env("SHOP_BANNER") catch "unset"))
+}

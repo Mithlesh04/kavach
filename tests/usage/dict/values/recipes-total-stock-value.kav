@@ -1,0 +1,15 @@
+// Item: dict.values
+// Category: recipes
+// About: The values of a stock dict give its total and its largest line.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum, list.max
+// expect output: total 1950, largest 1200
+
+fn main() {
+    const stock_value = {"tea": 1200, "jam": 450, "rusk": 300}
+    const values = stock_value.values()
+    print(`total {values.sum(v => v)}, largest {values.max() ?? 0}`)
+}

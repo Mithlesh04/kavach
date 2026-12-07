@@ -1,0 +1,27 @@
+// Item: std.log.name_span
+// Category: recipes
+// About: A small router names the request's span by the pattern it matched, never by the path with its id.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log.span, string.starts_with
+// expect output: order page
+// expect output: not found
+
+use std.log
+
+fn handle(path: String) -> String {
+    log.span("GET") {
+        if path.starts_with("/orders/") {
+            log.name_span("GET /orders/:id")
+            return "order page"
+        }
+        "not found"
+    }
+}
+
+fn main() {
+    print(handle("/orders/7"))
+    print(handle("/carts/2"))
+}

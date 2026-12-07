@@ -1,0 +1,21 @@
+// Item: decimal.round_even
+// Category: mix
+// About: An if chooses round_even or round, so one tie gives two answers.
+// Spec: 14.2, 1.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: decimal.round, if
+// expect output: 2.34 2.35
+
+fn settle(amount: Decimal, bankers: Bool) -> Decimal {
+    if bankers {
+        amount.round_even(2)
+    } else {
+        amount.round(2)
+    }
+}
+
+fn main() {
+    print(settle(2.345, true), settle(2.345, false))
+}

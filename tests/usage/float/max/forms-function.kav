@@ -1,0 +1,16 @@
+// Item: float.max
+// Category: forms
+// About: max is written as a method or as the function math.max, with the same result.
+// Spec: 14.2, 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.max
+// expect output: 9.75 9.75
+
+use std.math
+
+fn main() {
+    const first_try = 9.5
+    print(first_try.max(9.75), math.max(first_try, 9.75))
+}

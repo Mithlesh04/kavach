@@ -1,0 +1,16 @@
+// Item: float.fract
+// Category: inputs
+// About: fract is called on a function's result.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0.75
+
+fn elapsed(start: Float, end: Float) -> Float {
+    end - start
+}
+
+fn main() {
+    print(elapsed(1.25, 4.0).fract())
+}

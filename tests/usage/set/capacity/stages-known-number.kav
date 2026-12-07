@@ -1,0 +1,15 @@
+// Item: set.capacity
+// Category: stages
+// About: A size known while compiling, here a const set to a literal, is a compile error that names `Set<max: 3>`.
+// Spec: 2.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect compile error
+
+fn main() {
+    const size = 3
+    let seen: Set<String> = Set.capacity(size)     // error: check
+    seen.add("asha")
+    print(seen)
+}

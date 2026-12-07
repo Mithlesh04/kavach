@@ -1,0 +1,20 @@
+// Item: record.field
+// Category: stages
+// About: A literal set into an Int8 field that it doesn't fit is a compile error, as the value is known while compiling.
+// Spec: 2.4, 2.1, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     seat.row = 30
+// expect compile error
+
+type Seat {
+    row: Int8
+}
+
+fn main() {
+    let seat = Seat(row: 10)
+    seat.row = 300          // error: type-mismatch
+    print(seat.row)
+}

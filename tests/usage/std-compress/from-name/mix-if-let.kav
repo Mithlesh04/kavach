@@ -1,0 +1,22 @@
+// Item: std.compress.from_name
+// Category: mix
+// About: if let takes the format out of the optional only when the name is known.
+// Spec: 14.21, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if-let, for
+// expect output: br: Brotli
+// expect output: identity: not compressed
+
+use std.compress
+
+fn main() {
+    for name in ["br", "identity"] {
+        if let format = compress.from_name(name) {
+            print(`{name}: {format}`)
+        } else {
+            print(`{name}: not compressed`)
+        }
+    }
+}

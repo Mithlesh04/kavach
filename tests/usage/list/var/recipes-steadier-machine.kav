@@ -1,0 +1,18 @@
+// Item: list.var
+// Category: recipes
+// About: Of two machines with the same mean, the one with the smaller variance is steadier.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// expect output: A 3.0, B 9.0: A is steadier
+
+fn main() {
+    const machine_a = [10, 10, 13]
+    const machine_b = [8, 14, 11]
+    const var_a = machine_a.var(w => w) ?? 0.0
+    const var_b = machine_b.var(w => w) ?? 0.0
+    const steadier = if var_a < var_b { "A" } else { "B" }
+    print(`A {var_a}, B {var_b}: {steadier} is steadier`)
+}

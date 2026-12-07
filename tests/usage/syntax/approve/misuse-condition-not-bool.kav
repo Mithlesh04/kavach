@@ -1,0 +1,30 @@
+// Item: approve
+// Category: misuse
+// About: An approval's condition is a `Bool`, checked like code with the method's argument types.
+// Spec: 8.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: agent, capability
+// Fix:
+//     approve Refunds.refund when amount > 50 by "finance"
+// expect compile error
+
+type RefundError = Declined | Denied(reason: String)
+
+capability Refunds {
+    fn refund(order_id: Int, amount: Int) -> Int ! RefundError
+}
+
+agent Desk {
+    can Refunds.refund
+
+    approve Refunds.refund when amount by "finance"     // error: type-mismatch
+
+    on refund(order_id: Int, amount: Int) -> Int ! RefundError {
+        try Refunds.refund(order_id, amount)
+    }
+}
+
+fn main() {
+}

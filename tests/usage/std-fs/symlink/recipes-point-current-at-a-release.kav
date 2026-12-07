@@ -1,0 +1,24 @@
+// Item: std.fs.symlink
+// Category: recipes
+// About: A link named current points at the release in use, so a program reads its files through one fixed path.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.create_dir, std.fs.write_text, std.fs.read_text
+// Needs: files
+// Only: linux, macos
+// expect output: 2.0
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-symlink-recipes"
+    for version in ["1.0", "2.0"] {
+        try fs.create_dir(`{dir}/release-{version}`)
+        try fs.write_text(`{dir}/release-{version}/version.txt`, version)
+    }
+    try fs.symlink("release-2.0", `{dir}/current`)
+    print(try fs.read_text(`{dir}/current/version.txt`))
+    try fs.remove_all(dir)
+}

@@ -1,0 +1,14 @@
+// Item: decimal.max
+// Category: places
+// About: max runs inside a lambda that lifts each balance to at least 0.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [0, 4.30]
+
+fn main() {
+    const balances: [Decimal] = [-12.30, 4.30]
+    print(balances.map(b => b.max(0)))
+}

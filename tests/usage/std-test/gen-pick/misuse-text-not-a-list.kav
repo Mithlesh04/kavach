@@ -1,0 +1,23 @@
+// Item: std.test.Gen.pick
+// Category: misuse
+// About: gen.pick takes a list of items; text is not one, so its characters are listed first.
+// Spec: 14.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Sample
+// Fix:
+//         Size(letter: gen.pick(["S", "M", "L"]))
+// expect compile error
+
+type Size: Sample {
+    letter: String
+
+    fn sample(gen: Gen) -> Size {
+        Size(letter: gen.pick("SML"))       // error: type-mismatch
+    }
+}
+
+fn main() {
+    print(Size(letter: "M"))
+}

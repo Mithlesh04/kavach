@@ -1,0 +1,17 @@
+// Item: json.bool
+// Category: stages
+// About: bool() gives the same on a Json known while compiling as on the same Json parsed while running.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse
+// expect output: true true
+
+use std.json
+
+fn main() ! JsonError {
+    const known: Json = {"paid": true}
+    const parsed = try json.parse(`\{"paid": true}`)
+    print(known["paid"].bool() ?? false, parsed["paid"].bool() ?? false)
+}

@@ -1,0 +1,20 @@
+// Item: block
+// Category: forms
+// About: Each branch of an if is a block of several lines whose last expression is the branch's value.
+// Spec: 1.9, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// expect output: 90 with a 10 discount
+
+fn main() {
+    const total = 100
+    const message = if total >= 100 {
+        const discount = 10
+        `{total - discount} with a {discount} discount`
+    } else {
+        `{total} with no discount`
+    }
+    print(message)
+}

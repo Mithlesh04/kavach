@@ -1,0 +1,31 @@
+// Item: std.process.run
+// Category: recipes
+// About: A build step asks git for a file's object id and compares it with the one it knows, to see whether the file changed.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.create_dir, std.fs.write_text, std.fs.remove_all, string.trim
+// Needs: process, files
+// expect output: unchanged: true
+// expect output: unchanged: false
+
+use std.fs
+use std.process
+
+fn unchanged(path: String, known: String) -> Bool ! ProcessError uses Process("git") {
+    const done = try process.run("git", ["hash-object", path])
+    done.code == 0 and done.out.trim() == known
+}
+
+fn main() ! Error uses Fs, Process, Console {
+    const dir = "usage-proc-run-recipe"
+    try fs.create_dir(dir)
+    const path = `{dir}/settings.txt`
+    const known = "ce013625030ba8dba906f756967f9e9ca394464a"
+    try fs.write_text(path, `hello\n`)
+    print(`unchanged: {try unchanged(path, known)}`)
+    try fs.write_text(path, `hello, world\n`)
+    print(`unchanged: {try unchanged(path, known)}`)
+    try fs.remove_all(dir)
+}

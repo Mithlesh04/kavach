@@ -1,0 +1,16 @@
+// Item: set.len
+// Category: nest
+// About: len is compared with a list's len inside an if, to find repeated values.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len
+// expect output: some ids repeat
+
+fn main() {
+    const ids = [4, 7, 4]
+    if Set.of(4, 7, 4).len() < ids.len() {
+        print("some ids repeat")
+    }
+}

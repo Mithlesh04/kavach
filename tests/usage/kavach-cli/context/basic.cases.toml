@@ -1,0 +1,40 @@
+schema = 1
+item = "kavach-cli.context"
+category = "basic"
+about = "kavach context {target} gives the function's code with the outline of what it uses, and ends with exit code 0."
+spec = "13.4, 13.9"
+since = "1.0.0"
+source = "ai"
+command = "kavach context {target}"
+template = '''
+use orders
+
+fn main() {
+    print(orders.total_paid([orders.Order(id: 1, amount: 100, paid: true)]))
+}
+'''
+expect_exit = 0
+columns = ["name", "target"]
+rows = [
+  ["module-name",    "orders.total_paid"],
+  ["budget",         "orders.total_paid --budget 2000"],
+  ["plain-name",     "total_paid"],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "shop"
+version = "0.1.0"
+'''
+"src/orders.kav" = '''
+pub type Order {
+    id: Int
+    amount: Int
+    paid: Bool
+}
+
+pub fn total_paid(orders: [Order]) -> Int {
+    orders.filter(o => o.paid).sum(o => o.amount)
+}
+'''

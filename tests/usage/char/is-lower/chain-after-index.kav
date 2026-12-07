@@ -1,0 +1,13 @@
+// Item: char.is_lower
+// Category: chain
+// About: is_lower is called on the last character of a text.
+// Spec: 14.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.index
+// expect output: true
+
+fn main() {
+    print("ABc"[#1].is_lower())
+}

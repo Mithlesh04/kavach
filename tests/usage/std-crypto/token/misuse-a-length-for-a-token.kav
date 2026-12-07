@@ -1,0 +1,17 @@
+// Item: std.crypto.token
+// Category: misuse
+// About: crypto.token takes no length; another number of random bytes comes from random_bytes.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const key = crypto.random_bytes(16)
+// expect compile error
+
+use std.crypto
+
+fn main() {
+    const key = crypto.token(16)     // error: arguments
+    print(key.len())
+}

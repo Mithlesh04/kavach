@@ -1,0 +1,26 @@
+// Item: extern c
+// Category: basic
+// About: extern c "c" declares a function of the C library by its C name, and a call to it goes inside unsafe.
+// Spec: 10.7, 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "distances"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 42
+
+extern c "c" {
+    fn llabs(n: Int) -> Int
+}
+
+fn main() {
+    unsafe {
+        print(llabs(-42))
+    }
+}

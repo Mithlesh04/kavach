@@ -1,0 +1,15 @@
+// Item: std.collections.flatten
+// Category: nest
+// About: The flattened list's length counts every item of every list.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 5 items in 3 boxes
+
+use std.collections
+
+fn main() {
+    const boxes = [[1, 2], [3], [4, 5]]
+    print(`{collections.flatten(boxes).len()} items in {boxes.len()} boxes`)
+}

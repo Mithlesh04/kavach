@@ -1,0 +1,17 @@
+// Item: std.math.to_radians
+// Category: misuse
+// About: to_radians takes a Float or a Float32; whole degrees must be converted first.
+// Spec: 14.5, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(math.to_radians(Float(degrees)))
+// expect compile error
+
+use std.math
+
+fn main() {
+    const degrees: Int = 90
+    print(math.to_radians(degrees))       // error: type-mismatch
+}

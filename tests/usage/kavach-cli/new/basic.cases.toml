@@ -1,0 +1,21 @@
+schema = 1
+item = "kavach-cli.new"
+category = "basic"
+about = "{command} creates the project folder {folder}, with a lowercase kebab-case name, and ends with exit code 0."
+spec = "10.5, 10.3"
+since = "1.0.0"
+source = "ai"
+command = "{command}"
+template = '''
+fn main() {
+    print("not this one")
+}
+'''
+expect_exit = 0
+columns = ["name", "command", "folder"]
+rows = [
+  ["two-words",   "kavach new my-app",    "my-app"],
+  ["one-word",    "kavach new shop",      "shop"],
+  ["three-words", "kavach new order-bot-api", "order-bot-api"],
+  ["kv-alias",    "kv new notes",         "notes"],
+]

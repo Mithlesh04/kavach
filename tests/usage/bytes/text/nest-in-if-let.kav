@@ -1,0 +1,16 @@
+// Item: bytes.text
+// Category: nest
+// About: text is the value an if let takes apart.
+// Spec: 2.13, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper
+// expect output: HELLO
+
+fn main() {
+    const data = "hello".bytes()
+    if let words = data.text() {
+        print(words.upper())
+    }
+}

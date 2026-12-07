@@ -1,0 +1,26 @@
+schema = 1
+item = "stream"
+category = "declare"
+about = "A Stream<Int> is given {name}, and sum reads it item by item."
+spec = "2.22, 2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn total(s: Stream<Int>) -> Int {
+    s.sum(n => n)
+}
+
+fn main() {
+    {code}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "code", "shown"]
+rows = [
+  ["a-list-literal",        "print(total([1, 2, 3]))",                                    "6"],
+  ["a-range",               "print(total(1..=4))",                                        "10"],
+  ["a-list-variable",       "const prices = [5, 7]\n    print(total(prices) + prices[0])", "17"],
+  ["a-typed-constant",      "const s: Stream<Int> = [2, 3]\n    print(total(s))",          "5"],
+  ["a-range-up-to-its-end", "print(total(0..4))",                                         "6"],
+]
+known_bug = { "a-list-literal" = "not built (spec 2.22)", "a-range" = "not built (spec 2.22)", "a-list-variable" = "not built (spec 2.22)", "a-typed-constant" = "not built (spec 2.22)", "a-range-up-to-its-end" = "not built (spec 2.22)" }

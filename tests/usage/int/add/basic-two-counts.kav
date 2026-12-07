@@ -1,0 +1,13 @@
+// Item: int.add
+// Category: basic
+// About: add is the + of a number, called as a method.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 12
+
+fn main() {
+    const apples = 7
+    print(apples.add(5))
+}

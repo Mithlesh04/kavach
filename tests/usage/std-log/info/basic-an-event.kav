@@ -1,0 +1,19 @@
+// Item: std.log.info
+// Category: basic
+// About: log.info writes an event as one line: INFO, a space, and the event as print shows it.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: INFO Shipped(order_id: 7, items: 3)
+
+use std.log
+
+type Shipped: LogEvent {
+    order_id: Int
+    items: Int
+}
+
+fn main() {
+    log.info(Shipped(order_id: 7, items: 3))
+}

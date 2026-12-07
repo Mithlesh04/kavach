@@ -1,0 +1,59 @@
+schema = 1
+item = "spawn"
+category = "forms"
+about = "spawn{kind.word} runs {body.say} as a task bound with {bind.say}, and wait gives 42 however many cores there are."
+spec = "9.1, 9.8"
+since = "1.0.0"
+source = "ai"
+uses = "task.wait"
+strength = "3-wise"
+check = ["same-every-core-count"]
+template = """
+type Cart {
+    prices: [Int]
+
+    fn total(self) -> Int {
+        self.prices.sum(p => p)
+    }
+}
+
+fn add(a: Int, b: Int) -> Int {
+    a + b
+}
+
+fn sub(a: Int, b: Int) -> Int {
+    a - b
+}
+
+fn pick(name: String) -> fn(Int, Int) -> Int {
+    if name == "add" { add } else { sub }
+}
+
+fn main() {
+    const cart = Cart(prices: [20, 22])
+    {bind.code} = spawn{kind.word} {body.code}
+    print(job.wait() catch 0)
+    print(pick("sub")(cart.total(), 2))
+}
+"""
+expect_output = ["42", "40"]
+
+[axes]
+kind = [
+  { name = "plain", word = "" },
+  { name = "thread", word = " thread" },
+  { name = "cores", word = " cores" },
+]
+body = [
+  { name = "call", say = "a call", code = "add(20, 22)" },
+  { name = "block", say = "a block", code = "{{ add(20, 22) }}" },
+  { name = "method-call", say = "a method call", code = "cart.total()" },
+  { name = "worked-out-function", say = "a call of a function worked out at the spawn", code = "pick(\"add\")(20, 22)" },
+]
+bind = [
+  { name = "const", say = "const", code = "const job" },
+  { name = "typed", say = "a written type", code = "const job: Task<Int>" },
+]
+
+[run]
+cores = [1, 2, "all"]

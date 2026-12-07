@@ -1,0 +1,16 @@
+// Item: list.median
+// Category: misuse
+// About: median's lambda must give a number; text has an order, but no middle value to average.
+// Spec: 14.2, 2.9, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const names = ["asha", "ravi", "mei"]
+//     print(names.median(n => n.len()) ?? 0.0)
+// expect compile error
+
+fn main() {
+    const names = ["asha", "ravi", "mei"]
+    print(names.median(n => n))                // error: type-mismatch
+}

@@ -1,0 +1,30 @@
+// Item: match
+// Category: recipes
+// About: Work out the delivery cost of each order from its kind of delivery and distance.
+// Spec: 4.3, 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [0, 40, 70, 120]
+
+type Delivery = Pickup | Standard(km: Int) | Express(km: Int)
+
+fn cost(delivery: Delivery) -> Int {
+    match delivery {
+        Delivery.Pickup => 0,
+        Delivery.Standard(km) if km <= 10 => 40,
+        Delivery.Standard(km) => 40 + (km - 10) * 3,
+        Delivery.Express(km) => 100 + km * 5,
+    }
+}
+
+fn main() {
+    const deliveries = [
+        Delivery.Pickup,
+        Delivery.Standard(km: 6),
+        Delivery.Standard(km: 20),
+        Delivery.Express(km: 4),
+    ]
+    print(deliveries.map(cost))
+}

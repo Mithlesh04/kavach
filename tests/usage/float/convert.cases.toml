@@ -1,0 +1,32 @@
+schema = 1
+item = "float"
+category = "convert"
+about = "A {source} holding {value} converts to {target} with `{target}(value)`, giving {shown}: a whole number cuts off the fraction."
+spec = "2.1, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn convert(value: {source}) -> {target} {
+    {target}(value)
+}
+
+fn main() {
+    print(convert({value}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "source", "value", "target", "shown"]
+rows = [
+  ["Float-to-Float32",           "Float",    "2.5",     "Float32",            "2.5"],
+  ["Float32-to-Float",           "Float32",  "-0.75",   "Float",              "-0.75"],
+  ["Float-to-Decimal",           "Float",    "2.5",     "Decimal",            "2.5"],
+  ["Float32-to-Decimal",         "Float32",  "-0.25",   "Decimal",            "-0.25"],
+  ["Float-to-Int",               "Float",    "-2.5",    "Int",                "-2"],
+  ["Float32-to-UInt8",           "Float32",  "200.75",  "UInt8",              "200"],
+  ["Float-to-Int-bits-12",       "Float",    "-2047.5", "Int<bits: 12>",      "-2047"],
+  ["Float-to-range",             "Float",    "1.5",     "Int<range: 1..=6>",  "1"],
+  ["Float-to-BigInt",            "Float",    "1e21",    "BigInt",             "1000000000000000000000"],
+  ["negative-half-to-UInt16",    "Float",    "-0.5",    "UInt16",             "0"],
+  ["Float-to-String",            "Float",    "2.5",     "String",             "2.5"],
+  ["Float32-to-String",          "Float32",  "0.1",     "String",             "0.1"],
+]

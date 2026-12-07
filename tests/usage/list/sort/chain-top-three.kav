@@ -1,0 +1,13 @@
+// Item: list.sort
+// Category: chain
+// About: The sorted copy is reversed and cut to give the three best scores.
+// Spec: 14.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [90, 85, 70]
+
+fn main() {
+    const scores = [50, 90, 70, 85]
+    print(scores.sort()[::-1][:3])
+}

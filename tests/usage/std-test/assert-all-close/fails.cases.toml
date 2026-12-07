@@ -1,0 +1,20 @@
+schema = 1
+item = "std.test.assert_all_close"
+category = "fails"
+about = "test.assert_all_close with {bad} breaks its contract, so the program panics."
+spec = "14.7, 7.1"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.test
+
+fn main() {
+    test.assert_all_close([1.0], [1.0], {bad}) catch _ => print("not close")
+}
+"""
+expect_panic = ""
+columns = ["case", "bad"]
+rows = [
+  ["negative-abs",  "abs: -0.5"],
+  ["negative-ulps", "ulps: -3"],
+]

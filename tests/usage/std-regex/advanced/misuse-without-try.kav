@@ -1,0 +1,17 @@
+// Item: std.regex.advanced
+// Category: misuse
+// About: regex.advanced can fail, so its error is handled with try, catch or match.
+// Spec: 14.8, 5.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const doubled = try regex.advanced("(\w)\1")
+// expect compile error
+
+use std.regex
+
+fn main() ! Error {
+    const doubled = regex.advanced("(\w)\1")   // error: can-fail
+    print(doubled.is_match("hello"))
+}

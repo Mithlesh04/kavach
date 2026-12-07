@@ -1,0 +1,15 @@
+// Item: std.math.perm
+// Category: nest
+// About: perm inside a quotient: ordered choices divided by k! give the unordered ones.
+// Spec: 14.5, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.factorial
+// expect output: 35
+
+use std.math
+
+fn main() {
+    print((math.perm(7, 3) ?? 0) / math.factorial(3))
+}

@@ -1,0 +1,19 @@
+// Item: std.math.log1p
+// Category: inputs
+// About: log1p takes the result of a call: the growth rate between two readings.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn growth(before: Float, after: Float) -> Float {
+    (after - before) / before
+}
+
+fn main() {
+    print(math.log1p(growth(100.0, 200.0)).near(math.ln(2.0)))
+}

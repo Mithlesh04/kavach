@@ -1,0 +1,17 @@
+// Item: std.time.Date.add_days
+// Category: misuse
+// About: add_days takes a whole number of days, not a Duration, since a Date has no time of day.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(start.add_days(2).iso())
+// expect compile error
+
+use std.time
+
+fn main() {
+    const start = time.Date(year: 2026, month: 11, day: 4)
+    print(start.add_days(2.days).iso())     // error: type-mismatch
+}

@@ -1,0 +1,44 @@
+// Item: pub use
+// Category: forms
+// About: A type re-exported with pub(out) use is the same type by both paths, so a value from one path is given where the other is named.
+// Spec: 10.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub(out), package
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [dependencies]
+//     store = { path = "store" }
+// File: store/kavach.toml
+//     [package]
+//     name = "store"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: store/src/client.kav
+//     pub(out) type Client {
+//         pub name: String
+//     }
+//
+//     pub(out) fn connect(name: String) -> Client {
+//         Client(name: name)
+//     }
+// File: store/src/lib.kav
+//     pub(out) use client.{Client, connect}
+// expect output: connected to shop
+
+use store
+use store.client
+
+fn describe(c: store.Client) -> String {
+    `connected to {c.name}`
+}
+
+fn main() {
+    const c: client.Client = client.connect("shop")
+    print(describe(c))
+}

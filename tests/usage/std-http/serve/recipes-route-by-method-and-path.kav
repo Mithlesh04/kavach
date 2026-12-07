@@ -1,0 +1,37 @@
+// Item: std.http.serve
+// Category: recipes
+// About: A small API serves one handler that routes each request by its method and path.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.text, std.http.request, std.net.listen
+// Needs: net
+// expect output: GET /orders: 200 two orders
+// expect output: POST /orders: 201 made
+// expect output: DELETE /orders: 405 not allowed
+// expect output: GET /users: 404 no route
+
+use std.http
+use std.net
+
+fn api(r: Request) -> Response {
+    match r.path {
+        "/orders" => match r.method {
+            "GET" => http.text(200, "two orders"),
+            "POST" => http.text(201, "made"),
+            _ => http.text(405, "not allowed"),
+        },
+        _ => http.text(404, "no route"),
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, api)
+    const base = `http://{listener.address()}`
+    for route in [["GET", "/orders"], ["POST", "/orders"], ["DELETE", "/orders"], ["GET", "/users"]] {
+        const answer = try http.request(route[0], `{base}{route[1]}`)
+        print(`{route[0]} {route[1]}: {answer.status} {answer.body.text() ?? ""}`)
+    }
+}

@@ -1,0 +1,13 @@
+// Item: freeze
+// Category: basic
+// About: freeze() gives a frozen dict that is read as the dict is.
+// Spec: 2.20
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2
+
+fn main() {
+    const limits = {"cpu": 2, "memory": 512}.freeze()
+    print(limits["cpu"] ?? 0)
+}

@@ -1,0 +1,37 @@
+// Item: literal
+// Category: forms
+// About: A tag with param takes {…} values in backticks: each becomes the placeholder its param function writes, and goes in params.
+// Spec: 10.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: type, union, template
+// expect output: select id from orders where owner = ? and qty > ?
+// expect output: 2
+
+type Param = Text(value: String) | Number(value: Int)
+
+type Query {
+    text: String
+    params: [Param] = []
+}
+
+literal sql: Query check check_sql param sqlite_param
+
+fn check_sql(text: String) -> [LiteralProblem] {
+    if text.starts_with("select") {
+        return []
+    }
+    [LiteralProblem(at: 0, message: "a query starts with select")]
+}
+
+fn sqlite_param(_n: Int) -> String {
+    "?"
+}
+
+fn main() {
+    const owner = "asha"
+    const q = sql`select id from orders where owner = {owner} and qty > {2}`
+    print(q.text)
+    print(q.params.len())
+}

@@ -1,0 +1,12 @@
+// Item: bytes.read_varint
+// Category: basic
+// About: read_varint reads an unsigned LEB128 number: 172 2 is 300.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 300
+
+fn main() {
+    print(Bytes([172, 2]).read_varint(0)?.value ?? 0)
+}

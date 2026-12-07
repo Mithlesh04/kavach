@@ -1,0 +1,14 @@
+// Item: match
+// Category: places
+// About: A match on one line is the body of a lambda.
+// Spec: 4.3, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: ["none", "one", "many", "many"]
+
+fn main() {
+    const counts = [0, 1, 2, 7]
+    print(counts.map(n => match n { 0 => "none", 1 => "one", _ => "many" }))
+}

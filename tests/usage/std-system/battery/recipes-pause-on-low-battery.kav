@@ -1,0 +1,28 @@
+// Item: std.system.battery
+// Category: recipes
+// About: A long job pauses when the machine runs on a battery below 20%, and goes on with no battery.
+// Spec: 14.25, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if-let
+// Needs: machine
+// expect output: true
+// expect output: false
+// expect output: false
+
+use std.system
+
+fn should_pause(battery: Battery?) -> Bool {
+    if let b = battery {
+        return not b.on_power and b.percent < 20
+    }
+    false
+}
+
+fn main() {
+    print(should_pause(Battery(percent: 15, charging: false, on_power: false, minutes_left: 40)))
+    print(should_pause(Battery(percent: 15, charging: true, on_power: true, minutes_left: -1)))
+    print(should_pause(none))
+    const _pause_now = should_pause(system.battery())
+}

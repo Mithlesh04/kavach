@@ -1,0 +1,22 @@
+// Item: std.json.decode_fields
+// Category: places
+// About: decode_fields runs in a lambda given to map, once for each row.
+// Spec: 2.12, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, catch
+// expect output: [Row(id: 1, name: "pen"), Row(id: 0, name: "?")]
+
+use std.json
+
+type Row {
+    id: Int
+    name: String
+}
+
+fn main() {
+    const columns = ["id", "name"]
+    const rows: [[Json]] = [[1, "pen"], ["two", "ink"]]
+    print(rows.map(r => json.decode_fields<Row>(columns, r) catch _ => Row(id: 0, name: "?")))
+}

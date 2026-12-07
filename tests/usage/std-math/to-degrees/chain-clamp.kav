@@ -1,0 +1,19 @@
+// Item: std.math.to_degrees
+// Category: chain
+// About: Degrees feed clamp, which keeps a steering angle within 30 degrees.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.clamp
+// expect output: 30.0
+
+use std.math
+
+fn steer(radians: Float) -> Float {
+    math.to_degrees(radians).clamp(-30.0, 30.0)
+}
+
+fn main() {
+    print(steer(1.0))
+}

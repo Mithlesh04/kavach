@@ -1,0 +1,15 @@
+// Item: union.name
+// Category: nest
+// About: name() is used inside a template.
+// Spec: 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: order 7 is Paid
+
+type Status = Pending | Paid | Refunded
+
+fn main() {
+    const status = Status.Paid
+    print(`order 7 is {status.name()}`)
+}

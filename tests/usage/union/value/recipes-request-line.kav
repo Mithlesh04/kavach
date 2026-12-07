@@ -1,0 +1,20 @@
+// Item: union.value
+// Category: recipes
+// About: Build the first line of an HTTP request from a method's text value.
+// Spec: 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: POST /orders HTTP/1.1
+// expect output: DELETE /orders/7 HTTP/1.1
+
+type Method = Get = "GET" | Post = "POST" | Delete = "DELETE"
+
+fn request_line(method: Method, path: String) -> String {
+    `{method.value()} {path} HTTP/1.1`
+}
+
+fn main() {
+    print(request_line(Method.Post, "/orders"))
+    print(request_line(Method.Delete, "/orders/7"))
+}

@@ -1,0 +1,26 @@
+// Item: std.compress.level_fits
+// Category: recipes
+// About: A level read from settings is used only when it fits the format; otherwise the format's usual level is used.
+// Spec: 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: brotli at 9
+// expect output: brotli at the usual level
+
+use std.compress
+
+fn level_for(format: Format, asked: Int) -> Int? {
+    if compress.level_fits(format, asked) { asked } else { none }
+}
+
+fn main() {
+    for asked in [9, 15] {
+        const level = level_for(Format.Brotli, asked)
+        if let n = level {
+            print(`brotli at {n}`)
+        } else {
+            print("brotli at the usual level")
+        }
+    }
+}

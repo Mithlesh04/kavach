@@ -1,0 +1,16 @@
+// Item: bigint.min
+// Category: misuse
+// About: min takes a BigInt, so an Int variable is a compile error.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(total.min(BigInt(cap)))
+// expect compile error
+
+fn main() {
+    const total: BigInt = 2 ** 70
+    const cap: Int = 1000
+    print(total.min(cap))       // error: type-mismatch
+}

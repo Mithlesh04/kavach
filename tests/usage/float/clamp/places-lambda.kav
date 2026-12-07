@@ -1,0 +1,14 @@
+// Item: float.clamp
+// Category: places
+// About: clamp is called inside a lambda given to map.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [0.0, 0.25, 1.0]
+
+fn main() {
+    const shades = [-0.5, 0.25, 1.75]
+    print(shades.map(s => s.clamp(0.0, 1.0)))
+}

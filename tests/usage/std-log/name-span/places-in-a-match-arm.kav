@@ -1,0 +1,29 @@
+// Item: std.log.name_span
+// Category: places
+// About: name_span works inside a match arm that picks the route's pattern.
+// Spec: 14.12, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect output: 200
+// expect output: 404
+
+use std.log
+
+fn route(path: String) -> Int {
+    log.span("GET") {
+        match path {
+            "/health" => {
+                log.name_span("GET /health")
+                200
+            },
+            _ => 404,
+        }
+    }
+}
+
+fn main() {
+    print(route("/health"))
+    print(route("/nope"))
+}

@@ -1,0 +1,17 @@
+// Item: std.crypto.aes_key
+// Category: misuse
+// About: crypto.aes_key takes no size: its keys are always 256 bits.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const key = crypto.aes_key()
+// expect compile error
+
+use std.crypto
+
+fn main() {
+    const key = crypto.aes_key(128)     // error: arguments
+    print(key.len())
+}

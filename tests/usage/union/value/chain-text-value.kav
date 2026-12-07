@@ -1,0 +1,15 @@
+// Item: union.value
+// Category: chain
+// About: The String value() gives takes text methods.
+// Spec: 2.6, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lower
+// expect output: post
+
+type Method = Get = "GET" | Post = "POST"
+
+fn main() {
+    print(Method.Post.value().lower())
+}

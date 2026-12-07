@@ -1,0 +1,13 @@
+// Item: bytes.crc32c
+// Category: basic
+// About: crc32c gives the CRC32C checksum, here of the standard check text.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    const sum = "123456789".bytes().crc32c()
+    print(sum == 3808858755)
+}

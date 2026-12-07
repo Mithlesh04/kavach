@@ -1,0 +1,23 @@
+schema = 1
+item = "frozen"
+category = "convert"
+about = "A frozen list turned into {name} with {code} is as the plain list would be."
+spec = "2.20, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const frozen = [3, 1, 2].freeze()
+    print({code})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "code", "shown"]
+rows = [
+  ["text",               "String(frozen)",               "[3, 1, 2]"],
+  ["a-template",         "`got {frozen}`",             "got [3, 1, 2]"],
+  ["a-plain-copy",       "frozen.unfreeze()",            "[3, 1, 2]"],
+  ["a-sorted-copy",      "frozen.sort()",                "[1, 2, 3]"],
+  ["a-mapped-list",      "frozen.map(n => n * 10)",      "[30, 10, 20]"],
+  ["in-a-tuple",         "(frozen, 1)",                  "([3, 1, 2], 1)"],
+]

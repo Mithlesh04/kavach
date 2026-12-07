@@ -1,0 +1,20 @@
+// Item: spawn
+// Category: misuse
+// About: spawn gives a Task, not the call's value; wait gives the value.
+// Spec: 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const answer: Int = job.wait() catch 0
+// expect compile error
+
+fn double(n: Int) -> Int {
+    n * 2
+}
+
+fn main() {
+    const job = spawn double(21)
+    const answer: Int = job             // error: type-mismatch
+    print(answer)
+}

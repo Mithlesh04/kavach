@@ -1,0 +1,39 @@
+// Item: pub(out)
+// Category: recipes
+// About: A small library offers one pub(out) function that turns titles into web slugs, keeping its helper private.
+// Spec: 10.1, 10.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, package, for, string.lower, string.split, list.filter, list.join
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [dependencies]
+//     slugs = { path = "slugs" }
+// File: slugs/kavach.toml
+//     [package]
+//     name = "slugs"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: slugs/src/lib.kav
+//     fn words(title: String) -> [String] {
+//         title.lower().split(" ").filter(w => w != "")
+//     }
+//
+//     pub(out) fn slug(title: String) -> String {
+//         words(title).join("-")
+//     }
+// expect output: hello-world
+// expect output: tea-and-cake
+
+use slugs
+
+fn main() {
+    for title in ["Hello World", "Tea  and Cake"] {
+        print(slugs.slug(title))
+    }
+}

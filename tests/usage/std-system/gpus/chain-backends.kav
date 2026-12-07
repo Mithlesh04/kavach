@@ -1,0 +1,17 @@
+// Item: std.system.gpus
+// Category: chain
+// About: The list from system.gpus() is filtered and counted in one chain.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.len
+// Needs: machine
+// expect output: true
+
+use std.system
+
+fn main() uses System {
+    const software = system.gpus().filter(g => g.kind == GpuKind.Software).len()
+    print(software >= 0)
+}

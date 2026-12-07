@@ -1,0 +1,21 @@
+schema = 1
+item = "std.random.Key.categorical"
+category = "edges"
+about = "categorical({weights}) always gives {index}: {name}."
+spec = "14.15"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.random
+
+fn main() {
+    print(random.key(4).categorical({weights}))
+}
+"""
+expect_output = ["{index}"]
+columns = ["name", "weights", "index"]
+rows = [
+  ["one-weight", "[5.0]", "0"],
+  ["a-tiny-last-weight", "[0.0, 0.0, 1e-300]", "2"],
+  ["a-huge-first-weight", "[1e300, 0.0]", "0"],
+]

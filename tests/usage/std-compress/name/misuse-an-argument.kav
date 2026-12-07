@@ -1,0 +1,16 @@
+// Item: std.compress.Format.name
+// Category: misuse
+// About: name takes no arguments; there is one name for each format.
+// Spec: 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(Format.Gzip.name())
+// expect compile error
+
+use std.compress
+
+fn main() {
+    print(Format.Gzip.name("x-gzip"))     // error: arguments
+}

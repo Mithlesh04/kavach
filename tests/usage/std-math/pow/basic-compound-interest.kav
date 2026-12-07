@@ -1,0 +1,15 @@
+// Item: std.math.pow
+// Category: basic
+// About: Money growing 5 percent a year for 2 years is multiplied by 1.05 to the power 2.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(math.pow(1.05, 2.0).near(1.1025))
+}

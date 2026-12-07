@@ -1,0 +1,29 @@
+schema = 1
+item = "std.math.ln"
+category = "edges"
+about = "ln of the {type} {value}: {show} is {shown}."
+spec = "14.5, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn natural(value: {type}) {
+    const log = math.ln(value)
+    print({show})
+}
+
+fn main() {
+    natural({value})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "show", "shown"]
+rows = [
+  ["zero",              "Float",    "0.0",      "log",                   "-inf"],
+  ["negative",          "Float",    "-2.0",     "log.is_nan()",          "true"],
+  ["e-squared",         "Float",    "math.e * math.e", "log.near(2.0)", "true"],
+  ["Float32-zero",      "Float32",  "0.0",      "log",                   "-inf"],
+  ["Float32-negative",  "Float32",  "-1.0",     "log.is_nan()",          "true"],
+  ["Float32-one",       "Float32",  "1.0",      "log.near(0.0)",         "true"],
+]

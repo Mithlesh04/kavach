@@ -1,0 +1,14 @@
+// Item: print
+// Category: misuse
+// About: The separator `sep:` is a String, so a number there is refused.
+// Spec: 1.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(1, 2, 3, sep: "0")
+// expect compile error
+
+fn main() {
+    print(1, 2, 3, sep: 0)      // error: type-mismatch
+}

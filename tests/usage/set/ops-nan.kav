@@ -1,0 +1,14 @@
+// Item: set
+// Category: ops
+// About: NaN is one value in a set, though `==` keeps NaN equal to nothing, so a NaN worked out twice is held once.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2 true
+
+fn main() {
+    let zero = 0.0
+    const readings = Set.of(zero / zero, 1.5, zero / zero)
+    print(`{readings.len()} {readings.contains(zero / zero)}`)
+}

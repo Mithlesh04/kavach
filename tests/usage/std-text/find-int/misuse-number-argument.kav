@@ -1,0 +1,16 @@
+// Item: std.text.find_int
+// Category: misuse
+// About: find_int reads text, not a number.
+// Spec: 14.9, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(text.find_int(String(42)) ?? 0)
+// expect compile error
+
+use std.text
+
+fn main() {
+    print(text.find_int(42) ?? 0)          // error: type-mismatch
+}

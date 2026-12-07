@@ -1,0 +1,28 @@
+schema = 1
+item = "std.fs.info"
+category = "edges"
+about = "fs.info of {name} gives the size {size}."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.write_text"
+needs = "files"
+template = """
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-info-edges"
+    try fs.create_dir(dir)
+    try fs.write_text(dir + "/edge.txt", {text})
+    print((try fs.info(dir + "/edge.txt")).size)
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["{size}"]
+columns = ["name", "text", "size"]
+rows = [
+  ["an empty file",                     '""',      "0"],
+  ["one ASCII character",               '"a"',     "1"],
+  ["é, two bytes in UTF-8",             '"é"',     "2"],
+  ["नमस्ते, eighteen bytes in UTF-8",     '"नमस्ते"', "18"],
+]

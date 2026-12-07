@@ -1,0 +1,14 @@
+// Item: list.count
+// Category: chain
+// About: count runs on the words split gives, counting one word.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split
+// expect output: 2
+
+fn main() {
+    const line = "to be or not to be"
+    print(line.split(" ").count(w => w == "be"))
+}

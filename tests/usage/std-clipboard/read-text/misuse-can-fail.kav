@@ -1,0 +1,20 @@
+// Item: std.clipboard.read_text
+// Category: misuse
+// About: `read_text` can fail, so its result needs `try`, `catch` or `match`.
+// Spec: 14.17, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const text = try clipboard.read_text()
+// expect compile error
+
+use std.clipboard
+
+fn pasted() -> String ! ClipboardError uses Clipboard {
+    const text = clipboard.read_text()      // error: can-fail
+    text
+}
+
+fn main() {
+}

@@ -1,0 +1,27 @@
+// Item: spawn process
+// Category: places
+// About: A loop starts one process for each line, and the results are waited for in the order they started.
+// Spec: 9.8, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.push, string.split, task.wait
+// Needs: process
+// expect output: 2
+// expect output: 1
+// expect output: 3
+
+fn word_count(line: String) -> Int {
+    line.split(" ").len()
+}
+
+fn main() {
+    const lines = ["one two", "three", "four five six"]
+    let jobs: [Task<Int>] = []
+    for line in lines {
+        jobs.push(spawn process word_count(line))
+    }
+    for job in jobs {
+        print(job.wait() catch -1)
+    }
+}

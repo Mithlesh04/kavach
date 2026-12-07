@@ -1,0 +1,18 @@
+// Item: std.crypto.check_password
+// Category: edges
+// About: With the password and the hash swapped, the second argument isn't a hash, so the check is false, never an error.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.hash_password
+// expect output: false
+// expect output: true
+
+use std.crypto
+
+fn main() {
+    const stored = crypto.hash_password("tiger")
+    print(crypto.check_password(stored, "tiger"))
+    print(crypto.check_password("tiger", stored))
+}

@@ -1,0 +1,13 @@
+// Item: int.trailing_zeros
+// Category: basic
+// About: trailing_zeros counts the 0 bits after the lowest 1.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4
+
+fn main() {
+    const flags: UInt8 = 0b1011_0000
+    print(flags.trailing_zeros())
+}

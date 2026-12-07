@@ -1,0 +1,16 @@
+// Item: std.base64.encode
+// Category: misuse
+// About: encode takes Bytes: text is turned into bytes first.
+// Spec: 14.20, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(base64.encode("hello".bytes()))
+// expect compile error
+
+use std.base64
+
+fn main() {
+    print(base64.encode("hello"))          // error: type-mismatch
+}

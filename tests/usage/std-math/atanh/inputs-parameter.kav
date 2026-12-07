@@ -1,0 +1,19 @@
+// Item: std.math.atanh
+// Category: inputs
+// About: atanh takes a number from a parameter, and is odd: atanh(-x) is -atanh(x).
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn odd_gap(x: Float) -> Float {
+    math.atanh(-x) + math.atanh(x)
+}
+
+fn main() {
+    print(odd_gap(0.3).near(0.0))
+}

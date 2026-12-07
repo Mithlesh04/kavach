@@ -1,0 +1,30 @@
+schema = 1
+item = "std.grpc.decode"
+category = "fails"
+about = "grpc.decode of a message that is {how} fails with BadMessage."
+spec = "14.14"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.grpc
+
+type Note {
+    text: String
+}
+
+fn main() {
+    match grpc.decode<Note>({bytes}) {
+        ok(n) => print(n.text),
+        err(e) => match e {
+            GrpcError.BadMessage(_) => print("BadMessage"),
+            _ => print(e),
+        },
+    }
+}
+"""
+expect_output = ["BadMessage"]
+columns = ["how", "bytes"]
+rows = [
+  ["text-longer-than-the-message", "Bytes([10, 5, 104])"],
+  ["a-length-cut-off",             "Bytes([10, 128])"],
+]

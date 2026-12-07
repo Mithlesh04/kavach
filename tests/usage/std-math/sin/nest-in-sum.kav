@@ -1,0 +1,19 @@
+// Item: std.math.sin
+// Category: nest
+// About: sin squared plus cos squared, inside one sum, is near 1.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.cos, float.near
+// expect output: true
+
+use std.math
+
+fn unit(angle: Float) -> Float {
+    math.sin(angle) * math.sin(angle) + math.cos(angle) * math.cos(angle)
+}
+
+fn main() {
+    print(unit(0.7).near(1.0))
+}

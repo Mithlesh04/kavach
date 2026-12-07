@@ -1,0 +1,20 @@
+// Item: std.term.white
+// Category: recipes
+// About: A settings list shows each value in white after its key; the values print as plain text when output is not a terminal.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, operator.range
+// expect output: host: localhost
+// expect output: port: 8080
+
+use std.term
+
+fn main() {
+    const keys = ["host", "port"]
+    const values = ["localhost", "8080"]
+    for i in 0..keys.len() {
+        print(keys[i] + ": " + term.white(values[i]))
+    }
+}

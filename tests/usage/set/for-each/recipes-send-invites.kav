@@ -1,0 +1,18 @@
+// Item: set.for_each
+// Category: recipes
+// About: Each guest gets one invite, though the list names one twice.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: invite sent to a@x.in
+// expect output: invite sent to b@x.in
+
+fn invite(email: String) {
+    print(`invite sent to {email}`)
+}
+
+fn main() {
+    const guests = Set.of("a@x.in", "b@x.in", "a@x.in")
+    guests.for_each(invite)
+}

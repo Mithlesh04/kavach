@@ -1,0 +1,31 @@
+// Item: list.left_join
+// Category: chain
+// About: left_join, filter and unique find the user ids that have orders but no user.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.map, list.unique
+// expect output: [4]
+
+type User {
+    id: Int
+    name: String
+}
+
+type Order {
+    user_id: Int
+    total: Float
+}
+
+fn main() {
+    const users = [User(id: 1, name: "asha"), User(id: 2, name: "ravi")]
+    const orders = [
+        Order(user_id: 1, total: 1.0),
+        Order(user_id: 4, total: 2.0),
+        Order(user_id: 2, total: 3.0),
+        Order(user_id: 4, total: 4.0),
+    ]
+    const rows = orders.left_join(users, .user_id, .id, (o, u) => (o.user_id, u == none))
+    print(rows.filter(r => r.1).map(r => r.0).unique())
+}

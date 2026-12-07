@@ -1,0 +1,20 @@
+// Item: std.json.of
+// Category: misuse
+// About: json.of makes a value, not text, so it takes no indent; stringify does.
+// Spec: 2.12, 3.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(json.stringify(User(name: "Asha"), indent: 2))
+// expect compile error
+
+use std.json
+
+type User {
+    name: String
+}
+
+fn main() {
+    print(json.of(User(name: "Asha"), indent: 2))     // error: arguments
+}

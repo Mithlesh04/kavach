@@ -1,0 +1,16 @@
+// Item: list.sum
+// Category: fails
+// About: sum keeps the lambda's type, so Int8 items added as Int8 past 127 panic with an overflow.
+// Spec: 14.2, 5.6, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic
+
+fn total(levels: [Int8]) -> Int8 {
+    levels.sum(n => n)
+}
+
+fn main() {
+    print(total([100, 100]))
+}

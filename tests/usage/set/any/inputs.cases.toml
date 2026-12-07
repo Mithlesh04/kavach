@@ -1,0 +1,25 @@
+schema = 1
+item = "set.any"
+category = "inputs"
+about = "any given {what} gives {shown}."
+spec = "14.2, 3.3, 3.4"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn is_large(n: Int) -> Bool {{
+    n > 100
+}}
+
+fn main() {{
+    const amounts = Set.of(40, 250, 90)
+    print(amounts.any({f}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "f", "shown"]
+rows = [
+  ["named-function",   "a named function",           "is_large",                   "true"],
+  ["lambda",           "a lambda that calls it",     "n => is_large(n * 2)",       "true"],
+  ["lambda-none-pass", "a lambda no value passes",   "n => is_large(n) and n < 200", "false"],
+  ["block-lambda",     "a lambda with a block",      "n => {\n        const half = n / 2\n        is_large(half)\n    }", "true"],
+]

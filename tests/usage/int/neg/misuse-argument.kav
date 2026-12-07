@@ -1,0 +1,15 @@
+// Item: int.neg
+// Category: misuse
+// About: neg takes no argument.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(debt.neg())
+// expect compile error
+
+fn main() {
+    const debt = 40
+    print(debt.neg(1))       // error: arguments
+}

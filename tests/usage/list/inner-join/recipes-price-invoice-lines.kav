@@ -1,0 +1,30 @@
+// Item: list.inner_join
+// Category: recipes
+// About: Invoice lines are joined with the products they name to price them.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, tuple
+// expect output: jam: 90
+// expect output: tea: 60
+
+type Product {
+    id: Int
+    name: String
+    price: Int
+}
+
+type Line {
+    product_id: Int
+    qty: Int
+}
+
+fn main() {
+    const products = [Product(id: 1, name: "tea", price: 20), Product(id: 2, name: "jam", price: 90)]
+    const lines = [Line(product_id: 2, qty: 1), Line(product_id: 1, qty: 3)]
+    const priced = lines.inner_join(products, .product_id, .id, (l, p) => (p.name, l.qty * p.price))
+    for (name, amount) in priced {
+        print(`{name}: {amount}`)
+    }
+}

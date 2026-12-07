@@ -1,0 +1,27 @@
+// Item: dict.capacity
+// Category: nest
+// About: Dict.capacity is given straight to a function, which stops adding when the dict is full.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.is_full
+// expect output: {"asha": 4, "ravi": 4}
+
+fn fill(seats: {String: Int}, names: [String]) -> {String: Int} {
+    let out = seats
+    for name in names {
+        if not out.is_full() {
+            out[name] = name.len()
+        }
+    }
+    out
+}
+
+fn plan(size: Int) {
+    print(fill(Dict.capacity(size), ["asha", "ravi", "mei"]))
+}
+
+fn main() {
+    plan(2)
+}

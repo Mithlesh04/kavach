@@ -1,0 +1,23 @@
+// Item: bytes.push_varint
+// Category: recipes
+// About: Pack words as a varint length followed by the word's bytes, as Protocol Buffers does.
+// Spec: 2.13, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.bytes, bytes.plus
+// expect output: Bytes(0268690003616263)
+
+fn pack(words: [String]) -> Bytes {
+    let out = Bytes([])
+    for word in words {
+        const data = word.bytes()
+        out.push_varint(UInt64(data.len()))
+        out += data
+    }
+    out
+}
+
+fn main() {
+    print(pack(["hi", "", "abc"]))
+}

@@ -1,0 +1,29 @@
+// Item: std.system.events
+// Category: fails
+// About: On macOS system.events isn't available yet: it closes the channel and fails with Failed, so a loop over the channel ends.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Channel, match
+// Needs: machine
+// Only: macos
+// expect output: failed
+// expect output: 0 events
+
+use std.system
+
+fn main() uses System, Console {
+    const (send, events) = Channel<SystemEvent>(capacity: 4)
+    system.events(send) catch e => {
+        match e {
+            SystemError.Failed(_) => print("failed"),
+            _ => print("another error"),
+        }
+    }
+    let count = 0
+    for _ in events {
+        count += 1
+    }
+    print(`{count} events`)
+}

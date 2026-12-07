@@ -1,0 +1,19 @@
+// Item: std.math.log
+// Category: recipes
+// About: The levels of a tree with 100 children a node that holds 500000 keys.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.ceil
+// expect output: 3.0
+
+use std.math
+
+fn levels(keys: Float, fan_out: Float) -> Float {
+    math.ceil(math.log(keys, fan_out))
+}
+
+fn main() {
+    print(levels(500000.0, 100.0))
+}

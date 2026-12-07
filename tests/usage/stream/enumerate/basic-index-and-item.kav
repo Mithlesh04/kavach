@@ -1,0 +1,18 @@
+// Item: stream.enumerate
+// Category: basic
+// About: enumerate gives a stream of (index, item) pairs.
+// Spec: 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: stream.to_list
+// Known-bug: not built (spec 2.22)
+// expect output: [(0, 5), (1, 2)]
+
+fn run(s: Stream<Int>) {
+    print(s.enumerate().to_list())
+}
+
+fn main() {
+    run([5, 2])
+}

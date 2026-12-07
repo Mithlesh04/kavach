@@ -1,0 +1,24 @@
+// Item: kavach-cli.fix
+// Category: forms
+// About: kavach fix writes term.ask, the old name, as term.prompt.
+// Spec: 12.7, 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.prompt
+// Stages: check, fix
+// Fix:
+//     use std.term
+//
+//     fn main() {
+//         const name = term.prompt("Your name?") ?? "friend"
+//         print(`Hello, {name}`)
+//     }
+// expect compile error
+
+use std.term
+
+fn main() {
+    const name = term.ask("Your name?") ?? "friend"     // error: check
+    print(`Hello, {name}`)
+}

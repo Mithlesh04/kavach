@@ -1,0 +1,17 @@
+// Item: std.system.cores
+// Category: misuse
+// About: system.cores() gives a Cores record, not a number: pick its logical or physical field.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const threads: Int = system.cores().logical
+// expect compile error
+
+use std.system
+
+fn main() {
+    const threads: Int = system.cores()         // error: type-mismatch
+    print(threads)
+}

@@ -1,0 +1,23 @@
+// Item: for
+// Category: stages
+// About: A for over a range whose end is worked out while running is not checked for its rounds, so reading past a list's end panics in the round that does.
+// Spec: 4.4, 1.8, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.range, list.index, fn
+// expect output: 1
+// expect output: 2
+// expect output: 3
+// expect panic: index 3 is out of range: the list has 3 items
+
+fn slots(rows: Int) -> Int {
+    rows + 1
+}
+
+fn main() {
+    const sizes = [1, 2, 3]
+    for i in 0..slots(3) {
+        print(sizes[i])
+    }
+}

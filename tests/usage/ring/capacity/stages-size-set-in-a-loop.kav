@@ -1,0 +1,17 @@
+// Item: ring.capacity
+// Category: stages
+// About: A let that a loop sets is no longer known while compiling, so Ring.capacity takes it, where a written number is a compile error.
+// Spec: 2.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [2, 3, 4]
+
+fn main() {
+    let size = 0
+    for _ in 0..3 {
+        size += 1
+    }
+    const recent: Ring<Int> = Ring.capacity(size, [1, 2, 3, 4])
+    print(recent)
+}

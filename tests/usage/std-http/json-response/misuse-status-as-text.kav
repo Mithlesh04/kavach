@@ -1,0 +1,19 @@
+// Item: std.http.json_response
+// Category: misuse
+// About: http.json_response's status is a number, not text.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.of
+// Fix:
+//     const answer = http.json_response(201, json.of(7))
+// expect compile error
+
+use std.http
+use std.json
+
+fn main() {
+    const answer = http.json_response("201", json.of(7))       // error: type-mismatch
+    print(answer.status)
+}

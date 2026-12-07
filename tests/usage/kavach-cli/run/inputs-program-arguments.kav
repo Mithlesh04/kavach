@@ -1,0 +1,20 @@
+// Item: kavach-cli.run
+// Category: inputs
+// About: Arguments after -- go to the program, even ones that look like options.
+// Spec: 10.5, 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.args
+// Command: kavach run -- --verbose daily
+// File: kavach.toml
+//     [package]
+//     name = "report"
+//     version = "0.1.0"
+// expect output: --verbose daily
+
+use std.cli
+
+fn main() {
+    print(cli.args().join(" "))
+}

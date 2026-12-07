@@ -1,0 +1,21 @@
+// Item: std.json.encode_texts
+// Category: places
+// About: encode_texts runs in a lambda given to map, once for each record.
+// Spec: 2.12, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [["pen", "2"], ["ink", "5"]]
+
+use std.json
+
+type Stock {
+    item: String
+    count: Int
+}
+
+fn main() {
+    const stock = [Stock(item: "pen", count: 2), Stock(item: "ink", count: 5)]
+    print(stock.map(s => json.encode_texts(s)))
+}

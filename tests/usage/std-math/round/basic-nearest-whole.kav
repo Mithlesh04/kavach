@@ -1,0 +1,15 @@
+// Item: std.math.round
+// Category: basic
+// About: round gives the nearest whole number: 19.6 rounds to 20.0.
+// Spec: 14.5, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 20.0
+
+use std.math
+
+fn main() {
+    const score = 19.6
+    print(math.round(score))
+}

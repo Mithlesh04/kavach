@@ -1,0 +1,52 @@
+// Item: std.grpc.serve_talks
+// Category: recipes
+// About: A guessing game: the server answers each guess with a hint as it arrives, and the player guesses again from the hint.
+// Spec: 14.14, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.talk_with, std.grpc.read, std.grpc.reply, std.grpc.failed, std.net.listen, match
+// Needs: net
+// expect output: 10: higher
+// expect output: 20: higher
+// expect output: 30: higher
+// expect output: 40: lower
+// expect output: 39: lower
+// expect output: 38: lower
+// expect output: 37: right
+// expect output: found it
+
+use std.grpc
+use std.net
+
+pub type Guess {
+    n: Int
+}
+
+pub type Hint {
+    guess: Int
+    text: String
+}
+
+const secret = 37
+
+fn judge(call: GrpcCall) -> GrpcReply {
+    const g = grpc.read<Guess>(call) catch _ => return grpc.failed(3, "not a guess")
+    const text = if g.n < secret { "higher" } else if g.n > secret { "lower" } else { "right" }
+    grpc.reply(Hint(guess: g.n, text: text))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve_talks(listener, judge, ["/game.Guess/Play"])
+    const target = `http://{listener.address()}`
+    try grpc.talk_with<Guess, Hint>(target, "/game.Guess/Play", [Guess(n: 10)], h => {
+        print(`{h.guess}: {h.text}`)
+        match h.text {
+            "higher" => [Guess(n: h.guess + 10)],
+            "lower" => [Guess(n: h.guess - 1)],
+            _ => none,
+        }
+    })
+    print("found it")
+}

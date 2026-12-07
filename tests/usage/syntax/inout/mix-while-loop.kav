@@ -1,0 +1,24 @@
+// Item: inout
+// Category: mix
+// About: A function halves its inout number in a while loop and gives back how many steps it took.
+// Spec: 3.9, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while
+// expect output: 5 3
+
+fn halve_until_odd(inout n: Int) -> Int {
+    let steps = 0
+    while n % 2 == 0 {
+        n = n / 2
+        steps += 1
+    }
+    steps
+}
+
+fn main() {
+    let value = 40
+    const steps = halve_until_odd(value)
+    print(`{value} {steps}`)
+}

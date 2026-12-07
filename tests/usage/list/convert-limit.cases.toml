@@ -1,0 +1,28 @@
+schema = 1
+item = "list"
+category = "convert"
+about = "`{target}(scores)` with catch makes {given} a limited list, or gives the fallback when it doesn't fit."
+spec = "2.2, 2.9"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn keep(scores: [Int]) {{
+    const kept = {target}(scores) catch _ => {fallback}
+    print(kept)
+}}
+
+fn main() {{
+    keep({given})
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "target", "given", "fallback", "shown"]
+rows = [
+  ["max-fits",     "List<Int, max: 3>",  "[1, 2]",        "[]",      "[1, 2]"],
+  ["max-exact",    "List<Int, max: 3>",  "[1, 2, 3]",     "[]",      "[1, 2, 3]"],
+  ["max-over",     "List<Int, max: 3>",  "[1, 2, 3, 4]",  "[]",      "[]"],
+  ["max-0-over",   "List<Int, max: 0>",  "[7]",           "[]",      "[]"],
+  ["len-exact",    "List<Int, len: 2>",  "[4, 9]",        "[0, 0]",  "[4, 9]"],
+  ["len-short",    "List<Int, len: 2>",  "[4]",           "[0, 0]",  "[0, 0]"],
+  ["len-long",     "List<Int, len: 2>",  "[4, 9, 1]",     "[0, 0]",  "[0, 0]"],
+]

@@ -1,0 +1,21 @@
+// Item: require
+// Category: misuse
+// About: result names the return value only in ensure and example, so a require can't read it.
+// Spec: 7.1, 7.2, 1.6, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn half(n: Int) -> Int
+//         ensure result >= 0
+// expect compile error
+
+fn half(n: Int) -> Int
+    require result >= 0             // error: unknown-name
+{
+    n / 2
+}
+
+fn main() {
+    print(half(8))
+}

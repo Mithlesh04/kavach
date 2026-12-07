@@ -1,0 +1,25 @@
+schema = 1
+item = "stream.min"
+category = "edges"
+about = "min over {name} gives {shown}."
+spec = "2.22, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn run(s: Stream<Int>) {
+    print(s.min())
+}
+
+fn main() {
+    run({source})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "source", "shown"]
+rows = [
+  ["empty",       "[]",          "none"],
+  ["one-item",    "[2]",         "2"],
+  ["negatives",   "[3, -1, 2]",  "-1"],
+  ["a-range",     "1..=4",       "1"],
+]
+known_bug = { "empty" = "not built (spec 2.22)", "one-item" = "not built (spec 2.22)", "negatives" = "not built (spec 2.22)", "a-range" = "not built (spec 2.22)" }

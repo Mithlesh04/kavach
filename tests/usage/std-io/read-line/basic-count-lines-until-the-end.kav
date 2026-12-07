@@ -1,0 +1,19 @@
+// Item: std.io.read_line
+// Category: basic
+// About: A loop reads lines until io.read_line gives none at the end of input; with no input it reads none.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0 lines
+
+use std.io
+
+fn main() {
+    let count = 0
+    while true {
+        const _line = io.read_line() ?? break
+        count += 1
+    }
+    print(`{count} lines`)
+}

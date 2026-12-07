@@ -1,0 +1,30 @@
+schema = 1
+item = "json"
+category = "literals"
+about = "Where a Json is expected, {name} becomes a Json value."
+spec = "2.12, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const doc: Json = {code}
+    print(doc)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "code", "shown"]
+rows = [
+  ["a-whole-number",      "1042",                       "1042"],
+  ["a-negative-fraction", "-12.5",                      "-12.5"],
+  ["text",                "\"Asha\"",                   "\"Asha\""],
+  ["true",                "true",                       "true"],
+  ["false",               "false",                      "false"],
+  ["none",                "none",                       "null"],
+  ["an-empty-list",       "[]",                         "[]"],
+  ["an-empty-dict",       "{:}",                        "{}"],
+  ["a-mixed-list",        "[1, \"a\", none, [true]]",   "[1,\"a\",null,[true]]"],
+  ["a-nested-dict",       "{\"a\": {\"b\": [1, 2]}}",   "{\"a\":{\"b\":[1,2]}}"],
+  ["a-call-inside",       "{\"len\": \"abc\".len()}",   "{\"len\":3}"],
+  ["a-variant",           "Json.Text(value: \"hi\")",   "\"hi\""],
+  ["a-number-variant",    "Json.Number(digits: \"2.50\")", "2.50"],
+]

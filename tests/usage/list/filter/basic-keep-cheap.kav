@@ -1,0 +1,13 @@
+// Item: list.filter
+// Category: basic
+// About: filter keeps the items for which the lambda is true, in their order.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [30, 45]
+
+fn main() {
+    const prices = [30, 120, 45, 80]
+    print(prices.filter(p => p < 50))
+}

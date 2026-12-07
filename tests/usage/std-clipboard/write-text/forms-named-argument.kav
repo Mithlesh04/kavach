@@ -1,0 +1,16 @@
+// Item: std.clipboard.write_text
+// Category: forms
+// About: The text can be passed by its parameter's name, `text:`.
+// Spec: 14.17, 3.2, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.clipboard.read_text
+// expect test pass
+
+use std.clipboard
+
+test "the text passed by name" uses Clipboard {
+    try clipboard.write_text(text: "invoice 31")
+    assert (try clipboard.read_text()) == "invoice 31"
+}

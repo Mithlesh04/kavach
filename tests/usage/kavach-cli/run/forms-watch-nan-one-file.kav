@@ -1,0 +1,23 @@
+// Item: kavach-cli.run
+// Category: forms
+// About: --watch-nan comes before the file it runs, as kavach run --watch-nan train.kav.
+// Spec: 10.5, 5.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach run --watch-nan train.kav
+// File: train.kav
+//     fn spread(high: Float, low: Float) -> Float {
+//         high - low
+//     }
+//
+//     fn main() {
+//         print(spread(4.0, 1.5))
+//         print(spread(infinity, infinity))
+//     }
+// expect output: 2.5
+// expect panic: NaN watch: inf - inf gives NaN
+
+fn main() {
+    print("not this one")
+}

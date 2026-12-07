@@ -1,0 +1,14 @@
+// Item: std.compress.from_name
+// Category: basic
+// About: compress.from_name gives the format an HTTP header name stands for.
+// Spec: 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Gzip
+
+use std.compress
+
+fn main() {
+    print(compress.from_name("gzip"))
+}

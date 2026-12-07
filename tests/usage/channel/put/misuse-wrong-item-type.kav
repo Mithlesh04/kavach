@@ -1,0 +1,17 @@
+// Item: sender.put
+// Category: misuse
+// About: A channel of Int takes only Int values, so putting text is refused.
+// Spec: 9.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: receiver.take
+// Fix:
+//     send.put(7)
+// expect compile error
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    send.put("7")           // error: type-mismatch
+    print(receive.take())
+}

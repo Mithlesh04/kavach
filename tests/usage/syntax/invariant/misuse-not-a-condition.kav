@@ -1,0 +1,21 @@
+// Item: invariant
+// Category: misuse
+// About: An invariant must be a Bool condition, not a number.
+// Spec: 7.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     invariant balance >= 0
+// expect compile error
+
+type Account {
+    owner: String
+    balance: Int
+
+    invariant balance                   // error: type-mismatch
+}
+
+fn main() {
+    print(Account(owner: "Asha", balance: 10))
+}

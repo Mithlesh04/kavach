@@ -1,0 +1,17 @@
+// Item: std.math.hypot
+// Category: basic
+// About: The distance across a 6 by 8 room is near 10.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    const width = 6.0
+    const depth = 8.0
+    print(math.hypot(width, depth).near(10.0))
+}

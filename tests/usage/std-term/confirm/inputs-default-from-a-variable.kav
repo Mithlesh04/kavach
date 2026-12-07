@@ -1,0 +1,16 @@
+// Item: std.term.confirm
+// Category: inputs
+// About: term.confirm takes its default from a variable and its question from a template.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Send 3 emails? [Y/n] true
+
+use std.term
+
+fn main() {
+    const count = 3
+    const usually = true
+    print(term.confirm(`Send {count} emails?`, default: usually))
+}

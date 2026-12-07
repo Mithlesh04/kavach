@@ -1,0 +1,13 @@
+// Item: list.pivot
+// Category: edges
+// About: Within a row, the column keys come in the order first seen, not sorted.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: {"a": {2: 1, 1: 2}}
+
+fn main() {
+    const items = [("a", 2), ("a", 1), ("a", 1)]
+    print(items.pivot(i => i.0, i => i.1, g => g.len()))
+}

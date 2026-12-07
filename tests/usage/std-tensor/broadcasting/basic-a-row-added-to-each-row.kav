@@ -1,0 +1,15 @@
+// Item: std.tensor.broadcasting
+// Category: basic
+// About: A row of one dimension is added to each row of a matrix.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [[11, 22], [13, 24]]
+
+use std.tensor
+
+fn main() {
+    const m = tensor.of_rows([[1, 2], [3, 4]])
+    print((m + tensor.of([10, 20])).to_rows())
+}

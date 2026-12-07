@@ -1,0 +1,14 @@
+// Item: std.tensor.Tensor.prod
+// Category: basic
+// About: prod multiplies every number.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 24
+
+use std.tensor
+
+fn main() {
+    print(tensor.of([2, 3, 4]).prod())
+}

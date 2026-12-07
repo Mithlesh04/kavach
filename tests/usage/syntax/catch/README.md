@@ -1,0 +1,24 @@
+# catch
+
+`call catch value` or `call catch e => handler` handles the call's own error here: it gives a value, or leaves with `return`, `break` or `continue`. Spec [5.3](../../../../docs/spec/05-errors.md#53-catch-handle-the-error-here).
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-text-default](basic-text-default.kav) | basic | positive | a default value when the call fails |
+| [forms-handler-matches-each-variant](forms-handler-matches-each-variant.kav) | forms | positive | a handler that matches on the error |
+| [forms-fallback-inside-a-handler](forms-fallback-inside-a-handler.kav) | forms | positive | a chain of fallbacks |
+| [places-module-constant](places-module-constant.kav) | places | positive | catch gives a module constant its value |
+| [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | catch inside a lambda given to `map` |
+| [places-in-a-test-block](places-in-a-test-block.kav) | places | positive | catch inside a test block |
+| [mix-retry-with-half-the-size](mix-retry-with-half-the-size.kav) | mix | positive | a handler that calls again with a smaller size |
+| [misuse-handler-gives-another-type](misuse-handler-gives-another-type.kav) | misuse | negative | a default of the wrong type |
+| [misuse-on-a-call-that-cannot-fail](misuse-on-a-call-that-cannot-fail.kav) | misuse | warning | catch on a call that can't fail |
+| [fails-does-not-catch-a-panic](fails-does-not-catch-a-panic.kav) | fails | failure | a failed require still panics under catch |
+| [recipes-add-up-typed-quantities](recipes-add-up-typed-quantities.kav) | recipes | positive | add up typed quantities, skipping fields that are no number |
+| [catch-with-handler](../../../conformance/05-errors/catch-with-handler.kav) | forms | conformance | a handler block |
+| [catch-handler-can-leave](../../../conformance/05-errors/catch-handler-can-leave.kav) | forms | conformance | a handler that returns, breaks or continues |
+| [a-catch-handler-changes-the-variables-around-it](../../../conformance/05-errors/a-catch-handler-changes-the-variables-around-it.kav) | places | conformance | a handler in a loop changes outer variables |
+| [a-catch-name-is-only-inside-its-handler](../../../conformance/05-errors/a-catch-name-is-only-inside-its-handler.kav) | misuse | conformance | the error's name after its handler |
+| [an-unused-catch-name-warns](../../../conformance/05-errors/an-unused-catch-name-warns.kav) | edges | conformance | an unused error name warns |
+| n/a | layout | | made by the tool from other cases |
+| n/a | stages | | `catch` handles error values, the same at every stage, and a panic stays a panic at every stage ([fails-does-not-catch-a-panic](fails-does-not-catch-a-panic.kav)) |

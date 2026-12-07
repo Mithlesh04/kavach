@@ -1,0 +1,21 @@
+// Item: kavach-toml.run.watch_nan
+// Category: mix
+// About: The NaN watch doesn't look inside list methods, so a sum of inf and -inf gives NaN without a panic.
+// Spec: 5.9, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum, float.is_nan, infinity
+// File: kavach.toml
+//     [package]
+//     name = "lab"
+//     version = "0.1.0"
+//
+//     [run]
+//     watch_nan = true
+// expect output: true
+
+fn main() {
+    const readings = [infinity, -infinity]
+    print(readings.sum(r => r).is_nan())
+}

@@ -1,0 +1,34 @@
+// Item: pub use
+// Category: forms
+// About: A name a package's root re-exports is brought in by name with use braces on the package.
+// Spec: 10.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub(out), package
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [dependencies]
+//     units = { path = "units" }
+// File: units/kavach.toml
+//     [package]
+//     name = "units"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: units/src/length.kav
+//     pub(out) fn to_mm(cm: Int) -> Int {
+//         cm * 10
+//     }
+// File: units/src/lib.kav
+//     pub(out) use length.{to_mm}
+// expect output: 120
+
+use units.{to_mm}
+
+fn main() {
+    print(to_mm(12))
+}

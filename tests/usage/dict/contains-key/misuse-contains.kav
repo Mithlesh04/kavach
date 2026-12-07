@@ -1,0 +1,16 @@
+// Item: dict.contains_key
+// Category: misuse
+// About: A dict asks for a key with contains_key: contains is not one of a dict's methods.
+// Spec: 2.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const stock = {"tea": 4}
+//     print(stock.contains_key("tea"))
+// expect compile error
+
+fn main() {
+    const stock = {"tea": 4}
+    print(stock.contains("tea"))     // error: no-method
+}

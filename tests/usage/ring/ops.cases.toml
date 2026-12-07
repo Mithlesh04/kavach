@@ -1,0 +1,28 @@
+schema = 1
+item = "ring"
+category = "ops"
+about = "Rings holding [2, 3, 4] and [3, 4, 5]: `{expr}` is {shown}."
+spec = "1.8, 2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const older = Ring<Int, max: 3>([1, 2, 3, 4])
+    const newer = Ring<Int, max: 3>([3, 4, 5])
+    print({expr})
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "expr", "shown"]
+rows = [
+  ["equal-is-false",       "older == newer",                                        "false"],
+  ["not-equal",            "older != newer",                                        "true"],
+  ["less-first-decides",   "older < newer",                                         "true"],
+  ["less-or-equal",        "newer <= older",                                        "false"],
+  ["greater-or-equal",     "newer >= older",                                        "true"],
+  ["chained",              "older < newer <= newer",                                "true"],
+  ["equal-after-drop",     "Ring<Int, max: 3>([0, 3, 4, 5]) == newer and older != newer", "true"],
+  ["order-as-lists",       "(older < newer) == (older.to_list() < newer.to_list())", "true"],
+  ["tuple-of-rings",       "(older, newer)",                                        "([2, 3, 4], [3, 4, 5])"],
+  ["list-of-rings",        "[newer, older].sort()",                                 "[[2, 3, 4], [3, 4, 5]]"],
+]

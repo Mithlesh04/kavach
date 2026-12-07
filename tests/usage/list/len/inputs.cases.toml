@@ -1,0 +1,23 @@
+schema = 1
+item = "list.len"
+category = "inputs"
+about = "len counts the items of {what}."
+spec = "2.2, 2.19"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const towns = ["Agra", "Pune", "Goa"]
+    print({expr}.len())
+}}
+'''
+expect_output = ["{count}"]
+columns = ["id", "what", "expr", "count"]
+rows = [
+  ["literal",       "a list literal",                  "[\"Delhi\", towns[0]]",               "2"],
+  ["variable",      "a const list",                    "towns",                               "3"],
+  ["expression",    "two lists joined with +",         "(towns + [\"Delhi\"])",               "4"],
+  ["method-result", "the list a filter gives",         "towns.filter(t => t.len() > 3)",      "2"],
+  ["slice",         "a slice",                         "towns[1:]",                           "2"],
+  ["range",         "a range, as its list of numbers", "(0..towns.len())",                    "3"],
+]

@@ -1,0 +1,20 @@
+// Item: comments
+// Category: recipes
+// About: A helper has a doc comment, a line comment inside it, and its calls carry comments too.
+// Spec: 1.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 212
+// expect output: 32
+
+/// Converts a temperature from Celsius to Fahrenheit.
+fn to_fahrenheit(celsius: Int) -> Int {
+    // Whole degrees are enough for a weather report.
+    celsius * 9 / 5 + 32
+}
+
+fn main() {
+    print(to_fahrenheit(100))    // water boils
+    print(to_fahrenheit(/* water freezes */ 0))
+}

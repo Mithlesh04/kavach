@@ -1,0 +1,12 @@
+// Item: bytes.xxhash64
+// Category: chain
+// About: % works on the UInt64 xxhash64 gives, to pick one of 1000 buckets.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 921
+
+fn main() {
+    print(Bytes([]).xxhash64() % 1000)
+}

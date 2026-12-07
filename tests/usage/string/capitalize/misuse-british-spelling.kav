@@ -1,0 +1,14 @@
+// Item: string.capitalize
+// Category: misuse
+// About: The method is spelled capitalize; capitalise is not a method.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print("asha".capitalize())
+// expect compile error
+
+fn main() {
+    print("asha".capitalise())         // error: no-method
+}

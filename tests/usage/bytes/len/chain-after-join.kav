@@ -1,0 +1,13 @@
+// Item: bytes.len
+// Category: chain
+// About: len counts the bytes that + joined.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.plus
+// expect output: 3
+
+fn main() {
+    print((Bytes([1]) + Bytes([2, 3])).len())
+}

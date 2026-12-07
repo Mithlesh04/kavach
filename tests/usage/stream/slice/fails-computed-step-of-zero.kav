@@ -1,0 +1,21 @@
+// Item: stream.slice
+// Category: fails
+// About: A step worked out while running that is below 1 panics.
+// Spec: 2.22, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// expect panic
+
+fn step_of(text: String) -> Int {
+    text.len() - 4
+}
+
+fn every(s: Stream<Int>, step: Int) {
+    print(s[::step].to_list())
+}
+
+fn main() {
+    every([1, 2, 3], step_of("four"))
+}

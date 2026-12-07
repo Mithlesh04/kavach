@@ -1,0 +1,23 @@
+// Item: catch
+// Category: recipes
+// About: Add up the quantities typed into an order form, skipping each field that is no number and counting how many were skipped.
+// Spec: 5.3, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, continue, int
+// expect output: total 5, skipped 2
+
+fn main() {
+    const fields = ["2", "", "five", "3"]
+    let total = 0
+    let skipped = 0
+    for field in fields {
+        const qty = Int(field) catch _ => {
+            skipped += 1
+            continue
+        }
+        total += qty
+    }
+    print(`total {total}, skipped {skipped}`)
+}

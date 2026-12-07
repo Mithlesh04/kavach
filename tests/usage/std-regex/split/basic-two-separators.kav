@@ -1,0 +1,15 @@
+// Item: std.regex.Regex.split
+// Category: basic
+// About: split gives the parts of the text between matches.
+// Spec: 14.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["a", "b", "c"]
+
+use std.regex
+
+fn main() ! Error {
+    const separators = try regex.new("[;,]")
+    print(separators.split("a;b,c"))
+}

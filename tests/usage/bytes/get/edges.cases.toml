@@ -1,0 +1,19 @@
+schema = 1
+item = "bytes.get"
+category = "edges"
+about = "{says}"
+spec = "2.13"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["just-past", "Bytes([1, 2]).get(2)", "none", "One past the last byte is none."],
+  ["empty",     "Bytes([]).get(0)",     "none", "Empty Bytes have no byte 0."],
+  ["first",     "Bytes([9]).get(0)",    "9",    "Byte 0 of one byte."],
+]

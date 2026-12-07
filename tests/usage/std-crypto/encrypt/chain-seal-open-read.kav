@@ -1,0 +1,16 @@
+// Item: std.crypto.encrypt
+// Category: chain
+// About: Sealed data feeds decrypt, then text, then upper.
+// Spec: 14.19, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.aes_key, std.crypto.decrypt, string.upper
+// expect output: SECRET PLAN
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.aes_key()
+    print(((try crypto.decrypt(key, try crypto.encrypt(key, "secret plan".bytes()))).text() ?? "").upper())
+}

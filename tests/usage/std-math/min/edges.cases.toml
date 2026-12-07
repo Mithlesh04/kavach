@@ -1,0 +1,29 @@
+schema = 1
+item = "std.math.min"
+category = "edges"
+about = "math.min({a}, {b}) on {type}: {show} is {shown}."
+spec = "14.5, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn smaller(a: {type}, b: {type}) {
+    print({show})
+}
+
+fn main() {
+    smaller({a}, {b})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "a", "b", "show", "shown"]
+rows = [
+  ["Int8-ends",          "Int8",     "-128",       "127",          "math.min(a, b)",            "-128"],
+  ["UInt64-ends",        "UInt64",   "0",          "18446744073709551615", "math.min(a, b)",    "0"],
+  ["equal",              "Int",      "5",          "5",            "math.min(a, b)",            "5"],
+  ["minus-infinity",     "Float",    "-math.inf",  "-1e308",       "math.min(a, b)",            "-inf"],
+  ["nan-second",         "Float",    "1.0",        "math.nan",     "math.min(a, b).is_nan()",   "true"],
+  ["Float32",            "Float32",  "0.25",       "-0.5",         "math.min(a, b)",            "-0.5"],
+  ["Decimal",            "Decimal",  "19.99",      "19.95",        "math.min(a, b)",            "19.95"],
+]

@@ -1,0 +1,13 @@
+// Item: json.index
+// Category: forms
+// About: A Json Array is read by position with j[i], as an Object is read by key with j["key"].
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 10 30
+
+fn main() {
+    const prices: Json = [10, 20, 30]
+    print(prices[0], prices[2])
+}

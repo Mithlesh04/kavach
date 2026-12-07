@@ -1,0 +1,31 @@
+// Item: std.system.events
+// Category: recipes
+// About: A backup pauses when the machine moves to its battery and goes on when it is plugged in again.
+// Spec: 14.25, 11.8, 9.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, Channel, match
+// expect test pass
+
+use std.system
+
+/// What the backup did, one word for each change it acted on.
+fn backup_steps() -> [String] ! Error uses System {
+    const (send, events) = Channel<SystemEvent>(capacity: 4)
+    const listening = spawn system.events(send)
+    let steps: [String] = []
+    for e in events {
+        match e {
+            SystemEvent.OnBattery => steps.push("pause"),
+            SystemEvent.PluggedIn => steps.push("resume"),
+            _ => {},
+        }
+    }
+    try listening.wait()
+    steps
+}
+
+test "the backup pauses on battery" uses System with System = fake(events: [SystemEvent.OnBattery, SystemEvent.BatteryLevel(percent: 60), SystemEvent.PluggedIn]) {
+    assert (try backup_steps()) == ["pause", "resume"]
+}

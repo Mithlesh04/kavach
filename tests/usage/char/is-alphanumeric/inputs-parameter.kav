@@ -1,0 +1,19 @@
+// Item: char.is_alphanumeric
+// Category: inputs
+// About: is_alphanumeric checks each character of a user name given to a function.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, list.all
+// expect output: true
+// expect output: false
+
+fn valid(name: String) -> Bool {
+    name.chars().all(c => c.is_alphanumeric())
+}
+
+fn main() {
+    print(valid("asha42"))
+    print(valid("asha-42"))
+}

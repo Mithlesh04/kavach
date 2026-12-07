@@ -1,0 +1,23 @@
+schema = 1
+item = "list.is_empty"
+category = "edges"
+about = "is_empty of {what} is {shown}: only a list with no items is empty."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    print(items.is_empty())
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "shown"]
+rows = [
+  ["empty",            "an empty list",                 "[Int]",          "[]",         "true"],
+  ["one-zero",         "a list holding 0",              "[Int]",          "[0]",        "false"],
+  ["one-empty-text",   "a list holding an empty text",  "[String]",       "[\"\"]",     "false"],
+  ["one-empty-list",   "a list holding an empty list",  "[[Int]]",        "[[]]",       "false"],
+  ["one-none",         "a list holding none",           "[Int?]",         "[none]",     "false"],
+  ["max-0",            "a list whose max is 0",         "[Int]<max: 0>",  "[]",         "true"],
+]

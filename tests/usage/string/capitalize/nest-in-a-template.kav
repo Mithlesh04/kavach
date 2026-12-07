@@ -1,0 +1,13 @@
+// Item: string.capitalize
+// Category: nest
+// About: capitalize is called inside a template.
+// Spec: 14.2, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Hello, Asha!
+
+fn main() {
+    const name = "asha"
+    print(`Hello, {name.capitalize()}!`)
+}

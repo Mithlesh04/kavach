@@ -1,0 +1,13 @@
+// Item: set.to_list
+// Category: chain
+// About: A set has no order of its own, so to_list goes first and sort orders the list.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sort
+// expect output: [1, 5, 9]
+
+fn main() {
+    print(Set.of(9, 1, 5, 1).to_list().sort())
+}

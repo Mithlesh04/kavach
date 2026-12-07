@@ -1,0 +1,16 @@
+// Item: std.math.erfc
+// Category: misuse
+// About: erfc takes one number; there is no second argument for the tail's side.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(math.erfc(1.0))
+// expect compile error
+
+use std.math
+
+fn main() {
+    print(math.erfc(1.0, 2.0))       // error: arguments
+}

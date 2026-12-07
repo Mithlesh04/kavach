@@ -1,0 +1,27 @@
+// Item: ptr.address
+// Category: misuse
+// About: address() gives an Int, so keeping it in a String is refused.
+// Spec: 6.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "device"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// Fix:
+//     const where_it_is: Int = cell.address()
+// expect compile error
+
+fn main() {
+    unsafe {
+        const cell: Ptr<UInt32> = alloc(1)
+        const where_it_is: String = cell.address()      // error: type-mismatch
+        print(where_it_is)
+        free(cell)
+    }
+}

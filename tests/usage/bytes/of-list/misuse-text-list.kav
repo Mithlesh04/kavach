@@ -1,0 +1,14 @@
+// Item: bytes.of_list
+// Category: misuse
+// About: Bytes.of_list takes a list of numbers, not text.
+// Spec: 2.13, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print("abc".bytes())
+// expect compile error
+
+fn main() {
+    print(Bytes.of_list<UInt8>("abc"))     // error: type-mismatch
+}

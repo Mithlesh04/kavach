@@ -1,0 +1,23 @@
+// Item: float.compare
+// Category: recipes
+// About: A product type is Comparable by its price, using the Float's compare, so a list of them sorts.
+// Spec: 2.16, 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: interface, list.sort, list.map
+// expect output: ["cake", "tea"]
+
+type Product: Comparable {
+    name: String
+    price: Float
+
+    fn compare(self, other: Product) -> Int {
+        self.price.compare(other.price)
+    }
+}
+
+fn main() {
+    const items = [Product(name: "tea", price: 4.5), Product(name: "cake", price: 3.25)]
+    print(items.sort().map(p => p.name))
+}

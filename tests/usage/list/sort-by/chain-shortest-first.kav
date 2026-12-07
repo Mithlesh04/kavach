@@ -1,0 +1,14 @@
+// Item: list.sort_by
+// Category: chain
+// About: Words sorted by length, equal lengths in their order, are put in capitals and joined.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.join, string.upper
+// expect output: FIG KIWI PEAR BANANA
+
+fn main() {
+    const words = ["kiwi", "fig", "banana", "pear"]
+    print(words.sort_by(w => w.len()).map(w => w.upper()).join(" "))
+}

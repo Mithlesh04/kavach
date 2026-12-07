@@ -1,0 +1,23 @@
+// Item: std.system.model
+// Category: recipes
+// About: A support tool names the machine by maker and product, or by product alone where the maker isn't told, as on macOS.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: machine
+// expect output: LENOVO ThinkPad X1
+// expect output: MacBookPro18,1
+// expect output: true
+
+use std.system
+
+fn machine_name(m: MachineModel) -> String {
+    if m.maker == "" { m.product } else { `{m.maker} {m.product}` }
+}
+
+fn main() {
+    print(machine_name(MachineModel(maker: "LENOVO", product: "ThinkPad X1", family: "ThinkPad")))
+    print(machine_name(MachineModel(maker: "", product: "MacBookPro18,1", family: "")))
+    print(machine_name(system.model()).len() >= 0)
+}

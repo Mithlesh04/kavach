@@ -1,0 +1,18 @@
+// Item: std.image.pixel
+// Category: basic
+// About: `img.pixel(x, y)` counts from the top left: x across, y down.
+// Spec: 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.image.new
+// expect output: (1, 1, 1, 255)
+// expect output: (4, 4, 4, 255)
+
+use std.image
+
+fn main() {
+    const grid = image.new(2, 2, [1, 1, 1, 255, 2, 2, 2, 255, 3, 3, 3, 255, 4, 4, 4, 255])
+    print(grid.pixel(0, 0))
+    print(grid.pixel(1, 1))
+}

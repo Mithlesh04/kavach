@@ -1,0 +1,29 @@
+// Item: std.net.free_port
+// Category: recipes
+// About: A dev server keeps its usual port when it is free and asks net.free_port for another when it is taken.
+// Spec: 14.25, 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.is_free, std.net.listen, std.net.Listener.address
+// Needs: net
+// expect output: moved to another port: true
+// expect output: listening there: true
+
+use std.net
+
+fn pick_port(preferred: Int) -> Int ! NetError uses Net {
+    if net.is_free(preferred) {
+        return preferred
+    }
+    try net.free_port()
+}
+
+fn main() ! Error {
+    const busy = try net.listen("127.0.0.1:0")
+    const usual = try Int(busy.address().split(":")[1])
+    const port = try pick_port(usual)
+    print(`moved to another port: {port != usual}`)
+    const listener = try net.listen(`127.0.0.1:{port}`)
+    print(`listening there: {listener.address().ends_with(`:{port}`)}`)
+}

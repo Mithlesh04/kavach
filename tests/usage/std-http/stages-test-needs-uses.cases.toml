@@ -1,0 +1,28 @@
+schema = 1
+item = "{func}"
+category = "stages"
+about = "main has every capability, but a test block has none it isn't given: {func} needs {needs}, so calling it in a test without uses is refused by kavach check, and nothing is sent or read."
+spec = "11.8, 14.11, 8.1, 13.6"
+since = "1.0.0"
+source = "ai"
+stages = "check"
+uses = "test"
+template = '''
+use std.http
+
+test "{func} in a test" {
+    {call}    // error: capability
+}
+'''
+expect_compile_error = true
+columns = ["func", "needs", "call"]
+rows = [
+  ["std.http.get",               "Net",     'const _response = try http.get("http://shop.example/menu")'],
+  ["std.http.post",              "Net",     'const _response = try http.post("http://shop.example/orders", "tea".bytes())'],
+  ["std.http.request",           "Net",     'const _response = try http.request("PUT", "http://shop.example/orders/7")'],
+  ["std.http.get3",              "Net",     'const _response = try http.get3("https://shop.example/menu")'],
+  ["std.http.open",              "Net",     'const _session = try http.open("http://shop.example/")'],
+  ["std.http.get_json",          "Net",     'const _names = try http.get_json<[String]>("http://shop.example/names")'],
+  ["std.http.websocket_connect", "Net",     'const _socket = try http.websocket_connect("ws://shop.example/live")'],
+  ["std.http.file",              "Fs.read", 'const _response = try http.file("./files/menu.pdf")'],
+]

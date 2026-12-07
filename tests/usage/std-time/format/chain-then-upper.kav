@@ -1,0 +1,15 @@
+// Item: std.time.DateTime.format
+// Category: chain
+// About: The text format gives feeds a text method.
+// Spec: 14.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper
+// expect output: WED 4 NOV
+
+use std.time
+
+fn main() {
+    print(time.utc(1_793_783_130_000).format("ddd D MMM").upper())
+}

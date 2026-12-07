@@ -1,0 +1,16 @@
+// Item: int.min
+// Category: misuse
+// About: min takes a value of the receiver's own type, so an Int8 and an Int are refused.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(Int(small).min(big))
+// expect compile error
+
+fn main() {
+    const small: Int8 = 5
+    const big = 300
+    print(small.min(big))       // error: type-mismatch
+}

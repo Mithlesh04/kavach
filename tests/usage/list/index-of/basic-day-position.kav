@@ -1,0 +1,13 @@
+// Item: list.index_of
+// Category: basic
+// About: index_of gives the position of the first item equal to the value.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1
+
+fn main() {
+    const days = ["mon", "tue", "wed"]
+    print(days.index_of("tue"))
+}

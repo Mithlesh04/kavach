@@ -1,0 +1,19 @@
+// Item: std.crypto.encrypt
+// Category: places
+// About: crypto.encrypt is called inside a lambda given to map, its error handled there with catch.
+// Spec: 14.19, 3.3, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, catch, std.crypto.aes_key, std.crypto.decrypt
+// expect output: Asha Ben
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.aes_key()
+    const sealed = ["Asha", "Ben"].map(name => crypto.encrypt(key, name.bytes()) catch _ => Bytes([]))
+    const first = (try crypto.decrypt(key, sealed[0])).text() ?? ""
+    const second = (try crypto.decrypt(key, sealed[1])).text() ?? ""
+    print(`{first} {second}`)
+}

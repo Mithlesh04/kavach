@@ -1,0 +1,23 @@
+// Item: dict.capacity
+// Category: recipes
+// About: A cache sized while running keeps the first cities until it is full.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.is_full, for
+// expect output: {"pune": "sunny", "goa": "rain"}
+
+fn make_cache(size: Int) -> {String: String} {
+    Dict.capacity(size)
+}
+
+fn main() {
+    let cache = make_cache(2)
+    for (city, weather) in [("pune", "sunny"), ("goa", "rain"), ("agra", "hot")] {
+        if not cache.is_full() {
+            cache[city] = weather
+        }
+    }
+    print(cache)
+}

@@ -1,0 +1,19 @@
+// Item: kavach-cli.help
+// Category: misuse
+// About: Through the kv alias, an unknown command, biuld, is the same error with exit code 2.
+// Spec: 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kv biuld
+// Fix:
+//     kv build
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect exit: 2
+
+fn main() {
+    print("shop is open")
+}

@@ -1,0 +1,21 @@
+// Item: list.is_full
+// Category: basic
+// About: is_full says a limited list has no room, so the program checks it before a push.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.push, if
+// expect output: [3, 5]
+// expect output: true
+
+fn main() {
+    let seats: [Int]<max: 2> = [3]
+    for seat in [5, 8] {
+        if not seats.is_full() {
+            seats.push(seat)
+        }
+    }
+    print(seats)
+    print(seats.is_full())
+}

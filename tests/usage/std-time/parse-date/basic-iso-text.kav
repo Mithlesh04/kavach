@@ -1,0 +1,15 @@
+// Item: std.time.parse_date
+// Category: basic
+// About: parse_date reads a date written as ISO 8601 text.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2026-12-25
+
+use std.time
+
+fn main() ! Error {
+    const holiday = try time.parse_date("2026-12-25")
+    print(holiday.iso())
+}

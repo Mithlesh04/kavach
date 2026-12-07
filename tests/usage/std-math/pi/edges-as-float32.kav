@@ -1,0 +1,16 @@
+// Item: std.math.pi
+// Category: edges
+// About: pi is a Float; converted to a Float32 it prints as the shortest text for single precision.
+// Spec: 14.5, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float
+// expect output: 3.1415927
+
+use std.math
+
+fn main() {
+    const angle: Float32 = Float32(math.pi)
+    print(angle)
+}

@@ -1,0 +1,24 @@
+schema = 1
+item = "list.max_by"
+category = "edges"
+about = "max_by on {what} gives {shown}."
+spec = "14.2, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    print(items.max_by({key}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "key", "shown"]
+rows = [
+  ["one",            "a list of one",                  "[Int]",             "[4]",                         "n => n",           "4"],
+  ["tie-first",      "a tie, the first winning",       "[(Int, String)]",   "[(1, \"a\"), (1, \"b\")]",    "p => p.0",         "(1, \"a\")"],
+  ["int8-largest",   "the largest Int8",               "[Int8]",            "[127, -128, 0]",              "n => n",           "127"],
+  ["unicode-text",   "Unicode text, by code point",    "[String]",          "[\"नमस्ते\", \"chai\"]",      "w => w",           "नमस्ते"],
+  ["bool-key",       "a Bool key, true last",          "[Int]",             "[3, 4, 5]",                   "n => n.is_odd()",  "3"],
+  ["negated-key",    "a negated key",                  "[Int]",             "[1, 9, 5]",                   "n => -n",          "1"],
+  ["list-key",       "a list key",                     "[[Int]]",           "[[1, 5], [2], [1, 9]]",       "r => r",           "[2]"],
+]

@@ -1,0 +1,16 @@
+// Item: std.crypto.hmac_sha256
+// Category: stages
+// About: The HMAC is a Bytes<len: 32>, so an index written as 32 is past its end and refused while compiling.
+// Spec: 14.19, 2.13, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(crypto.hmac_sha256("key".bytes(), "abc".bytes())[31])
+// expect compile error
+
+use std.crypto
+
+fn main() {
+    print(crypto.hmac_sha256("key".bytes(), "abc".bytes())[32])     // error: always-fails
+}

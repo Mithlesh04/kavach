@@ -1,0 +1,14 @@
+// Item: std.term.prompt_int
+// Category: nest
+// About: The number term.prompt_int gives, or its default, can be used inside arithmetic.
+// Spec: 14.13, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Copies? 3
+
+use std.term
+
+fn main() {
+    print((term.prompt_int("Copies?") ?? 1) * 3)
+}

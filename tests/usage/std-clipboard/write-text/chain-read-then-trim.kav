@@ -1,0 +1,20 @@
+// Item: std.clipboard.write_text
+// Category: chain
+// About: What was copied is read back and cleaned with string methods in one chain.
+// Spec: 14.17, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.clipboard.read_text, string.trim, string.upper
+// expect test pass
+
+use std.clipboard
+
+fn pasted_code() -> String ! ClipboardError uses Clipboard {
+    (try clipboard.read_text()).trim().upper()
+}
+
+test "a pasted code is cleaned" uses Clipboard {
+    try clipboard.write_text("  ab-12  ")
+    assert (try pasted_code()) == "AB-12"
+}

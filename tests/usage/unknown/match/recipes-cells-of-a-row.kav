@@ -1,0 +1,22 @@
+// Item: unknown.match
+// Category: recipes
+// About: A table row of mixed values is turned into text cells, with a Bool shown as yes or no.
+// Spec: 2.23, 4.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.join
+// expect output: Asha | 31 | yes | 4.5
+
+fn cell(value: Unknown) -> String {
+    match value {
+        s: String => s,
+        b: Bool => if b { "yes" } else { "no" },
+        _ => `{value}`,
+    }
+}
+
+fn main() {
+    const row: [Unknown] = ["Asha", 31, true, 4.5]
+    print(row.map(v => cell(v)).join(" | "))
+}

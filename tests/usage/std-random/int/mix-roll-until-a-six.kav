@@ -1,0 +1,19 @@
+// Item: std.random.int
+// Category: mix
+// About: A while loop rolls a die until it shows a six, counting the rolls.
+// Spec: 14.15, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while
+// expect output: true
+
+use std.random
+
+fn main() {
+    let rolls = 1
+    while random.int(1, 7) != 6 {
+        rolls += 1
+    }
+    print(rolls >= 1)
+}

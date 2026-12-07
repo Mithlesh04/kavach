@@ -1,0 +1,15 @@
+// Item: std.log.histogram
+// Category: fails
+// About: Bounds must be in increasing order, so a bound smaller than the one before it breaks histogram's require.
+// Spec: 14.12, 7.1, 7.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic: contract failed
+
+use std.log
+
+fn main() {
+    const last = [0.25][0]
+    log.histogram("latency_s", 0.2, bounds: [0.1, 0.5, last])
+}

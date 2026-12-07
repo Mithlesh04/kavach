@@ -1,0 +1,19 @@
+// Item: destructuring
+// Category: forms
+// About: A list pattern can give its first name a default and gather the rest.
+// Spec: 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0 []
+// expect output: 5 [6, 7]
+
+fn split_first(numbers: [Int]) -> String {
+    const [first = 0, ...others] = numbers
+    `{first} {others}`
+}
+
+fn main() {
+    print(split_first([]))
+    print(split_first([5, 6, 7]))
+}

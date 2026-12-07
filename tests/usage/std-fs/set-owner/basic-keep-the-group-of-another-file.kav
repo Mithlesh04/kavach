@@ -1,0 +1,25 @@
+// Item: std.fs.set_owner
+// Category: basic
+// About: set_owner gives a copy the same group as the file it came from; the owner, left out, is kept.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.copy, std.fs.info
+// Needs: files
+// Only: linux, macos
+// expect output: true true
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-set-owner-basic"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/upload.bin`, "data")
+    try fs.copy(`{dir}/upload.bin`, `{dir}/copy.bin`)
+    const source = try fs.info(`{dir}/upload.bin`)
+    try fs.set_owner(`{dir}/copy.bin`, group: source.group)
+    const copy = try fs.info(`{dir}/copy.bin`)
+    print(`{copy.group == source.group} {copy.owner == source.owner}`)
+    try fs.remove_all(dir)
+}

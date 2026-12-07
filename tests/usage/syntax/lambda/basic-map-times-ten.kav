@@ -1,0 +1,13 @@
+// Item: lambda
+// Category: basic
+// About: A lambda given to map multiplies each number of a list by ten.
+// Spec: 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [10, 20, 30]
+
+fn main() {
+    print([1, 2, 3].map(n => n * 10))
+}

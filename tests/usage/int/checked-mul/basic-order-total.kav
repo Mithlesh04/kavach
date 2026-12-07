@@ -1,0 +1,13 @@
+// Item: int.checked_mul
+// Category: basic
+// About: checked_mul gives the product when it fits in the type.
+// Spec: 5.6, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3600
+
+fn main() {
+    const price: Int32 = 1200
+    print(price.checked_mul(3))
+}

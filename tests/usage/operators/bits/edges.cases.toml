@@ -1,0 +1,22 @@
+schema = 1
+item = "operator.bits"
+category = "edges"
+about = "`{expr}` is {out}: {why}."
+spec = "1.7, 1.8"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    print({expr})
+}
+"""
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "why"]
+rows = [
+  ["shift-to-bit-62",        '1 << 62',                     '4611686018427387904', "the highest shift whose result an Int holds"],
+  ["shift-by-zero",          '5 << 0',                      '5',                   "a shift by 0 changes nothing"],
+  ["minus-one-right-63",     '-1 >> 63',                    '-1',                  "`>>` keeps the sign"],
+  ["xor-itself",             '12345 ^ 12345',               '0',                   "a number xor itself is 0"],
+  ["underscores-in-binary",  '0b1111_0000 | 0b0000_1111',   '255',                 "binary literals may hold `_`"],
+  ["hex-and-octal",          '0xff & 0o17',                 '15',                  "hex and octal literals mix"],
+]

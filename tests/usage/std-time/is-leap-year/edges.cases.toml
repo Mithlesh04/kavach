@@ -1,0 +1,23 @@
+schema = 1
+item = "std.time.is_leap_year"
+category = "edges"
+about = "is_leap_year({year}) is {leap}: {name}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.time
+
+fn main() {
+    print(time.is_leap_year({year}))
+}
+"""
+expect_output = ["{leap}"]
+columns = ["name", "year", "leap"]
+rows = [
+  ["year-one", "1", "false"],
+  ["year-four", "4", "true"],
+  ["year-100", "100", "false"],
+  ["year-400", "400", "true"],
+  ["year-9999", "9999", "false"],
+]

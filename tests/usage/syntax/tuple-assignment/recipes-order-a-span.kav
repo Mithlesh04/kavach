@@ -1,0 +1,23 @@
+// Item: tuple-assignment
+// Category: recipes
+// About: Two ends given in either order are put low first with one tuple assignment.
+// Spec: 1.14, 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: destructuring, if
+// expect output: 10 to 30
+// expect output: 5 to 9
+
+fn span(a: Int, b: Int) -> String {
+    let (low, high) = (a, b)
+    if low > high {
+        (low, high) = (high, low)
+    }
+    `{low} to {high}`
+}
+
+fn main() {
+    print(span(30, 10))
+    print(span(5, 9))
+}

@@ -1,0 +1,19 @@
+// Item: std.http.percent_decode
+// Category: recipes
+// About: A query string is split into its pairs, and each value is decoded.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split
+// expect output: name: Asha R
+// expect output: city: São Paulo
+
+use std.http
+
+fn main() ! HttpError {
+    for pair in "name=Asha%20R&city=S%C3%A3o%20Paulo".split("&") {
+        const parts = pair.split("=")
+        print(`{parts[0]}: {try http.percent_decode(parts[1])}`)
+    }
+}

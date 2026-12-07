@@ -1,0 +1,17 @@
+// Item: std.time.is_leap_year
+// Category: inputs
+// About: The year may be a Date's field or an expression.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: false
+// expect output: true
+
+use std.time
+
+fn main() {
+    const due = time.Date(year: 2026, month: 11, day: 4)
+    print(time.is_leap_year(due.year))
+    print(time.is_leap_year(due.year + 2))
+}

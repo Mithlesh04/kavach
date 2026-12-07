@@ -1,0 +1,15 @@
+// Item: std.math.gcd
+// Category: chain
+// About: The greatest common divisor feeds is_even.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.is_even
+// expect output: false
+
+use std.math
+
+fn main() {
+    print(math.gcd(21, 35).is_even())
+}

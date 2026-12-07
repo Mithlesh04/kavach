@@ -1,0 +1,14 @@
+// Item: std.crypto.random_bytes
+// Category: basic
+// About: crypto.random_bytes gives as many bytes from the secure generator as asked.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 32
+
+use std.crypto
+
+fn main() {
+    print(crypto.random_bytes(32).len())
+}

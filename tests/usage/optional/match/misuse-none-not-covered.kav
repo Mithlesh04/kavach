@@ -1,0 +1,23 @@
+// Item: match
+// Category: misuse
+// About: A match on an optional without a none arm or a catch-all is refused.
+// Spec: 4.3, 2.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//         none => "nothing",
+// expect compile error
+
+type Shape = Circle(radius: Int) | Square(side: Int)
+
+fn describe(found: Shape?) -> String {
+    match found {                     // error: not-covered
+        Shape.Circle(radius) => `circle {radius}`,
+        Shape.Square(side) => `square {side}`,
+    }
+}
+
+fn main() {
+    print(describe(none))
+}

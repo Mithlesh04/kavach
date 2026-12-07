@@ -1,0 +1,15 @@
+// Item: decimal.abs
+// Category: places
+// About: abs works in a module constant, worked out before main starts.
+// Spec: 14.2, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 12.75
+
+const refund: Decimal = -12.75
+const owed = refund.abs()
+
+fn main() {
+    print(owed)
+}

@@ -1,0 +1,25 @@
+schema = 1
+item = "stream.all"
+category = "edges"
+about = "all over {name} gives {shown}."
+spec = "2.22, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn run(s: Stream<Int>) {
+    print(s.all(n => n > 0))
+}
+
+fn main() {
+    run({source})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "source", "shown"]
+rows = [
+  ["empty",           "[]",        "true"],
+  ["one-that-passes", "[2]",       "true"],
+  ["one-fails",       "[-1, 2]",   "false"],
+  ["a-range",         "1..=4",     "true"],
+]
+known_bug = { "empty" = "not built (spec 2.22)", "one-that-passes" = "not built (spec 2.22)", "one-fails" = "not built (spec 2.22)", "a-range" = "not built (spec 2.22)" }

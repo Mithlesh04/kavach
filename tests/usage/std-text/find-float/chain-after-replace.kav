@@ -1,0 +1,15 @@
+// Item: std.text.find_float
+// Category: chain
+// About: find_float reads text where replace turned a decimal comma into a dot.
+// Spec: 14.9, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.replace
+// expect output: 3.75
+
+use std.text
+
+fn main() {
+    print(text.find_float("3,75 €".replace(",", ".")) ?? 0.0)
+}

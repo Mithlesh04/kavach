@@ -1,0 +1,31 @@
+// Item: extern c
+// Category: edges
+// About: A C function that gives a null pointer, as getenv does for a variable that isn't set, reads as none through p.text().
+// Spec: 10.7, 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, optional
+// Only: native
+// Env: SHOP_MODE=test
+// File: kavach.toml
+//     [package]
+//     name = "settings"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: test
+// expect output: none
+
+extern c "c" {
+    fn getenv(name: String) -> Ptr<UInt8>
+}
+
+fn setting(name: String) -> String? {
+    unsafe { getenv(name).text() }
+}
+
+fn main() {
+    print(setting("SHOP_MODE"))
+    print(setting("SHOP_MODE_NEVER_SET"))
+}

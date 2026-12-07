@@ -1,0 +1,19 @@
+// Item: std.http.events
+// Category: misuse
+// About: http.events takes a feed function, not the text of an event.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     http.events(r, out => try out.send("ready"))
+// expect compile error
+
+use std.http
+
+fn news(r: Request) -> Response {
+    http.events(r, "ready")       // error: type-mismatch
+}
+
+fn main() {
+}

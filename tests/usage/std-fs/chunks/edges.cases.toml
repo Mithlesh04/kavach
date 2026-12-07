@@ -1,0 +1,33 @@
+schema = 1
+item = "std.fs.chunks"
+category = "edges"
+about = "fs.chunks of a 6-byte file with pieces of {size} gives {pieces}."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.write_text, bytes.len, list.push, for"
+needs = "files"
+template = """
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-chunks-edges"
+    const path = dir + "/six.bin"
+    try fs.create_dir(dir)
+    try fs.write_text(path, "abcdef")
+    let sizes: [Int] = []
+    for piece in try fs.chunks(path, {size}) {
+        sizes.push(piece.len())
+    }
+    print(sizes)
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["{pieces}"]
+columns = ["size", "pieces"]
+rows = [
+  ["1",   "[1, 1, 1, 1, 1, 1]"],
+  ["5",   "[5, 1]"],
+  ["6",   "[6]"],
+  ["100", "[6]"],
+]

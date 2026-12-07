@@ -1,0 +1,15 @@
+// Item: std.math.erf
+// Category: nest
+// About: erf and erfc of one number add up to near 1, inside one sum.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.erfc, float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    print((math.erf(0.5) + math.erfc(0.5)).near(1.0))
+}

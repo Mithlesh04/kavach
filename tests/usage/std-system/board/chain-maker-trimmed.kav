@@ -1,0 +1,16 @@
+// Item: std.system.board
+// Category: chain
+// About: The board's maker is read and trimmed in one chain, as a report tidies what firmware writes.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.trim
+// Needs: machine
+// expect output: true
+
+use std.system
+
+fn main() {
+    print(system.board().maker.trim().len() >= 0)
+}

@@ -1,0 +1,19 @@
+schema = 1
+item = "text-builder"
+category = "declare"
+about = "A TextBuilder is not a {type}: to_string or view gives one."
+spec = "2.18, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const b: {type} = TextBuilder("x")      // error: type-mismatch
+    print(b.len())
+}
+'''
+expect_compile_error = true
+columns = ["type"]
+rows = [
+  ["String"],
+  ["StrView"],
+]

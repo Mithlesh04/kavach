@@ -1,0 +1,12 @@
+// Item: string.starts_with
+// Category: basic
+// About: starts_with tells whether text begins with a part.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    print("https://kavachlang.com".starts_with("https://"))
+}

@@ -1,0 +1,34 @@
+// Item: test
+// Category: places
+// About: Test blocks can live in a `name.test.kav` file beside the module, and see its private functions without `use`.
+// Spec: 11.8, 10.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: assert
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/main.test.kav
+//     test "cents are shown with two digits" {
+//         assert show_price(250) == "2.50"
+//         assert show_price(7) == "0.07"
+//     }
+// expect test pass
+
+fn show_price(cents: Int) -> String
+    require cents >= 0 and cents < 1_000_000
+{
+    const rupees = cents / 100
+    const rest = cents % 100
+    if rest < 10 {
+        `{rupees}.0{rest}`
+    } else {
+        `{rupees}.{rest}`
+    }
+}
+
+fn main() {
+    print(show_price(250))
+}

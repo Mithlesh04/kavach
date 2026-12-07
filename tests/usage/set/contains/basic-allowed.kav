@@ -1,0 +1,13 @@
+// Item: set.contains
+// Category: basic
+// About: contains says whether a set holds a value.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true false
+
+fn main() {
+    const allowed = Set.of("asha", "ravi")
+    print(`{allowed.contains("ravi")} {allowed.contains("mei")}`)
+}

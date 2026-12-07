@@ -1,0 +1,15 @@
+// Item: list.unique
+// Category: recipes
+// About: A log of visits gives the people who visited, each once.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len, list.join
+// expect output: 5 visits from 3 people: asha, ravi, mei
+
+fn main() {
+    const log = ["asha", "ravi", "asha", "mei", "ravi"]
+    const visitors = log.unique()
+    print(`{log.len()} visits from {visitors.len()} people: {visitors.join(", ")}`)
+}

@@ -1,0 +1,22 @@
+// Item: record.methods
+// Category: nest
+// About: The results of two method calls are added inside one expression.
+// Spec: 2.5, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 10
+
+type Rect {
+    width: Int
+    height: Int
+
+    fn area(self) -> Int {
+        self.width * self.height
+    }
+}
+
+fn main() {
+    const rooms = [Rect(width: 2, height: 3), Rect(width: 1, height: 4)]
+    print(rooms[0].area() + rooms[1].area())
+}

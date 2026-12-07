@@ -1,0 +1,23 @@
+schema = 1
+item = "list.count"
+category = "edges"
+about = "count on {what} gives {shown}."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    print(items.count({test}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "test", "shown"]
+rows = [
+  ["empty",        "an empty list",                   "[String]",  "[]",                          "w => w.len() > 0",         "0"],
+  ["one",          "one item that passes",            "[Int]",     "[5]",                         "n => n == 5",              "1"],
+  ["bools",        "Bools",                           "[Bool]",    "[true, false, true]",         "b => b",                   "2"],
+  ["unicode",      "text in two scripts",             "[String]",  '["नमस्ते", "chai", "नमक"]',     'w => w.starts_with("न")',  "2"],
+  ["many",         "a thousand numbers",              "[Int]",     "(1..=1000).to_list()",        "n => n % 7 == 0",          "142"],
+  ["lists",        "a list of lists",                 "[[Int]]",   "[[], [1], []]",               "r => r.is_empty()",        "2"],
+]

@@ -1,0 +1,18 @@
+// Item: ensure
+// Category: basic
+// About: An ensure that holds for the result lets the call give it as usual.
+// Spec: 7.2, 7.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 14
+
+fn double(n: Int) -> Int
+    ensure result == n * 2
+{
+    n + n
+}
+
+fn main() {
+    print(double(7))
+}

@@ -1,0 +1,19 @@
+// Item: std.time.parse_date
+// Category: inputs
+// About: The text may be a variable, and a pattern reads other ways of writing a date.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2026-12-25
+// expect output: 2026-11-04
+// expect output: 2026-01-09
+
+use std.time
+
+fn main() ! Error {
+    const typed = "25/12/2026"
+    print((try time.parse_date(typed, "DD/MM/YYYY")).iso())
+    print((try time.parse_date("November 4, 2026", "MMMM D, YYYY")).iso())
+    print((try time.parse_date("9.1.2026", "D.M.YYYY")).iso())
+}

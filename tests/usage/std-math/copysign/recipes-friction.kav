@@ -1,0 +1,22 @@
+// Item: std.math.copysign
+// Category: recipes
+// About: Friction slows a speed toward zero, either way, and stops it rather than turn it round.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.abs, if
+// expect output: 3.5 -3.5 0.0
+
+use std.math
+
+fn slow_down(speed: Float, friction: Float) -> Float {
+    if math.abs(speed) <= friction {
+        return 0.0
+    }
+    speed - math.copysign(friction, speed)
+}
+
+fn main() {
+    print(slow_down(5.0, 1.5), slow_down(-5.0, 1.5), slow_down(0.5, 1.5))
+}

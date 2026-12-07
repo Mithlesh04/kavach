@@ -1,0 +1,23 @@
+// Item: int.is_odd
+// Category: recipes
+// About: The Collatz steps from 6 down to 1: an odd number becomes 3n + 1, an even one is halved.
+// Spec: 14.2, 4.5, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, if
+// expect output: 8
+
+fn steps(start: Int) -> Int {
+    let n = start
+    let count = 0
+    while n != 1 {
+        n = if n.is_odd() { 3 * n + 1 } else { n / 2 }
+        count += 1
+    }
+    count
+}
+
+fn main() {
+    print(steps(6))
+}

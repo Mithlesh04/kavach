@@ -1,0 +1,16 @@
+// Item: print
+// Category: edges
+// About: Printing empty text writes an empty line.
+// Spec: 1.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: before
+// expect output:
+// expect output: after
+
+fn main() {
+    print("before")
+    print("")
+    print("after")
+}

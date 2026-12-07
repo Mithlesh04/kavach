@@ -1,0 +1,20 @@
+// Item: std.math.lgamma
+// Category: recipes
+// About: The number of 5-card hands from 52 cards, worked out through lgamma without big factorials.
+// Spec: 14.5, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.exp, std.math.round, int
+// expect output: 2598960
+
+use std.math
+
+fn ln_choose(n: Float, k: Float) -> Float {
+    math.lgamma(n + 1.0) - math.lgamma(k + 1.0) - math.lgamma(n - k + 1.0)
+}
+
+fn main() {
+    const hands = math.exp(ln_choose(52.0, 5.0))
+    print(Int(math.round(hands)))
+}

@@ -1,0 +1,19 @@
+// Item: std.term.magenta
+// Category: recipes
+// About: A search through log lines shows each match with the word in magenta; the lines print as plain text when output is not a terminal.
+// Spec: 14.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, string.contains, string.replace
+// expect output: disk error on sda
+// expect output: error: retry later
+
+use std.term
+
+fn main() {
+    const lines = ["disk error on sda", "all good", "error: retry later"]
+    for line in lines.filter(l => l.contains("error")) {
+        print(line.replace("error", term.magenta("error")))
+    }
+}

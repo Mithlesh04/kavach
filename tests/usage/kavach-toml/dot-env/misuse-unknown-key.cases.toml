@@ -1,0 +1,21 @@
+schema = 1
+item = "kavach-toml.env"
+category = "misuse"
+about = "[env] has only file and vars, so {key} is an error that names them."
+spec = "10.11, 10.13"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[env]\n{key} = {value}  # error: check\n" }
+fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[env]\nvars = {{ PORT = \"8080\" }}\n" }
+template = """
+fn main() {
+    print("never runs")
+}
+"""
+expect_compile_error = true
+columns = ["key", "value"]
+rows = [
+  ["files",  "[\".env\"]" ],
+  ["path",   "\".env.local\"" ],
+  ["var",    "\"PORT=8080\"" ],
+]

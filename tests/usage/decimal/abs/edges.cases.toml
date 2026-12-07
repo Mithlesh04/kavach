@@ -1,0 +1,24 @@
+schema = 1
+item = "decimal.abs"
+category = "edges"
+about = "abs of {value} is {shown}: a Decimal has no smallest value, so abs never overflows."
+spec = "14.2, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn size(amount: Decimal) -> Decimal {
+    amount.abs()
+}
+
+fn main() {
+    print(size({value}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "value", "shown"]
+rows = [
+  ["zero-with-places",   "0.00",                                          "0.00"],
+  ["tiny",               "-0.000000000000000000000000000001",             "0.000000000000000000000000000001"],
+  ["past-38-digits",     "-123456789012345678901234567890123456789.5",    "123456789012345678901234567890123456789.5"],
+  ["already-positive",   "7.50",                                          "7.50"],
+]

@@ -1,0 +1,17 @@
+// Item: std.http.hpack.huffman
+// Category: misuse
+// About: hpack.huffman may fail on bad padding, so its result needs try, catch or match.
+// Spec: 14.11, 5.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const text = try hpack.huffman(Bytes([168, 235, 16, 100, 156, 191]))
+// expect compile error
+
+use std.http.hpack
+
+fn main() ! HpackError {
+    const text = hpack.huffman(Bytes([168, 235, 16, 100, 156, 191]))       // error: can-fail
+    print(text.len())
+}

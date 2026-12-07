@@ -1,0 +1,22 @@
+schema = 1
+item = "set.for_each"
+category = "edges"
+about = "for_each over {values} prints {count} lines, then done."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const values: {type} = {values}
+    values.for_each(v => print(v))
+    print("done")
+}}
+'''
+expect_output = ["{first}", "done"]
+columns = ["id", "type", "values", "count", "first"]
+rows = [
+  ["one",            "Set<Int>",      "Set.of(7)",        "1", "7"],
+  ["equal-once",     "Set<Int>",      "Set.of(7, 7, 7)",  "1", "7"],
+  ["unicode",        "Set<String>",   'Set.of("नमस्ते")', "1", "नमस्ते"],
+  ["optional",       "Set<Int?>",     "Set.of(none)",     "1", "none"],
+]

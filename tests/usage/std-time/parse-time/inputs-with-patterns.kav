@@ -1,0 +1,17 @@
+// Item: std.time.parse_time
+// Category: inputs
+// About: A pattern reads a 12-hour clock or digits with no separator.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 07:30:00
+// expect output: 18:30:00
+
+use std.time
+
+fn main() ! Error {
+    const morning = "7:30 AM"
+    print((try time.parse_time(morning, "h:mm A")).iso())
+    print((try time.parse_time("1830", "HHmm")).iso())
+}

@@ -1,0 +1,15 @@
+// Item: std.time.Date.add_months
+// Category: basic
+// About: add_months gives the date a number of months later, keeping the day.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2027-01-04
+
+use std.time
+
+fn main() {
+    const start = time.Date(year: 2026, month: 11, day: 4)
+    print(start.add_months(2).iso())
+}

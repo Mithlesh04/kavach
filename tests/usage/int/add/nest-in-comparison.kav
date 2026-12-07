@@ -1,0 +1,15 @@
+// Item: int.add
+// Category: nest
+// About: add inside a comparison checks a budget.
+// Spec: 2.16, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    const spent = 90
+    const tax = 15
+    const budget = 100
+    print(spent.add(tax) > budget)
+}

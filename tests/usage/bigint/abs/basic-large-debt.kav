@@ -1,0 +1,13 @@
+// Item: bigint.abs
+// Category: basic
+// About: abs gives the size of a debt too large for Int.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1180591620717411303424
+
+fn main() {
+    const debt: BigInt = -1180591620717411303424
+    print(debt.abs())
+}

@@ -1,0 +1,28 @@
+// Item: kavach-cli.proto
+// Category: inputs
+// About: kavach proto takes a file whose record holds a union, a list and an optional field.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, union, list, optional
+// Command: kavach proto orders.kav
+// File: orders.kav
+//     type Status = Pending | Paid(amount: Float)
+//
+//     type Order {
+//         id: Int
+//         items: [String]
+//         note: String?
+//         status: Status
+//     }
+//
+//     fn main() {
+//         const order = Order(id: 7, items: ["pen"], note: none, status: Status.Pending)
+//         print(order.id)
+//     }
+// expect exit: 0
+
+fn main() {
+    print("not this one")
+}

@@ -1,0 +1,18 @@
+// Item: std.crypto.sha384
+// Category: types
+// About: crypto.sha384 gives a Bytes<len: 48>, so it can be passed where 48 bytes are asked for.
+// Spec: 14.19, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 48
+
+use std.crypto
+
+fn binding_size(digest: Bytes<len: 48>) -> Int {
+    digest.len()
+}
+
+fn main() {
+    print(binding_size(crypto.sha384("certificate".bytes())))
+}

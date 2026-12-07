@@ -1,0 +1,14 @@
+// Item: string.slice
+// Category: stages
+// About: A step of 0 written in the code is refused while compiling; worked out while running, it panics (fails-step-worked-out-zero).
+// Spec: 2.19, 1.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print("chai"[::1])
+// expect compile error
+
+fn main() {
+    print("chai"[::0])              // error: always-fails
+}

@@ -1,0 +1,20 @@
+// Item: operator.arithmetic
+// Category: types
+// About: A type that implements Sub gets `-`, which calls its sub method.
+// Spec: 2.16, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Money(cents: 380)
+
+type Money: Sub {
+    cents: Int
+
+    fn sub(self, other: Money) -> Money { Money(cents: self.cents - other.cents) }
+}
+
+fn main() {
+    const balance = Money(cents: 500)
+    const spent = Money(cents: 120)
+    print(balance - spent)
+}

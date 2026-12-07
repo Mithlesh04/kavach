@@ -1,0 +1,14 @@
+// Item: ring.len
+// Category: nest
+// About: len inside an index reads a list's item by the ring's size.
+// Spec: 2.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: two
+
+fn main() {
+    const names = ["none", "one", "two", "three"]
+    const recent = Ring<Int, max: 2>([10, 20, 30])
+    print(names[recent.len()])
+}

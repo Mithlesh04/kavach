@@ -1,0 +1,29 @@
+// Item: std.grpc.reply
+// Category: nest
+// About: A handler gives grpc.reply from one branch of an if and grpc.failed from the other.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.failed
+// expect output: true
+// expect output: Failed(code: 5, message: "no such order")
+
+use std.grpc
+
+type Order {
+    id: Int
+}
+
+fn find(id: Int) -> GrpcReply {
+    if id <= 100 { grpc.reply(Order(id: id)) } else { grpc.failed(5, "no such order") }
+}
+
+fn main() {
+    const found = match find(7) {
+        GrpcReply.Message(_) => true,
+        _ => false,
+    }
+    print(found)
+    print(find(500))
+}

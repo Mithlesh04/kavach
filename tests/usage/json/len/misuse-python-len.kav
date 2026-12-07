@@ -1,0 +1,15 @@
+// Item: json.len
+// Category: misuse
+// About: len() is a method: Python's len(doc) is refused.
+// Spec: 2.12, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(doc.len())
+// expect compile error
+
+fn main() {
+    const doc: Json = [1, 2]
+    print(len(doc))                      // error: not-kavach
+}

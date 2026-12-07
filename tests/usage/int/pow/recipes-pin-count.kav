@@ -1,0 +1,16 @@
+// Item: int.pow
+// Category: recipes
+// About: How many PINs there are of 4 and of 6 digits.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 10000 1000000
+
+fn pins(digits: Int) -> Int {
+    10.pow(digits)
+}
+
+fn main() {
+    print(pins(4), pins(6))
+}

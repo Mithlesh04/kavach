@@ -1,0 +1,35 @@
+schema = 1
+item = "kavach-toml.env"
+category = "mix"
+about = "The .env file read ({file}, the others not read), a value in [env.vars] ({vars}) and one from the real environment ({shell}) all reach the program together."
+spec = "10.13, 10.11"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+uses = "env, reveal"
+env = { SHOP_REGION = "{shell.value}" }
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[env]\n{file.line}\n\n[env.vars]\nSHOP_LIMIT = {vars.written}\n", ".env" = "SHOP_NAME={file.dot_env}\n", ".env.local" = "SHOP_NAME=tea-house\n", "config/app.env" = "SHOP_NAME=spice-store\n" }
+template = """
+fn main() {
+    print(reveal(env("SHOP_NAME") catch "unset"))
+    print(reveal(env("SHOP_LIMIT") catch "unset"))
+    print(reveal(env("SHOP_REGION") catch "unset"))
+}
+"""
+expect_output = ["{file.value}", "{vars.shown}", "{shell.value}"]
+
+[axes]
+file = [
+  { name = "dot-env",    line = "",                           dot_env = "chai-corner", value = "chai-corner" },
+  { name = "named-file", line = "file = \".env.local\"",      dot_env = "not-read",    value = "tea-house" },
+  { name = "folder",     line = "file = \"config/app.env\"",  dot_env = "not-read",    value = "spice-store" },
+]
+vars = [
+  { name = "text",   written = "\"ten\"", shown = "ten" },
+  { name = "number", written = "10",      shown = "10" },
+  { name = "bool",   written = "true",    shown = "true" },
+]
+shell = [
+  { name = "north", value = "north" },
+  { name = "south", value = "south" },
+]

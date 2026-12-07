@@ -1,0 +1,33 @@
+schema = 1
+item = "std.fs.write_durable"
+category = "inputs"
+about = "write_durable takes its data as {name}."
+spec = "14.3, 2.13"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.read_text"
+needs = "files"
+template = """
+use std.fs
+
+fn snapshot() -> Bytes {
+    "v3".bytes()
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-write-durable-inputs"
+    try fs.create_dir(dir)
+    {setup}
+    try fs.write_durable(dir + "/state.txt", {data})
+    print(try fs.read_text(dir + "/state.txt"))
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["v3"]
+columns = ["name", "setup", "data"]
+rows = [
+  ["a literal",           "// the bytes are written out",   "Bytes([118, 51])"],
+  ["a variable",          'const state = "v3".bytes()',     "state"],
+  ["a function's result", "// the bytes come from a call",  "snapshot()"],
+  ["joined bytes",        "// two pieces joined",           '"v".bytes() + "3".bytes()'],
+]

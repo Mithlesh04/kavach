@@ -1,0 +1,18 @@
+// Item: std.math.copysign
+// Category: inputs
+// About: Both the size and the sign come from parameters; the size's own sign is dropped.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4.0 -4.0
+
+use std.math
+
+fn toward(size: Float, direction: Float) -> Float {
+    math.copysign(size, direction)
+}
+
+fn main() {
+    print(toward(-4.0, 3.0), toward(4.0, -0.5))
+}

@@ -1,0 +1,19 @@
+// Item: std.math.exp2
+// Category: inputs
+// About: exp2 takes an expression: a note's frequency, 12 semitones above 440 Hz.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn pitch(base: Float, semitones: Float) -> Float {
+    base * math.exp2(semitones / 12.0)
+}
+
+fn main() {
+    print(pitch(440.0, 12.0).near(880.0))
+}

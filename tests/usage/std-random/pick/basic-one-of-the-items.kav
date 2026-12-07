@@ -1,0 +1,16 @@
+// Item: std.random.pick
+// Category: basic
+// About: random.pick gives one of the items of a list.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.random
+
+fn main() {
+    const drinks = ["tea", "coffee", "lassi"]
+    const chosen = random.pick(drinks) ?? ""
+    print(drinks.contains(chosen))
+}

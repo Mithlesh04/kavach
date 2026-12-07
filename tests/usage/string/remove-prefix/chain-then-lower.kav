@@ -1,0 +1,13 @@
+// Item: string.remove_prefix
+// Category: chain
+// About: lower works on what remove_prefix gives.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lower
+// expect output: kavach
+
+fn main() {
+    print("#Kavach".remove_prefix("#").lower())
+}

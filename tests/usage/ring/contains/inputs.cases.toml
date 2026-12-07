@@ -1,0 +1,22 @@
+schema = 1
+item = "ring.contains"
+category = "inputs"
+about = "contains given {what} on a ring holding [20, 30] gives {shown}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const recent = Ring<Int, max: 2>([10, 20, 30])
+    print(recent.contains({arg}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "arg", "shown"]
+rows = [
+  ["literal",       "a number it holds",        "20",                          "true"],
+  ["dropped",       "a number it dropped",      "10",                          "false"],
+  ["expression",    "arithmetic",               "15 * 2",                      "true"],
+  ["own-item",      "its own oldest item",      "recent.first() ?? 0",         "true"],
+  ["method-result", "its length",               "recent.len()",                "false"],
+]

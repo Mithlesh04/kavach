@@ -1,0 +1,14 @@
+// Item: if
+// Category: forms
+// About: An if is an expression, so it can be written straight as an argument.
+// Spec: 4.1, 1.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: print
+// expect output: 4 items
+
+fn main() {
+    const count = 4
+    print(count, if count == 1 { "item" } else { "items" })
+}

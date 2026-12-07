@@ -1,0 +1,26 @@
+// Item: return
+// Category: mix
+// About: A catch handler can return from the function instead of giving a value, leaving the loop it is in.
+// Spec: 3.1, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, for, int
+// expect output: total 9
+// expect output: bad line: x
+
+fn total_of(lines: [String]) -> String {
+    let total = 0
+    for line in lines {
+        const n = Int(line) catch _ => {
+            return `bad line: {line}`
+        }
+        total += n
+    }
+    `total {total}`
+}
+
+fn main() {
+    print(total_of(["4", "5"]))
+    print(total_of(["4", "x", "5"]))
+}

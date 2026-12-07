@@ -1,0 +1,21 @@
+// Item: std.regex.Regex.is_match
+// Category: inputs
+// About: is_match takes a Regex and the text from parameters.
+// Spec: 14.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: valid
+// expect output: invalid
+
+use std.regex
+
+fn check(code: String, rule: Regex) -> String {
+    if rule.is_match(code) { "valid" } else { "invalid" }
+}
+
+fn main() ! Error {
+    const pin = try regex.new("^\d{6}$")
+    print(check("560001", pin))
+    print(check("5600", pin))
+}

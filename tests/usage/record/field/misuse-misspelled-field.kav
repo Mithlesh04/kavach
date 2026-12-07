@@ -1,0 +1,20 @@
+// Item: record.field
+// Category: misuse
+// About: Reading a field the record doesn't have is refused.
+// Spec: 2.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(order.item)
+// expect compile error
+
+type Order {
+    id: Int
+    item: String
+}
+
+fn main() {
+    const order = Order(id: 7, item: "tea")
+    print(order.itme)          // error: no-field
+}

@@ -1,0 +1,16 @@
+// Item: list.for_each
+// Category: chain
+// About: for_each ends a chain: the items that pass filter are sorted, then printed one by one.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.sort
+// expect output: 41
+// expect output: 72
+// expect output: 90
+
+fn main() {
+    const scores = [72, 35, 90, 41]
+    scores.filter(s => s >= 40).sort().for_each(s => print(s))
+}

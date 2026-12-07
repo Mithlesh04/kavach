@@ -1,0 +1,18 @@
+// Item: std.regex.Regex.find
+// Category: misuse
+// About: find gives a String?, so it needs a default where a String is wanted.
+// Spec: 14.8, 2.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const found: String = number.find("a1") ?? ""
+// expect compile error
+
+use std.regex
+
+fn main() ! Error {
+    const number = try regex.new("\d+")
+    const found: String = number.find("a1")    // error: type-mismatch
+    print(found)
+}

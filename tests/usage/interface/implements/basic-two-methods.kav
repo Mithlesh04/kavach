@@ -1,0 +1,33 @@
+// Item: interface.implements
+// Category: basic
+// About: A type says it implements an interface with two methods, and a function takes it as that interface.
+// Spec: 2.8, 2.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: square: 9
+
+interface Shape {
+    fn area(self) -> Int
+    fn label(self) -> String
+}
+
+type Square: Shape {
+    side: Int
+
+    fn area(self) -> Int {
+        self.side * self.side
+    }
+
+    fn label(self) -> String {
+        "square"
+    }
+}
+
+fn report(s: Shape) -> String {
+    `{s.label()}: {s.area()}`
+}
+
+fn main() {
+    print(report(Square(side: 3)))
+}

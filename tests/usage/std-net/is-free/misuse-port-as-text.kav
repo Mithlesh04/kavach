@@ -1,0 +1,16 @@
+// Item: std.net.is_free
+// Category: misuse
+// About: net.is_free takes the port as a whole number, not as text.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(net.is_free(8080))
+// expect compile error
+
+use std.net
+
+fn main() {
+    print(net.is_free("8080"))       // error: type-mismatch
+}

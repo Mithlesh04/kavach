@@ -1,0 +1,29 @@
+schema = 1
+item = "shared"
+category = "shapes"
+about = "A Shared<{wrap.type}> made with {wrap.value} gives it back with {op.name}."
+spec = "6.2, 2.1, 2.7"
+since = "1.0.0"
+source = "ai"
+uses = "shared.get, shared.update_with"
+strength = "pairwise"
+template = """
+fn main() {
+    const cell: Shared<{wrap.type}> = Shared({wrap.value})
+    {op.code}
+    print(cell.get() == {op.after})
+}
+"""
+expect_output = ["true", "true"]
+
+[axes]
+elem = { from = "values", family = ["int", "decimal", "bigint", "bool", "char", "text"] }
+wrap = [
+  { name = "plain", type = "{elem.type}", value = "{elem.sample}", other = "{elem.other}" },
+  { name = "list", type = "[{elem.type}]", value = "[{elem.sample}]", other = "[{elem.sample}, {elem.other}]" },
+  { name = "optional", type = "{elem.type}?", value = "none", other = "{elem.other}" },
+]
+op = [
+  { name = "get", code = "print(cell.get() == {wrap.value})", after = "{wrap.value}" },
+  { name = "update_with", code = "const old = cell.update_with(v => ({wrap.other}, v))\n    print(old == {wrap.value})", after = "{wrap.other}" },
+]

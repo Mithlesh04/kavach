@@ -1,0 +1,20 @@
+// Item: std.time.Date.days_until
+// Category: mix
+// About: The sign of days_until chooses the message in an if expression.
+// Spec: 14.4, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if, for
+// expect output: due in 6 days
+// expect output: overdue by 3 days
+
+use std.time
+
+fn main() {
+    const today = time.Date(year: 2026, month: 11, day: 4)
+    for due in [time.Date(year: 2026, month: 11, day: 10), time.Date(year: 2026, month: 11, day: 1)] {
+        const left = today.days_until(due)
+        print(if left >= 0 { `due in {left} days` } else { `overdue by {-left} days` })
+    }
+}

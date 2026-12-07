@@ -1,0 +1,38 @@
+schema = 1
+item = "matrix"
+category = "shapes"
+about = "A {shape.name} matrix of {elem.type}, bound with {bind} and kept {nest.name}, keeps its shape and rows."
+spec = "2.17, 14.33"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+use std.tensor
+
+fn main() {{
+    const rows: [[{elem.type}]] = {shape.rows}
+    {bind} grid = tensor.of_rows(rows)
+    const outer = {nest.code}
+    print(grid.shape)
+    print(grid.len())
+    print([rows].contains(grid.to_rows()))
+    print({nest.check})
+}}
+'''
+expect_output = ["{shape.shape}", "{shape.count}", "true", "true"]
+
+[axes]
+bind = ["let", "const"]
+elem = { from = "values", family = ["int", "float"] }
+shape = [
+  { name = "1x1", rows = "[[{elem.sample}]]",                                               shape = "[1, 1]", count = "1" },
+  { name = "1x2", rows = "[[{elem.sample}, {elem.other}]]",                                 shape = "[1, 2]", count = "2" },
+  { name = "2x1", rows = "[[{elem.sample}], [{elem.other}]]",                               shape = "[2, 1]", count = "2" },
+  { name = "2x2", rows = "[[{elem.sample}, {elem.other}], [{elem.other}, {elem.sample}]]",  shape = "[2, 2]", count = "4" },
+  { name = "ragged", rows = "[[{elem.sample}, {elem.other}], [{elem.sample}]]", expect_output = [], expect_panic = "" },
+]
+nest = [
+  { name = "flat",    code = "grid",            check = "outer.shape == grid.shape" },
+  { name = "in-list", code = "[grid, grid]",    check = "outer[1].len() == grid.len()" },
+  { name = "in-dict", code = "{{\"m\": grid}}", check = "(outer[\"m\"] ?? grid).shape == grid.shape" },
+]

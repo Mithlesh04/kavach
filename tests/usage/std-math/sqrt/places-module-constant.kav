@@ -1,0 +1,21 @@
+// Item: std.math.sqrt
+// Category: places
+// About: sqrt in a module constant: the square root of 2, which a function reads.
+// Spec: 14.5, 1.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, float.near
+// expect output: true
+
+use std.math
+
+const root_two = math.sqrt(2.0)
+
+fn diagonal(side: Float) -> Float {
+    side * root_two
+}
+
+fn main() {
+    print(diagonal(3.0).near(4.242640687119285))
+}

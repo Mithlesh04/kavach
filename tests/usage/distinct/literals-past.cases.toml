@@ -1,0 +1,26 @@
+schema = 1
+item = "distinct"
+category = "literals"
+about = "A NetId takes exactly an Int, so {make} is refused."
+spec = "2.21, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+type NetId = distinct Int
+type CellId = distinct Int
+
+fn main() {
+    const small: Int32 = 7
+    print({make})      // error: type-mismatch
+    print(small)
+}
+'''
+expect_compile_error = true
+columns = ["name", "make"]
+rows = [
+  ["a-fraction",       "NetId(7.5)"],
+  ["text",             "NetId(\"7\")"],
+  ["an-int32",         "NetId(small)"],
+  ["another-distinct", "NetId(CellId(7))"],
+  ["none",             "NetId(none)"],
+]

@@ -1,0 +1,25 @@
+// Item: require
+// Category: places
+// About: A method added in an extend block can have a require.
+// Spec: 7.1, 2.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: extend
+// expect output: 30
+
+type Order {
+    amount: Int
+}
+
+extend Order {
+    fn split(self, parts: Int) -> Int
+        require parts > 0
+    {
+        self.amount / parts
+    }
+}
+
+fn main() {
+    print(Order(amount: 90).split(3))
+}

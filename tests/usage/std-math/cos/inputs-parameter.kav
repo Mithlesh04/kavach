@@ -1,0 +1,19 @@
+// Item: std.math.cos
+// Category: inputs
+// About: cos takes an angle from a parameter: how far along a ramp's floor its top is.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn ground(length: Float, angle: Float) -> Float {
+    length * math.cos(angle)
+}
+
+fn main() {
+    print(ground(10.0, math.pi / 3.0).near(5.0))
+}

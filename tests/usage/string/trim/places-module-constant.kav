@@ -1,0 +1,14 @@
+// Item: string.trim
+// Category: places
+// About: trim is used in a module constant.
+// Spec: 14.2, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [kavach]
+
+const app_name = "  kavach ".trim()
+
+fn main() {
+    print("[" + app_name + "]")
+}

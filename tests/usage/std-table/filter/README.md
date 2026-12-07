@@ -1,0 +1,9 @@
+# std.table.Table.filter
+
+`t.filter(test) -> Table<R>`: a table of the rows that pass. Spec [14.34](../../../../docs/spec/14-standard-library/34-table.md).
+
+Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable-and-experimental-features)): it has `basic` cases only. The other categories wait until `std.table` is stable.
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-big-sales](basic-big-sales.kav) | basic | positive | a table of the rows that pass |

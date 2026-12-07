@@ -1,0 +1,22 @@
+schema = 1
+item = "std.regex.Regex.split"
+category = "edges"
+about = "{says}"
+spec = "14.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.regex
+
+fn main() ! Error {
+    const pattern = try regex.new({pattern})
+    print(pattern.split({input}))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "pattern", "input", "out", "says"]
+rows = [
+  ["no-match",    '","',    '"abc"',   '["abc"]',          "Text without a match is one part."],
+  ["at-start",    '","',    '",a"',    '["", "a"]',        "A match at the start leaves an empty first part."],
+  ["side-by-side", '","',   '"a,,b"',  '["a", "", "b"]',   "Two matches side by side leave an empty part."],
+]

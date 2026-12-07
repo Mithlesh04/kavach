@@ -1,0 +1,26 @@
+// Item: fn
+// Category: mix
+// About: A function whose body is a match is called for each item of a for loop, and the results are added up.
+// Spec: 3.1, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, for, union
+// expect output: 75
+
+type Size = Small | Large
+
+fn price(size: Size) -> Int {
+    match size {
+        Size.Small => 20,
+        Size.Large => 35,
+    }
+}
+
+fn main() {
+    let total = 0
+    for size in [Size.Small, Size.Large, Size.Small] {
+        total += price(size)
+    }
+    print(total)
+}

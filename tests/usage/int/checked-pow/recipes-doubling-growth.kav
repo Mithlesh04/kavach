@@ -1,0 +1,18 @@
+// Item: int.checked_pow
+// Category: recipes
+// About: Work out how big a doubling colony grows in some hours, or none past an Int32.
+// Spec: 14.2, 5.6, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.checked_mul
+// expect output: 1024000 none
+
+fn after_hours(start: Int32, hours: Int32) -> Int32? {
+    const two: Int32 = 2
+    two.checked_pow(hours)?.checked_mul(start)
+}
+
+fn main() {
+    print(after_hours(1000, 10), after_hours(1000, 30))
+}

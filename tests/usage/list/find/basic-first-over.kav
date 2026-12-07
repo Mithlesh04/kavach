@@ -1,0 +1,13 @@
+// Item: list.find
+// Category: basic
+// About: find gives the first item the test is true for, as an optional.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 120
+
+fn main() {
+    const prices = [40, 120, 300]
+    print(prices.find(p => p > 100) ?? 0)
+}

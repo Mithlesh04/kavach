@@ -1,0 +1,18 @@
+// Item: int.mod
+// Category: recipes
+// About: Minutes from midnight, before it too, are shown as the time on a clock.
+// Spec: 14.2, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.div_floor
+// expect output: 22:55 1:15
+
+fn clock(minutes: Int) -> String {
+    const in_day = minutes.mod(24 * 60)
+    `{in_day.div_floor(60)}:{in_day.mod(60)}`
+}
+
+fn main() {
+    print(clock(30 - 95), clock(25 * 60 + 15))
+}

@@ -1,0 +1,19 @@
+// Item: std.math.smoothstep
+// Category: places
+// About: smoothstep inside a gpu fn, which runs on the CPU when called directly.
+// Spec: 14.5, 15.1, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fn, float
+// expect output: 0.5
+
+use std.math
+
+gpu fn fade(distance: Float32) -> Float32 {
+    math.smoothstep(0.0, 10.0, distance)
+}
+
+fn main() {
+    print(fade(5.0))
+}

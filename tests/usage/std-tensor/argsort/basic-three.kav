@@ -1,0 +1,14 @@
+// Item: std.tensor.Tensor.argsort
+// Category: basic
+// About: argsort gives the indexes in sorted order.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [1, 2, 0]
+
+use std.tensor
+
+fn main() {
+    print(tensor.of([30, 10, 20]).argsort().items)
+}

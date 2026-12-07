@@ -1,0 +1,33 @@
+schema = 1
+item = "std.process.run"
+category = "edges"
+about = "An argument holding {what} goes to the program whole, as one argument, never through a shell."
+spec = "14.23"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.write_text, std.fs.create_dir, std.fs.remove_all"
+needs = "process, files"
+template = '''
+use std.fs
+use std.process
+
+fn main() ! Error uses Fs, Process, Console {
+    const dir = "usage-proc-run-edges"
+    try fs.create_dir(dir)
+    const path = dir + "/" + {name}
+    try fs.write_text(path, `hello\n`)
+    const done = try process.run("git", ["hash-object", path])
+    print(done.code)
+    print(done.out == `ce013625030ba8dba906f756967f9e9ca394464a\n`)
+    try fs.remove_all(dir)
+}
+'''
+expect_output = ["0", "true"]
+columns = ["case", "what", "name"]
+rows = [
+  ["space",         "a space",         '"two words.txt"'],
+  ["devanagari",    "Devanagari",      '"नमस्ते.txt"'],
+  ["semicolon",     "a semicolon",     '"a;b.txt"'],
+  ["dollar-sign",   "a dollar sign",   '"$HOME.txt"'],
+  ["quote",         "a quote",         "\"it's.txt\""],
+]

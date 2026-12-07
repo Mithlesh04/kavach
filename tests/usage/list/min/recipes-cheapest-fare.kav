@@ -1,0 +1,14 @@
+// Item: list.min
+// Category: recipes
+// About: The cheapest of the fares on offer.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, tuple
+// expect output: cheapest fare: 380
+
+fn main() {
+    const fares = [("bus", 450), ("train", 380), ("flight", 3200)]
+    print(`cheapest fare: {fares.map(f => f.1).min() ?? 0}`)
+}

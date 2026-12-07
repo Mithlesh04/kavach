@@ -1,0 +1,25 @@
+// Item: std.json.decode_texts
+// Category: places
+// About: decode_texts runs in a for loop, once for each line of cells.
+// Spec: 2.12, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, catch
+// expect output: pen 2
+// expect output: ink 5
+
+use std.json
+
+type Stock {
+    item: String
+    count: Int
+}
+
+fn main() {
+    const lines: [[String?]] = [["pen", "2"], ["ink", "5"]]
+    for cells in lines {
+        const s = json.decode_texts<Stock>(["item", "count"], cells) catch _ => Stock(item: "?", count: 0)
+        print(s.item, s.count)
+    }
+}

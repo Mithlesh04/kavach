@@ -1,0 +1,48 @@
+// Item: context
+// Category: recipes
+// About: Loading an app's settings files adds the file's name to any error, so the message says which file to look at.
+// Spec: 5.7, 5.5, 5.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, fail, match, for, error-type, string.contains
+// expect output: 2 settings
+// expect output: error: checking users.toml: no = in "guest"
+// expect output: error: reading db.toml: no file db.toml
+
+fn read_lines(name: String) -> [String] ! Error {
+    match name {
+        "app.toml" => ["port = 80", "name = shop"],
+        "users.toml" => ["admin = asha", "guest"],
+        _ => fail Error(`no file {name}`),
+    }
+}
+
+fn count_settings(lines: [String]) -> Int ! Error {
+    for line in lines {
+        if not line.contains("=") {
+            fail Error(`no = in "{line}"`)
+        }
+    }
+    lines.len()
+}
+
+fn load(files: [String]) -> Int ! Error {
+    let total = 0
+    for name in files {
+        const lines = try read_lines(name) context `reading {name}`
+        const count = try count_settings(lines) context `checking {name}`
+        total += count
+    }
+    total
+}
+
+fn main() {
+    for files in [["app.toml"], ["app.toml", "users.toml"], ["db.toml"]] {
+        const shown = match load(files) {
+            ok(count) => `{count} settings`,
+            err(e) => `error: {e}`,
+        }
+        print(shown)
+    }
+}

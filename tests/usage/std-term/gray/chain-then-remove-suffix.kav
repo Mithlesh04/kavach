@@ -1,0 +1,15 @@
+// Item: std.term.gray
+// Category: chain
+// About: remove_suffix on the result of term.gray sees the plain text's end, as no reset code follows it.
+// Spec: 14.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.remove_suffix
+// expect output: skip
+
+use std.term
+
+fn main() {
+    print(term.gray("skipped").remove_suffix("ped"))
+}

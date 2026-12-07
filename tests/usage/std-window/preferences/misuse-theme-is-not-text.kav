@@ -1,0 +1,19 @@
+// Item: std.window.preferences
+// Category: misuse
+// About: `theme` is a `Theme`, compared with `Theme.Dark`, not with text.
+// Spec: 14.22.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     window.preferences().theme == Theme.Dark
+// expect compile error
+
+use std.window
+
+fn is_dark() -> Bool uses Window {
+    window.preferences().theme == "Dark"        // error: type-mismatch
+}
+
+fn main() {
+}

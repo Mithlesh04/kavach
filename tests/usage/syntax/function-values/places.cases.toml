@@ -1,0 +1,30 @@
+schema = 1
+item = "function-values"
+category = "places"
+about = "A named function is used as a value in this place: {place}."
+spec = "3.4, 1.13, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "record, list, dict, list.map, const, spawn, if, match"
+template = """
+fn half(n: Int) -> Int {
+    n / 2
+}
+{top}
+fn main() {
+    {body}
+}
+"""
+expect_output = ["{out}"]
+columns = ["place", "top", "body", "out"]
+rows = [
+  ["record-field", "\ntype Step {\n    run: fn(Int) -> Int\n}\n", "const step = Step(run: half)\n    print(step.run(10))", "5"],
+  ["list-item", "", "const steps: [fn(Int) -> Int] = [half, half]\n    print(steps[1](steps[0](20)))", "5"],
+  ["dict-value", "", "const ops: {String: fn(Int) -> Int} = {\"half\": half}\n    print((ops[\"half\"] ?? half)(10))", "5"],
+  ["built-in-method-argument", "", "print([10, 20].map(half))", "[5, 10]"],
+  ["own-function-argument", "\nfn twice(f: fn(Int) -> Int, n: Int) -> Int {\n    f(f(n))\n}\n", "print(twice(half, 20))", "5"],
+  ["module-constant", "\nconst halver: fn(Int) -> Int = half\n", "print(halver(30))", "15"],
+  ["task-call", "", "const task = spawn [8].map(half)\n    print(task.wait() catch [])", "[4]"],
+  ["function-result", "\nfn pick(name: String) -> fn(Int) -> Int {\n    if name == \"half\" { half } else { n => n }\n}\n", "print(pick(\"half\")(10))", "5"],
+  ["match-arm", "", "const mode = 1\n    const op: fn(Int) -> Int = match mode {\n        1 => half,\n        _ => (n => n),\n    }\n    print(op(10))", "5"],
+]

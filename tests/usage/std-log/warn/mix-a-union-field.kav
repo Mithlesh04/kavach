@@ -1,0 +1,24 @@
+// Item: std.log.warn
+// Category: mix
+// About: An event's field may hold an enum's variant, written by its name.
+// Spec: 14.12, 2.6, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union
+// expect output: WARN LowStock(item: "tea", stock: Low)
+// expect output: WARN LowStock(item: "jam", stock: Out)
+
+use std.log
+
+type Stock = Low | Out
+
+type LowStock: LogEvent {
+    item: String
+    stock: Stock
+}
+
+fn main() {
+    log.warn(LowStock(item: "tea", stock: Stock.Low))
+    log.warn(LowStock(item: "jam", stock: Stock.Out))
+}

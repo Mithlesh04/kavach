@@ -1,0 +1,14 @@
+// Item: std.tensor.Tensor.norm
+// Category: basic
+// About: norm gives the length of a vector.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 10.0
+
+use std.tensor
+
+fn main() {
+    print(tensor.of([6.0, 8.0]).norm())
+}

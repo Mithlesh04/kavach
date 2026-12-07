@@ -1,0 +1,24 @@
+schema = 1
+item = "int.mul"
+category = "fails"
+about = "{left}.mul({right}) doesn't fit in {type}, so it panics as * does."
+spec = "2.16, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn apply(left: {type}, right: {type}) -> {type} {
+    left.mul(right)
+}
+
+fn main() {
+    print(apply({left}, {right}))
+}
+'''
+expect_panic = ""
+columns = ["case", "type", "left", "right"]
+rows = [
+  ["Int8",            "Int8",              "64",    "2"],
+  ["Int8-smallest",   "Int8",              "-128",  "-1"],
+  ["UInt16",          "UInt16",            "256",   "256"],
+  ["range",           "Int<range: 1..=6>", "3",     "3"],
+]

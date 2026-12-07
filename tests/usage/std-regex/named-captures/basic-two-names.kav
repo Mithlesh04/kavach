@@ -1,0 +1,18 @@
+// Item: std.regex.Regex.named_captures
+// Category: basic
+// About: named_captures gives each named group that took part, by name.
+// Spec: 14.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: asha
+// expect output: home
+
+use std.regex
+
+fn main() ! Error {
+    const address = try regex.new("(?<user>\w+)@(?<host>\w+)")
+    const parts = address.named_captures("asha@home") ?? {:}
+    print(parts["user"] ?? "")
+    print(parts["host"] ?? "")
+}

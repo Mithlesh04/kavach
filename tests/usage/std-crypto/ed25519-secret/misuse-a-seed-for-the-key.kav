@@ -1,0 +1,17 @@
+// Item: std.crypto.ed25519_secret
+// Category: misuse
+// About: crypto.ed25519_secret takes no seed: every key is new.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const key = crypto.ed25519_secret()
+// expect compile error
+
+use std.crypto
+
+fn main() {
+    const key = crypto.ed25519_secret("my seed".bytes())     // error: arguments
+    print(key.len() > 0)
+}

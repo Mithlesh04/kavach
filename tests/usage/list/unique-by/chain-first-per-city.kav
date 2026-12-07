@@ -1,0 +1,14 @@
+// Item: list.unique_by
+// Category: chain
+// About: The first visitor from each city, their names joined into one line.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.join
+// expect output: asha, ravi
+
+fn main() {
+    const visitors = [("asha", "Pune"), ("ravi", "Goa"), ("mei", "Pune")]
+    print(visitors.unique_by(v => v.1).map(v => v.0).join(", "))
+}

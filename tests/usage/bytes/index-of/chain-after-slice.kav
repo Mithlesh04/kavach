@@ -1,0 +1,13 @@
+// Item: bytes.index_of
+// Category: chain
+// About: index_of works on a slice.
+// Spec: 2.13, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.slice
+// expect output: 1
+
+fn main() {
+    print(Bytes([5, 0, 1, 0, 1])[2:].index_of(Bytes([0, 1])) ?? -1)
+}

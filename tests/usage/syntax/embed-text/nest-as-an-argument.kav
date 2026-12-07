@@ -1,0 +1,24 @@
+// Item: embed_text
+// Category: nest
+// About: The text embed_text gives is passed straight to a function of the program.
+// Spec: 10.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, string.trim
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: assets/help.txt
+//     Press F1 for help.
+// expect output: 4
+
+fn count_words(text: String) -> Int {
+    text.trim().split(" ").len()
+}
+
+fn main() {
+    print(count_words(embed_text("assets/help.txt")))
+}

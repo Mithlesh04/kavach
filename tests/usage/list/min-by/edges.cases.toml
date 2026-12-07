@@ -1,0 +1,24 @@
+schema = 1
+item = "list.min_by"
+category = "edges"
+about = "min_by on {what} gives {shown}."
+spec = "14.2, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    print(items.min_by({key}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "key", "shown"]
+rows = [
+  ["empty",          "an empty list",                  "[Int]",             "[]",                          "n => n",           "none"],
+  ["one",            "a list of one",                  "[Int]",             "[4]",                         "n => n",           "4"],
+  ["tie-first",      "a tie, the first winning",       "[(Int, String)]",   "[(1, \"a\"), (1, \"b\")]",    "p => p.0",         "(1, \"a\")"],
+  ["int8-smallest",  "the smallest Int8",              "[Int8]",            "[127, -128, 0]",              "n => n",           "-128"],
+  ["unicode-text",   "Unicode text, by code point",    "[String]",          "[\"नमस्ते\", \"chai\"]",      "w => w",           "chai"],
+  ["bool-key",       "a Bool key, false first",        "[Int]",             "[3, 4, 5]",                   "n => n.is_odd()",  "4"],
+  ["negated-key",    "a negated key",                  "[Int]",             "[1, 9, 5]",                   "n => -n",          "9"],
+]

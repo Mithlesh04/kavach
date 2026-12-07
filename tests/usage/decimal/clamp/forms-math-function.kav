@@ -1,0 +1,18 @@
+// Item: decimal.clamp
+// Category: forms
+// About: math.clamp(x, lo, hi) is the method x.clamp(lo, hi) written as a function.
+// Spec: 14.2, 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.clamp
+// expect output: 0.30 0.30
+
+use std.math
+
+fn main() {
+    const rate: Decimal = 0.45
+    const lowest: Decimal = 0
+    const highest: Decimal = 0.30
+    print(rate.clamp(lowest, highest), math.clamp(rate, lowest, highest))
+}

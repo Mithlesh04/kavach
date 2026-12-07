@@ -1,0 +1,15 @@
+// Item: std.json.stringify
+// Category: nest
+// About: The text stringify gives is measured inside a template.
+// Spec: 2.12, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.len
+// expect output: 5 characters
+
+use std.json
+
+fn main() {
+    print(`{json.stringify([1, 2]).len()} characters`)
+}

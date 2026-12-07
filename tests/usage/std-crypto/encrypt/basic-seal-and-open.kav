@@ -1,0 +1,17 @@
+// Item: std.crypto.encrypt
+// Category: basic
+// About: crypto.encrypt seals data with AES-256-GCM, and decrypt with the same key gives it back.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.aes_key, std.crypto.decrypt
+// expect output: true
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.aes_key()
+    const sealed = try crypto.encrypt(key, "card 4242".bytes())
+    print(try crypto.decrypt(key, sealed) == "card 4242".bytes())
+}

@@ -1,0 +1,16 @@
+// Item: std.regex.Regex.is_match
+// Category: nest
+// About: is_match is the test inside a filter.
+// Spec: 14.8, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter
+// expect output: ["a1", "c3"]
+
+use std.regex
+
+fn main() ! Error {
+    const digit = try regex.new("\d")
+    print(["a1", "bb", "c3"].filter(s => digit.is_match(s)))
+}

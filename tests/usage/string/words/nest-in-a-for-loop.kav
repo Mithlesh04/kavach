@@ -1,0 +1,15 @@
+// Item: string.words
+// Category: nest
+// About: words runs in the header of a for loop.
+// Spec: 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: red
+// expect output: green
+
+fn main() {
+    for w in "red  green".words() {
+        print(w)
+    }
+}

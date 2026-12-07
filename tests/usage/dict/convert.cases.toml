@@ -1,0 +1,21 @@
+schema = 1
+item = "dict"
+category = "convert"
+about = "`{expr}` turns a dict into another value: {shown}."
+spec = "2.2, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    print({expr})
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "expr", "shown"]
+rows = [
+  ["keys-to-list",       '{"tea": 4, "milk": 9}.keys()',                         '["tea", "milk"]'],
+  ["values-to-list",     '{"tea": 4, "milk": 9}.values()',                       '[4, 9]'],
+  ["pairs-to-names",     '{"tea": 4, "milk": 9}.to_list().map(p => p.0)',        '["tea", "milk"]'],
+  ["to-text",            'String({"tea": 4})',                                   '{"tea": 4}'],
+  ["to-text-length",     'String({"tea": 4}).len()',                             "10"],
+]

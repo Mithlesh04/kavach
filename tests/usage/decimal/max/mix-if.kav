@@ -1,0 +1,17 @@
+// Item: decimal.max
+// Category: mix
+// About: An if tests whether max picked the reserve price.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// expect output: reserve not met
+
+fn main() {
+    const bid: Decimal = 99.75
+    const reserve: Decimal = 100.00
+    if bid.max(reserve) == reserve {
+        print("reserve not met")
+    }
+}

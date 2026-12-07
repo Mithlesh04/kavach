@@ -1,0 +1,18 @@
+// Item: std.crypto.equal
+// Category: nest
+// About: crypto.equal is negated inside a condition to refuse a wrong token.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: refused
+
+use std.crypto
+
+fn main() {
+    const expected = "reset-41".bytes()
+    const sent = "reset-42".bytes()
+    if not crypto.equal(sent, expected) {
+        print("refused")
+    }
+}

@@ -1,0 +1,24 @@
+// Item: interface.implements
+// Category: mix
+// About: A type that implements Display shows in its own form inside a list and a template too.
+// Spec: 1.11, 2.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list, print
+// expect output: [Rs 50, Rs 120]
+// expect output: total Rs 170
+
+type Money: Display {
+    rupees: Int
+
+    fn display(self) -> String {
+        `Rs {self.rupees}`
+    }
+}
+
+fn main() {
+    const prices = [Money(rupees: 50), Money(rupees: 120)]
+    print(prices)
+    print(`total {Money(rupees: 170)}`)
+}

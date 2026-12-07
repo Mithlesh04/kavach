@@ -1,0 +1,30 @@
+schema = 1
+item = "operator.default"
+category = "types"
+about = "`??` on a {type}? gives the value {present} when there is one, and {fallback} for none."
+spec = "2.7, 1.11"
+since = "1.0.0"
+source = "ai"
+template = """
+fn pick(value: {type}?) -> {type} {
+    value ?? {fallback}
+}
+
+fn main() {
+    print(pick({present}), pick(none))
+}
+"""
+expect_output = ["{out}"]
+columns = ["case", "type", "present", "fallback", "out"]
+rows = [
+  ["Int",      "Int",       "42",                               "0",        "42 0"],
+  ["Int8",     "Int8",      "-7",                               "1",        "-7 1"],
+  ["UInt64",   "UInt64",    "18446744073709551615",             "0",        "18446744073709551615 0"],
+  ["Float",    "Float",     "2.5",                              "0.0",      "2.5 0.0"],
+  ["Decimal",  "Decimal",   "19.99",                            "0.00",     "19.99 0.00"],
+  ["BigInt",   "BigInt",    "123456789012345678901234567890",   "0",        "123456789012345678901234567890 0"],
+  ["Bool",     "Bool",      "false",                            "true",     "false true"],
+  ["Char",     "Char",      "'k'",                              "'?'",      "k ?"],
+  ["String",   "String",    '"chai"',                           '"tea"',    "chai tea"],
+  ["list",     "[Int]",     "[1]",                              "[]",       "[1] []"],
+]

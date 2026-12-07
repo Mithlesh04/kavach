@@ -1,0 +1,19 @@
+// Item: std.math.cos
+// Category: chain
+// About: The cosine feeds max, so light from behind counts as none.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.max
+// expect output: 0.0
+
+use std.math
+
+fn brightness(angle: Float) -> Float {
+    math.cos(angle).max(0.0)
+}
+
+fn main() {
+    print(brightness(math.pi))
+}

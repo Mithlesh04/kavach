@@ -1,0 +1,28 @@
+// Item: std.system.displays
+// Category: recipes
+// About: An app opens its first window at three quarters of the widest display, or 1280x720 with no display.
+// Spec: 14.25, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.max_by, if-let
+// Needs: machine
+// expect output: 1440x810
+// expect output: 1280x720
+
+use std.system
+
+fn window_size(screens: [Screen]) -> String {
+    if let s = screens.max_by(d => d.width) {
+        return `{s.width * 3 / 4}x{s.height * 3 / 4}`
+    }
+    "1280x720"
+}
+
+fn main() {
+    const laptop = Screen(name: "Built-in", width: 1920, height: 1080, hz: 60, connection: "internal")
+    const old = Screen(name: "Office", width: 1280, height: 1024, hz: 60, connection: "VGA")
+    print(window_size([old, laptop]))
+    print(window_size([]))
+    const _size = window_size(system.displays())
+}

@@ -1,0 +1,22 @@
+// Item: can
+// Category: basic
+// About: An agent gets no default capabilities, so a handler that prints needs `can Console`.
+// Spec: 8.1, 8.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: agent
+// expect output: namaste, asha
+
+agent Greeter {
+    can Console
+
+    on greet(name: String) {
+        print(`namaste, {name}`)
+    }
+}
+
+fn main() ! Error {
+    const bot = Greeter.start()
+    try bot.greet("asha")
+}

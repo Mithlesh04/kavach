@@ -1,0 +1,20 @@
+// Item: list.find
+// Category: inputs
+// About: find calls a named function inside its test, on a list a function gives: 1900 is not a leap year.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1900
+
+fn is_leap(year: Int) -> Bool {
+    year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+}
+
+fn years() -> [Int] {
+    [1900, 1999, 2000, 2024]
+}
+
+fn main() {
+    print(years().find(y => not is_leap(y)) ?? 0)
+}

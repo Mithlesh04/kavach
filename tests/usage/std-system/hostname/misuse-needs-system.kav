@@ -1,0 +1,22 @@
+// Item: std.system.hostname
+// Category: misuse
+// About: The hostname can tell one machine from another, so reading it needs System.
+// Spec: 14.25, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn machine_name() -> String uses System {
+//         system.hostname()
+//     }
+// expect compile error
+
+use std.system
+
+pub fn machine_name() -> String uses Console {
+    system.hostname()         // error: capability
+}
+
+fn main() {
+    print(machine_name() != "")
+}

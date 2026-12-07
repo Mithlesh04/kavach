@@ -1,0 +1,25 @@
+// Item: on
+// Category: misuse
+// About: push in an on cores loop changes a list every round shares, so it is refused.
+// Spec: 4.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.push
+// Fix:
+//     let evens: [Int] = []
+//     for _ in 0..10 {
+//         evens.push(0)
+//     }
+//     on cores for i in 0..10 {
+//         evens[i] = i * 2
+//     }
+// expect compile error
+
+fn main() {
+    let evens: [Int] = []
+    on cores for i in 0..10 {
+        evens.push(i * 2)       // error: wrong-place
+    }
+    print(evens)
+}

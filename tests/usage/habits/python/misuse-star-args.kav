@@ -1,0 +1,25 @@
+// Item: habits.python
+// Category: misuse
+// About: A Python habit: calling as if the function took `*args`; a Kavach function that takes many values takes one list.
+// Spec: 3.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, list.sum, list.len
+// Fix:
+//     fn average(scores: [Int]) -> Int {
+//         scores.sum(s => s) / scores.len()
+//     }
+//
+//     fn main() {
+//         print(average([90, 70, 80]))
+//     }
+// expect compile error
+
+fn average(scores: [Int]) -> Int {
+    scores.sum(s => s) / scores.len()
+}
+
+fn main() {
+    print(average(90, 70, 80))     // error: arguments
+}

@@ -1,0 +1,24 @@
+// Item: agent
+// Category: places
+// About: A running agent is a value of the agent's type, so a function can take it and send to it.
+// Spec: 8.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: tea x3 = 60
+
+agent Till {
+    on bill(count: Int) -> Int {
+        count * 20
+    }
+}
+
+fn charge(till: Till, item: String, count: Int) ! Error {
+    const total = try till.bill(count)
+    print(`{item} x{count} = {total}`)
+}
+
+fn main() ! Error {
+    const till = Till.start()
+    try charge(till, "tea", 3)
+}

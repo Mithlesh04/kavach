@@ -1,0 +1,26 @@
+schema = 1
+item = "int.compare"
+category = "edges"
+about = "{left}.compare({right}) on {type}, brought to its sign, is {shown}."
+spec = "2.16"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn sign_of(left: {type}, right: {type}) -> Int {
+    left.compare(right).max(-1).min(1)
+}
+
+fn main() {
+    print(sign_of({left}, {right}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "left", "right", "shown"]
+rows = [
+  ["Int-both-ends",       "Int",       "-9223372036854775808",  "9223372036854775807",   "-1"],
+  ["Int-both-ends-back",  "Int",       "9223372036854775807",   "-9223372036854775808",  "1"],
+  ["UInt64-largest-zero", "UInt64",    "18446744073709551615",  "0",                     "1"],
+  ["Int8-equal",          "Int8",      "-128",                  "-128",                  "0"],
+  ["Int16-minus-one",     "Int16",     "-1",                    "0",                     "-1"],
+  ["bits-12",             "UInt<bits: 12>", "4095",             "4094",                  "1"],
+]

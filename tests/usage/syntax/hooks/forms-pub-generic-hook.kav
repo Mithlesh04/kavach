@@ -1,0 +1,19 @@
+// Item: hooks
+// Category: forms
+// About: A hook may be pub and generic, with hook written after pub and before fn; each place it is called gets the next id.
+// Spec: 3.11, 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: pub, generics, site_id, tuple
+// expect output: ("a", 1)
+// expect output: (7, 2)
+
+pub hook fn use_first<T>(value: T) -> (T, Int) {
+    (value, site_id())
+}
+
+fn main() {
+    print(use_first("a"))
+    print(use_first(7))
+}

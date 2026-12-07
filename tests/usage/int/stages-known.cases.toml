@@ -1,0 +1,27 @@
+schema = 1
+item = "int"
+category = "stages"
+about = "{left} {op} {right} on two {type} constants always panics, so the compiler refuses it; the same values passed in while running panic instead (the {running} row)."
+spec = "1.8, 2.1, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const left: {type} = {left}
+    const right: {type} = {right}
+    print(left {op} right)       // error: always-fails
+}
+'''
+expect_compile_error = true
+columns = ["case", "type", "left", "op", "right", "running"]
+rows = [
+  ["Int8-add",          "Int8",               "127",                    "+",  "1",   "limits-over#Int8"],
+  ["UInt64-add",        "UInt64",             "18446744073709551615",   "+",  "1",   "limits-over#UInt64"],
+  ["UInt-bits-12-add",  "UInt<bits: 12>",     "4095",                   "+",  "1",   "limits-over#UInt<bits: 12>"],
+  ["range-add",         "Int<range: 1..=6>",  "6",                      "+",  "1",   "limits-over#Int<range: 1..=6>"],
+  ["UInt8-subtract",    "UInt8",              "0",                      "-",  "1",   "limits-under#UInt8"],
+  ["Int16-multiply",    "Int16",              "-16385",                 "*",  "2",   "ops-overflow#Int16"],
+  ["Int-bits-12-multiply", "Int<bits: 12>",   "1024",                   "*",  "2",   "ops-overflow#Int<bits: 12>"],
+  ["Int8-divide-by-zero",  "Int8",            "12",                     "/",  "0",   "ops-zero#Int8-divide"],
+  ["UInt8-remainder-by-zero", "UInt8",        "12",                     "%",  "0",   "ops-zero#UInt8-remainder"],
+]

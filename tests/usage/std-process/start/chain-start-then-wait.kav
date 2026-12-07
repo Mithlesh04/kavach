@@ -1,0 +1,16 @@
+// Item: std.process.start
+// Category: chain
+// About: The program started is waited for, and its exit code read, in one chain.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.Child.wait
+// Needs: process
+// expect output: 0
+
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    print((try process.start("git", ["--version"])).wait().code)
+}

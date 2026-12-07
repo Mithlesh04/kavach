@@ -1,0 +1,17 @@
+// Item: stream.sum
+// Category: types
+// About: sum of a stream of Float gives a Float.
+// Spec: 2.22, 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// expect output: 3.75
+
+fn total(prices: Stream<Float>) -> Float {
+    prices.sum(p => p)
+}
+
+fn main() {
+    print(total([1.5, 2.25]))
+}

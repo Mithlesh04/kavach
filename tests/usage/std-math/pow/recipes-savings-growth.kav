@@ -1,0 +1,19 @@
+// Item: std.math.pow
+// Category: recipes
+// About: 1000 saved at 5 percent a year for 10 years, rounded to cents.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.round
+// expect output: 1628.89
+
+use std.math
+
+fn grown(amount: Float, rate: Float, years: Float) -> Float {
+    math.round(amount * math.pow(1.0 + rate, years), 2)
+}
+
+fn main() {
+    print(grown(1000.0, 0.05, 10.0))
+}

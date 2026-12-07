@@ -1,0 +1,17 @@
+// Item: std.math.sqrt
+// Category: misuse
+// About: sqrt takes a Float or a Float32, and an Int is not converted on its own.
+// Spec: 14.5, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(math.sqrt(Float(tiles)))
+// expect compile error
+
+use std.math
+
+fn main() {
+    const tiles: Int = 16
+    print(math.sqrt(tiles))       // error: type-mismatch
+}

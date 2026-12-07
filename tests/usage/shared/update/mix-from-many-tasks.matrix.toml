@@ -1,0 +1,51 @@
+schema = 1
+item = "shared.update"
+category = "mix"
+about = "{load.tasks} {kind.name} tasks each change one Shared {load.rounds} times with {via.name}, and no change is lost."
+spec = "6.2, 9.5, 9.8"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, shared.update_with, shared.get, for"
+strength = "3-wise"
+check = ["same-every-core-count", "same-every-repeat", "ends-in-time"]
+template = """
+fn count(hits: Shared<Int>, rounds: Int) -> Int {
+    for _ in 0..rounds {
+        {via.code}
+    }
+    rounds
+}
+
+fn main() {
+    const hits = Shared(0)
+    let jobs: [Task<Int>] = []
+    for _ in 0..{load.tasks} {
+        jobs.push(spawn{kind.word} count(hits, {load.rounds}))
+    }
+    for job in jobs {
+        const _n = job.wait() catch 0
+    }
+    print(hits.get())
+}
+"""
+expect_output = ["{load.total}"]
+
+[axes]
+kind = [
+  { name = "plain", word = "" },
+  { name = "thread", word = " thread" },
+  { name = "cores", word = " cores" },
+]
+via = [
+  { name = "update", code = "hits.update(n => n + 1)" },
+  { name = "update_with", code = "const _ = hits.update_with(n => (n + 1, n))" },
+]
+load = [
+  { name = "one-by-one", tasks = "1", rounds = "1", total = "1" },
+  { name = "two-by-hundred", tasks = "2", rounds = "100", total = "200" },
+  { name = "eight-by-fifty", tasks = "8", rounds = "50", total = "400" },
+]
+
+[run]
+cores = [1, 2, "all"]
+repeat = 20

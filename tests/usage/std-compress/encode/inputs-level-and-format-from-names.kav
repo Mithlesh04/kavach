@@ -1,0 +1,20 @@
+// Item: std.compress.encode
+// Category: inputs
+// About: The format may come from a header name and the level from a variable or none.
+// Spec: 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.decode, std.compress.from_name
+// expect output: true true
+
+use std.compress
+
+fn main() ! Error {
+    const body = `log line\n`.repeat(100).bytes()
+    const format = compress.from_name("zstd") ?? Format.Gzip
+    const level = 19
+    const fast = compress.encode(body, format, level: none)
+    const small = compress.encode(body, format, level: level)
+    print(`{try compress.decode(fast, format) == body} {try compress.decode(small, format) == body}`)
+}

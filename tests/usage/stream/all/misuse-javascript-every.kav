@@ -1,0 +1,19 @@
+// Item: stream.all
+// Category: misuse
+// About: every is JavaScript's name: Kavach's is all.
+// Spec: 2.22, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// Fix:
+//     print(s.all(n => n > 0))
+// expect compile error
+
+fn run(s: Stream<Int>) {
+    print(s.every(n => n > 0))      // error: not-kavach
+}
+
+fn main() {
+    run([1, 2])
+}

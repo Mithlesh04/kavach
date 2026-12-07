@@ -1,0 +1,56 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "{func} in an if inside a for loop counts the values that pass: {shown} of [{values}] pass {test}."
+spec = "14.5, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "for, if"
+template = '''
+use std.math
+
+fn main() {
+    let passed = 0
+    for value in [{values}] {
+        if {test} {
+            passed += 1
+        }
+    }
+    print(passed)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "func", "values", "test", "shown"]
+rows = [
+  ["abs",        "std.math.abs",        "-7, 2, -1, 9",            "math.abs(value) > 5",                  "2"],
+  ["acos",       "std.math.acos",       "-1.0, 0.0, 0.5, 2.0",     "math.acos(value).is_nan()",            "1"],
+  ["acosh",      "std.math.acosh",      "0.5, 1.0, 3.0",           "math.acosh(value) > 1.0",              "1"],
+  ["asin",       "std.math.asin",       "-2.0, 0.25, 1.5",         "math.asin(value).is_nan()",            "2"],
+  ["asinh",      "std.math.asinh",      "-10.0, 0.5, 10.0",        "math.asinh(value) > 1.0",              "1"],
+  ["atan",       "std.math.atan",       "-1.0, 0.5, 5.0",          "math.atan(value) > 1.0",               "1"],
+  ["atan2",      "std.math.atan2",      "-1.0, 1.0, 2.0",          "math.atan2(value, 1.0) > 0.0",         "2"],
+  ["atanh",      "std.math.atanh",      "-0.5, 0.5, 1.0, 2.0",     "math.atanh(value).is_finite()",        "2"],
+  ["cbrt",       "std.math.cbrt",       "-8.0, 1.0, 64.0",         "math.cbrt(value) > 2.0",               "1"],
+  ["ceil",       "std.math.ceil",       "1.2, 2.0, 2.5",           "math.ceil(value) > 2.0",               "1"],
+  ["clamp",      "std.math.clamp",      "-5, 3, 12",               "math.clamp(value, 0, 10) == value",    "1"],
+  ["comb",       "std.math.comb",       "2, 4, 6",                 "(math.comb(value, 2) ?? 0) > 5",       "2"],
+  ["copysign",   "std.math.copysign",   "-2.0, -0.0, 0.0, 3.0",    "math.copysign(1.0, value) < 0.0",      "2"],
+  ["cos",        "std.math.cos",        "0.0, 1.0, 3.0",           "math.cos(value) > 0.0",                "2"],
+  ["cosh",       "std.math.cosh",       "-2.0, 0.5, 2.0",          "math.cosh(value) > 3.0",               "2"],
+  ["e",          "std.math.e",          "1.0, 2.0, 3.0",           "value > math.e",                       "1"],
+  ["erf",        "std.math.erf",        "-1.0, 0.1, 2.0",          "math.erf(value) > 0.5",                "1"],
+  ["erfc",       "std.math.erfc",       "-1.0, 0.5, 3.0",          "math.erfc(value) < 0.1",               "1"],
+  ["exp",        "std.math.exp",        "-1.0, 0.5, 3.0",          "math.exp(value) > 2.0",                "1"],
+  ["exp2",       "std.math.exp2",       "1.0, 4.0, 10.0",          "math.exp2(value) > 10.0",              "2"],
+  ["expm1",      "std.math.expm1",      "-1.0, 0.5, 1.0",          "math.expm1(value) < 0.0",              "1"],
+  ["factorial",  "std.math.factorial",  "3, 5, 7",                 "math.factorial(value) > 100",          "2"],
+  ["floor",      "std.math.floor",      "-0.5, 0.5, 1.5",          "math.floor(value) == 0.0",             "1"],
+  ["fma",        "std.math.fma",        "1.0, 2.5, 3.0",           "math.fma(value, value, -4.0) > 0.0",   "2"],
+  ["gamma",      "std.math.gamma",      "0.5, 3.0, 5.0",           "math.gamma(value) > 3.0",              "1"],
+  ["gcd",        "std.math.gcd",        "12, 18, 25",              "math.gcd(value, 6) > 1",               "2"],
+  ["hypot",      "std.math.hypot",      "1.0, 2.5, 5.0",           "math.hypot(value, 4.0) < 5.5",         "2"],
+  ["inf",        "std.math.inf",        "1.5, math.inf, -math.inf", "value.is_infinite()",                 "2"],
+  ["is-prime",   "std.math.is_prime",   "2, 9, 11, 15",            "math.is_prime(value)",                 "2"],
+  ["isqrt",      "std.math.isqrt",      "8, 9, 10",                "math.isqrt(value) == 3",               "2"],
+  ["lcm",        "std.math.lcm",        "2, 3, 4",                 "(math.lcm(value, 4) ?? 0) == 4",       "2"],
+]

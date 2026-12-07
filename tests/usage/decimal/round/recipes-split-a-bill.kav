@@ -1,0 +1,15 @@
+// Item: decimal.round
+// Category: recipes
+// About: A bill split three ways is rounded to cents, and the cent left over goes to the first person.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 33.34 33.33 33.33
+
+fn main() {
+    const bill: Decimal = 100.00
+    const share = (bill / 3).round(2)
+    const first = share + (bill - share * 3)
+    print(first, share, share)
+}

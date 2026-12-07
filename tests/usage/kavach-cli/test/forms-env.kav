@@ -1,0 +1,22 @@
+// Item: kavach-cli.test
+// Category: forms
+// About: kavach test --env gives a test that uses Env the variable, as kavach run does.
+// Spec: 10.5, 10.13, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, env, reveal
+// Command: kavach test --env SHOP_PORT=9000
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect test pass
+
+test "the port comes from --env" uses Env {
+    assert reveal(env("SHOP_PORT") catch "unset") == "9000"
+}
+
+fn main() {
+    print("shop is open")
+}

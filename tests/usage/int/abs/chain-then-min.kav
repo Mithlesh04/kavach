@@ -1,0 +1,14 @@
+// Item: int.abs
+// Category: chain
+// About: The absolute value feeds min, which caps it at 5.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.min
+// expect output: 5
+
+fn main() {
+    const offset = -9
+    print(offset.abs().min(5))
+}

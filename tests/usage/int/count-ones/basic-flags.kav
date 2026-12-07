@@ -1,0 +1,13 @@
+// Item: int.count_ones
+// Category: basic
+// About: count_ones counts how many flags are set.
+// Spec: 14.2, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+
+fn main() {
+    const flags: UInt8 = 0b1011_0000
+    print(flags.count_ones())
+}

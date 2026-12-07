@@ -1,0 +1,16 @@
+// Item: list.last
+// Category: misuse
+// About: last takes no count; the last few items are a slice from the end.
+// Spec: 2.2, 2.19, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const readings = [19, 20, 22]
+//     print(readings[#2:])
+// expect compile error
+
+fn main() {
+    const readings = [19, 20, 22]
+    print(readings.last(2))         // error: arguments
+}

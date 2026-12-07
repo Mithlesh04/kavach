@@ -1,0 +1,25 @@
+// Item: std.http.request
+// Category: chain
+// About: A header of http.request's response is read, split and counted in one chain.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.net.listen, std.http.Response.header, string.split
+// Needs: net
+// expect output: 3 methods allowed
+
+use std.http
+use std.net
+
+fn allow(r: Request) -> Response {
+    Response(status: 200, headers: [Header(name: "allow", value: "GET,PUT,DELETE")], body: Bytes([]))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, allow)
+    const url = `http://{listener.address()}/orders`
+    const count = ((try http.request("OPTIONS", url)).header("Allow") ?? "").split(",").len()
+    print(`{count} methods allowed`)
+}

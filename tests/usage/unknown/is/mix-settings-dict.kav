@@ -1,0 +1,25 @@
+// Item: unknown.is
+// Category: mix
+// About: Settings held as Unknown are read with is and a default for each.
+// Spec: 2.23, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.get, if let
+// expect output: shop on 8080
+
+fn port_of(settings: {String: Unknown}) -> Int {
+    const value = settings.get("port")
+    if let v = value {
+        if v is Int { return v }
+    }
+    80
+}
+
+fn main() {
+    const settings: {String: Unknown} = {"port": 8080, "name": "shop"}
+    const name = settings.get("name")
+    if let n = name {
+        if n is String { print(`{n} on {port_of(settings)}`) }
+    }
+}

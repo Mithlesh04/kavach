@@ -1,0 +1,31 @@
+schema = 1
+item = "habits.rust"
+category = "misuse"
+about = "{about}"
+spec = "1.4, 2.1, 2.7, 2.19, 12.7, 13.6, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    {before}
+    {line}     // error: {code}
+    {after}
+}
+'''
+fix = '''
+fn main() {
+    {before}
+    {fixed}
+    {after}
+}
+'''
+expect_compile_error = true
+columns = ["id", "before", "line", "fixed", "after", "code", "about"]
+rows = [
+  ["let-mut-beside-a-list", 'const prices = [20, 35]', 'let mut total = 0', 'let total = 0', 'print(total, prices)', "not-kavach", "A Rust habit: `let mut` is refused, as a `let` can already change; write `let total`."],
+  ["i32-type", 'const label = "answer"', 'const value: i32 = 42', 'const value: Int32 = 42', 'print(label, value)', "unknown-name", "A Rust habit: `i32` is no Kavach type; a 32-bit whole number is `Int32`."],
+  ["none-variant", 'const default_port = 8080', 'const port: Int? = None', 'const port: Int? = none', 'print(port ?? default_port)', "not-kavach", "A Rust habit: `None` is refused; an optional `Int?` that holds nothing is `none`."],
+  ["iter", 'const prices = [20, 35]', 'print(prices.iter().sum(p => p))', 'print(prices.sum(p => p))', 'print(prices.len())', "no-method", "A Rust habit: a list has no `iter()`; its methods such as `sum` are called on the list itself."],
+  ["to-uppercase", 'const city = "pune"', 'print(city.to_uppercase())', 'print(city.upper())', 'print(city)', "no-method", "A Rust habit: text has no `to_uppercase`; Kavach's is `upper()`."],
+  ["skip-method", 'const lines = ["header", "a", "b"]', 'print(lines.skip(1))', 'print(lines[1:])', 'print(lines.len())', "not-kavach", "A Rust habit: `skip(1)` is gone; the slice `lines[1:]` does its job, and `kavach fix` writes it."],
+]

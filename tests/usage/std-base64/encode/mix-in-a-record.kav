@@ -1,0 +1,20 @@
+// Item: std.base64.encode
+// Category: mix
+// About: A record's field holds the text encode gives, and prints quoted inside the record.
+// Spec: 14.20, 2.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, string.bytes
+// expect output: Credential(kind: "basic", value: "YXNoYTpwdw==")
+
+use std.base64
+
+type Credential {
+    kind: String
+    value: String
+}
+
+fn main() {
+    print(Credential(kind: "basic", value: base64.encode("asha:pw".bytes())))
+}

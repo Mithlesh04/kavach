@@ -1,0 +1,26 @@
+// Item: std.json.items
+// Category: recipes
+// About: Count the orders over 100 in a large JSON array that arrives in pieces, keeping one order in memory at a time.
+// Spec: 2.12, 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.12)
+// Uses: stream.count, string.bytes
+// expect output: 2 big orders
+
+use std.json
+
+type Order {
+    id: Int
+    total: Decimal
+}
+
+fn main() ! JsonError {
+    const pieces = [
+        `[\{"id": 1, "total": 250.00}, \{"id": 2, "to`.bytes(),
+        `tal": 40.50}, \{"id": 3, "total": 120.00}]`.bytes(),
+    ]
+    const big = try json.items<Order>(pieces).count(o => o.total > 100.0)
+    print(`{big} big orders`)
+}

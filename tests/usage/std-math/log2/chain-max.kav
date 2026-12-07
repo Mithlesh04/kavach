@@ -1,0 +1,19 @@
+// Item: std.math.log2
+// Category: chain
+// About: log2 of 0.25 is near -2; max keeps it at least 0.0.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.max
+// expect output: 0.0
+
+use std.math
+
+fn depth(size: Float) -> Float {
+    math.log2(size).max(0.0)
+}
+
+fn main() {
+    print(depth(0.25))
+}

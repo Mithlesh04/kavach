@@ -1,0 +1,19 @@
+// Item: std.cli.parse
+// Category: edges
+// About: A text option's value past ASCII is read as it was typed.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// args: --drink चाय
+// expect output: चाय
+
+use std.cli
+
+type Args {
+    drink: String = "water"
+}
+
+fn main() ! Error {
+    print((try cli.parse<Args>()).drink)
+}

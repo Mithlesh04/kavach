@@ -1,0 +1,23 @@
+// Item: std.math.abs
+// Category: recipes
+// About: The largest change between two readings in a row, up or down, is found with math.abs.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.max, for
+// expect output: 8
+
+use std.math
+
+fn largest_swing(readings: [Int]) -> Int {
+    let largest = 0
+    for i in 1..readings.len() {
+        largest = math.max(largest, math.abs(readings[i] - readings[i - 1]))
+    }
+    largest
+}
+
+fn main() {
+    print(largest_swing([18, 23, 15, 16]))
+}

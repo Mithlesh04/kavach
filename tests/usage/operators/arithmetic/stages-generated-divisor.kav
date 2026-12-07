@@ -1,0 +1,17 @@
+// Item: operator.arithmetic
+// Category: stages
+// About: A run that divides by 4 prints the share, but kavach test also tries 0 people and finds the division by zero.
+// Spec: 1.8, 5.6, 11.2, 11.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 150
+// expect test fail
+
+fn share(total: Int, people: Int) -> Int {
+    total / people
+}
+
+fn main() {
+    print(share(600, 4))
+}

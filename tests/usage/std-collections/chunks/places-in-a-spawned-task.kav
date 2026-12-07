@@ -1,0 +1,16 @@
+// Item: std.collections.chunks
+// Category: places
+// About: chunks may be the call a spawned task runs, and its result comes out of wait.
+// Spec: 14.9, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn
+// expect output: [[1, 2], [3, 4]]
+
+use std.collections
+
+fn main() {
+    const task = spawn collections.chunks([1, 2, 3, 4], 2)
+    print(task.wait() catch [])
+}

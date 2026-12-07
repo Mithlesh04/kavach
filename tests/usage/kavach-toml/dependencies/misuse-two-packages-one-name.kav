@@ -1,0 +1,67 @@
+// Item: kavach-toml.dependencies
+// Category: misuse
+// About: Two different packages named util, one a dependency of a dependency, are an error until one is renamed.
+// Spec: 10.12, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     util = { path = "libs/util" }  # error: check
+//     billing = { path = "libs/billing" }
+// File: libs/util/kavach.toml
+//     [package]
+//     name = "util"
+//     version = "0.1.0"
+// File: libs/util/src/lib.kav
+//     pub(out) fn twice(n: Int) -> Int {
+//         n * 2
+//     }
+// File: libs/billing/kavach.toml
+//     [package]
+//     name = "billing"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     util = { path = "vendor/util" }
+// File: libs/billing/vendor/util/kavach.toml
+//     [package]
+//     name = "util"
+//     version = "0.2.0"
+// File: libs/billing/vendor/util/src/lib.kav
+//     pub(out) fn half(n: Int) -> Int {
+//         n / 2
+//     }
+// File: libs/billing/src/lib.kav
+//     use util
+//
+//     pub(out) fn split(total: Int) -> Int {
+//         util.half(total)
+//     }
+// Fix: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     tools = { path = "libs/util" }
+//     billing = { path = "libs/billing" }
+// Fix:
+//     use tools
+//     use billing
+//
+//     fn main() {
+//         print(tools.twice(billing.split(10)))
+//     }
+// expect compile error
+
+use util
+use billing
+
+fn main() {
+    print(util.twice(billing.split(10)))
+}

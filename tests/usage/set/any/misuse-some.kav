@@ -1,0 +1,16 @@
+// Item: set.any
+// Category: misuse
+// About: some is another language's name: Kavach's is any(test).
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const tags = Set.of("new", "urgent")
+//     print(tags.any(t => t == "urgent"))
+// expect compile error
+
+fn main() {
+    const tags = Set.of("new", "urgent")
+    print(tags.some(t => t == "urgent"))     // error: not-kavach
+}

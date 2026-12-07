@@ -1,0 +1,25 @@
+// Item: std.test.Gen.bool
+// Category: recipes
+// About: Carts with or without express delivery, as gen.bool() chooses, always pay a shipping fee from 0 to 80.
+// Spec: 14.7, 11.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Sample, ensure, std.test.Gen.int
+// expect test pass
+
+type Cart: Sample {
+    total: Int
+    express: Bool
+
+    fn sample(gen: Gen) -> Cart {
+        Cart(total: gen.int(0, 1_000), express: gen.bool())
+    }
+}
+
+fn shipping(cart: Cart) -> Int
+    ensure result >= 0 and result <= 80
+{
+    const base = if cart.total >= 500 { 0 } else { 40 }
+    if cart.express { base + 40 } else { base }
+}

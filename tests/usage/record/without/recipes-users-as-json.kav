@@ -1,0 +1,25 @@
+// Item: without
+// Category: recipes
+// About: An API answer lists users as JSON with their passwords left out of the objects.
+// Spec: 2.24, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, std.json.stringify
+// expect output: [{"id":1,"name":"Asha"},{"id":2,"name":"Ravi"}]
+
+use std.json
+
+type User {
+    id: Int
+    name: String
+    secret password: String
+}
+
+fn answer(users: [User]) -> String {
+    json.stringify(users.map(u => u.without(password)))
+}
+
+fn main() {
+    print(answer([User(id: 1, name: "Asha", password: "a1"), User(id: 2, name: "Ravi", password: "b2")]))
+}

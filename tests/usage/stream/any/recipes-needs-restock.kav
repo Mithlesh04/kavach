@@ -1,0 +1,22 @@
+// Item: stream.any
+// Category: recipes
+// About: Say to order more when any shelf has run out.
+// Spec: 2.22, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// Known-bug: not built (spec 2.22)
+// expect output: order more
+
+fn needs_restock(stock: Stream<Int>) -> Bool {
+    stock.any(n => n == 0)
+}
+
+fn main() {
+    if needs_restock([4, 0, 9]) {
+        print("order more")
+    } else {
+        print("all stocked")
+    }
+}

@@ -1,0 +1,17 @@
+// Item: std.log.gauge
+// Category: misuse
+// About: A gauge's value is a Float, so a whole number is converted first.
+// Spec: 14.12, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     log.gauge("queue_length", Float(waiting))
+// expect compile error
+
+use std.log
+
+fn main() {
+    const waiting = 5
+    log.gauge("queue_length", waiting)     // error: type-mismatch
+}

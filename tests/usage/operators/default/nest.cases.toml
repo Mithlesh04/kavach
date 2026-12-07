@@ -1,0 +1,22 @@
+schema = 1
+item = "operator.default"
+category = "nest"
+about = "With count {count}, `{expr}` is {out}: {why}."
+spec = "2.7, 1.8"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    const count: Int? = {count}
+    print({expr})
+}
+"""
+expect_output = ["{out}"]
+columns = ["case", "count", "expr", "out", "why"]
+rows = [
+  ["sum-is-the-default-none",    "none", 'count ?? 0 + 1',              '1',     "`??` binds loosest, so the default is `0 + 1`"],
+  ["sum-is-the-default-present", "5",    'count ?? 0 + 1',              '5',     "the default `0 + 1` is not used, and nothing is added to 5"],
+  ["parentheses-then-add",       "5",    '(count ?? 0) + 1',            '6',     "parentheses give the default first, then add"],
+  ["in-a-comparison",            "none", '(count ?? 0) > 3',            'false', "the default takes part in the comparison"],
+  ["in-a-call",                  "12",   'String(count ?? 0).len()',    '2',     "the value goes into a call"],
+]

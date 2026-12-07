@@ -1,0 +1,18 @@
+// Item: bytes.as_list
+// Category: inputs
+// About: as_list reads a chunk of samples given to a function.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.max
+// expect output: 300
+
+fn loudest(chunk: Bytes) -> Int16 {
+    const samples = chunk.as_list<Int16>() ?? []
+    samples.max() ?? 0
+}
+
+fn main() {
+    print(loudest(Bytes([44, 1, 156, 255])))
+}

@@ -1,0 +1,26 @@
+schema = 1
+item = "int.bit_not"
+category = "edges"
+about = "{value}.bit_not() on {type} flips its bits to {shown}."
+spec = "2.16, 1.8, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn flip(value: {type}) -> {type} {
+    value.bit_not()
+}
+
+fn main() {
+    print(flip({value}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "shown"]
+rows = [
+  ["Int-zero",          "Int",            "0",    "-1"],
+  ["Int-minus-one",     "Int",            "-1",   "0"],
+  ["Int8-largest",      "Int8",           "127",  "-128"],
+  ["UInt64-zero",       "UInt64",         "0",    "18446744073709551615"],
+  ["UInt-bits-3",       "UInt<bits: 3>",  "5",    "2"],
+  ["UInt16-zero",       "UInt16",         "0",    "65535"],
+]

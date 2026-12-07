@@ -1,0 +1,23 @@
+schema = 1
+item = "list.unique_by"
+category = "edges"
+about = "unique_by on {what} gives {shown}."
+spec = "14.2, 2.19"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    print(items.unique_by({key}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "key", "shown"]
+rows = [
+  ["empty",          "an empty list",               "[Int]",             "[]",                                      "n => n % 2",      "[]"],
+  ["one",            "a list of one",               "[Int]",             "[4]",                                     "n => n % 2",      "[4]"],
+  ["one-key",        "a key the same for all",      "[Int]",             "[1, 2, 3]",                               "n => n * 0",      "[1]"],
+  ["own-keys",       "a key different for each",    "[Int]",             "[3, 1, 2]",                               "n => n",          "[3, 1, 2]"],
+  ["unicode-text",   "Unicode text by first character", "[String]",      "[\"नमस्ते\", \"chai\", \"नमस्ते!\"]",     "w => w[0:1]",     "[\"नमस्ते\", \"chai\"]"],
+  ["tuples",         "tuples by their first item",  "[(Int, String)]",   "[(1, \"a\"), (2, \"a\"), (1, \"b\")]",    "p => p.0",        "[(1, \"a\"), (2, \"a\")]"],
+]

@@ -1,0 +1,16 @@
+// Item: int.abs
+// Category: forms
+// About: math.abs(x) is the method x.abs() written as a function, with the same result.
+// Spec: 14.2, 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.abs
+// expect output: 7 7
+
+use std.math
+
+fn main() {
+    const loss = -7
+    print(loss.abs(), math.abs(loss))
+}

@@ -1,0 +1,22 @@
+schema = 1
+item = "list.enumerate"
+category = "inputs"
+about = "enumerate of {what} gives {shown}."
+spec = "2.2, 2.19"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const prices = [20, 35, 50]
+    print({expr}.enumerate())
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "expr", "shown"]
+rows = [
+  ["literal",       "a list literal",                 "[prices[0]]",              "[(0, 20)]"],
+  ["variable",      "a const list",                   "prices",                   "[(0, 20), (1, 35), (2, 50)]"],
+  ["method-result", "the list a map gives",           "prices.map(p => p > 30)",  "[(0, false), (1, true), (2, true)]"],
+  ["slice",         "a slice, numbered from 0 again", "prices[1:]",               "[(0, 35), (1, 50)]"],
+  ["range",         "a range",                        "(prices[0]..22)",          "[(0, 20), (1, 21)]"],
+]

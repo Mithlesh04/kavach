@@ -1,0 +1,19 @@
+// Item: distinct.value
+// Category: nest
+// About: One distinct type is made from arithmetic on another's value.
+// Spec: 2.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 14
+
+type NetId = distinct Int
+type CellId = distinct Int
+
+fn driver(net: NetId) -> CellId {
+    CellId(net.value * 2)
+}
+
+fn main() {
+    print(driver(NetId(7)))
+}

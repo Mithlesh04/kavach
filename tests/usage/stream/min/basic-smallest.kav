@@ -1,0 +1,17 @@
+// Item: stream.min
+// Category: basic
+// About: min() gives the smallest item, or none for an empty stream.
+// Spec: 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// expect output: 1
+
+fn run(s: Stream<Int>) {
+    print(s.min())
+}
+
+fn main() {
+    run([3, 1, 2])
+}

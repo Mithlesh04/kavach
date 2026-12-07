@@ -1,0 +1,12 @@
+// Item: bytes.of_list
+// Category: basic
+// About: Bytes.of_list gives the bytes of every number in a list.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Bytes(0102ff)
+
+fn main() {
+    print(Bytes.of_list<UInt8>([1, 2, 255]))
+}

@@ -1,0 +1,22 @@
+schema = 1
+item = "std.text.nfkc"
+category = "edges"
+about = "{says}"
+spec = "14.9"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.text
+
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["superscript", 'text.nfkc("x²")',                       "x2",   "A superscript two becomes a plain 2."],
+  ["roman",       'text.nfkc("Ⅻ")',                       "XII",  "A Roman numeral character becomes letters."],
+  ["ascii",       'text.nfkc("chai")',                     "chai", "Plain ASCII stays."],
+  ["joins",       'text.nfkc("e" + String(Char(769))).len()', "1", "nfkc joins a letter and its accent, as nfc does."],
+]

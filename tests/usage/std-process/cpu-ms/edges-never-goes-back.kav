@@ -1,0 +1,24 @@
+// Item: std.process.cpu_ms
+// Category: edges
+// About: The processor time spent so far never goes down after more work.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.process
+
+fn work(n: Int) -> Int {
+    let total = 0
+    for i in 0..n {
+        total += i % 7
+    }
+    total
+}
+
+fn main() {
+    const before = process.cpu_ms()
+    const _sum = work(1_000_000)
+    print(process.cpu_ms() >= before)
+}

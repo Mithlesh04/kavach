@@ -1,0 +1,33 @@
+schema = 1
+item = "ring"
+category = "limits"
+about = "A ring of type Ring<{type}, max: {max}> made from {first}, then given {more}, keeps {shown}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const more: [{type}] = {more}
+    let recent = Ring<{type}, max: {max}>({first})
+    for item in more {{
+        recent.push(item)
+    }}
+    print(`{{recent.len()}} {{recent.is_full()}}`)
+    print(recent)
+}}
+'''
+expect_output = ["{len} {full}", "{shown}"]
+columns = ["id", "type", "max", "first", "more", "len", "full", "shown"]
+rows = [
+  ["max-3-empty",          "Int",    "3", "[]",                    "[]",              "0", "false", "[]"],
+  ["max-3-room-left",      "Int",    "3", "[4]",                   "[9]",             "2", "false", "[4, 9]"],
+  ["max-3-just-full",      "Int",    "3", "[1, 2]",                "[3]",             "3", "true",  "[1, 2, 3]"],
+  ["max-3-one-past",       "Int",    "3", "[1, 2, 3]",             "[4]",             "3", "true",  "[2, 3, 4]"],
+  ["max-1-each-replaces",  "String", "1", '["a"]',                 '["b", "c"]',      "1", "true",  '["c"]'],
+  ["max-0-keeps-nothing",  "Int",    "0", "[]",                    "[5, 6]",          "0", "true",  "[]"],
+  ["first-past-max",       "Float",  "2", "[1.0, 2.0, 3.0]",       "[]",              "2", "true",  "[2.0, 3.0]"],
+  ["unicode-text",         "String", "2", '["chai"]',              '["नमस्ते"]',       "2", "true",  '["chai", "नमस्ते"]'],
+  ["int8-limits",          "Int8",   "2", "[0]",                   "[-128, 127]",     "2", "true",  "[-128, 127]"],
+  ["lists-as-items",       "[Int]",  "2", "[[1], [2, 3]]",         "[[]]",            "2", "true",  "[[2, 3], []]"],
+  ["many-past-max",        "Int",    "2", "[]",                    "[1, 2, 3, 4, 5]", "2", "true",  "[4, 5]"],
+]

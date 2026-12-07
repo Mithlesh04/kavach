@@ -1,0 +1,14 @@
+// Item: let
+// Category: basic
+// About: A let variable can be given a new value.
+// Spec: 1.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 5
+
+fn main() {
+    let visitors = 3
+    visitors = visitors + 2
+    print(visitors)
+}

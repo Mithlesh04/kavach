@@ -1,0 +1,33 @@
+// Item: std.json.decode
+// Category: mix
+// About: Lines are decoded in a for loop, and a match adds up the good ones and counts the bad.
+// Spec: 2.12, 4.3, 5.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, match, let
+// expect output: 3.5 1
+
+use std.json
+
+type Reading {
+    sensor: String
+    value: Float
+}
+
+fn main() {
+    const lines = [`\{"sensor": "a", "value": 1.5}`, `\{"sensor": "b"}`, `\{"sensor": "c", "value": 2}`]
+    let total = 0.0
+    let bad = 0
+    for line in lines {
+        match json.decode<Reading>(line) {
+            ok(r) => {
+                total += r.value
+            }
+            err(_) => {
+                bad += 1
+            }
+        }
+    }
+    print(total, bad)
+}

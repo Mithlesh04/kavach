@@ -1,0 +1,30 @@
+schema = 1
+item = "std.math.floor"
+category = "edges"
+about = "floor of the {type} {value} is {shown}."
+spec = "14.5, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn down(value: {type}) {
+    print({show})
+}
+
+fn main() {
+    down({value})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "show", "shown"]
+rows = [
+  ["just-below-zero",  "Float",    "-0.5",      "math.floor(value)",          "-1.0"],
+  ["just-above-zero",  "Float",    "0.5",       "math.floor(value)",          "0.0"],
+  ["whole",            "Float",    "-4.0",      "math.floor(value)",          "-4.0"],
+  ["infinity",         "Float",    "math.inf",  "math.floor(value)",          "inf"],
+  ["minus-infinity",   "Float",    "-math.inf", "math.floor(value)",          "-inf"],
+  ["nan",              "Float",    "math.nan",  "math.floor(value).is_nan()", "true"],
+  ["Float32",          "Float32",  "2.75",      "math.floor(value)",          "2.0"],
+  ["Float32-negative", "Float32",  "-2.75",     "math.floor(value)",          "-3.0"],
+]

@@ -1,0 +1,12 @@
+// Item: print
+// Category: basic
+// About: print writes a text and ends the line.
+// Spec: 1.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Order shipped
+
+fn main() {
+    print("Order shipped")
+}

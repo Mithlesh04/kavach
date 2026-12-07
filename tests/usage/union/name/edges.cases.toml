@@ -1,0 +1,22 @@
+schema = 1
+item = "union.name"
+category = "edges"
+about = "name() of {name} is {shown}."
+spec = "2.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+{decl}
+
+fn main() {
+    print({code}.name())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "decl", "code", "shown"]
+rows = [
+  ["a-text-valued-variant",   "type Country = India = \"IN\" | UnitedKingdom = \"GB\"", "Country.UnitedKingdom",       "UnitedKingdom"],
+  ["a-number-valued-variant", "type Code = Ok = 200 | NotFound = 404",                 "Code.NotFound",               "NotFound"],
+  ["a-built-in-type-name",    "type Kind = List | Other",                              "Kind.List",                   "List"],
+  ["a-variant-with-fields",   "type Shape = Circle(radius: Int) | Dot",                "Shape.Circle(radius: 2)",     "Circle"],
+]

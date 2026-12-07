@@ -1,0 +1,19 @@
+// Item: std.log.count
+// Category: mix
+// About: A counter may be added to inside a span; the span's value is still its block's.
+// Spec: 14.12, 4.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log.span
+// expect output: 2
+
+use std.log
+
+fn main() {
+    const placed = log.span("checkout") {
+        log.count("orders_placed", 2, attributes: {"channel": "web"})
+        2
+    }
+    print(placed)
+}

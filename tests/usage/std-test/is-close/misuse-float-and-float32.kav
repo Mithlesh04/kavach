@@ -1,0 +1,17 @@
+// Item: std.test.is_close
+// Category: misuse
+// About: test.is_close takes two values of one float type, so a Float32 is made a Float first.
+// Spec: 14.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(test.is_close(1.0, Float(level)))
+// expect compile error
+
+use std.test
+
+fn main() {
+    const level = Float32(1.0)
+    print(test.is_close(1.0, level))       // error: type-mismatch
+}

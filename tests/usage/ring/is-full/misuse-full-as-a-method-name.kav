@@ -1,0 +1,16 @@
+// Item: ring.is_full
+// Category: misuse
+// About: The method is is_full; a ring has no method named full.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const recent = Ring<Int, max: 2>([1, 2])
+//     print(recent.is_full())
+// expect compile error
+
+fn main() {
+    const recent = Ring<Int, max: 2>([1, 2])
+    print(recent.full())        // error: no-method
+}

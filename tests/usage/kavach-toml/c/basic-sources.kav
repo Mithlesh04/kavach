@@ -1,0 +1,37 @@
+// Item: kavach-toml.c.sources
+// Category: basic
+// About: [c] sources compiles a package's C file into the program, and defines gives it a value with C's -D.
+// Spec: 10.7, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: extern c, unsafe
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "calc"
+//     version = "0.1.0"
+//     unsafe = true
+//
+//     [c]
+//     sources = ["c/answer.c"]
+//     defines = ["ANSWER=42", "CALC_FAST"]
+// File: c/answer.c
+//     #ifndef CALC_FAST
+//     #error "CALC_FAST must be defined"
+//     #endif
+//
+//     int answer(void) {
+//         return ANSWER;
+//     }
+// expect output: 42
+
+extern c "calc" {
+    fn answer() -> Int32
+}
+
+fn main() {
+    unsafe {
+        print(answer())
+    }
+}

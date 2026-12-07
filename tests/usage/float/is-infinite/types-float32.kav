@@ -1,0 +1,16 @@
+// Item: float.is_infinite
+// Category: types
+// About: A Float32 past its largest value, worked out while running, is infinite.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true false
+
+fn grow(size: Float32) -> Float32 {
+    size * 10.0
+}
+
+fn main() {
+    print(grow(3.0e38).is_infinite(), grow(1.0).is_infinite())
+}

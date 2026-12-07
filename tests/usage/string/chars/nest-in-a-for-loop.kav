@@ -1,0 +1,15 @@
+// Item: string.chars
+// Category: nest
+// About: chars is walked by a for loop, printing each code point.
+// Spec: 14.2, 4.4, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 104
+// expect output: 105
+
+fn main() {
+    for c in "hi".chars() {
+        print(Int(c))
+    }
+}

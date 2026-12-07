@@ -1,0 +1,17 @@
+// Item: std.system.gpus
+// Category: nest
+// About: system.gpus() is used inside a map, which keeps one name per GPU.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.len
+// Needs: machine
+// expect output: true
+
+use std.system
+
+fn main() uses System {
+    const gpus = system.gpus()
+    print(gpus.map(g => g.name).len() == gpus.len())
+}

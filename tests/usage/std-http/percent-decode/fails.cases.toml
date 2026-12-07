@@ -1,0 +1,26 @@
+schema = 1
+item = "std.http.percent_decode"
+category = "fails"
+about = "http.percent_decode of {how} fails with BadUrl holding the text."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.http
+
+fn main() {
+    match http.percent_decode("{text}") {
+        ok(t) => print(t),
+        err(e) => print(e),
+    }
+}
+"""
+expect_output = ["BadUrl(url: \"{text}\")"]
+columns = ["how", "text"]
+rows = [
+  ["a-lone-percent",               "%"],
+  ["one-hex-digit-at-the-end",     "a%2"],
+  ["letters-that-are-not-hex",     "%zz"],
+  ["half-a-two-byte-character",    "%C3"],
+  ["two-thirds-of-a-character",    "%E2%82"],
+]

@@ -1,0 +1,17 @@
+// Item: std.time.freeze
+// Category: misuse
+// About: time.freeze takes a moment in milliseconds since 1970, not a Duration.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     time.freeze(1_767_225_600_000)
+// expect compile error
+
+use std.time
+
+test "a trial of 30 days" {
+    time.freeze(30.days)     // error: type-mismatch
+    assert time.now_ms() >= 0
+}

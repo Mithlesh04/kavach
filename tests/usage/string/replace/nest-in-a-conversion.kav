@@ -1,0 +1,16 @@
+// Item: string.replace
+// Category: nest
+// About: replace is called inside a conversion to read a price written with a comma.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1299
+
+fn price_of(shown: String) -> Int {
+    Int(shown.replace(",", "")) catch 0
+}
+
+fn main() {
+    print(price_of("1,299"))
+}

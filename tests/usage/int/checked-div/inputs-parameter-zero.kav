@@ -1,0 +1,16 @@
+// Item: int.checked_div
+// Category: inputs
+// About: A divisor passed in as 0 gives none instead of a panic.
+// Spec: 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: none
+
+fn per_person(total: Int, people: Int) -> Int? {
+    total.checked_div(people)
+}
+
+fn main() {
+    print(per_person(90, 0))
+}

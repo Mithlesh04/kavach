@@ -1,0 +1,25 @@
+// Item: gpu kernel fn
+// Category: mix
+// About: Many runs of a kernel add to one item with `gpu.atomic_add`, and the total is the same on every run.
+// Spec: 15.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.run, std.gpu.atomic_add, inout
+// Known-bug: not built (spec 15.7)
+// Needs: gpu
+// expect output: [3, 2]
+
+use std.gpu
+
+gpu kernel fn count_even(i: Int32, inout counts: [UInt32], values: [Int32]) {
+    const slot = values[i] % 2
+    const _ = gpu.atomic_add(counts[slot], 1)
+}
+
+fn main() {
+    let counts: [UInt32] = [0, 0]
+    const values: [Int32] = [4, 7, 10, 3, 8]
+    gpu.run(count_even, values.len(), counts, values)
+    print(counts)
+}

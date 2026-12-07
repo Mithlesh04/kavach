@@ -1,0 +1,37 @@
+// Item: package
+// Category: forms
+// About: use braces on a package name bring the pub(out) names of its src/lib.kav in directly.
+// Spec: 10.12, 10.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub(out)
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [dependencies]
+//     geometry = { path = "geometry" }
+// File: geometry/kavach.toml
+//     [package]
+//     name = "geometry"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: geometry/src/lib.kav
+//     pub(out) type Rect {
+//         pub w: Int
+//         pub h: Int
+//     }
+//
+//     pub(out) fn area(r: Rect) -> Int {
+//         r.w * r.h
+//     }
+// expect output: 15
+
+use geometry.{Rect, area}
+
+fn main() {
+    print(area(Rect(w: 3, h: 5)))
+}

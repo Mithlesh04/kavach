@@ -1,0 +1,35 @@
+// Item: spawn
+// Category: recipes
+// About: Two parts of a dashboard are worked out at the same time and put together when both are back.
+// Spec: 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: task.wait, try, record
+// expect output: Dashboard(name: "user 7", orders: 21)
+
+type Dashboard {
+    name: String
+    orders: Int
+}
+
+fn fetch_name(user_id: Int) -> String ! Error {
+    if user_id <= 0 {
+        fail Error("no such user")
+    }
+    `user {user_id}`
+}
+
+fn count_orders(user_id: Int) -> Int {
+    user_id * 3
+}
+
+fn load_dashboard(user_id: Int) -> Dashboard ! Error {
+    const name = spawn fetch_name(user_id)
+    const orders = spawn count_orders(user_id)
+    Dashboard(name: try name.wait(), orders: try orders.wait())
+}
+
+fn main() ! Error {
+    print(try load_dashboard(7))
+}

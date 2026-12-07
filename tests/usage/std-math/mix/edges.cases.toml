@@ -1,0 +1,27 @@
+schema = 1
+item = "std.math.mix"
+category = "edges"
+about = "mix(10.0, 20.0, {amount}) is {shown}: a + (b - a) * t, past the ends too."
+spec = "14.5, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn blend(amount: Float32) {
+    print(math.mix(10.0, 20.0, amount))
+}
+
+fn main() {
+    blend({amount})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "amount", "shown"]
+rows = [
+  ["start",          "0.0",    "10.0"],
+  ["end",            "1.0",    "20.0"],
+  ["past-the-end",   "2.0",    "30.0"],
+  ["before-start",   "-1.0",   "0.0"],
+  ["three-quarters", "0.75",   "17.5"],
+]

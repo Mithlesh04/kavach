@@ -1,0 +1,21 @@
+schema = 1
+item = "kavach-toml.limits.level"
+category = "basic"
+about = "With level = \"warn\" and file_lines = {file_lines}, a .kav file past the limit is a warning at its first line past it, and the program runs."
+spec = "12.1, 10.11, 13.6"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[limits]\nfile_lines = {file_lines}\nlevel = \"warn\"\n" }
+template = """
+fn main() {
+    const prices = [120, 80]
+    const total = prices.sum(p => p)
+    print(total)                    // warning: too-long
+}
+"""
+expect_warning = true
+expect_output = ["200"]
+columns = ["file_lines"]
+rows = [
+  ["3"],
+]

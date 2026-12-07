@@ -1,0 +1,21 @@
+// Item: std.json.items
+// Category: basic
+// About: json.items reads the items of a JSON array from pieces of bytes, one item at a time, and count reads them all.
+// Spec: 2.12, 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.12)
+// Uses: stream.count, string.bytes
+// expect output: 2
+
+use std.json
+
+type Order {
+    id: Int
+}
+
+fn main() ! JsonError {
+    const chunks = [`[\{"id": 1}, `.bytes(), `\{"id": 2}]`.bytes()]
+    print(try json.items<Order>(chunks).count(o => o.id > 0))
+}

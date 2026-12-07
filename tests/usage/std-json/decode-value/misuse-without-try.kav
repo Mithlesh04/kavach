@@ -1,0 +1,18 @@
+// Item: std.json.decode_value
+// Category: misuse
+// About: decode_value can fail, so its error is handled with try, catch or match.
+// Spec: 2.12, 5.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const ids = try json.decode_value<[Int]>(doc)
+// expect compile error
+
+use std.json
+
+fn main() ! JsonError {
+    const doc: Json = [1, 2]
+    const ids = json.decode_value<[Int]>(doc)     // error: can-fail
+    print(ids)
+}

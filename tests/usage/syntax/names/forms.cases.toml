@@ -1,0 +1,26 @@
+schema = 1
+item = "names"
+category = "forms"
+about = "A value may be named `{name}`: {why}."
+spec = "1.5, 1.6"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    const {name} = 7
+    print({name})
+}
+"""
+expect_output = ["7"]
+columns = ["name", "why"]
+rows = [
+  ["unit_price", "words joined by `_`"],
+  ["total_2",    "digits after the first letter"],
+  ["x",          "one letter"],
+  ["नाम",        "letters of one script, Devanagari"],
+  ["größe",      "Latin letters with marks, all of one script"],
+  ["result",     "`result` is a keyword only in `ensure` and `example` clauses"],
+  ["model",      "`model` is a keyword only inside an `agent` body"],
+  ["context",    "`context` is a keyword only after a `try` expression"],
+  ["iffy",       "a name may begin with a keyword"],
+]

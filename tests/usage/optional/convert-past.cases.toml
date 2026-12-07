@@ -1,0 +1,18 @@
+schema = 1
+item = "optional"
+category = "convert"
+about = "A {type}? doesn't fit where a plain {type} is expected."
+spec = "2.7, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn keep(held: {type}?) -> {type} {
+    held             // error: type-mismatch
+}
+
+fn main() {
+    print(keep({sample}))
+}
+'''
+expect_compile_error = true
+rows_from = "values"

@@ -1,0 +1,26 @@
+// Item: std.http.get
+// Category: basic
+// About: http.get fetches a page from a server the program runs itself and gives its status and body.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.text, std.net.listen
+// Needs: net
+// expect output: 200
+// expect output: today: tea
+
+use std.http
+use std.net
+
+fn menu(r: Request) -> Response {
+    http.text(200, "today: tea")
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, menu)
+    const page = try http.get(`http://{listener.address()}/menu`)
+    print(page.status)
+    print(page.body.text() ?? "")
+}

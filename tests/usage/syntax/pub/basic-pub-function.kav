@@ -1,0 +1,24 @@
+// Item: pub
+// Category: basic
+// About: pub before a function lets the package's other modules call it.
+// Spec: 10.1, 3.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/greet.kav
+//     pub fn hello(name: String) -> String {
+//         `hello, {name}`
+//     }
+// expect output: hello, Asha
+
+use greet
+
+fn main() {
+    print(greet.hello("Asha"))
+}

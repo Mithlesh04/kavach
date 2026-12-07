@@ -1,0 +1,17 @@
+// Item: operator.compound-assignment
+// Category: basic
+// About: `total += price` adds to a let in place, as `total = total + price` does.
+// Spec: 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, let
+// expect output: 345
+
+fn main() {
+    let total = 0
+    for price in [120, 75, 150] {
+        total += price
+    }
+    print(total)
+}

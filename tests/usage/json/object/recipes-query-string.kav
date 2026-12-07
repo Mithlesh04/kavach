@@ -1,0 +1,18 @@
+// Item: json.object
+// Category: recipes
+// About: A query string is built from the fields of a Json object, text without its quotes.
+// Spec: 2.12, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, json.text, list.push, list.join
+// expect output: q=kavach&page=2
+
+fn main() {
+    const params: Json = {"q": "kavach", "page": 2}
+    let parts: [String] = []
+    for (key, value) in params.object() ?? {:} {
+        parts.push(`{key}={value.text() ?? String(value)}`)
+    }
+    print(parts.join("&"))
+}

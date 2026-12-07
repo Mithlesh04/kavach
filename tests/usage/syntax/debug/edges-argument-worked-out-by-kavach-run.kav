@@ -1,0 +1,22 @@
+// Item: debug
+// Category: edges
+// About: kavach run keeps debug, so a call inside its argument runs before the value is shown.
+// Spec: 1.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn
+// Only: interp
+// expect output: counting
+// expect output: done
+
+fn count_items(items: [String]) -> Int {
+    print("counting")
+    items.len()
+}
+
+fn main() {
+    const items = ["pen", "ink"]
+    debug(count_items(items))
+    print("done")
+}

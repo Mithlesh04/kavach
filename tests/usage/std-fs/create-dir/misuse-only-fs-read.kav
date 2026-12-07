@@ -1,0 +1,21 @@
+// Item: std.fs.create_dir
+// Category: misuse
+// About: Making a folder changes the file system, so a function with only Fs.read can't do it.
+// Spec: 14.3, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn prepare(folder: String) ! FsError uses Fs.write {
+//         try fs.create_dir(folder)
+//     }
+// expect compile error
+
+use std.fs
+
+pub fn prepare(folder: String) ! FsError uses Fs.read {
+    try fs.create_dir(folder)       // error: capability
+}
+
+fn main() {
+}

@@ -1,0 +1,28 @@
+schema = 1
+item = "std.time.DateTime.format"
+category = "edges"
+about = "The moment {ms} written with \"{pattern}\" is {text}: {name}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.time
+
+fn main() {
+    print(time.utc({ms}).format("{pattern}"))
+}
+"""
+expect_output = ["{text}"]
+columns = ["name", "ms", "pattern", "text"]
+rows = [
+  ["midnight-on-a-12-hour-clock", "1_767_225_600_000", "h:mm A", "12:00 AM"],
+  ["noon-on-a-12-hour-clock", "1_767_268_800_000", "hh A", "12 PM"],
+  ["the-last-minute-of-a-year", "1_767_225_540_000", "h:mm A", "11:59 PM"],
+  ["an-hour-without-a-zero", "1_793_783_130_000", "H", "9"],
+  ["milliseconds-of-zero", "1_793_783_130_000", "ss.SSS", "30.000"],
+  ["milliseconds-written", "1_793_783_130_250", "ss.SSS", "30.250"],
+  ["a-full-month-name", "1_793_783_130_000", "MMMM YYYY", "November 2026"],
+  ["a-weekday-alone", "1_793_783_130_000", "dddd", "Wednesday"],
+  ["a-quoted-letter", "1_793_783_130_000", "YYYY'W'", "2026W"],
+  ["the-moment-zero", "0", "YYYY-MM-DD HH:mm:ss", "1970-01-01 00:00:00"],
+]

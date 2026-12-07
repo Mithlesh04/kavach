@@ -1,0 +1,14 @@
+// Item: dict.len
+// Category: chain
+// About: The count len gives feeds is_even.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.is_even
+// expect output: true
+
+fn main() {
+    const pairs = {"left": 1, "right": 2}
+    print(pairs.len().is_even())
+}

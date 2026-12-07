@@ -1,0 +1,19 @@
+// Item: string.len
+// Category: recipes
+// About: Cut a long title to fit a column, ending it with three dots.
+// Spec: 14.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.slice
+// expect output: Masala Chai
+// expect output: A Suitable...
+
+fn fit(title: String, width: Int) -> String {
+    if title.len() <= width { title } else { title[:width - 3] + "..." }
+}
+
+fn main() {
+    print(fit("Masala Chai", 20))
+    print(fit("A Suitable Boy by Vikram Seth", 13))
+}

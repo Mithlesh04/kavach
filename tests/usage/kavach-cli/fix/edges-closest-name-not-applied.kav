@@ -1,0 +1,19 @@
+// Item: kavach-cli.fix
+// Category: edges
+// About: A misspelled name's closest match may not be the one meant, so kavach fix leaves it, and the error stays.
+// Spec: 12.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Stages: check, fix
+// Fix:
+//     fn main() {
+//         const total = 200
+//         print(totl)
+//     }
+// expect compile error
+
+fn main() {
+    const total = 200
+    print(totl)                        // error: unknown-name
+}

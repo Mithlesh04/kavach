@@ -1,0 +1,25 @@
+// Item: habits.kotlin
+// Category: recipes
+// About: Kotlin's `when (score) { in 90..100 -> "A" ... else -> "C" }` in Kavach: a `match` with range patterns and `_`.
+// Spec: 4.3, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, operator.range, for
+// expect output: A
+// expect output: B
+// expect output: C
+
+fn grade(score: Int) -> String {
+    match score {
+        90..=100 => "A"
+        75..=89 => "B"
+        _ => "C"
+    }
+}
+
+fn main() {
+    for score in [95, 80, 40] {
+        print(grade(score))
+    }
+}

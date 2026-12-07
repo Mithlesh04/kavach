@@ -1,0 +1,16 @@
+// Item: tuple
+// Category: limits
+// About: A tuple may hold any number of items: twelve of mixed types are read and taken apart by position.
+// Spec: 2.25, 2.3, 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: k
+// expect output: (1, "a", 2.5, true, 'k', 6, 7, 8, 9, 10, 11, "end")
+
+fn main() {
+    const row = (1, "a", 2.5, true, 'k', 6, 7, 8, 9, 10, 11, "end")
+    const (_, _, _, _, letter, _, _, _, _, _, _, _) = row
+    print(letter)
+    print(row)
+}

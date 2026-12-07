@@ -1,0 +1,16 @@
+// Item: dict.keys
+// Category: edges
+// About: The list keys gives has no limit, though the dict has one.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.push
+// expect output: ["asha", "ravi", "mei"]
+
+fn main() {
+    const seats: {String: Int}<max: 2> = {"asha": 1, "ravi": 2}
+    let names = seats.keys()
+    names.push("mei")
+    print(names)
+}

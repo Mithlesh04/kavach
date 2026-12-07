@@ -1,0 +1,16 @@
+// Item: bytes.slice
+// Category: fails
+// About: A step worked out to 0 panics when the slice runs.
+// Spec: 2.13, 2.19, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic: the step of a slice can't be 0
+
+fn every(data: Bytes, step: Int) -> Bytes {
+    data[::step]
+}
+
+fn main() {
+    print(every(Bytes([1, 2]), 0))
+}

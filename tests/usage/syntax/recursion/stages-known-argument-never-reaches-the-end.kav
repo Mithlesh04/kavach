@@ -1,0 +1,21 @@
+// Item: recursion
+// Category: stages
+// About: A literal argument that makes a recursion go past the stack isn't found when compiling: running it is a panic that names the function.
+// Spec: 3.8, 3.13, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+// expect panic: steps_to_zero
+
+fn steps_to_zero(n: Int) -> Int {
+    if n == 0 {
+        return 0
+    }
+    1 + steps_to_zero(n - 1)
+}
+
+fn main() {
+    print(steps_to_zero(3))
+    print(steps_to_zero(-1))
+}

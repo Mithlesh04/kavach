@@ -1,0 +1,23 @@
+schema = 1
+item = "list.find_index"
+category = "edges"
+about = "find_index on {what} gives {shown}."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    print(items.find_index({test}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "test", "shown"]
+rows = [
+  ["empty",        "an empty list",                          "[Int]",              "[]",                           "n => n > 0",           "none"],
+  ["one",          "one item that passes",                   "[Int]",              "[3]",                          "n => n > 0",           "0"],
+  ["only-last",    "a list where only the last passes",      "[String]",           '["a", "b", "नमस्ते"]',          "w => w.len() > 1",     "2"],
+  ["chars",        "characters",                             "[Char]",             "['k', 'é', 'a']",              "c => c > 'z'",         "1"],
+  ["tuples",       "tuples",                                 "[(String, Int)]",    '[("tea", 2), ("milk", 0)]',    "t => t.1 == 0",        "1"],
+  ["optionals",    "optionals",                              "[Int?]",             "[1, none, 3]",                 "n => n == none",       "1"],
+]

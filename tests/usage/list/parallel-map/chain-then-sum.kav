@@ -1,0 +1,14 @@
+// Item: list.parallel_map
+// Category: chain
+// About: The list parallel_map gives goes on to sum, adding each order's total.
+// Spec: 9.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum
+// expect output: 145
+
+fn main() {
+    const orders = [[20, 35], [90], []]
+    print(orders.parallel_map(o => o.sum(x => x), max: 2).sum(t => t))
+}

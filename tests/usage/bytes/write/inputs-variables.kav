@@ -1,0 +1,16 @@
+// Item: bytes.write
+// Category: inputs
+// About: write takes its place and value from variables, big-endian by name.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Bytes(00000102)
+
+fn main() {
+    let data = Bytes([0, 0, 0, 0])
+    const at = data.len() - 2
+    const value: UInt16 = 258
+    data.write<UInt16>(at, value, big_endian: true)
+    print(data)
+}

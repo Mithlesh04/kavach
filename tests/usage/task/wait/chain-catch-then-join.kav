@@ -1,0 +1,18 @@
+// Item: task.wait
+// Category: chain
+// About: The value wait gives, with a fallback from catch, feeds a list method.
+// Spec: 9.1, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, catch, list.join
+// expect output: tea, cake
+
+fn menu() -> [String] {
+    ["tea", "cake"]
+}
+
+fn main() {
+    const names = spawn menu()
+    print((names.wait() catch _ => []).join(", "))
+}

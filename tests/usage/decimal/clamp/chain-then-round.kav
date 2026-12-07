@@ -1,0 +1,14 @@
+// Item: decimal.clamp
+// Category: chain
+// About: The clamped rate feeds round.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: decimal.round
+// expect output: 0.13
+
+fn main() {
+    const rate: Decimal = 0.1251
+    print(rate.clamp(0, 1).round(2))
+}

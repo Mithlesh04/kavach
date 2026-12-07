@@ -1,0 +1,17 @@
+// Item: std.term.white
+// Category: misuse
+// About: term.white takes text, so a whole number must be turned into text first.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(term.white(`{saved}`) + " notes saved")
+// expect compile error
+
+use std.term
+
+fn main() {
+    const saved = 4
+    print(term.white(saved) + " notes saved")       // error: type-mismatch
+}

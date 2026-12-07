@@ -1,0 +1,26 @@
+// Item: ptr.at
+// Category: basic
+// About: Ptr.at(address) gives a pointer to that address, so it reaches the same memory as the pointer whose address it was.
+// Spec: 6.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.address
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "device"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 7
+
+fn main() {
+    unsafe {
+        const cell: Ptr<UInt32> = alloc(1)
+        cell.write(0, 7)
+        const again: Ptr<UInt32> = Ptr.at(cell.address())
+        print(again.read(0))
+        free(cell)
+    }
+}

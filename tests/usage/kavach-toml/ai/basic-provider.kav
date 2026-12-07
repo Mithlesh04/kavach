@@ -1,0 +1,19 @@
+// Item: kavach-toml.ai.provider
+// Category: basic
+// About: [ai] provider = "anthropic" is valid, and a program that asks nothing runs as without it.
+// Spec: 8.4, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "helpdesk"
+//     version = "0.1.0"
+//
+//     [ai]
+//     provider = "anthropic"
+// expect output: no questions today
+
+fn main() {
+    print("no questions today")
+}

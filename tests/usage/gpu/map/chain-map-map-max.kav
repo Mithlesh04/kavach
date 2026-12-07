@@ -1,0 +1,23 @@
+// Item: list.map
+// Category: chain
+// About: Two GPU `map`s and a `max` chain on one list, and only the largest comes back.
+// Spec: 15.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fn, list.max
+// Needs: gpu
+// expect output: 41
+
+gpu fn double(n: Int32) -> Int32 {
+    n * 2
+}
+
+gpu fn plus_one(n: Int32) -> Int32 {
+    n + 1
+}
+
+fn main() {
+    const ns: [Int32] = [3, 20, -7, 11]
+    print(ns.map(double).map(plus_one).max())
+}

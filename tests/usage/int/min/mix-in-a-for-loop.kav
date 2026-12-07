@@ -1,0 +1,18 @@
+// Item: int.min
+// Category: mix
+// About: A for loop keeps the lowest reading so far with min.
+// Spec: 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 17
+
+fn main() {
+    const readings = [21, 17, 24]
+    let lowest = readings[0]
+    for reading in readings {
+        lowest = lowest.min(reading)
+    }
+    print(lowest)
+}

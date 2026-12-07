@@ -1,0 +1,25 @@
+schema = 1
+item = "std.json.decode_value"
+category = "edges"
+about = "decode_value<{type}> of the Json parsed from {text} gives {shown}."
+spec = "2.12, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.json
+
+fn main() ! JsonError {
+    const doc = try json.parse({text})
+    print(try json.decode_value<{type}>(doc))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "type", "text", "shown"]
+rows = [
+  ['null-for-an-optional',  'Int?',           '"null"',          'none'],
+  ['an-empty-array',        '[Int]',          '"[]"',            '[]'],
+  ['an-empty-object',       '{String: Int}',  '"{}"',            '{}'],
+  ['json-stays-json',       'Json',           '`[1, "a"]`',      '[1,"a"]'],
+  ['unicode-text',          'String',         '`"नमस्ते"`',      'नमस्ते'],
+  ['an-exponent-as-float',  'Float',          '"1e2"',           '100.0'],
+]

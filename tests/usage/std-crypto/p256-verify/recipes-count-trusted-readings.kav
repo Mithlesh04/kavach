@@ -1,0 +1,26 @@
+// Item: std.crypto.p256_verify
+// Category: recipes
+// About: A server keeps only the readings whose P-256 signature verifies with the meter's public key.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.p256_secret, std.crypto.p256_public, std.crypto.p256_sign, for
+// expect output: 2 of 3 readings trusted
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const meter = crypto.p256_secret()
+    const public = try crypto.p256_public(meter)
+    const first = try crypto.p256_sign(meter, "kwh=12".bytes())
+    const second = try crypto.p256_sign(meter, "kwh=13".bytes())
+    const readings = [("kwh=12", first), ("kwh=13", second), ("kwh=99", second)]
+    let trusted = 0
+    for (reading, signature) in readings {
+        if crypto.p256_verify(public, reading.bytes(), signature) {
+            trusted += 1
+        }
+    }
+    print(`{trusted} of {readings.len()} readings trusted`)
+}

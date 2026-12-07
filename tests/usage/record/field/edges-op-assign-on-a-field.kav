@@ -1,0 +1,20 @@
+// Item: record.field
+// Category: edges
+// About: A number field of a let record takes += like any variable.
+// Spec: 2.4, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+
+type Counter {
+    count: Int
+}
+
+fn main() {
+    let clicks = Counter(count: 0)
+    for _ in 0..3 {
+        clicks.count += 1
+    }
+    print(clicks.count)
+}

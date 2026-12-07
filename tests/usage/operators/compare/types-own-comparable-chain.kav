@@ -1,0 +1,26 @@
+// Item: operator.compare
+// Category: types
+// About: A Comparable type's `<` and `<=` work in a chain, each through its compare.
+// Spec: 2.16, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+// expect output: false
+
+type Version: Comparable {
+    major: Int
+    minor: Int
+
+    fn compare(self, other: Version) -> Int {
+        if self.major != other.major { self.major - other.major } else { self.minor - other.minor }
+    }
+}
+
+fn main() {
+    const oldest = Version(major: 1, minor: 4)
+    const current = Version(major: 2, minor: 0)
+    const newest = Version(major: 2, minor: 1)
+    print(oldest <= current < newest)
+    print(newest < current <= oldest)
+}

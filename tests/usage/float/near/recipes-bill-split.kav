@@ -1,0 +1,17 @@
+// Item: float.near
+// Category: recipes
+// About: A bill split three ways adds back up to the bill, but for rounding.
+// Spec: 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 33.333333333333336 true
+
+fn check_split(bill: Float, people: Float) {
+    const share = bill / people
+    print(share, (share * people).near(bill))
+}
+
+fn main() {
+    check_split(100.0, 3.0)
+}

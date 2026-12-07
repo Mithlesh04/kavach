@@ -1,0 +1,28 @@
+schema = 1
+item = "int.is_odd"
+category = "types"
+about = "is_odd works on a {type} and gives a Bool: {value}.is_odd() is {shown}."
+spec = "14.2, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn check(value: {type}) -> Bool {
+    value.is_odd()
+}
+
+fn main() {
+    print(check({value}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["type", "value", "shown"]
+rows = [
+  ["Int8",    "-7",                    "true"],
+  ["Int16",   "1200",                  "false"],
+  ["Int32",   "-70001",                "true"],
+  ["Int",     "42",                    "false"],
+  ["UInt8",   "3",                     "true"],
+  ["UInt16",  "60000",                 "false"],
+  ["UInt32",  "4000000001",            "true"],
+  ["UInt64",  "18000000000000000000",  "false"],
+]

@@ -1,0 +1,23 @@
+// Item: destructuring
+// Category: mix
+// About: A pattern nests: a record inside another record is taken apart in one const.
+// Spec: 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Pune
+
+type Address {
+    city: String
+}
+
+type Customer {
+    name: String
+    home: Address
+}
+
+fn main() {
+    const customer = Customer(name: "Ravi", home: Address(city: "Pune"))
+    const { home: { city } } = customer
+    print(city)
+}

@@ -1,0 +1,16 @@
+// Item: bytes.to_list
+// Category: inputs
+// About: to_list works on Bytes given to a function.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [104, 105]
+
+fn numbers(data: Bytes) -> [UInt8] {
+    data.to_list()
+}
+
+fn main() {
+    print(numbers("hi".bytes()))
+}

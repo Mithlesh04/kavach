@@ -1,0 +1,14 @@
+// Item: std.tensor.full
+// Category: basic
+// About: tensor.full gives a tensor of a shape with every number the same.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [7.5, 7.5, 7.5, 7.5]
+
+use std.tensor
+
+fn main() {
+    print(tensor.full([2, 2], 7.5).items)
+}

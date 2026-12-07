@@ -1,0 +1,13 @@
+// Item: list.unique
+// Category: basic
+// About: unique keeps each item once, in the order first seen.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["tea", "milk", "sugar"]
+
+fn main() {
+    const tags = ["tea", "milk", "tea", "sugar", "milk"]
+    print(tags.unique())
+}

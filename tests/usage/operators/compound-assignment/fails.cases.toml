@@ -1,0 +1,26 @@
+schema = 1
+item = "operator.compound-assignment"
+category = "fails"
+about = "A {type} let of {start}, then `{op}= {step}` while running, panics."
+spec = "1.8, 2.1, 5.6"
+since = "1.0.0"
+source = "ai"
+template = """
+fn bump(start: {type}, step: {type}) -> {type} {
+    let value = start
+    value {op}= step
+    value
+}
+
+fn main() {
+    print(bump({start}, {step}))
+}
+"""
+expect_panic = "{msg}"
+columns = ["case", "type", "start", "op", "step", "msg"]
+rows = [
+  ["Int8-add-past-largest", "Int8",              "127", "+", "1", "integer overflow: 127 + 1 doesn't fit in Int8"],
+  ["UInt8-sub-below-zero",  "UInt8",             "0",   "-", "1", "integer overflow"],
+  ["Int-div-by-zero",       "Int",               "5",   "/", "0", "division by zero"],
+  ["range-past-end",        "Int<range: 1..=6>", "6",   "+", "1", "integer overflow: 6 + 1 doesn't fit in Int<range: 1..=6>"],
+]

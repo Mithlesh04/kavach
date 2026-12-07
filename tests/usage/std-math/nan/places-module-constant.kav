@@ -1,0 +1,21 @@
+// Item: std.math.nan
+// Category: places
+// About: math.nan in a module constant stands for a reading that couldn't be read.
+// Spec: 14.5, 1.13, 2.1, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, catch, float.is_nan
+// expect output: 21.5 true
+
+use std.math
+
+const missing = math.nan
+
+fn reading(text: String) -> Float {
+    Float(text) catch _ => missing
+}
+
+fn main() {
+    print(reading("21.5"), reading("n/a").is_nan())
+}

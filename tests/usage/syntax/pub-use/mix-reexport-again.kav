@@ -1,0 +1,31 @@
+// Item: pub use
+// Category: mix
+// About: A re-exported function is re-exported again, and the last module's name reaches it inside a for loop.
+// Spec: 10.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub, for
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/tax.kav
+//     pub fn add_tax(cents: Int) -> Int {
+//         cents + cents / 10
+//     }
+// File: src/billing.kav
+//     pub use tax.{add_tax}
+// File: src/shop.kav
+//     pub use billing.{add_tax}
+// expect output: 110
+// expect output: 220
+
+use shop
+
+fn main() {
+    for cents in [100, 200] {
+        print(shop.add_tax(cents))
+    }
+}

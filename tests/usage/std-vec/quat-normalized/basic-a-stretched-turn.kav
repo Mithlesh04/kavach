@@ -1,0 +1,14 @@
+// Item: std.vec.Quat.normalized
+// Category: basic
+// About: normalized brings a quaternion of length 5 back to length 1.
+// Spec: 14.28
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Quat(x: 0.0, y: 0.0, z: 0.6, w: 0.8)
+
+use std.vec
+
+fn main() {
+    print(Quat(x: 0.0, y: 0.0, z: 3.0, w: 4.0).normalized())
+}

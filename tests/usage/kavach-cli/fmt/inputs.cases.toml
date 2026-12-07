@@ -1,0 +1,37 @@
+schema = 1
+item = "kavach-cli.fmt"
+category = "inputs"
+about = "{command} on a project whose .kav files are all formatted ends with exit code 0."
+spec = "10.5, 12.7"
+since = "1.0.0"
+source = "ai"
+command = "{command}"
+template = '''
+use prices
+
+fn main() {
+    print(prices.with_tax(200))
+}
+'''
+expect_exit = 0
+columns = ["name", "command"]
+rows = [
+  ["check-project",    "kavach fmt --check"],
+  ["check-folder",     "kavach fmt --check src"],
+  ["check-files",      "kavach fmt --check src/main.kav src/prices.kav"],
+  ["check-kv-alias",   "kv fmt --check"],
+  ["write-project",    "kavach fmt"],
+  ["write-file",       "kavach fmt src/prices.kav"],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "shop"
+version = "0.1.0"
+'''
+"src/prices.kav" = '''
+pub fn with_tax(amount: Int) -> Int {
+    amount + amount * 18 / 100
+}
+'''

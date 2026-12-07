@@ -1,0 +1,18 @@
+// Item: int.bit_not
+// Category: mix
+// About: bit_not with & in a for loop clears each finished task's bit.
+// Spec: 2.16, 1.8, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, int.bit_and
+// expect output: 4
+
+fn main() {
+    const finished = [0b0001, 0b0010, 0b1000]
+    let pending = 0b1111
+    for task in finished {
+        pending = pending & task.bit_not()
+    }
+    print(pending)
+}

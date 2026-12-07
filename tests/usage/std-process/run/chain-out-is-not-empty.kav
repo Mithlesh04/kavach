@@ -1,0 +1,17 @@
+// Item: std.process.run
+// Category: chain
+// About: What the program printed is trimmed and checked in one chain after the run.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.trim, string.is_empty
+// Needs: process
+// expect output: false
+
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    const done = try process.run("git", ["--version"])
+    print(done.out.trim().is_empty())
+}

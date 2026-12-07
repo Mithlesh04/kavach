@@ -1,0 +1,14 @@
+// Item: std.crypto.token
+// Category: basic
+// About: crypto.token gives 32 random bytes as URL-safe base64 text, 43 characters long.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 43
+
+use std.crypto
+
+fn main() {
+    print(crypto.token().len())
+}

@@ -1,0 +1,13 @@
+// Item: float.bits
+// Category: basic
+// About: bits gives 0.5's IEEE 754 form as a UInt64.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4602678819172646912
+
+fn main() {
+    const half = 0.5
+    print(half.bits())
+}

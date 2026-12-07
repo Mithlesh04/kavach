@@ -1,0 +1,19 @@
+// Item: operator.default
+// Category: recipes
+// About: A setting read from a dict falls back to a default port when the key is missing.
+// Spec: 2.7, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.get
+// expect output: 3000
+// expect output: 8080
+
+fn port_of(settings: {String: Int}) -> Int {
+    settings.get("port") ?? 8080
+}
+
+fn main() {
+    print(port_of({"port": 3000}))
+    print(port_of({"timeout": 30}))
+}

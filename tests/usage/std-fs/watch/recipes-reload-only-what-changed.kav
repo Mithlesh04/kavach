@@ -1,0 +1,35 @@
+// Item: std.fs.watch
+// Category: recipes
+// About: A game's frame loop asks its watcher what changed each frame and reloads only those shaders; nobody edits them here, so nothing is reloaded.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.Watcher.poll, std.fs.Watcher.close, for
+// Needs: files
+// expect output: 0 reloads in 3 frames
+
+use std.fs
+
+fn reload_changed(w: Watcher) -> Int {
+    let reloaded = 0
+    for change in w.poll() {
+        if change.kind == ChangeKind.Changed {
+            reloaded += 1
+        }
+    }
+    reloaded
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-watch-recipes"
+    try fs.create_dir(`{dir}/shaders`)
+    const w = try fs.watch(`{dir}/shaders`)
+    let reloads = 0
+    for _ in 0..3 {
+        reloads += reload_changed(w)
+    }
+    print(`{reloads} reloads in 3 frames`)
+    w.close()
+    try fs.remove_all(dir)
+}

@@ -1,0 +1,18 @@
+// Item: bytes.is_empty
+// Category: inputs
+// About: is_empty checks Bytes given to a function.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: nothing
+// expect output: 2 bytes
+
+fn describe(data: Bytes) -> String {
+    if data.is_empty() { "nothing" } else { `{data.len()} bytes` }
+}
+
+fn main() {
+    print(describe(Bytes([])))
+    print(describe(Bytes([1, 2])))
+}

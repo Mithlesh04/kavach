@@ -1,0 +1,13 @@
+// Item: int.div
+// Category: basic
+// About: div is the / of a whole number: it cuts toward zero.
+// Spec: 2.16, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+
+fn main() {
+    const items = 17
+    print(items.div(5))
+}

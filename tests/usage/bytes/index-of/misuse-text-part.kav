@@ -1,0 +1,15 @@
+// Item: bytes.index_of
+// Category: misuse
+// About: index_of on Bytes takes Bytes, not text.
+// Spec: 2.13, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(data.index_of("=".bytes()))
+// expect compile error
+
+fn main() {
+    const data = "a=b".bytes()
+    print(data.index_of("="))          // error: type-mismatch
+}

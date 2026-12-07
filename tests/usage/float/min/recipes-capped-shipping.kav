@@ -1,0 +1,16 @@
+// Item: float.min
+// Category: recipes
+// About: Shipping costs 2.0 a kilo, capped at 10.0.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 6.0 10.0
+
+fn shipping(kilos: Float) -> Float {
+    (kilos * 2.0).min(10.0)
+}
+
+fn main() {
+    print(shipping(3.0), shipping(8.0))
+}

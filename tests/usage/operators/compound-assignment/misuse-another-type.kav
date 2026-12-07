@@ -1,0 +1,17 @@
+// Item: operator.compound-assignment
+// Category: misuse
+// About: `x += v` is checked as `x = x + v`, so a Float can't be added into an Int let.
+// Spec: 1.8, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     let distance = 0.0
+//     distance += 1.5
+// expect compile error
+
+fn main() {
+    let distance = 0
+    distance += 1.5         // error: type-mismatch
+    print(distance)
+}

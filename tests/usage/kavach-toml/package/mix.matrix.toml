@@ -1,0 +1,37 @@
+schema = 1
+item = "kavach-toml.package"
+category = "mix"
+about = "[package] with edition {edition}, version {version}, description {description} and unsafe {unsafe} runs a safe program unchanged."
+spec = "10.4, 10.8, 10.11, 10.17, 6.4"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n{version.line}\n{edition.line}\n{description.line}\n{unsafe.line}\n" }
+template = """
+fn main() {
+    const prices = [120, 80, 45]
+    print(prices.sum(p => p))
+}
+"""
+expect_output = ["245"]
+
+[axes]
+edition = [
+  { name = "left-out", line = "" },
+  { name = "2026",     line = "edition = \"2026\"" },
+  { name = "2062",     line = "edition = \"2062\"  # error: check", expect_compile_error = true, expect_output = [] },
+]
+version = [
+  { name = "left-out", line = "" },
+  { name = "plain",    line = "version = \"0.1.0\"" },
+  { name = "pre",      line = "version = \"1.2.0-beta\"" },
+]
+description = [
+  { name = "left-out", line = "" },
+  { name = "text",     line = "description = \"Keeps the shop's orders\"" },
+]
+unsafe = [
+  { name = "left-out", line = "" },
+  { name = "false",    line = "unsafe = false" },
+  { name = "true",     line = "unsafe = true" },
+]

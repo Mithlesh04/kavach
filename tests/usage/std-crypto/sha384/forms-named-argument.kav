@@ -1,0 +1,14 @@
+// Item: std.crypto.sha384
+// Category: forms
+// About: The data may be passed by its name, data; the digest is the same.
+// Spec: 14.19, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.crypto
+
+fn main() {
+    print(crypto.sha384(data: "channel".bytes()) == crypto.sha384("channel".bytes()))
+}

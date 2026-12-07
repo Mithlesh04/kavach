@@ -1,0 +1,15 @@
+// Item: std.random.shuffle
+// Category: forms
+// About: The list may be passed by name, items:, as any parameter can.
+// Spec: 14.15, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sort
+// expect output: [1, 2, 3]
+
+use std.random
+
+fn main() {
+    print(random.shuffle(items: [3, 1, 2]).sort())
+}

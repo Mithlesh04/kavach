@@ -1,0 +1,33 @@
+// Item: kavach-cli.fix
+// Category: forms
+// About: kavach fix takes out a match arm that comes after the catch-all and so can never match.
+// Spec: 12.7, 4.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, never-runs
+// Stages: check, fix
+// Fix:
+//     fn label(status: String) -> String {
+//         match status {
+//             "paid" => "done",
+//             _ => "waiting",
+//         }
+//     }
+//
+//     fn main() {
+//         print(label("paid"))
+//     }
+// expect warning
+
+fn label(status: String) -> String {
+    match status {
+        "paid" => "done",
+        _ => "waiting",
+        "late" => "chase",             // warning: check
+    }
+}
+
+fn main() {
+    print(label("paid"))
+}

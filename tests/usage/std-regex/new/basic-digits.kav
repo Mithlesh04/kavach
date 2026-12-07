@@ -1,0 +1,16 @@
+// Item: std.regex.new
+// Category: basic
+// About: regex.new makes a pattern for the linear-time engine.
+// Spec: 14.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.regex.Regex.is_match
+// expect output: true
+
+use std.regex
+
+fn main() ! Error {
+    const digits = try regex.new("\d+")
+    print(digits.is_match("room 12"))
+}

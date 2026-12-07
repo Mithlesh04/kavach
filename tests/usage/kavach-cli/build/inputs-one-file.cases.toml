@@ -1,0 +1,27 @@
+schema = 1
+item = "kavach-cli.build"
+category = "inputs"
+about = "{command}, with a file in no project, builds that one file and ends with exit code 0."
+spec = "10.5, 10.9"
+since = "1.0.0"
+source = "ai"
+command = "{command}"
+template = '''
+fn main() {
+    print("not this one")
+}
+'''
+expect_exit = 0
+columns = ["name", "command"]
+rows = [
+  ["file",          "kavach build hello.kav"],
+  ["file-named",    "kavach build hello.kav -o hello-tool"],
+  ["file-compress", "kavach build --compress hello.kav -o hello"],
+]
+
+[files]
+"hello.kav" = '''
+fn main() {
+    print("hello")
+}
+'''

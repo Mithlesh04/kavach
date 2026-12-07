@@ -1,0 +1,14 @@
+// Item: bytes.write
+// Category: basic
+// About: write puts a number's bytes over a let's bytes from a place on.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Bytes(00020100)
+
+fn main() {
+    let data = Bytes([0, 0, 0, 0])
+    data.write<UInt16>(1, 258)
+    print(data)
+}

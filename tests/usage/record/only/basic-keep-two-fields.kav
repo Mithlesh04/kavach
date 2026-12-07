@@ -1,0 +1,20 @@
+// Item: only
+// Category: basic
+// About: u.only(id, name) keeps just those two fields of the record.
+// Spec: 2.24
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: (id: 1, name: "Asha")
+
+type User {
+    id: Int
+    name: String
+    email: String
+    secret password: String
+}
+
+fn main() {
+    const asha = User(id: 1, name: "Asha", email: "asha@example.com", password: "s3cret")
+    print(asha.only(id, name))
+}

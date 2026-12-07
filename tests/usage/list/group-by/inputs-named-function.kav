@@ -1,0 +1,27 @@
+// Item: list.group_by
+// Category: inputs
+// About: group_by takes a named function as its key.
+// Spec: 14.2, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.map_values
+// expect output: {"first": 1, "second": 2}
+
+type Sale {
+    region: String
+    month: Int
+}
+
+fn half_of_year(s: Sale) -> String {
+    if s.month <= 6 { "first" } else { "second" }
+}
+
+fn main() {
+    const sales = [
+        Sale(region: "north", month: 1),
+        Sale(region: "south", month: 7),
+        Sale(region: "north", month: 9),
+    ]
+    print(sales.group_by(half_of_year).map_values(g => g.len()))
+}

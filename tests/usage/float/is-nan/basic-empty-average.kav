@@ -1,0 +1,13 @@
+// Item: float.is_nan
+// Category: basic
+// About: is_nan finds the NaN that zero divided by zero gives.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    const average = 0.0 / 0.0
+    print(average.is_nan())
+}

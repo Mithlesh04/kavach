@@ -1,0 +1,39 @@
+// Item: unsafe
+// Category: stages
+// About: A safe function that uses raw memory gets no generated values, as those are made in the interpreter, and kavach test checks its example in native code instead.
+// Spec: 6.4, 11.2, 7.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: example, for
+// Only: native
+// Stages: check, build, release, fmt, test
+// File: kavach.toml
+//     [package]
+//     name = "sums"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 9
+// expect test pass
+
+fn sum_through_memory(values: [Int32]) -> Int
+    example sum_through_memory([1, 2, 3]) == 6
+{
+    unsafe {
+        const buffer: Ptr<Int32> = alloc(values.len())
+        for i in 0..values.len() {
+            buffer[i] = values[i]
+        }
+        let total = 0
+        for i in 0..values.len() {
+            total += Int(buffer[i])
+        }
+        free(buffer)
+        total
+    }
+}
+
+fn main() {
+    print(sum_through_memory([4, 5]))
+}

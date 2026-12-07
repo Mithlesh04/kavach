@@ -1,0 +1,14 @@
+// Item: set.is_empty
+// Category: basic
+// About: is_empty says whether a set holds no values.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true false
+
+fn main() {
+    const none_yet: Set<String> = Set.of()
+    const tags = Set.of("new")
+    print(`{none_yet.is_empty()} {tags.is_empty()}`)
+}

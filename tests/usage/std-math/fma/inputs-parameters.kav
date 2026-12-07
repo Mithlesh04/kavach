@@ -1,0 +1,18 @@
+// Item: std.math.fma
+// Category: inputs
+// About: fma takes its three numbers from parameters: a point on a line.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 7.25
+
+use std.math
+
+fn line(slope: Float, x: Float, start: Float) -> Float {
+    math.fma(slope, x, start)
+}
+
+fn main() {
+    print(line(0.75, 3.0, 5.0))
+}

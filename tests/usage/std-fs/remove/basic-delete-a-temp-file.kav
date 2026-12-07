@@ -1,0 +1,24 @@
+// Item: std.fs.remove
+// Category: basic
+// About: fs.remove deletes a file, so it is no longer there.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.exists
+// Needs: files
+// expect output: true
+// expect output: false
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-remove-basic"
+    const path = `{dir}/upload.part`
+    try fs.create_dir(dir)
+    try fs.write_text(path, "half an upload")
+    print(fs.exists(path))
+    try fs.remove(path)
+    print(fs.exists(path))
+    try fs.remove_all(dir)
+}

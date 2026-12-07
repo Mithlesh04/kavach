@@ -1,0 +1,12 @@
+// Item: bytes.slice
+// Category: basic
+// About: b[start:end] gives the bytes from start up to, not including, end.
+// Spec: 2.13, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Bytes(656c)
+
+fn main() {
+    print("hello".bytes()[1:3])
+}

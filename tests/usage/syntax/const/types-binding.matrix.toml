@@ -1,0 +1,29 @@
+schema = 1
+item = "const"
+category = "types"
+about = "A const set to {elem.sample}, {annot.about}, declared {place.about}, {change.about}."
+spec = "1.4, 1.7, 1.11, 1.13, 2.1, 2.10"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = """
+{place.top}fn main() {
+{place.inner}{change.code}    print(value)
+}
+"""
+expect_output = ["{elem.shown}"]
+
+[axes]
+annot = [
+  { name = "annotated", about = "with its type {elem.type} written", code = ": {elem.type}" },
+  { name = "inferred",  about = "with no type written",               code = "" },
+]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text"] }
+place = [
+  { name = "local",  about = "in main", top = "", inner = "    const value{annot.code} = {elem.sample}\n" },
+  { name = "module", about = "at the top of the file", top = "const value{annot.code} = {elem.sample}\n\n", inner = "" },
+]
+change = [
+  { name = "read", about = "is read", code = "" },
+  { name = "assigned", about = "is refused a new value", code = "    value = {elem.other}    // error: cannot-change\n", expect_compile_error = true },
+]

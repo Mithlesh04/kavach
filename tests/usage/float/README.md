@@ -1,0 +1,51 @@
+# float
+
+The float types: `Float`, 64-bit, and `Float32`, 32-bit, rounded to single precision at every step. Both follow IEEE 754: they have `-0.0`, `inf`, `-inf` and `NaN`, and a value past the largest is an infinity, not a panic. There are no implicit conversions to or from other number types ([2.1](../../../docs/spec/02-types/01-built-in-types.md), [1.7](../../../docs/spec/01-basics/07-literals.md), [1.11](../../../docs/spec/01-basics/11-how-values-are-printed.md)).
+
+| Item or file | Category or dimension | Cases | About |
+|---|---|---|---|
+| [limits.cases.toml](limits.cases.toml) | limits | 15 rows | the largest, lowest and smallest values, both zeros, infinities, `NaN` |
+| [limits-past.cases.toml](limits-past.cases.toml) | limits | 4 rows | a literal past the type's range: a compile error |
+| [limits-overflow.cases.toml](limits-overflow.cases.toml) | limits | 7 rows | past the range while running: an infinity or a zero |
+| [literals.cases.toml](literals.cases.toml) | literals | 9 rows | points, exponents, whole numbers, constants rounded once |
+| [literals-bad.cases.toml](literals-bad.cases.toml) | literals | 3 rows | text that isn't a float, read while compiling: a compile error |
+| [declare.matrix.toml](declare.matrix.toml) | declare | pairwise | `let` and `const`, with the type written or by conversion |
+| [declare-apart.cases.toml](declare-apart.cases.toml) | declare | 7 rows | no implicit conversion to or from a float: a compile error |
+| [convert.cases.toml](convert.cases.toml) | convert | 12 rows | to every other number type and to text |
+| [convert-narrow.cases.toml](convert-narrow.cases.toml) | convert | 4 rows | `Float` to `Float32`: rounded to single precision |
+| [convert-past.cases.toml](convert-past.cases.toml) | convert | 6 rows | to a whole number it doesn't fit: a panic |
+| [convert-text.cases.toml](convert-text.cases.toml) | convert | 7 rows | read from text, or the fallback |
+| [ops.matrix.toml](ops.matrix.toml) | ops | pairwise | each arithmetic and order operator on both types |
+| [ops-special.cases.toml](ops-special.cases.toml) | ops | 12 rows | infinities, `NaN`, signed zeros, run-time rounding |
+| [ops-mixed.cases.toml](ops-mixed.cases.toml) | ops | 5 rows | a float with another number type: a compile error |
+| [stages-rounding.cases.toml](stages-rounding.cases.toml) | stages | 4 rows | literals worked out exactly while compiling, parameters rounded at each step |
+| [stages-past.cases.toml](stages-past.cases.toml) | stages | 3 rows | past `Float32`'s range: a literal is a compile error ([limits-past](limits-past.cases.toml)), a value converted while running is an infinity |
+| [stages-same.cases.toml](stages-same.cases.toml) | stages | 13 rows | each method gives the same for a constant and for a parameter |
+| [abs/](abs/README.md) | method | 11 | `x.abs()` |
+| [min/](min/README.md) | method | 11 | `x.min(y)` |
+| [max/](max/README.md) | method | 11 | `x.max(y)` |
+| [clamp/](clamp/README.md) | method | 12 | `x.clamp(lo, hi)` |
+| [compare/](compare/README.md) | method | 10 | `x.compare(y)`, the order of `Comparable` |
+| [is-nan/](is-nan/README.md) | method | 9 | `x.is_nan()` |
+| [is-finite/](is-finite/README.md) | method | 9 | `x.is_finite()` |
+| [is-infinite/](is-infinite/README.md) | method | 9 | `x.is_infinite()` |
+| [near/](near/README.md) | method | 9 | `x.near(y)` |
+| [fract/](fract/README.md) | method | 10 | `x.fract()` |
+| [bits/](bits/README.md) | method | 9 | `x.bits()` |
+| [from-bits/](from-bits/README.md) | method | 9 | `Float.from_bits(n)` |
+| [conformance: floats-print-with-a-point-or-an-exponent](../../conformance/02-types/floats-print-with-a-point-or-an-exponent.kav) | literals | conformance | already a conformance test, linked, not copied |
+| [conformance: float32-is-single-precision](../../conformance/02-types/float32-is-single-precision.kav) | ops | conformance | already a conformance test, linked, not copied |
+| [conformance: negative-zero-and-infinities](../../conformance/02-types/negative-zero-and-infinities.kav) | limits | conformance | already a conformance test, linked, not copied |
+| [conformance: float-division-by-zero-does-not-panic](../../conformance/02-types/float-division-by-zero-does-not-panic.kav) | ops | conformance | already a conformance test, linked, not copied |
+| [conformance: nan-comparisons-are-false](../../conformance/02-types/nan-comparisons-are-false.kav) | ops | conformance | already a conformance test, linked, not copied |
+| [conformance: a-float32-literal-must-fit](../../conformance/02-types/a-float32-literal-must-fit.kav) | literals | conformance | already a conformance test, linked, not copied |
+| [conformance: float-and-float32-do-not-mix](../../conformance/02-types/float-and-float32-do-not-mix.kav) | declare | conformance | already a conformance test, linked, not copied |
+| [conformance: constants-are-exact](../../conformance/02-types/constants-are-exact.kav) | ops | conformance | already a conformance test, linked, not copied |
+| [conformance: floats-give-the-same-bits-everywhere](../../conformance/02-types/floats-give-the-same-bits-everywhere.kav) | ops | conformance | already a conformance test, linked, not copied |
+| [conformance: int-of-nan-panics](../../conformance/02-types/int-of-nan-panics.kav) | convert | conformance | already a conformance test, linked, not copied |
+
+Not written, as the spec doesn't settle them:
+
+- whether `infinity`, a `Float`, may be given where a `Float32` is expected;
+- where `print` switches a float to its exponent form (1.11 shows `1e21`), so no case prints a float from `1e16` to below `1e21`, or from `1e-7` to below `1e-4`, where languages differ;
+- whether a float literal converted to a whole-number type it doesn't fit (`Int8(300.5)`) is a compile error, as `Int8(300)` is, so only the parameter form is written ([convert-past](convert-past.cases.toml)).

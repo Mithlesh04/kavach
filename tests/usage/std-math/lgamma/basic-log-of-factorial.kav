@@ -1,0 +1,15 @@
+// Item: std.math.lgamma
+// Category: basic
+// About: lgamma(4.0) is the natural logarithm of 3!, so it is near ln(6.0).
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.ln, float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(math.lgamma(4.0).near(math.ln(6.0)))
+}

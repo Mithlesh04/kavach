@@ -1,0 +1,17 @@
+// Item: std.crypto.ed25519_sign
+// Category: places
+// About: crypto.ed25519_sign is called with try inside a test block, where a failing try fails the test.
+// Spec: 14.19, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_secret, std.crypto.ed25519_public, std.crypto.ed25519_verify
+// expect test pass
+
+use std.crypto
+
+test "a signature verifies with its public key" {
+    const key = crypto.ed25519_secret()
+    const signature = try crypto.ed25519_sign(key, "order 7".bytes())
+    assert crypto.ed25519_verify(try crypto.ed25519_public(key), "order 7".bytes(), signature)
+}

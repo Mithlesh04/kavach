@@ -1,0 +1,17 @@
+// Item: std.crypto.decrypt
+// Category: chain
+// About: Opened bytes feed text and then split.
+// Spec: 14.19, 2.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.aes_key, std.crypto.encrypt, string.split
+// expect output: ["4242", "12/29"]
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.aes_key()
+    const sealed = try crypto.encrypt(key, "4242;12/29".bytes())
+    print(((try crypto.decrypt(key, sealed)).text() ?? "").split(";"))
+}

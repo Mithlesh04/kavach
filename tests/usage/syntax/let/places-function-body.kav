@@ -1,0 +1,21 @@
+// Item: let
+// Category: places
+// About: A let inside a function adds up a total and the function gives it back.
+// Spec: 1.4, 1.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 200
+
+fn total_of(prices: [Int]) -> Int {
+    let sum = 0
+    for price in prices {
+        sum += price
+    }
+    sum
+}
+
+fn main() {
+    print(total_of([120, 35, 45]))
+}

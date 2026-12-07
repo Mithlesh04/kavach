@@ -1,0 +1,30 @@
+schema = 1
+item = "recursion"
+category = "places"
+about = "A recursive function is called in this place: {place}."
+spec = "3.8, 1.13, 7.5, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "const, spawn, lambda, for, require"
+template = """
+fn fib(n: Int) -> Int {
+    if n < 2 {
+        return n
+    }
+    fib(n - 1) + fib(n - 2)
+}
+{top}
+fn main() {
+    {body}
+}
+"""
+expect_output = ["{out}"]
+columns = ["place", "top", "body", "out"]
+rows = [
+  ["module-constant", "\nconst answer = fib(10)\n", "print(answer)", "55"],
+  ["task", "", "const job = spawn fib(10)\n    print(job.wait() catch 0)", "55"],
+  ["lambda", "", "print([9, 10].map(n => fib(n)))", "[34, 55]"],
+  ["for-loop", "", "for n in [10] {\n        print(fib(n))\n    }", "55"],
+  ["require-contract", "\nfn checked(n: Int) -> Int\n    require fib(n) >= 0\n{\n    n\n}\n", "print(checked(10))", "10"],
+  ["text-template", "", "print(`fib(10) = {{fib(10)}}`)", "fib(10) = 55"],
+]

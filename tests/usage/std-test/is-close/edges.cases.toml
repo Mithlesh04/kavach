@@ -1,0 +1,24 @@
+schema = 1
+item = "std.test.is_close"
+category = "edges"
+about = "test.is_close of {a} and {b}, at the edge {edge}, is {shown}."
+spec = "14.7"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.test
+
+fn main() {
+    print(test.is_close({a}, {b}))
+}
+"""
+expect_output = ["{shown}"]
+columns = ["edge", "a", "b", "shown"]
+rows = [
+  ["both-zeros",     "0.0",                     "-0.0",                    "true"],
+  ["smallest-float", "5e-324",                  "0.0",                     "true"],
+  ["largest-float",  "1.7976931348623157e308",  "1.7976931348623157e308",  "true"],
+  ["huge-numbers",   "1e300",                   "1.0000000001e300",        "true"],
+  ["opposite-signs", "-1.0",                    "1.0",                     "false"],
+  ["float32-zeros",  "Float32(0.0)",            "Float32(-0.0)",           "true"],
+]

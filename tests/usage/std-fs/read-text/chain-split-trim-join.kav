@@ -1,0 +1,21 @@
+// Item: std.fs.read_text
+// Category: chain
+// About: The text of a file feeds split, map with trim and join in one chain.
+// Spec: 14.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, list.map, string.trim, list.join
+// Needs: files
+// expect output: apple;banana;cherry
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-read-text-chain"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/fruit.csv`, " apple, banana ,cherry ")
+    const tidy = (try fs.read_text(`{dir}/fruit.csv`)).split(",").map(part => part.trim()).join(";")
+    print(tidy)
+    try fs.remove_all(dir)
+}

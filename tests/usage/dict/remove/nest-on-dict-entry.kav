@@ -1,0 +1,14 @@
+// Item: dict.remove
+// Category: nest
+// About: remove on a dict entry changes the dict inside, where it is.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: {"north": {"feb": 2}, "south": {"jan": 5}}
+
+fn main() {
+    let sales = {"north": {"jan": 1, "feb": 2}, "south": {"jan": 5}}
+    sales["north"].remove("jan")
+    print(sales)
+}

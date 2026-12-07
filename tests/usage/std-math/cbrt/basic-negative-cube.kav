@@ -1,0 +1,15 @@
+// Item: std.math.cbrt
+// Category: basic
+// About: The cube root takes negative numbers too: cbrt(-8.0) is -2.0.
+// Spec: 14.5, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: -2.0
+
+use std.math
+
+fn main() {
+    const volume = -8.0
+    print(math.cbrt(volume))
+}

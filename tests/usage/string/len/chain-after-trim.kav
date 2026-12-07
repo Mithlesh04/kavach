@@ -1,0 +1,13 @@
+// Item: string.len
+// Category: chain
+// About: len counts what is left after trim.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.trim
+// expect output: 4
+
+fn main() {
+    print("  chai  ".trim().len())
+}

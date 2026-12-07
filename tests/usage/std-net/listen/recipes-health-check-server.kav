@@ -1,0 +1,40 @@
+// Item: std.net.listen
+// Category: recipes
+// About: A health-check server listens on a free port and answers a client's PING line with PONG, as a load balancer asks it.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.connect, std.net.Listener.accept, std.net.Connection.read, std.net.Connection.write, string.trim
+// Needs: net
+// expect output: PONG
+
+use std.net
+
+fn answer_health(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    let asked = ""
+    while not asked.ends_with(`\n`) {
+        asked = asked + (((try conn.read().timeout(5.seconds)) ?? break).text() ?? "")
+    }
+    const reply = if asked.trim() == "PING" { "PONG" } else { "ERR" }
+    try conn.write(`{reply}\n`.bytes())
+    conn.close()
+}
+
+fn check(address: String) -> String ! NetError uses Net {
+    const conn = try net.connect(address)
+    try conn.write(`PING\n`.bytes())
+    let reply = Bytes([])
+    while true {
+        reply = reply + ((try conn.read().timeout(5.seconds)) ?? break)
+    }
+    (reply.text() ?? "").trim()
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn answer_health(listener)
+    print(try check(listener.address()))
+    try server.wait()
+}

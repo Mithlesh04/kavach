@@ -1,0 +1,14 @@
+// Item: set.filter
+// Category: chain
+// About: The set from filter goes on to to_list and sort.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.to_list, list.sort
+// expect output: ["kiwi", "mango"]
+
+fn main() {
+    const fruits = Set.of("mango", "fig", "kiwi")
+    print(fruits.filter(f => f.len() > 3).to_list().sort())
+}

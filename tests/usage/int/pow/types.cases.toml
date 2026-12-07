@@ -1,0 +1,28 @@
+schema = 1
+item = "int.pow"
+category = "types"
+about = "pow takes a {type} and an exponent of the same type, and gives a {type}: {base}.pow({exponent}) is {shown}."
+spec = "14.2, 1.8, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn power(base: {type}, exponent: {type}) -> {type} {
+    base.pow(exponent)
+}
+
+fn main() {
+    print(power({base}, {exponent}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["type", "base", "exponent", "shown"]
+rows = [
+  ["Int8",    "-2",  "5",   "-32"],
+  ["Int16",   "3",   "9",   "19683"],
+  ["Int32",   "10",  "9",   "1000000000"],
+  ["Int",     "2",   "40",  "1099511627776"],
+  ["UInt8",   "3",   "5",   "243"],
+  ["UInt16",  "2",   "15",  "32768"],
+  ["UInt32",  "10",  "9",   "1000000000"],
+  ["UInt64",  "10",  "19",  "10000000000000000000"],
+]

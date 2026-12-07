@@ -1,0 +1,15 @@
+// Item: json.bool
+// Category: mix
+// About: Two flags read with bool() are joined with and and not.
+// Spec: 2.12, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.logic
+// expect output: can log in
+
+fn main() {
+    const user: Json = {"active": true}
+    const allowed = (user["active"].bool() ?? false) and not (user["banned"].bool() ?? false)
+    print(if allowed { "can log in" } else { "blocked" })
+}

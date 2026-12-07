@@ -1,0 +1,23 @@
+// Item: require
+// Category: misuse
+// About: A for over a range of known numbers that breaks a require is found when compiling.
+// Spec: 7.7, 1.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// Fix:
+//     for i in 1..4 {
+// expect compile error
+
+fn half(x: Int) -> Int
+    require x > 0
+{
+    x / 2
+}
+
+fn main() {
+    for i in -3..0 {
+        print(half(i))              // error: always-fails
+    }
+}

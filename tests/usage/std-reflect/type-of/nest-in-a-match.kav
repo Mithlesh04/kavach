@@ -1,0 +1,24 @@
+// Item: std.reflect.type_of
+// Category: nest
+// About: type_of's kind is matched on, to describe a value.
+// Spec: 14.32
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: a list of 3
+// expect output: an optional
+
+use std.reflect
+use std.reflect.{Kind}
+
+fn main() {
+    const prices = [2.5, 3.0, 4.5]
+    const discount: Float? = none
+    for t in [reflect.type_of(prices), reflect.type_of(discount)] {
+        match t.kind {
+            Kind.List => print(`a list of {prices.len()}`),
+            Kind.Optional => print("an optional"),
+            _ => print("something else"),
+        }
+    }
+}

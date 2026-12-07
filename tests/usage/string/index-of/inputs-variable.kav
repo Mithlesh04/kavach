@@ -1,0 +1,16 @@
+// Item: string.index_of
+// Category: inputs
+// About: index_of takes its part from a variable and gives none when it is missing.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4
+// expect output: none
+
+fn main() {
+    const sep = "="
+    const pair = "name=Asha"
+    print(pair.index_of(sep))
+    print("Asha".index_of(sep))
+}

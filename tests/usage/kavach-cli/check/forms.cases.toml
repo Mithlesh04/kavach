@@ -1,0 +1,29 @@
+schema = 1
+item = "kavach-cli.check"
+category = "forms"
+about = "{command} finds nothing wrong in correct code and ends with exit code 0."
+spec = "10.5, 13.6"
+since = "1.0.0"
+source = "ai"
+command = "{command}"
+template = '''
+fn main() {
+    const prices = [120, 80]
+    print(prices.sum(p => p))
+}
+'''
+expect_exit = 0
+columns = ["name", "command"]
+rows = [
+  ["main-file",        "kavach check src/main.kav"],
+  ["kv-alias",         "kv check"],
+  ["format-json",      "kavach check --format json"],
+  ["format-json-file", "kavach check --format json src/main.kav"],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "shop"
+version = "0.1.0"
+'''

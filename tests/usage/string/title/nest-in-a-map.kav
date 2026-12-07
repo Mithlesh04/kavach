@@ -1,0 +1,13 @@
+// Item: string.title
+// Category: nest
+// About: title is called inside map's lambda for a list of names.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: ["Ravi Kumar", "Asha Rao"]
+
+fn main() {
+    print(["ravi kumar", "ASHA RAO"].map(n => n.title()))
+}

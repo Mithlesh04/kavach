@@ -1,0 +1,19 @@
+// Item: std.math.log10
+// Category: recipes
+// About: The pH of a solution from its hydrogen ion concentration, to one place.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.round
+// expect output: 4.5
+
+use std.math
+
+fn ph(concentration: Float) -> Float {
+    math.round(-math.log10(concentration), 1)
+}
+
+fn main() {
+    print(ph(3.2e-5))
+}

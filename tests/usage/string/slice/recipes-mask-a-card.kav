@@ -1,0 +1,17 @@
+// Item: string.slice
+// Category: recipes
+// About: Show only the last four digits of a card number.
+// Spec: 2.19, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.repeat, string.len
+// expect output: ************4444
+
+fn masked(card: String) -> String {
+    "*".repeat(card.len() - 4) + card[#4:]
+}
+
+fn main() {
+    print(masked("4111222233334444"))
+}

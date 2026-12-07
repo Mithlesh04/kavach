@@ -1,0 +1,23 @@
+// Item: json.float
+// Category: places
+// About: float() is read inside the arms of a match on a Json field.
+// Spec: 2.12, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, json.text
+// expect output: 2.25
+// expect output: 0.0
+
+fn area(shape: Json) -> Float {
+    match shape["kind"].text() ?? "" {
+        "square" => (shape["side"].float() ?? 0.0) * (shape["side"].float() ?? 0.0),
+        "rect" => (shape["w"].float() ?? 0.0) * (shape["h"].float() ?? 0.0),
+        _ => 0.0,
+    }
+}
+
+fn main() {
+    print(area({"kind": "square", "side": 1.5}))
+    print(area({"kind": "dot"}))
+}

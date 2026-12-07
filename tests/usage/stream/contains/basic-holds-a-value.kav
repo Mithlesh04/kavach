@@ -1,0 +1,17 @@
+// Item: stream.contains
+// Category: basic
+// About: contains(x) is true when an item equals x.
+// Spec: 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// expect output: true
+
+fn run(s: Stream<Int>) {
+    print(s.contains(2))
+}
+
+fn main() {
+    run([1, 2, 3])
+}

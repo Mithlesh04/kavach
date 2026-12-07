@@ -1,0 +1,13 @@
+// Item: json.decimal
+// Category: nest
+// About: A Decimal read from a Json is used inside a template.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: total 19.99
+
+fn main() {
+    const doc: Json = {"total": "19.99"}
+    print(`total {doc["total"].decimal() ?? 0.0}`)
+}

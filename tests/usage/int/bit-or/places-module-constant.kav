@@ -1,0 +1,14 @@
+// Item: int.bit_or
+// Category: places
+// About: bit_or joins two flags into a module constant.
+// Spec: 2.16, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 6
+
+const read_write = 4.bit_or(2)
+
+fn main() {
+    print(read_write)
+}

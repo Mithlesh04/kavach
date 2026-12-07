@@ -1,0 +1,22 @@
+# std.regex.Regex.is_match
+
+`r.is_match(text: String) -> Bool`: whether the pattern matches anywhere in `text`. Spec [14.8](../../../../docs/spec/14-standard-library/08-regex.md).
+
+Conformance: [regex-methods](../../../conformance/14-standard-library/regex-methods.kav).
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-whole-text](basic-whole-text.kav) | basic | positive | is_match tells whether the pattern matches anywhere in the text. |
+| [forms-named-argument.cases.toml](../forms-named-argument.cases.toml) | forms | positive, 1 row | the first argument passed by position and by name: row `is-match` |
+| n/a | layout | | made by the tool from the other cases (format.md); no line break changes what the call means |
+| [inputs-parameters](inputs-parameters.kav) | inputs | positive | is_match takes a Regex and the text from parameters. |
+| n/a | types | | takes `String`s and gives one fixed type (14.8); it has no type parameter |
+| [nest-in-a-filter](nest-in-a-filter.kav) | nest | positive | is_match is the test inside a filter. |
+| [chain-after-trim](chain-after-trim.kav) | chain | positive | is_match checks what trim gives. |
+| [places-in-a-for-loop.cases.toml](../places-in-a-for-loop.cases.toml) | places | positive, 1 row | called on each line inside a `for` loop: row `is-match` |
+| [mix-in-a-record.cases.toml](../mix-in-a-record.cases.toml) | mix | positive, 1 row | a record's field holds the result, and prints inside the record: row `is-match` |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
+| [misuse-number-text](misuse-number-text.kav) | misuse | negative | is_match takes text, not a number. |
+| n/a | fails | | can't fail: a `Regex` from `regex.new` matches any text in linear time (14.8); an advanced pattern that gives up is under `std.regex.advanced` |
+| [recipes-serious-log-lines](recipes-serious-log-lines.kav) | recipes | positive | Keep the log lines that are warnings or errors. |
+| n/a | stages | | 14.8 doesn't say a literal pattern is checked while compiling, so a bad literal pattern and one from outside both fail as a `RegexError` value (open question) |

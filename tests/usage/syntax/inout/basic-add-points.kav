@@ -1,0 +1,18 @@
+// Item: inout
+// Category: basic
+// About: A function with an inout parameter adds points to the caller's variable.
+// Spec: 3.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 15
+
+fn add_points(inout score: Int, points: Int) {
+    score += points
+}
+
+fn main() {
+    let score = 10
+    add_points(score, 5)
+    print(score)
+}

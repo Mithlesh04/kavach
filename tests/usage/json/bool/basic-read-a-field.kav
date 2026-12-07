@@ -1,0 +1,13 @@
+// Item: json.bool
+// Category: basic
+// About: bool() gives the value of a Json Boolean.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    const doc: Json = {"paid": true}
+    print(doc["paid"].bool() ?? false)
+}

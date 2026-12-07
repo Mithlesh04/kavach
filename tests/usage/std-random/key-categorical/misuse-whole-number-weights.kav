@@ -1,0 +1,16 @@
+// Item: std.random.Key.categorical
+// Category: misuse
+// About: categorical's weights are a Floating type, so whole numbers are written with a fraction.
+// Spec: 14.15, 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(random.key(1).categorical([1.0, 2.0, 3.0]))
+// expect compile error
+
+use std.random
+
+fn main() {
+    print(random.key(1).categorical([1, 2, 3]))     // error: type-mismatch
+}

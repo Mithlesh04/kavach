@@ -1,0 +1,20 @@
+// Item: float.max
+// Category: places
+// About: max is used in one arm of a match.
+// Spec: 14.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect output: 10.0 4.5
+
+fn score(kind: String, raw: Float) -> Float {
+    match kind {
+        "bonus" => raw.max(10.0),
+        _ => raw,
+    }
+}
+
+fn main() {
+    print(score("bonus", 4.5), score("plain", 4.5))
+}

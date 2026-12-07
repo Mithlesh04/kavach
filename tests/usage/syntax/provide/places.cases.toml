@@ -1,0 +1,30 @@
+schema = 1
+item = "provide"
+category = "places"
+about = "A provide block in this place gives its value to the function called inside: {place}."
+spec = "3.12, 2.21"
+since = "1.0.0"
+source = "ai"
+uses = "distinct, if, for, match, lambda, record"
+template = """
+type Tag = distinct String
+
+fn tagged(text: String) -> String {
+    const tag = Tag.current() ?? Tag("none")
+    `{{tag.value}}:{{text}}`
+}
+{top}
+fn main() {
+    {body}
+}
+"""
+expect_output = ["{out}"]
+columns = ["place", "top", "body", "out"]
+rows = [
+  ["if-branch", "", "const open = true\n    if open {\n        provide Tag = Tag(\"sale\") {\n            print(tagged(\"tea\"))\n        }\n    }", "sale:tea"],
+  ["for-loop", "", "for name in [\"new\"] {\n        provide Tag = Tag(name) {\n            print(tagged(\"tea\"))\n        }\n    }", "new:tea"],
+  ["match-arm", "", "const kind = 1\n    match kind {\n        1 => provide Tag = Tag(\"one\") {\n            print(tagged(\"tea\"))\n        },\n        _ => print(\"other\"),\n    }", "one:tea"],
+  ["helper-function", "\nfn wrapped(text: String) -> String {\n    provide Tag = Tag(\"gift\") {\n        tagged(text)\n    }\n}\n", "print(wrapped(\"tea\"))", "gift:tea"],
+  ["lambda-called-inside", "", "const show = (text: String) => tagged(text)\n    provide Tag = Tag(\"lamp\") {\n        print(show(\"tea\"))\n    }", "lamp:tea"],
+  ["method-called-inside", "\ntype Shelf {\n    item: String\n\n    fn label(self) -> String {\n        tagged(self.item)\n    }\n}\n", "provide Tag = Tag(\"top\") {\n        print(Shelf(item: \"tea\").label())\n    }", "top:tea"],
+]

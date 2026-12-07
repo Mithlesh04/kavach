@@ -1,0 +1,19 @@
+// Item: std.time.zone
+// Category: inputs
+// About: Zone names may come from a list, and fixed offsets are names too.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: UTC 0
+// expect output: +05:30 19800
+// expect output: -08:00 -28800
+
+use std.time
+
+fn main() ! Error {
+    for name in ["UTC", "+05:30", "-08:00"] {
+        const z = try time.zone(name)
+        print(`{name} {z.offset_seconds(0)}`)
+    }
+}

@@ -1,0 +1,24 @@
+// Item: std.http.serve
+// Category: inputs
+// About: http.serve takes its handler as a function that another function made and returned.
+// Spec: 14.11, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.text, std.http.get, std.net.listen
+// Needs: net
+// expect output: closed for the day
+
+use std.http
+use std.net
+
+fn notice(word: String) -> fn(Request) -> Response {
+    r => http.text(200, word)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, notice("closed for the day"))
+    const page = try http.get(`http://{listener.address()}/`)
+    print(page.body.text() ?? "")
+}

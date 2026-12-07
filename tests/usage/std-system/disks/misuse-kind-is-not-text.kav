@@ -1,0 +1,17 @@
+// Item: std.system.disks
+// Category: misuse
+// About: A disk's kind is a DiskKind, not text, so it can't be compared with "ssd".
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const fast = system.disks().filter(d => d.kind == DiskKind.Ssd)
+// expect compile error
+
+use std.system
+
+fn main() uses System {
+    const fast = system.disks().filter(d => d.kind == "ssd")         // error: type-mismatch
+    print(fast.len())
+}

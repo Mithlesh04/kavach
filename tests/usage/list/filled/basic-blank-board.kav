@@ -1,0 +1,13 @@
+// Item: list.filled
+// Category: basic
+// About: List<T, len: n>.filled(v) makes a list of exactly n items, each v.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [0, 0, 0, 0]
+
+fn main() {
+    const scores = List<Int, len: 4>.filled(0)
+    print(scores)
+}

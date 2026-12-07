@@ -1,0 +1,18 @@
+// Item: char.is_whitespace
+// Category: inputs
+// About: is_whitespace takes a Char given to a function.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: gap
+// expect output: a
+
+fn show(c: Char) -> String {
+    if c.is_whitespace() { "gap" } else { String(c) }
+}
+
+fn main() {
+    print(show('\t'))
+    print(show('a'))
+}

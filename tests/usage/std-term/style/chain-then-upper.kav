@@ -1,0 +1,15 @@
+// Item: std.term.style
+// Category: chain
+// About: upper on the result of term.style changes the plain text when output is not a terminal.
+// Spec: 14.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper
+// expect output: OFFLINE
+
+use std.term
+
+fn main() {
+    print(term.style("offline", fg: Color.Gray).upper())
+}

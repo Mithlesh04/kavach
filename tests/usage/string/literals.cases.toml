@@ -1,0 +1,30 @@
+schema = 1
+item = "string"
+category = "literals"
+about = "Text written {says} has the characters its len counts."
+spec = "1.7, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "string.len"
+template = '''
+fn main() {
+    print({code}.len())
+}
+'''
+expect_output = ["{len}"]
+columns = ["case", "code", "says", "len"]
+rows = [
+  ["quoted",             '"chai"',        "in quotes",                                  "4"],
+  ["quoted-backslash",   '"C:\temp"',     "in quotes with a backslash, which is kept",  "7"],
+  ["quoted-pattern",     '"\d+"',         "in quotes as a pattern, read as written",    "3"],
+  ["quoted-apostrophe",  "\"it's\"",      "in quotes with an apostrophe",               "4"],
+  ["quoted-unicode",     '"नमस्ते"',       "in quotes in Devanagari",                    "6"],
+  ["template",           '`chai`',        "in backticks with nothing to fill in",       "4"],
+  ["template-tab",       '`a\tb`',        "in backticks with a tab escape",             "3"],
+  ["template-newline",   '`a\nb`',        "in backticks with a line break escape",      "3"],
+  ["template-crlf",      '`a\r\n`',       "in backticks with a carriage return and a line break", "3"],
+  ["template-backslash", '`C:\\temp`',   "in backticks with an escaped backslash",     "7"],
+  ["template-tab-in-path", '`C:\temp`', "as a path in backticks, so its \\t is a tab", "6"],
+  ["template-backtick",  '`\`x\``',       "in backticks with escaped backticks",        "3"],
+  ["template-quotes",    '`say "hi"`',    "in backticks with double quotes inside",     "8"],
+]

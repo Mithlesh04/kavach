@@ -1,0 +1,15 @@
+// Item: std.math.exp
+// Category: basic
+// About: e to the power 1 is near math.e.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(math.exp(1.0).near(math.e))
+}

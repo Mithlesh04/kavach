@@ -1,0 +1,20 @@
+// Item: float.is_finite
+// Category: nest
+// About: not is_finite is the test of an if that skips a bad reading.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: bad reading
+
+fn report(reading: Float) {
+    if not reading.is_finite() {
+        print("bad reading")
+    } else {
+        print(reading)
+    }
+}
+
+fn main() {
+    report(-infinity)
+}

@@ -1,0 +1,29 @@
+// Item: habits.java
+// Category: misuse
+// About: A Java habit: a method adds to the list it was given; in Kavach a parameter is the caller's value as a copy, so the change is refused unless the parameter is `inout`.
+// Spec: 6.1, 3.9, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, inout, list.push, let
+// Fix:
+//     fn add_item(inout cart: [String], item: String) {
+//         cart.push(item)
+//     }
+//
+//     fn main() {
+//         let cart = ["pen"]
+//         add_item(cart, "ink")
+//         print(cart)
+//     }
+// expect compile error
+
+fn add_item(cart: [String], item: String) {
+    cart.push(item)      // error: cannot-change
+}
+
+fn main() {
+    let cart = ["pen"]
+    add_item(cart, "ink")
+    print(cart)
+}

@@ -1,0 +1,14 @@
+// Item: set.map
+// Category: nest
+// About: map on each set is used inside a list's map, keeping each set's own results once.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [Set.of(1, 0), Set.of(0)]
+
+fn main() {
+    const groups = [Set.of(1, 2, 3), Set.of(4, 6)]
+    print(groups.map(g => g.map(n => n % 2)))
+}

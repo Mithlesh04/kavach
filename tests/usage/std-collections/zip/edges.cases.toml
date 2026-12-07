@@ -1,0 +1,24 @@
+schema = 1
+item = "std.collections.zip"
+category = "edges"
+about = "zip of {a} and {b} is {result}: {name}."
+spec = "14.9"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.collections
+
+fn main() {
+    const a: [Int] = {a}
+    const b: [String] = {b}
+    print(collections.zip(a, b))
+}
+"""
+expect_output = ["{result}"]
+columns = ["name", "a", "b", "result"]
+rows = [
+  ["the-second-list-shorter", "[1, 2, 3]", "[\"x\"]", "[(1, \"x\")]"],
+  ["the-first-list-shorter", "[1]", "[\"x\", \"y\"]", "[(1, \"x\")]"],
+  ["one-pair", "[7]", "[\"seven\"]", "[(7, \"seven\")]"],
+  ["both-empty", "[]", "[]", "[]"],
+]

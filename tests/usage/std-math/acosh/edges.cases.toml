@@ -1,0 +1,29 @@
+schema = 1
+item = "std.math.acosh"
+category = "edges"
+about = "acosh of the {type} {value}: {show} is {shown}."
+spec = "14.5, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn undo(value: {type}) {
+    const result = math.acosh(value)
+    print({show})
+}
+
+fn main() {
+    undo({value})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "show", "shown"]
+rows = [
+  ["one",               "Float",    "1.0",       "result.near(0.0)",    "true"],
+  ["zero",              "Float",    "0.0",       "result.is_nan()",     "true"],
+  ["minus-two",         "Float",    "-2.0",      "result.is_nan()",     "true"],
+  ["huge",              "Float",    "1e300",     "result.is_finite()",  "true"],
+  ["Float32-one",       "Float32",  "1.0",       "result.near(0.0)",    "true"],
+  ["Float32-below-one", "Float32",  "0.5",       "result.is_nan()",     "true"],
+]

@@ -1,0 +1,42 @@
+// Item: argument-order
+// Category: mix
+// About: A try in an argument that fails leaves the function at once, so the arguments and calls after it are never worked out.
+// Spec: 3.10, 5.2, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, fail, catch, union
+// expect output: 1
+// expect output: 2
+// expect output: 3
+// expect output: 6
+// expect output: 1
+// expect output: -2
+// expect output: 0
+
+type Stop = Negative | Zero
+
+fn say(n: Int) -> Int {
+    print(n)
+    n
+}
+
+fn check(n: Int) -> Int ! Stop {
+    if n < 0 {
+        fail Stop.Negative
+    }
+    n
+}
+
+fn add(a: Int, b: Int) -> Int {
+    a + b
+}
+
+fn run(n: Int) -> Int ! Stop {
+    add(say(1), try check(say(n))) + say(3)
+}
+
+fn main() {
+    print(run(2) catch 0)
+    print(run(-2) catch 0)
+}

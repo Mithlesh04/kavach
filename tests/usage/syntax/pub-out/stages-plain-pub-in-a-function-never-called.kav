@@ -1,0 +1,40 @@
+// Item: pub(out)
+// Category: stages
+// About: A dependency's plain pub function, named in a function the program never calls, is refused by check: only pub(out) names cross packages.
+// Spec: 10.1, 10.12, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, package, pub
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [dependencies]
+//     money = { path = "money" }
+// File: money/kavach.toml
+//     [package]
+//     name = "money"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: money/src/lib.kav
+//     pub fn round_cents(cents: Int) -> Int {
+//         (cents + 5) / 10 * 10
+//     }
+//
+//     pub(out) fn tax(cents: Int) -> Int {
+//         round_cents(cents / 10)
+//     }
+// expect compile error
+
+use money
+
+fn rounded(cents: Int) -> Int {
+    money.round_cents(cents)    // error: private
+}
+
+fn main() {
+    print(money.tax(500))
+}

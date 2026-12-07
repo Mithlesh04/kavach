@@ -1,0 +1,17 @@
+// Item: std.base64.decode
+// Category: misuse
+// About: decode can fail, so its error is handled with try, catch or match.
+// Spec: 14.20, 5.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const data = try base64.decode("aGk=")
+// expect compile error
+
+use std.base64
+
+fn main() ! Error {
+    const data = base64.decode("aGk=")     // error: can-fail
+    print(data)
+}

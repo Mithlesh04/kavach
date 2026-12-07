@@ -1,0 +1,32 @@
+schema = 1
+item = "channel"
+category = "limits"
+about = "A channel of capacity {cap} holds exactly {cap} values: try_put refuses one more."
+spec = "9.4"
+since = "1.0.0"
+source = "ai"
+uses = "sender.try_put, sender.close, for"
+template = """
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: {cap})
+    let accepted = 0
+    for i in 0..={cap} {
+        if send.try_put(i) {
+            accepted += 1
+        }
+    }
+    send.close()
+    let taken = 0
+    for _ in receive {
+        taken += 1
+    }
+    print(`{{accepted}} {{taken}}`)
+}
+"""
+expect_output = ["{cap} {cap}"]
+columns = ["cap"]
+rows = [
+  ["1"],
+  ["2"],
+  ["1000"],
+]

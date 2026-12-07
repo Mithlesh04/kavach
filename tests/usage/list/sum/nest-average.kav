@@ -1,0 +1,13 @@
+// Item: list.sum
+// Category: nest
+// About: sum inside a division gives an average as a Float.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2.5
+
+fn main() {
+    const ratings = [2.0, 3.0, 2.5]
+    print(ratings.sum(r => r) / Float(ratings.len()))
+}

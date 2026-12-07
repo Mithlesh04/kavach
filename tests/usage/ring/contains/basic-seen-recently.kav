@@ -1,0 +1,13 @@
+// Item: ring.contains
+// Category: basic
+// About: contains says whether the ring still holds a value; a dropped value is gone.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true false
+
+fn main() {
+    const seen = Ring<String, max: 2>(["u1", "u2", "u3"])
+    print(`{seen.contains("u3")} {seen.contains("u1")}`)
+}

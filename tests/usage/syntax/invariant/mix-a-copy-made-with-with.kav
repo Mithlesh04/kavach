@@ -1,0 +1,28 @@
+// Item: invariant
+// Category: mix
+// About: A copy made with `with` is a new value, so its invariant is checked too.
+// Spec: 7.3, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: with
+// expect output: 4
+// expect panic: contract failed: invariant balance >= 0
+
+type Account {
+    owner: String
+    balance: Int
+
+    invariant balance >= 0
+}
+
+fn main() {
+    const account = Account(owner: "Asha", balance: 10)
+    let cost = 6
+    print((account with { balance: account.balance - cost }).balance)
+    for _ in 0..2 {
+        cost += 6
+    }
+    const overdrawn = account with { balance: account.balance - cost }
+    print(overdrawn.balance)
+}

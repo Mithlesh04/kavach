@@ -1,0 +1,24 @@
+// Item: kavach-cli.fix
+// Category: edges
+// About: A while loop that never ends has no one right fix, so kavach fix leaves it and its warning.
+// Spec: 4.7, 12.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, never-runs
+// Stages: check, fix
+// Fix:
+//     fn main() {
+//         let count = 0
+//         while count < 3 {
+//             print(count)
+//         }
+//     }
+// expect warning
+
+fn main() {
+    let count = 0
+    while count < 3 {                  // warning: check
+        print(count)
+    }
+}

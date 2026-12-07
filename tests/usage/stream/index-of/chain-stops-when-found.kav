@@ -1,0 +1,22 @@
+// Item: stream.index_of
+// Category: chain
+// About: index_of stops reading once it finds the value.
+// Spec: 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: stream.map
+// Known-bug: not built (spec 2.22)
+// expect output: read 1
+// expect output: read 2
+// expect output: 1
+
+fn seen(x: Int) -> Int {
+    print(`read {x}`)
+    x
+}
+
+fn main() {
+    const s: Stream<Int> = [1, 2, 3]
+    print(s.map(seen).index_of(2))
+}

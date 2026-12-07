@@ -1,0 +1,19 @@
+// Item: std.log.traceparent
+// Category: edges
+// About: Outside a span there is no header: before the first span and after the last.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: none
+// expect output: none
+
+use std.log
+
+fn main() {
+    print(log.traceparent())
+    log.span("request") {
+        const _header = log.traceparent()
+    }
+    print(log.traceparent())
+}

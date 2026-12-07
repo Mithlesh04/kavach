@@ -1,0 +1,24 @@
+// Item: std.fs.copy_all
+// Category: basic
+// About: fs.copy_all copies a folder with its files and folders to a new place, making the folders on the way.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.create_dir, std.fs.write_text, std.fs.list, std.fs.read_text
+// Needs: files
+// expect output: ["css", "index.html"]
+// expect output: font-size: 14px
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-copy-all-basic"
+    try fs.create_dir(`{dir}/site/css`)
+    try fs.write_text(`{dir}/site/index.html`, "<h1>Hi</h1>")
+    try fs.write_text(`{dir}/site/css/main.css`, "font-size: 14px")
+    try fs.copy_all(`{dir}/site`, `{dir}/backup/2026/site`)
+    print(try fs.list(`{dir}/backup/2026/site`))
+    print(try fs.read_text(`{dir}/backup/2026/site/css/main.css`))
+    try fs.remove_all(dir)
+}

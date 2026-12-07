@@ -1,0 +1,31 @@
+// Item: std.system.ports
+// Category: recipes
+// About: A dev server says which program already listens on its port before it starts.
+// Spec: 14.25, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.find
+// Needs: machine
+// expect output: 8080 is held by nginx
+// expect output: 3000 is free
+
+use std.system
+
+fn holder(ports: [PortUse], port: Int) -> String {
+    const held = ports.find(p => p.port == port and p.state == "listen")
+    if let p = held {
+        return `{port} is held by {p.program}`
+    }
+    `{port} is free`
+}
+
+fn main() uses System.critical.read, Console {
+    const ports = [
+        PortUse(protocol: "tcp", address: "0.0.0.0", port: 8080, state: "listen", pid: 77, program: "nginx"),
+        PortUse(protocol: "udp", address: "0.0.0.0", port: 3000, state: "", pid: 78, program: "dns"),
+    ]
+    print(holder(ports, 8080))
+    print(holder(ports, 3000))
+    const _here = holder(system.ports(), 8080)
+}

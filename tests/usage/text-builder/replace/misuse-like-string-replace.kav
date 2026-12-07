@@ -1,0 +1,16 @@
+// Item: text-builder.replace
+// Category: misuse
+// About: A builder's replace takes a range of positions, not the text to find as String's replace does.
+// Spec: 2.18, 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     b.replace(0, 3, "chai")
+// expect compile error
+
+fn main() {
+    let b = TextBuilder("tea time")
+    b.replace("tea", "chai")        // error: arguments
+    print(b.to_string())
+}

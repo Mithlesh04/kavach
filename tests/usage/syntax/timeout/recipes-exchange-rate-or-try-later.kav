@@ -1,0 +1,31 @@
+// Item: timeout
+// Category: recipes
+// About: Exchange rates are looked up with a time limit, and a lookup that is too slow is reported instead of holding up the rest.
+// Spec: 9.6, 9.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, catch, if, duration, std.time.sleep_ms
+// Needs: clock
+// expect output: usd: 83
+// expect output: eur: no rate in time, try later
+
+use std.time
+
+fn lookup_rate(currency: String) -> Int {
+    if currency == "eur" {
+        time.sleep_ms(2_000)
+    }
+    83
+}
+
+fn main() {
+    for currency in ["usd", "eur"] {
+        const rate = lookup_rate(currency).timeout(100.ms) catch _ => 0
+        if rate == 0 {
+            print(`{currency}: no rate in time, try later`)
+        } else {
+            print(`{currency}: {rate}`)
+        }
+    }
+}

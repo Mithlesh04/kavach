@@ -1,0 +1,28 @@
+schema = 1
+item = "std.math.sin"
+category = "edges"
+about = "sin of the {type} {angle}: {show} is {shown}."
+spec = "14.5, 14.2, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn wave(angle: {type}) {
+    const height = math.sin(angle)
+    print({show})
+}
+
+fn main() {
+    wave({angle})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "angle", "show", "shown"]
+rows = [
+  ["zero",           "Float",    "0.0",                "height.near(0.0)",            "true"],
+  ["quarter-turn",   "Float",    "math.pi / 2.0",      "height",                      "1.0"],
+  ["minus-quarter",  "Float",    "-math.pi / 2.0",     "height.near(-1.0)",           "true"],
+  ["half-turn",      "Float",    "math.pi",            "height.near(0.0)",            "true"],
+  ["Float32",        "Float32",  "Float32(math.pi) / 6.0", "height.near(0.5)",        "true"],
+]

@@ -1,0 +1,25 @@
+// Item: std.process.peak_bytes
+// Category: recipes
+// About: A tool builds its rows, then checks its memory peak against a limit and warns only when it went past.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.push
+// expect output: 1000 rows
+// expect output: memory within the limit
+
+use std.process
+
+fn check_memory(limit_bytes: Int) -> String {
+    if process.peak_bytes() > limit_bytes { "over the memory limit" } else { "memory within the limit" }
+}
+
+fn main() {
+    let rows: [String] = []
+    for i in 0..1_000 {
+        rows.push(`row {i}`)
+    }
+    print(`{rows.len()} rows`)
+    print(check_memory(16_000_000_000))
+}

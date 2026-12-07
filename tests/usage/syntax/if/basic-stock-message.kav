@@ -1,0 +1,17 @@
+// Item: if
+// Category: basic
+// About: if runs one block or the other, by a Bool condition.
+// Spec: 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Low stock
+
+fn main() {
+    const stock = 2
+    if stock < 5 {
+        print("Low stock")
+    } else {
+        print("In stock")
+    }
+}

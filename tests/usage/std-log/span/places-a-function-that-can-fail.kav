@@ -1,0 +1,37 @@
+// Item: std.log.span
+// Category: places
+// About: A span may be the body of a function that can fail, with try inside its block.
+// Spec: 14.12, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: receipt 7
+// expect output: Declined(code: "insufficient_funds")
+
+use std.log
+
+type PayError = Declined(code: String)
+
+fn pay(amount: Int) -> Int ! PayError {
+    if amount > 100 {
+        fail PayError.Declined(code: "insufficient_funds")
+    }
+    7
+}
+
+fn checkout(amount: Int) -> String ! PayError {
+    log.span("checkout") {
+        const id = try pay(amount)
+        `receipt {id}`
+    }
+}
+
+fn main() {
+    for amount in [40, 500] {
+        const receipt = checkout(amount) catch e => {
+            print(e)
+            continue
+        }
+        print(receipt)
+    }
+}

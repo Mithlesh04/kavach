@@ -1,0 +1,17 @@
+// Item: stream.slice
+// Category: stages
+// About: A step of 0 written in the code is a compile error; worked out while running, it is a panic (fails-computed-step-of-zero).
+// Spec: 2.22, 2.19, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// expect compile error
+
+fn every(s: Stream<Int>) {
+    print(s[::0].to_list())               // error: always-fails
+}
+
+fn main() {
+    every([1, 2, 3])
+}

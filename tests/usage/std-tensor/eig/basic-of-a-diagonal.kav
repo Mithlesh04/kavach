@@ -1,0 +1,14 @@
+// Item: std.tensor.Tensor.eig
+// Category: basic
+// About: eig of a diagonal matrix gives its diagonal, smallest first.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [1.0, 2.0]
+
+use std.tensor
+
+fn main() {
+    print(tensor.of_rows([[2.0, 0.0], [0.0, 1.0]]).eig().values.items)
+}

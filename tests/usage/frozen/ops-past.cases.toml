@@ -1,0 +1,25 @@
+schema = 1
+item = "frozen"
+category = "ops"
+about = "A frozen value can't be changed with {name}: call unfreeze() for a copy that can."
+spec = "2.20, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    let list = [1, 2].freeze()
+    let stock = {"pen": 2}.freeze()
+    {code}      // error: type-mismatch
+    print(list, stock)
+}
+'''
+expect_compile_error = true
+columns = ["name", "code"]
+rows = [
+  ["pop",                   "const _ = list.pop()"],
+  ["swap",                  "list.swap(0, 1)"],
+  ["op-assign-on-an-item",  "list[0] += 1"],
+  ["a-dict-remove",         "stock.remove(\"pen\")"],
+  ["a-dict-new-key",        "stock[\"ink\"] = 1"],
+  ["a-dict-op-assign",      "stock[\"pen\"] += 1"],
+]

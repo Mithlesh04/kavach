@@ -1,0 +1,17 @@
+// Item: std.compress.level_fits
+// Category: inputs
+// About: The level may be a variable or none, which always fits.
+// Spec: 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: false
+// expect output: true
+
+use std.compress
+
+fn main() {
+    const asked = 15
+    print(compress.level_fits(Format.Brotli, asked))
+    print(compress.level_fits(Format.Lz4, none))
+}

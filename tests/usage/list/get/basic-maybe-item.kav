@@ -1,0 +1,15 @@
+// Item: list.get
+// Category: basic
+// About: get gives the item at a position as an optional, so a missing one is none instead of a panic.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Ravi
+// expect output: none
+
+fn main() {
+    const names = ["Asha", "Ravi"]
+    print(names.get(1) ?? "nobody")
+    print(names.get(2))
+}

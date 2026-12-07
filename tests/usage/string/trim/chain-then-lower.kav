@@ -1,0 +1,13 @@
+// Item: string.trim
+// Category: chain
+// About: lower after trim cleans and folds text in one chain.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lower
+// expect output: [masala chai]
+
+fn main() {
+    print("[" + "  Masala Chai  ".trim().lower() + "]")
+}

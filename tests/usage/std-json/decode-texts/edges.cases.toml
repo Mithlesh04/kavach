@@ -1,0 +1,28 @@
+schema = 1
+item = "std.json.decode_texts"
+category = "edges"
+about = "decode_texts with {name} gives {shown}."
+spec = "2.12, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.json
+
+type Reading {
+    sensor: String
+    value: Float = 0.0
+}
+
+fn main() ! JsonError {
+    print(try json.decode_texts<Reading>({names}, {texts}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "names", "texts", "shown"]
+rows = [
+  ['an-empty-text',          '["sensor"]',            '[""]',               'Reading(sensor: "", value: 0.0)'],
+  ['names-in-another-order', '["value", "sensor"]',   '["7", "b2"]',        'Reading(sensor: "b2", value: 7.0)'],
+  ['nan',                    '["sensor", "value"]',   '["c", "NaN"]',       'Reading(sensor: "c", value: NaN)'],
+  ['a-negative-zero',        '["sensor", "value"]',   '["d", "-0.0"]',      'Reading(sensor: "d", value: -0.0)'],
+  ['unicode-text',           '["sensor"]',            '["तापमान"]',          'Reading(sensor: "तापमान", value: 0.0)'],
+]

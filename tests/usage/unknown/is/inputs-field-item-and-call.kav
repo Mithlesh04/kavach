@@ -1,0 +1,26 @@
+// Item: unknown.is
+// Category: inputs
+// About: is checks an Unknown read from a record field, a list item and a call's result.
+// Spec: 2.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+// expect output: false
+// expect output: true
+
+type Event {
+    payload: Unknown
+}
+
+fn load() -> Unknown {
+    "saved"
+}
+
+fn main() {
+    const event = Event(payload: 7)
+    const items: [Unknown] = [2.5, "x"]
+    print(event.payload is Int)
+    print(items[0] is Int)
+    print(load() is String)
+}

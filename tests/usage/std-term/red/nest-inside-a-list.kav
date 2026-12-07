@@ -1,0 +1,15 @@
+// Item: std.term.red
+// Category: nest
+// About: A red item inside a list literal joins with the others as plain text.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.join
+// expect output: 3 failed, 12 passed
+
+use std.term
+
+fn main() {
+    print([term.red("3 failed"), "12 passed"].join(", "))
+}

@@ -1,0 +1,17 @@
+// Item: std.compress.encode_bytes
+// Category: misuse
+// About: encode_bytes takes every argument, the level too; encode is the one with a default level.
+// Spec: 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const packed = compress.encode("abc".bytes(), Format.Gzip)
+// expect compile error
+
+use std.compress
+
+fn main() {
+    const packed = compress.encode_bytes("abc".bytes(), 0)     // error: arguments
+    print(packed.len())
+}

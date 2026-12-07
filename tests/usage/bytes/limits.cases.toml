@@ -1,0 +1,21 @@
+schema = 1
+item = "bytes"
+category = "limits"
+about = "{says}"
+spec = "2.13"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["empty",         "Bytes([]).len()",      "0",           "Bytes may hold no bytes at all."],
+  ["empty-printed", "Bytes([])",            "Bytes()",     "Empty Bytes print with nothing inside."],
+  ["smallest-byte", "Bytes([0])[0]",        "0",           "0 is the smallest byte."],
+  ["largest-byte",  "Bytes([255])[0]",      "255",         "255 is the largest byte."],
+  ["both-ends",     "Bytes([0, 255])",      "Bytes(00ff)", "Each byte prints as two hexadecimal digits."],
+]

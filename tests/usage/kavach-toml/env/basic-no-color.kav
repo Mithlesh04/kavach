@@ -1,0 +1,20 @@
+// Item: env.NO_COLOR
+// Category: basic
+// About: With NO_COLOR set, log lines carry no colors, so the level is written as plain text.
+// Spec: 14.12, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log
+// Env: NO_COLOR=1
+// expect output: WARN TillShort(amount: 40)
+
+use std.log
+
+type TillShort: LogEvent {
+    amount: Int
+}
+
+fn main() {
+    log.warn(TillShort(amount: 40))
+}

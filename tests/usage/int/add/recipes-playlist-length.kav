@@ -1,0 +1,22 @@
+// Item: int.add
+// Category: recipes
+// About: Add up a playlist's track lengths in seconds and show minutes and seconds.
+// Spec: 2.16, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 11:05
+
+fn length(tracks: [Int]) -> String {
+    let seconds = 0
+    for track in tracks {
+        seconds = seconds.add(track)
+    }
+    const rest = seconds % 60
+    `{seconds / 60}:{String(rest).pad_left(2, '0')}`
+}
+
+fn main() {
+    print(length([215, 187, 263]))
+}

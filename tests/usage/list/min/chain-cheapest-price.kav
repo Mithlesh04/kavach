@@ -1,0 +1,19 @@
+// Item: list.min
+// Category: chain
+// About: min runs on the prices map picks out of records.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.map
+// expect output: 20
+
+type Item {
+    name: String
+    price: Int
+}
+
+fn main() {
+    const items = [Item(name: "rusk", price: 35), Item(name: "tea", price: 20)]
+    print(items.map(i => i.price).min() ?? 0)
+}

@@ -1,0 +1,15 @@
+// Item: json.index
+// Category: misuse
+// About: A Json is read with brackets; a field with a dot, as in JavaScript, is refused.
+// Spec: 2.12, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(doc["name"])
+// expect compile error
+
+fn main() {
+    const doc: Json = {"name": "Asha"}
+    print(doc.name)                      // error: no-field
+}

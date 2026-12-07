@@ -1,0 +1,19 @@
+// Item: std.system.arch
+// Category: basic
+// About: system.arch() gives the processor's architecture as text, from a public function with no uses clause.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: machine
+// expect output: true
+
+use std.system
+
+pub fn built_for() -> String {
+    system.arch()
+}
+
+fn main() {
+    print(built_for() != "")
+}

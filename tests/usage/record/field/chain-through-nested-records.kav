@@ -1,0 +1,23 @@
+// Item: record.field
+// Category: chain
+// About: A field of a field is read in one chain, and a method is called on the end.
+// Spec: 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper
+// expect output: PUNE
+
+type Address {
+    city: String
+}
+
+type Customer {
+    name: String
+    address: Address
+}
+
+fn main() {
+    const asha = Customer(name: "Asha", address: Address(city: "Pune"))
+    print(asha.address.city.upper())
+}

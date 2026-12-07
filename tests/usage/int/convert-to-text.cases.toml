@@ -1,0 +1,19 @@
+schema = 1
+item = "int"
+category = "convert"
+about = "String of {type}'s smallest and largest values is the text print shows."
+spec = "2.1, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn label(value: {type}) -> String {
+    "#" + String(value)
+}
+
+fn main() {
+    print(label({min}), label({max}))
+}
+'''
+expect_output = ["#{min} #{max}"]
+rows_from = "values"
+where = { family = "int" }

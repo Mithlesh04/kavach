@@ -1,0 +1,14 @@
+// Item: json.bool
+// Category: chain
+// About: The flags of a Json array are counted with bool().
+// Spec: 2.12, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.list, list.count
+// expect output: 2
+
+fn main() {
+    const doc: Json = {"flags": [true, false, true, "true"]}
+    print((doc["flags"].list() ?? []).count(f => f.bool() ?? false))
+}

@@ -1,0 +1,18 @@
+// Item: std.math.gamma
+// Category: misuse
+// About: gamma takes a Float or a Float32; for the factorial of an Int there is math.factorial.
+// Spec: 14.5, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.factorial
+// Fix:
+//     print(math.factorial(n))
+// expect compile error
+
+use std.math
+
+fn main() {
+    const n: Int = 5
+    print(math.gamma(n))       // error: type-mismatch
+}

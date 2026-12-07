@@ -1,0 +1,13 @@
+// Item: string.replace
+// Category: chain
+// About: upper works on what replace gives.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper
+// expect output: A_B__C
+
+fn main() {
+    print("a b  c".replace(" ", "_").upper())
+}

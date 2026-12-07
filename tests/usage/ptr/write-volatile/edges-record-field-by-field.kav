@@ -1,0 +1,31 @@
+// Item: ptr.write_volatile
+// Category: edges
+// About: write_volatile of a record writes it field by field, so each field reads back as it was given.
+// Spec: 6.5, 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, record
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "device"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 3 4
+
+type Point {
+    x: Int32
+    y: Int32
+}
+
+fn main() {
+    unsafe {
+        const cursor: Ptr<Point> = alloc(1)
+        cursor.write_volatile(Point(x: 3, y: 4))
+        const shown = cursor.read(0)
+        print(shown.x, shown.y)
+        free(cursor)
+    }
+}

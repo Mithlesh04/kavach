@@ -1,0 +1,13 @@
+// Item: bigint.clamp
+// Category: basic
+// About: clamp keeps a huge total within 0 and the largest UInt64.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 18446744073709551615
+
+fn main() {
+    const total: BigInt = 2 ** 100
+    print(total.clamp(0, 18446744073709551615))
+}

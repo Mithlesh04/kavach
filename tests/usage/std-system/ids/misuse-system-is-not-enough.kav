@@ -1,0 +1,22 @@
+// Item: std.system.ids
+// Category: misuse
+// About: uses System doesn't cover the machine's serial numbers: System.critical.read is written by name.
+// Spec: 14.25, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn macs() -> [String] uses System.critical.read {
+//         system.ids().macs
+//     }
+// expect compile error
+
+use std.system
+
+pub fn macs() -> [String] uses System {
+    system.ids().macs         // error: capability
+}
+
+fn main() {
+    print(macs().len() >= 0)
+}

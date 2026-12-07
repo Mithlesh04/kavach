@@ -1,0 +1,32 @@
+schema = 1
+item = "std.http.post_json"
+category = "inputs"
+about = "http.post_json takes its Json body as {how}."
+spec = "14.11, 2.12"
+since = "1.0.0"
+source = "ai"
+uses = "std.http.serve, std.http.read_json, std.http.json_response, std.http.text, std.json.of, std.json.parse, std.net.listen"
+needs = "net"
+template = """
+use std.http
+use std.json
+use std.net
+
+fn add(r: Request) -> Response {
+    const numbers = http.read_json<[Int]>(r) catch _ => return http.text(400, "not numbers")
+    http.json_response(200, json.of(numbers.sum()))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, add)
+    print(try http.post_json<Int>("http://" + listener.address() + "/add", {body}))
+}
+"""
+expect_output = ["6"]
+columns = ["how", "body"]
+rows = [
+  ["a-list-literal",       "[1, 2, 3]"],
+  ["json-of-a-list",       "json.of([1, 2, 3])"],
+  ["parsed-text",          "try json.parse(\"[1, 2, 3]\")"],
+]

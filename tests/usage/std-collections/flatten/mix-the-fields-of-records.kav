@@ -1,0 +1,23 @@
+// Item: std.collections.flatten
+// Category: mix
+// About: The list fields of records, gathered with map, are flattened into one list and summed.
+// Spec: 14.9, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.map, list.sum
+// expect output: [120, 80, 45]
+// expect output: 245
+
+use std.collections
+
+type Cart {
+    prices: [Int]
+}
+
+fn main() {
+    const carts = [Cart(prices: [120, 80]), Cart(prices: [45])]
+    const all = collections.flatten(carts.map(c => c.prices))
+    print(all)
+    print(all.sum(p => p))
+}

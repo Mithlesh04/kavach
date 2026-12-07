@@ -1,0 +1,19 @@
+// Item: bytes.read_svarint
+// Category: inputs
+// About: read_svarint takes its place from a parameter.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: -65
+// expect output: none
+
+fn signed_at(data: Bytes, at: Int) -> Int? {
+    data.read_svarint(at)?.value
+}
+
+fn main() {
+    const data = Bytes([9, 191, 127])
+    print(signed_at(data, 1))
+    print(signed_at(data, 3))
+}

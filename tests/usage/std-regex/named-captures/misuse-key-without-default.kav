@@ -1,0 +1,19 @@
+// Item: std.regex.Regex.named_captures
+// Category: misuse
+// About: Reading a key from the dict gives a String?, so it needs a default.
+// Spec: 14.8, 2.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const user: String = parts["user"] ?? ""
+// expect compile error
+
+use std.regex
+
+fn main() ! Error {
+    const address = try regex.new("(?<user>\w+)@")
+    const parts = address.named_captures("asha@home") ?? {:}
+    const user: String = parts["user"]         // error: type-mismatch
+    print(user)
+}

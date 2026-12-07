@@ -1,0 +1,23 @@
+schema = 1
+item = "std.compress.encode"
+category = "fails"
+about = "Level {level} is not one of {format}'s levels, so encode's require fails: {name}."
+spec = "14.21, 7.1"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.compress
+
+fn main() {
+    print(compress.encode("abc".bytes(), Format.{format}, level: {level}).len())
+}
+"""
+expect_panic = "contract failed: require level_fits(format, level)"
+columns = ["name", "format", "level"]
+rows = [
+  ["zstd-has-no-level-zero", "Zstd", "0"],
+  ["zstd-past-22", "Zstd", "23"],
+  ["brotli-past-11", "Brotli", "12"],
+  ["lz4-has-only-level-zero", "Lz4", "1"],
+  ["deflate-below-zero", "Deflate", "-1"],
+]

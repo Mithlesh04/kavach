@@ -1,0 +1,16 @@
+// Item: list.for_each
+// Category: misuse
+// About: JavaScript's `forEach` is refused with a message naming Kavach's `for_each`.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const names = ["Asha", "Ravi"]
+//     names.for_each(n => print(n))
+// expect compile error
+
+fn main() {
+    const names = ["Asha", "Ravi"]
+    names.forEach(n => print(n))        // error: not-kavach
+}

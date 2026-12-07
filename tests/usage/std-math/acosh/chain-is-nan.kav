@@ -1,0 +1,19 @@
+// Item: std.math.acosh
+// Category: chain
+// About: acosh of a number below 1 is NaN, and is_nan checks it.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.is_nan
+// expect output: true false
+
+use std.math
+
+fn out_of_reach(ratio: Float) -> Bool {
+    math.acosh(ratio).is_nan()
+}
+
+fn main() {
+    print(out_of_reach(0.25), out_of_reach(1.25))
+}

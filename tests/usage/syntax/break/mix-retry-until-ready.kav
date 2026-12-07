@@ -1,0 +1,24 @@
+// Item: break
+// Category: mix
+// About: An endless while loop counts its rounds in a let and breaks when a check passes.
+// Spec: 4.6, 4.5, 1.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, let, if
+// expect output: ready after 3 rounds
+
+fn ready(round: Int) -> Bool {
+    round >= 3
+}
+
+fn main() {
+    let round = 0
+    while true {
+        round += 1
+        if ready(round) {
+            break
+        }
+    }
+    print(`ready after {round} rounds`)
+}

@@ -1,0 +1,22 @@
+// Item: std.time.parse_date
+// Category: forms
+// About: The error parse_date can give is handled with catch and a default, or with match on ok and err.
+// Spec: 14.4, 5.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, match
+// expect output: 2026-01-01
+// expect output: not a date: 2026-13-01
+
+use std.time
+
+fn main() {
+    const fallback = time.Date(year: 2026, month: 1, day: 1)
+    const first = time.parse_date("2026-13-01") catch _ => fallback
+    print(first.iso())
+    match time.parse_date("2026-13-01") {
+        ok(d) => print(d.iso()),
+        err(DateError.Invalid(text)) => print(`not a date: {text}`),
+    }
+}

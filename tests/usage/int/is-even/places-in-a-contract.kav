@@ -1,0 +1,19 @@
+// Item: int.is_even
+// Category: places
+// About: is_even is the test of a require, so only an even number of seats is split into pairs.
+// Spec: 14.2, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require
+// expect output: 7
+
+fn pairs(seats: Int) -> Int
+    require seats.is_even()
+{
+    seats / 2
+}
+
+fn main() {
+    print(pairs(14))
+}

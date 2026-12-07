@@ -1,0 +1,15 @@
+// Item: std.math.tau
+// Category: edges
+// About: tau converted to a Float32 prints as the shortest text for single precision.
+// Spec: 14.5, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float
+// expect output: 6.2831855
+
+use std.math
+
+fn main() {
+    print(Float32(math.tau))
+}

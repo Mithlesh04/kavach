@@ -1,0 +1,24 @@
+// Item: std.compress.level_fits
+// Category: mix
+// About: Settings written as tuples of a name and a level are checked in a for loop, with from_name giving the format.
+// Spec: 14.21, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, for, std.compress.from_name
+// expect output: gzip 9: ok
+// expect output: zstd 30: refused
+// expect output: snappy 1: unknown format
+
+use std.compress
+
+fn main() {
+    for (name, level) in [("gzip", 9), ("zstd", 30), ("snappy", 1)] {
+        if let format = compress.from_name(name) {
+            const verdict = if compress.level_fits(format, level) { "ok" } else { "refused" }
+            print(`{name} {level}: {verdict}`)
+        } else {
+            print(`{name} {level}: unknown format`)
+        }
+    }
+}

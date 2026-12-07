@@ -1,0 +1,21 @@
+// Item: record.methods
+// Category: edges
+// About: A method that sums a list field gives 0 when the list is empty.
+// Spec: 2.5, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum
+// expect output: 0 35
+
+type Basket {
+    prices: [Int] = []
+
+    fn total(self) -> Int {
+        self.prices.sum(p => p)
+    }
+}
+
+fn main() {
+    print(Basket().total(), Basket(prices: [10, 25]).total())
+}

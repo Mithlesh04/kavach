@@ -1,0 +1,19 @@
+// Item: string.bytes
+// Category: recipes
+// About: Check that a message fits a limit counted in bytes, not characters.
+// Spec: 2.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.len
+// expect output: true
+// expect output: false
+
+fn fits(message: String, limit: Int) -> Bool {
+    message.bytes().len() <= limit
+}
+
+fn main() {
+    print(fits("hello", 5))
+    print(fits("héllo", 5))
+}

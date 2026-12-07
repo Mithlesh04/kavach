@@ -1,0 +1,22 @@
+// Item: destructuring
+// Category: stages
+// About: A list literal with an item for every name gives plain Ints, but a list worked out while running may be shorter, so its names are optional and can't be subtracted.
+// Spec: 1.12, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: const, fn, operator.arithmetic
+// Fix:
+//     const [first = 0, last = 0] = opening_hours()
+// expect compile error
+
+fn opening_hours() -> [Int] {
+    [9, 18]
+}
+
+fn main() {
+    const [low, high] = [9, 18]
+    print(high - low)
+    const [first, last] = opening_hours()
+    print(last - first)               // error: type-mismatch
+}

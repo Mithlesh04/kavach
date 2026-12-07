@@ -1,0 +1,14 @@
+// Item: set.map
+// Category: chain
+// About: The set from map goes on to filter and len.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.filter, set.len
+// expect output: 2
+
+fn main() {
+    const emails = Set.of("asha@shop.in", "ravi@mail.in", "mei@shop.in", "jo@web.in")
+    print(emails.map(e => e.split("@")[1]).filter(d => d != "web.in").len())
+}

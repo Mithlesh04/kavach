@@ -1,0 +1,22 @@
+// Item: std.time.zone
+// Category: places
+// About: time.zone is called in a helper that passes its error on with try, so the caller decides what to do.
+// Spec: 14.4, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, catch
+// expect output: 14
+// expect output: -1
+
+use std.time
+
+fn local_hour(zone_name: String, at: Int) -> Int ! Error {
+    const z = try time.zone(zone_name)
+    z.at(at).time.hour
+}
+
+fn main() {
+    print(local_hour("Asia/Kolkata", 1_793_783_130_000) catch _ => -1)
+    print(local_hour("Mars/Olympus", 0) catch _ => -1)
+}

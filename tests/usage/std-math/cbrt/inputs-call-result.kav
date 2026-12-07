@@ -1,0 +1,19 @@
+// Item: std.math.cbrt
+// Category: inputs
+// About: cbrt takes the result of a call: the side of a cube from its volume.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn volume(width: Float, depth: Float, height: Float) -> Float {
+    width * depth * height
+}
+
+fn main() {
+    print(math.cbrt(volume(2.0, 4.0, 8.0)).near(4.0))
+}

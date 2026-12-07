@@ -1,0 +1,39 @@
+// Item: std.json.decode_texts
+// Category: recipes
+// About: Read the lines of a small CSV text with a header into records, an empty cell being none, and skip lines that don't fit.
+// Spec: 2.12, 2.7, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, string.lines, list.map, catch
+// expect output: Person(name: "Asha", age: 31, city: "Pune")
+// expect output: Person(name: "Ravi", age: 40, city: none)
+// expect output: 1 line skipped
+
+use std.json
+
+type Person {
+    name: String
+    age: Int
+    city: String?
+}
+
+fn cells(line: String) -> [String?] {
+    line.split(",").map(c => if c == "" { none } else { c })
+}
+
+fn main() {
+    const text = `name,age,city\nAsha,31,Pune\nRavi,40,\nMeera,old,Goa`
+    const lines = text.lines()
+    const header = lines[0].split(",")
+    let skipped = 0
+    for line in lines[1:] {
+        match json.decode_texts<Person>(header, cells(line)) {
+            ok(p) => print(p),
+            err(_) => {
+                skipped += 1
+            }
+        }
+    }
+    print(`{skipped} line skipped`)
+}

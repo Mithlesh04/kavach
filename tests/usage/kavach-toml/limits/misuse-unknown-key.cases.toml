@@ -1,0 +1,22 @@
+schema = 1
+item = "kavach-toml.limits"
+category = "misuse"
+about = "[limits] has no key {key}, so writing it is an error that names the keys the section has."
+spec = "10.11, 12.1"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[limits]\n{key} = {value}  # error: check\n" }
+fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[limits]\n" }
+template = """
+fn main() {
+    print("never runs")
+}
+"""
+expect_compile_error = true
+columns = ["key", "value"]
+rows = [
+  ["max_lines",     "500" ],
+  ["file_length",   "500" ],
+  ["fn_lines_max",  "80" ],
+  ["levels",        "\"warn\"" ],
+]

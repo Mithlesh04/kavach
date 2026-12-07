@@ -1,0 +1,27 @@
+schema = 1
+item = "int.max"
+category = "edges"
+about = "{left}.max({right}) on {type} is {shown}."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn larger(left: {type}, right: {type}) -> {type} {
+    left.max(right)
+}
+
+fn main() {
+    print(larger({left}, {right}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "left", "right", "shown"]
+rows = [
+  ["Int8-both-ends",      "Int8",                "-128",                  "127",                   "127"],
+  ["Int-both-ends",       "Int",                 "9223372036854775807",   "-9223372036854775808",  "9223372036854775807"],
+  ["UInt64-largest",      "UInt64",              "0",                     "18446744073709551615",  "18446744073709551615"],
+  ["equal",               "UInt8",               "7",                     "7",                     "7"],
+  ["negative-pair",       "Int16",               "-3",                    "-9",                    "-3"],
+  ["bits-12",             "UInt<bits: 12>",      "4095",                  "0",                     "4095"],
+  ["range",               "Int<range: 1..=6>",   "1",                     "6",                     "6"],
+]

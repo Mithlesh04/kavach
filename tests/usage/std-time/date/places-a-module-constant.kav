@@ -1,0 +1,23 @@
+// Item: std.time.Date
+// Category: places
+// About: A Date can be a module constant, made once before main starts.
+// Spec: 14.4, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Date.days_until
+// expect output: 2027-01-01
+// expect output: 58
+
+use std.time
+
+const launch = time.Date(year: 2027, month: 1, day: 1)
+
+fn days_to_launch(today: time.Date) -> Int {
+    today.days_until(launch)
+}
+
+fn main() {
+    print(launch.iso())
+    print(days_to_launch(time.Date(year: 2026, month: 11, day: 4)))
+}

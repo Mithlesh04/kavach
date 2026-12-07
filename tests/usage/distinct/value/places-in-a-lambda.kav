@@ -1,0 +1,16 @@
+// Item: distinct.value
+// Category: places
+// About: .value is read inside a lambda given to map.
+// Spec: 2.21, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [30, 10, 20]
+
+type NetId = distinct Int
+
+fn main() {
+    const nets = [NetId(3), NetId(1), NetId(2)]
+    print(nets.map(n => n.value * 10))
+}

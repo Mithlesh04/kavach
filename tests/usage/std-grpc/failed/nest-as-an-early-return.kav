@@ -1,0 +1,26 @@
+// Item: std.grpc.failed
+// Category: nest
+// About: A handler returns grpc.failed early, with the message built in place.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.reply
+// expect output: Failed(code: 12, message: "no method /shop.Orders/Cancel")
+
+use std.grpc
+
+type Done {
+    ok: Bool
+}
+
+fn orders(call: GrpcCall) -> GrpcReply {
+    if call.method != "/shop.Orders/Place" {
+        return grpc.failed(12, `no method {call.method}`)
+    }
+    grpc.reply(Done(ok: true))
+}
+
+fn main() {
+    print(orders(GrpcCall(method: "/shop.Orders/Cancel", message: Bytes([]), messages: [])))
+}

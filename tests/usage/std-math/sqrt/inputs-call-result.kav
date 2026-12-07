@@ -1,0 +1,18 @@
+// Item: std.math.sqrt
+// Category: inputs
+// About: sqrt takes the result of a function call.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 6.0
+
+use std.math
+
+fn area(width: Float, height: Float) -> Float {
+    width * height
+}
+
+fn main() {
+    print(math.sqrt(area(3.0, 12.0)))
+}

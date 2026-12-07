@@ -1,0 +1,32 @@
+// Item: std.grpc.call
+// Category: nest
+// About: grpc.call is called inside a template, its answer's field read in place.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.serve, std.grpc.read, std.grpc.reply, std.net.listen
+// Needs: net
+// expect output: stock: 12
+
+use std.grpc
+use std.net
+
+pub type Item {
+    name: String
+}
+
+pub type Stock {
+    count: Int
+}
+
+fn stock(call: GrpcCall) -> GrpcReply {
+    grpc.reply(Stock(count: 12))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, stock)
+    const target = `http://{listener.address()}`
+    print(`stock: {(try grpc.call<Item, Stock>(target, "/shop.Stock/Count", Item(name: "tea"))).count}`)
+}

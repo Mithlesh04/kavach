@@ -1,0 +1,14 @@
+// Item: bigint.max
+// Category: places
+// About: max runs inside a lambda that lifts each reading to at least 0.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [0, 18446744073709551616]
+
+fn main() {
+    const readings: [BigInt] = [-3, 2 ** 64]
+    print(readings.map(r => r.max(0)))
+}

@@ -1,0 +1,16 @@
+// Item: std.math.mix
+// Category: places
+// About: mix is called inside a lambda, for each amount of a list of Float32s.
+// Spec: 14.5, 3.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda, list.map, float
+// expect output: [100.0, 150.0, 200.0]
+
+use std.math
+
+fn main() {
+    const steps: [Float32] = [0.0, 0.5, 1.0]
+    print(steps.map(t => math.mix(100.0, 200.0, t)))
+}

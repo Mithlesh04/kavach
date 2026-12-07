@@ -1,0 +1,14 @@
+// Item: list.find_last_index
+// Category: nest
+// About: The position find_last_index gives picks the last error line out of a log.
+// Spec: 14.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.starts_with
+// expect output: error: net
+
+fn main() {
+    const lines = ["ok", "error: disk", "ok", "error: net", "ok"]
+    print(lines[lines.find_last_index(l => l.starts_with("error")) ?? 0])
+}

@@ -1,0 +1,15 @@
+// Item: std.json.parse
+// Category: nest
+// About: What parse gives, with a fallback from catch, is indexed in the same expression.
+// Spec: 2.12, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, json.index
+// expect output: 20
+
+use std.json
+
+fn main() {
+    print((json.parse("[10, 20]") catch _ => Json.Null)[1])
+}

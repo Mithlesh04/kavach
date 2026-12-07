@@ -1,0 +1,16 @@
+// Item: std.crypto.random_bytes
+// Category: misuse
+// About: crypto.random_bytes needs the number of bytes; for a ready-made token, crypto.token takes none.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(crypto.random_bytes(32).len())
+// expect compile error
+
+use std.crypto
+
+fn main() {
+    print(crypto.random_bytes().len())     // error: arguments
+}

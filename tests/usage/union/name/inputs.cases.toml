@@ -1,0 +1,27 @@
+schema = 1
+item = "union.name"
+category = "inputs"
+about = "name() is called on a variant that comes from {name}."
+spec = "2.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Status = Pending | Paid | Refunded
+
+fn latest() -> Status {
+    Status.Paid
+}
+
+fn main() {
+    print({code}.name())
+    print(latest().name().len())
+}
+'''
+expect_output = ["{shown}", "4"]
+columns = ["name", "code", "shown"]
+rows = [
+  ["a-written-variant", "Status.Pending",                         "Pending"],
+  ["a-call",            "latest()",                               "Paid"],
+  ["a-list-item",       "[Status.Pending, Status.Refunded][1]",   "Refunded"],
+  ["a-parsed-text",     "(Status.parse(\"Paid\") ?? Status.Pending)", "Paid"],
+]

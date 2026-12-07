@@ -1,0 +1,18 @@
+// Item: std.math.sqrt
+// Category: nest
+// About: The perimeter of a square is 4 times the square root of its area.
+// Spec: 14.5, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 28.0
+
+use std.math
+
+fn perimeter(area: Float) -> Float {
+    4.0 * math.sqrt(area)
+}
+
+fn main() {
+    print(perimeter(49.0))
+}

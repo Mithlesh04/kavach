@@ -1,0 +1,21 @@
+// Item: example
+// Category: stages
+// About: Examples are left out of the program kavach run makes, so a wrong example changes nothing there and fails only under kavach test.
+// Spec: 7.6, 11.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require
+// expect output: 236
+// expect test fail
+
+fn add_tax(price: Int) -> Int
+    require price >= 0 and price < 1_000_000
+    example add_tax(100) == 120
+{
+    price + price * 18 / 100
+}
+
+fn main() {
+    print(add_tax(200))
+}

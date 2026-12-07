@@ -1,0 +1,27 @@
+schema = 1
+item = "int"
+category = "declare"
+about = "{first} and {second} are two spellings of one type, so a value of one is given to the other."
+spec = "2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const reading: {first} = {value}
+    const copy: {second} = reading
+    print(copy)
+}
+'''
+expect_output = ["{value}"]
+columns = ["case", "first", "second", "value"]
+rows = [
+  ["Int8",      "Int8",              "Int<bits: 8>",        "-100"],
+  ["Int16",     "Int<bits: 16>",     "Int16",               "30000"],
+  ["Int32",     "Int32",             "Int<bits: 32>",       "-70000"],
+  ["Int",       "Int",               "Int<bits: 64>",       "42"],
+  ["UInt8",     "UInt<bits: 8>",     "UInt8",               "200"],
+  ["UInt16",    "UInt16",            "UInt<bits: 16>",      "60000"],
+  ["UInt32",    "UInt<bits: 32>",    "UInt32",              "4000000000"],
+  ["UInt64",    "UInt64",            "UInt<bits: 64>",      "18000000000000000000"],
+  ["range",     "Int<range: 0..10>", "Int<range: 0..=9>",   "9"],
+]

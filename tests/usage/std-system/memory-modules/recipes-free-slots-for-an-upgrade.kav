@@ -1,0 +1,19 @@
+// Item: std.system.memory_modules
+// Category: recipes
+// About: An upgrade check counts the empty memory slots, those with size 0, and the memory already fitted.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.count, list.sum
+// Needs: machine
+// expect output: true
+
+use std.system
+
+fn main() {
+    const slots = system.memory_modules()
+    const empty = slots.count(m => m.size == 0)
+    const fitted = slots.sum(m => m.size)
+    print(empty <= slots.len() and fitted >= 0)
+}

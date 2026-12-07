@@ -1,0 +1,45 @@
+// Item: kavach-toml.dependencies
+// Category: misuse
+// About: A dependency that sets unsafe = true is refused when the project's entry for it doesn't allow unsafe.
+// Spec: 10.12, 6.4, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     buffers = { path = "libs/buffers" }  # error: check
+// File: libs/buffers/kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     unsafe = true
+// File: libs/buffers/src/lib.kav
+//     pub(out) fn stored() -> Int {
+//         let value = 0
+//         unsafe {
+//             const cells: Ptr<UInt8> = alloc(1)
+//             cells.write(0, 42)
+//             value = Int(cells.read(0))
+//             free(cells)
+//         }
+//         value
+//     }
+// Fix: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     buffers = { path = "libs/buffers", unsafe = true }
+// expect compile error
+
+use buffers
+
+fn main() {
+    print(buffers.stored())
+}

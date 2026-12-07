@@ -1,0 +1,22 @@
+// Item: tuple-assignment
+// Category: places
+// About: Inside a while loop, a tuple assignment runs Euclid's steps for the greatest common divisor.
+// Spec: 1.14, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while
+// expect output: 6
+
+fn gcd(a: Int, b: Int) -> Int {
+    let big = a
+    let small = b
+    while small != 0 {
+        (big, small) = (small, big % small)
+    }
+    big
+}
+
+fn main() {
+    print(gcd(48, 18))
+}

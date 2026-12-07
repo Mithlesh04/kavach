@@ -1,0 +1,18 @@
+// Item: require
+// Category: basic
+// About: A require that holds lets the call run as usual.
+// Spec: 7.1, 7.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 5
+
+fn share(total: Int, people: Int) -> Int
+    require people > 0
+{
+    total / people
+}
+
+fn main() {
+    print(share(10, 2))
+}

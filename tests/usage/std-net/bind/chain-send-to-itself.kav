@@ -1,0 +1,22 @@
+// Item: std.net.bind
+// Category: chain
+// About: A socket sends a datagram to its own address and receives it, with itself as the sender.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.UdpSocket.send, std.net.UdpSocket.receive, std.net.UdpSocket.address
+// Needs: net
+// expect output: ping
+// expect output: true
+
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    try sock.send("ping".bytes(), sock.address())
+    const d = try sock.receive().timeout(5.seconds)
+    print(d.data.text() ?? "?")
+    print(d.from == sock.address())
+    sock.close()
+}

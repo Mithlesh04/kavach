@@ -1,0 +1,16 @@
+// Item: int.checked_add
+// Category: nest
+// About: A sum that doesn't fit falls back to the largest value with ??.
+// Spec: 5.6, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 255
+
+fn add_points(score: UInt8, bonus: UInt8) -> UInt8 {
+    score.checked_add(bonus) ?? 255
+}
+
+fn main() {
+    print(add_points(200, 100))
+}

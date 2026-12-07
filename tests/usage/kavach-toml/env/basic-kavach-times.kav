@@ -1,0 +1,14 @@
+// Item: env.KAVACH_TIMES
+// Category: basic
+// About: KAVACH_TIMES=1 writes each stage's time to standard error only, so standard output is unchanged.
+// Spec: 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Env: KAVACH_TIMES=1
+// expect output: 3 orders
+
+fn main() {
+    const orders = [7, 8, 9]
+    print(`{orders.len()} orders`)
+}

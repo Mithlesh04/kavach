@@ -1,0 +1,18 @@
+// Item: std.math.ceil
+// Category: nest
+// About: ceil inside a product: whole crates times the price of a crate.
+// Spec: 14.5, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 37.5
+
+use std.math
+
+fn cost(crates: Float, price: Float) -> Float {
+    math.ceil(crates) * price
+}
+
+fn main() {
+    print(cost(2.1, 12.5))
+}

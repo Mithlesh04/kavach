@@ -1,0 +1,16 @@
+// Item: std.time.Duration
+// Category: misuse
+// About: Only a whole number takes a unit, so one and a half seconds is written in milliseconds.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const _wait = 1_500.ms
+// expect compile error
+
+use std.time
+
+fn main() {
+    const _wait = 1.5.seconds        // error: no-field
+}

@@ -1,0 +1,13 @@
+// Item: set.of
+// Category: stages
+// About: Values known while compiling that are equal count once against a limit, so two equal literals fit a set of at most 1.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Set.of("S") true
+
+fn main() {
+    const sizes: Set<String, max: 1> = Set.of("S", "S")
+    print(`{sizes} {sizes.is_full()}`)
+}

@@ -1,0 +1,26 @@
+schema = 1
+item = "int.mul"
+category = "edges"
+about = "{left}.mul({right}) on {type} is {shown}, as * gives."
+spec = "2.16, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn apply(left: {type}, right: {type}) -> {type} {
+    left.mul(right)
+}
+
+fn main() {
+    print(apply({left}, {right}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "left", "right", "shown"]
+rows = [
+  ["Int8-reaches-smallest",    "Int8",              "-64",                   "2",     "-128"],
+  ["UInt8-reaches-largest",    "UInt8",             "15",                    "17",    "255"],
+  ["Int-times-zero",           "Int",               "9223372036854775807",   "0",     "0"],
+  ["UInt64-times-one",         "UInt64",            "18446744073709551615",  "1",     "18446744073709551615"],
+  ["Int16-two-negatives",      "Int16",             "-1",                    "-32767", "32767"],
+  ["range-reaches-largest",    "Int<range: 1..=6>", "2",                     "3",     "6"],
+]

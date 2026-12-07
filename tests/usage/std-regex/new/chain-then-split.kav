@@ -1,0 +1,15 @@
+// Item: std.regex.new
+// Category: chain
+// About: split works on the Regex regex.new gives.
+// Spec: 14.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.regex.Regex.split
+// expect output: ["a", "b", "c"]
+
+use std.regex
+
+fn main() ! Error {
+    print((try regex.new("\s+")).split(`a  b\tc`))
+}

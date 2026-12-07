@@ -1,0 +1,25 @@
+schema = 1
+item = "std.json.schema"
+category = "types"
+about = "The schema of {type} is {shown}."
+spec = "2.12"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.json
+
+fn main() {
+    print(json.schema<{type}>())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "type", "shown"]
+rows = [
+  ['an-int',            'Int',        '{"type":"integer"}'],
+  ['a-uint64',          'UInt64',     '{"type":"integer","minimum":0}'],
+  ['a-float',           'Float',      '{"type":"number"}'],
+  ['a-string',          'String',     '{"type":"string"}'],
+  ['a-list',            '[String]',   '{"type":"array","items":{"type":"string"}}'],
+  ['a-list-of-lists',   '[[Int]]',    '{"type":"array","items":{"type":"array","items":{"type":"integer"}}}'],
+  ['an-optional',       'Int?',       '{"anyOf":[{"type":"integer"},{"type":"null"}]}'],
+]

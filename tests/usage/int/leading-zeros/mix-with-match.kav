@@ -1,0 +1,21 @@
+// Item: int.leading_zeros
+// Category: mix
+// About: A match on leading_zeros tells how wide a value is.
+// Spec: 14.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect output: zero one byte wider
+
+fn width(value: UInt32) -> String {
+    match value.leading_zeros() {
+        32 => "zero",
+        24..=31 => "one byte",
+        _ => "wider",
+    }
+}
+
+fn main() {
+    print(width(0), width(200), width(70000))
+}

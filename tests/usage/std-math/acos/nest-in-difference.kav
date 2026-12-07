@@ -1,0 +1,16 @@
+// Item: std.math.acos
+// Category: nest
+// About: acos and asin of one number add up to pi / 2, inside one expression.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.asin, float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    const ratio = 0.3
+    print((math.acos(ratio) + math.asin(ratio)).near(math.pi / 2.0))
+}

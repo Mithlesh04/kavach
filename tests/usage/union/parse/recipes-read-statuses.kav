@@ -1,0 +1,25 @@
+// Item: union.parse
+// Category: recipes
+// About: Read the status in each line of an export, and report the ones that are not known.
+// Spec: 2.6, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, if let, for
+// expect output: 101: Paid
+// expect output: 102: unknown status Shipped
+// expect output: 103: Refunded
+
+type Status = Pending | Paid | Refunded
+
+fn main() {
+    const lines = ["101,Paid", "102,Shipped", "103,Refunded"]
+    for line in lines {
+        const parts = line.split(",")
+        if let status = Status.parse(parts[1]) {
+            print(`{parts[0]}: {status}`)
+        } else {
+            print(`{parts[0]}: unknown status {parts[1]}`)
+        }
+    }
+}

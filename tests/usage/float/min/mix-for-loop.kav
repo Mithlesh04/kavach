@@ -1,0 +1,17 @@
+// Item: float.min
+// Category: mix
+// About: A for loop keeps the lowest reading, starting from infinity.
+// Spec: 14.2, 4.4, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, infinity
+// expect output: 12.25
+
+fn main() {
+    let lowest = infinity
+    for t in [18.5, 12.25, 15.0] {
+        lowest = lowest.min(t)
+    }
+    print(lowest)
+}

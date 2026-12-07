@@ -1,0 +1,20 @@
+// Item: std.math.isqrt
+// Category: fails
+// About: isqrt of a negative number breaks its contract: a panic.
+// Spec: 14.5, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+// expect panic
+
+use std.math
+
+fn side(cells: Int) -> Int {
+    math.isqrt(cells)
+}
+
+fn main() {
+    print(side(9))
+    print(side(-9))
+}

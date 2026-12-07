@@ -1,0 +1,23 @@
+// Item: kavach-toml.capabilities.default
+// Category: basic
+// About: With default = [] a pub function still prints when it writes `uses Console` itself.
+// Spec: 8.1, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [capabilities]
+//     default = []
+// expect output: stock checked
+
+pub fn report() uses Console {
+    print("stock checked")
+}
+
+fn main() {
+    report()
+}

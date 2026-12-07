@@ -1,0 +1,16 @@
+// Item: float.is_finite
+// Category: types
+// About: A Float32 doubled past its largest value is no longer finite.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: false true
+
+fn grow(size: Float32) -> Float32 {
+    size * 2.0
+}
+
+fn main() {
+    print(grow(3.4028235e38).is_finite(), grow(1.5).is_finite())
+}

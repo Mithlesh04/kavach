@@ -1,0 +1,13 @@
+// Item: string.split
+// Category: chain
+// About: An index on split's result picks one part.
+// Spec: 14.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.index
+// expect output: 42
+
+fn main() {
+    print("id=42".split("=")[1])
+}

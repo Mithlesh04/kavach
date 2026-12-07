@@ -1,0 +1,27 @@
+schema = 1
+item = "distinct.value"
+category = "inputs"
+about = ".value is read from a NetId that comes from {name}."
+spec = "2.21"
+since = "1.0.0"
+source = "ai"
+template = '''
+type NetId = distinct Int
+
+fn first_net() -> NetId {
+    NetId(3)
+}
+
+fn main() {
+    print({code}.value)
+    print(first_net().value)
+}
+'''
+expect_output = ["{shown}", "3"]
+columns = ["name", "code", "shown"]
+rows = [
+  ["a-made-value", "NetId(7)",                          "7"],
+  ["a-call",       "first_net()",                       "3"],
+  ["a-list-item",  "[NetId(4), NetId(5)][1]",           "5"],
+  ["a-dict-key",   "{NetId(6): \"a\"}.keys()[0]",       "6"],
+]

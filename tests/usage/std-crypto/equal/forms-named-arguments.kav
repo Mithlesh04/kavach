@@ -1,0 +1,14 @@
+// Item: std.crypto.equal
+// Category: forms
+// About: The two Bytes may be passed by their names, a and b.
+// Spec: 14.19, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.crypto
+
+fn main() {
+    print(crypto.equal(a: "token-7".bytes(), b: "token-7".bytes()))
+}

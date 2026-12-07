@@ -1,0 +1,16 @@
+// Item: distinct.value
+// Category: chain
+// About: The String a distinct type holds takes text methods once read with .value.
+// Spec: 2.21, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper
+// expect output: ASHA
+
+type Login = distinct String
+
+fn main() {
+    const login = Login("asha")
+    print(login.value.upper())
+}

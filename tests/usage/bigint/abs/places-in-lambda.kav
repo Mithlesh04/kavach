@@ -1,0 +1,14 @@
+// Item: bigint.abs
+// Category: places
+// About: abs runs inside a lambda that map calls for each swing.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [5, 18446744073709551616, 36893488147419103232]
+
+fn main() {
+    const swings: [BigInt] = [-5, 2 ** 64, -(2 ** 65)]
+    print(swings.map(s => s.abs()))
+}

@@ -1,0 +1,18 @@
+// Item: operator.compound-assignment
+// Category: recipes
+// About: A shop's stock goes down with `-=` for each sale and up with `+=` for a delivery.
+// Spec: 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, let
+// expect output: 18 in stock
+
+fn main() {
+    let stock = 20
+    for sold in [5, 3, 4] {
+        stock -= sold
+    }
+    stock += 10
+    print(`{stock} in stock`)
+}

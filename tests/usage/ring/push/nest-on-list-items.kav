@@ -1,0 +1,15 @@
+// Item: ring.push
+// Category: nest
+// About: push on an item of a list changes the ring inside the list, where it is.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [[2, 3], [5, 6]]
+
+fn main() {
+    let feeds = [Ring<Int, max: 2>([1, 2]), Ring<Int, max: 2>([5])]
+    feeds[0].push(3)
+    feeds[#1].push(6)
+    print(feeds)
+}

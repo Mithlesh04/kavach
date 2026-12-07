@@ -1,0 +1,17 @@
+// Item: std.crypto.sha256
+// Category: misuse
+// About: A SHA-256 digest is 32 bytes, so it can't be kept where 64 are asked for.
+// Spec: 14.19, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const digest: Bytes<len: 64> = crypto.sha512("order 7".bytes())
+// expect compile error
+
+use std.crypto
+
+fn main() {
+    const digest: Bytes<len: 64> = crypto.sha256("order 7".bytes())     // error: type-mismatch
+    print(digest.len())
+}

@@ -1,0 +1,17 @@
+// Item: std.process.run
+// Category: misuse
+// About: The arguments are a list, passed as they are; one text is not split into arguments.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const done = try process.run("git", ["log", "--oneline"])
+// expect compile error
+
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    const done = try process.run("git", "log --oneline")         // error: type-mismatch
+    print(done.code)
+}

@@ -1,0 +1,20 @@
+// Item: std.fs.write_text
+// Category: basic
+// About: write_text saves text to a file, which read_text then gives back.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.read_text, std.fs.create_dir, std.fs.remove_all
+// Needs: files
+// expect output: theme = dark
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-write-text-basic"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/settings.toml`, "theme = dark")
+    print(try fs.read_text(`{dir}/settings.toml`))
+    try fs.remove_all(dir)
+}

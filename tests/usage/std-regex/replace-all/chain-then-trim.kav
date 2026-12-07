@@ -1,0 +1,16 @@
+// Item: std.regex.Regex.replace_all
+// Category: chain
+// About: trim works on what replace_all gives.
+// Spec: 14.8, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.trim
+// expect output: [a b]
+
+use std.regex
+
+fn main() ! Error {
+    const spaces = try regex.new("\s+")
+    print("[" + spaces.replace_all("  a   b  ", " ").trim() + "]")
+}

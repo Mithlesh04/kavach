@@ -1,0 +1,19 @@
+// Item: bytes.text
+// Category: recipes
+// About: Show a received buffer as text, or say how many bytes of binary it holds.
+// Spec: 2.13, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.bytes, bytes.len
+// expect output: ok
+// expect output: <3 bytes of binary>
+
+fn show(data: Bytes) -> String {
+    data.text() ?? `<{data.len()} bytes of binary>`
+}
+
+fn main() {
+    print(show("ok".bytes()))
+    print(show(Bytes([255, 0, 1])))
+}

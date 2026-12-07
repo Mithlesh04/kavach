@@ -1,0 +1,23 @@
+// Item: list.is_empty
+// Category: recipes
+// About: A to-do list shows its next task, or says there is nothing left.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len, if
+// expect output: 2 left, next: pay rent
+// expect output: inbox zero
+
+fn report(tasks: [String]) {
+    if tasks.is_empty() {
+        print("inbox zero")
+    } else {
+        print(`{tasks.len()} left, next: {tasks[0]}`)
+    }
+}
+
+fn main() {
+    report(["pay rent", "call home"])
+    report([])
+}

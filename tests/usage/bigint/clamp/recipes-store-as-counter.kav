@@ -1,0 +1,16 @@
+// Item: bigint.clamp
+// Category: recipes
+// About: A BigInt total is clamped into UInt64's range before it is stored as a counter.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 18446744073709551615 0 12
+
+fn to_counter(total: BigInt) -> UInt64 {
+    UInt64(total.clamp(0, 18446744073709551615))
+}
+
+fn main() {
+    print(to_counter(2 ** 70), to_counter(-4), to_counter(12))
+}

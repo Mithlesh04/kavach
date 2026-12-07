@@ -1,0 +1,39 @@
+// Item: test
+// Category: mix
+// About: A test can give a capability an implementation of its own with `with`, to try the path where a payment is declined.
+// Spec: 11.8, 8.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: assert, capability, catch, fail
+// expect test pass
+
+type Receipt {
+    id: Int
+}
+
+type PaymentError = Declined | Unavailable | Denied(reason: String)
+
+capability Payments {
+    fn refund(order_id: Int) -> Receipt ! PaymentError
+}
+
+type AlwaysDeclines: Payments {
+    fn refund(self, order_id: Int) -> Receipt ! PaymentError {
+        if order_id >= 0 {
+            fail PaymentError.Declined
+        }
+        Receipt(id: order_id)
+    }
+}
+
+fn refund_note(order_id: Int) -> String uses Payments {
+    const receipt = Payments.refund(order_id) catch e => {
+        return `not refunded: {e}`
+    }
+    `refunded as {receipt.id}`
+}
+
+test "a declined refund is reported" uses Payments with Payments = AlwaysDeclines() {
+    assert refund_note(7) == "not refunded: Declined"
+}

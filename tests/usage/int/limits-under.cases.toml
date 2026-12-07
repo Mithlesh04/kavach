@@ -1,0 +1,19 @@
+schema = 1
+item = "int"
+category = "limits"
+about = "Taking 1 from {type}'s smallest value, worked out while running, panics."
+spec = "2.1, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn step_down(value: {type}, by: {type}) -> {type} {
+    value - by
+}
+
+fn main() {
+    print(step_down({min}, 1))
+}
+'''
+expect_panic = "integer overflow: {min} - 1 doesn't fit in {type}"
+rows_from = "values"
+where = { family = "int" }

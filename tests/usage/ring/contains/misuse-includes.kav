@@ -1,0 +1,16 @@
+// Item: ring.contains
+// Category: misuse
+// About: includes is another language's name; Kavach's is contains.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const recent = Ring<Int, max: 2>([1, 2])
+//     print(recent.contains(2))
+// expect compile error
+
+fn main() {
+    const recent = Ring<Int, max: 2>([1, 2])
+    print(recent.includes(2))   // error: not-kavach
+}

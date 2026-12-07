@@ -1,0 +1,17 @@
+// Item: std.math.nan
+// Category: recipes
+// About: The average of sensor readings, leaving out the missing ones marked NaN.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.mean, float.is_nan
+// expect output: 3 21.333333333333332
+
+use std.math
+
+fn main() {
+    const readings = [20.5, math.nan, 22.5, math.nan, 21.0]
+    const present = readings.filter(r => not r.is_nan())
+    print(present.len(), present.mean(r => r) ?? 0.0)
+}

@@ -1,0 +1,16 @@
+// Item: std.text.nfkc
+// Category: misuse
+// About: nfkc takes one text.
+// Spec: 14.9, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(text.nfkc("ﬁ"))
+// expect compile error
+
+use std.text
+
+fn main() {
+    print(text.nfkc("ﬁ", "fi"))            // error: arguments
+}

@@ -1,0 +1,14 @@
+// Item: unknown.is
+// Category: places
+// About: is inside a lambda counts the items of a list of Unknown that are text.
+// Spec: 2.23, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.count
+// expect output: 2
+
+fn main() {
+    const items: [Unknown] = [1, "two", [3.0], "four"]
+    print(items.count(i => i is String))
+}

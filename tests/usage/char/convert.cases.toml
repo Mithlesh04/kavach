@@ -1,0 +1,22 @@
+schema = 1
+item = "char"
+category = "convert"
+about = "{says}"
+spec = "2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["to-uint8",   "UInt8('A')",             "65",     "A Char converts to a UInt8 as its code point."],
+  ["to-uint32",  "UInt32('🙏')",            "128591", "A Char converts to a UInt32 as its code point."],
+  ["to-int16",   "Int16('क')",             "2325",   "A Char converts to an Int16 as its code point."],
+  ["to-string",  "String('ñ') + \"!\"",    "ñ!",     "String(c) is the text of one character."],
+  ["from-int",   "Char(2325)",             "क",      "An Int converts to the Char with that code point."],
+  ["from-uint8", "Char(UInt8(65))",        "A",      "A UInt8 converts to a Char too."],
+]

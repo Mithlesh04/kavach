@@ -1,0 +1,18 @@
+// Item: const
+// Category: misuse
+// About: `+=` gives a new value, so it can't be used on a const.
+// Spec: 1.4, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.compound-assignment
+// Fix:
+//     let score = 10
+//     score += 5
+// expect compile error
+
+fn main() {
+    const score = 10
+    score += 5              // error: cannot-change
+    print(score)
+}

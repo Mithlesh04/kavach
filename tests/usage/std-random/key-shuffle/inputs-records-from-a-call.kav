@@ -1,0 +1,23 @@
+// Item: std.random.Key.shuffle
+// Category: inputs
+// About: key.shuffle takes a list of records that a function gives.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum
+// expect output: 6
+
+use std.random
+
+type Seat {
+    row: Int
+}
+
+fn seats() -> [Seat] {
+    [Seat(row: 1), Seat(row: 2), Seat(row: 3)]
+}
+
+fn main() {
+    print(random.key(2).shuffle(seats()).sum(s => s.row))
+}

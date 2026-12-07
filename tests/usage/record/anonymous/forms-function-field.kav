@@ -1,0 +1,17 @@
+// Item: anonymous-record
+// Category: forms
+// About: An anonymous record holds a function in a field, and the field is called.
+// Spec: 2.14, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 118 3
+
+fn add_tax(amount: Int) -> Int {
+    amount + 18
+}
+
+fn main() {
+    const handler = (on: add_tax, retries: 3)
+    print(handler.on(100), handler.retries)
+}

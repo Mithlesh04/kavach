@@ -1,0 +1,21 @@
+// Item: std.math.log2
+// Category: places
+// About: log2 is called in a function's require, which is checked at every call.
+// Spec: 14.5, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require, std.math.ceil
+// expect output: 6.0
+
+use std.math
+
+fn tree_depth(leaves: Float) -> Float
+    require math.log2(leaves) >= 0.0
+{
+    math.ceil(math.log2(leaves))
+}
+
+fn main() {
+    print(tree_depth(40.0))
+}

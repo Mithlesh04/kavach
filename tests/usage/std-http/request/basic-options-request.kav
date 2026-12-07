@@ -1,0 +1,24 @@
+// Item: std.http.request
+// Category: basic
+// About: http.request sends any method, here OPTIONS, and the handler sees it.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.text, std.net.listen
+// Needs: net
+// expect output: 200 OPTIONS /orders
+
+use std.http
+use std.net
+
+fn echo(r: Request) -> Response {
+    http.text(200, `{r.method} {r.path}`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, echo)
+    const answer = try http.request("OPTIONS", `http://{listener.address()}/orders`)
+    print(`{answer.status} {answer.body.text() ?? ""}`)
+}

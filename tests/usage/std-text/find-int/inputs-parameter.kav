@@ -1,0 +1,20 @@
+// Item: std.text.find_int
+// Category: inputs
+// About: find_int reads a parameter, with a default when it holds no number.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+// expect output: 1
+
+use std.text
+
+fn quantity(line: String) -> Int {
+    text.find_int(line) ?? 1
+}
+
+fn main() {
+    print(quantity("3 cups of chai"))
+    print(quantity("a cup of chai"))
+}

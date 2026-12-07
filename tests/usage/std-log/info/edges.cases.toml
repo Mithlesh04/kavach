@@ -1,0 +1,27 @@
+schema = 1
+item = "std.log.info"
+category = "edges"
+about = "An event with {name} is written as print shows it."
+spec = "14.12, 1.11"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.log
+
+type Note: LogEvent {
+    {fields}
+}
+
+fn main() {
+    log.info(Note({values}))
+}
+"""
+expect_output = ["INFO {shown}"]
+columns = ["name", "fields", "values", "shown"]
+rows = [
+  ["an-empty-text", "text: String", "text: \"\"", "Note(text: \"\")"],
+  ["devanagari-text", "text: String", "text: \"नमस्ते\"", "Note(text: \"नमस्ते\")"],
+  ["a-list", "ids: [Int]", "ids: [1, 2]", "Note(ids: [1, 2])"],
+  ["an-optional-left-empty", "reason: String?", "reason: none", "Note(reason: none)"],
+  ["a-decimal-of-zero", "amount: Decimal", "amount: 0.00", "Note(amount: 0.00)"],
+]

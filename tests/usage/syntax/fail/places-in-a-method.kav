@@ -1,0 +1,36 @@
+// Item: fail
+// Category: places
+// About: A method of a type can declare an error type and fail with it.
+// Spec: 5.1, 5.3, 2.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, error-type
+// expect output: 3
+// expect output: NotEnough(have: 5, want: 9)
+// expect output: 5
+
+type StockError = NotEnough(have: Int, want: Int)
+
+type Shelf {
+    item: String
+    count: Int
+
+    fn take(self, want: Int) -> Shelf ! StockError {
+        if want > self.count {
+            fail StockError.NotEnough(have: self.count, want: want)
+        }
+        self with { count: self.count - want }
+    }
+}
+
+fn main() {
+    const pens = Shelf(item: "pen", count: 5)
+    const after_two = pens.take(2) catch _ => pens
+    print(after_two.count)
+    const after_nine = pens.take(9) catch e => {
+        print(e)
+        pens
+    }
+    print(after_nine.count)
+}

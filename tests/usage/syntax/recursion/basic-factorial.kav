@@ -1,0 +1,19 @@
+// Item: recursion
+// Category: basic
+// About: A function calls itself to work out a factorial.
+// Spec: 3.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 120
+
+fn factorial(n: Int) -> Int {
+    if n < 2 {
+        return 1
+    }
+    n * factorial(n - 1)
+}
+
+fn main() {
+    print(factorial(5))
+}

@@ -1,0 +1,18 @@
+// Item: std.compress.from_name
+// Category: misuse
+// About: from_name gives a Format?, none for an unknown name, so it needs a default before encode takes it.
+// Spec: 14.21, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.encode
+// Fix:
+//     const packed = compress.encode("abc".bytes(), compress.from_name("br") ?? Format.Gzip)
+// expect compile error
+
+use std.compress
+
+fn main() {
+    const packed = compress.encode("abc".bytes(), compress.from_name("br"))     // error: type-mismatch
+    print(packed.len())
+}

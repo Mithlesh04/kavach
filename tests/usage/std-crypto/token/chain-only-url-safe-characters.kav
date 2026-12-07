@@ -1,0 +1,15 @@
+// Item: std.crypto.token
+// Category: chain
+// About: A token's characters are letters, digits, - and _, so it can go in a URL as it is.
+// Spec: 14.19, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, list.all
+// expect output: true
+
+use std.crypto
+
+fn main() {
+    print(crypto.token().chars().all(c => c.is_alphanumeric() or c == '-' or c == '_'))
+}

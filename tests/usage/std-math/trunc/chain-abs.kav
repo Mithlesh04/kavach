@@ -1,0 +1,19 @@
+// Item: std.math.trunc
+// Category: chain
+// About: The cut value feeds abs.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.abs
+// expect output: 4.0
+
+use std.math
+
+fn size(value: Float) -> Float {
+    math.trunc(value).abs()
+}
+
+fn main() {
+    print(size(-4.9))
+}

@@ -1,0 +1,20 @@
+// Item: std.json.describe
+// Category: chain
+// About: The parameters of the description are mapped to their names and joined.
+// Spec: 2.12, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.join
+// expect output: width, height
+
+use std.json
+
+/// The area of a rectangle.
+fn area(width: Int, height: Int) -> Int {
+    width * height
+}
+
+fn main() {
+    print(json.describe(area).params.map(p => p.name).join(", "))
+}

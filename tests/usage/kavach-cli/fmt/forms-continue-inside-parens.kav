@@ -1,0 +1,34 @@
+// Item: kavach-cli.fmt
+// Category: forms
+// About: Inside ( ... ) a line after an operator gets no extra level: the parenthesis already indents it.
+// Spec: 12.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Stages: fmt
+// Fix:
+//     fn show(amount: Int) {
+//         print(amount)
+//     }
+//
+//     fn main() {
+//         const price = 120
+//         const tax = 18
+//         show(
+//             price +
+//             tax,
+//         )
+//     }
+
+fn show(amount: Int) {
+    print(amount)
+}
+
+fn main() {
+    const price = 120
+    const tax = 18
+    show(
+        price +
+            tax,
+    )
+}

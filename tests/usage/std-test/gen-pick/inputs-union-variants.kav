@@ -1,0 +1,27 @@
+// Item: std.test.Gen.pick
+// Category: inputs
+// About: gen.pick takes a list of a union's variants from a module constant, and never gives one not in it.
+// Spec: 14.7, 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Sample, ensure, const
+// expect test pass
+
+type Status = Open | Shipped | Closed
+
+const settled: [Status] = [Status.Open, Status.Closed]
+
+type Order: Sample {
+    status: Status
+
+    fn sample(gen: Gen) -> Order {
+        Order(status: gen.pick(settled))
+    }
+}
+
+fn status_of(o: Order) -> Status
+    ensure result != Status.Shipped
+{
+    o.status
+}

@@ -1,0 +1,26 @@
+// Item: kavach-cli.run
+// Category: forms
+// About: A replayed file read fails as the journal says, even though the file is on the disk now.
+// Spec: 10.18, 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.read_text, catch
+// Command: kavach run --replay run.journal
+// File: kavach.toml
+//     [package]
+//     name = "notes"
+//     version = "0.1.0"
+// File: notes.txt
+//     milk
+// File: run.journal
+//     {"journal":"run","version":1}
+//     {"call":"fs.read_text(\"notes.txt\")","error":{"variant":"NotFound","reason":"The system cannot find the file specified. (os error 2)"}}
+// expect output: missing
+
+use std.fs
+
+fn main() {
+    const text = fs.read_text("notes.txt") catch "missing"
+    print(text)
+}

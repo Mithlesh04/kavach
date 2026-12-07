@@ -1,0 +1,17 @@
+// Item: std.math.trunc
+// Category: misuse
+// About: trunc gives a Float, not an Int; converting it takes Int(...).
+// Spec: 14.5, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const hours: Int = Int(math.trunc(9.99))
+// expect compile error
+
+use std.math
+
+fn main() {
+    const hours: Int = math.trunc(9.99)       // error: type-mismatch
+    print(hours)
+}

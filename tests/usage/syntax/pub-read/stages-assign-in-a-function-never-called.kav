@@ -1,0 +1,38 @@
+// Item: pub(read)
+// Category: stages
+// About: Assigning a pub(read) field from another module is refused by check even in a function that is never called.
+// Spec: 10.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub, inout
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/counter.kav
+//     pub type Counter {
+//         pub(read) count: Int
+//     }
+//
+//     pub fn start() -> Counter {
+//         Counter(count: 0)
+//     }
+//
+//     pub fn tick(inout c: Counter) {
+//         c.count += 1
+//     }
+// expect compile error
+
+use counter
+
+fn reset(inout c: counter.Counter) {
+    c.count = 0                 // error: private
+}
+
+fn main() {
+    let c = counter.start()
+    counter.tick(c)
+    print(c.count)
+}

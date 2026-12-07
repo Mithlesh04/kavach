@@ -1,0 +1,14 @@
+// Item: int.bit_and
+// Category: nest
+// About: bit_and inside a comparison tests one flag.
+// Spec: 2.16, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: false
+
+fn main() {
+    const flags = 0b1001
+    const write = 0b0010
+    print(flags.bit_and(write) != 0)
+}

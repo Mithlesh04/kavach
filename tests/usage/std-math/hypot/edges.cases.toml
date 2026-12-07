@@ -1,0 +1,29 @@
+schema = 1
+item = "std.math.hypot"
+category = "edges"
+about = "hypot({x}, {y}) on {type}: {show} is {shown}."
+spec = "14.5, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn length(x: {type}, y: {type}) {
+    const size = math.hypot(x, y)
+    print({show})
+}
+
+fn main() {
+    length({x}, {y})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "x", "y", "show", "shown"]
+rows = [
+  ["zeros",            "Float",    "0.0",       "0.0",      "size.near(0.0)",   "true"],
+  ["negative-sides",   "Float",    "-5.0",      "12.0",     "size.near(13.0)",  "true"],
+  ["huge-no-overflow", "Float",    "1e308",     "1e308",    "size.is_finite()", "true"],
+  ["one-side",         "Float",    "0.0",       "-7.5",     "size.near(7.5)",   "true"],
+  ["Float32",          "Float32",  "3.0",       "4.0",      "size.near(5.0)",   "true"],
+  ["Float32-huge",     "Float32",  "3e38",      "3e38",     "size.is_infinite()", "true"],
+]

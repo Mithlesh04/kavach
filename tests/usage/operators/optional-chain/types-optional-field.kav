@@ -1,0 +1,23 @@
+// Item: operator.optional-chain
+// Category: types
+// About: Optionals don't nest: `?.` on a field that is itself optional gives one optional, none when either is.
+// Spec: 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 9
+// expect output: none
+// expect output: none
+
+type Event {
+    hour: Int?
+}
+
+fn main() {
+    const timed: Event? = Event(hour: 9)
+    const untimed: Event? = Event(hour: none)
+    const missing: Event? = none
+    print(timed?.hour)
+    print(untimed?.hour)
+    print(missing?.hour)
+}

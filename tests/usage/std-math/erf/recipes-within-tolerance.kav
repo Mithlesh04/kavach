@@ -1,0 +1,19 @@
+// Item: std.math.erf
+// Category: recipes
+// About: The share of parts within 3 mm of the target, when their sizes spread normally by 2 mm.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.sqrt, std.math.round
+// expect output: 0.87
+
+use std.math
+
+fn within(tolerance: Float, spread: Float) -> Float {
+    math.round(math.erf(tolerance / (spread * math.sqrt(2.0))), 2)
+}
+
+fn main() {
+    print(within(3.0, 2.0))
+}

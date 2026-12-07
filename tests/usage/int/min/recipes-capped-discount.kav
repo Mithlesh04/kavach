@@ -1,0 +1,16 @@
+// Item: int.min
+// Category: recipes
+// About: A discount of a tenth of the bill, capped at 500.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 200 500
+
+fn discount(total: Int) -> Int {
+    (total / 10).min(500)
+}
+
+fn main() {
+    print(discount(2000), discount(9000))
+}

@@ -1,0 +1,30 @@
+schema = 1
+item = "std.fs.read_bytes"
+category = "edges"
+about = "read_bytes reads {name}."
+spec = "14.3, 2.13"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.write_bytes, bytes.len"
+needs = "files"
+template = """
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-read-bytes-edges"
+    try fs.create_dir(dir)
+    try fs.write_bytes(dir + "/edge.bin", Bytes({items}))
+    const back = try fs.read_bytes(dir + "/edge.bin")
+    print(back.len())
+    print(back == Bytes({items}))
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["{count}", "true"]
+columns = ["name", "items", "count"]
+rows = [
+  ["an empty file",               "[]",                 "0"],
+  ["one byte",                    "[7]",                "1"],
+  ["the smallest and largest byte", "[0, 255]",         "2"],
+  ["bytes that are not UTF-8",    "[104, 105, 255, 254]", "4"],
+]

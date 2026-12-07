@@ -1,0 +1,22 @@
+// Item: std.text.nfkc
+// Category: recipes
+// About: Search titles so a full-width query or a ligature in a title still matches.
+// Spec: 14.9, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lower, string.contains, list.filter
+// expect output: ["Kavach in 10 minutes"]
+// expect output: ["The ﬁrst step"]
+
+use std.text
+
+fn matches(title: String, query: String) -> Bool {
+    text.nfkc(title).lower().contains(text.nfkc(query).lower())
+}
+
+fn main() {
+    const titles = ["The ﬁrst step", "Kavach in 10 minutes", "Other"]
+    print(titles.filter(t => matches(t, `\u{FF2B}AVACH`)))
+    print(titles.filter(t => matches(t, "first")))
+}

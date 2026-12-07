@@ -1,0 +1,15 @@
+// Item: std.time.Date.add_days
+// Category: basic
+// About: add_days gives the date a number of days later.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2026-12-04
+
+use std.time
+
+fn main() {
+    const ordered = time.Date(year: 2026, month: 11, day: 4)
+    print(ordered.add_days(30).iso())
+}

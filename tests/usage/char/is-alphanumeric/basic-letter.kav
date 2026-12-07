@@ -1,0 +1,12 @@
+// Item: char.is_alphanumeric
+// Category: basic
+// About: is_alphanumeric is true for a letter or a digit.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    print('k'.is_alphanumeric())
+}

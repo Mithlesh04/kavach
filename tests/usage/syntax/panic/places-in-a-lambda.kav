@@ -1,0 +1,22 @@
+// Item: panic
+// Category: places
+// About: A panic inside a lambda given to map stops the whole program.
+// Spec: 5.6, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: doubling
+// expect panic: negative price -5
+
+fn main() {
+    const prices = [10, 20, -5]
+    print("doubling")
+    const doubled = prices.map(p => {
+        if p < 0 {
+            panic(`negative price {p}`)
+        }
+        p * 2
+    })
+    print(doubled)
+}

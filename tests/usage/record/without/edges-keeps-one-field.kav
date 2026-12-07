@@ -1,0 +1,20 @@
+// Item: without
+// Category: edges
+// About: A without that leaves out every field but one gives a record of one field.
+// Spec: 2.24, 2.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: (id: 1)
+
+type User {
+    id: Int
+    name: String
+    secret password: String
+}
+
+fn main() {
+    const asha = User(id: 1, name: "Asha", password: "s3cret")
+    const only_id: User without name, password = asha.without(name, password)
+    print(only_id)
+}

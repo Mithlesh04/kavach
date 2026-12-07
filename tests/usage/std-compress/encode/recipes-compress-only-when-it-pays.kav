@@ -1,0 +1,25 @@
+// Item: std.compress.encode
+// Category: recipes
+// About: A server compresses a response only when it is large enough to be worth it, and says which encoding it used.
+// Spec: 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 12 bytes: identity
+// expect output: 6500 bytes: gzip
+
+use std.compress
+
+fn encoding(body: Bytes) -> String {
+    if body.len() < 1_000 {
+        return "identity"
+    }
+    const packed = compress.encode(body, Format.Gzip)
+    if packed.len() < body.len() { Format.Gzip.name() } else { "identity" }
+}
+
+fn main() {
+    for body in ["<p>Hi</p>ok!".bytes(), "<li>item</li>".repeat(500).bytes()] {
+        print(`{body.len()} bytes: {encoding(body)}`)
+    }
+}

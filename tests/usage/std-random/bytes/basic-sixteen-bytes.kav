@@ -1,0 +1,14 @@
+// Item: std.random.bytes
+// Category: basic
+// About: random.bytes gives as many random bytes as asked.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 16
+
+use std.random
+
+fn main() {
+    print(random.bytes(16).len())
+}

@@ -1,0 +1,36 @@
+// Item: test
+// Category: recipes
+// About: A test tells a short story across several calls: fill a cart, take an item out, and check the total after each step.
+// Spec: 11.8, 11.1, 7.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: assert, record, invariant, require, list.push, list.filter, list.sum
+// expect test pass
+
+type Line {
+    item: String
+    paise: Int
+
+    invariant paise >= 0 and paise < 1_000_000
+}
+
+fn total(cart: [Line]) -> Int
+    require cart.len() < 1_000
+{
+    cart.sum(line => line.paise)
+}
+
+fn without(cart: [Line], item: String) -> [Line] {
+    cart.filter(line => line.item != item)
+}
+
+test "a cart's total follows what is in it" {
+    let cart: [Line] = []
+    assert total(cart) == 0
+    cart.push(Line(item: "tea", paise: 4500))
+    cart.push(Line(item: "cups", paise: 1200))
+    assert total(cart) == 5700
+    cart = without(cart, "tea")
+    assert total(cart) == 1200
+}

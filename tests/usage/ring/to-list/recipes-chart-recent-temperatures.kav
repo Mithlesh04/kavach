@@ -1,0 +1,17 @@
+// Item: ring.to_list
+// Category: recipes
+// About: The last four temperatures are drawn as bars.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ring.push, list.map, list.join, string.repeat, for
+// expect output: #### ####### ##### ##
+
+fn main() {
+    let temps = Ring<Int, max: 4>()
+    for t in [18, 21, 24, 22, 19] {
+        temps.push(t)
+    }
+    print(temps.to_list().map(t => "#".repeat(t - 17)).join(" "))
+}

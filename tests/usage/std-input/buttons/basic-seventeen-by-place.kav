@@ -1,0 +1,17 @@
+// Item: std.input.buttons
+// Category: basic
+// About: The standard layout has 17 buttons, named by their place, so `South` is one of them.
+// Spec: 14.26
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len, list.contains
+// expect output: 17
+// expect output: true
+
+use std.input
+
+fn main() uses Input, Console {
+    print(input.buttons().len())
+    print(input.buttons().contains("South"))
+}

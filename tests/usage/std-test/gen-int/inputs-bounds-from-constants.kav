@@ -1,0 +1,26 @@
+// Item: std.test.Gen.int
+// Category: inputs
+// About: gen.int takes its bounds from module constants, one of them in an expression.
+// Spec: 14.7, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Sample, ensure, const
+// expect test pass
+
+const first_floor = 1
+const top_floor = 12
+
+type Trip: Sample {
+    floor: Int
+
+    fn sample(gen: Gen) -> Trip {
+        Trip(floor: gen.int(first_floor, top_floor - 1))
+    }
+}
+
+fn floors_left(t: Trip) -> Int
+    ensure result >= 1 and result <= 11
+{
+    top_floor - t.floor
+}

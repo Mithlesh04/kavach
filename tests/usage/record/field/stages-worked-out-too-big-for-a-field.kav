@@ -1,0 +1,24 @@
+// Item: record.field
+// Category: stages
+// About: The same value set into an Int8 field, worked out only while running, panics when it doesn't fit.
+// Spec: 2.4, 2.1, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 20
+// expect panic
+
+type Seat {
+    row: Int8
+}
+
+fn move_to(seat: Seat, row: Int) -> Seat {
+    let moved = seat
+    moved.row = Int8(row)
+    moved
+}
+
+fn main() {
+    print(move_to(Seat(row: 10), 20).row)
+    print(move_to(Seat(row: 10), 300).row)
+}

@@ -1,0 +1,22 @@
+// Item: kavach-cli.fix
+// Category: forms
+// About: kavach fix renames a variable in the wrong style to snake_case, with every use.
+// Spec: 12.7, 1.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: names
+// Stages: check, fix
+// Fix:
+//     fn main() {
+//         const total_price = 138
+//         print(total_price)
+//         print(total_price * 2)
+//     }
+// expect compile error
+
+fn main() {
+    const totalPrice = 138             // error: style
+    print(totalPrice)
+    print(totalPrice * 2)
+}

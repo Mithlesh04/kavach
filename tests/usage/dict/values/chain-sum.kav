@@ -1,0 +1,14 @@
+// Item: dict.values
+// Category: chain
+// About: The values feed sum, giving the total in stock.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum
+// expect output: 6
+
+fn main() {
+    const stock = {"tea": 4, "milk": 0, "sugar": 2}
+    print(stock.values().sum(n => n))
+}

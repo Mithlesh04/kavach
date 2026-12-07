@@ -1,0 +1,15 @@
+// Item: std.random.float
+// Category: basic
+// About: random.float gives a number from 0.0 up to, not including, 1.0.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.random
+
+fn main() {
+    const x = random.float()
+    print(x >= 0.0 and x < 1.0)
+}

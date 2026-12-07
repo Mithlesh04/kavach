@@ -1,0 +1,26 @@
+schema = 1
+item = "std.math.atan2"
+category = "edges"
+about = "atan2({y}, {x}) on {type} is near {near}."
+spec = "14.5, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn heading(y: {type}, x: {type}) {
+    print(math.atan2(y, x).near({near}))
+}
+
+fn main() {
+    heading({y}, {x})
+}
+'''
+expect_output = ["true"]
+columns = ["case", "type", "y", "x", "near"]
+rows = [
+  ["along-the-axis",   "Float",    "0.0",    "5.0",   "0.0"],
+  ["straight-down",    "Float",    "-3.0",   "0.0",   "-math.pi / 2.0"],
+  ["tiny-y",           "Float",    "1e-300", "1.0",   "0.0"],
+  ["Float32",          "Float32",  "1.0",    "0.0",   "Float32(math.pi) / 2.0"],
+]

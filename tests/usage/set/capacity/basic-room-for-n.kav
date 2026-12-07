@@ -1,0 +1,20 @@
+// Item: set.capacity
+// Category: basic
+// About: Set.capacity(n) makes an empty set of at most n values, for an n known only while running.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.add, set.is_full
+// expect output: Set.of("asha", "ravi") true
+
+fn new_seen(size: Int) -> Set<String> {
+    Set.capacity(size)
+}
+
+fn main() {
+    let seen = new_seen(2)
+    seen.add("asha")
+    seen.add("ravi")
+    print(`{seen} {seen.is_full()}`)
+}

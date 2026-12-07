@@ -1,0 +1,24 @@
+// Item: char.is_lower
+// Category: inputs
+// About: is_lower takes a Char from a loop over a parameter's characters.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars
+// expect output: true
+// expect output: false
+
+fn all_small(word: String) -> Bool {
+    for c in word.chars() {
+        if not c.is_lower() {
+            return false
+        }
+    }
+    true
+}
+
+fn main() {
+    print(all_small("chai"))
+    print(all_small("Chai"))
+}

@@ -1,0 +1,26 @@
+// Item: std.http.post
+// Category: recipes
+// About: A program posts its log lines in one batch, and the collector says how many it stored.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.text, std.net.listen, list.join, string.lines
+// Needs: net
+// expect output: 200 stored 3 lines
+
+use std.http
+use std.net
+
+fn collect(r: Request) -> Response {
+    const lines = (r.body.text() ?? "").lines()
+    http.text(200, `stored {lines.len()} lines`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, collect)
+    const batch = ["started", "order 7 paid", "stopped"].join(`\n`)
+    const answer = try http.post(`http://{listener.address()}/logs`, batch.bytes())
+    print(`{answer.status} {answer.body.text() ?? ""}`)
+}

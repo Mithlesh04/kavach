@@ -1,0 +1,21 @@
+// Item: let
+// Category: places
+// About: A let made inside a lambda's block is the lambda's own and can change there.
+// Spec: 1.4, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, for
+// expect output: [3, 12]
+
+fn main() {
+    const rows = [[1, 2], [3, 4, 5]]
+    const totals = rows.map(row => {
+        let sum = 0
+        for n in row {
+            sum += n
+        }
+        sum
+    })
+    print(totals)
+}

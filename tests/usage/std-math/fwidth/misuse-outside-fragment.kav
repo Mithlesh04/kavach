@@ -1,0 +1,23 @@
+// Item: std.math.fwidth
+// Category: misuse
+// About: fwidth works only in a gpu fragment fn; in an ordinary fn it is a compile error.
+// Spec: 14.5, 15.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     gpu fragment fn edge_width(s: Spot) -> (Float32, Float32, Float32, Float32) {
+//         const width = math.fwidth(s.shade)
+//         (width, width, width, 1.0)
+//     }
+// expect compile error
+
+use std.math
+
+fn edge_width(coverage: Float32) -> Float32 {
+    math.fwidth(coverage)       // error: gpu
+}
+
+fn main() {
+    print(edge_width(0.75))
+}

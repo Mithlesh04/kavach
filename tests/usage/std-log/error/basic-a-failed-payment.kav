@@ -1,0 +1,19 @@
+// Item: std.log.error
+// Category: basic
+// About: log.error writes the event with ERROR in front.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ERROR PaymentFailed(order_id: 7, code: "card_declined")
+
+use std.log
+
+type PaymentFailed: LogEvent {
+    order_id: Int
+    code: String
+}
+
+fn main() {
+    log.error(PaymentFailed(order_id: 7, code: "card_declined"))
+}

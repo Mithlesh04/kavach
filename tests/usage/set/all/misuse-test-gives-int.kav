@@ -1,0 +1,16 @@
+// Item: set.all
+// Category: misuse
+// About: all's test gives a Bool: a lambda giving a number is a type mismatch.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const amounts = Set.of(120, 45)
+//     print(amounts.all(a => a % 5 == 0))
+// expect compile error
+
+fn main() {
+    const amounts = Set.of(120, 45)
+    print(amounts.all(a => a % 5))     // error: type-mismatch
+}

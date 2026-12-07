@@ -1,0 +1,16 @@
+// Item: float.bits
+// Category: inputs
+// About: bits is called on a function's result.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4611686018427387904
+
+fn double(value: Float) -> Float {
+    value * 2.0
+}
+
+fn main() {
+    print(double(1.0).bits())
+}

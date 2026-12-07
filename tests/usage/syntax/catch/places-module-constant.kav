@@ -1,0 +1,22 @@
+// Item: catch
+// Category: places
+// About: A module constant may call a function that can fail when a catch gives its value.
+// Spec: 5.3, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: const, fail
+// expect output: port 8080
+
+type PortError = NotANumber(text: String)
+
+fn parse_port(text: String) -> Int ! PortError {
+    const n = Int(text) catch _ => fail PortError.NotANumber(text: text)
+    n
+}
+
+const port = parse_port("80x") catch 8080
+
+fn main() {
+    print(`port {port}`)
+}

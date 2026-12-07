@@ -1,0 +1,16 @@
+// Item: std.math.abs
+// Category: misuse
+// About: math.abs takes one number; with two it is a compile error.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(math.abs(-3))
+// expect compile error
+
+use std.math
+
+fn main() {
+    print(math.abs(-3, 1))       // error: arguments
+}

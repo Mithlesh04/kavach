@@ -1,0 +1,17 @@
+// Item: stream.min
+// Category: types
+// About: min of a stream of String gives the first text in order.
+// Spec: 2.22, 14.2, 1.8, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// expect output: asha
+
+fn first_name(names: Stream<String>) -> String? {
+    names.min()
+}
+
+fn main() {
+    print(first_name(["ravi", "asha", "zoya"]))
+}

@@ -1,0 +1,13 @@
+// Item: int.mod
+// Category: basic
+// About: mod turns 26 hours into the hour of the day.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2
+
+fn main() {
+    const hour = 26
+    print(hour.mod(24))
+}

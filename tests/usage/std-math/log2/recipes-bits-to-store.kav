@@ -1,0 +1,19 @@
+// Item: std.math.log2
+// Category: recipes
+// About: The bits needed to store every number below a count, as a whole number.
+// Spec: 14.5, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.ceil, int
+// expect output: 10
+
+use std.math
+
+fn bits_for(count: Int) -> Int {
+    Int(math.ceil(math.log2(Float(count))))
+}
+
+fn main() {
+    print(bits_for(1000))
+}

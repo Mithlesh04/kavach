@@ -1,0 +1,18 @@
+// Item: string.len
+// Category: places
+// About: len is used in a require contract of a function.
+// Spec: 14.2, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: A.
+
+fn initial(name: String) -> String
+    require name.len() > 0
+{
+    name[:1] + "."
+}
+
+fn main() {
+    print(initial("Asha"))
+}

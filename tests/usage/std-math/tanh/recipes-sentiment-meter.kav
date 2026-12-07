@@ -1,0 +1,19 @@
+// Item: std.math.tanh
+// Category: recipes
+// About: A sentiment score squashed by tanh and shown as a whole percent.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.round
+// expect output: 46.0
+
+use std.math
+
+fn meter(score: Float) -> Float {
+    math.round(math.tanh(score) * 100.0)
+}
+
+fn main() {
+    print(meter(0.5))
+}

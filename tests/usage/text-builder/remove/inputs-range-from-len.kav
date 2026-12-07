@@ -1,0 +1,19 @@
+// Item: text-builder.remove
+// Category: inputs
+// About: remove takes a range worked out from the builder's len, to drop a last separator.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: text-builder.push, text-builder.len, text-builder.to_string
+// expect output: tea, milk, sugar
+
+fn main() {
+    let list = TextBuilder()
+    for item in ["tea", "milk", "sugar"] {
+        list.push(item)
+        list.push(", ")
+    }
+    list.remove(list.len() - 2, list.len())
+    print(list.to_string())
+}

@@ -1,0 +1,16 @@
+// Item: std.collections.flatten
+// Category: places
+// About: A module constant may be made with flatten.
+// Spec: 14.9, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["GET", "HEAD", "POST", "PUT"]
+
+use std.collections
+
+const methods = collections.flatten([["GET", "HEAD"], ["POST", "PUT"]])
+
+fn main() {
+    print(methods)
+}

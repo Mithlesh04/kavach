@@ -1,0 +1,31 @@
+// Item: std.fs.write_text
+// Category: stages
+// About: A test that reaches C runs in native code; given Fs = fake it gets the same disk in memory there, so it runs and passes.
+// Spec: 11.2, 11.8, 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, extern, std.fs.read_text
+// Stages: test
+// File: kavach.toml
+//     [package]
+//     name = "usage-fs-native-fake-disk"
+//     version = "0.1.0"
+//     unsafe = true
+// expect test pass
+
+use std.fs
+
+extern c "m" {
+    fn erf(x: Float) -> Float
+}
+
+fn error_function(x: Float) -> Float {
+    unsafe { erf(x) }
+}
+
+test "a C call and the disk in memory" uses Fs with Fs = fake {
+    const zero = error_function(0.0)
+    try fs.write_text("results/erf.txt", `{zero}`)
+    assert (try fs.read_text("results/erf.txt")) == "0.0"
+}

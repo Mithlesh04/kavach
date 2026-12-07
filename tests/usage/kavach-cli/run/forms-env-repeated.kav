@@ -1,0 +1,20 @@
+// Item: kavach-cli.run
+// Category: forms
+// About: --env may be given more than once, one variable each time.
+// Spec: 10.5, 10.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: env, reveal
+// Command: kavach run --env SHOP_HOST=localhost --env SHOP_PORT=9000
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect output: localhost:9000
+
+fn main() {
+    const host = reveal(env("SHOP_HOST") catch "unset")
+    const port = reveal(env("SHOP_PORT") catch "unset")
+    print(`{host}:{port}`)
+}

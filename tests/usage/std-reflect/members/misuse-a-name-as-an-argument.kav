@@ -1,0 +1,18 @@
+// Item: std.reflect.members
+// Category: misuse
+// About: members takes no arguments; one member is asked for with has_member.
+// Spec: 14.32
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(Order(id: 1).has_member("id"))
+// expect compile error
+
+type Order {
+    id: Int
+}
+
+fn main() {
+    print(Order.members("id"))     // error: arguments
+}

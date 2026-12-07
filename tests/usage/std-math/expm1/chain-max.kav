@@ -1,0 +1,19 @@
+// Item: std.math.expm1
+// Category: chain
+// About: The growth feeds max, which keeps a loss from going below -0.5.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.max
+// expect output: -0.5
+
+use std.math
+
+fn change(rate: Float) -> Float {
+    math.expm1(rate).max(-0.5)
+}
+
+fn main() {
+    print(change(-3.0))
+}

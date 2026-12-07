@@ -1,0 +1,20 @@
+// Item: kavach-toml.build.version_flag
+// Category: basic
+// About: version_flag = false, the default written out, is valid, and the program prints as written.
+// Spec: 10.5, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "notes"
+//     version = "1.2.0"
+//
+//     [build]
+//     version_flag = false
+// expect output: 3 notes
+
+fn main() {
+    const notes = ["milk", "tea", "rice"]
+    print(`{notes.len()} notes`)
+}

@@ -1,0 +1,22 @@
+schema = 1
+item = "set.len"
+category = "edges"
+about = "len of {values} is {len}."
+spec = "14.2, 2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const values: {type} = {values}
+    print(values.len())
+}}
+'''
+expect_output = ["{len}"]
+columns = ["id", "type", "values", "len"]
+rows = [
+  ["empty",             "Set<String>",       "Set.of()",                        "0"],
+  ["zeros",             "Set<Float>",        "Set.of(0.0, -0.0, 0.0)",          "1"],
+  ["nested-counts-top", "Set<Set<Int>>",     "Set.of(Set.of(1, 2, 3))",         "1"],
+  ["tuples",            "Set<(Int, Int)>",   "Set.of((1, 2), (2, 1), (1, 2))",  "2"],
+  ["limited-full",      "Set<Int, max: 2>",  "Set.of(5, 6)",                    "2"],
+]

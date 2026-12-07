@@ -1,0 +1,13 @@
+// Item: decimal.max
+// Category: basic
+// About: max gives the higher of two bids.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 101.25
+
+fn main() {
+    const first_bid: Decimal = 99.75
+    print(first_bid.max(101.25))
+}

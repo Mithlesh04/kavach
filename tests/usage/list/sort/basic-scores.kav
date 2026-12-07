@@ -1,0 +1,13 @@
+// Item: list.sort
+// Category: basic
+// About: sort gives a sorted copy of a list of numbers, smallest first.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [60, 72, 95]
+
+fn main() {
+    const scores = [72, 95, 60]
+    print(scores.sort())
+}

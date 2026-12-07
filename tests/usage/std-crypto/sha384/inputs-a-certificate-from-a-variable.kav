@@ -1,0 +1,19 @@
+// Item: std.crypto.sha384
+// Category: inputs
+// About: The bytes may be a variable or a call's result; the digest depends only on them.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.crypto
+
+fn certificate() -> Bytes {
+    Bytes([48, 130, 1, 10])
+}
+
+fn main() {
+    const der = Bytes([48, 130, 1, 10])
+    print(crypto.sha384(der) == crypto.sha384(certificate()))
+}

@@ -1,0 +1,22 @@
+// Item: kavach-cli.run
+// Category: edges
+// About: kavach run ends with the exit code the program ends with.
+// Spec: 10.5, 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.exit
+// Command: kavach run
+// File: kavach.toml
+//     [package]
+//     name = "sync"
+//     version = "0.1.0"
+// expect output: nothing to sync
+// expect exit: 3
+
+use std.cli
+
+fn main() {
+    print("nothing to sync")
+    cli.exit(3)
+}

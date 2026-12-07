@@ -1,0 +1,25 @@
+schema = 1
+item = "set.add"
+category = "edges"
+about = "add of {value} to {start} leaves {len} values."
+spec = "14.2, 2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    let seen: {type} = {start}
+    seen.add({value})
+    print(seen.len())
+}}
+'''
+expect_output = ["{len}"]
+columns = ["id", "type", "start", "value", "len"]
+rows = [
+  ["to-empty",          "Set<Int>",              "Set.of()",           "5",          "1"],
+  ["negative-zero",     "Set<Float>",            "Set.of(0.0)",        "-0.0",       "1"],
+  ["equal-tuple",       "Set<(Int, String)>",    'Set.of((1, "a"))',   '(1, "a")',   "1"],
+  ["list-other-order",  "Set<[Int]>",            "Set.of([1, 2])",     "[2, 1]",     "2"],
+  ["held-in-full-set",  "Set<Int, max: 1>",      "Set.of(7)",          "7",          "1"],
+  ["unicode",           "Set<String>",           'Set.of("chai")',     '"नमस्ते"',   "2"],
+  ["none",              "Set<Int?>",             "Set.of(1)",          "none",       "2"],
+]

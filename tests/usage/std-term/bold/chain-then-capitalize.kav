@@ -1,0 +1,15 @@
+// Item: std.term.bold
+// Category: chain
+// About: capitalize on the result of term.bold changes the plain text's first letter, as no escape code comes before it.
+// Spec: 14.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.capitalize
+// expect output: Total
+
+use std.term
+
+fn main() {
+    print(term.bold("total").capitalize())
+}

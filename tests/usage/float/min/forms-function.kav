@@ -1,0 +1,17 @@
+// Item: float.min
+// Category: forms
+// About: min is written as a method or as the function math.min, with the same result.
+// Spec: 14.2, 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.min
+// expect output: 12.25 12.25
+
+use std.math
+
+fn main() {
+    const morning = 18.5
+    const evening = 12.25
+    print(morning.min(evening), math.min(morning, evening))
+}

@@ -1,0 +1,14 @@
+// Item: int.is_odd
+// Category: mix
+// About: is_odd as the test of a list's count finds the odd numbers, negative ones too.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.count
+// expect output: 3
+
+fn main() {
+    const numbers = [3, 8, -5, 0, 11]
+    print(numbers.count(n => n.is_odd()))
+}

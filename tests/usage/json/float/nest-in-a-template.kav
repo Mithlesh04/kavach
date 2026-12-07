@@ -1,0 +1,13 @@
+// Item: json.float
+// Category: nest
+// About: Floats read from a Json are multiplied inside a template.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: area 7.5
+
+fn main() {
+    const doc: Json = {"w": 2.5, "h": 3}
+    print(`area {(doc["w"].float() ?? 0.0) * (doc["h"].float() ?? 0.0)}`)
+}

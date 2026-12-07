@@ -1,0 +1,60 @@
+schema = 1
+item = "kavach-cli.query"
+category = "basic"
+about = "kavach query {question} answers from the project's code, one line per hit, and ends with exit code 0."
+spec = "13.2, 13.9"
+since = "1.0.0"
+source = "ai"
+command = "kavach query {question}"
+template = '''
+use orders
+
+fn main() ! Error {
+    const list = [orders.Order(id: 1, amount: 100, paid: true)]
+    const total = orders.total_paid(list)
+    try orders.refund(list[0])
+    print(total)
+}
+'''
+expect_exit = 0
+columns = ["name", "question"]
+rows = [
+  ["callers",       "callers orders.total_paid"],
+  ["uses",          "uses Fs"],
+  ["fails",         "fails RefundError"],
+  ["type-own",      "type Order"],
+  ["type-built-in", "type String"],
+  ["type-at-line",  "type total:5 src/main.kav"],
+  ["find",          "find refund"],
+  ["find-in-file",  "find refund src/orders.kav"],
+  ["tokens-json",   "tokens --format json src"],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "shop"
+version = "0.1.0"
+'''
+"src/orders.kav" = '''
+use std.fs
+
+pub type Order {
+    id: Int
+    amount: Int
+    paid: Bool
+}
+
+pub type RefundError = NotPaid | Unknown
+
+pub fn total_paid(orders: [Order]) -> Int {
+    orders.filter(o => o.paid).sum(o => o.amount)
+}
+
+pub fn refund(order: Order) ! Error uses Fs {
+    if not order.paid {
+        fail RefundError.NotPaid
+    }
+    try fs.write_text("refunds.txt", `{{order.id}}`)
+}
+'''

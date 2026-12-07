@@ -1,0 +1,17 @@
+// Item: freeze
+// Category: misuse
+// About: An item get() hands out of a frozen dict stays frozen, so it can't be changed.
+// Spec: 2.20, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     let tags = (groups.get("a") ?? panic("no group a")).unfreeze()
+// expect compile error
+
+fn main() {
+    const groups = {"a": ["x"]}.freeze()
+    let tags = groups.get("a") ?? panic("no group a")
+    tags.push("y")                   // error: type-mismatch
+    print(tags)
+}

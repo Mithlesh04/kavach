@@ -1,0 +1,23 @@
+// Item: kavach-cli.run
+// Category: forms
+// About: kavach run --replay gives the program the clock's answer the journal holds, not the real time.
+// Spec: 10.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.now_ms
+// Command: kavach run --replay run.journal
+// File: kavach.toml
+//     [package]
+//     name = "dice"
+//     version = "0.1.0"
+// File: run.journal
+//     {"journal":"run","version":1}
+//     {"call":"time.now_ms()","ok":1764921600123}
+// expect output: started at 1764921600123
+
+use std.time
+
+fn main() {
+    print(`started at {time.now_ms()}`)
+}

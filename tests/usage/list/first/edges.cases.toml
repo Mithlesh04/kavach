@@ -1,0 +1,22 @@
+schema = 1
+item = "list.first"
+category = "edges"
+about = "first of {what} is {shown}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    print(items.first())
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "shown"]
+rows = [
+  ["empty",         "an empty list",                 "[Int]",       "[]",                    "none"],
+  ["one",           "a list of one",                 "[Int]",       "[-1]",                  "-1"],
+  ["unicode-text",  "a list of Unicode text",        "[String]",    "[\"नमस्ते\", \"chai\"]", "नमस्ते"],
+  ["nested-empty",  "a list whose first item is []", "[[Int]]",     "[[], [1]]",             "[]"],
+  ["largest-int",   "a list of the largest Int",     "[Int]",       "[9223372036854775807]", "9223372036854775807"],
+]

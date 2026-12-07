@@ -1,0 +1,15 @@
+// Item: float.near
+// Category: misuse
+// About: near uses its default tolerances and takes no tolerance argument.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print((measured - 0.3).abs() <= 0.01)
+// expect compile error
+
+fn main() {
+    let measured = 0.305
+    print(measured.near(0.3, 0.01))       // error: arguments
+}

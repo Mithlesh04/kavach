@@ -1,0 +1,18 @@
+// Item: kavach-cli.check
+// Category: inputs
+// About: kavach check with a file in no project checks that file alone, and finds its error.
+// Spec: 10.5, 10.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach check notes.kav
+// File: notes.kav
+//     fn main() {
+//         const count: Int = "three"         // error: type-mismatch
+//         print(count)
+//     }
+// expect compile error
+
+fn main() {
+    print("not checked")
+}

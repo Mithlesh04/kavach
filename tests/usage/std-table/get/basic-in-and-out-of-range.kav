@@ -1,0 +1,28 @@
+// Item: std.table.Table.get
+// Category: basic
+// About: get gives a row, or none past the end.
+// Spec: 14.34
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: south
+// expect output: none
+
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+fn main() {
+    const sales = table.of([
+        Sale(region: "north", month: 1, amount: 120.0),
+        Sale(region: "south", month: 1, amount: 80.0),
+        Sale(region: "north", month: 2, amount: 100.0),
+    ])
+    const t = sales
+    print(t.get(1)?.region ?? "none")
+    print(t.get(9)?.region ?? "none")
+}

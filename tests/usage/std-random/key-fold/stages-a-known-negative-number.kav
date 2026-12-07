@@ -1,0 +1,14 @@
+// Item: std.random.Key.fold
+// Category: stages
+// About: A number of -1 known while compiling always breaks fold's require, so it is refused before the program runs.
+// Spec: 14.15, 7.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect compile error
+
+use std.random
+
+fn main() {
+    print(random.key(42).fold(-1))     // error: always-fails
+}

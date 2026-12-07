@@ -1,0 +1,20 @@
+// Item: ensure
+// Category: edges
+// About: result can be a Bool, compared with another Bool expression.
+// Spec: 7.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+// expect output: false
+
+fn is_even(n: Int) -> Bool
+    ensure result == (n % 2 == 0)
+{
+    n % 2 == 0
+}
+
+fn main() {
+    print(is_even(4))
+    print(is_even(7))
+}

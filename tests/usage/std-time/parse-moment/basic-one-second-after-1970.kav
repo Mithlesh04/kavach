@@ -1,0 +1,14 @@
+// Item: std.time.parse_moment
+// Category: basic
+// About: parse_moment reads a date and time with Z and gives the moment in milliseconds since 1970 UTC.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1000
+
+use std.time
+
+fn main() ! Error {
+    print(try time.parse_moment("1970-01-01T00:00:01Z"))
+}

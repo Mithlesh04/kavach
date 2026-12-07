@@ -1,0 +1,27 @@
+schema = 1
+item = "optional"
+category = "convert"
+about = "An Int? turned into {name} with {code}."
+spec = "2.7, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn show(value: Int?) {
+    print({code})
+}
+
+fn main() {
+    show(5)
+    show(none)
+}
+'''
+expect_output = ["{present}", "{missing}"]
+columns = ["name", "code", "present", "missing"]
+rows = [
+  ["text",               "String(value)",        "5",        "none"],
+  ["a-template",         "`got {value}`",      "got 5",    "got none"],
+  ["a-default",          "value ?? 0",           "5",        "0"],
+  ["a-list",             "[value, value]",       "[5, 5]",   "[none, none]"],
+  ["a-tuple",            "(value, \"x\")",       "(5, \"x\")", "(none, \"x\")"],
+  ["a-plain-int",        "(value ?? 0) + 1",     "6",        "1"],
+]

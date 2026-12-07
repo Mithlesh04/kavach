@@ -1,0 +1,32 @@
+schema = 1
+item = "freeze"
+category = "inputs"
+about = "freeze() is called on {name}, and the frozen value prints as it."
+spec = "2.20, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn lines_of(order: Order) -> [String] {
+    order.lines
+}
+
+fn main() {
+    const order = Order(id: 7, lines: ["tea", "cake"])
+    print({code}.freeze())
+    print(lines_of(order).len())
+}
+'''
+expect_output = ["{shown}", "2"]
+columns = ["name", "code", "shown"]
+rows = [
+  ["a-record",       "order",                           "Order(id: 7, lines: [\"tea\", \"cake\"])"],
+  ["a-call-result",  "lines_of(order)",                 "[\"tea\", \"cake\"]"],
+  ["a-list-literal", "[order.id, 8]",                   "[7, 8]"],
+  ["a-with-copy",    "(order with { id: 8 })",          "Order(id: 8, lines: [\"tea\", \"cake\"])"],
+  ["text",           "order.lines[0]",                  "tea"],
+]

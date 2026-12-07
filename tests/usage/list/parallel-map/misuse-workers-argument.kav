@@ -1,0 +1,16 @@
+// Item: list.parallel_map
+// Category: misuse
+// About: The most tasks at a time is given as `max`; a `workers` argument, as thread pools call it, is refused.
+// Spec: 9.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const sizes = [3, 1, 2]
+//     print(sizes.parallel_map(n => n * 10, max: 2))
+// expect compile error
+
+fn main() {
+    const sizes = [3, 1, 2]
+    print(sizes.parallel_map(n => n * 10, workers: 2))     // error: arguments
+}

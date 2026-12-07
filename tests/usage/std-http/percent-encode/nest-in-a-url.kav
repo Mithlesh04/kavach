@@ -1,0 +1,15 @@
+// Item: std.http.percent_encode
+// Category: nest
+// About: http.percent_encode is called inside the text that builds a URL.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: /search?q=tea%2Fcoffee&page=2
+
+use std.http
+
+fn main() {
+    const word = "tea/coffee"
+    print("/search?q=" + http.percent_encode(word) + "&page=2")
+}

@@ -1,0 +1,140 @@
+schema = 1
+item = "fn"
+category = "inputs"
+about = "A call to label written with {style} arguments, each made as {arg}, {at}."
+spec = "3.1, 3.2, 3.7"
+since = "1.0.0"
+source = "ai"
+uses = "named-arguments"
+strength = "pairwise"
+template = """
+fn label(name: String, count: Int = 1, unit: String = "kg") -> String {
+    `{{count}} {{unit}} of {{name}}`
+}
+
+fn main() {
+    {arg.setup}{at.open}label({style.args}){at.close}{style.mark}{arg.mark}{at.after}
+}
+"""
+expect_output = ["{at.show}"]
+
+# How the arguments are written. `out` is the text label gives, `len` its
+# length in characters.
+[[axes.style]]
+name = "positional"
+args = "{arg.item}, {arg.amount}, {arg.unit}"
+out = "3 g of rice"
+len = "11"
+mark = ""
+
+[[axes.style]]
+name = "the last one named"
+args = "{arg.item}, {arg.amount}, unit: {arg.unit}"
+out = "3 g of rice"
+len = "11"
+mark = ""
+
+[[axes.style]]
+name = "all named"
+args = "name: {arg.item}, count: {arg.amount}, unit: {arg.unit}"
+out = "3 g of rice"
+len = "11"
+mark = ""
+
+[[axes.style]]
+name = "all named in reverse order"
+args = "unit: {arg.unit}, count: {arg.amount}, name: {arg.item}"
+out = "3 g of rice"
+len = "11"
+mark = ""
+
+[[axes.style]]
+name = "the last default left out"
+args = "{arg.item}, {arg.amount}"
+out = "3 kg of rice"
+len = "12"
+mark = ""
+
+[[axes.style]]
+name = "the middle default skipped by naming the last"
+args = "{arg.item}, unit: {arg.unit}"
+out = "1 g of rice"
+len = "11"
+mark = ""
+
+# Bad: a named argument must name one of the parameters (3.2).
+[[axes.style]]
+name = "a name that is no parameter"
+args = "{arg.item}, amount: {arg.amount}"
+out = ""
+len = ""
+mark = "    // error: arguments"
+expect_compile_error = true
+
+# How each argument's value is made. Every way gives "rice", 3 and "g".
+# Only the name is kept in a variable: every style passes it, so the
+# variable is always read.
+[[axes.arg]]
+name = "a literal"
+setup = ""
+item = "\"rice\""
+amount = "3"
+unit = "\"g\""
+mark = ""
+
+[[axes.arg]]
+name = "a variable"
+setup = "const item = \"rice\"\n    "
+item = "item"
+amount = "3"
+unit = "\"g\""
+mark = ""
+
+[[axes.arg]]
+name = "an expression"
+setup = ""
+item = "\"ri\" + \"ce\""
+amount = "1 + 2"
+unit = "\"g\" + \"\""
+mark = ""
+
+[[axes.arg]]
+name = "a call's result"
+setup = ""
+item = "\"RICE\".lower()"
+amount = "\"abc\".len()"
+unit = "\"G\".lower()"
+mark = ""
+
+# Bad: an argument must have its parameter's type, with no conversion (3.1).
+# It is the name, which every style passes.
+[[axes.arg]]
+name = "a number where text goes"
+setup = ""
+item = "42"
+amount = "3"
+unit = "\"g\""
+mark = "    // error: type-mismatch"
+expect_compile_error = true
+
+# Where the call stands.
+[[axes.at]]
+name = "printed"
+open = "print("
+close = ")"
+after = ""
+show = "{style.out}"
+
+[[axes.at]]
+name = "kept in a const, then printed"
+open = "const shown = "
+close = ""
+after = "\n    print(shown)"
+show = "{style.out}"
+
+[[axes.at]]
+name = "its result's length printed"
+open = "print("
+close = ".len())"
+after = ""
+show = "{style.len}"

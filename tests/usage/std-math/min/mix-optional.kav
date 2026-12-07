@@ -1,0 +1,19 @@
+// Item: std.math.min
+// Category: mix
+// About: math.min with an optional: missing stock counts as 0 before the smaller is taken.
+// Spec: 14.5, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: optional
+// expect output: 0 3 5
+
+use std.math
+
+fn can_ship(stock: Int?, wanted: Int) -> Int {
+    math.min(stock ?? 0, wanted)
+}
+
+fn main() {
+    print(can_ship(none, 5), can_ship(3, 5), can_ship(9, 5))
+}

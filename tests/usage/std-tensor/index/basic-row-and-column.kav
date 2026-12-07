@@ -1,0 +1,17 @@
+// Item: std.tensor.Tensor.index
+// Category: basic
+// About: A tensor is indexed with one number for each dimension, # counting from the end.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+// expect output: 2
+
+use std.tensor
+
+fn main() {
+    const m = tensor.of_rows([[1, 2], [3, 4]])
+    print(m[1, 0])
+    print(m[0, #1])
+}

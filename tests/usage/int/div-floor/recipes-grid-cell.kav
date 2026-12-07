@@ -1,0 +1,19 @@
+// Item: int.div_floor
+// Category: recipes
+// About: A point on a map is put in its grid cell, negative coordinates too.
+// Spec: 14.2, 2.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple
+// expect output: (-1, 1)
+// expect output: (3, -4)
+
+fn cell(x: Int, y: Int, size: Int) -> (Int, Int) {
+    (x.div_floor(size), y.div_floor(size))
+}
+
+fn main() {
+    print(cell(-5, 12, 10))
+    print(cell(35, -40, 10))
+}

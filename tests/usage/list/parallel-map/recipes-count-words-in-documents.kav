@@ -1,0 +1,23 @@
+// Item: list.parallel_map
+// Category: recipes
+// About: Words are counted in several documents at once, at most two at a time, and reported in their order.
+// Spec: 9.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.words, list.enumerate, for
+// expect output: document 1: 6 words
+// expect output: document 2: 2 words
+// expect output: document 3: 0 words
+
+fn count_words(text: String) -> Int {
+    text.words().len()
+}
+
+fn main() {
+    const documents = ["to be or not to be", "hello world", ""]
+    const counts = documents.parallel_map(count_words, max: 2)
+    for (i, n) in counts.enumerate() {
+        print(`document {i + 1}: {n} words`)
+    }
+}

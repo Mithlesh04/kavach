@@ -1,0 +1,27 @@
+// Item: literal
+// Category: mix
+// About: Tagged literals are items of a list that is mapped to their texts and joined.
+// Spec: 10.15, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.join, lambda
+// expect output: /orders /cart /help
+
+type Route {
+    text: String
+}
+
+literal route: Route check check_route
+
+fn check_route(text: String) -> [LiteralProblem] {
+    if text.starts_with("/") {
+        return []
+    }
+    [LiteralProblem(at: 0, message: "a route starts with /")]
+}
+
+fn main() {
+    const routes = [route"/orders", route"/cart", route"/help"]
+    print(routes.map(r => r.text).join(" "))
+}

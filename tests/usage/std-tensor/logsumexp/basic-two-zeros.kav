@@ -1,0 +1,14 @@
+// Item: std.tensor.Tensor.logsumexp
+// Category: basic
+// About: logsumexp of two zeros is ln 2.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0.6931471805599453
+
+use std.tensor
+
+fn main() {
+    print(tensor.of([0.0, 0.0]).logsumexp())
+}

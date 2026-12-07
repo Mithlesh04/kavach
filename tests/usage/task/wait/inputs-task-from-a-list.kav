@@ -1,0 +1,20 @@
+// Item: task.wait
+// Category: inputs
+// About: wait is called on tasks taken from a list, in any order.
+// Spec: 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, try
+// expect output: 6
+// expect output: 2
+
+fn double(n: Int) -> Int {
+    n * 2
+}
+
+fn main() ! Error {
+    const jobs = [spawn double(1), spawn double(2), spawn double(3)]
+    print(try jobs[2].wait())
+    print(try jobs[0].wait())
+}

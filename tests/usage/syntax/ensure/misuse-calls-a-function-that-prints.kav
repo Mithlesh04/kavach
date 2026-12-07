@@ -1,0 +1,26 @@
+// Item: ensure
+// Category: misuse
+// About: An ensure must be pure, so it can't call a function that uses a capability.
+// Spec: 7.5, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn double(n: Int) -> Int
+//         ensure result == n * 2
+// expect compile error
+
+fn logged(n: Int) -> Bool uses Console {
+    print(`checking {n}`)
+    n > 0
+}
+
+fn double(n: Int) -> Int
+    ensure logged(result)           // error: contract
+{
+    n * 2
+}
+
+fn main() {
+    print(double(2))
+}

@@ -1,0 +1,23 @@
+schema = 1
+item = "set.find"
+category = "edges"
+about = "find over {values} with `{f}` gives {shown}."
+spec = "14.2, 2.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const values: {type} = {values}
+    print(values.find({f}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "type", "values", "f", "shown"]
+rows = [
+  ["empty",           "Set<Int>",         "Set.of()",                "n => n > 0",       "none"],
+  ["none-passes",     "Set<Int>",         "Set.of(1, 2)",            "n => n > 5",       "none"],
+  ["first-of-many",   "Set<Int>",         "Set.of(9, 3, 7)",         "n => n > 2",       "9"],
+  ["re-added-first",  "Set<Int>",         "Set.of(3, 9, 3)",         "n => n > 2",       "3"],
+  ["unicode",         "Set<String>",      'Set.of("chai", "नमस्ते")', 'w => w.starts_with("न")', "नमस्ते"],
+  ["lists",           "Set<[Int]>",       "Set.of([], [4, 5])",      "xs => xs.len() > 1", "[4, 5]"],
+]

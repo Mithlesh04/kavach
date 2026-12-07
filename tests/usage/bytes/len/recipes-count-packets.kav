@@ -1,0 +1,17 @@
+// Item: bytes.len
+// Category: recipes
+// About: Work out how many packets of at most 4 bytes a message needs.
+// Spec: 2.13, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.bytes
+// expect output: 3
+
+fn packets(data: Bytes, size: Int) -> Int {
+    (data.len() + size - 1) / size
+}
+
+fn main() {
+    print(packets("hello world".bytes(), 4))
+}

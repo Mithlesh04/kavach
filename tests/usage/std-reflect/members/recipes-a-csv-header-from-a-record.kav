@@ -1,0 +1,31 @@
+// Item: std.reflect.members
+// Category: recipes
+// About: An export writes a CSV header from a record's fields, so a new field shows up in the file with no other change.
+// Spec: 14.32, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.map, list.join
+// expect output: amount,customer,id
+// expect output: 499.0,Asha,7
+
+use std.reflect.{MemberKind}
+
+type Invoice {
+    id: Int
+    customer: String
+    amount: Float
+
+    fn is_large(self) -> Bool {
+        self.amount > 1000.0
+    }
+}
+
+fn main() {
+    const header = Invoice.members().filter(m => m.kind == MemberKind.Field).map(m => m.name).join(",")
+    print(header)
+    const invoice = Invoice(id: 7, customer: "Asha", amount: 499.0)
+    if not invoice.is_large() {
+        print(`{invoice.amount},{invoice.customer},{invoice.id}`)
+    }
+}

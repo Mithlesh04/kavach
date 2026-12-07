@@ -1,0 +1,20 @@
+schema = 1
+item = "bytes"
+category = "declare"
+about = "A Bytes<len: {n}> holds exactly {n} bytes, from a list literal of {n} numbers."
+spec = "2.13, 2.9"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const key: Bytes<len: {n}> = Bytes({list})
+    const plain: Bytes = key
+    print(key.len(), plain == key)
+}
+'''
+expect_output = ["{n} true"]
+columns = ["n", "list"]
+rows = [
+  ["1", "[7]"],
+  ["4", "[1, 2, 3, 4]"],
+]

@@ -1,0 +1,16 @@
+// Item: int.checked_mul
+// Category: misuse
+// About: checked_mul takes the receiver's own type, so an Int argument for an Int32 is refused.
+// Spec: 5.6, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(price.checked_mul(Int32(count)))
+// expect compile error
+
+fn main() {
+    const price: Int32 = 1200
+    const count = 3
+    print(price.checked_mul(count))       // error: type-mismatch
+}

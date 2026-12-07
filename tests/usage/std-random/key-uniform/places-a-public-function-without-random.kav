@@ -1,0 +1,18 @@
+// Item: std.random.Key.uniform
+// Category: places
+// About: A pub function drawing from a key it is given needs no uses clause.
+// Spec: 14.15, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.random
+
+pub fn noise(key: random.Key) -> Float32 {
+    key.uniform<Float32>()
+}
+
+fn main() {
+    print(noise(random.key(5)) == noise(random.key(5)))
+}

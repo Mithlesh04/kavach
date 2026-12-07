@@ -1,0 +1,17 @@
+// Item: std.math.min
+// Category: chain
+// About: The smaller of two changes feeds abs.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.abs
+// expect output: 9
+
+use std.math
+
+fn main() {
+    const today = -9
+    const yesterday = 3
+    print(math.min(today, yesterday).abs())
+}

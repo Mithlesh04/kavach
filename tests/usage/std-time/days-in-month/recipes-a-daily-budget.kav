@@ -1,0 +1,18 @@
+// Item: std.time.days_in_month
+// Category: recipes
+// About: A monthly budget is split evenly over the days of the month.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 100 a day in 2026-02
+// expect output: 90 a day in 2026-04
+
+use std.time
+
+fn main() {
+    const budget = 2_800
+    print(`{budget / time.days_in_month(2026, 2)} a day in 2026-02`)
+    const april = 2_700
+    print(`{april / time.days_in_month(2026, 4)} a day in 2026-04`)
+}

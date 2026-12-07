@@ -1,0 +1,14 @@
+// Item: list.group_by
+// Category: nest
+// About: group_by inside map_values groups each group again, by a second key.
+// Spec: 14.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.map_values
+// expect output: {3: {"t": ["tea", "toy"], "s": ["sip"]}, 4: {"m": ["milk"]}}
+
+fn main() {
+    const words = ["tea", "toy", "milk", "sip"]
+    print(words.group_by(w => w.len()).map_values(g => g.group_by(w => w[0:1])))
+}

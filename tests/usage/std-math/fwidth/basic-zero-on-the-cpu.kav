@@ -1,0 +1,25 @@
+// Item: std.math.fwidth
+// Category: basic
+// About: A gpu fragment fn run on the CPU, where no neighbouring pixels are drawn, gets 0 from fwidth.
+// Spec: 14.5, 15.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu-fragment-fn
+// expect output: (0.0, 0.0, 0.0, 1.0)
+
+use std.math
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+    shade: Float32
+}
+
+gpu fragment fn edge_width(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    const width = math.fwidth(s.shade)
+    (width, width, width, 1.0)
+}
+
+fn main() {
+    print(edge_width(Spot(position: (0.0, 0.0, 0.0, 1.0), shade: 0.75)))
+}

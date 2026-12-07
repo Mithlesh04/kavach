@@ -1,0 +1,25 @@
+schema = 1
+item = "bigint"
+category = "limits"
+about = "A BigInt has no smallest or largest value: it holds {value} and prints every digit."
+spec = "2.1, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn keep(value: BigInt) -> BigInt {
+    value
+}
+
+fn main() {
+    print(keep({value}))
+}
+'''
+expect_output = ["{value}"]
+columns = ["case", "value"]
+rows = [
+  ["zero",                "0"],
+  ["one-past-Int",        "9223372036854775808"],
+  ["one-past-UInt64",     "18446744073709551616"],
+  ["two-to-the-127",      "170141183460469231731687303715884105728"],
+  ["negative-41-digits",  "-10000000000000000000000000000000000000000"],
+]

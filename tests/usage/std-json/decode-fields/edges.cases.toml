@@ -1,0 +1,29 @@
+schema = 1
+item = "std.json.decode_fields"
+category = "edges"
+about = "decode_fields with {name} gives {shown}."
+spec = "2.12, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.json
+
+type Row {
+    id: Int = 0
+    name: String = "-"
+    note: String?
+}
+
+fn main() ! JsonError {
+    print(try json.decode_fields<Row>({names}, {values}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "names", "values", "shown"]
+rows = [
+  ['no-fields-given',        '[]',                '[]',                                   'Row(id: 0, name: "-", note: none)'],
+  ['names-in-another-order', '["name", "id"]',    '[json.of("pen"), json.of(4)]',         'Row(id: 4, name: "pen", note: none)'],
+  ['null-for-an-optional',   '["note"]',          '[Json.Null]',                          'Row(id: 0, name: "-", note: none)'],
+  ['unicode-text',           '["note"]',          '[json.of("चाय")]',                     'Row(id: 0, name: "-", note: "चाय")'],
+  ['the-largest-int',        '["id"]',            '[json.of(9223372036854775807)]',       'Row(id: 9223372036854775807, name: "-", note: none)'],
+]

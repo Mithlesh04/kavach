@@ -1,0 +1,13 @@
+// Item: int.min
+// Category: basic
+// About: min gives the smaller of two fees.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 25
+
+fn main() {
+    const fee = 30
+    print(fee.min(25))
+}

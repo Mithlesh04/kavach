@@ -1,0 +1,14 @@
+// Item: std.io.is_terminal
+// Category: nest
+// About: A program picks plain output inside an if when standard output is not a terminal, as under a test runner.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: plain log
+
+use std.io
+
+fn main() {
+    print(if io.is_terminal() { "live progress" } else { "plain log" })
+}

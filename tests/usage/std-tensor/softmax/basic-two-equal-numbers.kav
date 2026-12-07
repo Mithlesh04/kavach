@@ -1,0 +1,14 @@
+// Item: std.tensor.Tensor.softmax
+// Category: basic
+// About: softmax of two equal numbers gives a half each.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [0.5, 0.5]
+
+use std.tensor
+
+fn main() {
+    print(tensor.of([0.0, 0.0]).softmax().items)
+}

@@ -1,0 +1,13 @@
+// Item: decimal.round_even
+// Category: forms
+// About: The number of places may be passed by name.
+// Spec: 14.2, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1.00
+
+fn main() {
+    const fee: Decimal = 1.005
+    print(fee.round_even(places: 2))
+}

@@ -1,0 +1,15 @@
+// Item: std.math.asinh
+// Category: nest
+// About: asinh inside sinh gives a number near the one it started from.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.sinh, float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(math.sinh(math.asinh(7.25)).near(7.25))
+}

@@ -1,0 +1,15 @@
+// Item: union.all
+// Category: edges
+// About: An enum with number values lists its variants in written order, not by value.
+// Spec: 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, union.value
+// expect output: [500, 200, 404]
+
+type Code = Failed = 500 | Ok = 200 | NotFound = 404
+
+fn main() {
+    print(Code.all().map(c => c.value()))
+}

@@ -1,0 +1,17 @@
+schema = 1
+item = "optional"
+category = "limits"
+about = "Optionals don't nest: a {type}?? is a {type}?, and one ?? gives a plain {type}."
+spec = "2.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const twice: {type}?? = {sample}
+    const once: {type}? = twice
+    const plain: {type} = once ?? {other}
+    print(plain)
+}
+'''
+expect_output = ["{shown}"]
+rows_from = "values"

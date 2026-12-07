@@ -1,0 +1,15 @@
+// Item: std.math.pow
+// Category: chain
+// About: 2 to the power 10 feeds min, which caps it at 1000.0.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.min
+// expect output: 1000.0
+
+use std.math
+
+fn main() {
+    print(math.pow(2.0, 10.0).min(1000.0))
+}

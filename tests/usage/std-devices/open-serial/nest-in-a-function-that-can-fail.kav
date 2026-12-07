@@ -1,0 +1,28 @@
+// Item: std.devices.open_serial
+// Category: nest
+// About: `open_serial` inside a function that passes its error on with `try`; the caller sees the `DeviceError`.
+// Spec: 14.18, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, catch
+// expect output: Failed
+
+use std.devices
+
+fn ping(path: String, baud: Int) ! DeviceError uses Serial {
+    const board = try devices.open_serial(path, baud)
+    try board.write(`ping\n`.bytes())
+    board.close()
+}
+
+fn main() uses Serial, Console {
+    ping("usage-no-such-port", 0) catch e => {
+        const kind = match e {
+            DeviceError.Failed(_, _) => "Failed",
+            DeviceError.NotFound(_) => "NotFound",
+            DeviceError.Denied(_) => "Denied",
+        }
+        print(kind)
+    }
+}

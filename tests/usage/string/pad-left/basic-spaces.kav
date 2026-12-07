@@ -1,0 +1,12 @@
+// Item: string.pad_left
+// Category: basic
+// About: pad_left adds spaces before text until it is that wide.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [   42]
+
+fn main() {
+    print("[" + "42".pad_left(5) + "]")
+}

@@ -1,0 +1,18 @@
+// Item: std.tensor.Tensor.matmul
+// Category: basic
+// About: @ multiplies matrices; for whole numbers fast: true gives the same.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [[17], [39]]
+// expect output: [[17], [39]]
+
+use std.tensor
+
+fn main() {
+    const a = tensor.of_rows([[1, 2], [3, 4]])
+    const b = tensor.of_rows([[5], [6]])
+    print((a @ b).to_rows())
+    print(a.matmul(b, fast: true).to_rows())
+}

@@ -1,0 +1,14 @@
+// Item: std.time.is_leap_year
+// Category: basic
+// About: is_leap_year says whether a year has February 29.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.time
+
+fn main() {
+    print(time.is_leap_year(2028))
+}

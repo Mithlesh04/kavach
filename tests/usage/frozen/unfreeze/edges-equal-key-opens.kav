@@ -1,0 +1,19 @@
+// Item: unfreeze
+// Category: edges
+// About: A sealed value opens with any key equal to the one it was sealed with, not only the same variable.
+// Spec: 2.20, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [1, 2, 3]
+
+type Key {
+    n: Int
+}
+
+fn main() ! Error {
+    const sealed = [1, 2].freeze(key: Key(n: 1))
+    let opened = try sealed.unfreeze(key: Key(n: 1))
+    opened.push(3)
+    print(opened)
+}

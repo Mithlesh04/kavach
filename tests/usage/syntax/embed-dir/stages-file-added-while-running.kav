@@ -1,0 +1,27 @@
+// Item: embed_dir
+// Category: stages
+// About: embed_dir reads the folder when the program is compiled, so a file the program adds to it while it runs is not among its keys.
+// Spec: 10.16, 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.remove, dict.keys, try
+// Needs: files
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: migrations/001-users.sql
+//     create table users (id int);
+// File: migrations/002-orders.sql
+//     create table orders (id int);
+// expect output: ["001-users.sql", "002-orders.sql"]
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    try fs.write_text("migrations/003-late.sql", "create table late (id int);\n")
+    print(embed_dir("migrations").keys())
+    try fs.remove("migrations/003-late.sql")
+}

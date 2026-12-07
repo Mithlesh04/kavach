@@ -1,0 +1,18 @@
+// Item: std.io.colors
+// Category: nest
+// About: io.colors is false when output is not a terminal, so a label stays plain inside an if.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.io.is_terminal
+// expect output: error: disk full
+// expect output: false
+
+use std.io
+
+fn main() {
+    const label = if io.colors() { "ERROR:" } else { "error:" }
+    print(label + " disk full")
+    print(io.colors() or io.is_terminal())
+}

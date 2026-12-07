@@ -1,0 +1,15 @@
+// Item: std.cli.args
+// Category: nest
+// About: The list cli.args gives is used inside a template to count the arguments.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// args: tea milk
+// expect output: 2 items to order
+
+use std.cli
+
+fn main() {
+    print(`{cli.args().len()} items to order`)
+}

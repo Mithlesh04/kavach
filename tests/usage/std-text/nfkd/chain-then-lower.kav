@@ -1,0 +1,15 @@
+// Item: std.text.nfkd
+// Category: chain
+// About: lower works on what nfkd gives for a Roman numeral.
+// Spec: 14.9, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lower
+// expect output: xii
+
+use std.text
+
+fn main() {
+    print(text.nfkd("Ⅻ").lower())
+}

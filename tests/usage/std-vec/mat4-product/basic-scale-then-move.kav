@@ -1,0 +1,15 @@
+// Item: std.vec.Mat4.product
+// Category: basic
+// About: The product applies the right-hand matrix first.
+// Spec: 14.28
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Vec4(x: 7.0, y: 2.0, z: 2.0, w: 1.0)
+
+use std.vec
+
+fn main() {
+    const both = Mat4.translation(Vec3(x: 5.0, y: 0.0, z: 0.0)).product(Mat4.scaling(Vec3(x: 2.0, y: 2.0, z: 2.0)))
+    print(both @ Vec4(x: 1.0, y: 1.0, z: 1.0, w: 1.0))
+}

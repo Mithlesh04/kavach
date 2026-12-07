@@ -1,0 +1,16 @@
+// Item: std.cli.args
+// Category: chain
+// About: The arguments are changed and joined in one chain.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, string.upper, list.join
+// args: tea milk
+// expect output: TEA+MILK
+
+use std.cli
+
+fn main() {
+    print(cli.args().map(a => a.upper()).join("+"))
+}

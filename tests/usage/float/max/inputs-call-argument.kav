@@ -1,0 +1,17 @@
+// Item: float.max
+// Category: inputs
+// About: max takes a function's result as its argument.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4.5
+
+fn floor_price() -> Float {
+    4.5
+}
+
+fn main() {
+    const offer = 3.25
+    print(offer.max(floor_price()))
+}

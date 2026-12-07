@@ -1,0 +1,19 @@
+// Item: std.math.factorial
+// Category: recipes
+// About: Five guests can sit in a row in 5! ways, and round a table in 4! ways.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 120 24
+
+use std.math
+
+fn seatings(guests: Int) -> (Int, Int) {
+    (math.factorial(guests), math.factorial(guests - 1))
+}
+
+fn main() {
+    const (in_a_row, round_a_table) = seatings(5)
+    print(in_a_row, round_a_table)
+}

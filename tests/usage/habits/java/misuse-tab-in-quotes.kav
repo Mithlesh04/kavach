@@ -1,0 +1,18 @@
+// Item: habits.java
+// Category: misuse
+// About: A Java habit: `\t` in quotes; text in quotes has no escapes, so the backslash is printed, with a warning that says to use backticks.
+// Spec: 1.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: print
+// Fix:
+//     fn main() {
+//         print(`Name:\tAsha`)
+//     }
+// expect warning
+// expect output: Name:\tAsha
+
+fn main() {
+    print("Name:\tAsha")     // warning: check
+}

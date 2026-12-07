@@ -1,0 +1,29 @@
+schema = 1
+item = "kavach-toml.limits.fn_lines"
+category = "basic"
+about = "With fn_lines = 3 and level {level}, a function of 7 lines is only a warning at its fn line, and the program runs."
+spec = "12.1, 10.11, 13.6"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[limits]\nfn_lines = 3\n{line}\n" }
+template = """
+fn total(prices: [Int]) -> Int {    // warning: too-long
+    let sum = 0
+    for price in prices {
+        sum += price
+    }
+    sum
+}
+
+fn main() {
+    print(total([120, 80]))
+}
+"""
+expect_warning = true
+expect_output = ["200"]
+columns = ["level", "line"]
+rows = [
+  ["left-out", "" ],
+  ["error",    "level = \"error\"" ],
+  ["warn",     "level = \"warn\"" ],
+]

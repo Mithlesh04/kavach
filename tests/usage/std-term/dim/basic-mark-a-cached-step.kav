@@ -1,0 +1,14 @@
+// Item: std.term.dim
+// Category: basic
+// About: A faint note after plain text prints as plain text when output is not a terminal.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: build (cached)
+
+use std.term
+
+fn main() {
+    print("build " + term.dim("(cached)"))
+}

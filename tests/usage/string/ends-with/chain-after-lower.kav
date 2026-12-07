@@ -1,0 +1,13 @@
+// Item: string.ends_with
+// Category: chain
+// About: ends_with after lower checks an extension whatever its case.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lower
+// expect output: true
+
+fn main() {
+    print("Report.PDF".lower().ends_with(".pdf"))
+}

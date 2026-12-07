@@ -1,0 +1,18 @@
+// Item: set.all
+// Category: nest
+// About: all is the test of an if, before a batch is shipped.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ship
+// expect output: wait
+
+fn check(weights: Set<Float>) {
+    if weights.all(w => w <= 20.0) { print("ship") } else { print("wait") }
+}
+
+fn main() {
+    check(Set.of(2.5, 19.0))
+    check(Set.of(2.5, 25.0))
+}

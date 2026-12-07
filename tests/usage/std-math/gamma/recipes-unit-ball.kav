@@ -1,0 +1,19 @@
+// Item: std.math.gamma
+// Category: recipes
+// About: The volume of a ball of radius 1 in 2 and 3 dimensions, pi ** (n / 2) / gamma(n / 2 + 1).
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.pow, std.math.round
+// expect output: 3.142 4.189
+
+use std.math
+
+fn unit_ball(dimensions: Float) -> Float {
+    math.round(math.pow(math.pi, dimensions / 2.0) / math.gamma(dimensions / 2.0 + 1.0), 3)
+}
+
+fn main() {
+    print(unit_ball(2.0), unit_ball(3.0))
+}

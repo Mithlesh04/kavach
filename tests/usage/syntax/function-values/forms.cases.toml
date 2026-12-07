@@ -1,0 +1,27 @@
+schema = 1
+item = "function-values"
+category = "forms"
+about = "A function value written in this form: {form}."
+spec = "3.4, 3.3, 2.9, 5.3, 5.5"
+since = "1.0.0"
+source = "ai"
+uses = "lambda, generics, fail, catch"
+template = """
+{decl}
+
+fn main() {
+    {code}
+}
+"""
+expect_output = ["{out}"]
+columns = ["form", "decl", "code", "out"]
+rows = [
+  ["named-with-its-type", "fn half(n: Int) -> Int {\n    n / 2\n}", "const op: fn(Int) -> Int = half\n    print(op(10))", "5"],
+  ["type-worked-out", "fn half(n: Int) -> Int {\n    n / 2\n}", "const op = half\n    print(op(10))", "5"],
+  ["lambda-for-the-type", "fn half(n: Int) -> Int {\n    n / 2\n}", "const op: fn(Int) -> Int = n => half(n) + 1\n    print(op(10))", "6"],
+  ["type-that-can-fail", "type Problem = Zero | Negative\n\nfn safe_half(n: Int) -> Int ! Problem {\n    if n == 0 {\n        fail Problem.Zero\n    }\n    n / 2\n}", "const op: fn(Int) -> Int ! Problem = safe_half\n    print(op(0) catch -1)", "-1"],
+  ["cant-fail-in-a-type-that-can", "fn half(n: Int) -> Int {\n    n / 2\n}", "const op: fn(Int) -> Int ! Error = half\n    print(op(10) catch -1)", "5"],
+  ["uses-nothing", "fn half(n: Int) -> Int {\n    n / 2\n}", "const op: fn(Int) -> Int uses () = half\n    print(op(8))", "4"],
+  ["no-result", "fn shout(word: String) {\n    print(word.upper())\n}", "const op: fn(String) = shout\n    op(\"hey\")", "HEY"],
+  ["generic-made-specific", "fn wrap<T>(item: T) -> [T] {\n    [item]\n}", "const wrap_int: fn(Int) -> [Int] = wrap\n    print(wrap_int(3))", "[3]"],
+]

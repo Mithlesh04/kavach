@@ -1,0 +1,13 @@
+// Item: dict.to_list
+// Category: basic
+// About: to_list gives the keys and values as pairs, in insertion order.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [("tea", 4), ("milk", 0)]
+
+fn main() {
+    const stock = {"tea": 4, "milk": 0}
+    print(stock.to_list())
+}

@@ -1,0 +1,16 @@
+// Item: float.compare
+// Category: misuse
+// About: compare takes a value of its own type, so an Int argument is a compile error.
+// Spec: 2.16, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(score.compare(Float(pass_mark)) >= 0)
+// expect compile error
+
+fn main() {
+    const score = 7.5
+    const pass_mark: Int = 5
+    print(score.compare(pass_mark) >= 0)       // error: type-mismatch
+}

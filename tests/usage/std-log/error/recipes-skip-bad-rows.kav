@@ -1,0 +1,30 @@
+// Item: std.log.error
+// Category: recipes
+// About: An import reads quantities from text rows, writes an error event for each row that isn't a number, and goes on with the rest.
+// Spec: 14.12, 5.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.enumerate
+// expect output: ERROR BadRow(line: 2, text: "two")
+// expect output: total 8
+
+use std.log
+
+type BadRow: LogEvent {
+    line: Int
+    text: String
+}
+
+fn main() {
+    const rows = ["3", "two", "5"]
+    let total = 0
+    for (i, row) in rows.enumerate() {
+        const n = Int(row) catch _ => {
+            log.error(BadRow(line: i + 1, text: row))
+            continue
+        }
+        total += n
+    }
+    print(`total {total}`)
+}

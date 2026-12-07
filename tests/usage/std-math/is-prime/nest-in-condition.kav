@@ -1,0 +1,18 @@
+// Item: std.math.is_prime
+// Category: nest
+// About: is_prime inside a condition with and: twin primes are two primes 2 apart.
+// Spec: 14.5, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true false
+
+use std.math
+
+fn twins(n: Int) -> Bool {
+    math.is_prime(n) and math.is_prime(n + 2)
+}
+
+fn main() {
+    print(twins(41), twins(23))
+}

@@ -1,0 +1,24 @@
+// Item: std.http.new_client
+// Category: chain
+// About: A client request's answer header is read and made upper case in one chain.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.Client.request, std.http.Response.header, std.net.listen, string.upper
+// Needs: net
+// expect output: OPEN
+
+use std.http
+use std.net
+
+fn shop(r: Request) -> Response {
+    Response(status: 200, headers: [Header(name: "x-shop", value: "open")], body: Bytes([]))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, shop)
+    const web = http.new_client()
+    print(((try web.request("HEAD", `http://{listener.address()}/`)).header("X-Shop") ?? "").upper())
+}

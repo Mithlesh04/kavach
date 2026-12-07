@@ -1,0 +1,25 @@
+// Item: std.time.freeze
+// Category: mix
+// About: A function that reads today's date is checked in a test, at a moment the freeze chooses.
+// Spec: 14.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: clock
+// Uses: test, std.time.today, match
+// expect test pass
+
+use std.time
+
+fn greeting() -> String {
+    match time.today().weekday() {
+        time.Weekday.Saturday => "Have a good weekend"
+        time.Weekday.Sunday => "Have a good weekend"
+        _ => "Have a good day"
+    }
+}
+
+test "the greeting on a Saturday" {
+    time.freeze(1_767_225_600_000 + 2 * 86_400_000)
+    assert greeting() == "Have a good weekend"
+}

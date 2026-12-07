@@ -1,0 +1,14 @@
+// Item: std.tensor.Tensor.count
+// Category: basic
+// About: count says how many numbers pass a test.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2
+
+use std.tensor
+
+fn main() {
+    print(tensor.of([1, 2, 3, 4]).count(x => x % 2 == 0))
+}

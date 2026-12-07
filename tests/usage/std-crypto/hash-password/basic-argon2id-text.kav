@@ -1,0 +1,14 @@
+// Item: std.crypto.hash_password
+// Category: basic
+// About: crypto.hash_password gives one Argon2id text to store, starting with its algorithm and version.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.crypto
+
+fn main() {
+    print(crypto.hash_password("correct horse").starts_with("$argon2id$v=19$"))
+}

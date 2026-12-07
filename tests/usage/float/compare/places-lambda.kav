@@ -1,0 +1,14 @@
+// Item: float.compare
+// Category: places
+// About: compare is called inside a lambda given to map.
+// Spec: 2.16, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [true, false]
+
+fn main() {
+    const prices = [3.5, 1.0]
+    print(prices.map(p => p.compare(2.0) > 0))
+}

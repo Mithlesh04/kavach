@@ -1,0 +1,26 @@
+schema = 1
+item = "int.add"
+category = "edges"
+about = "{left}.add({right}) on {type} is {shown}, as + gives."
+spec = "2.16, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn apply(left: {type}, right: {type}) -> {type} {
+    left.add(right)
+}
+
+fn main() {
+    print(apply({left}, {right}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "left", "right", "shown"]
+rows = [
+  ["Int8-largest-plus-zero",   "Int8",              "127",                   "0",     "127"],
+  ["Int8-both-ends",           "Int8",              "-128",                  "127",   "-1"],
+  ["UInt64-reaches-largest",   "UInt64",            "18446744073709551614",  "1",     "18446744073709551615"],
+  ["Int-both-ends",            "Int",               "-9223372036854775808",  "9223372036854775807", "-1"],
+  ["bits-12-both-ends",        "Int<bits: 12>",     "2047",                  "-2048", "-1"],
+  ["range-reaches-largest",    "Int<range: 1..=6>", "3",                     "3",     "6"],
+]

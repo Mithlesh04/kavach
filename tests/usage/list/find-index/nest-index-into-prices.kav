@@ -1,0 +1,14 @@
+// Item: list.find_index
+// Category: nest
+// About: The position find_index gives is used as an index into a second list.
+// Spec: 14.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 55
+
+fn main() {
+    const names = ["tea", "milk", "sugar"]
+    const prices = [20, 55, 40]
+    print(prices[names.find_index(n => n == "milk") ?? 0])
+}

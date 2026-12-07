@@ -1,0 +1,15 @@
+// Item: int.checked_sub
+// Category: misuse
+// About: checked_sub needs the value to take away.
+// Spec: 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(seats.checked_sub(1))
+// expect compile error
+
+fn main() {
+    const seats: UInt8 = 3
+    print(seats.checked_sub())       // error: arguments
+}

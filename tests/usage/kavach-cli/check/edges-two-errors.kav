@@ -1,0 +1,20 @@
+// Item: kavach-cli.check
+// Category: edges
+// About: kavach check reports every error it finds in one run, each on its own line.
+// Spec: 10.5, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach check
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect compile error
+
+fn main() {
+    const count: Int = "three"         // error: type-mismatch
+    const price = 120
+    price = 100                        // error: cannot-change
+    print(count + price)
+}

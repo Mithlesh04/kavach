@@ -1,0 +1,16 @@
+// Item: text-builder.insert
+// Category: misuse
+// About: insert takes the position first, then the text.
+// Spec: 2.18, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     b.insert(0, "masala ")
+// expect compile error
+
+fn main() {
+    let b = TextBuilder("chai")
+    b.insert("masala ", 0)          // error: type-mismatch
+    print(b.to_string())
+}

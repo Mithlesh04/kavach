@@ -1,0 +1,19 @@
+// Item: std.math.smoothstep
+// Category: chain
+// About: The smooth step feeds max, which keeps a light at least a quarter on.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.max, float
+// expect output: 0.25
+
+use std.math
+
+fn light(at: Float32) -> Float32 {
+    math.smoothstep(0.0, 1.0, at).max(0.25)
+}
+
+fn main() {
+    print(light(-3.0))
+}

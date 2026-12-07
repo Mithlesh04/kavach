@@ -1,0 +1,18 @@
+// Item: std.math.min
+// Category: misuse
+// About: math.min takes two numbers of one type; an Int and a Float are not mixed.
+// Spec: 14.5, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(math.min(Float(count), limit))
+// expect compile error
+
+use std.math
+
+fn main() {
+    const count: Int = 3
+    const limit: Float = 2.5
+    print(math.min(count, limit))       // error: type-mismatch
+}

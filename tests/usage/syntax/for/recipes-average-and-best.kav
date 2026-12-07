@@ -1,0 +1,24 @@
+// Item: for
+// Category: recipes
+// About: One for loop over a dict of scores adds them up and finds the best student.
+// Spec: 4.4, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: let, if, dict.len
+// expect output: average 82, best mei
+
+fn main() {
+    const scores = {"asha": 82, "ravi": 74, "mei": 91}
+    let total = 0
+    let best = ""
+    let best_score = 0
+    for (name, score) in scores {
+        total += score
+        if score > best_score {
+            best = name
+            best_score = score
+        }
+    }
+    print(`average {total / scores.len()}, best {best}`)
+}

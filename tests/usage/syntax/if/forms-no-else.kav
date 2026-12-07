@@ -1,0 +1,16 @@
+// Item: if
+// Category: forms
+// About: An if with no else runs its block only when the condition holds.
+// Spec: 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: late fee added
+// expect output: done
+
+fn main() {
+    const days_late = 3
+    if days_late > 0 { print("late fee added") }
+    if days_late > 30 { print("account closed") }
+    print("done")
+}

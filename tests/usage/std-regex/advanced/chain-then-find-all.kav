@@ -1,0 +1,15 @@
+// Item: std.regex.advanced
+// Category: chain
+// About: find_all with a lookbehind takes the amounts after each dollar sign.
+// Spec: 14.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.regex.Regex.find_all
+// expect output: ["5", "12"]
+
+use std.regex
+
+fn main() ! Error {
+    print((try regex.advanced("(?<=\$)\d+")).find_all("$5 and $12"))
+}

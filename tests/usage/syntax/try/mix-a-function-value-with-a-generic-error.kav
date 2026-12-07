@@ -1,0 +1,31 @@
+// Item: try
+// Category: mix
+// About: A generic function passes on the error of the function value it is given, so a match on it stays exhaustive.
+// Spec: 5.2, 3.4, 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: function-values, generics, match, catch, fail
+// expect output: 4
+// expect output: 400
+
+type ApiError = OutOfStock(item: String)
+
+fn create(item: String) -> Int ! ApiError {
+    if item == "lamp" {
+        fail ApiError.OutOfStock(item: item)
+    }
+    item.len()
+}
+
+fn route<P, R, E>(input: P, handler: fn(P) -> R ! E) -> R ! E {
+    try handler(input)
+}
+
+fn main() {
+    print(route("desk", create) catch _ => -1)
+    const missing = route("lamp", create) catch e => match e {
+        ApiError.OutOfStock(item) => item.len() * 100,
+    }
+    print(missing)
+}

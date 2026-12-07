@@ -1,0 +1,23 @@
+schema = 1
+item = "operator.compound-assignment"
+category = "edges"
+about = "From 10, `value {stmt}` leaves {out}: {why}."
+spec = "1.8"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    let value = 10
+    value {stmt}
+    print(value)
+}
+"""
+expect_output = ["{out}"]
+columns = ["case", "stmt", "out", "why"]
+rows = [
+  ["add-zero",           '+= 0',       '10', "adding 0 changes nothing"],
+  ["multiply-by-zero",   '*= 0',       '0',  "anything times 0 is 0"],
+  ["divide-by-larger",   '/= 11',      '0',  "whole-number division cuts the fraction"],
+  ["remainder-by-one",   '%= 1',       '0',  "every whole number divides by 1"],
+  ["subtract-itself",    '-= value',   '0',  "the right side reads the old value"],
+]

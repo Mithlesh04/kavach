@@ -1,0 +1,16 @@
+// Item: std.time.Date.days_until
+// Category: nest
+// About: The count of days is used inside arithmetic to give whole weeks.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 7 weeks and 2 days
+
+use std.time
+
+fn main() {
+    const today = time.Date(year: 2026, month: 11, day: 4)
+    const holiday = time.Date(year: 2026, month: 12, day: 25)
+    print(`{today.days_until(holiday) / 7} weeks and {today.days_until(holiday) % 7} days`)
+}

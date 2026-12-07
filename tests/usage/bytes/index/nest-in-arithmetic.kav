@@ -1,0 +1,13 @@
+// Item: bytes.index
+// Category: nest
+// About: Two bytes read by index are widened to Int and added.
+// Spec: 2.13, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 300
+
+fn main() {
+    const data = Bytes([200, 100])
+    print(Int(data[0]) + Int(data[1]))
+}

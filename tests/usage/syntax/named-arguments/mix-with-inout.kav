@@ -1,0 +1,20 @@
+// Item: named-arguments
+// Category: mix
+// About: A function with an inout parameter and a default is called with the default and with it named.
+// Spec: 3.2, 3.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: inout
+// expect output: 16
+
+fn bump(inout n: Int, by: Int = 1) {
+    n += by
+}
+
+fn main() {
+    let count = 5
+    bump(count)
+    bump(count, by: 10)
+    print(count)
+}

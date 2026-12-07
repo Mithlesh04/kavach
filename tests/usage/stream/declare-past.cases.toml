@@ -1,0 +1,26 @@
+schema = 1
+item = "stream"
+category = "declare"
+about = "A stream {name} is refused."
+spec = "2.22, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn shortest(names: [String]) -> Int {
+    names.map(n => n.len()).min() ?? 0
+}
+
+fn main() {
+    const names: Stream<String> = ["asha", "ravi"]
+    {code}      // error: {err}
+}
+'''
+expect_compile_error = true
+columns = ["name", "code", "err"]
+rows = [
+  ["given-where-a-list-goes", "print(shortest(names))",                    "type-mismatch"],
+  ["put-in-a-list",           "const all = [names]",                       "check"],
+  ["put-in-a-tuple",          "const pair = (names, 1)",                   "check"],
+  ["used-by-a-lambda",        "const f = () => names.count(n => true)",    "check"],
+]
+known_bug = { "given-where-a-list-goes" = "not built (spec 2.22)", "put-in-a-list" = "not built (spec 2.22)", "put-in-a-tuple" = "not built (spec 2.22)", "used-by-a-lambda" = "not built (spec 2.22)" }

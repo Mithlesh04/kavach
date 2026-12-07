@@ -1,0 +1,19 @@
+// Item: stream.enumerate
+// Category: misuse
+// About: What enumerate gives is a stream, which has no s[i]: keep it with to_list() first.
+// Spec: 2.22, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// Fix:
+//     print(s.enumerate().to_list()[0])
+// expect compile error
+
+fn first_pair(s: Stream<Int>) {
+    print(s.enumerate()[0])               // error: type-mismatch
+}
+
+fn main() {
+    first_pair([5, 2])
+}

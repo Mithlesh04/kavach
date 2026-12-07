@@ -1,0 +1,15 @@
+// Item: std.tensor.Tensor.slice
+// Category: basic
+// About: A slice in each dimension cuts a block out of a matrix.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [[4, 5], [8, 9]]
+
+use std.tensor
+
+fn main() {
+    const m = tensor.arange(0, 12, 1).reshape([3, 4])
+    print(m[1:3, 0:2].to_rows())
+}

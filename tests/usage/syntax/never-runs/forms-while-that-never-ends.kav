@@ -1,0 +1,21 @@
+// Item: never-runs
+// Category: forms
+// About: A while whose condition reads only a value the loop never changes, with nothing inside that leaves, gets a warning; here it never starts.
+// Spec: 4.7, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, fn
+// expect warning
+// expect output: drained
+
+fn drain(queue_size: Int) {
+    while queue_size > 0 {              // warning: check
+        print("waiting")
+    }
+}
+
+fn main() {
+    drain(0)
+    print("drained")
+}

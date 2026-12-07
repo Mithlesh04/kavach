@@ -1,0 +1,23 @@
+// Item: std.fs.open
+// Category: edges
+// About: An empty file opens; its size is 0 and every read gives empty Bytes, never an error.
+// Spec: 14.3, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.FileReader.read_at, std.fs.FileReader.size
+// Needs: files
+// expect output: 0 0 0
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-open-edges"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/empty.dat`, "")
+    const reader = try fs.open(`{dir}/empty.dat`)
+    const front = try reader.read_at(0, 8)
+    const back = try reader.read_at(8, 8, from_end: true)
+    print(`{try reader.size()} {front.len()} {back.len()}`)
+    try fs.remove_all(dir)
+}

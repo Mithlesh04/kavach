@@ -1,0 +1,23 @@
+schema = 1
+item = "list.for_each"
+category = "edges"
+about = "for_each on a list of one {what} prints {shown}."
+spec = "14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    items.for_each(item => print(item))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "shown"]
+rows = [
+  ["unicode-text",  "Unicode text",       "[String]",          '["नमस्ते"]',        "नमस्ते"],
+  ["char",          "character",          "[Char]",            "['क']",            "क"],
+  ["tuple",         "tuple",              "[(Int, String)]",   '[(1, "a")]',       '(1, "a")'],
+  ["inner-list",    "list",               "[[String]]",        '[["a"]]',          '["a"]'],
+  ["optional",      "none",               "[Int?]",            "[none]",           "none"],
+  ["float",         "whole Float",        "[Float]",           "[2.0]",            "2.0"],
+]

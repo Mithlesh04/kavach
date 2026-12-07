@@ -1,0 +1,30 @@
+schema = 1
+item = "std.net.listen"
+category = "fails"
+about = "net.listen fails with a NetError when the address is {name}."
+spec = "14.10"
+since = "1.0.0"
+source = "ai"
+uses = "std.net.Listener.address, std.net.Listener.close"
+needs = "net"
+template = """
+use std.net
+
+fn main() ! Error {
+    const first = try net.listen("127.0.0.1:0")
+    const second = net.listen({address}) catch _ => {
+        print("failed")
+        first.close()
+        return
+    }
+    print("listening")
+    second.close()
+}
+"""
+expect_output = ["failed"]
+columns = ["name", "address"]
+rows = [
+  ["taken-without-reuse-port", 'first.address()'],
+  ["missing-its-port", '"127.0.0.1"'],
+  ["port-past-65535", '"127.0.0.1:70000"'],
+]

@@ -1,0 +1,25 @@
+// Item: std.fs.write_text
+// Category: fails
+// About: Inside a function with uses Fs("folder"), writing outside that folder fails with Denied and writes nothing.
+// Spec: 14.3, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.exists
+// Needs: files
+// expect output: Denied(path: "usage-fs-write-text-fails/notes.txt")
+// expect output: false
+
+use std.fs
+
+fn save(path: String) ! FsError uses Fs("./usage-fs-write-text-fails/inbox") {
+    try fs.write_text(path, "hello")
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-write-text-fails"
+    try fs.create_dir(`{dir}/inbox`)
+    save(`{dir}/notes.txt`) catch e => print(e)
+    print(fs.exists(`{dir}/notes.txt`))
+    try fs.remove_all(dir)
+}

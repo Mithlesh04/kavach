@@ -1,0 +1,16 @@
+// Item: bytes.text
+// Category: misuse
+// About: text gives a String?, so it needs a default where a String is wanted.
+// Spec: 2.13, 2.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const words: String = data.text() ?? ""
+// expect compile error
+
+fn main() {
+    const data = "hi".bytes()
+    const words: String = data.text()          // error: type-mismatch
+    print(words)
+}

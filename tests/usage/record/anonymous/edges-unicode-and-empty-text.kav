@@ -1,0 +1,12 @@
+// Item: anonymous-record
+// Category: edges
+// About: Fields holding empty text and Hindi text print quoted, as written.
+// Spec: 2.14, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: (name: "आशा", note: "")
+
+fn main() {
+    print((name: "आशा", note: ""))
+}

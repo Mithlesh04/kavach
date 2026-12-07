@@ -1,0 +1,23 @@
+// Item: match
+// Category: mix
+// About: A match on a tuple of two remainders, inside a loop, writes FizzBuzz.
+// Spec: 4.3, 4.4, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, let, list.push, list.join
+// expect output: 1 2 Fizz 4 Buzz Fizz 7 8 Fizz Buzz 11 Fizz 13 14 FizzBuzz
+
+fn main() {
+    let parts: [String] = []
+    for n in 1..=15 {
+        const text = match (n % 3, n % 5) {
+            (0, 0) => "FizzBuzz"
+            (0, _) => "Fizz"
+            (_, 0) => "Buzz"
+            _ => String(n)
+        }
+        parts.push(text)
+    }
+    print(parts.join(" "))
+}

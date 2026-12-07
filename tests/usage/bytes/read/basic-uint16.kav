@@ -1,0 +1,12 @@
+// Item: bytes.read
+// Category: basic
+// About: read gives the number whose bytes start at a place, little-endian.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1027
+
+fn main() {
+    print(Bytes([1, 2, 3, 4]).read<UInt16>(2) ?? 0)
+}

@@ -1,0 +1,22 @@
+schema = 1
+item = "set.any"
+category = "edges"
+about = "any over {values} with `{f}` is {shown}."
+spec = "14.2, 2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const values: {type} = {values}
+    print(values.any({f}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "type", "values", "f", "shown"]
+rows = [
+  ["empty",        "Set<Int>",          "Set.of()",                "n => n > 0",           "false"],
+  ["one-passes",   "Set<Int>",          "Set.of(5)",               "n => n > 0",           "true"],
+  ["none-value",   "Set<Int?>",         "Set.of(1, none)",         "n => n == none",       "true"],
+  ["unicode",      "Set<String>",       'Set.of("chai", "नमस्ते")', 'w => w.starts_with("न")', "true"],
+  ["lists",        "Set<[Int]>",        "Set.of([1], [])",         "xs => xs.is_empty()",  "true"],
+]

@@ -1,0 +1,35 @@
+schema = 1
+item = "float"
+category = "limits"
+about = "A {type} parameter takes {code}, the {case} value, and prints it as {shown}."
+spec = "2.1, 1.7, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn keep(value: {type}) -> {type} {
+    value
+}
+
+fn main() {
+    print(keep({code}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "code", "shown"]
+rows = [
+  ["Float-largest",             "Float",    "1.7976931348623157e308",   "1.7976931348623157e308"],
+  ["Float-lowest",              "Float",    "-1.7976931348623157e308",  "-1.7976931348623157e308"],
+  ["Float-negative-smallest",   "Float",    "-5e-324",                  "-5e-324"],
+  ["Float-negative-zero",       "Float",    "-0.0",                     "-0.0"],
+  ["Float-zero",                "Float",    "0.0",                      "0.0"],
+  ["Float-smallest-normal",     "Float",    "2.2250738585072014e-308",  "2.2250738585072014e-308"],
+  ["Float-nan",                 "Float",    "0.0 / 0.0",                "NaN"],
+  ["Float-infinity",            "Float",    "infinity",                 "inf"],
+  ["Float-minus-infinity",      "Float",    "-infinity",                "-inf"],
+  ["Float32-largest",           "Float32",  "3.4028235e38",             "3.4028235e38"],
+  ["Float32-lowest",            "Float32",  "-3.4028235e38",            "-3.4028235e38"],
+  ["Float32-smallest-positive", "Float32",  "1e-45",                    "1e-45"],
+  ["Float32-smallest-normal",   "Float32",  "1.1754944e-38",            "1.1754944e-38"],
+  ["Float32-negative-zero",     "Float32",  "-0.0",                     "-0.0"],
+  ["Float32-nan",               "Float32",  "0.0 / 0.0",                "NaN"],
+]

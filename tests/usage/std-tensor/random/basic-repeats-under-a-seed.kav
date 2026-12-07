@@ -1,0 +1,24 @@
+// Item: std.tensor.random
+// Category: basic
+// About: tensor.random under one seed gives the same tensor again, every number below 1.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.seeded
+// expect output: true
+// expect output: true
+
+use std.random
+use std.tensor
+
+fn main() {
+    const a = random.seeded(3) {
+        tensor.random<Float>([4])
+    }
+    const b = random.seeded(3) {
+        tensor.random<Float>([4])
+    }
+    print(a == b)
+    print(a.items.all(x => x >= 0.0 and x < 1.0))
+}

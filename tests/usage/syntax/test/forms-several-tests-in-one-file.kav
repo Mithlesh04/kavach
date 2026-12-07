@@ -1,0 +1,25 @@
+// Item: test
+// Category: forms
+// About: One file may hold several test blocks beside the code, and one of them may use try.
+// Spec: 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: assert, try, fail, catch
+// expect test pass
+
+type QtyError = Bad(text: String)
+
+fn parse_qty(text: String) -> Int ! QtyError {
+    const n = Int(text) catch _ => fail QtyError.Bad(text: text)
+    n
+}
+
+test "digits are read" {
+    const qty = try parse_qty("12")
+    assert qty == 12
+}
+
+test "words give the default" {
+    assert (parse_qty("twelve") catch 0) == 0
+}

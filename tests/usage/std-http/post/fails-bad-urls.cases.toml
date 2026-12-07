@@ -1,0 +1,24 @@
+schema = 1
+item = "std.http.post"
+category = "fails"
+about = "http.post to a URL with {why} fails with BadUrl before the body is sent."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.http
+
+fn main() uses Net, Console {
+    match http.post("{url}", "x".bytes()) {
+        ok(r) => print(r.status),
+        err(e) => print(e),
+    }
+}
+"""
+expect_output = ["BadUrl(url: \"{url}\")"]
+columns = ["why", "url"]
+rows = [
+  ["a-port-past-65535",  "http://localhost:70000/"],
+  ["a-user-and-password", "http://shop:secret@localhost/orders"],
+  ["a-websocket-scheme", "ws://localhost/orders"],
+]

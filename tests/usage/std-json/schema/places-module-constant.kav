@@ -1,0 +1,26 @@
+// Item: std.json.schema
+// Category: places
+// About: A schema is kept in a module constant and read from a function.
+// Spec: 2.12, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.index, json.object, dict.keys
+// expect output: ["sku", "qty"]
+
+use std.json
+
+type Line {
+    sku: String
+    qty: Int
+}
+
+const line_schema = json.schema<Line>()
+
+fn field_names() -> [String] {
+    line_schema["properties"].object()?.keys() ?? []
+}
+
+fn main() {
+    print(field_names())
+}

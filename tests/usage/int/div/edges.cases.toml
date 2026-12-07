@@ -1,0 +1,26 @@
+schema = 1
+item = "int.div"
+category = "edges"
+about = "{left}.div({right}) on {type} is {shown}, cut toward zero as / is."
+spec = "2.16, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn apply(left: {type}, right: {type}) -> {type} {
+    left.div(right)
+}
+
+fn main() {
+    print(apply({left}, {right}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "left", "right", "shown"]
+rows = [
+  ["negative-left",            "Int",     "-7",      "2",     "-3"],
+  ["negative-right",           "Int",     "7",       "-2",    "-3"],
+  ["Int8-smallest-by-one",     "Int8",    "-128",    "1",     "-128"],
+  ["UInt8-largest-by-itself",  "UInt8",   "255",     "255",   "1"],
+  ["zero-by-negative",         "Int32",   "0",       "-5",    "0"],
+  ["Int16-smallest-by-two",    "Int16",   "-32768",  "2",     "-16384"],
+]

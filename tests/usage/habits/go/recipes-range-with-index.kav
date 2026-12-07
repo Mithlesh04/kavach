@@ -1,0 +1,18 @@
+// Item: habits.go
+// Category: recipes
+// About: Go's `for i, name := range names` in Kavach: `for (i, name) in names.enumerate()`, counting from 0.
+// Spec: 4.4, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.enumerate
+// expect output: 1. Asha
+// expect output: 2. Ravi
+// expect output: 3. Meera
+
+fn main() {
+    const names = ["Asha", "Ravi", "Meera"]
+    for (i, name) in names.enumerate() {
+        print(`{i + 1}. {name}`)
+    }
+}

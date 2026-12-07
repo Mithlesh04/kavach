@@ -1,0 +1,13 @@
+// Item: string.is_blank
+// Category: nest
+// About: is_blank is the test inside a filter.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter
+// expect output: ["a"]
+
+fn main() {
+    print(["a", " ", ""].filter(s => not s.is_blank()))
+}

@@ -1,0 +1,16 @@
+// Item: std.time.Date.add_days
+// Category: places
+// About: add_days is called inside a lambda given to map.
+// Spec: 14.4, 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, std.time.Date.iso
+// expect output: ["2026-11-11", "2026-11-18", "2026-11-25"]
+
+use std.time
+
+fn main() {
+    const start = time.Date(year: 2026, month: 11, day: 4)
+    print((1..=3).map(week => start.add_days(week * 7).iso()))
+}

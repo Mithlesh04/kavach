@@ -1,0 +1,47 @@
+schema = 1
+item = "kavach-cli.help"
+category = "forms"
+about = "kavach {command} {flag} prints that command's usage, and ends with exit code 0."
+spec = "10.5"
+since = "1.0.0"
+source = "ai"
+command = "kavach {command} {flag}"
+template = '''
+fn main() {
+    print("shop is open")
+}
+'''
+expect_exit = 0
+columns = ["name", "command", "flag"]
+rows = [
+  ["new",        "new",       "--help"],
+  ["run",        "run",       "--help"],
+  ["build",      "build",     "--help"],
+  ["check",      "check",     "--help"],
+  ["test",       "test",      "--help"],
+  ["fmt",        "fmt",       "--help"],
+  ["fix",        "fix",       "--help"],
+  ["add",        "add",       "--help"],
+  ["update",     "update",    "--help"],
+  ["audit",      "audit",     "--help"],
+  ["approvals",  "approvals", "--help"],
+  ["approve",    "approve",   "--help"],
+  ["deny",       "deny",      "--help"],
+  ["proto",      "proto",     "--help"],
+  ["svd",        "svd",       "--help"],
+  ["version",    "version",   "--help"],
+  ["lsp",        "lsp",       "--help"],
+  ["outline",    "outline",   "--help"],
+  ["query",      "query",     "--help"],
+  ["context",    "context",   "--help"],
+  ["run-short",  "run",       "-h"],
+  ["fmt-short",  "fmt",       "-h"],
+  ["test-short", "test",      "-h"],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "shop"
+version = "0.1.0"
+'''

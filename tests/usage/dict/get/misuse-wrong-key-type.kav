@@ -1,0 +1,16 @@
+// Item: dict.get
+// Category: misuse
+// About: get takes a key of the dict's key type: a position is not a key.
+// Spec: 2.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const prices = {"tea": 4, "milk": 9}
+//     print(prices.get("tea") ?? 0)
+// expect compile error
+
+fn main() {
+    const prices = {"tea": 4, "milk": 9}
+    print(prices.get(0) ?? 0)     // error: type-mismatch
+}

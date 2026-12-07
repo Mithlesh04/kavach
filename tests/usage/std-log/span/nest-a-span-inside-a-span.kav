@@ -1,0 +1,20 @@
+// Item: std.log.span
+// Category: nest
+// About: A span inside another is its child, so both carry the same trace.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log.trace_id
+// expect output: true
+
+use std.log
+
+fn main() {
+    log.span("request") {
+        const outer = log.trace_id()
+        log.span("query") {
+            print(log.trace_id() == outer)
+        }
+    }
+}

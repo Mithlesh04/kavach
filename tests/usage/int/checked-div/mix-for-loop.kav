@@ -1,0 +1,18 @@
+// Item: int.checked_div
+// Category: mix
+// About: checked_div in a for loop shares 12 among each group size, with -1 where a group is empty.
+// Spec: 5.6, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 3
+// expect output: -1
+// expect output: 4
+
+fn main() {
+    const groups = [4, 0, 3]
+    for size in groups {
+        print(12.checked_div(size) ?? -1)
+    }
+}

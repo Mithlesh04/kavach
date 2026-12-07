@@ -1,0 +1,28 @@
+// Item: std.fs.map
+// Category: recipes
+// About: A model file starts with the length of its header; the program maps only the length, then only the header.
+// Spec: 14.3, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_bytes, bytes.read, bytes.text
+// Needs: files
+// expect output: layers=2
+
+use std.fs
+
+fn header(path: String) -> String ! FsError uses Fs.read {
+    const size = (try fs.map(path, at: 0, len: 4)).read<UInt32>(0) ?? UInt32(0)
+    const part = try fs.map(path, at: 4, len: Int(size))
+    part.text() ?? "?"
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-map-recipes"
+    const path = `{dir}/model.bin`
+    const meta = "layers=2".bytes()
+    try fs.create_dir(dir)
+    try fs.write_bytes(path, Bytes.of<UInt32>(UInt32(meta.len())) + meta + Bytes([1, 2, 3, 4]))
+    print(try header(path))
+    try fs.remove_all(dir)
+}

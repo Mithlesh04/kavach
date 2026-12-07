@@ -1,0 +1,14 @@
+// Item: set.contains
+// Category: inputs
+// About: contains takes a tuple worked out while running, compared by value.
+// Spec: 14.2, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    const walls = Set.of((0, 1), (2, 3))
+    const row = 1 + 1
+    print(walls.contains((row, row + 1)))
+}

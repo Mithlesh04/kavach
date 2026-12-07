@@ -1,0 +1,24 @@
+// Item: std.clipboard.read_text
+// Category: recipes
+// About: A quantity is pasted from the clipboard; text that isn't a number, or nothing copied, gives 1.
+// Spec: 14.17, 2.1, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, catch, int, std.clipboard.write_text
+// expect test pass
+
+use std.clipboard
+
+fn pasted_quantity() -> Int uses Clipboard {
+    const text = clipboard.read_text() catch _ => return 1
+    Int(text) catch _ => 1
+}
+
+test "a pasted quantity or 1" uses Clipboard {
+    assert pasted_quantity() == 1
+    try clipboard.write_text(" 12 ")
+    assert pasted_quantity() == 12
+    try clipboard.write_text("twelve")
+    assert pasted_quantity() == 1
+}

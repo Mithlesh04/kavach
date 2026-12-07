@@ -1,0 +1,19 @@
+// Item: catch
+// Category: misuse
+// About: catch on a call that can't fail is a warning and does nothing.
+// Spec: 5.2, 5.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(area(3, 4))
+// expect warning
+// expect output: 12
+
+fn area(width: Int, height: Int) -> Int {
+    width * height
+}
+
+fn main() {
+    print(area(3, 4) catch 0)       // warning: can-fail
+}

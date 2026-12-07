@@ -1,0 +1,15 @@
+// Item: std.term.bold
+// Category: nest
+// About: term.bold can style text that holds an underlined word; styles nest, and both give plain text when output is not a terminal.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.underline
+// expect output: Report for May
+
+use std.term
+
+fn main() {
+    print(term.bold("Report for " + term.underline("May")))
+}

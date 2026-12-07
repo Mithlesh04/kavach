@@ -1,0 +1,23 @@
+// Item: std.math.mean
+// Category: misuse
+// About: std.math has no mean: the average of a list is the list method mean, which gives an optional.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.mean
+// Fix:
+//     fn average(scores: [Float]) -> Float {
+//         scores.mean(x => x) ?? 0.0
+//     }
+// expect compile error
+
+use std.math
+
+fn average(scores: [Float]) -> Float {
+    math.mean(scores)       // error: not-kavach
+}
+
+fn main() {
+    print(average([2.0, 4.0]))
+}

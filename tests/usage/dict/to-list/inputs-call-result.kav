@@ -1,0 +1,17 @@
+// Item: dict.to_list
+// Category: inputs
+// About: to_list is called on the dict a function gives back.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [(404, "Not Found"), (200, "OK")]
+
+fn messages() -> {Int: String} {
+    const known = {404: "Not Found", 200: "OK"}
+    known
+}
+
+fn main() {
+    print(messages().to_list())
+}

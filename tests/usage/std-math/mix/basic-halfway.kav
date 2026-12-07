@@ -1,0 +1,16 @@
+// Item: std.math.mix
+// Category: basic
+// About: Halfway from 10 to 20 is 15.
+// Spec: 14.5, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float
+// expect output: 15.0
+
+use std.math
+
+fn main() {
+    const amount: Float32 = 0.5
+    print(math.mix(10.0, 20.0, amount))
+}

@@ -1,0 +1,13 @@
+// Item: float.near
+// Category: basic
+// About: A price times 3, worked out while running, is near 0.3 though not equal to it.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    let price = 0.1
+    print((price * 3.0).near(0.3))
+}

@@ -1,0 +1,18 @@
+// Item: match
+// Category: stages
+// About: A match must cover every variant even when the compiler knows which one the value is.
+// Spec: 4.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect compile error
+
+type Status = Pending | Paid | Refunded
+
+fn main() {
+    const status = Status.Paid
+    const text = match status {                     // error: not-covered
+        Status.Paid => "done",
+    }
+    print(text)
+}

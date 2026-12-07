@@ -1,0 +1,14 @@
+// Item: comments
+// Category: basic
+// About: A line comment above a statement is skipped and the statement runs.
+// Spec: 1.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 40
+
+fn main() {
+    // Prices are in rupees.
+    const price = 40
+    print(price)
+}

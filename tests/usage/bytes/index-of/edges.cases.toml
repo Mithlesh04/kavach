@@ -1,0 +1,21 @@
+schema = 1
+item = "bytes.index_of"
+category = "edges"
+about = "{says}"
+spec = "2.13"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["longer",   "Bytes([1]).index_of(Bytes([1, 2]))",        "none", "A part longer than the bytes isn't found."],
+  ["whole",    "Bytes([1, 2]).index_of(Bytes([1, 2]))",     "0",    "The whole value is found at 0."],
+  ["first",    "Bytes([7, 1, 7]).index_of(Bytes([7]))",     "0",    "Of several matches, the first."],
+  ["overlap",  "Bytes([0, 0, 1]).index_of(Bytes([0, 1]))",  "1",    "A match after a false start is found."],
+  ["empty-in", "Bytes([]).index_of(Bytes([1]))",            "none", "Nothing is found in empty Bytes."],
+]

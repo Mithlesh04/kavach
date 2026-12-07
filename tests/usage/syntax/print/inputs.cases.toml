@@ -1,0 +1,23 @@
+schema = 1
+item = "print"
+category = "inputs"
+about = "print takes {input}."
+spec = "1.10, 1.11"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    {code}
+}
+"""
+expect_output = ["{out}"]
+columns = ["input", "code", "out"]
+rows = [
+  ["a variable",                       "const city = \"Pune\"\n    print(city)",              'Pune'],
+  ["an expression",                    'print(6 * 7)',                                        '42'],
+  ["a call result",                    'print("chai".upper())',                               'CHAI'],
+  ["text and numbers mixed",           'print("total:", 3, 2.5, true)',                       'total: 3 2.5 true'],
+  ["a separator held in a variable",   "const dash = \"-\"\n    print(2026, 12, 8, sep: dash)", '2026-12-8'],
+  ["an empty end, then another print", "print(\"tea\", end: \"\")\n    print(\"pot\")",       'teapot'],
+  ["a separator and an end together",  "print(1, 2, sep: \"+\", end: \"=3\")\n    print()",   '1+2=3'],
+]

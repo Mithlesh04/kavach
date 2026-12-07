@@ -1,0 +1,22 @@
+// Item: text-builder.push
+// Category: recipes
+// About: Build an HTML list from a list of items.
+// Spec: 2.18, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: text-builder.to_string
+// expect output: <ul><li>tea</li><li>coffee</li></ul>
+
+fn html_list(items: [String]) -> String {
+    let out = TextBuilder("<ul>")
+    for item in items {
+        out.push(`<li>{item}</li>`)
+    }
+    out.push("</ul>")
+    out.to_string()
+}
+
+fn main() {
+    print(html_list(["tea", "coffee"]))
+}

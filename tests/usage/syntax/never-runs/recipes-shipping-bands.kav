@@ -1,0 +1,27 @@
+// Item: never-runs
+// Category: recipes
+// About: Price bands are checked from the highest down, so every branch can run and no warning is given.
+// Spec: 4.7, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if, fn, for
+// expect output: free shipping and a gift
+// expect output: free shipping
+// expect output: paid shipping
+
+fn shipping(total: Int) -> String {
+    if total > 1000 {
+        "free shipping and a gift"
+    } else if total > 100 {
+        "free shipping"
+    } else {
+        "paid shipping"
+    }
+}
+
+fn main() {
+    for total in [5000, 500, 50] {
+        print(shipping(total))
+    }
+}

@@ -1,0 +1,27 @@
+// Item: std.clipboard.write_text
+// Category: recipes
+// About: An order's lines are turned into a short summary, one line per item, and copied to paste into a message.
+// Spec: 14.17, 14.2, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, type, list.map, list.join, string.lines, std.clipboard.read_text
+// expect test pass
+
+use std.clipboard
+
+type Line {
+    item: String
+    count: Int
+}
+
+fn copy_summary(lines: [Line]) ! ClipboardError uses Clipboard {
+    const text = lines.map(l => `{l.count} × {l.item}`).join(`\n`)
+    try clipboard.write_text(text)
+}
+
+test "the summary pastes as one line per item" uses Clipboard {
+    try copy_summary([Line(item: "chai", count: 2), Line(item: "samosa", count: 3)])
+    const pasted = try clipboard.read_text()
+    assert pasted.lines() == ["2 × chai", "3 × samosa"]
+}

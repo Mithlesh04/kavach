@@ -1,0 +1,23 @@
+schema = 1
+item = "decimal"
+category = "stages"
+about = "{left} {op} {right}, worked out while running from parameters, has more places than the type, so it is rounded to 2 places, a half away from zero: {shown}."
+spec = "2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn apply(left: Decimal<digits: 10, places: 2>, right: Decimal<digits: 10, places: 2>) -> Decimal<digits: 10, places: 2> {
+    left {op} right
+}
+
+fn main() {
+    print(apply({left}, {right}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "left", "op", "right", "shown"]
+rows = [
+  ["times",            "19.99",  "*",  "0.18",  "3.60"],
+  ["divide",           "1.00",   "/",  "3",     "0.33"],
+  ["divide-negative",  "-4.69",  "/",  "2",     "-2.35"],
+]

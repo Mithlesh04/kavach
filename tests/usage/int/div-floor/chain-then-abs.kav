@@ -1,0 +1,14 @@
+// Item: int.div_floor
+// Category: chain
+// About: div_floor rounds -7 / 2 down to -4, then abs gives 4.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.abs
+// expect output: 4
+
+fn main() {
+    const offset = -7
+    print(offset.div_floor(2).abs())
+}

@@ -1,0 +1,26 @@
+// Item: with
+// Category: fails
+// About: A with copy is checked against the type's invariant, so a copy that breaks it panics.
+// Spec: 2.4, 7.3, 7.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 70
+// expect panic: contract failed: invariant balance >= 0
+
+type Account {
+    owner: String
+    balance: Int
+
+    invariant balance >= 0
+}
+
+fn withdraw(account: Account, amount: Int) -> Account {
+    account with { balance: account.balance - amount }
+}
+
+fn main() {
+    const asha = Account(owner: "Asha", balance: 100)
+    print(withdraw(asha, 30).balance)
+    print(withdraw(asha, 150).balance)
+}

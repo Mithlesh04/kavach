@@ -1,0 +1,17 @@
+// Item: bytes.index_of
+// Category: recipes
+// About: Find the empty line that ends an HTTP response's headers, and read the body after it.
+// Spec: 2.13, 2.19, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.bytes, bytes.slice, bytes.text
+// expect output: 24
+// expect output: hi
+
+fn main() {
+    const response = `HTTP/1.1 200 OK\r\nSize: 2\r\n\r\nhi`.bytes()
+    const end = response.index_of(`\r\n\r\n`.bytes()) ?? response.len()
+    print(end)
+    print(response[end + 4:].text() ?? "?")
+}

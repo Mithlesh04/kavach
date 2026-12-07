@@ -1,0 +1,27 @@
+// Item: std.system.events
+// Category: chain
+// About: The events heard are gathered, then filtered and counted in one chain.
+// Spec: 14.25, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, Channel, list.filter, list.len
+// expect test pass
+
+use std.system
+
+fn heard() -> [SystemEvent] ! Error uses System {
+    const (send, events) = Channel<SystemEvent>(capacity: 4)
+    const listening = spawn system.events(send)
+    let out: [SystemEvent] = []
+    for e in events {
+        out.push(e)
+    }
+    try listening.wait()
+    out
+}
+
+test "one volume came and went" uses System with System = fake(events: [SystemEvent.VolumeMounted(path: "/media/usage/PEN"), SystemEvent.VolumeUnmounted(path: "/media/usage/PEN")]) {
+    const mounted = (try heard()).filter(e => e == SystemEvent.VolumeMounted(path: "/media/usage/PEN")).len()
+    assert mounted == 1
+}

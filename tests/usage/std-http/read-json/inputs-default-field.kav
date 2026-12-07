@@ -1,0 +1,27 @@
+// Item: std.http.read_json
+// Category: inputs
+// About: A field missing from the request's JSON takes its default when read_json decodes it.
+// Spec: 14.11, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.stringify
+// expect output: samosa 1
+
+use std.http
+use std.json
+
+type Item {
+    item: String
+}
+
+type Order {
+    item: String
+    qty: Int = 1
+}
+
+fn main() ! Error {
+    const body = json.stringify(Item(item: "samosa")).bytes()
+    const order = try http.read_json<Order>(Request(method: "POST", path: "/", headers: [], body: body))
+    print(`{order.item} {order.qty}`)
+}

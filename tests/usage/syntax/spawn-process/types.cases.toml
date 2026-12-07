@@ -1,0 +1,21 @@
+schema = 1
+item = "spawn process"
+category = "types"
+about = "A {type} given to a call in another process comes back as the same value."
+spec = "9.8, 2.12"
+since = "1.0.0"
+source = "ai"
+uses = "task.wait"
+needs = "process"
+template = """
+fn echo(value: {type}) -> {type} {
+    value
+}
+
+fn main() ! Error {
+    const job = spawn process echo({sample})
+    print(try job.wait())
+}
+"""
+expect_output = ["{shown}"]
+rows_from = "values"

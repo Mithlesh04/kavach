@@ -1,0 +1,23 @@
+schema = 1
+item = "union.parse"
+category = "edges"
+about = "parse of {text} gives {shown}: it reads a variant's name exactly."
+spec = "2.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Country = India = "IN" | UnitedKingdom = "GB"
+
+fn main() {
+    print(Country.parse({text}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "text", "shown"]
+rows = [
+  ["the-name",            "\"UnitedKingdom\"", "UnitedKingdom"],
+  ["the-value-not-name",  "\"GB\"",            "none"],
+  ["other-case",          "\"india\"",         "none"],
+  ["space-around",        "\" India\"",        "none"],
+  ["empty-text",          "\"\"",              "none"],
+]

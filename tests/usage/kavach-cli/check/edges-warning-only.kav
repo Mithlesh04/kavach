@@ -1,0 +1,18 @@
+// Item: kavach-cli.check
+// Category: edges
+// About: A variable never used is a warning, not an error, so kavach check passes and shows it.
+// Spec: 1.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach check
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect warning
+
+fn main() {
+    const discount = 10                // warning: unused
+    print("no discount today")
+}

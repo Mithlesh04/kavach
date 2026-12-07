@@ -1,0 +1,16 @@
+// Item: std.time.parse_moment
+// Category: chain
+// About: A moment read from text is moved an hour on with a Duration's ms and written in UTC.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Duration, std.time.utc
+// expect output: 2026-11-04T10:05:30
+
+use std.time
+
+fn main() ! Error {
+    const later = (try time.parse_moment("2026-11-04T09:05:30Z")) + 1.hours.ms
+    print(time.utc(later).iso())
+}

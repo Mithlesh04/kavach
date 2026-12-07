@@ -1,0 +1,16 @@
+// Item: ring.is_empty
+// Category: basic
+// About: is_empty is true for a new ring and false once it holds an item.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+// expect output: false
+
+fn main() {
+    let alerts: Ring<String, max: 4> = Ring()
+    print(alerts.is_empty())
+    alerts.push("disk full")
+    print(alerts.is_empty())
+}

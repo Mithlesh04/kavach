@@ -1,0 +1,16 @@
+// Item: set.is_empty
+// Category: edges
+// About: A set whose last value was removed is empty again.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.remove
+// expect output: true
+
+fn main() {
+    let waiting = Set.of(1, 2)
+    waiting.remove(2)
+    waiting.remove(1)
+    print(waiting.is_empty())
+}

@@ -1,0 +1,31 @@
+schema = 1
+item = "int.min"
+category = "types"
+about = "min takes and gives a {type}: {left}.min({right}) is {shown}."
+spec = "14.2, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn smaller(left: {type}, right: {type}) -> {type} {
+    left.min(right)
+}
+
+fn main() {
+    print(smaller({left}, {right}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["type", "left", "right", "shown"]
+rows = [
+  ["Int8",               "12",                    "-7",      "-7"],
+  ["Int16",              "1200",                  "-700",    "-700"],
+  ["Int32",              "120000",                "-70000",  "-70000"],
+  ["Int",                "42",                    "-5",      "-5"],
+  ["UInt8",              "200",                   "3",       "3"],
+  ["UInt16",             "60000",                 "3",       "3"],
+  ["UInt32",             "4000000000",            "3",       "3"],
+  ["UInt64",             "18000000000000000000",  "3",       "3"],
+  ["Int<bits: 12>",      "-2000",                 "5",       "-2000"],
+  ["UInt<bits: 12>",     "4095",                  "5",       "5"],
+  ["Int<range: 1..=6>",  "4",                     "1",       "1"],
+]

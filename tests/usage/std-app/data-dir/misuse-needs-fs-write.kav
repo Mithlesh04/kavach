@@ -1,0 +1,19 @@
+// Item: std.app.data_dir
+// Category: misuse
+// About: A program's folders are made if missing, so asking for one needs `Fs.write`; `Fs.read` is not enough.
+// Spec: 14.30, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn save_folder() -> String ! AppError uses Fs.write {
+// expect compile error
+
+use std.app
+
+fn save_folder() -> String ! AppError uses Fs.read {
+    try app.data_dir("Skyfall")         // error: capability
+}
+
+fn main() {
+}

@@ -1,0 +1,21 @@
+// Item: with
+// Category: places
+// About: A let is given a new copy made with with on each turn of a loop.
+// Spec: 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Tally(count: 3, last: "c")
+
+type Tally {
+    count: Int
+    last: String
+}
+
+fn main() {
+    let tally = Tally(count: 0, last: "")
+    for word in ["a", "b", "c"] {
+        tally = tally with { count: tally.count + 1, last: word }
+    }
+    print(tally)
+}

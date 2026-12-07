@@ -1,0 +1,13 @@
+// Item: float.is_finite
+// Category: basic
+// About: An ordinary speed is finite.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    const speed = 12.5
+    print(speed.is_finite())
+}

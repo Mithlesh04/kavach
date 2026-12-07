@@ -1,0 +1,18 @@
+// Item: std.window.open
+// Category: basic
+// About: In a test with the fake window, `window.open` gives a window of the size asked, at scale 1, that shows nothing.
+// Spec: 14.22, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.size, std.window.scale
+// expect test pass
+
+use std.window
+
+test "the window has the size asked" uses Window with Window = fake {
+    const win = try window.open("Notes", 640, 480)
+    assert win.size() == (width: 640, height: 480)
+    assert win.scale() == 1.0
+    assert win.events() == []
+}

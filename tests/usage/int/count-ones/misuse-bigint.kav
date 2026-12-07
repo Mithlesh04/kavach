@@ -1,0 +1,16 @@
+// Item: int.count_ones
+// Category: misuse
+// About: count_ones is for whole numbers of a fixed size; a BigInt has no width to count over.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const mask: UInt8 = 255
+//     print(mask.count_ones())
+// expect compile error
+
+fn main() {
+    const mask = BigInt(255)
+    print(mask.count_ones())       // error: no-method
+}

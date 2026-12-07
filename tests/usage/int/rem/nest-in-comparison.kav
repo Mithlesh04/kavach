@@ -1,0 +1,13 @@
+// Item: int.rem
+// Category: nest
+// About: rem inside a comparison with 0 finds negative odd numbers too.
+// Spec: 2.16, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    const number = -3
+    print(number.rem(2) != 0)
+}

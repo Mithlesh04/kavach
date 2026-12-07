@@ -1,0 +1,20 @@
+// Item: let
+// Category: stages
+// About: A let that a branch in a loop may set is no longer a known value, so dividing by it is not refused while compiling and panics while running when no round sets it.
+// Spec: 1.4, 1.8, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, operator.arithmetic
+// expect panic: division by zero
+
+fn main() {
+    const items = ["tea", "milk", "bread"]
+    let per_item = 0
+    for item in items {
+        if item == "sugar" {
+            per_item = 5
+        }
+    }
+    print(100 / per_item)
+}

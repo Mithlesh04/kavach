@@ -1,0 +1,16 @@
+// Item: std.compress.decode
+// Category: places
+// About: compress.decode is called with try inside a test block, where a failing try fails the test.
+// Spec: 14.21, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.encode
+// expect test pass
+
+use std.compress
+
+test "zstd gives back what it took" {
+    const data = "ab".repeat(1_000).bytes()
+    assert (try compress.decode(compress.encode(data, Format.Zstd), Format.Zstd)) == data
+}

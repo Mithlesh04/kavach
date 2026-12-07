@@ -1,0 +1,28 @@
+schema = 1
+item = "int.checked_mul"
+category = "edges"
+about = "{left}.checked_mul({right}) on {type} is {shown}."
+spec = "5.6, 14.2, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn times(left: {type}, right: {type}) -> {type}? {
+    left.checked_mul(right)
+}
+
+fn main() {
+    print(times({left}, {right}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "left", "right", "shown"]
+rows = [
+  ["Int8-reaches-smallest",    "Int8",     "-64",                   "2",     "-128"],
+  ["Int8-one-past-largest",    "Int8",     "64",                    "2",     "none"],
+  ["Int8-smallest-times-minus-one", "Int8", "-128",                 "-1",    "none"],
+  ["UInt8-largest",            "UInt8",    "15",                    "17",    "255"],
+  ["UInt8-past",               "UInt8",    "16",                    "16",    "none"],
+  ["UInt64-largest-times-one", "UInt64",   "18446744073709551615",  "1",     "18446744073709551615"],
+  ["Int-largest-times-zero",   "Int",      "9223372036854775807",   "0",     "0"],
+  ["UInt-bits-12-past",        "UInt<bits: 12>", "64",              "64",    "none"],
+]

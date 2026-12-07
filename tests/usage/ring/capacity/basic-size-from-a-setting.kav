@@ -1,0 +1,20 @@
+// Item: ring.capacity
+// Category: basic
+// About: Ring.capacity(n) makes a ring whose size is known only while the program runs.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [2.5, 3.5]
+
+fn window(size: Int) -> Ring<Float> {
+    Ring.capacity(size)
+}
+
+fn main() {
+    let samples = window(2)
+    for s in [1.5, 2.5, 3.5] {
+        samples.push(s)
+    }
+    print(samples)
+}

@@ -1,0 +1,19 @@
+// Item: std.math.mix
+// Category: chain
+// About: mix past 1 goes beyond the second end; clamp brings it back.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.clamp, float
+// expect output: 20.0
+
+use std.math
+
+fn safe_blend(amount: Float32) -> Float32 {
+    math.mix(10.0, 20.0, amount).clamp(10.0, 20.0)
+}
+
+fn main() {
+    print(safe_blend(3.0))
+}

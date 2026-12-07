@@ -1,0 +1,14 @@
+// Item: operator.is
+// Category: nest
+// About: `not (x is T)` turns the check around; with parentheses the meaning is plain.
+// Spec: 2.15, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.logic, list.filter
+// expect output: ["x", "y"]
+
+fn main() {
+    const cells: [Int | String] = [3, "x", 4, "y"]
+    print(cells.filter(c => not (c is Int)))
+}

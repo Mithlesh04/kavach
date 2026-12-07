@@ -1,0 +1,15 @@
+// Item: std.cli.args
+// Category: edges
+// About: An argument past ASCII comes through as it was typed.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// args: चाय café
+// expect output: ["चाय", "café"]
+
+use std.cli
+
+fn main() {
+    print(cli.args())
+}

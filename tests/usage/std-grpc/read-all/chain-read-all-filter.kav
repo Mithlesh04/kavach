@@ -1,0 +1,21 @@
+// Item: std.grpc.read_all
+// Category: chain
+// About: The messages read with grpc.read_all are filtered and counted in one chain.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.encode, list.filter
+// expect output: 2
+
+use std.grpc
+
+type Item {
+    qty: Int
+}
+
+fn main() ! GrpcError {
+    const all = [1, 8, 3, 12].map(n => grpc.encode(Item(qty: n)))
+    const call = GrpcCall(method: "/shop.Cart/Big", message: all[0], messages: all)
+    print((try grpc.read_all<Item>(call)).filter(i => i.qty > 5).len())
+}

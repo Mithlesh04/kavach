@@ -1,0 +1,24 @@
+// Item: std.tensor.normal
+// Category: basic
+// About: tensor.normal under one seed gives the same numbers again.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.seeded
+// expect output: true
+// expect output: [2, 3]
+
+use std.random
+use std.tensor
+
+fn main() {
+    const a = random.seeded(7) {
+        tensor.normal<Float32>([2, 3])
+    }
+    const b = random.seeded(7) {
+        tensor.normal<Float32>([2, 3])
+    }
+    print(a == b)
+    print(a.shape)
+}

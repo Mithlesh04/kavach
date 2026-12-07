@@ -1,0 +1,22 @@
+// Item: record.methods
+// Category: basic
+// About: A method declared in the type body takes self and a parameter.
+// Spec: 2.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 60
+
+type Cart {
+    price: Int
+    qty: Int
+
+    fn total(self, discount: Int) -> Int {
+        self.price * self.qty - discount
+    }
+}
+
+fn main() {
+    const cart = Cart(price: 25, qty: 3)
+    print(cart.total(15))
+}

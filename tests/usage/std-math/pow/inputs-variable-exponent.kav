@@ -1,0 +1,19 @@
+// Item: std.math.pow
+// Category: inputs
+// About: The exponent comes from a parameter, here a fraction for a cube root.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn grow(base: Float, power: Float) -> Float {
+    math.pow(base, power)
+}
+
+fn main() {
+    print(grow(64.0, 1.0 / 3.0).near(4.0))
+}

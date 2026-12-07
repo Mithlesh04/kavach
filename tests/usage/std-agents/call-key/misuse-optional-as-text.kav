@@ -1,0 +1,17 @@
+// Item: std.agents.call_key
+// Category: misuse
+// About: `call_key()` gives a `String?`, which can't be kept in a `String` without a default.
+// Spec: 14.16, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const key: String = agents.call_key() ?? ""
+// expect compile error
+
+use std.agents
+
+fn main() {
+    const key: String = agents.call_key()       // error: type-mismatch
+    print(key)
+}

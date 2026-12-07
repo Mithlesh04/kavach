@@ -1,0 +1,16 @@
+// Item: list.unique
+// Category: misuse
+// About: drop_duplicates is pandas' name; Kavach's is unique.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const cities = ["Pune", "Goa", "Pune"]
+//     print(cities.unique())
+// expect compile error
+
+fn main() {
+    const cities = ["Pune", "Goa", "Pune"]
+    print(cities.drop_duplicates())     // error: not-kavach
+}

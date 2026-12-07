@@ -1,0 +1,18 @@
+// Item: stream.to_list
+// Category: recipes
+// About: Keep every score as a list so it can be sorted, then take the top three.
+// Spec: 2.22, 14.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sort, list.slice
+// Known-bug: not built (spec 2.22)
+// expect output: [70, 80, 90]
+
+fn top_three(scores: Stream<Int>) -> [Int] {
+    scores.to_list().sort()[#3:]
+}
+
+fn main() {
+    print(top_three([50, 90, 70, 80]))
+}

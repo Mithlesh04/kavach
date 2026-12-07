@@ -1,0 +1,19 @@
+// Item: unfreeze
+// Category: nest
+// About: A frozen value is given as unfreeze() to a function that keeps its parameter.
+// Spec: 2.20
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [1, 2, 3]
+
+fn with_three(xs: [Int]) -> [Int] {
+    let out = xs
+    out.push(3)
+    out
+}
+
+fn main() {
+    const frozen = [1, 2].freeze()
+    print(with_three(frozen.unfreeze()))
+}

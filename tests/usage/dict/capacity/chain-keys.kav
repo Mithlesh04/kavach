@@ -1,0 +1,17 @@
+// Item: dict.capacity
+// Category: chain
+// About: The dict Dict.capacity makes from its first entries goes on to keys, in their order.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.keys
+// expect output: ["ravi", "asha"]
+
+fn names(size: Int) -> [String] {
+    Dict.capacity(size, {"ravi": 2, "asha": 1}).keys()
+}
+
+fn main() {
+    print(names(5))
+}

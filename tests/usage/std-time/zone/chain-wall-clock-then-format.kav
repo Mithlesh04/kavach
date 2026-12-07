@@ -1,0 +1,16 @@
+// Item: std.time.zone
+// Category: chain
+// About: A zone's wall clock at a moment feeds format.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.DateTime.format
+// expect output: 10:05 in Berlin
+
+use std.time
+
+fn main() ! Error {
+    const berlin = try time.zone("Europe/Berlin")
+    print(`{berlin.at(1_793_783_130_000).format("HH:mm")} in Berlin`)
+}

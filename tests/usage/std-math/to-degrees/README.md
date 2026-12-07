@@ -1,0 +1,21 @@
+# std.math.to_degrees
+
+`math.to_degrees(x)` turns an angle in radians into degrees by one multiplication by `180 / pi`, rounded once, for `Float` or `Float32`, in the same type: `to_degrees(math.pi)` is `180.0` ([14.5](../../../../docs/spec/14-standard-library/05-math.md)).
+
+| Case | Category | Check | About |
+|---|---|---|---|
+| [basic-half-turn](basic-half-turn.kav) | basic | positive | pi radians are 180.0 |
+| n/a | forms | | one form, `math.to_degrees(x)`: std.math has no method form of it |
+| n/a | layout | | made by the tool from the other cases |
+| [inputs-call-result](inputs-call-result.kav) | inputs | positive | to_degrees of atan2's result |
+| [types-generic-floating](types-generic-floating.kav) | types | positive | a generic T: Floating, Float and Float32 |
+| [nest-in-sum](nest-in-sum.kav) | nest | positive | to_degrees inside a subtraction |
+| [chain-clamp](chain-clamp.kav) | chain | positive | to_degrees, then clamp |
+| [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | to_degrees inside a lambda |
+| [mix-list-max](mix-list-max.kav) | mix | positive | to_degrees of a list's optional max |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | zeros, a whole turn, infinity, NaN, Float32 |
+| [misuse-without-use](misuse-without-use.kav) | misuse | negative | math without `use std.math` |
+| n/a | fails | | gives a float for every float: out of its domain it is inf or NaN, never a panic (5.9) |
+| [recipes-joint-angle](recipes-joint-angle.kav) | recipes | positive | a joint angle shown in degrees |
+| [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |
+| [conformance: math-degrees-and-radians](../../../conformance/14-standard-library/math-degrees-and-radians.kav) | basic | conformance | already a conformance test, linked, not copied |

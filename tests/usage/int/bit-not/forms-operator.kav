@@ -1,0 +1,13 @@
+// Item: int.bit_not
+// Category: forms
+// About: bit_not called as a method and written as ~ give the same bits.
+// Spec: 2.16, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 240 240
+
+fn main() {
+    const mask: UInt8 = 0b0000_1111
+    print(mask.bit_not(), ~mask)
+}

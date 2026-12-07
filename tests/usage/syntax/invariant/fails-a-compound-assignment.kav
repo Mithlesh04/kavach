@@ -1,0 +1,26 @@
+// Item: invariant
+// Category: fails
+// About: Taking money out with -= checks the invariant after each change, and the change that breaks it panics.
+// Spec: 7.3, 7.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 6
+// expect output: 2
+// expect panic: contract failed: invariant balance >= 0
+
+type Account {
+    owner: String
+    balance: Int
+
+    invariant balance >= 0
+}
+
+fn main() {
+    let account = Account(owner: "Asha", balance: 10)
+    for amount in [4, 4, 4] {
+        account.balance -= amount
+        print(account.balance)
+    }
+}

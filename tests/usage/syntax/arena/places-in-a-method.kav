@@ -1,0 +1,25 @@
+// Item: arena
+// Category: places
+// About: A method's body can be an arena whose value is the method's result.
+// Spec: 6.3, 2.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.sum
+// expect output: 5
+
+type Report {
+    lines: [String]
+
+    fn characters(self) -> Int {
+        arena {
+            const sizes = self.lines.map(line => line.len())
+            sizes.sum(s => s)
+        }
+    }
+}
+
+fn main() {
+    const report = Report(lines: ["ab", "cde"])
+    print(report.characters())
+}

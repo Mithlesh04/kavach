@@ -1,0 +1,23 @@
+// Item: std.system.memory
+// Category: recipes
+// About: An importer sizes its batches to use at most a quarter of the memory still available.
+// Spec: 14.25, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.clamp
+// Needs: machine
+// expect output: 2000
+// expect output: true
+
+use std.system
+
+fn rows_per_batch(available: Int, row_bytes: Int) -> Int {
+    (available / 4 / row_bytes).clamp(1, 10_000)
+}
+
+fn main() {
+    print(rows_per_batch(8_000_000, 1_000))
+    const rows = rows_per_batch(system.memory().available, 1_000)
+    print(rows >= 1 and rows <= 10_000)
+}

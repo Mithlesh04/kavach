@@ -1,0 +1,27 @@
+schema = 1
+item = "float"
+category = "convert"
+about = "Reading the text \"{text}\" as {type} gives {shown}; text that is not a number takes the fallback, -1.0."
+spec = "2.1, 5.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn read(text: String) -> {type} {
+    {type}(text) catch _ => -1.0
+}
+
+fn main() {
+    print(read("{text}"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "text", "shown"]
+rows = [
+  ["Float-exponent",     "Float",    "1e21",        "1e21"],
+  ["Float-negative",     "Float",    " -0.75",      "-0.75"],
+  ["Float32-tenth",      "Float32",  "0.1",         "0.1"],
+  ["Float32-spaces",     "Float32",  "  2.5  ",     "2.5"],
+  ["Float-empty",        "Float",    "",            "-1.0"],
+  ["Float-comma",        "Float",    "2,5",         "-1.0"],
+  ["Float32-letters",    "Float32",  "two",         "-1.0"],
+]

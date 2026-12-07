@@ -1,0 +1,13 @@
+// Item: list.max
+// Category: basic
+// About: max gives the largest item as an optional, so `??` gives a value for an empty list.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 90
+
+fn main() {
+    const scores = [72, 35, 90]
+    print(scores.max() ?? 0)
+}

@@ -1,0 +1,22 @@
+schema = 1
+item = "std.regex.Regex.find_all"
+category = "edges"
+about = "{says}"
+spec = "14.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.regex
+
+fn main() ! Error {
+    const pattern = try regex.new({pattern})
+    print(pattern.find_all({input}))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "pattern", "input", "out", "says"]
+rows = [
+  ["none",        '"\d"',   '"abc"',   "[]",           "Text without a match gives an empty list."],
+  ["no-overlap",  '"aa"',   '"aaaa"',  '["aa", "aa"]', "Matches don't overlap."],
+  ["one",         '"x"',    '"axb"',   '["x"]',        "One match gives a list of one."],
+]

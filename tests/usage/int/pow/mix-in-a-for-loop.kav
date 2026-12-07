@@ -1,0 +1,18 @@
+// Item: int.pow
+// Category: mix
+// About: A for loop over a range gives the exponents of the powers of 3.
+// Spec: 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 1
+// expect output: 3
+// expect output: 9
+// expect output: 27
+
+fn main() {
+    for exponent in 0..4 {
+        print(3.pow(exponent))
+    }
+}

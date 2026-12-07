@@ -1,0 +1,16 @@
+// Item: std.base64.decode
+// Category: basic
+// About: decode reads base64 text back into bytes.
+// Spec: 14.20
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.text
+// expect output: hello
+
+use std.base64
+
+fn main() ! Error {
+    const data = try base64.decode("aGVsbG8=")
+    print(data.text() ?? "?")
+}

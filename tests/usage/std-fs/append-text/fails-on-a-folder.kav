@@ -1,0 +1,18 @@
+// Item: std.fs.append_text
+// Category: fails
+// About: Appending to a folder fails with IsFolder, since a file was wanted there.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: files
+// expect output: IsFolder(path: "usage-fs-append-text-fails/logs")
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-append-text-fails"
+    try fs.create_dir(`{dir}/logs`)
+    fs.append_text(`{dir}/logs`, "entry") catch e => print(e)
+    try fs.remove_all(dir)
+}

@@ -1,0 +1,35 @@
+// Item: can
+// Category: misuse
+// About: Granting one method of a capability doesn't grant its other methods.
+// Spec: 8.2, 8.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: agent, capability
+// Fix:
+//     agent Clerk {
+//         can Ledger.add, Ledger.total
+//
+//         on report() -> Int ! LedgerError {
+//             try Ledger.total()
+//         }
+//     }
+// expect compile error
+
+type LedgerError = Full | Denied(reason: String)
+
+capability Ledger {
+    fn add(amount: Int) -> Int ! LedgerError
+    fn total() -> Int ! LedgerError
+}
+
+agent Clerk {
+    can Ledger.add
+
+    on report() -> Int ! LedgerError {
+        try Ledger.total()          // error: capability
+    }
+}
+
+fn main() {
+}

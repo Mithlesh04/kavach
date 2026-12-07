@@ -1,0 +1,20 @@
+// Item: dict.remove
+// Category: recipes
+// About: Sessions that expired before now are removed.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.to_list, for
+// expect output: {"mei": 70}
+
+fn main() {
+    let sessions = {"asha": 50, "ravi": 5, "mei": 70}
+    const now = 60
+    for (user, expires) in sessions.to_list() {
+        if expires < now {
+            sessions.remove(user)
+        }
+    }
+    print(sessions)
+}

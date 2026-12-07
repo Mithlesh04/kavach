@@ -1,0 +1,24 @@
+schema = 1
+item = "std.base64.decode"
+category = "edges"
+about = "{says}"
+spec = "14.20"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.base64
+
+fn main() {
+    const data = base64.decode({input}, url: {url}) catch _ => Bytes([9, 9, 9])
+    print(data.to_list())
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "input", "url", "out", "says"]
+rows = [
+  ["three",        '"Zm9v"',  "false", "[102, 111, 111]", "Four characters give three bytes."],
+  ["two-padded",   '"Zm8="',  "false", "[102, 111]",      "One = means two bytes."],
+  ["url-no-pad",   '"_w"',    "true",  "[255]",           "URL-safe text may leave its padding out."],
+  ["standard-max", '"/w=="',  "false", "[255]",           "/ is 63 in the standard alphabet."],
+  ["zeros",        '"AAAA"',  "false", "[0, 0, 0]",       "A characters are zero bits."],
+]

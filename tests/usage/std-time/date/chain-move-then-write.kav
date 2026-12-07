@@ -1,0 +1,15 @@
+// Item: std.time.Date
+// Category: chain
+// About: A new Date feeds add_months, then add_days, then iso, each step giving a Date.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Date.add_months, std.time.Date.add_days
+// expect output: 2026-03-01
+
+use std.time
+
+fn main() {
+    print(time.Date(year: 2026, month: 1, day: 31).add_months(1).add_days(1).iso())
+}

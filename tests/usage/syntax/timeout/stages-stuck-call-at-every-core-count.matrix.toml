@@ -1,0 +1,40 @@
+schema = 1
+item = "timeout"
+category = "stages"
+about = "A call that {body.say} is stopped by .timeout, in run and build, at every core count."
+spec = "9.6, 9.8"
+since = "1.0.0"
+source = "ai"
+uses = "catch, while, duration, spawn, task.wait"
+strength = "full"
+check = ["same-every-core-count", "ends-in-time"]
+template = '''
+fn spin() -> Int {
+    let n = 0
+    while true {
+        n = n % 1000 + 1
+    }
+    n
+}
+
+{body.code}
+
+fn main() {
+    const n = work().timeout(50.ms) catch e => {
+        print(e)
+        -1
+    }
+    print(n)
+}
+'''
+expect_output = ["timed out after 50 ms", "-1"]
+
+[axes]
+body = [
+  { name = "spins", code = "fn work() -> Int {{\n    spin()\n}}", say = "spins without calling or waiting" },
+  { name = "waits-on-a-cores-task", code = "fn work() -> Int {{\n    const inner = spawn cores spin()\n    inner.wait() catch 0\n}}", say = "waits for a spawn cores task that spins" },
+  { name = "waits-on-a-thread-task", code = "fn work() -> Int {{\n    const inner = spawn thread spin()\n    inner.wait() catch 0\n}}", say = "waits for a spawn thread task that spins" },
+]
+
+[run]
+cores = [1, 2, "all"]

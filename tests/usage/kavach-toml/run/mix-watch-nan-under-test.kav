@@ -1,0 +1,24 @@
+// Item: kavach-toml.run.watch_nan
+// Category: mix
+// About: kavach test doesn't watch for NaN, so a test may check that a function gives NaN even with watch_nan = true.
+// Spec: 5.9, 10.11, 11.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, float.is_nan, infinity
+// File: kavach.toml
+//     [package]
+//     name = "lab"
+//     version = "0.1.0"
+//
+//     [run]
+//     watch_nan = true
+// expect test pass
+
+fn spread(high: Float, low: Float) -> Float {
+    high - low
+}
+
+test "the spread of two infinities is NaN" {
+    assert spread(infinity, infinity).is_nan()
+}

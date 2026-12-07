@@ -1,0 +1,20 @@
+// Item: std.math.tan
+// Category: types
+// About: A generic function bound by Floating calls tan on a Float and on a Float32, each in its own type.
+// Spec: 14.5, 2.9, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics, float.near
+// expect output: true true
+
+use std.math
+
+fn slope<T: Floating>(angle: T) -> T {
+    math.tan(angle)
+}
+
+fn main() {
+    const eighth: Float32 = 0.7853982
+    print(slope(math.pi / 4.0).near(1.0), slope(eighth).near(1.0))
+}

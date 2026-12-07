@@ -1,0 +1,21 @@
+// Item: std.random.float
+// Category: chain
+// About: Under one seed, a list of draws repeats exactly.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.seeded, list.map
+// expect output: true
+
+use std.random
+
+fn draws(seed: Int) -> [Float] {
+    random.seeded(seed) {
+        (0..5).map(i => random.float())
+    }
+}
+
+fn main() {
+    print(draws(3) == draws(3))
+}

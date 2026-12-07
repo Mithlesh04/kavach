@@ -1,0 +1,15 @@
+// Item: std.compress.Format.name
+// Category: nest
+// About: name is called inside interpolation to write a header.
+// Spec: 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Content-Encoding: zstd
+
+use std.compress
+
+fn main() {
+    const format = Format.Zstd
+    print(`Content-Encoding: {format.name()}`)
+}

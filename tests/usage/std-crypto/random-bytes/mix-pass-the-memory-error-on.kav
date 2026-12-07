@@ -1,0 +1,21 @@
+// Item: std.crypto.random_bytes
+// Category: mix
+// About: A function passes the MemoryError on with try, and its caller handles it with catch.
+// Spec: 14.19, 5.10, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, catch
+// expect output: 0
+// expect output: 16
+
+use std.crypto
+
+fn salt(size: Int) -> Bytes ! MemoryError {
+    try crypto.random_bytes(size)
+}
+
+fn main() {
+    print((salt(3_000_000_000) catch _ => Bytes([])).len())
+    print((salt(16) catch _ => Bytes([])).len())
+}

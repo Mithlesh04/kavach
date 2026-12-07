@@ -1,0 +1,13 @@
+// Item: bytes.slice
+// Category: chain
+// About: to_list works on a slice.
+// Spec: 2.13, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.to_list
+// expect output: [2, 3]
+
+fn main() {
+    print(Bytes([1, 2, 3])[1:].to_list())
+}

@@ -1,0 +1,14 @@
+// Item: list.mean
+// Category: nest
+// About: mean inside map's lambda gives each class's average.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [1.5, 4.0]
+
+fn main() {
+    const classes = [[1, 2], [3, 4, 5]]
+    print(classes.map(c => c.mean(x => x) ?? 0.0))
+}

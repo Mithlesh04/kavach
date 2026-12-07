@@ -1,0 +1,21 @@
+// Item: ring.first
+// Category: recipes
+// About: Each price is compared with the oldest in the window of the last three.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ring.push, for
+// expect output: 100 0
+// expect output: 104 4
+// expect output: 98 -2
+// expect output: 110 6
+
+fn main() {
+    let window = Ring<Int, max: 3>()
+    for price in [100, 104, 98, 110] {
+        window.push(price)
+        const oldest = window.first() ?? price
+        print(`{price} {price - oldest}`)
+    }
+}

@@ -1,0 +1,14 @@
+// Item: float.min
+// Category: chain
+// About: min caps a reading at 10.0, then max lifts it to at least 0.0.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.max
+// expect output: 0.0
+
+fn main() {
+    const reading = -3.5
+    print(reading.min(10.0).max(0.0))
+}

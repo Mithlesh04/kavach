@@ -1,0 +1,21 @@
+// Item: debug
+// Category: edges
+// About: Native code leaves debug out, argument and all, so a call inside its argument never runs.
+// Spec: 1.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn
+// Only: native
+// expect output: done
+
+fn count_items(items: [String]) -> Int {
+    print("counting")
+    items.len()
+}
+
+fn main() {
+    const items = ["pen", "ink"]
+    debug(count_items(items))
+    print("done")
+}

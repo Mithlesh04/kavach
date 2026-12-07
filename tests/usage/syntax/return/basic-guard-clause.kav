@@ -1,0 +1,22 @@
+// Item: return
+// Category: basic
+// About: return leaves the function early with a value, so the lines after it don't run.
+// Spec: 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, if
+// expect output: 0
+// expect output: 1200
+
+fn shipping(weight_kg: Int) -> Int {
+    if weight_kg <= 0 {
+        return 0
+    }
+    weight_kg * 400
+}
+
+fn main() {
+    print(shipping(0))
+    print(shipping(3))
+}

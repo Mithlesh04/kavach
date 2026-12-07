@@ -1,0 +1,13 @@
+// Item: float.fract
+// Category: basic
+// About: fract gives the part of 7.5 hours above the whole hours.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0.5
+
+fn main() {
+    const hours = 7.5
+    print(hours.fract())
+}

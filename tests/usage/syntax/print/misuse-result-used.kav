@@ -1,0 +1,16 @@
+// Item: print
+// Category: misuse
+// About: print gives no value, so its result can't be stored.
+// Spec: 1.10, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const message = "saved"
+//     print(message)
+// expect compile error
+
+fn main() {
+    const shown = print("saved")    // error: no-value
+    print(shown)
+}

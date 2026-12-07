@@ -1,0 +1,13 @@
+// Item: list.find_last_index
+// Category: basic
+// About: find_last_index gives the position of the last item the test is true for.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+
+fn main() {
+    const readings = [3, 8, 2, 8, 1]
+    print(readings.find_last_index(r => r == 8))
+}

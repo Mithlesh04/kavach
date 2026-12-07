@@ -1,0 +1,31 @@
+// Item: habits.java
+// Category: misuse
+// About: A Java habit: `return null` when nothing is found; a Kavach function that may find nothing gives an optional, and returns `none`.
+// Spec: 2.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, return, optional
+// Fix:
+//     fn find_price(item: String) -> Int? {
+//         if item == "tea" {
+//             return 20
+//         }
+//         return none
+//     }
+//
+//     fn main() {
+//         print(find_price("cake") ?? 0)
+//     }
+// expect compile error
+
+fn find_price(item: String) -> Int? {
+    if item == "tea" {
+        return 20
+    }
+    return null      // error: not-kavach
+}
+
+fn main() {
+    print(find_price("cake") ?? 0)
+}

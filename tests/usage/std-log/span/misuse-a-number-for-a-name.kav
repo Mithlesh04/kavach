@@ -1,0 +1,18 @@
+// Item: std.log.span
+// Category: misuse
+// About: A span's name is text.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     log.span("step 7") {
+// expect compile error
+
+use std.log
+
+fn main() {
+    log.span(7) {     // error: type-mismatch
+        print("working")
+    }
+}

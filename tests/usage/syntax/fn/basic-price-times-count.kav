@@ -1,0 +1,16 @@
+// Item: fn
+// Category: basic
+// About: A function takes two Int parameters and gives back their product as its last expression.
+// Spec: 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 120
+
+fn line_total(price: Int, count: Int) -> Int {
+    price * count
+}
+
+fn main() {
+    print(line_total(40, 3))
+}

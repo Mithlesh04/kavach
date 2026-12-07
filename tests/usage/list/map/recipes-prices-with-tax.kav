@@ -1,0 +1,13 @@
+// Item: list.map
+// Category: recipes
+// About: map adds 18% tax to each price, in whole rupees.
+// Spec: 2.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [118, 295, 47]
+
+fn main() {
+    const prices = [100, 250, 40]
+    print(prices.map(p => p + p * 18 / 100))
+}

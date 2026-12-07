@@ -1,0 +1,19 @@
+// Item: std.math.cosh
+// Category: recipes
+// About: How far a hanging cable sags in its middle, from the catenary a * cosh(x / a).
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.round
+// expect output: 5.43
+
+use std.math
+
+fn sag(scale: Float, half_span: Float) -> Float {
+    math.round(scale * (math.cosh(half_span / scale) - 1.0), 2)
+}
+
+fn main() {
+    print(sag(10.0, 10.0))
+}

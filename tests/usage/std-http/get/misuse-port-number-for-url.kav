@@ -1,0 +1,17 @@
+// Item: std.http.get
+// Category: misuse
+// About: http.get takes the whole URL as text, not a port number.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const page = try http.get("http://127.0.0.1:8080/")
+// expect compile error
+
+use std.http
+
+fn main() ! Error {
+    const page = try http.get(8080)       // error: type-mismatch
+    print(page.status)
+}

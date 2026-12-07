@@ -1,0 +1,12 @@
+// Item: string.lines
+// Category: basic
+// About: lines gives the lines of a text without their line breaks.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["first", "second"]
+
+fn main() {
+    print(`first\nsecond`.lines())
+}

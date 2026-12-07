@@ -1,0 +1,23 @@
+// Item: module
+// Category: forms
+// About: A module may hold only module constants, read as module.name from the entry file.
+// Spec: 10.1, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub, const
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/limits.kav
+//     pub const max_items = 50
+//     pub const shop_name = "corner shop"
+// expect output: corner shop takes 50 items
+
+use limits
+
+fn main() {
+    print(`{limits.shop_name} takes {limits.max_items} items`)
+}

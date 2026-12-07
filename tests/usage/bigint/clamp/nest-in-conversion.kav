@@ -1,0 +1,13 @@
+// Item: bigint.clamp
+// Category: nest
+// About: A BigInt clamped to Int's range converts to Int without a panic.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 9223372036854775807
+
+fn main() {
+    const total: BigInt = 2 ** 70
+    print(Int(total.clamp(-9223372036854775808, 9223372036854775807)))
+}

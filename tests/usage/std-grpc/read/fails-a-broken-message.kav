@@ -1,0 +1,25 @@
+// Item: std.grpc.read
+// Category: fails
+// About: grpc.read of a message cut off in the middle fails with BadMessage.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: BadMessage
+
+use std.grpc
+
+type Note {
+    text: String
+}
+
+fn main() {
+    const cut = Bytes([10, 9, 104, 105])
+    match grpc.read<Note>(GrpcCall(method: "/notes.Notes/Add", message: cut, messages: [cut])) {
+        ok(n) => print(n.text),
+        err(e) => match e {
+            GrpcError.BadMessage(_) => print("BadMessage"),
+            _ => print(e),
+        },
+    }
+}

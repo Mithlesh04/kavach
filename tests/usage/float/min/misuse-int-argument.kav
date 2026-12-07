@@ -1,0 +1,16 @@
+// Item: float.min
+// Category: misuse
+// About: min takes a value of its own type, so an Int argument is a compile error.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(price.min(Float(limit)))
+// expect compile error
+
+fn main() {
+    const price = 9.75
+    const limit: Int = 5
+    print(price.min(limit))       // error: type-mismatch
+}

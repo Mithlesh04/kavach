@@ -1,0 +1,32 @@
+// Item: pub
+// Category: stages
+// About: A private function of another module, called only in a branch that never runs, is refused by check all the same.
+// Spec: 10.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, if, const
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/config.kav
+//     fn hidden_limit() -> Int {
+//         500
+//     }
+//
+//     pub fn page_size() -> Int {
+//         20
+//     }
+// expect compile error
+
+use config
+
+fn main() {
+    const debug = false
+    if debug {
+        print(config.hidden_limit())    // error: private
+    }
+    print(config.page_size())
+}

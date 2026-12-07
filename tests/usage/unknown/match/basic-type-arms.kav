@@ -1,0 +1,24 @@
+// Item: unknown.match
+// Category: basic
+// About: A match on an Unknown takes type arms and needs a _ arm.
+// Spec: 2.23, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: a number; the next is 42
+// expect output: text of 2 characters
+// expect output: something else: [true]
+
+fn describe(x: Unknown) -> String {
+    match x {
+        n: Int => `a number; the next is {n + 1}`,
+        s: String => `text of {s.len()} characters`,
+        _ => `something else: {x}`,
+    }
+}
+
+fn main() {
+    print(describe(41))
+    print(describe("hi"))
+    print(describe([true]))
+}

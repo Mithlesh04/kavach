@@ -1,0 +1,17 @@
+// Item: std.http.json_response
+// Category: chain
+// About: The body of http.json_response becomes text, is decoded and summed in one chain.
+// Spec: 14.11, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.of, std.json.decode, list.sum
+// expect output: 60
+
+use std.http
+use std.json
+
+fn main() ! Error {
+    const answer = http.json_response(200, json.of([10, 20, 30]))
+    print((try json.decode<[Int]>(answer.body.text() ?? "")).sum())
+}

@@ -1,0 +1,16 @@
+// Item: std.regex.Regex.find
+// Category: nest
+// About: find's match is read as a number inside arithmetic.
+// Spec: 14.8, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 31
+
+use std.regex
+
+fn main() ! Error {
+    const number = try regex.new("\d+")
+    const age = Int(number.find("age: 30") ?? "0") catch 0
+    print(age + 1)
+}

@@ -1,0 +1,19 @@
+// Item: continue
+// Category: basic
+// About: continue skips the rest of the body and goes on with the next item.
+// Spec: 4.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, string.is_empty
+// expect output: first
+// expect output: third
+
+fn main() {
+    for line in ["first", "", "third"] {
+        if line.is_empty() {
+            continue
+        }
+        print(line)
+    }
+}

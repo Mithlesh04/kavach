@@ -1,0 +1,18 @@
+// Item: list.sort
+// Category: recipes
+// About: Names typed in any case are capitalized and printed in order.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, string.capitalize, for
+// expect output: Asha
+// expect output: Mei
+// expect output: Ravi
+
+fn main() {
+    const guests = ["ravi", "Asha", "mei"]
+    for name in guests.map(g => g.capitalize()).sort() {
+        print(name)
+    }
+}

@@ -1,0 +1,17 @@
+// Item: std.math.ceil
+// Category: misuse
+// About: ceil takes one number; only round takes places, so a second argument is a compile error.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(math.ceil(price))
+// expect compile error
+
+use std.math
+
+fn main() {
+    const price = 4.321
+    print(math.ceil(price, 2))       // error: arguments
+}

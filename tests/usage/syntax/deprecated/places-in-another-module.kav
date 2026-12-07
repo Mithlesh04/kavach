@@ -1,0 +1,30 @@
+// Item: deprecated
+// Category: places
+// About: A pub function deprecated in one module warns where another module calls it through the module's name.
+// Spec: 12.6, 10.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module, use, pub
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/billing.kav
+//     deprecated "use refund_order instead" fix refund_order(paise)
+//     pub fn refund(paise: Int) -> Int {
+//         refund_order(paise)
+//     }
+//
+//     pub fn refund_order(paise: Int) -> Int {
+//         -paise
+//     }
+// expect warning
+// expect output: -4500
+
+use billing
+
+fn main() {
+    print(billing.refund(4500))     // warning: check
+}

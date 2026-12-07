@@ -1,0 +1,15 @@
+// Item: std.image.new
+// Category: basic
+// About: `image.new` makes a picture from its width, height and four numbers a pixel.
+// Spec: 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1 x 1, 4 numbers
+
+use std.image
+
+fn main() {
+    const dot = image.new(1, 1, [255, 128, 0, 255])
+    print(`{dot.width} x {dot.height}, {dot.pixels.len()} numbers`)
+}

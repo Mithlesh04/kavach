@@ -1,0 +1,23 @@
+// Item: list.any
+// Category: recipes
+// About: One delivery more than 30 minutes late is enough to call the courier.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, if
+// expect output: call the courier
+
+type Delivery {
+    city: String
+    minutes_late: Int
+}
+
+fn main() {
+    const today = [Delivery(city: "Pune", minutes_late: 0), Delivery(city: "Goa", minutes_late: 35)]
+    if today.any(d => d.minutes_late > 30) {
+        print("call the courier")
+    } else {
+        print("all on time")
+    }
+}

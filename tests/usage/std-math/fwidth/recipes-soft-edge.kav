@@ -1,0 +1,29 @@
+// Item: std.math.fwidth
+// Category: recipes
+// About: A circle's edge is softened by one pixel's width; on the CPU fwidth is 0, so the edge is sharp.
+// Spec: 14.5, 15.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu-fragment-fn, std.math.max, std.math.clamp
+// expect output: (1.0, 1.0, 1.0, 1.0)
+// expect output: (1.0, 1.0, 1.0, 0.0)
+
+use std.math
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+    distance: Float32
+}
+
+gpu fragment fn disc(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    const width = math.max(math.fwidth(s.distance), 0.001)
+    const coverage = math.clamp(0.5 - s.distance / width, 0.0, 1.0)
+    (1.0, 1.0, 1.0, coverage)
+}
+
+fn main() {
+    const corner: (Float32, Float32, Float32, Float32) = (0.0, 0.0, 0.0, 1.0)
+    print(disc(Spot(position: corner, distance: -0.25)))
+    print(disc(Spot(position: corner, distance: 0.25)))
+}

@@ -1,0 +1,17 @@
+// Item: string.split
+// Category: recipes
+// About: Read one CSV line of an order into its fields.
+// Spec: 14.2, 2.1, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.trim, list.map
+// expect output: Asha bought 3 for 120
+
+fn main() {
+    const line = "Asha, 3, 120"
+    const cells = line.split(",").map(c => c.trim())
+    const quantity = Int(cells[1]) catch 0
+    const price = Int(cells[2]) catch 0
+    print(`{cells[0]} bought {quantity} for {price}`)
+}

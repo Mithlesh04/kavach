@@ -1,0 +1,18 @@
+// Item: stream.flat_map
+// Category: recipes
+// About: Count how often a word appears across many lines, splitting each line into words.
+// Spec: 2.22, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, stream.count
+// Known-bug: not built (spec 2.22)
+// expect output: 2
+
+fn count_word(lines: Stream<String>, word: String) -> Int {
+    lines.flat_map(line => line.split(" ")).count(w => w == word)
+}
+
+fn main() {
+    print(count_word(["disk full", "disk ok", "net down"], "disk"))
+}

@@ -1,0 +1,22 @@
+// Item: shared.update_with
+// Category: edges
+// About: Taking the first item of a queue gives it, then none once the queue is empty.
+// Spec: 6.2, 2.7, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: shared.get, if, optional
+// expect output: tea
+// expect output: none
+// expect output: []
+
+fn take_first(queue: Shared<[String]>) -> String? {
+    queue.update_with(q => if q.len() == 0 { (q, none) } else { (q[1:], q[0]) })
+}
+
+fn main() {
+    const queue = Shared(["tea"])
+    print(take_first(queue))
+    print(take_first(queue))
+    print(queue.get())
+}

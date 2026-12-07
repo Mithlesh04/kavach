@@ -1,0 +1,23 @@
+// Item: int.checked_sub
+// Category: mix
+// About: checked_sub with if let in a for loop pays each bill the balance covers and skips the rest.
+// Spec: 5.6, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if
+// expect output: skipped 700
+// expect output: 50
+
+fn main() {
+    const bills: [UInt32] = [300, 700, 150]
+    let balance: UInt32 = 500
+    for bill in bills {
+        if let left = balance.checked_sub(bill) {
+            balance = left
+        } else {
+            print("skipped", bill)
+        }
+    }
+    print(balance)
+}

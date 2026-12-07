@@ -1,0 +1,18 @@
+// Item: std.math.abs
+// Category: inputs
+// About: math.abs takes the result of a call.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2.5
+
+use std.math
+
+fn drift(expected: Float, measured: Float) -> Float {
+    measured - expected
+}
+
+fn main() {
+    print(math.abs(drift(20.0, 17.5)))
+}

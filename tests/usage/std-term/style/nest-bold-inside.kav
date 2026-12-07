@@ -1,0 +1,15 @@
+// Item: std.term.style
+// Category: nest
+// About: term.style can put a background behind bold text; both give plain text when output is not a terminal.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.bold
+// expect output: WARN disk almost full
+
+use std.term
+
+fn main() {
+    print(term.style(term.bold("WARN"), bg: Color.Yellow) + " disk almost full")
+}

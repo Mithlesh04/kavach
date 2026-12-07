@@ -1,0 +1,17 @@
+// Item: std.compress.encode
+// Category: forms
+// About: Every argument may be passed by its name, data, format and level.
+// Spec: 14.21, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.decode
+// expect output: true
+
+use std.compress
+
+fn main() ! CompressError {
+    const page = "<p>Hello</p>".repeat(50).bytes()
+    const packed = compress.encode(data: page, format: Format.Zstd, level: 3)
+    print(try compress.decode(packed, Format.Zstd) == page)
+}

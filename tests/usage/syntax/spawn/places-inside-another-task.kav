@@ -1,0 +1,24 @@
+// Item: spawn
+// Category: places
+// About: A task can spawn tasks of its own and wait for them before it gives its value.
+// Spec: 9.1, 9.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: task.wait, try
+// expect output: 25
+
+fn square(n: Int) -> Int {
+    n * n
+}
+
+fn sum_of_squares(a: Int, b: Int) -> Int ! Error {
+    const first = spawn square(a)
+    const second = spawn square(b)
+    (try first.wait()) + (try second.wait())
+}
+
+fn main() ! Error {
+    const outer = spawn sum_of_squares(3, 4)
+    print(try outer.wait())
+}

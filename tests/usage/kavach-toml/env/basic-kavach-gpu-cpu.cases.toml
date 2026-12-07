@@ -1,0 +1,27 @@
+schema = 1
+item = "env.KAVACH_GPU"
+category = "basic"
+about = "KAVACH_GPU={value} runs a gpu fn's map on the CPU, with the same results; the value is read in any case."
+spec = "15.2, 15.6, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "gpu fn, list.map"
+env = { KAVACH_GPU = "{value}" }
+template = """
+gpu fn double(x: Float32) -> Float32 {
+    x * 2.0
+}
+
+fn main() {
+    const lengths: [Float32] = [1.0, 2.5, 4.0]
+    print(lengths.map(double))
+}
+"""
+expect_output = ["[2.0, 5.0, 8.0]"]
+columns = ["value"]
+rows = [
+  ["off"],
+  ["cpu"],
+  ["OFF"],
+  ["Cpu"],
+]

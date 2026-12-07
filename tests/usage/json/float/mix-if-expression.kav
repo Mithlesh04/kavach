@@ -1,0 +1,15 @@
+// Item: json.float
+// Category: mix
+// About: The Float read from a Json is compared in an if expression.
+// Spec: 2.12, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if, operator.compare
+// expect output: fever
+
+fn main() {
+    const reading: Json = {"temp": 38.5}
+    const temp = reading["temp"].float() ?? 0.0
+    print(if temp > 37.5 { "fever" } else { "normal" })
+}

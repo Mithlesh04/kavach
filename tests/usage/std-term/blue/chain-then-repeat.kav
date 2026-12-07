@@ -1,0 +1,15 @@
+// Item: std.term.blue
+// Category: chain
+// About: repeat on the result of term.blue repeats the plain text when output is not a terminal.
+// Spec: 14.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.repeat
+// expect output: ~~~~~~
+
+use std.term
+
+fn main() {
+    print(term.blue("~~").repeat(3))
+}

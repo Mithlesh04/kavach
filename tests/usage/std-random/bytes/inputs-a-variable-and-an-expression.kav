@@ -1,0 +1,17 @@
+// Item: std.random.bytes
+// Category: inputs
+// About: The count may be a variable or an expression.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 32
+// expect output: 64
+
+use std.random
+
+fn main() {
+    const key_size = 32
+    print(random.bytes(key_size).len())
+    print(random.bytes(key_size * 2).len())
+}

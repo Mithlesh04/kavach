@@ -1,0 +1,14 @@
+// Item: int.min
+// Category: inputs
+// About: The argument of min is an expression worked out first.
+// Spec: 14.2, 3.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 100
+
+fn main() {
+    const limit = 100
+    const requested = 60
+    print(limit.min(requested * 2))
+}

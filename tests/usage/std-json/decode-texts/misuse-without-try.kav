@@ -1,0 +1,21 @@
+// Item: std.json.decode_texts
+// Category: misuse
+// About: decode_texts can fail, so its error is handled with try, catch or match.
+// Spec: 2.12, 5.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const row = try json.decode_texts<Row>(["id"], ["1"])
+// expect compile error
+
+use std.json
+
+type Row {
+    id: Int
+}
+
+fn main() ! JsonError {
+    const row = json.decode_texts<Row>(["id"], ["1"])     // error: can-fail
+    print(row)
+}

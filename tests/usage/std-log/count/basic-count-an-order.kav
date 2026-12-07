@@ -1,0 +1,15 @@
+// Item: std.log.count
+// Category: basic
+// About: log.count adds a number to a named counter; without a collector it is kept nowhere and the program goes on.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: placed
+
+use std.log
+
+fn main() {
+    log.count("orders_placed", 1)
+    print("placed")
+}

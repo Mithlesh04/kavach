@@ -1,0 +1,13 @@
+// Item: ring.get
+// Category: basic
+// About: get(0) is the oldest item the ring holds, and get counts on from there.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: b c
+
+fn main() {
+    const steps = Ring<String, max: 2>(["a", "b", "c"])
+    print(`{steps.get(0) ?? "-"} {steps.get(1) ?? "-"}`)
+}

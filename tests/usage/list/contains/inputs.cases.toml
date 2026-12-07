@@ -1,0 +1,22 @@
+schema = 1
+item = "list.contains"
+category = "inputs"
+about = "contains with {what} gives {shown}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const pantry = ["tea", "milk", "sugar"]
+    print(pantry.contains({arg}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "arg", "shown"]
+rows = [
+  ["literal",       "a text literal",              "\"tea\"",              "true"],
+  ["expression",    "text joined with +",          "\"su\" + \"gar\"",     "true"],
+  ["own-item",      "one of its own items",        "pantry[#1]",           "true"],
+  ["method-result", "an upper-case copy",          "pantry[0].upper()",    "false"],
+  ["slice",         "a slice of a longer text",    "\"milky\"[:4]",        "true"],
+]

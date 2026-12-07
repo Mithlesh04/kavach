@@ -1,0 +1,14 @@
+// Item: char.is_upper
+// Category: misuse
+// About: The method is is_upper; is_capital is not a method.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print('A'.is_upper())
+// expect compile error
+
+fn main() {
+    print('A'.is_capital())            // error: no-method
+}

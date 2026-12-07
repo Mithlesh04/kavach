@@ -1,0 +1,21 @@
+// Item: never-runs
+// Category: places
+// About: An arm with the same pattern as an earlier one, in a match inside a lambda, gets a warning there too.
+// Spec: 4.7, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda, match, list.map
+// expect warning
+// expect output: ["one", "two", "many"]
+
+fn main() {
+    const counts = [1, 2, 5]
+    const words = counts.map(n => match n {
+        1 => "one",
+        2 => "two",
+        1 => "single",                  // warning: check
+        _ => "many",
+    })
+    print(words)
+}

@@ -1,0 +1,29 @@
+schema = 1
+item = "int"
+category = "convert"
+about = "Converting the {source} {value} into {type} cuts off the fraction, toward zero, giving {shown}."
+spec = "2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn whole(value: {source}) -> {type} {
+    {type}(value)
+}
+
+fn main() {
+    print(whole({value}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "source", "value", "type", "shown"]
+rows = [
+  ["Float-to-Int8",            "Float",    "2.7",       "Int8",               "2"],
+  ["negative-Float-to-Int8",   "Float",    "-2.7",      "Int8",               "-2"],
+  ["just-above-smallest",      "Float",    "-128.9",    "Int8",               "-128"],
+  ["just-below-largest",       "Float",    "255.9",     "UInt8",              "255"],
+  ["Float32-to-Int16",         "Float32",  "-0.5",      "Int16",              "0"],
+  ["Decimal-to-Int",           "Decimal",  "19.99",     "Int",                "19"],
+  ["Decimal-to-UInt-bits-12",  "Decimal",  "4095.5",    "UInt<bits: 12>",     "4095"],
+  ["Float-to-range",           "Float",    "6.99",      "Int<range: 1..=6>",  "6"],
+  ["Float-to-UInt64",          "Float",    "4096.25",   "UInt64",             "4096"],
+]

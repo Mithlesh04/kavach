@@ -1,0 +1,29 @@
+schema = 1
+item = "distinct"
+category = "convert"
+about = "A distinct {held} in a {type} is written to JSON as the value it holds, and read back."
+spec = "2.21, 2.12"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.stringify, std.json.decode"
+template = '''
+use std.json
+
+type Held = distinct {held}
+
+fn main() ! JsonError {
+    const text = json.stringify({value})
+    print(text)
+    const back = try json.decode<{type}>(text)
+    print(back == {value})
+}
+'''
+expect_output = ["{shown}", "true"]
+columns = ["name", "held", "type", "value", "shown"]
+rows = [
+  ["an-int",       "Int",    "Held",           "Held(7)",                 "7"],
+  ["text",         "String", "Held",           "Held(\"asha\")",          "\"asha\""],
+  ["a-bool",       "Bool",   "Held",           "Held(true)",              "true"],
+  ["a-list",       "Int",    "[Held]",         "[Held(7), Held(8)]",      "[7,8]"],
+  ["a-dict-value", "Int",    "{String: Held}", "{\"a\": Held(1)}",        "{\"a\":1}"],
+]

@@ -1,0 +1,20 @@
+// Item: std.math.to_degrees
+// Category: types
+// About: A generic function bound by Floating calls to_degrees on a Float and on a Float32, each in its own type.
+// Spec: 14.5, 2.9, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics, float.near
+// expect output: 180.0 true
+
+use std.math
+
+fn degrees<T: Floating>(radians: T) -> T {
+    math.to_degrees(radians)
+}
+
+fn main() {
+    const half_turn = Float32(math.pi)
+    print(degrees(math.pi), degrees(half_turn).near(180.0))
+}

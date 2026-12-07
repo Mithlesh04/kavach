@@ -1,0 +1,30 @@
+schema = 1
+item = "ptr.address"
+category = "edges"
+about = "The addresses of two {type} values side by side are {size} apart."
+spec = "6.5, 6.4"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe"
+only = "native"
+files = { "kavach.toml" = "[package]\nname = \"device\"\nversion = \"0.1.0\"\nedition = \"2026\"\nunsafe = true\n" }
+template = """
+fn main() {
+    unsafe {
+        const cells: Ptr<{type}> = alloc(2)
+        print((cells + 1).address() - cells.address())
+        free(cells)
+    }
+}
+"""
+expect_output = ["{size}"]
+columns = ["type", "size"]
+rows = [
+  ["UInt8", "1"],
+  ["Int16", "2"],
+  ["UInt32", "4"],
+  ["Float32", "4"],
+  ["UInt64", "8"],
+  ["Float", "8"],
+  ["Int", "8"],
+]

@@ -1,0 +1,17 @@
+// Item: std.clipboard.read_text
+// Category: basic
+// About: `read_text` gives the text on the clipboard, here the text the test copied first.
+// Spec: 14.17, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.clipboard.write_text
+// expect test pass
+
+use std.clipboard
+
+test "the copied text is pasted" uses Clipboard {
+    try clipboard.write_text("table 4")
+    const pasted = try clipboard.read_text()
+    assert pasted == "table 4"
+}

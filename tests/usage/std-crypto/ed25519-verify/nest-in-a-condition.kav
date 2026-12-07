@@ -1,0 +1,22 @@
+// Item: std.crypto.ed25519_verify
+// Category: nest
+// About: ed25519_verify decides whether an update is installed.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_secret, std.crypto.ed25519_public, std.crypto.ed25519_sign
+// expect output: installing
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.ed25519_secret()
+    const update = "update 7".bytes()
+    const signature = try crypto.ed25519_sign(key, update)
+    if crypto.ed25519_verify(try crypto.ed25519_public(key), update, signature) {
+        print("installing")
+    } else {
+        print("refused")
+    }
+}

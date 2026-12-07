@@ -1,0 +1,18 @@
+// Item: union.name
+// Category: misuse
+// About: An inline union has no name method, as its members are types, not variants.
+// Spec: 2.6, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(id)
+// expect compile error
+
+fn show(id: String | Int) {
+    print(id.name())             // error: no-method
+}
+
+fn main() {
+    show("a7")
+}

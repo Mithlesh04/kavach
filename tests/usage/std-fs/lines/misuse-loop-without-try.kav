@@ -1,0 +1,20 @@
+// Item: std.fs.lines
+// Category: misuse
+// About: fs.lines can fail to open the file, so the loop's header needs try or catch.
+// Spec: 14.3, 5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     for line in try fs.lines("usage-fs-lines-misuse.log") {
+//         print(line)
+//     }
+// expect compile error
+
+use std.fs
+
+fn main() ! FsError {
+    for line in fs.lines("usage-fs-lines-misuse.log") {     // error: can-fail
+        print(line)
+    }
+}

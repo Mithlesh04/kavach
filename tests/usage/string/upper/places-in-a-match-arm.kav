@@ -1,0 +1,21 @@
+// Item: string.upper
+// Category: places
+// About: upper is used in a match arm to make a label.
+// Spec: 14.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: URGENT
+// expect output: normal
+
+fn label(priority: Int) -> String {
+    match priority {
+        1 => "urgent".upper(),
+        _ => "normal",
+    }
+}
+
+fn main() {
+    print(label(1))
+    print(label(3))
+}

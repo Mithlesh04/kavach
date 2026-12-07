@@ -1,0 +1,14 @@
+// Item: std.http.percent_encode
+// Category: basic
+// About: http.percent_encode makes text safe for a URL's query value.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: green%20tea
+
+use std.http
+
+fn main() {
+    print(http.percent_encode("green tea"))
+}

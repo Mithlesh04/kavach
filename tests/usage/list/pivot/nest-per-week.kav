@@ -1,0 +1,14 @@
+// Item: list.pivot
+// Category: nest
+// About: pivot inside map's lambda counts the rows of each week's table.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, dict.len
+// expect output: [2, 1]
+
+fn main() {
+    const weeks = [[("tea", 1), ("milk", 1)], [("tea", 2)]]
+    print(weeks.map(w => w.pivot(p => p.0, p => p.1, g => g.len()).len()))
+}

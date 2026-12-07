@@ -1,0 +1,20 @@
+// Item: bytes.xxhash64
+// Category: recipes
+// About: Tell whether data changed since its hash was saved.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.bytes
+// expect output: true
+// expect output: false
+
+fn is_unchanged(data: Bytes, saved: UInt64) -> Bool {
+    data.xxhash64() == saved
+}
+
+fn main() {
+    const saved: UInt64 = 10139926970967174787
+    print(is_unchanged("123456789".bytes(), saved))
+    print(is_unchanged("123456780".bytes(), saved))
+}

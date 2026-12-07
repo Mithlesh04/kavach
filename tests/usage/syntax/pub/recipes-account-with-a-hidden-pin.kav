@@ -1,0 +1,38 @@
+// Item: pub
+// Category: recipes
+// About: An accounts module shows the owner with pub and keeps the PIN private, offering only a pub function that checks it.
+// Spec: 10.1, 3.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, type
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/accounts.kav
+//     pub type Account {
+//         pub owner: String
+//         pin: Int
+//     }
+//
+//     pub fn open(owner: String, pin: Int) -> Account {
+//         Account(owner: owner, pin: pin)
+//     }
+//
+//     pub fn check_pin(a: Account, tried: Int) -> Bool {
+//         a.pin == tried
+//     }
+// expect output: asha
+// expect output: false
+// expect output: true
+
+use accounts
+
+fn main() {
+    const account = accounts.open("asha", 4321)
+    print(account.owner)
+    print(accounts.check_pin(account, 1111))
+    print(accounts.check_pin(account, 4321))
+}

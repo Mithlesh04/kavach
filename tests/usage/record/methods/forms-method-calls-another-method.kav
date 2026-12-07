@@ -1,0 +1,25 @@
+// Item: record.methods
+// Category: forms
+// About: A method calls another method of the same value through self.
+// Spec: 2.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2 x 3 = 6
+
+type Rect {
+    width: Int
+    height: Int
+
+    fn area(self) -> Int {
+        self.width * self.height
+    }
+
+    fn label(self) -> String {
+        `{self.width} x {self.height} = {self.area()}`
+    }
+}
+
+fn main() {
+    print(Rect(width: 2, height: 3).label())
+}

@@ -1,0 +1,16 @@
+// Item: std.term.blue
+// Category: nest
+// About: term.blue can be called in a lambda that map runs for each file name.
+// Spec: 14.13, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.join
+// expect output: main.kav orders.kav
+
+use std.term
+
+fn main() {
+    const files = ["main.kav", "orders.kav"]
+    print(files.map(f => term.blue(f)).join(" "))
+}

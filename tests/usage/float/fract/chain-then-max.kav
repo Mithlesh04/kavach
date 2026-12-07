@@ -1,0 +1,14 @@
+// Item: float.fract
+// Category: chain
+// About: fract of a negative number is above 0, and it feeds max.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.max
+// expect output: 0.5
+
+fn main() {
+    const offset = -1.75
+    print(offset.fract().max(0.5))
+}

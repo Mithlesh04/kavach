@@ -1,0 +1,29 @@
+// Item: kavach-cli.fmt
+// Category: forms
+// About: A signature clause such as require continues the fn line, so it gets one more level; the { on its own line doesn't.
+// Spec: 12.7, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require
+// Stages: fmt
+// Fix:
+//     fn half(count: Int) -> Int
+//         require count % 2 == 0
+//     {
+//         count / 2
+//     }
+//
+//     fn main() {
+//         print(half(8))
+//     }
+
+fn half(count: Int) -> Int
+require count % 2 == 0
+{
+count / 2
+}
+
+fn main() {
+    print(half(8))
+}

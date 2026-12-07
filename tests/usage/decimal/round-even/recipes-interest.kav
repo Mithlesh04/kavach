@@ -1,0 +1,16 @@
+// Item: decimal.round_even
+// Category: recipes
+// About: Interest on each account is rounded by the bankers' rule, then added up.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.sum
+// expect output: [0.06, 0.12, 0.16] 0.34
+
+fn main() {
+    const balances: [Decimal] = [1.10, 2.50, 3.30]
+    const rate: Decimal = 0.05
+    const interest = balances.map(b => (b * rate).round_even(2))
+    print(interest, interest.sum(i => i))
+}

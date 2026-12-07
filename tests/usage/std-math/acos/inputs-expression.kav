@@ -1,0 +1,19 @@
+// Item: std.math.acos
+// Category: inputs
+// About: acos takes an expression: the angle between two unit vectors from their dot product.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn between(ax: Float, ay: Float, bx: Float, by: Float) -> Float {
+    math.acos(ax * bx + ay * by)
+}
+
+fn main() {
+    print(between(1.0, 0.0, 0.0, 1.0).near(math.pi / 2.0))
+}

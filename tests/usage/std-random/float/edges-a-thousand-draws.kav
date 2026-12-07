@@ -1,0 +1,15 @@
+// Item: std.random.float
+// Category: edges
+// About: Every one of a thousand draws is at least 0.0 and below 1.0, never 1.0 itself.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.all
+// expect output: true
+
+use std.random
+
+fn main() {
+    print((0..1000).map(i => random.float()).all(x => x >= 0.0 and x < 1.0))
+}

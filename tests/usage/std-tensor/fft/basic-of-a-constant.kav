@@ -1,0 +1,15 @@
+// Item: std.tensor.Tensor.fft
+// Category: basic
+// About: The transform of a constant signal has all its size at frequency 0.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.Spectrum.abs
+// expect output: [4.0, 0.0, 0.0, 0.0]
+
+use std.tensor
+
+fn main() {
+    print(tensor.of([1.0, 1.0, 1.0, 1.0]).fft().abs().items)
+}

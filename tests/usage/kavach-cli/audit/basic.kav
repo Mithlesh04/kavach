@@ -1,0 +1,22 @@
+// Item: kavach-cli.audit
+// Category: basic
+// About: kavach audit lists a project's capability use and default capabilities, and ends with exit code 0.
+// Spec: 10.5, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: uses
+// Command: kavach audit
+// File: kavach.toml
+//     [package]
+//     name = "audit-demo"
+//     version = "0.1.0"
+// expect exit: 0
+
+fn charge(amount: Int) {
+    print(`charged {amount}`)
+}
+
+fn main() {
+    charge(120)
+}

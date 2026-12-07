@@ -1,0 +1,14 @@
+// Item: list.is_full
+// Category: inputs
+// About: A copy of a full limited list keeps its limit, so is_full on the copy is true too.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    const seats: [Int]<max: 2> = [3, 5]
+    let copy = seats
+    print(copy.is_full())
+}

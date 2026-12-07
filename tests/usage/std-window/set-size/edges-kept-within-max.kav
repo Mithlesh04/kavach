@@ -1,0 +1,19 @@
+// Item: std.window.set_size
+// Category: edges
+// About: A size past the window's largest is kept within it, and 1 by 1 is the smallest a side may ask for.
+// Spec: 14.22.3, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.size
+// expect test pass
+
+use std.window
+
+test "sizes stay within the limits" uses Window with Window = fake {
+    const win = try window.open("Viewer", 400, 300, max_size: (width: 800, height: 600))
+    win.set_size(5000, 5000)
+    assert win.size() == (width: 800, height: 600)
+    win.set_size(1, 1)
+    assert win.size() == (width: 1, height: 1)
+}

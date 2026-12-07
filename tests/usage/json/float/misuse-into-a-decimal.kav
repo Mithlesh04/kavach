@@ -1,0 +1,16 @@
+// Item: json.float
+// Category: misuse
+// About: float() gives a Float?, which doesn't fit a Decimal.
+// Spec: 2.12, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const price: Decimal = doc["price"].decimal() ?? 0.0
+// expect compile error
+
+fn main() {
+    const doc: Json = {"price": 9.5}
+    const price: Decimal = doc["price"].float() ?? 0.0      // error: type-mismatch
+    print(price)
+}

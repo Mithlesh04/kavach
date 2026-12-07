@@ -1,0 +1,23 @@
+schema = 1
+item = "std.compress.from_name"
+category = "edges"
+about = "from_name(\"{text}\") is {format}, since names are read in any case."
+spec = "14.21"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.compress
+
+fn main() {
+    print(compress.from_name("{text}"))
+}
+"""
+expect_output = ["{format}"]
+columns = ["name", "text", "format"]
+rows = [
+  ["x-gzip-in-capitals", "X-GZIP", "Gzip"],
+  ["zstd-in-capitals", "ZSTD", "Zstd"],
+  ["deflate-in-mixed-case", "dEfLaTe", "Deflate"],
+  ["br-in-mixed-case", "bR", "Brotli"],
+  ["lz4-in-mixed-case", "Lz4", "Lz4"],
+]

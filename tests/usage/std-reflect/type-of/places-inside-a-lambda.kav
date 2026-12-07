@@ -1,0 +1,36 @@
+// Item: std.reflect.type_of
+// Category: places
+// About: type_of works inside a lambda, here naming the type each interface value holds.
+// Spec: 14.32, 2.15, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, interface
+// expect output: ["Circle", "Square"]
+
+use std.reflect
+
+interface Shape {
+    fn area(self) -> Float
+}
+
+type Circle: Shape {
+    radius: Float
+
+    fn area(self) -> Float {
+        3.0 * self.radius * self.radius
+    }
+}
+
+type Square: Shape {
+    side: Float
+
+    fn area(self) -> Float {
+        self.side * self.side
+    }
+}
+
+fn main() {
+    const shapes: [Shape] = [Circle(radius: 1.0), Square(side: 2.0)]
+    print(shapes.map(s => reflect.type_of(s).name))
+}

@@ -1,0 +1,20 @@
+// Item: dict.capacity
+// Category: basic
+// About: Dict.capacity(n) makes an empty dict of at most n keys, for an n known only while running.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.is_full
+// expect output: {"asha": 1, "ravi": 2} true
+
+fn new_index(size: Int) -> {String: Int} {
+    Dict.capacity(size)
+}
+
+fn main() {
+    let index = new_index(2)
+    index["asha"] = 1
+    index["ravi"] = 2
+    print(`{index} {index.is_full()}`)
+}

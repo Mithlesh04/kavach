@@ -1,0 +1,22 @@
+schema = 1
+item = "matrix"
+category = "literals"
+about = "`{code}` is refused: {why}."
+spec = "14.33, 2.9"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.tensor
+
+fn main() {{
+    const grid = {code}     // error: type-mismatch
+    print(grid.shape)
+}}
+'''
+expect_compile_error = true
+columns = ["id", "code", "why"]
+rows = [
+  ["text-items",    'tensor.of_rows([["a", "b"]])',   "a tensor holds numbers or Bools"],
+  ["zeros-of-text", "tensor.zeros<String>([2, 2])",   "zeros needs a number type"],
+  ["eye-of-bools",  "tensor.eye<Bool>(2)",            "eye needs T: Number, and Bool is not one"],
+]

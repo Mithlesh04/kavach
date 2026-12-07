@@ -1,0 +1,17 @@
+// Item: std.cli.on_stop
+// Category: misuse
+// About: The grace of cli.on_stop is a Duration, written with its unit, never a bare number.
+// Spec: 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const hold = cli.on_stop(grace: 10.seconds)
+// expect compile error
+
+use std.cli
+
+fn main() {
+    const hold = cli.on_stop(grace: 10)       // error: type-mismatch
+    hold.done()
+}

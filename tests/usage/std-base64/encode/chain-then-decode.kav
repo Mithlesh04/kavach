@@ -1,0 +1,17 @@
+// Item: std.base64.encode
+// Category: chain
+// About: decode reads back what encode wrote.
+// Spec: 14.20
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.base64.decode
+// expect output: true
+
+use std.base64
+
+fn main() {
+    const data = Bytes([0, 1, 254, 255])
+    const back = base64.decode(base64.encode(data)) catch _ => Bytes([])
+    print(back == data)
+}

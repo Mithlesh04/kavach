@@ -1,0 +1,16 @@
+// Item: list.sort
+// Category: misuse
+// About: sort takes no arguments, so Python's `reverse: true` is refused; reverse the sorted copy with a slice.
+// Spec: 14.2, 2.19, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const scores = [72, 95, 60]
+//     print(scores.sort()[::-1])
+// expect compile error
+
+fn main() {
+    const scores = [72, 95, 60]
+    print(scores.sort(reverse: true))       // error: arguments
+}

@@ -1,0 +1,16 @@
+// Item: float.clamp
+// Category: recipes
+// About: A progress bar's percent stays from 0 to 100 even when more is done than planned.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 25.0 100.0
+
+fn percent(done: Float, total: Float) -> Float {
+    (done / total * 100.0).clamp(0.0, 100.0)
+}
+
+fn main() {
+    print(percent(30.0, 120.0), percent(150.0, 120.0))
+}

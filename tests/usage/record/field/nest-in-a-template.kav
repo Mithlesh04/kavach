@@ -1,0 +1,19 @@
+// Item: record.field
+// Category: nest
+// About: Fields are read inside a template to build a line of text.
+// Spec: 2.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2 x tea = 40
+
+type Line {
+    item: String
+    qty: Int
+    price: Int
+}
+
+fn main() {
+    const line = Line(item: "tea", qty: 2, price: 20)
+    print(`{line.qty} x {line.item} = {line.qty * line.price}`)
+}

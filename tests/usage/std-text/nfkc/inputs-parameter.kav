@@ -1,0 +1,18 @@
+// Item: std.text.nfkc
+// Category: inputs
+// About: nfkc reads full-width digits typed into a form, so Int can read them.
+// Spec: 14.9, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 12
+
+use std.text
+
+fn read_amount(typed: String) -> Int {
+    Int(text.nfkc(typed)) catch 0
+}
+
+fn main() {
+    print(read_amount(`\u{FF11}\u{FF12}`))
+}

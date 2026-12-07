@@ -1,0 +1,17 @@
+// Item: std.http.post
+// Category: misuse
+// About: http.post's body is Bytes, so text must be turned into bytes first.
+// Spec: 14.11, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const answer = try http.post("http://127.0.0.1:8080/notes", "buy milk".bytes())
+// expect compile error
+
+use std.http
+
+fn main() ! Error {
+    const answer = try http.post("http://127.0.0.1:8080/notes", "buy milk")     // error: type-mismatch
+    print(answer.status)
+}

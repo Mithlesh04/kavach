@@ -1,0 +1,18 @@
+// Item: std.math.clamp
+// Category: inputs
+// About: The limits are passed by name, from parameters.
+// Spec: 14.5, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0.5
+
+use std.math
+
+fn keep(level: Float, low: Float, high: Float) -> Float {
+    math.clamp(level, lo: low, hi: high)
+}
+
+fn main() {
+    print(keep(-3.0, 0.5, 1.0))
+}

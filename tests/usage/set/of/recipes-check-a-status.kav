@@ -1,0 +1,17 @@
+// Item: set.of
+// Category: recipes
+// About: A status is checked against the set of valid ones.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.contains, for
+// expect output: open: true
+// expect output: archived: false
+
+fn main() {
+    const valid = Set.of("open", "closed", "pending")
+    for status in ["open", "archived"] {
+        print(`{status}: {valid.contains(status)}`)
+    }
+}

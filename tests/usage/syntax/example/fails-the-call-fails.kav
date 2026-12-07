@@ -1,0 +1,18 @@
+// Item: example
+// Category: fails
+// About: When the call in an `==` example fails, the example fails, and so does kavach test.
+// Spec: 7.6, 11.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, catch
+// expect test fail
+
+type QtyError = Bad(text: String)
+
+fn parse_qty(text: String) -> Int ! QtyError
+    example parse_qty("ten") == 10
+{
+    const n = Int(text) catch _ => fail QtyError.Bad(text: text)
+    n
+}

@@ -1,0 +1,13 @@
+// Item: int.mul
+// Category: basic
+// About: mul is the * of a number, called as a method.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 36
+
+fn main() {
+    const price = 12
+    print(price.mul(3))
+}

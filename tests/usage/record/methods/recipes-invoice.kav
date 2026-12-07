@@ -1,0 +1,34 @@
+// Item: record.methods
+// Category: recipes
+// About: An invoice type adds lines with a method and works out its tax and total with others.
+// Spec: 2.5, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: with, list.sum
+// expect output: subtotal 300, tax 54, total 354
+
+type Invoice {
+    amounts: [Int] = []
+
+    fn add(self, amount: Int) -> Invoice {
+        self with { amounts: self.amounts + [amount] }
+    }
+
+    fn subtotal(self) -> Int {
+        self.amounts.sum(a => a)
+    }
+
+    fn tax(self) -> Int {
+        self.subtotal() * 18 / 100
+    }
+
+    fn total(self) -> Int {
+        self.subtotal() + self.tax()
+    }
+}
+
+fn main() {
+    const invoice = Invoice().add(100).add(200)
+    print(`subtotal {invoice.subtotal()}, tax {invoice.tax()}, total {invoice.total()}`)
+}

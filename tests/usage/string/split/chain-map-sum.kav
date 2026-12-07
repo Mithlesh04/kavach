@@ -1,0 +1,13 @@
+// Item: string.split
+// Category: chain
+// About: The parts from split are read as numbers and added up.
+// Spec: 14.2, 2.1, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.sum
+// expect output: 12
+
+fn main() {
+    print("3,4,5".split(",").map(p => Int(p) catch 0).sum(n => n))
+}

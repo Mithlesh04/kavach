@@ -1,0 +1,21 @@
+// Item: std.io.colors
+// Category: recipes
+// About: A checker paints FAIL red only where output shows colors, and writes it plain everywhere else.
+// Spec: 14.6, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: FAIL disk full
+// expect output: FAIL no network
+
+use std.io
+
+fn fail_label() -> String {
+    if io.colors() { `\u{1B}[31mFAIL\u{1B}[0m` } else { "FAIL" }
+}
+
+fn main() {
+    for problem in ["disk full", "no network"] {
+        print(`{fail_label()} {problem}`)
+    }
+}

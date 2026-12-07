@@ -1,0 +1,13 @@
+// Item: string.chars
+// Category: chain
+// About: chars, a reversed slice and join turn text around.
+// Spec: 14.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.slice, list.join
+// expect output: iahc
+
+fn main() {
+    print("chai".chars()[::-1].join(""))
+}

@@ -1,0 +1,16 @@
+// Item: std.json.stringify
+// Category: misuse
+// About: indent is a number of spaces, not the text to indent with.
+// Spec: 2.12, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(json.stringify([1, 2], indent: 2))
+// expect compile error
+
+use std.json
+
+fn main() {
+    print(json.stringify([1, 2], indent: "  "))     // error: type-mismatch
+}

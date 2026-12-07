@@ -1,0 +1,23 @@
+// Item: operator.compare
+// Category: types
+// About: `==` and `!=` compare records, optionals and nested lists by their contents.
+// Spec: 1.8, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+// expect output: true
+// expect output: true
+
+type Point {
+    x: Int
+    y: Int
+}
+
+fn main() {
+    print(Point(x: 1, y: 2) == Point(x: 1, y: 2))
+    const missing: Int? = none
+    print(missing == none)
+    const groups = [[1], [2, 3]]
+    print(groups != [[1], [2]])
+}

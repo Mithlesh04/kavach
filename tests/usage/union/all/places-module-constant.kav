@@ -1,0 +1,17 @@
+// Item: union.all
+// Category: places
+// About: A module constant is made from all(), once, before main starts.
+// Spec: 2.6, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.join, union.name
+// expect output: status: Pending|Paid|Refunded
+
+type Status = Pending | Paid | Refunded
+
+const choices = Status.all().map(s => s.name()).join("|")
+
+fn main() {
+    print(`status: {choices}`)
+}

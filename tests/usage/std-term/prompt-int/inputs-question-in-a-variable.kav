@@ -1,0 +1,15 @@
+// Item: std.term.prompt_int
+// Category: inputs
+// About: term.prompt_int takes its question from a variable.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: How many seats? 2
+
+use std.term
+
+fn main() {
+    const question = "How many seats?"
+    print(term.prompt_int(question) ?? 2)
+}

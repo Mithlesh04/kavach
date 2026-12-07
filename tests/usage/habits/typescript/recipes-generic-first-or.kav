@@ -1,0 +1,24 @@
+// Item: habits.typescript
+// Category: recipes
+// About: TypeScript's `function firstOr<T>(items: T[], fallback: T): T` in Kavach: the type parameter goes after the name, and a list of T is `[T]`.
+// Spec: 2.9, 2.2, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics, fn, return, list.is_empty
+// expect output: tea
+// expect output: 0
+
+fn first_or<T>(items: [T], fallback: T) -> T {
+    if items.is_empty() {
+        return fallback
+    }
+    items[0]
+}
+
+fn main() {
+    const drinks = ["tea", "coffee"]
+    const empty: [Int] = []
+    print(first_or(drinks, "water"))
+    print(first_or(empty, 0))
+}

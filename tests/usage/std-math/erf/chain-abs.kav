@@ -1,0 +1,15 @@
+// Item: std.math.erf
+// Category: chain
+// About: erf is odd, so erf of a negative number feeds abs to give erf of the positive one.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.abs, float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(math.erf(-1.0).abs().near(math.erf(1.0)))
+}

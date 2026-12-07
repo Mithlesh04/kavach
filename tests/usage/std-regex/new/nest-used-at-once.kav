@@ -1,0 +1,15 @@
+// Item: std.regex.new
+// Category: nest
+// About: regex.new is called inside parentheses and used at once.
+// Spec: 14.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.regex.Regex.is_match
+// expect output: true
+
+use std.regex
+
+fn main() ! Error {
+    print((try regex.new("^\d{6}$")).is_match("560001"))
+}

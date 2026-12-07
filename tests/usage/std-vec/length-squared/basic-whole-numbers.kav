@@ -1,0 +1,14 @@
+// Item: std.vec.Vec3.length_squared
+// Category: basic
+// About: length_squared adds the squares of the parts.
+// Spec: 14.28
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 9
+
+use std.vec
+
+fn main() {
+    print(Vec3(x: 1, y: 2, z: 2).length_squared())
+}

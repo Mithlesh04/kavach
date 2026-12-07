@@ -1,0 +1,16 @@
+// Item: std.system.arch
+// Category: chain
+// About: A method is called on the text system.arch() gives, in one chain.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.is_empty
+// Needs: machine
+// expect output: false
+
+use std.system
+
+fn main() {
+    print(system.arch().is_empty())
+}

@@ -1,0 +1,24 @@
+schema = 1
+item = "std.http.percent_decode"
+category = "edges"
+about = "http.percent_decode of {how} gives {decoded}."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.http
+
+fn main() ! HttpError {
+    print("[" + (try http.percent_decode("{text}")) + "]")
+}
+"""
+expect_output = ["[{decoded}]"]
+columns = ["how", "text", "decoded"]
+rows = [
+  ["empty-text",              "",                  ""],
+  ["a-plus-stays-a-plus",     "a+b",               "a+b"],
+  ["no-escapes",              "plain",             "plain"],
+  ["an-escaped-percent",      "100%25",            "100%"],
+  ["three-byte-characters",   "%E6%97%A5%E6%9C%AC", "日本"],
+  ["text-left-unencoded",     "日本",               "日本"],
+]

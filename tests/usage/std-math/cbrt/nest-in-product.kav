@@ -1,0 +1,19 @@
+// Item: std.math.cbrt
+// Category: nest
+// About: cbrt inside a product: a cube's surface from its volume.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn surface(volume: Float) -> Float {
+    6.0 * math.cbrt(volume) * math.cbrt(volume)
+}
+
+fn main() {
+    print(surface(27.0).near(54.0))
+}

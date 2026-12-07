@@ -1,0 +1,29 @@
+schema = 1
+item = "std.fs.rename"
+category = "edges"
+about = "fs.rename moves {name}."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.create_dir, std.fs.write_text, std.fs.read_text"
+needs = "files"
+template = """
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-rename-edges"
+    try fs.create_dir(dir + "/src/inner")
+    try fs.create_dir(dir + "/archive")
+    try fs.write_text(dir + "/src/inner/a.txt", "deep")
+    try fs.rename({from}, {to})
+    print(try fs.read_text({check}))
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["deep"]
+columns = ["name", "from", "to", "check"]
+rows = [
+  ["a folder with everything in it", 'dir + "/src"', 'dir + "/moved"', 'dir + "/moved/inner/a.txt"'],
+  ["a file into another folder", 'dir + "/src/inner/a.txt"', 'dir + "/archive/a.txt"', 'dir + "/archive/a.txt"'],
+  ["a file to a Unicode name", 'dir + "/src/inner/a.txt"', 'dir + "/src/inner/पत्र.txt"', 'dir + "/src/inner/पत्र.txt"'],
+]

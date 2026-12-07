@@ -1,0 +1,18 @@
+// Item: list.unique_by
+// Category: recipes
+// About: Price updates sorted newest first, then the first of each item, give the latest prices.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sort_by, for, tuple
+// expect output: tea: 22
+// expect output: jam: 90
+
+fn main() {
+    const updates = [("tea", 20, 1), ("jam", 90, 1), ("tea", 22, 2)]
+    const latest = updates.sort_by(u => -u.2).unique_by(u => u.0)
+    for (item, price, _) in latest {
+        print(`{item}: {price}`)
+    }
+}

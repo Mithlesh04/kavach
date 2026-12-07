@@ -1,0 +1,16 @@
+// Item: set.filter
+// Category: inputs
+// About: filter takes a named function as its test.
+// Spec: 14.2, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Set.of("tea", "jam")
+
+fn is_short(word: String) -> Bool {
+    word.len() <= 3
+}
+
+fn main() {
+    print(Set.of("tea", "sugar", "jam").filter(is_short))
+}

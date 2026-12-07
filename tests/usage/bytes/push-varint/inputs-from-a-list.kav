@@ -1,0 +1,17 @@
+// Item: bytes.push_varint
+// Category: inputs
+// About: push_varint takes each number of a list in a loop, after a header already there.
+// Spec: 2.13, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Bytes(ff0105ac02)
+
+fn main() {
+    const sizes: [UInt64] = [5, 300]
+    let out = Bytes([255, 1])
+    for size in sizes {
+        out.push_varint(size)
+    }
+    print(out)
+}

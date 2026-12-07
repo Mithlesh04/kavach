@@ -1,0 +1,16 @@
+// Item: std.process.run
+// Category: nest
+// About: The run's result is used inside an expression: out holds the lines printed, each ending in a line break.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.ends_with
+// Needs: process
+// expect output: true
+
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    print((try process.run("git", ["--version"])).out.ends_with(`\n`))
+}

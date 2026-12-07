@@ -1,0 +1,41 @@
+// Item: workspace
+// Category: misuse
+// About: A member is used by the name its dependency entry gives; a misspelled name is refused.
+// Spec: 10.14, 10.12, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: package, use
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [workspace]
+//     members = ["packages/*"]
+//
+//     [dependencies]
+//     money = { path = "packages/money" }
+// File: packages/money/kavach.toml
+//     [package]
+//     name = "money"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: packages/money/src/lib.kav
+//     pub(out) fn cents(amount: Int) -> Int {
+//         amount * 100
+//     }
+// Fix:
+//     use money
+//
+//     fn main() {
+//         print(money.cents(7))
+//     }
+// expect compile error
+
+use mony                        // error: unknown-name
+
+fn main() {
+    print(mony.cents(7))
+}

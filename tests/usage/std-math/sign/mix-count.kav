@@ -1,0 +1,16 @@
+// Item: std.math.sign
+// Category: mix
+// About: sign in the test of count: the days whose change went up.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.count
+// expect output: 2
+
+use std.math
+
+fn main() {
+    const changes = [1.5, -2.0, 0.0, 3.0]
+    print(changes.count(c => math.sign(c) > 0.0))
+}

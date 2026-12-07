@@ -1,0 +1,17 @@
+// Item: std.system.volumes
+// Category: basic
+// About: system.volumes() lists each mounted volume; a pen drive is a removable one, a part of the list.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.len
+// Needs: machine
+// expect output: true
+
+use std.system
+
+fn main() uses System {
+    const volumes = system.volumes()
+    print(volumes.filter(v => v.removable).len() <= volumes.len())
+}

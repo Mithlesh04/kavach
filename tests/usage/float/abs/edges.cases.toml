@@ -1,0 +1,27 @@
+schema = 1
+item = "float.abs"
+category = "edges"
+about = "abs of {value}, a {type} at its edge, is {shown}."
+spec = "14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn size(value: {type}) -> {type} {
+    value.abs()
+}
+
+fn main() {
+    print(size({value}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "shown"]
+rows = [
+  ["Float-negative-zero",    "Float",    "-0.0",                     "0.0"],
+  ["Float-minus-infinity",   "Float",    "-infinity",                "inf"],
+  ["Float-lowest",           "Float",    "-1.7976931348623157e308",  "1.7976931348623157e308"],
+  ["Float-negative-smallest", "Float",   "-5e-324",                  "5e-324"],
+  ["Float32-lowest",         "Float32",  "-3.4028235e38",            "3.4028235e38"],
+  ["Float32-negative-zero",  "Float32",  "-0.0",                     "0.0"],
+  ["Float32-positive",       "Float32",  "0.1",                      "0.1"],
+]

@@ -1,0 +1,20 @@
+// Item: std.system.free_port
+// Category: recipes
+// About: A dev server frees its port, then listens on it; a port nobody holds ends no program.
+// Spec: 14.25, 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.free_port, std.net.listen
+// Needs: net, machine
+// expect output: ended 0, listening: true
+
+use std.net
+use std.system
+
+fn main() ! Error uses Net, System.critical.write, Console {
+    const port = try net.free_port()
+    const ended = try system.free_port(port)
+    const server = try net.listen(`127.0.0.1:{port}`)
+    print(`ended {ended.len()}, listening: {server.address() != ""}`)
+}

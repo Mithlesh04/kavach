@@ -1,0 +1,17 @@
+// Item: std.text.find_float
+// Category: misuse
+// About: find_float gives a Float?, so it needs a default where a Float is wanted.
+// Spec: 14.9, 2.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const weight: Float = text.find_float("2.5 kg") ?? 0.0
+// expect compile error
+
+use std.text
+
+fn main() {
+    const weight: Float = text.find_float("2.5 kg")    // error: type-mismatch
+    print(weight)
+}

@@ -1,0 +1,16 @@
+// Item: env
+// Category: recipes
+// About: A server reads its port and debug flag from the environment, with a default for each that is not set.
+// Spec: 10.13, 8.7, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: reveal, try, catch, int.convert, bool.convert
+// Env: SHOP_PORT=9000
+// expect output: listening on 9000, debug false
+
+fn main() ! Error uses Env, Console {
+    const port = try Int(reveal(env("SHOP_PORT") catch "8080"))
+    const debug = try Bool(reveal(env("USAGE_NEVER_SET_DEBUG") catch "false"))
+    print(`listening on {port}, debug {debug}`)
+}

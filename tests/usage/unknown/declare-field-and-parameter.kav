@@ -1,0 +1,24 @@
+// Item: unknown
+// Category: declare
+// About: A record field and a function parameter written as Unknown take any value, with nothing written for it.
+// Spec: 2.23, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record
+// expect output: Event(name: "click", payload: [1, 2])
+// expect output: k
+
+type Event {
+    name: String
+    payload: Unknown
+}
+
+fn event(name: String, payload: Unknown) -> Event {
+    Event(name: name, payload: payload)
+}
+
+fn main() {
+    print(event("click", [1, 2]))
+    print(event("key", 'k').payload)
+}

@@ -1,0 +1,17 @@
+// Item: std.regex.Regex.find_all
+// Category: recipes
+// About: Count each word of a text, ignoring case.
+// Spec: 14.8, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lower, list.count_by
+// expect output: {"the": 2, "cat": 1, "saw": 1, "dog": 1}
+
+use std.regex
+
+fn main() ! Error {
+    const word = try regex.new("\w+")
+    const words = word.find_all("The cat saw the dog.".lower())
+    print(words.count_by(w => w))
+}

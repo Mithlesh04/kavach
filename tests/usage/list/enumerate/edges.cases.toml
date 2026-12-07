@@ -1,0 +1,21 @@
+schema = 1
+item = "list.enumerate"
+category = "edges"
+about = "enumerate of {what} gives {shown}."
+spec = "2.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    print(items.enumerate())
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "shown"]
+rows = [
+  ["one",           "a list of one",          "[Int]",      "[9]",                  "[(0, 9)]"],
+  ["unicode-text",  "a list of Unicode text", "[String]",   "[\"नमस्ते\"]",         "[(0, \"नमस्ते\")]"],
+  ["nested",        "a list of lists",        "[[Int]]",    "[[], [1]]",            "[(0, []), (1, [1])]"],
+  ["optionals",     "a list of optionals",    "[Int?]",     "[none, 2]",            "[(0, none), (1, 2)]"],
+]

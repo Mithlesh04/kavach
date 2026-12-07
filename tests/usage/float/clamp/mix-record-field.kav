@@ -1,0 +1,21 @@
+// Item: float.clamp
+// Category: mix
+// About: clamp keeps a record's field in range when a new record is made.
+// Spec: 14.2, 2.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record
+// expect output: Light(level: 0.0)
+
+type Light {
+    level: Float
+}
+
+fn dim(light: Light, by: Float) -> Light {
+    Light(level: (light.level - by).clamp(0.0, 1.0))
+}
+
+fn main() {
+    print(dim(Light(level: 0.25), 0.5))
+}

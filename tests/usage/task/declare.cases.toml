@@ -1,0 +1,28 @@
+schema = 1
+item = "task"
+category = "declare"
+about = "A task of {type} bound {name} gives its value through wait."
+spec = "9.1, 2.10"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, try"
+template = """
+fn make() -> {type} {
+    {value}
+}
+
+fn main() ! Error {
+    {decl}
+    print(try job.wait())
+}
+"""
+expect_output = ["{shown}"]
+columns = ["name", "type", "value", "decl", "shown"]
+rows = [
+  ["inferred", "Int", "42", "const job = spawn make()", "42"],
+  ["with-its-type", "Int", "42", "const job: Task<Int> = spawn make()", "42"],
+  ["of-text", "String", "\"chai\"", "const job: Task<String> = spawn make()", "chai"],
+  ["of-an-optional", "Int?", "none", "const job: Task<Int?> = spawn make()", "none"],
+  ["of-a-list", "[Int]", "[1, 2]", "const job: Task<[Int]> = spawn make()", "[1, 2]"],
+  ["taken-from-a-list", "Int", "42", "const jobs: [Task<Int>] = [spawn make()]\n    const job = jobs[0]", "42"],
+]

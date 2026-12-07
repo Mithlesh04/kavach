@@ -1,0 +1,20 @@
+// Item: int.count_ones
+// Category: mix
+// About: count_ones in a for loop counts the users who hold two or more rights.
+// Spec: 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if
+// expect output: 2
+
+fn main() {
+    const rights: [UInt8] = [0b110, 0b100, 0b111, 0b001]
+    let powerful = 0
+    for user in rights {
+        if user.count_ones() >= 2 {
+            powerful += 1
+        }
+    }
+    print(powerful)
+}

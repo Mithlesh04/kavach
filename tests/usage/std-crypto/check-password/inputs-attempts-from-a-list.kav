@@ -1,0 +1,19 @@
+// Item: std.crypto.check_password
+// Category: inputs
+// About: The password may be a loop variable and the hash a stored variable.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.hash_password
+// expect output: hunter1 false
+// expect output: hunter2 true
+
+use std.crypto
+
+fn main() {
+    const stored = crypto.hash_password("hunter2")
+    for attempt in ["hunter1", "hunter2"] {
+        print(`{attempt} {crypto.check_password(attempt, stored)}`)
+    }
+}

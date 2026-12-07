@@ -1,0 +1,21 @@
+// Item: std.font.load
+// Category: fails
+// About: Empty bytes are no font file, so `font.load` fails with `BadFont`.
+// Spec: 14.31
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect output: not a font
+
+use std.font
+
+fn main() {
+    const f = font.load(Bytes([])) catch e => match e {
+        FontError.BadFont(_) => {
+            print("not a font")
+            return
+        }
+    }
+    print(f.ascent)
+}

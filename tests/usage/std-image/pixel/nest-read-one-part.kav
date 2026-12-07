@@ -1,0 +1,16 @@
+// Item: std.image.pixel
+// Category: nest
+// About: A pixel is a tuple, so one part of it is read with `.0` to `.3` inside an expression.
+// Spec: 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.image.new, tuple
+// expect output: red 200, opacity 255
+
+use std.image
+
+fn main() {
+    const dot = image.new(1, 1, [200, 100, 50, 255])
+    print(`red {dot.pixel(0, 0).0}, opacity {dot.pixel(0, 0).3}`)
+}

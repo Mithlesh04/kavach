@@ -1,0 +1,17 @@
+// Item: function-values
+// Category: basic
+// About: A named function is kept in a const with a function type and called through it.
+// Spec: 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: HI!
+
+fn shout(text: String) -> String {
+    text.upper() + "!"
+}
+
+fn main() {
+    const say: fn(String) -> String = shout
+    print(say("hi"))
+}

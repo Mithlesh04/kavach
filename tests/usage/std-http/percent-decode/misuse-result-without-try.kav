@@ -1,0 +1,17 @@
+// Item: std.http.percent_decode
+// Category: misuse
+// About: http.percent_decode may fail, so its result needs try, catch or match.
+// Spec: 14.11, 5.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const word = try http.percent_decode("green%20tea")
+// expect compile error
+
+use std.http
+
+fn main() ! HttpError {
+    const word = http.percent_decode("green%20tea")      // error: can-fail
+    print(word)
+}

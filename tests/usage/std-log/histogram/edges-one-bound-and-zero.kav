@@ -1,0 +1,16 @@
+// Item: std.log.histogram
+// Category: edges
+// About: One bound is in increasing order, and 0.0 is a value like any other.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: done
+
+use std.log
+
+fn main() {
+    log.histogram("payload_kb", 0.0, bounds: [64.0])
+    log.histogram("payload_kb", 100.0, bounds: [64.0])
+    print("done")
+}

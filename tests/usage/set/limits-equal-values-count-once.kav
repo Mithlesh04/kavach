@@ -1,0 +1,13 @@
+// Item: set
+// Category: limits
+// About: Values of Set.of that are equal while compiling count once, so three written values fit a set of at most 2.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2 true
+
+fn main() {
+    const sizes: Set<String, max: 2> = Set.of("S", "M", "S")
+    print(`{sizes.len()} {sizes.is_full()}`)
+}

@@ -1,0 +1,15 @@
+// Item: std.math.isqrt
+// Category: basic
+// About: The largest square grid 17 tiles fill is 4 by 4: isqrt(17) is 4.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4
+
+use std.math
+
+fn main() {
+    const tiles = 17
+    print(math.isqrt(tiles))
+}

@@ -1,0 +1,17 @@
+// Item: std.math.inf
+// Category: misuse
+// About: math.inf is a Float, and whole numbers have no infinity, so it can't be an Int.
+// Spec: 14.5, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const limit: Float = math.inf
+// expect compile error
+
+use std.math
+
+fn main() {
+    const limit: Int = math.inf       // error: type-mismatch
+    print(limit)
+}

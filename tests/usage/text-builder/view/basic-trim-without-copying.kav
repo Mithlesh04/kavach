@@ -1,0 +1,13 @@
+// Item: text-builder.view
+// Category: basic
+// About: view gives the builder's text as a StrView, which prints as text.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: id=42
+
+fn main() {
+    const b = TextBuilder("  id=42 ")
+    print(b.view().trim())
+}

@@ -1,0 +1,29 @@
+// Item: unsafe
+// Category: places
+// About: An unsafe block inside a loop allocates and frees its own memory each round.
+// Spec: 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 2
+// expect output: 4
+// expect output: 6
+
+fn main() {
+    for size in [1, 2, 3] {
+        unsafe {
+            const cell: Ptr<Int> = alloc(1)
+            cell.write(0, size * 2)
+            print(cell.read(0))
+            free(cell)
+        }
+    }
+}

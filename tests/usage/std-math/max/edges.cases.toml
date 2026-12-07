@@ -1,0 +1,29 @@
+schema = 1
+item = "std.math.max"
+category = "edges"
+about = "math.max({a}, {b}) on {type}: {show} is {shown}."
+spec = "14.5, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn larger(a: {type}, b: {type}) {
+    print({show})
+}
+
+fn main() {
+    larger({a}, {b})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "a", "b", "show", "shown"]
+rows = [
+  ["Int16-ends",         "Int16",    "-32768",     "32767",        "math.max(a, b)",            "32767"],
+  ["UInt8-ends",         "UInt8",    "255",        "0",            "math.max(a, b)",            "255"],
+  ["equal-negative",     "Int",      "-5",         "-5",           "math.max(a, b)",            "-5"],
+  ["infinity",           "Float",    "1e308",      "math.inf",     "math.max(a, b)",            "inf"],
+  ["nan-first",          "Float",    "math.nan",   "1.0",          "math.max(a, b).is_nan()",   "true"],
+  ["Float32",            "Float32",  "-0.25",      "-0.5",         "math.max(a, b)",            "-0.25"],
+  ["Decimal",            "Decimal",  "0.10",       "0.09",         "math.max(a, b)",            "0.10"],
+]

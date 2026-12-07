@@ -1,0 +1,27 @@
+// Item: std.fs.lines
+// Category: basic
+// About: A loop over fs.lines counts the lines of a log that hold ERROR.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, string.contains, for
+// Needs: files
+// expect output: 2 errors
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-lines-basic"
+    const path = `{dir}/server.log`
+    try fs.create_dir(dir)
+    try fs.write_text(path, `start\nERROR disk\nok\nERROR net\nstop`)
+    let errors = 0
+    for line in try fs.lines(path) {
+        if line.contains("ERROR") {
+            errors += 1
+        }
+    }
+    print(`{errors} errors`)
+    try fs.remove_all(dir)
+}

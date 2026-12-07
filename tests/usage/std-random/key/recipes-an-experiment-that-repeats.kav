@@ -1,0 +1,23 @@
+// Item: std.random.key
+// Category: recipes
+// About: An experiment keeps its seed in its settings, so running it again from the seed gives the same results.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.Key.fold, std.random.Key.uniform, list.map
+// expect output: 10 trials
+// expect output: same results: true
+
+use std.random
+
+fn run_trials(seed: Int, trials: Int) -> [Float] {
+    const key = random.key(seed)
+    (0..trials).map(trial => key.fold(trial).uniform<Float>())
+}
+
+fn main() {
+    const results = run_trials(2026, 10)
+    print(`{results.len()} trials`)
+    print(`same results: {results == run_trials(2026, 10)}`)
+}

@@ -1,0 +1,13 @@
+// Item: string.slice
+// Category: nest
+// About: A slice is joined with + to make initials.
+// Spec: 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Mr. R.
+
+fn main() {
+    const name = "Ravi"
+    print("Mr. " + name[:1] + ".")
+}

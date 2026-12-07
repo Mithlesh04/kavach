@@ -1,0 +1,31 @@
+// Item: function-values
+// Category: recipes
+// About: A price runs through a list of steps, and the order of the steps changes the result.
+// Spec: 3.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list, for
+// expect output: 2100
+// expect output: 2090
+
+fn add_tax(paise: Int) -> Int {
+    paise + paise / 10
+}
+
+fn round_down(paise: Int) -> Int {
+    paise / 100 * 100
+}
+
+fn run(steps: [fn(Int) -> Int], start: Int) -> Int {
+    let value = start
+    for step in steps {
+        value = step(value)
+    }
+    value
+}
+
+fn main() {
+    print(run([add_tax, round_down], 1999))
+    print(run([round_down, add_tax], 1999))
+}

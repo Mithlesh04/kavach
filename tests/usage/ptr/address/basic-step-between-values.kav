@@ -1,0 +1,24 @@
+// Item: ptr.address
+// Category: basic
+// About: p.address() gives the address a pointer holds as an Int, so two UInt32 values side by side are 4 apart.
+// Spec: 6.5, 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "device"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 4
+
+fn main() {
+    unsafe {
+        const words: Ptr<UInt32> = alloc(2)
+        print((words + 1).address() - words.address())
+        free(words)
+    }
+}

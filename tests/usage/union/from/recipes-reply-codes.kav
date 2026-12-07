@@ -1,0 +1,21 @@
+// Item: union.from
+// Category: recipes
+// About: Turn the status codes a server sent into variants, taking Failed for a code not listed.
+// Spec: 2.6, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, operator.default
+// expect output: 200 -> Ok
+// expect output: 404 -> NotFound
+// expect output: 503 -> Failed
+
+type Code = Ok = 200 | NotFound = 404 | Failed = 500
+
+fn main() {
+    const replies = [200, 404, 503]
+    for reply in replies {
+        const code = Code.from(reply) ?? Code.Failed
+        print(`{reply} -> {code}`)
+    }
+}

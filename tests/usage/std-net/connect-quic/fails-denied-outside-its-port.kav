@@ -1,0 +1,21 @@
+// Item: std.net.connect_quic
+// Category: fails
+// About: Inside a function with uses Net(port: 443), a QUIC connection to another port fails with Denied before anything is sent.
+// Spec: 14.10, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: net
+// expect output: Denied(address: "127.0.0.1:4433")
+
+use std.net
+
+fn reach(address: String) -> String uses Net(port: 443) {
+    const conn = net.connect_quic(address, ["h3"]) catch e => return `{e}`
+    conn.close()
+    "connected"
+}
+
+fn main() {
+    print(reach("127.0.0.1:4433"))
+}

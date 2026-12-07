@@ -1,0 +1,24 @@
+// Item: bigint.min
+// Category: recipes
+// About: A huge amount is moved in batches of at most a set size; min gives each batch.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, list.push
+// expect output: [400000000000000000000, 400000000000000000000, 200000000000000000000]
+
+fn batches(amount: BigInt, most: BigInt) -> [BigInt] {
+    let left = amount
+    let sizes: [BigInt] = []
+    while left > 0 {
+        const size = left.min(most)
+        sizes.push(size)
+        left -= size
+    }
+    sizes
+}
+
+fn main() {
+    print(batches(10 ** 21, 4 * 10 ** 20))
+}

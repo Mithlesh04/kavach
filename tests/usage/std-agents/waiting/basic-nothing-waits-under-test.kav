@@ -1,0 +1,19 @@
+// Item: std.agents.waiting
+// Category: basic
+// About: Under `kavach test` agents keep nothing, so no approval request waits and the list is empty.
+// Spec: 14.16, 8.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// expect test pass
+
+use std.agents
+
+fn waiting_ids() -> [String] uses Approvals {
+    agents.waiting().map(r => r.id)
+}
+
+test "nothing waits in a test" uses Approvals {
+    assert waiting_ids() == []
+}

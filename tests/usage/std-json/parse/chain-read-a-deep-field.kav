@@ -1,0 +1,16 @@
+// Item: std.json.parse
+// Category: chain
+// About: The parsed document is read two keys deep, and the text is changed to upper case.
+// Spec: 2.12, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.index, json.text, string.upper
+// expect output: ASHA
+
+use std.json
+
+fn main() ! JsonError {
+    const body = `\{"user": \{"name": "asha"}}`
+    print((try json.parse(body))["user"]["name"].text()?.upper() ?? "?")
+}

@@ -1,0 +1,23 @@
+schema = 1
+item = "kavach-toml.dependencies"
+category = "misuse"
+about = "A dependency named {dep}, a name Windows keeps for a device, is refused on every system."
+spec = "10.12, 10.11"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies.{dep}]  # error: check\npath = \"libs/kit\"\n", "libs/kit/kavach.toml" = "[package]\nname = \"kit\"\nversion = \"0.1.0\"\n", "libs/kit/src/lib.kav" = "pub(out) fn ready() -> Bool {{\n    true\n}}\n" }
+fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies.kit]\npath = \"libs/kit\"\n" }
+template = """
+fn main() {
+    print("never runs")
+}
+"""
+expect_compile_error = true
+columns = ["dep"]
+rows = [
+  ["con"],
+  ["nul"],
+  ["aux"],
+  ["com1"],
+  ["lpt1"],
+]

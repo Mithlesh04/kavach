@@ -1,0 +1,28 @@
+schema = 1
+item = "std.reflect.type_of"
+category = "inputs"
+about = "The type of {code} is {type_name}, of kind {kind}."
+spec = "14.32"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.reflect
+
+fn main() {
+    const t = reflect.type_of({code})
+    print(`{{t.name}} {{t.kind}}`)
+}
+"""
+expect_output = ["{type_name} {kind}"]
+columns = ["name", "code", "type_name", "kind"]
+rows = [
+  ["a-float", "2.5", "Float", "Float"],
+  ["text", "\"chai\"", "String", "String"],
+  ["a-char", "'k'", "Char", "Char"],
+  ["a-bool", "true", "Bool", "Bool"],
+  ["a-list-of-floats", "[1.5, 2.5]", "[Float]", "List"],
+  ["a-dict", "{\"tea\": 2}", "{String: Int}", "Dict"],
+  ["bytes", "Bytes([1, 2])", "Bytes", "Bytes"],
+  ["a-sized-number", "Int8(5)", "Int8", "Int8"],
+  ["a-list-of-lists", "[[1], [2, 3]]", "[[Int]]", "List"],
+]

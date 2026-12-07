@@ -1,0 +1,46 @@
+// Item: pub(read)
+// Category: recipes
+// About: A wallet's balance is pub(read): the program reads it, but only the wallet module changes it, so spending can never take it below zero.
+// Spec: 10.1, 3.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub, inout, if
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/wallet.kav
+//     pub type Wallet {
+//         pub(read) balance: Int
+//     }
+//
+//     pub fn empty() -> Wallet {
+//         Wallet(balance: 0)
+//     }
+//
+//     pub fn add(inout w: Wallet, amount: Int) {
+//         w.balance += amount
+//     }
+//
+//     pub fn spend(inout w: Wallet, amount: Int) -> Bool {
+//         if amount > w.balance {
+//             return false
+//         }
+//         w.balance -= amount
+//         true
+//     }
+// expect output: true
+// expect output: false
+// expect output: left: 70
+
+use wallet
+
+fn main() {
+    let w = wallet.empty()
+    wallet.add(w, 100)
+    print(wallet.spend(w, 30))
+    print(wallet.spend(w, 500))
+    print(`left: {w.balance}`)
+}

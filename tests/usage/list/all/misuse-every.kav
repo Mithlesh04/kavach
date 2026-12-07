@@ -1,0 +1,16 @@
+// Item: list.all
+// Category: misuse
+// About: JavaScript's every is refused with a message that names all.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const paid = [true, true, false]
+//     print(paid.all(p => p))
+// expect compile error
+
+fn main() {
+    const paid = [true, true, false]
+    print(paid.every(p => p))           // error: not-kavach
+}

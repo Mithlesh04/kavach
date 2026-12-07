@@ -1,0 +1,17 @@
+// Item: string.trim_end
+// Category: recipes
+// About: Take the spaces and tabs off the end of every line of a text before saving it.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lines, list.map, list.join
+// expect output: ["first", "second"]
+
+fn clean(text_in: String) -> String {
+    text_in.lines().map(l => l.trim_end()).join(`\n`)
+}
+
+fn main() {
+    print(clean(`first   \nsecond\t`).lines())
+}

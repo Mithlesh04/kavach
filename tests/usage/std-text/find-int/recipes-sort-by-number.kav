@@ -1,0 +1,16 @@
+// Item: std.text.find_int
+// Category: recipes
+// About: Sort file names by the number inside them, so page10 comes after page2.
+// Spec: 14.9, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sort_by
+// expect output: ["page1.txt", "page2.txt", "page10.txt"]
+
+use std.text
+
+fn main() {
+    const pages = ["page10.txt", "page2.txt", "page1.txt"]
+    print(pages.sort_by(name => text.find_int(name) ?? 0))
+}

@@ -1,0 +1,48 @@
+schema = 1
+item = "can"
+category = "forms"
+about = "`{grant}` lists what the agent may touch, and its handler runs."
+spec = "8.3, 8.8"
+since = "1.0.0"
+source = "ai"
+uses = "agent, capability"
+template = """
+type LedgerError = Full | Denied(reason: String)
+
+capability Ledger {{
+    fn add(amount: Int) -> Int ! LedgerError
+    fn total() -> Int ! LedgerError
+}}
+
+type Book: Ledger {{
+    fn add(self, amount: Int) -> Int ! LedgerError {{
+        amount
+    }}
+
+    fn total(self) -> Int ! LedgerError {{
+        0
+    }}
+}}
+
+agent Clerk {{
+    {grant}
+
+    on record(amount: Int) ! Error {{
+        const added = try Ledger.add(amount)
+        print(`added {{added}}`)
+    }}
+}}
+
+fn main() ! Error {{
+    const clerk = Clerk.start(Ledger: Book())
+    try clerk.record(12)
+}}
+"""
+expect_output = ["added 12"]
+columns = ["name", "grant"]
+rows = [
+  ["method-and-console", "can Console, Ledger.add"],
+  ["whole-and-console",  "can Console, Ledger"],
+  ["both-methods",       "can Console, Ledger.add, Ledger.total"],
+  ["with-clock",         "can Console, Clock, Ledger.add"],
+]

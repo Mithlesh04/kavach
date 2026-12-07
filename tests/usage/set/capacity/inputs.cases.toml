@@ -1,0 +1,28 @@
+schema = 1
+item = "set.capacity"
+category = "inputs"
+about = "Set.capacity({args}) with size 3 holds {len} values and is_full says {full}."
+spec = "2.2, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn make(size: Int) {{
+    let ids: Set<Int> = Set.capacity({args})
+    print(`{{ids.len()}} {{ids.is_full()}}`)
+}}
+
+fn main() {{
+    make(3)
+}}
+'''
+expect_output = ["{len} {full}"]
+columns = ["id", "args", "len", "full"]
+rows = [
+  ["parameter",           "size",                       "0", "false"],
+  ["expression-zero",     "size * 0",                   "0", "true"],
+  ["first-values",        "size, [1, 2]",               "2", "false"],
+  ["first-values-equal",  "size, [7, 7, 7]",            "1", "false"],
+  ["first-values-fill",   "size, [1, 2, 3]",            "3", "true"],
+  ["first-from-a-range",  "size, (1..=size).to_list()", "3", "true"],
+  ["below-zero",          "size - 9",                   "0", "true"],
+]

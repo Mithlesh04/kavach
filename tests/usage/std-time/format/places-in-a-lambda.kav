@@ -1,0 +1,16 @@
+// Item: std.time.DateTime.format
+// Category: places
+// About: format is called inside the lambda given to map.
+// Spec: 14.4, 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, std.time.utc
+// expect output: ["1 Jan 1970", "2 Jan 1970"]
+
+use std.time
+
+fn main() {
+    const moments = [0, 86_400_000]
+    print(moments.map(ms => time.utc(ms).format("D MMM YYYY")))
+}

@@ -1,0 +1,13 @@
+// Item: int.div_floor
+// Category: basic
+// About: div_floor gives how many full boxes of 5 fit 17 items.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+
+fn main() {
+    const items = 17
+    print(items.div_floor(5))
+}

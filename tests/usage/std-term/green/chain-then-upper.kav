@@ -1,0 +1,15 @@
+// Item: std.term.green
+// Category: chain
+// About: The result of term.green is ordinary text, so a text method can follow it.
+// Spec: 14.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper
+// expect output: PASSED
+
+use std.term
+
+fn main() {
+    print(term.green("passed").upper())
+}

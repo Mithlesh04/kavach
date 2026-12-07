@@ -1,0 +1,33 @@
+schema = 1
+item = "record"
+category = "convert"
+about = "A record turned into {target} with {code}."
+spec = "1.11, 2.12"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.stringify, std.json.of"
+template = '''
+use std.json
+
+type Order {
+    id: Int
+    item: String
+    note?: String
+    tags: [String] = []
+}
+
+fn main() {
+    const order = Order(id: 7, item: "tea")
+    print({code})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["target", "code", "shown"]
+rows = [
+  ["text",           "String(order)",                              "Order(id: 7, item: \"tea\", note: none, tags: [])"],
+  ["text-length",    "String(order).len()",                        "47"],
+  ["template",       "`got {order}`",                            "got Order(id: 7, item: \"tea\", note: none, tags: [])"],
+  ["json-text",      "json.stringify(order)",                      "{\"id\":7,\"item\":\"tea\",\"note\":null,\"tags\":[]}"],
+  ["json-value",     "json.of(order)[\"item\"].text() ?? \"-\"",   "tea"],
+  ["json-in-a-list", "json.stringify([order with { id: 8 }])",   "[{\"id\":8,\"item\":\"tea\",\"note\":null,\"tags\":[]}]"],
+]

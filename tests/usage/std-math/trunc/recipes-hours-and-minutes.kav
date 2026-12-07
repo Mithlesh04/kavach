@@ -1,0 +1,21 @@
+// Item: std.math.trunc
+// Category: recipes
+// About: A duration in hours split into whole hours and minutes.
+// Spec: 14.5, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int
+// expect output: 2h 45m
+
+use std.math
+
+fn clock(hours: Float) -> String {
+    const whole = math.trunc(hours)
+    const minutes = (hours - whole) * 60.0
+    `{Int(whole)}h {Int(minutes)}m`
+}
+
+fn main() {
+    print(clock(2.75))
+}

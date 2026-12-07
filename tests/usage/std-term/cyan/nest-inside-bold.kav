@@ -1,0 +1,15 @@
+// Item: std.term.cyan
+// Category: nest
+// About: term.cyan can be the text term.bold styles; when output is not a terminal both give it back plain.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.bold
+// expect output: hint: save first
+
+use std.term
+
+fn main() {
+    print(term.bold(term.cyan("hint:")) + " save first")
+}

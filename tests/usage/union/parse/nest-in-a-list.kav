@@ -1,0 +1,14 @@
+// Item: union.parse
+// Category: nest
+// About: parse results inside a list literal print as the variant or none.
+// Spec: 2.6, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [Paid, none]
+
+type Status = Pending | Paid | Refunded
+
+fn main() {
+    print([Status.parse("Paid"), Status.parse("Lost")])
+}

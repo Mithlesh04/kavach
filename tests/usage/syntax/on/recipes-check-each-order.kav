@@ -1,0 +1,26 @@
+// Item: on
+// Category: recipes
+// About: An on threads loop checks orders a few at a time; what the rounds print comes in round order.
+// Spec: 4.9, 9.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: checking order 12
+// expect output: checking order 14
+// expect output: checking order 30
+// expect output: [true, false, true]
+
+fn check(order: Int) -> Bool {
+    order % 7 != 0
+}
+
+fn main() {
+    const orders = [12, 14, 30]
+    let ok: [Bool] = [false, false, false]
+    on threads(2) for i in 0..orders.len() {
+        print(`checking order {orders[i]}`)
+        ok[i] = check(orders[i])
+    }
+    print(ok)
+}

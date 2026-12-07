@@ -1,0 +1,16 @@
+// Item: list.mean
+// Category: misuse
+// About: average is another tool's name; Kavach's is mean(f).
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const prices = [10.0, 20.0]
+//     print(prices.mean(p => p) ?? 0.0)
+// expect compile error
+
+fn main() {
+    const prices = [10.0, 20.0]
+    print(prices.average(p => p) ?? 0.0)        // error: not-kavach
+}

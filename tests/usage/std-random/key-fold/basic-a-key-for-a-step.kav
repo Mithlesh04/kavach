@@ -1,0 +1,15 @@
+// Item: std.random.Key.fold
+// Category: basic
+// About: fold gives the key for a number, the same each time and unlike the key it came from.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true true
+
+use std.random
+
+fn main() {
+    const k = random.key(42)
+    print(`{k.fold(1) == k.fold(1)} {k.fold(1) != k}`)
+}

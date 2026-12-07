@@ -1,0 +1,16 @@
+// Item: std.math.pow
+// Category: misuse
+// About: pow takes a base and an exponent; with one argument it is a compile error.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(math.pow(2.0, 2.0))
+// expect compile error
+
+use std.math
+
+fn main() {
+    print(math.pow(2.0))       // error: arguments
+}

@@ -1,0 +1,18 @@
+// Item: list.push
+// Category: misuse
+// About: push takes the list's item type: text pushed onto a list of numbers is refused.
+// Spec: 2.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     let scores = [70, 80]
+//     scores.push(10)
+//     print(scores)
+// expect compile error
+
+fn main() {
+    let scores = [70, 80]
+    scores.push("ten")          // error: type-mismatch
+    print(scores)
+}

@@ -1,0 +1,15 @@
+// Item: std.math.cos
+// Category: basic
+// About: The cosine of pi / 3, sixty degrees, is near 0.5.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(math.cos(math.pi / 3.0).near(0.5))
+}

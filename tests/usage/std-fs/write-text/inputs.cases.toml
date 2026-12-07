@@ -1,0 +1,34 @@
+schema = 1
+item = "std.fs.write_text"
+category = "inputs"
+about = "write_text takes its text as {name}."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.read_text"
+needs = "files"
+template = """
+use std.fs
+
+fn greeting() -> String {
+    "good morning"
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-write-text-inputs"
+    try fs.create_dir(dir)
+    {setup}
+    try fs.write_text(dir + "/out.txt", {text})
+    print(try fs.read_text(dir + "/out.txt"))
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["good morning"]
+columns = ["name", "setup", "text"]
+rows = [
+  ["a literal",           '// the text is written out', '"good morning"'],
+  ["a variable",          'const words = "good morning"', 'words'],
+  ["an expression",       '// the text is joined in place', '"good" + " " + "morning"'],
+  ["a function's result", '// the text comes from a call', 'greeting()'],
+  ["a method's result",   '// the text comes from a method', '"GOOD MORNING".lower()'],
+]

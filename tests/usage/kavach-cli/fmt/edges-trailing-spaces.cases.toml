@@ -1,0 +1,27 @@
+schema = 1
+item = "kavach-cli.fmt"
+category = "edges"
+about = "kavach fmt removes {name} at the end of lines."
+spec = "12.7"
+since = "1.0.0"
+source = "ai"
+stages = "fmt"
+template = '''
+fn main() {
+    const price = 120{pad}
+{pad}
+    print(price){pad}
+}
+'''
+fix = '''
+fn main() {
+    const price = 120
+
+    print(price)
+}
+'''
+columns = ["name", "pad"]
+rows = [
+  ["one-space",   " "],
+  ["four-spaces", "    "],
+]

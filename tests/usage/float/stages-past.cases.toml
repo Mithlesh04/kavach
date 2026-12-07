@@ -1,0 +1,23 @@
+schema = 1
+item = "float"
+category = "stages"
+about = "{value} is past Float32's range: written as a Float32 literal it is a compile error (limits-past), but converted from a Float parameter while running it is {shown}, with no panic."
+spec = "2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn narrow(value: Float) -> Float32 {
+    Float32(value)
+}
+
+fn main() {
+    print(narrow({value}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "value", "shown"]
+rows = [
+  ["above",        "1e300",   "inf"],
+  ["below",        "-1e300",  "-inf"],
+  ["just-above",   "3.5e38",  "inf"],
+]

@@ -1,0 +1,31 @@
+// Item: std.http.get_json
+// Category: recipes
+// About: A shop gets today's exchange rates as JSON and shows a price in two currencies.
+// Spec: 14.11, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.json_response, std.json.of, std.net.listen
+// Needs: net
+// expect output: 1800 rupees is 20 usd or 18 eur
+
+use std.http
+use std.json
+use std.net
+
+pub type Rates {
+    usd: Int
+    eur: Int
+}
+
+fn rates(r: Request) -> Response {
+    http.json_response(200, json.of(Rates(usd: 90, eur: 100)))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, rates)
+    const today = try http.get_json<Rates>(`http://{listener.address()}/rates`)
+    const price = 1800
+    print(`{price} rupees is {price / today.usd} usd or {price / today.eur} eur`)
+}

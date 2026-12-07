@@ -1,0 +1,16 @@
+// Item: json.bigint
+// Category: basic
+// About: bigint() reads a whole number too big for Int.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse
+// expect output: 12345678901234567890
+
+use std.json
+
+fn main() ! JsonError {
+    const doc = try json.parse(`\{"id": 12345678901234567890}`)
+    print(doc["id"].bigint() ?? 0)
+}

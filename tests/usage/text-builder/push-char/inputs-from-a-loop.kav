@@ -1,0 +1,23 @@
+// Item: text-builder.push_char
+// Category: inputs
+// About: push_char takes each Char of a loop that keeps only the letters.
+// Spec: 2.18, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, char.is_letter, text-builder.to_string
+// expect output: RDdroid
+
+fn letters_only(text_in: String) -> String {
+    let out = TextBuilder()
+    for c in text_in.chars() {
+        if c.is_letter() {
+            out.push_char(c)
+        }
+    }
+    out.to_string()
+}
+
+fn main() {
+    print(letters_only("R2-D2 droid"))
+}

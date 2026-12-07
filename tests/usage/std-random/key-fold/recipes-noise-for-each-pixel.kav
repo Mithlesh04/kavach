@@ -1,0 +1,22 @@
+// Item: std.random.Key.fold
+// Category: recipes
+// About: An image filter gives each pixel its own noise from the key folded with the pixel's index, the same on every run.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.Key.uniform, list.map
+// expect output: 16 pixels
+// expect output: true
+
+use std.random
+
+fn noise(key: random.Key, pixels: Int) -> [Float32] {
+    (0..pixels).map(i => key.fold(i).uniform<Float32>())
+}
+
+fn main() {
+    const frame = noise(random.key(99), 16)
+    print(`{frame.len()} pixels`)
+    print(frame == noise(random.key(99), 16))
+}

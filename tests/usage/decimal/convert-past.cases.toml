@@ -1,0 +1,24 @@
+schema = 1
+item = "decimal"
+category = "convert"
+about = "{value} doesn't fit in {type}, so converting it panics with a message naming both."
+spec = "2.1, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn fit(value: Decimal) -> {type} {
+    {type}(value)
+}
+
+fn main() {
+    print(fit({value}))
+}
+'''
+expect_panic = "{value} doesn't fit in {type}"
+columns = ["case", "type", "value"]
+rows = [
+  ["past-two-places",     "Decimal<digits: 4, places: 2>",  "100"],
+  ["below-whole-digits",  "Decimal<digits: 3, places: 0>",  "-1000"],
+  ["to-Int8",             "Int8",                           "300.5"],
+  ["to-UInt8",            "UInt8",                          "-1.5"],
+]

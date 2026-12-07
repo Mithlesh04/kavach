@@ -1,0 +1,16 @@
+// Item: ring.push
+// Category: basic
+// About: A push onto a full ring drops the oldest item, so a chat keeps its last two messages.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["how are you", "bye"]
+
+fn main() {
+    let chat: Ring<String, max: 2> = Ring()
+    chat.push("hi")
+    chat.push("how are you")
+    chat.push("bye")
+    print(chat)
+}

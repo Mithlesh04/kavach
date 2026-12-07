@@ -1,0 +1,20 @@
+// Item: dict.capacity
+// Category: misuse
+// About: The first entries of Dict.capacity are a dict, not a list.
+// Spec: 2.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn make(size: Int) -> {String: Int} {
+//         Dict.capacity(size, {"asha": 1})
+//     }
+// expect compile error
+
+fn make(size: Int) -> {String: Int} {
+    Dict.capacity(size, ["asha"])     // error: type-mismatch
+}
+
+fn main() {
+    print(make(2))
+}

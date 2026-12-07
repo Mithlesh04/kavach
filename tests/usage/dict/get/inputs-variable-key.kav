@@ -1,0 +1,14 @@
+// Item: dict.get
+// Category: inputs
+// About: The key given to get is a variable worked out while running.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 9
+
+fn main() {
+    const prices = {"tea": 4, "milk": 9}
+    const wanted = "MILK".lower()
+    print(prices.get(wanted) ?? 0)
+}

@@ -1,0 +1,16 @@
+// Item: embed
+// Category: edges
+// About: A function of the program named embed hides the built-in one, so the call runs the program's function.
+// Spec: 10.16, 10.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: embedded logo
+
+fn embed(name: String) -> String {
+    `embedded {name}`
+}
+
+fn main() {
+    print(embed("logo"))
+}

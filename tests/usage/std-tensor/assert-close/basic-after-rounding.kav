@@ -1,0 +1,15 @@
+// Item: std.tensor.assert_close
+// Category: basic
+// About: assert_close passes for numbers that differ only by rounding.
+// Spec: 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: close
+
+use std.tensor
+
+fn main() ! Error {
+    try tensor.assert_close(tensor.of([0.1 + 0.2]), tensor.of([0.3]))
+    print("close")
+}

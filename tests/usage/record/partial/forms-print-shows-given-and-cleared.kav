@@ -1,0 +1,25 @@
+// Item: partial
+// Category: forms
+// About: A partial prints the fields given or cleared, and leaves out the fields left out.
+// Spec: 2.24
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: (email: "asha@new.in")
+// expect output: (email: "asha@new.in", nick: none)
+
+type User {
+    id: Int
+    name: String
+    email: String
+    nick?: String
+}
+
+type Changes = partial User without id
+
+fn main() {
+    const given: Changes = (email: "asha@new.in")
+    const cleared: Changes = (email: "asha@new.in", nick: none)
+    print(given)
+    print(cleared)
+}

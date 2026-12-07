@@ -1,0 +1,13 @@
+// Item: json.is_null
+// Category: basic
+// About: is_null() says whether a Json is Null, as a missing key reads.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true false
+
+fn main() {
+    const doc: Json = {"note": none, "id": 7}
+    print(doc["note"].is_null(), doc["id"].is_null())
+}

@@ -1,0 +1,28 @@
+schema = 1
+item = "string"
+category = "declare"
+about = "A String bound with {bind}, its type {annot}, and its value written {value}."
+spec = "1.4, 1.7, 2.1"
+since = "1.0.0"
+source = "ai"
+strength = "full"
+template = '''
+fn main() {
+    {bind} drink{annot.code} = {value.code}
+    print(drink)
+}
+'''
+expect_output = ["chai"]
+
+[axes]
+bind = ["let", "const"]
+annot = [
+  { name = "inferred", code = "" },
+  { name = "written",  code = ": String" },
+]
+value = [
+  { name = "quoted",    code = '"chai"' },
+  { name = "template",  code = '`chai`' },
+  { name = "converted", code = 'String("chai")' },
+  { name = "joined",    code = '"ch" + "ai"' },
+]

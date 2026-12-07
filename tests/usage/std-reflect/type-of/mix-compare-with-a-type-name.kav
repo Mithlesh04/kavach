@@ -1,0 +1,30 @@
+// Item: std.reflect.type_of
+// Category: mix
+// About: A Type compares with a type's name, so an if can test which record a value is.
+// Spec: 14.32, 2.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, if
+// expect output: an order
+// expect output: not a refund
+
+use std.reflect
+
+type Order {
+    id: Int
+}
+
+type Refund {
+    id: Int
+}
+
+fn main() {
+    const item = Order(id: 7)
+    if reflect.type_of(item) == Order {
+        print("an order")
+    }
+    if reflect.type_of(item) != Refund {
+        print("not a refund")
+    }
+}

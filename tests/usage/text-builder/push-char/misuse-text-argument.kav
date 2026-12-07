@@ -1,0 +1,16 @@
+// Item: text-builder.push_char
+// Category: misuse
+// About: push_char takes a Char; text in quotes is a String, which push adds.
+// Spec: 2.18, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     word.push_char('i')
+// expect compile error
+
+fn main() {
+    let word = TextBuilder("cha")
+    word.push_char("i")             // error: type-mismatch
+    print(word.to_string())
+}

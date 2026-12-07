@@ -1,0 +1,18 @@
+// Item: std.system.devices
+// Category: basic
+// About: system.devices() lists every device the system knows; the Bluetooth ones are found by their kind, as text.
+// Spec: 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.len
+// Needs: machine
+// expect output: true
+
+use std.system
+
+fn main() uses System {
+    const devices = system.devices()
+    const bluetooth = devices.filter(d => d.kind == "bluetooth")
+    print(bluetooth.len() <= devices.len())
+}

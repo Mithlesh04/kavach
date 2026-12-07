@@ -1,0 +1,15 @@
+// Item: std.base64.decode
+// Category: chain
+// About: to_list works on what decode gives.
+// Spec: 14.20
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.to_list
+// expect output: [1, 2, 3]
+
+use std.base64
+
+fn main() ! Error {
+    print((try base64.decode("AQID")).to_list())
+}

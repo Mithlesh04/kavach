@@ -1,0 +1,22 @@
+schema = 1
+item = "matrix"
+category = "literals"
+about = "`{code}` breaks what it requires: {why}. A panic."
+spec = "14.33, 7.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.tensor
+
+fn main() {{
+    const grid = {code}
+    print(grid.shape)
+}}
+'''
+expect_panic = ""
+columns = ["id", "code", "why"]
+rows = [
+  ["ragged-rows",    "tensor.of_rows([[1.0, 2.0], [3.0]])",  "rows of one length"],
+  ["negative-size",  "tensor.zeros<Float>([0 - 1, 2])",      "sizes of 0 or more"],
+  ["negative-eye",   "tensor.eye<Float>(\"x\".len() - 2)",   "a size of 0 or more, here -1 worked out while running"],
+]

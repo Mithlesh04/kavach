@@ -1,0 +1,30 @@
+schema = 1
+item = "std.json.encode_texts"
+category = "types"
+about = "A {type} field holding {value} is written as {shown}."
+spec = "2.12, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.json
+
+type Cell {
+    value: {type}
+}
+
+fn main() {
+    print(json.encode_texts(Cell(value: {value})))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "type", "value", "shown"]
+rows = [
+  ['an-int8',          'Int8',     '-5',                              '["-5"]'],
+  ['a-whole-float',    'Float',    '2.0',                             '["2.0"]'],
+  ['a-decimal',        'Decimal',  '499.00',                          '["499.00"]'],
+  ['a-bigint',         'BigInt',   'BigInt("12345678901234567890")',  '["12345678901234567890"]'],
+  ['a-char',           'Char',     "'k'",                             '["k"]'],
+  ['a-bool',           'Bool',     'false',                           '["false"]'],
+  ['text-with-a-comma','String',   '"a,b"',                           '["a,b"]'],
+  ['an-optional-none', 'Int?',     'none',                            '[none]'],
+]

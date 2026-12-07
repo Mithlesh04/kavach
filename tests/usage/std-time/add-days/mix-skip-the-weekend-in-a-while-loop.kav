@@ -1,0 +1,19 @@
+// Item: std.time.Date.add_days
+// Category: mix
+// About: add_days moves a date on one day at a time in a while loop until it is a workday.
+// Spec: 14.4, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, std.time.Date.weekday
+// expect output: 2026-11-09
+
+use std.time
+
+fn main() {
+    let day = time.Date(year: 2026, month: 11, day: 6).add_days(1)
+    while day.weekday() == time.Weekday.Saturday or day.weekday() == time.Weekday.Sunday {
+        day = day.add_days(1)
+    }
+    print(day.iso())
+}

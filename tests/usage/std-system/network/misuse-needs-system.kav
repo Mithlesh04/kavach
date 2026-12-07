@@ -1,0 +1,22 @@
+// Item: std.system.network
+// Category: misuse
+// About: Listing network adapters needs System, so a public function must list it.
+// Spec: 14.25, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn online() -> Bool uses System {
+//         system.network().any(a => a.connected)
+//     }
+// expect compile error
+
+use std.system
+
+pub fn online() -> Bool uses Console {
+    system.network().any(a => a.connected)         // error: capability
+}
+
+fn main() {
+    print(online() or true)
+}

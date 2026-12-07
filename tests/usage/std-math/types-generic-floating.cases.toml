@@ -1,0 +1,48 @@
+schema = 1
+item = "{func}"
+category = "types"
+about = "{func} works in a function generic over Floating, for a Float and a Float32 alike: {call} of {value} is near {near}."
+spec = "14.5, 2.9, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "generics, float.near"
+template = '''
+use std.math
+
+fn apply<T: Floating>(value: T) -> T {
+    {call}
+}
+
+fn main() {
+    const wide: Float = {value}
+    const narrow: Float32 = {value}
+    print(apply(wide).near({near}), apply(narrow).near({near}))
+}
+'''
+expect_output = ["true true"]
+columns = ["case", "func", "call", "value", "near"]
+rows = [
+  ["abs",       "std.math.abs",       "math.abs(value)",              "-2.5",  "2.5"],
+  ["acos",      "std.math.acos",      "math.acos(value)",             "0.5",   "1.0471975511965979"],
+  ["acosh",     "std.math.acosh",     "math.acosh(value)",            "2.0",   "1.3169578969248166"],
+  ["asin",      "std.math.asin",      "math.asin(value)",             "0.5",   "0.5235987755982989"],
+  ["asinh",     "std.math.asinh",     "math.asinh(value)",            "1.0",   "0.881373587019543"],
+  ["atan",      "std.math.atan",      "math.atan(value)",             "1.0",   "0.7853981633974483"],
+  ["atan2",     "std.math.atan2",     "math.atan2(value, 1.0)",       "1.0",   "0.7853981633974483"],
+  ["atanh",     "std.math.atanh",     "math.atanh(value)",            "0.5",   "0.5493061443340549"],
+  ["cbrt",      "std.math.cbrt",      "math.cbrt(value)",             "27.0",  "3.0"],
+  ["ceil",      "std.math.ceil",      "math.ceil(value)",             "2.5",   "3.0"],
+  ["clamp",     "std.math.clamp",     "math.clamp(value, 0.0, 1.0)",  "2.5",   "1.0"],
+  ["copysign",  "std.math.copysign",  "math.copysign(value, -1.0)",   "2.5",   "-2.5"],
+  ["cos",       "std.math.cos",       "math.cos(value)",              "0.0",   "1.0"],
+  ["cosh",      "std.math.cosh",      "math.cosh(value)",             "0.0",   "1.0"],
+  ["erf",       "std.math.erf",       "math.erf(value)",              "0.0",   "0.0"],
+  ["erfc",      "std.math.erfc",      "math.erfc(value)",             "0.0",   "1.0"],
+  ["exp",       "std.math.exp",       "math.exp(value)",              "1.0",   "2.718281828459045"],
+  ["exp2",      "std.math.exp2",      "math.exp2(value)",             "3.0",   "8.0"],
+  ["expm1",     "std.math.expm1",     "math.expm1(value)",            "1.0",   "1.718281828459045"],
+  ["floor",     "std.math.floor",     "math.floor(value)",            "2.5",   "2.0"],
+  ["fma",       "std.math.fma",       "math.fma(value, 2.0, 1.0)",    "1.5",   "4.0"],
+  ["gamma",     "std.math.gamma",     "math.gamma(value)",            "5.0",   "24.0"],
+  ["hypot",     "std.math.hypot",     "math.hypot(value, 4.0)",       "3.0",   "5.0"],
+]

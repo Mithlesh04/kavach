@@ -1,0 +1,15 @@
+// Item: std.term.yellow
+// Category: nest
+// About: term.yellow can be called inside a text template, and the template holds the plain word.
+// Spec: 14.13, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: slow query: 2.4 s
+
+use std.term
+
+fn main() {
+    const seconds = 2.4
+    print(`{term.yellow("slow")} query: {seconds} s`)
+}

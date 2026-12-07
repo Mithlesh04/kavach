@@ -1,0 +1,13 @@
+// Item: list.join
+// Category: basic
+// About: join puts the separator between the items of a list of text.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: tea, milk, sugar
+
+fn main() {
+    const items = ["tea", "milk", "sugar"]
+    print(items.join(", "))
+}

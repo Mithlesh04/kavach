@@ -1,0 +1,15 @@
+// Item: float.is_infinite
+// Category: places
+// About: is_infinite is called on a module constant that holds infinity.
+// Spec: 14.2, 1.13, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: infinity
+// expect output: true
+
+const no_limit = infinity
+
+fn main() {
+    print(no_limit.is_infinite())
+}

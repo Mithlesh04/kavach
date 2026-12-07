@@ -1,0 +1,27 @@
+// Item: std.log.sample
+// Category: nest
+// About: A sampler given to a helper is a copy that shares its count.
+// Spec: 14.12, 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: INFO Hit(n: 1)
+// expect output: INFO Hit(n: 4)
+
+use std.log
+
+type Hit: LogEvent {
+    n: Int
+}
+
+fn record(hits: LogSampler<Hit>, n: Int) {
+    hits.info(Hit(n: n))
+}
+
+fn main() {
+    const hits = log.sample<Hit>(every: 3)
+    hits.info(Hit(n: 1))
+    record(hits, 2)
+    hits.info(Hit(n: 3))
+    record(hits, 4)
+}

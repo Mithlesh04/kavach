@@ -1,0 +1,17 @@
+// Item: string.index
+// Category: recipes
+// About: Make initials from a full name by reading the first character of each word.
+// Spec: 2.19, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.words, list.map, list.join
+// expect output: ARR
+
+fn initials(name: String) -> String {
+    name.words().map(w => `{w[0]}`).join("")
+}
+
+fn main() {
+    print(initials("Asha Rani Rao"))
+}

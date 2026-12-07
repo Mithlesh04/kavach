@@ -1,0 +1,23 @@
+schema = 1
+item = "int.neg"
+category = "fails"
+about = "{value}.neg() would be one past {type}'s largest value, so it panics."
+spec = "2.16, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn flip(value: {type}) -> {type} {
+    value.neg()
+}
+
+fn main() {
+    print(flip({value}))
+}
+'''
+expect_panic = ""
+columns = ["type", "value"]
+rows = [
+  ["Int8",           "-128"],
+  ["Int",            "-9223372036854775808"],
+  ["Int<bits: 24>",  "-8388608"],
+]

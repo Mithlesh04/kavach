@@ -1,0 +1,26 @@
+// Item: can
+// Category: places
+// About: What a handler needs through a function it calls counts too, so `can Console` lets the helper print.
+// Spec: 8.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: agent
+// expect output: order 7 is ready
+
+fn announce(order_id: Int) {
+    print(`order {order_id} is ready`)
+}
+
+agent Kitchen {
+    can Console
+
+    on ready(order_id: Int) {
+        announce(order_id)
+    }
+}
+
+fn main() ! Error {
+    const kitchen = Kitchen.start()
+    try kitchen.ready(7)
+}

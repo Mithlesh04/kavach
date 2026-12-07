@@ -1,0 +1,19 @@
+// Item: std.grpc.encode
+// Category: chain
+// About: A value encoded with grpc.encode is decoded again and used, in one chain.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.decode
+// expect output: 8
+
+use std.grpc
+
+type Count {
+    n: Int
+}
+
+fn main() ! GrpcError {
+    print((try grpc.decode<Count>(grpc.encode(Count(n: 7)))).n + 1)
+}

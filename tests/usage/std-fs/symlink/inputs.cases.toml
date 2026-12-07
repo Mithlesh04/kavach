@@ -1,0 +1,31 @@
+schema = 1
+item = "std.fs.symlink"
+category = "inputs"
+about = "fs.symlink takes its target as {name}."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.create_dir, std.fs.write_text, std.fs.read_text"
+needs = "files"
+only = "linux, macos"
+template = """
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-symlink-inputs"
+    try fs.create_dir(dir + "/data")
+    try fs.write_text(dir + "/data/config.toml", "debug = true")
+    {setup}
+    try fs.symlink({args})
+    print(try fs.read_text(dir + "/data/link.toml"))
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["debug = true"]
+columns = ["name", "setup", "args"]
+rows = [
+  ["a name in the link's folder", "// relative to the link's folder",   '"config.toml", dir + "/data/link.toml"'],
+  ["a path through the parent",   "// .. leaves data, then comes back", '"../data/config.toml", dir + "/data/link.toml"'],
+  ["a variable",                  'const target = "config.toml"',       'target, dir + "/data/link.toml"'],
+  ["named arguments",             "// both parameters are named",       'target: "config.toml", link: dir + "/data/link.toml"'],
+]

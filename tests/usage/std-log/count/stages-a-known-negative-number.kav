@@ -1,0 +1,14 @@
+// Item: std.log.count
+// Category: stages
+// About: A negative number written in the code always breaks count's require, so it is refused while compiling; worked out while running, it panics (see the fails case).
+// Spec: 14.12, 7.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect compile error
+
+use std.log
+
+fn main() {
+    log.count("refunds", -1)     // error: always-fails
+}

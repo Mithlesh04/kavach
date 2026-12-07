@@ -1,0 +1,27 @@
+schema = 1
+item = "float.is_finite"
+category = "edges"
+about = "{value}, as {type}, is finite: {shown}."
+spec = "14.2, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn check(value: {type}) -> Bool {
+    value.is_finite()
+}
+
+fn main() {
+    print(check({value}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "shown"]
+rows = [
+  ["largest",            "Float",    "1.7976931348623157e308",   "true"],
+  ["smallest",           "Float",    "5e-324",                   "true"],
+  ["negative-zero",      "Float",    "-0.0",                     "true"],
+  ["nan",                "Float",    "0.0 / 0.0",                "false"],
+  ["infinity",           "Float",    "infinity",                 "false"],
+  ["Float32-largest",    "Float32",  "3.4028235e38",             "true"],
+  ["Float32-smallest",   "Float32",  "1e-45",                    "true"],
+]

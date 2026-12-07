@@ -1,0 +1,15 @@
+// Item: std.regex.Regex.captures
+// Category: basic
+// About: captures gives the whole match, then each group.
+// Spec: 14.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["asha@home", "asha", "home"]
+
+use std.regex
+
+fn main() ! Error {
+    const address = try regex.new("(\w+)@(\w+)")
+    print(address.captures("mail asha@home now") ?? [])
+}

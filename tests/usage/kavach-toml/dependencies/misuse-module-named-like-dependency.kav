@@ -1,0 +1,40 @@
+// Item: kavach-toml.dependencies
+// Category: misuse
+// About: A module in src/ with a dependency's name is an error, so `use money` can mean only one thing.
+// Spec: 10.12, 10.2, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     money = { path = "libs/money" }  # error: check
+// File: libs/money/kavach.toml
+//     [package]
+//     name = "money"
+//     version = "0.1.0"
+// File: libs/money/src/lib.kav
+//     pub(out) fn cents(rupees: Int) -> Int {
+//         rupees * 100
+//     }
+// File: src/money.kav
+//     pub fn cents(rupees: Int) -> Int {
+//         rupees * 100
+//     }
+// Fix: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     cash = { path = "libs/money" }
+// expect compile error
+
+use money
+
+fn main() {
+    print(money.cents(5))
+}

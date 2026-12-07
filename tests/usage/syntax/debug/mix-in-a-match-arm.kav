@@ -1,0 +1,25 @@
+// Item: debug
+// Category: mix
+// About: debug in a match arm's block runs only when that arm is taken, and the arm's value is its last line.
+// Spec: 1.10, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, fn
+// expect output: sold out
+// expect output: in stock
+
+fn label(stock: Int) -> String {
+    match stock {
+        0 => {
+            debug("stock is empty")
+            "sold out"
+        },
+        _ => "in stock",
+    }
+}
+
+fn main() {
+    print(label(0))
+    print(label(4))
+}

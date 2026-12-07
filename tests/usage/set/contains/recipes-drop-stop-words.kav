@@ -1,0 +1,15 @@
+// Item: set.contains
+// Category: recipes
+// About: Common words in a set are dropped from a search query.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, list.filter
+// expect output: ["price", "cup"]
+
+fn main() {
+    const stop_words = Set.of("the", "a", "of")
+    const words = "the price of a cup".split(" ")
+    print(words.filter(w => not stop_words.contains(w)))
+}

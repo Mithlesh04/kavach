@@ -1,0 +1,24 @@
+// Item: agent
+// Category: places
+// About: Sends to one running agent may come from several tasks, and each gets its own handler's value.
+// Spec: 8.8, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait
+// expect output: 3
+// expect output: 30
+
+agent Counter {
+    on add(a: Int, b: Int) -> Int {
+        a + b
+    }
+}
+
+fn main() ! Error {
+    const bot = Counter.start()
+    const first = spawn bot.add(1, 2)
+    const second = spawn bot.add(10, 20)
+    print(try first.wait())
+    print(try second.wait())
+}

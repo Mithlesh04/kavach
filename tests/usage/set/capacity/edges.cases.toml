@@ -1,0 +1,26 @@
+schema = 1
+item = "set.capacity"
+category = "edges"
+about = "Set.capacity(size, {first}) of type `{type}`, with size 2, holds {len} values and is_full says {full}."
+spec = "2.2, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn make(size: Int) {{
+    const values: {type} = Set.capacity(size, {first})
+    print(`{{values.len()}} {{values.is_full()}}`)
+}}
+
+fn main() {{
+    make(2)
+}}
+'''
+expect_output = ["{len} {full}"]
+columns = ["id", "type", "first", "len", "full"]
+rows = [
+  ["empty-first",        "Set<Int>",       "[]",                       "0", "false"],
+  ["zero-and-negative",  "Set<Float>",     "[0.0, -0.0]",              "1", "false"],
+  ["unicode",            "Set<String>",    '["नमस्ते", "chai"]',        "2", "true"],
+  ["equal-lists",        "Set<[Int]>",     "[[1, 2], [1, 2], [3]]",    "2", "true"],
+  ["int8-limits",        "Set<Int8>",      "[-128, 127]",              "2", "true"],
+]

@@ -1,0 +1,15 @@
+// Item: bytes.index
+// Category: stages
+// About: An index written as a number past a Bytes<len: n> is refused while compiling; worked out while running, the same index panics, as fails-past-the-end shows.
+// Spec: 2.13, 2.19, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(header[#1])
+// expect compile error
+
+fn main() {
+    const header = Bytes([137, 80])
+    print(header[2])                   // error: always-fails
+}

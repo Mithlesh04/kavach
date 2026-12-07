@@ -1,0 +1,26 @@
+schema = 1
+item = "interface"
+category = "convert"
+about = "{value} doesn't implement Describe, so it isn't a Describe value."
+spec = "2.8, 2.15, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+interface Describe {
+    fn describe(self) -> String
+}
+
+fn main() {
+    const item: Describe = {value}      // error: type-mismatch
+    print(item.describe())
+}
+'''
+expect_compile_error = true
+columns = ["name", "value"]
+rows = [
+  ["an-int",              "5"],
+  ["text",                "\"Asha\""],
+  ["a-list",              "[1, 2]"],
+  ["an-anonymous-record", "(name: \"Asha\")"],
+  ["none",                "none"],
+]

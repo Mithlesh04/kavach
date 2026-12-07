@@ -1,0 +1,27 @@
+schema = 1
+item = "char"
+category = "limits"
+about = "Code point {point} ({says}) is a Char, and Int gives it back."
+spec = "2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn round_trip(code: Int) -> Int {
+    Int(Char(code))
+}
+
+fn main() {
+    print(round_trip({point}))
+}
+'''
+expect_output = ["{point}"]
+columns = ["case", "point", "says"]
+rows = [
+  ["smallest",          "0",       "the smallest code point"],
+  ["ascii-last",        "127",     "the last ASCII character"],
+  ["latin1-last",       "255",     "the last code point of one byte in Latin-1"],
+  ["before-surrogates", "55295",   "the last code point before the surrogates"],
+  ["after-surrogates",  "57344",   "the first code point after the surrogates"],
+  ["bmp-last",          "65535",   "the last code point of the first plane"],
+  ["largest",           "1114111", "the largest code point, 0x10FFFF"],
+]

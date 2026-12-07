@@ -1,0 +1,26 @@
+schema = 1
+item = "list.find"
+category = "inputs"
+about = "find given {what} gives {shown}."
+spec = "14.2, 1.11, 2.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Item {{
+    name: String
+    price: Int
+}}
+
+fn main() {{
+    const items = [Item(name: "tea", price: 20), Item(name: "rusk", price: 35), Item(name: "cake", price: 120)]
+    print(items.find({test}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "test", "shown"]
+rows = [
+  ["number-test",   "a test on a number field",          "i => i.price > 30",                        'Item(name: "rusk", price: 35)'],
+  ["text-test",     "a test on a text field",            'i => i.name.starts_with("c")',             'Item(name: "cake", price: 120)'],
+  ["two-tests",     "two tests joined with and",         "i => i.price > 10 and i.name.len() == 4",  'Item(name: "rusk", price: 35)'],
+  ["no-match",      "a test no item passes",             "i => i.price > 500",                       "none"],
+]

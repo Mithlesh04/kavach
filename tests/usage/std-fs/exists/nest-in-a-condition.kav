@@ -1,0 +1,22 @@
+// Item: std.fs.exists
+// Category: nest
+// About: fs.exists sits inside a condition with not and and.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, if
+// Needs: files
+// expect output: first run: make the config
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-exists-nest"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/readme.txt`, "hi")
+    if fs.exists(`{dir}/readme.txt`) and not fs.exists(`{dir}/config.toml`) {
+        print("first run: make the config")
+    }
+    try fs.remove_all(dir)
+}

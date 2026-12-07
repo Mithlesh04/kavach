@@ -1,0 +1,22 @@
+// Item: std.json.encode_texts
+// Category: misuse
+// About: encode_texts can't fail, so a try in front of it is a warning and does nothing.
+// Spec: 2.12, 5.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const cells = json.encode_texts(Row(id: 1))
+// expect warning
+// expect output: ["1"]
+
+use std.json
+
+type Row {
+    id: Int
+}
+
+fn main() {
+    const cells = try json.encode_texts(Row(id: 1))     // warning: can-fail
+    print(cells)
+}

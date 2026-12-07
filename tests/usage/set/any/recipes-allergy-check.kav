@@ -1,0 +1,19 @@
+// Item: set.any
+// Category: recipes
+// About: A dish is not safe when any of its ingredients is an allergy.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.contains, if
+// expect output: not safe
+
+fn main() {
+    const allergies = Set.of("peanut", "shellfish")
+    const dish = Set.of("rice", "peanut", "chili")
+    if dish.any(i => allergies.contains(i)) {
+        print("not safe")
+    } else {
+        print("safe")
+    }
+}

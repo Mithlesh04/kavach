@@ -1,0 +1,16 @@
+// Item: decimal.min
+// Category: misuse
+// About: min takes a Decimal, so a Float variable is a compile error.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(quote.min(Decimal(budget)))
+// expect compile error
+
+fn main() {
+    const quote: Decimal = 12.50
+    const budget: Float = 10.0
+    print(quote.min(budget))       // error: type-mismatch
+}

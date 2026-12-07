@@ -1,0 +1,29 @@
+// Item: never-runs
+// Category: misuse
+// About: A second arm with the same pattern never matches, as the first always wins, so it gets a warning.
+// Spec: 4.7, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// Fix:
+//     match code {
+//         200 => "ok",
+//         404 => "not found",
+//         _ => "error",
+//     }
+// expect warning
+// expect output: ok
+
+fn status_text(code: Int) -> String {
+    match code {
+        200 => "ok",
+        404 => "not found",
+        200 => "fine",                  // warning: check
+        _ => "error",
+    }
+}
+
+fn main() {
+    print(status_text(200))
+}

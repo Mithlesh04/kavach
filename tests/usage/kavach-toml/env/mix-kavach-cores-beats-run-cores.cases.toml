@@ -1,0 +1,25 @@
+schema = 1
+item = "env.KAVACH_CORES"
+category = "mix"
+about = "KAVACH_CORES=1 wins over [run] cores = {cores}, so system.cores() says 1."
+spec = "4.9, 10.11, 14.25"
+since = "1.0.0"
+source = "ai"
+uses = "std.system.cores, kavach-toml.run.cores"
+env = { KAVACH_CORES = "1" }
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[run]\ncores = {cores}\n" }
+template = """
+use std.system
+
+fn main() {
+    print(system.cores().logical)
+}
+"""
+expect_output = ["1"]
+columns = ["cores"]
+rows = [
+  ["1"],
+  ["2"],
+  ["8"],
+  ["512"],
+]

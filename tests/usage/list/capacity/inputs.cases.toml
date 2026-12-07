@@ -1,0 +1,27 @@
+schema = 1
+item = "list.capacity"
+category = "inputs"
+about = "List.capacity({args}) with size 3 holds {shown_len} items and is_full says {full}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn make(size: Int) {{
+    let seats: [Int] = List.capacity({args})
+    print(`{{seats.len()}} {{seats.is_full()}}`)
+}}
+
+fn main() {{
+    make(3)
+}}
+'''
+expect_output = ["{shown_len} {full}"]
+columns = ["id", "args", "shown_len", "full"]
+rows = [
+  ["parameter",           "size",                           "0", "false"],
+  ["expression-zero",     "size * 0",                       "0", "true"],
+  ["first-entries",       "size, [1, 2]",                   "2", "false"],
+  ["first-entries-fill",  "size, [1, 2, 3]",                "3", "true"],
+  ["expression-and-first", "size - 2, [9]",                 "1", "true"],
+  ["first-from-a-range",  "size, (1..=size).to_list()",     "3", "true"],
+]

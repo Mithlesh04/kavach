@@ -1,0 +1,35 @@
+// Item: std.log.trace_id
+// Category: recipes
+// About: A request handler that fails answers with the trace id, so support can find the request's trace.
+// Spec: 14.12, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log.span
+// expect output: 200 ok
+// expect output: 500 trace 4bf92f3577b34da6a3ce929d0e0e4736
+
+use std.log
+
+type LoadError = Missing(id: Int)
+
+fn load(id: Int) -> String ! LoadError {
+    if id > 10 {
+        fail LoadError.Missing(id: id)
+    }
+    "ok"
+}
+
+fn handle(id: Int) -> String {
+    log.span("GET", from: "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01") {
+        const body = load(id) catch _ => {
+            return `500 trace {log.trace_id() ?? "none"}`
+        }
+        `200 {body}`
+    }
+}
+
+fn main() {
+    print(handle(3))
+    print(handle(42))
+}

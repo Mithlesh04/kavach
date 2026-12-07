@@ -1,0 +1,29 @@
+// Item: std.grpc.serve
+// Category: basic
+// About: grpc.serve answers each call with a handler; the program calls itself.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.call, std.grpc.read, std.grpc.reply, std.net.listen
+// Needs: net
+// expect output: namaste, Asha
+
+use std.grpc
+use std.net
+
+pub type Name {
+    text: String
+}
+
+fn greet(call: GrpcCall) -> GrpcReply {
+    const name = grpc.read<Name>(call) catch _ => Name(text: "friend")
+    grpc.reply(Name(text: `namaste, {name.text}`))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, greet)
+    const target = `http://{listener.address()}`
+    print((try grpc.call<Name, Name>(target, "/hello.Greeter/Greet", Name(text: "Asha"))).text)
+}

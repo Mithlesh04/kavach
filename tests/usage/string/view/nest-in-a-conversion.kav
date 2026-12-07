@@ -1,0 +1,13 @@
+// Item: string.view
+// Category: nest
+// About: A slice of a view is read as a number with nothing copied.
+// Spec: 2.18, 2.19, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 42
+
+fn main() {
+    const line = "x = 42"
+    print(Int(line.view()[4:]) catch 0)
+}

@@ -1,0 +1,19 @@
+// Item: std.text.nfd
+// Category: recipes
+// About: Take the accents off a word: split it with nfd and drop the combining marks.
+// Spec: 14.9, 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, list.filter, list.join
+// expect output: Sao Paulo
+
+use std.text
+
+fn plain(word: String) -> String {
+    text.nfd(word).chars().filter(c => Int(c) < 768 or Int(c) > 879).join("")
+}
+
+fn main() {
+    print(plain(`S\u{E3}o Paulo`))
+}

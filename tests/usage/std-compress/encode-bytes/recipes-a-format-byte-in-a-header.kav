@@ -1,0 +1,22 @@
+// Item: std.compress.encode_bytes
+// Category: recipes
+// About: A game asset file starts with one byte naming its format by number, followed by the packed data.
+// Spec: 14.21, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.decode_bytes
+// expect output: 4 true
+
+use std.compress
+
+fn pack_asset(data: Bytes, format: Int, level: Int) -> Bytes {
+    Bytes([UInt8(format)]) + compress.encode_bytes(data, format, level)
+}
+
+fn main() ! CompressError {
+    const level_map = "tile ".repeat(300).bytes()
+    const file = pack_asset(level_map, 4, 0)
+    const format = Int(file[0])
+    print(`{format} {(try compress.decode_bytes(file[1:], format, 1_000_000)) == level_map}`)
+}

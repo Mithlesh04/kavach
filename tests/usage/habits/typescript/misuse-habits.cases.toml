@@ -1,0 +1,30 @@
+schema = 1
+item = "habits.typescript"
+category = "misuse"
+about = "{about}"
+spec = "1.4, 2.1, 2.6, 2.7, 13.6, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    {before}
+    {line}     // error: {code}
+    {after}
+}
+'''
+fix = '''
+fn main() {
+    {before}
+    {fixed}
+    {after}
+}
+'''
+expect_compile_error = true
+columns = ["id", "before", "line", "fixed", "after", "code", "about"]
+rows = [
+  ["number-type", 'const price = 20', 'const qty: number = 3', 'const qty: Int = 3', 'print(price * qty)', "unknown-name", "A TypeScript habit: `number` is no Kavach type; a whole number is `Int`."],
+  ["string-type", 'const first = "Asha"', 'const last: string = "Rao"', 'const last: String = "Rao"', 'print(first, last)', "unknown-name", "A TypeScript habit: `string` in small letters is no Kavach type; text is `String`."],
+  ["boolean-type", 'const items = 2', 'const shipped: boolean = false', 'const shipped: Bool = false', 'print(items, shipped)', "unknown-name", "A TypeScript habit: `boolean` is no Kavach type; it is `Bool`."],
+  ["or-null-type", 'const fallback = "guest"', 'const user: String | null = "Asha"', 'const user: String? = "Asha"', 'print(user ?? fallback)', "not-kavach", "A TypeScript habit: `String | null` is refused; a value that may be missing has the optional type `String?`."],
+  ["text-length", 'const code = "IN-42"', 'print(code.length)', 'print(code.len())', 'print(code)', "no-field", "A TypeScript habit: text has no `length` field; its size is the method `len()`."],
+]

@@ -1,0 +1,14 @@
+// Item: float.abs
+// Category: places
+// About: abs is called inside a lambda given to map.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [1.5, 2.0, 0.25]
+
+fn main() {
+    const moves = [-1.5, 2.0, -0.25]
+    print(moves.map(m => m.abs()))
+}

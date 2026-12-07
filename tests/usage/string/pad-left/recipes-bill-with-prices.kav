@@ -1,0 +1,18 @@
+// Item: string.pad_left
+// Category: recipes
+// About: Print a bill with the names lined up on the left and the prices on the right.
+// Spec: 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.pad_right
+// expect output: tea        20
+// expect output: samosa    150
+// expect output: water       5
+
+fn main() {
+    const items = [("tea", 20), ("samosa", 150), ("water", 5)]
+    for (name, price) in items {
+        print(name.pad_right(8) + String(price).pad_left(5))
+    }
+}

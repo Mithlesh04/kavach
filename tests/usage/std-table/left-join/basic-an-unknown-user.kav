@@ -1,0 +1,17 @@
+// Item: std.table.Table.left_join
+// Category: basic
+// About: left_join keeps an order with no user, giving none for the user.
+// Spec: 14.34
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["Asha", "unknown"]
+
+use std.table
+
+fn main() {
+    const orders = table.of([(user_id: 1, total: 5.0), (user_id: 9, total: 7.5)])
+    const users = table.of([(id: 1, name: "Asha")])
+    const listed = orders.left_join(users, .user_id, .id, (o, u) => (name: u?.name ?? "unknown", total: o.total))
+    print(listed["name"])
+}

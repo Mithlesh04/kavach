@@ -1,0 +1,23 @@
+// Item: std.clipboard.write_image
+// Category: edges
+// About: The smallest picture, one pixel, comes back with its size and its four parts.
+// Spec: 14.17, 14.29, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, if let, std.clipboard.read_image, std.image.new, std.image.pixel
+// expect test pass
+
+use std.clipboard
+use std.image
+
+test "one pixel goes in and comes back" uses Clipboard {
+    try clipboard.write_image(image.new(1, 1, [12, 34, 56, 255]))
+    if let back = try clipboard.read_image() {
+        assert back.width == 1
+        assert back.height == 1
+        assert back.pixel(0, 0) == (12, 34, 56, 255)
+    } else {
+        assert false
+    }
+}

@@ -1,0 +1,21 @@
+// Item: match
+// Category: forms
+// About: A _ arm after the variants that matter covers all the others.
+// Spec: 4.3, 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true false
+
+type Status = Pending | Paid | Refunded | Cancelled
+
+fn is_open(status: Status) -> Bool {
+    match status {
+        Status.Pending => true,
+        _ => false,
+    }
+}
+
+fn main() {
+    print(is_open(Status.Pending), is_open(Status.Cancelled))
+}

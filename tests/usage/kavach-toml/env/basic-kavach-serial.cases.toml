@@ -1,0 +1,23 @@
+schema = 1
+item = "env.KAVACH_SERIAL"
+category = "basic"
+about = "KAVACH_SERIAL with any value, here {value}, is KAVACH_CORES=1, so system.cores() says 1."
+spec = "4.9, 10.11, 14.25"
+since = "1.0.0"
+source = "ai"
+uses = "std.system.cores"
+env = { KAVACH_SERIAL = "{value}" }
+template = """
+use std.system
+
+fn main() {
+    print(system.cores().logical)
+}
+"""
+expect_output = ["1"]
+columns = ["value"]
+rows = [
+  ["1"],
+  ["true"],
+  ["yes"],
+]

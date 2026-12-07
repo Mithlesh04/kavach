@@ -1,0 +1,18 @@
+// Item: int.clamp
+// Category: mix
+// About: clamp in a for loop caps each day's hours at 8 before they are added up.
+// Spec: 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 22
+
+fn main() {
+    const logged = [6, 11, 9]
+    let paid = 0
+    for hours in logged {
+        paid += hours.clamp(0, 8)
+    }
+    print(paid)
+}

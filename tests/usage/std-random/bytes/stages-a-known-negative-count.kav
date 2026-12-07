@@ -1,0 +1,14 @@
+// Item: std.random.bytes
+// Category: stages
+// About: A count of -1 known while compiling always breaks random.bytes's require, so it is refused before the program runs.
+// Spec: 14.15, 7.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect compile error
+
+use std.random
+
+fn main() {
+    print(random.bytes(-1).len())     // error: always-fails
+}

@@ -1,0 +1,16 @@
+// Item: int.wrapping_add
+// Category: nest
+// About: The wrapped sum is used inside a remainder.
+// Spec: 5.6, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4
+
+fn slot(seed: UInt8, step: UInt8) -> UInt8 {
+    seed.wrapping_add(step) % 10
+}
+
+fn main() {
+    print(slot(250, 10))
+}

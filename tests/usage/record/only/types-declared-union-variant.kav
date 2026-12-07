@@ -1,0 +1,20 @@
+// Item: only
+// Category: types
+// About: DbError only NotFound is still a DbError, so it fits where a DbError is expected and prints as one.
+// Spec: 2.24, 2.6, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: NotFound(key: "a7") NotFound
+
+type DbError = NotFound(key: String) | Conflict(key: String) | Down(reason: String)
+
+fn missing(key: String) -> DbError only NotFound {
+    DbError.NotFound(key: key)
+}
+
+fn main() {
+    const lost = missing("a7")
+    const general: DbError = lost
+    print(general, lost.name())
+}

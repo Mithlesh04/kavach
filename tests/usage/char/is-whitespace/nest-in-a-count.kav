@@ -1,0 +1,13 @@
+// Item: char.is_whitespace
+// Category: nest
+// About: is_whitespace is the test inside a count.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, list.count
+// expect output: 2
+
+fn main() {
+    print(`a b\tc`.chars().count(c => c.is_whitespace()))
+}

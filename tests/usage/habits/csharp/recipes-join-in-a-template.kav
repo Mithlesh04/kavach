@@ -1,0 +1,14 @@
+// Item: habits.csharp
+// Category: recipes
+// About: C#'s `$"{items.Count} items: {string.Join(", ", items)}"` in Kavach: a template in backticks, with `len()` and `join`.
+// Spec: 1.7, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len, list.join
+// expect output: 3 items: pen, ink, paper
+
+fn main() {
+    const items = ["pen", "ink", "paper"]
+    print(`{items.len()} items: {items.join(", ")}`)
+}

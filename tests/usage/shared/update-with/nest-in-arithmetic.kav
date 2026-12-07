@@ -1,0 +1,16 @@
+// Item: shared.update_with
+// Category: nest
+// About: The result update_with gives is used inside an arithmetic expression.
+// Spec: 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: shared.get
+// expect output: 1001
+// expect output: 2
+
+fn main() {
+    const next_id = Shared(1)
+    print(next_id.update_with(n => (n + 1, n)) + 1000)
+    print(next_id.get())
+}

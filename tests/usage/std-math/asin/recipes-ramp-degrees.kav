@@ -1,0 +1,25 @@
+// Item: std.math.asin
+// Category: recipes
+// About: A ramp's angle in whole degrees from its height and length; a height past the length is no ramp.
+// Spec: 14.5, 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.to_degrees, std.math.round, float.is_nan
+// expect output: 30.0
+// expect output: impossible
+
+use std.math
+
+fn ramp_degrees(height: Float, length: Float) -> String {
+    const angle = math.asin(height / length)
+    if angle.is_nan() {
+        return "impossible"
+    }
+    String(math.round(math.to_degrees(angle)))
+}
+
+fn main() {
+    print(ramp_degrees(1.0, 2.0))
+    print(ramp_degrees(3.0, 2.0))
+}

@@ -1,0 +1,16 @@
+// Item: list.find_index
+// Category: misuse
+// About: find_index already finds the first match, so `find_first_index` is refused with a message naming it.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const temps = [18, 24, 31, 35]
+//     print(temps.find_index(t => t > 30))
+// expect compile error
+
+fn main() {
+    const temps = [18, 24, 31, 35]
+    print(temps.find_first_index(t => t > 30))       // error: not-kavach
+}

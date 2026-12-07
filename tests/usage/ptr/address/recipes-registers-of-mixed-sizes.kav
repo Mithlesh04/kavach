@@ -1,0 +1,27 @@
+// Item: ptr.address
+// Category: recipes
+// About: A device has a UInt32 register and, 4 bytes on, a UInt8 one; address() plus 4 reaches the second, whatever its size.
+// Spec: 6.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.at, ptr.write_volatile, ptr.read_volatile
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "sensor"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 2500 3
+
+fn main() {
+    unsafe {
+        const reading: Ptr<UInt32> = alloc(2)
+        const flags: Ptr<UInt8> = Ptr.at(reading.address() + 4)
+        reading.write_volatile(2500)
+        flags.write_volatile(3)
+        print(reading.read_volatile(), flags.read_volatile())
+        free(reading)
+    }
+}

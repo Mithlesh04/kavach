@@ -1,0 +1,15 @@
+// Item: json.is_null
+// Category: nest
+// About: is_null() inside an if tells a missing field from a present one.
+// Spec: 2.12, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: no email
+
+fn main() {
+    const doc: Json = {"name": "Asha"}
+    if doc["email"].is_null() {
+        print("no email")
+    }
+}

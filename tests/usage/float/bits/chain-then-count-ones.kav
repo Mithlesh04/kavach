@@ -1,0 +1,14 @@
+// Item: float.bits
+// Category: chain
+// About: The bits of 1.0 feed count_ones: its ten exponent bits are 1.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.count_ones
+// expect output: 10
+
+fn main() {
+    const one = 1.0
+    print(one.bits().count_ones())
+}

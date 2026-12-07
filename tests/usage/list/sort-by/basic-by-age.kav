@@ -1,0 +1,19 @@
+// Item: list.sort_by
+// Category: basic
+// About: sort_by gives a copy of the list sorted by the key the lambda picks.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.map
+// expect output: ["Dev", "Ravi", "Asha"]
+
+type Person {
+    name: String
+    age: Int
+}
+
+fn main() {
+    const people = [Person(name: "Asha", age: 31), Person(name: "Ravi", age: 27), Person(name: "Dev", age: 19)]
+    print(people.sort_by(p => p.age).map(p => p.name))
+}

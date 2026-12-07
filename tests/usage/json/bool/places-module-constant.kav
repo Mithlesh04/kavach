@@ -1,0 +1,19 @@
+// Item: json.bool
+// Category: places
+// About: A function reads a flag from a Json module constant with bool().
+// Spec: 2.12, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant
+// expect output: true false
+
+const features: Json = {"dark_mode": true}
+
+fn enabled(name: String) -> Bool {
+    features[name].bool() ?? false
+}
+
+fn main() {
+    print(enabled("dark_mode"), enabled("beta"))
+}

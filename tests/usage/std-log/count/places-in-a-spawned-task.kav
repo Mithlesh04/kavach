@@ -1,0 +1,23 @@
+// Item: std.log.count
+// Category: places
+// About: log.count works inside a spawned task, which needs no capability for it.
+// Spec: 14.12, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn
+// expect output: 3 sent
+
+use std.log
+
+fn send_all(emails: [String]) -> Int {
+    for _ in emails {
+        log.count("emails_sent", 1)
+    }
+    emails.len()
+}
+
+fn main() {
+    const task = spawn send_all(["a@x.in", "b@x.in", "c@x.in"])
+    print(`{task.wait() catch 0} sent`)
+}

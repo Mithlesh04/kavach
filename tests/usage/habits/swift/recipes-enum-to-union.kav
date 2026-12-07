@@ -1,0 +1,24 @@
+// Item: habits.swift
+// Category: recipes
+// About: Swift's `enum Payment { case cash; case card(lastFour: String) }` and a `switch` over it, in Kavach: a union and a `match`, each variant written with the union's name.
+// Spec: 2.6, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, match, fn
+// expect output: card ending 4242
+// expect output: paid in cash
+
+type Payment = Cash | Card(last_four: String)
+
+fn describe(payment: Payment) -> String {
+    match payment {
+        Payment.Cash => "paid in cash"
+        Payment.Card(last_four) => `card ending {last_four}`
+    }
+}
+
+fn main() {
+    print(describe(Payment.Card(last_four: "4242")))
+    print(describe(Payment.Cash))
+}

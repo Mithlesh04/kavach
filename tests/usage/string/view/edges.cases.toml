@@ -1,0 +1,21 @@
+schema = 1
+item = "string.view"
+category = "edges"
+about = "{says}"
+spec = "2.18, 2.19"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["empty",      '"".view().is_empty()',      "true", "A view of empty text is empty."],
+  ["past-end",   '"chai".view()[2:99]',        "ai",   "A slice of a view past the end is clamped."],
+  ["whole",      '"chai".view() == "chai"',   "true", "A view of all the text equals the text."],
+  ["devanagari", '"नमस्ते".view()[:2]',        "नम",   "A view counts characters, in any script."],
+  ["len",        '"  ab ".view().trim().len()', "2",  "A trimmed view's length counts what is left."],
+]

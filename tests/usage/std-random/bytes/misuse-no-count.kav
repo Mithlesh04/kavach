@@ -1,0 +1,16 @@
+// Item: std.random.bytes
+// Category: misuse
+// About: random.bytes needs the number of bytes; it has no default.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(random.bytes(16).len())
+// expect compile error
+
+use std.random
+
+fn main() {
+    print(random.bytes().len())     // error: arguments
+}

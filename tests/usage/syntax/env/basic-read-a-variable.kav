@@ -1,0 +1,14 @@
+// Item: env
+// Category: basic
+// About: env reads an environment variable set for the run, and reveal lets its value be printed.
+// Spec: 10.13, 8.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: reveal, try
+// Env: SHOP_PORT=8080
+// expect output: 8080
+
+fn main() ! Error uses Env, Console {
+    print(reveal(try env("SHOP_PORT")))
+}

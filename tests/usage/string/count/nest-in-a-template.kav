@@ -1,0 +1,13 @@
+// Item: string.count
+// Category: nest
+// About: count is added to inside a template to give how many fields a line has.
+// Spec: 14.2, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3 fields
+
+fn main() {
+    const line = "a,b,c"
+    print(`{line.count(",") + 1} fields`)
+}

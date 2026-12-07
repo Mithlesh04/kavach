@@ -1,0 +1,16 @@
+// Item: std.compress.encode
+// Category: chain
+// About: Encoded bytes feed decode, then text, giving the words back.
+// Spec: 14.21, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.decode
+// expect output: नमस्ते, दुनिया
+
+use std.compress
+
+fn main() ! Error {
+    const back = try compress.decode(compress.encode("नमस्ते, दुनिया".bytes(), Format.Lz4), Format.Lz4)
+    print(back.text() ?? "")
+}

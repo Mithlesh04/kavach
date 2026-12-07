@@ -1,0 +1,19 @@
+// Item: test
+// Category: fails
+// About: A false assert fails its test block, and kavach test fails.
+// Spec: 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: assert
+// expect test fail
+
+fn discount(price: Int) -> Int
+    require price >= 0 and price < 1_000_000
+{
+    price / 10
+}
+
+test "ten percent off 250" {
+    assert discount(250) == 20
+}

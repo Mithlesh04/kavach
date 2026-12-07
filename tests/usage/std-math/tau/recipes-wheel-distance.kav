@@ -1,0 +1,19 @@
+// Item: std.math.tau
+// Category: recipes
+// About: The distance a bike wheel of radius 0.35 m covers in 100 turns, to one place.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.round
+// expect output: 219.9
+
+use std.math
+
+fn distance(radius: Float, turns: Float) -> Float {
+    math.round(turns * math.tau * radius, 1)
+}
+
+fn main() {
+    print(distance(0.35, 100.0))
+}

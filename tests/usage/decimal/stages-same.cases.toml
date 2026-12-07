@@ -1,0 +1,27 @@
+schema = 1
+item = "{item}"
+category = "stages"
+about = "{call} gives {shown} whether amount is a constant the compiler knows or a parameter known only while running."
+spec = "14.2, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn at_run_time(amount: Decimal) -> Decimal {
+    {call}
+}
+
+fn main() {
+    const amount: Decimal = {value}
+    print({call}, at_run_time({value}))
+}
+'''
+expect_output = ["{shown} {shown}"]
+columns = ["item", "value", "call", "shown"]
+rows = [
+  ["decimal.abs",         "-19.90",  "amount.abs()",            "19.90"],
+  ["decimal.min",         "12.50",   "amount.min(9.99)",        "9.99"],
+  ["decimal.max",         "99.75",   "amount.max(101.25)",      "101.25"],
+  ["decimal.clamp",       "0.45",    "amount.clamp(0, 0.30)",   "0.30"],
+  ["decimal.round",       "19.987",  "amount.round(2)",         "19.99"],
+  ["decimal.round_even",  "1.005",   "amount.round_even(2)",    "1.00"],
+]

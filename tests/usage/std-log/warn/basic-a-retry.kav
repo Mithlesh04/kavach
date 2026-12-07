@@ -1,0 +1,18 @@
+// Item: std.log.warn
+// Category: basic
+// About: log.warn writes the event with WARN in front.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: WARN Retrying(attempt: 2)
+
+use std.log
+
+type Retrying: LogEvent {
+    attempt: Int
+}
+
+fn main() {
+    log.warn(Retrying(attempt: 2))
+}

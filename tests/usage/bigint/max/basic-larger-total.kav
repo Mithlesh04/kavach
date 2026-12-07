@@ -1,0 +1,14 @@
+// Item: bigint.max
+// Category: basic
+// About: max gives the larger of two totals too large for Int.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 36893488147419103232
+
+fn main() {
+    const first: BigInt = 18446744073709551616
+    const second: BigInt = 36893488147419103232
+    print(first.max(second))
+}

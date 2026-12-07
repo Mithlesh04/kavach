@@ -1,0 +1,24 @@
+schema = 1
+item = "{func}"
+category = "stages"
+about = "kavach run reads {func}'s answer from standard input; under kavach test io.read_line gives none at once, so the test never waits and {func} gives {gives}."
+spec = "14.13, 14.6, 14.3, 11.8"
+since = "1.0.0"
+source = "ai"
+stages = "test"
+uses = "test"
+template = '''
+use std.term
+
+test "{func} gets no answer in a test" {
+    assert {call} == {gives}
+}
+'''
+expect_test = "pass"
+columns = ["func", "call", "gives"]
+rows = [
+  ["std.term.prompt",       'term.prompt("Your name?")',                    "none"],
+  ["std.term.prompt_int",   'term.prompt_int("How many cups?")',            "none"],
+  ["std.term.prompt_float", 'term.prompt_float("Weight in kg?")',           "none"],
+  ["std.term.confirm",      'term.confirm("Delete 3 files?", default: true)', "true"],
+]

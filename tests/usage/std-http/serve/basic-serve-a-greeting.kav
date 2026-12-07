@@ -1,0 +1,24 @@
+// Item: std.http.serve
+// Category: basic
+// About: http.serve answers each request with a handler function; the program fetches from itself.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.text, std.http.get, std.net.listen
+// Needs: net
+// expect output: welcome to /shop
+
+use std.http
+use std.net
+
+fn welcome(r: Request) -> Response {
+    http.text(200, `welcome to {r.path}`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, welcome)
+    const page = try http.get(`http://{listener.address()}/shop`)
+    print(page.body.text() ?? "")
+}

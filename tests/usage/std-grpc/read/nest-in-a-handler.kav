@@ -1,0 +1,26 @@
+// Item: std.grpc.read
+// Category: nest
+// About: A handler reads with grpc.read inside its answer, with catch giving a fallback.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.encode, std.grpc.reply, std.grpc.failed
+// expect output: Failed(code: 3, message: "not an order")
+
+use std.grpc
+
+type Order {
+    id: Int
+}
+
+fn place(call: GrpcCall) -> GrpcReply {
+    if (grpc.read<Order>(call) catch _ => Order(id: 0)).id == 0 {
+        return grpc.failed(3, "not an order")
+    }
+    grpc.reply(Order(id: 1))
+}
+
+fn main() {
+    print(place(GrpcCall(method: "/shop.Orders/Place", message: Bytes([]), messages: [])))
+}

@@ -1,0 +1,19 @@
+// Item: std.math.e
+// Category: recipes
+// About: 1000 grown at 5% a year, added continuously, for 10 years is 1000 * e ** 0.5.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.pow, std.math.round
+// expect output: 1648.72
+
+use std.math
+
+fn grown(start: Float, rate: Float, years: Float) -> Float {
+    math.round(start * math.pow(math.e, rate * years), 2)
+}
+
+fn main() {
+    print(grown(1000.0, 0.05, 10.0))
+}

@@ -1,0 +1,17 @@
+// Item: std.regex.Regex.captures
+// Category: nest
+// About: captures is the value an if let takes apart.
+// Spec: 14.8, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 12 h 30 min
+
+use std.regex
+
+fn main() ! Error {
+    const clock = try regex.new("(\d+):(\d+)")
+    if let parts = clock.captures("at 12:30") {
+        print(`{parts[1] ?? "?"} h {parts[2] ?? "?"} min`)
+    }
+}

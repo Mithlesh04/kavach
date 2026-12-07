@@ -1,0 +1,25 @@
+// Item: timeout
+// Category: misuse
+// About: A call with a time limit is a wait, so it can't be inside the function given to Shared.update.
+// Spec: 9.6, 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: shared.update, catch
+// Fix:
+//     const words = count_words("tea and cake").timeout(1.seconds) catch _ => 0
+//     total.update(n => n + words)
+// expect compile error
+
+fn count_words(text: String) -> Int {
+    text.split(" ").len()
+}
+
+fn main() {
+    const total = Shared(0)
+    total.update(n => {
+        const words = count_words("tea and cake").timeout(1.seconds) catch _ => 0     // error: wrong-place
+        n + words
+    })
+    print(total.get())
+}

@@ -1,0 +1,28 @@
+// Item: spawn
+// Category: mix
+// About: A task that fails gives its error through wait, where catch turns it into a fallback value.
+// Spec: 9.1, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: task.wait, catch, fail
+// expect output: no stock record for coffee
+// expect output: 12 0
+
+fn stock_of(item: String) -> Int ! Error {
+    if item == "tea" {
+        return 12
+    }
+    fail Error(`no stock record for {item}`)
+}
+
+fn main() {
+    const tea = spawn stock_of("tea")
+    const coffee = spawn stock_of("coffee")
+    const tea_count = tea.wait() catch 0
+    const coffee_count = coffee.wait() catch e => {
+        print(e)
+        0
+    }
+    print(`{tea_count} {coffee_count}`)
+}

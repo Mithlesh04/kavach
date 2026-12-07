@@ -1,0 +1,14 @@
+// Item: int.add
+// Category: forms
+// About: add called as a method and written as + give the same sum.
+// Spec: 2.16, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 9 9
+
+fn main() {
+    const apples = 7
+    const pears = 2
+    print(apples.add(pears), apples + pears)
+}

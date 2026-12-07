@@ -1,0 +1,22 @@
+// Item: json.list
+// Category: recipes
+// About: The emails of the users in a JSON list are collected, skipping users without one.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse, json.text, if-let, list.push, list.join
+// expect output: asha@example.com, ravi@example.com
+
+use std.json
+
+fn main() ! JsonError {
+    const users = try json.parse(`[\{"email": "asha@example.com"}, \{"name": "no mail"}, \{"email": "ravi@example.com"}]`)
+    let emails: [String] = []
+    for user in users.list() ?? [] {
+        if let email = user["email"].text() {
+            emails.push(email)
+        }
+    }
+    print(emails.join(", "))
+}

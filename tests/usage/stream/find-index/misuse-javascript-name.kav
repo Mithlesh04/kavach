@@ -1,0 +1,19 @@
+// Item: stream.find_index
+// Category: misuse
+// About: findIndex is JavaScript's name: Kavach's is find_index.
+// Spec: 2.22, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// Fix:
+//     print(s.find_index(n => n > 1))
+// expect compile error
+
+fn run(s: Stream<Int>) {
+    print(s.findIndex(n => n > 1))      // error: not-kavach
+}
+
+fn main() {
+    run([1, 2])
+}

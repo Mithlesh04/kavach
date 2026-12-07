@@ -1,0 +1,16 @@
+// Item: std.term.magenta
+// Category: misuse
+// About: term.magenta needs the text to color; it has no form without one.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(term.magenta("debug") + " cache cleared")
+// expect compile error
+
+use std.term
+
+fn main() {
+    print(term.magenta() + " cache cleared")       // error: arguments
+}

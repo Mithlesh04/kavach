@@ -1,0 +1,22 @@
+// Item: spawn
+// Category: fails
+// About: try on the wait passes a task's error on, and an error that ends main is printed with exit code 1.
+// Spec: 9.1, 5.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: task.wait, try, fail
+// expect output: saving
+// expect stderr: error: disk full while saving notes
+// expect exit: 1
+
+fn save(name: String) -> Int ! Error {
+    fail Error(`disk full while saving {name}`)
+}
+
+fn main() ! Error {
+    const job = spawn save("notes")
+    print("saving")
+    const written = try job.wait()
+    print(written)
+}

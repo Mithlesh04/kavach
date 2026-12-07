@@ -1,0 +1,14 @@
+// Item: int.compare
+// Category: forms
+// About: compare below 0 and < say the same thing: the first number comes first.
+// Spec: 2.16, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true true
+
+fn main() {
+    const price = 80
+    const budget = 100
+    print(price.compare(budget) < 0, price < budget)
+}

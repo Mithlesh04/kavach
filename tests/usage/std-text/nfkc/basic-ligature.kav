@@ -1,0 +1,14 @@
+// Item: std.text.nfkc
+// Category: basic
+// About: nfkc turns a ligature into its plain letters.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: file
+
+use std.text
+
+fn main() {
+    print(text.nfkc(`\u{FB01}le`))
+}

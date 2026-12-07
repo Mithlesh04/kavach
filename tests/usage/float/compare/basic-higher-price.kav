@@ -1,0 +1,14 @@
+// Item: float.compare
+// Category: basic
+// About: compare gives a number above 0 when the first price comes after the second.
+// Spec: 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    const premium = 19.99
+    const basic = 9.99
+    print(premium.compare(basic) > 0)
+}

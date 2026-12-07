@@ -1,0 +1,19 @@
+// Item: std.math.gcd
+// Category: nest
+// About: gcd inside two divisions reduces a fraction to its lowest terms.
+// Spec: 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple
+// expect output: (3, 4)
+
+use std.math
+
+fn reduce(top: Int, bottom: Int) -> (Int, Int) {
+    (top / math.gcd(top, bottom), bottom / math.gcd(top, bottom))
+}
+
+fn main() {
+    print(reduce(18, 24))
+}

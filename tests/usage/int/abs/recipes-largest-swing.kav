@@ -1,0 +1,21 @@
+// Item: int.abs
+// Category: recipes
+// About: Find the largest change between two temperature readings in a row.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, int.max
+// expect output: 7
+
+fn largest_swing(readings: [Int]) -> Int {
+    let largest = 0
+    for i in 1..readings.len() {
+        largest = largest.max((readings[i] - readings[i - 1]).abs())
+    }
+    largest
+}
+
+fn main() {
+    print(largest_swing([21, 18, 25, 24]))
+}

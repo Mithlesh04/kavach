@@ -1,0 +1,19 @@
+// Item: decimal.max
+// Category: recipes
+// About: A delivery fee is so much per kilometre, but never below a minimum charge.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: decimal.round
+// expect output: 4.99 10.63
+
+fn delivery_fee(km: Decimal) -> Decimal {
+    const per_km: Decimal = 0.85
+    const minimum: Decimal = 4.99
+    (km * per_km).max(minimum).round(2)
+}
+
+fn main() {
+    print(delivery_fee(3), delivery_fee(12.5))
+}

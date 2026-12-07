@@ -1,0 +1,16 @@
+// Item: json.bigint
+// Category: places
+// About: A lambda given to map reads each item of a Json Array with bigint().
+// Spec: 2.12, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse, json.list, list.map, lambda
+// expect output: [12345678901234567890, 7]
+
+use std.json
+
+fn main() ! JsonError {
+    const doc = try json.parse("[12345678901234567890, 7]")
+    print((doc.list() ?? []).map(item => item.bigint() ?? 0))
+}

@@ -1,0 +1,14 @@
+// Item: dict.contains_key
+// Category: nest
+// About: contains_key is the test inside a list's filter, keeping the names the dict holds.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter
+// expect output: ["tea", "milk"]
+
+fn main() {
+    const stock = {"tea": 4, "milk": 0}
+    print(["tea", "salt", "milk"].filter(name => stock.contains_key(name)))
+}

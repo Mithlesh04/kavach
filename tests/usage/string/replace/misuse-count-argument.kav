@@ -1,0 +1,14 @@
+// Item: string.replace
+// Category: misuse
+// About: replace takes no count: it always changes every match.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print("a-b-c".replace("-", "+"))
+// expect compile error
+
+fn main() {
+    print("a-b-c".replace("-", "+", 1))     // error: arguments
+}

@@ -1,0 +1,19 @@
+// Item: list.map
+// Category: fails
+// About: Going below zero in a `UInt32` inside a GPU `map` panics, as it does on the CPU.
+// Spec: 15.2, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fn
+// Needs: gpu
+// expect panic
+
+gpu fn one_less(n: UInt32) -> UInt32 {
+    n - 1
+}
+
+fn main() {
+    const ns: [UInt32] = [3, 1, 0]
+    print(ns.map(one_less))
+}

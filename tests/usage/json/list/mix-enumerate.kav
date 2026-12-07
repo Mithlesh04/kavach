@@ -1,0 +1,17 @@
+// Item: json.list
+// Category: mix
+// About: The items list() gives are numbered with enumerate in a for loop.
+// Spec: 2.12, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.enumerate, json.text
+// expect output: 1. pen
+// expect output: 2. ink
+
+fn main() {
+    const cart: Json = ["pen", "ink"]
+    for (index, item) in (cart.list() ?? []).enumerate() {
+        print(`{index + 1}. {item.text() ?? "?"}`)
+    }
+}

@@ -1,0 +1,17 @@
+// Item: std.image.decode
+// Category: misuse
+// About: `image.decode` takes the file's bytes, not its name; reading the file needs `Fs.read`.
+// Spec: 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const img = try image.decode(try fs.read_bytes("grass.png"))
+// expect compile error
+
+use std.image
+
+fn main() ! Error {
+    const img = try image.decode("grass.png")       // error: type-mismatch
+    print(img.width)
+}

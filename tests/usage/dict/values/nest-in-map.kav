@@ -1,0 +1,14 @@
+// Item: dict.values
+// Category: nest
+// About: values is used inside a list's map lambda, once for each shop.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.sum
+// expect output: [6, 10]
+
+fn main() {
+    const shops = [{"tea": 4, "milk": 2}, {"tea": 10}]
+    print(shops.map(shop => shop.values().sum(n => n)))
+}

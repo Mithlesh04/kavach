@@ -1,0 +1,15 @@
+// Item: std.reflect.type_of
+// Category: basic
+// About: reflect.type_of gives a value's type, which prints as its name and has a kind.
+// Spec: 14.32
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Int Int
+
+use std.reflect
+
+fn main() {
+    const t = reflect.type_of(42)
+    print(`{t} {t.kind}`)
+}

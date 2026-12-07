@@ -1,0 +1,26 @@
+schema = 1
+item = "union"
+category = "convert"
+about = "A union value written to JSON with {code}."
+spec = "2.6, 2.12"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.stringify"
+template = '''
+use std.json
+
+{decl}
+
+fn main() {
+    print({code})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "decl", "code", "shown"]
+rows = [
+  ["enum",           "type Status = Pending | Paid",                  "json.stringify(Status.Paid)",                    "\"Paid\""],
+  ["fields",         "type Shape = Circle(radius: Int) | Dot",        "json.stringify(Shape.Circle(radius: 2))",        "{\"Circle\":{\"radius\":2}}"],
+  ["number-value",   "type Code = Ok = 200 | NotFound = 404",         "json.stringify(Code.NotFound)",                  "404"],
+  ["text-value",     "type Method = Get = \"GET\" | Post = \"POST\"", "json.stringify(Method.Post)",                    "\"POST\""],
+  ["in-a-list",      "type Status = Pending | Paid",                  "json.stringify([Status.Paid, Status.Pending])",  "[\"Paid\",\"Pending\"]"],
+]

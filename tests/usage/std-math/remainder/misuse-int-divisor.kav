@@ -1,0 +1,17 @@
+// Item: std.math.remainder
+// Category: misuse
+// About: remainder takes two Floats; an Int divisor is not converted on its own.
+// Spec: 14.5, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(math.remainder(370.0, Float(turn)))
+// expect compile error
+
+use std.math
+
+fn main() {
+    const turn: Int = 360
+    print(math.remainder(370.0, turn))       // error: type-mismatch
+}

@@ -1,0 +1,22 @@
+// Item: std.crypto.encrypt
+// Category: inputs
+// About: The key may come from a function and the data from a variable.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.aes_key, std.crypto.decrypt
+// expect output: note: call Asha
+
+use std.crypto
+
+fn session_key() -> Bytes {
+    crypto.aes_key()
+}
+
+fn main() ! CryptoError {
+    const key = session_key()
+    const note = "note: call Asha"
+    const sealed = try crypto.encrypt(key, note.bytes())
+    print((try crypto.decrypt(key, sealed)).text() ?? "")
+}

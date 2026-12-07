@@ -1,0 +1,21 @@
+// Item: std.fs.read_bytes
+// Category: nest
+// About: The Bytes read_bytes gives are used at once inside a comparison.
+// Spec: 14.3, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_bytes, bytes.len
+// Needs: files
+// expect output: true
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-read-bytes-nest"
+    const path = `{dir}/frame.bin`
+    try fs.create_dir(dir)
+    try fs.write_bytes(path, Bytes([1, 2, 3, 4]))
+    print((try fs.read_bytes(path)).len() == 4)
+    try fs.remove_all(dir)
+}

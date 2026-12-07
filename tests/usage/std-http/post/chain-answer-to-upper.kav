@@ -1,0 +1,24 @@
+// Item: std.http.post
+// Category: chain
+// About: The body of http.post's answer becomes text, then trimmed and upper case, in one chain.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.text, std.net.listen, string.trim, string.upper
+// Needs: net
+// expect output: ECHO: CHAI
+
+use std.http
+use std.net
+
+fn echo(r: Request) -> Response {
+    http.text(200, `  echo: {r.body.text() ?? ""}  `)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, echo)
+    const url = `http://{listener.address()}/echo`
+    print(((try http.post(url, "chai".bytes())).body.text() ?? "").trim().upper())
+}

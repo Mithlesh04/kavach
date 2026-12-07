@@ -1,0 +1,16 @@
+// Item: bigint.abs
+// Category: misuse
+// About: abs of a BigInt is a BigInt, so it can't be stored as an Int without converting it.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const size: Int = Int(debt.abs())
+// expect compile error
+
+fn main() {
+    const debt: BigInt = -42
+    const size: Int = debt.abs()       // error: type-mismatch
+    print(size)
+}

@@ -1,0 +1,23 @@
+schema = 1
+item = "char"
+category = "limits"
+about = "Code point {point} is {says}, so converting it to Char panics."
+spec = "2.1, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn to_char(code: Int) -> Char {
+    Char(code)
+}
+
+fn main() {
+    print(to_char({point}))
+}
+'''
+expect_panic = ""
+columns = ["case", "point", "says"]
+rows = [
+  ["last-surrogate", "57343",      "the last surrogate, not a character"],
+  ["far-past",       "2147483647", "far above 0x10FFFF"],
+  ["most-negative",  "-9223372036854775808", "the smallest Int, a negative number"],
+]

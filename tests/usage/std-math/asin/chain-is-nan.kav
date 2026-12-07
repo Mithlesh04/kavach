@@ -1,0 +1,19 @@
+// Item: std.math.asin
+// Category: chain
+// About: asin of a ratio past 1 is NaN, and is_nan checks it before use.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.is_nan
+// expect output: true false
+
+use std.math
+
+fn bad_ratio(height: Float, length: Float) -> Bool {
+    math.asin(height / length).is_nan()
+}
+
+fn main() {
+    print(bad_ratio(7.0, 6.0), bad_ratio(3.0, 6.0))
+}

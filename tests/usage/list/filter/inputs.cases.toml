@@ -1,0 +1,25 @@
+schema = 1
+item = "list.filter"
+category = "inputs"
+about = "filter given {what} keeps {shown}."
+spec = "2.2, 3.3, 3.4"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn is_passing(score: Int) -> Bool {{
+    score >= 50
+}}
+
+fn main() {{
+    const scores = [72, 41, 88]
+    print(scores.filter({test}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "test", "shown"]
+rows = [
+  ["named-function",  "a named function",                "is_passing",                            "[72, 88]"],
+  ["lambda",          "a lambda that calls it",          "s => is_passing(s)",                    "[72, 88]"],
+  ["negated",         "a lambda with not",               "s => not is_passing(s)",                "[41]"],
+  ["and-condition",   "a lambda with two conditions",    "s => is_passing(s) and s < 80",         "[72]"],
+]

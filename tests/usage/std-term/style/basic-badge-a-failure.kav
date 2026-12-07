@@ -1,0 +1,14 @@
+// Item: std.term.style
+// Category: basic
+// About: A badge in white on red, in front of plain text, prints as plain text when output is not a terminal.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: FAIL 2 checks
+
+use std.term
+
+fn main() {
+    print(term.style("FAIL", fg: Color.White, bg: Color.Red) + " 2 checks")
+}

@@ -1,0 +1,14 @@
+// Item: ring.is_full
+// Category: nest
+// About: is_full as the test of an if that gives a value picks the label.
+// Spec: 2.2, 1.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: buffer: full
+
+fn main() {
+    const samples = Ring<Float, max: 2>([0.5, 1.5, 2.5])
+    const label = if samples.is_full() { "full" } else { "filling" }
+    print(`buffer: {label}`)
+}

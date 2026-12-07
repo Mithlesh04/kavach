@@ -1,0 +1,16 @@
+// Item: list.pop
+// Category: misuse
+// About: pop takes no position, as Python's does: it always takes the last item.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     let stack = ["cup", "plate"]
+//     print(stack.pop() ?? "nothing")
+// expect compile error
+
+fn main() {
+    let stack = ["cup", "plate"]
+    print(stack.pop(0) ?? "nothing")        // error: arguments
+}

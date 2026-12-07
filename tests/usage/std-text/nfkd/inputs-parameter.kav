@@ -1,0 +1,21 @@
+// Item: std.text.nfkd
+// Category: inputs
+// About: nfkd works on a parameter, splitting accents too.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.len
+// expect output: 2
+// expect output: 1
+
+use std.text
+
+fn split_length(word: String) -> Int {
+    text.nfkd(word).len()
+}
+
+fn main() {
+    print(split_length(`\u{E9}`))
+    print(split_length(`\u{2460}`))
+}

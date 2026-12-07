@@ -1,0 +1,14 @@
+// Item: json.int
+// Category: chain
+// About: The items of a Json array are read with int() and added up.
+// Spec: 2.12, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.list, list.sum
+// expect output: 60
+
+fn main() {
+    const doc: Json = {"prices": [10, 20, 30]}
+    print((doc["prices"].list() ?? []).sum(p => p.int() ?? 0))
+}

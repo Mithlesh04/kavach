@@ -1,0 +1,14 @@
+// Item: int.checked_mul
+// Category: places
+// About: checked_mul inside a lambda doubles each count, giving none where it doesn't fit.
+// Spec: 5.6, 3.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [100, none]
+
+fn main() {
+    const counts: [Int8] = [50, 70]
+    print(counts.map(count => count.checked_mul(2)))
+}

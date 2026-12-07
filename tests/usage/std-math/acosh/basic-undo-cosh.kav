@@ -1,0 +1,15 @@
+// Item: std.math.acosh
+// Category: basic
+// About: acosh undoes cosh for numbers not below 0: acosh(cosh(2.0)) is near 2.0.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.cosh, float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(math.acosh(math.cosh(2.0)).near(2.0))
+}

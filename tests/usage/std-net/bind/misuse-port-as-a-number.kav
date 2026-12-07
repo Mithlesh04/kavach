@@ -1,0 +1,17 @@
+// Item: std.net.bind
+// Category: misuse
+// About: net.bind takes its address as text with a host and a port, not a port number alone.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const sock = try net.bind("0.0.0.0:5000")
+// expect compile error
+
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind(5000)       // error: type-mismatch
+    sock.close()
+}

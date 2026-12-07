@@ -1,0 +1,22 @@
+// Item: std.random.Key.split
+// Category: recipes
+// About: A job gives each worker its own key from one split, so each draws its own numbers and the run can be repeated.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.Key.uniform, list.enumerate
+// expect output: parse true
+// expect output: check true
+// expect output: write true
+
+use std.random
+
+fn main() {
+    const workers = ["parse", "check", "write"]
+    const keys = random.key(7).split(workers.len())
+    for (i, worker) in workers.enumerate() {
+        const share = keys[i].uniform<Float>()
+        print(worker, share >= 0.0 and share < 1.0)
+    }
+}

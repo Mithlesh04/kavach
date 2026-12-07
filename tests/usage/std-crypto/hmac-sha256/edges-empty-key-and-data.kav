@@ -1,0 +1,14 @@
+// Item: std.crypto.hmac_sha256
+// Category: edges
+// About: An empty key and empty data still give a 32-byte HMAC.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Bytes(b613679a0814d9ec772f95d778c35fc5ff1697c493715653c6c712144292c5ad)
+
+use std.crypto
+
+fn main() {
+    print(crypto.hmac_sha256(Bytes([]), Bytes([])))
+}

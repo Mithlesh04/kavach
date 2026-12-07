@@ -1,0 +1,19 @@
+// Item: json.list
+// Category: places
+// About: A function turns the items list() gives into a list of text.
+// Spec: 2.12, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, list.map, json.text
+// expect output: ["kavach", "json"]
+// expect output: []
+
+fn tags_of(post: Json) -> [String] {
+    (post["tags"].list() ?? []).map(tag => tag.text() ?? "")
+}
+
+fn main() {
+    print(tags_of({"tags": ["kavach", "json"]}))
+    print(tags_of({"tags": "kavach"}))
+}

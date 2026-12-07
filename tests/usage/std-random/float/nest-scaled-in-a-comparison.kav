@@ -1,0 +1,14 @@
+// Item: std.random.float
+// Category: nest
+// About: random.float is scaled inside a comparison, staying below the scale.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.random
+
+fn main() {
+    print(random.float() * 10.0 < 10.0)
+}

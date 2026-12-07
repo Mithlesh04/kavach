@@ -1,0 +1,23 @@
+schema = 1
+item = "operator.compare"
+category = "nest"
+about = "`{expr}` is {out}: {why}."
+spec = "1.8, 2.2"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    print({expr})
+}
+"""
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "why"]
+rows = [
+  ["arithmetic-first",    '1 + 2 == 3',              'true',  "`+` binds tighter than `==`"],
+  ["compare-before-and",  '2 * 3 > 5 and 1 < 0',     'false', "each comparison is worked out before `and`"],
+  ["chain-holds",         '0 <= 5 < 10',             'true',  "a chain means `0 <= 5 and 5 < 10`"],
+  ["chain-stops",         '3 < 2 < 10',              'false', "the chain is false at its first false link"],
+  ["ranges-first",        '0..3 == 0..=2',           'true',  "`..` binds tighter than `==`, and both ranges stop before 3"],
+  ["bits-first",          '6 & 3 == 2',              'true',  "`&` binds tighter than `==`"],
+  ["method-call-operand", '"tea".len() == 3',        'true',  "a method call is worked out first"],
+]

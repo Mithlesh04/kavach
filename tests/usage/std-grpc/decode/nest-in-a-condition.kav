@@ -1,0 +1,20 @@
+// Item: std.grpc.decode
+// Category: nest
+// About: grpc.decode is called inside an if condition, with catch giving a fallback.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: a big order
+
+use std.grpc
+
+type Count {
+    n: Int
+}
+
+fn main() {
+    if (grpc.decode<Count>(Bytes([8, 150, 1])) catch _ => Count(n: 0)).n > 100 {
+        print("a big order")
+    }
+}

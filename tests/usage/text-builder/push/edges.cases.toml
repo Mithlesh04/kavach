@@ -1,0 +1,24 @@
+schema = 1
+item = "text-builder.push"
+category = "edges"
+about = "{says}"
+spec = "2.18"
+since = "1.0.0"
+source = "ai"
+uses = "text-builder.to_string, text-builder.len"
+template = '''
+fn main() {
+    let b = TextBuilder({start})
+    b.push({more})
+    print(`[{{b.to_string()}}] {{b.len()}}`)
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "start", "more", "out", "says"]
+rows = [
+  ["nothing",         '""',     '""',      "[] 0",       "Pushing empty text onto an empty builder leaves it empty."],
+  ["onto-empty",      '""',     '"chai"',  "[chai] 4",   "Text pushed onto an empty builder is all its text."],
+  ["empty-onto-text", '"chai"', '""',      "[chai] 4",   "Pushing empty text changes nothing."],
+  ["devanagari",      '"नम"',   '"स्ते"',  "[नमस्ते] 6", "len counts characters of any script."],
+  ["emoji",           '"hi "',  '"😀"',    "[hi 😀] 4",  "An emoji is one character."],
+]

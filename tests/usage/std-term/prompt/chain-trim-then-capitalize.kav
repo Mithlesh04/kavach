@@ -1,0 +1,15 @@
+// Item: std.term.prompt
+// Category: chain
+// About: The text term.prompt gives, or its default, feeds trim and capitalize in one chain.
+// Spec: 14.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.trim, string.capitalize
+// expect output: Name? Asha
+
+use std.term
+
+fn main() {
+    print((term.prompt("Name?") ?? "  asha ").trim().capitalize())
+}

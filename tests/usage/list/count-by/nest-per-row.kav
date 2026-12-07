@@ -1,0 +1,14 @@
+// Item: list.count_by
+// Category: nest
+// About: count_by inside map's lambda counts the items of each row on its own.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [{"a": 2, "b": 1}, {"c": 1}]
+
+fn main() {
+    const rows = [["a", "b", "a"], ["c"]]
+    print(rows.map(row => row.count_by(x => x)))
+}

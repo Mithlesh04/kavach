@@ -1,0 +1,25 @@
+schema = 1
+item = "float.bits"
+category = "edges"
+about = "The IEEE 754 bits of {value} are {shown}."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn raw(value: Float) -> UInt64 {
+    value.bits()
+}
+
+fn main() {
+    print(raw({value}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "value", "shown"]
+rows = [
+  ["smallest",            "5e-324",                    "1"],
+  ["negative-smallest",   "-5e-324",                   "9223372036854775809"],
+  ["smallest-normal",     "2.2250738585072014e-308",   "4503599627370496"],
+  ["largest",             "1.7976931348623157e308",    "9218868437227405311"],
+  ["zero",                "0.0",                       "0"],
+]

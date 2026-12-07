@@ -1,0 +1,16 @@
+// Item: int.trailing_zeros
+// Category: inputs
+// About: trailing_zeros of a function's result: how many times 2 divides it.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+
+fn block_size() -> Int {
+    24
+}
+
+fn main() {
+    print(block_size().trailing_zeros())
+}

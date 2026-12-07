@@ -1,0 +1,22 @@
+schema = 1
+item = "std.text.nfkd"
+category = "edges"
+about = "{says}"
+spec = "14.9"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.text
+
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["superscript", 'text.nfkd("x²")',          "x2",   "A superscript two becomes a plain 2."],
+  ["half",        'text.nfkd("½").len()',     "3",    "A one-half character becomes 1, a fraction slash and 2."],
+  ["ascii",       'text.nfkd("chai")',        "chai", "Plain ASCII stays."],
+  ["hangul",      'text.nfkd("한").len()',    "3",    "A Hangul syllable splits into its three letters."],
+]

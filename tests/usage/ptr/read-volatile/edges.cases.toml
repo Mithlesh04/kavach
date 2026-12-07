@@ -1,0 +1,29 @@
+schema = 1
+item = "ptr.read_volatile"
+category = "edges"
+about = "read_volatile of a {type} gives {shown} ({name})."
+spec = "6.5, 6.4"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe"
+only = "native"
+files = { "kavach.toml" = "[package]\nname = \"device\"\nversion = \"0.1.0\"\nedition = \"2026\"\nunsafe = true\n" }
+template = """
+fn main() {
+    unsafe {
+        const cell: Ptr<{type}> = alloc(1)
+        {setup}
+        print(cell.read_volatile())
+        free(cell)
+    }
+}
+"""
+expect_output = ["{shown}"]
+columns = ["name", "type", "setup", "shown"]
+rows = [
+  ["zeroed-uint32", "UInt32", "// alloc set it to zero", "0"],
+  ["zeroed-bool", "Bool", "// alloc set it to zero", "false"],
+  ["largest-uint64", "UInt64", "cell.write(0, 18446744073709551615)", "18446744073709551615"],
+  ["smallest-int8", "Int8", "cell.write(0, -128)", "-128"],
+  ["true-bool", "Bool", "cell.write(0, true)", "true"],
+]

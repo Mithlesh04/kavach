@@ -1,0 +1,15 @@
+// Item: int.add
+// Category: misuse
+// About: add of an Int8 takes an Int8, and 300 doesn't fit one.
+// Spec: 2.16, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(Int(small).add(300))
+// expect compile error
+
+fn main() {
+    const small: Int8 = 5
+    print(small.add(300))       // error: type-mismatch
+}

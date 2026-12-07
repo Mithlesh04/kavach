@@ -1,0 +1,17 @@
+// Item: std.math.asinh
+// Category: recipes
+// About: asinh squeezes readings of both signs onto a small scale, the same size either way.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, float.near
+// expect output: true true
+
+use std.math
+
+fn main() {
+    const readings = [-100.0, 0.0, 100.0]
+    const scaled = readings.map(r => math.asinh(r))
+    print((scaled[0] + scaled[2]).near(0.0), scaled[2] < 6.0)
+}

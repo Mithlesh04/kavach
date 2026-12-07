@@ -1,0 +1,25 @@
+schema = 1
+item = "decimal"
+category = "convert"
+about = "String of the {type} {value} is the text print shows, keeping the scale: {value}."
+spec = "2.1, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn label(amount: {type}) -> String {
+    "$" + String(amount)
+}
+
+fn main() {
+    print(label({value}))
+}
+'''
+expect_output = ["${value}"]
+columns = ["case", "type", "value"]
+rows = [
+  ["two-zero-places",     "Decimal",                         "499.00"],
+  ["negative-tenth",      "Decimal",                         "-0.10"],
+  ["whole",               "Decimal",                         "3"],
+  ["fixed-places",        "Decimal<digits: 10, places: 2>",  "19.99"],
+  ["fixed-fewer-places",  "Decimal<digits: 10, places: 2>",  "1.5"],
+]

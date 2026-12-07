@@ -1,0 +1,13 @@
+// Item: bytes.crc32c
+// Category: nest
+// About: crc32c is compared with the largest 32-bit number: it always fits.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    const data = "kavach".bytes()
+    print(0 <= data.crc32c() < 4294967296)
+}

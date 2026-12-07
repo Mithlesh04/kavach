@@ -1,0 +1,29 @@
+schema = 1
+item = "std.math.cos"
+category = "edges"
+about = "cos of the {type} {angle} is near {near}."
+spec = "14.5, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn wave(angle: {type}) {
+    print(math.cos(angle).near({near}))
+}
+
+fn main() {
+    wave({angle})
+}
+'''
+expect_output = ["true"]
+columns = ["case", "type", "angle", "near"]
+rows = [
+  ["zero",           "Float",    "0.0",                  "1.0"],
+  ["minus-zero",     "Float",    "-0.0",                 "1.0"],
+  ["quarter-turn",   "Float",    "math.pi / 2.0",        "0.0"],
+  ["half-turn",      "Float",    "math.pi",              "-1.0"],
+  ["whole-turn",     "Float",    "math.tau",             "1.0"],
+  ["negative",       "Float",    "-math.pi / 3.0",       "0.5"],
+  ["Float32",        "Float32",  "Float32(math.pi) / 3.0", "0.5"],
+]

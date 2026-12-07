@@ -1,0 +1,14 @@
+// Item: std.time.Date.weekday
+// Category: basic
+// About: weekday gives the day of the week a date falls on.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Wednesday
+
+use std.time
+
+fn main() {
+    print(time.Date(year: 2026, month: 11, day: 4).weekday())
+}

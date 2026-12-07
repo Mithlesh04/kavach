@@ -1,0 +1,15 @@
+// Item: std.math.acosh
+// Category: nest
+// About: acosh inside cosh gives a number near the one it started from.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.cosh, float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(math.cosh(math.acosh(3.5)).near(3.5))
+}

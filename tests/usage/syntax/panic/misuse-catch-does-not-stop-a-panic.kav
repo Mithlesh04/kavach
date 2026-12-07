@@ -1,0 +1,32 @@
+// Item: panic
+// Category: misuse
+// About: A catch around a call that panics but can't fail is only a warning, and the panic still stops the program; a failure the caller should handle is an error value.
+// Spec: 5.6, 5.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     type StatsError = NoItems
+//
+//     fn average(items: [Int]) -> Int ! StatsError {
+//         if items.is_empty() {
+//             fail StatsError.NoItems
+//         }
+// expect warning
+// expect panic: average of no items
+
+fn average(items: [Int]) -> Int {
+    if items.is_empty() {
+        panic("average of no items")
+    }
+    let total = 0
+    for x in items {
+        total += x
+    }
+    total / items.len()
+}
+
+fn main() {
+    const scores: [Int] = []
+    print(average(scores) catch 0)      // warning: can-fail
+}

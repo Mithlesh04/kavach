@@ -1,0 +1,27 @@
+schema = 1
+item = "float"
+category = "limits"
+about = "{value} * {by} on {type}, worked out while running, passes the type's range and gives {shown}, with no panic."
+spec = "2.1, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn scale(value: {type}, by: {type}) -> {type} {
+    value * by
+}
+
+fn main() {
+    print(scale({value}, {by}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "by", "shown"]
+rows = [
+  ["Float-past-largest",          "Float",    "1.7976931348623157e308",   "2.0",  "inf"],
+  ["Float-past-lowest",           "Float",    "-1.7976931348623157e308",  "2.0",  "-inf"],
+  ["Float32-past-largest",        "Float32",  "3.4028235e38",             "2.0",  "inf"],
+  ["Float32-past-lowest",         "Float32",  "-3.4028235e38",            "2.0",  "-inf"],
+  ["Float-below-smallest",        "Float",    "5e-324",                   "0.5",  "0.0"],
+  ["Float-below-negative-smallest", "Float",  "-5e-324",                  "0.5",  "-0.0"],
+  ["Float32-below-smallest",      "Float32",  "1e-45",                    "0.5",  "0.0"],
+]

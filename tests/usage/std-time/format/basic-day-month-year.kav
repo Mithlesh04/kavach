@@ -1,0 +1,16 @@
+// Item: std.time.DateTime.format
+// Category: basic
+// About: format writes a date and time as a pattern says, its letters being fields.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.utc
+// expect output: 04/11/2026 09:05
+
+use std.time
+
+fn main() {
+    const at = time.utc(1_793_783_130_000)
+    print(at.format("DD/MM/YYYY HH:mm"))
+}

@@ -1,0 +1,25 @@
+// Item: std.term.yellow
+// Category: recipes
+// About: A disk check warns in yellow about each disk at least 90% full; the warning prints as plain text when output is not a terminal.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if
+// expect output: warning: C: is 95% full
+
+use std.term
+
+type Disk {
+    name: String
+    used: Int
+}
+
+fn main() {
+    const disks = [Disk(name: "C:", used: 95), Disk(name: "D:", used: 40)]
+    for d in disks {
+        if d.used >= 90 {
+            print(term.yellow("warning:") + ` {d.name} is {d.used}% full`)
+        }
+    }
+}

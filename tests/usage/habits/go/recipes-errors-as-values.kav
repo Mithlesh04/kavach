@@ -1,0 +1,31 @@
+// Item: habits.go
+// Category: recipes
+// About: Go's `left, err := take(stock, item)` and `if err != nil { continue }` in Kavach: the error type follows `!`, and `catch` handles it at the call.
+// Spec: 5.1, 5.3, 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, catch, continue, dict, for
+// expect output: tea: 2 left
+// expect output: error: OutOfStock(item: "milk")
+
+type StockError = OutOfStock(item: String)
+
+fn take(stock: {String: Int}, item: String) -> Int ! StockError {
+    const left = stock[item] ?? 0
+    if left == 0 {
+        fail StockError.OutOfStock(item: item)
+    }
+    left - 1
+}
+
+fn main() {
+    const stock = {"tea": 3, "milk": 0}
+    for item in ["tea", "milk"] {
+        const left = take(stock, item) catch e => {
+            print(`error: {e}`)
+            continue
+        }
+        print(`{item}: {left} left`)
+    }
+}

@@ -1,0 +1,30 @@
+schema = 1
+item = "std.math.to_radians"
+category = "edges"
+about = "to_radians of the {type} {value}: {show} is {shown}."
+spec = "14.5, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn angle(value: {type}) {
+    const turned = math.to_radians(value)
+    print({show})
+}
+
+fn main() {
+    angle({value})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "type", "value", "show", "shown"]
+rows = [
+  ["zero",             "Float",    "0.0",       "turned",                         "0.0"],
+  ["minus-zero",       "Float",    "-0.0",      "turned",                         "-0.0"],
+  ["half-turn-back",   "Float",    "-180.0",    "turned.near(-math.pi)",          "true"],
+  ["whole-turn",       "Float",    "360.0",     "turned.near(math.tau)",          "true"],
+  ["infinity",         "Float",    "math.inf",  "turned",                         "inf"],
+  ["nan",              "Float",    "math.nan",  "turned.is_nan()",                "true"],
+  ["Float32",          "Float32",  "180.0",     "turned.near(Float32(math.pi))",  "true"],
+]

@@ -1,0 +1,37 @@
+// Item: operator.is
+// Category: types
+// About: `is` checks which type an interface value holds, and narrows it to read that type's fields.
+// Spec: 2.15, 2.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if
+// expect output: dog Rex
+// expect output: a pet
+
+interface Pet {
+    fn kind(self) -> String
+}
+
+type Dog: Pet {
+    name: String
+
+    fn kind(self) -> String { "dog" }
+}
+
+type Fish: Pet {
+    color: String
+
+    fn kind(self) -> String { "fish" }
+}
+
+fn main() {
+    const pets: [Pet] = [Dog(name: "Rex"), Fish(color: "gold")]
+    for pet in pets {
+        if pet is Dog {
+            print(pet.kind(), pet.name)
+        } else {
+            print("a pet")
+        }
+    }
+}

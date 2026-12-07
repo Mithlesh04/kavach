@@ -1,0 +1,22 @@
+// Item: kavach-cli.build
+// Category: forms
+// About: kavach build --lib in a project builds its src/lib.kav as a shared library with a C header.
+// Spec: 10.5, 10.10, 10.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: pub-out
+// Command: kavach build --lib
+// File: kavach.toml
+//     [package]
+//     name = "geometry"
+//     version = "0.1.0"
+// File: src/lib.kav
+//     pub(out) fn area(width: Float, height: Float) -> Float {
+//         width * height
+//     }
+// expect exit: 0
+
+fn main() {
+    print("geometry tools")
+}

@@ -1,0 +1,21 @@
+schema = 1
+item = "tuple"
+category = "limits"
+about = "A tuple item of type {type} given {value} is refused: the value doesn't fit."
+spec = "2.3, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const reading: ({type}, String) = ({value}, "sensor")     // error: type-mismatch
+    print(reading)
+}}
+'''
+expect_compile_error = true
+columns = ["id", "type", "value"]
+rows = [
+  ["int8-past-largest",    "Int8",               "128"],
+  ["uint8-below-zero",     "UInt8",              "-1"],
+  ["bits-12-past",         "UInt<bits: 12>",     "4096"],
+  ["range-past-end",       "Int<range: 1..=6>",  "7"],
+]

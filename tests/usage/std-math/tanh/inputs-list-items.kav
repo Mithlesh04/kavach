@@ -1,0 +1,17 @@
+// Item: std.math.tanh
+// Category: inputs
+// About: tanh is called on each item of a list in a lambda, as an activation squashes signals.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Uses: list.map, list.all
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.math
+
+fn main() {
+    const signals = [-40.0, -0.5, 0.0, 2.0, 300.0]
+    const squashed = signals.map(s => math.tanh(s))
+    print(squashed.all(v => v >= -1.0 and v <= 1.0))
+}

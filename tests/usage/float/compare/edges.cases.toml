@@ -1,0 +1,28 @@
+schema = 1
+item = "float.compare"
+category = "edges"
+about = "{left} compared with {right}, as {type}, is below 0: {below}, 0: {even}, above 0: {above}."
+spec = "2.16, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn order(left: {type}, right: {type}) {
+    const result = left.compare(right)
+    print(result < 0, result == 0, result > 0)
+}
+
+fn main() {
+    order({left}, {right})
+}
+'''
+expect_output = ["{below} {even} {above}"]
+columns = ["case", "type", "left", "right", "below", "even", "above"]
+rows = [
+  ["zeros-of-both-signs",          "Float",    "-0.0",       "0.0",                       "false", "true",  "false"],
+  ["minus-infinity-and-lowest",    "Float",    "-infinity",  "-1.7976931348623157e308",   "true",  "false", "false"],
+  ["infinity-and-itself",          "Float",    "infinity",   "infinity",                  "false", "true",  "false"],
+  ["smallest-and-zero",            "Float",    "5e-324",     "0.0",                       "false", "false", "true"],
+  ["nan-and-nan",                  "Float",    "0.0 / 0.0",  "0.0 / 0.0",                 "false", "true",  "false"],
+  ["Float32-smallest-and-zero",    "Float32",  "0.0",        "1e-45",                     "true",  "false", "false"],
+  ["Float32-nan-and-one",          "Float32",  "0.0 / 0.0",  "1.0",                       "false", "true",  "false"],
+]

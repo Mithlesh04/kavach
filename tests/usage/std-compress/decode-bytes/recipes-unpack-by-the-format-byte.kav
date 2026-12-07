@@ -1,0 +1,22 @@
+// Item: std.compress.decode_bytes
+// Category: recipes
+// About: Packed records carry their format's number, so each is unpacked without a match over Format.
+// Spec: 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.encode_bytes, for
+// expect output: 0: saved game
+// expect output: 2: saved game
+// expect output: 4: saved game
+
+use std.compress
+
+fn main() ! CompressError {
+    const data = "saved game".bytes()
+    const levels = [6, 6, 3, 5, 0]
+    for format in [0, 2, 4] {
+        const packed = compress.encode_bytes(data, format, levels[format])
+        print(`{format}: {(try compress.decode_bytes(packed, format, 64_000_000)).text() ?? ""}`)
+    }
+}

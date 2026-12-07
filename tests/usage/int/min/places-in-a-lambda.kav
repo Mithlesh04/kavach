@@ -1,0 +1,14 @@
+// Item: int.min
+// Category: places
+// About: min is called inside a lambda given to map, capping each value at 100.
+// Spec: 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [100, 40, 100]
+
+fn main() {
+    const scores = [120, 40, 300]
+    print(scores.map(n => n.min(100)))
+}

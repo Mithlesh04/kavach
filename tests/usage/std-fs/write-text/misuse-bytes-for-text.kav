@@ -1,0 +1,17 @@
+// Item: std.fs.write_text
+// Category: misuse
+// About: write_text takes a String; Bytes go to write_bytes.
+// Spec: 14.3, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     try fs.write_bytes("usage-fs-write-text-misuse.bin", data)
+// expect compile error
+
+use std.fs
+
+fn main() ! FsError {
+    const data = Bytes([1, 2, 3])
+    try fs.write_text("usage-fs-write-text-misuse.bin", data)      // error: type-mismatch
+}

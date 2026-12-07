@@ -1,0 +1,15 @@
+// Item: std.text.find_ints
+// Category: chain
+// About: The numbers find_ints gives are added with sum.
+// Spec: 14.9, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum
+// expect output: 12
+
+use std.text
+
+fn main() {
+    print(text.find_ints("5 apples and 7 pears").sum(n => n))
+}

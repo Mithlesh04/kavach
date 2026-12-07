@@ -1,0 +1,16 @@
+// Item: ring.len
+// Category: basic
+// About: len counts the items a ring holds, which never passes its size.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+
+fn main() {
+    let recent: Ring<Int, max: 3> = Ring()
+    for reading in 1..=5 {
+        recent.push(reading)
+    }
+    print(recent.len())
+}

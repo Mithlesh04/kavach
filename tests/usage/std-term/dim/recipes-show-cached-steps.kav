@@ -1,0 +1,25 @@
+// Item: std.term.dim
+// Category: recipes
+// About: A build log marks the steps taken from the cache with a faint note; it prints as plain text when output is not a terminal.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, list.contains
+// expect output: fetch (cached)
+// expect output: compile (cached)
+// expect output: link
+
+use std.term
+
+fn main() {
+    const steps = ["fetch", "compile", "link"]
+    const cached = ["fetch", "compile"]
+    for s in steps {
+        if cached.contains(s) {
+            print(s + " " + term.dim("(cached)"))
+        } else {
+            print(s)
+        }
+    }
+}

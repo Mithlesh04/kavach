@@ -1,0 +1,27 @@
+schema = 1
+item = "std.http.read_json"
+category = "edges"
+about = "read_json of {how} gives {shown}."
+spec = "14.11, 2.12"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.stringify"
+template = """
+use std.http
+use std.json
+
+fn main() ! Error {
+    const original: {type} = {value}
+    const request = Request(method: "POST", path: "/", headers: [], body: json.stringify(original).bytes())
+    print(`[{{try http.read_json<{type}>(request)}}]`)
+}
+"""
+expect_output = ["[{shown}]"]
+columns = ["how", "type", "value", "shown"]
+rows = [
+  ["an-empty-list",     "[Int]",  "[]",          "[]"],
+  ["empty-text",        "String", "\"\"",        ""],
+  ["text-past-ascii",   "String", "\"नमस्ते\"",   "नमस्ते"],
+  ["a-negative-number", "Int",    "-42",         "-42"],
+  ["null-for-none",     "Int?",   "none",        "none"],
+]

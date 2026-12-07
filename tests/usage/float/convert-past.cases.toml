@@ -1,0 +1,26 @@
+schema = 1
+item = "float"
+category = "convert"
+about = "The {source} {value} doesn't fit in {target}, so converting it panics."
+spec = "2.1, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn whole(value: {source}) -> {target} {
+    {target}(value)
+}
+
+fn main() {
+    print(whole({value}))
+}
+'''
+expect_panic = ""
+columns = ["case", "source", "value", "target"]
+rows = [
+  ["infinity-to-Int",          "Float",    "infinity",    "Int"],
+  ["minus-infinity-to-Int32",  "Float",    "-infinity",   "Int32"],
+  ["past-Int8",                "Float",    "200.5",       "Int8"],
+  ["negative-to-UInt8",        "Float",    "-1.5",        "UInt8"],
+  ["Float32-past-Int32",       "Float32",  "3e9",         "Int32"],
+  ["past-range",               "Float",    "6.5e1",       "Int<range: 1..=6>"],
+]

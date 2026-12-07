@@ -1,0 +1,22 @@
+// Item: std.system.running
+// Category: misuse
+// About: A public function that lists the programs running must name System.critical.read.
+// Spec: 14.25, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn is_running(name: String) -> Bool uses System.critical.read {
+//         system.running().any(p => p.name == name)
+//     }
+// expect compile error
+
+use std.system
+
+pub fn is_running(name: String) -> Bool {
+    system.running().any(p => p.name == name)         // error: capability
+}
+
+fn main() {
+    print(is_running("nginx") or true)
+}

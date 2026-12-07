@@ -1,0 +1,21 @@
+// Item: std.json.decode_value
+// Category: basic
+// About: decode_value reads one part of a parsed document into a record.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse, json.index
+// expect output: User(name: "Ravi", age: 40)
+
+use std.json
+
+type User {
+    name: String
+    age: Int
+}
+
+fn main() ! JsonError {
+    const doc = try json.parse(`\{"user": \{"name": "Ravi", "age": 40}, "ok": true}`)
+    print(try json.decode_value<User>(doc["user"]))
+}

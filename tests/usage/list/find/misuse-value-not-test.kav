@@ -1,0 +1,16 @@
+// Item: list.find
+// Category: misuse
+// About: find takes a test, not the value to look for; a value is refused.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const names = ["Asha", "Ravi"]
+//     print(names.find(n => n == "Ravi") ?? "nobody")
+// expect compile error
+
+fn main() {
+    const names = ["Asha", "Ravi"]
+    print(names.find("Ravi") ?? "nobody")       // error: type-mismatch
+}

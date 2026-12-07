@@ -1,0 +1,16 @@
+// Item: names
+// Category: misuse
+// About: A value named in camelCase is refused, and the fix renames it to snake_case.
+// Spec: 1.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const unit_price = 150
+//     print(unit_price)
+// expect compile error
+
+fn main() {
+    const unitPrice = 150   // error: style
+    print(unitPrice)
+}

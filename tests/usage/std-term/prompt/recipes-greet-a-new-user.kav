@@ -1,0 +1,20 @@
+// Item: std.term.prompt
+// Category: recipes
+// About: A small sign-up script asks for a name and a city and greets the person; a pipe answers the questions.
+// Spec: 14.13, 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.trim, string.capitalize
+// Stdin:
+//     asha
+//     Pune
+// expect output: Name? City? Welcome, Asha from Pune!
+
+use std.term
+
+fn main() {
+    const name = (term.prompt("Name?") ?? "friend").trim().capitalize()
+    const city = term.prompt("City?") ?? "somewhere"
+    print(`Welcome, {name} from {city}!`)
+}

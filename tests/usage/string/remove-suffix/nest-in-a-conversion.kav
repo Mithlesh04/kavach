@@ -1,0 +1,16 @@
+// Item: string.remove_suffix
+// Category: nest
+// About: remove_suffix is called inside a conversion to read a size like 12px.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 12
+
+fn pixels(size: String) -> Int {
+    Int(size.remove_suffix("px")) catch 0
+}
+
+fn main() {
+    print(pixels("12px"))
+}

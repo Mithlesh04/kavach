@@ -1,0 +1,14 @@
+// Item: float.is_infinite
+// Category: nest
+// About: is_infinite inside a lambda keeps only the finite distances.
+// Spec: 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter
+// expect output: [1.5, -2.0]
+
+fn main() {
+    const distances = [1.5, infinity, -2.0, -infinity]
+    print(distances.filter(d => not d.is_infinite()))
+}

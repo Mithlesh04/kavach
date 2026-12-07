@@ -1,0 +1,15 @@
+// Item: float.is_finite
+// Category: misuse
+// About: is_finite takes no argument, so passing one is a compile error.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(speed.is_finite())
+// expect compile error
+
+fn main() {
+    const speed = 12.5
+    print(speed.is_finite(1.0))       // error: arguments
+}

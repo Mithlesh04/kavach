@@ -1,0 +1,29 @@
+// Item: std.crypto.ed25519_verify
+// Category: recipes
+// About: An updater installs only files whose signature verifies with the vendor's public key it ships with.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_secret, std.crypto.ed25519_public, std.crypto.ed25519_sign
+// expect output: patch-1: installed
+// expect output: patch-2: skipped, bad signature
+
+use std.crypto
+
+fn install(vendor: Bytes, name: String, file: Bytes, signature: Bytes) {
+    if crypto.ed25519_verify(vendor, file, signature) {
+        print(`{name}: installed`)
+    } else {
+        print(`{name}: skipped, bad signature`)
+    }
+}
+
+fn main() ! CryptoError {
+    const vendor_key = crypto.ed25519_secret()
+    const vendor = try crypto.ed25519_public(vendor_key)
+    const patch = "fix login".bytes()
+    const signature = try crypto.ed25519_sign(vendor_key, patch)
+    install(vendor, "patch-1", patch, signature)
+    install(vendor, "patch-2", "fix login and more".bytes(), signature)
+}

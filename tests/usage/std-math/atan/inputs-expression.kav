@@ -1,0 +1,19 @@
+// Item: std.math.atan
+// Category: inputs
+// About: atan takes an expression: rise over run.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.near
+// expect output: true
+
+use std.math
+
+fn incline(rise: Float, run: Float) -> Float {
+    math.atan(rise / run)
+}
+
+fn main() {
+    print(incline(-5.0, 5.0).near(-math.pi / 4.0))
+}

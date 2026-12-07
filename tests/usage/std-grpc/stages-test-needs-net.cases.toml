@@ -1,0 +1,34 @@
+schema = 1
+item = "{func}"
+category = "stages"
+about = "main has every capability, but a test block has none it isn't given: {func} needs Net, so calling it in a test without uses Net is refused by kavach check, and no call is made."
+spec = "11.8, 14.14, 8.1, 13.6"
+since = "1.0.0"
+source = "ai"
+stages = "check"
+uses = "test"
+template = '''
+use std.grpc
+
+pub type Basket {
+    items: [String]
+}
+
+pub type Quote {
+    count: Int
+}
+
+test "{func} in a test" {
+    const target = "http://127.0.0.1:50051"
+    {call}    // error: capability
+}
+'''
+expect_compile_error = true
+columns = ["func", "call"]
+rows = [
+  ["std.grpc.call",        'const _quote = try grpc.call<Basket, Quote>(target, "/shop.Prices/Quote", Basket(items: ["tea"]))'],
+  ["std.grpc.call_stream", 'const _quote = try grpc.call_stream<Basket, Quote>(target, "/shop.Prices/Total", [Basket(items: ["tea"])])'],
+  ["std.grpc.each",        'try grpc.each<Basket, Quote>(target, "/shop.Prices/Watch", Basket(items: ["tea"]), q => print(q.count))'],
+  ["std.grpc.each_stream", 'try grpc.each_stream<Basket, Quote>(target, "/shop.Prices/Live", [Basket(items: ["tea"])], q => print(q.count))'],
+  ["std.grpc.talk_with",   'try grpc.talk_with<Basket, Quote>(target, "/shop.Prices/Talk", Basket(items: ["tea"]), _q => none)'],
+]

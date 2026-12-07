@@ -1,0 +1,15 @@
+// Item: std.crypto.random_bytes
+// Category: chain
+// About: Random bytes are joined to data and fed to sha256, giving a digest of 32 bytes.
+// Spec: 14.19, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.sha256
+// expect output: 32
+
+use std.crypto
+
+fn main() {
+    print(crypto.sha256(crypto.random_bytes(16) + "file".bytes()).len())
+}

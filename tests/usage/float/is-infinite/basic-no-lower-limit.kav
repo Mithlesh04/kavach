@@ -1,0 +1,13 @@
+// Item: float.is_infinite
+// Category: basic
+// About: Minus infinity, used as "no lower limit", is infinite.
+// Spec: 14.2, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    const lower_limit = -infinity
+    print(lower_limit.is_infinite())
+}

@@ -1,0 +1,28 @@
+// Item: std.grpc.encode
+// Category: recipes
+// About: Before sending a batch of orders, a client encodes each one and checks the batch fits its size limit.
+// Spec: 14.14, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.sum, bytes.len
+// expect output: 15 bytes: fits in one batch
+
+use std.grpc
+
+type Order {
+    id: Int
+    item: String
+}
+
+const batch_limit = 16
+
+fn main() {
+    const orders = [Order(id: 7, item: "pen"), Order(id: 300, item: "ink")]
+    const size = orders.map(o => grpc.encode(o)).sum(m => m.len())
+    if size <= batch_limit {
+        print(`{size} bytes: fits in one batch`)
+    } else {
+        print(`{size} bytes: split it`)
+    }
+}

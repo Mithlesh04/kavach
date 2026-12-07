@@ -1,0 +1,42 @@
+// Item: can
+// Category: stages
+// About: can is checked while compiling, but a limit only when the call runs: a handler that passes 90, written out, past amount <= 50 compiles, and the call is refused with Denied.
+// Spec: 8.3, 8.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: agent, limit, capability
+// expect output: Denied(reason: "limit broken: amount <= 50")
+
+type LedgerError = Full | Denied(reason: String)
+
+capability Ledger {
+    fn add(amount: Int) -> Int ! LedgerError
+}
+
+type Book: Ledger {
+    fn add(self, amount: Int) -> Int ! LedgerError {
+        amount
+    }
+}
+
+agent Clerk {
+    can Ledger.add
+
+    limit Ledger.add {
+        amount <= 50
+    }
+
+    on record_big() -> Int ! LedgerError {
+        try Ledger.add(90)
+    }
+}
+
+fn main() {
+    const clerk = Clerk.start(Ledger: Book())
+    const added = clerk.record_big() catch e => {
+        print(e)
+        return
+    }
+    print(`added {added}`)
+}

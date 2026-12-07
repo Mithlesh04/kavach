@@ -1,0 +1,25 @@
+// Item: invariant
+// Category: stages
+// About: A method adds one item to a basket that holds at most five; main's basket has room, and kavach test, which makes only baskets that keep the invariant, finds the full one.
+// Spec: 7.3, 11.2, 11.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, method
+// expect output: 4
+// expect test fail
+
+type Basket {
+    items: Int
+
+    invariant items >= 0
+    invariant items <= 5
+
+    fn add_one(self) -> Basket {
+        Basket(items: self.items + 1)
+    }
+}
+
+fn main() {
+    print(Basket(items: 3).add_one().items)
+}

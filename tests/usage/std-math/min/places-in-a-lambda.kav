@@ -1,0 +1,16 @@
+// Item: std.math.min
+// Category: places
+// About: math.min is called inside a lambda that caps each price of a list.
+// Spec: 14.5, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda, list.map
+// expect output: [40, 100, 100]
+
+use std.math
+
+fn main() {
+    const prices = [40, 250, 100]
+    print(prices.map(price => math.min(price, 100)))
+}

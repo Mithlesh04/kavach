@@ -1,0 +1,18 @@
+// Item: string.index
+// Category: inputs
+// About: The index is worked out from len, or counted from the end with #.
+// Spec: 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: i
+// expect output: i
+// expect output: a
+
+fn main() {
+    const word = "chai"
+    print(word[word.len() - 1])
+    print(word[#1])
+    const back = 2
+    print(word[#back])
+}

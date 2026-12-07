@@ -1,0 +1,16 @@
+// Item: list.join
+// Category: misuse
+// About: join has no default separator, so calling it with none is refused.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const tags = ["new", "sale"]
+//     print(tags.join(","))
+// expect compile error
+
+fn main() {
+    const tags = ["new", "sale"]
+    print(tags.join())          // error: arguments
+}

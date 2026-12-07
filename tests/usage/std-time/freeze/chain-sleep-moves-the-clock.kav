@@ -1,0 +1,19 @@
+// Item: std.time.freeze
+// Category: chain
+// About: On a frozen clock, sleep moves the clock on at once, and today follows it.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: clock
+// Uses: std.time.sleep, std.time.today
+// expect test pass
+
+use std.time
+
+test "a day and a half later" {
+    time.freeze(1_767_225_600_000)
+    time.sleep(36.hours)
+    assert time.now().iso() == "2026-01-02T12:00:00"
+    assert time.today().add_days(1).iso() == "2026-01-03"
+}

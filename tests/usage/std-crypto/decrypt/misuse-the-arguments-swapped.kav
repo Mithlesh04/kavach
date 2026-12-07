@@ -1,0 +1,26 @@
+// Item: std.crypto.decrypt
+// Category: misuse
+// About: The key comes first; swapped, the sealed bytes are taken as a key of the wrong size, so decrypt fails with BadKey.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.aes_key, std.crypto.encrypt
+// Fix:
+//     const opened = crypto.decrypt(key, sealed) catch e => match e {
+//         CryptoError.Tampered => "tampered".bytes(),
+//         CryptoError.BadKey(_) => "bad key".bytes(),
+//     }
+// expect output: bad key
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.aes_key()
+    const sealed = try crypto.encrypt(key, "forty bytes of text, to make the key bad".bytes())
+    const opened = crypto.decrypt(sealed, key) catch e => match e {
+        CryptoError.Tampered => "tampered".bytes(),
+        CryptoError.BadKey(_) => "bad key".bytes(),
+    }
+    print(opened.text() ?? "")
+}

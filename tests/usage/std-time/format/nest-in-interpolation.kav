@@ -1,0 +1,15 @@
+// Item: std.time.DateTime.format
+// Category: nest
+// About: format is called inside an interpolated message.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Your order ships on Wed, 4 Nov at 09:05.
+
+use std.time
+
+fn main() {
+    const at = time.utc(1_793_783_130_000)
+    print(`Your order ships on {at.format("ddd, D MMM")} at {at.format("HH:mm")}.`)
+}

@@ -1,0 +1,19 @@
+// Item: dict.capacity
+// Category: edges
+// About: The limit belongs to the value, so a copy of a full dict made by Dict.capacity is full too.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.is_full
+// expect output: true true
+
+fn check(size: Int) {
+    const index: {String: Int} = Dict.capacity(size, {"asha": 1})
+    const copy = index
+    print(`{index.is_full()} {copy.is_full()}`)
+}
+
+fn main() {
+    check(1)
+}

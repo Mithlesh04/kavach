@@ -1,0 +1,15 @@
+// Item: float.clamp
+// Category: inputs
+// About: clamp takes its bounds from variables.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: -0.5
+
+fn main() {
+    const low = -0.5
+    const high = 0.5
+    const reading = -2.0
+    print(reading.clamp(low, high))
+}

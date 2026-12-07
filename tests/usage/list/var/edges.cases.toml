@@ -1,0 +1,24 @@
+schema = 1
+item = "list.var"
+category = "edges"
+about = "var of {what} is {shown}."
+spec = "14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    print(items.var({args}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "args", "shown"]
+rows = [
+  ["empty",            "an empty list",                           "[Int]",     "[]",            "x => x",                  "none"],
+  ["one",              "one value, sample form",                  "[Int]",     "[5]",           "x => x",                  "none"],
+  ["one-population",   "one value, population form",              "[Int]",     "[5]",           "x => x, correction: 0",   "0.0"],
+  ["count-is-correction", "a count not above the correction",     "[Int]",     "[1, 2]",        "x => x, correction: 2",   "none"],
+  ["all-equal",        "equal values",                            "[Int]",     "[3, 3, 3]",     "x => x",                  "0.0"],
+  ["floats",           "two floats",                              "[Float]",   "[0.5, 1.5]",    "x => x",                  "0.5"],
+  ["int8-limits",      "the smallest and largest Int8",           "[Int8]",    "[-128, 127]",   "x => x",                  "32512.5"],
+]

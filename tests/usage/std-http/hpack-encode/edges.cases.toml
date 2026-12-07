@@ -1,0 +1,26 @@
+schema = 1
+item = "std.http.hpack.encode"
+category = "edges"
+about = "hpack.encode of {name}: {value}, which the static table holds whole at index {index}, is the one byte {byte}."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+uses = "bytes.to_list"
+template = """
+use std.http.hpack
+
+fn main() {
+    const block = hpack.encode([Header(name: "{name}", value: "{value}")])
+    print(block.to_list().map(b => `{{b}}`).join(" "))
+}
+"""
+expect_output = ["{byte}"]
+columns = ["id", "name", "value", "index", "byte"]
+rows = [
+  ["the-first-entry-with-a-value", ":method",         "GET",           "2",  "130"],
+  ["status-200",                   ":status",         "200",           "8",  "136"],
+  ["status-500",                   ":status",         "500",           "14", "142"],
+  ["a-path-past-the-root",         ":path",           "/index.html",   "5",  "133"],
+  ["the-last-entry-with-a-value",  "accept-encoding", "gzip, deflate", "16", "144"],
+  ["a-name-in-capitals",           "Accept-Encoding", "gzip, deflate", "16", "144"],
+]

@@ -1,0 +1,15 @@
+// Item: std.term.prompt
+// Category: basic
+// About: term.prompt prints its question and a space; at the end of input it gives none, so the default name is used.
+// Spec: 14.13, 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Your name? Hello, friend
+
+use std.term
+
+fn main() {
+    const name = term.prompt("Your name?") ?? "friend"
+    print("Hello, " + name)
+}

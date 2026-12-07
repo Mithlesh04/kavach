@@ -1,0 +1,23 @@
+schema = 1
+item = "list.last"
+category = "inputs"
+about = "last of {what} is {shown}."
+spec = "2.2, 2.19, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const scores = [75, 90, 60]
+    print({expr}.last())
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "expr", "shown"]
+rows = [
+  ["literal",       "a list literal",              "[scores[0], 3]",                "3"],
+  ["variable",      "a const list",                "scores",                        "60"],
+  ["sorted",        "a sorted copy",               "scores.sort()",                 "90"],
+  ["slice",         "a slice of all but the last", "scores[:#1]",                   "90"],
+  ["joined",        "two lists joined with +",     "(scores + [10])",               "10"],
+  ["range",         "a range, without its end",    "(scores[2]..scores[0])",        "74"],
+]

@@ -1,0 +1,26 @@
+// Item: match
+// Category: stages
+// About: A match takes the same arm for a Json known while compiling as for the same Json parsed while running.
+// Spec: 2.12, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse
+// expect output: number 7
+// expect output: number 7
+
+use std.json
+
+fn kind(j: Json) -> String {
+    match j {
+        Json.Number(digits) => `number {digits}`,
+        _ => "something else",
+    }
+}
+
+fn main() ! JsonError {
+    const known: Json = 7
+    const parsed = try json.parse("7")
+    print(kind(known))
+    print(kind(parsed))
+}

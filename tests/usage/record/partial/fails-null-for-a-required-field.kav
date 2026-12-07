@@ -1,0 +1,28 @@
+// Item: partial
+// Category: fails
+// About: JSON null for a field that can't be cleared fails to decode, with the field's path.
+// Spec: 2.24, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.decode, match
+// expect output: name
+
+use std.json
+
+type User {
+    name: String
+    nick?: String
+}
+
+fn main() {
+    match json.decode<partial User>(`\{"name": null}`) {
+        ok(changes) => print(changes),
+        err(JsonError.Invalid(problems)) => {
+            for problem in problems {
+                print(problem.path)
+            }
+        }
+        err(_) => print("not JSON"),
+    }
+}

@@ -1,0 +1,27 @@
+schema = 1
+item = "inout"
+category = "places"
+about = "A call with an inout argument is made in this place: {place}."
+spec = "3.9, 4.3, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "for, while, if, match"
+template = """
+fn bump(inout n: Int) {
+    n += 1
+}
+{top}
+fn main() {
+    {body}
+}
+"""
+expect_output = ["{out}"]
+columns = ["place", "top", "body", "out"]
+rows = [
+  ["for-loop", "", "let count = 0\n    for _ in 0..3 {\n        bump(count)\n    }\n    print(count)", "3"],
+  ["while-loop", "", "let count = 0\n    while count < 5 {\n        bump(count)\n    }\n    print(count)", "5"],
+  ["if-branch", "", "let count = 0\n    if count == 0 {\n        bump(count)\n    }\n    print(count)", "1"],
+  ["match-arm", "", "let count = 5\n    match count {\n        5 => bump(count),\n        _ => print(\"other\"),\n    }\n    print(count)", "6"],
+  ["list-items-in-a-loop", "", "let counts = [0, 0]\n    for i in 0..2 {\n        bump(counts[i])\n    }\n    print(counts)", "[1, 1]"],
+  ["method-body", "\ntype Counter {\n    hits: Int\n\n    fn tally(self) -> Int {\n        let total = self.hits\n        bump(total)\n        total\n    }\n}\n", "print(Counter(hits: 4).tally())", "5"],
+]

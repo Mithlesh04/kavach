@@ -1,0 +1,19 @@
+// Item: std.math.atanh
+// Category: chain
+// About: atanh(1.0) is infinity, and is_infinite says so.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.is_infinite
+// expect output: true
+
+use std.math
+
+fn at_the_edge(value: Float) -> Bool {
+    math.atanh(value).is_infinite()
+}
+
+fn main() {
+    print(at_the_edge(1.0))
+}

@@ -1,0 +1,13 @@
+// Item: text-builder.is_empty
+// Category: basic
+// About: A new builder is empty.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    const b = TextBuilder()
+    print(b.is_empty())
+}

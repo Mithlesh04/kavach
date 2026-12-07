@@ -1,0 +1,15 @@
+// Item: std.term.red
+// Category: chain
+// About: The length of red text is the text's own length when output is not a terminal, as no escape codes are added.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.len
+// expect output: 6
+
+use std.term
+
+fn main() {
+    print(term.red("failed").len())
+}

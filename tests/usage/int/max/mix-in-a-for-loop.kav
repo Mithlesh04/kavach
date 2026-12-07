@@ -1,0 +1,17 @@
+// Item: int.max
+// Category: mix
+// About: A for loop keeps the best score so far with max.
+// Spec: 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: 75
+
+fn main() {
+    let best = 0
+    for score in [40, 75, 62] {
+        best = best.max(score)
+    }
+    print(best)
+}

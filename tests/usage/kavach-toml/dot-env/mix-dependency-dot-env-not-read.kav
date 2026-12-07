@@ -1,0 +1,34 @@
+// Item: kavach-toml.env.file
+// Category: mix
+// About: A dependency's own .env is never read, so its variable is not set for the program.
+// Spec: 10.13, 10.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: env, reveal
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     money = { path = "libs/money" }
+// File: libs/money/kavach.toml
+//     [package]
+//     name = "money"
+//     version = "0.1.0"
+// File: libs/money/.env
+//     MONEY_RATE=83
+// File: libs/money/src/lib.kav
+//     pub(out) fn cents(rupees: Int) -> Int {
+//         rupees * 100
+//     }
+// expect output: 500
+// expect output: unset
+
+use money
+
+fn main() {
+    print(money.cents(5))
+    print(reveal(env("MONEY_RATE") catch "unset"))
+}

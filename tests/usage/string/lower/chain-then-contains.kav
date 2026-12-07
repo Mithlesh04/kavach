@@ -1,0 +1,13 @@
+// Item: string.lower
+// Category: chain
+// About: contains after lower finds a word whatever its case.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.contains
+// expect output: true
+
+fn main() {
+    print("Masala CHAI".lower().contains("chai"))
+}

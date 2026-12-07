@@ -1,0 +1,13 @@
+// Item: float.clamp
+// Category: types
+// About: clamp of a Float32 takes Float32 bounds and gives a Float32.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1.0
+
+fn main() {
+    const gain: Float32 = 1.5
+    print(gain.clamp(0.0, 1.0))
+}

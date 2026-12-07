@@ -1,0 +1,35 @@
+schema = 1
+item = "{item}"
+category = "stages"
+about = "{call} gives {shown} both when value is a constant known while compiling and when it is a parameter known only while running."
+spec = "14.2, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn at_run_time(value: {type}) {
+    print({call})
+}
+
+fn main() {
+    const value: {type} = {value}
+    print({call})
+    at_run_time(value)
+}
+'''
+expect_output = ["{shown}", "{shown}"]
+columns = ["case", "item", "type", "value", "call", "shown"]
+rows = [
+  ["abs",            "float.abs",          "Float",    "-2.5",                  "value.abs()",                "2.5"],
+  ["abs-Float32",    "float.abs",          "Float32",  "-0.1",                  "value.abs()",                "0.1"],
+  ["min",            "float.min",          "Float",    "18.5",                  "value.min(12.25)",           "12.25"],
+  ["max",            "float.max",          "Float",    "9.5",                   "value.max(9.75)",            "9.75"],
+  ["clamp",          "float.clamp",        "Float",    "1.25",                  "value.clamp(0.0, 1.0)",      "1.0"],
+  ["compare",        "float.compare",      "Float",    "2.5",                   "value.compare(2.5)",         "0"],
+  ["is-nan",         "float.is_nan",       "Float",    "0.0 / 0.0",             "value.is_nan()",             "true"],
+  ["is-finite",      "float.is_finite",    "Float",    "infinity",              "value.is_finite()",          "false"],
+  ["is-infinite",    "float.is_infinite",  "Float",    "-infinity",             "value.is_infinite()",        "true"],
+  ["near",           "float.near",         "Float",    "0.1",                   "(value * 3.0).near(0.3)",    "true"],
+  ["fract",          "float.fract",        "Float",    "7.5",                   "value.fract()",              "0.5"],
+  ["bits",           "float.bits",         "Float",    "0.5",                   "value.bits()",               "4602678819172646912"],
+  ["from-bits",      "float.from_bits",    "UInt64",   "4602678819172646912",   "Float.from_bits(value)",     "0.5"],
+]

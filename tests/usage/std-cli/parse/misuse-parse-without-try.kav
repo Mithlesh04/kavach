@@ -1,0 +1,24 @@
+// Item: std.cli.parse
+// Category: misuse
+// About: cli.parse can fail with a CliError, so its result is taken with try or catch.
+// Spec: 14.6, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn main() ! Error {
+//         const args = try cli.parse<Args>()
+//         print(args.limit)
+//     }
+// expect compile error
+
+use std.cli
+
+type Args {
+    limit: Int = 10
+}
+
+fn main() {
+    const args = cli.parse<Args>()       // error: can-fail
+    print(args.limit)
+}

@@ -1,0 +1,16 @@
+// Item: float.is_finite
+// Category: inputs
+// About: is_finite is called on a function's result: one over zero is an infinity, not finite.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: false true
+
+fn ratio(part: Float, whole: Float) -> Float {
+    part / whole
+}
+
+fn main() {
+    print(ratio(1.0, 0.0).is_finite(), ratio(1.0, 8.0).is_finite())
+}

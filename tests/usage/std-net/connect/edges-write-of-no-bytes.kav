@@ -1,0 +1,30 @@
+// Item: std.net.connect
+// Category: edges
+// About: Writing empty Bytes on a connection sends nothing, so the server reads no bytes before the close.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.Connection.write, std.net.Connection.read
+// Needs: net
+// expect output: server read 0 bytes
+
+use std.net
+
+fn count_bytes(listener: Listener) -> Int ! NetError uses Net {
+    const conn = try listener.accept()
+    let total = 0
+    while true {
+        total += ((try conn.read().timeout(5.seconds)) ?? break).len()
+    }
+    total
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn count_bytes(listener)
+    const conn = try net.connect(listener.address())
+    try conn.write(Bytes([]))
+    conn.close()
+    print(`server read {try server.wait()} bytes`)
+}

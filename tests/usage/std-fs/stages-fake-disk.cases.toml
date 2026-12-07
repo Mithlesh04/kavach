@@ -1,0 +1,40 @@
+schema = 1
+item = "{func}"
+category = "stages"
+about = "Under kavach test with Fs = fake, {func} works on a disk in memory that starts empty: the test passes, and nothing reaches the real disk."
+spec = "11.8, 11.5, 11.2, 14.3"
+since = "1.0.0"
+source = "ai"
+stages = "test"
+uses = "test, std.fs.write_text"
+template = '''
+use std.fs
+
+test "{func} on the disk in memory" uses Fs with Fs = fake {
+    try fs.write_text("notes/today.txt", "milk")
+    {act}
+    assert {check}
+}
+'''
+expect_test = "pass"
+columns = ["func", "act", "check"]
+rows = [
+  ["std.fs.read_text",     'const text = try fs.read_text("notes/today.txt")',          'text == "milk"'],
+  ["std.fs.write_text",    'try fs.write_text("notes/today.txt", "tea")',               '(try fs.read_text("notes/today.txt")) == "tea"'],
+  ["std.fs.append_text",   'try fs.append_text("notes/today.txt", " and eggs")',        '(try fs.read_text("notes/today.txt")) == "milk and eggs"'],
+  ["std.fs.read_bytes",    'const data = try fs.read_bytes("notes/today.txt")',         'data.len() == 4'],
+  ["std.fs.map",           'const data = try fs.map("notes/today.txt")',                'data.len() == 4'],
+  ["std.fs.open",          'const reader = try fs.open("notes/today.txt")',             '(try reader.size()) == 4'],
+  ["std.fs.write_bytes",   'try fs.write_bytes("notes/today.txt", "tea".bytes())',      '(try fs.read_text("notes/today.txt")) == "tea"'],
+  ["std.fs.write_durable", 'try fs.write_durable("notes/today.txt", "tea".bytes())',    '(try fs.read_text("notes/today.txt")) == "tea"'],
+  ["std.fs.create_writer", 'const writer = try fs.create_writer("notes/log.txt")',      '(try writer.finish()) == 0'],
+  ["std.fs.exists",        'const other = fs.exists("notes/other.txt")',                'fs.exists("notes/today.txt") and not other'],
+  ["std.fs.list",          'const names = try fs.list("notes")',                        'names == ["today.txt"]'],
+  ["std.fs.info",          'const info = try fs.info("notes/today.txt")',               'info.size == 4'],
+  ["std.fs.remove",        'try fs.remove("notes/today.txt")',                          'not fs.exists("notes/today.txt")'],
+  ["std.fs.create_dir",    'try fs.create_dir("notes/old/2025")',                       'fs.exists("notes/old/2025")'],
+  ["std.fs.rename",        'try fs.rename("notes/today.txt", "notes/done.txt")',        'fs.exists("notes/done.txt") and not fs.exists("notes/today.txt")'],
+  ["std.fs.copy",          'try fs.copy("notes/today.txt", "notes/copy.txt")',          '(try fs.read_text("notes/copy.txt")) == "milk"'],
+  ["std.fs.copy_all",      'try fs.copy_all("notes", "backup/notes")',                  '(try fs.read_text("backup/notes/today.txt")) == "milk"'],
+  ["std.fs.remove_all",    'try fs.remove_all("notes")',                                'not fs.exists("notes")'],
+]

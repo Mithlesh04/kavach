@@ -1,0 +1,12 @@
+// Item: string.index
+// Category: nest
+// About: The Char that an index gives is turned into its code point.
+// Spec: 2.19, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 99
+
+fn main() {
+    print(Int("chai"[0]))
+}

@@ -1,0 +1,30 @@
+schema = 1
+item = "std.fs.remove"
+category = "edges"
+about = "fs.remove deletes {name} and leaves the rest of the folder."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.create_dir, std.fs.write_text, std.fs.list"
+needs = "files"
+template = """
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-remove-edges"
+    try fs.create_dir(dir + "/empty")
+    try fs.write_text(dir + "/keep.txt", "kept")
+    try fs.write_text(dir + "/blank.txt", "")
+    try fs.write_text(dir + "/तस्वीर.png", "x")
+    try fs.remove({path})
+    print(try fs.list(dir))
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["{left}"]
+columns = ["name", "path", "left"]
+rows = [
+  ["an empty folder",   'dir + "/empty"',        '["blank.txt", "keep.txt", "तस्वीर.png"]'],
+  ["an empty file",     'dir + "/blank.txt"',    '["empty", "keep.txt", "तस्वीर.png"]'],
+  ["a Unicode name",    'dir + "/तस्वीर.png"',   '["blank.txt", "empty", "keep.txt"]'],
+]

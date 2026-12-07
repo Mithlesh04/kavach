@@ -1,0 +1,23 @@
+// Item: std.math.perm
+// Category: mix
+// About: perm in a while loop's test, compared with none, finds the first count that no longer fits in Int.
+// Spec: 14.5, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, optional
+// expect output: 16
+
+use std.math
+
+fn first_too_big(n: Int) -> Int {
+    let k = 0
+    while math.perm(n, k) != none {
+        k += 1
+    }
+    k
+}
+
+fn main() {
+    print(first_too_big(25))
+}

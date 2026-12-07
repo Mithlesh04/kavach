@@ -1,0 +1,12 @@
+// Item: string.index_of
+// Category: basic
+// About: index_of gives the character position of the first match.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2
+
+fn main() {
+    print("chai".index_of("a"))
+}

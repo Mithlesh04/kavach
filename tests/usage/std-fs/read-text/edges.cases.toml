@@ -1,0 +1,29 @@
+schema = 1
+item = "std.fs.read_text"
+category = "edges"
+about = "read_text gives back {name} exactly as it was written."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.write_text"
+needs = "files"
+template = """
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-read-text-edges"
+    try fs.create_dir(dir)
+    try fs.write_text(dir + "/edge.txt", {text})
+    print("[" + (try fs.read_text(dir + "/edge.txt")) + "]")
+    try fs.remove_all(dir)
+}
+"""
+expect_output = ["[{shown}]"]
+columns = ["name", "text", "shown"]
+rows = [
+  ["an empty file",          '""',          ""],
+  ["one character",          '"x"',         "x"],
+  ["Devanagari text",        '"नमस्ते"',     "नमस्ते"],
+  ["text with an emoji",     '"chai ☕"',    "chai ☕"],
+  ["spaces at both ends",    '"  tea  "',   "  tea  "],
+]

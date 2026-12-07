@@ -1,0 +1,31 @@
+// Item: kavach-toml.env
+// Category: recipes
+// About: A small server reads its port and hosts from .env and a debug switch from [env.vars], and converts each text it reads.
+// Spec: 10.13, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: env, reveal, try, string.split
+// File: kavach.toml
+//     [package]
+//     name = "shop-api"
+//     version = "0.3.0"
+//
+//     [env]
+//     vars = { DEBUG = true }
+// File: .env
+//     # local settings, never committed
+//     PORT=8080
+//     HOSTS="tea.local,rice.local"
+// expect output: listening on 8080, admin on 8081
+// expect output: debug true
+// expect output: 2 hosts
+
+fn main() ! Error {
+    const port = try Int(reveal(try env("PORT")))
+    const debug = try Bool(reveal(env("DEBUG") catch "false"))
+    const hosts = reveal(try env("HOSTS")).split(",")
+    print(`listening on {port}, admin on {port + 1}`)
+    print(`debug {debug}`)
+    print(`{hosts.len()} hosts`)
+}

@@ -1,0 +1,12 @@
+// Item: bytes.index_of
+// Category: basic
+// About: index_of gives where a part first appears in the bytes.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 3
+
+fn main() {
+    print("key=value".bytes().index_of("=".bytes()))
+}

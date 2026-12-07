@@ -1,0 +1,17 @@
+// Item: block
+// Category: basic
+// About: A block's value is its last expression, so a const can be worked out in steps.
+// Spec: 1.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 12
+
+fn main() {
+    const area = {
+        const width = 4
+        const height = 3
+        width * height
+    }
+    print(area)
+}

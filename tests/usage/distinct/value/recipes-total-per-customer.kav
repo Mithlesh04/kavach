@@ -1,0 +1,32 @@
+// Item: distinct.value
+// Category: recipes
+// About: Orders are totalled per customer in a dict keyed by a distinct id, and each id is shown by its value.
+// Spec: 2.21, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, record
+// expect output: customer 7: 170
+// expect output: customer 9: 80
+
+type CustomerId = distinct Int
+
+type Order {
+    customer: CustomerId
+    rupees: Int
+}
+
+fn main() {
+    const orders = [
+        Order(customer: CustomerId(7), rupees: 120),
+        Order(customer: CustomerId(9), rupees: 80),
+        Order(customer: CustomerId(7), rupees: 50),
+    ]
+    let totals: {CustomerId: Int} = {:}
+    for order in orders {
+        totals[order.customer] = (totals[order.customer] ?? 0) + order.rupees
+    }
+    for (id, total) in totals {
+        print(`customer {id.value}: {total}`)
+    }
+}

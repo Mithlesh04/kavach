@@ -1,0 +1,23 @@
+schema = 1
+item = "distinct"
+category = "ops"
+about = "A distinct {type} compares with == and != as the value it holds."
+spec = "2.21, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Held = distinct {type}
+
+fn main() {
+    print(Held({sample}) == Held({sample}), Held({sample}) != Held({other}), Held({sample}) == Held({other}))
+}
+'''
+expect_output = ["true true false"]
+columns = ["type", "sample", "other"]
+rows = [
+  ["String",  "\"chai\"",     "\"नमस्ते\""],
+  ["Char",    "'k'",          "'é'"],
+  ["Bool",    "true",         "false"],
+  ["Decimal", "19.99",        "0.01"],
+  ["BigInt",  "123456789012345678901234567890", "-1"],
+]

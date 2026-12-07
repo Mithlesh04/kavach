@@ -1,0 +1,15 @@
+// Item: std.math.asinh
+// Category: basic
+// About: asinh undoes sinh: asinh(sinh(2.0)) is near 2.0.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.sinh, float.near
+// expect output: true
+
+use std.math
+
+fn main() {
+    print(math.asinh(math.sinh(2.0)).near(2.0))
+}

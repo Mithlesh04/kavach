@@ -1,0 +1,49 @@
+schema = 1
+item = "limit"
+category = "edges"
+about = "A call that brings {how} exactly to the limit still runs."
+spec = "8.3"
+since = "1.0.0"
+source = "ai"
+uses = "agent, capability, can"
+template = """
+type PayError = Declined | Denied(reason: String)
+
+capability Wallet {{
+    fn pay(amount: Int) -> Int ! PayError
+}}
+
+type TestWallet: Wallet {{
+    fn pay(self, amount: Int) -> Int ! PayError {{
+        amount
+    }}
+}}
+
+agent Cashier {{
+    can Wallet.pay
+
+    limit Wallet.pay {{
+        {rule}
+    }}
+
+    on pay(amount: Int) -> Int ! PayError {{
+        try Wallet.pay(amount)
+    }}
+}}
+
+fn main() ! Error {{
+    const cashier = Cashier.start(Wallet: TestWallet())
+    const one = try cashier.pay({first})
+    const two = try cashier.pay({second})
+    print(`paid {{one}}`)
+    print(`paid {{two}}`)
+}}
+"""
+expect_output = ["paid {first}", "paid {second}"]
+columns = ["name", "how", "rule", "first", "second"]
+rows = [
+  ["per-call", "an amount",     "amount <= 100",                "100", "100"],
+  ["sum",      "a window's sum", "sum(amount) <= 100 per day",  "60",  "40"],
+  ["count",    "a window's count", "count <= 2 per day",        "1",   "2"],
+  ["zero",     "an amount of 0", "amount <= 0",                 "0",   "0"],
+]

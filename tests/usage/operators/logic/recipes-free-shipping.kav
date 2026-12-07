@@ -1,0 +1,20 @@
+// Item: operator.logic
+// Category: recipes
+// About: An order ships free when it is large or the buyer is a member, and it isn't going far away.
+// Spec: 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+// expect output: true
+// expect output: false
+
+fn free_shipping(total: Int, is_member: Bool, remote: Bool) -> Bool {
+    (total >= 500 or is_member) and not remote
+}
+
+fn main() {
+    print(free_shipping(600, false, false))
+    print(free_shipping(200, true, false))
+    print(free_shipping(900, true, true))
+}

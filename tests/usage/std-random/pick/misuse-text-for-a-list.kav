@@ -1,0 +1,16 @@
+// Item: std.random.pick
+// Category: misuse
+// About: random.pick takes a list; a random character of text comes from its chars.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(random.pick("abc".chars()) != none)
+// expect compile error
+
+use std.random
+
+fn main() {
+    print(random.pick("abc") != none)     // error: type-mismatch
+}

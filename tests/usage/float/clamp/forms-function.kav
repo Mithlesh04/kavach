@@ -1,0 +1,16 @@
+// Item: float.clamp
+// Category: forms
+// About: clamp is written as a method or as the function math.clamp, with the same result.
+// Spec: 14.2, 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.clamp
+// expect output: 1.0 1.0
+
+use std.math
+
+fn main() {
+    const volume = 1.25
+    print(volume.clamp(0.0, 1.0), math.clamp(volume, 0.0, 1.0))
+}

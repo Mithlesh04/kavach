@@ -1,0 +1,22 @@
+schema = 1
+item = "list.last"
+category = "edges"
+about = "last of {what} is {shown}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const items: {type} = {code}
+    print(items.last())
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "type", "code", "shown"]
+rows = [
+  ["empty",         "an empty list",                 "[String]",    "[]",                     "none"],
+  ["one",           "a list of one",                 "[Int]",       "[0]",                    "0"],
+  ["unicode-text",  "a list of Unicode text",        "[String]",    "[\"chai\", \"नमस्ते\"]", "नमस्ते"],
+  ["nested",        "a list of lists",               "[[Int]]",     "[[1], [2, 3]]",          "[2, 3]"],
+  ["smallest-int8", "a list of the smallest Int8",   "[Int8]",      "[0, -128]",              "-128"],
+]

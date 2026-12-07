@@ -1,0 +1,19 @@
+// Item: std.math.sign
+// Category: chain
+// About: The sign feeds max, which turns a fall into no change.
+// Spec: 14.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.max
+// expect output: 0.0
+
+use std.math
+
+fn rise_only(change: Float) -> Float {
+    math.sign(change).max(0.0)
+}
+
+fn main() {
+    print(rise_only(-3.0))
+}

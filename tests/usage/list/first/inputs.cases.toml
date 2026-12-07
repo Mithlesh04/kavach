@@ -1,0 +1,23 @@
+schema = 1
+item = "list.first"
+category = "inputs"
+about = "first of {what} is {shown}."
+spec = "2.2, 2.19, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {{
+    const scores = [75, 90, 60]
+    print({expr}.first())
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "expr", "shown"]
+rows = [
+  ["literal",       "a list literal",              "[scores[1], 3]",                 "90"],
+  ["variable",      "a const list",                "scores",                         "75"],
+  ["sorted",        "a sorted copy",               "scores.sort()",                  "60"],
+  ["slice",         "a slice from the end",        "scores[#2:]",                    "90"],
+  ["filter-none",   "a filter that keeps nothing", "scores.filter(s => s > 100)",    "none"],
+  ["range",         "a range",                     "(scores[2]..scores[0])",         "60"],
+]

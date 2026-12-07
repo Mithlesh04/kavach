@@ -1,0 +1,34 @@
+schema = 1
+item = "agent"
+category = "forms"
+about = "An agent whose {how} starts, and its handler runs."
+spec = "8.3, 8.4, 8.5"
+since = "1.0.0"
+source = "ai"
+template = """
+{helper}
+
+agent Pricer {{
+    {decl}
+    can Ai
+
+    on total(a: Int, b: Int) -> Int {{
+        a + b
+    }}
+}}
+
+fn main() ! Error {{
+    const bot = Pricer.start()
+    print(try bot.total(40, 2))
+}}
+"""
+expect_output = ["42"]
+columns = ["name", "how", "helper", "decl"]
+rows = [
+  ["model-written-there", "model is a `Model` written in the agent", "", "model Model(name: \"claude-haiku-5-5\", max_tokens: 1000)"],
+  ["model-from-a-const", "model is a `const` set to a `Model`", "const quick = Model(name: \"claude-haiku-5-5\")", "model quick"],
+  ["model-list", "model is a list of models tried in turn", "const quick = Model(name: \"claude-haiku-5-5\")", "model [quick, Model(name: \"claude-opus-5-5\")]"],
+  ["settings-observe", "settings choose the observe mode", "", "settings AgentSettings(mode: AgentMode.Observe)"],
+  ["settings-no-state", "settings keep no state and no journal", "", "settings AgentSettings(state: false, journal: false)"],
+  ["model-then-settings", "model comes before its settings", "const quick = Model(name: \"claude-haiku-5-5\")", "model quick\n    settings AgentSettings(asks_under_way: UnderWay.Largest)"],
+]

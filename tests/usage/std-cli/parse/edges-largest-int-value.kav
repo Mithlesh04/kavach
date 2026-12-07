@@ -1,0 +1,19 @@
+// Item: std.cli.parse
+// Category: edges
+// About: An Int option takes the largest Int value.
+// Spec: 14.6, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// args: --limit 9223372036854775807
+// expect output: 9223372036854775807
+
+use std.cli
+
+type Args {
+    limit: Int = 10
+}
+
+fn main() ! Error {
+    print((try cli.parse<Args>()).limit)
+}

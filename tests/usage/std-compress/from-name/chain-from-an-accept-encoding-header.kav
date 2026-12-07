@@ -1,0 +1,15 @@
+// Item: std.compress.from_name
+// Category: chain
+// About: The names of an Accept-Encoding header are split and mapped through from_name.
+// Spec: 14.21, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, list.map
+// expect output: [Gzip, none, Brotli]
+
+use std.compress
+
+fn main() {
+    print("gzip, identity, br".split(", ").map(name => compress.from_name(name)))
+}

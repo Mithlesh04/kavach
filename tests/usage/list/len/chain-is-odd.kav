@@ -1,0 +1,14 @@
+// Item: list.len
+// Category: chain
+// About: The count from len feeds is_odd, after a filter in the same chain.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter
+// expect output: true
+
+fn main() {
+    const orders = [120, 40, 300, 75]
+    print(orders.filter(o => o > 50).len().is_odd())
+}

@@ -1,0 +1,19 @@
+// Item: set.to_list
+// Category: recipes
+// About: The tags of all posts, each once, sorted and joined.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.add, list.sort, list.join, for
+// expect output: kavach, news, tips
+
+fn main() {
+    let tags: Set<String> = Set.of()
+    for post in [["news", "kavach"], ["kavach", "tips"]] {
+        for tag in post {
+            tags.add(tag)
+        }
+    }
+    print(tags.to_list().sort().join(", "))
+}

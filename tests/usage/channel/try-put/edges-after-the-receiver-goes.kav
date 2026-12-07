@@ -1,0 +1,18 @@
+// Item: sender.try_put
+// Category: edges
+// About: Once the only receiver is let go of at the end of its function, try_put gives false at once.
+// Spec: 9.4, 6.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: false
+
+fn open_queue() -> Sender<Int> {
+    const (send, _receive) = Channel<Int>(capacity: 4)
+    send
+}
+
+fn main() {
+    const send = open_queue()
+    print(send.try_put(1))
+}

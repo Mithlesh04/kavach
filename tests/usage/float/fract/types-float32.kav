@@ -1,0 +1,13 @@
+// Item: float.fract
+// Category: types
+// About: fract of a Float32 is a Float32.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0.75
+
+fn main() {
+    const hours: Float32 = 2.75
+    print(hours.fract())
+}

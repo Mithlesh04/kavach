@@ -1,0 +1,20 @@
+// Item: std.json.decode_fields
+// Category: chain
+// About: The record decode_fields gives is written back out as JSON text.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.stringify
+// expect output: {"id":3,"name":"cup"}
+
+use std.json
+
+type Row {
+    id: Int
+    name: String
+}
+
+fn main() ! JsonError {
+    print(json.stringify(try json.decode_fields<Row>(["name", "id"], [json.of("cup"), json.of(3)])))
+}

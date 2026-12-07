@@ -1,0 +1,25 @@
+schema = 1
+item = "std.json.items"
+category = "edges"
+about = "json.items reads {name}."
+spec = "2.12, 2.22"
+since = "1.0.0"
+source = "ai"
+known_bug = { "an-empty-array" = "not built (spec 2.12)", "an-item-split-across-pieces" = "not built (spec 2.12)", "a-piece-per-character" = "not built (spec 2.12)", "unicode-split-inside-a-character" = "not built (spec 2.12)", "white-space-around" = "not built (spec 2.12)" }
+template = '''
+use std.json
+
+fn main() ! JsonError {
+    const chunks: [Bytes] = {chunks}
+    print(try json.items<String>(chunks).to_list())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "chunks", "shown"]
+rows = [
+  ['an-empty-array',                    '["[]".bytes()]',                                         '[]'],
+  ['an-item-split-across-pieces',       '[`["te`.bytes(), `a", "cup"]`.bytes()]',                 '["tea", "cup"]'],
+  ['a-piece-per-character',             '["[".bytes(), `"`.bytes(), "a".bytes(), `"`.bytes(), "]".bytes()]', '["a"]'],
+  ['unicode-split-inside-a-character',  '[`["च`.bytes()[0:3], `["च`.bytes()[3:], `"]`.bytes()]',   '["च"]'],
+  ['white-space-around',                '[`\n [ "a" ,`.bytes(), ` "b" ] \n`.bytes()]',            '["a", "b"]'],
+]

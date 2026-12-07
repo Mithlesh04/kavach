@@ -1,0 +1,29 @@
+schema = 1
+item = "bool"
+category = "declare"
+about = "A Bool bound with {bind}, its type {annot}, and its value {value}."
+spec = "1.4, 2.1"
+since = "1.0.0"
+source = "ai"
+strength = "full"
+template = '''
+fn main() {
+    {bind} ready{annot.code} = {value.code}
+    print(ready)
+}
+'''
+expect_output = ["true"]
+
+[axes]
+bind = ["let", "const"]
+annot = [
+  { name = "inferred", code = "" },
+  { name = "written",  code = ": Bool" },
+]
+value = [
+  { name = "written as a literal",          code = "true" },
+  { name = "from a comparison",             code = "2 < 3" },
+  { name = "from a method",                 code = '"".is_empty()' },
+  { name = "read from literal text",        code = 'Bool("true")' },
+  { name = "from not",                      code = "not false" },
+]

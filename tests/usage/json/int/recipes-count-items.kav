@@ -1,0 +1,20 @@
+// Item: json.int
+// Category: recipes
+// About: The quantities of an order's lines, read from JSON, are added into one count.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse, json.list, for, operator.compound-assignment
+// expect output: 5 items
+
+use std.json
+
+fn main() ! JsonError {
+    const order = try json.parse(`\{"lines": [\{"sku": "pen", "qty": 3}, \{"sku": "ink", "qty": 2}]}`)
+    let count = 0
+    for line in order["lines"].list() ?? [] {
+        count += line["qty"].int() ?? 0
+    }
+    print(`{count} items`)
+}

@@ -1,0 +1,35 @@
+// Item: std.http.get_json
+// Category: edges
+// About: A field the answer leaves out takes its default, or none for an optional field.
+// Spec: 14.11, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.json_response, std.json.of, std.net.listen
+// Needs: net
+// expect output: tea 1 none
+
+use std.http
+use std.json
+use std.net
+
+pub type Item {
+    item: String
+}
+
+pub type Line {
+    item: String
+    qty: Int = 1
+    note: String? = none
+}
+
+fn items(r: Request) -> Response {
+    http.json_response(200, json.of(Item(item: "tea")))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, items)
+    const line = try http.get_json<Line>(`http://{listener.address()}/`)
+    print(`{line.item} {line.qty} {line.note}`)
+}

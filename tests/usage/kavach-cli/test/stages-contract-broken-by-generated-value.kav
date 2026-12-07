@@ -1,0 +1,24 @@
+// Item: kavach-cli.test
+// Category: stages
+// About: kavach run prints half(4) as 2, but kavach test finds an odd number that breaks the ensure, and fails.
+// Spec: 11.2, 11.3, 7.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ensure
+// Command: kavach test
+// File: kavach.toml
+//     [package]
+//     name = "lab"
+//     version = "0.1.0"
+// expect test fail
+
+fn half(n: Int) -> Int
+    ensure result * 2 == n
+{
+    n / 2
+}
+
+fn main() {
+    print(half(4))
+}

@@ -1,0 +1,47 @@
+schema = 1
+item = "{func}"
+category = "stages"
+about = "{func} needs {needs}, so a function that lists only {half} is refused by kavach check, before anything runs."
+spec = "8.1, 14.3, 13.6"
+since = "1.0.0"
+source = "ai"
+stages = "check"
+template = '''
+use std.fs
+
+fn tidy(path: String){result} uses {half} {
+    {call}    // error: capability
+}
+
+fn main() {
+}
+'''
+expect_compile_error = true
+columns = ["func", "needs", "half", "result", "call"]
+rows = [
+  ["std.fs.read_text",       "Fs.read",  "Fs.write", " ! FsError", 'const _text = try fs.read_text(path)'],
+  ["std.fs.read_bytes",      "Fs.read",  "Fs.write", " ! FsError", 'const _data = try fs.read_bytes(path)'],
+  ["std.fs.map",             "Fs.read",  "Fs.write", " ! FsError", 'const _data = try fs.map(path)'],
+  ["std.fs.open",            "Fs.read",  "Fs.write", " ! FsError", 'const _reader = try fs.open(path)'],
+  ["std.fs.lines",           "Fs.read",  "Fs.write", " ! FsError", 'for _line in try fs.lines(path) {}'],
+  ["std.fs.chunks",          "Fs.read",  "Fs.write", " ! FsError", 'for _piece in try fs.chunks(path, 4096) {}'],
+  ["std.fs.exists",          "Fs.read",  "Fs.write", "",           'const _there = fs.exists(path)'],
+  ["std.fs.list",            "Fs.read",  "Fs.write", " ! FsError", 'const _names = try fs.list(path)'],
+  ["std.fs.info",            "Fs.read",  "Fs.write", " ! FsError", 'const _info = try fs.info(path)'],
+  ["std.fs.watch",           "Fs.read",  "Fs.write", " ! FsError", 'const _watcher = try fs.watch(path)'],
+  ["std.fs.write_text",      "Fs.write", "Fs.read",  " ! FsError", 'try fs.write_text(path, "done")'],
+  ["std.fs.append_text",     "Fs.write", "Fs.read",  " ! FsError", 'try fs.append_text(path, "done")'],
+  ["std.fs.write_bytes",     "Fs.write", "Fs.read",  " ! FsError", 'try fs.write_bytes(path, "done".bytes())'],
+  ["std.fs.write_durable",   "Fs.write", "Fs.read",  " ! FsError", 'try fs.write_durable(path, "done".bytes())'],
+  ["std.fs.create_writer",   "Fs.write", "Fs.read",  " ! FsError", 'const _writer = try fs.create_writer(path)'],
+  ["std.fs.remove",          "Fs.write", "Fs.read",  " ! FsError", 'try fs.remove(path)'],
+  ["std.fs.create_dir",      "Fs.write", "Fs.read",  " ! FsError", 'try fs.create_dir(path)'],
+  ["std.fs.set_read_only",   "Fs.write", "Fs.read",  " ! FsError", 'try fs.set_read_only(path, true)'],
+  ["std.fs.set_permissions", "Fs.write", "Fs.read",  " ! FsError", 'try fs.set_permissions(path, 0o644)'],
+  ["std.fs.set_owner",       "Fs.write", "Fs.read",  " ! FsError", 'try fs.set_owner(path, owner: 1000)'],
+  ["std.fs.rename",          "Fs.write", "Fs.read",  " ! FsError", 'try fs.rename(path, path + ".old")'],
+  ["std.fs.copy",            "Fs.write", "Fs.read",  " ! FsError", 'try fs.copy(path, path + ".bak")'],
+  ["std.fs.copy_all",        "Fs.write", "Fs.read",  " ! FsError", 'try fs.copy_all(path, path + "-backup")'],
+  ["std.fs.remove_all",      "Fs.write", "Fs.read",  " ! FsError", 'try fs.remove_all(path)'],
+  ["std.fs.symlink",         "Fs.write", "Fs.read",  " ! FsError", 'try fs.symlink(path, path + ".link")'],
+]

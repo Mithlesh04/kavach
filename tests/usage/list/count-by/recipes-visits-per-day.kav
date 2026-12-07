@@ -1,0 +1,18 @@
+// Item: list.count_by
+// Category: recipes
+// About: Visits are counted per day and drawn as a small bar chart.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.to_list, string.repeat, for
+// expect output: mon: ###
+// expect output: tue: ##
+// expect output: wed: #
+
+fn main() {
+    const visits = ["mon", "tue", "mon", "wed", "mon", "tue"]
+    for (day, n) in visits.count_by(v => v).to_list() {
+        print(`{day}: {"#".repeat(n)}`)
+    }
+}

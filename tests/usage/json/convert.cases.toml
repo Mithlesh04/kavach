@@ -1,0 +1,27 @@
+schema = 1
+item = "json"
+category = "convert"
+about = "A Json parsed from {text} is turned into {name} with {code}."
+spec = "2.12"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.parse, std.json.stringify, std.json.decode_value, std.json.of, json.text"
+template = '''
+use std.json
+
+fn main() ! JsonError {
+    const value = try json.parse({text})
+    print({code})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "text", "code", "shown"]
+rows = [
+  ["compact-text",     "\"[1, 2,   3]\"",               "value",                                          "[1,2,3]"],
+  ["text-again",       "`\\{\"id\" : 7}`",             "json.stringify(value)",                          "{\"id\":7}"],
+  ["string-of-it",     "`\\{\"id\" : 7}`",             "String(value)",                                  "{\"id\":7}"],
+  ["a-list-of-int",    "\"[1, 2]\"",                    "try json.decode_value<[Int]>(value)",            "[1, 2]"],
+  ["a-dict",           "`\\{\"a\": 1}`",               "try json.decode_value<{String: Int}>(value)",    "{\"a\": 1}"],
+  ["of-a-value",       "\"[]\"",                        "json.of([value, json.of(2)])",                   "[[],2]"],
+  ["text-value",       "`\"chai\"`",                    "value.text() ?? \"-\"",                          "chai"],
+]

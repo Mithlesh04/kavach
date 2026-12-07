@@ -1,0 +1,15 @@
+// Item: std.random.pick
+// Category: forms
+// About: The list may be passed by name, items:, as any parameter can.
+// Spec: 14.15, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.random
+
+fn main() {
+    const drinks = ["tea", "coffee", "lassi"]
+    print(drinks.contains(random.pick(items: drinks) ?? ""))
+}

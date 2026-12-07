@@ -1,0 +1,16 @@
+// Item: example
+// Category: recipes
+// About: A function that turns a post's title into the last part of its link shows two titles and their slugs, and kavach test checks them.
+// Spec: 7.6, 11.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.words, string.lower, list.map, list.join
+// expect test pass
+
+fn slug(title: String) -> String
+    example slug("Hello World") == "hello-world"
+    example slug("  Chai  Time ") == "chai-time"
+{
+    title.words().map(.lower()).join("-")
+}

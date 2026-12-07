@@ -1,0 +1,19 @@
+schema = 1
+item = "bytes.to_list"
+category = "edges"
+about = "{says}"
+spec = "2.13"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["empty",   "Bytes([]).to_list()",       "[]",         "No bytes give an empty list."],
+  ["edges",   "Bytes([0, 255]).to_list()", "[0, 255]",   "The smallest and largest byte."],
+  ["utf8",    '"é".bytes().to_list()',     "[195, 169]", "The UTF-8 bytes of é."],
+]

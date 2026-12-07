@@ -1,0 +1,20 @@
+// Item: set.is_empty
+// Category: misuse
+// About: is_empty gives a Bool, so comparing it with 0 is a type mismatch.
+// Spec: 14.2, 1.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const tags = Set.of("new")
+//     if tags.is_empty() {
+//         print("no tags")
+//     }
+// expect compile error
+
+fn main() {
+    const tags = Set.of("new")
+    if tags.is_empty() == 0 {     // error: type-mismatch
+        print("no tags")
+    }
+}

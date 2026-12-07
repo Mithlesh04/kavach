@@ -1,0 +1,20 @@
+// Item: break
+// Category: places
+// About: A match arm inside a loop may be a break, which leaves the loop.
+// Spec: 4.6, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, match, string.upper
+// expect output: GO
+// expect output: ON
+
+fn main() {
+    for word in ["go", "on", "stop", "never"] {
+        const shout = match word {
+            "stop" => break
+            _ => word.upper()
+        }
+        print(shout)
+    }
+}

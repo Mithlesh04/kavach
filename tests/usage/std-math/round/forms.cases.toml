@@ -1,0 +1,25 @@
+schema = 1
+item = "std.math.round"
+category = "forms"
+about = "{call} is one way to write round, and gives {shown}."
+spec = "14.5, 3.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.math
+
+fn main() {
+    print({call})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "call", "shown"]
+rows = [
+  ["whole",                  "math.round(3.5)",                         "4.0"],
+  ["places",                 "math.round(1.256, 1)",                    "1.3"],
+  ["places-by-name",         "math.round(1.256, places: 1)",            "1.3"],
+  ["even",                   "math.round(0.5, even: true)",             "0.0"],
+  ["even-false",             "math.round(0.5, even: false)",            "1.0"],
+  ["places-and-even",        "math.round(-0.125, 2, even: true)",       "-0.12"],
+  ["all-by-name",            "math.round(1.5, places: 0, even: true)",  "2.0"],
+]

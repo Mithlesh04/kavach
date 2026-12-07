@@ -1,0 +1,29 @@
+// Item: std.http.serve
+// Category: edges
+// About: A handler that panics gets 500, and the server goes on answering the next request.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.text, std.http.get, std.net.listen
+// Needs: net
+// expect output: 500
+// expect output: 200
+
+use std.http
+use std.net
+
+fn shop(r: Request) -> Response {
+    if r.path == "/broken" {
+        panic("the shelf fell")
+    }
+    http.text(200, "open")
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, shop)
+    const base = `http://{listener.address()}`
+    print((try http.get(`{base}/broken`)).status)
+    print((try http.get(`{base}/shelf`)).status)
+}

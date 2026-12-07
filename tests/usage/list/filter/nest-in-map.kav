@@ -1,0 +1,14 @@
+// Item: list.filter
+// Category: nest
+// About: filter inside a map's lambda keeps the passing scores of each class.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [[72], [], [55, 90]]
+
+fn main() {
+    const classes = [[72, 30], [12], [55, 90]]
+    print(classes.map(c => c.filter(s => s >= 50)))
+}

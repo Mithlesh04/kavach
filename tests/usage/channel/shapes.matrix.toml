@@ -1,0 +1,30 @@
+schema = 1
+item = "channel"
+category = "shapes"
+about = "A channel of {elem.type} carries {fill.name} values in order, ending at close."
+spec = "9.4, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "sender.put, sender.close, for, list.push"
+strength = "pairwise"
+template = """
+fn main() {
+    const (send, receive) = Channel<{elem.type}>(capacity: 2)
+    {fill.puts}
+    let got: [{elem.type}] = []
+    for v in receive {
+        got.push(v)
+    }
+    print(got.len())
+    print(got == {fill.list})
+}
+"""
+expect_output = ["{fill.len}", "true"]
+
+[axes]
+elem = { from = "values", family = ["int", "decimal", "bigint", "bool", "char", "text"] }
+fill = [
+  { name = "no", puts = "send.close()", list = "[]", len = "0" },
+  { name = "one", puts = "send.put({elem.sample})\n    send.close()", list = "[{elem.sample}]", len = "1" },
+  { name = "two", puts = "send.put({elem.sample})\n    send.put({elem.other})\n    send.close()", list = "[{elem.sample}, {elem.other}]", len = "2" },
+]

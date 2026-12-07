@@ -1,0 +1,16 @@
+// Item: std.collections.zip
+// Category: misuse
+// About: zip pairs two lists, so it takes two.
+// Spec: 14.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(collections.zip([1, 2], ["a", "b"]))
+// expect compile error
+
+use std.collections
+
+fn main() {
+    print(collections.zip([1, 2]))     // error: arguments
+}

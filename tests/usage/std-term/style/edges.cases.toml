@@ -1,0 +1,21 @@
+schema = 1
+item = "std.term.style"
+category = "edges"
+about = "term.style gives {edge} back unchanged when output is not a terminal."
+spec = "14.13"
+since = "1.0.0"
+source = "ai"
+template = """
+use std.term
+
+fn main() {
+    print(term.style({text}, fg: {fg}, bg: {bg}) == {text})
+}
+"""
+expect_output = ["true"]
+columns = ["edge", "text", "fg", "bg"]
+rows = [
+  ["empty-text",      '""',        "Color.White", "Color.Red"],
+  ["same-fg-and-bg",  '"hidden"',  "Color.Black", "Color.Black"],
+  ["hindi-text",      '"चेतावनी"', "Color.Yellow", "Color.Blue"],
+]

@@ -1,0 +1,21 @@
+// Item: match
+// Category: misuse
+// About: A Json variant in a pattern is written with Json's name.
+// Spec: 2.12, 2.6, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//         Json.Null => "null",
+// expect compile error
+
+fn kind(j: Json) -> String {
+    match j {
+        Null => "null",                  // error: variant
+        _ => "value",
+    }
+}
+
+fn main() {
+    print(kind(none))
+}

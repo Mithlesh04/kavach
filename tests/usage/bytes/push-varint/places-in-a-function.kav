@@ -1,0 +1,19 @@
+// Item: bytes.push_varint
+// Category: places
+// About: push_varint runs inside a function that builds a message and gives it back.
+// Spec: 2.13, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Bytes(026869)
+
+fn with_length(body: String) -> Bytes {
+    const data = body.bytes()
+    let out = Bytes([])
+    out.push_varint(UInt64(data.len()))
+    out + data
+}
+
+fn main() {
+    print(with_length("hi"))
+}

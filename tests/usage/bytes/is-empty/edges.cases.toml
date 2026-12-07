@@ -1,0 +1,19 @@
+schema = 1
+item = "bytes.is_empty"
+category = "edges"
+about = "{says}"
+spec = "2.13"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "says"]
+rows = [
+  ["zero-byte",  "Bytes([0]).is_empty()",      "false", "A zero byte is still a byte."],
+  ["slice-past", "Bytes([1])[5:].is_empty()",  "true",  "A slice past the end is empty."],
+  ["slice-rest", '"a".bytes()[1:].is_empty()', "true",  "The bytes after the last one are none."],
+]

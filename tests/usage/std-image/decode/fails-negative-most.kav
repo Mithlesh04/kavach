@@ -1,0 +1,22 @@
+// Item: std.image.decode
+// Category: fails
+// About: A negative `most:` is `BadImage`, whatever the bytes hold.
+// Spec: 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.image.png, match
+// expect output: bad image
+
+use std.image
+
+fn main() {
+    const file = image.png(image.new(1, 1, [1, 2, 3, 255]))
+    const img = image.decode(file, most: -1) catch e => match e {
+        ImageError.BadImage(_) => {
+            print("bad image")
+            return
+        }
+    }
+    print(img.width)
+}

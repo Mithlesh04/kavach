@@ -1,0 +1,25 @@
+// Item: on
+// Category: places
+// About: An on cores loop inside a function run as a spawn cores task gives the one-core result.
+// Spec: 4.9, 9.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, list.sum
+// expect output: 9900
+
+fn doubled_total(n: Int) -> Int {
+    let out: [Int] = []
+    for _ in 0..n {
+        out.push(0)
+    }
+    on cores for i in 0..n {
+        out[i] = i * 2
+    }
+    out.sum(x => x)
+}
+
+fn main() ! Error {
+    const job = spawn cores doubled_total(100)
+    print(try job.wait())
+}

@@ -1,0 +1,14 @@
+// Item: union.value
+// Category: nest
+// About: The Int value() gives is used in arithmetic.
+// Spec: 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 405
+
+type Code = Ok = 200 | NotFound = 404
+
+fn main() {
+    print(Code.NotFound.value() + 1)
+}

@@ -1,0 +1,30 @@
+schema = 1
+item = "int.div_floor"
+category = "types"
+about = "div_floor takes and gives a {type}: {left}.div_floor({right}) rounds down to {shown}."
+spec = "14.2, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn floor_of(left: {type}, right: {type}) -> {type} {
+    left.div_floor(right)
+}
+
+fn main() {
+    print(floor_of({left}, {right}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["type", "left", "right", "shown"]
+rows = [
+  ["Int8",            "-100",                  "7",     "-15"],
+  ["Int16",           "-1200",                 "700",   "-2"],
+  ["Int32",           "120000",                "-7",    "-17143"],
+  ["Int",             "-42",                   "5",     "-9"],
+  ["UInt8",           "200",                   "3",     "66"],
+  ["UInt16",          "60000",                 "7",     "8571"],
+  ["UInt32",          "4000000000",            "3",     "1333333333"],
+  ["UInt64",          "18000000000000000000",  "7",     "2571428571428571428"],
+  ["Int<bits: 12>",   "-2000",                 "3",     "-667"],
+  ["UInt<bits: 12>",  "4095",                  "5",     "819"],
+]

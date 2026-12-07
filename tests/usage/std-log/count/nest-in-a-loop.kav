@@ -1,0 +1,18 @@
+// Item: std.log.count
+// Category: nest
+// About: log.count is called inside a loop, once for each order.
+// Spec: 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4 orders
+
+use std.log
+
+fn main() {
+    const orders = [7, 8, 9, 10]
+    for order in orders {
+        log.count("orders_placed", 1, attributes: {"kind": if order % 2 == 0 { "even" } else { "odd" }})
+    }
+    print(`{orders.len()} orders`)
+}

@@ -1,0 +1,27 @@
+// Item: kavach-toml.limits.include
+// Category: basic
+// About: An include list with no .kav pattern counts only the files it names, so a long src/main.kav runs.
+// Spec: 12.1, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [limits]
+//     file_lines = 3
+//     include = ["notes/*.txt"]
+// File: notes/todo.txt
+//     restock tea
+//     call the baker
+// expect output: 200
+
+fn total(prices: [Int]) -> Int {
+    prices.sum(p => p)
+}
+
+fn main() {
+    print(total([120, 80]))
+}
