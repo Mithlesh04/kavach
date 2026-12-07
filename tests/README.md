@@ -5,6 +5,7 @@ Language-level tests. Unit tests for compiler code live next to that code instea
 | Folder | Contents |
 |---|---|
 | [conformance/](conformance/README.md) | Small `.kav` programs that check one spec rule each. Subfolders mirror spec chapters: `01-basics/`, `02-types/`, … |
+| [usage/](usage/README.md) | Every way to use every item: keywords, operators, types, methods, stdlib functions. Cases, tables and matrices, written from the spec now and run before 1.0 ([decision 0189](../docs/decisions/0189-usage-test-corpus.md)) |
 | `integration/` | Larger programs that exercise many features together (CLI, packages, agents) |
 
 ## Conformance tests

@@ -30,7 +30,8 @@
 | 24 | [architecture/optimizer-review.md](architecture/optimizer-review.md) | What native code still does that it could prove unneeded: inlining, reference counts, checks, vectorization, size and CPU targets, ranked |
 | 25 | [architecture/memcheck.md](architecture/memcheck.md) | The native runtime run under AddressSanitizer, Valgrind, ThreadSanitizer and Miri: how to run them, what they found and fixed, and what is left |
 | 26 | [architecture/gpu-buffers-options.md](architecture/gpu-buffers-options.md) | Options for a maintainer for the game engine's GPU asks: buffers, atomics, compute kernels and kept vertex data, with a recommendation each |
-| 27 | [decisions/](decisions/README.md) | Why big decisions were made |
+| 27 | [architecture/usage-tests.md](architecture/usage-tests.md) | How the usage tests are read, expanded, run, indexed and exported as a dataset (planned) |
+| 28 | [decisions/](decisions/README.md) | Why big decisions were made |
 
 ## Folders
 

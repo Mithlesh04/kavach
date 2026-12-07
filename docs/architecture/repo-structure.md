@@ -76,7 +76,7 @@ kavach/
 ├── editors/                VS Code (syntax highlighting now) and future editors
 ├── website/                the official docs site, kavachlang.com (decision 0033)
 ├── examples/               example programs, numbered in learning order
-├── tests/                  conformance + integration tests
+├── tests/                  conformance, usage and integration tests
 ├── benchmarks/             performance comparisons
 └── scripts/                helper scripts for developing Kavach
 ```

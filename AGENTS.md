@@ -103,6 +103,7 @@ The goal is that **every behaviour is checked, with as few hand-written test fil
 - **Compiler and runtime (Rust):** unit tests next to the code. Prefer property tests (`proptest`) and table-driven tests over many near-identical test functions.
 - **Kavach code** (stdlib, examples, tools): prefer contracts (`require`, `ensure`, `invariant`) and `example` clauses over `test` blocks. Write a `test` block only for multi-step stories the generated tests cannot cover.
 - Never mark a task done with failing or skipped tests. If you could not run tests, say so plainly.
+- A usage test marked `Known-bug:` ([tests/usage/format.md](tests/usage/format.md)) fails on purpose until its bug is fixed, and doesn't count as a failing test while it does.
 
 ## 6. Keeping the repo maintained
 
@@ -161,7 +162,7 @@ Every session follows this checklist:
 
 **New requests go to the to-do list first.** When the user asks for something, add it to [docs/vision/todo.md](docs/vision/todo.md) in its place in the order. Work on it at once only if it is needed right now; otherwise it waits its turn, and work continues in the list's order. Remove an item when it is done.
 
-When working on Kavach code (`.kav` files), save tokens (spec 13): use `kavach outline <file>` to see a file's declarations, and `kavach query callers|uses|fails|type|find <name> <file>` to find things, before reading whole files. Build the CLI once with `cargo build -p kavach-cli`; it is `target/debug/kavach`.
+When working on Kavach code (`.kav` files), save tokens (spec 13): use `kavach outline <file>` to see a file's declarations, and `kavach query callers|uses|fails|type|find <name> <file>` to find things, before reading whole files. Build the CLI once with `cargo build -p kavach-cli`; it is `target/debug/kavach`. For usage tests, use `kavach usage gaps|failing|show|find|affected` ([docs/architecture/usage-tests.md](docs/architecture/usage-tests.md)) instead of reading folders, and never edit their generated headers or indexes by hand.
 
 Also:
 

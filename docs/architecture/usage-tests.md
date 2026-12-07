@@ -1,0 +1,160 @@
+# Usage tests: how the tool works
+
+**Status: planned. None of this is built yet.** The cases in [tests/usage/](../../tests/usage/README.md) are written now and run as a whole before the 1.0 release ([decision 0189](../decisions/0189-usage-test-corpus.md)). Until the tool exists, no runner reads them.
+
+This page is for whoever builds the tool, `kavach usage`. How to write a case is in [tests/usage/format.md](../../tests/usage/format.md).
+
+## What it is for
+
+The usage tests check every way of using every item of the language and the standard library: keywords, operators, types, methods, functions. They serve two readers:
+
+1. **The release.** Before a version ships, every case runs on both engines, and every case must pass.
+2. **AI models.** Each case is a small, correct, checked program with a one-line description. The export is a public dataset that teaches models to write Kavach.
+
+## The steps
+
+```
+ read           expand              run                 check              report
+.kav     ─┐
+.cases   ─┼─►  one program  ─►  interpreter  ─►  expect lines,  ─►  indexes, gaps,
+.matrix  ─┘    per case         native code       checks, both        failures by cause,
+               (+ layout         × run axes        engines agree       dataset export
+                 variants)
+```
+
+## Reading and expanding
+
+- **A `.kav` file** is one case. Its header is read as in [format.md](../../tests/usage/format.md#a-hand-written-case-kav).
+- **A table** gives one case per row: the template with the row's values put in. `rows_from = "values"` reads the rows from `tests/usage/values.toml`.
+- **A matrix** gives the combinations its `strength` asks for. The covering array is built by a fixed, seeded algorithm (in-parameter-order), so the same file always gives the same combinations on every machine. Bad values are placed one per combination, each with good values for every other axis.
+- **Layout variants** are made from every positive case, not stored. The tool rewrites the code mechanically and checks that each variant prints the same as the original:
+
+  | Variant | Change |
+  |---|---|
+  | `spaces` | Every space between tokens doubled, and a space added where one may go |
+  | `lines` | Each argument list, list literal and dict literal broken over lines, with trailing commas |
+  | `comments` | A comment after every line and a comment line before every statement |
+  | `tight` | Spaces removed wherever the grammar allows |
+
+  Once the spec settles whether source files may use CRLF line ends and tabs (an open question), `crlf` and `tabs` variants join them.
+
+  A variant's ID is the case's ID and the variant: `int/abs/basic-positive-number~lines`. A case marked `layout` is not rewritten again.
+
+- **Checks while reading.** The repo check runs these without building Kavach: every required header is there; `Category:` matches the file name; a `misuse` case has `Fix:`; the first column of a table is unique; two cases with the same code after `kavach fmt` are refused, across `tests/usage/` and `tests/conformance/`.
+
+## Running
+
+- **Every stage** runs every case ([format.md](../../tests/usage/format.md#stages-every-case-at-every-stage)): `kavach check`, the interpreter (`kavach run`), native code (`kavach build`, debug and `--release`), and `kavach test` where the case has tests or contracts. They must agree: the same errors at `check` as at `run`, the same output from both engines.
+- **Run axes** run a matrix's combinations again under each value: `cores` sets `KAVACH_CORES`, `repeat` runs the same program again.
+- **Each run is isolated** with its own time limit and memory limit. A case with `Needs:` runs only in a throwaway container with fakes, never against the host.
+- **Results are cached** by the hash of the compiler's binary and the hash of the case's expanded program. When neither changed, the case isn't run again.
+- **Order.** An item's `basic` cases run first. When one fails, the item's other cases are reported as blocked, not run.
+- **Known bugs.** A case with `Known-bug:` must fail. When it passes, the run fails and says to remove the line, so the marker can't go stale.
+
+## Reports
+
+### Failures, grouped by cause
+
+```
+$ kavach usage failing
+318 cases, 3 causes
+[1] 312  panic "index out of range"  native only
+         first: list/shapes#bind=const,elem=Int8,fill=many
+[2]   5  output: int/convert#UInt64-Float32  spec 2.1
+         want 1.8446744e19
+         got  1.8446745e19
+[3]   1  known-bug passes: string/split/edges-empty-text, remove Known-bug: #123
+```
+
+A cause is the kind of difference (output, panic, compile error, hang) with its message, and the engine. Every case with the same cause is one group, shown with its first case and the first line that differs. Nothing else is printed.
+
+### Indexes
+
+`kavach usage index` writes the README tables at three levels, and the views:
+
+| File | Holds |
+|---|---|
+| `tests/usage/README.md` | One row per group: items, cases, positive, negative, failure, coverage, known bugs |
+| `<group>/README.md` | One row per dimension table and per item: cases by kind, what is missing |
+| `<group>/<item>/README.md` | One row per case: category, kind, `About` |
+| `tests/usage/views/by-spec.md` | Spec section to cases |
+| `tests/usage/views/by-version.md` | Per version: cases added and changed |
+| `tests/usage/views/gaps.md` | Items missing a required category, an item with no negative case, limits the spec doesn't give |
+| `tests/usage/views/known-bugs.md` | Each known-bug case with its link |
+
+A table or matrix is one row in an index, with its counts, never one row per case, so no index passes 500 lines. The repo check fails when an index is out of date. The hand-written paragraph at the top of an item's README is kept; the tables below it are replaced.
+
+Run results are not written into the indexes: they would change thousands of lines on every run. `kavach usage report` writes them to `target/usage/`. At each release, a short summary is committed: `tests/usage/releases/<version>.md`, with the pass counts by engine and system, and the failures.
+
+## The item catalog and coverage
+
+- **The catalog** is the list of every item, made from the compiler: the checker's built-in methods and stdlib signatures, the keywords and the operators of the grammar. Each item has an ID, a kind, a signature, a spec section, the version it came in, and whether it is stable or experimental (spec [12.8](../spec/12-maintainability.md#128-stable-and-experimental-features), [decision 0190](../decisions/0190-stable-and-experimental-features.md)).
+- **Required coverage** depends on the kind:
+
+  | Kind | Required |
+  |---|---|
+  | method, function | `basic`, `inputs`, `nest`, `chain`, `edges`, `misuse`, `stages` |
+  | keyword, statement | `basic`, `forms`, `places`, `mix`, `misuse`, `stages` |
+  | operator | `basic`, `types`, `nest`, `edges`, `misuse`, `stages` |
+  | type family | the dimensions `limits`, `literals`, `declare`, `convert`, `ops`; collections also `shapes` |
+
+  An experimental item needs only `basic`.
+- **`needs-spec`.** A limit or a result the spec doesn't give (the largest number of parameters, a type's range as constants) is listed in `gaps.md` as `needs-spec`, with the chapter's open question. It is never guessed.
+- **Code coverage.** Once a release run has passed, the compiler is run over the corpus with coverage on. Compiler code no case reaches becomes the next list of cases to write.
+
+## Versions
+
+- **`Since:`** is stamped when a case is added: the version in the workspace's `Cargo.toml`. Cases written before 1.0 are stamped `1.0.0`. The check refuses a new case without it and a changed `Since:`.
+- **`Changed:`** is added when a case's code or result changes. The check compares each case with the last release tag: a changed result without a `Changed:` line for the version being made is refused.
+- **After 1.0, a changed result is a breaking change.** In a minor or patch version the check refuses it. Only a new major version may change what an existing case prints. The list of changed cases goes into the release notes: it is exactly the user code the release breaks.
+- **Old versions** are kept on release branches, `release/1.x`, not in folders. Each branch has its own `tests/usage/` and runs it. A fix lands on `main` and is copied to each supported branch with its cases.
+- **What works from which version.** A case's `works_from` is the highest `Since` of its item and every item in `Uses:`, from the catalog.
+
+## The dataset export
+
+`kavach usage export` writes one JSON line per case, including every table row, matrix combination and layout variant:
+
+| Field | Holds |
+|---|---|
+| `schema` | The format version |
+| `id` | The case's ID |
+| `item`, `category`, `uses` | What it covers |
+| `about` | The plain sentence: the prompt |
+| `code` | The whole program |
+| `valid` | `false` for `misuse` cases: wrong code, never to be learned as right |
+| `fix` | The corrected code of a `misuse` case, with the error's code: a mistake, its error and its fix |
+| `expect`, `actual` | The expected result, and what each engine gave |
+| `kind` | positive, negative, failure or warning |
+| `since`, `changed`, `works_from`, `deprecated` | Version facts |
+| `source` | human, ai or ai-reviewed |
+| `derived` | `true` for layout variants: not the standard style |
+| `split` | `train` or `eval`: about one case in ten is `eval`, chosen by a hash of the ID, so a case stays in the same split in every version |
+| `kavach` | The version and commit that ran it |
+
+- `--after 1.2.0` writes only the cases new or changed since that version, and the IDs of those removed. The next version's dataset doesn't repeat the last one.
+- The export is published with each release (decision 0189). Its license is the code's: Apache-2.0 OR MIT.
+- A dataset card in [tests/usage/README.md](../../tests/usage/README.md) says what the fields mean and how cases are checked.
+
+## Commands for people and AI
+
+Every question has a command, so nobody has to read folders to find an answer (spec 13). Output is one line per fact, with no decoration; `--json` gives JSON.
+
+| Command | Answers |
+|---|---|
+| `kavach usage gaps [group/item]` | What is missing: categories, dimensions, negative cases, `needs-spec` |
+| `kavach usage failing` | Failures grouped by cause (above) |
+| `kavach usage run <id or folder> [--failed]` | Runs those cases only; `--failed` runs only the last failures |
+| `kavach usage show <id>` | One case, one table row or one combination, expanded |
+| `kavach usage find --type T \| --item I \| --uses U` | Every case that touches it, as IDs |
+| `kavach usage affected <spec section \| item>` | The cases a change there affects |
+| `kavach usage new <group/item> <category>` | A new case file with its headers filled in |
+| `kavach usage check [--fix]` | The format checks; `--fix` stamps `Since:` and fills missing headers |
+| `kavach usage index` | Writes the indexes and views |
+| `kavach usage rewrite <rule>` | Applies one rewrite to every case, for a language change that touches many |
+| `kavach usage export [--after V]` | The dataset |
+
+## Scale
+
+- About 2,000 items in 14 categories, with tables and matrices, is tens of thousands of cases. Most are made from a few hundred files, not stored one per file.
+- A commit runs only the cases of the items it touches. The whole corpus runs once per round, with the other suites, and before every release.
+- If `git status` or the repo check slows down on Windows with many files, people who don't work on the corpus can leave `tests/usage/` out with a sparse checkout.

@@ -1,0 +1,188 @@
+# The values every usage table and matrix takes its sample values from.
+# One row per type: written once here, used by `rows_from = "values"` and
+# `from = "values"` (tests/usage/format.md). Spec 2.1 gives each limit.
+#
+# Fields:
+#   type    the type as written in code
+#   family  int, float, decimal, bigint, bool, char, text, bytes
+#   sample  a value of the type, as code
+#   other   a second value, different from sample, as code
+#   shown   how print shows `sample` (spec 1.11)
+#   min     the smallest value, as code and as print shows it ("" if none)
+#   max     the largest value, as code and as print shows it ("" if none)
+#
+# `Int.max` and the like are compile errors today (spec 2, Open questions),
+# so limits are written as literals.
+
+schema = 1
+
+[[value]]
+type = "Int8"
+family = "int"
+sample = "12"
+other = "-7"
+shown = "12"
+min = "-128"
+max = "127"
+
+[[value]]
+type = "Int16"
+family = "int"
+sample = "1200"
+other = "-700"
+shown = "1200"
+min = "-32768"
+max = "32767"
+
+[[value]]
+type = "Int32"
+family = "int"
+sample = "120000"
+other = "-70000"
+shown = "120000"
+min = "-2147483648"
+max = "2147483647"
+
+[[value]]
+type = "Int"
+family = "int"
+sample = "42"
+other = "-5"
+shown = "42"
+min = "-9223372036854775808"
+max = "9223372036854775807"
+
+[[value]]
+type = "UInt8"
+family = "int"
+sample = "200"
+other = "3"
+shown = "200"
+min = "0"
+max = "255"
+
+[[value]]
+type = "UInt16"
+family = "int"
+sample = "60000"
+other = "3"
+shown = "60000"
+min = "0"
+max = "65535"
+
+[[value]]
+type = "UInt32"
+family = "int"
+sample = "4000000000"
+other = "3"
+shown = "4000000000"
+min = "0"
+max = "4294967295"
+
+[[value]]
+type = "UInt64"
+family = "int"
+sample = "18000000000000000000"
+other = "3"
+shown = "18000000000000000000"
+min = "0"
+max = "18446744073709551615"
+
+[[value]]
+type = "Int<bits: 12>"
+family = "int"
+sample = "-2000"
+other = "5"
+shown = "-2000"
+min = "-2048"
+max = "2047"
+
+[[value]]
+type = "UInt<bits: 12>"
+family = "int"
+sample = "4095"
+other = "5"
+shown = "4095"
+min = "0"
+max = "4095"
+
+[[value]]
+type = "Int<range: 1..=6>"
+family = "int"
+sample = "4"
+other = "1"
+shown = "4"
+min = "1"
+max = "6"
+
+[[value]]
+type = "Float"
+family = "float"
+sample = "2.5"
+other = "-0.75"
+shown = "2.5"
+min = ""
+max = ""
+
+[[value]]
+type = "Float32"
+family = "float"
+sample = "2.5"
+other = "-0.75"
+shown = "2.5"
+min = ""
+max = ""
+
+[[value]]
+type = "Decimal"
+family = "decimal"
+sample = "19.99"
+other = "0.01"
+shown = "19.99"
+min = ""
+max = ""
+
+[[value]]
+type = "BigInt"
+family = "bigint"
+sample = "123456789012345678901234567890"
+other = "-1"
+shown = "123456789012345678901234567890"
+min = ""
+max = ""
+
+[[value]]
+type = "Bool"
+family = "bool"
+sample = "true"
+other = "false"
+shown = "true"
+min = ""
+max = ""
+
+[[value]]
+type = "Char"
+family = "char"
+sample = "'k'"
+other = "'é'"
+shown = "k"
+min = ""
+max = ""
+
+[[value]]
+type = "String"
+family = "text"
+sample = "\"chai\""
+other = "\"नमस्ते\""
+shown = "chai"
+min = ""
+max = ""
+
+[[value]]
+type = "Bytes"
+family = "bytes"
+sample = "Bytes([104, 105])"
+other = "Bytes([])"
+shown = "Bytes(6869)"
+min = ""
+max = ""
