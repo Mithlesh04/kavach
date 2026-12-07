@@ -1,0 +1,17 @@
+// Rule: A function of `extern c library` keeps its C name, which need not be snake_case, as one of `extern c "name"` does.
+// Spec: 10.7
+// expect output: declared
+
+extern c library Jolt {
+    fn JPH_Init() -> Bool
+    fn JPH_CreateFactory()
+}
+
+fn start() ! LibraryError {
+    const lib = unsafe { try Jolt.open("joltc") }
+    unsafe { lib.JPH_CreateFactory() }
+}
+
+fn main() {
+    print("declared")
+}

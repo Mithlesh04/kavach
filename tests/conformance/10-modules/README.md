@@ -38,6 +38,7 @@ Conformance tests for spec chapter [10. Modules and packages](../../../docs/spec
 | 10.7 | [c-dots-take-numbers-pointers-and-text/](c-dots-take-numbers-pointers-and-text/src/main.kav) | After a C function's `...`, an argument is a number, a `Ptr` or a `String`. | compile error |
 | 10.7 | [only-c-functions-take-dots/](only-c-functions-take-dots/src/main.kav) | Only a C function ends its parameters in `...`; a Kavach function takes a list. | compile error |
 | 10.7 | [loaded-library-calls-need-unsafe/](loaded-library-calls-need-unsafe/src/main.kav) | A library loaded while running is opened and called inside `unsafe`. | compile error |
+| 10.7 | [a-loaded-librarys-functions-keep-their-c-names/](a-loaded-librarys-functions-keep-their-c-names/src/main.kav) | A function of `extern c library` keeps its C name, which need not be snake_case. | output |
 | 10.7 | [loaded-library-callbacks-are-named-functions/](loaded-library-callbacks-are-named-functions/src/main.kav) | A callback given to a function of a library loaded while running is the name of a Kavach function that can't fail. | compile error |
 | 10.7 | [c-records-hold-c-types/](c-records-hold-c-types/src/main.kav) | A `Ptr` going to C points to a number, a `Bool`, a `Ptr`, or a record of only those (and of records and C unions of them). | compile error |
 | 10.7 | [c-callbacks-are-named-functions/](c-callbacks-are-named-functions/src/main.kav) | A C callback is the name of a Kavach function that can't fail; a lambda or closure is a compile error. | compile error |

@@ -170,7 +170,11 @@ impl Resolver {
     fn methods(&mut self, methods: &[Item]) {
         for m in methods {
             if let ItemKind::Fn(f) = &m.kind {
-                self.check_snake(&f.name, "functions");
+                // A function of `extern c library` keeps its C name, as one
+                // of `extern c "name"` does (spec 10.7).
+                if f.c_loaded.is_none() {
+                    self.check_snake(&f.name, "functions");
+                }
                 // A definition of its own, in no scope (a method is reached
                 // through its value), so the checker can follow what it
                 // uses (spec 8.1).
