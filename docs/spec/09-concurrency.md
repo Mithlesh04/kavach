@@ -175,7 +175,7 @@ match receive.take() {
 
 `for v in receive` takes values until `take()` gives `Closed`. Waiting in `put` and `take` is waiting in the sense of 9.7: other tasks run meanwhile, and tasks waiting on one channel go on in the order they started waiting. If every task waits and none can go on (a receiver whose sender never closes, say), the program panics: `every task is waiting for another one (a deadlock)`.
 
-`capacity` must be at least 1. Copies of an end share the channel, like `Shared` (6.2).
+`capacity` must be at least 1: a smaller one is a panic, even written as a number (`capacity: -1`). Copies of an end share the channel, like `Shared` (6.2).
 
 A receiver is gone once nothing holds it: every copy of the `Receiver` was let go, as when the task that held it ended. A task that sends to many, such as a chat room's, sees at once that a member left, since `try_put` gives `false`:
 
@@ -281,7 +281,7 @@ fn main() {
 // watching stopped
 ```
 
-Cancelling is not an error: `catch` and `match` don't see it, so a task can't refuse to stop. `.wait()` on a cancelled task (a `Task` handed out of the function that spawned it) fails with the error `the task was cancelled`.
+Cancelling is not an error: `catch` and `match` don't see it, so a task can't refuse to stop. `.wait()` on a cancelled task (one given `cancel()`, or a `Task` handed out of the function that spawned it) fails with the error `the task was cancelled`.
 
 A wait can be given a time limit, a `Duration` (14.4), with `.timeout(d)` on `task.wait()`, `receive.take()`, `send.put(v)` and the network waits of [14.10](14-standard-library/10-net.md#1410-stdnet). It waits at most `d`; then it stops waiting and fails with an error, `timed out after 5000 ms` (a network wait fails with `NetError.TimedOut`). A `.wait()` that timed out leaves the task running (it is still cancelled when its function returns); a `put` that timed out puts nothing.
 

@@ -116,6 +116,20 @@ kavach check --format json
 | `unused`, `style`, `too-long` | A name never used (a warning), a name in the wrong style (an error, 1.5), a file or function over its limit (12.1: a file is an error, a function a warning, by default) |
 | `embedded-file` | A file or folder named by `embed`, `embed_text` or `embed_dir`, or its path, that is wrong: missing or unreadable, a file where a folder goes or the other way round, outside the package, not written as text with `/` from the package's root, or not UTF-8 (10.16) |
 | `check` | Any other |
+| `settings`, `deprecated`, `never-runs` | A mistake in `kavach.toml` (10.11), a call of a deprecated function (12.6, a warning), and code that never runs (4.7, a warning) |
+
+Some mistakes could fit two codes. Each gets the one this table names:
+
+| Mistake | Code |
+|---|---|
+| `fail` in a function with no `!` | `can-fail` |
+| An `inout` function (3.9) used as a value | `wrong-place` |
+| An argument of the wrong type | `type-mismatch` |
+| An operator the type doesn't have (`"a" - 1`), and `2.0 * m` on a matrix | `operators` |
+| A `capacity` written as a number, where the type's limit should say it (`List.capacity(5)`, 2.2), and a limit past its type's largest | `literal` |
+| A slice step of 0 written as a number (`xs[::0]`) | `always-fails` |
+
+*Not built yet:* the codes `settings`, `deprecated` and `never-runs` (today `check`), and `can-fail` and `wrong-place` in the first two rows (today `type-mismatch` and `arguments`). Where the compiler gives another code for a row today, the row is the rule.
 - When the compiler knows the fix (a typo, a missing `-> Int`, `const` that should be `let`, a missing `try`), the message includes it as an edit: the text to replace, what goes there, and whether it is `safe`. `kavach fix` applies every safe fix at once; a typo's closest name may not be the one meant, so that fix isn't safe.
 - The same messages are shown to people in the friendly form (with the caret under the problem).
 - A file with syntax errors gets only those. The later checks would report on code the parser couldn't read: a string left open turns the lines after it into text, so a name or a function length found there would mislead whoever fixes the first error, person or AI.

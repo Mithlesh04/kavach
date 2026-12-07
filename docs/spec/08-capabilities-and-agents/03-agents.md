@@ -162,6 +162,15 @@ When the condition is true, the handler **pauses** and an approval request is ma
   approve Payments.refund when amount > 5_000 by "finance" within 2.days
   ```
 
+- **Several roles.** A method may have more than one `approve` line. Each whose condition is true asks its role, in the order written, and the call goes on only when every one of them approves:
+
+  ```kavach
+  approve Payments.refund when amount > 5_000 by "finance"
+  approve Payments.refund when amount > 50_000 by "director"
+  ```
+
+  *Not built yet:* today only the first line whose condition is true asks.
+- **Nobody to ask.** A request that no one can answer is refused at once with `Denied`: the program runs in no terminal, and the agent has no folder (8.5) where `kavach approve` or `agents.answer` could answer it.
 - **The wait survives restarts.** In a durable handler (8.5), the request is journaled: its number, the call and its arguments, the role and the deadline (a moment in UTC). After a crash or a restart, the event runs again up to the request and waits for what is left; an answer given while the program was down is there at once. Without a journal, the request waits only while the program runs.
 - **The sender just waits.** `try bot.request(order)` waits for the handler, approval included, as for any slow call; other tasks run meanwhile (9.7). After a restart the sender is gone: `start` runs each unfinished event until it waits for a person, then returns, and the event goes on inside the agent, its result or error written to the audit log (8.6). It goes on like a task spawned where `start` was called: when that function returns, it is cancelled and stays unfinished in the journal (9.2). Sending the same event again (the same handler, with equal arguments) while it waits joins it, so no second request is made.
 - **Request numbers.** Each request has a number that stays the same across restarts: the agent, the event's number and the call's place in it, `RefundBot-17-2`, as `agents.call_key()` (14.16).
