@@ -22,7 +22,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0014](0014-development-interpreter.md) | A development interpreter before the native backend | Accepted |
 | [0015](0015-token-efficient-ai-tooling.md) | Token efficiency for AI is a design goal | Accepted |
 | [0016](0016-native-runtime-and-executables.md) | A native runtime library, linked into executables | Accepted |
-| [0017](0017-native-platform-and-speed-targets.md) | A native platform, and speed targets we can prove | Accepted |
+| [0017](0017-native-platform-and-speed-targets.md) | A native platform, and speed targets we can prove | Accepted (amended by [0191](0191-ui-frameworks-as-packages.md)) |
 | [0018](0018-llvm-backend-through-llvm-tools.md) | The LLVM backend writes LLVM IR text and uses rustup's LLVM tools | Accepted |
 | [0019](0019-json-values.md) | A built-in `Json` union for dynamic values | Accepted |
 | [0020](0020-tasks-take-turns.md) | Tasks take turns, in a defined order, before they use all cores | Accepted |
