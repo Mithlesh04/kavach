@@ -81,7 +81,7 @@ const order: Json = {
 - A `Float` keeps its point: `2.0` is written `2.0`, not `2`, so it reads back as a `Float`.
 - Lists, sets and tuples are arrays. Records are objects, with the fields in declared order; an anonymous record's, in the order its type writes them (2.14). Dicts are objects, with their keys as text (below).
 - An optional is its value, or `null` for `none`. A union variant without fields is its name as text; one with fields is `{"Variant": {fields}}`. A variant that carries a value (2.6) is that value instead: its text, or its number (below).
-- `Bytes` is base64 text, and `std.time`'s `Date`, `Time` and `DateTime` are ISO 8601 text (both below). `Json` is itself.
+- `Bytes` is base64 text, and `std.time`'s `Date`, `Time` and `DateTime` are ISO 8601 text (both below). `std.net`'s `IpAddress` and `Cidr` are their text, such as `"10.0.0.0/8"` ([14.10](../14-standard-library/10-net.md#ip-addresses-and-networks)). `Json` is itself.
 - `Shared(x)` is `x`. A `Weak` is its value while it lives, and `null` once it was freed.
 - A `secret` field (2.11) is written `"<secret>"`, as `print` shows it (1.11), so a secret never reaches JSON.
 - Values with no JSON meaning, such as functions, ranges (2.2), `Task`, `Channel`, files and sockets, are written as their printed form, `"<function>"`. This goes one way: `json.decode` of a type that holds one is a compile error.

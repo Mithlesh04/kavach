@@ -2,31 +2,69 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `std.time`'s `Date`, `Time` and `DateTime` in JSON (spec 2.12): ISO
-//! 8601 text, as their `iso()` methods write it, the same in the
-//! interpreter, native code and a type's schema. A `DateTime` in JSON is
-//! in UTC: it is written with `Z`, and read with `Z`, an offset (turned
-//! to UTC) or none.
+//! The records JSON holds as text (spec 2.12): `std.time`'s `Date`,
+//! `Time` and `DateTime` as ISO 8601, as their `iso()` methods write it,
+//! and `std.net`'s `IpAddress` and `Cidr` as their text (14.10,
+//! `addresses.rs`), the same in the interpreter, native code and a
+//! type's schema. A `DateTime` in JSON is in UTC: it is written with `Z`,
+//! and read with `Z`, an offset (turned to UTC) or none.
 
-/// Which of the three a record is.
+use super::addresses;
+
+/// Which of them a record is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Date,
     Time,
     DateTime,
+    Ip,
+    Cidr,
 }
 
 impl Kind {
+    /// Its fields in order, each a number or a record of another kind.
+    /// The kind's numbers are theirs, in order.
+    pub fn fields(self) -> &'static [(&'static str, Option<Kind>)] {
+        match self {
+            Kind::Date => &[("year", None), ("month", None), ("day", None)],
+            Kind::Time => &[
+                ("hour", None),
+                ("minute", None),
+                ("second", None),
+                ("ms", None),
+            ],
+            Kind::DateTime => &[("date", Some(Kind::Date)), ("time", Some(Kind::Time))],
+            Kind::Ip => &[
+                ("version", None),
+                ("w0", None),
+                ("w1", None),
+                ("w2", None),
+                ("w3", None),
+            ],
+            Kind::Cidr => &[("address", Some(Kind::Ip)), ("prefix", None)],
+        }
+    }
+
+    /// How many numbers it has.
+    pub fn width(self) -> usize {
+        (self.fields().iter())
+            .map(|(_, k)| k.map_or(1, Kind::width))
+            .sum()
+    }
+
     /// The kind of a record named `name` with `fields`, in order: the
-    /// fields of `std.time`'s type of that name.
+    /// fields of `std.time`'s or `std.net`'s type of that name.
     pub fn of<'s>(name: &str, fields: impl IntoIterator<Item = &'s str>) -> Option<Kind> {
-        let (kind, want): (Kind, &[&str]) = match name {
-            "Date" => (Kind::Date, &["year", "month", "day"]),
-            "Time" => (Kind::Time, &["hour", "minute", "second", "ms"]),
-            "DateTime" => (Kind::DateTime, &["date", "time"]),
+        let kind = match name {
+            "Date" => Kind::Date,
+            "Time" => Kind::Time,
+            "DateTime" => Kind::DateTime,
+            "IpAddress" => Kind::Ip,
+            "Cidr" => Kind::Cidr,
             _ => return None,
         };
-        fields.into_iter().eq(want.iter().copied()).then_some(kind)
+        let want = kind.fields().iter().map(|(n, _)| *n);
+        fields.into_iter().eq(want).then_some(kind)
     }
 
     /// What decoding wants (a `JsonProblem`'s `expected`).
@@ -35,17 +73,22 @@ impl Kind {
             Kind::Date => "a date such as `2024-01-02`",
             Kind::Time => "a time of day such as `03:04:05`",
             Kind::DateTime => "a date and time such as `2024-01-02T03:04:05Z`",
+            Kind::Ip => "an IP address such as `192.0.2.7` or `2001:db8::7`",
+            Kind::Cidr => "a network such as `10.0.0.0/8` or `2001:db8::/32`",
         }
     }
 
     /// Its schema's part after `"type": "string"`: a `format` where JSON
     /// Schema has one that fits, a pattern for a time of day (whose
-    /// `format` would need an offset).
+    /// `format` would need an offset) and for addresses (JSON Schema has
+    /// a format for IPv4 and one for IPv6, not one for both).
     pub fn schema(self) -> (&'static str, &'static str) {
         match self {
             Kind::Date => ("format", "date"),
             Kind::Time => ("pattern", r"^[0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]{1,9})?)?$"),
             Kind::DateTime => ("format", "date-time"),
+            Kind::Ip => ("pattern", r"^[0-9A-Fa-f:.]+$"),
+            Kind::Cidr => ("pattern", r"^[0-9A-Fa-f:.]+(/[0-9]{1,3})?$"),
         }
     }
 }
@@ -72,6 +115,11 @@ fn time_text(out: &mut String, n: &[i64]) {
 /// The text for `n`, the kind's numbers in order: year, month and day,
 /// then hour, minute, second and milliseconds.
 pub fn write(kind: Kind, n: &[i64]) -> String {
+    match kind {
+        Kind::Ip => return addresses::write_ip(n),
+        Kind::Cidr => return addresses::write_cidr(n),
+        _ => {}
+    }
     let mut out = String::new();
     if kind != Kind::Time {
         padded(&mut out, n[0], 4);
@@ -81,7 +129,7 @@ pub fn write(kind: Kind, n: &[i64]) -> String {
         padded(&mut out, n[2], 2);
     }
     match kind {
-        Kind::Date => {}
+        Kind::Date | Kind::Ip | Kind::Cidr => {}
         Kind::Time => time_text(&mut out, n),
         Kind::DateTime => {
             out.push('T');
@@ -209,6 +257,8 @@ fn civil_from_days(days: i64) -> [i64; 3] {
 pub fn read(kind: Kind, text: &str) -> Option<Vec<i64>> {
     match kind {
         Kind::Date => date(text).map(|d| d.to_vec()),
+        Kind::Ip => addresses::read_ip(text),
+        Kind::Cidr => addresses::read_cidr(text),
         Kind::Time => time(text).map(|t| t.to_vec()),
         Kind::DateTime => {
             let (day, clock) = text.split_once('T')?;
@@ -292,5 +342,8 @@ mod tests {
         assert_eq!(Kind::of("Date", ["year", "month", "day"]), Some(Kind::Date));
         assert_eq!(Kind::of("Date", ["year", "month"]), None);
         assert_eq!(Kind::of("Point", ["x", "y"]), None);
+        let cidr = Kind::of("Cidr", ["address", "prefix"]);
+        assert_eq!(cidr.map(Kind::width), Some(6));
+        assert_eq!(Kind::DateTime.width(), 7);
     }
 }

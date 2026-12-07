@@ -62,7 +62,8 @@ pub(crate) fn is_table(name: &str, fields: &[FieldShape]) -> bool {
 }
 
 /// `std.time`'s `Date`, `Time` or `DateTime`, which JSON holds as ISO 8601
-/// text (spec 2.12): which, when `ty` is one.
+/// text (spec 2.12), or `std.net`'s `IpAddress` or `Cidr`, which it holds
+/// as their text (14.10): which, when `ty` is one.
 pub(crate) fn date_kind(ty: Type) -> Option<Kind> {
     match shape(ty) {
         Shape::Record { name, fields, .. } => {
@@ -91,18 +92,23 @@ pub(crate) fn date_text(ty: Type, items: &[u64]) -> Option<String> {
     Some(dates::write(kind, &n))
 }
 
-/// A `Date`, `Time` or `DateTime` of type `ty` holding numbers `n`.
+/// A `Date`, `Time`, `DateTime`, `IpAddress` or `Cidr` of type `ty`
+/// holding numbers `n`.
 pub(crate) fn date_value(ty: Type, kind: Kind, n: &[i64]) -> u64 {
     let Shape::Record { fields, .. } = shape(ty) else {
         return 0;
     };
-    let built: Vec<u64> = match (kind, &fields[..]) {
-        (Kind::DateTime, [d, t]) => vec![
-            date_value(d.ty, Kind::Date, &n[..3]),
-            date_value(t.ty, Kind::Time, &n[3..]),
-        ],
-        _ => n.iter().map(|v| *v as u64).collect(),
-    };
+    let mut at = 0;
+    let mut built = Vec::with_capacity(fields.len());
+    for ((_, part), f) in kind.fields().iter().zip(fields) {
+        let width = part.map_or(1, Kind::width);
+        let numbers = n.get(at..at + width).unwrap_or(&[]);
+        built.push(match part {
+            Some(k) => date_value(f.ty, *k, numbers),
+            None => numbers.first().copied().unwrap_or(0) as u64,
+        });
+        at += width;
+    }
     crate::rt_json_decode::fixed(ty, 0, &built)
 }
 

@@ -1,0 +1,43 @@
+// Rule: in JSON, `IpAddress` and `Cidr` are their text, as `display` writes them; decoding reads text as `net.parse_ip` and `net.parse_cidr` do, and other text is a problem that names what was expected.
+// Spec: 14.10, 2.12
+// expect output: {"allow":["10.0.0.0/8","2001:db8::/32"],"seen":"2001:db8::1"}
+// expect output: 192.0.2.7 true
+// expect output: from: a network such as `10.0.0.0/8` or `2001:db8::/32`
+// expect output: seen: an IP address such as `192.0.2.7` or `2001:db8::7`
+
+use std.json
+use std.net
+
+type Rule {
+    allow: [Cidr]
+    seen: IpAddress
+}
+
+type One {
+    from: Cidr
+    seen: IpAddress
+}
+
+fn problems(text: String) {
+    const _one = json.decode<One>(text) catch e => {
+        match e {
+            JsonError.Invalid(problems: ps) => {
+                for p in ps {
+                    print(`{p.path}: {p.expected}`)
+                }
+            }
+            _ => print("another error")
+        }
+        return
+    }
+    print("decoded")
+}
+
+fn main() ! Error {
+    const rule = Rule(allow: [try net.parse_cidr("10.0.0.0/8"), try net.parse_cidr("2001:DB8::/32")], seen: try net.parse_ip("2001:db8:0::1"))
+    print(json.stringify(rule))
+    const back = try json.decode<One>(`\{"from": "192.0.2.7/24", "seen": "192.0.2.7"}`)
+    print(`{back.seen} {back.from.contains(back.seen)}`)
+    problems(`\{"from": "10.0.0.0/99", "seen": "::"}`)
+    problems(`\{"from": "::/0", "seen": "010.1.1.1"}`)
+}

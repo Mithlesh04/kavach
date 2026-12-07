@@ -3,7 +3,8 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! `std.time`'s `Date`, `Time` and `DateTime` read by `json.decode` from
-//! their ISO 8601 text (spec 2.12), as native code reads them.
+//! their ISO 8601 text (spec 2.12), and `std.net`'s `IpAddress` and
+//! `Cidr` from theirs (14.10), as native code reads them.
 
 use crate::interp::Interp;
 use crate::value::{Field, Flow, Value};
@@ -34,31 +35,28 @@ impl<'a> Interp<'a> {
 
     /// Record `def` of `kind` holding numbers `n` in order.
     fn date_value(&self, kind: Kind, def: usize, n: &[i64]) -> Value<'a> {
-        let int = |v: i64| Value::Int(i128::from(v), Prim::Int);
-        let names: &[&str] = match kind {
-            Kind::Date => &["year", "month", "day"],
-            Kind::Time => &["hour", "minute", "second", "ms"],
-            Kind::DateTime => &["date", "time"],
-        };
-        let part = |name: &str, kind: Kind, n: &[i64]| match self.field_ty(def, name) {
-            Some(Ty::Adt(d, _)) => self.date_value(kind, d, n),
-            _ => Value::Unit,
-        };
-        let values: Vec<Value<'a>> = match kind {
-            Kind::DateTime => vec![
-                part("date", Kind::Date, &n[..3]),
-                part("time", Kind::Time, &n[3..]),
-            ],
-            _ => n.iter().map(|v| int(*v)).collect(),
-        };
+        let mut at = 0;
+        let mut values = Vec::new();
+        for (name, part) in kind.fields() {
+            let width = part.map_or(1, Kind::width);
+            let numbers = n.get(at..at + width).unwrap_or(&[]);
+            values.push(match (part, self.field_ty(def, name)) {
+                (Some(k), Some(Ty::Adt(d, _))) => self.date_value(*k, d, numbers),
+                (None, _) => {
+                    Value::Int(i128::from(numbers.first().copied().unwrap_or(0)), Prim::Int)
+                }
+                _ => Value::Unit,
+            });
+            at += width;
+        }
+        let names = kind.fields().iter().map(|(name, _)| *name);
         Value::Record {
             def,
             name: Rc::from(self.c.resolution.defs[def].name.as_str()),
             fields: names
-                .iter()
                 .zip(values)
                 .map(|(name, value)| Field {
-                    name: Rc::from(*name),
+                    name: Rc::from(name),
                     value,
                     secret: false,
                 })

@@ -1,0 +1,57 @@
+// Rule: `net.parse_ip` reads IPv4 and IPv6 addresses and `net.parse_cidr` networks; they print in the short form (RFC 5952 for IPv6), `contains` compares a network's first `prefix` bits, IPv4 and IPv6 never match each other, and other text fails with `NetError.Failed` naming it.
+// Spec: 14.10
+// expect output: 192.0.2.7
+// expect output: 2001:db8::1
+// expect output: ::ffff:192.0.2.7
+// expect output: 192.0.2.7/24 10.1.2.3/32 ::/0
+// expect output: true false true
+// expect output: false false
+// expect output: true false
+// expect output: 010.0.0.1: not an IP address
+// expect output: fe80::1%eth0: not an IP address
+// expect output: 10.0.0.0/33: not a network such as `10.0.0.0/8`
+// expect output: 10.0.0.0/: not a network such as `10.0.0.0/8`
+// expect output: equal: true
+
+use std.net
+
+fn reason(e: NetError) -> String {
+    match e {
+        NetError.Failed(address: a, reason: r) => `{a}: {r}`
+        _ => "another error"
+    }
+}
+
+fn bad_ip(text: String) {
+    const _ip = net.parse_ip(text) catch e => {
+        print(reason(e))
+        return
+    }
+    print(`{text}: parsed`)
+}
+
+fn bad_cidr(text: String) {
+    const _network = net.parse_cidr(text) catch e => {
+        print(reason(e))
+        return
+    }
+    print(`{text}: parsed`)
+}
+
+fn main() ! Error {
+    print(try net.parse_ip("192.0.2.7"))
+    print(try net.parse_ip("2001:0DB8:0000::0001"))
+    print(try net.parse_ip("::FFFF:192.0.2.7"))
+    print(`{try net.parse_cidr("192.0.2.7/24")} {try net.parse_cidr("10.1.2.3")} {try net.parse_cidr("::/0")}`)
+    const ten = try net.parse_cidr("10.0.0.0/8")
+    const odd = try net.parse_cidr("192.0.2.7/31")
+    print(`{ten.contains(try net.parse_ip("10.255.0.1"))} {ten.contains(try net.parse_ip("11.0.0.1"))} {odd.contains(try net.parse_ip("192.0.2.6"))}`)
+    print(`{ten.contains(try net.parse_ip("::ffff:10.0.0.1"))} {(try net.parse_cidr("::/0")).contains(try net.parse_ip("10.0.0.1"))}`)
+    const docs = try net.parse_cidr("2001:db8::/32")
+    print(`{docs.contains(try net.parse_ip("2001:db8:ffff::1"))} {docs.contains(try net.parse_ip("2001:db9::1"))}`)
+    bad_ip("010.0.0.1")
+    bad_ip("fe80::1%eth0")
+    bad_cidr("10.0.0.0/33")
+    bad_cidr("10.0.0.0/")
+    print(`equal: {(try net.parse_ip("2001:db8::1")) == (try net.parse_ip("2001:DB8:0:0::1"))}`)
+}

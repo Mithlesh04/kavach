@@ -295,6 +295,7 @@ pub fn key_tree(key: &str, kind: KeyKind) -> Tree {
     }
 }
 
+mod addresses;
 pub mod dates;
 mod parse;
 pub use parse::parse_with;

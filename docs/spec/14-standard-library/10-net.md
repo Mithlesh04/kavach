@@ -152,3 +152,30 @@ It is opt-in. Without it, a program checks certificates the same way on every ma
 - **Read once.** The store is read the first time a connection asks for it, then kept for the rest of the program. A read that failed is tried again by the next connection.
 - **A store that can't be used.** When the store can't be read, or holds no certificate TLS can use, the call fails with `Failed(address, reason)`, and `reason` starts with `roots:`; nothing is sent. Certificates in the store that can't be read are skipped.
 - **The whole text.** `"system"` is the whole value of `roots`: the system's store and PEM certificates are not combined.
+
+## IP addresses and networks
+
+`IpAddress` holds an IPv4 or IPv6 address, and `Cidr` a network: an address, and how many of its first bits name the network (its prefix). They are what PostgreSQL's `inet` and `cidr` hold, and what a server checks a client's address against an allow-list with.
+
+| Function or method | Gives |
+|---|---|
+| `net.parse_ip(text) -> IpAddress ! NetError` | The address `text` writes: IPv4 as four numbers (`192.0.2.7`), IPv6 as RFC 4291 writes it (`2001:db8::7`, `::ffff:192.0.2.7`) |
+| `net.parse_cidr(text) -> Cidr ! NetError` | The network `text` writes: an address, `/`, and the prefix's length in bits (`10.0.0.0/8`, `2001:db8::/32`). An address alone is a network of that one address (`/32` or `/128`) |
+| `network.contains(ip) -> Bool` | Whether the address `ip` is in `network`: its first `prefix` bits are the network's |
+| `ip.display()`, `network.display()` | Its text, as `print` and templates write it |
+
+- Text that is no address, or a prefix longer than its address (`/33` for IPv4), fails with `Failed(address: text, reason)`. Leading zeros in IPv4 (`010.0.0.1`), which some systems read as octal, and zones (`fe80::1%eth0`) are refused.
+- Written back, IPv4 is four numbers, and IPv6 is RFC 5952's short form: lowercase, without leading zeros, with the longest run of zero groups as `::`. `2001:DB8:0:0::1` is written `2001:db8::1`.
+- A network keeps its address as written, as PostgreSQL's `inet` does: `192.0.2.7/24` is that address, in the network `192.0.2.0/24`. `contains` compares only the first `prefix` bits.
+- IPv4 and IPv6 are different families: an IPv4 network contains no IPv6 address, not even one that carries an IPv4 address (`::ffff:10.0.0.1`), as in Go (for a maintainer's review).
+- `IpAddress` has the fields `version` (4 or 6) and `w0` to `w3`, the address's 128 bits, 32 at a time, the first in `w0` (IPv4 is in `w3`, the others 0). `Cidr` has the fields `address` and `prefix`. Two are equal when their fields are.
+- In JSON (2.12) both are text, as `display` writes them (`"192.0.2.7"`, `"10.0.0.0/8"`), and decoding reads text as `parse_ip` and `parse_cidr` do; other text is a `Mismatch`.
+
+```kavach
+const allowed = [try net.parse_cidr("10.0.0.0/8"), try net.parse_cidr("2001:db8::/32")]
+const client = try net.parse_ip("10.1.2.3")
+print(allowed.any(n => n.contains(client)))       // true
+print(try net.parse_ip("2001:0DB8:0000::0001"))     // 2001:db8::1
+```
+
+`std.net`'s own addresses, such as `conn.peer()` and `listener.address()`, stay text with a port (`203.0.113.7:51234`).

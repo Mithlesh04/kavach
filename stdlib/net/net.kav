@@ -3,10 +3,12 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 // std.net (spec 14.10): the `NetError` union network operations fail with,
-// the `Datagram` record and `net.set_keepalive`, written in Kavach. Listening, connecting,
-// reading, writing and datagrams need the operating system, so the
-// runtime provides them.
+// the `Datagram` record, `net.set_keepalive`, and the `IpAddress` and
+// `Cidr` types, written in Kavach. Listening, connecting, reading,
+// writing and datagrams need the operating system, so the runtime
+// provides them.
 
+use std.json
 use std.net
 
 /// Why a network operation failed.
@@ -75,4 +77,88 @@ fn whole_seconds(d: Duration) -> Int
         return 0
     }
     (d.ms + 999) / 1000
+}
+
+/// An IPv4 or IPv6 address (spec 14.10). JSON holds it as its text, and
+/// the runtime reads and writes that text (`runtime/core/src/json/
+/// addresses.rs`), so `parse_ip` and `display` go through JSON.
+pub type IpAddress: Display {
+    /// 4 or 6
+    pub version: Int
+    /// the address's 128 bits, 32 at a time, the first in `w0`; IPv4 is
+    /// in `w3`, the others 0
+    pub w0: Int
+    pub w1: Int
+    pub w2: Int
+    pub w3: Int
+
+    /// `192.0.2.7`, or IPv6 in RFC 5952's short form: `2001:db8::1`.
+    pub fn display(self) -> String
+        example IpAddress(version: 4, w0: 0, w1: 0, w2: 0, w3: 3221225991).display() == "192.0.2.7"
+        example IpAddress(version: 6, w0: 536939960, w1: 0, w2: 0, w3: 1).display() == "2001:db8::1"
+    {
+        json.of(self).text() ?? ""
+    }
+}
+
+/// A network: an address, and how many of its first bits name the
+/// network (spec 14.10). JSON holds it as its text, `10.0.0.0/8`.
+pub type Cidr: Display {
+    /// the address as written: `192.0.2.7` in `192.0.2.7/24`
+    pub address: IpAddress
+    /// the prefix's length in bits
+    pub prefix: Int
+
+    /// Whether `ip` is in the network: its first `prefix` bits are the
+    /// network's. An IPv4 network holds no IPv6 address.
+    pub fn contains(self, ip: IpAddress) -> Bool
+        example Cidr(address: IpAddress(version: 4, w0: 0, w1: 0, w2: 0, w3: 167772160), prefix: 8).contains(IpAddress(version: 4, w0: 0, w1: 0, w2: 0, w3: 167838211))
+        example not Cidr(address: IpAddress(version: 4, w0: 0, w1: 0, w2: 0, w3: 167772160), prefix: 8).contains(IpAddress(version: 4, w0: 0, w1: 0, w2: 0, w3: 184549377))
+        example not Cidr(address: IpAddress(version: 4, w0: 0, w1: 0, w2: 0, w3: 0), prefix: 0).contains(IpAddress(version: 6, w0: 0, w1: 0, w2: 0, w3: 0))
+    {
+        const net = self.address
+        if ip.version != net.version {
+            return false
+        }
+        // Bits of the prefix left for each 32-bit word, IPv4's in the last.
+        let left = self.prefix + (if net.version == 4 { 96 } else { 0 })
+        const words = [(ip.w0, net.w0), (ip.w1, net.w1), (ip.w2, net.w2), (ip.w3, net.w3)]
+        for (mine, theirs) in words {
+            const bits = if left >= 32 { 32 } else if left <= 0 { 0 } else { left }
+            const mask = 4294967295 - ((1 << (32 - bits)) - 1)
+            if mine & mask != theirs & mask {
+                return false
+            }
+            left -= 32
+        }
+        true
+    }
+
+    /// `10.0.0.0/8`: the address as written, `/`, the prefix.
+    pub fn display(self) -> String {
+        json.of(self).text() ?? ""
+    }
+}
+
+/// The address `text` writes: IPv4 as four numbers (`192.0.2.7`), IPv6
+/// as RFC 4291 writes it (`2001:db8::7`), without a zone (spec 14.10).
+pub fn parse_ip(text: String) -> IpAddress ! NetError
+    example parse_ip("10.1.2.3") == IpAddress(version: 4, w0: 0, w1: 0, w2: 0, w3: 167838211)
+    example parse_ip("010.1.2.3") fails NetError.Failed(address: "010.1.2.3", reason: "not an IP address")
+{
+    json.decode_value<IpAddress>(Json.Text(value: text)) catch _ => {
+        fail NetError.Failed(address: text, reason: "not an IP address")
+    }
+}
+
+/// The network `text` writes: an address, `/`, and the prefix's length
+/// in bits (`10.0.0.0/8`); an address alone is a network of that one
+/// address (spec 14.10).
+pub fn parse_cidr(text: String) -> Cidr ! NetError
+    example parse_cidr("10.0.0.0/8").prefix == 8
+    example parse_cidr("10.0.0.0/33") fails NetError.Failed(address: "10.0.0.0/33", reason: "not a network such as `10.0.0.0/8`")
+{
+    json.decode_value<Cidr>(Json.Text(value: text)) catch _ => {
+        fail NetError.Failed(address: text, reason: "not a network such as `10.0.0.0/8`")
+    }
 }
