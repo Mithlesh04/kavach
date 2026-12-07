@@ -117,8 +117,18 @@ export const httpCallDoc: LessonDoc = {
         <li><C>host</C>, <C>content-length</C> and <C>connection</C> are the client&apos;s own, so ones you give are left out.</li>
         <li>It uses HTTP/2 when the server offers it with TLS, and HTTP/1.1 otherwise.</li>
         <li>On a <Link href="/docs/networks/http/sessions/">session</Link>, <C>s.request(method, path, …)</C> does the same on its connection.</li>
+        <li>
+          An <C>https://</C> server&apos;s certificate is checked as <Link href="/docs/networks/sockets/tls/">net.connect_tls</Link>{" "}
+          checks it. <C>roots:</C> adds a private authority&apos;s PEM certificates, or <C>&quot;system&quot;</C> uses
+          the machine&apos;s store. <C>http.get3(url, roots:)</C> takes it too, over HTTP/3.
+        </li>
       </ul>
-      <SrcRef file="tests/conformance/14-standard-library/http-requests-take-any-method-and-headers.kav" label="tested" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="tests/conformance/14-standard-library/http-requests-take-any-method-and-headers.kav" label="tested" />
+        <SrcRef file="stdlib/http/http.kav" line={193} symbol="pub fn request" label="http.request's roots" />
+        <SrcRef file="stdlib/http/http.kav" line={334} symbol="pub fn get3" label="http.get3's roots" />
+        <SrcRef file="tools/cli/tests/http_client.rs" line={183} symbol="http2_and_http3_trust_roots_and_large_answers_come_quickly" label="roots, tested" />
+      </div>
       <H2>Limits on the answer</H2>
       <P>
         A server can be broken or hostile too. One that sends headers or a body without end would make a client read
@@ -145,6 +155,7 @@ export const httpCallDoc: LessonDoc = {
           <C>http.websocket_connect</C> holds the server&apos;s answer to the default <C>max_header_bytes</C>, and each
           message it receives to the default <C>max_body_bytes</C>.
         </li>
+        <li>A body, and a WebSocket&apos;s messages, are read in time in proportion to their size, however many pieces they come in: what has come is never copied again for each new piece.</li>
       </ul>
       <H2>How long a body is</H2>
       <P>
@@ -162,6 +173,8 @@ export const httpCallDoc: LessonDoc = {
         <SrcRef file={HTTP_SPEC} label="spec 14.11 · a client's limits, lengths" />
         <SrcRef file="tests/conformance/14-standard-library/http-responses-past-the-fetch-limits-fail.kav" label="limits, tested" />
         <SrcRef file="tests/conformance/14-standard-library/http2-answers-past-the-fetch-limits-stop.kav" label="HTTP/2 limits, tested" />
+        <SrcRef file={HTTP_SPEC} line={288} symbol="in time in proportion to their size" label="spec 14.11 · read in time to size" />
+        <SrcRef file="tools/cli/tests/http_client.rs" line={183} symbol="large_answers_come_quickly" label="large answers, tested" />
         <SrcRef file="tests/conformance/14-standard-library/http-a-response-without-a-length-runs-until-close.kav" label="no length, tested" />
         <SrcRef file="tests/conformance/14-standard-library/http-an-unreadable-content-length-is-bad-message.kav" label="bad length, tested" />
       </div>

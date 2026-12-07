@@ -1,0 +1,1 @@
+error: `label` calls the hook `use_id`, so it is a hook, and a method that implements an interface can't be one: a call through the interface can't give it an id (spec 3.11)

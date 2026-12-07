@@ -41,8 +41,9 @@ export const memoryErrorDoc: LessonDoc = {
       <H2>Which calls</H2>
       <Table header={calls.header} rows={calls.rows} wrapFirst />
       <Note>
-        The 1 GB cap on tensors is open: the spec asks a maintainer whether to keep it, raise it, or let the system
-        decide alone. Model weights over 1 GB need one of the last two.
+        Tensors have no 1 GB cap: their limit is the machine&apos;s physical memory, as{" "}
+        <C>system.memory().total</C> gives it, so model weights over 1 GB fit. Under <C>kavach test</C> the limit is
+        1 GB, so a generated shape never takes the machine&apos;s memory.
       </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="compiler/checker/src/methods.rs" line={81} symbol="MemoryError" label="a range's to_list()" />
@@ -52,6 +53,10 @@ export const memoryErrorDoc: LessonDoc = {
         <SrcRef file={`${TESTS}/repeat-past-1-gb-can-be-caught.kav`} label="repeat, tested" />
         <SrcRef file="tests/conformance/14-standard-library/crypto-random-bytes-too-many-fails-with-a-memory-error.kav" label="random_bytes, tested" />
         <SrcRef file="tests/conformance/14-standard-library/tensor-too-big-fails-with-a-memory-error.kav" label="tensors, tested" />
+        <SrcRef file="runtime/process/src/machine.rs" line={87} symbol="pub fn past_memory" label="a tensor's limit: the machine's memory" />
+        <SrcRef file="stdlib/system/system.kav" line={71} symbol="pub fn memory" label="system.memory, in std.system" />
+        <SrcRef file="tests/conformance/14-standard-library/tensor-past-the-machines-memory-fails-with-a-memory-error.kav" label="past the machine's memory, tested" />
+        <SrcRef file="tests/conformance/11-testing/a-tensor-past-1-gb-fails-under-test.kav" label="1 GB under kavach test, tested" />
         <SrcRef file={`${TESTS}/a-memory-error-names-the-chain-that-needs-no-list.kav`} label="names the chain, tested" />
       </div>
       <H2>Passing it on</H2>

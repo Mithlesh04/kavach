@@ -37,7 +37,7 @@ export const testsReachingCDoc: LessonDoc = {
       </ul>
       <H2>The fakes native code has</H2>
       <P>
-        Native code has four of the <Link href="/docs/errors/testing/fakes/">fakes</Link> so far. Each gives the same
+        Native code has five of the <Link href="/docs/errors/testing/fakes/">fakes</Link> so far. Each gives the same
         values as the interpreter&apos;s, from one shared implementation:
       </P>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
@@ -51,6 +51,12 @@ export const testsReachingCDoc: LessonDoc = {
           reaches the real disk.
         </li>
         <li>
+          <C>Net</C>, for a <C>test</C> block given <C>with Net = fake</C>: the interpreter&apos;s fake network. A{" "}
+          <C>connect</C> or <C>connect_tls</C> fails with the same <C>NetError</C>, or reaches the same fake server,
+          which answers once; <C>listen</C>, <C>bind</C> and <C>connect_quic</C> fail. Nothing goes on the network,
+          so <C>&quot;the rates are fetched&quot;</C> runs.
+        </li>
+        <li>
           <C>Clock</C>, for a <C>test</C> block given <C>with Clock = fake</C>, and for every <C>example</C>. It starts
           at 2026-01-01 00:00 UTC, and a sleep moves it on at once.
         </li>
@@ -60,16 +66,16 @@ export const testsReachingCDoc: LessonDoc = {
         </li>
       </ul>
       <P>
-        A test that would reach the real <C>Env</C>, <C>Fs</C> or clock, like <C>&quot;the real mode&quot;</C>,
-        isn&apos;t run. Its reason says to give it <C>with Env = fake</C>, <C>with Fs = fake</C> or{" "}
-        <C>with Clock = fake</C>.
+        A test that would reach the real <C>Env</C>, <C>Fs</C>, <C>Net</C> or clock, like{" "}
+        <C>&quot;the real mode&quot;</C>, isn&apos;t run. Its reason says to give it <C>with Env = fake</C>,{" "}
+        <C>with Fs = fake</C>, <C>with Net = fake</C> or <C>with Clock = fake</C>.
       </P>
       <H2>What native tests can&apos;t do yet</H2>
       <P>
         A native test&apos;s output is captured, but nothing else real may be reached. So a test that reaches C and
-        uses any other capability but <C>Console</C> is not run, like <C>&quot;the rates are fetched&quot;</C> above:
-        native code has no <C>Net</C> fake yet. So is any other capability given with <C>with</C>, and a test that
-        calls <C>time.freeze</C>.
+        uses any other capability but <C>Console</C> is not run, as one that opens a window: native code has no{" "}
+        <C>Window</C> fake yet. So is any other capability given with <C>with</C>, and a test that calls{" "}
+        <C>time.freeze</C>.
       </P>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A test not run is listed with the reason, and it doesn&apos;t fail <C>kavach test</C>.</li>
@@ -85,12 +91,15 @@ export const testsReachingCDoc: LessonDoc = {
         <SrcRef file="tools/cli/src/native_tests.rs" line={195} symbol="fn no_fake" />
         <SrcRef file="runtime/core/src/fake_fs.rs" line={38} symbol="pub struct Disk" label="the Fs fake, shared" />
         <SrcRef file="runtime/core/src/fake_clock.rs" line={16} symbol="pub struct Clock" label="the Clock fake, shared" />
+        <SrcRef file="runtime/core/src/fake_net.rs" line={44} symbol="pub fn open" label="the Net fake, shared" />
+        <SrcRef file="runtime/native/src/rt_fake_net.rs" line={32} symbol="fn open" label="the Net fake in native code" />
         <SrcRef file="tools/cli/tests/c_tests.rs" line={94} symbol="tests_that_reach_c_run_in_native_code" label="tested" />
         <SrcRef file="tools/cli/tests/c_tests.rs" line={156} symbol="without_a_linker_tests_that_reach_c_are_not_run" label="no linker, tested" />
         <SrcRef file="tools/cli/tests/c_tests.rs" line={199} symbol="native_tests_get_the_env_fake" label="the Env fake, tested" />
         <SrcRef file="tools/cli/tests/c_tests.rs" line={394} symbol="native_tests_get_the_fs_fake" label="the Fs fake, tested" />
         <SrcRef file="tools/cli/tests/c_tests.rs" line={263} symbol="native_tests_get_the_clock_fake" label="the Clock fake, tested" />
         <SrcRef file="tools/cli/tests/c_tests.rs" line={339} symbol="native_tests_get_the_random_fake" label="the Random fake, tested" />
+        <SrcRef file="tools/cli/tests/c_tests_net.rs" line={103} symbol="native_tests_get_the_net_fake" label="the Net fake, tested" />
       </div>
     </>
   ),

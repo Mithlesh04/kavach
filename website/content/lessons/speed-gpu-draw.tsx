@@ -32,6 +32,12 @@ export const gpuDrawDoc: LessonDoc = {
         <li>Its other fields go to the fragment fn, blended between the triangle&apos;s corners.</li>
         <li>A <C>gpu fragment fn</C> gives the pixel&apos;s color: red, green, blue and opacity, each from 0 to 1, as four <C>Float32</C>s or a <C>Vec4&lt;Float32&gt;</C>.</li>
         <li>
+          The GPU blends that color over what the frame holds, by its opacity. Blending may round differently from one
+          GPU vendor to another, so a blended part of a color may differ by one step in 255.{" "}
+          <SrcRef file="docs/spec/15-gpu.md" line={180} symbol="one step (one in 255)" label="spec 15.3 · blending" />{" "}
+          <SrcRef file="tests/conformance/14-standard-library/gpu-premultiplied-blending.kav" label="within one step, tested" />
+        </li>
+        <li>
           <C>frame.draw(dots, square, instances: swarm, shared: camera)</C> draws the square once for each dot. A
           draw paints over what the frame already holds.
         </li>

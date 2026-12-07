@@ -1,0 +1,1 @@
+error: a range counts whole numbers, so `Range<Float>` is not a type: write `Range<Int>` or another whole-number type (spec 1.8, 2.2)

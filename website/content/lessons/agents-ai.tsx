@@ -104,7 +104,7 @@ export const askDoc: LessonDoc = {
 };
 
 export const typedAnswersDoc: LessonDoc = {
-  lead: "The answer's type can hold anything a type can: true or false, text, numbers, lists and unions.",
+  lead: "The answer's type can hold true or false, text, numbers, lists, dicts, tuples and unions.",
   simple: <>Like a multiple-choice question instead of an open one: when the answer must be one of three teams, the AI can&apos;t make up a fourth. The answer can be yes or no, words, numbers, a list, or one of a fixed set of choices.</>,
   minutes: 3,
   body: (
@@ -132,6 +132,27 @@ export const typedAnswersDoc: LessonDoc = {
         <SrcRef file="runtime/net/src/ai.rs" line={306} symbol="fn without_nulls" label="where null is taken out" />
         <SrcRef file="runtime/net/src/ai/tests.rs" line={203} symbol="a_field_set_to_null_in_an_answer_is_missing" label="null is missing, tested" />
         <SrcRef file="tests/conformance/02-types/json-decode-refuses-null-in-a-field-with-a-default.kav" label="json.decode refuses it, tested" />
+      </div>
+      <H2>Dicts and tuples</H2>
+      <P>
+        A provider&apos;s structured output takes only objects with fixed fields. So a dict and a tuple travel to the
+        model in a shape of their own, the same for every provider, and come back as themselves:
+      </P>
+      <Ex name="agents/ask-dict.shown" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A dict <C>{"{K: V}"}</C> is a list of <C>{'{"key": K, "value": V}'}</C> records. Its key may be of any type with a schema.</li>
+        <li>A tuple <C>(A, B)</C> is a record whose fields are named by position: <C>{'{"0": A, "1": B}'}</C>.</li>
+        <li>The answer is turned back before it is checked, so the program sees only the dict or the tuple.</li>
+        <li>An answer that gives one key twice doesn&apos;t fit the type: it is asked again, then fails with <C>InvalidOutput</C>.</li>
+        <li>Sets and functions have no schema, and models write <C>Bytes</C>&apos; base64 badly, so an <C>ask</C> for one stops with a message that says so.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/08-capabilities-and-agents/04-typed-ai-calls.md" line={20} symbol="a dict and a tuple travel" label="spec 8.4 · dicts and tuples" />
+        <SrcRef file="compiler/driver/src/schema/ask.rs" line={58} symbol="fn wire_shape" label="the shape sent" />
+        <SrcRef file="runtime/net/src/ai/unwire.rs" line={19} symbol="fn unwire" label="turned back" />
+        <SrcRef file="compiler/driver/src/schema/ask.rs" line={25} symbol="NO_SCHEMA" label="no schema" />
+        <SrcRef file="tests/conformance/08-capabilities/ask-answers-with-a-dict-or-a-tuple.kav" label="tested" />
+        <SrcRef file="tools/cli/tests/ai_shapes.rs" line={88} symbol="a_key_given_twice_is_asked_again" label="a key twice, tested" />
       </div>
     </>
   ),

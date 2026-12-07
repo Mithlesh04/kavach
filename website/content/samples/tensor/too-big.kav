@@ -1,0 +1,14 @@
+use std.tensor
+
+/// A batch of `rows` rows, or of 64 when there is no room for that many.
+fn batch(rows: Int) -> Tensor<Float32> {
+    tensor.zeros<Float32>([rows, 4096]) catch e => {
+        print(e)
+        tensor.zeros<Float32>([64, 4096])
+    }
+}
+
+fn main() {
+    // 2^30 rows of 4096 Float32s: 16 TB of numbers.
+    print(batch(1 << 30).shape)
+}

@@ -1,0 +1,15 @@
+type NetId = distinct Int
+
+fn keep<T>(x: T) -> Unknown {
+    x
+}
+
+fn passed<T>(x: T) -> Unknown {
+    keep(x)                          // through another generic function
+}
+
+fn main() {
+    print(keep(NetId(3)) is NetId)   // the type this call gave T
+    print(keep(3) is NetId)          // an Int, not a NetId
+    print(passed(NetId(5)) is NetId)
+}

@@ -1,0 +1,10 @@
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn main() {
+    const orders = [Order(id: 7, lines: ["tea"])].freeze()
+    let first = orders.first() ?? panic("no orders")    // a Frozen<Order>
+    first.lines.push("cake")
+}

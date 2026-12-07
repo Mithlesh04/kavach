@@ -101,9 +101,11 @@ import {
 import { optionalReadDoc, optionalsDoc, optionalWhatDoc } from "./types-optionals";
 import { genericsDoc } from "./types-generics";
 import {
-  addRemoveDoc, changeListDoc, changeMapDoc, checkSetDoc, listsDoc, makeListDoc, makeMapDoc, makeSetDoc, mapsDoc,
-  pipelineDoc, readListDoc, readMapDoc, setsDoc, sortListDoc, tuplesDoc, walkMapDoc,
+  addRemoveDoc, changeListDoc, listsDoc, makeListDoc, pipelineDoc, readListDoc, sortListDoc,
 } from "./collections";
+import {
+  changeMapDoc, checkSetDoc, makeMapDoc, makeSetDoc, mapsDoc, readMapDoc, setsDoc, tuplesDoc, walkMapDoc,
+} from "./collections-dicts-sets";
 import { capacityDoc, ringDoc } from "./collections-limits";
 import { slicingDoc } from "./collections-slicing";
 import { groupingDoc } from "./collections-grouping";

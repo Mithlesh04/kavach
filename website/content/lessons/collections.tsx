@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Explainer } from "@/components/explain/explainer";
-import { HopDiagram } from "@/components/hop-diagram";
 import { C } from "@/components/inline-code";
 import { RaceChart } from "@/components/race-chart";
 import { SrcRef } from "@/components/src-ref";
@@ -172,23 +171,42 @@ export const pipelineDoc: LessonDoc = {
     <>
       <Ex name="lists/pipeline" />
       <P>
-        Chained, they read like a sentence. In a program built with <C>kavach build</C>, they also run as a single
-        loop, with no list built between the steps:
+        Chained, they read like a sentence. They also run as a single loop, with no list built between the steps,
+        in <C>kavach run</C> and in native code alike:
       </P>
       <Ex name="functions/dot" />
+      <P>
+        So a chain over a huge range needs memory for one item, not ten billion. <C>find</C> stops at its answer
+        only when nothing can tell: every step in the chain, and <C>find</C>&apos;s own function, only computes and
+        can&apos;t fail or panic. Here <C>i % 7</C> can&apos;t fail:
+      </P>
+      <Ex name="lists/chain-huge-range" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The interpreter joins <C>map</C>, <C>filter</C>, <C>flat_map</C> and <C>enumerate</C> over a list or a range, ending in a step or in <C>sum</C>, <C>count</C>, <C>any</C>, <C>all</C>, <C>find</C>, <C>find_index</C>, <C>find_last_index</C> or <C>for_each</C>.</li>
+        <li>Native code (Cranelift and LLVM) joins steps that only compute, over a list or a range written where it is read.</li>
+        <li>A step that prints or does other outside work joins only where the output stays in the same order. Otherwise the chain runs as written.</li>
+        <li>Not joined yet: slices, a <C>for</C> over a chain, the other ends such as <C>min</C> and <C>max</C>, and loud steps in native code. They run as written, with the same result.</li>
+      </ul>
       <H2>What the machine does</H2>
       <P>The same chain, step by step: as written, then fused into one loop.</P>
       <Explainer id="chain" />
       <P>
         Fusing never changes the result: the chain gives what its steps give in turn, over the list as it was when
-        the chain ran, as the interpreter does. See{" "}
+        the chain ran. A failure or panic is the one the steps in turn would give. See{" "}
         <Link href="/docs/memory/automatic-memory/how-it-stays-fast/">How It Stays Fast</Link>.
       </P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="compiler/lower/src/lower_lambda.rs" line={22} symbol="LIST_LOOPS" />
-        <SrcRef file="compiler/passes/src/fuse.rs" line={24} symbol="fuse_loops" />
-        <SrcRef file="compiler/backend/llvm/src/expr.rs" line={331} symbol="Fallback" />
-        <SrcRef file="compiler/backend/cranelift/src/codegen.rs" line={435} symbol="only the LLVM backend" />
+        <SrcRef file="docs/spec/06-memory.md" line={114} symbol="Built so far" label="spec 6.1 · what is joined" />
+        <SrcRef file="compiler/checker/src/joined_chains.rs" line={34} symbol="pub const STEPS" label="quiet or loud steps" />
+        <SrcRef file="compiler/interp/src/joined.rs" line={74} symbol="fn joined_chain" label="in the interpreter" />
+        <SrcRef file="compiler/lower/src/lower_lambda.rs" line={25} symbol="LIST_LOOPS" />
+        <SrcRef file="compiler/lower/src/lower_lambda/range_loops.rs" line={21} symbol="fn range_loop" label="over a range" />
+        <SrcRef file="compiler/passes/src/fuse.rs" line={26} symbol="fuse_loops" />
+        <SrcRef file="compiler/backend/llvm/src/branches.rs" line={40} symbol="fn fallback" label="LLVM" />
+        <SrcRef file="compiler/backend/cranelift/src/fallback.rs" line={28} symbol="fn fallback" label="Cranelift" />
+        <SrcRef file="tests/conformance/06-memory/a-chain-over-a-huge-range-builds-no-list.kav" label="a huge range, tested" />
+        <SrcRef file="tests/conformance/06-memory/a-chain-with-one-loud-step-prints-in-order.kav" label="a loud step, tested" />
+        <SrcRef file="tests/conformance/06-memory/a-joined-chain-fails-where-the-steps-in-turn-would.kav" label="where it fails, tested" />
       </div>
       <H2>What sum adds</H2>
       <P><C>sum</C> adds numbers: its function gives each item&apos;s number. A function that gives anything else is refused, with what to write:</P>
@@ -222,254 +240,6 @@ export const pipelineDoc: LessonDoc = {
         <SrcRef file="tests/conformance/14-standard-library/other-languages-method-names-say-kavachs.kav" label="some, tested" />
         <SrcRef file="tests/conformance/14-standard-library/camel-case-method-names-name-snake-case.kav" label="camelCase, tested" />
       </div>
-    </>
-  ),
-};
-
-// ---------- Dicts ----------
-
-export const mapsDoc: LessonDoc = {
-  lead: "A dict stores values under keys: {\"asha\": 31} keeps 31 under the key \"asha\".",
-  simple: <>A dict, short for dictionary, is like a row of labelled lockers: each label, the key, opens one locker with a value inside. You find things by their label, not by their position.</>,
-  minutes: 5,
-  before: ["collections/lists", "basics/if-let"],
-  body: (
-    <>
-      <Ex name="maps/ages" />
-      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li><C>{"{String: Int}"}</C> is a dict from text keys to whole-number values, the type <C>{"Dict<String, Int>"}</C>; <C>{"{:}"}</C> is an empty one.</li>
-        <li>Reading a key gives an optional: the key may not be there, so <C>?? 0</C> says what to use then.</li>
-        <li>A loop visits the entries in the order they were added, every time.</li>
-      </ul>
-      <H2>Keys</H2>
-      <P>
-        A key written as a plain name is that text, as in JavaScript: <C>{"{name: \"Asha\"}"}</C> has the key{" "}
-        <C>&quot;name&quot;</C>. For the value of a variable, put it in brackets. Other keys are literals, such as
-        text in quotes, numbers, <C>true</C> and <C>false</C>, or tuples, <C>{"{(x, 1): \"a\"}"}</C>:
-      </P>
-      <Ex name="maps/keys" />
-      <P>
-        A key worked out by code, such as a call or a sum, goes in brackets too: <C>{"{[key_for(7)]: \"Asha\"}"}</C>.
-        Without them the braces read as a block, and the error says to add them:
-      </P>
-      <Ex name="maps/key-code.fails" />
-      <P>
-        <C>{"{}"}</C> is an empty block, not a dict, so an empty dict is <C>{"{:}"}</C>. Brackets, as Swift writes a
-        dict, are refused with the fix:
-      </P>
-      <Ex name="maps/brackets.fails" />
-      <P>
-        A dict holds one type of value. For functions of different types, see{" "}
-        <Link href="/docs/functions/functions-as-values/">Functions as Values</Link>.
-      </P>
-      <Note>Other languages call this a map, a dictionary, a hash map or an object. A value can be a list, a dict or a set too: see <Link href="/docs/collections/nested-and-mixed-collections/">Nested and Mixed Collections</Link>.</Note>
-      <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/02-types/02-collections.md" label="spec 2.2 · collections" />
-        <SrcRef file="docs/decisions/0129-maps-written-with-braces.md" label="decision 0129 · braces" />
-        <SrcRef file="docs/decisions/0130-map-renamed-dict.md" label="decision 0130 · Dict" />
-      </div>
-    </>
-  ),
-  tryIt: {
-    task: <>Count how many times each word appears in <C>[&quot;a&quot;, &quot;b&quot;, &quot;a&quot;]</C>.</>,
-    answer: (
-      <P>
-        Start with <C>{"let counts: {String: Int} = {:}"}</C>; for each word, <C>counts[w] = (counts[w] ?? 0) + 1</C>.
-        It ends as <C>{"{\"a\": 2, \"b\": 1}"}</C>.
-      </P>
-    ),
-  },
-  deeper: (
-    <>
-      <P>
-        Past the caches, each hop into memory costs about 70 ns whatever you compute there. The design question
-        is not the hash, it is <strong className="text-ink">how many hops one lookup touches</strong>:
-      </P>
-      <HopDiagram />
-      <P>
-        Kavach keeps keys and values side by side in one flat table and probes it linearly at most half full, so
-        a lookup is about 1.5 probes, each a quarter of a cache line. The hash is seeded for every run, so hostile
-        keys can&apos;t force collisions.
-      </P>
-      <P>
-        C++&apos;s <C>std::unordered_map</C> promises that erasing never moves other entries, which forces one
-        heap node per entry: one more hop. Kavach promised insertion order and no aliasing instead. Check both:
-      </P>
-      <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="runtime/native/src/table.rs" line={213} symbol="bucket_of" />
-        <SrcRef
-          file="libstdc%2B%2B-v3/include/bits/hashtable.h"
-          symbol="_M_find_before_node"
-          repo={{ url: "https://github.com/gcc-mirror/gcc/blob/master", label: "gcc-13" }}
-        />
-      </div>
-      <RaceChart suite="lookups" id="dict" />
-      <VerifyBlock suite="lookups" id="dict" />
-    </>
-  ),
-};
-
-export const makeMapDoc: LessonDoc = {
-  lead: "Write key: value pairs in braces, or start empty with {:} and a type.",
-  simple: <>Write the labels and their values out in full, or start with an empty dict and fill it later. An empty dict must say what kind of labels and values it will hold.</>,
-  minutes: 2,
-  body: (
-    <>
-      <Ex name="maps/sub-create" />
-      <P>
-        When a dict should never hold more than <C>n</C> entries, say so in its type: <C>{"{String: Int}<max: 100>"}</C>{" "}
-        makes room for all of them at once. See <Link href="/docs/collections/collections-with-a-limit/">Collections with a Limit</Link>.
-      </P>
-    </>
-  ),
-};
-
-export const readMapDoc: LessonDoc = {
-  lead: "dict[key] gives an optional: the value, or none when the key isn't there.",
-  simple: <>Like asking at a cloakroom for a coat by its ticket number: you may get the coat, or be told there is none for that ticket. So you also say what to use when nothing is there.</>,
-  minutes: 3,
-  body: (
-    <>
-      <Ex name="maps/sub-read" />
-      <P>
-        Because a read is an optional, a method that only reads, such as <C>len</C>, can&apos;t be called on it
-        straight away. The error says what to write instead:
-      </P>
-      <Ex name="maps/entry-len.fails" />
-      <P>
-        <C>groups[&quot;small&quot;]?.len()</C> gives the length, or <C>none</C> when the key is missing;{" "}
-        <C>(groups[&quot;small&quot;] ?? []).len()</C> counts a missing key as an empty list.
-      </P>
-      <SrcRef file="tests/conformance/02-types/reading-a-dict-entry-gives-an-optional.kav" label="tested" />
-      <H2>What the machine does</H2>
-      <P>
-        A dict keeps its entries in the order they were added, each with its key&apos;s hash. Step through a lookup in
-        a small dict, then in one big enough to have an index:
-      </P>
-      <Explainer id="dict-lookup" />
-      <P>
-        When you know how many entries are coming, <C>Dict.capacity(n)</C> makes room for them in one go: room for
-        the entries at once, and an index of the size they need when the dict first builds one. It also makes{" "}
-        <C>n</C> the most the dict may hold (<Link href="/docs/collections/collections-with-a-limit/">Collections with a Limit</Link>).
-        The room made ahead stops at 2^26 entries, so a hostile number can&apos;t ask for all the memory at once.
-      </P>
-      <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="runtime/native/src/table.rs" line={164} symbol="pub fn find" />
-        <SrcRef file="runtime/native/src/rt_maps.rs" line={106} symbol="text_hash" />
-        <SrcRef file="runtime/native/src/hashing.rs" line={13} symbol="fn seed" />
-        <SrcRef file="runtime/native/src/table.rs" line={136} symbol="with_room" />
-      </div>
-    </>
-  ),
-};
-
-export const changeMapDoc: LessonDoc = {
-  lead: "dict[key] = value adds a key or changes its value; remove(key) takes it out.",
-  simple: <>Like a notice board with name tags: pin a note under a new name, swap the note under a name that is already there, or take a name and its note down.</>,
-  minutes: 3,
-  body: (
-    <>
-      <Ex name="maps/sub-change" />
-      <H2>Changing the value under a key</H2>
-      <P>
-        When the value is a list or a set, <C>push</C>, <C>pop</C>, <C>add</C> and <C>remove</C> change it where it
-        is, inside the dict. <C>groups[&quot;small&quot;].push(3)</C> means the same as{" "}
-        <C>groups[&quot;small&quot;] += [3]</C>:
-      </P>
-      <Ex name="maps/entry-push" />
-      <P>A key that isn&apos;t there stops the program and names the key, as an index past the end of a list does:</P>
-      <Ex name="maps/entry-missing.panics" />
-      <P>
-        The dict holds its own copy. Changing the list inside it leaves the variable it came from alone (see{" "}
-        <Link href="/docs/memory/values-not-references/coming-from-javascript-and-python/">coming from JavaScript and Python</Link>).
-      </P>
-      <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/02-types/02-collections.md" label="spec 2.2 · changing methods" />
-        <SrcRef file="tests/conformance/02-types/a-changing-method-on-a-dict-entry-changes-it.kav" label="changes it, tested" />
-        <SrcRef file="tests/conformance/02-types/a-changing-method-on-a-missing-dict-key-panics.kav" label="missing key, tested" />
-        <SrcRef file="tests/conformance/02-types/adding-into-a-missing-dict-key-panics.kav" label="+= on a missing key, tested" />
-      </div>
-    </>
-  ),
-};
-
-export const walkMapDoc: LessonDoc = {
-  lead: "Loop over (key, value) pairs, or over keys() or values() alone.",
-  simple: <>Going through a dict is like reading a notebook of names and numbers from the first page to the last, in the order they were written: take each name with its number, or only the names, or only the numbers.</>,
-  minutes: 2,
-  body: <Ex name="maps/sub-walk" />,
-};
-
-// ---------- Sets ----------
-
-export const setsDoc: LessonDoc = {
-  lead: "A set holds each value once. Adding a value it already has changes nothing.",
-  simple: <>A set is like a guest book where each person signs only once: however often someone visits, their name appears one time. It quickly answers &quot;have I seen this before?&quot;</>,
-  minutes: 3,
-  before: ["collections/lists"],
-  body: (
-    <>
-      <Ex name="sets/sub-dedupe" />
-      <P>
-        Five visits, three people: the set kept each name once, in the order first seen. Use a set to remove
-        duplicates, or to ask quickly whether you have seen something.
-      </P>
-    </>
-  ),
-};
-
-export const makeSetDoc: LessonDoc = {
-  lead: "Set.of(…) makes a set; add and remove change it, so it must be a let.",
-  simple: <>Make a set from a few values, then add or cross out values later, like names on a guest list. Because it changes, it must be a <C>let</C>.</>,
-  minutes: 2,
-  body: (
-    <>
-      <Ex name="sets/sub-build" />
-      <P>A set isn&apos;t made by calling its type like a function, as in some other languages. The message says what to write instead:</P>
-      <Ex name="sets/sub-call.fails" />
-    </>
-  ),
-};
-
-export const checkSetDoc: LessonDoc = {
-  lead: "contains asks whether a value is in the set; a loop visits the values in insertion order.",
-  simple: <>Like checking the guest list at the door: is this name on it, yes or no? You can also read the whole list, in the order the names were added.</>,
-  minutes: 2,
-  body: (
-    <>
-      <Ex name="sets/sub-walk" />
-      <H2>Asking about every value</H2>
-      <P>
-        A set has the list methods that ask about every value: <C>any</C>, <C>all</C>, <C>count</C>, <C>sum</C>,{" "}
-        <C>find</C> and <C>for_each</C>, over its values in insertion order. <C>map</C> and <C>filter</C> give a new
-        set, so equal results are kept once:
-      </P>
-      <Ex name="sets/methods" />
-      <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/02-types/02-collections.md" label="spec 2.2 · sets" />
-        <SrcRef file="tests/conformance/14-standard-library/sets-walk-like-lists.kav" label="any, all, sum, find, tested" />
-        <SrcRef file="tests/conformance/14-standard-library/set-map-and-filter-give-sets.kav" label="map and filter, tested" />
-      </div>
-    </>
-  ),
-};
-
-// ---------- Tuples ----------
-
-export const tuplesDoc: LessonDoc = {
-  lead: "A tuple groups a few values, of any types, in brackets: (200, \"OK\").",
-  simple: <>A tuple is like a small envelope holding a few things that belong together, of any kinds, such as a code number and a short message. It is handy when a function must give back two things at once.</>,
-  minutes: 3,
-  before: ["functions/functions"],
-  body: (
-    <>
-      <Ex name="types/tuples" />
-      <P>A tuple is handy for giving back two values from a function. Take it apart into names in one line:</P>
-      <Ex name="types/tuple-parts" />
-      <Note>
-        Use tuples for short-lived groupings. When the same group is passed around, give its parts names with a{" "}
-        <Link href="/docs/types/records/">record</Link>.
-      </Note>
     </>
   ),
 };

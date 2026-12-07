@@ -133,9 +133,20 @@ export const reflectDoc: LessonDoc = {
         the program runs:
       </P>
       <Ex name="reflect/type-of-runtime" />
+      <P>
+        Inside generic code, a value of type <C>T</C> gives the type the running call gave <C>T</C>, as Go&apos;s{" "}
+        <C>reflect.TypeOf</C> and Rust&apos;s <C>type_name::&lt;T&gt;()</C> do. A{" "}
+        <Link href="/docs/types/distinct-types/">distinct type</Link> keeps its own name:
+      </P>
+      <Ex name="reflect/type-of-generic" />
       <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={`docs/spec/${FILE}`} line={37} symbol="Inside generic code" label="spec 14.32 · type_of in generic code" />
+        <SrcRef file="compiler/checker/src/type_of.rs" line={40} symbol="Generic(Ty" label="the answer for each call" />
+        <SrcRef file="compiler/interp/src/reflect.rs" line={50} symbol="TypeOf::Generic" label="in the interpreter" />
+        <SrcRef file="compiler/lower/src/lower_reflect.rs" line={65} symbol="TypeOf::Generic" label="in native code" />
         <SrcRef file="tests/conformance/14-standard-library/type-of-gives-a-kind-and-a-name.kav" label="kind and name, tested" />
         <SrcRef file="tests/conformance/14-standard-library/type-of-an-inline-union-gives-its-member.kav" label="an inline union, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/type-of-in-generic-code-gives-the-calls-type.kav" label="generic code, tested" />
       </div>
       <H2>The types</H2>
       <P>Every call gives these types, declared in <C>stdlib/reflect/reflect.kav</C>:</P>

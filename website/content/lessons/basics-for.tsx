@@ -152,13 +152,36 @@ export const forRangeDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A range prints its start and its end left out, so <C>1..=3</C> prints <C>1..4</C>.</li>
         <li>Two ranges are equal when their starts are equal and their ends, counted as left out, are equal: <C>0..=1 == 0..2</C> is <C>true</C>.</li>
-        <li>Its type has no name to write yet, so a function&apos;s parameter or a record&apos;s field can&apos;t be a range.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/02-types/02-collections.md" label="spec 2.2 · a range is a value" />
+        <SrcRef file="docs/spec/02-types/02-collections.md" line={175} symbol="A range is a value" label="spec 2.2 · a range is a value" />
         <SrcRef file="tests/conformance/02-types/a-range-in-a-variable-reads-as-its-numbers.kav" label="held in a value, tested" />
         <SrcRef file="tests/conformance/02-types/a-range-prints-its-end-left-out.kav" label="printing, tested" />
         <SrcRef file="tests/conformance/02-types/ranges-are-equal-by-start-and-end-left-out.kav" label="equality, tested" />
+      </div>
+      <P>
+        A range&apos;s type is written <C>Range&lt;T&gt;</C>, where <C>T</C> is the whole-number type it counts:{" "}
+        <C>Range&lt;Int&gt;</C>, <C>Range&lt;UInt8&gt;</C>. So a parameter, a result, a record&apos;s field, a
+        list&apos;s item or a dict&apos;s value can be a range, and <C>0..n</C> goes in as written:
+      </P>
+      <Ex name="for/range-type" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>Range</C> is built in, so it needs no <C>use</C>.</li>
+        <li>In JSON a range is written as its printed form, <C>&quot;2..5&quot;</C>. This goes one way only: <C>json.decode</C> of a type that holds a range is a compile error.</li>
+        <li>A range that never ends, such as <C>0..infinity</C>, can&apos;t be given to a <C>Range&lt;T&gt;</C>: only a <C>for</C> counts it.</li>
+      </ul>
+      <P>A range counts whole numbers only, so <C>Range&lt;Float&gt;</C> is a compile error:</P>
+      <Ex name="for/range-float.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/02-types/02-collections.md" line={186} symbol="A range's type" label="spec 2.2 · a range's type" />
+        <SrcRef file="docs/spec/02-types/12-json.md" line={86} symbol="ranges (2.2)" label="spec 2.12 · a range in JSON" />
+        <SrcRef file="compiler/resolver/src/prelude.rs" line={34} symbol="Range" label="Range, in the prelude" />
+        <SrcRef file="compiler/checker/src/written.rs" line={180} symbol="fn written_range" label="Range<T> checked" />
+        <SrcRef file="runtime/native/src/rt_json_write.rs" line={325} symbol="kavach_kir::RANGE" label="its JSON, in native code" />
+        <SrcRef file="tests/conformance/02-types/a-range-type-is-written-range-of-its-numbers.kav" label="Range<T>, tested" />
+        <SrcRef file="tests/conformance/02-types/a-range-of-floats-is-not-a-type.kav" label="Range<Float>, tested" />
+        <SrcRef file="tests/conformance/02-types/json-of-a-range-is-its-printed-form.kav" label="JSON, tested" />
+        <SrcRef file="tests/conformance/02-types/json-decode-of-a-range-is-a-compile-error.kav" label="no decode, tested" />
       </div>
       <H2>Counting with no end</H2>
       <P>

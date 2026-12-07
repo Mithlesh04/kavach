@@ -99,10 +99,10 @@ export const httpSafeDoc: LessonDoc = {
         NUL, is malformed too, and gets 400 the same way.
       </P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} line={221} label="spec 14.11 · what a URL may hold" />
-        <SrcRef file={SPEC} line={230} label="what a request may hold" />
-        <SrcRef file={SPEC} line={240} label="what a response may hold" />
-        <SrcRef file={SPEC} line={244} label="what a request to a server may hold" />
+        <SrcRef file={SPEC} line={223} symbol="What a URL may hold." label="spec 14.11 · what a URL may hold" />
+        <SrcRef file={SPEC} line={244} symbol="What a request may hold." label="what a request may hold" />
+        <SrcRef file={SPEC} line={254} symbol="What a response may hold." label="what a response may hold" />
+        <SrcRef file={SPEC} line={258} symbol="What a request to a server may hold." label="what a request to a server may hold" />
         <SrcRef file="stdlib/http/client.kav" label="the client's checks" />
         <SrcRef file="stdlib/http/message.kav" label="tokens and values" />
       </div>
@@ -189,13 +189,13 @@ export const httpServe3Doc: LessonDoc = {
         Kavach&apos;s tests run.
       </Note>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} line={367} label="spec 14.11 · serving HTTP/3" />
+        <SrcRef file={SPEC} line={369} symbol="Serving HTTP/3." label="spec 14.11 · serving HTTP/3" />
         <SrcRef file="docs/decisions/0022-http2-and-http3.md" label="decision 0022" />
         <SrcRef file="stdlib/http/h3serving.kav" label="std.http's HTTP/3 server" />
         <SrcRef file="tools/cli/tests/tls.rs" line={219} symbol="one_handler_answers_http3_beside_tcp" label="tested" />
-        <SrcRef file={SPEC} line={390} label="spec 14.11 · mutual TLS over HTTP/3" />
+        <SrcRef file={SPEC} line={392} symbol="Mutual TLS over HTTP/3." label="spec 14.11 · mutual TLS over HTTP/3" />
         <SrcRef file="tools/cli/tests/tls.rs" line={276} symbol="quic_clients_prove_who_they_are" label="mutual TLS, tested" />
-        <SrcRef file={SPEC} line={398} label="spec 14.11 · a client that remembers" />
+        <SrcRef file={SPEC} line={400} symbol="A client that remembers." label="spec 14.11 · a client that remembers" />
         <SrcRef file="stdlib/http/remembering.kav" line={120} symbol="pub fn new_client" />
         <SrcRef file="tools/cli/tests/http_client.rs" line={80} symbol="a_client_remembers_where_http3_is" label="remembering, tested" />
         <SrcRef file={`${TESTS}/http3-serving-needs-a-cert-and-key.kav`} label="a certificate needed, tested" />

@@ -442,6 +442,26 @@ export const regexDoc: LessonDoc = {
       <Ex name="regex/find" />
       <Ex name="regex/replace" />
       <P>In the replacement, <C>${"{year}"}</C> and <C>$1</C> insert a group: in quotes, <C>{"{…}"}</C> is these characters, not a value filled in.</P>
+      <H2>Letters in every script</H2>
+      <P>
+        <C>{"\\p{L}"}</C> is any letter and <C>{"\\p{N}"}</C> any number, in every script. <C>{"\\P{L}"}</C> is anything
+        but a letter. Both engines take them, so a tokenizer&apos;s pattern can be written as it is published:
+      </P>
+      <Ex name="regex/letters" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>GPT-2&apos;s pattern needs <C>{"(?!\\S)"}</C>, a lookahead, so it runs on <C>regex.advanced</C>.</li>
+        <li>The advanced engine counts its work for each search on its own. <C>find_all</C>, <C>replace_all</C> and <C>split</C> start a new count after each match, so a pattern that matches almost everywhere runs over text of any length.</li>
+        <li>One exception today: <C>replace_all</C> with a group in the replacement, <C>$1</C> or <C>{"${name}"}</C>, slows down sharply on long text, past a minute at 1 MB. There, build the result from <C>find_all</C> or <C>captures</C>, or replace with plain text.</li>
+        <li>One very long match can still give up: GPT-2&apos;s pattern does on a run of a million spaces. For text from outside, split with <C>regex.new</C>, leave out <C>{"\\s+(?!\\S)|"}</C>, and give a run of spaces&apos; last character to what follows yourself.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/14-standard-library/08-regex.md" line={21} symbol="Unicode property classes" label="spec 14.8 · property classes" />
+        <SrcRef file="docs/spec/14-standard-library/08-regex.md" line={39} symbol="counted for each search" label="spec 14.8 · work per search" />
+        <SrcRef file="runtime/core/src/regex.rs" line={14} symbol="BACKTRACK_LIMIT" label="the advanced engine's limit" />
+        <SrcRef file="tests/conformance/14-standard-library/regex-unicode-property-classes.kav" label="property classes, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/advanced-regex-splits-like-a-tokenizer.kav" label="tokenizers, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/advanced-regex-counts-work-per-search.kav" label="work per search, tested" />
+      </div>
       <H2>A pattern that is wrong</H2>
       <Ex name="regex/bad" />
       <H2>Every method</H2>
@@ -449,7 +469,7 @@ export const regexDoc: LessonDoc = {
       <Note>
         <C>regex.new</C> matches in time proportional to the text, whatever the pattern, so text from users can&apos;t
         make it hang. <C>regex.advanced</C> also allows lookaround and backreferences, and gives up after a fixed
-        amount of work.
+        amount of work in one search.
       </Note>
     </>
   ),

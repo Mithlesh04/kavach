@@ -36,7 +36,7 @@ export const hooksDoc: LessonDoc = {
       </P>
       <ul className={list}>
         <li><C>hook</C> comes after <C>pub</C>: <C>pub hook fn use_state&lt;T&gt;(first: T) -&gt; Shared&lt;T&gt;</C>. It is a keyword only before <C>fn</C>.</li>
-        <li>Only a top-level function can be a hook, and <C>main</C> can&apos;t be one, as nothing in the program calls it.</li>
+        <li>Only a top-level function can be marked <C>hook</C>, and <C>main</C> can&apos;t be one, as nothing in the program calls it.</li>
         <li><C>site_id</C> is in the prelude, so it needs no <C>use</C>. Only a hook&apos;s own body may call it.</li>
       </ul>
       <P>
@@ -80,10 +80,10 @@ export const hooksDoc: LessonDoc = {
       <Ex name="functions/hook-caller.fails" />
       <ul className={list}>
         <li>Each place such a function is called gets an id, as a marked hook does, so the hooks it calls get other ids at each place. That is why <C>header</C> above gives new ids on each call.</li>
-        <li><C>main</C> isn&apos;t a hook, as nothing calls it. A method that calls a hook isn&apos;t one either, so it may still be called in a loop.</li>
+        <li><C>main</C> is the one exception: it isn&apos;t a hook, as nothing calls it. A method that calls a hook is one too (<Link href="#a-method-that-calls-a-hook">below</Link>).</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="compiler/checker/src/hooks.rs" line={125} symbol="fn find_hooks" label="which functions are hooks" />
+        <SrcRef file="compiler/checker/src/hook_callers.rs" line={81} symbol="fn find_hooks" label="which functions are hooks" />
         <SrcRef file={`${TESTS}/a-function-that-calls-a-hook-is-a-hook.kav`} label="a caller is a hook, tested" />
         <SrcRef file={`${TESTS}/a-hooks-caller-gets-an-id-at-each-place.kav`} label="an id at each place, tested" />
       </div>
@@ -124,7 +124,7 @@ export const hooksDoc: LessonDoc = {
       </P>
       <Ex name="functions/hook-key-not-hook.fails" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} line={367} symbol="**Keys.**" label="spec 3.11 · keys" />
+        <SrcRef file={SPEC} line={388} symbol="**Keys.**" label="spec 3.11 · keys" />
         <SrcRef file="compiler/checker/src/hook_keys.rs" line={53} symbol="fn check_keys" label="the checks" />
         <SrcRef file="compiler/interp/src/hooks.rs" line={41} symbol="to_le_bytes" label="the key's id" />
         <SrcRef file="compiler/lower/src/lower_hooks.rs" line={19} symbol="fn split_key" label="in native code" />
@@ -137,16 +137,41 @@ export const hooksDoc: LessonDoc = {
         <SrcRef file={`${TESTS}/a-hook-cant-have-a-parameter-named-key.kav`} label="no key parameter, tested" />
         <SrcRef file={`${TESTS}/a-hook-with-a-key-cant-be-called-in-a-lambda.kav`} label="not in a lambda, tested" />
       </div>
+      <H2>A method that calls a hook</H2>
+      <P>
+        A method that calls a hook is a hook too, as a function is. Each place it is called, <C>row.shown_id()</C>{" "}
+        or <C>Row.blank()</C>, gets its own id, and follows the rules above. With a key, it may be called in a loop:
+      </P>
+      <Ex name="functions/hook-method" />
+      <ul className={list}>
+        <li>The key is written as for a function: <C>r.shown_id(key: r.name)</C>.</li>
+        <li>A call with <C>?.</C>, as in <C>row?.shown_id()</C>, is skipped when the value is <C>none</C>, so it needs a key.</li>
+      </ul>
+      <P>
+        A call through an interface value, a type parameter&apos;s bound, or a call the language makes itself (such
+        as <C>display</C> in a template) can&apos;t tell which method runs, so it couldn&apos;t give it an id. So a
+        method that implements an interface&apos;s method, or a capability&apos;s, can&apos;t call a hook:
+      </P>
+      <Ex name="functions/hook-method-interface.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={SPEC} line={352} symbol="A method that calls a hook is a hook" label="spec 3.11 · methods" />
+        <SrcRef file={SPEC} line={371} symbol="A method that implements an interface can't call a hook" label="spec 3.11 · interface methods" />
+        <SrcRef file="compiler/checker/src/hook_callers.rs" line={119} symbol="a method that implements an interface can't be one" label="the interface check" />
+        <SrcRef file={`${TESTS}/a-method-that-calls-a-hook-is-a-hook.kav`} label="a method is a hook, tested" />
+        <SrcRef file={`${TESTS}/a-hook-methods-caller-gets-an-id-at-each-place.kav`} label="an id at each place, tested" />
+        <SrcRef file={`${TESTS}/a-hook-method-with-a-key-may-be-called-in-a-loop.kav`} label="with a key in a loop, tested" />
+        <SrcRef file={`${TESTS}/a-hook-method-cant-be-called-with-a-question-dot.kav`} label="?. needs a key, tested" />
+        <SrcRef file={`${TESTS}/a-method-that-implements-an-interface-cant-call-a-hook.kav`} label="interface methods, tested" />
+      </div>
       <Note>
         Not checked yet: a hook call in the arguments of a <C>?.</C> call, which is skipped when the value is{" "}
         <C>none</C>. An added hook call changes the ids of the calls after it, so state kept by id doesn&apos;t
-        reliably survive <Link href="/docs/tools/the-kavach-command/watch-and-hot/">--hot</Link>. Hook methods are not
-        part of this version.
+        reliably survive <Link href="/docs/tools/the-kavach-command/watch-and-hot/">--hot</Link>.
       </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} line={304} label="spec 3.11 · hooks" />
         <SrcRef file="docs/decisions/0161-hooks-marked-and-checked.md" label="decision 0161" />
-        <SrcRef file="compiler/checker/src/hooks.rs" line={82} symbol="fn check_hooks" label="where a hook may be called" />
+        <SrcRef file="compiler/checker/src/hooks.rs" line={70} symbol="fn check_hooks" label="where a hook may be called" />
         <SrcRef file="compiler/checker/src/hooks.rs" line={22} symbol="SITE_STEP" label="the ids" />
         <SrcRef file="compiler/interp/src/hooks.rs" line={18} symbol="fn hook_site" />
         <SrcRef file="compiler/lower/src/lower_hooks.rs" line={35} symbol="fn site_arg" label="in native code" />

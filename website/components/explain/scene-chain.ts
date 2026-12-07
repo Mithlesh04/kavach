@@ -11,9 +11,11 @@ import type { HeapObject, PipelineView, Scene, SceneFrame, Slot } from "./types"
 //   loop into it. The fused loop is the fast block of a Fallback: when a
 //   check in it fails, the code as written runs instead. KAVACH_FUSE_LOG=1
 //   prints "fuse: main line 3" for this sample.
-// - Only LLVM runs the fast block (compiler/backend/llvm/src/expr.rs:331);
-//   Cranelift, `kavach run --native`, runs the code as written
-//   (compiler/backend/cranelift/src/codegen.rs:435-437).
+// - Both native backends run the fast block (2026-12-08): Cranelift,
+//   `kavach run --native` (compiler/backend/cranelift/src/fallback.rs:27),
+//   and LLVM, `kavach build` (compiler/backend/llvm/src/branches.rs:40).
+//   With KAVACH_PASSES=-fuse, native code runs the code as written.
+//   The interpreter joins the chain too (compiler/interp/src/joined.rs:74).
 // - Every * and + on Int is checked for overflow (cranelift/src/ops.rs,
 //   78-91; llvm/src/ops.rs, 31-40).
 // - Heap locals are released when their function returns, and main skips
@@ -62,7 +64,7 @@ const frames: SceneFrame[] = [
     heap: heap("live", "none"),
     pipeline: pipe(["240", "80", "600", "150"].map((label) => ({ label, stage: 0 }))),
     caption:
-      "kavach run --native (Cranelift) runs the chain as written. The compiler, while compiling, wrote each lambda straight into a loop: no call per item, no closure object. First map's loop builds a new list: each price times 2, each multiply checked for overflow.",
+      "First the chain as written: what native code runs with the fuse pass off (KAVACH_PASSES=-fuse). The compiler, while compiling, wrote each lambda straight into a loop: no call per item, no closure object. First map's loop builds a new list: each price times 2, each multiply checked for overflow.",
   }),
   step(1, ".filter(p => p > 100)", {
     labels: { [core]: "filter's loop" },
@@ -85,7 +87,7 @@ const frames: SceneFrame[] = [
     heap: heap("none", "none", false),
     pipeline: pipe([{ label: "240", stage: 2 }]),
     caption:
-      "The same line in a program built with kavach build (LLVM). While compiling, the compiler saw that each list in between is read only by the next loop, and fused the three loops into one. Each price goes through map, then filter, then into the total, in registers: 120 × 2 = 240, kept, total 240.",
+      "The same line as kavach run --native and kavach build run it, Cranelift and LLVM alike. While compiling, the compiler saw that each list in between is read only by the next loop, and fused the three loops into one. Each price goes through map, then filter, then into the total, in registers: 120 × 2 = 240, kept, total 240.",
   }),
   step(1, ".filter(p => p > 100)", {
     labels: { [core]: "one loop" },
@@ -122,5 +124,5 @@ export const chainScene: Scene = {
   lastUse: { 1: ["prices"] },
   spec: "14.2",
   frames,
-  note: "Steps 1 to 5 are kavach run --native, which uses Cranelift and runs the code as written; steps 6 to 9 are a program built with kavach build, which uses LLVM and runs the fused loop. kavach run, the interpreter, frees everything when main ends. Addresses are examples.",
+  note: "Steps 1 to 5 are the code as written: what native code runs with the fuse pass off, and what runs when a check in the fused loop fails. Steps 6 to 9 are kavach run --native and kavach build, which run the fused loop. kavach run, the interpreter, joins the chain too, and frees everything when main ends. Addresses are examples.",
 };

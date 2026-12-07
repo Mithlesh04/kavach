@@ -1,0 +1,4 @@
+fn main() {
+    const hit = (1..10_000_000_000).map(i => i % 7).find(x => x == 3)
+    print(hit)
+}

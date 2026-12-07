@@ -1,0 +1,13 @@
+use std.reflect
+
+type NetId = distinct Int
+
+fn show<T>(x: T) -> String {
+    `{reflect.type_of(x)}`
+}
+
+fn main() {
+    print(show(NetId(3)))            // the type this call gave T
+    print(show(5))
+    print(show([2.5]))
+}

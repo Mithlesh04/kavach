@@ -94,13 +94,37 @@ export const frozenDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A part of a sealed value is frozen without the key, so <C>unfreeze()</C> opens it.</li>
         <li>The parts of a value frozen with <C>nested: false</C> are plain, as they may change.</li>
-        <li>Methods such as <C>xs.first()</C>, <C>xs.get(i)</C> and <C>m.values()</C> still give plain copies. Whether they should give frozen parts, as <C>xs[0]</C> does, is an open question in the spec.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`${TESTS}/freeze-is-deep-by-default.kav`} label="deep, tested" />
         <SrcRef file={`${TESTS}/nested-false-freezes-only-the-top-level.kav`} label="nested: false, tested" />
         <SrcRef file={`${TESTS}/parts-of-a-frozen-value-stay-frozen.kav`} label="parts stay frozen, tested" />
         <SrcRef file={`${TESTS}/parts-of-a-frozen-value-read-as-their-type.kav`} label="plain parts, tested" />
+      </div>
+      <P>
+        The same holds for what a method hands out. <C>xs.first()</C>, <C>xs.last()</C>, <C>xs.get(i)</C>,{" "}
+        <C>xs.find(…)</C>, <C>xs.min()</C> and <C>xs.max()</C> give a <C>Frozen&lt;T&gt;?</C>, and <C>m.get(k)</C>{" "}
+        a <C>Frozen&lt;V&gt;?</C>. <C>m.values()</C>, <C>m.keys()</C>, <C>xs.filter(…)</C>, <C>xs.sort()</C> and{" "}
+        <C>xs.enumerate()</C> give a frozen list. Changing one is a compile error:
+      </P>
+      <Ex name="frozen/method-parts.fails" />
+      <P>
+        For the methods built into the language, one rule covers it: what a method takes out of a frozen value stays
+        frozen, and <C>unfreeze()</C> gives a copy that can change. A result the call makes, rather than takes out,
+        is plain: the list <C>map</C> gives, a count, a <C>Bool</C>:
+      </P>
+      <Ex name="frozen/method-parts" />
+      <P>
+        A function given to a method, as in <C>orders.map(o =&gt; o)</C>, still gets each item as a plain copy.
+        Whether its parameter should be frozen too is an open question in the spec.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={SPEC} line={75} symbol="The same holds for what a method gives" label="spec 2.20 · what a method gives" />
+        <SrcRef file={SPEC} line={197} symbol="Items given to a function" label="spec 2.20 · open question" />
+        <SrcRef file="compiler/checker/src/frozen_parts.rs" line={40} symbol="fn method_part" label="which results stay frozen" />
+        <SrcRef file="compiler/checker/src/catalog.rs" line={54} symbol="fn gives_items" label="a method that gives items" />
+        <SrcRef file={`${TESTS}/items-a-method-gives-stay-frozen.kav`} label="method items stay frozen, tested" />
+        <SrcRef file={`${TESTS}/items-a-method-gives-read-as-their-type.kav`} label="map is plain, tested" />
       </div>
       <H2>Passing a frozen value</H2>
       <P>

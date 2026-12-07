@@ -57,6 +57,19 @@ export const unknownDoc: LessonDoc = {
         <SrcRef file={`${TESTS}/an-unknown-is-never-inferred.kav`} label="never inferred, tested" />
       </div>
       <P>
+        Inside generic code, &quot;the type the running call gives <C>T</C>&quot; is exact: a{" "}
+        <Link href="/docs/types/distinct-types/">distinct type</Link> such as <C>NetId</C> stays a <C>NetId</C>, not
+        the <C>Int</C> it holds, through calls from other generic functions too:
+      </P>
+      <Ex name="unknown/generic-distinct" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={SPEC} line={43} symbol="Inside a generic function or a generic type's method" label="spec 2.23 · generic code" />
+        <SrcRef file="compiler/checker/src/unknown_finds.rs" line={49} symbol="fn find_generic_unknowns" label="each type a call gives" />
+        <SrcRef file="compiler/lower/src/lower_unknown.rs" line={108} symbol="fn with_types" label="in native code" />
+        <SrcRef file={`${TESTS}/a-generic-function-keeps-a-distinct-type-in-an-unknown.kav`} label="distinct type, tested" />
+        <SrcRef file={`${TESTS}/a-generic-method-keeps-a-distinct-type-in-an-unknown.kav`} label="in a method, tested" />
+      </div>
+      <P>
         A list of another type is not a list of <C>Unknown</C>: an <C>[Unknown]</C> may later get any value, an{" "}
         <C>[Int]</C> only numbers. A whole <C>[Int]</C> still fits <C>Unknown</C> as one value, and a list written out
         where <C>[Unknown]</C> is expected fits item by item:

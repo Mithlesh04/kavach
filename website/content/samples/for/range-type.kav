@@ -1,0 +1,23 @@
+use std.json
+
+type Window {
+    name: String
+    span: Range<Int>                    // a field
+}
+
+fn total(r: Range<Int>) -> Int {        // a parameter
+    r.sum(i => i)
+}
+
+fn halves(n: Int) -> [Range<Int>] {     // a result: a list of ranges
+    [0..n / 2, n / 2..n]
+}
+
+fn main() {
+    const w = Window(name: "w", span: 2..5)
+    print(total(w.span))
+    print(halves(6))
+    const bytes: Range<UInt8> = 250..=255
+    print(bytes.len())
+    print(json.stringify(w))            // a range in JSON: its printed form
+}

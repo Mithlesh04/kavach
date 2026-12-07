@@ -1,0 +1,11 @@
+use std.regex
+
+fn main() ! Error {
+    // Letters, then numbers, in any script.
+    print((try regex.new("\p{L}+")).find_all("naïve 你好 λόγος 42 ٣٤"))
+    print((try regex.new("\p{N}+")).find_all("naïve 你好 λόγος 42 ٣٤"))
+
+    // GPT-2's tokenizer pattern.
+    const gpt2 = try regex.advanced("'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+")
+    print(gpt2.find_all("Hello world!  123"))
+}

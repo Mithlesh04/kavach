@@ -36,9 +36,12 @@ export const gpuChooseDoc: LessonDoc = {
         <li><strong>A device that fails is skipped</strong> from then on: one that can&apos;t be opened, is lost, or runs out of memory. Its work goes to the next device, and to the CPU after the last.</li>
         <li>
           <strong>Listing the devices takes at most 10 seconds.</strong> A GPU driver that doesn&apos;t answer by then
-          leaves the program with no GPU: its GPU work runs on the CPU, and a device it names is missing (below).{" "}
+          leaves the program with no GPU: its GPU work runs on the CPU, and a device it names is missing (below). The
+          program&apos;s end doesn&apos;t wait for that driver either: once its output is written and its finishing
+          hooks have run, it ends at once.{" "}
           <SrcRef file="runtime/gpu/src/listing.rs" line={173} symbol="LIST_LIMIT" />{" "}
-          <SrcRef file="runtime/gpu/src/listing.rs" line={257} symbol="a_listing_that_never_ends_is_given_up_at_its_limit" label="tested" />
+          <SrcRef file="runtime/gpu/src/listing.rs" line={266} symbol="a_listing_that_never_ends_is_given_up_at_its_limit" label="tested" />{" "}
+          <SrcRef file="runtime/native/src/lib.rs" line={269} symbol="end_past_the_driver" />
         </li>
       </ul>
       <P>The results are the same on any device, so only the time shows where a <C>map</C> ran.</P>
@@ -90,7 +93,7 @@ export const gpuChooseDoc: LessonDoc = {
         <li>The code chose no device: no <C>on:</C>, <C>gpu.on</C>, <C>on gpu(n)</C> or <C>gpu(n) fn</C>, and none named by <C>KAVACH_GPU</C> or <C>[run] gpu</C>. A choice sends the work there whole.</li>
         <li>The list is in main memory. A list already in one GPU&apos;s memory is worked on there.</li>
         <li>Two or more GPUs can take the work. A GPU still opening doesn&apos;t hold it up: it opens meanwhile and takes parts of later work.</li>
-        <li>A program ends only once no GPU is still opening, waiting at most 10 seconds. Ending while a GPU driver is still opening a device could leave the program hanging. So a short program may end up to one GPU&apos;s opening time later.</li>
+        <li>A program ends only once no GPU is still opening, waiting at most 10 seconds. Ending while a GPU driver is still opening a device could leave the program hanging. So a short program may end up to one GPU&apos;s opening time later. A GPU still opening after those 10 seconds is left behind, and the program ends at once.</li>
         <li>The work is big enough to pay for moving the data: about a second of the CPU&apos;s time, with enough work for each item moved. Once each GPU has done some work, its measured speed decides whether a split ends sooner.</li>
       </ul>
       <P>

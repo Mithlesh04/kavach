@@ -68,10 +68,15 @@ export const tensorMakeDoc: LessonDoc = {
       <P>
         <C>full</C>, <C>zeros</C>, <C>ones</C>, <C>eye</C>, <C>arange</C>, <C>linspace</C>, <C>random</C> and{" "}
         <C>normal</C> fail with a <Link href="/docs/errors/">MemoryError</Link> before making any number when their
-        numbers would take more than 1 GB, each at its own size, so a trainer can try a smaller batch:{" "}
-        <C>tensor.zeros&lt;Float32&gt;([rows, 4096]) catch _ =&gt; …</C>. Not handled, it is a panic. The 1 GB cap on
-        tensors is still under review.
+        numbers would take more than the machine&apos;s physical memory, as <C>system.memory().total</C> gives it.
+        Each number counts at its own size: 8 bytes for a <C>Float</C>, 4 for a <C>Float32</C>. So a trainer can try a
+        smaller batch:
       </P>
+      <Ex name="tensor/too-big" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>They fail the same way when the system won&apos;t give the memory. Not handled, the error is a panic.</li>
+        <li>Under <C>kavach test</C> the limit is 1 GB, counted the same way, so a generated shape never takes the machine&apos;s memory.</li>
+      </ul>
       <H2>Every call</H2>
       {tensorTable("Making tensors")}
       <Note>
@@ -88,9 +93,12 @@ export const tensorMakeDoc: LessonDoc = {
         <SrcRef file={`${TENSOR_TESTS}/tensor-from-bytes-reads-a-mapped-file.kav`} label="a mapped file, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-from-bytes-needs-a-fixed-size-number.kav`} label="a fixed size, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-from-bytes-of-the-wrong-length-panics.kav`} label="the wrong length, tested" />
-        <SrcRef file={`${TENSOR_TESTS}/tensor-past-1-gb-fails-with-a-memory-error.kav`} label="past 1 GB, tested" />
+        <SrcRef file={`${TENSOR_TESTS}/tensor-past-the-machines-memory-fails-with-a-memory-error.kav`} label="past the machine's memory, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-arange-too-big-fails-with-a-memory-error.kav`} label="arange too big, tested" />
-        <SrcRef file="docs/spec/05-errors.md" line={324} label="spec 5 · the 1 GB cap, an open question" />
+        <SrcRef file="tests/conformance/11-testing/a-tensor-past-1-gb-fails-under-test.kav" label="1 GB under kavach test, tested" />
+        <SrcRef file="runtime/process/src/machine.rs" line={87} symbol="pub fn past_memory" label="the limit: the machine's memory" />
+        <SrcRef file="stdlib/system/system.kav" line={71} symbol="pub fn memory" label="system.memory, in std.system" />
+        <SrcRef file="docs/spec/05-errors.md" line={303} symbol="system.memory().total" label="spec 5.10 · a tensor's limit" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-arange-counts-by-its-step.kav`} label="arange, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-linspace-ends-exactly-at-end.kav`} label="linspace, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-eye-has-ones-on-the-diagonal.kav`} label="eye, tested" />

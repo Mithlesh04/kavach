@@ -1,0 +1,7 @@
+fn width(r: Range<Float>) -> Int {
+    r.len()
+}
+
+fn main() {
+    print(width(0..1))
+}

@@ -1,0 +1,16 @@
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn main() {
+    const orders = [Order(id: 7, lines: ["tea"])].freeze()
+    const first = orders.first() ?? panic("no orders")   // a Frozen<Order>
+    print(first.lines)                                   // reading works
+    let mine = first.unfreeze()                          // a plain Order
+    mine.lines.push("cake")
+    print(mine.lines)
+    let ids = orders.map(o => o.id)                      // a plain [Int]: map makes it
+    ids.push(8)
+    print(ids)
+}

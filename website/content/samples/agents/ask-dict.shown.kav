@@ -1,0 +1,17 @@
+type Shelf {
+    /// whether each item is in stock
+    in_stock: {String: Bool}
+    /// the item that sells best, and how many sold
+    best: (String, Int)
+}
+
+fn main() {
+    // The model writes in_stock as [{"key": "pen", "value": true}, …]
+    // and best as {"0": "pen", "1": 12}; the program gets a dict and a tuple.
+    const shelf = ask<Shelf>("Look over the shelf.") catch e => {
+        print(`failed: {e}`)
+        return
+    }
+    print(shelf.in_stock)
+    print(shelf.best)
+}

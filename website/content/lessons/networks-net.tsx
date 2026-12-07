@@ -22,6 +22,7 @@ export const socketsDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>conn.read()</C> gives the bytes that came, or <C>none</C> once the other side has closed: <C>?? break</C> ends the loop then.</li>
         <li>While a task waits for the network, the program&apos;s other tasks run.</li>
+        <li>Copies of a connection share it, so one task may read it while another writes to it: a write waiting for room doesn&apos;t hold up the read, nor the other way round.</li>
         <li>Addresses are text, <C>&quot;host:port&quot;</C>; port <C>0</C> asks the system for a free one.</li>
       </ul>
       <H2>Every function</H2>
@@ -35,6 +36,9 @@ export const socketsDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="stdlib/net/net.kav" line={13} symbol="pub type NetError" />
         <SrcRef file="tests/conformance/08-capabilities/network-access-keeps-to-its-host.kav" label="Denied, tested" />
+        <SrcRef file="docs/spec/14-standard-library/10-net.md" line={27} symbol="one task may read a connection" label="spec 14.10 · read and write at once" />
+        <SrcRef file="runtime/net/src/net/poller.rs" line={131} symbol="waiters" label="a reader and a writer, each woken" />
+        <SrcRef file="tests/conformance/14-standard-library/net-one-connection-reads-and-writes-at-once.kav" label="read and write at once, tested" />
       </div>
       <H2>Limits and sizes</H2>
       <Limits id="network" />
@@ -107,7 +111,7 @@ export const tlsDoc: LessonDoc = {
       <SpecCode file="14-standard-library/10-net.md" number="14.10" text={'roots: "system"'} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>It is opt-in. Without it, a program checks certificates the same way on every machine, whatever the machine has installed.</li>
-        <li>It works on <C>net.connect_tls</C>, <C>conn.start_tls</C> and <C>net.connect_quic</C>, and on an HTTP <Link href="/docs/networks/http/serving-http-3/#a-client-that-remembers">Client</Link>.</li>
+        <li>It works on <C>net.connect_tls</C>, <C>conn.start_tls</C> and <C>net.connect_quic</C>, on <C>http.request</C> and <C>http.get3</C>, and on an HTTP <Link href="/docs/networks/http/serving-http-3/#a-client-that-remembers">Client</Link>.</li>
         <li>The store is the current user&apos;s trusted roots on Windows, the trust settings on macOS, and OpenSSL&apos;s file and folder (such as <C>/etc/ssl/certs</C>) on Linux. <C>SSL_CERT_FILE</C> or <C>SSL_CERT_DIR</C>, when set, take its place.</li>
         <li>It is read once, the first time a connection asks for it. A store that can&apos;t be read, or holds no usable certificate, fails the call with <C>Failed</C>, its reason starting with <C>roots:</C>, before anything is sent.</li>
         <li><C>&quot;system&quot;</C> is the whole value: the system&apos;s store and PEM certificates are not combined.</li>
