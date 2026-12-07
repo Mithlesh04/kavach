@@ -10,4 +10,4 @@ print(1, 2, 3, sep: ", ")          // 1, 2, 3
 print("loading", end: "")          // loading, and the next print goes on this line
 ```
 
-- `debug(…)` takes values, `sep:` and `end:` as `print` does. It prints them with their file and line, to standard error. It works anywhere, needs no capability, and is **removed from release builds**: `kavach run` prints it, native code (`kavach build`, `kavach run --native`) leaves it out, argument and all. So `debug(reveal(secret))` shows a secret while you develop and never in production.
+- `debug(…)` takes values, `sep:` and `end:` as `print` does. It prints them to standard error, after their file and line: `debug(total)` prints `shop.kav:12: 42`. *Not built yet:* today the line starts `[shop.kav:12] `. It works anywhere, needs no capability, and is **removed from release builds**: `kavach run` prints it, native code (`kavach build`, `kavach run --native`) leaves it out, argument and all. So `debug(reveal(secret))` shows a secret while you develop and never in production.

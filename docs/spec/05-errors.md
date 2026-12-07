@@ -105,7 +105,7 @@ fn main() ! Error {
 }
 ```
 
-When `main` returns an error, the program prints it and exits with code 1.
+When `main` returns an error, the program prints it and exits with code 1. An error with fields prints as `print` shows it (1.11): `error: NotFound(path: "a.txt")`.
 
 When a script has no error type of its own to give, `Error(message)` makes an error that is only its message:
 
@@ -147,7 +147,7 @@ A **panic** is a bug, not an expected failure. It stops the current task. Panics
 - `.unwrap()` on `none`
 - running out of stack (very deep recursion, 3.8)
 - asking for more memory than Kavach allows in one go, such as `"ab".repeat(n)` asking for more than 1 GB of text, a range made into a list of more numbers than 1 GB holds, each counted at its own size (8 bytes for a 64-bit number, 4 for a 32-bit one, so at most 134,217,728 `Int`s; a number wider than 64 bits at its width rounded up to whole 8-byte words, 16 bytes for 128 bits and 32 for 256), as `(0..9223372036854775807).to_list()` (`out of memory: a list of the N numbers of a range`), or a list grown past its limit (2.2). A range's `to_list()`, and the other calls that ask for one large block, fail with a `MemoryError` instead when the program handles it (5.10)
-- an explicit `panic("message")`
+- an explicit `panic("message")`, which may stand anywhere a value or a statement may: in a `match` arm, an `if`, or a line of its own
 
 **When the machine itself runs out of memory**, which Kavach can't see coming, the whole program ends: native code exits with code 101 and `panic: out of memory (asked for N bytes)`, or the system ends it first (on Linux, code 137). The interpreter, a tool for development, may end without that message. A server that must survive this caps what one request may ask for, as `ServeLimits` does (14.11).
 
@@ -233,6 +233,8 @@ The error's message becomes `loading settings: <original message>`. The original
 
 Ctrl+C, a closed terminal and `SIGTERM` end the program the way `cli.exit` does: what it printed is flushed, and logs and traces are sent before it ends ([decision 0062](../decisions/0062-crashes-restarts-and-clocks.md)). A second Ctrl+C ends it at once.
 
+These exits run no `drop` (6.1): a value's cleanup is skipped, so a `TempFile` stays on the disk. Work that must be cleaned up on a stop takes a hold with `cli.on_stop` (below) and cleans up itself.
+
 **Finishing before a stop.** A program with work it must not cut off (requests being answered, a file half written, a queue to empty) takes a hold with `cli.on_stop(grace)` (14.6). While a hold is kept, the first stop signal doesn't end the program: `hold.asked()` turns `true`, and the program finishes what it is doing. It ends, with the signal's exit code, once every hold is let go of with `hold.done()`, or when the longest `grace` has passed, or when `main` returns; a second signal ends it at once. `http.serve` takes a hold of its own, so a server turns new connections away and finishes the requests under way before the program ends (14.11, [decision 0088](../decisions/0088-finishing-before-a-stop.md)).
 
 ```kavach
@@ -269,7 +271,15 @@ fn main() uses Clock {
 - A spot instance, a preempted cloud machine or a Kubernetes pod being taken away gets `SIGTERM`, so it needs no name.
 - Windows has no `SIGUSR1` or `SIGUSR2`: naming them does nothing there, so the same program runs on a laptop and on a cluster. Windows' own stops (Ctrl+C, Ctrl+Break, closing the console, logging off, shutting down) stop the program as the table above says.
 
-In debug builds, an error also records every `try` it passed through. When `main` returns the error, this **error trace** is printed below the message, so you can see the path the error took without a debugger.
+In debug builds, an error also records every `try` it passed through. When `main` returns the error, this **error trace** is printed below the message, so you can see the path the error took without a debugger. `kavach run` prints it as one `  at <file>:<line>` line for each `try`, the innermost first, in the form of a panic's place (above):
+
+```
+error: NotFound(path: "app.toml")
+  at config.kav:12
+  at main.kav:4
+```
+
+*Not built yet:* the error trace. Today only the message is printed.
 
 These messages never go to standard output, so a program's real output stays clean.
 

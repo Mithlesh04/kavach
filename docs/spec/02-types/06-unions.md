@@ -19,6 +19,13 @@ const s = Shape.Circle(radius: 2.0)
 
 - A variant may have the name of a built-in type, such as `List` or `Error`: `Kind.List` is the variant, and `List` stays the built-in type.
 - Unions are inspected with `match` (chapter 4), which must cover every variant.
+- A union may have one variant: `type Id = Id(value: Int)`.
+- A variant may hold its own union directly, so a tree needs no wrapper:
+
+  ```kavach
+  type Expr = Num(value: Int) | Add(left: Expr, right: Expr)
+  const e = Expr.Add(left: Expr.Num(value: 1), right: Expr.Num(value: 2))
+  ```
 
 **Enums.** A union whose variants carry no fields is an enum:
 

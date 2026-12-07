@@ -29,8 +29,9 @@ const two = Int("2")                 // a literal is checked while compiling: ju
 | Any number → any number | Whole numbers convert exactly. A float or `Decimal` becomes a whole number by cutting off the fraction (`Int(2.7)` is `2`). A value that doesn't fit the target panics (`Int8(300)`, 5.6) |
 | Any value → `String` | Its text, as `print` shows it (`String(2.5)` is `"2.5"`) |
 | `String` → a number, `Bool` or `Char` | The text read whole, with spaces around it allowed. It **can fail** with a `ParseError`, so it takes `try` or `catch`. `Int("23sd")` fails, as does `Int("300")` into `Int8`. `Bool` reads `true` or `false`; `Char` reads text of exactly one character, trimming nothing: `Char(" ")` is a space, and `Char(" k ")` fails |
-| `Char` → a whole number | The character's Unicode code point: `Int('a')` is `97` |
+| `Char` → a whole number | The character's Unicode code point: `Int('a')` is `97`. A code point the type can't hold panics, as any number does: `Int8('é')` (233) |
 | A whole number → `Char` | The character with that code point. One that isn't a character (a negative number, a surrogate, above `0x10FFFF`) panics |
+| `Bool` → a number | A compile error: `Int(true)`. Write `if b { 1 } else { 0 }` |
 
 A number literal must fit its type: `const x: Float32 = 1e300` is a compile error, as `Float32` reaches only about `3.4e38`. A value worked out while the program runs that passes a float's largest is `inf`, as IEEE 754 says: `Float32(1e300)` of a `Float` variable is `inf`.
 
@@ -52,6 +53,15 @@ To find a number inside other text (`"order 23 shipped"`), use `std.text` (14.9)
 const rate: Decimal = 0.000000000000000000000000000001
 const huge: Decimal = 99999999999999999999999999999999999999.99
 print(huge + rate)        // 99999999999999999999999999999999999999.990000000000000000000000000001
+```
+
+A `Decimal` keeps its scale, the places after its point (1.11). `+` and `-` give the larger scale of the two, and `==` ignores the scale, comparing the values:
+
+```kavach
+const a: Decimal = 1.50
+const b: Decimal = 2.1
+print(a + b)              // 3.60
+print(a == 1.5)           // true
 ```
 
 Reading a `Decimal` from text fails when its exponent puts it beyond 10^10_000 or below 10^-10_000, as JSON's numbers do (2.12), so short text like `1e999999999` can't make a huge value. This holds for text from outside: `Decimal(text)`, `cli.parse` (14.6) and the text fields `json.decode_texts` reads (2.12). A literal in the program is read as written (for a maintainer's review).
@@ -128,7 +138,7 @@ fn port_of(n: Int) -> Int<range: 1..=65535> {
 - Arithmetic of two values of one range type gives that type; a result out of the range panics, as overflow does (5.6): `integer overflow: 65535 + 1 doesn't fit in Int<range: 1..=65535>`. `checked_add` gives `none`. Wrapping has no meaning for a range: `wrapping_add` on one is a compile error. `sum` adds with `+`, so a sum of range values is that range type too, and a total past the range panics; to add up counts that are each in a range, widen each one: `sales.sum(s => Int(s.units))`.
 - A literal given as a range value must be in the range: `const none_yet` above is an error. A literal on the right of an operator or a comparison need only be an `Int`, as the result is what is checked: `p - 1` and `p > 0` are allowed when `1` and `0` are not in the range.
 - The bit operators `& | ^ << >> ~` work on bits, not on values in a range: they are compile errors on a range. `Int(p) & 1` converts first.
-- Two ranges are two types, and a range is not a `bits` type: `Int<range: 0..=255>` is not `UInt8`. `Int(port)` always converts back. `Int<range: 1..=65535>(n)` converts, and panics when `n` is out of the range; under `try` or `catch` it fails with a `SizeError`, as above.
+- Two ranges are two types, and a range is not a `bits` type: `Int<range: 0..=255>` is not `UInt8`. Nor is a range an `Int`: a range value given where an `Int` is expected is a compile error. `Int(port)` always converts back. `Int<range: 1..=65535>(n)` converts, and panics when `n` is out of the range; under `try` or `catch` it fails with a `SizeError`, as above.
 
 **Fixed places: `Decimal<digits: 10, places: 2>`.** At most 10 digits in all, 2 of them after the point, as SQL's `NUMERIC(10, 2)`: from −99,999,999.99 to 99,999,999.99. `digits` is from 1 to 65,535 and `places` from 0 to `digits`, each a literal or a constant known while compiling; `digits` has the same bounds as a `bits` width (a maintainer, 2026-12-06). A plain `Decimal` keeps any number of digits, as above.
 

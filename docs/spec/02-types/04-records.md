@@ -23,6 +23,7 @@ const t = Triage(urgent: true)
 print(t.summary ?? "no summary")       // no summary
 ```
 - Records are **values**: assigning or passing a record never shares it (see chapter 6).
+- A record may have no fields, as a marker: `type Ready {}`, made with `Ready()`.
 
 ### Updating a record
 

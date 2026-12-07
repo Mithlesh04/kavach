@@ -116,11 +116,17 @@ const d = Dump(count: -1) catch e => {
 contracts = "public"    # "all" | "public" | "none"
 ```
 
-A failed contract is a **panic** (5.6) with a message that shows the contract and the values involved:
+A failed contract is a **panic** (5.6). Its message is the contract, and its place, in the form of 5.8, is the line of the `require`, `ensure` or `invariant`:
 
 ```
-contract failed: require amount > 0
-  in withdraw(account, amount) at bank.kav:12
+panic: contract failed: require amount > 0
+  at bank.kav:12
+```
+
+*Not built yet:* the call and the values involved, below the place:
+
+```
+  in withdraw(account, amount)
   amount = -5
 ```
 
@@ -201,6 +207,12 @@ fn clamp_low(x: Int) -> Int
 ```
 
 A `for` over a range of known numbers passes its first and last values too, as in 1.8: `for i in -3..0 { half(i) }` is an error, with `i` as the first value that breaks the `require`.
+
+The standard library's contracts count too: a call of a standard function with a known value that breaks its `require` is a compile error, as for a program's own function.
+
+```kavach
+const s = audio.sound([], 10, 1)  // error: this call always breaks `require rate >= 1000` of `audio.sound`: `rate` is 10
+```
 
 A value the compiler can't know (read from input, worked out in a loop) is still checked when the program runs (7.4).
 

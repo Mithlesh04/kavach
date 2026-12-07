@@ -55,7 +55,7 @@ const order: Json = {
 }
 ```
 
-`json.of(value)` converts any value (below). A `Json` is a value like any other (chapter 6): copies never share changes, and it is freed as soon as nothing holds it. It prints as compact JSON text. Two `Json` values are equal when they are the same variant with equal contents; objects compare like dicts, so the order of keys doesn't count (1.8).
+`json.of(value)` converts any value (below). A `Json` is a value like any other (chapter 6): copies never share changes, and it is freed as soon as nothing holds it. It prints as compact JSON text. Two `Json` values are equal when they are the same variant with equal contents; objects compare like dicts, so the order of keys doesn't count (1.8). Compared with a literal, the literal becomes a `Json`: `value == 2` is true when `value` is the JSON number `2`, and `value == "ok"` when it is the text `ok`.
 
 ### std.json
 
@@ -78,7 +78,8 @@ const order: Json = {
 **Encoding** works on every value ([decision 0132](../../decisions/0132-json-for-every-value.md)):
 
 - Numbers (sized integers too), `Bool`, `String`, and `Char` (text of one character). `Decimal` and `BigInt` are numbers with all their digits; `big_as_text: true` writes them as text instead, for readers such as JavaScript that round numbers past 2^53. `NaN` and infinities are written as `null`, and a negative zero `Float` as `0.0`, as JavaScript does; JSON text read in and written back keeps its own `-0.0`.
-- Lists, sets and tuples are arrays. Records are objects, with the fields in declared order. Dicts are objects, with their keys as text (below).
+- A `Float` keeps its point: `2.0` is written `2.0`, not `2`, so it reads back as a `Float`.
+- Lists, sets and tuples are arrays. Records are objects, with the fields in declared order; an anonymous record's, in the order its type writes them (2.14). Dicts are objects, with their keys as text (below).
 - An optional is its value, or `null` for `none`. A union variant without fields is its name as text; one with fields is `{"Variant": {fields}}`. A variant that carries a value (2.6) is that value instead: its text, or its number (below).
 - `Bytes` is base64 text, and `std.time`'s `Date`, `Time` and `DateTime` are ISO 8601 text (both below). `Json` is itself.
 - `Shared(x)` is `x`. A `Weak` is its value while it lives, and `null` once it was freed.
@@ -152,7 +153,7 @@ const a = json.decode<Order>(text)                               // Invalid: `no
 const b = json.decode<Order>(text, unknown: JsonUnknown.Ignore)  // `note` is skipped
 ```
 
-**A type's schema** is a `Json` value a program can read: a record is `{"type": "object", "properties": {...}, "required": [...]}` with its fields in the order they are declared, and an anonymous record (2.14) the same, its fields in the order of their names, `Int` and the sized integers are `{"type": "integer"}`, with `"minimum": 0` for the unsigned ones (`UInt8` to `UInt64`), `Float` and `Decimal` `{"type": "number"}`, `Bool` `{"type": "boolean"}`, `String` `{"type": "string"}`, a list `{"type": "array", "items": ...}`, an optional `{"anyOf": [..., {"type": "null"}]}`, a union `{"anyOf": [...]}` of its variants as JSON writes them (for variants that carry values, `{"type": "string", "enum": [...]}` of the texts or `{"type": "integer", "enum": [...]}` of the numbers), and a dict with `String` keys `{"type": "object", "additionalProperties": ...}`. A type's doc comment (`///`) becomes its schema's `"description"`, and so does a field's. When both a field and its type have one, the field's comes first in one `"description"`, then the type's: `"How sure the model is. How sure."`. A type with no schema (dicts with other keys, sets, tuples, functions) is a compile error, and so is a record or union holding one, however deep. `ask<T>` (8.4) sends dicts and tuples in a shape of its own, as a model answers closed objects only.
+**A type's schema** is a `Json` value a program can read: a record is `{"type": "object", "properties": {...}, "required": [...]}` with its fields in the order they are declared, and an anonymous record (2.14) the same, its fields in the order its type writes them (*not built yet:* today in the order of their names), `Int` and the sized integers are `{"type": "integer"}`, with `"minimum": 0` for the unsigned ones (`UInt8` to `UInt64`), `Float` and `Decimal` `{"type": "number"}`, `Bool` `{"type": "boolean"}`, `String` `{"type": "string"}`, a list `{"type": "array", "items": ...}`, an optional `{"anyOf": [..., {"type": "null"}]}`, a union `{"anyOf": [...]}` of its variants as JSON writes them (for variants that carry values, `{"type": "string", "enum": [...]}` of the texts or `{"type": "integer", "enum": [...]}` of the numbers), and a dict with `String` keys `{"type": "object", "additionalProperties": ...}`. A type's doc comment (`///`) becomes its schema's `"description"`, and so does a field's. When both a field and its type have one, the field's comes first in one `"description"`, then the type's: `"How sure the model is. How sure."`. A type with no schema (dicts with other keys, sets, tuples, functions) is a compile error, and so is a record or union holding one, however deep. `ask<T>` (8.4) sends dicts and tuples in a shape of its own, as a model answers closed objects only.
 
 ```kavach
 type Point {

@@ -1,6 +1,8 @@
 # 1.1 Source files
 
 - Source files are UTF-8 text with the extension `.kav`. A byte order mark (U+FEFF), which some Windows editors put at a file's start, counts as a space.
+- A line may end with `\n` or with `\r\n`, as Windows editors write: `\r\n` is read as `\n`.
+- Indentation may use spaces or tabs. `kavach fmt` (12.7) indents with 4 spaces a level, so a tab at the start of a line becomes spaces; text over lines (1.7) is kept as written.
 - A statement ends at the end of a line. There are no semicolons.
 - A statement continues on the next line when the line ends with an operator, `,`, `(`, `[` or `{`, or when the next line starts with `.` (method chains).
 - Inside `( … )` and `[ … ]`, line breaks never end a statement. Inside `{ … }` they do, even when the braces are inside parentheses (a lambda body in a call).

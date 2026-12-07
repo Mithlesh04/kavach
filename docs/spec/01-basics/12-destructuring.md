@@ -17,11 +17,11 @@ const { city = "unknown" } = address      // city is `String?` in the record: St
 - `...rest` (last only) gets the items after the others, as a list: empty when there are none.
 - When the value is a list literal with an item for every name (`[2, 3]`), no name can be missing, so the names have the items' own types.
 - **A record** is taken apart by field name; `age: years` names the variable differently. A field the record doesn't have is a compile error. A default fills a field of type `T?` when it is `none`, giving a `T`.
-- **A dict** is taken apart by key, its pattern written like a dict literal: `"asha": a` reads key `"asha"` into `a`; a bare name is the key spelled like it (`port` reads `"port"`), as in JavaScript's `{ port }`. A key may be missing, so a name is `V?`, or `V` with a default. A bare name or `name: …` is a text key; other keys are written as literals (`7: seven`).
+- **A dict** is taken apart by key, its pattern written in braces like a dict literal (2.2): `"asha": a` reads key `"asha"` into `a`; a bare name is the key spelled like it (`port` reads `"port"`), as in JavaScript's `{ port }`. A key may be missing, so a name is `V?`, or `V` with a default. A bare name or `name: …` is a text key; other keys are written as literals (`7: seven`). Whether braces take apart a record or a dict, the value's type says. *Not built yet:* today a dict pattern is written in `[ ]`.
 
 ```kavach
-const ["asha": a, "ravi": r] = ages       // a: Int?, r: Int?
-const [host: server, port = 8080] = settings   // server: String?, port: Int
+const {"asha": a, "ravi": r} = ages       // a: Int?, r: Int?
+const {host: server, port = 8080} = settings   // server: String?, port: Int
 ```
 
 - Patterns nest: an item, a dict value or a field can be taken apart in turn, by a list, dict or record pattern in its place.
@@ -30,7 +30,7 @@ const [host: server, port = 8080] = settings   // server: String?, port: Int
 const [first, [x, y]] = pairs             // pairs: [[Int]]; x and y are Int?
 const [_, [low = 0, high = 0]] = pairs    // low and high are Int
 const { home: { city } } = user           // home: Address, so city: String
-const [config: [port = 8080]] = settings  // settings: {String: {String: Int}}
+const {config: {port = 8080}} = settings  // settings: {String: {String: Int}}
 ```
 
 - When the part a nested pattern takes apart may be missing (a list item, a dict value, a `T?` field), every name inside it is `none` when it is, so their types are optional, unless they have defaults. A part with a default of its own (`[x, y] = [0, 0]`) is never missing.

@@ -5,7 +5,7 @@
 | Arithmetic | `+ - * / % ** @` | `Int / Int` is an `Int` (truncated). Overflow is checked (see 5.6). `a ** b` is `a` to the power `b`, both the same number type, a whole number or a float: on `Decimal` it is a compile error that says to multiply instead. For whole numbers it panics when `b` is negative or the result doesn't fit. `+` also joins two `String`s, two `Bytes` (2.13), and two lists of the same type (2.2). A program's own types get operators through interfaces (2.16). `a @ b` is the matrix product (14.33), for a type with `MatMul` |
 | Comparison | `== != < <= > >=` | |
 | Logic | `and or not` | Words, not symbols, for readability: `!ready`, `&&` and `\|\|` are compile errors that say which word to write |
-| Bits | `& \| ^ << >> ~` | Integers only. `a << n` panics when the result doesn't fit (5.6); both shifts panic when `n` is negative or not less than the type's width in bits. `>>` keeps the sign |
+| Bits | `& \| ^ << >> ~` | Integers only. `a << n` panics when the result doesn't fit (5.6); both shifts panic when `n` is negative or not less than the type's width in bits. `>>` keeps the sign. The shift amount `n` is always an `Int`, whatever the type of `a`: `bits << n` with `bits: UInt8` and `n: Int`. *Not built yet:* today `n` must have `a`'s type |
 | Optional | `??` `?.` | See 2.7 |
 | Range | `..` `..=` | `0..10` excludes 10; `0..=10` includes it. A range always has an end; `0..infinity` never ends (below) |
 | Index and slice | `x[i]` `x[a:b:step]` `x[#k]` `m[i, j]` | One item, a slice, `k` from the end, one part per dimension (2.19). A program's own types get them through interfaces (2.16) |
@@ -37,6 +37,21 @@ print(-2 ** 2)                         // -4
 ```
 
 When in doubt, use parentheses. `kavach fmt` never removes parentheses that help readability.
+
+More rules for single operators:
+
+- `and` and `or` stop early: `b` in `a and b` is worked out only when `a` is `true`, and in `a or b` only when `a` is `false`. So `xs.len() > 0 and xs[0] == 1` never reads past the end.
+- A range whose end comes before its start holds nothing: `for i in 3..1` runs no round.
+- An optional compares with a plain value of its type: `found == 3` with `found: Int?` is `true` only when it holds 3.
+- A minus written before a literal belongs to the literal (1.7), so a method call takes it along: `-7.abs()` is `7`. *Not built yet:* today the minus applies to the call's result, giving `-7`.
+- A unary minus on an unsigned type (`UInt8` … `UInt64`) is a compile error: its result would never fit. *Not built yet:* today it compiles.
+- `x in xs` outside a `for` is a `not-kavach` error that says to write `xs.contains(x)`. *Not built yet:* today it is a `syntax` error.
+
+```kavach
+const xs = [1, 2]
+print(xs.len() > 2 and xs[5] == 0)    // false: xs[5] is never read
+print(-7.abs())                       // 7
+```
 
 Operands are worked out left to right, as written: the left one before the right one, and a method's value before its arguments ([3.10](../03-functions.md#310-the-order-things-are-worked-out-in)).
 

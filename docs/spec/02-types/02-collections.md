@@ -119,6 +119,10 @@ A limit goes with the collection: a copy has it too (`let b = a`), and so does t
 
 Dicts and sets keep **insertion order**: iterating visits items in the order they were first added, so output and tests are always repeatable.
 
+- A dict literal that writes a key twice keeps the last value, in the place of the first: `{"a": 1, "b": 2, "a": 3}` is `{"a": 3, "b": 2}`.
+- `keys()` and `values()` give lists, in that order: `ages.keys()` is a `[String]`.
+- `is_full()` on a list, dict or set with no limit is `false`.
+
 Methods of lists: `len`, `is_empty`, `is_full`, `get`, `first`, `last`, `contains`, `enumerate`, `push`, `swap`, and `filter`, `map`, `flat_map`, `any`, `all`, `sum` with a lambda (an empty list's `sum` is the zero of the lambda's result: `0`, or `0.0` for a `Float`). Methods of dicts: `len`, `is_empty`, `is_full`, `get`, `contains_key`, `keys`, `values`, `remove`. Sets have `any`, `all`, `count`, `sum`, `find`, `for_each`, `map` and `filter` too, over their values in insertion order. More methods, and sets', are in [14.2](../14-standard-library/02-built-in-methods.md#142-methods-of-built-in-types).
 
 There is one way to set an item: `items[i] = v` changes an item of a list, and `ages[name] = v` adds or changes a key. `push` and `remove` change the collection they are called on, so like assignment they need a `let`:
@@ -172,7 +176,7 @@ const has = (0..10).contains(10)                // false: 10 is past the end
 const digits = (0..10).to_list()                // [0, 1, …, 9]
 ```
 
-A range is a value: a variable, a list or a lambda's parameter can hold it, and a `for` and the methods above read it as they read `a..b` written in place. It prints as its start and its end left out, so `0..=4` prints `0..5`. Two ranges are equal when their starts are equal and their ends, counted as left out, are equal: `0..=4 == 0..5` is `true`.
+A range is a value: a variable, a list or a lambda's parameter can hold it, and a `for` and the methods above read it as they read `a..b` written in place. It prints as its start and its end left out, so `0..=4` prints `0..5`. When the end left out would not fit the range's type, it prints its last value with `..=` instead: a `UInt8` range `250..=255` prints `250..=255`. *Not built yet:* today it prints `250..256`. Two ranges are equal when their starts are equal and their ends, counted as left out, are equal: `0..=4 == 0..5` is `true`.
 
 ```kavach
 const r = 1..=3

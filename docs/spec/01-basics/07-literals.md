@@ -33,7 +33,8 @@ print(`first\nsecond\ttab \u{1F600}`)
 print(`a literal \{ brace and a \` backtick`)
 ```
 
-- Escapes in a template: `\n`, `\r` (a carriage return, as protocols that end lines with `\r\n` need), `\t`, `\\`, `` \` ``, `\{`, `\u{1F600}`. A `Char` reads the same escapes: `'\n'`.
+- Escapes in a template: `\n`, `\r` (a carriage return, as protocols that end lines with `\r\n` need), `\t`, `\\`, `` \` ``, `\{`, `\u{1F600}`. A `Char` reads the same escapes, and `\'` for the quote itself: `'\n'`, `'\''`.
+- An escape a template doesn't know, such as `\q`, is a compile error with the code `syntax` (13.6).
 - In a template, a `{` must close on its own line.
 - A string in quotes that looks like it wanted a template gets a warning that says to write it in backticks: `"Hello, {name}"` when `name` is a name in scope there, and `"a\nb"` when every backslash is `\n`, `\t` or `\r` and the text isn't a Windows path; `"…"` holding braces or backslashes meant as text needs nothing.
 - `r"…"` and Python's `f"…"` are compile errors that say what to write: a quoted string is raw already, and a template is written in backticks.

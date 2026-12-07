@@ -95,6 +95,17 @@ match found {                                    // found: Shape?
 }
 ```
 
+In a `match` on an optional, a name arm after the `none` arm takes the value inside, so its type is `T`, not `T?`:
+
+```kavach
+match found_age {                                // found_age: Int?
+    none => "unknown",
+    age => `{age + 1} next year`,               // age: Int
+}
+```
+
+**Fields in a pattern** are taken by position (`Shape.Rect(w, h)`), or by name with `field: pattern` (`Shape.Rect(width: w)`). A bare name that is one of the fields' names takes that field, wherever it stands: `Shape.Rect(height)` binds the height. Mixing such a name with names taken by position is a compile error, since it reads wrong: `Shape.Rect(height, w)` would take the height twice. Write `Shape.Rect(w, h)` or `Shape.Rect(width: w, height)`. *Not built yet:* today the mix compiles, and both names take the height.
+
 An arm may leave instead of giving a value: `return`, `fail`, `break` or `continue`. The `match` then has the value of the arm that was taken, and the code after it runs only when one that gives a value was:
 
 ```kavach
@@ -268,7 +279,7 @@ A list is written one way in a loop: its own slots or its rows, with one `w`. Wr
 - **`on threads(n)` is for waiting work:** its rounds run at the same time, each in a task of its own as `spawn thread` makes it (9.8), at most `n` at once; before round `i` starts, round `i - n` is waited for, as `parallel_map` does (9.3). A round may do I/O, and what rounds print or write happens in the order of their turns (9.7). It follows the same rules as `on cores` for what it changes: each round gets copies of the values it reads (9.5), and its slot writes and whole-number sums are applied when it is waited for, in round order, so the loop's result is the one-core result. A loop whose body leaves early (`break`, `return`, `fail`, `try`) runs its rounds one after another.
 - **It covers that loop only.** A loop nested inside runs on one core in each round unless it has its own `on`; when both levels do, they share the cores.
 - **Leaving early works as on one core.** `continue`, `break`, labels, `return`, `fail` and `try` are allowed: the first round in order that leaves decides, and rounds after it change nothing.
-- **How many cores:** `cores` is all the program may use (`[run] cores` in `kavach.toml`, or `KAVACH_CORES`, which wins when both are set; all of the machine's by default, never more than a container or CPU affinity allows). `cores(n)` asks for at most `n`; more than exist uses all it may. A count of 0 or less is a compile error when written as a number, a panic when worked out while running. `threads(n)` may exceed the cores, as its rounds mostly wait, up to `[run] threads` (256 by default) in all: when that many rounds of all the program's `on threads` loops run, a loop waits for its own oldest round before starting another, and a loop with none running still starts one, so nested loops can't wait for each other forever.
+- **How many cores:** `cores` is all the program may use (`[run] cores` in `kavach.toml`, or `KAVACH_CORES`, which wins when both are set; all of the machine's by default, never more than a container or CPU affinity allows). `cores(n)` asks for at most `n`; more than exist uses all it may. A count of 0 or less is a compile error when written as a number, a panic when worked out while running; so is `threads(0)`. `KAVACH_CORES` must be a whole number of 1 or more: `0` or text that isn't a number stops the program at its start with an error that names it, and `KAVACH_SERIAL`, when set, wins over it. `threads(n)` may exceed the cores, as its rounds mostly wait, up to `[run] threads` (256 by default) in all: when that many rounds of all the program's `on threads` loops run, a loop waits for its own oldest round before starting another, and a loop with none running still starts one, so nested loops can't wait for each other forever.
 - `while` can't take `on`: each round depends on the one before. `on`, `cores` and `threads` are names everywhere else.
 - `on` also goes before a value, for library work and the GPU (15.2): `on cores(1) numbers.sort()` works the value out with library work (a big `sort`, a matrix `@`) on at most 1 core, `on cpu particles.map(step)` keeps its GPU maps on the CPU, and `on gpu(1) particles.map(step)` runs them on GPU 1. It covers the one value after it, and gives the same value as without it: `on cores xs.sum(f)` spreads a list's sum over the cores with exact part sums, so even a float sum has the same bits (14.2, [Grouping and statistics](14-standard-library/02-built-in-methods.md#grouping-and-statistics)). A count of 0 or less is a compile error when written as a number, a panic when worked out while running. `on gpu(n)` numbers the GPUs from 0, as `system.gpus()` lists them; a negative number written in the code is a compile error, and choosing a GPU needs `uses Gpu` (15.6).
 

@@ -50,6 +50,17 @@ A signature (2.10) writes a generic type with its arguments: `fn launder(p: Pair
 
 A generic function's type arguments are worked out from its arguments and from where its result goes. When nothing says what one is, write it at the call: with `fn zero<T>() -> T? { none }`, `print(zero())` is a compile error, and `print(zero<Int>())` prints `none`.
 
+A type parameter with no bound (`T`) can be printed and put in text, as any value can (1.11). A method called on it is a `no-method` compile error: nothing says it has one. Give it a bound for that (below).
+
+```kavach
+fn show<T>(x: T) -> String {
+    `value: {x}`              // fine: every value prints
+}
+fn size<T>(x: T) -> Int {
+    x.len()                   // compile error (no-method): `T` has no method `len`
+}
+```
+
 A generic function is compiled once for each type it is called with (below), so it may call itself, directly or through other generic functions, only with types that don't grow. A call that gives a type made from the caller's own type parameter, as `[T]` for `T`, and comes back to the caller is a compile error: each round would need a new copy of the function, and the copies would never end. Giving the same parameters, in any order, or a type written out, as `Int`, is fine.
 
 ```kavach
@@ -143,7 +154,7 @@ const w = Grid<Float, 2, 3>(rows: g.rows)          // compile error: write `widt
 - The same type with other numbers is another type. A `Grid<Float, width: 2, height: 3>` given where a `Grid<Float, width: 3, height: 2>` is expected is a compile error naming both.
 - A type is compiled once for each set of numbers it is used with, as for each type (above). The numbers are not stored in each value.
 
-**Functions with number parameters.** A function or method declares them the same way. They are worked out from the arguments, as type arguments are; when they can't be, write them at the call.
+**Functions with number parameters.** A function or method declares them the same way. They are worked out from the arguments, as type arguments are, a list literal's length too (`dot(u, [4.0, 5.0, 6.0])` below); when they can't be, write them at the call.
 
 ```kavach
 fn dot<n: Int>(a: [Float]<len: n>, b: [Float]<len: n>) -> Float {
@@ -200,7 +211,7 @@ const d: [Int, max: 2] = []                             // compile error: write 
 | An index written as a number past a `len`: `v[3]` of a `[Float]<len: 3>` | An index worked out while running, as for any list |
 | `a @ b` of two tensors whose shapes are in their types | Tensor shapes the types leave out (14.33) (not built yet) |
 
-**Into a type with numbers.** A value whose type has the numbers may be given where the type without them is expected: a `Bytes<len: 32>` where `Bytes` is, a `Tensor<Float, shape: [3, 4]>` where `Tensor<Float, dims: 2>` is. A `Decimal` with places is the exception: it is not given where a plain `Decimal` is (2.1). The other way takes `try` or `catch`: the type with its numbers, called with the value, fails with a `SizeError` when the value doesn't fit, as `try Int(text)` fails with a `ParseError` (2.1) and `try Dump(...)` with an `InvariantError` (7.3). Without `try` or `catch` it is a compile error, unless the value is a literal, which is checked while compiling.
+**Into a type with numbers.** A value whose type has the numbers may be given where the type without them is expected: a `Bytes<len: 32>` where `Bytes` is, a `Tensor<Float, shape: [3, 4]>` where `Tensor<Float, dims: 2>` is. A `Decimal` with places is the exception: it is not given where a plain `Decimal` is (2.1); nor is a range given where an `Int` is (`Int<range: …>`, 2.1). The other way takes `try` or `catch`: the type with its numbers, called with the value, fails with a `SizeError` when the value doesn't fit, as `try Int(text)` fails with a `ParseError` (2.1) and `try Dump(...)` with an `InvariantError` (7.3). Without `try` or `catch` it is a compile error, unless the value is a literal, which is checked while compiling.
 
 ```kavach
 fn pair(xs: [Int]) -> [Int]<max: 2> ! SizeError {
