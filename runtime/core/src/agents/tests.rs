@@ -12,6 +12,7 @@ fn guard(mode: Mode, state: Option<PathBuf>) -> Guard {
         state,
         audit_json: false,
         otlp: None,
+        signing_key: None,
         under_way: UnderWay::Average,
     };
     let rules = vec![
@@ -132,6 +133,7 @@ fn saved_calls_count_after_a_reboot_and_a_clock_set_back() {
         state: Some(path),
         audit_json: false,
         otlp: None,
+        signing_key: None,
         under_way: UnderWay::Average,
     };
     let rules = vec![Rule::new("Payments", "count <= 5", Some("month"))];

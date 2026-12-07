@@ -395,6 +395,7 @@ impl<'a> Lowerer<'a> {
                     None => Tree::Null,
                 },
             ),
+            ("audit_key".into(), file(settings.audit_key_env)),
             ("state".into(), file(settings.state)),
             ("under_way".into(), text(&settings.under_way)),
             ("rules".into(), Tree::Array(rules)),

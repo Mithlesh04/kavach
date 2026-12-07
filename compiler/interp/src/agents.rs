@@ -66,6 +66,7 @@ impl<'a> Interp<'a> {
         }
         let journal = (settings.journal.as_ref())
             .map(|p| kavach_runtime_core::journal::Journal::open(p.into()));
+        let signing_key = self.audit_seal(settings.audit_key_env.as_deref(), span)?;
         let settings = Settings {
             name: decl.name.name.clone(),
             mode: match settings.mode {
@@ -76,6 +77,7 @@ impl<'a> Interp<'a> {
             audit: settings.audit_log.map(Into::into),
             audit_json: settings.audit_format.as_deref() == Some("json"),
             otlp: self.audit_otlp(settings.audit_otlp),
+            signing_key,
             state: settings.state.map(Into::into),
             under_way: kavach_runtime_core::agents::UnderWay::named(&settings.under_way),
         };
@@ -385,12 +387,28 @@ fn named_args<'a>(decl: &FnDecl, args: &Args<'a>) -> Vec<(String, Value<'a>)> {
         .collect()
 }
 
-impl Interp<'_> {
+impl<'a> Interp<'a> {
     /// Where `agent`'s audit entries go besides its file (spec 8.6); the
     /// first such agent sets how they are sent.
     fn audit_otlp(&self, wanted: bool) -> Option<(String, String)> {
         let target = wanted.then(|| self.c.config.otlp_collector()).flatten()?;
         kavach_runtime_core::agents::set_audit_sink(crate::otlp::export_audit);
         Some(target)
+    }
+
+    /// Chains the audit log's records (decision 0186), and gives the key
+    /// in the variable `key_env` that signs them, or stops with a panic.
+    fn audit_seal(
+        &self,
+        key_env: Option<&str>,
+        span: Span,
+    ) -> Result<Option<kavach_runtime_core::agents::SigningKey>, Flow<'a>> {
+        #[cfg(feature = "crypto")]
+        kavach_runtime_core::agents::set_audit_seal(kavach_runtime_net::audit_seal::audit_seal());
+        let Some(var) = key_env else {
+            return Ok(None);
+        };
+        let key = kavach_runtime_core::agents::signing_key(var);
+        key.map(Some).map_err(|why| self.panic(why, span))
     }
 }

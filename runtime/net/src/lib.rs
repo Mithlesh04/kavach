@@ -16,6 +16,8 @@
 
 pub mod ai;
 #[cfg(feature = "crypto")]
+pub mod audit_seal;
+#[cfg(feature = "crypto")]
 pub mod crypto;
 #[cfg(feature = "sockets")]
 pub mod net;

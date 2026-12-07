@@ -44,6 +44,7 @@ usage:
                             add one from git; both fetch it and write kavach.lock
   kavach update             fetch every git dependency again, rewrite kavach.lock (spec 10.12)
   kavach audit                              list unsafe code, revealed secrets and capability use (spec 10.5)
+  kavach audit verify <log> [--key <public key>]   check an audit log's chain and signatures (spec 8.6)
   kavach approvals                          the requests the project's agents wait on (spec 8.3)
   kavach approve <id> --as <name>           approve one
   kavach deny <id> --as <name> [--reason <text>]   refuse one

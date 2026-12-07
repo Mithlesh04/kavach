@@ -1,0 +1,16 @@
+// Rule: An agent whose audit records are signed with a key in an environment variable that is not set doesn't start: the program stops with a panic, so no record goes unsigned.
+// Spec: 8.6
+// expect output: starting
+// expect panic: the audit log's signing key KAVACH_TEST_NO_AUDIT_KEY is not set
+
+agent Bot {
+    settings AgentSettings(audit: Audit(file: "kavach-t-unsigned.log", signing_key_env: "KAVACH_TEST_NO_AUDIT_KEY"))
+
+    can Ai
+}
+
+fn main() {
+    print("starting")
+    const _bot = Bot.start()
+    print("started")
+}

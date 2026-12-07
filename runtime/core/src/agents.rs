@@ -78,6 +78,8 @@ pub struct Settings {
     pub audit_json: bool,
     /// The OpenTelemetry collector and service each entry goes to as well.
     pub otlp: Option<(String, String)>,
+    /// The key that signs each audit record (decision 0186).
+    pub signing_key: Option<SigningKey>,
     /// How `tokens` counts the `ask`s still waiting for their answer.
     pub under_way: UnderWay,
 }
@@ -447,6 +449,10 @@ pub use approvals::{
 };
 pub use rules::{Rule, covers};
 mod audit;
+mod chain;
+mod chain_check;
+pub use chain::{Seal, SigningKey, key_from, set_audit_seal, signing_key};
+pub use chain_check::{CheckSignature, verify_chain};
 mod lock;
 pub use lock::{lock_folder, unlock_all};
 mod state;

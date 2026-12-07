@@ -42,6 +42,10 @@ pub(crate) fn expand(args: Vec<String>) -> Vec<String> {
     ) {
         return args;
     }
+    // `kavach audit verify <log>` reads a log, not the program (spec 8.6).
+    if command == "audit" && args.get(1).is_some_and(|a| a == "verify") {
+        return args;
+    }
     let mut rest: Vec<String> = args[1..].to_vec();
     // Kavach's own flags come before the file, and stay there: one moved
     // behind it would be the program's argument, so `--dry-run` would run

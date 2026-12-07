@@ -241,6 +241,9 @@ pub struct AgentConfig {
     pub audit_format: Option<String>,
     /// Each audit entry to the `[log.otlp]` collector too (spec 8.6).
     pub audit_otlp: bool,
+    /// The environment variable holding the key that signs each audit
+    /// record (spec 8.6, decision 0186).
+    pub audit_key_env: Option<String>,
     /// `Average`, `Largest` or `NotCounted`: how `tokens` counts the
     /// `ask`s under way (spec 8.3).
     pub under_way: String,

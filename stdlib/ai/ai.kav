@@ -85,6 +85,9 @@ pub type Audit {
     pub format?: AuditFormat
     /// none: false; true: each entry to the `[log.otlp]` collector too
     pub otlp?: Bool
+    /// none: unsigned; the environment variable holding the Ed25519 secret
+    /// key, as base64, that signs each record
+    pub signing_key_env?: String
 }
 
 /// An agent's settings (spec 8.5, decision 0060): its `settings`.

@@ -100,7 +100,7 @@ pub fn agent_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
         RtOp::AgentStart => {
             let description = with_str(a, |s| s.to_string());
             release(a);
-            let agent = start(&description);
+            let agent = start(&description, line);
             // One program per agent (decision 0073): its folder is locked.
             if let Some(state) = &agent.guard.settings.state
                 && let Err(why) = kavach_runtime_core::agents::lock_folder(state)
@@ -313,7 +313,8 @@ pub(crate) fn with_pending<R>(id: i64, f: impl FnOnce(&mut Pending, &mut Started
 }
 
 /// A guard from the description the compiler wrote (`lower_agents.rs`).
-fn start(description: &str) -> Started {
+/// A signing key that can't be used stops the program at `line`.
+fn start(description: &str, line: i32) -> Started {
     let tree = json::parse(description, &json::Limits::default()).unwrap_or(Tree::Null);
     let field = |name: &str| match &tree {
         Tree::Object(fs) => fs.iter().find(|(k, _)| k == name).map(|(_, v)| v),
@@ -349,6 +350,16 @@ fn start(description: &str) -> Started {
                 _ => None,
             },
             _ => None,
+        },
+        signing_key: {
+            // The audit log's chain and its key (decision 0186).
+            kavach_runtime_core::agents::set_audit_seal(
+                kavach_runtime_net::audit_seal::audit_seal(),
+            );
+            text(field("audit_key")).map(|var| {
+                kavach_runtime_core::agents::signing_key(&var)
+                    .unwrap_or_else(|why| crate::rt::panic_with(&why, line))
+            })
         },
         state: text(field("state")).map(Into::into),
         under_way: UnderWay::named(&text(field("under_way")).unwrap_or_default()),

@@ -4,11 +4,11 @@
 
 //! An agent's audit log (spec 8.6): one entry per call, as text or as a
 //! JSON line, and to an OpenTelemetry collector too when the agent's
-//! `Audit` says `otlp: true`.
+//! `Audit` says `otlp: true`. Each record is chained to the one before
+//! (`chain.rs`).
 
-use super::{Check, Guard, SINK, unix_ms};
+use super::{Check, Guard, SINK, chain, unix_ms};
 use crate::json::{self, Tree};
-use std::io::Write;
 
 impl Guard {
     /// Appends one call to the audit log (spec 8.6): its verdict and what
@@ -98,7 +98,7 @@ impl Guard {
                 c.shown
             )
         };
-        if let Err(why) = append(path, &entry) {
+        if let Err(why) = self.append(path, &entry) {
             self.lost(path, &why, &entry);
         }
     }
@@ -119,7 +119,19 @@ impl Guard {
         } else {
             format!("{} {} {text}\n", utc_now(), self.settings.name)
         };
-        append(path, &entry)
+        self.append(path, &entry)
+    }
+
+    /// Appends `entry` to the audit log at `path`, chained to the record
+    /// before it and signed when the settings have a key (decision 0186).
+    fn append(&self, path: &std::path::Path, entry: &str) -> Result<(), String> {
+        let json = self.settings.audit_json;
+        let entry = if json {
+            entry.to_string()
+        } else {
+            chain::indented(entry)
+        };
+        chain::append(path, &entry, json, self.settings.signing_key.as_ref())
     }
 
     /// An entry that couldn't be written: it goes to standard error, and
@@ -170,19 +182,6 @@ impl Guard {
             }
         }
     }
-}
-
-/// Appends `entry` to the audit log at `path`.
-fn append(path: &std::path::Path, entry: &str) -> Result<(), String> {
-    if let Some(dir) = path.parent() {
-        let _ = std::fs::create_dir_all(dir);
-    }
-    std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(path)
-        .and_then(|mut f| f.write_all(entry.as_bytes()))
-        .map_err(|e| e.to_string())
 }
 
 /// `2026-11-02T10:14:07Z`.

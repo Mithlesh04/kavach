@@ -6,6 +6,7 @@
 
 mod approvals;
 mod audit;
+mod audit_verify;
 mod bundle;
 mod context;
 mod deps;
@@ -116,6 +117,7 @@ fn cli() -> ExitCode {
         ["new", name] => project::new(name),
         ["add", rest @ ..] => deps::add(rest),
         ["update"] => deps::update(),
+        ["audit", "verify", rest @ ..] => audit_verify::verify(rest),
         ["audit", rest @ ..] => audit::audit(rest),
         ["approvals"] => approvals::list(),
         ["approve", id, rest @ ..] => approvals::answer(true, id, rest),

@@ -60,6 +60,7 @@ impl Compiled {
             journal: kept(setup.journal, "journal"),
             audit_format: audit.and_then(|a| a.json.then(|| "json".to_string())),
             audit_otlp: audit.is_some_and(|a| a.otlp),
+            audit_key_env: audit.and_then(|a| a.signing_key_env.clone()),
             under_way: setup.under_way.unwrap_or_else(|| "Average".into()),
         }
     }

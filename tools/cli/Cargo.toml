@@ -24,12 +24,9 @@ kavach-pipeline = { path = "../../compiler/pipeline" }
 kavach-svd = { path = "../svd" }
 kavach-runtime-core = { path = "../../runtime/core" }
 kavach-runtime-native = { path = "../../runtime/native" }
+kavach-runtime-net = { path = "../../runtime/net" }
 kavach-runtime-tracy = { path = "../../runtime/tracy" }
 kavach-runtime-unpack = { path = "../../runtime/unpack" }
-
-[dev-dependencies]
-# A Google token's RS256 signature checked in tests/ai_google.rs.
-kavach-runtime-net = { path = "../../runtime/net" }
 
 [lints]
 workspace = true

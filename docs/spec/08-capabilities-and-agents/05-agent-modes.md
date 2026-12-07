@@ -33,6 +33,7 @@ type Audit {
     file?: String          // none: "audit.log", in the agent's folder
     format?: AuditFormat   // none: Text; JsonLines: one JSON object per entry
     otlp?: Bool            // none: false; true: each entry to the `[log.otlp]` collector too
+    signing_key_env?: String  // none: unsigned; the variable holding the Ed25519 key that signs each record
 }
 ```
 

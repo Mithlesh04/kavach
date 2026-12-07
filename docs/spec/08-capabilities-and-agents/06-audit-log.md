@@ -56,7 +56,34 @@ With `Audit(format: AuditFormat.JsonLines)` in the agent's settings, each entry 
 {"time":"2026-11-04T22:40:12Z","agent":"Reviewer","request":3,"call":"Ai.ask","shown":"ask(\"Review this clause: …\")","verdict":"allowed","model":"claude-opus-5-5","input_tokens":412,"output_tokens":96,"result":"ok Verdict(risky: true, reason: \"…\")"}
 ```
 
-With `otlp: true` as well, and a collector in `[log.otlp]` (14.12), each entry also goes to that collector as an OpenTelemetry log record named `AgentAudit`, with the JSON line's fields as attributes (`agent`, `request`, `call`, `verdict`, `moved_on`, `model`, `input_tokens`, `output_tokens`, `cost`, `result`; `cost` as the line's text after `cost: `; `moved_on` as text, `claude-opus-5-5: RateLimited`, joined by `; `) and `WARN` for a refused call, `INFO` otherwise. It is sent in batches by the thread that sends `std.log` events, so a slow collector never holds up an agent, and the file stays the record that counts. `otlp: true` without a `[log.otlp]` section is an error.
+With `otlp: true` as well, and a collector in `[log.otlp]` (14.12), each entry also goes to that collector as an OpenTelemetry log record named `AgentAudit`, its body the call with its arguments as the text line shows it (secret ones as `<secret>`), with the JSON line's fields as attributes (`agent`, `request`, `call`, `verdict`, `moved_on`, `model`, `input_tokens`, `output_tokens`, `cost`, `result`; `cost` as the line's text after `cost: `; `moved_on` as text, `claude-opus-5-5: RateLimited`, joined by `; `) and `WARN` for a refused call, `INFO` otherwise. It is sent in batches by the thread that sends `std.log` events, so a slow collector never holds up an agent, and the file stays the record that counts. `otlp: true` without a `[log.otlp]` section is an error.
+
+**Each record carries the hash of the one before** ([decision 0186](../../decisions/0186-audit-records-in-a-hash-chain.md)), so a record changed, removed or put in after it was written can be found. A record is an entry or a note: a line that doesn't start with two spaces, and the lines after it that do. A value with a line break goes on in a line of its own, indented by two spaces, so where a record ends is never in doubt. Each record ends with `prev:`, the SHA-256 of the whole record before it in the file, as written, in lowercase hexadecimal; the first record of a file has 64 zeros. The examples above leave it out:
+
+```
+2026-11-02T10:14:07Z RefundBot request#8812 Payments.refund(order_id: 1042, amount: 7499.00)
+  verdict: allowed
+  result: ok Receipt(id: "re_3Kx…")
+  prev: 0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8
+```
+
+In a JSON line, `prev` is the last field: `…,"result":"ok Receipt(id: \"re_3Kx…\")","prev":"0e5751c0…"}`. After a restart, the chain goes on from the last record in the file.
+
+**Signed records.** `Audit(signing_key_env: "AUDIT_KEY")` signs each record with Ed25519. The environment variable holds the secret key `crypto.ed25519_secret()` gives (14.19), as base64 (`base64.encode(key)`, 14.20). A record gets a `signature:` line after its `prev:` line: the signature, in base64, of the record up to and with its `prev:` line. In a JSON line, `signature` comes after `prev`, the signature of the line as it would be without it. The key is read when the agent starts; a variable that is not set, or holds no Ed25519 secret key, stops the program there with a panic, `the audit log's signing key AUDIT_KEY is not set (spec 8.6)`, so no record goes unsigned. The key never appears in the log, an error or the journal (8.7).
+
+```
+  prev: 0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8
+  signature: 3oP1XvV0Rr2…==
+```
+
+**Checking a log.** `kavach audit verify <log>` (10.5) reads each record in turn and checks its `prev`. With `--key <public key>`, the public key that goes with the secret one (`crypto.ed25519_public(key)`, in base64), it also checks that each record is signed by it. A log that holds prints how many records it checked, and exits with 0:
+
+```
+$ kavach audit verify agents/RefundBot/audit.log --key 9VvT0b…=
+ok: 214 records, each following the one before, each signed by the key
+```
+
+At the first record that breaks the chain, it says which and why, and exits with 1: `record 37 at line 112: its prev is not the hash of record 36`, `record 1 at line 1: its prev is not 64 zeros, so records before it are missing`, `record 37 at line 112: it is not signed by the key`. Without `--key`, signatures are not checked, and the line says so. Removing records from the end of a log breaks no chain: a copy of the last record's hash kept elsewhere, or the collector's copy of every entry (`otlp: true`), shows it.
 
 The audit log is append-only. Secret values (8.7) appear as `<secret>`.
 

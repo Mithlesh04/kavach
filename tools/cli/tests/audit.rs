@@ -196,3 +196,159 @@ fn audit_lists_each_packages_default_capabilities() {
         "{text}"
     );
 }
+
+/// An agent that makes two calls, its audit log in `format`, signed with
+/// the key in `AUDIT_KEY` when `signed`.
+fn chained_project(name: &str, format: &str, signed: bool) -> std::path::PathBuf {
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-audit-{name}-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(dir.join("src")).unwrap();
+    fs::write(dir.join("kavach.toml"), "[package]\nname = \"chain\"\n").unwrap();
+    let key = if signed {
+        ", signing_key_env: \"AUDIT_KEY\""
+    } else {
+        ""
+    };
+    let program = format!(
+        "type PayError = Declined | Denied(reason: String)
+
+capability Payments {{
+    fn pay(n: Int) -> Int ! PayError
+}}
+
+type Till: Payments {{
+    fn pay(self, n: Int) -> Int ! PayError {{
+        n
+    }}
+}}
+
+agent Bot {{
+    settings AgentSettings(audit: Audit(file: \"audit.log\", format: AuditFormat.{format}{key}), state: false, journal: false)
+    can Payments.pay
+    on charge(n: Int) -> Int ! Error {{
+        try Payments.pay(n)
+    }}
+}}
+
+fn main() ! Error {{
+    const bot = Bot.start(Payments: Till())
+    print(try bot.charge(1) + try bot.charge(2))
+}}
+"
+    );
+    fs::write(dir.join("src/main.kav"), program).unwrap();
+    dir
+}
+
+/// Runs `kavach` with `args` in `dir`, with `AUDIT_KEY` set to `key`.
+fn kavach_in(dir: &std::path::Path, args: &[&str], key: &str) -> std::process::Output {
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_kavach"));
+    cmd.args(args).current_dir(dir).env("AUDIT_KEY", key);
+    cmd.output().unwrap()
+}
+
+/// Each record carries the hash of the one before (spec 8.6, decision
+/// 0186), in both engines, across runs; `kavach audit verify` checks the
+/// chain and names the record a change breaks.
+#[test]
+fn audit_records_chain_and_verify_finds_a_change() {
+    for native in [false, true] {
+        let dir = chained_project(&format!("chain-{native}"), "Text", false);
+        let run: &[&str] = if native {
+            &["run", "--native", "src/main.kav"]
+        } else {
+            &["run", "src/main.kav"]
+        };
+        for _ in 0..2 {
+            let out = kavach_in(&dir, run, "");
+            assert!(
+                out.status.success(),
+                "{}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+        }
+        let log = fs::read_to_string(dir.join("audit.log")).unwrap();
+        assert!(
+            log.contains(&format!("  prev: {}\n", "0".repeat(64))),
+            "{log}"
+        );
+        let ok = kavach_in(&dir, &["audit", "verify", "audit.log"], "");
+        let shown = String::from_utf8_lossy(&ok.stdout);
+        assert!(ok.status.success(), "native: {native}: {shown}{log}");
+        assert!(
+            shown.starts_with("ok: 4 records, each following the one before"),
+            "{shown}"
+        );
+        fs::write(
+            dir.join("audit.log"),
+            log.replacen("pay(n: 1)", "pay(n: 9)", 1),
+        )
+        .unwrap();
+        let broken = kavach_in(&dir, &["audit", "verify", "audit.log"], "");
+        let shown = String::from_utf8_lossy(&broken.stdout);
+        assert_eq!(broken.status.code(), Some(1), "{shown}");
+        assert!(
+            shown.contains("record 2 at line 5: its prev is not the hash of record 1"),
+            "{shown}"
+        );
+        let _ = fs::remove_dir_all(&dir);
+    }
+}
+
+/// With `signing_key_env`, each JSON line is signed with Ed25519: the
+/// public key checks it, another key doesn't, and the secret key is never
+/// written. A key that isn't set stops the program when the agent starts.
+#[test]
+fn signed_audit_records_check_with_the_public_key() {
+    use kavach_runtime_net::crypto::{ed25519_public, ed25519_secret};
+    let b64 = |b: &[u8]| kavach_runtime_core::base64::encode(b, false, true);
+    let secret = ed25519_secret();
+    let (key, public) = (b64(&secret), b64(&ed25519_public(&secret).unwrap()));
+    let other = b64(&ed25519_public(&ed25519_secret()).unwrap());
+    for native in [false, true] {
+        let dir = chained_project(&format!("signed-{native}"), "JsonLines", true);
+        let run: &[&str] = if native {
+            &["run", "--native", "src/main.kav"]
+        } else {
+            &["run", "src/main.kav"]
+        };
+        let unset = kavach_in(&dir, run, "");
+        let stderr = String::from_utf8_lossy(&unset.stderr);
+        assert!(!unset.status.success(), "native: {native}");
+        assert!(
+            stderr.contains("the audit log's signing key AUDIT_KEY is not set"),
+            "{stderr}"
+        );
+        let out = kavach_in(&dir, run, &key);
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let log = fs::read_to_string(dir.join("audit.log")).unwrap();
+        assert!(
+            log.lines().all(|l| l.contains("\",\"signature\":\"")),
+            "{log}"
+        );
+        assert!(!log.contains(&key), "{log}");
+        let ok = kavach_in(
+            &dir,
+            &["audit", "verify", "audit.log", "--key", &public],
+            "",
+        );
+        let shown = String::from_utf8_lossy(&ok.stdout);
+        assert!(
+            shown.starts_with("ok: 2 records") && shown.contains("each signed by the key"),
+            "native: {native}: {shown}{log}"
+        );
+        let wrong = kavach_in(&dir, &["audit", "verify", "audit.log", "--key", &other], "");
+        let shown = String::from_utf8_lossy(&wrong.stdout);
+        assert_eq!(wrong.status.code(), Some(1), "{shown}");
+        assert!(
+            shown.contains("record 1 at line 1: it is not signed by the key"),
+            "{shown}"
+        );
+        let _ = fs::remove_dir_all(&dir);
+    }
+}

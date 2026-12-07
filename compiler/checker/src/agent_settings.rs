@@ -37,6 +37,8 @@ pub struct AuditSetup {
     /// `JsonLines`: one JSON object per entry.
     pub json: bool,
     pub otlp: bool,
+    /// The environment variable holding the key that signs each record.
+    pub signing_key_env: Option<String>,
 }
 
 const NOT_KNOWN: &str = "an agent's settings are chosen when the program is built: write `AgentSettings(…)` with plain values, or call a function with no parameters that gives one, such as `standard()`, perhaps `with { … }` (spec 8.5)";
@@ -156,6 +158,7 @@ fn set_field(s: &mut AgentSetup, name: &str, v: &Expr) -> Option<()> {
                         _ => return None,
                     },
                     ("otlp", ExprKind::Bool(b)) => audit.otlp = *b,
+                    ("signing_key_env", _) => audit.signing_key_env = Some(text(&a.value)?),
                     _ => return None,
                 }
             }
