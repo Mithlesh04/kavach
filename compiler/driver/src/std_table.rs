@@ -174,6 +174,11 @@ pub(crate) const BUILTIN: &[(&str, &str, &str)] = &[
         include_str!("../../../stdlib/tensor/fft.kav"),
     ),
     (
+        "std/tensor/quant.kav",
+        "std.tensor.quant",
+        include_str!("../../../stdlib/tensor/quant.kav"),
+    ),
+    (
         "std/tensor.kav",
         "std.tensor",
         include_str!("../../../stdlib/tensor/tensor.kav"),

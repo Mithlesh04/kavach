@@ -1,0 +1,10 @@
+// Rule: `quantize` requires a tensor whose last size is a multiple of 32, the numbers of a block.
+// Spec: 14.35
+// expect panic: contract failed: require self.shape.len() > 0 and self.shape[#1] % 32 == 0
+
+use std.tensor
+
+fn main() {
+    const q = tensor.zeros<Float32>([32, 16]).quantize(Quant.Q8)
+    print(q.shape)
+}

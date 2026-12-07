@@ -8,8 +8,8 @@
 // result is the same on every machine. The type's other methods are in
 // `ops.kav` (operators), `reduce.kav` (reductions), `order.kav`
 // (sorting, joining and splitting), `linalg.kav` and `decompose.kav`
-// (linear algebra) and `fft.kav` (the FFT); the work on shapes is in
-// `shapes.kav`.
+// (linear algebra), `fft.kav` (the FFT) and `quant.kav` (quantized
+// blocks); the work on shapes is in `shapes.kav`.
 
 use std.math
 use std.random as draw
@@ -21,6 +21,7 @@ use std.tensor.order
 use std.tensor.linalg
 use std.tensor.decompose
 use std.tensor.fft
+use std.tensor.quant
 
 /// Numbers in `shape.len()` dimensions: `items` holds them, the last
 /// dimension's next to each other. A tensor of `Bool` is a mask.

@@ -1,0 +1,18 @@
+// Rule: `q @ x` of a quantized matrix and a vector of `Float32`s is the product of its dequantized numbers and `x`, within `Float32`'s rounding.
+// Spec: 14.35, 14.7
+// expect output: [3]
+// expect output: [3]
+
+use std.math
+use std.tensor
+
+fn main() {
+    const w = tensor.of((0..192).map(i => Float32(math.sin(Float(i) * 0.29) * 3.0))).reshape([3, 64])
+    const x = tensor.of((0..64).map(i => Float32(math.cos(Float(i) * 0.13))))
+    for format in [Quant.Q8, Quant.Q4] {
+        const q = w.quantize(format)
+        const y = q @ x
+        print(y.shape)
+        tensor.assert_close(y, q.dequantize() @ x) catch e => print(e.why)
+    }
+}

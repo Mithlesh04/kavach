@@ -12,4 +12,5 @@
 | `decompose.kav` | `std.tensor.decompose`: `eig` of a symmetric matrix (Jacobi) and `svd` (one-sided Jacobi) |
 | `fft.kav` | `std.tensor.fft`: `fft` and `ifft` along an axis, radix-2 or Bluestein's, and a `Spectrum`'s `abs` |
 | `shapes.kav` | `std.tensor.shapes`: counting, broadcasting, keys of any length, and the lanes along an axis |
+| `quant.kav` | `std.tensor.quant` (spec [14.35](../../docs/spec/14-standard-library/35-quantized.md)): `Quantized`, weights in blocks of 32 numbers of 8 or 4 bits with a `Float16` scale each, as GGUF's `Q8_0` and `Q4_0`; `quantize`, `dequantize`, and `q @ x` of a quantized matrix and a vector |
 | `exact.kav` | `std.tensor.exact`: float sums that are exact, rounded once (decision 0135) |

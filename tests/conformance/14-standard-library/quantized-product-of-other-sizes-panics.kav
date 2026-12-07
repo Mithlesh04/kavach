@@ -1,0 +1,10 @@
+// Rule: `q @ x` needs `x`'s size to match the quantized matrix's last size, and panics naming both shapes.
+// Spec: 14.35
+// expect panic: `@` needs [2, 64]'s last size (64) to match [32]'s size (32)
+
+use std.tensor
+
+fn main() {
+    const q = tensor.zeros<Float32>([2, 64]).quantize(Quant.Q4)
+    print((q @ tensor.zeros<Float32>([32])).items)
+}

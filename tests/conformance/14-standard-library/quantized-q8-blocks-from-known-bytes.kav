@@ -1,0 +1,25 @@
+// Rule: A `Q8` block is a little-endian `Float16` scale and 32 numbers of one byte each, in two's complement; number `i` is the scale times byte `i`.
+// Spec: 14.35
+// expect output: 68
+// expect output: [0.5, -0.5, 63.5, -64.0, 0.0]
+// expect output: [-2.0, 254.0, -0.0]
+
+use std.tensor
+
+fn main() {
+    // Block 0: scale 0.5 (0x3800), then 1, -1, 127, -128 and zeros.
+    let bytes: [UInt8] = [0x00, 0x38, 1, 0xFF, 127, 0x80]
+    for _ in 0..28 {
+        bytes.push(0)
+    }
+    // Block 1: scale -2.0 (0xC000), then 1, -127 and zeros.
+    bytes += [0x00, 0xC0, 1, 0x81]
+    for _ in 0..30 {
+        bytes.push(0)
+    }
+    const q = Quantized(format: Quant.Q8, shape: [64], blocks: Bytes(bytes))
+    print(q.blocks.len())
+    const xs = q.dequantize().items
+    print(xs[0:5])
+    print(xs[32:35])
+}

@@ -1,0 +1,25 @@
+// Rule: Each number `quantize(Quant.Q4)` keeps comes back within one step of its block, the step at most the block's largest size over 8, rounded up to a `Float16`.
+// Spec: 14.35
+// expect output: true
+// expect output: true
+
+use std.math
+use std.tensor
+
+fn main() {
+    const xs = (0..96).map(i => Float32(math.cos(Float(i) * 0.61) * Float(i % 5 + 1)))
+    const back = tensor.of(xs).reshape([3, 32]).quantize(Quant.Q4).dequantize().items
+    let worst = 0.0
+    for b in 0..3 {
+        let a = 0.0
+        for i in b * 32..(b + 1) * 32 {
+            a = math.max(a, math.abs(Float(xs[i])))
+        }
+        const step = a / 8.0 * (1.0 + 1.0 / 1024.0)
+        for i in b * 32..(b + 1) * 32 {
+            worst = math.max(worst, math.abs(Float(xs[i]) - Float(back[i])) / step)
+        }
+    }
+    print(worst <= 1.0)
+    print((0..96).any(i => math.abs(Float(back[i]) - Float(xs[i])) > 0.0))
+}

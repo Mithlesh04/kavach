@@ -78,6 +78,7 @@ const bias = tensor.from_bytes<Float32>(try fs.map("model.safetensors", at: star
 - `T` is written, and is a number of fixed size, as for `as_list` (2.13): `Int8`, `Int16`, `Int32`, `Int`, `UInt8`, `UInt16`, `UInt32`, `UInt64`, `Float32` or `Float`. Another type, a type parameter, or no `T` at all is a compile error.
 - It requires a shape whose sizes are 0 or more, with a count that fits an `Int`, and `b` holding exactly that many numbers: `b.len()` is the count times the size of one `T`. Bytes left over, or too few, break the contract.
 - The bytes are little-endian, so a file reads the same on every machine. They need no alignment: the numbers are copied once, into the tensor's `items`. A tensor that shares a mapped file's memory, with no copy, is an open question (below).
+- Weights kept in blocks of 8 or 4 bits with a scale each, as GGUF's `Q8_0` and `Q4_0`, are a `Quantized` tensor, used with no copy ([14.35](35-quantized.md)).
 
 ## Shape, items and indexing
 

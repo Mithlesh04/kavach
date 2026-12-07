@@ -1,0 +1,307 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.tensor.quant (spec 14.35): numbers stored in blocks of 32 whole
+// numbers of 8 or 4 bits, each block with one `Float16` scale, laid out
+// as GGUF's `Q8_0` and `Q4_0` lay them out, so a model file's weights are
+// used as they are. Every result has the same bits on every machine: the
+// scales and numbers are exact `Float`s, and the product adds in one
+// order, never fusing a multiply with an add.
+
+use std.math
+use std.tensor.{Tensor}
+use std.tensor.shapes
+
+/// How a quantized tensor keeps its numbers: in blocks of 32, each with
+/// one scale; `Q8` in 8 bits each (GGUF's `Q8_0`), `Q4` in 4 (`Q4_0`).
+pub type Quant = Q8 | Q4
+
+/// A tensor of `Float32`s kept as blocks of whole numbers with a scale
+/// each. `blocks` are the bytes of a GGUF file's tensor, unchanged.
+pub type Quantized: MatMul<Tensor<Float32>, Tensor<Float32>> {
+    pub format: Quant
+    pub shape: [Int]
+    pub blocks: Bytes
+    invariant fits(format, shape, blocks.len())
+
+    /// The numbers as `Float32`s, each its block's scale times its whole
+    /// number, exactly.
+    pub fn dequantize(self) -> Tensor<Float32>
+        ensure result.shape == self.shape
+    {
+        let out: [Float32] = []
+        const per = block_size(self.format)
+        let at = 0
+        while at < self.blocks.len() {
+            const d = scale(self.blocks, at)
+            for t in 0..32 {
+                out.push(Float32(d * Float(number(self.blocks, at, t, self.format))))
+            }
+            at += per
+        }
+        Tensor(shape: self.shape, items: out)
+    }
+
+    /// `q @ x`: each row's numbers times `x`'s, added: each block's 32
+    /// products in order as `Float`s, times its scale, the blocks in
+    /// order, rounded once to `Float32`.
+    pub fn matmul(self, other: Tensor<Float32>) -> Tensor<Float32>
+        require self.shape.len() == 2 and other.shape.len() == 1
+    {
+        const (n, k) = (self.shape[0], self.shape[1])
+        if other.shape[0] != k {
+            panic(`\`@\` needs {self.shape}'s last size ({k}) to match {other.shape}'s size ({other.shape[0]})`)
+        }
+        if k == 0 {
+            return Tensor(shape: [n], items: (0..n).map(_ => Float32(0.0)))
+        }
+        const xs = other.items.map(x => Float(x))
+        Tensor(shape: [n], items: match self.format {
+            Quant.Q8 => rows_q8(self.blocks, n, k, xs),
+            Quant.Q4 => rows_q4(self.blocks, n, k, xs),
+        })
+    }
+}
+
+extend<T> Tensor<T> {
+    /// The tensor in blocks of 32 numbers of `format`, each block's scale
+    /// rounded up to a `Float16` and each number to its nearest step.
+    pub fn quantize(self, format: Quant) -> Quantized where T: Floating
+        require self.shape.len() > 0 and self.shape[#1] % 32 == 0
+        require self.items.all(x => quantizable(Float(x), format))
+        ensure result.shape == self.shape and result.format == format
+    {
+        const xs = self.items.map(x => Float(x))
+        let out: [UInt8] = []
+        let at = 0
+        while at < xs.len() {
+            const block = match format {
+                Quant.Q8 => q8_block(xs, at),
+                Quant.Q4 => q4_block(xs, at),
+            }
+            for byte in block {
+                out.push(byte)
+            }
+            at += 32
+        }
+        Quantized(format: format, shape: self.shape, blocks: Bytes(out))
+    }
+}
+
+/// Whether `shape` has a last size that is a multiple of 32 and counts
+/// `n` bytes of blocks of `format`.
+fn fits(format: Quant, shape: [Int], n: Int) -> Bool
+    example fits(Quant.Q8, [2, 32], 68)
+    example not fits(Quant.Q4, [2, 32], 68)
+    example not fits(Quant.Q8, [16], 17)
+    example not fits(Quant.Q8, [], 0)
+{
+    const count = shapes.count(shape) ?? return false
+    shape.len() > 0 and shape[#1] % 32 == 0 and n == count / 32 * block_size(format)
+}
+
+/// The bytes of one block: its scale's 2, then 32 numbers of 8 bits or 4.
+fn block_size(format: Quant) -> Int
+    example block_size(Quant.Q8) == 34
+    example block_size(Quant.Q4) == 18
+{
+    match format {
+        Quant.Q8 => 34,
+        Quant.Q4 => 18,
+    }
+}
+
+/// Whether `x` is finite and small enough for its block's scale to fit a
+/// `Float16`, whose largest is 65504.
+fn quantizable(x: Float, format: Quant) -> Bool
+    example quantizable(1.0, Quant.Q4)
+    example not quantizable(math.nan, Quant.Q8)
+    example not quantizable(600_000.0, Quant.Q4)
+{
+    const steps = match format {
+        Quant.Q8 => 127.0,
+        Quant.Q4 => 8.0,
+    }
+    x.is_finite() and math.abs(x) <= 65504.0 * steps
+}
+
+/// The scale of the block at `at`: its first two bytes, a `Float16`.
+fn scale(b: Bytes, at: Int) -> Float
+    require at >= 0 and at <= b.len() - 2
+    example scale(Bytes([0x00, 0x3C, 0x00, 0xC0]), 2) == -2.0
+{
+    half(Int(b[at]) | (Int(b[at + 1]) << 8))
+}
+
+/// Whole number `t` of the block at `at`, from 0 to 31.
+fn number(b: Bytes, at: Int, t: Int, format: Quant) -> Int
+    require t >= 0 and t < 32 and at >= 0 and at <= b.len() - block_size(format)
+    example number(Bytes([0x00, 0x3C, 0xFF] + (0..31).map(_ => UInt8(0))), 0, 0, Quant.Q8) == -1
+    example number(Bytes([0x00, 0x3C, 0x9F] + (0..15).map(_ => UInt8(0x88))), 0, 16, Quant.Q4) == 1
+{
+    match format {
+        Quant.Q8 => (Int(b[at + 2 + t]) ^ 128) - 128,
+        Quant.Q4 => if t < 16 { Int(b[at + 2 + t] & 15) - 8 } else { Int(b[at + t - 14] >> 4) - 8 },
+    }
+}
+
+/// The `Float16` whose bits are `h`, as a `Float`; each is exact.
+fn half(h: Int) -> Float
+    require h >= 0 and h < 65536
+    example half(0x3C00) == 1.0
+    example half(0xC000) == -2.0
+    example half(0x7BFF) == 65504.0
+    example half(0x0001) == 0.000000059604644775390625
+    example half(0x7C00) == math.inf
+{
+    const (e, m) = ((h >> 10) & 31, h & 1023)
+    const v = if e == 0 {
+        Float(m) * 0.000000059604644775390625
+    } else if e == 31 {
+        if m == 0 { math.inf } else { math.nan }
+    } else {
+        Float.from_bits(UInt64(((e + 1008) << 52) | (m << 42)))
+    }
+    if h & 0x8000 != 0 { -v } else { v }
+}
+
+/// The bits of the smallest `Float16` at or above `s`, from 0 to 65504.
+fn half_up(s: Float) -> Int
+    require s >= 0.0 and s <= 65504.0
+    example half_up(1.0) == 0x3C00
+    example half_up(1.0001) == 0x3C01
+    example half_up(0.0) == 0
+    example half_up(0.00000001) == 1
+    example half_up(65504.0) == 0x7BFF
+    example half_up(2047.5) == 0x6800
+{
+    // Below 2^-14 the steps are 2^-24 apart; at 1024 steps, the bits are
+    // 2^-14's.
+    if s < 0.00006103515625 {
+        return Int(math.ceil(s * 16_777_216.0))
+    }
+    const e = Int((s.bits() >> 52) & 2047) - 1023
+    const step = Float.from_bits(UInt64(e + 1013) << 52)
+    // From 1024 to 2048 steps: 2048 carries into the next exponent.
+    ((e + 15) << 10) + Int(math.ceil(s / step)) - 1024
+}
+
+/// The bytes of a `Q8` block of the 32 numbers of `xs` from `at`: the
+/// scale, the largest size over 127 rounded up to a `Float16`, then each
+/// number over it, rounded.
+fn q8_block(xs: [Float], at: Int) -> [UInt8]
+    require block_fits(xs, at, Quant.Q8)
+    example q8_block((0..32).map(_ => 0.0), 0) == (0..34).map(_ => UInt8(0))
+    example q8_block([1.0] + (0..31).map(_ => -0.5), 0)[0:4] == [9, 32, 127, 193]
+{
+    let a = 0.0
+    for i in at..at + 32 {
+        a = math.max(a, math.abs(xs[i]))
+    }
+    const bits = half_up(a / 127.0)
+    const d = half(bits)
+    let out = [UInt8(bits & 255), UInt8(bits >> 8)]
+    for i in at..at + 32 {
+        const q = if d == 0.0 { 0 } else { Int(math.round(xs[i] / d)).clamp(-127, 127) }
+        out.push(UInt8(q & 255))
+    }
+    out
+}
+
+/// The bytes of a `Q4` block of 32 numbers: the scale, its number of
+/// largest size over -8, its size rounded up to a `Float16`; then two
+/// numbers to a byte, each over the scale rounded a half up, from -8 to
+/// 7, plus 8: number `i` in byte `i`'s low four bits, `i + 16` in its
+/// high four.
+fn q4_block(xs: [Float], at: Int) -> [UInt8]
+    require block_fits(xs, at, Quant.Q4)
+    example q4_block((0..32).map(_ => 0.0), 0) == [UInt8(0), UInt8(0)] + (0..16).map(_ => UInt8(136))
+    example q4_block([8.0] + (0..31).map(_ => -8.0), 0)[0:4] == [0, 188, 240, 255]
+{
+    let m = 0.0
+    for i in at..at + 32 {
+        if math.abs(xs[i]) > math.abs(m) {
+            m = xs[i]
+        }
+    }
+    const bits = half_up(math.abs(m) / 8.0) | (if m > 0.0 { 0x8000 } else { 0 })
+    const d = half(bits)
+    let nibbles: [Int] = []
+    for i in at..at + 32 {
+        const q = if d == 0.0 { 0 } else { Int(math.floor(xs[i] / d + 0.5)).clamp(-8, 7) }
+        nibbles.push(q + 8)
+    }
+    let out = [UInt8(bits & 255), UInt8(bits >> 8)]
+    for i in 0..16 {
+        out.push(UInt8(nibbles[i] | (nibbles[i + 16] << 4)))
+    }
+    out
+}
+
+/// Whether `xs` has 32 numbers from `at`, each one `quantizable`.
+fn block_fits(xs: [Float], at: Int, format: Quant) -> Bool
+    example block_fits((0..40).map(_ => 1.0), 8, Quant.Q4)
+    example not block_fits((0..40).map(_ => 1.0), 9, Quant.Q4)
+{
+    if at < 0 or at > xs.len() - 32 {
+        return false
+    }
+    for i in at..at + 32 {
+        if not quantizable(xs[i], format) {
+            return false
+        }
+    }
+    true
+}
+
+/// `q @ x` for `Q8` blocks: `n` rows of `k` numbers, `xs` as `Float`s.
+fn rows_q8(b: Bytes, n: Int, k: Int, xs: [Float]) -> [Float32]
+    require k > 0 and k % 32 == 0 and xs.len() == k and shapes.count([n, k / 32, 34]) == b.len()
+    example rows_q8(Bytes([0x00, 0x3C, 2] + (0..31).map(_ => UInt8(0))), 1, 32, [3.0] + (0..31).map(_ => 0.0)) == [Float32(6.0)]
+{
+    let out: [Float32] = []
+    let at = 0
+    for _ in 0..n {
+        let total = 0.0
+        let j = 0
+        while j < k {
+            let s = 0.0
+            for t in 0..32 {
+                s += Float((Int(b[at + 2 + t]) ^ 128) - 128) * xs[j + t]
+            }
+            total += scale(b, at) * s
+            at += 34
+            j += 32
+        }
+        out.push(Float32(total))
+    }
+    out
+}
+
+/// `q @ x` for `Q4` blocks: `n` rows of `k` numbers, `xs` as `Float`s.
+fn rows_q4(b: Bytes, n: Int, k: Int, xs: [Float]) -> [Float32]
+    require k > 0 and k % 32 == 0 and xs.len() == k and shapes.count([n, k / 32, 18]) == b.len()
+    example rows_q4(Bytes([0x00, 0x3C, 0x8A] + (0..15).map(_ => UInt8(0x88))), 1, 32, [3.0] + (0..31).map(_ => 0.0)) == [Float32(6.0)]
+{
+    let out: [Float32] = []
+    let at = 0
+    for _ in 0..n {
+        let total = 0.0
+        let j = 0
+        while j < k {
+            let s = 0.0
+            for t in 0..16 {
+                s += Float(Int(b[at + 2 + t] & 15) - 8) * xs[j + t]
+            }
+            for t in 0..16 {
+                s += Float(Int(b[at + 2 + t] >> 4) - 8) * xs[j + 16 + t]
+            }
+            total += scale(b, at) * s
+            at += 18
+            j += 32
+        }
+        out.push(Float32(total))
+    }
+    out
+}

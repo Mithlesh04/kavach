@@ -1,0 +1,10 @@
+// Rule: A `Quantized` tensor holds exactly one block for each 32 numbers of its shape, whose last size is a multiple of 32; other bytes are a panic where it is made.
+// Spec: 14.35
+// expect panic: contract failed: invariant fits(format, shape, blocks.len())
+
+use std.tensor
+
+fn main() {
+    const q = Quantized(format: Quant.Q4, shape: [32], blocks: Bytes([0, 0, 0]))
+    print(q.shape)
+}

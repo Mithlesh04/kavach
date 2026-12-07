@@ -1,0 +1,26 @@
+// Rule: Each number `quantize(Quant.Q8)` keeps comes back within half its block's step, the step at most the block's largest size over 127, rounded up to a `Float16`.
+// Spec: 14.35
+// expect output: true
+// expect output: true
+
+use std.math
+use std.tensor
+
+fn main() {
+    const xs = (0..128).map(i => Float32(math.sin(Float(i) * 0.37) * Float(i % 7 + 1)))
+    const back = tensor.of(xs).reshape([4, 32]).quantize(Quant.Q8).dequantize().items
+    let worst = 0.0
+    for b in 0..4 {
+        let a = 0.0
+        for i in b * 32..(b + 1) * 32 {
+            a = math.max(a, math.abs(Float(xs[i])))
+        }
+        // A step is within 2^-10 of a / 127, relative.
+        const half_step = a / 127.0 * (1.0 + 1.0 / 1024.0) / 2.0
+        for i in b * 32..(b + 1) * 32 {
+            worst = math.max(worst, math.abs(Float(xs[i]) - Float(back[i])) / half_step)
+        }
+    }
+    print(worst <= 1.0)
+    print((0..128).any(i => math.abs(Float(back[i]) - Float(xs[i])) > 0.0))
+}

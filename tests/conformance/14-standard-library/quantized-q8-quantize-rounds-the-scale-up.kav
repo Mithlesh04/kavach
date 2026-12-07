@@ -1,0 +1,15 @@
+// Rule: `quantize(Quant.Q8)` takes as scale the smallest `Float16` at or above the block's largest size over 127, and each number over it, rounded to the nearest whole number.
+// Spec: 14.35
+// expect output: Bytes(09207fc1)
+// expect output: 1.0009078979492188 -0.49651336669921875
+
+use std.tensor
+
+fn main() {
+    // 1/127 is 0.0078740…; the Float16 at or above it is 1033 × 2^-17 (0x2009).
+    const w = tensor.of([1.0] + (0..31).map(_ => -0.5))
+    const q = w.quantize(Quant.Q8)
+    print(q.blocks[0:4])
+    const back = q.dequantize()
+    print(`{Float(back[0])} {Float(back[1])}`)
+}

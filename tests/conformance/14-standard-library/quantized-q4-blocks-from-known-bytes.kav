@@ -1,0 +1,20 @@
+// Rule: A `Q4` block is a little-endian `Float16` scale and 16 bytes; byte `i` holds number `i` in its low four bits and number `i + 16` in its high four, each `n` giving the scale times `n - 8`.
+// Spec: 14.35
+// expect output: 18
+// expect output: 3.5 -4.0 0.0
+// expect output: 0.5 -0.5 0.0
+
+use std.tensor
+
+fn main() {
+    // Scale 0.5 (0x3800); byte 0 is 0x9F, byte 1 0x70, the others 0x88.
+    let bytes: [UInt8] = [0x00, 0x38, 0x9F, 0x70]
+    for _ in 0..14 {
+        bytes.push(0x88)
+    }
+    const q = Quantized(format: Quant.Q4, shape: [32], blocks: Bytes(bytes))
+    print(q.blocks.len())
+    const xs = q.dequantize().items
+    print(`{xs[0]} {xs[1]} {xs[2]}`)
+    print(`{xs[16]} {xs[17]} {xs[18]}`)
+}
