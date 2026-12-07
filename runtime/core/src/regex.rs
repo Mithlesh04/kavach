@@ -10,7 +10,9 @@
 //! program. `regex.advanced` also allows lookaround and backreferences
 //! (the `fancy-regex` crate), with a limit on backtracking.
 
-/// The most backtracking steps an advanced pattern may take on one text.
+/// The most backtracking steps an advanced pattern may take in one search
+/// (spec 14.8): `find_all`, `replace_all` and `split` start a new count
+/// after each match.
 const BACKTRACK_LIMIT: usize = 1_000_000;
 
 /// Matching with an advanced pattern did too much work and gave up.
