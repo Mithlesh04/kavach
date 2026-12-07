@@ -39,6 +39,8 @@ tr '\n' '\0' < "$tmp/files" | xargs -0 grep -cI '' 2>/dev/null \
 # each Markdown file's headings as GitHub anchors (lowercase, punctuation
 # removed, spaces become hyphens) and each link, with its target's path
 # made plain; the shell then checks that each target exists.
+# xargs may split the files over several awk runs, so each run appends.
+: > "$tmp/slugs"; : > "$tmp/links"
 grep '\.md$' "$tmp/files" > "$tmp/md"
 tr '\n' '\0' < "$tmp/md" | xargs -0 awk -v slugs="$tmp/slugs" -v links="$tmp/links" '
     function plain(path,    n, parts, out, i, k) {
@@ -58,7 +60,7 @@ tr '\n' '\0' < "$tmp/md" | xargs -0 awk -v slugs="$tmp/slugs" -v links="$tmp/lin
     /^#+ / {
         h = $0; sub(/^#+ +/, "", h); h = tolower(h)
         gsub(/[][!"#$%&'"'"'()*+,.\/:;<=>?@\\^`{|}~]/, "", h); gsub(/ /, "-", h)
-        print plain(FILENAME) "\t" h > slugs
+        print plain(FILENAME) "\t" h >> slugs
     }
     {
         line = $0
@@ -69,7 +71,7 @@ tr '\n' '\0' < "$tmp/md" | xargs -0 awk -v slugs="$tmp/slugs" -v links="$tmp/lin
             path = link; anchor = ""
             if (index(link, "#")) { path = substr(link, 1, index(link, "#") - 1); anchor = substr(link, index(link, "#") + 1) }
             target = (path == "") ? FILENAME : dir "/" path
-            print FILENAME "\t" link "\t" plain(target) "\t" anchor > links
+            print FILENAME "\t" link "\t" plain(target) "\t" anchor >> links
         }
     }'
 touch "$tmp/slugs" "$tmp/links"
