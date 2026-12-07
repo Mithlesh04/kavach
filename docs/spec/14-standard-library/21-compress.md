@@ -21,7 +21,7 @@ Bytes made smaller, and made whole again, in the formats programs exchange: gzip
 
 A level outside its format's range breaks `encode`'s contract, `require level_fits(format, level)` (7.1), so it panics: it is a mistake in the program, not in the data.
 
-**Decoding stops at `most` bytes,** 64 MB unless the call says otherwise. A small input can expand to gigabytes (a "zip bomb"); past `most`, decoding fails with `TooLarge` instead of filling memory. The errors:
+**Decoding stops at `most` bytes,** 64 MB unless the call says otherwise. A small input can expand to gigabytes (a "zip bomb"); past `most`, decoding fails with `TooLarge` instead of filling memory. A negative `most` is a panic (a contract). The errors:
 
 | `CompressError` | When |
 |---|---|

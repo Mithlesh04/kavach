@@ -5,7 +5,7 @@ The system clipboard, behind the capability `Clipboard` (8.1): what a person cop
 | Function | Gives |
 |---|---|
 | `clipboard.read_text() -> String ! ClipboardError uses Clipboard` | The clipboard's text; fails with `Empty` when it holds none |
-| `clipboard.write_text(text) ! ClipboardError uses Clipboard` | Puts `text` on the clipboard, in place of what was there |
+| `clipboard.write_text(text) ! ClipboardError uses Clipboard` | Puts `text` on the clipboard, in place of what was there. Empty text is text too: `read_text` then gives `""`, not `Empty` |
 | `clipboard.read_image() -> Image? ! ClipboardError uses Clipboard` | The clipboard's picture as a `std.image` `Image` (14.29); `none` when it holds no picture |
 | `clipboard.write_image(img) ! ClipboardError uses Clipboard` | Puts the picture `img` on the clipboard, in place of what was there |
 

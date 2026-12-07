@@ -341,7 +341,7 @@ print(s.im.items)                 // [0.0, 0.0, 0.0, 0.0]
 print(s.ifft().re.items)          // [1.0, 0.0, -1.0, 0.0]
 ```
 
-- As in NumPy, `fft` doesn't scale and `ifft` divides by the length.
+- As in NumPy, `fft` doesn't scale and `ifft` divides by the length. A part that comes out zero may be `-0.0`, which prints so and is equal to `0.0` (1.8).
 - Any length works. A length that is a power of two uses the radix-2 algorithm; others use Bluestein's, through radix-2 transforms of a power of two at least twice as long. The angles come from `std.math`'s `sin` and `cos`, each from an angle of at most π/4, so quarter turns are exact; the result has the same bits everywhere (decision 0122).
 - `ifft` is the transform of the complex conjugates, conjugated and divided by the length.
 - `T` is `Float` or `Float32`.

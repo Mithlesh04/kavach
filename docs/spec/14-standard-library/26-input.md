@@ -25,8 +25,8 @@ fn steer(ship: Ship) -> Ship uses Input {
 | Function or method | Gives |
 |---|---|
 | `input.pads() -> [Pad]` | The gamepads connected now, by their numbers. The first call starts watching them |
-| `input.buttons() -> [String]` | The buttons of the standard layout, named by their place (below) |
-| `pad.is_down(button) -> Bool` | Whether the button is held |
+| `input.buttons() -> [String]` | The buttons of the standard layout, named by their place (below), always in the order listed there |
+| `pad.is_down(button) -> Bool` | Whether the button is held; `false` for a name that is no button |
 | `pad.rumble(strong, weak, millis)` | Makes the pad vibrate for `millis` milliseconds (0 to 60,000): its strong (low) motor at `strong` and its weak (high) one at `weak`, each from 0 to 1. Nothing happens for a pad that is gone or can't rumble |
 
 A `Pad` is a record:

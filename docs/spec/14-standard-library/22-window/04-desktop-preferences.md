@@ -7,7 +7,7 @@ A person chooses how their desktop looks: dark or light, an accent colour, high 
 | Field | Holds |
 |---|---|
 | `theme: Theme` | `Theme.Light` or `Theme.Dark`: the look the person chose for apps |
-| `accent: (r: Float, g: Float, b: Float)` | The accent colour, each part from 0 to 1, as `frame.clear` (14.24) takes it |
+| `accent: (r: Float, g: Float, b: Float)` | The accent colour, each part from 0 to 1, linear, as `frame.clear` (14.24) takes it, so it shows as the person chose it. *Not built yet:* today the parts are sRGB, so the accent shows lighter |
 | `high_contrast: Bool` | Whether a high-contrast look is on: draw with few, strong colours |
 | `reduced_motion: Bool` | Whether the person asked for less motion: skip or shorten animations |
 | `text_scale: Float` | How much larger to draw text than usual, 1 or more: `1.5` is half as large again |

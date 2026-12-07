@@ -23,19 +23,19 @@ Text (`String`):
 
 | Method | Gives |
 |---|---|
-| `len`, `is_empty`, `upper`, `lower`, `trim`, `starts_with`, `ends_with`, `repeat` | As their names say; `len` counts characters |
-| `s.split(sep)` | The parts of `s` between each `sep`: `"a,b".split(",")` is `["a", "b"]`. An empty `sep` is a panic that says to use `chars()`, as Python's `split` refuses one |
+| `len`, `is_empty`, `upper`, `lower`, `trim`, `starts_with`, `ends_with`, `repeat` | As their names say; `len` counts characters. `starts_with` and `ends_with` take a `String` or a `Char`, and every text starts and ends with `""` |
+| `s.split(sep)` | The parts of `s` between each `sep`: `"a,b".split(",")` is `["a", "b"]`. An empty `sep` is a panic that says to use `chars()`, as Python's `split` refuses one. `sep` may be a `Char`. Empty text gives one empty part: `"".split(",")` is `[""]` |
 | `s.contains(part)` | Whether `part` is in `s`; `part` is a `String` or a `Char`: `"aeiou".contains(c)`. An empty `part` is in every text: `"abc".contains("")` is `true` |
-| `s.replace(old, new)` | `s` with every `old` replaced |
-| `s.lines()` | The lines, without line endings; `"".lines()` is `[]`, as Python's `splitlines` and Rust's `lines` give |
+| `s.replace(old, new)` | `s` with every `old` replaced. An empty `old` is a panic, as an empty `sep` is for `split` |
+| `s.lines()` | The lines, without line endings; `"".lines()` is `[]`, as Python's `splitlines` and Rust's `lines` give. A line break at the end adds no empty line: `` `a\n`.lines() `` is `["a"]` |
 | `s.chars()` | The characters, as `[Char]` |
 | `s.index_of(part)` | The character position of the first `part`, or `none`; an empty `part` is found at once, at `0` |
 | `s[i]`, `s[#k]` | Character `i`, or `k` from the end, as a `Char` (2.19); counted as `len` counts; out of range panics |
 | `s[start:end:step]` | A slice (2.19): characters `start..end`, every `step`th; positions past the end are clamped. `s[:n]` is at most `n` characters, and `s[::-1]` is `s` reversed. There are no `slice` and `truncate` methods |
 | `s.trim_start()`, `s.trim_end()` | `s` without the white space at its start, or at its end, as `trim` takes it off both |
-| `s.last_index_of(part)` | The character position of the last `part`, or `none` |
+| `s.last_index_of(part)` | The character position of the last `part`, or `none`; an empty `part` is found at the end, at `len` |
 | `s.count(part)` | How many times `part` is in `s`, not counting overlaps: `"banana".count("ana")` is `1`. An empty `part` is counted between every two characters and at both ends: `s.len() + 1` |
-| `s.remove_prefix(p)`, `s.remove_suffix(p)` | `s` without `p` at its start, or at its end; `s` itself when it doesn't start or end with `p` |
+| `s.remove_prefix(p)`, `s.remove_suffix(p)` | `s` without `p` at its start, or at its end; `s` itself when it doesn't start or end with `p`. `p` may be a `String` or a `Char` |
 | `s.capitalize()` | `s` with its first character in upper case: `"asha".capitalize()` is `"Asha"` |
 | `s.title()` | Each word of `s` with its first character in upper case and the rest in lower case: `"the tALE of two".title()` is `"The Tale Of Two"`. Words are as `words()` finds them, and the spaces between them stay as they were |
 | `s.words()` | The parts of `s` between runs of spaces, tabs and line breaks: `"  to be	or ".words()` is `["to", "be", "or"]` |
@@ -54,7 +54,7 @@ Lists, in addition to 2.2:
 | `items.for_each(f)` | Calls `f` on every item, in order, for what it does; gives nothing: `names.for_each(n => print(n))` |
 | `items.count(f)` | How many items `f` is true for |
 | `items[start:end:step]` | A slice (2.19): items `start..end`, every `step`th, clamped to the list, as for text. `xs[:n]` is the first `n` items, `xs[n:]` all but them, and `xs[::-1]` a reversed copy. There are no `slice`, `take`, `skip` and `reverse` methods (2.19) |
-| `items.index_of(x)` | The position of the first `x`, or `none` |
+| `items.index_of(x)` | The position of the first `x`, or `none`. It compares with `==`, so `NaN` is never found (1.8) |
 | `items.min()`, `items.max()` | The smallest or largest item, by the order of 1.8, or `none` for an empty list: `[[1, 2], [1]].min()` is `[1]` |
 | `items.pop()` | The last item, which it takes out of the list, or `none` for an empty list. It changes the list, so like `push` it needs a `let` (2.2), and it takes the item out in place when nothing else holds the list: `const top = stack.pop() ?? 0` |
 | `items.swap(i, j)` | Nothing: it swaps the items at `i` and `j` in place (2.2). It changes the list, so like `push` it needs a `let`; an index out of range panics, as `items[i]` does: `order.swap(0, 2)` |
@@ -152,7 +152,8 @@ Dicts:
 ```kavach
 const total = on cores prices.sum(p => p * 1.2)    // all cores; the same bits as `prices.sum(p => p * 1.2)`
 ```
-- `mean` adds exactly too, with no overflow, and divides the exact sum by the count, rounding once: the result is the number nearest the true mean, for whole numbers, `Decimal`s and floats alike.
+- `mean` adds exactly too, with no overflow, and divides the exact sum by the count, rounding once: the result is the number nearest the true mean, for whole numbers, `Decimal`s and floats alike. A `Decimal` mean that doesn't end keeps 18 digits after the point, as a `Decimal` division does (2.1).
+- `std` is the square root of `var`, rounded once as a `Float`'s square root is.
 - `var` works out the mean first. Each squared difference from it is a float, and they are added exactly, as `sum` adds.
 - `median` and `describe` sort as `sort` does: NaN after every number. A NaN makes `mean`, `var` and `std` NaN, as IEEE 754 does. Nothing is skipped without saying: to leave values out, `filter` them first.
 - The quartiles `q1` and `q3`, and the median, are at 0.25, 0.5 and 0.75 of the way through the sorted values: the value at position `p × (count − 1)`, or the point that far between its two neighbors, as pandas, NumPy and R do by default.

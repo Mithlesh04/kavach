@@ -60,7 +60,7 @@ bar.done()
 
 | Function or method | Does |
 |---|---|
-| `term.progress(total) -> Progress` | A bar for a job of `total` steps, drawn at 0% |
+| `term.progress(total) -> Progress` | A bar for a job of `total` steps, drawn at 0%. A job of no steps (`total` 0) draws no bar at all. *Not built yet:* today it draws a full bar |
 | `bar.step(n) -> Progress` | `n` more steps are done: the bar is drawn again (only when its percentage changed). Steps past `total` leave the bar full; a negative `n` breaks its `require` and panics |
 | `bar.done()` | The job is over: the bar is drawn full, and its line ends |
 
@@ -75,7 +75,7 @@ The bar is drawn only when output is a terminal. Otherwise these print nothing, 
 | `term.prompt_float(question) -> Float?` | The same for a number (`2.5`, `3`), with `Please type a number.` |
 | `term.prompt_secret(question) -> Secret?` | Asks for a password or a token, the typing not shown (`io.read_hidden`), and gives `Secret(text: …)`; `none` at the end of input |
 | `term.confirm(question, default: Bool) -> Bool` | Asks a yes-or-no question, shown with `[y/N]` (or `[Y/n]` when `default` is `true`): `y` or `yes` gives `true`, `n` or `no` gives `false`, anything else, an empty line or the end of input gives `default` |
-| `term.choose(question, options: [String]) -> Int?` | Prints `question` and the options, numbered from 1, and asks for a number: gives the index (from 0) of the option chosen, or `none` when the answer is not one of them |
+| `term.choose(question, options: [String]) -> Int?` | Prints `question` and the options, one a line, numbered from 1 (`1. tea`), and asks for a number: gives the index (from 0) of the option chosen, or `none` when the answer is not one of them or input has ended |
 
 Prompts read standard input with `io.read_line` (14.6), whether or not it is a terminal, so a script can answer them through a pipe.
 

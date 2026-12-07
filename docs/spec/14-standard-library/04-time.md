@@ -74,7 +74,7 @@ A **moment** is a number of milliseconds since 1970-01-01 UTC, as `time.now_ms()
 | `time.today()`, `time.now()` | Today's `Date`, and the `DateTime` now, in UTC |
 | `time.utc(ms)`, `dt.utc_ms()` | A moment as a `DateTime` in UTC, and back |
 | `time.parse_date(text)` | The `Date` of `2026-11-04`; fails with `Invalid(text)` for anything else, an impossible date (`2026-02-30`) too |
-| `time.is_leap_year(year)`, `time.days_in_month(year, month)` | As their names say |
+| `time.is_leap_year(year)`, `time.days_in_month(year, month)` | As their names say. A `month` outside 1 to 12 breaks `days_in_month`'s `require`, so it panics |
 | `d.weekday()` | Its `Weekday` |
 | `d.add_days(n)`, `d.add_months(n)` | The date `n` days or months later (earlier for a negative `n`); a month too short for the day gives its last day: January 31 and one month is February 28 or 29 |
 | `d.days_until(other)` | Days from `d` to `other`, negative when `other` comes first |
@@ -267,7 +267,7 @@ A `test` block (11.8) reads the real clock, as a program does. To check code at 
 
 | Function | Does |
 |---|---|
-| `time.freeze(ms)` | From now on in this test, the clock is fake: `now_ms` gives `ms` (milliseconds since 1970-01-01 UTC), and `sleep` moves it on at once instead of waiting |
+| `time.freeze(ms)` | From now on in this test, the clock is fake: `now_ms` gives `ms` (milliseconds since 1970-01-01 UTC), and `sleep`, a round of `every` and the wait of `after` move it on at once instead of waiting |
 
 ```kavach
 use std.time

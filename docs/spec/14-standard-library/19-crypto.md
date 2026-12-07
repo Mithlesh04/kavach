@@ -7,7 +7,7 @@ Hashes, message authentication, password hashing, signatures and encryption, fro
 | `crypto.sha256(data) -> Bytes<len: 32>`, `crypto.sha384(data) -> Bytes<len: 48>`, `crypto.sha512(data) -> Bytes<len: 64>` | The SHA-256, SHA-384 or SHA-512 digest of `data` (`Bytes`), its length in its type (2.13). SHA-384 is what channel binding (RFC 5929) needs for a certificate signed with it |
 | `crypto.hmac_sha256(key, data) -> Bytes<len: 32>` | HMAC-SHA-256 of `data` with `key` |
 | `crypto.equal(a, b) -> Bool` | Whether two `Bytes` are the same, taking the same time wherever they differ, so a secret can't be guessed byte by byte from timing |
-| `crypto.random_bytes(n) -> Bytes ! MemoryError` | `n` random bytes from the system's secure generator; a `MemoryError` when `n` is past 1 GB or the system won't give `n` bytes, a panic when not handled (5.10) |
+| `crypto.random_bytes(n) -> Bytes ! MemoryError` | `n` random bytes from the system's secure generator; a `MemoryError` when `n` is past 1 GB or the system won't give `n` bytes, a panic when not handled (5.10). A negative `n` breaks its `require n >= 0` and panics. *Not built yet:* today native code gives empty `Bytes` |
 | `crypto.token() -> String` | 32 random bytes as URL-safe base64 text: a session id, a reset link, an API key |
 | `crypto.hash_password(password) -> String` | The password hashed with Argon2id, a new salt each time, as one text (`$argon2id$v=19$…`) to store |
 | `crypto.check_password(password, hash) -> Bool` | Whether `password` is the one `hash` was made from; `false` for a `hash` that isn't one |
