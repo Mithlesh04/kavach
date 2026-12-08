@@ -334,3 +334,30 @@ fn a_huge_range_list_is_a_panic() {
         out.stderr
     );
 }
+
+/// A `test` block with no `with` still gets the fakes of the machine's
+/// devices, and only those: `Fs`, `Net`, `Env`, `Clock` and `System`
+/// stay real (spec 11.8). The clipboard is written only once it is known
+/// to be the fake, so this test never reaches the real one.
+#[test]
+fn a_test_block_with_no_with_fakes_the_devices() {
+    let compiled = kavach_driver::compile("fn main() {\n}\n", "blank.kav", Default::default());
+    assert!(!compiled.has_errors(), "{}", compiled.render());
+    let mut i = crate::interp::Interp::new(&compiled);
+    let world = crate::fakes::World::for_block(&[]);
+    i.fake = Some(std::rc::Rc::new(std::cell::RefCell::new(world)));
+    for device in crate::fakes::DEVICES {
+        assert!(i.faking(device), "{device} is not faked");
+    }
+    for real in ["Fs", "Net", "Env", "Clock", "System"] {
+        assert!(!i.faking(real), "{real} is faked");
+    }
+    let text = i.str_value("only the fake holds this");
+    assert!(i.clipboard_call("write_text", &[text.clone()]).is_ok());
+    assert!(matches!(i.clipboard_call("read_text", &[]), Ok(v) if v == text));
+    // No port is connected, and no sound device is there.
+    let ports = i.devices_call(kavach_kir::RtOp::SerialPorts, &[]);
+    assert!(matches!(ports, Ok(crate::value::Value::List(l)) if l.is_empty()));
+    assert!(i.audio_call("play_id", &[]).is_err());
+    assert!(i.audio_call("record_id", &[]).is_err());
+}

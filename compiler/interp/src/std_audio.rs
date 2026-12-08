@@ -4,7 +4,7 @@
 
 //! `std.audio` in the interpreter (spec 14.27), from
 //! `kavach_runtime_audio`, as native code does: sounds and voices by
-//! number.
+//! number. Under `kavach test` there is no sound device.
 
 use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};
@@ -42,6 +42,23 @@ impl<'a> Interp<'a> {
                 )))
             }
         };
+        // Under `kavach test` no sound device is reached (spec 11.8):
+        // there is none, so nothing plays and nothing is heard. Sounds
+        // are made, read and let go as usual: they are only numbers.
+        let device = match name {
+            "play_id" | "voice_id" | "stream_id" => Some("Audio"),
+            "listen_id" | "record_id" => Some("Microphone"),
+            _ => None,
+        };
+        if let Some(capability) = device
+            && self.faking(capability)
+        {
+            return number(
+                Err("no sound device under `kavach test`".into()),
+                self,
+                "Unavailable",
+            );
+        }
         let n = int(0);
         Ok(match name {
             "sound_id" => {

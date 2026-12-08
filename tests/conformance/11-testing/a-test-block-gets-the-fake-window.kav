@@ -1,0 +1,12 @@
+// Rule: A `test` block given `Window` gets the fake of `with Window = fake` without saying it: the two fake monitors, and a window in memory with no system handle and no events. Nothing is shown.
+// Spec: 11.8, 11.5, 14.22.3
+// expect test pass
+
+use std.window
+
+test "the window a test opens is the fake" uses Window {
+    assert window.monitors().map(m => m.name) == ["Fake", "Fake 2"]
+    const win = try window.open("Fake", 320, 200)
+    assert win.handle().system == ""
+    assert win.events().is_empty()
+}

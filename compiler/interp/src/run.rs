@@ -191,13 +191,8 @@ impl<'a> Interp<'a> {
                         // Each `ask` gives a generated answer, unless the
                         // test says `with Ai = real` (spec 11.8).
                         i.fake_ai = !real_ai;
-                        if fakes.is_empty() {
-                            return i.test_body(&t.body).map(|_| true);
-                        }
-                        let mut world = crate::fakes::World::new(1);
-                        world.only = Some(fakes.clone());
-                        world.disk.plain = true;
-                        world.windows = crate::fake_window::Windows::scripted(Vec::new());
+                        // The devices are always faked (spec 11.8).
+                        let mut world = crate::fakes::World::for_block(&fakes);
                         for (capability, e) in &events {
                             let events = i.eval(e)?;
                             if capability == "System" {

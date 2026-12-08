@@ -4,7 +4,7 @@
 
 //! What is connected to the machine (spec 14.17, 14.18): the clipboard
 //! (text and pictures) and serial ports, each behind its capability;
-//! under `kavach test` the clipboard is the case's fake.
+//! under `kavach test` the clipboard is a fake and no port is connected.
 
 use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};
@@ -20,22 +20,30 @@ impl<'a> Interp<'a> {
             Some(Value::Int(n, _)) => (*n).clamp(i64::MIN as i128, i64::MAX as i128) as i64,
             _ => 0,
         };
+        let path = || match args.first() {
+            Some(Value::Str(s)) => s.to_string(),
+            _ => String::new(),
+        };
+        // Under `kavach test` no port is reached (spec 11.8): none is
+        // connected, so none opens.
+        let faked = self.faking("Serial");
         let done = match op {
+            RtOp::SerialPorts if faked => return Ok(Value::List(std::rc::Rc::default())),
             RtOp::SerialPorts => {
                 let names = serial::ports().iter().map(|n| self.str_value(n)).collect();
                 return Ok(Value::List(std::rc::Rc::new(names)));
             }
             RtOp::SerialClose => {
-                serial::close(int(0));
+                if !faked {
+                    serial::close(int(0));
+                }
                 return Ok(Value::Unit);
             }
+            RtOp::SerialOpen if faked => Err(DevError::NotFound(path())),
             RtOp::SerialOpen => {
-                let path = match args.first() {
-                    Some(Value::Str(s)) => s.to_string(),
-                    _ => String::new(),
-                };
-                serial::open(&path, int(1)).map(|id| Value::Int(id as i128, Prim::Int))
+                serial::open(&path(), int(1)).map(|id| Value::Int(id as i128, Prim::Int))
             }
+            _ if faked => Err(DevError::Failed(String::new(), "the port is closed".into())),
             RtOp::SerialRead => serial::read(int(0), int(1)).map(|b| Value::Bytes(b.into())),
             _ => {
                 let data = match args.get(1) {
@@ -81,7 +89,9 @@ impl<'a> Interp<'a> {
             Some(Value::Str(s)) => s.to_string(),
             _ => String::new(),
         };
-        let fake = self.fake.clone();
+        // Under `kavach test`, always the case's or the test's fake (11.5,
+        // 11.8): a test never reads or changes the real clipboard.
+        let fake = self.fake.clone().filter(|_| self.faking("Clipboard"));
         let put = |clip: Clip| {
             if let Some(w) = &fake {
                 w.borrow_mut().clipboard = Some(clip);

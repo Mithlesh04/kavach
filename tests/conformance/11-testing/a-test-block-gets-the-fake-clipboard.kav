@@ -1,0 +1,11 @@
+// Rule: A `test` block given `Clipboard` gets the fake clipboard of 11.5 without saying `with Clipboard = fake`: what it writes, it reads back from memory, and the real clipboard is never read or changed. On a machine with no clipboard the real one would fail; the fake never does.
+// Spec: 11.8, 11.5, 14.17
+// expect test pass
+
+use std.clipboard
+
+test "what a test copies stays in the fake" uses Clipboard {
+    try clipboard.write_text("kavach fake clipboard: 41 apples")
+    assert (try clipboard.read_text()) == "kavach fake clipboard: 41 apples"
+    assert (try clipboard.read_files()) == none
+}

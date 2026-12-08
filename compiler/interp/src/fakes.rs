@@ -68,7 +68,33 @@ impl World {
             system_events: std::collections::VecDeque::new(),
         }
     }
+
+    /// The world of a `test` block (spec 11.8): the fakes it names with
+    /// `with X = fake`, and always those of the machine's devices, which
+    /// a test never touches (11.5). Its disk is never full, and its
+    /// windows get no events but those the test scripts.
+    pub(crate) fn for_block(fakes: &[String]) -> World {
+        let mut world = World::new(1);
+        let devices = DEVICES.iter().map(|c| c.to_string());
+        world.only = Some(fakes.iter().cloned().chain(devices).collect());
+        world.disk.plain = true;
+        world.windows = crate::fake_window::Windows::scripted(Vec::new());
+        world
+    }
 }
+
+/// The capabilities every `test` block gets the fake of, whether or not
+/// it says `with X = fake` (spec 11.8): those that reach the machine's
+/// devices. `Fs`, `Net`, `Env`, `Clock` and `System` stay real unless
+/// the test asks for their fakes.
+pub(crate) const DEVICES: [&str; 6] = [
+    "Clipboard",
+    "Window",
+    "Input",
+    "Serial",
+    "Audio",
+    "Microphone",
+];
 
 impl<'a> Interp<'a> {
     /// Whether capability `cap` is faked now: in a generated test (11.5),
