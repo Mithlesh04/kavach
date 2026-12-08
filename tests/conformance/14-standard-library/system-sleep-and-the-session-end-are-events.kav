@@ -1,0 +1,39 @@
+// Rule: `SystemEvent.Sleeping`, `Woke` and `EndingSession(logoff:)` come to `system.events` like any change; `logoff` says whether the user logs off.
+// Spec: 14.25, 11.8
+// expect test pass
+
+use std.system
+
+const script: [SystemEvent] = [
+    SystemEvent.Sleeping,
+    SystemEvent.Woke,
+    SystemEvent.EndingSession(logoff: false),
+    SystemEvent.EndingSession(logoff: true),
+]
+
+/// Every event until the channel closes.
+fn heard() -> [SystemEvent] ! Error uses System {
+    const (send, events) = Channel<SystemEvent>(capacity: 2)
+    const listening = spawn system.events(send)
+    let out: [SystemEvent] = []
+    for e in events {
+        out.push(e)
+    }
+    try listening.wait()
+    out
+}
+
+/// Whether the user logs off, rather than the machine shutting down.
+fn logs_off(e: SystemEvent) -> Bool {
+    match e {
+        SystemEvent.EndingSession(logoff) => logoff,
+        _ => false,
+    }
+}
+
+test "sleep, waking and the session's end arrive as scripted" uses System with System = fake(events: script) {
+    const got = try heard()
+    assert got == script
+    assert not logs_off(got[2])
+    assert logs_off(got[3])
+}

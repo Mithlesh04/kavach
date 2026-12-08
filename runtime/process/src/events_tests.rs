@@ -159,11 +159,64 @@ fn each_change_has_its_row() {
     );
     assert_eq!(Change::OnBattery.row(), ["OnBattery", ""]);
     assert_eq!(Change::BatteryLevel(41).row(), ["BatteryLevel", "41"]);
+    assert_eq!(Change::Sleeping.row(), ["Sleeping", ""]);
+    assert_eq!(Change::Woke.row(), ["Woke", ""]);
+    assert_eq!(Change::EndingSession(true).row(), ["EndingSession", "true"]);
+    assert_eq!(
+        Change::EndingSession(false).row(),
+        ["EndingSession", "false"]
+    );
+}
+
+/// Each window message Windows sends for sleep, waking and the session
+/// ending, as its change: made-up messages, so nothing sleeps or ends.
+#[test]
+fn sleep_wake_and_the_sessions_end_are_changes() {
+    use session::*;
+    let (power, ask) = (WM_POWERBROADCAST, WM_QUERYENDSESSION);
+    let (sleep, wake) = (PBT_APMSUSPEND as usize, PBT_APMRESUMEAUTOMATIC as usize);
+    let logoff = ENDSESSION_LOGOFF as isize;
+    let ending = |by_user| Some(Change::EndingSession(by_user));
+    let table = [
+        (power, sleep, 0, Some(Change::Sleeping)),
+        (power, wake, 0, Some(Change::Woke)),
+        (ask, 0, 0, ending(false)),
+        (ask, 0, logoff, ending(true)),
+        // `ENDSESSION_CLOSEAPP`: Windows closes the program to update it.
+        (ask, 0, 1, ending(false)),
+        (ask, 0, logoff | 1, ending(true)),
+        // The resume told only when a user is there, a power setting's
+        // change, `WM_ENDSESSION` and `WM_DEVICECHANGE`: no change here.
+        (power, 0x0007, 0, None),
+        (power, 0x8013, 1, None),
+        (0x0016, 1, logoff, None),
+        (0x0219, sleep, 0, None),
+    ];
+    for (msg, wparam, lparam, change) in table {
+        assert_eq!(
+            session_change(msg, wparam, lparam),
+            change,
+            "{msg:#x} {wparam:#x}"
+        );
+    }
+}
+
+/// The values `session_change` reads are Windows' own.
+#[cfg(windows)]
+#[test]
+fn the_session_messages_are_windows_own() {
+    use windows_sys::Win32::UI::WindowsAndMessaging as w;
+    assert_eq!(session::WM_QUERYENDSESSION, w::WM_QUERYENDSESSION);
+    assert_eq!(session::WM_POWERBROADCAST, w::WM_POWERBROADCAST);
+    assert_eq!(session::PBT_APMSUSPEND, w::PBT_APMSUSPEND);
+    assert_eq!(session::PBT_APMRESUMEAUTOMATIC, w::PBT_APMRESUMEAUTOMATIC);
+    assert_eq!(session::ENDSESSION_LOGOFF, w::ENDSESSION_LOGOFF);
 }
 
 /// A listener opened here hears what the system's listener tells, in
-/// order, a repeat once; closed, it hears nothing more. Only made-up
-/// changes are told, and only to this program's listeners.
+/// order, a device's repeat once but the session's end each time;
+/// closed, it hears nothing more. Only made-up changes are told, and
+/// only to this program's listeners.
 #[test]
 fn every_listener_hears_each_change_in_order() {
     let (a, b) = (open(), open());
@@ -177,6 +230,8 @@ fn every_listener_hears_each_change_in_order() {
         Change::DeviceAdded("TEST\\KAVACH\\1".into()),
         Change::DeviceAdded("TEST\\KAVACH\\1".into()),
         Change::BatteryLevel(-7),
+        Change::EndingSession(true),
+        Change::EndingSession(true),
     ];
     for c in told {
         tell(c);
@@ -188,13 +243,16 @@ fn every_listener_hears_each_change_in_order() {
             .filter(|c| {
                 matches!(c, Change::DeviceAdded(t) if t.starts_with("TEST"))
                     || **c == Change::BatteryLevel(-7)
+                    || **c == Change::EndingSession(true)
             })
             .collect();
         assert_eq!(
             ours,
             [
                 &Change::DeviceAdded("TEST\\KAVACH\\1".into()),
-                &Change::BatteryLevel(-7)
+                &Change::BatteryLevel(-7),
+                &Change::EndingSession(true),
+                &Change::EndingSession(true),
             ]
         );
     }

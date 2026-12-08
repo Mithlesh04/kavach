@@ -2,16 +2,18 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! The machine's events on Windows (spec 14.25): Windows tells device
-//! and power changes only to windows, so a thread of its own makes one
-//! that is never shown, and turns its messages into changes. A top-level
-//! window, as a message-only one doesn't get the volumes' broadcasts.
-//! It asks for every device interface (`WM_DEVICECHANGE`), and the power
-//! source and battery level (`WM_POWERBROADCAST`). Nothing is changed.
+//! The machine's events on Windows (spec 14.25): Windows tells device,
+//! power and session changes only to windows, so a thread of its own
+//! makes one that is never shown, and turns its messages into changes. A
+//! top-level window, as a message-only one doesn't get the volumes' or
+//! the session's broadcasts. It asks for every device interface
+//! (`WM_DEVICECHANGE`), and the power source and battery level
+//! (`WM_POWERBROADCAST`); sleep, waking and the session's end come to
+//! every top-level window. Nothing is changed, and nothing is held up.
 //! Each `unsafe` call has its `SAFETY:` comment.
 #![allow(unsafe_code)]
 
-use super::{Change, Power, device_id, drives, tell};
+use super::{Change, Power, device_id, drives, session_change, tell};
 use std::mem::{offset_of, size_of};
 use std::ptr::{null, null_mut};
 use std::sync::Mutex;
@@ -126,6 +128,11 @@ fn same(a: &GUID, b: &GUID) -> bool {
 /// The window's messages: device and power changes told, the rest as
 /// any window answers them.
 unsafe extern "system" fn heard(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+    if let Some(change) = session_change(msg, wparam, lparam) {
+        tell(change);
+        // `TRUE`: the machine may sleep, and the session may end.
+        return 1;
+    }
     let event = wparam as u32;
     if msg == WM_DEVICECHANGE
         && lparam != 0

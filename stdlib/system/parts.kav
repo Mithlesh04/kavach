@@ -168,5 +168,6 @@ pub type Account {
 
 /// A change on the machine (spec 14.25's Events): a device plugged in or
 /// taken out, a volume mounted or unmounted, the power source or the
-/// battery's level.
-pub type SystemEvent = DeviceAdded(id: String) | DeviceRemoved(id: String) | VolumeMounted(path: String) | VolumeUnmounted(path: String) | OnBattery | PluggedIn | BatteryLevel(percent: Int)
+/// battery's level, sleep and waking, and the session ending (`logoff`
+/// when the user logs off, else the machine shuts down or restarts).
+pub type SystemEvent = DeviceAdded(id: String) | DeviceRemoved(id: String) | VolumeMounted(path: String) | VolumeUnmounted(path: String) | OnBattery | PluggedIn | BatteryLevel(percent: Int) | Sleeping | Woke | EndingSession(logoff: Bool)

@@ -69,6 +69,7 @@ fn system_row(e: &Value<'_>) -> Option<[String; 2]> {
     let text = match fields.first().map(|f| &f.value) {
         Some(Value::Str(s)) => s.to_string(),
         Some(Value::Int(n, _)) => n.to_string(),
+        Some(Value::Bool(b)) => b.to_string(),
         _ => String::new(),
     };
     Some([name.to_string(), text])

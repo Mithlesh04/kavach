@@ -4,8 +4,9 @@
 
 //! What changes on the machine while the program runs (spec 14.25's
 //! Events, decision 0112's stage 2): a device added or removed, a volume
-//! mounted or unmounted, the power source and the battery's level. It
-//! only listens: nothing here changes the machine.
+//! mounted or unmounted, the power source and the battery's level, the
+//! machine going to sleep and waking, and the session ending. It only
+//! listens: nothing here changes the machine.
 //!
 //! One listener per program, started by the first `open`, hears the
 //! system on a thread of its own (`events_windows.rs`, `events_linux.rs`)
@@ -43,6 +44,13 @@ pub enum Change {
     PluggedIn,
     /// The battery's charge, 0 to 100.
     BatteryLevel(i64),
+    /// The machine is going to sleep or hibernating.
+    Sleeping,
+    /// The machine woke from sleep or hibernation.
+    Woke,
+    /// The session is ending: the user logs off (`true`), or the machine
+    /// shuts down or restarts.
+    EndingSession(bool),
 }
 
 impl Change {
@@ -56,8 +64,20 @@ impl Change {
             Change::OnBattery => ("OnBattery", String::new()),
             Change::PluggedIn => ("PluggedIn", String::new()),
             Change::BatteryLevel(p) => ("BatteryLevel", p.to_string()),
+            Change::Sleeping => ("Sleeping", String::new()),
+            Change::Woke => ("Woke", String::new()),
+            Change::EndingSession(logoff) => ("EndingSession", logoff.to_string()),
         };
         [name.to_string(), text]
+    }
+
+    /// Whether this change is told again right after the same one: sleep,
+    /// waking and the session ending each happen anew.
+    fn told_each_time(&self) -> bool {
+        matches!(
+            self,
+            Change::Sleeping | Change::Woke | Change::EndingSession(_)
+        )
     }
 }
 
@@ -88,11 +108,12 @@ pub fn open() -> i64 {
     id
 }
 
-/// Tells `change` to every listener open; the same change twice in a
-/// row only once (Windows tells each of a device's interfaces).
+/// Tells `change` to every listener open; the same device or volume
+/// change twice in a row only once (Windows tells each of a device's
+/// interfaces).
 pub(crate) fn tell(change: Change) {
     let mut all = listeners();
-    if all.last.as_ref() == Some(&change) {
+    if all.last.as_ref() == Some(&change) && !change.told_each_time() {
         return;
     }
     all.last = Some(change.clone());
@@ -205,6 +226,33 @@ pub(crate) fn drives(mask: u32) -> Vec<String> {
         .filter(|b| mask & (1 << b) != 0)
         .map(|b| format!("{}:\\", char::from(b'A' + b)))
         .collect()
+}
+
+/// Windows' messages for sleep, waking and the session ending
+/// (`windows_sys`'s values; the tests check them on Windows).
+pub(crate) mod session {
+    pub(crate) const WM_QUERYENDSESSION: u32 = 0x0011;
+    pub(crate) const WM_POWERBROADCAST: u32 = 0x0218;
+    pub(crate) const PBT_APMSUSPEND: u32 = 0x0004;
+    pub(crate) const PBT_APMRESUMEAUTOMATIC: u32 = 0x0012;
+    /// In `WM_QUERYENDSESSION`'s `lparam`: the user logs off.
+    pub(crate) const ENDSESSION_LOGOFF: u32 = 0x8000_0000;
+}
+
+/// A window message as sleep, waking or the session ending; `None` for
+/// any other. The session's end is told when Windows first asks whether
+/// it may end, as the program may be ended soon after `WM_ENDSESSION`.
+/// Waking is the resume Windows always sends, with or without a user.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub(crate) fn session_change(msg: u32, wparam: usize, lparam: isize) -> Option<Change> {
+    use session::*;
+    let logoff = ((lparam as u32) & ENDSESSION_LOGOFF) != 0;
+    match (msg, wparam as u32) {
+        (WM_POWERBROADCAST, PBT_APMSUSPEND) => Some(Change::Sleeping),
+        (WM_POWERBROADCAST, PBT_APMRESUMEAUTOMATIC) => Some(Change::Woke),
+        (WM_QUERYENDSESSION, _) => Some(Change::EndingSession(logoff)),
+        _ => None,
+    }
 }
 
 /// A kernel uevent as a change: a USB device or a disk added or removed

@@ -344,6 +344,10 @@ fn event_of(row: [String]) -> SystemEvent
     example event_of(["BatteryLevel", "57"]) == SystemEvent.BatteryLevel(percent: 57)
     example event_of(["OnBattery", ""]) == SystemEvent.OnBattery
     example event_of(["PluggedIn", ""]) == SystemEvent.PluggedIn
+    example event_of(["Sleeping", ""]) == SystemEvent.Sleeping
+    example event_of(["Woke", ""]) == SystemEvent.Woke
+    example event_of(["EndingSession", "true"]) == SystemEvent.EndingSession(logoff: true)
+    example event_of(["EndingSession", "false"]) == SystemEvent.EndingSession(logoff: false)
 {
     const text = row[1]
     match row[0] {
@@ -353,6 +357,9 @@ fn event_of(row: [String]) -> SystemEvent
         "VolumeUnmounted" => SystemEvent.VolumeUnmounted(path: text),
         "OnBattery" => SystemEvent.OnBattery,
         "BatteryLevel" => SystemEvent.BatteryLevel(percent: number(text)),
+        "Sleeping" => SystemEvent.Sleeping,
+        "Woke" => SystemEvent.Woke,
+        "EndingSession" => SystemEvent.EndingSession(logoff: text == "true"),
         _ => SystemEvent.PluggedIn,
     }
 }
