@@ -46,7 +46,7 @@ Every command that reads `kavach.toml` (`run`, `build`, `test`, `check` and the 
 | `[log.otlp]` | `endpoint` | a URL; required in this section | none | 14.12 |
 | `[log.otlp]` | `service` | text | the package's `name` | 14.12 |
 
-| `[dependencies]` | a dependency's name | `{ path = "…" }`, or `{ git = "…" }` with at most one of `tag`, `branch` and `rev`, and `dir = "…"` for a folder of the repository; either may add `can = ["Net", …]` (the capabilities it may use) and `unsafe = true` | none | 10.12 |
+| `[dependencies]` | a dependency's name | `{ path = "…" }`, or `{ git = "…" }` with at most one of `tag`, `branch` and `rev`, and `dir = "…"` for a folder of the repository; either may add `can = ["Net", …]` (the capabilities it may use) and `unsafe = true` (which grants every capability) | none | 10.12 |
 | `[workspace]` | `members` | the folders of a workspace's packages, `*` matching any folder name: `["packages/*"]` | none | 10.14 |
 | `[c]` | `sources` | a list of `.c` files, relative to `kavach.toml` | `[]` | 10.7: C files compiled and linked into the program; needs `unsafe = true` |
 | `[c]` | `defines` | a list of `NAME` or `NAME=value` | `[]` | 10.7: C's `-D` for each of the package's C files |

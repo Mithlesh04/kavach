@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `kavach audit` (spec 10.5): list unsafe code, revealed secrets, calls
-//! of `audited fn`s (spec 10.15), capability use and each package's
-//! default capabilities (spec 8.1) across the program and everything it
-//! pulls in, so a review sees every place the safety promises are
-//! loosened.
+//! `kavach audit` (spec 10.5): list unsafe code and the dependencies
+//! allowed it, revealed secrets, calls of `audited fn`s (spec 10.15),
+//! capability use and each package's default capabilities (spec 8.1)
+//! across the program and everything it pulls in, so a review sees every
+//! place the safety promises are loosened.
 
 use kavach_ast::visit::{VisitMut, walk_expr, walk_file};
 use kavach_ast::{Expr, ExprKind, ItemKind, Span};
@@ -59,8 +59,17 @@ pub(crate) fn audit(args: &[&str]) -> ExitCode {
     for span in &found.unsafes {
         lines.push((*span, "unsafe block".to_string()));
     }
-    let any_unsafe = !lines.is_empty();
-    list(&c, lines);
+    // Each dependency allowed `unsafe`, at any depth, said plainly: its
+    // `can` is no limit (spec 10.12).
+    let mut anything = c.config.options_for(Path::new(&c.path)).unsafe_packages;
+    anything.sort();
+    let any_unsafe = !lines.is_empty() || !anything.is_empty();
+    if anything.is_empty() || !lines.is_empty() {
+        list(&c, lines);
+    }
+    for name in &anything {
+        println!("  {}", may_do_anything(name));
+    }
 
     println!("revealed secrets:");
     let lines = found
@@ -190,6 +199,12 @@ fn default_capabilities(c: &Compiled) {
         });
         println!("  {name}: {}", each.collect::<Vec<_>>().join(", "));
     }
+}
+
+/// What allowing `unsafe` in the entry of the dependency `name` grants,
+/// in plain words, as `kavach add` and `kavach audit` say it (spec 10.12).
+pub(crate) fn may_do_anything(name: &str) -> String {
+    format!("{name}: unsafe = true: may do anything, its unsafe code and C are not checked")
 }
 
 /// Prints `lines` sorted by place, as `  path:line  what`.

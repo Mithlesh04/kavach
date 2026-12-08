@@ -67,6 +67,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/project.rs` | `kavach new` and commands without a file inside a project |
 | `tests/workspaces.rs` | A workspace: one lock and `kavach_modules/` at the root, members using each other by path, `check` and `build` per member; a git dependency's `dir`, refused when it leaves the repository (spec 10.14) |
 | `tests/packages.rs` | A git dependency: `kavach add`, the commit `kavach.lock` keeps until `kavach update`, and a package using `unsafe` refused until allowed (spec 10.12) |
+| `tests/unsafe_dependencies.rs` | A dependency allowed `unsafe` may do anything: `kavach add --unsafe` and `kavach audit` say so, `--fail-on-unsafe` fails on it, and its C isn't checked against `can` while its Kavach code is (spec 10.12) |
 | `tests/env_files.rs` | `.env` files and `--env` values, and which wins (spec 10.13) |
 | `tests/fmt.rs` | `kavach fmt` on files, folders and a project; `--check`; unknown options and paths refused; names left to `kavach fix` (spec 1.5, 10.5, 12.7) |
 | `tests/fix.rs` | `kavach fix` with no file at a workspace's root: every member's files fixed, an old `.slice(a, b)` and an old `sql"""…"""` among them, and the workspace then compiles (spec 10.5, 12.7) |
