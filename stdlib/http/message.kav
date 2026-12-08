@@ -136,6 +136,25 @@ pub fn checked(response: Response) -> Response {
     lowered
 }
 
+/// The path of a request's target, without its `?query` (spec 14.11).
+pub fn path_of(target: String) -> String
+    example path_of("/find?q=tea") == "/find"
+    example path_of("/") == "/"
+{
+    const at = target.index_of("?") ?? return target
+    target[:at]
+}
+
+/// The raw text after a request target's first `?`; `""` when there is
+/// none (spec 14.11).
+pub fn query_of(target: String) -> String
+    example query_of("/find?q=tea&n=2") == "q=tea&n=2"
+    example query_of("/find") == ""
+{
+    const at = target.index_of("?") ?? return ""
+    target[at + 1:]
+}
+
 /// HTTP/2 headers without the pseudo-headers (`:status`, `:path`, …).
 pub fn plain(headers: {String: String}) -> [Header] {
     let out: [Header] = []

@@ -34,7 +34,11 @@ use std.time
 /// An HTTP request, as a server's handler gets it.
 pub type Request {
     pub method: String
+    /// The target's path, without its `?query`.
     pub path: String
+    /// The raw text after the target's `?`, set by the server; `""` when
+    /// there is none (spec 14.11).
+    pub query: String = ""
     /// In the order they came, names in lower case, repeats kept.
     pub headers: [Header]
     /// The body, when it was read whole (spec 14.11); empty otherwise.

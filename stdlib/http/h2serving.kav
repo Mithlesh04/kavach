@@ -208,11 +208,13 @@ fn answer(out: Out, conn: Connection, m: H2Message, handler: fn(Request) -> Resp
         slot_back.put(true)
         return
     }
+    const target = m.headers.get(":path") ?? "/"
     const request = Request(
         method: m.headers.get(":method") ?? "GET",
-        path: m.headers.get(":path") ?? "/",
+        path: message.path_of(target),
         headers: message.plain(m.headers),
         body: m.body,
+        query: message.query_of(target),
         peer: conn.peer(),
         client_cert: conn.client_cert(),
     )

@@ -8,7 +8,8 @@ use std.http
 use std.net
 
 fn echo(r: Request) -> Response {
-    http.text(200, r.path)
+    const query = if r.query == "" { "" } else { "?" + r.query }
+    http.text(200, r.path + query)
 }
 
 fn main() ! Error uses Net, Console {

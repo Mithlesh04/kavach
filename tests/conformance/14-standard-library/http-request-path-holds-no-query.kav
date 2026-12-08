@@ -1,0 +1,20 @@
+// Rule: a request's `path` holds no `?query`: the raw text after the `?` is its `query`, `""` when there is none.
+// Spec: 14.11
+// expect output: /find|q=tea&n=2
+// expect output: /find|
+
+use std.http
+use std.net
+
+fn echo(r: Request) -> Response {
+    http.text(200, `{r.path}|{r.query}`)
+}
+
+fn main() ! Error uses Net, Console {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, echo)
+    const at = listener.address()
+    for url in [`http://{at}/find?q=tea&n=2`, `http://{at}/find`] {
+        print((try http.get(url)).body.text() ?? "")
+    }
+}

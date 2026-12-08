@@ -438,5 +438,6 @@ const second = try web.get("https://example.com/news") // over HTTP/3
 
 ## Open questions
 
+- A request's `query` split into its names and values, decoded (today the raw text, above).
 - HTTP/3, the rest: WebSockets over HTTP/3 (RFC 9220) and server-sent events, QPACK's dynamic table, a handler cancelled when its client resets one request's stream (not the connection), and each try on a QUIC connection pumping every connection of its listener, which costs more as connections grow.
 - A `Client`'s rest: keeping its connections open for its next requests (HTTP/1.1, HTTP/2 and QUIC; `h3.request` already carries several on one QUIC connection), alternatives on another host, `ma` and `persist`, and a shorter wait for an alternative that doesn't answer (today QUIC's handshake deadline).
