@@ -106,19 +106,34 @@ pub fn run_with_certificates(name: &str, program: &str, expected: &str) {
     certificates(&dir);
     let file = dir.join(format!("{name}.kav"));
     std::fs::write(&file, program).unwrap();
+    // The native program is built first, so the time below is only the
+    // run's: compiling takes 20 seconds or more on a busy machine.
+    let exe = dir.join(format!("{name}{}", std::env::consts::EXE_SUFFIX));
+    let built = Command::new(env!("CARGO_BIN_EXE_kavach"))
+        .arg("build")
+        .arg(&file)
+        .arg("-o")
+        .arg(&exe)
+        .output()
+        .unwrap();
+    assert!(
+        built.status.success(),
+        "{}",
+        String::from_utf8_lossy(&built.stderr)
+    );
     for native in [false, true] {
-        let mut cmd = Command::new(env!("CARGO_BIN_EXE_kavach"));
-        cmd.arg("run");
-        if native {
-            cmd.arg("--native");
-        }
+        let mut cmd = if native {
+            Command::new(&exe)
+        } else {
+            let mut cmd = Command::new(env!("CARGO_BIN_EXE_kavach"));
+            cmd.arg("run").arg(&file);
+            cmd
+        };
         let started = std::time::Instant::now();
-        let out = cmd.arg(&file).arg(&dir).output().unwrap();
+        let out = cmd.arg(&dir).output().unwrap();
         // A handshake that blocked would wait for a 30-second deadline.
-        // A native run also compiles, which takes about 20 seconds on a
-        // slow two-core machine, so the limit sits between the two.
         let took = started.elapsed();
-        assert!(took.as_secs() < 25, "native: {native}: {took:?}");
+        assert!(took.as_secs() < 20, "native: {native}: {took:?}");
         let said = String::from_utf8_lossy(&out.stderr);
         assert_eq!(
             String::from_utf8_lossy(&out.stdout),
