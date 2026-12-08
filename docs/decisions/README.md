@@ -204,7 +204,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0196](0196-reading-the-machines-zone.md) | Reading the machine's own time zone: `time.local_zone()` from `TZ`, then the system's setting (`/etc/localtime`, `/etc/timezone`, Windows' through `jiff`), `UTC` with none and on a test's fake or frozen clock; no capability; amends 0064 | Accepted |
 | [0197](0197-std-memo.md) | `std.memo`: a function's last result, kept while its props stay the same; the one module where `==` may compare values holding functions, each as the very same function value (a named exception to spec 1.8) | Accepted |
 | [0198](0198-dbus-on-linux.md) | D-Bus on Linux through `zbus` 5's blocking API (no `tokio`), a Linux-only dependency of `runtime/process`, the same stack AccessKit brings; `window.preferences()` reads the desktop portal's theme, accent, contrast and reduced motion first, GTK's settings after; amends 0155 | Accepted (the coordinator chose, 2026-12-09; for review) |
-| [XXXX](XXXX-notifications-by-hand.md) | Notifications: `app.notify(title, text)`, needing `Window`; Windows' toasts through WinRT called by hand in `runtime/process`, the program's name registered under `HKEY_CURRENT_USER`; Linux over D-Bus later | Proposed |
+| [0199](0199-notifications-by-hand.md) | Notifications: `app.notify(title, text)`, needing `Window`; Windows' toasts through WinRT called by hand in `runtime/process`, the program's name registered under `HKEY_CURRENT_USER`; Linux over D-Bus later | Proposed |
 
 ## Open decisions
 

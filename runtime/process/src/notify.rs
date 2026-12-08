@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `app.notify(title, text)` (spec 14.30, decision XXXX): a message
+//! `app.notify(title, text)` (spec 14.30, decision 0199): a message
 //! among the system's notifications. Windows shows a toast
 //! (`notify_windows.rs`); the toast's text and the name it is shown under
 //! are made here, apart from the calls, so they are tested on every

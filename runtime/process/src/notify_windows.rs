@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `app.notify` on Windows (spec 14.30, decision XXXX): a toast, through
+//! `app.notify` on Windows (spec 14.30, decision 0199): a toast, through
 //! WinRT's `ToastNotificationManager`, called by hand. `windows-sys` has
 //! no WinRT, so `combase.dll`'s six functions are declared here, and each
 //! object's methods are reached by their place in its interface's table:

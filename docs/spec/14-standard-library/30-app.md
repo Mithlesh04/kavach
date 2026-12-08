@@ -1,6 +1,6 @@
 # 14.30 std.app
 
-What a desktop program or game needs from the system it runs on ([decision 0118](../../decisions/0118-app-folders-crash-reports-and-dialogs.md)): its own folders for saves, settings and caches, a report when it crashes, the system's dialogs, the person's languages and region, keeping the screen awake, opening a link or file with the program the person chose for it, and showing a notification ([decision XXXX](../../decisions/XXXX-notifications-by-hand.md)).
+What a desktop program or game needs from the system it runs on ([decision 0118](../../decisions/0118-app-folders-crash-reports-and-dialogs.md)): its own folders for saves, settings and caches, a report when it crashes, the system's dialogs, the person's languages and region, keeping the screen awake, opening a link or file with the program the person chose for it, and showing a notification ([decision 0199](../../decisions/0199-notifications-by-hand.md)).
 
 ```kavach
 use std.app
