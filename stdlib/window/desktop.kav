@@ -14,7 +14,8 @@ use std.window
 pub type Theme = Light | Dark
 
 /// What the person chose for their desktop: dark or light, the accent
-/// colour (each part from 0 to 1), high contrast, less motion, how much
+/// colour (each part from 0 to 1, linear, as `frame.clear` takes it),
+/// high contrast, less motion, how much
 /// larger to draw text; how long a caret stays shown, then hidden (0: it
 /// doesn't blink), the lines a notch of the wheel scrolls (0: a page),
 /// and the most milliseconds and pixels between the presses of a double
@@ -41,16 +42,34 @@ pub fn preferences() -> Preferences uses Window
 }
 
 /// Preferences from the runtime's eleven numbers: 1 for dark, the
-/// accent's three parts, 1 for high contrast, 1 for reduced motion, the
+/// accent's three parts (sRGB, as systems give them), 1 for high
+/// contrast, 1 for reduced motion, the
 /// text scale, the caret's blink, the wheel's step, and the double
 /// click's time and distance. Too few numbers give the defaults.
 fn preferences_of(n: [Float]) -> Preferences
-    example preferences_of([1.0, 0.25, 0.5, 0.75, 0.0, 1.0, 1.5, 0.0, 5.0, 400.0, 2.0]) == Preferences(theme: Theme.Dark, accent: (r: 0.25, g: 0.5, b: 0.75), high_contrast: false, reduced_motion: true, text_scale: 1.5, caret_blink_ms: 0, wheel_lines: 5, double_click_ms: 400, double_click_distance: 2)
-    example preferences_of([]) == Preferences(theme: Theme.Light, accent: (r: 0.0, g: 0.47, b: 0.84), high_contrast: false, reduced_motion: false, text_scale: 1.0)
+    example preferences_of([1.0, 0.0, 1.0, 1.0, 0.0, 1.0, 1.5, 0.0, 5.0, 400.0, 2.0]) == Preferences(theme: Theme.Dark, accent: (r: 0.0, g: 1.0, b: 1.0), high_contrast: false, reduced_motion: true, text_scale: 1.5, caret_blink_ms: 0, wheel_lines: 5, double_click_ms: 400, double_click_distance: 2)
+    example preferences_of([]).theme == Theme.Light
+    example (preferences_of([]).accent.g - 0.188).abs() < 0.001 and (preferences_of([]).accent.b - 0.658).abs() < 0.001
     example preferences_of([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 530.0, 3.0, 500.0, 4.0]).text_scale == 1.0
 {
-    const v = if n.len() >= 11 { n } else { [0.0, 0.0, 0.47, 0.84, 0.0, 0.0, 1.0, 530.0, 3.0, 500.0, 4.0] }
+    // Windows' default blue, `#0078D4`, in sRGB.
+    const v = if n.len() >= 11 { n } else { [0.0, 0.0, 120.0 / 255.0, 212.0 / 255.0, 0.0, 0.0, 1.0, 530.0, 3.0, 500.0, 4.0] }
     const theme = if v[0] > 0.0 { Theme.Dark } else { Theme.Light }
     const scale = if v[6] >= 1.0 { v[6] } else { 1.0 }
-    Preferences(theme: theme, accent: (r: v[1], g: v[2], b: v[3]), high_contrast: v[4] > 0.0, reduced_motion: v[5] > 0.0, text_scale: scale, caret_blink_ms: Int(v[7]), wheel_lines: Int(v[8]), double_click_ms: Int(v[9]), double_click_distance: Int(v[10]))
+    const accent = (r: linear(v[1]), g: linear(v[2]), b: linear(v[3]))
+    Preferences(theme: theme, accent: accent, high_contrast: v[4] > 0.0, reduced_motion: v[5] > 0.0, text_scale: scale, caret_blink_ms: Int(v[7]), wheel_lines: Int(v[8]), double_click_ms: Int(v[9]), double_click_distance: Int(v[10]))
+}
+
+/// A part of an sRGB colour, from 0 to 1, as linear light, which
+/// `frame.clear` takes (spec 14.22.4, 14.24).
+fn linear(c: Float) -> Float
+    require c >= 0.0 and c <= 1.0
+    example linear(0.0) == 0.0
+    example linear(1.0) == 1.0
+    example (linear(0.5) - 0.2140).abs() < 0.0001
+{
+    if c <= 0.04045 {
+        return c / 12.92
+    }
+    ((c + 0.055) / 1.055) ** 2.4
 }

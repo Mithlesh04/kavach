@@ -46,8 +46,19 @@ pub(crate) const MONITOR: [f64; 11] = MONITORS[0];
 /// Windows' default blue, no high contrast, no reduced motion, text at
 /// scale 1, and the default caret, wheel and double click, as
 /// `kavach_runtime_process::desktop` numbers them.
-pub(crate) const PREFERENCES: [f64; 11] =
-    [0.0, 0.0, 0.47, 0.84, 0.0, 0.0, 1.0, 530.0, 3.0, 500.0, 4.0];
+pub(crate) const PREFERENCES: [f64; 11] = [
+    0.0,
+    0.0,
+    120.0 / 255.0,
+    212.0 / 255.0,
+    0.0,
+    0.0,
+    1.0,
+    530.0,
+    3.0,
+    500.0,
+    4.0,
+];
 
 /// At most this many generated events come before `Closed`.
 const MOST_EVENTS: u64 = 24;

@@ -42,7 +42,7 @@ pub struct Preferences {
 }
 
 /// Windows' default accent, `#0078D4`.
-pub const DEFAULT_ACCENT: [f64; 3] = [0.0, 0.47, 0.84];
+pub const DEFAULT_ACCENT: [f64; 3] = [0.0, 120.0 / 255.0, 212.0 / 255.0];
 
 impl Default for Preferences {
     fn default() -> Preferences {
@@ -391,7 +391,19 @@ mod tests {
         let want = [1.0, 0.25, 0.5, 0.75, 0.0, 1.0, 1.5, 0.0, 5.0, 400.0, 2.0];
         assert_eq!(p.numbers(), want);
         let d = Preferences::default().numbers();
-        let want = [0.0, 0.0, 0.47, 0.84, 0.0, 0.0, 1.0, 530.0, 3.0, 500.0, 4.0];
+        let want = [
+            0.0,
+            0.0,
+            120.0 / 255.0,
+            212.0 / 255.0,
+            0.0,
+            0.0,
+            1.0,
+            530.0,
+            3.0,
+            500.0,
+            4.0,
+        ];
         assert_eq!(d, want);
     }
 

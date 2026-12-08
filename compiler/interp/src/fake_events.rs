@@ -125,7 +125,7 @@ impl Windows {
     /// or not, a wheel step of a page or some lines, and a double click.
     fn chosen_preferences(&mut self) -> [f64; 11] {
         let accents = [
-            [0.0, 0.47, 0.84],
+            [0.0, 120.0 / 255.0, 212.0 / 255.0],
             [0.91, 0.07, 0.14],
             [0.0, 0.6, 0.32],
             [1.0, 1.0, 1.0],
