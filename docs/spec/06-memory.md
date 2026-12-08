@@ -230,7 +230,7 @@ count.update(n => {
     n + 1
 })
 ```
-- An `update` inside an `update` waits for its value's lock. If two tasks' `update`s would wait for each other, the task whose wait would close the circle panics with "these `update`s wait for each other", and the other goes on ([decision 0153](../decisions/0153-crossed-updates-panic.md)). Whether it happens depends on timing: if the two `update`s don't overlap, both end and nothing panics. Only tasks that compute on several cores at once can overlap: those started with `spawn cores` (9.8), and the item tasks of `parallel_map` (9.3); other tasks take turns. So don't update two `Shared` values inside each other in both orders:
+- An `update` inside an `update` waits for its value's lock. If two tasks' `update`s would wait for each other, the task whose wait would close the circle panics with "these `update`s wait for each other", and the other goes on ([decision 0153](../decisions/0153-crossed-updates-panic.md)). Whether it happens depends on timing: if the two `update`s don't overlap, both end and nothing panics. Only tasks that compute on several cores at once can overlap: those started with `spawn cores` (9.8), which only an LLVM build (`kavach build`) runs on several cores. Other tasks, the item tasks of `parallel_map` (9.3) among them, take turns at every effect, a `Shared` value's `update` included (9.7). So don't update two `Shared` values inside each other in both orders:
 
 ```kavach
 fn cross(first: Shared<Int>, second: Shared<Int>) {
