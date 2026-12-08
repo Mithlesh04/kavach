@@ -230,3 +230,46 @@ built .kavach/bundle/notes
 - **Build on the oldest Linux it should run on.** A program runs on a system whose C library (glibc) is as new as the one it was built with, or newer. An image of an older release (such as Debian 12) builds a program that runs on more systems (for a maintainer's review).
 - **Checked in a container.** Kavach's own tests open a window under Xvfb, draw 60 frames on Mesa's software Vulkan (lavapipe), play a sound into ALSA's null device and start watching gamepads, interpreted, with `run --native` and as a built program (`tools/cli/tests/linux_screen.rs`). Not checked: real gamepads on Linux and a Steam Deck, which need the hardware.
 - Not yet: `kavach build --target` to build a Linux program on Windows or macOS (Open questions of [10](README.md#open-questions)).
+
+## What a built program needs
+
+An executable from `kavach build` holds the program and Kavach's run time, so a person who runs it needs no Kavach, no Rust and no C compiler. It needs only libraries the system already has. The numbers below were checked on <MEASURE: date> with programs built by Kavach <MEASURE: version or commit> (to-do step 7 item 2, ask 36).
+
+| | Windows | Linux |
+|---|---|---|
+| Processor | x86-64 | x86-64 |
+| Lowest system | Windows 10 | glibc <MEASURE>, the version on the machine that built the program, or newer (below) |
+| Libraries it is linked with | only Windows' own DLLs | <MEASURE: `readelf -d`> |
+| Libraries a window program also opens | Windows' own DLLs, and the GPU driver's | X11 or Wayland, Vulkan or OpenGL, and the others in the table below, each only when it is used |
+
+### Windows
+
+- **No Visual C++ redistributable.** The start-up code of the C run time and `vcruntime` are linked into the program, so it doesn't need `VCRUNTIME140.dll`, which a fresh Windows may lack. The Universal C Run Time (`api-ms-win-crt-*.dll`) stays a DLL: it is part of every Windows from 10 on.
+- **Windows 10 or newer.** The program calls functions older Windows lack, such as `WaitOnAddress` and `ProcessPrng`, and its manifest (10.5) names Windows 10. The executable's header says 6.00, but that is only the linker's default: Windows 7, 8 and 8.1 aren't supported.
+- **The DLLs it imports.** `dumpbin /dependents` lists only DLLs that come with Windows. A program imports only what it calls:
+
+| A program that… | Imports |
+|---|---|
+| prints and ends | <MEASURE> |
+| uses the network (14.10) | also `ws2_32.dll`, `bcrypt.dll` |
+| shows a window (14.22) | <MEASURE: also `user32.dll`, `gdi32.dll`, …> |
+
+- **What a window program loads as it runs.** Drawing (14.24) loads Direct3D 12 (`d3d12.dll`, `dxgi.dll`, and `d3dcompiler_47.dll` for its shaders), or Vulkan (`vulkan-1.dll`) from the GPU's driver. All of them come with Windows 10, apart from Vulkan, which comes with the driver. With no usable GPU, drawing falls back to WARP, Windows' own software GPU (14.24.2). A `dxcompiler.dll` the program finds beside it or on `PATH` is used instead of `d3dcompiler_47.dll`; it is never needed.
+
+### Linux
+
+- **glibc.** A Linux program needs the GNU C library, at least the version it was linked against: the newest `GLIBC_` version among its symbols (`objdump -T`). That depends on the machine `kavach build` runs on, not on the program. Built on <MEASURE: system, glibc>, a program needs glibc <MEASURE> or newer.
+- **Checked on old systems:** <MEASURE: built on X, runs or fails on Debian 11 (glibc 2.31) and Ubuntu 20.04 (glibc 2.31), with the loader's message>. To run on an older system, build the program on the oldest system it must run on.
+- **musl** (Alpine Linux) runs no Kavach program: they all need glibc.
+- **Libraries opened when used.** A program doesn't link the desktop's libraries. It opens them with `dlopen` the first time it uses them, so the same program runs on a server with no desktop, and only the call that needs a missing library fails, with an ordinary error:
+
+| Used for | Libraries it opens |
+|---|---|
+| A window on X11 (14.22) | <MEASURE: `libX11.so.6`, `libXcursor.so.1`, `libXrandr.so.2`, `libXi.so.6`, `libxkbcommon.so.0`, `libxkbcommon-x11.so.0`, …> |
+| A window on Wayland | `libwayland-client.so.0`, `libwayland-cursor.so.0`, `libxkbcommon.so.0` <MEASURE> |
+| Drawing with the GPU (14.24) | `libvulkan.so.1`, and the driver it names; `libEGL.so.1` for OpenGL <MEASURE> |
+| Sound (14.27) | `libasound.so.2` (decision 0151) |
+| A file dialog (14.30) | `libdbus-1.so.3`, for the desktop portal; without it, the `zenity` program <MEASURE> |
+| Game controllers (14.26) | <MEASURE: `libudev.so.1`?> |
+
+  The table lists what a program opened under `LD_DEBUG=libs` on <MEASURE: system, X server>; the libraries those load in turn are left out.
