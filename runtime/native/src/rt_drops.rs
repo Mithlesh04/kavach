@@ -50,11 +50,12 @@ pub static kv_drops_waiting: AtomicU64 = AtomicU64::new(0);
 static GENERATION: AtomicU64 = AtomicU64::new(0);
 
 thread_local! {
-    /// This thread's copy of the types with a `drop`, by type number, and
-    /// the generation it was taken at. Every free asks it, so it is read
-    /// with no lock (one lock on every free kept 8 cores waiting on each
-    /// other, S3) and no hashing (a set's hash took 5% of a server's time).
-    static KNOWN: RefCell<(u64, Vec<bool>)> = const { RefCell::new((u64::MAX, Vec::new())) };
+    /// This thread's copy of the table: each type's `drop` closure by type
+    /// number (0 for none), and the generation it was taken at. Every free
+    /// and every `drop` run asks it, so it is read with no lock (one lock
+    /// on every free kept 8 cores waiting on each other, S3) and no hashing
+    /// (a set's hash took 5% of a server's time).
+    static KNOWN: RefCell<(u64, Vec<i64>)> = const { RefCell::new((u64::MAX, Vec::new())) };
     /// Objects whose last reference went, waiting for their `drop`.
     static PENDING: RefCell<Vec<i64>> = const { RefCell::new(Vec::new()) };
     /// Objects whose `drop` has started: the next release frees them.
@@ -82,6 +83,8 @@ fn register(ty: i64, drop: i64) -> i64 {
 /// freeing hook (`rt_end`), never run while other threads run.
 fn forget_all() {
     let all: Vec<i64> = table().drain().map(|(_, c)| c).collect();
+    // Each thread's copy (`KNOWN`) is out of date: no `drop` runs now.
+    GENERATION.fetch_add(1, Ordering::Release);
     for c in all {
         crate::heap::release(c);
     }
@@ -93,7 +96,7 @@ fn defer(p: i64) -> bool {
     let Type::Ref(id) = obj(p).ty() else {
         return false;
     };
-    if !has_drop(id) {
+    if drop_of(id).is_none() {
         return false;
     }
     if DROPPING.with(|d| d.borrow_mut().remove(&p)) {
@@ -110,20 +113,21 @@ fn defer(p: i64) -> bool {
     true
 }
 
-/// Whether type number `id` has a `drop`, from this thread's copy.
-fn has_drop(id: u32) -> bool {
+/// Type number `id`'s `drop` closure, if it has one, from this thread's
+/// copy: the table is locked only when a type registered since.
+fn drop_of(id: u32) -> Option<i64> {
     let now = GENERATION.load(Ordering::Acquire);
     KNOWN.with(|k| {
         let mut k = k.borrow_mut();
         if k.0 != now {
             let types = table();
-            let mut known = vec![false; types.keys().max().map_or(0, |m| *m as usize + 1)];
-            for t in types.keys() {
-                known[*t as usize] = true;
+            let mut known = vec![0; types.keys().max().map_or(0, |m| *m as usize + 1)];
+            for (t, c) in types.iter() {
+                known[*t as usize] = *c;
             }
             *k = (now, known);
         }
-        k.1.get(id as usize).copied().unwrap_or(false)
+        k.1.get(id as usize).copied().filter(|c| *c != 0)
     })
 }
 
@@ -139,7 +143,7 @@ fn run() -> i64 {
         let Some(p) = next else { return 0 };
         kv_drops_waiting.fetch_sub(1, Ordering::Relaxed);
         let Type::Ref(id) = obj(p).ty() else { continue };
-        let Some(closure) = table().get(&id).copied() else {
+        let Some(closure) = drop_of(id) else {
             continue;
         };
         DROPPING.with(|d| d.borrow_mut().insert(p));
@@ -155,6 +159,7 @@ fn run() -> i64 {
         // of one only in `register`, at the program's start before any
         // task, and in `forget_all`, a freeing hook (`rt_end`) that runs
         // after `main` waited for every task, never on a stop or a panic.
+        // Both bump `GENERATION`, so no thread's copy outlives its closure.
         #[allow(unsafe_code)]
         let f: extern "C-unwind" fn(i64, i64) = unsafe { crate::shapes::closure_fn(closure) };
         f(closure, p);
@@ -195,7 +200,7 @@ pub(crate) fn copied(from: i64, to: i64) {
     let Type::Ref(id) = obj(from).ty() else {
         return;
     };
-    if !has_drop(id) {
+    if drop_of(id).is_none() {
         return;
     }
     ANY_COPIES.store(true, Ordering::Release);
