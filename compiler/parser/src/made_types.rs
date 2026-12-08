@@ -132,4 +132,21 @@ impl Parser<'_> {
         }
         false
     }
+
+    /// Whether `partial` starts a type here, `partial User` (spec 2.24):
+    /// a keyword only before a type.
+    pub(crate) fn partial_follows(&self) -> bool {
+        self.at_word("partial") && matches!(self.nth(1), TokenKind::Ident | TokenKind::LParen)
+    }
+
+    /// `partial T`: `partial` takes the one type right after it, so
+    /// `partial User without id` is `(partial User) without id`.
+    pub(crate) fn partial_type(&mut self, start: Span) -> TypeExpr {
+        self.bump();
+        let base = self.type_one();
+        TypeExpr {
+            kind: TypeKind::Partial(Box::new(base)),
+            span: self.span_from(start),
+        }
+    }
 }

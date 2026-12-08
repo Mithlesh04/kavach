@@ -267,13 +267,21 @@ impl<'c> Schemas<'c> {
             }
             // An anonymous record (spec 2.14): an object with its fields,
             // in the order they are shown.
-            Ty::Anon(fs, _) => {
+            // A `partial` one's fields allow `null` only when they can be
+            // cleared, and none is required (spec 2.24).
+            Ty::Anon(fs, made) => {
                 let mut properties = Vec::new();
                 let mut required = Vec::new();
                 let mut fs: Vec<&(String, Ty)> = fs.iter().collect();
                 self.c.made.sort_fields(&mut fs, |f| &f.0);
                 for (name, ty) in fs {
-                    let ty = self.apply(ty);
+                    let ty = match self.apply(ty) {
+                        Ty::Optional(inner) if made.is_partial() && !made.can_clear(name) => {
+                            properties.push((name.clone(), self.schema(&inner)?));
+                            continue;
+                        }
+                        ty => ty,
+                    };
                     properties.push((name.clone(), self.schema(&ty)?));
                     if !matches!(ty, Ty::Optional(_)) {
                         required.push(text(name));

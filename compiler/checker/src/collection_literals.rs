@@ -89,8 +89,10 @@ impl Checker<'_> {
         let mut fs: Vec<(String, Ty)> = Vec::new();
         for (name, x) in fields {
             let ty = match wanted.iter().find(|(n, _)| *n == name.name) {
+                // On a `partial` type, `R`'s field type (spec 2.24).
                 Some((_, want)) => {
-                    self.check_expect(x, want);
+                    let given = self.partial_want(&made, &name.name, want);
+                    self.check_expect(x, &given);
                     want.clone()
                 }
                 None => self.value(x, None),

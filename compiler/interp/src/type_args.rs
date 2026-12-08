@@ -125,7 +125,7 @@ impl<'a> Interp<'a> {
                 fields.len() == ts.len()
                     && fields.iter().all(|f| {
                         (ts.iter().find(|(n, _)| **n == *f.name))
-                            .is_some_and(|(_, t)| self.fits(&f.value, t))
+                            .is_some_and(|(_, t)| f.value.left_out() || self.fits(&f.value, t))
                     })
             }
             (Value::Member(tag, _), Ty::Union(members)) => {

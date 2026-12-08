@@ -240,8 +240,10 @@ impl Lowerer<'_> {
                     })
                     .collect::<Lowered<Vec<_>>>()?;
                 self.c.made.sort_fields(&mut fields, |f| &f.name);
+                // A `partial` one's mask of given fields (spec 2.24).
+                let name = self.partial_fields(&mut fields, made);
                 self.shapes.intern(Shape::Record {
-                    name: String::new(),
+                    name,
                     fields,
                     drop: false,
                 })

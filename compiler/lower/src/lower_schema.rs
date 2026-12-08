@@ -262,11 +262,11 @@ impl<'a> Lowerer<'a> {
         span: ast::Span,
     ) -> Lowered<ir::Expr> {
         let t = self.written_type(written)?;
-        // `DbError without NotFound` lists only the variants kept (2.24).
+        // A type made from another as the checker made it (2.24).
         let at = (written.span.start, written.span.end);
         let ty = match self.c.made.types.get(&at) {
-            Some(v @ Ty::Variants(..)) => Some(v.clone()),
-            _ => self.checker_ty(t),
+            Some(made) => Some(made.clone()),
+            None => self.checker_ty(t),
         };
         let tree = ty
             .and_then(|ty| kavach_driver::json_schema(self.c, &ty))

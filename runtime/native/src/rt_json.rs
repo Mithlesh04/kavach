@@ -318,6 +318,12 @@ pub(crate) fn encode(slot: i64, ty: Type) -> Tree {
         Shape::Record { name, .. } if name == kavach_kir::RANGE => {
             Tree::Text(crate::display::display(p, ty, true))
         }
+        // A `partial` value: the fields given or cleared (spec 2.24).
+        Shape::Record { name, fields, .. } if kavach_kir::is_partial(name) => Tree::Object(
+            (crate::rt_partial::given(fields, &items_of(p)).into_iter())
+                .map(|(f, s)| (f.name.clone(), encode(s as i64, f.ty)))
+                .collect(),
+        ),
         Shape::Record { fields, .. } => match date_text(ty, &items_of(p)) {
             Some(text) => Tree::Text(text),
             None => object(

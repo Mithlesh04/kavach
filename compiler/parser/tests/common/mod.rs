@@ -112,6 +112,7 @@ pub fn ty(t: &TypeExpr) -> String {
             if *only { "only" } else { "without" },
             list(names, |n| n.name.clone())
         ),
+        TypeKind::Partial(base) => format!("(partial {})", ty(base)),
         TypeKind::Error => "ERR".to_string(),
     }
 }

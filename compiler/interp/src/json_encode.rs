@@ -97,6 +97,14 @@ pub(crate) fn encode(v: &Value<'_>, o: Encode) -> Tree {
         {
             encode(&fields[0].value, o)
         }
+        // A `partial` value: the fields given or cleared (spec 2.24).
+        Value::Record { name, fields, .. } if kavach_kir::is_partial(name) => {
+            let kept: Vec<Field<'_>> = (fields.iter())
+                .filter(|f| !f.value.left_out())
+                .cloned()
+                .collect();
+            object(&kept)
+        }
         Value::Record { name, fields, .. } => match date_numbers(name, fields) {
             Some((kind, n)) => Tree::Text(json::dates::write(kind, &n)),
             None => object(fields),

@@ -43,6 +43,9 @@ impl<'a> Lowerer<'a> {
         if self.c.made.calls.contains(&(span.start, span.end)) {
             return self.made_call(base, ty, line, span);
         }
+        if self.c.made.has.contains(&(span.start, span.end)) {
+            return self.has_call(base, args, line, span);
+        }
         if self.c.sealed_calls.contains(&(span.start, span.end)) {
             return self.sealed_call(name.name == "freeze", base, args, ty, line);
         }

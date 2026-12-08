@@ -61,6 +61,8 @@ pub enum TypeKind {
         only: bool,
         names: Vec<Ident>,
     },
+    /// `partial User` (spec 2.24): every field may be left out.
+    Partial(Box<TypeExpr>),
     /// Stands in for a type that had a syntax error.
     Error,
 }

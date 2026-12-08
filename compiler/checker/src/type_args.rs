@@ -54,7 +54,8 @@ impl Checker<'_> {
             TypeKind::List(x)
             | TypeKind::Optional(x)
             | TypeKind::WithNums(x, _)
-            | TypeKind::Made { base: x, .. } => self.bare_generics(x),
+            | TypeKind::Made { base: x, .. }
+            | TypeKind::Partial(x) => self.bare_generics(x),
             TypeKind::Map(k, v) => {
                 self.bare_generics(k);
                 self.bare_generics(v);

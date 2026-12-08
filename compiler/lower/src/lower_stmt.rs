@@ -173,6 +173,7 @@ impl<'a> Lowerer<'a> {
                     ty,
                     line,
                 };
+                let changed = self.mark_given(changed, index, line);
                 if let Some(local) = self.plain_local(base) {
                     return self.store_then_check(base, local, changed, &name.name);
                 }

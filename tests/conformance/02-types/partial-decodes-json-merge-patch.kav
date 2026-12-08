@@ -1,0 +1,31 @@
+// Rule: Decoding JSON into a `partial` type follows JSON Merge Patch: a missing field is left out, `null` clears a field that can be cleared and is refused for another, and writing the value gives the same JSON back.
+// Spec: 2.24, 2.12
+// expect output: false
+// expect output: true
+// expect output: {"email":"asha@new.in","nick":null}
+// expect output: refused
+
+use std.json
+
+type User {
+    id: Int
+    name: String
+    email: String
+    nick?: String
+}
+
+type Changes = partial User without id
+
+fn main() {
+    const c = json.decode<Changes>(`\{"email": "asha@new.in", "nick": null}`) catch _ => {
+        return
+    }
+    print(c.has(name))
+    print(c.has(nick))
+    print(json.stringify(c))
+    const bad = json.decode<Changes>(`\{"name": null}`) catch _ => {
+        print("refused")
+        return
+    }
+    print(bad)
+}

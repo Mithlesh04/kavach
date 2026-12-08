@@ -1,0 +1,15 @@
+// Rule: Only a field that is optional in `R` can be cleared in a `partial R`: giving `none` to another field is a compile error.
+// Spec: 2.24
+// expect compile error
+
+type User {
+    name: String
+    nick?: String
+}
+
+fn main() {
+    let c: partial User = (name: none)             // error: can't hold `none`
+    c.name = none                                  // error: can't hold `none`
+    c.nick = none
+    print(c)
+}

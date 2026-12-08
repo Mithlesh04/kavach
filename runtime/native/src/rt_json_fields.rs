@@ -33,8 +33,46 @@ pub(crate) fn decode_fields(
             }
         }
     }
+    // A `partial` record (spec 2.24): JSON Merge Patch.
+    let partial = match record {
+        Type::Unit => None,
+        _ => match shape(record) {
+            Shape::Record { name, .. } if kavach_kir::is_partial(name) => Some(name),
+            _ => None,
+        },
+    };
     let mut built = Vec::with_capacity(fields.len());
+    let mut mask = 0u64;
     for (i, f) in fields.iter().enumerate() {
+        if let Some(name) = partial {
+            let at = path_field(path, &f.name);
+            let node = nodes.get(i).copied().unwrap_or(0);
+            let bit = 1u64.checked_shl(i as u32).unwrap_or(0);
+            let slot = match given.iter().find(|(k, _)| *k == f.name) {
+                _ if f.name == kavach_kir::GIVEN => Ok(mask),
+                None => Ok(0),
+                // `null` clears only a field that can be cleared.
+                Some((_, t)) if !crate::rt_partial::can_clear(name, i) => {
+                    mask |= bit;
+                    match (t, shape(f.ty)) {
+                        (Tree::Null, Shape::Optional(inner)) => {
+                            decode_at(t, *inner, &at, templates, node)
+                        }
+                        _ => decode_at(t, f.ty, &at, templates, node),
+                    }
+                }
+                Some((_, t)) => {
+                    mask |= bit;
+                    decode_at(t, f.ty, &at, templates, node)
+                }
+            };
+            match slot.map_err(stop_at) {
+                Ok(s) => built.push(s),
+                Err(None) => built.push(0),
+                Err(Some(e)) => return Err(drop_all(built, &types, e)),
+            }
+            continue;
+        }
         let slot = match given.iter().find(|(k, _)| *k == f.name) {
             Some((_, t)) => {
                 let node = nodes.get(i).copied().unwrap_or(0);

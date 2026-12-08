@@ -325,6 +325,18 @@ impl Writer {
             Shape::Record { name, .. } if name == kavach_kir::RANGE => {
                 write_text(&mut self.out, &crate::display::display(p, ty, true));
             }
+            // A `partial` value: the fields given or cleared (spec 2.24).
+            Shape::Record { name, fields, .. } if kavach_kir::is_partial(name) => {
+                let given = crate::rt_partial::given(fields, slots(p));
+                self.object(given.len(), level, |w, i| {
+                    let (f, s) = given[i];
+                    w.key(&f.name);
+                    match f.secret && w.o.hide_secrets {
+                        true => w.out.push_str("\"<secret>\""),
+                        false => w.value(s as i64, f.ty, level + 1),
+                    }
+                });
+            }
             Shape::Record { fields, .. } => match crate::rt_json::date_text(ty, slots(p)) {
                 Some(text) => write_text(&mut self.out, &text),
                 None => self.fields(fields, slots(p), level),

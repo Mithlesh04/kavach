@@ -13,6 +13,12 @@ use kavach_ast::*;
 
 impl Checker<'_> {
     pub(crate) fn with(&mut self, span: Span, base: &Expr, fields: &[(Ident, Expr)]) -> Ty {
+        // `u with changes`: one field with no name (spec 2.24).
+        if let [(name, changes)] = fields
+            && name.name.is_empty()
+        {
+            return self.with_changes(base, changes);
+        }
         let t = self.value(base, None);
         if let Ty::Anon(shape, made) = self.inf.resolve(&t) {
             return self.with_anon(&t, shape, made, fields);
@@ -74,8 +80,10 @@ impl Checker<'_> {
     ) -> Ty {
         for (name, value) in fields {
             match shape.iter().find(|(n, _)| *n == name.name) {
+                // On a `partial` value, `R`'s field type (spec 2.24).
                 Some((_, ft)) => {
-                    self.check_expect(value, ft);
+                    let want = self.partial_want(&made, &name.name, ft);
+                    self.check_expect(value, &want);
                 }
                 None => {
                     let shown = self.show(&Ty::Anon(shape.clone(), made.clone()));

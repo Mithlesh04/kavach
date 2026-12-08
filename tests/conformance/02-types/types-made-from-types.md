@@ -1,6 +1,6 @@
 # 2. Types: types made from other types
 
-Conformance tests for spec section [2.24 Types made from other types](../../../docs/spec/02-types/24-types-made-from-types.md): `without` and `only` on records, as types and as values, and on unions; with the anonymous records of 2.14 they make. Part of the [02-types](README.md) list; format: [../README.md](../README.md).
+Conformance tests for spec section [2.24 Types made from other types](../../../docs/spec/02-types/24-types-made-from-types.md): `without` and `only` on records, as types and as values, and on unions; `partial`; with the anonymous records of 2.14 they make. Part of the [02-types](README.md) list; format: [../README.md](../README.md).
 
 | Spec | Test | Rule | Expects |
 |---|---|---|---|
@@ -41,3 +41,11 @@ Conformance tests for spec section [2.24 Types made from other types](../../../d
 | 2.24 | [a-match-on-a-union-form-covers-only-its-variants.kav](a-match-on-a-union-form-covers-only-its-variants.kav) | A `match` on a form covers only its variants, and `else` after `is` holds the union without that variant. | runs |
 | 2.24 | [a-match-arm-for-a-left-out-variant-is-an-error.kav](a-match-arm-for-a-left-out-variant-is-an-error.kav) | An arm for a variant the form leaves out is a compile error. | compile error |
 | 2.24, 2.12 | [union-forms-have-a-json-schema-of-kept-variants.kav](union-forms-have-a-json-schema-of-kept-variants.kav) | The JSON schema of a form of a declared union lists only the variants kept. | runs |
+| 2.24 | [partial-fields-may-be-left-out.kav](partial-fields-may-be-left-out.kav) | `partial R` has every field one that may be left out; reading gives `T?`, and printing shows the fields given or cleared. | runs |
+| 2.24 | [partial-has-tells-given-from-left-out.kav](partial-has-tells-given-from-left-out.kav) | `changes.has(f)` tells a field given or cleared from one left out; `changes.f = v` and `with { f: v }` give it. | runs |
+| 2.24 | [with-applies-partial-changes.kav](with-applies-partial-changes.kav) | `x with changes` sets each field `changes` gave or cleared; a field left out keeps its value. | runs |
+| 2.24, 7.3 | [with-partial-changes-checks-invariants.kav](with-partial-changes-checks-invariants.kav) | `x with changes` checks the type's invariants again. | panic |
+| 2.24 | [partial-clears-only-optional-fields.kav](partial-clears-only-optional-fields.kav) | Only a field optional in `R` can be cleared in a `partial R`. | compile error |
+| 2.24, 2.12 | [partial-decodes-json-merge-patch.kav](partial-decodes-json-merge-patch.kav) | JSON into a `partial` follows JSON Merge Patch, and writes back the same. | runs |
+| 2.24 | [partial-is-not-a-record-with-optional-fields.kav](partial-is-not-a-record-with-optional-fields.kav) | A `partial` type is not the anonymous record written with `?:` fields. | compile error |
+| 2.24, 2.12 | [partial-has-a-json-schema-of-no-required-field.kav](partial-has-a-json-schema-of-no-required-field.kav) | A `partial` type's schema requires no field, and allows `null` only where a field can be cleared. | runs |

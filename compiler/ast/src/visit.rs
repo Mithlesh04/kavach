@@ -219,9 +219,10 @@ pub fn walk_pattern<V: VisitMut + ?Sized>(v: &mut V, p: &mut Pattern) {
 pub fn walk_type<V: VisitMut + ?Sized>(v: &mut V, t: &mut TypeExpr) {
     match &mut t.kind {
         TypeKind::Named { args, .. } => args.iter_mut().for_each(|a| v.type_expr(a)),
-        TypeKind::List(x) | TypeKind::Optional(x) | TypeKind::Made { base: x, .. } => {
-            v.type_expr(x)
-        }
+        TypeKind::List(x)
+        | TypeKind::Optional(x)
+        | TypeKind::Made { base: x, .. }
+        | TypeKind::Partial(x) => v.type_expr(x),
         TypeKind::Map(k, x) => {
             v.type_expr(k);
             v.type_expr(x);

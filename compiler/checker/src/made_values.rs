@@ -22,6 +22,9 @@ impl Checker<'_> {
         name: &Ident,
         args: &[Arg],
     ) -> Option<Ty> {
+        if name.name == "has" {
+            return self.has_call(e, recv, args);
+        }
         if !matches!(name.name.as_str(), "without" | "only") {
             return None;
         }

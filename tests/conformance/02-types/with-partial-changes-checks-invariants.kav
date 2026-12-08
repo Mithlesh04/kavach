@@ -1,0 +1,15 @@
+// Rule: `x with changes` checks the type's invariants again on the copy it gives.
+// Spec: 2.24, 7.3
+// expect panic
+
+type Account {
+    balance: Int
+    invariant balance >= 0
+}
+
+fn main() {
+    const a = Account(balance: 5)
+    const changes: partial Account = (balance: -1)
+    const b = a with changes
+    print(b.balance)
+}

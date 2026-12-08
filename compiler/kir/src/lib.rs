@@ -37,6 +37,25 @@ pub const SEALED: &str = "<sealed>";
 /// type has the name.
 pub const RANGE: &str = "<range>";
 
+/// The name of a `partial` record's value while running (spec 2.24).
+/// In native code the name goes on with the mask of the fields that can
+/// be cleared, `<partial>5`, and the record's last field, `GIVEN`, is
+/// the mask of the fields given or cleared. No declared type has it.
+pub const PARTIAL: &str = "<partial>";
+
+/// The last field of a `partial` record in native code (`PARTIAL`).
+pub const GIVEN: &str = "<given>";
+
+/// Whether `name` is a `partial` record's (`PARTIAL`).
+pub fn is_partial(name: &str) -> bool {
+    name.starts_with(PARTIAL)
+}
+
+/// The mask of the fields a `partial` record named `name` can clear.
+pub fn clearable(name: &str) -> u64 {
+    name.get(PARTIAL.len()..).and_then(|m| m.parse().ok()).unwrap_or(0)
+}
+
 /// The type of the value inside a sealed value of shape `shape`, when it
 /// is one: printing, `==`, ordering, hashing and JSON use only the value.
 pub fn sealed_value(shape: &Shape) -> Option<Type> {

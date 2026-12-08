@@ -205,6 +205,10 @@ fn display_ref(p: i64, ty: Type, top: bool) -> String {
             let (start, end) = range_ends(p, fields[0].ty);
             format!("{start}..{end}")
         }
+        // A `partial` value: the fields given or cleared (spec 2.24).
+        Shape::Record { name, fields, .. } if kavach_kir::is_partial(name) => {
+            crate::rt_partial::text(fields, &items_of(p))
+        }
         Shape::Record { name, fields, .. } => fields_text(name, fields, &items_of(p)),
         // A `Json` prints as compact JSON text (spec 2.12).
         Shape::Union { .. } if crate::rt_json::is_json(ty) => {

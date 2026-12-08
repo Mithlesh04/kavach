@@ -195,8 +195,10 @@ impl Infer {
             (Ty::Tuple(xs), Ty::Tuple(ys)) | (Ty::Union(xs), Ty::Union(ys)) => {
                 xs.len() == ys.len() && self.unify_all(xs, ys)
             }
-            (Ty::Anon(xs, _), Ty::Anon(ys, _)) => {
-                xs.len() == ys.len()
+            // A `partial` type is another type (spec 2.24).
+            (Ty::Anon(xs, m1), Ty::Anon(ys, m2)) => {
+                m1 == m2
+                    && xs.len() == ys.len()
                     && xs
                         .iter()
                         .zip(ys)

@@ -221,6 +221,10 @@ impl Checker<'_> {
     /// The value type of map `m` when `target` is `m[k]`: what an
     /// assignment there stores, where reading `m[k]` gives an optional.
     pub(crate) fn map_slot(&self, target: &Expr) -> Option<Ty> {
+        // `changes.name = v` on a `partial` value (spec 2.24).
+        if let ExprKind::Field { base, name, .. } = &target.kind {
+            return self.partial_slot(base, name);
+        }
         let ExprKind::Index { base, .. } = &target.kind else {
             return None;
         };

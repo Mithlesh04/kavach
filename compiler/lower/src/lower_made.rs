@@ -30,6 +30,11 @@ impl<'a> Lowerer<'a> {
         let src = self.new_local(value.ty);
         let mut kept = Vec::new();
         for f in &fields {
+            // A `partial` value's mask, its bits moved (spec 2.24).
+            if f.name == kavach_kir::GIVEN {
+                kept.push(self.kept_given(src, value.ty, &fields, line));
+                continue;
+            }
             let (index, field_ty) = self.field_index(value.ty, &f.name, span)?;
             let read = K::GetField(Box::new(self.local_expr(src, line)), index);
             let read = self.at(read, field_ty, line);
@@ -60,10 +65,20 @@ impl<'a> Lowerer<'a> {
         ty: Type,
     ) -> Lowered<ir::Expr> {
         let made = match self.c.expr_types.get(&(e.span.start, e.span.end)) {
-            Some(Ty::Anon(_, made)) => made.0.clone(),
-            _ => None,
+            Some(Ty::Anon(_, made)) => made.clone(),
+            _ => Default::default(),
         };
-        let Some(def) = made.and_then(|m| m.record) else {
+        // A `partial` literal: the fields written are given (2.24).
+        if made.is_partial() {
+            let c = self.c;
+            let literal = self.kir_type(&c.expr_types[&(e.span.start, e.span.end)], e.span)?;
+            let line = self.line(e.span);
+            return Ok(match (name, self.literal_given(e, literal)) {
+                (kavach_kir::GIVEN, Some(mask)) => self.at(K::Int(mask), Type::I64, line),
+                _ => self.at(K::None, ty, line),
+            });
+        }
+        let Some(def) = made.0.and_then(|m| m.record) else {
             let line = self.line(e.span);
             return Ok(self.at(K::None, ty, line));
         };
@@ -100,6 +115,7 @@ impl<'a> Lowerer<'a> {
                 end: at.1,
             };
             if let Some(def) = made.0.as_ref().and_then(|m| m.record)
+                && !made.is_partial()
                 && self.kir_type(ty, span).ok() == Some(record)
             {
                 return Some(def);

@@ -80,9 +80,7 @@ impl Checker<'_> {
         };
         let made = Made(Some(Arc::new(MadeFrom {
             written,
-            record: None,
-            defaults: Vec::new(),
-            secret: Vec::new(),
+            ..Default::default()
         })));
         let kept = kept.into_iter().map(|i| shown[i].clone()).collect();
         Some(Ty::Variants(Box::new(base), kept, made))
@@ -289,9 +287,7 @@ impl Checker<'_> {
             .collect();
         let made = Made(Some(Arc::new(MadeFrom {
             written: format!("{union} without {}", gone.join(", ")),
-            record: None,
-            defaults: Vec::new(),
-            secret: Vec::new(),
+            ..Default::default()
         })));
         Some(Ty::Variants(Box::new(base), left, made))
     }

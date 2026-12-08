@@ -36,6 +36,8 @@ pub struct MadeFacts {
     /// Each `u.without(…)` and `u.only(…)` of the built-in methods, by
     /// the call's span.
     pub calls: HashSet<(u32, u32)>,
+    /// Each `changes.has(nick)` on a `partial` value, by the call's span.
+    pub has: HashSet<(u32, u32)>,
     /// Each anonymous record shape's fields in the order first written
     /// (spec 2.14), by its names sorted and joined with `,`, with where
     /// that order is written.
@@ -53,6 +55,14 @@ impl MadeFacts {
             Some((_, order)) => items.sort_by_key(|x| order.iter().position(|n| n == name(x))),
             None => items.sort_by(|a, b| name(a).cmp(name(b))),
         }
+    }
+
+    /// Puts `items`, some of the fields `all` of an anonymous record (a
+    /// `partial` value leaves some out), in the order `all` are shown.
+    pub fn sort_among<T>(&self, all: &[String], items: &mut [T], name: impl Fn(&T) -> &str) {
+        let mut order: Vec<&str> = all.iter().map(|n| n.as_str()).collect();
+        self.sort_fields(&mut order, |n| n);
+        items.sort_by_key(|x| order.iter().position(|n| *n == name(x)));
     }
 
     /// Notes `names`, an anonymous record's fields in the order written
@@ -126,10 +136,10 @@ impl Checker<'_> {
         if let Some(made) = self.made_union(ty, whole, only, names) {
             return made;
         }
-        let Some((fields, from)) = self.fields_to_make_from(ty, at, only, names) else {
+        let word = if only { "only" } else { "without" };
+        let Some((fields, from)) = self.fields_to_make_from(ty, at, word, names) else {
             return Ty::Error;
         };
-        let word = if only { "only" } else { "without" };
         let mut seen: Vec<&str> = Vec::new();
         for n in names {
             if seen.contains(&n.name.as_str()) {
@@ -176,6 +186,12 @@ impl Checker<'_> {
             secret: (kept.iter().filter(|f| f.secret))
                 .map(|f| f.name.clone())
                 .collect(),
+            // A form of a `partial` type is one too (spec 2.24).
+            partial: self.clearable_in(ty).map(|c| {
+                (c.into_iter())
+                    .filter(|n| kept.iter().any(|f| f.name == *n))
+                    .collect()
+            }),
         };
         Ty::Anon(fs, Made(Some(Arc::new(made))))
     }
@@ -186,10 +202,9 @@ impl Checker<'_> {
         &mut self,
         ty: &Ty,
         at: Span,
-        only: bool,
+        word: &str,
         names: &[Ident],
     ) -> Option<(Vec<FieldInfo>, Option<DefId>)> {
-        let word = if only { "only" } else { "without" };
         let shown = self.show(ty);
         let message = match self.inf.resolve_keep(ty) {
             Ty::Error => return None,
@@ -220,9 +235,12 @@ impl Checker<'_> {
             Ty::Optional(_) => {
                 let names: Vec<&str> = names.iter().map(|n| n.name.as_str()).collect();
                 let inner = shown.trim_end_matches('?');
+                let result = match word {
+                    "partial" => format!("partial {inner}"),
+                    _ => format!("{inner} {word} {}", names.join(", ")),
+                };
                 format!(
-                    "`{shown}` is an optional: `{word}` takes the type itself (spec 2.24)\nhelp: make the result optional, `({inner} {word} {})?`",
-                    names.join(", ")
+                    "`{shown}` is an optional: `{word}` takes the type itself (spec 2.24)\nhelp: make the result optional, `({result})?`"
                 )
             }
             _ => format!("`{shown}` is not a record, so it has no fields to keep (spec 2.24)"),

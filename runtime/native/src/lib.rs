@@ -99,6 +99,7 @@ mod rt_normalize;
 pub mod rt_numbers;
 mod rt_otlp;
 pub mod rt_par;
+mod rt_partial;
 mod rt_process;
 mod rt_ptr;
 mod rt_random;

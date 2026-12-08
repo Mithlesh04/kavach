@@ -295,6 +295,12 @@ fn fields_eq<'a>(a: &[Field<'a>], b: &[Field<'a>]) -> bool {
 }
 
 impl Value<'_> {
+    /// Whether this, a field of a `partial` value, was left out (spec
+    /// 2.24): such a field holds `()`.
+    pub(crate) fn left_out(&self) -> bool {
+        matches!(self, Value::Unit)
+    }
+
     /// How `print` shows the value: text as is, everything else like code.
     pub fn display(&self) -> String {
         let mut out = String::new();
@@ -351,12 +357,17 @@ impl Value<'_> {
             }
         };
         let fields = |out: &mut String, name: &str, fields: &[Field<'_>]| {
-            out.push_str(name);
-            if fields.is_empty() {
+            // A `partial` value shows the fields given or cleared (2.24).
+            let partial = kavach_kir::is_partial(name);
+            if !partial {
+                out.push_str(name);
+            }
+            if fields.is_empty() && !partial {
                 return;
             }
             out.push('(');
-            for (i, f) in fields.iter().enumerate() {
+            let shown = fields.iter().filter(|f| !partial || !f.value.left_out());
+            for (i, f) in shown.enumerate() {
                 if i > 0 {
                     out.push_str(", ");
                 }

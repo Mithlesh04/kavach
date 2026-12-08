@@ -7,6 +7,7 @@
 //! type gets the default values of the fields it leaves out.
 
 use crate::interp::Interp;
+use crate::partial_values::{left_out, record_name};
 use crate::value::{Eval, Field, Flow, Value};
 use kavach_ast::*;
 use kavach_checker::{Made, Ty};
@@ -25,6 +26,9 @@ impl<'a> Interp<'a> {
         if let Some(sealed) = self.sealed_call(e, callee, args) {
             return Some(sealed);
         }
+        if let Some(has) = self.has_call(e, callee, args) {
+            return Some(has);
+        }
         if !self.c.made.calls.contains(&(e.span.start, e.span.end)) {
             return None;
         }
@@ -38,7 +42,7 @@ impl<'a> Interp<'a> {
     /// the call's type keeps, each a copy, `secret` ones still secret.
     fn made_call(&mut self, base: &'a Expr, span: Span) -> Eval<'a> {
         let value = self.eval(base)?;
-        let Some(Ty::Anon(kept, _)) = self.c.expr_types.get(&(span.start, span.end)) else {
+        let Some(Ty::Anon(kept, made)) = self.c.expr_types.get(&(span.start, span.end)) else {
             return Err(self.panic("this record's type isn't known here".to_string(), span));
         };
         let fields = match value {
@@ -54,7 +58,7 @@ impl<'a> Interp<'a> {
         self.c.made.sort_fields(&mut out, |f| &f.name);
         Ok(Value::Record {
             def: usize::MAX,
-            name: Rc::from(""),
+            name: record_name(made),
             fields: out,
             args: None,
             life: None,
@@ -63,28 +67,33 @@ impl<'a> Interp<'a> {
 
     /// The fields of an anonymous record literal at `span`, when its type
     /// was made from a record: each kept `secret` field marked so, and each
-    /// field left out given its default value (spec 2.24).
+    /// field left out given its default value (spec 2.24), or, in a
+    /// `partial` value, marked left out. The record's name.
     pub(crate) fn made_literal(
         &mut self,
         fields: &mut Vec<Field<'a>>,
         span: Span,
-    ) -> Result<(), Flow<'a>> {
+    ) -> Result<Rc<str>, Flow<'a>> {
         let Some(Ty::Anon(all, made)) = self.c.expr_types.get(&(span.start, span.end)) else {
-            return Ok(());
+            return Ok(Rc::from(""));
         };
         if made.0.is_none() {
-            return Ok(());
+            return Ok(Rc::from(""));
         }
         let made = made.clone();
         for f in fields.iter_mut() {
             f.secret = made.is_secret(&f.name);
         }
         for (name, _) in all {
-            if !fields.iter().any(|f| *f.name == **name) {
-                self.made_default(fields, &made, name)?;
+            if fields.iter().any(|f| *f.name == **name) {
+                continue;
+            }
+            match made.is_partial() {
+                true => fields.push(left_out(name, &made)),
+                false => self.made_default(fields, &made, name)?,
             }
         }
-        Ok(())
+        Ok(record_name(&made))
     }
 
     /// Adds field `name` with its default value from the record `made`
@@ -136,7 +145,13 @@ impl<'a> Interp<'a> {
         for (name, ty) in fs {
             let at = path_field(path, name);
             let value = match given.iter().find(|(k, _)| k == name) {
+                // `partial` (2.24): `null` clears a field that can be cleared.
+                Some((_, t)) if made.is_partial() && !made.can_clear(name) => match ty {
+                    Ty::Optional(inner) => self.decode(t, inner, &at)?,
+                    _ => self.decode(t, ty, &at)?,
+                },
                 Some((_, t)) => self.decode(t, ty, &at)?,
+                None if made.is_partial() => Value::Unit,
                 None if made.has_default(name) => {
                     let mut one = Vec::new();
                     self.made_default(&mut one, made, name)?;
@@ -154,7 +169,7 @@ impl<'a> Interp<'a> {
         self.c.made.sort_fields(&mut fields, |f| &f.name);
         Ok(Value::Record {
             def: usize::MAX,
-            name: Rc::from(""),
+            name: record_name(made),
             fields,
             args: None,
             life: None,

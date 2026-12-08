@@ -32,6 +32,12 @@ type Login = User only email, password
 const shown = asha.without(password)
 //                 ^^^^^^^ - keyword.other.kavach
 
+type Changes = partial User without id
+//             ^^^^^^^ keyword.other.kavach
+
+const partial = 3
+//    ^^^^^^^ - keyword.other.kavach
+
 extern c "c" {
     union Number {
 //  ^^^^^ storage.type.kavach

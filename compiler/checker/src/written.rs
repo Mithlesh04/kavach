@@ -176,6 +176,7 @@ impl Checker<'_> {
             }
             TypeKind::Union(members) => self.lower_union(t, members, self_ty),
             TypeKind::Made { base, only, names } => self.made_type(t, base, *only, names, self_ty),
+            TypeKind::Partial(base) => self.partial_type(t, base, self_ty),
             TypeKind::None => {
                 self.error(t.span, Code::TypeMismatch, "`none` alone is not a type: write it in a union, `String | none`, or write an optional, `String?` (spec 2.6, 2.7)");
                 Ty::Error

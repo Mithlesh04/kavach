@@ -1,0 +1,13 @@
+// Rule: A `partial` type is not the anonymous record of the same fields written with `?:`: it also knows which fields were given.
+// Spec: 2.24
+// expect compile error
+
+type Item {
+    name: String
+}
+
+fn main() {
+    const p: partial Item = (name: "a")
+    const q: (name?: String) = p                   // error: found `partial Item`
+    print(q)
+}

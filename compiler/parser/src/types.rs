@@ -40,12 +40,15 @@ impl Parser<'_> {
             };
         }
         let start = self.span();
-        let ty = self.type_one();
+        let ty = match self.partial_follows() {
+            true => self.partial_type(start),
+            false => self.type_one(),
+        };
         self.made_type(ty, start)
     }
 
     /// One type, with no `|` after it.
-    fn type_one(&mut self) -> TypeExpr {
+    pub(crate) fn type_one(&mut self) -> TypeExpr {
         let start = self.span();
         let kind = match self.kind() {
             // `{String: Int}`, a dict (spec 2.2, decision 0130).

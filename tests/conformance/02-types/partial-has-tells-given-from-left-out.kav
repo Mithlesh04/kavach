@@ -1,0 +1,21 @@
+// Rule: `changes.has(f)` is `true` when field `f` of a `partial` value was given a value or cleared, and `false` when it was left out; `changes.f = v` and `with { f: v }` give it.
+// Spec: 2.24
+// expect output: false true true
+// expect output: true
+// expect output: (name: "Ravi", nick: "rav")
+// expect output: false
+
+type User {
+    name: String
+    nick?: String
+}
+
+fn main() {
+    let c: partial User = (nick: none)
+    print(`{c.has(name)} {c.has(nick)} {c.nick == none}`)
+    c.name = "Ravi"
+    print(c.has(name))
+    const d = c with { nick: "rav" }
+    print(d)
+    print(d == c)
+}

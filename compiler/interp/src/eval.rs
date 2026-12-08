@@ -184,11 +184,11 @@ impl<'a> Interp<'a> {
                         secret: false,
                     });
                 }
-                self.made_literal(&mut fields, e.span)?;
+                let name = self.made_literal(&mut fields, e.span)?;
                 self.c.made.sort_fields(&mut fields, |f| &f.name);
                 Ok(Value::Record {
                     def: usize::MAX,
-                    name: Rc::from(""),
+                    name,
                     fields,
                     args: None,
                     life: None,
@@ -247,6 +247,11 @@ impl<'a> Interp<'a> {
                 self.index(b, i, e.span)
             }
             ExprKind::With { base, fields } => {
+                if let [(name, changes)] = &fields[..]
+                    && name.name.is_empty()
+                {
+                    return self.with_changes(base, changes, e.span);
+                }
                 let mut v = self.eval(base)?;
                 if let Value::Record {
                     fields: fs, life, ..
@@ -436,11 +441,16 @@ impl<'a> Interp<'a> {
     }
 
     pub(crate) fn get_field(&self, v: &Value<'a>, name: &str, span: Span) -> Eval<'a> {
+        // A `partial` value's field left out reads `none` (spec 2.24).
+        let partial = matches!(v, Value::Record { name, .. } if kavach_kir::is_partial(name));
         match v {
             Value::Record { fields, .. } | Value::Variant { fields, .. } => fields
                 .iter()
                 .find(|f| *f.name == *name)
-                .map(|f| f.value.clone())
+                .map(|f| match partial && f.value.left_out() {
+                    true => Value::None,
+                    false => f.value.clone(),
+                })
                 .ok_or_else(|| self.panic(format!("no field `{name}`"), span)),
             _ => Err(self.panic(format!("no field `{name}` on {}", v.display()), span)),
         }

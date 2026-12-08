@@ -371,9 +371,14 @@
           "match": "(?<==\\s)\\bdistinct\\b(?=\\s+[A-Z])"
         },
         {
-          "comment": "`without` and `only` are keywords only in a type, after the type and before a field name: `User without password` (spec 2.24); `u.without(password)` is a method, and elsewhere they are ordinary names",
+          "comment": "`without` and `only` are keywords only in a type, after the type and before a field, member or variant name: `User without password`, `DbError without NotFound` (spec 2.24); `u.without(password)` is a method, and elsewhere they are ordinary names",
           "name": "keyword.other.kavach",
-          "match": "(?<=[\\w>)\\]]\\s)\\b(without|only)\\b(?=\\s+[a-z_]\\w*\\b(?!\\s*[=(:.]))"
+          "match": "(?<=[\\w>)\\]]\\s)\\b(without|only)\\b(?=\\s+[A-Za-z_]\\w*\\b(?!\\s*[=(:.]))"
+        },
+        {
+          "comment": "`partial` is a keyword only in a type, before the type it makes: `partial User` (spec 2.24); elsewhere it is an ordinary name",
+          "name": "keyword.other.kavach",
+          "match": "(?<=[:=<(,!>]\\s)\\bpartial\\b(?=\\s+[A-Z(])"
         },
         {
           "comment": "`union` is a keyword only before a type's name and `{`, inside an `extern` block: C's union (spec 10.7); elsewhere it is an ordinary name",

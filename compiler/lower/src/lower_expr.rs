@@ -332,6 +332,11 @@ impl<'a> Lowerer<'a> {
                 }
             }
             ExprKind::With { base, fields } => {
+                if let [(n, changes)] = &fields[..]
+                    && n.name.is_empty()
+                {
+                    return self.with_changes(base, changes, line, e.span);
+                }
                 let mut value = self.expr(base)?;
                 // A distinct type's `value` is itself (spec 2.21).
                 if self.distinct_expr(base) {
@@ -350,6 +355,7 @@ impl<'a> Lowerer<'a> {
                         ty,
                         line,
                     };
+                    value = self.mark_given(value, index, line);
                 }
                 return self.with_invariants(value);
             }

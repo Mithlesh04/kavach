@@ -10,7 +10,7 @@ use crate::resolver::Resolver;
 use kavach_ast::*;
 
 impl Resolver {
-    /// `u.without(password)` and `u.only(id, name)` (spec 2.24): the
+    /// `u.without(password)`, `u.only(id, name)` and `c.has(nick)` (spec 2.24): the
     /// arguments are field names, so a name that isn't a value here is no
     /// error. A type's own `without` method may take values, so a name
     /// that is one is still linked. `false` for other calls.
@@ -20,7 +20,7 @@ impl Resolver {
         };
         let names =
             (args.iter()).all(|a| a.name.is_none() && matches!(a.value.kind, ExprKind::Name(_)));
-        if !matches!(name.name.as_str(), "without" | "only") || args.is_empty() || !names {
+        if !matches!(name.name.as_str(), "without" | "only" | "has") || args.is_empty() || !names {
             return false;
         }
         for a in args {
@@ -85,7 +85,9 @@ impl Resolver {
                 }
                 args.iter().for_each(|a| self.type_expr(a));
             }
-            TypeKind::List(inner) | TypeKind::Optional(inner) => self.type_expr(inner),
+            TypeKind::List(inner) | TypeKind::Optional(inner) | TypeKind::Partial(inner) => {
+                self.type_expr(inner)
+            }
             // The names after `without` and `only` are fields, variants or
             // an inline union's member types (spec 2.24): a name that is a
             // type here is linked, for the checker to compare.

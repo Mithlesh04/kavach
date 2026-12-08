@@ -447,6 +447,16 @@ impl Parser<'_> {
 
     fn with_fields(&mut self) -> Vec<(kavach_ast::Ident, Expr)> {
         let mut fields = Vec::new();
+        // `user with changes` (spec 2.24): one field with no name.
+        if !self.at(&TokenKind::LBrace) && !self.at(&TokenKind::Newline) {
+            let span = self.span();
+            let name = kavach_ast::Ident {
+                name: String::new(),
+                span,
+            };
+            fields.push((name, self.unary()));
+            return fields;
+        }
         if !self.expect(&TokenKind::LBrace, "`{` after `with`") {
             return fields;
         }

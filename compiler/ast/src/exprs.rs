@@ -220,7 +220,7 @@ pub enum ExprKind {
     },
     /// `m[1, 2]`: one part per dimension, inside `[ ]` (spec 2.19).
     Dims(Vec<Expr>),
-    /// `user with { age: 32 }` (spec 2.4).
+    /// `user with { age: 32 }` (spec 2.4); `user with changes` (2.24) is one field with no name.
     With {
         base: Box<Expr>,
         fields: Vec<(Ident, Expr)>,

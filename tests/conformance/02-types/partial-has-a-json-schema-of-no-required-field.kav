@@ -1,0 +1,14 @@
+// Rule: The JSON schema of a `partial` type requires no field, and a field allows `null` only when it can be cleared.
+// Spec: 2.24, 2.12
+// expect output: {"type":"object","properties":{"name":{"type":"string"},"nick":{"anyOf":[{"type":"string"},{"type":"null"}]}},"required":[],"additionalProperties":false}
+
+use std.json
+
+type User {
+    name: String
+    nick?: String
+}
+
+fn main() {
+    print(json.schema<partial User>())
+}

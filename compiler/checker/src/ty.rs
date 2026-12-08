@@ -195,11 +195,12 @@ pub enum Ty {
 
 /// What a type made from a record (`User without password`, spec 2.24)
 /// keeps besides its fields' types. Empty for an anonymous record written
-/// out. Types are equal whatever their `Made`: the shape is the type.
+/// out. Types are equal whatever their `Made`, but for being `partial`:
+/// the shape is the type.
 #[derive(Clone, Debug, Default)]
 pub struct Made(pub Option<std::sync::Arc<MadeFrom>>);
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub struct MadeFrom {
     /// The type as written, for messages: `User only id, name`; empty
     /// for an anonymous record written out.
@@ -211,11 +212,15 @@ pub struct MadeFrom {
     pub defaults: Vec<String>,
     /// The kept fields marked `secret` (2.11).
     pub secret: Vec<String>,
+    /// For `partial R`: the fields that can be cleared, those optional in
+    /// `R` (spec 2.24). Each field of a value is left out, given or
+    /// cleared.
+    pub partial: Option<Vec<String>>,
 }
 
 impl PartialEq for Made {
-    fn eq(&self, _: &Made) -> bool {
-        true
+    fn eq(&self, other: &Made) -> bool {
+        self.is_partial() == other.is_partial()
     }
 }
 
@@ -231,8 +236,20 @@ impl Made {
             written: String::new(),
             record: None,
             defaults: names,
-            secret: Vec::new(),
+            ..Default::default()
         })))
+    }
+
+    /// Whether this is a `partial` type (spec 2.24).
+    pub fn is_partial(&self) -> bool {
+        self.0.as_ref().is_some_and(|m| m.partial.is_some())
+    }
+
+    /// Whether field `name` of a `partial` type can be cleared: it is
+    /// optional in the record the type was made from.
+    pub fn can_clear(&self, name: &str) -> bool {
+        let clearable = self.0.as_ref().and_then(|m| m.partial.as_ref());
+        clearable.is_some_and(|c| c.iter().any(|n| n == name))
     }
 
     /// The type as written, for a type made from another (spec 2.24).

@@ -244,7 +244,9 @@ impl Lowerer<'_> {
                 None => return Err(self.unsupported("this inline union", span)),
             },
             // `User without password` (spec 2.24), as the checker made it.
-            TypeKind::Made { .. } => match self.c.made.types.get(&(span.start, span.end)) {
+            TypeKind::Made { .. } | TypeKind::Partial(_) => match (self.c.made.types)
+                .get(&(span.start, span.end))
+            {
                 Some(t) => {
                     let t = t.clone();
                     self.kir_type(&t, span)?
