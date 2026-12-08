@@ -148,7 +148,12 @@ impl Checker<'_> {
             let mut walk = Walk::new(&types, &fits);
             walk.told = self.gpu_signature_types(def);
             walk.fragment = f.gpu_stage == GpuStage::Fragment;
-            if let Some(body) = &f.body {
+            // `std.random`'s `gpu fn`s run Kavach on the CPU and the code
+            // the compiler writes for them on the GPU (decision 0181).
+            let own = self.res.modules[self.res.module_at(f.name.span.start)]
+                .name
+                .starts_with("std.random");
+            if let Some(body) = f.body.as_ref().filter(|_| !own) {
                 walk.block(self, body);
             }
             for (span, message) in walk.errors {

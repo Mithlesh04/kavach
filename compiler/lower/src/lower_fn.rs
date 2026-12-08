@@ -115,7 +115,16 @@ impl<'a> Lowerer<'a> {
                 let ty = &self.c.resolution.defs[*def].name;
                 format!("std.vec {ty}.{}", f.name.name)
             }
+            // `std.random`'s keys: on the GPU, the WGSL backend writes their
+            // methods and `gpu fn`s itself (decision 0181).
+            Some(Owner::Adt(def)) if self.def_in_std_random(*def) => {
+                let ty = &self.c.resolution.defs[*def].name;
+                format!("std.random {ty}.{}", f.name.name)
+            }
             Some(_) => format!("method {}", f.name.name),
+            None if f.is_gpu && self.in_std_random(f.name.span.start) => {
+                format!("std.random {}", f.name.name)
+            }
             // `std.math.fwidth`, which the WGSL backend gives WGSL's own
             // (spec 15.3).
             None if f.name.name == "fwidth" && self.declared_in_std_math(f) => {
@@ -156,6 +165,19 @@ impl Lowerer<'_> {
             .filter(|f| f.start <= span.start)
             .max_by_key(|f| f.start);
         file.is_some_and(|f| f.path == "std/vec.kav")
+    }
+
+    /// Whether the code at `start` is in one of `std.random`'s files.
+    fn in_std_random(&self, start: u32) -> bool {
+        let file = (self.c.files.iter())
+            .filter(|f| f.start <= start)
+            .max_by_key(|f| f.start);
+        file.is_some_and(|f| f.path == "std/random.kav" || f.path.starts_with("std/random/"))
+    }
+
+    /// Whether type `def` is declared in `std.random` (its `Key`).
+    fn def_in_std_random(&self, def: kavach_resolver::DefId) -> bool {
+        (self.c.resolution.defs[def].span).is_some_and(|s| self.in_std_random(s.start))
     }
 
     /// Whether function `f` is declared in `std/math.kav`.

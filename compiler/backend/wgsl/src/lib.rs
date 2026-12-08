@@ -30,6 +30,7 @@ mod expr;
 mod filter;
 mod ops;
 mod prelude;
+mod random;
 mod reduce;
 #[cfg(test)]
 mod tests;

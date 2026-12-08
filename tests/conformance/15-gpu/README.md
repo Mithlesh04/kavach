@@ -8,6 +8,8 @@ Conformance tests for spec chapter [15. GPU](../../../docs/spec/15-gpu.md). Form
 | 15.1 | [gpu-fn-takes-32-bit-types.kav](gpu-fn-takes-32-bit-types.kav) | A `gpu fn` takes and gives only `Float32`, `Int32`, `UInt32` and `Bool`, and records and tuples of them. | compile error |
 | 15.1 | [gpu-fn-takes-and-gives-records.kav](gpu-fn-takes-and-gives-records.kav) | A `gpu fn` takes and gives records and tuples of the four types, reading their fields and making new ones. | runs |
 | 15.1 | [gpu-fn-calls-only-gpu-fns.kav](gpu-fn-calls-only-gpu-fns.kav) | A `gpu fn` calls only other `gpu fn`s, conversions and `abs`, `min`, `max`, `clamp`. | compile error |
+| 15.1, 14.15 | [gpu-fn-draws-from-a-key.kav](gpu-fn-draws-from-a-key.kav) | A `gpu fn` may call `fold` with a `UInt32`, and `uniform` and `normal` of `Float32`, on a `random.Key`, and gets the CPU's bits. | runs |
+| 15.1, 14.15 | [gpu-fn-folds-a-key-with-a-uint32.kav](gpu-fn-folds-a-key-with-a-uint32.kav) | In a `gpu fn`, `key.fold(i)` takes a `UInt32`: an `Int32` is a compile error that says to convert it. | compile error |
 | 15.1 | [gpu-fn-has-no-recursion.kav](gpu-fn-has-no-recursion.kav) | A `gpu fn` can't reach itself through calls. | compile error |
 | 15.2 | [gpu-overflow-panics.kav](gpu-overflow-panics.kav) | Whole-number overflow in a `gpu fn` panics as on the CPU. | panic |
 | 15.2 | [gpu-maps-records-and-tuples.kav](gpu-maps-records-and-tuples.kav) | A lambda calling `gpu fn`s maps a list of records or tuples of the four types, reading their fields. | runs |

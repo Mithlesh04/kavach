@@ -15,6 +15,7 @@ KIR to WGSL: the kernel of each `map` that may run on the GPU (spec [chapter 15]
 | [src/ops.rs](src/ops.rs) | Operators as WGSL, and whether written code can stop an item |
 | [src/cost.rs](src/cost.rs) | The work per item, roughly, which the runtime weighs against starting the GPU |
 | [src/filter.rs](src/filter.rs) | The kernel of `filter`: run once to count each workgroup's kept items, then to write them in order |
+| [src/random.rs](src/random.rs) | `std.random`'s keys (spec 14.15, decision 0181): Threefry-2x32-20, the `Float32` uniform, and the `Float32` normal from the table in `stdlib/random/quantile.kav`, for `fold`, `uniform` and `normal` on a key and `std.random`'s `word` and `normal_of_word`; its tests |
 | [src/reduce.rs](src/reduce.rs) | Kernels for `sum`, `min` and `max` of 32-bit whole numbers: one ordered partial per workgroup |
 | [src/tests.rs](src/tests.rs) | Kernels written from whole programs: the work estimate, record items |
 | [src/tests_draw.rs](src/tests_draw.rs) | Depth, textures, indices and `std.vec`, written and drawn off-screen (spec 15.3, 14.24, 14.28) |

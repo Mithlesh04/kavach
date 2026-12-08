@@ -235,8 +235,9 @@ const table: [Float32] = [
 
 /// The standard normal number of word `w`, from 0 up to 2^32: the sign
 /// from its top bit, the probability `p = (2m + 1) / 2^33` from the 31
-/// bits `m` below it, and the quantile of `p` from the table.
-pub fn normal_of_word(w: UInt32) -> Float32
+/// bits `m` below it, and the quantile of `p` from the table. The GPU
+/// runs the same steps in the code the compiler writes for it.
+pub gpu fn normal_of_word(w: UInt32) -> Float32
     example normal_of_word(0) == -6.337958
     example normal_of_word(0x80000000) == 6.337958
 {

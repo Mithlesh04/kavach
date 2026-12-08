@@ -138,6 +138,27 @@ fn threefry(k0: Int, k1: Int, c0: Int, c1: Int) -> (Int, Int)
     (x0, x1)
 }
 
+/// Word `n` of the numbers of the key `(high, low)`: for `std.tensor`'s
+/// keyed tensors, whose `map` may run on the GPU, where the compiler
+/// writes this function's code itself (decision 0181).
+pub gpu fn word(high: UInt32, low: UInt32, n: UInt32) -> UInt32
+    example word(0, 0, 0) == 0x6b200159
+    example word(0, 0, 1) == 0x99ba4efe
+{
+    word_of(Int(high), Int(low), Int(n))
+}
+
+/// `word`, each number held in an `Int`: word `n % 2` of Threefry for the
+/// counter `n / 2`.
+fn word_of(high: Int, low: Int, n: Int) -> UInt32
+    require high >= 0 and high <= 0xffffffff and low >= 0 and low <= 0xffffffff
+    require n >= 0 and n <= 0xffffffff
+    example word_of(0, 0, 1) == 0x99ba4efe
+{
+    const (w0, w1) = threefry(high, low, 0, n >> 1)
+    UInt32(if n & 1 == 0 { w0 } else { w1 })
+}
+
 /// The key for `seed`: its top 32 bits are `high`, its bottom 32 `low`.
 pub fn key(seed: Int) -> Key
     example key(7) == Key(high: 0, low: 7)
@@ -171,14 +192,15 @@ pub type Key {
         keys
     }
 
-    /// The key for the number `i`: Threefry for this key and the counter
+    /// The key for the whole number `i`, of any number type, so a `gpu fn`
+    /// folds with a `UInt32`: Threefry for this key and the counter
     /// `(2^31 + 1, i)`, so unlike every key `split` gives.
-    pub fn fold(self, i: Int) -> Key
-        require i >= 0 and i < 4_294_967_296
+    pub fn fold<N: Number>(self, i: N) -> Key
+        require Float(i) >= 0.0 and Float(i) < 4_294_967_296.0 and Float(i) <= Float(Int(i))
         example key(0).fold(0) == Key(high: 4_238_425_355, low: 2_701_364_768)
-        example key(0).fold(1) == Key(high: 2_076_733_295, low: 1_058_203_019)
+        example key(0).fold(UInt32(1)) == Key(high: 2_076_733_295, low: 1_058_203_019)
     {
-        self.made(2_147_483_649, i)
+        self.made(2_147_483_649, Int(i))
     }
 
     /// A number from 0.0 up to, not including, 1.0, made exactly: a

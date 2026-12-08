@@ -1,0 +1,124 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.tensor.drawn (spec 14.33): the numbers of random tensors, drawn in
+// order through `std.random`, or worked out from a key (decision 0181).
+// A keyed tensor's number `i` comes from word `i` of the key's numbers,
+// words `2i` and `2i + 1` for a `Float` of `random_from`, `4i` to
+// `4i + 3` for one of `normal_from`: it depends on the key and `i`
+// alone. A `Float32` tensor's are made by a `map` that may run on the
+// GPU, which gives the CPU's bits.
+
+use std.math
+use std.random as draw
+use std.random.{Key, word}
+use std.random.quantile.{normal_of_word}
+
+/// `n` numbers from 0 up to, not including, 1, as `random.float()`; a
+/// `Float32` that rounds up to 1 is drawn again.
+pub fn random<T: Floating>(n: Int) -> [T] ! MemoryError uses Random
+    require n >= 0
+{
+    let items: [T] = try room_for(n)
+    for _ in 0..n {
+        let x = T(draw.float())
+        while x >= T(1) {
+            x = T(draw.float())
+        }
+        items.push(x)
+    }
+    items
+}
+
+/// `n` numbers from the normal distribution with this mean and standard
+/// deviation, by the Box–Muller method, two for each two draws.
+pub fn normal<T: Floating>(n: Int, mean: T, std: T) -> [T] ! MemoryError uses Random
+    require n >= 0
+{
+    let items: [T] = try room_for(n)
+    while items.len() < n {
+        const u = 1.0 - draw.float()
+        const v = draw.float()
+        const r = math.sqrt(-2.0 * math.ln(u))
+        for z in [r * math.cos(2.0 * math.pi * v), r * math.sin(2.0 * math.pi * v)] {
+            if items.len() < n {
+                items.push(mean + std * T(z))
+            }
+        }
+    }
+    items
+}
+
+/// `Float32` number `i` of `random_from`: word `i`'s top 24 bits, times
+/// 2^-24.
+gpu fn uniform_of(high: UInt32, low: UInt32, i: UInt32) -> Float32
+    example uniform_of(0, 0, 0) == Float32(7_020_545.0 / 16_777_216.0)
+{
+    Float32(word(high, low, i) >> 8) * 0.000000059604644775390625
+}
+
+/// `Float32` number `i` of `normal_from`, before its mean and deviation:
+/// the normal of word `i`.
+gpu fn normal_of(high: UInt32, low: UInt32, i: UInt32) -> Float32
+    example normal_of(0, 0, 1) == normal_of_word(0x99ba4efe)
+{
+    normal_of_word(word(high, low, i))
+}
+
+/// The `Float` of words `2b` and `2b + 1` of `key`'s numbers: their top
+/// 53 bits, times 2^-53.
+fn float_at(key: Key, b: Int) -> Float
+    require b >= 0 and b < 2_147_483_648
+    ensure result >= 0.0 and result < 1.0
+{
+    const w0 = Int(word(key.high, key.low, UInt32(2 * b)))
+    const w1 = Int(word(key.high, key.low, UInt32(2 * b + 1)))
+    Float(w0 * 2_097_152 + (w1 >> 11)) / 9_007_199_254_740_992.0
+}
+
+/// The first `n` numbers of `tensor.random_from<T>(key, …)`: number `i`
+/// as `key.uniform<T>()` makes number 0.
+pub fn random_from<T: Floating>(key: Key, n: Int) -> [T] ! MemoryError
+    require n >= 0 and n <= 1_073_741_824
+    ensure result.len() == n
+    example (try random_from<Float32>(draw.key(0), 1))[0] == draw.key(0).uniform<Float32>()
+    example (try random_from<Float>(draw.key(0), 1))[0] == draw.key(0).uniform<Float>()
+{
+    let items: [T] = try room_for(n)
+    if T(16_777_217) == T(16_777_216) {
+        const (high, low) = (key.high, key.low)
+        for x in (UInt32(0)..UInt32(n)).map(i => uniform_of(high, low, i)) {
+            items.push(T(x))
+        }
+    } else {
+        for i in 0..n {
+            items.push(T(float_at(key, i)))
+        }
+    }
+    items
+}
+
+/// The first `n` numbers of `tensor.normal_from<T>(key, …)`: `mean + std
+/// * z`, a multiply then an add, `z` as `key.normal<T>()` makes number 0.
+pub fn normal_from<T: Floating>(key: Key, n: Int, mean: T, std: T) -> [T] ! MemoryError
+    require n >= 0 and n <= 1_073_741_824
+    ensure result.len() == n
+    example (try normal_from<Float32>(draw.key(0), 1, 0.0, 1.0))[0] == draw.key(0).normal<Float32>()
+    example (try normal_from<Float>(draw.key(0), 1, 0.0, 1.0))[0] == draw.key(0).normal<Float>()
+{
+    let items: [T] = try room_for(n)
+    if T(16_777_217) == T(16_777_216) {
+        const (high, low) = (key.high, key.low)
+        for z in (UInt32(0)..UInt32(n)).map(i => normal_of(high, low, i)) {
+            items.push(mean + std * T(z))
+        }
+    } else {
+        for i in 0..n {
+            const u = 1.0 - float_at(key, 2 * i)
+            const z = math.sqrt(-2.0 * math.ln(u)) * math.cos(math.tau * float_at(key, 2 * i + 1))
+            items.push(mean + std * T(z))
+        }
+    }
+    items
+}

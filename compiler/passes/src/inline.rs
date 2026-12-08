@@ -75,7 +75,7 @@ struct Inlinable {
 /// because it is called once. The backend gives some calls in it the
 /// GPU's own operations (`Texture.sample`, `std.vec`), so they stay calls:
 /// a function of `std.vec` or `std.gpu`, or `math.fwidth`, is never
-/// inlined into one.
+/// inlined into one, and one of `std.random`'s keys never at all.
 pub fn inline_calls(functions: &mut [Function], shapes: &[Shape], gpu: &[bool]) {
     for f in functions.iter_mut() {
         let ret = f.ret;
@@ -101,6 +101,20 @@ pub fn inline_calls(functions: &mut [Function], shapes: &[Shape], gpu: &[bool]) 
                 || f.name == "std.math fwidth"
         })
         .collect();
+    // `std.random`'s keyed draws stay calls everywhere: a `map`'s closure,
+    // which the GPU may run, isn't a `gpu fn` (decision 0181).
+    let keyed: Vec<bool> = (functions.iter())
+        .map(|f| {
+            let own = [
+                "Key.fold",
+                "Key.uniform",
+                "Key.normal",
+                "word",
+                "normal_of_word",
+            ];
+            (f.name.strip_prefix("std.random ")).is_some_and(|n| own.contains(&n))
+        })
+        .collect();
     for id in order {
         let on_gpu = gpu.get(id).copied().unwrap_or(false);
         let source = match &first {
@@ -120,7 +134,7 @@ pub fn inline_calls(functions: &mut [Function], shapes: &[Shape], gpu: &[bool]) 
             if looped && c == id {
                 return;
             }
-            if on_gpu && gpus_own[c] {
+            if (on_gpu && gpus_own[c]) || keyed[c] {
                 return;
             }
             let Some(b) = &source[c] else {

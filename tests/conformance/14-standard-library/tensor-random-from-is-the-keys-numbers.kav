@@ -1,0 +1,29 @@
+// Rule: `tensor.random_from` and `tensor.normal_from` take number `i` from the key and `i` alone: number 0 is `key.uniform<T>()`, or `mean + std * key.normal<T>()`, and a longer tensor starts with a shorter one's numbers.
+// Spec: 14.33, 14.15
+// expect output: true
+// expect output: true
+// expect output: true
+// expect output: true
+
+use std.random
+use std.tensor
+
+/// Whether `a` and `b` have the same bits.
+fn same(a: Float, b: Float) -> Bool {
+    a.bits() == b.bits()
+}
+
+fn main() ! MemoryError {
+    const k = random.key(5)
+    const a = try tensor.random_from<Float32>(k, [2, 3])
+    const b = try tensor.random_from<Float32>(k, [10])
+    print(same(Float(a.items[0]), Float(k.uniform<Float32>())) and b.items[:6] == a.items)
+    const c = try tensor.random_from<Float>(k, [4])
+    print(same(c.items[0], k.uniform<Float>()) and c.items.all(x => x >= 0.0 and x < 1.0))
+    const z = try tensor.normal_from<Float32>(k, [3], mean: 1.0, std: 2.0)
+    const one: Float32 = 1.0
+    const two: Float32 = 2.0
+    print(same(Float(z.items[0]), Float(one + two * k.normal<Float32>())))
+    const w = try tensor.normal_from<Float>(k, [5])
+    print(same(w.items[0], k.normal<Float>()) and (try tensor.normal_from<Float>(k, [2])).items == w.items[:2])
+}

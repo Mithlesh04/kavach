@@ -15,6 +15,10 @@ use std::collections::HashMap;
 /// The methods a `gpu fn` may call on its numbers.
 const METHODS: [&str; 5] = ["abs", "min", "max", "clamp", "fract"];
 
+/// The methods of `std.random`'s `Key` a `gpu fn` may call (spec 14.15):
+/// the GPU has its own code for them (decision 0181).
+const KEYED: [&str; 3] = ["fold", "uniform", "normal"];
+
 /// The conversions a `gpu fn` may call.
 const CONVERSIONS: [&str; 4] = ["Float32", "Int32", "UInt32", "Bool"];
 
@@ -286,6 +290,19 @@ impl<'t> Walk<'t> {
                 "`math.round(x, places)` or `math.round(x, even: true)`, which are for the CPU only (14.5)",
             );
         }
+        // `fold` takes the number a `gpu fn` counts items in.
+        if let ExprKind::Field { base, name, .. } = &callee.kind
+            && name.name == "fold"
+            && self.random_key(c, base)
+            && let Some(a) = args.first()
+            && self.types.get(&(a.value.span.start, a.value.span.end))
+                != Some(&Ty::Prim(crate::ty::Prim::UInt32))
+        {
+            return self.no(
+                e.span,
+                "`key.fold(i)` with an `i` that isn't a `UInt32`: write `key.fold(UInt32(i))`",
+            );
+        }
         let before = self.errors.len();
         self.callee(c, e, callee);
         // A call that isn't allowed says so once, not again for its arguments.
@@ -341,6 +358,13 @@ impl<'t> Walk<'t> {
                 let why = format!("`math.{}`, which is for the CPU only (14.5)", name.name);
                 self.no(e.span, &why);
             }
+            // A key's numbers (spec 14.15); a `Float` draw's type is told
+            // as any `Float` is.
+            ExprKind::Field { base, name, .. }
+                if KEYED.contains(&name.name.as_str()) && self.random_key(c, base) =>
+            {
+                self.expr(c, base)
+            }
             ExprKind::Field { base, name, .. } if METHODS.contains(&name.name.as_str()) => {
                 self.expr(c, base)
             }
@@ -365,6 +389,12 @@ impl<'t> Walk<'t> {
 }
 
 impl Walk<'_> {
+    /// Whether `base` is a value of `std.random`'s `Key`.
+    fn random_key(&self, c: &Checker<'_>, base: &Expr) -> bool {
+        let key = c.res.builtin_type("std.random", "Key");
+        matches!(self.types.get(&(base.span.start, base.span.end)), Some(Ty::Adt(d, _)) if Some(*d) == key)
+    }
+
     /// Whether `base` is a value of one of `std.vec`'s types, or names one.
     fn std_vec(&self, c: &Checker<'_>, base: &Expr) -> bool {
         if let Some(Ty::Adt(def, _)) = self.types.get(&(base.span.start, base.span.end)) {

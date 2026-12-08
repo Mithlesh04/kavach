@@ -1,0 +1,24 @@
+// Rule: A `gpu fn` may call `fold` with a `UInt32`, and `uniform` and `normal` of `Float32`, on a `random.Key`, and gets the CPU's bits.
+// Spec: 15.1, 14.15
+// expect output: true
+
+use std.random
+use std.random.{Key}
+
+gpu fn noise(i: UInt32, high: UInt32, low: UInt32) -> Float32 {
+    const k = Key(high: high, low: low).fold(i)
+    k.uniform<Float32>() * 0.5 + k.normal<Float32>()
+}
+
+fn main() {
+    const key = random.key(3)
+    const (high, low) = (key.high, key.low)
+    const there = (UInt32(0)..UInt32(5000)).map(i => noise(i, high, low))
+    let same = true
+    for i in 0..5000 {
+        if Float(there[i]).bits() != Float(noise(UInt32(i), high, low)).bits() {
+            same = false
+        }
+    }
+    print(same)
+}

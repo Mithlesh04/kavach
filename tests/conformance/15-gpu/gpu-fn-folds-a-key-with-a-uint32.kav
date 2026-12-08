@@ -1,0 +1,14 @@
+// Rule: In a `gpu fn`, `key.fold(i)` takes a `UInt32`: an `Int32` is a compile error that says to convert it.
+// Spec: 15.1, 14.15
+// expect compile error
+
+use std.random
+use std.random.{Key}
+
+gpu fn noise(i: Int32, high: UInt32, low: UInt32) -> Float32 {
+    Key(high: high, low: low).fold(i).uniform<Float32>()   // error: write `key.fold(UInt32(i))`
+}
+
+fn main() {
+    print(noise(1, 0, 0))
+}

@@ -411,6 +411,9 @@ impl<'p> Body<'p> {
             K::Call(_, args) if args.first().is_some_and(|a| self.texture_ty(a.ty)) => {
                 self.sample(w, args, t)?
             }
+            K::Call(fid, args) if crate::random::is_random(self.program, *fid) => {
+                self.random_call(w, *fid, args, t)?
+            }
             K::Call(fid, args) if crate::vec::vec_op(self.program, *fid, args).is_some() => {
                 self.vec_call(w, *fid, args)?
             }

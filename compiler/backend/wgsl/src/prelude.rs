@@ -25,6 +25,10 @@ fn halt(code: u32, a: u32, b: u32, line: u32) {
         atomicStore(&stop[4], line);
     }
 }
+// 0 while a kernel runs, but not to the GPU's compiler: a kernel of 2^32 - 1
+// items can't be made. `std.random`'s normal keeps its products apart
+// from their adds with it (`random.rs`).
+fn rk_hidden() -> u32 { return u32(info[0] == 0xffffffffu); }
 fn add_i(a: i32, b: i32, line: u32) -> i32 { let r = a + b; if (((a ^ r) & (b ^ r)) < 0) { halt(11u, bitcast<u32>(a), bitcast<u32>(b), line); } return r; }
 fn sub_i(a: i32, b: i32, line: u32) -> i32 { let r = a - b; if (((a ^ b) & (a ^ r)) < 0) { halt(21u, bitcast<u32>(a), bitcast<u32>(b), line); } return r; }
 fn mul_i(a: i32, b: i32, line: u32) -> i32 {
