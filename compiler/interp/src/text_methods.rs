@@ -169,6 +169,9 @@ impl<'a> Interp<'a> {
                 _ => self.str_value(""),
             },
             RtOp::StrBytes => Value::Bytes(s.as_bytes().to_vec().into()),
+            RtOp::StrReplace if given(0).is_empty() => {
+                return Err(self.panic(tm::REPLACE_NOTHING, span));
+            }
             RtOp::StrReplace => self.str_value(&s.replace(&given(0), &given(1))),
             RtOp::StrLines => Value::List(Rc::new(s.lines().map(|l| self.str_value(l)).collect())),
             RtOp::StrChars => Value::List(Rc::new(s.chars().map(Value::Char).collect())),

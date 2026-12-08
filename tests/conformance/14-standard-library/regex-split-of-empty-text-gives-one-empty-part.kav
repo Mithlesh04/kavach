@@ -1,0 +1,10 @@
+// Rule: a regex's `split("")` gives one empty part, `[""]`, as text's `split` does.
+// Spec: 14.8
+// expect output: [""]
+
+use std.regex
+
+fn main() ! Error {
+    const comma = try regex.new(",")
+    print(comma.split(""))
+}

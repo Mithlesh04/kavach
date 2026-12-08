@@ -6,8 +6,12 @@
 
 use std.regex
 
+fn lookahead() -> String {
+    "\d+(?= kg)"
+}
+
 fn main() ! Error {
-    const _refused = regex.new("\d+(?= kg)") catch e => {
+    const _refused = regex.new(lookahead()) catch e => {
         print(`{e}`.contains("regex.advanced"))
         try regex.new("")
     }

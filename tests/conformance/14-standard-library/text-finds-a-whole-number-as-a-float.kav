@@ -1,0 +1,9 @@
+// Rule: `text.find_float` finds a whole number too: `"3 kg"` gives `3.0`.
+// Spec: 14.9
+// expect output: 3.0
+
+use std.text
+
+fn main() {
+    print(text.find_float("3 kg") ?? -1.0)
+}

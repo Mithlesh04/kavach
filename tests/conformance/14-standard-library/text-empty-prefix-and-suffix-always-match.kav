@@ -1,0 +1,9 @@
+// Rule: `starts_with("")` and `ends_with("")` are `true`, for any text.
+// Spec: 14.2
+// expect output: true true
+// expect output: true true
+
+fn main() {
+    print("abc".starts_with(""), "abc".ends_with(""))
+    print("".starts_with(""), "".ends_with(""))
+}

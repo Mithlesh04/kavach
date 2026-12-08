@@ -26,6 +26,7 @@ mod lock_file;
 mod operators;
 mod options;
 mod project;
+mod regex_literals;
 mod render;
 mod run_config;
 mod schema;
@@ -301,6 +302,10 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         ));
     }
     messages.extend((checked.errors.iter()).map(|e| error(e.code, &e.message, e.span)));
+    // A literal pattern that doesn't compile (spec 14.8).
+    for (span, why) in regex_literals::problems(&mut parsed.file, &resolution) {
+        messages.push(error(Code::AlwaysFails, &why, span));
+    }
     // Embedded files, read now, from each file's package (spec 10.16).
     let file_of = |at: u32| {
         let i = files.partition_point(|f| f.start <= at).saturating_sub(1);

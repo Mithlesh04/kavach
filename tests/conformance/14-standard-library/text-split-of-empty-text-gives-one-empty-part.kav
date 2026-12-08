@@ -1,0 +1,9 @@
+// Rule: `"".split(sep)` gives one empty part, `[""]`.
+// Spec: 14.2
+// expect output: [""]
+// expect output: 1
+
+fn main() {
+    print("".split(","))
+    print("".split(",").len())
+}

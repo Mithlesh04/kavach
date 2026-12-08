@@ -1,0 +1,13 @@
+// Rule: `starts_with`, `ends_with`, `split`, `remove_prefix` and `remove_suffix` take a `Char` as well as text, as `contains` does.
+// Spec: 14.2
+// expect output: true false true
+// expect output: ["a", "b", "c"]
+// expect output: bc ab
+// expect output: true
+
+fn main() {
+    print("abc".starts_with('a'), "abc".starts_with('b'), "abc".ends_with('c'))
+    print("a,b,c".split(','))
+    print("abc".remove_prefix('a'), "abc".remove_suffix('c'))
+    print("abc".contains('c'))
+}

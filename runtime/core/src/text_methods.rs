@@ -65,6 +65,11 @@ pub fn pad(s: &str, width: usize, fill: char, left: bool) -> String {
 /// The most a padded text may be wide (spec 14.2).
 pub const MOST_WIDTH: i64 = 1_000_000;
 
+/// The panic of `s.replace("", new)` (spec 14.2): empty text is found
+/// between every two characters, so there is nothing to replace, as
+/// `split("")` has no separator.
+pub const REPLACE_NOTHING: &str = "`replace` was given empty text to replace, which is found between every two characters: give the text to replace (spec 14.2)";
+
 /// Whether `s` has only spaces, tabs and line breaks, or nothing.
 pub fn is_blank(s: &str) -> bool {
     s.chars().all(is_space)

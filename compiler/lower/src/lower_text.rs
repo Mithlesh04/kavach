@@ -6,7 +6,8 @@
 //! `kavach_kir::catalog`): one op each, with the few operands the
 //! catalog doesn't spell out. `pad_left` and `pad_right` fill with a
 //! space when `fill:` isn't given; a `Char`'s kind check passes which
-//! check; `s.contains(c)` with a `Char` passes its text; a set's `add`
+//! check; `s.contains(c)` with a `Char` passes its text, as the other
+//! text methods that take a `Char` do; a set's `add`
 //! passes nothing as the value; a list's `push` and a channel's `put`
 //! and `try_put` give their item the shape the list or channel holds; a
 //! float's `near` passes `Float`s and which tolerance; a `Decimal`'s
@@ -62,7 +63,14 @@ impl Lowerer<'_> {
         line: u32,
     ) -> Lowered<ir::Expr> {
         match op {
-            RtOp::StrContains if values.len() == 2 && values[1].ty == Type::Char => {
+            RtOp::StrContains
+            | RtOp::StrStartsWith
+            | RtOp::StrEndsWith
+            | RtOp::StrSplit
+            | RtOp::TextRemovePrefix
+            | RtOp::TextRemoveSuffix
+                if values.len() == 2 && values[1].ty == Type::Char =>
+            {
                 let part = values.pop().expect("a part");
                 let text = self.str_type();
                 values.push(self.at(K::Format(vec![part]), text, line));

@@ -1,11 +1,15 @@
-// Rule: An invalid pattern is an error value, not a crash.
+// Rule: An invalid pattern worked out while the program runs is an error value, not a crash.
 // Spec: 14.8
 // expect output: invalid pattern
 
 use std.regex
 
+fn unclosed() -> String {
+    "(unclosed"
+}
+
 fn main() {
-    const _r = regex.new("(unclosed") catch e => {
+    const _r = regex.new(unclosed()) catch e => {
         print(`{e}`[:15])
         return
     }

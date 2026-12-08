@@ -4,7 +4,7 @@
 
 //! Text views and builders (spec 2.18): the methods of `StrView`, the
 //! calls a builder's catalog signature can't say, and `s.view()` on a
-//! `String`.
+//! `String`; and the text methods that take a `Char` as well as text.
 
 use crate::builtins::MethodSig;
 use crate::checker::Checker;
@@ -119,5 +119,40 @@ impl Checker<'_> {
             self.mismatch(right, &left, &found);
         }
         true
+    }
+
+    /// `s.contains(c)`, `starts_with`, `ends_with`, `split`,
+    /// `remove_prefix` and `remove_suffix`: a `Char` is looked for as its
+    /// text (spec 14.2). The call's type.
+    pub(crate) fn text_by_char(&mut self, recv: &Ty, name: &str, args: &[Arg]) -> Option<Ty> {
+        let by_char = [
+            "contains",
+            "starts_with",
+            "ends_with",
+            "split",
+            "remove_prefix",
+            "remove_suffix",
+        ];
+        let [arg] = args else {
+            return None;
+        };
+        if *recv != Ty::Prim(Prim::String) || !by_char.contains(&name) || arg.name.is_some() {
+            return None;
+        }
+        let found = self.value(&arg.value, None);
+        let string = Ty::Prim(Prim::String);
+        if !matches!(self.inf.resolve(&found), Ty::Prim(Prim::Char))
+            && !self.fits(&found, &string, crate::fits::Flow::Value(&arg.value))
+        {
+            self.mismatch(&arg.value, &string, &found);
+        }
+        // A built-in's parameter isn't `secret` (8.7).
+        let called = format!("`{name}`");
+        self.check_secret_arg(&arg.value, "argument", "argument 1", &called);
+        Some(match name {
+            "split" => Ty::List(Box::new(string)),
+            "remove_prefix" | "remove_suffix" => string,
+            _ => Ty::Prim(Prim::Bool),
+        })
     }
 }

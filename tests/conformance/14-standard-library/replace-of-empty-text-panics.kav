@@ -1,0 +1,13 @@
+// Rule: `s.replace("", new)` panics, as `split("")` does: empty text has no place to replace.
+// Spec: 14.2
+// expect output: a-c
+// expect panic: `replace` was given empty text to replace
+
+fn nothing() -> String {
+    ""
+}
+
+fn main() {
+    print("abc".replace("b", "-"))
+    print("abc".replace(nothing(), "x"))
+}

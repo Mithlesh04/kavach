@@ -168,6 +168,9 @@ crate::rt_data::entry!(kv_rt_text, |op, a, b, c, code, line| {
         // A text's characters (spec 2.19).
         RtOp::StrSlicePart | RtOp::StrAt => crate::rt_slices::text_part(op, a, b, code, line),
         RtOp::StrSplit => crate::rt_text::split_checked(a, b, code, line),
+        RtOp::StrReplace if with_str(b, str::is_empty) => {
+            panic_with(kavach_runtime_core::text_methods::REPLACE_NOTHING, line)
+        }
         RtOp::StrReplace | RtOp::StrLines | RtOp::StrChars | RtOp::StrIndexOf | RtOp::StrSlice => {
             crate::rt_text::text_op(op, a, b, c, code)
         }

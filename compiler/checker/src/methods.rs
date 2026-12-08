@@ -202,20 +202,8 @@ impl Checker<'_> {
         if let Some(t) = self.made_value(e, base, &recv, name, args) {
             return t;
         }
-        // `s.contains(c)`: a `Char` is looked for as its text (spec 14.2).
-        if let (Ty::Prim(Prim::String), "contains", [arg]) = (&recv, name.name.as_str(), args)
-            && arg.name.is_none()
-        {
-            let found = self.value(&arg.value, None);
-            let string = Ty::Prim(Prim::String);
-            if !matches!(self.inf.resolve(&found), Ty::Prim(Prim::Char))
-                && !self.fits(&found, &string, crate::fits::Flow::Value(&arg.value))
-            {
-                self.mismatch(&arg.value, &string, &found);
-            }
-            // As for `starts_with`: a built-in's parameter isn't `secret` (8.7).
-            self.check_secret_arg(&arg.value, "argument", "argument 1", "`contains`");
-            return Ty::Prim(Prim::Bool);
+        if let Some(t) = self.text_by_char(&recv, &name.name, args) {
+            return t;
         }
         if let Some(t) = self.reflect_has_member(&recv, name, args, e) {
             return t;

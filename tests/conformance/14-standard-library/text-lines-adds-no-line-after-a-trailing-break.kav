@@ -1,0 +1,9 @@
+// Rule: `lines()` adds no empty line after a trailing line break.
+// Spec: 14.2
+// expect output: ["a", "b"]
+// expect output: ["a", "b", ""]
+
+fn main() {
+    print(`a\nb\n`.lines())
+    print(`a\nb\n\n`.lines())
+}

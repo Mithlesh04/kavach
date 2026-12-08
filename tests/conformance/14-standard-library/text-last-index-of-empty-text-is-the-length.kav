@@ -1,0 +1,9 @@
+// Rule: `last_index_of("")` is the text's length: the empty part is last found at its end.
+// Spec: 14.2
+// expect output: 3
+// expect output: 2
+
+fn main() {
+    print("abc".last_index_of("") ?? -1)
+    print("né".last_index_of("") ?? -1)
+}

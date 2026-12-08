@@ -1,0 +1,12 @@
+// Rule: in a regex replacement, `$$` writes one `$`.
+// Spec: 14.8
+// expect output: a$b$
+// expect output: a<1>b<22>
+
+use std.regex
+
+fn main() ! Error {
+    const digits = try regex.new("[0-9]+")
+    print(digits.replace_all("a1b22", "$$"))
+    print(digits.replace_all("a1b22", "<$0>"))
+}

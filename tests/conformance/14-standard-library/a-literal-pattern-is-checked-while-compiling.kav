@@ -1,0 +1,12 @@
+// Rule: a pattern written as a literal in `regex.new` or `regex.advanced`, or a `const` set to one, is compiled while the program compiles: a bad one is a compile error.
+// Spec: 14.8
+// expect compile error
+
+use std.regex
+
+fn main() ! Error {
+    const r = try regex.new("(unclosed")      // error: invalid pattern `(unclosed`
+    const range = "[z-a]"
+    const s = try regex.advanced(range)      // error: invalid pattern `[z-a]`
+    print(r, s)
+}
