@@ -1,0 +1,12 @@
+// Rule: A record type may have no fields; its one value is made with `Name()`.
+// Spec: 2.4
+// expect output: Nothing
+// expect output: true
+
+type Nothing {}
+
+fn main() {
+    const a = Nothing()
+    print(a)
+    print(a == Nothing())
+}

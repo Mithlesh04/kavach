@@ -100,6 +100,22 @@ impl Checker<'_> {
                     .enumerate()
                     .map(|(i, t)| (format!("argument {}", i + 1), t, false))
                     .collect();
+                // A function value's parameters have no names (spec 3.4):
+                // one error, then the arguments checked by place.
+                let unnamed: Vec<Arg>;
+                let args = match args.iter().find_map(|a| a.name.as_ref()) {
+                    Some(n) => {
+                        self.error(n.span, Code::Arguments, format!("{callee_name} is a function value, whose parameters have no names: give its arguments by place (spec 3.4)"));
+                        unnamed = (args.iter())
+                            .map(|a| Arg {
+                                name: None,
+                                value: a.value.clone(),
+                            })
+                            .collect();
+                        &unnamed[..]
+                    }
+                    None => args,
+                };
                 self.args(args, &params, e.span, "this function", "argument");
                 if let ExprKind::Name(id) = &callee.kind {
                     let def = self.res.uses.get(&id.span.start).copied();

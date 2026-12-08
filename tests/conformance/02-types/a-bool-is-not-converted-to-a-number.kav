@@ -1,0 +1,7 @@
+// Rule: A `Bool` doesn't convert to a number: `Int(true)` is a compile error.
+// Spec: 2.1
+// expect compile error
+
+fn main() {
+    print(Int(true))        // error: can't convert `Bool` to `Int`
+}

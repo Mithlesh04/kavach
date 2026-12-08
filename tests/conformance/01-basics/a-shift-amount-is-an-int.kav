@@ -1,0 +1,15 @@
+// Rule: A shift's amount is always an `Int`, whatever the type of the number shifted.
+// Spec: 1.8
+// expect output: 96
+// expect output: 12
+// expect output: 1024
+
+fn main() {
+    const u: UInt8 = 3
+    const n = 5
+    print(u << n)
+    let small: Int16 = 48
+    small >>= 2
+    print(small)
+    print(1 << n * 2)
+}

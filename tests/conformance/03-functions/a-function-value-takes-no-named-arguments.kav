@@ -1,0 +1,12 @@
+// Rule: A function value's parameters have no names: a named argument in a call through one is a compile error.
+// Spec: 3.4
+// expect compile error
+
+fn add(a: Int, b: Int) -> Int {
+    a + b
+}
+
+fn main() {
+    const f = add
+    print(f(a: 1, b: 2))        // error: whose parameters have no names
+}

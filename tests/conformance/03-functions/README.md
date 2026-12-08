@@ -172,3 +172,6 @@ Conformance tests for spec chapter [3. Functions](../../../docs/spec/03-function
 | 3.12 | [a-provided-value-has-its-types-type.kav](a-provided-value-has-its-types-type.kav) | The value given to `provide T` must be a `T`. | compile error |
 | 3.12 | [only-a-programs-own-type-can-be-provided.kav](only-a-programs-own-type-can-be-provided.kav) | Only a record, union or distinct type the program declares can be provided. | compile error |
 | 3.12 | [current-must-be-checked-for-none.kav](current-must-be-checked-for-none.kav) | `T.current()` gives a `T?`, so its fields can't be read before `none` is handled. | compile error |
+| 3.3 | [a-lambda-parameter-may-have-its-type.kav](a-lambda-parameter-may-have-its-type.kav) | A lambda's parameter may be written with its type, `(n: Int) => …`. | runs |
+| 3.2 | [a-required-parameter-may-follow-a-defaulted-one.kav](a-required-parameter-may-follow-a-defaulted-one.kav) | A parameter without a default may follow one with a default. | runs |
+| 3.4 | [a-function-value-takes-no-named-arguments.kav](a-function-value-takes-no-named-arguments.kav) | A named argument in a call through a function value is a compile error. | compile error |

@@ -215,3 +215,117 @@ fn a_test_file_with_no_module_is_another_kind() {
     assert!(first.text.contains("holds the tests of"), "{}", first.text);
     assert_eq!(first.code, "check");
 }
+
+/// The first warning's code and text for `src`.
+fn first_warning(src: &str) -> (&'static str, String) {
+    let c = compile(src, "main.kav", Options::default());
+    let first = (c.messages.iter())
+        .find(|m| m.severity == Severity::Warning)
+        .unwrap_or_else(|| panic!("no warning for:\n{src}"));
+    (first.code, first.text.clone())
+}
+
+/// The code of each common mistake, as spec 13.6's table names it: a
+/// program, words of its first error, and that error's code.
+#[test]
+fn common_mistakes_have_the_codes_the_spec_names() {
+    let cases = [
+        (
+            "type E = Bad\n\nfn f() -> Int {\n    fail E.Bad\n}\n\nfn main() {\n    print(f())\n}\n",
+            "has no `!` in its signature",
+            "can-fail",
+        ),
+        (
+            "fn bump(inout n: Int) {\n    n += 1\n}\n\nfn main() {\n    const _g = bump\n}\n",
+            "can't be a function value",
+            "wrong-place",
+        ),
+        (
+            "fn f(n: Int) -> Int {\n    n\n}\n\nfn main() {\n    print(f(\"a\"))\n}\n",
+            "expected `Int`, found `String`",
+            "type-mismatch",
+        ),
+        (
+            "fn main() {\n    print(true + 1)\n}\n",
+            "expected a number, found `Bool`",
+            "type-mismatch",
+        ),
+        (
+            "fn main() {\n    const size: UInt8 = 3\n    print(-size)\n}\n",
+            "has no sign",
+            "type-mismatch",
+        ),
+        (
+            "fn main() {\n    print(Int(true))\n}\n",
+            "can't convert `Bool` to `Int`",
+            "type-mismatch",
+        ),
+        (
+            "fn main() {\n    const s: Stream<Int> = [1, 2]\n    print(s.count(x => x > 0))\n    print(s.count(x => x > 1))\n}\n",
+            "a stream is read once",
+            "type-mismatch",
+        ),
+        (
+            "fn main() {\n    const xs = List<Int>.capacity(5)\n    print(xs.len())\n}\n",
+            "the limit is known while compiling",
+            "literal",
+        ),
+        (
+            "fn main() {\n    const xs: [Int]<max: 99999999999> = []\n    print(xs.len())\n}\n",
+            "a limit is from 0 to 4,294,967,294",
+            "literal",
+        ),
+        (
+            "fn main() {\n    const xs = [1, 2, 3]\n    print(xs[0:3:0])\n}\n",
+            "the step of a slice can't be 0",
+            "always-fails",
+        ),
+        (
+            "use std.tensor\n\nfn main() {\n    const m = tensor.of([1.0, 2.0])\n    print(2.0 * m)\n}\n",
+            "goes on the left of `*`",
+            "operators",
+        ),
+        (
+            "fn main() {\n    const xs = [1, 2]\n    if 1 in xs {\n        print(1)\n    }\n}\n",
+            "write `xs.contains(x)`",
+            "not-kavach",
+        ),
+        (
+            "fn main() {\n    const settings = {\"port\": 1}\n    const [port = 0] = settings\n    print(port)\n}\n",
+            "a dict pattern is written with braces",
+            "syntax",
+        ),
+        (
+            "fn add(a: Int, b: Int) -> Int {\n    a + b\n}\n\nfn main() {\n    const f = add\n    print(f(a: 1, b: 2))\n}\n",
+            "whose parameters have no names",
+            "arguments",
+        ),
+        (
+            "type Shape = Rect(width: Int, height: Int) | Dot\n\nfn main() {\n    match Shape.Dot {\n        Shape.Rect(height, w) => print(height + w)\n        Shape.Dot => print(0)\n    }\n}\n",
+            "takes the field of that name",
+            "arguments",
+        ),
+    ];
+    for (src, words, code) in cases {
+        let (got, text) = first_error(src, "main.kav");
+        assert!(text.contains(words), "{text}\n{src}");
+        assert_eq!(got, code, "{text}");
+    }
+    let warnings = [
+        (
+            "deprecated \"use g instead\" fix g()\nfn f() -> Int {\n    1\n}\n\nfn g() -> Int {\n    2\n}\n\nfn main() {\n    print(f())\n}\n",
+            "is deprecated",
+            "deprecated",
+        ),
+        (
+            "fn main() {\n    const x = 5\n    match x {\n        _ => print(1)\n        3 => print(2)\n    }\n}\n",
+            "this arm never matches",
+            "never-runs",
+        ),
+    ];
+    for (src, words, code) in warnings {
+        let (got, text) = first_warning(src);
+        assert!(text.contains(words), "{text}\n{src}");
+        assert_eq!(got, code, "{text}");
+    }
+}

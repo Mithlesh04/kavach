@@ -1,0 +1,12 @@
+// Rule: A minus written before a number literal belongs to the literal, so `-7.abs()` is 7; before a name it applies to the whole chain.
+// Spec: 1.8
+// expect output: 7
+// expect output: -7
+// expect output: -4
+
+fn main() {
+    print(-7.abs())
+    const n = 7
+    print(-n.abs())
+    print(-2 ** 2)
+}

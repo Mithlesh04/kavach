@@ -1,0 +1,11 @@
+// Rule: `on threads(0)` is a compile error: a loop runs on at least one thread.
+// Spec: 4.9
+// expect compile error
+
+fn main() {
+    let out = [0, 0]
+    on threads(0) for i in 0..2 {   // error: a loop runs on at least one thread
+        out[i] = i
+    }
+    print(out)
+}

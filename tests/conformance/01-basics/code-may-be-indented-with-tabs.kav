@@ -1,0 +1,10 @@
+// Rule: Indentation may be written with tabs; a tab counts as a space between tokens.
+// Spec: 1.1
+// expect output: 3
+
+fn main() {
+	const x = 1
+	if x == 1 {
+		print(x + 2)
+	}
+}

@@ -1,0 +1,10 @@
+// Rule: A lambda's parameter may be written with its type, `(n: Int) => …`.
+// Spec: 3.3
+// expect output: 6
+// expect output: [2, 4]
+
+fn main() {
+    const double = (n: Int) => n * 2
+    print(double(3))
+    print([1, 2].map((x: Int) => x * 2))
+}

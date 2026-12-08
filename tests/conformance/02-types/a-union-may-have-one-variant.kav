@@ -1,0 +1,14 @@
+// Rule: A union may have a single variant.
+// Spec: 2.6
+// expect output: Only
+// expect output: 1
+
+type One = Only
+
+fn main() {
+    const x = One.Only
+    print(x)
+    match x {
+        One.Only => print(1)
+    }
+}

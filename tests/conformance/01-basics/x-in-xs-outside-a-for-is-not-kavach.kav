@@ -1,0 +1,10 @@
+// Rule: `x in xs` outside a `for` is a compile error that says to write `xs.contains(x)`.
+// Spec: 1.8
+// expect compile error
+
+fn main() {
+    const xs = [1, 2]
+    if 1 in xs {        // error: write `xs.contains(x)`
+        print("found")
+    }
+}

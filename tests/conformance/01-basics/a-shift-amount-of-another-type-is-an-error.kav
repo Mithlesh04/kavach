@@ -1,0 +1,9 @@
+// Rule: A shift amount of another number type than `Int` is a compile error.
+// Spec: 1.8
+// expect compile error
+
+fn main() {
+    const u: UInt8 = 3
+    const n: UInt8 = 2
+    print(u << n)       // error: expected `Int`, found `UInt8`
+}

@@ -1,0 +1,16 @@
+// Rule: A pattern that takes one field by a bare field name and another by its place is a compile error.
+// Spec: 4.3
+// expect compile error
+
+type Shape = Rect(width: Int, height: Int) | Dot
+
+fn area(s: Shape) -> Int {
+    match s {
+        Shape.Rect(height, w) => height * w     // error: takes the field of that name
+        Shape.Dot => 0
+    }
+}
+
+fn main() {
+    print(area(Shape.Rect(width: 2, height: 3)))
+}

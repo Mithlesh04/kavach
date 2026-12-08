@@ -28,6 +28,11 @@ const CASES: &[(&str, &str)] = &[
     ),
     // `\r\n` becomes `\n`.
     ("fn a() {\r\nx()\r\n}\r\n", "fn a() {\n    x()\n}\n"),
+    // Tabs in indentation become 4 spaces a level (spec 1.1).
+    (
+        "fn a() {\n\tif b {\n\t\tx()\n\t}\n}\n",
+        "fn a() {\n    if b {\n        x()\n    }\n}\n",
+    ),
     // A `provide` block (spec 3.12) indents as any block.
     (
         "fn a() {\nprovide Theme = dark {\nrender()\n}\n}\n",
@@ -123,6 +128,8 @@ fn every_kavach_file_in_the_repository_is_formatted() {
         collect(&root.join(dir), &mut files);
     }
     assert!(files.len() > 100);
+    // A test that code may be indented with tabs keeps its tabs (spec 1.1).
+    files.retain(|f| !f.ends_with("code-may-be-indented-with-tabs.kav"));
     for f in files {
         let src = std::fs::read_to_string(&f).unwrap();
         if kavach_lexer::lex(&src).errors.is_empty() {

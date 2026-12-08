@@ -94,7 +94,7 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.11 | [values-print-like-literals.kav](values-print-like-literals.kav) | print shows values the way they are written in code. | runs |
 | 1.12 | [destructuring-lists.kav](destructuring-lists.kav) | Lists come apart by position: missing items are `none` or their default; `...rest`; `_`. | runs |
 | 1.12 | [destructuring-records.kav](destructuring-records.kav) | Records come apart by field name, renamed or with a default for a `T?` field. | runs |
-| 1.12 | [destructuring-maps.kav](destructuring-maps.kav) | Maps come apart by key; a bare name is a text key. | runs |
+| 1.12 | [destructuring-maps.kav](destructuring-maps.kav) | Dicts come apart by key, in braces as a dict is written; a bare name is a text key. | runs |
 | 1.12 | [destructuring-nests.kav](destructuring-nests.kav) | Patterns nest; inside a part that may be missing, names are `none` unless they have defaults. | runs |
 | 1.12 | [destructuring-needs-the-field.kav](destructuring-needs-the-field.kav) | A record pattern names only fields the record has. | compile error |
 | 1.12, 8.7 | [destructuring-keeps-secrets.kav](destructuring-keeps-secrets.kav) | A name taken from a `secret` field is a secret. | compile error |
@@ -210,3 +210,13 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.8 | [a-slice-of-a-range-that-never-ends-counts-from-its-start.kav](a-slice-of-a-range-that-never-ends-counts-from-its-start.kav) | A slice of a range that never ends counts from its start: `#k`, a written negative number and a negative step are compile errors. | compile error |
 | 1.8 | [a-slice-of-a-range-that-never-ends-needs-a-step-of-1-or-more.kav](a-slice-of-a-range-that-never-ends-needs-a-step-of-1-or-more.kav) | A step below 1, worked out while the program runs, in a slice of a range that never ends panics. | panic |
 | 1.8 | [a-range-to-infinity-has-no-last-number.kav](a-range-to-infinity-has-no-last-number.kav) | `a..=infinity` is a compile error: it has no last number to include. | compile error |
+| 1.1 | [code-may-be-indented-with-tabs.kav](code-may-be-indented-with-tabs.kav) | Indentation may be written with tabs. | runs |
+| 1.7 | [a-quote-char-is-written-with-a-backslash.kav](a-quote-char-is-written-with-a-backslash.kav) | The `Char` that is a single quote is written `'\''`. | runs |
+| 1.7 | [an-unknown-template-escape-is-an-error.kav](an-unknown-template-escape-is-an-error.kav) | An escape a template doesn't know, such as `\q`, is a syntax error. | compile error |
+| 1.8 | [a-minus-on-an-unsigned-number-is-an-error.kav](a-minus-on-an-unsigned-number-is-an-error.kav) | A unary minus on an unsigned number type is a compile error. | compile error |
+| 1.8 | [a-minus-before-a-literal-belongs-to-it.kav](a-minus-before-a-literal-belongs-to-it.kav) | A minus before a number literal belongs to it: `-7.abs()` is 7. | runs |
+| 1.8 | [x-in-xs-outside-a-for-is-not-kavach.kav](x-in-xs-outside-a-for-is-not-kavach.kav) | `x in xs` outside a `for` is a compile error that says to write `xs.contains(x)`. | compile error |
+| 1.8 | [a-shift-amount-is-an-int.kav](a-shift-amount-is-an-int.kav) | A shift's amount is an `Int`, whatever the type shifted. | runs |
+| 1.8 | [a-shift-amount-of-another-type-is-an-error.kav](a-shift-amount-of-another-type-is-an-error.kav) | A shift amount of another number type is a compile error. | compile error |
+| 1.12 | [a-dict-pattern-in-brackets-is-an-error.kav](a-dict-pattern-in-brackets-is-an-error.kav) | A dict pattern is written with braces: a dict's keys in brackets are a compile error. | compile error |
+| 1.12 | [a-list-pattern-on-a-dict-is-an-error.kav](a-list-pattern-on-a-dict-is-an-error.kav) | A list pattern in brackets on a dict is a compile error that says to write braces. | compile error |

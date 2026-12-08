@@ -489,3 +489,10 @@ The tests are listed in six files, by section:
 | 2.15 | [is-with-a-type-not-a-member-is-an-error.kav](is-with-a-type-not-a-member-is-an-error.kav) | `x is T` with `T` not a member of `x`'s inline union is a compile error. | compile error |
 | 2.15 | [is-does-not-narrow-a-name-the-block-assigns.kav](is-does-not-narrow-a-name-the-block-assigns.kav) | Narrowing holds only for a name the block doesn't assign to. | compile error |
 | 1.6, 2.15 | [is-is-a-name-elsewhere.kav](is-is-a-name-elsewhere.kav) | `is` is a keyword only between a value and a type. | runs |
+| 2.1 | [a-bool-is-not-converted-to-a-number.kav](a-bool-is-not-converted-to-a-number.kav) | `Int(true)` is a compile error: a `Bool` doesn't convert to a number. | compile error |
+| 2.4 | [a-record-may-have-no-fields.kav](a-record-may-have-no-fields.kav) | A record type may have no fields. | runs |
+| 2.6 | [a-union-may-have-one-variant.kav](a-union-may-have-one-variant.kav) | A union may have a single variant. | runs |
+| 2.6 | [a-variant-may-hold-its-own-union.kav](a-variant-may-hold-its-own-union.kav) | A variant's field may have its own union as its type. | runs |
+| 2.9 | [a-ranged-int-is-not-an-int.kav](a-ranged-int-is-not-an-int.kav) | An `Int<range: …>` doesn't fit where an `Int` is expected. | compile error |
+| 2.9 | [generic-code-may-print-any-type.kav](generic-code-may-print-any-type.kav) | Generic code may print a value of a type parameter with no bound. | runs |
+| 2.9 | [a-method-on-an-unbounded-type-parameter-is-an-error.kav](a-method-on-an-unbounded-type-parameter-is-an-error.kav) | A type parameter with no bound has no methods. | compile error |

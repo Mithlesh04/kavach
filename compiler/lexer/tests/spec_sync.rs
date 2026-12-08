@@ -50,7 +50,11 @@ fn conformance_tests_and_examples_lex_as_expected() {
     kav_files(&root.join("examples"), &mut files);
     assert!(files.len() > 90, "found only {} .kav files", files.len());
 
-    let lexer_rules = ["no-semicolons.kav", "block-comments-must-close.kav"];
+    let lexer_rules = [
+        "no-semicolons.kav",
+        "block-comments-must-close.kav",
+        "an-unknown-template-escape-is-an-error.kav",
+    ];
     let mut problems = Vec::new();
     for path in &files {
         let src = fs::read_to_string(path).unwrap();

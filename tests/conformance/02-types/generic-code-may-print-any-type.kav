@@ -1,0 +1,15 @@
+// Rule: Generic code may print a value of a type parameter that has no bound.
+// Spec: 2.9
+// expect output: 3
+// expect output: tea
+// expect output: [1, 2]
+
+fn show<T>(x: T) {
+    print(x)
+}
+
+fn main() {
+    show(3)
+    show("tea")
+    show([1, 2])
+}

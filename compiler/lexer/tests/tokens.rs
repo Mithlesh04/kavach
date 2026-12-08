@@ -102,6 +102,17 @@ fn interpolation() {
 }
 
 #[test]
+fn line_ends_and_tabs() {
+    // 1.1: `\r\n` ends a line as `\n` does, and a tab in indentation is a
+    // space.
+    check_all(&[
+        ("a\r\nb\r\n", "a ⏎ b ⏎"),
+        ("\tif a {\n\t\tb\n\t}", "if a { b ⏎ }"),
+    ]);
+    assert!(errors("fn f() {\r\n\tconst x = 1\r\n}\r\n").is_empty());
+}
+
+#[test]
 fn multi_line_strings() {
     // 1.7: a template whose text starts on the next line spans lines; the
     // line breaks next to the backticks are dropped, then the common

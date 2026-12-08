@@ -1,0 +1,16 @@
+// Rule: In a `match` on a `T?`, a name arm after a `none` arm binds the value inside, a `T`.
+// Spec: 4.3
+// expect output: none
+// expect output: 4
+
+fn describe(x: Int?) {
+    match x {
+        none => print("none")
+        n => print(n + 1)
+    }
+}
+
+fn main() {
+    describe(none)
+    describe(3)
+}

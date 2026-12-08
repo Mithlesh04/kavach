@@ -1,0 +1,7 @@
+// Rule: A template escape Kavach doesn't know, such as `\q`, is a syntax error.
+// Spec: 1.7
+// expect compile error
+
+fn main() {
+    print(`a\qb`)       // error: unknown escape `\q`
+}

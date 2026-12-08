@@ -1,0 +1,17 @@
+// Rule: A variant's field may have the variant's own union as its type, so a union can describe a tree.
+// Spec: 2.6
+// expect output: 3
+
+type Tree = Leaf | Node(left: Tree, right: Tree)
+
+fn leaves(t: Tree) -> Int {
+    match t {
+        Tree.Leaf => 1
+        Tree.Node(left, right) => leaves(left) + leaves(right)
+    }
+}
+
+fn main() {
+    const t = Tree.Node(left: Tree.Leaf, right: Tree.Node(left: Tree.Leaf, right: Tree.Leaf))
+    print(leaves(t))
+}

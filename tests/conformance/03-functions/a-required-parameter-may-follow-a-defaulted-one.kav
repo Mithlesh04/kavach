@@ -1,0 +1,13 @@
+// Rule: A parameter without a default may come after one with a default; it is then given by name.
+// Spec: 3.2
+// expect output: 3
+// expect output: 7
+
+fn add(a: Int = 1, b: Int) -> Int {
+    a + b
+}
+
+fn main() {
+    print(add(b: 2))
+    print(add(a: 5, b: 2))
+}

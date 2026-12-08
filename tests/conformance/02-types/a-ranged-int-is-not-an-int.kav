@@ -1,0 +1,12 @@
+// Rule: An `Int<range: …>` doesn't fit where an `Int` is expected: convert it with `Int(…)`.
+// Spec: 2.9
+// expect compile error
+
+fn twice(n: Int) -> Int {
+    n * 2
+}
+
+fn main() {
+    const level: Int<range: 1..=10> = 5
+    print(twice(level))     // error: expected `Int`, found `Int<range: 1..=10>`
+}

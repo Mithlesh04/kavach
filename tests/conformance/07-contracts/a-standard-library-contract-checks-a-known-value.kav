@@ -1,0 +1,9 @@
+// Rule: A standard library function's `require` checks a value known while compiling, as a program's own does: a call that always breaks it is a compile error.
+// Spec: 7.7
+// expect compile error
+
+use std.collections
+
+fn main() {
+    print(collections.chunks([1, 2, 3], 0))     // error: this call always breaks `require size > 0` of `chunks`
+}

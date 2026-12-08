@@ -1,0 +1,11 @@
+// Rule: A type parameter with no bound has no methods: calling one is a compile error.
+// Spec: 2.9
+// expect compile error
+
+fn size<T>(x: T) -> Int {
+    x.len()         // error: `T` has no method `len`
+}
+
+fn main() {
+    print(size("tea"))
+}

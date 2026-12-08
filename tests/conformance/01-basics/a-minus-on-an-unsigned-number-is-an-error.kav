@@ -1,0 +1,8 @@
+// Rule: A unary minus on an unsigned number type is a compile error.
+// Spec: 1.8
+// expect compile error
+
+fn main() {
+    const size: UInt8 = 3
+    print(-size)        // error: has no sign
+}

@@ -1,0 +1,10 @@
+// Rule: The `Char` that is a single quote is written `'\''`.
+// Spec: 1.7
+// expect output: '
+// expect output: [']
+
+fn main() {
+    const quote = '\''
+    print(quote)
+    print(`[{quote}]`)
+}
