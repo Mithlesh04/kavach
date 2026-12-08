@@ -155,26 +155,50 @@ impl Checker<'_> {
     /// unions, lists, optionals and maps; `None` when it has one. A record
     /// or union that holds itself has none: its schema would never end.
     pub(crate) fn no_schema(&self, t: &Ty) -> Option<String> {
-        self.schema_in(t, &mut Vec::new(), &mut Vec::new())
+        self.schema_in(t, false, &mut Vec::new(), &mut Vec::new())
     }
 
-    /// `open`: the records and unions being looked into; `done`: those
-    /// found to have a schema.
-    fn schema_in(&self, t: &Ty, open: &mut Vec<DefId>, done: &mut Vec<DefId>) -> Option<String> {
+    /// Why `ask<T>` can't answer with `t`: it is or holds a type that
+    /// holds itself (spec 8.4). Dicts and tuples travel in a shape of their
+    /// own, and the rest without a schema stops the `ask` when it runs.
+    pub(crate) fn no_ask_schema(&self, t: &Ty) -> Option<String> {
+        self.schema_in(t, true, &mut Vec::new(), &mut Vec::new())
+    }
+
+    /// `ask`: for `no_ask_schema`; `open`: the records and unions being
+    /// looked into; `done`: those found to have a schema.
+    fn schema_in(
+        &self,
+        t: &Ty,
+        ask: bool,
+        open: &mut Vec<DefId>,
+        done: &mut Vec<DefId>,
+    ) -> Option<String> {
         let t = self.inf.resolve(t);
         match &t {
             Ty::Prim(_) | Ty::Param(_) | Ty::Error | Ty::Var(_) => None,
-            t if t.is_unknown() => Some(UNKNOWN_JSON.to_string()),
-            Ty::List(x) | Ty::Optional(x) => self.schema_in(x, open, done),
-            Ty::Map(k, v) if self.inf.resolve(k) == STRING => self.schema_in(v, open, done),
-            Ty::Anon(fs, _) => fs.iter().find_map(|(_, x)| self.schema_in(x, open, done)),
+            t if t.is_unknown() => (!ask).then(|| UNKNOWN_JSON.to_string()),
+            Ty::List(x) | Ty::Optional(x) => self.schema_in(x, ask, open, done),
+            Ty::Map(k, v) if self.inf.resolve(k) == STRING => self.schema_in(v, ask, open, done),
+            Ty::Map(k, v) if ask => {
+                ([k, v].into_iter()).find_map(|x| self.schema_in(x, ask, open, done))
+            }
+            Ty::Tuple(xs) if ask => xs.iter().find_map(|x| self.schema_in(x, ask, open, done)),
+            Ty::Anon(fs, _) => (fs.iter()).find_map(|(_, x)| self.schema_in(x, ask, open, done)),
             // `Json` is any JSON value: `{}`.
-            Ty::Adt(def, _) if done.contains(def) || self.is_json(&t) => None,
-            Ty::Adt(def, _) if open.contains(def) => Some(format!(
-                "`{}` holds itself, so its JSON Schema would never end (spec 2.12)",
-                self.res.defs[*def].name
-            )),
-            Ty::Adt(def, _) => {
+            Ty::Adt(..) if self.is_json(&t) => None,
+            Ty::Adt(def, args) => {
+                // Type arguments first: `Page<Node>` holds what `Node` does.
+                let why = args.iter().find_map(|a| self.schema_in(a, ask, open, done));
+                if why.is_some() || done.contains(def) {
+                    return why;
+                }
+                if open.contains(def) {
+                    let name = &self.res.defs[*def].name;
+                    return Some(format!(
+                        "`{name}` holds itself, so its JSON Schema would never end (spec 2.12)"
+                    ));
+                }
                 let fields = match self.types.get(def).map(|i| &i.shape) {
                     Some(Shape::Record(fields)) => fields.clone(),
                     Some(Shape::Union(variants)) => {
@@ -183,13 +207,14 @@ impl Checker<'_> {
                     _ => return None,
                 };
                 open.push(*def);
-                let why = fields.iter().find_map(|f| self.schema_in(&f.ty, open, done));
+                let why = (fields.iter()).find_map(|f| self.schema_in(&f.ty, ask, open, done));
                 open.pop();
                 if why.is_none() {
                     done.push(*def);
                 }
                 why
             }
+            _ if ask => None,
             other => Some(format!(
                 "`{}` has no JSON Schema: dicts without `String` keys, sets, tuples and functions have none, even inside a record (spec 2.12)",
                 self.show(other)

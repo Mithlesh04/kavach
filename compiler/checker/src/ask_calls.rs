@@ -121,6 +121,10 @@ impl Checker<'_> {
             self.json_reads
                 .push((self.current_fn, answer.clone(), span));
         }
+        // A type that holds itself has no schema (spec 2.12): checked once
+        // `T` is known, through generic calls too.
+        let read = (self.current_fn, answer.clone(), span);
+        self.ask_reads.push(read);
         let answer = match (full, self.res.std_type("Asked")) {
             (true, Some(def)) => Ty::Adt(def, vec![answer]),
             _ => answer,

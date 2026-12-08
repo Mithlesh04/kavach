@@ -280,9 +280,10 @@ pub(crate) struct Checker<'a> {
     /// The function whose body is being checked, and what each function
     /// body uses (`capabilities.rs`).
     pub(crate) current_fn: Option<DefId>,
-    /// `json.decode<T>`: where, and `T`; and each call of a generic
-    /// function with its type arguments (`generic_json.rs`).
+    /// `json.decode<T>` and `ask<T>`: where, and `T`; and each call of a
+    /// generic function with its type arguments (`generic_json.rs`).
     pub(crate) json_reads: Vec<(Option<DefId>, Ty, Span)>,
+    pub(crate) ask_reads: Vec<(Option<DefId>, Ty, Span)>,
     pub(crate) generic_calls: Vec<crate::generic_json::GenericCall>,
     /// Names brought in by `use std.<module>`, and the module (spec 14).
     pub(crate) std_modules: HashMap<DefId, String>,
@@ -427,6 +428,7 @@ impl<'a> Checker<'a> {
             deferred: HashMap::new(),
             current_fn: None,
             json_reads: Vec::new(),
+            ask_reads: Vec::new(),
             generic_calls: Vec::new(),
             std_modules: HashMap::new(),
             fn_uses: HashMap::new(),

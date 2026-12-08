@@ -2,16 +2,17 @@
 
 Conformance tests for spec chapter [2. Types](../../../docs/spec/02-types/README.md). Format: [../README.md](../README.md).
 
-The tests are listed in six files, by section:
+The tests are listed in seven files, by section:
 
 | Area | Sections | List |
 |---|---|---|
 | Built-in types: numbers, `Char`, `String`, conversions | 2.1 | [built-in-types.md](built-in-types.md) |
+| `Json` values, reading and writing JSON, and schemas | 2.12 | [json.md](json.md) |
 | `Bytes`: raw data, read and written as numbers | 2.13 | [bytes.md](bytes.md) |
 | Operators, indexing and slicing for a program's own types | 2.16 | [operators.md](operators.md) |
 | `Unknown`: one value of any type | 2.23 | [unknown.md](unknown.md) |
 | Types made from other types: `without`, `only` | 2.24 | [types-made-from-types.md](types-made-from-types.md) |
-| The other types | 2.2 to 2.20, but 2.13 | Below |
+| The other types | 2.2 to 2.20, but 2.12 and 2.13 | Below |
 
 ## The other types
 
@@ -28,17 +29,6 @@ The tests are listed in six files, by section:
 | 2.17 | [matmul-is-not-for-numbers.kav](matmul-is-not-for-numbers.kav) | `@` on numbers is a compile error that says to use `*`. | compile error |
 | 2.17 | [std-matrix-is-gone.kav](std-matrix-is-gone.kav) | `use std.matrix` is a compile error that names `std.tensor`. | compile error |
 | 2.17 | [the-matrix-type-is-gone.kav](the-matrix-type-is-gone.kav) | Writing the type `Matrix<T>` is a compile error that names `Tensor<T, dims: 2>`. | compile error |
-| 2.12 | [json-decode-of-a-generic-is-checked-where-it-is-used.kav](json-decode-of-a-generic-is-checked-where-it-is-used.kav) | `json.decode<T>` of a type parameter is a compile error at the generic call that gives it a type holding a function, through other generic functions too. | compile error |
-| 2.12 | [json-decode-in-a-generic-method-is-checked-where-it-is-used.kav](json-decode-in-a-generic-method-is-checked-where-it-is-used.kav) | A generic method reading its type parameter from JSON is checked at each call. | compile error |
-| 2.12 | [json-decode-fills-in-a-generic-type.kav](json-decode-fills-in-a-generic-type.kav) | `json.decode<Box<Yes>>` decodes a generic record or union with its type arguments put in for its parameters. | runs |
-| 2.12 | [json-schema-marks-secret-fields.kav](json-schema-marks-secret-fields.kav) | `json.schema<T>()` marks a `secret` field `"writeOnly": true`. | runs |
-| 2.12 | [json-decode-texts-reads-each-field-by-its-type.kav](json-decode-texts-reads-each-field-by-its-type.kav) | `json.decode_texts<T>(names, texts)` reads each field's text as its type reads text, strictly; a field not named takes its default, a `none` text is `none`, and a text that doesn't fit is a problem at its field. | runs |
-| 2.12 | [json-encode-texts-writes-fields-as-print-does.kav](json-encode-texts-writes-fields-as-print-does.kav) | `json.encode_texts(value)` gives each field of a record, in the order written, as `print` writes it: `none` for a `none`, `<secret>` for a secret field. | runs |
-| 2.12 | [json-decode-fields-reads-each-value-as-decode-value-does.kav](json-decode-fields-reads-each-value-as-decode-value-does.kav) | `json.decode_fields<T>(names, values)` reads field `names[i]` from `values[i]` as `json.decode_value<T>` reads an object of them: defaults, problems at each field, and `unknown:` as there. | runs |
-| 2.12 | [json-decode-fields-refuses-a-name-given-twice.kav](json-decode-fields-refuses-a-name-given-twice.kav) | A name given twice to `json.decode_fields` is a problem at that name, and nothing more is read. | runs |
-| 2.12 | [json-decode-fields-of-lists-of-different-lengths-panics.kav](json-decode-fields-of-lists-of-different-lengths-panics.kav) | `json.decode_fields` takes as many values as names: lists of different lengths are a panic. | panic |
-| 2.12 | [json-decode-fills-defaults-beside-a-float32.kav](json-decode-fills-defaults-beside-a-float32.kav) | Decoding fills in a record's defaults whatever its other fields' types, a `Float32` field among them. | runs |
-| 2.12 | [json-decode-refuses-null-in-a-field-with-a-default.kav](json-decode-refuses-null-in-a-field-with-a-default.kav) | A field set to `null` is not missing: `json.decode` refuses it in a field that isn't optional, even one with a default (only `ask` reads it as missing, 8.4). | runs |
 | 2.2 | [push-needs-a-var.kav](push-needs-a-var.kav) | Methods that change a collection (`push`, `remove`) need a `let`. | compile error |
 | 2.2 | [lists-hold-any-text.kav](lists-hold-any-text.kav) | A list of text gives back every item as it was put in, short or long, ASCII or not, and copies of the list are independent. | runs |
 | 2.2 | [capacity-holds-at-most-n.kav](capacity-holds-at-most-n.kav) | `List.capacity(n)`, `Map.capacity(n)` and `Set.capacity(n)` hold at most `n` entries; `is_full()`; first entries; below 0 counts as 0. | runs |
@@ -158,34 +148,7 @@ The tests are listed in six files, by section:
 | 2.9 | [a-method-bound-must-be-met.kav](a-method-bound-must-be-met.kav) | Calling a method whose `where` bound isn't met is a compile error. | compile error |
 | 2.10 | [parameter-types-required.kav](parameter-types-required.kav) | Function parameters must have written types. | compile error |
 | 2.11 | [secret-cannot-be-printed.kav](secret-cannot-be-printed.kav) | A secret value must not flow into print. | compile error |
-| 2.12 | [json-reads-never-panic.kav](json-reads-never-panic.kav) | Reading a `Json` never panics: a missing key or index gives `Null`, and the methods give `none` when the value has another kind. | runs |
-| 2.12 | [json-writes-bytes-as-base64.kav](json-writes-bytes-as-base64.kav) | `Bytes` in JSON are base64 text: written standard and padded, read in either alphabet, padded or not, bare or in a field; other text expects "base64 text"; the schema says so. | runs |
-| 2.12 | [json-reads-find-each-objects-own-field.kav](json-reads-find-each-objects-own-field.kav) | `j["key"]` gives each object's own field, wherever the key is in the object and whatever made it, or `Null` when it has none. | runs |
-| 2.12 | [json-parsed-values-act-like-made-ones.kav](json-parsed-values-act-like-made-ones.kav) | A `Json` from `json.parse` reads, matches, compares, prints and writes exactly like the same value made in the program. | runs |
-| 2.12 | [json-literals-build-values.kav](json-literals-build-values.kav) | Where a `Json` is expected, literals become `Json` values, and values inside them are encoded. | runs |
-| 2.12 | [json-parse-and-stringify.kav](json-parse-and-stringify.kav) | `json.parse` reads JSON text into a `Json`; `json.stringify` writes it back, compact or indented. | runs |
-| 2.12 | [json-decode-in-generic-functions.kav](json-decode-in-generic-functions.kav) | Inside a generic function, `json.decode<T>` decodes into the type its call gave `T`, written or inferred. | runs |
-| 2.12 | [json-dates-are-iso-text.kav](json-dates-are-iso-text.kav) | `std.time`'s `Date`, `Time` and `DateTime` are ISO 8601 text in JSON, a `DateTime` in UTC; offsets are turned to UTC, anything else is a problem. | runs |
-| 2.12 | [json-schema-describes-types.kav](json-schema-describes-types.kav) | `json.schema<T>()` gives the JSON Schema of `T`, fields in declared order, also for a generic function's type argument. | runs |
-| 2.12 | [anonymous-records-have-a-json-schema.kav](anonymous-records-have-a-json-schema.kav) | an anonymous record's JSON Schema is an object like a record's, its fields in the order of their names, an optional one not required. | runs |
-| 2.12 | [json-schema-carries-doc-comments.kav](json-schema-carries-doc-comments.kav) | A type's doc comment becomes its schema's `"description"`, and so does a field's, for records and unions alike; a field whose type has one too gets one description, the field's first. | runs |
-| 2.12 | [json-limits-stop-hostile-text.kav](json-limits-stop-hostile-text.kav) | Parsing stops with an error, not a crash, on text nested too deep, keys given twice and bad syntax; a huge number is read by its digits. | runs |
-| 2.12 | [json-numbers-keep-their-digits.kav](json-numbers-keep-their-digits.kav) | A JSON number keeps its digits: big integers and exact decimals survive parsing, decoding and writing. | runs |
-| 2.12 | [json-stringify-writes-every-kind-of-value.kav](json-stringify-writes-every-kind-of-value.kav) | `json.stringify` writes every kind of value, compact or indented, as the same text in the interpreter and native code. | runs |
-| 2.12 | [json-comments-only-when-asked.kav](json-comments-only-when-asked.kav) | `json.parse(text, comments: true)` takes comments and trailing commas; plain `json.parse` refuses them. | runs |
-| 2.12 | [json-of-encodes-typed-values.kav](json-of-encodes-typed-values.kav) | `json.of` encodes records as objects, unions by variant name, optionals as `null`, and maps with text keys as objects. | runs |
-| 2.12 | [json-of-an-empty-list.kav](json-of-an-empty-list.kav) | `json.of([])` encodes an empty list literal as `[]`. | runs |
-| 2.12 | [json-of-a-dict-of-json-values.kav](json-of-a-dict-of-json-values.kav) | `json.of` of a dict of `Json` values keeps its fields in order, nested values and all; changing the dict after changes nothing in the `Json`. | runs |
-| 2.12, 2.11 | [json-secret-fields-are-written-hidden.kav](json-secret-fields-are-written-hidden.kav) | A `secret` field is written as `"<secret>"`, as `print` shows it. | runs |
-| 2.12 | [json-decode-into-records.kav](json-decode-into-records.kav) | `json.decode<T>` reads JSON straight into a typed value: missing fields take their default or `none`, and unions are read by variant name. | runs |
-| 2.12 | [json-decode-problems-say-where.kav](json-decode-problems-say-where.kav) | When JSON doesn't fit the type, decoding fails with `Invalid`, whose problems say where and what was expected; numbers must fit their type. | runs |
-| 2.12 | [json-decode-lists-every-problem.kav](json-decode-lists-every-problem.kav) | Decoding goes on after a problem, so `Invalid` lists every problem in the document, in its order. | runs |
-| 2.12 | [json-decode-problems-in-list-items.kav](json-decode-problems-in-list-items.kav) | A list item that doesn't fit is a problem at its index, also in a list of records stored flat. | runs |
-| 2.12 | [json-decode-refuses-unknown-fields.kav](json-decode-refuses-unknown-fields.kav) | Decoding refuses a field the type doesn't have, at its path; `unknown: JsonUnknown.Ignore` skips them. | runs |
-| 2.12, 7.3 | [json-decode-checks-invariants.kav](json-decode-checks-invariants.kav) | A decoded value is checked against its types' invariants; a broken one is a problem with the record's path, not a panic. | runs |
-| 2.12 | [json-decode-keeps-json-fields.kav](json-decode-keeps-json-fields.kav) | Decoding reads a field of type `Json` as written, whatever it holds. | runs |
 | 1.6 | [a-keyword-cant-name-a-field.kav](a-keyword-cant-name-a-field.kav) | A keyword can't name a field, which could never be read. | compile error |
-| 2.12, 2.6 | [variants-named-like-jsons-are-written-with-their-type.kav](variants-named-like-jsons-are-written-with-their-type.kav) | A program's variant named like one of `Json`'s: each is written with its own union's name. | runs |
 | 2.14 | [anonymous-records-need-no-type.kav](anonymous-records-need-no-type.kav) | A record value or type is written inline with no declaration; matching is structural, and `type X = (…)` aliases the shape. | runs |
 | 2.14, 2.7 | [anonymous-record-fields-take-optionals.kav](anonymous-record-fields-take-optionals.kav) | Where an anonymous record of known fields is expected, a `T` fills a `T?` field. | runs |
 | 2.15 | [interface-values-dispatch-at-run-time.kav](interface-values-dispatch-at-run-time.kav) | An interface is also a value type: any implementing type fits, and method calls dispatch at run time. | runs |
@@ -194,14 +157,10 @@ The tests are listed in six files, by section:
 | 2.15 | [generic-interface-arguments-must-match.kav](generic-interface-arguments-must-match.kav) | A type implementing `Getter<String>` doesn't fit a `Getter<Int>`. | compile error |
 | 2.15 | [generic-types-as-interface-values.kav](generic-types-as-interface-values.kav) | A value of a generic type fits an interface it implements, whatever its type arguments. | runs |
 | 2.15 | [built-in-types-as-interface-values.kav](built-in-types-as-interface-values.kav) | A built-in type that implements an interface fits an interface value, a number literal too. | runs |
-| 2.12 | [json-describe-describes-a-function.kav](json-describe-describes-a-function.kav) | `json.describe(f)` gives a function's name, doc comment, parameters, result and error schemas, capabilities and examples. | runs |
-| 2.12 | [json-describe-takes-function-values.kav](json-describe-takes-function-values.kav) | `json.describe(value)` on a function value gives `FnSchema?`: a named function's description, `none` for a lambda. | runs |
-| 2.12 | [generic-records-have-a-json-schema.kav](generic-records-have-a-json-schema.kav) | A generic record's instance has a JSON Schema, with its type arguments in its fields' places. | runs |
 | 2.18 | [text-views-read-without-copying.kav](text-views-read-without-copying.kav) | `s.view()` and a slice of it, `s.view()[start:end]`, give a `StrView`, whose `trim`, `split` and `lines` give views too; a view compares and orders by its text, with views and `String`s, and converts as text does. | runs |
 | 2.18 | [text-builders-change-in-place.kav](text-builders-change-in-place.kav) | A `TextBuilder` changes in place at clamped character positions; a view or copy of it keeps the text it had. | runs |
 | 2.18 | [text-builder-start-after-end-panics.kav](text-builder-start-after-end-panics.kav) | A builder's `remove` or `replace` from a start after its end is a panic. | panic |
 | 2.18 | [text-builder-changes-need-let.kav](text-builder-changes-need-let.kav) | Changing a builder held by a `const` is an error. | compile error |
-| 2.12, 1.8 | [json-objects-are-equal-whatever-the-key-order.kav](json-objects-are-equal-whatever-the-key-order.kav) | Two `Json` values are equal when they are the same variant with equal contents; objects compare like maps, so key order doesn't count, but array order does. | runs |
 | 2.9 | [a-type-argument-nothing-fills-is-an-error.kav](a-type-argument-nothing-fills-is-an-error.kav) | A type argument no field holds and nothing else fixes must be written: `Box(raw: text)` alone is a compile error. | compile error |
 | 2.9 | [a-type-argument-nothing-says-is-written-at-the-call.kav](a-type-argument-nothing-says-is-written-at-the-call.kav) | A generic function's type argument that nothing works out must be written at the call: `print(zero())` is a compile error. | compile error |
 | 2.9 | [a-generic-type-in-a-signature-has-its-arguments.kav](a-generic-type-in-a-signature-has-its-arguments.kav) | A generic type in a signature is written with its type arguments: `fn launder(p: Pair)` is a compile error. | compile error |
@@ -287,36 +246,6 @@ The tests are listed in six files, by section:
 | 2.11, 8.7 | [secret-cannot-go-into-a-panic.kav](secret-cannot-go-into-a-panic.kav) | A secret value must not flow into an error message: `panic(secret)` is an error. | compile error |
 | 2.11, 8.7 | [secret-cannot-go-into-an-error-value.kav](secret-cannot-go-into-an-error-value.kav) | A secret value must not flow into an error's field unless that field is itself `secret`. | compile error |
 | 2.11, 1.11 | [secret-fields-print-as-secret.kav](secret-fields-print-as-secret.kav) | Printing a record shows a secret field as `<secret>`, never its value. | runs |
-| 2.12 | [json-bad-escapes-and-control-characters-are-errors.kav](json-bad-escapes-and-control-characters-are-errors.kav) | In JSON text, invalid escapes, raw control characters and unpaired surrogates are syntax errors. | runs |
-| 2.12 | [json-char-is-text-of-one-character.kav](json-char-is-text-of-one-character.kav) | A `Char` is written as text of one character, and decoding takes only text of one character. | runs |
-| 2.12 | [json-decode-reads-maps-with-text-keys.kav](json-decode-reads-maps-with-text-keys.kav) | A map with `String` keys decodes from an object, keeping its keys in order, bare or as a field. | runs |
-| 2.12 | [json-decode-refuses-a-key-given-twice.kav](json-decode-refuses-a-key-given-twice.kav) | A key that appears twice in one object is an error when decoding too, at any depth, with where it is. | runs |
-| 2.12 | [json-decode-refuses-an-unknown-variant.kav](json-decode-refuses-an-unknown-variant.kav) | A union is read by variant name; a name the union doesn't have, or a variant with fields given without them, is a problem at its path. | runs |
-| 2.12 | [json-decode-text-booleans-arrays-and-objects-must-match.kav](json-decode-text-booleans-arrays-and-objects-must-match.kav) | Decoding is strict about values: text, booleans, arrays and objects must match the field's type, and `null` fits only an optional, which it makes `none`. | runs |
-| 2.12 | [json-describe-refuses-a-parameter-with-no-schema.kav](json-describe-refuses-a-parameter-with-no-schema.kav) | `json.describe(f)` of a named function whose parameter type has no schema (a map with other keys) is a compile error. | compile error |
-| 2.12 | [json-huge-exponents-are-out-of-range.kav](json-huge-exponents-are-out-of-range.kav) | A number whose exponent puts it beyond 10^10_000, or below 10^-10_000, is out of range: `decimal()` gives `none`, and a `Decimal` field refuses it. | runs |
-| 2.12 | [json-infinities-are-written-as-null.kav](json-infinities-are-written-as-null.kav) | `NaN` and the infinities are written as `null`, as JavaScript does, bare, in lists and in record fields. | runs |
-| 2.12 | [json-int-and-bigint-read-only-whole-numbers.kav](json-int-and-bigint-read-only-whole-numbers.kav) | `int()` reads a `Number` written without a fraction or exponent that fits `Int`, and `bigint()` one of any size; any other number gives `none`. | runs |
-| 2.12 | [json-len-counts-only-arrays-and-objects.kav](json-len-counts-only-arrays-and-objects.kav) | `len()` gives the items of an `Array` or the fields of an `Object`, and 0 for every other kind, text included. | runs |
-| 2.12 | [json-limits-can-be-raised-up-to-a-cap.kav](json-limits-can-be-raised-up-to-a-cap.kav) | A call can raise `max_depth` above 128, but never past 10_000; decoding has the same limits. | runs |
-| 2.12 | [json-limits-on-size-and-fields.kav](json-limits-on-size-and-fields.kav) | Text longer than `max_bytes`, or an object with more than `max_fields` fields, is an error, not a value; text within the limits reads. | runs |
-| 2.12 | [json-literals-encode-typed-values-inside.kav](json-literals-encode-typed-values-inside.kav) | Inside a `Json` literal, any expression whose type can be encoded is converted, at any depth: records, unions, optionals and lists of them. | runs |
-| 2.12, 2.11 | [json-literals-hide-secret-fields.kav](json-literals-hide-secret-fields.kav) | A value inside a `Json` literal is written as `json.of` writes it: a `secret` field there is `"<secret>"`. | runs |
-| 2.12 | [json-nan-infinity-and-hex-are-refused-even-in-jsonc.kav](json-nan-infinity-and-hex-are-refused-even-in-jsonc.kav) | `NaN`, `Infinity`, hex numbers and the rest of JSON5 are syntax errors, even with `comments: true`. | runs |
-| 2.12 | [json-of-a-function-is-its-printed-form.kav](json-of-a-function-is-its-printed-form.kav) | A function is written as its printed form, `"<function>"`, one way only. | runs |
-| 2.12 | [json-decode-of-a-function-is-a-compile-error.kav](json-decode-of-a-function-is-a-compile-error.kav) | `json.decode` of a type holding a function is a compile error. | compile error |
-| 2.12 | [json-keys-are-written-as-text.kav](json-keys-are-written-as-text.kav) | Dict keys are JSON text: numbers, `Bool` and variants as their text, other keys as compact JSON; decoding reads each back. | runs |
-| 2.12 | [json-big-as-text-writes-bigint-and-decimal-as-text.kav](json-big-as-text-writes-bigint-and-decimal-as-text.kav) | `big_as_text: true` writes `BigInt` and `Decimal` as text; decoding and `.bigint()` read both forms. | runs |
-| 2.12 | [json-parse-refuses-text-that-is-not-standard-json.kav](json-parse-refuses-text-that-is-not-standard-json.kav) | `json.parse` takes only standard JSON (RFC 8259): anything else is a `Syntax` error, never a value. | runs |
-| 2.12 | [json-schema-of-a-map-with-other-keys-is-a-compile-error.kav](json-schema-of-a-map-with-other-keys-is-a-compile-error.kav) | A map with keys other than `String` has no schema: `json.schema<T>()` of a record holding one is a compile error. | compile error |
-| 2.12 | [json-schema-of-a-tuple-is-a-compile-error.kav](json-schema-of-a-tuple-is-a-compile-error.kav) | A type with no schema, such as a tuple, is a compile error for `json.schema<T>()`. | compile error |
-| 2.12 | [json-schema-of-maps-and-numbers.kav](json-schema-of-maps-and-numbers.kav) | In a schema, a map with `String` keys is an object with `additionalProperties`, sized integers are `integer` (unsigned ones with `"minimum": 0`), `Float` and `Decimal` are `number`, and `Bool` is `boolean`. | runs |
-| 2.12 | [json-schema-of-a-json-value-is-any-value.kav](json-schema-of-a-json-value-is-any-value.kav) | In a schema, a `Json` value is `{}`, which allows any JSON value, also as a record's field. | runs |
-| 2.12 | [json-schema-of-a-type-that-holds-itself-is-a-compile-error.kav](json-schema-of-a-type-that-holds-itself-is-a-compile-error.kav) | A record or union that holds itself has no JSON Schema: `json.schema<T>()` of it is a compile error. | compile error |
-| 2.12, 2.11 | [json-stringify-hides-secret-fields-in-lists.kav](json-stringify-hides-secret-fields-in-lists.kav) | `json.stringify` of a list of records with a `secret` field writes each as `"<secret>"`, through generic code too. | runs |
-| 2.12 | [json-text-escapes-are-read.kav](json-text-escapes-are-read.kav) | `json.parse` reads every JSON escape in text, a surrogate pair as one character, and `json.stringify` writes text that reads back the same. | runs |
-| 2.12 | [json-values-of-every-kind-round-trip.kav](json-values-of-every-kind-round-trip.kav) | Decoding is the reverse of encoding: records, unions, optionals, lists, maps, sets, sized numbers, `Char`, `Decimal`, `BigInt` and nesting come back equal. | runs |
-| 2.12 | [json-whole-number-fields-refuse-fractions-and-overflow.kav](json-whole-number-fields-refuse-fractions-and-overflow.kav) | An integer field takes only a number written without a fraction or exponent that fits its type; anything else is a problem naming the type, while a `Float` field takes any number. | runs |
 | 2.14 | [anonymous-record-fields-change-through-let.kav](anonymous-record-fields-change-through-let.kav) | An anonymous record's fields are assigned through a `let`, like any record's, and a copy made before keeps its value. | runs |
 | 2.14 | [anonymous-record-fields-must-have-their-types.kav](anonymous-record-fields-must-have-their-types.kav) | Anonymous record types match only with the same field types. | compile error |
 | 2.14, 1.4 | [anonymous-record-fields-of-a-const-cannot-change.kav](anonymous-record-fields-of-a-const-cannot-change.kav) | An anonymous record's field can't be assigned through a `const`. | compile error |
@@ -336,8 +265,6 @@ The tests are listed in six files, by section:
 | 2.18 | [long-views-behave-as-short-ones.kav](long-views-behave-as-short-ones.kav) | A view of long text behaves as one of short text: it shows, compares and orders by its text; its slices (with `#` and steps too), trims, splits and lines are views; it keeps its string alive; a task or builder given it gets its text. | runs |
 | 2.2 | [capacity-above-the-limit-panics.kav](capacity-above-the-limit-panics.kav) | `List.capacity(n)`, `Map.capacity(n)` and `Set.capacity(n)` with `n` above 4,294,967,294 (2³² − 2) panic. | runs |
 | 2.2 | [capacity-below-zero-holds-nothing.kav](capacity-below-zero-holds-nothing.kav) | A capacity below 0 counts as 0, for maps and sets too: they are full at once, and adding to one panics. | panic |
-| 2.12 | [json-objects-past-max-fields-are-an-error.kav](json-objects-past-max-fields-are-an-error.kav) | By default, parsing an object with more than `max_fields: 100_000` fields is an error, not a memory blow-up; 100_000 fields are read. | runs |
-| 2.12 | [json-text-past-max-bytes-is-an-error.kav](json-text-past-max-bytes-is-an-error.kav) | By default, parsing text longer than `max_bytes: 64_000_000` is an error, `TooLarge`, not a memory blow-up. | runs |
 | 2.2 | [a-ring-past-the-limit-panics.kav](a-ring-past-the-limit-panics.kav) | `Ring.capacity(n)` with `n` above 4,294,967,294 is a panic, as for a list. | panic |
 | 2.2 | [a-list-key-goes-in-two-pairs-of-brackets.kav](a-list-key-goes-in-two-pairs-of-brackets.kav) | A key in brackets is one expression: a list key is written `{[["red", "big"]]: 3}`, and `{["red", "big"]: 3}` is an error that says so. | compile error |
 | 2.2 | [a-worked-out-key-goes-in-brackets.kav](a-worked-out-key-goes-in-brackets.kav) | A key worked out by code goes in brackets, `{[k()]: 1}`; `{k(): 1}` reads as a block, and the error says to add them. | compile error |
@@ -446,10 +373,6 @@ The tests are listed in six files, by section:
 | 2.6 | [a-variant-name-has-no-dots.kav](a-variant-name-has-no-dots.kav) | A dot in a variant's name is refused, with the text form to write: `US = "U.S"`. | compile error |
 | 2.6 | [a-variant-name-has-no-spaces.kav](a-variant-name-has-no-spaces.kav) | A space in a variant's name is refused, with the text form to write. | compile error |
 | 2.6 | [a-variant-is-a-name-not-text.kav](a-variant-is-a-name-not-text.kav) | A variant written as text (`"INDIA" \| "US"`) is refused, with the form to write: `India = "INDIA"`. | compile error |
-| 2.12 | [json-writes-and-reads-variant-text.kav](json-writes-and-reads-variant-text.kav) | JSON writes a variant's text and reads it back from that text only. | runs |
-| 2.12 | [json-writes-variant-numbers.kav](json-writes-variant-numbers.kav) | JSON writes a variant's number and reads it back from the number only. | runs |
-| 2.12 | [json-keys-of-variants-with-values.kav](json-keys-of-variants-with-values.kav) | A dict key that is a variant with a value is written as that value. | runs |
-| 2.12 | [json-schema-of-variants-with-values.kav](json-schema-of-variants-with-values.kav) | A schema lists an enum's texts or numbers. | runs |
 | 2.2 | [swap-changes-two-items-in-place.kav](swap-changes-two-items-in-place.kav) | `xs.swap(i, j)` swaps two items of a `let` list in place: numbers, text, records and tuples. | runs |
 | 2.2 | [swapping-an-item-with-itself-changes-nothing.kav](swapping-an-item-with-itself-changes-nothing.kav) | `xs.swap(i, i)` changes nothing. | runs |
 | 2.2 | [swap-works-on-an-item-and-a-dict-entry.kav](swap-works-on-an-item-and-a-dict-entry.kav) | `swap` changes a list held in an item, a field or a dict entry where it is. | runs |

@@ -1,5 +1,5 @@
-// Rule: A record or union that holds itself has no JSON Schema, as it would never end: `json.schema<T>()` of it is a compile error.
-// Spec: 2.12
+// Rule: A record or union that holds itself has no JSON Schema, as it would never end: `json.schema<T>()` of it is a compile error, and so is `ask<T>`, also through a generic function.
+// Spec: 2.12, 8.4
 // expect compile error
 
 use std.json
@@ -10,6 +10,18 @@ type Node {
 }
 
 type Tree = Leaf | Branch(left: Tree, right: Tree)
+
+fn ask_for<T>(prompt: String) -> T ! AiError uses Ai {
+    try ask<T>(prompt)
+}
+
+fn draw() -> Node ! AiError uses Ai {
+    try ask<Node>("Draw a tree.")       // error: `Node` holds itself
+}
+
+fn grow() -> Tree ! AiError uses Ai {
+    try ask_for<Tree>("Grow a tree.")   // error: `Tree` holds itself
+}
 
 fn main() {
     print(json.schema<Node>())       // error: `Node` holds itself
