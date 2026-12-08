@@ -45,10 +45,12 @@ pub struct TaskObj {
     pub(crate) id: TaskId,
     pub(crate) result: Cell<Option<(u64, i64)>>,
     /// A `.wait()` read the result (atomic: waiters on several cores may
-    /// set it at once); the task was cancelled (so its error is none); the
-    /// line it was spawned at: for an error nobody reads.
+    /// set it at once); the task was cancelled (so its error is none);
+    /// `cancel()` was called (so `.wait()` fails, spec 9.6); the line it
+    /// was spawned at: for an error nobody reads.
     pub(crate) read: std::sync::atomic::AtomicBool,
     pub(crate) quiet: Cell<bool>,
+    pub(crate) called_off: std::sync::atomic::AtomicBool,
     pub(crate) line: i32,
     /// The event it runs again after a restart: `event #17 of request`.
     pub(crate) event: std::cell::RefCell<Option<String>>,
@@ -160,13 +162,7 @@ pub fn task_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
             0
         }
         RtOp::TaskCancelling => i64::from(CANCELLING.get()),
-        // `task.cancel()` (spec 9.6): it stops at its next wait or stop
-        // point, even while it computes.
-        RtOp::TaskCancel => {
-            sched().cancel_now(task_of(a).0);
-            release(a);
-            0
-        }
+        RtOp::TaskCancel => crate::rt_task_errors::cancel(a),
         // `spawn … within b` (9.6): task `a`, given back, stops once `b`
         // milliseconds have passed.
         RtOp::TaskWithin => {
@@ -285,6 +281,7 @@ fn spawn(closure: i64, kind: i64, code: i64, line: i32) -> i64 {
             result: Cell::new(None),
             read: std::sync::atomic::AtomicBool::new(false),
             quiet: Cell::new(false),
+            called_off: std::sync::atomic::AtomicBool::new(false),
             line,
             event: std::cell::RefCell::new(None),
             text: OnceLock::new(),

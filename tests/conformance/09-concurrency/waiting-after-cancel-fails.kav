@@ -1,0 +1,15 @@
+// Rule: `.wait()` after `cancel()` fails with `the task was cancelled`, even when the task had already ended.
+// Spec: 9.6
+// expect output: the task was cancelled
+
+use std.time
+
+fn main() {
+    const t = spawn { 1 }
+    time.sleep_ms(50)
+    t.cancel()
+    const _n = t.wait() catch e => {
+        print(e)
+        0
+    }
+}

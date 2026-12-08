@@ -306,8 +306,9 @@ impl Parser<'_> {
         (*self.kind() == TokenKind::Ident && !self.at_end_of_line()).then(|| self.ident("a label"))
     }
 
-    /// `thread` or `cores` right after `spawn`, when a name or a block
-    /// follows it (spec 9.8): `spawn thread()` still calls `thread`.
+    /// `thread` or `cores` right after `spawn`, when a name, a block or,
+    /// after a space, a `(` follows it, so it takes what plain `spawn`
+    /// takes (spec 9.8): `spawn thread()` still calls `thread`.
     pub(crate) fn spawn_kind(&mut self) -> kavach_ast::SpawnKind {
         let kind = match (self.kind(), self.text()) {
             (TokenKind::Ident, "thread") => kavach_ast::SpawnKind::Thread,
@@ -315,10 +316,12 @@ impl Parser<'_> {
             (TokenKind::Ident, "process") => kavach_ast::SpawnKind::Process,
             _ => return kavach_ast::SpawnKind::Coroutine,
         };
-        let next = matches!(
-            self.nth(1),
-            TokenKind::Ident | TokenKind::LBrace | TokenKind::Keyword(Keyword::SelfValue)
-        );
+        let spaced = self.nth_span(0).end < self.nth_span(1).start;
+        let next = match self.nth(1) {
+            TokenKind::Ident | TokenKind::LBrace | TokenKind::Keyword(Keyword::SelfValue) => true,
+            TokenKind::LParen => spaced,
+            _ => false,
+        };
         if !next {
             return kavach_ast::SpawnKind::Coroutine;
         }

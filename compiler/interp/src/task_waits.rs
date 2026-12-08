@@ -35,9 +35,13 @@ impl<'a> Interp<'a> {
             }
         }
         let result = t.result.lock().unwrap_or_else(|e| e.into_inner());
-        t.unread
-            .read
-            .store(true, std::sync::atomic::Ordering::Relaxed);
+        let relaxed = std::sync::atomic::Ordering::Relaxed;
+        t.unread.read.store(true, relaxed);
+        // Cancelled, even after it ended: its value is not given (9.6).
+        if t.unread.called_off.load(relaxed) {
+            let why = "the task was cancelled";
+            return Err(Flow::Fail(Value::BuiltinError(why.into())));
+        }
         match result.as_ref() {
             Some(Baton(r)) => copy(r),
             None => Err(self.panic("the task has no result", span)),

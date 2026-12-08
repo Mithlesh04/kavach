@@ -263,11 +263,13 @@ fn drop_rest(conn: Connection, stream: Int, limits: ServeLimits) uses Net {
 /// task of its own (500 when it panics), or with 503 when too many are
 /// being answered; nothing when the client left (`gone`).
 fn respond(conn: Connection, stream: Int, m: H3Message, body: BodyStream?, handler: fn(Request) -> Response, limits: ServeLimits, load: Load, gone: Receiver<Bool>) uses Net {
+    const target = m.headers.get(":path") ?? "/"
     const request = Request(
         method: m.headers.get(":method") ?? "GET",
-        path: m.headers.get(":path") ?? "/",
+        path: message.path_of(target),
         headers: message.plain(m.headers),
         body: m.body,
+        query: message.query_of(target),
         stream: body,
         peer: conn.peer(),
         client_cert: conn.client_cert(),
@@ -351,8 +353,15 @@ fn run_watched(handler: fn(Request) -> Response, request: Request, gone: Receive
         }
         err(_) => {}
     }
-    watch.cancel()
-    const left = watch.wait() catch e => false
+    // A task's value is lost once it is cancelled (9.6): take it first
+    // when the watch has ended.
+    const left = match watch.wait().timeout(0.ms) {
+        ok(l) => l,
+        err(_) => {
+            watch.cancel()
+            false
+        }
+    }
     if left {
         return none
     }

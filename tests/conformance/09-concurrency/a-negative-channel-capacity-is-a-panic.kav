@@ -1,0 +1,11 @@
+// Rule: a channel's capacity of -1, worked out while running, is a panic, as 0 is.
+// Spec: 9.4
+// expect panic: a channel's capacity must be at least 1, not -1
+
+fn below(n: Int) -> Int {
+    n - 1
+}
+
+fn main() {
+    const (_send, _receive) = Channel<Int>(capacity: below(0))
+}

@@ -76,6 +76,8 @@ impl<'a> Interp<'a> {
             // stops at once, even while it only computes.
             Value::Task(t) if op == RtOp::TaskWait => self.wait_task(t, None, span),
             Value::Task(t) if op == RtOp::TaskCancel => {
+                let relaxed = std::sync::atomic::Ordering::Relaxed;
+                t.unread.called_off.store(true, relaxed);
                 if let Some(tasks) = &self.tasks {
                     tasks.sched.cancel_now(t.id);
                 }

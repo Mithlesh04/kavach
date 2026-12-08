@@ -1,0 +1,31 @@
+// Rule: `spawn thread` and `spawn cores` take what plain `spawn` takes: a call, a method call, a block, a call of a function worked out from an expression, and `within`.
+// Spec: 9.8, 9.1
+// expect output: 4 6 8 18 14 16 10
+
+type Box {
+    n: Int
+
+    fn twice(self) -> Int {
+        self.n * 2
+    }
+}
+
+fn double(n: Int) -> Int {
+    n * 2
+}
+
+fn pick() -> fn(Int) -> Int {
+    double
+}
+
+fn main() ! Error {
+    const box = Box(n: 9)
+    const a = spawn thread double(2)
+    const b = spawn cores double(3)
+    const c = spawn thread { double(4) }
+    const e = spawn cores box.twice()
+    const f = spawn thread double(7) within 1.seconds
+    const g = spawn cores pick()(8)
+    const h = spawn thread (x => x + 1)(9)
+    print(try a.wait(), try b.wait(), try c.wait(), try e.wait(), try f.wait(), try g.wait(), try h.wait())
+}

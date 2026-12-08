@@ -114,6 +114,12 @@ fn say(t: &TaskObj, shown: &str) {
 /// `value_ty`, has ended: its value (owned), or 0 with its error set.
 pub(crate) fn taken(task: i64, value_ty: kavach_kir::Type, line: i32) -> i64 {
     crate::rt_tasks::with_task(task, |t| t.read.store(true, Ordering::Relaxed));
+    if crate::rt_tasks::with_task(task, |t| t.called_off.load(Ordering::Relaxed)) {
+        let text = crate::heap::first_of(&kavach_kir::Shape::Str);
+        let error = crate::shapes::new_text("the task was cancelled", text);
+        crate::rt_errors::set_error(error);
+        return 0;
+    }
     // When copies of the task may be on other cores, each waiter gets a
     // copy of the result, as from a `Shared` (`send.rs`): two waiters
     // holding the result itself would change its count at once. With one
@@ -247,6 +253,16 @@ pub(crate) fn cancelled(task: i64) {
     }
 }
 
+/// `task.cancel()` (spec 9.6): it stops at its next wait or stop point,
+/// even while it computes, and `.wait()` fails from now on, even when
+/// the task had already ended.
+pub(crate) fn cancel(task: i64) -> i64 {
+    crate::rt_tasks::with_task(task, |t| t.called_off.store(true, Ordering::Relaxed));
+    crate::rt_tasks::sched().cancel_now(crate::rt_tasks::task_id(task));
+    crate::heap::release(task);
+    0
+}
+
 /// The error text of a panic's `payload`: `panicked: … at …`.
 pub(crate) fn panic_text(payload: Box<dyn std::any::Any + Send>) -> String {
     match payload.downcast::<crate::rt::TaskPanic>() {
@@ -274,6 +290,7 @@ mod tests {
             result: Cell::new(Some((0, error))),
             read: AtomicBool::new(false),
             quiet: Cell::new(false),
+            called_off: AtomicBool::new(false),
             line: 0,
             event: RefCell::new(None),
             text: std::sync::OnceLock::new(),
