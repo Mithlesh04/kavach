@@ -367,6 +367,7 @@ The tests are listed in eight files, by section:
 | 2.22 | [a-stream-is-not-a-list.kav](a-stream-is-not-a-list.kav) | A stream given where a list is expected is a compile error that says to write `.to_list()`. | compile error |
 | 2.22 | [a-stream-has-no-method-that-needs-every-item.kav](a-stream-has-no-method-that-needs-every-item.kav) | A list method that needs every item, as `sort`, is a compile error on a stream that says to write `.to_list()` first. | compile error |
 | 2.22 | [a-stream-in-a-list-or-a-lambda-is-an-error.kav](a-stream-in-a-list-or-a-lambda-is-an-error.kav) | A list, dict, set or tuple can't hold a stream, and a lambda or a task can't use one, for now. | compile error |
+| 2.22 | [find-index-on-a-stream-gives-the-place.kav](find-index-on-a-stream-gives-the-place.kav) | `find_index` on a stream gives the place of its first match, counted from 0, or `none` when nothing matches. | runs |
 | 2.6 | [enum-variants-carry-text.kav](enum-variants-carry-text.kav) | An enum's variants may carry text: `value()` gives it, `from(text)` gives the variant or `none`. | runs |
 | 2.6 | [variant-text-leaves-the-name-as-it-is.kav](variant-text-leaves-the-name-as-it-is.kav) | A variant with text still prints as its name; `name()` and `parse` stay by name. | runs |
 | 2.6 | [match-on-variants-with-text.kav](match-on-variants-with-text.kav) | A `match` on variants that carry text works as on any enum. | runs |

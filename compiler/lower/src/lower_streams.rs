@@ -15,7 +15,7 @@ use crate::lower_lambda::LIST_LOOPS;
 use kavach_ast as ast;
 use kavach_checker::STREAM_STEPS;
 use kavach_kir::RtOp;
-use kavach_kir::ir::{self, Block, ExprKind as K, Local, Shape, Stmt, Type, UnOp};
+use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Local, Shape, Stmt, Type, UnOp};
 
 /// A chain's steps, the last written first: each its call, its name and
 /// its function.
@@ -144,10 +144,29 @@ impl<'a> Lowerer<'a> {
         let (Some(i), Some(Stmt::Let(..))) = (at_loop, b.stmts.first()) else {
             return Err(self.unsupported("this stream", span));
         };
-        let Stmt::ForEach { var, body, .. } = b.stmts.remove(i) else {
+        let Stmt::ForEach {
+            var,
+            index,
+            mut body,
+            ..
+        } = b.stmts.remove(i)
+        else {
             unreachable!("found above")
         };
-        let read = self.stream_loop(&steps, root, var, body, line)?;
+        // The list's `for` counts its items in `index`; the stream's
+        // counts each item that reaches the method, after the steps, so
+        // `find_index` gives its place (spec 2.22).
+        let mut read = Vec::new();
+        if matches!(name, "find_index" | "find_last_index") {
+            read.push(Stmt::Let(index, self.at(K::Int(-1), Type::I64, line)));
+            let one = Box::new(self.at(K::Int(1), Type::I64, line));
+            let now = Box::new(self.local_expr(index, line));
+            let next = self.at(K::Binary(BinOp::Add, now, one), Type::I64, line);
+            let mut counted = self.assign(index, next).stmts;
+            counted.append(&mut body.stmts);
+            body.stmts = counted;
+        }
+        read.extend(self.stream_loop(&steps, root, var, body, line)?);
         b.stmts.splice(i..i, read);
         b.stmts.remove(0);
         Ok(Some(ir::Expr {

@@ -1,0 +1,14 @@
+// Rule: `find_index` on a stream gives the place of its first match, counted from 0, or `none` when nothing matches.
+// Spec: 2.22
+// expect output: 3
+// expect output: 4
+// expect output: none
+
+fn main() {
+    const middle: Stream<Int> = 1..=5
+    print(middle.find_index(x => x == 4))
+    const end: Stream<Int> = 1..=5
+    print(end.find_index(x => x == 5))
+    const miss: Stream<Int> = 1..=5
+    print(miss.find_index(x => x == 9))
+}
