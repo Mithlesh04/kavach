@@ -1,0 +1,327 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! `kavach usage check`: the rules of tests/usage/format.md that need no
+//! compiler. Every folder has a README that lists its files; every case
+//! has its headers, a known category that its file name starts with, and
+//! `Fix:` when it is a `misuse` case; a table's rows fit its columns and
+//! its first column is unique; a template puts in only columns and axis
+//! fields. One line per problem.
+
+use super::case::{self, VALUE_FIELDS};
+use std::collections::BTreeSet;
+use std::path::Path;
+use std::process::ExitCode;
+use toml::Value;
+
+/// The headers every `.kav` case has.
+const REQUIRED: [&str; 7] = [
+    "Item", "Category", "About", "Spec", "Since", "Source", "Schema",
+];
+
+/// The keys every table and matrix has.
+const TABLE_REQUIRED: [&str; 7] = [
+    "schema", "item", "category", "about", "spec", "since", "source",
+];
+
+/// The longest file the repository takes (AGENTS.md, section 3).
+const MOST_LINES: usize = 500;
+
+pub(super) fn check(root: &Path) -> ExitCode {
+    let found = problems(root);
+    for problem in &found {
+        println!("{problem}");
+    }
+    match found.len() {
+        0 => eprintln!("no problems"),
+        1 => eprintln!("1 problem"),
+        n => eprintln!("{n} problems"),
+    }
+    ExitCode::from(u8::from(!found.is_empty()))
+}
+
+/// Every problem in the corpus, as `path: problem`.
+fn problems(root: &Path) -> Vec<String> {
+    let mut out = Vec::new();
+    for dir in super::folders(root) {
+        let (files, _) = super::entries(&dir);
+        let top = dir == root;
+        let readme = files.iter().any(|f| f == "README.md");
+        if !top && !readme {
+            out.push(format!(
+                "{}: folder without README.md",
+                super::rel(root, &dir)
+            ));
+        }
+        let listed = if readme {
+            super::read(&dir.join("README.md"))
+        } else {
+            String::new()
+        };
+        for name in &files {
+            let path = dir.join(name);
+            let shown = super::rel(root, &path);
+            let Ok(raw) = std::fs::read(path) else {
+                out.push(format!("{shown}: can't be read"));
+                continue;
+            };
+            let mut found = Vec::new();
+            if raw.windows(2).any(|w| w == b"\r\n") {
+                found.push("CRLF line ends".to_string());
+            }
+            let lines = raw.iter().filter(|&&b| b == b'\n').count();
+            if lines > MOST_LINES {
+                found.push(format!("{lines} lines, over {MOST_LINES}"));
+            }
+            if name != "README.md" && !top {
+                if !listed.contains(name.as_str()) {
+                    found.push("not listed in its folder's README".to_string());
+                }
+                let text = String::from_utf8_lossy(&raw);
+                if name.ends_with(".kav") {
+                    found.extend(kav_problems(&text, name));
+                } else if name.ends_with(".toml") {
+                    found.extend(table_problems(&text, name));
+                }
+            }
+            out.extend(found.into_iter().map(|p| format!("{shown}: {p}")));
+        }
+    }
+    out
+}
+
+/// A category that is no category or dimension, or that the file name
+/// doesn't start with.
+fn category_problems(category: &str, name: &str, out: &mut Vec<String>) {
+    if category.is_empty() {
+        return;
+    }
+    if !super::CATEGORIES.contains(&category) && !super::DIMENSIONS.contains(&category) {
+        out.push(format!("unknown category `{category}`"));
+    }
+    if super::first_word(name) != category {
+        out.push(format!(
+            "the file name doesn't start with its category `{category}`"
+        ));
+    }
+}
+
+/// The problems of a hand-written case.
+fn kav_problems(text: &str, name: &str) -> Vec<String> {
+    let header = case::header(text);
+    let mut out: Vec<String> = REQUIRED
+        .iter()
+        .filter(|h| !header.contains_key(**h))
+        .map(|h| format!("no `{h}:` header"))
+        .collect();
+    let category = header.get("Category").map_or("", |c| c.trim());
+    category_problems(category, name, &mut out);
+    if category == "misuse" && !header.contains_key("Fix") {
+        out.push("a misuse case without `Fix:`".to_string());
+    }
+    if let Some(since) = header.get("Since")
+        && since.trim() != "1.0.0"
+    {
+        out.push(format!(
+            "`Since: {}`: cases written before 1.0 say 1.0.0",
+            since.trim()
+        ));
+    }
+    out
+}
+
+/// The problems of a table or a matrix.
+fn table_problems(text: &str, name: &str) -> Vec<String> {
+    let table = match case::parse(text) {
+        Ok(t) => t,
+        Err(e) => return vec![format!("not valid TOML: {e}")],
+    };
+    let mut out: Vec<String> = TABLE_REQUIRED
+        .iter()
+        .filter(|k| !table.contains_key(**k))
+        .map(|k| format!("no `{k}` key"))
+        .collect();
+    let category = table.get("category").map(case::text).unwrap_or_default();
+    category_problems(&category, name, &mut out);
+    let mut names: BTreeSet<String> = BTreeSet::new();
+    if name.ends_with(".cases.toml") {
+        let columns = case::texts(table.get("columns"));
+        names.extend(columns.iter().cloned());
+        if table.contains_key("rows_from") {
+            names.extend(VALUE_FIELDS.map(String::from));
+        }
+        let rows: Vec<Vec<String>> = (table.get("rows").and_then(Value::as_array))
+            .into_iter()
+            .flatten()
+            .map(|row| case::texts(Some(row)))
+            .collect();
+        if !columns.is_empty()
+            && let Some(row) = rows.iter().find(|r| r.len() != columns.len())
+        {
+            out.push(format!(
+                "a row has {} values for {} columns: {}",
+                row.len(),
+                columns.len(),
+                row.first().map_or("", String::as_str)
+            ));
+        }
+        let firsts: Vec<&String> = rows.iter().filter_map(|r| r.first()).collect();
+        let unique: BTreeSet<&String> = firsts.iter().copied().collect();
+        if unique.len() != firsts.len() {
+            out.push("the first column isn't unique".to_string());
+        }
+    } else if name.ends_with(".matrix.toml") {
+        let axes = table.get("axes").and_then(Value::as_table);
+        for (axis, values) in axes.into_iter().flatten() {
+            names.insert(axis.clone());
+            if values.as_table().is_some() {
+                names.extend(VALUE_FIELDS.iter().map(|f| format!("{axis}.{f}")));
+            }
+            let fields = values
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_table);
+            for field in fields.flat_map(|v| v.keys()) {
+                names.insert(format!("{axis}.{field}"));
+            }
+        }
+        // Run axes, such as `cores`, may be put in too.
+        let run = table.get("run").and_then(Value::as_table);
+        names.extend(run.into_iter().flat_map(|r| r.keys().cloned()));
+    }
+    let mut texts: Vec<String> = ["template", "about", "item"]
+        .iter()
+        .map(|k| table.get(*k).map(case::text).unwrap_or_default())
+        .collect();
+    if let Some(lines) = table.get("expect_output").and_then(Value::as_array) {
+        texts.extend(lines.iter().map(case::text));
+    }
+    for key in ["files", "fix", "env"] {
+        match table.get(key) {
+            Some(Value::Table(map)) => {
+                texts.extend(map.values().map(case::text));
+                texts.extend(map.keys().cloned());
+            }
+            Some(Value::String(s)) => texts.push(s.clone()),
+            _ => {}
+        }
+    }
+    let unknown: BTreeSet<String> = texts
+        .iter()
+        .flat_map(|t| case::placeholders(t))
+        .filter(|n| !names.contains(n))
+        .collect();
+    if !unknown.is_empty() && !names.is_empty() {
+        let list: Vec<String> = unknown.into_iter().collect();
+        out.push(format!(
+            "puts in what is no column or axis: {}",
+            list.join(", ")
+        ));
+    }
+    if !table.contains_key("template") {
+        out.push("no `template`".to_string());
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{kav_problems, table_problems};
+
+    const HEAD: &str = "// Item: int.abs\n// About: a\n// Spec: 14.2\n// Since: 1.0.0\n\
+                        // Source: ai\n// Schema: 1\n";
+
+    #[test]
+    fn a_kav_case_s_problems() {
+        for (category, name, extra, want) in [
+            ("basic", "basic-one.kav", "", vec![]),
+            (
+                "misuse",
+                "misuse-arg.kav",
+                "",
+                vec!["a misuse case without `Fix:`"],
+            ),
+            ("misuse", "misuse-arg.kav", "// Fix:\n//     x\n", vec![]),
+            (
+                "chain",
+                "basic-one.kav",
+                "",
+                vec!["the file name doesn't start with its category `chain`"],
+            ),
+            (
+                "tricks",
+                "tricks-one.kav",
+                "",
+                vec!["unknown category `tricks`"],
+            ),
+            ("limits", "limits-past.kav", "", vec![]),
+        ] {
+            let text = format!("{HEAD}// Category: {category}\n{extra}\nfn main() {{}}\n");
+            assert_eq!(kav_problems(&text, name), want, "{name}");
+        }
+        let bare = kav_problems("// Item: x\n// Category: basic\n", "basic-x.kav");
+        assert!(bare.contains(&"no `Since:` header".to_string()), "{bare:?}");
+        let later = kav_problems(&format!("{HEAD}// Category: basic\n"), "basic-x.kav");
+        assert!(later.is_empty(), "{later:?}");
+        let text = HEAD.replace("1.0.0", "1.2.0") + "// Category: basic\n";
+        assert_eq!(
+            kav_problems(&text, "basic-x.kav"),
+            vec!["`Since: 1.2.0`: cases written before 1.0 say 1.0.0"]
+        );
+    }
+
+    const KEYS: &str = "schema = 1\nitem = \"int\"\nabout = \"{type}\"\nspec = \"2.1\"\n\
+                        since = \"1.0.0\"\nsource = \"ai\"\n";
+
+    #[test]
+    fn a_table_s_problems() {
+        for (name, body, want) in [
+            (
+                "limits.cases.toml",
+                "category = \"limits\"\ntemplate = '''{type} {{x}}'''\ncolumns = [\"type\"]\n\
+                 rows = [[\"Int8\"], [\"Int16\"]]",
+                vec![],
+            ),
+            (
+                "limits.cases.toml",
+                "category = \"limits\"\ntemplate = '''{size}'''\ncolumns = [\"type\"]\n\
+                 rows = [[\"Int8\"], [\"Int8\", \"2\"]]",
+                vec![
+                    "a row has 2 values for 1 columns: Int8",
+                    "the first column isn't unique",
+                    "puts in what is no column or axis: size",
+                ],
+            ),
+            (
+                "limits.cases.toml",
+                "category = \"limits\"\ntemplate = '''{min}'''\nrows_from = \"values\"",
+                vec![],
+            ),
+            (
+                "shapes.matrix.toml",
+                "category = \"shapes\"\ntemplate = '''{bind} {elem.type} {fill.code} {cores}'''\n\
+                 [axes]\nbind = [\"let\"]\nelem = { from = \"values\" }\n\
+                 fill = [{ name = \"one\", code = \"[1]\" }]\n[run]\ncores = [1]",
+                vec!["puts in what is no column or axis: type"],
+            ),
+            (
+                "ops.cases.toml",
+                "category = \"limits\"\ncolumns = [\"type\"]\nrows = []",
+                vec![
+                    "the file name doesn't start with its category `limits`",
+                    "no `template`",
+                ],
+            ),
+        ] {
+            assert_eq!(
+                table_problems(&format!("{KEYS}{body}"), name),
+                want,
+                "{body}"
+            );
+        }
+        let bad = table_problems("a = ", "x.cases.toml");
+        assert!(bad[0].starts_with("not valid TOML: line "), "{bad:?}");
+    }
+}

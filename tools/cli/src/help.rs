@@ -53,6 +53,13 @@ usage:
   kavach check --format json <file.kav>   one compact JSON line per message
   kavach fix [files or folders]   apply the fixes that have one right answer and add no error (spec 12.7)
                             to these, or to every file of the project and its workspace members
+  kavach usage check        the usage cases of tests/usage, inside the Kavach repository
+                            (decision 0189): their format errors, one per line
+  kavach usage index [--check]   write their README tables; --check only names stale ones
+  kavach usage gaps [group/item]   the categories and kinds of case each item lacks
+  kavach usage find <item> | <Header>: <value>   the cases of an item, or with that header
+  kavach usage show <id>    one case; a table's row as the program made of it
+  kavach usage map          every case by spec section, as JSON for the docs site
 
 tools for AI assistants (spec 13), which save reading whole files:
   kavach outline <file.kav>                 declarations without function bodies
@@ -73,7 +80,7 @@ tools for AI assistants (spec 13), which save reading whole files:
 
 /// The commands `kavach` takes, as `main.rs` matches them.
 const COMMANDS: &str = "new add update audit approvals approve deny proto svd fmt \
-    run build test check outline context query fix mcp lsp version help";
+    run build test check outline context query fix usage mcp lsp version help";
 
 fn commands() -> impl Iterator<Item = &'static str> {
     COMMANDS.split_whitespace()

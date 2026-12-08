@@ -1,0 +1,278 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! `kavach usage show <id>`: one case. A hand-written case or a matrix is
+//! printed as it is; a table's row, `int/abs/edges#Int-zero`, is printed
+//! as the program the tool makes of it, with its headers as a `.kav`
+//! case has them; a table without a row lists its rows' IDs. A matrix's
+//! combinations are made by the runner, which isn't built yet.
+
+use super::case::{self, Row};
+use std::collections::BTreeMap;
+use std::path::Path;
+use std::process::ExitCode;
+use toml::{Table, Value};
+
+/// A table's keys that become one header line each, in format.md's order.
+const HEADERS: [(&str, &str); 12] = [
+    ("item", "Item"),
+    ("category", "Category"),
+    ("about", "About"),
+    ("spec", "Spec"),
+    ("since", "Since"),
+    ("source", "Source"),
+    ("schema", "Schema"),
+    ("uses", "Uses"),
+    ("changed", "Changed"),
+    ("deprecated", "Deprecated"),
+    ("needs", "Needs"),
+    ("only", "Only"),
+];
+
+pub(super) fn show(root: &Path, id: &str) -> ExitCode {
+    let id = id.replace('\\', "/");
+    let id = id.strip_prefix("tests/usage/").unwrap_or(&id);
+    let (base, row) = match id.split_once('#') {
+        Some((base, row)) => (base, Some(row)),
+        None => (id, None),
+    };
+    let base = case::EXTENSIONS
+        .iter()
+        .find_map(|ext| base.strip_suffix(ext))
+        .unwrap_or(base);
+    let Some(ext) = case::EXTENSIONS
+        .iter()
+        .find(|ext| root.join(format!("{base}{ext}")).is_file())
+    else {
+        return fail(&format!("no case `{base}` in tests/usage"));
+    };
+    let text = super::read(&root.join(format!("{base}{ext}")));
+    match (*ext, row) {
+        (".cases.toml", _) => table(root, base, &text, row),
+        (_, None) => {
+            print!("{text}");
+            ExitCode::SUCCESS
+        }
+        (".kav", Some(_)) => fail(&format!("`{base}` is a hand-written case: it has no rows")),
+        _ => fail(&format!(
+            "`{base}` is a matrix: its combinations are made by the runner, not built yet; `kavach usage show {base}` prints the matrix"
+        )),
+    }
+}
+
+fn fail(message: &str) -> ExitCode {
+    eprintln!("error: {message}");
+    ExitCode::from(2)
+}
+
+/// A table's row as a program, or the IDs of its rows.
+fn table(root: &Path, base: &str, text: &str, wanted: Option<&str>) -> ExitCode {
+    let table = match case::parse(text) {
+        Ok(t) => t,
+        Err(e) => return fail(&format!("{base}.cases.toml: {e}")),
+    };
+    let rows = case::rows(&table, &case::values(root));
+    let Some(wanted) = wanted else {
+        for row in &rows {
+            println!("{base}#{}", row.id);
+        }
+        return ExitCode::SUCCESS;
+    };
+    // An ID may be written as the row's first column, or as made safe.
+    let found = (rows.iter()).find(|r| r.id == wanted || case::id_part(&r.id) == wanted);
+    match found {
+        Some(row) => {
+            print!("{}", expand(&table, row));
+            ExitCode::SUCCESS
+        }
+        None => fail(&format!(
+            "no row `{wanted}` in {base}.cases.toml; `kavach usage show {base}` lists them"
+        )),
+    }
+}
+
+/// `text`'s lines as a header's block: each after `//`, indented by four.
+fn block(text: &str, out: &mut Vec<String>) {
+    for line in text.lines() {
+        out.push(match line {
+            "" => "//".to_string(),
+            line => format!("//     {line}"),
+        });
+    }
+}
+
+/// One row of a table, as a `.kav` case: headers, then the program.
+fn expand(table: &Table, row: &Row) -> String {
+    let vars = &row.vars;
+    let get = |key: &str| table.get(key).map(|v| case::fill(&case::text(v), vars));
+    let all = |key: &str| -> Vec<String> {
+        let found = case::texts(table.get(key));
+        found.iter().map(|t| case::fill(t, vars)).collect()
+    };
+    let mut out = Vec::new();
+    for (key, name) in HEADERS {
+        if let Some(value) = get(key) {
+            out.push(format!("// {name}: {value}"));
+        }
+    }
+    match table.get("known_bug") {
+        Some(Value::Table(bugs)) => {
+            if let Some(bug) = bugs.get(&row.id) {
+                out.push(format!("// Known-bug: {}", case::text(bug)));
+            }
+        }
+        Some(bug) => out.push(format!("// Known-bug: {}", case::text(bug))),
+        None => {}
+    }
+    if let Some(stages) = get("stages") {
+        out.push(format!("// Stages: {stages}"));
+    }
+    if let Some(Value::Table(env)) = table.get("env") {
+        let pairs: Vec<String> = (env.iter())
+            .map(|(k, v)| {
+                format!(
+                    "{}={}",
+                    case::fill(k, vars),
+                    case::fill(&case::text(v), vars)
+                )
+            })
+            .collect();
+        out.push(format!("// Env: {}", pairs.join(" ")));
+    }
+    for command in all("command") {
+        out.push(format!("// Command: {command}"));
+    }
+    if let Some(stdin) = get("stdin") {
+        out.push("// Stdin:".to_string());
+        block(&stdin, &mut out);
+    }
+    if let Some(Value::Table(files)) = table.get("files") {
+        for (path, body) in files {
+            out.push(format!("// File: {}", case::fill(path, vars)));
+            block(&case::fill(&case::text(body), vars), &mut out);
+        }
+    }
+    match table.get("fix") {
+        Some(Value::Table(fixes)) => {
+            for (path, body) in fixes {
+                out.push(format!("// Fix: {}", case::fill(path, vars)));
+                block(&case::fill(&case::text(body), vars), &mut out);
+            }
+        }
+        Some(fix) => {
+            out.push("// Fix:".to_string());
+            block(&case::fill(&case::text(fix), vars), &mut out);
+        }
+        None => {}
+    }
+    let args = all("args");
+    if !args.is_empty() {
+        out.push(format!("// args: {}", args.join(" ")));
+    }
+    expect_lines(table, vars, &mut out);
+    let program = get("template").unwrap_or_default();
+    format!("{}\n\n{program}", out.join("\n"))
+}
+
+/// The `expect_` keys as the `// expect` lines of a `.kav` case.
+fn expect_lines(table: &Table, vars: &BTreeMap<String, String>, out: &mut Vec<String>) {
+    let lines = |key: &str| -> Vec<String> {
+        let found = case::texts(table.get(key));
+        let filled = found.iter().map(|t| case::fill(t, vars));
+        filled
+            .flat_map(|t| t.split('\n').map(str::to_string).collect::<Vec<_>>())
+            .collect()
+    };
+    let yes = |key: &str| table.get(key).and_then(Value::as_bool) == Some(true);
+    for line in lines("expect_output") {
+        out.push(format!("// expect output: {line}"));
+    }
+    if let Some(code) = table.get("expect_exit") {
+        out.push(format!("// expect exit: {}", case::text(code)));
+    }
+    if let Some(panic) = table.get("expect_panic") {
+        match case::fill(&case::text(panic), vars) {
+            text if text.is_empty() => out.push("// expect panic".to_string()),
+            text => out.push(format!("// expect panic: {text}")),
+        }
+    }
+    if yes("expect_compile_error") {
+        out.push("// expect compile error".to_string());
+    }
+    if yes("expect_warning") {
+        out.push("// expect warning".to_string());
+    }
+    for line in lines("expect_stderr") {
+        out.push(format!("// expect stderr: {line}"));
+    }
+    if let Some(test) = table.get("expect_test").and_then(Value::as_str) {
+        out.push(format!("// expect test {test}"));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::expand;
+    use crate::usage::case;
+
+    const TABLE: &str = r##"schema = 1
+item = "int.abs"
+category = "edges"
+about = "abs of {value} is {shown}."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+known_bug = { "Int-zero" = "#12" }
+env = { KAVACH_CORES = "{cores}" }
+files = { "kavach.toml" = '''
+[package]
+
+name = "{case}"
+''' }
+template = '''
+fn main() {
+    print(`{{ {value}.abs() }}`)
+}
+'''
+expect_output = ["{shown}", "done\nend"]
+expect_panic = ""
+columns = ["case", "value", "shown", "cores"]
+rows = [
+  ["Int-zero", "0", "0", "2"],
+  ["Int-minus", "-5", "5", "1"],
+]
+"##;
+
+    #[test]
+    fn a_row_becomes_a_case_with_its_headers() {
+        let table = case::parse(TABLE).unwrap();
+        let rows = case::rows(&table, &[]);
+        let want = "// Item: int.abs
+// Category: edges
+// About: abs of 0 is 0.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: #12
+// Env: KAVACH_CORES=2
+// File: kavach.toml
+//     [package]
+//
+//     name = \"Int-zero\"
+// expect output: 0
+// expect output: done
+// expect output: end
+// expect panic
+
+fn main() {
+    print(`{ 0.abs() }`)
+}
+";
+        assert_eq!(expand(&table, &rows[0]), want);
+        let second = expand(&table, &rows[1]);
+        assert!(!second.contains("Known-bug"), "{second}");
+        assert!(second.contains("// About: abs of -5 is 5.\n"), "{second}");
+    }
+}

@@ -27,6 +27,8 @@ kavach-runtime-native = { path = "../../runtime/native" }
 kavach-runtime-net = { path = "../../runtime/net" }
 kavach-runtime-tracy = { path = "../../runtime/tracy" }
 kavach-runtime-unpack = { path = "../../runtime/unpack" }
+# `kavach usage` reads the usage tables; the same version kavach-driver uses.
+toml = "0.8"
 
 [lints]
 workspace = true

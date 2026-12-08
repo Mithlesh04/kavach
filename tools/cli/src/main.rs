@@ -23,6 +23,7 @@ mod project;
 mod proto;
 mod record;
 mod test_source;
+mod usage;
 mod watch;
 mod watched;
 
@@ -194,6 +195,8 @@ fn cli() -> ExitCode {
         ["context", name, path, "--budget", budget] => context::context(name, Some(path), budget),
         ["query", "tokens", rest @ ..] => query_tokens(rest),
         ["fix", rest @ ..] => fix::fix(rest),
+        // The usage cases in tests/usage (decision 0189).
+        ["usage", rest @ ..] => usage::usage(rest),
         ["query", kind, name] => context::query(kind, name, None),
         ["query", kind, name, path] => context::query(kind, name, Some(path)),
         ["mcp"] => match kavach_ai::serve(std::io::stdin().lock(), std::io::stdout()) {
