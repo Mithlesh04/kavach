@@ -1,0 +1,13 @@
+// Rule: `app.languages()` gives BCP 47 tags, most preferred first, and `app.region()` a two-letter or three-digit region, or `""`.
+// Spec: 14.30
+// expect output: true true
+
+use std.app
+
+fn main() {
+    const tags = app.languages()
+    const region = app.region()
+    const tags_ok = tags.all(t => t != "" and not t.contains("_") and not t.contains("."))
+    const region_ok = region == "" or region.len() == 2 or region.len() == 3
+    print(`{tags_ok} {region_ok}`)
+}

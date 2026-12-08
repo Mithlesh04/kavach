@@ -355,6 +355,13 @@ pub fn zone(name: String) -> Zone ! ZoneError
     Zone(name: name)
 }
 
+/// The machine's own time zone: the one `TZ` names, else the system's
+/// setting; `UTC` where neither names a zone the database has, and on a
+/// test's fake or frozen clock (spec 14.4).
+pub fn local_zone() -> Zone {
+    Zone(name: time.machine_text_id(6))
+}
+
 /// Whether `year` has a February 29.
 pub fn is_leap_year(year: Int) -> Bool
     example is_leap_year(2024)

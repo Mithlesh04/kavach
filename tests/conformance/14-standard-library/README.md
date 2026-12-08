@@ -257,6 +257,8 @@ The tests are listed in five files, by area:
 | 14.4 | [periods-with-a-duration-do-not-add-to-dates.kav](periods-with-a-duration-do-not-add-to-dates.kav) | Adding a period with a duration to a `Date` breaks the `require` of `+`. | panic |
 | 14.4 | [periods-in-a-zone-follow-its-calendar.kav](periods-in-a-zone-follow-its-calendar.kav) | `z.add(ms, p)` moves the months and days on the zone's calendar and the duration as time that passes. | runs |
 | 14.4 | [periods-are-iso-text-in-json.kav](periods-are-iso-text-in-json.kav) | A `Period` is its ISO 8601 text in JSON; other text is a problem; its schema has format `duration`. | runs |
+| 14.4 | [time-local-zone-is-a-known-zone.kav](time-local-zone-is-a-known-zone.kav) | `time.local_zone()` needs no capability and gives a zone the database has: the machine's, or `UTC`. | runs |
+| 14.4, 11.5, 11.8 | [time-local-zone-is-utc-on-a-test-clock.kav](time-local-zone-is-utc-on-a-test-clock.kav) | On a test's frozen or fake clock, `time.local_zone()` is `UTC`, whatever the machine is set to. | tests pass |
 | 14.5 | [math-functions.kav](math-functions.kav) | std.math has sqrt, pow, floor, ceil, round, pi and e. | runs |
 | 14.5 | [math-angles-exp-and-ln.kav](math-angles-exp-and-ln.kav) | `std.math` has `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `exp` and `ln`, for `Float` and `Float32`. | runs |
 | 14.5 | [math-roots-logs-and-gamma.kav](math-roots-logs-and-gamma.kav) | `std.math` has `log10`, `cbrt`, `hypot`, `remainder`, `erfc` and `lgamma`; `remainder` rounds to even at a tie. | runs |

@@ -127,6 +127,7 @@ A **`Zone`** is a named time zone of the IANA database (`Asia/Kolkata`, `Europe/
 | `z.offset_seconds(ms)` | How far `z` is ahead of UTC at the moment `ms`, in seconds (negative west of Greenwich) |
 | `z.iso(ms)` | The moment `ms` as the clocks in `z` show it, with the offset: `2026-11-04T14:35:30+05:30`, and `Z` for an offset of zero (see "Times as text") |
 | `time.zone_offset(name, ms)` | The same for a named zone of the database, `none` for any other name: what the others are built on |
+| `time.local_zone()` | The `Zone` the machine is set to (see "The machine's zone") |
 
 ```kavach
 use std.time
@@ -162,7 +163,29 @@ const utc = try time.zone("UTC")             // works on every machine
 print(utc.iso(0))                            // 1970-01-01T00:00:00Z
 ```
 
-Kavach never reads the machine's own time zone: a program names the zone it means, so it runs the same on every machine.
+### The machine's zone
+
+A program names the zone it means, so it runs the same on every machine. A program that shows times to a person, as their clocks show them, asks for the machine's zone with `time.local_zone()` ([decision 0196](../../decisions/0196-reading-the-machines-zone.md)). Like `time.zone`, it needs no capability.
+
+```kavach
+use std.time
+
+const here = time.local_zone()
+print(here.name)                                  // Asia/Kolkata
+print(here.format(time.now_ms(), "D MMM HH:mm"))  // 4 Nov 14:35
+```
+
+It is found each time it is called, so a program sees a change the person makes while it runs:
+
+| System | Where the zone comes from |
+|---|---|
+| Every system | `TZ`, when it names a zone: `Asia/Kolkata`, `:Asia/Kolkata`, or a file in a `zoneinfo` folder (`/usr/share/zoneinfo/Asia/Kolkata`) |
+| Linux, macOS | Then the zone `/etc/localtime` links to, then the name in `/etc/timezone` |
+| Windows | Then the system's time zone setting, by its IANA name, which the Unicode CLDR's table gives for Windows' own name |
+
+A name the zone database doesn't have is passed over, as is a `TZ` written as a POSIX rule (`IST-5:30`). With none left, the zone is `UTC`, so `local_zone` never fails.
+
+Under `kavach test`, on a fake clock (11.5) or one frozen with `time.freeze`, the zone is `UTC`, so a test gives the same answer on every machine.
 
 
 ## Times as text
@@ -348,3 +371,9 @@ The units come in the order above, each at most once, and there is at least one.
 In JSON, a `Period` is this text too: decoding reads it as `time.parse_period` does, and other text is a problem expecting ``a period such as `P1Y2M3DT4H5.5S` `` (spec [2.12](../02-types/12-json.md)). Its schema is `{"type": "string", "format": "duration"}`.
 
 Chosen 2026-12-08, for a maintainer's review: a `Date` plus a period with a duration is a broken `require`, rather than a date that drops the hours or a `DateTime`; text with commas, a fraction of hours or minutes, or several `T`s is refused.
+
+## Open questions
+
+- `time.local_zone()` needs no capability, as `time.zone` doesn't, though the zone says roughly where a person is: a maintainer accepted this with [decision 0196](../../decisions/0196-reading-the-machines-zone.md) (2026-12-08), which amends [decision 0064](../../decisions/0064-time-zones-through-jiff.md)'s "Kavach never reads the machine's own zone".
+- For a maintainer's review (`time.local_zone()`, 2026-12-08): it is `UTC` on a fake or frozen clock rather than under a `System` fake; a `TZ` set to a name the database lacks is passed over, not an error; and on Windows a `TZ` that `jiff` can't read gives `UTC` rather than the system's zone.
+- `time.local_zone()` in a recorded run (10.18) is read again when the run is replayed, not taken from the recording, so a replay on a machine in another zone can differ.

@@ -39,6 +39,9 @@ fn duration_ms(v: Option<&Value<'_>>) -> u64 {
 
 impl<'a> Interp<'a> {
     pub(crate) fn time_call(&mut self, name: &str, args: Vec<Value<'a>>, span: Span) -> Eval<'a> {
+        if name == "machine_text_id" {
+            return Ok(self.local_zone(args.first()));
+        }
         // A fake clock counts milliseconds (11.5): nanoseconds go through it.
         if matches!(name, "monotonic_ns" | "sleep_ns")
             && (self.frozen.is_some() || self.faking("Clock"))
@@ -141,6 +144,33 @@ impl<'a> Interp<'a> {
             _ => return Err(self.panic(format!("std.time has no function `{name}`"), span)),
         })
     }
+}
+
+impl<'a> Interp<'a> {
+    /// `time.local_zone()`'s name, fact `which` of the machine (spec
+    /// 14.4): `UTC` on a fake or frozen clock (11.5), and in a build
+    /// without the system's parts (the browser playground).
+    fn local_zone(&self, which: Option<&Value<'a>>) -> Value<'a> {
+        let which = match which {
+            Some(Value::Int(n, _)) => (*n).clamp(i64::MIN as i128, i64::MAX as i128) as i64,
+            _ => -1,
+        };
+        let fake = self.frozen.is_some() || self.faking("Clock");
+        let zone = if fake { None } else { machine_text(which) };
+        self.str_value(zone.as_deref().unwrap_or("UTC"))
+    }
+}
+
+/// Fact `which` of the machine as text, or `None` in a build without
+/// the system's parts.
+#[cfg(feature = "system")]
+fn machine_text(which: i64) -> Option<String> {
+    Some(kavach_runtime_process::machine::text(which))
+}
+
+#[cfg(not(feature = "system"))]
+fn machine_text(_: i64) -> Option<String> {
+    None
 }
 
 impl<'a> Interp<'a> {

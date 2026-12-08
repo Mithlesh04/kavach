@@ -1,0 +1,10 @@
+// Rule: Under `kavach test`, with `System` faked, the person's languages are `["en-US"]` and their region is `US`.
+// Spec: 14.30, 11.5, 11.8
+// expect test pass
+
+use std.app
+
+test "a fake System reads English and the United States" uses System with System = fake {
+    assert app.languages() == ["en-US"]
+    assert app.region() == "US"
+}

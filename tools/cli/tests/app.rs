@@ -6,7 +6,9 @@
 //! and are made, and a panic writes a crash report naming the functions
 //! that were running. The program runs with
 //! every folder variable pointing into a folder of its own in the
-//! system's temporary folder, so nothing is made in the real ones.
+//! system's temporary folder, so nothing is made in the real ones. The
+//! machine's zone and the person's languages and region follow the
+//! variables the test gives the program (spec 14.4, 14.30).
 
 use std::path::Path;
 use std::process::Command;
@@ -134,4 +136,85 @@ fn folders_are_made_and_a_panic_writes_a_report() {
             reports[0]
         );
     }
+}
+
+/// Prints the machine's zone, the person's languages and their region.
+const LOCALE: &str = "use std.app
+use std.time
+
+fn main() {
+    print(time.local_zone().name)
+    print(app.languages().join(\",\"))
+    print(app.region())
+}
+";
+
+/// `time.local_zone()` follows `TZ`, and `app.languages()` and `region()`
+/// the locale variables (spec 14.4, 14.30), set here for the program
+/// alone, in every mode: the machine's own settings are never changed.
+/// Windows reads its languages and region from the system, not the
+/// variables: there the test checks the zone and prints the rest.
+#[test]
+fn the_zone_languages_and_region_follow_the_variables() {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-locale-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("main.kav"), LOCALE).unwrap();
+    let kavach = env!("CARGO_BIN_EXE_kavach");
+    let built = Command::new(kavach)
+        .args(["build", "main.kav"])
+        .current_dir(&dir)
+        .output()
+        .unwrap();
+    let why = String::from_utf8_lossy(&built.stderr).to_string();
+    assert!(built.status.success(), "{why}");
+    let exe = dir.join(if cfg!(windows) { "main.exe" } else { "main" });
+    let berlin: &[(&str, &str)] = &[
+        ("TZ", ":Europe/Berlin"),
+        ("LANGUAGE", "de_DE:en"),
+        ("LANG", "de_DE.UTF-8"),
+        ("LC_TIME", "fr_CH.UTF-8"),
+    ];
+    let cases: [(&[(&str, &str)], [&str; 3]); 3] = [
+        (
+            &[("TZ", "Asia/Kolkata"), ("LANG", "en_IN.UTF-8")],
+            ["Asia/Kolkata", "en-IN", "IN"],
+        ),
+        (berlin, ["Europe/Berlin", "de-DE,en", "CH"]),
+        (&[("TZ", "UTC"), ("LC_ALL", "C.UTF-8")], ["UTC", "", ""]),
+    ];
+    for (vars, want) in cases {
+        for how in ["run", "run --native", "build"] {
+            let mut cmd = match how {
+                "build" => Command::new(&exe),
+                _ => {
+                    let mut c = Command::new(kavach);
+                    c.args(how.split(' ')).arg("main.kav");
+                    c
+                }
+            };
+            for v in ["TZ", "LANGUAGE", "LC_ALL", "LC_MESSAGES", "LC_TIME", "LANG"] {
+                cmd.env_remove(v);
+            }
+            let out = cmd
+                .envs(vars.iter().copied())
+                .current_dir(&dir)
+                .output()
+                .unwrap();
+            let text = String::from_utf8_lossy(&out.stdout).to_string();
+            let err = String::from_utf8_lossy(&out.stderr).to_string();
+            let lines: Vec<&str> = text.lines().collect();
+            if cfg!(windows) {
+                assert_eq!(lines.first(), Some(&want[0]), "{how} {vars:?}: {err}");
+                eprintln!(
+                    "{how}: Windows gives {:?} and {:?}",
+                    lines.get(1),
+                    lines.get(2)
+                );
+            } else {
+                assert_eq!(lines, want, "{how} {vars:?}: {err}");
+            }
+        }
+    }
+    let _ = std::fs::remove_dir_all(&dir);
 }

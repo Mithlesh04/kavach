@@ -1,6 +1,6 @@
 # 14.30 std.app
 
-What a desktop program or game needs from the system it runs on ([decision 0118](../../decisions/0118-app-folders-crash-reports-and-dialogs.md)): its own folders for saves, settings and caches, a report when it crashes, and the system's dialogs.
+What a desktop program or game needs from the system it runs on ([decision 0118](../../decisions/0118-app-folders-crash-reports-and-dialogs.md)): its own folders for saves, settings and caches, a report when it crashes, the system's dialogs, and the person's languages and region.
 
 ```kavach
 use std.app
@@ -69,7 +69,35 @@ const photo = app.open_file("Choose a photo", filters: [images])
 - On the fake file system (11.5; `with Fs = fake` in a `test` block, 11.8), a folder is the path `/fake/data/name` (or `config`, `cache`) and none is made, and `crash_reports` writes nothing.
 - Under `kavach test`, with `Window` faked (11.5), a dialog shows nothing and the person cancels: `none`, or `false` for `confirm`.
 
+**Languages and region.** What the person chose for their desktop, so a program can show its text in their language. They need `System`: together with the machine's other details they help tell people apart (8.1).
+
+| Function | Gives |
+|---|---|
+| `app.languages() -> [String]` | The languages the person reads, most preferred first, as BCP 47 tags: `["hi-IN", "en-GB", "en"]`; `[]` where the system doesn't say |
+| `app.region() -> String` | The region whose formats the person chose for dates, numbers and the first day of the week: a two-letter country code (`IN`, `DE`) or a three-digit area of UN M.49 (`419`, Latin America); `""` where the system doesn't say |
+
+```kavach
+use std.app
+
+fn greeting() -> String uses System {
+    const first = app.languages().get(0) ?? "en"
+    if first.starts_with("hi") { "Namaste" } else { "Hello" }
+}
+```
+
+| System | Languages | Region |
+|---|---|---|
+| Windows | The display languages, in the person's order | That of the "Regional format" |
+| Linux, macOS | `LANGUAGE`, a list split by `:`, then the first of `LC_ALL`, `LC_MESSAGES` and `LANG` that is set | That of the first of `LC_ALL`, `LC_TIME` and `LANG` that is set, else of the first language that has one |
+
+- A POSIX locale is read as a tag: `en_IN.UTF-8` is `en-IN`, and its character set and `@` variant are left out. `C` and `POSIX` name no language. As in GNU gettext, `LANGUAGE` counts only when the locale is a language's.
+- A tag appears once, at its first place.
+- Writing dates, numbers and money as a region does is left to packages: these give only what the person chose.
+- Under `kavach test`, with `System` faked (11.5, 11.8), the languages are `["en-US"]` and the region is `US`.
+
 ## Open questions
 
 - The line of each call in the list, which needs line tables (debug info) in built programs.
 - The program's name in a crash report is its main file's name, as the usage of `cli.parse` gives it (a maintainer chose this, 2026-11-29), so a project's report says `main`. Still open: whether a project's report names its package (10.4) instead, which would say more.
+- For a maintainer's review (`app.languages()` and `app.region()`, 2026-12-08): they need `System`; the region on Linux comes from `LC_TIME` before `LANG`, as a desktop's "Formats" setting sets it, and from the languages last; nothing is given where the system doesn't say (`[]`, `""`) rather than a guess such as `en-US`; and the `@` variant of a POSIX locale (`sr_RS@latin`) is dropped, not turned into a script subtag (`sr-Latn-RS`).
+- macOS keeps the person's languages and region in its own settings, which a program started from the Finder sees only there, not in `LANG`. Reading them (`CFLocale`) is not built yet, so such a program gets `[]` and `""`.

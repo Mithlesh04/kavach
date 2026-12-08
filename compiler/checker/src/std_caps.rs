@@ -18,10 +18,12 @@ impl Checker<'_> {
         // may not read it, as its answer would change from run to run.
         let reads_clock =
             module == "time" && matches!(name, "now_ms" | "monotonic_ms" | "monotonic_ns");
-        // Nor does reading a zone's rules, or freezing a test's clock (spec
-        // 14.4), which only a `test` block may do: its context has a name
-        // no function can have, as `fn test()` is no test block (1.6).
-        let reads_zone = module == "time" && matches!(name, "zone_offset" | "freeze");
+        // Nor does reading a zone's rules or the machine's zone, or
+        // freezing a test's clock (spec 14.4), which only a `test` block
+        // may do: its context has a name no function can have, as
+        // `fn test()` is no test block (1.6).
+        let reads_zone =
+            module == "time" && matches!(name, "zone_offset" | "machine_text_id" | "freeze");
         let in_test = self.ctx.as_ref().is_some_and(|c| c.name == "a test block");
         if module == "time" && name == "freeze" && !in_test {
             self.error(
@@ -75,6 +77,8 @@ impl Checker<'_> {
                 ("fs", _) => "Fs.write",
                 // Folders and crash reports make folders; a dialog is a window (14.30).
                 ("app", "dialog_id") => "Window",
+                // The person's languages and region (14.30).
+                ("app", "machine_text_id") => "System",
                 ("app", _) => "Fs.write",
                 // Recording what the microphone hears (spec 14.27).
                 ("audio", "listen_id" | "take_id" | "stop_listening_id" | "record_id") => {

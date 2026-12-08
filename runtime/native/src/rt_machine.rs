@@ -45,7 +45,20 @@ fn next_change(id: i64, line: i32) -> Option<Change> {
 
 crate::rt_data::entry!(kv_rt_machine, |op, a, b, c, code, line| {
     match op {
-        RtOp::MachineText => new_str(machine::text(a), type_of(code)),
+        // The zone on a fake clock, and the languages and region under a
+        // fake `System`, are the fakes' (spec 14.4, 14.30, 11.5).
+        RtOp::MachineText => {
+            let fake = match a {
+                6 => crate::rt_std::faking("Clock"),
+                7 | 8 => crate::rt_std::faking("System"),
+                _ => false,
+            };
+            let text = match fake {
+                true => kavach_runtime_process::locale::faked(a).to_string(),
+                false => machine::text(a),
+            };
+            new_str(text, type_of(code))
+        }
         RtOp::MachineNumber => machine::number(a),
         RtOp::MachineAct => {
             let text = crate::heap::str_of(b);

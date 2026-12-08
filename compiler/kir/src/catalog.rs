@@ -251,9 +251,9 @@ mod tests {
     }
 
     /// The hooks `std.fs`, `std.cli`, `std.net`, `std.devices`,
-    /// `std.window`, `std.audio`, `std.image`, `std.gpu` and `std.ai` are
-    /// built on (spec 14.3, 14.6, 14.10, 14.18, 14.22, 14.27, 14.29,
-    /// 14.24, 8.4) are the catalog's, each with its op, and marked for the
+    /// `std.window`, `std.audio`, `std.image`, `std.gpu`, `std.ai`,
+    /// `std.time` and `std.app` are built on (spec 14.3, 14.6, 14.10,
+    /// 14.18, 14.22, 14.27, 14.29, 14.24, 8.4, 14.4, 14.30) are the catalog's, each with its op, and marked for the
     /// standard library only (`std`); the functions a program calls are
     /// not.
     #[test]
@@ -342,6 +342,8 @@ mod tests {
             ("gpu", "update_id", RtOp::DrawUpdate),
             ("gpu", "devices_id", RtOp::MachineGpus),
             ("ai", "spent_text", RtOp::AiSpent),
+            ("time", "machine_text_id", RtOp::MachineText),
+            ("app", "machine_text_id", RtOp::MachineText),
         ];
         for (module, name, o) in hooks {
             let b = builtin(module, name).expect("in the catalog");
@@ -370,7 +372,7 @@ mod tests {
                 .all(|b| b.recv.starts_with(char::is_lowercase))
         );
         let families = [
-            "fs", "cli", "net", "devices", "window", "audio", "image", "gpu", "ai",
+            "fs", "cli", "net", "devices", "window", "audio", "image", "gpu", "ai", "time", "app",
         ];
         assert_eq!(
             marked.filter(|b| families.contains(&b.recv)).count(),

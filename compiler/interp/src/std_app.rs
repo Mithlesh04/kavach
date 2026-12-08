@@ -12,7 +12,7 @@ use crate::value::{Eval, Flow, Value};
 use kavach_runtime_core::app::{self, Kind};
 
 impl<'a> Interp<'a> {
-    /// `app.dir_id`, `crash_id` and `dialog_id`.
+    /// `app.dir_id`, `crash_id`, `dialog_id` and `machine_text_id`.
     pub(crate) fn app_call(&mut self, name: &str, args: &[Value<'a>]) -> Eval<'a> {
         let int = |i: usize| match args.get(i) {
             Some(Value::Int(n, _)) => *n as i64,
@@ -26,6 +26,16 @@ impl<'a> Interp<'a> {
             let reason = me.str_value(&why);
             Flow::Fail(me.builtin_variant("AppError", "Unavailable", vec![("reason", reason)]))
         };
+        // The person's languages and region (spec 14.30), facts of the
+        // machine; a fake `System` (11.5, 11.8) gives `["en-US"]` and `US`.
+        #[cfg(feature = "system")]
+        if name == "machine_text_id" {
+            let text = match self.faking("System") {
+                true => kavach_runtime_process::locale::faked(int(0)).to_string(),
+                false => kavach_runtime_process::machine::text(int(0)),
+            };
+            return Ok(self.str_value(&text));
+        }
         // Under `kavach test` with `Window` faked, a dialog shows nothing:
         // the person cancels (spec 14.30, 11.5).
         if name == "dialog_id" && self.faking("Window") {

@@ -3,8 +3,10 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 // std.app (spec 14.30, decision 0118): a program's own folders, crash
-// reports, and the system's dialogs. The folders and reports are the
-// runtime's (`runtime/core/src/app.rs`), the dialogs `runtime/dialog`'s.
+// reports, the system's dialogs, and the person's languages and region.
+// The folders and reports are the runtime's (`runtime/core/src/app.rs`),
+// the dialogs `runtime/dialog`'s, the languages and region
+// `runtime/process/src/locale.rs`'s.
 
 use std.app
 
@@ -75,6 +77,26 @@ fn asked(name: String, filters: [Filter]) -> String
     example asked("", [Filter(name: "Images", extensions: ["png", "jpg"])]) == `\nImages\tpng\tjpg`
 {
     name + filters.map(f => `\n{f.name}\t` + f.extensions.join(`\t`)).join("")
+}
+
+/// The languages the person reads, most preferred first, as BCP 47 tags
+/// (`"en-US"`); `[]` where the system doesn't say.
+pub fn languages() -> [String] uses System {
+    tags(app.machine_text_id(7))
+}
+
+/// The region whose formats the person chose, for dates and numbers:
+/// `"IN"`, `"DE"`, `"419"`; `""` where the system doesn't say.
+pub fn region() -> String uses System {
+    app.machine_text_id(8)
+}
+
+/// The tags the runtime gives, one a line.
+fn tags(lines: String) -> [String]
+    example tags("") == []
+    example tags(`en-US\nhi-IN`) == ["en-US", "hi-IN"]
+{
+    if lines.is_empty() { [] } else { lines.split(`\n`) }
 }
 
 /// A path the dialog gave, or `none` for nothing chosen.

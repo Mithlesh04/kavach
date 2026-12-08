@@ -98,7 +98,7 @@ test "erf is odd" {
 
 - Native code has five of the fakes of 11.5 so far, each giving the same values as the interpreter's, from one shared implementation:
   - `Env`, for a `test` block given `with Env = fake` (11.8). It never reads a real variable.
-  - `Clock`, for a `test` block given `with Clock = fake`, and for every `example`, whose clock is frozen at the same start (7.6). It starts at 2026-01-01 00:00 UTC, and `sleep`, `sleep_ns` and the rounds of `every` move it on at once.
+  - `Clock`, for a `test` block given `with Clock = fake`, and for every `example`, whose clock is frozen at the same start (7.6). It starts at 2026-01-01 00:00 UTC, and `sleep`, `sleep_ns` and the rounds of `every` move it on at once. `time.local_zone()` is `UTC` (14.4).
   - `Fs`, for a `test` block given `with Fs = fake` (11.8): the interpreter's file system in memory, empty at the start and never full. Every file call goes to it: reading and writing whole files, `lines`, `chunks`, `map` (a copy of the part), `open`, `create_writer`, listing, folders, `info`, renaming, copying and removing. `watch` gives no changes, as the fake files change only by the test's own calls, and `app.dir` gives a path under `/fake/` and makes no folder (14.30). It never touches a real file.
   - `Net`, for a `test` block given `with Net = fake` (11.8): the interpreter's fake network. A `connect` or `connect_tls` fails with the same `NetError`, or reaches the same fake server, which answers what the test wrote once, with HTTP to an HTTP request; `listen`, `bind` and `connect_quic` fail. Nothing goes on the network.
   - `Random`, always, as in the interpreter: each test draws from the seed made from the run's seed and its name, and each task it spawns from a generator of its own (11.5), so a test gives the same numbers in both engines.
@@ -188,13 +188,14 @@ All side effects go through capabilities (chapter 8). Because of that, `kavach t
 | Your own (`Payments`, `Email`, …) | Each call returns a generated success value **or** one of its declared errors, including `Denied` |
 | `Fs` | In-memory file system |
 | `Net` | Generated responses, timeouts and connection errors; no real network |
-| `Clock` | A controlled clock that can jump forward |
+| `Clock` | A controlled clock that can jump forward; the machine's zone is `UTC` (14.4) |
 | `Env` | Each variable generated, or not set |
 | `Random` | Seeded, so every run can be repeated |
 | `Console` | Captured output |
 | `Ai` | `ask<T>` returns generated values of `T` (11.6); no model is called |
 | `Window` | Windows in memory, with generated events that end in `Closed`, and generated desktop preferences; no window is shown |
 | `Input` | No real keyboard, mouse or gamepad: their events come from the fake window, and pads are generated |
+| `System` | The machine's changes are only those the test scripts (14.25); the person's languages are `["en-US"]` and their region `US` (14.30) |
 
 The built-in fakes in detail:
 

@@ -27,7 +27,7 @@ Code that both the interpreter and native code use, so the two give exactly the 
 | `src/tasks.rs` | The scheduler tasks take turns by (spec 9.7), for the interpreter and native code alike: passing the turn in `src/tasks/turns.rs`, choosing a worker's next task in `src/tasks/pick.rs` (one turn per worker, decision 0049), tasks waiting for sockets in `src/tasks/io.rs` (decision 0046), tests in `src/tasks/tests.rs` |
 | `src/reads.rs` | The files a program read while it ran, less those it wrote or watches itself, for `kavach run --watch` and `--hot` (spec 10.5): noted by the interpreter and native code, kept in memory or appended to the file `KAVACH_WATCH_READS` names |
 | `src/processes.rs` | `spawn process` (spec 9.8, decision 0075): starting the program again to run one call, reading what the child prints, and in the child, which call and its arguments |
-| `src/zones.rs` | Time zones (spec 14.4, decision 0064): a zone's offset from UTC at a moment, through `jiff` |
+| `src/zones.rs` | Time zones (spec 14.4, decision 0064): a zone's offset from UTC at a moment, through `jiff`, and on Windows the zone the system is set to, by its IANA name |
 | `src/clipboard.rs` | The system clipboard (spec 14.17, decision 0066): text, through `arboard` |
 | `src/serial.rs` | Serial ports (spec 14.18, decision 0068): the open ports by number, through `serial2` |
 | `src/text_methods.rs` | Text methods the interpreter and native code share: `capitalize`, `title`, `words`, padding, `truncate`, `is_blank`, `last_index_of`, `count`, removing a prefix or suffix, `repeat` (spec 14.2) |

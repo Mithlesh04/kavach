@@ -1,0 +1,16 @@
+// Rule: `time.local_zone()` needs no capability and gives a zone the database has: the machine's, or `UTC`.
+// Spec: 14.4
+// expect output: true true
+
+use std.time
+
+/// Free to call: no `uses`.
+fn here() -> time.Zone {
+    time.local_zone()
+}
+
+fn main() {
+    const zone = here()
+    const again = time.zone(zone.name) catch _ => time.Zone(name: "UTC")
+    print(`{zone.name != ""} {again == zone}`)
+}

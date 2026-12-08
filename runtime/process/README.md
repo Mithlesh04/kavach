@@ -1,6 +1,6 @@
 # runtime/process/
 
-Other programs, run for `std.process` (spec 14.23) with no shell, as trees that end together ([decision 0105](../../docs/decisions/0105-std-process.md)). The interpreter and native code both use it, by the child's number. It also says what machine the program runs on, for `std.system` (spec 14.25, [decision 0110](../../docs/decisions/0110-std-system.md)), and what the person chose for the desktop, for `window.preferences()` (spec 14.22.4). Its system calls are the only `unsafe` code outside `runtime/native` and one call in `runtime/gpu`; each has a `SAFETY:` comment.
+Other programs, run for `std.process` (spec 14.23) with no shell, as trees that end together ([decision 0105](../../docs/decisions/0105-std-process.md)). The interpreter and native code both use it, by the child's number. It also says what machine the program runs on, for `std.system` (spec 14.25, [decision 0110](../../docs/decisions/0110-std-system.md)), what the person chose for the desktop, for `window.preferences()` (spec 14.22.4), and the machine's time zone and the person's languages and region, for `time.local_zone()` (14.4) and `app.languages()` and `app.region()` (14.30). Its system calls are the only `unsafe` code outside `runtime/native` and one call in `runtime/gpu`; each has a `SAFETY:` comment.
 
 | File | Job |
 |---|---|
@@ -15,6 +15,8 @@ Other programs, run for `std.process` (spec 14.23) with no shell, as trees that 
 | `src/parts_windows.rs`, `src/parts_windows_more.rs`, `src/parts_windows_net.rs` | Windows: the registry, the SMBIOS tables, storage queries, the IP helper, the display configuration, performance counters and SetupAPI |
 | `src/registry.rs` | Reading the Windows registry |
 | `src/desktop.rs`, `src/desktop_windows.rs` | The desktop's preferences, only read (spec 14.22.4, [decision 0155](../../docs/decisions/0155-desktop-preferences.md)): dark or light, the accent, high contrast, reduced motion and text scale; Windows from the registry and `SystemParametersInfoW`, Linux from GTK's settings |
+| `src/locale.rs`, `src/locale_windows.rs` | The machine's zone and the person's languages and region, only read (spec 14.4, 14.30): `TZ` on every system; Linux and macOS from `/etc/localtime`, `/etc/timezone` and the locale variables; Windows from its zone setting (through `jiff`), `GetUserPreferredUILanguages` and `GetUserDefaultLocaleName` |
+| `src/locale_tests.rs` | How `TZ`, the zone files and the locale variables are read, with the variables given, never the machine's |
 | `src/parts_linux_procs.rs`, `src/parts_windows_procs.rs` | Programs running, the ports they hold, the user and the accounts |
 | `src/acts.rs`, `src/acts_unix.rs`, `src/acts_windows.rs` | What changes the machine: ending programs, freeing ports, adding and removing users, locking the session |
 | `src/acts_tests.rs` | Those changes, tested so this machine never changes (see below) |

@@ -7,7 +7,8 @@
 //! `jiff`. `jiff::tz::db()` reads the system's database (`TZDIR`, or
 //! `/usr/share/zoneinfo`) and, when there is none, the copy built in on
 //! Linux and Windows (`Cargo.toml`). The rest of zones is written in
-//! Kavach (`stdlib/time/time.kav`).
+//! Kavach (`stdlib/time/time.kav`); which zone the machine is set to is
+//! `kavach_runtime_process::locale`'s.
 
 use jiff::tz::{TimeZone, TimeZoneDatabase};
 
@@ -17,6 +18,16 @@ use jiff::tz::{TimeZone, TimeZoneDatabase};
 /// taken at the nearest one it does.
 pub fn offset_seconds(name: &str, ms: i64) -> Option<i64> {
     offset_in(jiff::tz::db(), name, ms)
+}
+
+/// The zone Windows is set to, by its IANA name (`time.local_zone()`,
+/// spec 14.4): `jiff` reads Windows' own name for it and turns it into
+/// IANA's with the Unicode CLDR's table. `None` where it can't, and when
+/// `TZ` is set to something `jiff` can't read.
+#[cfg(windows)]
+pub fn system_name() -> Option<String> {
+    let zone = TimeZone::try_system().ok()?;
+    zone.iana_name().map(str::to_string)
 }
 
 /// `offset_seconds` with the zone looked up in `db`. UTC needs no

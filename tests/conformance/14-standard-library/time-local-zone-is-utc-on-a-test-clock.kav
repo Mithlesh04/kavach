@@ -1,0 +1,16 @@
+// Rule: On a test's frozen or fake clock, `time.local_zone()` is `UTC`, whatever the machine is set to.
+// Spec: 14.4, 11.5, 11.8
+// expect test pass
+
+use std.time
+
+test "a frozen clock's zone is UTC" {
+    time.freeze(1_767_225_600_000)        // 2026-01-01 00:00 UTC
+    const here = time.local_zone()
+    assert here == time.Zone(name: "UTC")
+    assert here.iso(time.now_ms()) == "2026-01-01T00:00:00Z"
+}
+
+test "a fake clock's zone is UTC" with Clock = fake {
+    assert time.local_zone().name == "UTC"
+}

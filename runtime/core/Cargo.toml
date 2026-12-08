@@ -43,6 +43,13 @@ zstd = { version = "0.14", optional = true }
 [target.'cfg(not(target_vendor = "apple"))'.dependencies]
 jiff = { version = "0.2", default-features = false, features = ["tzdb-bundle-always"] }
 
+# The system's own zone on Windows, for `time.local_zone()` (spec 14.4):
+# `jiff` turns Windows' name for it into the IANA database's, with the
+# Unicode CLDR's table. No new crate: it needs only `windows-link`,
+# already in the build.
+[target.'cfg(windows)'.dependencies]
+jiff = { version = "0.2", default-features = false, features = ["tz-system"] }
+
 [features]
 default = ["devices", "zstd"]
 # The clipboard, serial ports and hidden input. Off only in the browser

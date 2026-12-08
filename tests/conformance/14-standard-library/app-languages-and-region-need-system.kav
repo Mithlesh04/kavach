@@ -1,0 +1,17 @@
+// Rule: Reading the person's languages and region needs `uses System`: together they help tell people apart.
+// Spec: 14.30, 8.1
+// expect compile error
+
+use std.app
+
+pub fn greeting() -> String uses Console {
+    if app.region() == "IN" {           // error: `greeting` uses System (through `region`), but its `uses` clause doesn't list it
+        "Namaste"
+    } else {
+        "Hello"
+    }
+}
+
+fn main() {
+    print(greeting())
+}
