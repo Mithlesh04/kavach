@@ -400,7 +400,8 @@ mod tests {
     fn the_first_write_into_a_folder_removes_writes_cut_short() {
         let dir = std::env::temp_dir().join(format!("kavach-sweep-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let mine = format!(".a.txt.kavach-{}-9.tmp", std::process::id());
+        // A number the write counter never reaches, so no write reuses it.
+        let mine = format!(".a.txt.kavach-{}-{}.tmp", std::process::id(), u64::MAX);
         let kept = [".a.txt.tmp", "b.kavach-0-0.tmp", ".b.kavach-1-0.tmp", &mine];
         for name in kept.iter().chain(&[".a.txt.kavach-0-0.tmp"]) {
             std::fs::write(dir.join(name), b"half").unwrap();
