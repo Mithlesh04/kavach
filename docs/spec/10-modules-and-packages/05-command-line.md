@@ -39,7 +39,6 @@
 | `kavach --version` | Print the compiler's version and the commit it was built from: `kavach 0.2.0 (commit 8f8ae051)` |
 | `kavach version <program>` | Print what built an executable: its package's name and version, the compiler's version and commit, and when, for which system and with which options it was built (below) |
 | `kavach lsp` | Language server for editors, on stdin and stdout: errors as you type, with the same messages as `kavach check` and quick fixes, checked file by file (13.12); the type of what is under the cursor (hover); where a name is declared (go to definition); and the names in scope, or after a `.` the fields and methods of the value (completion) |
-| `kavach usage check\|index\|gaps\|find\|show\|map` | Work with Kavach's own usage tests in `tests/usage/` of this repository, without running them: check their format, write their generated indexes, list what isn't covered, find and show cases, and print which cases each spec section has, as JSON ([decision 0189](../../decisions/0189-usage-test-corpus.md), [usage-tests.md](../../architecture/usage-tests.md)) |
 | `kavach <command> --help` | Print that command's usage (`-h` too); `kavach --help` prints them all |
 
 Not built yet: `api check`, `repl` and `eval` (Phase 3 tools, [roadmap](../../vision/roadmap.md)), and `build --release`: `kavach build` already optimizes. Until then they say they are not built. `kavach fix`'s edition upgrades wait for a second edition (10.8).

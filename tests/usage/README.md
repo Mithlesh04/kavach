@@ -12,7 +12,7 @@ Every way to use every item of Kavach: keywords, operators, types, methods and s
 
 ## Groups
 
-One row per group. Counts are cases written by hand plus table rows; matrices count once each, as the tool decides their combinations. The tool will keep this table (`kavach usage index`); until then it is kept by hand.
+One row per group. Counts are cases written by hand plus table rows; matrices count once each, as the tool decides their combinations. The tool keeps this table (`kavach-usage-corpus index`); don't edit it by hand.
 
 | Group | Covers | Items | Cases |
 |---|---|---|---|
@@ -92,7 +92,7 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 
 ## The dataset
 
-Every case here is also a public dataset for training and evaluating AI models that write Kavach. It is exported with each release (`kavach usage export`) under the code's license, Apache-2.0 OR MIT. The fields are listed in [usage-tests.md](../../docs/architecture/usage-tests.md#the-dataset-export).
+Every case here is also a public dataset for training and evaluating AI models that write Kavach. It is exported with each release (`kavach-usage-corpus export`, planned) under the code's license, Apache-2.0 OR MIT. The fields are listed in [usage-tests.md](../../docs/architecture/usage-tests.md#the-dataset-export).
 
 - **What a record is:** one complete program, a one-sentence description (`about`), and what it must do.
 - **How it was checked:** each expected result is written from the spec, never copied from a run. At release, the program runs on the interpreter and as native code, and both must give it.
@@ -103,4 +103,4 @@ Every case here is also a public dataset for training and evaluating AI models t
 
 ## For AI tools
 
-Don't read these folders to find something. Once the tool is built, ask it: `kavach usage gaps`, `failing`, `show <id>`, `find --type T`, `affected <spec section>`. Until then, read the group's README, then the item's README, and open only the case you need.
+Don't read these folders to find something. Ask the tool, `kavach-usage-corpus` ([usage-tests.md](../../docs/architecture/usage-tests.md#commands-for-people-and-ai)): `gaps`, `show <id>`, `find <item>`, `map`; `failing` and `affected <spec section>` are planned. Otherwise read the group's README, then the item's README, and open only the case you need.

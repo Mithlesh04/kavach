@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `kavach usage find`: cases by what they cover, one ID per line.
+//! `kavach-usage-corpus find`: cases by what they cover, one ID per line.
 //!
 //! - `find std.fs` gives every case whose `Item:` or `Uses:` names
 //!   `std.fs` or something in it, as `std.fs.read`.

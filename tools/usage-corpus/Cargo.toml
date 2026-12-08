@@ -1,0 +1,15 @@
+[package]
+name = "kavach-usage-corpus"
+description = "Reads the usage cases in tests/usage of the Kavach repository; not part of the kavach command"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+# Reads the usage tables; the same version kavach-driver uses.
+toml = "0.8"
+
+[lints]
+workspace = true

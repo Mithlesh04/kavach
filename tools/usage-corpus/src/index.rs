@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `kavach usage index [--check]`: the README tables the tool keeps.
+//! `kavach-usage-corpus index [--check]`: the README tables the tool keeps.
 //! `syntax/README.md` is written whole, one row per item; in
 //! `tests/usage/README.md`, the Groups table is replaced and the text
 //! around it kept. Cases count hand-written cases plus table rows, a

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `kavach usage gaps [group or group/item]`: what the corpus lacks.
+//! `kavach-usage-corpus gaps [group or group/item]`: what the corpus lacks.
 //! An item folder accounts for each category of format.md with a case,
 //! or with a README row that links one or says `n/a` with its reason; it
 //! has a positive case and a negative or failure case. A type family's

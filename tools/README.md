@@ -11,5 +11,6 @@ Everything a developer touches besides the language itself. Good tools matter as
 | [ai/](ai/README.md) | AI tooling | Token-saving tools (spec 13): `outline`, `query`, `context`, the project index, JSON messages with fixes, and the MCP server (`kavach mcp`) |
 | [playground/](playground/README.md) | playground engine | Checks a program for the docs site's playground, in the browser as WASI ([decision 0078](../docs/decisions/0078-browser-playground.md)) |
 | [speedkit/](speedkit/README.md) | speed kit runner (`compare`) | Times ready-built Kavach and C++ programs against each other on any machine, for the speed kit download |
+| [usage-corpus/](usage-corpus/README.md) | usage corpus tool (`kavach-usage-corpus`) | For this repository only, not part of `kavach`: checks, indexes and searches the usage cases in `tests/usage/` without running them, and gives the docs site each spec section's cases ([usage-tests.md](../docs/architecture/usage-tests.md)) |
 
 **Status:** every tool here works. Not built yet: `kavach api check`, `repl`, `eval` and `build --release` (spec 10.5), `kavach edit` (13.5), `fix --option` and `audit --panics` (11.10), and a package registry (Phase 3). The gaps found in the tools are in [tooling-review.md](../docs/architecture/tooling-review.md).

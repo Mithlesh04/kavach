@@ -325,4 +325,4 @@ Every item folder and type folder has a `README.md`: a paragraph written by hand
 
 A group's README has one row per item folder and per file at the top of the group: `| Item or file | Category or dimension | Cases | About |`.
 
-The tool will write these tables once it is built (`kavach usage index`). Until then they are written by hand, in the same form.
+`kavach-usage-corpus index` writes the tables it keeps (see [usage-tests.md](../../docs/architecture/usage-tests.md#commands-for-people-and-ai)); the rest are written by hand, in the same form.

@@ -1,8 +1,8 @@
 # Usage tests: how the tool works
 
-**Status: partly built.** The commands that only read the cases are built: `check`, `index`, `gaps`, `find`, `show` and `map` (`tools/cli/src/usage/`). Everything that runs cases is planned. The cases in [tests/usage/](../../tests/usage/README.md) are written now and run as a whole before the 1.0 release ([decision 0189](../decisions/0189-usage-test-corpus.md)).
+**Status: partly built.** The commands that only read the cases are built: `check`, `index`, `gaps`, `find`, `show` and `map` ([tools/usage-corpus/](../../tools/usage-corpus/README.md)). Everything that runs cases is planned. The cases in [tests/usage/](../../tests/usage/README.md) are written now and run as a whole before the 1.0 release ([decision 0189](../decisions/0189-usage-test-corpus.md)).
 
-This page is for whoever builds the tool, `kavach usage`. How to write a case is in [tests/usage/format.md](../../tests/usage/format.md).
+This page is for whoever builds the tool, `kavach-usage-corpus`. It is a tool for the Kavach repository only, not a command of `kavach`: developers who write programs in Kavach never need it, and their own tests are chapter 11's. Build it once with `cargo build -p kavach-usage-corpus`; it is `target/debug/kavach-usage-corpus`, run from anywhere inside the repository. How to write a case is in [tests/usage/format.md](../../tests/usage/format.md).
 
 ## What it is for
 
@@ -56,7 +56,7 @@ The usage tests check every way of using every item of the language and the stan
 ### Failures, grouped by cause
 
 ```
-$ kavach usage failing
+$ kavach-usage-corpus failing
 318 cases, 3 causes
 [1] 312  panic "index out of range"  native only
          first: list/shapes#bind=const,elem=Int8,fill=many
@@ -70,7 +70,7 @@ A cause is the kind of difference (output, panic, compile error, hang) with its 
 
 ### Indexes
 
-`kavach usage index` writes the README tables at three levels, and the views:
+`kavach-usage-corpus index` writes the README tables at three levels, and the views:
 
 | File | Holds |
 |---|---|
@@ -84,7 +84,7 @@ A cause is the kind of difference (output, panic, compile error, hang) with its 
 
 A table or matrix is one row in an index, with its counts, never one row per case, so no index passes 500 lines. The repo check fails when an index is out of date. The hand-written paragraph at the top of an item's README is kept; the tables below it are replaced.
 
-Run results are not written into the indexes: they would change thousands of lines on every run. `kavach usage report` writes them to `target/usage/`. At each release, a short summary is committed: `tests/usage/releases/<version>.md`, with the pass counts by engine and system, and the failures.
+Run results are not written into the indexes: they would change thousands of lines on every run. `kavach-usage-corpus report` writes them to `target/usage/`. At each release, a short summary is committed: `tests/usage/releases/<version>.md`, with the pass counts by engine and system, and the failures.
 
 ## The item catalog and coverage
 
@@ -112,7 +112,7 @@ Run results are not written into the indexes: they would change thousands of lin
 
 ## The dataset export
 
-`kavach usage export` writes one JSON line per case, including every table row, matrix combination and layout variant:
+`kavach-usage-corpus export` writes one JSON line per case, including every table row, matrix combination and layout variant:
 
 | Field | Holds |
 |---|---|
@@ -141,18 +141,18 @@ Every question has a command, so nobody has to read folders to find an answer (s
 
 | Command | Answers |
 |---|---|
-| `kavach usage gaps [group/item]` | What is missing: categories, dimensions, negative cases, `needs-spec` |
-| `kavach usage failing` | Failures grouped by cause (above) |
-| `kavach usage run <id or folder> [--failed]` | Runs those cases only; `--failed` runs only the last failures |
-| `kavach usage show <id>` | One case, or one table row expanded; a table alone lists its row IDs. A matrix shows as written: its combinations come with the runner |
-| `kavach usage find <item>` / `find "<Header>: <value>"` | Every case whose `Item:` or `Uses:` names the item or something inside it (`std.fs` finds `std.fs.read`); or whose header holds the value (`Needs: net`; `Known-bug:` alone means the header is there). A table whose rows all match is one line with its row count |
-| `kavach usage affected <spec section \| item>` | The cases a change there affects |
-| `kavach usage new <group/item> <category>` | A new case file with its headers filled in |
-| `kavach usage check` | The format checks, one `path: problem` line each; exit code 1 when any. (Planned: `--fix` stamps `Since:` and fills missing headers) |
-| `kavach usage index [--check]` | Writes the generated indexes: `syntax/README.md` and the Groups table of `tests/usage/README.md`. `--check` only reports them out of date. (Planned: the views, which need the item catalog) |
-| `kavach usage map` | JSON for the docs site: each spec section, in spec order, with the cases that cite it, as `{path, file, line, item, category, about, kind}`. `path` is the case ID, `file` the repo-relative file, `line` where the case or row starts |
-| `kavach usage rewrite <rule>` | Applies one rewrite to every case, for a language change that touches many |
-| `kavach usage export [--after V]` | The dataset |
+| `kavach-usage-corpus gaps [group/item]` | What is missing: categories, dimensions, negative cases, `needs-spec` |
+| `kavach-usage-corpus failing` | Failures grouped by cause (above) |
+| `kavach-usage-corpus run <id or folder> [--failed]` | Runs those cases only; `--failed` runs only the last failures |
+| `kavach-usage-corpus show <id>` | One case, or one table row expanded; a table alone lists its row IDs. A matrix shows as written: its combinations come with the runner |
+| `kavach-usage-corpus find <item>` / `find "<Header>: <value>"` | Every case whose `Item:` or `Uses:` names the item or something inside it (`std.fs` finds `std.fs.read`); or whose header holds the value (`Needs: net`; `Known-bug:` alone means the header is there). A table whose rows all match is one line with its row count |
+| `kavach-usage-corpus affected <spec section \| item>` | The cases a change there affects |
+| `kavach-usage-corpus new <group/item> <category>` | A new case file with its headers filled in |
+| `kavach-usage-corpus check` | The format checks, one `path: problem` line each; exit code 1 when any. (Planned: `--fix` stamps `Since:` and fills missing headers) |
+| `kavach-usage-corpus index [--check]` | Writes the generated indexes: `syntax/README.md` and the Groups table of `tests/usage/README.md`. `--check` only reports them out of date. (Planned: the views, which need the item catalog) |
+| `kavach-usage-corpus map` | JSON for the docs site: each spec section, in spec order, with the cases that cite it, as `{path, file, line, item, category, about, kind}`. `path` is the case ID, `file` the repo-relative file, `line` where the case or row starts |
+| `kavach-usage-corpus rewrite <rule>` | Applies one rewrite to every case, for a language change that touches many |
+| `kavach-usage-corpus export [--after V]` | The dataset |
 
 ## Scale
 

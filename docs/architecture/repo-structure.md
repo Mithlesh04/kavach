@@ -70,7 +70,7 @@ kavach/
 │   └── io/  net/  json/  ai/  test/
 │
 ├── tools/                  developer tools
-│   ├── cli/  fmt/  lsp/  ai/  playground/  svd/
+│   ├── cli/  fmt/  lsp/  ai/  playground/  svd/  usage-corpus/
 │
 ├── interop/                C, Python, JavaScript
 ├── editors/                VS Code (syntax highlighting now) and future editors

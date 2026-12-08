@@ -1705,7 +1705,6 @@ dependencies = [
  "kavach-runtime-tracy",
  "kavach-runtime-unpack",
  "kavach-svd",
- "toml",
 ]
 
 [[package]]
@@ -2023,6 +2022,13 @@ dependencies = [
 [[package]]
 name = "kavach-times"
 version = "0.2.0"
+
+[[package]]
+name = "kavach-usage-corpus"
+version = "0.2.0"
+dependencies = [
+ "toml",
+]
 
 [[package]]
 name = "khronos-egl"

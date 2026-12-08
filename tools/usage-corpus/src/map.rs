@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `kavach usage map`: every case by spec section, as JSON, for the docs
+//! `kavach-usage-corpus map`: every case by spec section, as JSON, for the docs
 //! site's "Tests for this section" links. The object's keys are the
 //! sections of the cases' `Spec:` headers, in the spec's order; a case
 //! that names several sections is under each. Each value is a list,

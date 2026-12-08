@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `kavach usage check`: the rules of tests/usage/format.md that need no
+//! `kavach-usage-corpus check`: the rules of tests/usage/format.md that need no
 //! compiler. Every folder has a README that lists its files; every case
 //! has its headers, a known category that its file name starts with, and
 //! `Fix:` when it is a `misuse` case; a table's rows fit its columns and

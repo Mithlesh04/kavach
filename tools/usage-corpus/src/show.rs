@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `kavach usage show <id>`: one case. A hand-written case or a matrix is
+//! `kavach-usage-corpus show <id>`: one case. A hand-written case or a matrix is
 //! printed as it is; a table's row, `int/abs/edges#Int-zero`, is printed
 //! as the program the tool makes of it, with its headers as a `.kav`
 //! case has them; a table without a row lists its rows' IDs. A matrix's
@@ -56,7 +56,7 @@ pub(super) fn show(root: &Path, id: &str) -> ExitCode {
         }
         (".kav", Some(_)) => fail(&format!("`{base}` is a hand-written case: it has no rows")),
         _ => fail(&format!(
-            "`{base}` is a matrix: its combinations are made by the runner, not built yet; `kavach usage show {base}` prints the matrix"
+            "`{base}` is a matrix: its combinations are made by the runner, not built yet; `kavach-usage-corpus show {base}` prints the matrix"
         )),
     }
 }
@@ -87,7 +87,7 @@ fn table(root: &Path, base: &str, text: &str, wanted: Option<&str>) -> ExitCode 
             ExitCode::SUCCESS
         }
         None => fail(&format!(
-            "no row `{wanted}` in {base}.cases.toml; `kavach usage show {base}` lists them"
+            "no row `{wanted}` in {base}.cases.toml; `kavach-usage-corpus show {base}` lists them"
         )),
     }
 }
@@ -214,7 +214,7 @@ fn expect_lines(table: &Table, vars: &BTreeMap<String, String>, out: &mut Vec<St
 #[cfg(test)]
 mod tests {
     use super::expand;
-    use crate::usage::case;
+    use crate::case;
 
     const TABLE: &str = r##"schema = 1
 item = "int.abs"

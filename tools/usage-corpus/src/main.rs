@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `kavach usage`: questions about the usage cases in `tests/usage`
-//! (decision 0189, docs/architecture/usage-tests.md). These commands only
+//! `kavach-usage-corpus`: questions about the usage cases in `tests/usage`
+//! (decision 0189, docs/architecture/usage-tests.md). A tool for the Kavach
+//! repository only, not part of the `kavach` command that developers use:
+//! `cargo run -p kavach-usage-corpus -- <command>`. These commands only
 //! read the cases, and never run one; `index` writes the README tables
 //! the tool keeps. One line per fact, so answers stay short; `map` gives
 //! JSON, for the docs site.
@@ -49,17 +51,19 @@ const CATEGORIES: [&str; 14] = [
 /// The dimensions of format.md, for the types a program stores.
 const DIMENSIONS: [&str; 6] = ["limits", "literals", "declare", "convert", "ops", "shapes"];
 
-const USAGE: &str = "usage: kavach usage check | index [--check] | gaps [group/item] | find <item> | find <Header>: <value> | show <id> | map";
+const USAGE: &str = "usage: kavach-usage-corpus check | index [--check] | gaps [group/item] | find <item> | find <Header>: <value> | show <id> | map";
 
-/// `kavach usage <command> …`, from inside the Kavach repository.
-pub(crate) fn usage(args: &[&str]) -> ExitCode {
+/// `kavach-usage-corpus <command> …`, from inside the Kavach repository.
+fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let args: Vec<&str> = args.iter().map(String::as_str).collect();
     let Some(root) = corpus_root() else {
         eprintln!(
-            "error: no tests/usage/format.md in this folder or above it: run `kavach usage` inside the Kavach repository"
+            "error: no tests/usage/format.md in this folder or above it: run it inside the Kavach repository"
         );
         return ExitCode::from(2);
     };
-    match args {
+    match args.as_slice() {
         ["check"] => check::check(&root),
         ["index"] => index::index(&root, false),
         ["index", "--check"] => index::index(&root, true),
