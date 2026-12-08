@@ -168,7 +168,9 @@ pub fn fixed_width() -> (family: String, size: Float) uses System
 /// A system font from the runtime's text, its family and its size on
 /// two lines; a name of no font, as `Sans`, is the first installed family
 /// it stands for.
-fn system_font(text: String) -> (family: String, size: Float) uses System {
+fn system_font(text: String) -> (family: String, size: Float) uses System
+    ensure result.size > 0.0
+{
     const lines = text.split(`\n`)
     const size = Float(lines.get(1) ?? "") catch e => 10.0
     const size_ok = if size > 0.0 { size } else { 10.0 }
