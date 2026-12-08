@@ -161,12 +161,8 @@ impl Pattern {
         match (&self.engine, all) {
             (Engine::Linear(r), false) => Ok(r.replace(text, with).into_owned()),
             (Engine::Linear(r), true) => Ok(r.replace_all(text, with).into_owned()),
-            (Engine::Advanced(r), false) => r
-                .try_replacen(text, 1, with)
-                .map(|s| s.into_owned())
-                .map_err(gave_up),
-            (Engine::Advanced(r), true) => r
-                .try_replacen(text, 0, with)
+            (Engine::Advanced(r), _) => r
+                .try_replacen(text, if all { 0 } else { 1 }, Expand::new(with))
                 .map(|s| s.into_owned())
                 .map_err(gave_up),
         }
@@ -180,6 +176,40 @@ impl Pattern {
                 .map(|p| p.map(String::from).map_err(gave_up))
                 .collect(),
         }
+    }
+}
+
+/// Fills in `$1` and `${name}` for an advanced pattern, one match at a
+/// time in a buffer of its own. `fancy_regex`'s own filling in checks the
+/// whole result so far again after each match, so `replace_all` with a
+/// group slowed down with the square of the text's length.
+struct Expand<'a> {
+    with: &'a str,
+    piece: String,
+    /// The bytes handed to the filling in, all matches together.
+    handled: usize,
+}
+
+impl<'a> Expand<'a> {
+    fn new(with: &'a str) -> Self {
+        Expand {
+            with,
+            piece: String::new(),
+            handled: 0,
+        }
+    }
+}
+
+impl fancy_regex::Replacer for Expand<'_> {
+    fn replace_append(&mut self, caps: &fancy_regex::Captures<'_, str>, dst: &mut String) {
+        self.piece.clear();
+        caps.expand(self.with, &mut self.piece);
+        self.handled += self.piece.len();
+        dst.push_str(&self.piece);
+    }
+
+    fn no_expansion(&mut self) -> Option<std::borrow::Cow<'_, str>> {
+        fancy_regex::Replacer::no_expansion(&mut self.with)
     }
 }
 
@@ -245,6 +275,40 @@ mod tests {
             let comma = Pattern::new(r"\s*,\s*", advanced).unwrap();
             assert_eq!(comma.split("a , b,c").unwrap(), vec!["a", "b", "c"]);
         }
+    }
+
+    #[test]
+    fn advanced_groups_fill_in_as_fancy_regex_does() {
+        let cases = [
+            (r"a(?=b)", "abab", "<$0>"),
+            (r"(?<w>\w+)(?= )", "one two three", "${w}!$1$$"),
+            (r"x*", "axxb", "[$0]"),
+            (r"(a)|(b)", "abc", "$2-$1;$9"),
+            (r"\b", "hi yo", "|"),
+        ];
+        for (pattern, text, with) in cases {
+            let r = fancy_regex::Regex::new(pattern).unwrap();
+            for limit in [0, 1] {
+                let ours = r.try_replacen(text, limit, super::Expand::new(with));
+                let theirs = r.try_replacen(text, limit, with);
+                assert_eq!(ours.unwrap(), theirs.unwrap(), "{pattern} on {text}");
+            }
+        }
+    }
+
+    #[test]
+    fn advanced_replace_all_with_a_group_handles_each_match_once() {
+        // `fancy_regex`'s own filling in was handed the whole result so
+        // far for each match: about n * n / 2 bytes here, not 3 * n.
+        use fancy_regex::Replacer;
+        let r = fancy_regex::Regex::new(r"a(?=b)").unwrap();
+        let text = "ab".repeat(500_000);
+        let mut expand = super::Expand::new("<$0>");
+        let got = r.try_replacen(&text, 0, expand.by_ref()).unwrap();
+        assert_eq!(got.len(), 4 * 500_000);
+        assert_eq!(expand.handled, 3 * 500_000);
+        let p = Pattern::new(r"a(?=b)", true).unwrap();
+        assert_eq!(p.replace(&text, "<$0>", true).unwrap(), got);
     }
 
     #[test]

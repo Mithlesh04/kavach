@@ -1,0 +1,17 @@
+// Rule: `replace_all` builds its result in one walk over the matches, so inserting a group in `with` takes time that grows with the text only, on both engines.
+// Spec: 14.8
+// expect output: 2000000 true
+// expect output: 1500000 true
+
+use std.regex
+
+fn main() ! Error {
+    // A megabyte of text with half a million matches.
+    const text = "ab".repeat(500_000)
+    const ahead = try regex.advanced("a(?=b)")
+    const marked = ahead.replace_all(text, "<$0>")
+    print(`{marked.len()} {marked == "<a>b".repeat(500_000)}`)
+    const pair = try regex.new("(?<first>a)b")
+    const doubled = pair.replace_all(text, "${first}$0")
+    print(`{doubled.len()} {doubled == "aab".repeat(500_000)}`)
+}

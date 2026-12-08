@@ -34,6 +34,8 @@ Methods of `Regex`:
 
 A pattern written as a literal (`regex.new("[a-z")`) is checked while compiling: a bad one is a compile error, not a `RegexError` when the program runs. A `Regex` prints as `Regex("pattern")`. Two are equal when their patterns are.
 
+`replace_all` builds its result in one walk over the matches. Inserting groups with `$1` costs no more than plain text: the time grows with the text's length only.
+
 If an advanced pattern gives up on some text, that is a panic (5.6) saying so: for text from outside, prefer `regex.new`.
 
 The work is counted for each search on its own, from where it starts to the match it finds. `find_all`, `replace_all` and `split` start a new count after each match, so a pattern that matches near every place it is tried runs over text of any length. A tokenizer's splitting pattern is one: GPT-2's needs `(?!\S)`, so it runs on the advanced engine.
