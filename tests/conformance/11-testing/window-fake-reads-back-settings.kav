@@ -1,5 +1,5 @@
-// Rule: On the fake window, what a setter sets, a getter reads back: the size (kept within the smallest and largest), the position and full screen; a `Resized` or `Moved` event follows each change.
-// Spec: 11.5, 11.8, 14.22.3
+// Rule: On the fake window, what a setter sets, a getter reads back: the size (kept within the smallest and largest), the position and full screen; a `Resized` or `Moved` event follows each change, and going full screen gives a `StateChanged` too.
+// Spec: 11.5, 11.8, 14.22.3, 14.22.6
 // expect test pass
 
 use std.window
@@ -16,7 +16,8 @@ test "what is set is read back" uses Window with Window = fake {
     win.set_fullscreen(true)
     assert win.size() == (width: 1920, height: 1080)
     const events = win.poll()
-    assert events.len() == 4
+    assert events.len() == 5
+    assert events.contains(Event.StateChanged(state: WindowState.Fullscreen))
     assert events[1] == Event.Resized(width: 400, height: 300)
     assert events[2] == Event.Moved(x: -1920, y: 40)
     win.set_fullscreen(false)
