@@ -306,7 +306,7 @@ fn main() ! Error {
             "trusted"
         }
         err(e) => match e {
-            NetError.Failed(_address, reason) => if reason.starts_with("roots:") { "store unreadable" } else { "not trusted" }
+            NetError.Failed(_, why) => if why.starts_with("roots:") { "store unreadable" } else { "not trusted" }
             _ => `{e}`
         }
     }
