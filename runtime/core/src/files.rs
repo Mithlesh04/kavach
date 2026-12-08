@@ -9,14 +9,43 @@ pub mod readers;
 
 /// `path` as a person reads it: on Windows without the `\\?\` that a full
 /// path from the system starts with (`\\?\C:\shop` is `C:\shop`, and
-/// `\\?\UNC\server\share` is `\\server\share`).
+/// `\\?\UNC\server\share` is `\\server\share`). A path inside the current
+/// folder is shown from there, with `/` between its parts, as
+/// `agents/RefundBot/journal` (spec 8.5).
 pub fn shown_path(path: &std::path::Path) -> String {
     let text = path.display().to_string();
     if let Some(rest) = text.strip_prefix(r"\\?\UNC\") {
         return format!(r"\\{rest}");
     }
-    text.strip_prefix(r"\\?\")
-        .map_or(text.clone(), str::to_string)
+    let text = without_verbatim(path);
+    let Ok(here) = std::env::current_dir() else {
+        return text;
+    };
+    // The current folder as given, and as the system names it in full.
+    let canonical = here.canonicalize().map(|c| without_verbatim(&c));
+    let folders = [Some(here), canonical.ok().map(std::path::PathBuf::from)];
+    (folders.into_iter().flatten())
+        .find_map(|folder| below(std::path::Path::new(&text), &folder))
+        .unwrap_or(text)
+}
+
+/// `path` without the `\\?\` a full path from the system has on Windows.
+fn without_verbatim(path: &std::path::Path) -> String {
+    let text = path.display().to_string();
+    text.strip_prefix(r"\\?\").map_or(text.clone(), str::to_string)
+}
+
+/// `path` from inside `folder`, its parts joined with `/`; `None` when it
+/// isn't inside it.
+fn below(path: &std::path::Path, folder: &std::path::Path) -> Option<String> {
+    if !path.is_absolute() {
+        return None;
+    }
+    let rest = path.strip_prefix(folder).ok()?;
+    let parts: Vec<String> = (rest.components())
+        .map(|c| c.as_os_str().to_string_lossy().into_owned())
+        .collect();
+    (!parts.is_empty()).then(|| parts.join("/"))
 }
 
 /// Writes through a temporary file that is then renamed over `path`, so
@@ -312,6 +341,21 @@ mod tests {
                 shown,
                 "{path}"
             );
+        }
+    }
+
+    /// A path inside the current folder is shown from there, as the spec
+    /// shows `agents/RefundBot/journal` (8.5).
+    #[test]
+    fn a_shown_path_inside_the_current_folder_is_relative() {
+        let here = std::env::current_dir().unwrap();
+        let journal = here.join("agents").join("RefundBot").join("journal");
+        assert_eq!(super::shown_path(&journal), "agents/RefundBot/journal");
+        let canonical = here.canonicalize().unwrap().join("agents");
+        assert_eq!(super::shown_path(&canonical), "agents");
+        let elsewhere = here.parent().map(|p| p.join("kavach-elsewhere"));
+        if let Some(path) = elsewhere.filter(|p| !p.starts_with(&here)) {
+            assert_eq!(super::shown_path(&path), path.display().to_string());
         }
     }
 
