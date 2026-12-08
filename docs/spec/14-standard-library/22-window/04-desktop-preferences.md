@@ -1,6 +1,6 @@
 # 14.22.4 Desktop preferences
 
-A person chooses how their desktop looks: dark or light, an accent colour, high contrast, less motion, larger text. `window.preferences() -> Preferences` reads what they chose, so a program draws in the same way. It needs `Window`, as these say something about the person. It is a function of the module, so a program can choose its colours before it opens a window.
+A person chooses how their desktop looks: dark or light, an accent colour, high contrast, less motion, larger text; and how it answers them: how fast a caret blinks, how far the wheel scrolls, how quick a double click is. `window.preferences() -> Preferences` reads what they chose, so a program draws and answers in the same way. It needs `Window`, as these say something about the person. It is a function of the module, so a program can choose its colours before it opens a window.
 
 `Preferences` is a record:
 
@@ -11,6 +11,10 @@ A person chooses how their desktop looks: dark or light, an accent colour, high 
 | `high_contrast: Bool` | Whether a high-contrast look is on: draw with few, strong colours |
 | `reduced_motion: Bool` | Whether the person asked for less motion: skip or shorten animations |
 | `text_scale: Float` | How much larger to draw text than usual, 1 or more: `1.5` is half as large again |
+| `caret_blink_ms: Int = 530` | How long a text caret stays shown, and then hidden, in milliseconds: half of one blink. `0`: the caret doesn't blink |
+| `wheel_lines: Int = 3` | How many lines one notch of the mouse wheel scrolls. `0`: a page at a time |
+| `double_click_ms: Int = 500` | The most milliseconds between two presses that make a double click |
+| `double_click_distance: Int = 4` | The most pixels the second press may be from the first, across and down, to make a double click |
 
 ```kavach
 use std.window
@@ -29,13 +33,14 @@ fn main() ! WindowError uses Window, Console {
             }
         }
         const dark = p.theme == Theme.Dark
-        print(`dark: {dark}, text {14.0 * p.text_scale} pt`)
+        print(`dark: {dark}, text {14.0 * p.text_scale} pt, caret blinks every {p.caret_blink_ms} ms`)
     }
 }
 ```
 
 - **`PreferencesChanged`** comes to every open window when any of them changes, without `listen_input()`. It carries nothing: the program calls `preferences()` again.
 - **When a change is seen.** The runtime looks when the system says its theme changed, and when a window gets the keyboard back, as it does after a person changes a setting in another program. A change made while a window keeps the keyboard is seen at the next of these.
-- **Where a system doesn't say**, a field has its default: `Light`, the accent `(r: 0.0, g: 0.19, b: 0.65)` (Windows' default blue, `#0078D4`, in linear light), no high contrast, no reduced motion, text scale 1. A program with no windows, or on a server, gets these too.
-- **Windows** gives all five. **Linux** gives the theme and reduced motion from GTK's settings (`GTK_THEME` and its `settings.ini`); the desktop portal that GNOME and KDE fill is not read yet. **macOS** gives the defaults for now.
+- **Where a system doesn't say**, a field has its default: `Light`, the accent `(r: 0.0, g: 0.19, b: 0.65)` (Windows' default blue, `#0078D4`, in linear light), no high contrast, no reduced motion, text scale 1, and the defaults in the table for the last four. A program with no windows, or on a server, gets these too. The last four have their defaults in the record too, so `Preferences(theme: Theme.Dark, accent: a, high_contrast: false, reduced_motion: false, text_scale: 1.0)` still makes one.
+- **Clicks.** A window counts clicks (14.22.2) with `double_click_ms` and `double_click_distance`, as the runtime last read them: when the first window opened, or at the last look for a change (above).
+- **Windows** gives all nine: the caret's blink from `GetCaretBlinkTime`, the wheel's step from `SPI_GETWHEELSCROLLLINES`, the double click's time from `GetDoubleClickTime`, and its distance as half the width of the double-click rectangle (`SM_CXDOUBLECLK`), rounded up. **Linux** gives the theme, reduced motion, the caret's blink and the double click from GTK's settings (`GTK_THEME` and its `settings.ini`: `gtk-cursor-blink`, half of `gtk-cursor-blink-time`, `gtk-double-click-time`, `gtk-double-click-distance`); GTK has no wheel step, so it is the default. The desktop portal that GNOME and KDE fill is not read yet. **macOS** gives the defaults for now.
 - Under `kavach test`, the `Window` fake gives preferences of its own, never the machine's (11.5).

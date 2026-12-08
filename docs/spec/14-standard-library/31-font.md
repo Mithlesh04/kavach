@@ -1,6 +1,6 @@
 # 14.31 std.font
 
-Fonts as values ([decision 0121](../../decisions/0121-fonts-through-rustybuzz.md)): read from OpenType and TrueType files, text shaped into glyphs and their places, and glyphs drawn into an atlas the GPU can draw text from at any size. A font is data, so it needs no capability; reading its file needs `Fs.read`. The fonts installed on the machine are found with `System` (14.31.1).
+Fonts as values ([decision 0121](../../decisions/0121-fonts-through-rustybuzz.md)): read from OpenType and TrueType files, text shaped into glyphs and their places, and glyphs drawn into an atlas the GPU can draw text from at any size. A font is data, so it needs no capability; reading its file needs `Fs.read`. The fonts installed on the machine are found with `System` (14.31.1), and so are the ones its system draws its own text in (14.31.2).
 
 ```kavach
 use std.font
@@ -71,8 +71,40 @@ fn fonts() ! FontError uses System, Console {
 - The fonts are those in the system's font folders: on Windows the `Fonts` folder of Windows and the user's own; on Linux `/usr/share/fonts`, `/usr/local/share/fonts`, `~/.local/share/fonts` and `~/.fonts`; on macOS `/System/Library/Fonts`, `/Library/Fonts` and `~/Library/Fonts`. A file holding several fonts (`.ttc`) gives its first, as `font.load` reads it. They are looked for once a run.
 - `fallback` tries first the families each system's own text falls back to (on Windows: Segoe UI, Segoe UI Symbol, Segoe UI Emoji, Nirmala UI, Microsoft YaHei, Yu Gothic, Malgun Gothic and others), then the rest by family; each family's regular style before its others. A machine with no fonts installed, as a container, gives `[]` and `none`.
 
+## 14.31.2 The system's fonts
+
+A program can draw its text in the fonts the person's system uses for its own: one for its interface, and one of fixed width for code and terminals. `font.system_ui()` and `font.fixed_width()` say which family, and at what size.
+
+```kavach
+use std.font
+
+fn main() uses System, Console {
+    const ui = font.system_ui()
+    const code = font.fixed_width()
+    print(`{ui.family} at {ui.size} points`)           // Segoe UI at 9.0 points, on Windows
+    print(`{code.family} at {code.size} points`)       // Consolas at 9.0 points
+    const styles = font.installed().filter(f => f.family == ui.family)
+    print(`{styles.len()} of its styles are installed`)
+}
+```
+
+| Function | Gives |
+|---|---|
+| `font.system_ui() -> (family: String, size: Float)` | The family the system draws its own windows' text in, and its size in points |
+| `font.fixed_width() -> (family: String, size: Float)` | The fixed-width family for code and terminals, and its size in points |
+
+- **Sizes are in points**, as people choose them. A point is 4/3 of a pixel at scale 1, so `f.shape(text, ui.size * 4.0 / 3.0 * win.scale())` (14.22) draws the text as large as the system's own.
+- **The family is a name.** It may not be installed, as on a server: `font.installed()` (14.31.1) finds its files, and a program keeps a font of its own for when it finds none.
+- They need `System`, as the installed fonts do.
+- **Windows** gives the font of its message boxes (`Segoe UI` at 9 points by default), from `SPI_GETNONCLIENTMETRICS`, read at 96 dots per inch so its height gives points. Windows has no setting for a fixed-width font: it is `Consolas`, at the interface font's size.
+- **Linux** gives the font of GTK's `gtk-font-name`, in the `settings.ini` 14.22.4 reads (`Cantarell 11`: the family, then the size; a style such as `Bold` between them is dropped, and a size in `px` is made points). The fixed-width font is `Monospace`, at the same size: GNOME keeps its own choice where the desktop portal gives it, not read yet.
+- **Where a system doesn't say**, as on macOS for now, the interface font is `Sans` at 10 points and the fixed-width one `Monospace` at 10, GTK's own defaults.
+- **Names of no font.** `Sans`, `Sans-serif` and `Monospace` (in any case) name no font of their own: Linux's font service chooses one. Each is given as the first installed of `DejaVu Sans`, `Noto Sans`, `Liberation Sans`, `Helvetica Neue` and `Arial`, or of `DejaVu Sans Mono`, `Noto Sans Mono`, `Liberation Mono`, `Menlo` and `Courier New`; as itself where none is installed.
+- Under `kavach test`, with `System` faked (11.5, 11.8), they are `(family: "Noto Sans", size: 10.0)` and `(family: "Noto Sans Mono", size: 10.0)`, never the machine's.
+
 ## Open questions
 
 - Breaking text into lines and mixed directions in one line (bidi): packages, or later with their own decision.
 - For a maintainer's review (14.31, 14.31.1): installed fonts are found in the font folders, not through each system's font service (fontconfig, DirectWrite, Core Text), so no new dependency is needed; such a service, with its own fallback lists, would need a decision record. Installed fonts need `System`. Exact atlases are not hinted. Colour glyphs' gradients (`COLR` version 1) are drawn in the mean of their colours, and their blend modes as plain layering; colour glyphs that are pictures (`sbix`, `CBDT`) are drawn as their outline, or not at all.
 - Variable fonts' axes (weight, width), and OpenType features chosen by the program (small capitals, tabular figures).
+- For a maintainer's review (14.31.2): the interface font's function is `font.system_ui()`, as CSS names the same font `system-ui`, since `interface` is a keyword (1.6); sizes are in points, not pixels, as each system gives them; Windows' interface font is its message boxes' font, read at 96 dots per inch (`SystemParametersInfoForDpi`, Windows 10 1607 and later), and whether "Make text bigger" is counted in it is not checked; Windows' fixed-width font is `Consolas` at the interface font's size, and Linux's `Monospace` at it, as neither reads a fixed-width setting yet; the names `Sans` and `Monospace` are matched to installed families by a short list of the usual ones, not by asking fontconfig (14.31.1 needs no new dependency).
