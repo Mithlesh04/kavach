@@ -56,6 +56,11 @@ cat > "$dist/llvm/NOTICE.txt" <<'EOF'
 opt and llc come from the Rust toolchain's llvm-tools component and are
 licensed under Apache-2.0 WITH LLVM-exception: https://llvm.org/LICENSE.txt
 EOF
+cat > "$dist/NOTICE.txt" <<'EOF'
+kavach and lib/ hold the Symphonia 0.6.1 crates (symphonia and its
+symphonia-* parts), unchanged, licensed under MPL-2.0; their source is at
+https://crates.io/crates/symphonia and https://github.com/pdeljanov/Symphonia
+EOF
 cat > "$dist/README.txt" <<EOF
 Kavach $version
 
