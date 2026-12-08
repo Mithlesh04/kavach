@@ -74,11 +74,6 @@ pub const CTRL: u8 = 2;
 pub const ALT: u8 = 4;
 pub const META: u8 = 8;
 
-/// Presses this close in time and place make one more click: the
-/// defaults of Windows, macOS and GNOME (spec 14.22).
-const CLICK_TIME: Duration = Duration::from_millis(500);
-const CLICK_PLACE: f64 = 4.0;
-
 /// One event: its kind, four numbers, and the text of a key or of typing.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Event {
@@ -119,7 +114,7 @@ fn full(kind: i64, numbers: [f64; 4], text: String) -> Event {
     }
 }
 
-/// The last press, to count clicks (spec 14.22).
+/// The last press, to count clicks (spec 14.22.2).
 #[derive(Clone, Copy, Debug, Default)]
 pub(crate) struct Press {
     button: f64,
@@ -129,11 +124,20 @@ pub(crate) struct Press {
 }
 
 impl Press {
-    /// How many clicks a press of `button` at `place`, at `now`, makes.
-    pub(crate) fn count(&mut self, button: f64, place: (f64, f64), now: Instant) -> u32 {
-        let near = (place.0 - self.place.0).abs() <= CLICK_PLACE
-            && (place.1 - self.place.1).abs() <= CLICK_PLACE;
-        let soon = self.at.is_some_and(|t| now.duration_since(t) <= CLICK_TIME);
+    /// How many clicks a press of `button` at `place`, at `now`, makes:
+    /// one more than the last when it comes within `limits`, the system's
+    /// double-click time and distance (spec 14.22.4), of the last press.
+    pub(crate) fn count(
+        &mut self,
+        button: f64,
+        place: (f64, f64),
+        now: Instant,
+        limits: (Duration, f64),
+    ) -> u32 {
+        let (time, distance) = limits;
+        let near = (place.0 - self.place.0).abs() <= distance
+            && (place.1 - self.place.1).abs() <= distance;
+        let soon = self.at.is_some_and(|t| now.duration_since(t) <= time);
         self.clicks = if near && soon && button == self.button {
             self.clicks + 1
         } else {
@@ -289,7 +293,8 @@ pub(crate) fn translate(event: WindowEvent, inbox: &mut Inbox) -> Vec<Event> {
             };
             let down = state == ElementState::Pressed;
             let clicks = if down {
-                inbox.press.count(number, inbox.pointer, Instant::now())
+                let limits = crate::preferences::click_limits();
+                inbox.press.count(number, inbox.pointer, Instant::now(), limits)
             } else {
                 inbox.press.clicks()
             };

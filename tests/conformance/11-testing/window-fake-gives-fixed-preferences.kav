@@ -1,4 +1,4 @@
-// Rule: Under `with Window = fake`, `window.preferences()` gives the defaults, never the machine's: light, the accent `(r: 0.0, g: 0.47, b: 0.84)`, no high contrast, no reduced motion, text scale 1. A scripted `PreferencesChanged` comes like any other event.
+// Rule: Under `with Window = fake`, `window.preferences()` gives the defaults, never the machine's: light, the accent `(r: 0.0, g: 0.47, b: 0.84)`, no high contrast, no reduced motion, text scale 1, a caret shown for 530 ms, 3 lines a wheel notch, and a double click within 500 ms and 4 pixels. A scripted `PreferencesChanged` comes like any other event.
 // Spec: 11.5, 11.8, 14.22.4
 // expect test pass
 
@@ -7,6 +7,7 @@ use std.window
 test "the fake's preferences are the defaults" uses Window with Window = fake(events: [Event.PreferencesChanged]) {
     const p = window.preferences()
     assert p == Preferences(theme: Theme.Light, accent: (r: 0.0, g: 0.47, b: 0.84), high_contrast: false, reduced_motion: false, text_scale: 1.0)
+    assert (p.caret_blink_ms, p.wheel_lines, p.double_click_ms, p.double_click_distance) == (530, 3, 500, 4)
     const win = try window.open("Notes", 640, 480)
     assert win.events() == [Event.PreferencesChanged]
     assert window.preferences() == p

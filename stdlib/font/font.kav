@@ -149,6 +149,54 @@ pub fn fallback(text: String) -> InstalledFont? uses System {
     installed()[k]
 }
 
+/// The family the system draws its own windows' text in, and its size
+/// in points (spec 14.31.2).
+pub fn system_ui() -> (family: String, size: Float) uses System
+    ensure result.size > 0.0
+{
+    system_font(font.machine_text_id(9))
+}
+
+/// The fixed-width family for code and terminals, and its size in
+/// points.
+pub fn fixed_width() -> (family: String, size: Float) uses System
+    ensure result.size > 0.0
+{
+    system_font(font.machine_text_id(10))
+}
+
+/// A system font from the runtime's text, its family and its size on
+/// two lines; a name of no font, as `Sans`, is the first installed family
+/// it stands for.
+fn system_font(text: String) -> (family: String, size: Float) uses System {
+    const lines = text.split(`\n`)
+    const size = Float(lines.get(1) ?? "") catch e => 10.0
+    const size_ok = if size > 0.0 { size } else { 10.0 }
+    const choices = usual(lines[0])
+    if choices.is_empty() {
+        return (family: lines[0], size: size_ok)
+    }
+    const families = installed().map(f => f.family)
+    const found = choices.find(c => families.any(f => f == c)) ?? lines[0]
+    (family: found, size: size_ok)
+}
+
+/// The families a name of no font stands for, in the order they are
+/// tried, as Linux's font service has them; `[]` for any other name.
+fn usual(name: String) -> [String]
+    example usual("Monospace") == ["DejaVu Sans Mono", "Noto Sans Mono", "Liberation Mono", "Menlo", "Courier New"]
+    example usual(" sans ") == ["DejaVu Sans", "Noto Sans", "Liberation Sans", "Helvetica Neue", "Arial"]
+    example usual("Segoe UI") == []
+{
+    const sans = ["DejaVu Sans", "Noto Sans", "Liberation Sans", "Helvetica Neue", "Arial"]
+    match name.trim().lower() {
+        "sans" => sans,
+        "sans-serif" => sans,
+        "monospace" => ["DejaVu Sans Mono", "Noto Sans Mono", "Liberation Mono", "Menlo", "Courier New"],
+        _ => [],
+    }
+}
+
 /// The font in an OpenType or TrueType file's bytes.
 pub fn load(bytes: Bytes) -> Font ! FontError {
     const m = try font.metrics_id(bytes)

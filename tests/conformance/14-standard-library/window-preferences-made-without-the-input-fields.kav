@@ -1,0 +1,10 @@
+// Rule: The caret's blink, the wheel's step and the double click have defaults in `Preferences`: 530, 3, 500 and 4, so a `Preferences` made with only the first five fields still makes one.
+// Spec: 14.22.4
+// expect output: 530 3 500 4
+
+use std.window
+
+fn main() {
+    const p = Preferences(theme: Theme.Light, accent: (r: 0.0, g: 0.47, b: 0.84), high_contrast: false, reduced_motion: false, text_scale: 1.0)
+    print(`{p.caret_blink_ms} {p.wheel_lines} {p.double_click_ms} {p.double_click_distance}`)
+}

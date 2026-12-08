@@ -235,10 +235,12 @@ RunCores,
 /// `std.system` (spec 14.25, `runtime/native/src/rt_machine.rs`): fact
 /// `a` of the machine as text, then as a number, and the GPUs as four
 /// texts each. `time.local_zone()` and `app.languages()` and `region()`
-/// read facts 6, 7 and 8 (spec 14.4, 14.30).
+/// read facts 6, 7 and 8 (spec 14.4, 14.30), and `font.system_ui()` and
+/// `fixed_width()` facts 9 and 10 (spec 14.31.2).
 MachineText,
     std time.machine_text_id(which: Int) -> String
     std app.machine_text_id(which: Int) -> String
+    std font.machine_text_id(which: Int) -> String
 MachineNumber,
 MachineGpus,
     std gpu.devices_id() -> [String]

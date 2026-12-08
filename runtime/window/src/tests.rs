@@ -184,13 +184,34 @@ fn text_field_events_carry_what_a_text_box_needs() {
     let mut p = Press::default();
     let t = std::time::Instant::now();
     let ms = |n| t + Duration::from_millis(n);
-    assert_eq!(p.count(0.0, (10.0, 10.0), t), 1);
-    assert_eq!(p.count(0.0, (12.0, 9.0), ms(300)), 2);
-    assert_eq!(p.count(0.0, (12.0, 9.0), ms(600)), 3);
+    let usual = (Duration::from_millis(500), 4.0);
+    assert_eq!(p.count(0.0, (10.0, 10.0), t, usual), 1);
+    assert_eq!(p.count(0.0, (12.0, 9.0), ms(300), usual), 2);
+    assert_eq!(p.count(0.0, (12.0, 9.0), ms(600), usual), 3);
     assert_eq!(p.clicks(), 3, "the release gives the press's count");
-    assert_eq!(p.count(1.0, (12.0, 9.0), ms(700)), 1, "another button");
-    assert_eq!(p.count(1.0, (30.0, 9.0), ms(800)), 1, "another place");
-    assert_eq!(p.count(1.0, (30.0, 9.0), ms(1400)), 1, "too slow");
+    assert_eq!(p.count(1.0, (12.0, 9.0), ms(700), usual), 1, "another button");
+    assert_eq!(p.count(1.0, (30.0, 9.0), ms(800), usual), 1, "another place");
+    assert_eq!(p.count(1.0, (30.0, 9.0), ms(1400), usual), 1, "too slow");
+}
+
+#[test]
+fn clicks_are_counted_within_the_system_s_limits() {
+    use super::events::Press;
+    let t = std::time::Instant::now();
+    let ms = |n| t + Duration::from_millis(n);
+    // A slow double click and a wide one: 900 ms and 10 pixels.
+    let wide = (Duration::from_millis(900), 10.0);
+    let mut p = Press::default();
+    assert_eq!(p.count(0.0, (0.0, 0.0), t, wide), 1);
+    assert_eq!(p.count(0.0, (10.0, -10.0), ms(800), wide), 2);
+    assert_eq!(p.count(0.0, (21.0, -10.0), ms(900), wide), 1, "11 pixels across");
+    // A quick, narrow one: 200 ms and 1 pixel.
+    let narrow = (Duration::from_millis(200), 1.0);
+    let mut p = Press::default();
+    assert_eq!(p.count(0.0, (5.0, 5.0), t, narrow), 1);
+    assert_eq!(p.count(0.0, (5.0, 6.0), ms(200), narrow), 2);
+    assert_eq!(p.count(0.0, (5.0, 6.0), ms(401), narrow), 1, "201 ms later");
+    assert_eq!(p.count(0.0, (5.0, 8.0), ms(450), narrow), 1, "2 pixels down");
 }
 
 #[test]

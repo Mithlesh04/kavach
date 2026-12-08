@@ -39,12 +39,15 @@ mod system {
 }
 
 /// What `kavach test`'s fakes give (spec 11.5): fact `which` of
-/// `machine::text`, the zone (6), the languages (7) and the region (8).
+/// `machine::text`, the zone (6), the languages (7), the region (8), and
+/// the system's interface (9) and fixed-width (10) fonts (spec 14.31.2).
 pub fn faked(which: i64) -> &'static str {
     match which {
         6 => "UTC",
         7 => "en-US",
         8 => "US",
+        9 => "Noto Sans\n10.0",
+        10 => "Noto Sans Mono\n10.0",
         _ => "",
     }
 }

@@ -14,8 +14,9 @@ use std::rc::Rc;
 
 impl<'a> Interp<'a> {
     /// `font.metrics_id`, `shape_id`, `atlas_id`, `atlas_base_id`,
-    /// `atlas_boxes_id`, `atlas_pixels_id`, and the installed fonts':
-    /// `installed_id`, `fallback_id` and `file_id`.
+    /// `atlas_boxes_id`, `atlas_pixels_id`, the installed fonts':
+    /// `installed_id`, `fallback_id` and `file_id`, and the system's own,
+    /// `machine_text_id`.
     pub(crate) fn font_call(&mut self, name: &str, args: &[Value<'a>], span: Span) -> Eval<'a> {
         let bytes = match args.first() {
             Some(Value::Bytes(b)) => Rc::clone(b),
@@ -37,6 +38,16 @@ impl<'a> Interp<'a> {
             Some(Value::Str(s)) => s.to_string(),
             _ => String::new(),
         };
+        // The system's own fonts (spec 14.31.2), facts 9 and 10 of the
+        // machine; a fake `System` (11.5, 11.8) gives fixed ones.
+        #[cfg(feature = "system")]
+        if name == "machine_text_id" {
+            let fact = match self.faking("System") {
+                true => kavach_runtime_process::locale::faked(id).to_string(),
+                false => kavach_runtime_process::machine::text(id),
+            };
+            return Ok(self.str_value(&fact));
+        }
         let numbers = |i: usize| match args.get(i) {
             Some(Value::List(items)) => (items.iter())
                 .map(|v| match v {

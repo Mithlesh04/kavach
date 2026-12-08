@@ -347,6 +347,7 @@ mod tests {
             ("time", "machine_text_id", RtOp::MachineText),
             ("app", "machine_text_id", RtOp::MachineText),
             ("app", "keep_awake_id", RtOp::MachineKeepAwake),
+            ("font", "machine_text_id", RtOp::MachineText),
         ];
         for (module, name, o) in hooks {
             let b = builtin(module, name).expect("in the catalog");

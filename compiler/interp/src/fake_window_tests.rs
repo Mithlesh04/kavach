@@ -226,6 +226,9 @@ fn preferences_are_the_case_s_until_they_change() {
         for p in [first, now] {
             assert!(p[..6].iter().all(|v| (0.0..=1.0).contains(v)));
             assert!([1.0, 1.25, 1.5, 2.0].contains(&p[6]));
+            assert!([0.0, 530.0, 600.0].contains(&p[7]), "the caret");
+            assert!([0.0, 1.0, 3.0, 5.0].contains(&p[8]), "the wheel");
+            assert!(p[9] > 0.0 && p[10] > 0.0, "a double click");
         }
     }
     assert!(dark, "some cases are dark");

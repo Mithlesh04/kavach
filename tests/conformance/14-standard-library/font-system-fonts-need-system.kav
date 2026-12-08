@@ -1,0 +1,12 @@
+// Rule: Reading the system's own fonts needs `System`, as listing the installed fonts does.
+// Spec: 14.31.2, 8.1
+// expect compile error
+
+use std.font
+
+pub fn body_size() -> Float uses Console {
+    font.system_ui().size * 4.0 / 3.0       // error: `body_size` uses System (through `system_ui`), but its `uses` clause doesn't list it
+}
+
+fn main() {
+}

@@ -1,0 +1,14 @@
+// Rule: `window.preferences()` also gives how long a caret stays shown (0 when it doesn't blink), the lines a notch of the wheel scrolls (0 for a page), and the most milliseconds and pixels between the presses of a double click, each an `Int`, the double click's above 0.
+// Spec: 14.22.4
+// expect output: caret: true
+// expect output: wheel: true
+// expect output: double click: true
+
+use std.window
+
+fn main() uses Window, Console {
+    const p = window.preferences()
+    print(`caret: {p.caret_blink_ms >= 0}`)
+    print(`wheel: {p.wheel_lines >= 0}`)
+    print(`double click: {p.double_click_ms > 0 and p.double_click_distance > 0}`)
+}

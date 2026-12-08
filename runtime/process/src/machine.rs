@@ -48,8 +48,10 @@ pub struct Cpu {
 
 /// Fact `which` as text: 0 the system's name, 1 its version, 2 the
 /// architecture, 3 the processor's model, 4 its maker, 5 the hostname,
-/// 6 the time zone's name, 7 the person's languages, one a line, and 8
-/// their region (`locale.rs`).
+/// 6 the time zone's name, 7 the person's languages, one a line, 8
+/// their region (`locale.rs`), and 9 and 10 the system's interface and
+/// fixed-width fonts, each its family and its size on two lines
+/// (`fonts.rs`).
 pub fn text(which: i64) -> String {
     match which {
         0 => std::env::consts::OS.to_string(),
@@ -61,6 +63,8 @@ pub fn text(which: i64) -> String {
         6 => crate::locale::zone(),
         7 => crate::locale::languages().join("\n"),
         8 => crate::locale::region(),
+        9 => crate::fonts::text(false),
+        10 => crate::fonts::text(true),
         _ => String::new(),
     }
 }

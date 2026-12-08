@@ -46,12 +46,13 @@ fn next_change(id: i64, line: i32) -> Option<Change> {
 
 crate::rt_data::entry!(kv_rt_machine, |op, a, b, c, code, line| {
     match op {
-        // The zone on a fake clock, and the languages and region under a
-        // fake `System`, are the fakes' (spec 14.4, 14.30, 11.5).
+        // The zone on a fake clock, and the languages, region and the
+        // system's fonts under a fake `System`, are the fakes' (spec 14.4,
+        // 14.30, 14.31.2, 11.5).
         RtOp::MachineText => {
             let fake = match a {
                 6 => crate::rt_std::faking("Clock"),
-                7 | 8 => crate::rt_std::faking("System"),
+                7..=10 => crate::rt_std::faking("System"),
                 _ => false,
             };
             let text = match fake {

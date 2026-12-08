@@ -58,7 +58,7 @@ fn left_out(module: &str, name: &str, args: &crate::calls::Args<'_>) -> Option<A
             ("input", _) => Answer::Stop("Input"),
             ("audio", _) => Answer::Stop("Audio"),
             ("process", _) => Answer::Stop("Process"),
-            ("system", _) | ("app", "machine_text_id") => Answer::Stop("System"),
+            ("system", _) | ("app" | "font", "machine_text_id") => Answer::Stop("System"),
             ("net", _) => Answer::Stop("Net"),
             ("fs", n) if n.starts_with("watch_") => Answer::Stop("file watching"),
             ("compress", "encode_bytes" | "decode_bytes") if zstd => Answer::Stop("zstd"),

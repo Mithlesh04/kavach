@@ -214,6 +214,7 @@ pub mod acts;
 pub mod awake;
 pub mod desktop;
 pub mod events;
+pub mod fonts;
 pub mod locale;
 pub mod machine;
 pub mod monitors;

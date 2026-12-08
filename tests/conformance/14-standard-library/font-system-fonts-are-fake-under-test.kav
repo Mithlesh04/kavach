@@ -1,0 +1,10 @@
+// Rule: Under `kavach test`, with `System` faked, the system's fonts are `Noto Sans` and `Noto Sans Mono`, each at 10 points, never the machine's.
+// Spec: 14.31.2, 11.5, 11.8
+// expect test pass
+
+use std.font
+
+test "a fake System gives fixed fonts" uses System with System = fake {
+    assert font.system_ui() == (family: "Noto Sans", size: 10.0)
+    assert font.fixed_width() == (family: "Noto Sans Mono", size: 10.0)
+}

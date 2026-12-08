@@ -14,14 +14,21 @@ use std.window
 pub type Theme = Light | Dark
 
 /// What the person chose for their desktop: dark or light, the accent
-/// colour (each part from 0 to 1), high contrast, less motion, and how
-/// much larger to draw text.
+/// colour (each part from 0 to 1), high contrast, less motion, how much
+/// larger to draw text; how long a caret stays shown, then hidden (0: it
+/// doesn't blink), the lines a notch of the wheel scrolls (0: a page),
+/// and the most milliseconds and pixels between the presses of a double
+/// click.
 pub type Preferences {
     pub theme: Theme
     pub accent: (r: Float, g: Float, b: Float)
     pub high_contrast: Bool
     pub reduced_motion: Bool
     pub text_scale: Float
+    pub caret_blink_ms: Int = 530
+    pub wheel_lines: Int = 3
+    pub double_click_ms: Int = 500
+    pub double_click_distance: Int = 4
 }
 
 /// The desktop's preferences now; the defaults where the system doesn't
@@ -33,16 +40,17 @@ pub fn preferences() -> Preferences uses Window
     preferences_of(window.preferences_id())
 }
 
-/// Preferences from the runtime's seven numbers: 1 for dark, the
-/// accent's three parts, 1 for high contrast, 1 for reduced motion, and
-/// the text scale. Too few numbers give the defaults.
+/// Preferences from the runtime's eleven numbers: 1 for dark, the
+/// accent's three parts, 1 for high contrast, 1 for reduced motion, the
+/// text scale, the caret's blink, the wheel's step, and the double
+/// click's time and distance. Too few numbers give the defaults.
 fn preferences_of(n: [Float]) -> Preferences
-    example preferences_of([1.0, 0.25, 0.5, 0.75, 0.0, 1.0, 1.5]) == Preferences(theme: Theme.Dark, accent: (r: 0.25, g: 0.5, b: 0.75), high_contrast: false, reduced_motion: true, text_scale: 1.5)
+    example preferences_of([1.0, 0.25, 0.5, 0.75, 0.0, 1.0, 1.5, 0.0, 5.0, 400.0, 2.0]) == Preferences(theme: Theme.Dark, accent: (r: 0.25, g: 0.5, b: 0.75), high_contrast: false, reduced_motion: true, text_scale: 1.5, caret_blink_ms: 0, wheel_lines: 5, double_click_ms: 400, double_click_distance: 2)
     example preferences_of([]) == Preferences(theme: Theme.Light, accent: (r: 0.0, g: 0.47, b: 0.84), high_contrast: false, reduced_motion: false, text_scale: 1.0)
-    example preferences_of([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5]).text_scale == 1.0
+    example preferences_of([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 530.0, 3.0, 500.0, 4.0]).text_scale == 1.0
 {
-    const v = if n.len() >= 7 { n } else { [0.0, 0.0, 0.47, 0.84, 0.0, 0.0, 1.0] }
+    const v = if n.len() >= 11 { n } else { [0.0, 0.0, 0.47, 0.84, 0.0, 0.0, 1.0, 530.0, 3.0, 500.0, 4.0] }
     const theme = if v[0] > 0.0 { Theme.Dark } else { Theme.Light }
     const scale = if v[6] >= 1.0 { v[6] } else { 1.0 }
-    Preferences(theme: theme, accent: (r: v[1], g: v[2], b: v[3]), high_contrast: v[4] > 0.0, reduced_motion: v[5] > 0.0, text_scale: scale)
+    Preferences(theme: theme, accent: (r: v[1], g: v[2], b: v[3]), high_contrast: v[4] > 0.0, reduced_motion: v[5] > 0.0, text_scale: scale, caret_blink_ms: Int(v[7]), wheel_lines: Int(v[8]), double_click_ms: Int(v[9]), double_click_distance: Int(v[10]))
 }

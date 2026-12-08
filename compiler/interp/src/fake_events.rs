@@ -109,9 +109,9 @@ impl Windows {
         }
     }
 
-    /// The case's desktop preferences, as seven numbers (spec 11.5): the
-    /// same at every look, until a generated `PreferencesChanged`.
-    pub(crate) fn preferences(&mut self) -> [f64; 7] {
+    /// The case's desktop preferences, as eleven numbers (spec 11.5):
+    /// the same at every look, until a generated `PreferencesChanged`.
+    pub(crate) fn preferences(&mut self) -> [f64; 11] {
         if let Some(p) = self.preferences {
             return p;
         }
@@ -121,8 +121,9 @@ impl Windows {
     }
 
     /// Preferences chosen from the case: either theme, one of four
-    /// accents, each flag, and a text scale from 1 to 2.
-    fn chosen_preferences(&mut self) -> [f64; 7] {
+    /// accents, each flag, a text scale from 1 to 2, a caret that blinks
+    /// or not, a wheel step of a page or some lines, and a double click.
+    fn chosen_preferences(&mut self) -> [f64; 11] {
         let accents = [
             [0.0, 0.47, 0.84],
             [0.91, 0.07, 0.14],
@@ -133,7 +134,23 @@ impl Windows {
         let (dark, contrast, still) = (self.pick(2), self.pick(2), self.pick(2));
         let scale = self.pick_of(&[1.0, 1.25, 1.5, 2.0]);
         let [dark, contrast, still] = [dark, contrast, still].map(|v| v as f64);
-        [dark, r, g, b, contrast, still, scale]
+        let caret = self.pick_of(&[0.0, 530.0, 600.0]);
+        let wheel = self.pick_of(&[0.0, 1.0, 3.0, 5.0]);
+        let click_ms = self.pick_of(&[200.0, 500.0, 900.0]);
+        let click_distance = self.pick_of(&[1.0, 4.0, 10.0]);
+        [
+            dark,
+            r,
+            g,
+            b,
+            contrast,
+            still,
+            scale,
+            caret,
+            wheel,
+            click_ms,
+            click_distance,
+        ]
     }
 
     /// The case's gamepads: none, or one with generated state; the same

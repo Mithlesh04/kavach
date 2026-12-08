@@ -44,8 +44,11 @@ pub(crate) const MONITOR: [f64; 11] = MONITORS[0];
 
 /// The preferences a `test` block's fake gives (spec 11.5): light,
 /// Windows' default blue, no high contrast, no reduced motion, text at
-/// scale 1, as `kavach_runtime_process::desktop` numbers them.
-pub(crate) const PREFERENCES: [f64; 7] = [0.0, 0.0, 0.47, 0.84, 0.0, 0.0, 1.0];
+/// scale 1, and the default caret, wheel and double click, as
+/// `kavach_runtime_process::desktop` numbers them.
+pub(crate) const PREFERENCES: [f64; 11] = [
+    0.0, 0.0, 0.47, 0.84, 0.0, 0.0, 1.0, 530.0, 3.0, 500.0, 4.0,
+];
 
 /// At most this many generated events come before `Closed`.
 const MOST_EVENTS: u64 = 24;
@@ -116,7 +119,7 @@ pub(crate) struct Windows {
     pads: Option<(Vec<f64>, Vec<String>)>,
     /// The case's desktop preferences, decided at the first look and
     /// again at each generated `PreferencesChanged` (spec 14.22.4).
-    preferences: Option<[f64; 7]>,
+    preferences: Option<[f64; 11]>,
 }
 
 impl Windows {
