@@ -1,0 +1,12 @@
+// Rule: `term.choose` prints the question, then each option on a line numbered from 1 (`1. tea`), asks for a number, and gives `none` at the end of input.
+// Spec: 14.13
+// expect output: Drink?
+// expect output:   1. tea
+// expect output:   2. coffee
+// expect output: Choose 1-2: none
+
+use std.term
+
+fn main() {
+    print(term.choose("Drink?", ["tea", "coffee"]))
+}

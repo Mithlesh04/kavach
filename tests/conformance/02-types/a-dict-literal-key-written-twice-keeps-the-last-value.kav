@@ -1,0 +1,8 @@
+// Rule: in a dict literal with a key written twice, the last value wins.
+// Spec: 2.2
+// expect output: {"a": 2, "b": 5}
+
+fn main() {
+    const d = {"a": 1, "b": 5, "a": 2}
+    print(d)
+}

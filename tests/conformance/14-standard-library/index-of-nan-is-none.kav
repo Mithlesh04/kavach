@@ -1,0 +1,11 @@
+// Rule: `index_of(x)` compares with `==`, so a NaN is never found: `index_of(NaN)` is `none`.
+// Spec: 14.2
+// expect output: none
+// expect output: 1
+
+fn main() {
+    const nan = 0.0 / 0.0
+    const xs = [nan, 1.0]
+    print(xs.index_of(nan))
+    print(xs.index_of(1.0) ?? -1)
+}

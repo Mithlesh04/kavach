@@ -1,0 +1,11 @@
+// Rule: `==` on `Decimal`s compares their values and ignores their scale: `1.50 == 1.5`.
+// Spec: 2.1
+// expect output: true
+// expect output: false
+
+fn main() {
+    let a: Decimal = 1.50
+    let b: Decimal = 1.5
+    print(a == b)
+    print(a == Decimal("1.51"))
+}

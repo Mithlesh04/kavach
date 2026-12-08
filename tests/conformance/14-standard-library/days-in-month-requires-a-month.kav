@@ -1,0 +1,15 @@
+// Rule: `time.days_in_month` requires a month from 1 to 12: month 13, worked out while running, is a contract panic.
+// Spec: 14.4
+// expect output: 31
+// expect panic: contract failed: require month >= 1 and month <= 12
+
+use std.time
+
+fn month_after(month: Int) -> Int {
+    month + 1
+}
+
+fn main() {
+    print(time.days_in_month(2026, month_after(11)))
+    print(time.days_in_month(2026, month_after(12)))
+}

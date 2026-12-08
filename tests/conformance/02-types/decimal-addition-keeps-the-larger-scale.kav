@@ -1,0 +1,12 @@
+// Rule: `Decimal` `+` keeps the larger scale of its two sides: `1.50 + 1` is `2.50`.
+// Spec: 2.1
+// expect output: 2.50
+// expect output: 3.75
+
+fn main() {
+    let price: Decimal = 1.50
+    let one: Decimal = 1
+    print(price + one)
+    let half: Decimal = 1.5
+    print(half + Decimal("2.25"))
+}

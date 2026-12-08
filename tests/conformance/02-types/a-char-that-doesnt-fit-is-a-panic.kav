@@ -1,0 +1,9 @@
+// Rule: converting a `Char` to a whole-number type too small for it is a panic: `Int8('é')`.
+// Spec: 2.1
+// expect output: 97
+// expect panic: é doesn't fit in Int8
+
+fn main() {
+    print(Int8('a'))
+    print(Int8('é'))
+}

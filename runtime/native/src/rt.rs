@@ -254,6 +254,10 @@ pub fn panic_with(message: &str, line: i32) -> ! {
 
 /// Shows `bits` as a value of integer type `t`.
 pub fn show_int(bits: i64, t: Type) -> String {
+    // A `Char` converted to a number shows as itself: `é` (spec 2.1).
+    if t == Type::Char {
+        return char::from_u32(bits as u32).map_or_else(|| bits.to_string(), String::from);
+    }
     if t.is_signed() {
         bits.to_string()
     } else {

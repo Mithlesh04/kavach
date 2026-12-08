@@ -1,0 +1,12 @@
+// Rule: `j == 2`, with `j` a `Json`, makes `2` a `Json` and compares the two.
+// Spec: 2.12
+// expect output: true
+// expect output: false
+
+use std.json
+
+fn main() ! Error {
+    const count = try json.parse("2")
+    print(count == 2)
+    print(count == 3)
+}

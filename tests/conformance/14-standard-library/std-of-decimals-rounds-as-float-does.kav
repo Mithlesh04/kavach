@@ -1,0 +1,12 @@
+// Rule: `std` of any number type gives a `Float`, rounded as the same numbers as `Float`s give it.
+// Spec: 14.2
+// expect output: 1.5275252316519468
+// expect output: true true
+
+fn main() {
+    const floats = [1.0, 2.0, 4.0]
+    const decimals: [Decimal] = [1, 2, 4]
+    const whole = [1, 2, 4]
+    print(floats.std(x => x) ?? 0.0)
+    print(decimals.std(x => x) == floats.std(x => x), whole.std(x => x) == floats.std(x => x))
+}

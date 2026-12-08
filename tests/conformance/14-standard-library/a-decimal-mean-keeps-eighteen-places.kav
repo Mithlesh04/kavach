@@ -1,0 +1,8 @@
+// Rule: the `mean` of `Decimal`s that doesn't end keeps 18 places after the point.
+// Spec: 14.2, 5.10
+// expect output: 1.666666666666666666
+
+fn main() {
+    const ds: [Decimal] = [1, 2, 2]
+    print(ds.mean(x => x) ?? Decimal("0"))
+}

@@ -1,0 +1,10 @@
+// Rule: `is_full()` on a list, dict or set with no limit is `false`.
+// Spec: 2.2
+// expect output: false false false
+
+fn main() {
+    const xs = [1, 2]
+    const d = {"a": 1}
+    const s = Set.of(1)
+    print(xs.is_full(), d.is_full(), s.is_full())
+}

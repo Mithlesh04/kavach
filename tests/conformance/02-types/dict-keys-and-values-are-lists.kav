@@ -1,0 +1,12 @@
+// Rule: a dict's `keys()` and `values()` give lists, in the dict's order.
+// Spec: 2.2
+// expect output: ["a", "b"] [1, 2]
+// expect output: 2
+
+fn main() {
+    const d = {"a": 1, "b": 2}
+    const ks: [String] = d.keys()
+    const vs: [Int] = d.values()
+    print(ks, vs)
+    print(ks.len())
+}
