@@ -377,6 +377,7 @@ mod tests {
         );
         let families = [
             "fs", "cli", "net", "devices", "window", "audio", "image", "gpu", "ai", "time", "app",
+            "font",
         ];
         assert_eq!(
             marked.filter(|b| families.contains(&b.recv)).count(),
