@@ -233,7 +233,7 @@ built .kavach/bundle/notes
 
 ## What a built program needs
 
-An executable from `kavach build` holds the program and Kavach's run time, so a person who runs it needs no Kavach, no Rust and no C compiler. It needs only libraries the system already has. The numbers below were checked on <MEASURE: date> with programs built by Kavach <MEASURE: version or commit> (to-do step 7 item 2, ask 36).
+An executable from `kavach build` holds the program and Kavach's run time, so a person who runs it needs no Kavach, no Rust and no C compiler. It needs only libraries the system already has (to-do step 7 item 2, ask 36).
 
 | | Windows | Linux |
 |---|---|---|
@@ -244,17 +244,23 @@ An executable from `kavach build` holds the program and Kavach's run time, so a 
 
 ### Windows
 
+The Windows numbers were read with `dumpbin` from programs Kavach built on 2026-12-08 (commit `fe825f23`).
+
 - **No Visual C++ redistributable.** The start-up code of the C run time and `vcruntime` are linked into the program, so it doesn't need `VCRUNTIME140.dll`, which a fresh Windows may lack. The Universal C Run Time (`api-ms-win-crt-*.dll`) stays a DLL: it is part of every Windows from 10 on.
-- **Windows 10 or newer.** The program calls functions older Windows lack, such as `WaitOnAddress` and `ProcessPrng`, and its manifest (10.5) names Windows 10. The executable's header says 6.00, but that is only the linker's default: Windows 7, 8 and 8.1 aren't supported.
-- **The DLLs it imports.** `dumpbin /dependents` lists only DLLs that come with Windows. A program imports only what it calls:
+- **Windows 10 or newer.** The program calls functions older Windows lack, `WaitOnAddress`, `ProcessPrng` and `CreateWaitableTimerExW` among them, and its manifest (10.5) names Windows 10. The executable's header says 6.00 (Windows Vista), but that is only the linker's default: Windows 7, 8 and 8.1 aren't supported (for a maintainer's review).
+- **The DLLs it imports** (`dumpbin /dependents`) all come with Windows. A program imports only what it calls. Every program imports `kernel32.dll`, `ntdll.dll`, `bcryptprimitives.dll`, `api-ms-win-core-synch-l1-2-0.dll` and the Universal C Run Time; a program that uses more imports more:
 
-| A program that… | Imports |
+| A program that… | Also imports |
 |---|---|
-| prints and ends | <MEASURE> |
-| uses the network (14.10) | also `ws2_32.dll`, `bcrypt.dll` |
-| shows a window (14.22) | <MEASURE: also `user32.dll`, `gdi32.dll`, …> |
+| prints and ends | nothing more |
+| connects over the network (14.10) | `ws2_32.dll`, `mswsock.dll`, `bcrypt.dll`, `crypt32.dll`, `advapi32.dll` |
+| shows a window and draws its own pixels (14.22.5) | `user32.dll`, `gdi32.dll`, `imm32.dll`, `uxtheme.dll`, `dwmapi.dll`, `ole32.dll`, `shell32.dll`, `advapi32.dll` |
+| draws with the GPU (14.24) | the above, and `dxgi.dll`, `opengl32.dll`, `setupapi.dll`, `oleaut32.dll`, `psapi.dll`, `pdh.dll`, `netapi32.dll`, `iphlpapi.dll` |
+| plays sound (14.27) | `ole32.dll`, `oleaut32.dll`, `combase.dll`, `mmdevapi.dll`, `api-ms-win-core-winrt-error-l1-1-0.dll` |
+| reads game controllers (14.26) | `user32.dll`, `gdi32.dll`, `ole32.dll`, `oleaut32.dll`, `shell32.dll`, `advapi32.dll`, `winmm.dll`, `cfgmgr32.dll`, and two more C run time DLLs |
+| opens a file dialog (14.30) | `user32.dll`, `ole32.dll`, `combase.dll`, `shell32.dll` |
 
-- **What a window program loads as it runs.** Drawing (14.24) loads Direct3D 12 (`d3d12.dll`, `dxgi.dll`, and `d3dcompiler_47.dll` for its shaders), or Vulkan (`vulkan-1.dll`) from the GPU's driver. All of them come with Windows 10, apart from Vulkan, which comes with the driver. With no usable GPU, drawing falls back to WARP, Windows' own software GPU (14.24.2). A `dxcompiler.dll` the program finds beside it or on `PATH` is used instead of `d3dcompiler_47.dll`; it is never needed.
+- **What a program that draws loads as it runs.** Drawing loads Direct3D 12 (`d3d12.dll`, and `d3dcompiler_47.dll` for its shaders) or Vulkan (`vulkan-1.dll`) when it starts. All of them come with Windows 10, apart from Vulkan, which comes with the GPU's driver. With no usable GPU, drawing falls back to WARP, Windows' own software GPU (14.24.2). A `dxcompiler.dll` the program finds beside it or on `PATH` is used instead of `d3dcompiler_47.dll`; it is never needed. This list is read from the code of `wgpu`, the library Kavach draws with, not yet from a running program on a fresh Windows.
 
 ### Linux
 
