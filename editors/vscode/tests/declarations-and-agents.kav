@@ -269,7 +269,8 @@ fn tags() {
 //                      ^^^ meta.template.expression.kavach
     const sheet = style`
         .button {
-//              ^ string.template.tagged.kavach - invalid.illegal.unclosed-brace.kavach - meta.template.expression.kavach
+//              ^ string.template.tagged.kavach - invalid.illegal.unclosed-brace.kavach
+//              ^ string.template.tagged.kavach - meta.template.expression.kavach
             color: red;
 //          ^^^^^ string.template.tagged.kavach - meta.template.expression.kavach
         }
