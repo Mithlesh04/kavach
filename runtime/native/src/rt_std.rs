@@ -221,6 +221,8 @@ pub fn std_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
             }
             return crate::rt_files::denied(&path);
         }
+        // Followed for `kavach run --watch` (spec 10.5).
+        crate::reads::note(op, &path, "");
     }
     // Under `kavach test`'s `Fs` fake, the disk in memory (spec 11.2).
     if file_op && let Some(v) = crate::rt_fake_fs::std_op(op, a, b, code) {

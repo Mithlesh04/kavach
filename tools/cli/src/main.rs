@@ -67,7 +67,7 @@ fn main() -> ExitCode {
 fn cli() -> ExitCode {
     // Run by `kavach run --watch`: note the files the program reads.
     if let Some(log) = std::env::var_os(watch::READS) {
-        kavach_interp::reads::start(Some(std::path::Path::new(&log)));
+        kavach_runtime_core::reads::start(Some(std::path::Path::new(&log)));
     }
     let (args, env_flags) = match env::take_flags(std::env::args().skip(1).collect()) {
         Ok(taken) => taken,

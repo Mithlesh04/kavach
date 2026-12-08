@@ -199,6 +199,7 @@ pub fn open(path: i64, size: Option<i64>, code: i64) -> i64 {
     if !crate::rt_scopes::allowed(&p) {
         return denied(&p);
     }
+    crate::reads::note(RtOp::FsLines, &p, "");
     // Under `kavach test`'s `Fs` fake, the file as it is now (spec 11.2).
     let opened = match crate::rt_fake_fs::read(&p) {
         Some(data) => data.map(|d| Source::Fake(std::io::Cursor::new(d))),

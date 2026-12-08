@@ -3,9 +3,10 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! `kavach run --watch` and `--hot` (spec 10.5): a file the program read
-//! runs it again when it changes, but not one it wrote itself; an
-//! embedded file runs a hot program again; and each message says which
-//! file changed, from the project's folder.
+//! runs it again when it changes, but not one it wrote itself, in the
+//! interpreter and in native code; an embedded file runs a hot program
+//! again; and each message says which file changed, from the project's
+//! folder.
 
 use std::io::{BufRead, BufReader, Read};
 use std::path::{Path, PathBuf};
@@ -21,10 +22,12 @@ fn scratch(name: &str) -> PathBuf {
     dir
 }
 
-/// `kavach run <mode> main.kav` in `dir`: its lines as they come.
-fn start(dir: &Path, mode: &str) -> (Child, mpsc::Receiver<String>) {
+/// `kavach run <modes…> main.kav` in `dir`: its lines as they come.
+fn start(dir: &Path, modes: &[&str]) -> (Child, mpsc::Receiver<String>) {
     let mut child = Command::new(env!("CARGO_BIN_EXE_kavach"))
-        .args(["run", mode, "main.kav"])
+        .arg("run")
+        .args(modes)
+        .arg("main.kav")
         .current_dir(dir)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -72,13 +75,14 @@ fn main() ! Error uses Fs {
 }
 ";
 
-#[test]
-fn a_file_the_program_read_runs_it_again_and_says_so() {
-    let dir = scratch("watch-reads");
+/// A file the program read runs it again when it changes, saying so; a
+/// file it wrote itself doesn't.
+fn read_file_runs_again(name: &str, modes: &[&str]) {
+    let dir = scratch(name);
     std::fs::write(dir.join("main.kav"), READS).unwrap();
     std::fs::write(dir.join("settings.txt"), "a").unwrap();
     std::fs::write(dir.join("assets/level.txt"), "1").unwrap();
-    let (child, rx) = start(&dir, "--watch");
+    let (child, rx) = start(&dir, modes);
     wait_for(&rx, "1");
     // The watcher looks a few times a second: let it see the file first.
     std::thread::sleep(Duration::from_millis(1500));
@@ -96,6 +100,16 @@ fn a_file_the_program_read_runs_it_again_and_says_so() {
         "{said}"
     );
     assert!(!said.contains("settings.txt"), "{said}");
+}
+
+#[test]
+fn a_file_the_program_read_runs_it_again_and_says_so() {
+    read_file_runs_again("watch-reads", &["--watch"]);
+}
+
+#[test]
+fn a_file_a_native_program_read_runs_it_again_and_says_so() {
+    read_file_runs_again("watch-reads-native", &["--watch", "--native"]);
 }
 
 const EMBEDS: &str = "use std.time
@@ -121,7 +135,7 @@ fn an_embedded_file_runs_a_hot_program_again_and_says_so() {
     let dir = scratch("hot-embeds");
     std::fs::write(dir.join("main.kav"), EMBEDS).unwrap();
     std::fs::write(dir.join("assets/level.txt"), "1").unwrap();
-    let (child, rx) = start(&dir, "--hot");
+    let (child, rx) = start(&dir, &["--hot"]);
     wait_for(&rx, "1");
     std::thread::sleep(Duration::from_millis(1000));
     std::fs::write(dir.join("assets/level.txt"), "2").unwrap();

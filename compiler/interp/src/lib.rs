@@ -71,7 +71,7 @@ mod patterns;
 mod places;
 mod processes;
 mod provided;
-pub mod reads;
+mod reads;
 mod receivers;
 mod recorded;
 mod reflect;

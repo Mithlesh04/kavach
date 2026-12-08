@@ -89,7 +89,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/registers.rs` | Volatile reads and writes through `Ptr` give the right values in native code and stay in LLVM's optimized code; a module from `kavach svd` sets and reads fields on memory of its own (spec 6.5) |
 | `tests/hot.rs` | `kavach run --hot`: a function changed while the program runs is swapped in keeping its values, and a new type runs it again, naming the type (spec 10.5) |
 | `tests/watch.rs` | `fs.watch` tells of a file written into a watched folder, interpreted and natively (spec 14.3) |
-| `tests/watch_files.rs` | `kavach run --watch` runs again when a file the program read changes, not one it wrote; `--hot` runs again when an embedded file changes; each saying which file (spec 10.5) |
+| `tests/watch_files.rs` | `kavach run --watch` runs again when a file the program read changes, not one it wrote, interpreted and natively; `--hot` runs again when an embedded file changes; each saying which file (spec 10.5) |
 | `tests/record_replay.rs` | `kavach run --replay` prints what the recorded run printed though the variables and files changed, and stops where the program asks something else (spec 10.18) |
 | `tests/fs_map.rs` | `fs.map` in native code maps the file instead of reading it (spec 14.3) |
 | `tests/app.rs` | `std.app`: a program's folders, and a crash report naming the functions that were running (spec 14.30) |

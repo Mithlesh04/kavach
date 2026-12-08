@@ -5,8 +5,9 @@
 //! What `kavach run --watch` and `--hot` look at (spec 10.5), and what
 //! changed: the files the program is built from (its source, its
 //! `kavach.toml`, the files it embeds), and the files inside the project
-//! it read while it ran, as the interpreter notes them
-//! (`kavach_interp::reads`). Paths are shown from the project's root.
+//! it read while it ran, as the interpreter and native code note them
+//! (`kavach_runtime_core::reads`). Paths are shown from the project's
+//! root.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -84,7 +85,7 @@ impl Looker {
             Some(log) => {
                 let _ = std::fs::write(log, "");
             }
-            None => kavach_interp::reads::reset(),
+            None => kavach_runtime_core::reads::reset(),
         }
     }
 
@@ -130,10 +131,10 @@ impl Looker {
     /// The files inside the project the program read and kept for itself.
     fn reads(&self) -> Vec<PathBuf> {
         let all = match &self.log {
-            Some(log) => {
-                kavach_interp::reads::from_log(&std::fs::read_to_string(log).unwrap_or_default())
-            }
-            None => kavach_interp::reads::watched(),
+            Some(log) => kavach_runtime_core::reads::from_log(
+                &std::fs::read_to_string(log).unwrap_or_default(),
+            ),
+            None => kavach_runtime_core::reads::watched(),
         };
         let inside = |p: &PathBuf| from_home(p, &self.home).is_some();
         all.into_iter().filter(inside).collect()

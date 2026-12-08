@@ -16,7 +16,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 /// The variable naming the file a program run by `--watch` notes the
-/// files it reads in (`kavach_interp::reads`).
+/// files it reads in (`kavach_runtime_core::reads`).
 pub(crate) const READS: &str = "KAVACH_WATCH_READS";
 
 /// `kavach run --watch …`; `None` for any other command.
@@ -102,7 +102,7 @@ fn watched(args: &[String]) -> Vec<PathBuf> {
 pub(crate) fn hot(path: &str, rest: &[&str]) -> ExitCode {
     let rest = rest.strip_prefix(&["--"]).unwrap_or(rest);
     let args: Vec<String> = rest.iter().map(|a| a.to_string()).collect();
-    kavach_interp::reads::start(None);
+    kavach_runtime_core::reads::start(None);
     let sources = folders(&[path.to_string()]);
     let home = home(Some(path));
     loop {

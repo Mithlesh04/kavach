@@ -32,6 +32,7 @@ pub(crate) fn reader_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) 
             if !crate::rt_scopes::allowed(&path) {
                 return crate::rt_files::denied(&path);
             }
+            crate::reads::note(op, &path, "");
             let p = path.clone();
             off(line, move || readers::open(&p))
                 .unwrap_or_else(|e| crate::rt_std::fail("open", &path, e))

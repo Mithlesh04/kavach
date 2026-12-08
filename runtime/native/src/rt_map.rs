@@ -68,6 +68,7 @@ pub fn map_op(path: i64, at: i64, len: i64, code: i64) -> i64 {
     if !crate::rt_scopes::allowed(&path) {
         return crate::rt_files::denied(&path);
     }
+    crate::reads::note(kavach_kir::RtOp::FsMap, &path, "");
     let len = if len < 0 { i64::MAX } else { len };
     // Under `kavach test`'s `Fs` fake, a copy of the part (spec 11.2).
     let mapped = match crate::rt_fake_fs::map(&path, at, len) {

@@ -39,6 +39,7 @@ mod place;
 mod print;
 pub mod processes;
 pub mod profiler;
+pub mod reads;
 pub mod refusals;
 pub mod regex;
 pub mod seeded;

@@ -35,6 +35,7 @@ crate::rt_data::entry!(kv_rt_writers, |op, a, b, c, code, line| {
             if !crate::rt_scopes::allowed(&path) {
                 return crate::rt_files::denied(&path);
             }
+            crate::reads::note(op, &path, "");
             let p = path.clone();
             off(line, move || writers::open(&p))
                 .unwrap_or_else(|e| crate::rt_std::fail("open", &path, e))

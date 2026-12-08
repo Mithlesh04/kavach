@@ -43,6 +43,7 @@ crate::rt_data::entry!(kv_rt_file_info, |op, a, b, c, code, line| {
     if let Some(v) = crate::rt_fake_fs::file_info_op(op, &path, &to, code) {
         return v;
     }
+    crate::reads::note(op, &path, &to);
     // The call runs on the runtime's pool while other tasks take their
     // turns (spec 9.7).
     use crate::rt_waits::off_worker as off;

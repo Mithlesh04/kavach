@@ -125,7 +125,7 @@ $ kavach run --watch
       draw(sprite)
   }
   ```
-- **In the interpreter only.** With `kavach run --watch --native`, the files the program reads aren't followed; its source, `kavach.toml` and embedded files are.
+- **In both engines.** `kavach run --watch --native` follows the files a program reads in native code as the interpreter does. A program built with `kavach build` notes nothing: only a program that `kavach run --watch` starts is followed.
 
 **Each run says why.** Every message names the files that changed, from the project's root (or the one file's folder), with `/` on every system: `src/orders.kav`, `assets/logo.png`. Several files changed at once are listed together: `-- running again: src/a.kav and assets/b.png changed`. The choices are in [decision 0158](../../decisions/0158-watching-the-files-a-program-reads.md).
 

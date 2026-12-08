@@ -33,6 +33,8 @@ crate::rt_data::entry!(kv_rt_watch, |op, a, _b, _c, code, _line| {
             if crate::rt_fake_fs::disk().is_some() {
                 return -1;
             }
+            // Its changes are the program's (spec 10.5).
+            crate::reads::note(op, &path, "");
             watch::watch(&path).unwrap_or_else(|e| crate::rt_std::fail("watch", &path, e))
         }
         // Waiting holds the task's turn, as a window's events do.

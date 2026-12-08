@@ -107,7 +107,7 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/std_font.rs` | `std.font` (spec 14.31), from `runtime/font` |
 | `src/hot.rs` | `kavach run --hot` (spec 10.5): the program's generations, each call and lambda run in its own, calls finding the newest version of a function, and a reload at a call when only bodies changed, or a restart saying why |
 | `src/hot_changes.rs` | What changed between two generations running hot: only function bodies, or a declaration, named in the message ("changed the type `Player`") |
-| `src/reads.rs` | The files a program read while it ran, less those it wrote or watches itself, for `kavach run --watch` and `--hot` (spec 10.5) |
+| `src/reads.rs` | What each `std.fs` call does to its paths for `kavach run --watch` and `--hot` (spec 10.5): a file read, or one left to the program (written, or watched itself), noted in `runtime/core`'s `reads.rs` |
 | `src/recorded.rs` | Recording and replaying a run (spec 10.18, decision 0173): the clock, waits, random numbers, environment variables and file reads answered through the run journal (`runtime/core`) |
 | `src/std_app.rs` | `std.app` (spec 14.30): folders, crash reports and dialogs; under `kavach test`, fake folders |
 | `src/std_math.rs` | `std.math`'s functions of floats (spec 14.5): a `Float32` worked out as a `Float` and rounded once |
