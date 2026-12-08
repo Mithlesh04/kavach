@@ -3,6 +3,7 @@
 - **Status:** Accepted (a maintainer chose 2026-12-07 and 2026-12-08: in this repo, layout variants made by the tool, a public dataset, and the choices below)
 - **Date:** 2026-12-08
 - **Changes:** new folder [tests/usage/](../../tests/usage/README.md) with its [format](../../tests/usage/format.md); new [docs/architecture/usage-tests.md](../architecture/usage-tests.md); spec [12.8](../spec/12-maintainability.md#128-stable-and-experimental-features) (decision [0190](0190-stable-and-experimental-features.md)); AGENTS.md sections 5 and 9
+- **Note (2026-12-09):** the tool is `kavach-usage-corpus`, a repo-only binary in `tools/usage-corpus/`, not a `kavach usage` command: a maintainer asked that nothing for the repository's own tests be confused with tools for developers who write Kavach. Where this record says `kavach usage`, read `kavach-usage-corpus`.
 
 ## Context
 
