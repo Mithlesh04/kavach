@@ -20,6 +20,7 @@ use winit::event_loop::{ActiveEventLoop, EventLoop, EventLoopProxy};
 use winit::window::{CursorGrabMode, Fullscreen, Window, WindowId};
 
 mod calls;
+mod drag;
 mod events;
 mod inbox;
 mod monitors;
@@ -27,6 +28,7 @@ mod pixels;
 mod preferences;
 mod settings;
 pub use calls::*;
+pub use drag::{DRAG_CANCELLED, DRAG_COPIED, DRAG_MOVED, DRAG_UNAVAILABLE, drag_out};
 pub use events::*;
 use inbox::{Inbox, hub};
 pub use inbox::{

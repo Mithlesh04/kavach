@@ -6,12 +6,14 @@
 // comes to them. The runtime opens them and gathers their events
 // (`runtime/window`), by the window's number; this file gives windows
 // their methods; `decoding.kav` turns the runtime's numbers into
-// `Event`s; `state.kav` minimizes, maximizes, hides and shows them.
+// `Event`s; `state.kav` minimizes, maximizes, hides and shows them;
+// `drag.kav` drags files and text out of them.
 
 use std.input
 use std.window
 use std.window.decoding
 use std.window.desktop
+use std.window.drag
 use std.window.pixels
 use std.window.state
 use std.window.state.{WindowState}

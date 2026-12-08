@@ -158,6 +158,19 @@ impl<'a> Interp<'a> {
                     }
                 }
             }
+            // Dragged out to another program, waited for (spec 14.22.7).
+            "drag_out_id" => {
+                let files: Vec<String> = match args.get(1) {
+                    Some(Value::List(xs)) => (xs.iter())
+                        .map(|x| match x {
+                            Value::Str(f) => f.to_string(),
+                            _ => String::new(),
+                        })
+                        .collect(),
+                    _ => Vec::new(),
+                };
+                Value::Int(i128::from(win::drag_out(n, &files, &text(2))), Prim::Int)
+            }
             "caret_id" => {
                 let part = |k: usize| match args.get(1) {
                     Some(Value::List(xs)) => match xs.get(k) {
@@ -308,6 +321,9 @@ impl<'a> Interp<'a> {
                 w.close(n);
                 Value::Unit
             }
+            // No one drops: a test never drags to the machine's other
+            // programs (spec 14.22.7).
+            "drag_out_id" => Value::Int(i128::from(win::DRAG_CANCELLED), Prim::Int),
             // The title, the caret, the input method, the locked pointer
             // and pixels from `present` (spec 14.22.5) show nothing here.
             _ => Value::Unit,

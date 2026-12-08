@@ -1,0 +1,23 @@
+// Rule: `DragOutcome` is `Copied`, `Moved`, `Cancelled` or `Unavailable`; a `match` over the four is complete.
+// Spec: 14.22.7
+// expect output: Copied: keep it
+// expect output: Moved: remove it
+// expect output: Cancelled: keep it
+// expect output: Unavailable: keep it
+
+use std.window
+
+fn after(outcome: DragOutcome) -> String {
+    match outcome {
+        DragOutcome.Copied => "keep it",
+        DragOutcome.Moved => "remove it",
+        DragOutcome.Cancelled => "keep it",
+        DragOutcome.Unavailable => "keep it",
+    }
+}
+
+fn main() uses Console {
+    for o in [DragOutcome.Copied, DragOutcome.Moved, DragOutcome.Cancelled, DragOutcome.Unavailable] {
+        print(`{o}: {after(o)}`)
+    }
+}

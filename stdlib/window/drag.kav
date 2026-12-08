@@ -1,0 +1,41 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.window.drag (spec 14.22.7): dragging files and text out of a
+// window to another program, through the system's drag
+// (`runtime/window/src/drag.rs`); `std.window` brings this in, so every
+// window has the method.
+
+use std.window
+use std.window.{AppWindow}
+
+/// How a drag out of a window ended: dropped and copied, dropped and
+/// moved (the program removes its own text), given up, or not made on
+/// this system.
+pub type DragOutcome = Copied | Moved | Cancelled | Unavailable
+
+extend AppWindow {
+    /// Drags `files`, `text` or both out of the window to wherever the
+    /// person lets go, and waits until they drop or give up. Call it
+    /// while the left button is held.
+    pub fn start_drag_out(self, files: [String] = [], text: String = "") -> DragOutcome uses Window {
+        outcome_of(window.drag_out_id(self.number(), files, text))
+    }
+}
+
+/// A drag's outcome from the runtime's number; `Cancelled` for a number
+/// it doesn't give.
+fn outcome_of(n: Int) -> DragOutcome
+    example outcome_of(0) == DragOutcome.Copied
+    example outcome_of(1) == DragOutcome.Moved
+    example outcome_of(3) == DragOutcome.Unavailable
+    example outcome_of(9) == DragOutcome.Cancelled
+{
+    match n {
+        0 => DragOutcome.Copied,
+        1 => DragOutcome.Moved,
+        3 => DragOutcome.Unavailable,
+        _ => DragOutcome.Cancelled,
+    }
+}

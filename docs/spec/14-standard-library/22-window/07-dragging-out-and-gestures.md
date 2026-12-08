@@ -1,0 +1,53 @@
+# 14.22.7 Dragging out and gestures
+
+## Dragging data out of a window
+
+A person can drag files and text out of a window: a file from a list onto a folder, a picture into a mail, selected text into another editor. The drop side, files dragged onto a window, is `FileDropped` (14.22.3). This is the other side: the program hands what is dragged to the system, which drags it to wherever the person lets go.
+
+| Method | Gives |
+|---|---|
+| `win.start_drag_out(files: [String] = [], text: String = "") -> DragOutcome` | Starts the system's drag of `files`, `text` or both out of the window, waits until the person drops it or gives up, and says how it ended |
+
+`DragOutcome` is a union:
+
+| `DragOutcome` | The drag |
+|---|---|
+| `Copied` | Was dropped, and the program that took it made a copy |
+| `Moved` | Was dropped, and the program that took it moved the text: the program removes its own, as a cut does |
+| `Cancelled` | Was given up, dropped where nothing takes it, or never started |
+| `Unavailable` | Can't be made here: this system's drag out isn't built yet |
+
+A drag starts as the left button goes down and the pointer moves a little, so a click stays a click:
+
+```kavach
+/// The left button went down on the row of `path`, and the pointer
+/// moved 4 pixels or more while it is held: the person drags the file
+/// out, to a folder or another program.
+fn row_dragged(win: AppWindow, path: String) uses Window, Console {
+    match win.start_drag_out(files: [path]) {
+        DragOutcome.Copied => print(`{path} copied`),
+        DragOutcome.Unavailable => print("drag the file from its folder instead"),
+        _ => {}
+    }
+}
+```
+
+Text a person selected is dragged the same way, and is removed when it was moved:
+
+```kavach
+match win.start_drag_out(text: editor.selected()) {
+    DragOutcome.Moved => editor.delete_selection(),
+    _ => {}
+}
+```
+
+- **Call it while the left button is held**, after its `MouseButton` event came, as `start_drag()` (14.22.3). The system follows the pointer from there. Called with no mouse button held, nothing starts, and it gives `Cancelled`.
+- `files` are paths. A relative one is taken from the program's current folder, as the system needs full paths. The files aren't read or checked: the program that takes them reads them with its own rights.
+- With both, the program the person drops on takes what it understands: a file manager the files, an editor the text.
+- **Files are only copied:** the drag offers a copy of them, never a move, so a file manager never takes away a file the program keeps. Text may be copied or moved: the program dropped on, and the keys the person holds, choose, as in any drag on that system.
+- The calling task waits until the drag ends. Meanwhile the window's events still come in, and `events()` gives them after it.
+- With no files and no text, or on a closed window, nothing starts, and it gives `Cancelled`.
+- It needs `Window`, as `start_drag()` does. The person carries what is dragged to the other program themselves, as they do a dropped file (14.22.3).
+- **Windows** has it. **Linux** and **macOS** give `Unavailable` for now.
+- `window.drag_out_id` is what it is built on, by the window's number.
+- Under `kavach test`, the fake window (11.5) gives `Cancelled`, as no one drops: a test never drags to the machine's other programs.

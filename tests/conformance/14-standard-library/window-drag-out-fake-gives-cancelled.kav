@@ -1,0 +1,15 @@
+// Rule: Under `kavach test`, `start_drag_out` on the fake window gives `Cancelled`, as no one drops: with files, with text, with both, with nothing, and on a closed window.
+// Spec: 14.22.7, 11.5
+// expect test pass
+
+use std.window
+
+test "no one drops on the fake window" uses Window with Window = fake {
+    const win = try window.open("Files", 800, 600)
+    assert win.start_drag_out(files: ["notes.txt"]) == DragOutcome.Cancelled
+    assert win.start_drag_out(text: "hello") == DragOutcome.Cancelled
+    assert win.start_drag_out(files: ["/tmp/a.png", "b.png"], text: "two") == DragOutcome.Cancelled
+    assert win.start_drag_out() == DragOutcome.Cancelled
+    win.close()
+    assert win.start_drag_out(files: ["notes.txt"]) == DragOutcome.Cancelled
+}

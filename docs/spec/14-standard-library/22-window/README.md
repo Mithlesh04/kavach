@@ -27,6 +27,7 @@ A function that only draws needs no `Input`, so it can't read what a person type
 | `win.lock_cursor(on)` | Hides the mouse pointer and keeps it in the window, as a game's camera wants; `Motion` events still come. Needs `Input` |
 | `win.number() -> Int` | The window's number, which `std.gpu` (14.24) draws into it by |
 | `win.present(pixels, width, height) ! WindowError` | Shows a picture of the program's own pixels in the window, with no GPU (14.22.5) |
+| `win.start_drag_out(files, text) -> DragOutcome` | Drags files or text out of the window to another program, and says how it ended (14.22.7) |
 | `win.close()` | Closes the window; a window is closed anyway when its last holder ends. After it, the window has no events left to give |
 
 `title()`, as `cursor()` (14.22.3), gives what the program set, not what the system shows, so it is the same under `kavach test`'s fake window (11.5), and after `close()`:
@@ -106,7 +107,7 @@ win.run(e => match e {
 ```
 
 - The system's event loop runs on a thread of the runtime's own, so a slow frame never freezes a window.
-- `window.open_id`, `events_id`, `texts_id`, `listen_id`, `size_id`, `scale_id`, `set_title_id`, `set_fullscreen_id`, `lock_cursor_id`, `wake_id`, `text_input_id`, `caret_id`, `set_id`, `info_id`, `monitors_id`, `monitor_names_id`, `preferences_id`, `present_id` and `close_id` are what `open` and the methods are built on, by the window's number.
+- `window.open_id`, `events_id`, `texts_id`, `listen_id`, `size_id`, `scale_id`, `set_title_id`, `set_fullscreen_id`, `lock_cursor_id`, `wake_id`, `text_input_id`, `caret_id`, `set_id`, `info_id`, `monitors_id`, `monitor_names_id`, `preferences_id`, `present_id`, `drag_out_id` and `close_id` are what `open` and the methods are built on, by the window's number.
 - Under `kavach test`, `Window` and `Input` are faked (11.5): a window lives in memory, shows nothing, and gets generated events that end in `Closed`; a `test` block chooses its own with `with Window = fake(events: [...])` (11.8).
 
 ## Sections
@@ -121,6 +122,7 @@ Each section is a file of its own: new sections go at the end, with the next num
 | 14.22.4 Desktop preferences | [04-desktop-preferences.md](04-desktop-preferences.md) |
 | 14.22.5 Pixels without a GPU | [05-pixels.md](05-pixels.md) |
 | 14.22.6 Window state | [06-window-state.md](06-window-state.md) |
+| 14.22.7 Dragging out and gestures | [07-dragging-out-and-gestures.md](07-dragging-out-and-gestures.md) |
 
 ## Open questions
 
@@ -144,3 +146,5 @@ Each section is a file of its own: new sections go at the end, with the next num
 - For a maintainer's review (14.22.4, the desktop portal on Linux, [decision 0198](../../../decisions/0198-dbus-on-linux.md)): the portal comes before GTK's settings for each of its four keys; a value of 0 ("no preference") and an accent with a part outside 0 to 1 count as not given, so GTK's settings decide them, while `color-scheme` 2 (prefer light) gives `Light` whatever GTK says; the portal's `SettingChanged` signal isn't listened to, so a change is seen at the same moments as before; each read opens a new connection to the bus and waits at most half a second for the portal.
 - For a maintainer's review (14.22.5, [decision 0157](../../../decisions/0157-drawing-without-a-usable-gpu.md)): `present` takes `[UInt8]`, as `std.image` gives pixels and `gpu.texture` takes them, not `Bytes`; the picture is shown at one pixel to one, not scaled, black where it doesn't reach; opacity is dropped, as the colors are taken as premultiplied; the window shows the last pixels again by itself when the system asks; a window drawn both by `gpu.screen` and by `present` is a panic, not an error to handle; a program chooses by asking for a screen first. Not yet: showing only the part of the window that changed (softbuffer's damage), and a setting that makes `gpu.screen` refuse, to try pixels on a machine with a GPU.
 - A maintainer accepted these as built (14.22.6, 2026-12-08): `restore()` gives `Normal` from any state, full screen too, rather than the state before minimizing, as Windows' own restore does; `maximize()` also leaves full screen; `request_attention()` flashes the task bar button until the window gets the keyboard (`winit`'s informational kind), not the window too; `state()` reads the system at each call; as no system tells each change, the runtime looks after the program's own calls, at `state()`, and when the window moves, resizes, gets or loses the keyboard or is covered, and a `StateChanged` comes when it finds another state; hidden is not a state of its own, and there is no `visible()`; the fake's generated events don't minimize or maximize the window, only its own calls and scripted events do. A task bar's progress and badge, and an event when the system shuts down or the person logs off, are left for later.
+- For a maintainer's review (14.22.7): `start_drag_out` gives a union of four, `DragOutcome`, not an error, as a drag given up is no failure; files are offered to be copied only, never moved, so a file manager (which on Windows moves a file dropped within one drive) never takes away a file the program keeps, while text may be moved, so an editor can cut what was dragged; it needs `Window` only, not `Clipboard`, as the person carries the data over themselves; relative paths are made full from the current folder, and files are not checked; called with no mouse button held, it starts nothing and gives `Cancelled`, rather than dropping at once where the pointer is; the calling task waits for the drop. Left for later: a picture under the pointer while dragging (the system's own is used), other kinds of data (pictures, links, HTML), where the drop happened, and dragging out on Linux and macOS.
+- For a maintainer's review (14.22.7): how Windows' drag is made, through a crate or by the system's COM calls, is [decision 0200](../../../decisions/0200-dragging-data-out.md), still to be chosen; until then Windows gives `Unavailable` too.

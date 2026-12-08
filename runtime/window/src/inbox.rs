@@ -240,6 +240,11 @@ pub fn size(n: i64) -> (i64, i64) {
         .map_or((0, 0), |i| (i64::from(i.size.0), i64::from(i.size.1)))
 }
 
+/// Whether window `n` is open: `close()` wasn't called on it.
+pub(crate) fn is_open(n: i64) -> bool {
+    hub().lock().contains_key(&n)
+}
+
 /// Whether window `n` was opened transparent (spec 14.22.3), so its
 /// pictures keep their opacity.
 pub fn transparent(n: i64) -> bool {

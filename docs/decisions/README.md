@@ -205,6 +205,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0197](0197-std-memo.md) | `std.memo`: a function's last result, kept while its props stay the same; the one module where `==` may compare values holding functions, each as the very same function value (a named exception to spec 1.8) | Accepted |
 | [0198](0198-dbus-on-linux.md) | D-Bus on Linux through `zbus` 5's blocking API (no `tokio`), a Linux-only dependency of `runtime/process`, the same stack AccessKit brings; `window.preferences()` reads the desktop portal's theme, accent, contrast and reduced motion first, GTK's settings after; amends 0155 | Accepted (the coordinator chose, 2026-12-09; for review) |
 | [0199](0199-notifications-by-hand.md) | Notifications: `app.notify(title, text)`, needing `Window`; Windows' toasts through WinRT called by hand in `runtime/process`, the program's name registered under `HKEY_CURRENT_USER`; Linux over D-Bus later | Proposed |
+| [0200](0200-dragging-data-out.md) | Dragging files and text out of a window on Windows (spec 14.22.7): the `drag` crate, or OLE's `DoDragDrop` by hand through `windows` 0.62; recommended: by hand, as the crate drags no text and can't tell a copy from a move | Proposed |
 
 ## Open decisions
 

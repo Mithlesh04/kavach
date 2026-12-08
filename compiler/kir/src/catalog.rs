@@ -305,6 +305,7 @@ mod tests {
             ("window", "monitor_names_id", RtOp::WindowMonitorNames),
             ("window", "preferences_id", RtOp::WindowPreferences),
             ("window", "present_id", RtOp::WindowPresent),
+            ("window", "drag_out_id", RtOp::WindowDragOut),
             ("audio", "sound_id", RtOp::AudioSound),
             ("audio", "decode_id", RtOp::AudioDecode),
             ("audio", "info_id", RtOp::AudioInfo),

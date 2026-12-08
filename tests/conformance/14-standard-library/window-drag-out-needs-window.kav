@@ -1,0 +1,12 @@
+// Rule: Dragging files or text out of a window needs `Window`.
+// Spec: 14.22.7, 8.1
+// expect compile error
+
+use std.window
+
+pub fn drag_file(win: AppWindow, path: String) -> DragOutcome uses Input {
+    win.start_drag_out(files: [path])      // error: `drag_file` uses Window (through `start_drag_out`), but its `uses` clause doesn't list it
+}
+
+fn main() {
+}

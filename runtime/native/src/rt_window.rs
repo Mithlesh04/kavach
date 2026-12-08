@@ -174,6 +174,15 @@ crate::rt_data::entry!(kv_rt_window, |op, a, b, c, code, line| {
                 Err(win::PresentError::Unavailable(why)) => fail(&why),
             }
         }
+        // `b` the files and `c` the text, both owned: dragged out to
+        // another program, waited for (spec 14.22.7).
+        RtOp::WindowDragOut => {
+            let files = crate::rt_net::texts_of(b);
+            release(b);
+            let text = str_of(c);
+            release(c);
+            win::drag_out(a, &files, &text)
+        }
         _ => {
             win::close(a);
             0

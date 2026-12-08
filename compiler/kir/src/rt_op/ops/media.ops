@@ -160,3 +160,9 @@ ImageFrames,
 /// milliseconds from its sound's start (`runtime/native/src/rt_audio.rs`).
 AudioPosition,
     std audio.position_id(id: Int) -> Int
+/// `win.start_drag_out(files, text)` (spec 14.22.7): the system's drag of
+/// files `b` and text `c` (both owned) out of window `a`, waited for; how
+/// it ended, numbered as `DragOutcome`'s variants
+/// (`runtime/native/src/rt_window.rs`).
+WindowDragOut,
+    std window.drag_out_id(id: Int, files: [String], text: String) -> Int
