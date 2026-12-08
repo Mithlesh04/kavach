@@ -1,7 +1,8 @@
-// Rule: A `Bool` doesn't convert to a number: `Int(true)` is a compile error.
+// Rule: A `Bool` doesn't convert to a number: `Int(ready)` is a compile error that says to write `if ready { 1 } else { 0 }`.
 // Spec: 2.1
 // expect compile error
 
 fn main() {
-    print(Int(true))        // error: can't convert `Bool` to `Int`
+    const ready = true
+    print(Int(ready))        // error: can't convert `Bool` to `Int`: write `if ready { 1 } else { 0 }`
 }

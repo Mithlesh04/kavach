@@ -110,7 +110,19 @@ impl Checker<'_> {
         if !ok {
             let shown = self.show(&t);
             let then = format!("{name}($)");
-            let help = self.unknown_help(&from, &arg.value, "Float", &then);
+            let mut help = self.unknown_help(&from, &arg.value, "Float", &then);
+            // A `Bool` has no number: say how to choose one (spec 2.1).
+            if matches!(from, Ty::Prim(Prim::Bool)) && p.is_numeric() {
+                let b = match &arg.value.kind {
+                    ExprKind::Name(id) => id.name.as_str(),
+                    _ => "b",
+                };
+                let (one, zero) = match p {
+                    Prim::Float | Prim::Float32 => ("1.0", "0.0"),
+                    _ => ("1", "0"),
+                };
+                help = format!(": write `if {b} {{ {one} }} else {{ {zero} }}` (spec 2.1)");
+            }
             self.error(
                 span,
                 Code::TypeMismatch,
