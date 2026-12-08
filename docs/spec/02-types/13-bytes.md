@@ -110,7 +110,7 @@ print(out.read_svarint(2))            // (next: 4, value: -65)
 print(Bytes([127]).read_svarint(0))   // (next: 1, value: -1)
 ```
 
-**A fixed length: `Bytes<len: n>`** ([decision 0137](../../decisions/0137-numbers-in-types.md), 2.9). `Bytes<len: 32>` is exactly 32 bytes: a hash, a key, a field of a file format. `crypto.sha256` gives one (14.19). An index written as a number is checked while compiling.
+**A fixed length: `Bytes<len: n>`** ([decision 0137](../../decisions/0137-numbers-in-types.md), 2.9). `Bytes<len: 32>` is exactly 32 bytes: a hash, a key, a field of a file format. `crypto.sha256` gives one (14.19). An index written as a number is checked while compiling: one past the end is a compile error (`always-fails`, 13.6).
 
 ```kavach
 use std.crypto
@@ -129,3 +129,4 @@ const back = Bytes<len: 32>(plain) catch e => k   // `SizeError` when `plain` is
 - A plain `Bytes` becomes a `Bytes<len: n>` only through `try` or `catch`, which fails with a `SizeError` when the length is another (2.9).
 - `Bytes([…])` of a list literal of `n` numbers is a `Bytes<len: n>`.
 - `a + b` and the methods that make new bytes give a plain `Bytes`.
+- Two `Bytes` of different lengths may be compared, with `==` and the order comparisons, whatever lengths their types fix: `Bytes([1, 2]) == Bytes([1, 2, 3])` is `false`, not a compile error (2.9) (a maintainer, 2026-12-08).

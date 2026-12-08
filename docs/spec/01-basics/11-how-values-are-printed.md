@@ -5,18 +5,27 @@
 | Value | Printed as |
 |---|---|
 | `Int` | `42`, `-7` |
-| `Float` | Shortest form that reads back exactly, always with a `.` or an exponent: `7.0`, `0.1`, `1e21`. A float of 10^16 or more, or below 10^-5 but not 0, is written with an exponent: `1e16`, `1.5e-6`; others with a point: `1234567.0`, `0.00001`. The infinities and not-a-number print as `inf`, `-inf` and `NaN` |
+| `Float` | Shortest form that reads back exactly, always with a `.` or an exponent: `7.0`, `0.1`, `1e21`. A float of 10^16 or more, or below 10^-5 but not 0, is written with an exponent, with a `-` only for a negative power: `1e16`, `1.5e-6`; others with a point: `1234567.0`, `0.00001`. The infinities and not-a-number print as `inf`, `-inf` and `NaN`. A `Float32` prints the same way |
 | `Decimal` | All its digits, keeping its scale: `499.00` prints `499.00` |
-| `Bool`, `Char` | `true`, `क`; a `Char` inside a collection or record is quoted: `'k'` |
+| `Bool`, `Char` | `true`, `क`; a `Char` inside a collection or record is quoted, with the escapes of a `String`: `'k'`, `'\t'` |
 | `String` | The text itself; inside a collection or record it is quoted: `"Asha"`. There it shows as written, accents and other combining marks too; only `"`, `\`, line breaks (`\n`, `\r`), tabs (`\t`), and control and invisible characters (`\u{200b}`) are escaped |
 | Optional | The value, or `none` |
 | List, map, tuple | `[1, 2]`, `{"asha": 31}`, `(200, "OK")`; an empty map is `{:}` |
 | Set | `Set.of(1, 2)` |
+| Range | Its start and the end it leaves out: `0..=4` prints `0..5`. When that end doesn't fit the type, as for a range up to the largest value, it prints with `..=`: `250..=255` of `UInt8` prints `250..=255` |
 | Record | `User(name: "Asha", age: 31)` |
 | Union variant | `Paid`, `TooLarge(value: 200)` |
 | Secret field | `<secret>` |
 | Function or lambda | `<function>` |
-| `Shared`, `Weak`, `Task`, `Sender`, `Receiver` | The type's name in angle brackets: `<Shared>`, `<Task>`. *Not built yet:* today a `Shared` prints as `Shared(` and its value, and a `Task` as `Task` |
+| `Shared`, `Weak`, `Task`, `Sender`, `Receiver` | The type's name in angle brackets, never what it holds: `<Shared>`, `<Task>`. *Not built yet:* today a `Shared` prints as `Shared(` and its value, and a `Task` as `Task` |
 | `Tensor` (14.33) | As a record: `Tensor(shape: [2], items: [1.0, 2.0])` |
 
 A type can choose its own form by implementing the `Display` interface (`fn display(self) -> String`). It shows in that form everywhere a value is shown: `print`, interpolation, `String(v)`, and inside lists, dicts, tuples and other records.
+
+```kavach
+print([1e16, 0.00001, 0.000001])       // [1e16, 0.00001, 1e-6]
+print(['a', '\t'])                     // ['a', '\t']
+const top: UInt8 = 255
+print(250..=top, 0..=4)                // 250..=255 0..5
+print(Shared(5))                       // <Shared>
+```

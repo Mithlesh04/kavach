@@ -174,6 +174,14 @@ When the condition is true, the handler **pauses** and an approval request is ma
 - **The wait survives restarts.** In a durable handler (8.5), the request is journaled: its number, the call and its arguments, the role and the deadline (a moment in UTC). After a crash or a restart, the event runs again up to the request and waits for what is left; an answer given while the program was down is there at once. Without a journal, the request waits only while the program runs.
 - **The sender just waits.** `try bot.request(order)` waits for the handler, approval included, as for any slow call; other tasks run meanwhile (9.7). After a restart the sender is gone: `start` runs each unfinished event until it waits for a person, then returns, and the event goes on inside the agent, its result or error written to the audit log (8.6). It goes on like a task spawned where `start` was called: when that function returns, it is cancelled and stays unfinished in the journal (9.2). Sending the same event again (the same handler, with equal arguments) while it waits joins it, so no second request is made.
 - **Request numbers.** Each request has a number that stays the same across restarts: the agent, the event's number and the call's place in it, `RefundBot-17-2`, as `agents.call_key()` (14.16).
+- **Several `approve` lines.** One method may have several. Each whose condition holds asks its role, one after another in the order written. The call runs only when every role asked approves; the first that rejects refuses it with `Denied`:
+
+  ```kavach
+  approve Payments.refund when amount > 5_000 by "finance"
+  approve Payments.refund when amount > 50_000 by "director"   // above 50_000: finance, then director
+  ```
+
+- **No one to ask.** A program not at a terminal, with no agent folder to keep the request in (8.5), has no one who could answer. When the condition holds, the call is refused at once with `Denied`, `not approved by finance (amount > 5_000)`.
 - **Answering.** A person answers at the terminal while the program runs in one; on the command line, `kavach approvals` lists the requests waiting, and `kavach approve RefundBot-17-2 --as asha` or `kavach deny RefundBot-17-2 --as asha --reason "duplicate"` answers one (10.5); in code, `agents.waiting()` and `agents.answer(id, approved, by)` (14.16) let a program take answers from a web page, chat or email. Answering in code needs the capability `Approvals`, which an agent's `can` may never list, so an agent can't approve its own requests. Each answer is written to the audit log with who gave it. Who may answer as `finance` is the operating system's (who can write the agent's folder) or the program's (its own sign-in) to decide.
 
 ### The order of the checks
@@ -183,7 +191,7 @@ Every capability call an agent's handler makes goes through the same steps, in t
 1. **`can`** was already checked at compile time: a call the agent may not make never compiles.
 2. **`--dry-run`** (8.5): the call is not executed; it is checked and logged, and answered with a simulated result.
 3. **Limits**: each rule of the method's `limit` block, with the call's arguments, and the totals for its window including this call. A broken rule refuses the call (`Denied`). Limits come before approvals, so no one is asked to approve a call that would be refused anyway.
-4. **Approval**: if an `approve` condition is true, the handler pauses until a person decides. A rejection, or a request that times out, refuses the call (`Denied`).
+4. **Approval**: for each `approve` condition that is true, in order, the handler pauses until a person decides. A rejection, or a request that times out, refuses the call (`Denied`).
 5. **The call** runs on the agent's implementation. Only a call that runs counts toward `sum` and `count` totals.
 
 The agent's mode (8.5) decides what steps 3 and 4 do: in `observe` mode they are only reported. Every call, refused or not, is written to the audit log (8.6).

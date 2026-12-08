@@ -45,7 +45,7 @@ Each section is a file of its own: new sections go at the end, with the next num
 
 ## Open questions
 
-- Matching on kinds of the other standard errors (`RegexError`, `CliError`).
+- Matching on kinds of `CliError`, as code can match `RegexError.BadPattern` (14.8).
 - `std.time`: formats other than ISO 8601 (`4 Nov 2026`), for both reading and writing. Chosen 2026-11-22, for a maintainer's review: patterns with a small fixed set of fields and English names (14.4, "Patterns"), rather than `strftime`'s `%` codes or named formats.
 - `fs.map` (14.3, chosen 2026-11-23, for a maintainer's review): a read-only mapping that gives ordinary `Bytes`, so every `Bytes` method works on it, rather than a type of its own. Chosen 2026-12-05, for a maintainer's review: `fs.map(path, at:, len:)` and `f.read_at(offset, n)` are clamped to the file as slices are, rather than failing past the end. Not yet: writing through a mapping.
 - `std.clipboard` (14.17): writing a list of files, and kinds of content beyond text, pictures, HTML and files.

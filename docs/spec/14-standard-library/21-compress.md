@@ -21,7 +21,7 @@ Bytes made smaller, and made whole again, in the formats programs exchange: gzip
 
 A level outside its format's range breaks `encode`'s contract, `require level_fits(format, level)` (7.1), so it panics: it is a mistake in the program, not in the data.
 
-**Decoding stops at `most` bytes,** 64 MB unless the call says otherwise. A small input can expand to gigabytes (a "zip bomb"); past `most`, decoding fails with `TooLarge` instead of filling memory. A negative `most` is a panic (a contract). The errors:
+**Decoding stops at `most` bytes,** 64 MB unless the call says otherwise. A small input can expand to gigabytes (a "zip bomb"); past `most`, decoding fails with `TooLarge` instead of filling memory. A negative `most` breaks `decode`'s contract, `require most >= 0`, so it panics, as `image.decode`'s does (14.29); a known negative `most` is a compile error (7.7). The errors:
 
 | `CompressError` | When |
 |---|---|
@@ -46,4 +46,4 @@ const sent = compress.decode(r.body, Format.Gzip, most: 1_000_000) catch e => ma
 ```
 
 - gzip data made of several members one after another decodes as one, as `gunzip` does. lz4 is its frame format (`.lz4` files), not raw blocks.
-- `compress.encode_bytes(data, format, level)` and `compress.decode_bytes(data, format, most)` are what `encode` and `decode` are built on, with the format as its number (`Gzip` 0 to `Lz4` 4) and every argument given.
+- `compress.encode_bytes(data, format, level)` and `compress.decode_bytes(data, format, most)` are what `encode` and `decode` are built on, with the format as its number (`Gzip` 0 to `Lz4` 4) and every argument given. `encode_bytes` and `decode_bytes` with a format number outside 0 to 4 break their contract, `require format >= 0 and format <= 4`, so they panic.

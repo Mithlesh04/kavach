@@ -37,7 +37,7 @@ Rules:
 
 1. A function **without** `uses` may use only the package's default capabilities (rule 7): `Console` unless `kavach.toml` says otherwise. With `default = []`, it is pure: it cannot affect the outside world at all.
 2. A function may only call functions whose capabilities it also has.
-3. `pub` functions **must** write their `uses` clause for what they use beyond the package's defaults (rule 7). Private functions may leave it out; the compiler infers it.
+3. `pub` functions **must** write their `uses` clause for what they use beyond the package's defaults (rule 7). Private functions may leave it out; the compiler infers it. A `pub` function with no `uses` clause that needs one has the error on its `fn` line; a clause that doesn't list a capability has it where the capability is used.
 4. `main` has every built-in capability.
 5. `debug()` needs no capability (it is removed from release builds).
 6. Logging with `std.log` needs no capability: the program's owner chooses where events go, not the code that writes them ([14.12](../14-standard-library/12-log.md), [decision 0023](../../decisions/0023-logging-needs-no-capability.md)).

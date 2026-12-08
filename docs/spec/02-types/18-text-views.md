@@ -42,7 +42,7 @@ const text = out.to_string()                       // "ITEM 1\nitem 2\nitem 3\n"
 
 | Method | Does |
 |---|---|
-| `b.push(text)`, `b.push_char(c)` | Adds a `String`, a `StrView` or a `Char` at its end |
+| `b.push(text)`, `b.push_char(c)` | Adds a `String` or a `StrView` at its end; `push_char` adds a `Char`. `push` takes no `Char`: `b.push('x')` is a compile error that names `push_char` |
 | `b.insert(at, text)` | Puts `text` before character `at` |
 | `b.replace(start, end, text)` | Puts `text` in place of characters `start..end` |
 | `b.remove(start, end)` | Takes out characters `start..end` |
@@ -51,6 +51,7 @@ const text = out.to_string()                       // "ITEM 1\nitem 2\nitem 3\n"
 | `b.view() -> StrView` | Its text now, as a view, with nothing copied |
 | `b.to_string() -> String` | Its text, copied |
 
+- A builder prints as its text, in `print` and in a template, and `String(b)` gives its text, as `b.to_string()` does (a maintainer, 2026-12-08).
 - A position past the end is clamped, as in a slice (2.19); `start` after `end` is a panic (a contract).
 - A copy of a builder (`let c = b`) is a builder of its own: changing one never changes the other (6.1).
 - A view of a builder keeps the text it had: when the builder changes while a view of it is held, the builder copies its text first, once, as any value shared by two holders does (6.1).

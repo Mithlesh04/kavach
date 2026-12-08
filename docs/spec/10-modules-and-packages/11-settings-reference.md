@@ -52,7 +52,7 @@ Every command that reads `kavach.toml` (`run`, `build`, `test`, `check` and the 
 | `[c]` | `defines` | a list of `NAME` or `NAME=value` | `[]` | 10.7: C's `-D` for each of the package's C files |
 | `[env]` | `file`, `vars` | the `.env` file to read; single variables that override it | `.env`, none | 10.13 |
 
-Paths are relative to the folder `kavach.toml` is in. `[build.release]` and `[architecture]` are accepted and described where they are used (10.4), but not read yet.
+Paths are relative to the folder `kavach.toml` is in. `[run]`'s keys (`cores`, `threads`, `gpu`, `watch_nan`) are read when the program is compiled: `kavach build` writes them into the program, which doesn't read `kavach.toml` when it starts. The environment variables that win over them (`KAVACH_CORES`, `KAVACH_GPU`) are read when it starts. `[build.release]` and `[architecture]` are accepted and described where they are used (10.4), but not read yet.
 
 ### Environment variables
 
@@ -77,8 +77,8 @@ For running programs:
 | `KAVACH_LLVM_BIN` | a folder | Where LLVM's tools are | 10.5 |
 | `KAVACH_RUNTIME_LIB` | a file's path | Where the runtime library is, for linking | 10.5 |
 | `KAVACH_UNPACKED` | a folder | Where a program built with `--compress` unpacks itself | 10.5 |
-| `KAVACH_CORES` | a number | The most cores the program uses: `on cores` loops, `spawn cores` tasks, a big `sort` or matrix product, and `system.cores()`; never more than the machine gives it | 4.9 |
-| `KAVACH_SERIAL` | any value | The same as `KAVACH_CORES=1` | 4.9 |
+| `KAVACH_CORES` | a whole number, 1 or more | The most cores the program uses: `on cores` loops, `spawn cores` tasks, a big `sort` or matrix product, and `system.cores()`; never more than the machine gives it. 0, or a value that isn't a whole number, stops the program when it starts, with exit code 2 | 4.9 |
+| `KAVACH_SERIAL` | any value | The same as `KAVACH_CORES=1`, and wins over `KAVACH_CORES` | 4.9 |
 | `KAVACH_ENV_FILE` | a file's path | The `.env` file a built program reads, instead of the one beside it | 10.13 |
 | `KAVACH_PROCESS_CALL` | a number | Set by `spawn process` for the program it starts: run only that call; not for setting by hand | 9.8 |
 | `KAVACH_TEST_FAKES` | capability names split by `,` | Set by `kavach test` for each native test it runs (11.2): the fakes of 11.5 that test is given, as `Env` or `Clock`; not for setting by hand | 11.2 |

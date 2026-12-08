@@ -167,6 +167,16 @@ fn work() uses Console {
 - An `inout` parameter is a copy too (3.9): while the call runs, the caller's variable still holds the old value. When the function gives the parameter a new value, the old one drops when the call returns.
 - After `drop` returns, the value's fields are freed. `drop` runs once per value, in every way of running a program (`kavach run`, `run --native`, `kavach build`).
 - A panic in another task, or in an agent's handler, runs the `drop`s of what the calls it stops held, before the task ends; a panic in the main task ends the program and runs none (5.6). Code built with Cranelift runs none yet ([decision 0160](../decisions/0160-a-panic-frees-what-its-task-held.md)).
+- A program ended by `cli.exit`, Ctrl+C, a closed terminal or `SIGTERM` (5.8) runs no `drop`s either; 5.8 says how to clean up then, with `cli.on_stop`:
+
+```kavach
+use std.cli
+
+fn main() uses (Fs, Env) {
+    const scratch = TempFile(path: "scratch.txt")
+    cli.exit(1)         // ends here: `scratch` isn't dropped, so the file stays
+}
+```
 
 Other values are still freed the moment their last use ends: nothing can tell. (A `Shared` lives to the end of its block too, since a `Weak` can tell, 6.2; and so do a channel's ends, since a sender can tell when every receiver is gone, 9.4.)
 
@@ -376,7 +386,12 @@ unsafe {
 }
 ```
 
-Nothing is checked: an index past the end, a pointer used after `free`, or freeing twice is undefined behavior, as in C. That is why each of these is allowed only inside `unsafe { … }`. Pointers run in native code; the interpreter stops at the first one.
+Nothing is checked: an index past the end, a pointer used after `free`, or freeing twice is undefined behavior, as in C. That is why each of these is allowed only inside `unsafe { … }`. Pointers run in native code. Under `kavach run`, the interpreter stops at the first pointer operation (`alloc` too) as a panic does, with exit code 101 (5.8), and its message names `kavach run --native`:
+
+```
+panic: `alloc` works on raw memory, which runs in native code: run with `kavach run --native`
+  at main.kav:3
+```
 
 Unsafe code is **opt-in per package** and always visible:
 

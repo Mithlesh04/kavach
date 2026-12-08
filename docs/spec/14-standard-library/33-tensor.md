@@ -341,9 +341,10 @@ print(s.im.items)                 // [0.0, 0.0, 0.0, 0.0]
 print(s.ifft().re.items)          // [1.0, 0.0, -1.0, 0.0]
 ```
 
-- As in NumPy, `fft` doesn't scale and `ifft` divides by the length. A part that comes out zero may be `-0.0`, which prints so and is equal to `0.0` (1.8).
+- As in NumPy, `fft` doesn't scale and `ifft` divides by the length.
 - Any length works. A length that is a power of two uses the radix-2 algorithm; others use Bluestein's, through radix-2 transforms of a power of two at least twice as long. The angles come from `std.math`'s `sin` and `cos`, each from an angle of at most π/4, so quarter turns are exact; the result has the same bits everywhere (decision 0122).
 - `ifft` is the transform of the complex conjugates, conjugated and divided by the length.
+- **A zero part may be `-0.0`.** A length that is a power of two gives `-0.0` only where the input holds one. Other lengths may also give it where the exact part is 0, from Bluestein's multiplications. `tensor.of([-0.0]).fft().re.items` prints `[-0.0]`. `-0.0 == 0.0` is `true`, so compare parts with `==` or `assert_close`, not by their printed text.
 - `T` is `Float` or `Float32`.
 
 ## On the GPU

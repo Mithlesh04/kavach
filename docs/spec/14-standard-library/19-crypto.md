@@ -7,7 +7,7 @@ Hashes, message authentication, password hashing, signatures and encryption, fro
 | `crypto.sha256(data) -> Bytes<len: 32>`, `crypto.sha384(data) -> Bytes<len: 48>`, `crypto.sha512(data) -> Bytes<len: 64>` | The SHA-256, SHA-384 or SHA-512 digest of `data` (`Bytes`), its length in its type (2.13). SHA-384 is what channel binding (RFC 5929) needs for a certificate signed with it |
 | `crypto.hmac_sha256(key, data) -> Bytes<len: 32>` | HMAC-SHA-256 of `data` with `key` |
 | `crypto.equal(a, b) -> Bool` | Whether two `Bytes` are the same, taking the same time wherever they differ, so a secret can't be guessed byte by byte from timing |
-| `crypto.random_bytes(n) -> Bytes ! MemoryError` | `n` random bytes from the system's secure generator; a `MemoryError` when `n` is past 1 GB or the system won't give `n` bytes, a panic when not handled (5.10). A negative `n` breaks its `require n >= 0` and panics. *Not built yet:* today native code gives empty `Bytes` |
+| `crypto.random_bytes(n) -> Bytes ! MemoryError` | `n` random bytes from the system's secure generator; a `MemoryError` when `n` is past 1 GB or the system won't give `n` bytes, a panic when not handled (5.10). A negative `n` breaks its contract, `require n >= 0`: a panic, and a compile error when `n` is known (7.7). *Not built yet:* today native code gives empty `Bytes` |
 | `crypto.token() -> String` | 32 random bytes as URL-safe base64 text: a session id, a reset link, an API key |
 | `crypto.hash_password(password) -> String` | The password hashed with Argon2id, a new salt each time, as one text (`$argon2id$v=19$…`) to store |
 | `crypto.check_password(password, hash) -> Bool` | Whether `password` is the one `hash` was made from; `false` for a `hash` that isn't one |
@@ -22,6 +22,18 @@ Hashes, message authentication, password hashing, signatures and encryption, fro
 | `crypto.decrypt(key, sealed) -> Bytes ! CryptoError` | `data` back; fails with `Tampered` when `sealed` was changed or the key is another |
 
 `CryptoError` is `BadKey(reason)` for a key of the wrong kind or size, or `Tampered`.
+
+**Sizes.** A secret key is a PKCS #8 document that holds its public key too: 83 bytes for Ed25519, 138 for P-256. A public key is 32 bytes for Ed25519, and 65 for P-256 (the uncompressed point, `0x04` first). A signature is 64 bytes for both; for P-256 it is `r` then `s`, 32 bytes each, as JWTs (`ES256`) carry it. An AES key is 32 bytes.
+
+**Ed25519 signing is deterministic; P-256 signing is not.** Ed25519, by its design, gives the same signature each time the same key signs the same data, so tests can compare its signatures. P-256 mixes a fresh random value into each signature, so signing the same data twice gives two different signatures, both valid: test a P-256 signature with `p256_verify`, never by comparing it.
+
+```kavach
+const key = crypto.p256_secret()
+const first = try crypto.p256_sign(key, "order 7".bytes())
+const again = try crypto.p256_sign(key, "order 7".bytes())
+print(first == again)   // false: each P-256 signature differs
+print(crypto.p256_verify(try crypto.p256_public(key), "order 7".bytes(), again))   // true
+```
 
 ```kavach
 use std.crypto

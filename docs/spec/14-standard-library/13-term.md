@@ -64,7 +64,7 @@ bar.done()
 | `bar.step(n) -> Progress` | `n` more steps are done: the bar is drawn again (only when its percentage changed). Steps past `total` leave the bar full; a negative `n` breaks its `require` and panics |
 | `bar.done()` | The job is over: the bar is drawn full, and its line ends |
 
-The bar is drawn only when output is a terminal. Otherwise these print nothing, so a log or a pipe gets no half-drawn lines.
+The bar is drawn only when output is a terminal. Otherwise these print nothing, so a log or a pipe gets no half-drawn lines. A bar with a `total` of 0 prints nothing either: there is no job to show.
 
 ## Prompts
 
@@ -75,7 +75,18 @@ The bar is drawn only when output is a terminal. Otherwise these print nothing, 
 | `term.prompt_float(question) -> Float?` | The same for a number (`2.5`, `3`), with `Please type a number.` |
 | `term.prompt_secret(question) -> Secret?` | Asks for a password or a token, the typing not shown (`io.read_hidden`), and gives `Secret(text: …)`; `none` at the end of input |
 | `term.confirm(question, default: Bool) -> Bool` | Asks a yes-or-no question, shown with `[y/N]` (or `[Y/n]` when `default` is `true`): `y` or `yes` gives `true`, `n` or `no` gives `false`, anything else, an empty line or the end of input gives `default` |
-| `term.choose(question, options: [String]) -> Int?` | Prints `question` and the options, one a line, numbered from 1 (`1. tea`), and asks for a number: gives the index (from 0) of the option chosen, or `none` when the answer is not one of them or input has ended |
+| `term.choose(question, options: [String]) -> Int?` | Prints `question` on a line, then each option on a line of its own, numbered from 1 (`  1. tea`), then asks `Choose 1-2:` as `prompt` does: gives the index (from 0) of the option chosen, or `none` when the answer is not one of them or at the end of input |
+
+```kavach
+const drink = term.choose("Tea or coffee?", ["tea", "coffee"]) ?? 0
+```
+
+```
+Tea or coffee?
+  1. tea
+  2. coffee
+Choose 1-2:
+```
 
 Prompts read standard input with `io.read_line` (14.6), whether or not it is a terminal, so a script can answer them through a pipe.
 

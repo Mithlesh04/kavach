@@ -13,7 +13,7 @@
 
 Number literals take their type from context. `const price: Decimal = 499.99` is an exact decimal, not a float. Without context, integers are `Int` and decimals are `Float`.
 
-A minus written before a whole-number literal belongs to it, so the smallest value of each type can be written: `const low: Int8 = -128`, though `128` alone doesn't fit `Int8`, and `-9223372036854775808` is the smallest `Int`.
+A minus written before a number literal, whole or with a point, belongs to it, so the smallest value of each type can be written: `const low: Int8 = -128`, though `128` alone doesn't fit `Int8`, and `-9223372036854775808` is the smallest `Int`.
 
 ### Plain strings and templates
 
@@ -34,9 +34,15 @@ print(`a literal \{ brace and a \` backtick`)
 ```
 
 - Escapes in a template: `\n`, `\r` (a carriage return, as protocols that end lines with `\r\n` need), `\t`, `\\`, `` \` ``, `\{`, `\u{1F600}`. A `Char` reads the same escapes, and `\'` for the quote itself: `'\n'`, `'\''`.
-- An escape a template doesn't know, such as `\q`, is a compile error with the code `syntax` (13.6).
+- An escape a template or a `Char` doesn't know, such as `` `a\qb` `` or `'\q'`, is a compile error with the code `syntax` (13.6) that lists the escapes.
 - In a template, a `{` must close on its own line.
 - A string in quotes that looks like it wanted a template gets a warning that says to write it in backticks: `"Hello, {name}"` when `name` is a name in scope there, and `"a\nb"` when every backslash is `\n`, `\t` or `\r` and the text isn't a Windows path; `"…"` holding braces or backslashes meant as text needs nothing.
+- Other languages' ways to fill in a value get the same warning, with the Kavach form: `"$name"` and `"\(name)"` in quotes, when `name` is a name in scope there, and `` `${name}` `` in a template, which fills in `name` but also writes the `$`.
+
+```kavach
+print("Hello, $name")      // warning: write `Hello, {name}` in backticks
+print(`Total: ${total}`)   // warning: `$` is written too; write `Total: {total}`
+```
 - `r"…"` and Python's `f"…"` are compile errors that say what to write: a quoted string is raw already, and a template is written in backticks.
 
 ### Text over lines
@@ -73,7 +79,7 @@ const mixed = `
 
 ### Infinity
 
-`infinity` is a `Float`: the same value as `math.inf` (14.5). `-infinity` is minus infinity. It prints as `inf`, and `x == infinity` gets no warning about rounding (1.8), as an infinity is exact.
+`infinity` is a `Float`: the same value as `math.inf` (14.5). Where a `Float32` is expected, it is a `Float32`: `const top: Float32 = infinity`. `-infinity` is minus infinity. It prints as `inf`, and `x == infinity` gets no warning about rounding (1.8), as an infinity is exact.
 
 ```kavach
 let nearest = infinity

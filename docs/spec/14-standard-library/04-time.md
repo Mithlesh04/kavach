@@ -56,6 +56,13 @@ print(250.ms * 4 == 1.seconds)       // true
 print(limit < 3.seconds)             // true
 ```
 
+When the numbers are known while compiling (1.8), arithmetic that breaks those `require`s, and a unit whose milliseconds don't fit in an `Int`, would always fail, so they are compile errors (`always-fails`, 7.7). Worked out while running, they panic.
+
+```kavach
+const far = 1.seconds * 1_000_000_000_001     // error: always-fails: past 10^15 ms
+const huge = 200_000_000_000_000.days         // error: always-fails: doesn't fit in an Int
+```
+
 ## Dates and times of day
 
 Reading the clock (`now_ms`, `monotonic_ms`, `today`, `now`) needs no capability: it changes nothing outside the program. A generated case and an example get a fake clock (11.5, 7.6); a `test` block reads the real one unless it is given `with Clock = fake` (11.8) or freezes it (below). Waiting (`sleep`, `every`, `after`) needs `Clock` (8.1). A contract may not read the clock, since its answer would change from run to run ([decision 0058](../../decisions/0058-dates-in-std-time.md)).
@@ -75,7 +82,7 @@ A **moment** is a number of milliseconds since 1970-01-01 UTC, as `time.now_ms()
 | `time.today()`, `time.now()` | Today's `Date`, and the `DateTime` now, in UTC |
 | `time.utc(ms)`, `dt.utc_ms()` | A moment as a `DateTime` in UTC, and back |
 | `time.parse_date(text)` | The `Date` of `2026-11-04`; fails with `Invalid(text)` for anything else, an impossible date (`2026-02-30`) too |
-| `time.is_leap_year(year)`, `time.days_in_month(year, month)` | As their names say. A `month` outside 1 to 12 breaks `days_in_month`'s `require`, so it panics |
+| `time.is_leap_year(year)`, `time.days_in_month(year, month)` | As their names say. `days_in_month` has `require month >= 1 and month <= 12`: a month outside it panics, and one known while compiling is a compile error (7.7): `time.days_in_month(2026, 13)` |
 | `d.weekday()` | Its `Weekday` |
 | `d.add_days(n)`, `d.add_months(n)` | The date `n` days or months later (earlier for a negative `n`); a month too short for the day gives its last day: January 31 and one month is February 28 or 29 |
 | `d.days_until(other)` | Days from `d` to `other`, negative when `other` comes first |
@@ -275,7 +282,7 @@ The rules that keep the usual pattern mistakes out:
 - **A 12-hour clock says AM or PM.** `h` and `hh` need `A`, and `A` needs one of them.
 - **Each field appears once**, and a `Date` takes only the fields of a date, a `Time` only those of a time: `d.format("HH:mm")` is a mistake.
 - **Only a moment has an offset.** `Z` and `ZZ` are fields of `z.format` and `parse_moment` alone: a `DateTime` has no zone, so `dt.format("HH:mm Z")` is a mistake.
-- A pattern that breaks these rules is a mistake in the program, not in its data: it breaks the `require` of `format` or `parse_*` (7.4), a panic. `d.format("YYYY-mm-DD")` stops with `contract failed: require patterns.fits(pattern, "date", false)`, and generated tests (11.5) try only patterns that keep the rules.
+- A pattern that breaks these rules is a mistake in the program, not in its data: it breaks the `require` of `format` or `parse_*` (7.4), a panic: with `YYYY-mm-DD` read while running, `d.format(pattern)` stops with `contract failed: require patterns.fits(pattern, "date", false)`. A pattern known while compiling, as one written in quotes, makes that a compile error (`always-fails`, 7.7). Generated tests (11.5) try only patterns that keep the rules.
 
 Reading takes only what `format` writes:
 

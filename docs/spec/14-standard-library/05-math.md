@@ -7,7 +7,7 @@
 | `math.inf`, `math.nan` | Infinity and `NaN`, as `Float`s: `-math.inf` is minus infinity. `NaN` equals nothing, itself too (1.8), so test for it with `x.is_nan()` (14.2) |
 | `math.sqrt(x)`, `math.pow(x, y)` | For `Float` or `Float32`, giving the same type; a `Float32` is worked out as a `Float` and rounded once |
 | `math.floor(x)`, `math.ceil(x)`, `math.round(x)` | The same; `round` rounds halves away from zero |
-| `math.round(x, places)` | For `Float` or `Float32`: `x` rounded to `places` digits after the point, a half away from zero, as `round` rounds: `round(3.14159, 2)` is `3.14`. It rounds the exact value `x` holds, then gives the float nearest the result, rounded once to `x`'s type. A float holds most decimals only nearly: `2.675` is held as a little less, so `round(2.675, 2)` is `2.67`; a `Decimal` and `d.round(places)` (14.2) round amounts as written. `places` below 0 panics, as for a `Decimal` |
+| `math.round(x, places)` | For `Float` or `Float32`: `x` rounded to `places` digits after the point, a half away from zero, as `round` rounds: `round(3.14159, 2)` is `3.14`. It rounds the exact value `x` holds, then gives the float nearest the result, rounded once to `x`'s type. A float holds most decimals only nearly: `2.675` is held as a little less, so `round(2.675, 2)` is `2.67`; a `Decimal` and `d.round(places)` (14.2) round amounts as written. `places` below 0 breaks its `require places >= 0`, as for a `Decimal`: a panic |
 | `math.round(x, even: true)`, `math.round(x, places, even: true)` | For `Float` or `Float32`: `x` rounded as above, but a half goes to the even neighbour, the bankers' rule, as `d.round_even(places)` rounds a `Decimal` (14.2): `round(2.5, even: true)` is `2.0`, `round(3.5, even: true)` is `4.0`, `round(-2.5, even: true)` is `-2.0`, and `round(0.125, 2, even: true)` is `0.12`. It too rounds the exact value `x` holds, so only a half that `x` holds exactly is a tie. `even: false`, the default, rounds a half away from zero |
 | `math.trunc(x)` | The same: `x` with its digits after the point dropped, toward zero: `trunc(-2.7)` is `-2.0`, where `floor(-2.7)` is `-3.0` |
 | `math.sign(x)` | The same: `-1.0`, `0.0` or `1.0`, as `x` is below, at or above zero, as WGSL's `sign`: both zeros give `0.0`, and `NaN` gives `NaN` |
@@ -35,11 +35,22 @@
 | `math.mix(a, b, t)` | For `Float32`, as a `gpu fn`: the point `t` of the way from `a` to `b`, `a + (b - a) * t` |
 | `math.fwidth(x)` | For `Float32`, in a `gpu fragment fn` only: how much `x` changes to the next pixel across and down, on the GPU (15.3); 0 on the CPU |
 | `math.abs(x)`, `math.min(a, b)`, `math.max(a, b)`, `math.clamp(x, lo, hi)` | The methods `x.abs()`, `a.min(b)`, `a.max(b)` and `x.clamp(lo, hi)` (14.2) written as functions: for every number type they take, and the same in every way, overflow, `NaN` and contracts too: `math.abs(-3)` is `3`, `math.min(2.5, 1.0)` is `1.0`, `math.clamp(15, 0, 10)` is `10`. A `gpu fn` may call them on its numbers, as it may the methods (15.1) |
-| `math.gcd(a, b)`, `math.lcm(a, b)` | Greatest common divisor and least common multiple of `Int`s; `lcm` is an `Int?`, `none` when it doesn't fit in `Int` |
+| `math.gcd(a, b)`, `math.lcm(a, b)` | Greatest common divisor and least common multiple of `Int`s; `lcm` is an `Int?`, `none` when it doesn't fit in `Int`. `gcd(0, 0)` is `0`, and `lcm(0, n)` is `0`. Both require `a` and `b` to be 0 or more: a negative one breaks a contract |
 | `math.is_prime(n)` | Whether `n` is a prime number |
-| `math.factorial(n)` | `n!` for `0 <= n <= 20` (larger values don't fit in `Int`) |
+| `math.factorial(n)` | `n!`, for `n` from 0 to 20 (larger values don't fit in `Int`). Any other `n` breaks its `require`: `factorial(-1)` panics |
 | `math.isqrt(n)` | For an `Int` not below 0: the whole square root, the largest whole number whose square is at most `n`: `isqrt(17)` is `4`. It is worked out in whole numbers, so it is exact for every `Int`, even past the 53 bits a `Float` holds exactly. A negative `n` breaks its contract: a panic |
 | `math.comb(n, k)`, `math.perm(n, k)` | For `Int`s not below 0, as an `Int?`: the ways to choose `k` of `n` things, in any order and in order: `comb(5, 2)` is `10`, `perm(5, 2)` is `20`; 0 when `k` is above `n`. A result that doesn't fit in `Int` is `none`, as for `lcm`: `comb(67, 33)` is `none`. A negative `n` or `k` breaks a contract |
+
+The names in the table are the parameters' names, for named arguments (3.2): `math.atan2(y: 1.0, x: 0.0)`, `math.round(2.345, places: 2)`, `math.comb(n: 5, k: 2)`.
+
+A call whose values are known while compiling (1.8) and break a function's `require` always fails, so it is a compile error (`always-fails`, 7.7). The same call with a value worked out while running panics.
+
+```kavach
+math.isqrt(-4)          // error: always-fails
+math.comb(5, -1)        // error: always-fails
+math.factorial(21)      // error: always-fails
+math.round(2.5, -1)     // error: always-fails
+```
 
 The average of a list is a list method, `xs.mean(x => x)` (14.2); `math.mean(xs)` is a compile error that names it ([decision 0135](../../decisions/0135-tables-and-grouping.md)).
 

@@ -29,14 +29,14 @@ identifier = "com.example.notes"
 
 A program built from one file (10.9) has no `kavach.toml`: its name, and so its display name, is the file's name.
 
-The settings are checked each time `kavach build` runs, and by `kavach run` too, on every system, so a project that builds on one system builds on the others:
+The settings, and `[build] icon` (10.5), are checked by every command that reads the project (`check`, `run`, `test` and `build`), on every system, so a project that builds on one system builds on the others, and a mistake shows before the first build:
 
 - `display_name` holds no `/`, `\` or control character, as it names a folder on macOS.
 - Each of `categories` is letters, digits, `-` and `_`.
 - `identifier` is letters, digits, `-` and `.`, and doesn't start or end with `.`.
 - Each number of `version` is at most 65535, which is what Windows keeps (below).
 
-A setting that breaks one of these is an error that names it, and nothing is built.
+A setting that breaks one of these is an error that names it, and nothing is built or run.
 
 ## Version information on Windows
 

@@ -171,6 +171,7 @@ fn zeros<n: Int>() -> [Float]<len: n> {
 
 const u: [Float]<len: 3> = [1.0, 2.0, 3.0]
 dot(u, [4.0, 5.0, 6.0])         // 32.0, with `n` 3
+dot([1.0, 2.0], [3.0, 4.0])     // 11.0, with `n` 2 from the literals
 dot(u, [4.0, 5.0])              // compile error: `n` is 3 for `a` and 2 for `b`
 const z = zeros<n: 4>()         // [0.0, 0.0, 0.0, 0.0]
 ```
@@ -211,7 +212,7 @@ const d: [Int, max: 2] = []                             // compile error: write 
 | An index written as a number past a `len`: `v[3]` of a `[Float]<len: 3>` | An index worked out while running, as for any list |
 | `a @ b` of two tensors whose shapes are in their types | Tensor shapes the types leave out (14.33) (not built yet) |
 
-**Into a type with numbers.** A value whose type has the numbers may be given where the type without them is expected: a `Bytes<len: 32>` where `Bytes` is, a `Tensor<Float, shape: [3, 4]>` where `Tensor<Float, dims: 2>` is. A `Decimal` with places is the exception: it is not given where a plain `Decimal` is (2.1); nor is a range given where an `Int` is (`Int<range: …>`, 2.1). The other way takes `try` or `catch`: the type with its numbers, called with the value, fails with a `SizeError` when the value doesn't fit, as `try Int(text)` fails with a `ParseError` (2.1) and `try Dump(...)` with an `InvariantError` (7.3). Without `try` or `catch` it is a compile error, unless the value is a literal, which is checked while compiling.
+**Into a type with numbers.** A value whose type has the numbers may be given where the type without them is expected: a `Bytes<len: 32>` where `Bytes` is, a `Tensor<Float, shape: [3, 4]>` where `Tensor<Float, dims: 2>` is. A `Decimal` with places is the exception: it is not given where a plain `Decimal` is (2.1); nor is a range given where an `Int` is (`Int<range: 1..=6>`, 2.1): write `Int(p)` (a maintainer, 2026-12-08). The other way takes `try` or `catch`: the type with its numbers, called with the value, fails with a `SizeError` when the value doesn't fit, as `try Int(text)` fails with a `ParseError` (2.1) and `try Dump(...)` with an `InvariantError` (7.3). Without `try` or `catch` it is a compile error, unless the value is a literal, which is checked while compiling.
 
 ```kavach
 fn pair(xs: [Int]) -> [Int]<max: 2> ! SizeError {
@@ -242,7 +243,7 @@ fn ones<n: Int>() -> [Int]<len: n> {
 }
 ```
 
-Number conversions are as before: `UInt<bits: 12>(x)` and `Int<range: 1..=65535>(x)` panic when `x` doesn't fit, as `Int8(300)` does (2.1). Under `try` or `catch`, they fail with a `SizeError` instead, as every conversion of a number into a whole-number type does:
+Number conversions are as before: `UInt<bits: 12>(x)` and `Int<range: 1..=65535>(x)` panic when `x`, worked out while running, doesn't fit, as `Int8(n)` does; a known `x` that doesn't fit is a compile error (2.1). Under `try` or `catch`, they fail with a `SizeError` instead, as every conversion of a number into a whole-number type does:
 
 ```kavach
 fn port_of(n: Int) -> Int<range: 1..=65535> ! SizeError {

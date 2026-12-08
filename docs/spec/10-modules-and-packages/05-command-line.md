@@ -39,6 +39,7 @@
 | `kavach --version` | Print the compiler's version and the commit it was built from: `kavach 0.2.0 (commit 8f8ae051)` |
 | `kavach version <program>` | Print what built an executable: its package's name and version, the compiler's version and commit, and when, for which system and with which options it was built (below) |
 | `kavach lsp` | Language server for editors, on stdin and stdout: errors as you type, with the same messages as `kavach check` and quick fixes, checked file by file (13.12); the type of what is under the cursor (hover); where a name is declared (go to definition); and the names in scope, or after a `.` the fields and methods of the value (completion) |
+| `kavach usage check\|index\|gaps\|find\|show\|map` | Work with Kavach's own usage tests in `tests/usage/` of this repository, without running them: check their format, write their generated indexes, list what isn't covered, find and show cases, and print which cases each spec section has, as JSON ([decision 0189](../../decisions/0189-usage-test-corpus.md), [usage-tests.md](../../architecture/usage-tests.md)) |
 | `kavach <command> --help` | Print that command's usage (`-h` too); `kavach --help` prints them all |
 
 Not built yet: `api check`, `repl` and `eval` (Phase 3 tools, [roadmap](../../vision/roadmap.md)), and `build --release`: `kavach build` already optimizes. Until then they say they are not built. `kavach fix`'s edition upgrades wait for a second edition (10.8).
@@ -47,7 +48,9 @@ Not built yet: `api check`, `repl` and `eval` (Phase 3 tools, [roadmap](../../vi
 
 Inside a project (a folder with `kavach.toml`, or any folder below it), `run`, `build`, `test` and `check` without a file work on the project: its `src/main.kav`. Arguments after `--` go to the program: `kavach run -- --verbose`.
 
-A command `kavach` doesn't know is an error that names the closest one, and a known command given arguments it doesn't take prints its own usage. Both end with exit code 2:
+**Exit codes.** A command that does what it is asked ends with exit code 0. One that finds problems ends with 1: errors from `check` (or from `run`, `build` or `test` before they start), failed tests, files `fmt --check` finds not formatted, a file that doesn't exist, a name `kavach new` refuses. A command line `kavach` can't read ends with 2 (below). `kavach run` ends with the program's own code (101 for a panic, 5.8).
+
+A command `kavach` doesn't know is an error that names the closest one, and a known command given arguments it doesn't take prints its own usage. Both go to standard error and end with exit code 2:
 
 ```
 $ kavach chek app.kav
@@ -138,7 +141,7 @@ A program built from one file (10.9) has the file's name and no version. With `v
 icon = "assets/icon.png"      # a PNG of at most 256 × 256 pixels
 ```
 
-The path is relative to `kavach.toml`. A file that isn't a PNG, or one larger than 256 × 256, is an error that says so. Kavach writes the Windows resources itself, so no Windows SDK is needed ([decision 0120](../../decisions/0120-windows-icon-and-manifest.md)). Other systems give a program its icon outside the executable (a `.desktop` file on Linux, an app bundle on macOS), which `kavach build --bundle` writes (10.17); a plain `kavach build` there checks the setting but doesn't use it. The executable's version information, which Explorer shows beside the icon, is in 10.17.
+The path is relative to `kavach.toml`. A file that isn't a PNG, or one larger than 256 × 256, is an error that says so, from every command that reads the project (10.17). Kavach writes the Windows resources itself, so no Windows SDK is needed ([decision 0120](../../decisions/0120-windows-icon-and-manifest.md)). Other systems give a program its icon outside the executable (a `.desktop` file on Linux, an app bundle on macOS), which `kavach build --bundle` writes (10.17); a plain `kavach build` there checks the setting but doesn't use it. The executable's version information, which Explorer shows beside the icon, is in 10.17.
 
 **No console window on Windows.** A program that shows a window doesn't want a console window beside it. With `console = false` under `[build]`, `kavach build` makes it a Windows window program: it starts with no console window, and what it prints goes nowhere, as nothing shows it. A panic still ends it, and goes to the crash reports of `std.app` when the program asks for them (14.30). The default is `true`. Other systems have no such kind of program, so there the setting is checked, and used only in a Linux bundle's `.desktop` file (10.17).
 

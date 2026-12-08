@@ -47,7 +47,7 @@ And never otherwise:
 | `ulps: Int` | `0` (off) | `0` (off) | Steps apart, for code that promises a bound in units in the last place (14.5) |
 
 - The defaults are `near`'s, so `x.near(y)` and `test.is_close(x, y)` always agree. Giving one tolerance leaves the others at their defaults; `abs: 0.0` checks by share alone.
-- `rel` and `abs` below 0 or `NaN`, or `ulps` below 0, break the functions' contract: a panic (7.1).
+- `rel` and `abs` below 0 or `NaN`, or `ulps` below 0, break the functions' contract: a panic (7.1). The contract's part `require ulps >= 0` compares a parameter with a number, so an `ulps` below 0 written out is a compile error (7.7): `test.is_close(a, b, ulps: -1)`. So is a `rel` or `abs` below 0 written out, `test.is_close(a, b, rel: -0.1)`: every standard-library contract whose arguments are all known is checked while compiling (7.7).
 
 | Function (`use std.test`) | Gives |
 |---|---|

@@ -28,7 +28,7 @@ fn main() ! Error uses Serial, Console {
 
 - `devices.open_serial_id(path, baud)`, `read_serial(id, max)`, `write_serial(id, data)` and `close_serial(id)` are what `open_serial` and the methods are built on, by the port's number.
 - A wait for bytes holds the task's turn (9.7), for at most a second.
-- A baud rate is a whole number above 0. Any other `baud` fails with `Failed(path, "0 isn't a baud rate")` before the port is opened: on Linux and macOS, 0 would hang the line up rather than set a speed.
+- A baud rate is a whole number above 0. Any other `baud` fails with `Failed(path, "0 isn't a baud rate")` before the port is opened: on Linux and macOS, 0 would hang the line up rather than set a speed. It is an error value, not a contract, so a 0 written in the code compiles and fails when the call runs.
 - A path that is a file or a folder, not a port, fails with `Failed(path, "not a serial port")` on every system, rather than with the system's own words.
 - `port.read(0)` gives empty `Bytes` at once, without waiting. A negative `max` counts as 0, as a negative count does in 14.2.
 

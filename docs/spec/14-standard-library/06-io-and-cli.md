@@ -14,6 +14,8 @@
 | `hold.asked() -> Bool` | Whether a stop has been asked for |
 | `hold.done()` | Lets go of the hold: once no hold is left after a stop was asked, the program ends |
 
+Under `kavach test`, `io.read_line()` and `io.read_hidden()` give `none` at once, as at the end of input: a test never waits for typing (11.5).
+
 `cli.parse` reads options from the field names and types of `T`, so a command line is described once, as a type:
 
 ```kavach

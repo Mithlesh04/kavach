@@ -8,7 +8,7 @@ Written in Kavach, with contracts and examples like any other code.
 | `text.find_int(s)` | The first of them, or `none`: `"sd23"` gives `23` |
 | `text.find_float(s)` | The first number with its fraction, or `none`: `"pi is 3.14!"` gives `3.14`. A whole number counts too: `"3 kg"` gives `3.0` |
 | `text.nfc(s)`, `text.nfd(s)`, `text.nfkc(s)`, `text.nfkd(s)` | `s` in a Unicode normal form (UAX #15), so texts written with different code points compare equal: `nfc` joins a letter and its accent into one code point, `nfd` splits them, and the `k` forms also turn compatibility characters into plain ones (`ﬁ` into `fi`, full-width `１` into `1`). The runtime gives these four ([decision 0102](../../decisions/0102-unicode-normalization.md)); the rest of `std.text` is written in Kavach |
-| `collections.chunks(items, size)` | The items in lists of `size` (the last may be shorter). A `size` of 0 or less breaks its `require` and panics |
+| `collections.chunks(items, size)` | The items in lists of `size` (the last may be shorter). It has `require size > 0`: a size of 0 or below panics, and one known while compiling is a compile error (7.7): `collections.chunks(ids, 0)` |
 | `collections.zip(a, b)` | Pairs of items at the same position, as long as the shorter list |
 | `collections.flatten(lists)` | The items of all the lists, in order |
 | `Part`, `part.bounds(len)` | A slice as written, which a type's own `slice` method is given, and its plain numbers for `len` items (2.16) |

@@ -2,12 +2,12 @@
 
 | Group | Operators | Notes |
 |---|---|---|
-| Arithmetic | `+ - * / % ** @` | `Int / Int` is an `Int` (truncated). Overflow is checked (see 5.6). `a ** b` is `a` to the power `b`, both the same number type, a whole number or a float: on `Decimal` it is a compile error that says to multiply instead. For whole numbers it panics when `b` is negative or the result doesn't fit. `+` also joins two `String`s, two `Bytes` (2.13), and two lists of the same type (2.2). A program's own types get operators through interfaces (2.16). `a @ b` is the matrix product (14.33), for a type with `MatMul` |
-| Comparison | `== != < <= > >=` | |
-| Logic | `and or not` | Words, not symbols, for readability: `!ready`, `&&` and `\|\|` are compile errors that say which word to write |
+| Arithmetic | `+ - * / % ** @` | `Int / Int` is an `Int` (truncated). Overflow is checked (see 5.6). `a ** b` is `a` to the power `b`, both the same number type, a whole number or a float: on `Decimal` it is a compile error that says to multiply instead. For whole numbers it panics when `b` is negative or the result doesn't fit. `+` also joins two `String`s, two `Bytes` (2.13), and two lists of the same type (2.2). A program's own types get operators through interfaces (2.16). `a @ b` is the matrix product (14.33), for a type with `MatMul`. Unary `-` on an unsigned type (`UInt8`, `UInt`…) is a compile error |
+| Comparison | `== != < <= > >=` | `===` and `!==` are compile errors (`not-kavach`) that say to write `==` and `!=` |
+| Logic | `and or not` | Words, not symbols, for readability: `!ready`, `&&` and `\|\|` are compile errors that say which word to write. `and` and `or` short-circuit: the right side is worked out only when the left one doesn't decide |
 | Bits | `& \| ^ << >> ~` | Integers only. `a << n` panics when the result doesn't fit (5.6); both shifts panic when `n` is negative or not less than the type's width in bits. `>>` keeps the sign. The shift amount `n` is always an `Int`, whatever the type of `a`: `bits << n` with `bits: UInt8` and `n: Int`. *Not built yet:* today `n` must have `a`'s type |
 | Optional | `??` `?.` | See 2.7 |
-| Range | `..` `..=` | `0..10` excludes 10; `0..=10` includes it. A range always has an end; `0..infinity` never ends (below) |
+| Range | `..` `..=` | `0..10` excludes 10; `0..=10` includes it. A range whose end comes before its start, as `3..1`, holds nothing. A range always has an end; `0..infinity` never ends (below) |
 | Index and slice | `x[i]` `x[a:b:step]` `x[#k]` `m[i, j]` | One item, a slice, `k` from the end, one part per dimension (2.19). A program's own types get them through interfaces (2.16) |
 | Assignment | `= += -= *= /= %= **= @= &= \|= ^= <<= >>=` | Assignment is a statement, not an expression. `x op= v` is `x = x op v`, checked as that operator is. `(a, b) = (b, a)` sets several places at once (1.14) |
 
@@ -27,13 +27,23 @@ Precedence, from highest to lowest:
 12. `??`, right to left: `a ?? b ?? c` is `a ?? (b ?? c)`, so `b` may be an optional too, and the first value present wins
 13. `catch` (5.3), loosest of all: `count(p) + 1 catch 0` is `(count(p) + 1) catch 0`
 
+A minus written right before a number literal, whole or with a point, belongs to the literal (1.7), so a method called on it gets the negative number: `-7.abs()` is `7`, and `-2.5.abs()` is `2.5`. Before anything else, it is unary `-`, below `.`: `-x.abs()` is `-(x.abs())`. `**` is the one exception: `-2 ** 2` is `-4`, as above.
+
 ```kavach
-let flags = 0b1010
+let flags: UInt8 = 0b1010
 flags &= 0b0110                        // 0b0010
-flags <<= 2                            // 0b1000
+flags <<= 2                            // 0b1000: the shift amount is an Int
 print(2 ** 10)                         // 1024
 print(2.0 ** 0.5)                      // 1.4142135623730951
 print(-2 ** 2)                         // -4
+print(-7.abs())                        // 7
+print((3..1).to_list())                // []
+```
+
+`in` belongs to `for` alone. `x in xs` anywhere else is a compile error (`not-kavach`) that says to write `xs.contains(x)`:
+
+```kavach
+if "admin" in roles { … }              // error: write `roles.contains("admin")`
 ```
 
 When in doubt, use parentheses. `kavach fmt` never removes parentheses that help readability.
@@ -64,6 +74,8 @@ print(a == b)                          // true, in one step: b is a's copy
 print({"a": 1, "b": 2} == {"b": 2, "a": 1})   // true: order doesn't count
 print([1, 2] == [2, 1])                // false: lists keep order
 ```
+
+An optional compares with a value of the type it holds: `found == 5`, with `found: Int?`, is `true` when `found` holds 5, and `false` when it holds another number or is `none`.
 
 **Functions can't be compared.** `==` and `!=` on two functions, named or lambdas, are a compile error, as no answer would be reliable: the same lambda written twice is two functions, and the compiler may merge or copy functions. So is comparing two values that hold a function: records, unions, lists, dicts, sets, tuples and optionals with a function inside. In a generic function, `a == b` on a type parameter `T` is checked where `T` gets a real type: the call that gives `T` a type holding a function is the compile error, and so is each call through other generic functions that pass the parameter on. Comparing with `none` stays: `on_click != none` asks whether a value is there. Compare a key or a name that stands for each function instead:
 
@@ -103,7 +115,7 @@ print(1 < f() <= 10)                   // f is called once
 - `x % 2 == 1` on a signed number. `%` keeps the sign of `x`, so `-3 % 2` is `-1` and the test misses negative odd numbers. Write `x % 2 != 0`.
 - `/` between two whole-number literals that don't divide evenly. `1 / 2` is `0`, since whole numbers divide to a whole number. Write `1.0 / 2.0` for `0.5`, or `1.div_floor(2)` when the whole part is meant.
 
-**Arithmetic that always panics** is a compile error, when the compiler knows the values: a whole-number division or remainder by `0`, `+`, `-` or `*` of known values whose result doesn't fit the type, an index outside a list whose length is known (a list literal, or a `const` set to one), and `.unwrap()` on a value known to be `none` (2.7). The message is the one the run would give. A known value is a literal (`none` too), a `const` set to one, a known whole number converted to a whole-number type it fits (`Int8(i)`), or a `let` set to one with nothing in between that may change it: a branch, a loop or a lambda may or may not run, so a `let` it sets is known no more, nor is a `let` an `if`, `while` or `match` tests, since the test may be what keeps the arithmetic safe.
+**Arithmetic that always panics** is a compile error (`always-fails`, 13.6), when the compiler knows the values: a whole-number division or remainder by `0`, `+`, `-` or `*` of known values whose result doesn't fit the type, an index outside a list whose length is known (a list literal, or a `const` set to one), and `.unwrap()` on a value known to be `none` (2.7). So is every other operation on known values that always panics: a unary `-`, `**` or a shift (`1 << 64`); a method such as `add`, `neg`, `abs` or `pow`; a conversion to a type the value doesn't fit (`Int8(300)`, 2.1); and a call whose standard-library contract the values break (7.7). The message is the one the run would give. A known value is a literal (`none` too), a `const` set to one, a known whole number converted to a whole-number type it fits (`Int8(i)`), or a `let` set to one with nothing in between that may change it: a branch, a loop or a lambda may or may not run, so a `let` it sets is known no more, nor is a `let` an `if`, `while` or `match` tests, since the test may be what keeps the arithmetic safe.
 
 An overflow of a type smaller than `Int` gets a help line naming both ways out, and the editor and `kavach fix` offer the first, `kavach fix` only where it leaves no error in its place (a maintainer, 2026-11-27): `help: for 254, widen first: Int(a) + Int(b); to wrap: a.wrapping_add(b)`. `count += 1` keeps `count`'s type, so its help names a wider type for `count` instead, with `count = count.wrapping_add(1)`; a range type can't wrap (2.1), so it gets only the first way. Arithmetic keeps its operands' type wherever it is used, stored or not, so moving `a + b` into a variable never changes its result.
 
@@ -118,6 +130,13 @@ print(sizes[5])       // error: this always panics: index 5 is out of range: the
 
 let found: Int? = none
 print(found.unwrap()) // error: this always panics: `.unwrap()` on `none`
+
+const low: Int8 = -128
+print(-low)           // error: this always panics: -(-128) doesn't fit in Int8
+print(low.abs())      // error: this always panics, as `-low` does
+print(1 << 64)        // error: this always panics: a shift must be less than Int's 64 bits
+print(Int8(300))      // error: this always panics: 300 doesn't fit in Int8
+print(math.isqrt(-4)) // error: this always breaks `require n >= 0` of `math.isqrt` (7.7)
 
 let count: Int8 = 120
 count += 7

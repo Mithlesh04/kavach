@@ -116,7 +116,7 @@ const d = Dump(count: -1) catch e => {
 contracts = "public"    # "all" | "public" | "none"
 ```
 
-A failed contract is a **panic** (5.6). Its message is the contract, and its place, in the form of 5.8, is the line of the `require`, `ensure` or `invariant`:
+A failed contract is a **panic** (5.6). Its message is the contract, and its place, in the form of 5.8, is the line of the `require`, `ensure` or `invariant`; for a `require` of a standard-library function, it is the line of the call (5.6):
 
 ```
 panic: contract failed: require amount > 0
@@ -181,7 +181,7 @@ pub fn withdraw(account: Account, amount: Decimal) -> Account ! BankError
 
 ## 7.7 A call that always breaks a contract
 
-When the compiler knows what a call passes (the known values of 1.8), and a `require` of the function compares a parameter with a number, a call for which that `require` is false is a compile error. It would always panic, so it is found before the program runs, with the contract and the value. Parts joined with `and` are each checked.
+When the compiler knows what a call passes (the known values of 1.8), and a `require` of the function compares a parameter with a number, a call for which that `require` is false is a compile error (`always-fails`, 13.6). It would always panic, so it is found before the program runs, with the contract and the value. Parts joined with `and` are each checked.
 
 ```kavach
 fn half(x: Int) -> Int
@@ -192,6 +192,9 @@ fn half(x: Int) -> Int
 
 print(half(-4))     // error: this call always breaks `require x > 0` of `half`: `x` is -4
 ```
+
+- A literal default that the call leaves out is a known argument too: with `fn half(x: Int = -4)`, `half()` is the same error.
+- A call through a function value is checked only while running, even when the value is known: `const f = half`, then `f(-4)`, compiles and panics.
 
 The same goes for a value a function returns. When the compiler knows it (the last expression of the body, of a branch at the end of it, or a `return`), and an `ensure` that compares `result` with a number is false for it, that is a compile error, even in a branch that may not run: whenever it runs, it panics.
 
@@ -208,15 +211,21 @@ fn clamp_low(x: Int) -> Int
 
 A `for` over a range of known numbers passes its first and last values too, as in 1.8: `for i in -3..0 { half(i) }` is an error, with `i` as the first value that breaks the `require`.
 
-The standard library's contracts count too: a call of a standard function with a known value that breaks its `require` is a compile error, as for a program's own function.
+**The standard library's contracts** count too: a call of a standard function with a known value that breaks its `require` is a compile error, as for a program's own function. So are those that compare two parameters (`require until > from` of `random.int`, 14.15) or call a check of the library's own (`require level_fits(format, level)` of `compress.encode`, 14.21). Whatever a standard-library `require` calls, even `all` or `any` over a list, it is checked while compiling when every argument it reads is known (`key.categorical([1.0, -0.5])` is an error):
 
 ```kavach
-const s = audio.sound([], 10, 1)  // error: this call always breaks `require rate >= 1000` of `audio.sound`: `rate` is 10
+const s = audio.sound([], 10, 1)                      // error: this call always breaks `require rate >= 1000` of `audio.sound`: `rate` is 10
+print(random.int(7, 1))                               // error: always breaks `require until > from`
+print(compress.encode(data, Format.Zstd, level: 23))  // error: always breaks `require level_fits(format, level)`
+print(test.is_close(a, b, ulps: -1))                  // error: always breaks `require … ulps >= 0`
 ```
+
+**Every other known panic** is a compile error with the same code, as 1.8 says for operators: a method of a built-in type (`clamp` with `lo` above `hi`), an operator, or a conversion (`Int8(300)`) given known values that always make it panic. The message is the one the run would give.
 
 A value the compiler can't know (read from input, worked out in a loop) is still checked when the program runs (7.4).
 
 ## Open questions
 
 - Loop invariants for the static checker (Phase 3).
+- Whether a program's own `require` that compares two parameters or calls a function of its own is checked while compiling, as the standard library's are (7.7). Today only one that compares a parameter with a number is.
 - **For a maintainer's review** (2026-11-27): a function value is checked where a contract calls it, `f(x)` or `self.f(x)`. One a contract gives to a built-in method, `require xs.all(f)`, is not checked yet: should it need `uses ()` too?

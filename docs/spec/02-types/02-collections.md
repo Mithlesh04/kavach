@@ -52,9 +52,9 @@ const three: [Int]<max: 2> = [1, 2, 3]      // compile error: 3 items, and the t
 ```
 
 - Room for all the entries is made at once, so filling never stops to make room. Adding an entry to a full one is a panic; `is_full()` says whether it is full, so a program can check first.
-- A literal with more entries than the limit is a compile error. Set values or dict keys known while compiling that are equal count once, as `Set.of(7, 7)` above.
+- A literal with more entries than the limit is a compile error. Set values or dict keys known while compiling that are equal count once, as `Set.of(7, 7)` above. Values worked out while running count one each, even when they turn out equal, so they may not fit: `Set.of(a, a)` for a parameter `a` is a compile error against `max: 1` (a maintainer, 2026-12-08).
 - The item types may be left out and are inferred, as for `let a = []`: `List<max: 2>`, `Dict<max: 100>`, `Set<max: 10>`.
-- A limit is from 0 to 4,294,967,294 (2³² − 2); another is a compile error.
+- A limit is from 0 to 4,294,967,294 (2³² − 2); another is a compile error (`literal`, 13.6).
 
 **A list of fixed length**, `[Float]<len: 3>`, holds exactly 3 items, always. An item may be set in place, and two items swapped (`swap`, below); `push`, `pop`, `remove` and `+=` are compile errors. An index written as a number is checked while compiling.
 
@@ -92,7 +92,7 @@ fn pair(xs: [Int]) -> [Int]<max: 2> ! SizeError {
 }
 ```
 
-**A limit known only while running.** `List.capacity(n)`, `Dict.capacity(n)`, `Set.capacity(n)` and `Ring.capacity(n)` make an empty collection of at most `n` entries, for an `n` worked out while the program runs. Its type is the plain one (`[T]`), and the limit belongs to the value. A number known while compiling is a compile error that names the type to write: `List.capacity(5)` says `List<max: 5>`. A number below 0 counts as 0; one above 4,294,967,294 is a panic. A second argument gives the first entries: a list for `List`, `Set` and `Ring`, a dict for `Dict`. More first entries than `n` is a panic, except for a ring (below).
+**A limit known only while running.** `List.capacity(n)`, `Dict.capacity(n)`, `Set.capacity(n)` and `Ring.capacity(n)` make an empty collection of at most `n` entries, for an `n` worked out while the program runs. Its type is the plain one (`[T]`), and the limit belongs to the value. A number known while compiling is a compile error (`literal`, 13.6) that names the type to write: `List.capacity(5)` says `List<max: 5>`. A number below 0 counts as 0; one above 4,294,967,294 is a panic. A second argument gives the first entries: a list for `List`, `Set` and `Ring`, a dict for `Dict`. More first entries than `n` is a panic, except for a ring (below).
 
 ```kavach
 fn window(n: Int) -> [Float] {

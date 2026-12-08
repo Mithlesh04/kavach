@@ -21,7 +21,7 @@ rath/
 - **Members.** Each entry is a folder relative to the root, and `*` stands for any one folder name: `packages/*` is every folder in `packages/` that has a `kavach.toml`. The root may be a package too, with a `[package]` of its own.
 - **One lock, one `kavach_modules/`.** Every member's git dependencies are fetched once, into the root's `kavach_modules/`, and recorded in the root's `kavach.lock`, so all members use the same commit of each. A member's own `kavach.lock` or `kavach_modules/` is never written.
 - **Members use each other** by `path`, as any package does (10.12): `router = { path = "../router" }`.
-- **Commands.** `kavach check`, `kavach test` and `kavach build` at the root, with no file, run on every member in the order `members` lists them, and say which member each line is about; the command fails when any member fails. In a member's folder they run on that member alone.
+- **Commands.** `kavach check`, `kavach test` and `kavach build` at the root, with no file, run on every member in the order `members` lists them, and say which member each line is about; the command fails when any member fails. In a member's folder they run on that member alone. `kavach run` at the root runs the root's own package, and checks only the members it uses: an error in a member it doesn't use doesn't stop it.
 - A member's settings (`[build]`, `[test]`, `[env]`) are its own; the root has only `[workspace]` and, when it is a package, its own.
 
 ```

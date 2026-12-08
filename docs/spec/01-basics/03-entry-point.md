@@ -24,3 +24,12 @@ print(text)
 ```
 
 Only the entry file may contain top-level statements, and only when it has no `fn main`: there they would never run, so a statement outside `main` in a file with `fn main` is a compile error. Move it into `main`, or make it a `const`.
+
+A script's statements are the body of a `main ! Error` (5.5): a top-level `try` that fails ends the program, which prints the error and exits with code 1.
+
+```kavach
+use std.fs
+
+let notes = try fs.read_text("notes.txt")    // no such file: the error is printed, exit code 1
+print(notes.len())
+```

@@ -26,10 +26,10 @@ const two = Int("2")                 // a literal is checked while compiling: ju
 
 | From → to | Result |
 |---|---|
-| Any number → any number | Whole numbers convert exactly. A float or `Decimal` becomes a whole number by cutting off the fraction (`Int(2.7)` is `2`). A value that doesn't fit the target panics (`Int8(300)`, 5.6) |
+| Any number → any number | Whole numbers convert exactly. A float or `Decimal` becomes a whole number by cutting off the fraction (`Int(2.7)` is `2`). A value worked out while running that doesn't fit the target panics (`Int8(n)` when `n` is 300, 5.6); a known one is a compile error (below) |
 | Any value → `String` | Its text, as `print` shows it (`String(2.5)` is `"2.5"`) |
 | `String` → a number, `Bool` or `Char` | The text read whole, with spaces around it allowed. It **can fail** with a `ParseError`, so it takes `try` or `catch`. `Int("23sd")` fails, as does `Int("300")` into `Int8`. `Bool` reads `true` or `false`; `Char` reads text of exactly one character, trimming nothing: `Char(" ")` is a space, and `Char(" k ")` fails |
-| `Char` → a whole number | The character's Unicode code point: `Int('a')` is `97`. A code point the type can't hold panics, as any number does: `Int8('é')` (233) |
+| `Char` → a whole number | The character's Unicode code point: `Int('a')` is `97`. A code point the type can't hold panics, as any number does: `Int8(c)` when `c` is `'é'` (233) |
 | A whole number → `Char` | The character with that code point. One that isn't a character (a negative number, a surrogate, above `0x10FFFF`) panics |
 | `Bool` → a number | A compile error: `Int(true)`. Write `if b { 1 } else { 0 }` |
 
@@ -39,8 +39,26 @@ A number literal must fit its type: `const x: Float32 = 1e300` is a compile erro
 
 ```kavach
 print(Decimal(0.1))                // 0.1, exactly
-const nan = 0.0 / 0.0
+let nan = 0.0 / 0.0
 print(Int(nan))                    // panics: NaN doesn't fit in Int
+```
+
+A whole-number literal is not a float (a maintainer, 2026-12-08): where a `Float` or `Float32` is expected, write `2.0`, not `2`. `const f: Float = 2` and `x * 2` for a `Float` `x` are compile errors that say to write `2.0`. A `Decimal` or a `BigInt` takes a whole literal as before.
+
+```kavach
+const half: Float = 0.5
+const whole: Float = 2                  // error: write `2.0`
+print(half * 2.0)                       // 1.0
+```
+
+**Known values that always panic are compile errors** (`always-fails`, 13.6), as 1.8's arithmetic is (a maintainer, 2026-12-08). A conversion of a value the compiler knows (the known values of 1.8) into a type it doesn't fit is one: `Int8(300)`, `Int8(300.5)`, `Int8('é')`, `UInt8(-1)`, `Decimal<digits: 4, places: 2>(100)`. The message is the one the run would give. The same value worked out while running panics (5.6), or fails with a `SizeError` under `try` (below). So are a `Decimal` or `BigInt` `/` or `%` by a known `0`, and arithmetic on known `Decimal<digits: d, places: p>` values whose result doesn't fit (below).
+
+```kavach
+const big = Int8(300)                   // error: this always panics: 300 doesn't fit in Int8
+
+fn small(n: Int) -> Int8 {
+    Int8(n)                             // small(300) panics: 300 doesn't fit in Int8
+}
 ```
 
 When the text is a literal, the compiler reads it itself: `Int("2")` is the number `2` and can't fail, and `Int("abc")` is a compile error.
@@ -55,12 +73,14 @@ const huge: Decimal = 99999999999999999999999999999999999999.99
 print(huge + rate)        // 99999999999999999999999999999999999999.990000000000000000000000000001
 ```
 
-A `Decimal` keeps its scale, the places after its point (1.11). `+` and `-` give the larger scale of the two, and `==` ignores the scale, comparing the values:
+A `Decimal` keeps its scale, the places after its point (1.11). `+` and `-` keep the larger count of places of their two sides, `*` keeps the sum of the two counts, and a division that ends keeps the fewest places that hold its result exactly (a maintainer, 2026-12-08). `==` and the other comparisons look at the value, not the places: `1.5 == 1.50` is `true`. A division by zero panics, as for whole numbers (5.6).
 
 ```kavach
 const a: Decimal = 1.50
-const b: Decimal = 2.1
-print(a + b)              // 3.60
+const b: Decimal = 0.2
+print(a + b)              // 1.70: 2 places, the larger count
+print(a * b)              // 0.300: 2 + 1 places
+print(a / 4)              // 0.375: the fewest places that hold it
 print(a == 1.5)           // true
 ```
 
@@ -113,8 +133,8 @@ const wide: UInt<bits: 128> = 2 ** 100     // fits: 128 bits are enough
 ```
 
 - `+ - * / % **`, the comparisons and the bit operators work as on the other whole numbers (1.8). Both sides have the same type, and a result that doesn't fit panics (5.6): `integer overflow: 4095 + 1 doesn't fit in UInt<bits: 12>`. `wrapping_add` and `checked_add` (5.6) work at the type's width; `~` flips its `n` bits; `<<` and `>>` take a shift from 0 to `n - 1`.
-- `UInt<bits: 12>(x)` converts any number, and panics when `x` doesn't fit, as `Int8(300)` does: `5000 doesn't fit in UInt<bits: 12>`. A float is cut to its whole part first.
-- Under `try` or `catch`, a conversion of a number into any whole-number type fails with a `SizeError` instead of panicking (2.9), with the same text. This holds for `Int8` … `UInt64` too, as they are `bits` types: `try Int8(n)`. Text read as a number still fails with a `ParseError`.
+- `UInt<bits: 12>(x)` converts any number, and panics when `x` doesn't fit, as `Int8(n)` does: `5000 doesn't fit in UInt<bits: 12>`. A float is cut to its whole part first.
+- Under `try` or `catch`, a conversion of a number into any whole-number type fails with a `SizeError` instead of panicking (2.9), with the same text. This holds for `Int8` … `UInt64` too, as they are `bits` types: `try Int8(n)`. A known value is no exception: `try Int8(300)` compiles, and fails with a `SizeError` while running, as it can't always panic. Text read as a number still fails with a `ParseError`.
 - It prints, compares, goes in lists, dicts and records, and is written to JSON as the number it is. Read from JSON, a number that doesn't fit is an error (2.12), wherever it is in the type: ``a whole number that fits `UInt<bits: 12>` ``.
 - A type wider than 64 bits, as `Int<bits: 128>` or `UInt<bits: 256>`, holds its value as a `BigInt` does, so each operation on it is slower than on 64 bits or fewer. Everything above holds for it: a result that doesn't fit panics, and `wrapping_add`, `~`, `<<` and the other bit operators work at its width.
 - *Not built yet:* A value of 64 bits or fewer is kept in the smallest of 1, 2, 4 or 8 bytes that holds it. Today every one is kept in 8 bytes, as an `Int`.
@@ -149,7 +169,7 @@ const bad: Decimal<digits: 10, places: 2> = 1.234       // compile error: 3 plac
 ```
 
 - A literal with more places or digits than the type has is a compile error: it is never rounded without a word. Its places are counted as written, so `1.230` has 3. A literal beside an operator takes the type too, so `price * 0.185` is a compile error (3 places), where a range takes any `Int` there (`p + 1`) (a maintainer, 2026-12-06).
-- Arithmetic gives the same type. A result with more places is rounded to `places`, a half away from zero, as `d.round(places)` does (14.2). A result with more digits before the point than `digits - places` panics, as overflow does (5.6): `decimal overflow: 99999999.99 + 1 doesn't fit in Decimal<digits: 10, places: 2>`, naming both sides, as for whole numbers. `**` is a compile error, as on any `Decimal`.
+- Arithmetic gives the same type. A result with more places is rounded to `places`, a half away from zero, as `d.round(places)` does (14.2). A result with more digits before the point than `digits - places` panics, as overflow does (5.6): `decimal overflow: 99999999.99 + 1 doesn't fit in Decimal<digits: 10, places: 2>`, naming both sides, as for whole numbers. With known values it is a compile error (above). `**` is a compile error, as on any `Decimal`.
 - `Decimal<digits: 10, places: 2>(x)` converts any number, rounding the same way, and panics when `x` doesn't fit: `123456789 doesn't fit in Decimal<digits: 10, places: 2>`. Under `try` or `catch` it fails with a `SizeError` instead, with the same text, as a conversion into a whole-number type does (a maintainer, 2026-12-06). Text is read as a `Decimal` first: `Decimal<digits: 10, places: 2>(try Decimal(text))`. `Decimal(price)` converts back.
 - A plain `Decimal`, and a `Decimal` with other numbers, are other types: there are no implicit conversions between them. So one is not given where a plain `Decimal` is expected, though 2.9 lets a type with numbers go where the type without them is; write `Decimal(price)` (a maintainer, 2026-12-06).
 - It prints as a `Decimal` does, keeping its scale (1.11): `19.99`, `3.60`, and `1.5` for a value given as `1.5`: a value keeps the places it has, and is not padded to `places` as SQL shows a `NUMERIC(10, 2)` (a maintainer, 2026-12-06). It is written to JSON as the number it is. Read from JSON, a number that doesn't fit with no rounding is an error (2.12), wherever it is in the type: ``a number that fits `Decimal<digits: 10, places: 2>` ``; `1.50` fits 1 place, as `1.5`.

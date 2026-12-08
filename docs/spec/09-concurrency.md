@@ -175,7 +175,7 @@ match receive.take() {
 
 `for v in receive` takes values until `take()` gives `Closed`. Waiting in `put` and `take` is waiting in the sense of 9.7: other tasks run meanwhile, and tasks waiting on one channel go on in the order they started waiting. If every task waits and none can go on (a receiver whose sender never closes, say), the program panics: `every task is waiting for another one (a deadlock)`.
 
-`capacity` must be at least 1: a smaller one is a panic, even written as a number (`capacity: -1`). Copies of an end share the channel, like `Shared` (6.2).
+`capacity` must be at least 1. As with a count in 4.9, one below 1 is a compile error when written as a number (or a `const` set to one), and a panic when worked out while running: `Channel<Int>(capacity: 0)` doesn't compile. *Not built yet:* today one written as a number panics too. Copies of an end share the channel, like `Shared` (6.2).
 
 A receiver is gone once nothing holds it: every copy of the `Receiver` was let go, as when the task that held it ended. A task that sends to many, such as a chat room's, sees at once that a member left, since `try_put` gives `false`:
 
@@ -281,7 +281,7 @@ fn main() {
 // watching stopped
 ```
 
-Cancelling is not an error: `catch` and `match` don't see it, so a task can't refuse to stop. `.wait()` on a cancelled task (one given `cancel()`, or a `Task` handed out of the function that spawned it) fails with the error `the task was cancelled`.
+Cancelling is not an error: `catch` and `match` don't see it, so a task can't refuse to stop. `.wait()` on a cancelled task (one given `cancel()`, or a `Task` handed out of the function that spawned it) fails with the error `the task was cancelled`: `t.cancel()`, then `t.wait() catch e => print(e)`, prints `the task was cancelled`.
 
 A wait can be given a time limit, a `Duration` (14.4), with `.timeout(d)` on `task.wait()`, `receive.take()`, `send.put(v)` and the network waits of [14.10](14-standard-library/10-net.md#1410-stdnet). It waits at most `d`; then it stops waiting and fails with an error, `timed out after 5000 ms` (a network wait fails with `NetError.TimedOut`). A `.wait()` that timed out leaves the task running (it is still cancelled when its function returns); a `put` that timed out puts nothing.
 
@@ -449,7 +449,7 @@ spawn cores render(frame)     // on any core of the machine
 | `spawn cores` | On a worker thread per core, the next one in turn, started when the first such task is spawned | Heavy computing, spread over every core, and a server's task per connection (`http.serve` uses it, 14.11) |
 | `spawn process` | An operating-system process of its own, running the program's code; the call's arguments and its result are copied in and out | Code Kavach can't check, such as a C or Python library that may hang: `cancel()` ends the process at once |
 
-- `spawn`, `spawn thread` and `spawn cores` take the same things: a call or a block, and the task is a `Task<T>` either way.
+- `spawn`, `spawn thread` and `spawn cores` take the same things: a call or a block, with or without `within` (9.6), and the task is a `Task<T>` either way.
 - Every kind works out a call's arguments at the spawn (9.1). `spawn process` then copies them into the new process.
 - `thread`, `cores` and `process` are words only right after `spawn`; anywhere else they are names like any other.
 - `spawn process` takes a call of a function, not a block. Its arguments and its result must be values that can be copied out of the program: no `Shared` values, channels, tasks, functions or agents; the compiler says which one can't. What the task prints goes to the program's output, in turn like any task's. Cancelling it ends the process at once: it shares nothing, so nothing is left half-changed ([decision 0075](../decisions/0075-cancelling-tasks.md)). The function's error comes out of `.wait()`, as any task's does, and so does a panic in it, as `panicked: <message> at <file>:<line>` (9.1). Starting a process takes milliseconds, so it is for long or risky work. A thread is never ended this way: one stopped in the middle of anything can leave what it shares half-changed.

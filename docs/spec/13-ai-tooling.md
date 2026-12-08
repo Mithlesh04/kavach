@@ -100,7 +100,7 @@ kavach check --format json
 | Code | The message says |
 |---|---|
 | `syntax` | The parser couldn't read the code |
-| `not-kavach` | A habit from another language (`let mut`, `len(xs)`, overloading), with Kavach's way |
+| `not-kavach` | A habit from another language (`let mut`, `len(xs)`, overloading), or something Kavach has taken away (12.7), with Kavach's way (the tables below) |
 | `unknown-name` | A name that isn't defined, isn't defined yet, or isn't a module; a module that doesn't exist |
 | `no-field`, `no-method` | A type has no such field or method |
 | `type-mismatch` | A value of the wrong type, or a type missing what is asked of it |
@@ -111,25 +111,77 @@ kavach check --format json
 | `not-covered` | A `match` that misses a case |
 | `private`, `secret` | A private name used outside its module, or a secret value leaving (8.7) |
 | `always-fails` | A call or index that would always fail, found at compile time (7.7) |
-| `operators`, `variant`, `duplicate`, `no-value`, `wrong-place` | An operator's rules (2.16), a variant written without its type, a name declared twice, a value from a function that gives none, something used where it doesn't go |
-| `unsafe`, `gpu`, `contract`, `agent-setting`, `literal` | The rules of `unsafe` (6.4), `gpu fn` (15), contracts (7), agents' settings (8.4) and literal checkers (10.15) |
+| `operators`, `variant`, `duplicate`, `no-value`, `wrong-place` | An operator a type doesn't have, or an operator's rules (1.8, 2.16), a variant written without its type, a name declared twice, a value from a function that gives none, something used where it doesn't go |
+| `unsafe`, `gpu`, `contract`, `agent-setting`, `literal` | The rules of `unsafe` (6.4), `gpu fn` (15), contracts (7), agents' settings (8.4), and literals: a literal checker's (10.15), or a collection's limit (2.2) |
 | `unused`, `style`, `too-long` | A name never used (a warning), a name in the wrong style (an error, 1.5), a file or function over its limit (12.1: a file is an error, a function a warning, by default) |
 | `embedded-file` | A file or folder named by `embed`, `embed_text` or `embed_dir`, or its path, that is wrong: missing or unreadable, a file where a folder goes or the other way round, outside the package, not written as text with `/` from the package's root, or not UTF-8 (10.16) |
+| `settings` | A mistake in `kavach.toml`: a section or setting that is unknown, of the wrong type or out of range, or a dependency that can't be used (10.4, 10.11, 10.12) |
+| `read-once` | A stream read again after it was read (2.22) |
+| `deprecated`, `never-runs`, `unwrap` | Warnings: a call to a deprecated function (12.6), code that never runs (4.7), `.unwrap()` outside `test` and `example` (2.7) |
 | `check` | Any other |
-| `settings`, `deprecated`, `never-runs` | A mistake in `kavach.toml` (10.11), a call of a deprecated function (12.6, a warning), and code that never runs (4.7, a warning) |
 
-Some mistakes could fit two codes. Each gets the one this table names:
+**Which code a mistake gets.** Where a mistake could be read as two kinds, this table decides. The compiler, the editor and the usage tests use the same code.
 
-| Mistake | Code |
-|---|---|
-| `fail` in a function with no `!` | `can-fail` |
-| An `inout` function (3.9) used as a value | `wrong-place` |
-| An argument of the wrong type | `type-mismatch` |
-| An operator the type doesn't have (`"a" - 1`), and `2.0 * m` on a matrix | `operators` |
-| A `capacity` written as a number, where the type's limit should say it (`List.capacity(5)`, 2.2), and a limit past its type's largest | `literal` |
-| A slice step of 0 written as a number (`xs[::0]`) | `always-fails` |
+| Mistake | Code | Example |
+|---|---|---|
+| An argument of the wrong type | `type-mismatch` | `half("4")` |
+| An argument missing or extra, or a name no parameter has | `arguments` | `half(4, 2)` |
+| The two sides of an operator of different types | `type-mismatch` | `"Total: " + 5` |
+| A value that isn't a `Bool` in a condition or for `and`, `or`, `not` | `type-mismatch` | `if queue`, `not queue` (4.1) |
+| An optional where its value is needed | `type-mismatch` | `xs.first() + 1` (13.12) |
+| A conversion the type doesn't have | `type-mismatch` | `Int(true)` (2.1) |
+| A whole-number literal where a `Float` is needed | `type-mismatch` | `const ratio: Float = 2`: write `2.0` (2.1) |
+| A `Char` given to `push` on a `TextBuilder` | `type-mismatch` | `b.push('a')`: write `b.push_char('a')` (2.18) |
+| An operator the type doesn't have; a number on the left of a type that keeps it on the right | `operators` | `"ab" - "b"`, `-n` on a `UInt`, `<` on dicts; `2.0 * m` on a matrix (2.16) |
+| `x % 2 == 1` on a signed number (a warning) | `operators` | `if n % 2 == 1` (1.8) |
+| `fail` in a function with no `!` | `can-fail` | `fail Empty` in `fn first(xs: [Int]) -> Int` |
+| A function with `inout` parameters used as a value | `wrong-place` | `const f = grow` (3.9) |
+| A size known while compiling given to `capacity`; a limit past 4,294,967,294 | `literal` | `List.capacity(5)`, `[Int]<max: 5_000_000_000>` (2.2) |
+| A channel capacity of 0 or less, written or a constant | `literal` | `Channel<Int>(capacity: 0)` (9.4) |
+| A written slice step of 0; a written index past a `Bytes<len: n>` | `always-fails` | `xs[::0]`, `key[32]` (2.19, 2.13) |
+| A typed constant whose value overflows | `always-fails` | `const big: Int = 9223372036854775807 + 1` |
+| A loop over `0..=xs.len()` that reads `xs[i]` (a warning) | `always-fails` | `for i in 0..=xs.len()` (4.4) |
+| A written negative index | `not-kavach` | `xs[-1]`: write `xs[#1]` (2.19) |
+| `=` in a condition | `not-kavach` | `if x = 4`: write `==` (4.1) |
+| Something Kavach has taken away | `not-kavach` | `Int.parse(text)`: write `Int(text)` (12.7) |
+| An `is` check that is always true (a warning) | `check` | `n is Int` where `n` is an `Int` (2.15) |
 
-*Not built yet:* the codes `settings`, `deprecated` and `never-runs` (today `check`), and `can-fail` and `wrong-place` in the first two rows (today `type-mismatch` and `arguments`). Where the compiler gives another code for a row today, the row is the rule.
+**Habits from other languages.** Each is a `not-kavach` error whose message names Kavach's way. A word is refused only where it is the habit: `public fn` is refused, and a variable named `public` or `console` is the program's own.
+
+| Habit | Written | Kavach's way |
+|---|---|---|
+| `var`, `let mut`, `:=` | `var n = 0`, `n := 0` | `let n = 0` (1.4) |
+| `null`, `nil`, `None`, `undefined`, `NULL` | `return null` | `none` (2.7) |
+| `;` at the end of a statement | `n += 1;` | `n += 1` (1.1) |
+| `&&`, `\|\|`, `!`, `===`, `!==` | `a === b` | `and`, `or`, `not`, `==`, `!=` (1.8) |
+| `++`, `--` | `count++` | `count += 1` (1.8) |
+| `? :` | `ok ? "yes" : "no"` | `if ok { "yes" } else { "no" }` (4.1) |
+| `switch`, `case` | `switch day { case 1: … }` | `match day { 1 => … }` (4.3) |
+| A C-style `for` | `for (i = 0; i < n; i++)` | `for i in 0..n` (4.4) |
+| `throw`, `raise`, `try { … } catch`, `except` | `throw Empty` | `fail Empty`, and `catch` after the call (5) |
+| `async`, `await` | `await load()` | `load()`: any function can wait; `spawn` and `.wait()` run work at once (9) |
+| `class`, `extends` | `class Dog extends Pet` | a record type, and an interface (2.4, 2.8) |
+| `public`, `private` | `public fn total()` | `pub fn total()`; the rest is private (10.1) |
+| `import`, `#include` | `import json` | `use std.json` (10.2) |
+| `def`, `elif` | `def total(xs):` | `fn`, `else if` (3.1, 4.1) |
+| Another language's print | `console.log(x)`, `System.out.println(x)`, `Console.WriteLine(x)`, `println!("{}", x)`, `fmt.Println(x)`, `printf("%d", x)`, `println(x)` | `print(x)` (1.10) |
+| A function for what is a method or a conversion | `len(xs)`, `sorted(xs)`, `reversed(xs)`, `abs(x)`, `min(a, b)`, `append(xs, x)`, `str(x)`, `int(x)` | `xs.len()`, `xs.sort()`, `xs[::-1]`, `x.abs()`, `a.min(b)`, `xs.push(x)`, `String(x)`, `Int(x)` |
+| f-strings, `r"…"`, `"""` | `f"{n} cups"` | `` `{n} cups` `` (1.7) |
+| Overloading | a second `fn area` | another name, or a default argument (3.2) |
+
+Another language's name for a method is `not-kavach` too, when Kavach has a method or form for the same job and the message names it (14.2): `append`, `add` and `push_back` name `push`; `length`, `size` and `Count` name `len()`; `ToUpper`, `toUpperCase`, `uppercase`, `uppercased` and `to_uppercase` name `upper()`, and the same for `lower()`; `strip` names `trim()`; `isEmpty` names `is_empty()`; `equals` names `==`; `slice`, `take`, `skip` and `reverse` name a slice (2.19); and so on for the names 14.2 lists. A name with no such method is `no-method` or `no-field`.
+
+```kavach
+let queue = ["Asha"]
+let served = 0
+queue.append("Ravi")        // error: not-kavach: a list's `append` is `push`: write `queue.push("Ravi")`
+print(queue.length)         // error: not-kavach: write `queue.len()`
+served++                    // error: not-kavach: write `served += 1`
+print(queue.iter())         // error: no-method: a list has no method `iter`
+```
+
+*Not built yet:* the codes `settings`, `read-once`, `deprecated`, `never-runs` and `unwrap` (those messages say `check` today); the rows of the first table where the compiler gives another code today; `not-kavach` for other languages' method names; and refusing, with `not-kavach`, the habits from `++` to `def` in the second table and the print calls of other languages.
+
 - When the compiler knows the fix (a typo, a missing `-> Int`, `const` that should be `let`, a missing `try`), the message includes it as an edit: the text to replace, what goes there, and whether it is `safe`. `kavach fix` applies every safe fix at once; a typo's closest name may not be the one meant, so that fix isn't safe.
 - The same messages are shown to people in the friendly form (with the caret under the problem).
 - A file with syntax errors gets only those. The later checks would report on code the parser couldn't read: a string left open turns the lines after it into text, so a name or a function length found there would mislead whoever fixes the first error, person or AI.
