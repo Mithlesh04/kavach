@@ -1,9 +1,9 @@
-// Rule: A range held in a value prints as its start and its end left out, so `0..=4` prints `0..5`.
+// Rule: A range held in a value prints as its start and its end left out, so `0..=4` prints `0..5`; when that end doesn't fit the type, it prints `..=` and its last value.
 // Spec: 2.2
 // expect output: 0..5
 // expect output: 0..5
 // expect output: [-2..1, 3..5]
-// expect output: 250..256
+// expect output: 250..=255
 // expect output: in 3..7
 
 fn main() {

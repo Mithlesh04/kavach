@@ -4,7 +4,7 @@
 // expect output: 2..5 3
 // expect output: [0..2, 2..4] 4
 // expect output: 1..3 true
-// expect output: 250..256 6
+// expect output: 250..=255 6
 
 type Window {
     name: String
