@@ -226,7 +226,7 @@ export const auditDoc: LessonDoc = {
       <Ex name="agents/audit-key.shown" />
       <P>
         Each record then gets a <C>signature:</C> line after its <C>prev:</C> line, and <C>verify --key</C> checks each
-        one with the public key. The key here was made for this page only:
+        one with the public key. The key here is an example, made for this page only: never sign real records with it, make your own with the program above.
       </P>
       <CodeBlock code={signed.code} file="src/main.kav" />
       <Terminal session={signed.output ?? ""} />
