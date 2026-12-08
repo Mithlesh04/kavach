@@ -4,8 +4,12 @@
 
 //! The compiler never panics on hostile input (to-do item 4): any text,
 //! however broken, gets error messages, not a crash. Deterministic and
-//! seeded, so a failure reproduces; it prints the input that crashed.
-//! `KAVACH_FUZZ_CASES` raises the case count for a long run.
+//! seeded, so a failure reproduces; it prints the input that crashed
+//! and the seed. `KAVACH_FUZZ_CASES` raises the case count for a long
+//! run. `KAVACH_FUZZ_SEED` (a number) is mixed into each test's fixed
+//! seed, so long runs try new inputs; unset, the inputs never change.
+//! To reproduce a failure, run again with the seed and case count it
+//! prints.
 
 use kavach_driver::{Config, Options, compile};
 
@@ -34,19 +38,46 @@ fn cases(default: usize) -> usize {
         .unwrap_or(default)
 }
 
+fn extra_seed() -> Option<u64> {
+    std::env::var("KAVACH_FUZZ_SEED")
+        .ok()
+        .and_then(|v| v.parse().ok())
+}
+
+/// A test's generator: its fixed seed, mixed with `KAVACH_FUZZ_SEED`
+/// when that is set. Never 0, the one state xorshift can't leave.
+fn rng(fixed: u64) -> Rng {
+    match extra_seed() {
+        Some(extra) => Rng((fixed ^ extra.wrapping_mul(0x9E37_79B9_7F4A_7C15)).max(1)),
+        None => Rng(fixed),
+    }
+}
+
+/// How to run the same inputs again.
+fn rerun() -> String {
+    let seed = extra_seed().map_or("unset".to_string(), |s| s.to_string());
+    let cases = std::env::var("KAVACH_FUZZ_CASES").unwrap_or("unset".to_string());
+    format!("KAVACH_FUZZ_SEED={seed} KAVACH_FUZZ_CASES={cases}")
+}
+
 /// Runs every case with panic printing off, then reports the inputs that
 /// crashed. The hook comes back before the report, so the report shows.
 fn run(inputs: Vec<String>, f: impl Fn(&str) + std::panic::RefUnwindSafe) {
     let hook = std::panic::take_hook();
     std::panic::set_hook(Box::new(|_| {}));
     let mut failed = Vec::new();
-    for src in &inputs {
+    for (i, src) in inputs.iter().enumerate() {
         if std::panic::catch_unwind(|| f(src)).is_err() {
-            failed.push(format!("panicked on:\n{src}"));
+            failed.push(format!("panicked on case {i}:\n{src}"));
         }
     }
     std::panic::set_hook(hook);
-    assert!(failed.is_empty(), "\n{}", failed.join("\n---\n"));
+    assert!(
+        failed.is_empty(),
+        "\n{}\n---\nreproduce with {}",
+        failed.join("\n---\n"),
+        rerun()
+    );
 }
 
 /// Characters hostile text is made of: syntax, quotes, digits, a few
@@ -73,7 +104,7 @@ fn boundary(s: &str, at: usize) -> usize {
 
 #[test]
 fn random_text_never_crashes_the_compiler() {
-    let mut rng = Rng(0x0005_EED1);
+    let mut rng = rng(0x0005_EED1);
     let inputs: Vec<String> = (0..cases(300))
         .map(|_| {
             let len = rng.below(400);
@@ -106,7 +137,7 @@ fn mutated_programs_never_crash_the_compiler_on_a_deep_stack() {
         &mut sources,
     );
     assert!(sources.len() > 100, "found only {}", sources.len());
-    let mut rng = Rng(0x0005_EED2);
+    let mut rng = rng(0x0005_EED2);
     let inputs: Vec<String> = (0..cases(300))
         .map(|_| {
             let a = &sources[rng.below(sources.len())];
@@ -140,7 +171,7 @@ fn mutated_programs_never_crash_the_compiler_on_a_deep_stack() {
 #[test]
 fn hostile_kavach_toml_never_crashes() {
     let valid = "[package]\nname = \"app\"\nunsafe = true\n\n[limits]\nfn_lines = 40\n\n[log]\nlevel = \"info\"\nmax_bytes = 1000\n\n[log.levels]\n\"a.b\" = \"warn\"\n";
-    let mut rng = Rng(0x0005_EED3);
+    let mut rng = rng(0x0005_EED3);
     let inputs: Vec<String> = (0..cases(300))
         .map(|_| match rng.below(2) {
             0 => {
