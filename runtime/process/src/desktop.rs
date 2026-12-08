@@ -10,7 +10,8 @@
 //! writes a setting: each system call here asks.
 //!
 //! Windows reads the registry, `SystemParametersInfoW` and a few more
-//! calls (`desktop_windows.rs`); Linux reads GTK's settings; elsewhere,
+//! calls (`desktop_windows.rs`); Linux reads the desktop portal over
+//! D-Bus (`portal.rs`), then GTK's settings; elsewhere,
 //! and where a system doesn't say, a value is its default. How the
 //! systems' values are read into numbers is here, apart from the calls,
 //! so it is tested on every system.
@@ -112,7 +113,8 @@ pub(crate) fn gtk_ini() -> String {
         .unwrap_or_default()
 }
 
-/// GTK's settings: the `GTK_THEME` variable, then its `settings.ini`.
+/// The desktop portal's settings (`portal.rs`), then GTK's: the
+/// `GTK_THEME` variable, then its `settings.ini`.
 #[cfg(target_os = "linux")]
 fn linux() -> Preferences {
     let ini = gtk_ini();
@@ -124,7 +126,7 @@ fn linux() -> Preferences {
         double_click_ms,
         double_click_distance,
     ] = gtk_input(&ini);
-    Preferences {
+    let gtk = Preferences {
         dark: dark.unwrap_or(false),
         reduced_motion: still.unwrap_or(false),
         caret_blink_ms,
@@ -132,7 +134,8 @@ fn linux() -> Preferences {
         double_click_ms,
         double_click_distance,
         ..Preferences::default()
-    }
+    };
+    crate::portal::read().over(gtk)
 }
 
 /// Red, green and blue from a Windows colour stored as `0xAABBGGRR`,

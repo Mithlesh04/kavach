@@ -221,6 +221,8 @@ pub mod machine;
 pub mod monitors;
 pub mod open;
 pub mod parts;
+#[cfg(target_os = "linux")]
+pub mod portal;
 #[cfg(windows)]
 mod registry;
 mod smbios;
