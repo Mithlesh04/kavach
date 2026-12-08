@@ -12,6 +12,8 @@ The tests are listed in five files, by area:
 | The machine and media | 14.17, 14.18, 14.22, 14.24 to 14.31, 14.33 | [machine-and-media.md](machine-and-media.md) |
 | Tables | 14.34 | [tables.md](tables.md) |
 
+The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio tests embed.
+
 ## The core modules
 
 | Spec | Test | Rule | Expects |

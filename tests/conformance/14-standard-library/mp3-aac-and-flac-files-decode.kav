@@ -1,0 +1,28 @@
+// Rule: `audio.decode` reads MP3, AAC (in ADTS or MP4) and FLAC files, told apart by their first bytes, and gives each sound's rate, channels and frames.
+// Spec: 14.27
+// expect output: 8000 2 400
+// expect output: 48000 1 21600
+// expect output: 48000 1 10240
+// expect output: 48000 1 10240
+
+use std.audio
+
+const flac = embed("sounds/tone.flac")      // a 440 Hz tone, stereo
+const mp3 = embed("sounds/silence.mp3")     // 20 frames of 1,152, less the 1,440 its LAME tag drops
+const aac = embed("sounds/silence.aac")     // 10 ADTS frames of 1,024
+const m4a = embed("sounds/silence.m4a")     // the same frames in an MP4 file
+
+fn show(file: Bytes) {
+    const s = audio.decode(file) catch e => {
+        print(e)
+        return
+    }
+    print(`{s.rate} {s.channels} {s.frames}`)
+}
+
+fn main() {
+    show(flac)
+    show(mp3)
+    show(aac)
+    show(m4a)
+}

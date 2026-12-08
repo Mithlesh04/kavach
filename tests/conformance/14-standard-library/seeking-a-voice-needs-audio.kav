@@ -1,0 +1,16 @@
+// Rule: Seeking a voice and asking where it is (`seek`, `position_ms`) need `Audio`.
+// Spec: 14.27
+// expect compile error
+
+use std.audio
+
+pub fn rewind(v: Voice) {
+    v.seek(0)             // error: `rewind` is `pub`, so it must say what it uses: add `uses Audio`
+}
+
+pub fn place(v: Voice) -> Int {
+    v.position_ms()       // error: `place` is `pub`, so it must say what it uses: add `uses Audio`
+}
+
+fn main() {
+}

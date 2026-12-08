@@ -1,0 +1,26 @@
+// Rule: An MP3, AAC or FLAC file that is cut short isn't a sound Kavach reads, so `audio.decode` gives `BadSound`.
+// Spec: 14.27
+// Checks: misuse
+// expect output: true
+// expect output: true
+// expect output: true
+// expect output: true
+
+use std.audio
+
+const flac = embed("sounds/tone.flac")
+const mp3 = embed("sounds/silence.mp3")
+const aac = embed("sounds/silence.aac")
+const m4a = embed("sounds/silence.m4a")
+
+fn is_bad(bytes: Bytes) -> Bool {
+    const s = audio.decode(bytes) catch e => return `{e}`.starts_with("BadSound(")
+    s.frames < 0
+}
+
+fn main() {
+    print(is_bad(flac[:flac.len() - 100]))     // fewer frames than its header says
+    print(is_bad(mp3[:mp3.len() - 3 * 96]))    // fewer than its LAME tag says
+    print(is_bad(aac[:aac.len() - 2]))         // its last frame cut inside
+    print(is_bad(m4a[:m4a.len() - 2]))         // its last frame cut inside
+}
