@@ -49,11 +49,18 @@ fn with<T>(
     f(&mut c)
 }
 
+/// This program last put empty text on the clipboard, which some
+/// systems keep as no text at all: it reads back as `""` (spec 14.17).
+#[cfg(feature = "devices")]
+static WROTE_EMPTY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 /// The clipboard's text.
 #[cfg(feature = "devices")]
 pub fn read_text() -> Result<String, ClipError> {
+    let wrote_empty = WROTE_EMPTY.load(std::sync::atomic::Ordering::Relaxed);
     with(|c| match c.get_text() {
         Ok(text) => Ok(text),
+        Err(arboard::Error::ContentNotAvailable) if wrote_empty => Ok(String::new()),
         Err(arboard::Error::ContentNotAvailable) => Err(ClipError::Empty),
         Err(e) => Err(ClipError::Unavailable(e.to_string())),
     })
@@ -62,6 +69,8 @@ pub fn read_text() -> Result<String, ClipError> {
 /// Puts `text` on the clipboard.
 #[cfg(feature = "devices")]
 pub fn write_text(text: &str) -> Result<(), ClipError> {
+    let empty = text.is_empty();
+    WROTE_EMPTY.store(empty, std::sync::atomic::Ordering::Relaxed);
     with(|c| {
         c.set_text(text)
             .map_err(|e| ClipError::Unavailable(e.to_string()))
@@ -82,6 +91,7 @@ pub fn read_image() -> Result<Option<Picture>, ClipError> {
 /// gives them, on the clipboard.
 #[cfg(feature = "devices")]
 pub fn write_image(width: usize, height: usize, rgba: &[u8]) -> Result<(), ClipError> {
+    WROTE_EMPTY.store(false, std::sync::atomic::Ordering::Relaxed);
     if Some(rgba.len()) != width.checked_mul(height).and_then(|n| n.checked_mul(4)) {
         let why = format!(
             "{width} × {height} pixels take 4 bytes each, not {} in all",

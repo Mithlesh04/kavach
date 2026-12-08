@@ -60,7 +60,7 @@ bar.done()
 
 | Function or method | Does |
 |---|---|
-| `term.progress(total) -> Progress` | A bar for a job of `total` steps, drawn at 0%. A job of no steps (`total` 0) draws no bar at all. *Not built yet:* today it draws a full bar |
+| `term.progress(total) -> Progress` | A bar for a job of `total` steps, drawn at 0%. A job of no steps (`total` 0) draws no bar at all. |
 | `bar.step(n) -> Progress` | `n` more steps are done: the bar is drawn again (only when its percentage changed). Steps past `total` leave the bar full; a negative `n` breaks its `require` and panics |
 | `bar.done()` | The job is over: the bar is drawn full, and its line ends |
 

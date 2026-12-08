@@ -1,0 +1,13 @@
+// Rule: after `clipboard.write_text("")`, `clipboard.read_text()` gives `""`, not `Empty`.
+// Spec: 14.17, 11.5
+// expect test pass
+
+use std.clipboard
+
+fn empty_reads_back() -> Bool uses Clipboard
+    ensure result
+{
+    clipboard.write_text("") catch _ => return false
+    const text = clipboard.read_text() catch _ => return false
+    text == ""
+}

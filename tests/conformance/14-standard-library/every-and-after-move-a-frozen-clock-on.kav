@@ -1,0 +1,19 @@
+// Rule: on a frozen clock, each round of `every` and the wait of `after` move the clock on at once, as `sleep` does.
+// Spec: 14.4
+// expect test pass
+
+use std.time
+
+test "every and after move a frozen clock on" {
+    time.freeze(1_000)
+    let rounds = 0
+    for _ in time.every(10.ms) {
+        rounds += 1
+        if rounds == 3 {
+            break
+        }
+    }
+    assert time.now_ms() == 1_030
+    const later = time.after(5.ms, () => time.now_ms())
+    assert (later.wait() catch _ => 0) == 1_035
+}

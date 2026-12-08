@@ -194,9 +194,9 @@ impl<'a> Interp<'a> {
             .saturating_duration_since(now)
             .as_micros()
             .div_ceil(1_000) as i128;
-        // A generated test's clock moves on at once (spec 11.5).
-        if self.faking("Clock") {
-            self.fake_clock(ms);
+        // A generated test's clock, or a frozen one, moves on at once
+        // (spec 11.5, 14.4).
+        if self.fake_wait(ms) {
             return Ok(());
         }
         // A replayed run doesn't wait again (spec 10.18), but other tasks
@@ -261,6 +261,23 @@ impl<'a> Interp<'a> {
 }
 
 impl<'a> Interp<'a> {
+    /// A wait of `ms` on a fake clock, a generated test's (11.5) or a
+    /// frozen one (14.4): the clock moves on at once, as `sleep` moves
+    /// it, for `every`'s rounds and `after` too. Whether it was one.
+    pub(crate) fn fake_wait(&mut self, ms: i128) -> bool {
+        if self.faking("Clock") {
+            self.fake_clock(ms);
+            return true;
+        }
+        let Some(clock) = &self.frozen else {
+            return false;
+        };
+        let mut c = clock.get();
+        c.sleep_ms(ms.clamp(0, i128::from(i64::MAX)) as i64);
+        clock.set(c);
+        true
+    }
+
     /// `time.freeze`, and the clock calls a frozen clock answers (spec
     /// 14.4). A second `freeze` moves only the wall clock, as a person
     /// changing the machine's clock would.

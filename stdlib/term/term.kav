@@ -163,7 +163,7 @@ pub type Progress {
     /// The job is over: the bar is drawn full and its line ends.
     pub fn done(self) uses Console {
         const _full = draw(Progress(total: self.total, steps: self.total, shown: self.shown))
-        if io.is_terminal() {
+        if io.is_terminal() and self.total > 0 {
             io.write(`\n`)
         }
     }
@@ -208,7 +208,8 @@ fn draw(bar: Progress) -> Progress uses Console {
     if percent == bar.shown {
         return bar
     }
-    if io.is_terminal() {
+    // A job of no steps draws no bar (spec 14.13).
+    if io.is_terminal() and bar.total > 0 {
         io.write(`\u{D}` + bar_text(bar.steps, bar.total, 20))
     }
     Progress(total: bar.total, steps: bar.steps, shown: percent)

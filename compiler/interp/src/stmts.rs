@@ -267,12 +267,10 @@ impl<'a> Interp<'a> {
             // A round's wait is a `sleep` until its start, so in a
             // durable handler it carries on across a restart.
             if let Some((period, next)) = &mut ticker {
-                if self.faking("Clock") {
-                    // A generated test's clock moves on by exactly one
-                    // period (spec 11.5): the real time a round took
-                    // must not shorten the next one's wait.
-                    self.fake_clock(period.as_millis() as i128);
-                } else {
+                // A generated test's clock, or a frozen one, moves on by
+                // exactly one period (spec 11.5, 14.4): the real time a
+                // round took must not shorten the next one's wait.
+                if !self.fake_wait(period.as_millis() as i128) {
                     self.journaled_sleep(*next, span)?;
                     *next = std::time::Instant::now() + *period;
                 }
