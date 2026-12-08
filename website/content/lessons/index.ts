@@ -120,6 +120,7 @@ import { orderDoc } from "./functions-order";
 import { containDoc } from "./errors-contain";
 import { hooksDoc } from "./functions-hooks";
 import { providedDoc } from "./functions-provide";
+import { manyParamsDoc } from "./functions-params";
 import { errorsIntroDoc, installDoc, programDoc, terminalDoc } from "./start-first-steps";
 import { askNumberDoc, askPasswordDoc, askTextDoc, inputDoc } from "./basics-input";
 import { bigintDoc, boolDoc, charDoc, convertDoc, dataTypesDoc, decimalDoc, floatDoc, intDoc, sizedDoc } from "./basics-types";
@@ -260,6 +261,7 @@ export const lessons: Record<string, LessonDoc> = {
   "functions/evaluation-order": orderDoc,
   "functions/hooks": hooksDoc,
   "functions/provided-values": providedDoc,
+  "functions/any-number-of-parameters": manyParamsDoc,
   "functions/signatures": signatureDoc,
   "functions/deprecating-a-function": deprecateDoc,
 

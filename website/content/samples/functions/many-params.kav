@@ -1,0 +1,16 @@
+fn sum_nine(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int, h: Int, i: Int) -> Int {
+    a + b + c + d + e + f + g + h + i
+}
+
+fn label(
+    text: String, size: Int, color: String, bold: Bool, italic: Bool,
+    border: Int, padding: Int, align: String, wrap: Bool,
+) -> String {
+    `{text}: {size}px {color}, bold {bold}, italic {italic}, border {border}, padding {padding}, {align}, wrap {wrap}`
+}
+
+fn main() {
+    print(sum_nine(1, 2, 3, 4, 5, 6, 7, 8, 9))
+    print(label(text: "Total", size: 14, color: "red", bold: true, italic: false,
+        border: 1, padding: 4, align: "left", wrap: false))
+}

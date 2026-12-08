@@ -13,7 +13,7 @@ const levelColor = { beginner: "text-ok", intermediate: "text-accent-text", adva
  * it yourself", what Kavach does for you, "Go deeper", a quiz. Beginners
  * read the open parts; experienced readers open "Go deeper".
  */
-export function Lesson({ node, doc, nextTitle }: { node: CourseNode; doc: LessonDoc; nextTitle?: string }) {
+export function Lesson({ node, doc, nextTitle, experimental }: { node: CourseNode; doc: LessonDoc; nextTitle?: string; experimental?: boolean }) {
   const before = (doc.before ?? []).map((k) => findNode(k)).filter((n): n is CourseNode => !!n && hasContent(n.key));
   const subs = node.sub ? [] : visibleNodes().filter((n) => n.sub && n.page === node.page);
   const smart = smartFor(node.key);
@@ -34,6 +34,11 @@ export function Lesson({ node, doc, nextTitle }: { node: CourseNode; doc: Lesson
           </span>
         )}
         {node.page.spec !== "—" && !node.sub && <span>Spec {node.page.spec}</span>}
+        {experimental && (
+          <Link href="/docs/tools/stable-and-experimental/" className="font-bold text-ch-c" title="May still change in a minor version (spec 12.8)">
+            ◆ Experimental
+          </Link>
+        )}
       </p>
       <p className={`m-0 max-w-[64ch] text-[17px] leading-relaxed text-muted min-[1920px]:text-[19px] ${doc.simple ? "mb-4" : "mb-6"}`}>{doc.lead}</p>
       {doc.simple && (

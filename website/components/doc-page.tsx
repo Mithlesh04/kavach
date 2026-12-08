@@ -5,8 +5,10 @@ import { pageScenes } from "@/components/explain/scene-pages";
 import { sceneStructured } from "@/components/explain/scene-text";
 import { Lesson } from "@/components/lesson";
 import { lessons } from "@/content/lessons";
+import { stdModules } from "@/content/lessons/reference-std";
 import project from "@/data/project.json";
 import { aliases } from "@/lib/aliases";
+import { isExperimental } from "@/lib/experimental";
 import { findNode } from "@/lib/nav";
 import { quizStructured } from "@/lib/quiz-text";
 import { CARD, PUBLISHER, SITE_URL, neighbors } from "@/lib/site";
@@ -19,6 +21,8 @@ export function DocPage({ nodeKey }: { nodeKey: string }) {
   const { prev, next } = neighbors(nodeKey);
   const title = node.sub ? `${node.page.title}: ${node.sub.title}` : node.title;
   const site = SITE_URL;
+  // A module page's spec section comes from its module; a course page names its own.
+  const experimental = isExperimental(stdModules.find((m) => m.key === nodeKey)?.number ?? node.page.spec);
   // What search engines and AI crawlers read: this page as an article of the course, and where it sits in it.
   const structured = [
     {
@@ -74,7 +78,7 @@ export function DocPage({ nodeKey }: { nodeKey: string }) {
         )}
       </div>
 
-      <Lesson node={node} doc={lesson} nextTitle={next?.title} />
+      <Lesson node={node} doc={lesson} nextTitle={next?.title} experimental={experimental} />
 
       <PathBar />
       <nav aria-label="Previous and next" className="flex flex-wrap justify-between gap-4 px-10 pb-12 max-md:px-5 max-sm:px-4">

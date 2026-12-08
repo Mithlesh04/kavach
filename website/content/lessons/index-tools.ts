@@ -19,6 +19,7 @@ import {
 } from "./tools-cli";
 import { editorDoc } from "./tools-editor";
 import { aiWritesDoc } from "./tools-ai-writes";
+import { stabilityDoc } from "./tools-stability";
 
 // The Tools and Other Languages parts of the course; index.ts spreads them into `lessons`.
 export const toolsLessons: Record<string, LessonDoc> = {
@@ -59,6 +60,7 @@ export const toolsLessons: Record<string, LessonDoc> = {
   "tools/formatter": formatterDoc,
   "tools/editor-setup": editorDoc,
   "tools/small-files": smallFilesDoc,
+  "tools/stable-and-experimental": stabilityDoc,
   "tools/tools-for-ai": aiToolsDoc,
   "tools/tools-for-ai/outline": outlineDoc,
   "tools/tools-for-ai/query": queryDoc,
