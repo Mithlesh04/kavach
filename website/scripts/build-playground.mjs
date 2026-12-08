@@ -36,11 +36,11 @@ const packed = zlib.brotliCompressSync(fs.readFileSync(to), {
 });
 fs.writeFileSync(`${to}.br`, packed);
 
-// The editor colors code in the browser with the repository's own grammar,
-// the same file the VS Code extension and the build-time highlighter use.
-fs.copyFileSync(
-  path.join(root, "editors", "vscode", "syntaxes", "kavach.tmLanguage.json"),
-  path.join(process.cwd(), "public", "playground", "kavach.tmLanguage.json"),
-);
+// The editor colors code in the browser with the repository's own grammars,
+// the same files the VS Code extension and the build-time highlighter use:
+// Kavach, and the one injected into it for text in tagged literals.
+for (const g of ["kavach.tmLanguage.json", "kavach-embedded.tmLanguage.json"]) {
+  fs.copyFileSync(path.join(root, "editors", "vscode", "syntaxes", g), path.join(process.cwd(), "public", "playground", g));
+}
 const mb = (n) => (n / 1024 / 1024).toFixed(2);
-console.log(`playground engine: ${mb(fs.statSync(to).size)} MB, ${mb(packed.length)} MB as brotli, + grammar -> public/playground/`);
+console.log(`playground engine: ${mb(fs.statSync(to).size)} MB, ${mb(packed.length)} MB as brotli, + grammars -> public/playground/`);

@@ -66,12 +66,16 @@ function engine(): Promise<WebAssembly.Module> {
 let coloristPromise: Promise<HighlighterCore> | null = null;
 function colorist(): Promise<HighlighterCore> {
   coloristPromise ??= (async () => {
-    const res = await fetch(`${base()}/playground/kavach.tmLanguage.json`);
-    if (!res.ok) throw new Error(`status ${res.status}`);
-    const grammar = await res.json();
+    const load = async (file: string) => {
+      const res = await fetch(`${base()}/playground/${file}`);
+      if (!res.ok) throw new Error(`status ${res.status}`);
+      return res.json();
+    };
+    // The embedded grammar colors SQL in `sql"…"`, injected into Kavach code as in VS Code.
+    const [grammar, embedded, sql] = await Promise.all([load("kavach.tmLanguage.json"), load("kavach-embedded.tmLanguage.json"), import("shiki/langs/sql.mjs")]);
     return createHighlighterCore({
       themes: [kavachTheme],
-      langs: [{ ...grammar, name: "kavach" }],
+      langs: [{ ...grammar, name: "kavach" }, ...sql.default, { ...embedded, name: "kavach-embedded", injectTo: ["source.kavach"] }],
       engine: createJavaScriptRegexEngine({ forgiving: true }),
     });
   })();

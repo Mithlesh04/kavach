@@ -76,15 +76,20 @@ const semantic = (code: string): ShikiTransformer => ({
 // TextMate grammar — the same file the VS Code extension uses — never from
 // hand-colored spans. The theme lives in lib/code-theme.ts, shared with
 // the playground's in-browser highlighter.
-const grammarPath = path.join(process.cwd(), "..", "editors", "vscode", "syntaxes", "kavach.tmLanguage.json");
+const syntaxes = path.join(process.cwd(), "..", "editors", "vscode", "syntaxes");
+const grammarPath = path.join(syntaxes, "kavach.tmLanguage.json");
+// Text in a tagged literal (`sql"…"`) is colored by a second grammar,
+// injected into Kavach code as VS Code injects it (editors/vscode/package.json).
+const embeddedPath = path.join(syntaxes, "kavach-embedded.tmLanguage.json");
 
 const theme = kavachTheme;
 
 async function highlighter() {
   const grammar = JSON.parse(fs.readFileSync(grammarPath, "utf8"));
+  const embedded = JSON.parse(fs.readFileSync(embeddedPath, "utf8"));
   return getSingletonHighlighter({
     themes: [theme],
-    langs: [{ ...grammar, name: "kavach" }, "shellscript", "toml", "c", "sql", "python", "javascript", "cpp", "rust", "go"],
+    langs: [{ ...grammar, name: "kavach" }, { ...embedded, name: "kavach-embedded", injectTo: ["source.kavach"], embeddedLangs: ["sql"] }, "shellscript", "toml", "c", "sql", "python", "javascript", "cpp", "rust", "go"],
   });
 }
 
