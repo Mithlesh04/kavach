@@ -95,6 +95,13 @@ impl Parser<'_> {
                 LBracket | LBrace | Keyword(self::Keyword::Fn | self::Keyword::None) => {
                     return true;
                 }
+                // `partial User` (spec 2.24).
+                Ident
+                    if self.nth_text(n) == "partial"
+                        && matches!(self.nth(n + 1), Ident | LParen) =>
+                {
+                    return true;
+                }
                 Ident => {
                     let lower = self.nth_text(n).starts_with(char::is_lowercase);
                     match self.nth(n + 1) {

@@ -83,9 +83,17 @@ impl<'a> Lowerer<'a> {
     /// Whether bit `index` of `mask` is set.
     fn bit_set(&self, mask: ir::Expr, index: usize, line: u32) -> ir::Expr {
         let bit = self.at(K::Int(1i128 << index), Type::I64, line);
-        let and = self.at(K::Binary(BinOp::BitAnd, Box::new(mask), Box::new(bit)), Type::I64, line);
+        let and = self.at(
+            K::Binary(BinOp::BitAnd, Box::new(mask), Box::new(bit)),
+            Type::I64,
+            line,
+        );
         let zero = self.at(K::Int(0), Type::I64, line);
-        self.at(K::Binary(BinOp::Ne, Box::new(and), Box::new(zero)), Type::Bool, line)
+        self.at(
+            K::Binary(BinOp::Ne, Box::new(and), Box::new(zero)),
+            Type::Bool,
+            line,
+        )
     }
 
     /// `changes.has(nick)`: whether the field was given or cleared.
@@ -143,7 +151,11 @@ impl<'a> Lowerer<'a> {
                 value: Some(Box::new(v)),
             };
             let chosen = self.at(K::If(Box::new(test), one(new), one(old)), field_ty, line);
-            value = self.at(K::SetField(Box::new(value), index, Box::new(chosen)), xt, line);
+            value = self.at(
+                K::SetField(Box::new(value), index, Box::new(chosen)),
+                xt,
+                line,
+            );
         }
         let block = Block {
             stmts: vec![Stmt::Let(held, x), Stmt::Let(given, c)],
@@ -183,7 +195,11 @@ impl<'a> Lowerer<'a> {
             };
             let (yes, no) = (bit(self, 1i128 << j), bit(self, 0));
             let part = self.at(K::If(Box::new(set), one(yes), one(no)), Type::I64, line);
-            mask = self.at(K::Binary(BinOp::BitOr, Box::new(mask), Box::new(part)), Type::I64, line);
+            mask = self.at(
+                K::Binary(BinOp::BitOr, Box::new(mask), Box::new(part)),
+                Type::I64,
+                line,
+            );
         }
         mask
     }

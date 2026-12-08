@@ -31,6 +31,14 @@ pub(crate) fn left_out<'a>(name: &str, made: &Made) -> Field<'a> {
     }
 }
 
+impl Value<'_> {
+    /// Whether this, a field of a `partial` value, was left out: such a
+    /// field holds `()`.
+    pub(crate) fn left_out(&self) -> bool {
+        matches!(self, Value::Unit)
+    }
+}
+
 impl<'a> Interp<'a> {
     /// `changes.has(nick)`, when `e` is that call: whether the field was
     /// given a value or cleared.
@@ -50,9 +58,9 @@ impl<'a> Interp<'a> {
             return None;
         };
         Some(self.eval(base).map(|v| match v {
-            Value::Record { fields, .. } => Value::Bool(
-                (fields.iter()).any(|f| *f.name == *field.name && !f.value.left_out()),
-            ),
+            Value::Record { fields, .. } => {
+                Value::Bool((fields.iter()).any(|f| *f.name == *field.name && !f.value.left_out()))
+            }
             _ => Value::Bool(false),
         }))
     }

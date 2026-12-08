@@ -53,7 +53,9 @@ pub fn is_partial(name: &str) -> bool {
 
 /// The mask of the fields a `partial` record named `name` can clear.
 pub fn clearable(name: &str) -> u64 {
-    name.get(PARTIAL.len()..).and_then(|m| m.parse().ok()).unwrap_or(0)
+    name.get(PARTIAL.len()..)
+        .and_then(|m| m.parse().ok())
+        .unwrap_or(0)
 }
 
 /// The type of the value inside a sealed value of shape `shape`, when it
