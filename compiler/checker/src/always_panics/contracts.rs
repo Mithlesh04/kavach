@@ -58,10 +58,11 @@ fn float_literal(e: &Expr) -> Option<f64> {
     }
 }
 
-/// What a function's calls are checked against: its name, its parameters'
-/// names in order, and its `require`s.
+/// What a function's calls are checked against: its name, the module it
+/// is in, its parameters' names in order, and its `require`s.
 pub(super) struct Contract {
     name: String,
+    module: usize,
     params: Vec<String>,
     requires: Vec<Expr>,
 }
@@ -84,6 +85,7 @@ pub(super) fn contracts(
                 *d,
                 Contract {
                     name: f.name.name.clone(),
+                    module: k.checker.res.module_at(f.name.span.start),
                     params: f.params.iter().map(|p| p.name.name.clone()).collect(),
                     requires: f.requires.clone(),
                 },
@@ -238,10 +240,19 @@ impl Known<'_, '_> {
                     .iter()
                     .map(|n| format!("`{n}` is {}", known[n.as_str()]))
                     .collect();
+                // Another module's function, as it is called: `audio.sound`.
+                let res = self.checker.res;
+                let name = match res.module_at(e.span.start) == c.module {
+                    true => c.name.clone(),
+                    false => {
+                        let module = &res.modules[c.module].name;
+                        let last = module.rsplit('.').next().unwrap_or(module);
+                        format!("{last}.{}", c.name)
+                    }
+                };
                 let message = format!(
-                    "this call always breaks `require {}` of `{}`: {} (spec 7.7)",
+                    "this call always breaks `require {}` of `{name}`: {} (spec 7.7)",
                     show(part),
-                    c.name,
                     shown.join(", ")
                 );
                 self.errors.push((e.span, message));

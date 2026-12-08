@@ -5,5 +5,5 @@
 use std.collections
 
 fn main() {
-    print(collections.chunks([1, 2, 3], 0))     // error: this call always breaks `require size > 0` of `chunks`
+    print(collections.chunks([1, 2, 3], 0))     // error: this call always breaks `require size > 0` of `collections.chunks`
 }
