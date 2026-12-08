@@ -76,15 +76,20 @@ fn expectations(src: &str) -> Expect {
     e
 }
 
-/// Runs one file and returns what went wrong, if anything.
-fn check_file(path: &Path) -> Option<String> {
+/// Runs one file and returns what went wrong, if anything. A project's
+/// agents keep their files in `agents`, a folder of this run's own.
+fn check_file(path: &Path, agents: &Path) -> Option<String> {
     let src = fs::read_to_string(path).unwrap();
     let e = expectations(&src);
     // A folder can set limits in its own kavach.toml (chapter 12).
     let options = kavach_pipeline::options(path).expect("a valid kavach.toml");
     // Tagged literals checked by their tags' checkers too, as `kavach`
     // does (spec 10.15).
-    let compiled = kavach_pipeline::check(path, &src, options);
+    let mut compiled = kavach_pipeline::check(path, &src, options);
+    // Not `agents/` in the source tree (spec 8.5): a checkout can be
+    // read-only (a build server's), and a journal one run left there
+    // would change what the next run does.
+    compiled.config.agents.folder = Some(agents.to_string_lossy().into());
     if e.compile_error {
         return (!compiled.has_errors())
             .then(|| "expected a compile error, but it compiled".to_string());
@@ -212,10 +217,12 @@ fn conformance_tests_pass_on_a_deep_stack() {
         let _finishing = running.finishing();
         files
             .iter()
-            .filter_map(|f| {
+            .enumerate()
+            .filter_map(|(n, f)| {
                 let name = f.strip_prefix(&root).unwrap_or(f).display().to_string();
                 running.set(0, Some(name.clone()));
-                check_file(f).map(|why| format!("{name}: {why}"))
+                let agents = work.join(format!("agents-{n}"));
+                check_file(f, &agents).map(|why| format!("{name}: {why}"))
             })
             .collect()
     });
