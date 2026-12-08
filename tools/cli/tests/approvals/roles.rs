@@ -47,7 +47,10 @@ fn each_role_in_turn(way: Way) {
     // Both approve: the call runs.
     let mut child = start(&dir, way, &[]);
     let first = request_id(&mut child);
-    assert!(answer(&dir, &["approvals"]).contains("by finance"), "{way:?}");
+    assert!(
+        answer(&dir, &["approvals"]).contains("by finance"),
+        "{way:?}"
+    );
     answer(&dir, &["approve", &first, "--as", "asha"]);
     let second = request_id(&mut child);
     assert_ne!(first, second, "{way:?}");
@@ -79,7 +82,10 @@ fn each_role_in_turn(way: Way) {
     answer(&dir, &["deny", &second, "--as", "lee"]);
     let (said, code) = output(child);
     assert_eq!(code, Some(0), "{way:?}: {said}");
-    assert!(said.contains("not approved by legal (amount > 20)"), "{said}");
+    assert!(
+        said.contains("not approved by legal (amount > 20)"),
+        "{said}"
+    );
     assert!(!said.contains("[pay]"), "{way:?}: paid: {said}");
     let _ = std::fs::remove_dir_all(&dir);
 }
