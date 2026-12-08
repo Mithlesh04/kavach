@@ -104,7 +104,7 @@ match found_age {                                // found_age: Int?
 }
 ```
 
-**Fields in a pattern** are taken by position (`Shape.Rect(w, h)`), or by name with `field: pattern` (`Shape.Rect(width: w)`). A bare name that is one of the fields' names takes that field, wherever it stands: `Shape.Rect(height)` binds the height. One pattern uses one way: mixing such a name with names taken by position is a compile error, since it reads wrong: `Shape.Rect(height, w)` would take the height twice. `_` is not a name, so it may stand beside field names, for a field the arm doesn't need. *Not built yet:* today the mix compiles, and both names take the height.
+**Fields in a pattern** are taken by position (`Shape.Rect(w, h)`), or by name with `field: pattern` (`Shape.Rect(width: w)`). A bare name that is one of the fields' names takes that field, wherever it stands: `Shape.Rect(height)` binds the height. One pattern uses one way: mixing such a name with names taken by position is a compile error, since it reads wrong: `Shape.Rect(height, w)` would take the height twice. `_` is not a name, so it may stand beside field names, for a field the arm doesn't need.
 
 ```kavach
 Shape.Rect(width, height) => …                   // by name
