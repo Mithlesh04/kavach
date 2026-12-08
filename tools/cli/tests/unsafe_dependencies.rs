@@ -53,7 +53,10 @@ fn add_and_audit_say_an_unsafe_dependency_may_do_anything() {
         &app.join("src/main.kav"),
         "use geometry\n\nfn main() {\n    print(geometry.size(-2))\n}\n",
     );
-    let added = kavach(&app, &["add", "geometry", "--path", "../geometry", "--unsafe"]);
+    let added = kavach(
+        &app,
+        &["add", "geometry", "--path", "../geometry", "--unsafe"],
+    );
     let audit = kavach(&app, &["audit", "src/main.kav"]);
     let fails = kavach(&app, &["audit", "--fail-on-unsafe", "src/main.kav"]);
     let _ = fs::remove_dir_all(&dir);
@@ -116,7 +119,9 @@ fn can_is_not_checked_against_an_unsafe_dependencys_c() {
     let said = String::from_utf8_lossy(&refused.stderr);
     assert!(!refused.status.success(), "{said}");
     assert!(
-        said.contains("`shout` in the package `store` uses Console, which the package isn't granted"),
+        said.contains(
+            "`shout` in the package `store` uses Console, which the package isn't granted"
+        ),
         "{said}"
     );
 }
