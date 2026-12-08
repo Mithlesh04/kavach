@@ -11,6 +11,7 @@ pub mod c_sources;
 mod compiled;
 mod config;
 mod default_caps;
+mod dep_sums;
 pub mod deps;
 mod embeds;
 mod fetch_checks;

@@ -21,7 +21,23 @@ fn main() {
 - **Inside a package,** `use shapes` names the package's own module `geometry.shapes` first, so a package's code means the same whichever project uses it.
 - **Git.** `tag`, `branch` or `rev` (a commit) says which code to use; without one, the repository's default branch. An entry with two of them is an error that names the entry, and so is a name that isn't lowercase (`Money`). Fetched repositories are kept in `kavach_modules/<name>/` in the project's folder, one folder for each package, as npm keeps `node_modules/`. Never commit it (`kavach new` puts it in `.gitignore`): `kavach.lock` is enough to fetch it again. A path dependency is read where it is, not copied.
 - **A folder of a repository.** `dir` names the folder of the repository that holds the package, when one repository holds several: `router = { git = "https://github.com/example/rath", tag = "v1.0.0", dir = "packages/router" }`. It is a path inside the repository, written with `/`: one that starts with `/` or `-`, or has a `..` part, is refused.
-- **`kavach.lock`** records the exact commit of each git dependency (and the folder of each path one). It is written when a dependency is first fetched, and commit it: every build then uses the same code, and the network is used only when something is missing. `kavach update` fetches each git dependency again and rewrites the lock.
+- **`kavach.lock`** records the exact commit of each git dependency, with a SHA-256 sum of its files (and the folder of each path one). It is written when a dependency is first fetched, and commit it: every build then uses the same code, and the network is used only when something is missing. `kavach update` fetches each git dependency again and rewrites the lock, with new sums.
+
+  ```toml
+  [[package]]
+  name = "money"
+  git = "https://github.com/example/money"
+  commit = "445b5b6140a2ed723cb32e174c86e5295b3bd53b"
+  sha256 = "3f0a…"
+  ```
+
+- **A changed copy is refused.** Every build checks each folder in `kavach_modules/` against its sum, so a file changed, added or removed there after it was fetched stops the build, with a message that names the file. Deleting the folder fetches it again at the locked commit. A copy fetched at the locked commit whose files differ from the sum is refused the same way.
+
+  ```
+  error: dependency `money` no longer matches its sum in kavach.lock: kavach_modules/money/src/lib.kav (changed). Delete kavach_modules/money to fetch it again at its locked commit (spec 10.12)
+  ```
+
+  The sum covers every file of the fetched repository except git's own `.git/` folder: it is the SHA-256 of a list with one line per file, the file's SHA-256 in hex, two spaces and its path written with `/`, sorted by path. Files are fetched as the repository holds them, with no line endings changed and links kept as plain files holding the path they point to, so a lock written on Linux matches a copy fetched on Windows (for a maintainer's review). The sum is computed with `sha2` ([decision 0195](../../decisions/0195-dependency-sums-through-sha2.md)).
 - **Code from outside is handled with care.** Fetching a dependency only copies its files: none of its code runs then, as Kavach packages have no install scripts. A `git` source must be `https://`, `ssh://`, `user@host:path` or a folder; `http://`, `git://` and other transports are refused, since they are unencrypted or run commands. A URL holding a password or token is refused too, as `kavach.toml` and `kavach.lock` are committed: git finds the credentials for a private repository itself, from a credential helper or an SSH key. A fetched package can't name a `path` outside its own folder. A name that Windows keeps for a device (`con`, `nul`, `com1`…) is refused, so every project builds on every system.
 
   ```toml

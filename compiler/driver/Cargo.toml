@@ -18,6 +18,11 @@ kavach-times = { path = "../times" }
 # so the checker builds for the browser playground (decision 0078).
 kavach-runtime-core = { path = "../../runtime/core", default-features = false }
 serde = { version = "1", features = ["derive"] }
+# The SHA-256 of a fetched dependency's files in `kavach.lock` (spec
+# 10.12). Pure Rust, so the checker still builds for the browser
+# playground; the build already has it, through `lzma-rust2`
+# (decision 0195).
+sha2 = "0.10"
 toml = "0.8"
 
 [lints]

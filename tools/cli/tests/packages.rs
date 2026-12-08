@@ -4,8 +4,10 @@
 
 //! Dependencies from git (spec 10.12): `kavach add` fetches one and writes
 //! `kavach.lock` with its exact commit; later builds keep that commit,
-//! even after the repository moves on, until `kavach update`; and a
-//! package that uses `unsafe` is refused until its entry allows it.
+//! even after the repository moves on, until `kavach update`; a copy
+//! changed after it was fetched no longer matches the lock's sum and is
+//! refused; and a package that uses `unsafe` is refused until its entry
+//! allows it.
 
 use std::fs;
 use std::path::Path;
@@ -153,6 +155,92 @@ fn a_git_dependency_stays_at_its_locked_commit() {
             .status
             .success()
     );
+
+    let _ = fs::remove_dir_all(&dir);
+}
+
+/// The `sha256 = "…"` line of `kavach.lock` in `app`.
+fn locked_sum(app: &Path) -> String {
+    let lock = fs::read_to_string(app.join("kavach.lock")).unwrap();
+    let line = lock.lines().find(|l| l.starts_with("sha256 = ")).unwrap();
+    assert_eq!(line.len(), "sha256 = \"\"".len() + 64, "{lock}");
+    line.to_string()
+}
+
+#[test]
+fn a_changed_copy_of_a_dependency_is_refused() {
+    if Command::new("git").arg("--version").output().is_err() {
+        return;
+    }
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-lock-sums-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    let (lib, app) = (dir.join("money"), dir.join("app"));
+    project(&lib, "money", "");
+    fs::write(
+        lib.join("src/lib.kav"),
+        "pub(out) fn cents(n: Int) -> Int {\n    n * 100\n}\n",
+    )
+    .unwrap();
+    git(&lib, &["init", "-q"]);
+    git(&lib, &["add", "."]);
+    git(&lib, &["commit", "-qm", "one"]);
+    project(&app, "app", "");
+    fs::write(
+        app.join("src/main.kav"),
+        "use money\n\nfn main() {\n    print(money.cents(3))\n}\n",
+    )
+    .unwrap();
+    let url = lib.to_string_lossy().replace('\\', "/");
+    assert!(
+        kavach(&app, &["add", "money", "--git", &url])
+            .status
+            .success()
+    );
+    // The lock records a SHA-256 of the fetched files (spec 10.12).
+    let first = locked_sum(&app);
+    assert_eq!(stdout(&kavach(&app, &["run", "src/main.kav"])), "300\n");
+
+    // A file changed in the copy stops the build, named with `/` on
+    // every system.
+    let copy = app.join("kavach_modules").join("money");
+    fs::write(
+        copy.join("src/lib.kav"),
+        "pub(out) fn cents(n: Int) -> Int {\n    n * 1\n}\n",
+    )
+    .unwrap();
+    fs::write(copy.join("src/extra.kav"), "\n").unwrap();
+    let refused = kavach(&app, &["run", "src/main.kav"]);
+    assert!(!refused.status.success());
+    let why = String::from_utf8_lossy(&refused.stderr);
+    assert!(
+        why.contains("kavach_modules/money/src/lib.kav (changed)")
+            && why.contains("kavach_modules/money/src/extra.kav (added)"),
+        "{why}"
+    );
+
+    // Deleted, it is fetched again at the locked commit, with the same sum.
+    fs::remove_dir_all(&copy).unwrap();
+    assert_eq!(stdout(&kavach(&app, &["run", "src/main.kav"])), "300\n");
+    assert_eq!(locked_sum(&app), first);
+
+    // `kavach update` fetches it again even at the same commit, so a
+    // changed copy is replaced, not written into the lock.
+    fs::write(copy.join("src/extra.kav"), "\n").unwrap();
+    assert!(kavach(&app, &["update"]).status.success());
+    assert_eq!(locked_sum(&app), first);
+    assert!(!copy.join("src/extra.kav").exists());
+
+    // A new commit gets a new sum.
+    fs::write(
+        lib.join("src/lib.kav"),
+        "pub(out) fn cents(n: Int) -> Int {\n    n * 1000\n}\n",
+    )
+    .unwrap();
+    git(&lib, &["commit", "-qam", "two"]);
+    assert!(kavach(&app, &["update"]).status.success());
+    assert_ne!(locked_sum(&app), first);
+    assert_eq!(stdout(&kavach(&app, &["run", "src/main.kav"])), "3000\n");
 
     let _ = fs::remove_dir_all(&dir);
 }

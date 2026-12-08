@@ -1699,6 +1699,7 @@ dependencies = [
  "kavach-runtime-core",
  "kavach-times",
  "serde",
+ "sha2",
  "toml",
 ]
 

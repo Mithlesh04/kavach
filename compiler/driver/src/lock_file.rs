@@ -2,17 +2,26 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `kavach.lock` (spec 10.12): reading the commit it records for each git
-//! dependency, and writing it for the dependencies found, with each path
-//! dependency's folder relative to the project.
+//! `kavach.lock` (spec 10.12): reading the commit and the sum of the
+//! files it records for each git dependency, and writing it for the
+//! dependencies found, with each path dependency's folder relative to the
+//! project.
 
 use crate::deps::Package;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-/// The git commits `kavach.lock` records: by name, the repository and
-/// commit.
-pub(crate) fn read_lock(root: &Path) -> BTreeMap<String, (String, String)> {
+/// What `kavach.lock` records for a git dependency.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Locked {
+    pub(crate) url: String,
+    pub(crate) commit: String,
+    /// The SHA-256 of its files (`dep_sums`); empty when the lock has none.
+    pub(crate) sha256: String,
+}
+
+/// The git dependencies `kavach.lock` records, by name.
+pub(crate) fn read_lock(root: &Path) -> BTreeMap<String, Locked> {
     let Ok(text) = std::fs::read_to_string(root.join("kavach.lock")) else {
         return BTreeMap::new();
     };
@@ -25,7 +34,12 @@ pub(crate) fn read_lock(root: &Path) -> BTreeMap<String, (String, String)> {
         .flatten()
         .filter_map(|p| {
             let s = |k: &str| p.get(k)?.as_str().map(str::to_string);
-            Some((s("name")?, (s("git")?, s("commit")?)))
+            let locked = Locked {
+                url: s("git")?,
+                commit: s("commit")?,
+                sha256: s("sha256").unwrap_or_default(),
+            };
+            Some((s("name")?, locked))
         })
         .collect()
 }
@@ -35,13 +49,13 @@ pub(crate) fn read_lock(root: &Path) -> BTreeMap<String, (String, String)> {
 pub(crate) fn lock_text(
     root: &Path,
     packages: &[Package],
-    kept: Option<&BTreeMap<String, (String, String)>>,
+    kept: Option<&BTreeMap<String, Locked>>,
 ) -> String {
     let mut out = String::from(
         "# The exact source of each dependency (spec 10.12). Written by kavach: commit it, don't edit it.\n",
     );
     let mut sorted: Vec<Package> = packages.to_vec();
-    for (name, (url, commit)) in kept.into_iter().flatten() {
+    for (name, locked) in kept.into_iter().flatten() {
         if !sorted.iter().any(|p| &p.name == name) {
             sorted.push(Package {
                 name: name.clone(),
@@ -49,7 +63,7 @@ pub(crate) fn lock_text(
                 allow_unsafe: false,
                 granted: Vec::new(),
                 defaults: None,
-                git: Some((url.clone(), commit.clone())),
+                git: Some(locked.clone()),
             });
         }
     }
@@ -57,9 +71,10 @@ pub(crate) fn lock_text(
     for p in &sorted {
         out.push_str(&format!("\n[[package]]\nname = \"{}\"\n", p.name));
         match &p.git {
-            Some((url, commit)) => {
-                out.push_str(&format!("git = \"{url}\"\ncommit = \"{commit}\"\n"))
-            }
+            Some(l) => out.push_str(&format!(
+                "git = \"{}\"\ncommit = \"{}\"\nsha256 = \"{}\"\n",
+                l.url, l.commit, l.sha256
+            )),
             None => out.push_str(&format!("path = \"{}\"\n", relative(root, &p.root))),
         }
     }

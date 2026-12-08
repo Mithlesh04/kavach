@@ -10,9 +10,14 @@ use crate::fetch_checks::is_commit;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-/// Runs git with `args`, giving what it prints, or why it failed.
+/// Runs git with `args`, giving what it prints, or why it failed. Files
+/// are checked out as the repository holds them, with no line endings
+/// changed and links as plain files, so their sum (`dep_sums`) is the same
+/// on every system.
 fn git(args: &[&str]) -> Result<String, String> {
     let out = Command::new("git")
+        .args(["-c", "core.autocrlf=false", "-c", "core.eol=lf"])
+        .args(["-c", "core.symlinks=false"])
         .args(args)
         .output()
         .map_err(|e| format!("can't run git: {e}"))?;
@@ -49,12 +54,14 @@ pub(crate) fn commit_of(url: &str, want: &Option<(String, String)>) -> Result<St
 
 /// The folder holding `commit` of `url`: `kavach_modules/<name>/` of the
 /// project at `top`, fetched (or moved to `commit`) when `fetch` allows it.
+/// With `fresh`, a copy already at `commit` is fetched again too.
 pub(crate) fn checkout(
     top: &Path,
     name: &str,
     url: &str,
     commit: &str,
     fetch: bool,
+    fresh: bool,
 ) -> Result<PathBuf, String> {
     if !is_commit(commit) {
         return Err(format!(
@@ -67,7 +74,7 @@ pub(crate) fn checkout(
     let head = std::fs::read_to_string(dir.join(".git").join("HEAD")).unwrap_or_default();
     // A checkout is renamed into place only once it is whole, and the
     // package may be in a folder of it (`dir`), so the commit says enough.
-    if head.trim().starts_with(commit) {
+    if !fresh && head.trim().starts_with(commit) {
         return Ok(dir);
     }
     if !fetch {

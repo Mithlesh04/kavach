@@ -4,15 +4,17 @@
 
 //! Dependencies (spec 10.12): other Kavach packages a project uses, from a
 //! folder (`path`) or a git repository (`git`, with a `tag`, `branch` or
-//! `rev`). `kavach.lock` records the exact commit of each git dependency,
-//! so every build uses the same code; fetched repositories are kept in
-//! `kavach_modules/<name>/` of the project, or of its workspace (spec
-//! 10.14). Only fetching (`resolve` with `fetch`) uses the network;
-//! compiling reads the lock and the folders.
+//! `rev`). `kavach.lock` records the exact commit of each git dependency
+//! and a sum of its files (`dep_sums`), so every build uses the same code
+//! and refuses a copy changed after it was fetched; fetched repositories
+//! are kept in `kavach_modules/<name>/` of the project, or of its
+//! workspace (spec 10.14). Only fetching (`resolve` with `fetch`) uses the
+//! network; compiling reads the lock and the folders.
 
+use crate::dep_sums;
 use crate::fetch_checks::{is_commit, is_device_name, unsafe_url};
 use crate::git_fetch::{checkout, commit_of};
-use crate::lock_file::{lock_text, plain, read_lock};
+use crate::lock_file::{Locked, lock_text, plain, read_lock};
 use crate::project::Source;
 use std::path::{Path, PathBuf};
 
@@ -46,8 +48,8 @@ pub struct Package {
     pub granted: Vec<String>,
     /// Its own `[capabilities] default`; `None` when left out (spec 8.1).
     pub defaults: Option<Vec<String>>,
-    /// The repository and commit, for a git dependency.
-    pub(crate) git: Option<(String, String)>,
+    /// The repository, commit and sum of its files, for a git dependency.
+    pub(crate) git: Option<Locked>,
 }
 
 /// Whether `name` can be used as a module name: `use name`.
@@ -208,9 +210,9 @@ pub fn resolve(top: &Path, fetch: bool) -> Result<Vec<Package>, String> {
                 None,
             ),
             From::Git(url, want, dir) => {
-                let commit = match locked.get(&dep.name) {
-                    Some((u, c)) if u == url => c.clone(),
-                    _ if fetch => commit_of(url, want)?,
+                let (commit, sum) = match locked.get(&dep.name) {
+                    Some(l) if l.url == *url => (l.commit.clone(), Some(l.sha256.as_str())),
+                    _ if fetch => (commit_of(url, want)?, None),
                     _ => {
                         return Err(format!(
                             "dependency `{}` is not in kavach.lock: run `kavach update`",
@@ -218,7 +220,11 @@ pub fn resolve(top: &Path, fetch: bool) -> Result<Vec<Package>, String> {
                         ));
                     }
                 };
-                let fetched = checkout(home, &dep.name, url, &commit, fetch)?;
+                // Not in the lock yet: a copy already there is fetched
+                // again, once, so its sum is the repository's.
+                let fresh = sum.is_none() && !found.iter().any(|p| p.name == dep.name);
+                let fetched = checkout(home, &dep.name, url, &commit, fetch, fresh)?;
+                let sha256 = dep_sums::check(home, &dep.name, &fetched, sum)?;
                 let root = match dir {
                     Some(d) => fetched.join(d),
                     None => fetched,
@@ -230,7 +236,12 @@ pub fn resolve(top: &Path, fetch: bool) -> Result<Vec<Package>, String> {
                         dir.as_deref().unwrap_or(".")
                     ));
                 }
-                (root, Some((url.clone(), commit)))
+                let lock = Locked {
+                    url: url.clone(),
+                    commit,
+                    sha256,
+                };
+                (root, Some(lock))
             }
         };
         // A fetched package reads nothing outside its own folder.
