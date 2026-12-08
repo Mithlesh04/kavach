@@ -5,7 +5,9 @@
 //! GIF and WebP files, still and animated (spec 14.29, decision 0192):
 //! each frame whole, with its duration, and every size checked first.
 
-use crate::{MOST, decode, decode_frames_within, decode_within, frames_kept, png, size, take_pixels};
+use crate::{
+    MOST, decode, decode_frames_within, decode_within, frames_kept, png, size, take_pixels,
+};
 
 const RED: [u8; 4] = [255, 0, 0, 255];
 const GREEN: [u8; 4] = [0, 255, 0, 255];
@@ -26,7 +28,12 @@ fn gif_file(width: u16, height: u16, frames: &[GifFrame]) -> Vec<u8> {
     f.extend(height.to_le_bytes());
     f.extend([0x81, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0]);
     for &((left, top, w, h), delay, dispose, transparent, pixels) in frames {
-        f.extend([0x21, 0xF9, 4, (dispose << 2) | u8::from(transparent.is_some())]);
+        f.extend([
+            0x21,
+            0xF9,
+            4,
+            (dispose << 2) | u8::from(transparent.is_some()),
+        ]);
         f.extend(delay.to_le_bytes());
         f.extend([transparent.unwrap_or(0), 0, b',']);
         for v in [left, top, w, h] {
@@ -79,7 +86,14 @@ fn a_gif_gives_every_frame_whole_with_its_duration() {
     let frames = decode_frames_within(&three_frames(), MOST).expect("read");
     let got: Vec<_> = frames
         .iter()
-        .map(|f| (f.image.width, f.image.height, f.image.rgba.clone(), f.duration_ms))
+        .map(|f| {
+            (
+                f.image.width,
+                f.image.height,
+                f.image.rgba.clone(),
+                f.duration_ms,
+            )
+        })
         .collect();
     assert_eq!(
         got,
@@ -111,7 +125,11 @@ fn a_gif_frame_may_put_back_the_picture_from_before_it() {
     );
     let frames = decode_frames_within(&file, MOST).expect("read");
     let shown: Vec<_> = frames.iter().map(|f| f.image.rgba.clone()).collect();
-    let want = [pixels(&[RED, GREEN]), pixels(&[RED, BLUE]), pixels(&[RED, GREEN])];
+    let want = [
+        pixels(&[RED, GREEN]),
+        pixels(&[RED, BLUE]),
+        pixels(&[RED, GREEN]),
+    ];
     assert_eq!(shown, want);
 }
 
@@ -131,7 +149,11 @@ fn every_size_is_checked_before_the_pixels_are_made() {
     assert!(why.contains("more than 23 bytes"), "{why}");
     // A side outside 1 to 65,535, which an `Image` can't hold.
     let none_wide = gif_file(0, 1, &[((0, 0, 1, 1), 0, 0, None, &[0])]);
-    assert!(decode(&none_wide).unwrap_err().contains("sides must be 1 to 65,535"));
+    assert!(
+        decode(&none_wide)
+            .unwrap_err()
+            .contains("sides must be 1 to 65,535")
+    );
     let wide = png(65_536, 1, &vec![0; 65_536 * 4]).expect("written");
     assert!(decode(&wide).unwrap_err().contains("65536 × 1"));
     // A screen of 65,535 × 65,535 is refused from its header, at once.
@@ -171,7 +193,10 @@ fn a_webp_file_is_read_still_or_animated() {
             (pixels(&[RED, CLEAR]), 50),
         ]
     );
-    assert_eq!(decode(include_bytes!("anim.webp")).unwrap().rgba, pixels(&[RED, GREEN]));
+    assert_eq!(
+        decode(include_bytes!("anim.webp")).unwrap().rgba,
+        pixels(&[RED, GREEN])
+    );
     // A WebP file says how many frames it has: too many are refused first.
     assert!(decode_frames_within(include_bytes!("anim.webp"), 24).is_ok());
     let why = decode_frames_within(include_bytes!("anim.webp"), 23).unwrap_err();
@@ -179,7 +204,10 @@ fn a_webp_file_is_read_still_or_animated() {
     // Cut between two frames, which the decoder alone would read as two.
     let cut = &include_bytes!("anim.webp")[..150];
     let why = decode_frames_within(cut, MOST).unwrap_err();
-    assert!(why.contains("cut short: it says it has 192 bytes, but has 150"), "{why}");
+    assert!(
+        why.contains("cut short: it says it has 192 bytes, but has 150"),
+        "{why}"
+    );
 }
 
 #[test]

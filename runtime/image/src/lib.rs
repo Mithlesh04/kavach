@@ -228,7 +228,9 @@ pub fn decode_kept(bytes: &[u8], most: i64) -> Result<i64, String> {
 /// frame in turn.
 pub fn frames_kept(bytes: &[u8], most: i64) -> Result<Vec<i64>, String> {
     let frames = decode_frames_within(bytes, at_most(most)?)?;
-    let kept = frames.into_iter().map(|f| [keep(f.image), i64::from(f.duration_ms)]);
+    let kept = frames
+        .into_iter()
+        .map(|f| [keep(f.image), i64::from(f.duration_ms)]);
     Ok(kept.flatten().collect())
 }
 

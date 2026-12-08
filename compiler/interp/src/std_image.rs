@@ -25,7 +25,10 @@ impl<'a> Interp<'a> {
             _ => Rc::new(Vec::new()),
         };
         let ints = |all: &[i64]| {
-            let all: Vec<_> = all.iter().map(|v| Value::Int(i128::from(*v), Prim::Int)).collect();
+            let all: Vec<_> = all
+                .iter()
+                .map(|v| Value::Int(i128::from(*v), Prim::Int))
+                .collect();
             Value::List(Rc::new(all.into()))
         };
         Ok(match name {

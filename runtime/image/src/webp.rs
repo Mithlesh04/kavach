@@ -16,7 +16,9 @@ pub(crate) fn frames(bytes: &[u8], most: u64, all: bool) -> Result<Vec<Frame>, S
     let bad = |e: DecodingError| format!("this WebP file can't be read: {e}");
     // The decoder reads a file cut between two frames as one with fewer;
     // the file's size, after its first 8 bytes, says it is cut.
-    let said = bytes.get(4..8).map_or(0, |n| u32::from_le_bytes([n[0], n[1], n[2], n[3]]));
+    let said = bytes
+        .get(4..8)
+        .map_or(0, |n| u32::from_le_bytes([n[0], n[1], n[2], n[3]]));
     if (bytes.len() as u64) < u64::from(said) + 8 {
         return Err(format!(
             "this WebP file is cut short: it says it has {} bytes, but has {}",

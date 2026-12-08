@@ -24,7 +24,11 @@ fn a_png_written_reads_back_the_same() {
 
 #[test]
 fn what_is_not_an_image_is_refused() {
-    assert!(decode(b"hello").unwrap_err().contains("not a PNG, JPEG, GIF or WebP"));
+    assert!(
+        decode(b"hello")
+            .unwrap_err()
+            .contains("not a PNG, JPEG, GIF or WebP")
+    );
     assert!(
         decode(b"\x89PNG\r\n\x1a\nbroken")
             .unwrap_err()
