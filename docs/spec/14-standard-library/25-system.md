@@ -116,7 +116,7 @@ fn free_8080() ! SystemError uses System.critical.read, System.critical.write, C
 
 ## Events
 
-A program can hear what changes on the machine while it runs: a device plugged in or taken out, a volume mounted or unmounted, the power source or the battery's level changing ([decision 0112](../../decisions/0112-every-detail-of-the-machine.md), its stage 2). `system.events(send)` puts each change into `send`, the sending end of a channel (9.4), as it happens. It runs until its task is cancelled, so a program spawns it and takes the events from the other end:
+A program can hear what changes on the machine while it runs: a device plugged in or taken out, a volume mounted or unmounted, the power source or the battery's level changing, the machine going to sleep or waking, and the session ending ([decision 0112](../../decisions/0112-every-detail-of-the-machine.md), its stage 2). `system.events(send)` puts each change into `send`, the sending end of a channel (9.4), as it happens. It runs until its task is cancelled, so a program spawns it and takes the events from the other end:
 
 ```kavach
 use std.system
@@ -129,6 +129,7 @@ fn watch() uses System, Console {
             SystemEvent.VolumeMounted(path) => print(`{path} is ready`),
             SystemEvent.OnBattery => print("on battery: saving the work"),
             SystemEvent.BatteryLevel(percent) => print(`battery {percent}%`),
+            SystemEvent.EndingSession(_) => print("the session ends: saving the work"),
             _ => {}
         }
     }
@@ -145,12 +146,18 @@ fn watch() uses System, Console {
 | `VolumeMounted(path:)`, `VolumeUnmounted(path:)` | A volume came or went, its `path` as `system.volumes()` gives it (`E:\`, `/media/asha/PEN`) |
 | `OnBattery`, `PluggedIn` | The machine now runs on its battery, or on mains power |
 | `BatteryLevel(percent:)` | The battery's charge changed: 0 to 100 |
+| `Sleeping` | The machine is going to sleep or hibernating. A program has about two seconds to save its work before it stops |
+| `Woke` | The machine woke from sleep or hibernation. Time went by: timers, connections and the clock may need a fresh look |
+| `EndingSession(logoff:)` | The session is ending: the user logs off (`logoff` is `true`), or the machine shuts down or restarts (`false`). Save the work now: the program may be ended soon after |
 
 - Only changes are events. How the machine is when listening starts is not one: read it with `system.volumes()` and `system.battery()` first.
 - One thing plugged in can be several events: a pen drive is a USB device, then a disk, then a volume. The same event twice in a row is given once, as Windows tells each of a device's interfaces apart.
 - The devices told: on Windows every device that has an interface; on Linux USB devices and disks.
+- `Sleeping`, `Woke` and `EndingSession` are told on Windows. On Linux they wait for D-Bus (logind's `PrepareForSleep` and `PrepareForShutdown`): until then a program on Linux doesn't get them.
+- `EndingSession` comes when Windows first asks whether the session may end, as the program may be ended soon after Windows says it is ending (for a maintainer's review). Listening never stops the session from ending. If another program stops it, the session goes on, and nothing more is told; a later try is told again. When Windows closes the program to update it, `logoff` is `false`.
+- Each `Sleeping`, `Woke` and `EndingSession` is told as it comes, even right after the same one.
 - No event is lost: while `send` is full, `put` waits (9.4), and the changes wait in order.
-- Listening changes nothing on the machine. On Windows it opens a window that is never shown, as Windows tells device and power changes only to windows. On Linux it reads the kernel's device messages (netlink), the mounts (`/proc/self/mounts`), and the battery when a power supply changes, or every 30 seconds.
+- Listening changes nothing on the machine. On Windows it opens a window that is never shown, as Windows tells device, power and session changes only to windows. On Linux it reads the kernel's device messages (netlink), the mounts (`/proc/self/mounts`), and the battery when a power supply changes, or every 30 seconds.
 - Windows and Linux; on macOS `system.events` fails with `Failed` for now.
 - In a generated test (11.5), and in a `test` block that says `with System = fake` (11.8), nothing changes: `system.events` closes `send` at once and returns. A `test` block chooses its events with `with System = fake(events: [...])`, a list of `SystemEvent`s: they come in order, then `send` is closed and `system.events` returns. The rest of `std.system` reads the real machine all the same.
 
@@ -166,7 +173,8 @@ test "a pen drive is noticed" uses System with System = fake(events: [SystemEven
 ## Open questions
 
 - Running a program as another user (`process.start` with a user and password), and switching the logged-in user without locking first.
-- Events (see Events above): on macOS (IOKit and the disk arbitration framework); a device's name and kind in its event, beside its `id`; on Linux, the devices other than USB devices and disks.
+- Events (see Events above): on macOS (IOKit and the disk arbitration framework); a device's name and kind in its event, beside its `id`; on Linux, the devices other than USB devices and disks, and sleep, waking and the session ending (with D-Bus).
+- Holding the session's end until the program says its work is saved (Windows' `ShutdownBlockReasonCreate`), and on Windows machines with Modern Standby, whether `Sleeping` and `Woke` come for every sleep (not yet checked).
 - Stage 3: controls, behind `System.critical.write`: volume and the default speaker, brightness, Wi-Fi and Bluetooth on or off, ejecting a drive, sleep and shutdown.
 - The Wi-Fi networks in range, and each USB port with what is plugged into it.
 - macOS through IOKit: disks, displays, devices and sensors.
