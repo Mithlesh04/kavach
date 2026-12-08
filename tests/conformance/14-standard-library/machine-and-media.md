@@ -10,6 +10,7 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.17, 11.5 | [clipboard-without-a-picture-reads-none.kav](clipboard-without-a-picture-reads-none.kav) | `clipboard.read_image()` gives `none` when the clipboard holds no picture: when it is empty, or holds text. | tests pass |
 | 14.17, 11.5 | [clipboard-without-html-or-files-reads-none.kav](clipboard-without-html-or-files-reads-none.kav) | `clipboard.read_html()` gives `none` when the clipboard holds no HTML, and `read_files()` when it holds no files: when it is empty, or holds text. | tests pass |
 | 14.17, 8.1 | [clipboard-files-need-the-capability.kav](clipboard-files-need-the-capability.kav) | Reading the files copied needs the capability `Clipboard`, as reading the clipboard's text does. | compile error |
+| 14.17, 11.5 | [clipboard-empty-text-reads-back-empty.kav](clipboard-empty-text-reads-back-empty.kav) | After `clipboard.write_text("")`, `read_text()` gives `""`. | test pass |
 | 14.18 | [serial-ports-need-the-serial-capability.kav](serial-ports-need-the-serial-capability.kav) | Listing, opening, reading and writing serial ports needs the capability `Serial`. | compile error |
 | 14.18 | [devices-a-missing-port-is-not-found.kav](devices-a-missing-port-is-not-found.kav) | Opening a serial port that isn't there fails with `DeviceError.NotFound`, holding the path asked for. | runs |
 | 14.18 | [devices-error-is-not-found-denied-or-failed.kav](devices-error-is-not-found-denied-or-failed.kav) | `DeviceError` is `NotFound(path)`, `Denied(path)` or `Failed(path, reason)`. | runs |
@@ -53,6 +54,7 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.22.3 | [window-owned-windows-close-with-their-owner.kav](window-owned-windows-close-with-their-owner.kav) | A window opened with an `owner` counts its position from the owner's inside, and closes when its owner closes. | runs |
 | 14.22.3 | [window-modal-needs-an-owner.kav](window-modal-needs-an-owner.kav) | A modal window needs an owner: `modal: true` without one is a contract failure, before any window opens. | panic |
 | 14.22.4 | [window-preferences-are-in-range.kav](window-preferences-are-in-range.kav) | `window.preferences()` reads what the person chose for the desktop, with no window open: the theme is `Light` or `Dark`, the accent's parts are from 0 to 1, and the text scale is 1 or more. | runs |
+| 14.22.4 | [window-accent-is-linear-as-clear-takes-it.kav](window-accent-is-linear-as-clear-takes-it.kav) | The accent colour is linear light, as `frame.clear` takes it. | test pass |
 | 14.22.4, 8.1 | [window-preferences-need-window.kav](window-preferences-need-window.kav) | Reading the desktop's preferences needs `Window`. | compile error |
 | 14.22.4 | [window-preferences-are-a-record.kav](window-preferences-are-a-record.kav) | `Preferences` is a record of the theme, the accent as red, green and blue, `high_contrast`, `reduced_motion` and `text_scale`. | runs |
 | 14.22.4 | [window-preferences-scale-is-a-float.kav](window-preferences-scale-is-a-float.kav) | The text scale is a `Float`, not an `Int`. | compile error |
@@ -113,6 +115,7 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.26 | [gamepads-need-input.kav](gamepads-need-input.kav) | Reading gamepads needs `Input`, as reading the keyboard does. | compile error |
 | 14.26 | [gamepads-are-named-by-place.kav](gamepads-are-named-by-place.kav) | Gamepad buttons are named by their place in the standard layout, and a machine with no pad reads none, without an error. | runs |
 | 14.26 | [a-pad-button-is-down-while-held.kav](a-pad-button-is-down-while-held.kav) | `pad.is_down(button)` tells whether a button of the standard layout is held now; a trigger is a button as well as an axis. | runs |
+| 14.26 | [a-pad-button-not-in-the-layout-is-not-down.kav](a-pad-button-not-in-the-layout-is-not-down.kav) | `pad.is_down(name)` for a name that is no button is `false`. | runs |
 | 14.26 | [a-pad-made-by-hand-has-no-gyroscope.kav](a-pad-made-by-hand-has-no-gyroscope.kav) | A `Pad` is a record; one made by hand has no gyroscope (`gyro` is `none`) unless it is given one. | runs |
 | 14.26 | [rumble-outside-its-range-panics.kav](rumble-outside-its-range-panics.kav) | `pad.rumble` takes motor strengths from 0 to 1 and 0 to 60,000 milliseconds; a value outside breaks its contract and panics. | panic |
 | 14.26 | [rumbling-a-gone-pad-does-nothing.kav](rumbling-a-gone-pad-does-nothing.kav) | Rumbling a pad that is gone, or can't rumble, does nothing: it is not an error. | runs |
@@ -181,6 +184,7 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.29 | [an-image-with-no-pixels-panics.kav](an-image-with-no-pixels-panics.kav) | An image is at least one pixel wide and high: `image.new(0, 0, [])` breaks its contract and panics. | panic |
 | 14.29 | [image-pixels-go-row-by-row-from-the-top.kav](image-pixels-go-row-by-row-from-the-top.kav) | An image's pixels are four parts each (red, green, blue, opacity), row by row from the top; `img.pixel(x, y)` reads the one at `x` from the left and `y` from the top. | runs |
 | 14.29 | [image-pixels-must-fill-the-image.kav](image-pixels-must-fill-the-image.kav) | `image.new` takes exactly `width * height * 4` pixel parts; the wrong number breaks its contract and panics. | panic |
+| 14.29 | [image-decode-requires-a-most-of-zero-or-more.kav](image-decode-requires-a-most-of-zero-or-more.kav) | `image.decode` requires a `most` of 0 or more: a negative one is a contract panic. | panic |
 | 14.29 | [image-sizes-outside-the-range-panic.kav](image-sizes-outside-the-range-panic.kav) | `image.new` takes a width and height from 1 to 65,535; a size outside that breaks its contract and panics. | panic |
 | 14.29 | [jpeg-files-decode-to-opaque-pixels.kav](jpeg-files-decode-to-opaque-pixels.kav) | `image.decode` reads JPEG files too, told apart from PNG by their first bytes; a JPEG has no opacity, so its pixels are fully opaque. | runs |
 | 14.29 | [png-parts-are-read-as-8-bits-with-opacity.kav](png-parts-are-read-as-8-bits-with-opacity.kav) | Every image is read as 8 bits a part with opacity: a grey image's parts are the same, one without opacity is fully opaque, and 16-bit parts keep their high 8 bits. | runs |

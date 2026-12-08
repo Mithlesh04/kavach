@@ -88,3 +88,6 @@ Conformance tests for spec chapter [9. Concurrency](../../../docs/spec/09-concur
 | 9.5, 3.3 | [spawn-takes-its-arguments-when-it-starts.kav](spawn-takes-its-arguments-when-it-starts.kav) | `spawn f(x)` copies its arguments when the task is spawned, and a lambda it calls keeps the copies it took when made: later changes by the caller don't reach the task. | runs |
 | 9.8 | [spawn-process-refuses-a-channel-end.kav](spawn-process-refuses-a-channel-end.kav) | a `spawn process` call can't take a channel end: what it takes is copied out of the program, and a channel can't be. | compile error |
 | 9.8 | [spawn-process-refuses-a-shared.kav](spawn-process-refuses-a-shared.kav) | a `spawn process` call can't take a `Shared` value: what it takes is copied out of the program, and a `Shared` can't be. | compile error |
+| 9.4 | [a-negative-channel-capacity-is-a-panic.kav](a-negative-channel-capacity-is-a-panic.kav) | A channel's capacity of -1, worked out while running, is a panic, as 0 is. | panic |
+| 9.6 | [waiting-after-cancel-fails.kav](waiting-after-cancel-fails.kav) | `.wait()` after `cancel()` fails with `the task was cancelled`, even when the task had already ended. | runs |
+| 9.8, 9.1 | [spawn-thread-and-cores-take-what-spawn-takes.kav](spawn-thread-and-cores-take-what-spawn-takes.kav) | `spawn thread` and `spawn cores` take what plain `spawn` takes. | runs |

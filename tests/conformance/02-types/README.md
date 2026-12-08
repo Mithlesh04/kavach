@@ -23,6 +23,10 @@ The tests are listed in seven files, by section:
 | 2.2 | [list-and-map-access.kav](list-and-map-access.kav) | list.get(i) and map[key] return optionals. | runs |
 | 2.2 | [a-list-mapped-into-itself-keeps-its-copies.kav](a-list-mapped-into-itself-keeps-its-copies.kav) | `xs = xs.map(f)` gives `xs` the new items and leaves every copy of the old list as it was. | runs |
 | 2.2 | [maps-keep-insertion-order.kav](maps-keep-insertion-order.kav) | Maps keep insertion order when iterated. | runs |
+| 2.2 | [a-range-to-the-largest-value-prints-its-last-value.kav](a-range-to-the-largest-value-prints-its-last-value.kav) | A range prints with its end left out, unless that end wouldn't fit its type: then it prints `a..=b`. | runs |
+| 2.2 | [a-dict-literal-key-written-twice-keeps-the-last-value.kav](a-dict-literal-key-written-twice-keeps-the-last-value.kav) | In a dict literal with a key written twice, the last value wins. | runs |
+| 2.2 | [is-full-without-a-limit-is-false.kav](is-full-without-a-limit-is-false.kav) | `is_full()` on a list, dict or set with no limit is `false`. | runs |
+| 2.2 | [dict-keys-and-values-are-lists.kav](dict-keys-and-values-are-lists.kav) | A dict's `keys()` and `values()` give lists, in the dict's order. | runs |
 | 2.2 | [map-keys-read-from-lists-of-text.kav](map-keys-read-from-lists-of-text.kav) | A map with text keys finds a key read from a list of text, short or long. | runs |
 | 2.2 | [map-keys-set-from-lists-of-text.kav](map-keys-set-from-lists-of-text.kav) | `m[xs[i]] = v` with a key read from a list of text sets a key already there and adds a new one, short or long, leaving the list and copies of the map as they were. | runs |
 | 2.2 | [filter-keeps-text-items.kav](filter-keeps-text-items.kav) | `filter` over a list of text keeps the items its test holds for, as they are, short or long, ASCII or not; `count` and `any` test each item the same way, with `starts_with`, `ends_with`, `contains`, `==` and `!=`. | runs |

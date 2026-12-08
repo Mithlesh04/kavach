@@ -117,3 +117,6 @@ Conformance tests for spec section [2.1 Built-in types](../../../docs/spec/02-ty
 | 2.1, 2.9 | [try-into-decimal-places-fails-with-a-size-error.kav](try-into-decimal-places-fails-with-a-size-error.kav) | Under `try` or `catch`, a number that doesn't fit its `Decimal<digits: d, places: p>` fails with a `SizeError`. | runs |
 | 2.1 | [text-is-not-read-straight-into-decimal-places.kav](text-is-not-read-straight-into-decimal-places.kav) | Text is read as a `Decimal` first, not straight into a `Decimal<digits: d, places: p>`. | compile error |
 | 2.1, 2.12 | [json-keeps-decimal-places.kav](json-keeps-decimal-places.kav) | A `Decimal<digits: d, places: p>` is written to JSON as its number, and read back only when it fits with no rounding. | runs |
+| 2.1 | [a-char-that-doesnt-fit-is-a-panic.kav](a-char-that-doesnt-fit-is-a-panic.kav) | Converting a `Char` to a whole-number type too small for it is a panic: `Int8('é')`. | panic |
+| 2.1 | [decimal-addition-keeps-the-larger-scale.kav](decimal-addition-keeps-the-larger-scale.kav) | `Decimal` `+` keeps the larger scale of its two sides: `1.50 + 1` is `2.50`. | runs |
+| 2.1 | [decimal-equality-ignores-scale.kav](decimal-equality-ignores-scale.kav) | `==` on `Decimal`s compares values and ignores scale: `1.50 == 1.5`. | runs |

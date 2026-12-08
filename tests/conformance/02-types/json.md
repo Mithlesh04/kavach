@@ -82,3 +82,4 @@ Conformance tests for spec section [2.12 Json](../../../docs/spec/02-types/12-js
 | 2.12 | [json-writes-variant-numbers.kav](json-writes-variant-numbers.kav) | JSON writes a variant's number and reads it back from the number only. | runs |
 | 2.12 | [json-keys-of-variants-with-values.kav](json-keys-of-variants-with-values.kav) | A dict key that is a variant with a value is written as that value. | runs |
 | 2.12 | [json-schema-of-variants-with-values.kav](json-schema-of-variants-with-values.kav) | A schema lists an enum's texts or numbers. | runs |
+| 2.12 | [comparing-a-json-to-a-number-makes-the-number-a-json.kav](comparing-a-json-to-a-number-makes-the-number-a-json.kav) | `j == 2`, with `j` a `Json`, makes `2` a `Json` and compares the two. | runs |

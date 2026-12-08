@@ -91,6 +91,8 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.2 | [max-by-puts-nan-last.kav](max-by-puts-nan-last.kav) | `min_by` and `max_by` order keys as `sort` does, `NaN` after every number. | runs |
 | 14.2 | [mean-of-whole-numbers-is-a-float.kav](mean-of-whole-numbers-is-a-float.kav) | `mean(f)` gives the average of `f(item)` as a `Float` for whole numbers and `Float`, and `none` for an empty list. | runs |
 | 14.2 | [mean-keeps-float32-and-decimal.kav](mean-keeps-float32-and-decimal.kav) | `mean` and `median` give a `Float32` for `Float32` and a `Decimal` for `Decimal`. | runs |
+| 14.2 | [a-decimal-mean-keeps-eighteen-places.kav](a-decimal-mean-keeps-eighteen-places.kav) | The `mean` of `Decimal`s that doesn't end keeps 18 places after the point. | runs |
+| 14.2 | [std-of-decimals-rounds-as-float-does.kav](std-of-decimals-rounds-as-float-does.kav) | `std` of any number type gives the `Float` the same numbers as `Float`s give. | runs |
 | 14.2 | [mean-of-whole-numbers-is-not-a-whole-number.kav](mean-of-whole-numbers-is-not-a-whole-number.kav) | the mean of whole numbers is a `Float`, so giving it an `Int` is a compile error. | compile error |
 | 14.2 | [mean-adds-exactly.kav](mean-adds-exactly.kav) | `mean` adds exactly, with no overflow, and rounds once: the result is the number nearest the true mean. | runs |
 | 14.2 | [median-is-halfway-for-an-even-count.kav](median-is-halfway-for-an-even-count.kav) | `median(f)` is the middle value in sorted order, halfway between the two middle ones for an even count, and `none` for an empty list. | runs |
@@ -246,6 +248,8 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.4 | [freeze-is-not-for-helpers-of-tests.kav](freeze-is-not-for-helpers-of-tests.kav) | `time.freeze` is only directly in a `test` block: in a function a test calls, it is a compile error. | compile error |
 | 14.4, 1.6 | [freeze-is-not-for-a-function-named-test.kav](freeze-is-not-for-a-function-named-test.kav) | `time.freeze` is only directly in a `test` block: in a function named `test`, it is a compile error. | compile error |
 | 14.4 | [leap-years-and-month-lengths.kav](leap-years-and-month-lengths.kav) | `time.is_leap_year` and `time.days_in_month` follow the Gregorian calendar: every fourth year is a leap year, but not a century unless it divides by 400. | runs |
+| 14.4 | [days-in-month-requires-a-month.kav](days-in-month-requires-a-month.kav) | `time.days_in_month` requires a month from 1 to 12: month 13 worked out while running is a contract panic. | panic |
+| 14.4 | [every-and-after-move-a-frozen-clock-on.kav](every-and-after-move-a-frozen-clock-on.kav) | On a frozen clock, each round of `every` and the wait of `after` move the clock on at once. | test pass |
 | 14.4 | [months-start-at-one.kav](months-start-at-one.kav) | Months are 1 to 12, never from 0: a `Date` with month 0 can't exist, so making one breaks its invariant. | panic |
 | 14.4 | [parse-date-refuses-anything-else.kav](parse-date-refuses-anything-else.kav) | `time.parse_date` fails with `Invalid(text)` for anything but a date as `iso` writes it: other separators, missing digits, extra text, an impossible day. | runs |
 | 14.4 | [times-as-text-have-exactly-the-digits-shown.kav](times-as-text-have-exactly-the-digits-shown.kav) | Times as text have exactly the digits shown, and a fraction of a second at least one digit; anything else fails with `Invalid`. | runs |
@@ -336,10 +340,13 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.7 | [assert-all-close-names-the-first.kav](assert-all-close-names-the-first.kav) | `test.assert_all_close` fails unless the lists are as long and each item is close to the other's, naming the lengths, or how many items aren't close and the first. | runs |
 | 14.7, 11.8 | [assert-close-fails-a-test.kav](assert-close-fails-a-test.kav) | In a `test` block, `try test.assert_close(a, b)` fails the test when `a` and `b` are not close. | tests fail |
 | 14.8 | [regex-methods.kav](regex-methods.kav) | A Regex finds, captures, replaces and splits text. | runs |
+| 14.8 | [regex-split-of-empty-text-gives-one-empty-part.kav](regex-split-of-empty-text-gives-one-empty-part.kav) | A regex's `split("")` gives `[""]`. | runs |
+| 14.8 | [regex-replacement-writes-a-dollar-as-two.kav](regex-replacement-writes-a-dollar-as-two.kav) | In a regex replacement, `$$` writes one `$`. | runs |
+| 14.8 | [a-literal-pattern-is-checked-while-compiling.kav](a-literal-pattern-is-checked-while-compiling.kav) | A pattern written as a literal in `regex.new`, or a `const` set to one, is compiled while the program compiles: a bad one is a compile error. | compile error |
 | 14.8 | [regex-is-linear-time.kav](regex-is-linear-time.kav) | regex.new matches in time that grows with the text only, whatever the pattern. | runs |
 | 14.8 | [lookaround-needs-advanced.kav](lookaround-needs-advanced.kav) | Lookaround and backreferences need regex.advanced. | runs |
 | 14.8 | [advanced-regex-gives-up.kav](advanced-regex-gives-up.kav) | An advanced pattern that needs too much work on some text panics instead of hanging. | panic |
-| 14.8 | [invalid-patterns-are-errors.kav](invalid-patterns-are-errors.kav) | An invalid pattern is an error value, not a crash. | runs |
+| 14.8 | [invalid-patterns-are-errors.kav](invalid-patterns-are-errors.kav) | An invalid pattern worked out while the program runs is an error value, not a crash. | runs |
 | 14.8 | [invalid-patterns-are-errors-in-both-engines.kav](invalid-patterns-are-errors-in-both-engines.kav) | A pattern that isn't valid is an error value from `regex.new` and from `regex.advanced` alike, never a crash. | runs |
 | 14.8 | [regex-captures-mark-groups-that-did-not-take-part.kav](regex-captures-mark-groups-that-did-not-take-part.kav) | `captures` gives `none` for a group that didn't take part, and `named_captures` leaves such a group out; both give `none` without a match. | runs |
 | 14.8 | [regex-flags-laziness-and-unicode.kav](regex-flags-laziness-and-unicode.kav) | Patterns take the common syntax: `(?i)` ignores case, `*?` and `+?` are lazy, `{2,3}` repeats, and classes such as `\w` cover Unicode letters. | runs |
@@ -349,6 +356,7 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.8 | [advanced-regex-splits-like-a-tokenizer.kav](advanced-regex-splits-like-a-tokenizer.kav) | An advanced pattern takes a tokenizer's splitting pattern, with `(?!\S)`, and splits text as that tokenizer does. | runs |
 | 14.8 | [advanced-regex-counts-work-per-search.kav](advanced-regex-counts-work-per-search.kav) | An advanced pattern's work is counted for each search on its own, so a pattern that matches everywhere runs over a megabyte of text without giving up. | runs |
 | 14.9 | [text-finds-numbers.kav](text-finds-numbers.kav) | `std.text` finds numbers inside other text. | runs |
+| 14.9 | [text-finds-a-whole-number-as-a-float.kav](text-finds-a-whole-number-as-a-float.kav) | `text.find_float("3 kg")` is `3.0`. | runs |
 | 14.9 | [collections-module.kav](collections-module.kav) | `std.collections` makes chunks, zips two lists and flattens lists. | runs |
 | 14.9 | [text-normal-forms.kav](text-normal-forms.kav) | `text.nfc`, `nfd`, `nfkc` and `nfkd` give a text in a Unicode normal form. | runs |
 | 14.9 | [chunks-of-size-zero-panics.kav](chunks-of-size-zero-panics.kav) | `collections.chunks` needs a `size` above 0: its contract says so, and a call that breaks it panics. | panic |
@@ -359,4 +367,11 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.2 | [negative-counts-count-as-zero.kav](negative-counts-count-as-zero.kav) | A negative count or width counts as 0: `repeat` and `pad_left` don't panic on one, and a slice's computed negative end is before the start. | runs |
 | 14.2 | [text-methods-on-empty-text.kav](text-methods-on-empty-text.kav) | `"".lines()` is `[]`; an empty part is found at once: `contains("")` is true, `index_of("")` is 0. | runs |
 | 14.2 | [split-on-empty-text-panics.kav](split-on-empty-text-panics.kav) | `s.split("")` panics and says to use `chars()`. | panic |
+| 14.2 | [text-split-of-empty-text-gives-one-empty-part.kav](text-split-of-empty-text-gives-one-empty-part.kav) | `"".split(sep)` gives one empty part, `[""]`. | runs |
+| 14.2 | [text-lines-adds-no-line-after-a-trailing-break.kav](text-lines-adds-no-line-after-a-trailing-break.kav) | `lines()` adds no empty line after a trailing line break. | runs |
+| 14.2 | [text-empty-prefix-and-suffix-always-match.kav](text-empty-prefix-and-suffix-always-match.kav) | `starts_with("")` and `ends_with("")` are `true`. | runs |
+| 14.2 | [text-last-index-of-empty-text-is-the-length.kav](text-last-index-of-empty-text-is-the-length.kav) | `last_index_of("")` is the text's length. | runs |
+| 14.2 | [replace-of-empty-text-panics.kav](replace-of-empty-text-panics.kav) | `s.replace("", new)` panics, as `split("")` does. | panic |
+| 14.2 | [text-methods-take-a-char-as-contains-does.kav](text-methods-take-a-char-as-contains-does.kav) | `starts_with`, `ends_with`, `split`, `remove_prefix` and `remove_suffix` take a `Char`, as `contains` does. | runs |
+| 14.2 | [index-of-nan-is-none.kav](index-of-nan-is-none.kav) | `index_of(NaN)` is `none`: a NaN equals nothing. | runs |
 | 14.2, 1.8 | [sort-takes-every-ordered-type.kav](sort-takes-every-ordered-type.kav) | `sort`, `sort_by`, `min` and `max` take a list of any type `<` compares: lists, `Bytes` and text views too. | runs |

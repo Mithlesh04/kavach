@@ -220,3 +220,7 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.8 | [a-shift-amount-of-another-type-is-an-error.kav](a-shift-amount-of-another-type-is-an-error.kav) | A shift amount of another number type is a compile error. | compile error |
 | 1.12 | [a-dict-pattern-in-brackets-is-an-error.kav](a-dict-pattern-in-brackets-is-an-error.kav) | A dict pattern is written with braces: a dict's keys in brackets are a compile error. | compile error |
 | 1.12 | [a-list-pattern-on-a-dict-is-an-error.kav](a-list-pattern-on-a-dict-is-an-error.kav) | A list pattern in brackets on a dict is a compile error that says to write braces. | compile error |
+| 1.3 | [a-scripts-try-acts-like-main-returning-an-error.kav](a-scripts-try-acts-like-main-returning-an-error.kav) | In a script, a top-level `try` that fails ends the program as `main ! Error` does: the error is printed and the exit code is 1. | runs |
+| 1.10 | [debug-writes-its-file-and-line.kav](debug-writes-its-file-and-line.kav) | `debug` writes its values after `file.kav:LINE: ` to standard error. | runs |
+| 1.11 | [shared-values-and-tasks-print-as-their-kind.kav](shared-values-and-tasks-print-as-their-kind.kav) | A `Shared`, a `Weak`, a `Task` and a channel's two ends print as `<Shared>`, `<Weak>`, `<Task>`, `<Sender>` and `<Receiver>`. | runs |
+| 1.11, 14.33 | [a-tensor-prints-its-shape-and-items.kav](a-tensor-prints-its-shape-and-items.kav) | A `Tensor` prints as a record of its shape and its items. | runs |
