@@ -55,10 +55,11 @@ impl Checker<'_> {
 
     /// The right side of `l op r`, `lt` being the left side's type: a
     /// shift's amount is always an `Int` (spec 1.8), as one amount suits
-    /// every width; other operators take two values of one type.
+    /// every width; other operators take two values of one type. A `gpu
+    /// fn` has no `Int` (15.1), so there the amount has the left's type.
     pub(crate) fn right_operand(&mut self, op: BinaryOp, r: &Expr, lt: &Ty) {
         match op {
-            BinaryOp::Shl | BinaryOp::Shr => {
+            BinaryOp::Shl | BinaryOp::Shr if !self.in_gpu_fn() => {
                 self.check_expect(r, &Ty::Prim(Prim::Int));
             }
             _ => self.number_then_own(op, r, lt),

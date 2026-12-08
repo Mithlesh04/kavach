@@ -237,8 +237,8 @@ impl Checker<'_> {
     /// type.
     pub(crate) fn assigned_slot(&self, op: AssignOp, slot: Ty) -> Ty {
         match op.binary() {
-            // A shift's amount is an `Int` (spec 1.8).
-            Some(BinaryOp::Shl | BinaryOp::Shr) => Ty::Prim(Prim::Int),
+            // A shift's amount is an `Int` (spec 1.8), but in a `gpu fn`.
+            Some(BinaryOp::Shl | BinaryOp::Shr) if !self.in_gpu_fn() => Ty::Prim(Prim::Int),
             Some(_) => self.inf.shallow(&slot),
             None => slot,
         }
