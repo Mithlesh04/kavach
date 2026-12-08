@@ -76,12 +76,16 @@ impl Resolver {
             let package = &self.res.modules[w].package;
             return Some((
                 Code::Private,
-                format!("module `{full}` is private to package `{package}`: it offers other packages no `pub(out)` names (spec 10.1)"),
+                format!(
+                    "module `{full}` is private to package `{package}`: it offers other packages no `pub(out)` names (spec 10.1)"
+                ),
             ));
         }
         Some((
             Code::UnknownName,
-            format!("`{full}` is a module, not a name in module `{module}`: write `use {full}`, then `{name}.…` (spec 10.2)"),
+            format!(
+                "`{full}` is a module, not a name in module `{module}`: write `use {full}`, then `{name}.…` (spec 10.2)"
+            ),
         ))
     }
 }

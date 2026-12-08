@@ -370,7 +370,8 @@ impl Resolver {
                 // `netcode.Event.Joined`: a variant of a union of that module.
                 if let [_, union, variant] = path.segments.as_slice() {
                     let def = self.member(m, union);
-                    let id = def.and_then(|u| self.union_variants.get(&u)?.get(&variant.name).copied());
+                    let id =
+                        def.and_then(|u| self.union_variants.get(&u)?.get(&variant.name).copied());
                     match id {
                         Some(id) => {
                             self.res.uses.insert(variant.span.start, id);
@@ -378,7 +379,10 @@ impl Resolver {
                         None if def.is_some() => self.error(
                             variant.span,
                             Code::UnknownName,
-                            format!("`{}.{}` has no variant `{}`", first.name, union.name, variant.name),
+                            format!(
+                                "`{}.{}` has no variant `{}`",
+                                first.name, union.name, variant.name
+                            ),
                         ),
                         None => {}
                     }

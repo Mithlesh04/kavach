@@ -32,7 +32,8 @@ pub fn shown_path(path: &std::path::Path) -> String {
 /// `path` without the `\\?\` a full path from the system has on Windows.
 fn without_verbatim(path: &std::path::Path) -> String {
     let text = path.display().to_string();
-    text.strip_prefix(r"\\?\").map_or(text.clone(), str::to_string)
+    text.strip_prefix(r"\\?\")
+        .map_or(text.clone(), str::to_string)
 }
 
 /// `path` from inside `folder`, its parts joined with `/`; `None` when it
