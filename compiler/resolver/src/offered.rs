@@ -62,3 +62,26 @@ impl Resolver {
         there.package != here.package && !there.name.starts_with("std.")
     }
 }
+
+impl Resolver {
+    /// `netcode.wire`, where module `m` has no name `wire` but there is a
+    /// module `netcode.wire`: what to say instead of "has no `wire`". In
+    /// another package offering none of its names it is private (10.1).
+    pub(crate) fn submodule_named(&self, m: usize, name: &str) -> Option<(Code, String)> {
+        let module = &self.modules.names[m];
+        let full = format!("{module}.{name}");
+        let w = self.modules.names.iter().position(|n| *n == full)?;
+        let offers = (self.modules.offered.iter()).any(|(o, _)| *o == w);
+        if self.other_package(w) && !offers {
+            let package = &self.res.modules[w].package;
+            return Some((
+                Code::Private,
+                format!("module `{full}` is private to package `{package}`: it offers other packages no `pub(out)` names (spec 10.1)"),
+            ));
+        }
+        Some((
+            Code::UnknownName,
+            format!("`{full}` is a module, not a name in module `{module}`: write `use {full}`, then `{name}.…` (spec 10.2)"),
+        ))
+    }
+}

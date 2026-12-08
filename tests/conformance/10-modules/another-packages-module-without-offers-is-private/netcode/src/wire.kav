@@ -1,0 +1,5 @@
+// A module of `netcode` with no `pub(out)` names: other packages can't use it.
+
+pub fn head() -> Int {
+    2
+}

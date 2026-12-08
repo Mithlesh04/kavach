@@ -1,0 +1,10 @@
+// Rule: A module of another package that offers no `pub(out)` names is private to that package: naming it is a `private` compile error that names the module.
+// Spec: 10.1, 13.6
+// expect compile error
+
+use netcode
+
+fn main() {
+    print(netcode.version())
+    print(netcode.wire.head()) // error: module `netcode.wire` is private to package `netcode`
+}

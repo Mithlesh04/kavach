@@ -341,6 +341,10 @@ impl Resolver {
             if module.starts_with("std.") || name.name == "members" {
                 return None;
             }
+            if let Some((code, message)) = self.submodule_named(m, &name.name) {
+                self.error(name.span, code, message);
+                return None;
+            }
             self.error(
                 name.span,
                 Code::UnknownName,

@@ -1,0 +1,7 @@
+// The library `netcode`: it offers `version`; its module `wire` offers nothing.
+
+use wire
+
+pub(out) fn version() -> Int {
+    wire.head()
+}
