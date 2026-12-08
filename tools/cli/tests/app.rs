@@ -153,7 +153,8 @@ fn main() {
 /// the locale variables (spec 14.4, 14.30), set here for the program
 /// alone, in every mode: the machine's own settings are never changed.
 /// Windows reads its languages and region from the system, not the
-/// variables: there the test checks the zone and prints the rest.
+/// variables: there the test checks the zone, and only the form of the
+/// rest, which it never prints.
 #[test]
 fn the_zone_languages_and_region_follow_the_variables() {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
@@ -205,11 +206,20 @@ fn the_zone_languages_and_region_follow_the_variables() {
             let err = String::from_utf8_lossy(&out.stderr).to_string();
             let lines: Vec<&str> = text.lines().collect();
             if cfg!(windows) {
-                assert_eq!(lines.first(), Some(&want[0]), "{how} {vars:?}: {err}");
-                eprintln!(
-                    "{how}: Windows gives {:?} and {:?}",
-                    lines.get(1),
-                    lines.get(2)
+                // The person's own settings are only checked for their
+                // form, never printed.
+                assert_eq!(lines.len(), 3, "{how} {vars:?}: {err}");
+                assert_eq!(lines[0], want[0], "{how} {vars:?}: {err}");
+                let tag = |t: &str| {
+                    !t.is_empty() && t.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+                };
+                assert!(
+                    lines[1].is_empty() || lines[1].split(',').all(tag),
+                    "{how}: languages not tags"
+                );
+                assert!(
+                    matches!(lines[2].len(), 0 | 2 | 3),
+                    "{how}: region not a region"
                 );
             } else {
                 assert_eq!(lines, want, "{how} {vars:?}: {err}");

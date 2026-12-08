@@ -196,23 +196,23 @@ fn windows_lists_end_each_name_with_a_zero() {
 }
 
 /// On this machine, whatever it is set to: a zone the database has, and
-/// well-formed tags and region.
+/// well-formed tags and region. The values are only read, never printed.
 #[test]
 fn the_machines_own_values_are_well_formed() {
     let zone = super::zone();
     assert!(
         kavach_runtime_core::zones::offset_seconds(&zone, 0).is_some(),
-        "{zone}"
+        "the zone is not one the database has"
     );
     for t in super::languages() {
         assert!(
             t.chars().all(|c| c.is_ascii_alphanumeric() || c == '-'),
-            "{t}"
+            "a language is not a tag"
         );
     }
     let region = super::region();
     assert!(
         region.is_empty() || region_of(&format!("und-{region}")).is_some(),
-        "{region}"
+        "the region is not a region"
     );
 }
