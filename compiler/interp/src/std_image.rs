@@ -13,7 +13,8 @@ use kavach_runtime_image as image;
 use std::rc::Rc;
 
 impl<'a> Interp<'a> {
-    /// `image.decode_id`, `size_id`, `pixels_id` and `png_id`.
+    /// `image.decode_id`, `frames_id`, `size_id`, `pixels_id` and
+    /// `png_id`.
     pub(crate) fn image_call(&mut self, name: &str, args: &[Value<'a>], span: Span) -> Eval<'a> {
         let int = |i: usize| match args.get(i) {
             Some(Value::Int(n, _)) => *n as i64,
@@ -23,22 +24,22 @@ impl<'a> Interp<'a> {
             Some(Value::Bytes(b)) => Rc::clone(b),
             _ => Rc::new(Vec::new()),
         };
+        let ints = |all: &[i64]| {
+            let all: Vec<_> = all.iter().map(|v| Value::Int(i128::from(*v), Prim::Int)).collect();
+            Value::List(Rc::new(all.into()))
+        };
         Ok(match name {
             "decode_id" => match image::decode_kept(&bytes(0), int(1)) {
                 Ok(n) => Value::Int(i128::from(n), Prim::Int),
-                Err(why) => {
-                    let reason = self.str_value(&why);
-                    return Err(Flow::Fail(self.builtin_variant(
-                        "ImageError",
-                        "BadImage",
-                        vec![("reason", reason)],
-                    )));
-                }
+                Err(why) => return Err(self.bad_image(&why)),
+            },
+            "frames_id" => match image::frames_kept(&bytes(0), int(1)) {
+                Ok(kept) => ints(&kept[..]),
+                Err(why) => return Err(self.bad_image(&why)),
             },
             "size_id" => {
                 let (w, h) = image::size(int(0));
-                let both = [w, h].map(|v| Value::Int(i128::from(v), Prim::Int));
-                Value::List(Rc::new(both.to_vec().into()))
+                ints(&[w, h][..])
             }
             "pixels_id" => Value::Bytes(image::take_pixels(int(0)).into()),
             _ => {
@@ -49,5 +50,11 @@ impl<'a> Interp<'a> {
                 }
             }
         })
+    }
+
+    /// `ImageError.BadImage(reason: why)`, failing.
+    fn bad_image(&self, why: &str) -> Flow<'a> {
+        let reason = self.str_value(why);
+        Flow::Fail(self.builtin_variant("ImageError", "BadImage", vec![("reason", reason)]))
     }
 }

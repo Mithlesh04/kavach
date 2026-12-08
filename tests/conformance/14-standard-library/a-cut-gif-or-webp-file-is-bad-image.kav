@@ -1,0 +1,38 @@
+// Rule: A GIF or WebP file that is cut short or damaged is `BadImage`; for `image.decode_frames`, even when its first frames could be read.
+// Spec: 14.29
+// Checks: misuse
+// expect output: true
+// expect output: true
+// expect output: true
+// expect output: false
+// expect output: false
+
+use std.image
+
+fn is_bad(bytes: Bytes) -> Bool {
+    const frames = image.decode_frames(bytes) catch e => return `{e}`.starts_with("BadImage(")
+    frames.len() < 0
+}
+
+fn main() {
+    // A 2×1 GIF of three frames, and the same as a WebP file.
+    const gif = Bytes([
+        71, 73, 70, 56, 57, 97, 2, 0, 1, 0, 129, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0,
+        0, 33, 249, 4, 4, 10, 0, 0, 0, 44, 0, 0, 0, 0, 2, 0, 1, 0, 0, 2, 2, 4, 83, 0,
+        33, 249, 4, 9, 20, 0, 3, 0, 44, 1, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 84, 1, 0, 33,
+        249, 4, 5, 5, 0, 3, 0, 44, 0, 0, 0, 0, 2, 0, 1, 0, 0, 2, 2, 28, 87, 0, 59])
+    const webp = Bytes([
+        82, 73, 70, 70, 184, 0, 0, 0, 87, 69, 66, 80, 86, 80, 56, 88, 10, 0, 0, 0, 18, 0, 0, 0,
+        1, 0, 0, 0, 0, 0, 65, 78, 73, 77, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 65, 78, 77, 70,
+        42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 100, 0, 0, 2, 86, 80, 56, 76,
+        17, 0, 0, 0, 47, 1, 0, 0, 0, 15, 176, 255, 243, 31, 243, 31, 21, 50, 162, 255, 1, 0, 65, 78,
+        77, 70, 42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 200, 0, 0, 1, 86, 80,
+        56, 76, 17, 0, 0, 0, 47, 1, 0, 0, 16, 15, 16, 49, 255, 243, 31, 140, 10, 68, 244, 63, 0, 0,
+        65, 78, 77, 70, 40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 50, 0, 0, 0,
+        86, 80, 56, 76, 15, 0, 0, 0, 47, 0, 0, 0, 0, 7, 16, 253, 143, 254, 7, 34, 162, 255, 1, 0])
+    print(is_bad(gif[:60]))                     // cut in the second frame
+    print(is_bad(webp[:150]))                   // cut before the third frame
+    print(is_bad(webp[:40]))                    // cut in the header
+    print(is_bad(gif))
+    print(is_bad(webp))
+}

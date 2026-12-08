@@ -2,14 +2,20 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Images for `std.image` (spec 14.29, decision 0117): PNG and JPEG files
-//! decoded to RGBA pixels, 8 bits a part, row by row from the top, and
-//! PNG written. A decoded image is kept by number until `std.image` has
-//! read its size and pixels.
+//! Images for `std.image` (spec 14.29, decisions 0117 and 0192): PNG,
+//! JPEG, GIF and WebP files decoded to RGBA pixels, 8 bits a part, row by
+//! row from the top, an animated file's frames each whole, and PNG
+//! written. A decoded image is kept by number until `std.image` has read
+//! its size and pixels.
 
 use std::collections::HashMap;
 use std::sync::{Mutex, MutexGuard, OnceLock};
 
+mod gif;
+mod webp;
+
+#[cfg(test)]
+mod frames_tests;
 #[cfg(test)]
 mod tests;
 
@@ -22,12 +28,21 @@ pub struct Image {
     pub rgba: Vec<u8>,
 }
 
+/// One frame of an animation: the whole picture as it shows, and for how
+/// many milliseconds.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Frame {
+    pub image: Image,
+    pub duration_ms: u32,
+}
+
 /// The most bytes of pixels `image.decode` makes unless told otherwise
 /// (spec 14.29): four a pixel.
 pub const MOST: u64 = 64_000_000;
 
-/// The picture in a PNG or JPEG file's bytes, told apart by their first
-/// bytes; or why there is none. At most `MOST` bytes of pixels.
+/// The picture in a PNG, JPEG, GIF or WebP file's bytes, told apart by
+/// their first bytes, an animated file's first frame; or why there is
+/// none. At most `MOST` bytes of pixels.
 pub fn decode(bytes: &[u8]) -> Result<Image, String> {
     decode_within(bytes, MOST)
 }
@@ -41,13 +56,49 @@ pub fn decode_within(bytes: &[u8], most: u64) -> Result<Image, String> {
     } else if bytes.starts_with(&[0xFF, 0xD8, 0xFF]) {
         jpeg_image(bytes, most)
     } else {
-        Err("this is not a PNG or JPEG file".into())
+        let first = animated(bytes, most, false)?.into_iter().next();
+        first
+            .map(|f| f.image)
+            .ok_or_else(|| "this file has no picture".to_string())
     }
 }
 
-/// Why a picture of `width` × `height` pixels is more than `most` bytes,
-/// if it is.
-fn too_big(width: u32, height: u32, most: u64) -> Result<(), String> {
+/// Every frame in a GIF or WebP file's bytes, each the whole picture, all
+/// their pixels together at most `most` bytes; a still picture, in any of
+/// the four formats, is one frame of 0 ms (spec 14.29).
+pub fn decode_frames_within(bytes: &[u8], most: u64) -> Result<Vec<Frame>, String> {
+    if bytes.starts_with(b"\x89PNG\r\n\x1a\n") || bytes.starts_with(&[0xFF, 0xD8, 0xFF]) {
+        let image = decode_within(bytes, most)?;
+        return Ok(vec![Frame {
+            image,
+            duration_ms: 0,
+        }]);
+    }
+    animated(bytes, most, true)
+}
+
+/// A GIF or WebP file's frames, never none: all of them, or only the
+/// first.
+fn animated(bytes: &[u8], most: u64, all: bool) -> Result<Vec<Frame>, String> {
+    if bytes.starts_with(b"GIF87a") || bytes.starts_with(b"GIF89a") {
+        self::gif::frames(bytes, most, all)
+    } else if bytes.starts_with(b"RIFF") && bytes.get(8..12) == Some(&b"WEBP"[..]) {
+        webp::frames(bytes, most, all)
+    } else {
+        Err("this is not a PNG, JPEG, GIF or WebP file".into())
+    }
+}
+
+/// Why a picture of `width` × `height` pixels can't be read within `most`
+/// bytes, if it can't: a side outside 1 to 65,535, which an `Image` can't
+/// hold, or more than `most` bytes of pixels.
+pub(crate) fn too_big(width: u32, height: u32, most: u64) -> Result<(), String> {
+    let side = 1..=65_535;
+    if !side.contains(&width) || !side.contains(&height) {
+        return Err(format!(
+            "the picture is {width} × {height} pixels: its sides must be 1 to 65,535"
+        ));
+    }
     let bytes = u64::from(width) * u64::from(height) * 4;
     match bytes > most {
         true => Err(format!(
@@ -169,8 +220,21 @@ fn kept() -> MutexGuard<'static, (HashMap<i64, Image>, i64)> {
 /// Decodes `bytes`, its pixels at most `most` bytes, and keeps the
 /// picture: its number.
 pub fn decode_kept(bytes: &[u8], most: i64) -> Result<i64, String> {
-    let most = u64::try_from(most).map_err(|_| format!("`most` is {most}: it can't be below 0"))?;
-    Ok(keep(decode_within(bytes, most)?))
+    Ok(keep(decode_within(bytes, at_most(most)?)?))
+}
+
+/// Decodes every frame in `bytes`, their pixels together at most `most`
+/// bytes, and keeps each picture: its number, then its duration, for each
+/// frame in turn.
+pub fn frames_kept(bytes: &[u8], most: i64) -> Result<Vec<i64>, String> {
+    let frames = decode_frames_within(bytes, at_most(most)?)?;
+    let kept = frames.into_iter().map(|f| [keep(f.image), i64::from(f.duration_ms)]);
+    Ok(kept.flatten().collect())
+}
+
+/// `most` as `std.image` gives it: never below 0 (spec 14.29).
+fn at_most(most: i64) -> Result<u64, String> {
+    u64::try_from(most).map_err(|_| format!("`most` is {most}: it can't be below 0"))
 }
 
 /// Keeps `img` until `std.image` has read its size and pixels (as

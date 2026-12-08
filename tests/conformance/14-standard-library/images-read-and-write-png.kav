@@ -1,9 +1,9 @@
-// Rule: An image is its width, height and RGBA pixels; it is written as PNG and read back the same, and bytes that aren't a PNG or JPEG file are BadImage.
+// Rule: An image is its width, height and RGBA pixels; it is written as PNG and read back the same, and bytes that aren't a PNG, JPEG, GIF or WebP file are BadImage.
 // Spec: 14.29
 // expect output: 2 x 1
 // expect output: true
 // expect output: (0, 0, 255, 128)
-// expect output: BadImage(reason: "this is not a PNG or JPEG file")
+// expect output: BadImage(reason: "this is not a PNG, JPEG, GIF or WebP file")
 
 use std.image
 

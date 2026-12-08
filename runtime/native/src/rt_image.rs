@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `std.image` in native code (spec 14.29, decision 0117), from
+//! `std.image` in native code (spec 14.29, decisions 0117 and 0192), from
 //! `kavach_runtime_image`, as the interpreter does. An entry of its own,
 //! so only a program with images links the decoders (decision 0024).
 
@@ -21,15 +21,26 @@ fn fail(why: &str) -> i64 {
     0
 }
 
-// `a` is the file's bytes (owned) for `ImageDecode`, with `b` its
-// `most`; a picture's number; or the width for `ImagePng`, with `b` the
-// height and `c` the pixels (owned).
+// `a` is the file's bytes (owned) for `ImageDecode` and `ImageFrames`,
+// with `b` its `most`; a picture's number; or the width for `ImagePng`,
+// with `b` the height and `c` the pixels (owned).
 crate::rt_data::entry!(kv_rt_image, |op, a, b, c, code, line| {
     match op {
         RtOp::ImageDecode => {
             let made = crate::rt_bytes::with_bytes(a, |bytes| image::decode_kept(bytes, b));
             release(a);
             made.unwrap_or_else(|why| fail(&why))
+        }
+        RtOp::ImageFrames => {
+            let made = crate::rt_bytes::with_bytes(a, |bytes| image::frames_kept(bytes, b));
+            release(a);
+            match made {
+                Ok(kept) => {
+                    let slots = kept.into_iter().map(|v| v as u64).collect();
+                    alloc_slots(type_of(code), 0, slots)
+                }
+                Err(why) => fail(&why),
+            }
         }
         RtOp::ImageSize => {
             let (w, h) = image::size(a);

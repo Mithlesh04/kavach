@@ -1,0 +1,24 @@
+// Rule: A picture whose width or height is outside 1 to 65,535, which an `Image` can't hold, is `BadImage`, from its header.
+// Spec: 14.29
+// Checks: misuse
+// expect output: BadImage(reason: "the picture is 70000 × 1 pixels: its sides must be 1 to 65,535")
+
+use std.image
+
+fn main() {
+    // A WebP file whose header claims 70,000 × 1 pixels: 280,000 bytes,
+    // within `most`, but wider than an `Image` can be.
+    const img = image.decode(Bytes([
+        82, 73, 70, 70, 184, 0, 0, 0, 87, 69, 66, 80, 86, 80, 56, 88, 10, 0, 0, 0, 18, 0, 0, 0,
+        111, 17, 1, 0, 0, 0, 65, 78, 73, 77, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 65, 78, 77, 70,
+        42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 100, 0, 0, 2, 86, 80, 56, 76,
+        17, 0, 0, 0, 47, 1, 0, 0, 0, 15, 176, 255, 243, 31, 243, 31, 21, 50, 162, 255, 1, 0, 65, 78,
+        77, 70, 42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 200, 0, 0, 1, 86, 80,
+        56, 76, 17, 0, 0, 0, 47, 1, 0, 0, 16, 15, 16, 49, 255, 243, 31, 140, 10, 68, 244, 63, 0, 0,
+        65, 78, 77, 70, 40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 50, 0, 0, 0,
+        86, 80, 56, 76, 15, 0, 0, 0, 47, 0, 0, 0, 0, 7, 16, 253, 143, 254, 7, 34, 162, 255, 1, 0])) catch e => {
+        print(e)
+        return
+    }
+    print(img.width)
+}

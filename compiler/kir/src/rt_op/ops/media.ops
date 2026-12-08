@@ -148,3 +148,9 @@ WindowPreferences,
 /// (`runtime/native/src/rt_window.rs`).
 WindowPresent,
     std window.present_id(id: Int, pixels: [UInt8], size: [Int]) -> nothing ! WindowError
+/// `image.decode_frames` (spec 14.29, decision 0192): decode every frame
+/// of file `a` (owned; can fail), their pixels together at most `b`
+/// bytes, and keep each: its number, then its duration in milliseconds
+/// (`runtime/native/src/rt_image.rs`).
+ImageFrames,
+    std image.frames_id(bytes: Bytes, most: Int) -> [Int] ! ImageError

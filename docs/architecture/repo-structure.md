@@ -52,7 +52,7 @@ kavach/
 │   ├── input/              gamepads for std.input, through SDL3
 │   ├── audio/              sound for std.audio, through cpal (ALSA on Linux)
 │   ├── watch/              watching files for std.fs, through notify
-│   ├── image/              PNG and JPEG for std.image
+│   ├── image/              PNG, JPEG, GIF and WebP for std.image
 │   ├── font/               fonts for std.font, shaped through rustybuzz
 │   ├── tracy/              spans shown live in Tracy, linked only with --tracy
 │   ├── dialog/             the system's dialogs for std.app, through rfd

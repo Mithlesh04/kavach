@@ -64,6 +64,7 @@ impl RtOp {
                 | RtOp::FsReaderSize
                 | RtOp::FsWatchOpen
                 | RtOp::ImageDecode
+                | RtOp::ImageFrames
                 | RtOp::FontMetrics
                 | RtOp::AudioStream
                 | RtOp::AudioVoice

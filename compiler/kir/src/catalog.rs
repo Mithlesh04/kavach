@@ -326,6 +326,7 @@ mod tests {
             ("image", "size_id", RtOp::ImageSize),
             ("image", "pixels_id", RtOp::ImagePixels),
             ("image", "png_id", RtOp::ImagePng),
+            ("image", "frames_id", RtOp::ImageFrames),
             ("gpu", "screen_id", RtOp::DrawScreen),
             ("gpu", "frame_id", RtOp::DrawFrame),
             ("gpu", "clear_id", RtOp::DrawClear),

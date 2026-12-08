@@ -1,0 +1,43 @@
+// Rule: For `image.decode_frames`, `most` counts the pixels of all the frames together, and a picture past it is `BadImage`: a WebP file's from its header, a GIF's at the frame that goes past it.
+// Spec: 14.29
+// Checks: misuse
+// expect output: 3 frames
+// expect output: BadImage(reason: "the frames of 2 × 1 pixels would take more than 23 bytes")
+// expect output: BadImage(reason: "3 frames of 2 × 1 pixels would take more than 23 bytes")
+// expect output: BadImage(reason: "the picture would be 65535 × 65535 pixels, 17179344900 bytes, more than 64000000")
+
+use std.image
+
+fn read(bytes: Bytes, most: Int) {
+    const frames = image.decode_frames(bytes, most: most) catch e => {
+        print(e)
+        return
+    }
+    print(`{frames.len()} frames`)
+}
+
+fn main() {
+    // Three frames of 2×1 pixels, 8 bytes each, as a GIF and as a WebP file.
+    const gif = Bytes([
+        71, 73, 70, 56, 57, 97, 2, 0, 1, 0, 129, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0,
+        0, 33, 249, 4, 4, 10, 0, 0, 0, 44, 0, 0, 0, 0, 2, 0, 1, 0, 0, 2, 2, 4, 83, 0,
+        33, 249, 4, 9, 20, 0, 3, 0, 44, 1, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 84, 1, 0, 33,
+        249, 4, 5, 5, 0, 3, 0, 44, 0, 0, 0, 0, 2, 0, 1, 0, 0, 2, 2, 28, 87, 0, 59])
+    const webp = Bytes([
+        82, 73, 70, 70, 184, 0, 0, 0, 87, 69, 66, 80, 86, 80, 56, 88, 10, 0, 0, 0, 18, 0, 0, 0,
+        1, 0, 0, 0, 0, 0, 65, 78, 73, 77, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 65, 78, 77, 70,
+        42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 100, 0, 0, 2, 86, 80, 56, 76,
+        17, 0, 0, 0, 47, 1, 0, 0, 0, 15, 176, 255, 243, 31, 243, 31, 21, 50, 162, 255, 1, 0, 65, 78,
+        77, 70, 42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 200, 0, 0, 1, 86, 80,
+        56, 76, 17, 0, 0, 0, 47, 1, 0, 0, 16, 15, 16, 49, 255, 243, 31, 140, 10, 68, 244, 63, 0, 0,
+        65, 78, 77, 70, 40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 50, 0, 0, 0,
+        86, 80, 56, 76, 15, 0, 0, 0, 47, 0, 0, 0, 0, 7, 16, 253, 143, 254, 7, 34, 162, 255, 1, 0])
+    read(gif, 24)
+    read(gif, 23)
+    read(webp, 23)
+    // A GIF claiming 65,535 × 65,535 pixels in 51 bytes.
+    read(Bytes([
+        71, 73, 70, 56, 57, 97, 255, 255, 255, 255, 129, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0,
+        0, 33, 249, 4, 1, 0, 0, 3, 0, 44, 0, 0, 0, 0, 2, 0, 2, 0, 0, 2, 4, 4, 67, 113,
+        5, 0, 59]), 64_000_000)
+}
