@@ -81,15 +81,19 @@ const grammarPath = path.join(syntaxes, "kavach.tmLanguage.json");
 // Text in a tagged literal (`sql"…"`) is colored by a second grammar,
 // injected into Kavach code as VS Code injects it (editors/vscode/package.json).
 const embeddedPath = path.join(syntaxes, "kavach-embedded.tmLanguage.json");
+// Words that are keywords only in one place live in a grammar of their own,
+// which Kavach's includes by its scope name.
+const contextualPath = path.join(syntaxes, "kavach-contextual.tmLanguage.json");
 
 const theme = kavachTheme;
 
 async function highlighter() {
   const grammar = JSON.parse(fs.readFileSync(grammarPath, "utf8"));
   const embedded = JSON.parse(fs.readFileSync(embeddedPath, "utf8"));
+  const contextual = JSON.parse(fs.readFileSync(contextualPath, "utf8"));
   return getSingletonHighlighter({
     themes: [theme],
-    langs: [{ ...grammar, name: "kavach" }, { ...embedded, name: "kavach-embedded", injectTo: ["source.kavach"], embeddedLangs: ["sql"] }, "shellscript", "toml", "c", "sql", "python", "javascript", "cpp", "rust", "go"],
+    langs: [{ ...contextual, name: "kavach-contextual" }, { ...grammar, name: "kavach" }, { ...embedded, name: "kavach-embedded", injectTo: ["source.kavach"], embeddedLangs: ["sql"] }, "shellscript", "toml", "c", "sql", "python", "javascript", "cpp", "rust", "go"],
   });
 }
 

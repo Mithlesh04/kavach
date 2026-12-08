@@ -38,8 +38,9 @@ fs.writeFileSync(`${to}.br`, packed);
 
 // The editor colors code in the browser with the repository's own grammars,
 // the same files the VS Code extension and the build-time highlighter use:
-// Kavach, and the one injected into it for text in tagged literals.
-for (const g of ["kavach.tmLanguage.json", "kavach-embedded.tmLanguage.json"]) {
+// Kavach, the one it includes for words that are keywords only in one place,
+// and the one injected into it for text in tagged literals.
+for (const g of ["kavach.tmLanguage.json", "kavach-contextual.tmLanguage.json", "kavach-embedded.tmLanguage.json"]) {
   fs.copyFileSync(path.join(root, "editors", "vscode", "syntaxes", g), path.join(process.cwd(), "public", "playground", g));
 }
 const mb = (n) => (n / 1024 / 1024).toFixed(2);

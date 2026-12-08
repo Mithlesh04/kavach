@@ -71,11 +71,12 @@ function colorist(): Promise<HighlighterCore> {
       if (!res.ok) throw new Error(`status ${res.status}`);
       return res.json();
     };
-    // The embedded grammar colors SQL in `sql"…"`, injected into Kavach code as in VS Code.
-    const [grammar, embedded, sql] = await Promise.all([load("kavach.tmLanguage.json"), load("kavach-embedded.tmLanguage.json"), import("shiki/langs/sql.mjs")]);
+    // The embedded grammar colors SQL in `sql"…"`, injected into Kavach code as in VS Code;
+    // Kavach's grammar includes the contextual one, words that are keywords only in one place.
+    const [grammar, contextual, embedded, sql] = await Promise.all([load("kavach.tmLanguage.json"), load("kavach-contextual.tmLanguage.json"), load("kavach-embedded.tmLanguage.json"), import("shiki/langs/sql.mjs")]);
     return createHighlighterCore({
       themes: [kavachTheme],
-      langs: [{ ...grammar, name: "kavach" }, ...sql.default, { ...embedded, name: "kavach-embedded", injectTo: ["source.kavach"] }],
+      langs: [{ ...contextual, name: "kavach-contextual" }, { ...grammar, name: "kavach" }, ...sql.default, { ...embedded, name: "kavach-embedded", injectTo: ["source.kavach"] }],
       engine: createJavaScriptRegexEngine({ forgiving: true }),
     });
   })();
