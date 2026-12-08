@@ -25,4 +25,3 @@ rows = [
   ["padding-and-character", '"Z=+h"',  "an = inside and a bad character after it", "bad character at 2"],
   ["padding-and-bits",      '"Zh="',   "too few = and extra bits",               "bad padding"],
 ]
-known_bug = { "padding-and-character" = "not built (spec 14.20)" }

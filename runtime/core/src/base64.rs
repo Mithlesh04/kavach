@@ -50,27 +50,28 @@ pub fn decode(text: &str, url: bool) -> Result<Vec<u8>, Base64Fail> {
     let chars: Vec<char> = text.chars().collect();
     let pads = chars.iter().rev().take_while(|c| **c == '=').count();
     let body = &chars[..chars.len() - pads];
-    if let Some(i) = body.iter().position(|c| *c == '=') {
-        return Err(if pads > 0 || i + 1 < body.len() {
-            Base64Fail::BadPadding
-        } else {
-            Base64Fail::BadCharacter(i)
-        });
-    }
-    let mut values = Vec::with_capacity(body.len());
-    for (i, c) in body.iter().enumerate() {
-        let v = u8::try_from(*c)
+    let value = |c: char| {
+        u8::try_from(c)
             .ok()
             .and_then(|b| digits.iter().position(|d| *d == b))
-            .ok_or(Base64Fail::BadCharacter(i))?;
-        values.push(v as u32);
+    };
+    // The first fault in the order of `Base64Fail` wins: a bad character
+    // anywhere, then a bad length, then bad padding. An `=` is padding,
+    // never a bad character, even where it doesn't belong.
+    if let Some(i) = body.iter().position(|c| *c != '=' && value(*c).is_none()) {
+        return Err(Base64Fail::BadCharacter(i));
     }
     if body.len() % 4 == 1 {
         return Err(Base64Fail::BadLength);
     }
-    if pads > 0 && (pads > 2 || !(body.len() + pads).is_multiple_of(4)) {
+    let pads_wrong = pads > 2 || (pads > 0 && !(body.len() + pads).is_multiple_of(4));
+    if body.contains(&'=') || pads_wrong {
         return Err(Base64Fail::BadPadding);
     }
+    let values: Vec<u32> = body
+        .iter()
+        .map(|c| value(*c).unwrap_or(0) as u32)
+        .collect();
     let mut out = Vec::with_capacity(values.len() * 3 / 4);
     for group in values.chunks(4) {
         let n = group
@@ -145,5 +146,12 @@ mod tests {
         assert_eq!(decode("Zg===", false), Err(Base64Fail::BadPadding));
         assert_eq!(decode("Z=g=", false), Err(Base64Fail::BadPadding));
         assert_eq!(decode("Zh==", false), Err(Base64Fail::ExtraBits));
+    }
+
+    #[test]
+    fn a_bad_character_wins_over_padding_and_length() {
+        assert_eq!(decode("Z=g!", false), Err(Base64Fail::BadCharacter(3)));
+        assert_eq!(decode("a+bcd", true), Err(Base64Fail::BadCharacter(1)));
+        assert_eq!(decode("Zm=9v", false), Err(Base64Fail::BadLength));
     }
 }

@@ -1,0 +1,17 @@
+// Rule: A bad character anywhere wins over the other faults, a `=` where it doesn't belong among them: `Z=+h` in the URL alphabet fails with `BadCharacter(at: 2)`, not `BadPadding`. An `=` itself is padding, never a bad character.
+// Spec: 14.20
+// Checks: misuse
+// expect output: BadCharacter(at: 2)
+// expect output: BadPadding
+
+use std.base64
+
+fn main() {
+    for bad in ["Z=+h", "Z=gh"] {
+        const _b = base64.decode(bad, url: true) catch e => {
+            print(e)
+            continue
+        }
+        print(`accepted {bad}`)
+    }
+}
