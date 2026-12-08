@@ -1,0 +1,33 @@
+// Rule: A checker that reads the tag's `schema` file can refuse a column the file doesn't declare: a compile error at the literal, with the checker's message.
+// Spec: 10.15
+// expect compile error
+
+pub type Query {
+    text: String
+}
+
+pub literal sql: Query check check_sql schema "db/schema.sql"
+
+/// Each column the query selects must be in the schema, where a line's
+/// first word names one.
+fn check_sql(text: String, schema: String) -> [LiteralProblem] {
+    const columns = schema.lines().map(line => line.trim().split(" ")[0])
+    let problems: [LiteralProblem] = []
+    let at = 0
+    for word in text.split(" ") {
+        if word == "from" {
+            break
+        }
+        const name = word.replace(",", "")
+        if at > 0 and not columns.contains(name) {
+            problems.push(LiteralProblem(at: at, length: name.len(), message: `there is no column {name}`))
+        }
+        at += word.len() + 1
+    }
+    problems
+}
+
+fn main() {
+    print(sql"select id, item from orders".text)
+    print(sql"select colour from orders".text)        // error: from check_sql, at `colour`
+}

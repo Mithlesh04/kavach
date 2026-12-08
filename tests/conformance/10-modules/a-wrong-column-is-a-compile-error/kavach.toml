@@ -1,0 +1,4 @@
+[package]
+name = "a-wrong-column-is-a-compile-error"
+version = "0.1.0"
+edition = "2026"

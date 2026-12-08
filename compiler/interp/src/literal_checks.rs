@@ -3,8 +3,9 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! Tagged literals checked while the program is compiled (spec 10.15):
-//! each tag's checker runs on each literal's text, and what it finds
-//! becomes a compile error or warning at its place in the literal.
+//! each tag's checker runs on each literal's text (and its `schema`
+//! file's text), and what it finds becomes a compile error or warning at
+//! its place in the literal.
 
 use crate::interp::Interp;
 use crate::value::{Flow, Value};
@@ -22,6 +23,13 @@ impl Interp<'_> {
         for u in &c.literal_uses {
             let Some(f) = self.fns.get(&u.check).copied() else {
                 continue;
+            };
+            // A tag with `schema` gets its file's text too; a file that
+            // couldn't be read is already a compile error.
+            let schema = match (&u.schema, &u.schema_text) {
+                (None, _) => None,
+                (Some(_), Some(text)) => Some(self.str_value(text)),
+                (Some(_), None) => continue,
             };
             // Text over lines is a template (spec 1.7); text in quotes is
             // on one line, after its `"`.
@@ -50,8 +58,9 @@ impl Interp<'_> {
             };
             self.steps = 0;
             self.step_limit = Some(CHECK_STEPS);
-            let arg = self.str_value(&checked);
-            let result = self.call_fn(f, None, vec![(None, arg)], whole);
+            let mut args = vec![(None, self.str_value(&checked))];
+            args.extend(schema.map(|s| (None, s)));
+            let result = self.call_fn(f, None, args, whole);
             self.step_limit = None;
             let items = match result {
                 Ok(value) if u.gives => {

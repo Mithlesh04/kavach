@@ -16,13 +16,16 @@ pub fn item(item: &Item) -> String {
             format!("({p}{})", function(kw, f))
         }
         ItemKind::Literal(l) => format!(
-            "({p}literal {} {} check {}{}{})",
+            "({p}literal {} {} check {}{}{}{})",
             l.name.name,
             ty(&l.ty),
             l.check.name,
             l.param
                 .as_ref()
                 .map_or(String::new(), |x| format!(" param {}", x.name)),
+            l.schema
+                .as_ref()
+                .map_or(String::new(), |(x, _)| format!(" schema {x:?}")),
             l.language
                 .as_ref()
                 .map_or(String::new(), |x| format!(" language {x:?}"))

@@ -251,7 +251,7 @@ impl Parser<'_> {
 
     /// The text of a string with no `{…}` in it, consumed; `None`, with
     /// nothing consumed, at anything else.
-    fn plain_text(&mut self) -> Option<String> {
+    pub(crate) fn plain_text(&mut self) -> Option<String> {
         if !self.at(&TokenKind::StrStart) {
             return None;
         }

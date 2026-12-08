@@ -36,7 +36,8 @@ impl Parser<'_> {
         }
     }
 
-    /// `literal sql: Query check check_sql param pg_param language "sql"`.
+    /// `literal sql: Query check check_sql param pg_param schema
+    /// "db/schema.sql" language "sql"`.
     pub(crate) fn literal_decl(&mut self) -> LiteralDecl {
         self.bump(); // `literal`
         let name = self.ident("the tag's name");
@@ -55,26 +56,35 @@ impl Parser<'_> {
             self.bump();
             self.ident("the function that writes a parameter: `param pg_param`")
         });
-        let mut language = None;
-        if self.at_word("language") {
+        let schema = self.at_word("schema").then(|| {
             self.bump();
-            if let Some(ExprKind::Str(parts)) = self.at(&TokenKind::StrStart).then(|| self.string())
-                && let [StrPart::Text(t)] = parts.as_slice()
-            {
-                language = Some(t.clone());
-            } else {
-                self.error_here(
-                    Code::Syntax,
-                    "the language's name, as text: `language \"sql\"`",
-                );
-            }
-        }
+            self.text_or("the file the checker reads, as text: `schema \"db/schema.sql\"`")
+        });
+        let language = self.at_word("language").then(|| {
+            self.bump();
+            self.text_or("the language's name, as text: `language \"sql\"`")
+                .map(|(t, _)| t)
+        });
         LiteralDecl {
             name,
             ty,
             check,
             param,
-            language,
+            schema: schema.flatten(),
+            language: language.flatten(),
+        }
+    }
+
+    /// Text in quotes with nothing in braces, and where it is written; or
+    /// an error saying `what` is expected.
+    fn text_or(&mut self, what: &str) -> Option<(String, Span)> {
+        let start = self.span();
+        match self.plain_text() {
+            Some(text) => Some((text, self.span_from(start))),
+            None => {
+                self.error_here(Code::Syntax, what);
+                None
+            }
         }
     }
 }

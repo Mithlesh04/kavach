@@ -1,0 +1,27 @@
+// Rule: A tag with `schema "path"` gives its checker that file's text too, read from the root of the literal's package when the program is compiled.
+// Spec: 10.15
+// expect output: select id, item from orders
+// expect output: 3 columns
+
+pub type Query {
+    pub text: String
+    pub columns: Int
+}
+
+pub literal sql: Query check read_sql schema "db/schema.sql"
+
+/// The query, and how many columns the schema's table has: each line of
+/// the schema that starts with four spaces names one.
+fn read_sql(text: String, schema: String) -> Query ! [LiteralProblem] {
+    const columns = schema.lines().filter(line => line.starts_with("    ")).len()
+    if columns == 0 {
+        fail [LiteralProblem(at: 0, message: "the schema has no columns")]
+    }
+    Query(text: text, columns: columns)
+}
+
+fn main() {
+    const q = sql"select id, item from orders"
+    print(q.text)
+    print(`{q.columns} columns`)
+}

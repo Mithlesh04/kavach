@@ -1,0 +1,17 @@
+// Rule: The checker of a tag with `schema` takes two texts, the literal's and the file's.
+// Spec: 10.15
+// expect compile error
+
+pub type Query {
+    text: String
+}
+
+pub literal sql: Query check check_sql schema "db/schema.sql"        // error: it must be `fn check_sql(text: String, schema: String)
+
+fn check_sql(text: String) -> [LiteralProblem] {
+    []
+}
+
+fn main() {
+    print("no literal, so no file is read")
+}

@@ -1,0 +1,17 @@
+// Rule: A tag's `schema` file that isn't in the literal's package is a compile error at the literal, naming its path.
+// Spec: 10.15
+// expect compile error
+
+pub type Query {
+    text: String
+}
+
+pub literal sql: Query check check_sql schema "db/no-such-schema.sql"
+
+fn check_sql(text: String, schema: String) -> [LiteralProblem] {
+    []
+}
+
+fn main() {
+    print(sql"select 1".text)        // error: there is no `db/no-such-schema.sql`
+}

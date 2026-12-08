@@ -52,6 +52,9 @@ pub struct LiteralDecl {
     /// `param p`: the function writing the n-th `{…}` of a tagged
     /// template in its text, as `$1`.
     pub param: Option<Ident>,
+    /// `schema "db/schema.sql"`: the file whose text the checker gets
+    /// too, as written, and where (spec 10.15).
+    pub schema: Option<(String, Span)>,
     /// What editors colour the inside as.
     pub language: Option<String>,
 }

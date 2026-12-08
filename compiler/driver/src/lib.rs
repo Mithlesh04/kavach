@@ -302,7 +302,9 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         let i = files.partition_point(|f| f.start <= at).saturating_sub(1);
         files[i].path.as_str()
     };
-    let embeds = embeds::read(&checked.embeds, file_of);
+    let mut embeds = embeds::read(&checked.embeds, file_of);
+    // Each tag's `schema` file, for its checker (spec 10.15).
+    embeds::read_schemas(&mut checked.literal_uses, file_of, &mut embeds);
     messages
         .extend((embeds.errors.iter()).map(|(span, why)| error(Code::EmbeddedFile, why, *span)));
     messages.extend(embeds.warnings.iter().map(|(span, why)| Message {

@@ -20,6 +20,8 @@ pub(crate) struct LiteralTag {
     pub(crate) check: Option<DefId>,
     /// The function writing a parameter's placeholder (`param`).
     pub(crate) param: Option<DefId>,
+    /// The file the checker reads too (`schema`), and where it is named.
+    pub(crate) schema: Option<(String, Span)>,
 }
 
 /// One tagged literal, for its tag's checker to run on when the program
@@ -42,6 +44,11 @@ pub struct LiteralUse {
     pub holes: Vec<crate::tagged_templates::Hole>,
     /// The checker gives the literal's value (decision 0163).
     pub gives: bool,
+    /// The tag's `schema` file, as written, and where the tag names it.
+    pub schema: Option<(String, Span)>,
+    /// That file's text, read by the driver from the root of the package
+    /// the literal is in; `None` while unread, or when it can't be read.
+    pub schema_text: Option<std::sync::Arc<str>>,
 }
 
 impl Checker<'_> {
@@ -55,12 +62,21 @@ impl Checker<'_> {
             .param
             .as_ref()
             .and_then(|p| self.res.uses.get(&p.span.start).copied());
-        self.literal_tags
-            .insert(def, LiteralTag { ty, check, param });
+        let schema = l.schema.clone();
+        self.literal_tags.insert(
+            def,
+            LiteralTag {
+                ty,
+                check,
+                param,
+                schema,
+            },
+        );
     }
 
     /// The type is a record whose first field is its text; the checker
-    /// takes the text and gives `[LiteralProblem]`, using nothing.
+    /// takes the text (and with `schema`, the file's text) and gives
+    /// `[LiteralProblem]`, using nothing.
     pub(crate) fn check_literal(&mut self, l: &LiteralDecl) {
         let Some(tag) = self
             .decl
@@ -91,9 +107,10 @@ impl Checker<'_> {
                 .then(|| self.fns.get(&c).cloned())
                 .flatten()
         });
+        let texts = 1 + usize::from(tag.schema.is_some());
         let fits = fits.is_some_and(|sig| {
-            sig.params.len() == 1
-                && sig.params[0].ty == Ty::Prim(Prim::String)
+            sig.params.len() == texts
+                && sig.params.iter().all(|p| p.ty == Ty::Prim(Prim::String))
                 && match &sig.errors {
                     None => sig.ret == problems,
                     Some(errors) => *errors == problems && sig.ret == tag.ty,
@@ -102,7 +119,11 @@ impl Checker<'_> {
                 && sig.generics.is_empty()
         });
         if !fits {
-            self.error(l.check.span, Code::Capability, format!("`{}` checks the text of `{}` literals: it must be `fn {}(text: String) -> [LiteralProblem]`, or `-> {} ! [LiteralProblem]` to give the value, with no `uses`, as it runs while the program is compiled (spec 10.15)", l.check.name, l.name.name, l.check.name, self.show(&tag.ty)));
+            let takes = match tag.schema {
+                Some(_) => "text: String, schema: String",
+                None => "text: String",
+            };
+            self.error(l.check.span, Code::Capability, format!("`{}` checks the text of `{}` literals: it must be `fn {}({takes}) -> [LiteralProblem]`, or `-> {} ! [LiteralProblem]` to give the value, with no `uses`, as it runs while the program is compiled (spec 10.15)", l.check.name, l.name.name, l.check.name, self.show(&tag.ty)));
         }
         if let Some(p) = l.param.as_ref().filter(|_| !gives) {
             self.check_param(l, p, &tag);
@@ -156,6 +177,8 @@ impl Checker<'_> {
                 pieces,
                 holes,
                 gives: self.gives_value(Some(check)),
+                schema: found.schema.clone(),
+                schema_text: None,
             });
         }
         found.ty

@@ -207,6 +207,10 @@ pub literal lite: Query check check_lite param lite_param
 //                                       ^^^^^ keyword.other.kavach
 //                                             ^^^^^^^^^^ entity.name.function.kavach
 
+pub literal pg: Query check check_pg schema "db/schema.sql"
+//                                   ^^^^^^ keyword.other.kavach
+//                                          ^^^^^^^^^^^^^^^ string.quoted.double.kavach
+
 audited fn unchecked(text: String) -> Query {
 // <------- storage.modifier.kavach
 //      ^^ storage.type.function.kavach

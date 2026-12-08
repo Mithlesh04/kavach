@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-use super::{Embedded, LARGE, parts, read, root_of};
+use super::{Embedded, Found, LARGE, parts, read, read_schemas, root_of};
 use kavach_ast::Span;
-use kavach_checker::{EmbedKind, EmbedUse};
+use kavach_checker::{EmbedKind, EmbedUse, LiteralUse};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -144,4 +144,50 @@ fn a_link_out_of_the_package_is_refused() {
     assert!(got.is_err_and(|e| e.contains("leads outside")));
     let _ = fs::remove_dir_all(&root);
     let _ = fs::remove_file(&outside);
+}
+
+/// A `sql"…"` literal at `at`, whose tag reads `path` (spec 10.15).
+fn literal(at: u32, path: &str) -> LiteralUse {
+    LiteralUse {
+        tag: "sql".into(),
+        check: 0,
+        text: "select 1".into(),
+        span: Span::new(at as usize, at as usize + 10),
+        param: None,
+        pieces: vec!["select 1".into()],
+        holes: Vec::new(),
+        gives: false,
+        schema: Some((path.into(), Span::new(1, 2))),
+        schema_text: None,
+    }
+}
+
+#[test]
+fn a_schema_file_is_read_once_and_watched() {
+    let root = package("schema", &[("db/schema.sql", b"create table t (id int);")]);
+    let main = root.join("src/main.kav").to_string_lossy().to_string();
+    let mut uses = [literal(10, "db/schema.sql"), literal(30, "db/schema.sql")];
+    let mut found = Found::default();
+    read_schemas(&mut uses, |_| main.as_str(), &mut found);
+    assert!(found.errors.is_empty(), "{:?}", found.errors);
+    for u in &uses {
+        assert_eq!(u.schema_text.as_deref(), Some("create table t (id int);"));
+    }
+    assert_eq!(found.files.len(), 1, "read once, and watched");
+    // A missing file: one error, at the first literal that needs it.
+    let mut uses = [literal(10, "db/none.sql"), literal(30, "db/none.sql")];
+    let mut found = Found::default();
+    read_schemas(&mut uses, |_| main.as_str(), &mut found);
+    assert_eq!(found.errors.len(), 1, "{:?}", found.errors);
+    assert_eq!(found.errors[0].0.start, 10);
+    assert!(found.errors[0].1.contains("there is no `db/none.sql`"));
+    assert!(uses.iter().all(|u| u.schema_text.is_none()));
+    // A path that leaves the package: shown where the tag names it, once.
+    let mut uses = [literal(10, "../x.sql"), literal(30, "../x.sql")];
+    let mut found = Found::default();
+    read_schemas(&mut uses, |_| main.as_str(), &mut found);
+    assert_eq!(found.errors.len(), 1, "{:?}", found.errors);
+    assert_eq!(found.errors[0].0, Span::new(1, 2));
+    assert!(found.errors[0].1.contains("leaves the package"));
+    let _ = fs::remove_dir_all(&root);
 }

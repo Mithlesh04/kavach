@@ -9,7 +9,7 @@
 //! here, by the call's span.
 
 use kavach_ast::Span;
-use kavach_checker::{EmbedKind, EmbedUse};
+use kavach_checker::{EmbedKind, EmbedUse, LiteralUse};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -64,6 +64,56 @@ pub(crate) fn read<'p>(uses: &[EmbedUse], file_of: impl Fn(u32) -> &'p str) -> F
         }
     }
     found
+}
+
+/// Each tag's `schema` file (spec 10.15), read as `embed_text` reads one,
+/// from the root of the package each literal is in: once per file, and
+/// noted with the embedded files, as a change to it changes the build. A
+/// literal whose file can't be read isn't checked; the first such literal
+/// of each file gets the error, and a path that may not be read is shown
+/// where the tag names it.
+pub(crate) fn read_schemas<'p>(
+    uses: &mut [LiteralUse],
+    file_of: impl Fn(u32) -> &'p str,
+    found: &mut Found,
+) {
+    let mut seen: HashMap<PathBuf, Option<Arc<str>>> = HashMap::new();
+    let mut refused = Vec::new();
+    for u in uses.iter_mut() {
+        let Some((path, named)) = &u.schema else {
+            continue;
+        };
+        if let Err(why) = parts(path) {
+            if !refused.contains(named) {
+                refused.push(*named);
+                found.errors.push((*named, why));
+            }
+            continue;
+        }
+        let root = root_of(Path::new(file_of(u.span.start)));
+        let key = root.join(path);
+        if let Some(text) = seen.get(&key) {
+            u.schema_text = text.clone();
+            continue;
+        }
+        let call = EmbedUse {
+            kind: EmbedKind::Text,
+            path: path.clone(),
+            call: (u.span.start, u.span.end),
+            at: u.span,
+        };
+        let text = match read_one(&call, &root, &mut found.files) {
+            Ok((Embedded::Text(text), _)) => Some(text),
+            Ok(_) => None,
+            Err(why) => {
+                let why = format!("`{}` checks its literals against a file: {why}", u.tag);
+                found.errors.push((u.span, why));
+                None
+            }
+        };
+        u.schema_text = text.clone();
+        seen.insert(key, text);
+    }
 }
 
 /// The warning for `size` bytes read from `path`.
