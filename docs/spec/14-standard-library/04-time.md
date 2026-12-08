@@ -375,5 +375,5 @@ Chosen 2026-12-08, for a maintainer's review: a `Date` plus a period with a dura
 ## Open questions
 
 - `time.local_zone()` needs no capability, as `time.zone` doesn't, though the zone says roughly where a person is: a maintainer accepted this with [decision 0196](../../decisions/0196-reading-the-machines-zone.md) (2026-12-08), which amends [decision 0064](../../decisions/0064-time-zones-through-jiff.md)'s "Kavach never reads the machine's own zone".
-- For a maintainer's review (`time.local_zone()`, 2026-12-08): it is `UTC` on a fake or frozen clock rather than under a `System` fake; a `TZ` set to a name the database lacks is passed over, not an error; and on Windows a `TZ` that `jiff` can't read gives `UTC` rather than the system's zone.
+- A maintainer accepted these as built (`time.local_zone()`, 2026-12-08): it is `UTC` on a fake or frozen clock rather than under a `System` fake; a `TZ` set to a name the database lacks is passed over, not an error; and on Windows a `TZ` that `jiff` can't read gives `UTC` rather than the system's zone.
 - `time.local_zone()` in a recorded run (10.18) is read again when the run is replayed, not taken from the recording, so a replay on a machine in another zone can differ.
