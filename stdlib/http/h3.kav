@@ -182,7 +182,8 @@ pub fn frame_head(data: Bytes, at: Int) -> FrameHead?
 
 /// The type and length of a frame of `size` bytes, before its payload.
 pub fn frame_prefix(kind: Int, size: Int) -> Bytes
-    require kind >= 0 and size >= 0
+    require kind >= 0 and kind < 4_611_686_018_427_387_904
+    require size >= 0 and size < 4_611_686_018_427_387_904
     example frame_prefix(0, 100) == Bytes([0, 64, 100])
 {
     number(kind) + number(size)
@@ -191,7 +192,7 @@ pub fn frame_prefix(kind: Int, size: Int) -> Bytes
 /// A GOAWAY frame (type 7, RFC 9114 5.2): requests on streams from
 /// `stream` on are not answered.
 pub fn goaway(stream: Int) -> Bytes
-    require stream >= 0
+    require stream >= 0 and stream < 4_611_686_018_427_387_904
     example goaway(8) == Bytes([7, 1, 8])
 {
     frame_prefix(7, number(stream).len()) + number(stream)
