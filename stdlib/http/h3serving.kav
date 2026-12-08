@@ -197,7 +197,9 @@ fn read_request(conn: Connection, stream: Int, limits: ServeLimits) -> Got uses 
 /// one whose `content-length` is past `buffered_body` is left for the
 /// handler, and one past `max_body_bytes` gets 413 before its body is
 /// read (spec 14.11); `none` reads it whole.
-fn streamed(got: Bytes, f: FrameHead, limits: ServeLimits) -> Got? {
+fn streamed(got: Bytes, f: FrameHead, limits: ServeLimits) -> Got?
+    require f.start >= 0 and f.size >= 0 and f.size <= got.len() - f.start
+{
     if f.kind != 1 {
         return none
     }
