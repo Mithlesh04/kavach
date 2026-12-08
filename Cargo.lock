@@ -1686,6 +1686,7 @@ dependencies = [
  "kavach-runtime-tracy",
  "kavach-runtime-unpack",
  "kavach-svd",
+ "toml",
 ]
 
 [[package]]
