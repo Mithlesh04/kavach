@@ -26,9 +26,9 @@ pub fn folder_for(
     os: &str,
     env: &dyn Fn(&str) -> Option<String>,
 ) -> Result<PathBuf, String> {
-    if name.is_empty() || name == "." || name == ".." || name.contains(['/', '\\']) {
+    if !plain_name(name) {
         return Err(format!(
-            "`{name}` is not a program's name: write it without `/` or `\\`"
+            "`{name}` is not a program's name: write one folder name, without `/`, `\\` or `:`"
         ));
     }
     let var = |v: &str| env(v).filter(|s| !s.is_empty()).map(PathBuf::from);
@@ -55,6 +55,17 @@ pub fn folder_for(
         }
     };
     Ok(base.join(name))
+}
+
+/// Whether `name` is one plain folder name, the same on every system: not
+/// empty, `.` or `..`, and without `/`, `\` or `:`, so joining it to a
+/// system folder can't leave that folder (on Windows, `D:x` would replace
+/// it).
+fn plain_name(name: &str) -> bool {
+    let mut parts = std::path::Path::new(name).components();
+    matches!(parts.next(), Some(std::path::Component::Normal(_)))
+        && parts.next().is_none()
+        && !name.contains(['/', '\\', ':'])
 }
 
 /// The folder of `kind` for program `name` on this machine, made if
@@ -206,7 +217,32 @@ mod tests {
             at(Kind::Data, "linux", &env(&[])).is_err(),
             "no home folder"
         );
-        assert!(folder_for(Kind::Data, "a/b", "linux", &linux).is_err());
-        assert!(folder_for(Kind::Data, "..", "linux", &linux).is_err());
+    }
+
+    #[test]
+    fn a_name_is_one_plain_folder() {
+        let cases = [
+            ("Sky", true),
+            ("my-game", true),
+            ("Sky Game 2", true),
+            (".hidden", true),
+            ("", false),
+            (".", false),
+            ("..", false),
+            ("a/b", false),
+            ("a\\b", false),
+            ("/abs", false),
+            ("D:x", false),
+            ("C:..", false),
+            ("C:", false),
+            ("a:b", false),
+            ("\\\\server\\share", false),
+        ];
+        let linux = env(&[("HOME", "/h")]);
+        for (name, ok) in cases {
+            assert_eq!(plain_name(name), ok, "{name:?}");
+            let got = folder_for(Kind::Data, name, "linux", &linux);
+            assert_eq!(got.is_ok(), ok, "{name:?}");
+        }
     }
 }
