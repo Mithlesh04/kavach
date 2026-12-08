@@ -62,11 +62,14 @@ fn main() {
 }
 "##;
 
-    /// Each literal problem of `PROGRAM`, by its line, with its fix as
-    /// (title, the text it replaces, the text it writes).
-    fn fixes() -> Vec<(usize, Option<(String, String, String)>)> {
+    /// A literal problem's line, and its fix as (title, the text it
+    /// replaces, the text it writes).
+    type Found = (usize, Option<(String, String, String)>);
+
+    /// Each literal problem of `PROGRAM`, in line order.
+    fn fixes() -> Vec<Found> {
         let (c, _) = crate::diagnostics::check_alone("fix.kav", PROGRAM);
-        let mut found: Vec<_> = (c.messages.iter())
+        let mut found: Vec<Found> = (c.messages.iter())
             .filter(|m| m.code == "literal")
             .map(|m| {
                 let at = m.span.start as usize;
