@@ -6,25 +6,81 @@
 //! 14.27): long music without holding it whole in memory. A decoder
 //! thread reads the file and fills a ring of about a second; the mixer's
 //! voice takes frames from the ring, never waiting: if the ring is ever
-//! empty it plays silence that moment.
+//! empty it plays silence that moment. A seek is made by the decoder
+//! thread, which marks where in the ring the new place starts; the mixer
+//! drops what came before it.
 
+use crate::coded::Coded;
 use crate::input::Ring;
 use crate::mixer::Controls;
 use std::fs::File;
 use std::io::{BufReader, Read, Seek, SeekFrom};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::time::Duration;
 
+/// No mark in the ring (`Stream::mark`).
+const NO_MARK: usize = usize::MAX;
+
 /// What the decoder gives the mixer: frames as left and right, and
-/// whether it reached the end.
+/// whether it reached the end and the ring was played out.
 pub(crate) struct Stream {
     pub(crate) ring: Ring,
     pub(crate) rate: u32,
     pub(crate) ended: AtomicBool,
+    /// Where in the ring (a count of samples written) the file is at
+    /// frame `mark_frame`: after a seek, or a loop back to the start.
+    mark: AtomicUsize,
+    mark_frame: AtomicU64,
+    /// Samples written before this count came before a seek: the mixer
+    /// drops them.
+    skip_to: AtomicUsize,
 }
 
-/// A file being read: WAV samples left in its data, or Ogg Vorbis.
+impl Stream {
+    fn new(samples: usize, rate: u32) -> Stream {
+        Stream {
+            ring: Ring::new(samples),
+            rate,
+            ended: AtomicBool::new(false),
+            mark: AtomicUsize::new(NO_MARK),
+            mark_frame: AtomicU64::new(0),
+            skip_to: AtomicUsize::new(0),
+        }
+    }
+
+    /// The decoder's side: what it writes next is the file's frame
+    /// `frame`; after a seek (`skip`), what it wrote before is dropped.
+    fn mark(&self, frame: u64, skip: bool) {
+        let at = self.ring.written_at();
+        self.mark_frame.store(frame, Ordering::Relaxed);
+        self.mark.store(at, Ordering::Release);
+        if skip {
+            self.skip_to.store(at, Ordering::Release);
+        }
+    }
+
+    /// The mixer's side: the next frame, past what a seek dropped, with
+    /// `next` kept as the file's frame after it; `None` when the ring is
+    /// empty. Never waits.
+    pub(crate) fn pop_frame(&self, next: &mut u64) -> Option<(f32, f32)> {
+        self.ring.skip_to(self.skip_to.load(Ordering::Acquire));
+        let read = self.ring.read_at();
+        if self.mark.load(Ordering::Acquire) == read {
+            *next = self.mark_frame.load(Ordering::Relaxed);
+            let (done, now) = (Ordering::AcqRel, Ordering::Relaxed);
+            let _ = self.mark.compare_exchange(read, NO_MARK, done, now);
+        }
+        let (Some(l), Some(r)) = (self.ring.pop(), self.ring.pop()) else {
+            return None;
+        };
+        *next += 1;
+        Some((l, r))
+    }
+}
+
+/// A file being read: WAV samples left in its data (which starts at byte
+/// `start` and has `size` bytes), or Ogg Vorbis, MP3, AAC or FLAC.
 enum Reader {
     Wav {
         file: BufReader<File>,
@@ -32,8 +88,10 @@ enum Reader {
         bits: u16,
         channels: u16,
         left: u64,
+        start: u64,
+        size: u64,
     },
-    Vorbis(Box<lewton::inside_ogg::OggStreamReader<BufReader<File>>>),
+    Coded(Box<Coded<'static>>),
 }
 
 /// Opens `path` for reading a piece at a time: the reader, its rate.
@@ -43,16 +101,18 @@ fn open(path: &str) -> Result<(Reader, u32), String> {
     let mut head = [0u8; 12];
     file.read_exact(&mut head).map_err(cant)?;
     file.seek(SeekFrom::Start(0)).map_err(cant)?;
-    if &head[..4] == b"OggS" {
-        let reader = lewton::inside_ogg::OggStreamReader::new(file)
-            .map_err(|e| format!("{path} can't be read as Ogg Vorbis: {e}"))?;
-        let rate = reader.ident_hdr.audio_sample_rate;
-        return Ok((Reader::Vorbis(Box::new(reader)), rate));
+    if &head[..4] == b"RIFF" && &head[8..12] == b"WAVE" {
+        return wav_header(file, path);
     }
-    if &head[..4] != b"RIFF" || &head[8..12] != b"WAVE" {
-        return Err(format!("{path} is not a WAV or Ogg Vorbis file"));
-    }
-    wav_header(file, path)
+    let Some(kind) = crate::coded::sniff(&head) else {
+        return Err(format!(
+            "{path} is not a WAV, Ogg Vorbis, MP3, AAC or FLAC file"
+        ));
+    };
+    let coded = crate::coded::open(Box::new(file.into_inner()))
+        .map_err(|e| format!("{path} can't be read as {kind}: {e}"))?;
+    let rate = coded.rate;
+    Ok((Reader::Coded(Box::new(coded)), rate))
 }
 
 /// Reads a WAV file's chunks up to its data: the reader there, its rate.
@@ -92,12 +152,15 @@ fn wav_header(mut file: BufReader<File>, path: &str) -> Result<(Reader, u32), St
                     "{bits}-bit samples of format {format} aren't supported"
                 )));
             }
+            let start = file.stream_position().map_err(|e| bad(&e.to_string()))?;
             let reader = Reader::Wav {
                 file,
                 format,
                 bits,
                 channels,
                 left: size,
+                start,
+                size,
             };
             return Ok((reader, rate));
         } else {
@@ -119,6 +182,7 @@ impl Reader {
                 bits,
                 channels,
                 left,
+                ..
             } => {
                 let frame = u64::from(*channels) * u64::from(*bits / 8);
                 let want = (*left).min(4_096 * frame.max(1));
@@ -131,15 +195,34 @@ impl Reader {
                 let samples = crate::decode::samples(&bytes, *format, *bits)?;
                 Some(stereo(&samples, *channels))
             }
-            Reader::Vorbis(reader) => loop {
-                let packet = reader.read_dec_packet_itl().ok()??;
-                if packet.is_empty() {
-                    continue;
+            Reader::Coded(coded) => {
+                let piece = coded.piece().ok()??;
+                Some(stereo(&piece, coded.channels))
+            }
+        }
+    }
+
+    /// Goes to frame `frame` of the file, so `next` gives it first;
+    /// `false` when it can't, as past the end.
+    fn seek(&mut self, frame: u64) -> bool {
+        match self {
+            Reader::Wav {
+                file,
+                bits,
+                channels,
+                left,
+                start,
+                size,
+                ..
+            } => {
+                let at = frame.saturating_mul(u64::from(*channels) * u64::from(*bits / 8));
+                if at >= *size || file.seek(SeekFrom::Start(*start + at)).is_err() {
+                    return false;
                 }
-                let channels = u16::from(reader.ident_hdr.audio_channels);
-                let samples: Vec<f32> = packet.iter().map(|s| f32::from(*s) / 32_768.0).collect();
-                return Some(stereo(&samples, channels));
-            },
+                *left = *size - at;
+                true
+            }
+            Reader::Coded(coded) => coded.seek(frame),
         }
     }
 }
@@ -160,11 +243,7 @@ pub(crate) fn start(
     controls: Arc<Controls>,
 ) -> Result<Arc<Stream>, String> {
     let (reader, rate) = open(path)?;
-    let stream = Arc::new(Stream {
-        ring: Ring::new(rate as usize * 2),
-        rate,
-        ended: AtomicBool::new(false),
-    });
+    let stream = Arc::new(Stream::new(rate as usize * 2, rate));
     let (path, filled) = (path.to_string(), stream.clone());
     std::thread::Builder::new()
         .name("kavach-stream".into())
@@ -173,21 +252,48 @@ pub(crate) fn start(
     Ok(stream)
 }
 
-/// The decoder thread: pieces into the ring as it has room.
+/// The decoder thread: pieces into the ring as it has room, and seeks
+/// as the program asks. Past the end, a seek starts a looped file again
+/// and ends another.
 fn fill(mut reader: Reader, path: &str, looped: bool, stream: &Stream, controls: &Controls) {
     let gone = || controls.done.load(Ordering::Acquire) || controls.stop.load(Ordering::Relaxed);
     let mut pending: Vec<f32> = Vec::new();
     while !gone() {
+        if let Some(ms) = controls.take_seek() {
+            pending.clear();
+            let frame = ms.saturating_mul(u64::from(stream.rate)) / 1000;
+            if reader.seek(frame) {
+                stream.mark(frame, true);
+                continue;
+            }
+            stream.mark(0, true);
+            match open(path) {
+                Ok((again, _)) if looped => reader = again,
+                _ => break,
+            }
+            continue;
+        }
         if pending.is_empty() {
             match reader.next() {
                 Some(piece) => pending = piece,
+                // The mixer hasn't reached the last time through's start.
+                None if looped && stream.mark.load(Ordering::Acquire) != NO_MARK => {
+                    std::thread::sleep(Duration::from_millis(5));
+                    continue;
+                }
                 None if looped => match open(path) {
                     Ok((again, _)) => {
                         reader = again;
+                        stream.mark(0, false);
                         continue;
                     }
                     Err(_) => break,
                 },
+                // At the end, a seek may still come while the ring plays.
+                None if stream.ring.room() < stream.ring.capacity() => {
+                    std::thread::sleep(Duration::from_millis(5));
+                    continue;
+                }
                 None => break,
             }
         }
@@ -210,11 +316,7 @@ pub const AHEAD: usize = VOICE_RATE as usize / 20;
 /// A source the program fills itself, a little ahead (`audio.voice`):
 /// half a second of room, never ended until the voice is stopped.
 pub(crate) fn fed() -> Arc<Stream> {
-    Arc::new(Stream {
-        ring: Ring::new(VOICE_RATE as usize),
-        rate: VOICE_RATE,
-        ended: AtomicBool::new(false),
-    })
+    Arc::new(Stream::new(VOICE_RATE as usize, VOICE_RATE))
 }
 
 /// How many frames `source` takes now to be `AHEAD` frames ahead.

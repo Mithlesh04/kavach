@@ -322,6 +322,7 @@ mod tests {
             ("audio", "voice_id", RtOp::AudioVoice),
             ("audio", "voice_room_id", RtOp::AudioVoiceRoom),
             ("audio", "voice_feed_id", RtOp::AudioVoiceFeed),
+            ("audio", "position_id", RtOp::AudioPosition),
             ("image", "decode_id", RtOp::ImageDecode),
             ("image", "size_id", RtOp::ImageSize),
             ("image", "pixels_id", RtOp::ImagePixels),

@@ -105,13 +105,14 @@ crate::rt_data::entry!(kv_rt_audio, |op, a, b, c, code, _line| {
         }
         RtOp::AudioSet => {
             let value = floats(b).first().copied().unwrap_or(0.0);
-            if c == 0 {
-                audio::set_volume(a, value);
-            } else {
-                audio::set_pan(a, value);
+            match c {
+                0 => audio::set_volume(a, value),
+                1 => audio::set_pan(a, value),
+                _ => audio::seek(a, value),
             }
             0
         }
+        RtOp::AudioPosition => audio::position_ms(a),
         RtOp::AudioListen => audio::listen().unwrap_or_else(|why| fail("Unavailable", &why)),
         RtOp::AudioTake => audio::take(a),
         RtOp::AudioStopListening => {

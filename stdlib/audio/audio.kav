@@ -13,7 +13,8 @@ use std.audio
 /// bytes aren't a sound.
 pub type AudioError = Unavailable(reason: String) | BadSound(reason: String)
 
-/// Samples to play: from a WAV or Ogg Vorbis file, or made from numbers.
+/// Samples to play: from a sound file (WAV, Ogg Vorbis, MP3, AAC or
+/// FLAC), or made from numbers.
 /// A sound let go while it plays plays to its end.
 pub type Sound: Drop {
     id: Int
@@ -62,6 +63,22 @@ pub type Voice {
         audio.playing_id(self.id)
     }
 
+    /// Where it is, in milliseconds from its sound's start: from the
+    /// start of the time through for a looped sound, how long it has
+    /// played for a voice from `audio.voice`, 0 once it has ended.
+    pub fn position_ms(self) -> Int uses Audio {
+        audio.position_id(self.id)
+    }
+
+    /// Moves it to `ms` milliseconds from its sound's start. Past the
+    /// end, a looped voice starts again and another ends. Nothing for a
+    /// voice from `audio.voice`.
+    pub fn seek(self, ms: Int) uses Audio
+        require ms >= 0
+    {
+        audio.set_id(self.id, [Float(ms)], 2)
+    }
+
     /// For a voice from `audio.voice`: makes as many frames as it has
     /// room for, about 50 ms ahead, each with `next`, from `state`; gives
     /// the state after them. Called once a frame of the program's loop.
@@ -90,7 +107,7 @@ pub fn voice(volume: Float = 1.0, pan: Float = 0.0) -> Voice ! AudioError uses A
     Voice(id: v)
 }
 
-/// The sound in the bytes of a WAV or Ogg Vorbis file.
+/// The sound in the bytes of a WAV, Ogg Vorbis, MP3, AAC or FLAC file.
 pub fn decode(bytes: Bytes) -> Sound ! AudioError {
     const id = try audio.decode_id(bytes)
     const i = audio.info_id(id)
@@ -116,9 +133,9 @@ pub fn play(sound: Sound, volume: Float = 1.0, pan: Float = 0.0, looped: Bool = 
     Voice(id: v)
 }
 
-/// Plays the WAV or Ogg Vorbis file at `path` a piece at a time, as
-/// `play` plays a sound: for long music, which `decode` would hold whole
-/// in memory.
+/// Plays the sound file at `path`, of a kind `decode` reads, a piece at
+/// a time, as `play` plays a sound: for long music, which `decode` would
+/// hold whole in memory.
 pub fn stream(path: String, volume: Float = 1.0, pan: Float = 0.0, looped: Bool = false) -> Voice ! AudioError uses Audio, Fs.read
     require volume >= 0.0 and volume <= 4.0 and pan >= -1.0 and pan <= 1.0
 {

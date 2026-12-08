@@ -7,10 +7,12 @@
 //! sounds and voices by number, as the interpreter and native code call
 //! them. The program's side keeps the sounds and each voice's controls;
 //! the mixer (`mixer.rs`) plays on the device's real-time thread
-//! (`device.rs`). Decoding is `decode.rs`, and the microphone `input.rs`.
+//! (`device.rs`). Decoding is `decode.rs` and `coded.rs`, and the
+//! microphone `input.rs`.
 
 #[cfg(target_os = "linux")]
 mod alsa;
+mod coded;
 mod decode;
 mod device;
 mod input;
@@ -18,9 +20,12 @@ pub mod mixer;
 mod stream;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_coded;
 
 use mixer::{Controls, SoundData, Voice};
 use std::collections::HashMap;
+use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
 #[derive(Default)]
@@ -75,7 +80,8 @@ pub fn sound(samples: Vec<f32>, rate: u32, channels: u16) -> i64 {
     })
 }
 
-/// The sound in a WAV or Ogg Vorbis file: its number, or why not.
+/// The sound in a WAV, Ogg Vorbis, MP3, AAC or FLAC file: its number, or
+/// why not.
 pub fn decode(bytes: &[u8]) -> Result<i64, String> {
     decode::decode(bytes).map(keep)
 }
@@ -119,10 +125,10 @@ pub fn play(n: i64, volume: f64, pan: f64, looped: bool) -> Result<i64, String> 
     Ok(v)
 }
 
-/// Plays the WAV or Ogg Vorbis file at `path` a piece at a time, as
-/// `play` plays a sound (spec 14.27): the voice's number; or why not, a
-/// file that can't be read first (`Err(Ok(..))`), then no device
-/// (`Err(Err(..))`).
+/// Plays the sound file at `path`, of a kind `decode` reads, a piece at
+/// a time, as `play` plays a sound (spec 14.27): the voice's number; or
+/// why not, a file that can't be read first (`Err(Ok(..))`), then no
+/// device (`Err(Err(..))`).
 pub fn stream(
     path: &str,
     volume: f64,
@@ -153,10 +159,7 @@ pub fn stream(
         at: 2.0,
         looped,
         controls: controls.clone(),
-        streaming: Some(mixer::Streaming {
-            source,
-            frames: [(0.0, 0.0); 2],
-        }),
+        streaming: Some(mixer::Streaming::new(source)),
     };
     if out.add.try_send(voice).is_err() {
         controls
@@ -199,6 +202,25 @@ pub fn set_pan(v: i64, pan: f64) {
     if let Some(c) = controls(v) {
         c.set_pan(pan as f32);
     }
+}
+
+/// Moves voice `v` to `ms` milliseconds from its sound's start (spec
+/// 14.27); nothing for a voice the program fills, or one that ended.
+pub fn seek(v: i64, ms: f64) {
+    if fed_voices().contains_key(&v) {
+        return;
+    }
+    if let Some(c) = controls(v) {
+        c.seek_to(ms.max(0.0) as u64);
+    }
+}
+
+/// Where voice `v` is, in milliseconds from its sound's start; 0 once it
+/// has ended or was stopped.
+pub fn position_ms(v: i64) -> i64 {
+    controls(v)
+        .filter(|c| !c.done.load(Ordering::Acquire) && !c.stop.load(Ordering::Relaxed))
+        .map_or(0, |c| c.position_ms() as i64)
 }
 
 /// Whether voice `v` still plays.
@@ -289,10 +311,7 @@ pub fn voice(volume: f64, pan: f64) -> Result<i64, String> {
         at: 2.0,
         looped: false,
         controls: controls.clone(),
-        streaming: Some(mixer::Streaming {
-            source: source.clone(),
-            frames: [(0.0, 0.0); 2],
-        }),
+        streaming: Some(mixer::Streaming::new(source.clone())),
     };
     out.add
         .try_send(voice)

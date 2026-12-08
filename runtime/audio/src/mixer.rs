@@ -4,11 +4,15 @@
 
 //! The mixer (decision 0114): every playing voice added into the
 //! device's buffer, on the real-time thread. It never allocates, locks or
-//! waits: a voice's volume, pan and stop are atomics the program sets,
-//! and a finished voice goes back to the program's side to be freed.
+//! waits: a voice's volume, pan, stop and seek are atomics the program
+//! sets, its position one the mixer sets, and a finished voice goes back
+//! to the program's side to be freed.
 
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
+
+/// No seek asked for (`Controls::seek`).
+const NO_SEEK: u64 = u64::MAX;
 
 /// A sound's samples: interleaved, one or two channels, at `rate` frames
 /// a second, each from -1 to 1.
@@ -35,13 +39,19 @@ impl SoundData {
     }
 }
 
-/// What the program changes in a playing voice, and whether it is done.
+/// What the program changes in a playing voice, whether it is done, and
+/// where it is.
 #[derive(Debug)]
 pub struct Controls {
     volume: AtomicU32,
     pan: AtomicU32,
     pub(crate) stop: AtomicBool,
     pub(crate) done: AtomicBool,
+    /// Milliseconds from the sound's start to move to, or `NO_SEEK`: the
+    /// mixer takes it for a sound, a stream's decoder thread for a stream.
+    seek: AtomicU64,
+    /// Milliseconds from the sound's start, as a float's bits.
+    position: AtomicU64,
 }
 
 impl Controls {
@@ -51,7 +61,37 @@ impl Controls {
             pan: AtomicU32::new(pan.to_bits()),
             stop: AtomicBool::new(false),
             done: AtomicBool::new(false),
+            seek: AtomicU64::new(NO_SEEK),
+            position: AtomicU64::new(0),
         }
+    }
+
+    /// Asks to move to `ms` milliseconds from the sound's start; the
+    /// position says so at once.
+    pub(crate) fn seek_to(&self, ms: u64) {
+        self.seek.store(ms.min(NO_SEEK - 1), Ordering::Release);
+        self.set_position(ms as f64);
+    }
+
+    /// The move asked for, taken once.
+    pub(crate) fn take_seek(&self) -> Option<u64> {
+        let ms = self.seek.swap(NO_SEEK, Ordering::Acquire);
+        (ms != NO_SEEK).then_some(ms)
+    }
+
+    /// Where the voice is, in milliseconds from its sound's start.
+    pub(crate) fn position_ms(&self) -> f64 {
+        f64::from_bits(self.position.load(Ordering::Relaxed))
+    }
+
+    /// Whether a seek is asked for and not yet taken.
+    pub(crate) fn seeking(&self) -> bool {
+        self.seek.load(Ordering::Relaxed) != NO_SEEK
+    }
+
+    fn set_position(&self, ms: f64) {
+        self.position
+            .store(ms.max(0.0).to_bits(), Ordering::Relaxed);
     }
 
     pub(crate) fn set_volume(&self, v: f32) {
@@ -84,11 +124,24 @@ pub struct Voice {
     pub(crate) streaming: Option<Streaming>,
 }
 
-/// A voice's place in a stream: its source and the two frames around it.
+/// A voice's place in a stream: its source, the two frames around it,
+/// and which frame of the file the next one taken is.
 #[derive(Debug)]
 pub struct Streaming {
     pub(crate) source: Arc<crate::stream::Stream>,
     pub(crate) frames: [(f32, f32); 2],
+    pub(crate) next: u64,
+}
+
+impl Streaming {
+    /// A voice's place at the start of `source`.
+    pub(crate) fn new(source: Arc<crate::stream::Stream>) -> Streaming {
+        Streaming {
+            source,
+            frames: [(0.0, 0.0); 2],
+            next: 0,
+        }
+    }
 }
 
 impl std::fmt::Debug for crate::stream::Stream {
@@ -125,7 +178,8 @@ pub fn mix(
     }
 }
 
-/// Adds voice `v` into `out`; whether it finished.
+/// Adds voice `v` into `out`, first moving it where a seek asked;
+/// whether it finished.
 fn play_into(out: &mut [f32], channels: usize, rate: u32, v: &mut Voice) -> bool {
     if v.controls.stop.load(Ordering::Relaxed) {
         return true;
@@ -137,6 +191,22 @@ fn play_into(out: &mut [f32], channels: usize, rate: u32, v: &mut Voice) -> bool
     if frames == 0 {
         return true;
     }
+    let per_ms = f64::from(v.sound.rate) / 1000.0;
+    if let Some(ms) = v.controls.take_seek() {
+        v.at = ms as f64 * per_ms;
+        // Past its end: a looped sound starts again, another ends.
+        if v.at >= frames as f64 {
+            v.at = if v.looped { 0.0 } else { frames as f64 };
+        }
+    }
+    let finished = sound_into(out, channels, rate, v, frames);
+    v.controls.set_position(v.at.min(frames as f64) / per_ms);
+    finished
+}
+
+/// Adds voice `v`, a sound of `frames` frames, into `out`; whether it
+/// finished.
+fn sound_into(out: &mut [f32], channels: usize, rate: u32, v: &mut Voice, frames: usize) -> bool {
     let step = f64::from(v.sound.rate) / f64::from(rate.max(1));
     let (gl, gr) = v.controls.gains();
     for frame in out.chunks_mut(channels) {
@@ -179,11 +249,10 @@ fn stream_into(out: &mut [f32], channels: usize, rate: u32, v: &mut Voice) -> bo
     let step = f64::from(st.source.rate) / f64::from(rate.max(1));
     for frame in out.chunks_mut(channels) {
         while v.at >= 1.0 {
-            let ring = &st.source.ring;
-            let next = match (ring.pop(), ring.pop()) {
-                (Some(l), Some(r)) => (l, r),
-                _ if st.source.ended.load(Ordering::Acquire) => return true,
-                _ => (0.0, 0.0),
+            let next = match st.source.pop_frame(&mut st.next) {
+                Some(f) => f,
+                None if st.source.ended.load(Ordering::Acquire) => return true,
+                None => (0.0, 0.0),
             };
             st.frames = [st.frames[1], next];
             v.at -= 1.0;
@@ -198,6 +267,13 @@ fn stream_into(out: &mut [f32], channels: usize, rate: u32, v: &mut Voice) -> bo
             frame[1] += r * gr;
         }
         v.at += step;
+    }
+    // Between the two frames: the one before the next taken, and the next.
+    // A seek the decoder hasn't made yet keeps the place it asked for.
+    if !v.controls.seeking() {
+        let at = st.next as f64 - 2.0 + v.at;
+        v.controls
+            .set_position(at * 1000.0 / f64::from(st.source.rate.max(1)));
     }
     false
 }

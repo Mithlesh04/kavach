@@ -3,22 +3,25 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! Sound files into samples (decision 0114): WAV, read here, and Ogg
-//! Vorbis, through `lewton`. A file of more than two channels keeps its
-//! first two.
+//! Vorbis, MP3, AAC and FLAC, through Symphonia (`coded.rs`, decision
+//! 0193). A file of more than two channels keeps its first two.
 
 use crate::mixer::SoundData;
 
-/// The samples of a WAV or Ogg Vorbis file, told apart by their first
-/// bytes; or why it can't be read.
+/// The samples of a WAV, Ogg Vorbis, MP3, AAC or FLAC file, told apart
+/// by their first bytes; or why it can't be read.
 pub fn decode(bytes: &[u8]) -> Result<SoundData, String> {
     if bytes.len() >= 12 && &bytes[..4] == b"RIFF" && &bytes[8..12] == b"WAVE" {
         wav(bytes)
-    } else if bytes.starts_with(b"OggS") {
-        vorbis(bytes)
+    } else if let Some(kind) = crate::coded::sniff(bytes) {
+        crate::coded::decode(bytes, kind)
     } else {
-        Err("this is not a WAV or Ogg Vorbis file".into())
+        Err(NOT_SOUND.into())
     }
 }
+
+/// Why bytes that start as no sound file Kavach reads are refused.
+pub(crate) const NOT_SOUND: &str = "this is not a WAV, Ogg Vorbis, MP3, AAC or FLAC file";
 
 fn u16_at(b: &[u8], at: usize) -> Option<u16> {
     Some(u16::from_le_bytes(b.get(at..at + 2)?.try_into().ok()?))
@@ -91,27 +94,8 @@ pub(crate) fn samples(body: &[u8], format: u16, bits: u16) -> Option<Vec<f32>> {
     })
 }
 
-/// An Ogg Vorbis file.
-fn vorbis(bytes: &[u8]) -> Result<SoundData, String> {
-    let bad = |e: lewton::VorbisError| format!("this Ogg Vorbis file can't be read: {e}");
-    let mut reader =
-        lewton::inside_ogg::OggStreamReader::new(std::io::Cursor::new(bytes)).map_err(bad)?;
-    let channels = u16::from(reader.ident_hdr.audio_channels);
-    let rate = reader.ident_hdr.audio_sample_rate;
-    let mut all = Vec::new();
-    while let Some(packet) = reader.read_dec_packet_itl().map_err(bad)? {
-        all.extend(packet.into_iter().map(|s| f32::from(s) / 32_768.0));
-    }
-    // The last packet is padded; the stream says how many frames it has.
-    if let Some(frames) = reader.get_last_absgp() {
-        let wanted = (frames as usize).saturating_mul(usize::from(channels.max(1)));
-        all.truncate(wanted);
-    }
-    Ok(stereo_at_most(all, channels, rate))
-}
-
 /// The first two channels of interleaved `samples` of `channels`.
-fn stereo_at_most(samples: Vec<f32>, channels: u16, rate: u32) -> SoundData {
+pub(crate) fn stereo_at_most(samples: Vec<f32>, channels: u16, rate: u32) -> SoundData {
     if channels <= 2 {
         let whole = samples.len() - samples.len() % usize::from(channels);
         let mut samples = samples;

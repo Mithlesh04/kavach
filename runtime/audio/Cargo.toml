@@ -1,6 +1,6 @@
 [package]
 name = "kavach-runtime-audio"
-description = "Sound for std.audio (spec 14.27), through cpal or ALSA loaded on first use: a mixer on the real-time thread, WAV and Ogg Vorbis"
+description = "Sound for std.audio (spec 14.27), through cpal or ALSA loaded on first use: a mixer on the real-time thread, WAV, Ogg Vorbis, MP3, AAC and FLAC"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -8,8 +8,9 @@ repository.workspace = true
 publish = false
 
 [dependencies]
-# Ogg Vorbis, in pure Rust (decision 0114).
-lewton = "0.10"
+# Ogg Vorbis, MP3, AAC-LC (ADTS and MP4) and FLAC, in pure Rust; MPL-2.0
+# (decision 0193).
+symphonia = { version = "0.6.1", default-features = false, features = ["ogg", "vorbis", "mp3", "aac", "isomp4", "flac", "id3v2"] }
 
 # The speakers and the microphone on Windows and macOS (decision 0114).
 [target.'cfg(not(target_os = "linux"))'.dependencies]

@@ -118,7 +118,7 @@ fn a_wav_file_is_read() {
 #[test]
 fn what_is_not_a_sound_file_is_refused() {
     for (bytes, why) in [
-        (b"hello".to_vec(), "not a WAV or Ogg Vorbis"),
+        (b"hello".to_vec(), "not a WAV, Ogg Vorbis, MP3, AAC or FLAC"),
         (wav16(1, 44_100, &[1, 2])[..30].to_vec(), "can't be read"),
         (
             b"OggS but not really a vorbis stream".to_vec(),
@@ -207,11 +207,11 @@ fn a_streamed_file_plays_as_it_is_read_and_ends() {
     let source = crate::stream::start(&path.to_string_lossy(), false, controls.clone()).unwrap();
     // The decoder reads the whole short file soon.
     let start = std::time::Instant::now();
-    while !source.ended.load(std::sync::atomic::Ordering::Acquire) && start.elapsed().as_secs() < 5
-    {
+    while source.ring.written_at() < 2 * samples.len() && start.elapsed().as_secs() < 5 {
         std::thread::sleep(std::time::Duration::from_millis(5));
     }
     let _ = std::fs::remove_file(&path);
+    let ends = source.clone();
     let empty = Arc::new(SoundData {
         samples: Vec::new(),
         channels: 2,
@@ -222,10 +222,7 @@ fn a_streamed_file_plays_as_it_is_read_and_ends() {
         at: 2.0,
         looped: false,
         controls: controls.clone(),
-        streaming: Some(crate::mixer::Streaming {
-            source,
-            frames: [(0.0, 0.0); 2],
-        }),
+        streaming: Some(crate::mixer::Streaming::new(source)),
     };
     let mut voices = vec![v];
     let mut out = vec![0.0f32; 2 * 1_000];
@@ -236,6 +233,12 @@ fn a_streamed_file_plays_as_it_is_read_and_ends() {
         assert_eq!((out[2 * k], out[2 * k + 1]), (want, want), "frame {k}");
     }
     let mut rest = vec![0.0f32; 2 * 4_000];
+    mix(&mut rest, 2, 48_000, &mut voices, &mut |_| {});
+    // Played out, the stream ends, and so does its voice.
+    let start = std::time::Instant::now();
+    while !ends.ended.load(std::sync::atomic::Ordering::Acquire) && start.elapsed().as_secs() < 5 {
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
     mix(&mut rest, 2, 48_000, &mut voices, &mut |_| {});
     assert!(voices.is_empty(), "the stream ended, so its voice did");
     assert!(controls.done.load(std::sync::atomic::Ordering::Acquire));
@@ -271,10 +274,7 @@ fn a_fed_voice_plays_what_it_is_given() {
         at: 2.0,
         looped: false,
         controls,
-        streaming: Some(crate::mixer::Streaming {
-            source,
-            frames: [(0.0, 0.0); 2],
-        }),
+        streaming: Some(crate::mixer::Streaming::new(source)),
     };
     let mut voices = vec![v];
     let mut out = vec![0.0f32; 2 * 300];

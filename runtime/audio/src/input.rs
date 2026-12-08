@@ -74,6 +74,25 @@ impl Ring {
         Some(s)
     }
 
+    /// How many samples were written in all (the writer's side).
+    pub(crate) fn written_at(&self) -> usize {
+        self.written.load(Ordering::Relaxed)
+    }
+
+    /// How many samples were read in all (the reader's side).
+    pub(crate) fn read_at(&self) -> usize {
+        self.read.load(Ordering::Relaxed)
+    }
+
+    /// Drops what is left before sample `n` of all written (the reader's
+    /// side, never waiting): what a seek left behind.
+    pub(crate) fn skip_to(&self, n: usize) {
+        let n = n.min(self.written.load(Ordering::Acquire));
+        if self.read.load(Ordering::Relaxed) < n {
+            self.read.store(n, Ordering::Release);
+        }
+    }
+
     /// Every sample written and not yet read (the program's side).
     pub(crate) fn take(&self) -> Vec<f32> {
         let size = self.samples.len();

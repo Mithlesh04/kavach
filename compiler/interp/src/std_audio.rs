@@ -82,13 +82,14 @@ impl<'a> Interp<'a> {
             }
             "set_id" => {
                 let v = floats(1).first().copied().unwrap_or(0.0);
-                if int(2) == 0 {
-                    audio::set_volume(n, v);
-                } else {
-                    audio::set_pan(n, v);
+                match int(2) {
+                    0 => audio::set_volume(n, v),
+                    1 => audio::set_pan(n, v),
+                    _ => audio::seek(n, v),
                 }
                 Value::Unit
             }
+            "position_id" => Value::Int(i128::from(audio::position_ms(n)), Prim::Int),
             "listen_id" => return number(audio::listen(), self, "Unavailable"),
             "voice_id" => {
                 let s = floats(0);
