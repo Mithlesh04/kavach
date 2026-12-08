@@ -11,6 +11,9 @@ use super::{
     split_names, tag,
 };
 
+/// Variables, by name, as a test gives them.
+type Vars = &'static [(&'static str, &'static str)];
+
 /// Variables `pairs` as `std::env::var` would give them.
 fn vars(pairs: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> {
     let pairs: Vec<(String, String)> = (pairs.iter())
@@ -124,7 +127,7 @@ fn a_posix_locale_is_a_bcp_47_tag() {
 
 #[test]
 fn languages_come_from_language_then_the_locale() {
-    let cases: [(&[(&str, &str)], &[&str]); 8] = [
+    let cases: [(Vars, &[&str]); 8] = [
         (&[("LANG", "en_IN.UTF-8")], &["en-IN"]),
         (
             &[("LANG", "en_US.UTF-8"), ("LC_MESSAGES", "de_DE.UTF-8")],
@@ -152,7 +155,7 @@ fn languages_come_from_language_then_the_locale() {
 
 #[test]
 fn the_region_follows_the_formats_then_the_languages() {
-    let cases: [(&[(&str, &str)], &str); 7] = [
+    let cases: [(Vars, &str); 7] = [
         (&[("LANG", "en_IN.UTF-8")], "IN"),
         // English shown, German dates (a desktop's "Formats").
         (&[("LANG", "en_US.UTF-8"), ("LC_TIME", "de_DE.UTF-8")], "DE"),

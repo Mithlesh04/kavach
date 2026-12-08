@@ -138,6 +138,9 @@ fn folders_are_made_and_a_panic_writes_a_report() {
     }
 }
 
+/// Environment variables a program is given, by name.
+type Vars = &'static [(&'static str, &'static str)];
+
 /// Prints the machine's zone, the person's languages and their region.
 const LOCALE: &str = "use std.app
 use std.time
@@ -170,13 +173,13 @@ fn the_zone_languages_and_region_follow_the_variables() {
     let why = String::from_utf8_lossy(&built.stderr).to_string();
     assert!(built.status.success(), "{why}");
     let exe = dir.join(if cfg!(windows) { "main.exe" } else { "main" });
-    let berlin: &[(&str, &str)] = &[
+    let berlin: Vars = &[
         ("TZ", ":Europe/Berlin"),
         ("LANGUAGE", "de_DE:en"),
         ("LANG", "de_DE.UTF-8"),
         ("LC_TIME", "fr_CH.UTF-8"),
     ];
-    let cases: [(&[(&str, &str)], [&str; 3]); 3] = [
+    let cases: [(Vars, [&str; 3]); 3] = [
         (
             &[("TZ", "Asia/Kolkata"), ("LANG", "en_IN.UTF-8")],
             ["Asia/Kolkata", "en-IN", "IN"],
