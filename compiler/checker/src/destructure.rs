@@ -57,10 +57,20 @@ impl Checker<'_> {
     fn take_apart(&mut self, p: &Pattern, ty: &Ty, missing: bool, known: usize) {
         match &p.kind {
             PatternKind::List { items, rest } => match self.inf.resolve(ty) {
-                Ty::Map(k, v) => self.map_pattern(items, rest.as_ref(), &k, &v, missing),
+                Ty::Map(k, v) => {
+                    // `[port]`, a list's pattern, on a dict (spec 1.12).
+                    if items.iter().all(|i| i.key.is_none()) {
+                        self.dict_in_brackets(p);
+                    }
+                    self.map_pattern(items, rest.as_ref(), &k, &v, missing)
+                }
                 _ => self.list_pattern(p, items, rest.as_ref(), ty, missing, known),
             },
-            PatternKind::Record(fields) => self.record_pattern(p, fields, ty, missing),
+            // `{host: h}` on a dict: its text keys (spec 1.12).
+            PatternKind::Record(fields) => match self.inf.resolve(ty) {
+                Ty::Map(k, v) => self.record_as_dict(p, fields, &k, &v),
+                _ => self.record_pattern(p, fields, ty, missing),
+            },
             _ => {}
         }
     }
@@ -159,10 +169,10 @@ impl Checker<'_> {
         }
     }
 
-    /// `const ["asha": a, port = 8080] = m` on a map from `k` to `v`: a
+    /// `const {"asha": a, port = 8080} = m` on a map from `k` to `v`: a
     /// key may be missing, so a name is a `v?`, or a `v` with a default.
     /// A bare name is a text key.
-    fn map_pattern(
+    pub(crate) fn map_pattern(
         &mut self,
         items: &[ListItem],
         rest: Option<&Ident>,

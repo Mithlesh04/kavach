@@ -83,8 +83,10 @@ impl Parser<'_> {
         }
     }
 
-    /// `[first, second = 0, ...rest]` (spec 1.12).
+    /// `[first, second = 0, ...rest]` (spec 1.12). A key in it is a
+    /// dict's, whose pattern is written with braces: an error says so.
     fn list_pattern(&mut self) -> PatternKind {
+        let open = self.span();
         self.bump();
         let mut items = Vec::new();
         let mut rest = None;
@@ -102,6 +104,13 @@ impl Parser<'_> {
                 break;
             }
             let key = self.map_key();
+            if key.is_some() {
+                self.error(
+                    open,
+                    Code::Syntax,
+                    "a dict pattern is written with braces, as a dict is: `{\"asha\": a}` (spec 1.12)",
+                );
+            }
             let pattern = self.pattern();
             let default = self.eat(&TokenKind::Eq).then(|| self.expr());
             items.push(ListItem {
@@ -136,32 +145,55 @@ impl Parser<'_> {
         Some(MapKey::Literal(key))
     }
 
-    /// `{ name, age: years, city = "unknown" }` (spec 1.12).
+    /// `{ name, age: years, city = "unknown" }` (spec 1.12): a record's
+    /// fields, or a dict's text keys, as the value's type says. A key
+    /// written as a literal, `{"asha": a, 7: seven}`, makes it a dict's.
     fn record_pattern(&mut self) -> PatternKind {
         self.bump();
         let mut fields = Vec::new();
+        let mut keyed = Vec::new();
         while !self.at(&TokenKind::RBrace) && !self.at(&TokenKind::Eof) {
-            let field = self.ident("a field name");
-            let pattern = if self.eat(&TokenKind::Colon) {
-                self.pattern()
-            } else {
-                Pattern {
-                    span: field.span,
-                    kind: PatternKind::Binding(field.clone()),
-                }
+            let key = match self.at(&TokenKind::Ident) {
+                true => None,
+                false => self.map_key(),
+            };
+            let field = match key {
+                Some(_) => None,
+                None => Some(self.ident("a field name")),
+            };
+            let pattern = match &field {
+                Some(f) if !self.eat(&TokenKind::Colon) => Pattern {
+                    span: f.span,
+                    kind: PatternKind::Binding(f.clone()),
+                },
+                _ => self.pattern(),
             };
             let default = self.eat(&TokenKind::Eq).then(|| self.expr());
-            fields.push(RecordFieldPattern {
-                field,
-                pattern,
-                default,
+            let key = key.or_else(|| field.clone().map(MapKey::Name));
+            keyed.push(ListItem {
+                key,
+                pattern: pattern.clone(),
+                default: default.clone(),
             });
+            if let Some(field) = field {
+                fields.push(RecordFieldPattern {
+                    field,
+                    pattern,
+                    default,
+                });
+            }
             if !self.eat(&TokenKind::Comma) {
                 break;
             }
         }
         self.expect(&TokenKind::RBrace, "`}`");
-        PatternKind::Record(fields)
+        match keyed.len() == fields.len() {
+            true => PatternKind::Record(fields),
+            false => PatternKind::List {
+                items: keyed,
+                rest: None,
+            },
+        }
     }
 
     /// `_`, a binding, `ok(…)` / `err(…)`, or a variant (names start with a

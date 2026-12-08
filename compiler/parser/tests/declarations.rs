@@ -23,10 +23,14 @@ fn statements() {
             "const [a, b = 0, _, ...rest] = xs",
             "(const (list a b=0 _ ...rest) xs)",
         ),
+        // A dict pattern is written with braces (spec 1.12): with a
+        // literal key it is a dict's; with names only, a record's or a
+        // dict's, as the value's type says.
         (
-            "const [\"asha\": a, host: server, port = 8080] = m",
-            "(const (list (str \"asha\"):a host:server port=8080) m)",
+            "const {\"asha\": a, host: server, port = 8080} = m",
+            "(const (list (str \"asha\"):a host:server port:port=8080) m)",
         ),
+        ("const {host: h} = m", "(const (record host:h) m)"),
         (
             "let { name, age: years, city = \"?\" } = user",
             "(let (record name:name age:years city:city=(str \"?\")) user)",

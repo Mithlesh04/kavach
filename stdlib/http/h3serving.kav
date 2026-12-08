@@ -135,7 +135,7 @@ fn answer_stream(conn: Connection, stream: Int, handler: fn(Request) -> Response
     match read_request(conn, stream, limits) {
         Got.Ready(m) => respond(conn, stream, m, none, handler, limits, load, gone),
         // A body too large to read whole: the handler reads it.
-        Got.Streamed(m, length, first) => {
+        Got.Streamed(message: m, length, first) => {
             const body = BodyStream(conn: conn, first: Shared(first), left: Shared(length), after: Shared(Bytes([])), wait: limits.header_timeout, quic_stream: stream)
             respond(conn, stream, m, body, handler, limits, load, gone)
             drop_rest(conn, stream, limits)

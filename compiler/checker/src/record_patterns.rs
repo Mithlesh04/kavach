@@ -7,6 +7,7 @@
 //! value of the type fits its shape; `coverage.rs` counts that.
 
 use crate::checker::{Checker, Shape};
+use crate::decl_info::FieldInfo;
 use crate::ty::Ty;
 use kavach_ast::Code;
 use kavach_ast::*;
@@ -40,6 +41,7 @@ impl Checker<'_> {
             );
             return;
         }
+        self.mixed_fields(fields.unwrap_or_default(), &infos);
         for (i, fp) in fields.unwrap_or_default().iter().enumerate() {
             // A bare name takes the field it names, else the one at its
             // place, as in a variant pattern.
@@ -80,6 +82,29 @@ impl Checker<'_> {
                     self.secret_defs.insert(d);
                 }
             }
+        }
+    }
+
+    /// A pattern takes its fields by name or by place, not both (spec
+    /// 4.3): a bare name that is one of `infos`' names takes that field,
+    /// so beside a field taken by place it reads as either. An error when
+    /// `fields` mix them; a `_` takes nothing, so it may stand anywhere.
+    pub(crate) fn mixed_fields(&mut self, fields: &[FieldPattern], infos: &[FieldInfo]) {
+        let by_name = |fp: &FieldPattern| matches!(&fp.pattern.kind, PatternKind::Binding(b) if infos.iter().any(|f| f.name == b.name));
+        let bare = || fields.iter().enumerate().filter(|(_, f)| f.name.is_none());
+        let named = bare().find_map(|(_, f)| match &f.pattern.kind {
+            PatternKind::Binding(b) if by_name(f) => Some(b.name.clone()),
+            _ => None,
+        });
+        let placed =
+            bare().find(|&(_, f)| !by_name(f) && !matches!(f.pattern.kind, PatternKind::Wildcard));
+        if let (Some(name), Some((i, placed))) = (named, placed) {
+            let place = i + 1;
+            self.error(
+                placed.pattern.span,
+                Code::Arguments,
+                format!("`{name}` takes the field of that name, and this takes field {place} by its place: write each field's name, as in `field: x`, or take them all by place (spec 4.3)"),
+            );
         }
     }
 }

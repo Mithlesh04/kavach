@@ -10,7 +10,7 @@ use std.window
 fn said(e: Event) -> String {
     match e {
         Event.Key(_, true, "z", false, m) if m.ctrl => "undo",
-        Event.Key(_, true, name, true, _) => `held {name}`,
+        Event.Key(_, true, held, true, _) => `held {held}`,
         _ => "other",
     }
 }

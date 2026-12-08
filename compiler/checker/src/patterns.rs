@@ -250,6 +250,7 @@ impl Checker<'_> {
         };
         let subst = self.subst_of(of, &args);
         let infos = self.variant_fields(of, def).unwrap_or_default();
+        self.mixed_fields(fields.unwrap_or_default(), &infos);
         for (i, fp) in fields.unwrap_or_default().iter().enumerate() {
             let by_name = |name: &str| infos.iter().find(|f| f.name == name);
             let info = match (&fp.name, &fp.pattern.kind) {
@@ -407,11 +408,18 @@ impl Checker<'_> {
             ExprKind::Match { scrutinee, arms } => {
                 let t = self.infer(scrutinee, None);
                 let read = self.frozen_scrutinee(&t, arms, scrutinee.span);
-                for arm in arms {
+                for (i, arm) in arms.iter().enumerate() {
                     let named = matches!(arm.pattern.kind, PatternKind::Binding(_));
+                    // After a `none` arm, a name holds the value inside (4.3).
+                    let after_none = (arms[..i].iter())
+                        .any(|a| matches!(a.pattern.kind, PatternKind::None) && a.guard.is_none());
+                    let held = match self.inf.resolve(&t) {
+                        Ty::Optional(inner) if named && after_none => *inner,
+                        _ => t.clone(),
+                    };
                     let deep = !named && self.deep_frozen(&t);
                     self.with_frozen_parts(deep, |c| {
-                        c.bind(&arm.pattern, if named { &t } else { &read })
+                        c.bind(&arm.pattern, if named { &held } else { &read })
                     });
                     if let Some(g) = &arm.guard {
                         self.check_expect(g, &Ty::Prim(Prim::Bool));

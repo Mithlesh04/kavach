@@ -83,9 +83,20 @@ impl<'a> Lowerer<'a> {
             ty,
             line,
         };
-        for arm in arms.iter().rev() {
+        for (i, arm) in arms.iter().enumerate().rev() {
             let (mut conds, binds) = (Vec::new(), &mut Vec::new());
+            // After a `none` arm, a name holds the value inside (spec 4.3).
+            let after_none = (arms[..i].iter())
+                .any(|a| matches!(a.pattern.kind, PatternKind::None) && a.guard.is_none());
+            let inside = match self.shapes.shape(value_ty) {
+                Some(Shape::Optional(inner)) if after_none => Some(*inner),
+                _ => None,
+            };
             match (&arm.pattern.kind, outcome) {
+                (PatternKind::Binding(_), None) if let Some(inner) = inside => {
+                    let path = &mut vec![(Step::Unwrap, inner)];
+                    self.pattern(&arm.pattern, tmp, path, inner, &mut conds, binds)?;
+                }
                 (PatternKind::Ok(inner), Some((error, _))) => {
                     conds.push(self.succeeded(error, line));
                     self.pattern(inner, tmp, &mut Vec::new(), value_ty, &mut conds, binds)?;

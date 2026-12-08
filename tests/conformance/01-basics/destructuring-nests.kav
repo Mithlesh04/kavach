@@ -34,6 +34,6 @@ fn main() {
     print(`{city} {zip} {office}`)
 
     const settings = {"db": {"port": 5432}, "cache": {"port": 6379, "size": 64}}
-    const [db: [port, size = 1], queue: [port: qport]] = settings
+    const {db: {port, size = 1}, queue: {port: qport}} = settings
     print(`{port} {size} {qport}`)
 }

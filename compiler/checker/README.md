@@ -30,7 +30,8 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 
 | File | Job |
 |---|---|
-| `src/lib.rs` | Public API: `check`, `Options`, `Checked` |
+| `src/lib.rs` | Public API: `check`, `Options` |
+| `src/checked.rs` | `Checked`: what checking found, for the stages after it |
 | `src/ty.rs`, `src/infer.rs` | Types; type variables, unification, substitution |
 | `src/checker.rs` | State, type display, mismatch messages |
 | `src/decl_info.rs` | What the checker keeps about each declaration: fields, parameters, signatures, variants, types |
@@ -63,6 +64,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/lambdas.rs` | Lambdas (spec 3.3): their parameter types from where they are used, and those settled after the rest of the function |
 | `src/conversions.rs` | `T(value)` between built-in types (spec 2.1); a literal is read now, so `Int("abc")` is a compile error |
 | `src/destructure.rs` | Destructuring in `const` and `let` (spec 1.12, decision 0037): lists, maps, records, nested patterns, and parts that may be missing |
+| `src/dict_patterns.rs` | Dict patterns written with braces, `{host: h}`: a record pattern on a dict, made the dict pattern it means (spec 1.12) |
 | `src/tuple_assign.rs` | Tuple assignment, `(a, b) = (b, a)` (spec 1.14): each place checked as `=` checks it alone |
 | `src/collection_literals.rs` | List, dict, tuple and anonymous record literals: each part checked with `fits` where the literal's type is expected (spec 2.2, 2.3, 2.14) |
 | `src/failures.rs` | `try`, `fail`, `return`, error compatibility, `unsafe` |
@@ -89,7 +91,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/pointers.rs` | C's pointer syntax on `Ptr<T>` (spec 6.4): `*p`, `p[i]` and `p + n`, only inside `unsafe`; and the check that raw memory is used only there |
 | `src/patterns.rs` | Patterns, `if`/`match` branches |
 | `src/coverage.rs` | Whether a `match`'s arms cover each case: variants and records, nested ones and an optional's too (spec 4.3) |
-| `src/record_patterns.rs` | Record patterns, `Customer(name, age)`: their fields' types and who may name them (spec 4.3) |
+| `src/record_patterns.rs` | Record patterns, `Customer(name, age)`: their fields' types and who may name them, and fields taken by name or by place, not both (spec 4.3) |
 | `src/read_only.rs` | `pub(read)` fields (spec 10.1): changing one outside its type's module is refused |
 | `src/frozen.rs` | Frozen values (spec 2.20): `x.freeze()`, `f.unfreeze()`, the changes refused, and where a `Frozen<T>` fits a `T` |
 | `src/frozen_fn_args.rs` | A function given a frozen value's items where its parameter is written as a plain type must only read it (spec 2.20) |

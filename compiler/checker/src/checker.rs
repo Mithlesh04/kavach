@@ -249,6 +249,8 @@ pub(crate) struct Checker<'a> {
     /// Where a range held in a value, not written as `a..b`, is read as
     /// the list of its numbers by a list method (spec 2.2, `methods.rs`).
     pub(crate) range_lists: HashSet<(u32, u32)>,
+    /// Record patterns that take a dict apart by key (spec 1.12).
+    pub(crate) dict_records: HashSet<(u32, u32)>,
     /// Calls whose only error, `MemoryError`, is left unhandled: a
     /// failure there is a panic (spec 5.10, `exprs.rs`).
     pub(crate) unhandled_memory: HashSet<(u32, u32)>,
@@ -411,6 +413,7 @@ impl<'a> Checker<'a> {
             float_texts: Vec::new(),
             endless_head: None,
             range_lists: HashSet::new(),
+            dict_records: HashSet::new(),
             unhandled_memory: HashSet::new(),
             big_constants: HashMap::new(),
             exact_constants: Vec::new(),

@@ -137,6 +137,18 @@ fn messages_point_at_the_problem() {
                 "1: a variant is a name, not text: to keep the text, write `US = \"US\"` (spec 2.6)",
             ],
         ),
+        // A dict's keys in a list's brackets (spec 1.12).
+        (
+            "fn main() {\n    const [\"asha\": a, host: h] = ages\n    print(a)\n}",
+            &[
+                "2: a dict pattern is written with braces, as a dict is: `{\"asha\": a}` (spec 1.12)",
+            ],
+        ),
+        // `x in xs` outside a `for` is Python's (spec 1.8).
+        (
+            "fn main() {\n    if x in xs {\n        print(x)\n    }\n}",
+            &["2: `x in xs` isn't Kavach outside a `for`: write `xs.contains(x)` (spec 1.8)"],
+        ),
         // What follows `...rest` is skipped: one mistake, one message.
         (
             "fn main() {\n    const [...rest, last] = [1, 2, 3]\n    print(rest)\n}",

@@ -104,7 +104,7 @@ fn answer(conn: Connection, handler: fn(Request) -> Response, limits: ServeLimit
                 serving.serve(conn, all, handler, limits, load.in_flight) catch e => {}
                 return finish(conn, load)
             }
-            Got.Ready(m, used, all) => {
+            Got.Ready(message: m, used, data: all) => {
                 const answered = respond(conn, m, handler, limits, load, none) catch e => none
                 const kept = answered ?? return finish(conn, load)
                 if not kept.keep {
@@ -114,7 +114,7 @@ fn answer(conn: Connection, handler: fn(Request) -> Response, limits: ServeLimit
                 data = all[used:] + kept.extra
             }
             // A body too large to read whole: the handler reads it.
-            Got.Streamed(m, length, first) => {
+            Got.Streamed(message: m, length, first) => {
                 const body = BodyStream(conn: conn, first: Shared(first), left: Shared(length), after: Shared(Bytes([])), wait: limits.header_timeout)
                 const answered = respond(conn, m, handler, limits, load, body) catch e => none
                 const kept = answered ?? return finish(conn, load)

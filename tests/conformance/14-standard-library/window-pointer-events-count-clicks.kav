@@ -14,7 +14,7 @@ fn main() {
         _ => print("other"),
     }
     match Event.Wheel(x: 0.0, y: 12.5, pixels: true, phase: "Began") {
-        Event.Wheel(_, y, true, phase, _) => print(`{y} pixels, {phase}`),
+        Event.Wheel(_, dy, true, how, _) => print(`{dy} pixels, {how}`),
         _ => print("lines"),
     }
     const moves = [Event.MouseEntered, Event.MouseLeft]
