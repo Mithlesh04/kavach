@@ -202,6 +202,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0194](0194-exploit-mitigations-on-by-default.md) | Cheap exploit mitigations on by default, no setting: every program and library `kavach build` links gets ASLR and DEP (`/DYNAMICBASE /HIGHENTROPYVA /NXCOMPAT` on Windows; `-pie`, `-z noexecstack` on Linux) and on Linux full RELRO (`-z relro -z now`); macOS's linker gives them already; the backends' objects already load anywhere; CFG, CET, a stack protector and signing later | Accepted (a maintainer's choice, 2026-12-08) |
 | [0195](0195-dependency-sums-through-sha2.md) | A dependency's sum in `kavach.lock` is computed with `sha2` (pure Rust, already in the build), so the driver needs no C | Accepted |
 | [0196](0196-reading-the-machines-zone.md) | Reading the machine's own time zone: `time.local_zone()` from `TZ`, then the system's setting (`/etc/localtime`, `/etc/timezone`, Windows' through `jiff`), `UTC` with none and on a test's fake or frozen clock; no capability; amends 0064 | Accepted |
+| [0197](0197-std-memo.md) | `std.memo`: a function's last result, kept while its props stay the same; the one module where `==` may compare values holding functions, each as the very same function value (a named exception to spec 1.8) | Accepted |
 
 ## Open decisions
 

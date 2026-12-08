@@ -1,0 +1,29 @@
+// Rule: A memo gives its kept result while it is called with props equal to the last call's, even props built anew, and runs its function again when they change.
+// Spec: 14.37
+// expect output: Inbox: 3
+// expect output: Inbox: 3
+// expect output: Inbox: 3
+// expect output: Inbox: 4
+// expect output: runs: 2
+
+use std.memo
+
+type Row {
+    label: String
+    count: Int
+    tags: [String]
+}
+
+fn main() {
+    const runs = Shared(0)
+    const row = memo.new((r: Row) => {
+        runs.update(n => n + 1)
+        `{r.label}: {r.count}`
+    })
+    const inbox = Row(label: "Inbox", count: 3, tags: ["new"])
+    print(row.call(inbox))
+    print(row.call(inbox))
+    print(row.call(Row(label: "Inbox", count: 3, tags: ["new"])))
+    print(row.call(Row(label: "Inbox", count: 4, tags: ["new"])))
+    print(`runs: {runs.get()}`)
+}

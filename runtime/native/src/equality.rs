@@ -71,7 +71,8 @@ pub fn equal(a: i64, b: i64, ty: Type) -> bool {
                 | Shape::Channel(_)
                 | Shape::Reader(_)
                 | Shape::Socket => crate::send::identity(a) == crate::send::identity(b),
-                Shape::Error | Shape::Func(..) | Shape::Closure(_) => a == b,
+                Shape::Error => a == b,
+                Shape::Func(..) | Shape::Closure(_) => same_function(a, b),
                 // Maps and sets: the same keys (with equal values), in any
                 // order, each looked up by hash (spec 1.8).
                 Shape::Set(t) => same_entries(a, b, *t, |_, _| true),
@@ -132,6 +133,23 @@ pub fn equal(a: i64, b: i64, ty: Type) -> bool {
             }
         }
         _ => a == b,
+    }
+}
+
+/// Two function values, which only `std.memo` compares (decision 0197):
+/// the very same value, or the same function keeping no values, as a
+/// named function named twice. A lambda that keeps values, made again,
+/// is a new value.
+fn same_function(a: i64, b: i64) -> bool {
+    a == b || plain_function(a).is_some_and(|code| plain_function(b) == Some(code))
+}
+
+/// The code of a function value that keeps no values: a closure whose one
+/// slot is its function's address (`Shape::Closure`).
+fn plain_function(p: i64) -> Option<u64> {
+    match crate::heap::slots(p) {
+        [code] => Some(*code),
+        _ => None,
     }
 }
 
@@ -255,7 +273,12 @@ fn hash_into(slot: i64, ty: Type, h: &mut FastHasher) {
             | Shape::Channel(_)
             | Shape::Reader(_)
             | Shape::Socket => crate::send::identity(slot).hash(h),
-            Shape::Error | Shape::Func(..) | Shape::Closure(_) => slot.hash(h),
+            Shape::Error => slot.hash(h),
+            // As `same_function`: by its code when it keeps no values.
+            Shape::Func(..) | Shape::Closure(_) => match plain_function(slot) {
+                Some(code) => code.hash(h),
+                None => slot.hash(h),
+            },
             Shape::Set(t) => items_of(slot)
                 .iter()
                 .step_by(2)

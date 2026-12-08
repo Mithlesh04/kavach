@@ -177,6 +177,9 @@ pub struct Closure<'a> {
     /// its body may name them (`json.schema<T>()`) wherever it is called.
     pub generics: HashMap<DefId, kavach_checker::Ty>,
     pub self_value: Option<Value<'a>>,
+    /// Whether it keeps no values, no variable and no `self`: then it is
+    /// the same function as any other made from its body (decision 0197).
+    pub keeps_nothing: bool,
     /// The generation of the program it was made in (`kavach run --hot`).
     pub generation: usize,
 }
@@ -270,6 +273,14 @@ impl PartialEq for Value<'_> {
             (Context(_, a), b) | (b, Context(_, a)) => **a == *b,
             (Ok(a), Ok(b)) | (Err(a), Err(b)) => a == b,
             (Func(a), Func(b)) => a == b,
+            // Only `std.memo` compares functions: the very same value, or
+            // the same lambda keeping no values, as native code does
+            // (decision 0197).
+            (Closure(a), Closure(b)) => {
+                let plain = a.keeps_nothing && b.keeps_nothing;
+                Rc::ptr_eq(a, b)
+                    || plain && std::ptr::eq(a.body, b.body) && a.generics == b.generics
+            }
             (Member(s, a), Member(t, b)) => s == t && a == b,
             _ => false,
         }

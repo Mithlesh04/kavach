@@ -1,0 +1,19 @@
+// Rule: A copy of a memo shares what it keeps, as a copy of a `Shared` does: a result kept through one copy is given through the other.
+// Spec: 14.37
+// expect output: 144
+// expect output: 144
+// expect output: runs: 1
+
+use std.memo
+
+fn main() {
+    const runs = Shared(0)
+    const square = memo.new((n: Int) => {
+        runs.update(r => r + 1)
+        n * n
+    })
+    const copy = square
+    print(square.call(12))
+    print(copy.call(12))
+    print(`runs: {runs.get()}`)
+}

@@ -1,6 +1,6 @@
 # 14. Standard library: services and tools
 
-Conformance tests for std.log (14.12), std.term (14.13), std.random (14.15), std.agents (14.16), std.crypto (14.19), std.base64 (14.20), std.compress (14.21), std.process (14.23) and std.uuid (14.36). Part of the [14-standard-library](README.md) list; format: [../README.md](../README.md).
+Conformance tests for std.log (14.12), std.term (14.13), std.random (14.15), std.agents (14.16), std.crypto (14.19), std.base64 (14.20), std.compress (14.21), std.process (14.23), std.uuid (14.36) and std.memo (14.37). Part of the [14-standard-library](README.md) list; format: [../README.md](../README.md).
 
 | Spec | Test | Rule | Expects |
 |---|---|---|---|
@@ -130,3 +130,8 @@ Conformance tests for std.log (14.12), std.term (14.13), std.random (14.15), std
 | 14.36 | [uuid-v4-is-random-with-version-4.kav](uuid-v4-is-random-with-version-4.kav) | `uuid.v4()` gives a random UUID of version 4 and RFC 9562's variant. | runs |
 | 14.36 | [uuid-v7-sorts-by-time.kav](uuid-v7-sorts-by-time.kav) | `uuid.v7()` holds the milliseconds in its first 48 bits, so a later one sorts after an earlier one. | test pass |
 | 14.36 | [uuids-are-text-in-json.kav](uuids-are-text-in-json.kav) | A `Uuid` is its text in JSON; other text is a problem; its schema has format `uuid`. | runs |
+| 14.37 | [a-memo-keeps-the-result-while-props-are-equal.kav](a-memo-keeps-the-result-while-props-are-equal.kav) | A memo gives its kept result while its props equal the last call's, even built anew, and runs its function again when they change. | runs |
+| 14.37 | [a-memo-takes-a-function-named-twice-as-the-same.kav](a-memo-takes-a-function-named-twice-as-the-same.kav) | A memo takes a named function as the same function value each time it is named. | runs |
+| 14.37 | [a-memo-takes-a-lambda-keeping-nothing-made-twice-as-the-same.kav](a-memo-takes-a-lambda-keeping-nothing-made-twice-as-the-same.kav) | A memo takes a lambda that keeps no values, made again from the same place, as the same function value, in a method too when it doesn't use `self`. | runs |
+| 14.37 | [a-memo-takes-a-lambda-keeping-values-made-twice-as-new.kav](a-memo-takes-a-lambda-keeping-values-made-twice-as-new.kav) | A memo takes a lambda that keeps values (a variable or `self`), made again, as a new function value, even with equal values; a copy of one is the same. | runs |
+| 14.37 | [a-memos-copies-share-what-is-kept.kav](a-memos-copies-share-what-is-kept.kav) | A copy of a memo shares what it keeps, as a copy of a `Shared` does. | runs |

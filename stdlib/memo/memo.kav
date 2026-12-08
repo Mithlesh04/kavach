@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.memo (spec 14.37, decision 0197): a function's last result, given
+// again while it is asked about the same props. The one place `==` may
+// compare values that hold functions: each compares as the very same
+// function value (spec 1.8).
+
+/// The last props and the result `f` gave for them.
+type Last<P, R> {
+    props: P
+    result: R
+}
+
+/// A memo of a function: the last props it was called with and its result.
+/// Copies share what is kept, as copies of a `Shared` do.
+pub type Memo<P, R> {
+    f: fn(P) -> R
+    last: Shared<Last<P, R>?>
+
+    /// The kept result when `props` is the same as the last call's props;
+    /// otherwise `f(props)`, kept for the next call.
+    pub fn call(self, props: P) -> R {
+        if let l = self.last.get() {
+            if l.props == props {
+                return l.result
+            }
+        }
+        const result = self.f(props)
+        self.last.update(_ => Last(props: props, result: result))
+        result
+    }
+}
+
+/// A memo of `f` that keeps nothing yet.
+pub fn new<P, R>(f: fn(P) -> R) -> Memo<P, R> {
+    const nothing: Last<P, R>? = none
+    Memo(f: f, last: Shared(nothing))
+}

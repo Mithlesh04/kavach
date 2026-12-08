@@ -47,3 +47,4 @@
 | `std.agents` | A durable agent's call key, and the approvals that wait (14.16) | none; `Approvals` to list or answer approvals |
 | `std.clipboard` | The system clipboard (14.17) | `Clipboard` |
 | `std.uuid` | UUIDs: reading, writing, `v4` and `v7` (14.36) | `Random` to make one |
+| `std.memo` | A function's last result, kept while its props stay the same (14.37) | none |

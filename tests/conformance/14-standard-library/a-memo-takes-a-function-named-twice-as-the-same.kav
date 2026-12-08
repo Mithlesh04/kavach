@@ -1,0 +1,25 @@
+// Rule: A memo takes a named function as the same function value each time it is named.
+// Spec: 14.37
+// expect output: Save
+// expect output: Save
+// expect output: runs: 1
+
+use std.memo
+
+type Button {
+    label: String
+    on_click: fn() -> Int
+}
+
+fn save() -> Int { 1 }
+
+fn main() {
+    const runs = Shared(0)
+    const button = memo.new((b: Button) => {
+        runs.update(n => n + 1)
+        b.label
+    })
+    print(button.call(Button(label: "Save", on_click: save)))
+    print(button.call(Button(label: "Save", on_click: save)))
+    print(`runs: {runs.get()}`)
+}

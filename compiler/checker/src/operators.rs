@@ -166,9 +166,12 @@ impl Checker<'_> {
     /// error (spec 1.8): two functions can't be told equal reliably.
     /// Comparing with `none` stays: it asks whether a value is there.
     /// A type parameter compared here is checked at each call instead.
+    /// `std.memo` alone compares functions, as the very same function
+    /// value (decision 0197).
     fn no_fn_compare(&mut self, op: BinaryOp, l: &Expr, r: &Expr, t: &Ty) {
         let none = |e: &Expr| matches!(e.kind, ExprKind::None);
-        if none(l) || none(r) {
+        let module = &self.res.modules[self.res.module_at(l.span.start)].name;
+        if none(l) || none(r) || module == "std.memo" {
             return;
         }
         let ty = self.inf.resolve(t);

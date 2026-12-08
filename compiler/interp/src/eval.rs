@@ -399,13 +399,16 @@ impl<'a> Interp<'a> {
         // lambda in it would make a cycle.
         let used = self.lambda_uses(body);
         let frame = self.frames.last().expect("a frame");
-        let captured = (used.iter())
+        let captured: std::collections::HashMap<_, _> = (used.iter())
             .filter_map(|d| Some((*d, frame.vars.get(d)?.clone())))
             .collect();
+        // As native code keeps `self`: when the lambda's text names it.
+        let uses_self = frame.self_value.is_some() && mentions_self(self.text(body.span));
         Value::Closure(Rc::new(Closure {
             params,
             body,
             dot,
+            keeps_nothing: captured.is_empty() && !uses_self,
             captured,
             generics: frame.generics.clone(),
             self_value: frame.self_value.clone(),
@@ -453,4 +456,12 @@ impl<'a> Interp<'a> {
         }
         Err(Flow::Fail(err))
     }
+}
+
+/// Whether lambda text uses `self`, as a word (as `compiler/lower` asks).
+fn mentions_self(text: &str) -> bool {
+    text.match_indices("self").any(|(i, _)| {
+        let word = |c: Option<char>| c.is_some_and(|c| c.is_alphanumeric() || c == '_');
+        !word(text[..i].chars().next_back()) && !word(text[i + 4..].chars().next())
+    })
 }

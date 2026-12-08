@@ -8,7 +8,7 @@ The tests are listed in five files, by area:
 |---|---|---|
 | The core modules | 14.1 to 14.9 | Below |
 | Networking | 14.10, 14.11, 14.14 | [network.md](network.md) |
-| Services and tools | 14.12, 14.13, 14.15, 14.16, 14.19 to 14.21, 14.23, 14.32, 14.36 | [services-and-tools.md](services-and-tools.md) |
+| Services and tools | 14.12, 14.13, 14.15, 14.16, 14.19 to 14.21, 14.23, 14.32, 14.36, 14.37 | [services-and-tools.md](services-and-tools.md) |
 | The machine and media | 14.17, 14.18, 14.22, 14.24 to 14.31, 14.33 | [machine-and-media.md](machine-and-media.md) |
 | Tables | 14.34 | [tables.md](tables.md) |
 

@@ -364,6 +364,11 @@ pub(crate) const BUILTIN: &[(&str, &str, &str)] = &[
         include_str!("../../../stdlib/uuid/uuid.kav"),
     ),
     (
+        "std/memo.kav",
+        "std.memo",
+        include_str!("../../../stdlib/memo/memo.kav"),
+    ),
+    (
         "std/clipboard.kav",
         "std.clipboard",
         include_str!("../../../stdlib/clipboard/clipboard.kav"),

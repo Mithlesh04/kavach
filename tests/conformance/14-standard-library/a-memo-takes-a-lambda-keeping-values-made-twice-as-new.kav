@@ -1,0 +1,42 @@
+// Rule: A memo takes a lambda that keeps values (a variable or `self`), made again, as a new function value, even when the values are equal; a copy of one is the same.
+// Spec: 14.37
+// expect output: runs: 2
+// expect output: runs: 3
+// expect output: runs: 5
+
+use std.memo
+
+type Button {
+    label: String
+    on_click: fn() -> Int
+}
+
+type Panel {
+    title: String
+
+    fn close(self) -> fn() -> Int {
+        () => self.title.len()
+    }
+}
+
+fn handler(n: Int) -> fn() -> Int {
+    () => n
+}
+
+fn main() {
+    const runs = Shared(0)
+    const button = memo.new((b: Button) => {
+        runs.update(n => n + 1)
+        b.label
+    })
+    const _ = button.call(Button(label: "Open", on_click: handler(2)))
+    const _ = button.call(Button(label: "Open", on_click: handler(2)))
+    print(`runs: {runs.get()}`)
+    const kept = handler(3)
+    const _ = button.call(Button(label: "Open", on_click: kept))
+    const _ = button.call(Button(label: "Open", on_click: kept))
+    print(`runs: {runs.get()}`)
+    const _ = button.call(Button(label: "Close", on_click: Panel(title: "a").close()))
+    const _ = button.call(Button(label: "Close", on_click: Panel(title: "a").close()))
+    print(`runs: {runs.get()}`)
+}
