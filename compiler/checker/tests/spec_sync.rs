@@ -105,8 +105,9 @@ fn check_program(path: &Path) -> Vec<String> {
             return Vec::new();
         }
         // Compiled as a program is, with the standard library modules
-        // every program has; only this file's errors count.
-        let c = compile(&src, &name, Options::default());
+        // every program has; only this file's errors count. By its path,
+        // so its embedded files are found beside it (spec 10.16).
+        let c = compile(&src, &path.to_string_lossy(), Options::default());
         let errors: Vec<(usize, String)> = c
             .messages
             .iter()
