@@ -1,6 +1,6 @@
 # 0117. Images in `std.image`: PNG and JPEG, as RGBA pixels
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [0192](decisions\0192-gif-and-webp-images.md) (GIF, WebP and animated frames)
 - **Date:** 2026-11-16
 
 ## Context
