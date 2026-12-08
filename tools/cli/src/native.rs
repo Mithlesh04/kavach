@@ -194,6 +194,9 @@ pub(crate) fn native(path: &str, args: &[&str]) -> ExitCode {
         Ok(p) => p,
         Err(code) => return code,
     };
+    if let Err(code) = crate::bundle::check_app(path) {
+        return code;
+    }
     if let Err(e) = load_c_files(&program) {
         eprintln!("error: {e}");
         return ExitCode::from(3);

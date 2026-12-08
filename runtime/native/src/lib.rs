@@ -206,6 +206,11 @@ pub fn start(path: &str, shapes: impl Into<Vec<kavach_kir::Shape>>) {
 /// bytes. The pointer is called as it is: any other is undefined
 /// behaviour.
 pub unsafe fn run_entry(entry: *const u8, fails: bool) -> i32 {
+    // A wrong `KAVACH_CORES` stops the program before it starts (4.9).
+    if let Err(why) = kavach_runtime_core::cores_asked() {
+        eprintln!("error: {why}");
+        return 2;
+    }
     rt::set_stack_limit(STACK_SIZE);
     rt_coroutines::make_host();
     let check_leaks = std::env::var_os("KAVACH_CHECK_LEAKS").is_some();

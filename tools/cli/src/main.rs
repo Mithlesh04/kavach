@@ -362,6 +362,9 @@ fn command(path: &str, run: impl FnOnce(&Compiled) -> kavach_interp::Output) -> 
         Ok(c) => c,
         Err(code) => return code,
     };
+    if let Err(code) = bundle::check_app(path) {
+        return code;
+    }
     let output = run(&compiled);
     let _ = std::io::stdout().write_all(output.stdout.as_bytes());
     let _ = std::io::stderr().write_all(output.stderr.as_bytes());

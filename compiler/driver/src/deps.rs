@@ -355,3 +355,34 @@ pub fn sources(top: &Path) -> Vec<Source> {
     }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    /// A dependency that asks for two of `tag`, `branch` and `rev`, or
+    /// whose name is not in lowercase, is an error naming the entry
+    /// (spec 10.12).
+    #[test]
+    fn a_wrong_entry_is_an_error_naming_it() {
+        let dir = std::env::temp_dir().join(format!("kavach-deps-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let entries = [
+            (
+                "pay = { git = \"https://example.com/pay\", tag = \"v1\", branch = \"main\" }",
+                "dependency `pay`",
+                "give at most one of",
+            ),
+            (
+                "Pay = { path = \"../pay\" }",
+                "dependency `Pay`",
+                "lowercase",
+            ),
+        ];
+        for (entry, named, why) in entries {
+            let toml = format!("[package]\nname = \"app\"\n\n[dependencies]\n{entry}\n");
+            std::fs::write(dir.join("kavach.toml"), toml).unwrap();
+            let err = super::declared(&dir).err().unwrap_or_default();
+            assert!(err.starts_with(named) && err.contains(why), "{err}");
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

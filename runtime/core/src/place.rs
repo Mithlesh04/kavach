@@ -61,10 +61,7 @@ pub fn program_cores() -> usize {
     static CORES: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
     *CORES.get_or_init(|| {
         let machine = std::thread::available_parallelism().map_or(1, |n| n.get());
-        let asked = std::env::var("KAVACH_CORES")
-            .ok()
-            .and_then(|v| v.trim().parse::<usize>().ok());
-        let asked = asked.or_else(|| std::env::var_os("KAVACH_SERIAL").map(|_| 1));
+        let asked = cores_asked().ok().flatten();
         let file = FILE_CORES.load(std::sync::atomic::Ordering::Relaxed);
         let asked = asked.or((file > 0).then_some(file));
         if let Some(note) = asked.and_then(|n| cap_note(n, machine))
@@ -74,6 +71,30 @@ pub fn program_cores() -> usize {
         }
         asked.map_or(machine, |n| n.clamp(1, machine))
     })
+}
+
+/// The cores `KAVACH_SERIAL` and `KAVACH_CORES` ask for (spec 4.9):
+/// `KAVACH_SERIAL` is 1, and wins. A `KAVACH_CORES` that is no whole
+/// number of 1 or more is an error, which stops the program at its start.
+pub fn cores_asked() -> Result<Option<usize>, String> {
+    let cores = std::env::var("KAVACH_CORES").ok();
+    cores_from(
+        cores.as_deref(),
+        std::env::var_os("KAVACH_SERIAL").is_some(),
+    )
+}
+
+fn cores_from(cores: Option<&str>, serial: bool) -> Result<Option<usize>, String> {
+    match cores {
+        _ if serial => Ok(Some(1)),
+        None => Ok(None),
+        Some(v) => match v.trim().parse::<usize>() {
+            Ok(n) if n > 0 => Ok(Some(n)),
+            _ => Err(format!(
+                "KAVACH_CORES={v}: write how many cores the program may use, 1 or more (spec 4.9)"
+            )),
+        },
+    }
 }
 
 /// What `KAVACH_PAR_LOG` prints when more cores are asked for than the
@@ -153,5 +174,20 @@ mod tests {
         );
         assert_eq!(super::cap_note(10, 10), None);
         assert_eq!(super::cap_note(1, 10), None);
+    }
+
+    /// `KAVACH_CORES` must be a whole number of 1 or more;
+    /// `KAVACH_SERIAL` wins over it, even over a wrong one.
+    #[test]
+    fn cores_asked_for_are_checked() {
+        use super::cores_from;
+        assert_eq!(cores_from(None, false), Ok(None));
+        assert_eq!(cores_from(Some(" 3 "), false), Ok(Some(3)));
+        for bad in ["0", "abc", "-2", ""] {
+            let why = cores_from(Some(bad), false).unwrap_err();
+            assert!(why.starts_with(&format!("KAVACH_CORES={bad}: ")), "{why}");
+        }
+        assert_eq!(cores_from(Some("8"), true), Ok(Some(1)));
+        assert_eq!(cores_from(Some("abc"), true), Ok(Some(1)));
     }
 }

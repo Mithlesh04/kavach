@@ -64,8 +64,8 @@ pub use messages::{
 pub use num_bigint::BigInt;
 pub use numbers::{big_pow, float_near, float32_near, int_pow, push_svarint, push_varint};
 pub use place::{
-    GpuPlace, PROGRAM_ROUNDS, RoundCount, cap_note, cores, gpu_place, place_count_panic,
-    program_cores, set_file_cores, set_place_hook,
+    GpuPlace, PROGRAM_ROUNDS, RoundCount, cap_note, cores, cores_asked, gpu_place,
+    place_count_panic, program_cores, set_file_cores, set_place_hook,
 };
 pub use print::{format_float, format_float32, push_float, quoted};
 pub use text_methods::{MAX_REPEAT, repeat};

@@ -371,3 +371,35 @@ fn a_bundle_holds_the_app_for_this_system() {
     let err = String::from_utf8_lossy(&bad.stderr);
     assert!(err.contains("`[build] categories`"), "{err}");
 }
+
+/// `kavach run` checks the app's settings as `kavach build` does (spec
+/// 10.17), so a project that runs also builds: in the interpreter and
+/// with `--native`.
+#[test]
+fn kavach_run_checks_the_app_settings() {
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-run-settings-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("icon.png"), png()).unwrap();
+    let toml = notes_toml("identifier = \".notes\"\n");
+    std::fs::write(dir.join("kavach.toml"), toml).unwrap();
+    std::fs::write(dir.join("main.kav"), "fn main() {\n    print(\"hi\")\n}\n").unwrap();
+    let run = |native: bool| {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_kavach"));
+        cmd.arg("run");
+        if native {
+            cmd.arg("--native");
+        }
+        cmd.arg("main.kav").current_dir(&dir).output().unwrap()
+    };
+    let (interpreted, native) = (run(false), run(true));
+    let _ = std::fs::remove_dir_all(&dir);
+    for out in [interpreted, native] {
+        let err = String::from_utf8_lossy(&out.stderr);
+        assert!(!out.status.success() && out.stdout.is_empty(), "{err}");
+        assert!(
+            err.contains("`identifier = \".notes\"` in `[build]`"),
+            "{err}"
+        );
+    }
+}

@@ -244,7 +244,12 @@ fn main_of(i: &mut interp::Interp<'_>, args: &[String], dry_run: bool) -> i32 {
     // builds the program, before `main` runs, as native code does
     // (spec 10.5).
     let (version, answers) = program.program_version();
-    // `[run] cores` (spec 4.9), before anything asks how many.
+    // `[run] cores` (spec 4.9), before anything asks how many; a wrong
+    // `KAVACH_CORES` stops the program first.
+    if let Err(why) = kavach_runtime_core::cores_asked() {
+        i.err.push_str(&format!("error: {why}\n"));
+        return 2;
+    }
     let run = &program.config.run;
     if let Some(n) = run.cores {
         kavach_runtime_core::set_file_cores(n as usize);

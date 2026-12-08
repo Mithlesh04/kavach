@@ -62,6 +62,15 @@ pub(crate) fn app_info(file: &Path) -> Result<AppInfo, String> {
     Ok(app)
 }
 
+/// The app's settings checked for `kavach run` too, as `kavach build`
+/// checks them (spec 10.17): a project that runs also builds.
+pub(crate) fn check_app(file: &str) -> Result<(), std::process::ExitCode> {
+    app_info(Path::new(file)).map(drop).map_err(|e| {
+        eprintln!("error: {e}");
+        std::process::ExitCode::from(2)
+    })
+}
+
 /// Where the program goes, and what `kavach build` names as built: the
 /// executable `out` (or one named after `file` here), or with `--bundle`
 /// the program in its bundle, whose other files are written now, in the
