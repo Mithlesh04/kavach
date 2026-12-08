@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-11-18
+- **Note (2026-12-09):** point 5 is changed: map patterns are written with braces too, `const {"host": h} = config`, as a maintainer chose in the usage review (B18, 2026-12-08); a record pattern names its fields without quotes, so the two don't clash (spec 1.12).
 
 ## Context
 
