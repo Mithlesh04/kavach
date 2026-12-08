@@ -44,8 +44,10 @@ pub type ImageFrame {
 /// refused from its header. A JPEG file is turned upright as its EXIF
 /// data says, and one whose longer side is past `max_side` is decoded at
 /// 1/2, 1/4 or 1/8 of its size, its longer side still at least
-/// `max_side` (spec 14.29).
+/// `max_side` (spec 14.29). A negative `most` breaks the contract, as
+/// in `compress.decode`.
 pub fn decode(bytes: Bytes, most: Int = 64_000_000, max_side: Int = 65_535) -> Image ! ImageError
+    require most >= 0
     require max_side >= 1
 {
     try kept(try image.decode_id(bytes, most, max_side))
@@ -54,7 +56,9 @@ pub fn decode(bytes: Bytes, most: Int = 64_000_000, max_side: Int = 65_535) -> I
 /// Every frame of an animated GIF or WebP file, in order, each the whole
 /// picture; a still picture is one frame of 0 ms. All the frames' pixels
 /// together are at most `most` bytes (spec 14.29).
-pub fn decode_frames(bytes: Bytes, most: Int = 64_000_000) -> [ImageFrame] ! ImageError {
+pub fn decode_frames(bytes: Bytes, most: Int = 64_000_000) -> [ImageFrame] ! ImageError
+    require most >= 0
+{
     // Each frame's picture number, then its duration.
     const ids = try image.frames_id(bytes, most)
     let frames: [ImageFrame] = []

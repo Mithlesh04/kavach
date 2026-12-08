@@ -29,8 +29,12 @@ impl<'a> Interp<'a> {
             "equal" => Ok(Value::Bool(crypto::equal(&bytes(0), &bytes(1)))),
             "random_bytes" => {
                 let n = match args.first() {
-                    Some(Value::Int(n, _)) => usize::try_from(*n).unwrap_or(0),
+                    Some(Value::Int(n, _)) => *n,
                     _ => 0,
+                };
+                // `require n >= 0` (spec 14.19).
+                let Ok(n) = usize::try_from(n) else {
+                    return Err(self.panic("contract failed: require n >= 0", span));
                 };
                 // A `MemoryError` when the system won't give them (spec 5.10).
                 return crypto::random_bytes(n)

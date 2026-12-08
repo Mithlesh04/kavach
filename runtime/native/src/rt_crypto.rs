@@ -39,7 +39,7 @@ fn done(r: Result<i64, CryptoFail>) -> i64 {
 /// by its number.
 const OBJECTS: [usize; 18] = [1, 1, 2, 2, 0, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 2, 2, 1];
 
-crate::rt_data::entry!(kv_rt_crypto, |op, a, b, c, code, _line| {
+crate::rt_data::entry!(kv_rt_crypto, |op, a, b, c, code, line| {
     let ty = type_of(code);
     let bytes = |p: i64| with_bytes(p, <[u8]>::to_vec);
     let text = |p: i64| str_of(p);
@@ -72,6 +72,8 @@ crate::rt_data::entry!(kv_rt_crypto, |op, a, b, c, code, _line| {
         1 => new_bytes(crypto::sha512(&bytes(a)), ty),
         2 => new_bytes(crypto::hmac_sha256(&bytes(a), &bytes(b)), ty),
         3 => i64::from(crypto::equal(&bytes(a), &bytes(b))),
+        // `require n >= 0` (spec 14.19).
+        4 if a < 0 => crate::rt::panic_with("contract failed: require n >= 0", line),
         4 => match crypto::random_bytes(usize::try_from(a).unwrap_or(0)) {
             Ok(v) => new_bytes(v, ty),
             // A `MemoryError` (spec 5.10).

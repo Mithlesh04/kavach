@@ -1,0 +1,15 @@
+// Rule: `crypto.random_bytes(n)` requires `n >= 0`: a negative count is a contract panic.
+// Spec: 14.19
+// expect output: 0
+// expect panic: contract failed: require n >= 0
+
+use std.crypto
+
+fn count(n: Int) -> Int {
+    n - 1
+}
+
+fn main() {
+    print(crypto.random_bytes(count(1)).len())
+    print(crypto.random_bytes(count(0)).len())
+}
