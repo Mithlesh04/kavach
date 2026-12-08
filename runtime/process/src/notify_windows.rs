@@ -94,7 +94,10 @@ fn toast(app: &str, xml: &str) -> Result<(), String> {
     let text = Text::new(xml)?;
     check(io.call(LOAD_XML, text.0), "read the notification")?;
     let doc = doc.cast(&XML_DOCUMENT)?;
-    let manager = Object::factory("Windows.UI.Notifications.ToastNotificationManager", &MANAGER)?;
+    let manager = Object::factory(
+        "Windows.UI.Notifications.ToastNotificationManager",
+        &MANAGER,
+    )?;
     let id = Text::new(app)?;
     let notifier = manager.make(NOTIFIER_WITH_ID, id.0)?;
     let maker = Object::factory("Windows.UI.Notifications.ToastNotification", &TOAST_FACTORY)?;
@@ -159,7 +162,11 @@ fn failed(what: &str, code: HRESULT) -> String {
 }
 
 fn check(code: HRESULT, what: &str) -> Result<(), String> {
-    if code < 0 { Err(failed(what, code)) } else { Ok(()) }
+    if code < 0 {
+        Err(failed(what, code))
+    } else {
+        Ok(())
+    }
 }
 
 /// A WinRT string, deleted when dropped.

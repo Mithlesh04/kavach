@@ -75,9 +75,8 @@ impl<'a> Interp<'a> {
             #[cfg(feature = "system")]
             let shown = kavach_runtime_process::notify::show(&text(0), &text(1));
             #[cfg(not(feature = "system"))]
-            let shown: Result<(), String> = Err(
-                "the playground has no notifications: run this program with kavach run".into(),
-            );
+            let shown: Result<(), String> =
+                Err("the playground has no notifications: run this program with kavach run".into());
             return match shown {
                 Ok(()) => Ok(Value::Unit),
                 Err(why) => Err(fail(self, why)),

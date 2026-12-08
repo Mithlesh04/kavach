@@ -373,9 +373,7 @@ fn notify_dir(how: &str) -> std::path::PathBuf {
 #[cfg(not(windows))]
 #[test]
 fn notify_says_it_is_unbuilt_and_tests_show_nothing() {
-    let want = "Unavailable(reason: \"notifications aren't built on this system yet\")
-done
-";
+    let want = "Unavailable(reason: \"notifications aren't built on this system yet\")\ndone\n";
     for mode in [Mode::Interpreted, Mode::Native, Mode::Built] {
         let dir = notify_dir(&format!("{mode:?}"));
         let (out, err) = run_in(&dir, mode);
@@ -405,7 +403,6 @@ fn notify_shows_a_toast_in_every_mode() {
         let dir = notify_dir(&format!("{mode:?}"));
         let (out, err) = run_in(&dir, mode);
         let _ = std::fs::remove_dir_all(&dir);
-        assert_eq!(out, "done
-", "{mode:?}: {err}");
+        assert_eq!(out, "done\n", "{mode:?}: {err}");
     }
 }
