@@ -1,9 +1,9 @@
-// Rule: `image.decode(bytes, most:)` refuses a picture whose pixels would take more than `most` bytes (64,000,000 unless given) with `BadImage`, from its header; a negative `most` is `BadImage` too.
+// Rule: `image.decode(bytes, most:)` refuses a picture whose pixels would take more than `most` bytes (64,000,000 unless given) with `BadImage`, from its header; a `most` of 0 refuses every picture.
 // Spec: 14.29
 // Checks: misuse
 // expect output: 4 × 4
 // expect output: BadImage(reason: "the picture would be 4 × 4 pixels, 64 bytes, more than 63")
-// expect output: BadImage(reason: "`most` is -1: it can't be below 0")
+// expect output: BadImage(reason: "the picture would be 4 × 4 pixels, 64 bytes, more than 0")
 // expect output: 4 × 4
 
 use std.image
@@ -17,6 +17,6 @@ fn main() {
     const file = image.png(image.new(4, 4, (0..64).map(i => UInt8(i * 3))))
     print(read(file, 64))                    // 4 × 4 pixels are 64 bytes
     print(read(file, 63))
-    print(read(file, -1))
+    print(read(file, 0))
     print(read(file, 64_000_000))
 }
