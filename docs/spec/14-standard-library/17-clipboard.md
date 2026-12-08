@@ -52,8 +52,8 @@ fn main() ! Error uses Clipboard, Console {
 }
 ```
 
-- `read_html` gives the HTML as the system holds it. Windows and Linux give back what was written; macOS wraps it in a whole document (`<html>`, `<head>`, `<body>`), and HTML another program copied may be either. Empty HTML reads as `none` (for a maintainer's review).
-- `read_files` gives each file's full path, in the order they were copied. An empty list reads as `none` (for a maintainer's review). Writing a list of files is not in yet (open question 14).
+- `read_html` gives the HTML as the system holds it. Windows and Linux give back what was written; macOS wraps it in a whole document (`<html>`, `<head>`, `<body>`), and HTML another program copied may be either. Empty HTML reads as `none` (accepted as built by a maintainer, 2026-12-09).
+- `read_files` gives each file's full path, in the order they were copied. An empty list reads as `none` (accepted as built by a maintainer, 2026-12-09). Writing a list of files is not in yet (open question 14).
 - On Linux with X11, text, HTML or a picture a program writes stays on the clipboard only while the program runs, as X11 keeps it with the program that wrote it; a clipboard manager (most desktops have one) keeps it after.
 - Under `kavach test` the clipboard is a fake in memory that starts empty (11.5) and holds text, a picture, or HTML with its text as the real one does, so a test never reads or changes the real one. It never holds files, as nothing in Kavach writes them: `read_files` gives `none` there.
 - The clipboard comes through the `arboard` crate ([decision 0066](../../decisions/0066-clipboard-through-arboard.md)), pictures through its `image-data` feature ([decision 0176](../../decisions/0176-clipboard-images.md)), HTML and files through its `html` and `file_list`. Writing a list of files, and other kinds of content, are an open question (14).

@@ -43,9 +43,9 @@ for f in frames {
 }
 ```
 
-- An `ImageFrame` is a record of `image: Image` and `duration_ms: Int`. It is not named `Frame`: `std.gpu` has a `Frame` (14.24), and a program names a standard library type without its module, as it names `Image` (for a maintainer's review).
+- An `ImageFrame` is a record of `image: Image` and `duration_ms: Int`. It is not named `Frame`: `std.gpu` has a `Frame` (14.24), and a program names a standard library type without its module, as it names `Image` (accepted as built by a maintainer, 2026-12-09).
 - Each frame is the whole picture, as wide and high as the file says. A file stores most frames as a smaller part drawn over the frames before it; `decode_frames` draws them as the file says, so a program never does. A GIF frame's transparent pixels leave what is under them; after a frame, the file may clear its part to transparent, or put back the picture from before it. A WebP frame is blended over what is under it, or replaces it, as the file says.
-- `duration_ms` is the time the file gives, as it gives it: a GIF counts in hundredths of a second, so it is a multiple of 10, and a frame may say 0. A program chooses how to show a frame of 0 ms; web browsers show it for 100 ms (for a maintainer's review).
+- `duration_ms` is the time the file gives, as it gives it: a GIF counts in hundredths of a second, so it is a multiple of 10, and a frame may say 0. A program chooses how to show a frame of 0 ms; web browsers show it for 100 ms (accepted as built by a maintainer, 2026-12-09).
 - How many times the animation repeats is not given: a program chooses.
 - `most` counts the pixels of all the frames together, four bytes a pixel: a WebP file says how many frames it has, so it is refused from its header; a GIF file doesn't, so it is refused at the frame that goes past `most`. Either way it is `BadImage`, and no frame is given. One frame's own pixels are at most `most` bytes too.
 - For `decode_frames`, a cut or damaged file is `BadImage`, even when its first frames could be read. `image.decode` reads only as far as the first frame, so it reads a GIF file cut after it.
