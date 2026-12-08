@@ -345,7 +345,10 @@ fn a_bundle_holds_the_app_for_this_system() {
         let plist = String::from_utf8(plist.unwrap()).unwrap();
         assert!(plist.contains("<string>Notes</string>"), "{plist}");
         assert!(plist.contains("<key>CFBundleURLTypes</key>"), "{plist}");
-        assert!(plist.contains("<key>CFBundleDocumentTypes</key>"), "{plist}");
+        assert!(
+            plist.contains("<key>CFBundleDocumentTypes</key>"),
+            "{plist}"
+        );
         assert_eq!(&mac_icon.unwrap()[..4], b"icns");
     } else {
         assert!(linux_program);

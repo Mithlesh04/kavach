@@ -128,7 +128,11 @@ fn every_default_is_the_listed_one() {
         ("[build]", "company", format!("{:?}", c.build.company)),
         ("[build]", "copyright", format!("{:?}", c.build.copyright)),
         ("[build]", "categories", format!("{:?}", c.build.categories)),
-        ("[build]", "url_schemes", format!("{:?}", c.build.url_schemes)),
+        (
+            "[build]",
+            "url_schemes",
+            format!("{:?}", c.build.url_schemes),
+        ),
         ("[build]", "file_types", format!("{:?}", c.build.file_types)),
         ("[limits]", "file_lines", c.limits.file_lines.to_string()),
         ("[limits]", "fn_lines", c.limits.fn_lines.to_string()),

@@ -5,8 +5,8 @@
 //! The app's settings, which every `kavach build` checks and gives the
 //! linker, and `kavach build --bundle` (spec 10.17, decision 0156).
 
-use kavach_link::{AppInfo, FileType};
 use kavach_link::bundle::{self, System};
+use kavach_link::{AppInfo, FileType};
 use std::path::{Path, PathBuf};
 
 /// Takes `--bundle` out of `build`'s arguments (it comes before the
