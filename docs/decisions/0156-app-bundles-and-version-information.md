@@ -3,6 +3,7 @@
 - **Status:** Accepted (chosen while a maintainer was away, 2026-12-01; for review)
 - **Date:** 2026-12-01
 - **Changes:** spec [10.17](../spec/10-modules-and-packages/17-shipping-an-app.md), 10.4, 10.5 and 10.11; `compiler/backend/cranelift` (`app_info.rs`, `bundle.rs`, `resources.rs`), `compiler/driver`, the command-line tool
+- **Note (2026-12-09):** built further under the same choice: `[build] url_schemes` and `file_types` written into the bundles, a `MimeType=` line and a shared MIME file on Linux, `CFBundleURLTypes` and `CFBundleDocumentTypes` on macOS, nothing on Windows until an installer (spec 10.17 "Links and files the app opens").
 
 ## Context
 
