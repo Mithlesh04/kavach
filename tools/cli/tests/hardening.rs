@@ -76,7 +76,10 @@ fn check(file: &Path, what: &str) {
     assert!(line("Type:").contains("DYN"), "{what}: {}", line("Type:"));
     // The flags column is `RW` for a stack that can't run as code.
     let stack = line("GNU_STACK");
-    assert!(stack.contains("RW") && !stack.contains("RWE"), "{what}: {stack}");
+    assert!(
+        stack.contains("RW") && !stack.contains("RWE"),
+        "{what}: {stack}"
+    );
     line("GNU_RELRO");
     assert!(text.contains("BIND_NOW"), "{what}: no BIND_NOW in\n{text}");
 }
