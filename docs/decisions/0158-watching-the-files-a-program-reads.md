@@ -49,6 +49,7 @@ For a change beyond bodies, the first changed declaration is named: `changed the
 - The messages changed form, from `-- changed: X, running again` to `-- running again: X changed`. Nothing reads them but people; there are no users to break.
 - A run that isn't watched pays one atomic load per file read.
 - Native code (`kavach run --watch --native`) doesn't note its reads: its runtime would need the same hook. Its source, `kavach.toml` and embedded files are watched as before.
+  - Note (2026-12-08): built since. Both engines note their reads through `runtime/core/src/reads.rs`, so `run --watch --native` reruns on a file the program read too (spec 10.5).
 - A file read through a C library, or by another program the program starts, isn't seen.
 
 ## Alternatives considered
