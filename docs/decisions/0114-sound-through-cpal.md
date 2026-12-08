@@ -1,6 +1,6 @@
 # 0114. Sound through `cpal`: a runtime mixer, `Audio` and `Microphone`
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [0151](0151-alsa-loaded-on-first-use.md) (ALSA loaded on first use) and [0193](0193-sound-files-through-symphonia.md) (sound files through Symphonia)
 - **Date:** 2026-11-15
 
 ## Context
