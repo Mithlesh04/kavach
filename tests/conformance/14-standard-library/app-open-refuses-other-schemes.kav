@@ -1,0 +1,14 @@
+// Rule: `app.open` hands on only `http`, `https` and `mailto` links and paths; any other scheme, `file:` too, fails with `Unavailable`, as a scheme can start any program installed for it.
+// Spec: 14.30
+// Checks: misuse
+// expect output: Unavailable(reason: "`ftp:` isn't opened: only http, https, mailto and files are")
+// expect output: Unavailable(reason: "`javascript:` isn't opened: only http, https, mailto and files are")
+// expect output: Unavailable(reason: "`file:` isn't opened: only http, https, mailto and files are")
+
+use std.app
+
+fn main() uses Process, Console {
+    for target in ["ftp://example.com", "JavaScript:alert(1)", "file:///etc/hosts"] {
+        app.open(target) catch e => print(`{e}`)
+    }
+}

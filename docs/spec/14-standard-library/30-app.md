@@ -1,6 +1,6 @@
 # 14.30 std.app
 
-What a desktop program or game needs from the system it runs on ([decision 0118](../../decisions/0118-app-folders-crash-reports-and-dialogs.md)): its own folders for saves, settings and caches, a report when it crashes, the system's dialogs, the person's languages and region, and keeping the screen awake.
+What a desktop program or game needs from the system it runs on ([decision 0118](../../decisions/0118-app-folders-crash-reports-and-dialogs.md)): its own folders for saves, settings and caches, a report when it crashes, the system's dialogs, the person's languages and region, keeping the screen awake, and opening a link or file with the program the person chose for it.
 
 ```kavach
 use std.app
@@ -63,7 +63,7 @@ const images = Filter(name: "Images", extensions: ["png", "jpg"])
 const photo = app.open_file("Choose a photo", filters: [images])
 ```
 
-- `AppError` is `Unavailable(reason: String)`: the system gives no such folder (no home folder, as for some services), or it can't be made. A `name` that is empty, `.` or `..`, or holds `/` or `\`, is `Unavailable` too: `app.data_dir("../saves")` fails.
+- `AppError` is `Unavailable(reason: String)`: the system gives no such folder (no home folder, as for some services), or it can't be made; for `app.open`, the link or file can't be opened (below). A `name` that is empty, `.` or `..`, or holds `/` or `\`, is `Unavailable` too: `app.data_dir("../saves")` fails.
 - A dialog gives a path the person chose; reading or writing it still needs `Fs` (8.1).
 - On a machine with no screen a dialog gives `none`, or `false` for `confirm`.
 - On the fake file system (11.5; `with Fs = fake` in a `test` block, 11.8), a folder is the path `/fake/data/name` (or `config`, `cache`) and none is made, and `crash_reports` writes nothing.
@@ -121,6 +121,23 @@ fn show_slides(count: Int) uses Window, Clock {
 | Linux | Nothing yet. The desktop portal's `Inhibit` (`org.freedesktop.portal.Inhibit`, for idle) comes with D-Bus |
 | macOS | Nothing yet |
 
+**Opening with the system's program.** `app.open(target) ! AppError` hands a link or a file to the program the person chose for it: a web page to their browser, a `mailto:` link to their mail program, a PDF to their PDF reader. It needs `Process`, as it starts another program (14.23), and opening a program's file runs that program.
+
+```kavach
+use std.app
+
+fn show_help() ! AppError uses Process {
+    try app.open("https://kavachlang.com/docs")
+}
+```
+
+- `target` is a link whose scheme is `http`, `https` or `mailto`, in any case (`HTTPS:`), or the path of a file or folder, relative to the folder the program runs in. Any other scheme fails, as a scheme can start any program installed for it: `app.open("ftp://example.com")` fails with ``Unavailable(reason: "`ftp:` isn't opened: only http, https, mailto and files are")``. A `file:` link is refused too: a file is given by its path.
+- A scheme is a letter, then letters, digits, `+`, `-` and `.`, then `:`. One letter alone is a Windows drive, so `C:\notes.txt` is a path. A file whose name looks like a link, as `notes:1`, is written `./notes:1`.
+- An empty target fails with `Unavailable`.
+- Inside a function that allows only some programs (`uses Process("git")`, 14.23), it fails with `Unavailable`, its reason naming `Process`: the system's program may be any.
+- It gives back once the system was asked. It doesn't wait for the program, nor say whether the program opened the file. Windows asks its shell (`ShellExecuteW`), which fails with `Unavailable` when there is no such file or no program opens its kind; Linux starts `xdg-open` and macOS `open`, which fail only when they are missing.
+- Under `kavach test` nothing is opened: `app.open` checks its target as above, then gives back as if the system had opened it. A `test` block given `Process` opens nothing either.
+
 ## Open questions
 
 - The line of each call in the list, which needs line tables (debug info) in built programs.
@@ -129,3 +146,4 @@ fn show_slides(count: Int) uses Window, Clock {
 - macOS keeps the person's languages and region in its own settings, which a program started from the Finder sees only there, not in `LANG`. Reading them (`CFLocale`) is not built yet, so such a program gets `[]` and `""`.
 - For a maintainer's review (`app.keep_awake`, 2026-12-08): it needs `Window`, not `System` or a capability of its own, as it is about the screen; it keeps the machine awake as well as the screen, with no form for the machine alone (a music player might want that); calls are not counted, so the last one wins; and it gives no error where the system can't do it.
 - Keeping the screen awake on Linux waits for D-Bus and the desktop portal, and on macOS for an IOKit power assertion.
+- For a maintainer's review (`app.open`, built 2026-12-08): only `http`, `https` and `mailto` links and paths are handed on, and `file:` links are refused, as other schemes can start any installed program; its errors are `AppError.Unavailable`, with no variant of their own; inside a narrowed `Process("name")` it fails, as the system's program may be any; it doesn't wait for the program, so on Linux and macOS a file the program can't find isn't reported, while Windows' shell reports it; under `kavach test` it opens nothing and succeeds, even in a `test` block given `Process`, as `system.act` changes nothing there (14.25).

@@ -52,6 +52,7 @@ fn left_out(module: &str, name: &str, args: &crate::calls::Args<'_>) -> Option<A
             ("audio", "play_id" | "listen_id" | "voice_id" | "stream_id" | "record_id") => {
                 Answer::Unavailable("AudioError", "sound")
             }
+            ("app", "open_id") => Answer::Unavailable("AppError", "other programs"),
             ("gpu", "devices_id") => Answer::Nothing,
             ("gpu", _) => Answer::Stop("a GPU"),
             ("window", _) | ("app", "dialog_id") => Answer::Stop("Window"),

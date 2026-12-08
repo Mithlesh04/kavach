@@ -80,6 +80,8 @@ impl Checker<'_> {
                 ("app", "dialog_id" | "keep_awake_id") => "Window",
                 // The person's languages and region (14.30).
                 ("app", "machine_text_id") => "System",
+                // Opening with the system's program starts one (14.30).
+                ("app", "open_id") => "Process",
                 ("app", _) => "Fs.write",
                 // Recording what the microphone hears (spec 14.27).
                 ("audio", "listen_id" | "take_id" | "stop_listening_id" | "record_id") => {

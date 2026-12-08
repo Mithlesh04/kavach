@@ -1,0 +1,9 @@
+// Rule: Under `kavach test` nothing is opened: `app.open` checks its target, then gives back as if the system had opened it, even in a `test` block given `Process`.
+// Spec: 14.30, 11.5
+// expect test pass
+
+use std.app
+
+test "a help link opens nothing under test" uses Process {
+    app.open("kavach-t-no-such-file.txt") catch e => panic(`it was handed to the system: {e}`)
+}

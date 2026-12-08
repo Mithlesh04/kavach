@@ -4,16 +4,17 @@
 
 //! `std.app` in the interpreter (spec 14.30): folders and crash reports
 //! from `kavach_runtime_core::app`, dialogs from `kavach_runtime_dialog`,
-//! as native code does. Under `kavach test` folders are fake paths and no
-//! folder is made.
+//! as native code does, and opening with the system's program from
+//! `kavach_runtime_process`. Under `kavach test` folders are fake paths
+//! and no folder is made, and nothing is opened.
 
 use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};
 use kavach_runtime_core::app::{self, Kind};
 
 impl<'a> Interp<'a> {
-    /// `app.dir_id`, `crash_id`, `dialog_id`, `machine_text_id` and
-    /// `keep_awake_id`.
+    /// `app.dir_id`, `crash_id`, `dialog_id`, `machine_text_id`,
+    /// `keep_awake_id` and `open_id`.
     pub(crate) fn app_call(&mut self, name: &str, args: &[Value<'a>]) -> Eval<'a> {
         let int = |i: usize| match args.get(i) {
             Some(Value::Int(n, _)) => *n as i64,
@@ -46,6 +47,23 @@ impl<'a> Interp<'a> {
                 kavach_runtime_process::awake::keep(on);
             }
             return Ok(Value::Unit);
+        }
+        // A link or file handed to the system's program (spec 14.30),
+        // unless the target or this code's `Process` refuses it. Under
+        // `kavach test` nothing is opened (11.5).
+        #[cfg(feature = "system")]
+        if name == "open_id" {
+            use kavach_runtime_process::open;
+            let target = text(0);
+            let opened = match open::refused(&target, &self.fs_scopes) {
+                Some(why) => Err(why),
+                None if self.no_changes => Ok(()),
+                None => open::open(&target),
+            };
+            return match opened {
+                Ok(()) => Ok(Value::Unit),
+                Err(why) => Err(fail(self, why)),
+            };
         }
         // Under `kavach test` with `Window` faked, a dialog shows nothing:
         // the person cancels (spec 14.30, 11.5).

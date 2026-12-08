@@ -3,15 +3,17 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 // std.app (spec 14.30, decision 0118): a program's own folders, crash
-// reports, the system's dialogs, the person's languages and region, and
-// keeping the screen awake. The folders and reports are the runtime's
+// reports, the system's dialogs, the person's languages and region,
+// keeping the screen awake, and opening a link or file with the
+// system's program. The folders and reports are the runtime's
 // (`runtime/core/src/app.rs`), the dialogs `runtime/dialog`'s, the
-// languages and region `runtime/process/src/locale.rs`'s, and keeping
-// the screen awake `runtime/process/src/awake.rs`'s.
+// languages and region `runtime/process/src/locale.rs`'s, keeping the
+// screen awake `runtime/process/src/awake.rs`'s, and opening
+// `runtime/process/src/open.rs`'s.
 
 use std.app
 
-/// Why a folder can't be had or made.
+/// Why a folder can't be had or made, or a link or file opened.
 pub type AppError = Unavailable(reason: String)
 
 /// Where the program called `name` keeps its data, as saves; made if
@@ -97,6 +99,13 @@ pub fn region() -> String uses System {
 /// again. The last call wins.
 pub fn keep_awake(on: Bool) uses Window {
     app.keep_awake_id(on)
+}
+
+/// Hands `target`, an `http`, `https` or `mailto` link or a file's
+/// path, to the program the person chose for it: their browser, mail
+/// program or PDF reader. Any other scheme fails.
+pub fn open(target: String) ! AppError uses Process {
+    try app.open_id(target)
 }
 
 /// The tags the runtime gives, one a line.

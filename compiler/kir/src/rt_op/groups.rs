@@ -72,6 +72,7 @@ impl RtOp {
                 | RtOp::CLibraryFind
                 | RtOp::AppDir
                 | RtOp::AppCrashReports
+                | RtOp::RunOpen
                 | RtOp::DrawScreen
                 | RtOp::DrawFrame
                 | RtOp::DrawTexture

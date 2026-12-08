@@ -15,8 +15,9 @@ use crate::shapes::str_of;
 use kavach_kir::{RtOp, Shape};
 use kavach_runtime_core::app::{self, Kind};
 
-/// Leaves `why` as an `AppError.Unavailable` for `kv_take_error`.
-fn fail(why: &str) -> i64 {
+/// Leaves `why` as an `AppError.Unavailable` for `kv_take_error`; also
+/// `app.open`'s, in `rt_run.rs`.
+pub(crate) fn fail(why: &str) -> i64 {
     if let Some(ty) = crate::shapes::find_union("AppError", "Unavailable") {
         let text = crate::shapes::new_text(why, crate::heap::first_of(&Shape::Str));
         set_error(crate::rt_json::new_variant(

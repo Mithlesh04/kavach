@@ -10,6 +10,7 @@
 //! machine's zone and the person's languages and region follow the
 //! variables the test gives the program (spec 14.4, 14.30). Keeping the
 //! screen awake is a real request, so its test runs only by hand.
+//! `app.open` reaches a fake opener, and only on Linux and macOS.
 
 use std::path::Path;
 use std::process::Command;
@@ -263,4 +264,82 @@ fn keep_awake_makes_a_request_and_lets_it_go() {
         let _ = std::fs::remove_dir_all(&dir);
         assert_eq!(out, "done\n", "{mode:?}: {err}");
     }
+}
+
+/// Opens a link and a path whose name starts with `-` in `main`, and a
+/// link in a `test` block.
+#[cfg(unix)]
+const OPEN: &str = "use std.app
+
+fn main() ! Error uses Process {
+    try app.open(\"https://example.com/a b?q=1&r=2\")
+    try app.open(\"-notes.txt\")
+}
+
+test \"a link opens nothing under test\" uses Process {
+    app.open(\"https://example.com/test\") catch e => panic(`{e}`)
+}
+";
+
+/// `app.open` hands a link, or a path made full, to the system's opener,
+/// and under `kavach test` to nothing (spec 14.30). A fake `xdg-open`,
+/// and a fake `open` for macOS, first on `PATH`, write what they were
+/// given into a file, so nothing real opens. Not on Windows, whose shell
+/// would open a real browser: there only the check of the targets is
+/// tested (`runtime/process/src/open.rs`).
+#[cfg(unix)]
+#[test]
+fn open_hands_targets_to_the_opener_and_tests_open_nothing() {
+    use std::os::unix::fs::PermissionsExt;
+    use std::time::{Duration, Instant};
+    let dir =
+        Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("kavach-open-{}", std::process::id()));
+    let bin = dir.join("bin");
+    std::fs::create_dir_all(&bin).unwrap();
+    for name in ["xdg-open", "open"] {
+        let fake = bin.join(name);
+        let script = "#!/bin/sh\nprintf '%s\\n' \"$@\" >> \"$KAVACH_T_OPENED\"\n";
+        std::fs::write(&fake, script).unwrap();
+        std::fs::set_permissions(&fake, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    std::fs::write(dir.join("main.kav"), OPEN).unwrap();
+    // The fakes first; the rest stays, for the linker `--native` needs.
+    let mut dirs = vec![bin.clone()];
+    dirs.extend(std::env::split_paths(
+        &std::env::var_os("PATH").unwrap_or_default(),
+    ));
+    let path = std::env::join_paths(dirs).unwrap();
+    let opened = dir.join("opened.txt");
+    let kavach = env!("CARGO_BIN_EXE_kavach");
+    for how in ["run", "run --native", "test"] {
+        let _ = std::fs::remove_file(&opened);
+        let out = Command::new(kavach)
+            .args(how.split(' '))
+            .arg("main.kav")
+            .env("PATH", &path)
+            .env("KAVACH_T_OPENED", &opened)
+            .current_dir(&dir)
+            .output()
+            .unwrap();
+        let err = String::from_utf8_lossy(&out.stderr).to_string();
+        assert!(out.status.success(), "{how}: {err}");
+        // The openers run on after the program, so their lines come late.
+        let until = Instant::now() + Duration::from_secs(if how == "test" { 2 } else { 20 });
+        let mut lines: Vec<String> = Vec::new();
+        while Instant::now() < until && lines.len() < 2 {
+            std::thread::sleep(Duration::from_millis(50));
+            let text = std::fs::read_to_string(&opened).unwrap_or_default();
+            lines = text.lines().map(str::to_string).collect();
+        }
+        if how == "test" {
+            assert!(lines.is_empty(), "a test opened {lines:?}");
+            continue;
+        }
+        lines.sort();
+        assert_eq!(lines.len(), 2, "{how}: {lines:?} {err}");
+        assert!(lines[0].starts_with('/'), "{how}: {lines:?}");
+        assert!(lines[0].ends_with("/-notes.txt"), "{how}: {lines:?}");
+        assert_eq!(lines[1], "https://example.com/a b?q=1&r=2", "{how}");
+    }
+    let _ = std::fs::remove_dir_all(&dir);
 }

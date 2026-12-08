@@ -1,0 +1,16 @@
+// Rule: Inside a function that allows only some programs (`uses Process("git")`), `app.open` fails with `Unavailable`, its reason naming `Process`: the system's program may be any.
+// Spec: 14.30, 14.23
+// Checks: misuse
+// expect output: true
+
+use std.app
+
+/// Why the file wasn't opened: it never is, here.
+fn refusal() -> String uses Process("git") {
+    app.open("kavach-t-no-such-file.txt") catch e => return `{e}`
+    "opened"
+}
+
+fn main() {
+    print(refusal().contains("Process"))
+}

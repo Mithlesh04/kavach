@@ -1,0 +1,12 @@
+// Rule: Opening a link or file with the system's program starts another program, so it needs `uses Process`.
+// Spec: 14.30, 8.1
+// expect compile error
+
+use std.app
+
+pub fn show_help() ! AppError uses Console {
+    try app.open("https://kavachlang.com/docs")      // error: `show_help` uses Process (through `open`), but its `uses` clause doesn't list it
+}
+
+fn main() {
+}

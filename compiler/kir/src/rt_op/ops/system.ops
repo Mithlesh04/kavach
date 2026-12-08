@@ -334,6 +334,11 @@ ClipReadFiles,
 /// 1 (`runtime/native/src/rt_machine.rs`, `kavach_runtime_process::awake`).
 MachineKeepAwake,
     std app.keep_awake_id(on: Bool)
+/// `app.open(target)` (spec 14.30): link or path `a` (owned) handed to
+/// the system's program for it; can fail. Carried by `kv_rt_run`
+/// (`runtime/native/src/rt_run.rs`), as it starts another program.
+RunOpen,
+    std app.open_id(target: String) -> nothing ! AppError
 // Lowered without an op of their own (`compiler/lower/src/lower_std.rs`).
 _,
     time.freeze(ms: Int)

@@ -16,8 +16,9 @@
 //! what changes on the machine while the program runs is `events.rs`
 //! (spec 14.25's Events), the person's languages and region are
 //! `locale.rs`, keeping the screen awake is `awake.rs` (spec 14.30),
-//! and each monitor's work area is `monitors.rs` (spec 14.22.3). Those
-//! are the only `unsafe` code here.
+//! each monitor's work area is `monitors.rs` (spec 14.22.3), and
+//! opening a link or file with the system's program is `open.rs`
+//! (14.30). Those are the only `unsafe` code here.
 
 use kavach_runtime_core::inbox::{Inbox, Waker};
 use std::collections::HashMap;
@@ -218,6 +219,7 @@ pub mod fonts;
 pub mod locale;
 pub mod machine;
 pub mod monitors;
+pub mod open;
 pub mod parts;
 #[cfg(windows)]
 mod registry;

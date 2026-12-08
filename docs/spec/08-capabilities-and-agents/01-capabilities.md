@@ -16,7 +16,7 @@ A capability is permission to affect the outside world. Built-in capabilities:
 | `Window` | Opening windows and reading their window events (14.22); the system's dialogs and keeping the screen awake (14.30) |
 | `Gpu` | Choosing which GPU runs the program's GPU work, and listing the GPUs (15.6). Running a `gpu fn` needs none |
 | `Input` | The keyboard, the mouse and text typed in a program's own windows (14.22), and gamepads (14.26) |
-| `Process` | Running other programs (14.23); `Process("name")` only that one |
+| `Process` | Running other programs (14.23), and opening a link or file with the system's program (14.30); `Process("name")` only that one |
 | `Audio` | Playing sound (14.27) |
 | `Microphone` | Recording sound (14.27, coming): what is said near the machine is private |
 | `System` | Reading what can tell one machine from another: its processor, memory, GPUs, hostname, uptime, disks, devices and the rest of 14.25, and the person's languages and region (14.30). Its system, architecture, cores and time zone need none |

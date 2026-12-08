@@ -5,7 +5,8 @@
 //! `std.process` in native code (spec 14.23, decision 0105), from
 //! `kavach_runtime_process`, by the child's number, as the interpreter
 //! does (`compiler/interp/src/std_process.rs`). Waiting for a child lets
-//! other tasks take their turns (9.7). An entry of its own, so only a
+//! other tasks take their turns (9.7). `app.open` (spec 14.30) is here
+//! too, as it starts another program. An entry of its own, so only a
 //! program that runs other programs links it (decision 0024).
 
 use crate::heap::{alloc_slots, new_str, release, shape, str_of};
@@ -121,6 +122,20 @@ crate::rt_data::entry!(kv_rt_run, |op, a, b, c, code, line| {
             0
         }
         RtOp::RunCpu => run::cpu_ms(),
+        // `a` the link or path (owned), handed to the system's program
+        // (spec 14.30), unless the target or this code's `Process` refuses.
+        RtOp::RunOpen => {
+            let target = str_of(a);
+            release(a);
+            let opened = match run::open::refused(&target, &crate::rt_scopes::scopes()) {
+                Some(why) => Err(why),
+                None => run::open::open(&target),
+            };
+            match opened {
+                Ok(()) => 0,
+                Err(why) => crate::rt_app::fail(&why),
+            }
+        }
         RtOp::RunCores => {
             if a > 0 {
                 kavach_runtime_core::set_file_cores(a as usize);
