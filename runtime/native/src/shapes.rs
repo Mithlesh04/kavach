@@ -190,7 +190,16 @@ fn json_field(p: i64) -> i64 {
     JSON_FIELD.get().map_or(0, |f| f(p))
 }
 
+#[cfg(test)]
+thread_local! {
+    /// How many times `items_of` made the items of a whole object on
+    /// this thread: tests check that a slice reads only its own items.
+    pub(crate) static WHOLE_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
 pub fn items_of(p: i64) -> Items {
+    #[cfg(test)]
+    WHOLE_READS.with(|n| n.set(n.get() + 1));
     if let Data::Map(t) = &*data(p).borrow() {
         let slots = t.slots.clone();
         return Items {

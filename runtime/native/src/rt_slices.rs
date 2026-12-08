@@ -56,12 +56,42 @@ pub(crate) fn slice_list(a: i64, part: &Part, code: i64, line: i32) -> i64 {
         return out;
     }
     let item = item_type(a);
-    let slots = items_of(a);
-    let picked = slices::pick(&slots, part).unwrap_or_else(|m| panic_with(m, line));
+    let picked = match plain_part(a, part) {
+        Some(picked) => picked,
+        None => {
+            let slots = items_of(a);
+            slices::pick(&slots, part)
+        }
+    };
+    let picked = picked.unwrap_or_else(|m| panic_with(m, line));
     let out = crate::rt_text::list_of(&picked, item, code);
-    drop(slots);
     release(a);
     out
+}
+
+/// The picked items of a list of one item per word, or of packed items
+/// (decision 0030), read where they are. Going through `items_of` copied
+/// every item of the whole list first: 32,768 slices of 32 `Float`s from
+/// a list of a million took 10 s. `None` for any other list.
+fn plain_part(a: i64, part: &Part) -> Option<Result<Vec<u64>, &'static str>> {
+    let ty = obj(a).ty();
+    let plain = matches!(shape(ty), Shape::List(_))
+        && crate::flat::width(ty) == 0
+        && matches!(&*crate::heap::data(a).borrow(), crate::heap::Data::Slots);
+    if !plain {
+        return None;
+    }
+    let words = crate::heap::slots(a);
+    if !crate::flat::packed(ty) {
+        return Some(slices::pick(words, part));
+    }
+    let item = crate::flat::item_of(ty);
+    let n = crate::heap::list_len_items_pub(a);
+    Some(part.positions(n).map(|at| {
+        at.into_iter()
+            .map(|i| crate::flat::slot_of(words, i, item))
+            .collect()
+    }))
 }
 
 /// `s[a:b:step]` and `s[i]`. `a` is the text (owned), `b` the slice's
@@ -132,4 +162,48 @@ pub fn bytes_part(a: i64, b: i64, code: i64, line: i32) -> i64 {
     release(a);
     let cut = cut.unwrap_or_else(|m| panic_with(m, line));
     crate::rt_bytes::new_bytes(cut, type_of(code))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::slice_list;
+    use crate::heap::{alloc_slots, items_of, release};
+    use crate::send::tests::{BYTES, INTS, set_shapes};
+    use crate::shapes::WHOLE_READS;
+    use kavach_kir::Type;
+    use kavach_runtime_core::slices::Part;
+
+    /// A slice of a big list of numbers, one to a word (`[Int]`) or packed
+    /// (`[UInt8]`), reads only its own items: it used to make the items of
+    /// the whole list first, so each slice cost the whole list.
+    #[test]
+    fn a_slice_reads_only_its_own_items() {
+        set_shapes();
+        let ten_to_42 = Part {
+            start: Some(10),
+            end: Some(42),
+            ..Part::default()
+        };
+        let backwards = Part {
+            step: Some(-25_000),
+            ..Part::default()
+        };
+        for ty in [INTS, BYTES] {
+            let Type::Ref(id) = ty else { unreachable!() };
+            let code = 100 + i64::from(id);
+            for (part, want) in [
+                (ten_to_42, (10..42).collect::<Vec<u64>>()),
+                (backwards, vec![99_999, 74_999, 49_999, 24_999]),
+            ] {
+                let list = alloc_slots(ty, 0, (0..100_000).map(|i| i % 256).collect());
+                WHOLE_READS.with(|n| n.set(0));
+                let out = slice_list(list, &part, code, 0);
+                assert_eq!(WHOLE_READS.with(|n| n.get()), 0, "{ty:?} {part:?}");
+                let got: Vec<u64> = items_of(out).iter().copied().collect();
+                let want: Vec<u64> = want.into_iter().map(|i| i % 256).collect();
+                assert_eq!(got, want, "{ty:?} {part:?}");
+                release(out);
+            }
+        }
+    }
 }
