@@ -67,7 +67,7 @@ Cases count hand-written cases plus table rows; matrices count once each, as the
 | `return` | [return/](return/README.md) | 8 | `return value` leaves the function at once with `value`; in a function with no `->`, a bare `return` leaves it with nothing. |
 | `secret` | [secret/](secret/README.md) | 8 | `secret` marks a field, a variant's field, a parameter or a result (`-> secret T`) that holds a secret. |
 | `spawn` | [spawn/](spawn/README.md) | 9 + 3 matrices | `spawn` starts a task and gives a `Task<T>`; `.wait()` gives its result as `T ! Error`. |
-| `spawn process` | [spawn-process/](spawn-process/README.md) | 7 | `spawn process f(args)` runs a call of a function in an operating-system process of its own. |
+| `spawn process` | [spawn-process/](spawn-process/README.md) | 25 | `spawn process f(args)` runs a call of a function in an operating-system process of its own. |
 | `test` | [test/](test/README.md) | 9 | `test "name" { … }`, at the start of a top-level line, is a hand-written test: a story across several calls. |
 | `timeout` | [timeout/](timeout/README.md) | 11 + 1 matrix | `.timeout(d)` gives any call, and the waits `task.wait()`, `receive.take()` and `send.put(v)`, a time limit `d`, a `Duration`. |
 | `try` | [try/](try/README.md) | 12 | `try call` gives the call's value, or passes its error on to the caller. |

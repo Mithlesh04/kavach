@@ -23,22 +23,22 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 | [char/](char/README.md) | One Unicode character: the `Char` type (2.1), its literals and escapes (1.7), its order (1.8), and the methods that say what kind of… | 6 | 109 + 1 matrix |
 | [decimal/](decimal/README.md) | `Decimal` is an exact base-10 number with as many digits as it needs, for money: it has no size limit, and a division that doesn't end… | 6 | 202 + 1 matrix |
 | [dict/](dict/README.md) | Dicts, `{K: V}` or `Dict<K, V>`: values found by key, kept in the order their keys were first added (2.2). | 11 | 232 + 1 matrix |
-| [distinct/](distinct/README.md) | `type NetId = distinct Int` makes a type that holds a built-in number, `Bool`, `Char` or `String` and is never mixed with it or with… | 1 | 63 |
+| [distinct/](distinct/README.md) | `type NetId = distinct Int` makes a type that holds a built-in number, `Bool`, `Char` or `String` and is never mixed with it or with… | 1 | 147 |
 | [float/](float/README.md) | The float types: `Float`, 64-bit, and `Float32`, 32-bit, rounded to single precision at every step. | 12 | 299 + 2 matrices |
-| [frozen/](frozen/README.md) | `Frozen<T>`: a value whose fields and items never change, made with `x.freeze()` and opened with `f.unfreeze()`; `Frozen<T, K>` is… | 2 | 67 |
+| [frozen/](frozen/README.md) | `Frozen<T>`: a value whose fields and items never change, made with `x.freeze()` and opened with `f.unfreeze()`; `Frozen<T, K>` is… | 2 | 103 |
 | [gpu/](gpu/README.md) | Usage tests for running and drawing on the GPU: `gpu fn` and `map` (spec chapter 15) and `std.gpu` (spec 14.24). | 5 | 29 + 1 matrix |
 | [habits/](habits/README.md) | What people used to other languages write in Kavach, and Kavach's way. | 10 | 120 |
-| [int/](int/README.md) | The whole-number types: `Int` (64 bits, signed), the sized `Int8`, `Int16`, `Int32`, `UInt8`, `UInt16`, `UInt32` and `UInt64`, any width… | 28 | 824 + 4 matrices |
+| [int/](int/README.md) | The whole-number types: `Int` (64 bits, signed), the sized `Int8`, `Int16`, `Int32`, `UInt8`, `UInt16`, `UInt32` and `UInt64`, any width… | 28 | 864 + 4 matrices |
 | [interface/](interface/README.md) | Interfaces people declare (`interface Describe { fn describe(self) -> String }`), the types that implement them, and interface values… | 1 | 36 |
 | [json/](json/README.md) | `Json`, the built-in union for data whose shape is known only while the program runs: its literals, its reading methods, `match` on its… | 12 | 209 |
 | [kavach-cli/](kavach-cli/README.md) | Every `kavach` command and option of spec 10.5, a folder per command. | 19 | 230 |
-| [kavach-toml/](kavach-toml/README.md) | Every setting of `kavach.toml` and every environment variable a program reads, one folder per section. | 16 | 287 + 7 matrices |
+| [kavach-toml/](kavach-toml/README.md) | Every setting of `kavach.toml` and every environment variable a program reads, one folder per section. | 16 | 286 + 7 matrices |
 | [list/](list/README.md) | Lists, `[T]` or `List<T>`: items of one type, in order, read by position (2.2). | 45 | 853 + 2 matrices |
-| [matrix/](matrix/README.md) | A matrix is a tensor of two dimensions, `Tensor<T, dims: 2>`, from `std.tensor` (2.17, 14.33). | 0 | 88 + 1 matrix |
+| [matrix/](matrix/README.md) | A matrix is a tensor of two dimensions, `Tensor<T, dims: 2>`, from `std.tensor` (2.17, 14.33). | 0 | 98 + 1 matrix |
 | [operators/](operators/README.md) | Usage cases for the operators of spec 1.8, the optional operators of 2.7, `is` of 2.15, and the operators a program's own types get… | 10 | 300 |
-| [optional/](optional/README.md) | Optional types `T?`: a value or `none` (spec 2.7). | 2 | 42 + 1 matrix |
+| [optional/](optional/README.md) | Optional types `T?`: a value or `none` (spec 2.7). | 2 | 78 + 1 matrix |
 | [ptr/](ptr/README.md) | `Ptr<T>`: the address of `T` values in memory Kavach doesn't manage, as C has it. | 4 | 43 |
-| [record/](record/README.md) | Records people declare with `type Name { field: Type … }` (spec 2.4), their methods (2.5), anonymous records (2.14) and the types made… | 8 | 162 |
+| [record/](record/README.md) | Records people declare with `type Name { field: Type … }` (spec 2.4), their methods (2.5), anonymous records (2.14) and the types made… | 8 | 180 |
 | [ring/](ring/README.md) | Rings, `Ring<T, max: n>`: the last `n` items pushed, oldest first. | 10 | 216 + 1 matrix |
 | [set/](set/README.md) | Sets, `Set<T>`: each value held once, in the order first added (2.2). | 17 | 279 + 1 matrix |
 | [shared/](shared/README.md) | `Shared<T>` is the only shared, changeable state: copies of a `Shared` are one value, and `update` takes its lock, so tasks on any… | 4 | 30 + 2 matrices |
@@ -77,14 +77,14 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 | [std-vec/](std-vec/README.md) | Usage cases for `std.vec`: vectors, matrices and quaternions over any number type. | 25 | 25 |
 | [std-window/](std-window/README.md) | Usage tests for `std.window` (spec 14.22): windows, their events, monitors, desktop preferences and pixels. | 8 | 29 |
 | [stream/](stream/README.md) | `Stream<T>`: a source of items that arrive one at a time and are read once. | 18 | 172 |
-| [string/](string/README.md) | Text: the `String` type (2.1), its literals and templates (1.7), how it prints (1.11), its methods (14.2), `bytes()` (2.13), views… | 30 | 429 + 1 matrix |
-| [syntax/](syntax/README.md) | Keywords, statements and the other parts of the language that aren't a type or a module: one folder per item, written as format.md says. | 72 | 883 + 14 matrices |
+| [string/](string/README.md) | Text: the `String` type (2.1), its literals and templates (1.7), how it prints (1.11), its methods (14.2), `bytes()` (2.13), views… | 30 | 447 + 1 matrix |
+| [syntax/](syntax/README.md) | Keywords, statements and the other parts of the language that aren't a type or a module: one folder per item, written as format.md says. | 72 | 901 + 14 matrices |
 | [task/](task/README.md) | A `Task<T>` is what `spawn` gives (spec 9.1): `wait()` gives its result as `T ! Error`, and `cancel()` stops it (9.6). | 2 | 24 + 1 matrix |
 | [text-builder/](text-builder/README.md) | Text being made, changed in place: the `TextBuilder` type (2.18). | 11 | 88 + 1 matrix |
-| [tuple/](tuple/README.md) | Tuples, `(A, B, …)`: a fixed number of items, each with its own type, written `(200, "OK")` and read by position, `pair.0`, or taken… | 0 | 61 + 1 matrix |
+| [tuple/](tuple/README.md) | Tuples, `(A, B, …)`: a fixed number of items, each with its own type, written `(200, "OK")` and read by position, `pair.0`, or taken… | 0 | 71 + 1 matrix |
 | [union/](union/README.md) | Unions people declare: enums, variants with fields, variants that carry a number or text value, and inline unions (`String \| Int`). | 6 | 108 |
-| [unknown/](unknown/README.md) | `Unknown` holds one value of any type, which keeps its type. | 2 | 70 |
-| **All** | | | **10890** (5060 hand-written, 5830 table rows) + 50 matrices |
+| [unknown/](unknown/README.md) | `Unknown` holds one value of any type, which keeps its type. | 2 | 88 |
+| **All** | | | **11177** (5059 hand-written, 6118 table rows) + 50 matrices |
 
 ## Not covered yet
 
