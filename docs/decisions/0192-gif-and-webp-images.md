@@ -3,6 +3,7 @@
 - **Status:** Accepted (a maintainer chose pure-Rust crates with size limits, 2026-12-08)
 - **Date:** 2026-12-08
 - **Changes:** spec [14.29](../spec/14-standard-library/29-image.md) (GIF and WebP, `image.decode_frames`, sides checked from the header); amends [0117](0117-images-png-and-jpeg.md), which left GIF and WebP for later
+- **Note (2026-12-09):** built further under the same choice: JPEG photos turned upright by their EXIF orientation, and `image.decode(…, max_side:)` decoding a large JPEG at 1/2, 1/4 or 1/8 (spec 14.29 "Photos: turned upright and decoded smaller"); the EXIF reader is written in safe Rust, with no new crate.
 
 ## Context
 
