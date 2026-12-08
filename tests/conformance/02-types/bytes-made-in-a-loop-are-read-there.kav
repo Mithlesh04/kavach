@@ -1,0 +1,28 @@
+// Rule: `Bytes` made anew in each round of a loop and handed to a function are read there, by `len()` and by index, as any `Bytes` are.
+// Spec: 2.13
+// expect output: 1694
+
+// `key` returns early, so it stays a call: native code once read the
+// length of `bytes` before the loop, from no `Bytes` at all, and crashed.
+fn key(data: Bytes, from: Int, to: Int) -> Int {
+    let k = 0
+    for i in from..to {
+        const b = Int(data[i])
+        if b < 33 {
+            return -1
+        }
+        k = k * 3 + b
+    }
+    k
+}
+
+fn main() {
+    let n = 0
+    for w in "ab c def".split(" ") {
+        if w.len() > 1 {
+            const bytes = w.bytes()
+            n += key(bytes, 0, bytes.len())
+        }
+    }
+    print(n)
+}

@@ -14,6 +14,7 @@ Conformance tests for spec section [2.13 Bytes](../../../docs/spec/02-types/13-b
 | 2.13 | [bytes-read-as-numbers.kav](bytes-read-as-numbers.kav) | `b.as_list<T>()` reads little-endian numbers, or gives `none` for a length that isn't a whole number of them. | runs |
 | 2.13 | [as-list-needs-a-fixed-size-number.kav](as-list-needs-a-fixed-size-number.kav) | `b.as_list<T>()` takes only a number of fixed size. | compile error |
 | 2.13 | [bytes-know-when-empty.kav](bytes-know-when-empty.kav) | `b.is_empty()` gives whether `Bytes` holds no bytes. | runs |
+| 2.13 | [bytes-made-in-a-loop-are-read-there.kav](bytes-made-in-a-loop-are-read-there.kav) | `Bytes` made anew in each round of a loop and handed to a function are read there, by `len()` and by index, as any `Bytes` are. | runs |
 | 2.13 | [bytes-index-of-finds-a-part.kav](bytes-index-of-finds-a-part.kav) | `b.index_of(part)` gives where `part` first appears in `b`, or `none`; an empty `part` is at 0. | runs |
 | 2.13 | [bytes-read-numbers-at-a-place.kav](bytes-read-numbers-at-a-place.kav) | `b.read<T>(at, big_endian: false)` reads the number whose bytes start at `at`, in either order, or gives `none` when they don't all fit. | runs |
 | 2.13 | [bytes-of-gives-a-numbers-bytes.kav](bytes-of-gives-a-numbers-bytes.kav) | `Bytes.of<T>(n, big_endian: false)` gives a number's bytes, in either order. | runs |

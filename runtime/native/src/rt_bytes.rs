@@ -360,7 +360,14 @@ fn read_number(d: &[u8], at: i64, big_endian: bool, item: Type) -> Option<i64> {
 /// Where `b`'s bytes are and how many: read straight, with no borrow
 /// taken, so the two functions below change no memory, and generated
 /// code may read them once before a loop (`compiler/backend/llvm`).
+/// For 0, no object, they give 0: LLVM may run them on 0, as they are
+/// `speculatable`. It copies a call onto the branch where a null check
+/// before it failed, then lifts that call, now of 0, out of the loop,
+/// where it runs whichever branch is taken.
 fn bytes_view(p: i64) -> (i64, i64) {
+    if p == 0 {
+        return (0, 0);
+    }
     // SAFETY: generated code reads a `Bytes` it holds; nothing changes a
     // `Bytes` while it is held (a change copies it, spec 2.13), and the
     // runtime keeps no borrow of its data across a call into it.

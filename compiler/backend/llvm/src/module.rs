@@ -70,7 +70,8 @@ impl Module {
         // 2.13): so they depend on their argument alone, and LLVM reads
         // them once before a loop even when the loop calls the runtime
         // (Sakshi's S11 probe: 5 ns a byte). Speculatable, as the code
-        // passes them only a `Bytes` it holds.
+        // passes them only a `Bytes` it holds, and LLVM may pass 0 too,
+        // which they take (`rt_bytes.rs`).
         let attrs = match (never_returns, name) {
             (true, _) => " noreturn cold",
             (_, "kv_bytes_data" | "kv_bytes_count") => {
