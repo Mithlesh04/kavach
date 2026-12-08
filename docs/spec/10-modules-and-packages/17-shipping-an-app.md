@@ -112,3 +112,28 @@ macOS shows a folder whose name ends in `.app` as one app. Its `Info.plist` says
 - macOS takes an app's icon from an `.icns` file. Kavach writes one that holds the PNG as it is, so for a macOS bundle the icon must be square, with a side of 16, 32, 64, 128 or 256 pixels. Another size is an error when the macOS bundle is built.
 - The default identifier, `local.notes`, can't clash with a real company's, as no one owns the domain `local`. Set your own before you ship.
 - Kavach doesn't sign the app. macOS asks people to confirm before they first open an app that isn't signed.
+
+## Exploit mitigations
+
+Every program and library `kavach build` writes is linked with the system's cheap defenses against exploits, with no setting to turn them off ([decision 0194](../../decisions/0194-exploit-mitigations-on-by-default.md)). They cost no measurable speed and almost no size, and a program shipped without them is easier to attack through a bug in C code it calls.
+
+| Defense | What it does | Windows | Linux |
+|---|---|---|---|
+| ASLR | The program loads at a new address each run, so an attacker can't know where its code is | `/DYNAMICBASE`, `/HIGHENTROPYVA` | a position-independent executable (`-pie`) |
+| DEP | Memory holding data, the stack included, can't run as code | `/NXCOMPAT` | `-z noexecstack` |
+| Full RELRO | The table of library addresses is filled at start, then made read-only | (not needed: Windows binds at load) | `-z relro -z now` |
+
+```
+$ kavach build hello.kav
+built hello
+$ readelf -h -d hello | grep -E 'Type|FLAGS'
+  Type:                              DYN (Position-Independent Executable file)
+ 0x000000000000001e (FLAGS)              BIND_NOW
+ 0x000000006ffffffb (FLAGS_1)            Flags: NOW PIE
+```
+
+- Both backends make code that can load at any address: on Linux, Cranelift's and LLVM's objects are position-independent; on Windows, an executable is moved through its table of relocations, which `/DYNAMICBASE` keeps.
+- A library (`kavach build --lib`, 10.10) gets the same, except `-pie`: a shared library is position-independent already.
+- On macOS, the system's linker already makes every program position-independent, with a stack that can't run as code; Kavach adds nothing there. macOS has no RELRO.
+- A C library a package links (10.7) must be built position-independent on Linux, as the system's own libraries are. One that isn't is a link error that names it (for a maintainer's review).
+- Not yet: Control Flow Guard on Windows and CET (shadow stacks) on x86-64, which each need a probe first, and signing (Open questions of [10](README.md#open-questions)).

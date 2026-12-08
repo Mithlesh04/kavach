@@ -78,6 +78,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/rebuild.rs` | `kavach build` while the program it builds still runs: on Windows the old program is set aside, not overwritten (LNK1104) |
 | `tests/packed.rs` | `kavach build --compress` and `--compress=max` write a smaller file that behaves the same (decision 0081) |
 | `tests/windows_resources.rs` | `kavach build` gives a Windows executable a manifest and the icon `[build] icon` names; an icon that isn't a PNG is refused (spec 10.5) |
+| `tests/hardening.rs` | A program and a library `kavach build` writes, with both backends, have ASLR, DEP and on Linux full RELRO: `readelf` on Linux, the PE header's bits on Windows (spec 10.17) |
 | `tests/library.rs` | `kavach build --lib`: a library package becomes a shared library with a C header, called from another language (spec 10.10) |
 | `tests/threads.rs` | A library built with `kavach build --lib` called from several threads at once (decisions 0026 and 0035) |
 | `tests/c_interop.rs` | C functions (spec 10.7) and raw memory (6.4) in native code |

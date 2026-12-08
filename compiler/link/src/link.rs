@@ -138,6 +138,7 @@ pub fn link(object: &Path, out: &Path, libs: &[String], exe: Exe) -> Result<(), 
     let lib = runtime_lib()?;
     let c_objects = crate::c_files::objects()?;
     let mut cmd = linker()?;
+    cmd.args(crate::hardening::PROGRAM);
     if cfg!(windows) {
         set_aside(out);
         let res = object.with_extension("res");
@@ -255,6 +256,7 @@ pub fn link_library(
     let lib = runtime_lib()?;
     let c_objects = crate::c_files::objects()?;
     let mut cmd = linker()?;
+    cmd.args(crate::hardening::LIBRARY);
     if cfg!(windows) {
         // A library a program loaded a moment ago is held as a program is.
         set_aside(out);

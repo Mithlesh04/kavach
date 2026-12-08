@@ -9,6 +9,7 @@
 pub mod app_info;
 pub mod bundle;
 mod c_files;
+mod hardening;
 mod link;
 pub mod resources;
 
