@@ -353,7 +353,10 @@ fn a_test_block_with_no_with_fakes_the_devices() {
         assert!(!i.faking(real), "{real} is faked");
     }
     let text = i.str_value("only the fake holds this");
-    assert!(i.clipboard_call("write_text", &[text.clone()]).is_ok());
+    assert!(
+        i.clipboard_call("write_text", std::slice::from_ref(&text))
+            .is_ok()
+    );
     assert!(matches!(i.clipboard_call("read_text", &[]), Ok(v) if v == text));
     // No port is connected, and no sound device is there.
     let ports = i.devices_call(kavach_kir::RtOp::SerialPorts, &[]);
