@@ -38,7 +38,7 @@ impl Checker<'_> {
         }
         for span in found.spans {
             if !self.errors.iter().any(|d| d.span == span) {
-                self.warn(span, Code::Check, UNWRAP);
+                self.warn(span, Code::Unwrap, UNWRAP);
             }
         }
     }

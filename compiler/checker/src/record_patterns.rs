@@ -87,8 +87,9 @@ impl Checker<'_> {
 
     /// A pattern takes its fields by name or by place, not both (spec
     /// 4.3): a bare name that is one of `infos`' names takes that field,
-    /// so beside a field taken by place it reads as either. An error when
-    /// `fields` mix them; a `_` takes nothing, so it may stand anywhere.
+    /// so beside a name taken by place it reads as either. An error when
+    /// `fields` mix them; `_` and a literal name no field, so they may
+    /// stand beside field names.
     pub(crate) fn mixed_fields(&mut self, fields: &[FieldPattern], infos: &[FieldInfo]) {
         let by_name = |fp: &FieldPattern| matches!(&fp.pattern.kind, PatternKind::Binding(b) if infos.iter().any(|f| f.name == b.name));
         let bare = || fields.iter().enumerate().filter(|(_, f)| f.name.is_none());
@@ -97,7 +98,7 @@ impl Checker<'_> {
             _ => None,
         });
         let placed =
-            bare().find(|&(_, f)| !by_name(f) && !matches!(f.pattern.kind, PatternKind::Wildcard));
+            bare().find(|&(_, f)| !by_name(f) && matches!(f.pattern.kind, PatternKind::Binding(_)));
         if let (Some(name), Some((i, placed))) = (named, placed) {
             let place = i + 1;
             self.error(

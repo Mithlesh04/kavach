@@ -180,7 +180,7 @@ served++                    // error: not-kavach: write `served += 1`
 print(queue.iter())         // error: no-method: a list has no method `iter`
 ```
 
-*Not built yet:* the codes `settings`, `read-once`, `deprecated`, `never-runs` and `unwrap` (those messages say `check` today); the rows of the first table where the compiler gives another code today; `not-kavach` for other languages' method names; and refusing, with `not-kavach`, the habits from `++` to `def` in the second table and the print calls of other languages.
+*Not built yet:* two rows of the first table, which compile today: a channel capacity of 0 or less, and a whole-number literal where a `Float` is needed; `not-kavach` for other languages' method names; and refusing, with `not-kavach`, the habits from `++` to `def` in the second table and the print calls of other languages.
 
 - When the compiler knows the fix (a typo, a missing `-> Int`, `const` that should be `let`, a missing `try`), the message includes it as an edit: the text to replace, what goes there, and whether it is `safe`. `kavach fix` applies every safe fix at once; a typo's closest name may not be the one meant, so that fix isn't safe.
 - The same messages are shown to people in the friendly form (with the caret under the problem).

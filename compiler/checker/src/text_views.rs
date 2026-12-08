@@ -94,7 +94,7 @@ impl Checker<'_> {
             let shown = self.show(&found);
             self.error(
                 text.span,
-                Code::Arguments,
+                Code::TypeMismatch,
                 format!(
                     "`{name}` takes a `String` or a `StrView`, but this is `{shown}` (spec 2.18)"
                 ),

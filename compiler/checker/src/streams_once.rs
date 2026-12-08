@@ -38,8 +38,8 @@ impl Checker<'_> {
                 once.read.clear();
             }
         }
-        for (span, message) in std::mem::take(&mut once.errors) {
-            self.error(span, Code::TypeMismatch, message);
+        for (span, code, message) in std::mem::take(&mut once.errors) {
+            self.error(span, code, message);
         }
     }
 }
@@ -54,7 +54,7 @@ struct Once<'c, 'r> {
     loops: Vec<Span>,
     /// The lambda or task around what is visited.
     later: Option<Span>,
-    errors: Vec<(Span, String)>,
+    errors: Vec<(Span, Code, String)>,
 }
 
 impl Once<'_, '_> {
@@ -73,31 +73,34 @@ impl Once<'_, '_> {
             return;
         };
         let keep = format!("keep it with `const kept = {}.to_list()`", id.name);
-        let message = if self.later.is_some_and(|l| !self.declared_in(def, l)) {
-            format!(
+        let (code, message) = if self.later.is_some_and(|l| !self.declared_in(def, l)) {
+            let message = format!(
                 "`{}` is a stream, which a lambda or a task can't use for now: {keep} (spec 2.22)",
                 id.name
-            )
+            );
+            (Code::WrongPlace, message)
         } else if self.read.contains_key(&def) {
-            format!(
+            let message = format!(
                 "`{}` was read before, and a stream is read once: {keep} (spec 2.22)",
                 id.name
-            )
+            );
+            (Code::ReadOnce, message)
         } else if self
             .loops
             .last()
             .is_some_and(|l| !self.declared_in(def, *l))
         {
-            format!(
+            let message = format!(
                 "`{}` is read in a loop that comes round again, and a stream is read once: {keep} (spec 2.22)",
                 id.name
-            )
+            );
+            (Code::ReadOnce, message)
         } else {
             self.read.insert(def, at);
             return;
         };
         self.read.insert(def, at);
-        self.errors.push((at, message));
+        self.errors.push((at, code, message));
     }
 
     /// Visits `b` from the reads in `before`: the reads after it, or none
@@ -214,7 +217,7 @@ impl VisitMut for Once<'_, '_> {
                 let held = xs.iter().find(|x| self.is_stream(x)).map(|x| x.span);
                 walk_expr(self, e);
                 if let Some(at) = held {
-                    self.errors.push((at, "a list, set or tuple can't hold a stream for now (spec 2.22): keep its items with `.to_list()`".to_string()));
+                    self.errors.push((at, Code::WrongPlace, "a list, set or tuple can't hold a stream for now (spec 2.22): keep its items with `.to_list()`".to_string()));
                 }
             }
             ExprKind::Map(kvs) => {
@@ -224,7 +227,7 @@ impl VisitMut for Once<'_, '_> {
                     .map(|(_, v)| v.span);
                 walk_expr(self, e);
                 if let Some(at) = held {
-                    self.errors.push((at, "a dict can't hold a stream for now (spec 2.22): keep its items with `.to_list()`".to_string()));
+                    self.errors.push((at, Code::WrongPlace, "a dict can't hold a stream for now (spec 2.22): keep its items with `.to_list()`".to_string()));
                 }
             }
             _ => walk_expr(self, e),

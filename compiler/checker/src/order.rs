@@ -113,9 +113,16 @@ impl Checker<'_> {
                 Ty::Map(..) => ": compare `m.keys().sort()`, or its entries, instead",
                 _ => "",
             };
+            // `<` on dicts: an operator the type doesn't have (13.6).
+            let operator = matches!(what, "`<`" | "`<=`" | "`>`" | "`>=`");
+            let code = if operator {
+                Code::Operators
+            } else {
+                Code::TypeMismatch
+            };
             self.error(
                 span,
-                Code::TypeMismatch, format!("{what} needs values with an order (numbers, text, characters, `Bool`, `Bytes`, text views, tuples, lists and rings of them, or a type with `Comparable`), and `{shown}` has none{hint}"),
+                code, format!("{what} needs values with an order (numbers, text, characters, `Bool`, `Bytes`, text views, tuples, lists and rings of them, or a type with `Comparable`), and `{shown}` has none{hint}"),
             );
         }
     }

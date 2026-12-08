@@ -154,9 +154,14 @@ impl Checker<'_> {
                     return Some(Ty::Prim(p));
                 }
                 let fix = suggestion(&v, p);
+                // Worked out while compiling, it always overflows (13.6).
+                let code = match e.kind {
+                    ExprKind::Binary(..) => Code::AlwaysFails,
+                    _ => Code::TypeMismatch,
+                };
                 self.error(
                     e.span,
-                    Code::TypeMismatch,
+                    code,
                     format!("`{v}` doesn't fit in `{name}`, which holds {lo} to {hi}: {fix}"),
                 );
                 return Some(Ty::Prim(p));

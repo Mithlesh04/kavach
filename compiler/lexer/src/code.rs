@@ -39,8 +39,10 @@ pub enum Code {
     TooLong,
     Literal,
     Settings,
+    ReadOnce,
     Deprecated,
     NeverRuns,
+    Unwrap,
     Check,
 }
 
@@ -77,8 +79,10 @@ impl Code {
             Code::TooLong => "too-long",
             Code::Literal => "literal",
             Code::Settings => "settings",
+            Code::ReadOnce => "read-once",
             Code::Deprecated => "deprecated",
             Code::NeverRuns => "never-runs",
+            Code::Unwrap => "unwrap",
             Code::Check => "check",
         }
     }

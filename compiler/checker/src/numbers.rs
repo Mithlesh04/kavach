@@ -126,7 +126,7 @@ impl Checker<'_> {
         match args {
             [a] if a.name.is_none() => {
                 let t = self.value(&a.value, None);
-                self.require_number(&a.value, &t, false);
+                self.number_or(&a.value, &t, false, Code::TypeMismatch);
             }
             _ => {
                 let what = format!("`{}(x)` takes one number", id.name);

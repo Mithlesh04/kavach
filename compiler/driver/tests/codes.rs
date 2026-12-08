@@ -248,12 +248,37 @@ fn common_mistakes_have_the_codes_the_spec_names() {
         (
             "fn main() {\n    print(true + 1)\n}\n",
             "expected a number, found `Bool`",
+            "operators",
+        ),
+        (
+            "fn main() {\n    const xs = [1]\n    print(xs.first() + 1)\n}\n",
+            "it may be `none`",
             "type-mismatch",
+        ),
+        (
+            "fn main() {\n    print({\"a\": 1} < {\"b\": 2})\n}\n",
+            "needs values with an order",
+            "operators",
+        ),
+        (
+            "fn main() {\n    let b = TextBuilder()\n    b.push('a')\n    print(b.to_string())\n}\n",
+            "takes a `String` or a `StrView`",
+            "type-mismatch",
+        ),
+        (
+            "fn main() {\n    const big: Int = 9223372036854775807 + 1\n    print(big)\n}\n",
+            "doesn't fit in `Int`",
+            "always-fails",
+        ),
+        (
+            "fn main() {\n    let x = 1\n    if x = 4 {\n        print(x)\n    }\n}\n",
+            "`=` sets a variable",
+            "not-kavach",
         ),
         (
             "fn main() {\n    const size: UInt8 = 3\n    print(-size)\n}\n",
             "has no sign",
-            "type-mismatch",
+            "operators",
         ),
         (
             "fn main() {\n    print(Int(true))\n}\n",
@@ -263,7 +288,7 @@ fn common_mistakes_have_the_codes_the_spec_names() {
         (
             "fn main() {\n    const s: Stream<Int> = [1, 2]\n    print(s.count(x => x > 0))\n    print(s.count(x => x > 1))\n}\n",
             "a stream is read once",
-            "type-mismatch",
+            "read-once",
         ),
         (
             "fn main() {\n    const xs = List<Int>.capacity(5)\n    print(xs.len())\n}\n",
@@ -321,6 +346,11 @@ fn common_mistakes_have_the_codes_the_spec_names() {
             "fn main() {\n    const x = 5\n    match x {\n        _ => print(1)\n        3 => print(2)\n    }\n}\n",
             "this arm never matches",
             "never-runs",
+        ),
+        (
+            "fn main() {\n    const xs = [1]\n    print(xs.first().unwrap())\n}\n",
+            "unwrap",
+            "unwrap",
         ),
     ];
     for (src, words, code) in warnings {

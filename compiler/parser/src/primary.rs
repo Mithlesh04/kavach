@@ -357,7 +357,7 @@ impl Parser<'_> {
             return cond;
         }
         self.error_here(
-            Code::Syntax,
+            Code::NotKavach,
             "`=` sets a variable: to compare, write `==` (spec 4.1)",
         );
         self.bump();

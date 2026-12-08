@@ -79,7 +79,7 @@ impl Checker<'_> {
         let shown = self.show(t);
         self.error(
             x.span,
-            Code::TypeMismatch,
+            Code::Operators,
             format!("`{shown}` has no sign, so it has no `-x`: convert it first, as in `-Int(x)` (spec 1.8)"),
         );
         Ty::Error
@@ -189,7 +189,7 @@ impl Checker<'_> {
             let o = op.as_str();
             self.warn(
                 l.span,
-                Code::Check, &format!("`x % 2 {o} 1` is wrong for a negative odd `x`, since `-3 % 2` is `-1`: write `{fix}`"),
+                Code::Operators, &format!("`x % 2 {o} 1` is wrong for a negative odd `x`, since `-3 % 2` is `-1`: write `{fix}`"),
             );
         }
     }

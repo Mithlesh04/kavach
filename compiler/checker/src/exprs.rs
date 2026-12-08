@@ -326,7 +326,13 @@ impl Checker<'_> {
         }
     }
 
+    /// Whether `t`, an operator's operand, is a number (a whole one when
+    /// `int_only`): an operator the type doesn't have is `operators`.
     pub(crate) fn require_number(&mut self, e: &Expr, t: &Ty, int_only: bool) -> bool {
+        self.number_or(e, t, int_only, Code::Operators)
+    }
+
+    pub(crate) fn number_or(&mut self, e: &Expr, t: &Ty, int_only: bool, code: Code) -> bool {
         let ok = match self.inf.resolve(t) {
             Ty::Prim(p) => {
                 if int_only {
@@ -343,23 +349,25 @@ impl Checker<'_> {
         };
         if !ok && let Ty::Param(_) = self.inf.resolve(t) {
             let name = self.show(t);
-            self.error(e.span, Code::TypeMismatch, format!("`{name}` isn't known to be a number: write `{name}: Number` (spec 2.9), or an operator's bound, as `{name}: Add` (spec 2.16)"));
+            self.error(e.span, code, format!("`{name}` isn't known to be a number: write `{name}: Number` (spec 2.9), or an operator's bound, as `{name}: Add` (spec 2.16)"));
             return ok;
         }
         if !ok {
             let shown = self.show(t);
             let what = if int_only { "an integer" } else { "a number" };
             // A value that may be missing: say how to get the number out.
-            let hint = match self.inf.resolve(t) {
-                Ty::Optional(_) => {
-                    ": it may be `none`, so give a default with `?? 0`, or check it with `if let` (spec 2.7)"
-                }
-                _ => "",
+            // It is a number's optional, not an operator it lacks (13.6).
+            let (hint, code) = match self.inf.resolve(t) {
+                Ty::Optional(_) => (
+                    ": it may be `none`, so give a default with `?? 0`, or check it with `if let` (spec 2.7)",
+                    Code::TypeMismatch,
+                ),
+                _ => ("", code),
             };
             let help = self.unknown_help(t, e, "Int", "…");
             self.error(
                 e.span,
-                Code::TypeMismatch,
+                code,
                 format!("expected {what}, found `{shown}`{hint}{help}"),
             );
         }
