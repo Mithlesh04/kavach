@@ -3,10 +3,11 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 // std.app (spec 14.30, decision 0118): a program's own folders, crash
-// reports, the system's dialogs, and the person's languages and region.
-// The folders and reports are the runtime's (`runtime/core/src/app.rs`),
-// the dialogs `runtime/dialog`'s, the languages and region
-// `runtime/process/src/locale.rs`'s.
+// reports, the system's dialogs, the person's languages and region, and
+// keeping the screen awake. The folders and reports are the runtime's
+// (`runtime/core/src/app.rs`), the dialogs `runtime/dialog`'s, the
+// languages and region `runtime/process/src/locale.rs`'s, and keeping
+// the screen awake `runtime/process/src/awake.rs`'s.
 
 use std.app
 
@@ -89,6 +90,13 @@ pub fn languages() -> [String] uses System {
 /// `"IN"`, `"DE"`, `"419"`; `""` where the system doesn't say.
 pub fn region() -> String uses System {
     app.machine_text_id(8)
+}
+
+/// While `on`, the screen stays lit and the machine awake, as for a
+/// video or a slide show; `false` lets the system's own timers apply
+/// again. The last call wins.
+pub fn keep_awake(on: Bool) uses Window {
+    app.keep_awake_id(on)
 }
 
 /// The tags the runtime gives, one a line.

@@ -8,7 +8,8 @@
 //! every folder variable pointing into a folder of its own in the
 //! system's temporary folder, so nothing is made in the real ones. The
 //! machine's zone and the person's languages and region follow the
-//! variables the test gives the program (spec 14.4, 14.30).
+//! variables the test gives the program (spec 14.4, 14.30). Keeping the
+//! screen awake is a real request, so its test runs only by hand.
 
 use std::path::Path;
 use std::process::Command;
@@ -230,4 +231,36 @@ fn the_zone_languages_and_region_follow_the_variables() {
         }
     }
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Keeps the screen awake for a moment, then lets it go (spec 14.30).
+const AWAKE: &str = "use std.app
+use std.time
+
+fn main() {
+    app.keep_awake(true)
+    app.keep_awake(true)
+    time.sleep_ms(300)
+    app.keep_awake(false)
+    print(\"done\")
+}
+";
+
+/// `app.keep_awake` makes a real request and lets it go (spec 14.30), in
+/// every mode, and the program ends as usual. It keeps this machine's
+/// screen lit for a moment, so it runs only by hand, with a person at the
+/// machine: `cargo test -p kavach-cli --test app -- --ignored keep_awake`.
+/// No setting is changed, and the request ends with the program.
+#[test]
+#[ignore = "keeps this machine's screen awake for a moment: run by hand"]
+fn keep_awake_makes_a_request_and_lets_it_go() {
+    for mode in [Mode::Interpreted, Mode::Native, Mode::Built] {
+        let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
+            .join(format!("kavach-awake-{mode:?}-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("main.kav"), AWAKE).unwrap();
+        let (out, err) = run_in(&dir, mode);
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(out, "done\n", "{mode:?}: {err}");
+    }
 }

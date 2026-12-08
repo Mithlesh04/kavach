@@ -6,7 +6,8 @@
 //! facts from `kavach_runtime_process::machine`, and its GPUs from
 //! `kavach_runtime_gpu`, as the interpreter gives them
 //! (`compiler/interp/src/std_process.rs`), and the machine's changes
-//! from `kavach_runtime_process::events`. An entry of its own, so only a
+//! from `kavach_runtime_process::events`, and keeping the screen awake
+//! (`app.keep_awake`, spec 14.30). An entry of its own, so only a
 //! program that asks links it (decision 0024).
 
 use crate::heap::{alloc_slots, new_str, shape};
@@ -82,6 +83,14 @@ crate::rt_data::entry!(kv_rt_machine, |op, a, b, c, code, line| {
         }
         RtOp::MachineEventsClose => {
             events::close(a);
+            0
+        }
+        // Keeping the screen awake while `a` is 1 (spec 14.30); nothing
+        // under `kavach test`'s fake `Window` (11.5).
+        RtOp::MachineKeepAwake => {
+            if !crate::rt_std::faking("Window") {
+                kavach_runtime_process::awake::keep(a != 0);
+            }
             0
         }
         RtOp::MachineRows | RtOp::MachineCritical => {

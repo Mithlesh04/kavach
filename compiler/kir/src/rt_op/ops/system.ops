@@ -328,6 +328,10 @@ ReaderOf,
 ClipReadHtml,
 ClipWriteHtml,
 ClipReadFiles,
+/// `app.keep_awake(on)` (spec 14.30): keep the screen awake while `a` is
+/// 1 (`runtime/native/src/rt_machine.rs`, `kavach_runtime_process::awake`).
+MachineKeepAwake,
+    std app.keep_awake_id(on: Bool)
 // Lowered without an op of their own (`compiler/lower/src/lower_std.rs`).
 _,
     time.freeze(ms: Int)

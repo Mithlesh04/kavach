@@ -1,0 +1,14 @@
+// Rule: Under `kavach test`, with `Window` faked, `app.keep_awake` does nothing and gives no error; the last call wins, so turning it off twice, or when it is off, is fine.
+// Spec: 14.30, 11.5
+// expect test pass
+
+use std.app
+
+test "keeping the screen awake does nothing under a fake Window" uses Window with Window = fake {
+    app.keep_awake(false)
+    app.keep_awake(true)
+    app.keep_awake(true)
+    app.keep_awake(false)
+    app.keep_awake(false)
+    assert app.open_file("Next slide") == none
+}

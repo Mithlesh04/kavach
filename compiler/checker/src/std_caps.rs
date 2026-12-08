@@ -75,8 +75,9 @@ impl Checker<'_> {
                     | "reader_open_id" | "reader_read_id" | "reader_size_id",
                 ) => "Fs.read",
                 ("fs", _) => "Fs.write",
-                // Folders and crash reports make folders; a dialog is a window (14.30).
-                ("app", "dialog_id") => "Window",
+                // Folders and crash reports make folders; a dialog is a
+                // window, and keeping the screen awake is the screen's (14.30).
+                ("app", "dialog_id" | "keep_awake_id") => "Window",
                 // The person's languages and region (14.30).
                 ("app", "machine_text_id") => "System",
                 ("app", _) => "Fs.write",

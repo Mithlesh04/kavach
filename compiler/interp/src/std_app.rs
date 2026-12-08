@@ -12,7 +12,8 @@ use crate::value::{Eval, Flow, Value};
 use kavach_runtime_core::app::{self, Kind};
 
 impl<'a> Interp<'a> {
-    /// `app.dir_id`, `crash_id`, `dialog_id` and `machine_text_id`.
+    /// `app.dir_id`, `crash_id`, `dialog_id`, `machine_text_id` and
+    /// `keep_awake_id`.
     pub(crate) fn app_call(&mut self, name: &str, args: &[Value<'a>]) -> Eval<'a> {
         let int = |i: usize| match args.get(i) {
             Some(Value::Int(n, _)) => *n as i64,
@@ -35,6 +36,16 @@ impl<'a> Interp<'a> {
                 false => kavach_runtime_process::machine::text(int(0)),
             };
             return Ok(self.str_value(&text));
+        }
+        // Keeping the screen awake (spec 14.30): nothing under a fake
+        // `Window` (11.5), nor in a build without the system's parts.
+        if name == "keep_awake_id" {
+            #[cfg(feature = "system")]
+            if !self.faking("Window") {
+                let on = matches!(args.first(), Some(Value::Bool(true)));
+                kavach_runtime_process::awake::keep(on);
+            }
+            return Ok(Value::Unit);
         }
         // Under `kavach test` with `Window` faked, a dialog shows nothing:
         // the person cancels (spec 14.30, 11.5).

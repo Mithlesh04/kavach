@@ -1,0 +1,14 @@
+// Rule: Keeping the screen awake needs `uses Window`: it is about what the screen shows.
+// Spec: 14.30, 8.1
+// expect compile error
+
+use std.app
+
+pub fn play() uses Console {
+    app.keep_awake(true)           // error: `play` uses Window (through `keep_awake`), but its `uses` clause doesn't list it
+    print("playing")
+}
+
+fn main() {
+    play()
+}

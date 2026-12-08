@@ -1,6 +1,6 @@
 # runtime/process/
 
-Other programs, run for `std.process` (spec 14.23) with no shell, as trees that end together ([decision 0105](../../docs/decisions/0105-std-process.md)). The interpreter and native code both use it, by the child's number. It also says what machine the program runs on, for `std.system` (spec 14.25, [decision 0110](../../docs/decisions/0110-std-system.md)), what the person chose for the desktop, for `window.preferences()` (spec 14.22.4), and the machine's time zone and the person's languages and region, for `time.local_zone()` (14.4) and `app.languages()` and `app.region()` (14.30). Its system calls are the only `unsafe` code outside `runtime/native` and one call in `runtime/gpu`; each has a `SAFETY:` comment.
+Other programs, run for `std.process` (spec 14.23) with no shell, as trees that end together ([decision 0105](../../docs/decisions/0105-std-process.md)). The interpreter and native code both use it, by the child's number. It also says what machine the program runs on, for `std.system` (spec 14.25, [decision 0110](../../docs/decisions/0110-std-system.md)), what the person chose for the desktop, for `window.preferences()` (spec 14.22.4), the machine's time zone and the person's languages and region, for `time.local_zone()` (14.4) and `app.languages()` and `app.region()` (14.30), and keeps the screen awake for `app.keep_awake` (14.30). Its system calls are the only `unsafe` code outside `runtime/native` and one call in `runtime/gpu`; each has a `SAFETY:` comment.
 
 | File | Job |
 |---|---|
@@ -18,6 +18,7 @@ Other programs, run for `std.process` (spec 14.23) with no shell, as trees that 
 | `src/locale.rs`, `src/locale_windows.rs` | The machine's zone and the person's languages and region, only read (spec 14.4, 14.30): `TZ` on every system; Linux and macOS from `/etc/localtime`, `/etc/timezone` and the locale variables; Windows from its zone setting (through `jiff`), `GetUserPreferredUILanguages` and `GetUserDefaultLocaleName` |
 | `src/locale_tests.rs` | How `TZ`, the zone files and the locale variables are read, with the variables given, never the machine's |
 | `src/parts_linux_procs.rs`, `src/parts_windows_procs.rs` | Programs running, the ports they hold, the user and the accounts |
+| `src/awake.rs` | Keeping the screen awake (spec 14.30): on Windows `SetThreadExecutionState`, from one thread of its own; nothing yet on Linux and macOS |
 | `src/acts.rs`, `src/acts_unix.rs`, `src/acts_windows.rs` | What changes the machine: ending programs, freeing ports, adding and removing users, locking the session |
 | `src/acts_tests.rs` | Those changes, tested so this machine never changes (see below) |
 | `src/smbios.rs` | The SMBIOS tables: memory modules and ids |

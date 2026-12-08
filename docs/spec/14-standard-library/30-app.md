@@ -1,6 +1,6 @@
 # 14.30 std.app
 
-What a desktop program or game needs from the system it runs on ([decision 0118](../../decisions/0118-app-folders-crash-reports-and-dialogs.md)): its own folders for saves, settings and caches, a report when it crashes, the system's dialogs, and the person's languages and region.
+What a desktop program or game needs from the system it runs on ([decision 0118](../../decisions/0118-app-folders-crash-reports-and-dialogs.md)): its own folders for saves, settings and caches, a report when it crashes, the system's dialogs, the person's languages and region, and keeping the screen awake.
 
 ```kavach
 use std.app
@@ -95,9 +95,37 @@ fn greeting() -> String uses System {
 - Writing dates, numbers and money as a region does is left to packages: these give only what the person chose.
 - Under `kavach test`, with `System` faked (11.5, 11.8), the languages are `["en-US"]` and the region is `US`.
 
+**Keeping the screen awake.** While a video plays or a slide show runs, nobody touches the keyboard or the mouse, so the system would dim the screen, turn it off or put the machine to sleep. `app.keep_awake(true)` asks it not to, until `app.keep_awake(false)` or the program's end. It needs `Window`: it is about what the screen shows.
+
+```kavach
+use std.app
+use std.time
+
+fn show_slides(count: Int) uses Window, Clock {
+    app.keep_awake(true)
+    for _ in 0..count {
+        time.sleep(10.seconds)
+    }
+    app.keep_awake(false)
+}
+```
+
+- The screen stays lit and the machine awake. Nothing else changes: the person can still lock the screen, close a laptop's lid or choose sleep, and no setting is changed.
+- The last call wins. Calls are not counted, so one `keep_awake(false)` undoes two `keep_awake(true)`, and `keep_awake(false)` when it is off does nothing.
+- It gives nothing and never fails: where the system can't keep the screen awake, the call does nothing.
+- Under `kavach test`, with `Window` faked (11.5), it does nothing.
+
+| System | How |
+|---|---|
+| Windows | `SetThreadExecutionState` with the display and the system required. A request belongs to the thread that made it, and a task may move between threads, so one thread of the runtime's own makes every request |
+| Linux | Nothing yet. The desktop portal's `Inhibit` (`org.freedesktop.portal.Inhibit`, for idle) comes with D-Bus |
+| macOS | Nothing yet |
+
 ## Open questions
 
 - The line of each call in the list, which needs line tables (debug info) in built programs.
 - The program's name in a crash report is its main file's name, as the usage of `cli.parse` gives it (a maintainer chose this, 2026-11-29), so a project's report says `main`. Still open: whether a project's report names its package (10.4) instead, which would say more.
 - A maintainer accepted these as built (`app.languages()` and `app.region()`, 2026-12-08): they need `System`; the region on Linux comes from `LC_TIME` before `LANG`, as a desktop's "Formats" setting sets it, and from the languages last; nothing is given where the system doesn't say (`[]`, `""`) rather than a guess such as `en-US`; and the `@` variant of a POSIX locale (`sr_RS@latin`) is dropped, not turned into a script subtag (`sr-Latn-RS`).
 - macOS keeps the person's languages and region in its own settings, which a program started from the Finder sees only there, not in `LANG`. Reading them (`CFLocale`) is not built yet, so such a program gets `[]` and `""`.
+- For a maintainer's review (`app.keep_awake`, 2026-12-08): it needs `Window`, not `System` or a capability of its own, as it is about the screen; it keeps the machine awake as well as the screen, with no form for the machine alone (a music player might want that); calls are not counted, so the last one wins; and it gives no error where the system can't do it.
+- Keeping the screen awake on Linux waits for D-Bus and the desktop portal, and on macOS for an IOKit power assertion.
