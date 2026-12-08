@@ -1,0 +1,24 @@
+// Rule: A result a method of a frozen value makes, such as the dict `map_values` gives, is plain and can change; items of the frozen value inside it stay frozen.
+// Spec: 2.20
+// expect output: {"a": 7, "b": 2}
+// expect output: 2
+// expect output: ["tea"]
+
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn main() {
+    const menu = {"a": Order(id: 7, lines: ["tea"])}.freeze()
+    let ids = menu.map_values(v => v.id)    // a plain {String: Int}
+    ids["b"] = 2
+    print(ids)
+    const orders = [Order(id: 7, lines: ["tea"]), Order(id: 8, lines: [])].freeze()
+    let groups = orders.group_by(o => o.id) // a plain {Int: [Frozen<Order>]}
+    groups.remove(8)
+    groups[9] = []
+    print(groups.len())
+    const first = groups[7] ?? []
+    print(first[0].lines)
+}

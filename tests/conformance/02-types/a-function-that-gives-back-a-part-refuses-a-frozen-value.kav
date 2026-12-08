@@ -1,0 +1,52 @@
+// Rule: A function that gives back a part of its parameter that could change in place, or keeps one, doesn't only read it, so a frozen value given to it is a compile error; a part that can't change in place may go anywhere.
+// Spec: 2.20
+// expect compile error
+
+type Order {
+    id: Int
+    lines: [String]
+}
+
+type Shop {
+    orders: [Order]
+}
+
+fn lines_of(o: Order) -> [String] {
+    return o.lines
+}
+
+fn in_a_list(o: Order) -> [[String]] {
+    [o.lines]
+}
+
+fn id_of(o: Order) -> Int {
+    o.id
+}
+
+fn first_order(s: Shop) -> Order? {
+    s.orders.first()
+}
+
+fn every_order(s: Shop) -> [Order] {
+    let out: [Order] = []
+    for o in s.orders {
+        out.push(o)
+    }
+    out
+}
+
+fn kept(s: Shop) -> [Order] {
+    s.orders.map(o => o)
+}
+
+fn main() {
+    const order = Order(id: 7, lines: ["tea"]).freeze()
+    print(lines_of(order))                  // error: `lines_of` gives a part of `o` back
+    print(in_a_list(order))                 // error: `in_a_list` puts a part of `o` in a new value
+    print(id_of(order))
+    print(lines_of(order.unfreeze()))
+    const shop = Shop(orders: [Order(id: 8, lines: ["cake"])]).freeze()
+    print(first_order(shop))                // error: `first_order` gives a part of `s` back
+    print(every_order(shop))                // error: `every_order` puts a part of `s` into a list
+    print(kept(shop))                       // error: `kept` gives a part of `s` back from a lambda
+}

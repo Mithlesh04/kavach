@@ -72,7 +72,7 @@ let mine = order.lines.unfreeze()
 mine.push("cake")               // fine: `mine` is a plain `[String]`
 ```
 
-The same holds for what a method gives: an item, or a collection of items, that a method hands out of a value frozen all the way down is frozen too, as `xs[0]` is (a maintainer, 2026-12-06). So `xs.first()`, `xs.last()`, `xs.get(i)`, `xs.find(…)`, `xs.min()` and `xs.max()` give a `Frozen<T>?`, and `m.get(k)` a `Frozen<V>?`; `m.values()`, `m.keys()`, `xs.filter(…)`, `xs.sort()` and `xs.enumerate()` give a frozen list. One rule covers it all: anything taken out of a frozen value stays frozen, and `unfreeze()` gives a copy that can change. A result the call makes rather than takes out, such as a count or a `Bool`, is plain, and a part that can't change in place keeps its plain type, as above.
+The same holds for what a method gives: an item, or a collection of items, that a method hands out of a value frozen all the way down is frozen too, as `xs[0]` is (a maintainer, 2026-12-06). So `xs.first()`, `xs.last()`, `xs.get(i)`, `xs.find(…)`, `xs.min()` and `xs.max()` give a `Frozen<T>?`, and `m.get(k)` a `Frozen<V>?`; `m.values()`, `m.keys()`, `xs.filter(…)`, `xs.sort()` and `xs.enumerate()` give a frozen list. One rule covers it all: anything taken out of a frozen value stays frozen, and `unfreeze()` gives a copy that can change. A result the call makes rather than takes out is plain: a count, a `Bool`, and a new collection that also holds what the call works out, such as the dict `m.map_values(f)` gives. Items of the frozen value inside such a collection stay frozen: `orders.group_by(f)` is a plain dict of plain lists of `Frozen<Order>` (for a maintainer's review). A part that can't change in place keeps its plain type, as above.
 
 ```kavach
 const orders = [Order(id: 7, lines: ["tea"])].freeze()
@@ -126,6 +126,8 @@ A function only reads a parameter when every use of its name in the body reads f
 - as the value a method that doesn't change it is called on, a built-in one or, when that method only reads `self`, one of the type's own;
 - in `for`, an operator, a comparison, text, `with`, or a `match` whose arms don't take the whole value as a name;
 - given to `print` and the other built-in functions, or as an argument to another function that only reads that parameter.
+
+A part of the parameter that could change in place counts as the parameter: a field, a tuple's part, an item or a slice of it (`o.lines`), an item or a collection of items a method gives out of it (`o.lines.filter(…)`), and a name a pattern, a `for` loop or a lambda given its items takes it apart into. So `fn lines_of(o: Order) -> [String] { o.lines }` doesn't only read `o`, as it gives back a copy of `o.lines` that can change. A part that can't change in place, such as `o.id`, may go anywhere (for a maintainer's review).
 
 Anything else, such as putting it in a `let` or `const`, a record, a list or a field, returning it, making it the function's last line or a lambda's, or passing it to an `inout` parameter, is not only reading: the function then has a copy that could change, or could give one back. A frozen value given to it is a compile error that says why, and how to fix it: call `unfreeze()`, or write `Frozen<T>` for the parameter.
 

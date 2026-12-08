@@ -39,7 +39,7 @@ impl Checker<'_> {
     /// `t`, given by method `name` of `base`: frozen too when `base` is
     /// frozen all the way down and the method gives back its items
     /// (`xs.first()`, `m.values()`), not a value the call makes
-    /// (`xs.map(f)`, `xs.len()`).
+    /// (`xs.map(f)`, `xs.len()`, `m.map_values(f)`).
     pub(crate) fn method_part(&self, base: &Expr, name: &str, t: Ty) -> Ty {
         if !self.frozen.used || matches!(name, "freeze" | "unfreeze") {
             return t;
@@ -48,19 +48,68 @@ impl Checker<'_> {
             Some(r) if self.deep_frozen(&r) => self.inf.resolve(&r),
             _ => return t,
         };
-        // A method added with `extend<T> [T]` (spec 2.5) gives items when
-        // its result holds the extend's parameters; a built-in one, when
-        // the catalog's result holds the receiver's type arguments.
-        let gives = match self.collection_ext(&recv, name) {
-            Some((sig, subst)) => (self.inf.params(&sig.ret).iter()).any(|p| subst.contains_key(p)),
-            None => crate::catalog::gives_items(&recv, name).unwrap_or(matches!(
-                (&recv, name),
-                (Ty::List(_), "sort" | "min" | "max")
-            )),
-        };
-        match gives {
+        // A result of a method added with `extend<T> [T]` that holds both
+        // the receiver's items and a type the call settles (`map_values`'
+        // `{K: U}`, `group_by`'s `{K: [T]}`) is made by the call: plain,
+        // with the items in it frozen.
+        if let Some((sig, subst)) = self.collection_ext(&recv, name) {
+            let params = self.inf.params(&sig.ret);
+            if params.iter().any(|p| !subst.contains_key(p)) {
+                return self.items_in(&sig.ret, t, &subst);
+            }
+        }
+        match self.gives_items(&recv, name) {
             true => self.frozen_part(t),
             false => t,
+        }
+    }
+
+    /// Whether method `name` of `recv`, a resolved type, gives back its
+    /// items. A method added with `extend<T> [T]` (spec 2.5) does when its
+    /// result holds the extend's parameters; a built-in one, when the
+    /// catalog's result holds the receiver's type arguments.
+    pub(crate) fn gives_items(&self, recv: &Ty, name: &str) -> bool {
+        match self.collection_ext(recv, name) {
+            Some((sig, subst)) => (self.inf.params(&sig.ret).iter()).any(|p| subst.contains_key(p)),
+            None => crate::catalog::gives_items(recv, name).unwrap_or(matches!(
+                (recv, name),
+                (Ty::List(_), "sort" | "min" | "max")
+            )),
+        }
+    }
+
+    /// For each parameter of method `name` of `recv`, a resolved type,
+    /// that is a function, which of that function's parameters take the
+    /// receiver's items: `[T].map(fn(T) -> U)` gives `[[true]]`.
+    pub(crate) fn items_taken_by_fns(&self, recv: &Ty, name: &str) -> Vec<Vec<bool>> {
+        let Some((sig, subst)) = self.collection_ext(recv, name) else {
+            return crate::catalog::items_given_to_fns(recv, name);
+        };
+        let item = |t: &Ty| self.inf.params(t).iter().any(|q| subst.contains_key(q));
+        (sig.params.iter())
+            .map(|p| match self.inf.shallow_keep(&p.ty) {
+                Ty::Fn(ps, ..) => ps.iter().map(item).collect(),
+                _ => Vec::new(),
+            })
+            .collect()
+    }
+
+    /// `t`, a result written `written` in terms of the parameters in
+    /// `subst`: each part that is one of them, a receiver's item, frozen.
+    fn items_in(&self, written: &Ty, t: Ty, subst: &HashMap<DefId, Ty>) -> Ty {
+        let walk = |w: &Ty, x: Box<Ty>| Box::new(self.items_in(w, *x, subst));
+        match (written, self.inf.shallow_keep(&t)) {
+            (Ty::Param(p), _) if subst.contains_key(p) => self.frozen_part(t),
+            (Ty::List(w), Ty::List(x)) => Ty::List(walk(w, x)),
+            (Ty::Set(w), Ty::Set(x)) => Ty::Set(walk(w, x)),
+            (Ty::Optional(w), Ty::Optional(x)) => Ty::Optional(walk(w, x)),
+            (Ty::Map(wk, wv), Ty::Map(k, v)) => Ty::Map(walk(wk, k), walk(wv, v)),
+            (Ty::Tuple(ws), Ty::Tuple(xs)) if ws.len() == xs.len() => Ty::Tuple(
+                (ws.iter().zip(xs))
+                    .map(|(w, x)| self.items_in(w, x, subst))
+                    .collect(),
+            ),
+            _ => t,
         }
     }
 
