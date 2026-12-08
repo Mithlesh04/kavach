@@ -33,10 +33,28 @@ pub struct Answer {
 }
 
 impl Guard {
-    /// Step 4: asks who must approve, if anyone. `key` is the call's
-    /// key in a durable handler (`call_key`), the same after a restart;
-    /// without one, the request has a number of this run's own.
+    /// Step 4: asks who must approve, if anyone, each role in turn (spec
+    /// 8.3). `key` is the call's key in a durable handler (`call_key`),
+    /// the same after a restart; without one, the request has a number of
+    /// this run's own.
     pub fn step(&self, c: &mut Check, key: Option<&str>) -> Step {
+        loop {
+            let step = self.ask_one(c, key);
+            if step != Step::Done(false) || c.later.is_empty() {
+                return step;
+            }
+            // Approved: the next role is asked.
+            let (label, role, within_ms) = c.later.remove(0);
+            c.needed = Some(label);
+            c.role = role;
+            c.within_ms = within_ms;
+            c.request = None;
+            c.given += 1;
+        }
+    }
+
+    /// Step 4 for the role asked now.
+    fn ask_one(&self, c: &mut Check, key: Option<&str>) -> Step {
         if c.refused.is_some() {
             return Step::Done(true);
         }
@@ -56,9 +74,15 @@ impl Guard {
             return Step::Done(self.answered(c, ask_person(&label, &c.shown), &label, None, None));
         }
         let folder = folder.expect("an agent folder");
+        // The second role's request is `RefundBot-17-2.2`.
+        let given = c.given;
         let id = c
             .request
-            .get_or_insert_with(|| key.map_or_else(|| self.run_key(), str::to_string))
+            .get_or_insert_with(|| match key {
+                Some(k) if given > 0 => format!("{k}.{}", given + 1),
+                Some(k) => k.to_string(),
+                None => self.run_key(),
+            })
             .clone();
         let deadline = self.request(&folder, &id, c, &label);
         if let Some(a) = read_answer(&folder, &id) {

@@ -1,0 +1,25 @@
+// Rule: `fn_lines` counts a function's body, from its `{` to its `}`: the lines of its signature and contracts before the `{` don't count.
+// Spec: 12.1
+// expect warning
+// expect output: 3
+
+// This folder's kavach.toml sets fn_lines = 6.
+fn add(a: Int, b: Int) -> Int
+    require a >= 0
+    require b >= 0
+    ensure result == a + b
+{
+    a + b
+}
+
+fn tally() -> Int { // warning: `tally` has 7 lines (limit 6)
+    let n = 0
+    n += 1
+    n += 1
+    n += 1
+    n
+}
+
+fn main() {
+    print(add(1, tally() - 1))
+}

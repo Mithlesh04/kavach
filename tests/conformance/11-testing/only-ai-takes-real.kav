@@ -1,0 +1,6 @@
+// Rule: Only `Ai` takes `real`: `with Ai = real` asks a real model in a test, and no other capability can be given `real`.
+// Spec: 11.8
+// expect compile error
+
+test "a real disk" uses Fs with Fs = real { // error: only `Ai` takes `real`
+}

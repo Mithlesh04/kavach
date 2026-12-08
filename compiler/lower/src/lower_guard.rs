@@ -82,13 +82,12 @@ impl<'a> Lowerer<'a> {
         }
         let refused = self.new_local(Type::Bool);
         stmts.push(Stmt::Let(refused, expr(K::Bool(false), Type::Bool, line)));
-        let needed = self.new_local(Type::Bool);
-        stmts.push(Stmt::Let(needed, expr(K::Bool(false), Type::Bool, line)));
         let set = |local, value: ir::Expr| {
             Stmt::Expr(expr(K::Assign(local, Box::new(value)), Type::Unit, line))
         };
 
-        // Step 3, the limits; step 4, the first approval whose condition holds.
+        // Step 3, the limits; step 4, each approval whose condition holds,
+        // asked in turn (spec 8.3).
         let decl_agent = self.agent_decl(agent);
         let (mut rule, mut approval) = (0, 0);
         for m in &decl_agent.members {
@@ -116,14 +115,7 @@ impl<'a> Lowerer<'a> {
                         self.bind_rule_params(cond, &named);
                         let holds = self.expr(cond)?;
                         let by = self.expr(by)?;
-                        let open = expr(
-                            K::And(
-                                Box::new(not(self.local_expr(refused, line))),
-                                Box::new(not(self.local_expr(needed, line))),
-                            ),
-                            Type::Bool,
-                            line,
-                        );
+                        let open = not(self.local_expr(refused, line));
                         let cond = expr(K::And(Box::new(open), Box::new(holds)), Type::Bool, line);
                         let need = vec![self.local_expr(check, line), int(approval, line), by];
                         let mut then = Vec::new();
@@ -135,7 +127,6 @@ impl<'a> Lowerer<'a> {
                             then.push(Stmt::Expr(rt(RtOp::AgentWithin, given, Type::Unit, line)));
                         }
                         then.push(Stmt::Expr(rt(RtOp::AgentNeed, need, Type::Unit, line)));
-                        then.push(set(needed, expr(K::Bool(true), Type::Bool, line)));
                         stmts.push(when(cond, then, line));
                     }
                     approval += 1;

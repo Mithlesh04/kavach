@@ -188,7 +188,7 @@ pub type Usage {
 }
 ```
 
-- **A provider only translates.** Its methods are plain functions: they use no capabilities, so provider code can't send anything itself. The runtime does everything else, for every provider alike: it reads the key and puts it where `auth` says, so provider code never holds it; and it sends the request, waits, retries, keeps the gates, applies `limit Ai`, and writes the journal (8.5) and the audit log (8.6). A dry run or a generated test (8.5, 11.5) calls no provider method.
+- **A provider only translates.** Its methods are plain functions: they use no capabilities, so provider code can't send anything itself. The runtime does everything else, for every provider alike: it reads the key and puts it where `auth` says, so provider code never holds it; and it sends the request, waits, retries, keeps the gates, applies `limit Ai`, and writes the journal (8.5) and the audit log (8.6). A dry run, a generated test or a `test` block without `with Ai = real` (8.5, 11.5, 11.8) calls no provider method.
 - **`request`** is called once for the first try of an `ask`, with `strict: false`, and once more for each try after an answer that isn't a valid `T`, with `strict: true`. A request turned away as busy is sent again as it was.
 - **`read`** is called for every reply, whatever its status. Header names in `reply.headers` are in lowercase. The provider decides what the reply means: an `Answer`'s `text` is checked against `T` (it may have text or a code fence around its JSON), and a `Problem`'s `kind` decides whether the call is sent again (above). `wait` is the provider's own hint, read from wherever it gives one; the runtime waits at least that long, but never longer than the `Model`'s `timeout`. A connection that fails or a `timeout` that passes never reaches `read`: the runtime makes those `Network` and `TimedOut` itself.
 - **`Usage`** means the same for every provider: the adapter adds what its provider leaves out (cached tokens, thinking) back in. A count the reply doesn't have is `none`, never a made-up number; `limit Ai` and the audit log count it as 0.
@@ -334,7 +334,7 @@ const v = ask<Verdict>(text, model: [careful(), backup()]) catch e => match e {
 - An answer that isn't a valid `T` is asked for again (above) from the start of the list: the first model left whose wait is over (for a maintainer's review).
 - **Limits and gates.** However many models it tries, the call is one `ask`: `count` in `limit Ai` (8.3) counts it once, and `tokens` counts the tokens of every try. `UnderWay.Largest` counts it with the largest `max_tokens` in the list (for a maintainer's review). Each try passes the gate of its own provider and key (above), so a model that is busy never slows the next one.
 - **The audit log** (8.6) has a line for each model the call moved on from, then one for the model that answered, or that was tried last.
-- A dry run or a generated test (8.5, 11.5) asks no model; its audit line names the first model in the list.
+- A dry run, a generated test or a `test` block without `with Ai = real` (8.5, 11.5, 11.8) asks no model; its audit line names the first model in the list.
 
 - Every try's tokens and cost count, whichever model gave them (*Usage and cost*, below).
 
@@ -431,7 +431,7 @@ const s = ai.spent()
 print(`{s.asks} asks, {s.usage.input ?? 0} tokens in, cost {s.cost}`)
 ```
 
-- An `ask` counts once it reached a model, whether it gave an answer or failed. A dry run or a generated test (8.5, 11.5) reaches none, so it adds nothing.
+- An `ask` counts once it reached a model, whether it gave an answer or failed. A dry run, a generated test or a `test` block without `with Ai = real` (8.5, 11.5, 11.8) reaches none, so it adds nothing.
 - `ask` and `ai.ask_full` count alike. The totals last while the program runs; a limit's totals across restarts are the agent's state file (8.3, 8.5).
 - `ai.spent` needs no capability.
 - A cost left out because it isn't known is counted in `unpriced`, and the note says so: `estimate: prices as of 2026-11-22; 2 asks with no known cost left out; the provider's bill is exact`.
@@ -477,7 +477,7 @@ pub type Estimate {
 - **`Anthropic()`'s estimate** is one token for every 4 characters of the prompt and `instructions`, rounded up, with `how` `about 4 characters a token`. It is a rough guide: Anthropic's newer models take about 30% more tokens for the same text than older ones. `ai.count` uses it only for a provider that wraps `Anthropic()` without its counting call (for a maintainer's review).
 - **Printing a count** prints `412 tokens (counted by the provider)`, or `about 103 tokens (estimate: about 4 characters a token)` for an estimate.
 - **It needs `Ai`,** but it is not an `ask`: counting is free, so it adds nothing to `ai.spent`, and `limit Ai`'s rules (`count`, `tokens` and `cost`) and `approve` don't apply to it (for a maintainer's review). In an agent, it has an entry in the audit log (8.6), `Ai.count`, refused only while the audit log can't be written.
-- A dry run or a generated test (8.5, 11.5) counts nothing and calls no provider method: the count is `about 0 tokens (dry run: nothing was counted)`.
+- A dry run, a generated test or a `test` block without `with Ai = real` (8.5, 11.5, 11.8) counts nothing and calls no provider method: the count is `about 0 tokens (dry run: nothing was counted)`.
 - A count isn't kept in an agent's journal (8.5): an event run again after a restart counts again (for a maintainer's review).
 
 The other providers are packages, each in a repository of its own (decision 0140, choice 8), kept locally for now: OpenAI-shaped Chat Completions (OpenAI, Azure, Ollama, llama.cpp, vLLM) and OpenAI's Responses API, Gemini, Bedrock, and Vertex for Google's own models.

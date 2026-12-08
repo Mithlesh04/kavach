@@ -342,7 +342,7 @@ fn a_limit_refuses_the_call_before_any_model() {
 }
 
 /// A model with its own address, `NOWHERE`: asked by `main` and by a
-/// `test` block.
+/// `test` block that asks a real model (spec 11.8).
 const OWN_ADDRESS: &str = r#"type Yes {
     ok: Bool
 }
@@ -359,7 +359,7 @@ fn main() {
     print(y.ok)
 }
 
-test "the model goes to the fake server" uses Ai {
+test "the model goes to the fake server" with Ai = real {
     assert (try ask<Yes>("Fine?", model: own())).ok
 }
 "#;
@@ -385,4 +385,24 @@ fn kavach_ai_url_moves_a_model_with_its_own_address_only_under_kavach_test() {
         "{out}"
     );
     assert_eq!(server.join().unwrap().len(), 1);
+}
+
+/// Without `with Ai = real`, a `test` block's `ask` gets a generated
+/// answer (spec 11.8): nothing is sent, so no key is needed.
+const GENERATED: &str = r#"type Yes {
+    ok: Bool
+}
+
+test "the answer is generated" uses Ai {
+    const y = try ask<Yes>("Fine?")
+    assert y.ok or not y.ok
+}
+"#;
+
+#[test]
+fn a_test_blocks_ask_gets_a_generated_answer() {
+    let (url, server) = fake_server(Vec::new());
+    let out = test_with(GENERATED, &url, &[]);
+    assert!(out.contains("✓ test \"the answer is generated\""), "{out}");
+    assert!(server.join().unwrap().is_empty());
 }

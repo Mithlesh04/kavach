@@ -9,6 +9,7 @@
 
 mod in_code;
 mod restarts;
+mod roles;
 mod setup;
 
 use setup::*;

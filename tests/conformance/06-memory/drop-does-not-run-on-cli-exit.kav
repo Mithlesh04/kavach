@@ -1,0 +1,20 @@
+// Rule: `cli.exit` ends the program without running the `drop`s of what it holds; cleanup that must run on a stop uses `cli.on_stop` (5.8).
+// Spec: 6.1, 5.8
+// expect output: working
+// expect exit: 3
+
+use std.cli
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`released {self.name}`)
+    }
+}
+
+fn main() {
+    const _guard = Guard(name: "data")
+    print("working")
+    cli.exit(3)
+}

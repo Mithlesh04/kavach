@@ -93,12 +93,17 @@ pub fn kavach() -> Command {
 
 /// A project whose agent's requests wait `wait` (Kavach, `1.hours`).
 pub fn project(name: &str, wait: &str) -> PathBuf {
+    project_of(name, &PROGRAM.replace("WAIT", wait))
+}
+
+/// A project whose `src/main.kav` is `program`.
+pub fn project_of(name: &str, program: &str) -> PathBuf {
     let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
         .join(format!("kavach-approvals-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("src")).unwrap();
     std::fs::write(dir.join("kavach.toml"), "[package]\nname = \"shop\"\n").unwrap();
-    std::fs::write(dir.join("src/main.kav"), PROGRAM.replace("WAIT", wait)).unwrap();
+    std::fs::write(dir.join("src/main.kav"), program).unwrap();
     dir
 }
 

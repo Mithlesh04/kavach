@@ -194,6 +194,10 @@ pub struct Check {
     within_ms: i64,
     /// The request's number, once it is asked (`approvals.rs`).
     request: Option<String>,
+    /// The approvals asked once this one is given, in turn (spec 8.3):
+    /// each one's label, role and wait; and how many were given before.
+    later: Vec<(String, String, i64)>,
+    given: usize,
     /// For each rule that used `sum` or `count`, what to add once the
     /// call has run.
     record: Vec<(usize, Option<Num>)>,
@@ -274,6 +278,8 @@ impl Guard {
             role: "a person".to_string(),
             within_ms: approvals::DEFAULT_WAIT_MS,
             request: None,
+            later: Vec::new(),
+            given: 0,
             record: Vec::new(),
             tokens: Vec::new(),
             bound: 0,
@@ -351,13 +357,18 @@ impl Guard {
     }
 
     /// An `approve … when <when> by <by> within <within_ms>` whose
-    /// condition held: the first one decides who approves, and how long
-    /// the request may wait (7 days without `within`).
+    /// condition held: who approves, and how long the request may wait
+    /// (7 days without `within`). Each one is asked in turn, once the one
+    /// before it approved (spec 8.3).
     pub fn need(&self, c: &mut Check, by: &str, when: &str, within_ms: Option<i64>) {
+        let label = format!("{by} ({when})");
+        let within_ms = within_ms.unwrap_or(approvals::DEFAULT_WAIT_MS);
         if c.needed.as_deref().is_none_or(|n| n == "a person") {
-            c.needed = Some(format!("{by} ({when})"));
+            c.needed = Some(label);
             c.role = by.to_string();
-            c.within_ms = within_ms.unwrap_or(approvals::DEFAULT_WAIT_MS);
+            c.within_ms = within_ms;
+        } else {
+            c.later.push((label, by.to_string(), within_ms));
         }
     }
 

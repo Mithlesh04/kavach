@@ -34,6 +34,7 @@ Conformance tests for spec chapter [8. Capabilities and agents](../../../docs/sp
 | 8.3 | [held-counts-calls-under-way.kav](held-counts-calls-under-way.kav) | `held <= n` counts the calls under way at once, this one included: a call past it is refused while the others run, and one made after they returned runs. | runs |
 | 8.3 | [held-takes-no-window.kav](held-takes-no-window.kav) | `held` counts calls under way now, so a rule with `held` takes no window. | compile error |
 | 8.3 | [approvals-need-a-person.kav](approvals-need-a-person.kav) | When an `approve` condition holds, a person must approve; with no one to ask the call is refused. | runs |
+| 8.3 | [a-method-may-have-two-approvals.kav](a-method-may-have-two-approvals.kav) | A method may have more than one `approve` line; each whose condition holds needs its role, so with no one to ask, the first that holds refuses the call. | runs |
 | 8.3 | [limit-rules-are-typed-like-code.kav](limit-rules-are-typed-like-code.kav) | `limit` rules and `approve` conditions are checked like code, with the limited method's parameter types. | runs |
 | 8.7 | [secrets-stay-out-of-text.kav](secrets-stay-out-of-text.kav) | A secret can't be interpolated into text anywhere. | compile error |
 | 8.7 | [secrets-go-only-to-secret-parameters.kav](secrets-go-only-to-secret-parameters.kav) | A secret can only be passed to a parameter or field marked `secret`. | compile error |

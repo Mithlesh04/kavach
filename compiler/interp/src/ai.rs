@@ -84,16 +84,18 @@ impl<'a> Interp<'a> {
             let mut c = c;
             // It counts from now (decision 0062); its tokens are added
             // once the answer is in.
-            if !self.dry_run && !self.testing {
+            if !self.dry_run && !self.testing && !self.fake_ai {
                 agent.guard.borrow_mut().start(&mut c);
             }
             check = Some(c);
         }
-        // A dry run, or a generated test (spec 11.5): a generated answer.
-        // So in a build with no sockets too (the playground, decision 0170).
+        // A dry run, a generated test (spec 11.5) or a `test` block (11.8):
+        // a generated answer. So in a build with no sockets too (the
+        // playground, decision 0170).
         let mut used = None;
         let mut dry = None;
-        let result = if self.dry_run || self.testing || !crate::left_out::SYSTEM {
+        let generated = self.dry_run || self.testing || self.fake_ai;
+        let result = if generated || !crate::left_out::SYSTEM {
             let written = match &e.kind {
                 kavach_ast::ExprKind::Call { generics, .. } => generics.first(),
                 _ => None,
@@ -217,7 +219,8 @@ impl<'a> Interp<'a> {
     /// Without the network (the playground, decision 0170), an `ask`
     /// gives a generated answer; first its first model's request is read
     /// as `kavach run` reads it before sending (spec 8.4): the `AiError`
-    /// it fails with, if any. `None` in a dry run or a generated test.
+    /// it fails with, if any. `None` in a dry run, a generated test or
+    /// a `test` block's generated answer (spec 11.8).
     fn unsendable(
         &mut self,
         t: &Ty,
@@ -225,7 +228,7 @@ impl<'a> Interp<'a> {
         model: &kavach_driver::AiModel,
         span: kavach_ast::Span,
     ) -> Result<Option<Flow<'a>>, Flow<'a>> {
-        if crate::left_out::SYSTEM || self.dry_run || self.testing {
+        if crate::left_out::SYSTEM || self.dry_run || self.testing || self.fake_ai {
             return Ok(None);
         }
         let (_, answer) = self.answer_type(t, span);

@@ -1,0 +1,13 @@
+// Rule: In a `test` block, `ask<T>` gives a generated `T`: no model is called, so the test needs no key and costs nothing.
+// Spec: 11.8, 11.5
+// expect test pass
+
+type Verdict {
+    approve: Bool
+    reason: String
+}
+
+test "a refund verdict" uses Ai {
+    const v = try ask<Verdict>("Approve this refund?")
+    assert v.approve or not v.approve
+}

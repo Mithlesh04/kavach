@@ -90,6 +90,45 @@ fn without_a_terminal_no_one_approves() {
     }
 }
 
+/// Two approvals whose conditions held: each role is asked in turn, the
+/// second once the first approved, its request numbered `<key>.2`; the
+/// second's answer decides (spec 8.3).
+#[test]
+fn each_role_is_asked_in_turn() {
+    // At a terminal, the person there would be asked instead.
+    if std::io::IsTerminal::is_terminal(&std::io::stdin()) {
+        return;
+    }
+    let agents = std::env::temp_dir().join(format!("kavach-roles-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&agents);
+    let g = guard(Mode::Enforce, Some(agents.join("Bot").join("state.json")));
+    let answer = |by: &str, approved| Answer {
+        approved,
+        by: by.into(),
+        reason: None,
+    };
+    for (key, second, refused) in [("Bot-1-1", true, false), ("Bot-2-1", false, true)] {
+        let mut c = g.begin("Payments.refund", "refund()");
+        g.need(&mut c, "finance", "amount > 5", None);
+        g.need(&mut c, "legal", "amount > 9", None);
+        assert_eq!(g.step(&mut c, Some(key)), Step::Wait);
+        answer_request(&agents, key, &answer("asha", true)).unwrap();
+        assert_eq!(g.step(&mut c, Some(key)), Step::Wait);
+        let next = format!("{key}.2");
+        answer_request(&agents, &next, &answer("lee", second)).unwrap();
+        assert_eq!(g.step(&mut c, Some(key)), Step::Done(refused));
+        let legal = if second { "approved" } else { "not approved" };
+        assert_eq!(
+            c.notes,
+            [
+                "approved by asha for finance (amount > 5)".to_string(),
+                format!("{legal} by lee for legal (amount > 9)"),
+            ]
+        );
+    }
+    let _ = std::fs::remove_dir_all(&agents);
+}
+
 #[test]
 fn totals_survive_in_the_state_file() {
     let dir = std::env::temp_dir().join(format!("kavach-agents-{}", std::process::id()));

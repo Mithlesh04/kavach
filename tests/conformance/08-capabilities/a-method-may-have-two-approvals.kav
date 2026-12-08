@@ -1,0 +1,50 @@
+// Rule: A method may have more than one `approve` line; each whose condition holds needs its role, so with no one to ask, the first that holds refuses the call.
+// Spec: 8.3
+// expect output: 1: refunded r1
+// expect output: 0: denied, not approved by legal (order_id == 0)
+// expect output: 0: denied, not approved by finance (amount > 50)
+
+type Receipt { id: String }
+type PaymentError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order_id: Int, amount: Int) -> Receipt ! PaymentError
+}
+
+type FakePayments: Payments {
+    fn refund(self, order_id: Int, amount: Int) -> Receipt ! PaymentError {
+        Receipt(id: `r{order_id}`)
+    }
+}
+
+agent Bot {
+    can Payments.refund
+
+    approve Payments.refund when amount > 50 by "finance"
+    approve Payments.refund when order_id == 0 by "legal"
+
+    on refund(order_id: Int, amount: Int) -> Receipt ! PaymentError {
+        try Payments.refund(order_id, amount)
+    }
+}
+
+fn show(bot: Bot, order_id: Int, amount: Int) {
+    const r = bot.refund(order_id, amount) catch e => match e {
+        PaymentError.Denied(reason) => {
+            print(`{order_id}: denied, {reason}`)
+            return
+        }
+        _ => {
+            print(`{order_id}: {e}`)
+            return
+        }
+    }
+    print(`{order_id}: refunded {r.id}`)
+}
+
+fn main() {
+    const bot = Bot.start(Payments: FakePayments())
+    show(bot, 1, 40)
+    show(bot, 0, 10)
+    show(bot, 0, 70)
+}

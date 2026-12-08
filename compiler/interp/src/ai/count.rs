@@ -51,10 +51,11 @@ impl<'a> Interp<'a> {
             let v = vec![("reason", self.str_value(&why))];
             return Err(Flow::Fail(self.builtin_variant("AiError", "Denied", v)));
         }
-        // A dry run or a generated test counts nothing (spec 8.4); so a
+        // A dry run, a generated test or a `test` block without `with Ai
+        // = real` counts nothing (spec 8.4, 11.8); so a
         // build with no sockets either, as its `ask` gives a generated
         // answer (the playground, decision 0170).
-        let dry = self.dry_run || self.testing || !crate::left_out::SYSTEM;
+        let dry = self.dry_run || self.testing || self.fake_ai || !crate::left_out::SYSTEM;
         let counted = match dry {
             true => Ok(Counted::dry()),
             false => self.count_sent(&model, &prompt, span)?,

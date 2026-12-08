@@ -7,8 +7,8 @@
 //! answers the request under way before the program ends, in the
 //! interpreter, in native code and in a built program, and the errors of
 //! tasks nobody waited for are printed (spec 9.1); a signal a hold named
-//! lets a job save its state (5.8). Signals are sent with
-//! `kill`, so these run on Unix.
+//! lets a job save its state (5.8); a stop runs no `drop`s (6.1). Signals
+//! are sent with `kill`, so these run on Unix.
 
 #![cfg(unix)]
 
@@ -241,6 +241,36 @@ fn a_stop_prints_the_errors_nobody_read() {
             assert!(line.ends_with(&format!("main.kav:{at})")), "{name}: {err}");
         }
         assert_eq!(out.status.code(), Some(143), "{name}: {err}");
+    }
+    let _ = fs::remove_dir_all(&dir);
+}
+
+/// Ctrl+C and `SIGTERM` end the program without running the `drop`s of
+/// what it holds, as `cli.exit` does (spec 5.8, 6.1): cleanup that must
+/// run on a stop takes a hold with `cli.on_stop`, as above.
+#[test]
+fn a_stop_runs_no_drops() {
+    let dir = folder("drops");
+    let ready = dir.join("ready");
+    let src = format!(
+        "use std.fs\nuse std.time\n\ntype Guard: Drop {{\n    name: String\n\n    fn drop(self) {{\n        print(`released {{self.name}}`)\n    }}\n}}\n\nfn main() ! Error {{\n    const _guard = Guard(name: \"data\")\n    print(\"working\")\n    try fs.write_text(\"{}\", \"yes\")\n    while true {{\n        time.sleep(20.ms)\n    }}\n}}\n",
+        ready.display()
+    );
+    let file = dir.join("main.kav");
+    fs::write(&file, src).unwrap();
+    for (name, mut cmd) in ways(&file, &dir) {
+        for (signal, code) in [("INT", 130), ("TERM", 143)] {
+            let (child, _) = start(&mut cmd, &ready);
+            send(&child, signal);
+            let out = child.wait_with_output().unwrap();
+            let err = String::from_utf8_lossy(&out.stderr);
+            assert_eq!(
+                String::from_utf8_lossy(&out.stdout),
+                "working\n",
+                "{name} {signal}: {err}"
+            );
+            assert_eq!(out.status.code(), Some(code), "{name} {signal}: {err}");
+        }
     }
     let _ = fs::remove_dir_all(&dir);
 }

@@ -331,6 +331,7 @@ impl<'a> Interp<'a> {
             std_modules: self.std_modules.clone(),
             args: self.args.clone(),
             testing: self.testing,
+            fake_ai: self.fake_ai,
             tasks: Some(tasks),
             task: id,
             fs_scopes: kavach_runtime_core::fs_scope::inherited(&self.fs_scopes),

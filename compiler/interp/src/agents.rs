@@ -311,7 +311,7 @@ impl<'a> Interp<'a> {
             .and_then(|t| self.gen_of(t))
             .and_then(|g| self.generate(&g, crate::testing::values::Pick::Random, &[], &mut rng, 0))
             .unwrap_or(Value::Unit);
-        if self.testing {
+        if self.testing || self.fake_ai {
             return value;
         }
         if value == Value::Unit {

@@ -92,6 +92,9 @@ pub(crate) struct Interp<'a> {
     pub(crate) args: Vec<String>,
     /// Running a generated test: the terminal gives no input.
     pub(crate) testing: bool,
+    /// Running a `test` block without `with Ai = real`: each `ask` gives
+    /// a generated answer (spec 11.8).
+    pub(crate) fake_ai: bool,
     /// The tasks of this run, and which one this is (spec 9). `None`
     /// runs a spawned task at once, as before tasks took turns.
     pub(crate) tasks: Option<crate::tasks::Tasks<'a>>,
@@ -216,6 +219,7 @@ impl<'a> Interp<'a> {
             std_modules: HashMap::new(),
             args: Vec::new(),
             testing: false,
+            fake_ai: false,
             tasks: None,
             task: 0,
             fs_scopes: Vec::new(),

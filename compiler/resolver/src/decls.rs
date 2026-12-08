@@ -150,11 +150,14 @@ impl Resolver {
                 for (capability, value) in &t.with {
                     self.use_type(capability);
                     // `with Fs = fake`: the built-in fake (spec 11.8), and
-                    // `fake(events: [...])`, whose arguments are code.
+                    // `fake(events: [...])`, whose arguments are code;
+                    // `with Ai = real`, a real model.
                     let is_fake =
                         |e: &Expr| matches!(&e.kind, ExprKind::Name(n) if n.name == "fake");
+                    let is_real =
+                        |e: &Expr| matches!(&e.kind, ExprKind::Name(n) if n.name == "real");
                     match &value.kind {
-                        _ if is_fake(value) => {}
+                        _ if is_fake(value) || is_real(value) => {}
                         ExprKind::Call { callee, args, .. } if is_fake(callee) => {
                             args.iter().for_each(|a| self.expr(&a.value));
                         }

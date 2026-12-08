@@ -37,6 +37,15 @@ pub(crate) fn test_fakes(
     (fakes, events)
 }
 
+/// Whether a `test` block asks a real model, `with Ai = real` (spec
+/// 11.8); without it, each `ask` gives a generated answer.
+pub(crate) fn real_ai(with: &[(kavach_ast::Ident, kavach_ast::Expr)]) -> bool {
+    with.iter().any(|(capability, value)| {
+        capability.name == "Ai"
+            && matches!(&value.kind, kavach_ast::ExprKind::Name(n) if n.name == "real")
+    })
+}
+
 impl<'a> Interp<'a> {
     /// A list of `Event`s, as the runtime numbers them (spec 11.8).
     pub(crate) fn script_of(&self, events: &Value<'a>) -> Vec<crate::fake_window::Raw> {

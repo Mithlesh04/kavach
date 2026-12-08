@@ -239,7 +239,7 @@ impl<'a> Interp<'a> {
                 break;
             }
         }
-        // Step 4: who must approve.
+        // Step 4: who must approve, each whose condition holds in turn.
         for a in agent.approvals.iter().filter(|a| covers(&a.target, call)) {
             if self.with_args(a.when, &a.params, args)? == Value::Bool(true) {
                 let by = self.eval(a.by)?.display();
@@ -258,7 +258,6 @@ impl<'a> Interp<'a> {
                     .guard
                     .borrow()
                     .need(&mut c, &by, &self.source_of(a.when), within);
-                break;
             }
         }
         // A request a person answers later (decision 0072): looked at each

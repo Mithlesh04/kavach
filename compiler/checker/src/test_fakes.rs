@@ -5,7 +5,7 @@
 //! A `test` block's built-in fakes (spec 11.8): `with Fs = fake`, and
 //! `with Window = fake(events: [...])` and `with System = fake(events:
 //! [...])`, whose events are checked as a list of `std.window`'s `Event`s
-//! and of `std.system`'s `SystemEvent`s.
+//! and of `std.system`'s `SystemEvent`s; and `with Ai = real`.
 
 use crate::checker::Checker;
 use crate::ty::Ty;
@@ -15,6 +15,17 @@ impl Checker<'_> {
     /// Checks the arguments of each `fake(...)` a test gives.
     pub(crate) fn check_test_fakes(&mut self, with: &[(Ident, Expr)]) {
         for (capability, value) in with {
+            // `with Ai = real`: only `Ai` has a real one to choose.
+            if matches!(&value.kind, ExprKind::Name(n) if n.name == "real")
+                && capability.name != "Ai"
+            {
+                self.error(
+                    value.span,
+                    Code::Arguments,
+                    "only `Ai` takes `real`: a test asks a real model with `with Ai = real` (spec 11.8)",
+                );
+                continue;
+            }
             let ExprKind::Call { callee, args, .. } = &value.kind else {
                 continue;
             };

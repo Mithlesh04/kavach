@@ -33,6 +33,7 @@ Conformance tests for spec chapter [6. Memory](../../../docs/spec/06-memory.md).
 | 6.1 | [drop-runs-for-unions.kav](drop-runs-for-unions.kav) | A union can implement `Drop`: each of its values runs `drop`, whichever variant it is. | runs |
 | 6.1 | [drop-runs-when-fail-leaves.kav](drop-runs-when-fail-leaves.kav) | When `fail` leaves blocks early, their `Drop` values drop then, the last made first. | runs |
 | 6.1 | [drop-runs-at-the-end-of-each-round.kav](drop-runs-at-the-end-of-each-round.kav) | A `Drop` value made in a loop's body is dropped at the end of its own round, also out of a call that can fail. | runs |
+| 6.1, 5.8 | [drop-does-not-run-on-cli-exit.kav](drop-does-not-run-on-cli-exit.kav) | `cli.exit` ends the program without running the `drop`s of what it holds; cleanup that must run on a stop uses `cli.on_stop`. | runs |
 | 6.1 | [drop-runs-for-what-a-failing-call-gave.kav](drop-runs-for-what-a-failing-call-gave.kav) | A `Drop` value a call that can fail gave, also kept in a `Shared` map, is dropped once its last holder lets it go. | runs |
 | 6.1, 2.12 | [drop-runs-for-a-decoded-value.kav](drop-runs-for-a-decoded-value.kav) | A value of a `Drop` type that `json.decode` made runs its `drop` once, at the end of the block that holds it. | runs |
 | 6.1, 14.6 | [drop-runs-for-a-value-cli-parse-made.kav](drop-runs-for-a-value-cli-parse-made.kav) | A value of a `Drop` type that `cli.parse` made runs its `drop` once, at the end of the block that holds it. | runs |

@@ -186,7 +186,11 @@ impl<'a> Interp<'a> {
                     // and `fake(events: [...])`, a window's events or the
                     // machine's changes (14.25).
                     let (fakes, events) = crate::fake_script::test_fakes(&t.with);
+                    let real_ai = crate::fake_script::real_ai(&t.with);
                     let run: TestCase<'a> = Box::new(move |i: &mut Self| {
+                        // Each `ask` gives a generated answer, unless the
+                        // test says `with Ai = real` (spec 11.8).
+                        i.fake_ai = !real_ai;
                         if fakes.is_empty() {
                             return i.test_body(&t.body).map(|_| true);
                         }
@@ -224,6 +228,8 @@ impl<'a> Interp<'a> {
                 // Each test's own numbers, whatever runs before it.
                 let salt = crate::testing::values::Rng::hash(seed, &label);
                 self.random = Some(crate::testing::values::Rng::new(salt));
+                // And its own generated answers (spec 11.8).
+                self.dry_calls = salt;
                 // An example sees the clock a generated case does, frozen
                 // at its start, so it gives the same result on any day
                 // (spec 7.6); a test block chooses its own (`time.freeze`).
@@ -232,6 +238,7 @@ impl<'a> Interp<'a> {
                 self.reached_c = false;
                 let printed = self.out.len();
                 let outcome = run(self);
+                self.fake_ai = false;
                 finished(id);
                 // A test that reaches C or raw memory runs in native code,
                 // from its start: what it printed here is dropped (11.2).
