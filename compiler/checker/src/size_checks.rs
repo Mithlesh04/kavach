@@ -237,6 +237,8 @@ impl Checker<'_> {
     /// type.
     pub(crate) fn assigned_slot(&self, op: AssignOp, slot: Ty) -> Ty {
         match op.binary() {
+            // A shift's amount is an `Int` (spec 1.8).
+            Some(BinaryOp::Shl | BinaryOp::Shr) => Ty::Prim(Prim::Int),
             Some(_) => self.inf.shallow(&slot),
             None => slot,
         }
@@ -250,7 +252,7 @@ impl Checker<'_> {
         {
             self.error(
                 a.value.span,
-                Code::TypeMismatch, format!("the limit is known while compiling: write it in the type, `{what}<max: {n}>`, and make the value as a literal (spec 2.2)"),
+                Code::Literal, format!("the limit is known while compiling: write it in the type, `{what}<max: {n}>`, and make the value as a literal (spec 2.2)"),
             );
         }
     }

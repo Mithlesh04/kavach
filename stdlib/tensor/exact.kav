@@ -133,9 +133,9 @@ fn two_to(k: Int) -> Float
     example two_to(1) == 2.0
 {
     if k >= -1022 {
-        Float.from_bits(UInt64(k + 1023) << UInt64(52))
+        Float.from_bits(UInt64(k + 1023) << 52)
     } else {
-        Float.from_bits(UInt64(1) << UInt64(k + 1074))
+        Float.from_bits(UInt64(1) << k + 1074)
     }
 }
 

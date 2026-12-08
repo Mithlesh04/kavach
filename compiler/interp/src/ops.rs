@@ -323,6 +323,10 @@ impl<'a> Interp<'a> {
             }
             (Value::BigInt(x), Value::BigInt(y)) => self.big_arith(op, &x, &y, span),
             (Value::Wide(x, p), Value::Wide(y, _)) => self.wide_op(op.as_str(), &x, &y, p, span),
+            // A shift's amount is an `Int` (spec 1.8).
+            (Value::Wide(x, p), Value::Int(y, _)) => {
+                self.wide_op(op.as_str(), &x, &BigInt::from(y), p, span)
+            }
             (a, b) if crate::bigint::any_decimal(&a).is_some() => {
                 match (
                     crate::bigint::any_decimal(&a),

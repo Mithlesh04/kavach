@@ -215,6 +215,7 @@ impl<'a> Lowerer<'a> {
                 // `T` compared with `T?`: compare as optionals.
                 let r = self.coerce(r, l.ty)?;
                 let l = self.coerce(l, r.ty)?;
+                let r = self.shift_amount(*op, r, l.ty);
                 if *op == BinaryOp::Add && self.is_list_type(l.ty) {
                     return self.list_concat(l, r, line, false);
                 }

@@ -129,6 +129,18 @@ impl<'a> Lowerer<'a> {
         ))
     }
 
+    /// A shift's amount, an `Int` (spec 1.8), in `to`, the type of the
+    /// value shifted, as an instruction takes two of one type. It is
+    /// converted with a check, so an amount that doesn't fit panics, as a
+    /// shift by it would.
+    pub(crate) fn shift_amount(&self, bin: ast::BinaryOp, n: ir::Expr, to: Type) -> ir::Expr {
+        if !matches!(bin, ast::BinaryOp::Shl | ast::BinaryOp::Shr) || n.ty == to {
+            return n;
+        }
+        let line = n.line;
+        self.at(K::Convert(Box::new(n), true), to, line)
+    }
+
     /// The new value of `target op= value` (spec 1.8): `ages[name] += 1`
     /// changes the value under that key, and a list grows by another.
     pub(crate) fn compound(
@@ -156,6 +168,7 @@ impl<'a> Lowerer<'a> {
             };
         }
         let ty = current.ty;
+        let value = self.shift_amount(bin, value, ty);
         let whole = self.whole_of(target);
         Ok(match crate::lower_expr::binary_op(bin) {
             // `x += 1` on an `Int<bits: n>` or a range (spec 2.1).

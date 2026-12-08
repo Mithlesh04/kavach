@@ -31,7 +31,7 @@ extend Bytes {
             if shift == 63 and part > 1 or shift > 63 {
                 return none
             }
-            value = value | part << UInt64(shift)
+            value = value | part << shift
             shift += 7
             if b & 128 == 0 {
                 return (value: value, next: i)
@@ -62,7 +62,7 @@ extend Bytes {
             i += 1
             const part = UInt64(b & 127)
             if shift < 63 {
-                bits = bits | part << UInt64(shift)
+                bits = bits | part << shift
             } else if (part == 0 or part == 127) and b & 128 == 0 {
                 // The tenth byte holds bit 63 and the sign, which agree.
                 bits = bits | (part & 1) << 63
@@ -73,7 +73,7 @@ extend Bytes {
             if b & 128 == 0 {
                 // The sign fills the bits above the last byte's.
                 if b & 64 != 0 and shift < 64 {
-                    bits = bits | ~((UInt64(1) << UInt64(shift)) - 1)
+                    bits = bits | ~((UInt64(1) << shift) - 1)
                 }
                 const value = if bits >> 63 == 0 { Int(bits) } else { -Int(~bits) - 1 }
                 return (value: value, next: i)

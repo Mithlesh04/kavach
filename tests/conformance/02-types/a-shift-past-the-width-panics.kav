@@ -3,7 +3,7 @@
 // expect output: 2048
 // expect panic: integer overflow: 1 << 13 doesn't fit in UInt<bits: 13>
 
-fn shifted(x: UInt<bits: 13>, n: UInt<bits: 13>) -> UInt<bits: 13> {
+fn shifted(x: UInt<bits: 13>, n: Int) -> UInt<bits: 13> {
     x << n
 }
 

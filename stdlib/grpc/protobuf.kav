@@ -111,7 +111,7 @@ fn plain(v: Json, s: Json) -> Bytes ! ProtoError {
         const bits = (v.float() ?? 0.0).bits()
         let out: [UInt8] = []
         for i in 0..8 {
-            out.push(UInt8((bits >> UInt64(8 * i)) & 255))
+            out.push(UInt8((bits >> 8 * i) & 255))
         }
         return Bytes(out)
     }
@@ -204,7 +204,7 @@ fn read_fixed(data: Bytes, at: Int, n: Int) -> UInt64 ! ProtoError
     }
     let value: UInt64 = 0
     for i in 0..n {
-        value = value | UInt64(data[at + i]) << UInt64(8 * i)
+        value = value | UInt64(data[at + i]) << 8 * i
     }
     value
 }

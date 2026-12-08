@@ -318,7 +318,7 @@ impl Checker<'_> {
                 {
                     Ty::Error
                 } else if self.require_number(x, &t, op == UnaryOp::BitNot) {
-                    t
+                    self.signed_for_minus(op, x, &t)
                 } else {
                     Ty::Error
                 }
@@ -479,7 +479,7 @@ impl Checker<'_> {
                 if self.fraction_for_number(&lt, r) {
                     return lt;
                 }
-                self.number_then_own(op, r, &lt);
+                self.right_operand(op, r, &lt);
                 lt
             }
         }

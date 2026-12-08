@@ -53,6 +53,38 @@ impl Checker<'_> {
         false
     }
 
+    /// The right side of `l op r`, `lt` being the left side's type: a
+    /// shift's amount is always an `Int` (spec 1.8), as one amount suits
+    /// every width; other operators take two values of one type.
+    pub(crate) fn right_operand(&mut self, op: BinaryOp, r: &Expr, lt: &Ty) {
+        match op {
+            BinaryOp::Shl | BinaryOp::Shr => {
+                self.check_expect(r, &Ty::Prim(Prim::Int));
+            }
+            _ => self.number_then_own(op, r, lt),
+        }
+    }
+
+    /// `-x`'s type, `t` being `x`'s: a minus on an unsigned number is a
+    /// compile error (spec 1.8), as it never gives one of its values but 0.
+    pub(crate) fn signed_for_minus(&mut self, op: UnaryOp, x: &Expr, t: &Ty) -> Ty {
+        let unsigned = match self.inf.resolve(t) {
+            Ty::Prim(Prim::UInt8 | Prim::UInt16 | Prim::UInt32 | Prim::UInt64) => true,
+            Ty::Prim(Prim::Bits(_, signed)) => !signed,
+            _ => false,
+        };
+        if op != UnaryOp::Neg || !unsigned {
+            return t.clone();
+        }
+        let shown = self.show(t);
+        self.error(
+            x.span,
+            Code::TypeMismatch,
+            format!("`{shown}` has no sign, so it has no `-x`: convert it first, as in `-Int(x)` (spec 1.8)"),
+        );
+        Ty::Error
+    }
+
     /// `x op= v` is `x = x op v`, so `op` must apply to `x` (of type
     /// `t`), as it would in `x op v`. A map item (`ages[name] += 1`) is
     /// its value.

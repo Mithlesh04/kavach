@@ -31,6 +31,9 @@ fn precedence_follows_spec_1_8() {
         ("a | b ^ c & d", "(| a (^ b (& c d)))"),
         ("1 << 2 + 3", "(<< 1 (+ 2 3))"),
         ("-x * y", "(* (- x) y)"),
+        // The minus belongs to a literal that a method follows.
+        ("-7.abs()", "(call (. (- 7) abs))"),
+        ("-x.abs()", "(- (call (. x abs)))"),
         ("a - b - c", "(- (- a b) c)"),
     ]);
 }

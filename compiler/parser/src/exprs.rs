@@ -83,6 +83,16 @@ impl Parser<'_> {
                 };
                 continue;
             }
+            // `x in xs` outside a `for` (spec 1.8): Python's, not Kavach's.
+            if COMPARISON >= min && self.at_kw(Keyword::In) {
+                self.error_here(
+                    Code::NotKavach,
+                    "`x in xs` isn't Kavach outside a `for`: write `xs.contains(x)` (spec 1.8)",
+                );
+                self.bump();
+                self.binary(COMPARISON + 1);
+                continue;
+            }
             let Some((op, prec)) = binary_op(self.kind()) else {
                 break;
             };
@@ -171,6 +181,20 @@ impl Parser<'_> {
             TokenKind::Star => UnaryOp::Deref,
             _ => return self.prefix_keyword(),
         };
+        // `-7.abs()` is 7 (spec 1.8): the minus belongs to the literal.
+        if op == UnaryOp::Neg
+            && matches!(self.nth(1), TokenKind::Int(_) | TokenKind::Float)
+            && *self.nth(2) == TokenKind::Dot
+        {
+            self.bump();
+            let literal = self.primary();
+            let negative = Expr {
+                kind: ExprKind::Unary(op, Box::new(literal)),
+                span: self.span_from(start),
+            };
+            let base = self.postfix(negative);
+            return self.power(base, start);
+        }
         self.bump();
         let operand = self.unary();
         Expr {
