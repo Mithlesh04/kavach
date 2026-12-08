@@ -40,7 +40,7 @@ From 2026-11-02 to 2026-11-17, Kavach spread some loops over all cores by itself
 | [bytes/](bytes/README.md) | Raw bytes work storage engines live on: checksums (CRC32C) |
 | [lookups/](lookups/README.md) | Single reads at a given index or key, from a large list and a large map, against C++, Python and Node |
 | [chains/](chains/README.md) | Chained calls, the fluent style: data chains, builder chains and chains inside chains, against C++, Python and Node |
-| [tasks/](tasks/README.md) | Tasks that only compute: `map` against `parallel_map` on all cores |
+| [tasks/](tasks/README.md) | Tasks that only compute: `map` against `parallel_map` on all cores; what `Shared.get` and `update` cost |
 | [channels/](channels/README.md) | Passing values between tasks through a channel, against C++ and Python |
 | [sizes/](sizes/README.md) | The same reads and sorts at four sizes, from thousands to hundreds of millions of items, against C++ and Python |
 | [json/](json/README.md) | Writing, parsing, reading and decoding 52 MB of JSON: Kavach against Python |

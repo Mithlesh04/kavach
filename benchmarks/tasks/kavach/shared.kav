@@ -1,0 +1,164 @@
+use std.cli
+use std.system
+use std.time
+
+// What `Shared.get` and `update` cost (spec 6.2, decision 0052), against
+// a plain variable doing the same work. Arguments: rounds (default 20
+// million) and workers (default: one per other core; 0 skips the cases
+// with tasks on several cores). Each line is nanoseconds per round.
+
+const modulus = 1_000_000_007
+
+// One round's work: a step that needs the round before, so no loop can be
+// worked out in one go.
+fn step(v: Int, i: Int) -> Int {
+    (v * 31 + i) % modulus
+}
+
+fn plain_update(rounds: Int) -> Int {
+    let v = 0
+    for i in 0..rounds {
+        v = step(v, i)
+    }
+    v
+}
+
+fn shared_update(s: Shared<Int>, rounds: Int) -> Int {
+    for i in 0..rounds {
+        s.update(v => step(v, i))
+    }
+    s.get()
+}
+
+fn plain_read(v: Int, rounds: Int) -> Int {
+    let acc = 0
+    for i in 0..rounds {
+        acc = step(acc, v + i)
+    }
+    acc
+}
+
+fn shared_get(s: Shared<Int>, rounds: Int) -> Int {
+    let acc = 0
+    for i in 0..rounds {
+        acc = step(acc, s.get() + i)
+    }
+    acc
+}
+
+// Work for a task on another core that only computes, and when it ended.
+fn busy(seed: Int, rounds: Int) -> Int {
+    const _ = plain_read(seed, rounds)
+    time.monotonic_ns()
+}
+
+// Prints the nanoseconds per round since `start`, to two places.
+fn show(name: String, start: Int, rounds: Int) {
+    const hundredths = (time.monotonic_ns() - start) * 100 / rounds
+    const places = hundredths % 100
+    const pad = if places < 10 { "0" } else { "" }
+    print(`{name}: {hundredths / 100}.{pad}{places} ns`)
+}
+
+// The last of the tasks' results.
+fn wait_all(tasks: [Task<Int>]) -> Int {
+    let last = 0
+    for task in tasks {
+        last = task.wait() catch 0
+    }
+    last
+}
+
+// One task, no other task running.
+fn alone(rounds: Int) {
+    let t = time.monotonic_ns()
+    const a = plain_update(rounds)
+    show("one task: plain update", t, rounds)
+    const s = Shared(0)
+    t = time.monotonic_ns()
+    const b = shared_update(s, rounds)
+    show("one task: Shared.update", t, rounds)
+    t = time.monotonic_ns()
+    const c = plain_read(a, rounds)
+    show("one task: plain read", t, rounds)
+    t = time.monotonic_ns()
+    const d = shared_get(s, rounds)
+    show("one task: Shared.get", t, rounds)
+    print(`checks {a == b} {c == d}`)
+}
+
+// The same, while `spawn cores` workers compute on the other cores: they
+// get four times the main task's rounds, so they outlast it.
+fn beside_busy_cores(rounds: Int, workers: Int) {
+    let tasks: [Task<Int>] = []
+    for w in 0..workers {
+        tasks.push(spawn cores busy(w, rounds * 4))
+    }
+    let t = time.monotonic_ns()
+    const a = plain_update(rounds)
+    show("busy cores: plain update", t, rounds)
+    const s = Shared(0)
+    t = time.monotonic_ns()
+    const b = shared_update(s, rounds)
+    show("busy cores: Shared.update", t, rounds)
+    t = time.monotonic_ns()
+    const _ = shared_get(s, rounds)
+    show("busy cores: Shared.get", t, rounds)
+    const main_end = time.monotonic_ns()
+    let first_end = 0
+    for task in tasks {
+        const ended = task.wait() catch 0
+        if first_end == 0 or ended < first_end {
+            first_end = ended
+        }
+    }
+    print(`checks {a == b}; the workers outlasted the main task: {first_end > main_end}`)
+}
+
+// Every worker updates (or reads) one `Shared`, then each its own, then a
+// plain variable: the time per round each worker sees.
+fn on_many_cores(rounds: Int, workers: Int) {
+    const each = rounds / workers
+    const one = Shared(0)
+    let t = time.monotonic_ns()
+    let tasks: [Task<Int>] = []
+    for _ in 0..workers {
+        tasks.push(spawn cores shared_update(one, each))
+    }
+    const _ = wait_all(tasks)
+    show(`{workers} workers, one Shared: update`, t, each)
+    t = time.monotonic_ns()
+    tasks = []
+    for _ in 0..workers {
+        tasks.push(spawn cores shared_get(one, each))
+    }
+    const _ = wait_all(tasks)
+    show(`{workers} workers, one Shared: get`, t, each)
+    t = time.monotonic_ns()
+    tasks = []
+    for _ in 0..workers {
+        tasks.push(spawn cores shared_update(Shared(0), each))
+    }
+    const _ = wait_all(tasks)
+    show(`{workers} workers, a Shared each: update`, t, each)
+    t = time.monotonic_ns()
+    tasks = []
+    for _ in 0..workers {
+        tasks.push(spawn cores plain_update(each))
+    }
+    const _ = wait_all(tasks)
+    show(`{workers} workers, plain update`, t, each)
+}
+
+fn main() uses Env, Console {
+    const args = cli.args()
+    const rounds = if args.len() > 0 { Int(args[0]) catch 20_000_000 } else { 20_000_000 }
+    const others = system.cores().logical - 1
+    const workers = if args.len() > 1 { Int(args[1]) catch others } else { others }
+    print(`rounds {rounds}, cores {system.cores().logical}, workers {workers}`)
+    alone(rounds)
+    if workers > 0 {
+        beside_busy_cores(rounds, workers)
+        on_many_cores(rounds, workers)
+    }
+}

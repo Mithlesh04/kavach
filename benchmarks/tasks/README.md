@@ -6,6 +6,7 @@ Tasks that only compute, run one by one and with `parallel_map` ([spec 9](../../
 |---|---|
 | [kavach/parallel-map.kav](kavach/parallel-map.kav) | Eight sums of 150 million rounds each: `map`, then `parallel_map` |
 | [cpp/parallel-map.cpp](cpp/parallel-map.cpp) | The same in C++: one by one, then a `std::thread` per sum |
+| [kavach/shared.kav](kavach/shared.kav) | What `Shared.get` and `update` cost ([spec 6.2](../../docs/spec/06-memory.md#62-level-2-shared-state)), against a plain variable doing the same work: on one task, beside busy `spawn cores` workers, and from many workers at once |
 
 ## Results
 
@@ -23,3 +24,41 @@ The best of each round, Kavach and C++: `parallel_map` 231 and 568, 210 and 554,
 With `parallel_map`, a thread per sum in both, Kavach is 2.6× faster than C++. Each sum is `total = (total + i * seed) % 1_000_000_007`, and C++ waits for a division in every round, since each round needs the remainder of the round before. Kavach, where `total` is known to lie between 0 and 1,000,000,006 and `i * seed` is never negative, works out `total + (i * seed) % 1_000_000_007` instead, less 1,000,000,007 when it reaches that: the same number, but the division no longer waits for the round before, which only waits for an add and a compare (`compiler/kir/src/ranges/arith.rs`). That makes the loop a sum taken by a remainder, which [decision 0031](../../docs/decisions/0031-loops-on-all-cores.md) spread over all cores when this was measured: so in Kavach "one by one" meant one sum after another, each spread over every core, while C++'s one by one was one thread. Now each sum stays on its thread's core unless the loop is written `on cores`. With `parallel_map` both use a thread per sum; there, when several sums run at once, each stays on its own thread instead of waiting for the pool (`runtime/native/src/rt_par.rs`). The copy of the loop this needs, without overflow checks and run while the seed is between 0 and 2³¹, comes from `compiler/kir/src/version.rs`. Before these changes (2026-11-09), Kavach was about 4% slower than C++.
 
 **Found while measuring:** from [decision 0069](../../docs/decisions/0069-each-task-chooses-how-it-runs.md) on, a plain `spawn` is a coroutine, and `parallel_map` started its tasks the same way, so all eight sums ran on one core: 3,666–3,904 ms, no faster than one by one. Its tasks are now threads, as `spawn thread` makes, which compute ahead on cores of their own until their first effect ([decision 0048](../../docs/decisions/0048-tasks-as-coroutines-per-core.md) kept `parallel_map` on all cores); a unit test in `compiler/kir/src/lower_tasks/parallel_map.rs` checks it.
+
+## Results: `Shared`
+
+Measured 2026-12-08 on branch `ui-32` (`kavach 0.2.0`, commit 1afa37bb, the branch with this benchmark added) on the build server: AMD EPYC 7452, 32 cores with 2 threads each, Linux 6.8, in Docker. The server is **shared**: other jobs ran at the same time, so the spread is wide. Release build of `kavach`; `kavach build` with LLVM, and with Cranelift (`KAVACH_BACKEND=cranelift`). Each row is the median of 5 runs, with the lowest and highest in brackets: nanoseconds per round. Cores are fixed with `taskset` (CPUs 4 to 19). A round is one `update` (or `get`) whose function does one step, `(v * 31 + i) % 1_000_000_007`; the plain rows do the same step on a local variable. Rounds: 20 million natively, 2 million in the interpreter.
+
+**One task, nothing else running** (1 core):
+
+| Case | LLVM ns | Cranelift ns | Interpreter ns |
+|---|---|---|---|
+| plain update | 3.70 [3.64–4.14] | 4.15 [3.96–4.23] | 2,195 [1,419–2,510] |
+| `Shared.update` | 151 [133–183] | 144 [125–195] | 3,510 [2,388–3,985] |
+| plain read | 3.71 [3.65–3.81] | 4.09 [3.96–4.27] | 2,493 [1,516–2,530] |
+| `Shared.get` | 32.8 [27.1–39.5] | 34.5 [33.5–49.2] | 2,626 [2,108–3,038] |
+
+**The main task, beside `spawn cores` workers that only compute** (LLVM; they outlasted the main task in every run). One task on 4, 8 or 16 cores without workers gave the same as on 1 core (`update` 127–156, `get` 28–35):
+
+| Cores (workers) | plain update | `Shared.update` | `Shared.get` |
+|---|---|---|---|
+| 4 (3) | 3.83 [3.67–4.40] | 142 [121–182] | 29.0 [26.3–44.1] |
+| 8 (7) | 5.21 [3.71–6.66] | 135 [122–147] | 27.7 [26.0–39.8] |
+| 16 (15) | 5.29 [3.61–10.6] | 147 [120–173] | 26.6 [25.9–40.1] |
+
+**Every worker at once** (LLVM): the time per round each worker sees, all on one `Shared`, each on its own, or on a plain variable:
+
+| Cores (workers) | one `Shared`: update | one `Shared`: get | a `Shared` each: update | plain update |
+|---|---|---|---|---|
+| 4 (3) | 496 [381–629] | 189 [128–238] | 161 [121–188] | 4.75 [3.61–7.74] |
+| 8 (7) | 1,813 [1,429–2,003] | 579 [471–697] | 327 [269–402] | 5.19 [3.87–5.94] |
+| 16 (15) | 7,934 [6,592–8,394] | 2,015 [1,722–2,326] | 278 [197–463] | 8.95 [6.28–11.9] |
+
+**What the numbers say:**
+
+- On one task, natively, an `update` costs about 125–150 ns more than the same step on a plain variable, and a `get` about 25–30 ns. LLVM and Cranelift are the same: the time is in the run-time library (`runtime/native/src/send/`), not in the compiled code. Busy workers on other cores don't change it.
+- In the interpreter, every round costs microseconds anyway: `Shared` adds about a fifth to a half, inside a wide spread.
+- An `update` is far more than its lock (one compare-and-swap and one store, a few ns uncontended). By reading the code, not measured one by one: each `update` makes a closure for its function, takes the object's `RefCell` borrow, joins and leaves a thread-local list of held cells (an `Arc` clone and a `Vec` push and search), marks the task as holding a lock (`tasks::hold`), and arms the crossed-update check. A profile would show which of these weighs most.
+- Workers with a `Shared` each don't contend for one lock, yet an update still costs 2× more on 8 cores than on 1. Something in that path is shared between cores.
+- Many workers on one `Shared` spin for its lock: 0.5 µs a round with 3, 8 µs with 15. A program that updates one value from every core in a tight loop is slow, as with any lock.
+- Part 2, the share of a UI frame (to-do 31's frame), waits for 31. For scale: at 60 frames a second a frame is 16.7 ms, so 1,000 `update`s in one frame take about 0.15 ms (0.9%), and 1,000 `get`s about 0.03 ms.
