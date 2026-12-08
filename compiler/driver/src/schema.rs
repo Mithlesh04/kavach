@@ -15,6 +15,8 @@ use kavach_runtime_core::json::dates::Kind;
 
 mod ask;
 pub use ask::{NO_SCHEMA, ask_schema};
+#[cfg(test)]
+mod tests;
 
 /// The JSON Schema of `t` (`json.schema<T>()`, spec 2.12), or `None`
 /// for a type with none (maps, tuples, functions).
@@ -106,6 +108,9 @@ struct Schemas<'c> {
     args: std::cell::RefCell<std::collections::HashMap<DefId, Ty>>,
     /// For `ask` (spec 8.4): dicts and tuples in their wire shape.
     ask: bool,
+    /// The records and unions being described, with their type
+    /// arguments: one met again inside itself has no schema.
+    open: std::cell::RefCell<Vec<(DefId, Vec<Ty>)>>,
 }
 
 impl<'c> Schemas<'c> {
@@ -114,6 +119,7 @@ impl<'c> Schemas<'c> {
             c,
             args: Default::default(),
             ask: false,
+            open: Default::default(),
         }
     }
 
@@ -136,9 +142,18 @@ impl<'c> Schemas<'c> {
         }
     }
 
-    /// Record or union `def` with type arguments `args` (`Page<Item>`).
+    /// Record or union `def` with type arguments `args` (`Page<Item>`);
+    /// `None` for one that holds itself, whose schema would never end
+    /// (spec 2.12). The checker refuses such a written `T`; this guards
+    /// what a type parameter stands for, and the limit of 64 levels an
+    /// instance that grows each time (`W<[T]>` inside `W<T>`).
     fn instance_schema(&self, def: DefId, args: &[Ty]) -> Option<Tree> {
         let args: Vec<Ty> = args.iter().map(|a| self.apply(a)).collect();
+        let here = (def, args.clone());
+        let open = self.open.borrow().len();
+        if open >= 64 || self.open.borrow().contains(&here) {
+            return None;
+        }
         let params: Vec<DefId> = self
             .decl(def)?
             .generics
@@ -150,7 +165,9 @@ impl<'c> Schemas<'c> {
             .collect();
         let saved = self.args.borrow().clone();
         self.args.borrow_mut().extend(params.into_iter().zip(args));
+        self.open.borrow_mut().push(here);
         let made = self.type_schema(def);
+        self.open.borrow_mut().pop();
         *self.args.borrow_mut() = saved;
         made
     }
@@ -232,6 +249,10 @@ impl<'c> Schemas<'c> {
                 ("type".into(), text("object")),
                 ("additionalProperties".into(), self.schema(v)?),
             ]),
+            // A `Json` value is any JSON value (spec 2.12).
+            Ty::Adt(def, _) if self.c.resolution.std_type("Json") == Some(*def) => {
+                Tree::Object(Vec::new())
+            }
             Ty::Adt(def, args) => self.instance_schema(*def, args)?,
             // An anonymous record (spec 2.14): an object with its fields,
             // in the order of their names.

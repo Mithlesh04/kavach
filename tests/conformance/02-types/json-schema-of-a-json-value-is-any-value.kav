@@ -1,0 +1,16 @@
+// Rule: In a schema, a `Json` value is `{}`, which allows any JSON value, also as a record's field.
+// Spec: 2.12
+// expect output: {}
+// expect output: {"type":"object","properties":{"id":{"type":"integer"},"data":{}},"required":["id","data"],"additionalProperties":false}
+
+use std.json
+
+type Row {
+    id: Int
+    data: Json
+}
+
+fn main() {
+    print(json.schema<Json>())
+    print(json.schema<Row>())
+}

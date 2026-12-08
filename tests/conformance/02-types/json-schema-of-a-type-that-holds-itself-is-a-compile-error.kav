@@ -1,0 +1,17 @@
+// Rule: A record or union that holds itself has no JSON Schema, as it would never end: `json.schema<T>()` of it is a compile error.
+// Spec: 2.12
+// expect compile error
+
+use std.json
+
+type Node {
+    value: Int
+    children: [Node]
+}
+
+type Tree = Leaf | Branch(left: Tree, right: Tree)
+
+fn main() {
+    print(json.schema<Node>())       // error: `Node` holds itself
+    print(json.schema<Tree>())       // error: `Tree` holds itself
+}
