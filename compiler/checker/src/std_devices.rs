@@ -31,7 +31,10 @@ impl Checker<'_> {
             }
             // The HTML, or "" for none.
             "read_html_id" => (vec![], fails(string)),
-            "write_html" => (vec![p("html", &string), p("text", &string)], fails(Ty::Unit)),
+            "write_html" => (
+                vec![p("html", &string), p("text", &string)],
+                fails(Ty::Unit),
+            ),
             // The files' paths, or none at all for none.
             "read_files_id" => (vec![], fails(Ty::List(Box::new(string)))),
             _ => return None,
