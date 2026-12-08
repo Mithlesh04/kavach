@@ -290,8 +290,6 @@ error: NotFound(path: "app.toml")
   at main.kav:4
 ```
 
-*Not built yet:* the error trace. Today only the message is printed.
-
 These messages never go to standard output, so a program's real output stays clean.
 
 ## 5.9 Watching for NaN

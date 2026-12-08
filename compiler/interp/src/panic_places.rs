@@ -5,10 +5,11 @@
 //! Where a panic is shown (spec 5.6): a panic in the standard library's
 //! own code points at the program's call into it, the line a person can
 //! change, with the library's line under it, as native code does
-//! (`passes/src/caller_lines.rs`).
+//! (`passes/src/caller_lines.rs`). An error `main` returns shows the
+//! `try`s it passed through, its error trace (spec 5.8).
 
 use crate::interp::Interp;
-use crate::value::{Eval, Flow};
+use crate::value::{Eval, Flow, Value};
 use kavach_ast::{FnDecl, Span};
 
 /// What a panic leaves behind for its report (spec 5.6, 14.30).
@@ -19,6 +20,10 @@ pub(crate) struct PanicTrail {
     /// For a panic in the standard library's code: the program's call it
     /// shows, and where in the library it happened.
     pub(crate) inside: Option<(Span, Span)>,
+    /// The error trace: the last error a `try` passed on, by its hash,
+    /// and each `try` it passed, innermost first, with its call depth.
+    pub(crate) error: u64,
+    pub(crate) tries: Vec<(usize, Span)>,
 }
 
 impl<'a> Interp<'a> {
@@ -37,6 +42,39 @@ impl<'a> Interp<'a> {
             self.panic_trail.inside = Some((call, at));
         }
         Err(Flow::Panic(message, if ours { call } else { at }))
+    }
+
+    /// `try` at `at` passes `err` on: a place of its error trace, unless
+    /// it is in the standard library's code. Another error, or the same
+    /// one again from no deeper a call, starts a new trace.
+    pub(crate) fn note_try(&mut self, err: &Value<'a>, at: Span) {
+        if self.c.in_std(at.start) {
+            return;
+        }
+        let (depth, error) = (self.frames.len(), crate::map::key_hash(err));
+        let t = &mut self.panic_trail;
+        if t.error != error || t.tries.last().is_none_or(|(d, _)| *d <= depth) {
+            t.tries.clear();
+        }
+        t.error = error;
+        t.tries.push((depth, at));
+    }
+
+    /// The error trace `main` prints under `err`: `  at file:line` for
+    /// each `try` it passed, innermost first.
+    pub(crate) fn trace_lines(&self, err: &Value<'a>) -> String {
+        if self.panic_trail.error != crate::map::key_hash(err) {
+            return String::new();
+        }
+        let line = |at: &Span| {
+            let (path, line) = self.c.shown_location(at.start);
+            format!("  at {path}:{line}\n")
+        };
+        self.panic_trail
+            .tries
+            .iter()
+            .map(|(_, at)| line(at))
+            .collect()
     }
 
     /// The lines a panic at `at` prints: `panic: …`, `  at file:line`,

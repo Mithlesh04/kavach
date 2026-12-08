@@ -1,0 +1,12 @@
+// Rule: in a script, a top-level `try` that fails ends the program as `main ! Error` does: it prints the error and exits with code 1.
+// Spec: 1.3
+// expect output: start
+// expect exit: 1
+// expect stderr: error: NotFound(path: "no-such-file.txt")
+// expect stderr:   at a-scripts-try-acts-like-main-returning-an-error.kav:11
+
+use std.fs
+
+print("start")
+print(try fs.read_text("no-such-file.txt"))
+print("never")

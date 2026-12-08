@@ -1,0 +1,20 @@
+// Rule: an error with fields gives its message as `print` shows it: its name and its fields.
+// Spec: 5.1
+// expect output: Bad(code: 4, why: "no")
+// expect output: failed: Bad(code: 4, why: "no")
+
+type Bad: Error {
+    code: Int
+    why: String
+}
+
+fn check() ! Error {
+    fail Bad(code: 4, why: "no")
+}
+
+fn main() {
+    check() catch e => {
+        print(e)
+        print(`failed: {e}`)
+    }
+}

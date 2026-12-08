@@ -1,0 +1,23 @@
+// Rule: `kavach run` prints an error `main` returns with its error trace below it: an `  at <file>:<line>` line for each `try` it passed, innermost first.
+// Spec: 5.8
+// expect exit: 1
+// expect stderr: error: Bad(code: 4)
+// expect stderr:   at an-error-trace-names-each-try.kav:17
+// expect stderr:   at an-error-trace-names-each-try.kav:22
+
+type Bad: Error {
+    code: Int
+}
+
+fn inner() -> Int ! Error {
+    fail Bad(code: 4)
+}
+
+fn outer() -> Int ! Error {
+    const n = try inner()
+    n + 1
+}
+
+fn main() ! Error {
+    print(try outer())
+}

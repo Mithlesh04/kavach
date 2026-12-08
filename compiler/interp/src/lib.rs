@@ -280,6 +280,12 @@ fn main_of(i: &mut interp::Interp<'_>, args: &[String], dry_run: bool) -> i32 {
             // A task's panic printed already isn't printed again (9.1).
             let line = kavach_runtime_core::tasks::main_error_line(&e.display());
             i.err.push_str(&format!("{line}\n"));
+            // Where it came from (spec 5.8): `kavach run` only. A panic
+            // printed above shows its own place.
+            if !line.ends_with("the panic above ended the program") {
+                let trace = i.trace_lines(&e);
+                i.err.push_str(&trace);
+            }
             exit_code = 1;
         }
         Err(Flow::Panic(message, span)) => {

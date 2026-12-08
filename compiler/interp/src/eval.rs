@@ -311,6 +311,7 @@ impl<'a> Interp<'a> {
                         }
                         None => err,
                     };
+                    self.note_try(&err, e.span);
                     self.leaving = true;
                     Err(Flow::Fail(err))
                 }

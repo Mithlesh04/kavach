@@ -46,13 +46,14 @@ pub fn runnable(path: &Path, src: &str) -> Option<kavach_driver::Compiled> {
 }
 
 /// The first line of a panic or of `main`'s error, and the line number
-/// it gives, without the path (which differs only in how it is written).
+/// a panic gives, without the path (which differs only in how it is
+/// written). An error's trace is printed by `kavach run` only (spec 5.8).
 pub fn panic_line(stderr: &str) -> Option<(&str, Option<&str>)> {
     let mut lines = stderr.lines();
     let first = lines.find(|l| l.starts_with("panic:") || l.starts_with("error:"))?;
     let at = lines
         .next()
-        .filter(|l| l.trim_start().starts_with("at "))
+        .filter(|l| first.starts_with("panic:") && l.trim_start().starts_with("at "))
         .and_then(|l| l.rsplit(':').next());
     // Out of stack, the line is wherever the stack ran out: in a mutual
     // recursion, either function, as each mode's frames differ in size.

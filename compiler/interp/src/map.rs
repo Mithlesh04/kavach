@@ -95,7 +95,7 @@ impl<'a> MapValue<'a> {
 }
 
 /// A hash that agrees with `==` on values: equal values hash the same.
-fn key_hash(v: &Value<'_>) -> u64 {
+pub(crate) fn key_hash(v: &Value<'_>) -> u64 {
     let mut h = DefaultHasher::new();
     hash_into(v, &mut h);
     h.finish()
