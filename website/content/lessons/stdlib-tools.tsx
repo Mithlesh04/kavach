@@ -30,6 +30,15 @@ export const termDoc: LessonDoc = {
         half-drawn lines.
       </P>
       <ModuleTable file="13-term.md" number="14.13" first="Function or method" heading="Progress bars" />
+      <P>
+        Steps past <C>total</C> leave the bar full. A step below 0 is a mistake in the program: it breaks{" "}
+        <C>step</C>&apos;s <C>require</C>, and the program stops:
+      </P>
+      <Ex name="term/step-negative.panics" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="stdlib/term/term.kav" line={155} symbol="pub fn step" />
+        <SrcRef file="stdlib/term/term.kav" line={218} symbol="pub fn progress" />
+      </div>
     </>
   ),
 };
@@ -370,10 +379,15 @@ export const clipboardDoc: LessonDoc = {
       <Ex name="clipboard/needs.fails" />
       <H2>In tests</H2>
       <P>
-        Under <C>kavach test</C> the clipboard is a fake in memory that starts empty, so a test never reads or
-        changes the real one:
+        In the tests <C>kavach test</C> generates, the clipboard is a fake in memory that starts empty, so they never
+        read or change the real one. Empty text is text too: after <C>write_text(&quot;&quot;)</C>,{" "}
+        <C>read_text</C> gives <C>&quot;&quot;</C>, not <C>Empty</C>:
       </P>
       <Ex name="clipboard/copy.test" />
+      <Note>
+        The spec gives a <C>test</C> block the fake too, but today a <C>test</C> block that uses <C>Clipboard</C>{" "}
+        reaches the real clipboard. Test clipboard code through <C>ensure</C>, as here.
+      </Note>
       <P>The fake holds a picture as the real one does:</P>
       <Ex name="clipboard/picture.test" />
     </>
@@ -440,8 +454,12 @@ export const regexDoc: LessonDoc = {
       </ul>
       <H2>Find, split, replace</H2>
       <Ex name="regex/find" />
+      <P>Empty text has no match to cut at, so <C>split</C> gives one empty part, <C>[&quot;&quot;]</C>, as a string&apos;s <C>split</C> does.</P>
       <Ex name="regex/replace" />
-      <P>In the replacement, <C>${"{year}"}</C> and <C>$1</C> insert a group: in quotes, <C>{"{…}"}</C> is these characters, not a value filled in.</P>
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>In the replacement, <C>${"{year}"}</C> and <C>$1</C> insert a group: in quotes, <C>{"{…}"}</C> is these characters, not a value filled in.</li>
+        <li><C>$$</C> writes one <C>$</C>, so <C>$$$1</C> is a dollar sign, then group 1.</li>
+      </ul>
       <H2>Letters in every script</H2>
       <P>
         <C>{"\\p{L}"}</C> is any letter and <C>{"\\p{N}"}</C> any number, in every script. <C>{"\\P{L}"}</C> is anything
@@ -451,7 +469,7 @@ export const regexDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>GPT-2&apos;s pattern needs <C>{"(?!\\S)"}</C>, a lookahead, so it runs on <C>regex.advanced</C>.</li>
         <li>The advanced engine counts its work for each search on its own. <C>find_all</C>, <C>replace_all</C> and <C>split</C> start a new count after each match, so a pattern that matches almost everywhere runs over text of any length.</li>
-        <li>One exception today: <C>replace_all</C> with a group in the replacement, <C>$1</C> or <C>{"${name}"}</C>, slows down sharply on long text, past a minute at 1 MB. There, build the result from <C>find_all</C> or <C>captures</C>, or replace with plain text.</li>
+        <li>One exception today: on <C>regex.advanced</C>, <C>replace_all</C> with a group in the replacement, <C>$1</C> or <C>{"${name}"}</C>, slows down sharply on long text with many matches: about 3 seconds at 400 KB and 12 at 800 KB. There, build the result from <C>find_all</C> or <C>captures</C>, or replace with plain text. <C>regex.new</C> has no such slowdown.</li>
         <li>One very long match can still give up: GPT-2&apos;s pattern does on a run of a million spaces. For text from outside, split with <C>regex.new</C>, leave out <C>{"\\s+(?!\\S)|"}</C>, and give a run of spaces&apos; last character to what follows yourself.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">

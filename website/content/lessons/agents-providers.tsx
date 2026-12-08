@@ -94,8 +94,29 @@ export const providersDoc: LessonDoc = {
         the secret:
       </P>
       <CodeBlock code={specBlockWith(SPEC_84, "8.4", "type Bedrock: Provider")} file="std.ai, as spec 8.4 gives it" />
+      <P>The credentials come from the first of these that has them, as AWS&apos;s own libraries find them:</P>
+      <ol className="m-0 flex list-decimal flex-col gap-1.5 pl-5">
+        <li>
+          AWS&apos;s standard variables, <C>AWS_ACCESS_KEY_ID</C> and <C>AWS_SECRET_ACCESS_KEY</C>, and{" "}
+          <C>AWS_SESSION_TOKEN</C> for short-term credentials, looked up as a key is. When <C>AWS_ACCESS_KEY_ID</C> is
+          set, the secret must be too, or the call fails with <C>NoKey(variable: &quot;AWS_SECRET_ACCESS_KEY&quot;)</C>.
+        </li>
+        <li>
+          A profile in AWS&apos;s shared files: the one <C>AWS_PROFILE</C> names, else <C>default</C>. It is{" "}
+          <C>[name]</C> in the credentials file (<C>AWS_SHARED_CREDENTIALS_FILE</C>, else <C>.aws/credentials</C> in
+          the home folder) and <C>[profile name]</C> in the config file (<C>AWS_CONFIG_FILE</C>, else{" "}
+          <C>.aws/config</C>). Its <C>aws_access_key_id</C>, <C>aws_secret_access_key</C> and{" "}
+          <C>aws_session_token</C> are the credentials; a setting in both files is the credentials file&apos;s.
+        </li>
+      </ol>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>The credentials come from AWS&apos;s standard variables, <C>AWS_ACCESS_KEY_ID</C> and <C>AWS_SECRET_ACCESS_KEY</C>, and <C>AWS_SESSION_TOKEN</C> for short-term credentials, looked up as a key is. Without the first two, the call fails with <C>NoKey</C> naming the first one missing.</li>
+        <li>With neither, the call fails with <C>NoKey(variable: &quot;AWS_ACCESS_KEY_ID&quot;)</C>. Nothing is sent.</li>
+        <li>
+          A profile that neither file has, one with a key but no secret, one that gets its credentials another way
+          (<C>role_arn</C>, <C>credential_process</C>, single sign-on, a web identity), and a file that can&apos;t be
+          read fail the call with <C>BadKey</C>, saying which, without the file&apos;s path:{" "}
+          <C>the AWS profile &quot;dev&quot; that AWS_PROFILE names is in neither AWS file (spec 8.4)</C>.
+        </li>
         <li>Each try is signed again just before it is sent, so a call that waited or was sent again has a fresh signature. A request sent elsewhere by <C>KAVACH_AI_URL</C> is signed for where it actually goes.</li>
         <li>The secret and the signature never appear in an error, the journal or the audit log.</li>
       </ul>
@@ -123,12 +144,36 @@ export const providersDoc: LessonDoc = {
         <li>A token is kept for the run, and fetched again 5 minutes before it ends. Calls that need one at the same time wait for one fetch. A token the provider refuses with a 401 is no longer kept, so the next try or call fetches a new one.</li>
         <li>A failed fetch fails the try as the provider&apos;s trouble would: a bad key is <C>BadKey</C>, a busy server <C>RateLimited</C> or <C>Overloaded</C>, and so on. The keys, secrets and tokens never appear in an error, the journal or the audit log.</li>
       </ul>
+      <P>
+        An <C>external_account</C> file (workload identity federation) says where its subject token comes from, in its{" "}
+        <C>credential_source</C>:
+      </P>
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A <C>file</C>, or a <C>url</C> fetched with <C>GET</C> and the <C>headers</C> given.</li>
+        <li>
+          A program (<C>executable</C>), run only when the variable{" "}
+          <C>GOOGLE_EXTERNAL_ACCOUNT_ALLOW_EXECUTABLES</C> is <C>1</C>; otherwise the call fails with <C>BadKey</C> and
+          nothing runs. The command runs without a shell, and must print Google&apos;s reply within its{" "}
+          <C>timeout_millis</C> (30 seconds unless the file says).
+        </li>
+        <li>
+          AWS (<C>&quot;environment_id&quot;: &quot;aws1&quot;</C>), from AWS&apos;s variables or the machine&apos;s
+          role. AWS&apos;s profiles are not read here, as Google&apos;s libraries don&apos;t read them.
+        </li>
+        <li>
+          The file&apos;s <C>client_id</C> and <C>client_secret</C> go to Google&apos;s token server, or else a
+          workforce pool&apos;s <C>workforce_pool_user_project</C>, as Google&apos;s libraries send them.
+        </li>
+      </ul>
       <P>An empty scope fails the call before any variable or file is read:</P>
       <Ex name="agents/google-scope" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/08-capabilities-and-agents/04-typed-ai-calls.md" line={242} label="spec 8.4 · Google access tokens" />
+        <SrcRef file="docs/spec/08-capabilities-and-agents/04-typed-ai-calls.md" line={254} label="spec 8.4 · Google access tokens" />
         <SrcRef file="runtime/net/src/ai/google_creds.rs" line={95} symbol="pub(crate) fn find" label="where the credentials are found" />
         <SrcRef file="runtime/net/src/ai/google.rs" line={112} symbol="pub(crate) fn forget" label="a refused token dropped" />
+        <SrcRef file="runtime/net/src/ai/aws_creds.rs" line={16} symbol="pub(crate) fn find" label="where AWS credentials are found" />
+        <SrcRef file="runtime/net/src/ai/tests/aws_profiles.rs" label="AWS profiles, tested" />
+        <SrcRef file="runtime/net/src/ai/tests/google_federation.rs" label="federation sources, tested" />
         <SrcRef file="runtime/net/src/ai/tests/google_sources.rs" line={77} symbol="credentials_are_found_in_googles_order" label="the order, tested" />
         <SrcRef file="runtime/net/src/ai/tests/google_sources.rs" line={184} symbol="the_kinds_of_file_are_read_and_bad_ones_say_why" label="the kinds of file, tested" />
         <SrcRef file="runtime/net/src/ai/tests/google_sources.rs" line={259} symbol="a_users_refresh_token_is_posted_and_a_forgotten_token_fetched_again" label="a refused token, tested" />
@@ -148,13 +193,13 @@ export const providersDoc: LessonDoc = {
       <H2>Not built yet</H2>
       <P>Decision 0140 sets how each of these will work, but none works today:</P>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>For Vertex, <C>responseFormat</C> and Claude on Vertex.</li>
-        <li>For <C>Auth.GoogleToken</C>, workload identity federation from AWS and from a program, a workforce pool&apos;s project, and domain-wide delegation.</li>
-        <li>For <C>Auth.AwsSignature</C>, credentials from AWS&apos;s files (<C>~/.aws/credentials</C>, <C>~/.aws/config</C>) and profiles, and from roles: only the variables above are read.</li>
+        <li>In the Vertex package, not in Kavach: <C>responseFormat</C> and Claude on Vertex.</li>
+        <li>For <C>Auth.GoogleToken</C>, domain-wide delegation (a <C>sub</C>).</li>
+        <li>For <C>Auth.AwsSignature</C>, credentials from roles: the instance metadata service, containers, web identity, single sign-on, and <C>role_arn</C> or <C>credential_process</C> in a profile. Only the variables and the profiles above are read.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/08-capabilities-and-agents/04-typed-ai-calls.md" label="spec 8.4 · Providers" />
-        <SrcRef file="docs/spec/08-capabilities-and-agents/04-typed-ai-calls.md" line={469} label="spec 8.4 · the other providers" />
+        <SrcRef file="docs/spec/08-capabilities-and-agents/04-typed-ai-calls.md" line={476} label="spec 8.4 · the other providers" />
         <SrcRef file="docs/decisions/0140-ai-providers.md" label="decision 0140" />
         <SrcRef file="stdlib/ai/ai.kav" line={115} symbol="pub interface Provider" label="std.ai: Provider, as declared" />
         <SrcRef file="stdlib/ai/anthropic.kav" line={13} symbol="pub type Anthropic" label="std.ai: Anthropic" />

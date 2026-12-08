@@ -1,0 +1,2 @@
+[["a", "b"], ["c"]]
+panic: contract failed: require size > 0

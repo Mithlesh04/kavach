@@ -1,0 +1,8 @@
+use std.tensor
+
+fn main() {
+    const w = tensor.of((0..64).map(i => Float32(i))).reshape([2, 32])
+    const q = w.quantize(Quant.Q8)
+    const x = tensor.full([64], Float32(1.0))
+    print((q @ x).items)          // a row has 32 numbers, x has 64
+}

@@ -1,0 +1,41 @@
+use std.fs
+
+type PayError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order: Int, amount: Int) ! PayError
+}
+
+type Bank: Payments {
+    fn refund(self, order: Int, amount: Int) ! PayError {
+    }
+}
+
+agent Refunder {
+    settings AgentSettings(audit: Audit(signing_key_env: "AUDIT_KEY"))
+    can Payments.refund
+
+    on refund(order: Int, amount: Int) ! PayError {
+        try Payments.refund(order, amount)
+    }
+}
+
+fn main() ! Error {
+    const bot = Refunder.start(Payments: Bank())
+    try bot.refund(1, 400)
+    try bot.refund(2, 300)
+    const chain_start = "  prev: " + "0".repeat(64)
+    for line in try fs.lines("agents/Refunder/audit.log") {
+        // The time changes every run, and so do the hash and the signature
+        // that cover it: they are cut out here.
+        const text = line.split("Z ").last() ?? line
+        const shown = if text.starts_with("  signature: ") {
+            "  signature: …"
+        } else if text.starts_with("  prev: ") and text != chain_start {
+            "  prev: …"
+        } else {
+            text
+        }
+        print(shown)
+    }
+}

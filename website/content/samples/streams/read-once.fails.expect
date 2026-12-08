@@ -1,0 +1,1 @@
+error: `lines` was read before, and a stream is read once: keep it with `const kept = lines.to_list()` (spec 2.22)

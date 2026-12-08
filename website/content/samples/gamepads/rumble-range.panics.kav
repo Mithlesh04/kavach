@@ -1,0 +1,6 @@
+use std.input
+
+fn main() uses Input {
+    const pad = Pad(id: 0, name: "test pad", buttons: [], left: (x: 0.0, y: 0.0), right: (x: 0.0, y: 0.0), left_trigger: 0.0, right_trigger: 0.0)
+    pad.rumble(2.0, 0.0, 100)       // strong goes from 0 to 1
+}

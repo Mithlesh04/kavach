@@ -189,8 +189,8 @@ export const taskFailsDoc: LessonDoc = {
         A panic is not an error, but a panic in a task stops only that task: it is printed when it happens, and{" "}
         <C>.wait()</C> fails with <C>panicked: &lt;message&gt; at &lt;file&gt;:&lt;line&gt;</C>. When that error
         ends <C>main</C>, the last line doesn&apos;t print the panic again: it says{" "}
-        <C>error: the panic above ended the program</C>. See{" "}
-        <Link href="/docs/errors/panics/">Panics</Link>.
+        <C>error: the panic above ended the program</C>. A panicked task nobody waits for prints its panic only once
+        too: not again as an error nobody read. See <Link href="/docs/errors/panics/">Panics</Link>.
       </Note>
     </>
   ),
@@ -286,6 +286,7 @@ export const channelsDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>put</C> waits when the channel already holds <C>capacity</C> values: a fast producer can&apos;t run ahead and fill memory.</li>
         <li><C>for n in receive</C> takes values until the channel is closed and empty.</li>
+        <li><C>capacity</C> must be at least 1. A smaller one is a panic, even written as a number (<C>capacity: -1</C>): see below.</li>
         <li>Each value goes in as a value of its own: changing yours afterwards never changes what the taker gets. The runtime makes no copy unless one is needed. With one worker, an object goes in shared, its count raised; with several workers it is copied, as tasks on other threads must not share counts.</li>
       </ul>
       <Note>Channels are how tasks talk without sharing anything: one task produces, another consumes. There is no lock you can see, hold or wait on: a channel&apos;s own bookkeeping takes a few nanoseconds inside the runtime, and a full or empty channel parks only the task, never a thread or a core.</Note>
@@ -324,6 +325,7 @@ export const channelsDoc: LessonDoc = {
         <SrcRef file="tests/conformance/09-concurrency/a-waiting-put-ends-when-the-receivers-go.kav" label="a waiting put, tested" />
       </div>
       <H2>Limits and sizes</H2>
+      <Ex name="channels/capacity-zero.panics" />
       <Limits id="tasks" />
     </>
   ),
@@ -344,7 +346,10 @@ export const putTakeDoc: LessonDoc = {
       <Ex name="channels/take-none" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>for v in receive</C> takes values until <C>take()</C> gives <C>Closed</C>.</li>
-        <li>Putting into a closed channel is a bug, so it panics, as does putting into one whose receivers are all gone.</li>
+        <li>
+          Putting into a closed channel is a bug, so it panics: <C>`put` into a closed channel</C>. So does putting
+          into one whose receivers are all gone: <C>`put` into a channel whose receivers are all gone</C>.
+        </li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/09-concurrency/a-sent-none-is-not-the-end.kav" label="tested" />

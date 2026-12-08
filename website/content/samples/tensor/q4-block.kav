@@ -1,0 +1,9 @@
+use std.tensor
+
+fn main() {
+    // One Q4 block: the scale 0.5 (the Float16 0x3800), then 16 bytes
+    const b = Bytes([0x00, 0x38, 0x9F] + (0..15).map(_ => UInt8(0x88)))
+    const q = Quantized(format: Quant.Q4, shape: [32], blocks: b)
+    print(q.dequantize()[0])     // byte 0's low bits: 15 - 8 = 7 steps of 0.5
+    print(q.dequantize()[16])    // its high bits: 9 - 8 = 1 step
+}

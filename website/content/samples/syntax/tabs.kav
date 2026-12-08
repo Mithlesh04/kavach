@@ -1,0 +1,6 @@
+fn main() {
+	const prices = [10, 25]
+	for p in prices {
+		print(p)
+	}
+}

@@ -44,6 +44,18 @@ export const sourceFilesDoc: LessonDoc = {
         <li>the next line starts with <C>.</C>, as in a chain of method calls.</li>
       </ul>
       <P>Inside <C>( … )</C> and <C>[ … ]</C>, line breaks never end a statement, so long lists and calls can spread over lines freely.</P>
+      <H2>Line ends and indentation</H2>
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A file is UTF-8 text. A byte order mark at its start, which some Windows editors write, counts as a space.</li>
+        <li>A line may end with <C>\n</C> or with <C>\r\n</C>, as Windows editors write it: <C>\r\n</C> is read as <C>\n</C>.</li>
+        <li>
+          Indentation may use spaces or tabs. This file is indented with tabs, and runs.{" "}
+          <Link href="/docs/tools/formatter/">kavach fmt</Link> indents with 4 spaces a level, so it turns a tab at
+          the start of a line into spaces; text over lines is kept as written.
+        </li>
+      </ul>
+      <Ex name="syntax/tabs" />
+      <SrcRef file="docs/spec/01-basics/01-source-files.md" label="spec 1.1 · source files" />
     </>
   ),
 };
@@ -73,6 +85,13 @@ export const mainFunctionDoc: LessonDoc = {
         (<C>const</C>), functions and types go there:
       </P>
       <Ex name="syntax/top-print.fails" />
+      <P>
+        A script has no <C>main</C> to write <C>! Error</C> on, yet it may still use <C>try</C> at the top level. A{" "}
+        <C>try</C> that fails ends the script as <Link href="/docs/errors/the-error-catch-all/">main ! Error</Link>{" "}
+        would: it prints <C>error:</C> and the error, and the exit code is 1. The lines after it never run:
+      </P>
+      <Files name="syntax/top-try" first={["src/main.kav"]} />
+      <SrcRef file="docs/spec/01-basics/03-entry-point.md" label="spec 1.3 · the entry point" />
     </>
   ),
 };

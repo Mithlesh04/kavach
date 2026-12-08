@@ -1,0 +1,5 @@
+fn main() uses Env, Console {
+    for name in ["SHOP_NAME", "SHOP_PORT", "SHOP_MODE"] {
+        print(`{name} = "{reveal(env(name) catch "unset")}"`)
+    }
+}

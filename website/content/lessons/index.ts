@@ -53,6 +53,9 @@ import { howTasksRunDoc, turnsDoc } from "./concurrency-running";
 import { httpCallDoc, httpDoc, httpJsonDoc, httpServeDoc, httpSessionDoc, httpSocketsDoc } from "./networks-http";
 import { httpSafeDoc, httpServe3Doc } from "./networks-http-safe";
 import { quicDoc, socketOptionsDoc } from "./networks-quic";
+import { ipDoc, unixSocketsDoc } from "./networks-unix";
+import { streamsDoc } from "./collections-streams";
+import { madeTypesDoc } from "./types-made";
 import { frozenDoc, frozenKeyDoc } from "./types-frozen";
 import { distinctDoc } from "./types-distinct";
 import { withDoc } from "./types-with";
@@ -287,6 +290,7 @@ export const lessons: Record<string, LessonDoc> = {
   "collections/rings": ringDoc,
   "collections/tuples": tuplesDoc,
   "collections/nested-and-mixed-collections": nestedDoc,
+  "collections/streams": streamsDoc,
   "collections/sorting": sortingDoc,
   "collections/sorting/numbers": sortNumbersDoc,
   "collections/sorting/text": sortTextDoc,
@@ -308,6 +312,7 @@ export const lessons: Record<string, LessonDoc> = {
   "types/optionals/what-an-optional-is": optionalWhatDoc,
   "types/optionals/reading-one-safely": optionalReadDoc,
   "types/anonymous-records": anonDoc,
+  "types/types-made-from-other-types": madeTypesDoc,
   "types/generics": genericsDoc,
   "types/interfaces": interfacesDoc,
   "types/interface-values": interfaceValuesDoc,
@@ -394,6 +399,8 @@ export const lessons: Record<string, LessonDoc> = {
   "networks/sockets/tls": tlsDoc,
   "networks/sockets/timeouts": timeoutsDoc,
   "networks/sockets/socket-options": socketOptionsDoc,
+  "networks/sockets/unix-sockets": unixSocketsDoc,
+  "networks/sockets/ip-addresses-and-networks": ipDoc,
   "networks/sockets/quic": quicDoc,
   "networks/grpc": grpcDoc,
   "networks/grpc/server-streaming": grpcServerStreamDoc,

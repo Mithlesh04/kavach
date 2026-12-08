@@ -1,0 +1,9 @@
+use std.net
+
+fn main() {
+    const conn = net.connect_unix("nobody-here.sock") catch e => {
+        print(`refused: {e}`)
+        return
+    }
+    conn.close()
+}

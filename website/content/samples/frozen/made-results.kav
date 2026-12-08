@@ -1,0 +1,21 @@
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn main() {
+    const orders = [Order(id: 7, lines: ["tea"]), Order(id: 8, lines: ["jam"])].freeze()
+    let groups = orders.group_by(o => o.id % 2)   // a plain dict of plain lists
+    groups[2] = []
+    print(groups.keys())
+    let odd = groups[1] ?? []                     // a [Frozen<Order>]
+    odd.push(Order(id: 9, lines: []))
+    print(odd.len())
+    let mine = odd[0].unfreeze()                  // each item is still frozen
+    mine.lines.push("cake")
+    print(mine)
+    const stock = {"tea": [1, 2], "jam": [3]}.freeze()
+    let sizes = stock.map_values(v => v.len())    // a plain {String: Int}
+    sizes["rice"] = 0
+    print(sizes)
+}

@@ -1,0 +1,9 @@
+fn add(a: Int, b: Int) -> Int {
+    a + b
+}
+
+fn main() {
+    const op = add
+    print(op(2, 3))
+    print(op(a: 2, b: 3))                // a function value's type has no names
+}

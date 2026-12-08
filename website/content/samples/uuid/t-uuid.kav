@@ -1,0 +1,12 @@
+use std.uuid
+
+fn main() ! Error {
+    const id = try uuid.parse("0190163D-8694-739B-AEA5-966C26F8AD91")
+    print(uuid.v4().version())
+    print(uuid.v7().version())
+    print(try uuid.parse("0190163D-8694-739B-AEA5-966C26F8AD91"))
+    print(id.version())
+    print(`order {id}`)
+    print(uuid.Uuid(high: 0, low: 0) < id)
+    print(id == try uuid.parse("0190163d-8694-739b-aea5-966c26f8ad91"))
+}

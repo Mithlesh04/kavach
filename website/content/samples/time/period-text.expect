@@ -1,0 +1,8 @@
+P2W: P14D
+-P1M1D: P-1M-1D
+PT90M: PT1H30M
+PT0.250S: PT0.25S
+P0D: PT0S
+P1D2M: refused, Invalid(text: "P1D2M")
+P1.5D: refused, Invalid(text: "P1.5D")
+p1d: refused, Invalid(text: "p1d")

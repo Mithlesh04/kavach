@@ -6,7 +6,7 @@ import { Terminal } from "@/components/terminal";
 import type { LessonDoc } from "@/lib/chapter";
 import { loadProjectFiles } from "@/lib/samples";
 import { fileFigure } from "@/lib/spec-tables";
-import { Ex, Files, H2, P } from "./parts";
+import { Ex, Files, H2, Note, P } from "./parts";
 import { ModuleTable } from "./spec-table";
 
 // ---------- Testing › test blocks ----------
@@ -97,6 +97,12 @@ export const testBlocksDoc: LessonDoc = {
         So do <C>with Window = fake</C> and <C>with Input = fake</C>; a test can also choose its window&apos;s events. See{" "}
         <Link href="/docs/errors/testing/windows-in-tests/">Windows in tests</Link>.
       </P>
+      <Note>
+        Not built yet: <C>ask</C> in a <C>test</C> block getting generated answers, as in a generated test, so a test
+        never calls a model by chance, with <C>with Ai = real</C> for a test that means to. Today a <C>test</C>{" "}
+        block&apos;s <C>ask</C> calls the real model, so keep <C>ask</C> out of <C>test</C> blocks. A{" "}
+        <C>Clipboard</C> a <C>test</C> block uses is the real one today too.
+      </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/11-testing/tests-use-nothing-unless-given.kav" label="tested" />
         <SrcRef file="tests/conformance/11-testing/a-test-may-ask-for-the-fake-disk.kav" label="fake disk, tested" />

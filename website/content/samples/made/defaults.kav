@@ -1,0 +1,19 @@
+type User {
+    id: Int
+    name: String
+    age: Int = 0
+    nick?: String
+    password: String
+}
+
+fn label(u: (User without age, password), n: Int) -> String {
+    `{n}. {u.name}`                         // two names: the type goes in brackets
+}
+
+fn main() {
+    const a: User without password = (id: 1, name: "Asha")
+    print(a.age, a.nick)                    // a default and an optional field stay
+    print(label((id: 2, name: "Ravi"), 1))
+    const maybe: (User without password)? = none
+    print(maybe ?? a)
+}

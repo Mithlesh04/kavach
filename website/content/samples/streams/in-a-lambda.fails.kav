@@ -1,0 +1,5 @@
+fn main() {
+    const s: Stream<Int> = [1, 2]
+    const f = () => s.sum(x => x)
+    print(f())
+}

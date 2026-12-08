@@ -46,6 +46,13 @@ export const compressDoc: LessonDoc = {
       </P>
       <Ex name="compress/most" />
       <ModuleTable file="21-compress.md" number="14.21" first="`CompressError`" />
+      <P>
+        A negative <C>most</C> is a mistake in the program too: it breaks <C>decode</C>&apos;s{" "}
+        <C>require most &gt;= 0</C>. Written as a number in the call, it is a compile error; known only when the program
+        runs, it panics:
+      </P>
+      <Ex name="compress/most-negative.panics" />
+      <SrcRef file="stdlib/compress/compress.kav" line={84} symbol="pub fn decode" />
       <H2>Every function</H2>
       <ModuleTable file="21-compress.md" number="14.21" first="Function" />
       <div className="flex flex-wrap gap-2.5">

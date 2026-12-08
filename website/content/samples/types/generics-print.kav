@@ -1,0 +1,9 @@
+fn show<T>(x: T) -> String {
+    `value: {x}`                         // every value prints
+}
+
+fn main() {
+    print(show(3))
+    print(show([1, 2]))
+    print(show("tea"))
+}

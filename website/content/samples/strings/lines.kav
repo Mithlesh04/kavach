@@ -1,6 +1,7 @@
 fn main() {
-    const text = `first line\nsecond line`
+    const text = `first line\nsecond line\n`
     for line in text.lines() {
         print(line.upper())
     }
+    print(text.lines().len())
 }

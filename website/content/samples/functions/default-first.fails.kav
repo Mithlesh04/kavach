@@ -1,0 +1,7 @@
+fn label(prefix: String = "#", n: Int) -> String {
+    `{prefix}{n}`
+}
+
+fn main() {
+    print(label(3))                      // 3 goes to prefix, and n is missing
+}

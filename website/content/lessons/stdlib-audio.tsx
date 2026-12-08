@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { C } from "@/components/inline-code";
 import { SrcRef } from "@/components/src-ref";
 import type { LessonDoc } from "@/lib/chapter";
@@ -83,6 +84,16 @@ export const soundDoc: LessonDoc = {
       </ul>
       <P>So a stereo sound needs an even number of samples. Three can&apos;t be stereo:</P>
       <Ex name="audio/odd-stereo.panics" />
+      <P>
+        Every number with a range is checked the same way, by a{" "}
+        <Link href="/docs/errors/contracts/require/">require</Link>, so a wrong one panics before any sound plays:
+      </P>
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>volume</C> from 0 to 4 and <C>pan</C> from -1 to 1, in <C>play</C>, <C>stream</C>, <C>voice</C>, <C>set_volume</C> and <C>set_pan</C>.</li>
+        <li><C>seconds</C> above 0 and at most 3,600, in <C>record</C>.</li>
+        <li>In <C>sound</C>: <C>rate</C> from 1,000 to 384,000, <C>channels</C> 1 or 2, and samples that make whole frames.</li>
+      </ul>
+      <SrcRef file="stdlib/audio/audio.kav" line={86} symbol="pub fn voice" label="the requires, in audio.kav" />
       <H2>When it fails</H2>
       <P>
         <C>AudioError</C> has two cases. <C>BadSound(reason)</C>: the bytes aren&apos;t a sound file Kavach reads.{" "}

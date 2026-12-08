@@ -224,6 +224,11 @@ export const floatDoc: LessonDoc = {
       </P>
       <Ex name="datatypes/infinity-int.fails" />
       <P>
+        So converting <C>NaN</C> or an infinity to a whole number, or to a <C>Decimal</C>, panics. Under{" "}
+        <C>try</C> or <C>catch</C>, the conversion to a whole number fails with a <C>SizeError</C> instead:
+      </P>
+      <Ex name="datatypes/nan-convert.panics" />
+      <P>
         As a range&apos;s end, <C>0..infinity</C> counts with no end in a <C>for</C>:{" "}
         <Link href="/docs/basics/for-loop/over-a-range/#counting-with-no-end">counting with no end</Link>.
       </P>
@@ -275,6 +280,12 @@ export const decimalDoc: LessonDoc = {
         <C>0.3</C>:
       </P>
       <Ex name="types/sub-decimal" />
+      <P>
+        A <C>Decimal</C> keeps its scale, the places after its point. <C>+</C> and <C>-</C> give the larger scale of
+        the two, and <C>==</C> compares the values, not the places. <C>Decimal(x)</C> of a <C>Float</C> goes through
+        the float&apos;s shortest text, so <C>Decimal(0.1)</C> is exactly <C>0.1</C>:
+      </P>
+      <Ex name="datatypes/decimal-scale" />
       <H2>Rounding</H2>
       <Ex name="datatypes/rounding" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
@@ -387,6 +398,12 @@ export const charDoc: LessonDoc = {
         text with more than one character fails:
       </P>
       <Ex name="datatypes/char-text" />
+      <P>
+        A <C>Char</C> reads the escapes a template does, and <C>{"\\'"}</C> for its own quote. Its code may be too
+        big for a small whole-number type, and then converting panics, as for any number:
+      </P>
+      <Ex name="datatypes/char-escapes" />
+      <Ex name="datatypes/char-too-big.panics" />
     </>
   ),
 };
@@ -408,7 +425,10 @@ export const convertDoc: LessonDoc = {
           <C>catch _ =&gt; 0</C> uses 0. Errors have their own part of the course.
         </li>
         <li>When the text is written in the code, as in <C>Int(&quot;2&quot;)</C>, the compiler reads it itself.</li>
+        <li>A value too big for the type you ask for panics: <C>Int8(300)</C>.</li>
       </ul>
+      <P>A <C>Bool</C> is not a number, so <C>Int(true)</C> is refused. Write <C>if ready {"{ 1 } else { 0 }"}</C>:</P>
+      <Ex name="types/convert-bool.fails" />
       <P>Numbers written straight in the code may mix, because the compiler knows their exact values. Typed values say which way to go:</P>
       <Ex name="types/sub-mixing" />
     </>

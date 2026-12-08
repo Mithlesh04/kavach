@@ -1,0 +1,6 @@
+fn main() {
+    let plain = [1, 2]
+    print(plain.is_full())               // no limit: never full
+    let small: [Int]<max: 2> = [1, 2]
+    print(small.is_full())
+}

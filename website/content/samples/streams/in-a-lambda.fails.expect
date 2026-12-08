@@ -1,0 +1,1 @@
+error: `s` is a stream, which a lambda or a task can't use for now: keep it with `const kept = s.to_list()` (spec 2.22)

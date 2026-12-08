@@ -117,13 +117,15 @@ export const gpuChooseDoc: LessonDoc = {
           <C>low-power</C>, the best GPU inside the processor, or the system&apos;s choice on a machine with none. The code&apos;s own choices still win, except <C>cpu</C>, which keeps
           every GPU <C>map</C> on the CPU.
         </li>
-        <li><C>[run] gpu</C> in <C>kavach.toml</C> takes the same for a project (<C>gpu = &quot;low-power&quot;</C>), or <C>&quot;auto&quot;</C>, the default. <C>KAVACH_GPU</C> at launch wins. See <Link href="/docs/speed/gpu/cpu-or-gpu/">CPU or GPU</Link>.</li>
+        <li><C>[run] gpu</C> in <C>kavach.toml</C> takes the same devices, kinds and <C>cpu</C> for a project (<C>gpu = &quot;low-power&quot;</C>), or <C>&quot;auto&quot;</C>, the default. <C>KAVACH_GPU</C> at launch wins. See <Link href="/docs/speed/gpu/cpu-or-gpu/">CPU or GPU</Link>.</li>
+        <li><C>on</C> and <C>check</C> are for debugging one run, so <C>[run] gpu</C> refuses them, as the project below shows.</li>
         <li>Drawing uses the program&apos;s GPU: the one these name, or else the best one.</li>
         <li>
           <C>KAVACH_PAR_LOG=1</C> notes each device when it opens, each device skipped, with why, and a listing given
           up at its limit: <C>kavach: listing the GPUs took over 10 s: going on with none</C>.
         </li>
       </ul>
+      <Files name="gpu/settings-check.fails" first={["kavach.toml"]} outcome="refused" />
       <Note>
         To test code that chooses, <C>KAVACH_FAKE_GPUS</C> replaces the machine&apos;s list with one of its own. Work
         sent to a made-up device the machine has no GPU of that name for is skipped as a device that fails, so it runs

@@ -99,10 +99,10 @@ export const httpSafeDoc: LessonDoc = {
         NUL, is malformed too, and gets 400 the same way.
       </P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} line={223} symbol="What a URL may hold." label="spec 14.11 · what a URL may hold" />
-        <SrcRef file={SPEC} line={244} symbol="What a request may hold." label="what a request may hold" />
-        <SrcRef file={SPEC} line={254} symbol="What a response may hold." label="what a response may hold" />
-        <SrcRef file={SPEC} line={258} symbol="What a request to a server may hold." label="what a request to a server may hold" />
+        <SrcRef file={SPEC} line={234} symbol="What a URL may hold." label="spec 14.11 · what a URL may hold" />
+        <SrcRef file={SPEC} line={255} symbol="What a request may hold." label="what a request may hold" />
+        <SrcRef file={SPEC} line={265} symbol="What a response may hold." label="what a response may hold" />
+        <SrcRef file={SPEC} line={269} symbol="What a request to a server may hold." label="what a request to a server may hold" />
         <SrcRef file="stdlib/http/client.kav" label="the client's checks" />
         <SrcRef file="stdlib/http/message.kav" label="tokens and values" />
       </div>
@@ -147,8 +147,36 @@ export const httpServe3Doc: LessonDoc = {
         <li>The same <Link href="/docs/networks/http/serving/#limits">ServeLimits</Link> hold, counted together with the TCP side&apos;s connections and requests in flight. Headers past <C>max_header_bytes</C> get 431, a body past <C>max_body_bytes</C> 413, a request too slow 408, broken frames 400.</li>
         <li>Past <C>max_in_flight</C> a request gets 503 with <C>retry-after</C>, and past <C>max_connections</C> a new connection is closed. A connection with no request open for <C>idle_timeout</C> is closed.</li>
         <li>A handler that panics gets 500. A <C>HEAD</C> answer is its headers alone, and a streamed response is sent as it is read.</li>
-        <li><C>r.peer</C> is the client&apos;s address. On a stop signal, new HTTP/3 connections are closed at once, and those open finish their requests within the same <C>drain_timeout</C>.</li>
+        <li><C>r.peer</C> is the client&apos;s address.</li>
       </ul>
+      <H2>Bodies, clients that leave, and stopping</H2>
+      <ul className={list}>
+        <li>
+          <strong className="text-ink">Large bodies.</strong> A request&apos;s body is read as over HTTP/1.1 (see{" "}
+          <Link href="/docs/networks/http/serving/">Serving</Link>): up to <C>buffered_body</C> whole into{" "}
+          <C>r.body</C>, and a larger one, by its <C>content-length</C>, left for the handler to read with{" "}
+          <C>r.read_body()</C> as its DATA frames come. A <C>content-length</C> past <C>max_body_bytes</C> gets 413
+          before the body is read; a body without one is read whole.
+        </li>
+        <li>A read fails when the client ends its stream before the length it gave, or sends more. A body the handler doesn&apos;t read to its end is read and dropped after the answer, so the connection&apos;s other requests go on.</li>
+        <li>
+          <strong className="text-ink">A client that leaves.</strong> When the client closes its connection, or it is
+          lost, the handlers still answering its requests are{" "}
+          <Link href="/docs/concurrency/timeouts-and-cancellation/">cancelled</Link>, and no answer is sent, as over
+          HTTP/1.1. A client that resets one request&apos;s stream alone is not watched yet.
+        </li>
+        <li>
+          <strong className="text-ink">Stopping.</strong> On a stop signal, new HTTP/3 connections are closed at once.
+          Each open one gets <C>GOAWAY</C> (RFC 9114 5.2), naming the first request it won&apos;t answer, so the client
+          sends its later requests on a new connection. The requests under way finish, then the connection closes,
+          within the same <C>drain_timeout</C>.
+        </li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={SPEC} line={405} symbol="A request's body is read as over HTTP/1.1" label="spec 14.11 · HTTP/3 bodies, leaving, GOAWAY" />
+        <SrcRef file="stdlib/http/h3serving.kav" line={118} symbol="h3.goaway" label="GOAWAY sent" />
+        <SrcRef file="tools/cli/tests/http3_serving.rs" line={158} symbol="http3_serving_reads_bodies_and_watches_its_clients" label="bodies and leaving clients, tested" />
+      </div>
       <H2>Mutual TLS</H2>
       <P>
         With <C>clients</C> (PEM certificates), every HTTP/3 client must show a certificate one of them signed, as{" "}
@@ -178,10 +206,9 @@ export const httpServe3Doc: LessonDoc = {
       </ul>
       <Note>
         Not part of this version: a client keeping its connections open for its next requests, an alternative on
-        another host, and <C>alt-svc</C>&apos;s <C>ma</C> and <C>persist</C>. Over HTTP/3, also not yet: a body read
-        piece by piece (the body is read whole into <C>r.body</C>, and <C>r.read_body()</C> gives <C>none</C>), a
-        handler cancelled when its client leaves, WebSockets and server-sent events (501), and telling clients to go on
-        a stop.
+        another host, and <C>alt-svc</C>&apos;s <C>ma</C> and <C>persist</C>. Over HTTP/3, also not yet: WebSockets
+        and server-sent events (501), QPACK&apos;s dynamic table, and cancelling a handler when its client resets one
+        request&apos;s stream alone.
       </Note>
       <Note>
         A TLS example needs certificates, which expire, so the server above isn&apos;t run on this page. The test below
@@ -189,13 +216,13 @@ export const httpServe3Doc: LessonDoc = {
         Kavach&apos;s tests run.
       </Note>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} line={369} symbol="Serving HTTP/3." label="spec 14.11 · serving HTTP/3" />
+        <SrcRef file={SPEC} line={382} symbol="Serving HTTP/3." label="spec 14.11 · serving HTTP/3" />
         <SrcRef file="docs/decisions/0022-http2-and-http3.md" label="decision 0022" />
         <SrcRef file="stdlib/http/h3serving.kav" label="std.http's HTTP/3 server" />
         <SrcRef file="tools/cli/tests/tls.rs" line={219} symbol="one_handler_answers_http3_beside_tcp" label="tested" />
-        <SrcRef file={SPEC} line={392} symbol="Mutual TLS over HTTP/3." label="spec 14.11 · mutual TLS over HTTP/3" />
+        <SrcRef file={SPEC} line={411} symbol="Mutual TLS over HTTP/3." label="spec 14.11 · mutual TLS over HTTP/3" />
         <SrcRef file="tools/cli/tests/tls.rs" line={276} symbol="quic_clients_prove_who_they_are" label="mutual TLS, tested" />
-        <SrcRef file={SPEC} line={400} symbol="A client that remembers." label="spec 14.11 · a client that remembers" />
+        <SrcRef file={SPEC} line={419} symbol="A client that remembers." label="spec 14.11 · a client that remembers" />
         <SrcRef file="stdlib/http/remembering.kav" line={120} symbol="pub fn new_client" />
         <SrcRef file="tools/cli/tests/http_client.rs" line={80} symbol="a_client_remembers_where_http3_is" label="remembering, tested" />
         <SrcRef file={`${TESTS}/http3-serving-needs-a-cert-and-key.kav`} label="a certificate needed, tested" />

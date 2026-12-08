@@ -99,6 +99,11 @@ export const makeMapDoc: LessonDoc = {
     <>
       <Ex name="maps/sub-create" />
       <P>
+        A key written twice in one literal keeps the last value, in the place of the first. <C>keys()</C> and{" "}
+        <C>values()</C> give lists, in the order the keys were first added:
+      </P>
+      <Ex name="maps/duplicate-key" />
+      <P>
         When a dict should never hold more than <C>n</C> entries, say so in its type: <C>{"{String: Int}<max: 100>"}</C>{" "}
         makes room for all of them at once. See <Link href="/docs/collections/collections-with-a-limit/">Collections with a Limit</Link>.
       </P>
@@ -248,6 +253,11 @@ export const tuplesDoc: LessonDoc = {
       <Ex name="types/tuples" />
       <P>A tuple is handy for giving back two values from a function. Take it apart into names in one line:</P>
       <Ex name="types/tuple-parts" />
+      <P>
+        A tuple has two items or more, with no upper limit. There is no tuple of one item: <C>(5)</C> is just{" "}
+        <C>5</C> in brackets, and <C>()</C> is nothing:
+      </P>
+      <Ex name="types/tuple-sizes" />
       <Note>
         Use tuples for short-lived groupings. When the same group is passed around, give its parts names with a{" "}
         <Link href="/docs/types/records/">record</Link>.

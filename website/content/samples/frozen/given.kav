@@ -1,0 +1,17 @@
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn main() {
+    const orders = [Order(id: 7, lines: ["tea"]), Order(id: 8, lines: [])].freeze()
+    let ids = orders.map(o => o.id)               // a plain [Int]
+    ids.push(9)
+    print(ids)
+    const kept = orders.map(o => o)               // a [Frozen<Order>]
+    print(kept.len())
+    let mine = orders.map(o => o.unfreeze())      // a plain [Order]
+    mine[0].lines.push("cake")
+    print(mine[0])
+    print(orders.filter(o => o.lines.is_empty()).len())
+}

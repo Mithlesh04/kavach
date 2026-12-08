@@ -1,0 +1,17 @@
+fn half(n: Int) -> Int {
+    if n % 2 == 0 { n / 2 } else { panic(`{n} is odd`) }
+}
+
+fn day_name(day: Int) -> String {
+    match day {
+        1 => "Monday",
+        2 => "Tuesday",
+        _ => panic(`no day {day} in this short week`),
+    }
+}
+
+fn main() {
+    print(half(8))
+    print(day_name(2))
+    print(day_name(9))
+}

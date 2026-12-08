@@ -1,0 +1,11 @@
+type User {
+    id: Int
+    name: String
+}
+
+type Short = User without phone
+
+fn main() {
+    const s: Short = (id: 1, name: "Asha")
+    print(s)
+}

@@ -1,0 +1,6 @@
+fn main() {
+    const zero = 0.0
+    const nan = zero / zero
+    print(Int(nan) catch 0)        // under catch: a SizeError, so 0
+    print(Int(nan))                // NaN fits no whole number: a panic
+}

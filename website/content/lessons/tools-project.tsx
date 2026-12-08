@@ -210,9 +210,9 @@ const granted = loadProject("projects/grant-add", ["kavach.toml"]);
 const partGrant = loadProject("projects/grant-part.fails", ["kavach.toml", "notes/src/lib.kav", "src/main.kav"]);
 
 // The spec's example of sources that are and aren't fetched, kept word for word.
-const careToml = () =>
-  fileFigure("docs/spec/10-modules-and-packages/12-dependencies.md", /\n {2}```toml\r?\n([\s\S]*?)\r?\n {2}```/).replace(/^ {2}/gm, "");
+const careToml = () => specBlockWith("10-modules-and-packages/12-dependencies.md", "10.12", "# error: unencrypted");
 
+const DEPS = "10-modules-and-packages/12-dependencies.md";
 const workspace = loadProject("projects/workspace", ["kavach.toml", "packages/prices/src/lib.kav", "packages/shop/kavach.toml", "packages/shop/src/main.kav"]);
 const WORKSPACES = "10-modules-and-packages/14-workspaces.md";
 
@@ -266,7 +266,8 @@ export const packagesDoc: LessonDoc = {
         <li>Only the names it marks <C>pub(out)</C> can be used: <C>pub</C> alone is for its own modules. See <Link href="/docs/tools/modules/pub/">pub</Link>.</li>
         <li>From a git repository: <C>{"money = { git = \"https://…\", tag = \"v1.0.0\" }"}</C>, or <C>branch</C> or <C>rev</C> instead of <C>tag</C>. <C>kavach add geometry --path ../geometry</C> and <C>kavach add money --git &lt;url&gt;</C> write these lines for you.</li>
         <li>A fetched repository lands in <C>kavach_modules/money/</C> in your project, as npm keeps <C>node_modules/</C>. Never commit that folder — <C>kavach new</C> puts it in <C>.gitignore</C>. A path dependency is read where it is, not copied.</li>
-        <li><C>kavach.lock</C> records the exact commit of each git dependency. Commit it: every build then uses the same code, and the lock is enough to fetch <C>kavach_modules/</C> again. <C>kavach update</C> fetches again and rewrites it.</li>
+        <li>An entry with two of <C>tag</C>, <C>branch</C> and <C>rev</C> is an error that names it, and so is a name that isn&apos;t lowercase, such as <C>Money</C>.</li>
+        <li><C>kavach.lock</C> records the exact commit of each git dependency, with a SHA-256 sum of its files. Commit it: every build then uses the same code, and the lock is enough to fetch <C>kavach_modules/</C> again. <C>kavach update</C> fetches again and rewrites it, with new sums.</li>
         <li>A package whose code uses <C>unsafe</C> is refused until your entry allows it: <C>{"unsafe = true"}</C> in its line.</li>
         <li>Warnings in a dependency are its authors&apos; to fix, so they are not shown. Errors are.</li>
       </ul>
@@ -274,6 +275,24 @@ export const packagesDoc: LessonDoc = {
         There is no package registry yet, so a version number such as <C>{"stripe = \"1.2\""}</C> is an error that
         says so. The registry, with versions and signing, is an open question in the spec.
       </Note>
+      <H2>A changed copy is refused</H2>
+      <P>Each git dependency&apos;s entry in <C>kavach.lock</C> holds its commit and the sum of its files:</P>
+      <CodeBlock code={specBlockWith(DEPS, "10.12", "[[package]]")} file="kavach.lock" lang="toml" />
+      <P>
+        Every build checks each folder in <C>kavach_modules/</C> against its sum. A file changed, added or removed
+        there after the fetch stops the build, and the message names the file:
+      </P>
+      <Terminal session={`$ kavach build
+${specBlockWith(DEPS, "10.12", "no longer matches its sum")}`} />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Deleting the folder fetches it again at the locked commit. A copy fetched there whose files differ from the sum is refused the same way.</li>
+        <li>The sum covers every file but git&apos;s own <C>.git/</C>, as fetched, with no line endings changed, so a lock written on Linux matches a copy fetched on Windows.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/decisions/0195-dependency-sums-through-sha2.md" label="decision 0195" />
+        <SrcRef file="compiler/driver/src/dep_sums.rs" line={113} symbol="pub(crate) fn check" label="the check" />
+        <SrcRef file="tools/cli/tests/packages.rs" line={171} symbol="a_changed_copy_of_a_dependency_is_refused" label="tested" />
+      </div>
       <H2>Code from outside is handled with care</H2>
       <P>
         Fetching a dependency only copies its files: none of its code runs, because Kavach packages have no install
@@ -348,6 +367,11 @@ export const smallFilesDoc: LessonDoc = {
       <CodeBlock code={limits.files[0].code} file="kavach.toml" lang="toml" />
       <CodeBlock code={limits.files[1].code} file="src/main.kav" output={limits.output} outcome="refused" />
       <Limits id="files" />
+      <P>
+        <C>level</C> (<C>&quot;error&quot;</C>, <C>&quot;warn&quot;</C> or <C>&quot;off&quot;</C>) is for the file
+        limit only. A function body over <C>fn_lines</C> is always a warning, counted from the line of its{" "}
+        <C>{"{"}</C> to the line of its <C>{"}"}</C>, so a long signature and its contracts don&apos;t count.
+      </P>
       <Note>
         Every line counts, comments and blank lines too: a rule that skipped comments would push people to delete
         useful ones. Generated files are never counted. See <Link href="/docs/tools/settings/">Settings</Link> for the{" "}

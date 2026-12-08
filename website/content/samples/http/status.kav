@@ -1,0 +1,21 @@
+use std.http
+use std.net
+
+fn shop(r: Request) -> Response {
+    match r.path {
+        "/old" => Response(status: 302, headers: [Header(name: "location", value: "/new")], body: Bytes([])),
+        "/new" => http.text(200, "the new page"),
+        _ => http.text(404, "not here"),
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, shop)
+    const base = `http://{listener.address()}`
+    const missing = try http.get(`{base}/missing`)
+    print(missing.status)                  // a 404 is a Response, not an error
+    const moved = try http.get(`{base}/old`)
+    print(moved.status)                    // redirects are not followed
+    print(moved.header("location") ?? "")
+}

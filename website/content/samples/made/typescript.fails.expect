@@ -1,0 +1,1 @@
+error: `Omit` is TypeScript's, not a Kavach type (spec 2.24)

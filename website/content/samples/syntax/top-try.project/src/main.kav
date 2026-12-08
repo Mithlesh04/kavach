@@ -1,0 +1,5 @@
+use std.fs
+
+const text = try fs.read_text("notes.txt")    // there is no notes.txt
+print(text)
+print("never printed")

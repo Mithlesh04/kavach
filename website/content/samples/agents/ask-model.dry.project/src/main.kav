@@ -28,7 +28,12 @@ agent Reviewer {
 fn main() ! Error {
     const bot = Reviewer.start()
     try bot.check("The buyer pays all fees.")
+    const chain_start = "  prev: " + "0".repeat(64)
     for line in try fs.lines("agents/Reviewer/audit.log") {
-        print(line.split("Z ").last() ?? line)
+        // The time changes every run, and so does the hash that covers it:
+        // both are cut out here.
+        const text = line.split("Z ").last() ?? line
+        const shown = if text.starts_with("  prev: ") and text != chain_start { "  prev: …" } else { text }
+        print(shown)
     }
 }

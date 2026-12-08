@@ -1,0 +1,5 @@
+fn main() {
+    const double = (n: Int) => n * 2     // the type written in brackets
+    const join = (a: String, b: String) => `{a}-{b}`
+    print(double(4), join("tea", "jam"))
+}

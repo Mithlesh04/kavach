@@ -1,0 +1,1 @@
+error: the items of `orders` are frozen, so a function given to `map` takes one where a plain type is written only when it only reads that parameter, and `keep` gives `o` back: make the parameter a `Frozen<…>`, or call `map` on `orders.unfreeze()` (spec 2.20)

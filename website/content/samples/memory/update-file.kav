@@ -1,0 +1,13 @@
+use std.fs
+
+fn extra() -> Int {
+    const text = fs.read_text("bonus.txt") catch _ => "0"
+    Int(text) catch _ => 0
+}
+
+fn main() ! Error {
+    try fs.write_text("bonus.txt", "5")
+    const counter = Shared(10)
+    counter.update(c => c + extra())    // a file call: it runs at once
+    print(counter.get())
+}

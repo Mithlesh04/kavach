@@ -1,0 +1,8 @@
+fn main() {
+    const quote = '\''
+    const tab = '\t'
+    const e = '\u{e9}'
+    print([quote, tab, e])
+    print(Int(quote), Int(tab), Int(e))
+    print(`caf\u{e9}`)
+}

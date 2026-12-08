@@ -3,6 +3,7 @@ import { C } from "@/components/inline-code";
 import { SrcRef } from "@/components/src-ref";
 import type { LessonDoc } from "@/lib/chapter";
 import { Ex, Files, H2, P } from "./parts";
+import { Table } from "./spec-table";
 
 // ---------- Frozen Values ----------
 //
@@ -109,22 +110,66 @@ export const frozenDoc: LessonDoc = {
       </P>
       <Ex name="frozen/method-parts.fails" />
       <P>
-        For the methods built into the language, one rule covers it: what a method takes out of a frozen value stays
-        frozen, and <C>unfreeze()</C> gives a copy that can change. A result the call makes, rather than takes out,
-        is plain: the list <C>map</C> gives, a count, a <C>Bool</C>:
+        One rule covers it all: what a method takes out of a frozen value stays frozen, and <C>unfreeze()</C> gives
+        a copy that can change:
       </P>
       <Ex name="frozen/method-parts" />
       <P>
-        A function given to a method, as in <C>orders.map(o =&gt; o)</C>, still gets each item as a plain copy.
-        Whether its parameter should be frozen too is an open question in the spec.
+        A result the call <em>makes</em>, rather than takes out, is plain: a count, a <C>Bool</C>, and a new
+        collection, such as the dict <C>map_values</C> gives. But the items of the frozen value inside such a
+        collection stay frozen. <C>orders.group_by(f)</C> is a plain dict of plain lists, so you may add keys and
+        items, and each order in it is still a <C>Frozen&lt;Order&gt;</C>:
       </P>
+      <Ex name="frozen/made-results" />
+      <Ex name="frozen/made-results.fails" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} line={75} symbol="The same holds for what a method gives" label="spec 2.20 · what a method gives" />
-        <SrcRef file={SPEC} line={197} symbol="Items given to a function" label="spec 2.20 · open question" />
-        <SrcRef file="compiler/checker/src/frozen_parts.rs" line={40} symbol="fn method_part" label="which results stay frozen" />
+        <SrcRef file="compiler/checker/src/frozen_parts.rs" line={43} symbol="fn method_part" label="which results stay frozen" />
         <SrcRef file="compiler/checker/src/catalog.rs" line={54} symbol="fn gives_items" label="a method that gives items" />
         <SrcRef file={`${TESTS}/items-a-method-gives-stay-frozen.kav`} label="method items stay frozen, tested" />
-        <SrcRef file={`${TESTS}/items-a-method-gives-read-as-their-type.kav`} label="map is plain, tested" />
+        <SrcRef file={`${TESTS}/a-result-a-method-makes-is-plain.kav`} label="made results are plain, tested" />
+      </div>
+      <H2>Functions given to a method</H2>
+      <P>
+        A function given to a method of a frozen value gets each item frozen too. That holds for <C>map</C>,{" "}
+        <C>filter</C>, <C>sort_by</C> and every other method that hands the items to a function, including one you
+        add with <Link href="/docs/types/extend/">extend&lt;T&gt; [T]</Link>. In <C>orders.map(o =&gt; …)</C>, the
+        parameter <C>o</C> is a <C>Frozen&lt;Order&gt;</C>, so nothing taken out of it can change:
+      </P>
+      <Ex name="frozen/given.fails" />
+      <P>
+        The list <C>map</C> gives is made by the function, so its type is what the function gives back. A part that
+        can&apos;t change in place, such as an <C>Int</C>, is plain. <C>o</C> itself stays frozen, and{" "}
+        <C>o.unfreeze()</C> gives a copy that can change:
+      </P>
+      <Ex name="frozen/given" />
+      <Table
+        header={["Call", "Gives", "Can it change?"]}
+        rows={[
+          ["`orders.map(o => o.id)`", "`[Int]`", "Yes: `ids.push(9)` above"],
+          ["`orders.map(o => o)`", "`[Frozen<Order>]`", "The list can; each order can't"],
+          ["`orders.map(o => o.unfreeze())`", "`[Order]`", "Yes, all the way down"],
+        ]}
+      />
+      <P>
+        A function whose parameter is written as a plain type, a lambda <C>(o: Order) =&gt; …</C> or a named
+        function such as <C>total</C>, still takes the frozen items when it only reads that parameter, as any
+        function does (see <a href="#passing-a-frozen-value">Passing a frozen value</a>):
+      </P>
+      <Ex name="frozen/given-plain" />
+      <P>
+        One that keeps the item or gives it back is a compile error. Write <C>Frozen&lt;Order&gt;</C> for the
+        parameter, or call the method on <C>orders.unfreeze()</C>. A lambda written <C>(o: Order) =&gt; o</C> is
+        refused the same way:
+      </P>
+      <Ex name="frozen/given-plain.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={SPEC} line={87} symbol="A function given to such a method" label="spec 2.20 · functions given the items" />
+        <SrcRef file="compiler/checker/src/frozen_fn_args.rs" line={44} symbol="fn note_fns_given_items" label="the check" />
+        <SrcRef file={`${TESTS}/a-function-given-frozen-items-gets-them-frozen.kav`} label="items stay frozen, tested" />
+        <SrcRef file={`${TESTS}/items-given-to-a-function-read-as-their-type.kav`} label="what map gives, tested" />
+        <SrcRef file={`${TESTS}/a-plain-parameter-that-only-reads-takes-frozen-items.kav`} label="a plain parameter that reads, tested" />
+        <SrcRef file={`${TESTS}/a-plain-parameter-must-only-read-a-frozen-item.kav`} label="one that keeps it, tested" />
       </div>
       <H2>Passing a frozen value</H2>
       <P>
@@ -140,6 +185,12 @@ export const frozenDoc: LessonDoc = {
       </P>
       <Ex name="frozen/keep.fails" />
       <P>
+        A part of the parameter that could change in place counts as the parameter: a field such as{" "}
+        <C>o.lines</C>, an item, a slice, or what a method gives out of it. So giving back <C>o.lines</C> is not
+        only reading either, while a part that can&apos;t change in place, such as <C>o.id</C>, may go anywhere:
+      </P>
+      <Ex name="frozen/part-back.fails" />
+      <P>
         Where a type is worked out, as in <C>let copy = order</C> or a generic function given a frozen value, the
         type worked out is the frozen one, so nothing is lost:
       </P>
@@ -147,6 +198,7 @@ export const frozenDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`${TESTS}/a-frozen-value-goes-to-a-function-that-only-reads.kav`} label="only reads, tested" />
         <SrcRef file={`${TESTS}/a-function-that-keeps-a-parameter-refuses-a-frozen-value.kav`} label="keeps it, tested" />
+        <SrcRef file={`${TESTS}/a-function-that-gives-back-a-part-refuses-a-frozen-value.kav`} label="gives back a part, tested" />
         <SrcRef file={`${TESTS}/a-frozen-value-is-not-a-plain-value-elsewhere.kav`} label="elsewhere, tested" />
       </div>
       <P>

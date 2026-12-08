@@ -1,0 +1,8 @@
+use pg.{sql, text_of}
+
+fn main() {
+    const mine = sql"select id, item from orders"
+    const bad = sql"select colour from orders"
+    print(text_of(mine))
+    print(text_of(bad))
+}

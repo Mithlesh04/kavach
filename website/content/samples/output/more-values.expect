@@ -1,0 +1,7 @@
+1e16 1.5e-6
+1234567.0 0.00001
+inf -inf NaN
+k ['k', 'é']
+{:}
+Set.of(1, 2)
+<function> [<function>]

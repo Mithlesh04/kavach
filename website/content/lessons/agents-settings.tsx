@@ -33,11 +33,13 @@ const auditMeans: Record<string, React.ReactNode> = {
   file: <>Where the log is written.</>,
   format: <><C>JsonLines</C> writes one JSON object per entry, which log shippers read without a parser: <Link href="/docs/agents/monitoring-agents/">Monitoring Agents</Link>.</>,
   otlp: <>Sends each entry to the OpenTelemetry collector named in <C>kavach.toml</C>&apos;s <C>[log.otlp]</C> too.</>,
+  signing_key_env: <>Signs each record with the Ed25519 key this environment variable holds, so <C>kavach audit verify --key</C> can check who wrote it: <Link href="/docs/agents/audit-log/#signed-records">Signed records</Link>.</>,
 };
 const auditRange: Record<string, React.ReactNode> = {
   file: <>A file&apos;s path</>,
   format: <>{typeChoices("AuditFormat").map((c, i) => <span key={c}>{i > 0 && ", "}<C>AuditFormat.{c}</C></span>)}</>,
   otlp: <><C>true</C> or <C>false</C></>,
+  signing_key_env: <>A variable&apos;s name, such as <C>&quot;AUDIT_KEY&quot;</C></>,
 };
 
 // ---------- Agents: settings ----------

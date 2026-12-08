@@ -58,6 +58,11 @@ export const guideAgentDoc: LessonDoc = {
         <li>The refund of 40 went through at once: it is under the limit, and under 100.</li>
         <li>The refund of 900 was refused, and the bank never saw it.</li>
         <li>The refund of 300 waited, then went through once <C>asha</C> approved it for finance.</li>
+        <li>
+          Each record ends with <C>prev:</C>, the hash of the record before it, so a record changed later can be found
+          with <C>kavach audit verify agents/Refunder/audit.log</C>. The program prints <C>…</C> for the hashes that
+          change with the time.
+        </li>
         <li>The last line, which says how to answer the request, went to standard error, so the recorded session shows it last. In a terminal it comes when the request starts to wait.</li>
       </ul>
       <P>

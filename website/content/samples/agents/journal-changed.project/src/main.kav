@@ -1,0 +1,52 @@
+use std.cli
+
+type SendError = Failed | Denied(reason: String)
+
+capability Payments {
+    fn refund(order: Int) ! SendError
+}
+
+capability Email {
+    fn send(order: Int) ! SendError
+}
+
+type Bank: Payments {
+    fn refund(self, order: Int) ! SendError {
+        print(`refunded order {order}`)
+    }
+}
+
+type Mail: Email {
+    crash: Bool
+
+    fn send(self, order: Int) ! SendError uses Console, Env {
+        if self.crash {
+            cli.exit(3)    // the program stops here, in the middle of the event
+        }
+        print(`emailed order {order}`)
+    }
+}
+
+agent Desk {
+    can Payments.refund, Email.send, Env
+
+    on refund(order: Int) ! Error {
+        // The second run stands for a changed program: the email goes first.
+        if cli.args().contains("changed") {
+            try Email.send(order)
+            try Payments.refund(order)
+        } else {
+            try Payments.refund(order)
+            try Email.send(order)
+        }
+    }
+}
+
+fn main() ! Error {
+    const changed = cli.args().contains("changed")
+    const desk = Desk.start(Payments: Bank(), Email: Mail(crash: not changed))
+    if not changed {
+        try desk.refund(3)
+    }
+    print("started")
+}

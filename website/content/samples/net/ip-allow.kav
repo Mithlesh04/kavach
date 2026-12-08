@@ -1,0 +1,10 @@
+use std.net
+
+fn main() ! Error {
+    const allowed = [try net.parse_cidr("10.0.0.0/8"), try net.parse_cidr("2001:db8::/32")]
+    const client = try net.parse_ip("10.1.2.3")
+    print(allowed.any(n => n.contains(client)))
+    const stranger = try net.parse_ip("192.0.2.7")
+    print(allowed.any(n => n.contains(stranger)))
+    print(try net.parse_ip("2001:0DB8:0000::0001"))    // written back short
+}

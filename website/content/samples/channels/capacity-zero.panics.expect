@@ -1,0 +1,2 @@
+a channel with room for 1
+panic: a channel's capacity must be at least 1, not 0

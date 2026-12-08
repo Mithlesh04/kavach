@@ -1,3 +1,4 @@
 ["beach.txt", "hills.txt"]
 true
 ["hills.txt"]
+["Failed: photos/2026/june/hills.txt is a file"]

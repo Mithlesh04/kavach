@@ -1,0 +1,13 @@
+type User {
+    id: Int
+    name: String
+    password: String
+}
+
+fn public(u: Omit<User, "password">) -> Int {
+    u.id
+}
+
+fn main() {
+    print("never")
+}

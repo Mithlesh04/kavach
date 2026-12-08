@@ -1,0 +1,7 @@
+use std.time
+
+fn main() {
+    const day = time.Date(year: 2026, month: 3, day: 1)
+    print((day + time.Period(days: 1)).iso())
+    print((day + time.Period(days: 1, duration: 3.hours)).iso())   // a Date has no hours
+}

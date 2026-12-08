@@ -1,0 +1,6 @@
+$ kavach run
+error: sql: no column `colour` in db/schema.sql
+ --> src/main.kav:5:28
+  |
+5 |     const bad = sql"select colour from orders"
+  |                            ^^^^^^

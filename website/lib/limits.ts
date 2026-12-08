@@ -49,6 +49,18 @@ export const limitAreas: LimitArea[] = [
     ],
   },
   {
+    id: "values",
+    title: "Types and values",
+    page: "errors/running-out-of-memory",
+    rows: [
+      { what: "How deep types nest", value: "no limit: [[[Int]]], a dict of lists of dicts", source: spec("02-types/25-limits.md") },
+      { what: "Tuple items, record fields, union variants", value: "no limit", source: spec("02-types/25-limits.md") },
+      { what: "A String or a Bytes", value: "as long as memory allows, with at most 1 GB made in one go", source: spec("02-types/25-limits.md") },
+      { what: "Items of a collection with no max or len", value: "as many as memory allows", source: spec("02-types/25-limits.md") },
+      { what: "Running out of memory", value: "never a crash: a MemoryError where a call can fail with one, a panic with a clear message anywhere else", source: spec("02-types/25-limits.md") },
+    ],
+  },
+  {
     id: "tasks",
     title: "Tasks and channels",
     page: "concurrency/channels",

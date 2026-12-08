@@ -1,0 +1,4 @@
+7
+{"id":"0190163d-8694-739b-aea5-966c26f8ad91","total":250}
+[id] a UUID such as `0190163d-8694-739b-aea5-966c26f8ad91`
+{"type":"string","format":"uuid","description":"A UUID (RFC 9562): 128 bits, written `0190163d-8694-739b-aea5-966c26f8ad91`. They sort by their bits, as unsigned numbers, which is the order of their text (spec 14.36)."}

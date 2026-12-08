@@ -189,7 +189,7 @@ export const costsDoc: LessonDoc = {
         <SrcRef file="stdlib/ai/ai.kav" line={225} symbol="pub type Asked<T>" label="std.ai: Asked" />
         <SrcRef file="stdlib/ai/ai.kav" line={209} symbol="pub type Cost: Display" label="std.ai: Cost" />
         <SrcRef file="stdlib/ai/ai.kav" line={188} symbol="pub type Price" label="std.ai: Price" />
-        <SrcRef file="stdlib/ai/ai.kav" line={249} symbol="pub fn spent" label="std.ai: spent" />
+        <SrcRef file="stdlib/ai/ai.kav" line={291} symbol="pub fn spent" label="std.ai: spent" />
         <SrcRef file={ANTHROPIC} line={prices.line} symbol="fn anthropic_prices" label="std.ai: Anthropic's prices" />
         <SrcRef file="runtime/core/src/agents/costs.rs" line={136} symbol="pub fn cost" label="a cost from a price, in the runtime" />
         <SrcRef file="runtime/core/src/agents/costs.rs" line={203} symbol="pub fn note" label="the note, in the runtime" />

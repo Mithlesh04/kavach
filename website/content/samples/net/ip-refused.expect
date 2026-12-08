@@ -1,0 +1,5 @@
+10.0.0.0/8
+refused: Failed(address: "10.0.0.0/33", reason: "not a network such as `10.0.0.0/8`")
+refused: Failed(address: "010.0.0.1", reason: "not a network such as `10.0.0.0/8`")
+refused: Failed(address: "fe80::1%eth0", reason: "not a network such as `10.0.0.0/8`")
+192.0.2.7/24

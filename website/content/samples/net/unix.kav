@@ -1,0 +1,25 @@
+use std.fs
+use std.net
+
+fn greet(listener: Listener) -> Bool ! NetError uses Net {
+    const conn = try listener.accept()
+    try conn.write("hello over a Unix socket".bytes())
+    conn.close()
+    true
+}
+
+fn main() ! Error {
+    const path = "shop.sock"
+    if fs.exists(path) {
+        try fs.remove(path)            // a socket file left behind by a stopped program
+    }
+    const listener = try net.listen_unix(path)
+    const server = spawn greet(listener)
+    const conn = try net.connect_unix(path)
+    print(((try conn.read()) ?? Bytes([])).text() ?? "?")
+    print(conn.peer())                 // the path, on both sides
+    conn.close()
+    print(try server.wait())
+    listener.close()
+    print(fs.exists(path))             // closing the listener removed the file
+}

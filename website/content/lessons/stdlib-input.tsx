@@ -42,6 +42,7 @@ export const gamepadDoc: LessonDoc = {
         <li><C>LeftStick</C> and <C>RightStick</C> are the sticks pressed in.</li>
         <li>A trigger is a button and an axis: <C>LeftTrigger</C> is held once it is pressed far enough, and <C>left_trigger</C> says how far.</li>
         <li>A small movement around a stick&apos;s middle counts as none, so a pad left alone reads 0.</li>
+        <li>The names always come in this order, so a program can number them by their place in the list.</li>
       </ul>
       <H2>A pad is a record</H2>
       <P>
@@ -50,6 +51,16 @@ export const gamepadDoc: LessonDoc = {
       </P>
       <Ex name="gamepads/made-up-pad" />
       <ModuleTable file="26-input.md" number="14.26" first="Field" />
+      <P>A name that is no button is not an error: <C>is_down</C> gives <C>false</C>, as for a button not held:</P>
+      <Ex name="gamepads/no-such-button" />
+      <H2>Numbers out of range</H2>
+      <P>
+        <C>rumble</C>&apos;s numbers have ranges: <C>strong</C> and <C>weak</C> from 0 to 1, <C>millis</C> from 0 to
+        60,000. A number outside breaks its <Link href="/docs/errors/contracts/require/">require</Link>, so it panics
+        before any pad is asked to shake. This pad is made by hand, so nothing shakes either way:
+      </P>
+      <Ex name="gamepads/rumble-range.panics" />
+      <SrcRef file="stdlib/input/input.kav" line={35} symbol="pub fn rumble" />
       <H2>The gyroscope</H2>
       <P>
         Many pads know how fast they turn. <C>pad.gyro</C> gives it in radians a second, or <C>none</C> for a pad with

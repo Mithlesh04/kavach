@@ -1,0 +1,15 @@
+use std.tensor
+
+fn main() {
+    const w = tensor.of((0..64).map(i => Float32(i) / 8.0)).reshape([2, 32])
+    const q = w.quantize(Quant.Q4)
+    const x = tensor.full([32], Float32(1.0))
+    print(w.quantize(Quant.Q8).blocks.len())
+    print(w.quantize(Quant.Q4).blocks.len())
+    print(Quantized(format: Quant.Q4, shape: [2, 32], blocks: q.blocks).shape)
+    print(q.format)
+    print(q.shape)
+    print(q.blocks.len())
+    print(q.dequantize()[1, 0])
+    print((q @ x).items)
+}

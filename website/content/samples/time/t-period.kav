@@ -1,0 +1,19 @@
+use std.time
+
+fn main() ! Error {
+    const due = time.Date(year: 2024, month: 1, day: 31)
+    const start = try time.parse_datetime("2026-01-31T22:00")
+    const berlin = try time.zone("Europe/Berlin")
+    const noon = berlin.moment(try time.parse_datetime("2026-03-28T12:00"))
+    print(time.Period(months: 1, days: 2).iso())
+    print((try time.parse_period("P2W1D")).days)
+    print(time.Period(months: 14, days: 3, duration: 90.seconds).iso())
+    print(time.Period(months: 14).months)
+    print(time.Period(days: 3).days)
+    print(time.Period(duration: 3.hours).duration.ms)
+    print((due + time.Period(months: 1, days: 1)).iso())
+    print((start + time.Period(months: 1, duration: 3.hours)).iso())
+    print(berlin.iso(berlin.add(noon, time.Period(days: 1))))
+    print(time.Period(months: 12) == try time.parse_period("P1Y"))
+    print(time.Period(days: 1) == time.Period(duration: 24.hours))
+}

@@ -1,0 +1,6 @@
+fn main() {
+    const found: Int? = [3, 5].find(n => n > 4)
+    const missing: Int? = none
+    print(found == 5, found == 3)      // true only when it holds that value
+    print(missing == 5, missing == none)
+}

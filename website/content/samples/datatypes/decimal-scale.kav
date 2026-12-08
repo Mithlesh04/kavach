@@ -1,0 +1,7 @@
+fn main() {
+    const a: Decimal = 1.50
+    const b: Decimal = 2.1
+    print(a + b, a - b)            // the larger scale of the two: 2 places
+    print(a == 1.5)                // == compares values, not places
+    print(Decimal(0.1))            // a Float becomes a Decimal through its shortest text
+}

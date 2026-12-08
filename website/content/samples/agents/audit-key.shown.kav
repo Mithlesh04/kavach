@@ -1,0 +1,13 @@
+use std.base64
+use std.crypto
+use std.fs
+
+// Makes a signing key for an agent's audit log, once.
+fn main() ! Error {
+    const key = crypto.ed25519_secret()
+    // The secret key: keep it where your secrets are kept, and put it
+    // in the variable that `signing_key_env` names.
+    try fs.write_text("audit-key.txt", base64.encode(key))
+    // The public key: give it to whoever checks the log.
+    print(base64.encode(try crypto.ed25519_public(key)))
+}

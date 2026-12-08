@@ -1,0 +1,8 @@
+fn label(prefix: String = "#", n: Int) -> String {
+    `{prefix}{n}`
+}
+
+fn main() {
+    print(label(n: 3))                   // n by name: prefix takes its default
+    print(label("No. ", 3))              // or every parameter, in order
+}

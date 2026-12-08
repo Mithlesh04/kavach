@@ -1,0 +1,4 @@
+fn main() {
+    const rate: Decimal = 1.05
+    print(rate ** 2)
+}

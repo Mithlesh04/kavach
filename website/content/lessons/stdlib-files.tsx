@@ -231,10 +231,12 @@ export const foldersDoc: LessonDoc = {
   body: (
     <>
       <Ex name="files/folders" />
-      <P>
-        <C>fs.remove</C> deletes a file or an empty folder, and <C>fs.exists</C> says whether something is there.
-        Paths are relative to the folder the program runs in.
-      </P>
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>fs.create_dir</C> makes the missing parents too. A folder already there is no error, so it can run at every start.</li>
+        <li><C>fs.list</C> of a file, not a folder, fails with <C>Failed</C>, its reason the system&apos;s.</li>
+        <li><C>fs.remove</C> deletes a file or an empty folder, and <C>fs.exists</C> says whether something is there.</li>
+        <li>Paths are relative to the folder the program runs in.</li>
+      </ul>
       <H2>Copy, rename and remove a whole folder</H2>
       <Ex name="files/move" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
@@ -266,7 +268,7 @@ export const foldersDoc: LessonDoc = {
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/14-standard-library/03-fs.md" line={239} label="spec 14.3 · copying a folder" />
-        <SrcRef file="compiler/kir/src/rt_op/ops/system.ops" line={456} symbol="fs.copy_all" />
+        <SrcRef file="compiler/kir/src/rt_op/ops/system.ops" line={312} symbol="fs.copy_all" />
         <SrcRef file="runtime/core/src/copy_all.rs" line={18} symbol="pub fn copy_all" />
         <SrcRef file="tests/conformance/14-standard-library/fs-copy-all-merges-a-folder-into-its-target.kav" label="merged, tested" />
         <SrcRef file="tests/conformance/14-standard-library/fs-copy-all-copies-links-as-links.kav" label="links, tested" />
@@ -325,6 +327,7 @@ export const fileInfoDoc: LessonDoc = {
 const args = loadProject("cli/args", ["src/main.kav"]);
 const parsed = loadProject("cli/parse", ["src/main.kav"]);
 const commands = loadProject("cli/commands", ["src/main.kav"]);
+const parseForms = loadProject("cli/parse-forms", []);
 
 export const watchDoc: LessonDoc = {
   lead: "fs.watch hears when files change: a game reloads its shaders, a tool rebuilds on save. poll() gives the changes without waiting; next() waits for one.",
@@ -344,8 +347,9 @@ export const watchDoc: LessonDoc = {
       <P>Watching reads the file system, so it needs <C>Fs.read</C>, and a <C>pub</C> function says so:</P>
       <Ex name="files/watch-needs-read.fails" />
       <P>
-        Under <C>kavach test</C> files are fake, and a watcher of them sees no changes: <C>poll()</C> is empty and{" "}
-        <C>next()</C> gives <C>none</C> at once, so a test never waits.
+        On the fake file system, which generated tests use and a <C>test</C> block gets with{" "}
+        <C>with Fs = fake</C>, a watcher sees no changes: <C>poll()</C> is empty and <C>next()</C> gives{" "}
+        <C>none</C> at once, so a test never waits.
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/14-standard-library/03-fs.md" label="spec 14.3 · watching" />
@@ -393,8 +397,16 @@ export const argumentsDoc: LessonDoc = {
         <li>A field <C>limit</C> is the option <C>--limit</C>; an <C>_</C> in a name is written <C>-</C>.</li>
         <li>A field with a default may be left out. One without a default, like <C>input</C>, is required.</li>
         <li>A <C>Bool</C> is a flag with no value: <C>--verbose</C>. The usage shows only its default, <C>(default false)</C>, as it takes no value to give a type for.</li>
-        <li><C>--help</C>, or a mistake, gives an error whose text is the usage.</li>
+        <li><C>--help</C> or <C>-h</C>, or a mistake, gives an error whose text is the usage.</li>
       </ul>
+      <P>The same program, given its options in other ways:</P>
+      <Terminal session={parseForms.output ?? ""} />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A value may follow its option or be joined to it with <C>=</C>: <C>--limit 5</C> and <C>--limit=5</C> are the same.</li>
+        <li>An option given twice keeps the last value.</li>
+        <li>Every argument is an option. One that doesn&apos;t start with <C>--</C> is an error: there are no positional arguments.</li>
+      </ul>
+      <SrcRef file="docs/spec/14-standard-library/06-io-and-cli.md" label="spec 14.6 · parsing arguments" />
     </>
   ),
 };

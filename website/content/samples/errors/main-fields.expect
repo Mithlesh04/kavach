@@ -1,0 +1,2 @@
+$ kavach run src/main.kav
+error: NotFound(path: "app.toml")

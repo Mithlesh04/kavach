@@ -1,0 +1,4 @@
+run src/main.kav --input sales.csv --limit=5
+run src/main.kav --input sales.csv --limit 5 --limit 7
+run src/main.kav data.csv
+run src/main.kav -h

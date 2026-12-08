@@ -1,0 +1,1 @@
+error: expected `User without password`, that is `(id: Int, name: String)`, found `User`: a whole `User` doesn't fit, so the fields left out are always named in the code (spec 2.24)

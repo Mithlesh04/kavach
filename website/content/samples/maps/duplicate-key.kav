@@ -1,0 +1,7 @@
+fn main() {
+    const prices = {"tea": 10, "jam": 25, "tea": 12}
+    print(prices)                        // the last value, in the first place
+    const names: [String] = prices.keys()
+    const amounts: [Int] = prices.values()
+    print(names, amounts)                // lists, in insertion order
+}

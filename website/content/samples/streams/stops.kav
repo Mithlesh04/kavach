@@ -1,0 +1,11 @@
+fn seen(x: Int) -> Int {
+    print(`read {x}`)
+    x
+}
+
+fn main() {
+    const s: Stream<Int> = [1, 2, 3, 4]
+    print(s.map(seen).any(x => x == 2))          // stops at 2: 3 and 4 are never read
+    const big: Stream<Int> = 1..1_000_000
+    print(big.map(seen).find(x => x > 0) ?? 0)   // reads one number of a million
+}

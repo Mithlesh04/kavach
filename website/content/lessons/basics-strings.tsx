@@ -61,8 +61,11 @@ export const makeStringsDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>&quot;…&quot;</C> stays on one line, has no escapes and fills nothing in: a backslash and a brace are characters like any other.</li>
         <li>Text over several lines, or with a <C>&quot;</C> in it, goes in backticks.</li>
-        <li>In a template, in backticks, <C>\t</C> is a tab, <C>\n</C> a new line, <C>\r</C> a carriage return (as protocols that end lines with <C>\r\n</C> need), <C>{"\\`"}</C> a backtick, <C>{"\\{"}</C> a brace and <C>{"\\\\"}</C> a backslash.</li>
+        <li>In a template, in backticks, <C>\t</C> is a tab, <C>\n</C> a new line, <C>\r</C> a carriage return (as protocols that end lines with <C>\r\n</C> need), <C>{"\\`"}</C> a backtick, <C>{"\\{"}</C> a brace, <C>{"\\\\"}</C> a backslash and <C>{"\\u{1F600}"}</C> any character by its code.</li>
+        <li>A <C>Char</C> reads the same escapes, and <C>{"\\'"}</C> for its own quote: <C>{"'\\''"}</C>. See <Link href="/docs/basics/data-types/char/">Char</Link>.</li>
       </ul>
+      <P>A backslash before any other letter is a compile error, so a typo never slips into your text:</P>
+      <Ex name="strings/unknown-escape.fails" />
       <P>
         So a path or a regular expression goes in quotes as it is, with nothing to escape. JSON has quote marks in
         it, so it goes in a template: write <C>{"\\{"}</C> for each opening brace and <C>{"\\\\"}</C> for each
@@ -245,6 +248,7 @@ export const splitDoc: LessonDoc = {
     <>
       <Ex name="text/sub-split" />
       <Ex name="strings/lines" />
+      <P>A line break at the end adds no empty line: the text above ends with one, and has 2 lines.</P>
       <H2>Words</H2>
       <P>
         <C>words()</C> cuts at every run of spaces, tabs and line breaks, so text typed with extra spaces gives no
@@ -253,8 +257,10 @@ export const splitDoc: LessonDoc = {
       <Ex name="strings/words" />
       <H2>Empty text</H2>
       <P>
-        Empty text has no lines, and an empty part is found everywhere, at once: <C>contains(&quot;&quot;)</C> is{" "}
-        <C>true</C> and <C>index_of(&quot;&quot;)</C> is <C>0</C>, as in Python and JavaScript:
+        Empty text has no lines, but <C>split</C> gives it one empty part. An empty part is found everywhere:{" "}
+        <C>contains(&quot;&quot;)</C> and <C>starts_with(&quot;&quot;)</C> are <C>true</C>,{" "}
+        <C>index_of(&quot;&quot;)</C> is <C>0</C>, and <C>last_index_of(&quot;&quot;)</C> is the length, as in Python
+        and JavaScript:
       </P>
       <Ex name="strings/empty" />
       <P>
@@ -311,6 +317,7 @@ export const toNumbersDoc: LessonDoc = {
       <Ex name="types/sub-convert" />
       <P>To find numbers in the middle of text, such as an order number in a message, use <C>std.text</C>:</P>
       <Ex name="text/sub-find" />
+      <P><C>find_float</C> takes a whole number too, as a float: <C>&quot;3 kg of rice&quot;</C> gives <C>3.0</C>.</P>
     </>
   ),
 };

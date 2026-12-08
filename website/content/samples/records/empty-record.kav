@@ -1,0 +1,6 @@
+type Ready {}                            // no fields: a marker
+
+fn main() {
+    const r = Ready()
+    print(r == Ready())
+}

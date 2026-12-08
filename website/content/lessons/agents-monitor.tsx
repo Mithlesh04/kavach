@@ -69,9 +69,19 @@ export const monitorDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>Every entry has <C>time</C> (UTC), <C>agent</C>, <C>request</C>, <C>call</C>, <C>shown</C>, <C>verdict</C> and <C>result</C>. A refused call is there too, with the rule it broke.</li>
         <li>An <C>ask</C> adds <C>model</C>, and in a real run <C>input_tokens</C> and <C>output_tokens</C>. A dry run, as here, has no token fields, and its verdict is <C>dry run</C>.</li>
+        <li>
+          The last field is <C>prev</C>, the hash of the line before, so a changed line can be found. The program
+          prints <C>…</C> for a hash that changes with the time.
+        </li>
         <li>The setting is per agent: an agent without it keeps the text format, in the same run.</li>
         <li><C>Text</C> is the default format.</li>
       </ul>
+      <P>
+        Before you trust a log, in either format, check it: <C>kavach audit verify agents/Support/audit.log</C> prints{" "}
+        <C>ok: 4 records, each following the one before</C> for this one. A line changed after it was written makes it
+        name the first record that breaks, and exit with code 1. See{" "}
+        <Link href="/docs/agents/audit-log/">Audit Log</Link>, which also shows how to sign each record.
+      </P>
       <P>A log shipper (Vector, Fluent Bit, the OpenTelemetry Collector&apos;s file receiver) can carry the file on from there.</P>
       <H2>The audit log to a collector</H2>
       <P>
@@ -109,6 +119,7 @@ export const monitorDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>Records go in batches, on the thread that sends the log events, so a slow collector never holds up an agent.</li>
         <li><strong className="text-ink">The file stays the record that counts.</strong> It is still written, and a collector that is down loses nothing from it.</li>
+        <li>The collector&apos;s copy also shows records cut from the end of the file, which <C>kavach audit verify</C> can&apos;t see.</li>
         <li>The setting is per agent, and <C>false</C> by default.</li>
         <li>Without a collector to send to, the program is refused before it runs:</li>
       </ul>
@@ -127,6 +138,7 @@ export const monitorDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/08-capabilities-and-agents/06-audit-log.md" label="spec 8.6 · audit log" />
         <SrcRef file="docs/spec/14-standard-library/12-log.md" label="spec 14.12 · std.log" />
+        <SrcRef file="docs/decisions/0186-audit-records-in-a-hash-chain.md" label="decision 0186 · the hash chain" />
         <SrcRef file="tools/cli/tests/log.rs" line={234} symbol="audit_entries_go_to_the_collector_too" label="the collector's test" />
       </div>
     </>

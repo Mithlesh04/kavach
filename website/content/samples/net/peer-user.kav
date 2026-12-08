@@ -1,0 +1,25 @@
+use std.fs
+use std.net
+use std.system
+
+fn found_user(listener: Listener) -> Bool ! NetError uses Net {
+    const conn = try listener.accept()
+    const user = conn.peer_user()       // Int?: the other side's user id
+    conn.close()
+    user != none
+}
+
+fn main() ! Error {
+    const path = "who.sock"
+    if fs.exists(path) {
+        try fs.remove(path)
+    }
+    const listener = try net.listen_unix(path)
+    const server = spawn found_user(listener)
+    const conn = try net.connect_unix(path)
+    const found = try server.wait()
+    conn.close()
+    listener.close()
+    // Linux says who connected; macOS and Windows give none for now.
+    print(found == (system.os().name == "linux"))
+}

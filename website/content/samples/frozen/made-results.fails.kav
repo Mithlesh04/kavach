@@ -1,0 +1,12 @@
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn main() {
+    const orders = [Order(id: 7, lines: ["tea"]), Order(id: 8, lines: ["jam"])].freeze()
+    let groups = orders.group_by(o => o.id % 2)
+    let odd = groups[1] ?? []
+    let first = odd[0]                            // a Frozen<Order>
+    first.lines.push("cake")
+}

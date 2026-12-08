@@ -1,0 +1,17 @@
+use std.gpu
+
+fn main() uses Window, Console {
+    // One grey pixel, 128 of 255 in sRGB, and a one-channel texture
+    const grey = gpu.texture(1, 1, [128, 128, 128, 255]) catch e => {
+        print(`no GPU here: {e}`)
+        return
+    }
+    const mask = gpu.texture(1, 1, [128], channels: 1, nearest: true) catch e => {
+        print(`no GPU here: {e}`)
+        return
+    }
+    print(`{grey.channels} {grey.nearest}`)
+    print(`{mask.channels} {mask.nearest}`)
+    print(grey.sample(0.5, 0.5))     // sRGB 128 is about 0.216 linear
+    print(mask.sample(0.5, 0.5))     // a value, not a colour: not changed
+}

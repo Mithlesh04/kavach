@@ -107,6 +107,13 @@ export const httpCallDoc: LessonDoc = {
         Every network wait has a time limit, so a server that stops answering can&apos;t hang your program: see{" "}
         <Link href="/docs/networks/sockets/timeouts/">Timeouts</Link>.
       </Note>
+      <H2>Every status is an answer</H2>
+      <P>
+        <C>http.get</C>, <C>http.post</C> and <C>http.request</C> give the server&apos;s response whatever its status:
+        a 404 or a 500 is a <C>Response</C>, so check <C>status</C>. They don&apos;t follow redirects: a 302 comes back
+        as it is, with its <C>location</C> header. Only <C>get_json</C> and <C>post_json</C> fail on a status:
+      </P>
+      <Ex name="http/status" />
       <H2>Any method, any headers</H2>
       <P>
         <C>http.request(method, url, headers:, body:)</C> sends any method with the headers you give: a{" "}

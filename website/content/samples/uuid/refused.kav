@@ -1,0 +1,17 @@
+use std.uuid
+
+fn show(text: String) {
+    const id = uuid.parse(text) catch e => {
+        print(`refused: {e}`)
+        return
+    }
+    print(id)
+}
+
+fn main() {
+    show("0190163d-8694-739b-aea5-966c26f8ad91")
+    show("0190163d8694739baea5966c26f8ad91")        // no dashes
+    show("{0190163d-8694-739b-aea5-966c26f8ad91}")  // braces
+    show(" 0190163d-8694-739b-aea5-966c26f8ad91")   // a space
+    show("00000000-0000-0000-0000-000000000000")    // the nil UUID is read
+}

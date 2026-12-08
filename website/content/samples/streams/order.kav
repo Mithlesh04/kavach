@@ -1,0 +1,14 @@
+fn seen(x: Int) -> Int {
+    print(`read {x}`)
+    x
+}
+
+fn main() {
+    const s: Stream<Int> = [1, 2]
+    for x in s.map(seen) {
+        print(`got {x}`)                         // a stream: one item at a time
+    }
+    for x in [1, 2].map(seen) {
+        print(`got {x}`)                         // a list: each step over the whole list
+    }
+}

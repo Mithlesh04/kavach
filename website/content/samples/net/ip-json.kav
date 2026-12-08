@@ -1,0 +1,13 @@
+use std.json
+use std.net.{Cidr, IpAddress}
+
+type Rule {
+    network: Cidr
+    gateway: IpAddress
+}
+
+fn main() ! Error {
+    const r = try json.decode<Rule>(`\{"network": "10.0.0.0/8", "gateway": "10.0.0.1"}`)
+    print(r.network.contains(r.gateway))
+    print(json.stringify(r))
+}

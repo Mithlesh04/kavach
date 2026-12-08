@@ -1,0 +1,14 @@
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn main() {
+    const orders = [Order(id: 7, lines: ["tea"])].freeze()
+    let open = orders.map(o => {
+        let copy = o                              // a Frozen<Order>, as `o` is
+        copy.lines.push("cake")
+        copy
+    })
+    print(open)
+}

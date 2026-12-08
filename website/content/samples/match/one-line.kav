@@ -1,0 +1,7 @@
+fn word(n: Int) -> String {
+    match n { 0 => "none", 1 => "one", _ => "many" }
+}
+
+fn main() {
+    print(word(0), word(1), word(5))
+}

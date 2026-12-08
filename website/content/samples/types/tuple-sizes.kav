@@ -1,0 +1,6 @@
+fn main() {
+    const one = (5)                      // an Int in brackets, not a tuple
+    print(one + 1)
+    const four = (1, "a", true, 2.5)     // as many items as you like
+    print(four, four.3)
+}

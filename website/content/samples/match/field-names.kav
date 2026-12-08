@@ -1,0 +1,21 @@
+type Shape = Circle(radius: Float) | Rect(width: Float, height: Float)
+
+fn describe(s: Shape) -> String {
+    match s {
+        Shape.Rect(height) => `{height} high`,      // a field's own name takes that field
+        Shape.Circle(radius: r) => `radius {r}`,    // field: name gives it another name
+    }
+}
+
+fn area(s: Shape) -> Float {
+    match s {
+        Shape.Rect(w, h) => w * h,                  // other names go by position
+        Shape.Circle(radius) => 3.0 * radius * radius,
+    }
+}
+
+fn main() {
+    print(describe(Shape.Rect(width: 2.0, height: 5.0)))
+    print(describe(Shape.Circle(radius: 1.5)))
+    print(area(Shape.Rect(width: 2.0, height: 5.0)))
+}

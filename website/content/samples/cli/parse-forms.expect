@@ -1,0 +1,15 @@
+$ kavach run src/main.kav --input sales.csv --limit=5
+reading sales.csv, at most 5 rows, verbose: false
+$ kavach run src/main.kav --input sales.csv --limit 5 --limit 7
+reading sales.csv, at most 7 rows, verbose: false
+$ kavach run src/main.kav data.csv
+unexpected argument `data.csv`: options start with `--`
+usage: main [options]
+  --input <String>         (required)
+  --limit <Int>            (default 10)
+  --verbose                (default false)
+$ kavach run src/main.kav -h
+usage: main [options]
+  --input <String>         (required)
+  --limit <Int>            (default 10)
+  --verbose                (default false)

@@ -1,0 +1,8 @@
+use std.net
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const conn = try net.connect(listener.address())
+    print(conn.peer_user())        // TCP carries no user: none
+    conn.close()
+}

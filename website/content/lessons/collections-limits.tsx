@@ -60,6 +60,8 @@ export const capacityDoc: LessonDoc = {
       <Ex name="limits/full.panics" />
       <P>When being full is normal, check with <C>is_full()</C> first:</P>
       <Ex name="limits/check-first" />
+      <P><C>is_full()</C> works on every list, dict and set. One with no limit is never full:</P>
+      <Ex name="limits/no-limit" />
       <P>
         To keep the newest items and drop the oldest instead, use a{" "}
         <Link href="/docs/collections/rings/">ring</Link>.

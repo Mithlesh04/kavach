@@ -1,0 +1,12 @@
+fn count(text: String) -> Int ! ParseError {
+    try Int(text)
+}
+
+fn next(text: String) -> Int ! ParseError {
+    try count(text) + 1                // (try count(text)) + 1
+}
+
+fn main() {
+    print(next("9") catch -1)          // next("9") catch -1
+    print((count("x") catch 0) + 1)    // brackets: the catch takes only the call
+}

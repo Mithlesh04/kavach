@@ -181,6 +181,15 @@ export const defaultsDoc: LessonDoc = {
       <P>A default may read the parameters before it. Here a missing height makes a square:</P>
       <Ex name="functions/default-earlier" />
       <SrcRef file="tests/conformance/03-functions/a-default-may-read-earlier-parameters.kav" label="tested" />
+      <H2>A default before a parameter without one</H2>
+      <P>
+        A parameter without a default may come after one with a default. A call then names it, or passes every
+        parameter before it:
+      </P>
+      <Ex name="functions/default-first" />
+      <P>Given by position alone, the first value goes to the first parameter, so <C>n</C> is missing:</P>
+      <Ex name="functions/default-first.fails" />
+      <SrcRef file="docs/spec/03-functions.md" label="spec 3.2 · default values" />
     </>
   ),
 };
@@ -226,6 +235,11 @@ export const fnValuesDoc: LessonDoc = {
         name, as the constant <C>total</C> hides the function here:
       </P>
       <Ex name="functions/call-not-function.fails" />
+      <P>
+        A function value takes its arguments by position only. Its type, <C>fn(Int, Int) -&gt; Int</C>, has no
+        parameter names, so names in the call are refused, even when the function it holds has them:
+      </P>
+      <Ex name="functions/value-by-position.fails" />
       <H2>Functions in a collection</H2>
       <P>
         A function goes in a list or a dict like any value. A dict from names to functions picks what to do by a name,

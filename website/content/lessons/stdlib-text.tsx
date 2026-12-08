@@ -48,6 +48,12 @@ export const textCollectionsDoc: LessonDoc = {
           <Link href="/docs/collections/grouping-and-statistics/">Grouping and Statistics</Link>.
         </li>
       </ul>
+      <P>
+        A <C>size</C> of 0 or less breaks <C>chunks</C>&apos;s <C>require size &gt; 0</C>. Written as a number in the
+        call, it is a compile error; known only when the program runs, it stops the program:
+      </P>
+      <Ex name="text/chunks-zero.panics" />
+      <SrcRef file="stdlib/collections/collections.kav" line={8} symbol="pub fn chunks" />
       <P><C>collections.unique</C> and <C>collections.counts</C> are gone; each is a compile error that names the method:</P>
       <Ex name="collections/counts.fails" />
       <H2>Every function</H2>

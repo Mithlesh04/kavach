@@ -26,6 +26,7 @@ export const windowDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>window.open</C> shows a window of 1280 × 720 pixels at once.</li>
         <li><C>events()</C> waits for at least one event, then gives every event that came.</li>
+        <li>On a closed window, <C>events()</C> gives <C>[]</C> at once, so the loop ends when the list is empty: it never waits on a window that is gone.</li>
         <li><C>Closed</C> means the person asked to close it. The window stays open until the program closes it or lets go of it, so it can ask &quot;save first?&quot;.</li>
         <li>On a machine that shows no windows, such as a server with no screen, <C>open</C> fails with <C>WindowError.Unavailable(reason)</C>.</li>
       </ul>
@@ -116,6 +117,14 @@ export const windowDoc: LessonDoc = {
         are named settings of <C>window.open</C>, each with a default, and methods that change them later. See{" "}
         <Link href="/docs/standard-library/windows/windows-for-applications/">Windows for applications</Link>.
       </P>
+      <H2>User interface frameworks are packages</H2>
+      <P>
+        There is no <C>std.ui</C>. Components, state, layout, styles and widgets belong to UI frameworks, which are
+        packages built on <C>std.window</C>, <Link href="/docs/standard-library/gpu-screens/">std.gpu</Link> and{" "}
+        <Link href="/docs/standard-library/fonts/">std.font</Link>. What a UI needs from the system goes into those
+        modules, so games, tools and charts get it too.
+      </P>
+      <SrcRef file="docs/decisions/0191-ui-frameworks-as-packages.md" label="decision 0191" />
       <H2>Not yet</H2>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A pen&apos;s tilt and its buttons. Drawing into a window is done with the GPU: see <Link href="/docs/standard-library/gpu-screens/">GPU Screens</Link>.</li>
@@ -128,6 +137,7 @@ export const windowDoc: LessonDoc = {
         <SrcRef file={`docs/spec/${TEXT}`} label="spec 14.22.2 · text input" />
         <SrcRef file="tests/conformance/14-standard-library/windows-open-or-say-why.kav" label="open, tested" />
         <SrcRef file="tests/conformance/14-standard-library/window-input-needs-input.kav" label="Input, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/window-wakes-come-once.kav" label="events after close, tested" />
         <SrcRef file="stdlib/window/window.kav" line={208} symbol="set_text_input" />
         <SrcRef file="stdlib/window/window.kav" line={226} symbol="wake" />
         <SrcRef file="docs/decisions/0104-windows-through-winit.md" label="decision 0104" />

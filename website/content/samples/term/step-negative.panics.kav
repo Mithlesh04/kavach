@@ -1,0 +1,13 @@
+use std.term
+
+fn advance(bar: Progress, done: Int) -> Progress {
+    bar.step(done)
+}
+
+fn main() {
+    let bar = term.progress(10)
+    bar = advance(bar, 3)
+    print("3 steps done")
+    bar = advance(bar, -1)
+    print("never printed")
+}

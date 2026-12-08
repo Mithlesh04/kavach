@@ -51,7 +51,11 @@ export const requireDoc: LessonDoc = {
   body: (
     <>
       <Ex name="contracts/require.panics" />
-      <P>In the terminal, the message also shows the function, the line and the values involved, so the caller&apos;s bug is easy to find.</P>
+      <P>
+        In the terminal, the panic&apos;s next line says where: <C>at require.panics.kav:2</C>, the line of the{" "}
+        <C>require</C>, in the form every panic uses. The page shows only the first line. Naming the call and the
+        values involved below it (<C>in speed(distance, hours)</C>, <C>hours = 0.0</C>) is not built yet.
+      </P>
       <H2>Found before it runs</H2>
       <P>
         When the compiler knows what a call passes (a literal, a <C>const</C> set to one, or a <C>let</C> set to one

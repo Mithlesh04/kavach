@@ -1,0 +1,1 @@
+error: `**` works on whole numbers and floats, not on `Decimal`: multiply instead

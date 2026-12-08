@@ -95,7 +95,9 @@ export const timeoutsDoc: LessonDoc = {
       <Ex name="tasks/cancel-cleanup" />
       <P>
         A panic runs them too, as it stops the task: see{" "}
-        <Link href="/docs/errors/panics/containing-a-panic/">Containing a panic</Link>.
+        <Link href="/docs/errors/panics/containing-a-panic/">Containing a panic</Link>. The one exception is a
+        cancelled <C>spawn process</C> task: its process ends at once, so no <C>drop</C> in it runs (
+        <Link href="/docs/concurrency/how-tasks-run/#a-process-of-its-own">A process of its own</Link>).
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/09-concurrency/cancelled-tasks-run-their-cleanup.kav" label="tested" />

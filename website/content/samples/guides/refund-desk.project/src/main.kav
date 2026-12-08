@@ -56,7 +56,12 @@ fn main() ! Error {
     try waits.wait()
 
     print("the audit log:")
+    const chain_start = "  prev: " + "0".repeat(64)
     for line in try fs.lines("agents/Refunder/audit.log") {
-        print(`  {line.split("Z ").last() ?? line}`)
+        // The time changes every run, and so does the hash that covers it:
+        // both are cut out here.
+        const text = line.split("Z ").last() ?? line
+        const shown = if text.starts_with("  prev: ") and text != chain_start { "  prev: …" } else { text }
+        print(`  {shown}`)
     }
 }

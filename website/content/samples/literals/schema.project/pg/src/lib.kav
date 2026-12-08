@@ -1,0 +1,30 @@
+/// A query for PostgreSQL. Its text isn't `pub`, so outside this
+/// package a `Query` comes only from a `sql"…"` literal.
+pub(out) type Query {
+    text: String
+}
+
+/// SQL, checked against the program's own db/schema.sql.
+pub(out) literal sql: Query check check_sql schema "db/schema.sql" language "sql"
+
+/// Each word after `select` must be a column the schema declares.
+fn check_sql(text: String, schema: String) -> [LiteralProblem] {
+    let problems: [LiteralProblem] = []
+    const names = schema.replace("(", " ").replace(",", " ").words()
+    const columns = text.remove_prefix("select ").split(" from ")[0]
+    for column in columns.split(", ") {
+        if not names.contains(column) {
+            problems.push(LiteralProblem(
+                at: text.index_of(column) ?? 0,
+                length: column.len(),
+                message: `no column \`{column}\` in db/schema.sql`,
+            ))
+        }
+    }
+    problems
+}
+
+/// The query's text, as the database will get it.
+pub(out) fn text_of(q: Query) -> String {
+    q.text
+}

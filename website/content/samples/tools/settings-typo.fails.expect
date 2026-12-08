@@ -1,1 +1,3 @@
+$ kavach check
 error: unknown key `taks` in [package]: expected one of `name`, `version`, `edition`, `description`, `unsafe`, `tasks`
+  --> kavach.toml:3:1

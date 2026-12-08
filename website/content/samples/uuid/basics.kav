@@ -1,0 +1,14 @@
+use std.uuid
+
+fn new_order_id() -> uuid.Uuid uses Random {
+    uuid.v7()
+}
+
+fn main() ! Error {
+    const id = try uuid.parse("0190163D-8694-739B-AEA5-966C26F8AD91")
+    print(id)                       // written back in lower case
+    print(id.version())
+    const order = new_order_id()
+    print(order.version())
+    print(order.display().len())    // 36 characters, a new id each run
+}

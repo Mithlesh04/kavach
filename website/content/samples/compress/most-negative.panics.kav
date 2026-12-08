@@ -1,0 +1,12 @@
+use std.compress
+
+fn unpack(data: Bytes, most: Int) -> Int {
+    const body = compress.decode(data, Format.Gzip, most: most) catch _ => Bytes([])
+    body.len()
+}
+
+fn main() {
+    const packed = compress.encode("hello".bytes(), Format.Gzip)
+    print(unpack(packed, 100))
+    print(unpack(packed, -1))
+}

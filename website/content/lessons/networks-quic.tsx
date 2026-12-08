@@ -6,16 +6,16 @@ import { Ex, H2, Note, P, Syntax } from "./parts";
 
 // ---------- Sockets › Socket options, QUIC ----------
 //
-// Spec 14.10: the three socket options of decision 0167 (no delay on by
-// default, sharing a port, multicast groups), and QUIC connections, client
-// and server, with their streams.
+// Spec 14.10: the socket options of decision 0167 (no delay on by
+// default, TCP keepalive, sharing a port, multicast groups), and QUIC
+// connections, client and server, with their streams.
 
 const SPEC = "docs/spec/14-standard-library/10-net.md";
 const TESTS = "tests/conformance/14-standard-library";
 const list = "m-0 flex list-disc flex-col gap-1.5 pl-5";
 
 export const socketOptionsDoc: LessonDoc = {
-  lead: "Three settings tune a socket: whether each write goes out at once, whether listeners share a port, and which multicast groups a UDP socket hears. For everything else, the system's defaults hold.",
+  lead: "Four settings tune a socket: whether each write goes out at once, how soon a silent peer is noticed, whether listeners share a port, and which multicast groups a UDP socket hears. For everything else, the system's defaults hold.",
   simple: <>A socket&apos;s options are like a mailroom&apos;s rules: send each letter the moment it is written or wait to bundle a few, let several clerks share one counter, or sign up for a mailing list that reaches many people at once.</>,
   minutes: 4,
   before: ["networks/sockets/tcp", "networks/sockets/udp"],
@@ -34,6 +34,27 @@ export const socketOptionsDoc: LessonDoc = {
         <li>It holds for the connections <C>net.connect</C> and <C>net.connect_tls</C> make, those a listener accepts, and so those <Link href="/docs/networks/http/serving/">http.serve</Link> answers on.</li>
         <li><C>set_no_delay(true)</C> turns the delay off again. On a QUIC connection, which has no TCP under it, or on a closed one, it does nothing.</li>
       </ul>
+      <H2>Seeing a lost peer early</H2>
+      <P>
+        A TCP connection whose other side is gone, such as a server that lost power, looks idle, not broken. A pooled
+        connection then fails only when it is next used, and the system may wait hours before it gives up.{" "}
+        <C>net.set_keepalive(conn, idle, interval, count)</C>, a function of <C>std.net</C>, asks the system to check:
+        after <C>idle</C> with nothing received, it sends a probe every <C>interval</C>, and after <C>count</C> probes
+        with no answer it drops the connection:
+      </P>
+      <Ex name="net/keepalive" />
+      <ul className={list}>
+        <li>A live peer answers the probes, and the program never sees them. A dropped connection&apos;s next <C>read</C> or <C>write</C> fails.</li>
+        <li><C>idle</C> and <C>interval</C> count in whole seconds, rounded up, from 1 to 32,767; <C>count</C> goes from 1 to 127. Other values fail with <C>Failed</C> before the system is asked, as the <C>500</C> above does.</li>
+        <li>It works on every TCP connection, made or accepted, plain or TLS. On a QUIC connection, which has keep-alive of its own, and on a closed one, it does nothing. On a <Link href="/docs/networks/sockets/unix-sockets/">Unix socket</Link> it fails with <C>Failed</C>.</li>
+        <li>Keepalive is off until it is set. Setting it again changes the three values; there is no call to turn it off.</li>
+        <li>It is a function, not a method of <C>Connection</C>, because it is written in Kavach, in <C>net.kav</C>, and a built-in type can&apos;t be given methods there yet.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="stdlib/net/net.kav" line={57} symbol="pub fn set_keepalive" />
+        <SrcRef file="runtime/net/src/net/options.rs" line={35} symbol="set_keepalive" label="the system call" />
+        <SrcRef file={`${TESTS}/net-keepalive-checks-a-silent-peer.kav`} label="keepalive, tested" />
+      </div>
       <H2>Sharing a port</H2>
       <P>
         With <C>reuse_port: true</C>, several listeners that each ask for it may listen at the same address. On Linux
@@ -66,7 +87,7 @@ export const socketOptionsDoc: LessonDoc = {
       <Ex name="net/not-a-group" />
       <Note>Joining a group changes what the machine&apos;s network card listens for, so the join above is shown, not run, on this page. The tests below run it.</Note>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} line={84} label="spec 14.10 · socket options" />
+        <SrcRef file={SPEC} line={93} label="spec 14.10 · socket options" />
         <SrcRef file="docs/decisions/0167-socket-options.md" label="decision 0167" />
         <SrcRef file="runtime/net/src/net/options.rs" line={17} symbol="set_no_delay" />
         <SrcRef file="runtime/net/src/net/options.rs" line={40} symbol="multicast" />

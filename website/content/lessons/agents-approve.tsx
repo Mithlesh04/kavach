@@ -23,7 +23,8 @@ export const approveDoc: LessonDoc = {
       <P>
         Small refunds go through. Above 100, the handler pauses and asks a person in the <C>finance</C> role, at the
         terminal. This program runs outside a project and no one is at a terminal, so no one can be asked: the call is
-        not approved, the safe answer.
+        refused at once with <C>Denied</C>, the safe answer. A request waits only where someone could answer it: at a
+        terminal, or in the agent&apos;s folder (below).
       </P>
       <P>The condition can test any parameter, text included:</P>
       <Ex name="agents/uc-deploy" />

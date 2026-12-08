@@ -1,0 +1,8 @@
+fn evens(xs: Stream<Int>) -> [Int] {
+    xs.map(x => x * 2).to_list()                 // keep every item, in memory
+}
+
+fn main() {
+    const kept = evens([1, 2, 3])
+    print(kept, kept.len(), kept[0])             // a list: read it as often as you like
+}

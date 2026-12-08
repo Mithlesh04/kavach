@@ -1,0 +1,15 @@
+$ kavach run src/main.kav
+Refunder request#1 Payments.refund(order: 1, amount: 400)
+  verdict: allowed
+  result: ok
+  prev: 0000000000000000000000000000000000000000000000000000000000000000
+Refunder request#2 Payments.refund(order: 2, amount: 300)
+  verdict: allowed
+  result: ok
+  prev: …
+$ kavach audit verify agents/Refunder/audit.log
+ok: 2 records, each following the one before, signatures not checked (give --key)
+$ kavach run src/main.kav change
+the first refund now says 40
+$ kavach audit verify agents/Refunder/audit.log
+record 2 at line 5: its prev is not the hash of record 1

@@ -12,12 +12,15 @@ the audit log:
   Refunder request#1 Payments.refund(order: 1, amount: 40)
     verdict: allowed
     result: ok
+    prev: 0000000000000000000000000000000000000000000000000000000000000000
   Refunder request#2 Payments.refund(order: 2, amount: 900)
     verdict: refused (limit broken: amount <= 500)
     result: denied: limit broken: amount <= 500
+    prev: …
   Refunder request#3 Payments.refund(order: 3, amount: 300)
     verdict: approved by asha for finance (amount > 100)
     result: ok
+    prev: …
 approval needed by finance: Payments.refund(order: 3, amount: 300) (request Refunder-3-1): kavach approve Refunder-3-1 --as <name>, or kavach deny
 $ kavach approvals
 no requests wait for approval

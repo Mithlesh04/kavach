@@ -1,0 +1,13 @@
+type User {
+    id: Int
+    name: String
+    password: String
+}
+
+fn public(u: User) -> User without password {
+    u                                       // a whole User, password and all
+}
+
+fn main() {
+    print(public(User(id: 1, name: "Asha", password: "s3cret")))
+}

@@ -1,0 +1,1 @@
+error: `Stream<String>` has no method `sort`: `sort` needs every item: write `names.to_list().sort(…)` to keep them all in memory (spec 2.22)

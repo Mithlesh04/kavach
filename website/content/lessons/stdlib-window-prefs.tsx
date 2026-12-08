@@ -33,7 +33,11 @@ export const preferencesDoc: LessonDoc = {
       <ModuleTable file={FILE} number="14.22.4" first="Field" />
       <ul className={list}>
         <li><C>Theme</C> is a union of <C>Theme.Light</C> and <C>Theme.Dark</C>, from <C>std.window</C> too.</li>
-        <li>The accent&apos;s parts go from 0 to 1, as <C>frame.clear</C> takes them, so it can be drawn as it is.</li>
+        <li>
+          The accent&apos;s parts go from 0 to 1. <C>frame.clear</C> takes linear parts, and the accent is meant to be
+          linear too, so it shows as the person chose it. Not built yet: today the parts are sRGB, so the accent drawn
+          as it is shows lighter.
+        </li>
         <li>It needs <C>Window</C>: what a person chose says something about them.</li>
         <li>It is a function of the module, not of a window, so a program can choose its colours before it opens one.</li>
       </ul>

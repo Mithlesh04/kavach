@@ -13,6 +13,7 @@ import { Ex, Files, H2, P, Syntax } from "./parts";
 const LITERALS = "10-modules-and-packages/15-tagged-literals.md";
 const misspelled = loadProject("literals/misspelled", ["src/main.kav"]);
 const audited = loadProject("literals/audited", ["src/main.kav", "pg/src/lib.kav"]);
+const schema = loadProject("literals/schema", ["db/schema.sql"]);
 
 export const taggedLiteralsDoc: LessonDoc = {
   lead: "A package can give text a meaning the compiler checks: sql\"…\" is a Query, and a misspelled keyword in it is a compile error, not a failure in production.",
@@ -33,7 +34,13 @@ export const taggedLiteralsDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>T</C> is a record whose first field is a <C>String</C>. The literal&apos;s value is a <C>T</C> holding its text; its other fields take their defaults. A checker that gives the value (below) may make any <C>T</C>.</li>
         <li>The tag is written right before the quote, with no space: <C>sql&quot;…&quot;</C> after <C>{"use pg.{sql}"}</C>, or <C>pg.sql&quot;…&quot;</C> through the package.</li>
-        <li><C>language &quot;sql&quot;</C> is optional. It tells editors which language to colour inside the literal, as the window above does.</li>
+        <li>
+          <C>language &quot;sql&quot;</C> is optional. It names the language inside the literal, and the language
+          server, <C>kavach lsp</C>, colours the text by it, whatever the tag is called: keywords, strings, numbers
+          and comments, as the window above shows. It knows <C>sql</C>, <C>json</C> and <C>css</C>; any other text
+          is plain. It sends the colours as semantic tokens, so every editor with a language client shows them, with
+          no setting for each tag. A tagged template&apos;s <C>{"{…}"}</C> stay Kavach code.
+        </li>
       </ul>
       <H2>Checked when the program is compiled</H2>
       <P>
@@ -50,7 +57,8 @@ export const taggedLiteralsDoc: LessonDoc = {
         <li>
           The checker runs while the program is compiled, so it must be pure: <C>fn(text: String) -&gt; [LiteralProblem]</C>,
           with no <C>!</C> and no <C>uses</C> (<Link href="/docs/agents/capabilities/">capabilities</Link>), or one that
-          gives the value (below). One that reads a file is refused.
+          gives the value (below). One that reads a file itself is refused: a tag gives it one file&apos;s text with{" "}
+          <C>schema</C> (below).
         </li>
         <li>A checker that panics or runs longer than a second is a compile error that names the tag.</li>
       </ul>
@@ -148,6 +156,29 @@ export const taggedLiteralsDoc: LessonDoc = {
         <SrcRef file="tests/conformance/10-modules/a-tag-checker-can-give-the-value.kav" label="tested" />
         <SrcRef file="tests/conformance/10-modules/a-failed-value-checker-is-an-error.kav" label="a failed checker, tested" />
         <SrcRef file="tests/conformance/10-modules/a-tag-value-must-be-a-constant.kav" label="constants only, tested" />
+      </div>
+      <H2>A checker that reads a file</H2>
+      <P>
+        <C>schema &quot;path&quot;</C> on the tag&apos;s line gives the checker one file&apos;s text beside the
+        literal&apos;s: the checker is then <C>fn(text: String, schema: String)</C>. So a query can be checked against
+        the tables the program declares, and a wrong column is a compile error at its literal. Here <C>pg</C> reads{" "}
+        <C>db/schema.sql</C> from the program&apos;s own folder:
+      </P>
+      <Files name="literals/schema" first={["pg/src/lib.kav", "src/main.kav", "kavach.toml"]} terminal={false} />
+      <CodeBlock code={schema.files[0].code} file="db/schema.sql" lang="sql" />
+      <Terminal session={schema.output ?? ""} />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The file is read from the root of the package the literal is written in, the folder with its <C>kavach.toml</C>. The package declares the tag; each program that uses it keeps its own file at that path.</li>
+        <li>The path follows <Link href="/docs/tools/embedded-files/"><C>embed</C>&apos;s</Link> rules: written with <C>/</C>, never absolute, and never leaving the package.</li>
+        <li>A missing file, a folder, or text that isn&apos;t UTF-8 is a compile error at the first literal that needs it, naming the path and the folder it was looked for in.</li>
+        <li>It is read once per build, however many literals use it. <C>kavach run --watch</C> and <C>--hot</C> watch it, as they watch embedded files. Its text goes to the checker only, not into the program.</li>
+        <li>The checker stays pure, with no <C>uses</C>, within its second. It sees the one file it is given and nothing else.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={`docs/spec/${LITERALS}`} label="spec 10.15 · a checker that reads a file" />
+        <SrcRef file="docs/decisions/0187-a-tag-checker-reads-one-file.md" label="decision 0187" />
+        <SrcRef file="tests/conformance/10-modules/a-tag-checker-reads-a-schema-file/src/main.kav" label="tested" />
+        <SrcRef file="tests/conformance/10-modules/a-missing-schema-file-is-a-compile-error.kav" label="a missing file, tested" />
       </div>
       <H2>Text known only when the program runs</H2>
       <P>

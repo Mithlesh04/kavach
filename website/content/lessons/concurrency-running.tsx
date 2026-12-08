@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CodeBlock } from "@/components/code-block";
 import { Explainer } from "@/components/explain/explainer";
 import { C } from "@/components/inline-code";
@@ -208,6 +209,11 @@ export const howTasksRunDoc: LessonDoc = {
           half-changed.
         </li>
         <li>
+          Ended at once, the process runs no <C>drop</C>: the one exception to{" "}
+          <Link href="/docs/concurrency/timeouts-and-cancellation/">cleanup however a task ends</Link>. Its
+          guard below is never released, while the plain task&apos;s is:
+        </li>
+        <li>
           A panic in the call fails its task, as in any task: <C>.wait()</C> gives{" "}
           <C>panicked: &lt;message&gt; at &lt;file&gt;:&lt;line&gt;</C>, and the program goes on.
         </li>
@@ -217,6 +223,7 @@ export const howTasksRunDoc: LessonDoc = {
           setting by hand.
         </li>
       </ul>
+      <Ex name="tasks/cancel-process" />
       <P>It takes a call of a function, not a block:</P>
       <Ex name="tasks/spawn-process-block.fails" />
       <P>

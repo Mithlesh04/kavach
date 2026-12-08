@@ -1,0 +1,4 @@
+1
+{"name":"yearly","every":"P1Y"}
+[every] a period such as `P1Y2M3DT4H5.5S`
+{"type":"string","format":"duration","description":"A length of calendar time: whole months, whole days and a `Duration`, as PostgreSQL's `interval` holds one. Months and days have no fixed length, so they are kept apart from the duration, and adding a period follows the calendar (spec 14.4)."}

@@ -1,0 +1,12 @@
+fn add_or_count(xs: Stream<Int>, add: Bool) -> Int {
+    if add {
+        xs.sum(x => x)                           // only one arm runs,
+    } else {
+        xs.count(x => x > 0)                     // so the stream is read once
+    }
+}
+
+fn main() {
+    print(add_or_count([1, 2, 3], true))
+    print(add_or_count([1, 2, 3], false))
+}

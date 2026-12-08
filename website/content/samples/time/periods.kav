@@ -1,0 +1,16 @@
+use std.time
+
+fn main() ! Error {
+    const p = try time.parse_period("P1Y2M3DT4H5.5S")
+    print(p.months)                          // 14: a year is 12 months
+    print(p.duration.ms)                     // 4 hours and 5.5 seconds
+    print(p.iso())
+    const due = time.Date(year: 2024, month: 1, day: 31)
+    print((due + time.Period(months: 1, days: 1)).iso())
+    const late = try time.parse_datetime("2026-01-31T22:00")
+    print((late + time.Period(months: 1, duration: 3.hours)).iso())
+    const berlin = try time.zone("Europe/Berlin")
+    const noon = berlin.moment(try time.parse_datetime("2026-03-28T12:00"))
+    print(berlin.iso(berlin.add(noon, time.Period(days: 1))))
+    print(berlin.iso(berlin.add(noon, time.Period(duration: 24.hours))))
+}

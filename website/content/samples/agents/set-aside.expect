@@ -10,3 +10,4 @@ set-aside: {"event":1,"handler":"request","args":[7]}
 set-aside: {"again":1}
 set-aside: {"again":1}
 Bot set aside: event #1 of request (started 3 times without finishing)
+  prev: 0000000000000000000000000000000000000000000000000000000000000000

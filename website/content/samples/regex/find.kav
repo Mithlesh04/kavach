@@ -6,4 +6,5 @@ fn main() ! Error {
     print(number.find_all("order 42 of 7, room 301"))
     const spaces = try regex.new("\s*,\s*")
     print(spaces.split("mango , fig,  tea"))
+    print(spaces.split(""))
 }

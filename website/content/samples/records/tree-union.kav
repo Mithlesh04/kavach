@@ -1,0 +1,17 @@
+type Id = Id(value: Int)                 // one variant is fine
+
+type Expr = Num(value: Int) | Add(left: Expr, right: Expr)
+
+fn eval(e: Expr) -> Int {
+    match e {
+        Expr.Num(value) => value,
+        Expr.Add(left, right) => eval(left) + eval(right),
+    }
+}
+
+fn main() {
+    print(Id.Id(value: 7))
+    const sum = Expr.Add(left: Expr.Num(value: 1), right: Expr.Num(value: 2))
+    print(sum)
+    print(eval(sum))
+}

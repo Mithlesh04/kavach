@@ -1,0 +1,1 @@
+panic: contract failed: invariant fits(format, shape, blocks.len())

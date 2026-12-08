@@ -1,0 +1,14 @@
+use std.cli
+
+// A job on a cluster: Slurm's `--signal=USR1@120` sends SIGUSR1
+// two minutes before the job's time runs out.
+fn main() {
+    const hold = cli.on_stop(grace: 110.seconds, also: [StopSignal.Usr1])
+    let steps = 0
+    while not hold.asked() and steps < 3 {
+        steps += 1    // a step of training
+    }
+    print(`asked: {hold.asked()}, steps: {steps}`)
+    print("saving a checkpoint")
+    hold.done()
+}

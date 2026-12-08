@@ -36,6 +36,7 @@ const today: [cmd: string, does: string][] = [
   ["kavach fmt [files or folders] [--check]", "set the layout of the files given, or of the project's src/ and tests/; --check only lists the ones not formatted"],
   ["kavach fix [files or folders]", "apply the fixes that have one right answer and add no error, to the files given or the whole project: renames of names in the wrong style, and what is gone from Kavach written the new way, among them"],
   ["kavach audit [--fail-on-unsafe]", "list unsafe code, revealed secrets, audited calls, the program's capability use and each package's default capabilities; --fail-on-unsafe fails when there is unsafe code"],
+  ["kavach audit verify <log> [--key <public key>]", "check an agent's audit log: each record holds the hash of the one before, and with --key, each is signed by that key"],
   ["kavach approvals", "list the agents' requests that wait for a person"],
   ["kavach approve <id> --as <name>", "approve a waiting request; kavach deny <id> --as <name> [--reason …] refuses it"],
   ["kavach proto file.kav", "print the .proto file for the program's types"],
@@ -47,7 +48,7 @@ const today: [cmd: string, does: string][] = [
   ["kavach <command> --help", "print that command's usage (-h too); kavach --help prints every command's"],
 ];
 
-const later = ["kavach repl and kavach eval", "kavach api check", "kavach build --release"];
+const later = ["kavach repl and kavach eval", "kavach api check", "kavach build --release", "kavach audit --panics", "kavach edit and kavach rename"];
 const help = loadProject("tools/help", ["src/main.kav"]);
 const unknown = loadProject("tools/unknown", []);
 
@@ -99,7 +100,7 @@ export const commandDoc: LessonDoc = {
       </P>
       <Explainer id="compiler" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="compiler/driver/src/lib.rs" line={260} symbol="compile" />
+        <SrcRef file="compiler/driver/src/lib.rs" line={188} symbol="compile" />
         <SrcRef file="compiler/pipeline/src/native.rs" line={34} symbol="build" label="LLVM, else Cranelift" />
         <SrcRef file="compiler/backend/wgsl/src/lib.rs" line={254} symbol="attach" />
         <SrcRef file="compiler/backend/llvm/src/lib.rs" line={165} symbol="opt" />
@@ -137,10 +138,10 @@ const built = loadProject("tools/build", ["src/main.kav"]);
 const checked = loadProject("tools/check", ["src/main.kav"]);
 const checkedJson = loadProject("tools/check-json", ["src/main.kav"]);
 
-/** Spec 13.6's table of message codes. */
-const codes = () => {
-  const t = fileTables("docs/spec/13-ai-tooling.md").find((x) => x.header[0] === "Code");
-  if (!t) throw new Error("docs/spec/13-ai-tooling.md: no Code table");
+/** Spec 13.6's table of message codes (`Code`), and of mistakes that could fit two (`Mistake`). */
+const codes = (first = "Code") => {
+  const t = fileTables("docs/spec/13-ai-tooling.md").find((x) => x.header[0] === first);
+  if (!t) throw new Error(`docs/spec/13-ai-tooling.md: no ${first} table`);
   return t;
 };
 const fixed = loadProject("tools/fix", ["src/main.kav"]);
@@ -332,6 +333,13 @@ export const checkDoc: LessonDoc = {
         wording. The codes stay the same; the wording may change:
       </P>
       <Table header={codes().header} rows={codes().rows} />
+      <P>Some mistakes could fit two codes. Each gets the one this table names:</P>
+      <Table header={codes("Mistake").header} rows={codes("Mistake").rows} />
+      <Note>
+        Not built yet: the codes <C>settings</C>, <C>deprecated</C> and <C>never-runs</C>, which come as{" "}
+        <C>check</C> today, and <C>can-fail</C> and <C>wrong-place</C> in the second table, which come as{" "}
+        <C>type-mismatch</C> and <C>arguments</C>. Where a row and the compiler differ, the row is the rule.
+      </Note>
       <SrcRef file="compiler/driver/tests/codes.rs" label="codes, tested" />
       <P>
         A file with syntax errors gets only those. A string left open turns the lines after it into text, so later

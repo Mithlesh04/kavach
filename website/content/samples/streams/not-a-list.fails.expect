@@ -1,0 +1,1 @@
+error: a `Stream<String>` is not a list: write `.to_list()` to keep all of it in memory (spec 2.22)

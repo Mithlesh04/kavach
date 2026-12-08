@@ -1,0 +1,14 @@
+use std.net
+
+fn main() ! Error {
+    const ten = try net.parse_cidr("10.0.0.0/8")
+    print(try net.parse_ip("192.0.2.7"))
+    print(try net.parse_ip("2001:DB8:0:0::1"))
+    print(try net.parse_cidr("2001:db8::/32"))
+    print(try net.parse_cidr("192.0.2.7"))
+    print(ten.contains(try net.parse_ip("10.1.2.3")))
+    print(ten.contains(try net.parse_ip("::ffff:10.0.0.1")))
+    print(`client {try net.parse_ip("::1")}`)
+    print((try net.parse_ip("192.0.2.7")).version)
+    print((try net.parse_cidr("192.0.2.7/24")).prefix)
+}

@@ -1,0 +1,15 @@
+use std.time
+use std.uuid
+
+fn main() ! Error {
+    const first = uuid.v7()
+    time.sleep(2.ms)                 // a later millisecond
+    const second = uuid.v7()
+    print(first < second)            // v7 sorts by time
+    print(first.display() < second.display())   // and so does its text
+    const ids = [second, first]
+    print(ids.sort() == [first, second])
+    const max = uuid.Uuid(high: -1, low: -1)
+    print(max)
+    print(max > first)               // bits compare as unsigned numbers
+}

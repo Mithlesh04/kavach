@@ -14,6 +14,7 @@ import { Table } from "./spec-table";
 const stops = specTables("05-errors.md", "5.8")[0];
 
 const panicInTask = loadProject("tasks/panic-in-task", ["src/main.kav"]);
+const mainFields = loadProject("errors/main-fields", ["src/main.kav"]);
 const LIBRARY_PANIC = "tests/conformance/05-errors/a-panic-in-the-library-points-at-the-call.kav";
 const LIBRARY_REQUIRE = "tests/conformance/05-errors/a-library-require-points-at-the-call.kav";
 const libraryPanic = conformanceRun(LIBRARY_PANIC);
@@ -168,6 +169,12 @@ export const errorCatchAllDoc: LessonDoc = {
         and exits with code 1. <C>Error(&quot;…&quot;)</C> makes an error that is only a message:
       </P>
       <Ex name="safety/sub-message" />
+      <P>
+        An error with fields is printed as <C>print</C> shows it, with each field&apos;s name and value. That is
+        why fields help: the message says which file was missing.
+      </P>
+      <CodeBlock code={mainFields.files[0].code} file="src/main.kav" />
+      <Terminal session={mainFields.output ?? ""} />
       <Note>
         A caller can still ask which error an <C>Error</C> holds, with <C>match e {"{"} FsError.NotFound(p) =&gt; …, _ =&gt; … {"}"}</C>:
         see <Link href="/docs/errors/kinds-of-errors/">Kinds of Errors</Link>. In a library, name your errors
@@ -279,6 +286,11 @@ export const panicsWhatDoc: LessonDoc = {
   body: (
     <>
       <Ex name="errors/explicit.panics" />
+      <P>
+        <C>panic(&quot;…&quot;)</C> may stand anywhere a value may, too: in a <C>match</C> arm or a branch of an{" "}
+        <C>if</C>. It gives no value, as it never returns, so the other arms decide the type:
+      </P>
+      <Ex name="errors/panic-as-value.panics" />
       <H2>When overflow is possible</H2>
       <P>
         <C>checked_add</C> gives <C>none</C> instead of panicking, and <C>wrapping_add</C> wraps around on purpose,
@@ -323,7 +335,14 @@ export const stopsDoc: LessonDoc = {
           is flushed, and logs and traces are sent before it ends. A second Ctrl+C ends it at once.
         </li>
         <li>This holds for <C>kavach run</C> and for programs built with <C>kavach build</C>.</li>
+        <li>
+          These exits run no <Link href="/docs/memory/automatic-memory/freed-immediately/#cleanup-of-your-own-drop">drop</Link>: a value&apos;s cleanup is skipped, so a{" "}
+          <C>TempFile</C> stays on the disk. Work that must be cleaned up on a stop takes a hold (below) and cleans up
+          itself.
+        </li>
       </ul>
+      <P><C>cli.exit</C> shows it: the lock is never released.</P>
+      <Ex name="errors/exit-skips-drop" />
       <SrcRef file="docs/decisions/0062-crashes-restarts-and-clocks.md" label="decision 0062 · crashes and clocks" />
       <H2>Finishing before a stop</H2>
       <P>
@@ -339,6 +358,27 @@ export const stopsDoc: LessonDoc = {
       </ul>
       <P>Without a stop signal, <C>hold.asked()</C> stays <C>false</C>:</P>
       <Ex name="errors/on-stop" />
+      <H2>Signals that warn a job</H2>
+      <P>
+        A batch scheduler can warn a job before it ends it: Slurm&apos;s <C>--signal=USR1@120</C> sends{" "}
+        <C>SIGUSR1</C> two minutes before the time limit. A hold names such signals with <C>also</C>:{" "}
+        <C>StopSignal.Usr1</C> for <C>SIGUSR1</C>, <C>StopSignal.Usr2</C> for <C>SIGUSR2</C>. Both come from{" "}
+        <C>use std.cli</C> (<SrcRef file="stdlib/cli/cli.kav" line={32} symbol="pub type StopSignal" />).
+      </P>
+      <Ex name="errors/on-stop-usr1" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>
+          Once a hold has named a signal, that signal stops the program as <C>SIGTERM</C> does, for the rest of the
+          run: <C>hold.asked()</C> turns <C>true</C>, and every hold gets its grace.
+        </li>
+        <li>The program then ends with code 128 plus the signal&apos;s number: 138 for <C>SIGUSR1</C> on Linux, 158 on macOS.</li>
+        <li>A signal no hold has named keeps the system&apos;s default: it ends the program at once.</li>
+        <li>
+          Windows has no <C>SIGUSR1</C> or <C>SIGUSR2</C>, so naming them does nothing there. The same program runs on
+          a laptop and on a cluster. The run above got no signal, so it ran its three steps.
+        </li>
+        <li>A spot instance, a preempted cloud machine or a Kubernetes pod being taken away gets <C>SIGTERM</C>, so it needs no name.</li>
+      </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/05-errors.md" label="spec 5.8 · how a program ends" />
         <SrcRef file="tests/conformance/14-standard-library/cli-on-stop-needs-no-capability.kav" label="tested" />

@@ -1,0 +1,18 @@
+fn long_names(names: Stream<String>) -> Int {
+    names.count(n => n.len() >= 4)
+}
+
+fn total(xs: Stream<Int>) -> Int {
+    xs.filter(x => x > 0).sum(x => x)
+}
+
+fn main() {
+    print(long_names(["asha", "ravindra", "om"])) // a list
+    print(total(1..=5))                          // a range
+    const (send, receive) = Channel<Int>(capacity: 4)
+    send.put(1)
+    send.put(-5)
+    send.put(2)
+    send.close()
+    print(total(receive))                        // a channel's receiver
+}

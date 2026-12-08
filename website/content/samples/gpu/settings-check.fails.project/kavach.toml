@@ -1,0 +1,7 @@
+[package]
+name = "shop"
+version = "0.1.0"
+
+# "on" and "check" are for debugging one run, not for a project.
+[run]
+gpu = "check"

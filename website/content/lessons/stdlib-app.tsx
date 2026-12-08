@@ -40,10 +40,19 @@ export const appDoc: LessonDoc = {
       </P>
       <AppTable n={0} first="app.data_dir" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>The name is a name, without <C>/</C> or <C>\</C>.</li>
         <li><C>AppError.Unavailable(reason)</C>: the system gives no such folder, as for some services with no home folder, or it can&apos;t be made.</li>
-        <li>Under <C>kavach test</C>, files are fake: a folder is the path <C>/fake/data/name</C> (or <C>config</C>, <C>cache</C>) and none is made.</li>
       </ul>
+      <P>
+        The name is a program&apos;s name, not a path. An empty name, <C>.</C>, <C>..</C>, or one holding <C>/</C> or{" "}
+        <C>\</C> is <C>Unavailable</C> too, before any folder is made:
+      </P>
+      <Ex name="app/bad-name" />
+      <P>
+        On the fake file system, a folder is the path <C>/fake/data/name</C> (or <C>config</C>, <C>cache</C>) and
+        none is made. The tests <C>kavach test</C> writes get it, and so does a <C>test</C> block with{" "}
+        <Link href="/docs/errors/testing/fakes/">with Fs = fake</Link>:
+      </P>
+      <Ex name="app/fake-folders.test" />
       <H2>Crash reports</H2>
       <P>
         After <C>app.crash_reports(folder)</C>, a panic that ends the program also writes a file{" "}

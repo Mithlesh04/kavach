@@ -1,0 +1,23 @@
+use std.json
+use std.uuid.{Uuid}
+
+type Order {
+    id: Uuid
+    total: Int
+}
+
+fn main() ! Error {
+    const o = try json.decode<Order>(`\{"id": "0190163D-8694-739B-AEA5-966C26F8AD91", "total": 250}`)
+    print(o.id.version())
+    print(json.stringify(o))
+    match json.decode<Order>(`\{"id": "order-17", "total": 250}`) {
+        ok(x) => print(x.id),
+        err(JsonError.Invalid(problems)) => {
+            for p in problems {
+                print(`[{p.path}] {p.expected}`)
+            }
+        }
+        err(e) => print(e)
+    }
+    print(json.schema<Uuid>())
+}

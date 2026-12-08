@@ -30,7 +30,10 @@ export const imageDoc: LessonDoc = {
         <li>Each pixel is four numbers from 0 to 255: red, green, blue and opacity, row by row from the top.</li>
         <li><C>img.pixel(x, y)</C> gives one pixel&apos;s four numbers; <C>x</C> 0 is the left, <C>y</C> 0 the top.</li>
         <li>PNG loses nothing, so the picture read back is equal to the one written.</li>
+        <li>The colour parts are sRGB, as the file has them. A colour profile in the file is ignored, so the parts are the file&apos;s numbers as they are.</li>
       </ul>
+      <P>A pixel outside the picture is a mistake in the program, so <C>pixel</C>&apos;s <Link href="/docs/errors/contracts/require/">require</Link> stops it:</P>
+      <Ex name="image/pixel-outside.panics" />
       <H2>Files and the GPU</H2>
       <P>
         Reading a file needs <C>Fs.read</C>, as always; the picture itself needs nothing. Its pixels are what{" "}
@@ -55,7 +58,8 @@ export const imageDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>The file is a few hundred bytes, but its pixels take 40,000, so <C>most: 10_000</C> refuses it with <C>BadImage</C>, naming the size.</li>
         <li>Without <C>most:</C>, the limit is 64,000,000 bytes: 16,000,000 pixels, 4000 by 4000. A program that reads larger pictures says so: <C>image.decode(bytes, most: 400_000_000)</C>.</li>
-        <li>PNG and JPEG are held to it alike. A negative <C>most</C> is <C>BadImage</C> too.</li>
+        <li>PNG and JPEG are held to it alike.</li>
+        <li>A negative <C>most</C> is <C>BadImage</C> today. Not built yet: the spec makes it a panic, a broken contract, as in <C>compress.decode</C>.</li>
       </ul>
       <Limits id="images" />
       <SrcRef file="tests/conformance/14-standard-library/a-picture-past-most-is-bad-image.kav" label="tested" />

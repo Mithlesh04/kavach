@@ -1,0 +1,16 @@
+$ kavach run src/main.kav
+panic: the audit log's signing key AUDIT_KEY is not set (spec 8.6)
+  at src/main.kav:24
+$ AUDIT_KEY=MFECAQEwBQYDK2VwBCIEIE6W4UrJq6mIxYJp94NA+YWCKrLUhb+gAuioystjo2utgSEA6UIn6PdTbDatke/ddXOTOXczgbKZf83Z4YMD9fUJXRc kavach run src/main.kav
+Refunder request#1 Payments.refund(order: 1, amount: 400)
+  verdict: allowed
+  result: ok
+  prev: 0000000000000000000000000000000000000000000000000000000000000000
+  signature: …
+Refunder request#2 Payments.refund(order: 2, amount: 300)
+  verdict: allowed
+  result: ok
+  prev: …
+  signature: …
+$ kavach audit verify agents/Refunder/audit.log --key 6UIn6PdTbDatke/ddXOTOXczgbKZf83Z4YMD9fUJXRc=
+ok: 2 records, each following the one before, each signed by the key

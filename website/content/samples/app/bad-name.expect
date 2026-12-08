@@ -1,0 +1,3 @@
+Unavailable(reason: "`../saves` is not a program's name: write it without `/` or `\\`")
+Unavailable(reason: "`my/game` is not a program's name: write it without `/` or `\\`")
+Unavailable(reason: "`..` is not a program's name: write it without `/` or `\\`")

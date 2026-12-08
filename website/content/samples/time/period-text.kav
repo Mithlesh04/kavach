@@ -1,0 +1,20 @@
+use std.time
+
+fn show(text: String) {
+    const p = time.parse_period(text) catch e => {
+        print(`{text}: refused, {e}`)
+        return
+    }
+    print(`{text}: {p.iso()}`)
+}
+
+fn main() {
+    show("P2W")            // weeks are 7 days
+    show("-P1M1D")         // a - before the P turns it all around
+    show("PT90M")          // hours and minutes come from the duration
+    show("PT0.250S")       // zeros at the end of a fraction are dropped
+    show("P0D")            // a period of nothing
+    show("P1D2M")          // units out of order
+    show("P1.5D")          // only seconds have a fraction
+    show("p1d")            // lower case
+}

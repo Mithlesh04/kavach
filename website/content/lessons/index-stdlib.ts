@@ -20,6 +20,9 @@ import { fontDoc } from "./stdlib-font";
 import { fontInstalledDoc } from "./stdlib-font-installed";
 import { reflectDoc } from "./stdlib-reflect";
 import { tensorDoc } from "./stdlib-tensor";
+import { tensorQuantDoc } from "./stdlib-tensor-quant";
+import { timePeriodsDoc } from "./stdlib-time-periods";
+import { uuidDoc } from "./stdlib-uuid";
 import { tensorIndexDoc, tensorMakeDoc } from "./stdlib-tensor-make";
 import { tensorMasksDoc, tensorMathDoc } from "./stdlib-tensor-math";
 import { tensorReduceDoc, tensorSoftmaxDoc, tensorSortDoc } from "./stdlib-tensor-reduce";
@@ -57,6 +60,8 @@ export const stdlibLessons: Record<string, LessonDoc> = {
   "standard-library/the-terminal/prompts": promptsDoc,
   "standard-library/time": timeDoc,
   "standard-library/time/patterns": timePatternsDoc,
+  "standard-library/time/periods": timePeriodsDoc,
+  "standard-library/uuids": uuidDoc,
   "standard-library/random-numbers": randomDoc,
   "standard-library/random-numbers/keys": randomKeysDoc,
   "standard-library/regex": regexDoc,
@@ -96,6 +101,7 @@ export const stdlibLessons: Record<string, LessonDoc> = {
   "standard-library/tensors/sorting-and-joining": tensorSortDoc,
   "standard-library/tensors/linear-algebra": tensorLinalgDoc,
   "standard-library/tensors/the-fft": tensorFftDoc,
+  "standard-library/tensors/quantized-tensors": tensorQuantDoc,
   "standard-library/tables": tableDoc,
   "standard-library/tables/csv": tableCsvDoc,
   "standard-library/json": jsonDoc,

@@ -61,7 +61,9 @@ export const settingsDoc: LessonDoc = {
       <CodeBlock code={created.files[0].code} file="kavach.toml" lang="toml" />
       <P>
         A key or section that isn&apos;t in the tables below is an error, and the message lists the names the section
-        does have, so a typo can&apos;t be ignored silently:
+        does have, so a typo can&apos;t be ignored silently. Every command that reads <C>kavach.toml</C> (<C>run</C>,{" "}
+        <C>build</C>, <C>test</C>, <C>check</C> and the others) checks it first, and the error ends with the file,
+        line and column:
       </P>
       <CodeBlock code={typo.files[0].code} file="kavach.toml" lang="toml" output={typo.output} outcome="refused" />
       <SettingsTables />
@@ -124,6 +126,7 @@ function SettingsTables() {
 
 const envVars = loadProject("env/vars", ["kavach.toml", "src/main.kav"]);
 const envList = loadProject("env/list.fails", ["kavach.toml"]);
+const dotenv = loadProject("env/dotenv", ["kavach.toml", "shop.env", "src/main.kav"]);
 
 export const envDoc: LessonDoc = {
   lead: "env(name) reads an environment variable. Its value is a secret, so it can't be printed by mistake. A .env file, kavach.toml or --env can give the values.",
@@ -162,6 +165,17 @@ export const envDoc: LessonDoc = {
         <li>Another file: <C>--env-file &lt;path&gt;</C>, or <C>file</C> in <C>[env]</C>. A dependency&apos;s <C>.env</C> is never read.</li>
       </ul>
       <CodeBlock code={specBlockWith(SPEC("13-environment-variables.md"), "10.13", "[env]")} file="kavach.toml" lang="toml" />
+      <P>Here <C>[env]</C> names <C>shop.env</C>, which shows how a value is read:</P>
+      <CodeBlock code={dotenv.files[0].code} file="kavach.toml" lang="toml" />
+      <CodeBlock code={dotenv.files[1].code} file="shop.env" lang="text" />
+      <CodeBlock code={dotenv.files[2].code} file="src/main.kav" output={dotenv.output} />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Spaces around the <C>=</C> and the value are trimmed.</li>
+        <li>A <C>#</C> after a value is part of it, not a comment: <C>PORT=8080 # web</C> gives <C>&quot;8080 # web&quot;</C>.</li>
+        <li>A name given twice keeps its last value.</li>
+        <li>A file that <C>[env] file</C> or <C>--env-file</C> names must be there: a missing one is an error. A missing <C>.env</C> is not.</li>
+        <li>One file run outside a project reads no <C>.env</C>.</li>
+      </ul>
       <H2>Which value wins</H2>
       <P>Strongest first:</P>
       <ol className="m-0 flex list-decimal flex-col gap-1.5 pl-5">

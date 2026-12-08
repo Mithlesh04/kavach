@@ -8,5 +8,13 @@ fn copy_receipt(order_id: Int) -> String ! ClipboardError uses Clipboard
     try clipboard.read_text()
 }
 
+/// Copies empty text: the clipboard then holds "", not nothing.
+fn copy_nothing() -> String ! ClipboardError uses Clipboard
+    ensure result == ""
+{
+    try clipboard.write_text("")
+    try clipboard.read_text()
+}
+
 fn main() {
 }

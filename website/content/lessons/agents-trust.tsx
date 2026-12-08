@@ -22,6 +22,8 @@ const observe = main("agents/observe");
 const suggest = loadSample("agents/suggest");
 const secretAudit = loadProject("agents/audit-secret", ["src/main.kav"]);
 const restartOutcome = main("agents/restart-outcome");
+const chain = main("agents/audit-chain");
+const signed = main("agents/audit-signed");
 
 /** The head of a sample's agent: its first line and its settings, the rest left out. */
 const agentHead = (code: string) => {
@@ -178,6 +180,67 @@ export const auditDoc: LessonDoc = {
         <li>Each entry starts with the time (left out here, so the output is the same on every run), the agent and the event.</li>
         <li><C>verdict</C> says what the checks decided, and why; <C>result</C> says what happened.</li>
         <li>Refused calls are written too. The log only grows: nothing is ever taken out.</li>
+        <li>
+          Each record ends with <C>prev:</C>, the hash of the record before it (below). The program prints{" "}
+          <C>…</C> in place of a hash that changes with the time.
+        </li>
+      </ul>
+      <H2>Each record holds the hash of the one before</H2>
+      <P>
+        Someone who can write the file could change it: take out a refund, or make one smaller. So each record ends
+        with <C>prev:</C>, the SHA-256 of the whole record before it, as written. The first record of a file has 64
+        zeros. A record is an entry or a note: a line that doesn&apos;t start with two spaces, and the indented lines
+        after it.
+      </P>
+      <P>
+        <C>kavach audit verify</C> reads the records in turn and checks each <C>prev</C>. Here a refund agent writes two
+        records, the log is checked, then the program changes the first record&apos;s amount, as a person with the file
+        could:
+      </P>
+      <CodeBlock code={chain.code} file="src/main.kav" />
+      <Terminal session={chain.output ?? ""} />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>
+          The changed record looks fine on its own. The next one shows it: its <C>prev</C> is the hash of the record
+          as it was. <C>verify</C> names the first record that breaks, with its line, and exits with code 1. A log that
+          holds exits with 0.
+        </li>
+        <li>
+          A record removed, or put in, breaks the chain the same way. A record removed from the start does too: the
+          first record&apos;s <C>prev</C> is then not 64 zeros.
+        </li>
+        <li>
+          Records cut from the end break nothing, as no record comes after them. A copy of the last hash kept
+          elsewhere shows that, or the copy a log collector got (<C>otlp: true</C>,{" "}
+          <Link href="/docs/agents/monitoring-agents/">Monitoring Agents</Link>).
+        </li>
+        <li>The chain is always on, and goes on from the file&apos;s last record after a restart. In JSON Lines, <C>prev</C> is each line&apos;s last field.</li>
+      </ul>
+      <H2>Signed records</H2>
+      <P>
+        Someone who can write the file could also write a whole new chain. A signature stops that.{" "}
+        <C>Audit(signing_key_env: &quot;AUDIT_KEY&quot;)</C> names the environment variable that holds an Ed25519
+        secret key, as base64. Make the key once with{" "}
+        <Link href="/docs/standard-library/cryptography/">std.crypto</Link>:
+      </P>
+      <Ex name="agents/audit-key.shown" />
+      <P>
+        Each record then gets a <C>signature:</C> line after its <C>prev:</C> line, and <C>verify --key</C> checks each
+        one with the public key. The key here was made for this page only:
+      </P>
+      <CodeBlock code={signed.code} file="src/main.kav" />
+      <Terminal session={signed.output ?? ""} />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>
+          The key is read when the agent starts. Without it the program stops there, as the first run shows, so no
+          record is ever written unsigned. Only the real environment is read, not a <C>.env</C> file.
+        </li>
+        <li>The secret key never appears in the log.</li>
+        <li>
+          A record that someone else signed, or nobody, fails with <C>it is not signed by the key</C>. Without{" "}
+          <C>--key</C>, <C>verify</C> checks only the chain, and says so: <C>signatures not checked (give --key)</C>.
+        </li>
+        <li>Never commit a real key or type it into a command line, as above: shells keep a history.</li>
       </ul>
       <H2>What an ask cost</H2>
       <P>
@@ -261,6 +324,10 @@ export const auditDoc: LessonDoc = {
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} label="spec 8.6 · audit log" />
+        <SrcRef file="docs/decisions/0186-audit-records-in-a-hash-chain.md" label="decision 0186 · the hash chain" />
+        <SrcRef file="runtime/core/src/agents/chain.rs" line={71} symbol="pub(super) fn append" label="chaining and signing, in the runtime" />
+        <SrcRef file="runtime/core/src/agents/chain_check.rs" line={18} symbol="pub fn verify_chain" label="what kavach audit verify checks" />
+        <SrcRef file="tools/cli/tests/audit.rs" label="the chain and signatures, tested" />
         <SrcRef file="runtime/core/src/agents.rs" line={141} symbol="pub fn cost_shown" label="the cost line, in the runtime" />
         <SrcRef file="tools/cli/tests/ai_costs.rs" line={187} symbol="an_ask_with_no_price_is_counted_apart_in_the_totals" label="cost lines, tested" />
         <SrcRef file="tools/cli/tests/durable_restarts.rs" label="outcomes after a restart, tested" />

@@ -4,6 +4,7 @@ import { C } from "@/components/inline-code";
 import { SrcRef } from "@/components/src-ref";
 import type { LessonDoc } from "@/lib/chapter";
 import { Ex, H2, Note, P } from "./parts";
+import { Table } from "./spec-table";
 
 // ---------- Output ----------
 
@@ -116,6 +117,23 @@ export const valuesPrintDoc: LessonDoc = {
       </P>
       <Ex name="output/as-written" />
       <SrcRef file="tests/conformance/01-basics/text-in-collections-shows-as-written.kav" label="as written, tested" />
+      <H2>Every kind of value</H2>
+      <P>A few more kinds, each printed by the sample below:</P>
+      <Ex name="output/more-values" />
+      <Table
+        header={["Value", "Printed as", "Example", "Prints"]}
+        rows={[
+          ["Big `Float`", "An exponent from 10^16 up", "`1e16`", "`1e16`"],
+          ["Tiny `Float`", "An exponent below 10^-5, but not for 0", "`0.0000015`", "`1.5e-6`"],
+          ["Other `Float`", "A point", "`1234567.0`, `0.00001`", "`1234567.0`, `0.00001`"],
+          ["Infinity, not-a-number", "Three words", "`1.0 / zero`, `-1.0 / zero`, `zero / zero`", "`inf`, `-inf`, `NaN`"],
+          ["`Char`", "As it is alone, quoted in a collection or record", "`'k'`, `['k', 'é']`", "`k`, `['k', 'é']`"],
+          ["Empty dict", "A colon in braces, as it is written", "`{:}`", "`{:}`"],
+          ["Set", "The way one is made", "`Set.of(1, 2)`", "`Set.of(1, 2)`"],
+          ["Function or lambda", "A placeholder: its code can't be shown", "`double`", "`<function>`"],
+        ]}
+      />
+      <SrcRef file="docs/spec/01-basics/11-how-values-are-printed.md" label="spec 1.11 · how values are printed" />
       <H2>Your own form</H2>
       <P>
         A type chooses how it shows by implementing <C>Display</C>, an interface every file has without{" "}

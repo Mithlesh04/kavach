@@ -124,6 +124,11 @@ export const matchDoc: LessonDoc = {
       <P>
         Like <C>if</C>, a <C>match</C> is a value. <C>_</C> matches anything, so it goes last.
       </P>
+      <P>
+        Arms are separated by a line end or a comma, so short arms fit on one line. A comma after the last arm is
+        allowed too:
+      </P>
+      <Ex name="match/one-line" />
       <H2>Every case, or an error</H2>
       <P>A <C>match</C> must cover every possible value. Forget one, and the compiler names it:</P>
       <Ex name="match/missing.fails" />
@@ -188,6 +193,13 @@ export const patternsDoc: LessonDoc = {
         <SrcRef file="tests/conformance/04-control-flow/match-covers-nested-variants.kav" label="nested variants, tested" />
         <SrcRef file="tests/conformance/04-control-flow/match-on-an-optional-may-list-its-variants.kav" label="optionals, tested" />
       </div>
+      <H2>Fields by position or by name</H2>
+      <P>
+        A variant&apos;s fields are taken by position, <C>Shape.Rect(w, h)</C>, or by name with{" "}
+        <C>field: pattern</C>, <C>Shape.Circle(radius: r)</C>. A bare name that is one of the fields&apos; names takes
+        that field, wherever it stands, so <C>Shape.Rect(height)</C> binds the height:
+      </P>
+      <Ex name="match/field-names" />
       <H2>Records</H2>
       <P>
         A record is matched the way a variant is, with its type&apos;s name: <C>Customer(name, age)</C> names the

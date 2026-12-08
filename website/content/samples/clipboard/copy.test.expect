@@ -1,3 +1,4 @@
 seed 7
 ✓ copy_receipt  200 cases
-1 function   1 ✓   0 ✗   0 weakly tested
+✓ copy_nothing  1 cases
+2 functions   2 ✓   0 ✗   0 weakly tested

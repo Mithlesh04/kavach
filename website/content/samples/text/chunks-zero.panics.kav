@@ -1,0 +1,10 @@
+use std.collections
+
+fn pages(items: [String], per_page: Int) -> [[String]] {
+    collections.chunks(items, per_page)
+}
+
+fn main() {
+    print(pages(["a", "b", "c"], 2))
+    print(pages(["a", "b", "c"], 0))
+}

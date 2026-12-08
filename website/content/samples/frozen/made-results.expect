@@ -1,0 +1,4 @@
+[1, 0, 2]
+2
+Order(id: 7, lines: ["tea", "cake"])
+{"tea": 2, "jam": 1, "rice": 0}

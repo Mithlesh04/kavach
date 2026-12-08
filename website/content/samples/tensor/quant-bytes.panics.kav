@@ -1,0 +1,7 @@
+use std.tensor
+
+fn main() {
+    const b = Bytes([0x00, 0x38] + (0..15).map(_ => UInt8(0x88)))   // 17 bytes: one short
+    const q = Quantized(format: Quant.Q4, shape: [32], blocks: b)
+    print(q.shape)
+}

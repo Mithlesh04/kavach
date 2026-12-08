@@ -1,0 +1,3 @@
+run src/main.kav
+AUDIT_KEY=MFECAQEwBQYDK2VwBCIEIE6W4UrJq6mIxYJp94NA+YWCKrLUhb+gAuioystjo2utgSEA6UIn6PdTbDatke/ddXOTOXczgbKZf83Z4YMD9fUJXRc run src/main.kav
+audit verify agents/Refunder/audit.log --key 6UIn6PdTbDatke/ddXOTOXczgbKZf83Z4YMD9fUJXRc=

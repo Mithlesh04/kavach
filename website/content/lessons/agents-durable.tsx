@@ -11,6 +11,7 @@ const durable = loadProject("agents/durable", ["src/main.kav"]);
 const state = loadProject("agents/state", ["src/main.kav"]);
 const keyed = loadProject("agents/call-key", ["src/main.kav"]);
 const setAside = loadProject("agents/set-aside", ["src/main.kav"]);
+const changed = loadProject("agents/journal-changed", ["src/main.kav"]);
 
 // ---------- Durable Agents ----------
 
@@ -69,11 +70,27 @@ export const durableDoc: LessonDoc = {
       </ul>
       <Note>
         This works because a handler reaches the world only through capabilities, so a handler must be safe to run
-        again from its start. If the program changed and a handler makes a different call than the journal recorded,
-        the event stops with a panic. The journal holds secret values too, so keep it as safe as other secrets: the{" "}
+        again from its start. The journal holds secret values too, so keep it as safe as other secrets: the{" "}
         <C>.gitignore</C> that <C>kavach new</C> writes leaves <C>agents/</C> out. <C>journal: false</C> in the
         agent&apos;s <Link href="/docs/agents/agents/settings/">settings</Link> turns it off.
       </Note>
+      <H2>When the program changed</H2>
+      <P>
+        If the program changed and a handler makes a different call than the journal recorded, the event stops with
+        a panic that names both calls. Here the first run stops after the refund, in the middle of the event. The
+        second run stands for a changed program, whose handler sends the email first:
+      </P>
+      <CodeBlock code={changed.files[0].code} file="src/main.kav" />
+      <Terminal session={changed.output ?? ""} />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The refund was paid once, in the first run. The changed handler can&apos;t be replayed against it, so nothing runs twice.</li>
+        <li>The panic stops only that event, and <C>start</C> returns: <C>started</C> is printed. It is shown first here, but the panic came before it.</li>
+        <li>
+          A journal that can&apos;t be written stops the program with its own panic, which names the journal&apos;s
+          file and ends with the system&apos;s reason: <C>panic: the journal …gents\Desk\journal can&apos;t be
+          written: Access is denied. (os error 5)</C> on Windows, for a folder where the file should be.
+        </li>
+      </ul>
       <H2>Time is replayed too</H2>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>

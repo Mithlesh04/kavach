@@ -1,0 +1,15 @@
+use std.cli
+
+type Lock: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`released {self.name}`)
+    }
+}
+
+fn main() {
+    const _lock = Lock(name: "the queue")
+    print("working")
+    cli.exit(0)    // ends here: no `drop` runs
+}

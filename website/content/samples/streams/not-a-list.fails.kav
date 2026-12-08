@@ -1,0 +1,8 @@
+fn shortest(names: [String]) -> Int {
+    names.map(n => n.len()).min() ?? 0
+}
+
+fn main() {
+    const s: Stream<String> = ["asha", "om"]
+    print(shortest(s))
+}

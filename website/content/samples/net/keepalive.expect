@@ -1,0 +1,2 @@
+keepalive on
+refused: keepalive: `count` goes from 1 to 127

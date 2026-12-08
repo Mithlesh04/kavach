@@ -46,6 +46,8 @@ export const declareRecordDoc: LessonDoc = {
       <Ex name="records/sub-record" />
       <P>Every field must be given when a record is made, unless it has a default. A missing one is caught at once:</P>
       <Ex name="records/missing-field.fails" />
+      <P>A record may have no fields at all, as a marker: <C>{"type Ready {}"}</C>, made with <C>Ready()</C>:</P>
+      <Ex name="records/empty-record" />
     </>
   ),
 };
@@ -158,6 +160,12 @@ export const declareUnionDoc: LessonDoc = {
       <CodeBlock code={bareFix.files[0].code} file="src/main.kav, before" />
       <Terminal session={bareFix.output ?? ""} />
       <Note>A variant may have the name of a built-in type, such as <C>List</C> or <C>Error</C>: <C>Kind.List</C> is the variant, and <C>List</C> stays the type.</Note>
+      <P>
+        A union may have just one variant. A variant may also hold its own union, so a tree, such as a sum made of
+        smaller sums, needs no wrapper type:
+      </P>
+      <Ex name="records/tree-union" />
+      <SrcRef file="docs/spec/02-types/06-unions.md" label="spec 2.6 · unions" />
     </>
   ),
 };

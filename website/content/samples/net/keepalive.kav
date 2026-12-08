@@ -1,0 +1,25 @@
+use std.net
+
+fn hold(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    while true {
+        const _ = (try conn.read()) ?? break
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn hold(listener)
+    const conn = try net.connect(listener.address())
+    try net.set_keepalive(conn, 30.seconds, 10.seconds, 3)   // silent for 60 s: dropped
+    print("keepalive on")
+    for count in [3, 500] {
+        net.set_keepalive(conn, 30.seconds, 10.seconds, count) catch e => {
+            match e {
+                NetError.Failed(_, reason) => print(`refused: {reason}`),
+                _ => print(e),
+            }
+        }
+    }
+    conn.close()
+}

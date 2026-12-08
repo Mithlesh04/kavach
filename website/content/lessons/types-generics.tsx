@@ -32,6 +32,15 @@ export const genericsDoc: LessonDoc = {
         <C>Pair&lt;A, B&gt;</C> work the same way. A method can have its own placeholders too:
       </P>
       <Ex name="types/generics-methods" />
+      <H2>What a plain T can do</H2>
+      <P>A <C>T</C> with no bound can be printed and put in text, as any value can:</P>
+      <Ex name="types/generics-print" />
+      <P>
+        A method called on it is refused: nothing says that every <C>T</C> has one. Give <C>T</C> a bound, as in{" "}
+        <a href="#math-in-generic-code">Math in generic code</a> below, or take the type you need, such as{" "}
+        <C>[T]</C>:
+      </P>
+      <Ex name="types/generics-method.fails" />
       <H2>Type arguments written where a value is made</H2>
       <P>
         A generic type&apos;s arguments are usually worked out from its fields and from where the value goes. When no
@@ -120,8 +129,9 @@ export const genericsDoc: LessonDoc = {
       </ul>
       <Ex name="types/number-default" />
       <P>
-        A function may take numbers too. They are worked out from its arguments, or from the type wanted, as type
-        arguments are; when nothing shows them, they are written at the call:
+        A function may take numbers too. They are worked out from its arguments, a list literal&apos;s length
+        included, or from the type wanted, as type arguments are; when nothing shows them, they are written at the
+        call:
       </P>
       <Ex name="types/number-fn" />
       <P>Both lists of <C>dot</C> have length <C>n</C>, so lists of two lengths are refused:</P>

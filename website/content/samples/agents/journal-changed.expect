@@ -1,0 +1,6 @@
+$ kavach run src/main.kav
+refunded order 3
+$ kavach run src/main.kav changed
+started
+panic: the journal of event #1 recorded `Payments.refund` here, but the handler now calls `Email.send`
+  at src/main.kav:36

@@ -66,6 +66,11 @@ export const arithmeticDoc: LessonDoc = {
         <li><C>2 ** 10</C> is 2 to the power 10.</li>
         <li>A whole-number result too big for its type stops the program; it never wraps to a wrong number.</li>
       </ul>
+      <P>
+        <C>**</C> works on whole numbers and floats, both sides of one type. On a <C>Decimal</C> it is refused,
+        and the message says to multiply instead:
+      </P>
+      <Ex name="operators/decimal-power.fails" />
       <H2>Negative numbers: two ways to divide</H2>
       <Ex name="operators/floor.warns" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
@@ -195,6 +200,11 @@ export const comparisonDoc: LessonDoc = {
       />
       <P>Two kinds of number never compare silently: an <C>Int</C> against a <C>Float</C> is refused, with the fix:</P>
       <Ex name="operators/int-float.fails" />
+      <P>
+        An <Link href="/docs/types/optionals/">optional</Link> compares with a plain value of its type: <C>found == 5</C>{" "}
+        is <C>true</C> only when <C>found</C> holds 5, and <C>false</C> when it is <C>none</C>:
+      </P>
+      <Ex name="operators/optional-equals" />
     </>
   ),
   deeper: (
@@ -246,6 +256,20 @@ export const precedenceDoc: LessonDoc = {
       </P>
       <Ex name="operators/default-chain" />
       <SrcRef file="tests/conformance/01-basics/default-groups-to-the-right.kav" label="tested" />
+      <H2>try and catch</H2>
+      <P>
+        <Link href="/docs/errors/try/">try</Link> binds as tightly as a minus sign, so <C>try count(t) + 1</C> is{" "}
+        <C>(try count(t)) + 1</C>. <Link href="/docs/errors/catch/">catch</Link> binds the loosest of all, so it
+        takes everything on its left:
+      </P>
+      <Ex name="operators/try-catch-order" />
+      <P>
+        So <C>count(&quot;x&quot;) + 1 catch 0</C> reads <C>(count(&quot;x&quot;) + 1) catch 0</C>. A{" "}
+        <C>catch</C> handles a call&apos;s own error, and the sum is not a call, so the compiler says <C>count</C>{" "}
+        is still not handled. Put brackets around the call and its <C>catch</C>, as above:
+      </P>
+      <Ex name="operators/catch-loosest.fails" />
+      <SrcRef file="docs/spec/01-basics/08-operators.md" label="spec 1.8 · precedence" />
       <Note><C>kavach fmt</C> never removes parentheses that help a reader.</Note>
     </>
   ),

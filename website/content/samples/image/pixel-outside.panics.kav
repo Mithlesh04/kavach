@@ -1,0 +1,7 @@
+use std.image
+
+fn main() {
+    const img = image.new(2, 1, [255, 0, 0, 255, 0, 0, 255, 255])
+    print(img.pixel(1, 0))
+    print(img.pixel(2, 0))       // x goes from 0 to 1
+}

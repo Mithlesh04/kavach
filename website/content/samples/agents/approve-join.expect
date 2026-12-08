@@ -9,6 +9,8 @@ refunded 900 on order 1
 Refunder request#1 Payments.refund(order: 1, amount: 900)
   verdict: approved by asha for finance (amount > 100)
   result: ok
+  prev: 0000000000000000000000000000000000000000000000000000000000000000
 Refunder finished after a restart: event #1 of refund: ok ()
+  prev: …
 $ kavach approvals
 no requests wait for approval

@@ -1,0 +1,8 @@
+use std.tensor
+
+fn main() {
+    const w = tensor.of([1.0] + (0..31).map(_ => -0.5))
+    const q = w.quantize(Quant.Q8)
+    print(q.blocks[0:4])            // the scale 0x2009, then 127 and -63
+    print(q.dequantize()[1])        // -63 steps of the scale
+}

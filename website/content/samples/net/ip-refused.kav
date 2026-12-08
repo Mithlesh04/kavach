@@ -1,0 +1,17 @@
+use std.net
+
+fn show(text: String) {
+    const n = net.parse_cidr(text) catch e => {
+        print(`refused: {e}`)
+        return
+    }
+    print(n)
+}
+
+fn main() {
+    show("10.0.0.0/8")
+    show("10.0.0.0/33")       // longer than an IPv4 address
+    show("010.0.0.1")         // a leading zero could mean octal
+    show("fe80::1%eth0")      // zones are refused
+    show("192.0.2.7/24")      // the address is kept as written
+}

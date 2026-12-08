@@ -1,0 +1,44 @@
+use std.cli
+use std.fs
+
+type PayError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order: Int, amount: Int) ! PayError
+}
+
+type Bank: Payments {
+    fn refund(self, order: Int, amount: Int) ! PayError {
+    }
+}
+
+agent Refunder {
+    settings AgentSettings(audit: Audit())
+    can Payments.refund
+
+    on refund(order: Int, amount: Int) ! PayError {
+        try Payments.refund(order, amount)
+    }
+}
+
+fn main() ! Error {
+    const log = "agents/Refunder/audit.log"
+    if cli.args().contains("change") {
+        // Someone who can write the file makes the first refund look smaller.
+        const text = try fs.read_text(log)
+        try fs.write_text(log, text.replace("amount: 400", "amount: 40"))
+        print("the first refund now says 40")
+        return
+    }
+    const bot = Refunder.start(Payments: Bank())
+    try bot.refund(1, 400)
+    try bot.refund(2, 300)
+    const chain_start = "  prev: " + "0".repeat(64)
+    for line in try fs.lines(log) {
+        // The time changes every run, and so does the hash that covers it:
+        // both are cut out here.
+        const text = line.split("Z ").last() ?? line
+        const shown = if text.starts_with("  prev: ") and text != chain_start { "  prev: …" } else { text }
+        print(shown)
+    }
+}

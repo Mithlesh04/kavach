@@ -1,6 +1,9 @@
 fn main() {
     print("".lines())
+    print("".split(","))
     print("abc".contains(""))
     print("abc".index_of("") ?? -1)
+    print("abc".last_index_of("") ?? -1)
+    print("abc".starts_with(""))
     print("abc".chars())
 }

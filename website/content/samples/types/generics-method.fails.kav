@@ -1,0 +1,7 @@
+fn size<T>(x: T) -> Int {
+    x.len()                              // nothing says T has a len
+}
+
+fn main() {
+    print(size([1, 2]))
+}

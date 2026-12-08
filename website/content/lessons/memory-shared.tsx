@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CodeBlock } from "@/components/code-block";
 import { C } from "@/components/inline-code";
 import { MemorySteps } from "@/components/memory-steps";
@@ -50,6 +51,11 @@ export const sharedDoc: LessonDoc = {
       <Ex name="memory/update-first" />
       <P>A wait hidden inside another function can&apos;t be seen while compiling, so it stops the program instead, with the same advice:</P>
       <Ex name="memory/update-through.panics" />
+      <P>
+        A file call reached that way is the exception: it runs at once and keeps the turn, so the update goes on
+        (<Link href="/docs/concurrency/how-tasks-run/#file-calls-are-waits-too">File calls are waits too</Link>):
+      </P>
+      <Ex name="memory/update-file" />
       <H2>A panic inside update</H2>
       <P>
         A panic in another task stops only that task. If it happens inside <C>update</C>&apos;s function, the value
@@ -94,7 +100,12 @@ export const sharedDoc: LessonDoc = {
       <CodeBlock code={specBlock("06-memory.md", "6.2", 4)} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>It depends on timing: when the two <C>update</C>s don&apos;t overlap, both end and nothing panics.</li>
-        <li>Only tasks started with <C>spawn cores</C> run at the same time; other tasks take turns, so they can&apos;t cross.</li>
+        <li>
+          Only tasks that compute on several cores at once can overlap: those started with <C>spawn cores</C>, in a
+          program <C>kavach build</C> makes with LLVM. <C>kavach run</C>, <C>run --native</C> and a Cranelift build
+          run such tasks in turn on one core, so the same program ends there without a panic. Other tasks take turns
+          at every <C>update</C>, so they can&apos;t cross.
+        </li>
         <li>The fix: never update two <C>Shared</C> values inside each other in both orders. Pick one order and keep it everywhere.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">

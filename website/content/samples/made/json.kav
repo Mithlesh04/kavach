@@ -1,0 +1,20 @@
+use std.json
+
+type User {
+    id: Int
+    name: String
+    password: String
+}
+
+fn main() {
+    const ok = json.decode<User without password>(`\{"id": 1, "name": "Asha"}`) catch _ => {
+        return
+    }
+    print(ok.name)
+    const sneaky = `\{"id": 1, "name": "Asha", "password": "x"}`
+    const bad = json.decode<User without password>(sneaky) catch e => {
+        print(e)                            // the field can't be smuggled in
+        return
+    }
+    print(bad.name)
+}

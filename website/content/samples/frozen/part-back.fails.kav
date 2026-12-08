@@ -1,0 +1,13 @@
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn lines_of(o: Order) -> [String] {
+    o.lines                                       // a copy of a part that can change
+}
+
+fn main() {
+    const order = Order(id: 7, lines: ["tea"]).freeze()
+    print(lines_of(order))
+}

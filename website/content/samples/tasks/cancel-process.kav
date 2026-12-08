@@ -1,0 +1,29 @@
+use std.time
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`released {self.name}`)
+    }
+}
+
+fn slow(name: String) -> Int {
+    const _guard = Guard(name: name)
+    time.sleep(5.seconds)
+    1
+}
+
+fn main() {
+    const plain = spawn slow("the task's guard")
+    const separate = spawn process slow("the process's guard")
+    time.sleep(1.seconds)
+    plain.cancel()       // stops at its wait: its guard is released
+    separate.cancel()    // ends the process at once: no `drop` runs
+    for t in [plain, separate] {
+        const _r = t.wait() catch e => {
+            print(e)
+            0
+        }
+    }
+}

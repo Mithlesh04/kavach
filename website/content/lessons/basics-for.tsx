@@ -116,6 +116,11 @@ export const forRangeDoc: LessonDoc = {
         <C>0..3</C> is 0, 1, 2. <C>1..=3</C> is 1, 2, 3. Ranges that leave the end out join without overlap:{" "}
         <C>0..n</C> then <C>n..m</C> never counts <C>n</C> twice.
       </P>
+      <P>
+        A range whose end comes before its start holds nothing, so <C>for i in 3..1</C> runs no round. To count
+        down, slice the list backwards with <Link href="/docs/collections/indexing-and-slicing/">[::-1]</Link>:
+      </P>
+      <Ex name="for/range-empty" />
       <H2>One past the end</H2>
       <P>
         A list&apos;s last index is <C>len() - 1</C>, so a loop to <C>..=items.len()</C> reads one item too many and

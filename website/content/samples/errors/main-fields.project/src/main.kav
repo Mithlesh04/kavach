@@ -1,0 +1,10 @@
+type ConfigError = NotFound(path: String) | Bad(line: Int)
+
+fn load(path: String) -> String ! ConfigError {
+    fail ConfigError.NotFound(path: path)
+}
+
+fn main() ! ConfigError {
+    const text = try load("app.toml")
+    print(text)
+}

@@ -143,8 +143,10 @@ export const rangeDoc: LessonDoc = {
       <Ex name="datatypes/range-bits.fails" />
       <P>
         Two ranges are two types, and a range is not a <C>bits</C> type: <C>Int&lt;range: 0..=255&gt;</C> is not{" "}
-        <C>UInt8</C>.
+        <C>UInt8</C>. Nor is a range an <C>Int</C>: give one where an <C>Int</C> is expected, and the compiler asks
+        you to convert it with <C>Int(…)</C>, which always works:
       </P>
+      <Ex name="datatypes/range-not-int.fails" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} label="spec 2.1 · Int<range: a..=b>" />
         <SrcRef file="docs/decisions/0137-numbers-in-types.md" label="decision 0137" />

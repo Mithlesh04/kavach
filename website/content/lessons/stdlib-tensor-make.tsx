@@ -60,6 +60,7 @@ export const tensorMakeDoc: LessonDoc = {
         <li><C>T</C> is written, and is a number of fixed size, as for <Link href="/docs/standard-library/bytes/">b.as_list&lt;T&gt;()</Link>: <C>Int8</C> to <C>Int</C>, <C>UInt8</C> to <C>UInt64</C>, <C>Float32</C> or <C>Float</C>. Another type is a compile error.</li>
         <li><C>b</C> holds exactly as many numbers as the shape counts. A byte too many, or too few, breaks the <C>require</C>.</li>
         <li>A block of a file read with <C>fs.map(path, at:, len:)</C> becomes a tensor in one call. The numbers are copied once, so they need no alignment. A tensor that shares the mapped file&apos;s memory, with no copy, is planned.</li>
+        <li>Weights kept in blocks of 8 or 4 bits with a scale each, as GGUF&apos;s <C>Q8_0</C> and <C>Q4_0</C>, are a <Link href="/docs/standard-library/tensors/quantized-tensors/">Quantized</Link> tensor, used with no copy.</li>
       </ul>
       <H2>Converting</H2>
       <P><C>Tensor&lt;U&gt;(t)</C> converts each number to <C>U</C>, as <C>U(x)</C> converts one:</P>

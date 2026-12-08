@@ -37,6 +37,7 @@ const PAGES: [string, string, string][] = [
   ["sorting-and-joining", "Sorting and joining", "sort, argsort, unique, percentile, concatenate, stack, split"],
   ["linear-algebra", "Linear algebra", "inv, solve, det, eig, svd, and Singular for a matrix with no inverse"],
   ["the-fft", "The FFT", "fft, ifft, a Spectrum of complex numbers, any length"],
+  ["quantized-tensors", "Quantized tensors", "Q8 and Q4 blocks as GGUF keeps them, used with no copy; dequantize; q @ x"],
 ];
 
 export const tensorDoc: LessonDoc = {

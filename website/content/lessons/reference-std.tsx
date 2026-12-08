@@ -7,13 +7,14 @@ import { SrcRef } from "@/components/src-ref";
 import type { LessonDoc } from "@/lib/chapter";
 import { course } from "@/lib/course";
 import { NOT_BUILT } from "@/lib/built-spec";
+import { testsOf } from "@/lib/conformance";
 import { findNode } from "@/lib/nav";
 import { filesOf, moduleDecls, moduleNameOf, stdlibFolders, type Decl } from "@/lib/outline";
 import { fileTables, specTables, type SpecTable } from "@/lib/spec-tables";
 import { H2, Note, P } from "./parts";
 import { Learn, Tables } from "./reference";
 import { Cell } from "./spec-table";
-import { WhatIsTested } from "./tested-table";
+import { countsOf, TestRows, WhatIsTested } from "./tested-table";
 
 // ---------- Standard Library Reference ----------
 //
@@ -35,7 +36,16 @@ const ELSEWHERE: Record<string, [string, string]> = {
   "std.literals": ["10-modules-and-packages/15-tagged-literals.md", "10.15"],
 };
 
-type StdModule = { title: string; key: string; file: string; number: string; folders: string[] };
+/**
+ * Spec sections that are part of a module, not modules of their own: the
+ * section's title, and the module whose page shows it after its own.
+ */
+const PART_OF: Record<string, string> = {
+  "Quantized tensors": "std.tensor",
+};
+
+type SpecPart = { file: string; number: string; title: string };
+type StdModule = { title: string; key: string; file: string; number: string; folders: string[]; parts: SpecPart[] };
 
 /** Chapter 14's files, each with its section number and title: `14.3`, `std.fs`. */
 const chapterFiles = fs
@@ -60,14 +70,17 @@ export const stdModules: StdModule[] = modulePages.map((s) => {
   const [file, number] = spec ? [spec.file, spec.number] : ELSEWHERE[s.title] ?? [];
   if (!file) throw new Error(`Reference: no spec section is titled ${s.title} (lib/course.ts)`);
   const folders = [...s.title.matchAll(/std\.(\w+)/g)].map((m) => m[1]).filter((f) => filesOf(f).length);
-  return { title: s.title, key: `std/${s.slug}`, file, number, folders };
+  const parts = chapterFiles.filter((c) => !c.notBuilt && PART_OF[c.title] === s.title);
+  return { title: s.title, key: `std/${s.slug}`, file, number, folders, parts };
 });
 
 // Every module has its page: a spec section or a stdlib folder without one fails the build.
 // A section the spec marks as not built yet (lib/built-spec.ts) gets its page when its code lands.
+// A section that is part of a module (PART_OF) is on that module's page.
 for (const c of chapterFiles) {
   if (c.notBuilt) continue;
-  if (!stdModules.some((m) => m.title === c.title)) throw new Error(`Reference: spec ${c.number} ${c.title} has no page in lib/course.ts`);
+  const page = PART_OF[c.title] ?? c.title;
+  if (!stdModules.some((m) => m.title === page)) throw new Error(`Reference: spec ${c.number} ${c.title} has no page in lib/course.ts`);
 }
 for (const f of stdlibFolders()) {
   if (!stdModules.some((m) => m.folders.includes(f))) throw new Error(`Reference: stdlib/${f}/ belongs to no module page in lib/course.ts`);
@@ -168,6 +181,22 @@ function moduleDoc(m: StdModule): LessonDoc {
         </div>
         {tablesOf(m.file, m.number).length ? <H2>What the spec lists</H2> : null}
         <Tables tables={tablesOf(m.file, m.number)} />
+        {m.parts.map((p) => (
+          <div key={p.number} className="flex flex-col gap-3">
+            <H2>{`${p.number} ${p.title}`}</H2>
+            <P>
+              Part of {m.title}, in a spec section of its own.{" "}
+              <SrcRef file={`docs/spec/${p.file}`} label={`spec ${p.number} · ${p.title}`} />
+            </P>
+            <Tables tables={tablesOf(p.file, p.number)} />
+            {testsOf(p.number).length ? (
+              <>
+                <P>What is tested of spec {p.number}: {countsOf(testsOf(p.number))}</P>
+                <TestRows tests={testsOf(p.number)} />
+              </>
+            ) : null}
+          </div>
+        ))}
         <Declarations m={m} />
         <WhatIsTested number={m.number} />
       </>
@@ -211,7 +240,7 @@ function Overview() {
             {stdModules.map((m) => (
               <tr key={m.key} className="border-b border-line align-top">
                 <td className="py-2 pr-4 whitespace-nowrap"><Link href={findNode(m.key)!.href}>{m.title}</Link></td>
-                <td className="py-2 pr-4 text-muted">{m.number}</td>
+                <td className="py-2 pr-4 text-muted">{[m.number, ...m.parts.map((p) => p.number)].join(", ")}</td>
                 <td className="py-2 text-muted">
                   {m.folders.length
                     ? m.folders.map((f) => <Cell key={f} text={contents.get(f) ?? filesOf(f).map((p) => `\`${p.split("/").pop()}\``).join(", ")} />)

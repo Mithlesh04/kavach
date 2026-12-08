@@ -1,0 +1,10 @@
+use std.tensor
+
+fn main() {
+    const w = tensor.of((0..64).map(i => Float32(i) / 8.0)).reshape([2, 32])
+    const q = w.quantize(Quant.Q8)              // 2 blocks of 34 bytes
+    print(q.blocks.len())
+    print(q.dequantize()[1, 0])                 // 4.0, as near as 8 bits get
+    const x = tensor.full([32], Float32(1.0))
+    print((q @ x).items)                        // each row's sum, near 62.0 and 190.0
+}

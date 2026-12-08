@@ -1,0 +1,9 @@
+fn make(room: Int) {
+    const (_send, _receive) = Channel<Int>(capacity: room)
+    print(`a channel with room for {room}`)
+}
+
+fn main() {
+    make(1)
+    make(0)
+}

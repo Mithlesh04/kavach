@@ -1,0 +1,8 @@
+use std.app
+use std.fs
+
+test "the save folder on a fake file system" uses Fs.write with Fs = fake {
+    const saves = try app.data_dir("Skyfall")
+    assert saves == "/fake/data/Skyfall"
+    assert not fs.exists(saves)          // nothing was made
+}

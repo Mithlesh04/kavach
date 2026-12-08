@@ -1,0 +1,23 @@
+use std.json
+use std.time.{Period}
+
+type Plan {
+    name: String
+    every: Period
+}
+
+fn main() ! Error {
+    const plan = try json.decode<Plan>(`\{"name": "monthly", "every": "P1M"}`)
+    print(plan.every.months)
+    print(json.stringify(Plan(name: "yearly", every: Period(months: 12))))
+    match json.decode<Plan>(`\{"name": "odd", "every": "one month"}`) {
+        ok(p) => print(p.every.iso()),
+        err(JsonError.Invalid(problems)) => {
+            for p in problems {
+                print(`[{p.path}] {p.expected}`)
+            }
+        }
+        err(e) => print(e)
+    }
+    print(json.schema<Period>())
+}

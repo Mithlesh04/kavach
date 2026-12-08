@@ -65,6 +65,10 @@ export const processDoc: LessonDoc = {
         while it waits, and a time limit (<C>.timeout</C>) all end the whole tree: through a job object on Windows,
         and a process group on Linux and macOS. So a timeout never leaves a simulator running behind it.
       </P>
+      <P>
+        A <C>wait()</C> after <C>kill()</C> gives the code 137 on Linux and macOS (128 plus <C>SIGKILL</C>&apos;s 9),
+        and 1 on Windows. The code differs by system, so this page runs no sample of it.
+      </P>
       <H2>What it cost</H2>
       <P>
         <C>cpu_ms</C> and <C>peak_bytes</C> say how long a program used the processor and the most memory it held, so a

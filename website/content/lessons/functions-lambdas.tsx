@@ -81,6 +81,12 @@ export const writingLambdaDoc: LessonDoc = {
     <>
       <Syntax code={"x => x * 2\n(a, b) => a + b\nmsg => {\n    debug(msg)\n    msg.len()\n}"} />
       <Ex name="functions/sub-lambda" />
+      <P>
+        A lambda&apos;s parameter types come from where it is used. Where nothing says, or to make them clear, write
+        them in brackets, as in a function:
+      </P>
+      <Ex name="functions/lambda-typed" />
+      <SrcRef file="docs/spec/03-functions.md" label="spec 3.3 · lambdas" />
     </>
   ),
 };

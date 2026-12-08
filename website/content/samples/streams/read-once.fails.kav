@@ -1,0 +1,6 @@
+fn main() {
+    const lines: Stream<String> = ["ERROR a", "WARN b"]
+    const errors = lines.count(l => l.contains("ERROR"))
+    const warnings = lines.count(l => l.contains("WARN"))
+    print(errors + warnings)
+}
