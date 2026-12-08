@@ -6,7 +6,9 @@
 //! `window.open` gives, as numbers, and the changes `set_id` makes later.
 
 use winit::dpi::{PhysicalPosition, PhysicalSize};
-use winit::window::{CursorIcon, ResizeDirection, Window, WindowAttributes, WindowLevel};
+use winit::window::{
+    CursorIcon, ResizeDirection, UserAttentionType, Window, WindowAttributes, WindowLevel,
+};
 
 /// The bits of the settings' flags, as `std.window` gives them.
 pub const RESIZABLE: i64 = 1;
@@ -33,6 +35,14 @@ pub const CURSOR: i64 = 7;
 /// pointer (spec 14.22.3).
 pub const DRAG: i64 = 8;
 pub const RESIZE: i64 = 9;
+/// The window's state (spec 14.22.6): minimized, maximized, back to its
+/// own size and place; shown or hidden (`values[0]`); and a request for
+/// the person's attention.
+pub const MINIMIZE: i64 = 10;
+pub const MAXIMIZE: i64 = 11;
+pub const RESTORE: i64 = 12;
+pub const VISIBLE: i64 = 13;
+pub const ATTENTION: i64 = 14;
 
 /// The largest side of a window, in pixels: also a side with no limit.
 const MOST: i64 = 16_384;
@@ -149,8 +159,33 @@ pub(crate) fn apply(w: &Window, which: i64, values: &[i64]) {
         RESIZE => {
             let _ = w.drag_resize_window(edge(at(0)));
         }
+        // `maximize()` and `restore()` leave full screen and the task bar
+        // too, so the state is the one asked for (spec 14.22.6).
+        MINIMIZE => w.set_minimized(true),
+        MAXIMIZE | RESTORE => {
+            w.set_fullscreen(None);
+            w.set_minimized(false);
+            w.set_maximized(which == MAXIMIZE);
+        }
+        VISIBLE => w.set_visible(on),
+        ATTENTION => w.request_user_attention(Some(UserAttentionType::Informational)),
         _ => {}
     }
+}
+
+/// Window `w`'s state, numbered as `std.window`'s `WindowState` is.
+/// Wayland doesn't say whether a window is minimized: there it never is.
+pub(crate) fn state_of(w: &Window) -> i64 {
+    let minimized = w.is_minimized().unwrap_or(false);
+    crate::events::state_number(minimized, w.fullscreen().is_some(), w.is_maximized())
+}
+
+/// Window `n`'s state now, read from `w`, with a `StateChanged` for the
+/// program when it isn't the one it was last told (spec 14.22.6).
+pub(crate) fn look_at_state(n: i64, w: &Window) -> i64 {
+    let now = state_of(w);
+    crate::inbox::hub().change(n, |inbox| crate::events::state_seen(inbox, now));
+    now
 }
 
 /// The pointer shapes, in the order of `std.window`'s `Cursor`; its
@@ -252,8 +287,10 @@ pub(crate) fn origin(w: &Window) -> (i64, i64) {
         .map_or((0, 0), |p| (i64::from(p.x), i64::from(p.y)))
 }
 
-/// What `info` asks for: a window's handle (spec 14.22.3).
+/// What `info` asks for: a window's handle (spec 14.22.3), and its
+/// state (spec 14.22.6).
 pub const HANDLE: i64 = 1;
+pub const STATE: i64 = 2;
 
 /// Window `w`'s handle: its windowing system (1 Win32, 2 X11, 3 Wayland,
 /// 4 AppKit, 0 another), the window, and the connection to the system,

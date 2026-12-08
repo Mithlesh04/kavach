@@ -59,6 +59,14 @@ pub const FILE_DROPPED: i64 = 22;
 pub const FILE_HOVER_ENDED: i64 = 23;
 /// The desktop's preferences changed (spec 14.22.4).
 pub const PREFERENCES_CHANGED: i64 = 24;
+/// The window's state changed (spec 14.22.6): it is `a` now.
+pub const STATE_CHANGED: i64 = 25;
+
+/// A window's states, numbered as `std.window`'s `WindowState` is.
+pub const NORMAL: i64 = 0;
+pub const MINIMIZED: i64 = 1;
+pub const MAXIMIZED: i64 = 2;
+pub const FULLSCREEN: i64 = 3;
 
 /// The bits of the modifiers held, as `std.window` reads them.
 pub const SHIFT: u8 = 1;
@@ -139,6 +147,31 @@ impl Press {
     pub(crate) fn clicks(&self) -> u32 {
         self.clicks.max(1)
     }
+}
+
+/// A window's state from what the system says of it: minimized comes
+/// first, whatever it was before, then full screen (spec 14.22.6).
+pub(crate) fn state_number(minimized: bool, fullscreen: bool, maximized: bool) -> i64 {
+    if minimized {
+        MINIMIZED
+    } else if fullscreen {
+        FULLSCREEN
+    } else if maximized {
+        MAXIMIZED
+    } else {
+        NORMAL
+    }
+}
+
+/// The window's state is `now`: a `StateChanged` for the program when it
+/// was last told another, and whether one came.
+pub(crate) fn state_seen(inbox: &mut Inbox, now: i64) -> bool {
+    if inbox.state == now {
+        return false;
+    }
+    inbox.state = now;
+    inbox.push(plain(STATE_CHANGED, now as f64, 0.0));
+    true
 }
 
 /// The modifiers' bits.

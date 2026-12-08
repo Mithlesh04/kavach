@@ -3,12 +3,14 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 // std.window.decoding (spec 14.22, decision 0104): the runtime's events,
-// five numbers and a text each, turned into `Event`s, for `std.window`.
+// five numbers and a text each, turned into `Event`s, for `std.window`,
+// and a window's state from its number (spec 14.22.6).
 // `decoded` is a method without `pub`, so only the standard library
 // calls it (spec 10.1).
 
 use std.window
 use std.window.{AppWindow, Event, Modifiers}
+use std.window.state.{WindowState}
 
 extend AppWindow {
     /// The runtime's events of this window, five numbers each, as
@@ -22,6 +24,27 @@ extend AppWindow {
             out.push(event_of(Int(numbers[at]), numbers[at + 1], numbers[at + 2], more, texts[i]))
         }
         out
+    }
+
+    /// The state the runtime numbers `n`, for `state()` (spec 14.22.6).
+    fn state_numbered(self, n: Int) -> WindowState {
+        state_of(n)
+    }
+}
+
+/// A window's state from the runtime's number; `Normal` for a number it
+/// doesn't give.
+fn state_of(n: Int) -> WindowState
+    example state_of(0) == WindowState.Normal
+    example state_of(1) == WindowState.Minimized
+    example state_of(3) == WindowState.Fullscreen
+    example state_of(9) == WindowState.Normal
+{
+    match n {
+        1 => WindowState.Minimized,
+        2 => WindowState.Maximized,
+        3 => WindowState.Fullscreen,
+        _ => WindowState.Normal,
     }
 }
 
@@ -71,6 +94,7 @@ fn event_of(kind: Int, a: Float, b: Float, more: [Float], text: String) -> Event
     example event_of(20, -1920.0, 40.0, [0.0, 0.0], "") == Event.Moved(x: -1920, y: 40)
     example event_of(22, 0.0, 0.0, [0.0, 0.0], "notes.txt") == Event.FileDropped(path: "notes.txt")
     example event_of(24, 0.0, 0.0, [0.0, 0.0], "") == Event.PreferencesChanged
+    example event_of(25, 2.0, 0.0, [0.0, 0.0], "") == Event.StateChanged(state: WindowState.Maximized)
 {
     match kind {
         0 => Event.Closed,
@@ -97,6 +121,7 @@ fn event_of(kind: Int, a: Float, b: Float, more: [Float], text: String) -> Event
         22 => Event.FileDropped(path: text),
         23 => Event.FileHoverEnded,
         24 => Event.PreferencesChanged,
+        25 => Event.StateChanged(state: state_of(Int(a))),
         _ => touch_of(a, b, text),
     }
 }

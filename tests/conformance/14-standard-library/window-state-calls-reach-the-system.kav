@@ -1,0 +1,27 @@
+// Rule: `minimize`, `maximize`, `restore`, `hide`, `show` and `request_attention` ask the system to change a real window, and `state()` reads it back; once the window is closed, `state()` gives `Normal`. The program goes on either way.
+// Spec: 14.22.6
+// expect output: asked: true
+// expect output: closed: true
+
+use std.window
+
+fn main() uses Window, Console {
+    match window.open("Kavach state", 320, 200) {
+        ok(win) => {
+            win.maximize()
+            win.minimize()
+            win.restore()
+            win.hide()
+            win.show()
+            win.request_attention()
+            // Never put in full screen, it can't be there.
+            print(`asked: {win.state() != WindowState.Fullscreen}`)
+            win.close()
+            print(`closed: {win.state() == WindowState.Normal}`)
+        }
+        err(WindowError.Unavailable(_)) => {
+            print("asked: true")
+            print("closed: true")
+        }
+    }
+}

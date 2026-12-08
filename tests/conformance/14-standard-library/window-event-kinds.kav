@@ -1,11 +1,12 @@
-// Rule: `Event` is `Closed`, `Resized`, `Scaled`, `Focused`, `Key`, `Text`, `MouseMoved`, `MouseButton`, `Wheel`, `Motion`, `PadConnected`, `PadGone`, `PadButton`, `PadAxis`, `Touch`, `Redraw`, `Woken`, `MouseEntered`, `MouseLeft`, `Composing`, `Moved`, `FileHovered`, `FileDropped`, `FileHoverEnded` or `PreferencesChanged`, with the fields the spec names.
-// Spec: 14.22, 14.22.3, 14.22.4
+// Rule: `Event` is `Closed`, `Resized`, `Scaled`, `Focused`, `Key`, `Text`, `MouseMoved`, `MouseButton`, `Wheel`, `Motion`, `PadConnected`, `PadGone`, `PadButton`, `PadAxis`, `Touch`, `Redraw`, `Woken`, `MouseEntered`, `MouseLeft`, `Composing`, `Moved`, `FileHovered`, `FileDropped`, `FileHoverEnded`, `PreferencesChanged` or `StateChanged`, with the fields the spec names.
+// Spec: 14.22, 14.22.3, 14.22.4, 14.22.6
 // expect output: Touch(id: 3, x: 1.5, y: 2.5, phase: "Began", pressure: 1.0) 3 Began
 // expect output: PadAxis(pad: 0, axis: "LeftX", value: -1.0) LeftX
 // expect output: Redraw draw again
 // expect output: Woken look again
 // expect output: Composing(text: "かな", from: 0, to: 2) かな
 // expect output: Moved(x: -10, y: 20) moved to -10 20
+// expect output: StateChanged(state: Maximized) now Maximized
 
 use std.window
 
@@ -36,6 +37,7 @@ fn said(e: Event) -> String {
         Event.FileDropped(path) => `dropped: {path}`,
         Event.FileHoverEnded => "dragged away",
         Event.PreferencesChanged => "read the preferences again",
+        Event.StateChanged(state) => `now {state}`,
     }
 }
 
@@ -47,6 +49,7 @@ fn main() {
         Event.Woken,
         Event.Composing(text: "かな", from: 0, to: 2),
         Event.Moved(x: -10, y: 20),
+        Event.StateChanged(state: WindowState.Maximized),
     ]
     for e in events {
         print(`{e} {said(e)}`)

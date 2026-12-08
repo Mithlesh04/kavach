@@ -190,14 +190,20 @@ impl App {
                 vec![x - ox, y - oy]
             }
             settings::HANDLE => settings::handle_of(w),
+            settings::STATE => vec![settings::look_at_state(n, w)],
             _ => Vec::new(),
         }
     }
 }
 
-/// What `info` gives for a closed window: all 0.
+/// What `info` gives for a closed window: all 0, `Normal` for its state.
 fn unknown(which: i64) -> Vec<i64> {
-    vec![0; if which == settings::HANDLE { 3 } else { 2 }]
+    let count = match which {
+        settings::HANDLE => 3,
+        settings::STATE => 1,
+        _ => 2,
+    };
+    vec![0; count]
 }
 
 impl ApplicationHandler<Command> for App {
@@ -233,6 +239,9 @@ impl ApplicationHandler<Command> for App {
                 }
                 if let Some(w) = self.windows.get(&n) {
                     settings::apply(w, which, &values);
+                    if (settings::MINIMIZE..=settings::RESTORE).contains(&which) {
+                        settings::look_at_state(n, w);
+                    }
                 }
             }
             Command::Title(n, title) => {
@@ -243,6 +252,7 @@ impl ApplicationHandler<Command> for App {
             Command::Fullscreen(n, on) => {
                 if let Some(w) = self.windows.get(&n) {
                     w.set_fullscreen(on.then_some(Fullscreen::Borderless(None)));
+                    settings::look_at_state(n, w);
                 }
             }
             Command::LockCursor(n, on) => {
@@ -314,6 +324,15 @@ impl ApplicationHandler<Command> for App {
             preferences::look(self.windows.keys().copied());
         }
         let redraw = matches!(event, WindowEvent::RedrawRequested);
+        // No system tells each change of a window's state, so it is
+        // looked at when the window may have changed (spec 14.22.6).
+        let may_have_changed = matches!(
+            event,
+            WindowEvent::Resized(_)
+                | WindowEvent::Moved(_)
+                | WindowEvent::Focused(_)
+                | WindowEvent::Occluded(_)
+        );
         // A window given pixels shows them again by itself (spec 14.22.5).
         if redraw {
             pixels::again(&mut self.pixels, n, self.windows.get(&n));
@@ -325,6 +344,9 @@ impl ApplicationHandler<Command> for App {
             events.into_iter().for_each(|e| inbox.push(e));
             any
         });
+        if let (true, Some(w)) = (may_have_changed, self.windows.get(&n)) {
+            settings::look_at_state(n, w);
+        }
         // A window the program draws into is drawn again before the
         // system goes on: so while a person drags its border, it is drawn
         // at each new size (spec 14.22).

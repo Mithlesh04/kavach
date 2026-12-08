@@ -1,0 +1,25 @@
+// Rule: `minimize()`, `maximize()` and `restore()` give a window the state `Minimized`, `Maximized` and `Normal`, and `maximize()` leaves full screen; `set_fullscreen(true)` gives `Fullscreen`; `hide()`, `show()` and `request_attention()` leave the state as it was.
+// Spec: 14.22.6, 11.5
+// expect test pass
+
+use std.window
+
+test "each call gives the state it asks for" uses Window with Window = fake {
+    const win = try window.open("Editor", 800, 600)
+    assert win.state() == WindowState.Normal
+    win.maximize()
+    assert win.state() == WindowState.Maximized
+    win.minimize()
+    assert win.state() == WindowState.Minimized
+    win.restore()
+    assert win.state() == WindowState.Normal
+    win.set_fullscreen(true)
+    assert win.state() == WindowState.Fullscreen
+    win.maximize()
+    assert win.state() == WindowState.Maximized
+    assert win.size().width == 800             // out of full screen
+    win.hide()
+    win.request_attention()
+    win.show()
+    assert win.state() == WindowState.Maximized
+}

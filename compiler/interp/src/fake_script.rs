@@ -104,6 +104,16 @@ fn raw_event(e: &Value<'_>) -> Option<crate::fake_window::Raw> {
         }
         _ => 0.0,
     };
+    // A window's state, numbered as `std.window`'s `WindowState` is.
+    let state = match get("state") {
+        Some(Value::Variant { name, .. }) => match &**name {
+            "Minimized" => 1.0,
+            "Maximized" => 2.0,
+            "Fullscreen" => 3.0,
+            _ => 0.0,
+        },
+        _ => 0.0,
+    };
     let (kind, a, b, more, t) = match &**name {
         "Closed" => (0, 0.0, 0.0, [0.0, 0.0], String::new()),
         "Resized" => (1, num("width"), num("height"), [0.0, 0.0], String::new()),
@@ -141,6 +151,7 @@ fn raw_event(e: &Value<'_>) -> Option<crate::fake_window::Raw> {
         "FileHovered" => (21, 0.0, 0.0, [0.0, 0.0], text("path")),
         "FileDropped" => (22, 0.0, 0.0, [0.0, 0.0], text("path")),
         "PreferencesChanged" => (24, 0.0, 0.0, [0.0, 0.0], String::new()),
+        "StateChanged" => (25, state, 0.0, [0.0, 0.0], String::new()),
         _ => (23, 0.0, 0.0, [0.0, 0.0], String::new()),
     };
     Some(crate::fake_window::Raw::new(kind, a, b, more, &t))

@@ -231,3 +231,49 @@ fn preferences_are_the_case_s_until_they_change() {
     assert!(dark, "some cases are dark");
     assert!(changes > 0, "some cases change them");
 }
+
+#[test]
+fn each_state_call_gives_its_state_and_one_state_changed() {
+    let mut w = Windows::scripted(Vec::new());
+    let n = open(&mut w, 640, 480);
+    let state = |w: &Windows| w.info(n, 2);
+    assert_eq!(state(&w), vec![0], "Normal at first");
+    // Maximize, minimize, restore, restore again: the last changes
+    // nothing; hiding (13) and attention (14) aren't states.
+    for (what, now) in [(11, 2), (10, 1), (12, 0), (12, 0), (13, 0), (14, 0)] {
+        w.set(n, what, &[0]);
+        assert_eq!(state(&w), vec![now], "after {what}");
+    }
+    let changed = |s: f64| Raw::new(STATE_CHANGED, s, 0.0, [0.0, 0.0], "");
+    assert_eq!(
+        w.events(n, false),
+        vec![changed(2.0), changed(1.0), changed(0.0)]
+    );
+    // Full screen, then maximized: out of full screen, at the size before.
+    w.set_fullscreen(n, true);
+    assert_eq!(state(&w), vec![3]);
+    w.set(n, 11, &[]);
+    assert_eq!((state(&w), w.size(n)), (vec![2], (640, 480)));
+    let got = kinds(&w.events(n, false));
+    assert_eq!(got, vec![RESIZED, STATE_CHANGED, RESIZED, STATE_CHANGED]);
+    w.close(n);
+    w.set(n, 10, &[]);
+    assert_eq!(state(&w), vec![0], "a closed window is Normal");
+    assert!(w.events(n, false).is_empty());
+}
+
+#[test]
+fn a_scripted_state_changed_is_what_state_reads() {
+    let script = vec![
+        Raw::new(STATE_CHANGED, 3.0, 0.0, [0.0, 0.0], ""),
+        Raw::new(STATE_CHANGED, 1.0, 0.0, [0.0, 0.0], ""),
+    ];
+    let mut w = Windows::scripted(script);
+    let n = open(&mut w, 640, 480);
+    w.events(n, true);
+    assert_eq!(w.info(n, 2), vec![3]);
+    w.events(n, true);
+    assert_eq!(w.info(n, 2), vec![1]);
+    w.set(n, 12, &[]);
+    assert_eq!(w.info(n, 2), vec![0], "restored");
+}

@@ -1,0 +1,14 @@
+// Rule: Minimizing, maximizing, restoring, hiding or showing a window, and reading its state, need `Window`.
+// Spec: 14.22.6, 8.1
+// expect compile error
+
+use std.window
+
+pub fn minimize_all(wins: [AppWindow]) uses Input {
+    for win in wins {
+        win.minimize()      // error: `minimize_all` uses Window (through `minimize`), but its `uses` clause doesn't list it
+    }
+}
+
+fn main() {
+}

@@ -1,0 +1,13 @@
+// Rule: A scripted `StateChanged`, as a person minimizing the window through the task bar would give, is what `state()` reads after it.
+// Spec: 14.22.6, 11.8
+// expect test pass
+
+use std.window
+
+test "the person minimized the window" uses Window with Window = fake(events: [Event.StateChanged(state: WindowState.Minimized)]) {
+    const win = try window.open("Editor", 800, 600)
+    assert win.events() == [Event.StateChanged(state: WindowState.Minimized)]
+    assert win.state() == WindowState.Minimized
+    win.restore()
+    assert win.state() == WindowState.Normal
+}

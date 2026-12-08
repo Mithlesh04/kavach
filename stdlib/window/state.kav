@@ -1,0 +1,56 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.window.state (spec 14.22.6): minimizing, maximizing, restoring,
+// hiding and showing a window, as a title bar the program draws itself
+// asks, and what state it is in. The runtime asks the system
+// (`runtime/window/src/settings.rs`); `std.window` brings this in, so
+// every window has these methods.
+
+use std.window
+use std.window.{AppWindow}
+
+/// What a window is now: at its own size and place, put away in the
+/// task bar or the dock, filling the screen but the task bar, or
+/// filling the whole screen.
+pub type WindowState = Normal | Minimized | Maximized | Fullscreen
+
+extend AppWindow {
+    /// Puts the window away, into the task bar or the dock.
+    pub fn minimize(self) uses Window {
+        window.set_id(self.number(), 10, [])
+    }
+
+    /// Makes it fill the screen it is on, but the task bar.
+    pub fn maximize(self) uses Window {
+        window.set_id(self.number(), 11, [])
+    }
+
+    /// Gives it back its own size and place: out of the task bar, out of
+    /// maximized and out of full screen.
+    pub fn restore(self) uses Window {
+        window.set_id(self.number(), 12, [])
+    }
+
+    /// Takes it off the screen and out of the task bar; its state stays.
+    pub fn hide(self) uses Window {
+        window.set_id(self.number(), 13, [0])
+    }
+
+    /// Shows a hidden window again.
+    pub fn show(self) uses Window {
+        window.set_id(self.number(), 13, [1])
+    }
+
+    /// Asks the person to look at the window: its task bar button
+    /// flashes, or its dock icon bounces.
+    pub fn request_attention(self) uses Window {
+        window.set_id(self.number(), 14, [])
+    }
+
+    /// What the window is now; `Normal` once it is closed.
+    pub fn state(self) -> WindowState uses Window {
+        self.state_numbered(window.info_id(self.number(), 2).first() ?? 0)
+    }
+}

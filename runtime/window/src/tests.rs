@@ -335,3 +335,38 @@ fn an_owner_closes_the_windows_it_owns() {
     assert!(s.has(settings::POPUP) && s.has(settings::MODAL));
     assert_eq!(Settings::plain(10, 10).owner, 0);
 }
+
+#[test]
+fn a_window_s_state_is_numbered_as_std_window_numbers_it() {
+    use super::events::state_number;
+    // Minimized, full screen, maximized: what the system says.
+    for (said, state) in [
+        ((false, false, false), NORMAL),
+        ((true, false, false), MINIMIZED),
+        ((true, true, true), MINIMIZED),
+        ((false, false, true), MAXIMIZED),
+        ((false, true, false), FULLSCREEN),
+        ((false, true, true), FULLSCREEN),
+    ] {
+        assert_eq!(state_number(said.0, said.1, said.2), state, "{said:?}");
+    }
+    assert_eq!([NORMAL, MINIMIZED, MAXIMIZED, FULLSCREEN], [0, 1, 2, 3]);
+    assert_eq!(unknown(settings::STATE), vec![NORMAL], "a closed window");
+}
+
+#[test]
+fn each_change_of_state_gives_one_state_changed_in_order() {
+    use super::events::state_seen;
+    let mut inbox = Inbox::default();
+    let changed = |s: i64| plain(STATE_CHANGED, s as f64, 0.0);
+    assert!(!state_seen(&mut inbox, NORMAL), "no change");
+    for s in [MAXIMIZED, MAXIMIZED, MINIMIZED, NORMAL, NORMAL] {
+        state_seen(&mut inbox, s);
+    }
+    let got: Vec<Event> = inbox.events.drain(..).collect();
+    assert_eq!(
+        got,
+        vec![changed(MAXIMIZED), changed(MINIMIZED), changed(NORMAL)]
+    );
+    assert_eq!(inbox.state, NORMAL);
+}

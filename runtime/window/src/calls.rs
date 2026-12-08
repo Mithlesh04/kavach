@@ -53,14 +53,16 @@ pub fn set_fullscreen(n: i64, on: bool) {
     tell(Command::Fullscreen(n, on));
 }
 
-/// Makes change `which` to window `n`, with `values` (spec 14.22.3).
+/// Makes change `which` to window `n`, with `values` (spec 14.22.3,
+/// 14.22.6).
 pub fn set(n: i64, which: i64, values: Vec<i64>) {
     tell(Command::Set(n, which, values));
 }
 
 /// What `info_id` asks of window `n` (spec 14.22.3): its position
-/// (`which` 0), `(0, 0)` once it is closed; or its handle (1), all 0 once
-/// it is closed.
+/// (`which` 0), `(0, 0)` once it is closed; its handle (1), all 0 once
+/// it is closed; or its state (2, spec 14.22.6), `Normal` once it is
+/// closed.
 pub fn info(n: i64, which: i64) -> Vec<i64> {
     let (reply, answer) = mpsc::channel();
     let asked = proxy().is_ok_and(|p| p.send_event(Command::Ask(n, which, reply)).is_ok());

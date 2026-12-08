@@ -6,13 +6,15 @@
 // comes to them. The runtime opens them and gathers their events
 // (`runtime/window`), by the window's number; this file gives windows
 // their methods; `decoding.kav` turns the runtime's numbers into
-// `Event`s.
+// `Event`s; `state.kav` minimizes, maximizes, hides and shows them.
 
 use std.input
 use std.window
 use std.window.decoding
 use std.window.desktop
 use std.window.pixels
+use std.window.state
+use std.window.state.{WindowState}
 pub use std.window.desktop.{preferences}
 
 /// Why a window couldn't be opened: the system shows no windows here, as
@@ -30,7 +32,7 @@ pub type Modifiers {
 /// Something that happened to a window, or to a gamepad (spec 14.26).
 /// From `Key` to `Composing`, but `Redraw` and `Woken`, they come only
 /// after `listen_input()`.
-pub type Event = Closed | Resized(width: Int, height: Int) | Scaled(factor: Float) | Focused(on: Bool) | Key(key: String, down: Bool, name: String = "", repeat: Bool = false, modifiers: Modifiers = Modifiers()) | Text(text: String) | MouseMoved(x: Float, y: Float, modifiers: Modifiers = Modifiers()) | MouseButton(button: Int, down: Bool, clicks: Int = 1, modifiers: Modifiers = Modifiers()) | Wheel(x: Float, y: Float, pixels: Bool = false, phase: String = "Moved", modifiers: Modifiers = Modifiers()) | Motion(x: Float, y: Float) | PadConnected(pad: Int, name: String) | PadGone(pad: Int) | PadButton(pad: Int, button: String, down: Bool) | PadAxis(pad: Int, axis: String, value: Float) | Touch(id: Int, x: Float, y: Float, phase: String, pressure: Float) | Redraw | Woken | MouseEntered | MouseLeft | Composing(text: String, from: Int, to: Int) | Moved(x: Int, y: Int) | FileHovered(path: String) | FileDropped(path: String) | FileHoverEnded | PreferencesChanged
+pub type Event = Closed | Resized(width: Int, height: Int) | Scaled(factor: Float) | Focused(on: Bool) | Key(key: String, down: Bool, name: String = "", repeat: Bool = false, modifiers: Modifiers = Modifiers()) | Text(text: String) | MouseMoved(x: Float, y: Float, modifiers: Modifiers = Modifiers()) | MouseButton(button: Int, down: Bool, clicks: Int = 1, modifiers: Modifiers = Modifiers()) | Wheel(x: Float, y: Float, pixels: Bool = false, phase: String = "Moved", modifiers: Modifiers = Modifiers()) | Motion(x: Float, y: Float) | PadConnected(pad: Int, name: String) | PadGone(pad: Int) | PadButton(pad: Int, button: String, down: Bool) | PadAxis(pad: Int, axis: String, value: Float) | Touch(id: Int, x: Float, y: Float, phase: String, pressure: Float) | Redraw | Woken | MouseEntered | MouseLeft | Composing(text: String, from: Int, to: Int) | Moved(x: Int, y: Int) | FileHovered(path: String) | FileDropped(path: String) | FileHoverEnded | PreferencesChanged | StateChanged(state: WindowState)
 
 /// A side or corner of a window, to resize it from (spec 14.22.3).
 pub type Edge = North | South | East | West | NorthEast | NorthWest | SouthEast | SouthWest

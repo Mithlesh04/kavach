@@ -1,0 +1,17 @@
+// Rule: One `StateChanged(state)` comes for each change of a window's state, in the order of the changes; a call that changes nothing, and hiding, give none.
+// Spec: 14.22.6, 11.5
+// expect test pass
+
+use std.window
+
+test "one StateChanged for each change, in order" uses Window with Window = fake {
+    const win = try window.open("Editor", 800, 600)
+    win.maximize()
+    win.minimize()
+    win.restore()
+    win.restore()                   // already Normal: no event
+    win.hide()                      // not a state: no event
+    win.show()
+    assert win.poll() == [Event.StateChanged(state: WindowState.Maximized), Event.StateChanged(state: WindowState.Minimized), Event.StateChanged(state: WindowState.Normal)]
+    assert win.poll().is_empty()
+}

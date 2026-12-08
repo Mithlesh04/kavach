@@ -15,6 +15,10 @@
 
 use std::collections::{BTreeMap, VecDeque};
 
+#[path = "fake_one_window.rs"]
+mod one_window;
+use one_window::FakeWindow;
+
 /// Fake screens and frames of `std.gpu` are numbered from here, apart
 /// from the real ones (a canvas's) that the same case may have.
 pub(crate) const FAKE_BASE: i64 = 1 << 40;
@@ -79,64 +83,7 @@ const COMPOSING: u8 = 19;
 const MOVED: u8 = 20;
 const DROPPED: u8 = 22;
 const PREFERENCES_CHANGED: u8 = 24;
-
-#[derive(Debug, Default)]
-struct FakeWindow {
-    size: (i64, i64),
-    before_fullscreen: Option<(i64, i64)>,
-    position: (i64, i64),
-    least: (i64, i64),
-    most: (i64, i64),
-    resizable: bool,
-    owner: i64,
-    listening: bool,
-    closed: bool,
-    /// `Closed` was given: no generated event comes after it.
-    ended: bool,
-    /// Generated events still to come before `Closed`.
-    left: u64,
-    /// What the window's own changes give, before anything else.
-    own: VecDeque<Raw>,
-    /// The texts of the events taken last (`texts_id`).
-    texts: Vec<String>,
-    /// Whether it got a GPU screen, or pixels (spec 14.22.5).
-    screen: bool,
-    pixels: bool,
-}
-
-impl FakeWindow {
-    /// `size` kept within the smallest and largest size (0: no limit).
-    fn fit(&self, size: (i64, i64)) -> (i64, i64) {
-        let side = |v: i64, least: i64, most: i64| {
-            let v = v.max(least).max(1);
-            if most > 0 { v.min(most) } else { v }
-        };
-        (
-            side(size.0, self.least.0, self.most.0),
-            side(size.1, self.least.1, self.most.1),
-        )
-    }
-
-    /// Sets the size, with the `Resized` that follows when it changed.
-    fn resize(&mut self, size: (i64, i64)) {
-        let size = self.fit(size);
-        if size != self.size {
-            self.size = size;
-            let r = Raw::new(RESIZED, size.0 as f64, size.1 as f64, [0.0, 0.0], "");
-            self.own.push_back(r);
-        }
-    }
-
-    /// What an event given to the program says about the window now.
-    fn follow(&mut self, e: &Raw) {
-        match e.kind() {
-            RESIZED => self.size = (e.numbers[1] as i64, e.numbers[2] as i64),
-            MOVED => self.position = (e.numbers[1] as i64, e.numbers[2] as i64),
-            CLOSED => self.ended = true,
-            _ => {}
-        }
-    }
-}
+const STATE_CHANGED: u8 = 25;
 
 /// The case's windows.
 #[derive(Debug)]
@@ -218,6 +165,8 @@ impl Windows {
             return out;
         }
         out.extend(w.own.drain(..));
+        // The window's own changes are made already.
+        let own = out.len();
         if let Some(script) = self.script.as_mut() {
             if self.scripted == Some(n) {
                 // Input before `listen_input()` is lost, as on a system.
@@ -246,7 +195,7 @@ impl Windows {
             }
         }
         let w = self.windows.get_mut(&n).expect("open");
-        for e in &out {
+        for e in &out[own..] {
             w.follow(e);
         }
         w.texts = out.iter().map(|e| e.text.clone()).collect();
@@ -296,38 +245,35 @@ impl Windows {
                 w.resize(w.size);
             }
             4 => w.resizable = at(0) != 0,
-            // Its border, the pointer's shape and its place above others
-            // show nothing here; a drag or resize by the system follows no
-            // real pointer.
+            // Minimized, maximized, restored (spec 14.22.6).
+            10 => w.changing(|w| w.minimized = true),
+            11 | 12 => w.changing(|w| {
+                w.fullscreen(false);
+                (w.minimized, w.maximized) = (false, what == 11);
+            }),
+            // Its border, the pointer's shape, its place above others,
+            // hiding, showing and asking for attention show nothing here;
+            // a drag or resize by the system follows no real pointer.
             _ => {}
         }
     }
 
-    /// `window.info_id`: where it is (0), or its native handle (1),
-    /// which a fake window has none of.
+    /// `window.info_id`: where it is (0), its native handle (1), which a
+    /// fake window has none of, or its state (2, spec 14.22.6).
     pub(crate) fn info(&self, n: i64, what: i64) -> Vec<i64> {
-        match (what, self.windows.get(&n)) {
-            (0, Some(w)) if !w.closed => vec![w.position.0, w.position.1],
-            (0, _) => vec![0, 0],
+        let open = self.windows.get(&n).filter(|w| !w.closed);
+        match (what, open) {
+            (0, Some(w)) => vec![w.position.0, w.position.1],
+            (0, None) => vec![0, 0],
+            (2, w) => vec![w.map_or(0, |w| w.state())],
             _ => vec![0, 0, 0],
         }
     }
 
     /// Fills the fake monitor, or gives back the size before.
     pub(crate) fn set_fullscreen(&mut self, n: i64, on: bool) {
-        let Some(w) = self.windows.get_mut(&n).filter(|w| !w.closed) else {
-            return;
-        };
-        match (on, w.before_fullscreen) {
-            (true, None) => {
-                w.before_fullscreen = Some(w.size);
-                w.resize((MONITOR[2] as i64, MONITOR[3] as i64));
-            }
-            (false, Some(size)) => {
-                w.before_fullscreen = None;
-                w.resize(size);
-            }
-            _ => {}
+        if let Some(w) = self.windows.get_mut(&n).filter(|w| !w.closed) {
+            w.changing(|w| w.fullscreen(on));
         }
     }
 

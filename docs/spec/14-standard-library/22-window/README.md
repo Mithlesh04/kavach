@@ -66,6 +66,7 @@ print(win.title())                      // notes.txt - Editor
 | `FileDropped(path: String)` | A file was dropped on the window (14.22.3) |
 | `FileHoverEnded` | The files dragged left the window without a drop (14.22.3) |
 | `PreferencesChanged` | The desktop's preferences changed: dark or light, the accent colour, contrast, motion or text size. Read `window.preferences()` again (14.22.4) |
+| `StateChanged(state: WindowState)` | It was minimized, maximized, restored, or put in or out of full screen: it is `state` now (14.22.6) |
 
 The events from `Key` to `Composing`, but `Redraw` and `Woken`, come only after `listen_input()`. Gamepad events come to every window that listens to input.
 
@@ -119,6 +120,7 @@ Each section is a file of its own: new sections go at the end, with the next num
 | 14.22.3 Windows for applications | [03-windows-for-applications.md](03-windows-for-applications.md) |
 | 14.22.4 Desktop preferences | [04-desktop-preferences.md](04-desktop-preferences.md) |
 | 14.22.5 Pixels without a GPU | [05-pixels.md](05-pixels.md) |
+| 14.22.6 Window state | [06-window-state.md](06-window-state.md) |
 
 ## Open questions
 
@@ -139,3 +141,4 @@ Each section is a file of its own: new sections go at the end, with the next num
 - For a maintainer's review (14.22.3): an owned window's positions count from its owner's inside, so a menu is placed by where its button is; closing an owner closes what it owns in `std.window` itself, so it holds on every system; `popup` and `modal` are flags beside `owner`, not kinds of window, as a popup may also have no owner (a tooltip of its own); `modal` without an owner is a contract failure, not ignored.
 - For a maintainer's review (14.22.4, [decision 0155](../../../decisions/0155-desktop-preferences.md)): preferences are in `std.window` and need `Window`; the accent is three numbers, not a colour type, until the standard library has one; `PreferencesChanged` carries no values; a change is seen at a theme change or at focus, not at once; Linux reads only GTK's settings, and macOS nothing yet.
 - For a maintainer's review (14.22.5, [decision 0157](../../../decisions/0157-drawing-without-a-usable-gpu.md)): `present` takes `[UInt8]`, as `std.image` gives pixels and `gpu.texture` takes them, not `Bytes`; the picture is shown at one pixel to one, not scaled, black where it doesn't reach; opacity is dropped, as the colors are taken as premultiplied; the window shows the last pixels again by itself when the system asks; a window drawn both by `gpu.screen` and by `present` is a panic, not an error to handle; a program chooses by asking for a screen first. Not yet: showing only the part of the window that changed (softbuffer's damage), and a setting that makes `gpu.screen` refuse, to try pixels on a machine with a GPU.
+- For a maintainer's review (14.22.6): `restore()` gives `Normal` from any state, full screen too, rather than the state before minimizing, as Windows' own restore does; `maximize()` also leaves full screen; `request_attention()` flashes the task bar button until the window gets the keyboard (`winit`'s informational kind), not the window too; `state()` reads the system at each call; as no system tells each change, the runtime looks after the program's own calls, at `state()`, and when the window moves, resizes, gets or loses the keyboard or is covered, and a `StateChanged` comes when it finds another state; hidden is not a state of its own, and there is no `visible()`; the fake's generated events don't minimize or maximize the window, only its own calls and scripted events do. A task bar's progress and badge, and an event when the system shuts down or the person logs off, are left for later.

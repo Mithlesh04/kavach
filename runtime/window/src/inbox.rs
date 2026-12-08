@@ -39,6 +39,9 @@ pub(crate) struct Inbox {
     /// How it is drawn: 0 not yet, `pixels::BY_GPU` or `BY_PIXELS`
     /// (spec 14.22.5).
     pub(crate) drawn: u8,
+    /// The state the program was last told, as `events::NORMAL` and the
+    /// rest (spec 14.22.6).
+    pub(crate) state: i64,
 }
 
 impl Inbox {

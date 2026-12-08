@@ -1,0 +1,19 @@
+// Rule: On a closed window, `minimize`, `maximize`, `restore`, `hide`, `show` and `request_attention` do nothing, and `state()` gives `Normal`.
+// Spec: 14.22.6, 11.5
+// expect test pass
+
+use std.window
+
+test "a closed window has no state to change" uses Window with Window = fake {
+    const win = try window.open("Editor", 800, 600)
+    win.maximize()
+    win.close()
+    win.minimize()
+    win.maximize()
+    win.restore()
+    win.hide()
+    win.show()
+    win.request_attention()
+    assert win.state() == WindowState.Normal
+    assert win.poll().is_empty()
+}
