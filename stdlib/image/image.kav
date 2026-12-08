@@ -48,7 +48,7 @@ pub type ImageFrame {
 pub fn decode(bytes: Bytes, most: Int = 64_000_000, max_side: Int = 65_535) -> Image ! ImageError
     require max_side >= 1
 {
-    kept(try image.decode_id(bytes, most, max_side))
+    try kept(try image.decode_id(bytes, most, max_side))
 }
 
 /// Every frame of an animated GIF or WebP file, in order, each the whole
@@ -57,12 +57,20 @@ pub fn decode(bytes: Bytes, most: Int = 64_000_000, max_side: Int = 65_535) -> I
 pub fn decode_frames(bytes: Bytes, most: Int = 64_000_000) -> [ImageFrame] ! ImageError {
     // Each frame's picture number, then its duration.
     const ids = try image.frames_id(bytes, most)
-    (0..ids.len() / 2).map(i => ImageFrame(image: kept(ids[i * 2]), duration_ms: ids[i * 2 + 1]))
+    let frames: [ImageFrame] = []
+    for i in 0..ids.len() / 2 {
+        frames.push(ImageFrame(image: try kept(ids[i * 2]), duration_ms: ids[i * 2 + 1]))
+    }
+    frames
 }
 
-/// Picture `id`, as the runtime keeps it, taken.
-fn kept(id: Int) -> Image {
+/// Picture `id`, as the runtime keeps it, taken; `BadImage` if it isn't
+/// kept, which only a wrong number gives.
+fn kept(id: Int) -> Image ! ImageError {
     const size = image.size_id(id)
+    if size[0] < 1 {
+        fail ImageError.BadImage(reason: `picture {id} isn't kept`)
+    }
     Image(width: size[0], height: size[1], pixels: image.pixels_id(id).to_list())
 }
 

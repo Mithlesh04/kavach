@@ -13,9 +13,9 @@ fn main() {
     }
     print(`{one.width} × {one.height}`)
     const side = [0][0]
-    const none = image.decode(file, max_side: side) catch e => {
+    const unread = image.decode(file, max_side: side) catch e => {
         print(e)
         return
     }
-    print(none.width)
+    print(unread.width)
 }
