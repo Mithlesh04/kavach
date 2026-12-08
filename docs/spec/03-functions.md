@@ -59,7 +59,7 @@ const log = msg => {
 
 Lambda parameter types are inferred from where the lambda is used. They may also be written, in parentheses: `(n: Int) => n * 2`.
 
-A lambda keeps a **copy** of each outside value it uses, taken when the lambda is created. Changing the variable later doesn't change the lambda, because values are never shared (6.1). To share a changing value, use `Shared<T>` (6.2).
+A lambda keeps a **copy** of each outside value it uses, taken when the lambda is created. Changing the variable later doesn't change the lambda, because values are never shared (6.1). To share a changing value, use `Shared<T>` (6.2). It keeps nothing else: a lambda that uses no outside value holds none, so storing it in a `Shared` made beside it makes no cycle.
 
 ```kavach
 let limit = 10

@@ -1,0 +1,18 @@
+// Rule: A lambda keeps only the outside values it uses, so one stored in a `Shared` made beside it makes no cycle.
+// Spec: 3.3
+// expect output: 1
+// expect output: 2
+// expect no stderr
+
+type Holder {
+    f: fn() -> Int
+}
+
+fn main() {
+    const step = 2
+    const box: Shared<Holder?> = Shared(none)
+    box.update(_ => Holder(f: () => 1))
+    print(box.get()?.f() ?? 0)
+    box.update(_ => Holder(f: () => step))
+    print(box.get()?.f() ?? 0)
+}

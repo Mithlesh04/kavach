@@ -394,16 +394,41 @@ impl<'a> Interp<'a> {
         body: &'a Expr,
         dot: bool,
     ) -> Value<'a> {
+        // Only the variables the body uses (spec 3.3): the whole frame
+        // would keep a `Shared` made beside the lambda, and storing the
+        // lambda in it would make a cycle.
+        let used = self.lambda_uses(body);
         let frame = self.frames.last().expect("a frame");
+        let captured = (used.iter())
+            .filter_map(|d| Some((*d, frame.vars.get(d)?.clone())))
+            .collect();
         Value::Closure(Rc::new(Closure {
             params,
             body,
             dot,
-            captured: frame.vars.clone(),
+            captured,
             generics: frame.generics.clone(),
             self_value: frame.self_value.clone(),
             generation: self.generation(),
         }))
+    }
+
+    /// The definitions the names in `body` stand for, each once: worked
+    /// out once for each lambda, from where each name starts.
+    fn lambda_uses(&mut self, body: &Expr) -> Rc<[kavach_resolver::DefId]> {
+        let key = (self.generation(), body.span.start, body.span.end);
+        if let Some(found) = self.lambda_uses.get(&key) {
+            return Rc::clone(found);
+        }
+        let uses = &self.c.resolution.uses;
+        let mut found: Vec<_> = (body.span.start..body.span.end)
+            .filter_map(|at| uses.get(&at).copied())
+            .collect();
+        found.sort_unstable();
+        found.dedup();
+        let found: Rc<[kavach_resolver::DefId]> = found.into();
+        self.lambda_uses.insert(key, Rc::clone(&found));
+        found
     }
 
     pub(crate) fn get_field(&self, v: &Value<'a>, name: &str, span: Span) -> Eval<'a> {
