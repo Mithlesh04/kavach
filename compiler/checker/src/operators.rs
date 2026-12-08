@@ -165,56 +165,120 @@ impl Checker<'_> {
     /// `f == g` on functions, or on values that hold one, is a compile
     /// error (spec 1.8): two functions can't be told equal reliably.
     /// Comparing with `none` stays: it asks whether a value is there.
+    /// A type parameter compared here is checked at each call instead.
     fn no_fn_compare(&mut self, op: BinaryOp, l: &Expr, r: &Expr, t: &Ty) {
         let none = |e: &Expr| matches!(e.kind, ExprKind::None);
         if none(l) || none(r) {
             return;
         }
         let ty = self.inf.resolve(t);
-        if !self.holds_fn(&ty, &mut HashSet::new()) {
-            return;
-        }
         let o = op.as_str();
+        let Some(path) = self.fn_path(&ty, &mut HashSet::new()) else {
+            for p in self.inf.params(&ty) {
+                self.compared.entry(p).or_insert(o);
+            }
+            return;
+        };
         let what = match ty {
             Ty::Fn(..) => format!("functions can't be compared with `{o}`"),
             _ => format!(
-                "`{}` holds a function, and functions can't be compared with `{o}`",
-                self.show(&ty)
+                "`{}` holds a function{}, and functions can't be compared with `{o}`",
+                self.show(&ty),
+                its(&path)
             ),
         };
-        self.error(
-            l.span,
-            Code::Operators,
-            format!("{what}\nhelp: compare a key or a name that stands for each function instead"),
-        );
+        self.error(l.span, Code::Operators, format!("{what}\n{HELP}"));
     }
 
-    /// Whether a value of type `t` is, or holds, a function.
-    fn holds_fn(&self, t: &Ty, seen: &mut HashSet<DefId>) -> bool {
-        match self.inf.shallow(t) {
-            Ty::Fn(..) => true,
-            Ty::Adt(def, args) => {
-                if args.iter().any(|a| self.holds_fn(a, seen)) {
-                    return true;
-                }
-                if !seen.insert(def) {
-                    return false;
-                }
-                match self.types.get(&def).map(|t| &t.shape) {
-                    Some(Shape::Record(fields)) => {
-                        fields.iter().any(|f| self.holds_fn(&f.ty, seen))
+    /// A generic function that compares its `T` with `==` or `!=` can't
+    /// be given a type that holds a function (spec 1.8): the call is the
+    /// error. A function that gives its own type parameter for such a `T`
+    /// compares that parameter too, so its callers are checked the same.
+    pub(crate) fn check_compared_params(&mut self) {
+        let calls = self.generic_calls.clone();
+        let mut told = HashSet::new();
+        loop {
+            let mut grew = false;
+            for (_, callee, args, span) in &calls {
+                for (p, ty) in args {
+                    let Some(&o) = self.compared.get(p) else {
+                        continue;
+                    };
+                    for q in self.inf.params(ty) {
+                        grew |= self.compared.insert(q, o).is_none();
                     }
-                    Some(Shape::Union(variants)) => (variants.iter())
-                        .any(|v| v.fields.iter().any(|f| self.holds_fn(&f.ty, seen))),
-                    _ => false,
+                    let ty = self.inf.resolve(ty);
+                    let Some(path) = self.fn_path(&ty, &mut HashSet::new()) else {
+                        continue;
+                    };
+                    if !told.insert((span.start, *p)) {
+                        continue;
+                    }
+                    let (f, name) = (self.def_name(*callee), self.def_name(*p));
+                    let held = match ty {
+                        Ty::Fn(..) => "a function".to_string(),
+                        _ => format!("which holds a function{}", its(&path)),
+                    };
+                    let message = format!(
+                        "`{f}` compares its `{name}` with `{o}`, and here that is `{}`, {held}: functions can't be compared (spec 1.8)\n{HELP}",
+                        self.show(&ty)
+                    );
+                    self.error(*span, Code::Operators, message);
                 }
             }
-            Ty::List(t) | Ty::Optional(t) | Ty::Set(t) => self.holds_fn(&t, seen),
-            Ty::Sized(t, ..) | Ty::Frozen(t, ..) => self.holds_fn(&t, seen),
-            Ty::Map(k, v) => self.holds_fn(&k, seen) || self.holds_fn(&v, seen),
-            Ty::Tuple(ts) | Ty::Union(ts) => ts.iter().any(|t| self.holds_fn(t, seen)),
-            Ty::Anon(fields, _) => fields.iter().any(|(_, t)| self.holds_fn(t, seen)),
-            _ => false,
+            // Until no function learns of another parameter it compares.
+            if !grew {
+                break;
+            }
         }
+    }
+
+    /// Where a value of type `t` holds a function: the field's path, as
+    /// `on_click` or `Run.action`, empty for the value itself or one
+    /// inside a list, an optional and the like; `None` when it holds none.
+    fn fn_path(&self, t: &Ty, seen: &mut HashSet<DefId>) -> Option<String> {
+        let field = |name: &str, path: String| match path.is_empty() {
+            true => name.to_string(),
+            false => format!("{name}.{path}"),
+        };
+        match self.inf.shallow(t) {
+            Ty::Fn(..) => Some(String::new()),
+            Ty::Adt(def, args) => {
+                if let Some(path) = args.iter().find_map(|a| self.fn_path(a, seen)) {
+                    return Some(path);
+                }
+                if !seen.insert(def) {
+                    return None;
+                }
+                match self.types.get(&def).map(|t| &t.shape) {
+                    Some(Shape::Record(fields)) => (fields.iter())
+                        .find_map(|f| Some(field(&f.name, self.fn_path(&f.ty, seen)?))),
+                    Some(Shape::Union(variants)) => variants.iter().find_map(|v| {
+                        let found = (v.fields.iter())
+                            .find_map(|f| Some(field(&f.name, self.fn_path(&f.ty, seen)?)))?;
+                        Some(field(&v.name, found))
+                    }),
+                    _ => None,
+                }
+            }
+            Ty::List(t) | Ty::Optional(t) | Ty::Set(t) => self.fn_path(&t, seen),
+            Ty::Sized(t, ..) | Ty::Frozen(t, ..) => self.fn_path(&t, seen),
+            Ty::Map(k, v) => self.fn_path(&k, seen).or_else(|| self.fn_path(&v, seen)),
+            Ty::Tuple(ts) | Ty::Union(ts) => ts.iter().find_map(|t| self.fn_path(t, seen)),
+            Ty::Anon(fields, _) => {
+                (fields.iter()).find_map(|(name, t)| Some(field(name, self.fn_path(t, seen)?)))
+            }
+            _ => None,
+        }
+    }
+}
+
+const HELP: &str = "help: compare a key or a name that stands for each function instead";
+
+/// `, its `on_click``: the field that holds a function, when there is one.
+fn its(path: &str) -> String {
+    match path.is_empty() {
+        true => String::new(),
+        false => format!(", its `{path}`"),
     }
 }

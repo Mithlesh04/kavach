@@ -72,6 +72,8 @@ impl Checker<'_> {
             };
             self.iface_bounds_now(&bounds, &t, span);
         }
+        // `==` on a `T` asks, as a bound does, that no function is inside.
+        self.check_compared_params();
     }
 
     /// The bounds of each generic type written with its arguments so far:

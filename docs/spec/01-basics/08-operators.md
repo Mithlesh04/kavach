@@ -65,7 +65,7 @@ print({"a": 1, "b": 2} == {"b": 2, "a": 1})   // true: order doesn't count
 print([1, 2] == [2, 1])                // false: lists keep order
 ```
 
-**Functions can't be compared.** `==` and `!=` on two functions, named or lambdas, are a compile error, as no answer would be reliable: the same lambda written twice is two functions, and the compiler may merge or copy functions. So is comparing two values that hold a function: records, unions, lists, dicts, sets, tuples and optionals with a function inside. Comparing with `none` stays: `on_click != none` asks whether a value is there. Compare a key or a name that stands for each function instead:
+**Functions can't be compared.** `==` and `!=` on two functions, named or lambdas, are a compile error, as no answer would be reliable: the same lambda written twice is two functions, and the compiler may merge or copy functions. So is comparing two values that hold a function: records, unions, lists, dicts, sets, tuples and optionals with a function inside. In a generic function, `a == b` on a type parameter `T` is checked where `T` gets a real type: the call that gives `T` a type holding a function is the compile error, and so is each call through other generic functions that pass the parameter on. Comparing with `none` stays: `on_click != none` asks whether a value is there. Compare a key or a name that stands for each function instead:
 
 ```kavach
 print(add == sub)                      // error: functions can't be compared with `==`

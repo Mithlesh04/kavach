@@ -17,11 +17,11 @@ fn main() {
     const handlers = [one]
     const maybe = handlers.get(0)
     const step = Step.Run(action: (n: Int) => n)
-    print(a == b)                       // error: `Button` holds a function
+    print(a == b)                       // error: `Button` holds a function, its `on_click`
     print(handlers != [one])            // error: holds a function
     print({"k": one} == {"k": one})     // error: holds a function
     print((1, one) == (1, one))         // error: holds a function
     print(maybe == maybe)               // error: holds a function
-    print(step == Step.Stop)            // error: `Step` holds a function
+    print(step == Step.Stop)            // error: `Step` holds a function, its `Run.action`
     print(a.id == b.id)
 }

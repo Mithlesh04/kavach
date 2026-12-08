@@ -1,0 +1,27 @@
+// Rule: A generic function that compares its `T` with `==` or `!=` can't be given a type that holds a function: the call is the compile error, naming the field, and so is a call through another generic function that passes `T` on.
+// Spec: 1.8
+// expect compile error
+
+type Props {
+    label: String
+    on_click: fn() -> Int
+}
+
+fn changed<P>(old: P, new: P) -> Bool {
+    old != new
+}
+
+fn differs<Q>(a: Q, b: Q) -> Bool {
+    changed(a, b)
+}
+
+fn one() -> Int { 1 }
+
+fn main() {
+    const p = Props(label: "a", on_click: one)
+    print(changed(p, p))        // error: `changed` compares its `P` with `!=`, and here that is `Props`, which holds a function, its `on_click`
+    print(differs(p, p))        // error: `differs` compares its `Q` with `!=`
+    print(changed(one, one))    // error: and here that is `fn() -> Int`, a function
+    print(changed(1, 2))
+    print(differs("a", "b"))
+}

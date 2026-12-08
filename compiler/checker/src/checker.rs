@@ -135,6 +135,9 @@ pub(crate) struct Checker<'a> {
     pub(crate) where_checks: Vec<(DefId, crate::where_bounds::Bound, Ty, Span, String)>,
     /// Each type parameter's operator bounds, as their methods (spec 2.16).
     pub(crate) param_ops: HashMap<DefId, Vec<&'static str>>,
+    /// The type parameters compared with `==` or `!=`, with the operator,
+    /// checked at each call for a function inside (spec 1.8).
+    pub(crate) compared: HashMap<DefId, &'static str>,
     /// The operators used on a program's own types, by `(left start,
     /// right end)`, with the method each calls; `-x` by `x`'s span; and
     /// `x op= v` by `(x start, v end)`.
@@ -356,6 +359,7 @@ impl<'a> Checker<'a> {
             wheres: HashMap::new(),
             where_checks: Vec::new(),
             param_ops: HashMap::new(),
+            compared: HashMap::new(),
             user_ops: HashMap::new(),
             user_negs: HashSet::new(),
             user_assigns: HashMap::new(),
