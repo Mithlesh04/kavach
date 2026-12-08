@@ -1,6 +1,6 @@
 # string.last_index_of
 
-`s.last_index_of(part: String) -> Int?`: the character position of the last `part`, or `none`. Spec [14.2](../../../../docs/spec/14-standard-library/02-built-in-methods.md).
+`s.last_index_of(part: String) -> Int?`: the character position of the last `part`, or `none`; an empty `part` is found at the end, at `s.len()`. Spec [14.2](../../../../docs/spec/14-standard-library/02-built-in-methods.md).
 
 Conformance: [text-index-of-counts-characters](../../../conformance/14-standard-library/text-index-of-counts-characters.kav).
 
@@ -15,7 +15,7 @@ Conformance: [text-index-of-counts-characters](../../../conformance/14-standard-
 | [chain-after-lower](chain-after-lower.kav) | chain | positive | last_index_of works on what lower gives. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
 | n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | one row per case; each row says what it shows |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
 | [misuse-no-part](misuse-no-part.kav) | misuse | negative | last_index_of needs the part to look for. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |
 | [recipes-file-name-of-a-path](recipes-file-name-of-a-path.kav) | recipes | positive | Get a file's name from a path: the text after the last slash. |

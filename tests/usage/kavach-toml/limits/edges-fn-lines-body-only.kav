@@ -1,0 +1,27 @@
+// Item: kavach-toml.limits.fn_lines
+// Category: edges
+// About: fn_lines counts a function's body, from its { to its }, so signature lines before the { don't count: a 3-line body passes fn_lines = 3.
+// Spec: 12.1, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require, ensure
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [limits]
+//     fn_lines = 3
+// expect output: 60
+
+fn half(price: Int) -> Int
+    require price >= 0
+    ensure result <= price
+{
+    price / 2
+}
+
+fn main() {
+    print(half(120))
+}

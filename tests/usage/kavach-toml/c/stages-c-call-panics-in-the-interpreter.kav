@@ -1,0 +1,36 @@
+// Item: kavach-toml.c.sources
+// Category: stages
+// About: Under kavach run the interpreter stops at the first C call with a panic, exit code 101, whose message names kavach run --native.
+// Spec: 10.7, 5.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: extern c, unsafe
+// Stages: check, run
+// Only: interp
+// File: kavach.toml
+//     [package]
+//     name = "calc"
+//     version = "0.1.0"
+//     unsafe = true
+//
+//     [c]
+//     sources = ["c/answer.c"]
+// File: c/answer.c
+//     int answer(void) {
+//         return 42;
+//     }
+// expect output: asking C
+// expect panic: kavach run --native
+// expect exit: 101
+
+extern c "calc" {
+    fn answer() -> Int32
+}
+
+fn main() {
+    print("asking C")
+    unsafe {
+        print(answer())
+    }
+}

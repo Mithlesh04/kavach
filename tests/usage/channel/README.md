@@ -23,6 +23,6 @@
 | `sender.close` | [close](close/README.md) |
 | `receiver.take` | [take](take/README.md) |
 
-Already in the conformance tests ([tests/conformance/09-concurrency](../../conformance/09-concurrency/README.md)): `channel-capacity-is-at-least-one` (capacity 0 written as a number), `channel-end-copies-share-the-channel`, `channels-carry-unions-optionals-and-tuples`, `a-const-channel-end-cannot-be-replaced`, `unused-channel-names-warn`.
+Already in the conformance tests ([tests/conformance/09-concurrency](../../conformance/09-concurrency/README.md)): `channel-capacity-is-at-least-one` (capacity 0 written as a number; it still expects a panic, which 9.4 now makes a compile error), `channel-end-copies-share-the-channel`, `channels-carry-unions-optionals-and-tuples`, `a-const-channel-end-cannot-be-replaced`, `unused-channel-names-warn`.
 
-The stage cases are in the items: [put](put/README.md) at every core count, with take's pipeline. Not written: whether a capacity of 0 written as a number is a compile error, as a count written as a number is in 4.9; 9.4 says only that it must be at least 1, and the conformance test expects a panic.
+The stage cases are in the items: [put](put/README.md) at every core count, with take's pipeline. A capacity below 1 written as a number, or a `const` set to one, is a compile error (9.4, as a count is in 4.9): [limits-written.cases.toml](limits-written.cases.toml) and [limits-written-const](limits-written-const.kav), both not built yet.

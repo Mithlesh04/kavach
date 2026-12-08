@@ -1,0 +1,26 @@
+schema = 1
+item = "float"
+category = "literals"
+about = "The whole-number literal {code} is not a {type}: it is a compile error that says to write {fix}."
+spec = "2.1, 1.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const reading: {type} = {code}       // error: type-mismatch
+    print(reading)
+}
+'''
+fix = '''
+fn main() {
+    const reading: {type} = {fix}
+    print(reading)
+}
+'''
+expect_compile_error = true
+known_bug = { "Float" = "not built (spec 2.1)", "Float32" = "not built (spec 2.1)" }
+columns = ["case", "type", "code", "fix"]
+rows = [
+  ["Float",    "Float",    "3",      "3.0"],
+  ["Float32",  "Float32",  "-12",    "-12.0"],
+]

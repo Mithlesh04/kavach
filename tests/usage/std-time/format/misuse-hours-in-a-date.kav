@@ -1,18 +1,19 @@
 // Item: std.time.DateTime.format
 // Category: misuse
-// About: A Date takes only the fields of a date, so an hour in its pattern breaks format's require.
-// Spec: 14.4, 7.4
+// About: A Date takes only the fields of a date, so an hour in a pattern written in quotes always breaks format's require: a compile error.
+// Spec: 14.4, 7.4, 7.7
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 7.7)
 // Uses: std.time.Date.format
 // Fix:
 //     print(due.format("DD/MM/YYYY"))
-// expect panic: contract failed
+// expect compile error
 
 use std.time
 
 fn main() {
     const due = time.Date(year: 2026, month: 11, day: 4)
-    print(due.format("DD/MM/YYYY HH:mm"))
+    print(due.format("DD/MM/YYYY HH:mm"))     // error: always-fails
 }

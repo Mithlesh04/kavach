@@ -2,7 +2,7 @@
 
 Code that can never run gets a warning, with what to change: a `match` arm after one that matches everything or with an earlier arm's pattern, an `else if` an earlier condition already covers or repeats, and a `while` whose condition reads only variables the loop never changes, with nothing inside that leaves. `while true` gets no warning. Spec [4.7](../../../../docs/spec/04-control-flow.md#47-code-that-never-runs).
 
-These are warnings, never errors, so the item has no negative case: its `misuse` case is a warning, as [format.md](../../format.md) allows. 13.6 gives the warning no code yet, so its lines are marked `// warning: check`. What `kavach fix` takes out is a tool's result, not a program's output.
+These are warnings, never errors, so the item has no negative case: its `misuse` case is a warning, as [format.md](../../format.md) allows. Its lines are marked `// warning: never-runs` (13.6). What `kavach fix` takes out is a tool's result, not a program's output.
 
 | Case | Category | Check | About |
 |---|---|---|---|

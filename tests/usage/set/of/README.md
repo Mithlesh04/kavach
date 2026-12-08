@@ -18,6 +18,6 @@
 | n/a | fails | | it never fails while running |
 | [recipes-check-a-status](recipes-check-a-status.kav) | recipes | positive | a status checked against valid ones |
 | [stages-known-values](stages-known-values.kav) | stages | positive | equal known values count once against `max: 1` |
-| n/a | stages | | values worked out while running against a `max`: the spec doesn't say whether they count as written (a compile error) or are checked while running (an open question) |
+| [stages-worked-out-values](stages-worked-out-values.kav) | stages | negative | values worked out while running count one each against `max: 1` |
 | [conformance: sets-hold-equal-values-once](../../../conformance/14-standard-library/sets-hold-equal-values-once.kav) | edges | positive | equal lists, tuples, records and dicts |
 | [conformance: sets-hold-each-value-once](../../../conformance/14-standard-library/sets-hold-each-value-once.kav) | basic | positive | insertion order |

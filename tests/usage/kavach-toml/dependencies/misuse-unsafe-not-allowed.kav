@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 13.6)
 // Uses: unsafe
 // File: kavach.toml
 //     [package]
@@ -12,7 +13,7 @@
 //     version = "0.1.0"
 //
 //     [dependencies]
-//     buffers = { path = "libs/buffers" }  # error: check
+//     buffers = { path = "libs/buffers" }  # error: settings
 // File: libs/buffers/kavach.toml
 //     [package]
 //     name = "buffers"

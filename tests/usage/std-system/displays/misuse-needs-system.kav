@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 8.1)
 // Fix:
 //     pub fn screens() -> Int uses System {
 //         system.displays().len()
@@ -13,8 +14,8 @@
 
 use std.system
 
-pub fn screens() -> Int {
-    system.displays().len()         // error: capability
+pub fn screens() -> Int {     // error: capability
+    system.displays().len()
 }
 
 fn main() {

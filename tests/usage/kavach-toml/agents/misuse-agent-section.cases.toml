@@ -5,7 +5,8 @@ about = "[agents.RefundBot] with {key} is an error that says where the key went:
 spec = "8.5, 10.11"
 since = "1.0.0"
 source = "ai"
-files = { "kavach.toml" = "[package]\nname = \"helpdesk\"\n\n[agents.RefundBot]  # error: check\n{key} = {value}\n" }
+known_bug = { "folder" = "not built (spec 13.6)", "max_cost" = "not built (spec 13.6)", "can" = "not built (spec 13.6)" }
+files = { "kavach.toml" = "[package]\nname = \"helpdesk\"\n\n[agents.RefundBot]  # error: settings\n{key} = {value}\n" }
 fix = { "kavach.toml" = "[package]\nname = \"helpdesk\"\n" }
 template = """
 fn main() {

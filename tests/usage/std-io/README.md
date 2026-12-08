@@ -13,8 +13,3 @@ A case runs with its output captured, so output is never a terminal (`is_termina
 | `std.io.colors` | [colors/](colors/README.md) | 5 (4 positive, 1 negative) | - |
 
 Counts are this group's own files and table rows; the cases the conformance suite already has are linked from each item's README.
-
-## Open questions
-
-- 14.6: what `io.read_line` gives under `kavach test`. Only 14.3 says it, in passing ("as `io.read_line` does there"). Proposed: 14.6 says that under `kavach test` standard input is empty, so `read_line` gives `none` at once.
-- 14.6, 11.8: what `io.read_hidden` gives under `kavach test`. Proposed: `none` at once, as `read_line`. Its `stages` case waits for the answer.

@@ -20,5 +20,3 @@
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so values known while compiling and values worked out while running give the same result in every stage |
 | [conformance: a-limit-in-the-type-holds-at-most-max](../../../conformance/02-types/a-limit-in-the-type-holds-at-most-max.kav) | basic | positive | `Set.of(7, 7)` in a set of at most 2 |
 | [conformance: capacity-holds-at-most-n](../../../conformance/02-types/capacity-holds-at-most-n.kav) | inputs | positive | `Set.capacity(n, first)` |
-
-A plain set's `is_full()` isn't written: the spec doesn't say what it gives (reported as an open question).

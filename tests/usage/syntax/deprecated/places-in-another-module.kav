@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 13.6)
 // Uses: module, use, pub
 // File: kavach.toml
 //     [package]
@@ -26,5 +27,5 @@
 use billing
 
 fn main() {
-    print(billing.refund(4500))     // warning: check
+    print(billing.refund(4500))     // warning: deprecated
 }

@@ -1,0 +1,16 @@
+// Item: std.crypto.random_bytes
+// Category: fails
+// About: A negative count worked out while running breaks random_bytes's `require n >= 0`.
+// Spec: 14.19, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 14.19)
+// expect panic: contract failed
+
+use std.crypto
+
+fn main() {
+    const n = [-1][0]
+    print(crypto.random_bytes(n).len())
+}

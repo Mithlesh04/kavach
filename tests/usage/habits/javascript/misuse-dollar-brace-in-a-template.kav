@@ -1,0 +1,21 @@
+// Item: habits.javascript
+// Category: misuse
+// About: A JavaScript habit: `${total}` in a template fills in total but also writes the `$`, with a warning that says to write `{total}`.
+// Spec: 1.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: const, print
+// Known-bug: not built (spec 1.7)
+// Fix:
+//     fn main() {
+//         const total = 42
+//         print(`Total: {total}`)
+//     }
+// expect warning
+// expect output: Total: $42
+
+fn main() {
+    const total = 42
+    print(`Total: ${total}`)     // warning: check
+}

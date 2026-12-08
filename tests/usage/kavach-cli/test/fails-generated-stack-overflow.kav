@@ -1,0 +1,28 @@
+// Item: kavach-cli.test
+// Category: fails
+// About: A generated case whose recursion runs out of stack is a failure, not too slow for the budget, so kavach test fails.
+// Spec: 11.2, 3.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require, ensure, if, return
+// Command: kavach test
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect test fail
+
+fn steps(n: Int) -> Int
+    require n >= 0
+    ensure result == n
+{
+    if n == 0 {
+        return 0
+    }
+    steps(n - 1) + 1
+}
+
+fn main() {
+    print(steps(10))
+}

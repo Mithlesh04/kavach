@@ -1,0 +1,21 @@
+schema = 1
+item = "env.KAVACH_CORES"
+category = "fails"
+about = "KAVACH_CORES={value} is not a count of 1 or more, so the program stops when it starts, before main runs, with exit code 2."
+spec = "4.9, 10.11"
+since = "1.0.0"
+source = "ai"
+known_bug = { "zero" = "not built (spec 4.9)", "a-word" = "not built (spec 4.9)", "a-point" = "not built (spec 4.9)" }
+env = { KAVACH_CORES = "{value}" }
+template = """
+fn main() {
+    print("never runs")
+}
+"""
+expect_exit = 2
+columns = ["name", "value"]
+rows = [
+  ["zero",    "0"],
+  ["a-word",  "all"],
+  ["a-point", "1.5"],
+]

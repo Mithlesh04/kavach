@@ -17,6 +17,7 @@ Conformance: [builder-push-takes-only-text](../../../conformance/02-types/builde
 | n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
 | [misuse-append](misuse-append.kav) | misuse | negative | A builder adds text with push; append is not a method. |
+| [misuse-char](misuse-char.kav) | misuse | negative | push adds text, not a Char: a Char goes in with push_char |
 | n/a | fails | | It never fails (2.18) |
 | [recipes-html-list](recipes-html-list.kav) | recipes | positive | Build an HTML list from a list of items. |
 | n/a | stages | | The spec gives no check while compiling for a builder (2.18): it runs the same with literals |

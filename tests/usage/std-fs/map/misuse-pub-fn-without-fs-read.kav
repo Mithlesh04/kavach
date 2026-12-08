@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 8.1)
 // Fix:
 //     pub fn load_model(path: String) -> Bytes ! FsError uses Fs.read {
 //         try fs.map(path)
@@ -13,8 +14,8 @@
 
 use std.fs
 
-pub fn load_model(path: String) -> Bytes ! FsError {
-    try fs.map(path)                // error: capability
+pub fn load_model(path: String) -> Bytes ! FsError {     // error: capability
+    try fs.map(path)
 }
 
 fn main() {

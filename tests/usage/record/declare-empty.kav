@@ -1,0 +1,18 @@
+// Item: record
+// Category: declare
+// About: A record may have no fields: it is made with empty brackets and prints with them.
+// Spec: 2.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Ping()
+// expect output: true
+
+type Ping {
+}
+
+fn main() {
+    const ping = Ping()
+    print(ping)
+    print(ping == Ping())
+}

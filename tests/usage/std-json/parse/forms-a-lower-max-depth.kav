@@ -1,0 +1,25 @@
+// Item: std.json.parse
+// Category: forms
+// About: A call may lower max_depth: with max_depth 2, a flat list is read, and three lists one inside another are TooDeep.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect output: [1,2]
+// expect output: too deep, limit 2
+
+use std.json
+
+fn read(text: String) -> String {
+    match json.parse(text, max_depth: 2) {
+        ok(value) => `{value}`,
+        err(JsonError.TooDeep(limit)) => `too deep, limit {limit}`,
+        err(_) => "other",
+    }
+}
+
+fn main() {
+    print(read("[1, 2]"))
+    print(read("[[[1]]]"))
+}

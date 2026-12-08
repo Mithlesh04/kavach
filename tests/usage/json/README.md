@@ -13,6 +13,7 @@
 | [convert.cases.toml](convert.cases.toml) | convert | 7 | Parsed text to compact text, to typed values, back with `json.of` |
 | [ops.cases.toml](ops.cases.toml) | ops | 6 | `==` and `!=`: variant and contents, key order not counted |
 | [ops-past.cases.toml](ops-past.cases.toml) | ops | 2 | No arithmetic, no order: refused |
+| [ops-equal-to-a-literal](ops-equal-to-a-literal.kav) | ops | positive | A literal compared with a Json becomes a Json, so a field can be compared with a number or text as written |
 | [limits.cases.toml](limits.cases.toml) | limits | 6 | A `Number` keeps the digits it was written with |
 | [index/](index/README.md) | `json.index`: `j["key"]`, `j[i]` | 20 | Read a field or an item, `Null` when there is none |
 | [text/](text/README.md) | `json.text` | 15 | The text of a `Text`, as a `String?` |

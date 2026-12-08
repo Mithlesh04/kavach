@@ -1,0 +1,26 @@
+// Item: habits.java
+// Category: misuse
+// About: A Java habit: `switch` with `case` labels is refused; Kavach chooses with `match`, whose arms cover every value.
+// Spec: 4.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// Known-bug: not built (spec 13.6)
+// Fix:
+//     fn main() {
+//         const day = 1
+//         match day {
+//             1 => print("Monday")
+//             _ => print("another day")
+//         }
+//     }
+// expect compile error
+
+fn main() {
+    const day = 1
+    switch (day) {      // error: not-kavach
+        case 1: print("Monday")
+        default: print("another day")
+    }
+}

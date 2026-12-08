@@ -1,0 +1,15 @@
+// Item: tuple
+// Category: limits
+// About: There is no tuple of one item: `(5)` is the Int 5 in brackets, so arithmetic works on it.
+// Spec: 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 5
+// expect output: 6
+
+fn main() {
+    const one = (5)
+    print(one)
+    print(one + 1)
+}

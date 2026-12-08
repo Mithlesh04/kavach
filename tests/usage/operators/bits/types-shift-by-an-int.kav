@@ -1,0 +1,15 @@
+// Item: operator.bits
+// Category: types
+// About: The shift amount is always an Int, so a UInt16 is shifted by an Int variable without a conversion.
+// Spec: 1.8, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 1.8)
+// expect output: 4080 15
+
+fn main() {
+    const mask: UInt16 = 0x00ff
+    const places: Int = 4
+    print(mask << places, mask >> places)
+}

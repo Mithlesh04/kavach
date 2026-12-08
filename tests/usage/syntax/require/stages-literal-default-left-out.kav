@@ -1,0 +1,19 @@
+// Item: require
+// Category: stages
+// About: A literal default that the call leaves out is a known argument, so `half()` with `x: Int = -4` always breaks `require x > 0` and is refused while compiling.
+// Spec: 7.7, 3.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 7.7)
+// expect compile error
+
+fn half(x: Int = -4) -> Int
+    require x > 0
+{
+    x / 2
+}
+
+fn main() {
+    print(half())               // error: always-fails
+}

@@ -1,0 +1,20 @@
+// Item: block
+// Category: layout
+// About: A program indented with tabs instead of spaces compiles and runs as the same program indented with spaces.
+// Spec: 1.1, 1.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, if
+// Stages: check, run, build, release
+// expect output: 12
+
+fn main() {
+	const total = {
+		const price = 4
+		price * 3
+	}
+	if total > 10 {
+		print(total)
+	}
+}

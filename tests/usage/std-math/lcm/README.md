@@ -1,6 +1,6 @@
 # std.math.lcm
 
-`math.lcm(a, b)` is the least common multiple of two `Int`s, as an `Int?`: `none` when it doesn't fit in `Int` ([14.5](../../../../docs/spec/14-standard-library/05-math.md)).
+`math.lcm(a, b)` is the least common multiple of two `Int`s, as an `Int?`: `none` when it doesn't fit in `Int`; `lcm(0, n)` is `0` ([14.5](../../../../docs/spec/14-standard-library/05-math.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|
@@ -14,7 +14,7 @@
 | [chain-or-default](chain-or-default.kav) | chain | positive | lcm, ??, then is_even |
 | [places-module-constant.cases.toml](../places-module-constant.cases.toml) | places | positive, 1 row | in a module constant |
 | [mix-for-loop.cases.toml](../mix-for-loop.cases.toml) | mix | positive, 1 row | in an `if` inside a `for` loop |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | ones, equal, a divisor, just fits, past Int |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | ones, equal, a divisor, just fits, past Int, zero |
 | [misuse-optional-as-int](misuse-optional-as-int.kav) | misuse | negative | the optional used as an Int |
 | n/a | fails |  | a result past `Int` is `none`, in edges.cases.toml, not a failure |
 | [recipes-jobs-meet](recipes-jobs-meet.kav) | recipes | positive | jobs run every few minutes meet when their least common multiple comes round; none when it doesn't fit in Int |

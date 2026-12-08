@@ -2,7 +2,7 @@
 
 `items.left_join(other: [U], key: fn(T) -> K, other_key: fn(U) -> K, row: fn(T, U?) -> S) -> [S]` gives what `inner_join` gives, and `row(a, none)` for each item `a` that matches nothing, in the order of `items`. A right join is a left join written the other way round ([14.2](../../../../docs/spec/14-standard-library/02-built-in-methods.md#grouping-and-statistics)).
 
-Rows are tuples here: the spec doesn't say in which order a whole anonymous record prints its fields.
+Rows are tuples here.
 
 | Case | Category | Check | About |
 |---|---|---|---|

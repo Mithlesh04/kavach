@@ -16,3 +16,5 @@ Spec: [1.10 Printing](../../../../docs/spec/01-basics/10-printing.md). Usage cas
 | [misuse-separator-not-text](misuse-separator-not-text.kav) | misuse | negative | The separator `sep:` is a String, so a number there is refused. |
 | [recipes-receipt](recipes-receipt.kav) | recipes | positive | A receipt prints each item and its price with `sep:`, then the total. |
 | n/a | stages | | `print` writes the same text in `run` and `build`; what native code leaves out is `debug` (1.10) |
+| [types-a-tensor-prints-as-a-record](types-a-tensor-prints-as-a-record.kav) | types | positive | A Tensor is a record, so it prints as one: its shape and its items |
+| [types-handles-print-their-type](types-handles-print-their-type.kav) | types | positive | A Shared, a Weak and a Task print as their type's name in angle brackets, never what they hold (Known-bug) |

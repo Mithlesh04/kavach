@@ -17,10 +17,9 @@ rows = [
   ["point",                     "Float",    "3.14",          "3.14"],
   ["exponent",                  "Float",    "1.5e2",         "150.0"],
   ["negative-exponent",         "Float",    "25e-1",         "2.5"],
-  ["whole-number-for-Float",    "Float",    "3",             "3.0"],
-  ["whole-number-for-Float32",  "Float32",  "-12",           "-12.0"],
   ["large-exponent",            "Float",    "4e21",          "4e21"],
-  ["rounded-once-to-Float32",   "Float32",  "16777217",      "16777216.0"],
+  ["rounded-once-to-Float32",   "Float32",  "16777217.0",    "16777216.0"],
   ["constant-to-minus-infinity", "Float",   "1.0 / -0.0",    "-inf"],
+  ["infinity-for-Float32",      "Float32",  "infinity",      "inf"],
   ["text-read-while-compiling", "Float",    "Float(\"0.75\")", "0.75"],
 ]

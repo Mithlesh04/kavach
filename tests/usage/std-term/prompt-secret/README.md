@@ -16,4 +16,4 @@
 | n/a | forms, types | | One form; it takes text and gives `Secret?` |
 | n/a | places, mix | | Covered by the `recipes` case |
 | n/a | fails | | It never fails: the end of input gives `none` |
-| n/a | stages | | it reads with `io.read_hidden`, and the spec doesn't say what that gives under `kavach test` (open question in the group README) |
+| [stages-no-answer-under-test.cases.toml](../stages-no-answer-under-test.cases.toml), row `std.term.prompt_secret` | stages | positive | under `kavach test` `io.read_hidden` gives `none`, so it does too (14.6) |

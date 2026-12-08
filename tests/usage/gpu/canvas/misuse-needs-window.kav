@@ -5,14 +5,15 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 8.1)
 // Fix:
 //     pub fn blank() -> [UInt8] ! GpuError uses Window {
 // expect compile error
 
 use std.gpu
 
-pub fn blank() -> [UInt8] ! GpuError {
-    const canvas = try gpu.canvas(1, 1)          // error: capability
+pub fn blank() -> [UInt8] ! GpuError {     // error: capability
+    const canvas = try gpu.canvas(1, 1)
     const frame = try canvas.frame()
     frame.clear(1.0, 1.0, 1.0)
     frame.show()

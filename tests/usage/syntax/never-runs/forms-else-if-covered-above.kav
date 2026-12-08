@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 13.6)
 // Uses: if
 // expect warning
 // expect output: free shipping
@@ -13,7 +14,7 @@
 fn shipping(total: Int) -> String {
     if total > 100 {
         "free shipping"
-    } else if total > 1000 {            // warning: check
+    } else if total > 1000 {            // warning: never-runs
         "free gift"
     } else {
         "paid shipping"

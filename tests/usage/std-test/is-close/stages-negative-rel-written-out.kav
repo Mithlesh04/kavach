@@ -1,0 +1,21 @@
+// Item: std.test.is_close
+// Category: stages
+// About: A negative rel written out always breaks is_close's require, so kavach check refuses it, as a negative ulps is; a rel worked out while running panics (fails.cases.toml).
+// Spec: 14.7, 7.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 7.7)
+// Fix:
+//     use std.test
+//
+//     fn main() {
+//         print(test.is_close(1.0, 1.0, rel: 0.1))
+//     }
+// expect compile error
+
+use std.test
+
+fn main() {
+    print(test.is_close(1.0, 1.0, rel: -0.1))      // error: always-fails
+}

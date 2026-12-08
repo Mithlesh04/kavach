@@ -1,0 +1,23 @@
+// Item: std.grpc.encode
+// Category: edges
+// About: A field holding 0 whose default is another value is written, so decoding gives 0 back and not the default.
+// Spec: 14.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.decode, bytes.to_list
+// expect output: [8, 7, 16, 0]
+// expect output: 0
+
+use std.grpc
+
+type Line {
+    id: Int
+    qty: Int = 1
+}
+
+fn main() ! GrpcError {
+    const message = grpc.encode(Line(id: 7, qty: 0))
+    print(message.to_list())
+    print((try grpc.decode<Line>(message)).qty)
+}

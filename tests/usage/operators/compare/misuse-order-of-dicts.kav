@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 13.6)
 // Fix:
 //     print(stock == restock)
 // expect compile error
@@ -12,5 +13,5 @@
 fn main() {
     const stock = {"tea": 3}
     const restock = {"tea": 5}
-    print(stock < restock)  // error: type-mismatch
+    print(stock < restock)  // error: operators
 }

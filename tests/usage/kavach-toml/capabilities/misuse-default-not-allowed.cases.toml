@@ -5,7 +5,8 @@ about = "{capability} can't be a default capability, so listing it in [capabilit
 spec = "8.1, 10.11"
 since = "1.0.0"
 source = "ai"
-files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[capabilities]\ndefault = [\"Console\", \"{capability}\"]  # error: check\n" }
+known_bug = { "system-critical" = "not built (spec 13.6)", "approvals" = "not built (spec 13.6)", "foreign" = "not built (spec 13.6)" }
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[capabilities]\ndefault = [\"Console\", \"{capability}\"]  # error: settings\n" }
 fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[capabilities]\ndefault = [\"Console\"]\n" }
 template = """
 fn main() {

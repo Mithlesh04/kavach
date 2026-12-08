@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 13.6)
 // Uses: let, for, list.enumerate
 // expect warning
 // expect panic
@@ -16,5 +17,5 @@ fn main() {
             found = index
         }
     }
-    print(found.unwrap())            // warning: check
+    print(found.unwrap())            // warning: unwrap
 }

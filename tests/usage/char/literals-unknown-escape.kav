@@ -1,0 +1,13 @@
+// Item: char
+// Category: literals
+// About: A Char reads only the escapes a template reads, and `\'`: any other backslash escape is a syntax error.
+// Spec: 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect compile error
+
+fn main() {
+    const mark = '\q'           // error: syntax
+    print(mark)
+}

@@ -1,0 +1,17 @@
+// Item: channel
+// Category: limits
+// About: A const set to 0 counts as written as a number, so a channel of that capacity is a compile error.
+// Spec: 9.4, 4.9, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: const
+// Known-bug: not built (spec 9.4)
+// expect compile error
+
+fn main() {
+    const room = 0
+    const (send, receive) = Channel<Int>(capacity: room)     // error: literal
+    send.close()
+    print(receive.take())
+}

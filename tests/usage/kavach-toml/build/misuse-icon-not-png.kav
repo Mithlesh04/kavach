@@ -1,18 +1,18 @@
 // Item: kavach-toml.build.icon
 // Category: misuse
-// About: An icon file that isn't a PNG is an error that says so, and kavach build builds nothing.
-// Spec: 10.5, 10.11
+// About: An icon file that isn't a PNG is an error that says so, from check, run and build alike.
+// Spec: 10.5, 10.17, 10.11
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Only: native
+// Known-bug: not built (spec 10.17)
 // File: kavach.toml
 //     [package]
 //     name = "notes"
 //     version = "1.2.0"
 //
 //     [build]
-//     icon = "assets/icon.png"  # error: check
+//     icon = "assets/icon.png"  # error: settings
 // File: assets/icon.png
 //     This is text, not a PNG picture.
 // Fix: kavach.toml

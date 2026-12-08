@@ -1,0 +1,23 @@
+schema = 1
+item = "kavach-toml.dependencies"
+category = "misuse"
+about = "A dependency named {dep} is an error that names the entry: its name is a module name, of lowercase letters, digits and _."
+spec = "10.12, 10.11"
+since = "1.0.0"
+source = "ai"
+known_bug = { "Kit" = "not built (spec 13.6)", "KIT" = "not built (spec 13.6)", "my-kit" = "not built (spec 13.6)", "2kit" = "not built (spec 13.6)" }
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies.{dep}]  # error: settings\npath = \"libs/kit\"\n", "libs/kit/kavach.toml" = "[package]\nname = \"kit\"\nversion = \"0.1.0\"\n", "libs/kit/src/lib.kav" = "pub(out) fn ready() -> Bool {{\n    true\n}}\n" }
+fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies.kit]\npath = \"libs/kit\"\n" }
+template = """
+fn main() {
+    print("never runs")
+}
+"""
+expect_compile_error = true
+columns = ["dep"]
+rows = [
+  ["Kit"],
+  ["KIT"],
+  ["my-kit"],
+  ["2kit"],
+]

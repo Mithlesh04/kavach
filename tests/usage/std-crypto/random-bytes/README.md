@@ -1,6 +1,6 @@
 # std.crypto.random_bytes
 
-`crypto.random_bytes(n: Int) -> Bytes ! MemoryError`: `n` random bytes from the system's secure generator; a `MemoryError` when `n` is past 1 GB or the system won't give them, a panic when not handled (5.10). Spec [14.19](../../../../docs/spec/14-standard-library/19-crypto.md). The bytes themselves are never printed, only their length.
+`crypto.random_bytes(n: Int) -> Bytes ! MemoryError`: `n` random bytes from the system's secure generator; a `MemoryError` when `n` is past 1 GB or the system won't give them, a panic when not handled (5.10). A negative `n` breaks `require n >= 0`. Spec [14.19](../../../../docs/spec/14-standard-library/19-crypto.md). The bytes themselves are never printed, only their length.
 
 | Case | Category | Check | About |
 |---|---|---|---|
@@ -16,7 +16,8 @@
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 2 rows | one byte, a megabyte |
 | [misuse-no-count](misuse-no-count.kav) | misuse | negative | no count |
 | [fails-past-a-gigabyte-unhandled](fails-past-a-gigabyte-unhandled.kav) | fails | failure | past 1 GB, not handled: a panic |
+| [fails-a-negative-count](fails-a-negative-count.kav) | fails | failure | a negative count worked out while running: a contract panic |
 | [recipes-a-six-digit-code](recipes-a-six-digit-code.kav) | recipes | positive | a one-time code |
-| n/a | stages | | no `require`: a count past 1 GB is a `MemoryError` while running, written as a literal or worked out (5.10) |
+| [stages-a-known-negative-count](stages-a-known-negative-count.kav) | stages | negative | `-1` written in the code is a compile error; a count past 1 GB is a `MemoryError` while running either way (5.10) |
 
 0 bytes, new bytes each time, and the error handled: conformance [crypto-random-bytes-and-tokens-are-new-each-time](../../../conformance/14-standard-library/crypto-random-bytes-and-tokens-are-new-each-time.kav), [crypto-random-bytes-too-many-fails-with-a-memory-error](../../../conformance/14-standard-library/crypto-random-bytes-too-many-fails-with-a-memory-error.kav).

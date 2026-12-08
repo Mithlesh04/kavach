@@ -5,16 +5,17 @@ about = "{what} is refused when compiling."
 spec = "1.8, 2.3"
 since = "1.0.0"
 source = "ai"
+known_bug = { "order-of-a-set-item" = "not built (spec 13.6)" }
 template = '''
 fn main() {{
     const pair = (1, "b")
-    print({expr})     // error: type-mismatch
+    print({expr})     // error: {code}
 }}
 '''
 expect_compile_error = true
-columns = ["id", "what", "expr"]
+columns = ["id", "what", "expr", "code"]
 rows = [
-  ["order-of-a-set-item",  "Ordering tuples that hold sets, which have no order", "(pair.0, Set.of(2)) < (1, Set.of(3))"],
-  ["sizes-differ",         "Comparing tuples of two and three items",             'pair == (1, "b", 3)'],
-  ["item-types-differ",    "Comparing (Int, String) with (String, Int)",          'pair < ("b", 1)'],
+  ["order-of-a-set-item",  "Ordering tuples that hold sets, which have no order", "(pair.0, Set.of(2)) < (1, Set.of(3))", "operators"],
+  ["sizes-differ",         "Comparing tuples of two and three items",             'pair == (1, "b", 3)',                  "type-mismatch"],
+  ["item-types-differ",    "Comparing (Int, String) with (String, Int)",          'pair < ("b", 1)',                      "type-mismatch"],
 ]

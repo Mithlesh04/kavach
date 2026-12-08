@@ -1,0 +1,25 @@
+schema = 1
+item = "kavach-toml.dependencies"
+category = "misuse"
+about = "A git dependency with both {first} and {second} is an error that names the entry: it takes at most one of tag, branch and rev."
+spec = "10.12, 10.11"
+since = "1.0.0"
+source = "ai"
+known_bug = { "tag-and-branch" = "not built (spec 13.6)", "tag-and-rev" = "not built (spec 13.6)", "branch-and-rev" = "not built (spec 13.6)" }
+needs = "net"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies.money]  # error: settings\ngit = \"https://github.com/example/money\"\n{first} = \"{first_value}\"\n{second} = \"{second_value}\"\n" }
+fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies.money]\ngit = \"https://github.com/example/money\"\n{first} = \"{first_value}\"\n" }
+template = """
+use money
+
+fn main() {
+    print("never runs")
+}
+"""
+expect_compile_error = true
+columns = ["name", "first", "first_value", "second", "second_value"]
+rows = [
+  ["tag-and-branch", "tag",    "v1.0.0", "branch", "main"],
+  ["tag-and-rev",    "tag",    "v1.0.0", "rev",    "8f8ae051"],
+  ["branch-and-rev", "branch", "main",   "rev",    "8f8ae051"],
+]

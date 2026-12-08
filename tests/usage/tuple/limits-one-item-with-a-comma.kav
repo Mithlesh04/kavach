@@ -1,0 +1,18 @@
+// Item: tuple
+// Category: limits
+// About: A tuple holds two items or more, so `(5,)` is refused when compiling.
+// Spec: 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn main() {
+//         const one = 5
+//         print(one)
+//     }
+// expect compile error
+
+fn main() {
+    const one = (5,)         // error: check
+    print(one)
+}

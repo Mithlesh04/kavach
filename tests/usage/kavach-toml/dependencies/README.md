@@ -13,5 +13,6 @@
 | [misuse-module-named-like-dependency](misuse-module-named-like-dependency.kav) | misuse | negative | a module in `src/` with a dependency's name |
 | [misuse-two-packages-one-name](misuse-two-packages-one-name.kav) | misuse | negative | two different packages with one name |
 | [misuse-unknown-key.cases.toml](misuse-unknown-key.cases.toml) | misuse | negative, 4 rows | keys an entry doesn't have |
-| n/a | misuse | | two of `tag`, `branch` and `rev` in one entry; a name that isn't lowercase letters, digits and `_`: the spec doesn't say these are errors |
+| [misuse-two-git-refs.cases.toml](misuse-two-git-refs.cases.toml) | misuse | negative, 3 rows | two of `tag`, `branch` and `rev` in one entry |
+| [misuse-name-not-lowercase.cases.toml](misuse-name-not-lowercase.cases.toml) | misuse | negative, 4 rows | a name that isn't lowercase letters, digits and `_` |
 | n/a | stages | | read when compiling, with the same errors at every stage; an error in dependency code never called is [syntax/package](../../syntax/package/stages-dependency-error-never-called.kav) |

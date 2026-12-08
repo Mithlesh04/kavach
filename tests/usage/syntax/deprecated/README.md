@@ -2,7 +2,7 @@
 
 `deprecated "message" fix replacement(args)`, on its own line before a function (after its doc comment, before `pub`), marks the function as old. Each call gives a warning that shows the message; the function still runs. `fix` is optional: `kavach fix` rewrites calls with it. Spec [12.6](../../../../docs/spec/12-maintainability.md#126-deprecation-with-automatic-migration).
 
-13.6 gives the deprecation warning no code yet, so its lines are marked `// warning: check`. What `kavach fix` writes is a tool's result, not a program's output, so no case checks it.
+Its lines are marked `// warning: deprecated` (13.6). What `kavach fix` writes is a tool's result, not a program's output, so no case checks it.
 
 | Case | Category | Check | About |
 |---|---|---|---|

@@ -1,0 +1,17 @@
+// Item: std.compress.decode_bytes
+// Category: stages
+// About: A format number of 5 written in the code always breaks decode_bytes's `require format >= 0 and format <= 4`, so it is refused while compiling; worked out while running, it panics (see the fails case).
+// Spec: 14.21, 7.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.encode
+// Known-bug: not built (spec 14.21)
+// expect compile error
+
+use std.compress
+
+fn main() ! CompressError {
+    const packed = compress.encode("abc".bytes(), Format.Gzip)
+    print((try compress.decode_bytes(packed, 5, 1_000)).len())     // error: always-fails
+}

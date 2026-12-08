@@ -14,7 +14,7 @@
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | in the lambda of `map`, with `match` |
 | [mix-part-of-the-day-in-a-match](mix-part-of-the-day-in-a-match.kav) | mix | positive | its hour matched against ranges |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | midnight, the last millisecond, fractions |
-| [misuse-twelve-hours-without-am-pm](misuse-twelve-hours-without-am-pm.kav) | misuse | failure | `h` without `A` panics |
+| [misuse-twelve-hours-without-am-pm](misuse-twelve-hours-without-am-pm.kav) | misuse | negative | `h` without `A` in a pattern written in quotes: a compile error (7.7) |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 5 rows | impossible minutes and seconds, other shapes, empty |
 | [recipes-is-the-shop-open](recipes-is-the-shop-open.kav) | recipes | positive | opening hours |
 | n/a | stages | | no stage changes the result: text written in the code is read while running, and a bad pattern breaks a `require` that is not a comparison with a number (7.7) |

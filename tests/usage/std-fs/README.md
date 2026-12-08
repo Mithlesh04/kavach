@@ -33,10 +33,6 @@ Every case that touches files says `Needs: files` and works only inside a folder
 | `std.fs.watch` | [watch/](watch/README.md) | 10 (9 positive, 1 negative) | - |
 | `stages`, every item | [stages-wrong-half.cases.toml](stages-wrong-half.cases.toml) | 25 (25 negative) | - |
 | `stages`, 16 items | [stages-outside-folder.cases.toml](stages-outside-folder.cases.toml) | 16 (16 failure) | - |
-| `stages`, 18 items | [stages-fake-disk.cases.toml](stages-fake-disk.cases.toml) | 18 (18 positive) | permissions, owners and links on the fake disk (needs-spec) |
+| `stages`, 18 items | [stages-fake-disk.cases.toml](stages-fake-disk.cases.toml) | 18 (18 positive) | `set_owner` failing on the fake disk |
 
-The three `stages` tables cover one item per row: what `kavach check` refuses (`Fs.read` and `Fs.write` are checked while compiling), what fails only when the program runs (a folder is checked then, even for a path written out), and what a test given `with Fs = fake` does on a disk in memory.
-
-## Open questions
-
-- 11.5, 14.3: what `set_read_only`, `set_permissions`, `set_owner` and `symlink` do on the fake disk. Proposed: the fake keeps read-only and the permission bits and `info` reads them back, `set_owner` fails with `Failed` as on Windows, and `symlink` makes a link in memory.
+The `stages` tables cover one item per row: what `kavach check` refuses (`Fs.read` and `Fs.write` are checked while compiling), what fails only when the program runs (a folder is checked then, even for a path written out), what a test given `with Fs = fake` does on a disk in memory, and what that disk keeps of read-only, permission bits and links ([stages-fake-disk-keeps-details.cases.toml](stages-fake-disk-keeps-details.cases.toml)).

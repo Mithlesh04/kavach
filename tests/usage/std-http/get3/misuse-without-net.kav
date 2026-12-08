@@ -5,14 +5,15 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 8.1)
 // Fix:
 //     pub fn front_page(url: String) -> Response ! HttpError uses Net {
 // expect compile error
 
 use std.http
 
-pub fn front_page(url: String) -> Response ! HttpError {
-    try http.get3(url)          // error: capability
+pub fn front_page(url: String) -> Response ! HttpError {     // error: capability
+    try http.get3(url)
 }
 
 fn main() {

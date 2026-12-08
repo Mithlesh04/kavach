@@ -1,0 +1,26 @@
+schema = 1
+item = "{func}"
+category = "stages"
+about = "kavach run reads the machine's ports with {func}; in a test given Net = fake every listen fails, so {func} finds no port: {what}."
+spec = "11.8, 11.5, 14.10"
+since = "1.0.0"
+source = "ai"
+stages = "test"
+uses = "test"
+template = '''
+use std.net
+
+fn got_port() -> Bool uses Net {
+    {expr}
+}
+
+test "{func} finds no port on the fake network" uses Net with Net = fake {
+    assert not got_port()
+}
+'''
+expect_test = "pass"
+columns = ["func", "expr", "what"]
+rows = [
+  ["std.net.free_port", '(net.free_port() catch 0) > 0', "it fails"],
+  ["std.net.is_free",   'net.is_free(8080)',              "it gives false"],
+]

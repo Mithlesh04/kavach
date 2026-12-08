@@ -7,7 +7,8 @@ Tuples, `(A, B, …)`: a fixed number of items, each with its own type, written 
 | [limits.cases.toml](limits.cases.toml) | limits | positive, rows from values | a pair of each whole-number type's smallest and largest value |
 | [limits-past.cases.toml](limits-past.cases.toml) | limits | negative, 4 rows | an item that doesn't fit its type |
 | [limits-many-items](limits-many-items.kav) | limits | positive | twelve items of mixed types: no limit on how many (2.25) |
-| n/a | limits | | whether one-item tuples exist: the spec doesn't say (`()` is nothing, 2.14) |
+| [limits-one-item-in-brackets](limits-one-item-in-brackets.kav) | limits | positive | `(5)` is the Int 5: there is no one-item tuple |
+| [limits-one-item-with-a-comma](limits-one-item-with-a-comma.kav) | limits | negative | `(5,)` is a compile error |
 | [literals.cases.toml](literals.cases.toml) | literals | positive, 11 rows | items of many kinds, nested, quoted and Unicode text, as they print |
 | [declare.cases.toml](declare.cases.toml) | declare | positive, 6 rows | `let`, `const`, with and without the type |
 | [declare-destructure.cases.toml](declare-destructure.cases.toml) | declare | positive, 6 rows | patterns: names, `_`, list patterns inside, defaults, rest |

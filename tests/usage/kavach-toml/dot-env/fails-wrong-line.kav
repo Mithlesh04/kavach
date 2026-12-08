@@ -1,0 +1,24 @@
+// Item: kavach-toml.env.file
+// Category: fails
+// About: A wrong line in .env ends the program at its first env call, with exit code 2, after what it printed before.
+// Spec: 10.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: env, reveal, catch
+// Known-bug: not built (spec 10.13)
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: .env
+//     SHOP_NAME=corner shop
+//     SHOP_PORT 8080
+// expect output: starting
+// expect exit: 2
+
+fn main() uses Env, Console {
+    print("starting")
+    const port = reveal(env("SHOP_PORT") catch "unset")
+    print(`listening on {port}`)
+}

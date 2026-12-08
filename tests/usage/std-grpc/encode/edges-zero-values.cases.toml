@@ -1,0 +1,32 @@
+schema = 1
+item = "std.grpc.encode"
+category = "edges"
+about = "grpc.encode leaves out a first field of type {first_type} holding {first}, as proto3 does, unless it is optional: {bytes}."
+spec = "14.14"
+since = "1.0.0"
+source = "ai"
+uses = "bytes.to_list"
+template = """
+use std.grpc
+
+type Pair {
+    first: {first_type}
+    second: Int
+}
+
+fn main() {
+    print(grpc.encode(Pair(first: {first}, second: 1)).to_list())
+}
+"""
+expect_output = ["{bytes}"]
+columns = ["case", "first_type", "first", "bytes"]
+rows = [
+  ["int-zero",            "Int",           "0",      "[16, 1]"],
+  ["float-zero",          "Float",         "0.0",    "[16, 1]"],
+  ["bool-false",          "Bool",          "false",  "[16, 1]"],
+  ["empty-text",          "String",        "\"\"",   "[16, 1]"],
+  ["empty-list",          "[Int]",         "[]",     "[16, 1]"],
+  ["empty-dict",          "{String: Int}", "{:}",    "[16, 1]"],
+  ["optional-zero",       "Int?",          "0",      "[8, 0, 16, 1]"],
+]
+known_bug = { "int-zero" = "not built (spec 14.14)", "float-zero" = "not built (spec 14.14)", "bool-false" = "not built (spec 14.14)", "empty-text" = "not built (spec 14.14)" }

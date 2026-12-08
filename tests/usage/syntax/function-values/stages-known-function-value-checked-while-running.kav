@@ -1,0 +1,20 @@
+// Item: function-values
+// Category: stages
+// About: A call through a function value is checked only while running, even when the value is known: `f(-4)` compiles and panics, where `half(-4)` would be a compile error.
+// Spec: 7.7, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require, const
+// expect panic: contract failed
+
+fn half(x: Int) -> Int
+    require x > 0
+{
+    x / 2
+}
+
+fn main() {
+    const f = half
+    print(f(-4))
+}

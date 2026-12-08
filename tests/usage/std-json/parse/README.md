@@ -7,6 +7,7 @@
 | [basic-read-an-object](basic-read-an-object.kav) | basic | positive | parse reads JSON text into a Json whose fields can be read |
 | [conformance: json-comments-only-when-asked](../../../conformance/02-types/json-comments-only-when-asked.kav) | forms | conformance | `comments: true` takes JSONC; plain parse refuses it |
 | [conformance: json-limits-can-be-raised-up-to-a-cap](../../../conformance/02-types/json-limits-can-be-raised-up-to-a-cap.kav) | forms | conformance | `max_depth:` raised, up to its cap |
+| [forms-a-lower-max-depth](forms-a-lower-max-depth.kav) | forms | positive | `max_depth:` lowered |
 | n/a | layout | | the text is one argument; a line break in it is the template's rule (1.7), not parse's |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 5 rows | a template in place, a variable, a filled-in template, a call result, joined parts |
 | n/a | types | | parse takes only a `String` and gives only a `Json`; the kinds of value inside are in [json/](../../json/README.md) |

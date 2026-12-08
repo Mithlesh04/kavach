@@ -1,0 +1,38 @@
+// Item: habits.java
+// Category: misuse
+// About: A Java habit: `class Dog extends Pet` is refused; Kavach has no classes and no inheritance, so a record type implements an interface.
+// Spec: 2.4, 2.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: interface, record
+// Known-bug: not built (spec 13.6)
+// Fix:
+//     interface Pet {
+//         fn sound(self) -> String
+//     }
+//
+//     type Dog: Pet {
+//         name: String
+//
+//         fn sound(self) -> String { "woof" }
+//     }
+//
+//     fn main() {
+//         print(Dog(name: "Moti").sound())
+//     }
+// expect compile error
+
+interface Pet {
+    fn sound(self) -> String
+}
+
+class Dog extends Pet {      // error: not-kavach
+    name: String
+
+    fn sound(self) -> String { "woof" }
+}
+
+fn main() {
+    print(Dog(name: "Moti").sound())
+}

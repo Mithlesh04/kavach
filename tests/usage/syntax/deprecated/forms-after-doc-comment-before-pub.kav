@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 13.6)
 // Uses: pub, comments
 // expect warning
 // expect output: 110
@@ -22,6 +23,6 @@ pub fn with_gst(price: Int) -> Int {
 }
 
 fn main() {
-    print(with_tax(100))            // warning: check
+    print(with_tax(100))            // warning: deprecated
     print(with_gst(100))
 }

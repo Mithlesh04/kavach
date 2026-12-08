@@ -25,6 +25,7 @@ rows = [
   ["a-mixed-list",        "[1, \"a\", none, [true]]",   "[1,\"a\",null,[true]]"],
   ["a-nested-dict",       "{\"a\": {\"b\": [1, 2]}}",   "{\"a\":{\"b\":[1,2]}}"],
   ["a-call-inside",       "{\"len\": \"abc\".len()}",   "{\"len\":3}"],
+  ["a-whole-float-inside", "{\"price\": Float(2)}",      "{\"price\":2.0}"],
   ["a-variant",           "Json.Text(value: \"hi\")",   "\"hi\""],
   ["a-number-variant",    "Json.Number(digits: \"2.50\")", "2.50"],
 ]

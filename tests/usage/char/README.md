@@ -11,7 +11,9 @@ One Unicode character: the `Char` type ([2.1](../../../docs/spec/02-types/01-bui
 | [declare.matrix.toml](declare.matrix.toml) | declare | positive, matrix |
 | [limits-past.cases.toml](limits-past.cases.toml) | limits | failure, 3 rows |
 | [limits.cases.toml](limits.cases.toml) | limits | positive, 7 rows |
+| [limits-past-known.cases.toml](limits-past-known.cases.toml) | limits | negative, 3 rows |
 | [literals.cases.toml](literals.cases.toml) | literals | positive, 10 rows |
+| [literals-unknown-escape](literals-unknown-escape.kav) | literals | negative |
 | [ops-refused.cases.toml](ops-refused.cases.toml) | ops | negative, 2 rows |
 | [ops.cases.toml](ops.cases.toml) | ops | positive, 6 rows |
 

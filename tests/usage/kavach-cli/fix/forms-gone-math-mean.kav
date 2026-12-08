@@ -1,0 +1,27 @@
+// Item: kavach-cli.fix
+// Category: forms
+// About: kavach fix writes math.mean(xs), which is gone, as the list method xs.mean(x => x).
+// Spec: 12.7, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.mean, std.math.sqrt
+// Known-bug: not built (spec 12.7)
+// Stages: check, fix
+// Fix:
+//     use std.math
+//
+//     fn main() {
+//         const scores = [80.0, 90.0, 100.0]
+//         print(scores.mean(x => x))
+//         print(math.sqrt(16.0))
+//     }
+// expect compile error
+
+use std.math
+
+fn main() {
+    const scores = [80.0, 90.0, 100.0]
+    print(math.mean(scores))           // error: not-kavach
+    print(math.sqrt(16.0))
+}

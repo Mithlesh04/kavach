@@ -2,7 +2,7 @@ schema = 1
 item = "habits.go"
 category = "misuse"
 about = "{about}"
-spec = "1.4, 2.1, 2.2, 2.7, 12.7, 13.6"
+spec = "1.4, 1.10, 2.1, 2.2, 2.7, 12.7, 13.6"
 since = "1.0.0"
 source = "ai"
 template = '''
@@ -20,12 +20,14 @@ fn main() {
 }
 '''
 expect_compile_error = true
+known_bug = { "fmt-println" = "not built (spec 13.6)", "append-function" = "not built (spec 13.6)", "colon-equals" = "not built (spec 13.6)" }
 columns = ["id", "before", "line", "fixed", "after", "code", "about"]
 rows = [
   ["nil-for-a-missing-key", 'const stock = {"tea": 4}', 'if stock["milk"] == nil { print("no milk") }', 'if stock["milk"] == none { print("no milk") }', 'print(stock.len())', "not-kavach", "A Go habit: `nil` is refused; reading a missing key gives `none`."],
-  ["fmt-println", 'const total = 42', 'fmt.Println(total)', 'print(total)', 'print(total * 2)', "unknown-name", "A Go habit: there is no `fmt` to import; Kavach writes to standard output with `print`."],
-  ["append-function", 'let orders = [1, 2]', 'orders = append(orders, 3)', 'orders.push(3)', 'print(orders)', "unknown-name", "A Go habit: there is no `append` function; a `let` list grows in place with `push`."],
+  ["fmt-println", 'const total = 42', 'fmt.Println(total)', 'print(total)', 'print(total * 2)', "not-kavach", "A Go habit: there is no `fmt` to import; Kavach writes to standard output with `print`."],
+  ["append-function", 'let orders = [1, 2]', 'orders = append(orders, 3)', 'orders.push(3)', 'print(orders)', "not-kavach", "A Go habit: there is no `append` function; a `let` list grows in place with `push`."],
   ["var", 'const start = 1', 'var count = start', 'let count = start', 'print(count)', "not-kavach", "A Go habit: `var` is refused; a variable is `let`, and `kavach fix` writes it."],
   ["float64-type", 'const qty = 3', 'const price: float64 = 2.5', 'const price: Float = 2.5', 'print(price, qty)', "unknown-name", "A Go habit: `float64` is no Kavach type; a 64-bit float is `Float`."],
   ["strconv-itoa", 'const count = 7', 'const text = strconv.Itoa(count)', 'const text = String(count)', 'print(text)', "unknown-name", "A Go habit: there is no `strconv`; a number becomes text with `String(count)`."],
+  ["colon-equals", "const start = 1", "count := start", "let count = start", "print(count)", "not-kavach", "A Go habit: `:=` is refused; a variable is declared with `let`."],
 ]

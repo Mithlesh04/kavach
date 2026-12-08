@@ -1,6 +1,6 @@
 # kavach-cli/fix
 
-`kavach fix [files or folders]`: every safe fix of [12.7](../../../../docs/spec/12-maintainability.md#127-one-way-to-write-it), deprecations ([12.6](../../../../docs/spec/12-maintainability.md#126-deprecation-with-automatic-migration)), names in the wrong style ([1.5](../../../../docs/spec/01-basics/05-names.md)) and what is gone from Kavach. A case shows the code before; its `Fix:` is the code `kavach fix` writes, in the `fix` stage (`Stages: check, fix`). Where `kavach fix` must leave the code, `Fix:` is the code unchanged. 13.6 gives most of these mistakes no code yet, so their lines are marked `check`.
+`kavach fix [files or folders]`: every safe fix of [12.7](../../../../docs/spec/12-maintainability.md#127-one-way-to-write-it), deprecations ([12.6](../../../../docs/spec/12-maintainability.md#126-deprecation-with-automatic-migration)), names in the wrong style ([1.5](../../../../docs/spec/01-basics/05-names.md)) and what is gone from Kavach. A case shows the code before; its `Fix:` is the code `kavach fix` writes, in the `fix` stage (`Stages: check, fix`). Where `kavach fix` must leave the code, `Fix:` is the code unchanged. Their lines carry 13.6's codes.
 
 | Case | Category | Check | About |
 |---|---|---|---|
@@ -10,6 +10,7 @@
 | [forms-deprecated-call](forms-deprecated-call.kav) | forms | warning | kavach fix rewrites a call to a deprecated function with its fix expression. |
 | [forms-else-if-never-true](forms-else-if-never-true.kav) | forms | warning | kavach fix takes out an else if that an earlier condition already covers. |
 | [forms-gone-int-parse](forms-gone-int-parse.kav) | forms | negative | kavach fix writes Int.parse(s), which is gone, as the conversion Int(s). |
+| [forms-gone-math-mean](forms-gone-math-mean.kav) | forms | negative | kavach fix writes math.mean(xs), which is gone, as the list method xs.mean(x => x). |
 | [forms-gone-term-ask](forms-gone-term-ask.kav) | forms | negative | kavach fix writes term.ask, the old name, as term.prompt. |
 | [forms-gone-triple-quotes](forms-gone-triple-quotes.kav) | forms | negative | kavach fix writes text in """, which is gone, in backticks, with \ and { escaped, so it is the same text. |
 | [forms-gone-var](forms-gone-var.kav) | forms | negative | kavach fix writes var, which isn't Kavach, as let. |
@@ -25,13 +26,13 @@
 | [edges-deprecated-default-argument](edges-deprecated-default-argument.kav) | edges | warning | A parameter the call leaves out stands for its default in the fix expression, so the rewritten call names the default. |
 | [edges-deprecated-replacement-not-imported](edges-deprecated-replacement-not-imported.kav) | edges | warning | A rewrite that wouldn't compile where the call is, as its replacement isn't imported there, isn't made: the call keeps its warning. |
 | [edges-deprecated-through-module](edges-deprecated-through-module.kav) | edges | warning | A deprecated call made through its module keeps the module on the replacement from that module. |
+| [edges-unused-use-removed](edges-unused-use-removed.kav) | edges | negative | When a fix takes away the last use of a module, kavach fix removes its use line too. |
 | [edges-endless-while-left](edges-endless-while-left.kav) | edges | warning | A while loop that never ends has no one right fix, so kavach fix leaves it and its warning. |
 | [edges-pub-name-not-renamed](edges-pub-name-not-renamed.kav) | edges | negative | kavach fix leaves a pub name in the wrong style alone, as other files may use it; the error stays. |
 | [edges-taken-name-not-renamed](edges-taken-name-not-renamed.kav) | edges | negative | kavach fix leaves a wrongly styled name whose fixed spelling is already taken; the error stays. |
 | [edges-triple-quotes-on-one-line-left](edges-triple-quotes-on-one-line-left.kav) | edges | negative | Text in """ that starts on the line of its quotes and goes on to the next has no backtick form that reads the same, so kavach fix leaves it. |
 | [misuse-unknown-option](misuse-unknown-option.kav) | misuse | failure | kavach fix has no --all: it applies every safe fix without being asked, and an option it doesn't take ends with exit code 2. |
 | [recipes-old-program-moved](recipes-old-program-moved.kav) | recipes | negative | A program written for an older Kavach, with Int.parse, a slice method and a changed const, moves to today's Kavach with one kavach fix. |
-| n/a | forms | | `math.mean`, `collections.unique` and `collections.counts` made list methods: 12.7 doesn't say how the lambda is written, or what happens to `use std.math` |
 | n/a | forms | | `--edition`: it waits for a second edition (10.8) |
 | n/a | forms | | an overflow's first help, `Int(a) + Int(b)` (1.8): which ones leave no error is for the compiler to work out |
 | n/a | edges | | what `kavach fix` prints for each fix: only the summary line's form is given |

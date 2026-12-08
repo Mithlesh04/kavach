@@ -1,0 +1,16 @@
+// Item: operator.bits
+// Category: stages
+// About: A shift of known values that always panics is a compile error, as an overflow of `+` is.
+// Spec: 1.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: const
+// Known-bug: not built (spec 1.8)
+// expect compile error
+
+fn main() {
+    const width = 64
+    print(1 << 62)
+    print(1 << width)           // error: always-fails
+}

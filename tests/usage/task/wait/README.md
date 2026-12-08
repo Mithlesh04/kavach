@@ -12,5 +12,6 @@
 | [misuse-wait-without-handling](misuse-wait-without-handling.kav) | misuse | negative | the error must be handled |
 | [recipes-cheapest-of-several-shops](recipes-cheapest-of-several-shops.kav) | recipes | positive | prices looked up at once, a failed one skipped |
 | n/a | stages | | the same result in run and build at every core count is spawn's [stages matrix](../../syntax/spawn/stages-same-at-every-core-count.matrix.toml) |
+| [fails-after-cancel](fails-after-cancel.kav) | fails | positive | wait on a task that cancel stopped fails with the error "the task was cancelled" |
 
 Already in the conformance tests ([tests/conformance/09-concurrency](../../../conformance/09-concurrency/README.md)): `spawn-and-wait`, `wait-gives-the-task-error`, `waiting-again-gives-the-same-value`, `waiters-on-other-cores-each-get-the-value`, `waiting-for-a-cancelled-task-fails`, `a-panic-stops-only-its-task`, `timeouts-end-a-wait`.

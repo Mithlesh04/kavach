@@ -1,0 +1,16 @@
+// Item: operator.power
+// Category: stages
+// About: `**` of known Int8 values whose result doesn't fit always panics, so it is a compile error, as an overflow of `*` is.
+// Spec: 1.8, 2.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: const
+// Known-bug: not built (spec 1.8)
+// expect compile error
+
+fn main() {
+    const base: Int8 = 2
+    print(base ** 6)
+    print(base ** 7)            // error: always-fails
+}

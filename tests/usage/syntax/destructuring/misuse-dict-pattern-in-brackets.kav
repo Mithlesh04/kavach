@@ -1,0 +1,17 @@
+// Item: destructuring
+// Category: misuse
+// About: A dict pattern is written in braces, as a dict is: one in brackets is refused with the braces form.
+// Spec: 1.12, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 1.12)
+// Fix:
+//     const { "asha": asha, "ravi": ravi } = ages
+// expect compile error
+
+fn main() {
+    const ages = {"asha": 31, "ravi": 28}
+    const ["asha": asha, "ravi": ravi] = ages       // error: check
+    print(asha ?? 0, ravi ?? 0)
+}

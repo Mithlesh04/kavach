@@ -5,9 +5,11 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 5.8)
 // Uses: spawn, task.wait, try
 // expect output: waiting
 // expect stderr: error: timed out after 30 ms
+// expect stderr:   at fails-try-ends-main.kav:26
 // expect exit: 1
 
 fn spin(start: Int) -> Int {

@@ -1,15 +1,16 @@
 // Item: list.capacity
 // Category: stages
 // About: A size known while compiling, here a const set to a literal, is a compile error that names `List<max: 5>`.
-// Spec: 2.2, 1.8
+// Spec: 2.2, 1.8, 13.6
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 13.6)
 // expect compile error
 
 fn main() {
     const size = 5
-    let seats: [Int] = List.capacity(size)      // error: check
+    let seats: [Int] = List.capacity(size)      // error: literal
     seats.push(1)
     print(seats)
 }

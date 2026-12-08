@@ -8,11 +8,11 @@
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 3 rows | The total as a literal, a list's length and an expression; steps of several at once |
 | [nest-total-from-a-filter](nest-total-from-a-filter.kav) | nest | positive | The total worked out by a call inside the call |
 | [chain-steps-then-done](chain-steps-then-done.kav) | chain | positive | `progress(…).step(…).step(…).done()` in one chain |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 2 rows | One step of one, and a million steps at once |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 3 rows | One step of one, a million steps at once, and a total of 0, which prints nothing even on a terminal |
 | [misuse-const-bar](misuse-const-bar.kav) | misuse | negative | `step` gives a new bar, so a `const` bar can't take it |
 | [misuse-step-without-count](misuse-step-without-count.kav) | misuse | negative | `step` needs how many steps were done |
 | [conformance: term-progress-draws-only-on-a-terminal](../../../conformance/14-standard-library/term-progress-draws-only-on-a-terminal.kav) | basic | positive | A bar stepped in a loop prints nothing into a pipe |
-| not written | edges | | A total of 0, or steps past the total: the spec doesn't say what they do (open question) |
+| not written | edges | | Steps past the total: the spec doesn't say what they do (open question) |
 | [recipes-copy-files-with-a-bar](recipes-copy-files-with-a-bar.kav) | recipes | positive | A copy job steps the bar once per file and prints only its summary |
 | n/a | forms, types | | One form; it takes an `Int` and gives a `Progress` |
 | n/a | places, mix | | Covered by the `recipes` case, which steps the bar in a `for` loop |

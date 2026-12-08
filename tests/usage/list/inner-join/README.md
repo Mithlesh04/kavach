@@ -2,7 +2,7 @@
 
 `items.inner_join(other: [U], key: fn(T) -> K, other_key: fn(U) -> K, row: fn(T, U) -> S) -> [S]` gives `row(a, b)` for each item `a` and item `b` of `other` with equal keys: in the order of `items`, and an item's matches in the order of `other`. The keys are of one type ([14.2](../../../../docs/spec/14-standard-library/02-built-in-methods.md#grouping-and-statistics)).
 
-Rows are tuples here: the spec doesn't say in which order a whole anonymous record prints its fields.
+Rows are tuples here.
 
 | Case | Category | Check | About |
 |---|---|---|---|

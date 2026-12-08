@@ -1,0 +1,17 @@
+// Item: operator.arithmetic
+// Category: stages
+// About: A minus before a known Int8 of -128 always panics, as 128 does not fit, so it is a compile error, while a minus before 127 is fine.
+// Spec: 1.8, 2.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: const
+// Known-bug: not built (spec 1.8)
+// expect compile error
+
+fn main() {
+    const low: Int8 = -128
+    const high: Int8 = 127
+    print(-high)
+    print(-low)                 // error: always-fails
+}

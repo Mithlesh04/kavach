@@ -1,0 +1,14 @@
+// Item: std.random.int
+// Category: stages
+// About: Bounds known while compiling that break require until > from, a comparison of two parameters, are refused before the program runs; worked out while running they panic.
+// Spec: 14.15, 7.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect compile error
+
+use std.random
+
+fn main() {
+    print(random.int(7, 1))     // error: always-fails
+}

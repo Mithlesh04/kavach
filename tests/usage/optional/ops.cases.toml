@@ -22,4 +22,8 @@ rows = [
   ["two-nones",            "missing == missing and present == present", "true"],
   ["value-and-none",       "present == missing",                        "false"],
   ["not-equal",            "present != missing",                        "true"],
+  ["value-equals-plain",   "present == 5",                              "true"],
+  ["value-other-plain",    "present == 6",                              "false"],
+  ["none-equals-plain",    "missing == 5",                              "false"],
+  ["none-not-plain",       "missing != 5",                              "true"],
 ]

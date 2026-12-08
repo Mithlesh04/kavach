@@ -22,5 +22,6 @@ rows = [
   ["return",       "'\\r'",      "13",     "with the carriage return escape"],
   ["backslash",    "'\\\\'",     "92",     "with the backslash escape"],
   ["backtick",     "'\\`'",      "96",     "with the backtick escape"],
+  ["single-quote", "'\\''",      "39",     "with the escape for its own quote"],
   ["emoji",        "'🙏'",        "128591", "as an emoji"],
 ]

@@ -17,6 +17,6 @@
 | [misuse-literal-too-big](misuse-literal-too-big.kav) | misuse | negative | 300 for an `Int8` |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 5 rows | sums past each type's ends panic |
 | [recipes-playlist-length](recipes-playlist-length.kav) | recipes | positive | a playlist's length in minutes and seconds |
-| [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `add`: a constant and a parameter that fit give one result; whether a known overflow through `add` itself is refused, as through its operator, is open (1.8) |
+| [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `add`: a constant and a parameter that fit give one result; a known value that always panics is a compile error: [stages-known-methods.cases.toml](../stages-known-methods.cases.toml) |
 | [stages-known.cases.toml](../stages-known.cases.toml) | stages | negative, 9 rows | a known overflow or zero divisor, written with the operator, is a compile error (1.8); its running pair is a panic in the limits and ops tables |
 | [conformance: operators-in-generic-code](../../../conformance/02-types/operators-in-generic-code.kav) | basic | conformance | already a conformance test, linked, not copied |

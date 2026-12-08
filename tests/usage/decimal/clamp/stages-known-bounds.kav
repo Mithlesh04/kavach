@@ -1,13 +1,14 @@
 // Item: decimal.clamp
 // Category: stages
-// About: Bounds the compiler knows, low above high, still panic while running: 7.7 refuses only a require that compares a parameter with a number.
-// Spec: 14.2, 7.7, 5.6
+// About: Bounds the compiler knows, low above high, always break clamp's contract, so the call is refused while compiling; worked out while running, they panic (fails-low-above-high).
+// Spec: 14.2, 7.7, 13.6
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect panic
+// Known-bug: not built (spec 7.7)
+// expect compile error
 
 fn main() {
     const rate: Decimal = 0.5
-    print(rate.clamp(1, 0))
+    print(rate.clamp(1, 0))     // error: always-fails
 }

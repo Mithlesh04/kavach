@@ -6,6 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: uses, pub, std.fs.write_text
+// Known-bug: not built (spec 8.1)
 // Stages: check, fix
 // File: kavach.toml
 //     [package]

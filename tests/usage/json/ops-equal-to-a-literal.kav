@@ -1,0 +1,20 @@
+// Item: json
+// Category: ops
+// About: A literal compared with a Json becomes a Json, so a field can be compared with a number or text as written.
+// Spec: 2.12, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse
+// expect output: true
+// expect output: false
+// expect output: true
+
+use std.json
+
+fn main() ! JsonError {
+    const doc = try json.parse(`\{"count": 2, "name": "chai"}`)
+    print(doc["count"] == 2)
+    print(doc["count"] == 3)
+    print(doc["name"] == "chai")
+}

@@ -1,0 +1,21 @@
+// Item: std.random.Key.categorical
+// Category: stages
+// About: A negative weight written in the list always breaks categorical's require, which checks the list with all and any, so kavach check refuses it; the same weight worked out while running panics (fails-a-negative-weight).
+// Spec: 14.15, 7.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 7.7)
+// Fix:
+//     use std.random
+//
+//     fn main() {
+//         print(random.key(1).categorical([1.0, 0.5]))
+//     }
+// expect compile error
+
+use std.random
+
+fn main() {
+    print(random.key(1).categorical([1.0, -0.5]))      // error: always-fails
+}

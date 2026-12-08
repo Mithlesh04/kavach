@@ -8,10 +8,10 @@
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 4 rows | The URL as text joined in place, a template, a list item, a deep path |
 | [nest-status-in-a-condition](nest-status-in-a-condition.kav) | nest | positive | The status read inside an `if` |
 | [chain-body-to-words](chain-body-to-words.kav) | chain | positive | Body to text to words to a count |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 3 rows | A fragment is not sent, `..` is sent as written, the root path |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | A fragment is not sent, `..` is sent as written, the root path, the `?query` left out of `r.path` |
 | [edges-no-content-has-no-body](edges-no-content-has-no-body.kav) | edges | positive | A 204 answer has no body |
 | [misuse-port-number-for-url](misuse-port-number-for-url.kav) | misuse | negative | A number where the URL goes |
-| [fails-bad-urls.cases.toml](fails-bad-urls.cases.toml) | fails | failure, 6 rows | Ports, hosts, users and schemes the client refuses |
+| [fails-bad-urls.cases.toml](fails-bad-urls.cases.toml) | fails | failure, 6 rows | Ports, hosts, users and schemes the client refuses: written in the code, still an error while running, not a compile error |
 | [recipes-find-broken-links](recipes-find-broken-links.kav) | recipes | positive | A link checker lists the pages that don't answer 200 |
 | [conformance: http-serves-and-fetches](../../../conformance/14-standard-library/http-serves-and-fetches.kav) | basic | positive | Covered by conformance: get, post, 404 and `ftp://` |
 | [conformance: http-a-refused-connection-is-a-network-error](../../../conformance/14-standard-library/http-a-refused-connection-is-a-network-error.kav) | fails | failure | Covered by conformance: nobody listening |

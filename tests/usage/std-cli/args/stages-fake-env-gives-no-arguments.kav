@@ -1,0 +1,16 @@
+// Item: std.cli.args
+// Category: stages
+// About: Under kavach test with Env = fake, cli.args gives no arguments, whatever the run was given.
+// Spec: 11.8, 11.5, 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Stages: test
+// Uses: test
+// expect test pass
+
+use std.cli
+
+test "a test given the fake Env sees no arguments" uses Env with Env = fake {
+    assert cli.args() == []
+}

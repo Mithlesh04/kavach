@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 8.1)
 // Fix:
 //     pub fn back_up(path: String) ! FsError uses Fs.write {
 //         try fs.copy(path, `{path}.bak`)
@@ -13,8 +14,8 @@
 
 use std.fs
 
-pub fn back_up(path: String) ! FsError {
-    try fs.copy(path, `{path}.bak`)     // error: capability
+pub fn back_up(path: String) ! FsError {     // error: capability
+    try fs.copy(path, `{path}.bak`)
 }
 
 fn main() {

@@ -19,4 +19,5 @@ rows = [
   ["no-match",    '","',    '"abc"',   '["abc"]',          "Text without a match is one part."],
   ["at-start",    '","',    '",a"',    '["", "a"]',        "A match at the start leaves an empty first part."],
   ["side-by-side", '","',   '"a,,b"',  '["a", "", "b"]',   "Two matches side by side leave an empty part."],
+  ["empty-text",  '","',    '""',      '[""]',             "Empty text is one empty part, as for a String's split."],
 ]

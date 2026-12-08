@@ -13,7 +13,3 @@ A case gives its arguments with the `// args:` header (the conformance tests' ow
 | `stages`: `args`, `exit`, `parse` | [stages-test-needs-env.cases.toml](stages-test-needs-env.cases.toml) | 3 (3 negative) | - |
 
 Counts are this group's own files and table rows; the cases the conformance suite already has are linked from each item's README.
-
-## Open questions
-
-- 11.5, 14.6: what `cli.args` and `cli.parse` give under `with Env = fake` and in generated tests. Proposed: no arguments, `[]`, so `parse` gives the defaults or the error for a required option.

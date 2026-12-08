@@ -21,4 +21,5 @@ columns = ["size", "total", "steps"]
 rows = [
   ["one-step",     "1",         "1"],
   ["million",      "1_000_000", "1_000_000"],
+  ["zero-total",   "0",         "0"],
 ]

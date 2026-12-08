@@ -5,7 +5,8 @@ about = "edition = \"{edition}\" names an edition Kavach doesn't have, which is 
 spec = "10.8, 10.11"
 since = "1.0.0"
 source = "ai"
-files = { "kavach.toml" = "[package]\nname = \"shop\"\nedition = \"{edition}\"  # error: check\n" }
+known_bug = { "2062" = "not built (spec 13.6)", "2025" = "not built (spec 13.6)", "2026.1" = "not built (spec 13.6)", "latest" = "not built (spec 13.6)" }
+files = { "kavach.toml" = "[package]\nname = \"shop\"\nedition = \"{edition}\"  # error: settings\n" }
 fix = { "kavach.toml" = "[package]\nname = \"shop\"\nedition = \"2026\"\n" }
 template = """
 fn main() {

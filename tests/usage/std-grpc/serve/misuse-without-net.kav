@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 8.1)
 // Fix:
 //     pub fn run(listener: Listener) ! NetError uses Net {
 // expect compile error
@@ -16,8 +17,8 @@ fn answer(call: GrpcCall) -> GrpcReply {
     grpc.failed(12, "nothing here")
 }
 
-pub fn run(listener: Listener) ! NetError {
-    try grpc.serve(listener, answer)       // error: capability
+pub fn run(listener: Listener) ! NetError {     // error: capability
+    try grpc.serve(listener, answer)
 }
 
 fn main() {

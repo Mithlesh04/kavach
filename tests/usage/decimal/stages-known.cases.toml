@@ -1,0 +1,22 @@
+schema = 1
+item = "decimal"
+category = "stages"
+about = "`{code}` on known values always panics, so the compiler refuses it; worked out while running, it panics (the {running} row)."
+spec = "2.1, 1.8, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const amount: {type} = {amount}
+    print({code})       // error: always-fails
+}
+'''
+expect_compile_error = true
+known_bug = { "divide-by-zero" = "not built (spec 2.1)", "fixed-places-divide-by-zero" = "not built (spec 2.1)", "fixed-places-overflow" = "not built (spec 2.1)", "convert-past" = "not built (spec 2.1)" }
+columns = ["case", "type", "amount", "code", "running"]
+rows = [
+  ["divide-by-zero",              "Decimal",                        "12.50",  "amount / 0",                             "ops-zero#plain"],
+  ["fixed-places-divide-by-zero", "Decimal<digits: 4, places: 2>",  "12.50",  "amount / 0",                             "ops-zero#fixed-places"],
+  ["fixed-places-overflow",       "Decimal<digits: 4, places: 2>",  "99.99",  "amount + 0.01",                          "limits-over#add-past-largest"],
+  ["convert-past",                "Decimal",                        "100",    "Decimal<digits: 4, places: 2>(amount)",  "convert-past#past-two-places"],
+]

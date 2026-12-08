@@ -1,6 +1,6 @@
 # std.compress.decode
 
-`compress.decode(data: Bytes, format: Format, most: Int = 64_000_000) -> Bytes ! CompressError`: the bytes `data` holds in `format`, at most `most` of them. Past `most` it fails with `TooLarge(most)`; data not in the format, or cut short, fails with `Corrupt(reason)`. Spec [14.21](../../../../docs/spec/14-standard-library/21-compress.md).
+`compress.decode(data: Bytes, format: Format, most: Int = 64_000_000) -> Bytes ! CompressError`: the bytes `data` holds in `format`, at most `most` of them. Past `most` it fails with `TooLarge(most)`, and a negative `most` breaks `require most >= 0`; data not in the format, or cut short, fails with `Corrupt(reason)`. Spec [14.21](../../../../docs/spec/14-standard-library/21-compress.md).
 
 | Case | Category | Check | About |
 |---|---|---|---|
@@ -16,7 +16,8 @@
 | [edges-most-of-zero](edges-most-of-zero.kav) | edges | positive | empty data with `most: 0` |
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | the error left unhandled |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 4 rows | one format read as another |
+| [fails-a-negative-most](fails-a-negative-most.kav) | fails | failure | a negative `most:` worked out while running panics |
 | [recipes-read-a-request-body](recipes-read-a-request-body.kav) | recipes | positive | a gzip request body, at most 1 MB |
-| n/a | stages | | no `require` and no sized result: the result is the same whether its values are known while compiling or worked out while running |
+| [stages-a-known-negative-most](stages-a-known-negative-most.kav) | stages | negative | `most: -1` written in the code is a compile error |
 
 `most` reached, data cut short or empty, and gzip members: conformance [compress-decoding-stops-at-most](../../../conformance/14-standard-library/compress-decoding-stops-at-most.kav), [compress-decoding-stops-at-64-mb-by-default](../../../conformance/14-standard-library/compress-decoding-stops-at-64-mb-by-default.kav), [compress-cut-short-data-is-corrupt](../../../conformance/14-standard-library/compress-cut-short-data-is-corrupt.kav), [compress-gzip-members-decode-as-one](../../../conformance/14-standard-library/compress-gzip-members-decode-as-one.kav).

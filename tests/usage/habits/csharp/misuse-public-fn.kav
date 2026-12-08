@@ -1,0 +1,26 @@
+// Item: habits.csharp
+// Category: misuse
+// About: A C# habit: `public` before a function is refused; Kavach marks what other modules see with `pub`, and the rest is private.
+// Spec: 3.6, 10.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, pub
+// Known-bug: not built (spec 13.6)
+// Fix:
+//     pub fn total(prices: [Int]) -> Int {
+//         prices.sum(p => p)
+//     }
+//
+//     fn main() {
+//         print(total([20, 35]))
+//     }
+// expect compile error
+
+public fn total(prices: [Int]) -> Int {      // error: not-kavach
+    prices.sum(p => p)
+}
+
+fn main() {
+    print(total([20, 35]))
+}

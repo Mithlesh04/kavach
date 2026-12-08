@@ -15,3 +15,4 @@ Spec: [1.8 Operators](../../../../docs/spec/01-basics/08-operators.md). Usage ca
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 3 rows | a negative exponent and overflow while running |
 | [recipes-count-pins](recipes-count-pins.kav) | recipes | positive | The number of PINs of a given length is 10 to the power of the length. |
 | [stages-generated-digits](stages-generated-digits.kav) | stages | positive, test fail | A run with 4 digits prints the PIN count, but kavach test also tries a negative and a huge digit count, for which a whole-number power panics. |
+| [stages-known-power-past-largest](stages-known-power-past-largest.kav) | stages | negative | `**` of known Int8 values whose result doesn't fit always panics, so it is a compile error, as an overflow of `*` is (Known-bug) |

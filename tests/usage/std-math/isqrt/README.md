@@ -6,7 +6,7 @@
 |---|---|---|---|
 | [basic-grid-side](basic-grid-side.kav) | basic | positive | isqrt(17) is 4 |
 | [conformance: math-isqrt-comb-and-perm](../../../conformance/14-standard-library/math-isqrt-comb-and-perm.kav) | basic | conformance | already a conformance test, linked, not copied |
-| n/a | forms |  | one argument, written one way; only `abs`, `min`, `max` and `clamp` have a method form too |
+| [forms-named-arguments.cases.toml](../forms-named-arguments.cases.toml) | forms | positive, 1 row | the argument by its name, `n:` |
 | n/a | layout |  | made by the tool from the other cases |
 | [inputs-call-result](inputs-call-result.kav) | inputs | positive | isqrt of a call's result |
 | n/a | types |  | takes and gives `Int` only; another type is misuse |

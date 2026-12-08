@@ -5,7 +5,8 @@ about = "[limits] has no key {key}, so writing it is an error that names the key
 spec = "10.11, 12.1"
 since = "1.0.0"
 source = "ai"
-files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[limits]\n{key} = {value}  # error: check\n" }
+known_bug = { "max_lines" = "not built (spec 13.6)", "file_length" = "not built (spec 13.6)", "fn_lines_max" = "not built (spec 13.6)", "levels" = "not built (spec 13.6)" }
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[limits]\n{key} = {value}  # error: settings\n" }
 fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[limits]\n" }
 template = """
 fn main() {

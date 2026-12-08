@@ -1,0 +1,15 @@
+// Item: string.remove_prefix
+// Category: types
+// About: remove_prefix takes a Char, as contains does, to take one character off the start.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 14.2)
+// expect output: kavach
+// expect output: kavach
+
+fn main() {
+    print("#kavach".remove_prefix('#'))
+    print("kavach".remove_prefix('#'))
+}

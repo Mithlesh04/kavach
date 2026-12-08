@@ -1,0 +1,16 @@
+// Item: std.clipboard.write_text
+// Category: edges
+// About: After write_text(""), read_text gives "" rather than failing with Empty.
+// Spec: 14.17, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.clipboard.read_text
+// expect test pass
+
+use std.clipboard
+
+test "empty text is still text" uses Clipboard {
+    try clipboard.write_text("")
+    assert try clipboard.read_text() == ""
+}

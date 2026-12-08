@@ -8,4 +8,4 @@
 | [misuse-sources-need-unsafe](misuse-sources-need-unsafe.kav) | misuse | negative | `sources` without `unsafe = true` |
 | [misuse-unknown-key.cases.toml](misuse-unknown-key.cases.toml) | misuse | negative, 4 rows | keys `[c]` doesn't have |
 | [stages-no-c-call-runs-in-the-interpreter](stages-no-c-call-runs-in-the-interpreter.kav) | stages | positive | no C call made: run and build print the same |
-| n/a | stages | | the interpreter stopping at a C call: the spec gives no exit code or message |
+| [stages-c-call-panics-in-the-interpreter](stages-c-call-panics-in-the-interpreter.kav) | stages | failure | the interpreter stops at the first C call with a panic, exit code 101, naming `kavach run --native` |

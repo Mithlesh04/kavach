@@ -17,4 +17,5 @@ rows = [
   ["once",       '"chai".last_index_of("h")',     "1",    "With one match, the last is the first."],
   ["devanagari", '"नमनम".last_index_of("न")',     "2",    "Positions count characters, not bytes."],
   ["whole",      '"chai".last_index_of("chai")',  "0",    "The whole text is at 0."],
+  ["empty-part", '"chai".last_index_of("")',    "4",    "An empty part is found at the end, at len."],
 ]

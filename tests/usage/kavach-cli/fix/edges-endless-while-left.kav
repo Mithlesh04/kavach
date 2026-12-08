@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 13.6)
 // Uses: while, never-runs
 // Stages: check, fix
 // Fix:
@@ -18,7 +19,7 @@
 
 fn main() {
     let count = 0
-    while count < 3 {                  // warning: check
+    while count < 3 {                  // warning: never-runs
         print(count)
     }
 }

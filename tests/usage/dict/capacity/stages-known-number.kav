@@ -1,15 +1,16 @@
 // Item: dict.capacity
 // Category: stages
 // About: A size known while compiling, here a const set to a literal, is a compile error that names `Dict<max: 3>`.
-// Spec: 2.2, 1.8
+// Spec: 2.2, 1.8, 13.6
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 13.6)
 // expect compile error
 
 fn main() {
     const size = 3
-    let index: {String: Int} = Dict.capacity(size)     // error: check
+    let index: {String: Int} = Dict.capacity(size)     // error: literal
     index["asha"] = 1
     print(index)
 }

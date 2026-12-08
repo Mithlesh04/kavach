@@ -1,0 +1,23 @@
+// Item: kavach-cli.fmt
+// Category: edges
+// About: kavach fmt turns each tab of indentation into 4 spaces.
+// Spec: 1.1, 12.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 1.1)
+// Stages: fmt
+// Fix:
+//     fn main() {
+//         const total = 4
+//         if total > 3 {
+//             print("many")
+//         }
+//     }
+
+fn main() {
+	const total = 4
+	if total > 3 {
+		print("many")
+	}
+}

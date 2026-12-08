@@ -1,0 +1,24 @@
+schema = 1
+item = "std.compress.encode"
+category = "stages"
+about = "Level {level} written in the code is not one of {format}'s levels, so the call always breaks encode's require and is refused while compiling: {name}. Worked out while running, it panics (fails.cases.toml)."
+spec = "14.21, 7.7"
+known_bug = { "zstd-has-no-level-zero" = "not built (spec 7.7)", "zstd-past-22" = "not built (spec 7.7)", "brotli-past-11" = "not built (spec 7.7)", "lz4-has-only-level-zero" = "not built (spec 7.7)", "deflate-below-zero" = "not built (spec 7.7)" }
+since = "1.0.0"
+source = "ai"
+template = """
+use std.compress
+
+fn main() {
+    print(compress.encode("abc".bytes(), Format.{format}, level: {level}).len())     // error: always-fails
+}
+"""
+expect_compile_error = true
+columns = ["name", "format", "level"]
+rows = [
+  ["zstd-has-no-level-zero", "Zstd", "0"],
+  ["zstd-past-22", "Zstd", "23"],
+  ["brotli-past-11", "Brotli", "12"],
+  ["lz4-has-only-level-zero", "Lz4", "1"],
+  ["deflate-below-zero", "Deflate", "-1"],
+]

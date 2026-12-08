@@ -22,4 +22,10 @@ rows = [
   ["a tab inside text in a list",    'print([`a\tb`])',                                   '["a\tb"]'],
   ["a tuple",                        'print((200, "OK"))',                                '(200, "OK")'],
   ["a Char",                         "print('क')",                                        'क'],
+  ["a Float at 1e16",                'print(1e16)',                                       '1e16'],
+  ["a Float just below 1e16",        'print(1e15)',                                       '1000000000000000.0'],
+  ["a Float at 1e-5",                'print(0.00001)',                                    '0.00001'],
+  ["a Float below 1e-5",             'print(0.000001)',                                   '1e-6'],
+  ["a Float with digits below 1e-5", 'print(1.5e-7)',                                     '1.5e-7'],
+  ["Chars inside a list",            "print(['a', '\\t', '\\''])",                       "['a', '\\t', '\\'']"],
 ]

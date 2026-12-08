@@ -1,0 +1,28 @@
+schema = 1
+item = "std.base64.decode"
+category = "fails"
+about = "Text with {faults} fails with the first of BadCharacter, BadLength, BadPadding and ExtraBits: {gives}."
+spec = "14.20"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.base64
+
+fn main() {
+    match base64.decode({input}, url: true) {
+        ok(_) => print("ok"),
+        err(Base64Error.BadCharacter(at)) => print(`bad character at {{at}}`),
+        err(Base64Error.BadLength) => print("bad length"),
+        err(Base64Error.BadPadding) => print("bad padding"),
+        err(Base64Error.ExtraBits) => print("extra bits"),
+    }
+}
+'''
+expect_output = ["{gives}"]
+columns = ["case", "input", "faults", "gives"]
+rows = [
+  ["character-and-length",  '"a+bcd"', "a bad character and a bad length",       "bad character at 1"],
+  ["padding-and-character", '"Z=+h"',  "an = inside and a bad character after it", "bad character at 2"],
+  ["padding-and-bits",      '"Zh="',   "too few = and extra bits",               "bad padding"],
+]
+known_bug = { "padding-and-character" = "not built (spec 14.20)" }

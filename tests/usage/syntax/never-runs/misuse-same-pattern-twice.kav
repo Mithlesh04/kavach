@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 13.6)
 // Uses: match
 // Fix:
 //     match code {
@@ -19,7 +20,7 @@ fn status_text(code: Int) -> String {
     match code {
         200 => "ok",
         404 => "not found",
-        200 => "fine",                  // warning: check
+        200 => "fine",                  // warning: never-runs
         _ => "error",
     }
 }

@@ -12,7 +12,7 @@
 | [chain-after-filter](chain-after-filter.kav) | chain | positive | filter, then mean |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
 | n/a | mix | | the recipes use it with other features |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | one, opposites, halves, thirds, Int8 without overflow, exact floats |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | one, opposites, halves, thirds, Int8 without overflow, exact floats, Decimal thirds |
 | [misuse-average](misuse-average.kav) | misuse | negative | `average` |
 | [misuse-no-lambda](misuse-no-lambda.kav) | misuse | negative | mean with no lambda |
 | n/a | fails | | mean never overflows, and fails only where its lambda does |

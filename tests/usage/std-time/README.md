@@ -23,6 +23,5 @@ Usage cases for `std.time`: durations, dates, times of day, moments, zones, patt
 ## Not covered yet
 
 - `now_ms`, `monotonic_ms`, `monotonic_ns`, `today` and `now` outside a test: their results depend on the real clock. They are used under `time.freeze` only.
-- `sleep`, `sleep_ms`, `sleep_ns`, `every`, `every_ms` and `after` as items of their own: they wait on the real clock outside a test. `sleep` and `now_ms` appear in [freeze](freeze/README.md) cases.
+- `sleep`, `sleep_ms`, `sleep_ns`, `every`, `every_ms` and `after` as items of their own: they wait on the real clock outside a test. `sleep`, `now_ms`, `every` and `after` appear in [freeze](freeze/README.md) cases, on the frozen clock.
 - `parse_datetime`, `z.moment`, `z.resolve`, `z.format` and `time.zone_offset` as items of their own: they appear only in other items' cases (`z.moment`, `z.format` in [zone](zone/README.md)) and conformance tests so far.
-- `days_in_month` with a month outside 1 to 12: the spec doesn't say whether it is a `require`.

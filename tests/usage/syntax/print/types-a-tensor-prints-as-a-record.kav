@@ -1,0 +1,15 @@
+// Item: print
+// Category: types
+// About: A Tensor is a record, so it prints as one: its shape and its items.
+// Spec: 1.11, 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.of
+// expect output: Tensor(shape: [2], items: [1.5, 2.0])
+
+use std.tensor
+
+fn main() {
+    print(tensor.of([1.5, 2.0]))
+}

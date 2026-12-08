@@ -18,7 +18,7 @@ expect_compile_error = true
 columns = ["name", "code", "err"]
 rows = [
   ["printed",            "s",                "type-mismatch"],
-  ["compared",           "s == t",           "type-mismatch"],
+  ["compared",           "s == t",           "operators"],
   ["indexed",            "s[0]",             "type-mismatch"],
   ["counted-with-len",   "s.len()",          "no-method"],
   ["sorted",             "s.sort()",         "no-method"],

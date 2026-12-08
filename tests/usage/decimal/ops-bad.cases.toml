@@ -5,22 +5,23 @@ about = "{left} {op} {right} on Decimals is a compile error: {why}."
 spec = "2.1, 1.8"
 since = "1.0.0"
 source = "ai"
+known_bug = { "power" = "not built (spec 13.6)", "power-fixed-places" = "not built (spec 13.6)", "bit-and" = "not built (spec 13.6)" }
 template = '''
 fn combine(first: {left}, second: {right}) {
-    print(first {op} second)       // error: type-mismatch
+    print(first {op} second)       // error: {code}
 }
 
 fn main() {
-    combine(1.5, 2)
+    combine(1.5, 2.0)
 }
 '''
 expect_compile_error = true
-columns = ["case", "left", "op", "right", "why"]
+columns = ["case", "left", "op", "right", "why", "code"]
 rows = [
-  ["power",                  "Decimal",                         "**",  "Decimal",                         "`**` is not for a Decimal"],
-  ["power-fixed-places",     "Decimal<digits: 10, places: 2>",  "**",  "Decimal<digits: 10, places: 2>",  "`**` is not for a Decimal"],
-  ["bit-and",                "Decimal",                         "&",   "Decimal",                         "the bit operators are for whole numbers only"],
-  ["fixed-plus-plain",       "Decimal<digits: 10, places: 2>",  "+",   "Decimal",                         "they are two types"],
-  ["two-places-plus-three",  "Decimal<digits: 10, places: 2>",  "+",   "Decimal<digits: 10, places: 3>",  "they are two types"],
-  ["Decimal-times-Float32",  "Decimal",                         "*",   "Float32",                         "there are no implicit conversions"],
+  ["power",                  "Decimal",                         "**",  "Decimal",                         "`**` is not for a Decimal", "operators"],
+  ["power-fixed-places",     "Decimal<digits: 10, places: 2>",  "**",  "Decimal<digits: 10, places: 2>",  "`**` is not for a Decimal", "operators"],
+  ["bit-and",                "Decimal",                         "&",   "Decimal",                         "the bit operators are for whole numbers only", "operators"],
+  ["fixed-plus-plain",       "Decimal<digits: 10, places: 2>",  "+",   "Decimal",                         "they are two types", "type-mismatch"],
+  ["two-places-plus-three",  "Decimal<digits: 10, places: 2>",  "+",   "Decimal<digits: 10, places: 3>",  "they are two types", "type-mismatch"],
+  ["Decimal-times-Float32",  "Decimal",                         "*",   "Float32",                         "there are no implicit conversions", "type-mismatch"],
 ]

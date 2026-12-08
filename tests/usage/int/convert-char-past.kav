@@ -1,0 +1,18 @@
+// Item: int
+// Category: convert
+// About: A Char whose code point doesn't fit the whole-number type panics when it is converted while running.
+// Spec: 2.1, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 97
+// expect panic
+
+fn code(letter: Char) -> Int8 {
+    Int8(letter)
+}
+
+fn main() {
+    print(code('a'))
+    print(code('é'))
+}

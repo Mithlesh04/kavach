@@ -1,0 +1,16 @@
+// Item: kavach-cli.new
+// Category: misuse
+// About: A project name must be lowercase kebab-case, so kavach new refuses MyShop, makes no folder and ends with exit code 1.
+// Spec: 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 10.5)
+// Command: kavach new MyShop
+// Fix:
+//     kavach new my-shop
+// expect exit: 1
+
+fn main() {
+    print("not this one")
+}

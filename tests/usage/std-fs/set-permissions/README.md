@@ -15,4 +15,4 @@
 | [recipes-make-scripts-runnable](recipes-make-scripts-runnable.kav) | recipes | positive | every `.sh` script made runnable |
 | [stages-wrong-half.cases.toml](../stages-wrong-half.cases.toml), row `std.fs.set_permissions` | stages | negative | a function that lists only `Fs.read` is refused at check |
 | [stages-outside-folder.cases.toml](../stages-outside-folder.cases.toml), row `std.fs.set_permissions` | stages | failure | inside `uses Fs(folder)` a constant path outside compiles, and is `Denied` only when it runs |
-| n/a | stages (fake disk) | | 11.5 doesn't say what the fake disk does with permissions, owners and links (open question in the group README) |
+| [stages-fake-disk-keeps-details.cases.toml](../stages-fake-disk-keeps-details.cases.toml) | stages (fake disk) | positive, 1 row | the disk in memory keeps it, and `info` reads it back |

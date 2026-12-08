@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 13.6)
 // expect warning
 // expect output: 11
 
@@ -13,5 +14,5 @@ fn find(id: Int) -> Int? {
 }
 
 fn main() {
-    print(find(1).unwrap() + 1)                  // warning: check
+    print(find(1).unwrap() + 1)                  // warning: unwrap
 }

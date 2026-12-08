@@ -16,5 +16,5 @@
 | [misuse-unknown-key.cases.toml](misuse-unknown-key.cases.toml) | misuse | negative, 3 rows | keys `[env]` doesn't have |
 | [mix.matrix.toml](mix.matrix.toml) | mix | positive | the file, `[env.vars]` and the real environment together |
 | [recipes-port-from-env](recipes-port-from-env.kav) | recipes | positive | a server reads its port, hosts and debug switch, and converts them |
-| n/a | fails | | a wrong line in `.env`: the spec gives the exit code for a built program only |
+| [fails-wrong-line](fails-wrong-line.kav) | fails | failure | a wrong line in `.env` ends the program at its first `env` call, exit code 2 |
 | n/a | stages | | run reads the file as the program starts, a built program the copy beside it, with the same winner ([mix-shell-wins](mix-shell-wins.cases.toml) runs at every stage); `KAVACH_ENV_FILE` is in [env/](../env/README.md) |

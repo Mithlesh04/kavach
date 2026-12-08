@@ -1,21 +1,25 @@
 schema = 1
 item = "std.test.is_close"
 category = "fails"
-about = "test.is_close with {bad} breaks its contract, so the program panics."
-spec = "14.7, 7.1"
+about = "test.is_close with {bad}, worked out while running from the program's argument, breaks its contract, so the program panics."
+spec = "14.7, 7.1, 7.7"
 since = "1.0.0"
 source = "ai"
-template = """
+uses = "std.cli.args"
+args = "{arg}"
+template = '''
+use std.cli
 use std.test
 
-fn main() {
-    print(test.is_close(1.0, 1.0, {bad}))
+fn main() ! Error {
+    const value = try {kind}(cli.args()[0])
+    print(test.is_close(1.0, 1.0, {param}: {given}))
 }
-"""
+'''
 expect_panic = ""
-columns = ["case", "bad"]
+columns = ["case", "bad", "kind", "param", "given", "arg"]
 rows = [
-  ["negative-abs",  "abs: -1e-9"],
-  ["negative-ulps", "ulps: -1"],
-  ["nan-rel",       "rel: 0.0 / 0.0"],
+  ["negative-abs",  "a negative abs",  "Float", "abs",  "value",         "-1e-9"],
+  ["negative-ulps", "a negative ulps", "Int",   "ulps", "value",         "-1"],
+  ["nan-rel",       "a NaN rel",       "Float", "rel",  "value / value", "0"],
 ]

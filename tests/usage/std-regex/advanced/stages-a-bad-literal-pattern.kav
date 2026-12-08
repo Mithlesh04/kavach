@@ -1,0 +1,16 @@
+// Item: std.regex.advanced
+// Category: stages
+// About: An advanced pattern written in quotes is checked while compiling too, so a lookbehind left open is refused before the program runs.
+// Spec: 14.8, 7.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 14.8)
+// expect compile error
+
+use std.regex
+
+fn main() ! Error {
+    const amount = try regex.advanced("(?<=\$\d+")     // error: always-fails
+    print(amount.find("$5"))
+}

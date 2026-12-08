@@ -34,4 +34,4 @@
 | n/a | forms | | `--watch` and `--hot`: they run until Ctrl+C, and a case can't change a file while its command runs |
 | n/a | forms | | `--tracy`: it needs the Tracy profiler to connect |
 | n/a | misuse | | `--record` or `--replay` with `--native`, `--hot`, `--watch` or `--dry-run`: the spec says they say so and run nothing, but gives no exit code |
-| n/a | misuse | | a file that doesn't exist: the spec gives no exit code |
+| [misuse-missing-file](misuse-missing-file.kav) | misuse | failure | kavach run given a file that doesn't exist says so, runs nothing and ends with exit code 1. |

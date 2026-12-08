@@ -1,7 +1,7 @@
 schema = 1
 item = "{func}"
 category = "stages"
-about = "kavach run reads {func}'s answer from standard input; under kavach test io.read_line gives none at once, so the test never waits and {func} gives {gives}."
+about = "kavach run reads {func}'s answer from standard input; under kavach test io.read_line and io.read_hidden give none at once, so the test never waits and {func} gives {gives}."
 spec = "14.13, 14.6, 14.3, 11.8"
 since = "1.0.0"
 source = "ai"
@@ -21,4 +21,6 @@ rows = [
   ["std.term.prompt_int",   'term.prompt_int("How many cups?")',            "none"],
   ["std.term.prompt_float", 'term.prompt_float("Weight in kg?")',           "none"],
   ["std.term.confirm",      'term.confirm("Delete 3 files?", default: true)', "true"],
+  ["std.term.prompt_secret", 'term.prompt_secret("API token?")',          "none"],
+  ["std.term.choose",       'term.choose("Tea or coffee?", ["tea", "coffee"])', "none"],
 ]

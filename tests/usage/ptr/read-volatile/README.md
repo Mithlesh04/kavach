@@ -1,6 +1,6 @@
 # ptr.read_volatile
 
-`p.read_volatile() -> T` gives the value at `p`, read from memory each time it runs, in program order with the other volatile reads and writes. A record is read field by field. It is allowed only inside `unsafe { … }` and runs in native code, so every case here is `Only: native`. Spec [6.5](../../../../docs/spec/06-memory.md#65-hardware-registers-volatile-memory).
+`p.read_volatile() -> T` gives the value at `p`, read from memory each time it runs, in program order with the other volatile reads and writes. A record is read field by field. It is allowed only inside `unsafe { … }` and runs in native code, so every case here is `Only: native`, but the stages case where the interpreter stops at the pointer (6.4). Spec [6.5](../../../../docs/spec/06-memory.md#65-hardware-registers-volatile-memory).
 
 The cases read memory from `alloc`, never a real device's address: that would change the host.
 
@@ -15,5 +15,6 @@ The cases read memory from `alloc`, never a real device's address: that would ch
 | [conformance: read-volatile-needs-unsafe](../../../conformance/06-memory/read-volatile-needs-unsafe.kav) | misuse | conformance | outside `unsafe` |
 | [recipes-decode-a-status-register](recipes-decode-a-status-register.kav) | recipes | positive | a status register's bits as a word |
 | [stages-a-test-block-runs-in-native-code](stages-a-test-block-runs-in-native-code.kav) | stages | positive; passes under test | a test block reads memory of its own, and `kavach test` runs it in native code |
+| [stages-the-interpreter-stops-at-the-pointer](stages-the-interpreter-stops-at-the-pointer.kav) | stages | failure | Under kavach run the interpreter stops at the first pointer operation as a panic does, exit code 101, and names kavach run --native (Known-bug) |
 | n/a | fails | | a misaligned address is undefined behaviour, which no case may check |
 | n/a | layout | | made by the tool from other cases |

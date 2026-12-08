@@ -7,7 +7,7 @@ since = "1.0.0"
 source = "ai"
 template = '''
 fn apply(left: {type}, right: {type}) -> {type} {
-    left {op} right
+    left {op} {use}
 }
 
 fn main() {
@@ -15,11 +15,11 @@ fn main() {
 }
 '''
 expect_output = ["{shown}"]
-columns = ["case", "type", "left", "op", "right", "shown"]
+columns = ["case", "type", "left", "op", "right", "use", "shown"]
 rows = [
-  ["divide-negative-Int8",     "Int8",           "-7",    "/",   "2",   "-3"],
-  ["divide-by-negative",       "Int16",          "7",     "/",   "-2",  "-3"],
-  ["remainder-negative-left",  "Int32",          "-7",    "%",   "3",   "-1"],
-  ["remainder-negative-right", "Int",            "7",     "%",   "-3",  "1"],
-  ["shift-right-negative",     "Int<bits: 12>",  "-16",   ">>",  "2",   "-4"],
+  ["divide-negative-Int8",     "Int8",           "-7",    "/",   "2",   "right",       "-3"],
+  ["divide-by-negative",       "Int16",          "7",     "/",   "-2",  "right",       "-3"],
+  ["remainder-negative-left",  "Int32",          "-7",    "%",   "3",   "right",       "-1"],
+  ["remainder-negative-right", "Int",            "7",     "%",   "-3",  "right",       "1"],
+  ["shift-right-negative",     "Int<bits: 12>",  "-16",   ">>",  "2",   "Int(right)",  "-4"],
 ]

@@ -19,4 +19,4 @@ Conformance: [regex-methods](../../../conformance/14-standard-library/regex-meth
 | [misuse-no-text](misuse-no-text.kav) | misuse | negative | find_all needs the text to search. |
 | n/a | fails | | can't fail: a `Regex` from `regex.new` matches any text in linear time (14.8); an advanced pattern that gives up is under `std.regex.advanced` |
 | [recipes-count-words](recipes-count-words.kav) | recipes | positive | Count each word of a text, ignoring case. |
-| n/a | stages | | 14.8 doesn't say a literal pattern is checked while compiling, so a bad literal pattern and one from outside both fail as a `RegexError` value (open question) |
+| n/a | stages | | a bad pattern written in quotes is refused while compiling, at `regex.new` or `regex.advanced` (14.8); the method checks nothing more while compiling |

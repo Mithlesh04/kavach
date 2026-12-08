@@ -19,8 +19,8 @@
 
 fn main() ! Error {
     const prices = [120, 80, 45, 300]
-    const extra = try Int.parse("1")   // error: check
+    const extra = try Int.parse("1")   // error: not-kavach
     const shown = 2
     shown += extra                     // error: cannot-change
-    print(prices.take(shown))          // error: check
+    print(prices.take(shown))          // error: not-kavach
 }

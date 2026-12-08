@@ -12,7 +12,7 @@
 | [chain-after-map](chain-after-map.kav) | chain | positive | map, then index_of |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
 | n/a | mix | | the recipes use it with other features |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | empty, repeats, Chars, Bools, smallest Int, Unicode, case |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 8 rows | empty, repeats, Chars, Bools, smallest Int, Unicode, case, NaN |
 | [misuse-camel-case](misuse-camel-case.kav) | misuse | negative | `indexOf` |
 | [misuse-test-not-value](misuse-test-not-value.kav) | misuse | negative | a test instead of a value |
 | n/a | fails | | index_of never fails while running |

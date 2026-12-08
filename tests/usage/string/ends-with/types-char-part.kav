@@ -1,0 +1,15 @@
+// Item: string.ends_with
+// Category: types
+// About: ends_with takes a Char, as starts_with does, to check a text's last character.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 14.2)
+// expect output: true
+// expect output: false
+
+fn main() {
+    print("docs/".ends_with('/'))
+    print("docs".ends_with('/'))
+}

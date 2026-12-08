@@ -5,14 +5,15 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 8.1)
 // Fix:
 //     pub fn join(url: String) -> WebSocket ! HttpError uses Net {
 // expect compile error
 
 use std.http
 
-pub fn join(url: String) -> WebSocket ! HttpError {
-    try http.websocket_connect(url)      // error: capability
+pub fn join(url: String) -> WebSocket ! HttpError {     // error: capability
+    try http.websocket_connect(url)
 }
 
 fn main() {

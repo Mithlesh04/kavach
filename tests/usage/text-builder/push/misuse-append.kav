@@ -5,12 +5,13 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 13.6)
 // Fix:
 //     out.push("tea")
 // expect compile error
 
 fn main() {
     let out = TextBuilder()
-    out.append("tea")               // error: no-method
+    out.append("tea")               // error: not-kavach
     print(out.to_string())
 }

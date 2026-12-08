@@ -19,4 +19,4 @@ Conformance: [advanced-regex-gives-up](../../../conformance/14-standard-library/
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | regex.advanced can fail, so its error is handled with try, catch or match. |
 | [fails-bad-pattern](fails-bad-pattern.kav) | fails | failure | An advanced pattern that isn't valid fails with a RegexError. |
 | [recipes-password-rules](recipes-password-rules.kav) | recipes | positive | Check a password has a digit and a letter, with two lookaheads, and is at least 8 long. |
-| n/a | stages | | 14.8 doesn't say a literal pattern is checked while compiling, so a bad literal pattern and one from outside both fail as a `RegexError` value (open question) |
+| [stages-a-bad-literal-pattern](stages-a-bad-literal-pattern.kav) | stages | negative | a bad advanced pattern written in quotes is refused while compiling (7.7) |

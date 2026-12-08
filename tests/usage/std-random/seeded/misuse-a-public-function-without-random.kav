@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 8.1)
 // Fix:
 //     pub fn world(seed: Int) -> Int uses Random {
 //         random.seeded(seed) { random.int(0, 100) }
@@ -13,8 +14,8 @@
 
 use std.random
 
-pub fn world(seed: Int) -> Int {
-    random.seeded(seed) { random.int(0, 100) }     // error: capability
+pub fn world(seed: Int) -> Int {     // error: capability
+    random.seeded(seed) { random.int(0, 100) }
 }
 
 fn main() {

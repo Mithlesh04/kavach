@@ -5,7 +5,7 @@ Any parameter can be passed by name, after the positional arguments. A parameter
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-count-by-name](basic-count-by-name.kav) | basic | positive | a default left out, then given by name |
-| [forms.cases.toml](forms.cases.toml) | forms | positive, 10 rows | literal, earlier-parameter, method-call and optional defaults; all left out; a later one named; on a method |
+| [forms.cases.toml](forms.cases.toml) | forms | positive, 11 rows | literal, earlier-parameter, method-call and optional defaults; all left out; a later one named; a required one after a default; on a method |
 | [places-task-and-lambda](places-task-and-lambda.kav) | places | positive | named arguments in a `spawn` call and inside a lambda |
 | [mix-with-inout](mix-with-inout.kav) | mix | positive | an `inout` parameter beside a default |
 | [edges-empty-list-default](edges-empty-list-default.kav) | edges | positive | `[]` as a default |

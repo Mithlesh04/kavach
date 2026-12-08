@@ -15,7 +15,7 @@
 
 fn report(s: Stream<Int>) {
     for round in 0..2 {
-        print(round, s.flat_map(n => [n, n]).count(n => n > 1))      // error: check
+        print(round, s.flat_map(n => [n, n]).count(n => n > 1))      // error: read-once
     }
 }
 

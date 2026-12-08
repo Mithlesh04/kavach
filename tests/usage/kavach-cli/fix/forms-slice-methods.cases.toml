@@ -11,7 +11,7 @@ template = '''
 fn main() {
     const prices = [120, 80, 45, 300]
     const name = "Kavach"
-    print({written})            // error: check
+    print({written})            // error: not-kavach
     print(name.len() + prices.len())
 }
 '''

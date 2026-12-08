@@ -1,0 +1,22 @@
+schema = 1
+item = "decimal"
+category = "ops"
+about = "{type} divided by a zero worked out while running panics, as for whole numbers."
+spec = "2.1, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn share(total: {type}, parts: {type}) -> {type} {
+    total / parts
+}
+
+fn main() {
+    print(share(12.50, 0))
+}
+'''
+expect_panic = "division by zero"
+columns = ["case", "type"]
+rows = [
+  ["plain",         "Decimal"],
+  ["fixed-places",  "Decimal<digits: 4, places: 2>"],
+]

@@ -1,0 +1,17 @@
+// Item: env.KAVACH_SERIAL
+// Category: mix
+// About: KAVACH_SERIAL wins over KAVACH_CORES when both are set, so system.cores() says 1.
+// Spec: 4.9, 10.11, 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.system.cores, env.KAVACH_CORES
+// Known-bug: not built (spec 4.9)
+// Env: KAVACH_SERIAL=1 KAVACH_CORES=2
+// expect output: 1
+
+use std.system
+
+fn main() {
+    print(system.cores().logical)
+}

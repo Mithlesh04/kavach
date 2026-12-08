@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 13.6)
 // Uses: lambda, list.map
 // expect warning
 // expect output: [100, 200, 300]
@@ -20,6 +21,6 @@ fn round_to(price: Int, step: Int) -> Int {
 
 fn main() {
     const prices = [120, 180, 260]
-    const rounded = prices.map(p => round_hundred(p))      // warning: check
+    const rounded = prices.map(p => round_hundred(p))      // warning: deprecated
     print(rounded)
 }

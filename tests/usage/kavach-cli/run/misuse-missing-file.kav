@@ -1,0 +1,20 @@
+// Item: kavach-cli.run
+// Category: misuse
+// About: kavach run given a file that doesn't exist says so, runs nothing and ends with exit code 1.
+// Spec: 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 10.5)
+// Command: kavach run tools/report.kav
+// Fix:
+//     kavach run src/main.kav
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect exit: 1
+
+fn main() {
+    print("shop is open")
+}

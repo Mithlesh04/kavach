@@ -18,4 +18,4 @@
 | [recipes-copy-keeping-the-owner](recipes-copy-keeping-the-owner.kav) | recipes | positive | a copy given its original's owner and group |
 | [stages-wrong-half.cases.toml](../stages-wrong-half.cases.toml), row `std.fs.set_owner` | stages | negative | a function that lists only `Fs.read` is refused at check |
 | n/a | stages (folder) | | on Windows `set_owner` with an id fails with `Failed`; the spec doesn't say whether `Denied` comes first |
-| n/a | stages (fake disk) | | 11.5 doesn't say what the fake disk does with permissions, owners and links (open question in the group README) |
+| [stages-fake-disk-fails](stages-fake-disk-fails.kav) | stages (fake disk) | positive | the disk in memory has no owners: `set_owner` with an id fails with `Failed` |

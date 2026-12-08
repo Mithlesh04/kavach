@@ -1,0 +1,19 @@
+// Item: for
+// Category: misuse
+// About: `in` belongs to `for` alone: `x in xs` in a condition is another language's habit, refused with `xs.contains(x)`.
+// Spec: 1.8, 4.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if, list.contains
+// Known-bug: not built (spec 1.8)
+// Fix:
+//     if roles.contains("admin") {
+// expect compile error
+
+fn main() {
+    const roles = ["viewer", "admin"]
+    if "admin" in roles {       // error: not-kavach
+        print("full access")
+    }
+}

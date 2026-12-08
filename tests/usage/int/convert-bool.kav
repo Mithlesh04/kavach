@@ -1,0 +1,18 @@
+// Item: int
+// Category: convert
+// About: A Bool is not a number, so Int(true) is a compile error; an if gives the number.
+// Spec: 2.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn main() {
+//         const paid = true
+//         print(if paid { 1 } else { 0 })
+//     }
+// expect compile error
+
+fn main() {
+    const paid = true
+    print(Int(paid))           // error: type-mismatch
+}

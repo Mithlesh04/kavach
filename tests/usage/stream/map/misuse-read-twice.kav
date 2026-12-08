@@ -13,7 +13,7 @@
 
 fn report(s: Stream<Int>) {
     const doubled = s.map(n => n * 2).to_list()
-    const big = s.count(n => n > 1)            // error: check
+    const big = s.count(n => n > 1)            // error: read-once
     print(doubled, big)
 }
 

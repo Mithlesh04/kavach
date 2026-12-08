@@ -19,6 +19,6 @@ The numbers come from the system, so every case checks a property the spec gives
 | [misuse-float-bounds](misuse-float-bounds.kav) | misuse | negative | `Float` bounds |
 | [fails-until-below-from](fails-until-below-from.kav) | fails | failure | bounds the wrong way round |
 | [recipes-roll-two-dice](recipes-roll-two-dice.kav) | recipes | positive | two dice added |
-| n/a | stages | | the require compares `until` with `from`, not with a number, and 7.7 names only a comparison with a number, so whether known bounds are refused is open |
+| [stages-known-bounds-the-wrong-way](stages-known-bounds-the-wrong-way.kav) | stages | negative | bounds known while compiling the wrong way round are refused (7.7); worked out while running they panic ([fails-until-below-from](fails-until-below-from.kav)) |
 
 An empty range, the capability and a range over every `Int`: conformance [random-ranges-must-hold-a-number](../../../conformance/14-standard-library/random-ranges-must-hold-a-number.kav), [random-needs-the-random-capability](../../../conformance/14-standard-library/random-needs-the-random-capability.kav), [random-ranges-may-span-every-int](../../../conformance/14-standard-library/random-ranges-may-span-every-int.kav).

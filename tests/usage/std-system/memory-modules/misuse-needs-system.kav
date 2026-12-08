@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 8.1)
 // Fix:
 //     pub fn slots() -> Int uses System {
 //         system.memory_modules().len()
@@ -13,8 +14,8 @@
 
 use std.system
 
-pub fn slots() -> Int {
-    system.memory_modules().len()         // error: capability
+pub fn slots() -> Int {     // error: capability
+    system.memory_modules().len()
 }
 
 fn main() {

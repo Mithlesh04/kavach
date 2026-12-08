@@ -1,0 +1,20 @@
+// Item: string.replace
+// Category: fails
+// About: An empty part to replace, worked out while running, panics, as an empty separator does for split.
+// Spec: 14.2, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 14.2)
+// expect output: a-b
+// expect panic
+
+fn swap(text: String, old: String) -> String {
+    text.replace(old, "-")
+}
+
+fn main() {
+    print(swap("a,b", ","))
+    const old = "|".remove_prefix("|")
+    print(swap("a,b", old))
+}

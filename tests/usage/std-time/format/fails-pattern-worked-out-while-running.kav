@@ -1,0 +1,17 @@
+// Item: std.time.DateTime.format
+// Category: fails
+// About: A pattern worked out while running that puts an hour in a Date's pattern breaks format's require, so the program panics.
+// Spec: 14.4, 7.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Date.format
+// expect panic: contract failed
+
+use std.time
+
+fn main() {
+    const due = time.Date(year: 2026, month: 11, day: 4)
+    const pattern = ["DD/MM/YYYY HH:mm"][0]
+    print(due.format(pattern))
+}

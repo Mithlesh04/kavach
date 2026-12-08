@@ -1,0 +1,28 @@
+// Item: kavach-cli.fix
+// Category: edges
+// About: When a fix takes away the last use of a module, kavach fix removes its use line too: math.mean was the only use of std.math.
+// Spec: 12.7, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.mean, use, std.fs.write_text
+// Known-bug: not built (spec 12.7)
+// Stages: check, fix
+// Fix:
+//     use std.fs
+//
+//     fn main() ! Error {
+//         const scores = [80.0, 90.0, 100.0]
+//         print(scores.mean(x => x))
+//         try fs.write_text("scores.txt", "3 scores")
+//     }
+// expect compile error
+
+use std.fs
+use std.math
+
+fn main() ! Error {
+    const scores = [80.0, 90.0, 100.0]
+    print(math.mean(scores))           // error: not-kavach
+    try fs.write_text("scores.txt", "3 scores")
+}

@@ -18,6 +18,6 @@
 | [fails-low-above-high](fails-low-above-high.kav) | fails | failure | `lo` above `hi` panics |
 | [recipes-store-as-counter](recipes-store-as-counter.kav) | recipes | positive | a total clamped into `UInt64` before it is stored |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, a row of the group table | the same result from a known constant and from a parameter |
-| [stages-known-bounds](stages-known-bounds.kav) | stages | failure | known bounds, low above high, still panic while running |
+| [stages-known-bounds](stages-known-bounds.kav) | stages | negative | known bounds, low above high, are refused while compiling |
 | [conformance: bigint-has-abs-min-max-and-clamp](../../../conformance/02-types/bigint-has-abs-min-max-and-clamp.kav) | edges | conformance | already a conformance test, linked, not copied |
 | [conformance: clamp-with-lo-above-hi-panics](../../../conformance/14-standard-library/clamp-with-lo-above-hi-panics.kav) | fails | conformance | already a conformance test, linked, not copied |

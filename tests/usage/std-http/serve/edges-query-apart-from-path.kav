@@ -1,0 +1,27 @@
+// Item: std.http.serve
+// Category: edges
+// About: A served request holds the path without its ?query in path, and the text after ? in query, as sent; query is "" when there is none.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.get, std.http.text, std.net.listen
+// Needs: net
+// Known-bug: not built (spec 14.11)
+// expect output: /search | q=tea&n=2
+// expect output: /menu |
+
+use std.http
+use std.net
+
+fn echo(r: Request) -> Response {
+    http.text(200, r.path + " | " + r.query)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, echo)
+    const base = "http://" + listener.address()
+    print((try http.get(base + "/search?q=tea&n=2")).body.text() ?? "")
+    print((try http.get(base + "/menu")).body.text() ?? "")
+}

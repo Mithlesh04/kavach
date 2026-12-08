@@ -1,0 +1,25 @@
+// Item: kavach-cli.fmt
+// Category: fails
+// About: kavach fmt --check that finds a file not formatted lists it, changes nothing and ends with exit code 1.
+// Spec: 10.5, 12.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach fmt --check src/draft.kav
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/draft.kav
+//     pub fn discount(amount: Int) -> Int {
+//     amount / 10
+//     }
+// Expect-file: src/draft.kav
+//     pub fn discount(amount: Int) -> Int {
+//     amount / 10
+//     }
+// expect exit: 1
+
+fn main() {
+    print("shop is open")
+}

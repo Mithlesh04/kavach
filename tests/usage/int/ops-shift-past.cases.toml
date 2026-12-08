@@ -6,7 +6,7 @@ spec = "1.8, 2.1, 5.6"
 since = "1.0.0"
 source = "ai"
 template = '''
-fn shift(value: {type}, by: {type}) -> {type} {
+fn shift(value: {type}, by: Int) -> {type} {
     value {op} by
 }
 

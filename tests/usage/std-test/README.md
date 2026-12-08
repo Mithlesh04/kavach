@@ -15,8 +15,4 @@ Usage cases for `std.test` ([spec 14.7](../../../docs/spec/14-standard-library/0
 | `std.test.Gen.bool` | [gen-bool/](gen-bool/README.md) | 4 (3 positive, 1 negative) | - |
 | `std.test.Gen.pick` | [gen-pick/](gen-pick/README.md) | 7 (6 positive, 1 negative) | - |
 | `std.test.Gen.word` | [gen-word/](gen-word/README.md) | 5 (4 positive, 1 negative) | - |
-| `stages`: `assert_close`, `assert_all_close` | [stages-not-close-in-generated-tests.cases.toml](stages-not-close-in-generated-tests.cases.toml) | 2 (2 positive) | `is_close`: a tolerance written out below 0 (needs-spec) |
-
-## Open questions
-
-- 7.7, 14.7: whether a tolerance written out below 0, as `test.is_close(1.0, 1.0, ulps: -1)`, is a compile error. 7.7 makes a call that always breaks a `require` comparing a parameter with a number a compile error, and 14.7 says a negative `ulps` breaks the contract, but it doesn't write the `require`. [is-close/fails.cases.toml](is-close/fails.cases.toml) expects a panic for `ulps: -1` written out. Proposed: 14.7 writes the contract as `require ulps >= 0`, so a written-out `ulps: -1` is `always-fails` at check and only a value worked out while running panics; the `fails` row then takes its value from a variable set at run time. `rel` and `abs` are optional, so 7.7 doesn't reach them. The `stages` case of `is_close` waits for the answer.
+| `stages`: `assert_close`, `assert_all_close` | [stages-not-close-in-generated-tests.cases.toml](stages-not-close-in-generated-tests.cases.toml) | 2 (2 positive) | - |

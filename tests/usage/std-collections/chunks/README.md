@@ -17,6 +17,6 @@
 | [misuse-the-arguments-swapped](misuse-the-arguments-swapped.kav) | misuse | negative | size first |
 | [conformance: chunks-of-size-zero-panics](../../../conformance/14-standard-library/chunks-of-size-zero-panics.kav) | fails | conformance | a size of 0 panics |
 | [recipes-batch-ids-for-a-request](recipes-batch-ids-for-a-request.kav) | recipes | positive | ids sent in batches |
-| n/a | stages | | not yet: 14.9 gives `chunks` no `require` on `size`, so whether a known size of 0 is refused while compiling (7.7) is not specified (open question) |
+| [stages-a-known-size-of-zero](stages-a-known-size-of-zero.kav) | stages | negative | a size of 0 known while compiling breaks `require size > 0`: refused (7.7) |
 
 Empty input and a size past the length: conformance [collections-module-takes-empty-lists](../../../conformance/14-standard-library/collections-module-takes-empty-lists.kav).

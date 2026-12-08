@@ -1,0 +1,18 @@
+// Item: std.term.choose
+// Category: edges
+// About: At the end of input, with no answer typed, term.choose gives none.
+// Spec: 14.13, 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Tea or coffee?
+// expect output:   1. tea
+// expect output:   2. coffee
+// expect output: Choose 1-2: no choice
+
+use std.term
+
+fn main() {
+    const chosen = term.choose("Tea or coffee?", ["tea", "coffee"])
+    print(if chosen == none { "no choice" } else { "chosen" })
+}

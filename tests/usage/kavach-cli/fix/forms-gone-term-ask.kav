@@ -19,6 +19,6 @@
 use std.term
 
 fn main() {
-    const name = term.ask("Your name?") ?? "friend"     // error: check
+    const name = term.ask("Your name?") ?? "friend"     // error: not-kavach
     print(`Hello, {name}`)
 }

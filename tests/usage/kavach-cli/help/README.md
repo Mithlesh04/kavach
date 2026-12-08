@@ -1,6 +1,6 @@
 # kavach-cli/help
 
-`kavach --help`, `kavach <command> --help` and `-h`, and a command `kavach` doesn't know ([10.5](../../../../docs/spec/10-modules-and-packages/05-command-line.md)). The usage text isn't fixed. The error for an unknown command is, but the spec doesn't say whether it goes to standard output or standard error, so cases check exit code 2 only.
+`kavach --help`, `kavach <command> --help` and `-h`, and a command `kavach` doesn't know ([10.5](../../../../docs/spec/10-modules-and-packages/05-command-line.md)). The usage text isn't fixed. The error for an unknown command is, and it goes to standard error with exit code 2.
 
 | Case | Category | Check | About |
 |---|---|---|---|

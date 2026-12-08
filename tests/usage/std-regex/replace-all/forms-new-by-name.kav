@@ -1,0 +1,18 @@
+// Item: std.regex.Regex.replace_all
+// Category: forms
+// About: replace_all takes both arguments by name, text and new.
+// Spec: 14.8, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 14.8)
+// expect output: a#b#
+// expect output: a#b#
+
+use std.regex
+
+fn main() ! Error {
+    const digit = try regex.new("\d")
+    print(digit.replace_all("a1b2", "#"))
+    print(digit.replace_all(text: "a1b2", new: "#"))
+}

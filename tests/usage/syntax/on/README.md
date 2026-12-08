@@ -19,4 +19,4 @@
 
 Already in the conformance tests ([tests/conformance/04-control-flow](../../../conformance/04-control-flow/README.md)): the `on-cores-*` and `on-threads-*` files, among them printing, float sums, a list written two ways, a row width that can change, a `Shared` change, counts of zero, rows of a grid, the `enumerate` index, at most `n` rounds and `[run] threads`; and `on-before-a-value-gives-the-same-value`.
 
-Not written: `while` with `on` (the spec says it can't take `on`, but not whether that is a syntax error or a checker error), `on threads(0)` written as a number (the count rule is stated for `cores(n)`), and `on cores(n)` with `n` a `const` of 0 (whether a constant counts as written as a number, so a compile error, or as worked out while running, so a panic).
+Not written: `while` with `on` (the spec says it can't take `on`, but not whether that is a syntax error or a checker error). `on threads(0)` is in [misuse-threads-count-of-zero](misuse-threads-count-of-zero.kav), and a `const` count of 0, which counts as written as a number, in [stages-count-from-a-const](stages-count-from-a-const.kav).

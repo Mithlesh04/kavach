@@ -1,6 +1,6 @@
 # std.io.read_hidden
 
-`io.read_hidden() -> String?` reads a line typed without showing it, for a password, when standard input is a terminal; otherwise an ordinary line, so a pipe can answer it. It gives `none` at the end of input. It needs `Console`. See [spec 14.6](../../../../docs/spec/14-standard-library/06-io-and-cli.md).
+`io.read_hidden() -> String?` reads a line typed without showing it, for a password, when standard input is a terminal; otherwise an ordinary line, so a pipe can answer it. It gives `none` at the end of input, and at once under `kavach test`. It needs `Console`. See [spec 14.6](../../../../docs/spec/14-standard-library/06-io-and-cli.md).
 
 A case's standard input is a pipe holding the text of its `Stdin:` header, so `read_hidden` reads it as an ordinary line; a case without one meets the end of input at once.
 
@@ -16,4 +16,4 @@ A case's standard input is a pipe holding the text of its `Stdin:` header, so `r
 | [edges-a-pipe-answers-it](edges-a-pipe-answers-it.kav) | edges | positive | a pipe answers it with an ordinary line |
 | [misuse-optional-as-text](misuse-optional-as-text.kav) | misuse | negative | `String?` kept as `String` |
 | [recipes-confirm-a-new-password](recipes-confirm-a-new-password.kav) | recipes | positive | a new password asked twice, compared |
-| n/a | stages | | under `kavach test` the spec says only that `io.read_line` gives `none` at once (14.3); `read_hidden` isn't named (open question in the group README) |
+| [stages-none-under-test](stages-none-under-test.kav) | stages | positive | `run` reads the piped line; under `kavach test` it gives `none` at once (14.6) |

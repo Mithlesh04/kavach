@@ -18,4 +18,4 @@
 | [mix.matrix.toml](mix.matrix.toml) | mix | positive | every key together, at 1, 2 and all cores |
 | [recipes-lab-mean](recipes-lab-mean.kav) | recipes | positive | a lab keeps the NaN watch on, and its mean guards the empty list |
 | n/a | misuse | | `cores = 0`, `threads = 0`, a `gpu` value that is no name, number or kind: the spec doesn't say what happens |
-| n/a | stages | | `watch_nan` is read when compiling (5.9), and [mix-watch-nan-under-test](mix-watch-nan-under-test.kav) shows `kavach test` doesn't watch; whether `cores`, `threads` and `gpu` are read when building or when the program starts isn't said |
+| n/a | stages | | every `[run]` key is read when compiling (10.11), so run and build give the same, as every case here shows at both stages; [mix-watch-nan-under-test](mix-watch-nan-under-test.kav) shows `kavach test` doesn't watch |

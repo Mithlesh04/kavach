@@ -1,0 +1,25 @@
+// Item: float
+// Category: ops
+// About: A whole-number literal beside a Float in an operator is not a Float: write 2.0, not 2.
+// Spec: 2.1, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.1)
+// Fix:
+//     fn double(price: Float) -> Float {
+//         price * 2.0
+//     }
+//
+//     fn main() {
+//         print(double(1.5))
+//     }
+// expect compile error
+
+fn double(price: Float) -> Float {
+    price * 2               // error: type-mismatch
+}
+
+fn main() {
+    print(double(1.5))
+}

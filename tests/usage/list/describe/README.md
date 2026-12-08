@@ -2,7 +2,7 @@
 
 `items.describe(f: fn(T) -> N) -> Summary?` sums up `f(item)` in an anonymous record (2.14): `count`, `mean`, `std` (`none` for one value), `min`, `q1`, `median`, `q3`, `max`, all `Float`s but `count`. It is `none` for an empty list. The quartiles are at position `p × (count − 1)` of the sorted values, or that far between two neighbours ([14.2](../../../../docs/spec/14-standard-library/02-built-in-methods.md#grouping-and-statistics)).
 
-The cases print single fields: the spec doesn't say in which order a whole anonymous record prints its fields.
+The cases print single fields.
 
 | Case | Category | Check | About |
 |---|---|---|---|

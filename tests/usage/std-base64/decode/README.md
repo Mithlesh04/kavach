@@ -18,5 +18,6 @@ Conformance: [base64-encodes-and-decodes](../../../conformance/14-standard-libra
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | decode can fail, so its error is handled with try, catch or match. |
 | [fails-reasons-by-error](fails-reasons-by-error.kav) | fails | failure | Each Base64Error is matched to give the reason a token was refused. |
+| [fails-several-faults.cases.toml](fails-several-faults.cases.toml) | fails | failure, 3 rows | Text with several faults gives the first error in the spec's order. |
 | [recipes-read-a-token](recipes-read-a-token.kav) | recipes | positive | Read the middle part of a JWT-like token, URL-safe base64 without padding. |
 | n/a | stages | | 14.20 doesn't say literal text is checked while compiling, so literal text and text from outside fail the same way, as a `Base64Error` value (open question) |

@@ -1,0 +1,15 @@
+// Item: std.collections.chunks
+// Category: stages
+// About: A size of 0 known while compiling always breaks chunks's require size > 0, so it is refused before the program runs; worked out while running it panics.
+// Spec: 14.9, 7.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect compile error
+
+use std.collections
+
+fn main() {
+    const ids = [1, 2, 3, 4, 5]
+    print(collections.chunks(ids, 0))     // error: always-fails
+}

@@ -1,0 +1,28 @@
+// Item: kavach-toml.workspace.members
+// Category: stages
+// About: kavach run at a workspace root checks only the members the root's program uses, so an error in another member doesn't stop it.
+// Spec: 10.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Stages: run
+// File: kavach.toml
+//     [package]
+//     name = "rath"
+//     version = "0.1.0"
+//
+//     [workspace]
+//     members = ["packages/*"]
+// File: packages/drafts/kavach.toml
+//     [package]
+//     name = "drafts"
+//     version = "0.1.0"
+// File: packages/drafts/src/lib.kav
+//     pub(out) fn pages() -> Int {
+//         "three"
+//     }
+// expect output: rath runs
+
+fn main() {
+    print("rath runs")
+}

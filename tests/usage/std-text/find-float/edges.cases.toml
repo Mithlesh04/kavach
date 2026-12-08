@@ -18,4 +18,5 @@ rows = [
   ["after-letter", 'text.find_float("x1.25") ?? 0.0',  "1.25", "Digits right after a letter are read."],
   ["two-dots",     'text.find_float("1.2.3") ?? 0.0',  "1.2",  "One dot is taken; the next ends the number."],
   ["none",         'text.find_float("no number")',     "none", "Text without digits gives none."],
+  ["no-fraction",  'text.find_float("3 kg") ?? 0.0',     "3.0",  "A first number with no fraction is read as a Float."],
 ]

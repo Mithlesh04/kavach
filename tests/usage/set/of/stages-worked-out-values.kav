@@ -1,0 +1,24 @@
+// Item: set.of
+// Category: stages
+// About: Values worked out while running count one each against a limit, even when equal, so two of them don't fit a set of at most 1.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn sizes_of(size: String) -> Set<String, max: 2> {
+//         Set.of(size, size)
+//     }
+//
+//     fn main() {
+//         print(sizes_of("S"))
+//     }
+// expect compile error
+
+fn sizes_of(size: String) -> Set<String, max: 1> {
+    Set.of(size, size)          // error: type-mismatch
+}
+
+fn main() {
+    print(sizes_of("S"))
+}

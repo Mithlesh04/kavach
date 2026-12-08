@@ -2,16 +2,17 @@ schema = 1
 item = "bigint"
 category = "stages"
 about = "The constant {code} is worked out while compiling, and {type} is written, so a value that doesn't fit {type} is a compile error, not a BigInt."
-spec = "2.1"
+spec = "2.1, 13.6"
 since = "1.0.0"
 source = "ai"
 template = '''
 fn main() {
-    const total: {type} = {code}       // error: type-mismatch
+    const total: {type} = {code}       // error: always-fails
     print(total)
 }
 '''
 expect_compile_error = true
+known_bug = { "Int-power" = "not built (spec 13.6)", "Int32-power" = "not built (spec 13.6)", "UInt64-power" = "not built (spec 13.6)" }
 columns = ["case", "type", "code"]
 rows = [
   ["Int-power",     "Int",     "2 ** 70"],

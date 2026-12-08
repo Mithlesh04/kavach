@@ -12,7 +12,7 @@
 
 fn report(s: Stream<Int>) {
     const kept = s.to_list()
-    print(kept.len(), s.count(n => n > 1))      // error: check
+    print(kept.len(), s.count(n => n > 1))      // error: read-once
 }
 
 fn main() {

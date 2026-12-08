@@ -5,7 +5,8 @@ about = "[workspace] has only the key members, so {key} is an error that names i
 spec = "10.11, 10.14"
 since = "1.0.0"
 source = "ai"
-files = { "kavach.toml" = "[package]\nname = \"rath\"\n\n[workspace]\n{key} = [\"packages/*\"]  # error: check\n" }
+known_bug = { "member" = "not built (spec 13.6)", "packages" = "not built (spec 13.6)", "exclude" = "not built (spec 13.6)" }
+files = { "kavach.toml" = "[package]\nname = \"rath\"\n\n[workspace]\n{key} = [\"packages/*\"]  # error: settings\n" }
 fix = { "kavach.toml" = "[package]\nname = \"rath\"\n\n[workspace]\nmembers = [\"packages/*\"]\n" }
 template = """
 fn main() {

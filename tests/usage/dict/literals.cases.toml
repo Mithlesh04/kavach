@@ -26,4 +26,5 @@ rows = [
   ["limited-list-values", "Dict<String, [Int]<max: 3>>",  '{"small": [1, 2]}',                 '{"small": [1, 2]}'],
   ["optional-values",  "Dict<String, Int?>",              '{"asha": 31, "ravi": none}',        '{"asha": 31, "ravi": none}'],
   ["decimal-values",   "Dict<String, Decimal>",           '{"tea": 12.50}',                    '{"tea": 12.50}'],
+  ["key-written-twice", "Dict<String, Int>",              '{"asha": 31, "asha": 32}',          '{"asha": 32}'],
 ]

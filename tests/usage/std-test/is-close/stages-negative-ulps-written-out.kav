@@ -1,0 +1,20 @@
+// Item: std.test.is_close
+// Category: stages
+// About: A negative ulps written out always breaks is_close's require ulps >= 0, so kavach check refuses it; the same value worked out while running panics (fails.cases.toml).
+// Spec: 14.7, 7.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use std.test
+//
+//     fn main() {
+//         print(test.is_close(1.0, 1.0, ulps: 1))
+//     }
+// expect compile error
+
+use std.test
+
+fn main() {
+    print(test.is_close(1.0, 1.0, ulps: -1))      // error: always-fails
+}

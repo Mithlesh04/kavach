@@ -21,4 +21,4 @@
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 5 rows | past the type, a negative exponent |
 | [conformance: number-pow-past-its-type-panics](../../../conformance/14-standard-library/number-pow-past-its-type-panics.kav) | fails | conformance | already a conformance test, linked, not copied |
 | [recipes-pin-count](recipes-pin-count.kav) | recipes | positive | the number of PINs of a length |
-| [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `pow`: a value that doesn't fail gives one result; whether a known value that always panics is refused is open (1.8 doesn't name `pow`) |
+| [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `pow`: a value that doesn't fail gives one result; a known value that always panics is a compile error: [stages-known-methods.cases.toml](../stages-known-methods.cases.toml) |

@@ -78,4 +78,4 @@ Usage cases for `std.tensor`, Kavach's one array type. Spec [14.33](../../../doc
 - `random_from` and `normal_from`: not built yet (14.33).
 - The `dims:` and `shape:` in the type: not built yet.
 - Setting a slice or a mask (`t[0:2, :] = u`, `t[mask] = x`): only through conformance tests.
-- `fft`'s exact real and imaginary parts: a zero's sign there isn't fixed by the spec, so the basic case prints sizes.
+- `fft`'s exact real and imaginary parts: a zero part may be `-0.0` (14.33), so the basic case prints sizes.

@@ -5,7 +5,8 @@ about = "[package] has no key {key}, so writing it is an error that names the ke
 spec = "10.11, 10.4"
 since = "1.0.0"
 source = "ai"
-files = { "kavach.toml" = "[package]\nname = \"shop\"\n{key} = {value}  # error: check\n" }
+known_bug = { "author" = "not built (spec 13.6)", "license" = "not built (spec 13.6)", "editon" = "not built (spec 13.6)", "tasks" = "not built (spec 13.6)", "unsafes" = "not built (spec 13.6)" }
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n{key} = {value}  # error: settings\n" }
 fix = { "kavach.toml" = "[package]\nname = \"shop\"\n" }
 template = """
 fn main() {

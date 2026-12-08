@@ -19,7 +19,7 @@ expect_output = ["245"]
 edition = [
   { name = "left-out", line = "" },
   { name = "2026",     line = "edition = \"2026\"" },
-  { name = "2062",     line = "edition = \"2062\"  # error: check", expect_compile_error = true, expect_output = [] },
+  { name = "2062",     line = "edition = \"2062\"  # error: settings", expect_compile_error = true, expect_output = [], known_bug = "not built (spec 13.6)" },
 ]
 version = [
   { name = "left-out", line = "" },

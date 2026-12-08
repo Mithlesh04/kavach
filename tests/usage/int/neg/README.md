@@ -19,4 +19,4 @@
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 3 rows | the smallest value panics |
 | [conformance: a-negated-smallest-int-of-bits-panics](../../../conformance/02-types/a-negated-smallest-int-of-bits-panics.kav) | fails | conformance | already a conformance test, linked, not copied |
 | [recipes-undo-ledger](recipes-undo-ledger.kav) | recipes | positive | a ledger undone by opposite entries |
-| [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `neg`: a constant and a parameter give one result; whether a known overflow of `neg` or unary `-` is refused is open (1.8 names `+ - *`) |
+| [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `neg`: a constant and a parameter give one result; a known value that always panics is a compile error: [stages-known-methods.cases.toml](../stages-known-methods.cases.toml) |

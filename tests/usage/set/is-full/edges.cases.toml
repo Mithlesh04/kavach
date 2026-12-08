@@ -19,4 +19,6 @@ rows = [
   ["equal-fill-one",  "Set<Int, max: 1>",     "Set.of(7, 7)",      "true"],
   ["inferred-type",   "Set<max: 1>",          'Set.of("tea")',     "true"],
   ["zeros",           "Set<Float, max: 2>",   "Set.of(0.0, -0.0)", "false"],
+  ["no-limit-empty",  "Set<Int>",             "Set.of()",          "false"],
+  ["no-limit-two",    "Set<Int>",             "Set.of(1, 2)",      "false"],
 ]

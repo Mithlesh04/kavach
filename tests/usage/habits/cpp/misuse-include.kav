@@ -1,0 +1,22 @@
+// Item: habits.cpp
+// Category: misuse
+// About: A C++ habit: `#include` is refused; Kavach brings in a module with `use`, and `print` needs no module at all.
+// Spec: 10.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use
+// Known-bug: not built (spec 13.6)
+// Fix:
+//     use std.math
+//
+//     fn main() {
+//         print(math.sqrt(16.0))
+//     }
+// expect compile error
+
+#include <cmath>      // error: not-kavach
+
+fn main() {
+    print(math.sqrt(16.0))
+}

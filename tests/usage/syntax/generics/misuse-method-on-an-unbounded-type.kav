@@ -1,0 +1,20 @@
+// Item: generics
+// Category: misuse
+// About: A method called on a type parameter with no bound is refused: only a bound gives a `T` methods.
+// Spec: 2.9, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn size(items: [String]) -> Int {
+//         items.len()
+//     }
+// expect compile error
+
+fn size<T>(items: T) -> Int {
+    items.len()             // error: no-method
+}
+
+fn main() {
+    print(size(["tea", "milk"]))
+}

@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 13.6)
 // Uses: string.upper
 // expect warning
 // expect output: ASHA
@@ -18,5 +19,5 @@ fn find_user(id: Int) -> User? {
 }
 
 fn main() {
-    print(find_user(7).unwrap().name.upper())    // warning: check
+    print(find_user(7).unwrap().name.upper())    // warning: unwrap
 }

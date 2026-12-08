@@ -39,13 +39,15 @@ The float types: `Float`, 64-bit, and `Float32`, 32-bit, rounded to single preci
 | [conformance: float-division-by-zero-does-not-panic](../../conformance/02-types/float-division-by-zero-does-not-panic.kav) | ops | conformance | already a conformance test, linked, not copied |
 | [conformance: nan-comparisons-are-false](../../conformance/02-types/nan-comparisons-are-false.kav) | ops | conformance | already a conformance test, linked, not copied |
 | [conformance: a-float32-literal-must-fit](../../conformance/02-types/a-float32-literal-must-fit.kav) | literals | conformance | already a conformance test, linked, not copied |
+| [literals-whole.cases.toml](literals-whole.cases.toml) | literals | negative, 2 rows | The whole-number literal … is not a …: it is a compile error that says to write … (Known-bug) |
 | [conformance: float-and-float32-do-not-mix](../../conformance/02-types/float-and-float32-do-not-mix.kav) | declare | conformance | already a conformance test, linked, not copied |
 | [conformance: constants-are-exact](../../conformance/02-types/constants-are-exact.kav) | ops | conformance | already a conformance test, linked, not copied |
 | [conformance: floats-give-the-same-bits-everywhere](../../conformance/02-types/floats-give-the-same-bits-everywhere.kav) | ops | conformance | already a conformance test, linked, not copied |
+| [ops-whole-literal](ops-whole-literal.kav) | ops | negative | A whole-number literal beside a Float in an operator is not a Float: write 2.0, not 2 (Known-bug) |
 | [conformance: int-of-nan-panics](../../conformance/02-types/int-of-nan-panics.kav) | convert | conformance | already a conformance test, linked, not copied |
 
-Not written, as the spec doesn't settle them:
+Not written, as the spec doesn't settle it:
 
-- whether `infinity`, a `Float`, may be given where a `Float32` is expected;
-- where `print` switches a float to its exponent form (1.11 shows `1e21`), so no case prints a float from `1e16` to below `1e21`, or from `1e-7` to below `1e-4`, where languages differ;
-- whether a float literal converted to a whole-number type it doesn't fit (`Int8(300.5)`) is a compile error, as `Int8(300)` is, so only the parameter form is written ([convert-past](convert-past.cases.toml)).
+- where `print` switches a float to its exponent form (1.11 shows `1e21`), so no case prints a float from `1e16` to below `1e21`, or from `1e-7` to below `1e-4`, where languages differ.
+
+`Int8(300.5)` of a known float is a compile error: it is a row of [int/stages-known-convert](../int/stages-known-convert.cases.toml).

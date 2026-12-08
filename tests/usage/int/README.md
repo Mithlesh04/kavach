@@ -29,7 +29,11 @@ The whole-number types: `Int` (64 bits, signed), the sized `Int8`, `Int16`, `Int
 | [ops-shift-past.cases.toml](ops-shift-past.cases.toml) | ops | failure, 5 rows | a shift past the width, or negative, panics |
 | [ops-mixed.cases.toml](ops-mixed.cases.toml) | ops | negative, 8 rows | two number types in one operation |
 | [stages-known.cases.toml](stages-known.cases.toml) | stages | negative, 9 rows | known operands that always overflow or divide by zero: a compile error; the same values passed in panic (limits and ops tables) |
+| [types-bits-n.cases.toml](types-bits-n.cases.toml) | types | positive, 6 rows | `count_ones`, `leading_zeros`, `trailing_zeros`, `is_even` and `is_odd` on `Int<bits: n>` and `UInt<bits: n>` |
+| [stages-known-methods.cases.toml](stages-known-methods.cases.toml) | stages | negative, 6 rows | a known value that always makes `abs`, `neg`, unary `-`, `add` or `pow` panic: a compile error (1.8) |
 | [stages-same.cases.toml](stages-same.cases.toml) | stages | positive, 28 rows | each method on a constant and on a parameter gives one result |
+| [stages-known-convert-const](stages-known-convert-const.kav) | stages | negative | A const that doesn't fit Int8 is a known value, so converting it is refused while compiling, where a parameter of the same value panics (Known-bug) |
+| [stages-known-convert.cases.toml](stages-known-convert.cases.toml) | stages | negative, 6 rows | …(…) of a known value that doesn't fit always panics, so the compiler refuses it; the same value passed in while running panics instead (convert-past) (Known-bug) |
 | [abs/](abs/README.md) | method | 11 cases | the absolute value |
 | [min/](min/README.md) | method | 11 cases | the smaller of two |
 | [max/](max/README.md) | method | 11 cases | the larger of two |
@@ -69,6 +73,8 @@ The whole-number types: `Int` (64 bits, signed), the sized `Int8`, `Int16`, `Int
 | [conformance: whole-numbers-convert-exactly-between-types](../../conformance/02-types/whole-numbers-convert-exactly-between-types.kav) | convert | conformance | already a conformance test, linked, not copied |
 | [conformance: numbers-read-from-text-at-their-limits](../../conformance/02-types/numbers-read-from-text-at-their-limits.kav) | convert | conformance | already a conformance test, linked, not copied |
 | [conformance: try-into-bits-fails-with-a-size-error](../../conformance/02-types/try-into-bits-fails-with-a-size-error.kav) | convert | conformance | already a conformance test, linked, not copied |
+| [convert-bool](convert-bool.kav) | convert | negative | A Bool is not a number, so Int(true) is a compile error; an if gives the number |
+| [convert-char-past](convert-char-past.kav) | convert | failure | A Char whose code point doesn't fit the whole-number type panics when it is converted while running |
 | [conformance: sized-integers-do-not-mix](../../conformance/02-types/sized-integers-do-not-mix.kav) | declare | conformance | already a conformance test, linked, not copied |
 | [conformance: bit-operators-on-a-range-are-errors](../../conformance/02-types/bit-operators-on-a-range-are-errors.kav) | ops | conformance | already a conformance test, linked, not copied |
 | [conformance: shifts-move-bits](../../conformance/01-basics/shifts-move-bits.kav) | ops | conformance | already a conformance test, linked, not copied |
@@ -76,4 +82,4 @@ The whole-number types: `Int` (64 bits, signed), the sized `Int8`, `Int16`, `Int
 | [conformance: arithmetic-that-always-panics-is-an-error](../../conformance/01-basics/arithmetic-that-always-panics-is-an-error.kav) | ops | conformance | already a conformance test, linked, not copied |
 | [conformance: division-by-a-known-zero-is-an-error](../../conformance/01-basics/division-by-a-known-zero-is-an-error.kav) | ops | conformance | already a conformance test, linked, not copied |
 
-Not written, as the spec doesn't settle them: `wrapping_sub` and `wrapping_mul` (5.6 names only `wrapping_add`), `Int.largest` and the like (2, Open questions), and whether `is_even`, `count_ones` and the others take `Int<bits: n>` (14.2 says "of a fixed size").
+Not written, as the spec doesn't settle them: `wrapping_sub` and `wrapping_mul` (5.6 names only `wrapping_add`), `Int.largest` and the like (2, Open questions). `is_even`, `count_ones` and the others on `Int<bits: n>`: [types-bits-n.cases.toml](types-bits-n.cases.toml).

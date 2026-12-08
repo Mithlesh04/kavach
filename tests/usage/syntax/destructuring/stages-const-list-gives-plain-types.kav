@@ -1,0 +1,16 @@
+// Item: destructuring
+// Category: stages
+// About: A const set to a list literal is taken apart as the literal is: no name can be missing, so the names are plain Ints that add without a default.
+// Spec: 1.12, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: const
+// Known-bug: not built (spec 1.12)
+// expect output: 5
+
+fn main() {
+    const sizes = [2, 3]
+    const [small, large] = sizes
+    print(small + large)
+}

@@ -1,6 +1,6 @@
 # std.time.days_in_month
 
-`time.days_in_month(year: Int, month: Int) -> Int`: the month's length in that year, by the Gregorian calendar. Spec [14.4](../../../../docs/spec/14-standard-library/04-time.md#dates-and-times-of-day).
+`time.days_in_month(year: Int, month: Int) -> Int`: the month's length in that year, by the Gregorian calendar. It has `require month >= 1 and month <= 12`. Spec [14.4](../../../../docs/spec/14-standard-library/04-time.md#dates-and-times-of-day).
 
 | Case | Category | Check | About |
 |---|---|---|---|
@@ -15,6 +15,6 @@
 | [mix-match-on-february](mix-match-on-february.kav) | mix | positive | its result matched |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | years 1 and 9999, 2400 and 2100 |
 | [misuse-the-year-left-out](misuse-the-year-left-out.kav) | misuse | negative | one argument |
-| n/a | fails | | month 0 or 13: the spec doesn't say (see the group README) |
+| [fails-month-thirteen-worked-out](fails-month-thirteen-worked-out.kav) | fails | failure | a month of 13 worked out while running breaks the `require`: a panic |
 | [recipes-a-daily-budget](recipes-a-daily-budget.kav) | recipes | positive | a budget per day |
-| n/a | stages | | not yet: whether a month outside 1 to 12 is a `require`, which 7.7 would check while compiling, is not specified (see the group README) |
+| [stages-a-known-month-of-zero](stages-a-known-month-of-zero.kav) | stages | negative | a month of 0 known while compiling is refused (7.7) |

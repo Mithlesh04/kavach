@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 13.6)
 // Fix:
 //     if u is Int { print(u + 1) }
 // expect compile error
@@ -14,5 +15,5 @@ fn main() {
     if u is Int {
         print("a number")
     }
-    print(u + 1)                    // error: type-mismatch
+    print(u + 1)                    // error: operators
 }

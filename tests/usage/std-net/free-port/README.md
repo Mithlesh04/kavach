@@ -16,4 +16,4 @@
 | [misuse-used-without-try](misuse-used-without-try.kav) | misuse | negative | its error not handled |
 | [recipes-fall-back-from-a-busy-port](recipes-fall-back-from-a-busy-port.kav) | recipes | positive | keep the usual port, or take a free one |
 | [stages-test-needs-net.cases.toml](../stages-test-needs-net.cases.toml), row `std.net.free_port` | stages | negative | `main` has every capability; a `test` block without `uses Net` is refused at check |
-| n/a | stages | | under `with Net = fake` the spec doesn't say what `net.free_port` gives (open question in the group README) |
+| [stages-fake-network-gives-no-port.cases.toml](../stages-fake-network-gives-no-port.cases.toml), row `std.net.free_port` | stages | positive | under `with Net = fake` it fails (11.5) |

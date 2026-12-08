@@ -1,0 +1,23 @@
+schema = 1
+item = "int"
+category = "stages"
+about = "{type}({value}) of a known value that doesn't fit always panics, so the compiler refuses it; the same value passed in while running panics instead (convert-past)."
+spec = "2.1, 1.8, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({type}({value}))       // error: always-fails
+}
+'''
+expect_compile_error = true
+known_bug = { "Int8-above" = "not built (spec 2.1)", "Int8-fraction" = "not built (spec 2.1)", "Int8-char" = "not built (spec 2.1)", "UInt8-below" = "not built (spec 2.1)", "UInt-bits-12-above" = "not built (spec 2.1)", "range-above" = "not built (spec 2.1)" }
+columns = ["case", "type", "value"]
+rows = [
+  ["Int8-above",          "Int8",               "300"],
+  ["Int8-fraction",       "Int8",               "300.5"],
+  ["Int8-char",           "Int8",               "'é'"],
+  ["UInt8-below",         "UInt8",              "-1"],
+  ["UInt-bits-12-above",  "UInt<bits: 12>",     "4096"],
+  ["range-above",         "Int<range: 1..=6>",  "7"],
+]

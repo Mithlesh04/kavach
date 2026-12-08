@@ -15,8 +15,8 @@
 | [mix-a-level-from-a-match](mix-a-level-from-a-match.kav) | mix | positive | the level from a `match` on the format |
 | [edges.matrix.toml](edges.matrix.toml) | edges | positive, full | every format × no bytes, one byte, every byte value |
 | [misuse-the-format-as-text](misuse-the-format-as-text.kav) | misuse | negative | a format's name as text |
-| [fails.cases.toml](fails.cases.toml) | fails | failure, 5 rows | levels outside each range |
+| [fails.cases.toml](fails.cases.toml) | fails | failure, 5 rows | levels outside each range, worked out while running |
 | [recipes-compress-only-when-it-pays](recipes-compress-only-when-it-pays.kav) | recipes | positive | small answers sent as they are |
-| n/a | stages | | its `require level_fits(format, level)` compares through a call, not a parameter with a number, so 7.7 doesn't apply: a known bad level panics as a worked-out one does (conformance [compress-levels-outside-the-range-panic](../../../conformance/14-standard-library/compress-levels-outside-the-range-panic.kav)) |
+| [stages-known-levels.cases.toml](stages-known-levels.cases.toml) | stages | negative, 5 rows | a level written in the code outside its format's range is a compile error (7.7) |
 
 Every level of every format, and gzip level 12: conformance [compress-every-level-gives-back-the-data](../../../conformance/14-standard-library/compress-every-level-gives-back-the-data.kav), [compress-levels-outside-the-range-panic](../../../conformance/14-standard-library/compress-levels-outside-the-range-panic.kav).

@@ -1,8 +1,8 @@
 # std.regex.Regex.split
 
-`r.split(text: String) -> [String]`: the parts of `text` between matches. Spec [14.8](../../../../docs/spec/14-standard-library/08-regex.md).
+`r.split(text: String) -> [String]`: the parts of `text` between matches; empty text is one empty part, `[""]`. Spec [14.8](../../../../docs/spec/14-standard-library/08-regex.md).
 
-Conformance: [regex-methods](../../../conformance/14-standard-library/regex-methods.kav). Not written: `split` of empty text, as the spec doesn't say whether it gives `[]` or `[""]`.
+Conformance: [regex-methods](../../../conformance/14-standard-library/regex-methods.kav).
 
 | Case | Category | Check | About |
 |---|---|---|---|
@@ -15,8 +15,8 @@ Conformance: [regex-methods](../../../conformance/14-standard-library/regex-meth
 | [chain-then-map](chain-then-map.kav) | chain | positive | The parts split gives are put in capitals with map. |
 | [places-in-a-for-loop.cases.toml](../places-in-a-for-loop.cases.toml) | places | positive, 1 row | called on each line inside a `for` loop: row `split` |
 | [mix-in-a-record.cases.toml](../mix-in-a-record.cases.toml) | mix | positive, 1 row | a record's field holds the result, and prints inside the record: row `split` |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 3 rows | one row per case; each row says what it shows |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | one row per case; each row says what it shows |
 | [misuse-no-text](misuse-no-text.kav) | misuse | negative | split takes the text to cut. |
 | n/a | fails | | can't fail: a `Regex` from `regex.new` matches any text in linear time (14.8); an advanced pattern that gives up is under `std.regex.advanced` |
 | [recipes-read-settings](recipes-read-settings.kav) | recipes | positive | Read the settings of a line whose pairs are separated by ; or , with any spaces. |
-| n/a | stages | | 14.8 doesn't say a literal pattern is checked while compiling, so a bad literal pattern and one from outside both fail as a `RegexError` value (open question) |
+| n/a | stages | | a bad pattern written in quotes is refused while compiling, at `regex.new` or `regex.advanced` (14.8); the method checks nothing more while compiling |

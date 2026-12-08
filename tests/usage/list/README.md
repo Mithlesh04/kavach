@@ -10,11 +10,13 @@ The dimension files are at the top; each method has a folder.
 | [limits-fixed-length.cases.toml](limits-fixed-length.cases.toml) | limits | positive, 5 rows | `len` lists hold exactly n items |
 | [limits-past.cases.toml](limits-past.cases.toml) | limits | negative, 7 rows | literals that don't fit their `max` or `len` |
 | [limits-full.cases.toml](limits-full.cases.toml) | limits | failure, 3 rows | push or `+=` onto a full list panics |
+| [limits-max-past](limits-max-past.kav) | limits | negative | A limit past 4,294,967,294 in a list's type is a compile error (Known-bug) |
 | [literals.cases.toml](literals.cases.toml) | literals | positive, 14 rows | list literals of every item type, as they print |
 | [literals-past.cases.toml](literals-past.cases.toml) | literals | negative, 5 rows | items that don't fit the list's item type |
 | [declare.cases.toml](declare.cases.toml) | declare | positive, 9 rows | `let` and `const`, every spelling of the type |
 | [declare-past.cases.toml](declare-past.cases.toml) | declare | negative, 3 rows | `[Int, len: 3]`, conversions without `try` |
 | [declare-destructure-call](declare-destructure-call.kav) | declare | positive | a function's list of lists taken apart with defaults |
+| [declare-len-from-literal](declare-len-from-literal.kav) | declare | positive | A function's number parameter `n` is worked out from list literals, each giving its length |
 | [convert.cases.toml](convert.cases.toml) | convert | positive, 9 rows | ranges, bytes, sets and text to lists, and back |
 | [convert-limit.cases.toml](convert-limit.cases.toml) | convert | positive, 7 rows | a plain list made limited with `catch` |
 | [convert-try-fixed-length](convert-try-fixed-length.kav) | convert | positive | `try List<Float, len: 3>(values)` in a function |

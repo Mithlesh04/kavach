@@ -5,7 +5,8 @@ about = "A dependency given as a version, money = {version}, is an error: there 
 spec = "10.12, 10.11"
 since = "1.0.0"
 source = "ai"
-files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies]\nmoney = {version}  # error: check\n" }
+known_bug = { "plain" = "not built (spec 13.6)", "exact" = "not built (spec 13.6)", "caret" = "not built (spec 13.6)" }
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies]\nmoney = {version}  # error: settings\n" }
 fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies.money]\ngit = \"https://github.com/example/money\"\ntag = \"v1.2.0\"\n" }
 template = """
 fn main() {

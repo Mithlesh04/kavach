@@ -1,0 +1,20 @@
+// Item: std.time.freeze
+// Category: mix
+// About: On a frozen clock, the wait of time.after moves the clock on by its length at once, so a reminder an hour away runs an hour later.
+// Spec: 14.4, 11.8, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: clock
+// Uses: test, std.time.after
+// Known-bug: not built (spec 14.4)
+// expect test pass
+
+use std.time
+
+test "a reminder an hour away runs an hour later" {
+    time.freeze(1_767_225_600_000)
+    const reminder = time.after(1.hours, () => time.now().iso())
+    const ran_at = reminder.wait() catch _ => ""
+    assert ran_at == "2026-01-01T01:00:00"
+}

@@ -15,6 +15,7 @@
 | [conformance: http-serves-and-fetches](../../../conformance/14-standard-library/http-serves-and-fetches.kav) | basic | positive | Covered by conformance |
 | [conformance: http-serve-limits-refuse-what-is-too-much](../../../conformance/14-standard-library/http-serve-limits-refuse-what-is-too-much.kav) | edges | positive | Covered by conformance: `ServeLimits` |
 | [conformance: http-head-sends-headers-only](../../../conformance/14-standard-library/http-head-sends-headers-only.kav) | edges | positive | Covered by conformance: `HEAD` |
+| [edges-query-apart-from-path](edges-query-apart-from-path.kav) | edges | positive | `path` without the query, `query` with it (Known-bug) |
 | [conformance: http-responses-never-add-a-line](../../../conformance/14-standard-library/http-responses-never-add-a-line.kav) | fails | failure | Covered by conformance: a bad response header gets 500 |
 | [conformance: http3-serving-needs-a-cert-and-key](../../../conformance/14-standard-library/http3-serving-needs-a-cert-and-key.kav) | fails | failure | Covered by conformance: `http3: true` without a certificate |
 | [conformance: http-serving-needs-net](../../../conformance/14-standard-library/http-serving-needs-net.kav) | misuse | negative | Covered by conformance: `serve` without `Net` |

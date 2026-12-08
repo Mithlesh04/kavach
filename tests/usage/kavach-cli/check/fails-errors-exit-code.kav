@@ -1,0 +1,19 @@
+// Item: kavach-cli.check
+// Category: fails
+// About: kavach check that finds an error in the code ends with exit code 1.
+// Spec: 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach check
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect compile error
+// expect exit: 1
+
+fn main() {
+    const price: Int = "120"           // error: type-mismatch
+    print(price)
+}

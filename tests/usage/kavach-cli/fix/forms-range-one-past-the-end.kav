@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 13.6)
 // Uses: for
 // Stages: check, fix
 // Fix:
@@ -18,7 +19,7 @@
 
 fn main() {
     const items = ["tea", "rice"]
-    for i in 0..=items.len() {         // warning: check
+    for i in 0..=items.len() {         // warning: always-fails
         print(items[i])
     }
 }

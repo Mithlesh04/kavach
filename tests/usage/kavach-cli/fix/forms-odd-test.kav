@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 13.6)
 // Uses: operator.rem
 // Stages: check, fix
 // Fix:
@@ -18,7 +19,7 @@
 // expect warning
 
 fn is_odd(count: Int) -> Bool {
-    count % 2 == 1                     // warning: check
+    count % 2 == 1                     // warning: operators
 }
 
 fn main() {

@@ -5,7 +5,8 @@ about = "[c] has only sources and defines, so {key} is an error that names them.
 spec = "10.11, 10.7"
 since = "1.0.0"
 source = "ai"
-files = { "kavach.toml" = "[package]\nname = \"calc\"\nunsafe = true\n\n[c]\n{key} = [\"{value}\"]  # error: check\n" }
+known_bug = { "source" = "not built (spec 13.6)", "includes" = "not built (spec 13.6)", "flags" = "not built (spec 13.6)", "define" = "not built (spec 13.6)" }
+files = { "kavach.toml" = "[package]\nname = \"calc\"\nunsafe = true\n\n[c]\n{key} = [\"{value}\"]  # error: settings\n" }
 fix = { "kavach.toml" = "[package]\nname = \"calc\"\nunsafe = true\n\n[c]\n" }
 template = """
 fn main() {

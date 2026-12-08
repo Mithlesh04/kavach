@@ -17,6 +17,6 @@
 | [misuse-whole-number-weights](misuse-whole-number-weights.kav) | misuse | negative | `[Int]` weights |
 | [fails-a-negative-weight](fails-a-negative-weight.kav) | fails | failure | a negative weight |
 | [recipes-pick-the-next-word](recipes-pick-the-next-word.kav) | recipes | positive | the next word of generated text |
-| n/a | stages | | its require is on the items of a list, not a number compared, so 7.7 doesn't refuse known weights; the stages agree |
+| [stages-a-known-negative-weight](stages-a-known-negative-weight.kav) | stages | negative | A negative weight written out is a compile error (Known-bug) |
 
 All weights 0, and the weights followed: conformance [random-key-categorical-needs-a-weight](../../../conformance/14-standard-library/random-key-categorical-needs-a-weight.kav), [random-key-categorical-follows-the-weights](../../../conformance/14-standard-library/random-key-categorical-follows-the-weights.kav).

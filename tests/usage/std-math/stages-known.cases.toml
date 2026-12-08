@@ -13,6 +13,7 @@ fn main() {
 }
 '''
 expect_compile_error = true
+known_bug = { "round-negative-places" = "not built (spec 14.5)", "round-even-negative-places" = "not built (spec 14.5)" }
 columns = ["case", "item", "call"]
 rows = [
   ["isqrt-negative",   "std.math.isqrt",  "math.isqrt(-4)"],
@@ -20,4 +21,8 @@ rows = [
   ["comb-negative-k",  "std.math.comb",   "math.comb(5, -1) ?? 0"],
   ["perm-negative-n",  "std.math.perm",   "math.perm(-1, 2) ?? 0"],
   ["perm-negative-k",  "std.math.perm",   "math.perm(5, -1) ?? 0"],
+  ["factorial-negative",          "std.math.factorial", "math.factorial(-1)"],
+  ["factorial-past-twenty",       "std.math.factorial", "math.factorial(21)"],
+  ["round-negative-places",       "std.math.round",     "math.round(2.5, -1)"],
+  ["round-even-negative-places",  "std.math.round",     "math.round(2.5, -1, even: true)"],
 ]

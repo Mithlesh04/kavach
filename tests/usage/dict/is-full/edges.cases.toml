@@ -20,4 +20,6 @@ rows = [
   ["inferred-types",   "`Dict<max: 1>` holding 1",          "Dict<max: 1>",                '{"asha": 1}',           "true"],
   ["equal-keys",       "0.0 and -0.0 in a dict of at most 2", "Dict<Float, Int, max: 2>",  '{0.0: 1, [-0.0]: 2}',   "false"],
   ["max-100-two",      "a dict of at most 100 holding 2",   "Dict<String, Int, max: 100>", '{"asha": 1, "ravi": 2}', "false"],
+  ["no-limit-empty",   "an empty dict with no limit",       "{String: Int}",               '{:}',                   "false"],
+  ["no-limit-two",     "a dict with no limit holding 2",    "{String: Int}",               '{"asha": 1, "ravi": 2}', "false"],
 ]

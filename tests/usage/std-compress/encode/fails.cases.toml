@@ -1,7 +1,7 @@
 schema = 1
 item = "std.compress.encode"
 category = "fails"
-about = "Level {level} is not one of {format}'s levels, so encode's require fails: {name}."
+about = "Level {level}, worked out while running, is not one of {format}'s levels, so encode's require fails: {name}."
 spec = "14.21, 7.1"
 since = "1.0.0"
 source = "ai"
@@ -9,7 +9,8 @@ template = """
 use std.compress
 
 fn main() {
-    print(compress.encode("abc".bytes(), Format.{format}, level: {level}).len())
+    const level = [{level}][0]
+    print(compress.encode("abc".bytes(), Format.{format}, level: level).len())
 }
 """
 expect_panic = "contract failed: require level_fits(format, level)"

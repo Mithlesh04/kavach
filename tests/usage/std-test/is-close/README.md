@@ -9,7 +9,7 @@
 | [nest-inside-a-filter](nest-inside-a-filter.kav) | nest | positive | Inside the lambda of `filter` |
 | n/a | chain | | It gives a `Bool`, which has no methods to chain (14.2) |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | Both zeros, the smallest float, the largest, huge numbers, opposite signs, `Float32` zeros |
-| [fails.cases.toml](fails.cases.toml) | fails | failure, 3 rows | A negative `abs`, a negative `ulps`, a `NaN` `rel`: each a panic |
+| [fails.cases.toml](fails.cases.toml) | fails | failure, 3 rows | A negative `abs`, a negative `ulps`, a `NaN` `rel`, each worked out while running: a panic |
 | [misuse-whole-numbers](misuse-whole-numbers.kav) | misuse | negative | Whole numbers are not `Floating` |
 | [misuse-float-and-float32](misuse-float-and-float32.kav) | misuse | negative | Both values must be of one type |
 | [conformance: close-floats-default-to-near](../../../conformance/14-standard-library/close-floats-default-to-near.kav) | basic | positive | The defaults for `Float` and `Float32` |
@@ -19,4 +19,5 @@
 | [conformance: close-floats-infinity-only-itself](../../../conformance/14-standard-library/close-floats-infinity-only-itself.kav) | edges | positive | Infinities |
 | [conformance: close-floats-negative-tolerance-panics](../../../conformance/14-standard-library/close-floats-negative-tolerance-panics.kav) | fails | failure | A negative `rel` |
 | [recipes-check-an-average](recipes-check-an-average.kav) | recipes | positive | An average of readings is close to the one worked out by hand |
-| n/a | stages | | whether a tolerance written out below 0 (`ulps: -1`) is a compile error by 7.7 or a panic is not settled (open question in the group README) |
+| [stages-negative-ulps-written-out](stages-negative-ulps-written-out.kav) | stages | negative | `ulps: -1` written out always breaks `require ulps >= 0`: a compile error (7.7) |
+| [stages-negative-rel-written-out](stages-negative-rel-written-out.kav) | stages | negative | A negative `rel` written out is a compile error (Known-bug) |

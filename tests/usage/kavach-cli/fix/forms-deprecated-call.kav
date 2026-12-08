@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 13.6)
 // Uses: deprecated
 // Stages: check, fix
 // Fix:
@@ -32,5 +33,5 @@ fn to_paise(rupees: Int) -> Int {
 }
 
 fn main() {
-    print(paise(12))                   // warning: check
+    print(paise(12))                   // warning: deprecated
 }

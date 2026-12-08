@@ -1,0 +1,16 @@
+// Item: std.regex.new
+// Category: stages
+// About: A pattern written in quotes is checked while compiling, so a group left open is refused before the program runs; the same pattern from outside fails with a RegexError.
+// Spec: 14.8, 7.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 14.8)
+// expect compile error
+
+use std.regex
+
+fn main() ! Error {
+    const year = try regex.new("(\d{4}")     // error: always-fails
+    print(year.is_match("2026"))
+}

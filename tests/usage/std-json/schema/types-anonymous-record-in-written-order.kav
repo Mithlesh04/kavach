@@ -1,0 +1,17 @@
+// Item: std.json.schema
+// Category: types
+// About: An anonymous record's schema keeps its fields in the order written, never sorted by name.
+// Spec: 2.12, 2.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.14)
+// Uses: json.get
+// expect output: ["total","count"]
+
+use std.json
+
+fn main() {
+    const s = json.schema<(total: Int, count: Int)>()
+    print(s.get("required"))
+}

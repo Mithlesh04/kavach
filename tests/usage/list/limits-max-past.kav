@@ -1,0 +1,14 @@
+// Item: list
+// Category: limits
+// About: A limit past 4,294,967,294 in a list's type is a compile error.
+// Spec: 2.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 13.6)
+// expect compile error
+
+fn main() {
+    let ids: [Int]<max: 5_000_000_000> = []     // error: literal
+    print(ids.len())
+}

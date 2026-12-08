@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 13.6)
 // Uses: if
 // expect warning
 // expect output: 1 day
@@ -13,7 +14,7 @@
 fn delivery(mode: String) -> String {
     if mode == "fast" {
         "1 day"
-    } else if mode == "fast" {          // warning: check
+    } else if mode == "fast" {          // warning: never-runs
         "2 days"
     } else {
         "5 days"

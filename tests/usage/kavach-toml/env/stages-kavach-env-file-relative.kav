@@ -1,0 +1,24 @@
+// Item: env.KAVACH_ENV_FILE
+// Category: stages
+// About: A built program reads a relative KAVACH_ENV_FILE from the folder it runs in, not from the executable's folder.
+// Spec: 10.13, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: env, reveal, catch
+// Stages: check, build, release
+// Env: KAVACH_ENV_FILE=config/app.env
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: .env
+//     SHOP_PORT=8080
+// File: config/app.env
+//     SHOP_PORT=9000
+// expect output: listening on 9000
+
+fn main() uses Env, Console {
+    const port = reveal(env("SHOP_PORT") catch "unset")
+    print(`listening on {port}`)
+}

@@ -19,4 +19,6 @@ rows = [
   ["max-1-one",       "a list of one whose max is 1",     "[String]<max: 1>",       "[\"नमस्ते\"]",  "true"],
   ["max-3-two",       "a list one short of its max",      "List<Float, max: 3>",    "[0.5, 1.5]",    "false"],
   ["nested-outer",    "a full list of lists",             "[[Int]]<max: 2>",        "[[], []]",      "true"],
+  ["no-limit-empty",  "an empty list with no limit",      "[Int]",                  "[]",            "false"],
+  ["no-limit-three",  "a list of three with no limit",    "[Int]",                  "[1, 2, 3]",     "false"],
 ]

@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 8.1)
 // Fix:
 //     pub fn open_port() -> Listener ! NetError uses Net {
 //         try net.listen("127.0.0.1:0")
@@ -13,8 +14,8 @@
 
 use std.net
 
-pub fn open_port() -> Listener ! NetError {
-    try net.listen("127.0.0.1:0")       // error: capability
+pub fn open_port() -> Listener ! NetError {     // error: capability
+    try net.listen("127.0.0.1:0")
 }
 
 fn main() {

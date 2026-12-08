@@ -1,0 +1,20 @@
+// Item: text-builder.push
+// Category: misuse
+// About: push adds text, not a Char: a Char goes in with push_char.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn main() {
+//         let b = TextBuilder("ok")
+//         b.push_char('!')
+//         print(b.to_string())
+//     }
+// expect compile error
+
+fn main() {
+    let b = TextBuilder("ok")
+    b.push('!')                 // error: type-mismatch
+    print(b.to_string())
+}

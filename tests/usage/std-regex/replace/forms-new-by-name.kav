@@ -1,0 +1,18 @@
+// Item: std.regex.Regex.replace
+// Category: forms
+// About: replace takes the new text by its name, new, after the text passed by position.
+// Spec: 14.8, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 14.8)
+// expect output: a#b2
+// expect output: a#b2
+
+use std.regex
+
+fn main() ! Error {
+    const digit = try regex.new("\d")
+    print(digit.replace("a1b2", "#"))
+    print(digit.replace("a1b2", new: "#"))
+}

@@ -2,7 +2,7 @@
 
 `x.unwrap()` gives the value an optional holds, or panics on `none`. Outside `test` blocks and `example` clauses it gets a warning; on a value known to be `none` it is a compile error. See spec [2.7](../../../../docs/spec/02-types/07-optionals.md) and [1.8](../../../../docs/spec/01-basics/08-operators.md).
 
-The warning's code is not in spec 13.6's table; these cases mark it `check`, the code for any other message.
+The warning's code is `unwrap` (13.6).
 
 | Case | Category | Check | About |
 |---|---|---|---|

@@ -1,0 +1,14 @@
+// Item: std.time.days_in_month
+// Category: stages
+// About: A month of 0 known while compiling always breaks days_in_month's require, so it is refused before the program runs; worked out while running it panics.
+// Spec: 14.4, 7.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect compile error
+
+use std.time
+
+fn main() {
+    print(time.days_in_month(2026, 0))     // error: always-fails
+}

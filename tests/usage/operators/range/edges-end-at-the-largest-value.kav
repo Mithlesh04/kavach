@@ -1,0 +1,19 @@
+// Item: operator.range
+// Category: edges
+// About: A range that ends at its type's largest value prints with `..=`, as the end it leaves out wouldn't fit the type.
+// Spec: 1.11, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 1.11)
+// expect output: 250..=255
+// expect output: 9223372036854775806..=9223372036854775807
+// expect output: 0..5
+
+fn main() {
+    const low: UInt8 = 250
+    const high: UInt8 = 255
+    print(low..=high)
+    print(9223372036854775806..=9223372036854775807)
+    print(0..=4)
+}

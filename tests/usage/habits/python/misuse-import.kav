@@ -1,0 +1,22 @@
+// Item: habits.python
+// Category: misuse
+// About: A Python habit: `import math` is refused; Kavach brings in a standard module with `use std.math`.
+// Spec: 10.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use
+// Known-bug: not built (spec 13.6)
+// Fix:
+//     use std.math
+//
+//     fn main() {
+//         print(math.sqrt(16.0))
+//     }
+// expect compile error
+
+import math      // error: not-kavach
+
+fn main() {
+    print(math.sqrt(16.0))
+}

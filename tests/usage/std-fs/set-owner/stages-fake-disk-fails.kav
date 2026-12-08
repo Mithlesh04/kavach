@@ -1,0 +1,25 @@
+// Item: std.fs.set_owner
+// Category: stages
+// About: Under kavach test with Fs = fake, the disk in memory has no owners, so set_owner with an id fails with Failed, as on Windows.
+// Spec: 11.8, 11.5, 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Stages: test
+// Uses: test, std.fs.write_text
+// Known-bug: not built (spec 11.5)
+// expect test pass
+
+use std.fs
+
+test "set_owner fails on the disk in memory" uses Fs with Fs = fake {
+    try fs.write_text("notes/today.txt", "milk")
+    let failed = false
+    fs.set_owner("notes/today.txt", owner: 1000) catch e => {
+        failed = match e {
+            fs.Failed(_, _) => true
+            _ => false
+        }
+    }
+    assert failed
+}

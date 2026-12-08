@@ -1,0 +1,15 @@
+// Item: std.compress.encode_bytes
+// Category: stages
+// About: A format number of 5 written in the code always breaks encode_bytes's `require format >= 0 and format <= 4`, so it is refused while compiling; worked out while running, it panics (see the fails case).
+// Spec: 14.21, 7.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 14.21)
+// expect compile error
+
+use std.compress
+
+fn main() {
+    print(compress.encode_bytes("abc".bytes(), 5, 0).len())     // error: always-fails
+}

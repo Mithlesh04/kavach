@@ -23,32 +23,30 @@ The `Item:` of a case is `habits.<language>`. Every table has the same shape: a 
 
 | Habit | Code | Spec |
 |---|---|---|
-| `var`, `let mut`, `null`, `nil`, `None`, `undefined`, `NULL`, `&&`, `\|\|`, `!`, `;`, `f"…"`, `r"…"`, `"""`, overloading, `slice`, `take`, `skip`, `reverse` | `not-kavach` | 1.1, 1.4, 1.7, 1.8, 2.7, 2.19 |
-| A name Kavach doesn't have: `console`, `fmt`, `println`, `printf`, `True`, `number`, `int`, `i32`, `Double` | `unknown-name` | 1.4 |
-| A field or method a type doesn't have: `.length`, `.Count`, `.size()`, `append`, `strip`, `ToUpper()` | `no-field`, `no-method` | 2.2, 14.2 |
-| A condition that isn't a `Bool`; `"text" + number` | `type-mismatch` | 4.1, 1.8 |
+The habits and their codes are listed once, in spec 13.6's tables "Which code a mistake gets" and "Habits from other languages". In short:
+
+| Habit | Code | Spec |
+|---|---|---|
+| Every habit in 13.6's table: `var`, `let mut`, `:=`, `null`, `nil`, `None`, `undefined`, `NULL`, `;`, `&&`, `\|\|`, `!`, `===`, `++`, `? :`, `switch`, a C-style `for`, `throw`, `try { … } catch`, `async`, `await`, `class`, `extends`, `public`, `import`, `#include`, `def`, `elif`, `f"…"`, `r"…"`, `"""`, overloading; `if x = 4`; `slice`, `take`, `skip`, `reverse` | `not-kavach` | 13.6 |
+| Another language's print: `console.log`, `System.out.println`, `Console.WriteLine`, `println!`, `fmt.Println`, `printf`, `println` | `not-kavach` | 1.10, 13.6 |
+| A function for a method or a conversion: `len(xs)`, `str(x)`, `sorted(xs)`, `append(xs, x)` | `not-kavach` | 13.6 |
+| Another language's name for a method Kavach has: `.length`, `.Count`, `.size()`, `append`, `push_back`, `strip`, `ToUpper()`, `isEmpty`, `equals` | `not-kavach` | 13.6, 14.2 |
+| A method Kavach has nothing like: `.iter()` | `no-method` | 13.6, 14.2 |
+| A name Kavach doesn't have: `True`, `number`, `int`, `i32`, `Double`, `Long`, `listOf`, `strconv` | `unknown-name` | 1.4 |
+| A condition that isn't a `Bool`; `"text" + number` | `type-mismatch` | 4.1, 13.6 |
 | Separate values for one list parameter | `arguments` | 3.1 |
 | A parameter changed as if it were a reference | `cannot-change` | 3.9, 6.1 |
-| `"\t"` or `"{name}"` in quotes; a change inside a lambda | a warning, `check` | 1.7, 3.3 |
+| `"\t"`, `"{name}"`, `"$name"`, `"\(name)"` or `` `${name}` `` in text; a change inside a lambda | a warning, `check` | 1.7, 3.3 |
+
+Most of these the compiler doesn't refuse with `not-kavach` yet: their cases say `Known-bug: not built (spec 13.6)`.
 
 ## Open questions
 
-The spec doesn't yet say how Kavach refuses these habits, or with which code. Each has a proposed answer; cases wait for the decision.
+The spec doesn't yet say how Kavach refuses these habits, or with which code. Cases wait for the decision.
 
-- **`++` and `--`** (1.8): proposed `not-kavach`, "write `count += 1`".
-- **`cond ? a : b`** (4.1): proposed `not-kavach`, "`if` is an expression: `if cond { a } else { b }`".
-- **`switch` and `case`, Kotlin's `when`** (4.3): proposed `not-kavach`, "write `match`".
-- **`for (let i = 0; i < n; i++)`** (4.4): proposed `not-kavach`, "write `for i in 0..n`".
-- **`throw`, `raise`, `try { … } catch (e) { … }`, `except`** (5): Kavach has no exceptions, but the spec gives no error for these words. Proposed `not-kavach`, "`fail` gives an error back; `catch` follows the call".
-- **`async fn` and `await x`** (9): the spec says there is no `async`/`await`, but not what writing them gives. Proposed `not-kavach`, "any function can wait; start a task with `spawn` and read it with `.wait()`".
-- **`class`, `extends`, Rust's `impl … for`, and `type Dog: Animal` with a record `Animal`** (2.8): proposed `not-kavach`, "Kavach has no inheritance: make `Animal` an interface, or give `Dog` a field of it". The compiler already gives this for `type Dog: Animal`; the spec doesn't say so.
-- **`public` and `private`** (10.1): proposed `not-kavach`, "`pub` marks what other modules see; the rest is private".
-- **`import x from "y"`, `import "fmt"`, `from x import y`, `#include`, `using`** (10): proposed `not-kavach`, "write `use std.x`".
-- **Other languages' print calls** (1.10): `System.out.println` and `Console.WriteLine` start with capability names (8.1), so today's code is unclear, and the spec doesn't say how `println!` and `std::cout <<` are read. Proposed `not-kavach`, "write `print`", for these and for `console.log`, `fmt.Println`, `println` and `printf`, whose cases here say `unknown-name` today.
-- **`===` and `!==`** (1.8): the compiler refuses them with `not-kavach`; 1.8 doesn't list them. Proposed: add them beside `&&`, `||` and `!`.
-- **`str(x)`, `int(x)`, `float(x)`, `sorted(xs)`, `reversed(xs)`, `abs(x)`, `min(a, b)`** (13.6): the compiler refuses them with `not-kavach`; the spec names only `len(xs)`. Proposed: list them in 13.6.
-- **Other languages' method names** (14.2): 14.2 says `includes`, `some`, `every` and `forEach` are compile errors that name Kavach's, but gives no code. The compiler gives `no-method`; the cases in `list/` say `not-kavach`; this group says `no-method` and `no-field` for names 14.2 doesn't list (`append`, `length`, `size`). Proposed: `not-kavach` when the message names Kavach's method, `no-method` otherwise, and one rule for all the cases.
-- **`"Hello $name"` (Kotlin), `"\(name)"` (Swift) and `` `${name}` `` (JavaScript)** (1.7): they print their characters with no warning, and the last prints a `$` before the value. Proposed: the warning `"{name}"` gets.
-- **`if x = 4` and Rust's `0..`** (4.1, 1.8): the spec makes them compile errors but gives no code; the compiler says `syntax`. Proposed: name the code in the spec.
-- **Go's `:=`, Python's `def` and `elif`, Go's `func`, Kotlin's `fun` and `val`, Rust's `::` and `vec![…]`**: no rule. Proposed `not-kavach` with the Kavach word.
+- **Kotlin's `when`** (4.3): proposed `not-kavach`, "write `match`", as for `switch`.
+- **Rust's `impl … for`, and `type Dog: Animal` with a record `Animal`** (2.8): proposed `not-kavach`, "Kavach has no inheritance: make `Animal` an interface, or give `Dog` a field of it". The compiler already gives this for `type Dog: Animal`; the spec doesn't say so.
+- **C#'s `using`, and `std::cout <<`**: proposed `not-kavach`, "write `use std.x`" and "write `print`".
+- **Rust's `0..`** (1.8): the spec makes it a compile error but gives no code; the compiler says `syntax`.
+- **Go's `func`, Kotlin's `fun` and `val`, Rust's `::` and `vec![…]`**: no rule. Proposed `not-kavach` with the Kavach word, as for `def`.
 - **A number type's range: `Int.max`, Kotlin's `Int.MAX_VALUE`, Java's `Integer.MAX_VALUE`**: already an open question in [chapter 2](../../../docs/spec/02-types/README.md).

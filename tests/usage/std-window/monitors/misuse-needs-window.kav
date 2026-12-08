@@ -5,14 +5,15 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 8.1)
 // Fix:
 //     pub fn screen_count() -> Int uses Window {
 // expect compile error
 
 use std.window
 
-pub fn screen_count() -> Int {
-    window.monitors().len()         // error: capability
+pub fn screen_count() -> Int {     // error: capability
+    window.monitors().len()
 }
 
 fn main() {

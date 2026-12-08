@@ -1,0 +1,16 @@
+// Item: std.compress.decode
+// Category: fails
+// About: A negative `most:` worked out while running breaks decode's `require most >= 0`, as image.decode's does.
+// Spec: 14.21, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic: contract failed
+
+use std.compress
+
+fn main() ! CompressError {
+    const packed = compress.encode("hello".bytes(), Format.Gzip)
+    const most = [-1][0]
+    print((try compress.decode(packed, Format.Gzip, most: most)).len())
+}

@@ -34,8 +34,3 @@ Two facts shape every case here:
 | `std.term.choose` | [choose/](choose/README.md) | 2 (2 negative) | every positive case: the layout of the options is not in the spec |
 | `stages`: the 13 styles and `style` | [stages-plain-under-test.cases.toml](stages-plain-under-test.cases.toml) | 14 (14 positive) | - |
 | `stages`: 4 prompts | [stages-no-answer-under-test.cases.toml](stages-no-answer-under-test.cases.toml) | 4 (4 positive) | `prompt_secret`, `choose` (needs-spec) |
-
-## Open questions
-
-- 14.13: `term.prompt_secret` reads with `io.read_hidden`, and the spec doesn't say what that gives under `kavach test` (see [std-io](../std-io/README.md#open-questions)). Proposed: `none` at once, as the other prompts. Its `stages` case waits for the answer.
-- 14.13: what `term.choose` gives at the end of input. Proposed: `none`, as `prompt` does. Its `stages` case waits for the answer.

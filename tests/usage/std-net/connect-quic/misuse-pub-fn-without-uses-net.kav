@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 8.1)
 // Fix:
 //     pub fn dial_h3(address: String) -> Connection ! NetError uses Net {
 //         try net.connect_quic(address, ["h3"])
@@ -13,8 +14,8 @@
 
 use std.net
 
-pub fn dial_h3(address: String) -> Connection ! NetError {
-    try net.connect_quic(address, ["h3"])       // error: capability
+pub fn dial_h3(address: String) -> Connection ! NetError {     // error: capability
+    try net.connect_quic(address, ["h3"])
 }
 
 fn main() {

@@ -15,6 +15,7 @@ Records people declare with `type Name { field: Type … }` (spec [2.4](../../..
 | [declare.cases.toml](declare.cases.toml) | declare | positive, 18 rows | A field of each built-in type, from [values.toml](../values.toml) |
 | [declare-fields.cases.toml](declare-fields.cases.toml) | declare | positive, 12 rows | Defaults, fields that may be left out, collection, tuple, anonymous and union fields |
 | [declare-past.cases.toml](declare-past.cases.toml) | declare | negative, 7 rows | A field given a value of another type |
+| [declare-empty](declare-empty.kav) | declare | positive | A record may have no fields: it is made with empty brackets and prints with them |
 | [literals.cases.toml](literals.cases.toml) | literals | positive, 7 rows | Ways to write a record value |
 | [convert.cases.toml](convert.cases.toml) | convert | positive, 6 rows | To text, a template and JSON |
 | [ops.cases.toml](ops.cases.toml) | ops | positive, 7 rows | `==` and `!=`, field by field |

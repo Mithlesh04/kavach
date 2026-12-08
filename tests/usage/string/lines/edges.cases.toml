@@ -17,4 +17,5 @@ rows = [
   ["blank-line",  '`a\n\nb`.lines()',      '["a", "", "b"]',  "An empty line in the middle is kept as empty text."],
   ["spaces-kept", '`  a\nb  `.lines()',    '["  a", "b  "]',  "Spaces on a line are kept."],
   ["devanagari",  '`नम\nस्ते`.lines()',     '["नम", "स्ते"]',  "Lines in any script."],
+  ["trailing-break", '`a\nb\n`.lines()',   '["a", "b"]',      "A line break at the end starts no line."],
 ]

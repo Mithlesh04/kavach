@@ -1,0 +1,28 @@
+// Item: kavach-cli.fmt
+// Category: forms
+// About: Two lines in a row that each continue the line before get the same one more level, not one more each.
+// Spec: 12.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Stages: fmt
+// Fix:
+//     fn main() {
+//         const price = 120
+//         const tax = 18
+//         const fee = 5
+//         const total = price +
+//             tax +
+//             fee
+//         print(total)
+//     }
+
+fn main() {
+    const price = 120
+    const tax = 18
+    const fee = 5
+    const total = price +
+    tax +
+            fee
+    print(total)
+}

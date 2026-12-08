@@ -1,6 +1,6 @@
 # std.math.round
 
-`math.round(x)`, `math.round(x, places)`, `math.round(x, even: true)` and `math.round(x, places, even: true)` round a `Float` or a `Float32`, in the same type: a half away from zero, or with `even: true` to the even neighbour. They round the exact value `x` holds, so `1.005` (held a little low) rounds to `1.0` at 2 places. `places` below 0 panics ([14.5](../../../../docs/spec/14-standard-library/05-math.md)).
+`math.round(x)`, `math.round(x, places)`, `math.round(x, even: true)` and `math.round(x, places, even: true)` round a `Float` or a `Float32`, in the same type: a half away from zero, or with `even: true` to the even neighbour. They round the exact value `x` holds, so `1.005` (held a little low) rounds to `1.0` at 2 places. `places` below 0 breaks its `require`: a panic, and a compile error when it is known while compiling ([14.5](../../../../docs/spec/14-standard-library/05-math.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|
@@ -17,6 +17,8 @@
 | [misuse-even-without-name](misuse-even-without-name.kav) | misuse | negative | a Bool where places goes |
 | [fails-negative-places-even](fails-negative-places-even.kav) | fails | failure | negative places with even: true |
 | [recipes-grade-average](recipes-grade-average.kav) | recipes | positive | a grade average to two places |
+| [stages-known.cases.toml](../stages-known.cases.toml) | stages | negative, 2 rows | a negative `places` known while compiling breaks the contract: a compile error (7.7) |
+| [stages-running.cases.toml](../stages-running.cases.toml) | stages | failure, 1 row | the same value through a parameter: a panic |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |
 | [conformance: math-functions](../../../conformance/14-standard-library/math-functions.kav) | basic | conformance | already a conformance test, linked, not copied |
 | [conformance: math-round-floor-and-ceil-of-negatives](../../../conformance/14-standard-library/math-round-floor-and-ceil-of-negatives.kav) | edges | conformance | already a conformance test, linked, not copied |

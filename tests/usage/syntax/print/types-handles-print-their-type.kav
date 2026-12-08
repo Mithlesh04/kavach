@@ -1,0 +1,26 @@
+// Item: print
+// Category: types
+// About: A Shared, a Weak and a Task print as their type's name in angle brackets, never what they hold.
+// Spec: 1.11, 6.2, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: shared, spawn, task.wait
+// Known-bug: not built (spec 1.11)
+// expect output: <Shared>
+// expect output: <Weak>
+// expect output: <Task>
+// expect output: 5
+
+fn five() -> Int {
+    5
+}
+
+fn main() {
+    const count = Shared(0)
+    print(count)
+    print(count.weak())
+    const task = spawn five()
+    print(task)
+    print(task.wait())
+}

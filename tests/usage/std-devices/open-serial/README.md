@@ -7,7 +7,7 @@
 | [forms-named-arguments](forms-named-arguments.kav) | forms | failure | `path:` and `baud:` passed by name |
 | [inputs-baud-from-a-list](inputs-baud-from-a-list.kav) | inputs | failure | a baud of 0 from a list, matched as `Failed` |
 | [nest-in-a-function-that-can-fail](nest-in-a-function-that-can-fail.kav) | nest | failure | passed on with `try` to the caller |
-| [edges-any-path-with-baud-zero.cases.toml](edges-any-path-with-baud-zero.cases.toml) | edges | failure, 3 rows | an empty, a Unicode and a spaced path, kept as written in the error |
+| [edges-any-path-with-baud-zero.cases.toml](edges-any-path-with-baud-zero.cases.toml) | edges | failure, 3 rows | an empty, a Unicode and a spaced path, kept as written in the error; a 0 written in the code fails while running, not when compiling |
 | [misuse-baud-is-whole](misuse-baud-is-whole.kav) | misuse | negative | a `Float` baud |
 | [recipes-explain-a-bad-board-setting](recipes-explain-a-bad-board-setting.kav) | recipes | failure | settings from a record, the error explained in one line |
 | [conformance: devices-baud-zero-is-refused](../../../conformance/14-standard-library/devices-baud-zero-is-refused.kav) | fails | conformance | baud 0 and below |

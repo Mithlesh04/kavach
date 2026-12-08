@@ -1,0 +1,26 @@
+// Item: task.wait
+// Category: fails
+// About: wait on a task that cancel stopped fails with the error "the task was cancelled".
+// Spec: 9.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.cancel, catch, std.time.sleep_ms
+// Needs: clock
+// expect output: the task was cancelled
+// expect output: 0
+
+use std.time
+
+fn main() {
+    const download = spawn {
+        time.sleep_ms(60_000)
+        42
+    }
+    download.cancel()
+    const size = download.wait() catch e => {
+        print(e)
+        0
+    }
+    print(size)
+}

@@ -5,12 +5,13 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 13.6)
 // File: kavach.toml
 //     [package]
 //     name = "shop"
 //     version = "0.1.0"
 //
-//     [log.otlp]  # error: check
+//     [log.otlp]  # error: settings
 //     service = "shop"
 // Fix: kavach.toml
 //     [package]

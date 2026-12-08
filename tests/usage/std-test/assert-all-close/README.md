@@ -10,7 +10,7 @@
 | n/a | chain | | It gives nothing but its error |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 3 rows | Two empty lists, one item each, `Float32` lists |
 | [fails-nan-item](fails-nan-item.kav) | fails | failure | A `NaN` item is close to nothing, not even `NaN` |
-| [fails.cases.toml](fails.cases.toml) | fails | failure, 2 rows | A negative `abs` or `ulps`: a panic |
+| [fails.cases.toml](fails.cases.toml) | fails | failure, 2 rows | A negative `abs` or `ulps`, worked out while running: a panic |
 | [misuse-whole-numbers](misuse-whole-numbers.kav) | misuse | negative | Lists of whole numbers are not lists of floats |
 | [conformance: assert-all-close-names-the-first](../../../conformance/14-standard-library/assert-all-close-names-the-first.kav) | fails | failure | Lists of other lengths, and the first item not close |
 | [recipes-test-prices-with-tax](recipes-test-prices-with-tax.kav) | recipes | positive | A `test` block checks prices with tax added |

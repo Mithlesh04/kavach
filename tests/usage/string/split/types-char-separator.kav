@@ -1,0 +1,13 @@
+// Item: string.split
+// Category: types
+// About: split takes a Char as its separator, as contains takes a Char.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 14.2)
+// expect output: ["tea", "coffee"]
+
+fn main() {
+    print("tea,coffee".split(','))
+}

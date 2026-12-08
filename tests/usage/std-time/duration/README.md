@@ -17,4 +17,4 @@ A length of time: a record with one field, `ms`. A whole number followed by `ms`
 | [misuse-fraction-before-a-unit](misuse-fraction-before-a-unit.kav) | misuse | negative | `1.5.seconds` is refused |
 | [conformance: durations-stay-within-their-range](../../../conformance/14-standard-library/durations-stay-within-their-range.kav), [a-unit-too-large-overflows](../../../conformance/14-standard-library/a-unit-too-large-overflows.kav) | fails | conformance | past ±10^15 ms and past `Int` |
 | [recipes-playlist-length](recipes-playlist-length.kav) | recipes | positive | a playlist's length as minutes and seconds |
-| n/a | stages | | not yet: the spec doesn't say whether a known value past the range (`1.seconds * 1_000_000_000_001`, `200_000_000_000_000.days`) is a compile error (1.8, 7.7) or a panic, as the conformance tests hide the value |
+| [stages-known-past-the-range.cases.toml](stages-known-past-the-range.cases.toml) | stages | negative, 2 rows | a product past 10^15 ms, and days past `Int`, known while compiling: compile errors (7.7) |

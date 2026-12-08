@@ -7,5 +7,6 @@
 | [basic.cases.toml](basic.cases.toml) | basic | positive, 4 rows | one, two and three words, and `kv new` |
 | [misuse-two-names](misuse-two-names.kav) | misuse | failure | kavach new makes one project at a time; a second name is an argument it doesn't take, so it ends with exit code 2. |
 | [misuse-unknown-option](misuse-unknown-option.kav) | misuse | failure | kavach new takes a name and no --template; an option it doesn't take prints its usage with exit code 2. |
-| n/a | misuse | | a name that isn't lowercase kebab-case, a missing name, a folder that already exists: errors, but the spec gives no exit code |
+| [misuse-name-not-kebab-case](misuse-name-not-kebab-case.kav) | misuse | failure | A project name must be lowercase kebab-case, so kavach new refuses MyShop, makes no folder and ends with exit code 1. |
+| n/a | misuse | | a missing name (wrong arguments, exit code 2) and a folder that already exists: the spec doesn't say which exit code a folder that exists gives |
 | n/a | recipes | | new, then fmt, then check: a case runs one command |

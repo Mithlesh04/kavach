@@ -1,20 +1,24 @@
 schema = 1
 item = "std.test.assert_all_close"
 category = "fails"
-about = "test.assert_all_close with {bad} breaks its contract, so the program panics."
-spec = "14.7, 7.1"
+about = "test.assert_all_close with {bad}, worked out while running from the program's argument, breaks its contract, so the program panics."
+spec = "14.7, 7.1, 7.7"
 since = "1.0.0"
 source = "ai"
-template = """
+uses = "std.cli.args"
+args = "{arg}"
+template = '''
+use std.cli
 use std.test
 
-fn main() {
-    test.assert_all_close([1.0], [1.0], {bad}) catch _ => print("not close")
+fn main() ! Error {
+    const value = try {kind}(cli.args()[0])
+    test.assert_all_close([1.0], [1.0], {param}: value) catch _ => print("not close")
 }
-"""
+'''
 expect_panic = ""
-columns = ["case", "bad"]
+columns = ["case", "bad", "kind", "param", "arg"]
 rows = [
-  ["negative-abs",  "abs: -0.5"],
-  ["negative-ulps", "ulps: -3"],
+  ["negative-abs",  "a negative abs",  "Float", "abs",  "-0.5"],
+  ["negative-ulps", "a negative ulps", "Int",   "ulps", "-3"],
 ]

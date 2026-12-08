@@ -1,0 +1,18 @@
+// Item: std.time.days_in_month
+// Category: fails
+// About: days_in_month requires a month from 1 to 12, so a month of 13 worked out while running breaks its require: a panic.
+// Spec: 14.4, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 31
+// expect panic: contract failed
+
+use std.time
+
+fn main() {
+    const months = [12, 13]
+    for month in months {
+        print(time.days_in_month(2026, month))
+    }
+}

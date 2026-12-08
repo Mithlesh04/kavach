@@ -14,7 +14,7 @@
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | inside the lambda of `map` |
 | [mix-patterns-in-a-for-loop](mix-patterns-in-a-for-loop.kav) | mix | positive | patterns from a list in a `for` loop |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 10 rows | midnight, noon, zero milliseconds, quotes, the moment 0 |
-| [misuse-hours-in-a-date](misuse-hours-in-a-date.kav) | misuse | failure | an hour in a `Date`'s pattern panics |
-| n/a | fails | | a pattern's mistakes are misuse; conformance covers `mm`, `h`, `Z` and unknown letters ([time-patterns-*](../../../conformance/14-standard-library/time-patterns-have-only-their-fields.kav)) |
+| [misuse-hours-in-a-date](misuse-hours-in-a-date.kav) | misuse | negative | an hour in a `Date`'s pattern written in quotes: a compile error (7.7) |
+| [fails-pattern-worked-out-while-running](fails-pattern-worked-out-while-running.kav) | fails | failure | the same pattern worked out while running panics; conformance covers `mm`, `h`, `Z` and unknown letters ([time-patterns-*](../../../conformance/14-standard-library/time-patterns-have-only-their-fields.kav)) |
 | [recipes-an-http-date-header](recipes-an-http-date-header.kav) | recipes | positive | an HTTP date header |
 | n/a | stages | | no stage changes the result: a pattern's `require` is not a comparison with a number, so a bad pattern written in the code panics while running, as one worked out does (7.7) |

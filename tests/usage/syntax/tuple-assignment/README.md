@@ -14,4 +14,4 @@ Spec: [1.14 Tuple assignment](../../../../docs/spec/01-basics/14-tuple-assignmen
 | [mix-swap-list-items-in-loop](mix-swap-list-items-in-loop.kav) | mix | positive | One pass of a bubble sort swaps neighbouring list items with tuple assignment inside an if. |
 | [misuse-parameter-place](misuse-parameter-place.kav) | misuse | negative | A parameter can't be a place in a tuple assignment, as it can't be given a value with `=`. |
 | [recipes-order-a-span](recipes-order-a-span.kav) | recipes | positive | Two ends given in either order are put low first with one tuple assignment. |
-| n/a | stages | | the spec doesn't say whether a let set by a tuple assignment of known values stays known (1.8, 1.14); left out until it does |
+| [stages-known-values-stay-known](stages-known-values-stay-known.kav) | stages | negative | a let set by a tuple assignment of known values stays known (1.14) |

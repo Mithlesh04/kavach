@@ -1,0 +1,19 @@
+// Item: on
+// Category: misuse
+// About: An on threads loop runs on at least one thread, so a count written as 0 is refused, as for on cores.
+// Spec: 4.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// Fix:
+//     on threads(1) for i in 0..3 {
+// expect compile error
+
+fn main() {
+    let sizes = [0, 0, 0]
+    on threads(0) for i in 0..3 {       // error: wrong-place
+        sizes[i] = i * 10
+    }
+    print(sizes)
+}

@@ -1,6 +1,6 @@
 # std.log.histogram
 
-`log.histogram(name: String, value: Float, attributes: {String: String} = {}, bounds: [Float] = …)`: how the values of `name` spread. Without `bounds`, OpenTelemetry's default buckets for milliseconds; `bounds` must be in increasing order (a `require`). A series' first value sets its bounds. Spec [14.12](../../../../docs/spec/14-standard-library/12-log.md#metrics).
+`log.histogram(name: String, value: Float, attributes: {String: String} = {}, bounds: [Float] = …)`: how the values of `name` spread. Without `bounds`, OpenTelemetry's default buckets for milliseconds; `bounds` must be in strictly increasing order, no bound twice (a `require`). A series' first value sets its bounds. Spec [14.12](../../../../docs/spec/14-standard-library/12-log.md#metrics).
 
 | Case | Category | Check | About |
 |---|---|---|---|
@@ -16,6 +16,7 @@
 | [edges-one-bound-and-zero](edges-one-bound-and-zero.kav) | edges | positive | one bound, `0.0`, a value past the last bound |
 | [misuse-one-bound-not-a-list](misuse-one-bound-not-a-list.kav) | misuse | negative | one bound not in a list |
 | [fails-bounds-out-of-order](fails-bounds-out-of-order.kav) | fails | failure | a bound smaller than the one before |
+| [fails-a-bound-written-twice](fails-a-bound-written-twice.kav) | fails | failure | a bound equal to the one before |
 | [recipes-time-each-route](recipes-time-each-route.kav) | recipes | positive | one series per route pattern |
 | n/a | stages | | its `require` orders the bounds; it doesn't compare a parameter with a number, so 7.7 doesn't refuse known bounds while compiling, and every stage panics as `fails` shows |
 

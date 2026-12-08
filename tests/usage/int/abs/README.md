@@ -17,7 +17,7 @@
 | [misuse-argument](misuse-argument.kav) | misuse | negative | abs takes no argument |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 4 rows | abs of the smallest signed value panics |
 | [recipes-largest-swing](recipes-largest-swing.kav) | recipes | positive | the largest change between readings |
-| [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `abs`: a value that doesn't fail gives one result; whether a known value that always panics is refused is open (1.8 doesn't name `abs`) |
+| [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `abs`: a value that doesn't fail gives one result; a known value that always panics is a compile error: [stages-known-methods.cases.toml](../stages-known-methods.cases.toml) |
 | [conformance: number-methods](../../../conformance/14-standard-library/number-methods.kav) | basic | conformance | already a conformance test, linked, not copied |
 | [conformance: number-abs-on-every-number-type](../../../conformance/14-standard-library/number-abs-on-every-number-type.kav) | basic | conformance | already a conformance test, linked, not copied |
 | [conformance: abs-of-the-smallest-int-panics](../../../conformance/14-standard-library/abs-of-the-smallest-int-panics.kav) | fails | conformance | already a conformance test, linked, not copied |

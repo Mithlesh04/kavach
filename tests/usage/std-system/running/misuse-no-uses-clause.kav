@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 8.1)
 // Fix:
 //     pub fn is_running(name: String) -> Bool uses System.critical.read {
 //         system.running().any(p => p.name == name)
@@ -13,8 +14,8 @@
 
 use std.system
 
-pub fn is_running(name: String) -> Bool {
-    system.running().any(p => p.name == name)         // error: capability
+pub fn is_running(name: String) -> Bool {     // error: capability
+    system.running().any(p => p.name == name)
 }
 
 fn main() {

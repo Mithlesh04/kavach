@@ -1,0 +1,18 @@
+// Item: std.crypto.p256_secret
+// Category: edges
+// About: A P-256 secret key is 138 bytes, its public key 65 and a signature 64.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.p256_public, std.crypto.p256_sign
+// expect output: 138 65 64
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.p256_secret()
+    const public = try crypto.p256_public(key)
+    const signature = try crypto.p256_sign(key, "order 7".bytes())
+    print(`{key.len()} {public.len()} {signature.len()}`)
+}

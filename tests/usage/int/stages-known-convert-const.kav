@@ -1,0 +1,15 @@
+// Item: int
+// Category: stages
+// About: A const that doesn't fit Int8 is a known value, so converting it is refused while compiling, where a parameter of the same value panics.
+// Spec: 2.1, 1.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.1)
+// expect compile error
+
+fn main() {
+    const seats = 300
+    const small = Int8(seats)          // error: always-fails
+    print(small)
+}

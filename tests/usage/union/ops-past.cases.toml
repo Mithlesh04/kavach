@@ -5,11 +5,12 @@ about = "A union has no order or arithmetic: {left} {op} {right} is refused."
 spec = "1.8, 2.16"
 since = "1.0.0"
 source = "ai"
+known_bug = { "less-than" = "not built (spec 13.6)", "at-most" = "not built (spec 13.6)", "plus" = "not built (spec 13.6)" }
 template = '''
 type Status = Pending | Paid | Refunded
 
 fn main() {
-    print({left} {op} {right})     // error: type-mismatch
+    print({left} {op} {right})     // error: operators
 }
 '''
 expect_compile_error = true

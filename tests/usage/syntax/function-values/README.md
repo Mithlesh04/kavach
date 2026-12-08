@@ -9,9 +9,10 @@ Functions are values: a named function or a lambda can be kept in a variable, a 
 | [places.cases.toml](places.cases.toml) | places | positive, 9 rows | a field, a list, a dict, `map`'s argument, an argument, a module constant, a task, a function's result, a `match` arm |
 | [mix-dict-of-operations](mix-dict-of-operations.kav) | mix | positive | a dict of functions walked with `for` |
 | [misuse-call-result-instead-of-function](misuse-call-result-instead-of-function.kav) | misuse | negative | a call's result given where a function goes |
+| [misuse-named-argument-through-a-value](misuse-named-argument-through-a-value.kav) | misuse | negative | a named argument through a function value is an `arguments` error |
 | [recipes-price-pipeline](recipes-price-pipeline.kav) | recipes | positive | a list of steps run in order |
 | n/a | layout | | made by the tool from the cases above |
-| n/a | stages | | whether 7.7 sees a call through a function value whose function is known (`const f = half`, then `f(-4)`) is an open question of chapter 7; nothing else about a function value changes with the stage |
+| [stages-known-function-value-checked-while-running](stages-known-function-value-checked-while-running.kav) | stages | failure | a call through a known function value is checked only while running (7.7): it panics |
 
 Each built-in type through a function value is in [fn/forms-declare.matrix.toml](../fn/forms-declare.matrix.toml) (form `function value`).
 

@@ -20,5 +20,6 @@
 | [a-contract-reads-module-constants](../../../conformance/07-contracts/a-contract-reads-module-constants.kav) | places | conformance | a require reads module constants |
 | [contracts-call-function-values-that-use-nothing](../../../conformance/07-contracts/contracts-call-function-values-that-use-nothing.kav) | mix | conformance | a require calls a function value that uses nothing |
 | [../catch/fails-does-not-catch-a-panic](../catch/fails-does-not-catch-a-panic.kav) | mix | failure | catch doesn't stop a failed require |
+| [stages-literal-default-left-out](stages-literal-default-left-out.kav) | stages | negative | a literal default the call leaves out is known, so it breaks the require while compiling |
 | [stages-test-finds-a-broken-inner-require](stages-test-finds-a-broken-inner-require.kav) | stages | positive; failure under test | main's values keep a called function's require; `kavach test` finds `-1`, which breaks it |
 | n/a | layout | | made by the tool from other cases |

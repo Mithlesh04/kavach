@@ -19,4 +19,5 @@ rows = [
   ["devanagari", '"नमस्ते".ends_with("स्ते")',   "true",  "ends_with works in any script."],
   ["newline",    '`line\n`.ends_with(`\n`)',    "true",  "A line break can end text."],
   ["empty-text", '"".ends_with("a")',           "false", "Empty text ends with nothing that has characters."],
+  ["empty-part", '"chai".ends_with("")',       "true",  "An empty part is at the end of every text."],
 ]

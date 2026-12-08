@@ -1,22 +1,19 @@
 // Item: std.image.decode
 // Category: fails
-// About: A negative `most:` is `BadImage`, whatever the bytes hold.
-// Spec: 14.29
+// About: A negative `most:` worked out while running breaks decode's `require most >= 0`, whatever the bytes hold.
+// Spec: 14.29, 7.1
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.image.png, match
-// expect output: bad image
+// Uses: std.image.png, std.image.new
+// Known-bug: not built (spec 14.29)
+// expect panic: contract failed
 
 use std.image
 
-fn main() {
+fn main() ! ImageError {
     const file = image.png(image.new(1, 1, [1, 2, 3, 255]))
-    const img = image.decode(file, most: -1) catch e => match e {
-        ImageError.BadImage(_) => {
-            print("bad image")
-            return
-        }
-    }
+    const most = [-1][0]
+    const img = try image.decode(file, most: most)
     print(img.width)
 }

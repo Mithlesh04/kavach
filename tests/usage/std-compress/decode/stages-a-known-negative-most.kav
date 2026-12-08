@@ -1,0 +1,15 @@
+// Item: std.compress.decode
+// Category: stages
+// About: A negative `most:` written in the code always breaks decode's `require most >= 0`, so it is refused while compiling; worked out while running, it panics (see the fails case).
+// Spec: 14.21, 7.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect compile error
+
+use std.compress
+
+fn main() ! CompressError {
+    const packed = compress.encode("hello".bytes(), Format.Gzip)
+    print((try compress.decode(packed, Format.Gzip, most: -1)).len())     // error: always-fails
+}

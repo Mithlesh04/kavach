@@ -23,4 +23,7 @@ rows = [
   ["gcd",       "std.math.gcd",       "math.gcd(a: 48, b: 36)",                           "12"],
   ["hypot",     "std.math.hypot",     "math.hypot(x: 6.0, y: 8.0).near(10.0)",            "true"],
   ["lcm",       "std.math.lcm",       "math.lcm(a: 6, b: 8) ?? 0",                        "24"],
+  ["round",     "std.math.round",     "math.round(x: 3.14159, places: 2)",                "3.14"],
+  ["factorial", "std.math.factorial", "math.factorial(n: 5)",                             "120"],
+  ["isqrt",     "std.math.isqrt",     "math.isqrt(n: 17)",                                "4"],
 ]

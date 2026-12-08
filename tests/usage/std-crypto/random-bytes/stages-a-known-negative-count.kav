@@ -1,0 +1,15 @@
+// Item: std.crypto.random_bytes
+// Category: stages
+// About: A count of -1 written in the code always breaks random_bytes's `require n >= 0`, so it is refused while compiling; worked out while running, it panics (see the fails case).
+// Spec: 14.19, 7.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 14.19)
+// expect compile error
+
+use std.crypto
+
+fn main() {
+    print(crypto.random_bytes(-1).len())     // error: always-fails
+}

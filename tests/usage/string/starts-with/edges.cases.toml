@@ -19,4 +19,5 @@ rows = [
   ["devanagari", '"नमस्ते".starts_with("नम")',    "true",  "starts_with works in any script."],
   ["emoji",      '"😀 hi".starts_with("😀")',     "true",  "An emoji may start text."],
   ["empty-text", '"".starts_with("a")',          "false", "Empty text starts with nothing that has characters."],
+  ["empty-part", '"chai".starts_with("")',     "true",  "An empty part is at the start of every text."],
 ]

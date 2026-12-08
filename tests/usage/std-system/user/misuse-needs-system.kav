@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 8.1)
 // Fix:
 //     pub fn is_admin() -> Bool uses System {
 //         system.user().admin
@@ -13,8 +14,8 @@
 
 use std.system
 
-pub fn is_admin() -> Bool {
-    system.user().admin         // error: capability
+pub fn is_admin() -> Bool {     // error: capability
+    system.user().admin
 }
 
 fn main() {

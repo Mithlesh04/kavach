@@ -19,6 +19,6 @@
 fn main() {
     const folder = """
         C:\shop\{daily}
-        """                            // error: check
+        """                            // error: not-kavach
     print(folder)
 }

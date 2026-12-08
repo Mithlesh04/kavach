@@ -1,0 +1,24 @@
+// Item: match
+// Category: misuse
+// About: A variant pattern takes its fields by name or by place, not both: a field's name beside an item taken by place is refused.
+// Spec: 4.3, 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 4.3)
+// Fix:
+//     Shape.Rect(height, width: w) => w * height
+// expect compile error
+
+type Shape = Square(side: Int) | Rect(width: Int, height: Int)
+
+fn area(shape: Shape) -> Int {
+    match shape {
+        Shape.Square(side) => side * side
+        Shape.Rect(height, w) => w * height     // error: check
+    }
+}
+
+fn main() {
+    print(area(Shape.Rect(width: 4, height: 9)))
+}

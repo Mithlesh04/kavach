@@ -23,11 +23,11 @@ For each key the cases show: the default (the key left out), each valid value, w
 | [dot-env/](dot-env/README.md) | `[env]`: `file`, `vars`, and the `.env` file's lines | 10.13 |
 | [env/](env/README.md) | Environment variables for running programs | 10.11, 4.9, 15.2, 15.6, 14.25 |
 
-A mistake in a `kavach.toml` is marked on its line with `# error: check`, as 13.6 has no code for settings yet. A `misuse` case gives the corrected file with `Fix: kavach.toml`, and a table with `fix = { "kavach.toml" = "..." }`.
+A mistake in a `kavach.toml` is marked on its line with `# error: settings` (13.6). A `misuse` case gives the corrected file with `Fix: kavach.toml`, and a table with `fix = { "kavach.toml" = "..." }`.
 
 Cases: 62 hand-written, 47 tables with 208 rows, 7 matrices.
 
-Each folder's `stages` row shows where the stage changes the result ([format.md](../format.md#stages-every-case-at-every-stage)): `[build] console` applies only to what `kavach build` makes, the interpreter stops only at a C call, `kavach run` ignores `KAVACH_ENV_FILE`, a Cranelift build runs `spawn cores` tasks on one core, and a capability missing in code never called is still found by `check`. The settings read when compiling (`[agents]`, `[log]`, `[run] watch_nan`) are the same for run and build, and are marked `n/a`.
+Each folder's `stages` row shows where the stage changes the result ([format.md](../format.md#stages-every-case-at-every-stage)): `[build] console` applies only to what `kavach build` makes, the interpreter stops only at a C call, `kavach run` ignores `KAVACH_ENV_FILE`, a Cranelift build runs `spawn cores` tasks on one core, and a capability missing in code never called is still found by `check`. The settings read when compiling (`[agents]`, `[log]`, `[run]`, 10.11) are the same for run and build, and are marked `n/a`.
 
 ## Not covered
 
@@ -35,11 +35,7 @@ Each needs the spec to say what happens first; the questions are listed in the r
 
 - A wrong type or an invalid value of a key, except where the spec names the error (`edition`, the app settings, `[c]` without `unsafe`, `[env.vars]` lists and tables, dependency sources, `[log.otlp]` without `endpoint`).
 - A `kavach.toml` that isn't valid TOML.
-- `KAVACH_CORES` or `KAVACH_GPU_WORDS` with 0 or a value that isn't a number; `KAVACH_SERIAL` and `KAVACH_CORES` together.
-- A wrong line in a `.env` file under `kavach run`, and whether `kavach build` refuses one when it copies the file; `KAVACH_ENV_FILE` in a built program (whether a relative path is read from the folder the program runs in or from the executable's folder). That `kavach run` ignores it is a case.
-- Whether `[run] cores`, `threads` and `gpu` are read when the program is built, as `watch_nan` and `[log]` are, or when the built program starts.
-- Whether `kavach check` and `kavach run` check the `[build]` app settings and `icon`, which 10.17 says `kavach build` checks.
-- The exit code and message when the interpreter stops at a C call (10.7).
+- `KAVACH_GPU_WORDS` with 0 or a value that isn't a number. (`KAVACH_CORES`'s is an error at start with exit code 2, 4.9: [env/fails-kavach-cores-not-a-count.cases.toml](env/fails-kavach-cores-not-a-count.cases.toml).)
 - `version_flag = true` answering `--version` (its second line names the compiler's version); `SOURCE_DATE_EPOCH` (it shows only in `kavach version`).
 - `[test]` settings changing what `kavach test` finds.
 - Variables that need a network or a key (`ANTHROPIC_API_KEY`, the AWS and Google ones, `KAVACH_AI_URL`), toolchain paths (`KAVACH_LLVM_BIN`, `KAVACH_RUNTIME_LIB`, `KAVACH_UNPACKED`), `KAVACH_CHECK_LEAKS`, and those set by Kavach itself, not by hand.

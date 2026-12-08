@@ -1,0 +1,26 @@
+// Item: habits.javascript
+// Category: misuse
+// About: A JavaScript habit: `async` and `await` are refused; any Kavach function can wait, so the call is written plainly.
+// Spec: 9.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn
+// Known-bug: not built (spec 13.6)
+// Fix:
+//     fn total(prices: [Int]) -> Int {
+//         prices.sum(p => p)
+//     }
+//
+//     fn main() {
+//         print(total([20, 35]))
+//     }
+// expect compile error
+
+async fn total(prices: [Int]) -> Int {      // error: not-kavach
+    prices.sum(p => p)
+}
+
+fn main() {
+    print(await total([20, 35]))      // error: not-kavach
+}

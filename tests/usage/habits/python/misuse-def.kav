@@ -1,0 +1,26 @@
+// Item: habits.python
+// Category: misuse
+// About: A Python habit: `def` for a function is refused; Kavach declares a function with `fn`.
+// Spec: 3.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn
+// Known-bug: not built (spec 13.6)
+// Fix:
+//     fn total(prices: [Int]) -> Int {
+//         prices.sum(p => p)
+//     }
+//
+//     fn main() {
+//         print(total([20, 35]))
+//     }
+// expect compile error
+
+def total(prices: [Int]) -> Int {      // error: not-kavach
+    prices.sum(p => p)
+}
+
+fn main() {
+    print(total([20, 35]))
+}

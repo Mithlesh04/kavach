@@ -1,0 +1,14 @@
+// Item: decimal.round
+// Category: stages
+// About: A places of -1 written in the code always breaks round's `require places >= 0`, so the call is refused while compiling; worked out while running, it panics.
+// Spec: 14.2, 7.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 7.7)
+// expect compile error
+
+fn main() {
+    const price: Decimal = 19.987
+    print(price.round(-1))     // error: always-fails
+}

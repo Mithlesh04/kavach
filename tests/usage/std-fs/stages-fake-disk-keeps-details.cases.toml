@@ -1,0 +1,26 @@
+schema = 1
+item = "{func}"
+category = "stages"
+about = "Under kavach test with Fs = fake, the disk in memory keeps what {func} sets, and fs.info reads it back."
+spec = "11.8, 11.5, 14.3"
+since = "1.0.0"
+source = "ai"
+stages = "test"
+uses = "test, std.fs.write_text, std.fs.info"
+template = '''
+use std.fs
+
+test "{func} on the disk in memory" uses Fs with Fs = fake {
+    try fs.write_text("notes/today.txt", "milk")
+    {act}
+    assert {check}
+}
+'''
+expect_test = "pass"
+known_bug = { "std.fs.set_read_only" = "not built (spec 11.5)", "std.fs.set_permissions" = "not built (spec 11.5)", "std.fs.symlink" = "not built (spec 11.5)" }
+columns = ["func", "act", "check"]
+rows = [
+  ["std.fs.set_read_only",   'try fs.set_read_only("notes/today.txt", true)',     '(try fs.info("notes/today.txt")).read_only'],
+  ["std.fs.set_permissions", 'try fs.set_permissions("notes/today.txt", 0o600)',  '(try fs.info("notes/today.txt")).permissions == 0o600'],
+  ["std.fs.symlink",         'try fs.symlink("today.txt", "notes/latest.txt")',   '(try fs.info("notes/latest.txt")).kind == FileKind.Link'],
+]

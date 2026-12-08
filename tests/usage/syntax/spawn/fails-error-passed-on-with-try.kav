@@ -5,9 +5,11 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 5.8)
 // Uses: task.wait, try, fail
 // expect output: saving
 // expect stderr: error: disk full while saving notes
+// expect stderr:   at fails-error-passed-on-with-try.kav:22
 // expect exit: 1
 
 fn save(name: String) -> Int ! Error {

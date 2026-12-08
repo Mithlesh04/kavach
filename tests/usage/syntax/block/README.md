@@ -15,3 +15,4 @@ Spec: [1.9 Blocks are expressions](../../../../docs/spec/01-basics/09-blocks-are
 | [misuse-name-used-after-block](misuse-name-used-after-block.kav) | misuse | negative | A name made inside a block ends with the block, so it can't be read after it. |
 | [recipes-parcel-cost](recipes-parcel-cost.kav) | recipes | positive | A parcel's cost is worked out in steps inside a block, and only the cost is kept. |
 | n/a | stages | | a block has the value of its last expression at every stage; the spec gives it no rule of its own that changes with the stage |
+| [layout-indented-with-tabs](layout-indented-with-tabs.kav) | layout | positive | A program indented with tabs instead of spaces compiles and runs as the same program indented with spaces |

@@ -1,0 +1,21 @@
+schema = 1
+item = "channel"
+category = "limits"
+about = "A channel's capacity must be at least 1, so a capacity of {cap} written as a number is a compile error, as a count is in 4.9."
+spec = "9.4, 4.9, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: {cap})       // error: literal
+    send.close()
+    print(receive.take())
+}
+'''
+expect_compile_error = true
+columns = ["name", "cap"]
+rows = [
+  ["zero", "0"],
+  ["minus-one", "-1"],
+]
+known_bug = { "zero" = "not built (spec 9.4)", "minus-one" = "not built (spec 9.4)" }

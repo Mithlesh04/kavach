@@ -1,0 +1,19 @@
+// Item: on
+// Category: stages
+// About: A const set to 0 counts as written as a number, so on cores with it is a compile error, not a panic while running.
+// Spec: 4.9, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: const, for
+// Known-bug: not built (spec 4.9)
+// expect compile error
+
+fn main() {
+    const workers = 0
+    let squares = [0, 0, 0]
+    on cores(workers) for i in 0..3 {   // error: wrong-place
+        squares[i] = i * i
+    }
+    print(squares)
+}

@@ -17,4 +17,5 @@
 | [stages-index-known-past-end](stages-index-known-past-end.kav) | stages | negative | An index past the end of a list whose length is known is found by kavach check, before anything runs. |
 | [stages-value-known-while-running](stages-value-known-while-running.kav) | stages | positive | A conversion whose value is known only while running passes kavach check; kavach run panics on 300 (run/stages-value-known-while-running). |
 | n/a | edges | | an empty `src/main.kav`: the spec doesn't say whether an entry file with nothing in it is a program |
-| n/a | misuse | | a file that doesn't exist: the spec gives no exit code |
+| [fails-errors-exit-code](fails-errors-exit-code.kav) | fails | failure | kavach check that finds an error in the code ends with exit code 1. |
+| [misuse-missing-file](misuse-missing-file.kav) | misuse | failure | kavach check given a file that doesn't exist says so and ends with exit code 1. |

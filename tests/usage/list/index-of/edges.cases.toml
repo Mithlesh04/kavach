@@ -21,4 +21,5 @@ rows = [
   ["int-min",      "the smallest Int",                     "[Int]",      "[0, -9223372036854775808]",  "-9223372036854775808",      "1"],
   ["unicode",      "text in two scripts",                  "[String]",   '["chai", "नमस्ते"]',          '"नमस्ते"',                   "1"],
   ["case",         "text that differs only in case",       "[String]",   '["Asha", "asha"]',           '"asha"',                    "1"],
+  ["nan",          "a NaN, which equals nothing",          "[Float]",    "[1.0, 0.0 / 0.0]",           "0.0 / 0.0",                 "none"],
 ]

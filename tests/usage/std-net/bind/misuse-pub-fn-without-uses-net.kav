@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 8.1)
 // Fix:
 //     pub fn open_socket() -> UdpSocket ! NetError uses Net {
 //         try net.bind("127.0.0.1:0")
@@ -13,8 +14,8 @@
 
 use std.net
 
-pub fn open_socket() -> UdpSocket ! NetError {
-    try net.bind("127.0.0.1:0")       // error: capability
+pub fn open_socket() -> UdpSocket ! NetError {     // error: capability
+    try net.bind("127.0.0.1:0")
 }
 
 fn main() {

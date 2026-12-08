@@ -1,0 +1,21 @@
+// Item: anonymous-record
+// Category: edges
+// About: An anonymous record's fields keep the order written, not name order, in print, in JSON and in its schema.
+// Spec: 2.14, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.stringify, std.json.schema
+// Known-bug: not built (spec 2.14)
+// expect output: (y: 2, x: 1)
+// expect output: {"y":2,"x":1}
+// expect output: ["y","x"]
+
+use std.json
+
+fn main() {
+    const point = (y: 2, x: 1)
+    print(point)
+    print(json.stringify(point))
+    print(json.schema<(y: Int, x: Int)>().get("required"))
+}

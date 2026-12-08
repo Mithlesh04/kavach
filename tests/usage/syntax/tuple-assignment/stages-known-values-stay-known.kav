@@ -1,0 +1,18 @@
+// Item: tuple-assignment
+// Category: stages
+// About: A let set by a tuple assignment of known values stays known, so an overflow after it is a compile error, as after `=`.
+// Spec: 1.14, 1.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: let, operator.arithmetic
+// Known-bug: not built (spec 1.14)
+// expect compile error
+
+fn main() {
+    let low: Int8 = 0
+    let high: Int8 = 0
+    (low, high) = (1, 127)
+    print(low + 1)
+    print(high + 1)             // error: always-fails
+}

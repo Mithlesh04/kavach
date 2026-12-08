@@ -5,12 +5,13 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 13.6)
 // Uses: while, fn
 // expect warning
 // expect output: drained
 
 fn drain(queue_size: Int) {
-    while queue_size > 0 {              // warning: check
+    while queue_size > 0 {              // warning: never-runs
         print("waiting")
     }
 }

@@ -1,0 +1,23 @@
+// Item: std.time.freeze
+// Category: mix
+// About: On a frozen clock, each round of time.every moves the clock on by its length at once, so three rounds of a minute end three minutes later.
+// Spec: 14.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: clock
+// Uses: test, std.time.every
+// Known-bug: not built (spec 14.4)
+// expect test pass
+
+use std.time
+
+test "three rounds of a minute move the clock three minutes" {
+    time.freeze(1_767_225_600_000)
+    for round in time.every(1.minutes) {
+        if round == 2 {
+            break
+        }
+    }
+    assert time.now().iso() == "2026-01-01T00:03:00"
+}

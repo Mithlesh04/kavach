@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 13.6)
 // expect warning
 // expect output: 0
 // expect output: 0
@@ -12,6 +13,6 @@
 fn main() {
     const count: Int? = 0
     const note: String? = ""
-    print(count.unwrap())                    // warning: check
-    print(note.unwrap().len())               // warning: check
+    print(count.unwrap())                    // warning: unwrap
+    print(note.unwrap().len())               // warning: unwrap
 }

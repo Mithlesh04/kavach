@@ -1,0 +1,21 @@
+// Item: match
+// Category: forms
+// About: `_` is not a name, so it may stand beside a field's name: `Rect(height, _)` takes the height by name and skips the width.
+// Spec: 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 9 high
+
+type Shape = Square(side: Int) | Rect(width: Int, height: Int)
+
+fn height(shape: Shape) -> String {
+    match shape {
+        Shape.Square(side) => `{side} high`
+        Shape.Rect(height, _) => `{height} high`
+    }
+}
+
+fn main() {
+    print(height(Shape.Rect(width: 4, height: 9)))
+}

@@ -10,7 +10,7 @@ Text being made, changed in place: the `TextBuilder` type ([2.18](../../../docs/
 | [declare.matrix.toml](declare.matrix.toml) | declare | positive, matrix |
 | n/a | limits | No limit but memory (2.25); the `len` and `push` edges tables cover empty text |
 | n/a | literals | A builder has no literal: it is made by `TextBuilder(…)` |
-| n/a | convert | 2.18 doesn't say how a builder prints or what `String(b)` gives; `to_string` copies its text out |
+| [convert.cases.toml](convert.cases.toml) | convert | positive, 4 rows |
 | n/a | ops | 2.18 gives a builder no operators: compare or join its `to_string()` |
 
 ## Items

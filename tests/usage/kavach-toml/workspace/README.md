@@ -7,4 +7,5 @@
 | [basic-members](basic-members.kav) | basic | positive | a root package with members |
 | [misuse-unknown-key.cases.toml](misuse-unknown-key.cases.toml) | misuse | negative, 3 rows | keys `[workspace]` doesn't have |
 | n/a | mix | | commands at the root running every member: not read yet |
-| n/a | stages | | the stage case is [syntax/workspace](../../syntax/workspace/stages-member-error-fails-check-and-build.kav): at the root, `check` and `build` run on every member |
+| [stages-run-skips-unused-member](stages-run-skips-unused-member.kav) | stages | positive | `kavach run` at the root doesn't check a member it doesn't use |
+| n/a | stages | | the other stage case is [syntax/workspace](../../syntax/workspace/stages-member-error-fails-check-and-build.kav): at the root, `check` and `build` run on every member |

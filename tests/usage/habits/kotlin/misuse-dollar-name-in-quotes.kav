@@ -1,0 +1,21 @@
+// Item: habits.kotlin
+// Category: misuse
+// About: A Kotlin habit: `"$name"` in quotes is printed as written, with a warning that says to write `{name}` in backticks.
+// Spec: 1.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: const, print
+// Known-bug: not built (spec 1.7)
+// Fix:
+//     fn main() {
+//         const name = "Asha"
+//         print(`Hello, {name}`)
+//     }
+// expect warning
+// expect output: Hello, $name
+
+fn main() {
+    const name = "Asha"     // warning: unused
+    print("Hello, $name")     // warning: check
+}

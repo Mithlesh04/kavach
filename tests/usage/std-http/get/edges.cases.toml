@@ -28,4 +28,6 @@ rows = [
   ["a-fragment-which-is-not-sent", "/menu#top", "/menu"],
   ["dot-dot-sent-as-written",      "/a/../b",   "/a/../b"],
   ["one-slash",                    "/",         "/"],
+  ["a-query-the-path-leaves-out",  "/search?q=tea", "/search"],
 ]
+known_bug = { "a-query-the-path-leaves-out" = "not built (spec 14.11)" }

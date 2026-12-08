@@ -12,6 +12,7 @@
 | n/a | inputs | | `match` takes any value; the arms are what change |
 | [conformance: none-in-an-inline-union-makes-it-optional](../../../conformance/02-types/none-in-an-inline-union-makes-it-optional.kav) | types | conformance | An inline union with `none` as a member |
 | [conformance: match-with-a-none-arm-is-optional](../../../conformance/02-types/match-with-a-none-arm-is-optional.kav) | types | conformance | An arm that gives `none` makes the result optional |
+| [types-name-after-none-is-plain](types-name-after-none-is-plain.kav) | types | positive | In a match on an Int?, a name arm after the none arm binds a plain Int, so it adds without a default |
 | n/a | nest | | Covered by `places`: a `match` inside a lambda's call |
 | n/a | chain | | A `match` gives a value, not a call to chain |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | Inside a lambda, by the variants inside |

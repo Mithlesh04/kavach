@@ -286,7 +286,7 @@ fill = [
   | `3-wise` | three values from three axes | concurrency, where bugs need three things to meet |
   | `full` | combination | edge values only: they are few, and bugs gather there |
 
-- **A bad value** carries its result: `{ name = "past-limit", code = "...", expect_panic = "" }`. A combination holds at most one bad value, so the failure always has one cause. The bad value's `expect_` keys replace the matrix's for that combination.
+- **A bad value** carries its result: `{ name = "past-limit", code = "...", expect_panic = "" }`. A combination holds at most one bad value, so the failure always has one cause. The bad value's `expect_` keys replace the matrix's for that combination. A bad value the code doesn't refuse yet carries `known_bug = "not built (spec N.N)"` too, which marks every combination that holds it.
 - **Run axes** change how a case runs, not its code, under `[run]`: `cores = [1, 2, "all"]` sets `KAVACH_CORES` (spec 4.9), `engines = ["interp", "native"]`, `repeat = 20` runs each combination 20 times to catch races.
 - **`check`**, for results no line of text can hold, takes names from this list:
 

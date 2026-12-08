@@ -1,0 +1,28 @@
+// Item: ptr.read_volatile
+// Category: stages
+// About: Under kavach run the interpreter stops at the first pointer operation as a panic does, exit code 101, and names kavach run --native.
+// Spec: 6.4, 5.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe
+// Only: interp
+// Stages: run
+// Known-bug: not built (spec 6.4)
+// File: kavach.toml
+//     [package]
+//     name = "device"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect panic: kavach run --native
+// expect exit: 101
+
+fn main() {
+    unsafe {
+        const status: Ptr<UInt32> = alloc(1)
+        status.write(0, 0x80)
+        print(status.read_volatile())
+        free(status)
+    }
+}

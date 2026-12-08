@@ -24,4 +24,6 @@ rows = [
   ["comb-negative-k",        "std.math.comb",   "n: Int, k: Int",         "Int?",   "math.comb(n, k)",        "5, -1"],
   ["perm-negative-n",        "std.math.perm",   "n: Int, k: Int",         "Int?",   "math.perm(n, k)",        "-1, 2"],
   ["perm-negative-k",        "std.math.perm",   "n: Int, k: Int",         "Int?",   "math.perm(n, k)",        "5, -1"],
+  ["factorial-negative",     "std.math.factorial", "n: Int",                 "Int",    "math.factorial(n)",      "-1"],
+  ["round-negative-places",  "std.math.round",     "x: Float, places: Int",  "Float",  "math.round(x, places)",  "2.5, -1"],
 ]

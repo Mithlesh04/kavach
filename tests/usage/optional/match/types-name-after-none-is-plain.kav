@@ -1,0 +1,22 @@
+// Item: match
+// Category: types
+// About: In a match on an Int?, a name arm after the none arm binds a plain Int, so it adds without a default.
+// Spec: 4.3, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.arithmetic
+// expect output: 8
+// expect output: 0
+
+fn doubled(count: Int?) -> Int {
+    match count {
+        none => 0,
+        n => n * 2,
+    }
+}
+
+fn main() {
+    print(doubled(4))
+    print(doubled(none))
+}

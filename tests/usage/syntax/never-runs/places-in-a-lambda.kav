@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 13.6)
 // Uses: lambda, match, list.map
 // expect warning
 // expect output: ["one", "two", "many"]
@@ -14,7 +15,7 @@ fn main() {
     const words = counts.map(n => match n {
         1 => "one",
         2 => "two",
-        1 => "single",                  // warning: check
+        1 => "single",                  // warning: never-runs
         _ => "many",
     })
     print(words)

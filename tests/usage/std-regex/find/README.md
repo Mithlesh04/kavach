@@ -19,4 +19,4 @@ Conformance: [regex-methods](../../../conformance/14-standard-library/regex-meth
 | [misuse-optional-as-string](misuse-optional-as-string.kav) | misuse | negative | find gives a String?, so it needs a default where a String is wanted. |
 | n/a | fails | | can't fail: a `Regex` from `regex.new` matches any text in linear time (14.8); an advanced pattern that gives up is under `std.regex.advanced` |
 | [recipes-first-email](recipes-first-email.kav) | recipes | positive | Find the first email address in a message. |
-| n/a | stages | | 14.8 doesn't say a literal pattern is checked while compiling, so a bad literal pattern and one from outside both fail as a `RegexError` value (open question) |
+| n/a | stages | | a bad pattern written in quotes is refused while compiling, at `regex.new` or `regex.advanced` (14.8); the method checks nothing more while compiling |

@@ -10,6 +10,7 @@
 | n/a | nest | | it gives no value to use inside an expression |
 | n/a | chain | | it gives no value to chain |
 | [edges-zero-inside-a-loop](edges-zero-inside-a-loop.kav) | edges | positive | ends a loop part way |
+| [edges-no-drop-runs](edges-no-drop-runs.kav) | edges | positive | no `drop` runs: a guard made before the exit never prints |
 | [conformance: exit-ends-the-program-while-tasks-wait](../../../conformance/14-standard-library/exit-ends-the-program-while-tasks-wait.kav) | edges | failure | ends while a task waits |
 | [misuse-code-as-text](misuse-code-as-text.kav) | misuse | negative | the code as text |
 | [misuse-pub-fn-without-uses-env](misuse-pub-fn-without-uses-env.kav) | misuse | negative | a `pub fn` without `uses Env` |

@@ -20,13 +20,17 @@ fn main() {
 }
 '''
 expect_compile_error = true
+known_bug = { "append" = "not built (spec 13.6)", "strip" = "not built (spec 13.6)", "elif" = "not built (spec 13.6)" }
 columns = ["id", "before", "line", "fixed", "after", "code", "about"]
 rows = [
   ["none-for-missing", 'const team = "sales"', 'const manager: String? = None', 'const manager: String? = none', 'print(`{team}: {manager ?? "nobody"}`)', "not-kavach", "A Python habit: `None` for a missing value is refused; Kavach's missing value is `none`."],
   ["capital-true", 'const stock = 3', 'const is_open = True', 'const is_open = true', 'print(is_open, stock)', "unknown-name", "A Python habit: `True` with a capital is no name Kavach knows; its Bool values are `true` and `false`."],
   ["list-as-condition", 'const cart: [String] = []', 'if cart { print("checkout") }', 'if not cart.is_empty() { print("checkout") }', 'print(cart.len())', "type-mismatch", "A Python habit: a list as a condition is refused, as Kavach has no truthiness; ask `is_empty()`."],
-  ["append", 'let queue = ["Asha"]', 'queue.append("Ravi")', 'queue.push("Ravi")', 'print(queue)', "no-method", "A Python habit: a list has no `append`; Kavach's is `push`."],
-  ["strip", 'const raw = "  tea  "', 'const item = raw.strip()', 'const item = raw.trim()', 'print(item)', "no-method", "A Python habit: text has no `strip`; Kavach's is `trim`."],
+  ["append", 'let queue = ["Asha"]', 'queue.append("Ravi")', 'queue.push("Ravi")', 'print(queue)', "not-kavach", "A Python habit: a list has no `append`; Kavach's is `push`."],
+  ["strip", 'const raw = "  tea  "', 'const item = raw.strip()', 'const item = raw.trim()', 'print(item)', "not-kavach", "A Python habit: text has no `strip`; Kavach's is `trim`."],
   ["f-string-in-a-const", 'const qty = 2', 'const label = f"{qty} cups"', 'const label = `{qty} cups`', 'print(label)', "not-kavach", "A Python habit: an f-string is refused; a template that fills in values is written in backticks."],
   ["raw-string-path", 'const name = "today.txt"', 'const folder = r"C:\logs"', 'const folder = "C:\logs"', 'print(folder, name)', "not-kavach", "A Python habit: `r\"…\"` is refused, as text in quotes is raw already; drop the `r`."],
+  ["str-function", "const qty = 3", 'const label = str(qty) + " cups"', 'const label = String(qty) + " cups"', "print(label)", "not-kavach", "A Python habit: `str(qty)` is refused, as Kavach has no `str` function; a number becomes text with `String(qty)`."],
+  ["sorted-function", "const scores = [3, 1, 2]", "print(sorted(scores))", "print(scores.sort())", "print(scores)", "not-kavach", "A Python habit: `sorted(scores)` is refused; `sort()` is a method, and gives a sorted copy."],
+  ["elif", "const score = 72", 'if score > 90 { print("A") } elif score > 50 { print("B") }', 'if score > 90 { print("A") } else if score > 50 { print("B") }', "print(score)", "not-kavach", "A Python habit: `elif` is refused; Kavach writes `else if`."],
 ]

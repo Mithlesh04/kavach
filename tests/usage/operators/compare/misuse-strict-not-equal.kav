@@ -1,0 +1,17 @@
+// Item: operator.compare
+// Category: misuse
+// About: `!==` is not Kavach: `!=` already compares values by their contents.
+// Spec: 1.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     if status != "paid" {
+// expect compile error
+
+fn main() {
+    const status = "due"
+    if status !== "paid" {      // error: not-kavach
+        print("send a reminder")
+    }
+}

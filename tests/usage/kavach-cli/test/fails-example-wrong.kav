@@ -1,7 +1,7 @@
 // Item: kavach-cli.test
 // Category: fails
-// About: An example that doesn't hold fails the run, even when the generated cases pass.
-// Spec: 11.7
+// About: An example that doesn't hold fails the run, with exit code 1, even when the generated cases pass.
+// Spec: 11.7, 10.5
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
@@ -12,6 +12,7 @@
 //     name = "shop"
 //     version = "0.1.0"
 // expect test fail
+// expect exit: 1
 
 fn with_tax(amount: Int) -> Int
     require amount >= 0

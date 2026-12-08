@@ -16,10 +16,7 @@ Every case that runs has `Needs: net`. It reaches only a listener or socket the 
 | `std.net.free_port` | [free-port/](free-port/README.md) | 6 (4 positive, 2 negative) | - |
 | `std.net.is_free` | [is-free/](is-free/README.md) | 9 (7 positive, 2 negative) | - |
 | `stages`: every item | [stages-test-needs-net.cases.toml](stages-test-needs-net.cases.toml) | 9 (9 negative) | - |
-| `stages`: `listen`, `bind`, `connect_quic` | [stages-fake-network-refuses.cases.toml](stages-fake-network-refuses.cases.toml) | 3 (3 positive) | `free_port`, `is_free`, `listen_tls`, `listen_quic` under the fake network (needs-spec) |
+| `stages`: `listen`, `bind`, `connect_quic`, `listen_tls`, `listen_quic` | [stages-fake-network-refuses.cases.toml](stages-fake-network-refuses.cases.toml) | 5 (5 positive) | - |
+| `stages`: `free_port`, `is_free` | [stages-fake-network-gives-no-port.cases.toml](stages-fake-network-gives-no-port.cases.toml) | 2 (2 positive) | - |
 
 Counts are this group's own files and table rows; the cases the conformance suite already has are linked from each item's README.
-
-## Open questions
-
-- 11.5, 11.8: what `net.free_port`, `net.is_free`, `net.listen_tls` and `net.listen_quic` do under `with Net = fake`. The spec says `listen`, `bind` and `connect_quic` fail. Proposed: every listen fails as `listen` does, `free_port` fails with `Failed`, and `is_free` gives `false`, so no code believes it holds a port.

@@ -7,6 +7,7 @@ Swift's `let` is Kavach's `const`, and Swift's `var` is Kavach's `let`. Optional
 | Case | Category | Check | About |
 |---|---|---|---|
 | [misuse-habits.cases.toml](misuse-habits.cases.toml) | misuse | negative, 5 rows | `var`, `nil`, `.isEmpty`, `uppercased()`, `Double` |
+| [misuse-backslash-parentheses-in-quotes](misuse-backslash-parentheses-in-quotes.kav) | misuse | warning | `"\(name)"` in quotes prints as written, with a warning |
 | [misuse-triple-quotes](misuse-triple-quotes.kav) | misuse | negative | Text over lines in `"""` |
 | [recipes-if-let-and-default](recipes-if-let-and-default.kav) | recipes | positive | `if let` and `??` on a dict read |
 | [recipes-enum-to-union](recipes-enum-to-union.kav) | recipes | positive | An enum with associated values and a `switch` become a union and a `match` |

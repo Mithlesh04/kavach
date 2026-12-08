@@ -26,4 +26,6 @@ rows = [
   ["std.net.listen",       'net.listen("127.0.0.1:0")'],
   ["std.net.bind",         'net.bind("127.0.0.1:0")'],
   ["std.net.connect_quic", 'net.connect_quic("shop.example:443", ["h3"])'],
+  ["std.net.listen_tls",   'net.listen_tls("127.0.0.1:0", "cert", "key")'],
+  ["std.net.listen_quic",  'net.listen_quic("127.0.0.1:0", "cert", "key")'],
 ]

@@ -5,7 +5,8 @@ about = "A section kavach.toml doesn't have, [{section}], is an error, so a miss
 spec = "10.11"
 since = "1.0.0"
 source = "ai"
-files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[{section}]  # error: check\n{line}\n" }
+known_bug = { "runn" = "not built (spec 13.6)", "packages" = "not built (spec 13.6)", "tasks" = "not built (spec 13.6)", "dependency" = "not built (spec 13.6)", "limit" = "not built (spec 13.6)", "log-sink" = "not built (spec 13.6)" }
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[{section}]  # error: settings\n{line}\n" }
 fix = { "kavach.toml" = "[package]\nname = \"shop\"\n" }
 template = """
 fn main() {

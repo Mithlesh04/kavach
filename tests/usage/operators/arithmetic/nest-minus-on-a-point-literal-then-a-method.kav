@@ -1,0 +1,14 @@
+// Item: operator.arithmetic
+// Category: nest
+// About: A minus belongs to a number literal with a point too, so `-2.5.abs()` calls abs on -2.5.
+// Spec: 1.8, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float.abs
+// Known-bug: not built (spec 1.8)
+// expect output: 2.5
+
+fn main() {
+    print(-2.5.abs())
+}

@@ -1,6 +1,6 @@
 // Item: kavach-cli.help
 // Category: misuse
-// About: A command kavach doesn't know, chek, is an error that names the closest one, check, and ends with exit code 2.
+// About: A command kavach doesn't know, chek, is an error on standard error that names the closest one, check, and ends with exit code 2.
 // Spec: 10.5
 // Since: 1.0.0
 // Source: ai
@@ -12,6 +12,8 @@
 //     fn main() {
 //         print("app")
 //     }
+// expect stderr: error: unknown command `chek`; did you mean `check`?
+// expect stderr: `kavach --help` lists the commands
 // expect exit: 2
 
 fn main() {

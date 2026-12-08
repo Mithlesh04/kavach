@@ -1,0 +1,16 @@
+// Item: operator.arithmetic
+// Category: misuse
+// About: An unsigned number has no negative values, so a minus before a UInt8 is refused.
+// Spec: 1.8, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 1.8)
+// Fix:
+//     print(-Int(stock))
+// expect compile error
+
+fn main() {
+    const stock: UInt8 = 12
+    print(-stock)               // error: operators
+}

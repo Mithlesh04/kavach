@@ -15,6 +15,6 @@
 // expect compile error
 
 fn main() ! Error {
-    const qty = try Int.parse("12")    // error: check
+    const qty = try Int.parse("12")    // error: not-kavach
     print(qty * 2)
 }

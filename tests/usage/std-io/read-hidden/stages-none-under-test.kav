@@ -1,0 +1,27 @@
+// Item: std.io.read_hidden
+// Category: stages
+// About: kavach run reads the hidden line given on standard input; under kavach test io.read_hidden gives none at once, so a test never waits for a password.
+// Spec: 14.6, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// Stdin:
+//     s3cret
+// expect output: 6 characters
+// expect test pass
+
+use std.io
+
+fn password_size() -> String {
+    const typed = io.read_hidden() ?? ""
+    `{typed.len()} characters`
+}
+
+fn main() {
+    print(password_size())
+}
+
+test "a test reads no password" {
+    assert password_size() == "0 characters"
+}

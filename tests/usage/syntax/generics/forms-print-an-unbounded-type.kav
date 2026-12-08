@@ -1,0 +1,22 @@
+// Item: generics
+// Category: forms
+// About: A type parameter with no bound may still be printed and put in a template, as any value may.
+// Spec: 2.9, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 42
+// expect output: item: tea
+
+fn show<T>(item: T) {
+    print(item)
+}
+
+fn label<T>(item: T) -> String {
+    `item: {item}`
+}
+
+fn main() {
+    show(42)
+    print(label("tea"))
+}

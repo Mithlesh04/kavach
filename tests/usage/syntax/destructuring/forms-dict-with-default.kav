@@ -1,14 +1,16 @@
 // Item: destructuring
 // Category: forms
-// About: A dict is taken apart by key: a present key gives its value, and a missing key with a default gives the default.
+// About: A dict is taken apart by key, in braces like a dict literal: a present key gives its value, and a missing key with a default gives the default.
 // Spec: 1.12, 2.7
 // Since: 1.0.0
+// Changed: 1.0.0 - dict patterns are written in braces, as dicts are
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 1.12)
 // expect output: example.org 8080
 
 fn main() {
     const settings = {"host": "example.org"}
-    const ["host": host, port = "8080"] = settings
+    const { "host": host, port = "8080" } = settings
     print(host, port)
 }

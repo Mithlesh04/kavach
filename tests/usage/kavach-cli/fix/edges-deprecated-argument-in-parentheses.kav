@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 13.6)
 // Uses: deprecated
 // Stages: check, fix
 // Fix:
@@ -36,5 +37,5 @@ fn half_of(n: Int) -> Int {
 fn main() {
     const a = 3
     const b = 4
-    print(half(a + b))                 // warning: check
+    print(half(a + b))                 // warning: deprecated
 }

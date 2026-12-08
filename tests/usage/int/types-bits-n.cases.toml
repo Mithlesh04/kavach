@@ -1,0 +1,24 @@
+schema = 1
+item = "int.{method}"
+category = "types"
+about = "{method} takes an {type} too, counting its width of {width} bits: {type}({value}).{method}() is {out}."
+spec = "14.2, 2.1"
+since = "1.0.0"
+source = "ai"
+known_bug = { "count-ones-UInt-bits-12" = "not built (spec 14.2)", "count-ones-minus-one-Int-bits-12" = "not built (spec 14.2)", "leading-zeros-UInt-bits-12" = "not built (spec 14.2)", "trailing-zeros-Int-bits-12" = "not built (spec 14.2)", "is-even-Int-bits-12" = "not built (spec 14.2)", "is-odd-UInt-bits-12" = "not built (spec 14.2)" }
+template = '''
+fn main() {
+    const value: {type} = {value}
+    print(value.{method}())
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "method", "type", "width", "value", "out"]
+rows = [
+  ["count-ones-UInt-bits-12",          "count_ones",      "UInt<bits: 12>",  "12",  "4095",  "12"],
+  ["count-ones-minus-one-Int-bits-12", "count_ones",      "Int<bits: 12>",   "12",  "-1",    "12"],
+  ["leading-zeros-UInt-bits-12",       "leading_zeros",   "UInt<bits: 12>",  "12",  "1",     "11"],
+  ["trailing-zeros-Int-bits-12",       "trailing_zeros",  "Int<bits: 12>",   "12",  "8",     "3"],
+  ["is-even-Int-bits-12",              "is_even",         "Int<bits: 12>",   "12",  "-4",    "true"],
+  ["is-odd-UInt-bits-12",              "is_odd",          "UInt<bits: 12>",  "12",  "7",     "true"],
+]

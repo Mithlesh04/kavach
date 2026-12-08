@@ -1,0 +1,23 @@
+// Item: std.crypto.p256_sign
+// Category: edges
+// About: P-256 signing mixes in a fresh random value, so the same data signed twice gives two different signatures, and both verify.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.p256_secret, std.crypto.p256_public, std.crypto.p256_verify
+// expect output: false
+// expect output: true
+// expect output: true
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.p256_secret()
+    const first = try crypto.p256_sign(key, "order 7".bytes())
+    const again = try crypto.p256_sign(key, "order 7".bytes())
+    const public = try crypto.p256_public(key)
+    print(first == again)
+    print(crypto.p256_verify(public, "order 7".bytes(), first))
+    print(crypto.p256_verify(public, "order 7".bytes(), again))
+}

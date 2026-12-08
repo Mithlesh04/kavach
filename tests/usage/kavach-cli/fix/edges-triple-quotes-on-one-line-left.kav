@@ -17,6 +17,6 @@
 
 fn main() {
     const note = """milk
-rice"""                                // error: check
+rice"""                                // error: not-kavach
     print(note)
 }

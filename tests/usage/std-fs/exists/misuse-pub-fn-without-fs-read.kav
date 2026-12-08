@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 8.1)
 // Fix:
 //     pub fn has_lock() -> Bool uses Fs.read {
 //         fs.exists("app.lock")
@@ -13,8 +14,8 @@
 
 use std.fs
 
-pub fn has_lock() -> Bool {
-    fs.exists("app.lock")       // error: capability
+pub fn has_lock() -> Bool {     // error: capability
+    fs.exists("app.lock")
 }
 
 fn main() {

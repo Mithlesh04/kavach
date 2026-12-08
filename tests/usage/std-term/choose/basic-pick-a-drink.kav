@@ -1,0 +1,21 @@
+// Item: std.term.choose
+// Category: basic
+// About: term.choose prints the question and each option as a numbered line, asks for a number, and gives the index of the option chosen.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Stdin:
+//     2
+// expect output: Tea or coffee?
+// expect output:   1. tea
+// expect output:   2. coffee
+// expect output: Choose 1-2: coffee
+
+use std.term
+
+fn main() {
+    const drinks = ["tea", "coffee"]
+    const chosen = term.choose("Tea or coffee?", drinks) ?? 0
+    print(drinks[chosen])
+}

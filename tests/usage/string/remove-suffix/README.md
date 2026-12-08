@@ -10,7 +10,7 @@ Conformance: [text-remove-prefix-takes-one-copy](../../../conformance/14-standar
 | n/a | forms | | One way to write it: a method call |
 | n/a | layout | | Made by the tool from the other cases; no line break changes what it means |
 | [inputs-parameter](inputs-parameter.kav) | inputs | positive | remove_suffix takes its part from a parameter. |
-| n/a | types | | It takes and gives fixed types, with no generics |
+| [types-char-part](types-char-part.kav) | types | positive | remove_suffix takes a Char too (Known-bug) |
 | [nest-in-a-conversion](nest-in-a-conversion.kav) | nest | positive | remove_suffix is called inside a conversion to read a size like 12px. |
 | [chain-after-trim-end](chain-after-trim-end.kav) | chain | positive | remove_suffix after trim_end takes a slash off a path written with a line break. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |

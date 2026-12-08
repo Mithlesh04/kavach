@@ -1,0 +1,19 @@
+// Item: function-values
+// Category: misuse
+// About: A function type names no parameters, so a call through a function value passes its arguments by position, and a named argument there is refused.
+// Spec: 3.4, 3.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(hello("Asha", "Hi"))
+// expect compile error
+
+fn greet(name: String, greeting: String = "Hello") -> String {
+    `{greeting}, {name}`
+}
+
+fn main() {
+    const hello = greet
+    print(hello("Asha", greeting: "Hi"))    // error: arguments
+}

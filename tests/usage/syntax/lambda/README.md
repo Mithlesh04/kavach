@@ -5,7 +5,7 @@
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-map-times-ten](basic-map-times-ten.kav) | basic | positive | a lambda given to `map` |
-| [forms.cases.toml](forms.cases.toml) | forms | positive, 9 rows | one, two or no parameters, a block body, a typed variable, dot shorthand |
+| [forms.cases.toml](forms.cases.toml) | forms | positive, 10 rows | one, two or no parameters, a block body, a typed parameter, a typed variable, dot shorthand |
 | [places.cases.toml](places.cases.toml) | places | positive, 9 rows | a module constant, a record field, a list, a function's result, a `match` arm, a loop, a task, a `require`, a template |
 | [mix-match-in-the-body](mix-match-in-the-body.kav) | mix | positive | a `match` over a union as the body |
 | [mix-optional-default](mix-optional-default.kav) | mix | positive | `??` inside a lambda |

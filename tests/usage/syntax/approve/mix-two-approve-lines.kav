@@ -1,0 +1,47 @@
+// Item: approve
+// Category: mix
+// About: Two `approve` lines on one method ask their roles in the order written; with no one to ask, the first whose condition holds refuses the call.
+// Spec: 8.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: agent, capability, can, catch, match
+// Known-bug: not built (spec 8.3)
+// expect output: 1: refunded 40
+// expect output: 2: denied, not approved by finance (amount > 50)
+// expect output: 3: denied, not approved by finance (amount > 50)
+
+type RefundError = Declined | Denied(reason: String)
+
+capability Refunds {
+    fn refund(order_id: Int, amount: Int) -> Int ! RefundError
+}
+
+type TestRefunds: Refunds {
+    fn refund(self, order_id: Int, amount: Int) -> Int ! RefundError {
+        amount
+    }
+}
+
+agent Desk {
+    can Refunds.refund
+
+    approve Refunds.refund when amount > 50 by "finance"
+    approve Refunds.refund when amount > 500 by "director"
+
+    on refund(order_id: Int, amount: Int) -> Int ! RefundError {
+        try Refunds.refund(order_id, amount)
+    }
+}
+
+fn main() {
+    const desk = Desk.start(Refunds: TestRefunds())
+    for (order_id, amount) in [(1, 40), (2, 70), (3, 900)] {
+        const shown = match desk.refund(order_id, amount) {
+            ok(paid) => `refunded {paid}`
+            err(RefundError.Denied(reason)) => `denied, {reason}`
+            err(e) => `{e}`
+        }
+        print(`{order_id}: {shown}`)
+    }
+}

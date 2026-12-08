@@ -1,6 +1,6 @@
 # kavach-toml/build
 
-`[build]`: how `kavach build` writes the executable ([10.5](../../../../docs/spec/10-modules-and-packages/05-command-line.md)) and ships it as an app ([10.17](../../../../docs/spec/10-modules-and-packages/17-shipping-an-app.md)), and `[build.release]`, accepted but not read yet ([7.4](../../../../docs/spec/07-contracts.md#74-how-contracts-are-checked)). The app settings are checked when `kavach build` runs, so their errors hold for native code (`Only: native`). All the app settings together are the conformance test [app-settings-are-kavach-toml-keys](../../../conformance/10-modules/app-settings-are-kavach-toml-keys/src/main.kav).
+`[build]`: how `kavach build` writes the executable ([10.5](../../../../docs/spec/10-modules-and-packages/05-command-line.md)) and ships it as an app ([10.17](../../../../docs/spec/10-modules-and-packages/17-shipping-an-app.md)), and `[build.release]`, accepted but not read yet ([7.4](../../../../docs/spec/07-contracts.md#74-how-contracts-are-checked)). The app settings and `icon` are checked by every command that reads the project (10.17), so their errors hold at every stage. All the app settings together are the conformance test [app-settings-are-kavach-toml-keys](../../../conformance/10-modules/app-settings-are-kavach-toml-keys/src/main.kav).
 
 | Case | Category | Check | About |
 |---|---|---|---|
@@ -16,4 +16,3 @@
 | n/a | basic | | `icon` with a real PNG: a `File:` holds text, not a picture |
 | [stages-console-false-under-run](stages-console-false-under-run.kav) | stages | positive | `kavach run` makes no executable, so it prints as usual |
 | [stages-console-false-built](stages-console-false-built.kav) | stages | positive | the built Windows window program prints nowhere, exit code 0 |
-| n/a | stages | | whether `check` and `run` check the app settings and `icon`: 10.17 says only that `kavach build` does |

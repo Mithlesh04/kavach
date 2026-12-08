@@ -9,6 +9,7 @@
 | n/a | layout | | it takes no value; line breaks change nothing |
 | n/a | inputs | | it takes no value, only a type: types shows each kind |
 | [types.cases.toml](types.cases.toml) | types | positive, 7 rows | numbers, text, lists, a list of lists, an optional |
+| [types-anonymous-record-in-written-order](types-anonymous-record-in-written-order.kav) | types | positive | an anonymous record's fields in the order written |
 | [conformance: json-schema-of-maps-and-numbers](../../../conformance/02-types/json-schema-of-maps-and-numbers.kav) | types | conformance | dicts, sized integers, `Decimal`, `Bool` |
 | [conformance: anonymous-records-have-a-json-schema](../../../conformance/02-types/anonymous-records-have-a-json-schema.kav) | types | conformance | anonymous records |
 | [conformance: generic-records-have-a-json-schema](../../../conformance/02-types/generic-records-have-a-json-schema.kav) | types | conformance | generic records |
@@ -19,6 +20,7 @@
 | [conformance: json-schema-carries-doc-comments](../../../conformance/02-types/json-schema-carries-doc-comments.kav) | mix | conformance | with doc comments |
 | [conformance: json-schema-marks-secret-fields](../../../conformance/02-types/json-schema-marks-secret-fields.kav) | mix | conformance | with a secret field |
 | [edges-a-record-with-no-fields](edges-a-record-with-no-fields.kav) | edges | positive | no properties, nothing required |
+| [edges-no-other-fields](edges-no-other-fields.kav) | edges | positive | `"additionalProperties"` is `false` |
 | [conformance: json-schema-of-variants-with-values](../../../conformance/02-types/json-schema-of-variants-with-values.kav) | edges | conformance | variants that carry values |
 | [misuse-a-set](misuse-a-set.kav) | misuse | negative | a set has no schema |
 | [conformance: json-schema-of-a-tuple-is-a-compile-error](../../../conformance/02-types/json-schema-of-a-tuple-is-a-compile-error.kav) | misuse | conformance | nor has a tuple |

@@ -1,0 +1,34 @@
+// Item: literal
+// Category: misuse
+// About: A checker that panics is a compile error that names the tag, shown on the literal's line.
+// Spec: 10.15, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: type, panic
+// Fix:
+//     fn check_route(text: String) -> [LiteralProblem] {
+//         if text.starts_with("/") {
+//             return []
+//         }
+//         [LiteralProblem(at: 0, message: "a route starts with /")]
+//     }
+// expect compile error
+
+type Route {
+    text: String
+}
+
+literal route: Route check check_route
+
+fn check_route(text: String) -> [LiteralProblem] {
+    if not text.starts_with("/") {
+        panic("a route starts with /")
+    }
+    []
+}
+
+fn main() {
+    const orders = route"orders"        // error: literal
+    print(orders.text)
+}

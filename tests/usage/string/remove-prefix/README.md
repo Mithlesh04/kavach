@@ -1,6 +1,6 @@
 # string.remove_prefix
 
-`s.remove_prefix(p: String) -> String`: `s` without `p` at its start, once; `s` itself when it doesn't start with `p`. Spec [14.2](../../../../docs/spec/14-standard-library/02-built-in-methods.md).
+`s.remove_prefix(p: String) -> String`: `s` without `p`, a `String` or a `Char`, at its start, once; `s` itself when it doesn't start with `p`. Spec [14.2](../../../../docs/spec/14-standard-library/02-built-in-methods.md).
 
 Conformance: [text-remove-prefix-takes-one-copy](../../../conformance/14-standard-library/text-remove-prefix-takes-one-copy.kav).
 
@@ -10,7 +10,7 @@ Conformance: [text-remove-prefix-takes-one-copy](../../../conformance/14-standar
 | n/a | forms | | One way to write it: a method call |
 | n/a | layout | | Made by the tool from the other cases; no line break changes what it means |
 | [inputs-constant](inputs-constant.kav) | inputs | positive | remove_prefix takes its part from a constant, to find a URL's host. |
-| n/a | types | | It takes and gives fixed types, with no generics |
+| [types-char-part](types-char-part.kav) | types | positive | remove_prefix takes a Char, as contains does, to take one character off the start. |
 | [nest-in-a-map](nest-in-a-map.kav) | nest | positive | remove_prefix is called inside map's lambda. |
 | [chain-then-lower](chain-then-lower.kav) | chain | positive | lower works on what remove_prefix gives. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |

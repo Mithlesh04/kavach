@@ -1,0 +1,26 @@
+// Item: std.cli.exit
+// Category: edges
+// About: cli.exit ends the program at once and runs no drop, so a guard made before it never prints its release.
+// Spec: 14.6, 6.1, 5.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: drop
+// expect output: working
+// expect exit: 0
+
+use std.cli
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`released {self.name}`)
+    }
+}
+
+fn main() {
+    const _guard = Guard(name: "data")
+    print("working")
+    cli.exit(0)
+}

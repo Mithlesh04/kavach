@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 13.6)
 // Uses: match
 // expect warning
 // expect output: done
@@ -14,7 +15,7 @@ fn label(status: String) -> String {
     match status {
         "paid" => "done",
         _ => "waiting",
-        "late" => "chase",              // warning: check
+        "late" => "chase",              // warning: never-runs
     }
 }
 

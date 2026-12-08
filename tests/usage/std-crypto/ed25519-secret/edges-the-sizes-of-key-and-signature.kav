@@ -1,0 +1,18 @@
+// Item: std.crypto.ed25519_secret
+// Category: edges
+// About: An Ed25519 secret key is 83 bytes, its public key 32 and a signature 64.
+// Spec: 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_public, std.crypto.ed25519_sign
+// expect output: 83 32 64
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.ed25519_secret()
+    const public = try crypto.ed25519_public(key)
+    const signature = try crypto.ed25519_sign(key, "order 7".bytes())
+    print(`{key.len()} {public.len()} {signature.len()}`)
+}

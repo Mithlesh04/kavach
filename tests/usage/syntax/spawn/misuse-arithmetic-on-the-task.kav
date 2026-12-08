@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 13.6)
 // Fix:
 //     const total = spawn count(3 * 10)
 // expect compile error
@@ -14,6 +15,6 @@ fn count(n: Int) -> Int {
 }
 
 fn main() {
-    const total = spawn count(3) * 10       // error: type-mismatch
+    const total = spawn count(3) * 10       // error: operators
     print(total.wait() catch 0)
 }

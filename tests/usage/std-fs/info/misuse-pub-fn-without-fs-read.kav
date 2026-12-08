@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 8.1)
 // Fix:
 //     pub fn size_of(path: String) -> Int ! FsError uses Fs.read {
 //         (try fs.info(path)).size
@@ -13,8 +14,8 @@
 
 use std.fs
 
-pub fn size_of(path: String) -> Int ! FsError {
-    (try fs.info(path)).size        // error: capability
+pub fn size_of(path: String) -> Int ! FsError {     // error: capability
+    (try fs.info(path)).size
 }
 
 fn main() {

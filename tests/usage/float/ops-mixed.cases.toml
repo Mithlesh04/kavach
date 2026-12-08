@@ -11,15 +11,15 @@ fn combine(first: {left}, second: {right}) {
 }
 
 fn main() {
-    combine(1.0, 2)
+    combine(1.0, {second})
 }
 '''
 expect_compile_error = true
-columns = ["case", "left", "op", "right"]
+columns = ["case", "left", "op", "right", "second"]
 rows = [
-  ["Float32-plus-Int8",       "Float32",  "+",  "Int8"],
-  ["Float32-less-than-Float", "Float32",  "<",  "Float"],
-  ["Float32-times-Decimal",   "Float32",  "*",  "Decimal"],
-  ["Float-minus-BigInt",      "Float",    "-",  "BigInt"],
-  ["Float-over-UInt64",       "Float",    "/",  "UInt64"],
+  ["Float32-plus-Int8",       "Float32",  "+",  "Int8",     "2"],
+  ["Float32-less-than-Float", "Float32",  "<",  "Float",    "2.0"],
+  ["Float32-times-Decimal",   "Float32",  "*",  "Decimal",  "2"],
+  ["Float-minus-BigInt",      "Float",    "-",  "BigInt",   "2"],
+  ["Float-over-UInt64",       "Float",    "/",  "UInt64",   "2"],
 ]

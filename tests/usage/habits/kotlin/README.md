@@ -7,6 +7,7 @@ Kotlin's `val` is Kavach's `const`, and its `var` is Kavach's `let`. `?.`, `if` 
 | Case | Category | Check | About |
 |---|---|---|---|
 | [misuse-habits.cases.toml](misuse-habits.cases.toml) | misuse | negative, 8 rows | `println`, `.size`, `!= null`, `var`, `Long`, `uppercase()`, `take`, `listOf` |
+| [misuse-dollar-name-in-quotes](misuse-dollar-name-in-quotes.kav) | misuse | warning | `"$name"` in quotes prints as written, with a warning |
 | [recipes-when-to-match](recipes-when-to-match.kav) | recipes | positive | `when` with ranges becomes `match` with range patterns |
 | [recipes-safe-call-and-elvis](recipes-safe-call-and-elvis.kav) | recipes | positive | `a?.b ?: "default"` becomes `a?.b ?? "default"` |
 | [conformance: triple-quotes-are-not-kavach](../../../conformance/01-basics/triple-quotes-are-not-kavach.kav) | misuse | conformance | `"""` raw strings: already a conformance test, linked, not copied |

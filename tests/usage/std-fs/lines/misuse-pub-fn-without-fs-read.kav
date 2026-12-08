@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 8.1)
 // Fix:
 //     pub fn count_lines(path: String) -> Int ! FsError uses Fs.read {
 //         let n = 0
@@ -17,9 +18,9 @@
 
 use std.fs
 
-pub fn count_lines(path: String) -> Int ! FsError {
+pub fn count_lines(path: String) -> Int ! FsError {     // error: capability
     let n = 0
-    for _ in try fs.lines(path) {       // error: capability
+    for _ in try fs.lines(path) {
         n += 1
     }
     n

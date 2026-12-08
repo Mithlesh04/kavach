@@ -1,0 +1,32 @@
+// Item: kavach-cli.test
+// Category: forms
+// About: ask in a test block gets a generated answer of its type, so the test runs with no model and no key.
+// Spec: 11.8, 11.5, 8.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ask, test
+// Known-bug: not built (spec 11.8)
+// Command: kavach test
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect test pass
+
+type Rating {
+    stars: Int<range: 1..=5>
+}
+
+fn rate(review: String) -> Int ! AiError uses Ai {
+    const rating = try ask<Rating>(`Rate this review: {review}`)
+    rating.stars
+}
+
+test "a rating is one to five stars" uses Ai {
+    const stars = try rate("Great tea, slow service")
+    assert stars >= 1 and stars <= 5
+}
+
+fn main() {
+}

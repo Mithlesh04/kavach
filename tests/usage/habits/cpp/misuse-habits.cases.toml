@@ -2,7 +2,7 @@ schema = 1
 item = "habits.cpp"
 category = "misuse"
 about = "{about}"
-spec = "1.1, 1.4, 2.1, 2.2, 2.7, 1.10, 13.6"
+spec = "1.1, 1.4, 1.8, 1.10, 2.1, 2.2, 2.7, 13.6"
 since = "1.0.0"
 source = "ai"
 template = '''
@@ -20,11 +20,13 @@ fn main() {
 }
 '''
 expect_compile_error = true
+known_bug = { "printf" = "not built (spec 13.6)", "push-back" = "not built (spec 13.6)", "minus-minus" = "not built (spec 13.6)" }
 columns = ["id", "before", "line", "fixed", "after", "code", "about"]
 rows = [
-  ["printf", 'const total = 42', 'printf("%d", total)', 'print(total)', 'print(total + 1)', "unknown-name", "A C++ habit: there is no `printf`; Kavach writes values with `print`, which needs no format text."],
+  ["printf", 'const total = 42', 'printf("%d", total)', 'print(total)', 'print(total + 1)', "not-kavach", "A C++ habit: there is no `printf`; Kavach writes values with `print`, which needs no format text."],
   ["null-macro", 'const fallback = 0', 'const best: Int? = NULL', 'const best: Int? = none', 'print(best ?? fallback)', "not-kavach", "A C++ habit: `NULL` is refused; an optional that holds nothing is `none`."],
-  ["push-back", 'let scores = [70]', 'scores.push_back(85)', 'scores.push(85)', 'print(scores)', "no-method", "A C++ habit: a list has no `push_back`; Kavach's is `push`."],
+  ["push-back", 'let scores = [70]', 'scores.push_back(85)', 'scores.push(85)', 'print(scores)', "not-kavach", "A C++ habit: a list has no `push_back`; Kavach's is `push`."],
   ["semicolon", 'let count = 0', 'count += 1;', 'count += 1', 'print(count)', "not-kavach", "A C++ habit: a `;` after a statement is refused; a statement ends at the end of its line."],
   ["float-type", 'const parts = 4', 'const ratio: float = 0.5', 'const ratio: Float = 0.5', 'print(ratio, parts)', "unknown-name", "A C++ habit: `float` in small letters is no Kavach type; a 64-bit float is `Float`, a 32-bit one `Float32`."],
+  ["minus-minus", "let left = 3", "left--", "left -= 1", "print(left)", "not-kavach", "A C++ habit: `left--` is refused; Kavach takes one away with `left -= 1`."],
 ]

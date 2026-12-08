@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 8.1)
 // Fix:
 //     pub fn can_serve(port: Int) -> Bool uses Net {
 //         net.is_free(port)
@@ -13,8 +14,8 @@
 
 use std.net
 
-pub fn can_serve(port: Int) -> Bool {
-    net.is_free(port)       // error: capability
+pub fn can_serve(port: Int) -> Bool {     // error: capability
+    net.is_free(port)
 }
 
 fn main() {

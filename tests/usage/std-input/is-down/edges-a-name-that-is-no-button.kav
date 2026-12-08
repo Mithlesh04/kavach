@@ -1,0 +1,15 @@
+// Item: std.input.is_down
+// Category: edges
+// About: A name that is no button of the standard layout is never held: is_down gives false for it, and true for South, which is held.
+// Spec: 14.26
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: false true
+
+use std.input
+
+fn main() {
+    const pad = Pad(id: 1, name: "", buttons: ["South"], left: (x: 0.0, y: 0.0), right: (x: 0.0, y: 0.0), left_trigger: 0.0, right_trigger: 0.0)
+    print(`{pad.is_down("Jump")} {pad.is_down("South")}`)
+}

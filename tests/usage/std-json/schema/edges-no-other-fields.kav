@@ -1,0 +1,21 @@
+// Item: std.json.schema
+// Category: edges
+// About: A record's schema says no other field may be there: "additionalProperties" is false.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.get
+// expect output: false
+
+use std.json
+
+type SignUp {
+    name: String
+    email: String
+}
+
+fn main() {
+    const s = json.schema<SignUp>()
+    print(s.get("additionalProperties"))
+}

@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 13.6)
 // Uses: record, named-arguments, fn
 // expect warning
 // expect output: refunded 4500 for A1: customer asked
@@ -26,6 +27,6 @@ fn refund_order(order: Order, reason: String = "customer asked") -> String {
 
 fn main() {
     const order = Order(id: "A1", paise: 4500)
-    print(refund(order))                            // warning: check
+    print(refund(order))                            // warning: deprecated
     print(refund_order(order, reason: "damaged"))
 }

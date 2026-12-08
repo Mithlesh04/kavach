@@ -14,6 +14,7 @@ Spec: [4.4 for](../../../../docs/spec/04-control-flow.md#44-for). Usage cases wr
 | [mix-nested-table](mix-nested-table.kav) | mix | positive | Two nested for loops build each line of a small times table. |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | empty and one-number ranges, empty text |
 | [misuse-assign-loop-name](misuse-assign-loop-name.kav) | misuse | negative | The loop's name is a const for each round, so it can't be given a new value. |
+| [misuse-in-outside-a-for](misuse-in-outside-a-for.kav) | misuse | negative | `in` belongs to `for` alone: `x in xs` in a condition is another language's habit, refused with `xs.contains(x)` (Known-bug) |
 | [recipes-average-and-best](recipes-average-and-best.kav) | recipes | positive | One for loop over a dict of scores adds them up and finds the best student. |
 | [stages-range-worked-out-while-running](stages-range-worked-out-while-running.kav) | stages | failure | A for over a range whose end is worked out while running is not checked for its rounds, so reading past a list's end panics in the round that does. |
 | [conformance: a-known-loop-that-always-panics-is-an-error](../../../conformance/01-basics/a-known-loop-that-always-panics-is-an-error.kav) | stages | conformance | the same loop over known numbers is refused while compiling; already a conformance test, linked, not copied |

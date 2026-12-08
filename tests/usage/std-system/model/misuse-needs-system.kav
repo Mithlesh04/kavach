@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 8.1)
 // Fix:
 //     pub fn laptop_name() -> String uses System {
 //         system.model().product
@@ -13,8 +14,8 @@
 
 use std.system
 
-pub fn laptop_name() -> String {
-    system.model().product         // error: capability
+pub fn laptop_name() -> String {     // error: capability
+    system.model().product
 }
 
 fn main() {

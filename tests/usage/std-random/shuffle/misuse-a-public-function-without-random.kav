@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 8.1)
 // Fix:
 //     pub fn deal(cards: [String]) -> [String] uses Random {
 //         random.shuffle(cards)
@@ -13,8 +14,8 @@
 
 use std.random
 
-pub fn deal(cards: [String]) -> [String] {
-    random.shuffle(cards)     // error: capability
+pub fn deal(cards: [String]) -> [String] {     // error: capability
+    random.shuffle(cards)
 }
 
 fn main() {

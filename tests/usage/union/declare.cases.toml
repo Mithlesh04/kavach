@@ -28,4 +28,6 @@ rows = [
   ["inline-written",     "",                                         "Bool | [Int]",           "[1, 2]",                          "[1, 2]"],
   ["inline-record",      "type Point {\n    x: Int\n}",                                    "Point | String",         "Point(x: 1)",                     "Point(x: 1)"],
   ["inline-none-member", "",                                         "String | Int | none",    "none",                            "none"],
+  ["one-variant",        "type Reply = Text(body: String)",                                  "Reply",                  "Reply.Text(body: \"ok\")",        "Text(body: \"ok\")"],
+  ["holds-itself",       "type Expr = Num(value: Int) | Neg(inner: Expr)",                   "Expr",                   "Expr.Neg(inner: Expr.Num(value: 2))", "Neg(inner: Num(value: 2))"],
 ]

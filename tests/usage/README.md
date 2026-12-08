@@ -16,75 +16,75 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 
 | Group | Covers | Items | Cases |
 |---|---|---|---|
-| [bigint/](bigint/README.md) | `BigInt` holds a whole number of any size. | 4 | 123 + 1 matrix |
+| [bigint/](bigint/README.md) | `BigInt` holds a whole number of any size. | 4 | 125 + 1 matrix |
 | [bool/](bool/README.md) | `true` or `false`: the `Bool` type (2.1), its literals (1.7), and `and`, `or`, `not`, `==` and its order (1.8). | 0 | 28 + 1 matrix |
-| [bytes/](bytes/README.md) | Raw data: the `Bytes` type, its fixed-length form `Bytes<len: n>`, its methods and `+` (2.13), and indexing and slicing (2.19). | 19 | 224 + 1 matrix |
-| [channel/](channel/README.md) | `Channel<T>(capacity: n)` gives two ends, a `Sender<T>` and a `Receiver<T>`, that pass values between tasks in order. | 4 | 33 + 3 matrices |
-| [char/](char/README.md) | One Unicode character: the `Char` type (2.1), its literals and escapes (1.7), its order (1.8), and the methods that say what kind of… | 6 | 104 + 1 matrix |
-| [decimal/](decimal/README.md) | `Decimal` is an exact base-10 number with as many digits as it needs, for money: it has no size limit, and a division that doesn't end… | 6 | 189 + 1 matrix |
-| [dict/](dict/README.md) | Dicts, `{K: V}` or `Dict<K, V>`: values found by key, kept in the order their keys were first added (2.2). | 11 | 229 + 1 matrix |
+| [bytes/](bytes/README.md) | Raw data: the `Bytes` type, its fixed-length form `Bytes<len: n>`, its methods and `+` (2.13), and indexing and slicing (2.19). | 19 | 226 + 1 matrix |
+| [channel/](channel/README.md) | `Channel<T>(capacity: n)` gives two ends, a `Sender<T>` and a `Receiver<T>`, that pass values between tasks in order. | 4 | 36 + 3 matrices |
+| [char/](char/README.md) | One Unicode character: the `Char` type (2.1), its literals and escapes (1.7), its order (1.8), and the methods that say what kind of… | 6 | 109 + 1 matrix |
+| [decimal/](decimal/README.md) | `Decimal` is an exact base-10 number with as many digits as it needs, for money: it has no size limit, and a division that doesn't end… | 6 | 202 + 1 matrix |
+| [dict/](dict/README.md) | Dicts, `{K: V}` or `Dict<K, V>`: values found by key, kept in the order their keys were first added (2.2). | 11 | 232 + 1 matrix |
 | [distinct/](distinct/README.md) | `type NetId = distinct Int` makes a type that holds a built-in number, `Bool`, `Char` or `String` and is never mixed with it or with… | 1 | 63 |
-| [float/](float/README.md) | The float types: `Float`, 64-bit, and `Float32`, 32-bit, rounded to single precision at every step. | 12 | 297 + 2 matrices |
+| [float/](float/README.md) | The float types: `Float`, 64-bit, and `Float32`, 32-bit, rounded to single precision at every step. | 12 | 299 + 2 matrices |
 | [frozen/](frozen/README.md) | `Frozen<T>`: a value whose fields and items never change, made with `x.freeze()` and opened with `f.unfreeze()`; `Frozen<T, K>` is… | 2 | 67 |
 | [gpu/](gpu/README.md) | Usage tests for running and drawing on the GPU: `gpu fn` and `map` (spec chapter 15) and `std.gpu` (spec 14.24). | 5 | 29 + 1 matrix |
-| [habits/](habits/README.md) | What people used to other languages write in Kavach, and Kavach's way. | 10 | 96 |
-| [int/](int/README.md) | The whole-number types: `Int` (64 bits, signed), the sized `Int8`, `Int16`, `Int32`, `UInt8`, `UInt16`, `UInt32` and `UInt64`, any width… | 28 | 802 + 4 matrices |
+| [habits/](habits/README.md) | What people used to other languages write in Kavach, and Kavach's way. | 10 | 120 |
+| [int/](int/README.md) | The whole-number types: `Int` (64 bits, signed), the sized `Int8`, `Int16`, `Int32`, `UInt8`, `UInt16`, `UInt32` and `UInt64`, any width… | 28 | 824 + 4 matrices |
 | [interface/](interface/README.md) | Interfaces people declare (`interface Describe { fn describe(self) -> String }`), the types that implement them, and interface values… | 1 | 36 |
-| [json/](json/README.md) | `Json`, the built-in union for data whose shape is known only while the program runs: its literals, its reading methods, `match` on its… | 12 | 207 |
-| [kavach-cli/](kavach-cli/README.md) | Every `kavach` command and option of spec 10.5, a folder per command. | 19 | 216 |
-| [kavach-toml/](kavach-toml/README.md) | Every setting of `kavach.toml` and every environment variable a program reads, one folder per section. | 16 | 270 + 7 matrices |
-| [list/](list/README.md) | Lists, `[T]` or `List<T>`: items of one type, in order, read by position (2.2). | 45 | 847 + 2 matrices |
+| [json/](json/README.md) | `Json`, the built-in union for data whose shape is known only while the program runs: its literals, its reading methods, `match` on its… | 12 | 209 |
+| [kavach-cli/](kavach-cli/README.md) | Every `kavach` command and option of spec 10.5, a folder per command. | 19 | 230 |
+| [kavach-toml/](kavach-toml/README.md) | Every setting of `kavach.toml` and every environment variable a program reads, one folder per section. | 16 | 287 + 7 matrices |
+| [list/](list/README.md) | Lists, `[T]` or `List<T>`: items of one type, in order, read by position (2.2). | 45 | 853 + 2 matrices |
 | [matrix/](matrix/README.md) | A matrix is a tensor of two dimensions, `Tensor<T, dims: 2>`, from `std.tensor` (2.17, 14.33). | 0 | 88 + 1 matrix |
-| [operators/](operators/README.md) | Usage cases for the operators of spec 1.8, the optional operators of 2.7, `is` of 2.15, and the operators a program's own types get… | 10 | 288 |
-| [optional/](optional/README.md) | Optional types `T?`: a value or `none` (spec 2.7). | 2 | 37 + 1 matrix |
-| [ptr/](ptr/README.md) | `Ptr<T>`: the address of `T` values in memory Kavach doesn't manage, as C has it. | 4 | 42 |
-| [record/](record/README.md) | Records people declare with `type Name { field: Type … }` (spec 2.4), their methods (2.5), anonymous records (2.14) and the types made… | 8 | 160 |
+| [operators/](operators/README.md) | Usage cases for the operators of spec 1.8, the optional operators of 2.7, `is` of 2.15, and the operators a program's own types get… | 10 | 300 |
+| [optional/](optional/README.md) | Optional types `T?`: a value or `none` (spec 2.7). | 2 | 42 + 1 matrix |
+| [ptr/](ptr/README.md) | `Ptr<T>`: the address of `T` values in memory Kavach doesn't manage, as C has it. | 4 | 43 |
+| [record/](record/README.md) | Records people declare with `type Name { field: Type … }` (spec 2.4), their methods (2.5), anonymous records (2.14) and the types made… | 8 | 162 |
 | [ring/](ring/README.md) | Rings, `Ring<T, max: n>`: the last `n` items pushed, oldest first. | 10 | 216 + 1 matrix |
-| [set/](set/README.md) | Sets, `Set<T>`: each value held once, in the order first added (2.2). | 17 | 276 + 1 matrix |
+| [set/](set/README.md) | Sets, `Set<T>`: each value held once, in the order first added (2.2). | 17 | 279 + 1 matrix |
 | [shared/](shared/README.md) | `Shared<T>` is the only shared, changeable state: copies of a `Shared` are one value, and `update` takes its lock, so tasks on any… | 4 | 30 + 2 matrices |
 | [std-agents/](std-agents/README.md) | Usage tests for `std.agents` (spec 14.16): the key of a durable call, and approval requests answered in code. | 3 | 7 |
 | [std-app/](std-app/README.md) | Usage tests for `std.app` (spec 14.30): a program's own folders and the system's dialogs. | 2 | 3 |
 | [std-audio/](std-audio/README.md) | Usage tests for `std.audio` (spec 14.27). | 2 | 3 |
-| [std-base64/](std-base64/README.md) | The `std.base64` module (14.20): bytes written as text and read back, in the standard or the URL-safe alphabet. | 2 | 32 |
-| [std-cli/](std-cli/README.md) | Usage cases for `std.cli`: the program's arguments, parsing them into types, ending the program and holding its stop (spec 14.6). | 4 | 35 |
-| [std-clipboard/](std-clipboard/README.md) | Usage tests for `std.clipboard` (spec 14.17). | 3 | 24 |
-| [std-collections/](std-collections/README.md) | Usage cases for `std.collections`: `chunks`, `zip` and `flatten`, written in Kavach. | 3 | 36 |
-| [std-compress/](std-compress/README.md) | Usage cases for `std.compress`: gzip, deflate, zstd, brotli and lz4. | 7 | 85 + 1 matrix |
-| [std-crypto/](std-crypto/README.md) | Usage cases for `std.crypto`: hashes, message authentication, password hashing, signatures and encryption. | 21 | 173 |
+| [std-base64/](std-base64/README.md) | The `std.base64` module (14.20): bytes written as text and read back, in the standard or the URL-safe alphabet. | 2 | 35 |
+| [std-cli/](std-cli/README.md) | Usage cases for `std.cli`: the program's arguments, parsing them into types, ending the program and holding its stop (spec 14.6). | 4 | 37 |
+| [std-clipboard/](std-clipboard/README.md) | Usage tests for `std.clipboard` (spec 14.17). | 3 | 25 |
+| [std-collections/](std-collections/README.md) | Usage cases for `std.collections`: `chunks`, `zip` and `flatten`, written in Kavach. | 3 | 37 |
+| [std-compress/](std-compress/README.md) | Usage cases for `std.compress`: gzip, deflate, zstd, brotli and lz4. | 7 | 96 + 1 matrix |
+| [std-crypto/](std-crypto/README.md) | Usage cases for `std.crypto`: hashes, message authentication, password hashing, signatures and encryption. | 21 | 178 |
 | [std-devices/](std-devices/README.md) | Usage tests for `std.devices` (spec 14.18): serial ports. | 1 | 10 |
 | [std-font/](std-font/README.md) | Usage tests for `std.font` (spec 14.31): fonts as values, shaped into glyphs and drawn into atlases. | 3 | 11 |
-| [std-fs/](std-fs/README.md) | Usage cases for `std.fs`, files and folders (spec 14.3), with the narrower `Fs` capabilities of 8.1. | 25 | 340 |
-| [std-grpc/](std-grpc/README.md) | Usage cases for `std.grpc`, gRPC clients and servers from Kavach types (spec 14.14). | 14 | 123 |
-| [std-http/](std-http/README.md) | Usage cases for `std.http`, HTTP clients and servers, and its submodules `std.http.h2`, `std.http.h3` and `std.http.hpack` (spec 14.11). | 25 | 238 |
-| [std-image/](std-image/README.md) | Usage tests for `std.image` (spec 14.29): pictures as values. | 4 | 15 |
-| [std-input/](std-input/README.md) | Usage tests for `std.input` (spec 14.26): gamepads. | 3 | 10 |
-| [std-io/](std-io/README.md) | Usage cases for `std.io`: reading lines, hidden input, writing without a line end, and asking whether output is a terminal (spec 14.6). | 5 | 38 |
-| [std-json/](std-json/README.md) | The `std.json` module's functions (spec 2.12): reading JSON text, decoding it into typed values, encoding values, and describing types… | 11 | 198 |
-| [std-log/](std-log/README.md) | Usage cases for `std.log`: events at four levels, traces and spans, metrics and sampling. | 12 | 106 |
-| [std-math/](std-math/README.md) | Usage cases for `std.math`, the math functions and constants (14.5). | 59 | 914 |
-| [std-net/](std-net/README.md) | Usage cases for `std.net`: TCP connections, UDP datagrams, TLS and QUIC (spec 14.10), and `net.free_port` and `net.is_free` (spec 14.25). | 9 | 82 |
+| [std-fs/](std-fs/README.md) | Usage cases for `std.fs`, files and folders (spec 14.3), with the narrower `Fs` capabilities of 8.1. | 25 | 344 |
+| [std-grpc/](std-grpc/README.md) | Usage cases for `std.grpc`, gRPC clients and servers from Kavach types (spec 14.14). | 14 | 131 |
+| [std-http/](std-http/README.md) | Usage cases for `std.http`, HTTP clients and servers, and its submodules `std.http.h2`, `std.http.h3` and `std.http.hpack` (spec 14.11). | 25 | 240 |
+| [std-image/](std-image/README.md) | Usage tests for `std.image` (spec 14.29): pictures as values. | 4 | 16 |
+| [std-input/](std-input/README.md) | Usage tests for `std.input` (spec 14.26): gamepads. | 3 | 12 |
+| [std-io/](std-io/README.md) | Usage cases for `std.io`: reading lines, hidden input, writing without a line end, and asking whether output is a terminal (spec 14.6). | 5 | 39 |
+| [std-json/](std-json/README.md) | The `std.json` module's functions (spec 2.12): reading JSON text, decoding it into typed values, encoding values, and describing types… | 11 | 201 |
+| [std-log/](std-log/README.md) | Usage cases for `std.log`: events at four levels, traces and spans, metrics and sampling. | 12 | 107 |
+| [std-math/](std-math/README.md) | Usage cases for `std.math`, the math functions and constants (14.5). | 59 | 925 |
+| [std-net/](std-net/README.md) | Usage cases for `std.net`: TCP connections, UDP datagrams, TLS and QUIC (spec 14.10), and `net.free_port` and `net.is_free` (spec 14.25). | 9 | 86 |
 | [std-process/](std-process/README.md) | Usage cases for `std.process`: other programs run from Kavach, and this program's own costs (spec 14.23). | 4 | 40 |
-| [std-random/](std-random/README.md) | Usage cases for `std.random`: numbers from the system, numbers under a seed, and keys. | 13 | 159 |
+| [std-random/](std-random/README.md) | Usage cases for `std.random`: numbers from the system, numbers under a seed, and keys. | 13 | 161 |
 | [std-reflect/](std-reflect/README.md) | Usage cases for `std.reflect`: what a type or a module offers, and the type of a value. | 3 | 43 |
-| [std-regex/](std-regex/README.md) | The `std.regex` module (14.8): `regex.new` and `regex.advanced`, and the methods of a `Regex`. | 10 | 129 |
+| [std-regex/](std-regex/README.md) | The `std.regex` module (14.8): `regex.new` and `regex.advanced`, and the methods of a `Regex`. | 10 | 136 |
 | [std-system/](std-system/README.md) | Usage cases for `std.system`: what machine the program runs on, every part of it, its programs, ports and users, and its events (spec… | 32 | 179 |
 | [std-table/](std-table/README.md) | Usage cases for `std.table`: tables of records kept as columns, with the methods of a list. | 20 | 20 |
 | [std-tensor/](std-tensor/README.md) | Usage cases for `std.tensor`, Kavach's one array type. | 66 | 66 |
-| [std-term/](std-term/README.md) | Usage cases for `std.term` (spec 14.13): colors and styles, progress bars and prompts. | 21 | 269 |
-| [std-test/](std-test/README.md) | Usage cases for `std.test` (spec 14.7): the one rule of close floats (`is_close`, `assert_close`, `assert_all_close`, with… | 7 | 70 |
-| [std-text/](std-text/README.md) | The `std.text` module (14.9): finding numbers inside text, and the four Unicode normal forms. | 7 | 95 |
-| [std-time/](std-time/README.md) | Usage cases for `std.time`: durations, dates, times of day, moments, zones, patterns and the frozen clock of tests. | 15 | 229 |
+| [std-term/](std-term/README.md) | Usage cases for `std.term` (spec 14.13): colors and styles, progress bars and prompts. | 21 | 274 |
+| [std-test/](std-test/README.md) | Usage cases for `std.test` (spec 14.7): the one rule of close floats (`is_close`, `assert_close`, `assert_all_close`, with… | 7 | 72 |
+| [std-text/](std-text/README.md) | The `std.text` module (14.9): finding numbers inside text, and the four Unicode normal forms. | 7 | 96 |
+| [std-time/](std-time/README.md) | Usage cases for `std.time`: durations, dates, times of day, moments, zones, patterns and the frozen clock of tests. | 15 | 236 |
 | [std-vec/](std-vec/README.md) | Usage cases for `std.vec`: vectors, matrices and quaternions over any number type. | 25 | 25 |
 | [std-window/](std-window/README.md) | Usage tests for `std.window` (spec 14.22): windows, their events, monitors, desktop preferences and pixels. | 8 | 29 |
 | [stream/](stream/README.md) | `Stream<T>`: a source of items that arrive one at a time and are read once. | 18 | 172 |
-| [string/](string/README.md) | Text: the `String` type (2.1), its literals and templates (1.7), how it prints (1.11), its methods (14.2), `bytes()` (2.13), views… | 30 | 417 + 1 matrix |
-| [syntax/](syntax/README.md) | Keywords, statements and the other parts of the language that aren't a type or a module: one folder per item, written as format.md says. | 72 | 855 + 14 matrices |
-| [task/](task/README.md) | A `Task<T>` is what `spawn` gives (spec 9.1): `wait()` gives its result as `T ! Error`, and `cancel()` stops it (9.6). | 2 | 23 + 1 matrix |
-| [text-builder/](text-builder/README.md) | Text being made, changed in place: the `TextBuilder` type (2.18). | 11 | 83 + 1 matrix |
-| [tuple/](tuple/README.md) | Tuples, `(A, B, …)`: a fixed number of items, each with its own type, written `(200, "OK")` and read by position, `pair.0`, or taken… | 0 | 59 + 1 matrix |
-| [union/](union/README.md) | Unions people declare: enums, variants with fields, variants that carry a number or text value, and inline unions (`String \| Int`). | 6 | 106 |
+| [string/](string/README.md) | Text: the `String` type (2.1), its literals and templates (1.7), how it prints (1.11), its methods (14.2), `bytes()` (2.13), views… | 30 | 429 + 1 matrix |
+| [syntax/](syntax/README.md) | Keywords, statements and the other parts of the language that aren't a type or a module: one folder per item, written as format.md says. | 72 | 883 + 14 matrices |
+| [task/](task/README.md) | A `Task<T>` is what `spawn` gives (spec 9.1): `wait()` gives its result as `T ! Error`, and `cancel()` stops it (9.6). | 2 | 24 + 1 matrix |
+| [text-builder/](text-builder/README.md) | Text being made, changed in place: the `TextBuilder` type (2.18). | 11 | 88 + 1 matrix |
+| [tuple/](tuple/README.md) | Tuples, `(A, B, …)`: a fixed number of items, each with its own type, written `(200, "OK")` and read by position, `pair.0`, or taken… | 0 | 61 + 1 matrix |
+| [union/](union/README.md) | Unions people declare: enums, variants with fields, variants that carry a number or text value, and inline unions (`String \| Int`). | 6 | 108 |
 | [unknown/](unknown/README.md) | `Unknown` holds one value of any type, which keeps its type. | 2 | 70 |
-| **All** | | | **10618** (4927 hand-written, 5691 table rows) + 50 matrices |
+| **All** | | | **10890** (5060 hand-written, 5830 table rows) + 50 matrices |
 
 ## Not covered yet
 

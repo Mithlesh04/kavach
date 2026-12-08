@@ -1,0 +1,17 @@
+// Item: operator.arithmetic
+// Category: nest
+// About: A minus written right before a number literal belongs to it, so a method called on it gets the negative number; before a name it is the unary minus.
+// Spec: 1.8, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.abs
+// Known-bug: not built (spec 1.8)
+// expect output: 7
+// expect output: -7
+
+fn main() {
+    const seven = 7
+    print(-7.abs())
+    print(-seven.abs())
+}

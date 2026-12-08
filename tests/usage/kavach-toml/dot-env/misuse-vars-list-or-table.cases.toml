@@ -5,6 +5,7 @@ about = "A {kind} in [env.vars] is an error: a list is written as text and split
 spec = "10.13, 10.11"
 since = "1.0.0"
 source = "ai"
+known_bug = { "list" = "not built (spec 13.6)", "empty-list" = "not built (spec 13.6)", "inline-table" = "not built (spec 13.6)", "table" = "not built (spec 13.6)" }
 files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[env.vars]\n{line}\n" }
 fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[env.vars]\n{fixed}\n" }
 template = """
@@ -15,8 +16,8 @@ fn main() {
 expect_compile_error = true
 columns = ["kind", "line", "fixed"]
 rows = [
-  ["list",         "HOSTS = [\"a\", \"b\", \"c\"]  # error: check",       "HOSTS = \"a,b,c\"" ],
-  ["empty-list",   "HOSTS = []  # error: check",                         "HOSTS = \"\"" ],
-  ["inline-table", "DB = { host = \"localhost\" }  # error: check",        "DB_HOST = \"localhost\"" ],
-  ["table",        "[env.vars.DB]  # error: check\nhost = \"localhost\"", "DB_HOST = \"localhost\"" ],
+  ["list",         "HOSTS = [\"a\", \"b\", \"c\"]  # error: settings",       "HOSTS = \"a,b,c\"" ],
+  ["empty-list",   "HOSTS = []  # error: settings",                         "HOSTS = \"\"" ],
+  ["inline-table", "DB = { host = \"localhost\" }  # error: settings",        "DB_HOST = \"localhost\"" ],
+  ["table",        "[env.vars.DB]  # error: settings\nhost = \"localhost\"", "DB_HOST = \"localhost\"" ],
 ]

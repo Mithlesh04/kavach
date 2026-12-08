@@ -1,0 +1,26 @@
+// Item: kavach-cli.fmt
+// Category: edges
+// About: kavach fmt leaves a file with a syntax error unchanged, reports the error and ends with exit code 1.
+// Spec: 12.7, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 12.7)
+// Command: kavach fmt src/draft.kav
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/draft.kav
+//     pub fn discount(amount: Int -> Int {
+//     amount / 10
+//     }
+// Expect-file: src/draft.kav
+//     pub fn discount(amount: Int -> Int {
+//     amount / 10
+//     }
+// expect exit: 1
+
+fn main() {
+    print("shop is open")
+}

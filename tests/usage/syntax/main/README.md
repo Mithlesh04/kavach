@@ -16,3 +16,4 @@ Spec: [1.3 Entry point](../../../../docs/spec/01-basics/03-entry-point.md). Usag
 | [conformance: statements-outside-main-are-an-error](../../../conformance/01-basics/statements-outside-main-are-an-error.kav) | misuse | conformance | a statement outside `main` in a file with `main` is refused; already a conformance test, linked, not copied |
 | [recipes-word-count](recipes-word-count.kav) | recipes | positive | main holds the program's steps and calls a helper that counts the words of a line. |
 | n/a | stages | | `main` starts the program the same way in `run` and `build`; the spec gives it no rule that changes with the stage |
+| [fails-script-try-ends-the-program](fails-script-try-ends-the-program.kav) | fails | failure | In a script, a top-level try that fails ends the program as main ! Error does: the error is printed and the exit code is 1 (Known-bug) |

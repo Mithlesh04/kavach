@@ -1,0 +1,15 @@
+// Item: std.regex.Regex.replace_all
+// Category: edges
+// About: In the new text, $$ puts one dollar sign, so a currency code can be turned into its sign.
+// Spec: 14.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 5 $ and 7 $
+
+use std.regex
+
+fn main() ! Error {
+    const code = try regex.new("USD")
+    print(code.replace_all("5 USD and 7 USD", "$$"))
+}

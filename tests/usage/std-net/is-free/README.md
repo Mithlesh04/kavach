@@ -14,4 +14,4 @@
 | [misuse-pub-fn-without-uses-net](misuse-pub-fn-without-uses-net.kav) | misuse | negative | a `pub fn` without `uses Net` |
 | [recipes-refuse-a-second-copy](recipes-refuse-a-second-copy.kav) | recipes | positive | a second copy sees its port taken |
 | [stages-test-needs-net.cases.toml](../stages-test-needs-net.cases.toml), row `std.net.is_free` | stages | negative | `main` has every capability; a `test` block without `uses Net` is refused at check |
-| n/a | stages | | under `with Net = fake` the spec doesn't say what `net.is_free` gives (open question in the group README) |
+| [stages-fake-network-gives-no-port.cases.toml](../stages-fake-network-gives-no-port.cases.toml), row `std.net.is_free` | stages | positive | under `with Net = fake` it gives `false` (11.5) |

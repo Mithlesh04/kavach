@@ -1,0 +1,18 @@
+// Item: std.compress.decode_bytes
+// Category: fails
+// About: A format number outside 0 to 4, worked out while running, breaks decode_bytes's `require format >= 0 and format <= 4`.
+// Spec: 14.21, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.encode
+// Known-bug: not built (spec 14.21)
+// expect panic: contract failed
+
+use std.compress
+
+fn main() ! CompressError {
+    const packed = compress.encode("abc".bytes(), Format.Gzip)
+    const format = [5][0]
+    print((try compress.decode_bytes(packed, format, 1_000)).len())
+}

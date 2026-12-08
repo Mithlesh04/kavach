@@ -2,7 +2,7 @@ schema = 1
 item = "int"
 category = "declare"
 about = "{first} and {second} are two types, and there are no implicit conversions, so giving one to the other is a compile error."
-spec = "2.1"
+spec = "2.1, 2.9"
 since = "1.0.0"
 source = "ai"
 template = '''
@@ -24,4 +24,5 @@ rows = [
   ["range-to-UInt8",       "Int<range: 0..=255>", "UInt8",               "5"],
   ["UInt8-to-range",       "UInt8",              "Int<range: 0..=255>",  "5"],
   ["range-to-range",       "Int<range: 1..=6>",  "Int<range: 1..=7>",    "5"],
+  ["range-to-Int",         "Int<range: 1..=6>",  "Int",                  "5"],
 ]

@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 8.1)
 // Fix:
 //     pub fn stop(code: Int) uses Env {
 //         cli.exit(code)
@@ -13,8 +14,8 @@
 
 use std.cli
 
-pub fn stop(code: Int) {
-    cli.exit(code)       // error: capability
+pub fn stop(code: Int) {     // error: capability
+    cli.exit(code)
 }
 
 fn main() {

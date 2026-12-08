@@ -14,7 +14,7 @@
 
 fn report(lines: Stream<String>) {
     const errors = lines.count(l => l.contains("ERROR"))
-    const warnings = lines.count(l => l.contains("WARN"))      // error: check
+    const warnings = lines.count(l => l.contains("WARN"))      // error: read-once
     print(errors, warnings)
 }
 

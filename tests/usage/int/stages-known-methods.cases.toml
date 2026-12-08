@@ -1,0 +1,25 @@
+schema = 1
+item = "int"
+category = "stages"
+about = "{call} on a {type} constant always panics, so the compiler refuses it, as it does known arithmetic; the same value passed in while running panics instead (the {running} row)."
+spec = "1.8, 14.2, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "int.abs, int.neg, int.add, int.pow"
+known_bug = { "abs" = "not built (spec 1.8)", "neg" = "not built (spec 1.8)", "unary-minus" = "not built (spec 1.8)", "add" = "not built (spec 1.8)", "pow" = "not built (spec 1.8)", "pow-negative" = "not built (spec 1.8)" }
+template = '''
+fn main() {
+    const value: {type} = {value}
+    print({call})       // error: always-fails
+}
+'''
+expect_compile_error = true
+columns = ["case", "type", "value", "call", "running"]
+rows = [
+  ["abs",          "Int16",  "-32768",  "value.abs()",    "abs/fails#Int16"],
+  ["neg",          "Int8",   "-128",    "value.neg()",    "neg/fails#Int8"],
+  ["unary-minus",  "Int8",   "-128",    "-value",         "neg/fails#Int8"],
+  ["add",          "UInt8",  "255",     "value.add(1)",   "add/fails#UInt8"],
+  ["pow",          "Int8",   "2",       "value.pow(7)",   "pow/fails#Int8-past"],
+  ["pow-negative", "Int",    "3",       "value.pow(-1)",  "pow/fails#negative-exponent"],
+]

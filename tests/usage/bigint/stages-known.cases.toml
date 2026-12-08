@@ -1,0 +1,20 @@
+schema = 1
+item = "bigint"
+category = "stages"
+about = "`total {op} 0` on a known BigInt always panics, so the compiler refuses it; worked out while running, it panics (ops-fails)."
+spec = "2.1, 1.8, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const total: BigInt = 10 ** 30
+    print(total {op} 0)       // error: always-fails
+}
+'''
+expect_compile_error = true
+known_bug = { "divide" = "not built (spec 2.1)", "remainder" = "not built (spec 2.1)" }
+columns = ["case", "op"]
+rows = [
+  ["divide",     "/"],
+  ["remainder",  "%"],
+]

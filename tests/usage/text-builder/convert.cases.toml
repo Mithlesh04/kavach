@@ -1,0 +1,22 @@
+schema = 1
+item = "text-builder"
+category = "convert"
+about = "A builder holding chai is shown as its text by {how}."
+spec = "2.18, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    let b = TextBuilder("ch")
+    b.push("ai")
+    print({code})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["how", "code", "shown"]
+rows = [
+  ["print",            "b",                  "chai"],
+  ["a-template",       "`tea: {b}`",       "tea: chai"],
+  ["String-of-it",     "String(b)",          "chai"],
+  ["String-is-text",   "String(b) == \"chai\"", "true"],
+]

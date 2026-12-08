@@ -8,6 +8,7 @@ The spec doesn't fix the exact text of a debug line, so the cases check standard
 |---|---|---|---|
 | [basic-a-value-while-running](basic-a-value-while-running.kav) | basic | positive | debug leaves standard output as it is |
 | [forms-several-values-with-sep-and-end](forms-several-values-with-sep-and-end.kav) | forms | positive | several values, `sep:` and `end:` |
+| [forms-file-and-line-on-standard-error](forms-file-and-line-on-standard-error.kav) | forms | positive | A debug line on standard error is the file's name, a colon, the line, a colon and a space, then the values (Known-bug) |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | inside a lambda's block, once per item |
 | [conformance: debug-needs-no-capability](../../../conformance/08-capabilities/debug-needs-no-capability.kav) | places | conformance | in a `pub` function without `uses` |
 | [mix-in-a-match-arm](mix-in-a-match-arm.kav) | mix | positive | in the block of one `match` arm |

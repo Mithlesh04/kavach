@@ -1,0 +1,26 @@
+// Item: kavach-cli.test
+// Category: edges
+// About: kavach test never calls main, so a main that would panic doesn't fail the run.
+// Spec: 11.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: example, panic
+// Command: kavach test
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect test pass
+
+fn with_tax(amount: Int) -> Int
+    require amount >= 0
+    require amount <= 1_000_000_000
+    example with_tax(100) == 118
+{
+    amount + amount * 18 / 100
+}
+
+fn main() {
+    panic("main runs only under kavach run")
+}

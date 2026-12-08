@@ -1,0 +1,17 @@
+// Item: string
+// Category: literals
+// About: A backslash in a template that isn't one of its escapes, as `\q`, is a syntax error that lists the escapes.
+// Spec: 1.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 1.7)
+// Fix:
+//     fn main() {
+//         print(`a\\qb`)
+//     }
+// expect compile error
+
+fn main() {
+    print(`a\qb`)     // error: syntax
+}

@@ -1,0 +1,18 @@
+// Item: std.image.decode
+// Category: stages
+// About: A negative `most:` written in the code always breaks decode's `require most >= 0`, so it is refused while compiling; worked out while running, it panics (see the fails case).
+// Spec: 14.29, 7.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.image.png, std.image.new
+// Known-bug: not built (spec 14.29)
+// expect compile error
+
+use std.image
+
+fn main() ! ImageError {
+    const file = image.png(image.new(1, 1, [1, 2, 3, 255]))
+    const img = try image.decode(file, most: -1)     // error: always-fails
+    print(img.width)
+}

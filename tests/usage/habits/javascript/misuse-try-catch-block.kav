@@ -1,0 +1,23 @@
+// Item: habits.javascript
+// Category: misuse
+// About: A JavaScript habit: a `try { … } catch (e) { … }` block is refused; Kavach handles a call's error with `catch` right after the call.
+// Spec: 5.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, int
+// Known-bug: not built (spec 13.6)
+// Fix:
+//     fn main() {
+//         const qty = Int("3x") catch 0
+//         print(qty)
+//     }
+// expect compile error
+
+fn main() {
+    try {      // error: not-kavach
+        print(Int("3x"))
+    } catch (e) {
+        print(0)
+    }
+}
