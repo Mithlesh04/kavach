@@ -1,0 +1,11 @@
+// Rule: An item of a frozen value a call returns can't be assigned; the message calls it this value, as it has no name.
+// Spec: 2.20
+// expect compile error
+
+fn make() -> Frozen<[Int]> {
+    [1, 2].freeze()
+}
+
+fn main() {
+    make()[0] = 5    // error: this value is frozen, so it can't be assigned
+}

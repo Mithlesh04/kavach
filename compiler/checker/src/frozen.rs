@@ -92,6 +92,15 @@ pub(crate) fn shown(e: &Expr) -> String {
     }
 }
 
+/// The subject of a message: `` `order` ``, or this value, without
+/// backticks as it isn't code.
+pub(crate) fn who(name: &str) -> String {
+    match name {
+        "this value" => name.to_string(),
+        n => format!("`{n}`"),
+    }
+}
+
 /// `x.unfreeze()`, or with the key when the value is sealed.
 pub(crate) fn unfreeze_of(name: &str, sealed: bool) -> String {
     match (name, sealed) {
@@ -144,10 +153,7 @@ impl Checker<'_> {
             }
         }
         let span = (e.span.start, e.span.end);
-        let who = match shown(base).as_str() {
-            "this value" => "this value".to_string(),
-            name => format!("`{name}`"),
-        };
+        let who = who(&shown(base));
         let (plain, sealed_fix) = (
             unfreeze_of(&shown(base), false),
             unfreeze_of(&shown(base), true),
@@ -293,10 +299,7 @@ impl Checker<'_> {
             (Ty::Frozen(_, _, key), _) => {
                 let name = shown(e);
                 let fix = unfreeze_of(&name, key.is_some());
-                let name = match name.as_str() {
-                    "this value" => "this value".to_string(),
-                    n => format!("`{n}`"),
-                };
+                let name = who(&name);
                 Some((
                     Code::CannotChange,
                     format!(
@@ -358,9 +361,10 @@ impl Checker<'_> {
                 let name = shown(part);
                 let fix = unfreeze_of(&name, key.is_some());
                 let down = if i > 1 { ", all the way down" } else { "" };
+                let name = who(&name);
                 self.error(
                     target.span,
-                    code, format!("`{name}` is frozen{down}, so it can't be {how}: call {fix} for a copy that can change (spec 2.20)"),
+                    code, format!("{name} is frozen{down}, so it can't be {how}: call {fix} for a copy that can change (spec 2.20)"),
                 );
                 return;
             }
