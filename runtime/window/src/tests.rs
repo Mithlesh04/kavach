@@ -273,7 +273,9 @@ fn cursors_are_numbered_as_std_window_numbers_them() {
 fn the_main_monitor_comes_first() {
     let screen = |name: &str, main: f64| Monitor {
         name: name.into(),
-        numbers: [0.0, 0.0, 1920.0, 1080.0, 1.0, main],
+        numbers: [
+            0.0, 0.0, 1920.0, 1080.0, 1.0, main, 0.0, 0.0, 1920.0, 1040.0, 60.0,
+        ],
     };
     let mut all = vec![
         screen("left", 0.0),
@@ -286,7 +288,28 @@ fn the_main_monitor_comes_first() {
     // Read from the system, or none where it shows no windows: names
     // and numbers always agree.
     let numbers = monitor_numbers();
-    assert_eq!(numbers.len(), monitor_names().len() * 6);
+    assert_eq!(numbers.len(), monitor_names().len() * monitors::NUMBERS);
+}
+
+#[test]
+fn a_monitor_is_matched_to_its_work_area_by_its_corner() {
+    use kavach_runtime_process::monitors::Screen;
+    let screen = |x: i32, height: i32| Screen {
+        bounds: [x, 0, 1920, 1080],
+        work: [x, 0, 1920, height],
+    };
+    let areas = [screen(0, 1040), screen(1920, 1080), screen(-1920, 1032)];
+    let table = [
+        ((0, 0), Some([0, 0, 1920, 1040])),
+        ((1920, 0), Some([1920, 0, 1920, 1080])),
+        ((-1920, 0), Some([-1920, 0, 1920, 1032])),
+        // No monitor of the list there, or no list: the whole monitor.
+        ((0, 1080), None),
+    ];
+    for (at, want) in table {
+        assert_eq!(monitors::work_area(at, &areas), want, "at {at:?}");
+    }
+    assert_eq!(monitors::work_area((0, 0), &[]), None);
 }
 
 #[test]

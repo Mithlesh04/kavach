@@ -23,9 +23,24 @@ use one_window::FakeWindow;
 /// from the real ones (a canvas's) that the same case may have.
 pub(crate) const FAKE_BASE: i64 = 1 << 40;
 
-/// The one fake monitor: where it is, its size, its scale, and that it
-/// is the main one.
-pub(crate) const MONITOR: [f64; 6] = [0.0, 0.0, 1920.0, 1080.0, 1.0, 1.0];
+/// The two fake monitors (spec 11.5), as `std.window` reads each: where
+/// it is, its size, its scale, 1 for the main one, its work area and its
+/// refresh rate. The main one's task bar takes 40 pixels at its bottom;
+/// the second, on its right, has none.
+pub(crate) const MONITORS: [[f64; 11]; 2] = [
+    [
+        0.0, 0.0, 1920.0, 1080.0, 1.0, 1.0, 0.0, 0.0, 1920.0, 1040.0, 60.0,
+    ],
+    [
+        1920.0, 0.0, 2560.0, 1440.0, 1.0, 0.0, 1920.0, 0.0, 2560.0, 1440.0, 144.0,
+    ],
+];
+
+/// Their names.
+pub(crate) const MONITOR_NAMES: [&str; 2] = ["Fake", "Fake 2"];
+
+/// The main fake monitor, which windows open on and fill in full screen.
+pub(crate) const MONITOR: [f64; 11] = MONITORS[0];
 
 /// The preferences a `test` block's fake gives (spec 11.5): light,
 /// Windows' default blue, no high contrast, no reduced motion, text at

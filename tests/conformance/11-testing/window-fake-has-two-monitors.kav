@@ -1,0 +1,20 @@
+// Rule: Under the fake window there are two monitors: the main one, 1920 by 1080 at 60 Hz, whose task bar leaves a work area 1040 pixels high, and a second one on its right, 2560 by 1440 at 144 Hz, with no task bar.
+// Spec: 11.5, 14.22.3
+// expect test pass
+
+use std.window
+
+test "two fake monitors with their work areas" uses Window with Window = fake {
+    const screens = window.monitors()
+    assert screens.len() == 2
+    assert screens[0] == Monitor(name: "Fake", x: 0, y: 0, width: 1920, height: 1080, scale: 1.0, main: true, work: (x: 0, y: 0, width: 1920, height: 1040), refresh_hz: 60.0)
+    assert screens[1] == Monitor(name: "Fake 2", x: 1920, y: 0, width: 2560, height: 1440, scale: 1.0, main: false, work: (x: 1920, y: 0, width: 2560, height: 1440), refresh_hz: 144.0)
+}
+
+test "a window placed in the main monitor's work area stays clear of its task bar" uses Window with Window = fake {
+    const free = window.monitors()[0].work
+    const win = try window.open("Notes", 800, 600)
+    win.set_position(free.x + (free.width - 800) / 2, free.y + (free.height - 600) / 2)
+    assert win.position() == (x: 560, y: 220)
+    assert win.position().y + 600 <= free.y + free.height
+}

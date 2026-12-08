@@ -1,6 +1,6 @@
 // Item: std.window.monitors
 // Category: basic
-// About: Under the fake window there is one monitor, named `Fake`, 1920 by 1080 at scale 1, and it is the main one.
+// About: Under the fake window there are two monitors: `Fake`, the main one, 1920 by 1080 at scale 1, with a task bar 40 pixels high, then `Fake 2` on its right.
 // Spec: 14.22.3, 11.5, 11.8
 // Since: 1.0.0
 // Source: ai
@@ -10,7 +10,7 @@
 
 use std.window
 
-test "one fake monitor" uses Window with Window = fake {
+test "two fake monitors" uses Window with Window = fake {
     const screens = window.monitors()
-    assert screens == [Monitor(name: "Fake", x: 0, y: 0, width: 1920, height: 1080, scale: 1.0, main: true)]
+    assert screens == [Monitor(name: "Fake", x: 0, y: 0, width: 1920, height: 1080, scale: 1.0, main: true, work: (x: 0, y: 0, width: 1920, height: 1040), refresh_hz: 60.0), Monitor(name: "Fake 2", x: 1920, y: 0, width: 2560, height: 1440, scale: 1.0, main: false, work: (x: 1920, y: 0, width: 2560, height: 1440), refresh_hz: 144.0)]
 }

@@ -122,17 +122,21 @@ print(win.cursor())                     // Text
 | `width: Int`, `height: Int` | Its size, in pixels |
 | `scale: Float` | How many pixels make one point on it, as `win.scale()` says for a window on it |
 | `main: Bool` | Whether it is the main screen, whose top-left corner is the desktop's `(0, 0)` |
+| `work: (x: Int, y: Int, width: Int, height: Int)` | Its work area: the part the task bar and docks leave free, in pixels on the desktop, as `x` and `y` are. The whole screen where the system doesn't say |
+| `refresh_hz: Float` | How many times a second it shows a new picture, as `60.0` or `59.94`; `0.0` where the system doesn't say |
 
 ```kavach
 const screens = window.monitors()
 if let m = screens.first() {
-    // In the middle of the main screen.
-    const win = try window.open("Centered", 800, 600, position: (x: m.x + (m.width - 800) / 2, y: m.y + (m.height - 600) / 2))
+    // In the middle of the main screen's free part, clear of the task bar.
+    const free = m.work
+    const win = try window.open("Centered", 800, 600, position: (x: free.x + (free.width - 800) / 2, y: free.y + (free.height - 600) / 2))
 }
 ```
 
-- The list is read when `monitors()` is called: call it again after a screen is connected or taken away.
+- The list is read when `monitors()` is called: call it again after a screen is connected or taken away, or the task bar is moved.
 - **Wayland** names no main screen: there, `main` is `false` for each.
+- The work area lies inside the screen. Windows says where it is. On Linux and macOS it is the whole screen for now: a program there leaves a margin at the edges.
 
 ## Dropped files
 

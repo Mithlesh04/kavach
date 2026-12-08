@@ -73,10 +73,10 @@ pub fn info(n: i64, which: i64) -> Vec<i64> {
     }
 }
 
-/// The screens connected, the main one first, as six numbers each: the
-/// position, the size, the scale, and 1 for the main one (spec 14.22.3).
-/// None where the system shows no windows. Their names wait for
-/// `monitor_names`.
+/// The screens connected, the main one first, as `monitors::NUMBERS`
+/// numbers each: the position, the size, the scale, 1 for the main one,
+/// the work area and the refresh rate (spec 14.22.3). None where the
+/// system shows no windows. Their names wait for `monitor_names`.
 pub fn monitor_numbers() -> Vec<f64> {
     let (reply, answer) = mpsc::channel();
     let sent = proxy().is_ok_and(|p| p.send_event(Command::Monitors(reply)).is_ok());

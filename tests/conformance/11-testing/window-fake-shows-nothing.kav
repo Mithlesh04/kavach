@@ -1,4 +1,4 @@
-// Rule: In a generated test, `window.open` shows nothing: the window is in memory, has no native handle (`system` is `""`), and sits on one fake monitor.
+// Rule: In a generated test, `window.open` shows nothing: the window is in memory, has no native handle (`system` is `""`), and sits on the main of two fake monitors.
 // Spec: 11.5, 14.22.3
 // expect test pass
 
@@ -13,9 +13,9 @@ fn system_of(title: String) -> String uses Window
     win.handle().system
 }
 
-/// The one fake monitor.
+/// The main fake monitor first, then the second.
 fn monitor_names() -> [String] uses Window
-    ensure result == ["Fake"]
+    ensure result == ["Fake", "Fake 2"]
 {
     window.monitors().map(m => m.name)
 }

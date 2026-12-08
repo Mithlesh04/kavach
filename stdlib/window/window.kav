@@ -42,8 +42,9 @@ pub type Edge = North | South | East | West | NorthEast | NorthWest | SouthEast 
 pub type Cursor = Default | Pointer | Text | Crosshair | Move | Grab | Grabbing | NotAllowed | Wait | Progress | Help | EwResize | NsResize | NeswResize | NwseResize | ColResize | RowResize | ZoomIn | ZoomOut | Copy | Hidden
 
 /// A screen connected to the machine (spec 14.22.3): where it is on the
-/// desktop and its size, in pixels, its scale, and whether it is the
-/// main one.
+/// desktop and its size, in pixels, its scale, whether it is the main
+/// one, the part the task bar and docks leave free, and how many times a
+/// second it shows a new picture (0 where the system doesn't say).
 pub type Monitor {
     pub name: String
     pub x: Int
@@ -52,6 +53,8 @@ pub type Monitor {
     pub height: Int
     pub scale: Float
     pub main: Bool
+    pub work: (x: Int, y: Int, width: Int, height: Int)
+    pub refresh_hz: Float
 }
 
 /// The system's own handle of a window, for native code (spec 14.22.3):
@@ -273,11 +276,22 @@ pub fn monitors() -> [Monitor] uses Window {
     const numbers = window.monitors_id()
     const names = window.monitor_names_id()
     let out: [Monitor] = []
-    for i in 0..names.len().min(numbers.len() / 6) {
-        const at = i * 6
-        out.push(Monitor(name: names[i], x: Int(numbers[at]), y: Int(numbers[at + 1]), width: Int(numbers[at + 2]), height: Int(numbers[at + 3]), scale: numbers[at + 4], main: numbers[at + 5] > 0.0))
+    for i in 0..names.len().min(numbers.len() / 11) {
+        out.push(monitor_of(names[i], numbers, i * 11))
     }
     out
+}
+
+/// The monitor named `name` from the runtime's eleven numbers at `at`:
+/// its position, its size, its scale, 1 for the main one, its work
+/// area's position and size, and its refresh rate in hertz.
+fn monitor_of(name: String, n: [Float], at: Int) -> Monitor
+    require at >= 0 and at <= n.len() - 11 and n.all(v => v.abs() <= 1e15)
+    example monitor_of("A", [0.0, 0.0, 1920.0, 1080.0, 1.0, 1.0, 0.0, 0.0, 1920.0, 1040.0, 60.0], 0) == Monitor(name: "A", x: 0, y: 0, width: 1920, height: 1080, scale: 1.0, main: true, work: (x: 0, y: 0, width: 1920, height: 1040), refresh_hz: 60.0)
+    example monitor_of("B", [9.0, -1920.0, 0.0, 1280.0, 720.0, 1.5, 0.0, -1920.0, 0.0, 1280.0, 720.0, 0.0], 1).work == (x: -1920, y: 0, width: 1280, height: 720)
+{
+    const work = (x: Int(n[at + 6]), y: Int(n[at + 7]), width: Int(n[at + 8]), height: Int(n[at + 9]))
+    Monitor(name: name, x: Int(n[at]), y: Int(n[at + 1]), width: Int(n[at + 2]), height: Int(n[at + 3]), scale: n[at + 4], main: n[at + 5] > 0.0, work: work, refresh_hz: n[at + 10])
 }
 
 /// `value` when `on`, else 0: a flag's bit for the runtime.

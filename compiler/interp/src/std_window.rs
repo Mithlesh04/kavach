@@ -277,15 +277,14 @@ impl<'a> Interp<'a> {
                 w.set(n, second, &ints(2));
                 Value::Unit
             }
-            "monitors_id" => Value::List(Rc::new(
-                crate::fake_window::MONITOR
-                    .map(Value::Float)
-                    .to_vec()
-                    .into(),
-            )),
+            "monitors_id" => {
+                let numbers = crate::fake_window::MONITORS.iter().flatten().copied();
+                Value::List(Rc::new(numbers.map(Value::Float).collect()))
+            }
             "monitor_names_id" => {
                 drop(world);
-                Value::List(Rc::new(vec![self.str_value("Fake")].into()))
+                let names = crate::fake_window::MONITOR_NAMES.iter();
+                Value::List(Rc::new(names.map(|t| self.str_value(t)).collect()))
             }
             // Never the machine's (spec 11.5).
             "preferences_id" => {

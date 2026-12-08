@@ -14,8 +14,9 @@
 //! each system's calls beside it (spec 14.25, decision 0110), and the
 //! desktop's preferences are `desktop.rs` (spec 14.22.4, decision 0155);
 //! what changes on the machine while the program runs is `events.rs`
-//! (spec 14.25's Events), and the person's languages and region are
-//! `locale.rs` (spec 14.30). Those are the only `unsafe` code here.
+//! (spec 14.25's Events), the person's languages and region are
+//! `locale.rs` (spec 14.30), and each monitor's work area is
+//! `monitors.rs` (spec 14.22.3). Those are the only `unsafe` code here.
 
 use kavach_runtime_core::inbox::{Inbox, Waker};
 use std::collections::HashMap;
@@ -213,6 +214,7 @@ pub mod desktop;
 pub mod events;
 pub mod locale;
 pub mod machine;
+pub mod monitors;
 pub mod parts;
 #[cfg(windows)]
 mod registry;

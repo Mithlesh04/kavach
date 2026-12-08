@@ -1,0 +1,10 @@
+// Rule: A monitor's `refresh_hz` is how many times a second it shows a new picture, `0.0` where the system doesn't say; never less.
+// Spec: 14.22.3
+// expect output: hertz: true
+
+use std.window
+
+fn main() uses Window, Console {
+    const screens = window.monitors()
+    print(`hertz: {screens.all(m => m.refresh_hz >= 0.0)}`)
+}

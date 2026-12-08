@@ -1,0 +1,11 @@
+// Rule: Each monitor's `work` area, the part the task bar and docks leave free, lies inside the monitor, in the desktop's pixels; it is the whole monitor where the system doesn't say.
+// Spec: 14.22.3
+// expect output: inside: true
+
+use std.window
+
+fn main() uses Window, Console {
+    const screens = window.monitors()
+    const inside = screens.all(m => m.work.width > 0 and m.work.height > 0 and m.work.x >= m.x and m.work.y >= m.y and m.work.x + m.work.width <= m.x + m.width and m.work.y + m.work.height <= m.y + m.height)
+    print(`inside: {inside}`)
+}
