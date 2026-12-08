@@ -32,7 +32,7 @@ impl<'a> Interp<'a> {
             Value::List(Rc::new(all.into()))
         };
         Ok(match name {
-            "decode_id" => match image::decode_kept(&bytes(0), int(1)) {
+            "decode_id" => match image::decode_kept(&bytes(0), int(1), int(2)) {
                 Ok(n) => Value::Int(i128::from(n), Prim::Int),
                 Err(why) => return Err(self.bad_image(&why)),
             },

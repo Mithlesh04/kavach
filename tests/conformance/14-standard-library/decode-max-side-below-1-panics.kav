@@ -1,0 +1,21 @@
+// Rule: `image.decode` takes a `max_side` of 1 or more; a smaller one breaks its contract and panics.
+// Spec: 14.29
+// expect output: 1 × 1
+// expect panic: contract failed
+
+use std.image
+
+fn main() {
+    const file = image.png(image.new(1, 1, [9, 9, 9, 255]))
+    const one = image.decode(file, max_side: 1) catch e => {
+        print(e)
+        return
+    }
+    print(`{one.width} × {one.height}`)
+    const side = [0][0]
+    const none = image.decode(file, max_side: side) catch e => {
+        print(e)
+        return
+    }
+    print(none.width)
+}

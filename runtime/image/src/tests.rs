@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! PNG written and read back, JPEG files of a known color read, and what
-//! isn't an image refused.
+//! PNG written and read back, JPEG files of a known color read, turned
+//! upright and decoded smaller, and what isn't an image refused.
 
-use crate::{Image, MOST, decode, decode_within, keep, png, size, take_pixels};
+use crate::{Image, MOST, decode, decode_reduced, decode_within, keep, png, size, take_pixels};
 
 #[test]
 fn a_png_written_reads_back_the_same() {
@@ -84,10 +84,11 @@ fn damaged_images_never_panic() {
         seed.wrapping_mul(0x2545_F491_4F6C_DD1D)
     };
     let rgba: Vec<u8> = (0..16 * 16 * 4).map(|i| (i * 7) as u8).collect();
-    let good: [Vec<u8>; 3] = [
+    let good: [Vec<u8>; 4] = [
         png(16, 16, &rgba).unwrap(),
         include_bytes!("red.jpg").to_vec(),
         include_bytes!("grey.jpg").to_vec(),
+        include_bytes!("turned.jpg").to_vec(),
     ];
     for case in 0..cases {
         let mut file = match case % 6 {
@@ -97,7 +98,7 @@ fn damaged_images_never_panic() {
                 f.extend((0..next() % 200).map(|_| next() as u8));
                 f
             }
-            k => good[k % 3].clone(),
+            k => good[k % 4].clone(),
         };
         if case % 6 > 0 {
             for _ in 0..1 + next() % 6 {
@@ -110,11 +111,69 @@ fn damaged_images_never_panic() {
         }
         // A header claiming a huge picture is refused before it is
         // decoded; a small `most` keeps each case quick.
-        if let Ok(img) = decode_within(&file, 1 << 22) {
-            let pixels = u64::from(img.width) * u64::from(img.height);
-            assert_eq!(img.rgba.len() as u64, pixels * 4);
+        // Decoded smaller too, and turned as damaged EXIF data says.
+        for side in [u32::MAX, 3] {
+            if let Ok(img) = decode_reduced(&file, 1 << 22, side) {
+                let pixels = u64::from(img.width) * u64::from(img.height);
+                assert_eq!(img.rgba.len() as u64, pixels * 4);
+            }
         }
     }
+}
+
+/// `turned.jpg`, made with Pillow: 16 × 8 pixels as stored, the left half
+/// grey 40 and the right half grey 220, with EXIF orientation 6 (turn it
+/// a quarter clockwise). It comes out 8 × 16, dark above light (spec
+/// 14.29); decoded at 1/8, 1 × 2.
+#[test]
+fn a_jpeg_is_turned_upright_as_its_exif_says() {
+    let img = decode(include_bytes!("turned.jpg")).expect("read");
+    assert_eq!((img.width, img.height), (8, 16));
+    let red = |x: usize, y: usize| img.rgba[(y * 8 + x) * 4];
+    assert!(
+        red(4, 2) < 60 && red(4, 13) > 200,
+        "{} {}",
+        red(4, 2),
+        red(4, 13)
+    );
+    let small = decode_reduced(include_bytes!("turned.jpg"), MOST, 1).expect("read");
+    assert_eq!((small.width, small.height), (1, 2));
+    assert!(
+        small.rgba[0] < 60 && small.rgba[4] > 200,
+        "{:?}",
+        small.rgba
+    );
+}
+
+/// `wide.jpg`, made with Pillow: 4000 × 8 pixels of grey 120. It comes
+/// out at the smallest of 1/8, 1/4 and 1/2 whose longer side is still at
+/// least `max_side`, or whole; `most` counts its full size (spec 14.29).
+#[test]
+fn a_jpeg_is_decoded_smaller_when_asked() {
+    let wide = include_bytes!("wide.jpg");
+    let sizes = [
+        (1, (500, 1)),
+        (500, (500, 1)),
+        (501, (1000, 2)),
+        (1000, (1000, 2)),
+        (1001, (2000, 4)),
+        (2001, (4000, 8)),
+        (4000, (4000, 8)),
+        (u32::MAX, (4000, 8)),
+    ];
+    for (side, (w, h)) in sizes {
+        let img = decode_reduced(wide, MOST, side).expect("read");
+        assert_eq!((img.width, img.height), (w, h), "max_side {side}");
+        assert_eq!(img.rgba.len(), (w * h * 4) as usize);
+        let grey = |p: &[u8]| p[0].abs_diff(120) <= 2 && p[0] == p[2] && p[3] == 255;
+        assert!(img.rgba.chunks(4).all(grey), "max_side {side}");
+    }
+    assert!(decode_reduced(wide, 4000 * 8 * 4, 500).is_ok());
+    assert!(decode_reduced(wide, 4000 * 8 * 4 - 1, 500).is_err());
+    // Other formats come out whole.
+    let file = png(4, 2, &[9; 32]).unwrap();
+    let img = decode_reduced(&file, MOST, 1).expect("read");
+    assert_eq!((img.width, img.height), (4, 2));
 }
 
 /// `grey.jpg` with a header claiming `width` × `height` pixels, its data

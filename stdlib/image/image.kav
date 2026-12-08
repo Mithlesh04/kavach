@@ -4,7 +4,8 @@
 
 // std.image (spec 14.29, decisions 0117 and 0192): pictures as values.
 // The runtime decodes PNG, JPEG, GIF and WebP files to RGBA pixels, an
-// animation's frames each whole, and writes PNG (`runtime/image`); this
+// animation's frames each whole, a JPEG turned upright and, if asked,
+// decoded smaller, and writes PNG (`runtime/image`); this
 // file gives them their types.
 
 use std.image
@@ -40,9 +41,14 @@ pub type ImageFrame {
 
 /// The picture in a PNG, JPEG, GIF or WebP file's bytes, an animated
 /// file's first frame, its pixels at most `most` bytes: a larger one is
-/// refused from its header (spec 14.29).
-pub fn decode(bytes: Bytes, most: Int = 64_000_000) -> Image ! ImageError {
-    kept(try image.decode_id(bytes, most))
+/// refused from its header. A JPEG file is turned upright as its EXIF
+/// data says, and one whose longer side is past `max_side` is decoded at
+/// 1/2, 1/4 or 1/8 of its size, its longer side still at least
+/// `max_side` (spec 14.29).
+pub fn decode(bytes: Bytes, most: Int = 64_000_000, max_side: Int = 65_535) -> Image ! ImageError
+    require max_side >= 1
+{
+    kept(try image.decode_id(bytes, most, max_side))
 }
 
 /// Every frame of an animated GIF or WebP file, in order, each the whole

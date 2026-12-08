@@ -56,11 +56,12 @@ AudioSet,
 AudioPlaying,
     std audio.playing_id(id: Int) -> Bool
 /// `std.image` (spec 14.29, decision 0117): decode a file's bytes `a`
-/// (owned; can fail) and keep the picture, its size, its pixels as
+/// (owned; can fail; at most `b` bytes of pixels, a JPEG smaller when its
+/// longer side is past `c`) and keep the picture, its size, its pixels as
 /// `Bytes` (letting it go), and a PNG file of `b` × `c`… (`a` wide, `b`
 /// high, `c` the pixels, owned) (`runtime/native/src/rt_image.rs`).
 ImageDecode,
-    std image.decode_id(bytes: Bytes, most: Int) -> Int ! ImageError
+    std image.decode_id(bytes: Bytes, most: Int, max_side: Int) -> Int ! ImageError
 ImageSize,
     std image.size_id(id: Int) -> [Int]
 ImagePixels,

@@ -1,0 +1,42 @@
+// Rule: `image.decode(bytes, max_side:)` decodes a JPEG file whose longer side is past `max_side` at 1/2, 1/4 or 1/8 of its size, the smallest of these whose longer side is still at least `max_side`; a picture within `max_side`, or decoded without it, comes out whole.
+// Spec: 14.29
+// expect output: 500 × 1
+// expect output: 1000 × 2
+// expect output: 2000 × 4
+// expect output: 4000 × 8
+// expect output: 4000 × 8
+// expect output: (120, 120, 120, 255)
+
+use std.image
+
+fn read(file: Bytes, side: Int) -> String {
+    const img = image.decode(file, max_side: side) catch e => return `{e}`
+    `{img.width} × {img.height}`
+}
+
+fn main() {
+    // 4000 × 8 pixels, all grey 120, made with Pillow: the header, the
+    // first block's data, then 499 blocks the same as it.
+    const file = Bytes([
+        255, 216, 255, 224, 0, 16, 74, 70, 73, 70, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 255, 219, 0, 67,
+        0, 3, 2, 2, 3, 2, 2, 3, 3, 3, 3, 4, 3, 3, 4, 5, 8, 5, 5, 4, 4, 5, 10, 7,
+        7, 6, 8, 12, 10, 12, 12, 11, 10, 11, 11, 13, 14, 18, 16, 13, 14, 17, 14, 11, 11, 16, 22, 16,
+        17, 19, 20, 21, 21, 21, 12, 15, 23, 24, 22, 20, 24, 18, 20, 21, 20, 255, 192, 0, 11, 8, 0, 8,
+        15, 160, 1, 1, 17, 0, 255, 196, 0, 21, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 5, 255, 196, 0, 20, 16, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 255, 218, 0, 8, 1, 1, 0, 0, 63, 0, 148] + (0..124).map(_ => UInt8(0)) + [3, 255, 217])
+    print(read(file, 500))      // 1/8
+    print(read(file, 600))      // 1/4, as 1/8 is only 500 wide
+    print(read(file, 1500))     // 1/2
+    print(read(file, 4000))     // within `max_side`: whole
+    const whole = image.decode(file) catch e => {
+        print(e)
+        return
+    }
+    print(`{whole.width} × {whole.height}`)
+    const small = image.decode(file, max_side: 500) catch e => {
+        print(e)
+        return
+    }
+    print(small.pixel(250, 0))
+}

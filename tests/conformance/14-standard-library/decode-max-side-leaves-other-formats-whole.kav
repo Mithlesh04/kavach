@@ -1,0 +1,14 @@
+// Rule: `max_side` makes only JPEG files smaller: a PNG, GIF or WebP file comes out whole, whatever `max_side` is.
+// Spec: 14.29
+// expect output: 4 × 2
+
+use std.image
+
+fn main() {
+    const file = image.png(image.new(4, 2, (0..32).map(i => UInt8(i))))
+    const img = image.decode(file, max_side: 1) catch e => {
+        print(e)
+        return
+    }
+    print(`{img.width} × {img.height}`)
+}
