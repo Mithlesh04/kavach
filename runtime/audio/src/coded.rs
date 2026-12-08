@@ -50,8 +50,9 @@ pub(crate) struct Coded<'s> {
     /// The frames the file says it has, where it says so exactly (FLAC,
     /// and MP3 with an encoder's tag): fewer decoded means it is cut.
     stated: Option<u64>,
-    /// Frames still to drop after a seek, to land on the frame asked for.
-    skip: u64,
+    /// After a seek, the frame asked for: what a packet decodes before it
+    /// is dropped, by the packet's timestamp.
+    target: Option<u64>,
     samples: Vec<f32>,
 }
 
@@ -95,7 +96,7 @@ pub(crate) fn open<'s>(source: Box<dyn MediaSource + 's>) -> Result<Coded<'s>, S
         rate,
         channels: u16::try_from(channels).unwrap_or(u16::MAX),
         stated,
-        skip: 0,
+        target: None,
         samples: Vec::new(),
     })
 }
@@ -114,24 +115,28 @@ impl Coded<'_> {
             if packet.track_id != self.track {
                 continue;
             }
+            let first = self.frames(packet.pts.get());
             let decoded = self.decoder.decode(&packet).map_err(|e| e.to_string())?;
             if decoded.spec().channels().count() != n {
                 return Err("its channels change".into());
             }
             decoded.copy_to_vec_interleaved(&mut self.samples);
-            let dropped = usize::try_from(self.skip)
+            let early = self.target.map_or(0, |t| t.saturating_sub(first));
+            let dropped = usize::try_from(early)
                 .unwrap_or(usize::MAX)
                 .min(self.samples.len() / n);
-            self.skip -= dropped as u64;
             if self.samples.len() > dropped * n {
+                self.target = None;
                 return Ok(Some(self.samples[dropped * n..].to_vec()));
             }
         }
     }
 
     /// Goes to frame `frame` from the start, exactly: the reader goes to
-    /// the packet holding it, and the frames before it are dropped as
-    /// they are decoded. `false` when it can't (past the end, say).
+    /// a packet at or before it, and the frames before it are dropped as
+    /// they are decoded (a decoder may give nothing for the first packet
+    /// after a seek, so each packet's own timestamp says where its frames
+    /// are). `false` when it can't (past the end, say).
     pub(crate) fn seek(&mut self, frame: u64) -> bool {
         // The frame in the track's time base: its timestamp.
         let ts = match self.time_base {
@@ -148,12 +153,11 @@ impl Coded<'_> {
             ts: Timestamp::new(ts),
             track_id: self.track,
         };
-        let Ok(at) = self.format.seek(SeekMode::Accurate, to) else {
+        if self.format.seek(SeekMode::Accurate, to).is_err() {
             return false;
-        };
+        }
         self.decoder.reset();
-        let (wanted, landed) = (at.required_ts.get(), at.actual_ts.get());
-        self.skip = self.frames(wanted).saturating_sub(self.frames(landed));
+        self.target = Some(frame);
         true
     }
 
