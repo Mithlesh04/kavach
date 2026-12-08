@@ -213,7 +213,7 @@ impl VisitMut for Once<'_, '_> {
                 self.loops = loops;
                 self.later = outer;
             }
-            ExprKind::List(xs) | ExprKind::Tuple(xs) => {
+            ExprKind::List(xs) | ExprKind::ListOf(xs) | ExprKind::Tuple(xs) => {
                 let held = xs.iter().find(|x| self.is_stream(x)).map(|x| x.span);
                 walk_expr(self, e);
                 if let Some(at) = held {

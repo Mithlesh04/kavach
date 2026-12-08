@@ -108,7 +108,8 @@ fn tail(b: &Block, uses: &[u32]) -> bool {
 fn out(e: &Expr, uses: &[u32]) -> bool {
     match &e.kind {
         ExprKind::Name(n) => uses.contains(&n.span.start),
-        ExprKind::List(es) | ExprKind::Tuple(es) => any(es, uses),
+        ExprKind::List(es) | ExprKind::ListOf(es) | ExprKind::Tuple(es) => any(es, uses),
+        ExprKind::ItemsFor { body, .. } => tail(body, uses),
         ExprKind::Map(kv) => any(kv.iter().flat_map(|(k, v)| [k, v]), uses),
         ExprKind::AnonRecord(fs) => any(fs.iter().map(|(_, e)| e), uses),
         ExprKind::With { base, fields } => {

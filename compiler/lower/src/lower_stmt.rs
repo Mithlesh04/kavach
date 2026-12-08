@@ -278,7 +278,7 @@ impl<'a> Lowerer<'a> {
         Ok(())
     }
 
-    fn for_loop(
+    pub(crate) fn for_loop(
         &mut self,
         pattern: &'a ast::Pattern,
         iter: &'a ast::Expr,

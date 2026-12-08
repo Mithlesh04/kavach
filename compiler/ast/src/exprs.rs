@@ -4,7 +4,7 @@
 
 //! Expressions, statements and patterns.
 
-use crate::{Ident, Path, Span, TypeExpr};
+use crate::{Ident, Pattern, Span, TypeExpr};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Block {
@@ -178,6 +178,21 @@ pub enum ExprKind {
     /// The implicit value of a dot lambda: `.status` in `filter(.status == Paid)`.
     It,
     List(Vec<Expr>),
+    /// `[header, if signed_in { avatar }, for x in xs { row(x) }]`: a list
+    /// literal with `if` or `for` items (spec 2.2). An item `if` with no
+    /// `else` gets [`ExprKind::NoItem`] as its `else`, and the last
+    /// expression of each item body is an item again.
+    ListOf(Vec<Expr>),
+    /// `for x in xs { row(x) }` as an item of a [`ExprKind::ListOf`]: the
+    /// body's last expression, once a round. `break` and `continue` can't
+    /// leave it.
+    ItemsFor {
+        pattern: Box<Pattern>,
+        iter: Box<Expr>,
+        body: Block,
+    },
+    /// The `else` of an item `if` written without one: no item.
+    NoItem,
     Map(Vec<(Expr, Expr)>),
     Tuple(Vec<Expr>),
     /// `(on: f, retries: 3)`: an anonymous record (spec 2.14).
@@ -389,83 +404,6 @@ impl BinaryOp {
             Default => "??",
         }
     }
-}
-
-#[derive(Clone, Debug, PartialEq)]
-pub struct Pattern {
-    pub kind: PatternKind,
-    pub span: Span,
-}
-
-/// Patterns in `match`, `let` and `for` (spec 4.3).
-#[derive(Clone, Debug, PartialEq)]
-pub enum PatternKind {
-    Wildcard,
-    Binding(Ident),
-    /// `s: String` in a `match` on an inline union (spec 2.6): the member
-    /// of that type, named `s` (`_` for no name).
-    Typed(Ident, TypeExpr),
-    Literal(Expr),
-    Range {
-        lo: Expr,
-        hi: Expr,
-        inclusive: bool,
-    },
-    Tuple(Vec<Pattern>),
-    None,
-    /// `Paid`, `Circle(radius)`, `Rect(width: w, height: _)`, `Shape.Circle`.
-    Variant {
-        path: Path,
-        fields: Option<Vec<FieldPattern>>,
-    },
-    /// `ok(value)` and `err(e)` for calls that can fail (spec 5.4).
-    Ok(Box<Pattern>),
-    Err(Box<Pattern>),
-    /// `[first, second = 0, ...rest]` in `const` and `let` (spec 1.12).
-    List {
-        items: Vec<ListItem>,
-        rest: Option<Ident>,
-    },
-    /// `{ name, age: years, city = "unknown" }` in `const` and `let`
-    /// (spec 1.12).
-    Record(Vec<RecordFieldPattern>),
-}
-
-/// An item of a list pattern: a name or `_`, maybe with a default. On a
-/// map, `key` says which value it takes (`"asha": a`, `host: server`);
-/// a bare name takes the text key spelled like it (spec 1.12).
-#[derive(Clone, Debug, PartialEq)]
-pub struct ListItem {
-    pub key: Option<MapKey>,
-    pub pattern: Pattern,
-    pub default: Option<Expr>,
-}
-
-/// The key of a map pattern's item.
-#[derive(Clone, Debug, PartialEq)]
-pub enum MapKey {
-    /// `host:`: the text key `"host"`.
-    Name(Ident),
-    /// `"asha":` or `7:`.
-    Literal(Expr),
-}
-
-/// A field of a record pattern: `name`, `age: years`, `city = "?"`, or
-/// `home: { city }`, a pattern nested in it.
-#[derive(Clone, Debug, PartialEq)]
-pub struct RecordFieldPattern {
-    pub field: Ident,
-    /// What takes the field: a name (`field` itself unless renamed), or
-    /// a nested pattern.
-    pub pattern: Pattern,
-    pub default: Option<Expr>,
-}
-
-/// `radius` (binds the field of that name) or `width: w`.
-#[derive(Clone, Debug, PartialEq)]
-pub struct FieldPattern {
-    pub name: Option<Ident>,
-    pub pattern: Pattern,
 }
 
 /// How a spawned task runs (spec 9.8, decision 0069).

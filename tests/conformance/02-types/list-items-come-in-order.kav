@@ -1,0 +1,9 @@
+// Rule: A list literal may hold `if` and `for` items among its plain ones; the items come in the order written.
+// Spec: 2.2
+// expect output: ["Home", "Profile", "a!", "b!", "Help"]
+
+fn main() {
+    const signed_in = true
+    const pages = ["a", "b"]
+    print(["Home", if signed_in { "Profile" }, for p in pages { p + "!" }, "Help"])
+}

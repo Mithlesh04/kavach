@@ -260,8 +260,18 @@ pub fn walk_expr<V: VisitMut + ?Sized>(v: &mut V, e: &mut Expr) {
                 }
             }
         }
-        ExprKind::List(items) | ExprKind::Tuple(items) | ExprKind::Dims(items) => {
-            items.iter_mut().for_each(|x| v.expr(x))
+        ExprKind::List(items)
+        | ExprKind::ListOf(items)
+        | ExprKind::Tuple(items)
+        | ExprKind::Dims(items) => items.iter_mut().for_each(|x| v.expr(x)),
+        ExprKind::ItemsFor {
+            pattern,
+            iter,
+            body,
+        } => {
+            v.pattern(pattern);
+            v.expr(iter);
+            walk_block(v, body);
         }
         ExprKind::FromEnd(x) => v.expr(x),
         ExprKind::Part { start, end, step } => {
@@ -398,6 +408,7 @@ pub fn walk_expr<V: VisitMut + ?Sized>(v: &mut V, e: &mut Expr) {
         | ExprKind::It
         | ExprKind::Break(_)
         | ExprKind::Continue(_)
+        | ExprKind::NoItem
         | ExprKind::Error => {}
     }
 }

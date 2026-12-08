@@ -282,6 +282,13 @@ pub fn expr(e: &Expr) -> String {
         ExprKind::SelfValue => "self".to_string(),
         ExprKind::It => "it".to_string(),
         ExprKind::List(items) => format!("(list {})", list(items, expr)),
+        ExprKind::ListOf(items) => format!("(list-of {})", list(items, expr)),
+        ExprKind::ItemsFor {
+            pattern: p,
+            iter,
+            body,
+        } => format!("(items-for {} {} {})", pattern(p), expr(iter), block(body)),
+        ExprKind::NoItem => "no-item".to_string(),
         ExprKind::AnonRecord(fs) => format!(
             "(anon {})",
             list(fs, |(n, x)| format!("{}: {}", n.name, expr(x)))

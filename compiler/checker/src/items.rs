@@ -435,7 +435,7 @@ impl Checker<'_> {
     }
 
     /// The element type when looping over `t`.
-    fn item_type(&mut self, t: &Ty, iter: &Expr) -> Ty {
+    pub(crate) fn item_type(&mut self, t: &Ty, iter: &Expr) -> Ty {
         match self.inf.resolve(t) {
             Ty::List(item) | Ty::Set(item) | Ty::Range(item) => *item,
             // Oldest first (spec 2.2).

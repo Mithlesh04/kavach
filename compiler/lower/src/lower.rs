@@ -156,6 +156,10 @@ pub(crate) struct Lowerer<'a> {
     /// The blocks given to a call being lowered (`lower_scoped.rs`): the
     /// local holding each one's depth, and how many loops were open.
     pub(crate) scoped_depths: Vec<(Local, usize)>,
+    /// The bodies of a list literal's `if` and `for` items being lowered
+    /// (`lower_list_items.rs`): each one's span, its list's local and
+    /// item type.
+    pub(crate) item_bodies: Vec<((u32, u32), (Local, Type))>,
 }
 
 /// Lowers a checked file, or reports the first feature the native
@@ -207,6 +211,7 @@ fn lower_all(
         passes: passes.clone(),
         decl,
         blobs: Vec::new(),
+        item_bodies: Vec::new(),
         fn_ids: HashMap::new(),
         on_cores: std::collections::HashSet::new(),
         spread_sum: None,

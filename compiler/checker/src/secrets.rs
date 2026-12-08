@@ -166,9 +166,10 @@ impl Checker<'_> {
                 self.find_secrets(first, out);
                 links.iter().for_each(|(_, x)| self.find_secrets(x, out));
             }
-            ExprKind::List(xs) | ExprKind::Tuple(xs) | ExprKind::Dims(xs) => {
-                xs.iter().for_each(|x| self.find_secrets(x, out))
-            }
+            ExprKind::List(xs)
+            | ExprKind::ListOf(xs)
+            | ExprKind::Tuple(xs)
+            | ExprKind::Dims(xs) => xs.iter().for_each(|x| self.find_secrets(x, out)),
             ExprKind::Map(pairs) => pairs.iter().for_each(|(k, v)| {
                 self.find_secrets(k, out);
                 self.find_secrets(v, out);
@@ -207,6 +208,7 @@ impl Checker<'_> {
                 .iter()
                 .for_each(|arm| self.find_secrets(&arm.body, out)),
             ExprKind::Block(b)
+            | ExprKind::ItemsFor { body: b, .. }
             | ExprKind::Arena(b)
             | ExprKind::Unsafe(b)
             | ExprKind::Scoped { body: b, .. }

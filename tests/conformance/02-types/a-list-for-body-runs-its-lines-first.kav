@@ -1,0 +1,14 @@
+// Rule: A list literal's `for` body is a block: its lines run in order each round, and its last line is the item.
+// Spec: 2.2
+// expect output: ["1: a", "2: b"]
+
+fn main() {
+    const letters = ["a", "b"]
+    let n = 0
+    const lines = [for l in letters {
+        n += 1
+        const label = `{n}: {l}`
+        label
+    }]
+    print(lines)
+}

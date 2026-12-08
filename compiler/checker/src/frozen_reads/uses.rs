@@ -364,7 +364,7 @@ impl VisitMut for Uses<'_, '_> {
                 let (callee, args) = (callee.clone(), args.clone());
                 self.call(&callee, &args);
             }
-            ExprKind::List(xs) | ExprKind::Tuple(xs) => {
+            ExprKind::List(xs) | ExprKind::ListOf(xs) | ExprKind::Tuple(xs) => {
                 for x in xs {
                     self.not(x, (Code::Check, "puts `{}` in a new value"));
                 }

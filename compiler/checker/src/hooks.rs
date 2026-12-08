@@ -269,6 +269,18 @@ impl VisitMut for Walk<'_, '_> {
                     otherwise.iter_mut().for_each(|o| w.expr(o));
                 });
             }
+            // A list literal's `for` (spec 2.2) is a loop.
+            ExprKind::ItemsFor {
+                pattern,
+                iter,
+                body,
+            } => {
+                self.expr(iter);
+                self.within(LOOP, in_hook, |w| {
+                    w.pattern(pattern);
+                    walk_block(w, body);
+                });
+            }
             ExprKind::Match { scrutinee, arms } => {
                 self.expr(scrutinee);
                 self.within(MATCH, in_hook, |w| {

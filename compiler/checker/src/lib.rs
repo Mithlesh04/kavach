@@ -81,6 +81,7 @@ mod joined_chains;
 mod json;
 mod json_texts;
 mod lambdas;
+mod list_items;
 mod list_keys;
 mod literal_values;
 mod literals;

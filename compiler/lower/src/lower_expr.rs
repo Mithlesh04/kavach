@@ -370,6 +370,7 @@ impl<'a> Lowerer<'a> {
                 }
                 K::List(values)
             }
+            ExprKind::ListOf(items) => self.list_of(items, ty, e.span)?,
             ExprKind::Map(entries) => {
                 let Some(Shape::Map(k, v)) = self.shapes.shape(ty).cloned() else {
                     return Err(self.unsupported("this map", e.span));

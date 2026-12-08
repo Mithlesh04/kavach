@@ -1,0 +1,13 @@
+// Rule: An `if` inside a list literal with no `else` gives no item when its condition is false.
+// Spec: 2.2
+// expect output: [1, 3]
+// expect output: [1, 2, 3]
+
+fn row(extra: Bool) -> [Int] {
+    [1, if extra { 2 }, 3]
+}
+
+fn main() {
+    print(row(false))
+    print(row(true))
+}

@@ -1,0 +1,14 @@
+// Rule: `break` and `continue` can't leave a list literal's `for`; a loop inside its body may use them for itself.
+// Spec: 2.2
+// expect compile error
+
+fn main() {
+    const xs = [1, 2, 3]
+    const small = [for x in xs {
+        if x > 2 {
+            break                    // error: can't leave the `for` of a list literal
+        }
+        x
+    }]
+    print(small)
+}

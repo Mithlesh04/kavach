@@ -143,7 +143,9 @@ impl Checker<'_> {
                 .and_then(|c| c.self_ty.clone())
                 .unwrap_or(Ty::Error),
             ExprKind::It => self.its.last().cloned().unwrap_or(Ty::Error),
-            ExprKind::List(items) => self.list_literal(items, expected),
+            ExprKind::List(items) | ExprKind::ListOf(items) => self.list_literal(items, expected),
+            ExprKind::ItemsFor { .. } => self.items_for(e, expected),
+            ExprKind::NoItem => Ty::Never,
             ExprKind::Map(entries) => self.dict_literal(entries, expected),
             ExprKind::Tuple(items) => self.tuple_literal(items, expected),
             ExprKind::AnonRecord(fields) => self.record_literal(fields, expected),

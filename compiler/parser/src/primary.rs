@@ -299,7 +299,8 @@ impl Parser<'_> {
         if self.eat(&TokenKind::RBracket) {
             return ExprKind::List(Vec::new());
         }
-        let first = self.expr();
+        let mut forms = false;
+        let first = self.list_item(&mut forms);
         let kind = if self.eat(&TokenKind::Colon) {
             self.error(
                 open,
@@ -316,9 +317,14 @@ impl Parser<'_> {
         } else {
             let mut items = vec![first];
             while self.eat(&TokenKind::Comma) && !self.at(&TokenKind::RBracket) {
-                items.push(self.expr());
+                items.push(self.list_item(&mut forms));
             }
-            ExprKind::List(items)
+            // `if` and `for` items (spec 2.2).
+            if forms {
+                ExprKind::ListOf(items)
+            } else {
+                ExprKind::List(items)
+            }
         };
         self.expect(&TokenKind::RBracket, "`]`");
         kind

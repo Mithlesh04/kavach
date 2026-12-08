@@ -1,0 +1,10 @@
+// Rule: The last line of a list literal's `for` body may be an `if` or a `for` again, giving its items each round.
+// Spec: 2.2
+// expect output: [1, 2, 3, 4]
+// expect output: [2, 4]
+
+fn main() {
+    const rows = [[1, 2], [3, 4]]
+    print([for row in rows { for n in row { n } }])
+    print([for row in rows { for n in row { if n % 2 == 0 { n } } }])
+}

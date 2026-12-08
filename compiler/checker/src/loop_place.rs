@@ -280,6 +280,10 @@ impl Checker<'_> {
     /// `break` or `continue` (`what`), maybe to the loop labeled `label`:
     /// one must be around it, in this function (spec 4.6).
     pub(crate) fn check_jump(&mut self, label: &Option<Ident>, what: &str, span: Span) {
+        if self.loops.is_empty() && self.in_items {
+            self.error(span, Code::WrongPlace, format!("`{what}` can't leave the `for` of a list literal, which gives an item each round: to leave an item out, put an `if` around it (spec 2.2)"));
+            return;
+        }
         let Some(l) = label else {
             return;
         };

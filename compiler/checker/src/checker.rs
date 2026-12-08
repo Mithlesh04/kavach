@@ -225,6 +225,8 @@ pub(crate) struct Checker<'a> {
     /// their labels (spec 4.6). A function's or lambda's body starts with
     /// none: a `break` can't leave it.
     pub(crate) loops: Vec<Option<String>>,
+    /// Inside the body of a list literal's `for` (spec 2.2).
+    pub(crate) in_items: bool,
     /// Inside `require`, `ensure`, `example` or `invariant` (spec 7.5).
     pub(crate) in_contract: bool,
     /// Inside `example`: a call that can fail needs no `try` (spec 7.6).
@@ -404,6 +406,7 @@ impl<'a> Checker<'a> {
             loud_lambdas: HashSet::new(),
             chain_steps: HashMap::new(),
             loops: Vec::new(),
+            in_items: false,
             in_contract: false,
             in_example: false,
             record: None,

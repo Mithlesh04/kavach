@@ -66,6 +66,7 @@ mod lower_json_texts;
 mod lower_json_wholes;
 mod lower_labels;
 mod lower_lambda;
+mod lower_list_items;
 mod lower_literal_values;
 mod lower_loaded;
 mod lower_log;

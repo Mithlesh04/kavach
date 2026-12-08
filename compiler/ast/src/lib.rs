@@ -9,6 +9,7 @@
 mod exprs;
 mod gpu_numbers;
 mod items;
+mod patterns;
 pub mod rounds;
 mod types;
 pub mod visit;
@@ -17,6 +18,7 @@ pub use exprs::*;
 pub use gpu_numbers::{GpuNumberAt, highest_gpu};
 pub use items::*;
 pub use kavach_lexer::{Code, Span};
+pub use patterns::*;
 pub use types::*;
 
 /// A name as written in the source.

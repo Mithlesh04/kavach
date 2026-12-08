@@ -223,3 +223,29 @@ fn is_checks_a_type() {
         ),
     ]);
 }
+
+/// `if` and `for` items in a list literal (spec 2.2): an item `if` with
+/// no `else` gets `no-item`, and the last line of an item body is an
+/// item again. A plain `if` with `else` keeps the plain list.
+#[test]
+fn if_and_for_items_in_a_list() {
+    check_all(&[
+        (
+            "[a, if c { b }, for x in xs { f(x) }]",
+            "(list-of a (if c {b} no-item) (items-for x xs {(call f x)}))",
+        ),
+        ("[if c { a } else { b }]", "(list (if c {a} {b}))"),
+        (
+            "[if let u = user { u } else if d { e }]",
+            "(list-of (if-let u user {u} (if d {e} no-item)))",
+        ),
+        (
+            "[for r in rows { for c in r { c } }]",
+            "(list-of (items-for r rows {(items-for c r {c})}))",
+        ),
+        (
+            "[for r in rows {\n  const n = r * 2\n  if n > 2 { n }\n}]",
+            "(list-of (items-for r rows {(const n (* r 2)) (if (> n 2) {n} no-item)}))",
+        ),
+    ]);
+}

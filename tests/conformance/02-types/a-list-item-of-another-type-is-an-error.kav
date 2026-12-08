@@ -1,0 +1,9 @@
+// Rule: Each item a list literal's `if` or `for` gives has the list's item type: another type is a compile error.
+// Spec: 2.2
+// expect compile error
+
+fn main() {
+    const counts = [1, 2]
+    const names: [String] = [for n in counts { n }]      // error: expected `String`, found `Int`
+    print(names)
+}

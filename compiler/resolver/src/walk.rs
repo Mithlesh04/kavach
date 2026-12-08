@@ -93,8 +93,23 @@ impl Resolver {
                     self.expr(x);
                 }
             }
-            ExprKind::List(items) | ExprKind::Tuple(items) | ExprKind::Dims(items) => {
-                items.iter().for_each(|x| self.expr(x))
+            ExprKind::List(items)
+            | ExprKind::ListOf(items)
+            | ExprKind::Tuple(items)
+            | ExprKind::Dims(items) => items.iter().for_each(|x| self.expr(x)),
+            // As a `for` loop's (spec 2.2).
+            ExprKind::ItemsFor {
+                pattern,
+                iter,
+                body,
+            } => {
+                self.expr(iter);
+                self.push();
+                let first = self.res.defs.len();
+                self.pattern(pattern, false);
+                self.taken.extend(first..self.res.defs.len());
+                self.block(body);
+                self.pop();
             }
             ExprKind::Part { start, end, step } => {
                 for x in [start, end, step].into_iter().flatten() {
@@ -270,6 +285,7 @@ impl Resolver {
             | ExprKind::Return(None)
             | ExprKind::Break(_)
             | ExprKind::Continue(_)
+            | ExprKind::NoItem
             | ExprKind::Error => {}
         }
     }

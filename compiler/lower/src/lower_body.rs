@@ -143,6 +143,10 @@ impl<'a> Lowerer<'a> {
         want_value: bool,
         out: &mut ir::Block,
     ) -> Lowered<()> {
+        // The body of a list literal's `if` or `for` (spec 2.2).
+        if self.item_block(b, out)? {
+            return Ok(());
+        }
         for (i, s) in b.stmts.iter().enumerate() {
             match (&s.kind, want_value && i + 1 == b.stmts.len()) {
                 // `return`, `break` and `continue` leave instead of giving a

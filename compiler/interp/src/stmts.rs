@@ -6,6 +6,7 @@
 //! `patterns.rs`.
 
 use crate::interp::Interp;
+use crate::list_items::LoopBody;
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::*;
 use std::rc::Rc;
@@ -19,7 +20,7 @@ impl<'a> Interp<'a> {
 
     /// Ends block `b`, which gave `result`.
     #[inline(never)]
-    fn end_block(&mut self, b: &'a Block, result: Eval<'a>) -> Eval<'a> {
+    pub(crate) fn end_block(&mut self, b: &'a Block, result: Eval<'a>) -> Eval<'a> {
         // The block's variables end here, the last made first (spec 6.1).
         let made = self.block_lets.pop().unwrap_or_default();
         for def in made.iter().rev() {
@@ -87,7 +88,10 @@ impl<'a> Interp<'a> {
                 pattern,
                 iter,
                 body,
-            } => self.for_loop(label, place.as_ref(), pattern, iter, body, s.span),
+            } => {
+                let body = LoopBody::Run(body);
+                self.for_loop(label, place.as_ref(), pattern, iter, body, s.span)
+            }
             StmtKind::While { label, cond, body } => self.while_loop(label, cond, body, s.span),
             StmtKind::Assert(e) => self.assert_stmt(e),
         }
@@ -128,15 +132,16 @@ impl<'a> Interp<'a> {
     }
 
     /// A `for` loop. `on cores` and `on threads` (spec 4.9) give the
-    /// one-core result, so the interpreter runs the rounds in order.
+    /// one-core result, so the interpreter runs the rounds in order. A
+    /// list literal's `for` (spec 2.2) adds an item each round.
     #[inline(never)]
-    fn for_loop(
+    pub(crate) fn for_loop(
         &mut self,
         label: &'a Option<Ident>,
         place: Option<&'a LoopPlace>,
         pattern: &'a Pattern,
         iter: &'a Expr,
-        body: &'a Block,
+        mut body: LoopBody<'a, '_>,
         span: Span,
     ) -> Eval<'a> {
         // `cores(n)`, `threads(n)`: worked out first, at least 1.
@@ -191,7 +196,7 @@ impl<'a> Interp<'a> {
                 Value::Range(a, b, k) => (*a..*b).map(|n| Value::Int(n, *k)).collect(),
                 _ => Vec::new(),
             };
-            if let Some(done) = self.on_threads(count, pattern, items, body, span)? {
+            if let Some(done) = self.on_threads(count, pattern, items, body.block(), span)? {
                 return Ok(done);
             }
         }
@@ -281,7 +286,10 @@ impl<'a> Interp<'a> {
             }
             self.step(span)?;
             let bound = self.bind_all(pattern, &item)?.unwrap_or_default();
-            let ran = self.block(body);
+            let ran = match &mut body {
+                LoopBody::Run(b) => self.block(b),
+                LoopBody::Items(b, out) => self.block_items(b, out).map(|()| Value::Unit),
+            };
             // The round's names end with its block (spec 6.1).
             self.unbind(&bound);
             match ran {

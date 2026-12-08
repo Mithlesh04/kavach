@@ -162,6 +162,10 @@ impl<'a> Interp<'a> {
                 let list = Value::List(Rc::new(self.eval_all(items)?.into()));
                 self.limited(e.span, list)
             }
+            ExprKind::ListOf(items) => {
+                let list = Value::List(Rc::new(self.list_of(items)?.into()));
+                self.limited(e.span, list)
+            }
             ExprKind::Tuple(items) => Ok(Value::Tuple(self.eval_all(items)?)),
             ExprKind::Map(entries) => {
                 let mut map = MapValue::default();
@@ -353,9 +357,11 @@ impl<'a> Interp<'a> {
             ExprKind::Spawn(kind, x, within) => self.spawn_within(*kind, x, within.as_deref()),
             ExprKind::Error => Err(self.panic("this code has a compile error", e.span)),
             // Only inside `[ ]`, where `index_form` reads them (spec 2.19).
-            ExprKind::FromEnd(_) | ExprKind::Part { .. } | ExprKind::Dims(_) => {
-                Err(self.panic("this is only written inside `[ ]`", e.span))
-            }
+            ExprKind::FromEnd(_)
+            | ExprKind::Part { .. }
+            | ExprKind::Dims(_)
+            | ExprKind::ItemsFor { .. }
+            | ExprKind::NoItem => Err(self.panic("this is only written inside `[ ]`", e.span)),
             ExprKind::Name(_)
             | ExprKind::Binary(..)
             | ExprKind::Compare(..)

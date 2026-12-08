@@ -234,3 +234,32 @@ print(seen[-0.0] ?? "missing")       // zero
 print(Set.of(nan, nan, 0.0, -0.0).len())   // 2
 const grid: {(Int, Int): String} = {(0, 0): "start"}
 ```
+
+**`if` and `for` inside a list literal** ([decision 0201](../../decisions/0201-if-and-for-in-list-literals.md)). An item of a list literal may be an `if` or a `for`. An `if` gives its branch's item, or no item when its condition is false and it has no `else`. A `for` gives one item each round. They mix with plain items, and the items come in the order written:
+
+```kavach
+fn menu(signed_in: Bool, pages: [String]) -> [String] {
+    ["Home", if signed_in { "Profile" }, for p in pages { p + "!" }, "Help"]
+}
+
+print(menu(true, ["a", "b"]))    // ["Home", "Profile", "a!", "b!", "Help"]
+print(menu(false, []))           // ["Home", "Help"]
+```
+
+- The body of each is a block, as anywhere (1.4): its lines run in order, and its last line is the item. A `const` made there is the body's own.
+- That last line may be an `if` or a `for` again, which gives its items in its place: `[for row in rows { for n in row { n } }]` gives every number of every row.
+- `if let` (2.7), `else` and `else if` work as in a plain `if`: `[if let name = user { name } else { "guest" }]`.
+- Every item has the list's item type, worked out from all the items as for a plain literal, or given by the type the list is expected to have. An item of another type is a compile error at that item.
+- `break` and `continue` can't leave a list literal's `for`, since each round gives an item: they are compile errors there (`wrong-place`, 13.6). To leave an item out, put an `if` around it. A loop inside the body may still use them for itself. `return`, `try` and `fail` work as in any expression.
+- A `for` here takes no label and no `on cores`.
+- Its length is known only while running, so the list is not a literal with a count (above): where a limited type is expected, it is made with `try`, as a plain list is.
+
+```kavach
+const rows = [[1, 2], [3, 4]]
+const evens = [for row in rows { for n in row { if n % 2 == 0 { n } } }]   // [2, 4]
+const lines = [for l in ["a", "b"] {
+    const shout = l + "!"
+    shout
+}]                                                                       // ["a!", "b!"]
+const bad: [String] = [for n in [1, 2] { n }]       // compile error: expected `String`, found `Int`
+```

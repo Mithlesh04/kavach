@@ -44,6 +44,7 @@ Each section is a file of its own: new sections go at the end, with the next num
 - **`BigInt` and bits:** should `& | ^ << >> ~` work on `BigInt`, as on the other whole numbers? Not yet.
 - **`BigInt` back to `Int`:** comes with the conversions planned for every built-in type (`Int(b)`, failing when it doesn't fit).
 - **A number type's range as constants:** `Int.max` and the like are a compile error today, since `max` is already a method (`a.max(b)`); names such as `Int.largest` and `Int.smallest`, or none, with `checked_add` and the others (5.6) for arithmetic that may not fit.
+- **Several items a round in a list literal's `for`** (2.2), for a maintainer's review: built 2026-12-08 with one item a round, the body's last line, so the body stays a plain block. `for x in xs { a(x), b(x) }` or a spread (`[a, ...rest]`) would give several; a nested `for` over a list does it today. Also for review: `break` and `continue` refused there, and no label or `on cores` on that `for`.
 - **Types made from other types** (2.24): giving a `partial` field only when an optional holds a value, and the default values of kept fields, are not decided. The questions are listed in 2.24.
 
 Decisions are recorded in [0013](../../decisions/0013-core-language-decisions.md) and, for `Json`, [0019](../../decisions/0019-json-values.md).
