@@ -197,7 +197,10 @@ fn a_schema_file_is_read_once_and_watched() {
 /// watched; a file that is there is read; a folder is still an error.
 #[test]
 fn an_optional_schema_file_may_be_missing() {
-    let root = package("schema-optional", &[("db/schema.sql", b"create table t (id int);")]);
+    let root = package(
+        "schema-optional",
+        &[("db/schema.sql", b"create table t (id int);")],
+    );
     let main = root.join("src/main.kav").to_string_lossy().to_string();
     let optional = |at: u32, path: &str| LiteralUse {
         schema_optional: true,
@@ -208,12 +211,19 @@ fn an_optional_schema_file_may_be_missing() {
     read_schemas(&mut uses, |_| main.as_str(), &mut found);
     assert!(found.errors.is_empty(), "{:?}", found.errors);
     assert!(uses.iter().all(|u| u.schema_text.as_deref() == Some("")));
-    assert_eq!(found.files, [root.join("db").join("none.sql")], "watched, once");
+    assert_eq!(
+        found.files,
+        [root.join("db").join("none.sql")],
+        "watched, once"
+    );
     let mut uses = [optional(10, "db/schema.sql")];
     let mut found = Found::default();
     read_schemas(&mut uses, |_| main.as_str(), &mut found);
     assert!(found.errors.is_empty(), "{:?}", found.errors);
-    assert_eq!(uses[0].schema_text.as_deref(), Some("create table t (id int);"));
+    assert_eq!(
+        uses[0].schema_text.as_deref(),
+        Some("create table t (id int);")
+    );
     let mut uses = [optional(10, "db")];
     let mut found = Found::default();
     read_schemas(&mut uses, |_| main.as_str(), &mut found);
