@@ -1,0 +1,14 @@
+// Rule: Showing a notification needs `uses Window`: it shows something on the screen.
+// Spec: 14.30, 8.1
+// expect compile error
+
+use std.app
+
+pub fn done() ! AppError uses Console {
+    try app.notify("Done", "Saved")   // error: `done` uses Window (through `notify`), but its `uses` clause doesn't list it
+    print("told")
+}
+
+fn main() {
+    done() catch _ => print("no notification")
+}

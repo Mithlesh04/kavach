@@ -339,6 +339,11 @@ MachineKeepAwake,
 /// (`runtime/native/src/rt_run.rs`), as it starts another program.
 RunOpen,
     std app.open_id(target: String) -> nothing ! AppError
+/// `app.notify(title, text)` (spec 14.30): title `a` and text `b` (both
+/// owned) shown among the system's notifications; can fail
+/// (`runtime/native/src/rt_machine.rs`, `kavach_runtime_process::notify`).
+MachineNotify,
+    std app.notify_id(title: String, text: String) -> nothing ! AppError
 // Lowered without an op of their own (`compiler/lower/src/lower_std.rs`).
 _,
     time.freeze(ms: Int)

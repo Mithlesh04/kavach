@@ -1,0 +1,11 @@
+// Rule: Under `kavach test`, with `Window` faked, `app.notify` shows nothing, records nothing and succeeds, whatever its title and text hold.
+// Spec: 14.30, 11.5, 11.8
+// expect test pass
+
+use std.app
+
+test "a notification shows nothing under the fake Window" uses Window {
+    app.notify("Export done", "Saved a.csv") catch e => panic(`{e}`)
+    app.notify("<b>bold?</b> & more", "") catch e => panic(`{e}`)
+    app.notify("", `two\nlines`) catch e => panic(`{e}`)
+}

@@ -13,7 +13,7 @@ A capability is permission to affect the outside world. Built-in capabilities:
 | `Ai` | Calling AI models (`ask<T>`) |
 | `Clipboard` | Reading and writing the clipboard (14.17): what a person copied is private |
 | `Serial` | Serial ports (14.18): boards, sensors, modems and other devices on a cable |
-| `Window` | Opening windows and reading their window events (14.22); the system's dialogs and keeping the screen awake (14.30) |
+| `Window` | Opening windows and reading their window events (14.22); the system's dialogs, keeping the screen awake and notifications (14.30) |
 | `Gpu` | Choosing which GPU runs the program's GPU work, and listing the GPUs (15.6). Running a `gpu fn` needs none |
 | `Input` | The keyboard, the mouse and text typed in a program's own windows (14.22), and gamepads (14.26) |
 | `Process` | Running other programs (14.23), and opening a link or file with the system's program (14.30); `Process("name")` only that one |

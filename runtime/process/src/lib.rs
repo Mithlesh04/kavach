@@ -219,6 +219,7 @@ pub mod fonts;
 pub mod locale;
 pub mod machine;
 pub mod monitors;
+pub mod notify;
 pub mod open;
 pub mod parts;
 #[cfg(target_os = "linux")]

@@ -1,6 +1,6 @@
 # 14.30 std.app
 
-What a desktop program or game needs from the system it runs on ([decision 0118](../../decisions/0118-app-folders-crash-reports-and-dialogs.md)): its own folders for saves, settings and caches, a report when it crashes, the system's dialogs, the person's languages and region, keeping the screen awake, and opening a link or file with the program the person chose for it.
+What a desktop program or game needs from the system it runs on ([decision 0118](../../decisions/0118-app-folders-crash-reports-and-dialogs.md)): its own folders for saves, settings and caches, a report when it crashes, the system's dialogs, the person's languages and region, keeping the screen awake, opening a link or file with the program the person chose for it, and showing a notification ([decision XXXX](../../decisions/XXXX-notifications-by-hand.md)).
 
 ```kavach
 use std.app
@@ -138,6 +138,28 @@ fn show_help() ! AppError uses Process {
 - It gives back once the system was asked. It doesn't wait for the program, nor say whether the program opened the file. Windows asks its shell (`ShellExecuteW`), which fails with `Unavailable` when there is no such file or no program opens its kind; Linux starts `xdg-open` and macOS `open`, which fail only when they are missing.
 - Under `kavach test` nothing is opened: `app.open` checks its target as above, then gives back as if the system had opened it. A `test` block given `Process` opens nothing either.
 
+**Notifications.** `app.notify(title, text) ! AppError` shows a short message among the system's notifications, as a chat program says a message came or a long job says it is done. The person sees it even when the program's window is hidden or behind others. It needs `Window`: it shows something on the screen.
+
+```kavach
+use std.app
+
+fn exported(file: String) uses Window {
+    app.notify("Export done", `Saved {file}`) catch _ => app.message("Export done", `Saved {file}`)
+}
+```
+
+- `title` is the first line, in bold where the system shows it so, and `text` the lines under it. Both are plain text: a `<` or `&` is shown as it is, never read as markup. Control characters other than tabs and line breaks are left out.
+- It gives back once the system has the notification. It doesn't wait for the person, nor say whether they saw it: when they turned off the program's notifications, or chose "do not disturb", they see nothing, and the call still succeeds.
+- It fails with `Unavailable` where the system can't show notifications: where they aren't built yet (below), or when the system refuses.
+- Clicking a notification, buttons, pictures, sounds, and changing or removing one already shown are not part of it.
+- Under `kavach test`, with `Window` faked (11.5, 11.8), it shows nothing, records nothing and succeeds.
+
+| System | How |
+|---|---|
+| Windows | A toast, through WinRT's `ToastNotificationManager`, from a thread of its own. Windows shows a program's toasts only under a name registered for it, so the first notification writes one key for the person: `HKEY_CURRENT_USER\Software\Classes\AppUserModelId\Kavach.<name>`, whose `DisplayName` is `<name>`, the executable's file name without `.exe` (`kavach` under `kavach run`) |
+| Linux | Not built yet: it fails with `Unavailable`. It will send `Notify` to `org.freedesktop.Notifications` on the session's D-Bus |
+| macOS | Not built yet: it fails with `Unavailable` |
+
 ## Open questions
 
 - The line of each call in the list, which needs line tables (debug info) in built programs.
@@ -147,3 +169,5 @@ fn show_help() ! AppError uses Process {
 - For a maintainer's review (`app.keep_awake`, 2026-12-08): it needs `Window`, not `System` or a capability of its own, as it is about the screen; it keeps the machine awake as well as the screen, with no form for the machine alone (a music player might want that); calls are not counted, so the last one wins; and it gives no error where the system can't do it.
 - Keeping the screen awake on Linux waits for D-Bus and the desktop portal, and on macOS for an IOKit power assertion.
 - For a maintainer's review (`app.open`, built 2026-12-08): only `http`, `https` and `mailto` links and paths are handed on, and `file:` links are refused, as other schemes can start any installed program; its errors are `AppError.Unavailable`, with no variant of their own; inside a narrowed `Process("name")` it fails, as the system's program may be any; it doesn't wait for the program, so on Linux and macOS a file the program can't find isn't reported, while Windows' shell reports it; under `kavach test` it opens nothing and succeeds, even in a `test` block given `Process`, as `system.act` changes nothing there (14.25).
+- For a maintainer's review (`app.notify`, 2026-12-08): it needs `Window`, not a capability of its own; unlike `keep_awake` it can fail (`AppError.Unavailable`), so a program can fall back to a dialog; it takes only a title and text; on Windows the first notification writes one key under `HKEY_CURRENT_USER`, named after the executable, which stays after the program is removed, and under `kavach run` the name is `kavach`; Linux and macOS fail until they are built.
+- Notifications on Linux wait for D-Bus (`org.freedesktop.Notifications`), and on macOS for `UNUserNotificationCenter`, which needs a signed bundle.

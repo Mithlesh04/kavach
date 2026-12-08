@@ -4,16 +4,18 @@
 
 // std.app (spec 14.30, decision 0118): a program's own folders, crash
 // reports, the system's dialogs, the person's languages and region,
-// keeping the screen awake, and opening a link or file with the
-// system's program. The folders and reports are the runtime's
+// keeping the screen awake, opening a link or file with the system's
+// program, and notifications. The folders and reports are the runtime's
 // (`runtime/core/src/app.rs`), the dialogs `runtime/dialog`'s, the
 // languages and region `runtime/process/src/locale.rs`'s, keeping the
-// screen awake `runtime/process/src/awake.rs`'s, and opening
-// `runtime/process/src/open.rs`'s.
+// screen awake `runtime/process/src/awake.rs`'s, opening
+// `runtime/process/src/open.rs`'s and notifications
+// `runtime/process/src/notify.rs`'s.
 
 use std.app
 
-/// Why a folder can't be had or made, or a link or file opened.
+/// Why a folder can't be had or made, a link or file opened, or a
+/// notification shown.
 pub type AppError = Unavailable(reason: String)
 
 /// Where the program called `name` keeps its data, as saves; made if
@@ -106,6 +108,13 @@ pub fn keep_awake(on: Bool) uses Window {
 /// program or PDF reader. Any other scheme fails.
 pub fn open(target: String) ! AppError uses Process {
     try app.open_id(target)
+}
+
+/// Shows `title` and, under it, `text` among the system's notifications,
+/// as plain text. Gives back once the system has it; fails where the
+/// system shows none.
+pub fn notify(title: String, text: String) ! AppError uses Window {
+    try app.notify_id(title, text)
 }
 
 /// The tags the runtime gives, one a line.

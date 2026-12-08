@@ -6,8 +6,8 @@
 //! facts from `kavach_runtime_process::machine`, and its GPUs from
 //! `kavach_runtime_gpu`, as the interpreter gives them
 //! (`compiler/interp/src/std_process.rs`), and the machine's changes
-//! from `kavach_runtime_process::events`, and keeping the screen awake
-//! (`app.keep_awake`, spec 14.30). An entry of its own, so only a
+//! from `kavach_runtime_process::events`, keeping the screen awake
+//! (`app.keep_awake`, spec 14.30) and notifications (`app.notify`). An entry of its own, so only a
 //! program that asks links it (decision 0024).
 
 use crate::heap::{alloc_slots, new_str, shape};
@@ -93,6 +93,19 @@ crate::rt_data::entry!(kv_rt_machine, |op, a, b, c, code, line| {
                 kavach_runtime_process::awake::keep(a != 0);
             }
             0
+        }
+        // Title `a` and text `b` (owned) shown among the system's
+        // notifications (spec 14.30); none under `kavach test`'s fake
+        // `Window` (11.5), which succeeds.
+        RtOp::MachineNotify => {
+            let (title, text) = (crate::heap::str_of(a), crate::heap::str_of(b));
+            crate::heap::release(a);
+            crate::heap::release(b);
+            let shown = match crate::rt_std::faking("Window") {
+                true => Ok(()),
+                false => kavach_runtime_process::notify::show(&title, &text),
+            };
+            shown.map_or_else(|why| crate::rt_app::fail(&why), |()| 0)
         }
         RtOp::MachineRows | RtOp::MachineCritical => {
             let item = match shape(type_of(code)) {

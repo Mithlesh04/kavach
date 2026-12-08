@@ -5,8 +5,9 @@
 //! `std.app` in the interpreter (spec 14.30): folders and crash reports
 //! from `kavach_runtime_core::app`, dialogs from `kavach_runtime_dialog`,
 //! as native code does, and opening with the system's program from
-//! `kavach_runtime_process`. Under `kavach test` folders are fake paths
-//! and no folder is made, and nothing is opened.
+//! `kavach_runtime_process`, as notifications are. Under `kavach test`
+//! folders are fake paths and no folder is made, nothing is opened and no
+//! notification is shown.
 
 use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};
@@ -14,7 +15,7 @@ use kavach_runtime_core::app::{self, Kind};
 
 impl<'a> Interp<'a> {
     /// `app.dir_id`, `crash_id`, `dialog_id`, `machine_text_id`,
-    /// `keep_awake_id` and `open_id`.
+    /// `keep_awake_id`, `open_id` and `notify_id`.
     pub(crate) fn app_call(&mut self, name: &str, args: &[Value<'a>]) -> Eval<'a> {
         let int = |i: usize| match args.get(i) {
             Some(Value::Int(n, _)) => *n as i64,
@@ -61,6 +62,23 @@ impl<'a> Interp<'a> {
                 None => open::open(&target),
             };
             return match opened {
+                Ok(()) => Ok(Value::Unit),
+                Err(why) => Err(fail(self, why)),
+            };
+        }
+        // A notification (spec 14.30): none under a fake `Window` (11.5),
+        // which succeeds; a build without the system's parts has none.
+        if name == "notify_id" {
+            if self.faking("Window") {
+                return Ok(Value::Unit);
+            }
+            #[cfg(feature = "system")]
+            let shown = kavach_runtime_process::notify::show(&text(0), &text(1));
+            #[cfg(not(feature = "system"))]
+            let shown: Result<(), String> = Err(
+                "the playground has no notifications: run this program with kavach run".into(),
+            );
+            return match shown {
                 Ok(()) => Ok(Value::Unit),
                 Err(why) => Err(fail(self, why)),
             };

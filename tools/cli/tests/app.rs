@@ -10,7 +10,8 @@
 //! machine's zone and the person's languages and region follow the
 //! variables the test gives the program (spec 14.4, 14.30). Keeping the
 //! screen awake is a real request, so its test runs only by hand.
-//! `app.open` reaches a fake opener, and only on Linux and macOS.
+//! `app.open` reaches a fake opener, and only on Linux and macOS. A
+//! notification is shown for real only by hand, on Windows.
 
 use std::path::Path;
 use std::process::Command;
@@ -342,4 +343,69 @@ fn open_hands_targets_to_the_opener_and_tests_open_nothing() {
         assert_eq!(lines[1], "https://example.com/a b?q=1&r=2", "{how}");
     }
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Shows a notification in `main`, and one in a `test` block.
+const NOTIFY: &str = "use std.app
+
+fn main() uses Window, Console {
+    app.notify(\"Export done\", \"Saved <a & b>.csv\") catch e => print(`{e}`)
+    print(\"done\")
+}
+
+test \"a notification shows nothing under test\" uses Window {
+    app.notify(\"Export done\", \"Saved\") catch e => panic(`{e}`)
+}
+";
+
+/// Writes `NOTIFY` into a folder of its own for `how`.
+fn notify_dir(how: &str) -> std::path::PathBuf {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-notify-{how}-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("main.kav"), NOTIFY).unwrap();
+    dir
+}
+
+/// `app.notify` fails with `Unavailable` where notifications aren't built
+/// yet, in every mode, and under `kavach test` shows nothing and
+/// succeeds (spec 14.30). Not on Windows, where a real toast would show.
+#[cfg(not(windows))]
+#[test]
+fn notify_says_it_is_unbuilt_and_tests_show_nothing() {
+    let want = "Unavailable(reason: \"notifications aren't built on this system yet\")
+done
+";
+    for mode in [Mode::Interpreted, Mode::Native, Mode::Built] {
+        let dir = notify_dir(&format!("{mode:?}"));
+        let (out, err) = run_in(&dir, mode);
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(out, want, "{mode:?}: {err}");
+    }
+    let dir = notify_dir("test");
+    let out = Command::new(env!("CARGO_BIN_EXE_kavach"))
+        .args(["test", "main.kav"])
+        .current_dir(&dir)
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(out.status.success(), "{err}");
+}
+
+/// `app.notify` shows one real toast in each mode (spec 14.30), titled
+/// "Export done", with the text `Saved <a & b>.csv` as written. Run by
+/// hand on Windows, with a person to see the three toasts:
+/// `cargo test -p kavach-cli --test app -- --ignored notify_shows`.
+#[cfg(windows)]
+#[test]
+#[ignore = "shows three real notifications: run by hand"]
+fn notify_shows_a_toast_in_every_mode() {
+    for mode in [Mode::Interpreted, Mode::Native, Mode::Built] {
+        let dir = notify_dir(&format!("{mode:?}"));
+        let (out, err) = run_in(&dir, mode);
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(out, "done
+", "{mode:?}: {err}");
+    }
 }
