@@ -20,7 +20,7 @@
 //! The shape stays as it is: the docs site reads it.
 
 use super::case::{self, Kind};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::process::ExitCode;
 use toml::Table;
@@ -46,6 +46,18 @@ pub(super) fn map(root: &Path) -> ExitCode {
     }
     print!("{}", json(found));
     ExitCode::SUCCESS
+}
+
+/// Every spec section some case's `Spec:` header names.
+pub(super) fn cited(root: &Path) -> BTreeSet<String> {
+    let values = case::values(root);
+    let mut sections = BTreeSet::new();
+    for path in super::files(root) {
+        let rel = super::rel(root, &path);
+        let found = entries(&rel, &super::read(&path), &values);
+        sections.extend(found.into_iter().map(|(section, _)| section));
+    }
+    sections
 }
 
 /// The cases of one file, `rel` from the corpus's folder, each with the

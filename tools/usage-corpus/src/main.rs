@@ -38,6 +38,7 @@ mod gaps;
 mod index;
 mod map;
 mod show;
+mod spec_gaps;
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -51,7 +52,7 @@ const CATEGORIES: [&str; 14] = [
 /// The dimensions of format.md, for the types a program stores.
 const DIMENSIONS: [&str; 6] = ["limits", "literals", "declare", "convert", "ops", "shapes"];
 
-const USAGE: &str = "usage: kavach-usage-corpus check | index [--check] | gaps [group/item] | find <item> | find <Header>: <value> | show <id> | map";
+const USAGE: &str = "usage: kavach-usage-corpus check | index [--check] | gaps [spec | group/item] | find <item> | find <Header>: <value> | show <id> | map";
 
 /// `kavach-usage-corpus <command> …`, from inside the Kavach repository.
 fn main() -> ExitCode {

@@ -10,7 +10,8 @@ Build it once with `cargo build -p kavach-usage-corpus`; it is `target/debug/kav
 | `src/case.rs` | Reading a case: its header, a table's rows, and what kind of case it is |
 | `src/check.rs` | `check`: the format rules that need no build, one `path: problem` line each |
 | `src/index.rs` | `index [--check]`: the README tables the tool keeps |
-| `src/gaps.rs` | `gaps [group/item]`: categories, dimensions and kinds an item lacks |
+| `src/gaps.rs` | `gaps [spec \| group/item]`: categories, dimensions and kinds an item lacks |
+| `src/spec_gaps.rs` | `gaps spec`: spec sections, functions and type parameters no case covers |
 | `src/find.rs` | `find`: cases by item or by header |
 | `src/show.rs` | `show`: one case, or one table row as the program made of it |
 | `src/map.rs` | `map`: every case by spec section, as JSON for the docs site |

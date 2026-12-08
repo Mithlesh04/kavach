@@ -141,7 +141,7 @@ Every question has a command, so nobody has to read folders to find an answer (s
 
 | Command | Answers |
 |---|---|
-| `kavach-usage-corpus gaps [group/item]` | What is missing: categories, dimensions, negative cases, `needs-spec` |
+| `kavach-usage-corpus gaps [spec \| group/item]` | What is missing: categories, dimensions, negative cases, `needs-spec`. Then, or alone with `spec`: each spec section no case cites (unless the corpus README's table "Spec sections with no cases" gives a reason), each standard-library function no case calls, and each type parameter (`Int<bits: …>`, `List<max: …>`, `Channel<T>(capacity: …)`) no case gives its type. Each round that adds to the spec runs it |
 | `kavach-usage-corpus failing` | Failures grouped by cause (above) |
 | `kavach-usage-corpus run <id or folder> [--failed]` | Runs those cases only; `--failed` runs only the last failures |
 | `kavach-usage-corpus show <id>` | One case, or one table row expanded; a table alone lists its row IDs. A matrix shows as written: its combinations come with the runner |

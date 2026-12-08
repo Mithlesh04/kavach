@@ -2,7 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `kavach-usage-corpus gaps [group or group/item]`: what the corpus lacks.
+//! `kavach-usage-corpus gaps [spec | group | group/item]`: what the corpus
+//! lacks. With no argument, the items' gaps and then the spec's; `spec`
+//! gives only the spec's sections and functions no case covers
+//! (spec_gaps.rs).
+//!
 //! An item folder accounts for each category of format.md with a case,
 //! or with a README row that links one or says `n/a` with its reason; it
 //! has a positive case and a negative or failure case. A type family's
@@ -30,7 +34,12 @@ pub(super) fn gaps(root: &Path, only: Option<&str>) -> ExitCode {
     let only = only.map(|o| o.replace('\\', "/").trim_matches('/').to_string());
     let only = only.as_deref();
     let mut count = 0;
-    for group in super::entries(root).1 {
+    let groups = if only == Some("spec") {
+        Vec::new()
+    } else {
+        super::entries(root).1
+    };
+    for group in groups {
         if only.is_some_and(|o| o.split('/').next() != Some(group.as_str())) {
             continue;
         }
@@ -52,6 +61,12 @@ pub(super) fn gaps(root: &Path, only: Option<&str>) -> ExitCode {
                 println!("{path}: {fact}");
                 count += 1;
             }
+        }
+    }
+    if only.is_none_or(|o| o == "spec") {
+        for fact in super::spec_gaps::spec_gaps(root) {
+            println!("{fact}");
+            count += 1;
         }
     }
     match count {

@@ -90,6 +90,19 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 
 - **Run results**: nothing has run. `Known-bug:` lines will be added when the release run finds bugs.
 
+## Spec sections with no cases
+
+These sections only plan, measure or explain; they hold no rule a case could check. `kavach-usage-corpus gaps spec` reads this table, and names every other section that no case's `Spec:` header cites.
+
+| Section | Why it has no cases |
+|---|---|
+| 8.9 | Generated plans come in Phase 4; the section has no rule yet |
+| 11.11 | When each part of testing arrives: a plan |
+| 12.3 | Rebuilding only what changed is a speed promise, with no output to check |
+| 13.1 | Where tokens go today: a measurement |
+| 13.10 | Measuring the token savings: a method, not a rule |
+| 13.11 | When each part of the AI tooling arrives: a plan |
+
 ## The dataset
 
 Every case here is also a public dataset for training and evaluating AI models that write Kavach. It is exported with each release (`kavach-usage-corpus export`, planned) under the code's license, Apache-2.0 OR MIT. The fields are listed in [usage-tests.md](../../docs/architecture/usage-tests.md#the-dataset-export).
