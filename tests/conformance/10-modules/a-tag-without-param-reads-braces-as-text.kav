@@ -1,0 +1,32 @@
+// Rule: A tag declared without `param` reads its tagged template's braces as text: CSS over lines is written as it is, with no `\{`.
+// Spec: 10.15
+// expect output: .button {
+// expect output:     padding: 4px 8px; /* both sides */
+// expect output:     color: #fff;
+// expect output: }
+// expect output: true
+
+pub type Style {
+    text: String
+}
+
+pub literal css: Style check check_css
+
+/// A problem unless the checker gets the braces as text.
+fn check_css(text: String) -> [LiteralProblem] {
+    if text.contains("{") and text.contains("}") {
+        return []
+    }
+    [LiteralProblem(at: 0, message: "the checker got other text")]
+}
+
+fn main() {
+    const sheet = css`
+        .button {
+            padding: 4px 8px; /* both sides */
+            color: #fff;
+        }
+        `
+    print(sheet.text)
+    print(css`a { b }`.text == "a { b }")
+}

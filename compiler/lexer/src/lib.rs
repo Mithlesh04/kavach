@@ -11,6 +11,7 @@ mod code;
 mod lexer;
 mod literals;
 mod strings;
+mod tags;
 mod token;
 
 pub use code::Code;
@@ -37,9 +38,14 @@ pub struct Lexed {
     /// Where each untagged string in quotes starts, in order, so a later
     /// stage can warn when one looks like it wanted a template (spec 1.7).
     pub plain: Vec<u32>,
+    /// Where each template whose braces are text starts: one after a tag
+    /// declared without `param` in the text lexed, or declared nowhere
+    /// in it (spec 10.15).
+    pub text_templates: Vec<u32>,
 }
 
-/// Splits `src` into tokens.
+/// Splits `src` into tokens. A tagged template has parameters only when
+/// its tag is declared with `param` in `src` (see `tags.rs`).
 pub fn lex(src: &str) -> Lexed {
-    lexer::Lexer::new(src).run()
+    tags::lex(src)
 }

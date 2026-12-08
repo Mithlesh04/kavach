@@ -61,14 +61,14 @@
       "patterns": [{ "include": "#tagged-strings" }, { "include": "#plain-strings" }]
     },
     "tagged-strings": {
-      "comment": "A tagged literal, `sql\"…\"` (spec 10.15): the tag right before the quote, colored as a function; the text is exactly what is written, as any text in quotes. A tagged template, `sql` followed by text in backticks, reads escapes, spans lines, and its `{…}` are parameters, colored as a template's are. Inside `sql`, the text is colored as SQL, by kavach-embedded.tmLanguage.json",
+      "comment": "A tagged literal, `sql\"…\"` (spec 10.15): the tag right before the quote, colored as a function; the text is exactly what is written, as any text in quotes. A tagged template, `sql` followed by text in backticks, reads escapes, spans lines, and its `{…}` are parameters under a tag with `param`, colored as a template's are. Inside `sql`, the text is colored as SQL, by kavach-embedded.tmLanguage.json",
       "patterns": [
         {
           "name": "string.template.tagged.kavach",
           "begin": "\\b([\\p{L}_][\\p{L}\\p{N}_]*)(`)",
           "end": "`",
           "beginCaptures": { "1": { "name": "entity.name.function.tag.kavach" } },
-          "patterns": [{ "include": "#template-parts" }]
+          "patterns": [{ "include": "#tagged-template-parts" }]
         },
         {
           "comment": "`sql\"\"\"…\"\"\"` is a compile error (spec 1.7, decision 0143): text over lines is written `` sql`…` ``. Its quotes are marked, and its text is read up to the closing quotes, so the code after it is coloured as code",
@@ -117,6 +117,14 @@
           "name": "invalid.illegal.unclosed-brace.kavach",
           "match": "\\{(?![^\\n]*\\})"
         },
+        { "include": "#interpolation" }
+      ]
+    },
+    "tagged-template-parts": {
+      "comment": "Inside a tagged template: escapes, and each `{…}` closed on its line, colored as a parameter (spec 10.15). Under a tag without `param` braces are text, which the grammar can't tell from the tag's name, so a `{` with no `}` on its line, as in CSS over lines, stays text instead of an error",
+      "patterns": [
+        { "include": "#escapes" },
+        { "match": "\\{(?![^\\n]*\\})" },
         { "include": "#interpolation" }
       ]
     },

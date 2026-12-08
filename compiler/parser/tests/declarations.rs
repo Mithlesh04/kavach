@@ -259,8 +259,13 @@ fn tags_and_tagged_templates() {
             "(literal sql Query check check_sql schema \"db/schema.sql\" language \"sql\")",
         ),
         (
-            "const q = sql`a = {x} and b = {y}`",
-            "(const q (tagged sql (str \"a = \" x \" and b = \" y)))",
+            "literal sql: Query check c param p\nconst q = sql`a = {x} and b = {y}`",
+            "(literal sql Query check c param p)\n(const q (tagged sql (str \"a = \" x \" and b = \" y)))",
+        ),
+        // Under a tag without `param`, braces are text.
+        (
+            "literal css: Style check c\nconst s = css`a {x}`",
+            "(literal css Style check c)\n(const s (tagged css (str \"a {x}\")))",
         ),
     ]);
 }

@@ -1,0 +1,20 @@
+// Rule: Under a tag without `param`, escapes are still read as in any template: `\{` still writes `{`, `` \` `` a backtick and `\\` a backslash.
+// Spec: 10.15
+// expect output: a { b } `c` \d
+// expect output: true
+
+pub type Doc {
+    text: String
+}
+
+pub literal doc: Doc check check_any
+
+fn check_any(text: String) -> [LiteralProblem] {
+    []
+}
+
+fn main() {
+    const escaped = doc`a \{ b } \`c\` \\d`
+    print(escaped.text)
+    print(escaped.text == doc`a { b } \`c\` \\d`.text)
+}

@@ -5,7 +5,9 @@
 //! String literals (spec 1.7, decisions 0131 and 0143): `"…"` is exactly
 //! what is written, on one line; a template in backticks fills in `{…}`
 //! and reads escapes, and spans lines when its text starts on the next
-//! line. `"""…"""` is an error, read as text over lines to recover.
+//! line. `"""…"""` is an error, read as text over lines to recover. A
+//! template after a tag without `param` reads its braces as text
+//! (spec 10.15, `tags.rs`).
 //!
 //! A string becomes StrStart, Text and interpolation tokens, then StrEnd.
 //! While an interpolation is open, the main loop reads its tokens; the `}`
@@ -52,9 +54,18 @@ impl Lexer<'_> {
 
     pub(crate) fn open_string(&mut self, kind: StrKind, delimiter_len: usize) {
         let start = self.pos;
-        let tagged = matches!(self.tokens.last(), Some(t) if t.kind == TokenKind::Ident && t.span.end as usize == start);
-        if kind.is_raw() && !tagged {
+        let src = self.src;
+        let tag = (self.tokens.last())
+            .filter(|t| t.kind == TokenKind::Ident && t.span.end as usize == start)
+            .map(|t| t.span.text(src));
+        if kind.is_raw() && tag.is_none() {
             self.plain.push(start as u32);
+        }
+        // A tag without `param` has no parameters: its braces are text
+        // (spec 10.15).
+        if !kind.is_raw() && tag.is_some_and(|t| !self.tags.with_param.contains(t)) {
+            self.tags.braces_are_text = true;
+            self.tags.text_templates.push(start as u32);
         }
         self.pos += delimiter_len;
         self.push(TokenKind::StrStart, start);
@@ -94,6 +105,7 @@ impl Lexer<'_> {
                     if matches!(self.delims.last(), Some((Delim::Interp(k), _)) if !k.is_multi()) {
                         self.push(TokenKind::StrEnd, self.pos);
                         self.in_string = None;
+                        self.tags.braces_are_text = false;
                         return;
                     }
                     let message = match kind {
@@ -129,7 +141,7 @@ impl Lexer<'_> {
                     }
                     self.mark_content(kind);
                 }
-                Some('{') if !kind.is_raw() => {
+                Some('{') if !kind.is_raw() && !self.tags.braces_are_text => {
                     self.flush(&mut text, text_start);
                     let start = self.pos;
                     self.pos += 1;
@@ -241,6 +253,7 @@ impl Lexer<'_> {
         self.pos += kind.closer().len();
         self.push(TokenKind::StrEnd, start);
         self.in_string = None;
+        self.tags.braces_are_text = false;
         if kind.is_multi() {
             self.dedent(!kind.is_raw());
         }
@@ -285,6 +298,7 @@ impl Lexer<'_> {
         self.error(self.pos, self.pos, Code::Syntax, message);
         self.push(TokenKind::StrEnd, self.pos);
         self.in_string = None;
+        self.tags.braces_are_text = false;
         if kind.is_multi() {
             self.dedent(false);
         }

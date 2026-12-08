@@ -31,7 +31,7 @@ const bad = sql"selct id from orders"      // compile error at `selct`, from che
 - **Declaring a tag.** `literal name: T check f` declares the tag `name`. `T` is a record whose first field is a `String`: the literal's value is a `T` holding its text, its other fields taking their defaults. `f` takes the text and gives `[LiteralProblem]`. It must be pure, with no `uses` (8.1), as it runs while the program is compiled. `param p` is optional: the tag then takes parameters (below). `schema "db/schema.sql"` is optional: the checker then gets that file's text too (below). `language "sql"` is optional: it tells editors which language to colour inside the literal (**Colours in editors**, below).
 - **Writing one.** The tag's name is written right before the quote or backtick, with no space: `sql"…"`, `` sql`…` ``, or `pg.sql"…"` through the package. A literal over lines is a tagged template, as all text over lines is written in backticks (1.7): `sql"""…"""` is a compile error that shows `` sql`…` ``.
 - **Text in quotes is raw.** Inside `sql"…"`, `\` and `{` are characters like any other: no escapes and no interpolation, and `at` counts characters of the text as written. Values go in separately, as `$1` does in SQL.
-- **A tagged template.** `` sql`…` `` is a template (1.7, [decision 0131](../../decisions/0131-plain-strings-and-backtick-templates.md)): escapes are read (`\n`, `\{` for a brace, `` \` `` for a backtick), and it spans lines as a template does, when its text starts on the line after the backtick. Each `{…}` in it is a **parameter**: its value is never pasted into the text, so a value can't change what the text means ([decision 0142](../../decisions/0142-tagged-template-parameters.md)).
+- **A tagged template.** `` sql`…` `` is a template (1.7, [decision 0131](../../decisions/0131-plain-strings-and-backtick-templates.md)): escapes are read (`\n`, `\{` for a brace, `` \` `` for a backtick), and it spans lines as a template does, when its text starts on the line after the backtick. Under a tag with `param`, each `{…}` in it is a **parameter**: its value is never pasted into the text, so a value can't change what the text means ([decision 0142](../../decisions/0142-tagged-template-parameters.md)). Under a tag without `param`, braces are text (below).
 - **Placeholders.** `param p` names the function that writes the n-th parameter in the text, counting from 1: `p` must be `fn p(n: Int) -> String`, pure, with no `!` and no `uses`, like the checker. In the literal's text, the n-th `{…}` is replaced by `p(n)`: PostgreSQL's `pg_param` gives `$1`, `$2`, …, and SQLite's gives `?`. So `` sql`… where owner = {owner} and kind = {kind}` `` has the text `… where owner = $1 and kind = $2`.
 - **Parameter values.** A tag with `param` makes a record with a field `params: [P]`, which holds the parameters' values in the order they are written; `P` is the one type they all become. Each value is converted to a `P`, checked when the program is compiled:
   - a value that is a `P` stays as it is;
@@ -39,7 +39,33 @@ const bad = sql"selct id from orders"      // compile error at `selct`, from che
   - when `P` is a union with exactly one variant whose only field has the value's type, the value becomes that variant: with `type Param = Text(value: String) | Number(value: Int)`, `{owner}` of type `String` becomes `Param.Text(value: owner)`.
 
   Any other value is a compile error at its `{…}`. A literal with no `{…}`, in quotes or backticks, has `params: []`.
-- **A tag without `param` refuses `{…}`.** Its tagged template may still use escapes, but a `{…}` in it is a compile error that says the tag takes no parameters and to write `\{` for a brace.
+- **A tag without `param` reads its braces as text.** It has no parameters to fill in, so in its tagged template `{` and `}` are characters like any other, on one line or over many. CSS, JSON, GLSL, WGSL or Tcl is written as it is, with no `\{` (chosen 2026-12-09).
+  - Escapes are still read as in any template, so `` \` `` writes a backtick and `\\` a backslash (for a maintainer's review). `\{` still writes `{`.
+  - Nothing else changes: under a tag with `param`, and in a template with no tag, `{…}` is filled in as before. Which kind a tag is comes from its declaration, not its name.
+
+```kavach
+// In package ui:
+pub(out) type Style {
+    text: String
+}
+
+/// A style sheet, checked when the program is compiled.
+pub(out) literal css: Style check check_css language "css"
+
+fn check_css(text: String) -> [LiteralProblem] { … }
+
+// In a program:
+use ui.{css}
+
+const sheet = css`
+    .button {
+        padding: 4px 8px;
+        color: #fff;
+    }
+    `
+// sheet.text is ".button {\n    padding: 4px 8px;\n    color: #fff;\n}"
+```
+
 
 ```kavach
 use pg.{sql}
@@ -122,7 +148,7 @@ const bad = sql"select colour from orders"     // compile error from check_sql: 
 - **Only a literal makes one.** The record's text field isn't `pub`, so outside its package a `T` comes only from a literal (10.1); inside, its own code may still build one. A function that makes a `T` from text known only when the program runs (migrations read from files, a query builder) is marked `audited fn`, and `kavach audit` lists each call of it, as it lists `reveal` and `unsafe`.
 - **Tests.** Generated tests (11.4) don't make a `T` from made-up text: a function that takes one is tested through its `example` clauses and `test` blocks, which write literals.
 - **Joining.** `sql"…" + sql"…"` is not part of this version.
-- **Colours in editors.** The language server (`kavach lsp`, 13.12) colours the text of a literal by the `language` its tag's declaration names, whatever the tag is called. It sends the colours as semantic tokens: keywords, strings, numbers and comments, and in JSON and CSS the names before a `:` as properties. So every editor with a language client shows them, and no editor needs a setting for each tag. The server knows `sql`, `json` and `css`; text in any other language, or under a tag with no `language`, is coloured as plain text. A tagged template's `{…}` stay Kavach code.
+- **Colours in editors.** The language server (`kavach lsp`, 13.12) colours the text of a literal by the `language` its tag's declaration names, whatever the tag is called. It sends the colours as semantic tokens: keywords, strings, numbers and comments, and in JSON and CSS the names before a `:` as properties. So every editor with a language client shows them, and no editor needs a setting for each tag. The server knows `sql`, `json` and `css`; text in any other language, or under a tag with no `language`, is coloured as plain text. Each `{…}` in the template of a tag with `param` stays Kavach code; under a tag without `param`, braces are coloured as the language's text.
 
 ```kavach
 // In package lite:

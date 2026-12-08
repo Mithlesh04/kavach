@@ -267,6 +267,13 @@ fn tags() {
     const u = glob`src/{dir}/*.kav`
 //            ^^^^ entity.name.function.tag.kavach
 //                      ^^^ meta.template.expression.kavach
+    const sheet = style`
+        .button {
+//              ^ string.template.tagged.kavach - invalid.illegal.unclosed-brace.kavach - meta.template.expression.kavach
+            color: red;
+//          ^^^^^ string.template.tagged.kavach - meta.template.expression.kavach
+        }
+        `
     const plain = "C:\tmp"
 //                ^^^^^^^^ string.quoted.double.kavach - constant.character.escape.kavach
     let literal = 3

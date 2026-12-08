@@ -1,0 +1,36 @@
+// Rule: Only a tag declared with `param` takes parameters: in its template `{owner}` is a parameter, while under a tag without `param` in the same program `{owner}` is text.
+// Spec: 10.15
+// expect output: select id from orders where owner = $1
+// expect output: ["asha"]
+// expect output: {"owner": "{owner}"}
+// expect output: []
+
+pub type Query {
+    text: String
+    params: [Json] = []
+}
+
+pub type Doc {
+    text: String
+}
+
+pub literal sql: Query check check_any param pg_param
+pub literal data: Doc check check_any
+
+fn check_any(text: String) -> [LiteralProblem] {
+    []
+}
+
+fn pg_param(n: Int) -> String {
+    `${n}`
+}
+
+fn main() {
+    const owner = "asha"
+    const q = sql`select id from orders where owner = {owner}`
+    print(q.text)
+    print(q.params)
+    const d = data`{"owner": "{owner}"}`
+    print(d.text)
+    print(sql`select 1`.params)
+}

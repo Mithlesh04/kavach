@@ -64,10 +64,12 @@ pub(crate) struct Lexer<'a> {
     pub(crate) multiline: Vec<MultiLine>,
     /// Where each untagged string in quotes starts (see [`Lexed::plain`]).
     pub(crate) plain: Vec<u32>,
+    /// Which tags take parameters, and the open template's braces.
+    pub(crate) tags: crate::tags::Tags,
 }
 
 impl<'a> Lexer<'a> {
-    pub(crate) fn new(src: &'a str) -> Self {
+    pub(crate) fn new(src: &'a str, tags: crate::tags::Tags) -> Self {
         Lexer {
             src,
             pos: 0,
@@ -77,6 +79,7 @@ impl<'a> Lexer<'a> {
             in_string: None,
             multiline: Vec::new(),
             plain: Vec::new(),
+            tags,
         }
     }
 
@@ -112,6 +115,7 @@ impl<'a> Lexer<'a> {
             tokens: self.tokens,
             errors: self.errors,
             plain: self.plain,
+            text_templates: self.tags.text_templates,
         }
     }
 

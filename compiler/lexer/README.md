@@ -17,6 +17,7 @@ let lexed = kavach_lexer::lex("let total = 1 +\n    2");
 | `src/lexer.rs` | Main loop: spaces, comments, line breaks (spec 1.1), names, punctuation, brackets |
 | `src/literals.rs` | Numbers, characters and escapes |
 | `src/strings.rs` | Plain strings in quotes, and templates in backticks with `{…}` filled in (spec 1.7) |
+| `src/tags.rs` | Which tagged templates have parameters: only a tag declared with `param` in the text reads `{…}` as code; under any other tag braces are text (spec 10.15). Reads the text twice when such a tag is used |
 | `tests/tokens.rs` | Table-driven tests: source → expected tokens |
 | `tests/spec_sync.rs` | Keywords match spec 1.6; every conformance test and example lexes as expected |
 | `tests/random_input.rs` | 3,000 random inputs: no panics, valid spans, balanced strings |

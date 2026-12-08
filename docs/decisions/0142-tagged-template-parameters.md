@@ -2,6 +2,7 @@
 
 - **Status:** Accepted (points marked "for a maintainer's review" are open to change)
 - **Date:** 2026-11-20
+- **Note (2026-12-09):** the third consequence is changed: a tag without `param` reads its template's braces as text, as a maintainer chose (UI ask 47), so CSS or JSON over lines needs no `\{`. It is still never a paste: there is no value to paste (spec 10.15).
 
 ## Context
 

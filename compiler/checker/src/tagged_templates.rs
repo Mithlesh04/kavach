@@ -86,8 +86,10 @@ impl Checker<'_> {
                 Some(p) => self.param_conv(name, x, p),
                 None => {
                     self.value(x, None);
+                    // Its braces are text, unless a tag of the same name
+                    // with `param` is in the program too (lexer's `tags.rs`).
                     if tag.param.is_none() {
-                        self.error(x.span, Code::Arguments, format!("`{name}` takes no parameters, so a `{{…}}` can't go in its text: its `literal` names no `param` function. Write `\\{{` for a brace (spec 10.15)"));
+                        self.error(x.span, Code::Arguments, format!("`{name}` takes no parameters, but another tag named `{name}` takes them, so this `{{…}}` is read as one: write `\\{{` for a brace (spec 10.15)"));
                     }
                     ParamConv::Same
                 }

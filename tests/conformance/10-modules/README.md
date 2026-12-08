@@ -63,7 +63,9 @@ Conformance tests for spec chapter [10. Modules and packages](../../../docs/spec
 | 10.15 | [tagged-template-parameters-in-order.kav](tagged-template-parameters-in-order.kav) | In a tagged template, the n-th `{…}` is written in the text by the tag's `param` function, and its value goes in `params`, in order. | runs |
 | 10.15 | [tagged-template-values-become-json.kav](tagged-template-values-become-json.kav) | When the parameter type is `Json`, each value converts as an item of a `Json` list does. | runs |
 | 10.15 | [a-tagged-template-value-must-convert.kav](a-tagged-template-value-must-convert.kav) | A value that doesn't convert to the tag's parameter type is a compile error. | compile error |
-| 10.15 | [a-tag-without-param-refuses-braces.kav](a-tag-without-param-refuses-braces.kav) | A tag with no `param` function refuses `{…}` in its tagged template. | compile error |
+| 10.15 | [a-tag-without-param-reads-braces-as-text.kav](a-tag-without-param-reads-braces-as-text.kav) | A tag with no `param` function reads its tagged template's braces as text: CSS over lines needs no `\{`. | runs |
+| 10.15 | [only-a-tag-with-param-takes-parameters.kav](only-a-tag-with-param-takes-parameters.kav) | In one program, `{owner}` is a parameter under a tag with `param` and text under a tag without. | runs |
+| 10.15 | [escapes-under-a-tag-without-param.kav](escapes-under-a-tag-without-param.kav) | Under a tag without `param`, escapes are still read: `\{` still writes `{`. | runs |
 | 10.15 | [tagged-templates-read-escapes.kav](tagged-templates-read-escapes.kav) | A tagged template reads escapes and spans lines as every template does. | runs |
 | 10.15 | [a-tag-checker-sees-the-placeholders.kav](a-tag-checker-sees-the-placeholders.kav) | The checker reads the text with the placeholders in; a problem in one is shown at its `{…}`. | warning |
 | 10.15 | [quoted-tagged-literals-stay-raw.kav](quoted-tagged-literals-stay-raw.kav) | `sql"…"` stays exactly what is written, with `params: []`, even when its tag takes parameters. | runs |

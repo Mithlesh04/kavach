@@ -54,6 +54,7 @@ Text over lines is written only in backticks ([decision 0143](../../decisions/01
 - The indentation removed must be the same characters on every line that holds text, as in Swift and C#: tabs or spaces both work. A line whose indentation starts with other characters than most lines' is a compile error at that line that says what it has and what the others have: "this line's indentation uses a tab where the text's other lines use a space".
 - Empty lines stay. A line of only spaces or tabs doesn't count when the common indentation is found, and loses as much of it as it has.
 - It is a template like any other: `{…}` is filled in and escapes are read, so `\{` writes a brace, `` \` `` a backtick and `\\` a backslash. `"` and `'` need no escape.
+- After a tag declared without `param` (10.15), `{` and `}` are text, not `{…}` to fill in: `` css`…` `` holds CSS as written, braces and all. Escapes are still read.
 - A template whose text starts on the same line as its opening backtick stays on that line: a line break in its text is a compile error that says to start the text on the line after the backtick.
 - `"""…"""` is a compile error that shows the backtick form: write the text in backticks, with `\{` for a brace, `` \` `` for a backtick and `\\` for a backslash. So is a tagged `sql"""…"""` (10.15), which is written `` sql`…` ``.
 

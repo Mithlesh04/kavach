@@ -194,8 +194,10 @@ pub(crate) fn template_places(
             '`' => break,
             '\\' if rest.starts_with("\\u{") => pos + rest.find('}').map_or(rest.len(), |i| i + 1),
             '\\' => pos + 1 + rest[1..].chars().next().map_or(0, char::len_utf8),
-            '{' => {
-                let close = holes.get(hole).map_or(pos, |h| h.end as usize);
+            // Past the last `{…}`, as under a tag without `param`, a
+            // brace is text (spec 10.15).
+            '{' if hole < holes.len() => {
+                let close = holes[hole].end as usize;
                 let end = src[close..].find('}').map_or(src.len(), |i| close + i + 1);
                 units.push(Unit::Hole(
                     pos,
@@ -284,6 +286,13 @@ mod tests {
         // `a\n{x}b`: `a`, the escape, `$1` (two characters), `b`.
         let src = "q = t`a\n{x}b`";
         assert_eq!(shown(src, &["x"], &[2]), ["a", "\n", "{x}", "{x}", "b"]);
+    }
+
+    #[test]
+    fn braces_with_no_parameters_are_text() {
+        // Under a tag without `param`, each brace is one character.
+        let src = "q = css`a {b}`";
+        assert_eq!(shown(src, &[], &[]), ["a", " ", "{", "b", "}"]);
     }
 
     #[test]
