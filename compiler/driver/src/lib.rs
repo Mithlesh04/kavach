@@ -46,7 +46,7 @@ pub use embeds::{Embedded, LARGE};
 use kavach_ast::{Code, File, Span};
 pub use kavach_checker::{AiModel, Prim, Ty, show_type, type_member_lines};
 use kavach_resolver::Resolution;
-pub use literal_values::Constant;
+pub use literal_values::{Constant, LiteralFix};
 pub use options::Options;
 pub use project::{Source, SourceFile, project_sources};
 pub use render::{display_path, render};
@@ -154,6 +154,9 @@ pub struct Compiled {
     /// when its checker gives one (decision 0163). Set once, by
     /// `kavach_interp::check_literals`.
     pub literal_values: std::sync::OnceLock<HashMap<(u32, u32), Constant>>,
+    /// The fixes literals' checkers suggested (spec 10.15). Set once, by
+    /// `kavach_interp::check_literals`.
+    pub literal_fixes: std::sync::OnceLock<Vec<LiteralFix>>,
     /// Numbers in types (spec 2.9): limits, checks and number arguments.
     pub numbers: kavach_checker::Settled,
     /// Each `x.freeze(key: k)` and `f.unfreeze(key: k)`, by span: the
@@ -413,6 +416,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         ai_prices: std::sync::OnceLock::new(),
         literal_uses: checked.literal_uses,
         literal_values: std::sync::OnceLock::new(),
+        literal_fixes: std::sync::OnceLock::new(),
         numbers: checked.numbers,
         sealed_calls: (checked.frozen_calls.iter())
             .filter(|(_, c)| {

@@ -251,7 +251,7 @@ So mistakes that would otherwise show up only in a test or in production show up
 | Arithmetic whose known values overflow, or divide by zero; an index past a known list's end | 1.8 | an error | none |
 | A `Drop` value given to `_` | 6.1 | a warning: it drops at once | name it `_guard` |
 | A capability used but not listed | 8.1 | an error | add it to `uses`, or write the `uses` of a `pub` function |
-| A tagged literal its tag's checker rejects | 10.15 | an error or a warning, from the checker | none |
+| A tagged literal its tag's checker rejects | 10.15 | an error or a warning, from the checker | the checker's `fix`, when it gives one |
 
 ```kavach
 type Guard: Drop {

@@ -5,11 +5,12 @@
 //! Tagged literals checked while the program is compiled (spec 10.15):
 //! each tag's checker runs on each literal's text (and its `schema`
 //! file's text), and what it finds becomes a compile error or warning at
-//! its place in the literal.
+//! its place in the literal, with the fix it suggests, if it can be
+//! written there.
 
 use crate::interp::Interp;
 use crate::value::{Flow, Value};
-use kavach_driver::{Message, Severity};
+use kavach_driver::{LiteralFix, Message, Severity};
 
 /// About a second of work for one check (the generated tests' rate).
 const CHECK_STEPS: u64 = 1_000_000;
@@ -20,6 +21,7 @@ impl Interp<'_> {
         let mut out = Vec::new();
         // The values of the literals whose checker gives one (0163).
         let mut values = std::collections::HashMap::new();
+        let mut fixes = Vec::new();
         for u in &c.literal_uses {
             let Some(f) = self.fns.get(&u.check).copied() else {
                 continue;
@@ -136,6 +138,15 @@ impl Interp<'_> {
                 if !hint.is_empty() {
                     message.push_str(&format!(" ({hint})"));
                 }
+                if let Some(Value::Str(fix)) = get("fix")
+                    && writable(&c.src, span, &checked, (at, length), template, fix)
+                {
+                    fixes.push(LiteralFix {
+                        span,
+                        message: message.clone(),
+                        text: fix.to_string(),
+                    });
+                }
                 let severity = if warning {
                     Severity::Warning
                 } else {
@@ -150,6 +161,7 @@ impl Interp<'_> {
             }
         }
         let _ = c.literal_values.set(values);
+        let _ = c.literal_fixes.set(fixes);
         out
     }
 }
@@ -174,6 +186,29 @@ fn in_template(
         start: start as u32,
         end: end as u32,
     }
+}
+
+/// Whether `fix` can take the place of characters `at..at + length` of
+/// the checked text, at `span` in the source (spec 10.15): those
+/// characters stand there as they are (no escape, `{…}` or removed
+/// indentation among them), the fix holds nothing the literal's quotes
+/// would read another way, and it changes something.
+fn writable(
+    src: &str,
+    span: kavach_ast::Span,
+    checked: &str,
+    (at, length): (usize, usize),
+    template: bool,
+    fix: &str,
+) -> bool {
+    let wanted: String = checked.chars().skip(at).take(length).collect();
+    let read_another_way: &[char] = match template {
+        true => &['`', '\\', '{', '\n', '\r'],
+        false => &['"', '\n', '\r'],
+    };
+    src.get(span.start as usize..span.end as usize) == Some(wanted.as_str())
+        && wanted != fix
+        && !fix.contains(read_another_way)
 }
 
 /// The byte where character `i` of `text` starts (its end, past the last).

@@ -4,7 +4,8 @@
 
 //! `kavach fix` with no file (spec 10.5, 12.7): at a workspace's root it
 //! fixes every file of every member, saying how many fixes each got, and
-//! what is gone from Kavach is written the new way, so the code compiles.
+//! what is gone from Kavach is written the new way, so the code compiles;
+//! a tag's checker's fix is written too (10.15).
 
 use std::fs;
 use std::path::Path;
@@ -119,5 +120,47 @@ fn a_workspace_is_fixed_in_one_command() {
     );
     let out = kavach(&dir, &["fix"]);
     assert!(text(&out).contains("nothing to fix"), "{}", text(&out));
+    let _ = fs::remove_dir_all(&dir);
+}
+
+/// A package whose tag's checker suggests a fix (spec 10.15): `kavach
+/// check --format json` gives it as the message's edit, as the MCP server
+/// does, and `kavach fix` writes it into the program that uses the tag.
+#[test]
+fn a_tag_checkers_fix_is_applied() {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-fix-literal-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    write(
+        &dir.join("kavach.toml"),
+        "[package]\nname = \"shop\"\n\n[dependencies]\npg = { path = \"pg\" }\n",
+    );
+    write(&dir.join("pg/kavach.toml"), "[package]\nname = \"pg\"\n");
+    write(
+        &dir.join("pg/src/lib.kav"),
+        "pub(out) type Query {\n    text: String\n}\n\npub(out) literal sql: Query check check_sql\n\nfn check_sql(text: String) -> [LiteralProblem] {\n    const at = text.index_of(\"selct\") ?? -1\n    if at < 0 {\n        return []\n    }\n    [LiteralProblem(at: at, length: 5, message: \"no keyword `selct`\", fix: \"select\")]\n}\n\npub(out) fn text_of(q: Query) -> String {\n    q.text\n}\n",
+    );
+    let program = "use pg.{sql, text_of}\n\nfn main() {\n    print(text_of(sql\"selct id from orders\"))\n}\n";
+    write(&dir.join("src/main.kav"), program);
+
+    let out = kavach(&dir, &["check", "--format", "json", "src/main.kav"]);
+    let said = text(&out);
+    assert!(
+        said.contains("\"fix\":{\"replace\":\"selct\",\"with\":\"select\",\"safe\":true}"),
+        "{said}"
+    );
+    let out = kavach(&dir, &["fix"]);
+    let said = text(&out);
+    assert!(out.status.success(), "{said}");
+    assert!(said.contains("src/main.kav: Write `select`"), "{said}");
+    let fixed = fs::read_to_string(dir.join("src/main.kav")).unwrap();
+    assert_eq!(fixed, program.replace("selct", "select"));
+    let out = kavach(&dir, &["run"]);
+    assert_eq!(
+        String::from_utf8_lossy(&out.stdout),
+        "select id from orders\n",
+        "{}",
+        text(&out)
+    );
     let _ = fs::remove_dir_all(&dir);
 }

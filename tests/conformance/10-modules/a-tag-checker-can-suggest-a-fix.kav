@@ -1,0 +1,22 @@
+// Rule: A tag checker's problem may carry `fix`, the text that goes in place of the characters it marks; the problem is still reported at its place, and `kavach fix` and the editor apply the fix.
+// Spec: 10.15
+// expect compile error
+
+pub type Query {
+    text: String
+}
+
+pub literal sql: Query check check_sql
+
+fn check_sql(text: String) -> [LiteralProblem] {
+    const at = text.index_of("selct") ?? -1
+    if at < 0 {
+        return []
+    }
+    [LiteralProblem(at: at, length: 5, message: "no keyword `selct`", fix: "select")]
+}
+
+fn main() {
+    const q = sql"selct id from orders"         // error: from check_sql, with the fix `select`
+    print(q.text)
+}

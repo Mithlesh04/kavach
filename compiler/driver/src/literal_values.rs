@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! The values tagged literals' checkers gave while the program was
-//! compiled (spec 10.15, decision 0163), kept for the interpreter and
-//! native code, which make each literal's value from them.
+//! What tagged literals' checkers gave while the program was compiled
+//! (spec 10.15): the values (decision 0163), kept for the interpreter and
+//! native code, which make each literal's value from them, and the fixes,
+//! kept for `kavach fix` and the editor.
 
+use kavach_ast::Span;
 use kavach_checker::Prim;
 use kavach_resolver::DefId;
 
@@ -27,4 +29,14 @@ pub enum Constant {
         variant: Option<String>,
         fields: Vec<Constant>,
     },
+}
+
+/// A tag checker's suggested fix (spec 10.15): the bytes `span` of the
+/// source, where the problem `message` is shown, replaced by `text`,
+/// which can be written there as it is.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LiteralFix {
+    pub span: Span,
+    pub message: String,
+    pub text: String,
 }

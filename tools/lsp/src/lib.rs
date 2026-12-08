@@ -22,6 +22,7 @@ mod freed;
 mod gone;
 mod hover;
 mod imports;
+mod literal_fix;
 mod names;
 mod navigate;
 mod position;

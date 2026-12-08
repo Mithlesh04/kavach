@@ -7,6 +7,7 @@
 //! is found in the compile's syntax tree, so the edit takes exactly it);
 //! a call to a deprecated function rewritten (spec 12.6, `deprecated.rs`);
 //! what is gone from Kavach written the new way (spec 12.7, `gone.rs`);
+//! a tag checker's fix for its literal (spec 10.15, `literal_fix.rs`);
 //! and a plain `fn` called from a `gpu fn` marked `gpu` (spec 15.1).
 
 use crate::{Document, position};
@@ -48,6 +49,9 @@ pub(crate) fn fix(c: &Compiled, path: &str, text: &str, message: &str, at: usize
         .iter()
         .find(|f| crate::navigate::same_file(&f.path, path))?;
     let base = file.start as usize;
+    if let Some(e) = crate::literal_fix::fix(c, base, text, message, at) {
+        return Some(e);
+    }
     if message.contains("` is deprecated: ") {
         return crate::deprecated::rewrite(c, base, at);
     }

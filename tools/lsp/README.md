@@ -32,6 +32,7 @@ The VS Code extension, [editors/vscode](../../editors/vscode/README.md), is its 
 | `src/suggest.rs` | The compiler's suggestions made: the change a message asks for |
 | `src/widen.rs` | An overflow of a type smaller than `Int` widened first, as its help line writes it (spec 1.8) |
 | `src/gone.rs` | What is gone from Kavach written the way its error says: a method that did a slice's job made the slice, `"""…"""` in backticks, `Int.parse`, `var`, `term.ask`, module functions that became list methods |
+| `src/literal_fix.rs` | A tag checker's `fix` for its literal (spec 10.15), as a safe edit, with its tests |
 | `src/fixes.rs` | Quick fixes: code that never runs taken out (spec 4.7), found in the compile's syntax tree, and a plain `fn` marked `gpu`; `kavach fix` |
 | `src/tokens.rs` | Semantic tokens: modules and names brought in with `use` (`imported`), built-in methods (`defaultLibrary`) against the program's own |
 | `src/embedded.rs` | Semantic tokens inside a tagged literal, by its tag's `language`: SQL, JSON and CSS read just far enough to find keywords, strings, numbers, comments and properties |

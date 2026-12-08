@@ -52,6 +52,23 @@ fn orders_of(db: Client, owner: String, newest: Int) -> [Order] ! PgError uses N
 ```
 
 - **Checking.** The compiler runs `f` on each literal's text. Each problem is reported at its place in the literal: an error, or a warning when its `warning` is true. In a literal over lines, `at` counts characters of the text the checker gets, with the common indentation removed, and the problem is shown on its own line in the source. In a tagged template, the checker gets the text with the placeholders in, so it checks what the database gets: each escape counts as the one character it stands for, and a problem inside a placeholder is shown at its `{…}`. A checker or `param` function that panics or runs longer than a second is a compile error that names the tag, on the literal's line (on its first line, for a literal over lines).
+- **A suggested fix.** A problem may carry `fix`: the text that goes in place of the characters it marks, `at` to `at + length`. The editor offers it as a quick fix (13.12), `kavach check --format json` gives it as the message's edit (13.6), and `kavach fix` applies it (10.5), when it adds no error. The tag's package knows its language, so its fix counts as one with one right answer (for a maintainer's review).
+  - A fix is used only where it can be written in the literal as it is: the characters it replaces stand in the source as they are, with no escape, no `{…}` and no removed indentation among them, and its text holds no `"` or line break in quotes, and no `` ` ``, `\`, `{` or line break in a tagged template. Otherwise, and when it is the very text it would replace, the problem is shown without it (for a maintainer's review).
+
+```kavach
+// In package pg:
+fn check_sql(text: String) -> [LiteralProblem] {
+    const at = text.index_of("selct") ?? -1
+    if at < 0 {
+        return []
+    }
+    [LiteralProblem(at: at, length: 5, message: "no keyword `selct`", fix: "select")]
+}
+
+// In a program:
+const bad = sql"selct id from orders"      // error at `selct`; `kavach fix` writes `select`
+```
+
 - **A checker that gives the value.** The checker may instead be `fn f(text: String) -> T ! [LiteralProblem]`: it reads the text and gives the literal's value itself, or fails with what it found ([decision 0163](../../decisions/0163-tagged-literals-give-values.md)). It runs once for each literal, when the program is compiled, as any checker does, and its value goes into the program as a constant: when the program runs, the text is not read again and the checker does not run. Each problem it fails with is a compile error, even one marked `warning`, as the literal then has no value. `T` needn't hold the text; it must be a type a constant can be made of: whole numbers, `Float`, `Float32`, `Bool`, `Char`, `String`, lists of these, and records and unions (not generic ones) of these. Any other type (a map, an optional, `Bytes`, `Decimal`, a function, …) is a compile error at the tag. Such a tag takes no `param`, as its value can't hold values known only when the program runs.
 
 ```kavach
@@ -125,5 +142,6 @@ pub type LiteralProblem {
     pub message: String
     pub hint: String = ""
     pub warning: Bool = false
+    pub fix: String? = none    // what goes in place of characters `at` to `at + length`
 }
 ```
