@@ -344,6 +344,11 @@ pub(crate) const BUILTIN: &[(&str, &str, &str)] = &[
         include_str!("../../../stdlib/ai/anthropic.kav"),
     ),
     (
+        "std/random/quantile.kav",
+        "std.random.quantile",
+        include_str!("../../../stdlib/random/quantile.kav"),
+    ),
+    (
         "std/random.kav",
         "std.random",
         include_str!("../../../stdlib/random/random.kav"),

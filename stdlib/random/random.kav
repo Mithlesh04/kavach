@@ -7,7 +7,10 @@
 // cryptographically secure generator (`random_bits`), or from the test
 // run's seed under `kavach test` (spec 11.5); the rest is here. Keys
 // (decision 0181) need no capability: their numbers come from Threefry,
-// written here too.
+// written here too; the `Float32` normal's table is in `quantile.kav`.
+
+use std.math
+use std.random.quantile
 
 /// The largest `Int`, 2^63 - 1.
 fn largest() -> Int {
@@ -186,12 +189,36 @@ pub type Key {
         example key(0).uniform<Float32>() == Float32(7_020_545.0 / 16_777_216.0)
         example key(0).uniform<Float>() == 3_769_126_584_792_905.0 / 9_007_199_254_740_992.0
     {
-        const (w0, w1) = self.block(0)
         if T(16_777_217) == T(16_777_216) {
-            T(Float(w0 >> 8) / 16_777_216.0)
+            T(Float(self.block(0).0 >> 8) / 16_777_216.0)
         } else {
-            T(Float(w0 * 2_097_152 + (w1 >> 11)) / 9_007_199_254_740_992.0)
+            T(self.float_at(0))
         }
+    }
+
+    /// A number from the standard normal distribution: a `Float32` from
+    /// word 0 by the quantile table, with `+` and `*` only, so the GPU
+    /// gives the same bits; a `Float` from words 0 to 3 by Box and
+    /// Muller's method, as `tensor.normal` has.
+    pub fn normal<T: Floating>(self) -> T
+        example key(0).normal<Float32>() == quantile.normal_of_word(0x6b200159)
+    {
+        if T(16_777_217) == T(16_777_216) {
+            T(quantile.normal_of_word(UInt32(self.block(0).0)))
+        } else {
+            const u = 1.0 - self.float_at(0)
+            T(math.sqrt(-2.0 * math.ln(u)) * math.cos(math.tau * self.float_at(1)))
+        }
+    }
+
+    /// The `Float` from 0.0 up to, not including, 1.0, made from the
+    /// top 53 bits of words `2b` and `2b + 1`.
+    fn float_at(self, b: Int) -> Float
+        require b >= 0
+        ensure result >= 0.0 and result < 1.0
+    {
+        const (w0, w1) = self.block(b)
+        Float(w0 * 2_097_152 + (w1 >> 11)) / 9_007_199_254_740_992.0
     }
 
     /// An index of `weights`, each as likely as its weight: the first

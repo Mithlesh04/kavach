@@ -56,6 +56,7 @@ Conformance tests for std.log (14.12), std.term (14.13), std.random (14.15), std
 | 14.15 | [random-key-is-a-record-of-two-words.kav](random-key-is-a-record-of-two-words.kav) | `random.Key` is a record of two `UInt32`s, the seed's top 32 bits in `high` and its bottom 32 in `low`. | runs |
 | 14.15 | [random-split-and-fold-give-new-keys.kav](random-split-and-fold-give-new-keys.kav) | `split` and `fold` give keys unlike each other and their parent; `key.split(n)[j]` is not `key.fold(j)`. | runs |
 | 14.15 | [random-key-uniform-stays-below-one.kav](random-key-uniform-stays-below-one.kav) | `key.uniform<T>()` gives a number from 0.0 up to, not including, 1.0, for `Float` and `Float32`. | runs |
+| 14.15 | [random-key-normal-is-the-standard-normal.kav](random-key-normal-is-the-standard-normal.kav) | `key.normal<T>()` gives a number from the standard normal distribution, for `Float` and `Float32`; a `Float32` one reaches at most about 6.3 either side. | runs |
 | 14.15 | [random-key-shuffle-is-a-permutation.kav](random-key-shuffle-is-a-permutation.kav) | `key.shuffle(items)` gives the same items in an order the key chooses, every order reachable. | runs |
 | 14.15 | [random-key-categorical-follows-the-weights.kav](random-key-categorical-follows-the-weights.kav) | `key.categorical(weights)` gives each index as often as its weight, never one of weight 0. | runs |
 | 14.15 | [random-key-categorical-needs-a-weight.kav](random-key-categorical-needs-a-weight.kav) | `key.categorical` with every weight 0 is a contract failure. | panic |

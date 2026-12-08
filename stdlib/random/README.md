@@ -4,4 +4,5 @@
 
 | File | Contents |
 |---|---|
-| `random.kav` | `random.int`, `random.float`, `random.bool`, `random.pick`, `random.shuffle`, `random.bytes`; keys ([decision 0181](../../docs/decisions/0181-keyed-random-numbers.md)): Threefry-2x32-20, `random.key`, `Key` and its `split`, `fold`, `uniform`, `categorical` and `shuffle`, which need no capability |
+| `random.kav` | `random.int`, `random.float`, `random.bool`, `random.pick`, `random.shuffle`, `random.bytes`; keys ([decision 0181](../../docs/decisions/0181-keyed-random-numbers.md)): Threefry-2x32-20, `random.key`, `Key` and its `split`, `fold`, `uniform`, `normal`, `categorical` and `shuffle`, which need no capability |
+| `quantile.kav` | `std.random.quantile`: the `Float32` normal of one word of a key's numbers, from a frozen table with `+` and `*` only, so the GPU gives the same bits; the normal quantile in `Float`s (Wichura's AS241), and the test of the table's bound |

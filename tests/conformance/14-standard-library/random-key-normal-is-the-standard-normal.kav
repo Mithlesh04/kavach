@@ -1,0 +1,28 @@
+// Rule: `key.normal<T>()` gives a number from the standard normal distribution, for `Float` and `Float32`; a `Float32` one reaches at most about 6.3 either side.
+// Spec: 14.15
+// expect output: true
+// expect output: true
+// expect output: true
+
+use std.random
+
+fn main() {
+    const k = random.key(11)
+    let bounded = true
+    let within_one = 0
+    let sum = 0.0
+    for i in 0..4000 {
+        const a = k.fold(i).normal<Float>()
+        const b = k.fold(i).normal<Float32>()
+        if b.abs() > 6.4 or not a.is_finite() {
+            bounded = false
+        }
+        if a.abs() < 1.0 {
+            within_one += 1
+        }
+        sum += Float(b)
+    }
+    print(bounded)
+    print(within_one > 2600 and within_one < 2860)    // about 68%
+    print((sum / 4000.0).abs() < 0.1)
+}

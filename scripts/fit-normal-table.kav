@@ -1,0 +1,116 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// Fits the table of the `Float32` normal (decision 0181, point 7) and
+// prints it as Kavach, for `stdlib/random/quantile.kav`:
+//
+//     kavach run scripts/fit-normal-table.kav
+//
+// The table is frozen once made: it is part of every program's numbers.
+// This script is kept to show how it was made, and to check a new fit.
+// Each segment's quartic is fitted by least squares to the quantile at
+// 64 Chebyshev points, in `Float`s; its coefficients are rounded to
+// `Float32`s once, and the result, worked out in `Float32`s as the CPU
+// and the GPU do, is checked against the quantile at 258 points of the
+// segment: within 4 units in the last place, or 2^-24 near 0.
+
+use std.math
+use std.random.quantile
+use std.tensor
+
+/// 2^33: `p = (2m + 1) / 2^33`.
+const whole = 8_589_934_592.0
+
+/// The coefficients of a quartic in `t` close to `y` at the points `ts`,
+/// by least squares.
+fn fit(ts: [Float], ys: [Float]) -> [Float] {
+    let a: [[Float]] = []
+    let b: [Float] = []
+    for i in 0..5 {
+        let row: [Float] = []
+        for j in 0..5 {
+            let s = 0.0
+            for t in ts {
+                s += math.pow(t, Float(i + j))
+            }
+            row.push(s)
+        }
+        a.push(row)
+        let s = 0.0
+        for k in 0..ts.len() {
+            s += math.pow(ts[k], Float(i)) * ys[k]
+        }
+        b.push(s)
+    }
+    const x = tensor.of_rows(a).solve(tensor.of(b)) catch _ => panic("the points don't fix a quartic")
+    x.items
+}
+
+/// The quartic with coefficients `c` at `t`, each `*` and `+` rounded to
+/// a `Float32` on its own, as the CPU and the GPU work it out.
+fn quartic(c: [Float32], t: Float32) -> Float32 {
+    (((c[4] * t + c[3]) * t + c[2]) * t + c[1]) * t + c[0]
+}
+
+/// How many units in the last place of a `Float32` `got` is from `want`,
+/// or 0 when it is within 2^-24 of it.
+fn ulps(got: Float32, want: Float) -> Float {
+    const err = (Float(got) - want).abs()
+    if err <= 1.0 / 16_777_216.0 {
+        return 0.0
+    }
+    err / math.exp2(math.floor(math.log2(want.abs())) - 23.0)
+}
+
+/// The text of `xs`, one line, each with a comma after it.
+fn line(xs: [Float32]) -> String {
+    "    " + xs.map(x => `{x},`).join(" ")
+}
+
+fn main() {
+    let lines: [String] = []
+    let first: [Float32] = []
+    for m in 0..256 {
+        first.push(Float32(quantile.exact(Float(2 * m + 1) / whole)))
+        if first.len() == 8 {
+            lines.push(line(first))
+            first = []
+        }
+    }
+    let worst = 0.0
+    for h in 8..31 {
+        // `m` has `n` bits below its segment; `t` takes the top `k`.
+        const n = h - 3
+        const k = n.min(24)
+        const drop = n - k
+        for g in 0..8 {
+            // The quantile at `t`, the bits below `t` taken at their middle.
+            const at = t => {
+                const m = Float(1 << h) + (Float(g) + t) * Float(1 << n) + Float((1 << drop) - 1) / 2.0
+                quantile.exact((2.0 * m + 1.0) / whole)
+            }
+            const ts = (0..64).map(j => (1.0 - math.cos(math.pi * (Float(j) + 0.5) / 64.0)) / 2.0)
+            const c = fit(ts, ts.map(at)).map(x => Float32(x))
+            for step in 0..=128 {
+                const r = ((1 << k) - 1) * step / 128
+                for low in [0, (1 << drop) - 1] {
+                    const m = (1 << h) + (g << n) + (r << drop) + low
+                    const t = Float32(Float(r) / Float(1 << k))
+                    const u = ulps(quartic(c, t), quantile.exact(Float(2 * m + 1) / whole))
+                    if u > 4.0 {
+                        panic(`segment ({h}, {g}) misses the bound at m = {m}: {u} units`)
+                    }
+                    worst = worst.max(u)
+                }
+            }
+            lines.push(line(c))
+        }
+    }
+    print("const table: [Float32] = [")
+    for l in lines {
+        print(l)
+    }
+    print("]")
+    print(`// the worst result is {worst} units in the last place from the quantile`)
+}

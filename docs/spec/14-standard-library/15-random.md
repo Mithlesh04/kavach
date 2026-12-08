@@ -50,7 +50,7 @@ fn world(seed: Int) -> [Int] uses Random {
 
 ## Keys
 
-Built: `random.key`, `split`, `fold`, `uniform`, `categorical` and `shuffle`, on the CPU, written in Kavach in `stdlib/random/random.kav` ([decision 0181](../../decisions/0181-keyed-random-numbers.md)). *Not built yet:* `normal`, and keys on the GPU, marked below.
+Built: `random.key`, `split`, `fold`, `uniform`, `normal`, `categorical` and `shuffle`, on the CPU, written in Kavach in `stdlib/random/random.kav`, the `Float32` normal's table in `stdlib/random/quantile.kav` ([decision 0181](../../decisions/0181-keyed-random-numbers.md)). *Not built yet:* keys on the GPU, marked below.
 
 A **key** gives random numbers that repeat across tasks, cores and the GPU, as JAX's keys do. A number is worked out from a key alone, so no task's numbers depend on what another did first, or on how many threads ran.
 
@@ -71,7 +71,7 @@ const runs = keys.map(k => spawn cores simulate(k))   // the same 8 numbers on 1
 | `key.split(n: Int) -> [Key]` | `n` new keys, each unlike `key` and the others; `n` is from 0 to 2^32 (a `require`) |
 | `key.fold(i: Int) -> Key` | The key for the number `i`, from 0 up to 2^32 (a `require`): a step, a layer, an item, a task |
 | `key.uniform<T: Floating>() -> T` | A number from `0.0` up to, not including, `1.0` |
-| `key.normal<T: Floating>() -> T` | *Not built yet.* A number from the standard normal distribution: mean 0, standard deviation 1 |
+| `key.normal<T: Floating>() -> T` | A number from the standard normal distribution: mean 0, standard deviation 1 |
 | `key.categorical<T: Floating>(weights: [T]) -> Int` | An index of `weights`, each as likely as its weight. Weights are 0 or more and not all 0 (a `require`) |
 | `key.shuffle<T>(items: [T]) -> [T]` | A copy of `items` in an order the key chooses, every order equally likely |
 
@@ -112,7 +112,7 @@ const runs = keys.map(k => spawn cores simulate(k))   // the same 8 numbers on 1
   const x = random.key(3).uniform<Float32>()   // x >= 0.0 and x < 1.0
   ```
 
-- **`normal`** (*not built yet*) of a `Float32` takes one word, and reads the normal distribution's quantile from a fixed table with only `+` and `*` (decision 0181), so the CPU and the GPU agree. Its numbers reach about ±6.3. A `Float` takes four words, by Box–Muller as `tensor.normal` does (14.33): `math.sqrt(-2.0 * math.ln(u)) * math.cos(math.tau * v)`, `u` being `1.0` minus the first uniform and `v` the next.
+- **`normal`** of a `Float32` takes one word, and reads the normal distribution's quantile from a fixed table with only `+` and `*` (decision 0181), so the CPU and the GPU agree. Its numbers reach about ±6.3, and each is within 4 units in the last place of the true quantile, or within 2^-24 of it near 0. Each of the table's segments is a polynomial of degree 4: one of degree 3 misses that bound. `scripts/fit-normal-table.kav` fitted the table, and shows how; the table is frozen, as changing it would change every program's numbers. A `Float` takes four words, by Box–Muller as `tensor.normal` does (14.33): `math.sqrt(-2.0 * math.ln(u)) * math.cos(math.tau * v)`, `u` being `1.0` minus the first uniform and `v` the next.
 
   ```kavach
   const z = random.key(3).normal<Float32>()   // the same bits on the CPU and the GPU
@@ -146,5 +146,4 @@ const runs = keys.map(k => spawn cores simulate(k))   // the same 8 numbers on 1
 - **A warning for a key drawn from twice.** Two draws from one key give the same bits (above). The checker could warn when a key is used after a `split`, or drawn from twice, as JAX's documentation asks people not to do.
 - **A fresh key from the system.** `random.key(seed)` needs a seed; a `random.new_key() -> Key uses Random` could take one from the operating system, for runs that need to repeat only once recorded.
 - **Logits for `categorical`**, as JAX takes them, through Gumbel-max, which needs `ln(-ln u)` per category, and a batch form over a tensor's rows (to-do item G6's sampling).
-- **The `Float32` normal's table size.** Decision 0181 fixes 23 octaves of 8 segments, each a polynomial of degree 4. A fit may show degree 3 meets the bound; this is settled when the table is first made, and frozen after.
 - **Fused multiply-add on the GPU.** Some GPUs fuse a multiply with an add (15.2), which would change a `Float32` normal's last bits there; the same question stands for every exact routine on the GPU (14.33).
