@@ -307,11 +307,6 @@
           "match": "\\b(fn|type|interface|extend|agent|capability|let)\\b"
         },
         {
-          "comment": "`test` is a keyword only at the start of a top-level line, before its name in quotes: `test \"adds two numbers\" {` (spec 1.6, 11.8); elsewhere it is an ordinary name",
-          "name": "storage.type.kavach",
-          "match": "^test\\b(?=\\s+\")"
-        },
-        {
           "comment": "`pub(out)`: a name a library offers to other packages (spec 10.1), coloured apart from plain `pub`",
           "name": "storage.modifier.out.kavach",
           "match": "\\bpub\\s*\\(\\s*out\\s*\\)"
@@ -325,90 +320,7 @@
           "name": "storage.modifier.kavach",
           "match": "\\b(pub|secret|extern|deprecated)\\b"
         },
-        {
-          "comment": "`inout` is a keyword only before a parameter's name (spec 3.9)",
-          "name": "storage.modifier.kavach",
-          "match": "\\binout\\b(?=\\s+[a-z_])"
-        },
-        {
-          "comment": "`where` is a keyword only on a method's signature, before a bound such as `T: Floating` (spec 2.9)",
-          "name": "keyword.other.kavach",
-          "match": "\\bwhere\\b(?=\\s+[A-Z]\\w*\\s*:)"
-        },
-        {
-          "comment": "`is` is a keyword only between a value and a type: `x is Circle`, a type check (spec 1.6, 2.15); elsewhere it is an ordinary name",
-          "name": "keyword.operator.kavach",
-          "match": "(?<=[\\w)\\]]\\s)\\bis\\b(?=\\s+(?:[A-Z\\[{(]|fn\\b))"
-        },
-        {
-          "comment": "`context` is a keyword only after a `try` expression, before its note text (spec 1.6, 5.7); elsewhere it is an ordinary name",
-          "name": "keyword.control.kavach",
-          "match": "\\bcontext\\b(?=\\s+r?\")"
-        },
-        {
-          "comment": "`gpu(1) fn`: `gpu` is a keyword before a device's number and `fn` (spec 15.6)",
-          "name": "storage.modifier.kavach",
-          "match": "\\bgpu(?=\\s*\\(\\s*\\d+\\s*\\)\\s+fn\\b)"
-        },
-        {
-          "comment": "`gpu` is a keyword only before `fn` (spec 15.1), and `vertex` and `fragment` only between `gpu` and `fn` (spec 15.3)",
-          "match": "\\b(gpu)(?:\\s+(vertex|fragment))?(?=\\s+fn\\b)",
-          "captures": {
-            "1": { "name": "storage.modifier.kavach" },
-            "2": { "name": "storage.modifier.kavach" }
-          }
-        },
-        {
-          "comment": "`audited` is a keyword only before `fn` (spec 10.15)",
-          "name": "storage.modifier.kavach",
-          "match": "\\baudited\\b(?=\\s+fn\\b)"
-        },
-        {
-          "comment": "`hook` is a keyword only before `fn` (spec 3.11)",
-          "name": "storage.modifier.kavach",
-          "match": "\\bhook\\b(?=\\s+fn\\b)"
-        },
-        {
-          "comment": "`provide` is a keyword only before a type's name and `=` (spec 3.12)",
-          "name": "keyword.other.kavach",
-          "match": "\\bprovide\\b(?=\\s+[A-Za-z_]\\w*\\s*=(?!=))"
-        },
-        {
-          "comment": "`distinct` is a keyword only after `type Name =`, before the type it holds: `type NetId = distinct Int` (spec 2.21); elsewhere it is an ordinary name",
-          "name": "keyword.other.kavach",
-          "match": "(?<==\\s)\\bdistinct\\b(?=\\s+[A-Z])"
-        },
-        {
-          "comment": "`without` and `only` are keywords only in a type, after the type and before a field, member or variant name: `User without password`, `DbError without NotFound` (spec 2.24); `u.without(password)` is a method, and elsewhere they are ordinary names",
-          "name": "keyword.other.kavach",
-          "match": "(?<=[\\w>)\\]]\\s)\\b(without|only)\\b(?=\\s+[A-Za-z_]\\w*\\b(?!\\s*[=(:.]))"
-        },
-        {
-          "comment": "`partial` is a keyword only in a type, before the type it makes: `partial User` (spec 2.24); elsewhere it is an ordinary name",
-          "name": "keyword.other.kavach",
-          "match": "(?<=[:=<(,!>]\\s)\\bpartial\\b(?=\\s+[A-Z(])"
-        },
-        {
-          "comment": "`union` is a keyword only before a type's name and `{`, inside an `extern` block: C's union (spec 10.7); elsewhere it is an ordinary name",
-          "name": "storage.type.kavach",
-          "match": "\\bunion\\b(?=\\s+[A-Z]\\w*\\s*\\{)"
-        },
-        {
-          "comment": "`on cores` and `on threads` before a loop say where its rounds run (spec 4.9), and `on gpu(n)` before a value which GPU (spec 15.6); `on` and the place are keywords only there, with a scope of their own so they are coloured apart from other keywords",
-          "match": "\\b(on)\\s+(cores|threads|gpu)\\b(?=\\s*(?:\\(|for\\b))",
-          "captures": {
-            "1": { "name": "keyword.other.place.kavach" },
-            "2": { "name": "keyword.other.place.kavach" }
-          }
-        },
-        {
-          "comment": "`thread`, `cores` and `process` are keywords only right after `spawn`, before a name or a block (spec 9.8); elsewhere they are ordinary names",
-          "match": "\\b(spawn)\\s+(thread|cores|process)\\b(?=\\s*[A-Za-z_{])",
-          "captures": {
-            "1": { "name": "keyword.other.kavach" },
-            "2": { "name": "keyword.other.kavach" }
-          }
-        },
+        { "include": "source.kavach.contextual" },
         {
           "name": "keyword.other.kavach",
           "match": "\\b(use|as|with|arena|unsafe|spawn)\\b"

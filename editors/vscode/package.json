@@ -46,6 +46,10 @@
         "path": "./syntaxes/kavach.tmLanguage.json"
       },
       {
+        "scopeName": "source.kavach.contextual",
+        "path": "./syntaxes/kavach-contextual.tmLanguage.json"
+      },
+      {
         "scopeName": "source.kavach.embedded",
         "path": "./syntaxes/kavach-embedded.tmLanguage.json",
         "injectTo": ["source.kavach", "text.html.markdown"],
