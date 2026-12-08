@@ -265,6 +265,8 @@ impl Checker<'_> {
                     || (module == "net" && n == "key")
                     // A new user's password (spec 14.25).
                     || (module == "system" && n == "text")
+                    // A value for the system's secret store (spec 14.30).
+                    || (module == "app" && n == "value")
             })
             .collect();
         self.args_with(

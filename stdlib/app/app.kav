@@ -5,17 +5,19 @@
 // std.app (spec 14.30, decision 0118): a program's own folders, crash
 // reports, the system's dialogs, the person's languages and region,
 // keeping the screen awake, opening a link or file with the system's
-// program, and notifications. The folders and reports are the runtime's
-// (`runtime/core/src/app.rs`), the dialogs `runtime/dialog`'s, the
-// languages and region `runtime/process/src/locale.rs`'s, keeping the
-// screen awake `runtime/process/src/awake.rs`'s, opening
-// `runtime/process/src/open.rs`'s and notifications
-// `runtime/process/src/notify.rs`'s.
+// program, notifications, and the system's secret store. The folders
+// and reports are the runtime's (`runtime/core/src/app.rs`), the
+// dialogs `runtime/dialog`'s, the languages and region
+// `runtime/process/src/locale.rs`'s, keeping the screen awake
+// `runtime/process/src/awake.rs`'s, opening
+// `runtime/process/src/open.rs`'s, notifications
+// `runtime/process/src/notify.rs`'s and the secret store
+// `runtime/process/src/keychain.rs`'s.
 
 use std.app
 
 /// Why a folder can't be had or made, a link or file opened, or a
-/// notification shown.
+/// notification shown, or a secret read, kept or removed.
 pub type AppError = Unavailable(reason: String)
 
 /// Where the program called `name` keeps its data, as saves; made if
@@ -115,6 +117,25 @@ pub fn open(target: String) ! AppError uses Process {
 /// system shows none.
 pub fn notify(title: String, text: String) ! AppError uses Window {
     try app.notify_id(title, text)
+}
+
+/// The value kept for the person in the system's secret store under
+/// `service` (the program or site) and `name` (whose it is), or `none`.
+pub fn secret_get(service: String, name: String) -> secret String? ! AppError uses Keychain {
+    const found = try app.secret_get_id(service, name)
+    found.get(0)
+}
+
+/// Keeps `value` in the system's secret store under `service` and
+/// `name`, in place of what was there.
+pub fn secret_set(service: String, name: String, secret value: String) ! AppError uses Keychain {
+    try app.secret_set_id(service, name, value)
+}
+
+/// Removes what the system's secret store keeps under `service` and
+/// `name`; nothing kept there is no error.
+pub fn secret_remove(service: String, name: String) ! AppError uses Keychain {
+    try app.secret_remove_id(service, name)
 }
 
 /// The tags the runtime gives, one a line.

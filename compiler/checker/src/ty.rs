@@ -360,6 +360,7 @@ pub(crate) fn builtin_name(name: &str) -> &'static str {
         "System",
         "Audio",
         "Microphone",
+        "Keychain",
         "Gpu",
         "Unknown",
     ];

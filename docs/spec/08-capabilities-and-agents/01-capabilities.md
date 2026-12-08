@@ -19,6 +19,7 @@ A capability is permission to affect the outside world. Built-in capabilities:
 | `Process` | Running other programs (14.23), and opening a link or file with the system's program (14.30); `Process("name")` only that one |
 | `Audio` | Playing sound (14.27) |
 | `Microphone` | Recording sound (14.27, coming): what is said near the machine is private |
+| `Keychain` | Reading and changing the passwords, tokens and keys kept in the system's secret store (14.30): what a person keeps there is private |
 | `System` | Reading what can tell one machine from another: its processor, memory, GPUs, hostname, uptime, disks, devices and the rest of 14.25, and the person's languages and region (14.30). Its system, architecture, cores and time zone need none |
 | `System.critical` | What is critical to the machine and its people, in two parts: `System.critical.read` reads serial numbers, MAC addresses and the applications installed; `System.critical.write` changes the machine for everyone on it (14.25). Unlike other parts, `uses System` doesn't cover it: it is written by name |
 | `Approvals` | Answering agents' approval requests in code (14.16). An agent's `can` may never list it (8.3) |

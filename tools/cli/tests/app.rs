@@ -11,7 +11,9 @@
 //! variables the test gives the program (spec 14.4, 14.30). Keeping the
 //! screen awake is a real request, so its test runs only by hand.
 //! `app.open` reaches a fake opener, and only on Linux and macOS. A
-//! notification is shown for real only by hand, on Windows.
+//! notification is shown for real only by hand, on Windows. The secret
+//! store is called only with names it refuses before any store is
+//! asked.
 
 use std::path::Path;
 use std::process::Command;
@@ -404,5 +406,45 @@ fn notify_shows_a_toast_in_every_mode() {
         let (out, err) = run_in(&dir, mode);
         let _ = std::fs::remove_dir_all(&dir);
         assert_eq!(out, "done\n", "{mode:?}: {err}");
+    }
+}
+
+/// Calls the secret store only with what it refuses before any store is
+/// asked, so it reaches no real one on any system (spec 14.30).
+const SECRETS: &str = "use std.app
+
+fn main() uses Keychain {
+    app.secret_set(\"Sky/fall\", \"token\", \"t\") catch e => print(e)
+    const got = app.secret_get(\"\", \"token\") catch e => {
+        print(e)
+        none
+    }
+    print(reveal(got) ?? \"(none)\")
+    app.secret_remove(\"Skyfall\", \"\") catch e => print(e)
+}
+";
+
+/// The secret store's calls reach the runtime and come back as
+/// `AppError`, in the interpreter and native code alike. Only refused
+/// names are used: the machine's store is never read or changed.
+#[test]
+fn refused_secret_names_fail_in_every_mode() {
+    for mode in [Mode::Interpreted, Mode::Native] {
+        let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
+            .join(format!("kavach-secrets-{mode:?}-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("main.kav"), SECRETS).unwrap();
+        let (out, err) = run_in(&dir, mode);
+        let _ = std::fs::remove_dir_all(&dir);
+        let lines: Vec<&str> = out.lines().collect();
+        assert_eq!(lines.len(), 4, "{mode:?}: {out}{err}");
+        assert!(lines[0].contains("can't hold `/`"), "{mode:?}: {out}");
+        assert!(lines[1].contains("neither empty"), "{mode:?}: {out}");
+        assert_eq!(lines[2], "(none)", "{mode:?}");
+        assert!(lines[3].contains("neither empty"), "{mode:?}: {out}");
+        assert!(
+            lines.iter().take(2).all(|l| l.starts_with("Unavailable(")),
+            "{out}"
+        );
     }
 }

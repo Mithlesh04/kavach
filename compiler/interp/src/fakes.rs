@@ -36,6 +36,9 @@ pub(crate) struct World {
     /// The capabilities faked: all of them in a generated test, only
     /// those a `test` block names with `with Fs = fake` there (11.8).
     pub(crate) only: Option<Vec<String>>,
+    /// The case's secret store (spec 14.30): empty at the start, each
+    /// value by its service and name.
+    pub(crate) secrets: std::collections::BTreeMap<(String, String), String>,
     /// The case's windows and gamepads (`fake_window.rs`).
     pub(crate) windows: crate::fake_window::Windows,
     /// The machine's changes a `test` block scripted (spec 14.25, 11.8),
@@ -63,6 +66,7 @@ impl World {
             disk: kavach_runtime_core::fake_fs::Disk::new(seed, false),
             clock: Default::default(),
             clipboard: None,
+            secrets: Default::default(),
             only: None,
             windows: crate::fake_window::Windows::generated(seed),
             system_events: std::collections::VecDeque::new(),
@@ -85,15 +89,16 @@ impl World {
 
 /// The capabilities every `test` block gets the fake of, whether or not
 /// it says `with X = fake` (spec 11.8): those that reach the machine's
-/// devices. `Fs`, `Net`, `Env`, `Clock` and `System` stay real unless
-/// the test asks for their fakes.
-pub(crate) const DEVICES: [&str; 6] = [
+/// devices, and the system's secret store. `Fs`, `Net`, `Env`, `Clock`
+/// and `System` stay real unless the test asks for their fakes.
+pub(crate) const DEVICES: [&str; 7] = [
     "Clipboard",
     "Window",
     "Input",
     "Serial",
     "Audio",
     "Microphone",
+    "Keychain",
 ];
 
 impl<'a> Interp<'a> {

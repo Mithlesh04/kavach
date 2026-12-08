@@ -163,7 +163,8 @@ impl<'a> Interp<'a> {
     /// Whether generated tests have a fake for capability `c` (11.5): the
     /// console (its output is hidden), `Ai`, files, the network, the
     /// clock and the environment (`fakes.rs`), windows and input
-    /// (`fake_window.rs`), `Random` and `System`
+    /// (`fake_window.rs`), the secret store (`World::secrets`), `Random`
+    /// and `System`
     /// (nothing to fake: they only read), and the program's own. Never
     /// `System.critical` or its parts (spec 14.25): a generated call would
     /// end real programs, lock the session or change users on the machine
@@ -187,6 +188,7 @@ impl<'a> Interp<'a> {
                 | "System"
                 | "Window"
                 | "Input"
+                | "Keychain"
         ) || self
             .c
             .resolution

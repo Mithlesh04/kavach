@@ -124,6 +124,7 @@ pub const CAPABILITIES: &[&str] = &[
     "System",
     "Audio",
     "Microphone",
+    "Keychain",
     "Gpu",
 ];
 

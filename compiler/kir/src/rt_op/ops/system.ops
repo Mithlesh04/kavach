@@ -344,6 +344,16 @@ RunOpen,
 /// (`runtime/native/src/rt_machine.rs`, `kavach_runtime_process::notify`).
 MachineNotify,
     std app.notify_id(title: String, text: String) -> nothing ! AppError
+/// The system's secret store (spec 14.30, decision 0202), by service
+/// `a` and name `b` (owned): the value kept there as a list of none or
+/// one, keeping value `c` (owned), and removing it; each can fail
+/// (`runtime/native/src/rt_app.rs`, `kavach_runtime_process::keychain`).
+AppSecretGet,
+    std app.secret_get_id(service: String, name: String) -> [String] ! AppError
+AppSecretSet,
+    std app.secret_set_id(service: String, name: String, value: String) -> nothing ! AppError
+AppSecretRemove,
+    std app.secret_remove_id(service: String, name: String) -> nothing ! AppError
 // Lowered without an op of their own (`compiler/lower/src/lower_std.rs`).
 _,
     time.freeze(ms: Int)

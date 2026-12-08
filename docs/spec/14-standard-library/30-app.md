@@ -1,6 +1,6 @@
 # 14.30 std.app
 
-What a desktop program or game needs from the system it runs on ([decision 0118](../../decisions/0118-app-folders-crash-reports-and-dialogs.md)): its own folders for saves, settings and caches, a report when it crashes, the system's dialogs, the person's languages and region, keeping the screen awake, opening a link or file with the program the person chose for it, and showing a notification ([decision 0199](../../decisions/0199-notifications-by-hand.md)).
+What a desktop program or game needs from the system it runs on ([decision 0118](../../decisions/0118-app-folders-crash-reports-and-dialogs.md)): its own folders for saves, settings and caches, a report when it crashes, the system's dialogs, the person's languages and region, keeping the screen awake, opening a link or file with the program the person chose for it, showing a notification ([decision 0199](../../decisions/0199-notifications-by-hand.md)), and the secrets kept in the system's secret store.
 
 ```kavach
 use std.app
@@ -160,6 +160,38 @@ fn exported(file: String) uses Window {
 | Linux | Not built yet: it fails with `Unavailable`. It will send `Notify` to `org.freedesktop.Notifications` on the session's D-Bus |
 | macOS | Not built yet: it fails with `Unavailable` |
 
+**The system's secret store.** A password, token or key a program keeps for the person belongs in the store the system keeps for them, locked with their login, not in a file of the program's. These need `Keychain` (8.1): what a person keeps there is private ([decision 0202](../../decisions/0202-keychain-capability.md)).
+
+```kavach
+use std.app
+
+fn remember(secret token: String) ! AppError uses Keychain {
+    try app.secret_set("Skyfall", "alice@example.com", token)
+}
+
+fn saved_token() -> secret String? ! AppError uses Keychain {
+    try app.secret_get("Skyfall", "alice@example.com")
+}
+```
+
+| Function | Does |
+|---|---|
+| `app.secret_get(service, name) -> secret String? ! AppError` | The value kept under `service` and `name`, a secret (8.7); `none` when nothing is kept there |
+| `app.secret_set(service, name, secret value) ! AppError` | Keeps `value` under `service` and `name`, in place of what was there |
+| `app.secret_remove(service, name) ! AppError` | Removes what is kept there; when nothing is, it does nothing |
+
+- `service` names the program or the site the value is for (`Skyfall`, `api.example.com`), and `name` whose it is: a user name, an e-mail address, `token`. Neither may be empty or hold a NUL, and `service` holds no `/`. A `value` is text of at most 2,560 bytes in UTF-8, Windows' limit, kept on every system so a program works alike everywhere. Anything else fails with `Unavailable`, before the store is asked: `app.secret_set("a/b", "token", t)` fails.
+- `value` is a `secret` parameter, and the value given back is a secret, so neither reaches `print` or a log unseen (8.7).
+- The store is the person's: their other programs may read what is kept there, other people on the machine can't. Kavach keeps no copy.
+- When the store is missing or locked, or the person refused, the call fails with `AppError.Unavailable(reason)`.
+- Under `kavach test` (11.5, 11.8) the store is a fake in memory, empty at the start of each generated case and `test` block: nothing is read from the machine's store or written to it.
+
+| System | Where |
+|---|---|
+| Windows | Credential Manager: a generic credential named `service/name`, with `name` as its user, kept for this user on this machine (`CredWriteW`, `CredReadW`, `CredDeleteW`); the value as its UTF-8 bytes |
+| Linux | Not built yet: the Secret Service (`org.freedesktop.secrets`, which GNOME Keyring and KWallet give) comes with D-Bus. Until then each call fails with `Unavailable` |
+| macOS | Not built yet: each call fails with `Unavailable` |
+
 ## Open questions
 
 - The line of each call in the list, which needs line tables (debug info) in built programs.
@@ -171,3 +203,5 @@ fn exported(file: String) uses Window {
 - For a maintainer's review (`app.open`, built 2026-12-08): only `http`, `https` and `mailto` links and paths are handed on, and `file:` links are refused, as other schemes can start any installed program; its errors are `AppError.Unavailable`, with no variant of their own; inside a narrowed `Process("name")` it fails, as the system's program may be any; it doesn't wait for the program, so on Linux and macOS a file the program can't find isn't reported, while Windows' shell reports it; under `kavach test` it opens nothing and succeeds, even in a `test` block given `Process`, as `system.act` changes nothing there (14.25).
 - For a maintainer's review (`app.notify`, 2026-12-08): it needs `Window`, not a capability of its own; unlike `keep_awake` it can fail (`AppError.Unavailable`), so a program can fall back to a dialog; it takes only a title and text; on Windows the first notification writes one key under `HKEY_CURRENT_USER`, named after the executable, which stays after the program is removed, and under `kavach run` the name is `kavach`; Linux and macOS fail until they are built.
 - Notifications on Linux wait for D-Bus (`org.freedesktop.Notifications`), and on macOS for `UNUserNotificationCenter`, which needs a signed bundle.
+- For a maintainer's review (the secret store, 2026-12-08): `service` may not hold `/`, as Windows keys a credential by one name, `service/name`; a value is UTF-8 and at most 2,560 bytes everywhere; removing what isn't there does nothing; a Windows credential is kept on this machine only, not carried to others with a roaming profile; a value another program kept that isn't UTF-8 fails with `Unavailable`.
+- The secret store on Linux waits for D-Bus (the Secret Service), and on macOS for the Keychain's calls.

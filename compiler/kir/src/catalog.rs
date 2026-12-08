@@ -351,6 +351,9 @@ mod tests {
             ("font", "machine_text_id", RtOp::MachineText),
             ("app", "open_id", RtOp::RunOpen),
             ("app", "notify_id", RtOp::MachineNotify),
+            ("app", "secret_get_id", RtOp::AppSecretGet),
+            ("app", "secret_set_id", RtOp::AppSecretSet),
+            ("app", "secret_remove_id", RtOp::AppSecretRemove),
         ];
         for (module, name, o) in hooks {
             let b = builtin(module, name).expect("in the catalog");

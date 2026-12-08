@@ -16,9 +16,10 @@
 //! what changes on the machine while the program runs is `events.rs`
 //! (spec 14.25's Events), the person's languages and region are
 //! `locale.rs`, keeping the screen awake is `awake.rs` (spec 14.30),
-//! each monitor's work area is `monitors.rs` (spec 14.22.3), and
+//! each monitor's work area is `monitors.rs` (spec 14.22.3),
 //! opening a link or file with the system's program is `open.rs`
-//! (14.30). Those are the only `unsafe` code here.
+//! (14.30), and the system's secret store is `keychain.rs` (14.30).
+//! Those are the only `unsafe` code here.
 
 use kavach_runtime_core::inbox::{Inbox, Waker};
 use std::collections::HashMap;
@@ -216,6 +217,7 @@ pub mod awake;
 pub mod desktop;
 pub mod events;
 pub mod fonts;
+pub mod keychain;
 pub mod locale;
 pub mod machine;
 pub mod monitors;

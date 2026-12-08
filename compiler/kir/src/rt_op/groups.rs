@@ -74,6 +74,9 @@ impl RtOp {
                 | RtOp::AppCrashReports
                 | RtOp::RunOpen
                 | RtOp::MachineNotify
+                | RtOp::AppSecretGet
+                | RtOp::AppSecretSet
+                | RtOp::AppSecretRemove
                 | RtOp::DrawScreen
                 | RtOp::DrawFrame
                 | RtOp::DrawTexture

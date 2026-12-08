@@ -5,9 +5,10 @@
 //! `std.app` in the interpreter (spec 14.30): folders and crash reports
 //! from `kavach_runtime_core::app`, dialogs from `kavach_runtime_dialog`,
 //! as native code does, and opening with the system's program from
-//! `kavach_runtime_process`, as notifications are. Under `kavach test`
-//! folders are fake paths and no folder is made, nothing is opened and no
-//! notification is shown.
+//! `kavach_runtime_process`, as notifications and the system's secret
+//! store are. Under `kavach test` folders are fake paths and no folder
+//! is made, nothing is opened, no notification is shown, and the
+//! secret store is a fake one in memory.
 
 use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};
@@ -15,7 +16,7 @@ use kavach_runtime_core::app::{self, Kind};
 
 impl<'a> Interp<'a> {
     /// `app.dir_id`, `crash_id`, `dialog_id`, `machine_text_id`,
-    /// `keep_awake_id`, `open_id` and `notify_id`.
+    /// `keep_awake_id`, `open_id`, `notify_id` and the `secret_..._id` calls.
     pub(crate) fn app_call(&mut self, name: &str, args: &[Value<'a>]) -> Eval<'a> {
         let int = |i: usize| match args.get(i) {
             Some(Value::Int(n, _)) => *n as i64,
@@ -82,6 +83,13 @@ impl<'a> Interp<'a> {
                 Err(why) => Err(fail(self, why)),
             };
         }
+        // The system's secret store (spec 14.30).
+        #[cfg(feature = "system")]
+        if name.starts_with("secret_") {
+            return self
+                .secret_call(name, [text(0), text(1), text(2)])
+                .map_err(|why| fail(self, why));
+        }
         // Under `kavach test` with `Window` faked, a dialog shows nothing:
         // the person cancels (spec 14.30, 11.5).
         if name == "dialog_id" && self.faking("Window") {
@@ -118,6 +126,50 @@ impl<'a> Interp<'a> {
             // A build without dialogs refused the call (`left_out.rs`).
             #[cfg(not(feature = "system"))]
             _ => unreachable!("`app.{name}` is refused before it is called"),
+        })
+    }
+
+    /// `app.secret_get_id`, `secret_set_id` and `secret_remove_id` with
+    /// the service, the name and the value (spec 14.30): the machine's
+    /// store, or under `kavach test` the case's or the test's fake one
+    /// (11.5, 11.8), which checks names and values as the real one does.
+    /// A value found is a list of one, nothing found an empty list.
+    #[cfg(feature = "system")]
+    fn secret_call(&mut self, name: &str, args: [String; 3]) -> Result<Value<'a>, String> {
+        use kavach_runtime_process::keychain;
+        let [service, key, value] = args;
+        let fake = self.fake.clone().filter(|_| self.faking("Keychain"));
+        let found = match fake {
+            Some(world) => {
+                let given = (name == "secret_set_id").then_some(value.as_str());
+                if let Some(why) = keychain::refused(&service, &key, given) {
+                    return Err(why);
+                }
+                let secrets = &mut world.borrow_mut().secrets;
+                let at = (service, key);
+                match name {
+                    "secret_get_id" => secrets.get(&at).cloned(),
+                    "secret_set_id" => secrets.insert(at, value).and(None),
+                    _ => secrets.remove(&at).and(None),
+                }
+            }
+            // A test never reaches the machine's store, even where nothing
+            // is faked (an `example`).
+            None if self.no_changes => {
+                return Err("the system's secret store isn't reached under `kavach test`".into());
+            }
+            None => match name {
+                "secret_get_id" => keychain::get(&service, &key)?,
+                "secret_set_id" => keychain::set(&service, &key, &value).map(|()| None)?,
+                _ => keychain::remove(&service, &key).map(|()| None)?,
+            },
+        };
+        Ok(match name {
+            "secret_get_id" => {
+                let found = found.iter().map(|v| self.str_value(v)).collect();
+                Value::List(std::rc::Rc::new(found))
+            }
+            _ => Value::Unit,
         })
     }
 }

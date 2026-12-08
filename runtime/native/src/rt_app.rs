@@ -3,7 +3,8 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! `std.app` in native code (spec 14.30, decision 0118): the program's
-//! folders and crash reports from `kavach_runtime_core::app`, and the
+//! folders and crash reports from `kavach_runtime_core::app`, the
+//! system's secret store from `kavach_runtime_process::keychain`, and the
 //! dialogs from `kavach_runtime_dialog`, as the interpreter does. The
 //! dialogs have an entry of their own, so only a program that shows one
 //! links `rfd` (decision 0024).
@@ -36,9 +37,42 @@ fn take(p: i64) -> String {
     t
 }
 
+/// The system's secret store (spec 14.30): `a` the service, `b` the
+/// name and, to keep, `c` the value (all owned). A value found is a list
+/// of one, nothing found an empty list. A native test that uses
+/// `Keychain` isn't run (spec 11.2), so this always reaches the machine's.
+fn secret(op: RtOp, a: i64, b: i64, c: i64, code: i64) -> i64 {
+    use kavach_runtime_process::keychain;
+    let (service, name) = (take(a), take(b));
+    match op {
+        RtOp::AppSecretGet => match keychain::get(&service, &name) {
+            Ok(found) => {
+                let item = match crate::heap::shape(type_of(code)) {
+                    Shape::List(t) => *t,
+                    _ => kavach_kir::Type::I64,
+                };
+                let found = found.into_iter().map(|v| new_str(v, item) as u64).collect();
+                crate::heap::alloc_slots(type_of(code), 0, found)
+            }
+            Err(why) => fail(&why),
+        },
+        RtOp::AppSecretSet => {
+            let value = take(c);
+            keychain::set(&service, &name, &value).map_or_else(|why| fail(&why), |()| 0)
+        }
+        _ => keychain::remove(&service, &name).map_or_else(|why| fail(&why), |()| 0),
+    }
+}
+
 // `AppDir`: `a` the kind, `b` the name (owned). `AppCrashReports`: `a`
-// the folder (owned).
-crate::rt_data::entry!(kv_rt_app, |op, a, b, _c, code, _line| {
+// the folder (owned). The secret store's ops: `secret`.
+crate::rt_data::entry!(kv_rt_app, |op, a, b, c, code, _line| {
+    if matches!(
+        op,
+        RtOp::AppSecretGet | RtOp::AppSecretSet | RtOp::AppSecretRemove
+    ) {
+        return secret(op, a, b, c, code);
+    }
     // Under `kavach test`'s `Fs` fake (spec 11.2), as in the interpreter:
     // no real folder is made, and no report would be written.
     if crate::rt_fake_fs::disk().is_some() {
