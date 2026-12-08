@@ -13,7 +13,7 @@
 | List, map, tuple | `[1, 2]`, `{"asha": 31}`, `(200, "OK")`; an empty map is `{:}` |
 | Set | `Set.of(1, 2)` |
 | Range | Its start and the end it leaves out: `0..=4` prints `0..5`. When that end doesn't fit the type, as for a range up to the largest value, it prints with `..=`: `250..=255` of `UInt8` prints `250..=255` |
-| Record | `User(name: "Asha", age: 31)` |
+| Record | `User(name: "Asha", age: 31)`; a record with no fields, its name alone, as a variant with none: `Ready` (for a maintainer's review) |
 | Union variant | `Paid`, `TooLarge(value: 200)` |
 | Secret field | `<secret>` |
 | Function or lambda | `<function>` |

@@ -1,0 +1,11 @@
+// Rule: A record with no fields prints its name alone, as a variant with no fields does, inside a list too.
+// Spec: 1.11
+// expect output: Ready
+// expect output: [Ready]
+
+type Ready {}
+
+fn main() {
+    print(Ready())
+    print([Ready()])
+}
