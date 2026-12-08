@@ -56,6 +56,7 @@ impl NeverRuns<'_> {
         };
         self.found.push((
             cond.span,
+            Code::NeverRuns,
             format!(
                 "this loop never ends: {them} {change} in it, and nothing in it leaves it. Change {it} in the loop, add a `break`, or write `while true` if it should run forever (spec 4.7)"
             ),
@@ -107,8 +108,10 @@ impl NeverRuns<'_> {
             return;
         }
         let (i, xs) = (&i.name, &list.name);
+        // Not code that never runs: an index that always fails (4.4).
         self.found.push((
             iter.span,
+            Code::AlwaysFails,
             format!(
                 "`{i}` reaches `{xs}.len()`, one past the last index of `{xs}`, so `{xs}[{i}]` panics on the last turn: write `..` instead of `..=`, or loop over `{xs}` itself (spec 4.4)"
             ),

@@ -314,7 +314,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
     for s in checked.agent_settings.values() {
         if s.audit.as_ref().is_some_and(|a| a.otlp) && !options.log_otlp {
             messages.push(error(
-                Code::Check,
+                Code::Settings,
                 &"`otlp: true` sends the audit log to a collector: add a `[log.otlp]` section with its `endpoint` to `kavach.toml` (spec 8.6, 14.12)".to_string(),
                 Span::new(s.span.0 as usize, s.span.1 as usize),
             ));

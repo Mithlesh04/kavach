@@ -31,7 +31,7 @@ impl Checker<'_> {
                 self.value(x, None);
                 // In a `gpu fn`, the GPU's own message says why (spec 15.1).
                 if !self.in_gpu_fn() {
-                    self.error(e.span, Code::TypeMismatch, format!("`fail` returns an error, but `{name}` has no `!` in its signature: add `! ErrorType`"));
+                    self.error(e.span, Code::CanFail, format!("`fail` returns an error, but `{name}` has no `!` in its signature: add `! ErrorType`"));
                 }
             }
             None => {}

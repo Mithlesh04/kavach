@@ -113,7 +113,7 @@ impl Checker<'_> {
             let help = self.unknown_help(&from, &arg.value, "Float", &then);
             self.error(
                 span,
-                Code::Check,
+                Code::TypeMismatch,
                 format!("can't convert `{shown}` to `{name}`{help}"),
             );
         }

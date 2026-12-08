@@ -168,12 +168,19 @@ fn cli() -> ExitCode {
             }
             Err(code) => code,
         },
-        ["check", "--format", "json", path] => match read(path) {
-            Ok(c) => {
-                print!("{}", kavach_ai::messages_json(&c));
-                ExitCode::from(u8::from(c.has_errors()))
+        // A setting that stops the check is a message too (spec 13.6).
+        ["check", "--format", "json", path] => match kavach_pipeline::check_file(path, false) {
+            Ok(c) => match rooted(c) {
+                Ok(c) => {
+                    print!("{}", kavach_ai::messages_json(&c));
+                    ExitCode::from(u8::from(c.has_errors()))
+                }
+                Err(code) => code,
+            },
+            Err(e) => {
+                print!("{}", kavach_ai::unchecked_json(&e));
+                ExitCode::from(2)
             }
-            Err(code) => code,
         },
         ["outline", path] => match load(path) {
             Ok(c) => {
@@ -301,6 +308,11 @@ pub(crate) fn read_as(path: &str, library: bool) -> Result<Compiled, ExitCode> {
         eprintln!("error: {e}");
         ExitCode::from(2)
     })?;
+    rooted(compiled)
+}
+
+/// `compiled`, its project's build folder set and C files compiled.
+fn rooted(compiled: Compiled) -> Result<Compiled, ExitCode> {
     // A build's files on the way go in the project (spec 10.3).
     if let Some(root) = &compiled.config.root {
         kavach_link::set_build_root(&root.join(".kavach").join("tmp"));

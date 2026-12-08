@@ -28,8 +28,8 @@ impl Checker<'_> {
             seen: HashSet::new(),
         };
         walk_file(&mut found, &mut file.clone());
-        for (span, message) in found.found {
-            self.warn(span, Code::Check, &message);
+        for (span, code, message) in found.found {
+            self.warn(span, code, &message);
         }
     }
 }
@@ -54,7 +54,8 @@ fn inout_fns(item: &Item, out: &mut HashSet<String>) {
 struct NeverRuns<'r> {
     res: &'r Resolution,
     inout: HashSet<String>,
-    found: Vec<(Span, String)>,
+    /// Each warning: where, its code and what it says.
+    found: Vec<(Span, Code, String)>,
     /// Conditions already reported, as a chain's later `if`s are visited
     /// again on their own.
     seen: HashSet<u32>,
@@ -185,6 +186,7 @@ impl NeverRuns<'_> {
             if let Some(why) = hidden {
                 self.found.push((
                     arm.pattern.span,
+                    Code::NeverRuns,
                     format!("this arm never matches: {why}. Remove it, or move it up (spec 4.7)"),
                 ));
             }

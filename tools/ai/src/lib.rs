@@ -18,7 +18,7 @@ mod types;
 
 pub use context::{context, estimate_tokens};
 pub use index::{Decl, Index, Ref};
-pub use json::messages_json;
+pub use json::{messages_json, unchecked_json};
 pub use mcp::serve;
 pub use outline::{outline, outline_item};
 pub use query::query;

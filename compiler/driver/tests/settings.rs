@@ -250,7 +250,8 @@ fn agent_tables_moved_into_the_code() {
 }
 
 /// `Audit(otlp: true)` sends to the `[log.otlp]` collector: without one,
-/// it is a compile error that says what to add (spec 8.6).
+/// it is a compile error that says what to add (spec 8.6), with the code
+/// of a setting (13.6).
 #[test]
 fn audit_otlp_needs_a_collector() {
     let src = "agent Bot {\n    settings AgentSettings(audit: Audit(otlp: true))\n    can Ai\n}\n\nfn main() {\n    print(1)\n}\n";
@@ -258,8 +259,8 @@ fn audit_otlp_needs_a_collector() {
     let found = c
         .messages
         .iter()
-        .any(|m| m.text.contains("add a `[log.otlp]` section"));
-    assert!(found, "{:?}", c.messages);
+        .find(|m| m.text.contains("add a `[log.otlp]` section"));
+    assert_eq!(found.map(|m| m.code), Some("settings"), "{:?}", c.messages);
 }
 
 /// An edition Kavach doesn't have is an error that names the ones it has

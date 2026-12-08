@@ -47,7 +47,7 @@ impl NeverRuns<'_> {
                             "this condition is never true here: `{f}` means `{g}`, and that branch is taken above. Check the order of the conditions (spec 4.7)"
                         ),
                     };
-                    self.found.push((cond.span, message));
+                    self.found.push((cond.span, Code::NeverRuns, message));
                 }
                 facts.push(f);
             }

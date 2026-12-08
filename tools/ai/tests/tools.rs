@@ -140,6 +140,24 @@ fn messages_are_one_json_line_each() {
     );
 }
 
+/// A setting that stops the check is a JSON line with code `settings`
+/// (spec 13.6); a file that can't be read is another kind.
+#[test]
+fn a_setting_that_stops_the_check_is_a_settings_message() {
+    let setting =
+        "unknown key `foo` in [package]: expected one of `name`\n  --> app/kavach.toml:4:1";
+    assert_eq!(
+        kavach_ai::unchecked_json(setting),
+        "{\"file\":\"app/kavach.toml\",\"line\":4,\"col\":1,\"severity\":\"error\",\"code\":\"settings\",\"message\":\"unknown key `foo` in [package]: expected one of `name`\"}\n"
+    );
+    let no_column =
+        kavach_ai::unchecked_json("Kavach has no edition `9`\n  --> C:\\app\\kavach.toml:3");
+    assert!(no_column.contains("\"line\":3,\"col\":1,"), "{no_column}");
+    assert!(no_column.contains("\"code\":\"settings\""), "{no_column}");
+    let unread = kavach_ai::unchecked_json("can't read a.kav: not found");
+    assert!(unread.contains("\"code\":\"check\""), "{unread}");
+}
+
 #[test]
 fn context_gives_the_code_and_what_it_uses() {
     let c = Index::build(&shop(), "shop.kav");

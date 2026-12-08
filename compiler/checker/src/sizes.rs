@@ -258,7 +258,7 @@ impl Checker<'_> {
             {
                 self.error(
                     value.span,
-                    Code::TypeMismatch,
+                    Code::Literal,
                     format!("a limit is from 0 to 4,294,967,294, not {x} (spec 2.2)"),
                 );
             }

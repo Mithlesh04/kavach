@@ -136,7 +136,7 @@ impl Checker<'_> {
                     if matches!(s.kind, ExprKind::Int(0)) {
                         self.error(
                             s.span,
-                            Code::TypeMismatch,
+                            Code::AlwaysFails,
                             "the step of a slice can't be 0 (spec 2.19)",
                         );
                     }

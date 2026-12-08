@@ -38,6 +38,38 @@ pub fn messages_json(c: &Compiled) -> String {
     out
 }
 
+/// A program that couldn't be checked, as one JSON line: its error is
+/// about `kavach.toml` (code `settings`, spec 13.6) when the place it
+/// names, its last line `  --> file:line[:col]`, is that file; otherwise
+/// it is another kind (`check`), a file that can't be read.
+pub fn unchecked_json(error: &str) -> String {
+    let (message, mut file) = error.rsplit_once("\n  --> ").unwrap_or((error, ""));
+    // The numbers after the file, read from the right: a Windows path
+    // has a `:` of its own.
+    let mut numbers = Vec::new();
+    while let Some((rest, n)) = file.rsplit_once(':')
+        && numbers.len() < 2
+        && let Ok(n) = n.parse::<u32>()
+    {
+        numbers.insert(0, n);
+        file = rest;
+    }
+    let (line, col) = match numbers[..] {
+        [line, col] => (line, col),
+        [line] => (line, 1),
+        _ => (1, 1),
+    };
+    let code = match file.ends_with("kavach.toml") {
+        true => "settings",
+        false => "check",
+    };
+    format!(
+        "{{\"file\":{},\"line\":{line},\"col\":{col},\"severity\":\"error\",\"code\":\"{code}\",\"message\":{}}}\n",
+        quote(file),
+        quote(message)
+    )
+}
+
 /// A JSON string literal.
 fn quote(text: &str) -> String {
     let mut out = String::from("\"");

@@ -38,6 +38,9 @@ pub enum Code {
     TypeMismatch,
     TooLong,
     Literal,
+    Settings,
+    Deprecated,
+    NeverRuns,
     Check,
 }
 
@@ -73,6 +76,9 @@ impl Code {
             Code::TypeMismatch => "type-mismatch",
             Code::TooLong => "too-long",
             Code::Literal => "literal",
+            Code::Settings => "settings",
+            Code::Deprecated => "deprecated",
+            Code::NeverRuns => "never-runs",
             Code::Check => "check",
         }
     }

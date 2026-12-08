@@ -59,7 +59,7 @@ impl Checker<'_> {
                 Some(sig) if sig.params.iter().any(|p| p.inout) => {
                     self.error(
                         id.span,
-                        Code::Arguments, format!("`{}` has `inout` parameters, so it can't be a function value (spec 3.9)", id.name),
+                        Code::WrongPlace, format!("`{}` has `inout` parameters, so it can't be a function value (spec 3.9)", id.name),
                     );
                     Ty::Error
                 }

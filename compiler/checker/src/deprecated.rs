@@ -35,7 +35,7 @@ impl Checker<'_> {
         }
         walk_file(&mut found, &mut file.clone());
         for (span, message) in std::mem::take(&mut found.warnings) {
-            self.warn(span, Code::Check, &message);
+            self.warn(span, Code::Deprecated, &message);
         }
     }
 }
