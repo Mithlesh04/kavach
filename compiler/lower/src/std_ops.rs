@@ -56,6 +56,9 @@ pub(crate) fn std_op(module: &str, name: &str) -> Option<RtOp> {
         ("clipboard", "write_text") => RtOp::ClipWriteText,
         ("clipboard", "read_image_id") => RtOp::ClipReadImage,
         ("clipboard", "write_image_id") => RtOp::ClipWriteImage,
+        ("clipboard", "read_html_id") => RtOp::ClipReadHtml,
+        ("clipboard", "write_html") => RtOp::ClipWriteHtml,
+        ("clipboard", "read_files_id") => RtOp::ClipReadFiles,
         _ => return None,
     })
 }

@@ -38,7 +38,7 @@ This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling 
 | `src/rt_memory.rs` | The global allocator: an allocation the system refuses is a panic, `panic: out of memory` with exit code 101 (spec 5.6), not Rust's abort |
 | `src/rt_stop.rs` | Ctrl+C, `SIGTERM` and closing the console (spec 5.8, decision 0063): the finishing end hooks run (`rt_end`), then exit code 130 or 143; a second one ends at once |
 | `src/rt_zone.rs` | Time zones (spec 14.4): `time.zone_offset` through `runtime/core`; its own entry, so only programs that use zones link `jiff` and the zone data |
-| `src/rt_clipboard.rs` | The clipboard (spec 14.17): `read_text` and `write_text` through `runtime/core`; its own entry, so only programs that use it link `arboard` |
+| `src/rt_clipboard.rs` | The clipboard (spec 14.17): text, pictures, HTML and lists of files through `runtime/core`; its own entry, so only programs that use it link `arboard` |
 | `src/rt_process.rs` | `spawn process f(args)` (spec 9.8): the call run in a child, its value or error given back as JSON; its own entry, so only programs that use it link it |
 | `src/rt_serial.rs` | Serial ports (spec 14.18): by number, through `runtime/core`; its own entry, so only programs that use them link `serial2` |
 | `src/rt_tasks.rs` | Tasks (spec 9), taking turns through the scheduler in `runtime/core` |

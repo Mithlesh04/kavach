@@ -26,6 +26,7 @@ Conformance tests for spec chapter [11. Testing](../../../docs/spec/11-testing.m
 | 11.2 | [bigints-are-generated.kav](bigints-are-generated.kav) | Functions that take a `BigInt` get generated `BigInt` arguments, which compare with other `BigInt`s. | tests pass |
 | 11.5 | [clipboard-fake-starts-empty.kav](clipboard-fake-starts-empty.kav) | In a generated test, the clipboard is a fake in memory: it starts empty, and what is written is read back. | tests pass |
 | 11.5, 14.17 | [clipboard-fake-holds-a-picture.kav](clipboard-fake-holds-a-picture.kav) | In a generated test, the clipboard's fake holds a picture too: a picture written is read back with its size and pixels. | tests pass |
+| 11.5, 14.17 | [clipboard-fake-holds-html.kav](clipboard-fake-holds-html.kav) | In a generated test, the clipboard's fake holds HTML with its text: `read_html` gives back the HTML, and `read_text` the text. | tests pass |
 | 11.5 | [clock-fake-moves-with-after.kav](clock-fake-moves-with-after.kav) | In a generated test, `time.after` moves the clock forward at once, as `sleep` does. | tests pass |
 | 11.8 | [tests-use-nothing-unless-given.kav](tests-use-nothing-unless-given.kav) | A `test` block runs with no capabilities unless given some: the file system, the network or the environment need `uses`. | compile error |
 | 11.8 | [a-failing-assert-shows-both-sides.kav](a-failing-assert-shows-both-sides.kav) | A failing `assert` on a comparison shows both sides: `assertion failed: total == 10 (left: 9, right: 10)`. | panic |

@@ -64,17 +64,22 @@ impl<'a> Interp<'a> {
         })
     }
 
-    /// `clipboard.read_text()`, `write_text(text)`, `read_image_id()`
-    /// and `write_image_id(width, height, pixels)` (spec 14.17): the
+    /// `clipboard.read_text()`, `write_text(text)`, `read_image_id()`,
+    /// `write_image_id(width, height, pixels)`, `read_html_id()`,
+    /// `write_html(html, text)` and `read_files_id()` (spec 14.17): the
     /// system's clipboard, or under `kavach test` the case's fake one. A
     /// picture read is kept by `std.image`'s runtime and given as its
-    /// number, -1 when there is none.
+    /// number, -1 when there is none; HTML and files are empty for none.
     pub(crate) fn clipboard_call(&mut self, name: &str, args: &[Value<'a>]) -> Eval<'a> {
         use crate::fakes::Clip;
         use kavach_runtime_core::clipboard::{self, ClipError};
         let size = |i: usize| match args.get(i) {
             Some(Value::Int(n, _)) => usize::try_from(*n).unwrap_or(0),
             _ => 0,
+        };
+        let text_at = |i: usize| match args.get(i) {
+            Some(Value::Str(s)) => s.to_string(),
+            _ => String::new(),
         };
         let fake = self.fake.clone();
         let put = |clip: Clip| {
@@ -85,16 +90,13 @@ impl<'a> Interp<'a> {
         let held = || fake.as_ref().map(|w| w.borrow().clipboard.clone());
         let done = match name {
             "read_text" => match held() {
-                Some(Some(Clip::Text(text))) => Ok(text),
+                Some(Some(Clip::Text(text) | Clip::Html(_, text))) => Ok(text),
                 Some(_) => Err(ClipError::Empty),
                 None => clipboard::read_text(),
             }
             .map(|text| self.str_value(&text)),
             "write_text" => {
-                let text = match args.first() {
-                    Some(Value::Str(s)) => s.to_string(),
-                    _ => String::new(),
-                };
+                let text = text_at(0);
                 if fake.is_some() {
                     put(Clip::Text(text));
                     Ok(Value::Unit)
@@ -118,6 +120,31 @@ impl<'a> Interp<'a> {
                     })
                 });
                 Value::Int(i128::from(kept), Prim::Int)
+            }),
+            "read_html_id" => match held() {
+                Some(Some(Clip::Html(html, _))) => Ok(Some(html)),
+                Some(_) => Ok(None),
+                None => clipboard::read_html(),
+            }
+            .map(|html| self.str_value(&html.unwrap_or_default())),
+            "write_html" => {
+                let (html, text) = (text_at(0), text_at(1));
+                if fake.is_some() {
+                    put(Clip::Html(html, text));
+                    Ok(Value::Unit)
+                } else {
+                    clipboard::write_html(&html, &text).map(|()| Value::Unit)
+                }
+            }
+            // The fake holds no files: nothing in Kavach puts them there.
+            "read_files_id" => match held() {
+                Some(_) => Ok(None),
+                None => clipboard::read_files(),
+            }
+            .map(|paths| {
+                let paths = paths.unwrap_or_default();
+                let paths = paths.iter().map(|p| self.str_value(p)).collect();
+                Value::List(std::rc::Rc::new(paths))
             }),
             _ => {
                 let rgba = match args.get(2) {

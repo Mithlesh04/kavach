@@ -3,7 +3,8 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! The signatures of the built-in functions of `std.clipboard` (spec
-//! 14.17): text, and pictures through `std.image`'s kept ones.
+//! 14.17): text, pictures through `std.image`'s kept ones, HTML and
+//! lists of files.
 //! `std.devices`' serial ports (14.18) are in the built-in catalog.
 
 use crate::checker::Checker;
@@ -28,6 +29,11 @@ impl Checker<'_> {
                 let params = vec![p("width", &int), p("height", &int), p("pixels", &pixels)];
                 (params, fails(Ty::Unit))
             }
+            // The HTML, or "" for none.
+            "read_html_id" => (vec![], fails(string)),
+            "write_html" => (vec![p("html", &string), p("text", &string)], fails(Ty::Unit)),
+            // The files' paths, or none at all for none.
+            "read_files_id" => (vec![], fails(Ty::List(Box::new(string)))),
             _ => return None,
         })
     }

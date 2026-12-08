@@ -164,6 +164,28 @@ fn ask_gets_a_typed_answer_from_the_model() {
     );
 }
 
+/// What `src` prints when run on the machine's real clipboard, in the
+/// interpreter and in native code.
+fn on_the_clipboard(src: &str) -> [String; 2] {
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-clipboard-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("main.kav");
+    std::fs::write(&file, src).unwrap();
+    let said = [false, true].map(|native| {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_kavach"));
+        cmd.arg("run");
+        if native {
+            cmd.arg("--native");
+        }
+        let out = cmd.arg(&file).output().unwrap();
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        format!("{}{stderr}", String::from_utf8_lossy(&out.stdout))
+    });
+    std::fs::remove_dir_all(&dir).unwrap();
+    said
+}
+
 /// `std.clipboard` on the machine's real clipboard (spec 14.17): what a
 /// program writes is read back, in the interpreter and native code. What
 /// was on the clipboard is put back afterwards.
@@ -180,24 +202,30 @@ fn main() ! Error uses Clipboard, Console {
     print(got)
 }
 ";
-    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
-        .join(format!("kavach-clipboard-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
-    let file = dir.join("main.kav");
-    std::fs::write(&file, src).unwrap();
-    for native in [false, true] {
-        let mut cmd = Command::new(env!("CARGO_BIN_EXE_kavach"));
-        cmd.arg("run");
-        if native {
-            cmd.arg("--native");
-        }
-        let out = cmd.arg(&file).output().unwrap();
-        let said = String::from_utf8_lossy(&out.stderr);
-        assert_eq!(
-            String::from_utf8_lossy(&out.stdout),
-            "kavach clipboard test\n",
-            "native {native}: {said}"
-        );
+    for (native, said) in on_the_clipboard(src).iter().enumerate() {
+        assert_eq!(said, "kavach clipboard test\n", "native {native}");
     }
-    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// HTML on the machine's real clipboard (spec 14.17): written with its
+/// text, both are read back, in the interpreter and native code. macOS
+/// wraps the HTML in a document, so only the part written is compared.
+#[test]
+#[ignore = "changes the machine's clipboard for a moment"]
+fn the_clipboard_takes_html_and_gives_it_back() {
+    let src = "use std.clipboard
+
+fn main() ! Error uses Clipboard, Console {
+    const before = clipboard.read_text() catch _ => \"\"
+    try clipboard.write_html(\"<b>kavach</b> é 7\", \"kavach é 7\")
+    const html = try clipboard.read_html()
+    const text = try clipboard.read_text()
+    try clipboard.write_text(before)
+    print((html ?? \"none\").contains(\"<b>kavach</b> é 7\"))
+    print(text)
+}
+";
+    for (native, said) in on_the_clipboard(src).iter().enumerate() {
+        assert_eq!(said, "true\nkavach é 7\n", "native {native}");
+    }
 }

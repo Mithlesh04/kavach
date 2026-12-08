@@ -1,0 +1,15 @@
+// Rule: In a generated test, the clipboard's fake holds HTML with its text: `read_html` gives back the HTML, and `read_text` the text.
+// Spec: 11.5, 14.17
+// expect test pass
+
+use std.clipboard
+
+fn copy_html(n: Int) -> String uses Clipboard
+    ensure result == `<b>{n}</b> | {n}`
+{
+    clipboard.write_html(`<b>{n}</b>`, `{n}`) catch _ => return "not written"
+    const html = clipboard.read_html() catch _ => return "not read"
+    const text = clipboard.read_text() catch _ => return "no text"
+    const shown = html ?? "none"
+    `{shown} | {text}`
+}

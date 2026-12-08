@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-// std.clipboard (spec 14.17): the errors of the clipboard, and its
-// pictures as `std.image`'s `Image`. Reading and writing it need the
-// operating system, so the runtime provides them; they fail with these
-// values.
+// std.clipboard (spec 14.17): the errors of the clipboard, its
+// pictures as `std.image`'s `Image`, its HTML and its files. Reading and
+// writing it need the operating system, so the runtime provides them;
+// they fail with these values.
 
 use std.clipboard
 use std.image
@@ -26,4 +26,16 @@ pub fn read_image() -> Image? ! ClipboardError uses Clipboard {
 /// Puts `img` on the clipboard, in place of what was there.
 pub fn write_image(img: Image) ! ClipboardError uses Clipboard {
     try clipboard.write_image_id(img.width, img.height, Bytes(img.pixels))
+}
+
+/// The clipboard's HTML, or `none` when it holds none.
+pub fn read_html() -> String? ! ClipboardError uses Clipboard {
+    const html = try clipboard.read_html_id()
+    if html.is_empty() { none } else { html }
+}
+
+/// The paths of the files on the clipboard, or `none` when it holds none.
+pub fn read_files() -> [String]? ! ClipboardError uses Clipboard {
+    const paths = try clipboard.read_files_id()
+    if paths.is_empty() { none } else { paths }
 }

@@ -1,0 +1,19 @@
+// Rule: `clipboard.read_html()` gives `none` when the clipboard holds no HTML, and `read_files()` when it holds no files: when it is empty, or holds text.
+// Spec: 14.17, 11.5
+// expect test pass
+
+use std.clipboard
+
+fn nothing_there(text: String) -> Bool uses Clipboard
+    ensure result
+{
+    const html = clipboard.read_html() catch _ => return false
+    const files = clipboard.read_files() catch _ => return false
+    if html.is_some() or files.is_some() {
+        return false
+    }
+    clipboard.write_text(text) catch _ => return false
+    const html_after = clipboard.read_html() catch _ => return false
+    const files_after = clipboard.read_files() catch _ => return false
+    html_after.is_none() and files_after.is_none()
+}

@@ -4,7 +4,8 @@
 
 //! The system clipboard for `std.clipboard` (spec 14.17, decisions 0066
 //! and 0176), through `arboard`, for the interpreter and native code
-//! alike: text, and pictures as RGBA pixels.
+//! alike: text, pictures as RGBA pixels, HTML with its text, and lists
+//! of files.
 
 /// Why the clipboard couldn't be read or written: `ClipboardError` in
 /// `std.clipboard`.
@@ -99,6 +100,47 @@ pub fn write_image(width: usize, height: usize, rgba: &[u8]) -> Result<(), ClipE
     })
 }
 
+/// The clipboard's HTML; `None` when it holds none, or only empty HTML.
+#[cfg(feature = "devices")]
+pub fn read_html() -> Result<Option<String>, ClipError> {
+    with(|c| match c.get().html() {
+        Ok(html) if html.is_empty() => Ok(None),
+        Ok(html) => Ok(Some(html)),
+        Err(arboard::Error::ContentNotAvailable) => Ok(None),
+        // Windows' clipboard reports a missing "HTML Format" only as an
+        // unknown error (`clipboard-win` can't fetch the data).
+        #[cfg(windows)]
+        Err(arboard::Error::Unknown { .. }) => Ok(None),
+        Err(e) => Err(ClipError::Unavailable(e.to_string())),
+    })
+}
+
+/// Puts `html` on the clipboard, with `text` for programs that take only
+/// text.
+#[cfg(feature = "devices")]
+pub fn write_html(html: &str, text: &str) -> Result<(), ClipError> {
+    with(|c| {
+        c.set_html(html, Some(text))
+            .map_err(|e| ClipError::Unavailable(e.to_string()))
+    })
+}
+
+/// The paths of the files on the clipboard; `None` when it holds none.
+#[cfg(feature = "devices")]
+pub fn read_files() -> Result<Option<Vec<String>>, ClipError> {
+    with(|c| match c.get().file_list() {
+        Ok(paths) if paths.is_empty() => Ok(None),
+        Ok(paths) => Ok(Some(
+            paths
+                .iter()
+                .map(|p| p.to_string_lossy().into_owned())
+                .collect(),
+        )),
+        Err(arboard::Error::ContentNotAvailable) => Ok(None),
+        Err(e) => Err(ClipError::Unavailable(e.to_string())),
+    })
+}
+
 /// The clipboard's text.
 #[cfg(not(feature = "devices"))]
 pub fn read_text() -> Result<String, ClipError> {
@@ -126,6 +168,30 @@ pub fn read_image() -> Result<Option<Picture>, ClipError> {
 /// Puts a picture on the clipboard.
 #[cfg(not(feature = "devices"))]
 pub fn write_image(_width: usize, _height: usize, _rgba: &[u8]) -> Result<(), ClipError> {
+    Err(ClipError::Unavailable(
+        "built without clipboard support".to_string(),
+    ))
+}
+
+/// The clipboard's HTML.
+#[cfg(not(feature = "devices"))]
+pub fn read_html() -> Result<Option<String>, ClipError> {
+    Err(ClipError::Unavailable(
+        "built without clipboard support".to_string(),
+    ))
+}
+
+/// Puts HTML on the clipboard.
+#[cfg(not(feature = "devices"))]
+pub fn write_html(_html: &str, _text: &str) -> Result<(), ClipError> {
+    Err(ClipError::Unavailable(
+        "built without clipboard support".to_string(),
+    ))
+}
+
+/// The files on the clipboard.
+#[cfg(not(feature = "devices"))]
+pub fn read_files() -> Result<Option<Vec<String>>, ClipError> {
     Err(ClipError::Unavailable(
         "built without clipboard support".to_string(),
     ))

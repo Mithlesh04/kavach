@@ -15,12 +15,13 @@ use crate::value::{Eval, Value};
 use kavach_checker::Prim;
 use std::rc::Rc;
 
-/// What the case's clipboard holds: text or a picture, one at a time,
-/// as on a real clipboard (spec 14.17).
+/// What the case's clipboard holds: text, a picture, or HTML with its
+/// text, one at a time, as on a real clipboard (spec 14.17).
 #[derive(Clone, Debug)]
 pub(crate) enum Clip {
     Text(String),
     Picture(kavach_runtime_core::clipboard::Picture),
+    Html(String, String),
 }
 
 #[derive(Debug)]

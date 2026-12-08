@@ -1,0 +1,12 @@
+// Rule: Reading the files copied needs the capability `Clipboard`, as reading the clipboard's text does.
+// Spec: 14.17, 8.1
+// expect compile error
+
+use std.clipboard
+
+pub fn copied_files() -> [String]? ! ClipboardError uses Console {
+    try clipboard.read_files()      // error: `copied_files` uses Clipboard (through `read_files`), but its `uses` clause doesn't list it
+}
+
+fn main() {
+}

@@ -84,6 +84,9 @@ impl RtOp {
                 | RtOp::ClipWriteText
                 | RtOp::ClipReadImage
                 | RtOp::ClipWriteImage
+                | RtOp::ClipReadHtml
+                | RtOp::ClipWriteHtml
+                | RtOp::ClipReadFiles
                 | RtOp::SerialOpen
                 | RtOp::AgentAnswer
                 | RtOp::SerialRead
