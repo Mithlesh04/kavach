@@ -1,0 +1,21 @@
+// Rule: `grpc.encode` leaves out a number, `Bool` or text field that holds its zero value, as proto3 does, and decoding gives the zero back.
+// Spec: 14.14
+// expect output: []
+// expect output: [8, 1]
+// expect output: Point(x: 0, y: 0.0, on: false, name: "")
+
+use std.grpc
+
+type Point {
+    x: Int
+    y: Float
+    on: Bool
+    name: String
+}
+
+fn main() {
+    const zero = Point(x: 0, y: 0.0, on: false, name: "")
+    print(grpc.encode(zero).to_list())
+    print(grpc.encode(Point(x: 1, y: 0.0, on: false, name: "")).to_list())
+    print(grpc.decode<Point>(grpc.encode(zero)) catch _ => Point(x: 9, y: 9.0, on: true, name: "x"))
+}

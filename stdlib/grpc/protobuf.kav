@@ -18,15 +18,39 @@ pub type ProtoError = Malformed(reason: String) | Unsupported(reason: String)
 type Raw = Varint(value: UInt64) | Fixed64(value: UInt64) | Chunk(data: Bytes) | Fixed32(value: UInt64)
 
 /// `value` (as `json.of` gives it) as a message with `schema`'s fields.
+/// A number, `Bool` or text field holding its zero value is left out,
+/// as proto3 does (spec 14.14); one with a default is written, so it
+/// decodes back to its value, not to the default.
 pub fn encode(value: Json, schema: Json) -> Bytes ! ProtoError {
     const fields = value.object() ?? {:}
+    const required = (schema.get("required").list() ?? []).map(r => r.text() ?? "")
     let out = Bytes([])
     let n = 0
     for (name, s) in schema.get("properties").object() ?? {:} {
         n += 1
-        out = out + (try field(n, fields.get(name) ?? Json.Null, s))
+        const v = fields.get(name) ?? Json.Null
+        if required.contains(name) and is_zero(v, s) {
+            continue
+        }
+        out = out + (try field(n, v, s))
     }
     out
+}
+
+/// Whether `v` is the zero value of `s`, a number, `Bool` or text
+/// schema: `0`, `0.0` (not `-0.0`), `false` or `""`.
+fn is_zero(v: Json, s: Json) -> Bool {
+    const kind = s.get("type").text() ?? ""
+    if kind == "integer" {
+        return v.int() == 0
+    }
+    if kind == "number" {
+        return (v.float() ?? 1.0).bits() == 0
+    }
+    if kind == "boolean" {
+        return v.bool() == false
+    }
+    kind == "string" and v.text() == ""
 }
 
 /// A message `data` as a `Json` object with `schema`'s fields: a field
