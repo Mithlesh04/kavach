@@ -447,7 +447,7 @@ fn main() {
 
 ## 3.13 No limit on parameters and arguments
 
-A function may have any number of parameters, and a call may pass any number of arguments (a maintainer, 2026-12-08, [decision 0189](../decisions/0189-usage-test-corpus.md)). The language sets no maximum. A project that wants one sets it with its own rules (12.4).
+A function may have any number of parameters, and a call may pass any number of arguments (a maintainer, 2026-12-08, [decision 0189](../decisions/0189-usage-test-corpus.md)). The language sets no maximum.
 
 ```kavach
 fn sum_nine(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int, h: Int, i: Int) -> Int {

@@ -203,7 +203,7 @@ Every feature in this spec is **stable** unless the list below names it as **exp
 | Experimental feature | Spec |
 |---|---|
 | `gpu vertex fn` and `gpu fragment fn` (drawing), kernels and atomics | [15](15-gpu.md), [14.24](14-standard-library/24-gpu.md) |
-| Agents: `agent`, approvals, `ask<T>`, models and providers, `std.agents` | [8](08-capabilities-and-agents/README.md), [14.16](14-standard-library/16-agents.md) |
+| Agents: `agent`, approvals, `ask<T>`, models and providers, `std.agents` | [8.3](08-capabilities-and-agents/03-agents.md)–[8.6](08-capabilities-and-agents/06-audit-log.md), [8.8](08-capabilities-and-agents/08-running-an-agent.md), [8.9](08-capabilities-and-agents/09-generated-plans.md), [14.16](14-standard-library/16-agents.md) |
 | `std.window`, `std.audio`, `std.input`, `std.app`, `std.font`, `std.image` | [14.22](14-standard-library/22-window/README.md), [14.27](14-standard-library/27-audio.md), [14.26](14-standard-library/26-input.md), [14.30](14-standard-library/30-app.md), [14.31](14-standard-library/31-font.md), [14.29](14-standard-library/29-image.md) |
 | `std.tensor`, `std.table`, `std.vec` | [14.33](14-standard-library/33-tensor.md), [14.34](14-standard-library/34-table.md), [14.28](14-standard-library/28-vec.md) |
 
