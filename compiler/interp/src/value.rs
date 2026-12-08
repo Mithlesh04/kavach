@@ -410,12 +410,14 @@ impl Value<'_> {
             Value::Ticker(ms) => {
                 let _ = write!(out, "time.every_ms({ms})");
             }
-            Value::Task(_) => out.push_str("Task"),
+            // As `<function>` is: not values to read (spec 1.11).
+            Value::Task(_) => out.push_str("<Task>"),
             Value::Bytes(b) => out.push_str(&crate::bytes::show(b)),
             Value::Reader(_) => out.push_str("Reader"),
             Value::Stream(_) => out.push_str("Stream"),
             Value::Socket(_) | Value::FakeConn(_) => out.push_str("Socket"),
-            Value::Channel(..) => out.push_str("Channel"),
+            Value::Channel(_, None) => out.push_str("<Sender>"),
+            Value::Channel(_, Some(_)) => out.push_str("<Receiver>"),
             Value::Set(s) => {
                 out.push_str("Set.of(");
                 for (i, (k, _)) in s.entries.iter().enumerate() {
@@ -472,18 +474,12 @@ impl Value<'_> {
             }
             Value::Closure(_) | Value::Func(_) => out.push_str("<function>"),
             Value::Agent(a) => out.push_str(&format!("<agent {}>", a.decl.name.name)),
-            Value::Shared(v) => {
-                out.push_str("Shared(");
-                v.borrow().write_as(out, false, union, shown);
-                out.push(')');
-            }
-            Value::Weak(w) => {
-                out.push_str("Weak(");
-                match w.upgrade() {
-                    Some(v) => v.borrow().write_as(out, false, union, shown),
-                    None => out.push_str("none"),
-                }
-                out.push(')');
+            Value::Shared(_) => out.push_str("<Shared>"),
+            Value::Weak(_) => out.push_str("<Weak>"),
+            // Its end left out, unless that end wouldn't fit the type:
+            // `250..=255` of `UInt8`s prints so (spec 2.2).
+            Value::Range(a, b, p) if p.is_int() && crate::ops::fits(*b, *p).is_none() => {
+                let _ = write!(out, "{a}..={}", b - 1);
             }
             Value::Range(a, b, _) => {
                 let _ = write!(out, "{a}..{b}");

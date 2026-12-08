@@ -17,7 +17,7 @@
 | Union variant | `Paid`, `TooLarge(value: 200)` |
 | Secret field | `<secret>` |
 | Function or lambda | `<function>` |
-| `Shared`, `Weak`, `Task`, `Sender`, `Receiver` | The type's name in angle brackets, never what it holds: `<Shared>`, `<Task>`. *Not built yet:* today a `Shared` prints as `Shared(` and its value, and a `Task` as `Task` |
+| `Shared`, `Weak`, `Task`, `Sender`, `Receiver` | The type's name in angle brackets, never what it holds: `<Shared>`, `<Task>`. |
 | `Tensor` (14.33) | As a record: `Tensor(shape: [2], items: [1.0, 2.0])` |
 
 A type can choose its own form by implementing the `Display` interface (`fn display(self) -> String`). It shows in that form everywhere a value is shown: `print`, interpolation, `String(v)`, and inside lists, dicts, tuples and other records.

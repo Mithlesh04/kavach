@@ -1,0 +1,11 @@
+// Rule: a `Tensor` prints as a record of its shape and its items: `Tensor(shape: [2, 2], items: [1.0, 2.0, 3.0, 4.0])`.
+// Spec: 1.11, 14.33
+// expect output: Tensor(shape: [2, 2], items: [1.0, 2.0, 3.0, 4.0])
+// expect output: [Tensor(shape: [3], items: [1, 2, 3])]
+
+use std.tensor
+
+fn main() {
+    print(tensor.of_rows([[1.0, 2.0], [3.0, 4.0]]))
+    print([tensor.of([1, 2, 3])])
+}

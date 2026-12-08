@@ -26,7 +26,7 @@ impl<'a> Interp<'a> {
         let text = self.printed(args, span)?;
         if name == "debug" {
             let (path, line) = self.c.shown_location(span.start);
-            self.err.push_str(&format!("[{path}:{line}] {text}"));
+            self.err.push_str(&format!("{path}:{line}: {text}"));
         } else {
             self.out.push_str(&text);
             self.show_live();

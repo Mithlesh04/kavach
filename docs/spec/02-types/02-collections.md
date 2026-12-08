@@ -176,7 +176,7 @@ const has = (0..10).contains(10)                // false: 10 is past the end
 const digits = (0..10).to_list()                // [0, 1, …, 9]
 ```
 
-A range is a value: a variable, a list or a lambda's parameter can hold it, and a `for` and the methods above read it as they read `a..b` written in place. It prints as its start and its end left out, so `0..=4` prints `0..5`. When the end left out would not fit the range's type, it prints its last value with `..=` instead: a `UInt8` range `250..=255` prints `250..=255`. *Not built yet:* today it prints `250..256`. Two ranges are equal when their starts are equal and their ends, counted as left out, are equal: `0..=4 == 0..5` is `true`.
+A range is a value: a variable, a list or a lambda's parameter can hold it, and a `for` and the methods above read it as they read `a..b` written in place. It prints as its start and its end left out, so `0..=4` prints `0..5`. When the end left out would not fit the range's type, it prints its last value with `..=` instead: a `UInt8` range `250..=255` prints `250..=255`. Two ranges are equal when their starts are equal and their ends, counted as left out, are equal: `0..=4 == 0..5` is `true`.
 
 ```kavach
 const r = 1..=3

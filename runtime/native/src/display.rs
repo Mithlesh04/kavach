@@ -174,19 +174,17 @@ fn display_ref(p: i64, ty: Type, top: bool) -> String {
                 .collect();
             format!("{{{}}}", pairs.join(", "))
         }
-        Shape::Shared(t) if crate::send::is_weak(p) => {
-            let shown = crate::send::with_weak_value(p, |v| display(v as i64, *t, false));
-            format!("Weak({})", shown.unwrap_or_else(|| "none".to_string()))
-        }
-        Shape::Shared(t) => {
-            let shown = crate::send::with_shared_value(p, |v| display(v as i64, *t, false));
-            format!("Shared({})", shown.unwrap_or_default())
-        }
+        // As `<function>` is: not values to read (spec 1.11).
+        Shape::Shared(_) if crate::send::is_weak(p) => "<Weak>".to_string(),
+        Shape::Shared(_) => "<Shared>".to_string(),
         Shape::Func(..) | Shape::Closure(_) => "<function>".to_string(),
-        Shape::Task(_) => "Task".to_string(),
+        Shape::Task(_) => "<Task>".to_string(),
         Shape::Reader(_) => "Reader".to_string(),
         Shape::Socket => "Socket".to_string(),
-        Shape::Channel(_) => "Channel".to_string(),
+        Shape::Channel(_) if matches!(&*crate::heap::data(p).borrow(), Data::Receiver(_)) => {
+            "<Receiver>".to_string()
+        }
+        Shape::Channel(_) => "<Sender>".to_string(),
         Shape::Set(t) => {
             let items = items_of(p);
             let shown: Vec<String> = items
@@ -203,7 +201,14 @@ fn display_ref(p: i64, ty: Type, top: bool) -> String {
         // A range held in a value, as the interpreter shows it (spec 2.2).
         Shape::Record { name, fields, .. } if name == kavach_kir::RANGE => {
             let (start, end) = range_ends(p, fields[0].ty);
-            format!("{start}..{end}")
+            let item = fields[0].ty;
+            let bits = item.bits() - u32::from(item.is_signed());
+            // Its end left out, unless that end wouldn't fit the type.
+            if end > (1i128 << bits) - 1 {
+                format!("{start}..={}", end - 1)
+            } else {
+                format!("{start}..{end}")
+            }
         }
         // A `partial` value: the fields given or cleared (spec 2.24).
         Shape::Record { name, fields, .. } if kavach_kir::is_partial(name) => {

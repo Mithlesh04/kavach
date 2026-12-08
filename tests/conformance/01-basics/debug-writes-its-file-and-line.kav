@@ -1,0 +1,10 @@
+// Rule: `debug` writes its values after `file.kav:LINE: ` to standard error.
+// Spec: 1.10
+// expect output: done
+// expect stderr: debug-writes-its-file-and-line.kav:8: 3 three
+
+fn main() {
+    const n = 3
+    debug(n, "three")
+    print("done")
+}

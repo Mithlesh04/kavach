@@ -1,0 +1,14 @@
+// Rule: a `Shared`, a `Weak`, a `Task` and a channel's two ends print as `<Shared>`, `<Weak>`, `<Task>`, `<Sender>` and `<Receiver>`.
+// Spec: 1.11
+// expect output: <Shared> <Weak>
+// expect output: [<Task>]
+// expect output: <Sender> <Receiver>
+
+fn main() {
+    const count = Shared(1)
+    print(count, count.weak())
+    const t = spawn { 1 }
+    print([t])
+    const (send, receive) = Channel<Int>(capacity: 1)
+    print(send, receive)
+}

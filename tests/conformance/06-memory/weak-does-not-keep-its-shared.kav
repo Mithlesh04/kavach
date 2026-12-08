@@ -1,7 +1,6 @@
 // Rule: A `Weak` gives back its `Shared` while it lives and `none` once it was freed; a `Shared` lives to the end of its block.
 // Spec: 6.2
 // expect output: hall
-// expect output: Weak(none)
 // expect output: true
 
 type Room {
@@ -27,6 +26,5 @@ fn main() {
         print(room.get().name)
     }
     const lost = Shared(5).weak()
-    print(lost)
     print(lost.shared() == none)
 }
