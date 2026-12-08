@@ -61,6 +61,43 @@ impl<'a> Lowerer<'a> {
         Ok(self.push_all(target, r, line))
     }
 
+    /// `b.items += ys` and `rows[0] += ys`: the place's list held in a
+    /// local, `ys` worked out, the place emptied, `ys` pushed onto the
+    /// list, and the list put back, as `change_in_place` does for a push.
+    /// As `xs + ys`, the place still held the list, so the first push
+    /// copied all of it each time: 32,768 blocks of 34 took 9 s. `r` comes
+    /// back when `target` is not such a place.
+    pub(crate) fn extend_in_place(
+        &mut self,
+        target: &'a ast::Expr,
+        r: ir::Expr,
+        line: u32,
+        out: &mut Vec<Stmt>,
+    ) -> Lowered<Option<ir::Expr>> {
+        if matches!(target.kind, ast::ExprKind::Name(_)) || !simple_path(target) {
+            return Ok(Some(r));
+        }
+        let list = self.expr(target)?;
+        let ty = list.ty;
+        if !self.is_list_type(ty) {
+            return Ok(Some(r));
+        }
+        let (held, given) = (self.new_local(ty), self.new_local(ty));
+        let r = self.coerce(r, ty)?;
+        out.extend([Stmt::Let(held, list), Stmt::Let(given, r)]);
+        let empty = self.at(K::Int(0), ty, line);
+        // No invariant sees the empty place: the list is put back below.
+        self.emptying = true;
+        let emptied = self.assign_path(target, empty);
+        self.emptying = false;
+        out.push(emptied?);
+        let given = self.at(K::Move(given), ty, line);
+        out.extend(self.push_all(held, given, line));
+        let back = self.at(K::Move(held), ty, line);
+        out.push(self.assign_path(target, back)?);
+        Ok(None)
+    }
+
     /// `xs.pop()`: the last item (`none` for an empty list), and `xs` cut
     /// to the items before it, in place when nothing else holds it. `None`
     /// when `base` is not a list.
@@ -134,22 +171,6 @@ impl<'a> Lowerer<'a> {
         changed: ir::Expr,
         out: &mut Vec<Stmt>,
     ) -> Lowered<()> {
-        let simple = |mut e: &ast::Expr| loop {
-            match &e.kind {
-                ast::ExprKind::Name(_) => return true,
-                ast::ExprKind::Field {
-                    base,
-                    optional: false,
-                    ..
-                } => e = base,
-                ast::ExprKind::Index { base, index }
-                    if matches!(index.kind, ast::ExprKind::Name(_) | ast::ExprKind::Int(_)) =>
-                {
-                    e = base
-                }
-                _ => return false,
-            }
-        };
         if !matches!(changed.kind, K::Rt(..)) {
             out.push(self.assign_path(base, changed)?);
             return Ok(());
@@ -160,7 +181,7 @@ impl<'a> Lowerer<'a> {
         };
         if !op.changes_receiver()
             || matches!(base.kind, ast::ExprKind::Name(_))
-            || !simple(base)
+            || !simple_path(base)
             || args.is_empty()
         {
             let changed = self.at(K::Rt(op, args), ty, line);
@@ -271,25 +292,58 @@ impl<'a> Lowerer<'a> {
     }
 }
 
+/// Whether `e` is a path whose indexes are names or numbers, which can
+/// be written three times: read, emptied and set.
+fn simple_path(mut e: &ast::Expr) -> bool {
+    loop {
+        match &e.kind {
+            ast::ExprKind::Name(_) => return true,
+            ast::ExprKind::Field {
+                base,
+                optional: false,
+                ..
+            } => e = base,
+            ast::ExprKind::Index { base, index }
+                if matches!(index.kind, ast::ExprKind::Name(_) | ast::ExprKind::Int(_)) =>
+            {
+                e = base
+            }
+            _ => return false,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    use kavach_kir::RtOp;
     use kavach_kir::ir::{ExprKind, Type};
 
     /// Sakshi's S6: `b.items.push(x)` copied the list each time, as the
-    /// field held it too. The field is emptied (a null) while it changes.
+    /// field held it too; `b.items += ys` and `rows[0] += ys` copied it
+    /// too (9 s for 32,768 blocks). The place is emptied (a null) while
+    /// the list changes.
     #[test]
-    fn a_field_lets_go_of_its_list_while_it_grows() {
-        let src = "type Box {\n    items: [Int]\n}\n\nfn main() {\n    let b = Box(items: [])\n    b.items.push(1)\n    print(b.items)\n}\n";
-        let c = kavach_driver::compile(src, "t.kav", Default::default());
-        let program = crate::lower(&c).expect("lowers");
-        let main = &program.functions[program.entry as usize];
-        let mut emptied = false;
-        kavach_kir::walk::any_in_block(&main.body, &mut |e| {
-            if let ExprKind::SetField(_, _, v) = &e.kind {
-                emptied |= matches!(v.kind, ExprKind::Int(0)) && matches!(v.ty, Type::Ref(_));
-            }
-            false
-        });
-        assert!(emptied);
+    fn a_place_lets_go_of_its_list_while_it_grows() {
+        for change in ["b.items.push(1)", "b.items += [1, 2]", "rows[0] += [1, 2]"] {
+            let src = format!(
+                "type Box {{\n    items: [Int]\n}}\n\nfn main() {{\n    let b = Box(items: [])\n    let rows: [[Int]] = [[]]\n    {change}\n    print(`{{b.items}} {{rows}}`)\n}}\n"
+            );
+            let c = kavach_driver::compile(&src, "t.kav", Default::default());
+            let program = crate::lower(&c).expect("lowers");
+            let main = &program.functions[program.entry as usize];
+            let mut emptied = false;
+            kavach_kir::walk::any_in_block(&main.body, &mut |e| {
+                let set = match &e.kind {
+                    ExprKind::SetField(_, _, v) => Some(v.as_ref()),
+                    ExprKind::Rt(RtOp::ListSet, args) => args.last(),
+                    _ => None,
+                };
+                emptied |= set.is_some_and(|v| {
+                    matches!(v.kind, ExprKind::Int(0)) && matches!(v.ty, Type::Ref(_))
+                });
+                false
+            });
+            assert!(emptied, "{change}");
+        }
     }
 }

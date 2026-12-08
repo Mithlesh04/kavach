@@ -1,0 +1,22 @@
+// Rule: `xs += ys` on a field's or an item's list adds the items of `ys` to that list; a copy made before doesn't change, and `ys` may be the list itself.
+// Spec: 2.2
+// expect output: [1, 2, 3] [1]
+// expect output: [1, 2, 3, 1, 2, 3]
+// expect output: [[5, 6], [7]] [5]
+
+type Box {
+    items: [Int]
+}
+
+fn main() {
+    let b = Box(items: [1])
+    const before = b.items
+    b.items += [2, 3]
+    print(`{b.items} {before}`)
+    b.items += b.items
+    print(b.items)
+    let rows: [[Int]] = [[5], [7]]
+    const first = rows[0]
+    rows[0] += [6]
+    print(`{rows} {first}`)
+}

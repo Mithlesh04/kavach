@@ -136,16 +136,21 @@ impl<'a> Lowerer<'a> {
         out: &mut Vec<Stmt>,
     ) -> Lowered<()> {
         let mut value = self.expr(value)?;
-        // `log += ["step"]`: pushes onto the variable (spec 2.2); with
-        // `KAVACH_PASSES=-extend`, onto a copy put back (spec 10.11).
-        if op == ast::AssignOp::Add
-            && self.passes.on("extend")
-            && let ExprKind::Name(id) = &target.kind
-            && let Ok(local) = self.local(id)
-            && self.is_list_type(self.locals[local as usize])
-        {
-            out.extend(self.list_extend(local, value, line)?);
-            return Ok(());
+        // `log += ["step"]`: pushes onto the variable, or onto a field's or
+        // an item's list (spec 2.2); with `KAVACH_PASSES=-extend`, onto a
+        // copy put back (spec 10.11).
+        if op == ast::AssignOp::Add && self.passes.on("extend") {
+            if let ExprKind::Name(id) = &target.kind
+                && let Ok(local) = self.local(id)
+                && self.is_list_type(self.locals[local as usize])
+            {
+                out.extend(self.list_extend(local, value, line)?);
+                return Ok(());
+            }
+            match self.extend_in_place(target, value, line, out)? {
+                Some(v) => value = v,
+                None => return Ok(()),
+            }
         }
         if let Some(bin) = op.binary() {
             value = self.compound(bin, target, value, line, span)?;

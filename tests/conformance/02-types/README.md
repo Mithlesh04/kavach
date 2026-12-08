@@ -89,6 +89,7 @@ The tests are listed in six files, by section:
 | 2.2 | [plus-joins-two-lists.kav](plus-joins-two-lists.kav) | `xs + ys` is a new list, the items of `xs` then those of `ys`; neither changes. | runs |
 | 2.2 | [plus-equals-adds-to-a-list.kav](plus-equals-adds-to-a-list.kav) | `xs += ys` adds the items of `ys` to the end of `xs`; a copy made before doesn't change. | runs |
 | 2.2 | [plus-equals-on-a-const-list-is-an-error.kav](plus-equals-on-a-const-list-is-an-error.kav) | `xs += ys` changes `xs`, so `xs` must be a `let`. | compile error |
+| 2.2 | [plus-equals-on-a-field-or-item-leaves-copies.kav](plus-equals-on-a-field-or-item-leaves-copies.kav) | `xs += ys` on a field's or an item's list adds to it; a copy made before doesn't change, and `ys` may be the list itself. | runs |
 | 2.2 | [ranges-have-list-methods.kav](ranges-have-list-methods.kav) | A range has the list methods that read it, giving what the list of its numbers would; `to_list()` gives that list. | runs |
 | 2.2 | [ranges-of-32-bit-numbers-have-list-methods.kav](ranges-of-32-bit-numbers-have-list-methods.kav) | A range of `Int32` or `UInt32` numbers has a list's methods too, as the list of its numbers in that type. | runs |
 | 2.2 | [a-float-key-has-one-place.kav](a-float-key-has-one-place.kav) | Any value can be a key; 0.0 and -0.0 are one key, and NaN equals NaN as a key or set item |
