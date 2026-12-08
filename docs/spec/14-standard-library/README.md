@@ -48,7 +48,7 @@ Each section is a file of its own: new sections go at the end, with the next num
 - Matching on kinds of the other standard errors (`RegexError`, `CliError`).
 - `std.time`: formats other than ISO 8601 (`4 Nov 2026`), for both reading and writing. Chosen 2026-11-22, for a maintainer's review: patterns with a small fixed set of fields and English names (14.4, "Patterns"), rather than `strftime`'s `%` codes or named formats.
 - `fs.map` (14.3, chosen 2026-11-23, for a maintainer's review): a read-only mapping that gives ordinary `Bytes`, so every `Bytes` method works on it, rather than a type of its own. Chosen 2026-12-05, for a maintainer's review: `fs.map(path, at:, len:)` and `f.read_at(offset, n)` are clamped to the file as slices are, rather than failing past the end. Not yet: writing through a mapping.
-- `std.clipboard`: other kinds of content (HTML, files). Images are in (14.17).
+- `std.clipboard` (14.17): writing a list of files, and kinds of content beyond text, pictures, HTML and files.
 - `std.devices`: a serial wait that lets other tasks run (as the network's do, 9.7), and line settings other than 8N1.
 - `std.devices` (14.18, chosen 2026-11-22, for a maintainer's review): baud 0 is refused, not taken as "hang up"; a file or folder is `Failed(path, "not a serial port")` on every system; `read(0)` and a negative `max` give empty `Bytes` at once, as negative counts do in 14.2.
 - Streamed reads that fail part way: now with streams, [2.22](../02-types/22-streams.md#open-questions).
