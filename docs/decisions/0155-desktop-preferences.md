@@ -1,6 +1,6 @@
 # 0155. Desktop preferences: `window.preferences()` and `PreferencesChanged`
 
-- **Status:** Accepted (chosen while a maintainer was away, 2026-11-30; for review)
+- **Status:** Accepted (chosen while a maintainer was away, 2026-11-30; for review), amended by [0198](0198-dbus-on-linux.md) (Linux reads the desktop portal first)
 - **Date:** 2026-11-30
 - **Changes:** spec [14.22.4](../spec/14-standard-library/22-window/04-desktop-preferences.md#14224-desktop-preferences) and 11.5; `std.window`, `runtime/window`, `runtime/process`, the checker, the interpreter, the KIR and native code
 
