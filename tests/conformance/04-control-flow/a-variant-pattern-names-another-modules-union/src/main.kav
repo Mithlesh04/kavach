@@ -1,0 +1,21 @@
+// Rule: Another module's variant is matched with its module's and union's names, `netcode.Event.Joined(slot)`, and such arms cover the union.
+// Spec: 4.3, 10.2
+// expect output: 1 joined
+// expect output: 2 left
+// expect output: 3 at 40
+
+use netcode
+
+fn describe(e: netcode.Event) -> String {
+    match e {
+        netcode.Event.Joined(slot) => `{slot} joined`,
+        netcode.Event.Left(slot) => `{slot} left`,
+        netcode.Event.Input(slot, tick) => `{slot} at {tick}`,
+    }
+}
+
+fn main() {
+    print(describe(netcode.Event.Joined(slot: 1)))
+    print(describe(netcode.Event.Left(slot: 2)))
+    print(describe(netcode.Event.Input(slot: 3, tick: 40)))
+}

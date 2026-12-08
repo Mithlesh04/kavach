@@ -1,0 +1,1 @@
+pub type Event = Joined(slot: Int) | Left(slot: Int) | Input(slot: Int, tick: Int)

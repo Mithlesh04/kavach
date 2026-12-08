@@ -1,0 +1,4 @@
+[package]
+name = "a-variant-pattern-names-another-modules-union"
+version = "0.1.0"
+edition = "2026"
