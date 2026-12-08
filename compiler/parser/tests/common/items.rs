@@ -23,9 +23,10 @@ pub fn item(item: &Item) -> String {
             l.param
                 .as_ref()
                 .map_or(String::new(), |x| format!(" param {}", x.name)),
-            l.schema
-                .as_ref()
-                .map_or(String::new(), |(x, _)| format!(" schema {x:?}")),
+            l.schema.as_ref().map_or(String::new(), |(x, _)| {
+                let mark = if l.schema_optional { "?" } else { "" };
+                format!(" schema{mark} {x:?}")
+            }),
             l.language
                 .as_ref()
                 .map_or(String::new(), |x| format!(" language {x:?}"))

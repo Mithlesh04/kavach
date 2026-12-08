@@ -1,4 +1,4 @@
-// Rule: A tag's `schema` file that isn't in the literal's package is a compile error at the literal, naming its path.
+// Rule: A tag's `schema` file, without `?`, that isn't in the literal's package is a compile error at the literal, naming its path.
 // Spec: 10.15
 // expect compile error
 

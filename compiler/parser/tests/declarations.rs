@@ -245,8 +245,8 @@ fn pub_read_marks_a_field_others_only_read() {
     assert_eq!(marks, [(true, true), (true, false), (false, false)]);
 }
 
-/// A tag with `param` or `schema`, and a tagged template whose `{…}` are
-/// its parameters (spec 10.15).
+/// A tag with `param`, `schema` or `schema?`, and a tagged template whose
+/// `{…}` are its parameters (spec 10.15).
 #[test]
 fn tags_and_tagged_templates() {
     check_all(&[
@@ -257,6 +257,10 @@ fn tags_and_tagged_templates() {
         (
             "literal sql: Query check check_sql schema \"db/schema.sql\" language \"sql\"",
             "(literal sql Query check check_sql schema \"db/schema.sql\" language \"sql\")",
+        ),
+        (
+            "literal sql: Query check check_sql schema? \"db/schema.sql\"",
+            "(literal sql Query check check_sql schema? \"db/schema.sql\")",
         ),
         (
             "literal sql: Query check c param p\nconst q = sql`a = {x} and b = {y}`",

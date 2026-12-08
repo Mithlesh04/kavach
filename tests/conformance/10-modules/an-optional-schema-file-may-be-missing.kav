@@ -1,0 +1,25 @@
+// Rule: A tag with `schema? "path"` gives its checker "" when the file is missing, and that is no error.
+// Spec: 10.15
+// expect output: select 1
+// expect output: true
+
+pub type Query {
+    pub text: String
+    pub schema_was_empty: Bool = false
+}
+
+pub literal sql: Query check read_sql schema? "db/no-such-schema.sql"
+
+/// The query, and whether the schema's text was empty.
+fn read_sql(text: String, schema: String) -> Query ! [LiteralProblem] {
+    if text == "" {
+        fail [LiteralProblem(at: 0, message: "an empty query")]
+    }
+    Query(text: text, schema_was_empty: schema == "")
+}
+
+fn main() {
+    const q = sql"select 1"
+    print(q.text)
+    print(q.schema_was_empty)
+}

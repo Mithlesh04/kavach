@@ -3,6 +3,7 @@
 - **Status:** Accepted (points marked "for a maintainer's review" are open to change)
 - **Date:** 2026-12-08
 - **Changes:** spec [10.15](../spec/10-modules-and-packages/15-tagged-literals.md); the parser, the checker, the driver and the interpreter's literal checks. Extends [decision 0100](0100-tagged-literals.md), [decision 0142](0142-tagged-template-parameters.md) and [decision 0163](0163-tagged-literals-give-values.md); reads files as [decision 0152](0152-embedded-files.md) does
+- **Note (2026-12-09):** amended: `schema? "…"` makes the file optional; a missing one reaches the checker as "" (a maintainer, from the pg packages' ask).
 
 ## Context
 

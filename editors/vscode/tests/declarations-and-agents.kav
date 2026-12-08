@@ -217,6 +217,10 @@ pub literal pg: Query check check_pg schema "db/schema.sql"
 //                                   ^^^^^^ keyword.other.kavach
 //                                          ^^^^^^^^^^^^^^^ string.quoted.double.kavach
 
+pub literal pg2: Query check check_pg schema? "db/schema.sql"
+//                                    ^^^^^^^ keyword.other.kavach
+//                                            ^^^^^^^^^^^^^^^ string.quoted.double.kavach
+
 audited fn unchecked(text: String) -> Query {
 // <------- storage.modifier.kavach
 //      ^^ storage.type.function.kavach

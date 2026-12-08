@@ -28,7 +28,7 @@ const mine = sql`select id, item from orders where owner = {owner}`
 const bad = sql"selct id from orders"      // compile error at `selct`, from check_sql
 ```
 
-- **Declaring a tag.** `literal name: T check f` declares the tag `name`. `T` is a record whose first field is a `String`: the literal's value is a `T` holding its text, its other fields taking their defaults. `f` takes the text and gives `[LiteralProblem]`. It must be pure, with no `uses` (8.1), as it runs while the program is compiled. `param p` is optional: the tag then takes parameters (below). `schema "db/schema.sql"` is optional: the checker then gets that file's text too (below). `language "sql"` is optional: it tells editors which language to colour inside the literal (**Colours in editors**, below).
+- **Declaring a tag.** `literal name: T check f` declares the tag `name`. `T` is a record whose first field is a `String`: the literal's value is a `T` holding its text, its other fields taking their defaults. `f` takes the text and gives `[LiteralProblem]`. It must be pure, with no `uses` (8.1), as it runs while the program is compiled. `param p` is optional: the tag then takes parameters (below). `schema "db/schema.sql"` or `schema? "db/schema.sql"` is optional: the checker then gets that file's text too (below). `language "sql"` is optional: it tells editors which language to colour inside the literal (**Colours in editors**, below).
 - **Writing one.** The tag's name is written right before the quote or backtick, with no space: `sql"…"`, `` sql`…` ``, or `pg.sql"…"` through the package. A literal over lines is a tagged template, as all text over lines is written in backticks (1.7): `sql"""…"""` is a compile error that shows `` sql`…` ``.
 - **Text in quotes is raw.** Inside `sql"…"`, `\` and `{` are characters like any other: no escapes and no interpolation, and `at` counts characters of the text as written. Values go in separately, as `$1` does in SQL.
 - **A tagged template.** `` sql`…` `` is a template (1.7, [decision 0131](../../decisions/0131-plain-strings-and-backtick-templates.md)): escapes are read (`\n`, `\{` for a brace, `` \` `` for a backtick), and it spans lines as a template does, when its text starts on the line after the backtick. Under a tag with `param`, each `{…}` in it is a **parameter**: its value is never pasted into the text, so a value can't change what the text means ([decision 0142](../../decisions/0142-tagged-template-parameters.md)). Under a tag without `param`, braces are text (below).
@@ -128,6 +128,7 @@ const bad = size"1280"             // compile error: a size is `width x height`
   - The file is read from the root of the package the literal is written in (10.16): the folder with its `kavach.toml`, or a lone file's own folder. The package declares the tag; each program that uses it keeps its own file at that path.
   - The path follows `embed`'s rules (10.16): written with `/`, never absolute, and never leaving the package, by `..` or by a link. A path that breaks one is a compile error where the tag names it.
   - The file is read as `embed_text` reads one: UTF-8, as it is. A missing file, a folder, or text that isn't UTF-8 is a compile error at the first literal that needs it, naming the path and the folder it was looked for in; the literals that need it are not checked.
+  - `schema? "path"` makes the file optional: when it is missing, the checker gets `""` and checks what it can without it, such as the syntax. So a package can offer schema checks only to the programs that keep a schema file. A folder, or text that isn't UTF-8, is still a compile error.
   - It is read once per build, however many literals use it, and it is part of the build: `kavach run --watch` and `--hot` (10.5) watch it, as they watch embedded files. Its text goes to the checker only, not into the program.
   - The checker stays as every checker is: pure, with no `uses`, within its second. It sees the one file it is given and nothing else.
 
@@ -143,6 +144,15 @@ fn check_sql(text: String, schema: String) -> [LiteralProblem] { … }
 // In the program:
 const mine = sql"select id, item from orders where owner = $1"
 const bad = sql"select colour from orders"     // compile error from check_sql: no column `colour` in `orders`
+```
+
+```kavach
+// In package pg, for programs with or without a schema file:
+pub(out) literal sql: Query check check_sql param pg_param schema? "db/schema.sql" language "sql"
+
+// In a program with no db/schema.sql, check_sql gets "" and checks the syntax only:
+const mine = sql"select id, item from orders where owner = $1"
+const bad = sql"select from where"              // compile error from check_sql: a syntax error
 ```
 
 - **Only a literal makes one.** The record's text field isn't `pub`, so outside its package a `T` comes only from a literal (10.1); inside, its own code may still build one. A function that makes a `T` from text known only when the program runs (migrations read from files, a query builder) is marked `audited fn`, and `kavach audit` lists each call of it, as it lists `reveal` and `unsafe`.

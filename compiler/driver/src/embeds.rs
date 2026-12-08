@@ -71,7 +71,8 @@ pub(crate) fn read<'p>(uses: &[EmbedUse], file_of: impl Fn(u32) -> &'p str) -> F
 /// noted with the embedded files, as a change to it changes the build. A
 /// literal whose file can't be read isn't checked; the first such literal
 /// of each file gets the error, and a path that may not be read is shown
-/// where the tag names it.
+/// where the tag names it. With `schema?`, a missing file is `""`, and
+/// watched, so the build changes when it is made.
 pub(crate) fn read_schemas<'p>(
     uses: &mut [LiteralUse],
     file_of: impl Fn(u32) -> &'p str,
@@ -83,14 +84,25 @@ pub(crate) fn read_schemas<'p>(
         let Some((path, named)) = &u.schema else {
             continue;
         };
-        if let Err(why) = parts(path) {
-            if !refused.contains(named) {
-                refused.push(*named);
-                found.errors.push((*named, why));
+        let segments = match parts(path) {
+            Ok(segments) => segments,
+            Err(why) => {
+                if !refused.contains(named) {
+                    refused.push(*named);
+                    found.errors.push((*named, why));
+                }
+                continue;
             }
+        };
+        let root = root_of(Path::new(file_of(u.span.start)));
+        let target = segments.iter().fold(root.clone(), |p, s| p.join(s));
+        if u.schema_optional && !target.exists() {
+            if !found.files.contains(&target) {
+                found.files.push(target);
+            }
+            u.schema_text = Some(Arc::from(""));
             continue;
         }
-        let root = root_of(Path::new(file_of(u.span.start)));
         let key = root.join(path);
         if let Some(text) = seen.get(&key) {
             u.schema_text = text.clone();

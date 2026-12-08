@@ -22,6 +22,8 @@ pub(crate) struct LiteralTag {
     pub(crate) param: Option<DefId>,
     /// The file the checker reads too (`schema`), and where it is named.
     pub(crate) schema: Option<(String, Span)>,
+    /// `schema?`: a missing file is `""`.
+    pub(crate) schema_optional: bool,
 }
 
 /// One tagged literal, for its tag's checker to run on when the program
@@ -46,6 +48,8 @@ pub struct LiteralUse {
     pub gives: bool,
     /// The tag's `schema` file, as written, and where the tag names it.
     pub schema: Option<(String, Span)>,
+    /// `schema?`: a missing file reaches the checker as `""`.
+    pub schema_optional: bool,
     /// That file's text, read by the driver from the root of the package
     /// the literal is in; `None` while unread, or when it can't be read.
     pub schema_text: Option<std::sync::Arc<str>>,
@@ -70,6 +74,7 @@ impl Checker<'_> {
                 check,
                 param,
                 schema,
+                schema_optional: l.schema_optional,
             },
         );
     }
@@ -178,6 +183,7 @@ impl Checker<'_> {
                 holes,
                 gives: self.gives_value(Some(check)),
                 schema: found.schema.clone(),
+                schema_optional: found.schema_optional,
                 schema_text: None,
             });
         }

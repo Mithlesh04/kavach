@@ -158,6 +158,7 @@ fn literal(at: u32, path: &str) -> LiteralUse {
         holes: Vec::new(),
         gives: false,
         schema: Some((path.into(), Span::new(1, 2))),
+        schema_optional: false,
         schema_text: None,
     }
 }
@@ -189,5 +190,35 @@ fn a_schema_file_is_read_once_and_watched() {
     assert_eq!(found.errors.len(), 1, "{:?}", found.errors);
     assert_eq!(found.errors[0].0, Span::new(1, 2));
     assert!(found.errors[0].1.contains("leaves the package"));
+    let _ = fs::remove_dir_all(&root);
+}
+
+/// `schema? "…"` (spec 10.15): a missing file is `""`, with no error, and
+/// watched; a file that is there is read; a folder is still an error.
+#[test]
+fn an_optional_schema_file_may_be_missing() {
+    let root = package("schema-optional", &[("db/schema.sql", b"create table t (id int);")]);
+    let main = root.join("src/main.kav").to_string_lossy().to_string();
+    let optional = |at: u32, path: &str| LiteralUse {
+        schema_optional: true,
+        ..literal(at, path)
+    };
+    let mut uses = [optional(10, "db/none.sql"), optional(30, "db/none.sql")];
+    let mut found = Found::default();
+    read_schemas(&mut uses, |_| main.as_str(), &mut found);
+    assert!(found.errors.is_empty(), "{:?}", found.errors);
+    assert!(uses.iter().all(|u| u.schema_text.as_deref() == Some("")));
+    assert_eq!(found.files, [root.join("db").join("none.sql")], "watched, once");
+    let mut uses = [optional(10, "db/schema.sql")];
+    let mut found = Found::default();
+    read_schemas(&mut uses, |_| main.as_str(), &mut found);
+    assert!(found.errors.is_empty(), "{:?}", found.errors);
+    assert_eq!(uses[0].schema_text.as_deref(), Some("create table t (id int);"));
+    let mut uses = [optional(10, "db")];
+    let mut found = Found::default();
+    read_schemas(&mut uses, |_| main.as_str(), &mut found);
+    assert_eq!(found.errors.len(), 1, "{:?}", found.errors);
+    assert!(found.errors[0].1.contains("is a folder"));
+    assert!(uses[0].schema_text.is_none());
     let _ = fs::remove_dir_all(&root);
 }

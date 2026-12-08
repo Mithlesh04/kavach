@@ -55,6 +55,8 @@ pub struct LiteralDecl {
     /// `schema "db/schema.sql"`: the file whose text the checker gets
     /// too, as written, and where (spec 10.15).
     pub schema: Option<(String, Span)>,
+    /// `schema? "…"`: a missing file reaches the checker as `""`.
+    pub schema_optional: bool,
     /// What editors colour the inside as.
     pub language: Option<String>,
 }

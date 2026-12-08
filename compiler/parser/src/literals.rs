@@ -37,7 +37,8 @@ impl Parser<'_> {
     }
 
     /// `literal sql: Query check check_sql param pg_param schema
-    /// "db/schema.sql" language "sql"`.
+    /// "db/schema.sql" language "sql"`; `schema?` for a file that may be
+    /// missing.
     pub(crate) fn literal_decl(&mut self) -> LiteralDecl {
         self.bump(); // `literal`
         let name = self.ident("the tag's name");
@@ -56,8 +57,10 @@ impl Parser<'_> {
             self.bump();
             self.ident("the function that writes a parameter: `param pg_param`")
         });
+        let mut schema_optional = false;
         let schema = self.at_word("schema").then(|| {
             self.bump();
+            schema_optional = self.eat(&TokenKind::Question);
             self.text_or("the file the checker reads, as text: `schema \"db/schema.sql\"`")
         });
         let language = self.at_word("language").then(|| {
@@ -71,6 +74,7 @@ impl Parser<'_> {
             check,
             param,
             schema: schema.flatten(),
+            schema_optional,
             language: language.flatten(),
         }
     }
