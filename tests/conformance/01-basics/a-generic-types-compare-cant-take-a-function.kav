@@ -1,0 +1,57 @@
+// Rule: A generic type whose method compares its `T` with `==` or `!=` can't be given a type that holds a function: the value made, the static function called or the type written is the compile error, and so is a call of a generic function that passes `T` on.
+// Spec: 1.8
+// expect compile error
+
+type Last<P, R> {
+    props: P
+    result: R
+}
+
+type Memo<P, R> {
+    f: fn(P) -> R
+    last: Shared<Last<P, R>?>
+
+    fn call(self, props: P) -> R {
+        if let l = self.last.get() {
+            if l.props == props {
+                return l.result
+            }
+        }
+        const r = self.f(props)
+        self.last.update(_ => Last(props: props, result: r))
+        r
+    }
+
+    fn empty(f: fn(P) -> R) -> Memo<P, R> {
+        const none_yet: Last<P, R>? = none
+        Memo(f: f, last: Shared(none_yet))
+    }
+}
+
+fn memo<P, R>(f: fn(P) -> R) -> Memo<P, R> {
+    const empty: Last<P, R>? = none
+    Memo(f: f, last: Shared(empty))
+}
+
+type Button {
+    label: String
+    on_click: fn() -> Int
+}
+
+fn label(b: Button) -> String {
+    b.label
+}
+
+fn one() -> Int { 1 }
+
+fn main() {
+    const b = Button(label: "Save", on_click: one)
+    const none_yet: Last<Button, String>? = none
+    const a = memo(label)                                       // error: `memo` compares its `P` with `==`, and here that is `Button`, which holds a function, its `on_click`
+    const c = Memo(f: label, last: Shared(none_yet))            // error: `Memo` compares its `P` with `==`
+    const d = Memo.empty(label)                                 // error: `Memo` compares its `P` with `==`
+    const e: Memo<Button, String> = Memo(f: label, last: Shared(none_yet))  // error: `Memo` compares its `P` with `==`
+    print(a.call(b) + c.call(b) + d.call(b) + e.call(b))
+    const sizes = memo((s: String) => s.len())
+    print(sizes.call("fine"))
+}

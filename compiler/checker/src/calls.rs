@@ -305,9 +305,10 @@ impl Checker<'_> {
                         let own: Vec<(DefId, Ty)> =
                             subst.iter().map(|(g, t)| (*g, t.clone())).collect();
                         let ty = self.apply(&sig, subst, generics, args, span, &name.name);
-                        for (g, t) in own {
-                            self.check_type_bounds(g, &t, span);
+                        for (g, t) in &own {
+                            self.check_type_bounds(*g, t, span);
                         }
+                        self.types_given.push((def, own, span, None));
                         Some(ty)
                     }
                     _ => {

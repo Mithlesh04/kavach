@@ -88,7 +88,10 @@ impl Checker<'_> {
                 continue;
             }
             let generics = self.types.get(&def).map(|t| t.generics.clone());
-            for (g, t) in generics.unwrap_or_default().iter().zip(args) {
+            let generics = generics.unwrap_or_default();
+            let given = generics.iter().copied().zip(args.iter().cloned()).collect();
+            self.types_given.push((def, given, span, value));
+            for (g, t) in generics.iter().zip(args) {
                 let bounds = self.bounds.get(g).cloned().unwrap_or_default();
                 self.iface_bounds_now(&bounds, &t, span);
                 // A parameter a method's `where` bounds has that bound

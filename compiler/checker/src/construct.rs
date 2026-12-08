@@ -118,6 +118,8 @@ impl Checker<'_> {
             self.check_type_bounds(*g, t, span);
             self.filled_checks.push((*g, t.clone(), span));
         }
+        let given = subst.iter().map(|(g, t)| (*g, t.clone())).collect();
+        self.types_given.push((def, given, span, None));
         instance
     }
 }

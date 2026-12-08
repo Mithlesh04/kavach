@@ -12,6 +12,10 @@ use kavach_ast::{Code, Expr, Span};
 use kavach_resolver::{DefId, Diagnostic, Resolution};
 use std::collections::{HashMap, HashSet};
 
+/// A generic type given its arguments: the type, each parameter with its
+/// type, the place, and a `let`'s value (spec 1.8).
+pub(crate) type TypeGiven = (DefId, Vec<(DefId, Ty)>, Span, Option<Span>);
+
 pub(crate) use crate::decl_info::{FieldInfo, FnSig, ParamInfo, Shape, TypeInfo, VariantInfo};
 
 /// The function being checked.
@@ -138,6 +142,8 @@ pub(crate) struct Checker<'a> {
     /// The type parameters compared with `==` or `!=`, with the operator,
     /// checked at each call for a function inside (spec 1.8).
     pub(crate) compared: HashMap<DefId, &'static str>,
+    /// Each place a generic type is given its arguments (spec 1.8).
+    pub(crate) types_given: Vec<TypeGiven>,
     /// The operators used on a program's own types, by `(left start,
     /// right end)`, with the method each calls; `-x` by `x`'s span; and
     /// `x op= v` by `(x start, v end)`.
@@ -360,6 +366,7 @@ impl<'a> Checker<'a> {
             where_checks: Vec::new(),
             param_ops: HashMap::new(),
             compared: HashMap::new(),
+            types_given: Vec::new(),
             user_ops: HashMap::new(),
             user_negs: HashSet::new(),
             user_assigns: HashMap::new(),

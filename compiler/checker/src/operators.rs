@@ -194,12 +194,21 @@ impl Checker<'_> {
     /// be given a type that holds a function (spec 1.8): the call is the
     /// error. A function that gives its own type parameter for such a `T`
     /// compares that parameter too, so its callers are checked the same.
+    /// A generic type whose methods compare its `T` is checked the same
+    /// where it is given its arguments: a value made, a static function
+    /// called, or the type written.
     pub(crate) fn check_compared_params(&mut self) {
-        let calls = self.generic_calls.clone();
+        let mut given: Vec<_> = (self.generic_calls.iter())
+            .map(|(_, callee, args, span)| (*callee, args.clone(), *span, None))
+            .chain(self.types_given.iter().cloned())
+            .collect();
+        // A `let`'s written type first: its value is then not told again.
+        given.sort_by_key(|g| g.3.is_none());
         let mut told = HashSet::new();
+        let mut covered: Vec<(DefId, Span)> = Vec::new();
         loop {
             let mut grew = false;
-            for (_, callee, args, span) in &calls {
+            for (callee, args, span, value) in &given {
                 for (p, ty) in args {
                     let Some(&o) = self.compared.get(p) else {
                         continue;
@@ -214,6 +223,11 @@ impl Checker<'_> {
                     if !told.insert((span.start, *p)) {
                         continue;
                     }
+                    let inside = |v: &Span| v.start <= span.start && span.end <= v.end;
+                    if covered.iter().any(|(q, v)| q == p && inside(v)) {
+                        continue;
+                    }
+                    covered.extend(value.map(|v| (*p, v)));
                     let (f, name) = (self.def_name(*callee), self.def_name(*p));
                     let held = match ty {
                         Ty::Fn(..) => "a function".to_string(),
@@ -226,7 +240,7 @@ impl Checker<'_> {
                     self.error(*span, Code::Operators, message);
                 }
             }
-            // Until no function learns of another parameter it compares.
+            // Until no function or type learns of another parameter it compares.
             if !grew {
                 break;
             }
