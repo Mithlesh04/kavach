@@ -5,7 +5,8 @@
 //! What `kavach.toml` says about an app (spec 10.17, decision 0156): its
 //! names, version, company and icon. A Windows executable carries them
 //! as its version information (`version_resource`), and a bundle
-//! (`bundle.rs`) writes them beside the program.
+//! (`bundle.rs`) writes them beside the program, with the links and files
+//! the app opens (`opens.rs`).
 
 /// An app's settings, with their defaults filled in.
 #[derive(Clone, Debug)]
@@ -28,6 +29,10 @@ pub struct AppInfo {
     pub console: bool,
     /// The PNG `[build] icon` names.
     pub icon: Option<Vec<u8>>,
+    /// `[build] url_schemes`: the links the app opens (`opens.rs`).
+    pub url_schemes: Vec<String>,
+    /// `[build] file_types`: the kinds of file the app opens.
+    pub file_types: Vec<crate::opens::FileType>,
 }
 
 impl Default for AppInfo {
@@ -43,6 +48,8 @@ impl Default for AppInfo {
             identifier: String::new(),
             console: true,
             icon: None,
+            url_schemes: Vec::new(),
+            file_types: Vec::new(),
         }
     }
 }
@@ -94,7 +101,7 @@ impl AppInfo {
                 "`identifier = {id:?}` in `[build]`: an identifier is letters, digits, `-` and `.`, such as \"com.example.notes\""
             ));
         }
-        Ok(())
+        crate::opens::check(self)
     }
 }
 

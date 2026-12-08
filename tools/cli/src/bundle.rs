@@ -5,7 +5,7 @@
 //! The app's settings, which every `kavach build` checks and gives the
 //! linker, and `kavach build --bundle` (spec 10.17, decision 0156).
 
-use kavach_link::AppInfo;
+use kavach_link::{AppInfo, FileType};
 use kavach_link::bundle::{self, System};
 use std::path::{Path, PathBuf};
 
@@ -49,6 +49,13 @@ pub(crate) fn app_info(file: &Path) -> Result<AppInfo, String> {
         categories: build.categories,
         console: build.console,
         icon: kavach_driver::program_icon(file)?,
+        url_schemes: build.url_schemes,
+        file_types: (build.file_types.into_iter())
+            .map(|t| FileType {
+                name: t.name,
+                extensions: t.extensions,
+            })
+            .collect(),
         name,
     };
     app.check()?;

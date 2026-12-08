@@ -1,0 +1,12 @@
+// Rule: `[build] url_schemes` and `[build] file_types` (each a `name` and its `extensions`) are keys of `kavach.toml`; the program gets a link it opens as an argument, from `cli.args()`.
+// Spec: 10.17
+// args: notes://today
+// expect output: opening notes://today
+
+use std.cli
+
+fn main() uses Env, Console {
+    for arg in cli.args() {
+        print(`opening {arg}`)
+    }
+}

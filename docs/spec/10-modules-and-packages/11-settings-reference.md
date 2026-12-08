@@ -22,6 +22,8 @@ Every command that reads `kavach.toml` (`run`, `build`, `test`, `check` and the 
 | `[build]` | `copyright` | text | `""` | 10.17: the copyright line |
 | `[build]` | `categories` | a list of freedesktop menu categories, such as `["Game"]` | `[]` | 10.17: where a Linux menu lists the program |
 | `[build]` | `identifier` | a reversed domain, such as `"com.example.notes"` | `"local.<name>"` | 10.17: the macOS bundle identifier |
+| `[build]` | `url_schemes` | a list of URL schemes, such as `["notes"]` | `[]` | 10.17: the links the app opens |
+| `[build]` | `file_types` | a list of `{ name = "…", extensions = ["…"] }` | `[]` | 10.17: the kinds of file the app opens |
 | `[limits]` | `file_lines` | a whole number | `500` | 12.1 |
 | `[limits]` | `fn_lines` | a whole number | `80` | 12.1 |
 | `[limits]` | `level` | `"error"`, `"warn"`, `"off"` | `"error"` | 12.1 |

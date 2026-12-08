@@ -30,6 +30,8 @@ fn notes() -> AppInfo {
         identifier: "com.example.notes".into(),
         console: false,
         icon: Some(png(128, 128)),
+        url_schemes: vec![],
+        file_types: vec![],
     }
 }
 
@@ -192,4 +194,123 @@ fn each_system_lays_its_bundle_out_in_a_folder() {
     };
     assert!(bundle(&odd, System::MacOs).is_err());
     assert!(bundle(&odd, System::Linux).is_ok());
+}
+
+/// The app of spec 10.17's "Links and files the app opens".
+fn opener() -> AppInfo {
+    AppInfo {
+        url_schemes: vec!["notes".into()],
+        file_types: vec![opens::FileType {
+            name: "Notes document".into(),
+            extensions: vec!["note".into()],
+        }],
+        ..notes()
+    }
+}
+
+#[test]
+fn the_desktop_entry_names_the_links_and_files_the_spec_shows() {
+    assert_eq!(
+        desktop_entry(&opener()),
+        "[Desktop Entry]
+Type=Application
+Name=Notes
+Comment=Write and find notes
+Exec=notes %u
+Icon=notes
+Terminal=false
+Categories=Office;Utility;
+MimeType=x-scheme-handler/notes;application/x-com.example.notes-note;
+"
+    );
+    assert_eq!(
+        opens::mime_info(&opener()).unwrap(),
+        r#"<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-com.example.notes-note">
+    <comment>Notes document</comment>
+    <glob pattern="*.note"/>
+  </mime-type>
+</mime-info>
+"#
+    );
+    // Files only: `Exec` takes one file's path, not a link.
+    let files = AppInfo {
+        name: "my tool".into(),
+        url_schemes: vec![],
+        file_types: vec![opens::FileType {
+            name: "A & B".into(),
+            extensions: vec!["a".into(), "b".into()],
+        }],
+        ..notes()
+    };
+    let entry = desktop_entry(&files);
+    assert!(entry.contains("Exec=\"my tool\" %f\n"), "{entry}");
+    assert!(
+        entry.contains("MimeType=application/x-com.example.notes-a;\n"),
+        "{entry}"
+    );
+    let xml = opens::mime_info(&files).unwrap();
+    for line in [
+        "  <mime-type type=\"application/x-com.example.notes-a\">\n",
+        "    <comment>A &amp; B</comment>\n",
+        "    <glob pattern=\"*.a\"/>\n    <glob pattern=\"*.b\"/>\n",
+    ] {
+        assert!(xml.contains(line), "{line}\n{xml}");
+    }
+    // The Linux folder holds the types; Windows keeps them in the
+    // registry, which an installer writes, so it gets nothing more.
+    let linux = bundle(&opener(), System::Linux).unwrap();
+    let names: Vec<String> = (linux.files.iter())
+        .map(|(p, _)| p.to_string_lossy().into_owned())
+        .collect();
+    assert_eq!(names, ["notes.desktop", "notes.png", "notes.xml"]);
+    assert!(bundle(&opener(), System::Windows).unwrap().files.is_empty());
+}
+
+#[test]
+fn the_info_plist_names_the_links_and_files() {
+    let plist = info_plist(&opener());
+    let urls = "\t<key>CFBundleURLTypes</key>
+\t<array>
+\t\t<dict>
+\t\t\t<key>CFBundleURLName</key>
+\t\t\t<string>com.example.notes</string>
+\t\t\t<key>CFBundleURLSchemes</key>
+\t\t\t<array>
+\t\t\t\t<string>notes</string>
+\t\t\t</array>
+\t\t</dict>
+\t</array>
+";
+    let documents = "\t<key>CFBundleDocumentTypes</key>
+\t<array>
+\t\t<dict>
+\t\t\t<key>CFBundleTypeExtensions</key>
+\t\t\t<array>
+\t\t\t\t<string>note</string>
+\t\t\t</array>
+\t\t\t<key>CFBundleTypeName</key>
+\t\t\t<string>Notes document</string>
+\t\t\t<key>CFBundleTypeRole</key>
+\t\t\t<string>Editor</string>
+\t\t</dict>
+\t</array>
+";
+    assert!(plist.contains(urls), "{plist}");
+    assert!(plist.contains(documents), "{plist}");
+    // The top keys stay in order, as macOS writes them.
+    let at = |key: &str| plist.find(&format!("<key>{key}</key>")).unwrap();
+    let order = [
+        "CFBundleDisplayName",
+        "CFBundleDocumentTypes",
+        "CFBundleExecutable",
+        "CFBundleShortVersionString",
+        "CFBundleURLTypes",
+        "CFBundleVersion",
+        "NSHighResolutionCapable",
+    ];
+    for pair in order.windows(2) {
+        assert!(at(pair[0]) < at(pair[1]), "{pair:?}\n{plist}");
+    }
 }

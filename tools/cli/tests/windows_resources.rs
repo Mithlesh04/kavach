@@ -302,7 +302,11 @@ fn a_bundle_holds_the_app_for_this_system() {
         .join(format!("kavach-bundle-{}", std::process::id()));
     let out = bundle(
         &dir,
-        &notes_toml("categories = [\"Office\", \"Utility\"]\n"),
+        &notes_toml(concat!(
+            "categories = [\"Office\", \"Utility\"]\n",
+            "url_schemes = [\"notes\"]\n",
+            "file_types = [{ name = \"Notes document\", extensions = [\"note\"] }]\n",
+        )),
     );
     let bad = bundle(
         &dir.join("bad"),
@@ -310,6 +314,7 @@ fn a_bundle_holds_the_app_for_this_system() {
     );
     let read = |p: &str| std::fs::read(dir.join("out").join(p));
     let (exe, desktop, icon) = (read("notes.exe"), read("notes.desktop"), read("notes.png"));
+    let mime_types = read("notes.xml");
     let plist = read("Notes.app/Contents/Info.plist");
     let mac_program = dir.join("out/Notes.app/Contents/MacOS/notes").is_file();
     let mac_icon = read("Notes.app/Contents/Resources/notes.icns");
@@ -339,6 +344,8 @@ fn a_bundle_holds_the_app_for_this_system() {
         assert!(mac_program);
         let plist = String::from_utf8(plist.unwrap()).unwrap();
         assert!(plist.contains("<string>Notes</string>"), "{plist}");
+        assert!(plist.contains("<key>CFBundleURLTypes</key>"), "{plist}");
+        assert!(plist.contains("<key>CFBundleDocumentTypes</key>"), "{plist}");
         assert_eq!(&mac_icon.unwrap()[..4], b"icns");
     } else {
         assert!(linux_program);
@@ -348,6 +355,12 @@ fn a_bundle_holds_the_app_for_this_system() {
             desktop.contains("Categories=Office;Utility;\n"),
             "{desktop}"
         );
+        // The links and files it opens (spec 10.17).
+        assert!(desktop.contains("Exec=notes %u\n"), "{desktop}");
+        let types = "MimeType=x-scheme-handler/notes;application/x-local.notes-note;\n";
+        assert!(desktop.contains(types), "{desktop}");
+        let xml = String::from_utf8(mime_types.unwrap()).unwrap();
+        assert!(xml.contains("<glob pattern=\"*.note\"/>"), "{xml}");
         assert_eq!(icon.unwrap(), png());
     }
     // A setting that breaks a rule stops the build, on every system.

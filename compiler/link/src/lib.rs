@@ -11,8 +11,10 @@ pub mod bundle;
 mod c_files;
 mod hardening;
 mod link;
+pub mod opens;
 pub mod resources;
 
 pub use app_info::AppInfo;
 pub use c_files::{CFiles, bundled_libraries, set_c_files, shared_library};
 pub use link::{Exe, build_folder, link, link_library, set_build_root};
+pub use opens::FileType;

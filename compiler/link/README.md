@@ -13,3 +13,4 @@ Linking uses MSVC `link.exe` on Windows and `cc` on Linux and macOS. The run-tim
 | `src/resources.rs` | A Windows executable's resources, written as a `.res` file with no SDK: a manifest, and the icon `[build] icon` names (spec 10.5, decision 0120) |
 | `src/app_info.rs` | An app's settings from `kavach.toml` (spec 10.17): its name, version and icon, and the version information Windows shows |
 | `src/bundle.rs` | An app as each desktop system takes it (spec 10.17, decision 0156): `kavach build --bundle`'s folder; tests in `src/bundle_tests.rs` |
+| `src/opens.rs` | The links and files an app opens (spec 10.17): `[build] url_schemes` and `file_types` checked, and written as a `.desktop` file's `MimeType`, a shared MIME info file and `Info.plist` keys |

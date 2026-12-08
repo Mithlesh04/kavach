@@ -1,0 +1,11 @@
+[package]
+name = "url-schemes-and-file-types-are-kavach-toml-keys"
+edition = "2026"
+
+[build]
+identifier = "com.example.notes"
+url_schemes = ["notes", "web+notes"]
+file_types = [
+  { name = "Notes document", extensions = ["note"] },
+  { name = "Archive", extensions = ["tar.gz"] },
+]

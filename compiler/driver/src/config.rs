@@ -249,47 +249,6 @@ pub struct AgentConfig {
     pub under_way: String,
 }
 
-/// `[build]` (spec 10.11).
-#[derive(Clone, Debug, Deserialize)]
-#[serde(default, deny_unknown_fields)]
-pub struct BuildConfig {
-    /// The program answers `--version` itself (spec 10.5).
-    pub version_flag: bool,
-    /// A PNG, relative to `kavach.toml`: the Windows executable's icon
-    /// (spec 10.5).
-    pub icon: Option<String>,
-    /// `false`: a Windows program with no console window (spec 10.5).
-    pub console: bool,
-    /// The name people see; `None`: the package's `name` (spec 10.17).
-    pub display_name: Option<String>,
-    /// Who makes the program (spec 10.17).
-    pub company: String,
-    /// The copyright line (spec 10.17).
-    pub copyright: String,
-    /// Where a Linux menu lists the program (spec 10.17).
-    pub categories: Vec<String>,
-    /// The macOS bundle identifier; `None`: `local.<name>` (spec 10.17).
-    pub identifier: Option<String>,
-    /// `[build.release]` (chapter 7): accepted, not read yet.
-    pub release: Option<toml::Value>,
-}
-
-impl Default for BuildConfig {
-    fn default() -> Self {
-        BuildConfig {
-            version_flag: false,
-            icon: None,
-            console: true,
-            display_name: None,
-            company: String::new(),
-            copyright: String::new(),
-            categories: Vec::new(),
-            identifier: None,
-            release: None,
-        }
-    }
-}
-
 /// `[env]` (spec 10.13): the `.env` file to read, and single variables
 /// that override it.
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -349,7 +308,7 @@ pub struct Config {
     /// Sections described where they are used (spec 10.4), accepted but
     /// not read yet.
     pub dependencies: Option<toml::Value>,
-    pub build: BuildConfig,
+    pub build: crate::build_config::BuildConfig,
     /// A package's C files (spec 10.7), read by `c_sources::of_project`.
     pub c: crate::c_sources::CConfig,
     pub env: EnvConfig,

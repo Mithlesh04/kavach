@@ -26,6 +26,8 @@ identifier = "com.example.notes"
 | `[build] copyright` | The copyright line | none |
 | `[build] categories` | Where a Linux menu lists it: names from the freedesktop menu list, such as `Game`, `Office`, `Utility`, `Development`, `Graphics` | none |
 | `[build] identifier` | The macOS bundle identifier, written as a reversed domain | `local.<name>` |
+| `[build] url_schemes` | The schemes of the links the app opens ([below](#links-and-files-the-app-opens)) | none |
+| `[build] file_types` | The kinds of file the app opens ([below](#links-and-files-the-app-opens)) | none |
 
 A program built from one file (10.9) has no `kavach.toml`: its name, and so its display name, is the file's name.
 
@@ -35,6 +37,7 @@ The settings, and `[build] icon` (10.5), are checked by every command that reads
 - Each of `categories` is letters, digits, `-` and `_`.
 - `identifier` is letters, digits, `-` and `.`, and doesn't start or end with `.`.
 - Each number of `version` is at most 65535, which is what Windows keeps (below).
+- `url_schemes` and `file_types` follow the rules of [their section](#links-and-files-the-app-opens).
 
 A setting that breaks one of these is an error that names it, and nothing is built or run.
 
@@ -61,7 +64,7 @@ Every executable `kavach build` writes on Windows carries version information. E
 
 | System | The folder holds |
 |---|---|
-| Linux | `notes` (the program), `notes.desktop` and `notes.png` (the icon) |
+| Linux | `notes` (the program), `notes.desktop`, `notes.png` (the icon) and, with file types, `notes.xml` (below) |
 | macOS | `Notes.app`: `Contents/MacOS/notes` (the program), `Contents/Info.plist` and `Contents/Resources/notes.icns` (the icon) |
 | Windows | `notes.exe`: its icon and version information are inside it |
 
@@ -108,6 +111,7 @@ macOS shows a folder whose name ends in `.app` as one app. Its `Info.plist` says
 | `NSHumanReadableCopyright` | `copyright`, left out when there is none |
 | `CFBundleIconFile` | `notes.icns`, with an icon |
 | `CFBundlePackageType`, `CFBundleInfoDictionaryVersion`, `NSHighResolutionCapable` | always `APPL`, `6.0` and true |
+| `CFBundleURLTypes`, `CFBundleDocumentTypes` | `url_schemes` and `file_types` ([below](#links-and-files-the-app-opens)), left out when there are none |
 
 - macOS takes an app's icon from an `.icns` file. Kavach writes one that holds the PNG as it is, so for a macOS bundle the icon must be square, with a side of 16, 32, 64, 128 or 256 pixels. Another size is an error when the macOS bundle is built.
 - The default identifier, `local.notes`, can't clash with a real company's, as no one owns the domain `local`. Set your own before you ship.
@@ -137,3 +141,78 @@ $ readelf -h -d hello | grep -E 'Type|FLAGS'
 - On macOS, the system's linker already makes every program position-independent, with a stack that can't run as code; Kavach adds nothing there. macOS has no RELRO.
 - A C library a package links (10.7) must be built position-independent on Linux, as the system's own libraries are. One that isn't is a link error that names it (for a maintainer's review).
 - Not yet: Control Flow Guard on Windows and CET (shadow stacks) on x86-64, which each need a probe first, and signing (Open questions of [10](README.md#open-questions)).
+
+## Links and files the app opens
+
+An app can say which links and which kinds of file it opens. The desktop then starts it when someone clicks a `notes:` link or opens a `.note` file, and gives it the link, or the file's path, as an argument. The program reads it with `cli.args()` (14.6), as any other argument:
+
+```toml
+[build]
+identifier = "com.example.notes"
+url_schemes = ["notes"]
+file_types = [{ name = "Notes document", extensions = ["note"] }]
+```
+
+```kavach
+use std.cli
+
+fn main() uses Env, Console {
+    for arg in cli.args() {
+        print(`opening {arg}`)    // notes://today, or /home/asha/plan.note
+    }
+}
+```
+
+| Setting | What it is | Default |
+|---|---|---|
+| `url_schemes` | The schemes of the links the app opens: `notes` for `notes:today` and `notes://open/42` | `[]` |
+| `file_types` | The kinds of file the app opens. Each has a `name` people see and its `extensions` without the dot, as a dialog's `Filter` has (14.30) | `[]` |
+
+They are checked with the other settings, on every system:
+
+- A scheme is a lowercase letter, then lowercase letters, digits, `+`, `-` and `.`, as a URL's scheme is. Systems compare schemes without case, so each is written one way: in lowercase (for a maintainer's review).
+- A file type's `name` is not empty and holds no control character, and the type has at least one extension.
+- An extension is letters, digits, `-`, `_` and `.`, and doesn't start or end with `.`: `note`, `tar.gz`. An extension is in at most one file type.
+
+Each system is told in its own way:
+
+| System | How |
+|---|---|
+| Linux | `notes.desktop` lists them in `MimeType`, and `notes.xml` says which files have each file type |
+| macOS | `Info.plist` lists them in `CFBundleURLTypes` and `CFBundleDocumentTypes` |
+| Windows | Nothing yet: Windows keeps them in the registry, which an installer writes, and Kavach has no installer yet (Open questions of [10](README.md#open-questions)). The settings are still checked |
+
+### On Linux
+
+For the settings above, `notes.desktop` gains a `MimeType` line, and `Exec` says where the link or file goes:
+
+```
+Exec=notes %u
+MimeType=x-scheme-handler/notes;application/x-com.example.notes-note;
+```
+
+- The scheme `notes` is the type `x-scheme-handler/notes`.
+- Each file type is a new type of the app's own, `application/x-<identifier>-<extension>`, named after its first extension (for a maintainer's review). `notes.xml` tells the system which files have it, by their extensions:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-com.example.notes-note">
+    <comment>Notes document</comment>
+    <glob pattern="*.note"/>
+  </mime-type>
+</mime-info>
+```
+
+- `Exec` ends in `%u` when the app opens links, and in `%f` when it opens only files. The desktop puts one link or file there, and starts the program once for each (for a maintainer's review). With `%u`, a desktop may give a file as a `file:` URL (`file:///home/asha/plan.note`) instead of its path, so an app that opens both reads both.
+- To install the types with the app, also copy `notes.xml` to `~/.local/share/mime/packages`, then run `update-mime-database ~/.local/share/mime` and `update-desktop-database ~/.local/share/applications`.
+- A file type is a new type, so an extension the system already has a type for, such as `png`, keeps the system's type, and the app isn't offered for those files (for a maintainer's review; Open questions of [10](README.md#open-questions)).
+
+### On macOS
+
+| Key of `Info.plist` | Holds |
+|---|---|
+| `CFBundleURLTypes` | One URL type: `CFBundleURLName` is `identifier`, and `CFBundleURLSchemes` lists `url_schemes` |
+| `CFBundleDocumentTypes` | One document type for each file type: `CFBundleTypeName` is its `name`, `CFBundleTypeExtensions` lists its extensions, and `CFBundleTypeRole` is `Editor`, as the app opens and changes such files (for a maintainer's review) |
+
+- Not yet: macOS gives an app a link or a file it opens as an event, not as an argument. Kavach doesn't read that event yet, so the app starts without it (Open questions of [10](README.md#open-questions)).

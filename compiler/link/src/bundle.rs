@@ -7,6 +7,7 @@
 //! Plain file writing, so the files of every system are checked on any.
 
 use crate::app_info::{AppInfo, numbers};
+use crate::opens;
 use std::path::{Path, PathBuf};
 
 /// A system a bundle is for.
@@ -58,6 +59,9 @@ pub fn bundle(app: &AppInfo, system: System) -> Result<Bundle, String> {
             if let Some(png) = &app.icon {
                 files.push((format!("{name}.png").into(), png.clone()));
             }
+            if let Some(types) = opens::mime_info(app) {
+                files.push((format!("{name}.xml").into(), types.into()));
+            }
             Ok(Bundle {
                 program: name.into(),
                 shown: name.into(),
@@ -106,13 +110,20 @@ pub fn desktop_entry(app: &AppInfo) -> String {
     if !app.description.is_empty() {
         out += &format!("Comment={}\n", desktop_text(&app.description));
     }
-    out += &format!("Exec={}\n", desktop_text(&exec_word(&app.name)));
+    let mut exec = exec_word(&app.name);
+    if let Some(code) = opens::exec_code(app) {
+        exec = format!("{exec} {code}");
+    }
+    out += &format!("Exec={}\n", desktop_text(&exec));
     if app.icon.is_some() {
         out += &format!("Icon={}\n", desktop_text(&app.name));
     }
     out += &format!("Terminal={}\n", app.console);
     if !app.categories.is_empty() {
         out += &format!("Categories={};\n", app.categories.join(";"));
+    }
+    if let Some(types) = opens::desktop_mime_types(app) {
+        out += &format!("MimeType={types}\n");
     }
     out
 }
@@ -174,6 +185,8 @@ pub fn info_plist(app: &AppInfo) -> String {
     if !app.copyright.is_empty() {
         keys.push(("NSHumanReadableCopyright", string(&app.copyright)));
     }
+    keys.extend(opens::plist_keys(app));
+    keys.sort_by_key(|(key, _)| *key);
     let mut out = String::from(concat!(
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n",
         "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" ",
@@ -187,12 +200,15 @@ pub fn info_plist(app: &AppInfo) -> String {
 }
 
 /// `text` as a plist's `<string>`, with XML's escapes.
-fn string(text: &str) -> String {
-    let text = text
-        .replace('&', "&amp;")
+pub(crate) fn string(text: &str) -> String {
+    format!("<string>{}</string>", escaped(text))
+}
+
+/// `text` with XML's escapes, as an element's text.
+pub(crate) fn escaped(text: &str) -> String {
+    text.replace('&', "&amp;")
         .replace('<', "&lt;")
-        .replace('>', "&gt;");
-    format!("<string>{text}</string>")
+        .replace('>', "&gt;")
 }
 
 /// The `.icns` file macOS takes an app's icon from, holding the PNG `png`
