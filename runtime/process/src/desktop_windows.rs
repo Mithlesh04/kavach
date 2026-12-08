@@ -34,7 +34,12 @@ pub(super) fn read() -> Preferences {
     let accent = (user(ACCENT, "AccentColorMenu"))
         .or_else(|| user(DWM, "AccentColor"))
         .map_or(defaults.accent, from_abgr);
-    let [caret_blink_ms, wheel_lines, double_click_ms, double_click_distance] = input();
+    let [
+        caret_blink_ms,
+        wheel_lines,
+        double_click_ms,
+        double_click_distance,
+    ] = input();
     Preferences {
         // 0 is dark; missing is light, as before Windows had a dark mode.
         dark: user(PERSONALIZE, "AppsUseLightTheme") == Some(0),

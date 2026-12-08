@@ -104,7 +104,10 @@ impl Checker<'_> {
         // The fonts installed on the machine, and the system's own, are its
         // details (spec 14.31.1, 14.31.2).
         if module == "font"
-            && matches!(name, "installed_id" | "fallback_id" | "file_id" | "machine_text_id")
+            && matches!(
+                name,
+                "installed_id" | "fallback_id" | "file_id" | "machine_text_id"
+            )
         {
             self.note_cap("System", span);
         }

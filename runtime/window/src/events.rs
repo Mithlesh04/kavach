@@ -294,7 +294,9 @@ pub(crate) fn translate(event: WindowEvent, inbox: &mut Inbox) -> Vec<Event> {
             let down = state == ElementState::Pressed;
             let clicks = if down {
                 let limits = crate::preferences::click_limits();
-                inbox.press.count(number, inbox.pointer, Instant::now(), limits)
+                inbox
+                    .press
+                    .count(number, inbox.pointer, Instant::now(), limits)
             } else {
                 inbox.press.clicks()
             };

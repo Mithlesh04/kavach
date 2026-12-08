@@ -118,7 +118,12 @@ fn linux() -> Preferences {
     let ini = gtk_ini();
     let theme = std::env::var("GTK_THEME").ok();
     let (dark, still) = gtk(theme.as_deref(), &ini);
-    let [caret_blink_ms, wheel_lines, double_click_ms, double_click_distance] = gtk_input(&ini);
+    let [
+        caret_blink_ms,
+        wheel_lines,
+        double_click_ms,
+        double_click_distance,
+    ] = gtk_input(&ini);
     Preferences {
         dark: dark.unwrap_or(false),
         reduced_motion: still.unwrap_or(false),
@@ -383,9 +388,7 @@ mod tests {
         let want = [1.0, 0.25, 0.5, 0.75, 0.0, 1.0, 1.5, 0.0, 5.0, 400.0, 2.0];
         assert_eq!(p.numbers(), want);
         let d = Preferences::default().numbers();
-        let want = [
-            0.0, 0.0, 0.47, 0.84, 0.0, 0.0, 1.0, 530.0, 3.0, 500.0, 4.0,
-        ];
+        let want = [0.0, 0.0, 0.47, 0.84, 0.0, 0.0, 1.0, 530.0, 3.0, 500.0, 4.0];
         assert_eq!(d, want);
     }
 
