@@ -1,0 +1,360 @@
+// A UI-like frame: 16 scrolled lists side by side on a 3840 x 2160 picture,
+// each row a background, a check box, a button, the row's label and the
+// button's count. Each row reads two `Shared` values (checked, likes), so a
+// frame reads 3,488 of them, makes 5,232 rectangles and 3,488 text runs.
+// First number: the time to build a frame's draw lists, on one core.
+// Second number: whole frames drawn into an off-screen canvas on the GPU.
+// cpp/frame.cpp builds the same draw lists (the first number only).
+use std.gpu
+use std.math
+use std.time
+
+const frame_width = 3840
+const frame_height = 2160
+const columns = 16
+const column_width = 240
+const row_height = 20
+const rows_per_column = frame_height / row_height + 1
+const items_per_column = 1000
+const warm_frames = 10
+const timed_frames = 200
+const canvas_frames = 30
+const cell_width = 8
+const cell_height = 10
+const atlas_width = 128
+const atlas_height = 60
+const names = ["Invoice", "Photo", "Notes", "Report", "Budget", "Draft", "Letter", "Slides"]
+
+type Colour {
+    r: Float32
+    g: Float32
+    b: Float32
+}
+
+const plain = Colour(r: 1.0, g: 1.0, b: 1.0)
+const stripe = Colour(r: 0.97, g: 0.97, b: 0.98)
+const chosen = Colour(r: 0.88, g: 0.93, b: 1.0)
+const ticked = Colour(r: 0.2, g: 0.45, b: 0.9)
+const empty = Colour(r: 0.8, g: 0.8, b: 0.82)
+const face = Colour(r: 0.93, g: 0.94, b: 0.96)
+const dark = Colour(r: 0.1, g: 0.1, b: 0.12)
+
+/// One glyph of a shaped run: where it starts from the run's start, its
+/// width, and its cell in the atlas (0 to 1 across and down).
+type Glyph {
+    x: Float32
+    width: Float32
+    u: Float32
+    v: Float32
+}
+
+type Run {
+    glyphs: [Glyph]
+    width: Int
+}
+
+/// A rectangle of the draw lists; its corner radius is the draw's.
+type Rect {
+    x: Float32
+    y: Float32
+    width: Float32
+    height: Float32
+    r: Float32
+    g: Float32
+    b: Float32
+}
+
+type GlyphQuad {
+    x: Float32
+    y: Float32
+    width: Float32
+    height: Float32
+    u: Float32
+    v: Float32
+    r: Float32
+    g: Float32
+    b: Float32
+}
+
+type DrawList {
+    rows: [Rect]
+    boxes: [Rect]
+    buttons: [Rect]
+    glyphs: [GlyphQuad]
+    runs: Int
+    reads: Int
+}
+
+type Model {
+    labels: [Run]
+    likes: [Shared<Int>]
+    checked: [Shared<Bool>]
+}
+
+/// Shapes ASCII text with a made-up font: glyph `k` (its code less 32)
+/// moves the pen 5 + k % 4 pixels and is one pixel narrower; a space
+/// moves it and draws nothing.
+fn shape(text: String) -> Run {
+    let glyphs: [Glyph] = []
+    let x = 0
+    for c in text.chars() {
+        const k = Int(c) - 32
+        const advance = 5 + k % 4
+        if k != 0 {
+            glyphs.push(Glyph(x: Float32(x), width: Float32(advance - 1),
+                u: Float32(k % 16 * cell_width) / Float32(atlas_width),
+                v: Float32(k / 16 * cell_height) / Float32(atlas_height)))
+        }
+        x += advance
+    }
+    Run(glyphs: glyphs, width: x)
+}
+
+fn rect(x: Int, y: Int, width: Int, height: Int, c: Colour) -> Rect {
+    Rect(x: Float32(x), y: Float32(y), width: Float32(width), height: Float32(height), r: c.r, g: c.g, b: c.b)
+}
+
+fn model() -> Model {
+    let labels: [Run] = []
+    let likes: [Shared<Int>] = []
+    let checked: [Shared<Bool>] = []
+    for i in 0..columns * items_per_column {
+        labels.push(shape(`{names[i % 8]} {i}`))
+        likes.push(Shared(i * 37 % 1000))
+        checked.push(Shared(i % 7 == 0))
+    }
+    Model(labels: labels, likes: likes, checked: checked)
+}
+
+/// The draw lists of frame `f`: list `c` scrolled by (f * 7 + c * 37) pixels.
+fn build(m: Model, f: Int) -> DrawList {
+    let rows: [Rect] = []
+    let boxes: [Rect] = []
+    let buttons: [Rect] = []
+    let glyphs: [GlyphQuad] = []
+    let runs = 0
+    let reads = 0
+    for c in 0..columns {
+        const x0 = c * column_width
+        const scroll = (f * 7 + c * 37) % (items_per_column * row_height)
+        const first = scroll / row_height
+        const offset = scroll % row_height
+        for k in 0..rows_per_column {
+            const item = c * items_per_column + (first + k) % items_per_column
+            const y = k * row_height - offset
+            const on = m.checked[item].get()
+            const count = m.likes[item].get()
+            reads += 2
+            let bg = plain
+            if on {
+                bg = chosen
+            } else if item % 2 == 0 {
+                bg = stripe
+            }
+            rows.push(rect(x0, y, column_width, row_height, bg))
+            boxes.push(rect(x0 + 4, y + 4, 12, 12, if on { ticked } else { empty }))
+            buttons.push(rect(x0 + 170, y + 2, 66, 16, face))
+            for gl in m.labels[item].glyphs {
+                glyphs.push(GlyphQuad(x: Float32(x0 + 22) + gl.x, y: Float32(y + 5), width: gl.width,
+                    height: Float32(cell_height), u: gl.u, v: gl.v, r: dark.r, g: dark.g, b: dark.b))
+            }
+            const like = shape(`{count}`)
+            const left = x0 + 170 + (66 - like.width) / 2
+            for gl in like.glyphs {
+                glyphs.push(GlyphQuad(x: Float32(left) + gl.x, y: Float32(y + 5), width: gl.width,
+                    height: Float32(cell_height), u: gl.u, v: gl.v, r: ticked.r, g: ticked.g, b: ticked.b))
+            }
+            runs += 2
+        }
+    }
+    DrawList(rows: rows, boxes: boxes, buttons: buttons, glyphs: glyphs, runs: runs, reads: reads)
+}
+
+/// Between frames, 16 rows change: a like more, a box ticked or not.
+fn change(m: Model, f: Int) {
+    for j in 0..16 {
+        const i = (f * 131 + j * 977) % (columns * items_per_column)
+        m.likes[i].update(n => n + 1)
+        m.checked[i].update(b => not b)
+    }
+}
+
+/// The sum of every rectangle's and glyph's place, to check that two
+/// programs built the same lists.
+fn check(d: DrawList) -> Int {
+    let sum = 0
+    for q in d.rows + d.boxes + d.buttons {
+        sum += Int(q.x) + Int(q.y)
+    }
+    for g in d.glyphs {
+        sum += Int(g.x) + Int(g.y)
+    }
+    sum
+}
+
+/// The item at `share` percent of the sorted times.
+fn at_share(sorted: [Int], share: Int) -> Int {
+    sorted[(sorted.len() - 1) * share / 100]
+}
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+/// What every corner and pixel of a draw reads: the picture's size, the
+/// rectangles' corner radius and the atlas's size, in pixels.
+type View {
+    width: Float32
+    height: Float32
+    radius: Float32
+    atlas_width: Float32
+    atlas_height: Float32
+}
+
+type Drawn {
+    per_frame: Int
+    read: Int
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+    px: Float32
+    py: Float32
+    ex: Float32
+    ey: Float32
+    r: Float32
+    g: Float32
+    b: Float32
+}
+
+type Ink {
+    position: (Float32, Float32, Float32, Float32)
+    u: Float32
+    v: Float32
+    r: Float32
+    g: Float32
+    b: Float32
+}
+
+/// A rectangle's corner, with its place from the rectangle's centre for
+/// the rounded corners.
+gpu vertex fn place(c: Corner, q: Rect, view: View) -> Spot {
+    const x = q.x + c.x * q.width
+    const y = q.y + c.y * q.height
+    Spot(position: (x / view.width * 2.0 - 1.0, 1.0 - y / view.height * 2.0, 0.0, 1.0),
+        px: (c.x - 0.5) * q.width, py: (c.y - 0.5) * q.height,
+        ex: q.width * 0.5 - view.radius, ey: q.height * 0.5 - view.radius, r: q.r, g: q.g, b: q.b)
+}
+
+/// A rounded rectangle, its edge one pixel soft.
+gpu fragment fn fill(s: Spot, view: View) -> (Float32, Float32, Float32, Float32) {
+    const qx = s.px.abs() - s.ex
+    const qy = s.py.abs() - s.ey
+    const ox = qx.max(0.0)
+    const oy = qy.max(0.0)
+    const d = math.sqrt(ox * ox + oy * oy) + qx.max(qy).min(0.0) - view.radius
+    (s.r, s.g, s.b, (0.5 - d).clamp(0.0, 1.0))
+}
+
+gpu vertex fn place_glyph(c: Corner, q: GlyphQuad, view: View) -> Ink {
+    const x = q.x + c.x * q.width
+    const y = q.y + c.y * q.height
+    Ink(position: (x / view.width * 2.0 - 1.0, 1.0 - y / view.height * 2.0, 0.0, 1.0),
+        u: q.u + c.x * q.width / view.atlas_width, v: q.v + c.y * q.height / view.atlas_height, r: q.r, g: q.g, b: q.b)
+}
+
+gpu fragment fn ink(s: Ink, atlas: Texture) -> (Float32, Float32, Float32, Float32) {
+    (s.r, s.g, s.b, atlas.sample(s.u, s.v).0)
+}
+
+/// The made-up font's glyphs: in glyph `k`'s cell, its width of pixels,
+/// every third one left out so a glyph isn't a plain box.
+fn atlas_pixels() -> [UInt8] {
+    let pixels: [UInt8] = []
+    for y in 0..atlas_height {
+        for x in 0..atlas_width {
+            const k = y / cell_height * 16 + x / cell_width
+            const px = x % cell_width
+            let on: UInt8 = 0
+            if px < 4 + k % 4 and (px + y % cell_height + k) % 3 != 0 {
+                on = 255
+            }
+            pixels.push(on)
+        }
+    }
+    pixels
+}
+
+/// Two triangles over a rectangle, from 0 to 1.
+fn square() -> [Corner] {
+    [Corner(x: 0.0, y: 0.0), Corner(x: 1.0, y: 0.0), Corner(x: 1.0, y: 1.0),
+        Corner(x: 0.0, y: 0.0), Corner(x: 1.0, y: 1.0), Corner(x: 0.0, y: 1.0)]
+}
+
+fn view_of(radius: Float32) -> View {
+    View(width: Float32(frame_width), height: Float32(frame_height), radius: radius,
+        atlas_width: Float32(atlas_width), atlas_height: Float32(atlas_height))
+}
+
+/// Frames built and drawn into a canvas, back to back, after one frame
+/// that opens the GPU; the last read back waits for them. Gives the time
+/// a frame in microseconds, and one more read back alone.
+fn draw_frames(m: Model) -> Drawn ! GpuError uses Window {
+    const canvas = try gpu.canvas(frame_width, frame_height)
+    const atlas = try gpu.texture(atlas_width, atlas_height, atlas_pixels(), channels: 1, nearest: true)
+    const boxes = gpu.pipeline(place, fill)
+    const text = gpu.pipeline(place_glyph, ink)
+    const quad = square()
+    let t0 = 0
+    for f in 0..canvas_frames + 1 {
+        const d = build(m, f)
+        const frame = try canvas.frame()
+        frame.clear(1.0, 1.0, 1.0)
+        frame.draw(boxes, quad, instances: d.rows, shared: view_of(0.0))
+        frame.draw(boxes, quad, instances: d.boxes, shared: view_of(2.0))
+        frame.draw(boxes, quad, instances: d.buttons, shared: view_of(4.0))
+        frame.draw(text, quad, instances: d.glyphs, shared: view_of(0.0), textures: [atlas])
+        frame.show()
+        if f == 0 {
+            const _ = canvas.pixels()
+            t0 = time.monotonic_ns()
+        }
+    }
+    const _ = canvas.pixels()
+    const t1 = time.monotonic_ns()
+    const _ = canvas.pixels()
+    const t2 = time.monotonic_ns()
+    Drawn(per_frame: (t1 - t0) / canvas_frames / 1000, read: (t2 - t1) / 1000)
+}
+
+fn main() uses Window, Console {
+    const m = model()
+    let times: [Int] = []
+    let sum = 0
+    for f in 0..warm_frames + timed_frames {
+        const t0 = time.monotonic_ns()
+        const d = build(m, f)
+        const t1 = time.monotonic_ns()
+        if f >= warm_frames {
+            times.push(t1 - t0)
+            sum += check(d)
+        }
+        change(m, f)
+    }
+    const last = build(m, warm_frames + timed_frames)
+    const glyphs = last.glyphs.len()
+    const quads = last.rows.len() + last.boxes.len() + last.buttons.len()
+    print(`frame: {quads} rectangles, {last.runs} text runs, {glyphs} glyphs, {last.reads} Shared reads`)
+    print(`check: {sum}`)
+    const sorted = times.sort()
+    print(`build: median {at_share(sorted, 50) / 1000} us, p99 {at_share(sorted, 99) / 1000} us, {timed_frames} frames, one core`)
+    match draw_frames(m) {
+        ok(t) => {
+            print(`canvas: {frame_width}x{frame_height}, {t.per_frame} us a frame over {canvas_frames} frames, read back alone {t.read} us`)
+        }
+        err(e) => {
+            print(`canvas: not drawn: {e}`)
+        }
+    }
+}

@@ -51,6 +51,7 @@ From 2026-11-02 to 2026-11-17, Kavach spread some loops over all cores by itself
 | [http/](http/README.md) | `http.serve` under a fixed rate of requests from k6: latency percentiles and CPU, against Go's `net/http` |
 | [mistakes/](mistakes/README.md) | Common mistakes from real code, and which step catches each before a run |
 | [arenas/](arenas/README.md) | Many small values made and dropped together, as `arena { }` would hold them: Kavach's plain block against C++ and C++ with `std::pmr` |
+| [ui/](ui/README.md) | A UI-like frame: thousands of rectangles, text runs and `Shared` reads turned into draw lists, against C++ on one core, under `kavach run` and native; then drawn into an off-screen canvas |
 
 ## Planned subfolders
 
