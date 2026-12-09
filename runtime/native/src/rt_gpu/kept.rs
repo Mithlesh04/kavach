@@ -5,31 +5,28 @@
 //! Lists kept in GPU memory (spec 15.7, decisions 0055 and 0172): which
 //! lists have their items there, bringing them back when the CPU reads
 //! them, items set on the CPU sent over, and letting go of them when the
-//! program does, or when GPU memory is full.
+//! program does, or when GPU memory is full. A list kept in one task
+//! stays kept in the task that gets it (spec 15.7).
 
 use super::{as_bytes, as_bytes_mut, finish_late, slot};
 use crate::heap::{obj, release};
 use crate::rt::panic_with;
 
-thread_local! {
-    /// Lists whose items are in GPU memory too, the newest last.
-    static RESIDENT: std::cell::RefCell<Resident> = const { std::cell::RefCell::new(Resident(Vec::new())) };
-    /// Counts GPU uses, so the list used longest ago is known.
-    static TICK: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
-}
+#[path = "kept_table.rs"]
+mod table;
+
+use table::{forget_all, tick, with};
 
 /// The most ranges of items set and not sent yet: past it, they go over.
 const MOST_RANGES: usize = 64;
 
-/// Lists kept in GPU memory while the program holds them, so a later GPU
-/// call reads one there instead of copying it over again (spec 15.7).
+/// A list kept in GPU memory while the program holds it, so a later GPU
+/// call reads it there instead of copying it over again (spec 15.7).
 /// Each list is held (one reference), so a change copies it first,
 /// except setting items (`written.rs`), which the GPU's copy gets too. A
 /// list a `map` made may be only there (`stale`: its items here aren't
 /// written yet) until `fetch` brings it back; the compiler fetches it
 /// before any other read (`gpu_stay.rs`).
-struct Resident(Vec<Kept>);
-
 struct Kept {
     list: i64,
     items: kavach_runtime_gpu::Resident,
@@ -73,14 +70,6 @@ impl Kept {
     }
 }
 
-/// A new count of GPU uses.
-fn tick() -> u64 {
-    TICK.with(|t| {
-        t.set(t.get() + 1);
-        t.get()
-    })
-}
-
 /// Where a slice's items are in its list's: from item `start`, every
 /// `step`th, each item `width` words.
 #[derive(Clone, Copy)]
@@ -88,14 +77,6 @@ pub(super) struct View {
     pub start: usize,
     pub step: i64,
     pub width: usize,
-}
-
-impl Drop for Resident {
-    fn drop(&mut self) {
-        for k in self.0.drain(..) {
-            release(k.list);
-        }
-    }
 }
 
 /// `list`'s items in GPU memory, when they are kept there, with the
@@ -110,9 +91,8 @@ pub(crate) fn resident(list: i64) -> Option<kavach_runtime_gpu::Resident> {
 /// set since; noted as used now. A panic for items lost names `line`.
 fn made_now(list: i64, line: i32) -> Option<kavach_runtime_gpu::Resident> {
     drop_lost(list, line);
-    let (items, view) = RESIDENT.with(|r| {
-        let mut r = r.borrow_mut();
-        let k = r.0.iter_mut().find(|k| k.list == list)?;
+    let (items, view) = with(|r| {
+        let k = r.iter_mut().find(|k| k.list == list)?;
         k.used = tick();
         Some((k.items.clone(), k.view))
     })?;
@@ -120,8 +100,8 @@ fn made_now(list: i64, line: i32) -> Option<kavach_runtime_gpu::Resident> {
         return Some(items);
     };
     let made = made(list, &items, view);
-    RESIDENT.with(|r| {
-        if let Some(k) = r.borrow_mut().0.iter_mut().find(|k| k.list == list) {
+    with(|r| {
+        if let Some(k) = r.iter_mut().find(|k| k.list == list) {
             k.items = made.clone();
             k.view = None;
         }
@@ -134,8 +114,7 @@ fn made_now(list: i64, line: i32) -> Option<kavach_runtime_gpu::Resident> {
 /// the program can't go on: a panic naming the loss and `line`, the
 /// program's line that reads them (0 when no line is known).
 fn drop_lost(list: i64, line: i32) {
-    let lost = RESIDENT.with(|r| {
-        let kept = &mut r.borrow_mut().0;
+    let lost = with(|kept| {
         let at = (kept.iter()).position(|k| k.list == list && k.items.is_lost())?;
         if kept[at].stale {
             return Some(None);
@@ -153,9 +132,8 @@ fn drop_lost(list: i64, line: i32) {
 /// place.
 pub(super) fn view_of(list: i64) -> Option<(kavach_runtime_gpu::Resident, View)> {
     drop_lost(list, 0);
-    RESIDENT.with(|r| {
-        let r = r.borrow();
-        let k = r.0.iter().find(|k| k.list == list)?;
+    with(|r| {
+        let k = r.iter().find(|k| k.list == list)?;
         Some((k.items.clone(), k.view?))
     })
 }
@@ -163,11 +141,7 @@ pub(super) fn view_of(list: i64) -> Option<(kavach_runtime_gpu::Resident, View)>
 /// Whether a slice not made yet reads `items` in place, so a `map`
 /// mustn't write its results over them.
 pub(super) fn viewed(items: &kavach_runtime_gpu::Resident) -> bool {
-    RESIDENT.with(|r| {
-        let r = r.borrow();
-        r.0.iter()
-            .any(|k| k.view.is_some() && k.items.shares(items))
-    })
+    with(|r| r.iter().any(|k| k.view.is_some() && k.items.shares(items)))
 }
 
 /// Slice `list`, read in place from `items` by `view`, made in GPU memory.
@@ -191,15 +165,14 @@ fn whole(k: &Kept) -> kavach_runtime_gpu::Resident {
 
 /// Whether `list` is kept, with its items in GPU memory.
 pub(super) fn is_kept(list: i64) -> bool {
-    RESIDENT.with(|r| r.borrow().0.iter().any(|k| k.list == list))
+    with(|r| r.iter().any(|k| k.list == list))
 }
 
 /// Keeps `list`, whose items a `gpu.run` had as `items` (spec 15.7);
 /// `changed`, it set them, so they are only there now.
 pub(super) fn after_run(list: i64, items: kavach_runtime_gpu::Resident, changed: bool) {
-    let found = RESIDENT.with(|r| {
-        let mut r = r.borrow_mut();
-        let k = r.0.iter_mut().find(|k| k.list == list)?;
+    let found = with(|r| {
+        let k = r.iter_mut().find(|k| k.list == list)?;
         k.items = items.clone();
         k.stale |= changed;
         k.used = tick();
@@ -215,7 +188,7 @@ pub(super) fn after_run(list: i64, items: kavach_runtime_gpu::Resident, changed:
 
 /// Whether `list`'s items are only in GPU memory, not written here yet.
 pub(super) fn only_on_gpu(list: i64) -> bool {
-    RESIDENT.with(|r| r.borrow().0.iter().any(|k| k.list == list && k.stale))
+    with(|r| r.iter().any(|k| k.list == list && k.stale))
 }
 
 /// Keeps `list` (now held here too) with its items in GPU memory,
@@ -241,13 +214,12 @@ fn keep_kept(new: Kept) {
     });
     crate::rc::retain(new.list);
     sweep();
-    RESIDENT.with(|r| r.borrow_mut().0.push(new));
+    with(|r| r.push(new));
 }
 
 /// Lets go of the lists the program let go of; gives whether any.
 fn sweep() -> bool {
-    let gone: Vec<Kept> = RESIDENT.with(|r| {
-        let kept = &mut r.borrow_mut().0;
+    let gone: Vec<Kept> = with(|kept| {
         let (gone, held) = std::mem::take(kept).into_iter().partition(Kept::let_go);
         *kept = held;
         gone
@@ -266,8 +238,7 @@ fn make_room(device: usize) -> bool {
     if sweep() {
         return true;
     }
-    let oldest = RESIDENT.with(|r| {
-        let kept = &mut r.borrow_mut().0;
+    let oldest = with(|kept| {
         let at = (kept.iter().enumerate())
             .filter(|(_, k)| {
                 k.frames.is_empty() && k.items.device() == device && !k.items.is_lost()
@@ -293,11 +264,10 @@ fn make_room(device: usize) -> bool {
 
 /// Sends `list`'s items set on the CPU since its last GPU use.
 pub(super) fn flush(list: i64) {
-    let dirty = RESIDENT.with(|r| {
-        let mut r = r.borrow_mut();
-        let k =
-            r.0.iter_mut()
-                .find(|k| k.list == list && !k.dirty.is_empty())?;
+    let dirty = with(|r| {
+        let k = r
+            .iter_mut()
+            .find(|k| k.list == list && !k.dirty.is_empty())?;
         Some((k.items.clone(), std::mem::take(&mut k.dirty)))
     });
     if let Some((items, dirty)) = dirty {
@@ -312,9 +282,8 @@ pub(super) fn flush(list: i64) {
 /// frame not shown yet draws them.
 pub(super) fn for_write(list: i64) -> Option<(kavach_runtime_gpu::Resident, bool, bool)> {
     let items = made_now(list, 0)?;
-    let (stale, drawn) = RESIDENT.with(|r| {
-        let r = r.borrow();
-        let k = r.0.iter().find(|k| k.list == list)?;
+    let (stale, drawn) = with(|r| {
+        let k = r.iter().find(|k| k.list == list)?;
         Some((k.stale, !k.frames.is_empty()))
     })?;
     let in_place = obj(list).rc == 2 && !drawn && !viewed(&items);
@@ -324,9 +293,8 @@ pub(super) fn for_write(list: i64) -> Option<(kavach_runtime_gpu::Resident, bool
 /// Notes item `i` of kept `list` set on the CPU, to send before its next
 /// GPU use; many ranges go now.
 pub(super) fn mark(list: i64, i: usize) {
-    let full = RESIDENT.with(|r| {
-        let mut r = r.borrow_mut();
-        let Some(k) = r.0.iter_mut().find(|k| k.list == list) else {
+    let full = with(|r| {
+        let Some(k) = r.iter_mut().find(|k| k.list == list) else {
             return false;
         };
         k.most = None;
@@ -345,8 +313,8 @@ pub(super) fn mark(list: i64, i: usize) {
 
 /// Notes kept `list` drawn in `frame`, not shown yet.
 pub(super) fn drawn_in(list: i64, frame: i64) {
-    RESIDENT.with(|r| {
-        if let Some(k) = r.borrow_mut().0.iter_mut().find(|k| k.list == list)
+    with(|r| {
+        if let Some(k) = r.iter_mut().find(|k| k.list == list)
             && !k.frames.contains(&frame)
         {
             k.frames.push(frame);
@@ -356,8 +324,8 @@ pub(super) fn drawn_in(list: i64, frame: i64) {
 
 /// Frame `frame` was shown or let go of: its draws are sent.
 pub(crate) fn shown(frame: i64) {
-    RESIDENT.with(|r| {
-        for k in r.borrow_mut().0.iter_mut() {
+    with(|r| {
+        for k in r.iter_mut() {
             k.frames.retain(|f| *f != frame);
         }
     });
@@ -365,23 +333,18 @@ pub(crate) fn shown(frame: i64) {
 
 /// Whether a frame not shown yet draws `list`.
 pub(super) fn drawn(list: i64) -> bool {
-    RESIDENT.with(|r| {
-        r.borrow()
-            .0
-            .iter()
-            .any(|k| k.list == list && !k.frames.is_empty())
-    })
+    with(|r| r.iter().any(|k| k.list == list && !k.frames.is_empty()))
 }
 
 /// The largest of kept index list `list`, once a draw checked it.
 pub(super) fn most(list: i64) -> Option<u32> {
-    RESIDENT.with(|r| r.borrow().0.iter().find(|k| k.list == list)?.most)
+    with(|r| r.iter().find(|k| k.list == list)?.most)
 }
 
 /// Notes `most` as the largest of kept index list `list`.
 pub(super) fn set_most(list: i64, most: u32) {
-    RESIDENT.with(|r| {
-        if let Some(k) = r.borrow_mut().0.iter_mut().find(|k| k.list == list) {
+    with(|r| {
+        if let Some(k) = r.iter_mut().find(|k| k.list == list) {
             k.most = Some(most);
         }
     });
@@ -398,8 +361,8 @@ pub(super) fn fetch(list: i64, line: i32) -> i64 {
         return list;
     };
     flush(list);
-    RESIDENT.with(|r| {
-        if let Some(k) = r.borrow_mut().0.iter_mut().find(|k| k.list == list) {
+    with(|r| {
+        if let Some(k) = r.iter_mut().find(|k| k.list == list) {
             k.stale = false;
         }
     });
@@ -457,8 +420,7 @@ pub(super) fn take_alone(list: i64) -> Option<(kavach_runtime_gpu::Resident, boo
         return None;
     }
     flush(list);
-    let kept = RESIDENT.with(|r| {
-        let kept = &mut r.borrow_mut().0;
+    let kept = with(|kept| {
         let at = kept.iter().position(|k| k.list == list)?;
         Some(kept.remove(at))
     })?;
@@ -468,20 +430,11 @@ pub(super) fn take_alone(list: i64) -> Option<(kavach_runtime_gpu::Resident, boo
 
 /// Lets go of `list`'s items in GPU memory, which a `map` wrote over.
 pub(super) fn forget(list: i64) {
-    let kept = RESIDENT.with(|r| {
-        let kept = &mut r.borrow_mut().0;
+    let kept = with(|kept| {
         let at = kept.iter().position(|k| k.list == list)?;
         Some(kept.remove(at))
     });
     if let Some(k) = kept {
-        release(k.list);
-    }
-}
-
-/// Lets go of every kept list (at the end, for the leak check).
-fn forget_all() {
-    let kept = RESIDENT.with(|r| std::mem::take(&mut r.borrow_mut().0));
-    for k in kept {
         release(k.list);
     }
 }

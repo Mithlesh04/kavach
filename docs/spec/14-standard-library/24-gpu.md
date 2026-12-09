@@ -86,6 +86,25 @@ frame.draw(scene, ground)                    // a mesh drawn every frame: sent o
 
 - `frame.draw` without `instances:` or `shared:` that its pipeline's vertex fn takes is a compile error.
 - A texture's width and height are each 1 to 8192 pixels.
+- **Loading in another task.** `gpu.texture`, `gpu.compressed_texture`, `gpu.update` and canvases work in any task, of any kind (9.8), so a game loads between its frames. A texture's pixels go to the GPU from the task that makes it, at once, not with the next frame: a frame that draws it later doesn't wait for them. A `Texture` crosses tasks as any value does: the copies are one texture, let go of when the last holder's block ends (6.1, 9.1). Tasks take turns (9.7): the loading task runs while the frame loop waits, as for a sleep or a channel. A list a loading task drew stays in GPU memory in the task that gets it (15.7):
+
+```kavach
+fn load(names: [String], send: Sender<Texture>) ! Error uses (Fs, Window) {
+    for name in names {
+        const img = try image.decode(try fs.read_bytes(name))
+        send.put(try gpu.texture(img.width, img.height, img.pixels))
+    }
+    send.close()
+}
+
+const (send, receive) = Channel<Texture>(capacity: 8)
+const loading = spawn thread load(names, send)     // runs while the frames wait
+// in each frame, before its draws: a texture loaded since the last one
+if let t = receive.try_take() {
+    textures.push(t)
+}
+```
+
 - Choosing a GPU (15.6) needs `Gpu`, not `Window`: `gpu.devices()` and `gpu.on` draw nothing. `GpuKind` is `std.system`'s.
 - `gpu.screen_id`, `screen_info_id`, `limits_id`, `frame_id`, `clear_id`, `show_id`, `state_id`, `canvas_id`, `canvas_pixels_id`, `canvas_texture_id`, `texture_id`, `update_id` and `close_id` are what these are built on, by number.
 - Under `kavach test`, a screen on a fake window (11.5) draws nowhere: its frames are accepted and dropped. Canvases are the real ones, so a test reads back what it drew (14.24.1).
@@ -378,6 +397,7 @@ fn run(win: AppWindow) ! GpuError uses Window {
 - Compiling pipelines when the program is built (`kavach build`), kept with it, so no shader compiles while a game runs (decision 0106's next stage). The machine code depends on the player's driver, so the driver's cache is kept after the first run instead (14.24.4); checking every shader at `kavach build` still waits (it needs `naga` as a direct dependency, a decision record).
 - **For a maintainer's review** ([decision 0174](../../decisions/0174-gpu-pipeline-cache-on-disk.md)): the pipeline cache in each program's own cache folder rather than one folder for every Kavach program, and the second `unsafe` call in `runtime/gpu` it needs.
 - Changing part of a 16-bit texture, a `gpu.update` of `[UInt16]` (14.24.1).
+- Whether `screen.frame()` waiting for the screen's refresh (14.24.2) is a wait of 9.7, so a loading task runs then without the frame loop sleeping or taking from a channel; and whether a task running ahead (9.8) may make textures while the frame loop runs.
 - KTX2 files supercompressed with Basis Universal (ETC1S, UASTC), which a GPU of any kind can read once they are turned into its blocks. Zstandard is read (14.24).
 - Changing part of a layer other than the first with `gpu.update`; cube maps and layers in KTX2 files.
 - Reading image files into textures: left to packages, which give `gpu.texture` the pixels.

@@ -44,13 +44,21 @@ impl Gpu {
             self.queue.write_buffer(buffer, at, items);
             return;
         }
-        let mut ring = RING.lock().unwrap_or_else(|e| e.into_inner());
+        // The ring is locked only to take a buffer out and put it back,
+        // so a task loading items never holds up a frame's words while it
+        // waits for the GPU (spec 14.24).
         let me = std::ptr::from_ref(self) as usize;
         let fits = |u: &Upload| u.buffer.size() == size && u.gpu == me;
-        let same = ring.iter().filter(|u| fits(u)).count();
-        let staging = match ring.iter().position(fits) {
-            Some(i) if same >= TURNS => {
-                let old = ring.remove(i);
+        let old = {
+            let mut ring = RING.lock().unwrap_or_else(|e| e.into_inner());
+            let same = ring.iter().filter(|u| fits(u)).count();
+            match ring.iter().position(fits) {
+                Some(i) if same >= TURNS => Some(ring.remove(i)),
+                _ => None,
+            }
+        };
+        let staging = match old {
+            Some(old) => {
                 let written =
                     self.wait_mapped_for(&old.buffer, wgpu::MapMode::Write, Some(old.used));
                 if written.is_err() {
@@ -59,7 +67,7 @@ impl Gpu {
                 }
                 old.buffer
             }
-            _ => self.device.create_buffer(&wgpu::BufferDescriptor {
+            None => self.device.create_buffer(&wgpu::BufferDescriptor {
                 label: Some("kavach upload"),
                 size,
                 usage: wgpu::BufferUsages::MAP_WRITE | wgpu::BufferUsages::COPY_SRC,
@@ -77,6 +85,7 @@ impl Gpu {
         let mut encoder = self.device.create_command_encoder(&Default::default());
         encoder.copy_buffer_to_buffer(&staging, 0, buffer, at, size);
         let used = self.queue.submit([encoder.finish()]);
+        let mut ring = RING.lock().unwrap_or_else(|e| e.into_inner());
         ring.push(Upload {
             buffer: staging,
             used,

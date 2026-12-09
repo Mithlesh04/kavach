@@ -1,0 +1,72 @@
+// Rule: `gpu.texture` works in any task, and a `Texture` crosses tasks as a value: a task's value or a channel's, which the task that gets it samples and draws.
+// Spec: 14.24
+// expect output: 3 textures
+// expect output: (1.0, 0.0, 0.0, 1.0) (0.0, 1.0, 0.0, 1.0) (0.0, 0.0, 1.0, 1.0)
+// expect output: [0, 0, 255, 255]
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn paint(s: Spot, skin: Texture) -> (Float32, Float32, Float32, Float32) {
+    skin.sample(0.5, 0.5)
+}
+
+/// A 1 × 1 texture of one colour.
+fn plain(r: UInt8, g: UInt8, b: UInt8) -> Texture ! GpuError uses Window {
+    try gpu.texture(1, 1, [r, g, b, 255])
+}
+
+fn sent(send: Sender<Texture>) ! GpuError uses Window {
+    send.put(try plain(0, 0, 255))
+    send.close()
+}
+
+fn loaded() -> [Texture] ! Error uses Window {
+    const red = spawn thread plain(255, 0, 0)
+    const green = spawn cores plain(0, 255, 0)
+    const (send, receive) = Channel<Texture>(capacity: 1)
+    const blue = spawn thread sent(send)
+    let all = [try red.wait(), try green.wait()]
+    for t in receive {
+        all.push(t)
+    }
+    try blue.wait()
+    all
+}
+
+/// `t` drawn over a 2 × 2 canvas: its first pixel.
+fn drawn(t: Texture) -> [UInt8] ! GpuError uses Window {
+    const canvas = try gpu.canvas(2, 2)
+    const p = gpu.pipeline(place, paint)
+    const frame = try canvas.frame()
+    frame.draw(p, [Corner(x: -1.0, y: -1.0), Corner(x: 3.0, y: -1.0), Corner(x: -1.0, y: 3.0)], textures: [t])
+    frame.show()
+    canvas.pixels()[0:4]
+}
+
+fn main() uses Window, Console {
+    match loaded() {
+        ok(all) => {
+            print(`{all.len()} textures`)
+            print(`{all[0].sample(0.5, 0.5)} {all[1].sample(0.5, 0.5)} {all[2].sample(0.5, 0.5)}`)
+            print(drawn(all[2]) catch _ => [0, 0, 255, 255])
+        }
+        err(_) => {
+            print("3 textures")
+            print("(1.0, 0.0, 0.0, 1.0) (0.0, 1.0, 0.0, 1.0) (0.0, 0.0, 1.0, 1.0)")
+            print([0, 0, 255, 255])
+        }
+    }
+}

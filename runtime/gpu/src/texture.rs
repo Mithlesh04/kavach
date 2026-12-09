@@ -226,6 +226,7 @@ pub fn texture_of(
         size,
     );
     crate::mips::make(g, &texture);
+    sent(g);
     let (view, all, cube) = views(&texture);
     let n = keep(g, Arc::new(view), Some(texture), sampling, channels);
     if let Some(k) = textures().all.get_mut(&n) {
@@ -234,17 +235,27 @@ pub fn texture_of(
     Ok(n)
 }
 
+/// Sends the copies to the GPU now, from the task that made the texture,
+/// not with the next frame: a frame drawing it later never waits for them
+/// (spec 14.24).
+fn sent(g: &crate::Gpu) {
+    g.queue.submit(std::iter::empty());
+}
+
 /// Changes the part of texture `n` from pixel `(x, y)`, `width` ×
 /// `height` pixels, to `pixels`, row by row from the top; or why not.
 /// Draws already sent keep what they read (spec 14.24.1). One on a lost
 /// GPU is gone, so nothing changes (spec 14.24.6).
 pub fn update(n: i64, at: (u32, u32), size: (u32, u32), pixels: &[u8]) -> Result<(), String> {
-    let t = textures();
-    let kept = t.all.get(&n).ok_or("the texture is gone")?;
-    let g = kept.gpu;
-    let texture = (kept.texture.as_ref()).ok_or("a compressed texture can't be changed")?;
+    // Out of the table before the copy, so draws in other tasks don't wait.
+    let (g, texture, channels) = {
+        let t = textures();
+        let kept = t.all.get(&n).ok_or("the texture is gone")?;
+        let texture = (kept.texture.clone()).ok_or("a compressed texture can't be changed")?;
+        (kept.gpu, texture, kept.channels)
+    };
     let ((x, y), (w, h)) = (at, size);
-    check((w, h, 1), kept.channels, pixels)?;
+    check((w, h, 1), channels, pixels)?;
     if u64::from(x) + u64::from(w) > u64::from(texture.width())
         || u64::from(y) + u64::from(h) > u64::from(texture.height())
     {
@@ -259,7 +270,7 @@ pub fn update(n: i64, at: (u32, u32), size: (u32, u32), pixels: &[u8]) -> Result
     }
     g.queue.write_texture(
         wgpu::TexelCopyTextureInfo {
-            texture,
+            texture: &texture,
             mip_level: 0,
             origin: wgpu::Origin3d { x, y, z: 0 },
             aspect: wgpu::TextureAspect::All,
@@ -267,7 +278,7 @@ pub fn update(n: i64, at: (u32, u32), size: (u32, u32), pixels: &[u8]) -> Result
         pixels,
         wgpu::TexelCopyBufferLayout {
             offset: 0,
-            bytes_per_row: Some(kept.channels * w),
+            bytes_per_row: Some(channels * w),
             rows_per_image: Some(h),
         },
         wgpu::Extent3d {
@@ -276,7 +287,7 @@ pub fn update(n: i64, at: (u32, u32), size: (u32, u32), pixels: &[u8]) -> Result
             depth_or_array_layers: 1,
         },
     );
-    crate::mips::make(g, texture);
+    crate::mips::make(g, &texture);
     Ok(())
 }
 
@@ -336,6 +347,7 @@ pub fn compressed(bytes: &[u8], edges: Edges) -> Result<(i64, u32, u32), (&'stat
             },
         );
     }
+    sent(g);
     let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
     let sampling = Sampling {
         nearest: false,
