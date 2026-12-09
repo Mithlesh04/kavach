@@ -1,0 +1,18 @@
+use std.font
+
+/// The size in pixels to shape text at, as large as the system's own.
+fn body_pixels(scale: Float) -> Float uses System
+    require scale > 0.0
+    ensure result > 0.0
+{
+    font.system_ui().size * 4.0 / 3.0 * scale
+}
+
+test "under test the system's fonts are fixed" uses System with System = fake {
+    assert font.system_ui() == (family: "Noto Sans", size: 10.0)
+    assert font.fixed_width() == (family: "Noto Sans Mono", size: 10.0)
+    assert body_pixels(1.5) == 20.0
+}
+
+fn main() {
+}

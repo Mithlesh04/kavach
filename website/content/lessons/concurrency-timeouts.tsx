@@ -53,7 +53,9 @@ export const timeoutsDoc: LessonDoc = {
         </li>
         <li>
           Cancelling is not an error: <C>catch</C> and <C>match</C> don&apos;t see it, so a task can&apos;t refuse to
-          stop. Only <C>.wait()</C> on a cancelled task fails, with <C>the task was cancelled</C>.
+          stop. Only <C>.wait()</C> on a cancelled task fails, with <C>the task was cancelled</C>: <C>t.cancel()</C>, then{" "}
+          <C>t.wait() catch e =&gt; print(e)</C>, prints <C>the task was cancelled</C>.{" "}
+          <SrcRef file="tests/conformance/09-concurrency/waiting-after-cancel-fails.kav" label="tested" />
         </li>
         <li>Cancelling a task that has ended does nothing.</li>
       </ul>

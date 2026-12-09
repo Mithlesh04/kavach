@@ -286,7 +286,7 @@ export const channelsDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>put</C> waits when the channel already holds <C>capacity</C> values: a fast producer can&apos;t run ahead and fill memory.</li>
         <li><C>for n in receive</C> takes values until the channel is closed and empty.</li>
-        <li><C>capacity</C> must be at least 1. A smaller one is a panic, even written as a number (<C>capacity: -1</C>): see below.</li>
+        <li><C>capacity</C> must be at least 1. One below 1 worked out while the program runs is a panic: see below. As with <C>cores(n)</C> in an <C>on</C> loop, one written as a number (<C>capacity: 0</C>) is to be a compile error; not built yet: today it panics too.</li>
         <li>Each value goes in as a value of its own: changing yours afterwards never changes what the taker gets. The runtime makes no copy unless one is needed. With one worker, an object goes in shared, its count raised; with several workers it is copied, as tasks on other threads must not share counts.</li>
       </ul>
       <Note>Channels are how tasks talk without sharing anything: one task produces, another consumes. There is no lock you can see, hold or wait on: a channel&apos;s own bookkeeping takes a few nanoseconds inside the runtime, and a full or empty channel parks only the task, never a thread or a core.</Note>

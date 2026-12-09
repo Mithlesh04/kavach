@@ -62,13 +62,42 @@ export const listsDoc: LessonDoc = {
 };
 
 export const makeListDoc: LessonDoc = {
-  lead: "Write the items in square brackets, or start empty with a type and push.",
+  lead: "Write the items in square brackets, or start empty with a type and push. An if or a for may give items too.",
   simple: <>You can write a list out in full, like a menu printed in advance, or start with an empty one and add items as they come. An empty list must say what kind of items it will hold.</>,
-  minutes: 2,
+  minutes: 5,
   body: (
     <>
       <Ex name="lists/sub-build" />
       <P>An empty list has no items to guess the type from, so write it: <C>let a: [Int] = []</C>.</P>
+      <H2>if and for inside the brackets</H2>
+      <P>
+        An item may be an <C>if</C> or a <C>for</C>. An <C>if</C> gives its item, or no item when its condition is
+        false and it has no <C>else</C>. A <C>for</C> gives one item each round. They mix with plain items, and the
+        items come in the order written:
+      </P>
+      <Ex name="lists/if-for-items" />
+      <P>
+        Each body is a plain block: its lines run in order, and its last line is the item. That last line may be an{" "}
+        <C>if</C> or a <C>for</C> again, and <C>if let</C>, <C>else</C> and <C>else if</C> work as in any{" "}
+        <C>if</C>:
+      </P>
+      <Ex name="lists/items-blocks" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Every item has the list&apos;s item type, as in a plain literal. An item of another type is an error at that item.</li>
+        <li>A <C>for</C> here takes no label and no <C>on cores</C>.</li>
+        <li>The length is known only while running, so where a list with a limit is expected, make it with <C>try</C>.</li>
+      </ul>
+      <Ex name="lists/items-type.fails" />
+      <P>
+        Each round gives an item, so <C>break</C> and <C>continue</C> can&apos;t leave the list&apos;s <C>for</C>. To
+        leave an item out, put an <C>if</C> around it. A loop inside the body may still use them for itself:
+      </P>
+      <Ex name="lists/items-break.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/02-types/02-collections.md" line={238} label="spec 2.2 · if and for in a list" />
+        <SrcRef file="docs/decisions/0201-if-and-for-in-list-literals.md" label="decision 0201" />
+        <SrcRef file="compiler/parser/src/list_items.rs" line={29} symbol="ItemsFor" />
+      </div>
     </>
   ),
 };

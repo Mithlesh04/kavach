@@ -1,0 +1,5 @@
+use std.random
+
+fn main() uses Random {
+    print(random.int(7, 1))
+}

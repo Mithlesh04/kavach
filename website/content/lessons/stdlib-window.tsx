@@ -103,7 +103,7 @@ export const windowDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><strong className="text-ink">Places and names.</strong> <C>key</C> is the key&apos;s place, for games and shortcuts by place. <C>name</C> is what the keyboard layout makes of it, for shortcuts by letter: Ctrl+Z is the key named <C>z</C>, wherever the layout puts it. Typed text comes as <C>Text</C>, never from <C>name</C>.</li>
         <li><strong className="text-ink">Repeats.</strong> A held key gives <C>Key</C> events with <C>repeat</C> true, with no key-up between them, and a <C>Text</C> each time when it types.</li>
-        <li><strong className="text-ink">Clicks.</strong> A press of the same button within 500 ms and 4 pixels of the last makes <C>clicks</C> one more: 2 is a double click, 3 a triple click.</li>
+        <li><strong className="text-ink">Clicks.</strong> A press of the same button within the system&apos;s double-click time and distance of the last makes <C>clicks</C> one more: 2 is a double click, 3 a triple click. Its release has the same <C>clicks</C>. The time and distance are the person&apos;s setting, <C>double_click_ms</C> and <C>double_click_distance</C> of <Link href="/docs/standard-library/windows/desktop-preferences/">window.preferences()</Link>: 500 ms and 4 pixels where the system doesn&apos;t say. The distance counts across and down apart, in the window&apos;s pixels.</li>
         <li><strong className="text-ink">Modifiers.</strong> <C>Modifiers</C> holds <C>shift</C>, <C>ctrl</C>, <C>alt</C> and <C>meta</C> (the Windows key, or Command on a Mac), as they were when the key, button, move or wheel came.</li>
         <li><strong className="text-ink">Input methods.</strong> Chinese, Japanese, Korean and many other languages are typed through an input method: a person types keys, picks from a list, and only then is text typed. <C>win.set_text_input(true)</C> turns it on while a text box has the focus, and <C>false</C> turns it off, so a game&apos;s keys go to the game. While a person composes, <C>Composing</C> events say what to show, underlined; <C>Text</C> gives what was typed in the end.</li>
         <li><C>win.set_caret(x, y, width, height)</C> says where the caret is, so the input method shows its list beside it. Say it again when the caret moves.</li>
@@ -116,6 +116,12 @@ export const windowDoc: LessonDoc = {
         title bar, the pointer&apos;s shape, the screens, dropped files, see-through windows, and menus and dialogs. They
         are named settings of <C>window.open</C>, each with a default, and methods that change them later. See{" "}
         <Link href="/docs/standard-library/windows/windows-for-applications/">Windows for applications</Link>.
+      </P>
+      <P>
+        A window can also be minimized, maximized, restored, hidden and shown, with a <C>StateChanged</C> event when that
+        changes: see <Link href="/docs/standard-library/windows/window-state/">Window state</Link>. A person can drag
+        files and text out of a window to another program: see{" "}
+        <Link href="/docs/standard-library/windows/dragging-out/">Dragging out</Link>.
       </P>
       <H2>User interface frameworks are packages</H2>
       <P>

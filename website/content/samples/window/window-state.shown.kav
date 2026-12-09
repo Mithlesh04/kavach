@@ -1,0 +1,46 @@
+use std.window
+
+/// The left button went down at `x`, `y`. The title bar is the top 32
+/// pixels; its right end has three buttons, 40 pixels each:
+/// minimize, maximize or restore, and close.
+fn title_bar_pressed(win: AppWindow, x: Float, y: Float) uses Window {
+    if y >= 32.0 {
+        return
+    }
+    const from_right = Float(win.size().width) - x
+    if from_right < 40.0 {
+        win.close()
+    } else if from_right < 80.0 {
+        if win.state() == WindowState.Maximized { win.restore() } else { win.maximize() }
+    } else if from_right < 120.0 {
+        win.minimize()
+    } else {
+        win.start_drag()
+    }
+}
+
+fn main() ! WindowError uses Window, Input, Console {
+    const win = try window.open("Notes", 800, 600, decorated: false)
+    win.listen_input()
+    let x = 0.0
+    let y = 0.0
+    let running = true
+    while running {
+        const events = win.events()
+        running = not events.is_empty()     // `[]` once the window is closed
+        for e in events {
+            match e {
+                Event.Closed => { running = false },
+                Event.MouseMoved(px, py, _) => {
+                    x = px
+                    y = py
+                },
+                Event.MouseButton(0, true, _, _) => title_bar_pressed(win, x, y),
+                // The person may maximize it with a key too: draw the middle
+                // button as one square or two, as the state is now.
+                Event.StateChanged(state) => print(`maximized: {state == WindowState.Maximized}`),
+                _ => {}
+            }
+        }
+    }
+}

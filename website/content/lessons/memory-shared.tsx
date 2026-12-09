@@ -124,7 +124,7 @@ export const sharedDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A door points back to its room with a <C>Weak</C>, so the room and its doors make no cycle.</li>
         <li>A <C>Shared</C> lives until the end of the block that holds it. <C>hall</C> isn&apos;t read after the update, but lives to the end of <C>main</C>, so <C>back.shared()</C> still finds it. What <C>w.shared()</C> gives depends on the blocks, as written, not on where a <C>Shared</C> was last used.</li>
-        <li>A <C>Weak</C> prints as <C>Weak(…)</C>, or <C>Weak(none)</C> once its value was freed.</li>
+        <li>A <C>Weak</C> prints as <C>&lt;Weak&gt;</C>, and a <C>Shared</C> as <C>&lt;Shared&gt;</C>: the type&apos;s name, never what it holds. Ask <C>w.shared()</C> to see whether the value still lives.</li>
       </ul>
       <H2>A cycle is reported</H2>
       <P>

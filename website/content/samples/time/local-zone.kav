@@ -1,0 +1,9 @@
+use std.time
+
+fn main() {
+    const here = time.local_zone()
+    const again = time.zone(here.name) catch _ => time.Zone(name: "UTC")
+    print(again == here)
+    const shown = here.format(time.now_ms(), "D MMM HH:mm")
+    print(shown.len() > 0)
+}

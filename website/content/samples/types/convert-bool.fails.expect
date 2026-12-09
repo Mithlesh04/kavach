@@ -1,1 +1,1 @@
-error: can't convert `Bool` to `Int`
+error: can't convert `Bool` to `Int`: write `if ready { 1 } else { 0 }` (spec 2.1)

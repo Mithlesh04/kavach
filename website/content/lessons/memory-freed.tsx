@@ -89,6 +89,11 @@ export const freedDoc: LessonDoc = {
           before the task ends: see <Link href="/docs/errors/panics/containing-a-panic/">Containing a panic</Link>. A
           panic in the main task ends the program and runs none.
         </li>
+        <li>
+          A program ended by <C>cli.exit</C>, Ctrl+C, a closed terminal or <C>SIGTERM</C> runs no <C>drop</C>s either.
+          To clean up then, use <C>cli.on_stop</C>: see{" "}
+          <Link href="/docs/errors/panics/when-a-program-stops/">When a program stops</Link>.
+        </li>
       </ul>
       <P>A value bound by <C>if let</C> drops at the end of the <C>if let</C>&apos;s block, before the next statement:</P>
       <Ex name="memory/drop-if-let" />

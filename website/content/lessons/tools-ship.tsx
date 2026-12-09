@@ -13,16 +13,19 @@ import { Cell, Table } from "./spec-table";
 
 const SHIP = "10-modules-and-packages/17-shipping-an-app.md";
 
-/** The table of spec 10.17 whose first column is headed `first`. */
-function shipTable(first: string) {
-  const t = specTables(SHIP, "10.17").find((x) => x.header[0] === first);
+/** The table of spec 10.17 whose first column is headed `first`, under `heading` when given. */
+function shipTable(first: string, heading?: string) {
+  const t = specTables(SHIP, "10.17").find((x) => x.header[0] === first && (heading === undefined || x.heading === heading));
   if (!t) throw new Error(`spec 10.17: no table headed ${first}`);
   return <Table header={t.header} rows={t.rows} />;
 }
 
 const notes = loadProject("ship/notes", ["kavach.toml", "src/main.kav"]);
 const badName = loadProject("ship/bad-name.fails", ["kavach.toml"]);
-const checks = specListAfter(SHIP, "10.17", "The settings are checked each time");
+const checks = specListAfter(SHIP, "10.17", "are checked by every command that reads the project");
+const links = loadProject("ship/links", ["kavach.toml", "src/main.kav"]);
+const badScheme = loadProject("ship/bad-scheme.fails", ["kavach.toml"]);
+const opens = specListAfter(SHIP, "10.17", "They are checked with the other settings");
 
 export const shipDoc: LessonDoc = {
   lead: "kavach build gives a desktop program its name, version, company and icon, and kavach build --bundle writes it as an app: a .desktop file on Linux, an .app folder on macOS.",
@@ -39,16 +42,21 @@ export const shipDoc: LessonDoc = {
         A program built from one file has no <C>kavach.toml</C>: its name, and so its display name, is the file&apos;s name.
       </P>
       <H2>Checked on every system</H2>
-      <P>Each <C>kavach build</C> checks the settings, on every system, so a project that builds on one system builds on the others:</P>
+      <P>
+        The settings, and <C>[build] icon</C>, are checked by every command that reads the project (<C>check</C>,{" "}
+        <C>run</C>, <C>test</C> and <C>build</C>), on every system. So a project that builds on one system builds on
+        the others, and a mistake shows before the first build:
+      </P>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         {checks.map((c) => <li key={c}><Cell text={c} /></li>)}
       </ul>
-      <P>A setting that breaks one is an error that names it, and nothing is built:</P>
+      <P>A setting that breaks one is an error that names it, and nothing is built or run:</P>
       <CodeBlock code={badName.files[0].code} file="kavach.toml" lang="toml" />
       <Terminal session={badName.output ?? ""} />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="compiler/link/src/app_info.rs" line={67} symbol="check" label="the checks" />
-        <SrcRef file="compiler/link/src/app_info.rs" line={241} symbol="the_settings_are_checked" label="tested" />
+        <SrcRef file="compiler/link/src/app_info.rs" line={74} symbol="check" label="the checks" />
+        <SrcRef file="compiler/link/src/app_info.rs" line={248} symbol="the_settings_are_checked" label="tested" />
+        <SrcRef file="tools/cli/tests/windows_resources.rs" line={379} symbol="kavach_run_checks_the_app_settings" label="kavach run checks them, tested" />
       </div>
       <H2>Version information on Windows</H2>
       <P>
@@ -62,8 +70,8 @@ export const shipDoc: LessonDoc = {
         <li>It goes in the same resource as the icon and the manifest, so no Windows SDK is needed.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="compiler/link/src/app_info.rs" line={123} symbol="version_resource" label="what is written" />
-        <SrcRef file="compiler/link/src/app_info.rs" line={104} symbol="numbers" label="the four numbers" />
+        <SrcRef file="compiler/link/src/app_info.rs" line={130} symbol="version_resource" label="what is written" />
+        <SrcRef file="compiler/link/src/app_info.rs" line={111} symbol="numbers" label="the four numbers" />
       </div>
       <H2>An app: kavach build --bundle</H2>
       <P>
@@ -99,11 +107,78 @@ export const shipDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${SHIP}`} label="spec 10.17 · shipping an app" />
         <SrcRef file="docs/decisions/0156-app-bundles-and-version-information.md" label="decision 0156" />
-        <SrcRef file="compiler/link/src/bundle.rs" line={44} symbol="bundle" label="each system's folder" />
-        <SrcRef file="compiler/link/src/bundle.rs" line={103} symbol="desktop_entry" label="the .desktop file" />
-        <SrcRef file="compiler/link/src/bundle.rs" line={155} symbol="info_plist" label="the Info.plist" />
-        <SrcRef file="compiler/link/src/bundle_tests.rs" line={37} symbol="the_desktop_entry_is_the_one_the_spec_shows" label="the spec's .desktop, tested" />
-        <SrcRef file="tools/cli/tests/windows_resources.rs" line={298} symbol="a_bundle_holds_the_app_for_this_system" label="a bundle on each system, tested" />
+        <SrcRef file="compiler/link/src/bundle.rs" line={45} symbol="bundle" label="each system's folder" />
+        <SrcRef file="compiler/link/src/bundle.rs" line={107} symbol="desktop_entry" label="the .desktop file" />
+        <SrcRef file="compiler/link/src/bundle.rs" line={166} symbol="info_plist" label="the Info.plist" />
+        <SrcRef file="compiler/link/src/bundle_tests.rs" line={39} symbol="the_desktop_entry_is_the_one_the_spec_shows" label="the spec's .desktop, tested" />
+        <SrcRef file="tools/cli/tests/windows_resources.rs" line={300} symbol="a_bundle_holds_the_app_for_this_system" label="a bundle on each system, tested" />
+      </div>
+      <H2>Links and files the app opens</H2>
+      <P>
+        An app can say which links and which kinds of file it opens. The desktop then starts it when someone clicks
+        a <C>notes:</C> link or opens a <C>.note</C> file, and gives it the link, or the file&apos;s path, as an
+        argument. The program reads it with <Link href="/docs/standard-library/command-line-programs/arguments/">cli.args()</Link>,
+        as any other argument:
+      </P>
+      <CodeBlock code={links.files[0].code} file="kavach.toml" lang="toml" />
+      <CodeBlock code={links.files[1].code} file="src/main.kav" />
+      <Terminal session={links.output ?? ""} />
+      {shipTable("Setting", "Links and files the app opens")}
+      <P>They are checked with the other settings, on every system:</P>
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        {opens.map((c) => <li key={c}><Cell text={c} /></li>)}
+      </ul>
+      <CodeBlock code={badScheme.files[0].code} file="kavach.toml" lang="toml" />
+      <Terminal session={badScheme.output ?? ""} />
+      <P>Each system is told in its own way:</P>
+      {shipTable("System", "Links and files the app opens")}
+      <P>On Linux, <C>notes.desktop</C> gains a <C>MimeType</C> line, and <C>Exec</C> says where the link or file goes:</P>
+      <SpecCode file={SHIP} number="10.17" text="MimeType=x-scheme-handler/notes" name="notes.desktop" lang="text" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The scheme <C>notes</C> is the type <C>x-scheme-handler/notes</C>.</li>
+        <li>Each file type is a new type of the app&apos;s own, <C>application/x-&lt;identifier&gt;-&lt;extension&gt;</C>, named after its first extension. <C>notes.xml</C> tells the system which files have it:</li>
+      </ul>
+      <SpecCode file={SHIP} number="10.17" text="<mime-info" name="notes.xml" lang="text" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>Exec</C> ends in <C>%u</C> when the app opens links, and in <C>%f</C> when it opens only files. The desktop starts the program once for each link or file. With <C>%u</C>, a desktop may give a file as a <C>file:</C> URL instead of its path, so an app that opens both reads both.</li>
+        <li>To install the types with the app, also copy <C>notes.xml</C> to <C>~/.local/share/mime/packages</C>, then run <C>update-mime-database ~/.local/share/mime</C> and <C>update-desktop-database ~/.local/share/applications</C>.</li>
+        <li>An extension the system already has a type for, such as <C>png</C>, keeps the system&apos;s type, so the app isn&apos;t offered for those files.</li>
+      </ul>
+      <P>On macOS, <C>Info.plist</C> lists them:</P>
+      {shipTable("Key of `Info.plist`")}
+      <P>
+        Not yet: macOS gives an app a link or a file it opens as an event, not as an argument, and Kavach doesn&apos;t
+        read that event yet. On Windows, an installer writes them in the registry, and Kavach has no installer yet;
+        the settings are still checked.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={`docs/spec/${SHIP}`} label="spec 10.17 · links and files the app opens" />
+        <SrcRef file="compiler/link/src/opens.rs" line={24} symbol="check" label="the checks" />
+        <SrcRef file="compiler/link/src/opens.rs" line={70} symbol="mime_type" label="a file type's type" />
+        <SrcRef file="compiler/link/src/opens.rs" line={99} symbol="mime_info" label="notes.xml" />
+        <SrcRef file="compiler/link/src/bundle_tests.rs" line={212} symbol="the_desktop_entry_names_the_links_and_files_the_spec_shows" label="the spec's .desktop, tested" />
+        <SrcRef file="compiler/link/src/bundle_tests.rs" line={272} symbol="the_info_plist_names_the_links_and_files" label="the Info.plist, tested" />
+      </div>
+      <H2>Exploit mitigations</H2>
+      <P>
+        Every program and library <C>kavach build</C> writes is linked with the system&apos;s cheap defenses against
+        exploits. There is no setting to turn them off. They cost no measurable speed and almost no size, and a
+        program shipped without them is easier to attack through a bug in C code it calls.
+      </P>
+      {shipTable("Defense")}
+      <P>On Linux, <C>readelf</C> shows them on a built program:</P>
+      <SpecCode file={SHIP} number="10.17" text="readelf -h -d hello" lang="text" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A library (<C>kavach build --lib</C>) gets the same, except <C>-pie</C>: a shared library is position-independent already.</li>
+        <li>On macOS, the system&apos;s linker already makes every program position-independent, with a stack that can&apos;t run as code; Kavach adds nothing there. macOS has no RELRO.</li>
+        <li>A C library a package links must be built position-independent on Linux, as the system&apos;s own libraries are. One that isn&apos;t is a link error that names it.</li>
+        <li>Not yet: Control Flow Guard on Windows, CET shadow stacks on x86-64, and signing.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={`docs/spec/${SHIP}`} label="spec 10.17 · exploit mitigations" />
+        <SrcRef file="docs/decisions/0194-exploit-mitigations-on-by-default.md" label="decision 0194" />
+        <SrcRef file="compiler/link/src/hardening.rs" line={13} label="the linker options" />
+        <SrcRef file="tools/cli/tests/hardening.rs" line={19} symbol="programs_and_libraries_have_the_mitigations" label="tested" />
       </div>
     </>
   ),

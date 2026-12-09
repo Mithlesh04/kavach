@@ -1,3 +1,5 @@
+type Ready {}
+
 fn double(n: Int) -> Int {
     n * 2
 }
@@ -7,9 +9,13 @@ fn main() {
     print(1234567.0, 0.00001)               // others: a point
     const zero = 0.0
     print(1.0 / zero, -1.0 / zero, zero / zero)
-    print('k', ['k', 'é'])                  // a Char in a list is quoted
+    print('k', ['k', 'é', '\t'])            // a Char in a list is quoted
     const empty: {String: Int} = {:}
     print(empty)
     print(Set.of(1, 2))
+    const top: UInt8 = 255
+    print(0..=4, 250..=top)                 // a range: the end it leaves out
+    print(Ready())                          // a record with no fields
+    print(Shared(5))                        // never what it holds
     print(double, [double])
 }

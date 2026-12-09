@@ -127,9 +127,12 @@ export const valuesPrintDoc: LessonDoc = {
           ["Tiny `Float`", "An exponent below 10^-5, but not for 0", "`0.0000015`", "`1.5e-6`"],
           ["Other `Float`", "A point", "`1234567.0`, `0.00001`", "`1234567.0`, `0.00001`"],
           ["Infinity, not-a-number", "Three words", "`1.0 / zero`, `-1.0 / zero`, `zero / zero`", "`inf`, `-inf`, `NaN`"],
-          ["`Char`", "As it is alone, quoted in a collection or record", "`'k'`, `['k', 'é']`", "`k`, `['k', 'é']`"],
+          ["`Char`", "As it is alone; in a collection or record quoted, with a `String`'s escapes", "`'k'`, `['k', 'é', '\\t']`", "`k`, `['k', 'é', '\\t']`"],
           ["Empty dict", "A colon in braces, as it is written", "`{:}`", "`{:}`"],
           ["Set", "The way one is made", "`Set.of(1, 2)`", "`Set.of(1, 2)`"],
+          ["Range", "Its start and the end it leaves out; `..=` when that end doesn't fit the type", "`0..=4`, `250..=top` (`UInt8`)", "`0..5`, `250..=255`"],
+          ["Record with no fields", "Its name alone", "`Ready()`", "`Ready`"],
+          ["`Shared`, `Weak`, `Task`, `Sender`, `Receiver`", "The type's name in angle brackets, never what it holds", "`Shared(5)`", "`<Shared>`"],
           ["Function or lambda", "A placeholder: its code can't be shown", "`double`", "`<function>`"],
         ]}
       />
@@ -155,9 +158,10 @@ export const debugDoc: LessonDoc = {
       <Ex name="output/debug" />
       <P>
         Only <C>done</C> shows above, because <C>debug</C> writes to standard error, not standard output. In a
-        terminal you see both: the <C>debug</C> line names the file and line it came from, so you know which{" "}
-        <C>debug</C> printed it.
+        terminal you see both. The <C>debug</C> line starts with the file&apos;s name, a colon, the line and a colon,
+        so here it is <C>debug.kav:3: 120</C>, and you know which <C>debug</C> printed it.
       </P>
+      <SrcRef file="docs/spec/01-basics/10-printing.md" line={13} label="spec 1.10 · debug" />
       <H2>Why not just print?</H2>
       <P>
         <C>debug</C> needs no capability, so you can drop it into any function. And <C>kavach build</C> leaves it

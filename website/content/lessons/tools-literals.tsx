@@ -14,6 +14,7 @@ const LITERALS = "10-modules-and-packages/15-tagged-literals.md";
 const misspelled = loadProject("literals/misspelled", ["src/main.kav"]);
 const audited = loadProject("literals/audited", ["src/main.kav", "pg/src/lib.kav"]);
 const schema = loadProject("literals/schema", ["db/schema.sql"]);
+const fixed = loadProject("literals/fix", ["src/main.kav"]);
 
 export const taggedLiteralsDoc: LessonDoc = {
   lead: "A package can give text a meaning the compiler checks: sql\"…\" is a Query, and a misspelled keyword in it is a compile error, not a failure in production.",
@@ -39,7 +40,8 @@ export const taggedLiteralsDoc: LessonDoc = {
           server, <C>kavach lsp</C>, colours the text by it, whatever the tag is called: keywords, strings, numbers
           and comments, as the window above shows. It knows <C>sql</C>, <C>json</C> and <C>css</C>; any other text
           is plain. It sends the colours as semantic tokens, so every editor with a language client shows them, with
-          no setting for each tag. A tagged template&apos;s <C>{"{…}"}</C> stay Kavach code.
+          no setting for each tag. In the template of a tag with <C>param</C> (below), each <C>{"{…}"}</C> stays
+          Kavach code; under a tag without <C>param</C>, braces are coloured as the language&apos;s text.
         </li>
       </ul>
       <H2>Checked when the program is compiled</H2>
@@ -60,12 +62,35 @@ export const taggedLiteralsDoc: LessonDoc = {
           gives the value (below). One that reads a file itself is refused: a tag gives it one file&apos;s text with{" "}
           <C>schema</C> (below).
         </li>
-        <li>A checker that panics or runs longer than a second is a compile error that names the tag.</li>
+        <li>A checker that panics or runs longer than a second is a compile error that names the tag, on the literal&apos;s line (its first line, for a literal over lines).</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/10-modules/tagged-literals-are-checked-when-compiled.kav" label="tested" />
         <SrcRef file="tests/conformance/10-modules/tagged-literal-problems-show-on-their-line.kav" label="a problem over lines, tested" />
         <SrcRef file="tests/conformance/10-modules/a-tag-checker-uses-nothing.kav" label="pure checker, tested" />
+      </div>
+      <H2>A suggested fix</H2>
+      <P>
+        A problem may carry <C>fix</C>: the text that goes in place of the characters it marks, <C>at</C> to{" "}
+        <C>at + length</C>. The problem is still an error. The editor offers the fix as a quick fix,{" "}
+        <C>kavach check --format json</C> gives it as the message&apos;s edit, and <C>kavach fix</C> writes it into the
+        file, when it adds no error. Here <C>check</C> finds the mistake, <C>fix</C> writes <C>select</C>, and the program
+        runs:
+      </P>
+      <CodeBlock code={fixed.files[0].code} file="src/main.kav" />
+      <Terminal session={fixed.output ?? ""} />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The tag&apos;s package knows its language, so its fix counts as a safe one, like the compiler&apos;s own.</li>
+        <li>
+          A fix is used only where the literal can hold it as written: the characters it replaces stand in the source
+          with no escape, no <C>{"{…}"}</C> and no removed indentation among them, and its text has no <C>&quot;</C> or
+          line break in quotes, and no <C>`</C>, <C>\</C>, <C>{"{"}</C> or line break in a template. Otherwise, or when
+          it is the very text it would replace, the problem is shown without it.
+        </li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={`docs/spec/${LITERALS}`} line={81} label="spec 10.15 · a suggested fix" />
+        <SrcRef file="tests/conformance/10-modules/a-tag-checker-can-suggest-a-fix.kav" label="tested" />
       </div>
       <H2>Text in quotes is raw</H2>
       <P>
@@ -87,8 +112,8 @@ export const taggedLiteralsDoc: LessonDoc = {
       </div>
       <H2>Tagged templates: values as parameters</H2>
       <P>
-        A tag may go before a template in backticks too: <C>{"sql`… where owner = {owner}`"}</C>. Each{" "}
-        <C>{"{…}"}</C> is then a <strong>parameter</strong>. Its value is never pasted into the text, so a value
+        A tag may go before a template in backticks too: <C>{"sql`… where owner = {owner}`"}</C>. Under a tag
+        with <C>param</C>, each <C>{"{…}"}</C> is a <strong>parameter</strong>. Its value is never pasted into the text, so a value
         can&apos;t change what the text means, as it would in SQL injection. The tag says how a parameter is
         written with <C>param</C>:
       </P>
@@ -111,8 +136,16 @@ export const taggedLiteralsDoc: LessonDoc = {
       <Ex name="literals/template-union" />
       <P>Any other value is a compile error at its <C>{"{…}"}</C>:</P>
       <Ex name="literals/template-convert.fails" />
-      <P>A tag without <C>param</C> takes no parameters, so a <C>{"{…}"}</C> in its template is refused:</P>
-      <Ex name="literals/template-no-param.fails" />
+      <P>
+        A tag without <C>param</C> has no parameters to fill in, so its template reads <C>{"{"}</C> and{" "}
+        <C>{"}"}</C> as text, like any other character, on one line or over many. CSS, JSON, GLSL or Tcl is written as
+        it is, with no <C>{"\\{"}</C>. Escapes are still read, and <C>{"\\{"}</C> still writes a brace:
+      </P>
+      <Ex name="literals/template-no-param" />
+      <P>
+        Nothing else changes: under a tag with <C>param</C>, and in a template with no tag, <C>{"{…}"}</C> is filled in
+        as before. Which kind a tag is comes from its declaration, not its name.
+      </P>
       <P>
         A tagged template reads escapes as every template does: <C>{"\\{"}</C> is a brace, <C>\n</C> a new line.
         It spans lines when its text starts on the line after the backtick:
@@ -122,7 +155,8 @@ export const taggedLiteralsDoc: LessonDoc = {
         <SrcRef file="tests/conformance/10-modules/tagged-template-parameters-in-order.kav" label="parameters, tested" />
         <SrcRef file="tests/conformance/10-modules/tagged-template-values-become-json.kav" label="Json values, tested" />
         <SrcRef file="tests/conformance/10-modules/a-tagged-template-value-must-convert.kav" label="converting, tested" />
-        <SrcRef file="tests/conformance/10-modules/a-tag-without-param-refuses-braces.kav" label="no param, tested" />
+        <SrcRef file="tests/conformance/10-modules/a-tag-without-param-reads-braces-as-text.kav" label="no param, tested" />
+        <SrcRef file="tests/conformance/10-modules/escapes-under-a-tag-without-param.kav" label="escapes with no param, tested" />
         <SrcRef file="tests/conformance/10-modules/tagged-templates-read-escapes.kav" label="escapes, tested" />
         <SrcRef file="tests/conformance/10-modules/quoted-tagged-literals-stay-raw.kav" label="quotes stay raw, tested" />
         <SrcRef file="docs/decisions/0142-tagged-template-parameters.md" label="decision 0142" />
@@ -149,7 +183,7 @@ export const taggedLiteralsDoc: LessonDoc = {
       </ul>
       <Ex name="literals/value-not-constant.fails" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={`docs/spec/${LITERALS}`} line={55} label="spec 10.15 · a checker that gives the value" />
+        <SrcRef file={`docs/spec/${LITERALS}`} line={98} label="spec 10.15 · a checker that gives the value" />
         <SrcRef file="docs/decisions/0163-tagged-literals-give-values.md" label="decision 0163" />
         <SrcRef file="compiler/checker/src/literal_values.rs" line={25} symbol="fn check_value_tag" label="what T may be" />
         <SrcRef file="compiler/interp/src/literal_values.rs" line={62} symbol="fn constant" label="the value as a constant" />
@@ -171,14 +205,22 @@ export const taggedLiteralsDoc: LessonDoc = {
         <li>The file is read from the root of the package the literal is written in, the folder with its <C>kavach.toml</C>. The package declares the tag; each program that uses it keeps its own file at that path.</li>
         <li>The path follows <Link href="/docs/tools/embedded-files/"><C>embed</C>&apos;s</Link> rules: written with <C>/</C>, never absolute, and never leaving the package.</li>
         <li>A missing file, a folder, or text that isn&apos;t UTF-8 is a compile error at the first literal that needs it, naming the path and the folder it was looked for in.</li>
+        <li>
+          <C>schema? &quot;path&quot;</C> makes the file optional. When it is missing, the checker gets{" "}
+          <C>&quot;&quot;</C> and checks what it can without it, such as the syntax. So a package can offer schema checks
+          only to the programs that keep a schema file. A folder, or text that isn&apos;t UTF-8, is still an error.
+        </li>
         <li>It is read once per build, however many literals use it. <C>kavach run --watch</C> and <C>--hot</C> watch it, as they watch embedded files. Its text goes to the checker only, not into the program.</li>
         <li>The checker stays pure, with no <C>uses</C>, within its second. It sees the one file it is given and nothing else.</li>
       </ul>
+      <P>Here the program keeps no <C>db/schema.sql</C>, so the checker gets <C>&quot;&quot;</C> and checks only how the query starts:</P>
+      <Ex name="literals/schema-optional" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${LITERALS}`} label="spec 10.15 · a checker that reads a file" />
         <SrcRef file="docs/decisions/0187-a-tag-checker-reads-one-file.md" label="decision 0187" />
         <SrcRef file="tests/conformance/10-modules/a-tag-checker-reads-a-schema-file/src/main.kav" label="tested" />
         <SrcRef file="tests/conformance/10-modules/a-missing-schema-file-is-a-compile-error.kav" label="a missing file, tested" />
+        <SrcRef file="tests/conformance/10-modules/an-optional-schema-file-may-be-missing.kav" label="schema?, tested" />
       </div>
       <H2>Text known only when the program runs</H2>
       <P>

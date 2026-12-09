@@ -200,6 +200,13 @@ export const patternsDoc: LessonDoc = {
         that field, wherever it stands, so <C>Shape.Rect(height)</C> binds the height:
       </P>
       <Ex name="match/field-names" />
+      <P>
+        One pattern uses one way. A field&apos;s name beside a name taken by place reads wrong, since{" "}
+        <C>Shape.Rect(height, w)</C> would take the height twice, so it is a compile error. <C>_</C> is not a name, so{" "}
+        <C>Shape.Rect(width, _)</C> is fine:
+      </P>
+      <Ex name="match/field-mix.fails" />
+      <SrcRef file="docs/spec/04-control-flow.md" line={107} label="spec 4.3 · one way per pattern" />
       <H2>Records</H2>
       <P>
         A record is matched the way a variant is, with its type&apos;s name: <C>Customer(name, age)</C> names the

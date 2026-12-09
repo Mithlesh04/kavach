@@ -1,0 +1,9 @@
+use std.memo
+
+fn double(n: Int) -> Int { n * 2 }
+
+const twice = memo.new(double)
+
+fn main() {
+    print(twice.call(4))
+}

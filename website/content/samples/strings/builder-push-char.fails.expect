@@ -1,0 +1,1 @@
+error: `push` takes a `String` or a `StrView`, but this is `Char` (spec 2.18)

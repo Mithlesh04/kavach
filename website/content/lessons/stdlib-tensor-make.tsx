@@ -11,7 +11,7 @@ import { TENSOR_SPEC, TENSOR_SRC, TENSOR_TESTS, tensorTable } from "./stdlib-ten
 // many dimensions.
 
 export const tensorMakeDoc: LessonDoc = {
-  lead: "tensor.of, of_rows, zeros, ones, full and eye make a tensor from numbers; arange and linspace count; random and normal draw, the same under one seed on every machine; from_bytes reads numbers stored as bytes.",
+  lead: "tensor.of, of_rows, zeros, ones, full and eye make a tensor from numbers; arange and linspace count; random and normal draw, the same under one seed on every machine, and random_from and normal_from draw from a key; from_bytes reads numbers stored as bytes.",
   simple: <>To start working with a grid of numbers you either write the numbers out, fill a shape with one number, or count along a line. Random ones come from the same generator as the rest of Kavach, so a seed gives the same numbers every time.</>,
   minutes: 5,
   before: ["standard-library/tensors"],
@@ -50,6 +50,20 @@ export const tensorMakeDoc: LessonDoc = {
       <Ex name="tensor/random-int-bound.panics" />
       <P>The bound lets the tests <C>kavach test</C> makes from that contract end in time: they skip shapes it rules out.</P>
       <P>They need <C>uses Random</C>, as every random number does. <C>normal</C> uses the Box–Muller method, with <C>std.math</C>&apos;s functions, which give the same bits everywhere.</P>
+      <H2>Random numbers from a key</H2>
+      <P>
+        <C>tensor.random_from&lt;T&gt;(key, shape)</C> and <C>tensor.normal_from&lt;T&gt;(key, shape, mean:, std:)</C>{" "}
+        draw from a <Link href="/docs/standard-library/random-numbers/keys/">random key</Link> instead, with no{" "}
+        <C>uses Random</C>. Number <C>i</C> depends only on the key and <C>i</C>, so the tensor is the same on any
+        number of cores, and on the GPU:
+      </P>
+      <Ex name="tensor/random-key" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Number <C>i</C>, in <C>items</C> order, is made as <C>key.uniform&lt;T&gt;()</C> or <C>key.normal&lt;T&gt;()</C> makes number 0. <C>mean + std * z</C> is a multiply, then an add, each rounded.</li>
+        <li>A tensor holds at most 2<sup>30</sup> numbers, a <C>require</C>: the key&apos;s words are counted in <C>UInt32</C>s, as the GPU counts them.</li>
+        <li>They fail with a <C>MemoryError</C>, as <C>random</C> does, when the numbers would take more than the machine&apos;s memory.</li>
+        <li>A <C>Float32</C> one is made by a <C>map</C> that may run on the GPU. A <C>Float</C> one stays on the CPU, as a <C>gpu fn</C> holds no <C>Float</C>.</li>
+      </ul>
       <H2>From bytes</H2>
       <P>
         <C>tensor.from_bytes&lt;T&gt;(b, shape)</C> makes a tensor from numbers stored as bytes, such as a model&apos;s
@@ -67,8 +81,8 @@ export const tensorMakeDoc: LessonDoc = {
       <Ex name="tensor/convert" />
       <H2>Too big for memory</H2>
       <P>
-        <C>full</C>, <C>zeros</C>, <C>ones</C>, <C>eye</C>, <C>arange</C>, <C>linspace</C>, <C>random</C> and{" "}
-        <C>normal</C> fail with a <Link href="/docs/errors/">MemoryError</Link> before making any number when their
+        <C>full</C>, <C>zeros</C>, <C>ones</C>, <C>eye</C>, <C>arange</C>, <C>linspace</C>, <C>random</C>,{" "}
+        <C>normal</C>, <C>random_from</C> and <C>normal_from</C> fail with a <Link href="/docs/errors/">MemoryError</Link> before making any number when their
         numbers would take more than the machine&apos;s physical memory, as <C>system.memory().total</C> gives it.
         Each number counts at its own size: 8 bytes for a <C>Float</C>, 4 for a <C>Float32</C>. So a trainer can try a
         smaller batch:
@@ -86,10 +100,14 @@ export const tensorMakeDoc: LessonDoc = {
       </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${TENSOR_SPEC}`} label="spec 14.33 · making tensors" />
-        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={294} symbol="fn of" />
-        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={337} symbol="fn arange" />
-        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={372} symbol="fn random" />
-        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={303} symbol="fn from_bytes" />
+        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={297} symbol="fn of" />
+        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={340} symbol="fn arange" />
+        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={375} symbol="fn random" />
+        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={392} symbol="fn random_from" />
+        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={400} symbol="fn normal_from" />
+        <SrcRef file={`${TENSOR_TESTS}/tensor-random-from-is-the-keys-numbers.kav`} label="random_from and normal_from, tested" />
+        <SrcRef file="docs/decisions/0181-keyed-random-numbers.md" label="decision 0181" />
+        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={306} symbol="fn from_bytes" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-from-bytes-reads-little-endian-numbers.kav`} label="from_bytes, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-from-bytes-reads-a-mapped-file.kav`} label="a mapped file, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-from-bytes-needs-a-fixed-size-number.kav`} label="a fixed size, tested" />
@@ -99,11 +117,11 @@ export const tensorMakeDoc: LessonDoc = {
         <SrcRef file="tests/conformance/11-testing/a-tensor-past-1-gb-fails-under-test.kav" label="1 GB under kavach test, tested" />
         <SrcRef file="runtime/process/src/machine.rs" line={87} symbol="pub fn past_memory" label="the limit: the machine's memory" />
         <SrcRef file="stdlib/system/system.kav" line={71} symbol="pub fn memory" label="system.memory, in std.system" />
-        <SrcRef file="docs/spec/05-errors.md" line={303} symbol="system.memory().total" label="spec 5.10 · a tensor's limit" />
+        <SrcRef file="docs/spec/05-errors.md" line={344} symbol="system.memory().total" label="spec 5.10 · a tensor's limit" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-arange-counts-by-its-step.kav`} label="arange, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-linspace-ends-exactly-at-end.kav`} label="linspace, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-eye-has-ones-on-the-diagonal.kav`} label="eye, tested" />
-        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={410} symbol="fn random_int" />
+        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={409} symbol="fn random_int" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-random-repeats-under-a-seed.kav`} label="random, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-random-int-draws-as-random-int-does.kav`} label="random_int as random.int, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-random-int-draws-many-at-once.kav`} label="many at once, tested" />

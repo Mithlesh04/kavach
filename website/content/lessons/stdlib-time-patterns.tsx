@@ -52,7 +52,7 @@ export const timePatternsDoc: LessonDoc = {
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="stdlib/time/format.kav" line={99} symbol="pub fn parse_moment" />
-        <SrcRef file="stdlib/time/time.kav" line={257} symbol="pub fn format(self, ms: Int, pattern: String)" label="z.format" />
+        <SrcRef file="stdlib/time/time.kav" line={279} symbol="pub fn format(self, ms: Int, pattern: String)" label="z.format" />
         <SrcRef file={`${TESTS}/time-patterns-write-and-read-offsets.kav`} label="offsets, tested" />
         <SrcRef file={`${TESTS}/time-patterns-offsets-are-only-for-moments.kav`} label="only moments, tested" />
       </div>
@@ -70,6 +70,10 @@ export const timePatternsDoc: LessonDoc = {
         which a date doesn&apos;t have:
       </P>
       <Ex name="time/pattern-swapped.panics" />
+      <P>
+        A pattern known while compiling, as one written in quotes, is meant to make that a compile error. Not built
+        yet: today it compiles and panics, as above. Generated tests try only patterns that keep the rules.
+      </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/14-standard-library/04-time.md" label="spec 14.4 · patterns" />
         <SrcRef file="stdlib/time/patterns.kav" line={41} symbol="pub fn fits" label="the rules: patterns.fits, in std.time.patterns" />

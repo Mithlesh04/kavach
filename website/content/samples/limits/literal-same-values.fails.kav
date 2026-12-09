@@ -1,0 +1,7 @@
+fn one_tag(a: String) -> Set<String, max: 1> {
+    Set.of(a, a)
+}
+
+fn main() {
+    print(one_tag("new"))
+}

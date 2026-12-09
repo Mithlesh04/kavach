@@ -1,0 +1,11 @@
+use std.font
+
+fn main() uses System, Console {
+    const ui = font.system_ui()
+    const code = font.fixed_width()
+    // Which fonts these are is about this machine, so this prints only true or false.
+    print(`an interface font: {ui.family != ""}, above 0 points: {ui.size > 0.0}`)
+    print(`a fixed-width font: {code.family != ""}, above 0 points: {code.size > 0.0}`)
+    const styles = font.installed().filter(f => f.family == ui.family)
+    print(`the interface font is installed: {styles.len() > 0}`)
+}

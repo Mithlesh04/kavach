@@ -18,6 +18,7 @@ export const lambdasDoc: LessonDoc = {
         <li><C>x =&gt; x * 2</C> takes <C>x</C> and gives <C>x * 2</C>. Its types come from where it is used.</li>
         <li>Lambdas shine as arguments: <C>prices.map(p =&gt; p + 10)</C> adds 10 to every price.</li>
         <li>A lambda keeps a copy of the outside values it uses: changing <C>limit</C> later doesn&apos;t change <C>over</C>.</li>
+        <li>It keeps nothing else: a lambda that uses no outside value holds none, so storing it in a <C>Shared</C> made beside it makes no cycle.</li>
       </ul>
       <P>
         Because it is a copy, a lambda that changes an outside variable changes only its own copy. Other languages

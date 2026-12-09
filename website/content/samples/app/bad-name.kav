@@ -1,7 +1,7 @@
 use std.app
 
 fn main() uses Fs {
-    for name in ["../saves", "my/game", ".."] {
+    for name in ["../saves", "my/game", "..", "D:saves"] {
         const _ = app.data_dir(name) catch e => {
             print(e)                 // refused before any folder is made
             continue

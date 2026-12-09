@@ -12,8 +12,9 @@ import {
 } from "./other-languages";
 import { cPointerCallsDoc, cRecordsBackDoc, cStateDoc, cUnionsDoc, cUtf16Doc, cVariablesDoc, systemApisDoc } from "./other-languages-system";
 import {
-  aiToolsDoc, contextDoc as aiContextDoc, mcpDoc, modulesDoc, outlineDoc, packagesDoc, pubDoc, queryDoc, smallFilesDoc, useDoc, workspacesDoc,
+  aiToolsDoc, contextDoc as aiContextDoc, mcpDoc, modulesDoc, outlineDoc, packagesDoc, pubDoc, queryDoc, useDoc, workspacesDoc,
 } from "./tools-project";
+import { smallFilesDoc } from "./tools-small-files";
 import {
   buildDoc as kavachBuildDoc, checkDoc, commandDoc, fixDoc, formatterDoc, newDoc, runDoc, testDoc,
 } from "./tools-cli";

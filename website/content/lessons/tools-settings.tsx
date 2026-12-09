@@ -69,9 +69,16 @@ export const settingsDoc: LessonDoc = {
       <SettingsTables />
       <P>Paths in <C>kavach.toml</C> are relative to the folder it is in.</P>
       <P>
+        <C>[run]</C>&apos;s keys (<C>cores</C>, <C>threads</C>, <C>gpu</C>, <C>watch_nan</C>) are read when the program
+        is compiled: <C>kavach build</C> writes them into the program, which doesn&apos;t read <C>kavach.toml</C> when it
+        starts. The environment variables that win over them, <C>KAVACH_CORES</C> and <C>KAVACH_GPU</C>, are read when
+        it starts.
+      </P>
+      <P>
         How <C>[build]</C> is used: <C>version_flag</C>, <C>icon</C> and <C>console</C> in{" "}
         <Link href="/docs/tools/the-kavach-command/build/">kavach build</Link>; <C>display_name</C>, <C>company</C>,{" "}
-        <C>copyright</C>, <C>categories</C>, <C>identifier</C> and the <C>[package]</C> <C>description</C> in{" "}
+        <C>copyright</C>, <C>categories</C>, <C>identifier</C>, <C>url_schemes</C>, <C>file_types</C> and the{" "}
+        <C>[package]</C> <C>description</C> in{" "}
         <Link href="/docs/tools/shipping-an-app/">Shipping an App</Link>.
       </P>
       <H2>Environment variables</H2>
@@ -127,6 +134,8 @@ function SettingsTables() {
 const envVars = loadProject("env/vars", ["kavach.toml", "src/main.kav"]);
 const envList = loadProject("env/list.fails", ["kavach.toml"]);
 const dotenv = loadProject("env/dotenv", ["kavach.toml", "shop.env", "src/main.kav"]);
+const badLine = loadProject("env/bad-line", ["kavach.toml", "shop.env", "src/main.kav"]);
+const cores = loadProject("env/cores", ["src/main.kav"]);
 
 export const envDoc: LessonDoc = {
   lead: "env(name) reads an environment variable. Its value is a secret, so it can't be printed by mistake. A .env file, kavach.toml or --env can give the values.",
@@ -161,7 +170,11 @@ export const envDoc: LessonDoc = {
       <CodeBlock code={specBlockWith(SPEC("13-environment-variables.md"), "10.13", "GREETING=")} file=".env" lang="text" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>Lines are <C>NAME=value</C>; <C>export NAME=value</C> works too. <C>#</C> starts a comment line. A value in double quotes may hold <C>{"\\n"}</C>, <C>{"\\\""}</C> and <C>{"\\\\"}</C>; in single quotes it is taken as written. Nothing is expanded: <C>$HOME</C> stays as written.</li>
-        <li>Any other line is an error that names the file and the line.</li>
+        <li>
+          Any other line is an error that names the file and the line. It is reported the first time the program
+          reads a variable, under <C>kavach run</C> and <C>kavach test</C> as in a built program, and ends the
+          program with exit code 2. A program that never calls <C>env</C> never sees it.
+        </li>
         <li>Another file: <C>--env-file &lt;path&gt;</C>, or <C>file</C> in <C>[env]</C>. A dependency&apos;s <C>.env</C> is never read.</li>
       </ul>
       <CodeBlock code={specBlockWith(SPEC("13-environment-variables.md"), "10.13", "[env]")} file="kavach.toml" lang="toml" />
@@ -176,6 +189,10 @@ export const envDoc: LessonDoc = {
         <li>A file that <C>[env] file</C> or <C>--env-file</C> names must be there: a missing one is an error. A missing <C>.env</C> is not.</li>
         <li>One file run outside a project reads no <C>.env</C>.</li>
       </ul>
+      <P>Here the second line of <C>shop.env</C> has no <C>=</C>, so the program stops with an error that names the file and the line:</P>
+      <CodeBlock code={badLine.files[1].code} file="shop.env" lang="text" />
+      <CodeBlock code={badLine.files[2].code} file="src/main.kav" />
+      <Terminal session={badLine.output ?? ""} />
       <H2>Which value wins</H2>
       <P>Strongest first:</P>
       <ol className="m-0 flex list-decimal flex-col gap-1.5 pl-5">
@@ -189,7 +206,7 @@ export const envDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>kavach build</C> copies the file, with <C>[env.vars]</C> and <C>--env</C> written into it, beside the executable: <C>.kavach/bin/.env</C>. Its values are never compiled in, since an executable is shared and copied. <C>--no-env-file</C> builds without one.</li>
         <li>The executable reads that file the first time it reads a variable, so a program that never calls <C>env</C> pays nothing for it. A file it can&apos;t read, or a wrong line in it, ends the program there with exit code 2.</li>
-        <li>The variable <C>KAVACH_ENV_FILE</C> names another file, so a container can keep it elsewhere.</li>
+        <li>The variable <C>KAVACH_ENV_FILE</C> names another file, so a container can keep it elsewhere. A relative path is read from the folder the program runs in, not the executable&apos;s.</li>
       </ul>
       <Terminal commands session={specBlockWith(SPEC("13-environment-variables.md"), "10.13", "kavach run --env-file")} />
       <Note>
@@ -203,6 +220,19 @@ export const envDoc: LessonDoc = {
         <SrcRef file="docs/decisions/0084-environment-variables-and-granted-capabilities.md" label="decision 0084" />
         <SrcRef file="tools/cli/tests/env_files.rs" symbol="programs_read_the_dot_env_file" line={32} label="every source and the built copy, tested" />
         <SrcRef file="tests/conformance/10-modules/env-values-are-secret.kav" label="secret, tested" />
+      </div>
+      <H2>Variables Kavach reads</H2>
+      <P>
+        Some variables are for Kavach itself, not for your code: <C>KAVACH_CORES</C> caps the cores a program uses,
+        and <C>KAVACH_SERIAL</C>, set to anything, means one core and wins over <C>KAVACH_CORES</C>. Every one is
+        listed in <Link href="/docs/tools/settings/">Settings</Link>. <C>KAVACH_CORES</C> must be a whole number, 1
+        or more: 0, or a value that isn&apos;t a whole number, stops the program at its start, before <C>main</C> runs, with an error that names it and exit code 2:
+      </P>
+      <CodeBlock code={cores.files[0].code} file="src/main.kav" />
+      <Terminal session={cores.output ?? ""} />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={`docs/spec/${SPEC("11-settings-reference.md")}`} label="spec 10.11 · environment variables" />
+        <SrcRef file="tools/cli/tests/cores_asked.rs" line={12} symbol="a_wrong_core_count_stops_the_program_at_its_start" label="a wrong KAVACH_CORES, tested" />
       </div>
     </>
   ),

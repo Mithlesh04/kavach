@@ -1,0 +1,19 @@
+pub type Query {
+    pub text: String
+    pub checked_tables: Bool = false
+}
+
+pub literal sql: Query check read_sql schema? "db/schema.sql"
+
+fn read_sql(text: String, schema: String) -> Query ! [LiteralProblem] {
+    if not text.starts_with("select") {
+        fail [LiteralProblem(at: 0, length: 6, message: "a query starts with select")]
+    }
+    Query(text: text, checked_tables: schema != "")
+}
+
+fn main() {
+    const q = sql"select id from orders"
+    print(q.text)
+    print(q.checked_tables)
+}

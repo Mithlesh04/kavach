@@ -1,0 +1,45 @@
+use std.window
+
+/// The left button went down on the row of `path`, and the pointer
+/// moved 4 pixels or more while it is held: the person drags the file
+/// out, to a folder or another program.
+fn row_dragged(win: AppWindow, path: String) uses Window, Console {
+    match win.start_drag_out(files: [path]) {
+        DragOutcome.Copied => print(`{path} copied`),
+        DragOutcome.Unavailable => print("drag the file from its folder instead"),
+        _ => {}
+    }
+}
+
+fn main() ! WindowError uses Window, Input, Console {
+    const win = try window.open("Files", 400, 300)
+    win.listen_input()
+    let x = 0.0
+    let y = 0.0
+    let pressed: (x: Float, y: Float)? = none   // where the left button went down
+    let running = true
+    while running {
+        const events = win.events()
+        running = not events.is_empty()
+        for e in events {
+            match e {
+                Event.Closed => { running = false },
+                Event.MouseButton(0, down, _, _) => {
+                    if down { pressed = (x: x, y: y) } else { pressed = none }
+                },
+                Event.MouseMoved(px, py, _) => {
+                    x = px
+                    y = py
+                    if let at = pressed {
+                        // A click stays a click: the drag starts once it moved.
+                        if (x - at.x).abs() >= 4.0 or (y - at.y).abs() >= 4.0 {
+                            pressed = none
+                            row_dragged(win, "report.pdf")
+                        }
+                    }
+                },
+                _ => {}
+            }
+        }
+    }
+}

@@ -1,0 +1,20 @@
+use std.random
+use std.random.{Key}
+
+/// Noise for pixel `i`, from a key: the same on the GPU as on the CPU.
+gpu fn noise(i: UInt32, high: UInt32, low: UInt32) -> Float32 {
+    const k = Key(high: high, low: low).fold(i)
+    k.uniform<Float32>() * 0.5 + k.normal<Float32>()
+}
+
+fn main() {
+    const key = random.key(3)
+    const there = (UInt32(0)..UInt32(5000)).map(i => noise(i, key.high, key.low))
+    let same = 0
+    for i in 0..5000 {
+        if Float(there[i]).bits() == Float(noise(UInt32(i), key.high, key.low)).bits() {
+            same += 1
+        }
+    }
+    print(`{same} of 5000 numbers have the CPU's bits`)
+}

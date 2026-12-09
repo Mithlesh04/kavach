@@ -89,7 +89,7 @@ export const timePeriodsDoc: LessonDoc = {
       </P>
       <Ex name="time/period-json" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/14-standard-library/04-time.md" line={288} symbol="## Periods" label="spec 14.4 · periods" />
+        <SrcRef file="docs/spec/14-standard-library/04-time.md" line={318} symbol="## Periods" label="spec 14.4 · periods" />
         <SrcRef file="stdlib/time/period.kav" line={19} symbol="pub type Period" />
         <SrcRef file="stdlib/time/period.kav" line={50} symbol="pub fn parse_period" />
         <SrcRef file="stdlib/time/time.kav" line={121} symbol="pub fn add(self, other: Period) -> Date" label="d + p" />

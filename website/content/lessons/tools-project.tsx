@@ -8,9 +8,7 @@ import { loadProject } from "@/lib/samples";
 import { fileFigure, specBlockWith } from "@/lib/spec-tables";
 import { Ex, Files, H2, Note, P, Syntax } from "./parts";
 import { Cell } from "./spec-table";
-import { Limits } from "./limits";
 
-const limits = loadProject("projects/limits.fails", ["kavach.toml", "src/main.kav"]);
 const privateMethod = loadProject("modules/private-method", ["src/main.kav"]);
 
 // ---------- Modules ----------
@@ -139,6 +137,7 @@ export const pubDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>pub(out)</C> goes before <C>fn</C>, <C>type</C>, <C>const</C>, <C>interface</C>, <C>capability</C>, <C>agent</C>, <C>literal</C> and <C>use</C>.</li>
         <li>The <C>pub</C> methods of a <C>pub(out)</C> type are offered too. Fields stay <C>pub</C> or private.</li>
+        <li>A module of another package that offers no <C>pub(out)</C> name is private to that package: naming it, as <C>netcode.wire.head()</C>, is a <C>private</C> compile error that names the module.</li>
         <li>The standard library offers all its <C>pub</C> names.</li>
         <li>Only a library (<C>src/lib.kav</C> and its modules) may write it. No other package uses an application, so there it is a compile error:</li>
       </ul>
@@ -159,6 +158,7 @@ export const pubDoc: LessonDoc = {
         <SrcRef file="docs/decisions/0127-pub-out-for-what-a-package-offers.md" label="decision 0127" />
         <SrcRef file="tests/conformance/10-modules/pub-out-is-only-for-libraries.kav" label="libraries only, tested" />
         <SrcRef file="tests/conformance/10-modules/other-packages-use-only-pub-out-names/src/main.kav" label="pub(out) names only, tested" />
+        <SrcRef file="tests/conformance/10-modules/another-packages-module-without-offers-is-private/src/main.kav" label="a private module, tested" />
         <SrcRef file="tests/conformance/10-modules/unused-functions-and-types-are-warned.kav" label="unused, tested" />
         <SrcRef file="tests/conformance/01-basics/unused-pub-constants-are-warned.kav" label="unused pub const, tested" />
       </div>
@@ -235,6 +235,7 @@ export const workspacesDoc: LessonDoc = {
       <Terminal session={workspace.output ?? ""} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>Members run in the order <C>members</C> lists them, and the command fails when any member fails. In a member&apos;s folder, a command runs on that member alone.</li>
+        <li><C>kavach run</C> at the root runs the root&apos;s own package, and checks only the members it uses: an error in a member it doesn&apos;t use doesn&apos;t stop it.</li>
         <li>Members use each other by <C>path</C>, as any package does: <C>{"prices = { path = \"../prices\" }"}</C>.</li>
         <li><C>kavach test</C> runs a package&apos;s own tests only: <C>shop</C> uses <C>prices</C>, but doesn&apos;t test <C>pens</C> again.</li>
         <li>Every member&apos;s git dependencies are fetched once, into the root&apos;s <C>kavach_modules/</C>, and recorded in the root&apos;s <C>kavach.lock</C>, so all members use the same commit of each.</li>
@@ -268,7 +269,13 @@ export const packagesDoc: LessonDoc = {
         <li>A fetched repository lands in <C>kavach_modules/money/</C> in your project, as npm keeps <C>node_modules/</C>. Never commit that folder — <C>kavach new</C> puts it in <C>.gitignore</C>. A path dependency is read where it is, not copied.</li>
         <li>An entry with two of <C>tag</C>, <C>branch</C> and <C>rev</C> is an error that names it, and so is a name that isn&apos;t lowercase, such as <C>Money</C>.</li>
         <li><C>kavach.lock</C> records the exact commit of each git dependency, with a SHA-256 sum of its files. Commit it: every build then uses the same code, and the lock is enough to fetch <C>kavach_modules/</C> again. <C>kavach update</C> fetches again and rewrites it, with new sums.</li>
-        <li>A package whose code uses <C>unsafe</C> is refused until your entry allows it: <C>{"unsafe = true"}</C> in its line.</li>
+        <li>
+          A package whose code uses <C>unsafe</C> is refused until your entry allows it: <C>{"unsafe = true"}</C> in its
+          line. Allowing it grants every capability: its unsafe code and its C can do anything the program can, and
+          nothing checks them against <C>can</C>. <C>can</C> is still checked on its Kavach code.{" "}
+          <C>kavach add --unsafe</C> and <C>kavach audit</C> say so in plain words:{" "}
+          <C>{"geometry: unsafe = true: may do anything, its unsafe code and C are not checked"}</C>.
+        </li>
         <li>Warnings in a dependency are its authors&apos; to fix, so they are not shown. Errors are.</li>
       </ul>
       <Note>
@@ -349,35 +356,8 @@ ${specBlockWith(DEPS, "10.12", "no longer matches its sum")}`} />
         <SrcRef file="docs/spec/10-modules-and-packages/12-dependencies.md" label="spec 10.12 · dependencies" />
         <SrcRef file="tests/conformance/10-modules/dependencies-come-from-a-folder/src/main.kav" label="tested" />
         <SrcRef file="tools/cli/tests/packages.rs" label="every refusal tested" />
+        <SrcRef file="tools/cli/tests/unsafe_dependencies.rs" line={40} symbol="add_and_audit_say_an_unsafe_dependency_may_do_anything" label="unsafe may do anything, tested" />
       </div>
-    </>
-  ),
-};
-
-// ---------- Small Files ----------
-
-export const smallFilesDoc: LessonDoc = {
-  lead: "A file may have at most 500 lines, and a function about 80: small files are easier to read, review, test and give to an AI.",
-  simple: <>A long file is hard to read, like a book with no chapters. Kavach limits how long a file or a function may be, so code stays easy to read, review and test, for people and for AI.</>,
-  minutes: 3,
-  before: ["tools/modules"],
-  body: (
-    <>
-      <P>The limits are set in <C>kavach.toml</C>. This project sets a tiny one, to show what happens:</P>
-      <CodeBlock code={limits.files[0].code} file="kavach.toml" lang="toml" />
-      <CodeBlock code={limits.files[1].code} file="src/main.kav" output={limits.output} outcome="refused" />
-      <Limits id="files" />
-      <P>
-        <C>level</C> (<C>&quot;error&quot;</C>, <C>&quot;warn&quot;</C> or <C>&quot;off&quot;</C>) is for the file
-        limit only. A function body over <C>fn_lines</C> is always a warning, counted from the line of its{" "}
-        <C>{"{"}</C> to the line of its <C>{"}"}</C>, so a long signature and its contracts don&apos;t count.
-      </P>
-      <Note>
-        Every line counts, comments and blank lines too: a rule that skipped comments would push people to delete
-        useful ones. Generated files are never counted. See <Link href="/docs/tools/settings/">Settings</Link> for the{" "}
-        <C>[limits]</C> keys.
-      </Note>
-      <div><SrcRef file="docs/spec/12-maintainability.md" label="spec 12.1 · file and function length" /></div>
     </>
   ),
 };

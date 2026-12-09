@@ -136,24 +136,32 @@ export const windowAppsDoc: LessonDoc = {
       <P>
         <C>window.monitors()</C> gives the screens connected to the machine, the main one first, so a program can place a
         window on one or size it to fit. It is a function of the module, not of a window, so a program can choose a
-        screen before it opens a window:
+        screen before it opens a window. This one opens a window in the middle of the main screen&apos;s work area, the
+        part the task bar leaves free:
       </P>
       <Ex name="window/monitors.shown" />
       <P><C>Monitor</C> is a record:</P>
       <ModuleTable file={FILE} number="14.22.3" first="Field" heading="Monitors" />
       <ul className={list}>
-        <li>The list is read when <C>monitors()</C> is called. Call it again after a screen is connected or taken away.</li>
+        <li>The list is read when <C>monitors()</C> is called. Call it again after a screen is connected or taken away, or the task bar is moved.</li>
+        <li><C>work</C> lies inside the screen, in the desktop&apos;s pixels, as <C>x</C> and <C>y</C> are. Windows says where it is. On Linux and macOS it is the whole screen for now, so a program there leaves a margin at the edges.</li>
+        <li><C>refresh_hz</C> is in hertz, as <C>60.0</C> or <C>59.94</C>, and <C>0.0</C> where the system doesn&apos;t say.</li>
         <li>Where the system shows no windows, as on a server with no screen, it gives <C>[]</C>.</li>
         <li><strong className="text-ink">Wayland</strong> names no main screen: there, <C>main</C> is <C>false</C> for each.</li>
+        <li>Under <C>kavach test</C>, the fake window has two monitors, <C>&quot;Fake&quot;</C> and <C>&quot;Fake 2&quot;</C>, so a program&apos;s choice of screen is tested too. See <Link href="/docs/errors/testing/windows-in-tests/">Windows in tests</Link>.</li>
       </ul>
       <P>Listing the screens needs <C>Window</C>:</P>
       <Ex name="window/monitors.fails" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 14.22.3 · monitors" />
-        <SrcRef file={STD} line={270} symbol="monitors" />
-        <SrcRef file={`${RT}/monitors.rs`} line={21} symbol="read" />
+        <SrcRef file={STD} line={50} symbol="Monitor" />
+        <SrcRef file={STD} line={277} symbol="monitors" />
+        <SrcRef file={`${RT}/monitors.rs`} line={26} symbol="read" />
+        <SrcRef file="runtime/process/src/monitors.rs" line={25} symbol="work_areas" label="the work area" />
         <SrcRef file={`${TESTS}/window-monitors-are-listed-main-first.kav`} label="main first, tested" />
         <SrcRef file={`${TESTS}/window-monitors-need-window.kav`} label="needs Window, tested" />
+        <SrcRef file={`${TESTS}/window-monitor-work-area-lies-inside-it.kav`} label="work area, tested" />
+        <SrcRef file={`${TESTS}/window-monitor-refresh-rate-is-in-hertz.kav`} label="refresh rate, tested" />
       </div>
       <H2>Dropped files</H2>
       <P>A person can drag files from a file manager onto a window. Three events tell the program:</P>
@@ -237,10 +245,9 @@ export const windowAppsDoc: LessonDoc = {
       </div>
       <H2>Not yet</H2>
       <ul className={list}>
-        <li>A monitor&apos;s work area, the part the task bar and docks leave free. Until then, leave a margin at the screen&apos;s edges.</li>
         <li>A child window, drawn inside another as one of its parts. Draw such a part into the window itself instead.</li>
         <li>A picture of the program&apos;s own as the pointer; letting clicks pass through a window&apos;s transparent parts.</li>
-        <li>Text or pictures dragged from another program, and where the pointer is during a drag.</li>
+        <li>Text or pictures dragged from another program, and where the pointer is during a drag. Dragging files and text <em>out</em> of a window is <Link href="/docs/standard-library/windows/dragging-out/">Dragging out</Link>.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 14.22.3 · windows for applications" />

@@ -115,6 +115,13 @@ export const tensorFftDoc: LessonDoc = {
         The angles come from <C>std.math</C>&apos;s <C>sin</C> and <C>cos</C>, so the result has
         the same bits on every machine.
       </P>
+      <H2>A zero part may be -0.0</H2>
+      <P>
+        A length that is a power of two gives <C>-0.0</C> only where the input holds one. Other lengths may also give
+        it where the exact part is 0, from Bluestein&apos;s multiplications. <C>-0.0 == 0.0</C> is <C>true</C>, so
+        compare parts with <C>==</C> or <C>assert_close</C>, not by their printed text:
+      </P>
+      <Ex name="tensor/fft-negative-zero" />
       <H2>Along an axis</H2>
       <P>Without <C>axis:</C>, each transform runs along the last axis: each row of a matrix. <C>axis: 0</C> runs down each column:</P>
       <Ex name="tensor/fft-rows" />

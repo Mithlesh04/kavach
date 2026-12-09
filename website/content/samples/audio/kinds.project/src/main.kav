@@ -1,0 +1,20 @@
+use std.audio
+
+const flac = embed("assets/tone.flac")      // a 440 Hz tone, stereo
+const mp3 = embed("assets/silence.mp3")     // silence, mono
+const m4a = embed("assets/silence.m4a")     // AAC, in an MP4 file
+
+fn show(name: String, file: Bytes) {
+    const s = audio.decode(file) catch e => {
+        print(`{name}: {e}`)
+        return
+    }
+    print(`{name}: {s.rate} frames a second, channels: {s.channels}, frames: {s.frames}`)
+}
+
+fn main() {
+    show("tone.flac", flac)
+    show("silence.mp3", mp3)
+    show("silence.m4a", m4a)
+    show("cut.flac", flac[:flac.len() - 100])     // fewer frames than its header says
+}

@@ -145,7 +145,9 @@ export const typedAnswersDoc: LessonDoc = {
         <li>The answer is turned back before it is checked, so the program sees only the dict or the tuple.</li>
         <li>An answer that gives one key twice doesn&apos;t fit the type: it is asked again, then fails with <C>InvalidOutput</C>.</li>
         <li>Sets and functions have no schema, and models write <C>Bytes</C>&apos; base64 badly, so an <C>ask</C> for one stops with a message that says so.</li>
+        <li>A record or union that holds itself has no schema either. An <C>ask</C> for one is a compile error at the call, also when <C>T</C> is a type parameter that gets such a type:</li>
       </ul>
+      <Ex name="agents/ask-recursive.fails" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/08-capabilities-and-agents/04-typed-ai-calls.md" line={20} symbol="a dict and a tuple travel" label="spec 8.4 · dicts and tuples" />
         <SrcRef file="compiler/driver/src/schema/ask.rs" line={58} symbol="fn wire_shape" label="the shape sent" />
@@ -373,11 +375,12 @@ export const modelDoc: LessonDoc = {
           <C>https://api.anthropic.com/v1/messages</C> goes to <C>http://127.0.0.1:5/proxy/v1/messages</C>.
         </li>
         <li>
-          Under <Link href="/docs/errors/testing/"><C>kavach test</C></Link>, <C>KAVACH_AI_URL</C> moves the calls of a{" "}
+          Under <Link href="/docs/errors/testing/"><C>kavach test</C></Link>, in a test that calls the real model with{" "}
+          <C>with Ai = real</C> (without it, no model is called), <C>KAVACH_AI_URL</C> moves the calls of a{" "}
           <C>Model</C> with an <C>api_url</C> too, so a test can send them to a fake server on a port picked when it
           runs. <C>kavach run</C> keeps them at their <C>api_url</C>: a proxy set for the whole program doesn&apos;t
           move a model the code sent somewhere on purpose.{" "}
-          <SrcRef file="tools/cli/tests/ai_providers.rs" line={366} symbol="kavach_ai_url_moves_a_model_with_its_own_address_only_under_kavach_test" label="tested" />
+          <SrcRef file="tools/cli/tests/ai_providers.rs" line={368} symbol="kavach_ai_url_moves_a_model_with_its_own_address_only_under_kavach_test" label="tested" />
         </li>
         <li>An answer cut off at <C>max_tokens</C> fails with <C>CutOff</C>, without asking again.</li>
       </ul>
@@ -393,7 +396,7 @@ export const modelDoc: LessonDoc = {
         <SrcRef file="docs/decisions/0056-the-model-is-chosen-in-code.md" label="decision 0056" />
         <SrcRef file="runtime/net/src/ai.rs" line={157} label="where the key is read" />
         <SrcRef file="runtime/net/src/ai/tests.rs" line={175} symbol="the_key_goes_where_the_provider_says_and_the_answer_is_read" label="a key in .env, tested" />
-        <SrcRef file="runtime/net/src/ai/tests.rs" line={317} symbol="kavach_ai_url_keeps_the_providers_path" label="KAVACH_AI_URL keeps the path, tested" />
+        <SrcRef file="runtime/net/src/ai/tests.rs" line={333} symbol="kavach_ai_url_keeps_the_providers_path" label="KAVACH_AI_URL keeps the path, tested" />
       </div>
     </>
   ),

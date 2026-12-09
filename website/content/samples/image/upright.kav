@@ -1,0 +1,25 @@
+use std.image
+
+fn main() {
+    // A JPEG file of 16 × 8 pixels as stored, the left half dark and the
+    // right half light, whose EXIF orientation says: turn it a quarter
+    // clockwise to show it.
+    const photo = Bytes([
+        255, 216, 255, 224, 0, 16, 74, 70, 73, 70, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 255, 225, 0, 34,
+        69, 120, 105, 102, 0, 0, 77, 77, 0, 42, 0, 0, 0, 8, 0, 1, 1, 18, 0, 3, 0, 0, 0, 1,
+        0, 6, 0, 0, 0, 0, 0, 0, 255, 219, 0, 67, 0, 3, 2, 2, 3, 2, 2, 3, 3, 3, 3, 4,
+        3, 3, 4, 5, 8, 5, 5, 4, 4, 5, 10, 7, 7, 6, 8, 12, 10, 12, 12, 11, 10, 11, 11, 13,
+        14, 18, 16, 13, 14, 17, 14, 11, 11, 16, 22, 16, 17, 19, 20, 21, 21, 21, 12, 15, 23, 24, 22, 20,
+        24, 18, 20, 21, 20, 255, 192, 0, 11, 8, 0, 8, 0, 16, 1, 1, 17, 0, 255, 196, 0, 21, 0, 1,
+        1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 9, 255, 196, 0, 20, 16, 1, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 218, 0, 8, 1, 1, 0, 0, 63,
+        0, 10, 47, 3, 255, 217])
+    const img = image.decode(photo) catch e => {
+        print(e)
+        return
+    }
+    print(`{img.width} × {img.height}`)               // turned: width and height swapped
+    const (top, _, _, _) = img.pixel(4, 2)
+    const (bottom, _, _, _) = img.pixel(4, 13)
+    print(`top {top}, bottom {bottom}`)               // the dark half is now on top
+}

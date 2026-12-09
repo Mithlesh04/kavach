@@ -8,6 +8,7 @@ import { loadProject, loadSample } from "@/lib/samples";
 import { Ex, H2, Note, P, SpecCode, Syntax } from "./parts";
 
 const croot = loadProject("interop/croot.native", ["kavach.toml", "src/main.kav"]);
+const interpreted = loadProject("interop/interpreted.panics", ["src/main.kav"]);
 const numbers = loadProject("interop/numbers.native", ["src/main.kav"]);
 const text = loadProject("interop/text.native", ["src/main.kav"]);
 const callback = loadProject("interop/callback.native", ["src/main.kav"]);
@@ -42,6 +43,7 @@ export const callingCDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>&quot;m&quot;</C> is C&apos;s math library and <C>&quot;c&quot;</C> the C library itself; <C>&quot;z&quot;</C> would be zlib (<C>libz</C>, or <C>z.lib</C> on Windows).</li>
         <li>A C call can do anything to memory, so it goes inside <C>unsafe {"{ … }"}</C>, and the package says <C>unsafe = true</C>.</li>
+        <li>A C call needs no capability, unlike a call into Python or JavaScript (<C>Foreign</C>). C can do anything, so a dependency allowed <C>unsafe</C> is treated as granting every capability: see <Link href="/docs/tools/packages/">Packages</Link>.</li>
         <li><C>cube_root</C> wraps the call: the rest of the program calls a safe Kavach function.</li>
       </ul>
       <H2>Types across the border</H2>
@@ -77,10 +79,12 @@ export const callingCDoc: LessonDoc = {
           </tbody>
         </table>
       </div>
-      <Note>
+      <P>
         C functions run in native code: <C>kavach build</C> and <C>kavach run --native</C>. The interpreter stops at
-        the first call of one and says to run the program natively.
-      </Note>
+        the first call of one, or at the first pointer read, with a panic (exit code 101) that says how to run the
+        program. Here is the program above, run with plain <C>kavach run</C>:
+      </P>
+      <Terminal session={`$ kavach run src/main.kav\n${interpreted.output ?? ""}`} />
       <div><SrcRef file="docs/spec/10-modules-and-packages/07-interop.md" label="spec 10.7 · calling C" /></div>
     </>
   ),
@@ -289,7 +293,7 @@ export const cSourcesDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>sources</C> are <C>.c</C> files, relative to <C>kavach.toml</C> and inside the package&apos;s folder. A <C>#include &quot;…&quot;</C> finds a header beside the file, as C does.</li>
         <li>Each of <C>defines</C> is <C>NAME</C> or <C>NAME=value</C>, for every C file of the package.</li>
-        <li>C code is unchecked, so a package with <C>[c] sources</C> needs <C>unsafe = true</C>.</li>
+        <li>C code is unchecked, so a package with <C>[c] sources</C> needs <C>unsafe = true</C>. Nothing checks what the C does against the entry&apos;s <C>can</C>: allowing <C>unsafe</C> grants every capability.</li>
         <li>No system library named <C>adder</C> is looked for: the C files are linked into the program.</li>
       </ul>
       <H2>Compiling the C files</H2>
@@ -369,7 +373,7 @@ export const auditDoc: LessonDoc = {
           </thead>
           <tbody>
             {[
-              ["unsafe code", "every unsafe block: raw memory and C calls, which Kavach can't check"],
+              ["unsafe code", "every unsafe block: raw memory and C calls, which Kavach can't check; and each dependency allowed unsafe, which may do anything whatever its can says"],
               ["revealed secrets", "every reveal(…), where a secret value is let out on purpose"],
               ["audited calls", "every call of an audited fn, which makes a checked value such as a sql\"…\" Query from text known only when the program runs"],
               ["capability use", "each function of the program and its dependencies, and the capabilities it uses: files, network, terminal, AI…"],
@@ -403,7 +407,7 @@ export const auditDoc: LessonDoc = {
       <P>Without unsafe code, the same command lists the rest and ends with exit code 0.</P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" label="spec 10.5 · kavach audit" />
-        <SrcRef file="tools/cli/tests/audit.rs" symbol="audit_lists_what_the_program_has_and_can_fail_on_unsafe" line={98} label="tested" />
+        <SrcRef file="tools/cli/tests/audit.rs" symbol="audit_lists_what_the_program_has_and_can_fail_on_unsafe" line={101} label="tested" />
       </div>
     </>
   ),

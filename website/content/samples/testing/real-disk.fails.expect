@@ -1,0 +1,1 @@
+error: only `Ai` takes `real`: a test asks a real model with `with Ai = real` (spec 11.8)

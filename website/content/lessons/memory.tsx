@@ -380,7 +380,10 @@ export const unsafeDoc: LessonDoc = {
       <Note>
         Nothing is checked inside <C>unsafe</C>: an index past the end or a pointer used after <C>free</C> is as
         dangerous as in C. Keep it in one small function with a safe signature. Pointers run in native code.
+        Under <C>kavach run</C>, the interpreter stops at the first pointer operation, <C>alloc</C> too, as a panic
+        does, with exit code 101, and its message says to run with <C>kavach run --native</C>.
       </Note>
+      <SrcRef file="docs/spec/06-memory.md" line={389} label="spec 6 · pointers under kavach run" />
     </>
   ),
 };

@@ -1,0 +1,4 @@
+warning: `total` has 7 lines (limit 3): consider moving a part into its own function
+warning: `main` has 4 lines (limit 3): consider moving a part into its own function
+5
+7

@@ -23,6 +23,7 @@ const suggest = loadSample("agents/suggest");
 const secretAudit = loadProject("agents/audit-secret", ["src/main.kav"]);
 const restartOutcome = main("agents/restart-outcome");
 const chain = main("agents/audit-chain");
+const auditText = main("agents/audit-text");
 const signed = main("agents/audit-signed");
 
 /** The head of a sample's agent: its first line and its settings, the rest left out. */
@@ -192,6 +193,14 @@ export const auditDoc: LessonDoc = {
         zeros. A record is an entry or a note: a line that doesn&apos;t start with two spaces, and the indented lines
         after it.
       </P>
+      <P>
+        A value with a line break goes on in a line of its own, indented by two spaces, so where a record ends is never
+        in doubt. Text in a call&apos;s arguments has none: it is quoted, with a line break written <C>\n</C>. A line
+        break comes only from a result shown as it prints, such as a <C>String</C> an <C>ask</C> answered, or from a
+        type&apos;s own <C>Display</C> form. Here a message over two lines stays on its record&apos;s first line:
+      </P>
+      <CodeBlock code={auditText.code} file="src/main.kav" />
+      <Terminal session={auditText.output ?? ""} />
       <P>
         <C>kavach audit verify</C> reads the records in turn and checks each <C>prev</C>. Here a refund agent writes two
         records, the log is checked, then the program changes the first record&apos;s amount, as a person with the file

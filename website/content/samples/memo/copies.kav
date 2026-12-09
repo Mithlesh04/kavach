@@ -1,0 +1,13 @@
+use std.memo
+
+fn main() {
+    const runs = Shared(0)
+    const square = memo.new((n: Int) => {
+        runs.update(r => r + 1)
+        n * n
+    })
+    const copy = square
+    print(square.call(12))
+    print(copy.call(12))          // the result square kept
+    print(`runs: {runs.get()}`)
+}

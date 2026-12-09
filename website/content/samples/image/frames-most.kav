@@ -1,0 +1,36 @@
+use std.image
+
+// The same three frames of 2 × 1 pixels: 8 bytes each, 24 in all.
+const gif = Bytes([
+    71, 73, 70, 56, 57, 97, 2, 0, 1, 0, 129, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0,
+    0, 33, 249, 4, 4, 10, 0, 0, 0, 44, 0, 0, 0, 0, 2, 0, 1, 0, 0, 2, 2, 4, 83, 0,
+    33, 249, 4, 9, 20, 0, 3, 0, 44, 1, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 84, 1, 0, 33,
+    249, 4, 5, 5, 0, 3, 0, 44, 0, 0, 0, 0, 2, 0, 1, 0, 0, 2, 2, 28, 87, 0, 59])
+
+fn read(most: Int) {
+    const frames = image.decode_frames(gif, most: most) catch e => {
+        print(e)
+        return
+    }
+    print(`{frames.len()} frames`)
+}
+
+fn main() {
+    read(24)
+    read(23)
+    // decode reads only the first frame, so a file cut after it still reads.
+    const first = image.decode(gif[:60]) catch e => {
+        print(e)
+        return
+    }
+    print(`the first frame of a cut file: {first.width} × {first.height}`)
+    read_cut()
+}
+
+fn read_cut() {
+    const frames = image.decode_frames(gif[:60]) catch e => {
+        print(`all its frames: {e}`)
+        return
+    }
+    print(frames.len())
+}

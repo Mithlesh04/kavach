@@ -95,7 +95,7 @@ export const memoryErrorDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="stdlib/process/process.kav" line={112} symbol="pub fn peak_bytes" label="process.peak_bytes, in std.process" />
         <SrcRef file="compiler/resolver/src/prelude.rs" line={48} symbol="MemoryError" label="a built-in name" />
-        <SrcRef file={SPEC} line={287} symbol="5.10 Running out of memory" label="spec 5.10 · running out of memory" />
+        <SrcRef file={SPEC} line={328} symbol="5.10 Running out of memory" label="spec 5.10 · running out of memory" />
         <SrcRef file="docs/decisions/0183-a-typed-error-for-big-allocations.md" label="decision 0183" />
       </div>
       <WhatIsTested number="5.10" />

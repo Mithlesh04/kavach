@@ -30,6 +30,10 @@ export const inputDoc: LessonDoc = {
         answer, and <C>term.prompt</C> gives <C>none</C>. <C>?? &quot;friend&quot;</C> says what to use instead, so{" "}
         <C>name</C> is always text.
       </P>
+      <P>
+        Under <C>kavach test</C>, input has always ended: reading a line gives <C>none</C> at once, so a test never
+        waits for someone to type.
+      </P>
       <Note>
         The program can&apos;t forget that case: using the answer without saying what to do when it is missing is
         a compile error.

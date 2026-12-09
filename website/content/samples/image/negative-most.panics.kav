@@ -1,0 +1,11 @@
+use std.image
+
+fn budget(n: Int) -> Int {
+    n - 2
+}
+
+fn main() {
+    const file = image.png(image.new(1, 1, [9, 9, 9, 255]))
+    const img = image.decode(file, most: budget(1)) catch _ => return
+    print(img.width)
+}

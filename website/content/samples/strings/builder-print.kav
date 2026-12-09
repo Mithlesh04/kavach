@@ -1,0 +1,7 @@
+fn main() {
+    let b = TextBuilder("total: ")
+    b.push("42")
+    print(b)
+    print(`[{b}]`)
+    print(String(b).len())
+}

@@ -1,0 +1,7 @@
+use std.cli
+
+fn main() uses Env, Console {
+    for arg in cli.args() {
+        print(`opening {arg}`)
+    }
+}

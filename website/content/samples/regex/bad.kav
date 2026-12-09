@@ -1,9 +1,15 @@
 use std.regex
 
-fn main() {
-    const pattern = regex.new("(\d+") catch e => {
+fn check(pattern: String) {
+    const found = regex.new(pattern) catch e => {
         print(`bad pattern: {e}`)
         return
     }
-    print(pattern)
+    print(found)
+}
+
+fn main() {
+    for pattern in ["\d+-\d+", "(\d+"] {
+        check(pattern)
+    }
 }

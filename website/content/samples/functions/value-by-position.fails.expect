@@ -1,1 +1,1 @@
-error: missing argument `argument 1` for this function
+error: `op` is a function value, whose parameters have no names: give its arguments by place (spec 3.4)

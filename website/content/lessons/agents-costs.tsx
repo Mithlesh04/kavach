@@ -171,7 +171,7 @@ export const costsDoc: LessonDoc = {
       <Ex name="agents/spent" />
       <AiFields type="Spent" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>An <C>ask</C> counts once it reached a model, whether it answered or failed. A dry run or a generated test reaches none, so it adds nothing.</li>
+        <li>An <C>ask</C> counts once it reached a model, whether it answered or failed. A dry run, a generated test or a <C>test</C> block without <C>with Ai = real</C> reaches none, so it adds nothing.</li>
         <li><C>ask</C> and <C>ai.ask_full</C> count alike.</li>
         <li>An <C>ask</C> with no known cost is counted in <C>unpriced</C> and left out of <C>cost</C>; the note says how many were left out.</li>
         <li><C>ai.spent</C> needs no capability. Its totals last while the program runs.</li>

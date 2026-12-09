@@ -1,0 +1,3 @@
+$ kavach run src/main.kav -- notes://today plan.note
+opening notes://today
+opening plan.note

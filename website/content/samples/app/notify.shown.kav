@@ -1,0 +1,11 @@
+use std.app
+
+/// Tells the person the export is done, even when the window is
+/// hidden. Where the system shows no notifications, a dialog says it.
+fn exported(file: String) uses Window {
+    app.notify("Export done", `Saved {file}`) catch _ => app.message("Export done", `Saved {file}`)
+}
+
+fn main() uses Window {
+    exported("report.pdf")
+}

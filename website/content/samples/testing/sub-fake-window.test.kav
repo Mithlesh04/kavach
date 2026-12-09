@@ -15,7 +15,7 @@ test "the fake window keeps what is set" uses Window with Window = fake {
     assert win.size() == (width: 800, height: 600)
     assert win.events() == [Event.Resized(width: 800, height: 600)]
     assert win.events().is_empty()
-    assert window.monitors().map(m => m.name) == ["Fake"]
+    assert window.monitors().map(m => m.name) == ["Fake", "Fake 2"]
     assert window.preferences().theme == Theme.Light
     assert text_size(12.0) == 12.0
     assert app.open_file("Open a level") == none

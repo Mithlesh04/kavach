@@ -1,0 +1,4 @@
+tone.flac: 8000 frames a second, channels: 2, frames: 400
+silence.mp3: 48000 frames a second, channels: 1, frames: 21600
+silence.m4a: 48000 frames a second, channels: 1, frames: 10240
+cut.flac: BadSound(reason: "this FLAC file can't be read: unexpected end of file")

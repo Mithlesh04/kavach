@@ -1,0 +1,1 @@
+error: `Node` holds itself, so its JSON Schema would never end (spec 2.12)

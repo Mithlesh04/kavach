@@ -368,6 +368,12 @@ export const textViewsDoc: LessonDoc = {
       </P>
       <Ex name="strings/builder" />
       <ViewTable n={1} first="b.push(text)" />
+      <P>
+        <C>push</C> takes text; a <C>Char</C> goes in with <C>push_char</C>:
+      </P>
+      <Ex name="strings/builder-push-char.fails" />
+      <P>A builder prints as its text, in <C>print</C> and in a template, and <C>String(b)</C> gives its text, as <C>b.to_string()</C> does:</P>
+      <Ex name="strings/builder-print" />
       <P>A builder in a <C>const</C> can&apos;t change:</P>
       <Ex name="strings/builder-const.fails" />
       <P>

@@ -28,6 +28,22 @@ export const approveDoc: LessonDoc = {
       </P>
       <P>The condition can test any parameter, text included:</P>
       <Ex name="agents/uc-deploy" />
+      <H2>Several roles</H2>
+      <P>
+        One method may have several <C>approve</C> lines. Each whose condition holds asks its role, one after another
+        in the order written. The call runs only when every role asked approves; the first that rejects refuses it
+        with <C>Denied</C>. Here a refund above 1,000 needs <C>finance</C>, then <C>director</C>. No one can be asked,
+        so the first role refuses it:
+      </P>
+      <Ex name="agents/approve-two" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Each role after the first gets a request of its own: if the first is <C>Refunder-1-2</C>, the second is <C>Refunder-1-2.2</C>.</li>
+        <li>Limits are checked before any approval, so no one is asked to approve a call that would be refused anyway.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="tests/conformance/08-capabilities/a-method-may-have-two-approvals.kav" label="two approve lines, tested" />
+        <SrcRef file="tools/cli/tests/approvals/roles.rs" line={94} symbol="each_role_is_asked_in_turn" label="each role in turn, tested" />
+      </div>
       <H2>Waiting for an answer</H2>
       <P>
         In a project, the agent has a folder, and a request with no terminal waits there for an answer.{" "}

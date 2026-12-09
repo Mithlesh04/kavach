@@ -1,5 +1,9 @@
+fn code(c: Char) -> Int8 {
+    Int8(c)                        // 233 doesn't fit in an Int8
+}
+
 fn main() {
     const e = 'é'
     print(Int(e))                  // 233
-    print(Int8(e))                 // 233 doesn't fit in an Int8
+    print(code(e))
 }

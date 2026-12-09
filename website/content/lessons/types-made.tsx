@@ -2,7 +2,7 @@ import Link from "next/link";
 import { C } from "@/components/inline-code";
 import { SrcRef } from "@/components/src-ref";
 import type { LessonDoc } from "@/lib/chapter";
-import { Ex, H2, Note, P } from "./parts";
+import { Ex, H2, P } from "./parts";
 import { Table } from "./spec-table";
 import { WhatIsTested } from "./tested-table";
 
@@ -30,7 +30,7 @@ export const madeTypesDoc: LessonDoc = {
         rows={[
           ["`R without a, b`", "The type `R` with every field but `a` and `b`", "`User without password`", "Fields `id`, `name`, `email`"],
           ["`R only a, b`", "The type `R` with just `a` and `b`", "`User only email, password`", "Fields `email`, `password`"],
-          ["`v.without(a, b)`", "The value `v` with those fields left out", "`asha.without(password)`", "`(email: \"asha@example.com\", id: 1, name: \"Asha\")`"],
+          ["`v.without(a, b)`", "The value `v` with those fields left out", "`asha.without(password)`", "`(id: 1, name: \"Asha\", email: \"asha@example.com\")`"],
           ["`v.only(a, b)`", "The value `v` with only those fields", "`asha.only(id)`", "`(id: 1)`"],
         ]}
       />
@@ -86,18 +86,35 @@ export const madeTypesDoc: LessonDoc = {
         and the help line shows the Kavach form, here <C>write `User without password`</C>:
       </P>
       <Ex name="made/typescript.fails" />
-      <Note>
-        <strong>Not built yet:</strong> <C>without</C> and <C>only</C> on a union&apos;s members or variants, as in{" "}
-        <C>(String | Int | Bool) without Bool</C> or <C>DbError without NotFound</C>, and <C>partial User</C>, which
-        makes every field one that may be left out. Today the compiler says each &quot;isn&apos;t built yet&quot;, or
-        doesn&apos;t read <C>partial</C> at all. The spec describes them. Also, a made value prints and is written to
-        JSON with its fields in the order of their names today, as every anonymous record is. The spec keeps the order
-        the type writes, <C>(id: 1, name: &quot;Asha&quot;, email: …)</C>, and that is coming.
-      </Note>
+      <H2>Members of a union</H2>
+      <P>
+        On a union, <C>without</C> and <C>only</C> take members: <C>Item without Bool</C> is a{" "}
+        <C>String | Int</C>. On a union declared with variants, they take variants, and a value is still of the
+        union. After <C>if e is DbError.NotFound</C>, the <C>else</C> holds <C>DbError without NotFound</C>, and the{" "}
+        <C>if</C> branch holds <C>DbError only NotFound</C>:
+      </P>
+      <Ex name="made/union" />
+      <H2>Every field optional: partial</H2>
+      <P>
+        <C>partial User</C> is <C>User</C> with every field one that may be left out, for changes sent to update a
+        record. Reading a field gives an optional. <C>x with changes</C> copies <C>x</C> with each field the changes
+        gave a value or cleared, and a field left out keeps its value:
+      </P>
+      <Ex name="made/partial" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A field is left out, given a value, or cleared with <C>none</C>, as in JSON Merge Patch. Only a field that is optional in the record can be cleared.</li>
+        <li>Printing leaves out the fields left out, and <C>changes.has(nick)</C> says whether a field was given or cleared.</li>
+      </ul>
+      <P>
+        A made value prints and is written to JSON with its fields in the order the record declares them, as the
+        table above shows.
+      </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} label="spec 2.24 · types made from other types" />
+        <SrcRef file={SPEC} line={104} label="spec 2.24 · narrowing" />
+        <SrcRef file={SPEC} line={108} label="spec 2.24 · partial" />
         <SrcRef file="docs/decisions/0185-types-made-from-other-types.md" label="decision 0185" />
-        <SrcRef file="compiler/checker/src/made_types.rs" line={68} symbol="fn made_type" label="the type forms" />
+        <SrcRef file="compiler/checker/src/made_types.rs" line={108} symbol="fn made_type" label="the type forms" />
         <SrcRef file="compiler/checker/src/made_values.rs" line={17} symbol="fn made_value" label="without and only on a value" />
         <SrcRef file={`${TESTS}/types-made-from-types.md`} label="the tests" />
       </div>

@@ -1,1 +1,1 @@
-error: `(h: Int, w: Int)` has no field `depth`
+error: `(w: Int, h: Int)` has no field `depth`

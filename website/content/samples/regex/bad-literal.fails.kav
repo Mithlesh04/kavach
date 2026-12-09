@@ -1,0 +1,6 @@
+use std.regex
+
+fn main() ! Error {
+    const year = try regex.new("(\d{4}")
+    print(year)
+}

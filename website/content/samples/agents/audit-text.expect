@@ -1,0 +1,5 @@
+$ kavach run src/main.kav
+Notifier request#1 Mail.send(to: "asha@example.com", body: "Your refund is on its way.\nThanks for waiting.")
+  verdict: allowed
+  result: ok
+  prev: …

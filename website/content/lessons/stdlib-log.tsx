@@ -103,7 +103,7 @@ export const loggingDoc: LessonDoc = {
       </P>
       <P>
         A histogram&apos;s default buckets are for milliseconds, so put the unit in the name (<C>_ms</C>). For values
-        in another unit, <C>bounds:</C> gives the buckets&apos; upper bounds, in increasing order. A series&apos; first
+        in another unit, <C>bounds:</C> gives the buckets&apos; upper bounds, in strictly increasing order, no bound twice (a <C>require</C>). A series&apos; first
         value sets its bounds; later ones keep them:
       </P>
       <Ex name="logging/histogram-bounds" />

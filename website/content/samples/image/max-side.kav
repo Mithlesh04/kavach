@@ -1,0 +1,24 @@
+use std.image
+
+fn size(file: Bytes, side: Int) -> String {
+    const img = image.decode(file, max_side: side) catch e => return `{e}`
+    `{img.width} × {img.height}`
+}
+
+fn main() {
+    // A JPEG file of 4000 × 8 grey pixels.
+    const photo = Bytes([
+        255, 216, 255, 224, 0, 16, 74, 70, 73, 70, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 255, 219, 0, 67,
+        0, 3, 2, 2, 3, 2, 2, 3, 3, 3, 3, 4, 3, 3, 4, 5, 8, 5, 5, 4, 4, 5, 10, 7,
+        7, 6, 8, 12, 10, 12, 12, 11, 10, 11, 11, 13, 14, 18, 16, 13, 14, 17, 14, 11, 11, 16, 22, 16,
+        17, 19, 20, 21, 21, 21, 12, 15, 23, 24, 22, 20, 24, 18, 20, 21, 20, 255, 192, 0, 11, 8, 0, 8,
+        15, 160, 1, 1, 17, 0, 255, 196, 0, 21, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 5, 255, 196, 0, 20, 16, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 255, 218, 0, 8, 1, 1, 0, 0, 63, 0, 148] + (0..124).map(_ => UInt8(0)) + [3, 255, 217])
+    print(size(photo, 500))       // 1/8
+    print(size(photo, 600))       // 1/4: at 1/8 it would be only 500 wide
+    print(size(photo, 1500))      // 1/2
+    print(size(photo, 65_535))    // the default: whole
+    // A PNG file is never decoded smaller.
+    print(size(image.png(image.new(4, 2, (0..32).map(i => UInt8(i)))), 1))
+}

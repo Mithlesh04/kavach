@@ -200,6 +200,12 @@ export const anonDoc: LessonDoc = {
       </P>
       <Ex name="records/alias" />
       <P>
+        Printed, and in JSON, the fields come in the order the type writes them, not by name. Equality ignores the
+        order, so each shape prints in one order: that of the first place in the program that writes it:
+      </P>
+      <Ex name="records/anon-order" />
+      <SrcRef file="docs/spec/02-types/14-anonymous-records.md" line={20} label="spec 2.14 · field order" />
+      <P>
         Its fields are read and, through a <C>let</C>, set like any record&apos;s, and{" "}
         <Link href="/docs/types/records/updating-with-with/">with</Link> copies one with some fields changed.
       </P>

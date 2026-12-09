@@ -140,7 +140,7 @@ export const howTasksRunDoc: LessonDoc = {
       <P>Three of them in one program: a producer on the cores, a slow task on a thread of its own, a fast coroutine:</P>
       <Ex name="tasks/spawn-kinds" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>These three take the same things, a call or a block, and each gives a <C>Task&lt;T&gt;</C>.</li>
+        <li>These three take the same things, a call or a block, with or without <C>within</C>, and each gives a <C>Task&lt;T&gt;</C>.{" "}<SrcRef file="tests/conformance/09-concurrency/spawn-thread-and-cores-take-what-spawn-takes.kav" label="tested" /></li>
         <li><C>thread</C>, <C>cores</C> and <C>process</C> are words only right after <C>spawn</C>; anywhere else they are names like any other.</li>
         <li>
           Whichever you choose, tasks take turns in the same order, so the program prints the same: only its speed

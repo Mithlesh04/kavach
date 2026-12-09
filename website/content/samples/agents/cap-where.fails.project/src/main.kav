@@ -1,0 +1,10 @@
+use std.fs
+
+pub fn copy(from: String, to: String) ! FsError uses Fs.read {
+    const text = try fs.read_text(from)
+    try fs.write_text(to, text)
+}
+
+fn main() ! FsError {
+    try copy("notes.txt", "notes-copy.txt")
+}

@@ -10,7 +10,9 @@ import { Table } from "./spec-table";
 //
 // Spec 14.30. Its folders are made in the real home folder and its
 // dialogs open on the screen, so this site shows them from the spec and
-// runs only the compile error. Its two tables have no headings, so each
+// runs only the compile error and the refused names. Keeping the screen
+// awake, opening links and notifications act on the machine, so their
+// samples are .shown. Its tables have no headings, so each
 // is picked by its place and checked by its first row.
 
 const FILE = "14-standard-library/30-app.md";
@@ -22,9 +24,9 @@ function AppTable({ n, first }: { n: number; first: string }) {
 }
 
 export const appDoc: LessonDoc = {
-  lead: "std.app gives a desktop program or game what it needs from the system: its own folders for saves, settings and caches, a crash report when it crashes, and the system's file and message dialogs.",
+  lead: "std.app gives a desktop program or game what it needs from the system: its own folders for saves, settings and caches, a crash report when it crashes, the system's file and message dialogs, keeping the screen awake, opening links and files with the person's own programs, and notifications.",
   simple: <>Every desktop program needs a place to keep its saves and settings, and every system has its own place for them. <C>std.app</C> finds the right one on Windows, Linux and macOS, writes a note when the program crashes, and shows the usual &quot;Open file&quot; box.</>,
-  minutes: 5,
+  minutes: 8,
   before: ["standard-library/files", "standard-library/windows"],
   body: (
     <>
@@ -43,8 +45,9 @@ export const appDoc: LessonDoc = {
         <li><C>AppError.Unavailable(reason)</C>: the system gives no such folder, as for some services with no home folder, or it can&apos;t be made.</li>
       </ul>
       <P>
-        The name is a program&apos;s name, not a path. An empty name, <C>.</C>, <C>..</C>, or one holding <C>/</C> or{" "}
-        <C>\</C> is <C>Unavailable</C> too, before any folder is made:
+        The name is one plain folder name, the same on every system, not a path. An empty name, <C>.</C>,{" "}
+        <C>..</C>, or one holding <C>/</C>, <C>\</C> or <C>:</C> is <C>Unavailable</C> too, before any folder is
+        made. So <C>D:saves</C>, which on Windows names a folder on the <C>D:</C> drive, is refused on every system:
       </P>
       <Ex name="app/bad-name" />
       <P>
@@ -97,9 +100,89 @@ export const appDoc: LessonDoc = {
       </P>
       <Ex name="app/dialog-filters.shown" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="stdlib/app/app.kav" line={39} symbol="pub type Filter" />
-        <SrcRef file="stdlib/app/app.kav" line={46} symbol="pub fn open_file" />
+        <SrcRef file="stdlib/app/app.kav" line={48} symbol="pub type Filter" />
+        <SrcRef file="stdlib/app/app.kav" line={55} symbol="pub fn open_file" />
         <SrcRef file="tests/conformance/14-standard-library/app-file-dialogs-take-filters.kav" label="filters, tested" />
+      </div>
+      <H2>Keeping the screen awake</H2>
+      <P>
+        While a video plays or a slide show runs, nobody touches the keyboard or the mouse, so the system would dim the
+        screen, turn it off or put the machine to sleep. <C>app.keep_awake(true)</C> asks it not to, until{" "}
+        <C>app.keep_awake(false)</C> or the program&apos;s end. It needs <C>Window</C>, as it is about what the screen
+        shows. It changes how this machine behaves, so this program is shown here, not run:
+      </P>
+      <Ex name="app/keep-awake.shown" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The screen stays lit and the machine awake. Nothing else changes: the person can still lock the screen, close a laptop&apos;s lid or choose sleep, and no setting is changed.</li>
+        <li>The last call wins. Calls are not counted, so one <C>keep_awake(false)</C> undoes two <C>keep_awake(true)</C>.</li>
+        <li>It gives nothing and never fails: where the system can&apos;t keep the screen awake, the call does nothing.</li>
+        <li>Under <C>kavach test</C>, with <C>Window</C> faked, it does nothing.</li>
+      </ul>
+      <AppTable n={4} first="Windows" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="stdlib/app/app.kav" line={104} symbol="pub fn keep_awake" />
+        <SrcRef file="runtime/process/src/awake.rs" line={23} symbol="keep" label="asked of the system" />
+        <SrcRef file="tests/conformance/14-standard-library/app-keep-awake-needs-window.kav" label="needs Window, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/app-keep-awake-does-nothing-under-test.kav" label="under test, tested" />
+      </div>
+      <H2>Opening links and files</H2>
+      <P>
+        <C>app.open(target)</C> hands a link or a file to the program the person chose for it: a web page to their
+        browser, a <C>mailto:</C> link to their mail program, a PDF to their PDF reader. It needs <C>Process</C>, as it
+        starts another program, and opening a program&apos;s file runs that program. It opens things on this machine,
+        so this program is shown here, not run:
+      </P>
+      <Ex name="app/open.shown" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>
+          <C>target</C> is a link whose scheme is <C>http</C>, <C>https</C> or <C>mailto</C>, in any case, or the path
+          of a file or folder, relative to the folder the program runs in. Any other scheme fails, as a scheme can start
+          any program installed for it: the second call above fails with{" "}
+          <C>{"Unavailable(reason: \"`ftp:` isn't opened: only http, https, mailto and files are\")"}</C>. A{" "}
+          <C>file:</C> link is refused too: a file is given by its path.
+        </li>
+        <li>A scheme is a letter, then letters, digits, <C>+</C>, <C>-</C> and <C>.</C>, then <C>:</C>. One letter alone is a Windows drive, so <C>C:\notes.txt</C> is a path. A file whose name looks like a link, as <C>notes:1</C>, is written <C>./notes:1</C>.</li>
+        <li>An empty target fails with <C>Unavailable</C>.</li>
+        <li>Inside a function that allows only some programs (<C>uses Process(&quot;git&quot;)</C>), it fails with <C>Unavailable</C>, its reason naming <C>Process</C>: the system&apos;s program may be any.</li>
+        <li>It gives back once the system was asked. It doesn&apos;t wait for the program, nor say whether the program opened the file. Windows asks its shell, which fails with <C>Unavailable</C> when there is no such file or no program opens its kind. Linux starts <C>xdg-open</C> and macOS <C>open</C>, which fail only when they are missing.</li>
+        <li>Under <C>kavach test</C> nothing is opened: <C>app.open</C> checks its target as above, then gives back as if the system had opened it. A <C>test</C> block given <C>Process</C> opens nothing either.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="stdlib/app/app.kav" line={111} symbol="pub fn open" />
+        <SrcRef file="runtime/process/src/open.rs" line={40} symbol="refused" label="which targets are refused" />
+        <SrcRef file="runtime/process/src/open.rs" line={90} symbol="open" label="handed to the system" />
+        <SrcRef file="tests/conformance/14-standard-library/app-open-refuses-other-schemes.kav" label="other schemes, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/app-open-in-a-narrowed-process-fails.kav" label="narrowed Process, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/app-open-needs-process.kav" label="needs Process, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/app-open-opens-nothing-under-test.kav" label="under test, tested" />
+      </div>
+      <H2>Notifications</H2>
+      <P>
+        <C>app.notify(title, text)</C> shows a short message among the system&apos;s notifications, as a chat program
+        says a message came or a long job says it is done. The person sees it even when the program&apos;s window is
+        hidden or behind others. It needs <C>Window</C>, as it shows something on the screen. It can fail, so a program
+        can fall back to a dialog. It shows a real notification, so this program is shown here, not run:
+      </P>
+      <Ex name="app/notify.shown" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>title</C> is the first line, in bold where the system shows it so, and <C>text</C> the lines under it. Both are plain text: a <C>&lt;</C> or <C>&amp;</C> is shown as it is, never read as markup. Control characters other than tabs and line breaks are left out.</li>
+        <li>It gives back once the system has the notification. It doesn&apos;t wait for the person, nor say whether they saw it: when they turned off the program&apos;s notifications, or chose &quot;do not disturb&quot;, they see nothing, and the call still succeeds.</li>
+        <li>It fails with <C>Unavailable</C> where the system can&apos;t show notifications: where they aren&apos;t built yet (below), or when the system refuses.</li>
+        <li>Clicking a notification, buttons, pictures, sounds, and changing or removing one already shown are not part of it.</li>
+        <li>Under <C>kavach test</C>, with <C>Window</C> faked, it shows nothing, records nothing and succeeds.</li>
+      </ul>
+      <AppTable n={5} first="Windows" />
+      <P>
+        On Windows, the program&apos;s first notification leaves one key under <C>HKEY_CURRENT_USER</C>, and it stays after
+        the program is removed. Under <C>kavach run</C> the name in it is <C>kavach</C>.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="stdlib/app/app.kav" line={118} symbol="pub fn notify" />
+        <SrcRef file="runtime/process/src/notify.rs" line={65} symbol="toast_xml" label="the text, escaped" />
+        <SrcRef file="runtime/process/src/notify_windows.rs" line={111} symbol="register" label="the name Windows knows" />
+        <SrcRef file="docs/decisions/0199-notifications-by-hand.md" label="decision 0199 (proposed)" />
+        <SrcRef file="tests/conformance/14-standard-library/app-notify-needs-window.kav" label="needs Window, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/app-notify-shows-nothing-under-test.kav" label="under test, tested" />
       </div>
       <Note>
         An executable&apos;s icon is set in <C>kavach.toml</C>: see{" "}

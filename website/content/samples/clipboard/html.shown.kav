@@ -1,0 +1,11 @@
+use std.clipboard
+
+fn main() ! Error uses Clipboard, Console {
+    try clipboard.write_html("<b>order 7</b> refunded", "order 7 refunded")
+    print(try clipboard.read_text())
+    if let html = try clipboard.read_html() {
+        print(html.contains("<b>order 7</b>"))
+    }
+    const files = (try clipboard.read_files()) ?? []
+    print(files.len())
+}

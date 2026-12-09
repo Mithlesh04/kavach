@@ -1,0 +1,8 @@
+use std.app
+
+fn main() uses Process, Console {
+    // A web page opens in the person's browser.
+    app.open("https://kavachlang.com/docs") catch e => print(e)
+    // Other schemes are refused before the system is asked.
+    app.open("ftp://example.com") catch e => print(e)
+}

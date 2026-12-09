@@ -53,7 +53,8 @@ export const bitsDoc: LessonDoc = {
       </P>
       <Ex name="datatypes/bits-ops" />
       <P>
-        A shift takes 0 to <C>n - 1</C>. A shift to the left that pushes a 1 out of the top stops the program, as any
+        The shift amount is always an <C>Int</C>, whatever the number&apos;s type, as <C>by</C> is here. A shift
+        takes 0 to <C>n - 1</C>. A shift to the left that pushes a 1 out of the top stops the program, as any
         overflow does: <C>0xABC &lt;&lt; 4</C> in 12 bits panics, so the sample keeps the low 8 bits first.
       </P>
       <H2>Converting</H2>

@@ -56,7 +56,7 @@ export const watchDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><strong className="text-ink">Only files inside the project:</strong> under the folder with its <C>kavach.toml</C>, or the one file&apos;s folder. A system font or a file in your home folder isn&apos;t watched.</li>
         <li><strong className="text-ink">Not a file the program writes.</strong> A file it writes, appends to, moves, copies onto or removes while it runs is its own, and isn&apos;t watched, before or after the write. An app that saves its settings doesn&apos;t run itself again.</li>
-        <li><strong className="text-ink">In the interpreter only.</strong> With <C>kavach run --watch --native</C>, the files the program reads aren&apos;t followed; its source, <C>kavach.toml</C> and embedded files are.</li>
+        <li><strong className="text-ink">In both engines.</strong> <C>kavach run --watch --native</C> follows the files a program reads in native code as the interpreter does. A program built with <C>kavach build</C> notes nothing: only a program that <C>kavach run --watch</C> starts is followed.</li>
       </ul>
       <P>
         A file in a folder the program watches itself with{" "}
@@ -75,8 +75,10 @@ export const watchDoc: LessonDoc = {
         <SrcRef file="docs/decisions/0158-watching-the-files-a-program-reads.md" label="decision 0158" />
         <SrcRef file="tools/cli/src/watch.rs" line={23} symbol="watch" label="--watch" />
         <SrcRef file="tools/cli/src/watch.rs" line={102} symbol="hot" label="--hot" />
-        <SrcRef file="tools/cli/tests/watch_files.rs" line={75} symbol="a_file_the_program_read_runs_it_again_and_says_so" label="a file read, tested" />
-        <SrcRef file="tools/cli/tests/watch_files.rs" line={119} symbol="an_embedded_file_runs_a_hot_program_again_and_says_so" label="an embedded file under --hot, tested" />
+        <SrcRef file="tools/cli/tests/watch_files.rs" line={106} symbol="a_file_the_program_read_runs_it_again_and_says_so" label="a file read, tested" />
+        <SrcRef file="tools/cli/tests/watch_files.rs" line={111} symbol="a_file_a_native_program_read_runs_it_again_and_says_so" label="in native code, tested" />
+        <SrcRef file="runtime/core/src/reads.rs" line={54} symbol="noted" label="both engines note their reads" />
+        <SrcRef file="tools/cli/tests/watch_files.rs" line={134} symbol="an_embedded_file_runs_a_hot_program_again_and_says_so" label="an embedded file under --hot, tested" />
         <SrcRef file="tools/cli/tests/hot.rs" line={55} symbol="a_changed_function_is_swapped_in_keeping_values" label="--hot, tested" />
       </div>
     </>

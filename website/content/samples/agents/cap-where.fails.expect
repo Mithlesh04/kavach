@@ -1,0 +1,6 @@
+$ kavach check
+error: `copy` uses Fs.write, but its `uses` clause doesn't list it: add `Fs.write` to `uses` (spec 8.1)
+ --> src/main.kav:5:9
+  |
+5 |     try fs.write_text(to, text)
+  |         ^^^^^^^^^^^^^^^^^^^^^^^

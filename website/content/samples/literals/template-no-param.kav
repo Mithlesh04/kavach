@@ -1,0 +1,20 @@
+pub type Style {
+    text: String
+}
+
+pub literal css: Style check check_css language "css"
+
+fn check_css(text: String) -> [LiteralProblem] {
+    []
+}
+
+fn main() {
+    const sheet = css`
+        .button {
+            padding: 4px 8px;
+            color: #fff;
+        }
+        `
+    print(sheet.text)
+    print(css`a \{ b }`.text)
+}

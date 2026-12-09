@@ -1,0 +1,12 @@
+type Part {
+    name: String
+    parts: [Part]
+}
+
+fn main() {
+    const bike = ask<Part>("List the parts of a bicycle.") catch e => {
+        print(e)
+        return
+    }
+    print(bike.name)
+}

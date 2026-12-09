@@ -1,1 +1,1 @@
-BadImage(reason: "this is not a PNG or JPEG file")
+BadImage(reason: "this is not a PNG, JPEG, GIF or WebP file")

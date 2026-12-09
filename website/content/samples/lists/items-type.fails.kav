@@ -1,0 +1,4 @@
+fn main() {
+    const names: [String] = [for n in [1, 2] { n }]
+    print(names)
+}

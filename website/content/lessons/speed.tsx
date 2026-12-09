@@ -129,12 +129,12 @@ export const coresDoc: LessonDoc = {
       </P>
       <Ex name="speed/cores-count" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>The program&apos;s cap is all the machine&apos;s cores, or fewer: <C>cores = 4</C> under <C>[run]</C> in <C>kavach.toml</C>, or <C>KAVACH_CORES=4</C> when it starts, which wins when both are set. <C>KAVACH_CORES=1</C> keeps every loop on one core.</li>
+        <li>The program&apos;s cap is all the machine&apos;s cores, or fewer: <C>cores = 4</C> under <C>[run]</C> in <C>kavach.toml</C>, or <C>KAVACH_CORES=4</C> when it starts, which wins when both are set. <C>KAVACH_CORES=1</C> keeps every loop on one core. <C>KAVACH_CORES=0</C>, or text that isn&apos;t a number, stops the program before <C>main</C> runs, with exit code 2.</li>
         <li>Asking for more cores than the machine has uses all it has. With <C>KAVACH_PAR_LOG</C> set, the program says so when it starts, for example <C>kavach: 11 cores asked for, and this machine has 10: using 10</C>.</li>
         <li>A container or CPU limit counts: under <C>docker --cpus=2</C>, the cap is 2.</li>
         <li><C>system.cores()</C> reports the cap, so a program that sizes its work by it follows the cap too.</li>
       </ul>
-      <P>A count of 0 or less is a compile error when it is written as a number:</P>
+      <P>A count of 0 or less is a compile error when it is written as a number, a literal or a <C>const</C> set to one:</P>
       <Ex name="speed/cores-zero.fails" />
       <P>and a panic when it is worked out while the program runs:</P>
       <Ex name="speed/cores-zero.panics" />

@@ -1,4 +1,6 @@
 $ kavach check
+?:0: note: this loop waits for the GPU each round: the CPU reads the result each round
+std/tensor/ops.kav:185: note: this loop waits for the GPU each round: the CPU reads the result each round
 src/main.kav: no errors
 $ kavach run src/main.kav
 shape: [6, 3], broken readings: 1

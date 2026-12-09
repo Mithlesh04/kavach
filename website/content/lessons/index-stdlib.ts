@@ -9,20 +9,24 @@ import { windowDoc } from "./stdlib-window";
 import { windowAppsDoc } from "./stdlib-window-apps";
 import { pixelsDoc } from "./stdlib-window-pixels";
 import { preferencesDoc } from "./stdlib-window-prefs";
+import { windowStateDoc } from "./stdlib-window-state";
+import { dragOutDoc } from "./stdlib-window-drag-out";
 import { processDoc } from "./stdlib-process";
 import { systemDoc } from "./stdlib-system";
 import { gamepadDoc } from "./stdlib-input";
 import { soundDoc } from "./stdlib-audio";
 import { vecDoc } from "./stdlib-vec";
 import { imageDoc } from "./stdlib-image";
+import { imageFramesDoc, imagePhotosDoc } from "./stdlib-image-frames";
 import { appDoc } from "./stdlib-app";
 import { fontDoc } from "./stdlib-font";
-import { fontInstalledDoc } from "./stdlib-font-installed";
+import { fontInstalledDoc, fontSystemDoc } from "./stdlib-font-installed";
 import { reflectDoc } from "./stdlib-reflect";
 import { tensorDoc } from "./stdlib-tensor";
 import { tensorQuantDoc } from "./stdlib-tensor-quant";
 import { timePeriodsDoc } from "./stdlib-time-periods";
 import { uuidDoc } from "./stdlib-uuid";
+import { memoDoc } from "./stdlib-memo";
 import { tensorIndexDoc, tensorMakeDoc } from "./stdlib-tensor-make";
 import { tensorMasksDoc, tensorMathDoc } from "./stdlib-tensor-math";
 import { tensorReduceDoc, tensorSoftmaxDoc, tensorSortDoc } from "./stdlib-tensor-reduce";
@@ -41,7 +45,8 @@ import { bytesDoc } from "./stdlib-bytes";
 import {
   argumentsDoc, cliDoc, commandsDoc, fileInfoDoc, filesDoc, foldersDoc, readingDoc, watchDoc, writingDoc,
 } from "./stdlib-files";
-import { clipboardDoc, colorsDoc, devicesDoc, promptsDoc, randomDoc, regexDoc, termDoc, timeDoc } from "./stdlib-tools";
+import { clipboardDoc, colorsDoc, devicesDoc, promptsDoc, randomDoc, regexDoc, termDoc } from "./stdlib-tools";
+import { timeDoc } from "./stdlib-time";
 import { timePatternsDoc } from "./stdlib-time-patterns";
 import { agentsStdDoc } from "./stdlib-agents";
 
@@ -62,6 +67,7 @@ export const stdlibLessons: Record<string, LessonDoc> = {
   "standard-library/time/patterns": timePatternsDoc,
   "standard-library/time/periods": timePeriodsDoc,
   "standard-library/uuids": uuidDoc,
+  "standard-library/memos": memoDoc,
   "standard-library/random-numbers": randomDoc,
   "standard-library/random-numbers/keys": randomKeysDoc,
   "standard-library/regex": regexDoc,
@@ -77,6 +83,8 @@ export const stdlibLessons: Record<string, LessonDoc> = {
   "standard-library/windows/windows-for-applications": windowAppsDoc,
   "standard-library/windows/desktop-preferences": preferencesDoc,
   "standard-library/windows/pixels-without-a-gpu": pixelsDoc,
+  "standard-library/windows/window-state": windowStateDoc,
+  "standard-library/windows/dragging-out": dragOutDoc,
   "standard-library/running-programs": processDoc,
   "standard-library/gpu-screens": gpuScreenDoc,
   "standard-library/gpu-screens/drawing-for-user-interfaces": gpuUiDoc,
@@ -87,9 +95,12 @@ export const stdlibLessons: Record<string, LessonDoc> = {
   "standard-library/sound": soundDoc,
   "standard-library/vectors": vecDoc,
   "standard-library/images": imageDoc,
+  "standard-library/images/animated-images": imageFramesDoc,
+  "standard-library/images/photos": imagePhotosDoc,
   "standard-library/desktop-apps": appDoc,
   "standard-library/fonts": fontDoc,
   "standard-library/fonts/installed-fonts": fontInstalledDoc,
+  "standard-library/fonts/system-fonts": fontSystemDoc,
   "standard-library/reflection": reflectDoc,
   "standard-library/tensors": tensorDoc,
   "standard-library/tensors/making-tensors": tensorMakeDoc,

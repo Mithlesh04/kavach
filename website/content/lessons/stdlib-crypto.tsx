@@ -35,6 +35,19 @@ export const cryptoDoc: LessonDoc = {
         can&apos;t sign:
       </P>
       <Ex name="crypto/sign" />
+      <P>
+        Ed25519, by its design, gives the same signature each time one key signs the same data, so a test can compare
+        its signatures. P-256 mixes a fresh random value into each signature, so signing the same data twice gives two
+        different signatures, both valid. Test a P-256 signature with <C>p256_verify</C>, never by comparing it:
+      </P>
+      <Ex name="crypto/p256-twice" />
+      <P>
+        Sizes, in bytes. A secret key is a PKCS #8 document that holds its public key too. A P-256 public key is the
+        uncompressed point, <C>0x04</C> first, and its signature is <C>r</C> then <C>s</C>, 32 bytes each, as JWTs
+        (<C>ES256</C>) carry it. An AES key is 32 bytes:
+      </P>
+      <Ex name="crypto/sizes" />
+      <SrcRef file={CRYPTO_SPEC} line={26} label="spec 14.19 · sizes and signing" />
       <H2>Hashes, tokens and comparing</H2>
       <Ex name="crypto/hashes" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
@@ -44,7 +57,7 @@ export const cryptoDoc: LessonDoc = {
         <li>Compare secrets with <C>crypto.equal</C>, not <C>==</C>: it takes the same time wherever they differ, so a secret can&apos;t be guessed a byte at a time from how long the answer takes.</li>
         <li><C>token()</C> gives 32 random bytes as 43 letters of URL-safe text: a session id or a reset link.</li>
         <li><C>random_bytes(n)</C> fails with a <Link href="/docs/errors/">MemoryError</Link> when <C>n</C> is past 1 GB, or the system won&apos;t give that many, before asking for any; not handled, it is a panic.</li>
-        <li>A negative <C>n</C> is meant to break its <C>require n &gt;= 0</C> and panic. Not built yet: today it gives empty <C>Bytes</C>.</li>
+        <li>A negative <C>n</C> breaks its contract, <C>require n &gt;= 0</C>: a panic. The spec makes a known negative <C>n</C> a compile error; not built yet, it compiles and panics.</li>
       </ul>
       <H2>Every function</H2>
       <ModuleTable file="19-crypto.md" number="14.19" first="Function" />
@@ -85,6 +98,14 @@ export const base64Doc: LessonDoc = {
         it is there it must be right:
       </P>
       <Ex name="base64/strict" />
+      <P>
+        Text with several faults fails with the first of these four that it has, in the order above: a bad character
+        anywhere wins over a bad length, and bad padding over extra bits. An <C>=</C> is padding, never a bad
+        character, even where it doesn&apos;t belong. <C>a+bcd</C> has a bad length, but in the URL-safe alphabet its{" "}
+        <C>+</C> is a bad character, and that comes first:
+      </P>
+      <Ex name="base64/first-fault" />
+      <SrcRef file="docs/spec/14-standard-library/20-base64.md" line={19} label="spec 14.20 · the first fault" />
       <ModuleTable file="20-base64.md" number="14.20" first="Function" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/14-standard-library/20-base64.md" label="spec 14.20 · std.base64" />

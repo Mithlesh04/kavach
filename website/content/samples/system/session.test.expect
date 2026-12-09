@@ -1,0 +1,6 @@
+✓ reaction: example reaction(SystemEvent.Woke) == "check the connection again"
+✓ test "the editor saves before sleep and the session's end"
+2 passed, 0 failed
+seed 7
+✓ reaction  200 cases
+1 function   1 ✓   0 ✗   0 weakly tested

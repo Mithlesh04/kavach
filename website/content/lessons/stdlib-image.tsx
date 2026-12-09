@@ -14,7 +14,7 @@ import { ModuleTable } from "./spec-table";
 const FILE = "14-standard-library/29-image.md";
 
 export const imageDoc: LessonDoc = {
-  lead: "std.image reads PNG and JPEG files into an Image, writes an Image as PNG, and gives its pixels to the GPU as they are. An image is data, so it needs no capability.",
+  lead: "std.image reads PNG, JPEG, GIF and WebP files into an Image, writes an Image as PNG, and gives its pixels to the GPU as they are. An image is data, so it needs no capability.",
   simple: <>A picture on a screen is a grid of tiny colored dots, pixels. An <C>Image</C> is that grid as numbers: how wide, how high, and four numbers for each dot, its red, green, blue and how see-through it is.</>,
   minutes: 4,
   before: ["standard-library/bytes", "standard-library/files"],
@@ -45,8 +45,21 @@ export const imageDoc: LessonDoc = {
         image without opacity is fully opaque. See{" "}
         <Link href="/docs/speed/gpu/drawing-triangles/">Drawing triangles</Link> for textures.
       </P>
+      <H2>GIF and WebP</H2>
+      <P>
+        <C>image.decode</C> reads GIF and WebP files too, told apart from PNG and JPEG by their first bytes. A
+        GIF&apos;s transparent pixels and a WebP file&apos;s opacity are kept:
+      </P>
+      <Ex name="image/gif-webp" />
+      <P>
+        An animated file gives its first frame. For every frame, see{" "}
+        <Link href="/docs/standard-library/images/animated-images/">Animated images</Link>. A JPEG photo is turned
+        upright as the camera says, and can be decoded smaller: see{" "}
+        <Link href="/docs/standard-library/images/photos/">Photos</Link>.
+      </P>
+      <SrcRef file="tests/conformance/14-standard-library/gif-and-webp-files-decode.kav" label="GIF and WebP, tested" />
       <H2>When it fails</H2>
-      <P>Bytes that aren&apos;t a PNG or JPEG file, or a file that is cut or damaged, give <C>BadImage</C>:</P>
+      <P>Bytes that aren&apos;t a PNG, JPEG, GIF or WebP file, or a file that is cut or damaged, give <C>BadImage</C>:</P>
       <Ex name="image/not-an-image" />
       <H2>A picture too large</H2>
       <P>
@@ -58,17 +71,28 @@ export const imageDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>The file is a few hundred bytes, but its pixels take 40,000, so <C>most: 10_000</C> refuses it with <C>BadImage</C>, naming the size.</li>
         <li>Without <C>most:</C>, the limit is 64,000,000 bytes: 16,000,000 pixels, 4000 by 4000. A program that reads larger pictures says so: <C>image.decode(bytes, most: 400_000_000)</C>.</li>
-        <li>PNG and JPEG are held to it alike.</li>
-        <li>A negative <C>most</C> is <C>BadImage</C> today. Not built yet: the spec makes it a panic, a broken contract, as in <C>compress.decode</C>.</li>
+        <li>Every format is held to it alike.</li>
+        <li>A picture whose width or height is outside 1 to 65,535, as an <C>Image</C>&apos;s must be, is <C>BadImage</C> too, from its header. A WebP file may claim up to 16,777,216 pixels a side, and a PNG file more.</li>
       </ul>
+      <P>
+        A negative <C>most</C> breaks <C>decode</C>&apos;s contract, <C>require most &gt;= 0</C>, so it panics, as in{" "}
+        <C>compress.decode</C>. A negative <C>most</C> the compiler can see, such as <C>most: -1</C>, is a compile
+        error:
+      </P>
+      <Ex name="image/negative-most.panics" />
       <Limits id="images" />
-      <SrcRef file="tests/conformance/14-standard-library/a-picture-past-most-is-bad-image.kav" label="tested" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="tests/conformance/14-standard-library/a-picture-past-most-is-bad-image.kav" label="tested" />
+        <SrcRef file="tests/conformance/14-standard-library/image-decode-requires-a-most-of-zero-or-more.kav" label="a negative most, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/image-sides-past-65535-are-bad-image.kav" label="sides past 65,535, tested" />
+        <SrcRef file="stdlib/image/image.kav" line={49} symbol="pub fn decode" />
+      </div>
       <P><C>image.new</C> checks its pixels: <C>width * height * 4</C> numbers, no more and no fewer:</P>
       <Ex name="image/wrong-count.panics" />
       <H2>Every function and method</H2>
       <ModuleTable file="29-image.md" number="14.29" first="Function or method" />
       <P>
-        Not yet: GIF and WebP, and resizing, which can be packages written over <C>Image</C>. Compressed GPU textures
+        Not yet: resizing and other image operations, which can be packages written over <C>Image</C>. Compressed GPU textures
         come from KTX2 files: see <Link href="/docs/speed/gpu/drawing-triangles/">Drawing triangles</Link>. Fonts are <Link href="/docs/standard-library/fonts/">std.font</Link>: its atlas is an{" "}
         <C>Image</C>.
       </P>
@@ -77,6 +101,7 @@ export const imageDoc: LessonDoc = {
         <SrcRef file="tests/conformance/14-standard-library/images-read-and-write-png.kav" label="tested" />
         <SrcRef file="stdlib/image/image.kav" label="image.kav" />
         <SrcRef file="docs/decisions/0117-images-png-and-jpeg.md" label="decision 0117" />
+        <SrcRef file="docs/decisions/0192-gif-and-webp-images.md" label="decision 0192 · GIF and WebP" />
       </div>
     </>
   ),

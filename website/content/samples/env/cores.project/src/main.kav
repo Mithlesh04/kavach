@@ -1,0 +1,5 @@
+use std.system
+
+fn main() {
+    print(`cores: {system.cores().logical}`)
+}

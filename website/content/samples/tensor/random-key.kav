@@ -1,0 +1,14 @@
+use std.random
+use std.tensor
+
+fn main() ! MemoryError {
+    const k = random.key(7)
+    const a = try tensor.random_from<Float32>(k, [2, 3])
+    const again = try tensor.random_from<Float32>(k, [2, 3])
+    const longer = try tensor.random_from<Float32>(k, [10])
+    print(a == again)                          // one key, the same numbers
+    print(longer.items[:6] == a.items)         // number i depends only on the key and i
+    print(Float(a.items[0]).bits() == Float(k.uniform<Float32>()).bits())   // number 0 is key.uniform()
+    const w = try tensor.normal_from<Float32>(k.fold(3), [256, 256], std: 0.02)   // layer 3's weights
+    print(w.shape)
+}

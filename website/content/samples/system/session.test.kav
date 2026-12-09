@@ -1,0 +1,26 @@
+use std.system
+
+/// What an editor does when the machine sleeps, wakes or ends the session.
+fn reaction(e: SystemEvent) -> String
+    example reaction(SystemEvent.Woke) == "check the connection again"
+{
+    match e {
+        SystemEvent.Sleeping => "save the work",
+        SystemEvent.Woke => "check the connection again",
+        SystemEvent.EndingSession(logoff) => if logoff { "save: the user logs off" } else { "save: the machine shuts down" },
+        _ => "nothing to do",
+    }
+}
+
+test "the editor saves before sleep and the session's end" uses System with System = fake(events: [SystemEvent.Sleeping, SystemEvent.Woke, SystemEvent.EndingSession(logoff: true)]) {
+    const (send, events) = Channel<SystemEvent>(capacity: 4)
+    spawn system.events(send)
+    let said: [String] = []
+    for e in events {
+        said.push(reaction(e))
+    }
+    assert said == ["save the work", "check the connection again", "save: the user logs off"]
+}
+
+fn main() {
+}

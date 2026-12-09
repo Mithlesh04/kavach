@@ -3,7 +3,7 @@ import { C } from "@/components/inline-code";
 import { SrcRef } from "@/components/src-ref";
 import type { LessonDoc } from "@/lib/chapter";
 import { specTables } from "@/lib/spec-tables";
-import { Ex, H2, Note, P, SpecCode } from "./parts";
+import { Ex, Files, H2, Note, P, SpecCode } from "./parts";
 import { Table } from "./spec-table";
 
 // ---------- Sound ----------
@@ -36,7 +36,7 @@ export const soundDoc: LessonDoc = {
       </P>
       <SpecCode file={FILE} number="14.27" text={"audio.play(music"} name="main.kav" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li><C>audio.decode(bytes)</C> reads a WAV or an Ogg Vorbis file, told apart by their first bytes.</li>
+        <li><C>audio.decode(bytes)</C> reads a WAV, Ogg Vorbis, MP3, AAC or FLAC file, told apart by their first bytes.</li>
         <li><C>audio.play</C> starts the sound and gives a <C>Voice</C> at once: the program doesn&apos;t wait.</li>
         <li><C>volume</C> 0 is silent and 1 the sound as it is; <C>pan</C> -1 is left and 1 right; <C>looped</C> plays it over and over.</li>
         <li>The <C>Voice</C> changes the sound while it plays: <C>set_volume</C>, <C>set_pan</C>, <C>stop</C>.</li>
@@ -45,10 +45,35 @@ export const soundDoc: LessonDoc = {
         The runtime mixes every playing sound on the sound device&apos;s own thread. So a slow frame, or a pause in the
         program, never makes the sound click.
       </Note>
+      <H2>Sound files</H2>
+      <P>
+        <C>audio.decode</C> reads the sound files people have: WAV (whole-number samples of 8, 16, 24 or 32 bits, or
+        32-bit floats), Ogg Vorbis, MP3, AAC (on its own as <C>.aac</C>, or in an MP4 file as <C>.m4a</C>) and FLAC.
+        Reading a sound plays nothing, so this runs. The files are tiny, and the program takes them in with{" "}
+        <Link href="/docs/tools/embedded-files/">embed</Link>:
+      </P>
+      <Files name="audio/kinds" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A file that is cut short is <C>BadSound</C>: one that ends inside a frame, and one with fewer frames than it says it has. FLAC says so in its header, and an MP3 file in its encoder&apos;s tag, as LAME and FFmpeg write.</li>
+        <li>An MP3 or AAC file cut between two frames, with no such tag, can&apos;t be told from a shorter file.</li>
+        <li>AAC is read in its low-complexity profile, AAC-LC, as nearly all music is. HE-AAC and Opus aren&apos;t read yet: they are <C>BadSound</C>.</li>
+        <li>A file of more than two channels keeps its first two.</li>
+        <li><C>decode</C> holds at most 2<sup>28</sup> samples (1 GiB, about 46 minutes of stereo at 48,000 frames a second). A longer file is <C>BadSound</C>: play it with <C>audio.stream</C>.</li>
+      </ul>
+      <P>
+        The decoders are Symphonia&apos;s, under the MPL-2.0 licence. So a program that uses <C>std.audio</C>, shipped,
+        carries the notice Kavach&apos;s own archives carry in <C>NOTICE.txt</C>: Symphonia 0.6.1 is inside, unchanged,
+        and its source is at crates.io.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/decisions/0193-sound-files-through-symphonia.md" label="decision 0193 · sound files through Symphonia" />
+        <SrcRef file={`${TESTS}/mp3-aac-and-flac-files-decode.kav`} label="MP3, AAC and FLAC, tested" />
+        <SrcRef file={`${TESTS}/a-cut-mp3-aac-or-flac-file-is-bad-sound.kav`} label="cut files, tested" />
+      </div>
       <H2>Long music: streaming</H2>
       <P>
         <C>audio.decode</C> holds the whole sound in memory, which is right for short effects. For long music,{" "}
-        <C>audio.stream(path)</C> plays a WAV or Ogg Vorbis file while reading it a piece at a time. It takes{" "}
+        <C>audio.stream(path)</C> plays a sound file of any kind <C>decode</C> reads, while reading it a piece at a time. It takes{" "}
         <C>volume</C>, <C>pan</C> and <C>looped</C> as <C>play</C> does, and gives a <C>Voice</C> the same way. It reads
         a file, so it needs <C>Fs.read</C> as well as <C>Audio</C>.
       </P>
@@ -57,6 +82,25 @@ export const soundDoc: LessonDoc = {
         <C>BadSound</C>, even on a machine with no sound device:
       </P>
       <Ex name="audio/stream-missing" />
+      <H2>Where a voice is</H2>
+      <P>
+        <C>voice.position_ms()</C> says how far a voice has played, in milliseconds from its sound&apos;s start.{" "}
+        <C>voice.seek(ms)</C> moves it there: for a music player&apos;s bar, or a game&apos;s music that picks up where
+        it left off. This plays a song, so it is shown here, not run:
+      </P>
+      <SpecCode file={FILE} number="14.27" text={"fn skip_ahead"} name="main.kav" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>After <C>seek(ms)</C>, <C>position_ms()</C> gives <C>ms</C> at once. A streamed file is read from the new place, and the frame asked for is the first heard, even inside a compressed file&apos;s frame.</li>
+        <li>Past the end, a looped voice starts again from its start, and any other voice ends.</li>
+        <li>For a looped voice, the position counts from the start of this time through. For a voice from <C>audio.voice</C>, it is how long the voice has played, and <C>seek</C> does nothing.</li>
+        <li>A voice that has ended, or was stopped, gives 0, not its length.</li>
+        <li>Both need <C>Audio</C>, as every <C>Voice</C> method does.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="stdlib/audio/audio.kav" line={69} symbol="pub fn position_ms" />
+        <SrcRef file="stdlib/audio/audio.kav" line={76} symbol="pub fn seek" />
+        <SrcRef file={`${TESTS}/seeking-a-voice-needs-audio.kav`} label="seeking needs Audio, tested" />
+      </div>
       <H2>Voices you fill</H2>
       <P>
         <C>audio.voice()</C> gives a voice whose sound the program makes itself, a frame at a time: a synthesizer, or an
@@ -149,7 +193,8 @@ export const soundDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>Choosing the microphone, and its rate, instead of the system&apos;s default.</li>
         <li>A voice whose sound a Kavach function makes on the sound device&apos;s own thread, with no time ahead.</li>
-        <li>Choosing the output device, and Opus files.</li>
+        <li>Choosing the output device, and what playing voices do when it changes, as when headphones are pulled out.</li>
+        <li>HE-AAC and Opus files.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 14.27 · std.audio" />

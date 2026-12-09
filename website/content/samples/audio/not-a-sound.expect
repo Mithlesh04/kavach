@@ -1,1 +1,1 @@
-BadSound(reason: "this is not a WAV or Ogg Vorbis file")
+BadSound(reason: "this is not a WAV, Ogg Vorbis, MP3, AAC or FLAC file")

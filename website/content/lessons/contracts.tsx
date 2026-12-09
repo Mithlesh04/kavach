@@ -67,7 +67,12 @@ export const requireDoc: LessonDoc = {
         <li><C>half(10)</C> keeps the rule, so only the second call is refused.</li>
         <li>Decimals count too: <C>speed(120.0, -2.0)</C> against <C>require hours &gt; 0.0</C> is refused the same way. Whole numbers compare exactly; anything with a decimal compares as <C>Float</C>.</li>
         <li>A <C>require</C> with parts joined by <C>and</C> has each part checked, and the message names every value involved.</li>
-        <li>Standard-library contracts count too: <C>random.int(5, 5)</C> is refused the same way.</li>
+        <li>A call through a function value is checked only while running, even when the value is known: <C>const f = half</C>, then <C>f(-4)</C>, compiles and panics.</li>
+        <li>
+          Standard-library contracts count too, even those that compare two parameters or call a check of the
+          library&apos;s own, whenever every argument the <C>require</C> reads is known. When one is broken while the
+          program runs, the panic names the line of the call.
+        </li>
         <li>A value the compiler can&apos;t know, read from input or worked out in a loop as in <C>speed</C> above, is still checked when the program runs.</li>
       </ul>
       <P>
@@ -75,6 +80,10 @@ export const requireDoc: LessonDoc = {
         early. The message names the first value that breaks the rule:
       </P>
       <Ex name="contracts/require-loop.fails" />
+      <Ex name="contracts/require-std-two.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/07-contracts.md" line={214} label="spec 7.7 · the standard library" />
+      </div>
       <H2>A contract only reads</H2>
       <P>
         A contract checks; it never changes anything. A check that changed what it checks would hide the change, so
@@ -360,7 +369,11 @@ export const fromTypesDoc: LessonDoc = {
   body: (
     <>
       <Ex name="testing/sub-contracts.test" />
-      <P>Two hundred generated calls, each meeting the <C>require</C> and checked against the <C>ensure</C>, plus the example. The <C>seed</C> line lets anyone repeat the run exactly.</P>
+      <P>Two hundred generated calls, each meeting the <C>require</C> and checked against the <C>ensure</C>, plus the example. The <C>seed</C> line, printed on its own before the generated tests&apos; results, lets anyone repeat the run exactly.</P>
+      <P>
+        Every function is tried this way, but never <C>main</C>: it is the program&apos;s start, not a function to
+        test.
+      </P>
       <H2>When no inputs are generated</H2>
       <P>Some functions get no generated arguments. The report lists each as <C>not generated</C>, with the reason:</P>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
@@ -392,7 +405,7 @@ export const fromTypesDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>The budget is counted in work done, loop rounds and calls, not in seconds, so the same seed gives the same report on every machine.</li>
         <li>A case that asks for more memory than Kavach makes in one go, as a list of every number below the largest <C>Int</C>, is listed as <strong className="text-ink">too big for one go</strong> the same way.</li>
-        <li>Every other panic is a failure. Shrinking a failure stops at the first smaller input that is too slow or too big, and shows the smallest found until then.</li>
+        <li>Every other panic is a failure, running out of stack too. Shrinking a failure stops at the first smaller input that is too slow or too big, and shows the smallest found until then.</li>
         <li>To test such a function on big inputs, give it a <C>require</C> that limits them, as <Link href="/docs/standard-library/tensors/making-tensors/">tensor.random</Link> does.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
@@ -447,8 +460,21 @@ export const fakesDoc: LessonDoc = {
         <C>true</C>). It stays that way for the rest of the case, and is a secret, as a real one is.
       </P>
       <SrcRef file="tests/conformance/11-testing/env-fake-stays-the-same-in-a-case.kav" label="Env fake, tested" />
+      <H2>What else each fake does</H2>
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>Fs</C>: the fake disk keeps the read-only and permission bits set on a file, which <C>info</C> reads back. <C>set_owner</C> fails with <C>Failed</C>, as on Windows, and <C>symlink</C> makes a link in memory that reads what its target holds.</li>
+        <li><C>Net</C>: every <C>listen</C>, <C>bind</C> and <C>connect_quic</C> fails, so <C>net.free_port()</C> fails and <C>net.is_free(port)</C> gives <C>false</C>.</li>
+        <li><C>Env</C>: <C>cli.args()</C> gives <C>[]</C>.</li>
+        <li>Typing: <C>io.read_line()</C> and <C>io.read_hidden()</C> give <C>none</C> at once, as at the end of input, so a test never waits for a person.</li>
+        <li><C>Clock</C>: the machine&apos;s time zone, <C>time.local_zone()</C>, is <C>UTC</C>, so a test gives the same answer on every machine.</li>
+        <li><C>Keychain</C>: the system&apos;s secret store is in memory, empty at the start of each case.</li>
+        <li><C>System</C>: the machine changes only as the test scripts it. The person&apos;s languages are <C>[&quot;en-US&quot;]</C> and their region <C>US</C>; the system&apos;s fonts are <C>Noto Sans</C> and <C>Noto Sans Mono</C> at 10 points.</li>
+      </ul>
+      <SrcRef file="docs/spec/11-testing.md" line={188} label="spec 11.5 · the fakes" />
       <P>
-        Windows and input are fakes too: see <Link href="/docs/errors/testing/windows-in-tests/">Windows in tests</Link>.
+        Windows, input and the clipboard are fakes too, in a <C>test</C> block as well: see{" "}
+        <Link href="/docs/errors/testing/test-blocks/#devices-are-always-fake">Devices are always fake</Link> and{" "}
+        <Link href="/docs/errors/testing/windows-in-tests/">Windows in tests</Link>.
       </P>
     </>
   ),

@@ -1,0 +1,6 @@
+fn main() {
+    const roles = ["admin", "staff"]
+    if "admin" in roles {
+        print("welcome")
+    }
+}

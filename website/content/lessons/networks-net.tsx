@@ -226,10 +226,17 @@ export const grpcDoc: LessonDoc = {
         declared field. Calls are HTTP/2 <C>POST</C>s with the status in a trailer, as the gRPC standard says, so a
         Go, Java or Python service can call a Kavach one, and the other way round.
       </P>
+      <P>
+        A field holding its type&apos;s zero value (<C>0</C>, <C>0.0</C>, <C>false</C>, <C>&quot;&quot;</C>, an empty
+        list or dict) is left out, as proto3 does, and reads back as that value: <C>Count(n: 0)</C> encodes as no
+        bytes at all. Two kinds of field are written even then, so they decode as they were: one whose default is
+        another value (<C>qty: Int = 1</C> holding <C>0</C>), and an optional one holding a zero value.
+      </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/14-standard-library/14-grpc.md" label="spec 14.14 · std.grpc" />
         <SrcRef file="docs/decisions/0027-grpc-as-a-module.md" label="decision 0027" />
         <SrcRef file="tests/conformance/14-standard-library/grpc-status-messages-are-percent-encoded.kav" label="messages percent-encoded, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/grpc-encode-leaves-out-zero-values.kav" label="zero values left out, tested" />
       </div>
     </>
   ),

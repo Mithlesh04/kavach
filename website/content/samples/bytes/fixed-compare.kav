@@ -1,0 +1,7 @@
+fn main() {
+    const short = Bytes([1, 2])
+    const long = Bytes([1, 2, 3])
+    print(short == long)
+    print(short < long)
+    print(short == Bytes([1, 2]))
+}

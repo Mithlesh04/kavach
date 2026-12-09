@@ -1,0 +1,11 @@
+use std.image
+
+fn side_for(columns: Int) -> Int {
+    columns - 1
+}
+
+fn main() {
+    const file = image.png(image.new(1, 1, [9, 9, 9, 255]))
+    const img = image.decode(file, max_side: side_for(1)) catch _ => return
+    print(img.width)
+}

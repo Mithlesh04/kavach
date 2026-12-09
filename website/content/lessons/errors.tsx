@@ -291,6 +291,9 @@ export const panicsWhatDoc: LessonDoc = {
         <C>if</C>. It gives no value, as it never returns, so the other arms decide the type:
       </P>
       <Ex name="errors/panic-as-value.panics" />
+      <P>So a <C>catch</C> handler may hold it too, for an error that means a bug:</P>
+      <Ex name="errors/panic-in-catch.panics" />
+      <SrcRef file="docs/spec/05-errors.md" line={152} label="spec 5.6 · panic gives no value" />
       <H2>When overflow is possible</H2>
       <P>
         <C>checked_add</C> gives <C>none</C> instead of panicking, and <C>wrapping_add</C> wraps around on purpose,

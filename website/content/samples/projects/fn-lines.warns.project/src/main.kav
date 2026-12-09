@@ -1,0 +1,18 @@
+fn half(n: Int) -> Int
+    require n >= 0
+{
+    n / 2
+}
+
+fn total(prices: [Int]) -> Int {
+    let sum = 0
+    for p in prices {
+        sum += p
+    }
+    sum
+}
+
+fn main() {
+    print(half(10))
+    print(total([3, 4]))
+}

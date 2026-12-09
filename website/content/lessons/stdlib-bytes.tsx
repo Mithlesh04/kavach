@@ -185,11 +185,17 @@ export const bytesDoc: LessonDoc = {
       <Ex name="bytes/fixed-index.fails" />
       <P><C>Bytes([…])</C> of a list literal of <C>n</C> numbers is a <C>Bytes&lt;len: n&gt;</C>, so it doesn&apos;t fit another length:</P>
       <Ex name="bytes/fixed-literal.fails" />
+      <P>
+        Two <C>Bytes</C> of different lengths still compare, with <C>==</C> and the order comparisons, whatever lengths
+        their types fix:
+      </P>
+      <Ex name="bytes/fixed-compare" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/decisions/0137-numbers-in-types.md" label="decision 0137" />
         <SrcRef file="tests/conformance/02-types/fixed-bytes-fit-where-bytes-are-expected.kav" label="fixed length, tested" />
         <SrcRef file="tests/conformance/02-types/fixed-bytes-index-past-the-end-is-an-error.kav" label="index, tested" />
         <SrcRef file="tests/conformance/02-types/bytes-of-a-list-literal-have-its-length.kav" label="literals, tested" />
+        <SrcRef file="docs/spec/02-types/13-bytes.md" line={132} label="spec 2.13 · comparing lengths" />
       </div>
       <H2>In JSON</H2>
       <P>

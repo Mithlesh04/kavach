@@ -1,0 +1,17 @@
+use std.app
+use std.time
+
+/// Shows `count` slides, ten seconds each. Nobody touches the keyboard
+/// meanwhile, so the screen is kept from dimming until the last one.
+fn show_slides(count: Int) uses Window, Clock, Console {
+    app.keep_awake(true)
+    for i in 0..count {
+        print(`slide {i + 1}`)
+        time.sleep(10.seconds)
+    }
+    app.keep_awake(false)
+}
+
+fn main() uses Window, Clock, Console {
+    show_slides(3)
+}

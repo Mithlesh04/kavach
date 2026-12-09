@@ -119,8 +119,13 @@ export const jsonDoc: LessonDoc = {
       <Ex name="json/schema-secret" />
       <P>An unsigned whole number (<C>UInt8</C> to <C>UInt64</C>) can&apos;t be negative, so its schema says <C>&quot;minimum&quot;: 0</C>:</P>
       <Ex name="json/schema-unsigned" />
-      <P>An anonymous record&apos;s schema is an object like a record&apos;s, its fields in the order of their names:</P>
+      <P>An anonymous record&apos;s schema is an object like a record&apos;s, its fields in the order its type writes them:</P>
       <Ex name="json/schema-anonymous" />
+      <P>A <C>Json</C> field allows any JSON value, so its schema is <C>{"{}"}</C>:</P>
+      <Ex name="json/schema-any" />
+      <P>A record or union that holds itself, directly or through a list, optional or dict, has no schema, since it would never end:</P>
+      <Ex name="json/schema-self.fails" />
+      <SrcRef file="docs/spec/02-types/12-json.md" line={158} label="spec 2.12 · a type's schema" />
       <H2>A function described</H2>
       <P>
         <C>json.describe(f)</C> describes a function from its signature, when the program is compiled: its name,
@@ -161,6 +166,8 @@ export const jsonDoc: LessonDoc = {
         in <C>json.parse(body, max_depth: 1_000)</C>:
       </P>
       <Limits id="json" />
+      <P>A call may lower a limit too, for a document that should be flat:</P>
+      <Ex name="json/flat" />
       <H2>Comments, for configuration files</H2>
       <P>
         <C>json.parse</C> reads standard JSON (RFC 8259). Configuration files are often written with comments and a

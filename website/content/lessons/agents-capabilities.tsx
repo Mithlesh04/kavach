@@ -1,12 +1,16 @@
 import Link from "next/link";
+import { CodeBlock } from "@/components/code-block";
 import { C } from "@/components/inline-code";
 import { SrcRef } from "@/components/src-ref";
+import { Terminal } from "@/components/terminal";
 import type { LessonDoc } from "@/lib/chapter";
+import { loadProject } from "@/lib/samples";
 import { specTables } from "@/lib/spec-tables";
 import { Ex, Files, H2, Note, P, Syntax } from "./parts";
 import { Cell, ModuleTable } from "./spec-table";
 
 const SPEC = "08-capabilities-and-agents/01-capabilities.md";
+const capWhere = loadProject("agents/cap-where.fails", ["src/main.kav"]);
 
 /** The built-in capabilities, read from the table of spec 8.1. */
 function BuiltIns() {
@@ -52,6 +56,16 @@ export const capabilitiesDoc: LessonDoc = {
       </ul>
       <H2>The built-in capabilities</H2>
       <BuiltIns />
+      <P>
+        What a person keeps private gets a capability of its own: <C>Clipboard</C>, <C>Microphone</C> and{" "}
+        <C>Keychain</C>, the system&apos;s store of passwords, tokens and keys. So <C>kavach audit</C> shows which code
+        can read it. A token goes in through a <C>secret</C> parameter and comes back as a secret:
+      </P>
+      <Ex name="agents/cap-keychain.shown" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/decisions/0202-keychain-capability.md" label="decision 0202 · Keychain" />
+        <SrcRef file={`docs/spec/${SPEC}`} label="spec 8.1 · capabilities" />
+      </div>
       <Note>
         Reading the first line of a function tells you everything it can reach. A library function that says no{" "}
         <C>uses</C> can at most print: it can&apos;t read your files or send your data anywhere. The compiler
@@ -96,6 +110,13 @@ export const usesDoc: LessonDoc = {
     <>
       <P>A <C>pub</C> function that reads a file without saying so is refused, and the message names what to add:</P>
       <Ex name="agents/cap-pub.fails" />
+      <P>
+        Where the error points depends on what is missing. A <C>pub</C> function with no <C>uses</C> clause has it on
+        its <C>fn</C> line. A clause that leaves a capability out has it where that capability is used:
+      </P>
+      <CodeBlock code={capWhere.files[0].code} file="src/main.kav" />
+      <Terminal session={capWhere.output ?? ""} />
+      <SrcRef file="docs/spec/08-capabilities-and-agents/01-capabilities.md" line={41} label="spec 8.1 · rule 3" />
       <P>
         A private function may leave <C>uses</C> out. The compiler works out what it touches, and that still counts
         for whoever calls it:

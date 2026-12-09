@@ -1,0 +1,10 @@
+fn size() -> (w: Int, h: Int) {
+    (w: 2, h: 3)
+}
+
+fn main() {
+    print(size())
+    const turned: (h: Int, w: Int) = size()
+    print(turned == size())
+    print(turned)
+}

@@ -1,0 +1,18 @@
+type User {
+    id: Int
+    name: String
+    nick: String?
+}
+
+fn update(u: User, changes: (partial User without id)) -> User {
+    u with changes
+}
+
+fn main() {
+    const asha = User(id: 1, name: "Asha", nick: "ash")
+    const changes: partial User without id = (nick: none)
+    print(changes)
+    print(changes.name ?? "unchanged")
+    print(update(asha, changes))
+    print(update(asha, (name: "Asha R")))
+}

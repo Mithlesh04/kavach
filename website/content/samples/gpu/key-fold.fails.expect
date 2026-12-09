@@ -1,0 +1,1 @@
+error: a `gpu fn` can't use `key.fold(i)` with an `i` that isn't a `UInt32`: write `key.fold(UInt32(i))` (spec 15.1)

@@ -1,0 +1,9 @@
+use std.crypto
+
+fn main() ! CryptoError {
+    const ed = crypto.ed25519_secret()
+    const p = crypto.p256_secret()
+    print(`Ed25519: secret {ed.len()}, public {(try crypto.ed25519_public(ed)).len()}`)
+    print(`P-256: secret {p.len()}, public {(try crypto.p256_public(p)).len()}`)
+    print(`signatures: {(try crypto.ed25519_sign(ed, "x".bytes())).len()} and {(try crypto.p256_sign(p, "x".bytes())).len()}`)
+}

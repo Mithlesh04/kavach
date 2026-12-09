@@ -1,4 +1,4 @@
 Bytes(9601bf7f)
-(next: 2, value: 150)
-(next: 4, value: -65)
-(next: 1, value: -1)
+(value: 150, next: 2)
+(value: -65, next: 4)
+(value: -1, next: 1)

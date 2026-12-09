@@ -1,0 +1,5 @@
+fn main() {
+    const settings = {"host": "example.com"}
+    const ["host": h] = settings
+    print(h)
+}

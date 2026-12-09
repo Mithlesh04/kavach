@@ -1,5 +1,5 @@
 use std.json
 
 fn main() {
-    print(json.schema<(region: String, tax: Float?)>())
+    print(json.schema<(tax: Float?, region: String)>())
 }

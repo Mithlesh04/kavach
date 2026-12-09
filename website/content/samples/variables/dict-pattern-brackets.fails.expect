@@ -1,0 +1,1 @@
+error: a dict pattern is written with braces, as a dict is: `{"asha": a}` (spec 1.12)

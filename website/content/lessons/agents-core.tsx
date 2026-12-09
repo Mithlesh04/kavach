@@ -310,7 +310,7 @@ export const checksOrderDoc: LessonDoc = {
         <li><C>can</C>, already checked when compiling: a call the agent may not make is not in the program.</li>
         <li><C>--dry-run</C>: the call is not made, and gets a made-up answer (see <Link href="/docs/agents/agent-modes/dry-runs/">Dry runs</Link>).</li>
         <li>Limits: a broken rule refuses the call.</li>
-        <li>Approval: if the condition is true, a person decides.</li>
+        <li>Approval: for each <C>approve</C> condition that is true, in order, a person decides.</li>
         <li>The call runs, and counts toward the totals.</li>
       </ol>
       <P>

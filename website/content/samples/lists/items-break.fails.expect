@@ -1,0 +1,1 @@
+error: `break` can't leave the `for` of a list literal, which gives an item each round: to leave an item out, put an `if` around it (spec 2.2)

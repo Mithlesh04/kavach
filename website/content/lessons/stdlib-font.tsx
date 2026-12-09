@@ -89,7 +89,8 @@ export const fontDoc: LessonDoc = {
       <P>A <C>size</C> outside 1 to 1,000 is a panic, and so is an atlas wider or taller than 4,096 pixels.</P>
       <P>
         To use the fonts the machine has, and find one for a script another font lacks, see{" "}
-        <Link href="/docs/standard-library/fonts/installed-fonts/">Installed fonts</Link>.
+        <Link href="/docs/standard-library/fonts/installed-fonts/">Installed fonts</Link>. To draw text in the font the
+        system uses for its own, see <Link href="/docs/standard-library/fonts/system-fonts/">System fonts</Link>.
       </P>
       <P>
         Not yet: breaking text into lines, mixed directions in one line, variable fonts&apos; axes, and OpenType

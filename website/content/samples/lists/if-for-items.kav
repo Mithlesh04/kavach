@@ -1,0 +1,8 @@
+fn menu(signed_in: Bool, pages: [String]) -> [String] {
+    ["Home", if signed_in { "Profile" }, for p in pages { p + "!" }, "Help"]
+}
+
+fn main() {
+    print(menu(true, ["a", "b"]))
+    print(menu(false, []))
+}

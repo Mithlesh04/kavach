@@ -1,0 +1,8 @@
+use std.font
+
+pub fn body_size() -> Float uses Console {
+    font.system_ui().size * 4.0 / 3.0
+}
+
+fn main() {
+}

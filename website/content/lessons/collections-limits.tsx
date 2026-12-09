@@ -50,6 +50,11 @@ export const capacityDoc: LessonDoc = {
       <Ex name="limits/infer" />
       <P>A literal with more entries than the limit is a compile error:</P>
       <Ex name="limits/literal-too-long.fails" />
+      <P>
+        Set values or dict keys known while compiling that are equal count once. Values worked out while running
+        count one each, even when they turn out equal, so they may not fit:
+      </P>
+      <Ex name="limits/literal-same-values.fails" />
       <P>The limit is written after the brackets, not inside them, where it would read as a list of two items:</P>
       <Ex name="limits/inside.fails" />
       <H2>Adding to a full one</H2>

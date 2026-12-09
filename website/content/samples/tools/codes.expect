@@ -1,0 +1,4 @@
+$ kavach check --format json src/main.kav
+{"file":"src/main.kav","line":4,"col":22,"severity":"error","code":"read-once","message":"`lines` was read before, and a stream is read once: keep it with `const kept = lines.to_list()` (spec 2.22)"}
+{"file":"src/main.kav","line":6,"col":19,"severity":"warning","code":"unwrap","message":"`.unwrap()` panics on `none` and says nothing of why. Handle `none` with `if let`, `match` or `?? default`, or say why it can't happen: `?? panic(\"…\")` (spec 2.7)","fix":{"replace":"[3, 4].first().unwrap()","with":"[3, 4].first() ?? panic(\"…\")","safe":false}}
+{"file":"src/main.kav","line":7,"col":11,"severity":"error","code":"operators","message":"expected a number, found `String`"}

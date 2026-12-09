@@ -1,0 +1,15 @@
+use std.app
+
+fn remember(secret token: String) ! AppError uses Keychain {
+    try app.secret_set("Skyfall", "token", token)
+}
+
+fn saved_token() -> secret String? ! AppError uses Keychain {
+    try app.secret_get("Skyfall", "token")
+}
+
+fn main() ! AppError {
+    try remember("sk-test-123")
+    const saved = try saved_token()
+    print(`kept: {reveal(saved != none)}`)
+}

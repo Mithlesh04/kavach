@@ -66,7 +66,8 @@ import {
 } from "./networks-net";
 import { sortingDoc, sortKeyDoc, sortNumbersDoc, sortTextDoc, sortTwoKeysDoc } from "./collections-sort";
 import { swapListDoc } from "./collections-swap";
-import { gpuCanDoc, gpuDoc, gpuFnDoc, gpuMapDoc, gpuRecordsDoc, gpuSameDoc, gpuUsesDoc, gpuWhereDoc } from "./speed-gpu";
+import { gpuCanDoc, gpuDoc, gpuMapDoc, gpuRecordsDoc, gpuSameDoc, gpuUsesDoc, gpuWhereDoc } from "./speed-gpu";
+import { gpuFnDoc } from "./speed-gpu-fn";
 import { gpuSumsDoc } from "./gpu-streams";
 import { gpuChooseDoc } from "./speed-gpu-choose";
 import { gpuDrawDoc } from "./speed-gpu-draw";

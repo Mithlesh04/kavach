@@ -1,0 +1,1 @@
+panic: `cbrt` is a C function (library "m"): it runs in native code, so run the program with `kavach run --native` or `kavach build` (spec 10.7)

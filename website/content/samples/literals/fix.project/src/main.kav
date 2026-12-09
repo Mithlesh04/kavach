@@ -1,0 +1,18 @@
+pub type Query {
+    text: String
+}
+
+pub literal sql: Query check check_sql
+
+fn check_sql(text: String) -> [LiteralProblem] {
+    const at = text.index_of("selct") ?? -1
+    if at < 0 {
+        return []
+    }
+    [LiteralProblem(at: at, length: 5, message: "no keyword `selct`", fix: "select")]
+}
+
+fn main() {
+    const q = sql"selct id from orders"
+    print(q.text)
+}

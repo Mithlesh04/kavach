@@ -6,7 +6,7 @@ import { SrcRef } from "@/components/src-ref";
 import { Terminal } from "@/components/terminal";
 import type { LessonDoc } from "@/lib/chapter";
 import { loadProject } from "@/lib/samples";
-import { fileFigure, fileTables, specBlockWith } from "@/lib/spec-tables";
+import { fileFigure, specBlockWith } from "@/lib/spec-tables";
 import { H2, Note, P, SpecCode } from "./parts";
 import { Table } from "./spec-table";
 
@@ -34,8 +34,8 @@ const today: [cmd: string, does: string][] = [
   ["kavach test --keep", "turn each found case that now passes into an example on its function"],
   ["kavach check [file.kav]", "only check for errors; --format json for tools"],
   ["kavach fmt [files or folders] [--check]", "set the layout of the files given, or of the project's src/ and tests/; --check only lists the ones not formatted"],
-  ["kavach fix [files or folders]", "apply the fixes that have one right answer and add no error, to the files given or the whole project: renames of names in the wrong style, and what is gone from Kavach written the new way, among them"],
-  ["kavach audit [--fail-on-unsafe]", "list unsafe code, revealed secrets, audited calls, the program's capability use and each package's default capabilities; --fail-on-unsafe fails when there is unsafe code"],
+  ["kavach fix [files or folders]", "apply the fixes that have one right answer and add no error, to the files given or the whole project: renames of names in the wrong style, a tag checker's fix for its literal, and what is gone from Kavach written the new way, among them"],
+  ["kavach audit [--fail-on-unsafe]", "list unsafe code, revealed secrets, audited calls, the program's capability use and each package's default capabilities, and each dependency allowed unsafe, which may do anything; --fail-on-unsafe fails when there is unsafe code"],
   ["kavach audit verify <log> [--key <public key>]", "check an agent's audit log: each record holds the hash of the one before, and with --key, each is signed by that key"],
   ["kavach approvals", "list the agents' requests that wait for a person"],
   ["kavach approve <id> --as <name>", "approve a waiting request; kavach deny <id> --as <name> [--reason …] refuses it"],
@@ -84,9 +84,20 @@ export const commandDoc: LessonDoc = {
       <Terminal session={help.output ?? ""} />
       <P>
         A command <C>kavach</C> doesn&apos;t know names the closest one it does. A known command given arguments it
-        doesn&apos;t take prints its own usage, not every command&apos;s. Both end with exit code 2:
+        doesn&apos;t take prints its own usage, not every command&apos;s. Both go to standard error and end with exit
+        code 2:
       </P>
       <Terminal session={unknown.output ?? ""} />
+      <H2>Exit codes</H2>
+      <Table
+        header={["Code", "When"]}
+        rows={[
+          ["`0`", "the command did what it was asked"],
+          ["`1`", "it found problems: errors from `check` (or from `run`, `build` or `test` before they start), failed tests, files `fmt --check` finds not formatted, a file that doesn't exist, a name `kavach new` refuses"],
+          ["`2`", "`kavach` can't read the command line: an unknown command, or arguments a command doesn't take"],
+          ["the program's", "`kavach run` ends with the program's own code: `101` for a panic"],
+        ]}
+      />
       <P>
         <C>kavach run --watch</C> runs the program again each time a file it uses changes, and{" "}
         <C>kavach run --hot</C> swaps in changed functions while it runs, keeping its values. Each time, it says why:
@@ -108,7 +119,8 @@ export const commandDoc: LessonDoc = {
       <Note>Coming later, as spec 10.5 describes: {later.join(", ")}. Until then, each says it is not built yet.</Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" label="spec 10.5 · command line" />
-        <SrcRef file="tools/cli/tests/usage.rs" symbol="an_unknown_command_names_the_closest" line={33} label="unknown commands, tested" />
+        <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" line={50} label="spec 10.5 · exit codes" />
+        <SrcRef file="tools/cli/tests/usage.rs" symbol="an_unknown_command_names_the_closest" line={34} label="unknown commands, tested" />
       </div>
     </>
   ),
@@ -138,12 +150,6 @@ const built = loadProject("tools/build", ["src/main.kav"]);
 const checked = loadProject("tools/check", ["src/main.kav"]);
 const checkedJson = loadProject("tools/check-json", ["src/main.kav"]);
 
-/** Spec 13.6's table of message codes (`Code`), and of mistakes that could fit two (`Mistake`). */
-const codes = (first = "Code") => {
-  const t = fileTables("docs/spec/13-ai-tooling.md").find((x) => x.header[0] === first);
-  if (!t) throw new Error(`docs/spec/13-ai-tooling.md: no ${first} table`);
-  return t;
-};
 const fixed = loadProject("tools/fix", ["src/main.kav"]);
 const fixedErrors = loadProject("tools/fix-errors", ["src/main.kav"]);
 // One line per fix; the line that counts them, `src/main.kav: 4 fixes`, is left out.
@@ -160,8 +166,9 @@ const fixes: { key: string; mistake: React.ReactNode; writes: React.ReactNode }[
   { key: "odd", mistake: <><C>x % 2 == 1</C>, the odd test that is wrong for negative numbers</>, writes: <C>x % 2 != 0</C> },
   { key: "const", mistake: <>A <C>const</C> that is changed</>, writes: <C>let</C> },
   { key: "uses", mistake: <>A <C>pub</C> function that uses a capability without saying so</>, writes: <>the <C>uses</C> it needs, such as <C>uses Fs.read</C></> },
+  { key: "literal", mistake: <>A <Link href="/docs/tools/tagged-literals/">tagged literal</Link> its tag&apos;s checker rejects</>, writes: <>the fix the checker gives, when it gives one</> },
   { key: "names", mistake: <>A <Link href="/docs/basics/syntax/names/">name in the wrong style</Link>, such as <C>totalPrice</C></>, writes: <>the name in the right style, <C>total_price</C>, at the declaration and every use</> },
-  { key: "gone", mistake: <>Something gone from Kavach: <C>xs.skip(1)</C> and the other methods that did a slice&apos;s job, text in <C>&quot;&quot;&quot;</C>, <C>Int.parse(s)</C>, <C>var</C>, <C>term.ask</C>, <C>math.mean(xs)</C>, <C>collections.unique(xs)</C> and <C>collections.counts(xs)</C></>, writes: <>the new way: <C>xs[1:]</C>, the text in backticks, <C>Int(s)</C>, <C>let</C>, <C>term.prompt</C>, and the list methods</> },
+  { key: "gone", mistake: <>Something gone from Kavach: <C>xs.skip(1)</C> and the other methods that did a slice&apos;s job, text in <C>&quot;&quot;&quot;</C>, <C>Int.parse(s)</C>, <C>var</C>, <C>term.ask</C>, <C>math.mean(xs)</C>, <C>collections.unique(xs)</C> and <C>collections.counts(xs)</C></>, writes: <>the new way: <C>xs[1:]</C>, the text in backticks, <C>Int(s)</C>, <C>let</C>, <C>term.prompt</C>, and the list methods <C>xs.mean(x =&gt; x)</C>, <C>xs.unique()</C> and <C>xs.count_by(x =&gt; x)</C>. A <C>use</C> the fix leaves unused, as <C>use std.math</C> after the last <C>math.mean</C>, is removed too</> },
 ];
 const formatted = loadProject("tools/fmt", ["src/main.kav"]);
 // The spec's own example: the commit in it changes with every compiler, so no sample could hold it still.
@@ -259,7 +266,7 @@ export const buildDoc: LessonDoc = {
       </P>
       <SpecCode file="10-modules-and-packages/05-command-line.md" number="10.5" text={"icon = "} name="kavach.toml" lang="toml" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>The path is relative to <C>kavach.toml</C>. A file that isn&apos;t a PNG, or one larger than 256 × 256, is an error that says so.</li>
+        <li>The path is relative to <C>kavach.toml</C>. A file that isn&apos;t a PNG, or one larger than 256 × 256, is an error that says so, from every command that reads the project (<C>check</C>, <C>run</C>, <C>test</C> and <C>build</C>).</li>
         <li>Kavach writes the Windows resources itself, so no Windows SDK is needed.</li>
         <li>Other systems give a program its icon outside the executable, as a <C>.desktop</C> file on Linux or an app bundle on macOS, which <C>kavach build --bundle</C> writes. A plain <C>kavach build</C> there checks the setting but doesn&apos;t use it.</li>
         <li>The version information Explorer shows beside the icon, and app bundles: <Link href="/docs/tools/shipping-an-app/">Shipping an App</Link>.</li>
@@ -330,17 +337,9 @@ export const checkDoc: LessonDoc = {
       </P>
       <P>
         Each line&apos;s <C>code</C> says what kind of mistake it is, so a tool can act on the kind without reading the
-        wording. The codes stay the same; the wording may change:
+        wording. The codes stay the same; the wording may change. Every code, and which one a mistake gets:{" "}
+        <Link href="/docs/reference/compiler-messages/#message-codes">Compiler Messages</Link>.
       </P>
-      <Table header={codes().header} rows={codes().rows} />
-      <P>Some mistakes could fit two codes. Each gets the one this table names:</P>
-      <Table header={codes("Mistake").header} rows={codes("Mistake").rows} />
-      <Note>
-        Not built yet: the codes <C>settings</C>, <C>deprecated</C> and <C>never-runs</C>, which come as{" "}
-        <C>check</C> today, and <C>can-fail</C> and <C>wrong-place</C> in the second table, which come as{" "}
-        <C>type-mismatch</C> and <C>arguments</C>. Where a row and the compiler differ, the row is the rule.
-      </Note>
-      <SrcRef file="compiler/driver/tests/codes.rs" label="codes, tested" />
       <P>
         A file with syntax errors gets only those. A string left open turns the lines after it into text, so later
         checks would only mislead whoever fixes the first error.{" "}
@@ -414,7 +413,7 @@ export const fixDoc: LessonDoc = {
         <li><C>std.matrix</C> and <C>Matrix</C> need a person&apos;s choice, so <C>kavach fix</C> leaves them, with their message.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/12-maintainability.md" line={176} label="spec 12.7 · what is gone, fixed in one command" />
+        <SrcRef file="docs/spec/12-maintainability.md" line={188} label="spec 12.7 · what is gone, fixed in one command" />
         <SrcRef file="tools/cli/src/fix.rs" line={13} symbol="pub(crate) fn fix" label="kavach fix" />
         <SrcRef file="tools/lsp/src/gone.rs" line={17} symbol="pub(crate) fn fix" label="the fixes for what is gone" />
         <SrcRef file="tools/cli/tests/fix.rs" line={63} symbol="a_workspace_is_fixed_in_one_command" label="a workspace, tested" />
@@ -442,7 +441,7 @@ export const formatterDoc: LessonDoc = {
       </P>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>4 spaces for each open <C>{"{"}</C>, <C>[</C> or <C>(</C>; several opened on one line count once.</li>
-        <li>One more level for a line that continues the one before, such as a line starting with <C>.</C> in a chain.</li>
+        <li>One more level for a line that continues the one before, such as a line starting with <C>.</C> in a chain. Several such lines in a row each get the same one level, not one more each.</li>
         <li>A comment line is indented like the code below it.</li>
         <li>No spaces at line ends, at most one blank line in a row, none just inside <C>{"{ … }"}</C>, and one newline at the end of the file.</li>
         <li>Text written over several lines is never changed.</li>
@@ -453,6 +452,10 @@ export const formatterDoc: LessonDoc = {
         <C>tests/</C>; given some, it formats those <C>.kav</C> files, and every one in those folders. An option it
         doesn&apos;t know, or a path that is neither a <C>.kav</C> file nor a folder, is an error, and nothing is
         written.
+      </P>
+      <P>
+        A file with syntax errors is left unchanged, and its errors are reported: the formatter never guesses at code
+        it can&apos;t read. An empty file stays empty.
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/12-maintainability.md" label="spec 12.7 · one way to write it" />

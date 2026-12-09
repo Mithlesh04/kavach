@@ -214,7 +214,7 @@ export const floatDoc: LessonDoc = {
       </ul>
       <P>
         Write infinity as <C>infinity</C>, and minus infinity as <C>-infinity</C>. It is a <C>Float</C>, the same value
-        as <C>math.inf</C>, with no <C>use</C> needed. It prints as <C>inf</C>, and comparing with it gets no rounding
+        as <C>math.inf</C>, with no <C>use</C> needed; where a <C>Float32</C> is expected, it is a <C>Float32</C>. It prints as <C>inf</C>, and comparing with it gets no rounding
         warning, as an infinity is exact:
       </P>
       <Ex name="datatypes/infinity" />
@@ -281,11 +281,13 @@ export const decimalDoc: LessonDoc = {
       </P>
       <Ex name="types/sub-decimal" />
       <P>
-        A <C>Decimal</C> keeps its scale, the places after its point. <C>+</C> and <C>-</C> give the larger scale of
-        the two, and <C>==</C> compares the values, not the places. <C>Decimal(x)</C> of a <C>Float</C> goes through
+        A <C>Decimal</C> keeps its scale, the places after its point. <C>+</C> and <C>-</C> keep the larger count
+        of places of their two sides, <C>*</C> keeps the sum of the two counts, and a division that ends keeps the
+        fewest places that hold its result exactly. <C>==</C> compares the values, not the places. <C>Decimal(x)</C> of a <C>Float</C> goes through
         the float&apos;s shortest text, so <C>Decimal(0.1)</C> is exactly <C>0.1</C>:
       </P>
       <Ex name="datatypes/decimal-scale" />
+      <SrcRef file="docs/spec/02-types/01-built-in-types.md" line={76} label="spec 2.1 · places of a result" />
       <H2>Rounding</H2>
       <Ex name="datatypes/rounding" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
@@ -403,6 +405,8 @@ export const charDoc: LessonDoc = {
         big for a small whole-number type, and then converting panics, as for any number:
       </P>
       <Ex name="datatypes/char-escapes" />
+      <P>An escape a <C>Char</C> doesn&apos;t know is a compile error:</P>
+      <Ex name="datatypes/char-unknown-escape.fails" />
       <Ex name="datatypes/char-too-big.panics" />
     </>
   ),

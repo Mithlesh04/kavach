@@ -1,0 +1,18 @@
+type Item = String | Int | Bool
+type DbError = NotFound(key: String) | Conflict(key: String) | Down
+
+fn describe(e: DbError) -> String {
+    if e is DbError.NotFound {
+        "not there"
+    } else {
+        const rest: DbError without NotFound = e   // `else` holds the others
+        `failed: {rest}`
+    }
+}
+
+fn main() {
+    const a: Item without Bool = 5                 // a `String | Int`
+    print(a)
+    print(describe(DbError.NotFound(key: "id")))
+    print(describe(DbError.Conflict(key: "id")))
+}

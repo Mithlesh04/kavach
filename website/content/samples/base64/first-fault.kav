@@ -1,0 +1,8 @@
+use std.base64
+
+fn main() {
+    match base64.decode("a+bcd", url: true) {
+        ok(data) => print(`{data.len()} bytes`)
+        err(e) => print(e)
+    }
+}

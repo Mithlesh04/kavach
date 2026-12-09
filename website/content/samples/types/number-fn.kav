@@ -13,6 +13,7 @@ fn zeros<n: Int>() -> [Float]<len: n> {
 fn main() {
     const u: [Float]<len: 3> = [1.0, 2.0, 3.0]
     print(dot(u, [4.0, 5.0, 6.0]))     // n is 3
+    print(dot([1.0, 2.0], [3.0, 4.0])) // n is 2, from the literals
     const z: [Float]<len: 2> = zeros()  // n comes from the type wanted
     print(z)
     print(zeros<n: 4>())               // or is written at the call

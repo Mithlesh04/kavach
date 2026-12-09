@@ -1,0 +1,21 @@
+use std.image
+
+// A GIF file of three frames, 2 × 1 pixels: each frame draws part of it.
+const gif = Bytes([
+    71, 73, 70, 56, 57, 97, 2, 0, 1, 0, 129, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0,
+    0, 33, 249, 4, 4, 10, 0, 0, 0, 44, 0, 0, 0, 0, 2, 0, 1, 0, 0, 2, 2, 4, 83, 0,
+    33, 249, 4, 9, 20, 0, 3, 0, 44, 1, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 84, 1, 0, 33,
+    249, 4, 5, 5, 0, 3, 0, 44, 0, 0, 0, 0, 2, 0, 1, 0, 0, 2, 2, 28, 87, 0, 59])
+
+fn main() {
+    const frames = image.decode_frames(gif) catch e => {
+        print(e)
+        return
+    }
+    for f in frames {
+        print(`{f.image.width} × {f.image.height} for {f.duration_ms} ms: {f.image.pixel(0, 0)} {f.image.pixel(1, 0)}`)
+    }
+    // A still picture is one frame of 0 ms.
+    const still = image.decode_frames(image.png(image.new(1, 1, [9, 9, 9, 255]))) catch _ => []
+    print(`a PNG file: {still.len()} frame of {still[0].duration_ms} ms`)
+}

@@ -47,7 +47,7 @@ export const sourceFilesDoc: LessonDoc = {
       <H2>Line ends and indentation</H2>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A file is UTF-8 text. A byte order mark at its start, which some Windows editors write, counts as a space.</li>
-        <li>A line may end with <C>\n</C> or with <C>\r\n</C>, as Windows editors write it: <C>\r\n</C> is read as <C>\n</C>.</li>
+        <li>A line may end with <C>\n</C> or with <C>\r\n</C>, as Windows editors write it: <C>\r\n</C> is read as <C>\n</C>, so a file means the same either way, and text over lines holds <C>\n</C>.</li>
         <li>
           Indentation may use spaces or tabs. This file is indented with tabs, and runs.{" "}
           <Link href="/docs/tools/formatter/">kavach fmt</Link> indents with 4 spaces a level, so it turns a tab at

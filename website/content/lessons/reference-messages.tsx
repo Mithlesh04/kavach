@@ -1,13 +1,19 @@
 import fs from "node:fs";
 import path from "node:path";
 import Link from "next/link";
+import { CodeBlock } from "@/components/code-block";
+import { C } from "@/components/inline-code";
+import { SrcRef } from "@/components/src-ref";
+import { Terminal } from "@/components/terminal";
 import type { LessonDoc } from "@/lib/chapter";
+import { loadProject } from "@/lib/samples";
+import { fileTables } from "@/lib/spec-tables";
 import { allNodes } from "@/lib/nav";
 import { samplePages, sampleNames } from "@/lib/sample-pages";
 import { hasContent } from "@/lib/site";
 import { kindOf } from "@/lib/sample-kinds.mjs";
-import { H2, P } from "./parts";
-import { Cell } from "./spec-table";
+import { H2, Note, P } from "./parts";
+import { Cell, Table } from "./spec-table";
 
 // ---------- Reference › Compiler Messages ----------
 //
@@ -52,6 +58,56 @@ function messages(): Message[] {
     }
   }
   return out.sort((a, b) => order.get(a.key!)! - order.get(b.key!)!);
+}
+
+/** Spec 13.6's tables: the codes (`Code`), which code a mistake gets (`Mistake`), and other languages' habits (`Habit`). */
+const codes = (first: string) => {
+  const t = fileTables("docs/spec/13-ai-tooling.md").find((x) => x.header[0] === first);
+  if (!t) throw new Error(`docs/spec/13-ai-tooling.md: no ${first} table`);
+  return t;
+};
+
+/** Each message's code, as `kavach check --format json` gives it: spec 13.6. */
+function Codes() {
+  const coded = loadProject("tools/codes", ["src/main.kav"]);
+  return (
+    <>
+      <H2>Message codes</H2>
+      <P>
+        Every message has a code that says what kind of mistake it is. <C>kavach check --format json</C> gives it on
+        each line, so an editor, a script or an AI tool can act on the kind without reading the words. The codes stay
+        the same; the wording may change:
+      </P>
+      <CodeBlock code={coded.files[0].code} file="src/main.kav" />
+      <Terminal session={coded.output ?? ""} />
+      <Table header={codes("Code").header} rows={codes("Code").rows} wrapFirst />
+      <H2>Which code a mistake gets</H2>
+      <P>Some mistakes could be read as two kinds. This table decides, and the compiler and the editor use the same code:</P>
+      <Table header={codes("Mistake").header} rows={codes("Mistake").rows} wrapFirst />
+      <H2>Habits from other languages</H2>
+      <P>
+        A habit from another language is a <C>not-kavach</C> error whose message names Kavach&apos;s way. A word is
+        refused only where it is the habit: <C>public fn</C> is refused, but a variable named <C>public</C> is the
+        program&apos;s own.
+      </P>
+      <Table header={codes("Habit").header} rows={codes("Habit").rows} wrapFirst />
+      <P>
+        Another language&apos;s name for a method is <C>not-kavach</C> too, when Kavach has a method for the same job:{" "}
+        <C>append</C> names <C>push</C>, <C>length</C> names <C>len()</C>, <C>toUpperCase</C> names <C>upper()</C>. A
+        name with no such method is <C>no-method</C> or <C>no-field</C>.
+      </P>
+      <Note>
+        Not built yet: two rows of the second table, which compile today (a channel capacity of 0 or less, and a
+        whole-number literal where a <C>Float</C> is needed); <C>not-kavach</C> for other languages&apos; method names;
+        and refusing the habits from <C>++</C> to <C>def</C>, and other languages&apos; print calls.
+      </Note>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/13-ai-tooling.md" line={100} label="spec 13.6 · message codes" />
+        <SrcRef file="compiler/lexer/src/code.rs" label="the codes" />
+        <SrcRef file="compiler/driver/tests/codes.rs" label="codes, tested" />
+      </div>
+    </>
+  );
 }
 
 function MessageTable({ rows }: { rows: Message[] }) {
@@ -100,6 +156,7 @@ function Messages() {
         samples&apos; output is checked on every build. A message says what is wrong and, most of the time, what to write
         instead. The compiler has more messages than the samples show.
       </P>
+      <Codes />
       {parts.map((title) => (
         <div key={title} className="flex flex-col gap-3">
           <H2>{title}</H2>

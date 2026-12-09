@@ -1,1 +1,1 @@
-{"type":"object","properties":{"region":{"type":"string"},"tax":{"anyOf":[{"type":"number"},{"type":"null"}]}},"required":["region"],"additionalProperties":false}
+{"type":"object","properties":{"tax":{"anyOf":[{"type":"number"},{"type":"null"}]},"region":{"type":"string"}},"required":["region"],"additionalProperties":false}

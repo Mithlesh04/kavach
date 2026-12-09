@@ -1,0 +1,31 @@
+use std.fs
+
+type MailError = Bounced | Denied(reason: String)
+
+capability Mail {
+    fn send(to: String, body: String) ! MailError
+}
+
+type Outbox: Mail {
+    fn send(self, to: String, body: String) ! MailError {
+    }
+}
+
+agent Notifier {
+    settings AgentSettings(audit: Audit())
+    can Mail.send
+
+    on notify(to: String, body: String) ! MailError {
+        try Mail.send(to, body)
+    }
+}
+
+fn main() ! Error {
+    const bot = Notifier.start(Mail: Outbox())
+    try bot.notify("asha@example.com", `Your refund is on its way.\nThanks for waiting.`)
+    for line in try fs.lines("agents/Notifier/audit.log") {
+        // The time changes every run, and so does the hash: both are cut out.
+        const text = line.split("Z ").last() ?? line
+        print(if text.starts_with("  prev: ") { "  prev: …" } else { text })
+    }
+}

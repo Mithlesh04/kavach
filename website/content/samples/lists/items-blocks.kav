@@ -1,0 +1,12 @@
+fn main() {
+    const rows = [[1, 2], [3, 4]]
+    const evens = [for row in rows { for n in row { if n % 2 == 0 { n } } }]
+    print(evens)
+    const lines = [for l in ["a", "b"] {
+        const shout = l + "!"
+        shout
+    }]
+    print(lines)
+    const user: String? = none
+    print([if let name = user { name } else { "guest" }])
+}

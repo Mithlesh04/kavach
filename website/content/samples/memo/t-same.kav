@@ -1,0 +1,45 @@
+use std.memo
+
+type Button {
+    label: String
+    on_click: fn() -> Int
+}
+
+fn save() -> Int { 1 }
+fn nothing_kept() -> fn() -> Int { () => 2 }
+fn keeping(n: Int) -> fn() -> Int { () => n }
+
+/// Whether a memo takes the second button as the same props as the first.
+fn same(a: fn() -> Int, b: fn() -> Int) -> Bool {
+    const runs = Shared(0)
+    const m = memo.new((btn: Button) => {
+        runs.update(n => n + 1)
+        btn.label
+    })
+    const _ = m.call(Button(label: "Save", on_click: a))
+    const _ = m.call(Button(label: "Save", on_click: b))
+    runs.get() == 1
+}
+
+/// The same for a number: is the second call given the kept result?
+fn same_number(a: Float, b: Float) -> Bool {
+    const runs = Shared(0)
+    const m = memo.new((x: Float) => {
+        runs.update(n => n + 1)
+        x * 2.0
+    })
+    const _ = m.call(a)
+    const _ = m.call(b)
+    runs.get() == 1
+}
+
+fn main() {
+    const kept = keeping(3)
+    const nan = 0.0 / 0.0
+    print(same(save, save))
+    print(same(nothing_kept(), nothing_kept()))
+    print(same(kept, kept))
+    print(same(keeping(2), keeping(2)))
+    print(same_number(1.5, 1.5))
+    print(same_number(nan, nan))
+}

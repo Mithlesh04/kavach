@@ -1,0 +1,6 @@
+$ KAVACH_CORES=1 kavach run src/main.kav
+cores: 1
+$ KAVACH_CORES=0 kavach run src/main.kav
+error: KAVACH_CORES=0: write how many cores the program may use, 1 or more (spec 4.9)
+$ KAVACH_CORES=two kavach run src/main.kav
+error: KAVACH_CORES=two: write how many cores the program may use, 1 or more (spec 4.9)

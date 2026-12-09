@@ -1,0 +1,21 @@
+use std.memo
+
+type Row {
+    label: String
+    count: Int
+    on_click: fn() -> Int
+}
+
+fn open() -> Int { 1 }
+
+fn main() {
+    const runs = Shared(0)
+    const row = memo.new((r: Row) => {
+        runs.update(n => n + 1)
+        `{r.label}: {r.count}`
+    })
+    print(row.call(Row(label: "Inbox", count: 3, on_click: open)))   // runs the function
+    print(row.call(Row(label: "Inbox", count: 3, on_click: open)))   // the kept result
+    print(row.call(Row(label: "Inbox", count: 4, on_click: open)))   // runs it: count changed
+    print(`the function ran {runs.get()} times`)
+}

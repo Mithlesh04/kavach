@@ -1,0 +1,6 @@
+use std.time
+
+fn main() {
+    const far = 1.seconds * 1_000_000_000_001
+    print(far)
+}

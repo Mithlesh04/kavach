@@ -47,8 +47,8 @@ export const streamsDoc: LessonDoc = {
         ]}
       />
       <P>
-        <C>all</C> and <C>for_each</C> read a stream too, and so does <C>find_index</C> in <C>kavach run</C>. Every
-        result above comes from the samples on this page.
+        <C>all</C>, <C>for_each</C> and <C>find_index</C> read a stream too. Every result above comes from the
+        samples on this page.
       </P>
       <H2>One item at a time</H2>
       <P>
@@ -100,10 +100,9 @@ export const streamsDoc: LessonDoc = {
         <C>r.body_chunks()</C>, <C>json.items</C>, slices of a stream, failed reads sent to the statement&apos;s{" "}
         <C>try</C> or <C>catch</C>, endless ranges refused as streams, and the compile errors for printing, comparing
         and indexing a stream: today printing one gives <C>[1, 2]</C> in <C>kavach run</C> but <C>Reader</C> in native
-        code. In native code these are not built yet: a step kept in a value (<C>const m = s.map(f)</C>, read later),
-        and <C>flat_map</C>, <C>enumerate</C>, <C>contains</C>, <C>index_of</C>, <C>min</C>, <C>max</C> and{" "}
-        <C>join</C> on a stream. <C>find_index</C> on a stream gives <C>0</C> for any item it finds in native code
-        today, a bug being fixed.
+        code. In native code these are not built yet, and the compiler says so and points to{" "}
+        <C>kavach run</C>: a step kept in a value (<C>const m = s.map(f)</C>, read later), and <C>flat_map</C>,{" "}
+        <C>enumerate</C>, <C>contains</C>, <C>index_of</C>, <C>min</C>, <C>max</C> and <C>join</C> on a stream.
       </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} label="spec 2.22 · streams" />

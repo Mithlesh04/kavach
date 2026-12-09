@@ -15,7 +15,7 @@ fn main() {
     print(`{name}, {years}, {city}`)
 
     const settings = {"host": "example.com"}
-    const [host, port = "8080"] = settings
+    const {host, port = "8080"} = settings
     print(`{host}:{port}`)
 
     const [_, [x, y]] = [[1, 2], [3]]

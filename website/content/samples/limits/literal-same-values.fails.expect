@@ -1,0 +1,1 @@
+error: a set of 2 values doesn't fit `Set<String, max: 1>`: it holds at most 1 (spec 2.2)

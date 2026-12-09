@@ -132,8 +132,9 @@ export const systemDoc: LessonDoc = {
       <P>
         <C>system.events(send)</C> puts each change on the machine into <C>send</C>, the sending end of a{" "}
         <Link href="/docs/concurrency/channels/">channel</Link>, as it happens: a device plugged in or taken out, a
-        volume mounted or unmounted, the power source or the battery&apos;s level changing. It runs until its task is
-        cancelled, so a program spawns it and reads the other end:
+        volume mounted or unmounted, the power source or the battery&apos;s level changing, the machine going to sleep
+        or waking, and the session ending. It runs until its task is cancelled, so a program spawns it and reads the
+        other end:
       </P>
       <SpecCode file={FILE} number="14.25" text={"fn watch()"} />
       <ModuleTable file="25-system.md" number="14.25" first={"`SystemEvent`"} />
@@ -154,6 +155,26 @@ export const systemDoc: LessonDoc = {
         <SrcRef file={`${TESTS}/system-events-come-in-the-order-scripted.kav`} label="scripted events, tested" />
         <SrcRef file={`${TESTS}/system-events-stop-when-cancelled.kav`} label="cancelled, tested" />
         <SrcRef file={`${TESTS}/system-events-need-system.kav`} label="System, tested" />
+      </div>
+      <H2>Sleep, waking and the session&apos;s end</H2>
+      <P>
+        Three events tell a program to save its work, or to look again at what it holds:
+      </P>
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>Sleeping</C>: the machine is going to sleep or hibernating. The program has about two seconds to save its work before it stops.</li>
+        <li><C>Woke</C>: the machine woke up. Time went by, so timers, connections and the clock may need a fresh look.</li>
+        <li><C>EndingSession(logoff:)</C>: the session is ending. <C>logoff</C> is <C>true</C> when the user logs off, and <C>false</C> when the machine shuts down or restarts, or when Windows closes the program to update it. Save the work now: the program may be ended soon after.</li>
+      </ul>
+      <P>A fake <C>System</C> plays the three in a test, so the machine never sleeps:</P>
+      <Ex name="system/session.test" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>They are told on Windows. On Linux they wait for D-Bus, so a program on Linux doesn&apos;t get them yet.</li>
+        <li><C>EndingSession</C> comes when Windows first asks whether the session may end. Listening never stops the session from ending. If another program stops it, the session goes on and nothing more is told; a later try is told again.</li>
+        <li>Each of the three is told as it comes, even right after the same one.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="stdlib/system/parts.kav" line={173} symbol="pub type SystemEvent" />
+        <SrcRef file={`${TESTS}/system-sleep-and-the-session-end-are-events.kav`} label="sleep, waking and the session's end, tested" />
       </div>
       <H2>A report&apos;s header</H2>
       <P>

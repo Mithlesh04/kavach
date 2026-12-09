@@ -186,7 +186,17 @@ export const destructuringDoc: LessonDoc = {
         <li>A list is taken apart by position. A name with no item left gets <C>none</C>, as <C>third</C> does.</li>
         <li><C>...rest</C> takes all the items after the others, as a list.</li>
         <li>A record is taken apart by field name; <C>age: years</C> gives the field another name.</li>
+        <li>
+          A dict is taken apart by key, in braces like a dict literal: <C>{"{\"host\": h}"}</C> reads the key{" "}
+          <C>&quot;host&quot;</C> into <C>h</C>, and a bare name such as <C>host</C> reads the key spelled like it. The
+          value&apos;s type says whether braces take apart a record or a dict. A dict pattern in brackets is a compile
+          error that says to write braces.
+        </li>
         <li><C>= &quot;8080&quot;</C> is a default, used when the value is missing.</li>
+        <li>
+          When the value is a list literal with an item for every name, or a <C>const</C> set to one, no name can be
+          missing, so each name gets the item&apos;s own type, not an optional.
+        </li>
         <li><C>_</C> skips an item you don&apos;t need.</li>
       </ul>
       <P>
@@ -200,6 +210,12 @@ export const destructuringDoc: LessonDoc = {
         place or by name. It works in <C>const</C>, <C>let</C> and a <C>for</C> loop&apos;s name, and inside a tuple:
       </P>
       <Ex name="variables/record-pattern" />
+      <H2>A dict pattern takes braces</H2>
+      <P>
+        A dict pattern is written in braces, as a dict literal is. Brackets, as older Kavach wrote it, are a compile
+        error that shows the form with braces:
+      </P>
+      <Ex name="variables/dict-pattern-brackets.fails" />
       <H2>Only a pattern that always fits</H2>
       <P>
         A pattern in <C>const</C>, <C>let</C> or <C>for</C> must fit every value it may get. One that may not, such as
@@ -209,6 +225,8 @@ export const destructuringDoc: LessonDoc = {
       <Ex name="variables/pattern-may-not-match.fails" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/01-basics/12-destructuring.md" label="spec 1.12 · destructuring" />
+        <SrcRef file="docs/spec/01-basics/12-destructuring.md" line={20} label="spec 1.12 · dict patterns" />
+        <SrcRef file="compiler/parser/src/patterns.rs" line={111} label="the brackets message" />
         <SrcRef file="tests/conformance/01-basics/destructuring-by-a-record-pattern.kav" label="record patterns, tested" />
         <SrcRef file="tests/conformance/01-basics/destructuring-refuses-a-pattern-that-may-not-match.kav" label="refused patterns, tested" />
         <SrcRef file="tests/conformance/04-control-flow/for-takes-items-apart-by-a-record-pattern.kav" label="in a for, tested" />

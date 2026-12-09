@@ -1,0 +1,1 @@
+error: `x in xs` isn't Kavach outside a `for`: write `xs.contains(x)` (spec 1.8)

@@ -6,7 +6,7 @@ import { Terminal } from "@/components/terminal";
 import type { LessonDoc } from "@/lib/chapter";
 import { loadProjectFiles } from "@/lib/samples";
 import { fileFigure } from "@/lib/spec-tables";
-import { Ex, Files, H2, Note, P } from "./parts";
+import { Ex, Files, H2, P } from "./parts";
 import { ModuleTable } from "./spec-table";
 
 // ---------- Testing › test blocks ----------
@@ -65,6 +65,11 @@ export const testBlocksDoc: LessonDoc = {
       </ul>
       <ModuleTable file="07-test.md" number="14.7" first="Tolerance" />
       <P>Giving one tolerance leaves the others at their defaults: <C>test.is_close(100.0, 101.0, rel: 0.01)</C> is <C>true</C>.</P>
+      <P>
+        A tolerance below 0 breaks the functions&apos; contract: a panic. Written out, <C>ulps: -1</C> is a compile
+        error. The spec makes a written <C>rel</C> or <C>abs</C> below 0 one too; not built yet, they compile and
+        panic.
+      </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/14-standard-library/07-test.md" line={28} label="spec 14.7 · close floats" />
         <SrcRef file="stdlib/test/test.kav" line={71} symbol="pub fn is_close" />
@@ -94,18 +99,35 @@ export const testBlocksDoc: LessonDoc = {
       </ul>
       <P>
         <C>with Net = fake</C>, <C>with Env = fake</C> and <C>with Clock = fake</C> give the other fakes the same way.
-        So do <C>with Window = fake</C> and <C>with Input = fake</C>; a test can also choose its window&apos;s events. See{" "}
-        <Link href="/docs/errors/testing/windows-in-tests/">Windows in tests</Link>.
       </P>
-      <Note>
-        Not built yet: <C>ask</C> in a <C>test</C> block getting generated answers, as in a generated test, so a test
-        never calls a model by chance, with <C>with Ai = real</C> for a test that means to. Today a <C>test</C>{" "}
-        block&apos;s <C>ask</C> calls the real model, so keep <C>ask</C> out of <C>test</C> blocks. A{" "}
-        <C>Clipboard</C> a <C>test</C> block uses is the real one today too.
-      </Note>
+      <H2>Devices are always fake</H2>
+      <P>
+        A test never reaches the machine&apos;s devices. A test given <C>Clipboard</C>, <C>Window</C>, <C>Input</C>,{" "}
+        <C>Serial</C>, <C>Audio</C>, <C>Microphone</C> or <C>Keychain</C> always gets its fake, with no{" "}
+        <C>with</C> needed. So a test can&apos;t change what a person copied, open a window or make a sound:
+      </P>
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The clipboard is a fake in memory, empty at the start: see <Link href="/docs/standard-library/clipboard/#in-tests">Clipboard</Link>.</li>
+        <li>Windows are in memory and get no events: <C>events()</C> gives <C>[]</C>. Dialogs cancel, <C>app.keep_awake</C> does nothing and <C>app.notify</C> shows nothing. There are no gamepads.</li>
+        <li>No serial port is connected: <C>devices.serial_ports()</C> gives <C>[]</C>, and <C>open_serial</C> fails with <C>NotFound</C>.</li>
+        <li>There is no sound device: <C>play</C>, <C>voice</C>, <C>stream</C>, <C>listen</C> and <C>record</C> fail with <C>AudioError.Unavailable</C>. Sounds are still made and read as usual.</li>
+        <li>The system&apos;s secret store is in memory, and empty at the start.</li>
+        <li>Writing <C>with Window = fake</C> or <C>with Input = fake</C> changes nothing, but <C>fake(events: [...])</C> still chooses a window&apos;s events: see <Link href="/docs/errors/testing/windows-in-tests/">Windows in tests</Link>.</li>
+      </ul>
+      <P>
+        Real devices are tried only by running a program. <C>ask</C> is the other way round: in a <C>test</C> block
+        it gets generated answers, as in a generated test, so a test never calls a model by chance. A test that means
+        to call the real model says <C>with Ai = real</C>. Only <C>Ai</C> takes <C>real</C>:
+      </P>
+      <Ex name="testing/real-disk.fails" />
       <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/11-testing.md" line={355} label="spec 11.8 · devices are fake" />
         <SrcRef file="tests/conformance/11-testing/tests-use-nothing-unless-given.kav" label="tested" />
         <SrcRef file="tests/conformance/11-testing/a-test-may-ask-for-the-fake-disk.kav" label="fake disk, tested" />
+        <SrcRef file="tests/conformance/11-testing/a-test-block-gets-the-fake-clipboard.kav" label="fake clipboard, tested" />
+        <SrcRef file="tests/conformance/11-testing/a-test-block-gets-the-fake-window.kav" label="fake window, tested" />
+        <SrcRef file="tests/conformance/11-testing/ask-in-a-test-gets-generated-answers.kav" label="ask, tested" />
+        <SrcRef file="tests/conformance/11-testing/only-ai-takes-real.kav" label="only Ai is real, tested" />
       </div>
       <H2>A test ends with its tasks</H2>
       <P>

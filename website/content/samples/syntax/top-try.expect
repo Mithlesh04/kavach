@@ -1,2 +1,3 @@
 $ kavach run src/main.kav
 error: NotFound(path: "notes.txt")
+  at src/main.kav:3

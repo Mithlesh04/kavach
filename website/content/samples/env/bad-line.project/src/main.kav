@@ -1,0 +1,4 @@
+fn main() uses Env, Console {
+    print("starting")
+    print(reveal(env("SHOP_NAME") catch "unset"))
+}

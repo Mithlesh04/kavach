@@ -1,0 +1,4 @@
+fn main() {
+    const n: UInt8 = 5
+    print(-n)
+}

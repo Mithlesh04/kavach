@@ -1,0 +1,11 @@
+$ kavach check
+error: sql: no keyword `selct`
+  --> src/main.kav:16:19
+   |
+16 |     const q = sql"selct id from orders"
+   |                   ^^^^^
+$ kavach fix
+src/main.kav: Write `select`
+src/main.kav: 1 fix
+$ kavach run
+select id from orders

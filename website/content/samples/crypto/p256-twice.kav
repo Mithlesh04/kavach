@@ -1,0 +1,13 @@
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.p256_secret()
+    const first = try crypto.p256_sign(key, "order 7".bytes())
+    const again = try crypto.p256_sign(key, "order 7".bytes())
+    print(first == again)
+    print(crypto.p256_verify(try crypto.p256_public(key), "order 7".bytes(), again))
+    const ed = crypto.ed25519_secret()
+    const one = try crypto.ed25519_sign(ed, "order 7".bytes())
+    const two = try crypto.ed25519_sign(ed, "order 7".bytes())
+    print(one == two)
+}

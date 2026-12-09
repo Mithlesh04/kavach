@@ -193,8 +193,22 @@ export const wholeMathDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>comb</C>, <C>perm</C> and <C>lcm</C> give an <C>Int?</C>: <C>none</C> when the result doesn&apos;t fit in an <C>Int</C>. <C>comb</C> and <C>perm</C> are 0 when <C>k</C> is above <C>n</C>.</li>
         <li><C>isqrt</C> works in whole numbers, so it is exact for every <C>Int</C>, even past the 53 bits a <C>Float</C> holds exactly.</li>
-        <li>A negative argument breaks a contract: a panic.</li>
+        <li><C>gcd(0, 0)</C> is <C>0</C>, and <C>lcm(0, n)</C> is <C>0</C>.</li>
+        <li>A negative argument, or a <C>factorial</C> past 20, breaks a contract: a panic.</li>
       </ul>
+      <P>
+        When the arguments are known while compiling, a call that breaks a contract always fails, so it is a compile
+        error. The same call with a value worked out while running panics:
+      </P>
+      <Ex name="math/known-contract.fails" />
+      <P>
+        The names in the table are the parameters&apos; names, so a call may name its arguments, as any call may:
+      </P>
+      <Ex name="math/named" />
+      <Note>
+        The spec makes <C>math.round(2.5, -1)</C> a compile error too. Not built yet: today it compiles, and panics
+        when it runs.
+      </Note>
       <P>A result that may be <C>none</C> is read with <C>if let</C>:</P>
       <Ex name="math/lottery" />
       <div className="flex flex-wrap gap-2.5">
@@ -203,6 +217,7 @@ export const wholeMathDoc: LessonDoc = {
         <SrcRef file="tests/conformance/14-standard-library/math-isqrt-of-a-negative-number-panics.kav" label="negative, tested" />
         <SrcRef file="stdlib/math/math.kav" line={61} symbol="isqrt" label="math.kav · isqrt" />
         <SrcRef file="stdlib/math/math.kav" line={83} symbol="comb" label="math.kav · comb" />
+        <SrcRef file="docs/spec/14-standard-library/05-math.md" line={46} label="spec 14.5 · known arguments" />
       </div>
     </>
   ),

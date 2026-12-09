@@ -1,0 +1,12 @@
+type Shape = Circle(radius: Float) | Rect(width: Float, height: Float)
+
+fn describe(s: Shape) -> String {
+    match s {
+        Shape.Rect(height, w) => `{height} by {w}`,
+        Shape.Circle(radius) => `radius {radius}`,
+    }
+}
+
+fn main() {
+    print(describe(Shape.Rect(width: 2.0, height: 5.0)))
+}

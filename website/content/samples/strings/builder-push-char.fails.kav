@@ -1,0 +1,5 @@
+fn main() {
+    let b = TextBuilder()
+    b.push('x')
+    print(b)
+}

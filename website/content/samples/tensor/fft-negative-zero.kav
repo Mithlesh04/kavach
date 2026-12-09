@@ -1,0 +1,7 @@
+use std.tensor
+
+fn main() {
+    const s = tensor.of([-0.0]).fft()
+    print(s.re.items)                 // -0.0, as the input holds one
+    print(s.re.items[0] == 0.0)       // and -0.0 equals 0.0
+}

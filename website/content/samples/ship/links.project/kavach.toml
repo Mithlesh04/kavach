@@ -1,0 +1,8 @@
+[package]
+name = "notes"
+version = "1.2.0"
+
+[build]
+identifier = "com.example.notes"
+url_schemes = ["notes"]
+file_types = [{ name = "Notes document", extensions = ["note"] }]

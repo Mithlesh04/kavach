@@ -7,11 +7,13 @@ fn palette(p: Preferences) -> String {
         Theme.Dark => "light text on black",
     }
     const motion = if p.reduced_motion { "no animations" } else { "animations" }
-    `{look}, {motion}, text {14.0 * p.text_scale} pt`
+    `{look}, {motion}, text {14.0 * p.text_scale} pt, caret blinks every {p.caret_blink_ms} ms`
 }
 
 fn main() {
-    // Made by hand here; window.preferences() reads the real ones.
-    const mine = Preferences(theme: Theme.Dark, accent: (r: 0.0, g: 0.47, b: 0.84), high_contrast: false, reduced_motion: true, text_scale: 1.5)
+    // Made by hand here; window.preferences() reads the real ones. The
+    // last four fields have defaults, so this leaves them out.
+    const mine = Preferences(theme: Theme.Dark, accent: (r: 0.0, g: 0.19, b: 0.66), high_contrast: false, reduced_motion: true, text_scale: 1.5)
     print(palette(mine))
+    print(`a double click: within {mine.double_click_ms} ms and {mine.double_click_distance} pixels`)
 }

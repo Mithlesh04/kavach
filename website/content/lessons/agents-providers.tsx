@@ -42,7 +42,7 @@ export const providersDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>It reads the key and puts it where <C>auth</C> says, so provider code never holds it.</li>
         <li>It sends the request, waits, retries, keeps the gates, applies <C>limit Ai</C>, and writes the journal and the audit log.</li>
-        <li>A dry run or a generated test calls no provider method.</li>
+        <li>A dry run, a generated test or a <C>test</C> block without <C>with Ai = real</C> calls no provider method.</li>
       </ul>
       <P>
         So a request is only a value. Here is the one <C>Anthropic()</C> writes for a <C>Model</C>. The key is not in it:{" "}

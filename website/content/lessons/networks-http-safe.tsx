@@ -41,9 +41,10 @@ export const httpSafeDoc: LessonDoc = {
         <li>The host is a name of ASCII letters, digits, <C>-</C>, <C>.</C> and <C>_</C>, at most 253 characters, or an IPv6 address in brackets: <C>http://[::1]:8080/</C>. A name past ASCII is written in its <C>xn--</C> form.</li>
         <li>A user and password before the host are refused: send them in an <C>authorization</C> header.</li>
         <li>A control character (a CR, LF, tab or NUL) anywhere in the URL is refused, and so is an empty or unreadable port.</li>
+        <li><C>BadUrl</C> is an error value, not a contract, so a bad URL written in the code compiles, and fails when the call runs.</li>
         <li><C>http.websocket_connect</C> takes <C>ws://</C> and <C>wss://</C> URLs by the same rules, and a session&apos;s <C>s.get(path)</C> takes its path by the rules of a path.</li>
       </ul>
-      <P>The path and its <C>?query</C> are sent as written, with a space and characters past ASCII percent-encoded. The <C>#fragment</C> is not sent:</P>
+      <P>The path and its <C>?query</C> are sent as written, with a space and characters past ASCII percent-encoded. The <C>#fragment</C> is not sent. The handler gets the path and the query apart:</P>
       <Ex name="http/path-encoded" />
       <H2>Putting text into a URL</H2>
       <P>

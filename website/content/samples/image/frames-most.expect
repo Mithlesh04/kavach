@@ -1,0 +1,4 @@
+3 frames
+BadImage(reason: "the frames of 2 × 1 pixels would take more than 23 bytes")
+the first frame of a cut file: 2 × 1
+all its frames: BadImage(reason: "this GIF file can't be read: Unexpected End of File")

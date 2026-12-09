@@ -1,1 +1,2 @@
+Regex("\\d+-\\d+")
 bad pattern: invalid pattern `(\d+`: unclosed group

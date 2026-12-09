@@ -2,7 +2,7 @@ use std.http
 use std.net
 
 fn echo(r: Request) -> Response {
-    http.text(200, r.path)
+    http.text(200, `{r.path} ? {r.query}`)
 }
 
 fn main() ! Error {

@@ -1,3 +1,4 @@
-Unavailable(reason: "`../saves` is not a program's name: write it without `/` or `\\`")
-Unavailable(reason: "`my/game` is not a program's name: write it without `/` or `\\`")
-Unavailable(reason: "`..` is not a program's name: write it without `/` or `\\`")
+Unavailable(reason: "`../saves` is not a program's name: write one folder name, without `/`, `\\` or `:`")
+Unavailable(reason: "`my/game` is not a program's name: write one folder name, without `/`, `\\` or `:`")
+Unavailable(reason: "`..` is not a program's name: write one folder name, without `/`, `\\` or `:`")
+Unavailable(reason: "`D:saves` is not a program's name: write one folder name, without `/`, `\\` or `:`")

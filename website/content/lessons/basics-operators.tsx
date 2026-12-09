@@ -78,6 +78,19 @@ export const arithmeticDoc: LessonDoc = {
         <li><C>div_floor</C> rounds down, and <C>mod</C> gives a remainder with the sign of the number you divide by, as Python&apos;s <C>{"//"}</C> and <C>%</C> do: <C>-4</C> and <C>2</C>.</li>
         <li>Use <C>mod</C> for anything that wraps around, such as days of the week: 3 days before day 1 is day <C>5</C>, never <C>-2</C>.</li>
       </ul>
+      <H2>A minus before a literal</H2>
+      <P>
+        A minus written right before a number literal belongs to it, so a method called on it gets the negative
+        number: <C>-7.abs()</C> is <C>7</C>. Before a name, <C>-</C> comes after the call: <C>-x.abs()</C> is{" "}
+        <C>-(x.abs())</C>. <C>**</C> is the one exception, as in mathematics: <C>-2 ** 2</C> is <C>-4</C>.
+      </P>
+      <Ex name="operators/minus-literal" />
+      <P>An unsigned number has no negative, so a minus before one is refused:</P>
+      <Ex name="operators/unsigned-minus.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/01-basics/08-operators.md" line={30} label="spec 1.8 · a minus and a literal" />
+        <SrcRef file="docs/spec/01-basics/08-operators.md" line={5} label="spec 1.8 · unsigned minus" />
+      </div>
     </>
   ),
 };
@@ -103,6 +116,12 @@ export const comparisonDoc: LessonDoc = {
       <Ex name="operators/comparison" />
       <P>There is one <C>==</C>, and it compares contents, so JavaScript&apos;s <C>===</C> isn&apos;t needed, and is refused with the fix:</P>
       <Ex name="habits/triple-eq.fails" />
+      <P>
+        <C>in</C> belongs to <C>for</C> alone. To ask whether a list holds a value, write <C>xs.contains(x)</C>, as
+        the message says:
+      </P>
+      <Ex name="operators/in-outside-for.fails" />
+      <SrcRef file="docs/spec/01-basics/08-operators.md" line={43} label="spec 1.8 · in belongs to for" />
       <H2>Chains</H2>
       <P>
         <C>18 &lt;= age &lt; 65</C> means <C>18 &lt;= age and age &lt; 65</C>, as in mathematics, and{" "}

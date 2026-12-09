@@ -1,0 +1,12 @@
+use std.random
+
+fn main() {
+    const k = random.key(3)
+    const z = k.normal<Float32>()
+    print(z.near(random.key(3).normal<Float32>()))   // the same key, the same number
+    const zs = (0..10_000).map(i => k.fold(i).normal<Float>())
+    const mean = zs.mean(z => z) ?? 0.0
+    const spread = zs.std(z => z) ?? 0.0
+    print(mean.abs() < 0.05)                         // near 0
+    print((spread - 1.0).abs() < 0.05)               // near 1
+}

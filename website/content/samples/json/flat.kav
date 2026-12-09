@@ -1,0 +1,14 @@
+use std.json
+
+fn main() {
+    const doc = json.parse(`\{"tags": ["a", "b"]}`, max_depth: 2) catch e => {
+        print(`refused: {e}`)
+        return
+    }
+    print(doc)
+    const deeper = json.parse(`\{"tags": [["a"]]}`, max_depth: 2) catch e => {
+        print(`refused: {e}`)
+        return
+    }
+    print(deeper)
+}

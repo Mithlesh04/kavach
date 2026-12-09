@@ -1,0 +1,8 @@
+fn port_of(text: String) -> Int {
+    Int(text) catch e => panic(`a bad port in the settings: {e}`)
+}
+
+fn main() {
+    print(port_of("8080"))
+    print(port_of("80a"))
+}

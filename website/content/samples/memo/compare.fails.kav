@@ -1,0 +1,6 @@
+fn save() -> Int { 1 }
+
+fn main() {
+    const a = save
+    print(a == save)
+}

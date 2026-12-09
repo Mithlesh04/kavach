@@ -200,6 +200,16 @@ export const httpServeDoc: LessonDoc = {
         <li>Each connection runs in a task of its own, so one slow client doesn&apos;t hold up the others.</li>
         <li>The status says what happened: <C>200</C> found, <C>201</C> made, <C>404</C> not found, <C>400</C> a bad request.</li>
       </ul>
+      <H2>The path and the query</H2>
+      <P>
+        <C>r.path</C> is the path alone, without the <C>?query</C>, so a route compares it as it is.{" "}
+        <C>r.query</C> is the text after <C>?</C>, as it was sent, and <C>&quot;&quot;</C> when there is none:
+      </P>
+      <Ex name="http/query" />
+      <P>
+        The query is raw text today: reading its names and values, decoded, is an open question in the spec.
+      </P>
+      <SrcRef file="docs/spec/14-standard-library/11-http.md" line={12} label="spec 14.11 · path and query" />
       <H2>Who sent it</H2>
       <P>
         <C>r.peer</C> is the address of whoever opened the connection, for limits per client. A request made by hand
