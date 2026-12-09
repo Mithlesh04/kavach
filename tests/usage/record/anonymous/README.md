@@ -17,7 +17,7 @@ A record value or type written inline, `(w: 2, h: 3)` and `(w: Int, h: Int)`, wi
 | [places-made-in-a-lambda](places-made-in-a-lambda.kav) | places | positive | Built by a lambda |
 | [mix-sort-by-a-field](mix-sort-by-a-field.kav) | mix | positive | Sorted by a field |
 | [edges-unicode-and-empty-text](edges-unicode-and-empty-text.kav) | edges | positive | Empty and Hindi text in fields |
-| [edges-fields-keep-order](edges-fields-keep-order.kav) | edges | positive | An anonymous record's fields keep the order written, not name order, in print, in JSON and in its schema (Known-bug) |
+| [edges-fields-keep-order](edges-fields-keep-order.kav) | edges | positive | An anonymous record's fields keep the order written, not name order, in print, in JSON and in its schema |
 | [misuse-field-of-another-type](misuse-field-of-another-type.kav) | misuse | negative | A field value of another type |
 | [misuse-a-field-it-lacks](misuse-a-field-it-lacks.kav) | misuse | negative | A field it doesn't have |
 | n/a | fails | | Checked when compiling: nothing about the record fails while running |

@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: std.json.stringify, std.json.schema
-// Known-bug: not built (spec 2.14)
 // expect output: (y: 2, x: 1)
 // expect output: {"y":2,"x":1}
 // expect output: ["y","x"]
