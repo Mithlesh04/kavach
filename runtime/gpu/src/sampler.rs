@@ -10,6 +10,7 @@
 //! depths, the sampler that compares (spec 15.3).
 
 use crate::Gpu;
+use crate::layout::View;
 
 /// What a texture's `sample` reads past its edges (spec 15.3).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -50,34 +51,38 @@ pub struct Sampling {
     pub edges: Edges,
 }
 
-/// The bind group layout on `g` of textures, each a canvas's depths
-/// when `depths` says so, and their samplers.
-pub(crate) fn layout(g: &Gpu, depths: &[bool]) -> wgpu::BindGroupLayout {
+/// The bind group layout on `g` of textures read as `views` say, and
+/// their samplers.
+pub(crate) fn layout(g: &Gpu, views: &[View]) -> wgpu::BindGroupLayout {
     let mut entries = vec![wgpu::BindGroupLayoutEntry {
         binding: 0,
         visibility: wgpu::ShaderStages::FRAGMENT,
         ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering),
         count: None,
     }];
-    for (k, depth) in depths.iter().enumerate() {
+    for (k, view) in views.iter().enumerate() {
         entries.push(wgpu::BindGroupLayoutEntry {
             binding: 1 + k as u32,
             visibility: wgpu::ShaderStages::FRAGMENT,
             ty: wgpu::BindingType::Texture {
-                sample_type: if *depth {
+                sample_type: if *view == View::Depth {
                     wgpu::TextureSampleType::Depth
                 } else {
                     wgpu::TextureSampleType::Float { filterable: true }
                 },
-                view_dimension: wgpu::TextureViewDimension::D2,
+                view_dimension: match view {
+                    View::Flat | View::Depth => wgpu::TextureViewDimension::D2,
+                    View::Layers => wgpu::TextureViewDimension::D2Array,
+                    View::Cube => wgpu::TextureViewDimension::Cube,
+                },
                 multisampled: false,
             },
             count: None,
         });
     }
-    if depths.contains(&true) {
+    if views.contains(&View::Depth) {
         entries.push(wgpu::BindGroupLayoutEntry {
-            binding: 1 + depths.len() as u32,
+            binding: 1 + views.len() as u32,
             visibility: wgpu::ShaderStages::FRAGMENT,
             ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Comparison),
             count: None,
@@ -131,21 +136,22 @@ fn comparing(g: &Gpu) -> &wgpu::Sampler {
 }
 
 /// The bind group giving textures `ids`, in order, to a draw on `g`
-/// through a pipeline of `layout`, whose fragment fn takes a texture for
-/// each of `depths`, a canvas's depths where it says so.
+/// through a pipeline of `layout`, whose fragment fn reads a texture
+/// as each of `views` says.
 pub(crate) fn group(
     g: &Gpu,
     layout: &wgpu::BindGroupLayout,
-    depths: &[bool],
+    views: &[View],
     ids: &[i64],
 ) -> Result<wgpu::BindGroup, String> {
-    let count = depths.len();
+    let count = views.len();
     if ids.len() != count {
         return Err(format!(
             "this pipeline's fragment fn takes {count} texture(s), and the draw gives {}",
             ids.len()
         ));
     }
+    let depths: Vec<bool> = views.iter().map(|v| *v == View::Depth).collect();
     let given = crate::texture::are_depths(ids);
     if let Some(k) = (0..count).find(|k| given[*k] != depths[*k]) {
         return Err(match depths[k] {
@@ -158,9 +164,9 @@ pub(crate) fn group(
         });
     }
     let (views, sampling): (Vec<_>, Vec<Sampling>) =
-        crate::texture::for_draw(g, ids)?.into_iter().unzip();
+        crate::texture::for_draw(g, ids, views)?.into_iter().unzip();
     // Depths are compared, with a sampler of their own.
-    let colors: Vec<Sampling> = (sampling.iter().zip(depths))
+    let colors: Vec<Sampling> = (sampling.iter().zip(&depths))
         .filter(|(_, d)| !**d)
         .map(|(s, _)| *s)
         .collect();

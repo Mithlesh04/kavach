@@ -5,12 +5,11 @@
 //! A pipeline's layout (spec 15.3): the first line of its WGSL module,
 //! `// draw f f | f f f | 1 | 0 | 0 | triangles | over`, gives the
 //! vertex's fields, the instance's, the shared value's words, whether it
-//! has depth (1), how many textures its fragment fn takes, and its shape
-//! and blending; then, each only when it or one after it is needed: how
-//! many lists its shared value holds (spec 15.3), how many colours its
-//! fragment fn gives (spec 14.24.1), and a letter for each texture, `c`
-//! a picture and `d` a canvas's depths (spec 15.3): `| 0 | 2`,
-//! `| 0 | 1 | c d`.
+//! has depth (1), how many textures its fragment fn takes, with a letter
+//! for each when not all are flat (`2 f d`, `View`), and its shape and
+//! blending; then, each only when it or one after it is needed: how many
+//! lists its shared value holds (spec 15.3) and how many colours its
+//! fragment fn gives (spec 14.24.1): `| 0 | 2`.
 
 /// What the first line of a pipeline's module says.
 #[derive(Clone, Debug, PartialEq)]
@@ -31,9 +30,42 @@ pub struct Layout {
     /// How many colours its fragment fn gives: 1, or one for each
     /// picture a frame draws into at once (spec 14.24.1).
     pub colors: usize,
-    /// For each texture its fragment fn takes, whether it is a canvas's
-    /// depths, compared with (spec 15.3).
-    pub depths: Vec<bool>,
+    /// How its fragment fn reads each texture it takes (spec 15.3).
+    pub views: Vec<View>,
+}
+
+/// How a fragment fn reads a texture (spec 15.3): its first layer, its
+/// layers by number, its six as a cube, or a canvas's depths, compared
+/// with; the first line names them `f`, `a`, `c` and `d`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum View {
+    Flat,
+    Layers,
+    Cube,
+    Depth,
+}
+
+/// How a fragment fn reads each texture, from the first line's textures
+/// part: their number, then a letter for each when not all are flat
+/// (`2 f c`).
+pub fn read_views(part: &str) -> Option<Vec<View>> {
+    let mut words = part.split_whitespace();
+    let count: usize = words.next()?.parse().ok()?;
+    let mut views = Vec::new();
+    for w in words {
+        views.push(match w {
+            "f" => View::Flat,
+            "a" => View::Layers,
+            "c" => View::Cube,
+            "d" => View::Depth,
+            _ => return None,
+        });
+    }
+    match views.len() {
+        0 => Some(vec![View::Flat; count]),
+        n if n == count => Some(views),
+        _ => None,
+    }
 }
 
 /// How a pipeline blends its colours with what is there (spec 15.3).
@@ -77,28 +109,15 @@ impl Blend {
 pub fn layout(wgsl: &str) -> Option<Layout> {
     let line = wgsl.lines().next()?.strip_prefix("// draw ")?;
     let parts: Vec<&str> = line.split('|').map(str::trim).collect();
-    let (vertex, instance, shared, depth, textures, shape, blend, lists, colors, kinds) =
-        match parts[..] {
-            [v, i, s] => (v, i, s, "0", "0", "triangles", "over", "0", "1", None),
-            [v, i, s, d, t] => (v, i, s, d, t, "triangles", "over", "0", "1", None),
-            [v, i, s, d, t, sh, b] => (v, i, s, d, t, sh, b, "0", "1", None),
-            [v, i, s, d, t, sh, b, l] => (v, i, s, d, t, sh, b, l, "1", None),
-            [v, i, s, d, t, sh, b, l, c] => (v, i, s, d, t, sh, b, l, c, None),
-            [v, i, s, d, t, sh, b, l, c, k] => (v, i, s, d, t, sh, b, l, c, Some(k)),
-            _ => return None,
-        };
-    let textures: usize = textures.parse().ok()?;
-    let depths = match kinds {
-        None => vec![false; textures],
-        Some(k) => (k.split_whitespace())
-            .map(|l| match l {
-                "c" => Some(false),
-                "d" => Some(true),
-                _ => None,
-            })
-            .collect::<Option<Vec<bool>>>()
-            .filter(|all| all.len() == textures)?,
+    let (vertex, instance, shared, depth, textures, shape, blend, lists, colors) = match parts[..] {
+        [v, i, s] => (v, i, s, "0", "0", "triangles", "over", "0", "1"),
+        [v, i, s, d, t] => (v, i, s, d, t, "triangles", "over", "0", "1"),
+        [v, i, s, d, t, sh, b] => (v, i, s, d, t, sh, b, "0", "1"),
+        [v, i, s, d, t, sh, b, l] => (v, i, s, d, t, sh, b, l, "1"),
+        [v, i, s, d, t, sh, b, l, c] => (v, i, s, d, t, sh, b, l, c),
+        _ => return None,
     };
+    let views = read_views(textures)?;
     let formats = |s: &str| {
         s.split_whitespace()
             .map(|f| match f {
@@ -114,7 +133,7 @@ pub fn layout(wgsl: &str) -> Option<Layout> {
         instance: formats(instance)?,
         shared: shared.parse().ok()?,
         depth: depth == "1",
-        textures,
+        textures: views.len(),
         shape: match shape {
             "triangles" => wgpu::PrimitiveTopology::TriangleList,
             "lines" => wgpu::PrimitiveTopology::LineList,
@@ -129,7 +148,7 @@ pub fn layout(wgsl: &str) -> Option<Layout> {
         },
         lists: lists.parse().ok()?,
         colors: colors.parse().ok().filter(|c| (1..=4).contains(c))?,
-        depths,
+        views,
     })
 }
 
@@ -188,31 +207,27 @@ mod tests {
     }
 
     #[test]
-    fn the_first_line_says_which_textures_are_depths() {
-        let table: [(&str, Option<&[bool]>); 5] = [
+    fn the_first_line_says_how_each_texture_is_read() {
+        use super::View::{Cube, Depth, Flat, Layers};
+        let table: [(&str, Option<&[super::View]>); 6] = [
             (
                 "// draw f |  | 0 | 0 | 2 | triangles | over",
-                Some(&[false, false]),
+                Some(&[Flat, Flat]),
             ),
             (
-                "// draw f |  | 0 | 0 | 2 | triangles | over | 0 | 1 | c d",
-                Some(&[false, true]),
+                "// draw f |  | 0 | 0 | 2 f d | triangles | over",
+                Some(&[Flat, Depth]),
             ),
+            ("// draw f |  | 0 | 0 | 2 a c", Some(&[Layers, Cube])),
             (
-                "// draw f |  | 0 | 0 | 1 | triangles | over | 0 | 1 | d",
-                Some(&[true]),
+                "// draw f |  | 0 | 0 | 1 d | triangles | over | 0 | 2",
+                Some(&[Depth]),
             ),
-            (
-                "// draw f |  | 0 | 0 | 2 | triangles | over | 0 | 1 | d",
-                None,
-            ),
-            (
-                "// draw f |  | 0 | 0 | 1 | triangles | over | 0 | 1 | x",
-                None,
-            ),
+            ("// draw f |  | 0 | 0 | 2 d | triangles | over", None),
+            ("// draw f |  | 0 | 0 | 1 x | triangles | over", None),
         ];
         for (line, want) in table {
-            let got = layout(line).map(|l| l.depths);
+            let got = layout(line).map(|l| l.views);
             assert_eq!(got.as_deref(), want, "{line}");
         }
     }

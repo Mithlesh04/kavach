@@ -48,6 +48,8 @@ mod tests_draw_lists;
 #[cfg(test)]
 mod tests_kernel;
 #[cfg(test)]
+mod tests_layers;
+#[cfg(test)]
 mod tests_targets;
 #[cfg(test)]
 mod tests_ui;

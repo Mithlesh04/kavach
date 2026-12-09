@@ -122,8 +122,8 @@ pub(crate) struct Walk<'t> {
     /// The lists of a draw's shared value a vertex or fragment fn reads:
     /// its parameter and the field's name (spec 15.3).
     pub(crate) fields: Vec<(DefId, String)>,
-    /// Each texture read so far, by name, and how: `sample` or
-    /// `sample_compare` (spec 15.3).
+    /// Each texture read so far, by name, and how: `sample` (or
+    /// `sample_dir`) or `sample_compare` (spec 15.3).
     read_as: HashMap<String, String>,
 }
 
@@ -225,7 +225,7 @@ impl<'t> Walk<'t> {
             && !matches!(t, Ty::Unit | Ty::Never | Ty::Error | Ty::Range(_))
         {
             if *t == c.builtin_ty("Texture") {
-                let why = "a `gpu fn` reads a `Texture` only with `t.sample(u, v)` (spec 15.3)";
+                let why = "a `gpu fn` reads a `Texture` only with `t.sample(u, v)` or `t.sample_dir(x, y, z)` (spec 15.3)";
                 self.errors.push((e.span, why.to_string()));
                 return;
             }
@@ -422,20 +422,25 @@ impl<'t> Walk<'t> {
             // A fragment fn's texture, read, as a picture or as depths;
             // one texture is read one way (spec 15.3).
             ExprKind::Field { base, name, .. }
-                if matches!(name.name.as_str(), "sample" | "sample_compare")
+                if matches!(name.name.as_str(), "sample" | "sample_dir" | "sample_compare")
                     && self.types.get(&(base.span.start, base.span.end))
                         == Some(&c.builtin_ty("Texture")) =>
             {
                 let ExprKind::Name(id) = &base.kind else { return };
-                let how = self.read_as.entry(id.name.clone()).or_insert(name.name.clone());
-                if *how != name.name {
+                // `sample_dir` reads a picture, as `sample` does.
+                let kind = match name.name.as_str() {
+                    "sample_compare" => "sample_compare",
+                    _ => "sample",
+                };
+                let how = self.read_as.entry(id.name.clone()).or_insert(kind.into());
+                if how != kind {
                     let why = format!("`{}` is read with both `sample` and `sample_compare`: a texture is a picture or a canvas's depths, not both (spec 15.3)", id.name);
                     self.errors.push((e.span, why));
                 }
             }
             _ => self.no(
                 e.span,
-                "this call: only other `gpu fn`s, conversions, `abs`, `min`, `max`, `clamp`, and a texture's `sample` or `sample_compare`",
+                "this call: only other `gpu fn`s, conversions, `abs`, `min`, `max`, `clamp`, and a texture's `sample`, `sample_dir` or `sample_compare`",
             ),
         }
     }

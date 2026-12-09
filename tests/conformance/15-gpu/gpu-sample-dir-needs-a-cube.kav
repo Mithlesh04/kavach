@@ -1,0 +1,14 @@
+// Rule: `sample_dir` on a texture that isn't 6 square layers is a panic (a contract).
+// Spec: 15.3
+// Checks: misuse
+// expect panic
+
+use std.gpu
+
+fn main() uses Window, Console {
+    const one_layer: [UInt8] = [255, 0, 0, 255]
+    match gpu.texture(1, 1, one_layer) {
+        ok(t) => print(t.sample_dir(1.0, 0.0, 0.0)),
+        err(_) => panic("no GPU: no texture to read"),
+    }
+}

@@ -336,8 +336,7 @@ impl<'a> Interp<'a> {
                     edges: kavach_runtime_gpu::texture::Edges::of(i64::from(fit(4))),
                 };
                 let made = kavach_runtime_gpu::texture::texture_of(
-                    fit(0),
-                    fit(1),
+                    (fit(0), fit(1), fit(5).max(1)),
                     &pixels,
                     fit(2),
                     sampling,

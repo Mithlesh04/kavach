@@ -5,10 +5,14 @@
 //! Textures (spec 15.3): pictures a `gpu fragment fn` reads with
 //! `sample`, kept on the GPU by number, each with how it is sampled
 //! (`sampler.rs`). A texture has four channels (sRGB colours and
-//! opacity) or one (spec 14.24.1), and part of it can be changed.
+//! opacity) or one (spec 14.24.1), and part of it can be changed. It has
+//! one layer or more, and six square ones are a cube map; a fragment fn
+//! reads each texture as one picture, by layer, as a cube, or as a
+//! canvas's depths (`View`).
 
 use crate::Gpu;
 use crate::devices::gpu;
+pub use crate::layout::{View, read_views};
 pub use crate::sampler::{Edges, Sampling};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
@@ -16,11 +20,19 @@ use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 /// The largest width or height a texture may have (spec 14.24).
 pub const MOST: u32 = 8192;
 
+/// The most layers a texture may have (spec 15.3).
+pub const MOST_LAYERS: u32 = 256;
+
 /// A texture kept by number: what draws read, and what it is.
 pub(crate) struct Kept {
     /// The device it is on: one lost takes it along (spec 14.24.6).
     gpu: &'static Gpu,
+    /// Its first layer, the one picture.
     pub(crate) view: Arc<wgpu::TextureView>,
+    /// All its layers, and the cube of six square ones: `None` for a
+    /// canvas's or a compressed texture.
+    layers: Option<wgpu::TextureView>,
+    cube: Option<wgpu::TextureView>,
     /// Kept for changing part of it; `None` for compressed blocks.
     texture: Option<wgpu::Texture>,
     /// Sampled to the nearest pixel or blended, and past its edges.
@@ -53,6 +65,8 @@ pub(crate) fn keep(
         Kept {
             gpu,
             view,
+            layers: None,
+            cube: None,
             texture,
             sampling,
             channels,
@@ -80,6 +94,32 @@ pub(crate) fn are_depths(ids: &[i64]) -> Vec<bool> {
         .collect()
 }
 
+/// The views of `texture`'s layers: its first, all of them, and the cube
+/// when they are six square ones.
+fn views(
+    texture: &wgpu::Texture,
+) -> (
+    wgpu::TextureView,
+    wgpu::TextureView,
+    Option<wgpu::TextureView>,
+) {
+    let of = |dimension, layers| {
+        texture.create_view(&wgpu::TextureViewDescriptor {
+            dimension: Some(dimension),
+            array_layer_count: Some(layers),
+            ..Default::default()
+        })
+    };
+    let n = texture.depth_or_array_layers();
+    let cube = (n == 6 && texture.width() == texture.height())
+        .then(|| of(wgpu::TextureViewDimension::Cube, 6));
+    (
+        of(wgpu::TextureViewDimension::D2, 1),
+        of(wgpu::TextureViewDimension::D2Array, n),
+        cube,
+    )
+}
+
 fn textures() -> MutexGuard<'static, Textures> {
     static TEXTURES: OnceLock<Mutex<Textures>> = OnceLock::new();
     TEXTURES
@@ -88,15 +128,24 @@ fn textures() -> MutexGuard<'static, Textures> {
         .unwrap_or_else(|e| e.into_inner())
 }
 
-/// Why `pixels` can't be a `width` × `height` picture of `channels`
-/// bytes a pixel, if they can't.
-fn check(width: u32, height: u32, channels: u32, pixels: &[u8]) -> Result<(), String> {
+/// Why `pixels` can't be `layers` pictures `width` × `height` of
+/// `channels` bytes a pixel, if they can't.
+fn check(
+    (width, height, layers): (u32, u32, u32),
+    channels: u32,
+    pixels: &[u8],
+) -> Result<(), String> {
     if !(1..=MOST).contains(&width) || !(1..=MOST).contains(&height) {
         return Err(format!(
             "a texture is 1 to {MOST} pixels wide and high, not {width} × {height}"
         ));
     }
-    let want = u64::from(width) * u64::from(height) * u64::from(channels);
+    if !(1..=MOST_LAYERS).contains(&layers) {
+        return Err(format!(
+            "a texture has 1 to {MOST_LAYERS} layers, not {layers}"
+        ));
+    }
+    let want = u64::from(width) * u64::from(height) * u64::from(channels) * u64::from(layers);
     if pixels.len() as u64 != want {
         return Err(format!(
             "{width} × {height} pixels take {want} bytes, and {} were given",
@@ -110,25 +159,26 @@ fn check(width: u32, height: u32, channels: u32, pixels: &[u8]) -> Result<(), St
 /// green, blue and opacity, in sRGB), row by row from the top: its
 /// number, or why there is none.
 pub fn texture(width: u32, height: u32, pixels: &[u8]) -> Result<i64, String> {
-    texture_of(width, height, pixels, 4, Sampling::default())
+    texture_of((width, height, 1), pixels, 4, Sampling::default())
 }
 
 /// A texture of `channels` bytes a pixel (4, as `texture` takes, or 1,
-/// a value from 0 to 1 each, not a colour), sampled as `sampling` says:
-/// its number, or why there is none (spec 14.24.1).
+/// a value from 0 to 1 each, not a colour), sampled as `sampling` says,
+/// `size` its width, height and layers, one after another in `pixels`:
+/// its number, or why there is none (spec 14.24.1, 15.3).
 pub fn texture_of(
-    width: u32,
-    height: u32,
+    size: (u32, u32, u32),
     pixels: &[u8],
     channels: u32,
     sampling: Sampling,
 ) -> Result<i64, String> {
-    check(width, height, channels, pixels)?;
+    check(size, channels, pixels)?;
+    let (width, height, layers) = size;
     let g = gpu().ok_or("this machine has no GPU")?;
     let size = wgpu::Extent3d {
         width,
         height,
-        depth_or_array_layers: 1,
+        depth_or_array_layers: layers,
     };
     let texture = g.device.create_texture(&wgpu::TextureDescriptor {
         label: Some("kavach texture"),
@@ -156,8 +206,12 @@ pub fn texture_of(
         },
         size,
     );
-    let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
-    Ok(keep(g, Arc::new(view), Some(texture), sampling, channels))
+    let (view, all, cube) = views(&texture);
+    let n = keep(g, Arc::new(view), Some(texture), sampling, channels);
+    if let Some(k) = textures().all.get_mut(&n) {
+        (k.layers, k.cube) = (Some(all), cube);
+    }
+    Ok(n)
 }
 
 /// Changes the part of texture `n` from pixel `(x, y)`, `width` ×
@@ -170,7 +224,7 @@ pub fn update(n: i64, at: (u32, u32), size: (u32, u32), pixels: &[u8]) -> Result
     let g = kept.gpu;
     let texture = (kept.texture.as_ref()).ok_or("a compressed texture can't be changed")?;
     let ((x, y), (w, h)) = (at, size);
-    check(w, h, kept.channels, pixels)?;
+    check((w, h, 1), kept.channels, pixels)?;
     if u64::from(x) + u64::from(w) > u64::from(texture.width())
         || u64::from(y) + u64::from(h) > u64::from(texture.height())
     {
@@ -273,20 +327,36 @@ pub fn compressed(bytes: &[u8], edges: Edges) -> Result<(i64, u32, u32), (&'stat
     ))
 }
 
-/// Each texture of `ids`, as a draw on `g` reads it: its view and how it
-/// is sampled. One made on a GPU since lost is an error (spec 14.24.6).
+/// Each texture of `ids`, as a draw on `g` reads it, as `wanted` says:
+/// its view and how it is sampled. One made on a GPU since lost is an error (spec 14.24.6).
 pub(crate) fn for_draw(
     g: &Gpu,
     ids: &[i64],
-) -> Result<Vec<(Arc<wgpu::TextureView>, Sampling)>, String> {
+    wanted: &[View],
+) -> Result<Vec<(wgpu::TextureView, Sampling)>, String> {
     let t = textures();
-    (ids.iter())
-        .map(|n| {
+    (ids.iter().zip(wanted).enumerate())
+        .map(|(at, (n, view))| {
             let k = t.all.get(n).ok_or("a texture of this draw is gone")?;
             if !k.gpu.is(g) {
                 return Err(crate::lost::TEXTURE_LOST.into());
             }
-            Ok((Arc::clone(&k.view), k.sampling))
+            let picked = match view {
+                View::Flat | View::Depth => Some((*k.view).clone()),
+                View::Layers => k.layers.clone(),
+                View::Cube => k.cube.clone(),
+            };
+            let picked = picked.ok_or_else(|| match view {
+                View::Cube => format!(
+                    "texture {} of this draw is read as a cube map, and isn't 6 square layers",
+                    at + 1
+                ),
+                _ => format!(
+                    "texture {} of this draw is read by layer, and a canvas's or a compressed texture has none",
+                    at + 1
+                ),
+            })?;
+            Ok((picked, k.sampling))
         })
         .collect()
 }

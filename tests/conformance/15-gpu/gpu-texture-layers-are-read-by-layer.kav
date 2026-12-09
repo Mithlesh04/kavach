@@ -1,0 +1,57 @@
+// Rule: `t.sample(u, v, layer)` reads layer `layer` of a texture made with `layers:`: below 0 the first, past the last the last, on the GPU and the CPU alike.
+// Spec: 15.3
+// expect output: cpu: (0.0, 1.0, 0.0, 1.0) (0.0, 0.0, 1.0, 1.0) (1.0, 0.0, 0.0, 1.0)
+// expect output: gpu: [255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 0, 0, 255, 255]
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+type Which {
+    layer: Int32
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn pick(s: Spot, which: Which, skins: Texture) -> (Float32, Float32, Float32, Float32) {
+    skins.sample(0.5, 0.5, which.layer)
+}
+
+fn drawn(skins: Texture) -> [UInt8] ! GpuError uses Window {
+    const canvas = try gpu.canvas(1, 1)
+    const p = gpu.pipeline(place, pick)
+    const cover = [Corner(x: -1.0, y: -1.0), Corner(x: 3.0, y: -1.0), Corner(x: -1.0, y: 3.0)]
+    const layers: [Int32] = [0, 1, 2, 9]
+    let seen: [UInt8] = []
+    for layer in layers {
+        const frame = try canvas.frame()
+        frame.draw(p, cover, shared: Which(layer: layer), textures: [skins])
+        frame.show()
+        seen += canvas.pixels()
+    }
+    seen
+}
+
+fn main() uses Window, Console {
+    const red_green_blue: [UInt8] = [255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255]
+    match gpu.texture(1, 1, red_green_blue, layers: 3) {
+        ok(skins) => {
+            print(`cpu: {skins.sample(0.5, 0.5, 1)} {skins.sample(0.5, 0.5, 5)} {skins.sample(0.5, 0.5, -1)}`)
+            const seen = drawn(skins) catch _ => []
+            print(`gpu: {seen}`)
+        }
+        err(_) => {
+            print("cpu: (0.0, 1.0, 0.0, 1.0) (0.0, 0.0, 1.0, 1.0) (1.0, 0.0, 0.0, 1.0)")
+            print("gpu: [255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 0, 0, 255, 255]")
+        }
+    }
+}

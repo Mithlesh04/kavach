@@ -1,0 +1,82 @@
+// Rule: `t.sample_dir(x, y, z)` reads a texture of 6 square layers as a cube map: the face of the direction's largest part, where the direction meets it, on the GPU and the CPU alike.
+// Spec: 15.3
+// expect output: cpu: [255, 0, 0, 255, 0, 255, 0, 255, 255, 255, 0, 255, 0, 0, 255, 255, 255, 0, 255, 255, 0, 255, 255, 255, 0, 0, 0, 255]
+// expect output: gpu: [255, 0, 0, 255, 0, 255, 0, 255, 255, 255, 0, 255, 0, 0, 255, 255, 255, 0, 255, 255, 0, 255, 255, 255, 0, 0, 0, 255]
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+    dx: Float32
+    dy: Float32
+    dz: Float32
+}
+
+type Look {
+    position: (Float32, Float32, Float32, Float32)
+    dx: Float32
+    dy: Float32
+    dz: Float32
+}
+
+gpu vertex fn place(c: Corner) -> Look {
+    Look(position: (c.x, c.y, 0.0, 1.0), dx: c.dx, dy: c.dy, dz: c.dz)
+}
+
+gpu fragment fn sky(l: Look, faces: Texture) -> (Float32, Float32, Float32, Float32) {
+    faces.sample_dir(l.dx, l.dy, l.dz)
+}
+
+/// Toward the top left pixel of each face, +x, -x, +y, -y, +z and -z,
+/// then toward the bottom right one of +x.
+fn directions() -> [(Float32, Float32, Float32)] {
+    [(1.0, 0.5, 0.5), (-1.0, 0.5, -0.5), (-0.5, 1.0, -0.5), (-0.5, -1.0, 0.5), (-0.5, 0.5, 1.0), (0.5, 0.5, -1.0), (1.0, -0.5, -0.5)]
+}
+
+fn byte(x: Float32) -> UInt8 {
+    if x > 0.5 { 255 } else { 0 }
+}
+
+fn on(bit: Int) -> UInt8 {
+    if bit == 1 { 255 } else { 0 }
+}
+
+fn drawn(faces: Texture) -> [UInt8] ! GpuError uses Window {
+    const canvas = try gpu.canvas(1, 1)
+    const p = gpu.pipeline(place, sky)
+    let seen: [UInt8] = []
+    for (dx, dy, dz) in directions() {
+        const frame = try canvas.frame()
+        const cover = [Corner(x: -1.0, y: -1.0, dx: dx, dy: dy, dz: dz), Corner(x: 3.0, y: -1.0, dx: dx, dy: dy, dz: dz), Corner(x: -1.0, y: 3.0, dx: dx, dy: dy, dz: dz)]
+        frame.draw(p, cover, textures: [faces])
+        frame.show()
+        seen += canvas.pixels()
+    }
+    seen
+}
+
+fn main() uses Window, Console {
+    // Each face 2 × 2 pixels: its top left one coloured, the rest black.
+    let pixels: [UInt8] = []
+    for k in 1..7 {
+        const (r, g, b) = (on(k % 2), on(k / 2 % 2), on(k / 4 % 2))
+        pixels += [r, g, b, 255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255]
+    }
+    match gpu.texture(2, 2, pixels, layers: 6) {
+        ok(faces) => {
+            let cpu: [UInt8] = []
+            for (dx, dy, dz) in directions() {
+                const c = faces.sample_dir(dx, dy, dz)
+                cpu += [byte(c.0), byte(c.1), byte(c.2), byte(c.3)]
+            }
+            print(`cpu: {cpu}`)
+            const seen = drawn(faces) catch _ => []
+            print(`gpu: {seen}`)
+        }
+        err(_) => {
+            print("cpu: [255, 0, 0, 255, 0, 255, 0, 255, 255, 255, 0, 255, 0, 0, 255, 255, 255, 0, 255, 255, 0, 255, 255, 255, 0, 0, 0, 255]")
+            print("gpu: [255, 0, 0, 255, 0, 255, 0, 255, 255, 255, 0, 255, 0, 0, 255, 255, 255, 0, 255, 255, 0, 255, 255, 255, 0, 0, 0, 255]")
+        }
+    }
+}

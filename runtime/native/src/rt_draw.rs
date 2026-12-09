@@ -165,7 +165,7 @@ crate::rt_data::entry!(kv_rt_draw, |op, a, b, c, _code, line| {
             }
         }
         // `a` the list (owned) of width, height, channels, 1 for nearest
-        // and the edges' number; the pixels in list `b` (owned).
+        // the edges' number and layers; the pixels in list `b` (owned).
         RtOp::DrawTexture => {
             let s = ints(a);
             let part = |k: usize| fit(s.get(k).copied().unwrap_or(0));
@@ -175,8 +175,13 @@ crate::rt_data::entry!(kv_rt_draw, |op, a, b, c, _code, line| {
                 nearest: part(3) == 1,
                 edges: kavach_runtime_gpu::texture::Edges::of(s.get(4).copied().unwrap_or(0)),
             };
-            kavach_runtime_gpu::texture::texture_of(part(0), part(1), &pixels, part(2), sampling)
-                .unwrap_or_else(|why| fail(&why))
+            kavach_runtime_gpu::texture::texture_of(
+                (part(0), part(1), part(5).max(1)),
+                &pixels,
+                part(2),
+                sampling,
+            )
+            .unwrap_or_else(|why| fail(&why))
         }
         RtOp::DrawDropTexture => {
             kavach_runtime_gpu::texture::drop_texture(a);

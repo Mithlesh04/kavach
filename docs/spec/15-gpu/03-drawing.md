@@ -101,7 +101,7 @@ frame.draw(tiles, square, textures: [skin])
 - A color from `sample` is blended between the four pixels nearest the spot, red, green, blue and opacity, each from 0 to 1. A spot past an edge takes the edge's pixels, unless the texture was made with other `edges:` (below).
 - A texture's colors are in sRGB, as image files and screens have them: a texture sampled and drawn as it is shows its own pixels.
 - `frame.draw` gives one texture for each `Texture` the fragment fn takes, in order, as `textures:`. Leaving `textures:` out when the fragment fn takes one is a compile error; a list of another length is a panic.
-- `sample` is the one call on a `Texture` a `gpu fn` can make, and only a `gpu fragment fn` takes textures. On the CPU, `sample` reads the same pixels and gives the same colors, up to rounding.
+- `sample`, `sample_dir` and `sample_compare` (below) are the calls on a `Texture` a `gpu fn` can make, and only a `gpu fragment fn` takes textures. On the CPU, `sample` reads the same pixels and gives the same colors, up to rounding.
 
 **Past the edges.** A floor or a wall shows one small picture many times over. `gpu.texture(…, edges: Edges.Repeat)` makes a texture whose `sample` past an edge reads the texture again, so `u` from 0 to 4 shows it four times across:
 
@@ -120,6 +120,54 @@ frame.draw(floor, ground, textures: [stone])   // its vertices give u and v from
 - `edges:` is given to `gpu.texture` and `gpu.compressed_texture`. A canvas's texture (14.24.1) takes the edge's pixels.
 - The textures of one draw share their edges, as they share `nearest` (14.24.1): textures of two kinds of edges in one draw is a panic.
 - `texture.edges` is what it was made with.
+
+### Layers and cube maps
+
+A texture can hold several pictures of one size, its **layers**: the frames of an animation, the ground's kinds of soil, the six faces of a sky. `gpu.texture(width, height, pixels, layers: n)` takes the `n` pictures one after another in `pixels`. `t.sample(u, v, layer)` reads layer `layer`, an `Int32`; `t.sample(u, v)` reads layer 0:
+
+```kavach
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+    u: Float32
+    v: Float32
+    soil: Float32
+}
+
+gpu fragment fn ground(s: Spot, soils: Texture) -> (Float32, Float32, Float32, Float32) {
+    soils.sample(s.u, s.v, Int32(s.soil))
+}
+
+const soils = try gpu.texture(64, 64, grass + sand + rock, layers: 3)
+```
+
+- A layer below 0 reads layer 0, and one past the last reads the last, on the GPU and on the CPU alike. Layers are never blended with each other.
+- `layers:` is 1 to 256. `pixels` then has `width * height * 4 * layers` bytes, or `width * height * layers` for one channel; another length is a panic (a contract).
+
+A texture of 6 square layers is also a **cube map**: the faces of a cube seen from its middle, for a sky or the reflections around a shiny thing. `t.sample_dir(x, y, z)` gives its colour in direction `(x, y, z)` from the middle: the face the direction meets, at the spot where it meets it. Only the direction counts, not its length.
+
+```kavach
+gpu fragment fn sky(s: Look, faces: Texture) -> (Float32, Float32, Float32, Float32) {
+    faces.sample_dir(s.x, s.y, s.z)
+}
+
+const faces = try gpu.texture(512, 512, right + left + top + bottom + front + back, layers: 6)
+```
+
+The layers are the faces in this order, as GPUs keep them. The face is the one of the direction's largest part; `u` and `v` on it grow toward the parts the table names, `m` being the largest part's size:
+
+| Layer | Face | `u` | `v` |
+|---|---|---|---|
+| 0 | `+x` | `(1 - z / m) / 2` | `(1 - y / m) / 2` |
+| 1 | `-x` | `(1 + z / m) / 2` | `(1 - y / m) / 2` |
+| 2 | `+y` | `(1 + x / m) / 2` | `(1 + z / m) / 2` |
+| 3 | `-y` | `(1 + x / m) / 2` | `(1 - z / m) / 2` |
+| 4 | `+z` | `(1 + x / m) / 2` | `(1 - y / m) / 2` |
+| 5 | `-z` | `(1 - x / m) / 2` | `(1 - y / m) / 2` |
+
+- `sample_dir` on a texture that isn't 6 square layers is a panic (a contract): on the CPU at the call, on the GPU at the draw. The direction `(0, 0, 0)` reads as `(1, 0, 0)`.
+- Near a face's edge, the GPU blends the pixels of the two faces that meet there, so a sky shows no seam; the CPU takes the edge pixels of the one face. Away from the edges they give the same colours, up to rounding. Where two parts are equally large, the CPU takes `z`'s face before `y`'s, and `y`'s before `x`'s. **(For a maintainer's review, 2026-12-09.)**
+- In a fragment fn, a cube map read by `sample(u, v, layer)` too reads that face, as on the CPU.
+- A canvas's texture and a compressed texture have one layer and no cube: a fragment fn that reads them by layer or by direction is a panic at the draw. **(For a maintainer's review, 2026-12-09.)**
 
 ### Lines and points
 

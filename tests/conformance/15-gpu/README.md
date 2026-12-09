@@ -30,7 +30,7 @@ Conformance tests for spec chapter [15. GPU](../../../docs/spec/15-gpu/README.md
 | 15.3 | [gpu-pipeline-depth-is-true-or-false.kav](gpu-pipeline-depth-is-true-or-false.kav) | `depth:` of `gpu.pipeline` is written `true` or `false`: it is part of the pipeline, compiled before it draws. | compile error |
 | 15.3 | [gpu-fragment-fn-takes-textures-after-its-input.kav](gpu-fragment-fn-takes-textures-after-its-input.kav) | After what the vertex fn gives, a gpu fragment fn takes only `Texture`s. | compile error |
 | 15.3 | [frame-draw-gives-the-textures-its-fragment-fn-reads.kav](frame-draw-gives-the-textures-its-fragment-fn-reads.kav) | `frame.draw` gives the textures its pipeline's fragment fn takes, as `textures:`. | compile error |
-| 15.3 | [gpu-fn-reads-a-texture-only-by-sample.kav](gpu-fn-reads-a-texture-only-by-sample.kav) | `sample` is the one call on a `Texture` a gpu fn can make. | compile error |
+| 15.3 | [gpu-fn-reads-a-texture-only-by-sample.kav](gpu-fn-reads-a-texture-only-by-sample.kav) | `sample` and `sample_dir` are the calls on a `Texture` a gpu fn can make. | compile error |
 | 15.3, 14.28 | [gpu-fn-uses-std-vec.kav](gpu-fn-uses-std-vec.kav) | A gpu fn may use std.vec's types of Float32, their operators and methods; a vertex fn's position and a fragment fn's color may be a Vec4. | runs |
 | 15.1, 14.28 | [gpu-fn-inverse-or-a-fallback.kav](gpu-fn-inverse-or-a-fallback.kav) | A `gpu fn` uses `m.inverse() ?? fallback` on a `Mat3` or `Mat4`: the inverse when the determinant isn't 0, else the fallback. | runs |
 | 15.1 | [gpu-fn-inverse-needs-a-fallback.kav](gpu-fn-inverse-needs-a-fallback.kav) | A `gpu fn` has no optional values: `m.inverse()` without `?? fallback` is a compile error. | compile error |
@@ -121,3 +121,6 @@ Conformance tests for spec chapter [15. GPU](../../../docs/spec/15-gpu/README.md
 | 15.3, 14.24.1 | [gpu-shadow-map-darkens-what-is-behind.kav](gpu-shadow-map-darkens-what-is-behind.kav) | `canvas.depths()` and `sample_compare` read a shadow map: what is behind a square seen from the light is dark, as worked out on the CPU; a canvas's depths are 1 until drawn. | runs |
 | 15.3 | [gpu-texture-is-compared-or-sampled.kav](gpu-texture-is-compared-or-sampled.kav) | A texture read with both `sample` and `sample_compare` is a compile error. | compile error |
 | 15.3 | [gpu-depths-are-read-by-compare-only.kav](gpu-depths-are-read-by-compare-only.kav) | A canvas's depths given for a texture read with `sample` is a panic. | panic |
+| 15.3 | [gpu-texture-layers-are-read-by-layer.kav](gpu-texture-layers-are-read-by-layer.kav) | `t.sample(u, v, layer)` reads a layer of a texture made with `layers:`: below 0 the first, past the last the last, on the GPU and the CPU alike. | runs |
+| 15.3 | [gpu-cube-map-is-read-by-direction.kav](gpu-cube-map-is-read-by-direction.kav) | `t.sample_dir(x, y, z)` reads 6 square layers as a cube map, on the GPU and the CPU alike. | runs |
+| 15.3 | [gpu-sample-dir-needs-a-cube.kav](gpu-sample-dir-needs-a-cube.kav) | `sample_dir` on a texture that isn't 6 square layers is a panic. | panic |

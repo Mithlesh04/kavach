@@ -301,9 +301,14 @@ pub type Texture: Drop {
     /// A canvas's depths, which `sample_compare` reads (spec 15.3).
     pub depths: Bool = false
 
+    /// Its pictures of one size, one after another in `pixels`; 6
+    /// square ones are a cube map (spec 15.3).
+    pub layers: Int = 1
+
     invariant width >= 1 and width <= 8192 and height >= 1 and height <= 8192
     invariant channels == 1 or channels == 4
-    invariant gpu_only or pixels.len() == width * height * channels
+    invariant layers >= 1 and layers <= 256
+    invariant gpu_only or pixels.len() == width * height * channels * layers
 
     /// In a `gpu fragment fn`, for a canvas's depths: 1 where `depth` is
     /// as near as the depth kept at `u`, `v` or nearer, 0 where farther,
@@ -315,18 +320,20 @@ pub type Texture: Drop {
         0.0
     }
 
-    /// The color at `u` (0 left, 1 right) and `v` (0 top, 1 bottom),
-    /// blended between the four nearest pixels, as the GPU blends them,
-    /// or the nearest pixel's; past an edge, as its `edges` say. A
-    /// one-channel texture gives its value as red: `(value, 0, 0, 1)`.
-    pub fn sample(self, u: Float32, v: Float32) -> (Float32, Float32, Float32, Float32)
+    /// The color at `u` (0 left, 1 right) and `v` (0 top, 1 bottom) of
+    /// layer `layer` (the first or the last past an end), blended between
+    /// the four nearest pixels, as the GPU blends them, or the nearest
+    /// pixel's; past an edge, as its `edges` say. A one-channel texture
+    /// gives its value as red: `(value, 0, 0, 1)`.
+    pub fn sample(self, u: Float32, v: Float32, layer: Int32 = 0) -> (Float32, Float32, Float32, Float32)
         require not self.gpu_only
     {
+        const l = Int(layer).clamp(0, self.layers - 1)
         const (su, sv) = (self.fold(Float(u)), self.fold(Float(v)))
         if self.nearest {
             const i = Int(math.floor(su * Float(self.width)))
             const j = Int(math.floor(sv * Float(self.height)))
-            return (Float32(self.part(i, j, 0)), Float32(self.part(i, j, 1)), Float32(self.part(i, j, 2)), Float32(self.part(i, j, 3)))
+            return (Float32(self.part(i, j, 0, l)), Float32(self.part(i, j, 1, l)), Float32(self.part(i, j, 2, l)), Float32(self.part(i, j, 3, l)))
         }
         // Pixel centers are at (k + 0.5) / size; `part` maps a pixel past
         // an edge as the edges say.
@@ -338,8 +345,8 @@ pub type Texture: Drop {
         const (i, j) = (Int(left), Int(top))
         let parts: [Float32] = []
         for k in 0..4 {
-            const up = self.part(i, j, k) * (1.0 - fx) + self.part(i + 1, j, k) * fx
-            const down = self.part(i, j + 1, k) * (1.0 - fx) + self.part(i + 1, j + 1, k) * fx
+            const up = self.part(i, j, k, l) * (1.0 - fx) + self.part(i + 1, j, k, l) * fx
+            const down = self.part(i, j + 1, k, l) * (1.0 - fx) + self.part(i + 1, j + 1, k, l) * fx
             parts.push(Float32(up * (1.0 - fy) + down * fy))
         }
         (parts[0], parts[1], parts[2], parts[3])
@@ -370,13 +377,34 @@ pub type Texture: Drop {
         }
     }
 
-    /// Part `k` of the pixel at `x`, `y` (mapped as the edges say when it
-    /// is past one): a color made linear from sRGB, as the GPU reads it,
-    /// or the opacity; or a one-channel texture's value, as red.
-    fn part(self, x: Int, y: Int, k: Int) -> Float
+    /// A cube map's colour in direction `x`, `y`, `z` from its middle:
+    /// the face the direction meets, where it meets it (spec 15.3).
+    pub fn sample_dir(self, x: Float32, y: Float32, z: Float32) -> (Float32, Float32, Float32, Float32)
+        require not self.gpu_only and self.layers == 6 and self.width == self.height
+    {
+        const (ax, ay, az) = (x.abs(), y.abs(), z.abs())
+        if ax == 0.0 and ay == 0.0 and az == 0.0 {
+            return self.sample(0.5, 0.5, 0)
+        }
+        // The face of the largest part, and where on it, as GPUs read it.
+        const (face, s, t, m) = if az >= ax and az >= ay {
+            if z > 0.0 { (4, x, -y, az) } else { (5, -x, -y, az) }
+        } else if ay >= ax {
+            if y > 0.0 { (2, x, z, ay) } else { (3, x, -z, ay) }
+        } else {
+            if x > 0.0 { (0, -z, -y, ax) } else { (1, z, -y, ax) }
+        }
+        self.sample((s / m + 1.0) / 2.0, (t / m + 1.0) / 2.0, face)
+    }
+
+    /// Part `k` of the pixel at `x`, `y` of layer `l` (mapped as the
+    /// edges say when it is past one): a color made linear from sRGB, as
+    /// the GPU reads it, or the opacity; or a one-channel texture's
+    /// value, as red.
+    fn part(self, x: Int, y: Int, k: Int, l: Int) -> Float
         require not self.gpu_only and k >= 0 and k <= 3
     {
-        const place = self.inside(y, self.height) * self.width + self.inside(x, self.width)
+        const place = (l * self.height + self.inside(y, self.height)) * self.width + self.inside(x, self.width)
         if self.channels == 1 {
             return if k == 0 { Float(self.pixels[place]) / 255.0 } else if k == 3 { 1.0 } else { 0.0 }
         }
@@ -396,13 +424,13 @@ pub type Texture: Drop {
 
 /// A picture for fragment fns to read (spec 15.3): `pixels` are four for
 /// each pixel (red, green, blue and opacity, in sRGB), or one (a value),
-/// row by row from the top; sampled blended, or to the `nearest` pixel;
-/// past its edges, as `edges` says.
-pub fn texture(width: Int, height: Int, pixels: [UInt8], channels: Int = 4, nearest: Bool = false, edges: Edges = Edges.Clamp) -> Texture ! GpuError uses Window
-    require width >= 1 and width <= 8192 and height >= 1 and height <= 8192 and (channels == 1 or channels == 4) and pixels.len() == width * height * channels
+/// row by row from the top, for each of its `layers` in turn; sampled
+/// blended, or to the `nearest` pixel; past its edges, as `edges` says.
+pub fn texture(width: Int, height: Int, pixels: [UInt8], channels: Int = 4, nearest: Bool = false, edges: Edges = Edges.Clamp, layers: Int = 1) -> Texture ! GpuError uses Window
+    require width >= 1 and width <= 8192 and height >= 1 and height <= 8192 and (channels == 1 or channels == 4) and layers >= 1 and layers <= 256 and pixels.len() == width * height * channels * layers
 {
-    const id = try gpu.texture_id([width, height, channels, if nearest { 1 } else { 0 }, edges_number(edges)], pixels)
-    Texture(id: id, width: width, height: height, pixels: pixels, channels: channels, nearest: nearest, edges: edges)
+    const id = try gpu.texture_id([width, height, channels, if nearest { 1 } else { 0 }, edges_number(edges), layers], pixels)
+    Texture(id: id, width: width, height: height, pixels: pixels, channels: channels, nearest: nearest, edges: edges, layers: layers)
 }
 
 /// Changes the part of `t` from pixel `x`, `y`, `width` × `height`

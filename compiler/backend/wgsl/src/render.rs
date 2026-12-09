@@ -10,12 +10,12 @@
 //! `// draw f f | f f f | 1 | 0 | 0 | triangles | over`: the vertex's
 //! fields (`f` a `Float32`, `i` an `Int32`, `u` a `UInt32`), the
 //! instance's, the shared value's number of words, whether it has depth,
-//! how many textures the fragment fn takes, its shape and its blending;
+//! how many textures the fragment fn takes, with how it reads each when
+//! not all are flat (`2 f d`: `texture.rs`), its shape and its blending;
 //! then, when it needs them, how many lists the shared value holds
-//! (`render_lists.rs`), how many colours the fragment fn gives, and a
-//! letter for each texture, `c` a picture and `d` a canvas's depths
-//! (spec 15.3, 14.24.1): `| 0 | 2`, `| 0 | 1 | c d`. A draw can't stop
-//! the program, so in these shaders a
+//! (`render_lists.rs`) and how many colours the fragment fn gives
+//! (spec 15.3, 14.24.1): `| 0 | 2`. A draw can't stop the program, so in
+//! these shaders a
 //! panic only marks itself (`halt` does nothing), and the arithmetic goes
 //! on with the value it has. Its fragment entries are `fs_main`;
 //! `fs_mask`, which leaves out the pixels of no opacity, for marking a
@@ -196,7 +196,12 @@ pub(crate) fn module(
         header.push("0".to_string());
     }
     header.push(u8::from(depth).to_string());
-    header.push(textures.len().to_string());
+    // How the fragment fn reads each texture, now its calls are written.
+    let views: Vec<crate::texture::View> = (ff.params.iter().skip(2))
+        .filter(|p| is_texture(&ff.locals[**p as usize]))
+        .map(|p| w.sampled.view(*p))
+        .collect();
+    header.push(crate::texture::header(&views));
     // Its shape and blending (spec 15.3).
     let shape = ["lines", "points"].into_iter().find(|w| has(w));
     header.push(shape.unwrap_or("triangles").to_string());
@@ -208,25 +213,14 @@ pub(crate) fn module(
         None => fields(program, ff.ret)
             .map_or(Vec::new(), |fs| fs.into_iter().map(|(_, t)| t).collect()),
     };
-    // The textures read with `sample_compare`: canvases' depths (15.3).
-    let compared = crate::texture::compared(program, fragment);
-    let depths: Vec<bool> = (ff.params.iter().skip(2))
-        .filter(|p| is_texture(&ff.locals[**p as usize]))
-        .map(|p| compared.contains(p))
-        .collect();
     // Then, each only when it or one after it is needed: how many lists
-    // the shared value holds, how many colours, and the textures' kinds.
-    let kinds = depths.contains(&true);
-    let several = colors.len() > 1 || kinds;
+    // the shared value holds, and how many colours.
+    let several = colors.len() > 1;
     if !w.draw_lists.is_empty() || several {
         header.push(w.draw_lists.len().to_string());
     }
     if several {
-        header.push(colors.len().max(1).to_string());
-    }
-    if kinds {
-        let kinds: Vec<&str> = depths.iter().map(|d| if *d { "d" } else { "c" }).collect();
-        header.push(kinds.join(" "));
+        header.push(colors.len().to_string());
     }
     let first = format!("// draw {}\n", header.join(" | "));
 
@@ -265,7 +259,7 @@ pub(crate) fn module(
     module.push_str(helpers);
     module.push_str(&structs(program, &ids)?);
     if !textures.is_empty() {
-        module.push_str(&crate::texture::declarations(&depths, w.sampled));
+        module.push_str(&crate::texture::declarations(&views, &w.sampled));
     }
     module.push_str(&text);
     module.push_str(&list_code);
@@ -273,7 +267,7 @@ pub(crate) fn module(
         module.push_str(&format!("struct VIn {{ {} }}\n", attributes.join(", ")));
     }
     module.push_str(&format!("struct VOut {{ {} }}\n", outs.join(", ")));
-    module.push_str(&crate::texture::depth_parameters(&w.out, &fname, &compared));
+    module.push_str(&w.out);
     let take = if attributes.is_empty() { "" } else { "a: VIn" };
     module.push_str(&format!(
         "@vertex\nfn vs_main({take}) -> VOut {{\n    let r = {vname}({});\n    var o: VOut;\n{}\n    return o;\n}}\n",

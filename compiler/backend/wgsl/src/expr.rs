@@ -40,7 +40,7 @@ pub(crate) struct Writer<'p> {
     /// The shape of `Texture`, which a fragment fn takes (spec 15.3), and
     /// that of the colors `sample` gives, once one is written.
     pub(crate) texture: Option<u32>,
-    pub(crate) sampled: Option<u32>,
+    pub(crate) sampled: crate::texture::Sampled,
     pub(crate) names: HashMap<FuncId, String>,
     /// A kernel's lists, as it binds them (`kernel.rs`).
     pub(crate) lists: Vec<crate::kernel::List>,
@@ -79,7 +79,7 @@ impl<'p> Writer<'p> {
             structs: BTreeSet::new(),
             open_loop: false,
             texture: None,
-            sampled: None,
+            sampled: Default::default(),
             names: HashMap::new(),
             lists: Vec::new(),
             draw_lists: Vec::new(),

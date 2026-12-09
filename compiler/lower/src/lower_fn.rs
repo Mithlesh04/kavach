@@ -121,7 +121,7 @@ impl<'a> Lowerer<'a> {
                 let ty = &self.c.resolution.defs[*def].name;
                 format!("std.random {ty}.{}", f.name.name)
             }
-            // `std.gpu`'s: a texture's `sample` and `sample_compare` stay
+            // `std.gpu`'s: a texture's `sample`, `sample_dir` and `sample_compare` stay
             // calls in a `gpu fn`, which the WGSL backend gives WGSL's
             // own (spec 15.3).
             Some(Owner::Adt(def)) if self.declared_in(*def, "std/gpu.kav") => {

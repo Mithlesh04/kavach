@@ -2,20 +2,82 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Textures in a fragment fn (spec 15.3): a `Texture` parameter is a
-//! `texture_2d<f32>`, and `t.sample(u, v)` is `ksample`, which reads it
-//! through the pipeline's one sampler (`runtime/gpu/src/sampler.rs`). A
-//! parameter read with `t.sample_compare(u, v, depth)` is a canvas's
-//! depths, a `texture_depth_2d`, compared through the sampler that
-//! compares, `kcompare`.
+//! Textures in a fragment fn (spec 15.3): each `Texture` parameter is read
+//! through the pipeline's one sampler (`runtime/gpu/src/texture.rs`) as
+//! its calls need: `texture_2d<f32>` for its first layer, a
+//! `texture_2d_array<f32>` read by layer, or a `texture_cube<f32>` once
+//! `sample_dir` reads it. A call is written before all of them are seen,
+//! so parameter `l`'s calls are to `ks<l>` (`sample`) and `kd<l>`
+//! (`sample_dir`), written at the end for the view it got. A parameter
+//! read with `t.sample_compare(u, v, depth)` is a canvas's depths, a
+//! `texture_depth_2d`, compared through the sampler that compares,
+//! `kcompare`.
 
 use crate::expr::{Body, Writer};
-use kavach_kir::{Expr, ExprKind, FuncId, Local, Program, Type, walk};
+use kavach_kir::{Expr, ExprKind as K, FuncId, Local, Program, RtOp, Stmt, Type};
+use std::collections::BTreeMap;
+
+/// How a fragment fn reads a texture parameter, the least first: a call
+/// needing more makes every call read it so.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) enum View {
+    Flat,
+    Layers,
+    Cube,
+    /// A canvas's depths, read only with `sample_compare`.
+    Depth,
+}
 
 /// Whether function `fid` is `Texture.sample_compare`.
 fn is_compare(program: &Program, fid: FuncId) -> bool {
     (program.functions.get(fid as usize))
         .is_some_and(|f| f.name == "std.gpu Texture.sample_compare")
+}
+
+impl View {
+    fn wgsl(self) -> &'static str {
+        match self {
+            View::Flat => "texture_2d<f32>",
+            View::Layers => "texture_2d_array<f32>",
+            View::Cube => "texture_cube<f32>",
+            View::Depth => "texture_depth_2d",
+        }
+    }
+}
+
+/// What the calls on textures written so far need.
+#[derive(Default)]
+pub(crate) struct Sampled {
+    /// The shape of the colours `sample` gives, once one is written.
+    pub(crate) color: Option<u32>,
+    /// How each texture parameter is read.
+    views: BTreeMap<Local, View>,
+}
+
+impl Sampled {
+    /// How parameter `l` is read: flat when no call reads it.
+    pub(crate) fn view(&self, l: Local) -> View {
+        self.views.get(&l).copied().unwrap_or(View::Flat)
+    }
+
+    /// The WGSL type of texture parameter `l`.
+    pub(crate) fn wgsl(&self, l: Local) -> &'static str {
+        self.view(l).wgsl()
+    }
+}
+
+/// A defaulted argument, `{ let h = value; h }` (`lower_calls.rs`), as
+/// its value; drops run before it may come first.
+fn peel(e: &Expr) -> &Expr {
+    if let K::Block(b) = &e.kind
+        && let ([drops @ .., Stmt::Let(h, v)], Some(r)) = (&b.stmts[..], b.value.as_deref())
+        && matches!(r.kind, K::Local(l) | K::Move(l) if l == *h)
+        && (drops.iter())
+            .all(|s| matches!(s, Stmt::Expr(d) if matches!(d.kind, K::Rt(RtOp::DropRun, _))))
+    {
+        return peel(v);
+    }
+    e
 }
 
 impl<'p> Body<'p> {
@@ -29,9 +91,9 @@ impl<'p> Body<'p> {
         (self.f.locals.get(l as usize)).is_some_and(|t| self.texture_ty(*t))
     }
 
-    /// `t.sample(u, v)`, giving a color of type `color`, or, when `fid`
-    /// is `sample_compare`, `t.sample_compare(u, v, depth)`, giving 0 to
-    /// 1.
+    /// `t.sample(u, v, layer)` or `t.sample_dir(x, y, z)` (function
+    /// `fid`), giving a color of type `color`; or
+    /// `t.sample_compare(u, v, depth)`, giving 0 to 1.
     pub(crate) fn sample(
         &mut self,
         w: &mut Writer<'p>,
@@ -39,88 +101,112 @@ impl<'p> Body<'p> {
         args: &[Expr],
         color: Type,
     ) -> Option<String> {
-        if let [t, u, v, depth] = args
-            && is_compare(w.program(), fid)
-        {
-            let (t, u, v) = (self.expr(w, t)?, self.expr(w, u)?, self.expr(w, v)?);
-            let depth = self.expr(w, depth)?;
+        let [t, a, b, c] = args else { return None };
+        if is_compare(w.program(), fid) {
+            if let K::Local(l) | K::Move(l) = peel(t).kind {
+                w.sampled.views.insert(l, View::Depth);
+            }
+            let (t, u, v) = (self.expr(w, t)?, self.expr(w, a)?, self.expr(w, b)?);
+            let depth = self.expr(w, c)?;
             return Some(format!(
                 "textureSampleCompareLevel({t}, kcompare, vec2<f32>({u}, {v}), {depth})"
             ));
         }
-        let [t, u, v] = args else { return None };
         let Type::Ref(id) = color else { return None };
         w.name_of(color)?;
-        w.sampled = Some(id);
-        let (t, u, v) = (self.expr(w, t)?, self.expr(w, u)?, self.expr(w, v)?);
-        Some(format!("ksample({t}, {u}, {v})"))
-    }
-}
-
-/// The parameters of function `fid` that it reads with `sample_compare`:
-/// a canvas's depths each (spec 15.3).
-pub(crate) fn compared(program: &Program, fid: FuncId) -> Vec<Local> {
-    let mut out = Vec::new();
-    let Some(f) = program.functions.get(fid as usize) else {
-        return out;
-    };
-    walk::any_in_block(&f.body, &mut |e| {
-        if let ExprKind::Call(callee, args) = &e.kind
-            && is_compare(program, *callee)
-            && let Some(ExprKind::Local(l) | ExprKind::Move(l)) = args.first().map(|a| &a.kind)
-            && !out.contains(l)
-        {
-            out.push(*l);
-        }
-        false
-    });
-    out
-}
-
-/// Function `name`'s WGSL text in `out`, its parameters `depths` made
-/// canvases' depths, `texture_depth_2d`, as `compared` found them.
-pub(crate) fn depth_parameters(out: &str, name: &str, depths: &[Local]) -> String {
-    let start = format!("fn {name}(");
-    let Some(at) = out.find(&start) else {
-        return out.to_string();
-    };
-    let end = at + out[at..].find('\n').unwrap_or(out.len() - at);
-    let mut line = out[at..end].to_string();
-    for l in depths {
-        line = line.replace(
-            &format!("p{l}: texture_2d<f32>"),
-            &format!("p{l}: texture_depth_2d"),
-        );
-    }
-    format!("{}{line}{}", &out[..at], &out[end..])
-}
-
-/// The sampler and the textures a fragment fn reads, `depths` saying for
-/// each whether it is a canvas's depths, then the sampler that compares
-/// when one is; and `ksample`, giving colors of shape `sampled`.
-pub(crate) fn declarations(depths: &[bool], sampled: Option<u32>) -> String {
-    let mut text = String::from("@group(1) @binding(0) var ksampler: sampler;\n");
-    for (k, depth) in depths.iter().enumerate() {
-        let kind = if *depth {
-            "texture_depth_2d"
-        } else {
-            "texture_2d<f32>"
+        w.sampled.color = Some(id);
+        let (K::Local(l) | K::Move(l)) = peel(t).kind else {
+            return None;
         };
+        let f = w.program().functions.get(fid as usize)?;
+        let dir = f.name.ends_with("sample_dir");
+        let view = match peel(c).kind {
+            _ if dir => View::Cube,
+            K::Int(0) => View::Flat,
+            _ => View::Layers,
+        };
+        let seen = w.sampled.views.entry(l).or_insert(view);
+        *seen = (*seen).max(view);
+        let (a, b, c) = (self.expr(w, a)?, self.expr(w, b)?, self.expr(w, c)?);
+        let call = if dir { "kd" } else { "ks" };
+        Some(format!("{call}{l}(p{l}, {a}, {b}, {c})"))
+    }
+}
+
+/// The last part of a pipeline's first line: how many textures, then how
+/// each is read when not all are flat (`2 f c`).
+pub(crate) fn header(views: &[View]) -> String {
+    let mut text = views.len().to_string();
+    if views.iter().any(|v| *v != View::Flat) {
+        for v in views {
+            text.push_str(match v {
+                View::Flat => " f",
+                View::Layers => " a",
+                View::Cube => " c",
+                View::Depth => " d",
+            });
+        }
+    }
+    text
+}
+
+/// From a cube map's layer and its `u`, `v`, the direction to read
+/// (spec 15.3's table, the other way).
+const FACE: &str = "fn kface(u: f32, v: f32, layer: i32) -> vec3<f32> {
+    let s = clamp(2.0 * u - 1.0, -1.0, 1.0);
+    let t = clamp(2.0 * v - 1.0, -1.0, 1.0);
+    var d = vec3<f32>(-s, -t, -1.0);
+    switch clamp(layer, 0, 5) {
+        case 0: { d = vec3<f32>(1.0, -t, -s); }
+        case 1: { d = vec3<f32>(-1.0, -t, s); }
+        case 2: { d = vec3<f32>(s, 1.0, t); }
+        case 3: { d = vec3<f32>(s, -1.0, -t); }
+        case 4: { d = vec3<f32>(s, -t, 1.0); }
+        default: {}
+    }
+    return d;
+}
+";
+
+/// The sampler and the textures a fragment fn reads, `views` saying how,
+/// then the sampler that compares when one is a canvas's depths, and the
+/// functions its calls on them call.
+pub(crate) fn declarations(views: &[View], sampled: &Sampled) -> String {
+    let mut text = String::from("@group(1) @binding(0) var ksampler: sampler;\n");
+    for (k, v) in views.iter().enumerate() {
         text.push_str(&format!(
-            "@group(1) @binding({}) var ktex{k}: {kind};\n",
-            k + 1
+            "@group(1) @binding({}) var ktex{k}: {};\n",
+            k + 1,
+            v.wgsl()
         ));
     }
-    if depths.contains(&true) {
+    if views.contains(&View::Depth) {
         text.push_str(&format!(
             "@group(1) @binding({}) var kcompare: sampler_comparison;\n",
-            depths.len() + 1
+            views.len() + 1
         ));
     }
-    if let Some(s) = sampled {
+    let Some(s) = sampled.color else { return text };
+    let give = format!("    return S{s}(c.x, c.y, c.z, c.w);\n}}\n");
+    if sampled.views.values().any(|v| *v == View::Cube) {
+        text.push_str(FACE);
+    }
+    for (l, v) in &sampled.views {
+        let at = match v {
+            View::Depth => continue,
+            View::Flat => "vec2<f32>(u, v)",
+            View::Layers => "vec2<f32>(u, v), clamp(layer, 0, i32(textureNumLayers(t)) - 1)",
+            View::Cube => "kface(u, v, layer)",
+        };
         text.push_str(&format!(
-            "fn ksample(t: texture_2d<f32>, u: f32, v: f32) -> S{s} {{\n    let c = textureSampleLevel(t, ksampler, vec2<f32>(u, v), 0.0);\n    return S{s}(c.x, c.y, c.z, c.w);\n}}\n"
+            "fn ks{l}(t: {}, u: f32, v: f32, layer: i32) -> S{s} {{\n    let c = textureSampleLevel(t, ksampler, {at}, 0.0);\n{give}",
+            v.wgsl()
         ));
+        if *v == View::Cube {
+            text.push_str(&format!(
+                "fn kd{l}(t: texture_cube<f32>, x: f32, y: f32, z: f32) -> S{s} {{\n    let d = vec3<f32>(x, y, z);\n    let c = textureSampleLevel(t, ksampler, select(d, vec3<f32>(1.0, 0.0, 0.0), all(d == vec3<f32>(0.0))), 0.0);\n{give}"
+            ));
+        }
     }
     text
 }

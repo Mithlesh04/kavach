@@ -160,10 +160,7 @@ fn main() {
 fn a_texture_compared_is_a_canvas_s_depths() {
     let text = pipeline_of(SHADOWED);
     let first = text.lines().next().unwrap_or_default();
-    assert!(
-        first.ends_with("| 2 | triangles | over | 0 | 1 | c d"),
-        "{first}"
-    );
+    assert!(first.ends_with("| 2 f d | triangles | over"), "{first}");
     for part in [
         "@group(1) @binding(1) var ktex0: texture_2d<f32>;",
         "@group(1) @binding(2) var ktex1: texture_depth_2d;",
@@ -174,5 +171,6 @@ fn a_texture_compared_is_a_canvas_s_depths() {
         assert!(text.contains(part), "{part} missing in {text}");
     }
     let layout = kavach_runtime_gpu::render::layout(&text).expect("a layout");
-    assert_eq!(layout.depths, [false, true]);
+    use kavach_runtime_gpu::texture::View;
+    assert_eq!(layout.views, [View::Flat, View::Depth]);
 }

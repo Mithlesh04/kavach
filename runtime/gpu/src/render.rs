@@ -128,7 +128,7 @@ pub(crate) fn draw_into(
     // waits for it.
     let (m, layout) = made(g, draw.pipeline, form, true).ok_or("this pipeline couldn't be made")?;
     let textures = match &m.textures {
-        Some(l) => Some(crate::sampler::group(g, l, &layout.depths, draw.textures)?),
+        Some(l) => Some(crate::sampler::group(g, l, &layout.views, draw.textures)?),
         None => None,
     };
     let depth = match (layout.depth || state.mask != Mask::Off, target.depth) {

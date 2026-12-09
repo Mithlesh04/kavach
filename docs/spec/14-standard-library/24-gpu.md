@@ -50,11 +50,15 @@ fn main() ! Error uses Window {
 | `gpu.texture(width, height, pixels, channels: 1)` | A texture of one byte a pixel: a value from 0 to 1, not a colour, as a glyph atlas's coverage (14.24.1) |
 | `gpu.texture(width, height, pixels, nearest: true)` | A texture sampled to the nearest pixel, not blended between pixels (14.24.1) |
 | `gpu.texture(width, height, pixels, edges: Edges.Repeat)` | A texture read again past its edges, or with `Edges.Mirror` read mirrored, as a floor's tiles are (15.3) |
+| `gpu.texture(width, height, pixels, layers: 6)` | A texture of several pictures of one size, one after another in `pixels`: 1 to 256 layers. Six square layers are also a cube map (15.3) |
 | `gpu.update(t, x, y, width, height, pixels)` | Changes part of texture `t`, an `inout` parameter (3.9): from pixel `x`, `y`, `width` × `height` pixels (14.24.1) |
 | `gpu.compressed_texture(file) -> Texture ! GpuError` | A texture of the compressed blocks in a KTX2 file's bytes, given to the GPU as they are, mip levels and all: 4 to 8 times less of its memory than `gpu.texture`'s pixels. The blocks are BC1 to BC7, which desktop GPUs read, or ASTC 4×4, which phones read; width and height are each a multiple of 4. A file may be supercompressed with Zstandard: each mip level is decompressed before the GPU gets it. A file that isn't such a KTX2 file, or one supercompressed another way (Basis Universal), is `BadTexture`; a GPU that can't read its blocks is `Unavailable`. Only the GPU reads it, so `sample` on the CPU is a panic (a contract). It takes `edges:` as `gpu.texture` does |
 | `texture.width`, `texture.height: Int` | Its size in pixels |
 | `texture.channels: Int`, `texture.nearest: Bool`, `texture.edges: Edges` | Its bytes a pixel, 4 or 1, whether it is sampled to the nearest pixel, and what is past its edges, as it was made |
 | `texture.sample(u, v) -> (Float32, Float32, Float32, Float32)` | The texture's color at `u` (0 left, 1 right) and `v` (0 top, 1 bottom), blended between the nearest pixels; in a `gpu fragment fn` and on the CPU alike. The colour is linear, the sRGB pixels turned linear as the GPU reads them, and a spot past an edge read as its `edges` say (15.3) |
+| `texture.layers: Int` | Its layers, as it was made: 1 unless `layers:` was given |
+| `texture.sample(u, v, layer)` | The same in layer `layer`, an `Int32`: below 0 the first, past the last the last (15.3) |
+| `texture.sample_dir(x, y, z) -> (Float32, Float32, Float32, Float32)` | A cube map's colour in direction `(x, y, z)` from its middle (15.3); on a texture that isn't 6 square layers, a panic (a contract) |
 | `gpu.limits() -> GpuLimits ! GpuError` | What the GPU that draws can do, and which GPU that is: one drawing fell back to too (14.24.5) |
 | `texture.sample_compare(u, v, depth) -> Float32` | In a `gpu fragment fn`, for a canvas's depths: 1 where `depth` is as near as the depth kept at `u`, `v` or nearer, 0 where it is farther, and between near an edge (15.3). Only the GPU reads depths: on the CPU it is a panic (a contract) |
 | `gpu.devices() -> [GpuDevice]` | Each GPU the program could use, the best first, as `system.gpus()` lists them (14.25): `GpuDevice(index:, name:, vendor:, kind:, backend:)`, `index` its number from 0, the rest as `GpuInfo`'s. Needs `Gpu` |
@@ -175,7 +179,7 @@ frame.show()
 
 - **One channel.** `gpu.texture(width, height, pixels, channels: 1)` takes one byte a pixel, a quarter of the memory of four. `sample` gives its value as red, `(value, 0.0, 0.0, 1.0)`, as GPUs read one channel; the value is not a colour, so it is not changed from sRGB. A glyph atlas's coverage (14.31) is one channel: take each pixel's first part.
 - **Nearest pixel.** A texture made with `nearest: true` is sampled to the pixel under the spot, not blended between the four nearest, on the GPU and by `sample` on the CPU alike: for pixel art, and for an exact glyph atlas drawn at its size. The textures of one draw are all nearest, or none is; mixing them is a panic.
-- **Changing part of a texture.** `gpu.update(t, x, y, width, height, pixels)` changes the pixels of texture `t` from pixel `x`, `y` (from the top left), `width` × `height` pixels, with `pixels` as many bytes a pixel as `t` has. `t` is an `inout` parameter (3.9): its pixels change on the GPU and in `t`, so `sample` on the CPU sees them too. A draw already sent keeps what it read. A part past the texture's edges, or another number of bytes, is a panic (a contract), and so is updating a texture only the GPU reads. A glyph atlas that grows (14.31) sends only its new rows:
+- **Changing part of a texture.** `gpu.update(t, x, y, width, height, pixels)` changes the pixels of texture `t` from pixel `x`, `y` (from the top left), `width` × `height` pixels, with `pixels` as many bytes a pixel as `t` has. `t` is an `inout` parameter (3.9): its pixels change on the GPU and in `t`, so `sample` on the CPU sees them too. On a texture with layers (15.3), it changes layer 0. A draw already sent keeps what it read. A part past the texture's edges, or another number of bytes, is a panic (a contract), and so is updating a texture only the GPU reads. A glyph atlas that grows (14.31) sends only its new rows:
 
 ```kavach
 atlas = atlas.add(sans, typed)
@@ -350,6 +354,7 @@ fn run(win: AppWindow) ! GpuError uses Window {
 - **For a maintainer's review** ([decision 0174](../../decisions/0174-gpu-pipeline-cache-on-disk.md)): the pipeline cache in each program's own cache folder rather than one folder for every Kavach program, and the second `unsafe` call in `runtime/gpu` it needs.
 - Mipmaps made from `gpu.texture`'s pixels. GPU timers are in the trace (14.12).
 - KTX2 files supercompressed with Basis Universal (ETC1S, UASTC), which a GPU of any kind can read once they are turned into its blocks. Zstandard is read (14.24).
+- Changing part of a layer other than the first with `gpu.update`; cube maps and layers in KTX2 files.
 - Reading image files into textures: left to packages, which give `gpu.texture` the pixels.
 - Choosing a screen's colour format (14.24.2): HDR output (a float format, a wider colour space) comes with it.
 - A GPU's memory for budgets (14.24.5): `wgpu` doesn't report it, and reading it needs each system's own calls in `unsafe` code (15.6). Left out until an engine needs it.

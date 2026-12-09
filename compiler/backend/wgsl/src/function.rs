@@ -105,7 +105,7 @@ impl<'p> Writer<'p> {
                         typed.push(format!("p{p}_{k}: {}", wgsl_type(*t)?));
                     }
                 }
-                _ if b.is_texture(*p) => typed.push(format!("p{p}: texture_2d<f32>")),
+                _ if b.is_texture(*p) => typed.push(format!("p{p}: {}", self.sampled.wgsl(*p))),
                 _ => typed.push(format!("p{p}: {}", self.name_of(f.locals[*p as usize])?)),
             }
         }
