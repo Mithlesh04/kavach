@@ -126,7 +126,12 @@ pub(crate) fn finish(
     let mut notes = kavach_passes::gpu_later::Notes::new();
     let shapes = &l.shapes.list;
     let on = |name| passes.on(name);
-    for f in &mut functions {
+    // A `gpu fn` keeps its records whole: the WGSL backend writes them as
+    // structs, and reads no record split into locals.
+    let gpu: Vec<bool> = (l.fns.iter())
+        .map(|(decl, _)| matches!(decl, Some(d) if d.is_gpu))
+        .collect();
+    for (i, f) in functions.iter_mut().enumerate() {
         if on("checked_fits") {
             kavach_passes::checked_fits::checked_fits(f, shapes);
         }
@@ -148,7 +153,7 @@ pub(crate) fn finish(
         if on("loop_fields") {
             kavach_passes::loop_fields::keep_fields_in_locals(f, shapes);
         }
-        if passes.sroa_in(&f.name) {
+        if passes.sroa_in(&f.name) && !gpu.get(i).copied().unwrap_or(false) {
             kavach_passes::sroa::scalarize(f, shapes, &holders);
         }
         if on("coalesce") {
