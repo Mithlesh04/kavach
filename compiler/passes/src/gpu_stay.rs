@@ -209,6 +209,7 @@ fn unfetch(e: &mut Expr) {
 fn block(b: &mut Block, set_by_gpu: &HashSet<Local>, fetched: &HashSet<Local>, types: &[Type]) {
     let mut out = Vec::with_capacity(b.stmts.len());
     for mut s in std::mem::take(&mut b.stmts) {
+        let line = first_line(&s);
         let body = match &mut s {
             Stmt::While { cond, body } => {
                 expr(cond, set_by_gpu, fetched, types);
@@ -223,7 +224,7 @@ fn block(b: &mut Block, set_by_gpu: &HashSet<Local>, fetched: &HashSet<Local>, t
             }
             Stmt::ForEach { list, body, .. } => {
                 if set_by_gpu.contains(list) && !fetched.contains(list) {
-                    out.push(fetch_stmt(*list, types));
+                    out.push(fetch_stmt(*list, types, line));
                 }
                 Some(body)
             }
@@ -238,7 +239,7 @@ fn block(b: &mut Block, set_by_gpu: &HashSet<Local>, fetched: &HashSet<Local>, t
                         !fetched.contains(l) && reads(body, *l) && !walk::sets_local(body, *l)
                     })
                     .collect();
-                out.extend(ahead.iter().map(|l| fetch_stmt(*l, types)));
+                out.extend(ahead.iter().map(|l| fetch_stmt(*l, types, line)));
                 let inside: HashSet<Local> = fetched.iter().copied().chain(ahead).collect();
                 block(body, set_by_gpu, &inside, types);
             }
@@ -315,16 +316,27 @@ fn reads(body: &Block, l: Local) -> bool {
     )
 }
 
-/// `l = fetch(l)`: its items back from the GPU, once.
-fn fetch_stmt(l: Local, types: &[Type]) -> Stmt {
+/// `l = fetch(l)`: its items back from the GPU, once, before the loop on
+/// line `line`, so a note on a loop around it names that line (15.2).
+fn fetch_stmt(l: Local, types: &[Type], line: u32) -> Stmt {
     let ty = types[l as usize];
-    let at = |kind| Expr { kind, ty, line: 0 };
+    let at = |kind| Expr { kind, ty, line };
     let fetched = at(K::Rt(RtOp::GpuFetch, vec![at(K::Local(l))]));
     Stmt::Expr(Expr {
         kind: K::Assign(l, Box::new(fetched)),
         ty: Type::Unit,
-        line: 0,
+        line,
     })
+}
+
+/// The first line known in `s`: a loop's own line, as its first part has.
+fn first_line(s: &Stmt) -> u32 {
+    let mut line = 0;
+    walk::any_in_stmt(s, &mut |e| {
+        line = e.line;
+        line != 0
+    });
+    line
 }
 
 #[cfg(test)]

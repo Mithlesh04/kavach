@@ -326,10 +326,15 @@ fn check_says_which_loops_wait_and_why() {
             "        print(xs.map(step))",
             "main.kav:9: note: this loop waits for the GPU each round: the CPU reads the result each round",
         ),
+        // The items fetched before an inner loop: its line, not `?:0`.
+        (
+            "        let ys = xs.map(step)\n        for i in 0..2 {\n            total += Int(ys[i])\n        }",
+            "main.kav:10: note: this loop waits for the GPU each round: the CPU reads the result each round",
+        ),
     ];
     for (i, (body, note)) in cases.iter().enumerate() {
         let said = notes_of(&looping(body), &format!("note-{i}"));
-        assert!(said.contains(note), "{said}");
+        assert!(said.contains(note) && !said.contains("?:"), "{said}");
     }
     let quiet = "        total += Int(xs.map(step).sum(x => x))";
     let said = notes_of(&looping(quiet), "note-quiet");
