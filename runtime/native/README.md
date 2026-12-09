@@ -98,6 +98,7 @@ This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling 
 | `src/rt_compress.rs` | `std.compress` (spec 14.21): its own entry |
 | `src/rt_console.rs` | Colors in the Windows console (spec 14.13): the console's virtual terminal mode turned on when a program or `kavach` starts |
 | `src/rt_draw.rs` | `std.gpu`'s drawing (spec 14.24): its own entry, by number |
+| `src/rt_gpu/check.rs` | `KAVACH_GPU=check` (spec 15.2): a `map`'s results on the GPU compared with the CPU's, floats with `near` |
 | `src/rt_gpu/choice.rs` | Choosing a GPU (spec 15.6): the `GpuPlace` scope runtime/gpu asks, and the start's check that every GPU the program names is there |
 | `src/rt_gpu/range.rs` | `(a..b).map(f)` on the GPU (spec 15.2): the range's ends `GpuMap` gets, its first number and its length |
 | `src/rt_gpu/slice.rs` | `xs[a:b:step]` of a list in GPU memory (spec 15.4): made there by the GPU when its items are only there or the slice stays there, else on the CPU |
