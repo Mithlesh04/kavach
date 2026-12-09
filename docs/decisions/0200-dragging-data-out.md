@@ -1,6 +1,6 @@
 # 0200. Dragging data out of a window on Windows
 
-- **Status:** Proposed
+- **Status:** Accepted (a maintainer, 2026-12-09)
 - **Date:** 2026-12-08
 - **Changes:** spec [14.22.7](../spec/14-standard-library/22-window/07-dragging-out-and-gestures.md) (`win.start_drag_out`)
 

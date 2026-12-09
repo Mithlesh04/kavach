@@ -2223,6 +2223,8 @@ version = "0.2.0"
 dependencies = [
  "kavach-runtime-process",
  "softbuffer",
+ "windows",
+ "windows-core 0.62.2",
  "winit",
 ]
 

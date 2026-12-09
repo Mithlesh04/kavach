@@ -1,6 +1,6 @@
 # 0203. OLE drag out on Windows
 
-- **Status:** Proposed
+- **Status:** Accepted (a maintainer, 2026-12-09)
 - **Date:** 2026-12-09
 - **Changes:** `runtime/window` on Windows, spec [14.22.7](../spec/14-standard-library/22-window/07-dragging-out-and-gestures.md); carries out [decision 0200](0200-dragging-data-out.md), and adds an `unsafe` exception to `AGENTS.md` section 8
 
