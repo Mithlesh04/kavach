@@ -52,10 +52,12 @@ fn main() ! Error uses Window {
 | `gpu.texture(width, height, pixels, edges: Edges.Repeat)` | A texture read again past its edges, or with `Edges.Mirror` read mirrored, as a floor's tiles are (15.3) |
 | `gpu.texture(width, height, pixels, mipmaps: true)` | A texture with smaller copies of itself that the GPU makes, so it is drawn small or far without flicker (14.24.1) |
 | `gpu.texture(width, height, pixels, layers: 6)` | A texture of several pictures of one size, one after another in `pixels`: 1 to 256 layers. Six square layers are also a cube map (15.3) |
+| `gpu.texture16(width, height, pixels, channels: 4) -> Texture ! GpuError` | A texture of 16-bit parts, for heightmaps and normal maps: `pixels` is a `[UInt16]`, four for each pixel or one (`channels: 1`), as an `Image16` holds them (14.29); values, not colours (14.24.1) |
 | `gpu.update(t, x, y, width, height, pixels)` | Changes part of texture `t`, an `inout` parameter (3.9): from pixel `x`, `y`, `width` × `height` pixels (14.24.1) |
 | `gpu.compressed_texture(file) -> Texture ! GpuError` | A texture of the compressed blocks in a KTX2 file's bytes, given to the GPU as they are, mip levels and all: 4 to 8 times less of its memory than `gpu.texture`'s pixels. The blocks are BC1 to BC7, which desktop GPUs read, or ASTC 4×4, which phones read; width and height are each a multiple of 4. A file may be supercompressed with Zstandard: each mip level is decompressed before the GPU gets it. A file that isn't such a KTX2 file, or one supercompressed another way (Basis Universal), is `BadTexture`; a GPU that can't read its blocks is `Unavailable`. Only the GPU reads it, so `sample` on the CPU is a panic (a contract). It takes `edges:` as `gpu.texture` does |
 | `texture.width`, `texture.height: Int` | Its size in pixels |
-| `texture.channels: Int`, `texture.nearest: Bool`, `texture.edges: Edges` | Its bytes a pixel, 4 or 1, whether it is sampled to the nearest pixel, and what is past its edges, as it was made |
+| `texture.channels: Int`, `texture.nearest: Bool`, `texture.edges: Edges` | Its channels, 4 or 1, whether it is sampled to the nearest pixel, and what is past its edges, as it was made |
+| `texture.bits: Int` | Bits a part: 16 for `gpu.texture16`'s, 8 for every other texture |
 | `texture.sample(u, v) -> (Float32, Float32, Float32, Float32)` | The texture's color at `u` (0 left, 1 right) and `v` (0 top, 1 bottom), blended between the nearest pixels; in a `gpu fragment fn` and on the CPU alike. The colour is linear, the sRGB pixels turned linear as the GPU reads them, and a spot past an edge read as its `edges` say (15.3) |
 | `texture.mipmaps: Bool` | Whether it has mipmaps, as it was made |
 | `texture.layers: Int` | Its layers, as it was made: 1 unless `layers:` was given |
@@ -180,6 +182,16 @@ frame.show()
 **Textures for text and pictures.**
 
 - **One channel.** `gpu.texture(width, height, pixels, channels: 1)` takes one byte a pixel, a quarter of the memory of four. `sample` gives its value as red, `(value, 0.0, 0.0, 1.0)`, as GPUs read one channel; the value is not a colour, so it is not changed from sRGB. A glyph atlas's coverage (14.31) is one channel: take each pixel's first part.
+- **16-bit parts.** `gpu.texture16(width, height, pixels, channels: 4)` takes a `[UInt16]`, each part 0 to 65,535, with `channels` and `nearest` as `gpu.texture` takes them: a heightmap's 65,536 heights, or a normal map's fine directions, which 8 bits a part would round to 256 steps. It takes twice the GPU memory of 8 bits a part. `sample` gives each part as `part / 65_535`, a value from 0 to 1 as it is, not changed from sRGB, on the GPU and on the CPU alike: GPUs have no sRGB format of 16 bits, and a heightmap or a normal map holds values, not colours (for a maintainer's review). A one-channel texture gives its value as red, as with 8 bits. A GPU that can't read 16-bit textures gives `GpuError.Unavailable`; Vulkan, Direct3D 12 and Metal GPUs can. `gpu.update` on a 16-bit texture is a panic (a contract): changing part of one is an open question.
+
+```kavach
+const map = try image.decode16(try fs.read_bytes("height.png"))
+// A heightmap's height is its red part: one channel on the GPU.
+const heights = (0..map.width * map.height).map(k => map.pixels[k * 4])
+const ground = try gpu.texture16(map.width, map.height, heights, channels: 1)
+print(ground.bits)   // 16
+```
+
 - **Nearest pixel.** A texture made with `nearest: true` is sampled to the pixel under the spot, not blended between the four nearest, on the GPU and by `sample` on the CPU alike: for pixel art, and for an exact glyph atlas drawn at its size. The textures of one draw are all nearest, or none is; mixing them is a panic.
 - **Mipmaps.** A texture drawn smaller than it is, as the ground far away, has many of its pixels under each pixel of the picture; `sample` reads only four of them, so the picture flickers as it moves. `gpu.texture(width, height, pixels, mipmaps: true)` has the GPU make smaller copies of it, its **mipmaps**: each half as wide and high as the one before, down to 1 × 1, each pixel the average of the four under it, as linear colours. In a fragment fn, `sample` then reads the copy whose pixels are about the size of the picture's, blended with the next one, so a far texture shows the average of its pixels:
 
@@ -365,6 +377,7 @@ fn run(win: AppWindow) ! GpuError uses Window {
 - For a maintainer's review (14.24.1): a frame's clip, blending and mask are state the draws after them follow, not arguments of each draw, so `frame.draw` keeps its shape. The mask is one mark a pixel, not nested masks. A canvas needs `Window`, as `gpu.texture` does, though it opens no window. Pipelines' other forms are compiled at their first draw, not ahead.
 - Compiling pipelines when the program is built (`kavach build`), kept with it, so no shader compiles while a game runs (decision 0106's next stage). The machine code depends on the player's driver, so the driver's cache is kept after the first run instead (14.24.4); checking every shader at `kavach build` still waits (it needs `naga` as a direct dependency, a decision record).
 - **For a maintainer's review** ([decision 0174](../../decisions/0174-gpu-pipeline-cache-on-disk.md)): the pipeline cache in each program's own cache folder rather than one folder for every Kavach program, and the second `unsafe` call in `runtime/gpu` it needs.
+- Changing part of a 16-bit texture, a `gpu.update` of `[UInt16]` (14.24.1).
 - KTX2 files supercompressed with Basis Universal (ETC1S, UASTC), which a GPU of any kind can read once they are turned into its blocks. Zstandard is read (14.24).
 - Changing part of a layer other than the first with `gpu.update`; cube maps and layers in KTX2 files.
 - Reading image files into textures: left to packages, which give `gpu.texture` the pixels.

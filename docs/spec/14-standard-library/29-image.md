@@ -1,6 +1,6 @@
 # 14.29 std.image
 
-Pictures as values ([decision 0117](../../decisions/0117-images-png-and-jpeg.md), [decision 0192](../../decisions/0192-gif-and-webp-images.md)): read from PNG, JPEG, GIF and WebP files, written as PNG, and given to the GPU as they are. Pictures of floats, for HDR skies and light maps, are read from Radiance and OpenEXR files ([below](#pictures-of-floats)). An image is data, so it needs no capability; reading its file needs `Fs.read`.
+Pictures as values ([decision 0117](../../decisions/0117-images-png-and-jpeg.md), [decision 0192](../../decisions/0192-gif-and-webp-images.md)): read from PNG, JPEG, GIF and WebP files, written as PNG, and given to the GPU as they are. Pictures of floats, for HDR skies and light maps, are read from Radiance and OpenEXR files ([below](#pictures-of-floats)), and pictures of 16-bit parts, for heightmaps and normal maps, from PNG files ([below](#pictures-of-16-bit-parts)). An image is data, so it needs no capability; reading its file needs `Fs.read`.
 
 ```kavach
 use std.image
@@ -23,7 +23,7 @@ try fs.write_bytes("copy.png", image.png(img))
 
 - An `Image` is a record of `width: Int`, `height: Int` and `pixels: [UInt8]`: four for each pixel, red, green, blue and opacity, row by row from the top. That is what `gpu.texture` takes (14.24).
 - The colour parts are sRGB. A colour profile in the file is ignored, so the parts are the file's numbers as they are.
-- Every image is read as 8 bits a part, with opacity: a grey image's parts are the same, an image without opacity is fully opaque, and 16-bit parts keep their high 8 bits.
+- Every image is read as 8 bits a part, with opacity: a grey image's parts are the same, an image without opacity is fully opaque, and 16-bit parts keep their high 8 bits; `image.decode16` keeps all 16 ([below](#pictures-of-16-bit-parts)).
 - `ImageError` is `BadImage(reason: String)`: the bytes aren't a PNG, JPEG, GIF or WebP file, or the file is cut or damaged.
 - A picture whose pixels would take more than `most` bytes (four a pixel: 64,000,000 is 16,000,000 pixels, 4000 × 4000) is `BadImage`, refused from its header before it is decoded, in every format. A file says its size in its header, and a JPEG's missing data is read as zeros, so without this a file of a few hundred bytes could make a picture of gigabytes. A program that reads larger pictures says so: `image.decode(bytes, most: 400_000_000)`. A negative `most` breaks `decode`'s contract, `require most >= 0` (7.1), so it panics, as in `compress.decode` (14.21); a known negative `most` is a compile error (7.7).
 - A picture whose width or height is outside 1 to 65,535, as an `Image`'s must be, is `BadImage` too, from its header. A WebP file may claim up to 16,777,216 pixels a side and a PNG file more, so without this a file could break `Image`'s invariant.
@@ -108,6 +108,33 @@ print(sky.pixel(0, 0))   // red, green, blue and opacity, each may be past 1.0
 - The first layer with red, green and blue channels (`R`, `G`, `B`, and `A` if it has one) is read, at its largest size when the file holds smaller ones (mip levels). Its half, float and 32-bit whole channels all come as `Float32`. A file without such a layer is `BadImage`.
 - Every compression is read except HTJ2K. Files of deep data (several samples a pixel) and files with subsampled channels are `BadImage`.
 - `most` counts every layer in the file together, as their sizes are in its headers: a file with a second large layer needs room for it too.
+
+## Pictures of 16-bit parts
+
+A heightmap or a normal map needs finer steps than 8 bits give: 256 heights make terraces on a hill. A PNG file can store each part in 16 bits, and `image.decode16` keeps all of them, ready for `gpu.texture16` (14.24.1):
+
+```kavach
+use std.image
+use std.fs
+
+const map = try image.decode16(try fs.read_bytes("height.png"))
+print(`{map.width} × {map.height}`)
+print(map.pixel(0, 0))   // red, green, blue and opacity, each 0 to 65,535
+try fs.write_bytes("copy.png", image.png16(map))
+```
+
+| Function or method | Gives |
+|---|---|
+| `image.decode16(bytes, most: 64_000_000) -> Image16 ! ImageError` | The picture in a PNG file's bytes, 16 bits a part; its pixels at most `most` bytes, eight a pixel |
+| `image.png16(img) -> Bytes` | `img`, an `Image16`, as a PNG file of 16 bits a part, which `decode16` reads back as it was |
+| `img.pixel(x, y) -> (UInt16, UInt16, UInt16, UInt16)` | An `Image16`'s pixel at `x` (0 left) and `y` (0 top): red, green, blue and opacity. A pixel outside the image is a panic (a contract) |
+
+- An `Image16` is a record of `width: Int`, `height: Int` and `pixels: [UInt16]`: four for each pixel, red, green, blue and opacity, row by row from the top. Its width and height are 1 to 65,535, and `pixels` has `width * height * 4` items, as an `Image`'s. It is a type of its own, as `FloatImage` is, so `Image` stays as every program reads it.
+- A part of 16 bits comes as the file stores it. A file of 8 bits a part, or fewer, or with a palette, is widened: a part `v` of 8 bits is `v * 257`, so 255 is 65,535 and the steps stay even (for a maintainer's review). As in `image.decode`, a grey picture's three parts are the same, and a picture without opacity is fully opaque, 65,535.
+- The parts are the file's numbers, as they are: sRGB for a colour photo, a value for a heightmap or a normal map. A colour profile in the file is ignored.
+- `most` counts two bytes a part, eight a pixel: 64,000,000 is 8,000,000 pixels, about 2828 × 2828. A picture past it, or with a side outside 1 to 65,535, is `BadImage`, refused from the file's header before its pixels are read. A negative `most` breaks `decode16`'s contract, `require most >= 0` (7.1), so it panics; a known one is a compile error (7.7).
+- Only PNG files are read: JPEG, GIF and WebP files store 8 bits a part, and `image.decode` reads them (for a maintainer's review). Bytes that aren't a PNG file, or a cut or damaged one, are `BadImage`.
+- `image.png16` writes every part in 16 bits, with opacity. `image.decode` reads such a file too, each part's high 8 bits.
 
 ## Open questions
 
