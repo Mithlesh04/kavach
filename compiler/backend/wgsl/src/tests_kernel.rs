@@ -95,8 +95,9 @@ fn a_list_only_read_is_bound_read_only() {
         text.contains("var<storage, read> b1: array<u32>;"),
         "{text}"
     );
-    // `dots.len()`: its length in `info`, after `n` and `seen`'s.
-    assert!(text.contains("i32(info[0u].z)"), "{text}");
+    // `dots.len()`: its length in `info`, after `n` and `seen`'s, in
+    // items of 4 words.
+    assert!(text.contains("i32((info[0u].z / 4u))"), "{text}");
 }
 
 #[test]
@@ -149,4 +150,12 @@ fn main() {
     );
     assert!(text.contains("atomicStore(&b0[a], v);"), "{text}");
     assert!(!text.lines().any(|l| l == crate::LOOPS_END), "{text}");
+}
+
+/// A list of records is as long as its items, not its words: its length
+/// and its range check divide by each item's words.
+#[test]
+fn a_list_of_records_is_as_long_as_its_items() {
+    let text = run_kernel(DOTS);
+    assert!(text.contains("(info[0u].y / 4u)"), "{text}");
 }

@@ -51,6 +51,14 @@ fn info(k: usize) -> String {
     format!("info[{}u].{}", k / 4, ["x", "y", "z", "w"][k % 4])
 }
 
+/// List `k`'s length in items: `info` has its words.
+fn length(l: &List, k: usize) -> String {
+    match l.words.len() {
+        1 => info(1 + k),
+        n => format!("({} / {n}u)", info(1 + k)),
+    }
+}
+
 /// The item type of list type `t`, when it is a list.
 fn list_item(program: &Program, t: Type) -> Option<Type> {
     let Type::Ref(id) = t else { return None };
@@ -189,7 +197,7 @@ pub(crate) fn run_kernel(program: &Program, fid: FuncId) -> Option<String> {
 /// gives `0xffffffff`, and `set` writes nothing.
 fn helpers(w: &mut Writer<'_>, k: usize) -> Option<String> {
     let l = &w.lists[k];
-    let (len, width) = (info(1 + k), l.words.len());
+    let (len, width) = (length(l, k), l.words.len());
     let mut text = format!(
         "fn at{k}(j: i32, line: u32) -> u32 {{\n    if (j < 0 || u32(j) >= {len}) {{ halt({OUT_OF_RANGE}u, bitcast<u32>(j), {len}, line); return 0xffffffffu; }}\n    return u32(j) * {width}u;\n}}\n"
     );
@@ -297,7 +305,7 @@ impl<'p> Body<'p> {
             K::Convert(x, _) if e.ty == Type::I32 => match &x.kind {
                 K::Rt(RtOp::ListLen, args) => {
                     let k = self.list_at(args.first()?)?;
-                    Some(format!("i32({})", info(1 + k)))
+                    Some(format!("i32({})", length(&w.lists[k], k)))
                 }
                 _ => return None,
             },
