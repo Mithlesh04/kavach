@@ -1,0 +1,46 @@
+// Rule: a channel made with `one_sender: true` carries values in order between tasks on different cores, both values only the sender held and values it still holds and changes after the put.
+// Spec: 9.4
+// expect output: 2000 orders in order
+// expect output: 2000 lists as they were put
+
+type Order {
+    id: Int
+    items: [String]
+}
+
+fn orders(n: Int, send: Sender<Order>) {
+    for i in 0..n {
+        send.put(Order(id: i, items: ["tea", `cup {i}`]))
+    }
+    send.close()
+}
+
+fn kept(n: Int, send: Sender<[Int]>) {
+    let xs = [0]
+    for i in 0..n {
+        xs[0] = i
+        send.put(xs)
+    }
+    send.close()
+}
+
+fn main() {
+    const (send, receive) = Channel<Order>(capacity: 4, one_sender: true)
+    spawn cores orders(2000, send)
+    let next = 0
+    for o in receive {
+        if o.id == next and o.items == ["tea", `cup {next}`] {
+            next += 1
+        }
+    }
+    print(`{next} orders in order`)
+    const (lists, list_in) = Channel<[Int]>(capacity: 2, one_sender: true)
+    spawn cores kept(2000, lists)
+    let same = 0
+    for xs in list_in {
+        if xs == [same] {
+            same += 1
+        }
+    }
+    print(`{same} lists as they were put`)
+}

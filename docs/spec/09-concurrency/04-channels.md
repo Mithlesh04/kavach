@@ -52,3 +52,26 @@ A receiver is gone once nothing holds it: every copy of the `Receiver` was let g
 ```kavach
 members = members.filter(m => m.try_put(message))    // drops members that left, and those too slow to keep up
 ```
+
+**One sender.** `Channel<T>(capacity: n, one_sender: true)` makes a channel that only one task puts into: a fast lane between two tasks on different cores, such as a game's simulation handing each frame to its renderer, or a feed handing messages to the task that answers them. It has the same methods, and they do what the table above says, but faster:
+
+- Its `capacity` slots are made with the channel and never grow.
+- While there are values to take and room to put, `put` and `take` take no lock: the sender and the takers meet only in the slots.
+- A value only the sender holds goes to the taker as it is, with no copy, even across cores. A value the sender still holds elsewhere is copied, as on any channel (9.8).
+
+```kavach
+const (frames, next_frame) = Channel<Frame>(capacity: 3, one_sender: true)
+
+spawn cores {
+    for tick in 0..ticks {
+        frames.put(simulate(tick))    // each frame made here goes over with no copy
+    }
+    frames.close()
+}
+
+for frame in next_frame {
+    draw(frame)
+}
+```
+
+The sender is the first task that puts, with `put` or `try_put`. A `put` or `try_put` from any other task panics: `` `put` from a second task into a channel made with `one_sender: true` ``, even when that task holds a copy of the `Sender`. Any task may `close` it, and any number of tasks may take from it. `one_sender` is a `Bool`, written after `capacity`; `false`, or leaving it out, makes an ordinary channel (for a maintainer's review: a `Ring<T>` type was the other way to offer this).

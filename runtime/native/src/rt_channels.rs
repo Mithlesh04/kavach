@@ -18,6 +18,7 @@ use std::collections::VecDeque;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
+mod one_sender;
 mod try_take;
 
 /// A channel: its state behind a lock, since with tasks on all cores
@@ -28,6 +29,9 @@ pub struct ChanObj {
     /// The copies of the `Receiver` alive (`Receiving`): at 0, no value
     /// put could ever be taken (spec 9.4).
     receivers: AtomicUsize,
+    /// Made with `one_sender: true` (spec 9.4): its values are in this
+    /// ring instead of in `state`, whose lock then guards only waiters.
+    ring: Option<one_sender::Ring>,
 }
 
 /// What every copy of a `Receiver` holds: the channel, counted, so a
@@ -215,12 +219,16 @@ fn sent(value: i64, item: Type, many: bool) -> u64 {
 /// The channel ops (all operands owned). `code` is the result type.
 pub fn chan_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
     if op == RtOp::ChanNew {
-        return new(a, code, line);
+        return new(a, b != 0, code, line);
     }
     if op == RtOp::ChanEnded {
         return ENDED.get() as i64;
     }
     crate::rt_tasks::turn();
+    if let Some(result) = one_sender::op(op, a, b, c, code, line) {
+        release(a);
+        return result;
+    }
     let result = match op {
         RtOp::ChanPut => {
             put(a, b, None, line);
@@ -258,7 +266,8 @@ pub fn chan_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
 }
 
 /// `Channel<T>(capacity: n)`: a tuple (of type `code`) of both ends.
-fn new(capacity: i64, code: i64, line: i32) -> i64 {
+/// `one_sender`: made with `one_sender: true`.
+fn new(capacity: i64, one_sender: bool, code: i64, line: i32) -> i64 {
     if capacity < 1 {
         panic_with(
             &format!("a channel's capacity must be at least 1, not {capacity}"),
@@ -280,6 +289,7 @@ fn new(capacity: i64, code: i64, line: i32) -> i64 {
         }),
         capacity: capacity as usize,
         receivers: AtomicUsize::new(0),
+        ring: one_sender.then(|| one_sender::Ring::new(capacity as usize)),
     });
     let receiving = Receiving::new(Arc::clone(&chan));
     let (send, receive) = (
@@ -386,8 +396,13 @@ thread_local! {
 /// `Closed` (spec 9.4, decision 0097). When the wait failed, the error is
 /// set and `Closed` is never seen.
 fn take(chan: i64, code: i64, limit: crate::rt_tasks::Limit, line: i32) -> i64 {
+    taken(next(chan, limit, line), code)
+}
+
+/// `Taken.Item(v)`, or `Taken.Closed` for `None`, of type `code`.
+fn taken(v: Option<u64>, code: i64) -> i64 {
     let ty = type_of(code);
-    match next(chan, limit, line) {
+    match v {
         Some(v) => crate::rt_json::new_variant(ty, "Item", &[v]),
         None => crate::rt_json::new_variant(ty, "Closed", &[]),
     }
@@ -439,7 +454,10 @@ fn with<R>(chan: i64, f: impl FnOnce(&ChanObj) -> R) -> R {
 /// Releases the values still in a channel, when it is freed.
 pub fn free_chan(c: &ChanObj, item: Type) {
     // Taken out first: a value let go may hold an end of this channel.
-    let values: Vec<u64> = c.lock().values.drain(..).collect();
+    let values: Vec<u64> = match &c.ring {
+        Some(ring) => ring.drain(),
+        None => c.lock().values.drain(..).collect(),
+    };
     for v in values {
         release_slot(v as i64, item);
     }

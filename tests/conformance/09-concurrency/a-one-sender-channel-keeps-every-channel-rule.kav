@@ -1,0 +1,21 @@
+// Rule: a channel made with `one_sender: true` keeps the rules of every channel: `try_put` refuses when full, `put` waits with a time limit, `try_take` gives `none` when empty, and `take` gives `Closed` once it is closed and empty.
+// Spec: 9.4, 9.6
+// expect output: true
+// expect output: false
+// expect output: still full
+// expect output: Item(value: 1)
+// expect output: none left
+// expect output: Closed
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1, one_sender: true)
+    print(send.try_put(1))
+    print(send.try_put(2))
+    send.put(3).timeout(20.ms) catch _ => print("still full")
+    print(receive.take())
+    if receive.try_take() == none {
+        print("none left")
+    }
+    send.close()
+    print(receive.take())
+}

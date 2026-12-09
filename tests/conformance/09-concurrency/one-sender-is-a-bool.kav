@@ -1,0 +1,7 @@
+// Rule: `one_sender` on a channel is a `Bool`.
+// Spec: 9.4
+// expect compile error
+
+fn main() {
+    const (_send, _receive) = Channel<Int>(capacity: 4, one_sender: 1)    // error: Bool
+}

@@ -90,7 +90,7 @@ impl<'a> Interp<'a> {
                 let arg = args.first().cloned().unwrap_or(Value::Unit);
                 match op {
                     RtOp::ChanPut => self.channel_put(c, arg, None, span),
-                    RtOp::ChanTryPut => Ok(Value::Bool(self.channel_try_put(c, arg))),
+                    RtOp::ChanTryPut => Ok(Value::Bool(self.channel_try_put(c, arg, span)?)),
                     RtOp::ChanClose => self.channel_close(c),
                     RtOp::ChanTake => self.channel_take(c, None, span),
                     RtOp::ChanTryTake => Ok(self.channel_try_take(c)),

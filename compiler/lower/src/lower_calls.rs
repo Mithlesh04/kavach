@@ -276,6 +276,25 @@ impl<'a> Lowerer<'a> {
                 }),
             };
         }
+        // `Channel<T>(capacity: n)`, maybe with `one_sender` (spec 9.4).
+        if name == "Channel"
+            && let Some(cap) = args.first()
+        {
+            let capacity = self.expr(&cap.value)?;
+            let one_sender = match args.get(1) {
+                Some(a) => self.expr(&a.value)?,
+                None => ir::Expr {
+                    kind: K::Bool(false),
+                    ty: Type::Bool,
+                    line,
+                },
+            };
+            return Ok(ir::Expr {
+                kind: K::Rt(RtOp::ChanNew, vec![capacity, one_sender]),
+                ty,
+                line,
+            });
+        }
         let arg = args
             .first()
             .map(|a| &a.value)
@@ -300,7 +319,6 @@ impl<'a> Lowerer<'a> {
             },
             "alloc" | "free" => return self.ptr_builtin(name, arg, line, span),
             "Shared" => K::Rt(RtOp::SharedNew, vec![self.expr(arg)?]),
-            "Channel" => K::Rt(RtOp::ChanNew, vec![self.expr(arg)?]),
             "Bytes" => K::Rt(RtOp::BytesNew, vec![self.expr(arg)?]),
             "env" => K::Rt(RtOp::EnvGet, vec![self.expr(arg)?]),
             // `Error("disk full")`: an error that is only its message (spec 5.5).

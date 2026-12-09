@@ -1,0 +1,19 @@
+// Rule: on a channel made with `one_sender: true`, the first task that puts is its sender; a `put` from any other task panics, even one holding a copy of the `Sender`.
+// Spec: 9.4
+// expect output: 1
+// expect panic: `put` from a second task into a channel made with `one_sender: true`
+
+fn put_one(send: Sender<Int>) -> Int {
+    send.put(1)
+    1
+}
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 4, one_sender: true)
+    const t = spawn put_one(send)
+    const _n = t.wait() catch 0
+    if let v = receive.try_take() {
+        print(v)
+    }
+    send.put(2)
+}

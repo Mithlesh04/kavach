@@ -30,6 +30,9 @@ pub struct ChannelState<'a> {
     /// The scheduler of the tasks waiting, to wake them when the last
     /// receiver goes.
     sched: Option<Arc<Scheduler>>,
+    /// Made with `one_sender: true` (spec 9.4): the task that put first,
+    /// once one has, the only one that may put.
+    one_sender: Option<Option<TaskId>>,
 }
 
 pub type Channel<'a> = Rc<RefCell<ChannelState<'a>>>;
@@ -66,7 +69,12 @@ impl Drop for Receiving<'_> {
 
 impl<'a> Interp<'a> {
     /// `Channel<T>(capacity: n)`: its sender and its receiver.
-    pub(crate) fn new_channel(&mut self, capacity: Value<'a>, span: Span) -> Eval<'a> {
+    pub(crate) fn new_channel(
+        &mut self,
+        capacity: Value<'a>,
+        one_sender: bool,
+        span: Span,
+    ) -> Eval<'a> {
         let capacity = match capacity {
             Value::Int(n, _) if n >= 1 => n.min(usize::MAX as i128) as usize,
             other => {
@@ -85,6 +93,7 @@ impl<'a> Interp<'a> {
             putters: VecDeque::new(),
             no_receivers: false,
             sched: None,
+            one_sender: one_sender.then_some(None),
         }));
         let receiving = Rc::new(Receiving(Rc::downgrade(&state)));
         Ok(Value::Tuple(vec![
@@ -97,16 +106,40 @@ impl<'a> Interp<'a> {
     /// (`.timeout`, spec 9.6).
     /// `send.try_put(v)` (spec 9.4): in only when the channel is open and
     /// has room; never waits.
-    pub(crate) fn channel_try_put(&mut self, c: &Channel<'a>, v: Value<'a>) -> bool {
+    pub(crate) fn channel_try_put(
+        &mut self,
+        c: &Channel<'a>,
+        v: Value<'a>,
+        span: Span,
+    ) -> Result<bool, Flow<'a>> {
+        self.check_sender(c, span)?;
         let mut st = c.borrow_mut();
         if st.closed || st.no_receivers || st.values.len() >= st.capacity {
-            return false;
+            return Ok(false);
         }
         st.values.push_back(v);
         let taker = st.takers.pop_front();
         drop(st);
         self.unpark(taker);
-        true
+        Ok(true)
+    }
+
+    /// On a channel made with `one_sender: true`, the first task to put
+    /// becomes its sender, and a `put` from any other panics (spec 9.4).
+    fn check_sender(&mut self, c: &Channel<'a>, span: Span) -> Result<(), Flow<'a>> {
+        let me = self.task;
+        match &mut c.borrow_mut().one_sender {
+            Some(Some(sender)) if *sender != me => {}
+            Some(sender) => {
+                *sender = Some(me);
+                return Ok(());
+            }
+            None => return Ok(()),
+        }
+        Err(self.panic(
+            "`put` from a second task into a channel made with `one_sender: true`",
+            span,
+        ))
     }
 
     pub(crate) fn channel_put(
@@ -116,6 +149,7 @@ impl<'a> Interp<'a> {
         limit: Option<Limit>,
         span: Span,
     ) -> Eval<'a> {
+        self.check_sender(c, span)?;
         loop {
             let mut st = c.borrow_mut();
             if st.closed {

@@ -176,6 +176,53 @@ pub fn copy(slot: u64, ty: Type) -> u64 {
     made as u64
 }
 
+/// Whether `slot` (of type `ty`), owned by the caller, is held by nothing
+/// else: no object in it has another holder, so it can go to a task on
+/// another thread as it is, with no `copy` (a channel made with
+/// `one_sender: true`, spec 9.4). Objects around a cell, views, maps and
+/// documents say no, and are copied.
+pub fn sole(slot: u64, ty: Type) -> bool {
+    if !ty.is_ref() || slot == 0 {
+        return true;
+    }
+    let p = slot as i64;
+    if obj(p).rc != 1 {
+        return false;
+    }
+    let (own, tag) = (obj(p).ty(), obj(p).tag);
+    if has_data(p) {
+        return matches!(
+            &*data(p).borrow(),
+            Data::Str(_)
+                | Data::Boxed(_)
+                | Data::Decimal(_)
+                | Data::BigInt(_)
+                | Data::BigDecimal(_)
+        );
+    }
+    if !holds_refs(own) || crate::flat::packed(own) {
+        return true;
+    }
+    let words = slots(p);
+    if crate::flat::is_text(own) {
+        return words
+            .chunks(WIDTH)
+            .all(|item| (item[1] >> 56) as u8 & INLINE != 0 || sole(item[0], own));
+    }
+    match shape(own) {
+        Shape::List(t) => words.iter().all(|w| sole(*w, *t)),
+        Shape::Record { fields, .. } => words.iter().zip(fields).all(|(w, f)| sole(*w, f.ty)),
+        Shape::Union { variants, .. } => words
+            .iter()
+            .zip(&variants[tag as usize].fields)
+            .all(|(w, f)| sole(*w, f.ty)),
+        _ => words
+            .iter()
+            .enumerate()
+            .all(|(i, w)| sole(*w, slot_type(p, i))),
+    }
+}
+
 /// Replaces each object in `words`, the slots of object `p` (of type `own`
 /// and variant `tag`), with a copy. The slots' types are looked up once
 /// for the object, not once a slot: a list of a million records asks for
