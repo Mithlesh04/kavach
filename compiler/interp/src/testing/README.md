@@ -1,6 +1,6 @@
 # compiler/interp/src/testing
 
-Generated tests for `kavach test` (spec [chapter 11](../../../../docs/spec/11-testing.md)): every function is called with generated arguments that meet its `require`; a panic, a broken `ensure` or a broken invariant is a failure. A case past its time budget, or one that asks for more than Kavach makes in one go, is listed as too slow or too big instead, and not shrunk (11.9).
+Generated tests for `kavach test` (spec [chapter 11](../../../../docs/spec/11-testing/README.md)): every function is called with generated arguments that meet its `require`; a panic, a broken `ensure` or a broken invariant is a failure. A case past its time budget, or one that asks for more than Kavach makes in one go, is listed as too slow or too big instead, and not shrunk (11.9).
 
 | File | Job |
 |---|---|
@@ -13,6 +13,8 @@ Generated tests for `kavach test` (spec [chapter 11](../../../../docs/spec/11-te
 | `found.rs` | The `tests/found/*.kavf` format: writing and reading calls (11.4) |
 | `fixes.rs` | Fix suggestions for each kind of crash (11.10) |
 | `keep.rs` | `kavach test --keep`: found cases that now pass, as `example` clauses (11.4) |
+| `explore.rs` | Agents explored (11.6): scenarios of generated events, the clock moved and approvals answered, and the checks each scenario must pass |
+| `explore_report.rs` | An agent's exploration report: a line for each limit rule and `approve`, and the findings |
 | `native.rs` | Examples and `test` blocks that reach C (11.2): set aside, run by the native runner `kavach` gives, and their results put back in their places in the report |
 | `tests.rs` | The report on whole programs: the smallest failing input, its message and its fixes (11.7, 11.10) |
 

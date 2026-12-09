@@ -219,7 +219,8 @@ pub fn references(
 }
 
 /// `textDocument/codeLens`: "N uses" above each declaration of the file
-/// at `path`, and "▶ Run" above `fn main` and each `example` (spec 10.9).
+/// at `path`, and "▶ Run" above `fn main`, each `example` and each `test`
+/// block (spec 10.9).
 pub fn lenses(c: &Compiled, path: &str) -> Vec<Value> {
     let Some(file) = c.files.iter().find(|f| same_file(&f.path, path)) else {
         return Vec::new();

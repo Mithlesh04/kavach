@@ -303,6 +303,16 @@ fn references_and_uses_above_declarations() {
     let main = main[0].as_array().unwrap().iter().find(run).unwrap();
     assert_eq!(main["range"]["start"]["line"], 4);
     assert_eq!(main["command"]["arguments"][0][0], "run");
+    // And above a `test` block, that block alone.
+    let text = format!("{ORDERS}\ntest \"counts\" {{\n    assert count() == 1\n}}\n");
+    let found = p.ask(
+        "src/orders.kav",
+        &text,
+        &[("textDocument/codeLens", json!({}))],
+    );
+    let block = found[0].as_array().unwrap().iter().rev().find(run).unwrap();
+    let args = block["command"]["arguments"][0].as_array().unwrap();
+    assert_eq!(args[2..], [json!("--test"), json!("counts")]);
 }
 
 #[test]

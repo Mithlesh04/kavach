@@ -238,13 +238,7 @@ pub fn test_stoppable(program: &Compiled, opts: &TestOptions, stop: Arc<AtomicBo
         // Tests run on a machine people use: nothing they call may end
         // its programs, change its users or lock it (spec 14.25).
         i.no_changes = true;
-        if let Some(why) = i.missing_fn(opts) {
-            i.err.push_str(&why);
-            return 1;
-        }
-        let (failed, examples_failed) = i.run_tests(opts);
-        let failed = failed + i.generated_tests(opts, &examples_failed);
-        i32::from(failed != 0)
+        i.all_tests(opts)
     })
 }
 

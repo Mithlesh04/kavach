@@ -1,6 +1,6 @@
 # test
 
-`test "name" { … }`, at the start of a top-level line, is a hand-written test: a story across several calls. It lives beside the code or in `name.test.kav`, runs only under `kavach test`, and fails on a false `assert`, a failing `try`, a `fail` or a panic. It gets no capabilities unless given some with `uses`, and `with` gives a fake or an implementation of its own. Spec [11.8](../../../../docs/spec/11-testing.md#118-hand-written-tests).
+`test "name" { … }`, at the start of a top-level line, is a hand-written test: a story across several calls. It lives beside the code or in `name.test.kav`, runs only under `kavach test`, and fails on a false `assert`, a failing `try`, a `fail` or a panic. It gets no capabilities unless given some with `uses`, and `with` gives a fake or an implementation of its own. Spec [11.8](../../../../docs/spec/11-testing/08-hand-written-tests.md).
 
 | Case | Category | Check | About |
 |---|---|---|---|

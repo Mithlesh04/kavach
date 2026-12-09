@@ -20,13 +20,19 @@ impl Guard {
             let name = Some(self.settings.name.as_str());
             super::costs::record(name, &m.usage, m.cost.as_ref().ok());
         }
-        let Some(path) = &self.settings.audit else {
-            return;
-        };
         let verdict = if c.notes.is_empty() {
             "allowed".to_string()
         } else {
             c.notes.join("; ")
+        };
+        // Under `kavach test`: kept in memory, never written (spec 11.6).
+        if let Some(kept) = &self.kept {
+            let entry = format!("{}\n  verdict: {verdict}\n  result: {result}", c.shown);
+            kept.lock().unwrap_or_else(|e| e.into_inner()).push(entry);
+            return;
+        }
+        let Some(path) = &self.settings.audit else {
+            return;
         };
         if let (Some((endpoint, service)), Some(sink)) = (&self.settings.otlp, SINK.get()) {
             let mut attributes = vec![

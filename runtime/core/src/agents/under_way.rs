@@ -137,7 +137,7 @@ impl Guard {
     /// of a refusal (spec 8.3).
     pub(super) fn cost_so_far(&self, i: usize) -> Decimal {
         let rule = &self.rules[i];
-        let now = super::steady_ms();
+        let now = super::steady_ms() + self.shift_ms;
         let inside = |t: i64| rule.window.is_none_or(|w| now - t < w.as_millis() as i64);
         let mut sum = Decimal::from_int(0);
         for (t, x, id) in &rule.history {

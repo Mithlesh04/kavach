@@ -4,7 +4,7 @@
 
 //! The "▶ Run" lenses (spec 10.9): above `fn main`, `kavach run file`;
 //! above each `example` line, `kavach test file --fn name` for its
-//! function. Each lens's command is `kavach.run`, with the arguments to
+//! function; above each `test` block, `kavach test file --test "name"`. Each lens's command is `kavach.run`, with the arguments to
 //! give `kavach`; the editor runs it and shows the output.
 
 use crate::navigate::place;
@@ -24,10 +24,20 @@ pub(crate) fn run_lenses(c: &Compiled, path: &str, from: u32, end: u32) -> Vec<V
     };
     let here = |i: &Item| from <= i.span.start && i.span.start < end;
     for item in c.file.items.iter().filter(|i| here(i)) {
-        if let ItemKind::Fn(f) = &item.kind
-            && f.name.name == "main"
-        {
-            lens(f.name.span.start, f.name.span.end, vec!["run", path]);
+        match &item.kind {
+            ItemKind::Fn(f) if f.name.name == "main" => {
+                lens(f.name.span.start, f.name.span.end, vec!["run", path]);
+            }
+            ItemKind::Test(t) => {
+                let (start, end) = (t.name.span.start as usize, t.name.span.end as usize);
+                let name = c.src[start..end].trim_matches('"');
+                lens(
+                    t.name.span.start,
+                    t.name.span.end,
+                    vec!["test", path, "--test", name],
+                );
+            }
+            _ => {}
         }
         for (name, f) in fns_of(c, item) {
             for x in &f.examples {

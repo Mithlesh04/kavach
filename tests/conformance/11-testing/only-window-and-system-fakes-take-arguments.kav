@@ -1,11 +1,11 @@
-// Rule: Only `Window`'s and `System`'s fakes take arguments, and only `events:`, a list of `Event`s or of `SystemEvent`s.
+// Rule: Only `Window`'s, `System`'s and `Ai`'s fakes take arguments; `Window`'s and `System`'s take only `events:`, a list of `Event`s or of `SystemEvent`s.
 // Spec: 11.8
 // expect compile error
 
 use std.window
 use std.system
 
-test "files" uses Fs with Fs = fake(events: []) { // error: only `Window`'s and `System`'s fakes take arguments
+test "files" uses Fs with Fs = fake(events: []) { // error: only `Window`'s, `System`'s and `Ai`'s fakes take arguments
 }
 
 test "sizes" uses Window with Window = fake(size: 3) { // error: `fake` takes `events:`

@@ -1,6 +1,6 @@
 # std.window.events
 
-`win.events() -> [Event]` gives the events that came, waiting for at least one while other tasks run; `win.poll()` gives them without waiting. `Event` is a union: `Closed`, `Resized`, `Focused`, `Key`, `Text`, mouse, wheel, touch, gamepad, `Redraw`, `Woken` and the rest; keys and the mouse come only after `listen_input()`. A test chooses the fake window's events with `with Window = fake(events: [...])`. Spec [14.22](../../../../docs/spec/14-standard-library/22-window/README.md), [11.8](../../../../docs/spec/11-testing.md#118-hand-written-tests).
+`win.events() -> [Event]` gives the events that came, waiting for at least one while other tasks run; `win.poll()` gives them without waiting. `Event` is a union: `Closed`, `Resized`, `Focused`, `Key`, `Text`, mouse, wheel, touch, gamepad, `Redraw`, `Woken` and the rest; keys and the mouse come only after `listen_input()`. A test chooses the fake window's events with `with Window = fake(events: [...])`. Spec [14.22](../../../../docs/spec/14-standard-library/22-window/README.md), [11.8](../../../../docs/spec/11-testing/08-hand-written-tests.md).
 
 | Case | Category | Check | About |
 |---|---|---|---|

@@ -1,0 +1,22 @@
+// Rule: `kavach test` explores each agent: its handlers get generated events, and a handler that panics fails the run.
+// Spec: 11.6
+// expect test fail
+
+type Receipt { id: String }
+type PaymentError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order_id: Int, amount: Int) -> Receipt ! PaymentError
+}
+
+agent RefundBot {
+    can Payments.refund
+
+    on request(order_id: Int, amount: Int) ! Error {
+        if amount > 1_000 {
+            panic("a refund this big was never planned for")
+        }
+        const r = try Payments.refund(order_id, amount)
+        assert r.id == r.id
+    }
+}

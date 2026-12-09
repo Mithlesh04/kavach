@@ -1,6 +1,6 @@
 # 11. Testing
 
-Conformance tests for spec chapter [11. Testing](../../../docs/spec/11-testing.md): the generated tests `kavach test` runs. Format: [../README.md](../README.md).
+Conformance tests for spec chapter [11. Testing](../../../docs/spec/11-testing/README.md): the generated tests `kavach test` runs. Format: [../README.md](../README.md).
 
 | Spec | Test | Rule | Expects |
 |---|---|---|---|
@@ -48,10 +48,18 @@ Conformance tests for spec chapter [11. Testing](../../../docs/spec/11-testing.m
 | 11.5, 14.22.5 | [window-fake-pixels-and-a-screen-dont-mix.kav](window-fake-pixels-and-a-screen-dont-mix.kav) | A window is drawn either by a GPU screen or by `present`, never both: `present` on a fake window with a screen is a panic, so the test fails. | tests fail |
 | 11.8, 14.22 | [a-test-may-script-window-events.kav](a-test-may-script-window-events.kav) | `with Window = fake(events: [...])` gives the first window those events, one at each `events()`; then `[]`. | tests pass |
 | 11.8, 14.22 | [scripted-input-needs-listening.kav](scripted-input-needs-listening.kav) | A scripted input event before `listen_input()` is lost, as on a real window. | tests pass |
-| 11.8 | [only-window-and-system-fakes-take-arguments.kav](only-window-and-system-fakes-take-arguments.kav) | Only `Window`'s and `System`'s fakes take arguments, and only `events:`, a list of `Event`s or of `SystemEvent`s. | compile error |
+| 11.8 | [only-window-and-system-fakes-take-arguments.kav](only-window-and-system-fakes-take-arguments.kav) | Only `Window`'s, `System`'s and `Ai`'s fakes take arguments; the first two take only `events:`, a list of `Event`s or of `SystemEvent`s. | compile error |
 | 11.8, 11.5 | [ask-in-a-test-gets-generated-answers.kav](ask-in-a-test-gets-generated-answers.kav) | In a `test` block, `ask<T>` gives a generated `T`: no model is called. | tests pass |
 | 11.8 | [only-ai-takes-real.kav](only-ai-takes-real.kav) | Only `Ai` takes `real`: `with Ai = real` asks a real model in a test, and no other capability can be given `real`. | compile error |
 | 11.5, 14.24.1 | [a-test-draws-into-a-canvas.kav](a-test-draws-into-a-canvas.kav) | A test draws into a canvas with a pipeline and reads its pixels back; no window is needed. | tests pass |
 | 11.5, 15.3 | [a-test-block-may-make-a-pipeline.kav](a-test-block-may-make-a-pipeline.kav) | Under `kavach test`, a pipeline made only in a `test` block or a method draws, as one made in a function does. | tests pass |
 | 11.8 | [a-test-that-returns-has-passed.kav](a-test-that-returns-has-passed.kav) | `return` ends a test early, and the test has passed. | tests pass |
 | 11.9, 5.10 | [a-tensor-past-1-gb-fails-under-test.kav](a-tensor-past-1-gb-fails-under-test.kav) | Under `kavach test`, a tensor whose numbers would take more than 1 GB fails with a `MemoryError` at once, however much memory the machine has. | tests pass |
+| 11.8 | [ai-fake-gives-scripted-answers.kav](ai-fake-gives-scripted-answers.kav) | `with Ai = fake(answers: [...])` gives each `ask` the next answer; an `AiError` answer makes its `ask` fail. | tests pass |
+| 11.8 | [ai-fake-answers-run-out.kav](ai-fake-answers-run-out.kav) | An `ask` after the last scripted answer is a panic. | tests fail |
+| 11.8 | [ai-fake-answers-must-fit.kav](ai-fake-answers-must-fit.kav) | A scripted answer that isn't a valid `T` of its `ask` is a panic. | tests fail |
+| 11.8 | [ai-fake-takes-only-answers.kav](ai-fake-takes-only-answers.kav) | `Ai`'s fake takes only `answers:`, a list written in the test. | compile error |
+| 11.6 | [agents-are-explored.kav](agents-are-explored.kav) | Each agent's handlers get generated events; a handler that panics fails the run. | tests fail |
+| 11.6, 8.3 | [explored-approvals-time-out.kav](explored-approvals-time-out.kav) | Exploring answers approvals as approved, rejected or timed out; a timeout refuses the call. | tests fail |
+| 11.6, 8.7 | [explored-secrets-stay-hidden.kav](explored-secrets-stay-hidden.kav) | A secret of an event that reaches the output fails the run. | tests fail |
+| 11.6 | [a-finding-does-not-fail-the-run.kav](a-finding-does-not-fail-the-run.kav) | A finding, such as a call failing after another succeeded, doesn't fail the run. | tests pass |

@@ -7,6 +7,8 @@
 //! or broken invariant is a failure, shrunk to the smallest input, saved
 //! as a found case and shown with fix suggestions.
 
+pub(crate) mod explore;
+mod explore_report;
 mod fill;
 mod fixes;
 mod found;
@@ -50,6 +52,8 @@ pub struct TestOptions {
     /// `kavach test --fn name` (spec 10.9): only that function's (or
     /// `Type.method`'s) examples, found cases and generated tests.
     pub only: Option<String>,
+    /// `kavach test --test "name"` (spec 10.9): only that `test` block.
+    pub block: Option<String>,
 }
 
 impl Default for TestOptions {
@@ -61,6 +65,7 @@ impl Default for TestOptions {
             found_file: None,
             native: None,
             only: None,
+            block: None,
         }
     }
 }

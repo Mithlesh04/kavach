@@ -5,7 +5,7 @@
 // The VS Code side of the Kavach language server (`kavach lsp`, spec 10.5
 // and 13.12): errors as you type, hover, go to definition, completion,
 // quick fixes, colors, references, "N uses" above declarations, "▶ Run"
-// above `fn main` and each `example` (spec 10.9), links on embedded
+// above `fn main`, each `example` and `test` (spec 10.9), links on embedded
 // paths, the call hierarchy and rename for `.kav` files. The messages go through
 // `client/rpc.js`, and the ones a test also sends are built in
 // `client/protocol.js`; nothing else is needed, so the extension installs

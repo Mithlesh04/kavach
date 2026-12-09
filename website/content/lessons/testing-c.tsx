@@ -13,7 +13,6 @@ import { Files, H2, P } from "./parts";
 // a process of its own. The sample calls erf from C's math library, as
 // the spec's example does.
 
-const SPEC = "docs/spec/11-testing.md";
 const cTests = loadProjectFiles("testing/c-tests");
 
 export const testsReachingCDoc: LessonDoc = {
@@ -83,8 +82,8 @@ export const testsReachingCDoc: LessonDoc = {
         <li>Generated cases are still not made for a function that reaches C: it is listed as <C>not generated</C>. Its examples and <C>test</C> blocks check it.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} label="spec 11.2 · tests that reach C" />
-        <SrcRef file={SPEC} line={99} label="spec 11.2 · the fakes native code has" />
+        <SrcRef file="docs/spec/11-testing/02-every-function-is-tested.md" label="spec 11.2 · tests that reach C" />
+        <SrcRef file="docs/spec/11-testing/02-every-function-is-tested.md" line={82} label="spec 11.2 · the fakes native code has" />
         <SrcRef file="compiler/interp/src/testing/mod.rs" line={89} symbol="fn reached_native" label="set aside for native code" />
         <SrcRef file="tools/cli/src/native_tests.rs" line={38} symbol="fn run" label="the native runner" />
         <SrcRef file="tools/cli/src/native_tests.rs" line={21} symbol="NATIVE_FAKES" label="the fakes native code has" />

@@ -33,6 +33,11 @@ impl Checker<'_> {
             if !matches!(&callee.kind, ExprKind::Name(n) if n.name == "fake") {
                 continue;
             }
+            // `with Ai = fake(answers: [...])`: each answer of its own type.
+            if capability.name == "Ai" {
+                self.check_answers(args);
+                continue;
+            }
             // Each fake that takes events, and the type of its events.
             let (module, ty, shown) = match capability.name.as_str() {
                 "Window" => ("std.window", "Event", "std.window"),
@@ -41,7 +46,7 @@ impl Checker<'_> {
                     self.error(
                         value.span,
                         Code::Arguments,
-                        format!("only `Window`'s and `System`'s fakes take arguments: write `with {other} = fake` (spec 11.8)"),
+                        format!("only `Window`'s, `System`'s and `Ai`'s fakes take arguments: write `with {other} = fake` (spec 11.8)"),
                     );
                     continue;
                 }
@@ -74,6 +79,28 @@ impl Checker<'_> {
                         ),
                     ),
                 }
+            }
+        }
+    }
+}
+
+impl Checker<'_> {
+    /// `fake(answers: [...])` of `Ai` (spec 11.8): a list written in the
+    /// test, each answer checked on its own, as each is for its own `ask`.
+    fn check_answers(&mut self, args: &[kavach_ast::Arg]) {
+        for a in args {
+            match (&a.name, &a.value.kind) {
+                (Some(n), ExprKind::List(items)) if n.name == "answers" => {
+                    for item in items {
+                        let any = self.fresh();
+                        self.check_expect(item, &any);
+                    }
+                }
+                _ => self.error(
+                    a.value.span,
+                    Code::Arguments,
+                    "`Ai`'s fake takes `answers:`, a list written in the test: `fake(answers: [a, b])` (spec 11.8)",
+                ),
             }
         }
     }

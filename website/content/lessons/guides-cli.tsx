@@ -104,7 +104,7 @@ export const guideCliDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/14-standard-library/06-io-and-cli.md" label="spec 14.6 · std.cli" />
         <SrcRef file="docs/spec/10-modules-and-packages/03-project-layout.md" label="spec 10.3 · where the program goes" />
-        <SrcRef file="docs/spec/11-testing.md" label="spec 11 · testing" />
+        <SrcRef file="docs/spec/11-testing/README.md" label="spec 11 · testing" />
         <SrcRef file="website/content/samples/guides/top-words.project/runs" label="the commands this page runs" />
       </div>
     </>

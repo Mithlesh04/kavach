@@ -1,6 +1,6 @@
 # std-window
 
-Usage tests for `std.window` ([spec 14.22](../../../docs/spec/14-standard-library/22-window/README.md)): windows, their events, monitors, desktop preferences and pixels. Every case runs under `kavach test` against the fake window (`with Window = fake`, spec [11.8](../../../docs/spec/11-testing.md#118-hand-written-tests)) or is a compile error, so nothing is shown on the machine and nothing reads its real screen.
+Usage tests for `std.window` ([spec 14.22](../../../docs/spec/14-standard-library/22-window/README.md)): windows, their events, monitors, desktop preferences and pixels. Every case runs under `kavach test` against the fake window (`with Window = fake`, spec [11.8](../../../docs/spec/11-testing/08-hand-written-tests.md)) or is a compile error, so nothing is shown on the machine and nothing reads its real screen.
 
 | Item | Covers | Cases |
 |---|---|---|

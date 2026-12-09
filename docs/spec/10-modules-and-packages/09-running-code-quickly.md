@@ -16,7 +16,8 @@ Kavach compiles to native machine code, but trying code should feel as quick as 
 
 - **`kavach run file --fn name`** runs the program's function `name` instead of `main`, after the module's constants, as `main` runs. Then it prints what the function gave, as `print` would, unless it gave `()` (for a maintainer's review). A function that fails ends the run as a `main` that fails does (5.8).
 - **`kavach test file --fn name`** runs that function's `example` lines, its found cases and its generated tests, and nothing else: no `test` block and no other function. A method is named with its type: `--fn Order.total`.
-- **A name the program doesn't declare** is an error that names it, and so is, for `run`, a function that takes arguments: `error: kavach run --fn: total_paid takes arguments; it runs a function that takes none`. Each ends with exit code 1, as a program that doesn't check does (10.5).
+- **`kavach test file --test "name"`** runs only the `test` block of that name: no example, generated test or other block.
+- **A name the program doesn't declare**, a function for `--fn` or a `test` block for `--test`, is an error that names it, and so is, for `run`, a function that takes arguments: `error: kavach run --fn: total_paid takes arguments; it runs a function that takes none`. Each ends with exit code 1, as a program that doesn't check does (10.5).
 
 ```kavach
 fn total_paid() -> Int
@@ -37,10 +38,10 @@ $ kavach test orders.kav --fn total_paid
 
 In the editor (Phase 2, with the language server):
 
-- A **▶ Run** button appears above `fn main`, every `test` and every `example` line. Above `fn main` it runs `kavach run file`; above an `example` line, `kavach test file --fn name` for that line's function.
+- A **▶ Run** button appears above `fn main`, every `test` and every `example` line. Above `fn main` it runs `kavach run file`; above an `example` line, `kavach test file --fn name` for that line's function; above a `test` block, `kavach test file --test "name"`.
 - **Run selection** runs the selected lines in a REPL and shows the result next to the code.
 - Output of `print` appears in the editor's output panel, not a separate terminal.
 
-*Not built yet:* the button above a `test` block, as no command runs one block alone yet (an open question of [this chapter](README.md#open-questions)); **Run selection**, which waits for `kavach repl`; and `--fn` with `--native`.
+*Not built yet:* **Run selection**, which waits for `kavach repl`; and `--fn` with `--native`.
 
 The REPL and `--watch` use the same compiler as `kavach build`, so code behaves exactly the same when it ships.

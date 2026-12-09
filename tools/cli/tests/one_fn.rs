@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `--fn` (spec 10.9): `kavach run file --fn name` runs one function
+//! `--fn` and `--test` (spec 10.9): `kavach run file --fn name` runs one function
 //! instead of `main`; `kavach test file --fn name` runs only that
 //! function's examples and generated tests.
 
@@ -97,5 +97,23 @@ fn test_fn_runs_only_that_functions_tests() {
     assert_eq!(
         text(&got.stderr),
         "error: kavach test --fn: the program declares no function `nothing`\n"
+    );
+}
+
+#[test]
+fn test_test_runs_one_block() {
+    let got = kavach("block", &["test", "orders.kav", "--test", "a block"]);
+    let out = text(&got.stdout);
+    // The block's `assert` fails; nothing else runs.
+    assert_eq!(got.status.code(), Some(1), "{out}");
+    assert!(out.contains("✗ test \"a block\""), "{out}");
+    assert!(out.contains("0 passed, 1 failed\n"), "{out}");
+    assert!(!out.contains("example") && !out.contains("seed"), "{out}");
+
+    let got = kavach("no-block", &["test", "orders.kav", "--test", "nothing"]);
+    assert_eq!(got.status.code(), Some(1));
+    assert_eq!(
+        text(&got.stderr),
+        "error: kavach test --test: the program has no `test` block \"nothing\"\n"
     );
 }

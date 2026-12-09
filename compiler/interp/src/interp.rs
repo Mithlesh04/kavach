@@ -93,6 +93,11 @@ pub(crate) struct Interp<'a> {
     /// `kavach run --fn name` (spec 10.9): the function run instead of
     /// `main`.
     pub(crate) entry: Option<String>,
+    /// A `test` block's scripted answers, `with Ai = fake(answers: [...])`
+    /// (spec 11.8): those left, and how many were given.
+    pub(crate) ai_script: Option<(std::collections::VecDeque<Value<'a>>, usize)>,
+    /// The scenario an agent's exploration runs now (spec 11.6).
+    pub(crate) scene: Option<crate::testing::explore::Scene>,
     /// Running a generated test: the terminal gives no input.
     pub(crate) testing: bool,
     /// Running a `test` block without `with Ai = real`: each `ask` gives
@@ -225,6 +230,8 @@ impl<'a> Interp<'a> {
             std_modules: HashMap::new(),
             args: Vec::new(),
             entry: None,
+            ai_script: None,
+            scene: None,
             testing: false,
             fake_ai: false,
             tasks: None,

@@ -71,7 +71,7 @@ export const guideTestDoc: LessonDoc = {
       <CodeBlock code={fixed.file(main)} file={main} />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/07-contracts.md" label="spec 7 · contracts" />
-        <SrcRef file="docs/spec/11-testing.md" label="spec 11 · testing" />
+        <SrcRef file="docs/spec/11-testing/README.md" label="spec 11 · testing" />
         <SrcRef file="website/content/samples/guides/split-first.project/runs" label="the first run" />
         <SrcRef file="website/content/samples/guides/split-bill.project/runs" label="the commands after the fix" />
       </div>

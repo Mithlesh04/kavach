@@ -1,6 +1,6 @@
 # std.input.pads
 
-`input.pads() -> [Pad]` gives the gamepads connected now, by their numbers, for a game loop that reads them once a frame. It needs `Input`. A machine where gamepads can't be read has none; under a test, `with Input = fake` gives none. Spec [14.26](../../../../docs/spec/14-standard-library/26-input.md), [11.8](../../../../docs/spec/11-testing.md#118-hand-written-tests).
+`input.pads() -> [Pad]` gives the gamepads connected now, by their numbers, for a game loop that reads them once a frame. It needs `Input`. A machine where gamepads can't be read has none; under a test, `with Input = fake` gives none. Spec [14.26](../../../../docs/spec/14-standard-library/26-input.md), [11.8](../../../../docs/spec/11-testing/08-hand-written-tests.md).
 
 | Case | Category | Check | About |
 |---|---|---|---|

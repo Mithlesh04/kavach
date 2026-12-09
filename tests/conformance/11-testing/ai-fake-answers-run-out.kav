@@ -1,0 +1,9 @@
+// Rule: An `ask` after the last scripted answer of `with Ai = fake(answers: [...])` is a panic, so the test fails.
+// Spec: 11.8
+// expect test fail
+
+test "one answer, two asks" uses Ai with Ai = fake(answers: ["yes"]) {
+    assert (try ask<String>("First?")) == "yes"
+    const second = try ask<String>("Second?")
+    assert second != ""
+}

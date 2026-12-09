@@ -1,0 +1,6 @@
+// Rule: `Ai`'s fake takes only `answers:`, a list written in the test.
+// Spec: 11.8
+// expect compile error
+
+test "events are not answers" uses Ai with Ai = fake(events: []) { // error: `Ai`'s fake takes `answers:`
+}

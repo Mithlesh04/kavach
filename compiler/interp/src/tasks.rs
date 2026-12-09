@@ -331,6 +331,8 @@ impl<'a> Interp<'a> {
             std_modules: self.std_modules.clone(),
             args: self.args.clone(),
             entry: None,
+            ai_script: None,
+            scene: None,
             testing: self.testing,
             fake_ai: self.fake_ai,
             tasks: Some(tasks),

@@ -31,6 +31,8 @@ pub(crate) fn test_fakes(
                     match a.name.as_ref().map(|n| n.name.as_str()) {
                         Some("events") => events.push((capability.name.clone(), &a.value)),
                         Some("tray") => events.push(("Tray".to_string(), &a.value)),
+                        // `answers:`, `Ai`'s scripted answers (11.8).
+                        Some("answers") => events.push(("Ai".to_string(), &a.value)),
                         _ => {}
                     }
                 }
@@ -51,6 +53,49 @@ pub(crate) fn real_ai(with: &[(kavach_ast::Ident, kavach_ast::Expr)]) -> bool {
 }
 
 impl<'a> Interp<'a> {
+    /// The answers of `with Ai = fake(answers: [...])` (spec 11.8), each
+    /// worked out on its own: they may be of different types.
+    pub(crate) fn answers_of(
+        &mut self,
+        e: &'a kavach_ast::Expr,
+    ) -> Result<Vec<Value<'a>>, crate::value::Flow<'a>> {
+        match &e.kind {
+            kavach_ast::ExprKind::List(items) => items.iter().map(|x| self.eval(x)).collect(),
+            _ => Ok(Vec::new()),
+        }
+    }
+
+    /// The next scripted answer of a `test` block (spec 11.8) for an
+    /// `ask` whose answer is a `t`: checked as a model's answer is (8.4),
+    /// or an `AiError` the `ask` fails with. `None` without a script.
+    pub(crate) fn scripted_answer(
+        &mut self,
+        t: &kavach_checker::Ty,
+        span: kavach_ast::Span,
+    ) -> Option<crate::value::Eval<'a>> {
+        let (left, given) = self.ai_script.as_mut()?;
+        let given = *given;
+        let n = given - left.len() + 1;
+        let Some(answer) = left.pop_front() else {
+            let why = format!("the test's scripted answers ran out ({given} given)");
+            return Some(Err(self.panic(why, span)));
+        };
+        let ai_error = self.c.resolution.std_type("AiError");
+        if matches!(&answer, Value::Variant { union, .. } if Some(*union) == ai_error) {
+            return Some(Err(crate::value::Flow::Fail(answer)));
+        }
+        let tree = crate::json_encode::json_encode(&answer, &self.unions);
+        if let Ok(v) = self.decode(&tree, t, "") {
+            return Some(Ok(v));
+        }
+        let want = kavach_checker::show_type(t, &self.c.resolution);
+        let why = format!(
+            "scripted answer {n} ({}) is not a valid `{want}` for this `ask` (spec 11.8)",
+            answer.display()
+        );
+        Some(Err(self.panic(why, span)))
+    }
+
     /// A list of `Event`s, as the runtime numbers them (spec 11.8).
     pub(crate) fn script_of(&self, events: &Value<'a>) -> Vec<crate::fake_window::Raw> {
         let Value::List(items) = events else {

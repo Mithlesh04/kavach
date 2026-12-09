@@ -312,7 +312,7 @@ export const testingDoc: LessonDoc = {
         <li>A case that still fails stays found, and <C>--keep</C> says why.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/11-testing.md" label="spec 11.4 · found cases" />
+        <SrcRef file="docs/spec/11-testing/04-shrinking-and-found-cases.md" label="spec 11.4 · found cases" />
         <SrcRef file="tools/cli/tests/keep.rs" label="--keep, tested" />
         <SrcRef file="tools/cli/tests/keep.rs" line={67} symbol="a_lone_files_found_cases_are_shown_not_saved" label="a lone file saves nothing, tested" />
         <SrcRef file="compiler/interp/src/testing/mod.rs" line={331} symbol="not saved (no kavach.toml)" label="where the case is printed" />
@@ -418,7 +418,7 @@ export const fromTypesDoc: LessonDoc = {
         <SrcRef file="tests/conformance/11-testing/generic-code-is-tested-with-built-in-types.kav" label="generic code, tested" />
         <SrcRef file="tests/conformance/11-testing/endless-loops-are-too-slow.kav" label="too slow, tested" />
       </div>
-      <SrcRef file="docs/spec/11-testing.md" label="spec 11.2 · every function is tested" />
+      <SrcRef file="docs/spec/11-testing/02-every-function-is-tested.md" label="spec 11.2 · every function is tested" />
     </>
   ),
 };
@@ -440,7 +440,7 @@ export const ownValuesDoc: LessonDoc = {
       <ModuleTable file="07-test.md" number="14.7" first="Method" />
       <P><C>Sample</C> and <C>Gen</C>, like every standard type, need no <C>use</C>.</P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/11-testing.md" label="spec 11.3 · generated values" />
+        <SrcRef file="docs/spec/11-testing/03-generated-values.md" label="spec 11.3 · generated values" />
         <SrcRef file="docs/spec/14-standard-library/07-test.md" label="spec 14.7 · std.test" />
       </div>
     </>
@@ -476,7 +476,7 @@ export const fakesDoc: LessonDoc = {
         <li><C>Keychain</C>: the system&apos;s secret store is in memory, empty at the start of each case.</li>
         <li><C>System</C>: the machine changes only as the test scripts it. The person&apos;s languages are <C>[&quot;en-US&quot;]</C> and their region <C>US</C>; the system&apos;s fonts are <C>Noto Sans</C> and <C>Noto Sans Mono</C> at 10 points.</li>
       </ul>
-      <SrcRef file="docs/spec/11-testing.md" line={188} label="spec 11.5 · the fakes" />
+      <SrcRef file="docs/spec/11-testing/05-capabilities-are-faked.md" line={7} label="spec 11.5 · the fakes" />
       <P>
         Windows, input and the clipboard are fakes too, in a <C>test</C> block as well: see{" "}
         <Link href="/docs/errors/testing/test-blocks/#devices-are-always-fake">Devices are always fake</Link> and{" "}

@@ -24,6 +24,15 @@ pub enum Step {
     Wait,
 }
 
+/// How `kavach test` answers an approval request while it explores an
+/// agent (spec 11.6), instead of a person.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Answered {
+    Approved,
+    Rejected,
+    TimedOut,
+}
+
 /// An answer written by `kavach approve` or `kavach deny`.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Answer {
@@ -49,6 +58,50 @@ impl Guard {
             c.role = role;
             c.within_ms = within_ms;
             c.request = None;
+            c.given += 1;
+        }
+    }
+
+    /// Step 4 with each role's request answered by `answer` (spec 11.6):
+    /// whether the call is refused, and how long the requests waited in
+    /// milliseconds (one that timed out waits until its deadline).
+    pub fn step_answered(
+        &self,
+        c: &mut Check,
+        mut answer: impl FnMut(&str) -> Answered,
+    ) -> (bool, i64) {
+        let mut waited = 0;
+        loop {
+            if c.refused.is_some() {
+                return (true, waited);
+            }
+            let Some(label) = c.needed.take() else {
+                return (false, waited);
+            };
+            let observe = self.settings.mode == Mode::Observe;
+            let given = if observe { None } else { Some(answer(&label)) };
+            let refused = match given {
+                None => {
+                    c.notes.push(format!("would need approval by {label}"));
+                    false
+                }
+                Some(Answered::Approved) => self.answered(c, true, &label, None, None),
+                Some(Answered::Rejected) => self.answered(c, false, &label, None, None),
+                Some(Answered::TimedOut) => {
+                    waited += c.within_ms;
+                    let why = format!("not approved by {label} within {}", shown_wait(c.within_ms));
+                    c.notes.push(why.clone());
+                    c.refused = Some(why);
+                    true
+                }
+            };
+            if refused || c.later.is_empty() {
+                return (refused, waited);
+            }
+            let (label, role, within_ms) = c.later.remove(0);
+            c.needed = Some(label);
+            c.role = role;
+            c.within_ms = within_ms;
             c.given += 1;
         }
     }

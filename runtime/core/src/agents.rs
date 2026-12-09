@@ -170,6 +170,10 @@ pub struct Guard {
     /// entries went to standard error instead. Until a line can be
     /// written again, the agent's calls are refused.
     broken: std::sync::Mutex<Option<(String, usize)>>,
+    /// How far `kavach test` moved the clock (spec 11.6): windows see it.
+    pub shift_ms: i64,
+    /// Under `kavach test`, the audit log kept in memory (spec 11.6).
+    pub kept: Option<std::sync::Mutex<Vec<String>>>,
 }
 
 /// One call while it is checked (steps 3 and 4 of spec 8.3) and run.
@@ -250,6 +254,8 @@ impl Guard {
             rules,
             request: 0,
             broken: std::sync::Mutex::new(None),
+            shift_ms: 0,
+            kept: None,
         };
         g.load_state();
         g
@@ -302,7 +308,7 @@ impl Guard {
     /// Rule `i`'s calls inside its window: their `sum(…)` total (`None`
     /// when nothing was added) and their count. Older calls are dropped.
     pub fn totals(&mut self, i: usize) -> (Option<Num>, i64) {
-        let now = steady_ms();
+        let now = steady_ms() + self.shift_ms;
         let rule = &mut self.rules[i];
         if let Some(w) = rule.window {
             rule.history
@@ -378,7 +384,7 @@ impl Guard {
     pub fn start(&mut self, c: &mut Check) {
         use std::sync::atomic::{AtomicU64, Ordering};
         static NEXT: AtomicU64 = AtomicU64::new(1);
-        let now = steady_ms();
+        let now = steady_ms() + self.shift_ms;
         for (i, x) in &c.record {
             let id = NEXT.fetch_add(1, Ordering::Relaxed);
             self.rules[*i].history.push((now, x.clone(), id));
@@ -397,7 +403,7 @@ impl Guard {
     pub fn record(&mut self, c: &Check) {
         self.let_go(c);
         if c.started.is_empty() {
-            let now = steady_ms();
+            let now = steady_ms() + self.shift_ms;
             for (i, x) in &c.record {
                 self.rules[*i].history.push((now, x.clone(), 0));
             }
@@ -455,8 +461,8 @@ pub(crate) fn unix_ms() -> i64 {
 mod approvals;
 mod rules;
 pub use approvals::{
-    Answer, AnswerError, DEFAULT_WAIT_MS, Step, answer_request, read_answer, request_fields,
-    waiting,
+    Answer, AnswerError, Answered, DEFAULT_WAIT_MS, Step, answer_request, read_answer,
+    request_fields, waiting,
 };
 pub use rules::{Rule, covers};
 mod audit;

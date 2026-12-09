@@ -47,7 +47,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `src/approvals.rs` | `kavach approvals`, `approve` and `deny`: the requests a project's agents wait on, and a person's answer (spec 8.3) |
 | `src/proto.rs` | `kavach proto`: the `proto3` file for a program's types (spec 14.14) |
 | `src/record.rs` | `kavach run --record` and `--replay`: the flags taken and the run journal opened (spec 10.18) |
-| `src/test_command.rs` | `kavach test` and its options: `--seed`, `--deep`, `--keep` and `--fn`, one function's tests (spec 10.9) |
+| `src/test_command.rs` | `kavach test` and its options: `--seed`, `--deep`, `--keep`, `--fn`, one function's tests, and `--test`, one `test` block (spec 10.9) |
 | `src/keep.rs` | `kavach test --keep`: passing found cases become `example` clauses (spec 11.4) |
 | `src/native_tests.rs` | `kavach test` for the examples and `test` blocks that reach C: built as one native program, each run in a process of its own, its results read back (spec 11.2) |
 | `src/test_source.rs` | That native program's source: the program's files without `main`, and each test as functions in its own module |

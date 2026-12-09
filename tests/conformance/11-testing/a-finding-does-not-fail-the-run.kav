@@ -1,0 +1,24 @@
+// Rule: A finding of an agent's exploration, such as a call that fails after another succeeded, is shown for a reviewer and doesn't fail the run.
+// Spec: 11.6
+// expect test pass
+
+type Receipt { id: String }
+type PaymentError = Declined | Denied(reason: String)
+type EmailError = NotSent | Denied(reason: String)
+
+capability Payments {
+    fn refund(order_id: Int) -> Receipt ! PaymentError
+}
+
+capability Email {
+    fn send(body: String) ! EmailError
+}
+
+agent RefundBot {
+    can Payments.refund, Email.send
+
+    on request(order_id: Int) ! Error {
+        const r = try Payments.refund(order_id)
+        try Email.send(`refunded: {r.id}`)   // can fail after the refund
+    }
+}

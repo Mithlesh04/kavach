@@ -1,6 +1,6 @@
 # std.window.monitors
 
-`window.monitors() -> [Monitor]` gives the screens connected to the machine, the main one first, so a program can place a window before it opens one. A `Monitor` has `name`, `x`, `y`, `width`, `height`, `scale`, `main`, `work` (the part the task bar leaves free) and `refresh_hz`. It needs `Window`, and gives `[]` where the system shows no windows. The fake window has two monitors. Spec [14.22.3](../../../../docs/spec/14-standard-library/22-window/03-windows-for-applications.md#monitors), [11.5](../../../../docs/spec/11-testing.md#115-capabilities-are-faked-automatically).
+`window.monitors() -> [Monitor]` gives the screens connected to the machine, the main one first, so a program can place a window before it opens one. A `Monitor` has `name`, `x`, `y`, `width`, `height`, `scale`, `main`, `work` (the part the task bar leaves free) and `refresh_hz`. It needs `Window`, and gives `[]` where the system shows no windows. The fake window has two monitors. Spec [14.22.3](../../../../docs/spec/14-standard-library/22-window/03-windows-for-applications.md#monitors), [11.5](../../../../docs/spec/11-testing/05-capabilities-are-faked.md).
 
 | Case | Category | Check | About |
 |---|---|---|---|

@@ -3,7 +3,7 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! `kavach test` (spec 11.9) and its options: `--keep`, `--seed`,
-//! `--deep` and `--fn` (10.9).
+//! `--deep`, `--fn` and `--test` (10.9).
 
 use crate::help::HELP;
 use crate::{command, config, keep, native_tests, project, watchdog};
@@ -39,6 +39,7 @@ pub(crate) fn test(path: &str, flags: &[&str]) -> ExitCode {
             budget_ms.saturating_mul(60),
         ))),
         only: None,
+        block: None,
     };
     let mut keep = false;
     let mut flags = flags.iter();
@@ -52,6 +53,10 @@ pub(crate) fn test(path: &str, flags: &[&str]) -> ExitCode {
             ("--deep", _) => opts.cases = settings.deep_cases,
             ("--fn", Some(name)) => {
                 opts.only = Some(name.to_string());
+                flags.next();
+            }
+            ("--test", Some(name)) => {
+                opts.block = Some(name.to_string());
                 flags.next();
             }
             _ => {

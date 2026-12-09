@@ -1,6 +1,6 @@
 # std.window.open
 
-`window.open(title, width, height, resizable:, position:, min_size:, max_size:, always_on_top:, decorated:, transparent:, …) -> AppWindow ! WindowError` opens a window of `width` × `height` pixels, shown at once; it needs `Window`. On a machine with no screen it fails with `Unavailable`. Under `kavach test` with `with Window = fake`, the window lives in memory, at scale 1, and gets no events. Spec [14.22](../../../../docs/spec/14-standard-library/22-window/README.md), [14.22.3](../../../../docs/spec/14-standard-library/22-window/03-windows-for-applications.md), [11.5](../../../../docs/spec/11-testing.md#115-capabilities-are-faked-automatically).
+`window.open(title, width, height, resizable:, position:, min_size:, max_size:, always_on_top:, decorated:, transparent:, …) -> AppWindow ! WindowError` opens a window of `width` × `height` pixels, shown at once; it needs `Window`. On a machine with no screen it fails with `Unavailable`. Under `kavach test` with `with Window = fake`, the window lives in memory, at scale 1, and gets no events. Spec [14.22](../../../../docs/spec/14-standard-library/22-window/README.md), [14.22.3](../../../../docs/spec/14-standard-library/22-window/03-windows-for-applications.md), [11.5](../../../../docs/spec/11-testing/05-capabilities-are-faked.md).
 
 These cases run only against the fake window, so nothing is shown on the machine.
 

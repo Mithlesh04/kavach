@@ -142,6 +142,17 @@ impl<'a> Interp<'a> {
         (rules, code, approvals)
     }
 
+    /// Each `approve` of `agent`, as written, for the report of its
+    /// exploration (spec 11.6).
+    pub(crate) fn approval_texts(&self, approvals: &[Approval<'a>]) -> Vec<String> {
+        (approvals.iter())
+            .map(|a| {
+                let (when, by) = (self.source_of(a.when), self.source_of(a.by));
+                format!("approve {} when {when} by {by}", a.target)
+            })
+            .collect()
+    }
+
     /// Evaluates `e` with the call's arguments bound to `params`.
     fn with_args(
         &mut self,
@@ -185,6 +196,10 @@ impl<'a> Interp<'a> {
         span: Span,
     ) -> Result<Check, Flow<'a>> {
         let mut c = agent.guard.borrow().begin(call, shown);
+        // Exploring the agent (spec 11.6): each call needs an audit entry.
+        if let Some(scene) = &mut self.scene {
+            scene.checked += 1;
+        }
         c.bound = bound;
         if let Some((bytes, models)) = priced {
             c.priced(bytes, models);
@@ -229,6 +244,10 @@ impl<'a> Interp<'a> {
                     self.sleep_until(next, span)?;
                     continue;
                 }
+                // Exploring the agent (spec 11.6): what each rule allowed.
+                if let Some(scene) = &mut self.scene {
+                    scene.rule_checked(i, ok);
+                }
                 if agent
                     .guard
                     .borrow()
@@ -240,9 +259,16 @@ impl<'a> Interp<'a> {
             }
         }
         // Step 4: who must approve, each whose condition holds in turn.
-        for a in agent.approvals.iter().filter(|a| covers(&a.target, call)) {
+        for (k, a) in agent.approvals.iter().enumerate() {
+            if !covers(&a.target, call) {
+                continue;
+            }
             if self.with_args(a.when, &a.params, args)? == Value::Bool(true) {
                 let by = self.eval(a.by)?.display();
+                let label = format!("{by} ({})", self.source_of(a.when));
+                if let Some(scene) = &mut self.scene {
+                    scene.asked.push((k, label));
+                }
                 // `within d`: the `Duration`'s `ms`.
                 let within = match a.within {
                     Some(w) => match self.eval(w)? {
@@ -259,6 +285,16 @@ impl<'a> Interp<'a> {
                     .borrow()
                     .need(&mut c, &by, &self.source_of(a.when), within);
             }
+        }
+        // Exploring the agent (spec 11.6): each request answered by the
+        // scenario, a timed-out one moving the clock past its deadline.
+        if let Some(scene) = &mut self.scene {
+            let (_, waited) = agent
+                .guard
+                .borrow()
+                .step_answered(&mut c, |l| scene.answer(l));
+            self.move_clock(agent, waited);
+            return Ok(c);
         }
         // A request a person answers later (decision 0072): looked at each
         // second, while other tasks run.

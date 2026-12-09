@@ -150,8 +150,8 @@ impl<'a> Interp<'a> {
             // type's body and in `extend` blocks.
             let mut fns = self.fns_of(item);
             // `--fn name`: that function's examples only (spec 10.9).
-            let only = opts.only.as_deref();
-            fns.retain(|(name, _)| only.is_none_or(|o| o == name));
+            let (only, block) = (opts.only.as_deref(), opts.block.as_deref());
+            fns.retain(|(name, _)| block.is_none() && only.is_none_or(|o| o == name));
             let cases: Vec<(String, TestCase<'a>, NativeKind, Option<u32>)> = match &item.kind {
                 ItemKind::Fn(_) | ItemKind::Type(_) | ItemKind::Extend(_) => fns
                     .into_iter()
@@ -178,7 +178,10 @@ impl<'a> Interp<'a> {
                         (label, run, kind, Some(f.name.span.start))
                     })
                     .collect(),
-                ItemKind::Test(t) if only.is_none() => {
+                ItemKind::Test(t)
+                    if only.is_none()
+                        && block.is_none_or(|b| b == block_name(self.text(t.name.span))) =>
+                {
                     let label = format!("test {}", self.text(t.name.span));
                     // `with Fs = fake`: those capabilities faked (11.8),
                     // and `fake(events: [...])`, a window's events or the
@@ -192,6 +195,13 @@ impl<'a> Interp<'a> {
                         // The devices are always faked (spec 11.8).
                         let mut world = crate::fakes::World::for_block(&fakes);
                         for (capability, e) in &events {
+                            // `with Ai = fake(answers: [...])` (spec 11.8).
+                            if capability == "Ai" {
+                                let answers = i.answers_of(e)?;
+                                let given = answers.len();
+                                i.ai_script = Some((answers.into(), given));
+                                continue;
+                            }
                             let events = i.eval(e)?;
                             if capability == "System" {
                                 world.system_events = i.system_script_of(&events);
@@ -205,6 +215,7 @@ impl<'a> Interp<'a> {
                         let world = std::rc::Rc::new(std::cell::RefCell::new(world));
                         let outer = i.fake.replace(world);
                         let ran = i.test_body(&t.body).map(|_| true);
+                        i.ai_script = None;
                         i.fake = outer;
                         ran
                     });
@@ -314,12 +325,37 @@ impl<'a> Interp<'a> {
             .map(|(_, f)| f)
     }
 
-    /// `kavach test --fn name` naming no function of the program: the
-    /// error to print (spec 10.9).
-    pub(crate) fn missing_fn(&self, opts: &crate::TestOptions) -> Option<String> {
-        let name = opts.only.as_deref()?;
-        let why = format!("error: kavach test --fn: the program declares no function `{name}`\n");
-        self.own_fn(name).is_none().then_some(why)
+    /// `kavach test`: examples and `test` blocks, then generated tests,
+    /// then each agent explored (spec 11); `--fn` and `--test` narrow it
+    /// (10.9). Its exit code.
+    pub(crate) fn all_tests(&mut self, opts: &crate::TestOptions) -> i32 {
+        if let Some(why) = self.missing(opts) {
+            self.err.push_str(&format!("error: {why}\n"));
+            return 1;
+        }
+        let (mut failed, examples_failed) = self.run_tests(opts);
+        if opts.block.is_none() {
+            failed += self.generated_tests(opts, &examples_failed);
+        }
+        if opts.block.is_none() && opts.only.is_none() {
+            failed += self.explore_agents(opts);
+        }
+        i32::from(failed != 0)
+    }
+
+    /// `--fn` or `--test` naming nothing the program declares (spec 10.9).
+    fn missing(&self, opts: &crate::TestOptions) -> Option<String> {
+        if let Some(name) = opts.only.as_deref() {
+            let why = format!("kavach test --fn: the program declares no function `{name}`");
+            return self.own_fn(name).is_none().then_some(why);
+        }
+        let name = opts.block.as_deref()?;
+        let named = |item: &kavach_ast::Item| match &item.kind {
+            ItemKind::Test(t) => block_name(self.text(t.name.span)) == name,
+            _ => false,
+        };
+        let why = format!("kavach test --test: the program has no `test` block \"{name}\"");
+        (!self.c.own_items().iter().any(named)).then_some(why)
     }
 
     /// `kavach run file --fn name` (spec 10.9): runs the function `name`,
@@ -386,4 +422,9 @@ pub fn run_fn_live(program: &kavach_driver::Compiled, name: &str) -> crate::Outp
         i.entry = Some(name.to_string());
         crate::main_of(i, &[], false)
     })
+}
+
+/// A `test` block's name as `--test` gives it: its text without quotes.
+pub(crate) fn block_name(written: &str) -> &str {
+    written.trim_matches('"')
 }

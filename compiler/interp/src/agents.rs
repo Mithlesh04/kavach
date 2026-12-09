@@ -67,6 +67,8 @@ impl<'a> Interp<'a> {
         let journal = (settings.journal.as_ref())
             .map(|p| kavach_runtime_core::journal::Journal::open(p.into()));
         let signing_key = self.audit_seal(settings.audit_key_env.as_deref(), span)?;
+        // Explored (spec 11.6): the audit log in memory, nothing sent.
+        let exploring = self.scene.is_some();
         let settings = Settings {
             name: decl.name.name.clone(),
             mode: match settings.mode {
@@ -74,9 +76,9 @@ impl<'a> Interp<'a> {
                 AgentMode::Suggest => Mode::Suggest,
                 AgentMode::Enforce => Mode::Enforce,
             },
-            audit: settings.audit_log.map(Into::into),
+            audit: settings.audit_log.filter(|_| !exploring).map(Into::into),
             audit_json: settings.audit_format.as_deref() == Some("json"),
-            otlp: self.audit_otlp(settings.audit_otlp),
+            otlp: self.audit_otlp(settings.audit_otlp && !exploring),
             signing_key,
             state: settings.state.map(Into::into),
             under_way: kavach_runtime_core::agents::UnderWay::named(&settings.under_way),
@@ -85,10 +87,12 @@ impl<'a> Interp<'a> {
             Some((j, u)) => (Some(RefCell::new(j)), u),
             None => (None, Vec::new()),
         };
+        let mut guard = Guard::new(settings, rules);
+        guard.kept = exploring.then(Default::default);
         let agent = Rc::new(Running {
             decl,
             impls,
-            guard: RefCell::new(Guard::new(settings, rules)),
+            guard: RefCell::new(guard),
             rules: code,
             approvals,
             journal,
@@ -176,6 +180,10 @@ impl<'a> Interp<'a> {
         // In a generated test, outside an agent: a fake answer (11.5).
         if self.testing && self.running.is_empty() {
             return self.fake(decl);
+        }
+        // An agent explored (11.6): its guard, then a fake answer.
+        if self.scene.is_some() && !self.running.is_empty() {
+            return self.explored_call(decl, &format!("{}.{method}", cap.name.name), args, span);
         }
         if self.dry_run && self.running.is_empty() {
             let shown = shown_call(
@@ -290,7 +298,7 @@ impl<'a> Interp<'a> {
     /// A capability's fake in a generated test (spec 11.5): one call in
     /// three fails with one of the method's errors, the others give a
     /// generated value of its return type.
-    fn fake(&mut self, decl: &'a FnDecl) -> Eval<'a> {
+    pub(crate) fn fake(&mut self, decl: &'a FnDecl) -> Eval<'a> {
         self.dry_calls += 1;
         let mut rng = crate::testing::values::Rng::new(self.dry_calls);
         if let (Some(errors), 0) = (&decl.errors, rng.below(3)) {
@@ -358,7 +366,7 @@ impl<'a> Interp<'a> {
 
 /// `Payments.refund(order_id: 1042, amount: 1499)`.
 /// Arguments of `secret` parameters are written `<secret>` (spec 8.7).
-fn shown_call(call: &str, named: &[(String, Value<'_>)], decl: &FnDecl) -> String {
+pub(crate) fn shown_call(call: &str, named: &[(String, Value<'_>)], decl: &FnDecl) -> String {
     let secret = |n: &str| decl.params.iter().any(|p| p.is_secret && p.name.name == n);
     let args: Vec<String> = named
         .iter()
@@ -371,7 +379,7 @@ fn shown_call(call: &str, named: &[(String, Value<'_>)], decl: &FnDecl) -> Strin
 }
 
 /// The call's arguments by the names of the method's parameters.
-fn named_args<'a>(decl: &FnDecl, args: &Args<'a>) -> Vec<(String, Value<'a>)> {
+pub(crate) fn named_args<'a>(decl: &FnDecl, args: &Args<'a>) -> Vec<(String, Value<'a>)> {
     let params: Vec<&str> = decl
         .params
         .iter()

@@ -48,6 +48,10 @@ impl<'a> Interp<'a> {
             return recorded;
         }
         let shown = format!("ask(\"{}\")", prompt.chars().take(60).collect::<String>());
+        // An explored agent's prompts are checked for secrets (11.6).
+        if let Some(scene) = &mut self.scene {
+            scene.prompts.push(prompt.clone());
+        }
         // The call's own model, else its agent's (decision 0056).
         let named = agent.as_ref().map(|a| a.decl.name.name.as_str());
         let model = self.c.ask_model((span.start, span.end), named);
@@ -104,7 +108,11 @@ impl<'a> Interp<'a> {
             dry = Some(model.name.clone());
             match self.unsendable(&t, &prompt, &model, span)? {
                 Some(e) => Err(e),
-                None => Ok(self.simulate(written, &shown)),
+                // A `test` block's scripted answers come first (11.8).
+                None => match self.scripted_answer(&t, span) {
+                    Some(answer) => answer,
+                    None => Ok(self.simulate(written, &shown)),
+                },
             }
         } else {
             let (result, asked) = self.ask_model(&t, &prompt, &model, span);

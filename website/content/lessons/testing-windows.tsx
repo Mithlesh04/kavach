@@ -13,7 +13,6 @@ import { Ex, H2, Note, P } from "./parts";
 // The tray and accessibility samples are .shown: compiled, not run.
 // Menus on the fake are told in prose, with their conformance tests.
 
-const SPEC = "docs/spec/11-testing.md";
 const TESTS = "tests/conformance/11-testing";
 const FAKE = "compiler/interp/src/fake_window.rs";
 
@@ -40,7 +39,7 @@ export const windowsInTestsDoc: LessonDoc = {
         the test&apos;s time budget stops it.
       </P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} label="spec 11.5 · capabilities are faked" />
+        <SrcRef file="docs/spec/11-testing/05-capabilities-are-faked.md" label="spec 11.5 · capabilities are faked" />
         <SrcRef file={FAKE} line={28} symbol="MOST_EVENTS" label="24 events, then Closed" />
         <SrcRef file={FAKE} line={207} symbol="fn events" />
         <SrcRef file={`${TESTS}/window-fake-loops-end.kav`} label="loops end, tested" />
@@ -110,7 +109,7 @@ export const windowsInTestsDoc: LessonDoc = {
         one. Writing <C>with Window = fake</C> changes nothing, but <C>fake(events: [...])</C> still chooses the events.
       </Note>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} label="spec 11.8 · test blocks" />
+        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" label="spec 11.8 · test blocks" />
         <SrcRef file="compiler/interp/src/fake_script.rs" line={15} symbol="fn test_fakes" />
         <SrcRef file={FAKE} line={171} symbol="fn scripted" />
         <SrcRef file={`${TESTS}/a-test-may-script-window-events.kav`} label="scripted events, tested" />
@@ -142,7 +141,7 @@ export const windowsInTestsDoc: LessonDoc = {
         These samples are only compiled here: this site doesn&apos;t run their tests.
       </Note>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/11-testing.md" line={357} label="spec 11.8 · fake(tray: [...])" />
+        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" line={35} label="spec 11.8 · fake(tray: [...])" />
         <SrcRef file="compiler/interp/src/fake_script.rs" line={33} symbol="tray" label="tray clicks scripted" />
         <SrcRef file={FAKE} line={313} symbol="access" label="the fake's tree" />
         <SrcRef file="tests/conformance/14-standard-library/app-tray-fake-takes-tray-events.kav" label="tray clicks, tested" />
@@ -171,7 +170,7 @@ export const windowsInTestsDoc: LessonDoc = {
       </P>
       <Ex name="testing/sub-pipeline.test" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/11-testing.md" line={202} label="spec 11.5 · drawing" />
+        <SrcRef file="docs/spec/11-testing/05-capabilities-are-faked.md" line={21} label="spec 11.5 · drawing" />
         <SrcRef file="compiler/interp/src/std_gpu.rs" line={172} symbol="faking" label="fake screens" />
         <SrcRef file="compiler/lower/src/lower_pipeline_maker.rs" line={21} symbol="fn pipeline_maker" label="every pipeline's shaders" />
         <SrcRef file={`${TESTS}/a-test-draws-into-a-canvas.kav`} label="canvas, tested" />
@@ -190,7 +189,7 @@ export const windowsInTestsDoc: LessonDoc = {
         is checked by its <C>example</C>s and <C>test</C> blocks, as the test checks <C>name_length</C> here.
       </P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} label="spec 11.2 · every function is tested" />
+        <SrcRef file="docs/spec/11-testing/02-every-function-is-tested.md" label="spec 11.2 · every function is tested" />
         <SrcRef file="compiler/interp/src/testing/values.rs" line={311} symbol="holds something open" />
       </div>
     </>

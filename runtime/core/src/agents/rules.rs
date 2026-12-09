@@ -40,6 +40,11 @@ impl Rule {
         }
     }
 
+    /// Its window in milliseconds (`per day`), if it has one.
+    pub fn window_ms(&self) -> Option<i64> {
+        self.window.map(|w| w.as_millis() as i64)
+    }
+
     /// The key its calls are kept under in the state file: what it limits
     /// and how, so a rule that changed starts again from nothing.
     pub(super) fn key(&self) -> String {

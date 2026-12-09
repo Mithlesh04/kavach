@@ -1,6 +1,6 @@
 # kavach-toml/test
 
-`[test]`: how many cases `kavach test` generates, with `--deep` too, and the time budget of each call ([11.9](../../../../docs/spec/11-testing.md#119-running-tests)). The cases run with `kavach test` (`expect test pass`).
+`[test]`: how many cases `kavach test` generates, with `--deep` too, and the time budget of each call ([11.9](../../../../docs/spec/11-testing/09-running-tests.md)). The cases run with `kavach test` (`expect test pass`).
 
 | Case | Category | Check | About |
 |---|---|---|---|

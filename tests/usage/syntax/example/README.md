@@ -1,6 +1,6 @@
 # example
 
-`example call == value`, or any Bool expression using the call, or `example call fails error`, shows one concrete call after a function's contracts. `kavach test` checks every example; the cases here run with it. Spec [7.6](../../../../docs/spec/07-contracts.md#76-example-a-concrete-case), [11.7](../../../../docs/spec/11-testing.md#117-the-test-report).
+`example call == value`, or any Bool expression using the call, or `example call fails error`, shows one concrete call after a function's contracts. `kavach test` checks every example; the cases here run with it. Spec [7.6](../../../../docs/spec/07-contracts.md#76-example-a-concrete-case), [11.7](../../../../docs/spec/11-testing/07-the-test-report.md).
 
 | Case | Category | Check | About |
 |---|---|---|---|

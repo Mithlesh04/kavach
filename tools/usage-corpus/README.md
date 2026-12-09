@@ -1,6 +1,6 @@
 # tools/usage-corpus (`kavach-usage-corpus`)
 
-The tool for the usage cases in [tests/usage/](../../tests/usage/README.md) ([decision 0189](../../docs/decisions/0189-usage-test-corpus.md)). It is for the Kavach repository only: it isn't a command of `kavach`, and developers who write programs in Kavach never need it; their own tests are spec [chapter 11](../../docs/spec/11-testing.md)'s.
+The tool for the usage cases in [tests/usage/](../../tests/usage/README.md) ([decision 0189](../../docs/decisions/0189-usage-test-corpus.md)). It is for the Kavach repository only: it isn't a command of `kavach`, and developers who write programs in Kavach never need it; their own tests are spec [chapter 11](../../docs/spec/11-testing/README.md)'s.
 
 Build it once with `cargo build -p kavach-usage-corpus`; it is `target/debug/kavach-usage-corpus`. Run it from anywhere inside the repository. Its commands only read the cases and never run one; `index` writes the tables it keeps. What each command answers is in [usage-tests.md](../../docs/architecture/usage-tests.md#commands-for-people-and-ai).
 

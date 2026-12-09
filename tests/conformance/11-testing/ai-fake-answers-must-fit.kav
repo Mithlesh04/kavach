@@ -1,0 +1,13 @@
+// Rule: A scripted answer must be a valid `T` of its `ask`, checked as a model's answer is; one that isn't is a panic, so the test fails.
+// Spec: 11.8
+// expect test fail
+
+type Verdict {
+    approve: Bool
+    reason: String
+}
+
+test "a word is not a verdict" uses Ai with Ai = fake(answers: ["yes"]) {
+    const v = try ask<Verdict>("Refund?")
+    assert v.approve or not v.approve
+}

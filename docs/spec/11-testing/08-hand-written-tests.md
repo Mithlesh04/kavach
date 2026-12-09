@@ -1,0 +1,53 @@
+# 11.8 Hand-written tests
+
+Some behaviour is a story across many calls: sign up, place an order, refund it. For these, write a `test` block:
+
+```kavach
+use orders.{Order, total_paid}
+
+test "total_paid counts only paid orders" {
+    const list = [
+        Order(id: 1, amount: 100, status: Status.Paid),
+        Order(id: 2, amount: 50),
+    ]
+    assert total_paid(list) == 100
+}
+```
+
+- `test` blocks live beside the code they test: in `orders.test.kav` next to `orders.kav`, or in the same file. A story across many modules goes in `tests/`. `test` blocks are left out of non-test builds.
+- `orders.test.kav` is part of the module `orders`: it sees the module's private names, as code in `orders.kav` does, and needs no `use orders`. It is checked with the module, and counts as a file of its own for the length limit (12.1).
+- A `name.test.kav` with no `name.kav` beside it is a compile error that says which module it should be named after.
+
+```
+src/
+├── orders.kav
+└── orders.test.kav      // test "total_paid counts only paid orders" { … }
+```
+- A `test` block is a function of its own for its tasks: those it spawned and left running are cancelled when it ends (9.2), so a server it started doesn't keep the run going.
+- `return` ends a test early, and the test has passed: every `assert` before it held (a maintainer's choice, 2026-12-01, as in Go). So a test that can't run on this machine ends there: `const canvas = gpu.canvas(2, 2) catch _ => return` passes where there is no GPU. A `fail`, a failing `try` or a panic still fails it.
+- `assert` shows both sides of a failed comparison (`==`, `!=`, `<`, `>`, `<=`, `>=`), each worked out once: `assertion failed: total == 10 (left: 9, right: 10)`. Other conditions show their text.
+- Computed floats are compared with `try test.assert_close(got, want)` (`use std.test`), not `==`: it fails with a `NotClose` naming both values and their difference, by the one rule of close floats (14.7). `assert_all_close` compares lists of floats, and `tensor.assert_close` tensors (14.33).
+- Tests run with no capabilities unless given some: `test "fetch" uses Net { … }`. Reaching a capability without it, directly or through a function, is a compile error. The console, the clock and random numbers are always there: a test run captures the output, can freeze the clock (14.4) and seeds the numbers.
+- A test can provide its own capability implementations: `test "refund flow" with Payments = FakePayments() { … }`.
+- A test given `Fs`, `Net`, `Env` or `Clock` reaches the real one. To get the automatic fake of 11.5 instead, write `with Fs = fake`: an empty file system in memory, never full, so nothing the test writes reaches the disk; `with Net = fake`, `with Env = fake` and `with Clock = fake` likewise.
+- A test never reaches the machine's devices: one given `Clipboard`, `Window`, `Input`, `Serial`, `Audio`, `Microphone` or `Keychain` always gets its fake, as if it said `with Window = fake` (a maintainer chose this, 2026-12-09: until then `Window` and `Input` were real unless faked, and only `Clipboard` was always faked, by 14.17). A test block can't ask for a real device: only `Ai` takes `real`, and real devices are tried only by running a program. The clipboard is the fake of 14.17, empty at the start. Windows are in memory and get no events: `events()` gives `[]`; dialogs cancel, `app.keep_awake` does nothing, `app.notify` shows nothing, and a tray icon shows nothing and hears no clicks (14.30). There are no pads. No serial port is connected: `devices.serial_ports()` gives `[]`, and `open_serial` fails with `NotFound`. There is no sound device: `play`, `voice`, `stream`, `listen` and `record` fail with `AudioError.Unavailable`, while sounds are made and read as usual. The secret store is in memory and empty at the start (14.30). Writing `with Window = fake` or `with Input = fake` changes nothing, but `fake(events: [...])` still scripts the events, and `fake(tray: [...])` the tray's clicks.
+- `ask` (8.4) is the other way round: in a `test` block it gets the generated answers of 11.6, as in a generated case, so a test never calls a model by chance. A test that means to call the real model says so with `with Ai = real`. Only `Ai` takes `real`.
+- A test scripts its model's answers with `with Ai = fake(answers: [...])`. Each `ask` takes the next answer, in order. An answer must be a valid `T` of its `ask`, checked as a model's answer is (8.4): one that isn't is a panic that names the answer and the type. An `AiError` value as an answer makes that `ask` fail with it. An `ask` after the last answer is a panic: `the test's scripted answers ran out (2 given)` (for a maintainer's review). The answers may be of different types, one for each `ask`.
+- A test chooses its window's events with `with Window = fake(events: [...])`, a list of `Event`s. The first window the test opens gets them in order, one at each `events()` or `poll()`, after the events the window's own changes give (`Resized` after `set_size`). Keys, the mouse and the other input events come only after `listen_input()`, as on a real window: one the script reaches before it is lost. After the last, `events()` gives `[]`. `with System = fake(events: [...])`, a list of `SystemEvent`s, gives them to `system.events` in order, then closes its channel ([14.25](../14-standard-library/25-system.md#events)). `with Window = fake(tray: [...])`, a list of `TrayEvent`s, gives them to the `events` of the first tray icon the test shows, in order, then closes its channel (14.30); `events:` and `tray:` may be given together. Only `Window`'s, `System`'s and `Ai`'s fakes take arguments.
+
+```kavach
+test "reports go to an in-memory disk" uses Fs with Fs = fake {
+    try fs.write_text("out/report.txt", "total 3")
+    assert (try fs.read_text("out/report.txt")) == "total 3"
+}
+
+test "the editor counts keys pressed" uses Window, Input with Window = fake(events: [Event.Key(key: "KeyA", down: true), Event.Key(key: "KeyA", down: false), Event.Closed]) {
+    assert (try run_editor("Editor")) == 1      // `run_editor` of 11.5
+}
+
+test "a refund is turned down" uses Ai with Ai = fake(answers: [RefundDecision(approve: false, reason: "no receipt"), AiError.Overloaded(message: "busy")]) {
+    assert (try ask<RefundDecision>("Refund order 7?")).approve == false
+    const busy = ask<RefundDecision>("And order 8?") catch _ => RefundDecision(approve: true, reason: "failed")
+    assert busy.reason == "failed"
+}
+```

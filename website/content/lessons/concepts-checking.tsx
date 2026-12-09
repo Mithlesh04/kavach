@@ -52,7 +52,7 @@ export const conceptTestsDoc: LessonDoc = {
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/decisions/0010-tests-from-contracts.md" label="decision 0010 · tests from contracts" />
-        <SrcRef file="docs/spec/11-testing.md" label="spec 11 · testing" />
+        <SrcRef file="docs/spec/11-testing/README.md" label="spec 11 · testing" />
       </div>
       <P>
         The whole story, from the bug to the fix to the kept example:{" "}

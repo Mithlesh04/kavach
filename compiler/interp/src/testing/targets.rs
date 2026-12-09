@@ -78,7 +78,7 @@ impl<'a> Interp<'a> {
 
     /// `f` as a function to test, its type parameters filled with the
     /// types in `self.filled`, or why it can't be called.
-    fn target(&self, f: &'a FnDecl, owner: Option<DefId>) -> Result<Target<'a>, String> {
+    pub(super) fn target(&self, f: &'a FnDecl, owner: Option<DefId>) -> Result<Target<'a>, String> {
         let has_self = f.params.iter().any(|p| p.ty.is_none());
         let mut params: Vec<Gen> = owner
             .map(Gen::Adt)

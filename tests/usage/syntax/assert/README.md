@@ -1,6 +1,6 @@
 # assert
 
-`assert condition` panics when the condition is false. A comparison (`==`, `!=`, `<`, `>`, `<=`, `>=`) shows both sides, each worked out once: `assertion failed: total == 10 (left: 9, right: 10)`. Other conditions show their text. Spec [11.8](../../../../docs/spec/11-testing.md#118-hand-written-tests).
+`assert condition` panics when the condition is false. A comparison (`==`, `!=`, `<`, `>`, `<=`, `>=`) shows both sides, each worked out once: `assertion failed: total == 10 (left: 9, right: 10)`. Other conditions show their text. Spec [11.8](../../../../docs/spec/11-testing/08-hand-written-tests.md).
 
 | Case | Category | Check | About |
 |---|---|---|---|

@@ -1,0 +1,25 @@
+// Rule: Exploring an agent answers each approval request as approved, rejected or timed out; one that times out refuses the call with `Denied`, `not approved by … within …`.
+// Spec: 11.6, 8.3
+// expect test fail
+
+type Receipt { id: String }
+type PaymentError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order_id: Int, amount: Int) -> Receipt ! PaymentError
+}
+
+agent RefundBot {
+    can Payments.refund
+    approve Payments.refund when amount > 10 by "finance" within 2.days
+
+    on request(order_id: Int, amount: Int) ! Error {
+        const r = Payments.refund(order_id, amount) catch e => {
+            if `{e}`.contains("within 2 days") {
+                panic("the request timed out")   // found: a scenario lets it time out
+            }
+            return
+        }
+        assert r.id == r.id
+    }
+}

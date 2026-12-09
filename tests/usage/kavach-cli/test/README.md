@@ -1,6 +1,6 @@
 # kavach-cli/test
 
-`kavach test`: replay found cases, run examples, generated tests and `test` blocks, for a project, one file, one function (`--fn`) or a workspace; `--seed`, `--deep` and `--env` ([10.5](../../../../docs/spec/10-modules-and-packages/05-command-line.md), [11.9](../../../../docs/spec/11-testing.md#119-running-tests)). Cases expect `test pass` or `test fail`, and a failed run exit code 1 (10.5). The report starts its generated tests with the seed line, `seed 4211` (11.9), but its counts have spacing the spec shows and doesn't fix, so no case compares the report's lines.
+`kavach test`: replay found cases, run examples, generated tests and `test` blocks, for a project, one file, one function (`--fn`) or a workspace; `--seed`, `--deep` and `--env` ([10.5](../../../../docs/spec/10-modules-and-packages/05-command-line.md), [11.9](../../../../docs/spec/11-testing/09-running-tests.md)). Cases expect `test pass` or `test fail`, and a failed run exit code 1 (10.5). The report starts its generated tests with the seed line, `seed 4211` (11.9), but its counts have spacing the spec shows and doesn't fix, so no case compares the report's lines.
 
 | Case | Category | Check | About |
 |---|---|---|---|

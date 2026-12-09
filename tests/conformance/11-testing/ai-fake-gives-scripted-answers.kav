@@ -1,0 +1,16 @@
+// Rule: `with Ai = fake(answers: [...])` gives each `ask` of the test the next answer, in order; an `AiError` answer makes its `ask` fail with it.
+// Spec: 11.8
+// expect test pass
+
+type Verdict {
+    approve: Bool
+    reason: String
+}
+
+test "scripted verdicts" uses Ai with Ai = fake(answers: [Verdict(approve: false, reason: "no receipt"), AiError.Overloaded(message: "busy"), "a word"]) {
+    const first = try ask<Verdict>("Refund order 7?")
+    assert first.reason == "no receipt"
+    const busy = ask<Verdict>("And order 8?") catch _ => Verdict(approve: true, reason: "failed")
+    assert busy.reason == "failed"
+    assert (try ask<String>("One word?")) == "a word"
+}

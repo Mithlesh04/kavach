@@ -40,6 +40,7 @@ usage:
                             tests for every function (spec 11)
   kavach test <file.kav> --fn <name>   only that function's examples and
                             generated tests; `Type.method` for a method (spec 10.9)
+  kavach test <file.kav> --test <name>   only the `test` block of that name (spec 10.9)
   kavach test <file.kav> --keep   found cases that now pass become `example`s
   kavach check <file.kav>   only check it for errors
   kavach fmt [files or folders] [--check]   set the layout of these, or of every

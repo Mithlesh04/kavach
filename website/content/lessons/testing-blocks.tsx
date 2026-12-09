@@ -120,7 +120,7 @@ export const testBlocksDoc: LessonDoc = {
       </P>
       <Ex name="testing/real-disk.fails" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/11-testing.md" line={355} label="spec 11.8 · devices are fake" />
+        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" line={33} label="spec 11.8 · devices are fake" />
         <SrcRef file="tests/conformance/11-testing/tests-use-nothing-unless-given.kav" label="tested" />
         <SrcRef file="tests/conformance/11-testing/a-test-may-ask-for-the-fake-disk.kav" label="fake disk, tested" />
         <SrcRef file="tests/conformance/11-testing/a-test-block-gets-the-fake-clipboard.kav" label="fake clipboard, tested" />
@@ -162,7 +162,7 @@ export const testBlocksDoc: LessonDoc = {
         <li>Go&apos;s tests work the same way.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/11-testing.md" label="spec 11.8 · test blocks" />
+        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" label="spec 11.8 · test blocks" />
         <SrcRef file="compiler/interp/src/run.rs" line={233} symbol="Flow::Return" label="return passes" />
         <SrcRef file="tests/conformance/11-testing/a-test-that-returns-has-passed.kav" label="tested" />
       </div>
