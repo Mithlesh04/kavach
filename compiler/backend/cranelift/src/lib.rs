@@ -30,6 +30,7 @@ mod op_entries;
 mod ops;
 mod places;
 mod pointers;
+mod stack;
 mod text_lists;
 mod unwind;
 mod winx64;
@@ -94,6 +95,10 @@ pub fn run_with_args(program: &Program, args: &[String]) -> Result<i32, String> 
 
 fn run_here(program: &Program) -> Result<i32, String> {
     let mut clock = kavach_times::Clock::start();
+    // Tasks on every core keep a stack limit per thread (`stack.rs`).
+    if program.cores {
+        runtime::rt::set_limit_slot(runtime::kv_thread_limit_slot);
+    }
     runtime::start(&program.path, program.shapes.as_slice());
     let (module, entry) = jit(program, None)?;
     note_functions(&module, program);
@@ -170,7 +175,13 @@ pub(crate) fn jit(
     let mut module = JITModule::new(builder);
     // Unwind tables, so a panic stops only its task (decision 0065).
     let mut unwinds = unwind::Unwinds::default();
-    let entry = compile(&mut module, program, Some(&mut unwinds), hot.is_some())?;
+    let entry = compile(
+        &mut module,
+        program,
+        program.cores,
+        Some(&mut unwinds),
+        hot.is_some(),
+    )?;
     let prepared = jit_unwind::prepare(&mut module, &unwinds)?;
     module.finalize_definitions().map_err(|e| e.to_string())?;
     jit_unwind::register(&module, module.isa(), unwinds, prepared);
@@ -244,12 +255,16 @@ pub(crate) fn new_isa(pic: bool, host: bool) -> Result<OwnedTargetIsa, String> {
 }
 
 /// Compiles every function; returns the entry function's id. With
-/// `unwinds`, each function's unwind description is kept for its object
-/// file (`unwind.rs`). With `hot`, calls of program functions go through
-/// the table `hot::TABLE` (`kavach run --hot --native`).
+/// `cores`, tasks run on several threads at once (spec 9.8), so the code
+/// reads its thread's stack limit and takes objects from its thread's
+/// pool (`stack.rs`, `alloc.rs`). With `unwinds`, each function's unwind
+/// description is kept for its object file (`unwind.rs`). With `hot`,
+/// calls of program functions go through the table `hot::TABLE`
+/// (`kavach run --hot --native`).
 pub(crate) fn compile(
     module: &mut dyn Module,
     program: &Program,
+    cores: bool,
     mut unwinds: Option<&mut unwind::Unwinds>,
     hot: bool,
 ) -> Result<cranelift_module::FuncId, String> {
@@ -330,6 +345,7 @@ pub(crate) fn compile(
             texts: &mut texts,
             blobs: &blobs,
             stack_limit,
+            own_limit: None,
             pool,
             live,
             free_at_exit: (i == program.entry as usize).then_some(free_at_exit),
@@ -364,6 +380,9 @@ pub(crate) fn compile(
                 let null = g.int(cranelift_codegen::ir::types::I64, 0);
                 g.b.def_var(g.vars[i], null);
             }
+        }
+        if cores {
+            g.own_limit = Some(g.thread_limit());
         }
         let args = g.b.block_params(entry).to_vec();
         for (p, v) in f.params.iter().zip(args) {

@@ -32,7 +32,7 @@ Each step lands on its own, with its benchmark.
 2. **Memory across threads.** Each worker thread allocates from its own pool, as now. An object freed on another thread goes back to its owner's pool through a list the owner empties (as mimalloc does), because reference counts stay non-atomic: no two threads ever hold the same object, since values cross only as copies.
 3. **Workers.** One thread per core, each running coroutines. A new task goes to the worker with the least to do. A coroutine stays on its worker: moving it would move objects of one pool to another thread's code. Each worker waits on the readiness queue for its own sockets (on Windows, its own completion port: [decision 0159](../decisions/0159-iocp-reads-and-writes-on-windows.md)), and `parallel_map` keeps its own pool of threads.
 4. **Ordering lines.** Under rule (a), printing takes a process-wide lock for one line at a time. The links of rule (a) already hold: sending on a channel and spawning a task synchronize memory.
-5. **Generated code.** The Cranelift JIT reads a global stack limit and pool; they become per worker, as the LLVM build's already are.
+5. **Generated code.** The Cranelift JIT reads a global stack limit and pool; they become per worker, as the LLVM build's already are. *Done 2026-12-09:* in a program with `spawn cores`, Cranelift's code reads its thread's limit once on entry to each function, through the runtime's `kv_thread_limit_slot`, and takes every object from the runtime, whose pool is per thread; other programs keep the global limit and the pool read without a call.
 
 ## Measured so far
 

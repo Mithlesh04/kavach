@@ -211,6 +211,10 @@ pub fn run_hot(
 /// Compiles `program` here and runs it on a thread of its own, while
 /// this one compiles the changes and swaps them in.
 fn hot_here(program: &Program, changes: Receiver<Change>) -> Result<i32, String> {
+    // Tasks on every core keep a stack limit per thread (`stack.rs`).
+    if program.cores {
+        runtime::rt::set_limit_slot(runtime::kv_thread_limit_slot);
+    }
     runtime::start(&program.path, program.shapes.as_slice());
     let (first, entry) = Generation::compile(program)?;
     note_functions(&first._module, program);

@@ -169,6 +169,7 @@ pub use rt_views::kv_rt_views;
 pub use rt_watch::kv_rt_watch;
 pub use rt_whole::kv_rt_whole;
 pub use rt_window::kv_rt_window;
+pub use rt_workers::kv_thread_limit_slot;
 pub use rt_writers::kv_rt_writers;
 pub use rt_zone::kv_rt_zone;
 pub use send::kv_rt_weak;

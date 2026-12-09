@@ -376,6 +376,10 @@ fn lower_all(
         registers.extend(more);
         collect_functions(&mut l, &mut functions, &mut failed)?;
     }
+    // Workers on every core start where `main` asks (`lower_drops.rs`).
+    let cores = registers.iter().any(|s| {
+        matches!(s, ir::Stmt::Expr(e) if matches!(e.kind, ir::ExprKind::Rt(kavach_kir::RtOp::TaskParallel, _)))
+    });
     if let Some(f) = functions.get_mut(entry as usize) {
         f.body.stmts.splice(0..0, registers);
     }
@@ -418,6 +422,7 @@ fn lower_all(
         shapes: l.shapes.list,
         notes: notes.into_iter().map(|(l, n)| (l, n.to_string())).collect(),
         tracy: false,
+        cores,
         blobs: std::mem::take(&mut l.blobs),
     })
 }

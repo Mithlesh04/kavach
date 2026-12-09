@@ -6,7 +6,9 @@
 //! with at most `MAX_SLOTS` fields is taken from the runtime's object pool
 //! (`runtime/native/src/pool.rs`) without a call: pop the free list for its
 //! size, or cut it from the current block. Only when the block runs out
-//! does the runtime make the object.
+//! does the runtime make the object. When tasks run on several threads at
+//! once (spec 9.8), each thread has its own pool, so the runtime makes
+//! every object.
 
 use crate::codegen::FnGen;
 use cranelift_codegen::ir::condcodes::IntCC;
@@ -27,6 +29,9 @@ impl FnGen<'_, '_> {
         );
         if !fixed || n > MAX_SLOTS {
             return None;
+        }
+        if self.own_limit.is_some() {
+            return Some(self.made_by_runtime(ty, tag, n));
         }
         let flags = MemFlags::trusted();
         let size = FIELDS as i64 + 8 * n as i64;
@@ -71,12 +76,7 @@ impl FnGen<'_, '_> {
         // The runtime makes the object (header included) and a new block.
         self.b.switch_to_block(slow);
         self.b.set_cold_block(slow);
-        let (code, variant, count) = (
-            self.code(ty),
-            self.int(types::I64, tag as i64),
-            self.int(types::I64, n as i64),
-        );
-        let made = self.call_rt("kv_record", &[code, variant, count])[0];
+        let made = self.made_by_runtime(ty, tag, n);
         self.b.ins().jump(done, &[made.into()]);
 
         // The header: count 1; tag, kind and field count; type id.
@@ -94,6 +94,16 @@ impl FnGen<'_, '_> {
 
         self.b.switch_to_block(done);
         Some(self.b.block_params(done)[0])
+    }
+
+    /// The object `alloc_fixed` makes, made by the runtime.
+    fn made_by_runtime(&mut self, ty: Type, tag: u32, n: usize) -> Value {
+        let (code, variant, count) = (
+            self.code(ty),
+            self.int(types::I64, tag as i64),
+            self.int(types::I64, n as i64),
+        );
+        self.call_rt("kv_record", &[code, variant, count])[0]
     }
 
     /// One more live object (`kv_live`, for the leak check).

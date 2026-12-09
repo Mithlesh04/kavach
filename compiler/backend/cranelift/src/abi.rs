@@ -127,6 +127,12 @@ pub(crate) fn runtime_functions() -> Vec<RuntimeFn> {
             &[I32],
             &[],
         ),
+        (
+            "kv_thread_limit_slot",
+            kavach_runtime_native::kv_thread_limit_slot as *const u8,
+            &[],
+            &[I64],
+        ),
         ("kv_free", heap::kv_free as *const u8, &[I64], &[]),
         (
             "kv_str_len",

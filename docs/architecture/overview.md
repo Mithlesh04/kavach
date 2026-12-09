@@ -98,7 +98,7 @@ Two layers. Neither one depends on the AI model behaving well.
 | `kavach build --release` (not built yet) | LLVM | public functions (configurable, spec 7.4) | production |
 | `kavach build --target wasm` (not built yet) | LLVM | configurable | browser and edge |
 
-A program built with Cranelift runs on one core and as written: `spawn cores` tasks take turns on one core, and loop conversions and fused loops run only in LLVM builds.
+A program built with Cranelift runs as written: loop conversions and fused loops run only in LLVM builds. Its `spawn cores` tasks run on every core, as an LLVM build's do: such a program's code reads its thread's stack limit once in each function and takes objects from its thread's pool through the runtime (`compiler/backend/cranelift/src/stack.rs`).
 
 ## Tools on top of the compiler
 

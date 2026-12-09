@@ -18,12 +18,28 @@ use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
 /// How many workers, for a program that asked for all cores: a core
 /// each when its code keeps a pool and stack limit per thread
-/// (`rt::parallel`, LLVM builds), otherwise one.
+/// (`rt::parallel`: LLVM builds, and Cranelift's code of a program with
+/// `spawn cores`), otherwise one.
 pub(crate) fn count() -> usize {
     if !crate::rt::parallel() {
         return 1;
     }
     kavach_runtime_core::cores()
+}
+
+thread_local! {
+    /// This thread's stack limit, for Cranelift's code, which has no
+    /// thread-local of its own (LLVM's code keeps it in `kv_tls_limit`).
+    static LIMIT: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// The address of this thread's stack limit. A Cranelift-built program
+/// with `spawn cores` (spec 9.8) gives it to `kv_main` as its limit slot,
+/// so tasks may run on several threads at once, and each of its functions
+/// reads the limit through it once, on entry.
+#[unsafe(no_mangle)]
+pub extern "C-unwind" fn kv_thread_limit_slot() -> *mut usize {
+    LIMIT.with(|l| l.as_ptr())
 }
 
 /// A task's body, waiting for its worker. Its values were copied for it,

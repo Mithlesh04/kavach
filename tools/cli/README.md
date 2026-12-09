@@ -103,6 +103,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/prompts.rs` | `std.term`'s prompts answered through a pipe, interpreted and natively (spec 14.13) |
 | `tests/stopping.rs` | A program holding its stop finishes its work after `SIGTERM`, and a server answers the request under way (decision 0088; Unix) |
 | `tests/task_kinds.rs` | `spawn`, `spawn thread` and `spawn cores` print the same, alone and together (spec 9.8, decision 0069) |
+| `tests/cores_everywhere.rs` | `spawn cores` tasks compute on several cores with `run --native` and both backends, and the conformance tests with `spawn cores` built with Cranelift print what the interpreter prints (spec 9.8) |
 | `tests/tls.rs` | TLS servers and mutual TLS, with certificates made for the test by `openssl` |
 | `tests/unix_sockets.rs` | Unix sockets in both engines: a listener at a path in the test's own folder, a connection both ways, the peer's user on Linux, a path already taken, and the socket file gone with its listener (spec 14.10) |
 | `tests/http_client.rs` | A `Client` remembers where a server speaks HTTP/3 (`alt-svc`) and sends its next requests there, on 127.0.0.1 with certificates made by `openssl` (spec 14.11) |

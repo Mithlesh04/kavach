@@ -12,7 +12,7 @@
 
 use crate::abi::{Runtime, cl_type};
 use crate::blobs::place_text;
-use cranelift_codegen::ir::{Block as CBlock, InstBuilder, TrapCode, Value, types};
+use cranelift_codegen::ir::{Block as CBlock, InstBuilder, Value, types};
 use cranelift_frontend::{FunctionBuilder, Variable};
 use cranelift_module::{DataId, FuncId as CFuncId, Module};
 use kavach_kir::{Block, Expr, ExprKind, Local, PrintPart, Stmt, Type};
@@ -26,8 +26,10 @@ pub(crate) struct FnGen<'a, 'b> {
     pub(crate) texts: &'a mut HashMap<String, DataId>,
     /// Each embedded file's bytes in the module's data, and how many.
     pub(crate) blobs: &'a [(DataId, usize)],
-    /// The runtime's stack limit (`kv_stack_limit`).
+    /// The runtime's stack limit (`kv_stack_limit`), or this thread's,
+    /// read on entry, when tasks run on several threads (`stack.rs`).
     pub(crate) stack_limit: DataId,
+    pub(crate) own_limit: Option<Value>,
     /// The runtime's object pool (`kv_pool`) and live-object counter.
     pub(crate) pool: DataId,
     pub(crate) live: DataId,
@@ -174,33 +176,6 @@ impl FnGen<'_, '_> {
         }
         self.b.ins().return_(&results);
         self.after_terminator();
-    }
-
-    /// Before a call at `line`: panic there if the stack is nearly used
-    /// up (spec 3.8), as in the interpreter. It is a load, a compare and a
-    /// branch, with no store, so calls stay as cheap as the hardware
-    /// allows.
-    pub(crate) fn check_stack(&mut self, line: u32) {
-        let gv = self
-            .module
-            .declare_data_in_func(self.stack_limit, self.b.func);
-        let addr = self.b.ins().symbol_value(types::I64, gv);
-        let flags = cranelift_codegen::ir::MemFlags::trusted();
-        let limit = self.b.ins().load(types::I64, flags, addr, 0);
-        let sp = self.b.ins().get_stack_pointer(types::I64);
-        let too_deep = self.b.ins().icmp(
-            cranelift_codegen::ir::condcodes::IntCC::UnsignedLessThan,
-            sp,
-            limit,
-        );
-        let (bad, ok) = (self.b.create_block(), self.b.create_block());
-        self.b.ins().brif(too_deep, bad, &[], ok, &[]);
-        self.b.switch_to_block(bad);
-        self.b.set_cold_block(bad);
-        let line = self.i32(line as i64);
-        self.call_rt("kv_stack_overflow", &[line]);
-        self.b.ins().trap(TrapCode::user(1).expect("a trap code"));
-        self.b.switch_to_block(ok);
     }
 
     /// Stores an owned value into a local, releasing what it held.

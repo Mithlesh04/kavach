@@ -51,7 +51,7 @@ fn main() ! Error {
 // slow done
 ```
 
-Turns fix the order of what tasks do that others can see, not when they compute. For a task spawned with `spawn thread` (9.8), an LLVM build (`kavach build`, decision 0018) lets a new task compute ahead, on another core, until its first such effect (printing, files, channels, a `Shared` value's `get`, `set` or `update`, spawning, waiting, a panic, ending), which then waits for its turn ([decision 0020](../../decisions/0020-tasks-take-turns.md)). Values are copied into a task (9.5), so this changes no program's results, only how fast it runs.
+Turns fix the order of what tasks do that others can see, not when they compute. For a task spawned with `spawn thread` (9.8), native code may let a new task compute ahead, on another core, until its first such effect (printing, files, channels, a `Shared` value's `get`, `set` or `update`, spawning, waiting, a panic, ending), which then waits for its turn ([decision 0020](../../decisions/0020-tasks-take-turns.md)). An LLVM build always does (decision 0018); Cranelift's code does in a program with `spawn cores` (for a maintainer's review). Values are copied into a task (9.5), so this changes no program's results, only how fast it runs.
 
 A task computes ahead only before its first effect. From then on it computes only while it holds its turn, like any task. So a stage of a pipeline doesn't go on to its next value on another core while the next stage works on the one it put: a `put` with room is no wait (9.4), so the stage keeps its turn, and what it computes and prints after the `put` comes before what the taker prints, until the stage waits (a maintainer chose this, 2026-12-06):
 

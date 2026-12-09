@@ -27,7 +27,13 @@ pub fn build(program: &Program, out: &Path, exe: link::Exe) -> Result<(), String
         .map_err(|e| e.to_string())?;
     let mut module = ObjectModule::new(builder);
     let mut unwinds = crate::unwind::Unwinds::default();
-    let entry = compile(&mut module, program, Some(&mut unwinds), false)?;
+    let entry = compile(
+        &mut module,
+        program,
+        program.cores,
+        Some(&mut unwinds),
+        false,
+    )?;
     let main = &program.functions[program.entry as usize];
     c_main(&mut module, program, entry, main.fails)?;
     let mut product = module.finish();
@@ -139,12 +145,23 @@ fn c_main(
     let (path_ptr, path_len) = text(path, program.path.len(), &mut b);
     let (shapes_ptr, shapes_len) = text(shapes, shapes_text.len(), &mut b);
     let start = module.declare_func_in_func(kv_main, b.func);
-    // No per-thread stack limit: tasks take turns (`kv_main`).
-    let no_slot = b.ins().iconst(types::I64, 0);
+    // With `spawn cores`, a stack limit per thread (`stack.rs`); none
+    // otherwise: tasks take turns (`kv_main`).
+    let slot = if program.cores {
+        let mut sig = module.make_signature();
+        sig.returns.push(AbiParam::new(types::I64));
+        let slot = module
+            .declare_function("kv_thread_limit_slot", Linkage::Import, &sig)
+            .map_err(|e| e.to_string())?;
+        let slot = module.declare_func_in_func(slot, b.func);
+        b.ins().func_addr(types::I64, slot)
+    } else {
+        b.ins().iconst(types::I64, 0)
+    };
     let call = b.ins().call(
         start,
         &[
-            entry_addr, fails, path_ptr, path_len, shapes_ptr, shapes_len, no_slot,
+            entry_addr, fails, path_ptr, path_len, shapes_ptr, shapes_len, slot,
         ],
     );
     let code = b.inst_results(call)[0];
