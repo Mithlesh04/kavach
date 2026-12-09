@@ -70,6 +70,7 @@ For running programs:
 | `KAVACH_GPU_WORDS` | a whole number, 1 or more | For tests: one pass of the GPU holds at most this many 32-bit words, so a small `map` runs in several passes | 15.2 |
 | `KAVACH_GPU_SPLIT` | `on` or `off`, in any case | For tests and comparisons: `on` splits every `map` that may split across the GPUs, at any size; `off` never splits | 15.6 |
 | `KAVACH_FAKE_GPUS` | entries `name:vendor:kind:backend` split by `;`, the vendor a PCI ID (`0x1002`) | For tests: `system.gpus()` lists these instead of the machine's GPUs; an entry that doesn't read so is left out | 14.25 |
+| `KAVACH_FAKE_SOUND_DEVICES` | entries `output:channels:name` or `input:channels:name` split by `;` | For tests: `audio.outputs()` and `audio.inputs()` list these instead of the machine's sound devices; an entry with a real device's name opens it with the entry's channels; an entry that doesn't read so is left out | 14.27 |
 | `ANTHROPIC_API_KEY` | a key | The key `ask` uses; never in `kavach.toml` | 8.4 |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | an AWS access key's ID and secret | The credentials a provider's `Auth.AwsSignature` signs with; never in `kavach.toml` | 8.4 |
 | `AWS_SESSION_TOKEN` | a session token | Short-term AWS credentials' token, sent as `x-amz-security-token` and signed | 8.4 |

@@ -20,7 +20,7 @@ fn main() ! Error uses Audio, Fs.read {
 | Function or method | Gives |
 |---|---|
 | `audio.decode(bytes) -> Sound ! AudioError` | The sound in the bytes of a WAV file (whole-number samples of 8, 16, 24 or 32 bits, or 32-bit floats), an Ogg Vorbis file, an MP3 file, an AAC-LC file (ADTS, as `.aac`, or MP4, as `.m4a`) or a FLAC file, told apart by their first bytes |
-| `audio.sound(samples, rate, channels) -> Sound` | A sound of `samples`, a `[Float32]` each from -1 to 1, at `rate` frames a second (1,000 to 384,000), with 1 or 2 `channels`; with two, left and right take turns |
+| `audio.sound(samples, rate, channels) -> Sound` | A sound of `samples`, a `[Float32]` each from -1 to 1, at `rate` frames a second (1,000 to 384,000), with 1 to 8 `channels` taking turns: with two, left and right; with more, as **More than two channels** says |
 | `sound.rate`, `sound.channels`, `sound.frames: Int` | Its frames a second, its channels, and how many frames (one sample of each channel) it has |
 | `sound.seconds() -> Float` | How long it lasts |
 | `audio.play(sound, volume: 1.0, pan: 0.0, looped: false, at: 0) -> Voice ! AudioError` | Starts playing `sound` and gives at once: `volume` 0 is silent, 1 the sound as it is (up to 4); `pan` -1 is left, 1 right; `looped` plays it over and over; `at` is the frame of the sound clock its first frame is heard at, exact to the sample, where 0, or a frame the mixer has made already, starts it at once. Needs `Audio` |
@@ -112,20 +112,66 @@ fn main() ! Error uses Microphone, Audio {
 
 | Function or method | Gives |
 |---|---|
-| `audio.listen() -> Recording ! AudioError` | Starts recording what the system's default microphone hears, at its own rate and with its first two channels, and gives at once. Needs `Microphone` |
+| `audio.listen(device: "") -> Recording ! AudioError` | Starts recording what the input named `device` hears (`""`, the system's default microphone), at its own rate and with its first two channels, and gives at once. Needs `Microphone` |
 | `rec.take() -> Sound` | What it heard since the last take, or since it started, as a sound; an empty one when nothing new. Between takes it keeps up to 60 seconds; past that, what it hears is dropped until the next take. Needs `Microphone`, as `stop` does |
 | `rec.stop()` | Stops recording; a take after it gives what was left. Letting a `Recording` go stops it too |
-| `audio.record(seconds) -> Sound ! AudioError` | Records for `seconds` (more than 0, at most 3,600), waiting meanwhile, and gives the sound. Needs `Microphone` |
+| `audio.record(seconds, device: "") -> Sound ! AudioError` | Records for `seconds` (more than 0, at most 3,600) from the input named `device`, waiting meanwhile, and gives the sound. Needs `Microphone` |
 
-- `AudioError` is `Unavailable(reason: String)`, when nothing can play or record (the machine has no sound device or microphone, as a server, or, on Linux, no ALSA library, `libasound.so.2`, which Kavach loads only when a program first plays or records sound; or the output took no new voice for two seconds), or `BadSound(reason: String)`, when the bytes aren't a sound file Kavach reads.
-- A file of more than two channels keeps its first two. AAC is read in its low-complexity profile (AAC-LC), as nearly all music is; HE-AAC and Opus aren't read yet, and are `BadSound`.
+**Choosing the device.** Sound plays on the system's default output, and follows it: when headphones are plugged in and the system makes them its default, the sound moves there. A settings screen lists the outputs with `audio.outputs()` and the microphones with `audio.inputs()`. `audio.use_output(name)` moves all of the program's sound to one output, and `audio.listen(device: name)` records from one input. The program keeps the name in its settings, so the same device is chosen next time.
+
+```kavach
+use std.audio
+
+fn choose_output(saved: String) uses Audio, Console {
+    for d in audio.outputs() {
+        print(`{d.name}: {d.channels} channels`)       // the system's default first
+    }
+    audio.use_output(saved) catch e => {
+        print(e)                                       // not there today: the default plays on
+    }
+}
+```
+
+| Function | Gives |
+|---|---|
+| `audio.outputs() -> [SoundDevice]` | The sound outputs the system has, its default first, each a `SoundDevice(name:, channels:)`: the name `use_output` takes, and how many channels it plays. None where the system has none. Needs `Audio` |
+| `audio.inputs() -> [SoundDevice]` | The microphones and other inputs, the default first, as `outputs` gives them. Needs `Microphone` |
+| `audio.use_output(name) ! AudioError` | Plays all sound, from now on, on the output named `name`, with every voice that plays now; `""` goes back to the system's default. A name the system doesn't list, or an output that can't be opened, is `Unavailable`, and the sound stays where it was. Needs `Audio` |
+
+- The program has one mix, played on one output: every voice plays where `use_output` said. Moving keeps every voice, its place and its volume, and the sound clock goes on counting, never back; the sound may stop for a moment while the new output opens. (for a maintainer's review)
+- When the output in use goes away (headphones pulled out, a USB device unplugged), the sound moves to the system's default, and the voices play on there. With nothing left to play on, the voices go on and end on time, unheard, and the sound comes back when an output does. The program isn't told; `audio.outputs()` lists what is there now. (for a maintainer's review)
+- Names are the system's own: on Windows and macOS the name it shows (`Speakers (Realtek(R) Audio)`), on Linux ALSA's (`default`, `hw:CARD=PCH,DEV=0`, `surround51:CARD=PCH,DEV=0`). Of two devices with one name, the first listed is used. (for a maintainer's review)
+- A device's channels are what the system's settings give it on Windows and macOS: 2 for stereo, 6 for 5.1, 8 for 7.1. On Linux they are ALSA's surround devices' own (`surround51` 6, `surround71` 8, and so on) and 2 for every other device, as `default` mixes to what the speakers have. (for a maintainer's review)
+- For tests, `KAVACH_FAKE_SOUND_DEVICES` replaces the list with its own: entries split by `;`, each `output:channels:name` or `input:channels:name`, the name last, so it may hold `:`. An entry that doesn't read so is left out. A fake entry with a real device's name opens that device with the entry's channels, so `"output:6:null"` plays 5.1 into ALSA's `null` device; another can't be opened.
+
+**More than two channels.** A sound has up to 8 channels, in the order WAV and FLAC files keep them, and every file kind Kavach reads is turned into: front left, front right, centre, low-frequency, back left, back right, side left, side right. 5.1 is the first six, 7.1 all eight. On an output of 6 or 8 channels, each channel of the sound plays on that channel of the output, and a 7.1 sound's sides play on a 5.1 output's backs. On any other output, a channel it doesn't have is folded into the front two: the centre into both at -3 dB (times 0.707), the low-frequency channel left out, and the rest into the left (front left, back left, side left) or the right at -3 dB. A sound of 1 or 2 channels plays on the front two, as on stereo speakers. (for a maintainer's review)
+
+```kavach
+use std.audio
+
+// A 5.1 sound, 0.01 s of it, heard only from the centre.
+fn centre_click() -> Sound {
+    let samples: [Float32] = []
+    for i in 0..480 {
+        for ch in 0..6 {
+            samples.push(if ch == 2 and i < 48 { Float32(0.5) } else { Float32(0.0) })
+        }
+    }
+    audio.sound(samples, 48_000, 6)
+}
+```
+
+`pan` moves only sounds of 1 or 2 channels; one of more channels plays with each channel where it belongs. A file streamed with `audio.stream` is folded into two channels as above as it is read. (for a maintainer's review)
+
+- `AudioError` is `Unavailable(reason: String)`, when nothing can play or record (the machine has no sound device or microphone, as a server, or, on Linux, no ALSA library, `libasound.so.2`, which Kavach loads only when a program first plays or records sound; or the output took no new voice for two seconds; or no device has the name asked for), or `BadSound(reason: String)`, when the bytes aren't a sound file Kavach reads.
+- A file of more than eight channels keeps its first eight. AAC is read in its low-complexity profile (AAC-LC), as nearly all music is; HE-AAC and Opus aren't read yet, and are `BadSound`.
 - A voice that has ended gives `position_ms()` 0, not its length, and a seek past the end of a looped voice starts it again from its start, not at that time into its next time through. (for a maintainer's review)
 - A file that is cut short is `BadSound`: one that ends inside a frame, and one with fewer frames than it says it has (FLAC says so in its header, an MP3 file in its encoder's tag, as LAME and FFmpeg write). An MP3 or ADTS file cut between two frames, with no such tag, can't be told from a shorter file. (for a maintainer's review)
 - `decode` holds at most 2<sup>28</sup> samples (1 GiB; about 46 minutes of stereo at 48,000 frames a second): a longer file is `BadSound`, and plays with `audio.stream`. (for a maintainer's review)
 - A program that uses `std.audio` holds the Symphonia decoders (MPL-2.0, [decision 0193](../../decisions/0193-sound-files-through-symphonia.md)), so a shipped one carries the notice Kavach's own archives carry in `NOTICE.txt`: Symphonia 0.6.1 is inside, unchanged, under MPL-2.0, and its source is at https://crates.io/crates/symphonia. A sound at another rate than the device's, and a streamed file or a voice the program fills at another, is played at the device's rate through a windowed-sinc filter: 16 frames around the place played, weighed by a Kaiser window (β 6), cut at 0.9 of half the sound's rate. At the device's own rate its frames are played as they are. A sound of more than about 1.1 times the device's rate (96,000 frames a second on a 48,000 device) can fold some of its highest sound down where it is heard. (for a maintainer's review)
 - Any number of voices play at once. The mixer's list of voices grows as more play, made on the program's side before it is needed, so the sound thread never waits or makes one; each voice costs time on the sound thread, so a game with many keeps them short or stops the quiet ones itself.
 - Voices add up. A soft limiter keeps their sum between -1 and 1 without the hard edge of clipping: a sample up to 0.9 is as it is, and one above it is bent toward 1 and never reaches past it, `0.9 + 0.1 * tanh((x - 0.9) / 0.1)` (the same below 0). The limiter looks at each sample alone, so it never lowers the sound around a loud one. (for a maintainer's review)
-- A number outside its range breaks the function's `require` (chapter 7), so it panics: a `volume` outside 0 to 4 or a `pan` outside -1 to 1 (`play`, `stream`, `voice`, `set_volume`, `set_pan`, `ramp`), an `at` below 0 (`play`), `seconds` below 0 or above 3,600 (`ramp`); `seconds` not above 0 or above 3,600 (`record`); and in `sound`, a `rate` outside 1,000 to 384,000, `channels` other than 1 or 2, or samples that don't make whole frames (`samples.len() % channels != 0`):
+- A number outside its range breaks the function's `require` (chapter 7), so it panics: a `volume` outside 0 to 4 or a `pan` outside -1 to 1 (`play`, `stream`, `voice`, `set_volume`, `set_pan`, `ramp`), an `at` below 0 (`play`), `seconds` below 0 or above 3,600 (`ramp`); `seconds` not above 0 or above 3,600 (`record`); and in `sound`, a `rate` outside 1,000 to 384,000, `channels` outside 1 to 8, or samples that don't make whole frames (`samples.len() % channels != 0`):
 
   ```kavach
   const odd = audio.sound([Float32(0.5), Float32(0.5), Float32(0.5)], 48_000, 2)   // panics: 3 samples, 2 channels
@@ -135,6 +181,5 @@ fn main() ! Error uses Microphone, Audio {
 
 ## Open questions
 
-- Choosing the microphone, and its rate, instead of the system's default.
+- Choosing the microphone's rate, instead of its own.
 - A voice whose samples a Kavach function makes on the sound device's own thread, with no time ahead: it needs a calling rule that never allocates, which the compiler doesn't have yet.
-- Choosing the output device, and what playing voices do when it changes (headphones pulled out).
