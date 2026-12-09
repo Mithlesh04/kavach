@@ -193,7 +193,7 @@ impl<'a> Interp<'a> {
                 }
                 return number(made, self);
             }
-            // The mode and format the screen got (14.24.2).
+            // The mode, format and HDR the screen got (14.24.2).
             "screen_info_id" => {
                 let names = draw::screen_info(n).map(|t| self.str_value(&t));
                 return Ok(Value::List(Rc::new(Vec::from(names).into())));
@@ -404,9 +404,10 @@ impl<'a> Interp<'a> {
                 )))
             }
             "frame_id" if fake => made(),
-            // It got the mode it asked for, named by none here (14.24.2).
+            // It got the mode it asked for, named by none here, and no
+            // HDR (14.24.2).
             "screen_info_id" if fake => {
-                let names = [self.str_value(""), self.str_value("Bgra8UnormSrgb")];
+                let names = ["", "Bgra8UnormSrgb", ""].map(|t| self.str_value(t));
                 Ok(Value::List(Rc::new(Vec::from(names).into())))
             }
             "draw_id" if fake => {

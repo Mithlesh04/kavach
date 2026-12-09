@@ -14,7 +14,7 @@
 use crate::Gpu;
 pub use crate::canvas::{canvas, canvas_depths, canvas_pixels, canvas_texture, format_of};
 use crate::devices::gpu;
-use crate::present::{Present, present_mode, screen_options};
+use crate::present::{Present, present_mode, screen_format, screen_options};
 use crate::render::{Mask, State};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
@@ -120,7 +120,7 @@ pub(crate) fn add(place: Place) -> i64 {
 /// where every system gives its handle; the device opens before, so the
 /// window's events don't wait for it.
 pub fn screen_on(n: i64, size: (u32, u32), options: i64) -> Result<i64, String> {
-    let (samples, present, latency) = screen_options(options);
+    let (samples, present, latency, hdr) = screen_options(options);
     let samples = samples_ok(samples)?;
     if gpu().is_none() {
         return Err(NO_GPU.into());
@@ -130,20 +130,21 @@ pub fn screen_on(n: i64, size: (u32, u32), options: i64) -> Result<i64, String> 
         !(p.gpu.is_lost() && matches!(p.kind, Kind::Surface { window, .. } if window == n))
     });
     let window = n;
-    let shown = (present, latency);
+    let shown = (present, latency, hdr);
     let place = kavach_runtime_window::with_window(n, move |w| surface(w, window, size, shown))
         .unwrap_or_else(|| Err("the window is closed".into()))?;
     Ok(add(Place { samples, ..place }))
 }
 
 /// A place on `window`, number `number`, now `size` pixels, showing its
-/// frames as `present` asks, with at most `latency` waiting; or why it
-/// can't be drawn into.
+/// frames as `present` asks, with at most `latency` waiting, in HDR when
+/// it asks for `hdr` and the monitor shows it; or why it can't be drawn
+/// into.
 fn surface(
     window: impl Into<wgpu::SurfaceTarget<'static>>,
     number: i64,
     size: (u32, u32),
-    (present, latency): (Present, u32),
+    (present, latency, hdr): (Present, u32, bool),
 ) -> Result<Place, String> {
     let g = gpu().ok_or(NO_GPU)?;
     let surface = g
@@ -151,11 +152,10 @@ fn surface(
         .create_surface(window)
         .map_err(|e| e.to_string())?;
     let caps = surface.get_capabilities(&g.adapter);
-    // The colors programs give are in sRGB, as screens show them.
-    let format = (caps.formats.iter().copied())
-        .find(wgpu::TextureFormat::is_srgb)
-        .or_else(|| caps.formats.first().copied())
-        .ok_or("the GPU can't draw into this window")?;
+    let hdr_now = hdr.then(|| surface.display_hdr_info(&g.adapter).coarse);
+    let hdr_now = hdr_now.flatten().and_then(|c| c.high_dynamic_range);
+    let (format, color_space) =
+        screen_format(&caps, hdr, hdr_now).ok_or("the GPU can't draw into this window")?;
     let config = wgpu::SurfaceConfiguration {
         usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
         format,
@@ -165,7 +165,7 @@ fn surface(
         desired_maximum_frame_latency: latency,
         alpha_mode: alpha_mode(&caps.alpha_modes, number),
         view_formats: Vec::new(),
-        color_space: wgpu::SurfaceColorSpace::Auto,
+        color_space,
     };
     surface.configure(&g.device, &config);
     Ok(Place {
@@ -197,9 +197,10 @@ fn alpha_mode(offered: &[wgpu::CompositeAlphaMode], number: i64) -> wgpu::Compos
         .unwrap_or(M::Auto)
 }
 
-/// Screen `n`'s present mode, as `Present` names it, and its colour
-/// format, as `wgpu` names it (spec 14.24.2); empty names for no screen.
-pub fn screen_info(n: i64) -> [String; 2] {
+/// Screen `n`'s present mode, as `Present` names it, its colour format,
+/// as `wgpu` names it, and `hdr` when it shows HDR (spec 14.24.2); empty
+/// names for no screen.
+pub fn screen_info(n: i64) -> [String; 3] {
     match drawing().places.get(&n) {
         Some(Place {
             kind: Kind::Surface { config, .. },
@@ -208,8 +209,12 @@ pub fn screen_info(n: i64) -> [String; 2] {
         }) => [
             crate::present::name(config.present_mode).into(),
             format!("{format:?}"),
+            match config.color_space {
+                wgpu::SurfaceColorSpace::ExtendedSrgbLinear => "hdr".into(),
+                _ => String::new(),
+            },
         ],
-        _ => [String::new(), String::new()],
+        _ => [String::new(), String::new(), String::new()],
     }
 }
 

@@ -1,0 +1,28 @@
+// Rule: A screen made with `hdr: true` shows HDR, in the format `"Rgba16Float"`, only where the monitor shows HDR now; anywhere else it is an ordinary screen with no error, and `screen.hdr` is false. A screen that doesn't ask has no HDR.
+// Spec: 14.24.2
+// expect output: asked: true
+// expect output: not asked: true
+
+use std.window
+use std.gpu
+
+/// Whether a screen asking for HDR, or not, got what the rule allows.
+fn fits(win: AppWindow, asked: Bool) -> Bool ! GpuError uses Window {
+    const screen = try gpu.screen(win, hdr: asked)
+    if screen.hdr {
+        asked and screen.format == "Rgba16Float"
+    } else {
+        screen.format != "Rgba16Float"
+    }
+}
+
+fn main() uses Window, Console {
+    for asked in [true, false] {
+        const fine = match window.open("Kavach HDR", 320, 200) {
+            ok(win) => fits(win, asked) catch _ => true,
+            err(WindowError.Unavailable(_)) => true,
+        }
+        const name = if asked { "asked" } else { "not asked" }
+        print(`{name}: {fine}`)
+    }
+}

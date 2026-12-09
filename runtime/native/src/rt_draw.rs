@@ -72,7 +72,7 @@ crate::rt_data::entry!(kv_rt_draw, |op, a, b, c, _code, line| {
             Ok(px) => crate::rt_bytes::new_bytes(px, crate::rt::type_of(_code)),
             Err(why) => crate::rt::panic_with(&why, line),
         },
-        // The mode and format screen `a` got (spec 14.24.2).
+        // The mode, format and HDR screen `a` got (spec 14.24.2).
         RtOp::DrawScreenInfo => {
             let list = crate::rt::type_of(_code);
             let item = match crate::shapes::shape(list) {

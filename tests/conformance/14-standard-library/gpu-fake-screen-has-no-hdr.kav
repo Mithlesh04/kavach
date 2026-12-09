@@ -1,0 +1,15 @@
+// Rule: Under `kavach test`, a screen on a fake window has no HDR: asking for it with `hdr: true` gives an ordinary screen, with `screen.hdr` false and the format `"Bgra8UnormSrgb"`.
+// Spec: 14.24.2, 11.5
+// expect test pass
+
+use std.gpu
+use std.window
+
+/// Whether a fake window's screen, asking for HDR or not, shows any.
+fn shows_hdr(asked: Bool) -> Bool ! WindowError uses Window
+    ensure not result
+{
+    const win = try window.open("Kavach", 320, 200)
+    const screen = gpu.screen(win, hdr: asked) catch _ => panic("a fake window's screen always opens")
+    screen.hdr or screen.format != "Bgra8UnormSrgb"
+}

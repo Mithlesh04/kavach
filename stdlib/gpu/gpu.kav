@@ -30,8 +30,12 @@ pub type Screen: Drop {
     pub present_mode: Present
 
     /// Its pictures' colour format, as `wgpu` names it:
-    /// `"Bgra8UnormSrgb"` on most systems.
+    /// `"Bgra8UnormSrgb"` on most systems, `"Rgba16Float"` in HDR.
     pub format: String
+
+    /// Whether it shows colours past white: it asked for HDR and the
+    /// monitor shows it (spec 14.24.2).
+    pub hdr: Bool
 
     /// The next picture to draw, as big as the window is now; with
     /// `Present.Vsync`, it waits for the screen's next refresh when the
@@ -133,17 +137,18 @@ pub type Present = Vsync | Mailbox | Immediate
 /// What draws into the window `win`, using the program's GPU, with
 /// `samples` samples a pixel (1, or 4 for smooth edges), showing its
 /// frames as `present` says, with at most `latency` frames waiting to
-/// be shown.
-pub fn screen(win: AppWindow, samples: Int = 1, present: Present = Present.Vsync, latency: Int = 2) -> Screen ! GpuError uses Window
+/// be shown, in HDR when it asks for `hdr` and the monitor shows HDR now.
+pub fn screen(win: AppWindow, samples: Int = 1, present: Present = Present.Vsync, latency: Int = 2, hdr: Bool = false) -> Screen ! GpuError uses Window
     require samples == 1 or samples == 4
     require latency >= 1 and latency <= 3
 {
     const n = win.number()
-    const id = try gpu.screen_id(n, samples + 8 * present_number(present) + 32 * latency)
-    // The mode it got, and its format; a fake window's screen (spec
+    const asked = if hdr { 128 } else { 0 }
+    const id = try gpu.screen_id(n, samples + 8 * present_number(present) + 32 * latency + asked)
+    // The mode it got, its format and HDR; a fake window's screen (spec
     // 11.5) names no mode: it got the one asked for.
     const got = gpu.screen_info_id(id)
-    Screen(id: id, window: n, present_mode: Present.parse(got[0]) ?? present, format: got[1])
+    Screen(id: id, window: n, present_mode: Present.parse(got[0]) ?? present, format: got[1], hdr: got[2] == "hdr")
 }
 
 /// The runtime's number for `present`, in the order of `Present`.

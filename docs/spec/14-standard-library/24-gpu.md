@@ -32,7 +32,9 @@ fn main() ! Error uses Window {
 | `gpu.screen(win, samples: 4) -> Screen ! GpuError` | The same, each pixel drawn from 4 samples, so edges are smooth (14.24.1) |
 | `gpu.screen(win, present: Present.Mailbox) -> Screen ! GpuError` | The same, showing its frames as `present` says: `Vsync`, the default, `Mailbox` or `Immediate` (14.24.2) |
 | `gpu.screen(win, latency: 1) -> Screen ! GpuError` | The same, with at most `latency` frames waiting to be shown: 1 to 3, 2 when left out (14.24.2) |
+| `gpu.screen(win, hdr: true) -> Screen ! GpuError` | The same, showing colours brighter than white where the monitor is in HDR now, and an ordinary screen elsewhere (14.24.2) |
 | `screen.present_mode: Present`, `screen.format: String` | The present mode the screen got, after any fall back, and the colour format of its pictures, as `wgpu` names it: `"Bgra8UnormSrgb"` (14.24.2) |
+| `screen.hdr: Bool` | Whether the screen got HDR: `true` only when it asked for it and the monitor shows it (14.24.2) |
 | `screen.frame() -> Frame ! GpuError` | The next picture to draw, as big as the window is now. With `Present.Vsync`, the default, it waits for the screen's next refresh when the last picture isn't shown yet, so a loop of frames runs at the screen's rate (14.24.2). In every present mode it is a wait (9.7): the other tasks ready take their turn first |
 | `frame.clear(r, g, b)` | Fills the picture with one color; each part is a `Float32` from 0 to 1, and a part outside that is a contract failure |
 | `frame.clear(r, g, b, a)` | The same with opacity `a`, from 0 to 1; 1 when left out. Below 1, what is behind shows through a transparent window (14.22.3), and a canvas keeps it: `frame.clear(0.0, 0.0, 0.0, 0.0)` |
@@ -261,7 +263,7 @@ const screen = try gpu.screen(win, present: Present.Mailbox)
 - A mode the GPU lacks falls back as the table says, with no error. Which modes there are depends on the GPU, its driver and the window system, so a program asking for `Mailbox` runs everywhere, at the screen's rate where it must.
 - A loop that doesn't wait draws as fast as the GPU can, and uses its power for pictures nobody sees. A user interface that draws only when something changed (`Redraw`, 14.22.1) keeps `Vsync`.
 - A canvas has no present mode: its frames never wait (14.24.1).
-- Under `kavach test`, a screen on a fake window (11.5) takes any mode and draws nowhere, as before. It takes any latency, and reports the mode it asked for and the format `"Bgra8UnormSrgb"`.
+- Under `kavach test`, a screen on a fake window (11.5) takes any mode and draws nowhere, as before. It takes any latency, and reports the mode it asked for and the format `"Bgra8UnormSrgb"`. It has no HDR: `screen.hdr` is `false`, as on a monitor that shows none.
 
 **The mode and format a screen got.** `screen.present_mode` is the mode the screen got: the one asked for, or the one it fell back to. `screen.format` is the colour format of its pictures, as `wgpu` names it, the name `KAVACH_PAR_LOG` notes too (14.24.1). A screen takes an sRGB format where the GPU offers one, so the colours a program gives look as they should; `"Bgra8UnormSrgb"` on most systems. Both stay as they are while the screen lives, as the window changes size.
 
@@ -280,6 +282,21 @@ const screen = try gpu.screen(win, latency: 1)   // a fighting game: input shows
 
 - The system takes `latency` as the most it should keep waiting; some keep one picture more, and the window system may add its own. A screen doesn't read back what it got.
 - A canvas has no latency: its frames are drawn when they are shown (14.24.1).
+
+**HDR screens.** An ordinary screen shows colours up to white, 1.0. A monitor in HDR shows brighter ones: the sun, a spark, a lamp at night. `hdr: true` asks for a screen whose pictures keep colours past 1.0, and `screen.hdr` says whether it got one:
+
+```kavach
+const screen = try gpu.screen(win, hdr: true)
+if not screen.hdr {
+    print("no HDR on this monitor now: colours stop at white")
+}
+```
+
+- An HDR screen's pictures are 16-bit floats, linear, in the colours of sRGB (called scRGB): `screen.format` is `"Rgba16Float"`. A fragment fn's colour of 1.0 is the white an ordinary screen shows, and 4.0 is four times as bright, as far as the monitor goes. So a picture drawn for an ordinary screen looks the same on an HDR one.
+- Fitting a scene's colours to what the monitor shows (tone mapping) is the program's: a game draws its lit scene into a canvas of floats (14.24.1), then into the screen through a fragment fn of its own.
+- A screen gets HDR only when the system shows the window's monitor in HDR now (on Windows, with **Use HDR** on in the display settings) and the GPU offers scRGB for the window. Anywhere else it falls back with no error to an ordinary screen: `screen.hdr` is `false`, and a colour past 1.0 shows as white. A program never turns a monitor's HDR on.
+- Windows and macOS say whether a monitor is in HDR. Linux's window systems don't say yet, so a screen there gets no HDR.
+- `screen.hdr` stays as it is while the screen lives, as `format` does. When the window moves to another monitor, or HDR is turned off meanwhile, the system shows the pictures as well as that monitor can; a new screen asks again.
 
 ## 14.24.3 Drawing without a usable GPU
 
@@ -411,7 +428,9 @@ fn run(win: AppWindow) ! GpuError uses Window {
 - KTX2 files supercompressed with Basis Universal (ETC1S, UASTC), which a GPU of any kind can read once they are turned into its blocks. Zstandard is read (14.24).
 - Changing part of a layer other than the first with `gpu.update`; cube maps and layers in KTX2 files.
 - Reading image files into textures: left to packages, which give `gpu.texture` the pixels.
-- Choosing a screen's colour format (14.24.2): HDR output (a float format, a wider colour space) comes with it.
+- HDR10 (a 10-bit format in BT.2020's colours, through the PQ curve) as an HDR screen's format: every system that says a monitor is in HDR offers scRGB (14.24.2), and HDR10 would make each program encode its colours itself.
+- The brightest colour an HDR monitor shows, for tone mapping: `wgpu` reads it on Windows and macOS. A game's own brightness setting stands in for it until an engine needs it.
+- **For a maintainer's review** (14.24.2, 2026-12-09): `hdr: true` on `gpu.screen` with `screen.hdr` saying what it got, not a list of formats; scRGB only, no HDR10; HDR only where the system says the monitor is in HDR now, so never on Linux yet; `screen.hdr` read once, when the screen is made; no `hdr` on `Monitor` (14.22.3), as a screen asking for it answers.
 - A GPU's memory for budgets (14.24.5): `wgpu` doesn't report it, and reading it needs each system's own calls in `unsafe` code (15.6). Left out until an engine needs it.
 - **For a maintainer's review** (14.24.2, 14.24.5): `screen.format` as `wgpu`'s name in a `String`, not a union of formats, as more come with HDR; `latency:` from 1 to 3, not read back; `gpu.limits()` needing `Window`, as the GPU that draws is opened, with six limits that drawing and `gpu fn`s meet today (no compute workgroup limits until `gpu.run` is built), and `software` and `device` saying what drawing fell back to.
 - **For a maintainer's review** (14.24.6, 2026-12-09): pipelines are compiled again by themselves after a loss, so only screens, canvases and textures are made again; `canvas.pixels()` of a lost canvas panics, as it gives no error; a frame had before the loss takes its draws and shows nothing, rather than panicking; `gpu.update` of a lost texture changes nothing; the name `KAVACH_FAKE_GPU_LOSS` and its counting of frames.
