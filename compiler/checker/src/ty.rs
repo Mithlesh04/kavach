@@ -323,6 +323,7 @@ pub(crate) fn builtin_name(name: &str) -> &'static str {
         "Chunks",
         "Display",
         "Drop",
+        "Columns",
         "Pipeline",
         "Add",
         "Sub",

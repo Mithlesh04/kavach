@@ -1,0 +1,16 @@
+// Rule: Only a record whose fields are numbers other than `Decimal` and `BigInt`, `Bool` or `Char` can implement `Columns`.
+// Spec: 2.26
+// expect compile error
+
+type Named: Columns {
+    x: Float
+    name: String             // error: a field of a `Columns` record is a number, `Bool` or `Char`
+    tags: [Int]              // error: a field of a `Columns` record is a number, `Bool` or `Char`
+}
+
+type Mark: Columns = Dot | Line(len: Float)   // error: only a record can be `Columns`
+
+fn main() {
+    print(Named(x: 1.0, name: "a", tags: []).x)
+    print(Mark.Line(len: 2.0))
+}

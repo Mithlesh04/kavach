@@ -428,3 +428,7 @@ The tests are listed in eight files, by section:
 | 2.9 | [a-ranged-int-is-not-an-int.kav](a-ranged-int-is-not-an-int.kav) | An `Int<range: …>` doesn't fit where an `Int` is expected. | compile error |
 | 2.9 | [generic-code-may-print-any-type.kav](generic-code-may-print-any-type.kav) | Generic code may print a value of a type parameter with no bound. | runs |
 | 2.9 | [a-method-on-an-unbounded-type-parameter-is-an-error.kav](a-method-on-an-unbounded-type-parameter-is-an-error.kav) | A type parameter with no bound has no methods. | compile error |
+| 2.26 | [a-columns-record-gives-the-same-results.kav](a-columns-record-gives-the-same-results.kav) | A record type that implements `Columns` gives the same results as any record: only where its fields are kept in memory changes. | runs |
+| 2.26 | [a-columns-record-holds-only-plain-fields.kav](a-columns-record-holds-only-plain-fields.kav) | Only a record whose fields are numbers other than `Decimal` and `BigInt`, `Bool` or `Char` can implement `Columns`. | compile error |
+| 2.26 | [a-columns-record-is-not-drop.kav](a-columns-record-is-not-drop.kav) | A type can't implement both `Columns` and `Drop`. | compile error |
+| 2.26 | [columns-is-written-on-the-declaration.kav](columns-is-written-on-the-declaration.kav) | `Columns` is written where the type is declared: `extend T: Columns` is a compile error. | compile error |

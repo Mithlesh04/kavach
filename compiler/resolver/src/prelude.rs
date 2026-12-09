@@ -5,7 +5,8 @@
 //! Names that every module can use without `use` (spec 10.2, 8.1, 6.4).
 
 /// Built-in types (spec 2.1, 2.2, 6, 9) and the interfaces the language
-/// itself relies on (`Display` 1.11, `Drop` 6.1, `Comparable` 2.9).
+/// itself relies on (`Display` 1.11, `Drop` 6.1, `Comparable` 2.9,
+/// `Columns` 2.26).
 pub const TYPES: &[&str] = &[
     "Int",
     "Int8",
@@ -56,6 +57,7 @@ pub const TYPES: &[&str] = &[
     "Self",
     "Display",
     "Drop",
+    "Columns",
     "Pipeline",
     "Add",
     "Sub",

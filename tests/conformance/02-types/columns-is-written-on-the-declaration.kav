@@ -1,0 +1,15 @@
+// Rule: `Columns` is written where the type is declared: `extend T: Columns` is a compile error.
+// Spec: 2.26
+// expect compile error
+
+type Point {
+    x: Float
+    y: Float
+}
+
+extend Point: Columns {      // error: `Columns` is written where the type is declared
+}
+
+fn main() {
+    print(Point(x: 1.0, y: 2.0))
+}

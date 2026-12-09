@@ -1,0 +1,14 @@
+// Rule: A type can't implement both `Columns` and `Drop`.
+// Spec: 2.26
+// expect compile error
+
+type Slot: Columns, Drop {   // error: can't be both `Columns` and `Drop`
+    id: Int
+
+    fn drop(self) {}
+}
+
+fn main() {
+    const s = Slot(id: 1)
+    print(s.id)
+}

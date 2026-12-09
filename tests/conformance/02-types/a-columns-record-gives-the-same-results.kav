@@ -1,0 +1,40 @@
+// Rule: A record type that implements `Columns` gives the same results as any record: only where its fields are kept in memory changes.
+// Spec: 2.26
+// expect output: 5.0
+// expect output: Particle(x: 0.5, y: 0.25, vx: -1.0, vy: 0.5, alive: false)
+// expect output: 2
+// expect output: 0.5
+// expect output: false
+// expect output: [9.0, 2.5, 1.5, 0.5]
+
+type Particle: Columns {
+    x: Float
+    y: Float
+    vx: Float
+    vy: Float
+    alive: Bool
+}
+
+fn main() {
+    let ps = [Particle(x: 0.0, y: 0.0, vx: 1.0, vy: 2.0, alive: true)]
+    for i in 1..4 {
+        ps.push(Particle(x: Float(i), y: 0.0, vx: -1.0, vy: 0.5, alive: i % 2 == 0))
+    }
+    for i in 0..ps.len() {
+        ps[i].x = ps[i].x + ps[i].vx * 0.5
+        ps[i].y = ps[i].y + ps[i].vy * 0.5
+    }
+    let total = 0.0
+    for p in ps {
+        total = total + p.x
+    }
+    print(total)
+    print(ps[1])
+    print(ps.filter(p => p.alive).len())
+    const copy = ps
+    ps[0].x = 9.0
+    print(copy[0].x)
+    print(ps == copy)
+    const order = ps.sort_by(p => -p.x).map(p => p.x)
+    print(order)
+}

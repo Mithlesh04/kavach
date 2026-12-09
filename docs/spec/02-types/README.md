@@ -31,6 +31,7 @@ Each section is a file of its own: new sections go at the end, with the next num
 | 2.23 Unknown | [23-unknown.md](23-unknown.md) |
 | 2.24 Types made from other types | [24-types-made-from-types.md](24-types-made-from-types.md) |
 | 2.25 Limits | [25-limits.md](25-limits.md) |
+| 2.26 Column layouts | [26-column-layouts.md](26-column-layouts.md) |
 
 ## Open questions
 

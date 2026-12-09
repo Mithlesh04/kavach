@@ -164,6 +164,7 @@ impl Checker<'_> {
                         Ty::Adt(def, _) => Some(*def),
                         _ => None,
                     };
+                    self.columns_in_extend(&e.implements);
                     let mut interfaces = Vec::new();
                     for t in &e.implements {
                         if let Some(def) = owner.filter(|_| is_display(t)) {
@@ -310,6 +311,7 @@ impl Checker<'_> {
         if let Shape::Union(vs) = &shape {
             self.check_enum_values(t, &vs.clone());
         }
+        self.check_columns(t, &shape);
         self.types.insert(def, TypeInfo { generics, shape });
     }
 
