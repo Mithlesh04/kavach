@@ -72,7 +72,7 @@ kavach/
 │   └── io/  net/  json/  ai/  test/
 │
 ├── tools/                  developer tools
-│   ├── cli/  fmt/  lsp/  ai/  playground/  svd/  usage-corpus/
+│   ├── cli/  fmt/  lsp/  ai/  playground/  svd/  usage-corpus/  fuzz/
 │
 ├── interop/                C; bindings for other languages
 ├── editors/                VS Code (syntax highlighting now) and future editors

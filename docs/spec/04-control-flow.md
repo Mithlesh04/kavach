@@ -18,6 +18,14 @@ if stock == 0 {
 const label = if paid { "paid" } else { "due" }
 ```
 
+An `if` whose value is used needs an `else`: without one, it has no value when its condition is false, so that is a compile error. This holds for the last line of a function with `->` too, even when the `if` ends in a `return`.
+
+```kavach
+fn sign(n: Int) -> Int {
+    if n < 0 { return -1 }      // error: this `if` has no `else`, so it has no `Int` when its test fails
+}
+```
+
 ## 4.2 if let
 
 Runs a block only when an optional has a value:

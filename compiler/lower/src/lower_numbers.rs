@@ -82,12 +82,17 @@ impl Lowerer<'_> {
                     Type::Bool,
                     line,
                 );
+                // A float's other side is `x + 0.0`, the same number but
+                // with `-0.0` made `0.0`, as `(-0.0).abs()` is (14.2).
+                let kept = if float {
+                    let zero = self.zero_of(t, line);
+                    let x = Box::new(get(self, locals[0]));
+                    self.at(K::Binary(BinOp::Add, x, Box::new(zero)), t, line)
+                } else {
+                    get(self, locals[0])
+                };
                 self.at(
-                    K::If(
-                        Box::new(cond),
-                        wrap_value(negated),
-                        wrap_value(get(self, locals[0])),
-                    ),
+                    K::If(Box::new(cond), wrap_value(negated), wrap_value(kept)),
                     t,
                     line,
                 )

@@ -1,0 +1,15 @@
+// Rule: A float's `abs` of `-0.0` is `0.0`, so dividing by it gives positive infinity.
+// Spec: 14.2
+// expect output: 0.0 inf
+// expect output: 0.0 inf
+
+use std.math
+
+fn size(x: Float) -> Float {
+    x.abs()
+}
+
+fn main() {
+    print(size(-0.0), 1.0 / size(-0.0))
+    print(math.abs(-0.0), 1.0 / math.abs(-0.0))
+}

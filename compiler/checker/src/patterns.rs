@@ -436,6 +436,7 @@ impl Checker<'_> {
             return Ty::Unit;
         }
         if let Some(t) = expected {
+            self.check_else(e, t);
             return t.clone();
         }
         // Without an expected type, the branches must agree.
@@ -464,19 +465,5 @@ impl Checker<'_> {
             }
         }
         result
-    }
-
-    /// `result` made optional, when branch type `t` is `none`'s; `None`
-    /// when not.
-    fn with_none(&mut self, result: &Ty, t: &Ty) -> Option<Ty> {
-        let none = matches!(self.inf.shallow(t), Ty::Optional(inner)
-            if matches!(self.inf.shallow(&inner), Ty::Var(_)));
-        let plain = !matches!(self.inf.shallow(result), Ty::Optional(_));
-        if !(none && plain) {
-            return None;
-        }
-        let lifted = Ty::Optional(Box::new(self.inf.resolve(result)));
-        self.fits(t, &lifted, crate::fits::Flow::Typed)
-            .then_some(lifted)
     }
 }

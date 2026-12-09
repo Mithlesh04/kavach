@@ -1,0 +1,15 @@
+[package]
+name = "kavach-fuzz"
+description = "Differential fuzzing of the Kavach engines with generated programs; not part of the kavach command"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dev-dependencies]
+# The generator's own test: generated programs pass the checker.
+kavach-driver = { path = "../../compiler/driver" }
+
+[lints]
+workspace = true

@@ -51,6 +51,7 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.2 | [floor-division-and-decimal-rounding.kav](floor-division-and-decimal-rounding.kav) | `x.div_floor(n)` rounds down and `x.mod(n)` has the sign of `n`; `d.round(places)` rounds a half away from zero and `d.round_even(places)` to the even digit. | runs |
 | 14.2 | [float-bits-round-trip.kav](float-bits-round-trip.kav) | `x.bits()` gives a `Float`'s IEEE 754 bits; `Float.from_bits(n)` gives it back. | runs |
 | 14.2 | [fract-is-the-part-above-the-floor.kav](fract-is-the-part-above-the-floor.kav) | `x.fract()` is `x - math.floor(x)`, never negative, for `Float` and `Float32`. | runs |
+| 14.2 | [abs-of-negative-zero-is-zero.kav](abs-of-negative-zero-is-zero.kav) | A float's `abs` of `-0.0` is `0.0`, so dividing by it gives positive infinity. | runs |
 | 14.2 | [abs-of-the-smallest-int-panics.kav](abs-of-the-smallest-int-panics.kav) | `abs` of a whole number's smallest value doesn't fit, so it panics. | panic |
 | 14.2, 5.6 | [checked-arithmetic-gives-none-on-overflow.kav](checked-arithmetic-gives-none-on-overflow.kav) | `checked_sub`, `checked_mul` and `checked_div` give `none` when the result doesn't fit, and the value when it does. | runs |
 | 14.2 | [decimal-round-to-negative-places-panics.kav](decimal-round-to-negative-places-panics.kav) | `d.round(places)` with `places` below 0 panics. | panic |

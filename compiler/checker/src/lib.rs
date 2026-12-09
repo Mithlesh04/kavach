@@ -15,6 +15,7 @@ mod ai_models;
 mod always_panics;
 mod arena_escape;
 mod ask_calls;
+mod branch_values;
 mod builtin_methods;
 mod builtins;
 mod c_functions;

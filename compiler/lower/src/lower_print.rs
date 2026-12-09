@@ -4,7 +4,8 @@
 
 //! `print(a, b, …, sep: s, end: e)` (spec 1.10). With the usual line end
 //! and a `sep` written as plain text, the values are printed piece by
-//! piece, as `print(x)` always is. Otherwise the line is made as text,
+//! piece, as `print(x)` always is, each worked out before the first piece
+//! is written. Otherwise the line is made as text,
 //! as interpolation makes it, and written at once with `io.write`'s op,
 //! which shows it at once even without a line end.
 
@@ -66,8 +67,49 @@ impl<'a> Lowerer<'a> {
                 _ => parts.push(PrintPart::Value(self.expr(v)?)),
             }
         }
+        let parts = self.values_first(parts, span, out);
         out.push(Stmt::Print(parts));
         Ok(())
+    }
+
+    /// A line of several parts with each value worked out into a local
+    /// before any part is written, so a value that panics leaves nothing
+    /// of the line written, as in the interpreter (spec 1.10). Names and
+    /// literals can't panic and stay as they are.
+    fn values_first(
+        &mut self,
+        parts: Vec<PrintPart>,
+        span: ast::Span,
+        out: &mut Vec<Stmt>,
+    ) -> Vec<PrintPart> {
+        if parts.len() < 2 {
+            return parts;
+        }
+        let line = self.line(span);
+        let plain = |k: &K| {
+            matches!(
+                k,
+                K::Local(_)
+                    | K::Move(_)
+                    | K::Int(_)
+                    | K::Float(_)
+                    | K::Bool(_)
+                    | K::Char(_)
+                    | K::Str(_)
+            )
+        };
+        let mut done = Vec::with_capacity(parts.len());
+        for p in parts {
+            done.push(match p {
+                PrintPart::Value(v) if !plain(&v.kind) => {
+                    let local = self.new_local(v.ty);
+                    out.push(Stmt::Let(local, v));
+                    PrintPart::Value(self.local_expr(local, line))
+                }
+                p => p,
+            });
+        }
+        done
     }
 
     /// `print` with another `end`, or a `sep` worked out while the program

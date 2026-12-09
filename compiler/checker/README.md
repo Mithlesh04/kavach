@@ -92,6 +92,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/list_keys.rs` | Indexing a program's own type with a key of any length, `t[1, #1]`, or with more than one `Index` (spec 2.16, decision 0136) |
 | `src/pointers.rs` | C's pointer syntax on `Ptr<T>` (spec 6.4): `*p`, `p[i]` and `p + n`, only inside `unsafe`; and the check that raw memory is used only there |
 | `src/patterns.rs` | Patterns, `if`/`match` branches |
+| `src/branch_values.rs` | What the branches of an `if`, `if let` or `match` whose value is used give together: an `if` needs its `else` (spec 4.1), `none` in one branch makes the value optional (2.7) |
 | `src/coverage.rs` | Whether a `match`'s arms cover each case: variants and records, nested ones and an optional's too (spec 4.3) |
 | `src/record_patterns.rs` | Record patterns, `Customer(name, age)`: their fields' types and who may name them, and fields taken by name or by place, not both (spec 4.3) |
 | `src/read_only.rs` | `pub(read)` fields (spec 10.1): changing one outside its type's module is refused |

@@ -1,0 +1,13 @@
+// Rule: `print` works out all its values before it writes any of the line: a value that panics leaves nothing of its line written.
+// Spec: 1.10, 3.10
+// expect output: before
+// expect panic: division by zero
+
+fn zero() -> Int {
+    0
+}
+
+fn main() {
+    print("before")
+    print(`/{10 % zero()} after`)
+}

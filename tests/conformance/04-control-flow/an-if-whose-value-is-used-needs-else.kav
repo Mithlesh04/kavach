@@ -1,0 +1,11 @@
+// Rule: An `if` whose value is used needs an `else`, also as the last line of a function with `->`, even when it ends in a `return`.
+// Spec: 4.1
+// expect compile error
+
+fn sign(n: Int) -> Int {
+    if n < 0 { return -1 }    // error: this `if` has no `else`, so it has no `Int` when its test fails
+}
+
+fn main() {
+    print(sign(1))
+}

@@ -2054,6 +2054,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "kavach-fuzz"
+version = "0.2.0"
+dependencies = [
+ "kavach-driver",
+]
+
+[[package]]
 name = "kavach-interp"
 version = "0.2.0"
 dependencies = [
