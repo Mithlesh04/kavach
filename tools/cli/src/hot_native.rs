@@ -3,7 +3,7 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! `kavach run --hot --native file.kav [args…]` (spec 10.5, decision
-//! XXXX): the program runs in native code, while a thread watches its
+//! 0211): the program runs in native code, while a thread watches its
 //! files, compiles each change and has the JIT swap it in
 //! (`kavach_pipeline::run_hot`). A native program's thread can't be
 //! stopped from outside, so a change that can't be swapped in starts the
