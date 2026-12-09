@@ -13,7 +13,12 @@ use kavach_runtime_core::compress::{self, Fail};
 impl<'a> Interp<'a> {
     /// `compress.encode_bytes(data, format, level)` or
     /// `compress.decode_bytes(data, format, most)`.
-    pub(crate) fn compress_call(&mut self, name: &str, args: &[Value<'a>]) -> Eval<'a> {
+    pub(crate) fn compress_call(
+        &mut self,
+        name: &str,
+        args: &[Value<'a>],
+        span: kavach_ast::Span,
+    ) -> Eval<'a> {
         let int = |i: usize| match args.get(i) {
             Some(Value::Int(n, _)) => *n as i64,
             _ => 0,
@@ -21,6 +26,9 @@ impl<'a> Interp<'a> {
         let Some(Value::Bytes(data)) = args.first() else {
             return Ok(Value::Unit);
         };
+        if !(0..=4).contains(&int(1)) {
+            return Err(self.panic(compress::FORMAT_REQUIRE, span));
+        }
         if name == "encode_bytes" {
             let out = compress::encode(data, int(1), int(2));
             return Ok(Value::Bytes(out.to_vec().into()));

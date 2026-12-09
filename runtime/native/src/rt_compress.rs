@@ -33,8 +33,11 @@ fn fail(e: Fail, most: i64) -> i64 {
 
 // `a` is the data (owned), `b` the format's number, `c` the level, or
 // the most bytes to give back.
-crate::rt_data::entry!(kv_rt_compress, |op, a, b, c, code, _line| {
+crate::rt_data::entry!(kv_rt_compress, |op, a, b, c, code, line| {
     let ty = type_of(code);
+    if !(0..=4).contains(&b) {
+        crate::rt::panic_with(compress::FORMAT_REQUIRE, line);
+    }
     let data = with_bytes(a, <[u8]>::to_vec);
     release(a);
     match op {

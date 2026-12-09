@@ -17,6 +17,10 @@ pub const ZSTD: i64 = 2;
 pub const BROTLI: i64 = 3;
 pub const LZ4: i64 = 4;
 
+/// The panic of `encode_bytes` and `decode_bytes` given a format number
+/// outside 0 to 4: their contract (spec 14.21).
+pub const FORMAT_REQUIRE: &str = "contract failed: require format >= 0 and format <= 4";
+
 /// Why data couldn't be decoded.
 #[derive(Debug, PartialEq)]
 pub enum Fail {

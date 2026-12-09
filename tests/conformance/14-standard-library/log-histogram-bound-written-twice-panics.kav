@@ -1,0 +1,14 @@
+// Rule: `log.histogram`'s `bounds` are strictly increasing: a bound equal to the one before it breaks the `require`, as one below it does.
+// Spec: 14.12
+// expect output: measured
+// expect panic
+
+use std.log
+
+fn main() {
+    log.histogram("latency_s", 0.2, bounds: [0.1, 0.5])
+    print("measured")
+    const last = [0.5][0]
+    log.histogram("latency_s", 0.2, bounds: [0.1, 0.5, last])
+    print("not reached")
+}

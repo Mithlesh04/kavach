@@ -136,7 +136,7 @@ impl<'a> Interp<'a> {
             #[cfg(feature = "crypto")]
             "crypto" => return self.crypto_call(name, &args, span),
             "base64" => return self.base64_call(name, &args),
-            "compress" => return self.compress_call(name, &args),
+            "compress" => return self.compress_call(name, &args, span),
             #[cfg(feature = "system")]
             "window" => return self.window_call(name, &args, span),
             #[cfg(feature = "system")]

@@ -1,0 +1,15 @@
+// Rule: `compress.encode_bytes` and `compress.decode_bytes` take a format number from 0 to 4; one outside breaks their `require` and panics.
+// Spec: 14.21
+// expect output: true
+// expect panic: contract failed: require format >= 0 and format <= 4
+
+use std.compress
+
+fn number(n: Int) -> Int {
+    n + 0
+}
+
+fn main() {
+    print(compress.encode_bytes("abc".bytes(), number(4), 0).len() > 0)
+    print(compress.encode_bytes("abc".bytes(), number(5), 0).len())
+}
