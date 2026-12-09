@@ -6,7 +6,9 @@
 //! native code: files live in memory, so a test never touches the real
 //! disk. A file the case didn't write is decided from its seed the first
 //! time the case reaches it, and for some paths the disk is full. A
-//! `test` block's disk (11.8) is plain: empty and never full. Readers and
+//! `test` block's disk (11.8) is plain: empty and never full. It keeps
+//! the permission bits set on a file, and links to other paths; it has
+//! no owners, as Windows has none. Readers and
 //! writers (`fs.open`, `fs.create_writer`) are kept by number, below 0,
 //! apart from real ones.
 
@@ -23,6 +25,8 @@ enum Entry {
     File(Vec<u8>),
     Folder,
     Missing,
+    /// A link, and the path it points to.
+    Link(String),
 }
 
 /// A writer's file, the bytes it gathered, and whether it is finished.
@@ -40,6 +44,8 @@ pub struct Disk {
     /// A `test` block's disk (11.8): empty at the start and never full.
     pub plain: bool,
     paths: BTreeMap<String, Entry>,
+    /// The permission bits set on a path; others have the defaults.
+    modes: BTreeMap<String, i64>,
     readers: HashMap<i64, String>,
     writers: HashMap<i64, Writer>,
     /// The number the last reader or writer got.
@@ -105,12 +111,25 @@ impl Disk {
         e
     }
 
+    /// `path`, or the path its links lead to.
+    fn followed(&mut self, path: &str) -> String {
+        let mut path = clean(path);
+        for _ in 0..40 {
+            match self.entry(&path) {
+                Entry::Link(to) => path = to,
+                _ => break,
+            }
+        }
+        path
+    }
+
     /// The file's bytes.
     pub fn read(&mut self, path: &str) -> Result<Vec<u8>> {
-        match self.entry(&clean(path)) {
+        let path = self.followed(path);
+        match self.entry(&path) {
             Entry::File(d) => Ok(d),
             Entry::Folder => Err(is_dir()),
-            Entry::Missing => Err(not_found()),
+            Entry::Missing | Entry::Link(_) => Err(not_found()),
         }
     }
 
@@ -122,7 +141,7 @@ impl Disk {
 
     /// Replaces the file with `data`, or adds it at the end (`append`).
     pub fn write(&mut self, path: &str, mut data: Vec<u8>, append: bool) -> Result<()> {
-        let path = clean(path);
+        let path = self.followed(path);
         if self.full_at(&path) {
             return Err(Error::other("no space left on device"));
         }
@@ -139,15 +158,16 @@ impl Disk {
     }
 
     pub fn exists(&mut self, path: &str) -> bool {
-        !matches!(self.entry(&clean(path)), Entry::Missing)
+        let path = self.followed(path);
+        !matches!(self.entry(&path), Entry::Missing | Entry::Link(_))
     }
 
     /// The names in a folder, sorted.
     pub fn list(&mut self, path: &str) -> Result<Vec<String>> {
-        let path = clean(path);
+        let path = self.followed(path);
         match self.entry(&path) {
             Entry::Folder => {}
-            Entry::File(_) => return Err(Error::other("not a folder")),
+            Entry::File(_) | Entry::Link(_) => return Err(Error::other("not a folder")),
             Entry::Missing => return Err(not_found()),
         }
         Ok((self.paths.iter())
@@ -165,6 +185,7 @@ impl Disk {
         if self.paths.keys().any(|k| parent(k) == path) {
             return Err(Error::other("folder not empty"));
         }
+        self.modes.remove(&path);
         self.paths.insert(path, Entry::Missing);
         Ok(())
     }
@@ -174,7 +195,7 @@ impl Disk {
         let path = clean(path);
         let mut at = path.as_str();
         while !at.is_empty() {
-            if let Entry::File(_) = self.entry(at) {
+            if let Entry::File(_) | Entry::Link(_) = self.entry(at) {
                 return Err(Error::other("a file is in the way"));
             }
             self.paths.insert(at.to_string(), Entry::Folder);
@@ -183,31 +204,86 @@ impl Disk {
         Ok(())
     }
 
-    /// A file's details, as `file_info::stat` gives them: the case's
-    /// files have no permissions or owners of their own, and never change
-    /// by the clock.
+    /// A file's details, as `file_info::stat` gives them: a link is
+    /// described itself. The case's files have no owners, as on Windows,
+    /// and never change by the clock.
     pub fn stat(&mut self, path: &str) -> Result<[i64; 7]> {
-        let (kind, size, mode) = match self.entry(&clean(path)) {
-            Entry::File(d) => (0, d.len() as i64, 0o644),
-            Entry::Folder => (1, 0, 0o755),
+        let path = clean(path);
+        let (kind, size) = match self.entry(&path) {
+            Entry::File(d) => (0, d.len() as i64),
+            Entry::Folder => (1, 0),
+            Entry::Link(to) => (2, to.len() as i64),
             Entry::Missing => return Err(not_found()),
         };
-        Ok([kind, size, 0, 0, mode, -1, -1])
+        let mode = self.mode(&path);
+        Ok([kind, size, 0, i64::from(mode & 0o222 == 0), mode, -1, -1])
     }
 
-    /// A change of permissions or owner, which the case's files don't
-    /// keep: it fails only when nothing is there.
-    pub fn change(&mut self, path: &str) -> Result<()> {
-        match self.entry(&clean(path)) {
-            Entry::Missing => Err(not_found()),
-            _ => Ok(()),
+    /// The permission bits of `path`: those set on it, or the defaults.
+    fn mode(&mut self, path: &str) -> i64 {
+        if let Some(m) = self.modes.get(path) {
+            return *m;
+        }
+        match self.entry(path) {
+            Entry::Folder => 0o755,
+            Entry::Link(_) => 0o777,
+            _ => 0o644,
+        }
+    }
+
+    /// Makes the file read-only, or the owner may write it again.
+    pub fn set_read_only(&mut self, path: &str, read_only: bool) -> Result<()> {
+        let path = self.existing(path)?;
+        let mode = self.mode(&path);
+        let mode = if read_only {
+            mode & !0o222
+        } else {
+            mode | 0o200
+        };
+        self.modes.insert(path, mode);
+        Ok(())
+    }
+
+    /// Sets the permission bits, `0o0` to `0o7777`.
+    pub fn set_permissions(&mut self, path: &str, mode: i64) -> Result<()> {
+        if !(0..=0o7777).contains(&mode) {
+            return Err(Error::other("permissions are 0o0 to 0o7777"));
+        }
+        let path = self.existing(path)?;
+        self.modes.insert(path, mode);
+        Ok(())
+    }
+
+    /// The disk in memory has no owners, as Windows has none: keeping
+    /// both (-1) does nothing, and giving one fails.
+    pub fn set_owner(&mut self, path: &str, owner: i64, group: i64) -> Result<()> {
+        self.existing(path)?;
+        if owner != -1 || group != -1 {
+            return Err(Error::other(
+                "owners and groups are Unix ids: the disk in memory has none",
+            ));
+        }
+        Ok(())
+    }
+
+    /// The path a change of `path` changes, through its links, when
+    /// something is there.
+    fn existing(&mut self, path: &str) -> Result<String> {
+        let path = self.followed(path);
+        match self.entry(&path) {
+            Entry::Missing | Entry::Link(_) => Err(not_found()),
+            _ => Ok(path),
         }
     }
 
     /// `rename`, `copy`, `copy_all` or `remove_all` (`how`) of `path` and
     /// everything under it, to `to`.
     pub fn move_tree(&mut self, how: &str, path: &str, to: &str) -> Result<()> {
-        let (path, to) = (clean(path), clean(to));
+        let (mut path, to) = (clean(path), clean(to));
+        // A copy copies what a link points to, as a real one does.
+        if how == "copy" {
+            path = self.followed(&path);
+        }
         if let Entry::Missing = self.entry(&path) {
             return Err(not_found());
         }
@@ -225,27 +301,36 @@ impl Disk {
             ));
         }
         for (k, e) in under {
+            // Each file keeps its permissions (spec 14.3).
+            let mode = self.modes.get(&k).copied();
             if how == "rename" || how == "remove_all" {
                 self.paths.insert(k.clone(), Entry::Missing);
+                self.modes.remove(&k);
             }
             if how != "remove_all" {
-                self.paths.insert(format!("{to}{}", &k[path.len()..]), e);
+                let new = format!("{to}{}", &k[path.len()..]);
+                match mode {
+                    Some(m) => self.modes.insert(new.clone(), m),
+                    None => self.modes.remove(&new),
+                };
+                self.paths.insert(new, e);
             }
         }
         Ok(())
     }
 
-    /// The fake disk has no links: the link reads as what its target
-    /// holds now, a target relative to the link's folder.
+    /// A link at `link` to `target`, relative to the link's folder: it
+    /// reads what the target holds then, and the target need not exist.
     pub fn symlink(&mut self, target: &str, link: &str) -> Result<()> {
         let link = clean(link);
         let target = match link.rsplit_once('/') {
             Some((folder, _)) if !target.starts_with('/') => clean(&format!("{folder}/{target}")),
             _ => clean(target),
         };
-        if let e @ Entry::File(_) = self.entry(&target) {
-            self.paths.insert(link, e);
+        if !matches!(self.entry(&link), Entry::Missing) {
+            return Err(Error::from(ErrorKind::AlreadyExists));
         }
+        self.paths.insert(link, Entry::Link(target));
         Ok(())
     }
 
@@ -346,30 +431,5 @@ impl Disk {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::Disk;
-
-    /// A `test` block's disk starts empty, keeps what is written, and
-    /// a writer's file holds its bytes only once finished.
-    #[test]
-    fn a_plain_disk_keeps_what_is_written() {
-        let mut d = Disk::new(7, true);
-        assert!(!d.exists("a.txt"));
-        d.write("./a.txt", b"one\n".to_vec(), false).unwrap();
-        d.write("a.txt", b"two\n".to_vec(), true).unwrap();
-        assert_eq!(d.read_text("a.txt").unwrap(), "one\ntwo\n");
-        d.create_dir("logs/old").unwrap();
-        d.move_tree("copy", "a.txt", "logs/b.txt").unwrap();
-        assert_eq!(d.list("logs").unwrap(), ["b.txt", "old"]);
-        let w = d.writer_open("logs/c.txt").unwrap();
-        d.writer_write(w, b"abc").unwrap();
-        let r = d.reader_open("logs/c.txt").unwrap();
-        assert_eq!(d.reader_size(r).unwrap(), 0);
-        assert_eq!(d.writer_finish(w).unwrap(), 3);
-        assert!(d.writer_write(w, b"d").is_err());
-        assert_eq!(d.reader_read(r, 1, 5).unwrap(), b"bc");
-        d.move_tree("remove_all", "logs", "").unwrap();
-        assert!(!d.exists("logs/b.txt"));
-        assert!(d.read("logs").is_err());
-    }
-}
+#[path = "fake_fs_tests.rs"]
+mod tests;

@@ -40,7 +40,7 @@ crate::rt_data::entry!(kv_rt_file_info, |op, a, b, c, code, line| {
     }
     // Under `kavach test`'s `Fs` fake, the disk in memory, with no need
     // of the pool (spec 11.2).
-    if let Some(v) = crate::rt_fake_fs::file_info_op(op, &path, &to, code) {
+    if let Some(v) = crate::rt_fake_fs::file_info_op(op, &path, &to, (b, c), code) {
         return v;
     }
     crate::reads::note(op, &path, &to);

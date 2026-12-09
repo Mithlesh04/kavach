@@ -7,7 +7,6 @@
 // Schema: 1
 // Stages: test
 // Uses: test, std.fs.write_text
-// Known-bug: not built (spec 11.5)
 // expect test pass
 
 use std.fs

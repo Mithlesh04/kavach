@@ -59,7 +59,15 @@ pub(crate) fn std_op(op: RtOp, a: i64, b: i64, code: i64) -> Option<i64> {
 }
 
 /// An op of `rt_file_info` on the fake disk: `None` when there is none.
-pub(crate) fn file_info_op(op: RtOp, path: &str, to: &str, code: i64) -> Option<i64> {
+/// `b` and `c` are its numbers: the read-only flag, the permission bits,
+/// or the owner's and the group's ids.
+pub(crate) fn file_info_op(
+    op: RtOp,
+    path: &str,
+    to: &str,
+    (b, c): (i64, i64),
+    code: i64,
+) -> Option<i64> {
     let mut disk = disk()?;
     if op == RtOp::FileInfoStat {
         let n = disk.stat(path);
@@ -70,9 +78,9 @@ pub(crate) fn file_info_op(op: RtOp, path: &str, to: &str, code: i64) -> Option<
         });
     }
     let done = match op {
-        RtOp::FileInfoSetReadOnly | RtOp::FileInfoSetPermissions | RtOp::FileInfoChown => {
-            disk.change(path)
-        }
+        RtOp::FileInfoSetReadOnly => disk.set_read_only(path, b != 0),
+        RtOp::FileInfoSetPermissions => disk.set_permissions(path, b),
+        RtOp::FileInfoChown => disk.set_owner(path, b, c),
         RtOp::FileInfoRename => disk.move_tree("rename", path, to),
         RtOp::FileInfoCopy => disk.move_tree("copy", path, to),
         RtOp::FileInfoCopyAll => disk.move_tree("copy_all", path, to),

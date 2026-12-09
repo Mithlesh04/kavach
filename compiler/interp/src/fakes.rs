@@ -130,6 +130,11 @@ impl<'a> Interp<'a> {
             Some(Value::Str(s)) => s.to_string(),
             _ => String::new(),
         };
+        // An id left out is -1, as `std_fs.rs` reads it.
+        let int = |i: usize| match args.get(i) {
+            Some(Value::Int(n, _)) => i64::try_from(*n).unwrap_or(i64::MIN),
+            _ => -1,
+        };
         let shown = text(0);
         let Some(world) = self.fake.clone() else {
             return Ok(Value::Unit);
@@ -167,7 +172,12 @@ impl<'a> Interp<'a> {
                 let n = n.iter().map(|v| Value::Int(i128::from(*v), Prim::Int));
                 Value::List(Rc::new(n.collect()))
             }),
-            "set_read_only" | "set_permissions" | "chown_ids" => disk.change(&shown).map(unit),
+            "set_read_only" => {
+                let read_only = matches!(args.get(1), Some(Value::Bool(true)));
+                disk.set_read_only(&shown, read_only).map(unit)
+            }
+            "set_permissions" => disk.set_permissions(&shown, int(1)).map(unit),
+            "chown_ids" => disk.set_owner(&shown, int(1), int(2)).map(unit),
             "rename" | "copy" | "copy_all" | "remove_all" => {
                 disk.move_tree(name, &shown, &text(1)).map(unit)
             }
