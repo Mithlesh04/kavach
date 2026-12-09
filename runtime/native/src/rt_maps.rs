@@ -201,6 +201,24 @@ pub extern "C-unwind" fn kv_map_insert(map: i64, key: i64, value: i64, line: i32
     insert(map, key, value, line)
 }
 
+/// `map[key] = value` for an integer key and a value that holds no
+/// reference (all three owned), what generated code calls for such maps
+/// (`compiler/backend/llvm/src/maps.rs`): a map no one else holds, with
+/// room under its limit, is changed with no look at its type, and with
+/// nothing to let go of. Others go the general way.
+#[unsafe(no_mangle)]
+pub extern "C-unwind" fn kv_map_set_int(map: i64, key: i64, value: i64, line: i32) -> i64 {
+    let o = obj(map);
+    if o.rc == 1
+        && let Data::Map(t) = &mut *crate::heap::data(map).borrow_mut()
+        && crate::heap::limit_of(map).is_none_or(|n| t.len() < n)
+    {
+        t.insert_int(key as u64, value as u64);
+        return map;
+    }
+    insert(map, key, value, line)
+}
+
 /// Sets `key` to `value` in `map` (all three owned); returns the map.
 fn insert(map: i64, key: i64, value: i64, line: i32) -> i64 {
     let (kt, vt) = key_value_types(map);

@@ -92,7 +92,7 @@ Choices this led to:
 - **Faster removal that keeps order.** Mark the entry as a hole, delete from the index by backward shift (Knuth's Algorithm R), and compact when holes pass half the entries. Python's `dict` works this way.
 - **SIMD probing.** Probe groups of 16 one-byte tags, as Swiss tables do, for maps much larger than the cache.
 - **Text keys.** Store each text's hash in the text object, so it is computed once.
-- **Beating C++ by 2×.** Each operation is still a call into the runtime. The next step is generating the integer-key lookup inline.
+- **Beating C++ by 2×.** Done for lookups (2026-12-09): `m[k] ?? d` with an integer key probes the buckets in generated code, through the table's `IntView` (`runtime/native/src/table/view.rs`), and calls the runtime only for the strong hash or a probe past 8 buckets; `m[k] = v` with an integer key and a plain value skips the general insert's checks (`kv_map_set_int`). With big blocks on huge pages (`runtime/native/src/huge_pages.rs`), `maps` takes about half C++'s time and `sizedmaps` three quarters ([benchmarks/loops](../../benchmarks/loops/README.md#on-a-linux-server-2026-12-09)). Left: inserts are still a call each.
 - **Growing costs the most of what is left** (measured 2026-11-02, WSL, the whole `maps` program, C++ 82 ms): Kavach 60 ms. A table given its final size up front, so it never grows, takes 41 ms: exactly 2×. What was tried, and why none of it shipped:
 
   | Change | Kavach ms | Why not |

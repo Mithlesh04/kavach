@@ -243,3 +243,21 @@ fn main() {
     assert!(ir.contains("fmul <4 x float>"), "{ir}");
     assert!(!ir.contains("fmuladd") && !ir.contains("@llvm.fma"), "{ir}");
 }
+
+/// `m[k] ?? 0` for an integer key probes the map's buckets in the loop
+/// itself: the view is asked for once, before the loop, and the runtime
+/// is called only on its slow path; `m[k] = v` takes the runtime's short
+/// way for integer keys (benchmarks/loops `sizedmaps`).
+#[test]
+fn an_integer_key_is_looked_up_in_the_loop_itself() {
+    let src = "fn main() {\n    let m: {Int: Int} = {:}\n    for i in 0..1000 {\n        m[i] = i % 7\n    }\n    let t = 0\n    for i in 0..1000 {\n        t += m[i] ?? 0\n    }\n    print(t)\n}\n";
+    let Some(ir) = optimized(src) else { return };
+    assert!(ir.contains("@kv_map_int_view("), "{ir}");
+    assert!(!called_in_loop(&ir, "kv_map_int_view"), "{ir}");
+    // The loop's body probes: no call is on the way of a key found at
+    // once (the slow path's call stays, in a block of its own).
+    let lookups = ir.matches("call i64 @kv_map_get_int(").count();
+    assert!(lookups >= 1, "{ir}");
+    assert!(ir.contains("@kv_map_set_int("), "{ir}");
+    assert!(!ir.contains("@kv_map_insert("), "{ir}");
+}

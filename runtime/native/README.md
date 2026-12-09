@@ -21,7 +21,7 @@ This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling 
 | `src/pool.rs` | A pool for small objects: free lists per size, cut from 4 MB blocks on huge pages |
 | `src/small_blocks.rs` | Small blocks for all that Rust code allocates: a free list per size per thread, cut from regions on huge pages |
 | `src/text.rs` | Text contents: up to 30 bytes inside the object, longer text in a heap buffer |
-| `src/table.rs` | The hash table behind maps and sets ([design](../../docs/architecture/hash-maps.md)); `src/table/grow.rs` doubles an index of integer keys in place |
+| `src/table.rs` | The hash table behind maps and sets ([design](../../docs/architecture/hash-maps.md)); `src/table/grow.rs` doubles an index of integer keys in place; `src/table/view.rs` keeps the `IntView` generated code probes integer keys through |
 | `src/rt.rs` | Printing, panics, integer checks, the stack limit |
 | `src/rt_data.rs` | Run-time functions for heap values: text, lists, records, optionals; `kv_rt`, the core's entry for built-in operations |
 | `src/rt_families.rs` | The entries of the core's families of built-in methods (lists, sorting and joining lists, maps, text, numbers), apart from `kv_rt`, so a program links only the families it uses (decision 0024) |
@@ -37,6 +37,7 @@ This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling 
 | `src/reads.rs` | The files a program reads, and those it writes or watches itself, noted for `kavach run --watch --native` (spec 10.5) through `runtime/core`'s `reads.rs` |
 | `src/rt_fine_clock.rs` | `time.monotonic_ns` (spec 14.4): the CPU's time-stamp counter where it runs at a steady rate, measured once against the system's clock; the system's clock elsewhere |
 | `src/rt_memory.rs` | The global allocator: an allocation the system refuses is a panic, `panic: out of memory` with exit code 101 (spec 5.6), not Rust's abort |
+| `src/huge_pages.rs` | Blocks of 2 MB or more asked for on huge pages (`madvise` on Linux), as most Linux systems give them only when asked |
 | `src/rt_stop.rs` | Ctrl+C, `SIGTERM` and closing the console (spec 5.8, decision 0063): the finishing end hooks run (`rt_end`), then exit code 130 or 143; a second one ends at once |
 | `src/rt_zone.rs` | Time zones (spec 14.4): `time.zone_offset` through `runtime/core`; its own entry, so only programs that use zones link `jiff` and the zone data |
 | `src/rt_clipboard.rs` | The clipboard (spec 14.17): text, pictures, HTML and lists of files through `runtime/core`; its own entry, so only programs that use it link `arboard` |

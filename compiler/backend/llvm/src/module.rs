@@ -75,11 +75,20 @@ impl Module {
         let attrs = match (never_returns, name) {
             (true, _) => " noreturn cold",
             (_, "kv_bytes_data" | "kv_bytes_count") => " memory(none) nounwind willreturn",
+            // The same for a map's `IntView` (`maps.rs`): its address is
+            // fixed while the map lives; its fields are loaded each use.
+            (_, "kv_map_int_view") => " memory(none) nounwind willreturn",
             _ => "",
         };
         self.decls
             .entry(name.to_string())
             .or_insert_with(|| format!("declare {ret} @{name}({}){attrs}", params.join(", ")));
+    }
+
+    /// Defines helper function `name` (`body`, its whole definition) in
+    /// the module, once.
+    pub(crate) fn define(&mut self, name: &str, body: String) {
+        self.decls.entry(name.to_string()).or_insert(body);
     }
 
     /// Whether function `name` was declared as one that never unwinds.
@@ -219,6 +228,8 @@ impl Module {
         out.push_str("!1 = !{!\"kavach\"}\n");
         out.push_str("!2 = !{!\"header\", !1, i64 0}\n!3 = !{!2, !2, i64 0}\n");
         out.push_str("!4 = !{!\"item\", !1, i64 0}\n!5 = !{!4, !4, i64 0}\n");
+        // Branch weights: the runtime path of a lookup is rare (`maps.rs`).
+        out.push_str("!7 = !{!\"branch_weights\", i32 1, i32 2000}\n");
         if self.scalar_loops > 0 {
             out.push_str("!6 = !{!\"llvm.loop.vectorize.enable\", i1 false}\n");
             for n in 100..100 + self.scalar_loops {

@@ -16,7 +16,8 @@
 //! to each page costs far more than the write. A loop that makes a list of
 //! 64 MB each round spent 36 of 42 ms on that (benchmarks/gpu).
 //!
-//! Small blocks come from `small_blocks.rs`, for the same reason.
+//! Small blocks come from `small_blocks.rs`, for the same reason. Blocks
+//! of 2 MB or more ask for huge pages (`huge_pages.rs`).
 
 use crate::small_blocks;
 use std::alloc::{GlobalAlloc, Layout, System};
@@ -241,6 +242,7 @@ unsafe impl GlobalAlloc for Allocator {
         if p.is_null() {
             return refused(layout.size());
         }
+        crate::huge_pages::advise(p, layout.size());
         #[cfg(test)]
         watch::took(p, layout.size());
         whole(p)
@@ -270,6 +272,7 @@ unsafe impl GlobalAlloc for Allocator {
         if kept_size(layout.size()) {
             note_zeroed(p);
         }
+        crate::huge_pages::advise(p, layout.size());
         #[cfg(test)]
         watch::took(p, layout.size());
         whole(p)
@@ -334,6 +337,7 @@ unsafe impl GlobalAlloc for Allocator {
         if p.is_null() {
             return refused(new_size);
         }
+        crate::huge_pages::advise(p, new_size);
         #[cfg(test)]
         watch::moved(ptr, layout.size(), p, new_size);
         whole(p)

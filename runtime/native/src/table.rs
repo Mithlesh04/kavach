@@ -43,7 +43,9 @@ const LONG_PROBE: usize = 64;
 /// value together, so a lookup costs one memory access. Sixteen bytes,
 /// to keep the probed memory small; an empty position holds the
 /// `empty()` key, and the entry numbers live in `fast_e`, which lookups
-/// never touch. `slots` is read only when iterating.
+/// never touch. `slots` is read only when iterating. Generated code reads
+/// buckets too (`view.rs`), so the layout is C's.
+#[repr(C)]
 #[derive(Clone, Copy)]
 struct Bucket {
     key: u64,
@@ -62,7 +64,7 @@ fn tagged(hash: u64, e: usize) -> u64 {
     (hash >> 32 << 32) | (e as u64 + 1)
 }
 
-#[derive(Clone)]
+/// Copies bring their view up to date (`view.rs`).
 pub struct Table {
     /// This run's hash seed (`hashing::seed`), kept here so lookups skip
     /// the `OnceLock` behind it.
@@ -100,6 +102,9 @@ pub struct Table {
     /// Entries the program said it will add (`Map.with_capacity`): the
     /// index starts that big, whichever kind of keys come.
     room: usize,
+    /// Where the integer index is, for generated code (`view.rs`); kept
+    /// up to date by `rebuild`.
+    view: view::IntView,
 }
 
 impl Default for Table {
@@ -117,6 +122,7 @@ impl Default for Table {
             strong: false,
             long_probe: Cell::new(false),
             room: 0,
+            view: view::IntView::SLOW,
         }
     }
 }
@@ -152,6 +158,7 @@ impl Table {
     }
 
     /// The number of entries.
+    #[inline]
     pub fn len(&self) -> usize {
         self.slots.len() / 2
     }
@@ -211,6 +218,7 @@ impl Table {
     }
 
     /// The hash of an integer key (see the top of this file).
+    #[inline]
     fn int_hash(&self, key: u64) -> u64 {
         if self.strong {
             mix(key ^ self.seed, K1)
@@ -230,6 +238,7 @@ impl Table {
 
     /// The value for integer key `key`, in one memory access: the bucket
     /// that proves the key is there holds the value too.
+    #[inline]
     pub fn get_int(&self, key: u64) -> Option<u64> {
         if key == self.none {
             return self.aside.map(|(v, _)| v);
@@ -256,6 +265,7 @@ impl Table {
 
     /// The position of integer key `key` (never `empty()`), or `None`
     /// when it is absent.
+    #[inline]
     fn bucket_of(&self, key: u64) -> Option<usize> {
         if self.fast.is_empty() {
             return None;
@@ -277,6 +287,7 @@ impl Table {
     }
 
     /// Whether a lookup asked for the strong hash (see `make_strong`).
+    #[inline]
     pub fn wants_strong(&self) -> bool {
         self.long_probe.get() && !self.strong
     }
@@ -292,6 +303,7 @@ impl Table {
     /// Sets `value` for integer key `key`: replaces the value of the entry
     /// with that key (giving back the old value), or adds an entry. One
     /// probe finds either.
+    #[inline]
     pub fn insert_int(&mut self, key: u64, value: u64) -> Option<u64> {
         self.int_keys = true;
         if self.wants_strong() {
@@ -370,6 +382,7 @@ impl Table {
         (key, value)
     }
 
+    #[inline]
     fn grow_if_full(&mut self) {
         let have = if self.int_keys {
             self.fast.len()
@@ -423,6 +436,7 @@ impl Table {
         if longest > LONG_PROBE && !self.strong && self.int_keys {
             self.make_strong();
         }
+        self.sync_view();
     }
 
     /// Puts entry `e` (an integer key) in a fresh bucket; returns how
@@ -448,6 +462,7 @@ impl Table {
 }
 
 mod grow;
+pub mod view;
 
 #[cfg(test)]
 mod tests;

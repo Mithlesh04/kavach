@@ -23,6 +23,7 @@ pub mod equality;
 pub mod flat;
 pub mod hashing;
 pub mod heap;
+mod huge_pages;
 mod lib_calls;
 pub mod lists;
 mod live;

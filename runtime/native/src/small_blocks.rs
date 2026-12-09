@@ -237,6 +237,7 @@ fn refill(l: &mut Local, i: usize) -> *mut u8 {
             if region == 0 {
                 return null_mut();
             }
+            crate::huge_pages::advise(region as *mut u8, REGION);
             s.next = region;
             s.end = region + REGION;
         }

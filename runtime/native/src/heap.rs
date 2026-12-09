@@ -312,6 +312,7 @@ pub fn alloc_zeroed(ty: Type, tag: u32, n: usize) -> i64 {
 
 /// The object behind a non-null slot.
 #[allow(unsafe_code)]
+#[inline]
 pub fn obj<'a>(p: i64) -> &'a Obj {
     // SAFETY: native code only passes pointers made by `new_obj` that are
     // still alive: generated code keeps a reference for every pointer it
@@ -334,6 +335,7 @@ pub(crate) fn obj_mut<'a>(p: i64) -> &'a mut Obj {
 }
 
 /// The most entries list, map or set `p` may hold (spec 2.2), if any.
+#[inline]
 pub fn limit_of(p: i64) -> Option<usize> {
     obj(p).limit.checked_sub(1).map(|n| n as usize)
 }
@@ -391,6 +393,7 @@ thread_local! {
 
 /// The contents of an object (`Data::Slots` when it has only slots).
 #[allow(unsafe_code)]
+#[inline]
 pub fn data<'a>(p: i64) -> &'a RefCell<Data> {
     if obj(p).kind != DATA {
         // SAFETY: the cell lives as long as this thread, and is never

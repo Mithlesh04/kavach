@@ -45,6 +45,35 @@ The ratio in each round, in order (the rows measured one core against one core):
 
 `kavach build` uses the LLVM backend ([decision 0018](../../docs/decisions/0018-llvm-backend-through-llvm-tools.md)) for every benchmark.
 
+### On a Linux server (2026-12-09)
+
+Ubuntu 22.04 in Docker on a 64-thread server, g++ 11.4 `-O2`, best of 11 runs in turns. **1 core**: Kavach with `KAVACH_CORES=1` and C++ pinned to the same core (`taskset -c 9`). **8 cores**: Kavach with `KAVACH_CORES=8` and the OpenMP twins with `OMP_NUM_THREADS=8`, both pinned to the same 8 cores. **Before** is the compiler without the three changes below, **after** with them, measured in the same run; the server's load was 17.
+
+| Benchmark | Before ms | After ms | C++ ms | Ratio before | Ratio after |
+|---|---|---|---|---|---|
+| `maps` | 159 | 97 | 158 | 1.01 | **0.61** |
+| `sizedmaps` | 156 | 78 | 123 | 1.27 | **0.63** |
+| `records` | 142 | 71 | 400 | 0.35 | **0.18** |
+| `lists` · 1 core | 138 | 55 | 347 | 0.40 | **0.16** |
+| `lists` · 8 cores | 136 | 49 | 347 | 0.39 | **0.14** |
+| `text` | 64 | 50 | 149 | 0.43 | **0.34** |
+| `closures` | 73 | 31 | 412 | 0.18 | **0.08** |
+| `sort` · 1 core | 116 | 76 | 506 | 0.23 | **0.15** |
+| `sort` · 8 cores | 92 | 52 | 224 | 0.41 | **0.23** |
+| `matrix` | 12 | 13 | 28 | 0.43 | **0.46** |
+| `loop` · 1 core | 735 | 736 | 1566 | 0.47 | **0.47** |
+| `loop` · 8 cores | 122 | 122 | 243 | 0.50 | **0.50** |
+| `fib` | 67 | 67 | 82 | 0.82 | 0.82 |
+| `floats` | 367 | 367 | 367 | 1.00 | 1.00 |
+
+Kavach is now faster than C++ on every benchmark but `floats`, where it is level: each round waits for the last multiply and add, and neither compiler may fuse or reorder them, as that would change the result. Before, `maps` was level and `sizedmaps` 1.27× slower. The three changes:
+
+1. **Big blocks on huge pages** (`runtime/native/src/huge_pages.rs`). This server, like most Linux systems, gives a program 2 MB pages only where it asks (transparent huge pages set to `madvise`); the runtime's pools assumed `always`, as WSL has. Every block of 2 MB or more now asks, for its whole mapping. Page faults: `lists` 39,237 → 397, `records` 39,267 → 2,838, `maps` 28,507 → 6,404. Asking for part of a mapping only was tried first: it splits the mapping, so the C library could no longer grow a block by moving its pages and copied it, and `records` got 1.9× slower. Test: `a_big_block_asks_for_huge_pages_in_one_mapping`.
+2. **Integer-key lookups in generated code** (`compiler/backend/llvm/src/maps.rs`, `runtime/native/src/table/view.rs`). `m[k] ?? d` called the runtime, which called the table: two calls and a `RefCell` borrow, 10 ns a lookup against C++'s 2.5 (20 million lookups of `sizedmaps`' map). Now the loop probes the buckets itself, through a view of the table it asks for once before the loop, and calls the runtime only for the strong hash or a probe past 8 buckets, so every long probe is still watched. Test: `an_integer_key_is_looked_up_in_the_loop_itself` (IR after `opt -O3`).
+3. **A short insert for integer keys and plain values** (`kv_map_set_int`): a map nobody else holds, with room under its limit, is changed without looking up its type, its limit's entry count or values to let go of. Same test.
+
+Changes 2 and 3 alone, with huge pages turned off (`PR_SET_THP_DISABLE`): `maps` 150 → 150 ms best, 210 → 180 median; most of the gain is 1, as the lookups are a small part of either program.
+
 ## Against Go and C#
 
 The same eleven programs written in Go ([go/](go)) and C# ([csharp/](csharp)), line for line as the C++ ones: plain loops, the standard library's list (`append`, `List<T>`), map (`map`, `Dictionary`), text and sort. Go 1.23.4 (`go build`), C# on .NET 8.0.428 (`dotnet publish -c Release`, the default JIT). Measured 2026-11-11 with `kavach 0.1.0 (commit 445b5b61)` and this table's commit's change to freeing lists, in three rounds of best of 9 runs, all four languages in turns; each cell is the best of the three rounds, in milliseconds. Every program printed the same result in every language. An empty C# program takes 105 ms to start .NET and end (Go: 3 ms), and every C# time below includes it.

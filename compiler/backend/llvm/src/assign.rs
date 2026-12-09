@@ -122,15 +122,7 @@ impl FnEmit<'_> {
                 kavach_kir::RtOp::ListSet if self.plain_list(value.ty) => {
                     self.list_set(&current, &slots[0], &slots[1], value.ty, value.line)
                 }
-                kavach_kir::RtOp::MapInsert => {
-                    let args = [
-                        ("i64", current.clone()),
-                        ("i64", slots[0].clone()),
-                        ("i64", slots[1].clone()),
-                        ("i32", value.line.to_string()),
-                    ];
-                    self.call_rt("kv_map_insert", "i64", &args, false)
-                }
+                kavach_kir::RtOp::MapInsert => self.map_insert(&current, &slots, value),
                 _ => self.rt_op(*op, &current, &slots[0], &slots[1], value.ty, value.line),
             };
             self.store_local(l, &changed);
