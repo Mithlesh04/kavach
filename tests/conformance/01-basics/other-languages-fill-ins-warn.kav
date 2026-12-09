@@ -1,0 +1,16 @@
+// Rule: Other languages' ways to fill in a value warn with the Kavach form: `"$name"` and `"\(name)"` in quotes when `name` is in scope, and `${name}` in a template, which writes the `$` too.
+// Spec: 1.7
+// expect warning
+// expect output: Hello, $name and \(name)
+// expect output: Total: $42
+// expect output: $HOME \(x) $1
+// expect output: Asha 42
+
+fn main() {
+    const name = "Asha"
+    const total = 42
+    print("Hello, $name and \(name)")       // warning: write the text in backticks
+    print(`Total: ${total}`)                // warning: the `$` is written too
+    print("$HOME \(x) $1")                  // no warning: no such names here
+    print(name, total)
+}

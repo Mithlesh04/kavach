@@ -22,7 +22,7 @@ fn check_any(text: String) -> [LiteralProblem] {
 }
 
 fn pg_param(n: Int) -> String {
-    `${n}`
+    "$" + String(n)
 }
 
 fn main() {

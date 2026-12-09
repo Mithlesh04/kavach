@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: const, print
-// Known-bug: not built (spec 1.7)
 // Fix:
 //     fn main() {
 //         const total = 42

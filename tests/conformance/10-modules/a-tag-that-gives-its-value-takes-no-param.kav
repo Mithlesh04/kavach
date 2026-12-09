@@ -14,7 +14,7 @@ fn read_size(text: String) -> Size ! [LiteralProblem] {
 }
 
 fn numbered(n: Int) -> String {
-    `${n}`
+    "$" + String(n)
 }
 
 fn main() {

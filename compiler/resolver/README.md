@@ -26,7 +26,7 @@ Field and method names (`order.total`) need types, so the type checker resolves 
 | `src/offered.rs` | `pub(out)` (spec 10.1): an error in an application, and only these names of another package may be used |
 | `src/unused.rs` | Unused warnings (spec 1.4, 10.1): variables, and functions, types and module constants by their `pub` level |
 | `src/unused_params.rs` | Parameters a function never reads (spec 1.4): a warning, except where something else fixes the signature (an interface or capability method, a function used as a value) |
-| `src/plain_strings.rs` | A string in quotes that looks like it wanted a template, `"Hello, {name}"`: a warning to write it in backticks (spec 1.7, decision 0131) |
+| `src/plain_strings.rs` | A string in quotes that looks like it wanted a template, `"Hello, {name}"`, `"$name"`, `"\(name)"`: a warning to write it in backticks; `` `${name}` `` in a template warns that the `$` is written too (spec 1.7, decision 0131) |
 | `src/naming.rs` | `snake_case`, `PascalCase` and mixed-script checks |
 | `src/prelude.rs` | Built-in names: types, capabilities, prelude functions |
 | `tests/names.rs` | What names refer to, and every error message |
