@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-// std.gpu.modes (spec 14.24.1, 14.24.2): the modes screens, frames and
-// canvases are made or drawn in. `std.gpu` brings this in and gives
-// each name as its own: `Present.Mailbox`, `Mask.Inside`.
+// std.gpu.modes (spec 14.24.1, 14.24.2, 15.3, 15.7): the modes screens,
+// frames, canvases and pipelines are made or drawn in, how a texture is
+// read past its edges, and the plain records a draw is given. `std.gpu`
+// brings this in and gives each name as its own: `Present.Mailbox`,
+// `Mask.Inside`, `Shape.Lines`.
 
 /// How a screen shows its frames (spec 14.24.2): at the screen's
 /// refresh, waiting for it; the newest picture at the refresh, not
@@ -20,3 +22,31 @@ pub type Mask = Off | Write | Inside | Outside
 /// What a canvas keeps for each pixel (spec 14.24.1): 8-bit sRGB
 /// bytes; 16-bit floats; or 11- and 10-bit floats, with no opacity.
 pub type PixelFormat = Srgb8 | Float16 | Float11
+
+/// What a pipeline draws of its vertices (spec 15.3): a triangle of each
+/// three, a line of each two, or a point of each one.
+pub type Shape = Triangles | Lines | Points
+
+/// How a pipeline blends its colours with what is there (spec 15.3):
+/// over it by their opacity, added to it, or multiplying it.
+pub type Blend = Over | Add | Multiply
+
+/// What a texture's `sample` reads past its edges (spec 15.3): the edge's
+/// pixels, the texture again, or the texture mirrored.
+pub type Edges = Clamp | Repeat | Mirror
+
+/// One draw of a frame's `draws:` (spec 15.7): `count` vertices, or
+/// indices, from `first`, `base` added to each index, for `instances`
+/// instances from `first_instance`. A kernel usually writes them.
+pub type DrawCommand {
+    pub count: UInt32
+    pub instances: UInt32
+    pub first: UInt32
+    pub base: Int32
+    pub first_instance: UInt32
+}
+
+/// What a pipeline's vertex fn doesn't take: an instance, or a value
+/// shared by the draw (spec 15.3).
+pub type NoInput {
+}

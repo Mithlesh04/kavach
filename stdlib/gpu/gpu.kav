@@ -13,7 +13,7 @@ use std.math
 use std.system
 use std.window
 pub use std.gpu.devices.{GpuLimits, limits, GpuDevice, devices, GpuFeatures, features}
-pub use std.gpu.modes.{Present, Mask, PixelFormat}
+pub use std.gpu.modes.{Present, Mask, PixelFormat, Shape, Blend, Edges, DrawCommand, NoInput}
 
 /// Why there is nothing to draw into: no GPU, a window that can't be
 /// drawn into, or a frame that can't be had now; a texture file that
@@ -244,18 +244,6 @@ pub fn canvas(width: Int, height: Int, samples: Int = 1, format: PixelFormat = P
     Canvas(id: id, width: width, height: height, samples: samples, format: format)
 }
 
-/// What a pipeline draws of its vertices (spec 15.3): a triangle of each
-/// three, a line of each two, or a point of each one.
-pub type Shape = Triangles | Lines | Points
-
-/// How a pipeline blends its colours with what is there (spec 15.3):
-/// over it by their opacity, added to it, or multiplying it.
-pub type Blend = Over | Add | Multiply
-
-/// What a texture's `sample` reads past its edges (spec 15.3): the edge's
-/// pixels, the texture again, or the texture mirrored.
-pub type Edges = Clamp | Repeat | Mirror
-
 /// The runtime's number for `edges`, in the order of `Edges`.
 fn edges_number(edges: Edges) -> Int
     example edges_number(Edges.Clamp) == 0
@@ -267,22 +255,6 @@ fn edges_number(edges: Edges) -> Int
         Edges.Repeat => 1,
         Edges.Mirror => 2,
     }
-}
-
-/// One draw of a frame's `draws:` (spec 15.7): `count` vertices, or
-/// indices, from `first`, `base` added to each index, for `instances`
-/// instances from `first_instance`. A kernel usually writes them.
-pub type DrawCommand {
-    pub count: UInt32
-    pub instances: UInt32
-    pub first: UInt32
-    pub base: Int32
-    pub first_instance: UInt32
-}
-
-/// What a pipeline's vertex fn doesn't take: an instance, or a value
-/// shared by the draw (spec 15.3).
-pub type NoInput {
 }
 
 /// The group an `unsafe gpu kernel fn`'s number runs in (spec 15.9): its
