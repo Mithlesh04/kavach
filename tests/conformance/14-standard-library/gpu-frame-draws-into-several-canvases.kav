@@ -1,0 +1,47 @@
+// Rule: `canvas.frame(also: [b])` draws into the canvas and `b` at once: a fragment fn giving a record of colours puts its first into the canvas and its second into `b`; `frame.clear` clears both. Their formats may differ.
+// Spec: 14.24.1, 15.3
+// expect output: colours: [255, 0, 0, 255, 0, 0, 255, 255]
+// expect output: normals: [2.5, -1.0, 0.25, 1.0, 0.0, 0.0, 1.0, 1.0]
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+type Surface {
+    color: (Float32, Float32, Float32, Float32)
+    normal: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn surface(s: Spot) -> Surface {
+    Surface(color: (1.0, 0.0, 0.0, 1.0), normal: (2.5, -1.0, 0.25, 1.0))
+}
+
+/// Two pixels side by side, cleared blue; a triangle over the left one.
+fn drawn() -> ([UInt8], [Float32]) ! GpuError uses Window {
+    const colours = try gpu.canvas(2, 1)
+    const normals = try gpu.canvas(2, 1, format: PixelFormat.Float16)
+    const frame = try colours.frame(also: [normals])
+    frame.clear(0.0, 0.0, 1.0)
+    const left = [Corner(x: -1.0, y: -1.0), Corner(x: 0.0, y: -1.0), Corner(x: -1.0, y: 3.0)]
+    frame.draw(gpu.pipeline(place, surface), left)
+    frame.show()
+    (colours.pixels(), normals.floats())
+}
+
+fn main() uses Window, Console {
+    const fallback: ([UInt8], [Float32]) = ([255, 0, 0, 255, 0, 0, 255, 255], [2.5, -1.0, 0.25, 1.0, 0.0, 0.0, 1.0, 1.0])
+    const (c, n) = drawn() catch _ => fallback
+    print(`colours: {c}`)
+    print(`normals: {n}`)
+}

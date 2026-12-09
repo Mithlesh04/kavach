@@ -1,0 +1,15 @@
+// Rule: `canvas.pixels()` on a canvas of floats is a panic (a contract): its pixels are read with `canvas.floats()`.
+// Spec: 14.24.1
+// Checks: misuse
+// expect panic
+
+use std.gpu
+
+fn main() uses Window {
+    match gpu.canvas(2, 2, format: PixelFormat.Float16) {
+        ok(canvas) => {
+            const _ = canvas.pixels()
+        }
+        err(_) => panic("no GPU: nothing to draw into"),
+    }
+}

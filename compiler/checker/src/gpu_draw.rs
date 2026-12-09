@@ -181,8 +181,13 @@ impl Checker<'_> {
             {
                 self.error(f.name.span, Code::Gpu, "after what the vertex fn gives, a `gpu fragment fn` takes the value shared by the draw, if it reads it, then only `Texture`s (spec 15.3)");
             }
-            if !self.four_floats(&ret) {
-                self.error(f.name.span, Code::Gpu, format!("`{name}` must give the pixel's color: `(Float32, Float32, Float32, Float32)`, red, green, blue and opacity, each from 0 to 1 (spec 15.3)"));
+            // One colour, or a record of 2 to 4, one for each picture a
+            // frame draws into at once (spec 15.3, 14.24.1).
+            let colors = self.record_fields(&ret).is_some_and(|fs| {
+                (2..=4).contains(&fs.len()) && fs.iter().all(|(_, t)| self.four_floats(t))
+            });
+            if !self.four_floats(&ret) && !colors {
+                self.error(f.name.span, Code::Gpu, format!("`{name}` must give the pixel's color: `(Float32, Float32, Float32, Float32)`, red, green, blue and opacity, each from 0 to 1; or a record of 2 to 4 such colours, one for each picture (spec 15.3)"));
             }
         }
     }

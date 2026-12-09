@@ -219,7 +219,8 @@ impl<'a> Interp<'a> {
             "canvas_id" => {
                 let s = ints(args.first());
                 let fit = |k: usize| u32::try_from(s.get(k).copied().unwrap_or(0)).unwrap_or(0);
-                return number(draw::canvas(fit(0), fit(1), fit(2)), self);
+                let format = s.get(3).copied().unwrap_or(0);
+                return number(draw::canvas(fit(0), fit(1), fit(2), format), self);
             }
             "canvas_pixels_id" => {
                 return match draw::canvas_pixels(n) {

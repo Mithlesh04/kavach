@@ -101,10 +101,11 @@ GpuPlace,
 /// of `[run] gpu`. A device that isn't there stops the program.
 GpuStart,
 /// Drawing for user interfaces (spec 14.24.1): a canvas (`a` the list of
-/// width, height and samples, owned; can fail), its pixels as bytes, its
-/// texture (`b` 1 for nearest); a frame's state (`a` the frame, `b`
-/// which part, `c` the values, owned); and part of texture `a` changed
-/// (`b` the area, `c` the pixels, both owned).
+/// width, height, samples and format, owned; can fail), its pixels as
+/// bytes (a canvas of floats' as `f32`s), its texture (`b` 1 for
+/// nearest); a frame's state (`a` the frame, `b` which part, 4 a canvas
+/// drawn into too, `c` the values, owned); and part of texture `a`
+/// changed (`b` the area, `c` the pixels, both owned).
 DrawCanvas,
     std gpu.canvas_id(sizes: [Int]) -> Int ! GpuError
 DrawCanvasPixels,

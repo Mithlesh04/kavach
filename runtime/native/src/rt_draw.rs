@@ -61,11 +61,12 @@ crate::rt_data::entry!(kv_rt_draw, |op, a, b, c, _code, line| {
             }
             made.unwrap_or_else(|why| fail(&why))
         }
-        // `a` the list (owned) of width, height and samples.
+        // `a` the list (owned) of width, height, samples and format.
         RtOp::DrawCanvas => {
             let s = ints(a);
             let part = |k: usize| fit(s.get(k).copied().unwrap_or(0));
-            draw::canvas(part(0), part(1), part(2)).unwrap_or_else(|why| fail(&why))
+            let format = s.get(3).copied().unwrap_or(0);
+            draw::canvas(part(0), part(1), part(2), format).unwrap_or_else(|why| fail(&why))
         }
         RtOp::DrawCanvasPixels => match draw::canvas_pixels(a) {
             Ok(px) => crate::rt_bytes::new_bytes(px, crate::rt::type_of(_code)),

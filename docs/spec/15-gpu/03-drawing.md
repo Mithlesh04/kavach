@@ -37,7 +37,7 @@ frame.draw(dots, square, instances: swarm, shared: Camera(zoom: 1.0))
 
 - Both follow the rules of a `gpu fn` (15.1), and are ordinary functions on the CPU too.
 - A `gpu vertex fn` takes the vertex, then, if the draw has them, the instance and the value shared by the whole draw, in that order: one, two or three records. It gives a record whose field `position` is four `Float32`s, as a tuple or a `Vec4<Float32>` (14.28): where the corner lands, from -1 to 1 across the window (x right, y up), then depth and `w`, as GPUs take them. Its other fields, `Float32`s, go to the fragment fn, blended between the triangle's corners.
-- A `gpu fragment fn` takes the vertex fn's result and gives the pixel's color: red, green, blue and opacity, each from 0 to 1, as four `Float32`s or a `Vec4<Float32>`.
+- A `gpu fragment fn` takes the vertex fn's result and gives the pixel's color: red, green, blue and opacity, each from 0 to 1, as four `Float32`s or a `Vec4<Float32>`; or several colours, for several pictures at once (below).
 - The GPU blends that color over what the frame holds, by its opacity, plain or premultiplied (14.24.1). Like `/` and `sqrt` (15.2), blending may round differently from one GPU vendor to another: a blended part of a color may differ by one step (one in 255).
 - **The shared value in the fragment fn.** A `gpu fragment fn` may take the value shared by the draw after its input, before any textures: a colour, a corner radius or a time every pixel reads. It is the same value the vertex fn takes last, of the same type; a vertex fn that doesn't read it need not take it, and the draw still gives it as `shared:`. A vertex fn and a fragment fn taking shared values of two types is a compile error.
 
@@ -194,3 +194,26 @@ frame.draw(scene, ground, shared: World(time: t, lights: lights))
 - The lists stay on the GPU as a draw's vertices do (15.7): a list the draw used stays there while the program holds it, a draw of an unchanged one sends nothing, and setting an item sends only that item.
 - An index out of range gives the item's zero value (every field 0, or `false`) for that corner or pixel, not a panic, as an overflow does in a draw. On the CPU the same fn panics, as any index does.
 - **For a maintainer's review** (2026-12-09): the lists come in the shared value, the smallest change: `frame.draw` and `Pipeline` stay as they are, and both fns see the same lists. The alternative was lists as parameters of their own after the fn's inputs, given as `frame.draw(…, lists: (bones, lights))`, which adds a fifth type to `Pipeline` and a rule for which fn takes which list. A `std.vec` vector or matrix as an item (bones as `Mat4`s) comes later: today a bone is a record of 16 `Float32`s.
+
+### Several colours at once
+
+A `gpu fragment fn` may give a record of 2 to 4 colours instead of one, each four `Float32`s or a `Vec4<Float32>`. A frame drawing into several pictures at once (14.24.1) puts the first field into its first picture, the second into the next, and so on:
+
+```kavach
+type Surface {
+    color: (Float32, Float32, Float32, Float32)
+    normal: (Float32, Float32, Float32, Float32)
+}
+
+gpu fragment fn surface(s: Spot) -> Surface {
+    Surface(color: (s.r, s.g, s.b, 1.0), normal: (s.nx, s.ny, s.nz, 1.0))
+}
+
+const surfaces = gpu.pipeline(place, surface)
+frame.draw(surfaces, mesh)   // a frame of a canvas `also:` one more
+```
+
+- Each colour is blended into its picture by its own opacity, as the pipeline's `blend:` says.
+- With `Mask.Write` (14.24.1), the first colour's opacity says which pixels are marked.
+- A record of one field, of more than 4, or with a field that isn't four `Float32`s, is a compile error.
+- On the CPU the fn gives the record, as any fn does.

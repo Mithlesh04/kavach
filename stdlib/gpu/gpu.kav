@@ -153,6 +153,10 @@ fn present_number(present: Present) -> Int
     }
 }
 
+/// What a canvas keeps for each pixel (spec 14.24.1): 8-bit sRGB
+/// bytes; 16-bit floats; or 11- and 10-bit floats, with no opacity.
+pub type PixelFormat = Srgb8 | Float16 | Float11
+
 /// A picture off the screen to draw into, and to read back or sample as
 /// a texture (spec 14.24.1).
 pub type Canvas: Drop {
@@ -160,16 +164,50 @@ pub type Canvas: Drop {
     pub width: Int
     pub height: Int
 
-    /// The next picture to draw into it. Showing it finishes the drawing.
-    pub fn frame(self) -> Frame ! GpuError uses Window {
+    /// Its samples a pixel, 1 or 4, and what it keeps for each pixel.
+    pub samples: Int = 1
+    pub format: PixelFormat = PixelFormat.Srgb8
+
+    /// The next picture to draw into it, and into each canvas of `also`
+    /// at once (spec 14.24.1). Showing it finishes the drawing.
+    pub fn frame(self, also: [Canvas] = []) -> Frame ! GpuError uses Window
+        require also.len() <= 3 and self.fits(also)
+    {
         const f = try gpu.frame_id(self.id, -1)
+        for c in also {
+            gpu.state_id(f, 4, [c.id])
+        }
         Frame(id: f)
+    }
+
+    /// Whether each canvas of `also` is another than this one and the
+    /// rest, of its size and samples.
+    fn fits(self, also: [Canvas]) -> Bool {
+        let seen = [self.id]
+        for c in also {
+            if c.width != self.width or c.height != self.height or c.samples != self.samples or seen.contains(c.id) {
+                return false
+            }
+            seen.push(c.id)
+        }
+        true
     }
 
     /// Its pixels as its last frame shown left them: four for each pixel
     /// (red, green, blue and opacity, in sRGB), row by row from the top.
-    pub fn pixels(self) -> [UInt8] uses Window {
+    pub fn pixels(self) -> [UInt8] uses Window
+        require self.format == PixelFormat.Srgb8
+    {
         gpu.canvas_pixels_id(self.id).to_list()
+    }
+
+    /// A canvas of floats' pixels as its last frame shown left them: four
+    /// for each pixel (red, green, blue and opacity, linear), row by row
+    /// from the top; a `Float11` canvas's opacity is 1.
+    pub fn floats(self) -> [Float32] uses Window
+        require self.format != PixelFormat.Srgb8
+    {
+        gpu.canvas_pixels_id(self.id).as_list<Float32>() ?? []
     }
 
     /// The canvas as a texture for fragment fns to read, which changes as
@@ -185,12 +223,18 @@ pub type Canvas: Drop {
 }
 
 /// A canvas `width` × `height` pixels, transparent black, with `samples`
-/// samples a pixel: 1, or 4 for smooth edges.
-pub fn canvas(width: Int, height: Int, samples: Int = 1) -> Canvas ! GpuError uses Window
+/// samples a pixel: 1, or 4 for smooth edges; keeping each pixel as
+/// `format` says.
+pub fn canvas(width: Int, height: Int, samples: Int = 1, format: PixelFormat = PixelFormat.Srgb8) -> Canvas ! GpuError uses Window
     require width >= 1 and width <= 8192 and height >= 1 and height <= 8192 and (samples == 1 or samples == 4)
 {
-    const id = try gpu.canvas_id([width, height, samples])
-    Canvas(id: id, width: width, height: height)
+    const n = match format {
+        PixelFormat.Srgb8 => 0,
+        PixelFormat.Float16 => 1,
+        PixelFormat.Float11 => 2,
+    }
+    const id = try gpu.canvas_id([width, height, samples, n])
+    Canvas(id: id, width: width, height: height, samples: samples, format: format)
 }
 
 /// What a pipeline draws of its vertices (spec 15.3): a triangle of each

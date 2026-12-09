@@ -1,0 +1,20 @@
+// Rule: A `gpu fragment fn` may give a record of 2 to 4 colours, each four `Float32`s or a `Vec4<Float32>`; a record with a field of another type is a compile error.
+// Spec: 15.3
+// expect compile error
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+type Surface {
+    color: (Float32, Float32, Float32, Float32)
+    heat: Float32
+}
+
+gpu fragment fn surface(s: Spot) -> Surface {     // error: `surface` must give the pixel's color
+    Surface(color: (1.0, 0.0, 0.0, 1.0), heat: 0.5)
+}
+
+fn main() {
+    print(surface(Spot(position: (0.0, 0.0, 0.0, 1.0))).heat)
+}

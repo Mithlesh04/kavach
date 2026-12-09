@@ -70,6 +70,7 @@ pub fn picture_with(
             view: &view,
             resolve: None,
             format,
+            also: Vec::new(),
             samples: 1,
             size: (w, h),
             depth: depths.as_ref().map(|v| (v, fresh, fresh_mask)),

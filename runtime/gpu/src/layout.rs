@@ -6,7 +6,10 @@
 //! `// draw f f | f f f | 1 | 0 | 0 | triangles | over`, gives the
 //! vertex's fields, the instance's, the shared value's words, whether it
 //! has depth (1), how many textures its fragment fn takes, and its shape
-//! and blending; then, when its shared value holds lists, how many.
+//! and blending; then, when its shared value holds lists or its fragment
+//! fn gives several colours, how many lists (spec 15.3); then, when it
+//! gives several, how many colours its fragment fn gives (`| 0 | 2`,
+//! spec 14.24.1).
 
 /// What the first line of a pipeline's module says.
 #[derive(Clone, Debug, PartialEq)]
@@ -24,6 +27,9 @@ pub struct Layout {
     pub blend: Blend,
     /// The lists its shared value holds, bound after its words.
     pub lists: usize,
+    /// How many colours its fragment fn gives: 1, or one for each
+    /// picture a frame draws into at once (spec 14.24.1).
+    pub colors: usize,
 }
 
 /// How a pipeline blends its colours with what is there (spec 15.3).
@@ -67,11 +73,12 @@ impl Blend {
 pub fn layout(wgsl: &str) -> Option<Layout> {
     let line = wgsl.lines().next()?.strip_prefix("// draw ")?;
     let parts: Vec<&str> = line.split('|').map(str::trim).collect();
-    let (vertex, instance, shared, depth, textures, shape, blend, lists) = match parts[..] {
-        [v, i, s] => (v, i, s, "0", "0", "triangles", "over", "0"),
-        [v, i, s, d, t] => (v, i, s, d, t, "triangles", "over", "0"),
-        [v, i, s, d, t, shape, blend] => (v, i, s, d, t, shape, blend, "0"),
-        [v, i, s, d, t, shape, blend, l] => (v, i, s, d, t, shape, blend, l),
+    let (vertex, instance, shared, depth, textures, shape, blend, lists, colors) = match parts[..] {
+        [v, i, s] => (v, i, s, "0", "0", "triangles", "over", "0", "1"),
+        [v, i, s, d, t] => (v, i, s, d, t, "triangles", "over", "0", "1"),
+        [v, i, s, d, t, shape, blend] => (v, i, s, d, t, shape, blend, "0", "1"),
+        [v, i, s, d, t, shape, blend, l] => (v, i, s, d, t, shape, blend, l, "1"),
+        [v, i, s, d, t, shape, blend, l, c] => (v, i, s, d, t, shape, blend, l, c),
         _ => return None,
     };
     let formats = |s: &str| {
@@ -103,6 +110,7 @@ pub fn layout(wgsl: &str) -> Option<Layout> {
             _ => return None,
         },
         lists: lists.parse().ok()?,
+        colors: colors.parse().ok().filter(|c| (1..=4).contains(c))?,
     })
 }
 
@@ -133,6 +141,30 @@ mod tests {
         for (line, want) in table {
             let got = layout(line).map(|l| (l.shape, l.blend));
             assert_eq!(got, want, "{line}");
+        }
+    }
+
+    #[test]
+    fn the_first_line_gives_the_lists_and_the_colours_of_several_pictures() {
+        let table = [
+            ("// draw f |  | 0 | 0 | 0 | triangles | over", Some((0, 1))),
+            (
+                "// draw f |  | 0 | 0 | 0 | triangles | over | 2",
+                Some((2, 1)),
+            ),
+            (
+                "// draw f |  | 0 | 0 | 0 | triangles | over | 0 | 3",
+                Some((0, 3)),
+            ),
+            (
+                "// draw f |  | 0 | 0 | 0 | triangles | over | 1 | 2",
+                Some((1, 2)),
+            ),
+            ("// draw f |  | 0 | 0 | 0 | triangles | over | 0 | 5", None),
+            ("// draw f |  | 0 | 0 | 0 | triangles | over | 0 | 0", None),
+        ];
+        for (line, want) in table {
+            assert_eq!(layout(line).map(|l| (l.lists, l.colors)), want, "{line}");
         }
     }
 

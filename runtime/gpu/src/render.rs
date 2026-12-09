@@ -48,18 +48,28 @@ pub struct State {
 }
 
 /// Where a draw goes: the device it is on, the picture (with samples a
-/// pixel, the one they are resolved into), its color format and size,
-/// its depths and mask (with whether each is still to be cleared), and
-/// how it draws now.
+/// pixel, the one they are resolved into), its color format, the other
+/// pictures it draws into at once (spec 14.24.1), its size, its depths
+/// and mask (with whether each is still to be cleared), and how it draws
+/// now.
 pub(crate) struct Target<'a> {
     pub gpu: &'static Gpu,
     pub view: &'a wgpu::TextureView,
     pub resolve: Option<&'a wgpu::TextureView>,
     pub format: wgpu::TextureFormat,
+    pub also: Vec<Picture<'a>>,
     pub samples: u32,
     pub size: (u32, u32),
     pub depth: Option<(&'a wgpu::TextureView, bool, bool)>,
     pub state: State,
+}
+
+/// One more picture a draw goes into: its view, the one its samples are
+/// resolved into when it has several, and its format.
+pub(crate) struct Picture<'a> {
+    pub view: &'a wgpu::TextureView,
+    pub resolve: Option<&'a wgpu::TextureView>,
+    pub format: wgpu::TextureFormat,
 }
 
 /// Whether `draw` through pipeline `n` with `state` needs depths or a
@@ -93,11 +103,26 @@ pub(crate) fn draw_into(
     let (vertices, instances, shared) = draw.parts;
     let g = target.gpu;
     let state = target.state;
+    // A colour for each picture (spec 14.24.1).
+    let (gives, pictures) = (
+        crate::pipelines::colors(draw.pipeline),
+        1 + target.also.len(),
+    );
+    if gives != pictures {
+        return Err(format!(
+            "this pipeline's fragment fn gives {gives} colour(s), and the frame draws into {pictures} picture(s)"
+        ));
+    }
+    let mut also = [None; 3];
+    for (slot, p) in also.iter_mut().zip(&target.also) {
+        *slot = Some(p.format);
+    }
     let form = Form {
         format: target.format,
         samples: target.samples,
         premultiplied: state.premultiplied,
         mask: state.mask,
+        also,
     };
     // A form not compiled ahead is compiled now, in the frame, which
     // waits for it.
@@ -207,17 +232,24 @@ pub(crate) fn draw_into(
             entries: &entries,
         })
     });
+    let pictures = std::iter::once((target.view, target.resolve))
+        .chain(target.also.iter().map(|p| (p.view, p.resolve)));
+    let colors: Vec<_> = pictures
+        .map(|(view, resolve_target)| {
+            Some(wgpu::RenderPassColorAttachment {
+                view,
+                depth_slice: None,
+                resolve_target,
+                ops: wgpu::Operations {
+                    load: wgpu::LoadOp::Load,
+                    store: wgpu::StoreOp::Store,
+                },
+            })
+        })
+        .collect();
     let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
         label: Some("kavach draw"),
-        color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-            view: target.view,
-            depth_slice: None,
-            resolve_target: target.resolve,
-            ops: wgpu::Operations {
-                load: wgpu::LoadOp::Load,
-                store: wgpu::StoreOp::Store,
-            },
-        })],
+        color_attachments: &colors,
         depth_stencil_attachment: depth.map(|(view, fresh, fresh_mask)| {
             wgpu::RenderPassDepthStencilAttachment {
                 view,

@@ -38,14 +38,17 @@ mod prelude;
 mod random;
 mod reduce;
 mod render_lists;
+mod targets;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod tests_draw;
 #[cfg(test)]
+mod tests_draw_lists;
+#[cfg(test)]
 mod tests_kernel;
 #[cfg(test)]
-mod tests_draw_lists;
+mod tests_targets;
 #[cfg(test)]
 mod tests_ui;
 mod texture;

@@ -12,6 +12,7 @@
 //! and `show` sends it; on a lost GPU, nothing (`lost.rs`).
 
 use crate::Gpu;
+pub use crate::canvas::{canvas, canvas_pixels, canvas_texture, format_of};
 use crate::devices::gpu;
 use crate::present::{Present, present_mode, screen_options};
 use crate::render::{Mask, State};
@@ -19,7 +20,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
 /// What a place draws into: a window's surface, or a canvas's texture.
-enum Kind {
+pub(crate) enum Kind {
     Surface {
         surface: wgpu::Surface<'static>,
         config: wgpu::SurfaceConfiguration,
@@ -32,21 +33,21 @@ enum Kind {
     },
 }
 
-struct Place {
+pub(crate) struct Place {
     /// The device it draws on, as it was open when the place was made.
-    gpu: &'static Gpu,
-    kind: Kind,
-    format: wgpu::TextureFormat,
-    samples: u32,
+    pub(crate) gpu: &'static Gpu,
+    pub(crate) kind: Kind,
+    pub(crate) format: wgpu::TextureFormat,
+    pub(crate) samples: u32,
     /// Its picture of several samples a pixel, and their size.
-    multi: Option<(wgpu::TextureView, (u32, u32))>,
+    pub(crate) multi: Option<(wgpu::TextureView, (u32, u32))>,
     /// Its depths and mask, made at the first draw needing them, and
     /// their size.
-    depth: Option<(wgpu::TextureView, (u32, u32))>,
+    pub(crate) depth: Option<(wgpu::TextureView, (u32, u32))>,
 }
 
 impl Place {
-    fn size(&self) -> (u32, u32) {
+    pub(crate) fn size(&self) -> (u32, u32) {
         match &self.kind {
             Kind::Surface { config, .. } => (config.width, config.height),
             Kind::Canvas { texture, .. } => (texture.width(), texture.height()),
@@ -69,16 +70,18 @@ struct Frame {
     timer: Option<crate::timers::Timer>,
     /// Its draws' words, sent with it.
     words: crate::upload::Words,
+    /// The other canvases it draws into at once (spec 14.24.1).
+    also: Vec<i64>,
 }
 
 #[derive(Default)]
-struct Drawing {
-    places: HashMap<i64, Place>,
+pub(crate) struct Drawing {
+    pub(crate) places: HashMap<i64, Place>,
     frames: HashMap<i64, Frame>,
     next: i64,
 }
 
-fn drawing() -> MutexGuard<'static, Drawing> {
+pub(crate) fn drawing() -> MutexGuard<'static, Drawing> {
     static DRAWING: OnceLock<Mutex<Drawing>> = OnceLock::new();
     DRAWING
         .get_or_init(Mutex::default)
@@ -90,7 +93,7 @@ fn drawing() -> MutexGuard<'static, Drawing> {
 pub(crate) const NO_GPU: &str = "this machine has no GPU, not even a software one";
 
 /// The samples a pixel a place may have: 1 or 4, which every GPU has.
-fn samples_ok(samples: u32) -> Result<u32, String> {
+pub(crate) fn samples_ok(samples: u32) -> Result<u32, String> {
     match samples {
         1 | 4 => Ok(samples),
         _ => Err(format!(
@@ -99,7 +102,7 @@ fn samples_ok(samples: u32) -> Result<u32, String> {
     }
 }
 
-fn add(place: Place) -> i64 {
+pub(crate) fn add(place: Place) -> i64 {
     let (g, format, samples) = (place.gpu, place.format, place.samples);
     let mut d = drawing();
     d.next += 1;
@@ -210,79 +213,8 @@ pub fn screen_info(n: i64) -> [String; 2] {
     }
 }
 
-/// A canvas `width` × `height` pixels of `samples` a pixel, cleared to
-/// transparent black: its number, or why there is none (spec 14.24.1).
-pub fn canvas(width: u32, height: u32, samples: u32) -> Result<i64, String> {
-    let samples = samples_ok(samples)?;
-    let most = crate::texture::MOST;
-    if !(1..=most).contains(&width) || !(1..=most).contains(&height) {
-        return Err(format!(
-            "a canvas is 1 to {most} pixels wide and high, not {width} × {height}"
-        ));
-    }
-    let g = gpu().ok_or(NO_GPU)?;
-    let format = wgpu::TextureFormat::Rgba8UnormSrgb;
-    let texture = g.device.create_texture(&wgpu::TextureDescriptor {
-        label: Some("kavach canvas"),
-        size: wgpu::Extent3d {
-            width,
-            height,
-            depth_or_array_layers: 1,
-        },
-        mip_level_count: 1,
-        sample_count: 1,
-        dimension: wgpu::TextureDimension::D2,
-        format,
-        usage: wgpu::TextureUsages::RENDER_ATTACHMENT
-            | wgpu::TextureUsages::TEXTURE_BINDING
-            | wgpu::TextureUsages::COPY_SRC,
-        view_formats: &[],
-    });
-    let view = Arc::new(texture.create_view(&wgpu::TextureViewDescriptor::default()));
-    Ok(add(Place {
-        gpu: g,
-        kind: Kind::Canvas { texture, view },
-        format,
-        samples,
-        multi: None,
-        depth: None,
-    }))
-}
-
-/// Canvas `n`'s device, texture and view.
-fn canvas_parts(n: i64) -> Result<(&'static Gpu, wgpu::Texture, Arc<wgpu::TextureView>), String> {
-    match drawing().places.get(&n) {
-        Some(Place {
-            gpu,
-            kind: Kind::Canvas { texture, view },
-            ..
-        }) => Ok((*gpu, texture.clone(), Arc::clone(view))),
-        _ => Err("the canvas is gone".into()),
-    }
-}
-
-/// Canvas `n`'s pixels as its last frame shown left them: four bytes a
-/// pixel, in sRGB, row by row from the top.
-pub fn canvas_pixels(n: i64) -> Result<Vec<u8>, String> {
-    let (g, texture, _) = canvas_parts(n)?;
-    if g.is_lost() {
-        return Err(crate::lost::LOST.into());
-    }
-    crate::picture::read_back(g, &texture, 4)
-}
-
-/// Canvas `n` as a texture for fragment fns to read: its number.
-pub fn canvas_texture(n: i64, nearest: bool) -> Result<i64, String> {
-    let (g, _, view) = canvas_parts(n)?;
-    let sampling = crate::texture::Sampling {
-        nearest,
-        ..Default::default()
-    };
-    Ok(crate::texture::keep(g, view, None, sampling, 4))
-}
-
 /// A picture of `samples` a pixel, `size` pixels, in `format`.
-fn multisampled(
+pub(crate) fn multisampled(
     g: &Gpu,
     format: wgpu::TextureFormat,
     size: (u32, u32),
@@ -367,6 +299,7 @@ pub fn frame(n: i64, width: u32, height: u32) -> Result<i64, String> {
             state: State::default(),
             timer,
             words: Default::default(),
+            also: Vec::new(),
         },
     );
     Ok(f)
@@ -380,7 +313,13 @@ pub fn clear(f: i64, [r, g, b, a]: [f64; 4]) {
     let Some(frame) = frames.get_mut(&f) else {
         return;
     };
+    if crate::canvas::ready_also(places, &frame.also).is_err() {
+        return;
+    }
     let Some(place) = places.get(&frame.place).filter(|p| !p.gpu.is_lost()) else {
+        return;
+    };
+    let Ok(also) = crate::canvas::also_pictures(places, place, &frame.also) else {
         return;
     };
     (frame.fresh, frame.fresh_mask) = (true, true);
@@ -389,19 +328,26 @@ pub fn clear(f: i64, [r, g, b, a]: [f64; 4]) {
         Some((multi, _)) => (multi, Some(&frame.view)),
         None => (&frame.view, None),
     };
-    let pass = frame
-        .encoder
-        .begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("kavach clear"),
-            color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+    // Every picture of the frame (spec 14.24.1).
+    let pictures = std::iter::once((view, resolve)).chain(also.iter().map(|p| (p.view, p.resolve)));
+    let colors: Vec<_> = pictures
+        .map(|(view, resolve_target)| {
+            Some(wgpu::RenderPassColorAttachment {
                 view,
                 depth_slice: None,
-                resolve_target: resolve,
+                resolve_target,
                 ops: wgpu::Operations {
                     load: wgpu::LoadOp::Clear(color),
                     store: wgpu::StoreOp::Store,
                 },
-            })],
+            })
+        })
+        .collect();
+    let pass = frame
+        .encoder
+        .begin_render_pass(&wgpu::RenderPassDescriptor {
+            label: Some("kavach clear"),
+            color_attachments: &colors,
             ..Default::default()
         });
     drop(pass);
@@ -410,7 +356,8 @@ pub fn clear(f: i64, [r, g, b, a]: [f64; 4]) {
 /// Changes how frame `f` draws from now on (spec 14.24.1): `what` 0 its
 /// clip (`values` `x`, `y`, width and height, or none for no clip), 1
 /// premultiplied blending (`values[0]` 1 or 0), 2 its use of the mask
-/// (`values[0]`, `Mask`'s number), 3 its mask emptied.
+/// (`values[0]`, `Mask`'s number), 3 its mask emptied, 4 canvas
+/// `values[0]` drawn into too, at most 3 such (`also:`).
 pub fn set_state(f: i64, what: i64, values: &[i64]) {
     let mut d = drawing();
     let Some(frame) = d.frames.get_mut(&f) else {
@@ -427,6 +374,10 @@ pub fn set_state(f: i64, what: i64, values: &[i64]) {
         }
         1 => frame.state.premultiplied = first != 0,
         2 => frame.state.mask = Mask::of(first),
+        4 if first != frame.place && !frame.also.contains(&first) && frame.also.len() < 3 => {
+            frame.also.push(first)
+        }
+        4 => {}
         _ => frame.fresh_mask = true,
     }
 }
@@ -437,18 +388,15 @@ pub fn draw(f: i64, draw: crate::render::Draw<'_>) -> Result<(), String> {
     let mut d = drawing();
     let Drawing { places, frames, .. } = &mut *d;
     let frame = frames.get_mut(&f).ok_or("the frame is gone")?;
-    let place = places.get_mut(&frame.place).ok_or("the screen is closed")?;
-    if place.gpu.is_lost() {
+    if places.get(&frame.place).is_some_and(|p| p.gpu.is_lost()) {
         return Ok(()); // the next frame says so
     }
-    if let Kind::Canvas { view, .. } = &place.kind
-        && draw
-            .textures
-            .iter()
-            .any(|t| crate::texture::is_view(*t, view))
-    {
+    let mut mine = std::iter::once(frame.place).chain(frame.also.iter().copied());
+    if mine.any(|n| crate::canvas::is_read(places.get(&n), draw.textures)) {
         return Err("a canvas can't be read by a draw into itself".into());
     }
+    crate::canvas::ready_also(places, &frame.also)?;
+    let place = places.get_mut(&frame.place).ok_or("the screen is closed")?;
     let size = place.size();
     if crate::render::needs_depth(draw.pipeline, &frame.state)
         && place.depth.as_ref().is_none_or(|(_, s)| *s != size)
@@ -457,6 +405,8 @@ pub fn draw(f: i64, draw: crate::render::Draw<'_>) -> Result<(), String> {
         place.depth = Some((view, size));
         (frame.fresh, frame.fresh_mask) = (true, true);
     }
+    let place = places.get(&frame.place).ok_or("the screen is closed")?;
+    let also = crate::canvas::also_pictures(places, place, &frame.also)?;
     let (view, resolve) = match &place.multi {
         Some((multi, _)) => (multi, Some(&frame.view)),
         None => (&frame.view, None),
@@ -466,6 +416,7 @@ pub fn draw(f: i64, draw: crate::render::Draw<'_>) -> Result<(), String> {
         view,
         resolve,
         format: place.format,
+        also,
         samples: place.samples,
         size,
         depth: (place.depth.as_ref()).map(|(v, _)| (v, frame.fresh, frame.fresh_mask)),

@@ -117,3 +117,4 @@ Conformance tests for spec chapter [15. GPU](../../../docs/spec/15-gpu/README.md
 | 15.3, 15.7 | [gpu-draw-reads-shared-lists-by-index.kav](gpu-draw-reads-shared-lists-by-index.kav) | A draw's shared value may hold lists, which its vertex fn and fragment fn read by index, with `Int32` keys and lengths; a set item is drawn at the next draw. | runs |
 | 15.3, 3.9 | [gpu-draw-only-reads-shared-lists.kav](gpu-draw-only-reads-shared-lists.kav) | A vertex or fragment fn only reads the lists of the draw's shared value: setting an item is a compile error. | compile error |
 | 15.3 | [gpu-shared-value-holds-at-most-6-lists.kav](gpu-shared-value-holds-at-most-6-lists.kav) | A draw's shared value holds at most 6 lists. | compile error |
+| 15.3 | [gpu-fragment-fn-gives-several-colours.kav](gpu-fragment-fn-gives-several-colours.kav) | A `gpu fragment fn` may give a record of 2 to 4 colours; a field of another type is a compile error. | compile error |

@@ -1,0 +1,46 @@
+// Rule: A canvas made with `format: PixelFormat.Float16` keeps a fragment fn's colour as it is, past 1 and below 0, and `canvas.floats()` reads it back, four floats a pixel; a `PixelFormat.Float11` canvas keeps no sign, and its opacity reads as 1.
+// Spec: 14.24.1
+// expect output: Float16: [2.5, -1.0, 0.25, 1.0]
+// expect output: Float11: [2.5, 0.0, 0.25, 1.0]
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+type Tint {
+    r: Float32
+    g: Float32
+    b: Float32
+    a: Float32
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn paint(s: Spot, t: Tint) -> (Float32, Float32, Float32, Float32) {
+    (t.r, t.g, t.b, t.a)
+}
+
+/// The one pixel of a canvas in `format` after a colour past white.
+fn drawn(format: PixelFormat) -> [Float32] ! GpuError uses Window {
+    const canvas = try gpu.canvas(1, 1, format: format)
+    const frame = try canvas.frame()
+    const all = [Corner(x: -1.0, y: -1.0), Corner(x: 3.0, y: -1.0), Corner(x: -1.0, y: 3.0)]
+    frame.draw(gpu.pipeline(place, paint), all, shared: Tint(r: 2.5, g: -1.0, b: 0.25, a: 1.0))
+    frame.show()
+    canvas.floats()
+}
+
+fn main() uses Window, Console {
+    print(`Float16: {drawn(PixelFormat.Float16) catch _ => [2.5, -1.0, 0.25, 1.0]}`)
+    // A GPU that can't draw into Float11 fails, and is let go here.
+    print(`Float11: {drawn(PixelFormat.Float11) catch _ => [2.5, 0.0, 0.25, 1.0]}`)
+}

@@ -124,11 +124,50 @@ fn panel(frame: Frame, ui: Ui) uses Window {
 | `canvas.frame() -> Frame ! GpuError` | The next picture to draw into it; `frame.show()` finishes the drawing, which then shows in its pixels and its texture |
 | `canvas.pixels() -> [UInt8]` | Its pixels as its last frame shown left them: four for each pixel (red, green, blue and opacity, in sRGB), row by row from the top. It waits for the GPU |
 | `canvas.texture() -> Texture` | The canvas as a texture for fragment fns to read, which changes as the canvas is drawn into; `nearest: true` samples it to the nearest pixel. Only the GPU reads it: `sample` on the CPU is a panic (a contract), as for a compressed texture |
+| `gpu.canvas(width, height, format: PixelFormat.Float16)` | A canvas whose pixels are floats, not bytes: for colours past white and for values that aren't colours (below) |
+| `canvas.frame(also: [b, c])` | The next picture to draw into it and into canvases `b` and `c` at once, for a fragment fn giving several colours (below) |
+| `canvas.floats() -> [Float32]` | A canvas of floats' pixels as its last frame shown left them: four for each pixel (red, green, blue and opacity, linear), row by row from the top. It waits for the GPU |
 | `canvas.width`, `canvas.height: Int` | Its size in pixels |
+| `canvas.samples: Int`, `canvas.format: PixelFormat` | Its samples a pixel and its format, as it was made |
 
 - A draw into a canvas that reads the canvas's own texture is a panic: a picture can't be read while it is drawn.
 - A canvas's frame is a `Frame` like a screen's, with all its methods. It doesn't wait for the screen's refresh.
 - A canvas needs `Window`, as every drawing does (14.24); it opens no window, so it works where no screen is, given a GPU.
+
+**Canvases of floats.** A canvas of bytes keeps each part of a colour from 0 to 1, in 256 steps of sRGB. A lit scene's colours go past white and are made to fit the screen only at the end (tone mapping); a later pass's normals and positions are not colours at all. A canvas made with `format:` keeps floats:
+
+```kavach
+const lit = try gpu.canvas(1280, 720, format: PixelFormat.Float16)
+```
+
+| `PixelFormat` | Each pixel | Bytes | Use |
+|---|---|---|---|
+| `PixelFormat.Srgb8` (the default) | red, green, blue and opacity, 8 bits each, in sRGB, from 0 to 1 | 4 | what is shown or saved |
+| `PixelFormat.Float16` | red, green, blue and opacity, 16-bit floats, linear: from -65504 to 65504 | 8 | HDR colours, normals, positions |
+| `PixelFormat.Float11` | red and green 11-bit floats, blue a 10-bit float, linear, from 0 to 65024; no opacity | 4 | HDR colours in half the memory |
+
+- A fragment fn's colour goes into a canvas of floats as it is: linear, not made sRGB, and not cut to 0 to 1. `Float11` keeps no sign: a part below 0 is 0. Blending works on the floats as on bytes (15.3).
+- A float keeps few digits: a 16-bit float about 3 (1000.5 is 1000.0 or 1001.0), an 11-bit float about 2, a 10-bit float fewer.
+- `canvas.floats()` reads a canvas of floats back, with a `Float11` canvas's opacity 1. `canvas.pixels()` on a canvas of floats, and `canvas.floats()` on one of bytes, is a panic (a contract).
+- `canvas.texture()` of a canvas of floats samples its floats as they are, so a fragment fn reading it gets colours past 1, and makes them fit the screen itself.
+- Every GPU draws into `Float16`. A GPU that can't draw into `Float11` makes `gpu.canvas` fail with `Unavailable`.
+
+**Several pictures at once.** Deferred shading draws a scene once into several canvases, each pixel's colour into one and its normal into another, then lights the picture from them. `canvas.frame(also: [b, c])` draws into the canvas and the canvases `also` at once: a fragment fn giving a record of colours (15.3) puts its first field into the canvas and the others into `also`, in order:
+
+```kavach
+const albedo = try gpu.canvas(640, 360)
+const normals = try gpu.canvas(640, 360, format: PixelFormat.Float16)
+const frame = try albedo.frame(also: [normals])
+frame.clear(0.0, 0.0, 0.0, 0.0)
+frame.draw(surfaces, mesh)   // its fragment fn gives a Surface(color:, normal:)
+frame.show()
+```
+
+- `also` has at most 3 canvases, so a frame draws into at most 4 pictures, as every GPU can. Each is as wide and as high as the canvas, with as many samples, and each is another canvas than the canvas and the rest. Anything else is a panic (a contract). Their formats may differ.
+- A draw into such a frame goes through a pipeline whose fragment fn gives as many colours as the frame has pictures; another number is a panic. A fragment fn of one colour draws into a frame of one picture.
+- `frame.clear` clears every picture of the frame to its colour. The frame's depths and mask are its canvas's. `frame.show()` finishes the drawing into all of them, and each canvas's pixels and texture show what it got.
+- A draw that reads any of the frame's canvases' textures is a panic, as for the canvas itself.
+- A pipeline drawing several colours is compiled at its first draw, for the formats of the pictures it draws into: draw it once while the program loads. `KAVACH_PAR_LOG=1` names the other pictures' formats too: `(Rgba8UnormSrgb, 1 sample, also Rgba16Float)`.
 
 **Textures for text and pictures.**
 
@@ -315,3 +354,4 @@ fn run(win: AppWindow) ! GpuError uses Window {
 - **For a maintainer's review** (14.24.2, 14.24.5): `screen.format` as `wgpu`'s name in a `String`, not a union of formats, as more come with HDR; `latency:` from 1 to 3, not read back; `gpu.limits()` needing `Window`, as the GPU that draws is opened, with six limits that drawing and `gpu fn`s meet today (no compute workgroup limits until `gpu.run` is built), and `software` and `device` saying what drawing fell back to.
 - **For a maintainer's review** (14.24.6, 2026-12-09): pipelines are compiled again by themselves after a loss, so only screens, canvases and textures are made again; `canvas.pixels()` of a lost canvas panics, as it gives no error; a frame had before the loss takes its draws and shows nothing, rather than panicking; `gpu.update` of a lost texture changes nothing; the name `KAVACH_FAKE_GPU_LOSS` and its counting of frames.
 - **For a maintainer's review** ([decision 0157](../../decisions/0157-drawing-without-a-usable-gpu.md)): `present:` on `gpu.screen` with `Vsync`, `Mailbox` and `Immediate`, falling back with no error; drawing falling back to a software GPU by itself, while `map`s go to the CPU; `software` and `low-power` as values of `KAVACH_GPU` and `[run] gpu`, `low-power` never missing; low power as a setting of the program, not of a screen.
+- **For a maintainer's review** (2026-12-09, [decision 0215](../../decisions/0215-float-canvases-and-several-pictures.md)): `format:` is given to canvases only, not screens; the formats are named `Srgb8`, `Float16` and `Float11`; a canvas of floats is read back with `floats()`, not `pixels()`; several pictures are a canvas's frame with `also:`, at most 4 in all; a pipeline drawing several colours is compiled at its first draw.

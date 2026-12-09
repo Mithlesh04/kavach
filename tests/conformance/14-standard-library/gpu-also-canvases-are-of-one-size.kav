@@ -1,0 +1,12 @@
+// Rule: Each canvas of `canvas.frame(also:)` is as wide and as high as the canvas, with as many samples; another size is a panic (a contract).
+// Spec: 14.24.1
+// Checks: misuse
+// expect panic
+
+use std.gpu
+
+fn main() uses Window {
+    const a = gpu.canvas(2, 2) catch _ => panic("no GPU: nothing to draw into")
+    const b = gpu.canvas(4, 2) catch _ => panic("no GPU: nothing to draw into")
+    const _ = a.frame(also: [b]) catch _ => panic("no frame")
+}

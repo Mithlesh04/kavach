@@ -54,6 +54,8 @@ pub(crate) struct Form {
     pub samples: u32,
     pub premultiplied: bool,
     pub mask: Mask,
+    /// The formats of the other pictures it draws into (spec 14.24.1).
+    pub also: [Option<wgpu::TextureFormat>; 3],
 }
 
 impl Form {
@@ -64,6 +66,7 @@ impl Form {
             samples,
             premultiplied: false,
             mask: Mask::Off,
+            also: [None; 3],
         }
     }
 }
@@ -193,14 +196,25 @@ pub fn has_depth(n: i64) -> bool {
     pipelines().all.get(&n).is_some_and(|p| p.layout.depth)
 }
 
+/// How many colours pipeline `n`'s fragment fn gives: one for each
+/// picture it draws into (spec 14.24.1).
+pub fn colors(n: i64) -> usize {
+    pipelines().all.get(&n).map_or(1, |p| p.layout.colors)
+}
+
 /// Pipeline `n` compiled in `form` on `g`, and its layout. One compiled
-/// now `in_frame`, at its first draw, is noted with `KAVACH_PAR_LOG`.
+/// now `in_frame`, at its first draw, is noted with `KAVACH_PAR_LOG`. A
+/// form of another number of pictures than its colours is never
+/// compiled: a pipeline of several colours is compiled at its first draw.
 pub(crate) fn made(g: &Gpu, n: i64, form: Form, in_frame: bool) -> Option<(Arc<Made>, Layout)> {
     let mut p = pipelines();
     p.move_to(g);
     let pipe = p.all.get_mut(&n)?;
     if let Some(m) = pipe.made.get(&form) {
         return Some((m.clone(), pipe.layout.clone()));
+    }
+    if 1 + form.also.iter().flatten().count() != pipe.layout.colors {
+        return None;
     }
     let m = Arc::new(compile(g, &pipe.wgsl, &pipe.layout, form)?);
     pipe.made.insert(form, m.clone());
@@ -220,6 +234,9 @@ fn frame_note(n: i64, form: Form) -> String {
     }
     if form.mask != Mask::Off {
         how.push_str(&format!(", mask {:?}", form.mask));
+    }
+    for other in form.also.iter().flatten() {
+        how.push_str(&format!(", also {other:?}"));
     }
     format!("kavach: pipeline {n} was compiled during a frame ({how}); the frame waited for it")
 }
@@ -363,16 +380,21 @@ fn compile(g: &Gpu, wgsl: &str, layout: &Layout, form: Form) -> Option<Made> {
                 module: &module,
                 entry_point: Some(entry),
                 compilation_options: Default::default(),
-                // Opacity blends a pixel with what is drawn under it.
-                targets: &[Some(wgpu::ColorTargetState {
-                    format: form.format,
-                    blend: Some(layout.blend.state(form.premultiplied)),
-                    write_mask: if writing {
-                        wgpu::ColorWrites::empty()
-                    } else {
-                        wgpu::ColorWrites::ALL
-                    },
-                })],
+                // Opacity blends a pixel with what is drawn under it,
+                // in each picture (spec 14.24.1).
+                targets: &(std::iter::once(form.format).chain(form.also.iter().flatten().copied()))
+                    .map(|format| {
+                        Some(wgpu::ColorTargetState {
+                            format,
+                            blend: Some(layout.blend.state(form.premultiplied)),
+                            write_mask: if writing {
+                                wgpu::ColorWrites::empty()
+                            } else {
+                                wgpu::ColorWrites::ALL
+                            },
+                        })
+                    })
+                    .collect::<Vec<_>>(),
             }),
             multiview_mask: None,
             cache: None,
@@ -417,6 +439,7 @@ mod tests {
             samples,
             premultiplied,
             mask,
+            also: [None; 3],
         };
         let table = [
             (

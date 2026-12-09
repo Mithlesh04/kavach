@@ -11,6 +11,7 @@ KIR to WGSL: the kernel of each `map` that may run on the GPU (spec [chapter 15]
 | [src/kernel.rs](src/kernel.rs) | The kernel of a `gpu.run` (spec 15.7): its lists as storage buffers, read or written in place, items read and set with the CPU's range check, its values in a uniform; a list atomics change bound as `atomic<i32>` or `atomic<u32>` |
 | [src/render.rs](src/render.rs) | A pipeline's shaders: the vertex and fragment fns with `vs_main` and `fs_main` around them, and the buffers' layout, depth and texture count first (spec 15.3) |
 | [src/render_lists.rs](src/render_lists.rs) | The lists a draw's shared value holds, read by index in its vertex and fragment fns: storage buffers after its words, an item out of range read as zero (spec 15.3) |
+| [src/targets.rs](src/targets.rs) | A fragment fn giving a record of 2 to 4 colours, each at a location of its own, for several pictures at once (spec 15.3, 14.24.1) |
 | [src/texture.rs](src/texture.rs) | A fragment fn's `Texture` parameters as `texture_2d<f32>`, and `sample` through the pipeline's sampler (spec 15.3) |
 | [src/vec.rs](src/vec.rs) | `std.vec`'s types of `Float32` as WGSL's own `vec2<f32>` to `mat4x4<f32>`, and its methods as WGSL's operations (spec 14.28) |
 | [src/values.rs](src/values.rs) | Values' parts: a field of a record, tuple or `std.vec` value, and each type's zero value |
@@ -24,4 +25,5 @@ KIR to WGSL: the kernel of each `map` that may run on the GPU (spec [chapter 15]
 | [src/tests_kernel.rs](src/tests_kernel.rs) | The kernels of `gpu.run`, written from whole programs and checked as WGSL with no GPU (spec 15.7) |
 | [src/tests_draw.rs](src/tests_draw.rs) | Depth, textures, indices and `std.vec`, written and drawn off-screen (spec 15.3, 14.24, 14.28) |
 | [src/tests_draw_lists.rs](src/tests_draw_lists.rs) | Lists of a draw's shared value read by index, written and drawn off-screen (spec 15.3) |
+| [src/tests_targets.rs](src/tests_targets.rs) | Several colours at once and canvases of floats, written and drawn off-screen (spec 15.3, 14.24.1) |
 | [src/tests_ui.rs](src/tests_ui.rs) | Drawing for user interfaces (spec 14.24.1, 15.3), off-screen: the shared value, `fwidth` and `smoothstep`, the mask, the clip and premultiplied blending |

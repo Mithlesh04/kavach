@@ -199,9 +199,19 @@ pub(crate) fn module(
     header.push(shape.unwrap_or("triangles").to_string());
     let blend = ["add", "multiply"].into_iter().find(|w| has(w));
     header.push(blend.unwrap_or("over").to_string());
-    // How many lists the shared value holds, when it holds some.
-    if !w.draw_lists.is_empty() {
+    // Several colours, one for each picture (spec 15.3, 14.24.1).
+    let colors: Vec<Type> = match vec_type(program, ff.ret) {
+        Some(_) => Vec::new(),
+        None => fields(program, ff.ret)
+            .map_or(Vec::new(), |fs| fs.into_iter().map(|(_, t)| t).collect()),
+    };
+    // How many lists the shared value holds, when it holds some or the
+    // fragment fn gives several colours; then how many colours.
+    if !w.draw_lists.is_empty() || colors.len() > 1 {
         header.push(w.draw_lists.len().to_string());
+    }
+    if colors.len() > 1 {
+        header.push(colors.len().to_string());
     }
     let first = format!("// draw {}\n", header.join(" | "));
 
@@ -255,8 +265,8 @@ pub(crate) fn module(
         made.join(", "),
         sets.join("\n")
     ));
-    module.push_str(&format!(
-        "fn fs_color(i: VOut) -> vec4<f32> {{\n    let c = {fname}(S{}({}){}{});\n    return {};\n}}\n",
+    let call = format!(
+        "{fname}(S{}({}){}{})",
         struct_id(vf.ret)?,
         back.join(", "),
         match fshared {
@@ -266,6 +276,13 @@ pub(crate) fn module(
         (0..textures.len())
             .map(|k| format!(", ktex{k}"))
             .collect::<String>(),
+    );
+    if colors.len() > 1 {
+        module.push_str(&crate::targets::fragments(program, &call, &colors, blend)?);
+        return Some(module);
+    }
+    module.push_str(&format!(
+        "fn fs_color(i: VOut) -> vec4<f32> {{\n    let c = {call};\n    return {};\n}}\n",
         // The color: a `Vec4` already, or four fields.
         match vec_type(program, ff.ret) {
             Some(_) => "c".to_string(),
