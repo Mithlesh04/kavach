@@ -92,6 +92,13 @@ $ kavach run --hot game.kav
 - A change to a file the program embeds or reads runs it again from its start too, as values made from the old contents may be kept: `-- running again: assets/logo.png changed`.
 - A change with errors is shown, and the program goes on with the code it had: `-- game.kav changed and has errors: the program goes on as it was`.
 - Tasks already running go on with their code; tasks started later run the new code.
+- A changed `gpu fn` body (15.3) rebuilds the pipelines that use it, at their next draw, and nothing else starts again: the program keeps its pipelines, windows, canvases and textures, and its next frame draws with the new shaders. A pipeline made after the change is made from the new code.
+
+  ```kavach
+  gpu fragment fn paint(s: Spot) -> (Float32, Float32, Float32, Float32) {
+      (1.0, 0.0, 0.0, 1.0)      // changed to (0.0, 1.0, 0.0, 1.0): the next frame is green
+  }
+  ```
 - It is for working on a program, and runs it in the interpreter only.
 
 **Files a program reads.** An app reads its images, fonts and styles when it runs, so `--watch` and `--hot` watch them too, with nothing to set up: each file the program reads with `std.fs` (`fs.read_text`, `fs.read_bytes`, `fs.map`, `fs.lines`, `fs.chunks`, 14.3) is watched from the moment it is read, and a change runs the program again.

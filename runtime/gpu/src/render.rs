@@ -11,7 +11,7 @@
 use crate::devices::gpu;
 pub use crate::picture::{picture, picture_with};
 use crate::pipelines::{Form, made};
-pub use crate::pipelines::{Layout, Mask, has_depth, is_made, layout, pipeline};
+pub use crate::pipelines::{Layout, Mask, has_depth, is_made, layout, pipeline, rebuild};
 use crate::upload::Words;
 use std::ops::Range;
 

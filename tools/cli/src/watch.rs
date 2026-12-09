@@ -110,6 +110,7 @@ pub(crate) fn hot(path: &str, rest: &[&str]) -> ExitCode {
             Ok(c) => Box::leak(Box::new(c)),
             Err(code) => return code,
         };
+        kavach_pipeline::give_shaders(program, false);
         // And the files it embeds (spec 10.16), and those it reads.
         let mut build = sources.clone();
         build.extend(program.embedded_files.iter().cloned());
@@ -146,7 +147,9 @@ pub(crate) fn hot(path: &str, rest: &[&str]) -> ExitCode {
 }
 
 /// What a change gives a program running hot: a file it read changed,
-/// so it runs again; or it checked again, to swap in its functions.
+/// so it runs again; or it checked again, to swap in its functions, with
+/// its pipelines' shaders written again, so a changed `gpu fn` rebuilds
+/// the pipelines that use it.
 fn reload(source: &str, waiting: &Mutex<Changes>) -> kavach_interp::Reload {
     use kavach_interp::Reload;
     let changes = std::mem::take(&mut *waiting.lock().unwrap_or_else(|e| e.into_inner()));
@@ -155,7 +158,11 @@ fn reload(source: &str, waiting: &Mutex<Changes>) -> kavach_interp::Reload {
         return Reload::Restart(format!("{names} changed"));
     }
     match crate::load(source) {
-        Ok(c) => Reload::Checked(Box::leak(Box::new(c)), names),
+        Ok(c) => {
+            let c: &'static Compiled = Box::leak(Box::new(c));
+            kavach_pipeline::give_shaders(c, false);
+            Reload::Checked(c, names)
+        }
         Err(_) => {
             eprintln!("-- {names} changed and has errors: the program goes on as it was");
             Reload::Keep

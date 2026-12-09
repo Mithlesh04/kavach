@@ -160,6 +160,33 @@ pub fn pipeline(wgsl: &str) -> Result<i64, String> {
     Ok(n)
 }
 
+/// Under `kavach run --hot` (spec 10.5): the pipeline of module `old`
+/// becomes module `new`, as a `gpu fn` it uses changed. It keeps its
+/// number, so the program's value of it draws the new shaders; each form
+/// is compiled again at its next draw. A pipeline not made yet is left:
+/// it is made from `new` when the program asks for it.
+pub fn rebuild(old: &str, new: &str) {
+    pipelines().rebuild(old, new);
+}
+
+impl Pipelines {
+    /// `rebuild`'s work, on these pipelines.
+    fn rebuild(&mut self, old: &str, new: &str) {
+        let Some(layout) = layout(new) else {
+            return;
+        };
+        let Some(n) = self.by_text.remove(old) else {
+            return;
+        };
+        if let Some(pipe) = self.all.get_mut(&n) {
+            pipe.wgsl = new.to_string();
+            pipe.layout = layout;
+            pipe.made.clear();
+        }
+        self.by_text.insert(new.to_string(), n);
+    }
+}
+
 /// Compiles every pipeline made so far for a place of `format` and
 /// `samples`, and those made later as they come, so frames never wait
 /// for a compile.
@@ -371,8 +398,29 @@ fn compile(wgsl: &str, layout: &Layout, form: Form) -> Option<Made> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Form, Mask, frame_note};
+    use super::{Form, Mask, Pipeline, Pipelines, frame_note, layout};
+    use std::collections::HashMap;
     use wgpu::TextureFormat::{Bgra8UnormSrgb, Rgba8Unorm};
+
+    #[test]
+    fn a_rebuilt_pipeline_keeps_its_number_and_compiles_again() {
+        let (old, new) = ("// draw f | | 0\nold", "// draw f | | 0\nnew");
+        let mut p = Pipelines::default();
+        let pipe = Pipeline {
+            wgsl: old.into(),
+            layout: layout(old).unwrap(),
+            made: HashMap::new(),
+        };
+        p.all.insert(7, pipe);
+        p.by_text.insert(old.into(), 7);
+        p.rebuild(old, new);
+        assert_eq!(p.by_text.get(new), Some(&7), "the same number");
+        assert!(!p.by_text.contains_key(old), "the old text makes a new one");
+        assert_eq!(p.all[&7].wgsl, new);
+        // A pipeline not made yet is left to be made from the new text.
+        p.rebuild("// draw f | | 0\nnever", new);
+        assert_eq!(p.all.len(), 1);
+    }
 
     #[test]
     fn a_form_compiled_in_a_frame_is_noted_by_its_parts() {

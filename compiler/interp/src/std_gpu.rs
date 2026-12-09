@@ -29,12 +29,18 @@ fn pipelines() -> &'static Mutex<HashMap<PipelineKey, String>> {
 }
 
 /// Gives the interpreter the program's pipelines' shaders, before it runs
-/// (`kavach run`, from `compiler/backend/wgsl`).
+/// (`kavach run`, from `compiler/backend/wgsl`). Under `kavach run --hot`,
+/// given again after a change: a pipeline whose shaders changed, as a
+/// `gpu fn` it uses did, is rebuilt at its next draw (spec 10.5).
 pub fn give_pipelines(shaders: HashMap<PipelineKey, String>) {
-    pipelines()
-        .lock()
-        .unwrap_or_else(|e| e.into_inner())
-        .extend(shaders);
+    let mut all = pipelines().lock().unwrap_or_else(|e| e.into_inner());
+    for (key, text) in shaders {
+        if let Some(old) = all.insert(key, text.clone())
+            && old != text
+        {
+            kavach_runtime_gpu::render::rebuild(&old, &text);
+        }
+    }
 }
 
 /// A vertex's, instance's or shared value's fields, as the GPU reads them.

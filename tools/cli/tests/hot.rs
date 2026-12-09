@@ -4,7 +4,8 @@
 
 //! `kavach run --hot` (spec 10.5): a function changed while the program
 //! runs is swapped in at its next call, and the program's values are
-//! kept; a new type runs the program again from its start, naming it.
+//! kept; a new type runs the program again from its start, naming it. A
+//! changed `gpu fn` rebuilds the pipelines that use it.
 
 use std::io::{BufRead, BufReader};
 use std::process::{Command, Stdio};
@@ -22,6 +23,50 @@ fn main() uses Clock {
     for _ in 0..400 {
         n = update(n)
         print(n)
+        time.sleep(50.ms)
+    }
+}
+";
+
+/// A program drawing into a canvas each frame through one pipeline, and
+/// printing the frame's number and its pixel's red and green.
+const DRAWING: &str = "use std.gpu
+use std.time
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn paint(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (1.0, 0.0, 0.0, 1.0)
+}
+
+fn drawn(canvas: Canvas, pipe: Pipeline<Corner, NoInput, NoInput, NoInput>) -> [UInt8] ! GpuError uses Window {
+    const frame = try canvas.frame()
+    frame.clear(0.0, 0.0, 0.0)
+    frame.draw(pipe, [Corner(x: -1.0, y: -1.0), Corner(x: 3.0, y: -1.0), Corner(x: -1.0, y: 3.0)])
+    frame.show()
+    canvas.pixels()
+}
+
+fn main() uses Window, Clock {
+    const canvas = gpu.canvas(1, 1) catch _ => {
+        print(\"no GPU\")
+        return
+    }
+    const pipe = gpu.pipeline(place, paint)
+    for i in 0..400 {
+        const px = drawn(canvas, pipe) catch _ => return
+        print(`{i} {px[0]} {px[1]}`)
         time.sleep(50.ms)
     }
 }
@@ -99,4 +144,45 @@ fn a_changed_function_is_swapped_in_keeping_values() {
         ),
         "{said}"
     );
+}
+
+#[test]
+fn a_changed_gpu_fn_rebuilds_its_pipeline_and_nothing_else() {
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-hot-gpu-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("main.kav"), DRAWING).unwrap();
+    let (mut child, rx) = start(&dir);
+    let first = next(&rx);
+    if first == "no GPU" {
+        let _ = child.kill();
+        let _ = child.wait();
+        eprintln!("skipped: this machine has no GPU");
+        return;
+    }
+    assert_eq!(first, "0 255 0", "red at first");
+    let green = DRAWING.replace("(1.0, 0.0, 0.0, 1.0)", "(0.0, 1.0, 0.0, 1.0)");
+    std::fs::write(dir.join("main.kav"), green).unwrap();
+    // Red frames until the swap, then green ones, counting on: the
+    // canvas, the pipeline and the count were kept.
+    let mut last = 0;
+    loop {
+        let line = next(&rx);
+        let parts: Vec<i64> = line.split(' ').map(|p| p.parse().unwrap()).collect();
+        assert_eq!(parts[0], last + 1, "counted on, not run again: {line}");
+        last = parts[0];
+        if parts[1..] == [0, 255] {
+            break;
+        }
+        assert_eq!(parts[1..], [255, 0], "red before the swap: {line}");
+    }
+    let _ = child.kill();
+    let output = child.wait_with_output().unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+    let said = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        said.contains("-- functions swapped: main.kav changed"),
+        "{said}"
+    );
+    assert!(!said.contains("running again"), "{said}");
 }
