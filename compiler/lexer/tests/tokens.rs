@@ -288,7 +288,19 @@ fn errors_are_reported_and_lexing_continues() {
         errors("x\n/* a /* b */\n\"open\nx"),
         ["2: this `/*` comment is never closed with `*/`"]
     );
-    assert_eq!(errors(r"`bad \q`"), [r"1: unknown escape `\q`"]);
+    assert_eq!(
+        errors(r"`bad \q`"),
+        [
+            r"1: unknown escape `\q`: a template knows `\n`, `\r`, `\t`, `\\`, `` \` ``, `\{` and `\u{1F600}`; write `\\` for a backslash (spec 1.7)"
+        ]
+    );
+    assert_eq!(
+        errors(r"'\q'"),
+        [
+            r"1: unknown escape `\q`: a Char knows `\n`, `\r`, `\t`, `\\`, `\'` and `\u{1F600}`; write `\\` for a backslash (spec 1.7)"
+        ]
+    );
+    assert_eq!(errors(r"'\''"), [] as [&str; 0]);
     assert_eq!(errors(r#""bad \q""#), [] as [&str; 0]);
     assert_eq!(
         errors(r"`\u{110000}`"),

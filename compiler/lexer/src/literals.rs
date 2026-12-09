@@ -173,7 +173,11 @@ impl Lexer<'_> {
                     start,
                     self.pos,
                     Code::Syntax,
-                    format!("unknown escape `\\{c}`"),
+                    format!(
+                        "unknown escape `\\{c}`: {} knows `\\n`, `\\r`, `\\t`, `\\\\`, {} and `\\u{{1F600}}`; write `\\\\` for a backslash (spec 1.7)",
+                        if quote == '`' { "a template" } else { "a Char" },
+                        if quote == '`' { "`` \\` ``, `\\{`" } else { "`\\'`" },
+                    ),
                 );
                 return None;
             }
