@@ -79,6 +79,21 @@ impl Program {
             None => ("?", line),
         }
     }
+
+    /// Whether line `line` of the whole program is in a standard library
+    /// module (marked `std` in `path`).
+    pub fn in_std(&self, line: u32) -> bool {
+        let mut files = self.path.lines().filter_map(|l| {
+            let mut parts = l.split('\t');
+            Some((
+                parts.next()?.parse::<u32>().ok()?,
+                parts.nth(1) == Some("std"),
+            ))
+        });
+        files
+            .rfind(|(first, _)| *first <= line)
+            .is_some_and(|(_, std)| std)
+    }
 }
 
 /// The functions of `std.crypto` (spec 14.19), in the order their number

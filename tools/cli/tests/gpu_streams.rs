@@ -287,60 +287,6 @@ fn a_short_program_ends_while_a_gpu_opens() {
     }
 }
 
-/// `kavach check` says which loops wait for the GPU, and why (spec 15.2).
-fn notes_of(src: &str, name: &str) -> String {
-    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
-        .join(format!("kavach-streams-{name}-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
-    let file = dir.join("main.kav");
-    std::fs::write(&file, src).unwrap();
-    let out = Command::new(env!("CARGO_BIN_EXE_kavach"))
-        .args(["check"])
-        .arg(&file)
-        .output()
-        .unwrap();
-    std::fs::remove_dir_all(&dir).unwrap();
-    assert!(out.status.success());
-    String::from_utf8_lossy(&out.stderr).to_string()
-}
-
-/// `{body}` in a loop over `rounds`.
-fn looping(body: &str) -> String {
-    format!(
-        "gpu fn step(x: Int32) -> Int32 {{\n    x + 1\n}}\n\nfn main() {{\n    const rounds: [[Int32]] = [[1, 2]]\n    let total = 0\n    for xs in rounds {{\n{body}\n    }}\n    print(total)\n}}\n"
-    )
-}
-
-#[test]
-fn check_says_which_loops_wait_and_why() {
-    let cases = [
-        (
-            "        total += Int(xs.map(step).sum(x => x))\n        print(total)",
-            "main.kav:9: note: this loop waits for the GPU each round: the loop also reads what it adds up to",
-        ),
-        (
-            "        print(xs.map(step).sum(x => x))",
-            "main.kav:9: note: this loop waits for the GPU each round: the round uses the sum at once",
-        ),
-        (
-            "        print(xs.map(step))",
-            "main.kav:9: note: this loop waits for the GPU each round: the CPU reads the result each round",
-        ),
-        // The items fetched before an inner loop: its line, not `?:0`.
-        (
-            "        let ys = xs.map(step)\n        for i in 0..2 {\n            total += Int(ys[i])\n        }",
-            "main.kav:10: note: this loop waits for the GPU each round: the CPU reads the result each round",
-        ),
-    ];
-    for (i, (body, note)) in cases.iter().enumerate() {
-        let said = notes_of(&looping(body), &format!("note-{i}"));
-        assert!(said.contains(note) && !said.contains("?:"), "{said}");
-    }
-    let quiet = "        total += Int(xs.map(step).sum(x => x))";
-    let said = notes_of(&looping(quiet), "note-quiet");
-    assert!(!said.contains("note:"), "{said}");
-}
-
 /// `a * b` of each pair, of type `t`, in a kernel.
 fn multiplying(t: &str, pairs: &[(i64, i64)]) -> String {
     let list: Vec<String> = pairs

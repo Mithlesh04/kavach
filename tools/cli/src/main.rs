@@ -343,14 +343,16 @@ fn config(path: &str) -> Result<kavach_driver::Config, ExitCode> {
     })
 }
 
-/// Each loop that waits for the GPU each round, and why (spec 15.2). This
-/// takes lowering the program, so only a program with GPU work pays.
+/// Each loop of the program's own files that waits for the GPU each
+/// round, and why (spec 15.2): not the standard library's, which the
+/// program can't change. This takes lowering the program, so only a
+/// program with GPU work pays.
 fn gpu_notes(c: &Compiled) {
     if c.gpu_maps.is_empty() {
         return;
     }
     if let Ok(program) = kavach_pipeline::lower(c, &[]) {
-        for (line, why) in &program.notes {
+        for (line, why) in program.notes.iter().filter(|(l, _)| !program.in_std(*l)) {
             let (file, line) = program.location(*line);
             eprintln!("{file}:{line}: note: this loop waits for the GPU each round: {why}");
         }
