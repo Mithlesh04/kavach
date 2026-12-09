@@ -125,7 +125,7 @@ counts.mean()                       // error: `mean` needs `T: Floating`, and `T
 ```
 
 - In the method's body the parameter has the bound, so a literal with a fraction and `std.math` may be used on a `T`.
-- A literal with no type of its own becomes a `Float` there, as for a function's bound: `Pair(a: 1, b: 2).mean()` is `1.5`.
+- A float literal with no type of its own becomes a `Float` there, as for a function's bound: `Pair(a: 0.5, b: 2.5).mean()` is `1.5`. A whole literal is not a float (2.1): `Pair(a: 1, b: 2).mean()` is a compile error that says to write `1.0`.
 - With an operator's interface, the method may use that operator on a `T`, and a call needs a `T` that meets it: `where T: BitAnd` takes the whole-number types and `Bool` (2.16).
 - `where` is written on the signature's line, and names the type's own parameters; a function writes its bounds in `<T: …>`. `where` is a word only there: elsewhere it may be a name.
 

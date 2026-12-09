@@ -18,7 +18,6 @@ fn main() {
 }
 '''
 expect_compile_error = true
-known_bug = { "Float" = "not built (spec 2.1)", "Float32" = "not built (spec 2.1)" }
 columns = ["case", "type", "code", "fix"]
 rows = [
   ["Float",    "Float",    "3",      "3.0"],

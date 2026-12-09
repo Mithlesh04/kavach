@@ -1,4 +1,4 @@
-// Rule: A method of a generic type may add a bound to the type's parameter with `where`; the method is there only for types that meet it, and a literal with no type of its own becomes a `Float` there.
+// Rule: A method of a generic type may add a bound to the type's parameter with `where`; the method is there only for types that meet it, and a float literal with no type of its own becomes a `Float` there.
 // Spec: 2.9
 // expect output: 3
 // expect output: 1.5
@@ -20,6 +20,6 @@ fn main() {
     const counts: Pair<Int> = Pair(a: 1, b: 2)
     print(counts.sum())
     print(Pair(a: 1.0, b: 2.0).mean())
-    print(Pair(a: 1, b: 2).mean())
+    print(Pair(a: 0.5, b: 2.5).mean())
     print(Pair(a: Float32(1.0), b: Float32(2.0)).spread())
 }

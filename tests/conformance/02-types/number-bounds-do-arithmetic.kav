@@ -37,5 +37,5 @@ fn main() {
     print(total(empty))
     print(length(Float32(3.0), Float32(4.0)))
     print(twice(Int8(4)))
-    print(half(3))
+    print(half(3.0))
 }

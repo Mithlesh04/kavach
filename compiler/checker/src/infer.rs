@@ -9,8 +9,8 @@ use kavach_resolver::DefId;
 use std::collections::HashMap;
 
 /// What an unknown type may still become. Number literals take their type
-/// from context (spec 1.7): `1` can be any number type, `0.1` a `Float`
-/// or a `Decimal`.
+/// from context (spec 1.7): `1` can be any number type but a float, `0.1`
+/// a `Float` or a `Decimal` (spec 2.1: write `2.0`, not `2`, for a float).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum VarKind {
     Any,
@@ -253,7 +253,9 @@ fn merge(a: VarKind, b: VarKind) -> Option<VarKind> {
     Some(match (a, b) {
         (Any, k) | (k, Any) => k,
         (IntLiteral, IntLiteral) => IntLiteral,
-        (FloatLiteral, _) | (_, FloatLiteral) => FloatLiteral,
+        (FloatLiteral, FloatLiteral) => FloatLiteral,
+        // A whole literal is not a float (spec 2.1).
+        (IntLiteral, FloatLiteral) | (FloatLiteral, IntLiteral) => return None,
     })
 }
 
@@ -272,7 +274,10 @@ impl Infer {
 fn fits(kind: VarKind, ty: &Ty) -> bool {
     match (kind, ty) {
         (VarKind::Any, _) => true,
-        (VarKind::IntLiteral, Ty::Prim(p)) => p.is_numeric(),
+        // A whole literal is not a float (spec 2.1): `2.0`, not `2`.
+        (VarKind::IntLiteral, Ty::Prim(p)) => {
+            p.is_numeric() && !matches!(p, Prim::Float | Prim::Float32)
+        }
         (VarKind::FloatLiteral, Ty::Prim(p)) => {
             matches!(p, Prim::Float | Prim::Float32) || p.is_decimal()
         }

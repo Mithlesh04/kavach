@@ -1,0 +1,11 @@
+// Rule: A whole-number literal is not a float: where a `Float` is expected, write `2.0`, not `2`.
+// Spec: 2.1, 13.6
+// expect compile error
+
+fn area(radius: Float) -> Float {
+    3.14159 * radius * radius / 2    // error: `2` is a whole number, not a `Float`: write `2.0` (spec 2.1)
+}
+
+fn main() {
+    print(area(1.5))
+}

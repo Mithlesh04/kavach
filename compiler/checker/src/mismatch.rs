@@ -22,6 +22,9 @@ impl Checker<'_> {
         }
         let (want, got) = (self.show(expected), self.show(actual));
         let (we, ga) = (self.inf.resolve(expected), self.inf.resolve(actual));
+        if let Some(message) = self.whole_literal_mismatch(e, &we, &ga) {
+            return self.error(e.span, Code::TypeMismatch, message);
+        }
         let (code, message) = match (&we, &ga, &e.kind) {
             (_, _, ExprKind::None) => (
                 Code::TypeMismatch,

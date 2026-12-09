@@ -171,8 +171,17 @@ impl Checker<'_> {
         }
         let floating = bound == Bound::Floating;
         let mut t = self.inf.resolve(&t);
-        // A literal given where `Floating` is needed is a `Float`, as
-        // for a function's bound (`numbers.rs`).
+        // A whole literal is not a float (spec 2.1).
+        if let Ty::Var(v) = t
+            && floating
+            && self.inf.kind(v) == crate::infer::VarKind::IntLiteral
+        {
+            let name = &self.res.defs[param].name;
+            let message = format!("`{method}` needs `{name}: Floating`, and a whole-number literal is not a float: write it with a point, as `1.0` (spec 2.1)");
+            return self.error(span, Code::TypeMismatch, message);
+        }
+        // A float literal given where `Floating` is needed is a `Float`,
+        // as for a function's bound (`numbers.rs`).
         if let Ty::Var(v) = t
             && floating
             && self.inf.kind(v) != crate::infer::VarKind::Any

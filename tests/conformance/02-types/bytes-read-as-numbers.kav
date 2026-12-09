@@ -39,6 +39,6 @@ fn main() {
     // The lists work as any list does: they can grow and be summed.
     let xs = float32s.as_list<Float32>() ?? []
     print(xs.sum(x => x))
-    xs.push(5)
+    xs.push(5.0)
     print(xs.sum(x => x))
 }

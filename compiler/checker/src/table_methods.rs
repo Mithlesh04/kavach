@@ -128,6 +128,8 @@ impl Checker<'_> {
         let ok = match self.inf.shallow(gives) {
             Ty::Prim(p) => p.is_numeric(),
             Ty::Param(_) => self.number_param(gives, false),
+            // A literal's: a number already.
+            Ty::Var(v) if self.inf.kind(v) != crate::infer::VarKind::Any => true,
             // Not known yet: it may only become a number.
             Ty::Var(_) => {
                 let number = self.inf.fresh(crate::infer::VarKind::IntLiteral);
