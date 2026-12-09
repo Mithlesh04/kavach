@@ -6,6 +6,8 @@ What a user interface does every frame: thousands of rectangles and text runs, a
 |---|---|
 | [kavach/frame.kav](kavach/frame.kav) | The frame in Kavach: builds the draw lists (first number), then draws whole frames into an off-screen canvas (second number) |
 | [cpp/frame.cpp](cpp/frame.cpp) | The same draw lists built in C++, each shared value behind its own `std::mutex` as Kavach's `Shared` is (first number only) |
+| [kavach/empty-gpu.kav](kavach/empty-gpu.kav) | An empty window drawn with `gpu.screen` (14.24), for [an empty window's numbers](#an-empty-window) |
+| [kavach/empty-pixels.kav](kavach/empty-pixels.kav) | An empty window drawn with `win.present` (14.22.5), no GPU, for the same numbers |
 
 ## The frame
 
@@ -68,6 +70,35 @@ The program's own work is one task, pinned to one core as above; the GPU draws. 
 - **`kavach run` takes about 180 ms a frame, about 85× native**: a UI with this many shapes needs native code, or `kavach run --native`, to reach its frame rate while it is developed; a smaller frame of a few hundred rows would fit.
 - **The GPU draws a 4K frame of 5,232 rectangles and 22,625 glyphs in about 9.4 ms a frame (the median)**, the build included, with the program on one core. Reading the canvas back (33 MB into a `[UInt8]`) takes about 93 ms natively and 825 ms under `kavach run`, so a test that reads pixels back should read a small canvas.
 
+## An empty window
+
+What a window program costs before it draws anything (ask 36 of the to-do's UI item): two programs that open a 640 × 480 window and fill it with one colour, one through the GPU (`gpu.screen`, a `frame.clear` and `show`), one with pixels and no GPU (`win.present`). Each prints the wall clock's milliseconds (`time.now_ms()`) once its first picture is shown, then only waits for events, sleeping in `events()` (14.22.1), until a timer ends it after 12 seconds.
+
+- **Executable size:** the file `kavach build` makes, with LLVM and with `KAVACH_BACKEND=cranelift`. It is already stripped: on Linux `strip` takes nothing more off, and on Windows the debug information is never in the file.
+- **Time to the first frame:** from the process's creation (as the system records it) to the printed milliseconds, so it holds the loader, the runtime's start, opening the window, the GPU's start and the first `show` or `present` returning. The pixels program makes its 1.2 MB picture in that time too.
+- **Idle memory:** the working set and the private bytes 10 seconds after the start, and the peak working set until then.
+- **Idle processor use:** the processor time the program used from second 5 to second 10, when it does nothing. Windows counts it in steps of 15.6 ms, so 0 and 16 both mean "under 0.3% of one core".
+
+Measured 2026-12-09 on [the laptop](../README.md#the-machine) under Windows (Intel i7-13700HX; the GPU program drew on the discrete RTX 4050, the default (14.24.3)), **under load**: other sessions' work shared the machine. Kavach at commit edb8e94c, the compiler and runtime built with `--release`. Each program ran 3 times, in turns, by a PowerShell script that started it, read its process at 5 and 10 seconds (`Process.Refresh()`, `WorkingSet64`, `PrivateMemorySize64`, `PeakWorkingSet64`, `TotalProcessorTime`) and waited for its end. Each figure is the median, with the lowest and highest in brackets. The Linux sizes come from the build server in Docker, at the same commit.
+
+| Program | Way | Size, Windows | Size, Linux | First frame, ms | Working set at 10 s, MB | Private, MB | Peak, MB | Processor, s 5–10 |
+|---|---|---|---|---|---|---|---|---|
+| `gpu.screen` | LLVM | 11.5 MB | 13.8 MB | 1,765 (1,691–2,014) | 179 (179–211) | 402 (402–420) | 191 (189–222) | 16 ms (all 3) |
+| `gpu.screen` | Cranelift | 14.2 MB | 13.8 MB | 2,283 (1,771–3,048) | 178 (178–211) | 402 (402–421) | 189 (189–221) | 16 ms (0–16) |
+| `win.present` | LLVM | 3.3 MB | 6.8 MB | 70 (68–193) | 22.0 | 20.6 | 22.0 (22.0–22.8) | 0 ms (0–62) |
+| `win.present` | Cranelift | 6.1 MB | 6.8 MB | 89 (82–115) | 22.2 | 21.0 | 23.0 | 0 ms (0–16) |
+
+The GPU program with `KAVACH_GPU=low-power`, so on the Intel UHD Graphics, LLVM build: first frame 1,883 ms (1,489–2,336), working set 330 MB, private 329 MB, processor 0 ms (0–31) in seconds 5–10. Shared GPU memory counts in its working set.
+
+**What the numbers say:**
+
+- **Idle costs nothing measurable:** both programs sleep in `events()`, so from second 5 to 10 they used at most one 15.6 ms step of processor time, under 0.3% of one core.
+- **The GPU costs about 1.7 seconds and 180 MB at the start; pixels cost 70 ms and 22 MB.** The GPU program spends about 1.9 s of processor time before its first frame, on either GPU, and most of its memory is the GPU driver's. A window is drawn one way for as long as it is open (14.22.5), so a GPU program can't show a quick `present` picture while its GPU starts. Where the 1.7 seconds go (the Vulkan instance, choosing the GPU, the surface) is not measured here.
+- **On Windows the LLVM build is 2.7 MB smaller than Cranelift's for both programs**, while on Linux the two are the same size. Why is not measured here.
+- On Linux under X11 (the server's Xvfb) `win.present` gives `Unavailable`, as 14.22.5 says, so the pixels program ran only on Windows; the GPU program ran under Xvfb on lavapipe, under `kavach run` and both native builds, as a check that it works, not timed.
+
+*Still to measure:* time, memory and processor use on Linux, on a desktop with a Wayland session and a real GPU.
+
 ## Running it
 
 Each program prints its lines: the frame's counts, `check:`, `build:` with the median and p99, and in Kavach `canvas:`. The `check:` line must be the same in all of them.
@@ -96,3 +127,10 @@ start /b /wait /affinity 4 ui-frame-cpp.exe
 ```
 
 The canvas needs no window or screen, only a GPU, or a software one (14.24.3). Without either it prints `canvas: not drawn:` and why.
+
+An empty window, on Windows: build each program, then start it and read its process at 5 and 10 seconds, as [above](#an-empty-window). Each prints `shown:` and the milliseconds, and ends by itself after 12 seconds.
+
+```
+kavach build benchmarks\ui\kavach\empty-gpu.kav -o empty-gpu.exe
+kavach build benchmarks\ui\kavach\empty-pixels.kav -o empty-pixels.exe
+```

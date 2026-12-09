@@ -1,0 +1,44 @@
+// An empty window drawn without a GPU: one colour, given as pixels to
+// `win.present`. It prints the wall clock's milliseconds once its first
+// picture is shown, so the time from the process's start to that picture
+// can be measured from outside. Then it only answers events (the runtime
+// shows the last pixels again by itself) until a timer ends it after 12
+// seconds: the time to read its memory and processor use once it has sat
+// idle for 10.
+use std.time
+use std.window
+
+const width = 640
+const height = 480
+const run_ms = 12000
+
+fn main() ! Error uses Window, Console, Clock {
+    const win = try window.open("Empty", width, height)
+    let pixels: [UInt8] = []
+    for _ in 0..width * height {
+        pixels.push(UInt8(38))
+        pixels.push(UInt8(51))
+        pixels.push(UInt8(64))
+        pixels.push(UInt8(255))
+    }
+    try win.present(pixels, width, height)
+    print(`shown: {time.now_ms()}`)
+    const _timer = spawn {
+        time.sleep_ms(run_ms)
+        win.wake()
+    }
+    let open = true
+    while open {
+        for e in win.events() {
+            match e {
+                Event.Woken => {
+                    open = false
+                },
+                Event.Closed => {
+                    open = false
+                },
+                _ => {}
+            }
+        }
+    }
+}

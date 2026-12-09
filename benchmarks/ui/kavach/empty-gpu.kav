@@ -1,0 +1,43 @@
+// An empty window drawn by the GPU: one colour, cleared with `gpu.screen`.
+// It prints the wall clock's milliseconds once its first frame is shown,
+// so the time from the process's start to that frame can be measured
+// from outside. Then it only answers events, drawing again at each
+// `Redraw`, until a timer ends it after 12 seconds: the time to read its
+// memory and processor use once it has sat idle for 10.
+use std.gpu
+use std.time
+use std.window
+
+const run_ms = 12000
+
+fn main() ! Error uses Window, Console, Clock {
+    const win = try window.open("Empty", 640, 480)
+    const screen = try gpu.screen(win)
+    const first = try screen.frame()
+    first.clear(0.15, 0.2, 0.25)
+    first.show()
+    print(`shown: {time.now_ms()}`)
+    const _timer = spawn {
+        time.sleep_ms(run_ms)
+        win.wake()
+    }
+    let open = true
+    while open {
+        for e in win.events() {
+            match e {
+                Event.Redraw => {
+                    const frame = try screen.frame()
+                    frame.clear(0.15, 0.2, 0.25)
+                    frame.show()
+                },
+                Event.Woken => {
+                    open = false
+                },
+                Event.Closed => {
+                    open = false
+                },
+                _ => {}
+            }
+        }
+    }
+}
