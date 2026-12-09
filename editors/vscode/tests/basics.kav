@@ -134,6 +134,18 @@ for i in 0..=9 {
 //    ^^ keyword.control.kavach
 //        ^^^ keyword.operator.range.kavach
 
+// `if` and `for` items inside a list literal (spec 2.2).
+const shown = [
+    header,
+    if let name = user { name } else { guest },
+//  ^^ keyword.control.kavach
+//     ^^^ storage.type.kavach
+//                              ^^^^ keyword.control.kavach
+    for item in items { row(item) },
+//  ^^^ keyword.control.kavach
+//           ^^ keyword.control.kavach
+]
+
 const double = x => x * 2
 //               ^^ storage.type.function.arrow.kavach
 

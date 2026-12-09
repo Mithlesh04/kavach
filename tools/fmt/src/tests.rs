@@ -81,6 +81,12 @@ const big = a >>
     b
 ",
     ),
+    // A list literal's `if` and `for` items (spec 2.2) indent as any
+    // block, with `} else {` lined up with its `if`.
+    (
+        "const xs = [\nheader,\nif signed_in {\navatar\n} else {\nguest\n},\nfor item in items {\nrow(item)\n},\n]\nconst ys = [for r in rows {\nfor n in r { n }\n}]\n",
+        "const xs = [\n    header,\n    if signed_in {\n        avatar\n    } else {\n        guest\n    },\n    for item in items {\n        row(item)\n    },\n]\nconst ys = [for r in rows {\n    for n in r { n }\n}]\n",
+    ),
     // Text over lines is left exactly as it is.
     (
         "fn a() {\nconst s = `\n   keep   \n  this\n   `\n}\n",
@@ -112,6 +118,16 @@ fn triple_quotes_are_not_formatted() {
             .is_err_and(|e| e.contains("write the text in backticks")),
         "{got:?}"
     );
+}
+
+/// A list literal's `if` and `for` items parse (spec 2.2), so `format`
+/// itself, not only the layout, keeps a tidy file as it is.
+#[test]
+fn list_items_round_trip() {
+    let tidy = "fn main() {\n    const xs = [\n        1,\n        if true { 2 } else { 0 },\n        for n in [3, 4] {\n            n * 2\n        },\n    ]\n    print(xs)\n}\n";
+    assert_eq!(format(tidy).as_deref(), Ok(tidy));
+    let messy = tidy.replace("    ", "");
+    assert_eq!(format(&messy).as_deref(), Ok(tidy));
 }
 
 #[test]
