@@ -1,0 +1,26 @@
+// Rule: Operations on `Vec4<Float32>` and `Mat4<Float32>` give the same bits however the program runs: each part is rounded as if worked out alone, and no multiply is fused with an add, also where the CPU works on four parts at once.
+// Spec: 14.28
+// expect output: Vec4(x: 0.7648726, y: 0.6325874, z: -0.12172046, w: 0.0)
+// expect output: Vec4(x: 251.04707, y: 125.42705, z: 166.86383, w: 1.0)
+// expect output: Vec4(x: 6.7637796, y: 1.1409498, z: 8.831909, w: 2.7169204)
+
+use std.vec
+
+fn main() {
+    // A turn about z, then about x, and a move: the parts stay in range.
+    const step = Mat4(
+        c0: Vec4(x: Float32(0.6), y: 0.8, z: 0.0, w: 0.0),
+        c1: Vec4(x: -0.224, y: 0.168, z: 0.96, w: 0.0),
+        c2: Vec4(x: 0.768, y: -0.576, z: 0.28, w: 0.0),
+        c3: Vec4(x: 0.5, y: 0.25, z: -0.3, w: 1.0),
+    )
+    let m: Mat4<Float32> = Mat4.identity()
+    let v = Vec4(x: Float32(1.0), y: 2.0, z: 3.0, w: 1.0)
+    for _ in 0..1000 {
+        m = step.product(m)
+        v = (m @ v) * Float32(0.001) + v.scale(Vec4(x: 0.9, y: 0.7, z: 0.95, w: 1.0))
+    }
+    print(m.c0)
+    print(m.c3)
+    print(v)
+}

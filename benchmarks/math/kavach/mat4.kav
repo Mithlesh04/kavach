@@ -1,0 +1,25 @@
+// Chained 4 × 4 matrix products of `Mat4<Float32>` (std.vec): a
+// transform turned by a step 20 million times, and a point moved by each.
+// No list: every matrix stays in the loop's locals.
+use std.vec
+
+fn main() {
+    const a = Float32(0.6)
+    const b = Float32(0.8)
+    const o = Float32(0.0)
+    const l = Float32(1.0)
+    const step = Mat4(
+        c0: Vec4(x: a, y: b, z: o, w: o),
+        c1: Vec4(x: -b, y: a, z: o, w: o),
+        c2: Vec4(x: o, y: o, z: l, w: o),
+        c3: Vec4(x: Float32(0.5), y: Float32(0.25), z: o, w: l),
+    )
+    const p = Vec4(x: l, y: Float32(2.0), z: Float32(3.0), w: l)
+    let m: Mat4<Float32> = Mat4.identity()
+    let total = 0.0
+    for _ in 0..20_000_000 {
+        m = step.product(m)
+        total += Float((m @ p).x)
+    }
+    print(Int(total))
+}

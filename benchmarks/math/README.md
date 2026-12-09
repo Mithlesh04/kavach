@@ -9,6 +9,7 @@ Arithmetic over large data (to-do item 1: the math target). Each program is smal
 | `scale` | Element-wise `y[i] = x[i] * 2.5 + 1.0` over 20 million floats, 10 times: every element stands alone |
 | `roots` | `sqrt` over 20 million floats, 10 times; exactly rounded, so doing several at once is allowed |
 | `vectors` | A million particles, positions and velocities as `Vec3`s (`std.vec`), moved 20 times (`p + v * 0.016`), adding up the dot products: small records made, read and stored back in a list. The C++ twin uses a struct with operators |
+| `mat4` | A 4 × 4 `Mat4<Float32>` (`std.vec`) turned by a step 20 million times (`step.product(m)`), and a point moved by each (`m @ p`): small records of records kept in registers. The C++ twin uses structs with operators |
 | `matmul` | The product of two 1024 × 1024 float matrices, 4 times, as `Tensor`s (spec 14.33): each item adds its products in order, the C++ loop's order, so both give the same bits. Kavach's product uses all cores; `cpp/matmul_cores.cpp` is the C++ loop on all cores (`g++ -O2 -fopenmp`). Also in NumPy (`numpy/`) and Eigen (`eigen/`), below |
 
 Run them (Linux or WSL):
@@ -54,6 +55,16 @@ Measured 2026-12-09 on the build server (Linux, 64 threads, other jobs running; 
 | 1,992 | 99 | 141 | **0.70** |
 
 Before, every `Vec3` read from the list was an object made and freed each round. Now a record read from a list of plain records is read field by field where the list keeps it, and stored back the same way with no check in the loop ([optimizer review, item 7](../../docs/architecture/optimizer-review.md#item-7-small-records-as-plain-values-2026-12-09)). To measure on the machine above, against C++ on one core.
+
+## Matrices in registers: `mat4`
+
+Measured 2026-12-09 on the build server as `vectors` above (one core each with `taskset`, best of 9, in turns; Kavach built by a debug compiler of the same tree, before and after). All three print the same result.
+
+| Kavach before ms | Kavach after ms | C++ ms (`g++ -O2`) | Ratio after |
+|---|---|---|---|
+| 5,000 | 204 | 694 | **0.29** |
+
+Before, every `Vec4` and `Mat4` was an object, made and freed several times a round. Now a `Mat4` of `Vec4`s splits into sixteen numbers, the product is inlined, and LLVM multiplies four `Float32`s at once in a vector register, each rounded as written, so the bits are the interpreter's ([optimizer review, item 7](../../docs/architecture/optimizer-review.md#item-7-small-records-as-plain-values-2026-12-09); spec 14.28). GCC 11 at `-O2`, this folder's setting, leaves the C++ twin's arithmetic one number at a time; at `-O3` it vectorizes too and takes 157 ms, so Kavach is 1.3× that.
 
 ## Products against NumPy and Eigen
 

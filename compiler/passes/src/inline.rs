@@ -373,7 +373,9 @@ fn inlinable(f: &Function, shapes: &[Shape]) -> Option<usize> {
         ))
     };
     let takes_fixed = fixed(f.ret) || f.params.iter().any(|p| fixed(f.locals[*p as usize]));
-    Some(if takes_fixed {
+    Some(if plain::straight_on_records(f, shapes) {
+        plain::MAX_PLAIN_SIZE
+    } else if takes_fixed {
         MAX_FIXED_SIZE
     } else {
         MAX_SIZE
@@ -455,5 +457,6 @@ fn early_return(s: &Stmt) -> bool {
 
 mod guard;
 mod order;
+mod plain;
 #[cfg(test)]
 mod tests;

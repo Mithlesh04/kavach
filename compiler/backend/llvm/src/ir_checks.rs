@@ -213,3 +213,33 @@ fn setting_an_item_of_a_list_of_lists_calls_no_runtime() {
     let Some(ir) = optimized(src) else { return };
     assert!(loops_without(&ir, "kv_rt"), "{ir}");
 }
+
+/// `std.vec`'s `Mat4<Float32>` products in a loop (spec 14.28): the
+/// matrices split into numbers, no object is made, and LLVM multiplies
+/// four `Float32`s at once. No multiply is fused with an add, so each
+/// part is rounded as the interpreter rounds it.
+#[test]
+fn mat4_float32_products_use_vector_registers() {
+    let src = "use std.vec
+
+fn main() {
+    const a = Float32(0.6)
+    const b = Float32(0.8)
+    const step = Mat4(
+        c0: Vec4(x: a, y: b, z: 0.0, w: 0.0),
+        c1: Vec4(x: -b, y: a, z: 0.0, w: 0.0),
+        c2: Vec4(x: 0.0, y: 0.0, z: 1.0, w: 0.0),
+        c3: Vec4(x: 0.5, y: 0.25, z: 0.0, w: 1.0),
+    )
+    let m: Mat4<Float32> = Mat4.identity()
+    for _ in 0..1000 {
+        m = step.product(m)
+    }
+    print(m @ Vec4(x: 1.0, y: 2.0, z: 3.0, w: 1.0))
+}
+";
+    let Some(ir) = optimized(src) else { return };
+    assert!(!called_in_loop(&ir, "kv_record"), "{ir}");
+    assert!(ir.contains("fmul <4 x float>"), "{ir}");
+    assert!(!ir.contains("fmuladd") && !ir.contains("@llvm.fma"), "{ir}");
+}

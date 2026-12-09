@@ -81,7 +81,11 @@ const normals = undo.transposed()      // for lighting: the moving is dropped
 - The angles are in radians, as `std.math`'s are (14.5).
 - A matrix's or quaternion's `T` is `Float` or `Float32` (2.9). A literal gives the type: `Vec2(x: 1.0, y: 2.0)` is a `Vec2<Float>`, and `Vec2(x: 1, y: 2)` a `Vec2<Int>`.
 - In a `gpu fn` (15.1), `Vec2` to `Vec4`, `Mat3` and `Mat4` of `Float32` are the GPU's own vector and matrix types, and their operators and methods its own operations. A matrix's `inverse()` is used there only with `??` (15.1). A `Quat` is a record of four parts there. A vertex fn's `position` and a fragment fn's color may be a `Vec4<Float32>` (15.3).
+- On the CPU, a program built with LLVM keeps the `Vec4<Float32>`s and `Mat4<Float32>`s a function makes and changes in the CPU's vector registers, and works on four parts at once. Each part is still rounded as if worked out alone, and no multiply is fused with an add ([decision 0122](../../decisions/0122-floats-give-the-same-bits-everywhere.md)), so the bits are the interpreter's:
 
-## Open questions
-
-- SIMD registers for `Vec4<Float32>` and `Mat4<Float32>` on the CPU.
+```kavach
+let m: Mat4<Float32> = Mat4.identity()
+for _ in 0..1000 {
+    m = step.product(m)        // four parts at a time; the same bits as `kavach run`
+}
+```

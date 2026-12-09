@@ -8,16 +8,17 @@
 //! count, and the registers C++ would use. A record of three integers
 //! copied in a loop cost an allocation per round before this.
 //!
-//! Only records whose fields are all numbers, booleans or characters are
-//! split, and only locals whose every use the pass understands: built
-//! (`Record`), copied to or from another local, changed one field at a
-//! time (`SetField`), read a field at a time (`GetField`), read from an
-//! item of a flat list (each field read in the list's buffer), or chosen
-//! by `if` or `match` between such values (each branch stores its own,
-//! field by field). Copying a
-//! split local into anything kept whole rebuilds the record there; a
-//! local used any other way — passed on, returned, stored inside
-//! something — is kept whole. Unknown always means keep.
+//! Only records whose fields are all numbers, booleans or characters, or
+//! records of them (a `Mat4` of four `Vec4`s), are split, and only
+//! locals whose every use the pass understands: built (`Record`), copied
+//! to or from another local, changed one field at a time (`SetField`),
+//! read a field at a time (`GetField`), read from an item of a flat list
+//! (each field read in the list's buffer), or chosen by `if` or `match`
+//! between such values (each branch stores its own, field by field).
+//! Copying a split local into anything kept whole rebuilds the record
+//! there; a local used any other way — passed on, returned, stored
+//! inside something — is kept whole. Unknown always means keep. A field
+//! of a record made in place, `(a @ b).x`, is first given a local.
 //!
 //! A list local works the same when every store to it is a list literal
 //! of one fixed length and every read is `xs[k]` with a constant `k` in
@@ -31,7 +32,55 @@ mod scan;
 #[cfg(test)]
 mod tests;
 
+/// How deep records of records are split, a level a round: a `Mat4` of
+/// `Vec4`s of numbers takes two rounds.
+pub(crate) const DEPTH: usize = 3;
+
 pub fn scalarize(f: &mut Function, shapes: &[Shape], holders: &std::collections::HashSet<Type>) {
+    // A record of records splits a level a round: its parts are records
+    // themselves, split in the next round (`Mat4` → `Vec4`s → numbers),
+    // so the operations on them are plain numbers LLVM can put side by
+    // side in a vector register (`std.vec`, spec 14.28).
+    rewrite::take_made_fields(f, |t| plain(t, shapes, holders, DEPTH));
+    // The locals split in an earlier round: no longer used, but still
+    // of their record type.
+    let mut done = Vec::new();
+    for _ in 0..DEPTH {
+        if !scalarize_once(f, shapes, holders, &mut done) {
+            break;
+        }
+    }
+}
+
+/// Whether a field of type `t` can be a split part: a number, boolean or
+/// character, or (`depth` levels down at most) a record of such fields,
+/// which is not a `Drop` value.
+pub(crate) fn plain(
+    t: Type,
+    shapes: &[Shape],
+    holders: &std::collections::HashSet<Type>,
+    depth: usize,
+) -> bool {
+    match t {
+        Type::Unit => false,
+        Type::Ref(id) => {
+            depth > 0
+                && !holders.contains(&t)
+                && matches!(shapes.get(id as usize), Some(Shape::Record { fields, .. })
+                    if fields.iter().all(|x| plain(x.ty, shapes, holders, depth - 1)))
+        }
+        _ => !t.is_ref(),
+    }
+}
+
+/// One round of splitting; whether any local was split. `done` marks
+/// the locals split before, and gets this round's.
+fn scalarize_once(
+    f: &mut Function,
+    shapes: &[Shape],
+    holders: &std::collections::HashSet<Type>,
+    done: &mut Vec<bool>,
+) -> bool {
     // Flat lists, whose items are read a field at a time.
     let flat: Vec<bool> = (f.locals.iter())
         .map(|t| kavach_kir::flat_width(shapes, *t) > 0)
@@ -50,11 +99,11 @@ pub fn scalarize(f: &mut Function, shapes: &[Shape], holders: &std::collections:
         };
         fields
             .iter()
-            .all(|x| !x.ty.is_ref() && x.ty != Type::Unit)
+            .all(|x| plain(x.ty, shapes, holders, DEPTH - 1))
             .then(|| fields.iter().map(|x| x.ty).collect())
     };
     let mut candidates: Vec<Option<Vec<Type>>> = (0..f.locals.len())
-        .map(|l| field_types(l as Local))
+        .map(|l| field_types(l as Local).filter(|_| !done.get(l).copied().unwrap_or(false)))
         .collect();
     let mut is_list = vec![false; f.locals.len()];
     let mut lens: Vec<Option<usize>> = vec![None; f.locals.len()];
@@ -68,7 +117,7 @@ pub fn scalarize(f: &mut Function, shapes: &[Shape], holders: &std::collections:
         }
     }
     if candidates.iter().all(Option::is_none) {
-        return;
+        return false;
     }
     // Keeping one local whole can keep another (a copy between them), so
     // scan until nothing more changes.
@@ -122,7 +171,7 @@ pub fn scalarize(f: &mut Function, shapes: &[Shape], holders: &std::collections:
         .collect();
     if split.is_empty() {
         f.locals = locals;
-        return;
+        return false;
     }
     if std::env::var_os("KAVACH_SROA_LOG").is_some() {
         eprintln!(
@@ -132,6 +181,10 @@ pub fn scalarize(f: &mut Function, shapes: &[Shape], holders: &std::collections:
         );
     }
     rewrite_block(&mut f.body, &split, &mut locals);
+    done.resize(locals.len(), false);
+    for l in split.keys() {
+        done[*l as usize] = true;
+    }
     if std::env::var_os("KAVACH_SROA_LOG").is_some() {
         kavach_kir::walk::any_in_block(&f.body, &mut |e| {
             let l = match e.kind {
@@ -154,6 +207,7 @@ pub fn scalarize(f: &mut Function, shapes: &[Shape], holders: &std::collections:
         });
     }
     f.locals = locals;
+    true
 }
 
 pub(super) fn kind_name(k: &ExprKind) -> &'static str {

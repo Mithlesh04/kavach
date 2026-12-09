@@ -352,3 +352,39 @@ pub(super) fn take_flat_items(f: &mut Function, flat: &[bool]) {
     });
     f.locals = locals;
 }
+
+/// `(a @ b).x`: a field of a record made in place (an inlined call's
+/// block, a record built, or one chosen by `if`) was read from an object
+/// made for it. `GetField(v, k)` becomes `{ let t = v; t.k }`, so `t` is
+/// a local the scan can split, when `splits` says its type can be.
+pub(super) fn take_made_fields(f: &mut Function, splits: impl Fn(Type) -> bool) {
+    let mut locals = std::mem::take(&mut f.locals);
+    kavach_kir::walk::exprs_mut(&mut f.body, &mut |e| {
+        let ExprKind::GetField(x, _) = &e.kind else {
+            return;
+        };
+        let made = matches!(
+            x.kind,
+            ExprKind::Block(_) | ExprKind::Record { variant: 0, .. } | ExprKind::If(..)
+        );
+        if !made || !splits(x.ty) {
+            return;
+        }
+        let (ty, line) = (x.ty, e.line);
+        let t = locals.len() as Local;
+        locals.push(ty);
+        let ExprKind::GetField(x, k) = std::mem::replace(&mut e.kind, ExprKind::None) else {
+            unreachable!("just matched");
+        };
+        let field = Expr {
+            kind: ExprKind::GetField(Box::new(read(t, ty, line)), k),
+            ty: e.ty,
+            line,
+        };
+        e.kind = ExprKind::Block(Block {
+            stmts: vec![Stmt::Let(t, *x)],
+            value: Some(Box::new(field)),
+        });
+    });
+    f.locals = locals;
+}

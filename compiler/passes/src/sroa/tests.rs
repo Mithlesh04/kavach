@@ -377,3 +377,59 @@ fn a_field_of_a_flat_item_is_set_without_a_copy() {
         matches!(x.kind, ExprKind::SetField(..))
     }));
 }
+
+/// `let s = Seg(a: P(1, 2), b: P(3, 4)); let n = s.b.x + Seg(…).a.y`:
+/// a record of records splits a level a round, down to numbers, and the
+/// field of a record made in place gets a local that splits too.
+#[test]
+fn a_record_of_records_splits_into_numbers() {
+    let mut shapes = point_shapes();
+    let part = |name: &str| FieldShape {
+        name: name.into(),
+        ty: Type::Ref(0),
+        secret: false,
+    };
+    shapes.push(Shape::Record {
+        drop: false,
+        name: "Seg".into(),
+        fields: vec![part("a"), part("b")],
+    });
+    let (p, seg) = (Type::Ref(0), Type::Ref(2));
+    let int = |n| e(ExprKind::Int(n), Type::I64);
+    let point = |a, b| {
+        e(
+            ExprKind::Record {
+                variant: 0,
+                fields: vec![int(a), int(b)],
+            },
+            p,
+        )
+    };
+    let segment = |k| {
+        e(
+            ExprKind::Record {
+                variant: 0,
+                fields: vec![point(k, 2), point(3, 4)],
+            },
+            seg,
+        )
+    };
+    let get = |x: Expr, k, ty| e(ExprKind::GetField(Box::new(x), k), ty);
+    let sum = e(
+        ExprKind::Binary(
+            BinOp::Add,
+            Box::new(get(get(local(0, seg), 1, p), 0, Type::I64)),
+            Box::new(get(get(segment(5), 0, p), 1, Type::I64)),
+        ),
+        Type::I64,
+    );
+    let mut f = function(
+        vec![seg, Type::I64],
+        vec![Stmt::Let(0, segment(1)), Stmt::Let(1, sum)],
+    );
+    scalarize(&mut f, &shapes, &std::collections::HashSet::new());
+    assert!(!reads_any(&f, &[0]));
+    assert!(!kavach_kir::walk::any_in_block(&f.body, &mut |x| {
+        matches!(x.kind, ExprKind::Record { .. } | ExprKind::GetField(..))
+    }));
+}
