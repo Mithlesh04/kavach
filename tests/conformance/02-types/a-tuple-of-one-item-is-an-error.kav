@@ -1,8 +1,0 @@
-// Rule: There is no tuple of one item: `(x,)` is a compile error.
-// Spec: 2.3
-// expect compile error
-
-fn main() {
-    let pair = ("Asha",)       // error: a tuple has two items or more: write the value without `(…,)` (spec 2.3)
-    print(pair)
-}

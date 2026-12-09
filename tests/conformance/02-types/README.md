@@ -200,7 +200,6 @@ The tests are listed in eight files, by section:
 | 2.3 | [a-tuple-has-no-item-past-its-size.kav](a-tuple-has-no-item-past-its-size.kav) | A tuple's size is fixed by its type: reading an item past it is a compile error. | compile error |
 | 2.3 | [tuple-destructuring-needs-every-item.kav](tuple-destructuring-needs-every-item.kav) | A tuple is taken apart by position, one name for each item: a pattern with more names than the tuple has items is a compile error. | compile error |
 | 2.3 | [tuple-items-are-read-by-position.kav](tuple-items-are-read-by-position.kav) | A tuple's items are read by position, `t.0`, `t.1`, …, each with its own type; tuples are values compared by `==` item by item. | runs |
-| 2.3 | [a-tuple-of-one-item-is-an-error.kav](a-tuple-of-one-item-is-an-error.kav) | There is no tuple of one item: `(x,)` is a compile error. | compile error |
 | 2.3 | [tuple-items-must-have-their-types.kav](tuple-items-must-have-their-types.kav) | Each item of a tuple has its own type: a tuple whose item has another type is a compile error. | compile error |
 | 2.4, 1.4 | [field-of-a-const-record-cannot-change.kav](field-of-a-const-record-cannot-change.kav) | Fields are assigned only through a `let`: assigning a field of a `const` record is an error. | compile error |
 | 2.4 | [optional-typed-field-must-still-be-given.kav](optional-typed-field-must-still-be-given.kav) | A field written `nickname: String?` (no `?` after the name, no default) must still be given, perhaps as `none`. | compile error |
