@@ -109,6 +109,7 @@ mod std_process;
 mod std_random;
 mod std_readers;
 mod std_time;
+mod std_tray;
 #[cfg(feature = "system")]
 mod std_watch;
 #[cfg(feature = "system")]

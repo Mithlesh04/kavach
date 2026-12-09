@@ -54,6 +54,8 @@ impl Checker<'_> {
             || (module == "fs" && matches!(name, "watch_close_id" | "reader_close_id"))
             // Letting the machine's events go (spec 14.25).
             || (module == "system" && name == "events_close_id")
+            // Taking a tray icon away (spec 14.30).
+            || (module == "app" && name == "tray_close_id")
             // Sounds are data; playing them needs `Audio` (spec 14.27).
             || (module == "audio"
                 && matches!(name, "sound_id" | "decode_id" | "info_id" | "drop_sound_id" | "drop_recording_id"));
@@ -79,6 +81,8 @@ impl Checker<'_> {
                 // window, and keeping the screen awake and a notification
                 // are the screen's (14.30).
                 ("app", "dialog_id" | "keep_awake_id" | "notify_id") => "Window",
+                // A tray icon and its clicks are on the screen too.
+                ("app", "tray_open_id" | "tray_next_id") => "Window",
                 // The person's languages and region (14.30).
                 ("app", "machine_text_id") => "System",
                 // Opening with the system's program starts one (14.30).

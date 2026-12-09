@@ -25,7 +25,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     DBT_DEVTYP_VOLUME, DEV_BROADCAST_DEVICEINTERFACE_W, DEV_BROADCAST_HDR, DEV_BROADCAST_VOLUME,
     DEVICE_NOTIFY_ALL_INTERFACE_CLASSES, DEVICE_NOTIFY_WINDOW_HANDLE, DefWindowProcW,
     DispatchMessageW, GetMessageW, MSG, PBT_POWERSETTINGCHANGE, RegisterClassExW,
-    RegisterDeviceNotificationW, WM_DEVICECHANGE, WM_POWERBROADCAST, WNDCLASSEXW,
+    RegisterDeviceNotificationW, WM_DEVICECHANGE, WM_POWERBROADCAST, WNDCLASSEXW, WNDPROC,
 };
 use windows_sys::core::GUID;
 
@@ -54,22 +54,24 @@ pub(super) fn start() -> bool {
     started.is_ok() && answer.recv().unwrap_or(false)
 }
 
-/// Makes the window, never shown, and asks for its notifications.
-fn window() -> bool {
-    let class: Vec<u16> = "KavachSystemEvents\0".encode_utf16().collect();
+/// A top-level window on this thread, never shown, of a class of its
+/// own named `name`, whose messages go to `heard`; `None` when it
+/// couldn't be made. Also the tray's (`tray_windows.rs`).
+pub(crate) fn hidden_window(name: &str, heard: WNDPROC) -> Option<HWND> {
+    let class: Vec<u16> = name.encode_utf16().chain([0]).collect();
     // SAFETY: a null name gives this program's own module; nothing is
     // loaded.
     let instance = unsafe { GetModuleHandleW(null()) };
     let wc = WNDCLASSEXW {
         cbSize: size_of::<WNDCLASSEXW>() as u32,
-        lpfnWndProc: Some(heard),
+        lpfnWndProc: heard,
         hInstance: instance,
         lpszClassName: class.as_ptr(),
         ..Default::default()
     };
     // SAFETY: `wc` is filled in, and `class` outlives the call.
     if unsafe { RegisterClassExW(&wc) } == 0 {
-        return false;
+        return None;
     }
     // SAFETY: the class was registered above; no style shows it, and it
     // has no parent, menu or creation data.
@@ -89,9 +91,14 @@ fn window() -> bool {
             null(),
         )
     };
-    if hwnd.is_null() {
+    (!hwnd.is_null()).then_some(hwnd)
+}
+
+/// Makes the window, never shown, and asks for its notifications.
+fn window() -> bool {
+    let Some(hwnd) = hidden_window("KavachSystemEvents", Some(heard)) else {
         return false;
-    }
+    };
     let filter = DEV_BROADCAST_DEVICEINTERFACE_W {
         dbcc_size: size_of::<DEV_BROADCAST_DEVICEINTERFACE_W>() as u32,
         dbcc_devicetype: DBT_DEVTYP_DEVICEINTERFACE,
@@ -110,8 +117,8 @@ fn window() -> bool {
     true
 }
 
-/// Hands this thread's messages to the window until the program ends.
-fn pump() {
+/// Hands this thread's messages to its windows until the program ends.
+pub(crate) fn pump() {
     let mut msg = MSG::default();
     // SAFETY: `msg` is a whole MSG to fill; a null window takes every
     // message of this thread.

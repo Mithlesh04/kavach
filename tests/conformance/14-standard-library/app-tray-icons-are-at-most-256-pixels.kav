@@ -1,0 +1,31 @@
+// Rule: A tray icon is at most 256 by 256 pixels: a larger one fails with `Unavailable` before the system is asked.
+// Spec: 14.30
+// expect test pass
+
+use std.app
+use std.image
+
+/// A clear picture of `width` by `height` pixels.
+fn blank(width: Int, height: Int) -> Image
+    require width >= 1 and height >= 1 and width <= 300 and height <= 300
+{
+    let pixels: [UInt8] = []
+    for _ in 0..width * height * 4 {
+        pixels.push(0)
+    }
+    Image(width: width, height: height, pixels: pixels)
+}
+
+/// `shown`, or why the tray refused `icon`.
+fn shown(icon: Image) -> String uses Window {
+    const _tray = app.tray(icon, "Skyfall") catch e => return `{e}`
+    "shown"
+}
+
+test "an icon past 256 pixels on a side is refused" uses Window {
+    const refused = `Unavailable(reason: "a tray icon is at most 256 by 256 pixels")`
+    assert shown(blank(257, 1)) == refused
+    assert shown(blank(1, 257)) == refused
+    assert shown(blank(256, 256)) == "shown"
+    assert shown(blank(16, 16)) == "shown"
+}

@@ -1,0 +1,10 @@
+// Rule: A fake `Window`'s `tray:` is a list of `TrayEvent`s; anything else is refused.
+// Spec: 11.8, 14.30
+// expect compile error
+
+use std.app
+use std.window
+
+test "a window's event is no tray click" uses Window with Window = fake(tray: [Event.Closed]) {   // error: expected `TrayEvent`, found `Event`
+    assert true
+}

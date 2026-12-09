@@ -18,7 +18,8 @@
 //! `locale.rs`, keeping the screen awake is `awake.rs` (spec 14.30),
 //! each monitor's work area is `monitors.rs` (spec 14.22.3),
 //! opening a link or file with the system's program is `open.rs`
-//! (14.30), and the system's secret store is `keychain.rs` (14.30).
+//! (14.30), the system's secret store is `keychain.rs` (14.30), and
+//! tray icons are `tray.rs` (14.30).
 //! Those are the only `unsafe` code here.
 
 use kavach_runtime_core::inbox::{Inbox, Waker};
@@ -229,6 +230,7 @@ pub mod portal;
 #[cfg(windows)]
 mod registry;
 mod smbios;
+pub mod tray;
 
 #[cfg(test)]
 mod acts_tests;

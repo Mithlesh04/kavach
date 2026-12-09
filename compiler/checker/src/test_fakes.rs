@@ -5,7 +5,8 @@
 //! A `test` block's built-in fakes (spec 11.8): `with Fs = fake`, and
 //! `with Window = fake(events: [...])` and `with System = fake(events:
 //! [...])`, whose events are checked as a list of `std.window`'s `Event`s
-//! and of `std.system`'s `SystemEvent`s; and `with Ai = real`.
+//! and of `std.system`'s `SystemEvent`s, and a fake `Window`'s `tray:`
+//! clicks, a list of `std.app`'s `TrayEvent`s; and `with Ai = real`.
 
 use crate::checker::Checker;
 use crate::ty::Ty;
@@ -46,12 +47,25 @@ impl Checker<'_> {
                 }
             };
             let event = self.res.builtin_type(module, ty);
+            // A fake `Window`'s tray clicks (spec 14.30).
+            let tray = (capability.name == "Window")
+                .then(|| self.res.builtin_type("std.app.tray", "TrayEvent"))
+                .flatten();
             for a in args {
-                match (&a.name, event) {
-                    (Some(n), Some(def)) if n.name == "events" => {
+                match (&a.name, event, tray) {
+                    (Some(n), Some(def), _) if n.name == "events" => {
                         let list = Ty::List(Box::new(Ty::Adt(def, Vec::new())));
                         self.check_expect(&a.value, &list);
                     }
+                    (Some(n), _, Some(def)) if n.name == "tray" => {
+                        let list = Ty::List(Box::new(Ty::Adt(def, Vec::new())));
+                        self.check_expect(&a.value, &list);
+                    }
+                    _ if tray.is_some() => self.error(
+                        a.value.span,
+                        Code::Arguments,
+                        "a fake `Window` takes `events:`, a list of `std.window`'s `Event`s, and `tray:`, a list of `std.app`'s `TrayEvent`s (spec 11.8)",
+                    ),
                     _ => self.error(
                         a.value.span,
                         Code::Arguments,

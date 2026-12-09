@@ -1,0 +1,16 @@
+// Rule: Showing a tray icon needs `uses Window`: the icon is on the screen.
+// Spec: 14.30, 8.1
+// expect compile error
+
+use std.app
+use std.image
+
+pub fn sit_in_the_tray(icon: Image) -> Tray ! AppError uses Console {
+    print("showing")
+    try app.tray(icon, "Skyfall")   // error: `sit_in_the_tray` uses Window (through `tray`), but its `uses` clause doesn't list it
+}
+
+fn main() {
+    const icon = Image(width: 1, height: 1, pixels: [0, 0, 0, 255])
+    const _tray = sit_in_the_tray(icon) catch _ => panic("no tray")
+}

@@ -197,6 +197,8 @@ impl<'a> Interp<'a> {
                             let events = i.eval(e)?;
                             if capability == "System" {
                                 world.system_events = i.system_script_of(&events);
+                            } else if capability == "Tray" {
+                                world.tray_clicks = crate::fake_script::tray_script_of(&events);
                             } else {
                                 world.windows =
                                     crate::fake_window::Windows::scripted(i.script_of(&events));

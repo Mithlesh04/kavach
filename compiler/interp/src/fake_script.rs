@@ -4,7 +4,8 @@
 
 //! A `test` block's fakes (spec 11.8): the capabilities it fakes, and the
 //! events it gives a fake window, `fake(events: [...])`, as the runtime
-//! numbers them, or the machine's changes it gives `system.events`. Apart from `std_window.rs`, so a build without windows
+//! numbers them, its tray's clicks (`fake(tray: [...])`), or the
+//! machine's changes it gives `system.events`. Apart from `std_window.rs`, so a build without windows
 //! (the browser playground, decision 0170) still runs tests.
 
 use crate::interp::Interp;
@@ -25,10 +26,13 @@ pub(crate) fn test_fakes(
             _ if is_fake(value) => fakes.push(capability.name.clone()),
             ExprKind::Call { callee, args, .. } if is_fake(callee) => {
                 fakes.push(capability.name.clone());
-                let named =
-                    |a: &&kavach_ast::Arg| a.name.as_ref().is_some_and(|n| n.name == "events");
-                if let Some(a) = args.iter().find(named) {
-                    events.push((capability.name.clone(), &a.value));
+                // `tray:`, a fake `Window`'s tray clicks (14.30), as `Tray`.
+                for a in args {
+                    match a.name.as_ref().map(|n| n.name.as_str()) {
+                        Some("events") => events.push((capability.name.clone(), &a.value)),
+                        Some("tray") => events.push(("Tray".to_string(), &a.value)),
+                        _ => {}
+                    }
                 }
             }
             _ => {}
@@ -66,6 +70,24 @@ impl<'a> Interp<'a> {
         };
         items.iter().filter_map(system_row).collect()
     }
+}
+
+/// The clicks of a list of `TrayEvent`s (spec 14.30), as the runtime
+/// numbers them: the inverse of `click_of` in `std.app.tray`.
+pub(crate) fn tray_script_of(events: &Value<'_>) -> std::collections::VecDeque<i64> {
+    let Value::List(items) = events else {
+        return std::collections::VecDeque::new();
+    };
+    let number = |e: &Value<'_>| match e {
+        Value::Variant { name, .. } => match &**name {
+            "Clicked" => Some(1),
+            "DoubleClicked" => Some(2),
+            "RightClicked" => Some(3),
+            _ => None,
+        },
+        _ => None,
+    };
+    items.iter().filter_map(number).collect()
 }
 
 /// One `SystemEvent` as the runtime gives it: its name, then its one

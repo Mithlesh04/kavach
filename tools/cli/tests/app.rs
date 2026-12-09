@@ -13,7 +13,7 @@
 //! `app.open` reaches a fake opener, and only on Linux and macOS. A
 //! notification is shown for real only by hand, on Windows. The secret
 //! store is called only with names it refuses before any store is
-//! asked.
+//! asked. A tray icon is shown for real only by hand, on Windows.
 
 use std::path::Path;
 use std::process::Command;
@@ -446,5 +446,52 @@ fn refused_secret_names_fail_in_every_mode() {
             lines.iter().take(2).all(|l| l.starts_with("Unavailable(")),
             "{out}"
         );
+    }
+}
+
+/// Shows a red square in the tray and prints each click on it; a right
+/// click ends it (spec 14.30).
+const TRAY: &str = "use std.app
+use std.image
+
+fn main() uses Window, Console {
+    const red = Image(width: 1, height: 1, pixels: [255, 0, 0, 255])
+    const tray = app.tray(red, \"Kavach: right-click to end\") catch e => {
+        print(e)
+        return
+    }
+    const (send, clicks) = Channel<TrayEvent>(capacity: 4)
+    spawn tray.events(send)
+    for c in clicks {
+        print(c)
+        if c == TrayEvent.RightClicked {
+            return
+        }
+    }
+}
+";
+
+/// `app.tray` fails with `Unavailable` where tray icons aren't built
+/// yet, in the interpreter and native code (spec 14.30). On Windows a
+/// real icon shows, so there it runs by hand, with a person to click:
+/// `cargo test -p kavach-cli --test app -- --ignored tray`.
+#[test]
+#[cfg_attr(windows, ignore = "shows a real tray icon: run by hand")]
+fn tray_icons_show_or_say_they_are_unbuilt() {
+    for mode in [Mode::Interpreted, Mode::Native] {
+        let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
+            .join(format!("kavach-tray-{mode:?}-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("main.kav"), TRAY).unwrap();
+        let (out, err) = run_in(&dir, mode);
+        let _ = std::fs::remove_dir_all(&dir);
+        let want = match cfg!(windows) {
+            true => out
+                .lines()
+                .last()
+                .is_some_and(|l| l.ends_with("RightClicked")),
+            false => out == "Unavailable(reason: \"tray icons aren't built on this system yet\")\n",
+        };
+        assert!(want, "{mode:?}: {out}{err}");
     }
 }

@@ -1,0 +1,61 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.app.tray (spec 14.30, decision 0205): an icon in the system's
+// tray, and the clicks on it. The runtime shows it and keeps each tray's
+// clicks by the tray's number (`runtime/process/src/tray.rs`); `std.app`
+// brings this in and gives `tray` as `app.tray`.
+
+use std.app
+use std.app.{AppError}
+use std.image
+
+/// A click on a tray icon: with the main button (or Enter or Space),
+/// a second one quickly after it, or with the other button (or the menu
+/// key).
+pub type TrayEvent = Clicked | DoubleClicked | RightClicked
+
+/// An icon shown in the system's tray, taken away when it drops.
+pub type Tray: Drop {
+    id: Int
+
+    /// Puts each click on the icon into `send`, in order, until the task
+    /// is cancelled. Under a test's fake: its clicks, then `send` closes.
+    pub fn events(self, send: Sender<TrayEvent>) uses Window {
+        let click = app.tray_next_id(self.id)
+        while click != 0 {
+            send.put(click_of(click))
+            click = app.tray_next_id(self.id)
+        }
+        send.close()
+    }
+
+    fn drop(self) {
+        app.tray_close_id(self.id)
+    }
+}
+
+/// Shows `icon`, at most 256 by 256 pixels, in the system's tray, and
+/// `tooltip` when the pointer rests on it, until the `Tray` drops.
+pub fn tray(icon: Image, tooltip: String) -> Tray ! AppError uses Window {
+    if icon.width > 256 or icon.height > 256 {
+        fail AppError.Unavailable(reason: "a tray icon is at most 256 by 256 pixels")
+    }
+    const id = try app.tray_open_id(icon.width, Bytes(icon.pixels), tooltip)
+    Tray(id: id)
+}
+
+/// A click from the runtime's number for it.
+fn click_of(n: Int) -> TrayEvent
+    require n >= 1 and n <= 3
+    example click_of(1) == TrayEvent.Clicked
+    example click_of(2) == TrayEvent.DoubleClicked
+    example click_of(3) == TrayEvent.RightClicked
+{
+    match n {
+        1 => TrayEvent.Clicked,
+        2 => TrayEvent.DoubleClicked,
+        _ => TrayEvent.RightClicked,
+    }
+}

@@ -145,6 +145,7 @@ impl<'a> Interp<'a> {
             "audio" => return self.audio_call(name, &args),
             "image" => return self.image_call(name, &args, span),
             "font" => return self.font_call(name, &args, span),
+            "app" if name.starts_with("tray_") => return self.tray_call(name, &args, span),
             "app" => return self.app_call(name, &args),
             #[cfg(feature = "system")]
             "process" => return self.process_call(name, &args, span),

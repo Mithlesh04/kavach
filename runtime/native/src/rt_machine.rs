@@ -7,14 +7,15 @@
 //! `kavach_runtime_gpu`, as the interpreter gives them
 //! (`compiler/interp/src/std_process.rs`), and the machine's changes
 //! from `kavach_runtime_process::events`, keeping the screen awake
-//! (`app.keep_awake`, spec 14.30) and notifications (`app.notify`). An entry of its own, so only a
-//! program that asks links it (decision 0024).
+//! (`app.keep_awake`, spec 14.30), notifications (`app.notify`) and
+//! tray icons (`app.tray`). An entry of its own, so only a program that
+//! asks links it (decision 0024).
 
 use crate::heap::{alloc_slots, new_str, shape};
 use crate::rt::type_of;
 use kavach_kir::{RtOp, Shape, Type};
 use kavach_runtime_process::events::{self, Change};
-use kavach_runtime_process::machine;
+use kavach_runtime_process::{machine, tray};
 
 /// Listener `id`'s next change on the machine, waiting for one while
 /// other tasks run; `None` once it is closed, or the task is cancelled.
@@ -37,6 +38,31 @@ fn next_change(id: i64, line: i32) -> Option<Change> {
                     kavach_runtime_core::tasks::interrupt_queue_of(me);
                 }),
             )
+        });
+        if !waited {
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+    }
+}
+
+/// Tray `id`'s next click, waiting for one while other tasks run;
+/// `None` once it is gone, or the task is cancelled.
+fn next_click(id: i64, line: i32) -> Option<tray::Click> {
+    loop {
+        let seen = tray::count(id);
+        if let Some(c) = tray::next(id) {
+            return Some(c);
+        }
+        if !tray::is_open(id) || crate::rt_tasks::cancelling() {
+            return None;
+        }
+        let me = crate::rt_tasks::me();
+        let waited = crate::rt_tasks::wait_outside(None, line, |wake| {
+            let wake = Box::new(move || {
+                wake();
+                kavach_runtime_core::tasks::interrupt_queue_of(me);
+            });
+            tray::on_event(id, seen, wake)
         });
         if !waited {
             std::thread::sleep(std::time::Duration::from_millis(1));
@@ -106,6 +132,25 @@ crate::rt_data::entry!(kv_rt_machine, |op, a, b, c, code, line| {
                 false => kavach_runtime_process::notify::show(&title, &text),
             };
             shown.map_or_else(|why| crate::rt_app::fail(&why), |()| 0)
+        }
+        // A tray icon `a` pixels across, its RGBA bytes `b` and tooltip
+        // `c` (both owned), shown (spec 14.30); under `kavach test`'s
+        // fake `Window` (11.5) none is shown, and it hears no clicks.
+        RtOp::MachineTrayOpen => {
+            let tip = crate::heap::str_of(c);
+            crate::heap::release(c);
+            let width = usize::try_from(a).unwrap_or(0);
+            let opened = match crate::rt_std::faking("Window") {
+                true => Ok(-1),
+                false => crate::rt_bytes::with_bytes(b, |px| tray::open(width, px, &tip)),
+            };
+            crate::heap::release(b);
+            opened.unwrap_or_else(|why| crate::rt_app::fail(&why))
+        }
+        RtOp::MachineTrayNext => next_click(a, line).map_or(0, |c| c as i64),
+        RtOp::MachineTrayClose => {
+            tray::close(a);
+            0
         }
         RtOp::MachineRows | RtOp::MachineCritical => {
             let item = match shape(type_of(code)) {

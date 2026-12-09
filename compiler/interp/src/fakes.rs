@@ -45,6 +45,10 @@ pub(crate) struct World {
     /// each its name and text, as `system.events` takes them.
     #[cfg_attr(not(feature = "system"), allow(dead_code))]
     pub(crate) system_events: std::collections::VecDeque<[String; 2]>,
+    /// The clicks a `test` block scripted for its first tray icon (spec
+    /// 14.30, 11.8), by their numbers, and how many trays it showed.
+    pub(crate) tray_clicks: std::collections::VecDeque<i64>,
+    pub(crate) trays: i64,
 }
 
 impl World {
@@ -70,6 +74,8 @@ impl World {
             only: None,
             windows: crate::fake_window::Windows::generated(seed),
             system_events: std::collections::VecDeque::new(),
+            tray_clicks: std::collections::VecDeque::new(),
+            trays: 0,
         }
     }
 

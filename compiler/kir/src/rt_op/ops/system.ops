@@ -354,6 +354,18 @@ AppSecretSet,
     std app.secret_set_id(service: String, name: String, value: String) -> nothing ! AppError
 AppSecretRemove,
     std app.secret_remove_id(service: String, name: String) -> nothing ! AppError
+/// A tray icon (spec 14.30, decision 0205): show one `a` pixels across,
+/// its RGBA bytes `b` (owned), with tooltip `c` (owned), giving the
+/// tray's number (can fail); tray `a`'s next click, 1 `Clicked`, 2
+/// `DoubleClicked`, 3 `RightClicked`, waiting for one while other tasks
+/// run (0 once the task is cancelled); and take tray `a` away
+/// (`runtime/native/src/rt_machine.rs`, `kavach_runtime_process::tray`).
+MachineTrayOpen,
+    std app.tray_open_id(width: Int, pixels: Bytes, tooltip: String) -> Int ! AppError
+MachineTrayNext,
+    std app.tray_next_id(id: Int) -> Int
+MachineTrayClose,
+    std app.tray_close_id(id: Int)
 // Lowered without an op of their own (`compiler/lower/src/lower_std.rs`).
 _,
     time.freeze(ms: Int)

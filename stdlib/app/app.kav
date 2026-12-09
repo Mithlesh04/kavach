@@ -11,10 +11,12 @@
 // `runtime/process/src/locale.rs`'s, keeping the screen awake
 // `runtime/process/src/awake.rs`'s, opening
 // `runtime/process/src/open.rs`'s, notifications
-// `runtime/process/src/notify.rs`'s and the secret store
-// `runtime/process/src/keychain.rs`'s.
+// `runtime/process/src/notify.rs`'s, the secret store
+// `runtime/process/src/keychain.rs`'s, and the tray icon
+// `std.app.tray`'s.
 
 use std.app
+pub use std.app.tray.{tray}
 
 /// Why a folder can't be had or made, a link or file opened, or a
 /// notification shown, or a secret read, kept or removed.

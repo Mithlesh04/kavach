@@ -1,6 +1,6 @@
 # 14.30 std.app
 
-What a desktop program or game needs from the system it runs on ([decision 0118](../../decisions/0118-app-folders-crash-reports-and-dialogs.md)): its own folders for saves, settings and caches, a report when it crashes, the system's dialogs, the person's languages and region, keeping the screen awake, opening a link or file with the program the person chose for it, showing a notification ([decision 0199](../../decisions/0199-notifications-by-hand.md)), and the secrets kept in the system's secret store.
+What a desktop program or game needs from the system it runs on ([decision 0118](../../decisions/0118-app-folders-crash-reports-and-dialogs.md)): its own folders for saves, settings and caches, a report when it crashes, the system's dialogs, the person's languages and region, keeping the screen awake, opening a link or file with the program the person chose for it, showing a notification ([decision 0199](../../decisions/0199-notifications-by-hand.md)), the secrets kept in the system's secret store, and an icon in the system's tray.
 
 ```kavach
 use std.app
@@ -192,6 +192,65 @@ fn saved_token() -> secret String? ! AppError uses Keychain {
 | Linux | Not built yet: the Secret Service (`org.freedesktop.secrets`, which GNOME Keyring and KWallet give) comes with D-Bus. Until then each call fails with `Unavailable` |
 | macOS | Not built yet: each call fails with `Unavailable` |
 
+**A tray icon.** A program that works in the background, as a chat program or a sync tool, shows a small icon in the system's tray (on Windows the notification area, beside the clock), so the person can reach it while its window is closed. `app.tray(icon, tooltip)` shows one, and `tray.events(send)` puts each click on it into `send`, the sending end of a channel (9.4), as `system.events` gives the machine's changes (14.25). Both need `Window`: the icon is on the screen ([decision 0205](../../decisions/0205-tray-icon-by-hand.md)).
+
+```kavach
+use std.app
+use std.fs
+use std.image
+
+fn main() ! Error uses Fs, Window, Console {
+    const icon = try image.decode(try fs.read_bytes("tray.png"))
+    const tray = try app.tray(icon, "Skyfall: syncing")
+    const (send, clicks) = Channel<TrayEvent>(capacity: 8)
+    spawn tray.events(send)
+    for click in clicks {
+        match click {
+            TrayEvent.Clicked => print("show the window"),
+            TrayEvent.DoubleClicked => print("open the inbox"),
+            TrayEvent.RightClicked => print("show the menu"),
+        }
+    }
+}
+```
+
+| Function | Does |
+|---|---|
+| `app.tray(icon: Image, tooltip: String) -> Tray ! AppError` | Shows `icon` (14.29) in the tray, and `tooltip` when the pointer rests on it, until the `Tray` drops |
+| `tray.events(send: Sender<TrayEvent>)` | Puts each click on the icon into `send`, in order, until its task is cancelled |
+
+| `TrayEvent` | Means |
+|---|---|
+| `Clicked` | The person clicked the icon with the main button, or chose it with the keyboard and pressed Enter or Space |
+| `DoubleClicked` | They clicked it twice quickly: the first click gives a `Clicked` before it, the second nothing more |
+| `RightClicked` | They clicked it with the other button, or pressed the menu key on it: where a program shows its menu |
+
+- The icon is at most 256 by 256 pixels. The system scales it to the tray's size (16 pixels on Windows at 100 % scale, more on screens with a larger scale), so a square picture of 32 or 64 pixels looks sharp. Its opacity is kept. A larger one fails with `Unavailable` before the system is asked: ``Unavailable(reason: "a tray icon is at most 256 by 256 pixels")``.
+- `tooltip` is plain text. Windows shows at most 127 UTF-16 units of it, so a longer one is cut there, never inside a character. A NUL character ends it.
+- The icon stays while its `Tray` lives, and goes when the `Tray` drops (6.1). A program may show several, each with a `Tray` of its own. A program ended without its `drop`s (5.8: `cli.exit`, Ctrl+C) leaves its icon until the person's pointer passes over it, when Windows removes it.
+- Call `events` once for each tray: a click goes to one call only. While `send` is full, `put` waits (9.4), and the clicks wait in order; none is lost.
+- When the system's tray starts again (on Windows, when Explorer restarts), the icon is shown again.
+- Changing the icon or the tooltip of a tray shown, a menu of its own, and balloon messages are not part of it (see the open questions).
+- Under `kavach test`, with `Window` faked (11.5, 11.8), nothing is shown: `app.tray` checks its icon as above, then gives a `Tray`, whose `events` gives the clicks the test scripted with `with Window = fake(tray: [...])`, then closes `send` and returns. A generated case scripts none, so `send` closes at once.
+
+```kavach
+test "a click on the tray icon is heard" uses Window with Window = fake(tray: [TrayEvent.Clicked, TrayEvent.RightClicked]) {
+    const icon = Image(width: 1, height: 1, pixels: [0, 0, 0, 255])
+    const tray = app.tray(icon, "Skyfall") catch e => panic(`{e}`)
+    const (send, clicks) = Channel<TrayEvent>(capacity: 4)
+    spawn tray.events(send)
+    assert clicks.take() == Taken.Item(value: TrayEvent.Clicked)
+    assert clicks.take() == Taken.Item(value: TrayEvent.RightClicked)
+    assert clicks.take() == Taken.Closed
+}
+```
+
+| System | How |
+|---|---|
+| Windows | `Shell_NotifyIconW` in the notification area. One thread of the runtime's own holds a window that is never shown, which hears every tray's clicks and Explorer's restart |
+| Linux | Not built yet: `app.tray` fails with `Unavailable`. It will offer a StatusNotifierItem on the session's D-Bus, which KDE shows, and GNOME with its AppIndicator extension |
+| macOS | Not built yet: `app.tray` fails with `Unavailable` (`NSStatusItem`) |
+
 ## Open questions
 
 - The line of each call in the list, which needs line tables (debug info) in built programs.
@@ -205,3 +264,6 @@ fn saved_token() -> secret String? ! AppError uses Keychain {
 - Notifications on Linux wait for D-Bus (`org.freedesktop.Notifications`), and on macOS for `UNUserNotificationCenter`, which needs a signed bundle.
 - For a maintainer's review (the secret store, 2026-12-08): `service` may not hold `/`, as Windows keys a credential by one name, `service/name`; a value is UTF-8 and at most 2,560 bytes everywhere; removing what isn't there does nothing; a Windows credential is kept on this machine only, not carried to others with a roaming profile; a value another program kept that isn't UTF-8 fails with `Unavailable`.
 - The secret store on Linux waits for D-Bus (the Secret Service), and on macOS for the Keychain's calls.
+- For a maintainer's review (the tray icon, 2026-12-09): it needs `Window`, not a capability of its own; it is made by hand on Windows, with no crate ([decision 0205](../../decisions/0205-tray-icon-by-hand.md)); there are three clicks, `Clicked`, `DoubleClicked` and `RightClicked`, with no place on the screen; a double click gives a `Clicked` first; an icon is at most 256 by 256 pixels; a long tooltip is cut, not refused; the icon goes when its `Tray` drops; under the fake `Window` a test scripts its clicks with `fake(tray: [...])`.
+- A tray icon's own menu, shown at a right click (with the window menus' items, 14.22), changing a tray's icon and tooltip while it shows, and its balloon messages.
+- The tray on Linux waits for D-Bus's StatusNotifierItem, and on macOS for `NSStatusItem`.

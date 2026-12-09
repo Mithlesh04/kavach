@@ -23,6 +23,8 @@ mod listen;
 #[cfg(windows)]
 #[path = "events_windows.rs"]
 mod listen;
+#[cfg(windows)]
+pub(crate) use listen::{hidden_window, pump};
 // macOS and the others: not yet (spec 14.25's open questions).
 #[cfg(not(any(target_os = "linux", windows)))]
 mod listen {

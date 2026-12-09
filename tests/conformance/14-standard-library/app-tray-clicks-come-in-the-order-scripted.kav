@@ -1,0 +1,35 @@
+// Rule: Under the fake `Window`, `with Window = fake(tray: [...])` gives the first tray icon's `events` those clicks, in order, then closes the channel and returns; another tray, or a test with no script, hears nothing.
+// Spec: 14.30, 11.8
+// expect test pass
+
+use std.app
+use std.image
+
+const script: [TrayEvent] = [TrayEvent.Clicked, TrayEvent.DoubleClicked, TrayEvent.RightClicked, TrayEvent.Clicked]
+
+/// Every click on `tray` until the channel closes.
+fn heard(tray: Tray) -> [TrayEvent] uses Window {
+    const (send, clicks) = Channel<TrayEvent>(capacity: 2)
+    spawn tray.events(send)
+    let out: [TrayEvent] = []
+    for c in clicks {
+        out.push(c)
+    }
+    out
+}
+
+fn dot() -> Image {
+    Image(width: 1, height: 1, pixels: [255, 0, 0, 255])
+}
+
+test "the first tray hears the scripted clicks in order" uses Window with Window = fake(tray: script) {
+    const first = app.tray(dot(), "Skyfall") catch e => panic(`{e}`)
+    const second = app.tray(dot(), "Other") catch e => panic(`{e}`)
+    assert heard(first) == script
+    assert heard(second).len() == 0
+}
+
+test "a fake with no script hears nothing" uses Window {
+    const tray = app.tray(dot(), "Skyfall") catch e => panic(`{e}`)
+    assert heard(tray).len() == 0
+}
