@@ -87,6 +87,9 @@ impl FnEmit<'_> {
                 None
             }
             ExprKind::Rt(kavach_kir::RtOp::StrLen, args) => self.str_len(&args[0]),
+            ExprKind::Rt(kavach_kir::RtOp::StrSplit, args) if crate::text::written(&args[1]) => {
+                self.split_by_text(e, args)
+            }
             ExprKind::Rt(kavach_kir::RtOp::BytesLen, args) => self.bytes_len(&args[0]),
             ExprKind::Rt(kavach_kir::RtOp::BytesData, args) => self.embedded_bytes(&args[0], e.ty),
             ExprKind::Rt(kavach_kir::RtOp::BytesAt, args) => {

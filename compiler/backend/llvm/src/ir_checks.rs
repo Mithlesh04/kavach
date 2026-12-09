@@ -265,3 +265,13 @@ fn an_integer_key_is_looked_up_in_the_loop_itself() {
     assert!(ir.contains("@kv_map_table_at("), "{ir}");
     assert!(!called_in_loop(&ir, "kv_map_table_at"), "{ir}");
 }
+
+/// `line.split(" ")` passes its separator as bytes: no text object is made
+/// for it each time round the loop (benchmarks/arenas `tokens`).
+#[test]
+fn a_written_separator_makes_no_text_object() {
+    let src = "fn main() {\n    let lines = [\"a b\", \"c d e\"]\n    let n = 0\n    for line in lines {\n        n += line.split(\" \").len()\n    }\n    print(n)\n}\n";
+    let Some(ir) = optimized(src) else { return };
+    assert!(called_in_loop(&ir, "kv_str_split_text"), "{ir}");
+    assert!(!called_in_loop(&ir, "kv_str_new"), "{ir}");
+}

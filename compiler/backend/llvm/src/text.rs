@@ -113,6 +113,25 @@ impl FnEmit<'_> {
         Some(n)
     }
 
+    /// `text.split(sep)` with `sep` written in the program and not empty:
+    /// the separator is passed as its bytes, so no text object is made for
+    /// it each time (`kv_str_split_text`).
+    pub(crate) fn split_by_text(&mut self, e: &Expr, args: &[Expr]) -> Option<String> {
+        let ExprKind::Str(sep) = &args[1].kind else {
+            return None;
+        };
+        let text = self.slot_of(&args[0]);
+        let (ptr, len) = self.m.text(sep);
+        let call = [
+            ("i64", text),
+            ("i64", ptr),
+            ("i64", len.to_string()),
+            ("i64", Self::code(e.ty)),
+            ("i32", e.line.to_string()),
+        ];
+        Some(self.call_rt("kv_str_split_text", "i64", &call, false))
+    }
+
     /// The item address held by `e` when it is a `for` variable that is a
     /// view of an item of a list of text (see `text_views`).
     pub(crate) fn text_view(&mut self, e: &Expr) -> Option<String> {
@@ -421,6 +440,12 @@ impl FnEmit<'_> {
         self.store_local(l, &changed);
         true
     }
+}
+
+/// Whether `e` is text written in the program, not empty: a separator
+/// `split_by_text` passes as bytes.
+pub(crate) fn written(e: &Expr) -> bool {
+    matches!(&e.kind, ExprKind::Str(text) if !text.is_empty())
 }
 
 /// The text of a block that is only a short literal (`else { "0" }` is

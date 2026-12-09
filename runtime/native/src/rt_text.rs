@@ -78,10 +78,8 @@ pub fn split_checked(a: i64, b: i64, code: i64, line: i32) -> i64 {
     split_with(a, b, code, line, |_, part, item| new_text(part, item))
 }
 
-/// `text.split(sep)` (both owned): the text is read in place, and a
-/// one-byte separator is found with a byte search. Short parts go
-/// straight into the list's items (`text_items.rs`), with no objects;
-/// each long one is the object `long` makes of the text and the part.
+/// `text.split(sep)` (both owned): `split_by`, with the separator read
+/// where it is.
 pub(crate) fn split_with(
     a: i64,
     b: i64,
@@ -89,15 +87,47 @@ pub(crate) fn split_with(
     line: i32,
     long: impl Fn(&str, &str, Type) -> i64,
 ) -> i64 {
-    if with_str(b, str::is_empty) {
+    let list = with_str(b, |sep| split_by(a, sep, code, line, long));
+    release(b);
+    list
+}
+
+/// `text.split(sep)` with `sep` written in the program, as generated code
+/// calls it (`a` owned): no object is made for the separator.
+///
+/// # Safety
+/// `sep` points to `len` bytes of UTF-8 that live as long as the program.
+#[unsafe(no_mangle)]
+pub unsafe extern "C-unwind" fn kv_str_split_text(
+    a: i64,
+    sep: *const u8,
+    len: usize,
+    code: i64,
+    line: i32,
+) -> i64 {
+    // SAFETY: the caller's promise above.
+    let sep = unsafe { crate::rt::text(sep, len) };
+    split_by(a, sep, code, line, |_, part, item| new_text(part, item))
+}
+
+/// `text.split(sep)` (`a` owned): the text is read in place, and a
+/// one-byte separator is found with a byte search. Short parts go
+/// straight into the list's items (`text_items.rs`), with no objects;
+/// each long one is the object `long` makes of the text and the part.
+fn split_by(
+    a: i64,
+    sep: &str,
+    code: i64,
+    line: i32,
+    long: impl Fn(&str, &str, Type) -> i64,
+) -> i64 {
+    if sep.is_empty() {
         crate::rt::panic_with(
             "`split(\"\")` has no separator to split at: use `chars()` for the characters (spec 14.2)",
             line,
         );
     }
     let item = text_item(code);
-    let sep = str_of(b);
-    release(b);
     let words: Vec<u64> = with_str(a, |s| {
         let mut long = |part: &str| long(s, part, item);
         match sep.as_bytes() {
@@ -107,7 +137,7 @@ pub(crate) fn split_with(
                 let n = s.bytes().filter(|b| *b == byte).count() + 1;
                 crate::text_items::split_at_byte_with(s, byte, n, &mut long)
             }
-            _ => text_words_with(s.split(sep.as_str()), 0, long),
+            _ => text_words_with(s.split(sep), 0, long),
         }
     });
     release(a);
