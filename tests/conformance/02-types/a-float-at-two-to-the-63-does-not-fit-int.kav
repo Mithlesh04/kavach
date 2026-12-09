@@ -1,0 +1,15 @@
+// Rule: `Int`'s range ends at 2⁶³ − 1, so converting the float 2⁶³ panics, while -2⁶³ fits.
+// Spec: 2.1, 5.6
+// expect output: -9223372036854775808
+// expect output: 9223372036854774784
+// expect panic: doesn't fit in Int
+
+fn whole(x: Float) -> Int {
+    Int(x)
+}
+
+fn main() {
+    print(whole(-9223372036854775808.0))
+    print(whole(9223372036854774784.0))
+    print(whole(9223372036854775808.0))
+}

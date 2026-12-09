@@ -26,9 +26,11 @@ Each suite's README gives the compilers and their flags, how many runs there wer
 
 From 2026-11-02 to 2026-11-17, Kavach spread some loops over all cores by itself ([decision 0031](../docs/decisions/0031-loops-on-all-cores.md)); since then a loop uses all cores only when written `on cores` ([decision 0126](../docs/decisions/0126-loops-on-one-core-unless-on-cores.md)). Rows known to have compared Kavach on all cores with another language on one are split into a one-core and an all-core row in their README, with *to measure* where a new run is needed. A row measured in those days whose Kavach program sums whole numbers in a long loop should be measured again before its ratio is quoted.
 
+Every suite with a C++ twin, measured in one sweep and ranked by how far Kavach is behind: [sweep.md](sweep.md) (2026-12-09).
+
 ## Running them
 
-`sh scripts/run-benchmarks.sh [kavach] [folder]` on Linux or WSL. To set up a Windows machine, see [windows-setup.md](../docs/architecture/windows-setup.md).
+`sh scripts/run-benchmarks.sh [kavach] [folder]` on Linux or WSL; with `PIN=<cpu>`, every one-core row runs both sides on that one CPU. To set up a Windows machine, see [windows-setup.md](../docs/architecture/windows-setup.md).
 
 ## Benchmarks
 

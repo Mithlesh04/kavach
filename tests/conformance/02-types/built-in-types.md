@@ -35,6 +35,7 @@ Conformance tests for spec section [2.1 Built-in types](../../../docs/spec/02-ty
 | 2.1, 1.8 | [a-char-is-not-a-string.kav](a-char-is-not-a-string.kav) | A `Char` is one character, not text: it can't be compared with a `String` or joined to one with `+`. | compile error |
 | 2.1, 1.7 | [a-char-literal-holds-one-character.kav](a-char-literal-holds-one-character.kav) | A `Char` literal holds exactly one character; two are text and need double quotes. | compile error |
 | 2.1, 5.6 | [a-float-too-big-for-int-panics.kav](a-float-too-big-for-int-panics.kav) | a float past `Int`'s range doesn't fit it, so converting it panics instead of saturating. | panic |
+| 2.1, 5.6 | [a-float-at-two-to-the-63-does-not-fit-int.kav](a-float-at-two-to-the-63-does-not-fit-int.kav) | `Int`'s range ends at 2⁶³ − 1, so converting the float 2⁶³ panics, while -2⁶³ fits. | panic |
 | 2.1, 1.7 | [a-literal-takes-the-type-of-the-other-operand.kav](a-literal-takes-the-type-of-the-other-operand.kav) | A literal next to a sized number takes that number's type, so it must fit it. | compile error |
 | 2.1 | [a-negative-literal-does-not-fit-an-unsigned-type.kav](a-negative-literal-does-not-fit-an-unsigned-type.kav) | A negative constant doesn't fit an unsigned type, so writing one there is a compile error. | compile error |
 | 2.1, 5.6 | [a-negative-number-to-unsigned-panics.kav](a-negative-number-to-unsigned-panics.kav) | a negative number doesn't fit an unsigned type, so converting it panics. | panic |

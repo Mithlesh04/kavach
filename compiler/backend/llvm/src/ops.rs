@@ -296,12 +296,7 @@ impl FnEmit<'_> {
             }
             (_, Type::F32) => self.val(format!("uitofp {} {v} to float", llvm_type(from))),
             (Type::F64, _) => {
-                let args = [
-                    ("double", v.to_string()),
-                    ("i32", Self::code(to)),
-                    ("i32", line),
-                ];
-                let wide = self.call_rt("kv_float_to_int", "i64", &args, false);
+                let wide = self.float_to_int(v, to, line);
                 narrow(self, wide)
             }
             (_, Type::F64) if from.is_signed() => {
@@ -325,5 +320,88 @@ impl FnEmit<'_> {
                 narrow(self, in_range)
             }
         }
+    }
+
+    /// `Int(f)` and the other whole-number types from a `Float`: cut to a
+    /// whole number in line when it fits, else the runtime, which panics
+    /// with the value (spec 2.1). Both of a type's ends are powers of two,
+    /// so a float compares with them exactly, and NaN fails the compares.
+    fn float_to_int(&mut self, v: &str, to: Type, line: String) -> String {
+        let rt = |g: &mut Self| {
+            let args = [
+                ("double", v.to_string()),
+                ("i32", Self::code(to)),
+                ("i32", line.clone()),
+            ];
+            g.call_rt("kv_float_to_int", "i64", &args, false)
+        };
+        if !to.is_int() {
+            return rt(self);
+        }
+        let bits = to.bits() - u32::from(to.is_signed());
+        let lo = if to.is_signed() {
+            -(2f64.powi(bits as i32))
+        } else {
+            0.0
+        };
+        let past = 2f64.powi(bits as i32);
+        self.m
+            .declare("llvm.trunc.f64", "double", &["double"], false);
+        let t = self.val(format!("call double @llvm.trunc.f64(double {v})"));
+        let low = self.val(format!("fcmp oge double {t}, 0x{:016X}", lo.to_bits()));
+        let high = self.val(format!("fcmp olt double {t}, 0x{:016X}", past.to_bits()));
+        let fits = self.val(format!("and i1 {low}, {high}"));
+        let result = self.slot(Type::I64);
+        let (fast, slow, done) = (self.label(), self.label(), self.label());
+        self.cond_br(&fits, &fast, &slow);
+        self.start(&fast);
+        let cut = if to == Type::U64 { "fptoui" } else { "fptosi" };
+        let whole = self.val(format!("{cut} double {t} to i64"));
+        self.ins(format!("store i64 {whole}, ptr {result}"));
+        self.br(&done);
+        self.start(&slow);
+        let panicked = rt(self);
+        if !panicked.is_empty() {
+            self.ins(format!("store i64 {panicked}, ptr {result}"));
+        }
+        self.br(&done);
+        self.start(&done);
+        self.val(format!("load i64, ptr {result}"))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    /// `Int(f)` is cut in line where it fits, between `Int`'s ends -2⁶³
+    /// and 2⁶³; `UInt64(f)` as an unsigned number. Only a float that
+    /// doesn't fit calls the runtime, which panics (spec 2.1).
+    #[test]
+    fn a_float_into_a_whole_number_is_cut_in_line() {
+        let src = "fn cell(x: Float) -> Int {
+    Int(x / 16.0)
+}
+
+fn big(x: Float) -> UInt64 {
+    UInt64(x)
+}
+
+fn main() {
+    print(`{cell(100.0)} {big(5.5)}`)
+}
+";
+        let c = kavach_driver::compile(src, "main.kav", Default::default());
+        let program = kavach_lower::lower(&c).expect("lowers");
+        let ir = crate::emit(&program);
+        assert!(ir.contains("call double @llvm.trunc.f64("), "{ir}");
+        assert!(
+            ir.contains("fptosi double") && ir.contains("fptoui double"),
+            "{ir}"
+        );
+        let ends = [
+            "0xC3E0000000000000",
+            "0x43E0000000000000",
+            "0x43F0000000000000",
+        ];
+        assert!(ends.iter().all(|e| ir.contains(e)), "{ir}");
     }
 }

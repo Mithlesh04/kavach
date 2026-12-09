@@ -274,6 +274,12 @@ impl<'a> Lowerer<'a> {
                 return self.variant_value(ty, &name.name, Vec::new(), line, name.span);
             }
         }
+        if !optional
+            && !self.distinct_expr(base)
+            && let Some(number) = self.const_field(base, name, ty, line)?
+        {
+            return Ok(number);
+        }
         let value = self.expr(base)?;
         // A distinct type's `value` is itself (spec 2.21).
         if !optional && self.distinct_expr(base) {

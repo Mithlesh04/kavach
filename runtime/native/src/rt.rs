@@ -442,7 +442,9 @@ pub extern "C-unwind" fn kv_float_to_int(f: f64, to: i32, line: i32) -> i64 {
     let to = type_of(to as i64);
     let (lo, hi) = range(to);
     let t = f.trunc();
-    if !t.is_finite() || t < lo as f64 || t > hi as f64 {
+    // `hi + 1` is a power of two, so the float compares with it exactly:
+    // `hi as f64` rounds up to it, and 2⁶³ would pass as `Int`.
+    if !t.is_finite() || t < lo as f64 || t >= (hi + 1) as f64 {
         panic_with(
             &format!("{} doesn't fit in {}", format_float(f), to.kavach_name()),
             line,

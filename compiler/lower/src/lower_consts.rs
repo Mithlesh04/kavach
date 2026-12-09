@@ -30,6 +30,9 @@ pub(crate) struct Consts<'a> {
     lists: HashMap<DefId, usize>,
     /// How many are kept once per thread: the next one's number.
     kept: u32,
+    /// The fields of each constant that is a record of numbers written
+    /// out, which a field read takes as they are.
+    fields: HashMap<DefId, Vec<ir::Expr>>,
 }
 
 impl<'a> Lowerer<'a> {
@@ -109,6 +112,40 @@ impl<'a> Lowerer<'a> {
         })
     }
 
+    /// `base.field` when `base` names a module constant that is a record of
+    /// numbers written out (`const dark = Colour(r: 0.1, g: 0.1, b: 0.12)`):
+    /// the field's own number, as if written there, with no read of the
+    /// constant, which costs two runtime calls when it is kept (spec 1.13).
+    pub(crate) fn const_field(
+        &mut self,
+        base: &'a ast::Expr,
+        field: &ast::Ident,
+        ty: Type,
+        line: u32,
+    ) -> Lowered<Option<ir::Expr>> {
+        let ast::ExprKind::Name(id) = &base.kind else {
+            return Ok(None);
+        };
+        let def = self.c.resolution.uses.get(&id.span.start).copied();
+        let Some(def) =
+            def.filter(|d| self.consts.values.contains_key(d) && !self.local_ids.contains_key(d))
+        else {
+            return Ok(None);
+        };
+        self.const_fn(def, id.span)?;
+        let Some(fields) = self.consts.fields.get(&def).cloned() else {
+            return Ok(None);
+        };
+        let record = self.ty_of(self.consts.values[&def])?;
+        if !matches!(self.shapes.shape(record), Some(Shape::Record { .. })) {
+            return Ok(None);
+        }
+        let (index, _) = self.field_index(record, &field.name, field.span)?;
+        let mut value = fields[index as usize].clone();
+        value.line = line;
+        self.coerce(value, ty).map(Some)
+    }
+
     /// The function that works out constant `def`, made now if not yet.
     fn const_fn(&mut self, def: DefId, span: ast::Span) -> Lowered<FuncId> {
         if let Some(&f) = self.consts.made.get(&def) {
@@ -122,6 +159,9 @@ impl<'a> Lowerer<'a> {
         let locals = self.locals.clone();
         self.restore_function(saved);
         let lowered = lowered?;
+        if let Some(fields) = numbers_written_out(&lowered) {
+            self.consts.fields.insert(def, fields.to_vec());
+        }
         let lowered = match self.kept(&lowered) {
             true => self.kept_value(lowered),
             false => lowered,
@@ -232,6 +272,24 @@ impl<'a> Lowerer<'a> {
     }
 }
 
+/// The fields of `e` when it is a record of numbers, booleans and
+/// characters written out (`Colour(r: 0.1, g: 0.1, b: 0.12)`).
+fn numbers_written_out(e: &ir::Expr) -> Option<&[ir::Expr]> {
+    fn number(e: &ir::Expr) -> bool {
+        match &e.kind {
+            K::Int(_) | K::Float(_) | K::Bool(_) | K::Char(_) => true,
+            K::Unary(_, x) | K::Convert(x, _) => number(x),
+            _ => false,
+        }
+    }
+    match &e.kind {
+        K::Record { variant: 0, fields } if fields.iter().all(|f| !f.ty.is_ref() && number(f)) => {
+            Some(fields)
+        }
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use kavach_kir::ir::{ExprKind, RtOp};
@@ -270,5 +328,49 @@ fn main() {
         }
         assert!(!slots.is_empty(), "`table` is kept");
         assert!(slots.iter().all(|n| *n == 0), "{slots:?}");
+    }
+
+    /// A field of a constant that is a record of numbers written out is
+    /// read as its number: no code reads the constant's value for it, so
+    /// a loop that reads its fields keeps them in registers.
+    #[test]
+    fn a_field_of_a_record_of_numbers_written_out_is_its_number() {
+        let src = "type Colour {
+    r: Float32
+    g: Float32
+    b: Float32
+}
+
+const dark = Colour(r: 0.1, g: 0.1, b: 0.12)
+
+fn main() {
+    let sum: Float32 = 0.0
+    for _ in 0..3 {
+        sum += dark.r + dark.b
+    }
+    print(`{sum} {dark.g}`)
+}
+";
+        let c = kavach_driver::compile(src, "t.kav", Default::default());
+        let program = crate::lower(&c).expect("lowers");
+        // A read of `dark` is a call of its function, or that function
+        // inlined: a field of a call, or one more test of whether this
+        // thread keeps it. Only the read at the program's start is left.
+        let (mut field_of_call, mut tests) = (false, 0);
+        for f in &program.functions {
+            kavach_kir::walk::any_in_block(&f.body, &mut |e| {
+                match &e.kind {
+                    ExprKind::GetField(base, _) => {
+                        field_of_call |=
+                            matches!(&base.kind, ExprKind::Call(_, args) if args.is_empty())
+                    }
+                    ExprKind::Rt(RtOp::ConstHas, _) => tests += 1,
+                    _ => {}
+                }
+                false
+            });
+        }
+        assert!(!field_of_call, "a field is read from `dark`'s value");
+        assert!(tests <= 1, "`dark` is read {tests} times");
     }
 }
