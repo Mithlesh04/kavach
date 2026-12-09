@@ -1,0 +1,16 @@
+// Rule: A `gpu fn` takes and gives records of one field: a `map` of them gives the CPU's items.
+// Spec: 15.1, 15.2
+// expect output: [Shift(dx: 2.0), Shift(dx: 6.0)]
+
+type Shift {
+    dx: Float32
+}
+
+gpu fn grow(s: Shift) -> Shift {
+    Shift(dx: s.dx * 2.0)
+}
+
+fn main() {
+    const xs = [Shift(dx: 1.0), Shift(dx: 3.0)]
+    print(xs.map(grow))
+}

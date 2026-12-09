@@ -12,7 +12,7 @@
 //! a frame not shown yet), as the GPU would change it for them too.
 
 use super::kept::{self, drawn, fetch, resident, viewed};
-use super::{PENDING, finish_late, message, slot, with_kernel_bytes, word, worth_it};
+use super::{PENDING, finish_late, message, slot, with_kernel_bytes, word, word_type, worth_it};
 use crate::heap::{obj, release, shape, slot_types, with_str};
 use crate::rt::panic_with;
 use crate::shapes::items_of;
@@ -195,12 +195,8 @@ fn check(kernel: &str, n: usize, held: &[i64], info: &[u32], line: i32) {
         }
         let item = crate::flat::item_type(obj(l).ty());
         let width = words_per_item(l).unwrap_or(1);
-        let type_at = |j: usize| match width {
-            1 => item,
-            w => crate::flat::field_type(item, j % w),
-        };
         let slots: Vec<u64> = (bytes.as_chunks::<4>().0.iter().enumerate())
-            .map(|(j, b)| slot(u32::from_le_bytes(*b), type_at(j)))
+            .map(|(j, b)| slot(u32::from_le_bytes(*b), word_type(item, j, width)))
             .collect();
         PENDING.with(|p| p.borrow_mut().push_back((slots, item, width)));
     }

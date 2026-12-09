@@ -10,8 +10,9 @@
 
 use std::process::Command;
 
-/// The chapter's tests of lists kept on the GPU.
-const KEPT: [(&str, &str); 9] = [
+/// The chapter's tests of lists kept on the GPU: a `map`'s results stay
+/// there too.
+const KEPT: [(&str, &str); 10] = [
     (
         "sets",
         include_str!("../../../tests/conformance/15-gpu/gpu-kept-list-sets-items-in-place.kav"),
@@ -53,6 +54,10 @@ const KEPT: [(&str, &str); 9] = [
         include_str!(
             "../../../tests/conformance/15-gpu/gpu-atomics-min-max-and-compare-exchange.kav"
         ),
+    ),
+    (
+        "one-field",
+        include_str!("../../../tests/conformance/15-gpu/gpu-fn-maps-records-of-one-field.kav"),
     ),
 ];
 

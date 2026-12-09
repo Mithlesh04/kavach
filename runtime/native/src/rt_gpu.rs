@@ -92,6 +92,15 @@ fn finish_late() {
     }
 }
 
+/// The type of word `j` of items of type `t`, `width` words each: a
+/// record's or tuple's field, even when it has only one.
+pub(super) fn word_type(t: Type, j: usize, width: usize) -> Type {
+    match shape(t) {
+        Shape::Record { .. } | Shape::Tuple(_) => crate::flat::field_type(t, j % width),
+        _ => t,
+    }
+}
+
 /// `KAVACH_GPU=check` (spec 15.2): the CPU's `list` against the GPU's,
 /// floats compared with `near`; gives `list`.
 fn check(list: i64, line: i32) -> i64 {
@@ -99,21 +108,20 @@ fn check(list: i64, line: i32) -> i64 {
         return list;
     };
     // Records and tuples are compared field by field, in the flat list's
-    // words or each item's own; other items one by one.
-    let cpu: Vec<u64> = match width {
-        1 => items_of(list).iter().copied().collect(),
-        _ if boxed_records(obj(list).ty()) => (items_of(list).iter())
+    // words or each item's own, even with one field; other items one by
+    // one.
+    let ty = obj(list).ty();
+    let cpu: Vec<u64> = if boxed_records(ty) {
+        (items_of(list).iter())
             .flat_map(|r| crate::heap::slots(*r as i64).to_vec())
-            .collect(),
-        w => {
-            let words = crate::heap::list_len_items_pub(list) * w;
-            crate::heap::slots(list)[..words].to_vec()
-        }
+            .collect()
+    } else if crate::flat::width(ty) > 0 {
+        let words = crate::heap::list_len_items_pub(list) * width;
+        crate::heap::slots(list)[..words].to_vec()
+    } else {
+        items_of(list).iter().copied().collect()
     };
-    let type_at = |j: usize| match width {
-        1 => t,
-        w => crate::flat::field_type(t, j % w),
-    };
+    let type_at = |j: usize| word_type(t, j, width);
     let same = |j: usize, a: u64, b: u64| match type_at(j) {
         Type::F32 => {
             let (x, y) = (f32_of(a as i64), f32_of(b as i64));
@@ -390,7 +398,7 @@ fn map(list: i64, closure: i64, text: i64, code: i64, line: i32, stay: bool) -> 
                 // A flat list of records or tuples: their fields, slot by
                 // slot; when they stay on the GPU, `fetch` writes them.
                 false if stay => crate::heap::alloc_words(list_ty, vec![0; n * width]),
-                false if width > 1 => {
+                false if crate::flat::width(list_ty) > 0 || boxed => {
                     let fields: Vec<u64> = (0..n * width)
                         .map(|j| {
                             let w = crate::flat::get_item(&out, j, 4) as u32;
@@ -419,12 +427,13 @@ fn map(list: i64, closure: i64, text: i64, code: i64, line: i32, stay: bool) -> 
         }
         Ok(_) => {
             // The CPU runs it too, and `check` compares the two.
-            let type_at = |j: usize| match width {
-                1 => result,
-                w => crate::flat::field_type(result, j % w),
-            };
             let slots: Vec<u64> = (0..n * width)
-                .map(|j| slot(crate::flat::get_item(&out, j, 4) as u32, type_at(j)))
+                .map(|j| {
+                    slot(
+                        crate::flat::get_item(&out, j, 4) as u32,
+                        word_type(result, j, width),
+                    )
+                })
                 .collect();
             PENDING.with(|p| p.borrow_mut().push_back((slots, result, width)));
             0
