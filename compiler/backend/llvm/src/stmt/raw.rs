@@ -11,10 +11,11 @@ use kavach_kir::walk::{any_in_block, sets_local};
 
 impl FnEmit<'_> {
     /// The lists the body writes as `list[var] = value` (plain number
-    /// items) and uses in no other way: once the loop is proven in range
-    /// and the list unshared, those stores can't panic, can't copy, and
-    /// change neither the buffer nor the length, so the fast copy writes
-    /// straight through the buffer.
+    /// items, or records stored flat) and otherwise only reads by index:
+    /// once the loop is proven in range and the list unshared, those
+    /// stores can't panic, can't copy, and change neither the buffer nor
+    /// the length, so the fast copy writes straight through the buffer,
+    /// and reads it through a view held for the loop (`hold_raw_sets`).
     pub(super) fn raw_set_targets(&self, var: Local, body: &Block) -> Vec<Local> {
         if kavach_kir::walk::sets_local(body, var) {
             return Vec::new();
@@ -31,24 +32,8 @@ impl FnEmit<'_> {
             let receiver =
                 matches!(args[0].kind, ExprKind::Local(x) | ExprKind::Move(x) if x == *l);
             let by_var = matches!(args[1].kind, ExprKind::Local(x) if x == var);
-            let own = |e: &Expr| {
-                let mut found = false;
-                kavach_kir::walk::any_in_block(
-                    &Block {
-                        stmts: Vec::new(),
-                        value: Some(Box::new(e.clone())),
-                    },
-                    &mut |x| {
-                        found |= matches!(
-                            x.kind,
-                            ExprKind::Local(y) | ExprKind::Move(y) if y == *l
-                        );
-                        false
-                    },
-                );
-                found
-            };
-            if receiver && by_var && self.plain_items(value.ty) && !own(&args[2]) {
+            let items = self.plain_items(value.ty) || self.flat_width(value.ty) > 0;
+            if receiver && by_var && items {
                 match ours.iter_mut().find(|(x, _)| x == l) {
                     Some((_, n)) => *n += 1,
                     None => ours.push((*l, 1)),
@@ -56,20 +41,51 @@ impl FnEmit<'_> {
             }
         }
         // Any other mention of the list, anywhere in the body, rules it
-        // out: another read, another assignment, a copy, a call taking it.
+        // out: another assignment, a copy, a call taking it. Reading an
+        // item (`list[j]`, `list[j].x`, the stored value included) is
+        // fine: it runs before the store, and the store changes no
+        // buffer or length.
         ours.retain(|&(l, n)| {
-            let (mut reads, mut assigns) = (0, 0);
+            let (mut reads, mut indexed, mut assigns) = (0, 0, 0);
             kavach_kir::walk::any_in_block(body, &mut |e| {
-                match e.kind {
-                    ExprKind::Local(x) | ExprKind::Move(x) if x == l => reads += 1,
-                    ExprKind::Assign(x, _) if x == l => assigns += 1,
+                match &e.kind {
+                    ExprKind::Local(x) | ExprKind::Move(x) if *x == l => reads += 1,
+                    ExprKind::Assign(x, _) if *x == l => assigns += 1,
+                    ExprKind::Index(b, i)
+                        if matches!(b.kind, ExprKind::Local(x) if x == l)
+                            && kavach_kir::walk::keeps_base(b, i) =>
+                    {
+                        indexed += 1
+                    }
                     _ => {}
                 }
                 false
             });
-            reads == n && assigns == n
+            reads == n + indexed && assigns == n
         });
         ours.into_iter().map(|(l, _)| l).collect()
+    }
+
+    /// In the fast copy of a loop, each list of `raw_set_targets` keeps
+    /// its buffer `ptr` and its length: its reads at the loop's variable
+    /// need no check (the loop was proven in range), and the rest read the
+    /// held view. Gives the lists, for `let_go`.
+    pub(super) fn hold_raw_sets(&mut self, raw: &[(Local, Local, String)]) -> Vec<Local> {
+        let mut held = Vec::new();
+        for (list, var, ptr) in raw {
+            self.unchecked.push((*list, *var));
+            if self.steady[*list as usize].is_some() {
+                continue;
+            }
+            let value = self.load_local(*list).expect("a list");
+            let len = self.load_at(&value, LEN);
+            let (p, n) = (self.slot(Type::I64), self.slot(Type::I64));
+            self.ins(format!("store i64 {ptr}, ptr {p}"));
+            self.ins(format!("store i64 {len}, ptr {n}"));
+            self.steady[*list as usize] = Some((p, n));
+            held.push(*list);
+        }
+        held
     }
 
     /// Lists the body grows by exactly one `push` per round, of plain

@@ -8,6 +8,7 @@ Arithmetic over large data (to-do item 1: the math target). Each program is smal
 | `dot` | The dot product of two 20-million-float lists, 10 times; the sum's order is fixed, so neither language may widen it |
 | `scale` | Element-wise `y[i] = x[i] * 2.5 + 1.0` over 20 million floats, 10 times: every element stands alone |
 | `roots` | `sqrt` over 20 million floats, 10 times; exactly rounded, so doing several at once is allowed |
+| `vectors` | A million particles, positions and velocities as `Vec3`s (`std.vec`), moved 20 times (`p + v * 0.016`), adding up the dot products: small records made, read and stored back in a list. The C++ twin uses a struct with operators |
 | `matmul` | The product of two 1024 × 1024 float matrices, 4 times, as `Tensor`s (spec 14.33): each item adds its products in order, the C++ loop's order, so both give the same bits. Kavach's product uses all cores; `cpp/matmul_cores.cpp` is the C++ loop on all cores (`g++ -O2 -fopenmp`). Also in NumPy (`numpy/`) and Eigen (`eigen/`), below |
 
 Run them (Linux or WSL):
@@ -43,6 +44,16 @@ The target is **20× as fast as C++** (0.05), from SIMD and all cores; reaching 
 2. **No checks inside a proven loop.** For `for i in 0..n { ys[i] = … }`, one check before the loop (the range fits, and `ys` is unshared) covers every round, so the fast copy stores straight through the buffer and LLVM may use vector instructions; when the check fails, the loop runs as written, checking each round. `roots` went 20× faster in all: 4695 → 229 ms.
 
 What remains for 20×: reordered sums where the program asks for them, and splitting such loops across cores. Tried and measured (2026-11-01): tagging only float-store functions with AVX2 did make `roots` 4 square roots wide (`llvm.sqrt.v4f64`), but no faster than the baseline's 2-wide — the loop is bound by memory as much as by `sqrt` — so it stays off.
+
+## Small records: `vectors`
+
+Measured 2026-12-09 on the build server (Linux, 64 threads, other jobs running; not the machine above), each program pinned to one core with `taskset`, best of 9, Kavach and C++ in turns; Kavach built by a debug compiler of the same tree (the program's code is the same as a release compiler's). Both print the same result.
+
+| Kavach before ms | Kavach after ms | C++ ms (`g++ -O2`) | Ratio after |
+|---|---|---|---|
+| 1,992 | 99 | 141 | **0.70** |
+
+Before, every `Vec3` read from the list was an object made and freed each round. Now a record read from a list of plain records is read field by field where the list keeps it, and stored back the same way with no check in the loop ([optimizer review, item 7](../../docs/architecture/optimizer-review.md#item-7-small-records-as-plain-values-2026-12-09)). To measure on the machine above, against C++ on one core.
 
 ## Products against NumPy and Eigen
 

@@ -285,7 +285,7 @@ Ranked by benefit for its cost. "6.1 risk" is the risk of breaking spec 6.1's "N
 | 4 | **Done 2026-12-02.** **Text constants made once per function**, not per read in a loop (hoisted to a local; reads retain it) | medium: an allocation per round in loops with labels or keys | small (KIR pass) | none: text is a value, changes copy | IR check: no `kv_str_new` in the loop |
 | 5 | **Done 2026-12-02.** **Fixed baseline CPU for Cranelift object files**; host features only for the JIT | portability, not speed | small (`cranelift/src/object.rs`, `library.rs`) | none | an object built on a newer machine has no AVX instructions (check with `llvm-objdump`) |
 | 6 | **Done 2026-12-02.** **Split `kv_rt` by family** (lists, maps, text, numbers) | about 760 KB off every program that pushes | medium (shared files `rt_data.rs`, `rt_op/groups.rs`) | none | a second size budget; a release size test |
-| 7 | **`sroa` for records chosen by `if`/`match`, and for records with heap fields** | medium: allocations in "best so far" loops and records with text | medium (`sroa.rs`, `sroa/rewrite.rs`) | low-medium: heap fields need correct retains on rebuild; `Drop` stays excluded | `sroa/tests.rs`; chapter 6 copy test per form |
+| 7 | **Partly done 2026-12-09** (records with heap fields left; [below](#item-7-small-records-as-plain-values-2026-12-09)). **`sroa` for records chosen by `if`/`match`, and for records with heap fields** | medium: allocations in "best so far" loops and records with text | medium (`sroa.rs`, `sroa/rewrite.rs`) | low-medium: heap fields need correct retains on rebuild; `Drop` stays excluded | `sroa/tests.rs`; chapter 6 copy test per form |
 | 8 | **Checked sums in blocks** (vector add with a bounds test, the checked loop as fallback) | high for sums and fused chains | medium (KIR pass on `Fallback`, LLVM backend) | medium: must panic at the same item; the fallback re-runs the block from its start | IR check `<2 x i64>`; overflow-mid-block conformance test; `math` `sum` 1-core row |
 | 9 | **Attributes on runtime declarations** where they are true (`willreturn`, `memory(...)`; for allocators `allockind` and `noalias`, after #10) | medium: LLVM deletes dead allocations and keeps values in registers across calls | small per function, but each must be proven | medium: a wrong attribute is a silent miscompile | IR check: the chain probe's `kv_record` disappears once its result is unused |
 | 10 | **Pointers as `ptr`, not `i64`**, with `noalias` or alias scopes for lists | medium: better alias analysis and vectorization | large (the whole LLVM backend) | low | vectorizer remarks on two-list loops |
@@ -339,6 +339,31 @@ Measured on Windows with release compilers of the same tree, before (commit `953
 12. **A retain and its release cancel** (LLVM backend). `retain` in `compiler/backend/llvm/src/heap.rs` no longer writes its count update at once. It waits for the next instruction that could read or change a count, or free: a call, a store, a header load, a branch or a label. `leaves_counts` lists what may pass: addresses, conversions, and loads of locals, items and fields. A release of the same value before then cancels both, and neither is written. It fires where a field is read from a value that is itself read from a field: what an interface value holds (`s.label` after `s is Circle`), a frozen or generic value; and on a value evaluated as a statement (the last line of a lambda's or `spawn`'s block). In 881 programs (the benchmarks and conformance chapters 2, 3 and 6, built to IR), 24 such pairs before, none after. IR check: `a_retain_and_its_release_with_nothing_between_cancel` (the field read adds no path to `kv_free`; 7 before, 6 after, as many as the program without the read). Test: `06-memory/a-field-read-through-an-interface-value-leaves-it-as-it-is.kav`. Speed: that probe's loop, 10 million rounds, 57.5 → 54.0 ms (15 runs). Cranelift is unchanged.
 
    **Left out:** pairs whose release reads the value again from a local. `s is Circle` copies `s` into a temporary (retained), then moves it into the check, which releases it: two names for one value in the IR. Copy propagation in KIR would remove those; it is a pass of its own.
+
+## Item 7: small records as plain values (2026-12-09)
+
+The game engine's hot loops (to-do step 7 item 3 (11), game task T-G-28) move small records of numbers: `ps[i] = ps[i] + vs[i] * 0.016` over a list of `Vec3`s. The pieces, in the order they pay:
+
+1. **Built: an item of a flat list read into a record local splits.** `let p = xs[i]` (and an inlined call's argument `xs[i]`) became an object made from the list's buffer every round. `sroa` now splits it: each field is read where the list keeps it (`xs[i].x`), the index worked out once (`compiler/passes/src/sroa/scan.rs`, `rewrite.rs`).
+2. **Built: a record chosen by `if` or `match` splits** (section 2, gap 1): each branch stores its own fields.
+3. **Built: `xs[i].x = v` on a flat list changes no boxed copy.** The item is taken into a local, split, changed and stored back; a split record stored into or pushed onto a flat list goes in field by field.
+4. **Built (LLVM): flat stores in a counted loop go straight into the buffer.** `raw_set_targets` (`backend/llvm/src/stmt/raw.rs`) took only lists of numbers that the loop never read. It now takes flat lists of records too, and lists the loop reads by index; one check before the loop (in range, unshared), then plain stores. Each flat store also goes through the item's view, the address reads use, so LLVM forwards a field written and read back in the same round: written through another address, the read stalled on the store (224 against 98 ms on the benchmark below, measured with and without this piece). Cranelift is unchanged: it keeps every check, and the results are the same.
+5. **Left: records with heap fields** (section 2, gap 2), and a record inside a list of such records: `rows[r].items[k] = v` copies the `Row` twice a write (about 400 ns), as the item is read whole, so it is shared while its field is emptied and set back (`assign_path` in `compiler/lower/src/lower_stmt.rs`). Taking the item out of the list while its field changes, as `change_in_place` does for a list, would fix it.
+6. **Left, needs a decision record: records passed to and returned from functions that are not inlined** (section 2, gaps 3 and 4): a calling convention, in both backends.
+7. **Left: `Vec2` to `Vec4` of `Float32` in SIMD registers** (game task T-G-29) and struct-of-arrays layouts (T-G-30).
+
+No spec change: what a program does stays the same (spec 6.1); conformance tests copy, change one side through each new path and check the other (`06-memory/an-item-of-a-list-of-records-read-in-a-loop-is-its-own.kav`, `a-record-chosen-by-if-or-match-is-its-own.kav`, `a-field-of-an-item-set-in-a-loop-changes-only-that-list.kav`). Unit tests: `sroa/tests.rs`.
+
+**Speed.** Measured on the build server (Linux, 64 threads, other jobs running; each program pinned to one core with `taskset`, best of 9, in turns), LLVM builds by a debug compiler of the same tree before and after:
+
+| Program | Before ms | After ms | C++ ms (`g++ -O2`) |
+|---|---|---|---|
+| `benchmarks/math` `vectors`: a million `Vec3`s (std.vec), 20 rounds of `p + v * 0.016` and a dot product | 1,992 | 99 | 141 |
+| the same with a program's own `V3` and functions | 1,993 | 100 | |
+| `ps[i].x += vs[i].x * 0.016` and `.y` the same, 20 rounds | 2,362 | 98 | |
+| "best so far" chosen by `if`, 50 million rounds | 1,237 | 113 | |
+
+The probes besides `vectors` are not in `benchmarks/`. Windows numbers (the fair-benchmarks rule) are still to measure.
 
 ## Needs a decision record
 

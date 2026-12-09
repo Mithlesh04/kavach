@@ -371,9 +371,6 @@ impl FnEmit<'_> {
         let is_l = |e: &Expr| {
             matches!(e.kind, ExprKind::Local(x) | ExprKind::Move(x) if x == l) && e.ty.is_ref()
         };
-        if self.assign_flat_set(l, value) {
-            return;
-        }
         if let ExprKind::Rt(kavach_kir::RtOp::ListSet, args) = &value.kind {
             // A store proven safe for the whole loop (`stmt.rs`): in
             // range, and the list unshared, so it goes straight in.
@@ -386,6 +383,9 @@ impl FnEmit<'_> {
                 .map(|(_, _, ptr)| ptr.clone());
             if let Some(ptr) = raw {
                 let i = self.expr(&args[1]).expect("an index");
+                if let width @ 1.. = self.flat_width(value.ty) {
+                    return self.raw_flat_set(&ptr, &i, &args[2], width);
+                }
                 let slot = self.slot_of(&args[2]);
                 let base = self.val(format!("inttoptr i64 {ptr} to ptr"));
                 if let size @ 1.. = self.item_bytes_of(value.ty) {
@@ -395,6 +395,9 @@ impl FnEmit<'_> {
                 self.ins(format!("store i64 {slot}, ptr {at}, {}", crate::heap::ITEM));
                 return;
             }
+        }
+        if self.assign_flat_set(l, value) {
+            return;
         }
         if let ExprKind::Rt(kavach_kir::RtOp::ListPush, args) = &value.kind {
             // A push with its room already reserved (`stmt.rs`): one

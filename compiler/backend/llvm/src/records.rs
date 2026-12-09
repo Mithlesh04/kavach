@@ -115,6 +115,25 @@ impl FnEmit<'_> {
         self.val(format!("sub i64 {addr}, {FIELDS}"))
     }
 
+    /// Stores `fields` into the item at `addr`, through its view as reads
+    /// go, so LLVM sees one address for a field written and then read
+    /// (read back through another, it stalled on the store, 2026-12-09).
+    pub(crate) fn store_flat(&mut self, addr: &str, fields: &[String]) {
+        let view = self.flat_view(addr);
+        for (k, f) in fields.iter().enumerate() {
+            self.store_item_at(f, &view, FIELDS + 8 * k as i32);
+        }
+    }
+
+    /// `list[i] = item` into a flat list's buffer `ptr`, proven in range
+    /// and unshared for the whole loop (`raw_set_targets`): the item's
+    /// fields go straight in, with no object made.
+    pub(crate) fn raw_flat_set(&mut self, ptr: &str, i: &str, item: &Expr, width: usize) {
+        let fields = self.flat_fields(item, width);
+        let addr = self.flat_addr(ptr, i, width);
+        self.store_flat(&addr, &fields);
+    }
+
     /// A new object of type `item` with the `width` fields at `addr`.
     pub(crate) fn flat_box(&mut self, addr: &str, item: Type, width: usize) -> String {
         let fields: Vec<String> = (0..width)
@@ -170,9 +189,7 @@ impl FnEmit<'_> {
         self.start(&fast);
         let buffer = self.load_at(list, PTR);
         let addr = self.flat_addr(&buffer, &len, width);
-        for (k, f) in fields.iter().enumerate() {
-            self.store_item_at(f, &addr, 8 * k as i32);
-        }
+        self.store_flat(&addr, fields);
         let more = self.val(format!("add i64 {len}, 1"));
         self.store_at(&more, list, LEN);
         self.ins(format!("store i64 {list}, ptr {result}"));
@@ -217,9 +234,7 @@ impl FnEmit<'_> {
         self.start(&fast);
         let buffer = self.load_at(&list, PTR);
         let addr = self.flat_addr(&buffer, &index, width);
-        for (k, f) in fields.iter().enumerate() {
-            self.store_item_at(f, &addr, 8 * k as i32);
-        }
+        self.store_flat(&addr, &fields);
         self.ins(format!("store i64 {list}, ptr {result}"));
         self.br(&done);
         self.start(&rare);

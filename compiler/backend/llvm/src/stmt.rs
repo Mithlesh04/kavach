@@ -192,11 +192,13 @@ impl FnEmit<'_> {
         let before = self.unchecked.len();
         self.unchecked.extend(safe.iter().map(|&l| (l, var)));
         let before_raw = self.raw_sets.len();
+        let held_raw = self.hold_raw_sets(&raw);
         self.raw_sets.extend(raw);
         self.range_loop(var, &last, ty, inclusive, body);
         self.end_pushes(grown);
         self.raw_sets.truncate(before_raw);
         self.unchecked.truncate(before);
+        self.let_go(held_raw);
         self.br(&done);
         self.start(&slow);
         self.range_loop(var, &last, ty, inclusive, body);

@@ -1,0 +1,22 @@
+// A million particles, positions and velocities as `Vec3`s (std.vec),
+// moved 20 times; each round adds up the dot products. Every step is a
+// small record of three floats: made, read and stored back in a list.
+use std.vec
+
+fn main() {
+    let ps: [Vec3<Float>] = []
+    let vs: [Vec3<Float>] = []
+    for i in 0..1_000_000 {
+        const f = Float(i % 1000)
+        ps.push(Vec3(x: f, y: f * 0.5, z: 1.0))
+        vs.push(Vec3(x: 1.0, y: f * 0.25, z: -f))
+    }
+    let total = 0.0
+    for _ in 0..20 {
+        for i in 0..ps.len() {
+            ps[i] = ps[i] + vs[i] * 0.016
+            total += ps[i].dot(vs[i])
+        }
+    }
+    print(Int(total / 1000.0))
+}

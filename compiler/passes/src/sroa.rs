@@ -11,7 +11,10 @@
 //! Only records whose fields are all numbers, booleans or characters are
 //! split, and only locals whose every use the pass understands: built
 //! (`Record`), copied to or from another local, changed one field at a
-//! time (`SetField`), or read a field at a time (`GetField`). Copying a
+//! time (`SetField`), read a field at a time (`GetField`), read from an
+//! item of a flat list (each field read in the list's buffer), or chosen
+//! by `if` or `match` between such values (each branch stores its own,
+//! field by field). Copying a
 //! split local into anything kept whole rebuilds the record there; a
 //! local used any other way — passed on, returned, stored inside
 //! something — is kept whole. Unknown always means keep.
@@ -24,10 +27,16 @@ use kavach_kir::ir::*;
 use rewrite::{Split, rewrite_block};
 
 mod rewrite;
+mod scan;
 #[cfg(test)]
 mod tests;
 
 pub fn scalarize(f: &mut Function, shapes: &[Shape], holders: &std::collections::HashSet<Type>) {
+    // Flat lists, whose items are read a field at a time.
+    let flat: Vec<bool> = (f.locals.iter())
+        .map(|t| kavach_kir::flat_width(shapes, *t) > 0)
+        .collect();
+    rewrite::take_flat_items(f, &flat);
     let field_types = |l: Local| -> Option<Vec<Type>> {
         let Type::Ref(id) = f.locals[l as usize] else {
             return None;
@@ -71,7 +80,12 @@ pub fn scalarize(f: &mut Function, shapes: &[Shape], holders: &std::collections:
     loop {
         let before = keep.clone();
         let mut found = Vec::new();
-        scan_block(&f.body, &before, &lens, &mut |l| found.push(l));
+        let scan = scan::Scan {
+            keep: &before,
+            lens: &lens,
+            flat: &flat,
+        };
+        scan.block(&f.body, &mut |l| found.push(l));
         let mut changed = false;
         for l in found {
             if !keep[l as usize] {
@@ -268,151 +282,8 @@ pub(super) fn as_local(e: &Expr) -> Option<Local> {
     }
 }
 
-/// Walks `b` reporting every candidate that must stay whole. `keep[l]`
-/// is what is already kept; a copy between a split and a kept local
-/// keeps both sides consistent.
-fn scan_block(b: &Block, keep: &[bool], lens: &[Option<usize>], out: &mut impl FnMut(Local)) {
-    scan_stmts(b, keep, lens, out);
-    if let Some(v) = &b.value {
-        scan_expr(v, keep, lens, out);
-    }
-}
-
-fn scan_stmts(b: &Block, keep: &[bool], lens: &[Option<usize>], out: &mut impl FnMut(Local)) {
-    for s in &b.stmts {
-        if let Some((l, value)) = as_store(s) {
-            scan_store(l, value, keep, lens, out);
-            continue;
-        }
-        match s {
-            Stmt::Expr(e) | Stmt::Return(Some(e)) => scan_expr(e, keep, lens, out),
-            // A fallible call fills its result whole.
-            Stmt::LetResult { value, error, call } => {
-                out(*value);
-                out(*error);
-                scan_expr(call, keep, lens, out);
-            }
-            Stmt::While { cond, body } => {
-                scan_expr(cond, keep, lens, out);
-                scan_block(body, keep, lens, out);
-            }
-            Stmt::ForRange {
-                start, end, body, ..
-            } => {
-                scan_expr(start, keep, lens, out);
-                scan_expr(end, keep, lens, out);
-                scan_block(body, keep, lens, out);
-            }
-            Stmt::ForEach {
-                var, list, body, ..
-            } => {
-                out(*var);
-                out(*list);
-                scan_block(body, keep, lens, out);
-            }
-            Stmt::Check { cond, .. } => scan_expr(cond, keep, lens, out),
-            Stmt::Print(parts) => {
-                for p in parts {
-                    if let PrintPart::Value(e) = p {
-                        scan_expr(e, keep, lens, out);
-                    }
-                }
-            }
-            _ => {}
-        }
-    }
-}
-
-/// `l = value`: the forms the pass can split, or both sides kept.
-fn scan_store(
-    l: Local,
-    value: &Expr,
-    keep: &[bool],
-    lens: &[Option<usize>],
-    out: &mut impl FnMut(Local),
-) {
-    match &value.kind {
-        ExprKind::Record { variant: 0, fields } => {
-            for x in fields {
-                scan_expr(x, keep, lens, out);
-            }
-        }
-        // A list literal: splittable like a record build (the pre-scan
-        // made sure every store to a candidate has the same length).
-        ExprKind::List(items) => {
-            for x in items {
-                scan_expr(x, keep, lens, out);
-            }
-        }
-        ExprKind::Local(o) | ExprKind::Move(o) if value.ty.is_ref() => {
-            // A copy: a kept source keeps the target (its value came from
-            // somewhere whole); a kept target rebuilds from a split
-            // source, which is fine.
-            if keep[*o as usize] {
-                out(l);
-            }
-        }
-        ExprKind::SetField(base, _, v) => {
-            scan_expr(v, keep, lens, out);
-            match as_local(base) {
-                // A whole base makes a whole copy: the target stays whole
-                // too (the rewrite can't explode it from a whole record).
-                Some(o) if keep[o as usize] => out(l),
-                Some(_) => {}
-                None => {
-                    scan_expr(base, keep, lens, out);
-                    out(l);
-                }
-            }
-        }
-        // An inlined call: the block's statements are ordinary code, and
-        // its value is what is stored.
-        ExprKind::Block(b) => {
-            scan_stmts(b, keep, lens, out);
-            match &b.value {
-                Some(v) => scan_store(l, v, keep, lens, out),
-                None => out(l),
-            }
-        }
-        _ => {
-            scan_expr(value, keep, lens, out);
-            out(l);
-        }
-    }
-}
-
-/// Any whole-record read outside the store forms keeps the local, except
-/// `x.field`, which splits.
-fn scan_expr(e: &Expr, keep: &[bool], lens: &[Option<usize>], out: &mut impl FnMut(Local)) {
-    match &e.kind {
-        ExprKind::Local(l) | ExprKind::Move(l) => out(*l),
-        ExprKind::GetField(base, _) if as_local(base).is_some() => {}
-        // `xs[2]` with a constant index in range reads one element.
-        ExprKind::Index(base, idx) => match (as_local(base), &idx.kind) {
-            (Some(o), ExprKind::Int(k))
-                if lens[o as usize].is_some_and(|n| (0..n as i128).contains(k)) => {}
-            _ => {
-                scan_expr(base, keep, lens, out);
-                scan_expr(idx, keep, lens, out);
-            }
-        },
-        ExprKind::Assign(l, v) => scan_store(*l, v, keep, lens, out),
-        ExprKind::If(c, a, b) => {
-            scan_expr(c, keep, lens, out);
-            scan_block(a, keep, lens, out);
-            scan_block(b, keep, lens, out);
-        }
-        ExprKind::Fallback(a, b) => {
-            scan_block(a, keep, lens, out);
-            scan_block(b, keep, lens, out);
-        }
-        ExprKind::Block(b) => scan_block(b, keep, lens, out),
-        _ => each_child(e, &mut |x| scan_expr(x, keep, lens, out)),
-    }
-}
-
 /// Calls `f` on every direct child expression of `e`.
-fn each_child<'e>(e: &'e Expr, f: &mut impl FnMut(&'e Expr)) {
+pub(super) fn each_child<'e>(e: &'e Expr, f: &mut impl FnMut(&'e Expr)) {
     match &e.kind {
         ExprKind::Call(_, xs)
         | ExprKind::Rt(_, xs)

@@ -200,6 +200,53 @@ fn store(news: &[Local], value: Expr, split: &Split, locals: &mut Vec<Type>, out
                 out.push(assign(*l, field));
             }
         }
+        // An item of a flat list (`scan::flat_item`): each field read in
+        // the list's buffer. The index is worked out once, before them.
+        ExprKind::Index(base, mut idx) => {
+            rewrite_expr(&mut idx, split, locals);
+            let idx = match idx.kind {
+                ExprKind::Local(_) | ExprKind::Int(_) => *idx,
+                _ => {
+                    let t = locals.len() as Local;
+                    locals.push(idx.ty);
+                    let ty = idx.ty;
+                    out.push(Stmt::Let(t, *idx));
+                    read(t, ty, line)
+                }
+            };
+            let item = Expr {
+                kind: ExprKind::Index(base, Box::new(idx)),
+                ty: value.ty,
+                line,
+            };
+            for (k, l) in news.iter().enumerate() {
+                let field = Expr {
+                    kind: ExprKind::GetField(Box::new(item.clone()), k as u32),
+                    ty: locals[*l as usize],
+                    line,
+                };
+                out.push(assign(*l, field));
+            }
+        }
+        // A record chosen by `if`: each branch stores its own value.
+        ExprKind::If(mut c, a, b) => {
+            rewrite_expr(&mut c, split, locals);
+            let mut branch = |mut blk: Block| {
+                let mut stmts = Vec::new();
+                for s in std::mem::take(&mut blk.stmts) {
+                    rewrite_stmt(s, split, locals, &mut stmts);
+                }
+                let v = *blk.value.expect("a judged store");
+                store(news, v, split, locals, &mut stmts);
+                Block { stmts, value: None }
+            };
+            let (a, b) = (branch(a), branch(b));
+            out.push(Stmt::Expr(Expr {
+                kind: ExprKind::If(c, a, b),
+                ty: Type::Unit,
+                line,
+            }));
+        }
         _ => unreachable!("a judged store"),
     }
 }
@@ -271,4 +318,37 @@ fn rewrite_expr(e: &mut Expr, split: &Split, locals: &mut Vec<Type>) {
     }
     each_child_mut(e, &mut |x| rewrite_expr(x, split, locals));
     each_block_mut(e, &mut |b| rewrite_block(b, split, locals));
+}
+
+/// `xs[i].x = v` on a flat list changes a boxed copy of the item:
+/// `SetField(xs[i], k, v)` becomes `{ let t = xs[i]; t.k = v; t }`, so
+/// the item is a local the scan can split, read and stored back field by
+/// field. The item is read before `v` is worked out, as before.
+pub(super) fn take_flat_items(f: &mut Function, flat: &[bool]) {
+    let mut locals = std::mem::take(&mut f.locals);
+    kavach_kir::walk::exprs_mut(&mut f.body, &mut |e| {
+        let ExprKind::SetField(x, _, _) = &e.kind else {
+            return;
+        };
+        if !super::scan::flat_item(x, flat) {
+            return;
+        }
+        let (ty, line) = (e.ty, e.line);
+        let t = locals.len() as Local;
+        locals.push(ty);
+        let ExprKind::SetField(x, k, v) = std::mem::replace(&mut e.kind, ExprKind::None) else {
+            unreachable!("just matched");
+        };
+        let set = ExprKind::SetField(Box::new(read(t, ty, line)), k, v);
+        let set = Expr {
+            kind: set,
+            ty,
+            line,
+        };
+        e.kind = ExprKind::Block(Block {
+            stmts: vec![Stmt::Let(t, *x), assign(t, set)],
+            value: Some(Box::new(read(t, ty, line))),
+        });
+    });
+    f.locals = locals;
 }

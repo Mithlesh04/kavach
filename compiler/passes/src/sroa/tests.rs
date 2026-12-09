@@ -224,3 +224,156 @@ fn a_fixed_list_read_at_constant_indexes_becomes_locals() {
         matches!(e.kind, ExprKind::List(_) | ExprKind::Index(..))
     }));
 }
+
+/// Shapes: 0 `P { x, y: Int }`, 1 `[P]` (flat).
+fn point_shapes() -> Vec<Shape> {
+    let field = |name: &str| FieldShape {
+        name: name.into(),
+        ty: Type::I64,
+        secret: false,
+    };
+    vec![
+        Shape::Record {
+            drop: false,
+            name: "P".into(),
+            fields: vec![field("x"), field("y")],
+        },
+        Shape::List(Type::Ref(0)),
+    ]
+}
+
+fn local(l: Local, ty: Type) -> Expr {
+    e(ExprKind::Local(l), ty)
+}
+
+fn x_plus_y(l: Local) -> Expr {
+    let get = |k| {
+        e(
+            ExprKind::GetField(Box::new(local(l, Type::Ref(0))), k),
+            Type::I64,
+        )
+    };
+    e(
+        ExprKind::Binary(BinOp::Add, Box::new(get(0)), Box::new(get(1))),
+        Type::I64,
+    )
+}
+
+fn function(locals: Vec<Type>, stmts: Vec<Stmt>) -> Function {
+    Function {
+        name: "t".into(),
+        params: Vec::new(),
+        ret: Type::Unit,
+        locals,
+        body: Block { stmts, value: None },
+        line: 1,
+        fails: false,
+        external: None,
+        variadic: false,
+    }
+}
+
+/// Whether any read of the locals in `ls` is left in `f`.
+fn reads_any(f: &Function, ls: &[Local]) -> bool {
+    kavach_kir::walk::any_in_block(
+        &f.body,
+        &mut |x| matches!(x.kind, ExprKind::Local(l) | ExprKind::Move(l) if ls.contains(&l)),
+    )
+}
+
+/// `let p = xs[i]; let t = p.x + p.y` with `xs` a flat list: `p` is
+/// split, each field read in the list's buffer (`xs[i].x`), so no
+/// object is made for the item.
+#[test]
+fn an_item_of_a_flat_list_is_read_field_by_field() {
+    let (rec, list) = (Type::Ref(0), Type::Ref(1));
+    let item = e(
+        ExprKind::Index(Box::new(local(0, list)), Box::new(local(2, Type::I64))),
+        rec,
+    );
+    let mut f = function(
+        vec![list, rec, Type::I64, Type::I64],
+        vec![Stmt::Let(1, item), Stmt::Let(3, x_plus_y(1))],
+    );
+    scalarize(&mut f, &point_shapes(), &std::collections::HashSet::new());
+    assert_eq!(f.locals.len(), 4 + 2);
+    assert!(!reads_any(&f, &[1]));
+    let mut fields = 0;
+    kavach_kir::walk::any_in_block(&f.body, &mut |x| {
+        if let ExprKind::GetField(b, _) = &x.kind {
+            assert!(matches!(b.kind, ExprKind::Index(..)), "a field of the item");
+            fields += 1;
+        }
+        false
+    });
+    assert_eq!(fields, 2);
+}
+
+/// `let c = if flag { a } else { b }` between two split records splits
+/// `c` too: each branch copies its fields.
+#[test]
+fn a_record_chosen_by_if_is_split() {
+    let rec = Type::Ref(0);
+    let build = |x, y| {
+        let int = |v| e(ExprKind::Int(v), Type::I64);
+        e(
+            ExprKind::Record {
+                variant: 0,
+                fields: vec![int(x), int(y)],
+            },
+            rec,
+        )
+    };
+    let arm = |l| Block {
+        stmts: Vec::new(),
+        value: Some(Box::new(local(l, rec))),
+    };
+    let chosen = e(
+        ExprKind::If(Box::new(local(3, Type::Bool)), arm(0), arm(1)),
+        rec,
+    );
+    let mut f = function(
+        vec![rec, rec, rec, Type::Bool, Type::I64],
+        vec![
+            Stmt::Let(0, build(1, 2)),
+            Stmt::Let(1, build(3, 4)),
+            Stmt::Let(2, chosen),
+            Stmt::Let(4, x_plus_y(2)),
+        ],
+    );
+    scalarize(&mut f, &point_shapes(), &std::collections::HashSet::new());
+    assert!(!reads_any(&f, &[0, 1, 2]));
+    assert!(!kavach_kir::walk::any_in_block(&f.body, &mut |x| {
+        matches!(x.kind, ExprKind::Record { .. } | ExprKind::GetField(..))
+    }));
+}
+
+/// `xs[i].x = 7` on a flat list: the item is taken into a local, split,
+/// changed and stored back field by field; no `SetField` (a boxed copy)
+/// is left.
+#[test]
+fn a_field_of_a_flat_item_is_set_without_a_copy() {
+    let (rec, list) = (Type::Ref(0), Type::Ref(1));
+    let item = e(
+        ExprKind::Index(Box::new(local(0, list)), Box::new(local(1, Type::I64))),
+        rec,
+    );
+    let changed = e(
+        ExprKind::SetField(Box::new(item), 0, Box::new(e(ExprKind::Int(7), Type::I64))),
+        rec,
+    );
+    let args = vec![local(0, list), local(1, Type::I64), changed];
+    let set = e(ExprKind::Rt(RtOp::ListSet, args), list);
+    let mut f = function(
+        vec![list, Type::I64],
+        vec![Stmt::Expr(e(
+            ExprKind::Assign(0, Box::new(set)),
+            Type::Unit,
+        ))],
+    );
+    scalarize(&mut f, &point_shapes(), &std::collections::HashSet::new());
+    assert!(f.locals.len() > 3, "the item's local is split");
+    assert!(!kavach_kir::walk::any_in_block(&f.body, &mut |x| {
+        matches!(x.kind, ExprKind::SetField(..))
+    }));
+}

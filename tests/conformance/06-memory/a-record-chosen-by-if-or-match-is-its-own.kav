@@ -1,0 +1,29 @@
+// Rule: A record chosen by `if` or `match` in a hot loop (native code may keep it in registers) is still its own copy: changing it leaves the records it was chosen from as they were.
+// Spec: 6.1
+// expect output: P(x: 1, y: 2)
+// expect output: P(x: 999, y: 6)
+// expect output: P(x: 1, y: 3)
+
+type P {
+    x: Int
+    y: Int
+}
+
+fn main() {
+    const a = P(x: 1, y: 2)
+    let best = P(x: 0, y: 0)
+    let picked = a
+    for i in 0..100_000 {
+        const c = P(x: i % 1000, y: i % 7)
+        best = if c.x * c.y > best.x * best.y { c } else { best }
+        picked = match i % 3 {
+            0 => a
+            1 => best
+            _ => c
+        }
+        picked.y += 1
+    }
+    print(a)
+    print(best)
+    print(picked)
+}

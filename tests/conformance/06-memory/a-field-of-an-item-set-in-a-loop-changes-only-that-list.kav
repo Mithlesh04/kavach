@@ -1,0 +1,25 @@
+// Rule: Setting a field of an item of a list of plain records in a hot loop (native code may write it where the list keeps it, with no copy made) changes only that list: a copy of the list or of the item made before keeps its values.
+// Spec: 6.1
+// expect output: [V(x: 0.0, y: 0.0), V(x: 1.0, y: 1.0)]
+// expect output: V(x: 0.0, y: 0.0)
+// expect output: [V(x: 1000.0, y: 2000.0), V(x: 1001.0, y: 2002.0)]
+
+type V {
+    x: Float
+    y: Float
+}
+
+fn main() {
+    let ps = [V(x: 0.0, y: 0.0), V(x: 1.0, y: 1.0)]
+    const before = ps
+    const first = ps[0]
+    for _ in 0..1000 {
+        for i in 0..ps.len() {
+            ps[i].x += 1.0
+            ps[i].y = ps[i].x * 2.0
+        }
+    }
+    print(before)
+    print(first)
+    print(ps)
+}
