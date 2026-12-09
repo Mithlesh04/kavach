@@ -91,6 +91,7 @@ For running programs:
 | `KAVACH_TEST_FAKES` | capability names split by `,` | Set by `kavach test` for each native test it runs (11.2): the fakes of 11.5 that test is given, as `Env` or `Clock`; not for setting by hand | 11.2 |
 | `KAVACH_TEST_SEED` | a number | Set by `kavach test` for each native test it runs (11.2): the seed its random numbers are drawn from, as in the interpreter (11.5); not for setting by hand | 11.2 |
 | `KAVACH_WATCH_READS` | a file's path | Set by `kavach run --watch` for the program it runs: where the program notes the files it reads, so a change to one runs it again; not for setting by hand | 10.5 |
+| `KAVACH_HOT_AGAIN` | a file's path | Set by `kavach run --hot --native` for the program it runs: it runs hot, and writes there why it must run again; not for setting by hand | 10.5 |
 
 For work on the compiler (they print what a pass did, or turn one off):
 
