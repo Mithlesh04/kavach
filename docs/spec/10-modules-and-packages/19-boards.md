@@ -58,15 +58,20 @@ fn main() {
     for r in readings {
         total += r
     }
-    let line: String<max: 32> = "sum: "
-    line += `{total}`
-    print(line)                  // sum: 30
+    print(`sum: {total}`)        // sum: 30
+    print(readings)              // [0, 3, 6, 9, 12]
 }
 ```
 
 ### Text buffers: `String<max: n>`
 
-*For a maintainer's review (2026-12-10).* `String<max: n>` is text of at most `n` bytes of UTF-8, in every program, not only on boards. It is a `String` wherever one is read. Giving it a value that is too long, with `=` or `+=`, panics: `text of 40 bytes doesn't fit String<max: 32>`. `is_full()` says whether another byte would fit. A literal that is too long is a compile error.
+*For a maintainer's review (2026-12-10); not built yet.* `String<max: n>` is text of at most `n` bytes of UTF-8, in every program, not only on boards. It is a `String` wherever one is read. Giving it a value that is too long, with `=` or `+=`, panics: `text of 40 bytes doesn't fit String<max: 32>`. `is_full()` says whether another byte would fit. A literal that is too long is a compile error.
+
+```
+let line: String<max: 32> = "sum: "
+line += `{total}`
+print(line)                  // sum: 30
+```
 
 ### Tasks
 
@@ -86,7 +91,7 @@ fn main() {
     for n in receive {
         print(n)                 // 1, 2, 3
     }
-    t.wait()
+    t.wait() catch _ => {}
 }
 ```
 

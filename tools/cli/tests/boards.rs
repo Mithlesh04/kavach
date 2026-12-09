@@ -108,6 +108,19 @@ const RUNS: &[(&str, &str, &str, i32)] = &[
     ("records", RECORDS, RECORDS_PRINT, 0),
     ("lists", LISTS, LISTS_PRINT, 101),
     ("tasks", TASKS, TASKS_PRINT, 0),
+    // Spec 10.19's own programs.
+    (
+        "spec-readings",
+        "fn main() {\n    let readings: [Int32]<max: 8> = []\n    for i in 0..5 {\n        readings.push(Int32(i) * 3)\n    }\n    let total: Int32 = 0\n    for r in readings {\n        total += r\n    }\n    print(`sum: {total}`)\n    print(readings)\n}\n",
+        "sum: 30\n[0, 3, 6, 9, 12]\n",
+        0,
+    ),
+    (
+        "spec-tasks",
+        "fn count(to: Int32, out: Sender<Int32>) {\n    for i in 1..=to {\n        out.put(i)\n    }\n    out.close()\n}\n\nfn main() {\n    const (send, receive) = Channel<Int32>(capacity: 2)\n    const t = spawn count(3, send)\n    for n in receive {\n        print(n)\n    }\n    t.wait() catch _ => {}\n}\n",
+        "1\n2\n3\n",
+        0,
+    ),
     (
         "deadlock",
         "fn main() {\n    const (send, _receive) = Channel<Int32>(capacity: 1)\n    send.put(1)\n    print(1)\n    send.put(2)\n    print(2)\n}\n",
