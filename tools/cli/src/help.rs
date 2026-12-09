@@ -19,7 +19,8 @@ usage:
                             random numbers, environment variables, files read (spec 10.18)
   kavach run --replay <journal> <f>   run it again with the answers the journal holds
   kavach run --watch <f>    run it again each time a file of the project changes (spec 10.5)
-  kavach run --hot <f>      swap in changed functions while it runs, keeping its values (spec 10.5)
+  kavach run --hot <f>      swap in changed functions while it runs, keeping its values (spec 10.5);
+                            with --native, in native code
   kavach run --tracy <f>    show its spans and GPU work live in the Tracy profiler;
                             `kavach build --tracy` builds a program that does (spec 14.12)
   kavach run --watch-nan <f>   panic at the first float operation that gives NaN;

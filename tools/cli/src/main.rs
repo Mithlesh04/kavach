@@ -14,6 +14,7 @@ mod env;
 mod fix;
 mod fmt;
 mod help;
+mod hot_native;
 mod keep;
 mod library;
 mod native;
@@ -135,6 +136,9 @@ fn cli() -> ExitCode {
             Err(e) => fail(&format!("{path}: {e}")),
         },
         ["fmt", rest @ ..] => fmt::fmt(rest),
+        // Running hot in native code (spec 10.5): either order.
+        ["run", "--hot", "--native", path, rest @ ..]
+        | ["run", "--native", "--hot", path, rest @ ..] => hot_native::hot_native(path, rest),
         // As without `--native`: a `--` before the program's arguments is Kavach's.
         ["run", "--native", path, rest @ ..] => {
             native::native(path, rest.strip_prefix(&["--"]).unwrap_or(rest))

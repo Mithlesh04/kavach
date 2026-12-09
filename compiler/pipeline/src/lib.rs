@@ -14,8 +14,9 @@ mod app;
 mod native;
 
 pub use app::app_info;
+pub use kavach_backend_cranelift::Change;
 pub use kavach_lower::{Library, Unsupported, library};
-pub use native::{build, build_library, cranelift_only, give_shaders, lower, run};
+pub use native::{build, build_library, cranelift_only, give_shaders, lower, run, run_hot};
 
 use kavach_driver::{Compiled, Config, Options, Source};
 use std::path::Path;

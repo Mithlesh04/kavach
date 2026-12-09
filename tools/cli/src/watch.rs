@@ -62,7 +62,7 @@ fn start(me: &Path, args: &[String], log: &Path) -> Option<Child> {
 
 /// What to watch: the folder of the file given, or the project's `src/`
 /// and `kavach.toml`.
-fn folders(args: &[String]) -> Vec<PathBuf> {
+pub(crate) fn folders(args: &[String]) -> Vec<PathBuf> {
     if let Some(file) = args.iter().find(|a| a.ends_with(".kav")) {
         let folder = Path::new(file).parent().unwrap_or(Path::new("."));
         let folder = if folder.as_os_str().is_empty() {

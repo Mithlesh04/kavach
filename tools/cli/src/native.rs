@@ -63,9 +63,9 @@ pub(crate) fn c_files(root: &std::path::Path) -> Result<(), ExitCode> {
     Ok(())
 }
 
-/// Loads the packages' C files `program` calls or reads (spec 10.7),
-/// built into a shared library, so the code run in memory finds them.
-fn load_c_files(program: &kavach_kir::Program) -> Result<(), String> {
+/// The C functions and variables of packages' C files that `program`
+/// calls or reads (spec 10.7).
+pub(crate) fn c_needs(program: &kavach_kir::Program) -> (Vec<String>, Vec<String>) {
     let bundled = kavach_link::bundled_libraries();
     let mut calls: Vec<String> = (program.functions.iter())
         .filter(|f| f.external.as_ref().is_some_and(|l| bundled.contains(l)))
@@ -89,11 +89,18 @@ fn load_c_files(program: &kavach_kir::Program) -> Result<(), String> {
             false
         });
     }
+    variables.sort();
+    variables.dedup();
+    (calls, variables)
+}
+
+/// Loads the packages' C files `program` calls or reads (spec 10.7),
+/// built into a shared library, so the code run in memory finds them.
+fn load_c_files(program: &kavach_kir::Program) -> Result<(), String> {
+    let (calls, variables) = c_needs(program);
     if calls.is_empty() && variables.is_empty() {
         return Ok(());
     }
-    variables.sort();
-    variables.dedup();
     match kavach_link::shared_library(&calls, &variables)? {
         Some(library) => kavach_runtime_native::load_for_run(&library.to_string_lossy()),
         None => Ok(()),
@@ -213,8 +220,8 @@ pub(crate) fn build(
 
 /// `kavach run --native`: KIR → Cranelift → machine code, run in memory.
 pub(crate) fn native(path: &str, args: &[&str]) -> ExitCode {
-    let program = match load(path).and_then(|c| lowered(&c, path)) {
-        Ok(p) => p,
+    let (compiled, program) = match load(path).and_then(|c| Ok((lowered(&c, path)?, c))) {
+        Ok((p, c)) => (c, p),
         Err(code) => return code,
     };
     if let Err(e) = load_c_files(&program) {
@@ -222,6 +229,10 @@ pub(crate) fn native(path: &str, args: &[&str]) -> ExitCode {
         return ExitCode::from(3);
     }
     let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
+    // A child of `kavach run --hot --native` (spec 10.5).
+    if let Some(file) = crate::hot_native::child() {
+        return crate::hot_native::run(path, compiled, program, &args, c_needs, file);
+    }
     match kavach_pipeline::run(&program, &args) {
         Ok(code) => ExitCode::from(u8::try_from(code).unwrap_or(1)),
         Err(e) => {

@@ -66,6 +66,16 @@ pub fn run(program: &Program, args: &[String]) -> Result<i32, String> {
     kavach_backend_cranelift::run_with_args(program, args)
 }
 
+/// `run`, swapping in each change `changes` gives while it runs
+/// (`kavach run --hot --native`, spec 10.5).
+pub fn run_hot(
+    program: &Program,
+    args: &[String],
+    changes: std::sync::mpsc::Receiver<kavach_backend_cranelift::Change>,
+) -> Result<i32, String> {
+    kavach_backend_cranelift::run_hot(program, args, changes)
+}
+
 /// Gives the interpreter the shaders of the program's pipelines (spec
 /// 15.3), which only the WGSL backend can write. Only a program the
 /// checker found a `gpu.pipeline` call in pays for lowering it. Under
