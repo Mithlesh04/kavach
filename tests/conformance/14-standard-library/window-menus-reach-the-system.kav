@@ -1,7 +1,6 @@
-// Rule: `set_menu` and `show_menu` ask the system for its menus on a real window, or fail with `WindowError.Unavailable` where they aren't built; on a closed window they do nothing. The program goes on either way.
+// Rule: `set_menu` asks the system for a real window's menu bar, or fails with `WindowError.Unavailable` where menus aren't built; on a closed window `set_menu` and `show_menu` do nothing. The program goes on either way. (A menu at a place on a real window waits for a person, so it is checked by hand.)
 // Spec: 14.22.9
 // expect output: bar: asked
-// expect output: menu: asked
 // expect output: closed: nothing
 
 use std.window
@@ -14,19 +13,17 @@ fn main() uses Window, Console {
                 ok(_) => print("bar: asked"),
                 err(WindowError.Unavailable(_)) => print("bar: asked"),
             }
-            match win.show_menu(items, 10.0, 10.0) {
-                ok(_) => print("menu: asked"),
-                err(WindowError.Unavailable(_)) => print("menu: asked"),
-            }
             win.close()
             match win.set_menu(items) {
-                ok(_) => print("closed: nothing"),
+                ok(_) => match win.show_menu(items, 10.0, 10.0) {
+                    ok(_) => print("closed: nothing"),
+                    err(_) => print("closed: failed"),
+                },
                 err(_) => print("closed: failed"),
             }
         }
         err(WindowError.Unavailable(_)) => {
             print("bar: asked")
-            print("menu: asked")
             print("closed: nothing")
         }
     }

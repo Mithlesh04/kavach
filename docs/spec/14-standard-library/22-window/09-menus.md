@@ -63,6 +63,7 @@ for e in win.events() {
 - A menu bar takes its height from the inside of the window, so a `Resized` may come.
 - On a closed window, both do nothing.
 - They need `Window`.
-- **Windows** has them once [decision XXXX](../../../decisions/XXXX-native-menus.md) is chosen. Until then, and on **Linux** and **macOS** for now, they fail with `WindowError.Unavailable`, so a program draws its own menus instead.
+- **Windows** has them, through the system's own menus ([decision 0207](../../../decisions/0207-menus-by-hand.md)). A shortcut's key going down doesn't come as a `Key` event, as with any shortcut a Windows menu takes; its key going up does. While a menu at a place is open, the window's events wait, and come after it closes.
+- **Linux** and **macOS** have none yet: there they fail with `WindowError.Unavailable`, so a program draws its own menus instead.
 - `window.menu_id` (14.22) is what both are built on, by the window's number.
 - Under `kavach test`, the fake window (11.5) accepts both and shows nothing; the contracts are still checked. No one picks, so `MenuChosen` comes only when the test scripts it (11.8): `with Window = fake(events: [Event.MenuChosen(id: "save")])`.

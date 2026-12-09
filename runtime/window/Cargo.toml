@@ -24,6 +24,9 @@ accesskit = { version = "0.25", default-features = false }
 # decision 0203): OLE's `DoDragDrop`, called by hand. No new crate:
 # `windows` 0.62 is in the build already, through `gpu-allocator`.
 # `windows-core` is named too, as `#[implement]` writes its paths.
+# The system's menus on Windows (spec 14.22.9, decision 0207), called by
+# hand too: menus, the window subclass that hears picks, and the keys
+# held, with the features that hold them.
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.62", features = [
     "Win32_Foundation",
@@ -33,7 +36,9 @@ windows = { version = "0.62", features = [
     "Win32_System_Memory",
     "Win32_System_Ole",
     "Win32_System_SystemServices",
+    "Win32_UI_Input_KeyboardAndMouse",
     "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
 ] }
 windows-core = "0.62"
 # The tree given to UI Automation (spec 14.22.8, decision 0204), Windows

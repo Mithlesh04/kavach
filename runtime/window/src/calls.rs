@@ -26,6 +26,21 @@ pub fn with_window<R: Send + 'static>(
     answer.recv().ok().flatten()
 }
 
+/// Runs `f` with window `n` on the event loop's thread, without waiting
+/// for it; nothing once the window is closed. A menu at a place waits
+/// there until it closes (spec 14.22.9).
+#[cfg(windows)]
+pub(crate) fn on_window(n: i64, f: impl FnOnce(Arc<Window>) + Send + 'static) {
+    let run = Box::new(move |w: Option<Arc<Window>>| {
+        if let Some(w) = w {
+            f(w);
+        }
+    });
+    if let Ok(p) = proxy() {
+        let _ = p.send_event(Command::Run(n, run));
+    }
+}
+
 /// Opens a window titled `title` with `settings`, as `std.window` gives
 /// them (spec 14.22.3): its number, or why the system shows no windows
 /// here.

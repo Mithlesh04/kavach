@@ -27,9 +27,6 @@ pub enum MenuItem {
     Separator,
 }
 
-/// Why menus aren't shown here.
-const UNAVAILABLE: &str = "this system's menus aren't built yet";
-
 /// Gives window `n` a menu bar of the menu in `texts` (`at` is `None`),
 /// or opens it with its top-left corner at `at`. On a closed window, or
 /// a menu at a place with no items, nothing is shown.
@@ -38,14 +35,46 @@ pub fn menu(n: i64, texts: &[String], at: Option<(f64, f64)>) -> Result<(), Stri
     if !crate::inbox::is_open(n) || at.is_some() && items.is_empty() {
         return Ok(());
     }
-    system_menu(n, &items, at)
+    system_menu(n, items, at)
 }
 
-/// The system's menus. Windows' wait for decision XXXX (`muda`, or the
-/// system's calls by hand); Linux and macOS have none yet (spec
-/// 14.22.9).
-fn system_menu(_n: i64, _items: &[MenuItem], _at: Option<(f64, f64)>) -> Result<(), String> {
-    Err(UNAVAILABLE.to_string())
+/// Windows' menus, called by hand (decision 0207) on the event loop's
+/// thread, which owns the window. A menu at a place waits there until it
+/// closes, so it is asked for without waiting (spec 14.22.9).
+#[cfg(windows)]
+fn system_menu(n: i64, items: Vec<MenuItem>, at: Option<(f64, f64)>) -> Result<(), String> {
+    match at {
+        None => {
+            let set = move |w: std::sync::Arc<winit::window::Window>| {
+                crate::menus_windows::set_bar(n, &w, &items)
+            };
+            // A window closed meanwhile shows nothing.
+            crate::calls::with_window(n, set).unwrap_or(Ok(()))
+        }
+        Some(place) => {
+            crate::calls::on_window(n, move |w| crate::menus_windows::show(n, &w, &items, place));
+            Ok(())
+        }
+    }
+}
+
+/// Linux and macOS have no menus yet (spec 14.22.9).
+#[cfg(not(windows))]
+fn system_menu(_n: i64, _items: Vec<MenuItem>, _at: Option<(f64, f64)>) -> Result<(), String> {
+    Err("this system's menus aren't built yet".to_string())
+}
+
+/// Window `n` gets `MenuChosen` for the item `id`: the person picked it.
+#[cfg(windows)]
+pub(crate) fn menu_chosen(n: i64, id: &str) {
+    crate::inbox::hub().change(n, |inbox| {
+        inbox.push(crate::events::Event {
+            kind: crate::events::MENU_CHOSEN,
+            text: id.to_string(),
+            ..crate::events::Event::default()
+        });
+        true
+    });
 }
 
 /// The items of a menu sent as six texts an item: its depth, its kind,

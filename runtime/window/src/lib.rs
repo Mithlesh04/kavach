@@ -28,7 +28,11 @@ mod drag;
 mod drag_windows;
 mod events;
 mod inbox;
+#[cfg(any(windows, test))]
+mod menu_keys;
 mod menus;
+#[cfg(windows)]
+mod menus_windows;
 mod monitors;
 mod pixels;
 mod preferences;

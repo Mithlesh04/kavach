@@ -5,9 +5,10 @@
 //! The system's drag out on Windows (spec 14.22.7, decision 0203): OLE's
 //! `DoDragDrop`, with a data object and a drop source of our own.
 //!
-//! This file is the only place in `runtime/window` where `unsafe` is
-//! allowed. Every `unsafe` block has a `SAFETY:` comment. All of it runs
-//! on the event loop's thread, which owns the windows.
+//! This file is one of the two places in `runtime/window` where
+//! `unsafe` is allowed, with `menus_windows.rs`. Every `unsafe` block
+//! has a `SAFETY:` comment. All of it runs on the event loop's thread,
+//! which owns the windows.
 
 #![allow(unsafe_code)]
 
