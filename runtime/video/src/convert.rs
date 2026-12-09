@@ -91,6 +91,8 @@ pub fn rgba(nv12: &[u8], width: usize, height: usize) -> Vec<u8> {
 /// a decoder's memory, `frame` (its rows `pitch` bytes apart, its
 /// differences after `rows` rows), with no padding, as `rgba` takes it;
 /// none when the part isn't all inside `frame`.
+// Only Media Foundation's decoder reads its pictures this way, for now.
+#[cfg_attr(not(windows), allow(dead_code))]
 pub fn crop(frame: &[u8], pitch: usize, rows: usize, area: [usize; 4]) -> Option<Vec<u8>> {
     let [x, y, width, height] = area;
     let (x, row) = (x / 2 * 2, width.div_ceil(2) * 2);

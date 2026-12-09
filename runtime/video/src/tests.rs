@@ -11,6 +11,7 @@
 use super::*;
 
 /// The packets `info` names, taken from encoder `n`: bytes, `at`, key.
+#[cfg(windows)]
 fn taken(n: i64, info: &[i64]) -> Vec<(Vec<u8>, i64, bool)> {
     (info.chunks(2))
         .map(|p| (take(n), p[0], p[1] == 1))
