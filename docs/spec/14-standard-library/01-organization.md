@@ -69,3 +69,4 @@
 | `std.uuid` | UUIDs: reading, writing, `v4` and `v7` (14.36) | `Random` to make one |
 | `std.memo` | A function's last result, kept while its props stay the same (14.37) | none |
 | `std.video` | Video packets from canvases and pictures from packets, through the system's own frameworks (14.38; encoding built on Windows, decoding not yet) | none; `Window` to read a canvas or make a texture |
+| `std.plugin` | Kavach source loaded while running, granted only the program's own capabilities ([8.10](../08-capabilities-and-agents/10-plugins.md); not built yet) | none; what the implementations it is given use |
