@@ -8,7 +8,7 @@
 //! `tests/conformance/14-standard-library/sounds/` (made as its README
 //! says).
 
-use crate::mixer::{Controls, SoundData, Streaming, Voice, mix};
+use crate::mixer::{Controls, SoundData, Voice, mix};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -71,13 +71,7 @@ fn sound_voice(frames: usize, looped: bool) -> (Voice, Arc<Controls>) {
         channels: 1,
         rate: 48_000,
     });
-    let v = Voice {
-        sound,
-        at: 0.0,
-        looped,
-        controls: controls.clone(),
-        streaming: None,
-    };
+    let v = Voice::new(sound, looped, controls.clone());
     (v, controls)
 }
 
@@ -88,18 +82,18 @@ fn a_sound_seeks_to_the_frame_asked_and_says_where_it_is() {
     c.seek_to(250);
     assert_eq!(c.position_ms(), 250.0, "said at once");
     let mut out = vec![0.0f32; 480];
-    mix(&mut out, 1, 48_000, &mut voices, &mut |_| {});
+    mix(&mut out, 1, 48_000, 0, &mut voices, &mut |_| {});
     assert_eq!(out[0], 12_000.0 / 48_000.0, "frame 12,000 first");
     assert_eq!(c.position_ms(), 260.0, "480 frames on");
     // Past the end, a sound that doesn't loop ends.
     c.seek_to(2_000);
-    mix(&mut out, 1, 48_000, &mut voices, &mut |_| {});
+    mix(&mut out, 1, 48_000, 0, &mut voices, &mut |_| {});
     assert!(voices.is_empty());
     // A looped one starts again.
     let (v, c) = sound_voice(48_000, true);
     let mut voices = vec![v];
     c.seek_to(5_000);
-    mix(&mut out, 1, 48_000, &mut voices, &mut |_| {});
+    mix(&mut out, 1, 48_000, 0, &mut voices, &mut |_| {});
     assert_eq!((out[1], voices.len()), (1.0 / 48_000.0, 1));
     assert_eq!(c.position_ms(), 10.0);
 }
@@ -112,18 +106,7 @@ fn stream_of(bytes: &[u8], name: &str, looped: bool) -> (Voice, Arc<Controls>) {
     let source = crate::stream::start(&path.to_string_lossy(), looped, controls.clone());
     let _ = std::fs::remove_file(&path);
     let source = source.expect("streamed");
-    let empty = Arc::new(SoundData {
-        samples: Vec::new(),
-        channels: 2,
-        rate: source.rate,
-    });
-    let v = Voice {
-        sound: empty,
-        at: 2.0,
-        looped,
-        controls: controls.clone(),
-        streaming: Some(Streaming::new(source)),
-    };
+    let v = Voice::streamed(source, controls.clone());
     (v, controls)
 }
 
@@ -144,7 +127,7 @@ fn a_streamed_flac_file_seeks_to_the_frame_asked() {
     c.seek_to(30);
     seeked(&c);
     let mut out = vec![0.0f32; 2 * 100];
-    mix(&mut out, 2, 8_000, &mut voices, &mut |_| {});
+    mix(&mut out, 2, 8_000, 0, &mut voices, &mut |_| {});
     // 30 ms is frame 240, inside the second block.
     for k in [0, 1, 99] {
         assert_eq!(
@@ -173,7 +156,7 @@ fn a_streamed_wav_and_ogg_vorbis_file_seek_to_the_frame_asked() {
     c.seek_to(50);
     seeked(&c);
     let mut out = vec![0.0f32; 2 * 10];
-    mix(&mut out, 2, 48_000, &mut voices, &mut |_| {});
+    mix(&mut out, 2, 48_000, 0, &mut voices, &mut |_| {});
     assert_eq!(out[0], 2_400.0 / 32_768.0, "frame 2,400 first");
     // Ogg Vorbis lands on the frame the whole file has there.
     let ogg = include_bytes!("tone.ogg");
@@ -182,7 +165,7 @@ fn a_streamed_wav_and_ogg_vorbis_file_seek_to_the_frame_asked() {
     let mut voices = vec![v];
     c.seek_to(100);
     seeked(&c);
-    mix(&mut out, 2, 22_050, &mut voices, &mut |_| {});
+    mix(&mut out, 2, 22_050, 0, &mut voices, &mut |_| {});
     for k in 0..10 {
         let want = whole.samples[2 * (2_205 + k)];
         assert!((out[2 * k] - want).abs() < 1e-4, "frame {k}");

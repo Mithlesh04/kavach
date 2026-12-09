@@ -1,0 +1,12 @@
+// Rule: Reading the sound clock (`audio.now()`) needs `Audio`: it opens the sound output.
+// Spec: 14.27
+// expect compile error
+
+use std.audio
+
+pub fn next_beat() -> Int {    // error: `next_beat` is `pub`, so it must say what it uses: add `uses Audio`
+    audio.now() + 24_000
+}
+
+fn main() {
+}

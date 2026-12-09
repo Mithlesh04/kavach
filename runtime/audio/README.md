@@ -5,15 +5,18 @@ Sound for `std.audio` (spec 14.27), through `cpal` (decision 0114) on Windows an
 | File | Job |
 |---|---|
 | `Cargo.toml` | The crate `kavach-runtime-audio`: `cpal` for the device (not on Linux), `libloading` for ALSA (Linux only), `symphonia` for Ogg Vorbis, MP3, AAC and FLAC (decision 0193) |
-| `src/lib.rs` | The program's side: sounds and voices by number, and the calls the interpreter and native code make: `sound`, `decode`, `info`, `drop_sound`, `play`, `stop`, `set_volume`, `set_pan`, `seek`, `position_ms`, `playing`, and for the microphone `listen`, `take`, `stop_listening`, `drop_recording`, `record` |
-| `src/mixer.rs` | The mixer: every voice added into the device's buffer, with volume, pan, rate, looping and seeking, keeping each voice's place, never allocating, locking or waiting |
+| `src/lib.rs` | The program's side: sounds and voices by number, and the calls the interpreter and native code make: `sound`, `decode`, `info`, `drop_sound`, `play`, `now`, `stop`, `set_volume`, `ramp`, `set_pan`, `seek`, `position_ms`, `playing`, and for the microphone `listen`, `take`, `stop_listening`, `drop_recording`, `record` |
+| `src/mixer.rs` | The mixer: every voice added into the device's buffer from the frame of the clock it starts at, with volume, pan, rate, looping and seeking, keeping each voice's place, then the soft limiter; never allocating, locking or waiting |
+| `src/controls.rs` | A voice's controls, atomics the program sets and the mixer reads, and its volume as the mixer plays it, moving frame by frame on a ramp |
+| `src/resample.rs` | The resampler: a windowed sinc of 16 frames, its weights a table made before the mixer's first period |
 | `src/stream.rs` | `audio.stream`: a sound file read a piece at a time by a thread of its own into a ring the mixer's voice takes frames from, never waiting, and seeked by that thread, which marks where the new place starts in the ring; and `audio.voice`, a ring the program fills itself about 50 ms ahead |
-| `src/device.rs` | The default output, opened at the first `play` on a thread of its own, with the bounded channels that take voices to the mixer and back; on Linux that thread mixes and writes to ALSA a period at a time |
+| `src/device.rs` | The default output, opened at the first `play` on a thread of its own, with the bounded channels that take voices, and longer lists for them, to the mixer and back, and the mixer's clock; on Linux that thread mixes and writes to ALSA a period at a time |
 | `src/input.rs` | The default microphone, opened by each `listen` on a thread of its own; what it reads goes into a ring made before it starts, which `take` empties |
 | `src/alsa.rs` | Linux only: `libasound.so.2` loaded on first use through `libloading`, and the default PCM device opened, set up, written and read, recovering from underruns; the crate's only `unsafe` code |
 | `src/decode.rs` | WAV files, read here, and the other kinds handed to `coded.rs`, told apart by their first bytes |
 | `src/coded.rs` | Ogg Vorbis, MP3, AAC-LC and FLAC through Symphonia (decision 0193): whole, or a piece at a time with seeking to an exact frame; a cut file refused |
 | `src/tests.rs` | The mixer, the decoders and the microphone's ring with no sound device: nothing is heard or recorded |
+| `src/tests_mixer.rs` | The mixer for games on rendered buffers: a voice started on its frame, ramps, the limiter's curve, a thousand voices, the clock, and the resampler's error |
 | `src/tests_coded.rs` | MP3, AAC and FLAC files decoded and refused when cut, and seeking in sounds and streams, with the conformance tests' files (`tests/conformance/14-standard-library/sounds/`) |
 | `src/tone.ogg` | A quarter second of a 440 Hz tone, an Ogg Vorbis file for the decoding test (made with `sox` and `oggenc`) |
 

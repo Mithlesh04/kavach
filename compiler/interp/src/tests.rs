@@ -363,4 +363,7 @@ fn a_test_block_with_no_with_fakes_the_devices() {
     assert!(matches!(ports, Ok(crate::value::Value::List(l)) if l.is_empty()));
     assert!(i.audio_call("play_id", &[]).is_err());
     assert!(i.audio_call("record_id", &[]).is_err());
+    // The sound clock stands at 0, with no device opened.
+    let now = i.audio_call("now_id", &[]);
+    assert!(matches!(now, Ok(crate::value::Value::Int(0, _))));
 }

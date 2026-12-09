@@ -23,12 +23,14 @@ fn main() ! Error uses Audio, Fs.read {
 | `audio.sound(samples, rate, channels) -> Sound` | A sound of `samples`, a `[Float32]` each from -1 to 1, at `rate` frames a second (1,000 to 384,000), with 1 or 2 `channels`; with two, left and right take turns |
 | `sound.rate`, `sound.channels`, `sound.frames: Int` | Its frames a second, its channels, and how many frames (one sample of each channel) it has |
 | `sound.seconds() -> Float` | How long it lasts |
-| `audio.play(sound, volume: 1.0, pan: 0.0, looped: false) -> Voice ! AudioError` | Starts playing `sound` and gives at once: `volume` 0 is silent, 1 the sound as it is (up to 4); `pan` -1 is left, 1 right; `looped` plays it over and over. Needs `Audio` |
+| `audio.play(sound, volume: 1.0, pan: 0.0, looped: false, at: 0) -> Voice ! AudioError` | Starts playing `sound` and gives at once: `volume` 0 is silent, 1 the sound as it is (up to 4); `pan` -1 is left, 1 right; `looped` plays it over and over; `at` is the frame of the sound clock its first frame is heard at, exact to the sample, where 0, or a frame the mixer has made already, starts it at once. Needs `Audio` |
+| `audio.now() -> Int` | The sound clock: the frame the mixer makes next, counted at 48,000 frames a second since the sound output opened (the first call opens it); 0 where nothing can play. Needs `Audio` |
 | `audio.stream(path, volume: 1.0, pan: 0.0, looped: false) -> Voice ! AudioError` | Plays the sound file at `path`, of any kind `decode` reads, as `play` plays a sound, reading it a piece at a time: for long music, which `decode` would hold whole in memory. A file that can't be read or isn't one of those is `BadSound`. Needs `Audio` and `Fs.read` |
 | `audio.voice(volume: 1.0, pan: 0.0) -> Voice ! AudioError` | A voice the program fills with sound it makes, 48,000 frames a second: for synthesizers and sound made as a game runs. Needs `Audio` |
 | `voice.fill(state, next) -> S` | For a voice from `audio.voice`: makes as many frames as it has room for, about 50 ms ahead, each by `next: fn(S) -> (S, Float32, Float32)` (the state after the frame, then its left and right), from `state`; gives the state after them. Needs `Audio` |
 | `voice.stop()` | Stops it at once. Needs `Audio`, as do the three below |
 | `voice.set_volume(volume)`, `voice.set_pan(pan)` | Changes it while it plays |
+| `voice.ramp(volume, seconds)` | Moves its volume in a straight line to `volume` (0 to 4) over `seconds` (0 to 3,600), a step every frame: from the volume it has at the next frame the mixer makes, or from its first frame for a voice not started yet. A new ramp or `set_volume` takes over from where the volume is |
 | `voice.is_playing() -> Bool` | Whether it still plays: `false` once it ended or was stopped |
 | `voice.position_ms() -> Int` | Where it is, in milliseconds from its sound's start: from the start of this time through for a looped sound, how long it has played for a voice from `audio.voice`, and 0 once it has ended or was stopped |
 | `voice.seek(ms)` | Moves a voice from `play` or `stream` to `ms` milliseconds from its sound's start (`ms` 0 or more); `position_ms()` gives `ms` at once. Past the end, a looped voice starts again from its start and another ends. Nothing for a voice from `audio.voice` |
@@ -48,6 +50,24 @@ fn main() ! Error uses Audio, Fs.read, Console {
     print(song.position_ms())                          // 30000
 }
 ```
+
+**Sound at an exact time.** A game's sounds that must line up (the beats of its music, a footstep on its frame, a sound that follows another with no gap) start at a frame of the sound clock: `audio.now()` says where the mixer is, and `play(at:)` starts a voice on that frame, exact to the sample, however late in the frame the program asked. `voice.ramp` fades a voice in or out, or crossfades two, with no click: its volume changes a little every frame instead of at once.
+
+```kavach
+use std.audio
+
+// Two beats of a drum at 120 a minute, the music faded in under them.
+fn start_level(drum: Sound, music: Sound) ! AudioError uses Audio {
+    const beat = 24_000                                  // half a second, at 48,000 a second
+    const first = audio.now() + 4_800                    // 0.1 s ahead: time to hand the voices over
+    try audio.play(drum, at: first)
+    try audio.play(drum, at: first + beat)
+    const theme = try audio.play(music, volume: 0.0, looped: true, at: first)
+    theme.ramp(0.8, 2.0)                                 // from silence to 0.8 over two seconds
+}
+```
+
+The clock counts the frames the mixer makes, a little before the speaker plays them: every voice is late by the same short time, so voices keep their places to each other. A voice started `at` a frame the mixer has already made starts on the next frame it makes. (for a maintainer's review)
 
 **Voices you fill.** `audio.voice()` gives a voice whose sound the program makes itself, a frame at a time: a synthesizer, an engine's hum that follows its speed. Each frame of the program's loop, `voice.fill(state, next)` calls `next` for every frame the voice has room for, about 50 ms ahead, and queues them. The state goes from one call to the next, so a function can keep a phase, a filter or an envelope. If the program stops calling `fill`, the voice goes quiet when its queue runs out, and starts again when called.
 
@@ -97,14 +117,15 @@ fn main() ! Error uses Microphone, Audio {
 | `rec.stop()` | Stops recording; a take after it gives what was left. Letting a `Recording` go stops it too |
 | `audio.record(seconds) -> Sound ! AudioError` | Records for `seconds` (more than 0, at most 3,600), waiting meanwhile, and gives the sound. Needs `Microphone` |
 
-- `AudioError` is `Unavailable(reason: String)`, when nothing can play or record (the machine has no sound device or microphone, as a server, or, on Linux, no ALSA library, `libasound.so.2`, which Kavach loads only when a program first plays or records sound; or 256 voices play already), or `BadSound(reason: String)`, when the bytes aren't a sound file Kavach reads.
+- `AudioError` is `Unavailable(reason: String)`, when nothing can play or record (the machine has no sound device or microphone, as a server, or, on Linux, no ALSA library, `libasound.so.2`, which Kavach loads only when a program first plays or records sound; or the output took no new voice for two seconds), or `BadSound(reason: String)`, when the bytes aren't a sound file Kavach reads.
 - A file of more than two channels keeps its first two. AAC is read in its low-complexity profile (AAC-LC), as nearly all music is; HE-AAC and Opus aren't read yet, and are `BadSound`.
 - A voice that has ended gives `position_ms()` 0, not its length, and a seek past the end of a looped voice starts it again from its start, not at that time into its next time through. (for a maintainer's review)
 - A file that is cut short is `BadSound`: one that ends inside a frame, and one with fewer frames than it says it has (FLAC says so in its header, an MP3 file in its encoder's tag, as LAME and FFmpeg write). An MP3 or ADTS file cut between two frames, with no such tag, can't be told from a shorter file. (for a maintainer's review)
 - `decode` holds at most 2<sup>28</sup> samples (1 GiB; about 46 minutes of stereo at 48,000 frames a second): a longer file is `BadSound`, and plays with `audio.stream`. (for a maintainer's review)
-- A program that uses `std.audio` holds the Symphonia decoders (MPL-2.0, [decision 0193](../../decisions/0193-sound-files-through-symphonia.md)), so a shipped one carries the notice Kavach's own archives carry in `NOTICE.txt`: Symphonia 0.6.1 is inside, unchanged, under MPL-2.0, and its source is at https://crates.io/crates/symphonia. A sound at another rate than the device's is played at the device's rate, blended between its frames.
-- Voices add up. Where they add past 1, the sound is held at 1.
-- A number outside its range breaks the function's `require` (chapter 7), so it panics: a `volume` outside 0 to 4 or a `pan` outside -1 to 1 (`play`, `stream`, `voice`, `set_volume`, `set_pan`); `seconds` not above 0 or above 3,600 (`record`); and in `sound`, a `rate` outside 1,000 to 384,000, `channels` other than 1 or 2, or samples that don't make whole frames (`samples.len() % channels != 0`):
+- A program that uses `std.audio` holds the Symphonia decoders (MPL-2.0, [decision 0193](../../decisions/0193-sound-files-through-symphonia.md)), so a shipped one carries the notice Kavach's own archives carry in `NOTICE.txt`: Symphonia 0.6.1 is inside, unchanged, under MPL-2.0, and its source is at https://crates.io/crates/symphonia. A sound at another rate than the device's, and a streamed file or a voice the program fills at another, is played at the device's rate through a windowed-sinc filter: 16 frames around the place played, weighed by a Kaiser window (β 6), cut at 0.9 of half the sound's rate. At the device's own rate its frames are played as they are. A sound of more than about 1.1 times the device's rate (96,000 frames a second on a 48,000 device) can fold some of its highest sound down where it is heard. (for a maintainer's review)
+- Any number of voices play at once. The mixer's list of voices grows as more play, made on the program's side before it is needed, so the sound thread never waits or makes one; each voice costs time on the sound thread, so a game with many keeps them short or stops the quiet ones itself.
+- Voices add up. A soft limiter keeps their sum between -1 and 1 without the hard edge of clipping: a sample up to 0.9 is as it is, and one above it is bent toward 1 and never reaches past it, `0.9 + 0.1 * tanh((x - 0.9) / 0.1)` (the same below 0). The limiter looks at each sample alone, so it never lowers the sound around a loud one. (for a maintainer's review)
+- A number outside its range breaks the function's `require` (chapter 7), so it panics: a `volume` outside 0 to 4 or a `pan` outside -1 to 1 (`play`, `stream`, `voice`, `set_volume`, `set_pan`, `ramp`), an `at` below 0 (`play`), `seconds` below 0 or above 3,600 (`ramp`); `seconds` not above 0 or above 3,600 (`record`); and in `sound`, a `rate` outside 1,000 to 384,000, `channels` other than 1 or 2, or samples that don't make whole frames (`samples.len() % channels != 0`):
 
   ```kavach
   const odd = audio.sound([Float32(0.5), Float32(0.5), Float32(0.5)], 48_000, 2)   // panics: 3 samples, 2 channels

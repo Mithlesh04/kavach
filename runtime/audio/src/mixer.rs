@@ -3,16 +3,26 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! The mixer (decision 0114): every playing voice added into the
-//! device's buffer, on the real-time thread. It never allocates, locks or
-//! waits: a voice's volume, pan, stop and seek are atomics the program
-//! sets, its position one the mixer sets, and a finished voice goes back
-//! to the program's side to be freed.
+//! device's buffer, on the real-time thread, then bent under 1 by a soft
+//! limiter (spec 14.27). It never allocates, locks or waits: a voice's
+//! volume, ramp, pan, stop and seek are atomics the program sets, its
+//! position one the mixer sets, and a finished voice goes back to the
+//! program's side to be freed. A voice starts at a frame of the mixer's
+//! clock, and its volume moves frame by frame, so both are exact to the
+//! sample.
 
+pub use crate::controls::Controls;
+use crate::controls::Gain;
+use crate::resample::{HALF, TAPS, blend};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
+use std::sync::atomic::Ordering;
 
-/// No seek asked for (`Controls::seek`).
-const NO_SEEK: u64 = u64::MAX;
+/// The frames a streamed voice takes before its first is heard: the
+/// filter's frames before it, and the one after.
+pub(crate) const LEAD: f64 = (HALF + 1) as f64;
+
+/// Where the soft limiter starts to bend the mix (spec 14.27).
+pub const KNEE: f32 = 0.9;
 
 /// A sound's samples: interleaved, one or two channels, at `rate` frames
 /// a second, each from -1 to 1.
@@ -39,79 +49,6 @@ impl SoundData {
     }
 }
 
-/// What the program changes in a playing voice, whether it is done, and
-/// where it is.
-#[derive(Debug)]
-pub struct Controls {
-    volume: AtomicU32,
-    pan: AtomicU32,
-    pub(crate) stop: AtomicBool,
-    pub(crate) done: AtomicBool,
-    /// Milliseconds from the sound's start to move to, or `NO_SEEK`: the
-    /// mixer takes it for a sound, a stream's decoder thread for a stream.
-    seek: AtomicU64,
-    /// Milliseconds from the sound's start, as a float's bits.
-    position: AtomicU64,
-}
-
-impl Controls {
-    pub(crate) fn new(volume: f32, pan: f32) -> Self {
-        Controls {
-            volume: AtomicU32::new(volume.to_bits()),
-            pan: AtomicU32::new(pan.to_bits()),
-            stop: AtomicBool::new(false),
-            done: AtomicBool::new(false),
-            seek: AtomicU64::new(NO_SEEK),
-            position: AtomicU64::new(0),
-        }
-    }
-
-    /// Asks to move to `ms` milliseconds from the sound's start; the
-    /// position says so at once.
-    pub(crate) fn seek_to(&self, ms: u64) {
-        self.seek.store(ms.min(NO_SEEK - 1), Ordering::Release);
-        self.set_position(ms as f64);
-    }
-
-    /// The move asked for, taken once.
-    pub(crate) fn take_seek(&self) -> Option<u64> {
-        let ms = self.seek.swap(NO_SEEK, Ordering::Acquire);
-        (ms != NO_SEEK).then_some(ms)
-    }
-
-    /// Where the voice is, in milliseconds from its sound's start.
-    pub(crate) fn position_ms(&self) -> f64 {
-        f64::from_bits(self.position.load(Ordering::Relaxed))
-    }
-
-    /// Whether a seek is asked for and not yet taken.
-    pub(crate) fn seeking(&self) -> bool {
-        self.seek.load(Ordering::Relaxed) != NO_SEEK
-    }
-
-    fn set_position(&self, ms: f64) {
-        self.position
-            .store(ms.max(0.0).to_bits(), Ordering::Relaxed);
-    }
-
-    pub(crate) fn set_volume(&self, v: f32) {
-        self.volume
-            .store(v.clamp(0.0, 4.0).to_bits(), Ordering::Relaxed);
-    }
-
-    pub(crate) fn set_pan(&self, p: f32) {
-        self.pan
-            .store(p.clamp(-1.0, 1.0).to_bits(), Ordering::Relaxed);
-    }
-
-    /// The left and right gains: the volume, the far side lowered by pan.
-    fn gains(&self) -> (f32, f32) {
-        let v = f32::from_bits(self.volume.load(Ordering::Relaxed));
-        let p = f32::from_bits(self.pan.load(Ordering::Relaxed));
-        (v * (1.0 - p).min(1.0), v * (1.0 + p).min(1.0))
-    }
-}
-
 /// A sound playing: where it is, in frames of the sound.
 #[derive(Debug)]
 pub struct Voice {
@@ -120,16 +57,49 @@ pub struct Voice {
     pub(crate) looped: bool,
     pub(crate) controls: Arc<Controls>,
     /// Played from its file a piece at a time instead (`stream.rs`): the
-    /// frames before and after where it is, from `at`'s 0 to 1.
+    /// frames around where it is, from `at`'s 0 to 1.
     pub(crate) streaming: Option<Streaming>,
+    /// The frame of the mixer's clock it starts at: one already mixed
+    /// starts it at once.
+    pub(crate) start: u64,
+    gain: Gain,
 }
 
-/// A voice's place in a stream: its source, the two frames around it,
-/// and which frame of the file the next one taken is.
+impl Voice {
+    /// `sound` from its start, as `controls` asks.
+    pub(crate) fn new(sound: Arc<SoundData>, looped: bool, controls: Arc<Controls>) -> Voice {
+        Voice {
+            sound,
+            at: 0.0,
+            looped,
+            gain: Gain::of(&controls),
+            controls,
+            streaming: None,
+            start: 0,
+        }
+    }
+
+    /// The frames `source` gives, as `controls` asks.
+    pub(crate) fn streamed(source: Arc<crate::stream::Stream>, controls: Arc<Controls>) -> Voice {
+        let empty = Arc::new(SoundData {
+            samples: Vec::new(),
+            channels: 2,
+            rate: source.rate,
+        });
+        Voice {
+            at: LEAD,
+            streaming: Some(Streaming::new(source)),
+            ..Voice::new(empty, false, controls)
+        }
+    }
+}
+
+/// A voice's place in a stream: its source, the filter's frames around
+/// it, and which frame of the file the next one taken is.
 #[derive(Debug)]
 pub struct Streaming {
     pub(crate) source: Arc<crate::stream::Stream>,
-    pub(crate) frames: [(f32, f32); 2],
+    pub(crate) frames: [(f32, f32); TAPS],
     pub(crate) next: u64,
 }
 
@@ -138,7 +108,7 @@ impl Streaming {
     pub(crate) fn new(source: Arc<crate::stream::Stream>) -> Streaming {
         Streaming {
             source,
-            frames: [(0.0, 0.0); 2],
+            frames: [(0.0, 0.0); TAPS],
             next: 0,
         }
     }
@@ -150,21 +120,46 @@ impl std::fmt::Debug for crate::stream::Stream {
     }
 }
 
+/// The soft limiter: a sample up to `KNEE` as it is, one above bent
+/// toward 1 and never past it, `KNEE + (1 - KNEE) * tanh((x - KNEE) / (1
+/// - KNEE))`, the same below 0; what isn't a number is silence.
+pub fn limit(x: f32) -> f32 {
+    let a = x.abs();
+    if a <= KNEE {
+        return x;
+    }
+    if x.is_nan() {
+        return 0.0;
+    }
+    let bent = KNEE + (1.0 - KNEE) * ((a - KNEE) / (1.0 - KNEE)).tanh();
+    bent.min(1.0).copysign(x)
+}
+
 /// Mixes `voices` into `out`, `channels` samples a frame at `rate` frames
-/// a second, from silence. A voice that ends or is stopped is marked done
-/// and given to `dead`.
+/// a second, from silence; `from` is the clock's frame of `out`'s first.
+/// A voice that ends or is stopped is marked done and given to `dead`.
 pub fn mix(
     out: &mut [f32],
     channels: usize,
     rate: u32,
+    from: u64,
     voices: &mut Vec<Voice>,
     dead: &mut impl FnMut(Voice),
 ) {
     out.fill(0.0);
     let channels = channels.max(1);
+    let frames = (out.len() / channels) as u64;
     let mut i = 0;
     while i < voices.len() {
-        let finished = play_into(out, channels, rate, &mut voices[i]);
+        let v = &mut voices[i];
+        // One that starts later in this period, or after it.
+        let wait = v.start.saturating_sub(from);
+        let finished = if wait >= frames {
+            v.controls.stop.load(Ordering::Relaxed)
+        } else {
+            let skip = wait as usize * channels;
+            play_into(&mut out[skip..], channels, rate, v)
+        };
         if finished {
             let v = voices.swap_remove(i);
             v.controls.done.store(true, Ordering::Release);
@@ -174,7 +169,7 @@ pub fn mix(
         }
     }
     for s in out.iter_mut() {
-        *s = s.clamp(-1.0, 1.0);
+        *s = limit(*s);
     }
 }
 
@@ -184,6 +179,7 @@ fn play_into(out: &mut [f32], channels: usize, rate: u32, v: &mut Voice) -> bool
     if v.controls.stop.load(Ordering::Relaxed) {
         return true;
     }
+    v.gain.take(&v.controls, rate);
     if v.streaming.is_some() {
         return stream_into(out, channels, rate, v);
     }
@@ -204,11 +200,23 @@ fn play_into(out: &mut [f32], channels: usize, rate: u32, v: &mut Voice) -> bool
     finished
 }
 
+/// Adds left `l` and right `r` into a frame of `out`.
+#[inline]
+fn add(frame: &mut [f32], l: f32, r: f32) {
+    if frame.len() == 1 {
+        frame[0] += (l + r) / 2.0;
+    } else {
+        frame[0] += l;
+        frame[1] += r;
+    }
+}
+
 /// Adds voice `v`, a sound of `frames` frames, into `out`; whether it
-/// finished.
+/// finished. At the device's rate its frames are taken as they are;
+/// at another, through the resampler.
 fn sound_into(out: &mut [f32], channels: usize, rate: u32, v: &mut Voice, frames: usize) -> bool {
     let step = f64::from(v.sound.rate) / f64::from(rate.max(1));
-    let (gl, gr) = v.controls.gains();
+    let (sl, sr) = v.controls.sides();
     for frame in out.chunks_mut(channels) {
         if v.at >= frames as f64 {
             if !v.looped {
@@ -216,24 +224,27 @@ fn sound_into(out: &mut [f32], channels: usize, rate: u32, v: &mut Voice, frames
             }
             v.at -= frames as f64;
         }
-        // Between two frames of the sound, as the device's rate falls.
         let k = v.at as usize;
-        let next = if k + 1 < frames {
-            k + 1
-        } else if v.looped {
-            0
+        let t = v.at - k as f64;
+        let (l, r) = if step == 1.0 && t == 0.0 {
+            v.sound.frame(k)
         } else {
-            k
+            let (sound, looped) = (&v.sound, v.looped);
+            blend(t as f32, |j| {
+                // Before the start and past the end: silence, or the
+                // other end of a looped sound.
+                let i = (k + j) as isize - (HALF as isize - 1);
+                if (0..frames as isize).contains(&i) {
+                    sound.frame(i as usize)
+                } else if looped {
+                    sound.frame(i.rem_euclid(frames as isize) as usize)
+                } else {
+                    (0.0, 0.0)
+                }
+            })
         };
-        let t = (v.at - k as f64) as f32;
-        let (a, b) = (v.sound.frame(k), v.sound.frame(next));
-        let (l, r) = (a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t);
-        if channels == 1 {
-            frame[0] += (l * gl + r * gr) / 2.0;
-        } else {
-            frame[0] += l * gl;
-            frame[1] += r * gr;
-        }
+        let g = v.gain.next();
+        add(frame, l * g * sl, r * g * sr);
         v.at += step;
     }
     false
@@ -242,7 +253,7 @@ fn sound_into(out: &mut [f32], channels: usize, rate: u32, v: &mut Voice, frames
 /// Adds streamed voice `v` into `out`, frame by frame from its ring;
 /// whether it finished. An empty ring that hasn't ended gives silence.
 fn stream_into(out: &mut [f32], channels: usize, rate: u32, v: &mut Voice) -> bool {
-    let (gl, gr) = v.controls.gains();
+    let (sl, sr) = v.controls.sides();
     let Some(st) = v.streaming.as_mut() else {
         return true;
     };
@@ -254,24 +265,24 @@ fn stream_into(out: &mut [f32], channels: usize, rate: u32, v: &mut Voice) -> bo
                 None if st.source.ended.load(Ordering::Acquire) => return true,
                 None => (0.0, 0.0),
             };
-            st.frames = [st.frames[1], next];
+            st.frames.copy_within(1.., 0);
+            st.frames[TAPS - 1] = next;
             v.at -= 1.0;
         }
-        let t = v.at as f32;
-        let [a, b] = st.frames;
-        let (l, r) = (a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t);
-        if channels == 1 {
-            frame[0] += (l * gl + r * gr) / 2.0;
+        let (l, r) = if step == 1.0 && v.at == 0.0 {
+            st.frames[HALF - 1]
         } else {
-            frame[0] += l * gl;
-            frame[1] += r * gr;
-        }
+            let frames = &st.frames;
+            blend(v.at as f32, |j| frames[j])
+        };
+        let g = v.gain.next();
+        add(frame, l * g * sl, r * g * sr);
         v.at += step;
     }
-    // Between the two frames: the one before the next taken, and the next.
-    // A seek the decoder hasn't made yet keeps the place it asked for.
+    // The frame played is `LEAD` before the next taken. A seek the
+    // decoder hasn't made yet keeps the place it asked for.
     if !v.controls.seeking() {
-        let at = st.next as f64 - 2.0 + v.at;
+        let at = st.next as f64 - LEAD + v.at;
         v.controls
             .set_position(at * 1000.0 / f64::from(st.source.rate.max(1)));
     }

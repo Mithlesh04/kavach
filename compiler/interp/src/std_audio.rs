@@ -59,6 +59,15 @@ impl<'a> Interp<'a> {
                 "Unavailable",
             );
         }
+        // With no device, the sound clock stands at 0.
+        if name == "now_id" {
+            let now = if self.faking("Audio") {
+                0
+            } else {
+                audio::now()
+            };
+            return Ok(Value::Int(i128::from(now), Prim::Int));
+        }
         let n = int(0);
         Ok(match name {
             "sound_id" => {
@@ -87,8 +96,9 @@ impl<'a> Interp<'a> {
                 let s = floats(1);
                 let part = |k: usize| s.get(k).copied().unwrap_or(0.0);
                 let looped = matches!(args.get(2), Some(Value::Bool(true)));
+                let at = part(2) as i64;
                 return number(
-                    audio::play(n, part(0), part(1), looped),
+                    audio::play(n, part(0), part(1), looped, at),
                     self,
                     "Unavailable",
                 );
@@ -98,11 +108,13 @@ impl<'a> Interp<'a> {
                 Value::Unit
             }
             "set_id" => {
-                let v = floats(1).first().copied().unwrap_or(0.0);
+                let values = floats(1);
+                let part = |k: usize| values.get(k).copied().unwrap_or(0.0);
                 match int(2) {
-                    0 => audio::set_volume(n, v),
-                    1 => audio::set_pan(n, v),
-                    _ => audio::seek(n, v),
+                    0 => audio::set_volume(n, part(0)),
+                    1 => audio::set_pan(n, part(0)),
+                    2 => audio::seek(n, part(0)),
+                    _ => audio::ramp(n, part(0), part(1)),
                 }
                 Value::Unit
             }

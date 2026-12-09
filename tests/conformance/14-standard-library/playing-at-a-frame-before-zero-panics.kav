@@ -1,0 +1,15 @@
+// Rule: `audio.play` starts a voice at a frame of the sound clock, 0 or more; a frame below 0 breaks its contract and panics before anything plays.
+// Spec: 14.27
+// expect panic: contract failed
+
+use std.audio
+
+fn main() uses Audio {
+    const silence = audio.sound([], 8000, 1)       // nothing to hear, whatever happens
+    const early = [-1][0]
+    const _ = audio.play(silence, at: early) catch _ => {
+        print("no sound device")
+        return
+    }
+    print("played")
+}

@@ -65,7 +65,8 @@ crate::rt_data::entry!(kv_rt_audio, |op, a, b, c, code, _line| {
         RtOp::AudioPlay => {
             let settings = floats(b);
             let part = |k: usize| settings.get(k).copied().unwrap_or(0.0);
-            audio::play(a, part(0), part(1), c != 0).unwrap_or_else(|why| fail("Unavailable", &why))
+            audio::play(a, part(0), part(1), c != 0, part(2) as i64)
+                .unwrap_or_else(|why| fail("Unavailable", &why))
         }
         RtOp::AudioVoice => {
             let settings = floats(a);
@@ -104,15 +105,18 @@ crate::rt_data::entry!(kv_rt_audio, |op, a, b, c, code, _line| {
             0
         }
         RtOp::AudioSet => {
-            let value = floats(b).first().copied().unwrap_or(0.0);
+            let values = floats(b);
+            let part = |k: usize| values.get(k).copied().unwrap_or(0.0);
             match c {
-                0 => audio::set_volume(a, value),
-                1 => audio::set_pan(a, value),
-                _ => audio::seek(a, value),
+                0 => audio::set_volume(a, part(0)),
+                1 => audio::set_pan(a, part(0)),
+                2 => audio::seek(a, part(0)),
+                _ => audio::ramp(a, part(0), part(1)),
             }
             0
         }
         RtOp::AudioPosition => audio::position_ms(a),
+        RtOp::AudioNow => audio::now(),
         RtOp::AudioListen => audio::listen().unwrap_or_else(|why| fail("Unavailable", &why)),
         RtOp::AudioTake => audio::take(a),
         RtOp::AudioStopListening => {

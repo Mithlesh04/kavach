@@ -14,13 +14,7 @@ fn voice(samples: Vec<f32>, channels: u16, rate: u32, looped: bool) -> (Voice, A
         channels,
         rate,
     });
-    let v = Voice {
-        sound,
-        at: 0.0,
-        looped,
-        controls: controls.clone(),
-        streaming: None,
-    };
+    let v = Voice::new(sound, looped, controls.clone());
     (v, controls)
 }
 
@@ -30,7 +24,7 @@ fn a_mono_sound_is_mixed_into_both_sides_and_ends() {
     let mut voices = vec![v];
     let mut dead = 0;
     let mut out = [9.0f32; 6];
-    mix(&mut out, 2, 48_000, &mut voices, &mut |_| dead += 1);
+    mix(&mut out, 2, 48_000, 0, &mut voices, &mut |_| dead += 1);
     assert_eq!(out, [0.5, 0.5, -0.5, -0.5, 0.0, 0.0]);
     assert!(voices.is_empty() && dead == 1);
     assert!(c.done.load(std::sync::atomic::Ordering::Acquire));
@@ -43,21 +37,11 @@ fn volume_and_pan_set_each_side() {
     c.set_pan(1.0);
     let mut voices = vec![v];
     let mut out = [0.0f32; 2];
-    mix(&mut out, 2, 48_000, &mut voices, &mut |_| {});
+    mix(&mut out, 2, 48_000, 0, &mut voices, &mut |_| {});
     assert_eq!(out, [0.0, 0.5], "all the way right, at half");
     c.set_pan(-0.5);
-    mix(&mut out, 2, 48_000, &mut voices, &mut |_| {});
+    mix(&mut out, 2, 48_000, 0, &mut voices, &mut |_| {});
     assert_eq!(out, [0.5, 0.25], "left, the right side lowered");
-}
-
-#[test]
-fn a_slower_sound_is_blended_between_its_frames() {
-    // At half the device's rate, each sound frame spans two device frames.
-    let (v, _) = voice(vec![0.0, 1.0], 1, 24_000, false);
-    let mut voices = vec![v];
-    let mut out = [0.0f32; 4];
-    mix(&mut out, 1, 48_000, &mut voices, &mut |_| {});
-    assert_eq!(out, [0.0, 0.5, 1.0, 1.0]);
 }
 
 #[test]
@@ -65,11 +49,11 @@ fn a_looped_sound_starts_again_and_a_stopped_one_ends() {
     let (v, c) = voice(vec![0.25, 0.75], 1, 48_000, true);
     let mut voices = vec![v];
     let mut out = [0.0f32; 5];
-    mix(&mut out, 1, 48_000, &mut voices, &mut |_| {});
+    mix(&mut out, 1, 48_000, 0, &mut voices, &mut |_| {});
     assert_eq!(out, [0.25, 0.75, 0.25, 0.75, 0.25]);
     assert_eq!(voices.len(), 1, "still playing");
     c.stop.store(true, std::sync::atomic::Ordering::Relaxed);
-    mix(&mut out, 1, 48_000, &mut voices, &mut |_| {});
+    mix(&mut out, 1, 48_000, 0, &mut voices, &mut |_| {});
     assert!(voices.is_empty());
     assert_eq!(out, [0.0; 5]);
 }
@@ -80,8 +64,9 @@ fn mixed_voices_add_up_and_stay_in_range() {
     let (b, _) = voice(vec![0.75], 1, 48_000, true);
     let mut voices = vec![a, b];
     let mut out = [0.0f32; 1];
-    mix(&mut out, 1, 48_000, &mut voices, &mut |_| {});
-    assert_eq!(out, [1.0], "1.5 is held at 1");
+    mix(&mut out, 1, 48_000, 0, &mut voices, &mut |_| {});
+    assert_eq!(out, [crate::mixer::limit(1.5)], "1.5 is bent under 1");
+    assert!(out[0] < 1.0 && out[0] > 0.99);
 }
 
 /// A WAV file of 16-bit samples.
@@ -212,34 +197,23 @@ fn a_streamed_file_plays_as_it_is_read_and_ends() {
     }
     let _ = std::fs::remove_file(&path);
     let ends = source.clone();
-    let empty = Arc::new(SoundData {
-        samples: Vec::new(),
-        channels: 2,
-        rate: 48_000,
-    });
-    let v = Voice {
-        sound: empty,
-        at: 2.0,
-        looped: false,
-        controls: controls.clone(),
-        streaming: Some(crate::mixer::Streaming::new(source)),
-    };
+    let v = Voice::streamed(source, controls.clone());
     let mut voices = vec![v];
     let mut out = vec![0.0f32; 2 * 1_000];
-    mix(&mut out, 2, 48_000, &mut voices, &mut |_| {});
+    mix(&mut out, 2, 48_000, 0, &mut voices, &mut |_| {});
     // Mono goes to both sides, frame by frame, as it was written.
     for k in [0usize, 1, 500, 999] {
         let want = f32::from(samples[k]) / 32_768.0;
         assert_eq!((out[2 * k], out[2 * k + 1]), (want, want), "frame {k}");
     }
     let mut rest = vec![0.0f32; 2 * 4_000];
-    mix(&mut rest, 2, 48_000, &mut voices, &mut |_| {});
+    mix(&mut rest, 2, 48_000, 0, &mut voices, &mut |_| {});
     // Played out, the stream ends, and so does its voice.
     let start = std::time::Instant::now();
     while !ends.ended.load(std::sync::atomic::Ordering::Acquire) && start.elapsed().as_secs() < 5 {
         std::thread::sleep(std::time::Duration::from_millis(5));
     }
-    mix(&mut rest, 2, 48_000, &mut voices, &mut |_| {});
+    mix(&mut rest, 2, 48_000, 0, &mut voices, &mut |_| {});
     assert!(voices.is_empty(), "the stream ended, so its voice did");
     assert!(controls.done.load(std::sync::atomic::Ordering::Acquire));
 }
@@ -264,27 +238,11 @@ fn a_fed_voice_plays_what_it_is_given() {
     source.ring.write(frames.iter().copied());
     assert_eq!(room(&source), AHEAD - 200);
     let controls = Arc::new(Controls::new(1.0, 0.0));
-    let empty = Arc::new(SoundData {
-        samples: Vec::new(),
-        channels: 2,
-        rate: source.rate,
-    });
-    let v = Voice {
-        sound: empty,
-        at: 2.0,
-        looped: false,
-        controls,
-        streaming: Some(crate::mixer::Streaming::new(source)),
-    };
+    let v = Voice::streamed(source, controls);
     let mut voices = vec![v];
     let mut out = vec![0.0f32; 2 * 300];
-    mix(
-        &mut out,
-        2,
-        crate::stream::VOICE_RATE,
-        &mut voices,
-        &mut |_| {},
-    );
+    let rate = crate::stream::VOICE_RATE;
+    mix(&mut out, 2, rate, 0, &mut voices, &mut |_| {});
     assert_eq!((out[2 * 7], out[2 * 7 + 1]), (0.007, -0.007));
     // Past what was given, silence; the voice goes on, waiting for more.
     assert_eq!((out[2 * 250], out[2 * 250 + 1]), (0.0, 0.0));

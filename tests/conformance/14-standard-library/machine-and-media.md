@@ -147,6 +147,9 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.27 | [filling-a-voice-needs-audio.kav](filling-a-voice-needs-audio.kav) | `voice.fill` queues frames to be heard, so it needs `Audio`. | compile error |
 | 14.27 | [making-a-voice-needs-audio.kav](making-a-voice-needs-audio.kav) | A voice the program fills (`audio.voice`) plays sound, so making one needs `Audio`. | compile error |
 | 14.27 | [play-volume-outside-the-range-panics.kav](play-volume-outside-the-range-panics.kav) | `audio.play` takes a volume from 0 to 4; a volume outside that breaks its contract and panics before anything plays. | panic |
+| 14.27 | [playing-at-a-frame-before-zero-panics.kav](playing-at-a-frame-before-zero-panics.kav) | `audio.play` starts a voice at a frame of the sound clock, 0 or more; a frame below 0 breaks its contract and panics before anything plays. | panic |
+| 14.27 | [ramping-a-voice-needs-audio.kav](ramping-a-voice-needs-audio.kav) | Ramping a voice's volume (`voice.ramp`) needs `Audio`, as setting it does. | compile error |
+| 14.27 | [reading-the-sound-clock-needs-audio.kav](reading-the-sound-clock-needs-audio.kav) | Reading the sound clock (`audio.now()`) needs `Audio`: it opens the sound output. | compile error |
 | 14.27 | [recording-a-clip-needs-microphone.kav](recording-a-clip-needs-microphone.kav) | `audio.record` records what the microphone hears, so it needs `Microphone`. | compile error |
 | 14.27 | [sound-rates-outside-the-range-panic.kav](sound-rates-outside-the-range-panic.kav) | `audio.sound` takes a rate from 1,000 to 384,000 frames a second; a rate outside that breaks its contract and panics. | panic |
 | 14.27 | [taking-from-a-recording-needs-microphone.kav](taking-from-a-recording-needs-microphone.kav) | Taking what a recording heard (`rec.take`) needs `Microphone`, as starting it does. | compile error |

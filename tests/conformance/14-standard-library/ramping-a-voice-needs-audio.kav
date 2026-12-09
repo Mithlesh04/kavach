@@ -1,0 +1,12 @@
+// Rule: Ramping a voice's volume (`voice.ramp`) needs `Audio`, as setting it does.
+// Spec: 14.27
+// expect compile error
+
+use std.audio
+
+pub fn fade_out(v: Voice) {    // error: `fade_out` is `pub`, so it must say what it uses: add `uses Audio`
+    v.ramp(0.0, 1.5)
+}
+
+fn main() {
+}

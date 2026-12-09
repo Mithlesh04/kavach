@@ -9,8 +9,8 @@
 
 use std.audio
 
-/// Why nothing can play (no sound device, too many voices), or why some
-/// bytes aren't a sound.
+/// Why nothing can play (no sound device, or one that stopped taking
+/// voices), or why some bytes aren't a sound.
 pub type AudioError = Unavailable(reason: String) | BadSound(reason: String)
 
 /// Samples to play: from a sound file (WAV, Ogg Vorbis, MP3, AAC or
@@ -49,6 +49,15 @@ pub type Voice {
         require volume >= 0.0 and volume <= 4.0
     {
         audio.set_id(self.id, [volume], 0)
+    }
+
+    /// Moves its volume in a straight line to `volume` over `seconds`,
+    /// frame by frame, from the volume it has when the mixer next mixes
+    /// (or from its start, for one not started yet).
+    pub fn ramp(self, volume: Float, seconds: Float) uses Audio
+        require volume >= 0.0 and volume <= 4.0 and seconds >= 0.0 and seconds <= 3600.0
+    {
+        audio.set_id(self.id, [volume, seconds], 3)
     }
 
     /// Where it is heard from now on: -1 left, 0 the middle, 1 right.
@@ -124,13 +133,20 @@ pub fn sound(samples: [Float32], rate: Int, channels: Int) -> Sound
 }
 
 /// Plays `sound` from its start at `volume`, heard from `pan`, over and
-/// over when `looped`. It doesn't wait: the sound plays while the program
-/// goes on.
-pub fn play(sound: Sound, volume: Float = 1.0, pan: Float = 0.0, looped: Bool = false) -> Voice ! AudioError uses Audio
-    require volume >= 0.0 and volume <= 4.0 and pan >= -1.0 and pan <= 1.0
+/// over when `looped`, from frame `at` of the sound clock (`now`): 0, or
+/// a frame the mixer has made already, starts it at once. It doesn't
+/// wait: the sound plays while the program goes on.
+pub fn play(sound: Sound, volume: Float = 1.0, pan: Float = 0.0, looped: Bool = false, at: Int = 0) -> Voice ! AudioError uses Audio
+    require volume >= 0.0 and volume <= 4.0 and pan >= -1.0 and pan <= 1.0 and at >= 0
 {
-    const v = try audio.play_id(sound.id, [volume, pan], looped)
+    const v = try audio.play_id(sound.id, [volume, pan, Float(at)], looped)
     Voice(id: v)
+}
+
+/// The sound clock: the frame the mixer makes next, counted at 48,000 a
+/// second since the sound output opened; 0 where nothing can play.
+pub fn now() -> Int uses Audio {
+    audio.now_id()
 }
 
 /// Plays the sound file at `path`, of a kind `decode` reads, a piece at

@@ -6,23 +6,28 @@
 //! on Linux through ALSA loaded on first use (`alsa.rs`, decision 0151):
 //! sounds and voices by number, as the interpreter and native code call
 //! them. The program's side keeps the sounds and each voice's controls;
-//! the mixer (`mixer.rs`) plays on the device's real-time thread
-//! (`device.rs`). Decoding is `decode.rs` and `coded.rs`, and the
+//! the mixer (`mixer.rs`, with `resample.rs`) plays on the device's
+//! real-time thread (`device.rs`). Decoding is `decode.rs` and `coded.rs`, and the
 //! microphone `input.rs`.
 
 #[cfg(target_os = "linux")]
 mod alsa;
 mod coded;
+mod controls;
 mod decode;
 mod device;
 mod input;
 pub mod mixer;
+mod resample;
 mod stream;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod tests_coded;
+#[cfg(test)]
+mod tests_mixer;
 
+use device::Handed;
 use mixer::{Controls, SoundData, Voice};
 use std::collections::HashMap;
 use std::sync::atomic::Ordering;
@@ -34,6 +39,9 @@ struct Store {
     voices: HashMap<i64, Arc<Controls>>,
     recordings: HashMap<i64, input::Listening>,
     next: i64,
+    /// The voices the mixer's list has room for: 0 until the first
+    /// longer one, for `device::FIRST_ROOM`.
+    room: usize,
 }
 
 fn store() -> MutexGuard<'static, Store> {
@@ -52,8 +60,37 @@ fn tidy(s: &mut Store) {
     {
         while freed.try_recv().is_ok() {}
     }
-    s.voices
-        .retain(|_, c| !c.done.load(std::sync::atomic::Ordering::Acquire));
+    s.voices.retain(|_, c| !c.done.load(Ordering::Acquire));
+}
+
+/// The longer list the mixer needs before one more voice, when the
+/// voices playing, `playing`, fill its `room` (0 for the first); `room`
+/// then says the longer one's.
+fn longer_list(room: &mut usize, playing: usize) -> Option<Vec<Voice>> {
+    let now = (*room).max(device::FIRST_ROOM);
+    *room = now;
+    (playing >= now).then(|| {
+        *room = now * 2;
+        Vec::with_capacity(now * 2)
+    })
+}
+
+/// Hands `voice` to the mixer of `out`, a longer list first when it
+/// needs one, and keeps its controls: its number. Never more voices
+/// than the mixer has room for, so it never makes a list itself.
+fn hand(out: &device::Output, s: &mut Store, voice: Voice) -> Result<i64, String> {
+    tidy(s);
+    let mut room = s.room;
+    if let Some(list) = longer_list(&mut room, s.voices.len()) {
+        out.hand(Handed::List(list))?;
+    }
+    s.room = room;
+    let controls = voice.controls.clone();
+    out.hand(Handed::Voice(voice))?;
+    s.next += 1;
+    let v = s.next;
+    s.voices.insert(v, controls);
+    Ok(v)
 }
 
 fn keep(sound: SoundData) -> i64 {
@@ -98,31 +135,46 @@ pub fn drop_sound(n: i64) {
     store().sounds.remove(&n);
 }
 
-/// Plays sound `n` at `volume` (0 is silent, 1 as it is) and `pan` (-1
-/// left to 1 right), from its start, over and over when `looped`: the
-/// voice's number, or why nothing can play.
-pub fn play(n: i64, volume: f64, pan: f64, looped: bool) -> Result<i64, String> {
-    let out = device::output()?;
-    let mut s = store();
-    tidy(&mut s);
-    let sound = s.sounds.get(&n).cloned().ok_or("this sound is gone")?;
-    let controls = Arc::new(Controls::new(1.0, 0.0));
+/// Controls at `volume` and `pan`, each kept in its range.
+fn controls_at(volume: f64, pan: f64) -> Arc<Controls> {
+    let controls = Controls::new(1.0, 0.0);
     controls.set_volume(volume as f32);
     controls.set_pan(pan as f32);
-    let voice = Voice {
-        sound,
-        at: 0.0,
-        looped,
-        controls: controls.clone(),
-        streaming: None,
-    };
-    out.add
-        .try_send(voice)
-        .map_err(|_| format!("{} voices are playing already", device::MOST_VOICES))?;
-    s.next += 1;
-    let v = s.next;
-    s.voices.insert(v, controls);
-    Ok(v)
+    Arc::new(controls)
+}
+
+/// The frames of the sound clock (spec 14.27) in a second.
+const CLOCK_RATE: u64 = stream::VOICE_RATE as u64;
+
+/// The sound clock (`audio.now()`, spec 14.27): the frame the mixer makes
+/// next, at 48,000 a second since the output opened; 0 where nothing can
+/// play.
+pub fn now() -> i64 {
+    device::output().map_or(0, |out| {
+        let rate = u128::from(out.rate.max(1));
+        (u128::from(out.clock()) * u128::from(CLOCK_RATE) / rate) as i64
+    })
+}
+
+/// Frame `at` of the sound clock as a frame of the mixer's, at `rate`:
+/// the first not before it.
+fn mixer_frame(at: i64, rate: u32) -> u64 {
+    let at = u128::from(at.max(0) as u64) * u128::from(rate);
+    at.div_ceil(u128::from(CLOCK_RATE))
+        .min(u128::from(u64::MAX)) as u64
+}
+
+/// Plays sound `n` at `volume` (0 is silent, 1 as it is) and `pan` (-1
+/// left to 1 right), from its start, over and over when `looped`, from
+/// frame `at` of the sound clock (0, or one passed, at once): the voice's
+/// number, or why nothing can play.
+pub fn play(n: i64, volume: f64, pan: f64, looped: bool, at: i64) -> Result<i64, String> {
+    let out = device::output()?;
+    let mut s = store();
+    let sound = s.sounds.get(&n).cloned().ok_or("this sound is gone")?;
+    let mut voice = Voice::new(sound, looped, controls_at(volume, pan));
+    voice.start = mixer_frame(at, out.rate);
+    hand(out, &mut s, voice)
 }
 
 /// Plays the sound file at `path`, of a kind `decode` reads, a piece at
@@ -135,47 +187,15 @@ pub fn stream(
     pan: f64,
     looped: bool,
 ) -> Result<i64, Result<String, String>> {
-    let controls = Arc::new(Controls::new(1.0, 0.0));
-    controls.set_volume(volume as f32);
-    controls.set_pan(pan as f32);
+    let controls = controls_at(volume, pan);
     let source = stream::start(path, looped, controls.clone()).map_err(Ok)?;
-    let out = match device::output() {
-        Ok(out) => out,
-        Err(why) => {
-            controls
-                .stop
-                .store(true, std::sync::atomic::Ordering::Relaxed);
-            return Err(Err(why));
-        }
-    };
-    let empty = Arc::new(SoundData {
-        samples: Vec::new(),
-        channels: 2,
-        rate: source.rate,
-    });
-    let voice = Voice {
-        sound: empty,
-        // Two frames are taken before the first is heard.
-        at: 2.0,
-        looped,
-        controls: controls.clone(),
-        streaming: Some(mixer::Streaming::new(source)),
-    };
-    if out.add.try_send(voice).is_err() {
-        controls
-            .stop
-            .store(true, std::sync::atomic::Ordering::Relaxed);
-        return Err(Err(format!(
-            "{} voices are playing already",
-            device::MOST_VOICES
-        )));
+    let handed = device::output()
+        .and_then(|out| hand(out, &mut store(), Voice::streamed(source, controls.clone())));
+    // The decoder thread stops with its voice.
+    if handed.is_err() {
+        controls.stop.store(true, Ordering::Relaxed);
     }
-    let mut s = store();
-    tidy(&mut s);
-    s.next += 1;
-    let v = s.next;
-    s.voices.insert(v, controls);
-    Ok(v)
+    handed.map_err(Err)
 }
 
 /// Voice `v`'s controls, while it plays.
@@ -186,7 +206,7 @@ fn controls(v: i64) -> Option<Arc<Controls>> {
 /// Stops voice `v`; nothing for one that ended.
 pub fn stop(v: i64) {
     if let Some(c) = controls(v) {
-        c.stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        c.stop.store(true, Ordering::Relaxed);
     }
 }
 
@@ -194,6 +214,14 @@ pub fn stop(v: i64) {
 pub fn set_volume(v: i64, volume: f64) {
     if let Some(c) = controls(v) {
         c.set_volume(volume as f32);
+    }
+}
+
+/// Voice `v`'s volume moving in a straight line to `volume` over
+/// `seconds`, frame by frame (spec 14.27).
+pub fn ramp(v: i64, volume: f64, seconds: f64) {
+    if let Some(c) = controls(v) {
+        c.ramp_to(volume as f32, seconds);
     }
 }
 
@@ -225,7 +253,7 @@ pub fn position_ms(v: i64) -> i64 {
 
 /// Whether voice `v` still plays.
 pub fn playing(v: i64) -> bool {
-    controls(v).is_some_and(|c| !c.done.load(std::sync::atomic::Ordering::Acquire))
+    controls(v).is_some_and(|c| !c.done.load(Ordering::Acquire))
 }
 
 /// Starts recording from the default microphone: the recording's number,
@@ -298,29 +326,9 @@ pub fn record(seconds: f64) -> Result<i64, String> {
 /// at `volume` and `pan`: its number, or why nothing can play.
 pub fn voice(volume: f64, pan: f64) -> Result<i64, String> {
     let out = device::output()?;
-    let controls = Arc::new(Controls::new(1.0, 0.0));
-    controls.set_volume(volume as f32);
-    controls.set_pan(pan as f32);
     let source = stream::fed();
-    let voice = Voice {
-        sound: Arc::new(SoundData {
-            samples: Vec::new(),
-            channels: 2,
-            rate: source.rate,
-        }),
-        at: 2.0,
-        looped: false,
-        controls: controls.clone(),
-        streaming: Some(mixer::Streaming::new(source.clone())),
-    };
-    out.add
-        .try_send(voice)
-        .map_err(|_| format!("{} voices are playing already", device::MOST_VOICES))?;
-    let mut s = store();
-    tidy(&mut s);
-    s.next += 1;
-    let v = s.next;
-    s.voices.insert(v, controls);
+    let voice = Voice::streamed(source.clone(), controls_at(volume, pan));
+    let v = hand(out, &mut store(), voice)?;
     fed_voices().insert(v, source);
     Ok(v)
 }

@@ -35,10 +35,11 @@ InputRumble,
 /// `std.audio` (spec 14.27, decision 0114): a sound from samples (`a` the
 /// `[Float32]`, `b` the rate, `c` the channels), from a file's bytes (can
 /// fail), its rate, channels and frames, letting it go; playing one (`a`
-/// the sound, `b` the list of volume and pan, `c` looped; can fail),
-/// stopping a voice, setting its volume, pan or place (`b` a list of one
-/// value, `c` 0, 1 or 2: a seek in milliseconds, spec 14.27), and whether
-/// it plays (`runtime/native/src/rt_audio.rs`).
+/// the sound, `b` the list of volume, pan and the sound clock's frame to
+/// start at, `c` looped; can fail), stopping a voice, setting its volume,
+/// pan or place (`b` a list of one value, `c` 0, 1 or 2: a seek in
+/// milliseconds, spec 14.27) or ramping its volume (`b` the volume and
+/// seconds, `c` 3), and whether it plays (`runtime/native/src/rt_audio.rs`).
 AudioSound,
     std audio.sound_id(samples: [Float32], rate: Int, channels: Int) -> Int
 AudioDecode,
@@ -160,6 +161,10 @@ ImageFrames,
 /// milliseconds from its sound's start (`runtime/native/src/rt_audio.rs`).
 AudioPosition,
     std audio.position_id(id: Int) -> Int
+/// `audio.now()` (spec 14.27): the sound clock, the frame the mixer makes
+/// next, at 48,000 a second (`runtime/native/src/rt_audio.rs`).
+AudioNow,
+    std audio.now_id() -> Int
 /// `win.start_drag_out(files, text)` (spec 14.22.7): the system's drag of
 /// files `b` and text `c` (both owned) out of window `a`, waited for; how
 /// it ended, numbered as `DragOutcome`'s variants
