@@ -96,7 +96,7 @@ One sentence in the spec is worthwhile: "safe Kavach has no undefined behavior" 
 
 C# shows the lesson of adding this later. Its nullable reference types are opt-in warnings with escape hatches and no measured impact ([Microsoft](https://devblogs.microsoft.com/dotnet/embracing-nullable-reference-types/)). This confirms that a day-one default was the only correct call.
 
-What remains: `.unwrap()` panics. `kavach audit --panics` lists every site ([spec 11](../spec/11-testing.md)), which keeps them in view.
+What remains: `.unwrap()` panics. `kavach audit --panics` lists every site ([spec 11](../spec/11-testing/README.md)), which keeps them in view.
 
 **Silent integer wrap** (JDK binary search, 787 generator unit, Stagefright/BadAlloc where overflow *feeds* an allocation). Overflow is checked in debug *and* release, with `wrapping_add`/`checked_add` as explicit opt-ins ([spec 5](../spec/05-errors.md)). Big constants infer `BigInt` ([decision 0041](../decisions/0041-bigint-is-built-in.md)). `Decimal` exists for money. There are **no implicit numeric conversions** ([spec 2](../spec/02-types/README.md)).
 
@@ -114,7 +114,7 @@ The Log4Shell half of the class is also closed. Kavach has no `eval`, and string
 
 Go's remaining holes (bare `f()` dropping the error, `err` shadowing) don't exist here. An error-returning call won't compile unconsumed, and redeclaring a name in the same scope is an error ([spec 1](../spec/01-basics/README.md)).
 
-Kavach goes further: `kavach test` runs every caller once per declared error variant of every capability it uses ([spec 11](../spec/11-testing.md)). The "simple testing of error paths" that would have caught 58% of catastrophic failures ([OSDI 2014](https://blog.acolyer.org/2016/10/06/simple-testing-can-prevent-most-critical-failures/)) is generated, not hand-written.
+Kavach goes further: `kavach test` runs every caller once per declared error variant of every capability it uses ([spec 11](../spec/11-testing/README.md)). The "simple testing of error paths" that would have caught 58% of catastrophic failures ([OSDI 2014](https://blog.acolyer.org/2016/10/06/simple-testing-can-prevent-most-critical-failures/)) is generated, not hand-written.
 
 **Data races.** Values are copied into tasks. `Shared<T>` with automatic locking is the *only* shared mutable state, so safe Kavach has no way to write a data race: there is nothing unlocked to share ([spec 9](../spec/09-concurrency/README.md), [spec 6](../spec/06-memory.md)). Deadlocks and other ordering bugs remain possible.
 
@@ -146,7 +146,7 @@ It is also what remains in Kavach of the mass-assignment class (GitHub 2012, [Th
 
 **Done (2026-11-12, [decision 0086](../decisions/0086-decoding-reports-every-problem.md)): decoding enforces invariants; a violation is a problem in the decode's `Invalid` error, with the record's path.** It was one of the single decisions on the board that paid back the most.
 
-**Swallowed error handlers** (the OSDI 35% slice: empty or log-only handlers). Errors can't be *ignored*, but they can be explicitly discarded. `catch _ => {}` and `catch default` are legal, and the spec itself uses one in `Drop`. Yuan's Aspirator checker found 143 real bugs just by flagging these patterns. Kavach's agent findings report already does the deep version ("Email.send fails after a refund succeeded in 61 scenarios", [spec 11](../spec/11-testing.md)).
+**Swallowed error handlers** (the OSDI 35% slice: empty or log-only handlers). Errors can't be *ignored*, but they can be explicitly discarded. `catch _ => {}` and `catch default` are legal, and the spec itself uses one in `Drop`. Yuan's Aspirator checker found 143 real bugs just by flagging these patterns. Kavach's agent findings report already does the deep version ("Email.send fails after a refund succeeded in 61 scenarios", [spec 11](../spec/11-testing/README.md)).
 
 **Rule needed: `kavach audit` lists every `catch` that discards the error value and yields a constant, like it lists `unsafe` and `reveal`.** This is cheap, proven, and matches Kavach's audit philosophy.
 
@@ -176,7 +176,7 @@ But three things are not yet written down:
 
 All three are policy, not research. They just need to be committed before an ecosystem exists.
 
-**Time, locale and TLS edges.** Kavach already separates `time.monotonic_ms` from the wall clock. The test fake's jumping `Clock` means 248-day-class counters actually get exercised ([spec 11](../spec/11-testing.md)). Three small holes remain:
+**Time, locale and TLS edges.** Kavach already separates `time.monotonic_ms` from the wall clock. The test fake's jumping `Clock` means 248-day-class counters actually get exercised ([spec 11](../spec/11-testing/README.md)). Three small holes remain:
 
 - A `Duration` can hold negative milliseconds. This is the exact Cloudflare leap-second failure, where a negative duration "should always have been, at worst, zero" propagated into panics ([Cloudflare](https://blog.cloudflare.com/how-and-why-the-leap-second-affected-cloudflare-dns/)). So **make `Duration` non-negative by invariant, with a signed difference type if ever needed**.
 - `String.upper()`/`lower()` semantics are unspecified. So **define them as locale-independent (ordinal) with locale operations explicit**, closing the Turkish-i class.
@@ -204,7 +204,7 @@ Kavach's position today is containment rather than prevention, and that position
 
 - A hijacked model still cannot exceed `can`, `limit` or `approve`.
 - Its output is schema-checked by `ask<T>` rather than parsed as actions.
-- Agent exploration tests every answer the model could give, including malicious-shaped ones ([spec 8](../spec/08-capabilities-and-agents/README.md), [spec 11](../spec/11-testing.md)).
+- Agent exploration tests every answer the model could give, including malicious-shaped ones ([spec 8](../spec/08-capabilities-and-agents/README.md), [spec 11](../spec/11-testing/README.md)).
 
 That containment-first stance is correct and should be stated as the official security model.
 

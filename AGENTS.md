@@ -96,7 +96,7 @@ After creating, renaming or deleting a file, update every place that lists it:
 
 ## 5. Testing
 
-The goal is that **every behaviour is checked, with as few hand-written test files as possible**. Kavach is designed around this (spec [chapter 11](docs/spec/11-testing.md)), and we hold ourselves to it.
+The goal is that **every behaviour is checked, with as few hand-written test files as possible**. Kavach is designed around this (spec [chapter 11](docs/spec/11-testing/README.md)), and we hold ourselves to it.
 
 - **Every spec rule gets a conformance test** in `tests/conformance/<NN-chapter>/` (format in [tests/README.md](tests/README.md)). One rule per file.
 - **Every bug fix comes with a test** that fails before the fix and passes after it.
