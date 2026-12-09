@@ -236,7 +236,11 @@ pub fn canvas_pixels(n: i64) -> Result<Vec<u8>, String> {
 pub fn canvas_texture(n: i64, nearest: bool) -> Result<i64, String> {
     match drawing().places.get(&n).map(|p| &p.kind) {
         Some(Kind::Canvas { view, .. }) => {
-            Ok(crate::texture::keep(Arc::clone(view), None, nearest, 4))
+            let sampling = crate::texture::Sampling {
+                nearest,
+                ..Default::default()
+            };
+            Ok(crate::texture::keep(Arc::clone(view), None, sampling, 4))
         }
         _ => Err("the canvas is gone".into()),
     }

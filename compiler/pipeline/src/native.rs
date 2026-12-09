@@ -99,7 +99,7 @@ pub fn give_shaders(c: &Compiled, every_fn: bool) {
     for (key, text) in kavach_backend_wgsl::pipeline_sources(&program) {
         let defs: Vec<usize> = key.split(' ').filter_map(|d| d.parse().ok()).collect();
         if let [v, f] = defs[..] {
-            shaders.insert((v, f, kavach_backend_wgsl::deep(&key)), text);
+            shaders.insert((v, f, kavach_backend_wgsl::options(&key)), text);
         }
     }
     kavach_interp::give_pipelines(shaders);

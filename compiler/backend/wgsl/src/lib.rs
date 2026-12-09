@@ -23,7 +23,7 @@
 //! compiled without `wgpu`'s counter in each loop (decision 0077).
 
 mod render;
-pub use render::{deep, pipeline_sources};
+pub use render::{options, pipeline_sources};
 mod convert;
 mod cost;
 mod expr;

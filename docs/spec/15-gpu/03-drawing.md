@@ -98,7 +98,65 @@ const skin = try gpu.texture(2, 2, pixels: checkers)
 frame.draw(tiles, square, textures: [skin])
 ```
 
-- A color from `sample` is blended between the four pixels nearest the spot, red, green, blue and opacity, each from 0 to 1. A spot past an edge takes the edge's pixels.
+- A color from `sample` is blended between the four pixels nearest the spot, red, green, blue and opacity, each from 0 to 1. A spot past an edge takes the edge's pixels, unless the texture was made with other `edges:` (below).
 - A texture's colors are in sRGB, as image files and screens have them: a texture sampled and drawn as it is shows its own pixels.
 - `frame.draw` gives one texture for each `Texture` the fragment fn takes, in order, as `textures:`. Leaving `textures:` out when the fragment fn takes one is a compile error; a list of another length is a panic.
 - `sample` is the one call on a `Texture` a `gpu fn` can make, and only a `gpu fragment fn` takes textures. On the CPU, `sample` reads the same pixels and gives the same colors, up to rounding.
+
+**Past the edges.** A floor or a wall shows one small picture many times over. `gpu.texture(…, edges: Edges.Repeat)` makes a texture whose `sample` past an edge reads the texture again, so `u` from 0 to 4 shows it four times across:
+
+```kavach
+const stone = try gpu.texture(64, 64, tile, edges: Edges.Repeat)
+frame.draw(floor, ground, textures: [stone])   // its vertices give u and v from 0 to 8
+```
+
+| `Edges` | A spot past an edge reads | `sample(1.25, v)` reads as |
+|---|---|---|
+| `Edges.Clamp` (the default) | the edge's pixels | `sample(1.0, v)` |
+| `Edges.Repeat` | the texture again, from its other side | `sample(0.25, v)` |
+| `Edges.Mirror` | the texture again, mirrored at each edge, so no seam shows where two meet | `sample(0.75, v)` |
+
+- The blending between the four nearest pixels follows the edges too: with `Repeat`, a spot near the left edge blends the first column with the last one, as the GPU does.
+- `edges:` is given to `gpu.texture` and `gpu.compressed_texture`. A canvas's texture (14.24.1) takes the edge's pixels.
+- The textures of one draw share their edges, as they share `nearest` (14.24.1): textures of two kinds of edges in one draw is a panic.
+- `texture.edges` is what it was made with.
+
+### Lines and points
+
+A pipeline draws triangles, or, made with `shape:`, lines or points: a chart's axes, a wireframe, a star field.
+
+```kavach
+const axes = gpu.pipeline(place, ink, shape: Shape.Lines)
+frame.draw(axes, [Corner(x: -1.0, y: 0.0), Corner(x: 1.0, y: 0.0)])   // one line across
+```
+
+| `Shape` | The vertices make | With `indices:` |
+|---|---|---|
+| `Shape.Triangles` (the default) | a triangle of each three | each three indices a triangle |
+| `Shape.Lines` | a line of each two, one pixel wide | each two indices a line |
+| `Shape.Points` | a point of each one, one pixel | each index a point |
+
+- A line or a point is drawn by the same rules as a triangle: the fragment fn colours each of its pixels, and depth, blending, the clip and the mask apply to it.
+- Vertices left over at the end (one, for lines) draw nothing, as for triangles.
+- A line is one pixel wide and a point one pixel, on every GPU: a wider line or a bigger point is two triangles (a quad) the program draws itself.
+- `shape:` is written `Shape.Triangles`, `Shape.Lines` or `Shape.Points`: it is part of the pipeline, compiled ahead (14.24), as `depth:` is. Any other value is a compile error.
+
+### Blending
+
+A pipeline blends its colours over what the frame holds, by their opacity. Made with `blend:`, it adds them instead, for light, fire and glows, or multiplies, for shadows and tints:
+
+```kavach
+const glow = gpu.pipeline(place, spark, blend: Blend.Add)
+```
+
+| `Blend` | Each pixel's red, green and blue become | Use |
+|---|---|---|
+| `Blend.Over` (the default) | the colour over what is there, by its opacity: `c × a + d × (1 − a)` | most drawing |
+| `Blend.Add` | what is there plus the colour by its opacity: `d + c × a` | light, glows, sparks: never darker |
+| `Blend.Multiply` | what is there times the colour, by its opacity: `d × (c × a + 1 − a)` | shadows, tints: never lighter |
+
+- `c` and `a` are the fragment fn's colour and opacity, `d` the colour there. Blending is in linear light, as for `Over` (14.24), and a part above 1 is 1.
+- After `frame.set_premultiplied(true)` (14.24.1) the colour is already multiplied by its opacity, in every mode: `Add` gives `d + c`, and `Multiply` gives `d × (c + 1 − a)`.
+- The opacity the picture keeps is as for `Over` in every mode: `a + e × (1 − a)`, `e` the opacity there.
+- `blend:` is written `Blend.Over`, `Blend.Add` or `Blend.Multiply`, as `shape:` is. No other ways of blending are given: a program that needs one draws into a canvas and reads it as a texture (14.24.1).
+- **For a maintainer's review** (2026-12-09): `shape:` and `blend:` are fixed for each pipeline, as `depth:` is, not frame state like `set_premultiplied`; lines and points are one pixel; the opacity kept is `Over`'s in every mode; the textures of one draw share their edges.

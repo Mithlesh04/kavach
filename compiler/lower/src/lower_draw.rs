@@ -31,22 +31,35 @@ impl<'a> Lowerer<'a> {
         }
         if name == "pipeline" {
             // Until the backend writes the module: the two fns' definitions,
-            // by which `kavach run` gives the interpreter the module, and
-            // `depth` when it has depth (`depth:` is `true` or `false`).
+            // by which `kavach run` gives the interpreter the module, then
+            // `depth` when it has depth (`depth:` is `true` or `false`), and
+            // its shape and blending unless they are the defaults
+            // (`shape: Shape.Lines`, `blend: Blend.Add`): `12 14 lines add`.
             let def = |a: &ast::Arg| match &a.value.kind {
                 ast::ExprKind::Name(id) => self.c.resolution.uses.get(&id.span.start).copied(),
                 _ => None,
             };
-            let deep = args.iter().any(|a| {
-                a.name.as_ref().is_some_and(|n| n.name == "depth")
-                    && matches!(a.value.kind, ast::ExprKind::Bool(true))
-            });
             let positional: Vec<&ast::Arg> = args.iter().filter(|a| a.name.is_none()).collect();
-            let key = match positional[..] {
+            let mut key = match positional[..] {
                 [v, f] => format!("{} {}", def(v).unwrap_or(0), def(f).unwrap_or(0)),
                 _ => String::new(),
             };
-            let key = if deep { format!("{key} depth") } else { key };
+            let named = |n: &str| {
+                args.iter()
+                    .find(|a| a.name.as_ref().is_some_and(|x| x.name == n))
+            };
+            if named("depth").is_some_and(|a| matches!(a.value.kind, ast::ExprKind::Bool(true))) {
+                key.push_str(" depth");
+            }
+            for (option, default) in [("shape", "Triangles"), ("blend", "Over")] {
+                if let Some(a) = named(option)
+                    && let ast::ExprKind::Field { name, .. } = &a.value.kind
+                    && name.name != default
+                {
+                    key.push(' ');
+                    key.push_str(&name.name.to_lowercase());
+                }
+            }
             let text = self.str_type();
             values.push(self.at(K::Str(key), text, line));
             return Ok(self.at(K::Rt(RtOp::DrawPipeline, values), Type::I64, line));

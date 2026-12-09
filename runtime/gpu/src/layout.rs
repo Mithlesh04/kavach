@@ -1,0 +1,155 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! A pipeline's layout (spec 15.3): the first line of its WGSL module,
+//! `// draw f f | f f f | 1 | 0 | 0 | triangles | over`, gives the
+//! vertex's fields, the instance's, the shared value's words, whether it
+//! has depth (1), how many textures its fragment fn takes, and its shape
+//! and blending.
+
+/// What the first line of a pipeline's module says.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Layout {
+    pub vertex: Vec<wgpu::VertexFormat>,
+    pub instance: Vec<wgpu::VertexFormat>,
+    pub shared: usize,
+    /// Whether a pixel is drawn only where it is nearer (spec 15.3).
+    pub depth: bool,
+    /// The textures its fragment fn takes.
+    pub textures: usize,
+    /// What its vertices make (spec 15.3).
+    pub shape: wgpu::PrimitiveTopology,
+    /// How it blends its colours with what is there (spec 15.3).
+    pub blend: Blend,
+}
+
+/// How a pipeline blends its colours with what is there (spec 15.3).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum Blend {
+    /// Over it, by their opacity.
+    #[default]
+    Over,
+    /// Added to it.
+    Add,
+    /// Multiplying it.
+    Multiply,
+}
+
+impl Blend {
+    /// How a colour `premultiplied` or not blends: its red, green and
+    /// blue by the mode, its opacity always as `Over` does.
+    pub(crate) fn state(self, premultiplied: bool) -> wgpu::BlendState {
+        use wgpu::BlendFactor::{Dst, One, OneMinusSrcAlpha, SrcAlpha};
+        let part = |src_factor, dst_factor| wgpu::BlendComponent {
+            src_factor,
+            dst_factor,
+            operation: wgpu::BlendOperation::Add,
+        };
+        let by_opacity = if premultiplied { One } else { SrcAlpha };
+        // A colour that isn't premultiplied is made so by `fs_premultiplied`
+        // before it multiplies.
+        let color = match self {
+            Blend::Over => part(by_opacity, OneMinusSrcAlpha),
+            Blend::Add => part(by_opacity, One),
+            Blend::Multiply => part(Dst, OneMinusSrcAlpha),
+        };
+        wgpu::BlendState {
+            color,
+            alpha: part(One, OneMinusSrcAlpha),
+        }
+    }
+}
+
+/// The layout the first line of `wgsl` gives.
+pub fn layout(wgsl: &str) -> Option<Layout> {
+    let line = wgsl.lines().next()?.strip_prefix("// draw ")?;
+    let parts: Vec<&str> = line.split('|').map(str::trim).collect();
+    let (vertex, instance, shared, depth, textures, shape, blend) = match parts[..] {
+        [v, i, s] => (v, i, s, "0", "0", "triangles", "over"),
+        [v, i, s, d, t] => (v, i, s, d, t, "triangles", "over"),
+        [v, i, s, d, t, shape, blend] => (v, i, s, d, t, shape, blend),
+        _ => return None,
+    };
+    let formats = |s: &str| {
+        s.split_whitespace()
+            .map(|f| match f {
+                "f" => Some(wgpu::VertexFormat::Float32),
+                "i" => Some(wgpu::VertexFormat::Sint32),
+                "u" => Some(wgpu::VertexFormat::Uint32),
+                _ => None,
+            })
+            .collect::<Option<Vec<_>>>()
+    };
+    Some(Layout {
+        vertex: formats(vertex)?,
+        instance: formats(instance)?,
+        shared: shared.parse().ok()?,
+        depth: depth == "1",
+        textures: textures.parse().ok()?,
+        shape: match shape {
+            "triangles" => wgpu::PrimitiveTopology::TriangleList,
+            "lines" => wgpu::PrimitiveTopology::LineList,
+            "points" => wgpu::PrimitiveTopology::PointList,
+            _ => return None,
+        },
+        blend: match blend {
+            "over" => Blend::Over,
+            "add" => Blend::Add,
+            "multiply" => Blend::Multiply,
+            _ => return None,
+        },
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Blend, layout};
+
+    #[test]
+    fn the_first_line_gives_the_shape_and_blending() {
+        use wgpu::PrimitiveTopology::{LineList, PointList, TriangleList};
+        let table = [
+            ("// draw f f |  | 0", Some((TriangleList, Blend::Over))),
+            (
+                "// draw f f |  | 0 | 0 | 0",
+                Some((TriangleList, Blend::Over)),
+            ),
+            (
+                "// draw f |  | 0 | 0 | 0 | lines | add",
+                Some((LineList, Blend::Add)),
+            ),
+            (
+                "// draw f |  | 0 | 1 | 0 | points | multiply",
+                Some((PointList, Blend::Multiply)),
+            ),
+            ("// draw f |  | 0 | 0 | 0 | quads | over", None),
+            ("// draw f |  | 0 | 0 | 0 | lines | screen", None),
+        ];
+        for (line, want) in table {
+            let got = layout(line).map(|l| (l.shape, l.blend));
+            assert_eq!(got, want, "{line}");
+        }
+    }
+
+    #[test]
+    fn each_blending_keeps_the_opacity_as_over_does() {
+        use wgpu::BlendFactor::{Dst, One, OneMinusSrcAlpha, SrcAlpha};
+        let table = [
+            (Blend::Over, false, (SrcAlpha, OneMinusSrcAlpha)),
+            (Blend::Over, true, (One, OneMinusSrcAlpha)),
+            (Blend::Add, false, (SrcAlpha, One)),
+            (Blend::Add, true, (One, One)),
+            (Blend::Multiply, false, (Dst, OneMinusSrcAlpha)),
+            (Blend::Multiply, true, (Dst, OneMinusSrcAlpha)),
+        ];
+        for (blend, premultiplied, (src, dst)) in table {
+            let s = blend.state(premultiplied);
+            assert_eq!((s.color.src_factor, s.color.dst_factor), (src, dst));
+            assert_eq!(
+                (s.alpha.src_factor, s.alpha.dst_factor),
+                (One, OneMinusSrcAlpha)
+            );
+        }
+    }
+}

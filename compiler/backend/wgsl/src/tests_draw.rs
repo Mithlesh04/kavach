@@ -72,12 +72,12 @@ fn words(fs: &[f32]) -> Vec<u32> {
 fn depth_and_textures_are_in_the_first_line() {
     let deep = pipeline_of(DEEP);
     assert!(
-        deep.starts_with("// draw f f f f |  | 0 | 1 | 0\n"),
+        deep.starts_with("// draw f f f f |  | 0 | 1 | 0 | triangles | over\n"),
         "{deep}"
     );
     let painted = pipeline_of(PAINTED);
     assert!(
-        painted.starts_with("// draw f f |  | 0 | 0 | 1\n"),
+        painted.starts_with("// draw f f |  | 0 | 0 | 1 | triangles | over\n"),
         "{painted}"
     );
     for part in [
@@ -166,7 +166,7 @@ fn a_compressed_texture_samples_its_blocks() {
     // Color 0 is pure green (5:6:5 bits), color 1 black, every index 0.
     let block = vec![0xE0, 0x07, 0, 0, 0, 0, 0, 0];
     let file = ktx2::file(131, 4, 4, &[block]);
-    let green = match texture::compressed(&file) {
+    let green = match texture::compressed(&file, texture::Edges::Clamp) {
         Ok((n, 4, 4)) => n,
         Ok(other) => panic!("a 4 × 4 texture, not {other:?}"),
         Err(("Unavailable", _)) => return,
@@ -349,4 +349,43 @@ fn main() {
         assert!(k.contains(part), "{part} missing in {k}");
     }
     assert_eq!(k.matches("fn kv_inverse4(").count(), 1, "{k}");
+}
+
+/// A pipeline's shape and blending are in its first line; one that
+/// multiplies has the entry that premultiplies its colour (spec 15.3).
+#[test]
+fn shape_and_blending_are_in_the_first_line() {
+    let made = |options: &str| {
+        let src = DEEP.replace(", depth: true)", &format!(", {options})"));
+        pipeline_of(&src)
+    };
+    let table = [
+        ("depth: true", "| 1 | 0 | triangles | over\n", false),
+        ("shape: Shape.Lines", "| 0 | 0 | lines | over\n", false),
+        (
+            "shape: Shape.Triangles, blend: Blend.Over",
+            "| 0 | 0 | triangles | over\n",
+            false,
+        ),
+        (
+            "blend: Blend.Add, shape: Shape.Points",
+            "| 0 | 0 | points | add\n",
+            false,
+        ),
+        (
+            "blend: Blend.Multiply, depth: true",
+            "| 1 | 0 | triangles | multiply\n",
+            true,
+        ),
+    ];
+    for (options, line, premultiplies) in table {
+        let text = made(options);
+        let first = text.lines().next().unwrap_or_default();
+        assert!(format!("{first}\n").ends_with(line), "{options}: {first}");
+        assert_eq!(
+            text.contains("fn fs_premultiplied"),
+            premultiplies,
+            "{options}"
+        );
+    }
 }

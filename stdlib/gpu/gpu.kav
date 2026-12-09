@@ -178,6 +178,31 @@ pub fn canvas(width: Int, height: Int, samples: Int = 1) -> Canvas ! GpuError us
     Canvas(id: id, width: width, height: height)
 }
 
+/// What a pipeline draws of its vertices (spec 15.3): a triangle of each
+/// three, a line of each two, or a point of each one.
+pub type Shape = Triangles | Lines | Points
+
+/// How a pipeline blends its colours with what is there (spec 15.3):
+/// over it by their opacity, added to it, or multiplying it.
+pub type Blend = Over | Add | Multiply
+
+/// What a texture's `sample` reads past its edges (spec 15.3): the edge's
+/// pixels, the texture again, or the texture mirrored.
+pub type Edges = Clamp | Repeat | Mirror
+
+/// The runtime's number for `edges`, in the order of `Edges`.
+fn edges_number(edges: Edges) -> Int
+    example edges_number(Edges.Clamp) == 0
+    example edges_number(Edges.Repeat) == 1
+    example edges_number(Edges.Mirror) == 2
+{
+    match edges {
+        Edges.Clamp => 0,
+        Edges.Repeat => 1,
+        Edges.Mirror => 2,
+    }
+}
+
 /// What a pipeline's vertex fn doesn't take: an instance, or a value
 /// shared by the draw (spec 15.3).
 pub type NoInput {
@@ -201,25 +226,30 @@ pub type Texture: Drop {
     /// Sampled to the nearest pixel, not blended.
     pub nearest: Bool = false
 
+    /// What `sample` reads past its edges.
+    pub edges: Edges = Edges.Clamp
+
     invariant width >= 1 and width <= 8192 and height >= 1 and height <= 8192
     invariant channels == 1 or channels == 4
     invariant gpu_only or pixels.len() == width * height * channels
 
     /// The color at `u` (0 left, 1 right) and `v` (0 top, 1 bottom),
     /// blended between the four nearest pixels, as the GPU blends them,
-    /// or the nearest pixel's. A one-channel texture gives its value as
-    /// red: `(value, 0, 0, 1)`.
+    /// or the nearest pixel's; past an edge, as its `edges` say. A
+    /// one-channel texture gives its value as red: `(value, 0, 0, 1)`.
     pub fn sample(self, u: Float32, v: Float32) -> (Float32, Float32, Float32, Float32)
         require not self.gpu_only
     {
+        const (su, sv) = (self.fold(Float(u)), self.fold(Float(v)))
         if self.nearest {
-            const i = Int(math.floor(Float(u) * Float(self.width)))
-            const j = Int(math.floor(Float(v) * Float(self.height)))
+            const i = Int(math.floor(su * Float(self.width)))
+            const j = Int(math.floor(sv * Float(self.height)))
             return (Float32(self.part(i, j, 0)), Float32(self.part(i, j, 1)), Float32(self.part(i, j, 2)), Float32(self.part(i, j, 3)))
         }
-        // Pixel centers are at (k + 0.5) / size; past an edge, the edge.
-        const x = (Float(u) * Float(self.width) - 0.5).clamp(-1.0, Float(self.width))
-        const y = (Float(v) * Float(self.height) - 0.5).clamp(-1.0, Float(self.height))
+        // Pixel centers are at (k + 0.5) / size; `part` maps a pixel past
+        // an edge as the edges say.
+        const x = (su * Float(self.width) - 0.5).clamp(-1.0, 2.0 * Float(self.width))
+        const y = (sv * Float(self.height) - 0.5).clamp(-1.0, 2.0 * Float(self.height))
         const left = math.floor(x)
         const top = math.floor(y)
         const (fx, fy) = (x - left, y - top)
@@ -233,13 +263,38 @@ pub type Texture: Drop {
         (parts[0], parts[1], parts[2], parts[3])
     }
 
-    /// Part `k` of the pixel at `x`, `y` (the nearest edge pixel when it
+    /// `t` brought into one period of the edges: from 0 to 1 when they
+    /// repeat, from 0 to 2 when they mirror; as it is when they clamp.
+    fn fold(self, t: Float) -> Float {
+        match self.edges {
+            Edges.Clamp => t,
+            Edges.Repeat => t - math.floor(t),
+            Edges.Mirror => t - 2.0 * math.floor(t / 2.0),
+        }
+    }
+
+    /// Pixel `k` of a row or column of `size` pixels, a pixel past an
+    /// edge mapped as the edges say.
+    fn inside(self, k: Int, size: Int) -> Int
+        require size >= 1
+    {
+        match self.edges {
+            Edges.Clamp => k.clamp(0, size - 1),
+            Edges.Repeat => (k % size + size) % size,
+            Edges.Mirror => {
+                const m = (k % (2 * size) + 2 * size) % (2 * size)
+                if m < size { m } else { 2 * size - 1 - m }
+            },
+        }
+    }
+
+    /// Part `k` of the pixel at `x`, `y` (mapped as the edges say when it
     /// is past one): a color made linear from sRGB, as the GPU reads it,
     /// or the opacity; or a one-channel texture's value, as red.
     fn part(self, x: Int, y: Int, k: Int) -> Float
         require not self.gpu_only and k >= 0 and k <= 3
     {
-        const place = y.clamp(0, self.height - 1) * self.width + x.clamp(0, self.width - 1)
+        const place = self.inside(y, self.height) * self.width + self.inside(x, self.width)
         if self.channels == 1 {
             return if k == 0 { Float(self.pixels[place]) / 255.0 } else if k == 3 { 1.0 } else { 0.0 }
         }
@@ -259,12 +314,13 @@ pub type Texture: Drop {
 
 /// A picture for fragment fns to read (spec 15.3): `pixels` are four for
 /// each pixel (red, green, blue and opacity, in sRGB), or one (a value),
-/// row by row from the top; sampled blended, or to the `nearest` pixel.
-pub fn texture(width: Int, height: Int, pixels: [UInt8], channels: Int = 4, nearest: Bool = false) -> Texture ! GpuError uses Window
+/// row by row from the top; sampled blended, or to the `nearest` pixel;
+/// past its edges, as `edges` says.
+pub fn texture(width: Int, height: Int, pixels: [UInt8], channels: Int = 4, nearest: Bool = false, edges: Edges = Edges.Clamp) -> Texture ! GpuError uses Window
     require width >= 1 and width <= 8192 and height >= 1 and height <= 8192 and (channels == 1 or channels == 4) and pixels.len() == width * height * channels
 {
-    const id = try gpu.texture_id([width, height, channels, if nearest { 1 } else { 0 }], pixels)
-    Texture(id: id, width: width, height: height, pixels: pixels, channels: channels, nearest: nearest)
+    const id = try gpu.texture_id([width, height, channels, if nearest { 1 } else { 0 }, edges_number(edges)], pixels)
+    Texture(id: id, width: width, height: height, pixels: pixels, channels: channels, nearest: nearest, edges: edges)
 }
 
 /// Changes the part of `t` from pixel `x`, `y`, `width` × `height`
@@ -286,10 +342,11 @@ pub fn update(inout t: Texture, x: Int, y: Int, width: Int, height: Int, pixels:
 
 /// A texture of the compressed blocks in a KTX2 file's bytes (BC1 to BC7
 /// on desktops, ASTC 4×4 on phones), given to the GPU as they are. Only
-/// the GPU reads it: `sample` it in a `gpu fragment fn`.
-pub fn compressed_texture(file: Bytes) -> Texture ! GpuError uses Window {
-    const parts = try gpu.compressed_id(file)
-    Texture(id: parts[0], width: parts[1], height: parts[2], pixels: [], gpu_only: true)
+/// the GPU reads it: `sample` it in a `gpu fragment fn`. Past its edges,
+/// as `edges` says.
+pub fn compressed_texture(file: Bytes, edges: Edges = Edges.Clamp) -> Texture ! GpuError uses Window {
+    const parts = try gpu.compressed_id(file, edges_number(edges))
+    Texture(id: parts[0], width: parts[1], height: parts[2], pixels: [], gpu_only: true, edges: edges)
 }
 
 /// One GPU the program could use: its number from 0, as `system.gpus()`

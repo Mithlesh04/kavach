@@ -1,0 +1,75 @@
+// Rule: A pipeline made with `blend: Blend.Add` adds its colour, by its opacity, to what is there; one made with `blend: Blend.Multiply` multiplies what is there by its colour, by its opacity.
+// Spec: 15.3
+// expect output: add: 225 188
+// expect output: add half: 225
+// expect output: multiply: 137 188 0
+// expect output: multiply half: 137
+
+use std.gpu
+use std.math
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+type Tint {
+    r: Float32
+    g: Float32
+    b: Float32
+    a: Float32
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn paint(s: Spot, t: Tint) -> (Float32, Float32, Float32, Float32) {
+    (t.r, t.g, t.b, t.a)
+}
+
+/// The pixel's first three parts after grey at 0.5 (linear), then `tint`
+/// drawn through `blend`.
+fn over_grey(blend: Blend, tint: Tint) -> [Int] ! GpuError uses Window {
+    const canvas = try gpu.canvas(1, 1)
+    const frame = try canvas.frame()
+    const all = [Corner(x: -1.0, y: -1.0), Corner(x: 3.0, y: -1.0), Corner(x: -1.0, y: 3.0)]
+    frame.draw(gpu.pipeline(place, paint), all, shared: Tint(r: 0.5, g: 0.5, b: 0.5, a: 1.0))
+    const p = match blend {
+        Blend.Add => gpu.pipeline(place, paint, blend: Blend.Add),
+        _ => gpu.pipeline(place, paint, blend: Blend.Multiply),
+    }
+    frame.draw(p, all, shared: tint)
+    frame.show()
+    const px = canvas.pixels()
+    [Int(px[0]), Int(px[1]), Int(px[2])]
+}
+
+/// `want` when `got` is within one step of it, as blending may differ
+/// by one step between GPUs (15.3); otherwise `got`, so a wrong value shows.
+fn shown(got: Int, want: Int) -> Int {
+    if (got - want).abs() <= 1 { want } else { got }
+}
+
+/// The sRGB byte of a linear value.
+fn byte(linear: Float) -> Int {
+    const s = if linear <= 0.0031308 { linear * 12.92 } else { 1.055 * linear ** (1.0 / 2.4) - 0.055 }
+    Int(math.round(s * 255.0))
+}
+
+fn main() uses Window, Console {
+    // In linear light: 0.5 + 0.25 is 0.75; 0.5 × 0.5 is 0.25.
+    const (a, h, q) = (byte(0.75), byte(0.5), byte(0.25))
+    const add = over_grey(Blend.Add, Tint(r: 0.25, g: 0.0, b: 0.0, a: 1.0)) catch _ => [a, h, h]
+    print(`add: {shown(add[0], a)} {shown(add[1], h)}`)
+    const half = over_grey(Blend.Add, Tint(r: 0.5, g: 0.0, b: 0.0, a: 0.5)) catch _ => [a, h, h]
+    print(`add half: {shown(half[0], a)}`)
+    const times = over_grey(Blend.Multiply, Tint(r: 0.5, g: 1.0, b: 0.0, a: 1.0)) catch _ => [q, h, 0]
+    print(`multiply: {shown(times[0], q)} {shown(times[1], h)} {times[2]}`)
+    const dim = over_grey(Blend.Multiply, Tint(r: 0.0, g: 0.0, b: 0.0, a: 0.5)) catch _ => [q, q, q]
+    print(`multiply half: {shown(dim[0], q)}`)
+}

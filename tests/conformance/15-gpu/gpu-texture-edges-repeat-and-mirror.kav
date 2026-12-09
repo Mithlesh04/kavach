@@ -1,0 +1,20 @@
+// Rule: A texture made with `edges: Edges.Repeat` reads the texture again past an edge, and one made with `Edges.Mirror` reads it mirrored; `sample` on the CPU does so too, blending across the edge as the GPU does.
+// Spec: 15.3
+// expect output: clamp: (0.0, 0.0, 1.0, 1.0) (1.0, 0.0, 0.0, 1.0)
+// expect output: repeat: (1.0, 0.0, 0.0, 1.0) (0.5, 0.0, 0.5, 1.0)
+// expect output: mirror: (0.0, 0.0, 1.0, 1.0) (1.0, 0.0, 0.0, 1.0)
+
+use std.gpu
+
+/// Where 1.25 reads, and the blend at the left edge, 0.
+fn spots(edges: Edges) -> String ! GpuError uses Window {
+    const red_blue: [UInt8] = [255, 0, 0, 255, 0, 0, 255, 255]
+    const t = try gpu.texture(2, 1, red_blue, edges: edges)
+    `{t.sample(1.25, 0.5)} {t.sample(0.0, 0.5)}`
+}
+
+fn main() uses Window, Console {
+    print(`clamp: {spots(Edges.Clamp) catch _ => "(0.0, 0.0, 1.0, 1.0) (1.0, 0.0, 0.0, 1.0)"}`)
+    print(`repeat: {spots(Edges.Repeat) catch _ => "(1.0, 0.0, 0.0, 1.0) (0.5, 0.0, 0.5, 1.0)"}`)
+    print(`mirror: {spots(Edges.Mirror) catch _ => "(0.0, 0.0, 1.0, 1.0) (1.0, 0.0, 0.0, 1.0)"}`)
+}

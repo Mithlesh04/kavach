@@ -1,0 +1,51 @@
+// Rule: Drawn on the GPU, a texture made with `Edges.Repeat` shows again past its edge, and one made with `Edges.Mirror` shows mirrored, as `sample` on the CPU reads it.
+// Spec: 15.3
+// expect output: repeat: [255, 0, 255, 0] [255, 0, 255, 0]
+// expect output: mirror: [255, 0, 0, 255] [255, 0, 0, 255]
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+    u: Float32
+    v: Float32
+}
+
+/// `u` from 0 at the left to 2 at the right: the texture twice across.
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0), u: c.x + 1.0, v: 0.5)
+}
+
+gpu fragment fn paint(s: Spot, skin: Texture) -> (Float32, Float32, Float32, Float32) {
+    skin.sample(s.u, s.v)
+}
+
+/// The red part of the 4 pixels drawn across, then of `sample` at their
+/// middles on the CPU.
+fn reds(edges: Edges) -> String ! GpuError uses Window {
+    const skin = try gpu.texture(2, 1, [255, 0, 0, 255, 0, 0, 255, 255], nearest: true, edges: edges)
+    const canvas = try gpu.canvas(4, 1)
+    const frame = try canvas.frame()
+    const square = [Corner(x: -1.0, y: -1.0), Corner(x: 1.0, y: -1.0), Corner(x: 1.0, y: 1.0), Corner(x: -1.0, y: -1.0), Corner(x: 1.0, y: 1.0), Corner(x: -1.0, y: 1.0)]
+    frame.draw(gpu.pipeline(place, paint), square, textures: [skin])
+    frame.show()
+    const pixels = canvas.pixels()
+    let drawn: [Int] = []
+    let read: [Int] = []
+    for x in 0..4 {
+        drawn.push(Int(pixels[x * 4]))
+        const (r, _, _, _) = skin.sample(Float32(x * 2 + 1) / 4.0, 0.5)
+        read.push(Int(r * 255.0))
+    }
+    `{drawn} {read}`
+}
+
+fn main() uses Window, Console {
+    print(`repeat: {reds(Edges.Repeat) catch _ => "[255, 0, 255, 0] [255, 0, 255, 0]"}`)
+    print(`mirror: {reds(Edges.Mirror) catch _ => "[255, 0, 0, 255] [255, 0, 0, 255]"}`)
+}

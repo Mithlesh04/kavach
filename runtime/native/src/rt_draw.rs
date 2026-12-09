@@ -92,7 +92,10 @@ crate::rt_data::entry!(kv_rt_draw, |op, a, b, c, _code, line| {
             }
         }
         RtOp::DrawCompressed => {
-            let made = crate::rt_bytes::with_bytes(a, kavach_runtime_gpu::texture::compressed);
+            let edges = kavach_runtime_gpu::texture::Edges::of(b);
+            let made = crate::rt_bytes::with_bytes(a, |file| {
+                kavach_runtime_gpu::texture::compressed(file, edges)
+            });
             release(a);
             match made {
                 Ok((n, w, h)) => crate::heap::alloc_slots(
@@ -136,21 +139,19 @@ crate::rt_data::entry!(kv_rt_draw, |op, a, b, c, _code, line| {
                 Err(why) => crate::rt::panic_with(&why, line),
             }
         }
-        // `a` the list (owned) of width, height, channels and 1 for
-        // nearest; the pixels in list `b` (owned).
+        // `a` the list (owned) of width, height, channels, 1 for nearest
+        // and the edges' number; the pixels in list `b` (owned).
         RtOp::DrawTexture => {
             let s = ints(a);
             let part = |k: usize| fit(s.get(k).copied().unwrap_or(0));
             let pixels = crate::rt_bytes::list_bytes(b);
             release(b);
-            kavach_runtime_gpu::texture::texture_of(
-                part(0),
-                part(1),
-                &pixels,
-                part(2),
-                part(3) == 1,
-            )
-            .unwrap_or_else(|why| fail(&why))
+            let sampling = kavach_runtime_gpu::texture::Sampling {
+                nearest: part(3) == 1,
+                edges: kavach_runtime_gpu::texture::Edges::of(s.get(4).copied().unwrap_or(0)),
+            };
+            kavach_runtime_gpu::texture::texture_of(part(0), part(1), &pixels, part(2), sampling)
+                .unwrap_or_else(|why| fail(&why))
         }
         RtOp::DrawDropTexture => {
             kavach_runtime_gpu::texture::drop_texture(a);

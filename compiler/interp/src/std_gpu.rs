@@ -18,8 +18,10 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::{Mutex, OnceLock};
 
-/// A pipeline: its vertex and fragment fns, and whether it has depth.
-pub type PipelineKey = (DefId, DefId, bool);
+/// A pipeline: its vertex and fragment fns, and the words of its
+/// options, as `kavach_backend_wgsl::options` gives them: `depth lines
+/// add`, those left out by default (spec 15.3).
+pub type PipelineKey = (DefId, DefId, String);
 
 /// Each pipeline's shaders, by its key: the WGSL the compiler writes,
 /// which the interpreter can't (spec 15.3).
@@ -41,6 +43,27 @@ pub fn give_pipelines(shaders: HashMap<PipelineKey, String>) {
             kavach_runtime_gpu::render::rebuild(&old, &text);
         }
     }
+}
+
+/// The words of a pipeline's options, from its `depth:`, `shape:` and
+/// `blend:` values in any order, in the order the compiler writes them:
+/// `depth`, then the shape and the blending unless they are the
+/// defaults, `Triangles` and `Over`.
+fn pipeline_options(given: &[Value<'_>]) -> String {
+    let mut words = Vec::new();
+    if given.iter().any(|v| matches!(v, Value::Bool(true))) {
+        words.push("depth".to_string());
+    }
+    for kinds in [["Lines", "Points"], ["Add", "Multiply"]] {
+        for v in given {
+            if let Value::Variant { name, .. } = v
+                && kinds.contains(&&**name)
+            {
+                words.push(name.to_lowercase());
+            }
+        }
+    }
+    words.join(" ")
 }
 
 /// A vertex's, instance's or shared value's fields, as the GPU reads them.
@@ -196,8 +219,9 @@ impl<'a> Interp<'a> {
             }
             "pipeline" => {
                 let key = match args {
-                    [Value::Func(v), Value::Func(f)] => Some((*v, *f, false)),
-                    [Value::Func(v), Value::Func(f), Value::Bool(d)] => Some((*v, *f, *d)),
+                    [Value::Func(v), Value::Func(f), rest @ ..] => {
+                        Some((*v, *f, pipeline_options(rest)))
+                    }
                     _ => None,
                 };
                 let text = key.and_then(|k| {
@@ -249,12 +273,16 @@ impl<'a> Interp<'a> {
                 let s = ints(args.first());
                 let fit = |k: usize| u32::try_from(s.get(k).copied().unwrap_or(0)).unwrap_or(0);
                 let pixels = bytes(args.get(1));
+                let sampling = kavach_runtime_gpu::texture::Sampling {
+                    nearest: fit(3) == 1,
+                    edges: kavach_runtime_gpu::texture::Edges::of(i64::from(fit(4))),
+                };
                 let made = kavach_runtime_gpu::texture::texture_of(
                     fit(0),
                     fit(1),
                     &pixels,
                     fit(2),
-                    fit(3) == 1,
+                    sampling,
                 );
                 return number(made, self);
             }
@@ -264,7 +292,8 @@ impl<'a> Interp<'a> {
                     Some(Value::Bytes(b)) => Rc::clone(b),
                     _ => Rc::new(Vec::new()),
                 };
-                return match kavach_runtime_gpu::texture::compressed(&file) {
+                let edges = kavach_runtime_gpu::texture::Edges::of(int(1));
+                return match kavach_runtime_gpu::texture::compressed(&file, edges) {
                     Ok((t, w, h)) => {
                         let parts = [i128::from(t), i128::from(w), i128::from(h)];
                         let items: Vec<Value<'a>> =

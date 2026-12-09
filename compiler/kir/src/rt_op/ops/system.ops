@@ -271,10 +271,10 @@ CallAddress,
 /// address, then the operands it names; the backends make the call.
 CallC,
 /// `gpu.compressed_texture` (spec 14.24): a texture of the KTX2 file's
-/// bytes `a` (owned): its number, width and height (can fail)
-/// (`runtime/native/src/rt_draw.rs`).
+/// bytes `a` (owned), read past its edges as `b` says (spec 15.3): its
+/// number, width and height (can fail) (`runtime/native/src/rt_draw.rs`).
 DrawCompressed,
-    std gpu.compressed_id(file: Bytes) -> [Int] ! GpuError
+    std gpu.compressed_id(file: Bytes, edges: Int) -> [Int] ! GpuError
 /// `on threads` rounds in all the program's loops (spec 4.9, `[run]
 /// threads`): whether as many run as allowed; and one more started (`a`
 /// 1) or waited for (`a` -1).

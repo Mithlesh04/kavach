@@ -275,7 +275,7 @@ fn a_cancelled_task_leaves_gpu_functions_alone() {
     let text = pipeline_of(&src);
     assert!(
         text.starts_with(
-            "// draw f f | f f f | 1 | 0 | 0
+            "// draw f f | f f f | 1 | 0 | 0 | triangles | over
 "
         ),
         "{text}"
@@ -286,7 +286,7 @@ fn a_cancelled_task_leaves_gpu_functions_alone() {
 fn a_pipeline_is_one_module_with_its_layout_first() {
     let text = pipeline_of(SWARM);
     assert!(
-        text.starts_with("// draw f f | f f f | 1 | 0 | 0\n"),
+        text.starts_with("// draw f f | f f f | 1 | 0 | 0 | triangles | over\n"),
         "{text}"
     );
     for part in [
@@ -384,7 +384,7 @@ fn clamp_is_written_for_each_number_type() {
     assert!(src.contains("clamp"));
     let text = pipeline_of(&src);
     assert!(
-        text.starts_with("// draw f f | f f f | 1 | 0 | 0\n"),
+        text.starts_with("// draw f f | f f f | 1 | 0 | 0 | triangles | over\n"),
         "{text}"
     );
 }

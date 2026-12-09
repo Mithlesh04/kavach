@@ -4,9 +4,7 @@
 
 //! Pipelines (spec 15.3, decision 0106). A pipeline is its WGSL module,
 //! written by the compiler (`compiler/backend/wgsl/src/render.rs`), whose
-//! first line gives the buffers' layout: `// draw f f | f f f | 1 | 0 |
-//! 0`, the vertex's fields, the instance's, the shared value's words,
-//! whether it has depth (1) and how many textures its fragment fn takes.
+//! first line gives its layout (`layout.rs`).
 //!
 //! It is compiled in a form for each place it draws into: the color
 //! format and samples a pixel, its blending and its use of the mask
@@ -16,48 +14,10 @@
 //! first draw, which `KAVACH_PAR_LOG` notes (spec 14.24.1).
 
 use crate::devices::gpu;
+use crate::layout::Blend;
+pub use crate::layout::{Layout, layout};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
-
-/// What the first line of a pipeline's module says.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Layout {
-    pub vertex: Vec<wgpu::VertexFormat>,
-    pub instance: Vec<wgpu::VertexFormat>,
-    pub shared: usize,
-    /// Whether a pixel is drawn only where it is nearer (spec 15.3).
-    pub depth: bool,
-    /// The textures its fragment fn takes.
-    pub textures: usize,
-}
-
-/// The layout the first line of `wgsl` gives.
-pub fn layout(wgsl: &str) -> Option<Layout> {
-    let line = wgsl.lines().next()?.strip_prefix("// draw ")?;
-    let parts: Vec<&str> = line.split('|').map(str::trim).collect();
-    let (vertex, instance, shared, depth, textures) = match parts[..] {
-        [v, i, s] => (v, i, s, "0", "0"),
-        [v, i, s, d, t] => (v, i, s, d, t),
-        _ => return None,
-    };
-    let formats = |s: &str| {
-        s.split_whitespace()
-            .map(|f| match f {
-                "f" => Some(wgpu::VertexFormat::Float32),
-                "i" => Some(wgpu::VertexFormat::Sint32),
-                "u" => Some(wgpu::VertexFormat::Uint32),
-                _ => None,
-            })
-            .collect::<Option<Vec<_>>>()
-    };
-    Some(Layout {
-        vertex: formats(vertex)?,
-        instance: formats(instance)?,
-        shared: shared.parse().ok()?,
-        depth: depth == "1",
-        textures: textures.parse().ok()?,
-    })
-}
 
 /// How a draw uses the frame's mask (spec 14.24.1).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -318,7 +278,7 @@ fn compile(wgsl: &str, layout: &Layout, form: Form) -> Option<Made> {
             })
     });
     let textures = (layout.textures > 0)
-        .then(|| crate::texture::layout(layout.textures))
+        .then(|| crate::sampler::layout(layout.textures))
         .flatten();
     let mut groups: Vec<Option<&wgpu::BindGroupLayout>> = vec![shared.as_ref()];
     if let Some(t) = &textures {
@@ -349,6 +309,14 @@ fn compile(wgsl: &str, layout: &Layout, form: Form) -> Option<Made> {
         }));
     }
     let writing = form.mask == Mask::Write;
+    let entry = if writing {
+        // Marking the mask leaves out the pixels of no opacity.
+        "fs_mask"
+    } else if layout.blend == Blend::Multiply && !form.premultiplied {
+        "fs_premultiplied"
+    } else {
+        "fs_main"
+    };
     let pipeline = g
         .device
         .create_render_pipeline(&wgpu::RenderPipelineDescriptor {
@@ -360,7 +328,10 @@ fn compile(wgsl: &str, layout: &Layout, form: Form) -> Option<Made> {
                 compilation_options: Default::default(),
                 buffers: &buffers,
             },
-            primitive: wgpu::PrimitiveState::default(),
+            primitive: wgpu::PrimitiveState {
+                topology: layout.shape,
+                ..Default::default()
+            },
             depth_stencil: depth_stencil(layout, form.mask),
             multisample: wgpu::MultisampleState {
                 count: form.samples,
@@ -368,17 +339,12 @@ fn compile(wgsl: &str, layout: &Layout, form: Form) -> Option<Made> {
             },
             fragment: Some(wgpu::FragmentState {
                 module: &module,
-                // Marking the mask leaves out the pixels of no opacity.
-                entry_point: Some(if writing { "fs_mask" } else { "fs_main" }),
+                entry_point: Some(entry),
                 compilation_options: Default::default(),
                 // Opacity blends a pixel with what is drawn under it.
                 targets: &[Some(wgpu::ColorTargetState {
                     format: form.format,
-                    blend: Some(if form.premultiplied {
-                        wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING
-                    } else {
-                        wgpu::BlendState::ALPHA_BLENDING
-                    }),
+                    blend: Some(layout.blend.state(form.premultiplied)),
                     write_mask: if writing {
                         wgpu::ColorWrites::empty()
                     } else {

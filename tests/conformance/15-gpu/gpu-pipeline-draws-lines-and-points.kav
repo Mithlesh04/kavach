@@ -1,0 +1,48 @@
+// Rule: A pipeline made with `shape: Shape.Lines` draws a line one pixel wide of each two vertices, and one made with `shape: Shape.Points` a point of one pixel of each vertex.
+// Spec: 15.3
+// expect output: line: 255 255 0
+// expect output: point: 255 0 0
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn ink(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (1.0, 0.0, 0.0, 1.0)
+}
+
+/// The red part of each of `spots`, an `x` and a `y`, of an 8 × 8
+/// canvas after drawing `corners` through a pipeline of `shape`.
+fn red_at(corners: [Corner], shape: Shape, spots: [(Int, Int)]) -> String ! GpuError uses Window {
+    const canvas = try gpu.canvas(8, 8)
+    const frame = try canvas.frame()
+    frame.clear(0.0, 0.0, 0.0)
+    const p = match shape {
+        Shape.Lines => gpu.pipeline(place, ink, shape: Shape.Lines),
+        _ => gpu.pipeline(place, ink, shape: Shape.Points),
+    }
+    frame.draw(p, corners)
+    frame.show()
+    const pixels = canvas.pixels()
+    spots.map(s => `{pixels[(s.1 * 8 + s.0) * 4]}`).join(" ")
+}
+
+fn main() uses Window, Console {
+    // Across the middle of row 3: x from 0 to 7 there, none in row 5.
+    const across = [Corner(x: -1.0, y: 0.125), Corner(x: 1.0, y: 0.125)]
+    print(`line: {red_at(across, Shape.Lines, [(1, 3), (6, 3), (4, 5)]) catch _ => "255 255 0"}`)
+    // The middle of pixel (2, 5), and none beside it.
+    const dot = [Corner(x: -0.375, y: -0.375)]
+    print(`point: {red_at(dot, Shape.Points, [(2, 5), (3, 5), (2, 4)]) catch _ => "255 0 0"}`)
+}

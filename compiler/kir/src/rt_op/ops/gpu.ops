@@ -84,8 +84,9 @@ DrawDraw,
 // letters.
 _,
     std gpu.draw_id(id: Int, pipeline: Pipeline<V, I, S, T>, vertices: [V], instances: [I], shared: S?, textures: [Texture], indices: [UInt32]?)
-/// A texture (spec 15.3): `a` wide, `b` high, the pixels in list `c`
-/// (can fail); and letting texture `a` go.
+/// A texture (spec 15.3): `a` the list of width, height, channels, 1
+/// for nearest and its edges' number, the pixels in list `b` (can fail);
+/// and letting texture `a` go.
 DrawTexture,
     std gpu.texture_id(sizes: [Int], pixels: [UInt8]) -> Int ! GpuError
 DrawDropTexture,

@@ -7,14 +7,14 @@
 //! any gpu fn, and `vs_main` and `fs_main` around them. Its first line
 //! tells the runtime how to lay out the buffers:
 //!
-//! `// draw f f | f f f | 1 | 0 | 0`: the vertex's fields (`f` a
-//! `Float32`, `i` an `Int32`, `u` a `UInt32`), the instance's, the shared
-//! value's number of words, whether it has depth, and how many textures
-//! the fragment fn takes. A draw can't stop the program, so in these shaders a
+//! `// draw f f | f f f | 1 | 0 | 0 | triangles | over`: the vertex's
+//! fields (`f` a `Float32`, `i` an `Int32`, `u` a `UInt32`), the
+//! instance's, the shared value's number of words, whether it has depth,
+//! how many textures the fragment fn takes, its shape and its blending. A draw can't stop the program, so in these shaders a
 //! panic only marks itself (`halt` does nothing), and the arithmetic goes
-//! on with the value it has. Its two fragment entries are `fs_main`, and
+//! on with the value it has. Its fragment entries are `fs_main`;
 //! `fs_mask`, which leaves out the pixels of no opacity, for marking a
-//! frame's mask (spec 14.24.1).
+//! frame's mask (spec 14.24.1); and, for multiplying, `fs_premultiplied`.
 
 use crate::expr::Writer;
 use crate::vec::vec_type;
@@ -100,13 +100,15 @@ fn type_name(program: &Program, t: Type) -> Option<String> {
 
 /// The module of the pipeline of vertex fn `vertex` and fragment fn
 /// `fragment`, each as the function of a closure (its first parameter),
-/// with depth or not.
+/// made with `options`, as its key gives them (`options`).
 pub(crate) fn module(
     program: &Program,
     vertex: FuncId,
     fragment: FuncId,
-    depth: bool,
+    options: &str,
 ) -> Option<String> {
+    let has = |word: &str| options.split(' ').any(|w| w == word);
+    let depth = has("depth");
     let (vf, ff) = (
         program.functions.get(vertex as usize)?,
         program.functions.get(fragment as usize)?,
@@ -173,6 +175,11 @@ pub(crate) fn module(
     }
     header.push(u8::from(depth).to_string());
     header.push(textures.len().to_string());
+    // Its shape and blending (spec 15.3).
+    let shape = ["lines", "points"].into_iter().find(|w| has(w));
+    header.push(shape.unwrap_or("triangles").to_string());
+    let blend = ["add", "multiply"].into_iter().find(|w| has(w));
+    header.push(blend.unwrap_or("over").to_string());
     let first = format!("// draw {}\n", header.join(" | "));
 
     // What goes from the vertex fn to the fragment fn: `position`, then
@@ -245,13 +252,20 @@ pub(crate) fn module(
         "@fragment\nfn fs_main(i: VOut) -> @location(0) vec4<f32> {\n    return fs_color(i);\n}\n",
     );
     module.push_str("@fragment\nfn fs_mask(i: VOut) -> @location(0) vec4<f32> {\n    let c = fs_color(i);\n    if (c.w <= 0.0) {\n        discard;\n    }\n    return c;\n}\n");
+    // Multiplying blends a premultiplied colour: one that isn't is
+    // multiplied by its opacity here.
+    if blend == Some("multiply") {
+        module.push_str("@fragment\nfn fs_premultiplied(i: VOut) -> @location(0) vec4<f32> {\n    let c = fs_color(i);\n    return vec4<f32>(c.xyz * c.w, c.w);\n}\n");
+    }
     Some(module)
 }
 
-/// Whether the key `lower_draw.rs` gives a pipeline, its two fns'
-/// definitions, says it has depth: `12 14 depth`.
-pub fn deep(key: &str) -> bool {
-    key.split(' ').nth(2) == Some("depth")
+/// What the key `lower_draw.rs` gives a pipeline says after its two fns'
+/// definitions: whether it has depth, its shape and its blending, as
+/// words, those left out by default: `12 14 depth lines add` gives
+/// `depth lines add` (spec 15.3).
+pub fn options(key: &str) -> String {
+    key.split(' ').skip(2).collect::<Vec<_>>().join(" ")
 }
 
 /// Whether `t` is the record named `name`, as `Texture`.
@@ -278,7 +292,7 @@ pub(crate) fn attach_pipelines(program: &mut Program) {
                     ExprKind::Closure { func: v, .. },
                     ExprKind::Closure { func: f, .. },
                     ExprKind::Str(key),
-                ) => Some((*v, *f, deep(key))),
+                ) => Some((*v, *f, options(key))),
                 _ => None,
             }
         }
@@ -288,9 +302,8 @@ pub(crate) fn attach_pipelines(program: &mut Program) {
     for f in &program.functions {
         walk::any_in_block(&f.body, &mut |e| {
             if let Some(key) = closures(e) {
-                texts
-                    .entry(key)
-                    .or_insert_with(|| module(program, key.0, key.1, key.2).unwrap_or_default());
+                let made = || module(program, key.0, key.1, &key.2).unwrap_or_default();
+                texts.entry(key.clone()).or_insert_with(made);
             }
             false
         });
@@ -321,7 +334,7 @@ pub fn pipeline_sources(program: &Program) -> Vec<(String, String)> {
                     ExprKind::Closure { func: g, .. },
                     ExprKind::Str(key),
                 ) = (&args[0].kind, &args[1].kind, &args[2].kind)
-                && let Some(text) = module(program, *v, *g, deep(key))
+                && let Some(text) = module(program, *v, *g, &options(key))
             {
                 out.push((key.clone(), text));
             }

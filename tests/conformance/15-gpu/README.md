@@ -102,3 +102,9 @@ Conformance tests for spec chapter [15. GPU](../../../docs/spec/15-gpu/README.md
 | 15.7, 15.3 | [gpu-kernel-is-a-word-only-before-fn.kav](gpu-kernel-is-a-word-only-before-fn.kav) | `kernel` is a word only between `gpu` and `fn`; elsewhere it is an ordinary name. | runs |
 | 15.7, 7.4 | [gpu-run-count-past-int32-panics.kav](gpu-run-count-past-int32-panics.kav) | `gpu.run`'s count is 0 to 2,147,483,647; more is a panic, as a contract's. | panic |
 | 15.7, 15.2 | [gpu-kernel-index-out-of-range-panics.kav](gpu-kernel-index-out-of-range-panics.kav) | An index out of range in a kernel panics with the CPU's message and line. | panic |
+| 15.3 | [gpu-texture-edges-repeat-and-mirror.kav](gpu-texture-edges-repeat-and-mirror.kav) | `edges: Edges.Repeat` reads the texture again past an edge, `Edges.Mirror` reads it mirrored; `sample` on the CPU blends across the edge as the GPU does. | runs |
+| 15.3 | [gpu-repeat-and-mirror-draw-past-the-edge.kav](gpu-repeat-and-mirror-draw-past-the-edge.kav) | Drawn on the GPU, repeating and mirroring textures show as `sample` on the CPU reads them. | runs |
+| 15.3 | [gpu-pipeline-draws-lines-and-points.kav](gpu-pipeline-draws-lines-and-points.kav) | `shape: Shape.Lines` draws a line one pixel wide of each two vertices, `Shape.Points` a point of one pixel of each vertex. | runs |
+| 15.3 | [gpu-blend-adds-and-multiplies.kav](gpu-blend-adds-and-multiplies.kav) | `blend: Blend.Add` adds the colour, by its opacity, to what is there; `Blend.Multiply` multiplies what is there by it. | runs |
+| 15.3 | [gpu-pipeline-shape-is-written-by-name.kav](gpu-pipeline-shape-is-written-by-name.kav) | `shape:` of `gpu.pipeline` is written `Shape.Triangles`, `Shape.Lines` or `Shape.Points`. | compile error |
+| 15.3 | [gpu-pipeline-blend-is-written-by-name.kav](gpu-pipeline-blend-is-written-by-name.kav) | `blend:` of `gpu.pipeline` is written `Blend.Over`, `Blend.Add` or `Blend.Multiply`. | compile error |

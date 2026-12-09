@@ -132,12 +132,7 @@ impl Checker<'_> {
         }
         let args: Vec<Arg> = all.iter().filter(|a| a.name.is_none()).cloned().collect();
         for a in all.iter().filter(|a| a.name.is_some()) {
-            let literal = matches!(a.value.kind, ExprKind::Bool(_));
-            if a.name.as_ref().is_some_and(|n| n.name == "depth") && !literal {
-                self.error(a.value.span, Code::Gpu, "`depth:` is written `true` or `false`: it is part of the pipeline, compiled before it draws (spec 15.3)");
-            } else if !literal {
-                self.error(a.value.span, Code::Gpu, "`gpu.pipeline` takes a `gpu vertex fn`, a `gpu fragment fn` and `depth:` (spec 15.3)");
-            }
+            self.pipeline_option(a);
         }
         let stage = |c: &Self, a: &Arg| match &a.value.kind {
             ExprKind::Name(id) => c
@@ -199,6 +194,44 @@ impl Checker<'_> {
             false => nothing,
         });
         Ty::Builtin("Pipeline", inputs)
+    }
+
+    /// A named argument of `gpu.pipeline`: `depth:` written `true` or
+    /// `false`, `shape:` a `Shape` and `blend:` a `Blend` written by
+    /// name, as `Shape.Lines`: each is part of the pipeline, compiled
+    /// before it draws (spec 15.3).
+    fn pipeline_option(&mut self, a: &Arg) {
+        let name = a.name.as_ref().map_or("", |n| n.name.as_str());
+        let named = |c: &Self, ty: &str| {
+            let variant = match &a.value.kind {
+                ExprKind::Field { base, .. } => matches!(base.kind, ExprKind::Name(_)),
+                _ => false,
+            };
+            let typed = c.type_at(a.value.span).map(|t| c.inf.resolve(&t));
+            variant
+                && matches!((typed, c.res.std_type(ty)), (Some(Ty::Adt(d, _)), Some(s)) if d == s)
+        };
+        let why = match name {
+            "depth" if !matches!(a.value.kind, ExprKind::Bool(_)) => {
+                "`depth:` is written `true` or `false`"
+            }
+            "shape" if !named(self, "Shape") => {
+                "`shape:` is written `Shape.Triangles`, `Shape.Lines` or `Shape.Points`"
+            }
+            "blend" if !named(self, "Blend") => {
+                "`blend:` is written `Blend.Over`, `Blend.Add` or `Blend.Multiply`"
+            }
+            "depth" | "shape" | "blend" => return,
+            _ => {
+                self.error(a.value.span, Code::Gpu, "`gpu.pipeline` takes a `gpu vertex fn`, a `gpu fragment fn`, and `depth:`, `shape:` and `blend:` (spec 15.3)");
+                return;
+            }
+        };
+        self.error(
+            a.value.span,
+            Code::Gpu,
+            format!("{why}: it is part of the pipeline, compiled before it draws (spec 15.3)"),
+        );
     }
 
     /// `frame.draw(p, vertices, …)` must give the instances and the shared

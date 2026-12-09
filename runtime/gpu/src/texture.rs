@@ -3,13 +3,12 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! Textures (spec 15.3): pictures a `gpu fragment fn` reads with
-//! `sample`, kept on the GPU by number. A pipeline whose fragment fn takes
-//! textures has a second bind group: one sampler, blending between the
-//! nearest pixels or taking the nearest one, and clamping at the edges,
-//! then each texture in turn. A texture has four channels (sRGB colours
-//! and opacity) or one (spec 14.24.1), and part of it can be changed.
+//! `sample`, kept on the GPU by number, each with how it is sampled
+//! (`sampler.rs`). A texture has four channels (sRGB colours and
+//! opacity) or one (spec 14.24.1), and part of it can be changed.
 
 use crate::devices::gpu;
+pub use crate::sampler::{Edges, Sampling};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
@@ -21,8 +20,8 @@ pub(crate) struct Kept {
     pub(crate) view: Arc<wgpu::TextureView>,
     /// Kept for changing part of it; `None` for compressed blocks.
     texture: Option<wgpu::Texture>,
-    /// Sampled to the nearest pixel, not blended (spec 14.24.1).
-    nearest: bool,
+    /// Sampled to the nearest pixel or blended, and past its edges.
+    sampling: Sampling,
     /// One channel, or four.
     channels: u32,
 }
@@ -37,7 +36,7 @@ struct Textures {
 pub(crate) fn keep(
     view: Arc<wgpu::TextureView>,
     texture: Option<wgpu::Texture>,
-    nearest: bool,
+    sampling: Sampling,
     channels: u32,
 ) -> i64 {
     let mut t = textures();
@@ -48,7 +47,7 @@ pub(crate) fn keep(
         Kept {
             view,
             texture,
-            nearest,
+            sampling,
             channels,
         },
     );
@@ -85,18 +84,18 @@ fn check(width: u32, height: u32, channels: u32, pixels: &[u8]) -> Result<(), St
 /// green, blue and opacity, in sRGB), row by row from the top: its
 /// number, or why there is none.
 pub fn texture(width: u32, height: u32, pixels: &[u8]) -> Result<i64, String> {
-    texture_of(width, height, pixels, 4, false)
+    texture_of(width, height, pixels, 4, Sampling::default())
 }
 
 /// A texture of `channels` bytes a pixel (4, as `texture` takes, or 1,
-/// a value from 0 to 1 each, not a colour), sampled to the `nearest`
-/// pixel or blended: its number, or why there is none (spec 14.24.1).
+/// a value from 0 to 1 each, not a colour), sampled as `sampling` says:
+/// its number, or why there is none (spec 14.24.1).
 pub fn texture_of(
     width: u32,
     height: u32,
     pixels: &[u8],
     channels: u32,
-    nearest: bool,
+    sampling: Sampling,
 ) -> Result<i64, String> {
     check(width, height, channels, pixels)?;
     let g = gpu().ok_or("this machine has no GPU")?;
@@ -132,7 +131,7 @@ pub fn texture_of(
         size,
     );
     let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
-    Ok(keep(Arc::new(view), Some(texture), nearest, channels))
+    Ok(keep(Arc::new(view), Some(texture), sampling, channels))
 }
 
 /// Changes the part of texture `n` from pixel `(x, y)`, `width` ×
@@ -177,10 +176,11 @@ pub fn update(n: i64, at: (u32, u32), size: (u32, u32), pixels: &[u8]) -> Result
 }
 
 /// A texture of the compressed blocks in KTX2 file `bytes` (`ktx2.rs`),
-/// uploaded as they are with their mip levels: its number, width and
-/// height; or why not, as `GpuError`'s variant and reason: `BadTexture`
-/// for a file that can't be read, `Unavailable` for a GPU that can't.
-pub fn compressed(bytes: &[u8]) -> Result<(i64, u32, u32), (&'static str, String)> {
+/// uploaded as they are with their mip levels, read past its edges as
+/// `edges` says: its number, width and height; or why not, as
+/// `GpuError`'s variant and reason: `BadTexture` for a file that can't be
+/// read, `Unavailable` for a GPU that can't.
+pub fn compressed(bytes: &[u8], edges: Edges) -> Result<(i64, u32, u32), (&'static str, String)> {
     let t = crate::ktx2::read(bytes).map_err(|why| ("BadTexture", why))?;
     let g = gpu().ok_or(("Unavailable", "this machine has no GPU".to_string()))?;
     if !g.device.features().contains(t.format.required_features()) {
@@ -232,7 +232,23 @@ pub fn compressed(bytes: &[u8]) -> Result<(i64, u32, u32), (&'static str, String
         );
     }
     let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
-    Ok((keep(Arc::new(view), None, false, 4), t.width, t.height))
+    let sampling = Sampling {
+        nearest: false,
+        edges,
+    };
+    Ok((keep(Arc::new(view), None, sampling, 4), t.width, t.height))
+}
+
+/// Each texture of `ids`, as a draw reads it: its view and how it is
+/// sampled.
+pub(crate) fn for_draw(ids: &[i64]) -> Result<Vec<(Arc<wgpu::TextureView>, Sampling)>, String> {
+    let t = textures();
+    (ids.iter())
+        .map(|n| {
+            let k = t.all.get(n).ok_or("a texture of this draw is gone")?;
+            Ok((Arc::clone(&k.view), k.sampling))
+        })
+        .collect()
 }
 
 /// Whether texture `n` is `view`: a canvas read while it is drawn into.
@@ -246,105 +262,6 @@ pub(crate) fn is_view(n: i64, view: &Arc<wgpu::TextureView>) -> bool {
 /// Lets texture `n` go. A draw already recorded keeps it until it is sent.
 pub fn drop_texture(n: i64) {
     textures().all.remove(&n);
-}
-
-/// The bind group layout of `count` textures and their sampler.
-pub(crate) fn layout(count: usize) -> Option<wgpu::BindGroupLayout> {
-    let g = gpu()?;
-    let mut entries = vec![wgpu::BindGroupLayoutEntry {
-        binding: 0,
-        visibility: wgpu::ShaderStages::FRAGMENT,
-        ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering),
-        count: None,
-    }];
-    for k in 0..count {
-        entries.push(wgpu::BindGroupLayoutEntry {
-            binding: 1 + k as u32,
-            visibility: wgpu::ShaderStages::FRAGMENT,
-            ty: wgpu::BindingType::Texture {
-                sample_type: wgpu::TextureSampleType::Float { filterable: true },
-                view_dimension: wgpu::TextureViewDimension::D2,
-                multisampled: false,
-            },
-            count: None,
-        });
-    }
-    Some(
-        g.device
-            .create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-                label: Some("kavach textures"),
-                entries: &entries,
-            }),
-    )
-}
-
-/// The two samplers: blending between the nearest pixels, or taking the
-/// nearest one; the edge's pixels past an edge (spec 15.3).
-fn sampler(nearest: bool) -> Option<&'static wgpu::Sampler> {
-    static SAMPLERS: OnceLock<Option<[wgpu::Sampler; 2]>> = OnceLock::new();
-    let both = SAMPLERS.get_or_init(|| {
-        let g = gpu()?;
-        let make = |filter| {
-            g.device.create_sampler(&wgpu::SamplerDescriptor {
-                label: Some("kavach sampler"),
-                address_mode_u: wgpu::AddressMode::ClampToEdge,
-                address_mode_v: wgpu::AddressMode::ClampToEdge,
-                address_mode_w: wgpu::AddressMode::ClampToEdge,
-                mag_filter: filter,
-                min_filter: filter,
-                ..Default::default()
-            })
-        };
-        Some([
-            make(wgpu::FilterMode::Linear),
-            make(wgpu::FilterMode::Nearest),
-        ])
-    });
-    both.as_ref().map(|b| &b[usize::from(nearest)])
-}
-
-/// The bind group giving textures `ids`, in order, to a draw through a
-/// pipeline of `layout`, which takes `count` of them.
-pub(crate) fn group(
-    layout: &wgpu::BindGroupLayout,
-    count: usize,
-    ids: &[i64],
-) -> Result<wgpu::BindGroup, String> {
-    if ids.len() != count {
-        return Err(format!(
-            "this pipeline's fragment fn takes {count} texture(s), and the draw gives {}",
-            ids.len()
-        ));
-    }
-    let g = gpu().ok_or("this machine has no GPU")?;
-    let (views, nearest): (Vec<Arc<wgpu::TextureView>>, Vec<bool>) = {
-        let t = textures();
-        let kept = (ids.iter())
-            .map(|n| t.all.get(n).ok_or("a texture of this draw is gone"))
-            .collect::<Result<Vec<_>, _>>()?;
-        kept.iter()
-            .map(|k| (Arc::clone(&k.view), k.nearest))
-            .unzip()
-    };
-    if nearest.iter().any(|n| *n != nearest[0]) {
-        return Err("a draw's textures are all sampled to the nearest pixel, or none is".into());
-    }
-    let sampler = sampler(nearest[0]).ok_or("this machine has no GPU")?;
-    let mut entries = vec![wgpu::BindGroupEntry {
-        binding: 0,
-        resource: wgpu::BindingResource::Sampler(sampler),
-    }];
-    for (k, v) in views.iter().enumerate() {
-        entries.push(wgpu::BindGroupEntry {
-            binding: 1 + k as u32,
-            resource: wgpu::BindingResource::TextureView(v),
-        });
-    }
-    Ok(g.device.create_bind_group(&wgpu::BindGroupDescriptor {
-        label: Some("kavach textures"),
-        layout,
-        entries: &entries,
-    }))
 }
 
 /// A depth and mask buffer `width` × `height` pixels, of `samples` a

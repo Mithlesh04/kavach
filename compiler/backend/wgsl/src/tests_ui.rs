@@ -59,7 +59,10 @@ fn cover() -> Vec<u32> {
 #[test]
 fn the_fragment_fn_reads_the_shared_value() {
     let text = pipeline_of(TINTED);
-    assert!(text.starts_with("// draw f f |  | 4 | 0 | 0\n"), "{text}");
+    assert!(
+        text.starts_with("// draw f f |  | 4 | 0 | 0 | triangles | over\n"),
+        "{text}"
+    );
     for part in [
         "var<storage, read> shared_words",
         "fn fs_color(i: VOut) -> vec4<f32>",
