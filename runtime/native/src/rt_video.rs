@@ -111,8 +111,14 @@ crate::rt_data::entry!(kv_rt_video, |op, a, b, c, code, _line| {
         }
         RtOp::VideoDecodeFinish => numbers(video::finish_decoding(a), code),
         RtOp::VideoPicture => match video::picture(a) {
-            Some((w, h, px)) => kavach_runtime_gpu::texture::texture_of(w, h, &px, 4, false)
-                .unwrap_or_else(|why| fail(&why)),
+            Some((w, h, px)) => kavach_runtime_gpu::texture::texture_of(
+                (w, h, 1),
+                &px,
+                4,
+                Default::default(),
+                false,
+            )
+            .unwrap_or_else(|why| fail(&why)),
             None => fail("no picture waits"),
         },
         RtOp::VideoDropDecoder => {

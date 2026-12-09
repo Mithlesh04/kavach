@@ -110,9 +110,15 @@ impl<'a> Interp<'a> {
             }
             "decode_finish_id" => video::finish_decoding(n),
             "picture_id" => match video::picture(n) {
-                Some((w, h, px)) => kavach_runtime_gpu::texture::texture_of(w, h, &px, 4, false)
-                    .map(|t| vec![t])
-                    .map_err(video::Fault::Unavailable),
+                Some((w, h, px)) => kavach_runtime_gpu::texture::texture_of(
+                    (w, h, 1),
+                    &px,
+                    4,
+                    Default::default(),
+                    false,
+                )
+                .map(|t| vec![t])
+                .map_err(video::Fault::Unavailable),
                 None => Err(video::Fault::Unavailable("no picture waits".into())),
             },
             _ => {
