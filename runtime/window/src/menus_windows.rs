@@ -16,7 +16,7 @@
 
 #![allow(unsafe_code)]
 
-use crate::menu_keys::{Shortcut, commands, shortcut_of, shortcuts};
+use crate::menu_keys::{Shortcut, command_id, commands, key_id, place_of, shortcut_of, shortcuts};
 use crate::menus::{MenuItem, menu_chosen};
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -112,7 +112,7 @@ pub(crate) fn show(n: i64, w: &Window, items: &[MenuItem], (x, y): (f64, f64)) {
     let ids = commands(items);
     if let Some(id) = usize::try_from(picked)
         .ok()
-        .and_then(|c| ids.get(c.wrapping_sub(1)))
+        .and_then(|c| command_id(&ids, c))
     {
         menu_chosen(n, id);
     }
@@ -226,19 +226,10 @@ fn picked(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> Option<String
         match msg {
             // A menu's command: the high word 0, no control.
             WM_COMMAND if wparam.0 >> 16 == 0 && lparam.0 == 0 => {
-                let command = wparam.0 & 0xFFFF;
-                bar.ids.get(command.wrapping_sub(1)).cloned()
+                command_id(&bar.ids, wparam.0 & 0xFFFF).cloned()
             }
             WM_KEYDOWN | WM_SYSKEYDOWN => {
-                let scan = (lparam.0 >> 16) as u16 & 0xFF;
-                let extended = if lparam.0 >> 24 & 1 == 1 { 0xE000 } else { 0 };
-                let now = Shortcut {
-                    place: scan | extended,
-                    modifiers: modifiers(),
-                };
-                (bar.keys.iter())
-                    .find(|(s, _)| *s == now)
-                    .map(|(_, id)| id.clone())
+                key_id(&bar.keys, place_of(lparam.0), modifiers()).cloned()
             }
             _ => None,
         }

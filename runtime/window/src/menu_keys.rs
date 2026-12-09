@@ -120,6 +120,29 @@ pub(crate) fn commands(items: &[MenuItem]) -> Vec<String> {
     out
 }
 
+/// The id command number `command` picks, as `commands` numbers `ids`.
+pub(crate) fn command_id(ids: &[String], command: usize) -> Option<&String> {
+    ids.get(command.checked_sub(1)?)
+}
+
+/// The key a key message's `lparam` names, as `Shortcut` places it: the
+/// scan code in bits 16 to 23, and `0xE000` added when bit 24 says the
+/// key is extended.
+pub(crate) fn place_of(lparam: isize) -> u16 {
+    let scan = (lparam >> 16) as u16 & 0xFF;
+    if lparam >> 24 & 1 == 1 {
+        scan | 0xE000
+    } else {
+        scan
+    }
+}
+
+/// The id the key at `place`, with `modifiers` held, picks from `keys`.
+pub(crate) fn key_id(keys: &[(Shortcut, String)], place: u16, modifiers: u8) -> Option<&String> {
+    let now = Shortcut { place, modifiers };
+    keys.iter().find(|(s, _)| *s == now).map(|(_, id)| id)
+}
+
 /// The shortcuts that pick an item, with its id: only enabled items, in
 /// enabled submenus, give one.
 pub(crate) fn shortcuts(items: &[MenuItem]) -> Vec<(Shortcut, String)> {
@@ -219,5 +242,61 @@ mod tests {
         assert_eq!(commands(&menu), ["open", "old", "save", "help"]);
         let keys: Vec<String> = shortcuts(&menu).into_iter().map(|(_, id)| id).collect();
         assert_eq!(keys, ["open", "help"]);
+    }
+
+    /// The menu of the hand check of 2026-12-09: an item in a submenu of
+    /// a submenu has its own command, and `Ctrl+KeyN` picks `new`.
+    #[test]
+    fn a_nested_item_and_a_shortcut_pick_their_ids() {
+        let item = |id: &str, shortcut: &str, enabled| MenuItem::Item {
+            id: id.into(),
+            label: id.into(),
+            shortcut: shortcut.into(),
+            enabled,
+            checked: false,
+        };
+        let more = MenuItem::Submenu {
+            label: "More".into(),
+            enabled: true,
+            items: vec![item("inner", "", true)],
+        };
+        let file = MenuItem::Submenu {
+            label: "File".into(),
+            enabled: true,
+            items: vec![
+                item("new", "Ctrl+KeyN", true),
+                item("open", "", false),
+                MenuItem::Separator,
+                item("grid", "", true),
+                more,
+                MenuItem::Separator,
+                item("quit", "Ctrl+KeyQ", true),
+            ],
+        };
+        let ids = commands(std::slice::from_ref(&file));
+        let picks: Vec<_> = (0..7).map(|c| command_id(&ids, c).cloned()).collect();
+        let want = [
+            None,
+            Some("new"),
+            Some("open"),
+            Some("grid"),
+            Some("inner"),
+            Some("quit"),
+            None,
+        ];
+        assert_eq!(picks, want.map(|w| w.map(String::from)));
+        let keys = shortcuts(&[file]);
+        // N's key goes down, with Ctrl, then with Ctrl and Shift.
+        let n = place_of(0x0031_0001);
+        assert_eq!(key_id(&keys, n, CTRL).map(String::as_str), Some("new"));
+        assert_eq!(key_id(&keys, n, CTRL | SHIFT), None);
+        assert_eq!(key_id(&keys, n, 0), None);
+    }
+
+    #[test]
+    fn a_key_message_gives_its_place() {
+        // Delete, an extended key, and the Q key, repeated.
+        assert_eq!(place_of(0x0153_0001), 0xE053);
+        assert_eq!(place_of(0x4010_0001), 0x10);
     }
 }
