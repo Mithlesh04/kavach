@@ -208,6 +208,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0200](0200-dragging-data-out.md) | Dragging files and text out of a window on Windows (spec 14.22.7): the `drag` crate, or OLE's `DoDragDrop` by hand through `windows` 0.62; recommended: by hand, as the crate drags no text and can't tell a copy from a move | Proposed |
 | [0201](0201-if-and-for-in-list-literals.md) | `if` and `for` inside list literals: an item `if` gives its branch's item or none, a `for` one item a round from its body's last line, nesting allowed; items have the list's type; `break` and `continue` can't leave the list's `for`; lowered to plain appends | Accepted (a maintainer chose markup stage 1, 2026-12-08; points for a maintainer's review) |
 | [0202](0202-keychain-capability.md) | The system's secret store behind a new `Keychain` capability: `app.secret_get`, `secret_set` and `secret_remove`; Windows' Credential Manager through its API in `runtime/process`; Linux's Secret Service after D-Bus; faked in every test | Accepted (a maintainer chose the Keychain capability and fake-only Windows tests, 2026-12-08) |
+| [0203](0203-ole-drag-out-on-windows.md) | OLE drag out on Windows: `DoDragDrop` with our own `IDataObject` and `IDropSource` through `windows` 0.62, its `unsafe` in `runtime/window/src/drag_windows.rs` only, each block with a `SAFETY:` comment | Proposed |
 
 ## Open decisions
 

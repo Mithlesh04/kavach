@@ -44,10 +44,10 @@ match win.start_drag_out(text: editor.selected()) {
 - **Call it while the left button is held**, after its `MouseButton` event came, as `start_drag()` (14.22.3). The system follows the pointer from there. Called with no mouse button held, nothing starts, and it gives `Cancelled`.
 - `files` are paths. A relative one is taken from the program's current folder, as the system needs full paths. The files aren't read or checked: the program that takes them reads them with its own rights.
 - With both, the program the person drops on takes what it understands: a file manager the files, an editor the text.
-- **Files are only copied:** the drag offers a copy of them, never a move, so a file manager never takes away a file the program keeps. Text may be copied or moved: the program dropped on, and the keys the person holds, choose, as in any drag on that system.
-- The calling task waits until the drag ends. Meanwhile the window's events still come in, and `events()` gives them after it.
+- **Files are only copied:** the drag offers a copy of them, never a move, so a file manager never takes away a file the program keeps. Text may be copied or moved: the program dropped on, and the keys the person holds, choose, as in any drag on that system. Text dragged with files is only copied too, as one drag offers one choice for all it holds.
+- The calling task waits until the drag ends. The window's events that come meanwhile are kept, and `events()` gives them after it. On Windows, a picture given to `present` (14.22.5) meanwhile shows when the drag ends.
 - With no files and no text, or on a closed window, nothing starts, and it gives `Cancelled`.
 - It needs `Window`, as `start_drag()` does. The person carries what is dragged to the other program themselves, as they do a dropped file (14.22.3).
-- **Windows** has it. **Linux** and **macOS** give `Unavailable` for now.
+- **Windows** has it, through the system's own drag ([decision 0203](../../../decisions/0203-ole-drag-out-on-windows.md)). **Linux** and **macOS** give `Unavailable` for now.
 - `window.drag_out_id` is what it is built on, by the window's number.
 - Under `kavach test`, the fake window (11.5) gives `Cancelled`, as no one drops: a test never drags to the machine's other programs.

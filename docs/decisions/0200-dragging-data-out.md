@@ -24,9 +24,7 @@ On Windows a drag out is OLE's `DoDragDrop`. It takes two COM objects the progra
 
 ## Decision
 
-To be chosen by a maintainer. The recommendation is **COM calls by hand**, in one file, `runtime/window/src/drag_windows.rs`, through `windows` 0.62 as a Windows-only direct dependency of `runtime/window`, with its `unsafe` allowed there only, each use with a `SAFETY:` comment. It gives all of 14.22.7: text, files, and `Copied` told from `Moved`, with no new crate in `Cargo.lock`.
-
-Until it is chosen, Windows gives `Unavailable` too, and everything else of 14.22.7 is built: the method, `DragOutcome`, the op, the fake window's answer and the checks before the system is asked.
+A maintainer chose **COM calls by hand** on 2026-12-09: OLE's `DoDragDrop`, with our own `IDataObject` and `IDropSource`, not the `drag` crate. It is built in one file, `runtime/window/src/drag_windows.rs`, through `windows` 0.62 as a Windows-only direct dependency of `runtime/window`, with its `unsafe` allowed there only, each use with a `SAFETY:` comment ([decision 0203](0203-ole-drag-out-on-windows.md)). It gives all of 14.22.7: text, files, and `Copied` told from `Moved`, with no new crate in `Cargo.lock`.
 
 ## Consequences
 
