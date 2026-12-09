@@ -83,13 +83,20 @@ fn known_values_that_always_panic_are_errors() {
         ),
         (
             "  const a: Decimal = 12.50\n  print(a % 0)",
-            &["3: this always panics: division by zero. Divide by something that can't be 0 (spec 1.8)"],
+            &[
+                "3: this always panics: division by zero. Divide by something that can't be 0 (spec 1.8)",
+            ],
         ),
         (
             "  const a: Decimal<digits: 4, places: 2> = 99.99\n  print(a + 0.01)",
-            &["3: this always panics: decimal overflow: 99.99 + 0.01 doesn't fit in Decimal<digits: 4, places: 2> (spec 2.1)"],
+            &[
+                "3: this always panics: decimal overflow: 99.99 + 0.01 doesn't fit in Decimal<digits: 4, places: 2> (spec 2.1)",
+            ],
         ),
-        ("  const a: Decimal<digits: 4, places: 2> = 99.99\n  print(a - 0.01)", &[]),
+        (
+            "  const a: Decimal<digits: 4, places: 2> = 99.99\n  print(a - 0.01)",
+            &[],
+        ),
         (
             "  const n = 5\n  print(n.clamp(10, 0))",
             &["3: this always panics: contract failed: `clamp` needs `lo <= hi` (spec 14.2)"],

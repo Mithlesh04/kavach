@@ -260,7 +260,10 @@ impl Checker<'_> {
                 let name = p.name();
                 self.error(
                     span,
-                    Code::TypeMismatch, format!("`{text}` is a whole number, not a `{name}`: write `{text}.0` (spec 2.1)"),
+                    Code::TypeMismatch,
+                    format!(
+                        "`{text}` is a whole number, not a `{name}`: write `{text}.0` (spec 2.1)"
+                    ),
                 );
                 continue;
             }
@@ -299,8 +302,12 @@ impl Checker<'_> {
         };
         if float(expected) && kind(actual) == Some(IntLiteral) {
             return Some(match whole_text(e) {
-                Some(n) => format!("`{n}` is a whole number, not a `{name}`: write `{n}.0` (spec 2.1)"),
-                None => format!("expected `{name}`, found `Int`: there are no implicit number conversions; convert with `{name}(…)`, and write a float literal with a point, as `2.0` (spec 2.1)"),
+                Some(n) => {
+                    format!("`{n}` is a whole number, not a `{name}`: write `{n}.0` (spec 2.1)")
+                }
+                None => format!(
+                    "expected `{name}`, found `Int`: there are no implicit number conversions; convert with `{name}(…)`, and write a float literal with a point, as `2.0` (spec 2.1)"
+                ),
             });
         }
         if kind(expected) == Some(IntLiteral) && float(actual) {
