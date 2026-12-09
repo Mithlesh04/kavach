@@ -5,7 +5,6 @@ about = "`{line}` is refused when compiling: {why}."
 spec = "1.8, 2.2, 2.19"
 since = "1.0.0"
 source = "ai"
-known_bug = { "order-of-sets" = "not built (spec 13.6)" }
 template = '''
 fn main() {{
     const scores = [70, 80, 90]

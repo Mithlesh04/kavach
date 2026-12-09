@@ -47,7 +47,7 @@ impl Checker<'_> {
         }
         self.error(
             e.span,
-            Code::Check,
+            Code::Operators,
             "`**` works on whole numbers and floats, not on `Decimal`: multiply instead",
         );
         false

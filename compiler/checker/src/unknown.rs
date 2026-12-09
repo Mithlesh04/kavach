@@ -255,7 +255,7 @@ impl Checker<'_> {
         let help = self.unknown_help(lt, l, "Int", &format!("$ {o} …"));
         self.error(
             l.span,
-            Code::TypeMismatch,
+            Code::Operators,
             format!(
                 "`{o}` can't be used on an `Unknown`: its type is checked first (spec 2.23){help}"
             ),

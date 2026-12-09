@@ -78,7 +78,10 @@ impl Checker<'_> {
         }
         let unknown = |t: &Ty| matches!(t, Ty::Var(_) | Ty::Error);
         let open = match &t {
-            Ty::Tuple(items) => items.iter().any(unknown),
+            // An item known to have no order decides already.
+            Ty::Tuple(items) => {
+                items.iter().any(unknown) && items.iter().filter(|i| !unknown(i)).all(orderable)
+            }
             Ty::List(item) => unknown(item),
             other => unknown(other),
         };

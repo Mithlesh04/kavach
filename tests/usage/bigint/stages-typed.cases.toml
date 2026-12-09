@@ -12,7 +12,6 @@ fn main() {
 }
 '''
 expect_compile_error = true
-known_bug = { "Int-power" = "not built (spec 13.6)", "Int32-power" = "not built (spec 13.6)", "UInt64-power" = "not built (spec 13.6)" }
 columns = ["case", "type", "code"]
 rows = [
   ["Int-power",     "Int",     "2 ** 70"],

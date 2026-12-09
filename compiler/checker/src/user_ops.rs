@@ -224,7 +224,7 @@ impl Checker<'_> {
                 return None;
             }
             let ty = self.show(lt);
-            self.error(l.span, Code::TypeMismatch, format!("a distinct type has no `{}`: work on `.value` and make a new one, as in `{ty}(n.value + 1)` (spec 2.21)", op.as_str()));
+            self.error(l.span, Code::Operators, format!("a distinct type has no `{}`: work on `.value` and make a new one, as in `{ty}(n.value + 1)` (spec 2.21)", op.as_str()));
             self.value(r, None);
             return Some(Ty::Error);
         }

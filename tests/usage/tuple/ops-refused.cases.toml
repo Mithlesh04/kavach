@@ -5,7 +5,6 @@ about = "{what} is refused when compiling."
 spec = "1.8, 2.3"
 since = "1.0.0"
 source = "ai"
-known_bug = { "order-of-a-set-item" = "not built (spec 13.6)" }
 template = '''
 fn main() {{
     const pair = (1, "b")

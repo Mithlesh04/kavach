@@ -5,7 +5,6 @@ about = "{left} {op} {right} on Decimals is a compile error: {why}."
 spec = "2.1, 1.8"
 since = "1.0.0"
 source = "ai"
-known_bug = { "power" = "not built (spec 13.6)", "power-fixed-places" = "not built (spec 13.6)", "bit-and" = "not built (spec 13.6)" }
 template = '''
 fn combine(first: {left}, second: {right}) {
     print(first {op} second)       // error: {code}
