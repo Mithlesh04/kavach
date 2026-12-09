@@ -9,13 +9,14 @@
 //! with the generation it was written in: a call switches to its
 //! function's, and back when it returns. Calls find the newest version of
 //! a function by its definition, which stays the same while only bodies
-//! change; a change of anything else restarts the program.
+//! and record types' fields change (`hot_fields.rs`); a change of
+//! anything else restarts the program.
 
 use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::{FnDecl, ItemKind, Span, TypeBody};
 use kavach_driver::Compiled;
-use kavach_driver::hot_changes::{shape, what_changed};
+use kavach_driver::hot_changes::reshaped;
 use kavach_resolver::DefId;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -50,6 +51,8 @@ pub(crate) struct Hot<'a> {
     owners: HashMap<*const FnDecl, usize>,
     pub(crate) running: usize,
     reloader: Reloader,
+    /// The record types whose fields changed (`hot_fields.rs`).
+    pub(crate) fields: crate::hot_fields::Fields<'a>,
 }
 
 impl<'a> Hot<'a> {
@@ -59,19 +62,25 @@ impl<'a> Hot<'a> {
             owners: HashMap::new(),
             running: 0,
             reloader,
+            fields: Default::default(),
         };
         hot.own(first, 0);
         hot
     }
 
     /// Ends the program to run it again from its start, saying `why`.
-    fn restart<'v>(&self, why: String) -> Flow<'v> {
+    pub(crate) fn restart<'v>(&self, why: String) -> Flow<'v> {
         *self
             .reloader
             .restart
             .lock()
             .unwrap_or_else(|e| e.into_inner()) = Some(why);
         Flow::Exit(0)
+    }
+
+    /// The newest generation.
+    pub(crate) fn newest(&self) -> usize {
+        self.gens.len() - 1
     }
 
     /// Notes every function of `c`, methods too, as generation `g`'s.
@@ -116,25 +125,27 @@ impl<'a> Interp<'a> {
     }
 
     /// When a file changed: checks the program again, and with only its
-    /// bodies changed, makes the new functions the ones calls find; with
-    /// more changed, asks for a restart and ends the program.
-    fn reload(&mut self) -> Result<(), Flow<'a>> {
+    /// bodies and record types' fields changed, makes the new functions
+    /// the ones calls find, and gives the values their types' fields now;
+    /// with more changed, asks for a restart and ends the program.
+    /// Whether the values' fields changed.
+    fn reload(&mut self) -> Result<bool, Flow<'a>> {
         let Some(hot) = self.hot.as_mut() else {
-            return Ok(());
+            return Ok(false);
         };
         if !hot.reloader.changed.swap(false, Ordering::AcqRel) {
-            return Ok(());
+            return Ok(false);
         }
         let (new, files) = match (hot.reloader.load)() {
             Reload::Checked(new, files) => (new, files),
             Reload::Restart(why) => return Err(hot.restart(why)),
-            Reload::Keep => return Ok(()),
+            Reload::Keep => return Ok(false),
         };
         let newest = hot.gens.last().map_or(self.c, |g| g.0);
-        if shape(newest) != shape(new) {
-            let why = format!("{files} {}", what_changed(newest, new));
-            return Err(hot.restart(why));
-        }
+        let types = match reshaped(newest, new) {
+            Ok(types) => types,
+            Err(what) => return Err(hot.restart(format!("{files} {what}"))),
+        };
         // An embedded file that changed may have made values that are
         // kept, as a module's `const` (spec 10.16): run again.
         if newest.embedded != new.embedded {
@@ -151,9 +162,15 @@ impl<'a> Interp<'a> {
         let before = self.switch(g);
         self.collect();
         self.collect_std_modules();
+        let fields = !types.is_empty();
+        let reshaped = match fields {
+            true => self.reshape_all(types, &files),
+            false => Ok(()),
+        };
         self.switch(before);
+        reshaped?;
         eprintln!("-- functions swapped: {files} changed");
-        Ok(())
+        Ok(fields)
     }
 
     /// Calls `f` as `call_fn_plain` does; running hot, after any change
@@ -168,7 +185,12 @@ impl<'a> Interp<'a> {
         if self.hot.is_none() {
             return self.call_fn_plain(f, self_value, args, span);
         }
-        self.reload()?;
+        let (mut args, mut self_value) = (args, self_value);
+        if self.reload()? {
+            // The call's own values, held by no variable yet.
+            let values = args.iter_mut().map(|(_, v)| v).chain(&mut self_value);
+            self.reshape_values(values);
+        }
         let f = self.newest(f);
         let g = (self.hot.as_ref()).and_then(|h| h.owners.get(&(f as *const FnDecl)).copied());
         let before = self.switch(g.unwrap_or(0));

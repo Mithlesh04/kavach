@@ -9,7 +9,10 @@
 //! `hot.rs` and `kavach run --hot --native`.
 
 use crate::Compiled;
-use kavach_ast::{FnDecl, Item, ItemKind, Span, TypeBody};
+use kavach_ast::{FnDecl, Item, ItemKind, RecordBody, Span, TypeBody, TypeDecl, TypeKind};
+
+#[cfg(test)]
+mod tests;
 
 /// Every function body of `c`, methods too, in source order.
 fn bodies(c: &Compiled) -> Vec<Span> {
@@ -89,11 +92,14 @@ fn named(c: &Compiled, item: &Item) -> (String, String) {
     (format!("the {kind} `{name}`"), format!("{kind} {name}"))
 }
 
-/// Each declaration of `c`: its key, what it is called, and its source
-/// with function bodies emptied.
+/// A declaration: its key, what it is called, its source with function
+/// bodies emptied, and the declaration.
+type Declared<'c> = (String, String, String, &'c Item);
+
+/// Each declaration of `c`, in order.
 /// The key holds the declaration's file, as two modules may each have a
 /// `fn parse`, and how many before it in that file had the same name.
-fn declarations(c: &Compiled) -> Vec<(String, String, String)> {
+fn declarations(c: &Compiled) -> Vec<Declared<'_>> {
     let bodies = bodies(c);
     let mut seen: std::collections::HashMap<String, usize> = Default::default();
     (c.file.items.iter())
@@ -110,6 +116,7 @@ fn declarations(c: &Compiled) -> Vec<(String, String, String)> {
                 format!("{key} #{n}"),
                 called,
                 emptied(c, &bodies, start, end),
+                item,
             )
         })
         .collect()
@@ -120,13 +127,13 @@ fn declarations(c: &Compiled) -> Vec<(String, String, String)> {
 /// function `jump`", and how many more changes there are.
 pub fn what_changed(old: &Compiled, new: &Compiled) -> String {
     let (before, after) = (declarations(old), declarations(new));
-    let find = |list: &[(String, String, String)], key: &str| {
+    let find = |list: &[Declared], key: &str| {
         list.iter()
             .find(|(k, ..)| k == key)
-            .map(|(.., text)| text.clone())
+            .map(|(_, _, text, _)| text.clone())
     };
     let mut changes: Vec<String> = Vec::new();
-    for (key, called, text) in &after {
+    for (key, called, text, _) in &after {
         match find(&before, key) {
             None => changes.push(format!("added {called}")),
             Some(was) if was != *text => changes.push(match called.strip_prefix("the function ") {
@@ -136,7 +143,7 @@ pub fn what_changed(old: &Compiled, new: &Compiled) -> String {
             Some(_) => {}
         }
     }
-    for (key, called, _) in &before {
+    for (key, called, ..) in &before {
         if find(&after, key).is_none() {
             changes.push(format!("removed {called}"));
         }
@@ -146,4 +153,134 @@ pub fn what_changed(old: &Compiled, new: &Compiled) -> String {
         1 => changes.remove(0),
         n => format!("{}, and {} more", changes[0], n - 1),
     }
+}
+
+/// A record type whose fields changed, and nothing else of it but its
+/// methods' bodies (spec 10.5): its values keep what they hold.
+#[derive(Debug, PartialEq)]
+pub struct Reshaped {
+    /// Where the type's name is in the new program's source.
+    pub name_at: u32,
+    pub added: Vec<String>,
+    pub removed: Vec<String>,
+}
+
+/// With nothing changed from `old` to `new` but function bodies and
+/// record types' fields, the types whose fields changed; otherwise what
+/// changed, for the message, as `what_changed` says it, or naming a
+/// field added with no default, which values have nothing to put in.
+pub fn reshaped(old: &Compiled, new: &Compiled) -> Result<Vec<Reshaped>, String> {
+    let (before, after) = (declarations(old), declarations(new));
+    let same_keys =
+        before.len() == after.len() && (before.iter().zip(&after)).all(|((a, ..), (b, ..))| a == b);
+    if !same_keys {
+        return Err(what_changed(old, new));
+    }
+    let mut out = Vec::new();
+    for ((_, _, was, a), (_, _, is, b)) in before.iter().zip(&after) {
+        if was == is {
+            continue;
+        }
+        let (ItemKind::Type(ta), ItemKind::Type(tb)) = (&a.kind, &b.kind) else {
+            return Err(what_changed(old, new));
+        };
+        let (TypeBody::Record(ra), TypeBody::Record(rb)) = (&ta.body, &tb.body) else {
+            return Err(what_changed(old, new));
+        };
+        if a.is_pub != b.is_pub
+            || a.docs != b.docs
+            || record_rest(old, a, ta, ra) != record_rest(new, b, tb, rb)
+        {
+            return Err(what_changed(old, new));
+        }
+        if let Some(r) = fields_changed(old, new, ra, rb, &tb.name.name)? {
+            out.push(Reshaped {
+                name_at: tb.name.span.start,
+                ..r
+            });
+        }
+    }
+    Ok(out)
+}
+
+/// What a record's declaration says besides its fields: its first line
+/// (generics, interfaces), its methods with bodies emptied, and its
+/// invariants.
+fn record_rest(c: &Compiled, item: &Item, t: &TypeDecl, r: &RecordBody) -> String {
+    let text = |s: Span| c.src.get(s.start as usize..s.end as usize).unwrap_or("");
+    let from = t.name.span.end as usize;
+    let end = item.span.end as usize;
+    let open = (c.src.get(from..end)).and_then(|s| s.find('{'));
+    let open = open.map_or(end, |i| from + i);
+    let mut out = c
+        .src
+        .get(item.span.start as usize..open)
+        .unwrap_or("")
+        .to_string();
+    out.push_str(&format!("|{}|{}|", r.distinct, r.c_union));
+    let bodies = bodies(c);
+    for m in &r.methods {
+        out.push_str(&emptied(
+            c,
+            &bodies,
+            m.span.start as usize,
+            m.span.end as usize,
+        ));
+        out.push('|');
+    }
+    for inv in &r.invariants {
+        out.push_str(text(inv.span));
+        out.push('|');
+    }
+    out
+}
+
+/// The fields added and removed from `a` to `b`, by name, `None` when
+/// they are the same fields in the same order; a kept field whose type
+/// or visibility changed, or an added field with no default, is an error.
+fn fields_changed(
+    old: &Compiled,
+    new: &Compiled,
+    a: &RecordBody,
+    b: &RecordBody,
+    type_name: &str,
+) -> Result<Option<Reshaped>, String> {
+    let shape = |c: &Compiled, f: &kavach_ast::Field| {
+        let ty = c.src.get(f.ty.span.start as usize..f.ty.span.end as usize);
+        let optional = matches!(f.ty.kind, TypeKind::Optional(_));
+        let ty = ty.unwrap_or("").to_string();
+        (ty, optional, f.is_pub, f.is_read, f.is_secret)
+    };
+    let mut changed = Reshaped {
+        name_at: 0,
+        added: Vec::new(),
+        removed: Vec::new(),
+    };
+    for f in &b.fields {
+        match a.fields.iter().find(|g| g.name.name == f.name.name) {
+            Some(g) if shape(old, g) != shape(new, f) => {
+                return Err(format!("changed the type `{type_name}`"));
+            }
+            Some(_) => {}
+            None if f.default.is_none() => {
+                let name = &f.name.name;
+                return Err(format!(
+                    "added the field `{name}` to `{type_name}` with no default"
+                ));
+            }
+            None => changed.added.push(f.name.name.to_string()),
+        }
+    }
+    for g in &a.fields {
+        if !b.fields.iter().any(|f| f.name.name == g.name.name) {
+            changed.removed.push(g.name.name.to_string());
+        }
+    }
+    let names = |r: &RecordBody| {
+        r.fields
+            .iter()
+            .map(|f| f.name.name.clone())
+            .collect::<Vec<_>>()
+    };
+    Ok((names(a) != names(b)).then_some(changed))
 }

@@ -6,8 +6,9 @@
 //! `--native`: a function changed while the program runs is swapped in at
 //! its next call, and the program's values are kept; a change with errors
 //! leaves it as it was; a new type runs the program again from its start,
-//! naming it. A changed `gpu fn` rebuilds the pipelines that use it. In
-//! native code, a package's C keeps its state across a change.
+//! naming it; a record's fields added or removed keep the values. A
+//! changed `gpu fn` rebuilds the pipelines that use it. In native code, a
+//! package's C keeps its state across a change.
 
 use std::io::{BufRead, BufReader};
 use std::process::{Command, Stdio};
@@ -294,4 +295,134 @@ fn a_changed_gpu_fn_rebuilds_its_pipeline_and_nothing_else() {
         );
         assert!(!said.contains("running again"), "{args:?}: {said}");
     }
+}
+
+/// A program moving a player each frame, printing what it shows.
+const PLAYER: &str = "use std.time
+
+type Player {
+    x: Int
+    speed: Int = 1
+}
+
+fn update(p: Player) -> Player {
+    Player(x: p.x + p.speed, speed: p.speed)
+}
+
+fn shown(p: Player) -> String {
+    `{p.x}`
+}
+
+fn main() uses Clock {
+    let p = Player(x: 0)
+    for _ in 0..400 {
+        p = update(p)
+        print(shown(p))
+        time.sleep(50.ms)
+    }
+}
+";
+
+/// The next line's numbers, reading on until one has `parts` numbers.
+fn numbers(rx: &mpsc::Receiver<String>, parts: usize) -> Vec<i64> {
+    loop {
+        let line = next(rx);
+        let found: Vec<i64> = line.split(' ').filter_map(|p| p.parse().ok()).collect();
+        if found.len() == parts {
+            return found;
+        }
+    }
+}
+
+#[test]
+fn a_records_fields_change_keeping_its_values() {
+    let dir = folder("fields", 0);
+    let file = dir.join("main.kav");
+    std::fs::write(&file, PLAYER).unwrap();
+    let (mut child, rx) = start(&dir, ENGINES[0], "main.kav");
+    assert_eq!(next(&rx), "1");
+    // A field added with a default: the player has it, and is where it was.
+    let added = PLAYER
+        .replace("speed: Int = 1\n", "speed: Int = 1\n    hp: Int = 100\n")
+        .replace("speed: p.speed)", "speed: p.speed, hp: p.hp - 1)")
+        .replace("`{p.x}`", "`{p.x} {p.hp}`");
+    std::fs::write(&file, &added).unwrap();
+    let [x, hp] = numbers(&rx, 2)[..] else {
+        panic!()
+    };
+    assert!(
+        x > 1 && (hp == 99 || hp == 100),
+        "kept, with the default: {x} {hp}"
+    );
+    assert_eq!(numbers(&rx, 2), [x + 1, hp - 1]);
+    // A field removed: the rest stays.
+    let removed = added
+        .replace("    speed: Int = 1\n", "")
+        .replace(
+            "Player(x: p.x + p.speed, speed: p.speed, ",
+            "Player(x: p.x + 1, ",
+        )
+        .replace("`{p.x} {p.hp}`", "`{p.x} {p.hp} 0`");
+    std::fs::write(&file, &removed).unwrap();
+    let [x2, hp2, _] = numbers(&rx, 3)[..] else {
+        panic!()
+    };
+    assert!(x2 > x && hp2 < hp && x2 - x == hp - hp2, "kept: {x2} {hp2}");
+    // A field added with no default: the program runs again.
+    let no_default = removed
+        .replace("hp: Int = 100\n", "hp: Int = 100\n    mana: Int\n")
+        .replace("hp: p.hp - 1)", "hp: p.hp - 1, mana: 0)")
+        .replace("Player(x: 0)", "Player(x: 0, mana: 0)");
+    std::fs::write(&file, no_default).unwrap();
+    while numbers(&rx, 3) != [1, 99, 0] {}
+    let _ = child.kill();
+    let output = child.wait_with_output().unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+    let said = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(
+        said.matches("-- functions swapped: main.kav changed\n")
+            .count(),
+        2,
+        "{said}"
+    );
+    let why = "-- running again: main.kav added the field `mana` to `Player` with no default\n";
+    assert!(said.contains(why), "{said}");
+    // In native code, the fields changing runs the program again.
+    let dir = folder("fields", 1);
+    std::fs::write(dir.join("main.kav"), PLAYER).unwrap();
+    let (mut child, rx) = start(&dir, ENGINES[1], "main.kav");
+    assert_eq!(next(&rx), "1");
+    std::fs::write(dir.join("main.kav"), &added).unwrap();
+    while numbers(&rx, 2) != [1, 99] {}
+    let _ = child.kill();
+    let said = child.wait_with_output().unwrap().stderr;
+    let said = String::from_utf8_lossy(&said);
+    assert!(
+        said.contains("-- running again: main.kav changed the type `Player`\n"),
+        "{said}"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn running_code_using_a_removed_field_runs_the_program_again() {
+    let dir = folder("removed", 0);
+    let file = dir.join("main.kav");
+    let reads = PLAYER.replace("print(shown(p))", "print(p.x * p.speed)");
+    std::fs::write(&file, &reads).unwrap();
+    let (mut child, rx) = start(&dir, ENGINES[0], "main.kav");
+    assert_eq!(next(&rx), "1");
+    // `main` is running, and reads `p.speed` each frame.
+    let removed = reads
+        .replace("    speed: Int = 1\n", "")
+        .replace("p.x + p.speed, speed: p.speed", "p.x + 1")
+        .replace("p.x * p.speed", "p.x * 1000");
+    std::fs::write(&file, removed).unwrap();
+    while next(&rx) != "1000" {}
+    let _ = child.kill();
+    let output = child.wait_with_output().unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+    let said = String::from_utf8_lossy(&output.stderr);
+    let why = "-- running again: main.kav removed the field `speed` of `Player`, which running code uses\n";
+    assert!(said.contains(why), "{said}");
 }

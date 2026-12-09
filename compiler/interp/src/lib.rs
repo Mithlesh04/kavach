@@ -40,6 +40,7 @@ mod grouped_sums;
 mod guard;
 mod hooks;
 mod hot;
+mod hot_fields;
 mod inout;
 mod interp;
 mod items;

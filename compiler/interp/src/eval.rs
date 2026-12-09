@@ -461,7 +461,7 @@ impl<'a> Interp<'a> {
                     true => Value::None,
                     false => f.value.clone(),
                 })
-                .ok_or_else(|| self.panic(format!("no field `{name}`"), span)),
+                .map_or_else(|| self.missing_field(v, name, span), Ok),
             _ => Err(self.panic(format!("no field `{name}` on {}", v.display()), span)),
         }
     }

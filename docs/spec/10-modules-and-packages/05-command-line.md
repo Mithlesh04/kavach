@@ -88,7 +88,15 @@ $ kavach run --hot game.kav
 -- running again: game.kav changed the type `Player`
 ```
 
-- Only function bodies may change. When a type, a function's parameters or result, an agent, a capability, a `use` or the standard modules the program uses change, the values can't be kept: the program stops and runs again from its start, as `--watch` does, and the message names the first thing that changed: changed the type `Player`, added the function `jump`, changed the signature of `update`, removed `use std.fs`; with "and 2 more" when there are more.
+- Only function bodies may change, and a record type's fields (next). When a type, a function's parameters or result, an agent, a capability, a `use` or the standard modules the program uses change, the values can't be kept: the program stops and runs again from its start, as `--watch` does, and the message names the first thing that changed: changed the type `Player`, added the function `jump`, changed the signature of `update`, removed `use std.fs`; with "and 2 more" when there are more.
+- **A record type's fields may change** and the values stay. Fields are matched by name. A field added with a default (2.4) is in every value of the type the program has, holding its default, worked out once, at the change; a field removed is gone from them; fields moved are in their new order. Anything else about the type changing runs the program again from its start: a field's type, an invariant, a method's signature, a union's variants, or a field added with no default, as the values have nothing to put there; the message says: added the field `shield` to `Player` with no default. Code already running, such as the loop in `main`, still uses the fields it was written with: when it reads or sets a field the change removed, the program runs again from its start, and the message says: removed the field `speed` of `Player`, which running code uses (for a maintainer's review; [decision 0212](../../decisions/0212-hot-reload-when-fields-change.md)).
+
+  ```kavach
+  type Player {
+      x: Float
+      hp: Int = 100      // added while the game runs: each player has 100 hit points
+  }
+  ```
 - A change to a file the program embeds or reads runs it again from its start too, as values made from the old contents may be kept: `-- running again: assets/logo.png changed`.
 - A change with errors is shown, and the program goes on with the code it had: `-- game.kav changed and has errors: the program goes on as it was`.
 - Tasks already running go on with their code; tasks started later run the new code.
@@ -106,6 +114,7 @@ $ kavach run --hot game.kav
 - Each function changed is compiled again, and each call made after the change runs its new code. Code already running goes on as it was, and so does a lambda made before the change; a call it makes runs the newest code.
 - The C libraries the program loaded stay loaded, with their state: a physics world made in C before the change is the same world after it. A change that calls a package's C function, or reads its C variable, that the program didn't use before runs it again from its start, as the library is built with what the program uses: `-- running again: game.kav uses C it didn't use before`.
 - One more change runs the program again from its start: one whose bodies make a kind of value the program didn't make before, such as its first `[Point]` or `(Int, String)`, since native code knows each kind of value by a number given as it is compiled. So may a change to which module constants kept once per thread (1.13) the bodies read, as each has a number too. The message says so: `-- running again: game.kav changed the kinds of values it makes`.
+- A record type's fields changing runs the program again from its start too, naming the type, as native code places each field of a value where the program was compiled to find it (for a maintainer's review).
 - Native code running hot calls its functions through a table, with no inlining between functions, so it runs a little slower than `kavach run --native`.
 
 ```

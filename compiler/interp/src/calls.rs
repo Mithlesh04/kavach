@@ -262,7 +262,7 @@ impl<'a> Interp<'a> {
                 .or((i < args.len() && args[i].0.is_none()).then_some(i));
             let value = match (given, &f.default) {
                 (Some(j), _) => std::mem::replace(&mut args[j].1, Value::Unit),
-                (None, Some(d)) => self.eval(d)?,
+                (None, Some(d)) => self.eval_default(d)?,
                 (None, None) => Value::Unit,
             };
             fields.push(Field {

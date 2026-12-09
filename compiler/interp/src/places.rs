@@ -239,7 +239,17 @@ impl<'a> Interp<'a> {
         }
         let steps = &place.steps;
         let mut slot = self.frame().vars.remove(&def).unwrap_or(Value::Unit);
-        let result = set(&mut slot, steps, value);
+        let spare = self.reshaping().then(|| value.clone());
+        let mut result = set(&mut slot, steps, value);
+        // A field a value made before its type's fields changed doesn't
+        // have, running hot (spec 10.5).
+        if let (Err(_), Some(value)) = (&result, spare) {
+            if let Some(flow) = self.reshape_place(&mut slot, steps) {
+                self.frame().vars.insert(def, slot);
+                return Err(flow);
+            }
+            result = set(&mut slot, steps, value);
+        }
         // Each record on the path holds the changed value: its invariants
         // are checked, the innermost first (spec 7.3).
         let mut checked = Ok(());
