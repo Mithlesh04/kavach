@@ -466,6 +466,7 @@ impl VisitMut for Known<'_, '_> {
             ExprKind::Call { callee, args, .. } => {
                 let before = self.errors.len();
                 self.each_round(|k| k.call(e, callee, args));
+                self.each_round(|k| k.builtin_require(e, callee, args));
                 if self.errors.len() == before && self.ranges.is_empty() {
                     self.std_call(e, callee, args);
                 }

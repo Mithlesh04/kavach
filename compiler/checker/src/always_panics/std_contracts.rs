@@ -8,11 +8,15 @@
 //! out once the program is checked (`kavach_interp::check_literals`): the
 //! checker only picks the calls and their known arguments. A `require`
 //! that compares parameters with numbers is checked here already
-//! (`contracts.rs`).
+//! (`contracts.rs`). The built-ins whose `require` the runtime keeps,
+//! with no Kavach code to work out (`Decimal.round`, `crypto.random_bytes`),
+//! are checked here from a table (`REQUIRES`).
 
 use super::Known;
+use crate::ty::{Prim, Ty};
 use kavach_ast::*;
 use kavach_resolver::DefId;
+use num_bigint::BigInt;
 use std::collections::{HashMap, HashSet};
 
 /// A call the interpreter checks against its function's `require`s.
@@ -238,5 +242,133 @@ impl Known<'_, '_> {
         let res = self.checker.res;
         let def = res.uses.get(&t.span.start);
         def.is_some_and(|d| matches!(res.defs[*d].kind, kavach_resolver::DefKind::Type))
+    }
+}
+
+/// Where a built-in's checked argument is: a module's function, or a
+/// method of a `Decimal`.
+enum Of {
+    Module(&'static str),
+    Decimal,
+}
+
+/// One built-in's `require` on a whole-number argument: what it is
+/// called on, its name, the argument's name and place (after the
+/// receiver, for a method), its lowest and highest value, and the
+/// `require` as the spec writes it.
+struct Require {
+    of: Of,
+    name: &'static str,
+    param: &'static str,
+    place: usize,
+    lo: i64,
+    hi: Option<i64>,
+    text: &'static str,
+}
+
+const REQUIRES: &[Require] = &[
+    Require {
+        of: Of::Module("crypto"),
+        name: "random_bytes",
+        param: "n",
+        place: 0,
+        lo: 0,
+        hi: None,
+        text: "n >= 0",
+    },
+    Require {
+        of: Of::Module("compress"),
+        name: "encode_bytes",
+        param: "format",
+        place: 1,
+        lo: 0,
+        hi: Some(4),
+        text: "format >= 0 and format <= 4",
+    },
+    Require {
+        of: Of::Module("compress"),
+        name: "decode_bytes",
+        param: "format",
+        place: 1,
+        lo: 0,
+        hi: Some(4),
+        text: "format >= 0 and format <= 4",
+    },
+    Require {
+        of: Of::Module("math"),
+        name: "round",
+        param: "places",
+        place: 1,
+        lo: 0,
+        hi: None,
+        text: "places >= 0",
+    },
+    Require {
+        of: Of::Decimal,
+        name: "round",
+        param: "places",
+        place: 0,
+        lo: 0,
+        hi: None,
+        text: "places >= 0",
+    },
+    Require {
+        of: Of::Decimal,
+        name: "round_even",
+        param: "places",
+        place: 0,
+        lo: 0,
+        hi: None,
+        text: "places >= 0",
+    },
+];
+
+impl Known<'_, '_> {
+    /// A call of a built-in in `REQUIRES` whose checked argument is known
+    /// and breaks the `require`: a compile error.
+    pub(super) fn builtin_require(&mut self, e: &Expr, callee: &Expr, args: &[Arg]) {
+        let ExprKind::Field { base, name, .. } = &callee.kind else {
+            return;
+        };
+        let module = match &base.kind {
+            ExprKind::Name(id) => (self.checker.res.uses.get(&id.span.start))
+                .and_then(|d| self.checker.std_modules.get(d)),
+            _ => None,
+        };
+        let decimal = matches!(
+            self.types.get(&(base.span.start, base.span.end)),
+            Some(Ty::Prim(Prim::Decimal | Prim::Places(..)))
+        );
+        let Some(r) = REQUIRES.iter().find(|r| {
+            r.name == name.name
+                && match r.of {
+                    Of::Module(m) => module.is_some_and(|got| got == m),
+                    Of::Decimal => module.is_none() && decimal,
+                }
+        }) else {
+            return;
+        };
+        let by_name = args
+            .iter()
+            .find(|a| a.name.as_ref().is_some_and(|n| n.name == r.param));
+        let arg = by_name.or_else(|| args.iter().filter(|a| a.name.is_none()).nth(r.place));
+        let Some(v) = arg.and_then(|a| self.value(&a.value)) else {
+            return;
+        };
+        let inside = v >= BigInt::from(r.lo) && r.hi.is_none_or(|hi| v <= BigInt::from(hi));
+        if inside {
+            return;
+        }
+        let shown = match r.of {
+            Of::Module(m) => format!("{m}.{}", r.name),
+            Of::Decimal => format!("Decimal.{}", r.name),
+        };
+        self.errors.push((
+            e.span,
+            format!(
+                "this call always breaks `require {}` of `{shown}`: `{}` is {v} (spec 7.7)",
+                r.text, r.param
+            ),
+        ));
     }
 }

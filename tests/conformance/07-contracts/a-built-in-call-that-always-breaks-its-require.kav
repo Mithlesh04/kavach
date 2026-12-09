@@ -1,0 +1,8 @@
+// Rule: A built-in whose `require` the runtime keeps is checked as a Kavach function's is: a known argument that breaks it, as `places` of -1 in `Decimal.round`, is a compile error.
+// Spec: 7.7, 14.2
+// expect compile error
+
+fn main() {
+    const price: Decimal = 19.987
+    print(price.round(-1))    // error: always breaks `require places >= 0`
+}

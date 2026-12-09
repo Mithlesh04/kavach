@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: std.compress.encode
-// Known-bug: not built (spec 14.21)
 // expect compile error
 
 use std.compress
