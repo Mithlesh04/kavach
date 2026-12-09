@@ -1,0 +1,21 @@
+// Rule: A `Mat4`'s `inverse()` undoes it: a translation's is the translation back, a move, turn and scale or a projected view come back to where they started, and a matrix that flattens space has no inverse.
+// Spec: 14.28
+// expect output: true
+// expect output: true
+// expect output: true
+// expect output: true
+
+use std.vec
+
+fn main() {
+    const move = Mat4.translation(Vec3(x: 1.0, y: 2.0, z: 3.0))
+    print(move.inverse() == Mat4.translation(Vec3(x: -1.0, y: -2.0, z: -3.0)))
+    const model = move.product(Mat4.rotation_y(0.7)).product(Mat4.scaling(Vec3(x: 2.0, y: 3.0, z: 4.0)))
+    const back = model.inverse() ?? Mat4.identity()
+    const p = Vec4(x: 1.0, y: -2.0, z: 3.0, w: 1.0)
+    print((back @ (model @ p)).distance(p) < 0.000001)
+    const view = Mat4.perspective(1.0, 1.5, 0.1, 100.0).product(Mat4.look_at(Vec3(x: 0.0, y: 2.0, z: 5.0), Vec3(x: 0.0, y: 0.0, z: 0.0), Vec3(x: 0.0, y: 1.0, z: 0.0)))
+    const undo = view.inverse() ?? Mat4.identity()
+    print((undo @ (view @ p)).distance(p) < 0.000001)
+    print(Mat4.scaling(Vec3(x: 1.0, y: 0.0, z: 1.0)).inverse() == none)
+}

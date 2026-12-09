@@ -159,6 +159,7 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.28 | [whole-number-vectors.kav](whole-number-vectors.kav) | std.vec's vectors over whole numbers: operators, `dot`, `cross`, `length_squared`. | runs |
 | 14.28 | [vectors-of-float32.kav](vectors-of-float32.kav) | std.vec works the same over Float32: quaternions, matrices, projections and their own functions. | runs |
 | 14.28 | [mat3-inverse-undoes-a-turn.kav](mat3-inverse-undoes-a-turn.kav) | A `Mat3` turn has determinant 1 and its `inverse()` undoes it; a matrix that flattens space has determinant 0 and no inverse. | runs |
+| 14.28 | [mat4-inverse-undoes-a-transform.kav](mat4-inverse-undoes-a-transform.kav) | A `Mat4`'s `inverse()` undoes it: a translation's is the translation back, a move, turn and scale or a projected view come back to where they started, and a matrix that flattens space has no inverse. | runs |
 | 14.28 | [mat4-times-vec3-is-an-error.kav](mat4-times-vec3-is-an-error.kav) | A `Mat4` transforms a `Vec4`: `Mat4 @ Vec3` is a compile error. | compile error |
 | 14.28 | [mat4-transposed-swaps-rows-and-columns.kav](mat4-transposed-swaps-rows-and-columns.kav) | A `Mat4` is four columns `c0` to `c3`, so a translation's move is in `c3`; `transposed()` swaps rows and columns, and twice gives it back. | runs |
 | 14.28 | [matrix-of-whole-numbers-is-an-error.kav](matrix-of-whole-numbers-is-an-error.kav) | A matrix's `T` is `Float` or `Float32`: a `Mat3` made from a whole-number vector is a compile error. | compile error |

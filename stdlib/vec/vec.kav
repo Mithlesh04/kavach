@@ -154,6 +154,38 @@ pub type Mat4<T: Floating>: MatMul<Vec4<T>, Vec4<T>> {
         )
     }
 
+    /// The matrix that undoes this one, or `none` when it flattens space.
+    pub fn inverse(self) -> Mat4<T>?
+        example Mat4.translation(Vec3(x: 0.0, y: 0.0, z: 0.0)).inverse() == Mat4.identity()
+        example Mat4.translation(Vec3(x: 1.0, y: 2.0, z: 3.0)).inverse() == Mat4.translation(Vec3(x: -1.0, y: -2.0, z: -3.0))
+        example Mat4.scaling(Vec3(x: 1.0, y: 0.0, z: 1.0)).inverse() == none
+    {
+        // Lengyel's way: the top three rows of each column, `a` to `d`,
+        // and the bottom row, `x` to `w`, give the inverse's rows.
+        const m = self.mat3()
+        const (a, b, c) = (m.c0, m.c1, m.c2)
+        const d = Vec3(x: self.c3.x, y: self.c3.y, z: self.c3.z)
+        const (x, y, z, w) = (self.c0.w, self.c1.w, self.c2.w, self.c3.w)
+        const (s, t) = (a.cross(b), c.cross(d))
+        const (u, v) = (a * y - b * x, c * w - d * z)
+        const det = s.dot(v) + t.dot(u)
+        if det == 0.0 {
+            return none
+        }
+        const (s1, t1, u1, v1) = (s / det, t / det, u / det, v / det)
+        const r0 = b.cross(v1) + t1 * y
+        const r1 = v1.cross(a) - t1 * x
+        const r2 = d.cross(u1) + s1 * w
+        const r3 = u1.cross(c) - s1 * z
+        // Made of its rows as columns, then turned over.
+        Mat4(
+            c0: Vec4(x: r0.x, y: r0.y, z: r0.z, w: -b.dot(t1)),
+            c1: Vec4(x: r1.x, y: r1.y, z: r1.z, w: a.dot(t1)),
+            c2: Vec4(x: r2.x, y: r2.y, z: r2.z, w: -d.dot(s1)),
+            c3: Vec4(x: r3.x, y: r3.y, z: r3.z, w: c.dot(s1)),
+        ).transposed()
+    }
+
     /// Its first three rows and columns: its turning and scaling.
     pub fn mat3(self) -> Mat3<T> {
         Mat3(

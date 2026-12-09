@@ -47,6 +47,7 @@ cell.length()                      // error: `length` needs `T: Floating`, and `
 | `a.product(b)` | The matrix product: `b` then `a`, so `a.product(b) @ v` is `a @ (b @ v)` |
 | `m.transposed()` | Rows and columns swapped |
 | `m.mat3()` | The `Mat3` of its first three rows and columns: its turning and scaling, without its moving |
+| `m.inverse()` | The matrix that undoes `m`, or `none` when its determinant is 0, as `Mat3`'s: `Mat4.translation(v).inverse()` is `Mat4.translation(-v)` |
 
 `Mat3<T>` is a 3 × 3 matrix of three columns, `c0` to `c2`, each a `Vec3`: turning and scaling without moving, as for normals, or a 2D transform:
 
