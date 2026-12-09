@@ -7,7 +7,8 @@
 //! so they are tested on any machine; `KAVACH_FAKE_GPUS` replaces the
 //! real list, so `system.gpus()` is tested with every vendor's GPU too.
 
-use std::time::Duration;
+use std::sync::OnceLock;
+use std::time::{Duration, Instant};
 
 /// What kind of GPU an adapter is, best first: a sort by kind puts
 /// discrete GPUs before integrated ones, and software last.
@@ -172,20 +173,47 @@ pub(crate) type Real = (Listed, wgpu::Instance, wgpu::Adapter);
 /// while a driver that hangs (once 17 minutes, 2026-12-06) costs 10 s.
 const LIST_LIMIT: Duration = Duration::from_secs(10);
 
-/// Every GPU through Vulkan, Metal, DirectX 12 and OpenGL, in that
-/// order. Nothing is opened. Past `LIST_LIMIT`, none.
-pub(crate) fn real() -> Vec<Real> {
-    within(LIST_LIMIT, every)
+/// Every GPU Vulkan lists, the first interface, listed once, with how
+/// long that took: drawing opens the best of them before the others are
+/// listed (`first.rs`). `None` when the driver didn't answer within
+/// `LIST_LIMIT`.
+pub(crate) fn vulkan() -> &'static (Option<Vec<Real>>, Duration) {
+    static VULKAN: OnceLock<(Option<Vec<Real>>, Duration)> = OnceLock::new();
+    VULKAN.get_or_init(|| {
+        let started = Instant::now();
+        let listed = within(LIST_LIMIT, || through(wgpu::Backends::VULKAN));
+        (listed, started.elapsed())
+    })
 }
 
-/// What `list` gives, worked out on a thread of its own, or nothing when
+/// Every GPU through Vulkan, Metal, DirectX 12 and OpenGL, in that
+/// order. Nothing is opened. Past `LIST_LIMIT` in all, none.
+pub(crate) fn real() -> Vec<Real> {
+    let (Some(first), took) = vulkan() else {
+        return Vec::new();
+    };
+    let rest = [
+        wgpu::Backends::METAL,
+        wgpu::Backends::DX12,
+        wgpu::Backends::GL,
+    ];
+    // One interface after another: started on threads at once, several
+    // programs opening the GPU together hung inside the driver on Windows,
+    // past being stopped (2026-11-23), so the 0.25 s that saved isn't worth it.
+    let others = within(LIST_LIMIT.saturating_sub(*took), move || {
+        rest.into_iter().flat_map(through).collect()
+    });
+    (others.map(|o| first.iter().cloned().chain(o).collect())).unwrap_or_default()
+}
+
+/// What `list` gives, worked out on a thread of its own, or `None` when
 /// it takes longer than `limit`: the program goes on with no GPU. A
 /// thread still in the driver is left behind; nothing waits for it, the
 /// program's end included (`background::in_driver`).
 fn within<T: Send + 'static>(
     limit: Duration,
     list: impl FnOnce() -> Vec<T> + Send + 'static,
-) -> Vec<T> {
+) -> Option<Vec<T>> {
     let (sent, got) = std::sync::mpsc::channel();
     let started = std::thread::Builder::new()
         .name("kavach-gpu-list".into())
@@ -201,27 +229,11 @@ fn within<T: Send + 'static>(
             None
         }
     });
-    listed.unwrap_or_else(|| {
-        if std::env::var_os("KAVACH_PAR_LOG").is_some() {
-            let s = limit.as_secs_f64();
-            eprintln!("kavach: listing the GPUs took over {s} s: going on with none");
-        }
-        Vec::new()
-    })
-}
-
-/// Every GPU, one interface after another.
-fn every() -> Vec<Real> {
-    let each = [
-        wgpu::Backends::VULKAN,
-        wgpu::Backends::METAL,
-        wgpu::Backends::DX12,
-        wgpu::Backends::GL,
-    ];
-    // One interface after another: started on threads at once, several
-    // programs opening the GPU together hung inside the driver on Windows,
-    // past being stopped (2026-11-23), so the 0.25 s that saved isn't worth it.
-    each.into_iter().flat_map(through).collect()
+    if listed.is_none() && std::env::var_os("KAVACH_PAR_LOG").is_some() {
+        let s = LIST_LIMIT.as_secs_f64();
+        eprintln!("kavach: listing the GPUs took over {s} s: going on with none");
+    }
+    listed
 }
 
 /// Every GPU one interface (`backends`) lists.
@@ -266,17 +278,20 @@ mod tests {
     fn a_listing_that_never_ends_is_given_up_at_its_limit() {
         let limit = Duration::from_millis(100);
         let started = std::time::Instant::now();
-        let hung: Vec<u32> = within(limit, || {
+        let hung: Option<Vec<u32>> = within(limit, || {
             loop {
                 std::thread::park();
             }
         });
         let took = started.elapsed();
-        assert!(hung.is_empty(), "no GPU when the driver doesn't answer");
+        assert_eq!(hung, None, "no GPU when the driver doesn't answer");
         assert!(crate::in_driver(), "the program's end won't wait for it");
         assert!(took >= limit, "waited its limit: {took:?}");
         assert!(took < Duration::from_secs(5), "didn't hang: {took:?}");
-        assert_eq!(within(Duration::from_secs(10), || vec![1, 2]), vec![1, 2]);
+        assert_eq!(
+            within(Duration::from_secs(10), || vec![1, 2]),
+            Some(vec![1, 2])
+        );
     }
 
     #[test]

@@ -283,6 +283,34 @@ fn a_canvas_drawn_on_the_software_gpu_reads_back_its_pixels() {
     }
 }
 
+/// Drawing opens the first GPU Vulkan lists before the other interfaces
+/// are listed (spec 15.6): the table listed later still numbers every
+/// GPU as a program that only lists them does, and doesn't open device
+/// 0 a second time.
+#[test]
+fn drawing_first_keeps_every_gpus_number() {
+    let listed = real_gpus();
+    // `CANVAS`, then the GPUs listed after the drawing.
+    let drawn_end = "        err(_) => print(\"bad texture\"),\n    }\n";
+    let list = "    for g in system.gpus() {\n        print(g.name)\n    }\n";
+    let src = (CANVAS.replace("use std.gpu", "use std.gpu\nuse std.system"))
+        .replace(drawn_end, &format!("{drawn_end}{list}"));
+    assert!(src.contains("system.gpus()"));
+    for native in [false, true] {
+        let (out, err, code) = run(&src, None, native, &[("KAVACH_PAR_LOG", "1")]);
+        let mut lines = out.lines();
+        let drawn = lines.next().unwrap_or("");
+        assert!(
+            drawn == DRAWN.trim_end() || drawn.starts_with("unavailable:"),
+            "native: {native}: {out}{err}"
+        );
+        assert_eq!(lines.collect::<Vec<_>>(), listed, "native: {native}: {err}");
+        assert_eq!(code, 0, "native: {native}: {err}");
+        let zero = err.matches("kavach: GPU 0 (").count();
+        assert!(zero <= 1, "native: {native}: device 0 opened twice: {err}");
+    }
+}
+
 #[test]
 fn drawing_falls_back_to_a_software_gpu_or_says_there_is_none() {
     // A fake AMD GPU can't be opened: with nothing else, nothing draws.

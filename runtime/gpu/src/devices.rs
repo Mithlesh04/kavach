@@ -24,7 +24,7 @@ pub(crate) struct Device {
     /// How to open it: the machine's GPU it is, if there is one (a fake
     /// entry of `KAVACH_FAKE_GPUS` opens the real GPU of its name).
     source: OnceLock<Option<(wgpu::Instance, wgpu::Adapter)>>,
-    opened: OnceLock<Option<Gpu>>,
+    opened: OnceLock<Option<&'static Gpu>>,
     /// The device as opened again after its last loss, if it was lost.
     again: Mutex<Option<&'static Gpu>>,
     /// Can't be opened, or out of memory: skipped.
@@ -38,9 +38,15 @@ pub(crate) struct Device {
 
 static TABLE: OnceLock<Vec<Device>> = OnceLock::new();
 
+/// Whether the table is listed yet.
+pub(crate) fn listed_yet() -> bool {
+    TABLE.get().is_some()
+}
+
 /// Every GPU the program could use, best first (spec 14.25, 15.6).
 pub(crate) fn table() -> &'static [Device] {
     TABLE.get_or_init(|| {
+        let _one = crate::first::one_at_a_time();
         let fake = std::env::var("KAVACH_FAKE_GPUS").ok();
         let listed: Vec<(Listed, Option<(wgpu::Instance, wgpu::Adapter)>)> = match fake {
             Some(text) => (listing::fake(&text).into_iter())
@@ -50,17 +56,24 @@ pub(crate) fn table() -> &'static [Device] {
                 .map(|(l, i, a): Real| (l, Some((i, a))))
                 .collect(),
         };
-        (listing::ranked(listed, |(l, _)| l).into_iter())
-            .map(|(listed, source)| {
+        let ranked = listing::ranked(listed, |(l, _)| l);
+        // Drawing may have opened device 0 already (`first.rs`).
+        let first = crate::first::opened(ranked.first().map(|(l, _)| l));
+        (ranked.into_iter().enumerate())
+            .map(|(i, (listed, source))| {
                 // A fake finds its GPU only when it is opened.
                 let found = OnceLock::new();
                 if source.is_some() {
                     let _ = found.set(source);
                 }
+                let opened = OnceLock::new();
+                if let Some(g) = first.filter(|_| i == 0) {
+                    let _ = opened.set(Some(g));
+                }
                 Device {
                     listed,
                     source: found,
-                    opened: OnceLock::new(),
+                    opened,
                     again: Mutex::new(None),
                     failed: AtomicBool::new(false),
                     opening: AtomicBool::new(false),
@@ -103,7 +116,7 @@ fn seen() -> Vec<Seen> {
 /// or as first opened.
 fn now(d: &'static Device) -> Option<&'static Gpu> {
     let again = *d.again.lock().unwrap_or_else(|e| e.into_inner());
-    again.or_else(|| d.opened.get().and_then(Option::as_ref))
+    again.or_else(|| d.opened.get().copied().flatten())
 }
 
 /// Device `i`, opened now if it isn't yet, or again if it was lost (spec
@@ -113,16 +126,16 @@ pub(crate) fn device(i: usize) -> Option<&'static Gpu> {
     if d.failed.load(Ordering::Relaxed) {
         return None;
     }
-    let gpu = d.opened.get_or_init(|| {
+    let gpu = *d.opened.get_or_init(|| {
         let source = d.source.get_or_init(|| real_named(&d.listed.name)).clone();
         let opened = match source {
             Some((instance, adapter)) => device::open(i, instance, adapter),
             None => Err("this machine has no GPU of that name".into()),
         };
         note(i, opened.as_ref().err().map(String::as_str));
-        opened.ok()
+        opened.ok().map(|g| &*Box::leak(Box::new(g)))
     });
-    let open = gpu.as_ref().and(now(d));
+    let open = gpu.and(now(d));
     match open {
         Some(g) if !g.is_lost() => Some(g),
         Some(g) if !g.full.load(Ordering::Relaxed) => open_again(i, g).or_else(|| {
@@ -316,10 +329,13 @@ pub(crate) fn compute_gpu() -> Option<&'static Gpu> {
     }
 }
 
-/// The program's GPU for drawing (spec 14.24.3): as `compute_gpu`, or
-/// else a software GPU, which drawing needs more than the CPU does.
+/// The program's GPU for drawing (spec 14.24.3): device 0 opened before
+/// the whole table is listed when it can be (`first.rs`), else as
+/// `compute_gpu`, or else a software GPU, which drawing needs more than
+/// the CPU does.
 pub(crate) fn gpu() -> Option<&'static Gpu> {
-    compute_gpu().or_else(|| {
+    let head_start = crate::first::device();
+    head_start.or_else(compute_gpu).or_else(|| {
         let seen = seen();
         let software = (0..seen.len()).filter(|&i| seen[i].software && !seen[i].failed);
         let g = first_open(software.collect())?;

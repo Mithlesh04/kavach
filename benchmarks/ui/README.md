@@ -6,7 +6,7 @@ What a user interface does every frame: thousands of rectangles and text runs, a
 |---|---|
 | [kavach/frame.kav](kavach/frame.kav) | The frame in Kavach: builds the draw lists (first number), then draws whole frames into an off-screen canvas (second number) |
 | [cpp/frame.cpp](cpp/frame.cpp) | The same draw lists built in C++, each shared value behind its own `std::mutex` as Kavach's `Shared` is (first number only) |
-| [kavach/empty-gpu.kav](kavach/empty-gpu.kav) | An empty window drawn with `gpu.screen` (14.24), for [an empty window's numbers](#an-empty-window) |
+| [kavach/empty-gpu.kav](kavach/empty-gpu.kav) | An empty window drawn with `gpu.screen` (14.24), for [an empty window's numbers](#an-empty-window) and [the first frame](#the-first-frame) |
 | [kavach/empty-pixels.kav](kavach/empty-pixels.kav) | An empty window drawn with `win.present` (14.22.5), no GPU, for the same numbers |
 
 ## The frame
@@ -98,6 +98,35 @@ The GPU program with `KAVACH_GPU=low-power`, so on the Intel UHD Graphics, LLVM 
 - On Linux under X11 (the server's Xvfb) `win.present` gives `Unavailable`, as 14.22.5 says, so the pixels program ran only on Windows; the GPU program ran under Xvfb on lavapipe, under `kavach run` and both native builds, as a check that it works, not timed.
 
 *Still to measure:* time, memory and processor use on Linux, on a desktop with a Wayland session and a real GPU.
+
+## The first frame
+
+Where the time to an empty GPU window's first frame goes on Windows, and what Kavach changed. The program is [kavach/empty-gpu.kav](kavach/empty-gpu.kav): it opens a 640 × 480 window, clears it with `gpu.screen` and prints the wall clock's milliseconds once `show` returns. It has no pipelines, so no shader is compiled.
+
+Measured 2026-12-09 on [the laptop](../README.md#the-machine) under Windows (RTX 4050 and Intel UHD 770; the program draws on the RTX 4050 through Vulkan, the default), **under load** from other sessions. Kavach at commit cd3cad4b, built with `--release`, LLVM. A PowerShell script starts the program with .NET's `Process.Start` and times from just before the start to the printed milliseconds, 5 runs, and kills it at once. Steps were timed with temporary timers in the runtime, since removed.
+
+- Timed this way, a program that only prints its milliseconds takes 6–14 ms. Started with PowerShell's `Start-Process` and its output sent to files, the same program took about 500 ms, which is PowerShell's own cost, not the program's: compare such figures only with each other.
+
+| Step | Before, ms | After, ms |
+|---|---|---|
+| The program's start, to `main` | 12–17 | the same |
+| `window.open` | 33–46 | the same |
+| Listing through Vulkan (loading the NVIDIA and Intel drivers: 2 GPUs) | 410–430 | 380–410 |
+| Listing through DirectX 12 (3 GPUs: the two and WARP) | 225–250 | not before the first frame |
+| Listing through OpenGL (1 GPU, already listed) | 125–135 | not before the first frame |
+| Opening the RTX 4050 | 34–44 | the same |
+| `configure`: the window's swap chain, in the NVIDIA driver | 340–360 | 340–480 |
+| The first `frame` and `show` | under 2 | the same |
+| **First frame, median of 5 (lowest–highest)** | **1,213 (1,141–1,273)** | **974 (928–1,020)** |
+
+**What changed:** a program's first screen or canvas now opens the first discrete GPU Vulkan lists as soon as Vulkan has listed it, without waiting for DirectX 12 and OpenGL (`runtime/gpu/src/first.rs`, spec 15.6). Vulkan is listed first, so that GPU is device 0 whatever the others add, and no device's number changes. The other interfaces are listed when other GPU work, `gpu.devices()` or `system.gpus()` first needs them; an empty window never does. The time to the first frame fell by about 240 ms, 20%.
+
+**What is left is the drivers' own:** loading the Vulkan drivers (about 400 ms) and making the swap chain (about 350 ms) are about 80% of the 974 ms. The Vulkan instance doesn't wait for the machine's one extra layer (Epic's overlay): with `VK_LOADER_LAYERS_DISABLE=~implicit~` it took the same.
+
+**Tried and not taken:**
+
+- *DirectX 12 first on Windows.* Listing through it took 290–310 ms, opening the GPU 86–200 ms and `configure` 210–230 ms: 1,171 ms to the first frame in a run where Vulkan first, with everything listed, took 1,228–1,270. Only GPUs drawn through Vulkan keep a pipeline cache (14.24), and DirectX 12 without `dxcompiler.dll` compiles pipelines with the slower FXC, so a program with pipelines could lose more than this gains. Left for a maintainer to decide.
+- *Opening the GPU while the window opens*, from the program's start: `window.open` takes 33–46 ms, so it could save at most that here, and it would open the GPU for a program that only might draw. Not done.
 
 ## Running it
 
