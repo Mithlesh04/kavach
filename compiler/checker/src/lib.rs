@@ -102,6 +102,7 @@ mod op_bounds;
 mod op_impls;
 mod operators;
 mod order;
+mod other_names;
 mod patterns;
 mod pointers;
 mod processes;

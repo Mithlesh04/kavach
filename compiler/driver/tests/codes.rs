@@ -306,6 +306,31 @@ fn common_mistakes_have_the_codes_the_spec_names() {
             "always-fails",
         ),
         (
+            "fn main() {\n    const room = 0\n    const (_s, _r) = Channel<Int>(capacity: room)\n}\n",
+            "capacity must be at least 1",
+            "literal",
+        ),
+        (
+            "fn main() {\n    let xs = [1]\n    xs.append(2)\n    print(xs)\n}\n",
+            "Kavach's is `push(x)`",
+            "not-kavach",
+        ),
+        (
+            "fn main() {\n    print(\"tea\".length)\n}\n",
+            "Kavach's is the method `len()`",
+            "not-kavach",
+        ),
+        (
+            "fn main() {\n    const rate: Decimal = 1.5\n    print(rate ** 2)\n}\n",
+            "not on `Decimal`",
+            "operators",
+        ),
+        (
+            "fn half(x: Int = -4) -> Int\n    require x > 0\n{\n    x / 2\n}\n\nfn main() {\n    print(half())\n}\n",
+            "always breaks `require x > 0`",
+            "always-fails",
+        ),
+        (
             "use std.tensor\n\nfn main() {\n    const m = tensor.of([1.0, 2.0])\n    print(2.0 * m)\n}\n",
             "goes on the left of `*`",
             "operators",

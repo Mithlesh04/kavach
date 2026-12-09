@@ -40,6 +40,9 @@ impl Parser<'_> {
     /// A statement must end at a line break, a `}` or the end of the file.
     pub(crate) fn end_of_stmt(&mut self) {
         if !self.at_end_of_line() {
+            if self.end_habit() {
+                return;
+            }
             // `greet("Asha") { … }`: a block after a call (spec 4.8).
             if self.at(&TokenKind::LBrace) && self.previous() == Some(&TokenKind::RParen) {
                 self.error_here(
@@ -67,6 +70,18 @@ impl Parser<'_> {
 
     pub(crate) fn stmt(&mut self) -> Stmt {
         let start = self.span();
+        // Another language's habit (spec 13.6): refused, its line skipped.
+        if self.stmt_habit() {
+            let span = self.span_from(start);
+            let none = kavach_ast::Expr {
+                kind: ExprKind::None,
+                span,
+            };
+            return Stmt {
+                kind: StmtKind::Expr(none),
+                span,
+            };
+        }
         let kind = match self.kind() {
             TokenKind::Keyword(Keyword::Const | Keyword::Let | Keyword::Var) => {
                 // `const` never changes, `let` may; `var` is gone (decision 0034).

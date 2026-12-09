@@ -20,7 +20,6 @@ fn main() {
 }
 '''
 expect_compile_error = true
-known_bug = { "size-method" = "not built (spec 13.6)", "equals-method" = "not built (spec 13.6)", "add-to-a-list" = "not built (spec 13.6)", "ternary" = "not built (spec 13.6)", "system-out-println" = "not built (spec 13.6)" }
 columns = ["id", "before", "line", "fixed", "after", "code", "about"]
 rows = [
   ["plus-a-number", 'const total = 120', 'print("Total: " + total)', 'print(`Total: {total}`)', 'print(total / 2)', "type-mismatch", "A Java habit: `\"Total: \" + total` is refused, as `+` joins text only with text; fill the number into a template."],

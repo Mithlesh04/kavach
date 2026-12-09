@@ -47,7 +47,7 @@ impl Checker<'_> {
         if module != "matrix" || file.starts_with("std.") {
             return false;
         }
-        self.error(span, Code::UnknownName, "`std.matrix` is gone: use `std.tensor`, where a matrix is a `Tensor<T, dims: 2>` (spec 2.17)");
+        self.error(span, Code::NotKavach, "`std.matrix` is gone: use `std.tensor`, where a matrix is a `Tensor<T, dims: 2>` (spec 2.17)");
         true
     }
 }

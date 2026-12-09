@@ -20,7 +20,6 @@ fn main() {
 }
 '''
 expect_compile_error = true
-known_bug = { "printf" = "not built (spec 13.6)", "push-back" = "not built (spec 13.6)", "minus-minus" = "not built (spec 13.6)" }
 columns = ["id", "before", "line", "fixed", "after", "code", "about"]
 rows = [
   ["printf", 'const total = 42', 'printf("%d", total)', 'print(total)', 'print(total + 1)', "not-kavach", "A C++ habit: there is no `printf`; Kavach writes values with `print`, which needs no format text."],

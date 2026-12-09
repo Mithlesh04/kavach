@@ -20,7 +20,6 @@ fn main() {
 }
 '''
 expect_compile_error = true
-known_bug = { "length" = "not built (spec 13.6)", "console-log" = "not built (spec 13.6)", "plus-plus" = "not built (spec 13.6)", "c-style-for" = "not built (spec 13.6)" }
 columns = ["id", "before", "line", "fixed", "after", "code", "about"]
 rows = [
   ["var", 'const price = 25', 'var total = price * 2', 'let total = price * 2', 'print(total)', "not-kavach", "A JavaScript habit: `var` is refused; a variable is `let`, and `kavach fix` writes it."],

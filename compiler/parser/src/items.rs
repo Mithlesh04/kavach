@@ -55,6 +55,25 @@ impl Parser<'_> {
         let start = self.span();
         let docs = self.docs();
         let deprecated = self.deprecation();
+        // Another language's habit (spec 13.6): refused, its line skipped.
+        if self.item_habit() {
+            let span = self.span_from(start);
+            let none = Expr {
+                kind: ExprKind::None,
+                span,
+            };
+            let kind = ItemKind::Stmt(Stmt {
+                kind: StmtKind::Expr(none),
+                span,
+            });
+            return Item {
+                kind,
+                docs,
+                is_pub: false,
+                is_out: false,
+                span,
+            };
+        }
         let is_pub = self.eat_kw(Keyword::Pub);
         let is_out = is_pub && self.pub_out();
         let mut kind = match self.kind() {

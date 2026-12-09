@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: interface, record
-// Known-bug: not built (spec 13.6)
 // Fix:
 //     interface Pet {
 //         fn sound(self) -> String

@@ -142,7 +142,13 @@ impl Checker<'_> {
             None => {
                 let shown = self.show(&inner);
                 let numpy = self.numpy_name(&inner, &name.name);
-                let message = match crate::methods::kavach_name(&inner, &name.name).or(numpy) {
+                let kavach = crate::other_names::kavach_name(&inner, &name.name).or(numpy);
+                let code = if kavach.is_some() {
+                    Code::NotKavach
+                } else {
+                    Code::NoField
+                };
+                let message = match kavach {
                     Some(k) => format!(
                         "`{shown}` has no field `{}`: Kavach's is the method `{k}`",
                         name.name
@@ -151,7 +157,7 @@ impl Checker<'_> {
                 };
                 let then = format!("$.{}", name.name);
                 let message = message + &self.unknown_help(&inner, base, "T", &then);
-                self.error(name.span, Code::NoField, message);
+                self.error(name.span, code, message);
                 Ty::Error
             }
         }

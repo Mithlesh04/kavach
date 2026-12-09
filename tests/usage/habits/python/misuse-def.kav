@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: fn
-// Known-bug: not built (spec 13.6)
 // Fix:
 //     fn total(prices: [Int]) -> Int {
 //         prices.sum(p => p)

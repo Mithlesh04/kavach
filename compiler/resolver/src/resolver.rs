@@ -10,6 +10,9 @@ use crate::{Def, DefId, DefKind, Diagnostic, Resolution};
 use kavach_ast::{Arg, Code, Expr, ExprKind, Ident, Span};
 use std::collections::HashMap;
 
+/// What another language's print becomes (spec 1.10, 13.6).
+const PRINT: &str = "Kavach writes a line with `print(x)`: `console.log`, `println`, `printf`, `fmt.Println`, `System.out.println` and `Console.WriteLine` are other languages' (spec 1.10)";
+
 pub(crate) struct Resolver {
     pub(crate) res: Resolution,
     /// How many `unsafe` blocks the code being resolved is inside: there an
@@ -275,6 +278,10 @@ impl Resolver {
     /// unless the name is a habit from another language or is known later.
     pub(crate) fn unknown(&mut self, ident: &Ident, what: &str) {
         let name = &ident.name;
+        // Another language's print: `println(x)`, `console.log(x)`.
+        if matches!(name.as_str(), "println" | "printf" | "console" | "fmt") {
+            return self.error(ident.span, Code::NotKavach, PRINT.to_string());
+        }
         if matches!(
             name.as_str(),
             "null" | "nil" | "undefined" | "None" | "NULL"
@@ -283,12 +290,15 @@ impl Resolver {
                 "Kavach has no `{name}`: a value that may be missing has an optional type (`String?`), and the missing value is `none` (spec 2.7)"
             ));
         }
+        // Taken away from Kavach (spec 12.7, 13.6).
+        if name == "Matrix" {
+            let gone = "`Matrix` is gone: a matrix is a `Tensor<T, dims: 2>`, from `use std.tensor` (spec 2.17)";
+            return self.error(ident.span, Code::NotKavach, gone);
+        }
         let known_later = if self.later.iter().any(|names| names.contains(name)) {
             Some(format!(
                 "`{name}` is used before its `let`: move the declaration above this line"
             ))
-        } else if name == "Matrix" {
-            Some("`Matrix` is gone: a matrix is a `Tensor<T, dims: 2>`, from `use std.tensor` (spec 2.17)".to_string())
         } else if name == "_" {
             Some("`_` throws a value away, so it can't be read: give the value a name, such as `_t` (spec 1.4)".to_string())
         } else if self.top_lets.contains(name) {
@@ -312,6 +322,34 @@ impl Resolver {
         self.error(ident.span, Code::UnknownName, message);
     }
 
+    /// `Console.WriteLine(x)` or `System.out.println(x)`, where the
+    /// program has no `Console` or `System` of its own: another language's
+    /// print, refused (spec 1.10, 13.6). Whether it was one.
+    pub(crate) fn other_print(&mut self, base: &Expr, name: &Ident) -> bool {
+        let built_in = |r: &Self, id: &Ident| {
+            r.lookup(&id.name)
+                .is_none_or(|d| r.res.defs[d].span.is_none())
+        };
+        let found = match &base.kind {
+            ExprKind::Name(id) if id.name == "Console" && built_in(self, id) => {
+                matches!(name.name.as_str(), "WriteLine" | "Write")
+            }
+            ExprKind::Field {
+                base: inner,
+                name: out,
+                ..
+            } if out.name == "out" => {
+                matches!(&inner.kind, ExprKind::Name(id) if id.name == "System" && built_in(self, id))
+                    && matches!(name.name.as_str(), "println" | "print" | "printf")
+            }
+            _ => false,
+        };
+        if found {
+            self.error(base.span, Code::NotKavach, PRINT.to_string());
+        }
+        found
+    }
+
     /// `len(xs)`, Python's way, for what Kavach writes as a method or a
     /// conversion: says how to write it. Whether it did.
     pub(crate) fn method_as_function(&mut self, callee: &Expr, args: &[Arg]) -> bool {
@@ -333,7 +371,8 @@ impl Resolver {
         let fix = match name {
             "len" | "length" | "size" => format!("`{first}.len()`"),
             "sorted" => format!("`{first}.sort()`, a sorted copy"),
-            "reversed" => format!("`{first}.reverse()`, a reversed copy"),
+            "reversed" => format!("`{first}[::-1]`, a reversed copy"),
+            "append" if args.len() == 2 => format!("`{first}.push({other})`"),
             "abs" => format!("`{first}.abs()`"),
             "min" | "max" if args.len() == 2 => format!("`{first}.{name}({other})`"),
             "min" | "max" => format!("`{first}.{name}()`, which is `none` for an empty list"),

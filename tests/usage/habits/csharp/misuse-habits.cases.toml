@@ -20,7 +20,6 @@ fn main() {
 }
 '''
 expect_compile_error = true
-known_bug = { "count-property" = "not built (spec 13.6)", "to-upper" = "not built (spec 13.6)", "console-writeline" = "not built (spec 13.6)" }
 columns = ["id", "before", "line", "fixed", "after", "code", "about"]
 rows = [
   ["var", 'const price = 25', 'var total = price * 4', 'let total = price * 4', 'print(total)', "not-kavach", "A C# habit: `var` is refused; a variable is `let`, and `kavach fix` writes it."],

@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: fail, catch, union
-// Known-bug: not built (spec 13.6)
 // Fix:
 //     type StockError = SoldOut
 //

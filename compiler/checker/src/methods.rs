@@ -375,12 +375,19 @@ impl Checker<'_> {
                 .or_else(|| crate::int_numbers::number_hint(&recv, &name.name))
                 .or_else(|| self.order_hint(&recv, &name.name))
                 .or_else(|| crate::streams::needs_list(&recv, base, &name.name));
+            let kavach = (crate::other_names::kavach_name(&recv, &name.name))
+                .or(self.numpy_name(&recv, &name.name))
+                .or(crate::table_methods::table_name(&recv, &name.name));
+            // Another language's name for a job Kavach has (spec 13.6).
+            let code = if kavach.is_some() {
+                Code::NotKavach
+            } else {
+                Code::NoMethod
+            };
             self.error(
                 name.span,
-                Code::NoMethod,
-                match (kavach_name(&recv, &name.name).or(self.numpy_name(&recv, &name.name)))
-                    .or(crate::table_methods::table_name(&recv, &name.name))
-                {
+                code,
+                match kavach {
                     Some(k) => {
                         format!("`{shown}` has no method `{}`: Kavach's is `{k}`", name.name)
                     }
@@ -445,37 +452,6 @@ fn takes(recv: &Ty, method: &str, given: usize, wanted: usize) -> Option<String>
     Some(match method {
         "sum" if list => "`sum` takes a function that gives each item's number: `prices.sum(p => p)`, or `orders.sum(o => o.total)`".to_string(),
         "count" if list => "`count` takes a test and counts the items it holds for: `xs.count(x => x > 0)`. The number of items is `xs.len()`".to_string(),
-        _ => return None,
-    })
-}
-
-/// Kavach's name for a method other languages name differently: `length`
-/// is `len`, `append` is `push`. For "has no method" and "has no field".
-pub(crate) fn kavach_name(recv: &Ty, name: &str) -> Option<&'static str> {
-    let text = matches!(recv, Ty::Prim(Prim::String));
-    let list = matches!(recv, Ty::List(_));
-    let sized = text || list || matches!(recv, Ty::Map(..) | Ty::Set(_));
-    let walks = list || matches!(recv, Ty::Set(_));
-    Some(match name {
-        "length" | "size" | "count" | "len" if sized => "len()",
-        "append" | "push_back" | "add" if list => "push(x)",
-        "to_lower" | "to_lowercase" | "lowercase" | "toLowerCase" | "downcase" if text => "lower()",
-        "to_upper" | "to_uppercase" | "uppercase" | "toUpperCase" | "upcase" if text => "upper()",
-        "strip" if text => "trim()",
-        "startswith" | "startsWith" if text => "starts_with(part)",
-        "endswith" | "endsWith" if text => "ends_with(part)",
-        "some" if walks => "any(test)",
-        "every" if walks => "all(test)",
-        "includes" if text || walks => "contains(x)",
-        "each" | "forEach" | "foreach" if walks => "for_each(f)",
-        "findIndex" | "findindex" | "find_first_index" if list => "find_index(test)",
-        "findLastIndex" if list => "find_last_index(test)",
-        "indexOf" if list => "index_of(x)",
-        "find" | "indexOf" if text => "index_of(part)",
-        "indexOf" if list => "index_of(x)",
-        "reversed" if list => "xs[::-1]",
-        "sorted" if list => "sort()",
-        "join" | "await" | "get" | "result" if matches!(recv, Ty::Builtin("Task", _)) => "wait()",
         _ => return None,
     })
 }

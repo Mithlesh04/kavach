@@ -305,6 +305,8 @@ impl<'a> Lexer<'a> {
                 Code::NotKavach, format!("Kavach has no `{op}`: write `{fix}`, which compares values by their contents (spec 1.8)"),
             );
             self.punctuation(kind, start);
+        } else if let Some(op) = crate::steps::step_habit(&self.src[..start], rest) {
+            self.step_habit(start, op);
         } else if rest.starts_with("&&") || rest.starts_with("||") {
             // C's and JavaScript's logic symbols: an error, and the
             // expression goes on as `and` or `or`, so it says so once.

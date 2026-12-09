@@ -20,7 +20,6 @@ fn main() {
 }
 '''
 expect_compile_error = true
-known_bug = { "to-uppercase" = "not built (spec 13.6)", "println-macro" = "not built (spec 13.6)" }
 columns = ["id", "before", "line", "fixed", "after", "code", "about"]
 rows = [
   ["let-mut-beside-a-list", 'const prices = [20, 35]', 'let mut total = 0', 'let total = 0', 'print(total, prices)', "not-kavach", "A Rust habit: `let mut` is refused, as a `let` can already change; write `let total`."],

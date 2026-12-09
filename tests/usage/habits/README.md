@@ -38,7 +38,7 @@ The habits and their codes are listed once, in spec 13.6's tables "Which code a 
 | A parameter changed as if it were a reference | `cannot-change` | 3.9, 6.1 |
 | `"\t"`, `"{name}"`, `"$name"`, `"\(name)"` or `` `${name}` `` in text; a change inside a lambda | a warning, `check` | 1.7, 3.3 |
 
-Most of these the compiler doesn't refuse with `not-kavach` yet: their cases say `Known-bug: not built (spec 13.6)`.
+The compiler refuses each of these with the code the table gives.
 
 ## Open questions
 

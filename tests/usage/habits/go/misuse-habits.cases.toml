@@ -20,7 +20,6 @@ fn main() {
 }
 '''
 expect_compile_error = true
-known_bug = { "fmt-println" = "not built (spec 13.6)", "append-function" = "not built (spec 13.6)", "colon-equals" = "not built (spec 13.6)" }
 columns = ["id", "before", "line", "fixed", "after", "code", "about"]
 rows = [
   ["nil-for-a-missing-key", 'const stock = {"tea": 4}', 'if stock["milk"] == nil { print("no milk") }', 'if stock["milk"] == none { print("no milk") }', 'print(stock.len())', "not-kavach", "A Go habit: `nil` is refused; reading a missing key gives `none`."],

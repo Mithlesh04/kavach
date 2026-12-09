@@ -20,7 +20,6 @@ fn main() {
 }
 '''
 expect_compile_error = true
-known_bug = { "append" = "not built (spec 13.6)", "strip" = "not built (spec 13.6)", "elif" = "not built (spec 13.6)" }
 columns = ["id", "before", "line", "fixed", "after", "code", "about"]
 rows = [
   ["none-for-missing", 'const team = "sales"', 'const manager: String? = None', 'const manager: String? = none', 'print(`{team}: {manager ?? "nobody"}`)', "not-kavach", "A Python habit: `None` for a missing value is refused; Kavach's missing value is `none`."],

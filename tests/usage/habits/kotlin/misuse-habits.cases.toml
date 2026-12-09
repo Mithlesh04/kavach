@@ -20,7 +20,6 @@ fn main() {
 }
 '''
 expect_compile_error = true
-known_bug = { "println" = "not built (spec 13.6)", "size-property" = "not built (spec 13.6)", "uppercase" = "not built (spec 13.6)" }
 columns = ["id", "before", "line", "fixed", "after", "code", "about"]
 rows = [
   ["println", 'const total = 42', 'println(total)', 'print(total)', 'print(total + 1)', "not-kavach", "A Kotlin habit: there is no `println`; `print` already ends the line."],

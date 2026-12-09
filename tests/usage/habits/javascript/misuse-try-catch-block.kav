@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: catch, int
-// Known-bug: not built (spec 13.6)
 // Fix:
 //     fn main() {
 //         const qty = Int("3x") catch 0

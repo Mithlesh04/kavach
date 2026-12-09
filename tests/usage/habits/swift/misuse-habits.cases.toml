@@ -20,7 +20,6 @@ fn main() {
 }
 '''
 expect_compile_error = true
-known_bug = { "is-empty-property" = "not built (spec 13.6)", "uppercased" = "not built (spec 13.6)" }
 columns = ["id", "before", "line", "fixed", "after", "code", "about"]
 rows = [
   ["var", 'const step = 10', 'var score = step', 'let score = step', 'print(score)', "not-kavach", "A Swift habit: `var` for a variable is refused; Kavach's variable is `let`, and its value that never changes is `const`."],

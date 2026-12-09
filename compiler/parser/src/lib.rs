@@ -10,6 +10,7 @@
 
 mod exprs;
 mod fns;
+mod habits;
 mod index;
 mod items;
 mod list_items;

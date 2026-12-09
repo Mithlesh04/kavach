@@ -136,6 +136,8 @@ impl Resolver {
                 self.member(m, name);
                 self.values.insert(name.span.start);
             }
+            // `Console.WriteLine(x)`: another language's print (13.6).
+            ExprKind::Field { base, name, .. } if self.other_print(base, name) => {}
             ExprKind::Unary(_, x)
             | ExprKind::FromEnd(x)
             | ExprKind::Field { base: x, .. }

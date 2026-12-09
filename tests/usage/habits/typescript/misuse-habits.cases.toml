@@ -20,7 +20,6 @@ fn main() {
 }
 '''
 expect_compile_error = true
-known_bug = { "text-length" = "not built (spec 13.6)" }
 columns = ["id", "before", "line", "fixed", "after", "code", "about"]
 rows = [
   ["number-type", 'const price = 20', 'const qty: number = 3', 'const qty: Int = 3', 'print(price * qty)', "unknown-name", "A TypeScript habit: `number` is no Kavach type; a whole number is `Int`."],

@@ -65,6 +65,12 @@ impl Parser<'_> {
             {
                 self.provide()
             }
+            // `await load()`, a habit (spec 13.6): read as `load()`.
+            TokenKind::Ident if self.at_word("await") && *self.nth(1) == TokenKind::Ident => {
+                self.error_here(Code::NotKavach, "Kavach has no `await`: any function can wait, so call it, `load()`; `spawn` and `.wait()` run work at once (spec 9)");
+                self.bump();
+                return self.primary();
+            }
             TokenKind::Ident => {
                 let name = self.ident("a name");
                 // `sql"…"` (spec 10.15).

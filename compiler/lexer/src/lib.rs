@@ -10,6 +10,7 @@
 mod code;
 mod lexer;
 mod literals;
+mod steps;
 mod strings;
 mod tags;
 mod token;
