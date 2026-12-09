@@ -1,0 +1,19 @@
+// Rule: Making a video decoder needs no capability: it turns data into data. Where the system has no decoder for the codec, making one is `Unavailable`; where it has one, the decoder keeps its codec.
+// Spec: 14.38
+// expect output: true
+// expect output: true
+
+use std.video
+
+fn made(codec: VideoCodec) -> Bool {
+    const dec = video.decoder(codec) catch e => return match e {
+        VideoError.Unavailable(_) => true,
+        _ => false,
+    }
+    dec.codec == codec
+}
+
+fn main() {
+    print(made(VideoCodec.H264))
+    print(made(VideoCodec.AV1))
+}

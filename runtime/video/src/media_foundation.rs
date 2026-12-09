@@ -48,12 +48,12 @@ pub(crate) struct Encoder {
 unsafe impl Send for Encoder {}
 
 /// Why a call failed, as text.
-fn why(what: &str) -> impl Fn(windows::core::Error) -> String + '_ {
+pub(crate) fn why(what: &str) -> impl Fn(windows::core::Error) -> String + '_ {
     move |e| format!("{what}: {}", e.message())
 }
 
 /// Joins this thread to COM, once, and starts Media Foundation, once.
-fn start() -> Result<(), String> {
+pub(crate) fn start() -> Result<(), String> {
     thread_local!(static JOINED: () = {
         // SAFETY: no reserved pointer. S_FALSE (joined already) and
         // RPC_E_CHANGED_MODE (a single-threaded apartment, as a window's
@@ -71,8 +71,14 @@ fn start() -> Result<(), String> {
     .clone()
 }
 
-/// The transforms of `category` from `input` to `output`, hardware first.
-fn candidates(category: GUID, input: &Format, output: &Format) -> Vec<IMFActivate> {
+/// The transforms of `category` from `input` to `output`: the
+/// hardware's first, when `hardware`, then the synchronous ones.
+pub(crate) fn candidates(
+    category: GUID,
+    input: &Format,
+    output: &Format,
+    hardware: bool,
+) -> Vec<IMFActivate> {
     let info = |f: &Format| MFT_REGISTER_TYPE_INFO {
         guidMajorType: f.major,
         guidSubtype: f.sub,
@@ -80,7 +86,10 @@ fn candidates(category: GUID, input: &Format, output: &Format) -> Vec<IMFActivat
     let (input, output) = (info(input), info(output));
     let mut all = Vec::new();
     let sort = MFT_ENUM_FLAG_SORTANDFILTER;
-    for flags in [MFT_ENUM_FLAG_HARDWARE | sort, MFT_ENUM_FLAG_SYNCMFT | sort] {
+    let hard = [MFT_ENUM_FLAG_HARDWARE | sort]
+        .into_iter()
+        .filter(|_| hardware);
+    for flags in hard.chain([MFT_ENUM_FLAG_SYNCMFT | sort]) {
         let mut list: *mut Option<IMFActivate> = std::ptr::null_mut();
         let mut count = 0u32;
         // SAFETY: the two type infos live through the call, which fills
@@ -113,7 +122,7 @@ fn candidates(category: GUID, input: &Format, output: &Format) -> Vec<IMFActivat
 }
 
 /// A media type of `format`.
-fn media_type(format: &Format) -> Result<IMFMediaType, String> {
+pub(crate) fn media_type(format: &Format) -> Result<IMFMediaType, String> {
     // SAFETY: MFCreateMediaType gives a new, empty type; each setter
     // copies the key and the value, which live through the call.
     unsafe {
@@ -157,7 +166,7 @@ impl Encoder {
         let out = media_type(&wanted.output)?;
         let input = media_type(&wanted.input)?;
         let mut last = String::from("the system has no encoder for it");
-        for activate in candidates(wanted.category, &wanted.input, &wanted.output) {
+        for activate in candidates(wanted.category, &wanted.input, &wanted.output, true) {
             match Self::ready(activate, &out, &input, wanted.gop) {
                 Ok(made) => return Ok(made),
                 Err(why) => last = why,
@@ -413,7 +422,7 @@ impl Drop for Encoder {
 }
 
 /// A sample holding a copy of `data`, at `time` for `duration`.
-fn sample_of(data: &[u8], time: i64, duration: i64) -> Result<IMFSample, String> {
+pub(crate) fn sample_of(data: &[u8], time: i64, duration: i64) -> Result<IMFSample, String> {
     // SAFETY: the buffer is made with room for `data`, which is copied in
     // while it is locked; the sample keeps its own reference to it.
     unsafe {
@@ -438,7 +447,7 @@ fn sample_of(data: &[u8], time: i64, duration: i64) -> Result<IMFSample, String>
 }
 
 /// `sample` with an empty buffer of `size` bytes for the encoder to fill.
-fn grow(sample: &IMFSample, size: u32) -> Result<IMFSample, String> {
+pub(crate) fn grow(sample: &IMFSample, size: u32) -> Result<IMFSample, String> {
     // SAFETY: a new buffer, handed to the sample, which keeps it.
     unsafe {
         let buffer = MFCreateMemoryBuffer(size).map_err(why("no buffer"))?;

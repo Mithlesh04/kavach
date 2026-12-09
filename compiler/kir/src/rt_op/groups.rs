@@ -98,6 +98,10 @@ impl RtOp {
                 | RtOp::VideoEncode
                 | RtOp::VideoAacEncode
                 | RtOp::VideoFinish
+                | RtOp::VideoDecoder
+                | RtOp::VideoDecode
+                | RtOp::VideoDecodeFinish
+                | RtOp::VideoPicture
                 | RtOp::ClipReadText
                 | RtOp::ClipWriteText
                 | RtOp::ClipReadImage

@@ -59,6 +59,7 @@ fn left_out(module: &str, name: &str, args: &crate::calls::Args<'_>) -> Option<A
             ("video", "encoder_id" | "aac_encoder_id") => {
                 Answer::Unavailable("VideoError", "video encoders")
             }
+            ("video", "decoder_id") => Answer::Unavailable("VideoError", "video decoders"),
             ("app", "open_id") => Answer::Unavailable("AppError", "other programs"),
             ("app", "secret_get_id" | "secret_set_id" | "secret_remove_id") => {
                 Answer::Unavailable("AppError", "secret store")

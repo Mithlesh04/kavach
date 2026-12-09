@@ -3,23 +3,28 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! Video for `std.video` (spec 14.38, decision 0214): pictures into
-//! H.264 or AV1 packets, and sound into AAC packets, through the
-//! system's own encoders, which use the GPU's video hardware where it
-//! has some. Windows has them through Media Foundation
-//! (`media_foundation.rs`); other systems have none yet, so every
-//! encoder there is refused. Encoders are kept by number, as the
+//! H.264 or AV1 packets, sound into AAC packets, and packets back into
+//! pictures (`decoding.rs`), through the system's own encoders and
+//! decoders, which use the GPU's video hardware where it has some.
+//! Windows has them through Media Foundation (`media_foundation.rs`,
+//! `mf_decoder.rs`); other systems have none yet, so every encoder and
+//! decoder there is refused. Encoders are kept by number, as the
 //! interpreter and native code hold them; the packets an encoder made
 //! wait in it until they are taken.
 
 mod convert;
+mod decoding;
 #[cfg(windows)]
 mod formats;
 #[cfg(windows)]
 mod media_foundation;
+#[cfg(windows)]
+mod mf_decoder;
 mod packets;
 #[cfg(test)]
 mod tests;
 
+pub use decoding::{Fault, decode, decoder, drop_decoder, finish_decoding, picture};
 #[cfg(windows)]
 use media_foundation as system;
 use std::collections::{HashMap, VecDeque};

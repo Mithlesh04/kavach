@@ -7,10 +7,11 @@ license.workspace = true
 repository.workspace = true
 publish = false
 
-# Media Foundation's encoders on Windows (decision 0214), called by hand
-# in `src/media_foundation.rs`. No new crate: `windows` 0.62 is in the
-# build already, through `gpu-allocator`; these are its features for
-# Media Foundation, COM and the `VARIANT`s `ICodecAPI` takes.
+# Media Foundation's encoders and decoders on Windows (decision 0214),
+# called by hand in `src/media_foundation.rs` and `src/mf_decoder.rs`.
+# No new crate: `windows` 0.62 is in the build already, through
+# `gpu-allocator`; these are its features for Media Foundation, COM and
+# the `VARIANT`s `ICodecAPI` takes.
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.62", features = [
     "Win32_Foundation",

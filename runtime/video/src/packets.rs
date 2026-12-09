@@ -4,7 +4,8 @@
 
 //! Packets in the form spec 14.38 gives them, whichever encoder made
 //! them: H.264 units in Annex B with a key packet starting with the
-//! parameter sets, and AV1 temporal units without temporal delimiters.
+//! parameter sets, and AV1 temporal units without temporal delimiters;
+//! and whether bytes handed to a decoder have that form.
 
 /// The units of H.264 bytes in Annex B form, each without its start
 /// code; none when there is no start code.
@@ -71,6 +72,19 @@ pub fn h264(data: &[u8], key: bool, header: &[u8]) -> Vec<u8> {
         out.extend_from_slice(unit);
     }
     out
+}
+
+/// Whether bytes handed to a decoder start as an H.264 packet does,
+/// with a start code (spec 14.38).
+pub fn h264_form(data: &[u8]) -> bool {
+    data.starts_with(&[0, 0, 1]) || data.starts_with(&[0, 0, 0, 1])
+}
+
+/// Whether bytes handed to a decoder start with an AV1 OBU header whose
+/// forbidden bit is clear and whose type isn't a reserved one.
+pub fn av1_form(data: &[u8]) -> bool {
+    data.first()
+        .is_some_and(|h| h & 0x80 == 0 && matches!((h >> 3) & 0x0f, 1..=8 | 15))
 }
 
 /// A LEB128 number at the start of `bytes`: its value and its length.
@@ -166,5 +180,19 @@ mod tests {
         // Cut short: kept as it is.
         assert_eq!(av1(&[0x0a, 0x05, 1]), vec![0x0a, 0x05, 1]);
         assert_eq!(leb128(&[0x80, 0x01]), Some((128, 2)));
+    }
+
+    #[test]
+    fn a_decoder_takes_bytes_of_the_packets_form() {
+        assert!(h264_form(&annex_b(&[&IDR], false)));
+        assert!(h264_form(&annex_b(&[&IDR], true)));
+        assert!(!h264_form(&[0x65, 0x88]));
+        assert!(!h264_form(&[]));
+        assert!(av1_form(&[0x0a, 0x02, 0xaa, 0xbb]));
+        assert!(av1_form(&[0x32, 0x00]));
+        // The forbidden bit, a reserved type (0), and nothing.
+        assert!(!av1_form(&[0x8a]));
+        assert!(!av1_form(&[0x02]));
+        assert!(!av1_form(&[]));
     }
 }

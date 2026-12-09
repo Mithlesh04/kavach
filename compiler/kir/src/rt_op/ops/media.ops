@@ -252,3 +252,19 @@ VideoFinished,
     std video.finished_id(id: Int) -> Bool
 VideoDrop,
     std video.drop_id(id: Int)
+/// Video decoding (spec 14.38): a decoder of codec `a` (0 H.264, 1 AV1);
+/// packet bytes `b` (owned) with list `c` (owned) of its `at` and key
+/// (1 or 0) for decoder `a`, or ending what it holds, each giving the
+/// `at`, width and height of the pictures ready, three numbers a picture
+/// (can fail); the next picture as a texture's number (can fail); and
+/// letting decoder `a` go (`runtime/native/src/rt_video.rs`).
+VideoDecoder,
+    std video.decoder_id(codec: Int) -> Int ! VideoError
+VideoDecode,
+    std video.decode_id(id: Int, data: Bytes, place: [Int]) -> [Int] ! VideoError
+VideoDecodeFinish,
+    std video.decode_finish_id(id: Int) -> [Int] ! VideoError
+VideoPicture,
+    std video.picture_id(id: Int) -> Int ! VideoError
+VideoDropDecoder,
+    std video.drop_decoder_id(id: Int)

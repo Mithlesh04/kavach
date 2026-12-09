@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Encoders kept by number: what each refuses everywhere, and on Windows
-//! real pictures and sound through the system's encoders. A Windows
-//! machine without them (an N edition without the Media Feature Pack)
-//! says so, and the test is skipped.
+//! Encoders and decoders kept by number: what each refuses everywhere,
+//! and on Windows real pictures and sound through the system's encoders,
+//! and pictures encoded and decoded again. A Windows machine without
+//! them (an N edition without the Media Feature Pack) says so, and the
+//! test is skipped.
 
 use super::*;
 
@@ -26,6 +27,9 @@ fn sizes_rates_and_codecs_outside_the_rules_are_refused() {
     assert!(encode(12_345, &[]).is_err());
     assert!(finished(12_345));
     assert!(take(12_345).is_empty());
+    assert!(matches!(decoder(Codec::Aac), Err(Fault::Unavailable(_))));
+    assert!(decode(12_345, &[0, 0, 1, 0x65], 0, true).is_err());
+    assert!(picture(12_345).is_none());
 }
 
 #[cfg(not(windows))]
@@ -37,6 +41,7 @@ fn other_systems_have_no_encoder_yet() {
             .contains("isn't built")
     );
     assert!(aac_encoder(48_000, 2).unwrap_err().contains("isn't built"));
+    assert!(matches!(decoder(Codec::H264), Err(Fault::Unavailable(_))));
 }
 
 /// Picture `i` of a moving test card, `width` × `height`.
@@ -158,4 +163,91 @@ fn a_second_of_sound_becomes_aac_packets() {
         );
         assert_ne!(data[..2], [0xff, 0xf1], "no ADTS header");
     }
+}
+
+/// 90 pictures of the card, `width` × `height`, as `codec`'s packets;
+/// none when the system has no encoder for it.
+#[cfg(windows)]
+fn card_packets(codec: Codec, width: usize, height: usize) -> Option<Vec<(Vec<u8>, i64, bool)>> {
+    let n = match encoder(codec, width as u32, height as u32, 30) {
+        Ok(n) => n,
+        Err(why) => {
+            eprintln!("skipped {codec:?}: {why}");
+            return None;
+        }
+    };
+    let mut packets = Vec::new();
+    for i in 0..90 {
+        let info = encode(n, &card(i, width, height)).expect("encoded");
+        packets.extend(taken(n, &info));
+    }
+    packets.extend(taken(n, &finish(n).expect("finished")));
+    drop_encoder(n);
+    Some(packets)
+}
+
+/// The main check of encoding and decoding together: the card's
+/// pictures as packets and back give each picture in order, its size,
+/// and close to the card's colours. A packet before any key packet gives
+/// nothing, and bytes that aren't a packet are `BadVideo`. 1,080 isn't a
+/// whole number of the codec's blocks, so the decoder's padding is cut.
+#[cfg(windows)]
+fn round_trip(codec: Codec) {
+    let (w, h) = (1080, 1920);
+    let Some(packets) = card_packets(codec, w, h) else {
+        return;
+    };
+    assert_eq!(packets.len(), 90);
+    let n = match decoder(codec) {
+        Ok(n) => n,
+        Err(why) => return eprintln!("skipped {codec:?} decoding: {why:?}"),
+    };
+    let bad = decode(n, &[0x80, 1, 2], 0, true);
+    assert!(matches!(bad, Err(Fault::Bad(_))), "{bad:?}");
+    let before = decode(n, &packets[1].0, 1, false).expect("skipped");
+    assert!(before.is_empty(), "nothing before a key packet");
+    let mut got = Vec::new();
+    let mut keep = |info: Vec<i64>| {
+        for p in info.chunks(3) {
+            let (pw, ph, px) = picture(n).expect("a picture waits");
+            assert_eq!([pw as i64, ph as i64], [p[1], p[2]]);
+            assert_eq!((pw as usize, ph as usize), (w, h));
+            got.push((p[0], px));
+        }
+    };
+    for (data, at, key) in &packets {
+        keep(decode(n, data, *at, *key).expect("decoded"));
+    }
+    keep(finish_decoding(n).expect("finished"));
+    drop_decoder(n);
+    assert_eq!(got.len(), 90, "{codec:?}");
+    let mut worst = 0f64;
+    for (k, (at, px)) in got.iter().enumerate() {
+        assert_eq!(*at, k as i64, "{codec:?} in the order shown");
+        let card = card(k, w, h);
+        let off: u64 = (px.iter().zip(&card))
+            .enumerate()
+            .filter(|(i, _)| i % 4 != 3)
+            .map(|(_, (a, b))| u64::from(a.abs_diff(*b)))
+            .sum();
+        let mean = off as f64 / (w * h * 3) as f64;
+        assert!(
+            mean < 6.0,
+            "{codec:?} picture {k} is {mean:.2} off on average"
+        );
+        worst = worst.max(mean);
+    }
+    eprintln!("{codec:?}: 90 pictures back, at most {worst:.2} off on average");
+}
+
+#[cfg(windows)]
+#[test]
+fn h264_packets_decode_back_to_the_pictures() {
+    round_trip(Codec::H264);
+}
+
+#[cfg(windows)]
+#[test]
+fn av1_packets_decode_back_to_the_pictures() {
+    round_trip(Codec::Av1);
 }

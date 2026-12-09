@@ -51,7 +51,7 @@ kavach/
 │   ├── window/             windows and their input for std.window, through winit
 │   ├── input/              gamepads for std.input, through SDL3
 │   ├── audio/              sound for std.audio, through cpal (ALSA on Linux)
-│   ├── video/              video encoders for std.video, through Media Foundation (decision 0214)
+│   ├── video/              video encoders and decoders for std.video, through Media Foundation (0214)
 │   ├── watch/              watching files for std.fs, through notify
 │   ├── image/              PNG, JPEG, GIF and WebP for std.image
 │   ├── font/               fonts for std.font, shaped through rustybuzz

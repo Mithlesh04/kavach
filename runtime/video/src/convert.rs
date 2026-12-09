@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Pictures and sound in the forms the system's encoders take (spec
-//! 14.38): a canvas's sRGB pixels as NV12 in BT.709's limited range, and
+//! Pictures and sound in the forms the system's encoders take and its
+//! decoders give (spec 14.38): a canvas's sRGB pixels as NV12 in
+//! BT.709's limited range and back, a decoded picture's shown part, and
 //! samples from -1 to 1 as 16-bit PCM.
 
 /// BT.709's luma weights times 219/255 (limited range), in 65,536ths:
@@ -54,6 +55,55 @@ pub fn nv12(rgba: &[u8], width: usize, height: usize) -> Vec<u8> {
         }
     }
     out
+}
+
+/// BT.709's limited range back to sRGB, in 65,536ths: luma's scale, red
+/// from red's difference, green from blue's and red's, blue from blue's.
+const BACK: [i64; 5] = [76_309, 117_489, -13_975, -34_925, 138_438];
+
+/// The NV12 picture `nv12`, `width` × `height` with no padding (a luma
+/// byte a pixel, then for each two rows a row of the pairs of
+/// differences, one pair for each 2 × 2 pixels, an odd side rounded up),
+/// as sRGB pixels, four bytes a pixel, opaque.
+pub fn rgba(nv12: &[u8], width: usize, height: usize) -> Vec<u8> {
+    let row = width.div_ceil(2) * 2;
+    let chroma = width * height;
+    let mut out = Vec::with_capacity(width * height * 4);
+    let byte = |at: usize| i64::from(nv12.get(at).copied().unwrap_or(128));
+    for y in 0..height {
+        for x in 0..width {
+            let luma = (byte(y * width + x) - 16) * BACK[0];
+            let pair = chroma + (y / 2) * row + (x / 2) * 2;
+            let (blue, red) = (byte(pair) - 128, byte(pair + 1) - 128);
+            let part = |sum: i64| ((sum + (1 << 15)) >> 16).clamp(0, 255) as u8;
+            out.extend([
+                part(luma + BACK[1] * red),
+                part(luma + BACK[2] * blue + BACK[3] * red),
+                part(luma + BACK[4] * blue),
+                255,
+            ]);
+        }
+    }
+    out
+}
+
+/// The part `width` × `height` from pixel `x`, `y` of an NV12 picture in
+/// a decoder's memory, `frame` (its rows `pitch` bytes apart, its
+/// differences after `rows` rows), with no padding, as `rgba` takes it;
+/// none when the part isn't all inside `frame`.
+pub fn crop(frame: &[u8], pitch: usize, rows: usize, area: [usize; 4]) -> Option<Vec<u8>> {
+    let [x, y, width, height] = area;
+    let (x, row) = (x / 2 * 2, width.div_ceil(2) * 2);
+    let mut out = Vec::with_capacity(width * height + row * height.div_ceil(2));
+    for k in 0..height {
+        let at = (y + k) * pitch + x;
+        out.extend_from_slice(frame.get(at..at + width)?);
+    }
+    for k in 0..height.div_ceil(2) {
+        let at = (rows + y / 2 + k) * pitch + x;
+        out.extend_from_slice(frame.get(at..at + row)?);
+    }
+    Some(out)
 }
 
 /// 16-bit samples as PCM bytes, little-endian.
@@ -113,6 +163,49 @@ mod tests {
         let got = nv12(&px, 4, 2);
         assert_eq!(got.len(), 12);
         assert_eq!(&got[8..], &[102, 240, 240, 118]);
+    }
+
+    /// Each colour of the table comes back from its NV12 bytes within a
+    /// step or two of rounding.
+    #[test]
+    fn nv12_turns_back_into_the_colours() {
+        let colours = [
+            [0, 0, 0],
+            [255, 255, 255],
+            [128, 128, 128],
+            [255, 0, 0],
+            [0, 255, 0],
+            [0, 0, 255],
+            [200, 120, 40],
+        ];
+        for rgb in colours {
+            let back = rgba(&one(rgb), 2, 2);
+            assert_eq!(back.len(), 16);
+            for k in 0..3 {
+                let off = i32::from(back[k]) - i32::from(rgb[k]);
+                assert!(off.abs() <= 2, "{rgb:?} came back as {:?}", &back[..4]);
+            }
+            assert_eq!(back[3], 255);
+        }
+    }
+
+    /// The shown part of a padded picture, an odd side's differences
+    /// rounded up to a whole pair.
+    #[test]
+    fn a_padded_picture_is_cut_to_its_shown_part() {
+        // 4 × 4 rows 6 bytes apart: luma k * 10 + x, differences 100 + ...
+        let mut frame = Vec::new();
+        for k in 0..4u8 {
+            frame.extend([k * 10, k * 10 + 1, k * 10 + 2, k * 10 + 3, 0, 0]);
+        }
+        for k in 0..2u8 {
+            frame.extend([100 + k, 110 + k, 120 + k, 130 + k, 0, 0]);
+        }
+        let got = crop(&frame, 6, 4, [0, 0, 3, 3]).expect("inside");
+        assert_eq!(&got[..9], &[0, 1, 2, 10, 11, 12, 20, 21, 22]);
+        assert_eq!(&got[9..], &[100, 110, 120, 130, 101, 111, 121, 131]);
+        assert!(crop(&frame, 6, 4, [0, 2, 4, 4]).is_none());
+        assert_eq!(rgba(&got, 3, 3).len(), 36);
     }
 
     #[test]

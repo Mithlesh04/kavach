@@ -1,0 +1,19 @@
+// Rule: Bytes handed to a decoder that aren't a packet of its codec, as an H.264 packet without a start code, are `BadVideo`, and give no pictures.
+// Spec: 14.38
+// expect output: true
+
+use std.video
+
+fn bad() -> Bool uses Window {
+    const dec = video.decoder(VideoCodec.H264) catch _ => return true
+    const pictures = dec.decode(Packet(data: Bytes([101, 136, 132]), at: 0, key: true)) catch e => return match e {
+        VideoError.BadVideo(_) => true,
+        _ => false,
+    }
+    print(`decoded {pictures.len()} pictures`)
+    false
+}
+
+fn main() uses Window {
+    print(bad())
+}

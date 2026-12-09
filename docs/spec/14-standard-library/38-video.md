@@ -1,6 +1,6 @@
 # 14.38 std.video
 
-*Built: encoding on Windows (`encoder` and `aac_encoder`). Not built yet: decoding (`decoder`), which comes next, and other systems.*
+*Built: encoding and decoding on Windows (`encoder`, `aac_encoder` and `decoder`). Not built yet: other systems.*
 
 Video through the system's own media framework ([decision 0214](../../decisions/0214-video-through-the-systems-frameworks.md)). An **encoder** takes pictures drawn into a canvas (14.24.1) and gives compressed **packets**; a **decoder** takes packets and gives each picture as a texture to draw (14.24). The system's encoders and decoders use the GPU's video hardware where it has some, so Kavach ships no codec of its own.
 
@@ -102,16 +102,21 @@ fn play(screen: Screen, flat: Pipeline<Corner, NoInput, NoInput, Texture>, quad:
 | Function or method | Gives |
 |---|---|
 | `video.decoder(codec) -> VideoDecoder ! VideoError` | A decoder of `codec`'s packets. `Unavailable` where the system has no decoder for it |
+| `dec.codec: VideoCodec` | What it was made with |
 | `dec.decode(packet) -> [VideoPicture] ! VideoError` | The pictures that are ready after `packet`: none, one or more, in the order they are shown. Bytes that aren't a packet of the codec are `BadVideo`. Needs `Window` |
 | `dec.finish() -> [VideoPicture] ! VideoError` | The pictures it still holds. Then it takes packets again from a key packet: a player seeks by calling `finish`, dropping what it gives, and going on from the key packet before the place it seeks. Needs `Window` |
 
 - A `VideoPicture` is `VideoPicture(texture: Texture, at: Int)`: the picture as a texture fragment fns read (15.3), and the `at` of the packet it came from, which the program compares with the sound's clock (`audio.now()`, 14.27) to show it on time.
 - Each picture's texture is sRGB, as `gpu.texture`'s are, its width and height the stream's own. Each picture is a new texture for now, its pixels copied through the CPU; drawing the decoder's own memory with no copy comes later, if measured to matter. (for a maintainer's review)
 - The packets are given in decoding order, the order a file keeps them; the first one is a key packet. A packet before any key packet gives no pictures.
+- A picture's texture is read only by the GPU, as a canvas's texture is (14.24.1): the program draws it, and `sample` on it breaks its `require`. Keeping each picture's pixels on the CPU too would double the memory a video takes. (for a maintainer's review)
+- Each picture's colours are turned from the video's BT.709 in limited range, what phones, video sites and `video.encoder` make, into the texture's sRGB. A stream made for other colours (BT.601, or full range) is shown with them a little off. (for a maintainer's review)
+- An H.264 packet that doesn't start with a start code, or an AV1 packet whose first OBU header is broken, is `BadVideo`, and so is a packet the system's decoder refuses. A decoder may also hide a damaged picture's faults and give it as it can, as players do. (for a maintainer's review)
+- Pictures of 8 bits a colour are decoded. A 10-bit stream (an HDR video) is `BadVideo` where the system's decoder gives its pictures only in 10 bits. (for a maintainer's review)
 
 ## Where it works
 
-- **Windows:** Media Foundation, which uses NVIDIA's, AMD's or Intel's video hardware when the GPU has it and Microsoft's own software H.264 and AAC encoders and decoders when not. Windows editions without Windows Media Player (N and KN) have none of them until the system's Media Feature Pack is added: every call there is `Unavailable`.
+- **Windows:** Media Foundation, which uses NVIDIA's, AMD's or Intel's video hardware when the GPU has it and Microsoft's own software H.264 and AAC encoders and decoders when not. Decoding runs in Microsoft's decoders on the CPU for now: handed the GPU, its H.264 decoder used the video hardware but was slower, as each picture came back from the GPU to be copied into its texture; the GPU's decoders come with drawing the decoder's own memory. (for a maintainer's review) An AV1 decoder comes with Microsoft's AV1 Video Extension, from the Microsoft Store, which many Windows 11 machines have already; without it `decoder(VideoCodec.AV1)` is `Unavailable`. Windows editions without Windows Media Player (N and KN) have none of them until the system's Media Feature Pack is added: every call there is `Unavailable`.
 - **Linux, macOS, phones:** later (VA-API or Vulkan Video on Linux, VideoToolbox on macOS and iOS, MediaCodec on Android). Until then every `encoder`, `aac_encoder` and `decoder` is `Unavailable`.
 - `VideoError` is `Unavailable(reason: String)`, when the system has no encoder or decoder for what was asked, or it stopped working (the GPU was lost); or `BadVideo(reason: String)`, when a packet can't be decoded.
 - Encoders and decoders need no capability: they turn data into data, as `audio.opus_encoder` does. Reading a canvas and making a texture need `Window`, as all drawing does (14.24).

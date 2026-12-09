@@ -3,7 +3,8 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! `std.video` in the interpreter (spec 14.38), from
-//! `kavach_runtime_video`, as native code does: encoders by number.
+//! `kavach_runtime_video`, as native code does: encoders and decoders
+//! by number, and each decoded picture made a texture.
 
 use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};
@@ -19,6 +20,9 @@ impl<'a> Interp<'a> {
             Some(Value::Int(n, _)) => i64::try_from(*n).unwrap_or(0),
             _ => 0,
         };
+        if name.starts_with("decode") || matches!(name, "picture_id" | "drop_decoder_id") {
+            return self.video_decoding(name, int(0), args);
+        }
         let fit = |v: i64| u32::try_from(v).unwrap_or(0);
         let made = match name {
             "encoder_id" => {
@@ -65,6 +69,70 @@ impl<'a> Interp<'a> {
             }
         };
         if name.ends_with("encoder_id") {
+            return Ok(Value::Int(i128::from(info[0]), Prim::Int));
+        }
+        let all: Vec<_> = (info.iter())
+            .map(|v| Value::Int(i128::from(*v), Prim::Int))
+            .collect();
+        Ok(Value::List(Rc::new(all.into())))
+    }
+}
+
+impl<'a> Interp<'a> {
+    /// `video.decoder_id`, `decode_id`, `decode_finish_id`, `picture_id`
+    /// and `drop_decoder_id`, for decoder `n` (or codec `n`).
+    fn video_decoding(&mut self, name: &str, n: i64, args: &[Value<'a>]) -> Eval<'a> {
+        let made = match name {
+            "decoder_id" => {
+                let codec = if n == 1 {
+                    video::Codec::Av1
+                } else {
+                    video::Codec::H264
+                };
+                video::decoder(codec).map(|d| vec![d])
+            }
+            "decode_id" => {
+                let place: Vec<i64> = match args.get(2) {
+                    Some(Value::List(items)) => (items.iter())
+                        .map(|v| match v {
+                            Value::Int(k, _) => i64::try_from(*k).unwrap_or(0),
+                            _ => 0,
+                        })
+                        .collect(),
+                    _ => Vec::new(),
+                };
+                let at = place.first().copied().unwrap_or(0);
+                let key = place.get(1) == Some(&1);
+                match args.get(1) {
+                    Some(Value::Bytes(data)) => video::decode(n, data, at, key),
+                    _ => Err(video::Fault::Bad("no packet".into())),
+                }
+            }
+            "decode_finish_id" => video::finish_decoding(n),
+            "picture_id" => match video::picture(n) {
+                Some((w, h, px)) => kavach_runtime_gpu::texture::texture_of(w, h, &px, 4, false)
+                    .map(|t| vec![t])
+                    .map_err(video::Fault::Unavailable),
+                None => Err(video::Fault::Unavailable("no picture waits".into())),
+            },
+            _ => {
+                video::drop_decoder(n);
+                return Ok(Value::Unit);
+            }
+        };
+        let info = match made {
+            Ok(info) => info,
+            Err(fault) => {
+                let (variant, why) = fault.parts();
+                let reason = self.str_value(&why);
+                return Err(Flow::Fail(self.builtin_variant(
+                    "VideoError",
+                    variant,
+                    vec![("reason", reason)],
+                )));
+            }
+        };
+        if matches!(name, "decoder_id" | "picture_id") {
             return Ok(Value::Int(i128::from(info[0]), Prim::Int));
         }
         let all: Vec<_> = (info.iter())

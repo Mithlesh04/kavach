@@ -3,13 +3,14 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 // std.video (spec 14.38, decision 0214): canvases into H.264 or AV1
-// packets, and sound into AAC packets, through the system's own
-// encoders. The runtime keeps the encoders and the packets they made by
-// number (`runtime/video`); this file gives them their methods.
+// packets, sound into AAC packets, and packets back into pictures,
+// through the system's own encoders and decoders. The runtime keeps the
+// encoders, the decoders and what they made by number (`runtime/video`);
+// this file gives them their methods.
 
 use std.video
 use std.gpu
-use std.gpu.{Canvas}
+use std.gpu.{Canvas, Texture}
 use std.audio
 use std.audio.{Sound}
 
@@ -139,4 +140,59 @@ pub fn aac_encoder(rate: Int, channels: Int) -> AacEncoder ! VideoError
 {
     const id = try video.aac_encoder_id(rate, channels)
     AacEncoder(id: id, rate: rate, channels: channels)
+}
+
+/// A decoded picture: a texture fragment fns read, and the `at` of the
+/// packet it came from.
+pub type VideoPicture {
+    pub texture: Texture
+    pub at: Int
+}
+
+extend Texture {
+    /// Texture `id` of a decoded picture, `width` × `height`, which only
+    /// the GPU reads.
+    fn of_video(id: Int, width: Int, height: Int) -> Texture {
+        Texture(id: id, width: width, height: height, pixels: [], gpu_only: true)
+    }
+}
+
+/// The pictures decoder `id` gave, as `info` names them: their `at`,
+/// width and height, for each.
+fn pictures(id: Int, info: [Int]) -> [VideoPicture] ! VideoError uses Window {
+    let made: [VideoPicture] = []
+    for i in 0..info.len() / 3 {
+        const t = try video.picture_id(id)
+        made.push(VideoPicture(texture: Texture.of_video(t, info[3 * i + 1], info[3 * i + 2]), at: info[3 * i]))
+    }
+    made
+}
+
+/// Turns packets back into pictures, each decoded knowing the ones
+/// before it.
+pub type VideoDecoder: Drop {
+    id: Int
+    pub codec: VideoCodec
+
+    /// The pictures ready after `packet`, in the order they are shown.
+    pub fn decode(self, packet: Packet) -> [VideoPicture] ! VideoError uses Window {
+        const info = try video.decode_id(self.id, packet.data, [packet.at, if packet.key { 1 } else { 0 }])
+        try pictures(self.id, info)
+    }
+
+    /// The pictures it still holds; then it takes packets again from a
+    /// key packet.
+    pub fn finish(self) -> [VideoPicture] ! VideoError uses Window {
+        try pictures(self.id, try video.decode_finish_id(self.id))
+    }
+
+    fn drop(self) {
+        video.drop_decoder_id(self.id)
+    }
+}
+
+/// A decoder of `codec`'s packets.
+pub fn decoder(codec: VideoCodec) -> VideoDecoder ! VideoError {
+    const id = try video.decoder_id(codec_number(codec))
+    VideoDecoder(id: id, codec: codec)
 }

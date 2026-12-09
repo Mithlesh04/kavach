@@ -124,5 +124,9 @@ impl Checker<'_> {
         {
             self.note_cap("System", span);
         }
+        // A decoded picture becomes a texture, as drawing does (14.38).
+        if (module, name) == ("video", "picture_id") {
+            self.note_cap("Window", span);
+        }
     }
 }

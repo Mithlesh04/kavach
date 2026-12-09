@@ -4,10 +4,12 @@
 
 //! A clip recorded as spec 14.38 shows it, interpreted and in native
 //! code: 300 pictures drawn into a canvas, upright for a phone, become
-//! 300 H.264 packets in order, key every 2 seconds, and a second of
-//! sound becomes AAC packets of 1,024 frames. Windows only, where Media
-//! Foundation has the encoders (Linux has none yet); a machine with no
-//! GPU or no encoder prints so, and the test says it was skipped.
+//! 300 H.264 packets in order, key every 2 seconds, the first 2 seconds
+//! of them decode back into textures of the canvas's size in order, and
+//! a second of sound becomes AAC packets of 1,024 frames. Windows only,
+//! where Media Foundation has the encoders and decoders (Linux has none
+//! yet); a machine with no GPU or no encoder prints so, and the test
+//! says it was skipped.
 
 #![cfg(windows)]
 
@@ -39,6 +41,23 @@ fn sound() -> [Packet] ! VideoError {
     packets
 }
 
+// The first 2 seconds of packets back into pictures, each let go once
+// checked.
+fn back(packets: [Packet]) -> String ! VideoError uses Window {
+    const dec = try video.decoder(VideoCodec.H264)
+    let (count, wrong) = (0, 0)
+    for k in 0..60 {
+        for picture in try dec.decode(packets[k]) {
+            if picture.at != count or picture.texture.width != 1080 or picture.texture.height != 1920 {
+                wrong += 1
+            }
+            count += 1
+        }
+    }
+    count += (try dec.finish()).len()
+    `{count} back, {wrong} wrong`
+}
+
 fn main() uses Window {
     const pictures = clip() catch e => {
         print(`no encoder: {e}`)
@@ -52,6 +71,7 @@ fn main() uses Window {
         }
     }
     print(`{pictures.len()} pictures, {wrong} wrong`)
+    print(back(pictures) catch e => `no decoder: {e}`)
     const heard = sound() catch e => {
         print(`no encoder: {e}`)
         return
@@ -88,7 +108,7 @@ fn a_clip_becomes_h264_and_aac_packets() {
             return;
         }
         assert_eq!(
-            got, "300 pictures, 0 wrong\ntrue true 1024\n",
+            got, "300 pictures, 0 wrong\n60 back, 0 wrong\ntrue true 1024\n",
             "native {native}: {err}"
         );
     }
