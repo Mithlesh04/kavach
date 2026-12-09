@@ -1,0 +1,16 @@
+// Rule: `Int<bits: n>` and `UInt<bits: n>` have `is_even`, `is_odd`, `count_ones`, `leading_zeros` and `trailing_zeros`, the counts over their own width `n`, in two's complement for a negative value.
+// Spec: 14.2, 2.1
+// expect output: true true
+// expect output: 2 8 2
+// expect output: 12 0 0
+// expect output: 0 12 12
+
+fn main() {
+    const twelve: UInt<bits: 12> = 12
+    const minus: Int<bits: 12> = -1
+    const zero: UInt<bits: 12> = 0
+    print(`{twelve.is_even()} {minus.is_odd()}`)
+    print(`{twelve.count_ones()} {twelve.leading_zeros()} {twelve.trailing_zeros()}`)
+    print(`{minus.count_ones()} {minus.leading_zeros()} {minus.trailing_zeros()}`)
+    print(`{zero.count_ones()} {zero.leading_zeros()} {zero.trailing_zeros()}`)
+}

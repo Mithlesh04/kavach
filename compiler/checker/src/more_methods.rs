@@ -192,10 +192,10 @@ impl Checker<'_> {
                 }
                 "bit_not" if matches!(t, Ty::Prim(p) if p.is_int()) => sig(vec![], t.clone()),
                 // Whole numbers of a fixed size (spec 14.2): `x ** n`, and
-                // what their bits hold.
+                // what their bits hold, for `Int<bits: n>` too.
                 "pow" if sized_int(t) => sig(vec![t.clone()], t.clone()),
-                "is_even" | "is_odd" if sized_int(t) => sig(vec![], boolean.clone()),
-                "count_ones" | "leading_zeros" | "trailing_zeros" if sized_int(t) => {
+                "is_even" | "is_odd" if bit_width(t) => sig(vec![], boolean.clone()),
+                "count_ones" | "leading_zeros" | "trailing_zeros" if bit_width(t) => {
                     sig(vec![], int.clone())
                 }
                 _ => None,
@@ -236,6 +236,13 @@ impl Checker<'_> {
             _ => None,
         }
     }
+}
+
+/// A whole number whose bits a method reads (spec 14.2): `Int8` …
+/// `UInt64`, and `Int<bits: n>` and `UInt<bits: n>` of at most 64 bits.
+/// A wider one is a `BigInt` underneath, which they don't read yet.
+fn bit_width(t: &Ty) -> bool {
+    sized_int(t) || matches!(t, Ty::Prim(Prim::Bits(n, _)) if *n <= 64)
 }
 
 /// `Int`, `Int8` … `UInt64`: a whole number of 8, 16, 32 or 64 bits.

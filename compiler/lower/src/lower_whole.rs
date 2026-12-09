@@ -206,6 +206,13 @@ impl<'a> Lowerer<'a> {
         if name == "abs" && p.is_wide() && values.len() == 1 {
             return Some(self.wide_abs(values.pop()?, p, ty, line));
         }
+        // Their bits counted at the type's own width (spec 14.2).
+        if let Prim::Bits(n, _) = p
+            && !p.is_wide()
+            && matches!(name, "count_ones" | "leading_zeros" | "trailing_zeros")
+        {
+            return self.whole_bits(name, values, Some(u32::from(n)), line);
+        }
         if !name.starts_with("wrapping_") && !name.starts_with("checked_") {
             return None;
         }

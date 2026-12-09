@@ -237,7 +237,7 @@ impl<'a> Lowerer<'a> {
             return Some(Ok(self.number_method(name, values, line)));
         }
         if recv.is_int()
-            && let Some(e) = self.whole_bits(name, &values, line)
+            && let Some(e) = self.whole_bits(name, &values, None, line)
         {
             return Some(Ok(e));
         }

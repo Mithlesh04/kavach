@@ -212,12 +212,13 @@ impl Lowerer<'_> {
 
     /// `x.is_even()`, `x.is_odd()` (a test of the lowest bit), and
     /// `x.count_ones()`, `leading_zeros()` and `trailing_zeros()` (the
-    /// runtime's `IntBitCount`, given the width), for whole numbers
-    /// (spec 14.2); `None` for any other method.
+    /// runtime's `IntBitCount`, given the width: `width`, or the KIR
+    /// type's), for whole numbers (spec 14.2); `None` for any other method.
     pub(crate) fn whole_bits(
         &self,
         name: &str,
         values: &[ir::Expr],
+        width: Option<u32>,
         line: u32,
     ) -> Option<ir::Expr> {
         let x = values.first()?.clone();
@@ -248,7 +249,8 @@ impl Lowerer<'_> {
             _ => return None,
         };
         let int = |n: i128| self.at(K::Int(n), Type::I64, line);
-        let args = vec![x, int(i128::from(t.bits())), int(which)];
+        let width = i128::from(width.unwrap_or(t.bits()));
+        let args = vec![x, int(width), int(which)];
         Some(self.at(K::Rt(kavach_kir::RtOp::IntBitCount, args), Type::I64, line))
     }
 }

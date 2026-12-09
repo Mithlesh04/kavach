@@ -96,6 +96,7 @@ impl<'a> Interp<'a> {
                     Prim::Int8 | Prim::UInt8 => 8,
                     Prim::Int16 | Prim::UInt16 => 16,
                     Prim::Int32 | Prim::UInt32 => 32,
+                    Prim::Bits(n, _) => u32::from(*n),
                     _ => 64,
                 };
                 let count = kavach_runtime_core::math::bit_count(
