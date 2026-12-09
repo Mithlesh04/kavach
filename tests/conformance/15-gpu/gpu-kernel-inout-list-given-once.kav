@@ -1,0 +1,15 @@
+// Rule: A list given to `gpu.run` for an `inout` list can't be given twice in the call, so no two names reach one list.
+// Spec: 15.7, 3.9
+// expect compile error
+
+use std.gpu
+
+gpu kernel fn copy(i: Int32, inout to: [Float32], from: [Float32]) {
+    to[i] = from[i]
+}
+
+fn main() {
+    let xs: [Float32] = [1.0, 2.0]
+    gpu.run(copy, 2, xs, xs)            // error: is given as `inout` in this call
+    print(xs)
+}

@@ -146,6 +146,7 @@ impl Checker<'_> {
             };
             self.gpu_signature(f, def);
             let mut walk = Walk::new(&types, &fits);
+            walk.lists = self.kernel_signature(f, def);
             walk.told = self.gpu_signature_types(def);
             walk.fragment = f.gpu_stage == GpuStage::Fragment;
             // `std.random`'s `gpu fn`s run Kavach on the CPU and the code
@@ -205,7 +206,10 @@ impl Checker<'_> {
                 Code::Gpu, "a `gpu fn` can't be generic, fail (`!`) or use capabilities: on the GPU it runs alone, item by item (spec 15.1)",
             );
         }
-        // A draw's corners and pixels (spec 15.3).
+        // A draw's corners and pixels (spec 15.3); a kernel's lists (15.7).
+        if f.gpu_stage == GpuStage::Kernel {
+            return;
+        }
         if f.gpu_stage != GpuStage::Compute {
             return self.stage_signature(f, def);
         }

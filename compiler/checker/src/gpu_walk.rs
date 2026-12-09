@@ -105,6 +105,8 @@ pub(crate) struct Walk<'t> {
     pub(crate) told: Vec<Ty>,
     /// Whether it walks a `gpu fragment fn`, where `math.fwidth` works.
     pub(crate) fragment: bool,
+    /// A kernel's lists, and whether each is `inout` (spec 15.7).
+    pub(crate) lists: crate::gpu_kernel::KernelLists,
 }
 
 impl<'t> Walk<'t> {
@@ -116,6 +118,7 @@ impl<'t> Walk<'t> {
             errors: Vec::new(),
             told: Vec::new(),
             fragment: false,
+            lists: Vec::new(),
         }
     }
 
@@ -139,7 +142,9 @@ impl<'t> Walk<'t> {
                             target.span,
                             "several places set at once: set each on its own line",
                         );
-                    } else if !matches!(target.kind, ExprKind::Name(_)) {
+                    } else if !matches!(target.kind, ExprKind::Name(_))
+                        && !self.kernel_write(c, target)
+                    {
                         self.no(target.span, "fields or items: assign to a variable");
                     }
                     self.expr(c, value);
@@ -175,7 +180,10 @@ impl<'t> Walk<'t> {
         }
     }
 
-    fn expr(&mut self, c: &Checker<'_>, e: &Expr) {
+    pub(crate) fn expr(&mut self, c: &Checker<'_>, e: &Expr) {
+        if !self.lists.is_empty() && self.kernel_read(c, e) {
+            return;
+        }
         // `fs.read_text(p) catch _ => ""`: the call is the reason, not the
         // `String` it gives.
         if let Some(what) = outside_call(c, e) {

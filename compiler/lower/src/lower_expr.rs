@@ -311,7 +311,9 @@ impl<'a> Lowerer<'a> {
                 }
                 let base = self.expr(base)?;
                 match self.shapes.shape(base.ty).cloned() {
-                    Some(Shape::List(_)) => K::Index(Box::new(base), Box::new(self.expr(index)?)),
+                    Some(Shape::List(_)) => {
+                        K::Index(Box::new(base), Box::new(self.list_key(index)?))
+                    }
                     // A text's characters (spec 2.19).
                     Some(Shape::Str) => K::Rt(RtOp::StrAt, vec![base, self.expr(index)?]),
                     Some(Shape::Bytes) => K::Rt(RtOp::BytesAt, vec![base, self.expr(index)?]),

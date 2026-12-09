@@ -40,6 +40,9 @@ impl<'a> Lowerer<'a> {
         if let Some(on) = self.map_on_device(base, name, args, ty, line, call) {
             return on;
         }
+        if let Some(len) = self.kernel_len(base, name, args, ty, call) {
+            return len;
+        }
         if self.c.made.calls.contains(&(span.start, span.end)) {
             return self.made_call(base, ty, line, span);
         }

@@ -93,3 +93,9 @@ Conformance tests for spec chapter [15. GPU](../../../docs/spec/15-gpu/README.md
 | 15.7 | [gpu-kept-list-changes-length-after-sets.kav](gpu-kept-list-changes-length-after-sets.kav) | A change of length of a list kept in GPU memory, after some of its items were set, keeps every item set. | runs |
 | 15.7, 14.24 | [gpu-a-drawn-list-is-drawn-with-items-set.kav](gpu-a-drawn-list-is-drawn-with-items-set.kav) | A list a draw used stays in GPU memory, and the next draw draws the items set on it since. | runs |
 | 15.7, 14.24 | [gpu-a-draw-sees-the-list-as-it-was.kav](gpu-a-draw-sees-the-list-as-it-was.kav) | A draw sees a list as it was when `frame.draw` was called: setting its items before the frame is shown doesn't change that draw. | runs |
+| 15.7 | [gpu-kernel-moves-dots.kav](gpu-kernel-moves-dots.kav) | `gpu.run(f, n, …)` runs a `gpu kernel fn` for each number from 0 to `n - 1`, setting items of its `inout` lists; called directly, a kernel runs one number. | runs |
+| 15.7, 3.9 | [gpu-kernel-inout-list-given-once.kav](gpu-kernel-inout-list-given-once.kav) | A list given to `gpu.run` for an `inout` list can't be given twice in the call. | compile error |
+| 15.7 | [gpu-kernel-takes-at-most-6-lists.kav](gpu-kernel-takes-at-most-6-lists.kav) | A `gpu kernel fn` takes at most 6 lists. | compile error |
+| 15.7, 15.3 | [gpu-kernel-is-a-word-only-before-fn.kav](gpu-kernel-is-a-word-only-before-fn.kav) | `kernel` is a word only between `gpu` and `fn`; elsewhere it is an ordinary name. | runs |
+| 15.7, 7.4 | [gpu-run-count-past-int32-panics.kav](gpu-run-count-past-int32-panics.kav) | `gpu.run`'s count is 0 to 2,147,483,647; more is a panic, as a contract's. | panic |
+| 15.7, 15.2 | [gpu-kernel-index-out-of-range-panics.kav](gpu-kernel-index-out-of-range-panics.kav) | An index out of range in a kernel panics with the CPU's message and line. | panic |

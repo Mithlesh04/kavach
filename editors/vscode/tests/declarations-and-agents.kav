@@ -154,6 +154,14 @@ gpu fragment fn shade(l: Lit) -> Float32 {
     l.heat
 }
 
+gpu kernel fn cool(i: Int32, inout heats: [Float32]) {
+// <--- storage.modifier.kavach
+//  ^^^^^^ storage.modifier.kavach
+//         ^^ storage.type.function.kavach
+//            ^^^^ entity.name.function.kavach
+    heats[i] = heats[i] * 0.5
+}
+
 const vertex = 3
 //    ^^^^^^ - storage.modifier.kavach
 

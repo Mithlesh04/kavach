@@ -75,3 +75,76 @@ fn the_checker_lists_each_pipeline() {
             .is_empty()
     );
 }
+
+/// Each error of a `gpu kernel fn` and of `gpu.run` (spec 15.7): the
+/// kernel's parameters, what its body does with its lists, and the run.
+/// An empty text means the program compiles.
+#[test]
+fn kernels_say_what_is_wrong() {
+    let cases = [
+        (
+            "gpu kernel fn k(i: Int32, inout xs: [Int32]) {\n    xs[i] = xs.len() + xs[0]\n}",
+            "",
+        ),
+        (
+            "gpu kernel fn k(i: Int, inout xs: [Int32]) {\n    xs[0] = 1\n}",
+            "takes the item's number first",
+        ),
+        (
+            "gpu kernel fn k(inout xs: [Int32], i: Int32) {\n    xs[i] = 1\n}",
+            "takes the item's number first",
+        ),
+        (
+            "gpu kernel fn k(i: Int32, xs: [Int32]) -> Int32 {\n    xs[i]\n}",
+            "gives nothing",
+        ),
+        (
+            "gpu kernel fn k(i: Int32, inout x: Float32) {\n    x = 1.0\n}",
+            "changes only its lists' items",
+        ),
+        (
+            "gpu kernel fn k(i: Int32, xs: [String]) {\n    const _ = i\n}",
+            "a kernel's lists hold what a `gpu fn` takes",
+        ),
+        (
+            "gpu kernel fn k(i: Int32, n: Int) {\n    const _ = i\n}",
+            "a kernel takes lists and what a `gpu fn` takes",
+        ),
+        (
+            "gpu kernel fn k(i: Int32, inout xs: [Int32]) {\n    const ys = xs\n}",
+            "is a list, and a kernel only reads its items",
+        ),
+        (
+            "gpu kernel fn k(i: Int32, inout xs: [Int32]) {\n    xs[0:1] = [1]\n}",
+            "a `gpu fn` can't",
+        ),
+        (
+            "gpu fn f(x: Int32) -> Int32 {\n    x\n}\n\nfn g() {\n    gpu.run(f, 1)\n}",
+            "`gpu.run` takes a `gpu kernel fn` by name",
+        ),
+        (
+            "gpu kernel fn k(i: Int32, inout xs: [Int32]) {\n    xs[i] = 1\n}\n\nfn g() {\n    const xs: [Int32] = [0]\n    gpu.run(k, 1, xs)\n}",
+            "must be able to change",
+        ),
+        (
+            "gpu kernel fn k(i: Int32, inout xs: [Int32]) {\n    xs[i] = 1\n}\n\nfn g() {\n    let xs: [Int32] = [0]\n    gpu.run(k, 1.5, xs)\n}",
+            "Int",
+        ),
+    ];
+    for (code, want) in cases {
+        let src = format!("use std.gpu\n\n{code}\n\nfn main() {{}}\n");
+        let found = first_error(&src);
+        match want {
+            "" => assert_eq!(found, "", "{code}"),
+            want => assert!(found.contains(want), "{code}\n gives: {found}"),
+        }
+    }
+    // An item set in a list that isn't `inout`: refused, as a change of
+    // any parameter is (3.9).
+    let src = "gpu kernel fn k(i: Int32, xs: [Int32]) {\n    xs[i] = 1\n}\n\nfn main() {}\n";
+    let found = first_error(src);
+    assert!(
+        found.contains("is a parameter, so it can't change"),
+        "{found}"
+    );
+}

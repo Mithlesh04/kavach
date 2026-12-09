@@ -205,7 +205,7 @@ impl<'a> Lowerer<'a> {
                 let base_value = self.expr(base)?;
                 let ty = base_value.ty;
                 let (op, key, want) = match self.shapes.shape(ty).cloned() {
-                    Some(Shape::List(item)) => (RtOp::ListSet, self.expr(index)?, item),
+                    Some(Shape::List(item)) => (RtOp::ListSet, self.list_key(index)?, item),
                     Some(Shape::Map(k, v)) => {
                         let key = self.expr(index)?;
                         (RtOp::MapInsert, self.coerce(key, k)?, v)

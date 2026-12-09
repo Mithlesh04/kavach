@@ -98,6 +98,10 @@ impl Checker<'_> {
         if module == "gpu" && name == "pipeline" {
             return Some(self.pipeline_call(args, span));
         }
+        // `gpu.run(f, n, …)`: typed by its kernel (spec 15.7).
+        if module == "gpu" && name == "run" {
+            return Some(self.run_call(args, span));
+        }
         // `ai.spent_text` is the catalog's, a hook of `std.ai`.
         if module == "ai" && name != "spent_text" {
             return Some(self.ai_call(name, generics, args, span));

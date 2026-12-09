@@ -1,0 +1,16 @@
+// Rule: `gpu.run`'s count is 0 to 2,147,483,647; more is a panic, as a contract's.
+// Spec: 15.7, 7.4
+// expect panic: contract failed: require n >= 0 and n <= 2147483647
+
+use std.gpu
+
+gpu kernel fn zero(i: Int32, inout xs: [Int32]) {
+    xs[i] = 0
+}
+
+fn main() {
+    let xs: [Int32] = [1]
+    const n = 2147483648
+    gpu.run(zero, n, xs)
+    print("never")
+}

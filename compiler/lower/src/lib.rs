@@ -54,6 +54,7 @@ mod lower_frozen;
 mod lower_generic;
 mod lower_gpu;
 mod lower_gpu_choice;
+mod lower_gpu_run;
 mod lower_gpu_range;
 mod lower_guard;
 mod lower_hooks;

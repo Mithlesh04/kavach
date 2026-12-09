@@ -61,14 +61,15 @@ pub struct LiteralDecl {
     pub language: Option<String>,
 }
 
-/// What a `gpu fn` is for (spec 15): a `map` and the like, or a draw's
-/// corners or pixels.
+/// What a `gpu fn` is for (spec 15): a `map` and the like, a draw's
+/// corners or pixels, or a kernel `gpu.run` runs (15.7).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum GpuStage {
     #[default]
     Compute,
     Vertex,
     Fragment,
+    Kernel,
 }
 
 /// `uses Net(host: "api.stripe.com", port: 443)` (spec 8.1): the only
@@ -128,7 +129,8 @@ pub struct FnDecl {
     pub c_loaded: Option<CLoaded>,
     /// `gpu fn`: may run on the GPU, so uses only what a GPU can (spec 15).
     pub is_gpu: bool,
-    /// `gpu vertex fn` or `gpu fragment fn` (spec 15.3).
+    /// `gpu vertex fn` or `gpu fragment fn` (spec 15.3), or `gpu kernel
+    /// fn` (15.7).
     pub gpu_stage: GpuStage,
     /// `gpu(n) fn`: its GPU work on device `n` (spec 15.6).
     pub gpu_device: Option<u64>,

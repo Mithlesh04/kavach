@@ -1,0 +1,38 @@
+// Rule: `gpu.run(f, n, …)` runs a `gpu kernel fn` for each number from 0 to `n - 1`, setting items of its `inout` lists; called directly, a kernel runs one number.
+// Spec: 15.7
+// expect output: [Dot(x: 1.5, y: 2.0, vx: 1.0, vy: 0.0), Dot(x: 0.0, y: -1.0, vx: 0.0, vy: -2.0), Dot(x: 3.25, y: 3.25, vx: 0.5, vy: 0.5)]
+// expect output: [3, 3]
+// expect output: Dot(x: 2.5, y: 2.0, vx: 1.0, vy: 0.0)
+
+use std.gpu
+
+type Dot {
+    x: Float32
+    y: Float32
+    vx: Float32
+    vy: Float32
+}
+
+gpu kernel fn move(i: Int32, inout dots: [Dot], dt: Float32) {
+    const d = dots[i]
+    dots[i] = Dot(x: d.x + d.vx * dt, y: d.y + d.vy * dt, vx: d.vx, vy: d.vy)
+}
+
+gpu kernel fn count(i: Int32, inout seen: [Int32], dots: [Dot]) {
+    seen[i] = dots.len()
+}
+
+fn main() {
+    let dots = [
+        Dot(x: 1.0, y: 2.0, vx: 1.0, vy: 0.0),
+        Dot(x: 0.0, y: 0.0, vx: 0.0, vy: -2.0),
+        Dot(x: 3.0, y: 3.0, vx: 0.5, vy: 0.5),
+    ]
+    gpu.run(move, dots.len(), dots, 0.5)
+    print(dots)
+    let seen: [Int32] = [0, 0]
+    gpu.run(count, 2, seen, dots)
+    print(seen)
+    move(0, dots, 1.0)
+    print(dots[0])
+}

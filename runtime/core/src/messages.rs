@@ -86,3 +86,8 @@ pub fn no_room(n: usize) -> String {
 /// What a range's `to_list()` past 1 GB says after its count (spec
 /// 5.10): the streamed form, a chain, which needs no list.
 pub const RANGE_LIST_HELP: &str = " numbers of a range: a chain reads them one at a time, as (a..b).map(f).sum() does, with no list";
+
+/// The panic of `gpu.run(f, n, …)` with an `n` a GPU can't count to
+/// (spec 15.7): a contract of the call.
+pub const GPU_RUN_COUNT: &str =
+    "contract failed: require n >= 0 and n <= 2147483647, the numbers gpu.run gives a kernel";

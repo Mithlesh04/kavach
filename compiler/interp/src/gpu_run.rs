@@ -1,0 +1,122 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! `gpu.run(f, n, …)` in the interpreter (spec 15.7): the `gpu kernel fn`
+//! runs on the CPU once for each number from 0 to `n - 1`, in order, as it
+//! does with no GPU. Each `inout` list is lent to the run, so the kernel
+//! changes it in place, and goes back to its place at the end.
+
+use crate::interp::Interp;
+use crate::value::{Eval, Value};
+use kavach_ast::{Arg, Expr, ExprKind};
+use kavach_checker::Prim;
+
+impl<'a> Interp<'a> {
+    /// `gpu.run(…)` run; `None` for any other call.
+    pub(crate) fn gpu_run(
+        &mut self,
+        e: &'a Expr,
+        callee: &'a Expr,
+        args: &'a [Arg],
+    ) -> Option<Eval<'a>> {
+        let ExprKind::Field { base, name, .. } = &callee.kind else {
+            return None;
+        };
+        let ExprKind::Name(m) = &base.kind else {
+            return None;
+        };
+        if name.name != "run" {
+            return None;
+        }
+        let module = self.c.resolution.uses.get(&m.span.start)?;
+        if self.std_modules.get(module).map(String::as_str) != Some("gpu") {
+            return None;
+        }
+        Some(self.run_kernel(e, args))
+    }
+
+    /// `xs.len()` in a kernel, which is an `Int32` there (spec 15.7):
+    /// `v`, the length, as one; any other method's value as it is.
+    pub(crate) fn kernel_len(&self, e: &Expr, name: &str, v: Value<'a>) -> Value<'a> {
+        let int32 = Some(&kavach_checker::Ty::Prim(Prim::Int32));
+        match v {
+            Value::Int(n, Prim::Int)
+                if name == "len" && self.c.expr_types.get(&(e.span.start, e.span.end)) == int32 =>
+            {
+                Value::Int(n, Prim::Int32)
+            }
+            v => v,
+        }
+    }
+
+    fn run_kernel(&mut self, e: &'a Expr, args: &'a [Arg]) -> Eval<'a> {
+        let span = e.span;
+        let f = match args.first().map(|a| &a.value.kind) {
+            Some(ExprKind::Name(id)) => (self.c.resolution.uses.get(&id.span.start))
+                .and_then(|d| self.fns.get(d))
+                .copied(),
+            _ => None,
+        };
+        let (Some(f), Some(n)) = (f, args.get(1)) else {
+            return Err(self.panic("`gpu.run` takes a `gpu kernel fn`", span));
+        };
+        let n = match self.eval(&n.value)? {
+            Value::Int(n, _) => n,
+            _ => -1,
+        };
+        if !(0..=i128::from(i32::MAX)).contains(&n) {
+            return Err(self.panic(kavach_runtime_core::GPU_RUN_COUNT, span));
+        }
+        // The other arguments, worked out once, in order, each with its
+        // parameter's name; an `inout` list leaves its place for the run.
+        let params: Vec<&'a kavach_ast::Param> = (f.params.iter())
+            .filter(|p| p.name.name != "self")
+            .collect();
+        let first = params.first().map_or("", |p| p.name.name.as_str());
+        let mut values: Vec<(&'a str, Value<'a>)> = vec![(first, Value::Unit)];
+        let mut lent = Vec::new();
+        for (k, a) in args.iter().skip(2).enumerate() {
+            let p = match &a.name {
+                Some(name) => params.iter().find(|p| p.name.name == name.name),
+                None => params.get(k + 1),
+            };
+            let Some(p) = p else { continue };
+            let value = match p.is_inout {
+                true => {
+                    let place = self.place(&a.value, span)?;
+                    let v = self.read_place(&place, &a.value)?;
+                    self.store(&place, Value::Unit, span)?;
+                    lent.push((values.len(), place));
+                    v
+                }
+                false => self.eval(&a.value)?,
+            };
+            values.push((p.name.name.as_str(), value));
+        }
+        for i in 0..n {
+            values[0].1 = Value::Int(i, Prim::Int32);
+            let given = (values.iter_mut().enumerate())
+                .map(|(k, (name, v))| {
+                    let v = match lent.iter().any(|(at, _)| *at == k) {
+                        true => std::mem::replace(v, Value::Unit),
+                        false => v.clone(),
+                    };
+                    (Some(*name), v)
+                })
+                .collect();
+            self.call_fn(f, None, given, span)?;
+            // Each `inout` list as the run left it, for the next number.
+            for (name, _, v) in std::mem::take(&mut self.inout_out) {
+                if let Some(slot) = values.iter_mut().find(|(n, _)| *n == name) {
+                    slot.1 = v;
+                }
+            }
+        }
+        for (at, place) in lent {
+            let v = std::mem::replace(&mut values[at].1, Value::Unit);
+            self.store(&place, v, span)?;
+        }
+        Ok(Value::Unit)
+    }
+}

@@ -135,7 +135,7 @@ impl<'a> Parser<'a> {
         let fn_kw = TokenKind::Keyword(kavach_lexer::Keyword::Fn);
         *self.nth(1) == fn_kw
             || (*self.nth(1) == TokenKind::Ident
-                && matches!(self.nth_text(1), "vertex" | "fragment")
+                && matches!(self.nth_text(1), "vertex" | "fragment" | "kernel")
                 && *self.nth(2) == fn_kw)
             // `gpu(1) fn` (spec 15.6); `gpu(n) fn` too, refused later.
             || (*self.nth(1) == TokenKind::LParen

@@ -1,0 +1,17 @@
+// Rule: An index out of range in a kernel panics with the CPU's message and line.
+// Spec: 15.7, 15.2
+// expect panic
+// expect stderr: panic: index 3 is out of range: the list has 3 items
+// expect stderr:   at gpu-kernel-index-out-of-range-panics.kav:10
+
+use std.gpu
+
+gpu kernel fn shift(i: Int32, inout xs: [Int32]) {
+    xs[i] = xs[i + 1]
+}
+
+fn main() {
+    let xs: [Int32] = [1, 2, 3]
+    gpu.run(shift, xs.len(), xs)
+    print("never")
+}

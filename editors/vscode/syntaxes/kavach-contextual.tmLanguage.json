@@ -35,8 +35,8 @@
       "match": "\\bgpu(?=\\s*\\(\\s*\\d+\\s*\\)\\s+fn\\b)"
     },
     {
-      "comment": "`gpu` is a keyword only before `fn` (spec 15.1), and `vertex` and `fragment` only between `gpu` and `fn` (spec 15.3)",
-      "match": "\\b(gpu)(?:\\s+(vertex|fragment))?(?=\\s+fn\\b)",
+      "comment": "`gpu` is a keyword only before `fn` (spec 15.1), and `vertex`, `fragment` and `kernel` only between `gpu` and `fn` (spec 15.3, 15.7)",
+      "match": "\\b(gpu)(?:\\s+(vertex|fragment|kernel))?(?=\\s+fn\\b)",
       "captures": {
         "1": { "name": "storage.modifier.kavach" },
         "2": { "name": "storage.modifier.kavach" }

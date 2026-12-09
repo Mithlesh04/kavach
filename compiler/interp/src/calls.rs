@@ -77,7 +77,8 @@ impl<'a> Interp<'a> {
                     ExprKind::Call { generics, .. } => generics.as_slice(),
                     _ => &[],
                 };
-                self.method(e, base, name, generics, values, first)
+                let v = self.method(e, base, name, generics, values, first);
+                v.map(|v| self.kernel_len(e, &name.name, v))
             }
             _ => return self.call_other(e, callee, values, first),
         };
@@ -100,6 +101,10 @@ impl<'a> Interp<'a> {
         }
         if let Some(value) = self.sealed_or_made(e, callee, args) {
             return Some(value);
+        }
+        // A kernel run, its `inout` lists lent to it (spec 15.7).
+        if let Some(ran) = self.gpu_run(e, callee, args) {
+            return Some(ran);
         }
         // A sum per key in one pass (14.2); a chain as one loop (6.1).
         self.grouped_sum(e).or_else(|| self.joined_chain(e))

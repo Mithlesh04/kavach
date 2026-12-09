@@ -180,7 +180,7 @@ impl Checker<'_> {
                 Ty::Prim(Prim::Char)
             }
             Ty::List(item) => {
-                self.check_expect(index, &Ty::Prim(Prim::Int));
+                self.check_expect(index, &self.list_key_type());
                 *item
             }
             Ty::Prim(Prim::Bytes) => {

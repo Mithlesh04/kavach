@@ -105,6 +105,14 @@ impl Checker<'_> {
             }
             _ => recv,
         };
+        // A kernel's list's length is an `Int32` (spec 15.7).
+        if name.name == "len"
+            && args.is_empty()
+            && matches!(recv, Ty::List(_))
+            && self.in_gpu_kernel()
+        {
+            return Ty::Prim(Prim::Int32);
+        }
         if matches!(recv, Ty::Prim(Prim::Bytes)) && name.name == "as_list" {
             return self.bytes_as_list(generics, args, name.span);
         }

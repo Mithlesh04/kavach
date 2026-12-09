@@ -1,0 +1,16 @@
+// Rule: `kernel` is a word only between `gpu` and `fn`; elsewhere it is an ordinary name.
+// Spec: 15.7, 15.3
+// expect output: 6
+
+use std.gpu
+
+gpu kernel fn double(i: Int32, inout xs: [Int32]) {
+    xs[i] = xs[i] * 2
+}
+
+fn main() {
+    const kernel = 3
+    let xs: [Int32] = [kernel]
+    gpu.run(double, 1, xs)
+    print(xs[0])
+}

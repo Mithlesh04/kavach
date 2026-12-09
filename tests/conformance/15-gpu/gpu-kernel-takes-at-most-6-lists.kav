@@ -1,0 +1,16 @@
+// Rule: A `gpu kernel fn` takes at most 6 lists.
+// Spec: 15.7
+// expect compile error
+
+use std.gpu
+
+gpu kernel fn add(i: Int32, inout a: [Int32], b: [Int32], c: [Int32], d: [Int32], e: [Int32], f: [Int32], g: [Int32]) {     // error: takes at most 6
+    a[i] = b[i] + c[i] + d[i] + e[i] + f[i] + g[i]
+}
+
+fn main() {
+    let a: [Int32] = [0]
+    const b: [Int32] = [1]
+    gpu.run(add, 1, a, b, b, b, b, b, b)
+    print(a)
+}
