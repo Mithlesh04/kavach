@@ -48,7 +48,12 @@ if [ "$1" != "--inside" ]; then
     out=${MEMCHECK_OUT:-$repo/.kavach/memcheck}
     mkdir -p "$out" || exit 2
     dockerfile | docker build -q -t "$IMAGE" - || exit 2
-    exec docker run --rm --name "$NAME" --cpus 4 --memory=8g --memory-swap=8g \
+    # ThreadSanitizer turns address randomization off for its memory
+    # layout, a `personality` call Docker's default seccomp profile
+    # refuses; on a kernel with many random bits it can't run without.
+    seccomp=
+    case " ${*:-$CHECKS_ALL} " in *tsan*) seccomp="--security-opt seccomp=unconfined" ;; esac
+    exec docker run --rm --name "$NAME" --cpus 4 --memory=8g --memory-swap=8g $seccomp \
         -e MEMCHECK_SAMPLE -v "$repo:/src:ro" -v "$VOLUME:/target" -v "$out:/out" \
         "$IMAGE" sh /src/scripts/memcheck.sh --inside "$@"
 fi
@@ -146,6 +151,16 @@ EOF
     cat > "$1/tsan.supp" <<'EOF'
 EOF
     cat > "$1/valgrind.supp" <<'EOF'
+# glibc's loader compares the names in a library's run path with an
+# `strncmp` that reads 8 bytes at a time, past the end of the name's
+# block but not past its page (a known Valgrind false report, seen as
+# the GPU runtime loads Vulkan).
+{
+   glibc-loader-run-path-strncmp
+   Memcheck:Addr8
+   fun:strncmp
+   fun:is_dst
+}
 EOF
 }
 
@@ -193,6 +208,8 @@ for check in $checks; do
             09-concurrency/parallel-map-keeps-order-and-limit.kav
             09-concurrency/sleeping-tasks-overlap.kav
             09-concurrency/timeouts-end-a-wait.kav
+            09-concurrency/a-sleep-over-before-its-first-turn-keeps-time-order.kav
+            09-concurrency/a-waiting-put-ends-when-the-receivers-go.kav
             14-standard-library/http-idle-connections-are-closed.kav
             14-standard-library/http2-answers-come-as-they-are-ready.kav
             09-concurrency/a-stack-overflow-stops-only-its-task.kav

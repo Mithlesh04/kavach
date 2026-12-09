@@ -19,7 +19,11 @@ $found = [regex]::Match($script, "(?s)<<'DOCKERFILE'\r?\n(.*?)\r?\nDOCKERFILE")
 if (-not $found.Success) { Write-Error 'memcheck: no Dockerfile in memcheck.sh'; exit 2 }
 $found.Groups[1].Value | docker build -q -t kavach-memcheck -
 if ($LASTEXITCODE -ne 0) { exit 2 }
-docker run --rm --name kavach-memcheck --cpus 4 --memory=8g --memory-swap=8g `
+# ThreadSanitizer turns address randomization off, a `personality` call
+# Docker's default seccomp profile refuses (as in memcheck.sh).
+$seccomp = @()
+if ((-not $args) -or ($args -match 'tsan')) { $seccomp = @('--security-opt', 'seccomp=unconfined') }
+docker run --rm --name kavach-memcheck --cpus 4 --memory=8g --memory-swap=8g @seccomp `
     -e MEMCHECK_SAMPLE -v "${repo}:/src:ro" -v kavach-memcheck-target:/target -v "${out}:/out" `
     kavach-memcheck sh /src/scripts/memcheck.sh --inside @args
 exit $LASTEXITCODE
