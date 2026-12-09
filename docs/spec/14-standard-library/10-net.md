@@ -23,12 +23,13 @@ TCP connections, UDP datagrams and Unix sockets ([below](#unix-sockets)), behind
 | `sock.send(data, to) ! NetError` | Sends `data` (`Bytes`) as one datagram to the address `to` |
 | `sock.receive() -> Datagram ! NetError` | Waits for the next datagram: `Datagram(data: Bytes, from: String)`, with the sender's address |
 | `sock.address()`, `sock.close()` | As for a listener |
+| `sock.send_all(datagrams: [Datagram])`, `sock.receive_some() -> [Datagram]` | Many datagrams at a time ([below](#datagrams-in-batches)) |
 
-Waiting is waiting in the sense of 9.7: while a task waits for the network, other tasks run, and a cancelled task stops there (9.6). Every wait except `accept`, `accept_stream` and `receive` has a deadline, 30 seconds, so a server that stops answering can't hang the program: then the call fails with `TimedOut`. Copies of a `Listener`, `Connection` or `UdpSocket` share it, like `Shared` (6.2). So one task may read a connection while another writes to it: a write waiting for room doesn't hold up the read, nor the other way round. Using one needs `Net`, like `net.connect`.
+Waiting is waiting in the sense of 9.7: while a task waits for the network, other tasks run, and a cancelled task stops there (9.6). Every wait except `accept`, `accept_stream`, `receive` and `receive_some` has a deadline, 30 seconds, so a server that stops answering can't hang the program: then the call fails with `TimedOut`. Copies of a `Listener`, `Connection` or `UdpSocket` share it, like `Shared` (6.2). So one task may read a connection while another writes to it: a write waiting for room doesn't hold up the read, nor the other way round. Using one needs `Net`, like `net.connect`.
 
 A TLS listener's `accept` also runs the handshake, within the same deadline: a client that doesn't finish it is dropped, and `accept` waits for the next one. Handshakes go on side by side, so a slow or silent client holds up neither the other clients nor the program's other tasks.
 
-`.timeout(d)` (9.6) sets a wait's deadline to `d` instead: on `accept`, `read`, `write`, `send`, `receive`, `read_stream`, `write_stream`, `accept_stream`, `start_tls`, `accept_tls`, `net.connect`, `net.connect_tls` and `net.connect_quic`. When `d` passes, the call fails with `TimedOut`; a `write` may have sent part of its data by then.
+`.timeout(d)` (9.6) sets a wait's deadline to `d` instead: on `accept`, `read`, `write`, `send`, `receive`, `send_all`, `receive_some`, `read_stream`, `write_stream`, `accept_stream`, `start_tls`, `accept_tls`, `net.connect`, `net.connect_tls` and `net.connect_quic`. When `d` passes, the call fails with `TimedOut`; a `write` may have sent part of its data by then.
 
 ```kavach
 const data = try conn.read().timeout(5.seconds)
@@ -204,4 +205,25 @@ const db = try net.connect_unix("/var/run/postgresql/.s.PGSQL.5432")
 const listener = try net.listen_unix("app.sock")
 const client = try listener.accept()
 print(client.peer_user())   // 1000 on Linux, none elsewhere
+```
+
+## Datagrams in batches
+
+A game server or a relay sends and receives thousands of datagrams a second. One system call for each costs more than the datagrams themselves. These two methods carry many at a time ([decision 0209](../../decisions/0209-udp-in-batches.md)).
+
+| Method | Gives |
+|---|---|
+| `sock.send_all(datagrams: [Datagram]) ! NetError` | Sends each datagram, in order, as one datagram to the address in its `from` |
+| `sock.receive_some() -> [Datagram] ! NetError` | Waits for at least one datagram, then gives every one already waiting, up to 64, in the order they came |
+
+- **Where each goes.** For `send_all`, a `Datagram`'s `from` is the address it is sent to: one batch may go to many addresses (for a maintainer's review: the field keeps its name, so a datagram received can be answered by changing only its `data`).
+- **Checked first.** Every address is checked against `uses Net(host:, port:)` (8.1) and looked up before any datagram is sent. One that isn't allowed fails with `Denied`, one that can't be found with `Failed`, and then nothing was sent.
+- **Partly sent.** When the socket has no room for more, `send_all` waits, as `send` does. When it fails or times out on the way, the datagrams before the one that failed were sent.
+- **Waiting.** `receive_some` waits like `receive`: for as long as it takes, unless `.timeout(d)` says otherwise. `send_all` has the usual 30-second deadline. An empty list sends nothing and doesn't wait.
+- **The same datagrams.** A batch carries exactly what `send` and `receive` one at a time would: each datagram whole, with its own address, and the same losses, copies and reordering UDP always has. Only the number of system calls changes: where the system can carry several datagrams in one call, a batch uses it (decision 0209 says which, on each system).
+
+```kavach
+// A relay: everything that came, sent on to the other side.
+const got = try sock.receive_some()
+try sock.send_all(got.map(d => Datagram(data: d.data, from: peer_of(d.from))))
 ```

@@ -128,6 +128,8 @@ mod text_methods;
 mod text_views;
 mod timeouts;
 mod type_args;
+#[cfg(feature = "system")]
+mod udp_batch;
 mod value;
 mod wide;
 

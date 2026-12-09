@@ -1,0 +1,51 @@
+// Rule: `send_all` sends a list of datagrams, each to the address in its `from`, and `receive_some` waits for at least one, then gives those already waiting; a batch carries the same datagrams as `send` and `receive` would.
+// Spec: 14.10
+// expect output: 10000
+// expect output: true
+// expect output: true
+
+use std.net
+
+// Sends every datagram back to where it came from, as it is.
+fn echo(sock: UdpSocket, total: Int) ! NetError uses Net {
+    let seen = 0
+    while seen < total {
+        const got = try sock.receive_some()
+        try sock.send_all(got)
+        seen = seen + got.len()
+    }
+}
+
+fn main() ! Error {
+    const server = try net.bind("127.0.0.1:0")
+    const total = 10000
+    const task = spawn echo(server, total)
+    const client = try net.bind("127.0.0.1:0")
+    let back = 0
+    let sum = 0
+    let most = 0
+    let sent = 0
+    // 50 at a time, so the system's buffers never drop any.
+    while sent < total {
+        let batch: [Datagram] = []
+        for i in sent..sent + 50 {
+            batch.push(Datagram(data: `{i}`.bytes(), from: server.address()))
+        }
+        try client.send_all(batch)
+        sent = sent + 50
+        while back < sent {
+            const got = try client.receive_some()
+            for d in got {
+                sum = sum + (Int(d.data.text() ?? "") catch _ => 0)
+            }
+            back = back + got.len()
+            if got.len() > most {
+                most = got.len()
+            }
+        }
+    }
+    print(back)
+    print(sum == total * (total - 1) / 2)
+    print(most >= 1 and most <= 64)
+    try task.wait()
+}

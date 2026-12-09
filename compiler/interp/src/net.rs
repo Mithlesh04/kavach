@@ -16,7 +16,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 impl<'a> Interp<'a> {
-    fn net_error(&self, f: NetFail, address: &str) -> Flow<'a> {
+    pub(crate) fn net_error(&self, f: NetFail, address: &str) -> Flow<'a> {
         let at = ("address", self.str_value(address));
         let error = match f {
             NetFail::Refused => self.builtin_variant("NetError", "Refused", vec![at]),
@@ -32,7 +32,7 @@ impl<'a> Interp<'a> {
 
     /// Tries `once` until it is done or fails, or `deadline` passes.
     /// Between tries it waits for `ready`'s next event, when it can tell.
-    fn net_wait<T>(
+    pub(crate) fn net_wait<T>(
         &mut self,
         deadline: Option<Instant>,
         address: &str,
@@ -369,24 +369,11 @@ impl<'a> Interp<'a> {
                     self.net_wait(open, &address, span, (&**s, s.wants_read()), || {
                         s.recv_from()
                     })?;
-                let Some(def) = self.c.resolution.std_type("Datagram") else {
-                    return Err(self.panic("`Datagram` is missing", span));
-                };
-                let field = |name: &str, value| crate::value::Field {
-                    name: name.into(),
-                    value,
-                    secret: false,
-                };
-                Value::Record {
-                    def,
-                    args: None,
-                    life: None,
-                    name: "Datagram".into(),
-                    fields: vec![
-                        field("data", Value::Bytes(data.into())),
-                        field("from", self.str_value(&from)),
-                    ],
-                }
+                self.datagram(data, &from, span)?
+            }
+            // UDP in batches (decision 0209).
+            "send_all" | "receive_some" => {
+                return self.udp_batch(s, name, args, (deadline, open), span);
             }
             _ => return Err(self.panic(format!("a socket has no method `{name}`"), span)),
         })

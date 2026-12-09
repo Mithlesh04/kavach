@@ -98,9 +98,11 @@ pub(crate) fn conn_op(op: RtOp, a: i64, b: i64, c: i64, code: i64) -> Option<i64
     let (owns_b, owns_c) = match op {
         RtOp::NetStartTls | RtOp::NetAcceptTls | RtOp::NetSend => (true, true),
         RtOp::NetWriteStream => (false, true),
-        RtOp::NetWrite | RtOp::NetSendFile | RtOp::NetJoinMulticast | RtOp::NetLeaveMulticast => {
-            (true, false)
-        }
+        RtOp::NetWrite
+        | RtOp::NetSendFile
+        | RtOp::NetSendAll
+        | RtOp::NetJoinMulticast
+        | RtOp::NetLeaveMulticast => (true, false),
         _ => (false, false),
     };
     if owns_b {

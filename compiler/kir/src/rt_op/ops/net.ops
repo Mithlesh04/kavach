@@ -142,3 +142,10 @@ NetListenUnix,
     net.listen_unix(path: String) -> Listener ! NetError
 NetPeerUser,
     wait Connection.peer_user() -> Int?
+/// UDP in batches (spec 14.10, decision 0209): `sock.send_all(datagrams)`
+/// sends a `[Datagram]`, each to its `from`, and `sock.receive_some()`
+/// gives every datagram waiting, at least one. Both wait and can fail.
+NetSendAll,
+    wait(NetDeadline) UdpSocket.send_all([Datagram]) -> nothing ! NetError
+NetReceiveSome,
+    wait(NetDeadline) UdpSocket.receive_some() -> [Datagram] ! NetError

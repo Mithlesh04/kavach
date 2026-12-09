@@ -28,12 +28,14 @@ mod quic;
 mod ready;
 mod sendfile;
 mod tls;
+mod udp_batch;
 mod unix;
 mod upgrade;
 
 pub use connect::{Connecting, connect, connect_quic, connect_tls};
 pub use listen::{bind, listen, listen_quic, listen_tls};
 pub use tls::ClientTls;
+pub use udp_batch::{BATCH, udp_address};
 pub use unix::{connect_unix, listen_unix};
 pub use upgrade::{accept_tls, start_tls};
 

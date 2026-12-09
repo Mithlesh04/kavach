@@ -95,6 +95,7 @@ mod rt_matrix;
 mod rt_memory;
 mod rt_nan;
 mod rt_net;
+mod rt_net_batch;
 mod rt_normalize;
 pub mod rt_numbers;
 mod rt_otlp;

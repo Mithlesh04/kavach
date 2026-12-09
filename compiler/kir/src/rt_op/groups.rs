@@ -128,6 +128,8 @@ impl RtOp {
                 | RtOp::NetBind
                 | RtOp::NetSend
                 | RtOp::NetReceive
+                | RtOp::NetSendAll
+                | RtOp::NetReceiveSome
                 | RtOp::NetAccept
                 | RtOp::NetRead
                 | RtOp::NetWrite

@@ -49,7 +49,7 @@ pub(crate) fn fail(f: NetFail, address: &str) -> i64 {
 /// when it failed (the error is set) or this task is cancelled. Between
 /// tries it waits for `ready`'s next event of the kind `want` cares
 /// about, when it can tell.
-fn wait<T>(
+pub(crate) fn wait<T>(
     deadline: Option<Instant>,
     address: &str,
     line: i32,
@@ -399,6 +399,10 @@ pub fn net_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
             });
             0
         }
+        // UDP in batches (decision 0209).
+        RtOp::NetSendAll | RtOp::NetReceiveSome => {
+            crate::rt_net_batch::op(op, &s, b, code, (deadline, open), line)
+        }
         RtOp::NetReceive => match wait(open, &address, line, (&*s, s.wants_read()), || {
             s.recv_from()
         }) {
@@ -444,7 +448,7 @@ fn client_cert(n: &net::cert::CertNames, ty: Type) -> i64 {
 }
 
 /// A `Datagram(data:, from:)` record of type `ty`.
-fn datagram(data: Vec<u8>, from: &str, ty: Type) -> i64 {
+pub(crate) fn datagram(data: Vec<u8>, from: &str, ty: Type) -> i64 {
     let (bytes_ty, text_ty) = match shape(ty) {
         Shape::Record { fields, .. } if fields.len() == 2 => (fields[0].ty, fields[1].ty),
         _ => (Type::Unit, text_type()),

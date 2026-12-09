@@ -99,6 +99,8 @@ impl<'a> Lowerer<'a> {
             }
             (Some(Shape::Socket), "send") => RtOp::NetSend,
             (Some(Shape::Socket), "receive") => RtOp::NetReceive,
+            (Some(Shape::Socket), "send_all") => RtOp::NetSendAll,
+            (Some(Shape::Socket), "receive_some") => RtOp::NetReceiveSome,
             (Some(Shape::Socket), "set_no_delay") => RtOp::NetSetNoDelay,
             (Some(Shape::Socket), "join_multicast") => RtOp::NetJoinMulticast,
             (Some(Shape::Socket), "leave_multicast") => RtOp::NetLeaveMulticast,

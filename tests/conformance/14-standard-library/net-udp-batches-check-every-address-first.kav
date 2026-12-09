@@ -1,0 +1,25 @@
+// Rule: `send_all` checks every address against `uses Net(host:, port:)` before it sends any datagram: one it doesn't allow fails with `Denied`, and nothing was sent; an empty list sends nothing.
+// Spec: 14.10, 8.1
+// expect output: Denied(address: "192.0.2.1:7")
+// expect output: none sent
+// expect output: 1
+
+use std.net
+
+fn send(sock: UdpSocket, batch: [Datagram]) -> String uses Net(host: "127.0.0.1") {
+    sock.send_all(batch) catch e => return `{e}`
+    "sent"
+}
+
+fn main() ! NetError {
+    const server = try net.bind("127.0.0.1:0")
+    const client = try net.bind("127.0.0.1:0")
+    const ok = Datagram(data: "a".bytes(), from: server.address())
+    const bad = Datagram(data: "b".bytes(), from: "192.0.2.1:7")
+    print(send(client, [ok, bad]))
+    try client.send_all([])
+    const nothing = server.receive_some().timeout(100.ms) catch _ => []
+    print(if nothing.len() == 0 { "none sent" } else { "sent" })
+    try client.send_all([ok])
+    print((try server.receive_some()).len())
+}

@@ -49,6 +49,8 @@ fn waits(op: RtOp) -> bool {
             | RtOp::NetAcceptTls
             | RtOp::NetSend
             | RtOp::NetReceive
+            | RtOp::NetSendAll
+            | RtOp::NetReceiveSome
             | RtOp::NetAccept
             | RtOp::NetRead
             | RtOp::NetWrite
