@@ -2,7 +2,7 @@
 
 - **Status:** Proposed (the way, the system's frameworks with packets in and out, a maintainer's choice, 2026-12-08; the API, the crate features and the points marked in spec 14.38 wait for review)
 - **Date:** 2026-12-09
-- **Changes:** `std.video` (spec [14.38](../spec/14-standard-library/38-video.md)), a new `runtime/video` crate when it is built, and a new `unsafe` exception in `AGENTS.md` section 8 for its Media Foundation calls
+- **Changes:** `std.video` (spec [14.38](../spec/14-standard-library/38-video.md)), a new `runtime/video` crate, and a new `unsafe` exception in `AGENTS.md` section 8 for its Media Foundation calls
 
 ## Context
 
@@ -29,11 +29,11 @@ Written 2026-12-09 from the licence holders' published terms as known then, not 
 - **Linux, for later:** some distributions build Mesa's VA-API drivers without H.264 and HEVC for patent reasons (Fedora since its release 37), so H.264 can be `Unavailable` on Linux where AV1 is not. Kavach would not work around that by shipping a codec.
 - **Rejected because of licences:** x264 (GPL: every program that records would be GPL), FFmpeg's `libavcodec` (LGPL or GPL by build, and Kavach would ship the codecs, so be the patent licensee), OpenH264 built from source (BSD, but Cisco pays the H.264 royalty only for its own binary, fetched at run time; built by Kavach, the royalty would be Kavach's).
 
-## Crates: candidates, none added until a maintainer says yes
+## Crates
 
-- **Windows, now:** the `windows` crate 0.62, already in the build (through `gpu-allocator`, and named by `runtime/window`), with its Media Foundation features (`Win32_Media_MediaFoundation`, and those for `ICodecAPI` and the DXGI device manager when the no-copy path comes). Not a new crate, but new features and a new crate of ours, `runtime/video`, so asked here. Its COM calls are `unsafe`: `AGENTS.md` section 8 gets a line for them, each with a `SAFETY:` comment, as `runtime/window`'s OLE calls have (decision 0203).
+- **Windows, chosen:** the `windows` crate 0.62, already in the build (through `gpu-allocator`, and named by `runtime/window`), with its features for Media Foundation, COM and the `VARIANT`s `ICodecAPI` takes (`Win32_Media_MediaFoundation`, `Win32_System_Com`, `Win32_System_Ole`, `Win32_System_Variant`; the DXGI device manager's when the no-copy path comes). No new crate, only new features, in a new crate of ours, `runtime/video`. Its Media Foundation and COM calls are `unsafe`, so they are all in one file, `runtime/video/src/media_foundation.rs`, each with a `SAFETY:` comment, as `runtime/window`'s OLE calls are (decision 0203); `AGENTS.md` section 8 names it.
 - **Linux, later:** `cros-libva` (BSD-3-Clause, ChromeOS's bindings over `libva`), or Vulkan Video through `ash`, already in the build through wgpu. The choice waits for task 52 and a machine with an Intel or AMD GPU.
-- **Testing the encoder:** (a) Media Foundation's own decoder on the same PC, no new crate, which task 53 builds anyway; (b) the `openh264` crate as a dev-dependency only, never shipped, as a decoder from another maker. Recommended: (a), with one clip checked by hand in a second player.
+- **Testing the encoder:** (a) Media Foundation's own decoder on the same PC, no new crate, which task 53 builds anyway; (b) the `openh264` crate as a dev-dependency only, never shipped, as a decoder from another maker. Recommended: (a), with one clip checked by hand in a second player. Until task 53 builds (a), the tests check each packet's form: the order, the key packets and their parameter sets.
 
 ## Consequences
 

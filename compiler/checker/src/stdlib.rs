@@ -31,6 +31,7 @@ pub const MODULES: &[(&str, Option<&str>)] = &[
     ("window", Some("Window")),
     ("input", Some("Input")),
     ("audio", Some("Audio")),
+    ("video", None),
     ("image", None),
     ("font", None),
     ("app", Some("Fs")),
@@ -204,10 +205,14 @@ impl Checker<'_> {
             // std.crypto's hashes (spec 14.19): no capability.
             ("crypto", _) => self.crypto_signature(name)?,
             // The rest of std.base64, std.compress and std.devices, and
-            // the hooks of windows, sound, pictures and drawing (spec
-            // 14.22, 14.27, 14.29, 14.24), are in the catalog; a name it
-            // doesn't have gets the message `crypto`'s does.
-            ("base64" | "compress" | "devices" | "window" | "audio" | "image" | "gpu", _) => {
+            // the hooks of windows, sound, video, pictures and drawing
+            // (spec 14.22, 14.27, 14.38, 14.29, 14.24), are in the
+            // catalog; a name it doesn't have gets the message `crypto`'s
+            // does.
+            (
+                "base64" | "compress" | "devices" | "window" | "audio" | "video" | "image" | "gpu",
+                _,
+            ) => {
                 return None;
             }
             // Gamepads (spec 14.26), behind `Input`.

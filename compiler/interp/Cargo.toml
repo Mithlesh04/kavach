@@ -15,6 +15,7 @@ kavach-runtime-net = { path = "../../runtime/net", default-features = false }
 kavach-runtime-window = { path = "../../runtime/window", optional = true }
 kavach-runtime-input = { path = "../../runtime/input", optional = true }
 kavach-runtime-audio = { path = "../../runtime/audio", optional = true }
+kavach-runtime-video = { path = "../../runtime/video", optional = true }
 kavach-runtime-watch = { path = "../../runtime/watch", optional = true }
 kavach-runtime-image = { path = "../../runtime/image" }
 kavach-runtime-font = { path = "../../runtime/font" }
@@ -31,7 +32,7 @@ kavach-resolver = { path = "../resolver" }
 
 [features]
 default = ["system"]
-# Windows, input devices, sound, file watching, dialogs, GPUs, other
+# Windows, input devices, sound, video, file watching, dialogs, GPUs, other
 # programs, sockets, the clipboard, serial ports and zstd. Off only in the
 # browser playground (decision 0170): its calls are refused there
 # (`src/left_out.rs`), and tasks with them, as it has no threads.
@@ -43,6 +44,7 @@ system = [
     "dep:kavach-runtime-window",
     "dep:kavach-runtime-input",
     "dep:kavach-runtime-audio",
+    "dep:kavach-runtime-video",
     "dep:kavach-runtime-watch",
     "dep:kavach-runtime-dialog",
     "dep:kavach-runtime-process",

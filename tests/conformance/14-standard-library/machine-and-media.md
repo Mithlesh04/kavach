@@ -1,6 +1,6 @@
 # 14. Standard library: the machine and media
 
-Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14.22), std.gpu (14.24), std.system (14.25), std.input (14.26), std.audio (14.27), std.vec (14.28), std.image (14.29), std.app (14.30) and std.font (14.31). Part of the [14-standard-library](README.md) list; format: [../README.md](../README.md).
+Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14.22), std.gpu (14.24), std.system (14.25), std.input (14.26), std.audio (14.27), std.vec (14.28), std.image (14.29), std.app (14.30), std.font (14.31) and std.video (14.38). Part of the [14-standard-library](README.md) list; format: [../README.md](../README.md).
 
 | Spec | Test | Rule | Expects |
 |---|---|---|---|
@@ -399,3 +399,6 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.33 | [tensor-sample-top-k-keeps-the-largest.kav](tensor-sample-top-k-keeps-the-largest.kav) | `sample` with `top_k: k` draws only from the `k` largest logits. | runs |
 | 14.33 | [tensor-sample-top-p-keeps-the-fewest.kav](tensor-sample-top-p-keeps-the-fewest.kav) | `sample` with `top_p: p` draws only from the fewest most likely indexes whose probabilities reach `p`. | runs |
 | 14.33 | [tensor-sample-needs-one-dimension.kav](tensor-sample-needs-one-dimension.kav) | `sample` requires logits in a tensor of one dimension; another breaks its contract. | panic |
+| 14.38 | [a-video-encoder-takes-even-sizes-from-64.kav](a-video-encoder-takes-even-sizes-from-64.kav) | `video.encoder` takes an even width and height from 64 to 4,096 and 1 to 240 pictures a second; another number breaks its contract and panics, before any system encoder is asked. | panic |
+| 14.38 | [an-aac-encoder-takes-two-rates.kav](an-aac-encoder-takes-two-rates.kav) | `video.aac_encoder` takes a rate of 44,100 or 48,000 frames a second and 1 or 2 channels; another rate breaks its contract and panics. | panic |
+| 14.38 | [video-encoders-need-no-capability.kav](video-encoders-need-no-capability.kav) | Making a video or AAC encoder needs no capability: it turns data into data. Where the system has no encoder for what was asked, making one is `Unavailable`; where it has one, the encoder keeps what it was made with. | runs |

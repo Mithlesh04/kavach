@@ -1,0 +1,24 @@
+// Rule: Making a video or AAC encoder needs no capability: it turns data into data. Where the system has no encoder for what was asked, making one is `Unavailable`; where it has one, the encoder keeps what it was made with.
+// Spec: 14.38
+// expect output: true
+// expect output: true
+
+use std.video
+
+fn pictures() -> Bool {
+    const enc = video.encoder(1080, 1920, 30) catch _ => return true
+    enc.width == 1080 and enc.height == 1920 and enc.fps == 30 and enc.codec == VideoCodec.H264
+}
+
+fn sound() -> Bool {
+    const enc = video.aac_encoder(48_000, 2) catch e => return match e {
+        VideoError.Unavailable(_) => true,
+        _ => false,
+    }
+    enc.rate == 48_000 and enc.channels == 2
+}
+
+fn main() {
+    print(pictures())
+    print(sound())
+}

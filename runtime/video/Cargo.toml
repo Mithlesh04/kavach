@@ -1,0 +1,24 @@
+[package]
+name = "kavach-runtime-video"
+description = "Video for std.video (spec 14.38): canvases into H.264 or AV1 packets and sound into AAC packets, through the system's own encoders"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+# Media Foundation's encoders on Windows (decision 0214), called by hand
+# in `src/media_foundation.rs`. No new crate: `windows` 0.62 is in the
+# build already, through `gpu-allocator`; these are its features for
+# Media Foundation, COM and the `VARIANT`s `ICodecAPI` takes.
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Media_MediaFoundation",
+    "Win32_System_Com",
+    "Win32_System_Ole",
+    "Win32_System_Variant",
+] }
+
+[lints]
+workspace = true

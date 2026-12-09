@@ -86,6 +86,7 @@ const BUILTIN: [(&str, &str); 83] = [
     ),
     ("std.input", include_str!("../../../stdlib/input/input.kav")),
     ("std.audio", include_str!("../../../stdlib/audio/audio.kav")),
+    ("std.video", include_str!("../../../stdlib/video/video.kav")),
     ("std.vec", include_str!("../../../stdlib/vec/vec.kav")),
     ("std.image", include_str!("../../../stdlib/image/image.kav")),
     ("std.font", include_str!("../../../stdlib/font/font.kav")),

@@ -1,0 +1,142 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.video (spec 14.38, decision 0214): canvases into H.264 or AV1
+// packets, and sound into AAC packets, through the system's own
+// encoders. The runtime keeps the encoders and the packets they made by
+// number (`runtime/video`); this file gives them their methods.
+
+use std.video
+use std.gpu
+use std.gpu.{Canvas}
+use std.audio
+use std.audio.{Sound}
+
+/// Why there is no encoder for what was asked (the system has none, or
+/// it stopped working), or why some bytes can't be decoded.
+pub type VideoError = Unavailable(reason: String) | BadVideo(reason: String)
+
+/// How pictures are compressed: H.264 plays everywhere; AV1 makes
+/// smaller files, where the GPU has an AV1 encoder.
+pub type VideoCodec = H264 | AV1
+
+/// The compressed bytes of one picture or one piece of sound; `at`: the
+/// picture's number from 0, or the sound's first frame; `key`: a decoder
+/// can start from it with nothing before it.
+pub type Packet {
+    pub data: Bytes
+    pub at: Int
+    pub key: Bool
+}
+
+/// The runtime's number for `codec`, in the order of `VideoCodec`.
+fn codec_number(codec: VideoCodec) -> Int
+    example codec_number(VideoCodec.H264) == 0
+    example codec_number(VideoCodec.AV1) == 1
+{
+    match codec {
+        VideoCodec.H264 => 0,
+        VideoCodec.AV1 => 1,
+    }
+}
+
+/// The packets encoder `id` made, as `info` names them: their `at`, then
+/// 1 for a key one or 0, for each.
+fn taken(id: Int, info: [Int]) -> [Packet] {
+    let packets: [Packet] = []
+    for i in 0..info.len() / 2 {
+        packets.push(Packet(data: video.take_id(id), at: info[2 * i], key: info[2 * i + 1] == 1))
+    }
+    packets
+}
+
+extend Canvas {
+    /// The runtime's number for the canvas, whose pixels an encoder reads.
+    fn video_number(self) -> Int {
+        self.id
+    }
+}
+
+extend Sound {
+    /// The runtime's number for the sound, whose samples an encoder reads.
+    fn video_number(self) -> Int {
+        self.id
+    }
+}
+
+/// Turns pictures drawn into a canvas into packets, each made knowing
+/// the ones before it.
+pub type VideoEncoder: Drop {
+    id: Int
+    pub width: Int
+    pub height: Int
+    pub fps: Int
+    pub codec: VideoCodec
+
+    /// Hands it the canvas's picture, as its last frame shown left it, as
+    /// the next picture: the packets that are ready, none or more.
+    pub fn encode(self, canvas: Canvas) -> [Packet] ! VideoError uses Window
+        require canvas.width == self.width and canvas.height == self.height and not video.finished_id(self.id)
+    {
+        const pixels = gpu.canvas_pixels_id(canvas.video_number())
+        taken(self.id, try video.encode_id(self.id, pixels))
+    }
+
+    /// The packets of the pictures it still holds; the stream ends here.
+    pub fn finish(self) -> [Packet] ! VideoError
+        require not video.finished_id(self.id)
+    {
+        taken(self.id, try video.finish_id(self.id))
+    }
+
+    fn drop(self) {
+        video.drop_id(self.id)
+    }
+}
+
+/// An encoder of pictures `width` × `height` pixels, `fps` a second,
+/// into `codec`'s packets.
+pub fn encoder(width: Int, height: Int, fps: Int, codec: VideoCodec = VideoCodec.H264) -> VideoEncoder ! VideoError
+    require width % 2 == 0 and height % 2 == 0 and width >= 64 and width <= 4096 and height >= 64 and height <= 4096
+    require fps >= 1 and fps <= 240
+{
+    const id = try video.encoder_id(codec_number(codec), [width, height, fps])
+    VideoEncoder(id: id, width: width, height: height, fps: fps, codec: codec)
+}
+
+/// Turns sound into AAC-LC packets of 1,024 frames each, for a clip.
+pub type AacEncoder: Drop {
+    id: Int
+    pub rate: Int
+    pub channels: Int
+
+    /// The packets of `sound` after the sound it was given before; the
+    /// last few frames wait for the next call.
+    pub fn encode(self, sound: Sound) -> [Packet] ! VideoError
+        require sound.rate == self.rate and sound.channels == self.channels and not video.finished_id(self.id)
+    {
+        taken(self.id, try video.aac_encode_id(self.id, sound.video_number()))
+    }
+
+    /// The packets of the frames it still holds, the last one filled out
+    /// with silence; the stream ends here.
+    pub fn finish(self) -> [Packet] ! VideoError
+        require not video.finished_id(self.id)
+    {
+        taken(self.id, try video.finish_id(self.id))
+    }
+
+    fn drop(self) {
+        video.drop_id(self.id)
+    }
+}
+
+/// An encoder of sound at `rate` frames a second (44,100 or 48,000) with
+/// 1 or 2 `channels`.
+pub fn aac_encoder(rate: Int, channels: Int) -> AacEncoder ! VideoError
+    require (rate == 44_100 or rate == 48_000) and channels >= 1 and channels <= 2
+{
+    const id = try video.aac_encoder_id(rate, channels)
+    AacEncoder(id: id, rate: rate, channels: channels)
+}

@@ -1,4 +1,4 @@
-// RtOp, media: windows, input, audio, images and fonts (moved out of system.ops, 2026-12-08)
+// RtOp, media: windows, input, audio, images, fonts and video (moved out of system.ops, 2026-12-08)
 
 /// `std.window` (spec 14.22), by the window's number: open (title and
 /// the list of settings, both owned; can fail), the events as numbers (wait), their texts,
@@ -228,3 +228,27 @@ AudioOpusDrop,
 /// (`runtime/native/src/rt_image.rs`).
 ImageDecode16,
     std image.decode16_id(bytes: Bytes, most: Int) -> Int ! ImageError
+/// Video (spec 14.38, decision 0214): an encoder of codec `a` (0 H.264,
+/// 1 AV1) for the width, height and pictures a second in list `b`
+/// (owned), or of AAC at rate `a` with `b` channels; the next picture,
+/// the canvas's pixels `b` (owned), or the sound numbered `b`, for
+/// encoder `a`; ending its stream; each giving the `at` and key (1 or 0)
+/// of the packets ready, two numbers a packet (can fail); the bytes of
+/// its next packet (owned); whether its stream has ended; and letting it
+/// go (`runtime/native/src/rt_video.rs`).
+VideoEncoder,
+    std video.encoder_id(codec: Int, size: [Int]) -> Int ! VideoError
+VideoAacEncoder,
+    std video.aac_encoder_id(rate: Int, channels: Int) -> Int ! VideoError
+VideoEncode,
+    std video.encode_id(id: Int, pixels: Bytes) -> [Int] ! VideoError
+VideoAacEncode,
+    std video.aac_encode_id(id: Int, sound: Int) -> [Int] ! VideoError
+VideoFinish,
+    std video.finish_id(id: Int) -> [Int] ! VideoError
+VideoTake,
+    std video.take_id(id: Int) -> Bytes
+VideoFinished,
+    std video.finished_id(id: Int) -> Bool
+VideoDrop,
+    std video.drop_id(id: Int)

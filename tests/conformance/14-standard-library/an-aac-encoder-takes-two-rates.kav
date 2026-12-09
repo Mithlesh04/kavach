@@ -1,0 +1,11 @@
+// Rule: `video.aac_encoder` takes a rate of 44,100 or 48,000 frames a second and 1 or 2 channels; another rate breaks its contract and panics.
+// Spec: 14.38
+// expect panic: contract failed
+
+use std.video
+
+fn main() ! VideoError {
+    const rate = [22_050][0]                        // not one of the two
+    const enc = try video.aac_encoder(rate, 2)
+    print(enc.rate)
+}

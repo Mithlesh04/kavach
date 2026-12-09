@@ -68,4 +68,4 @@
 | `std.clipboard` | The system clipboard (14.17) | `Clipboard` |
 | `std.uuid` | UUIDs: reading, writing, `v4` and `v7` (14.36) | `Random` to make one |
 | `std.memo` | A function's last result, kept while its props stay the same (14.37) | none |
-| `std.video` | Video packets from canvases and pictures from packets, through the system's own frameworks (14.38; not built yet) | none; `Window` to read a canvas or make a texture |
+| `std.video` | Video packets from canvases and pictures from packets, through the system's own frameworks (14.38; encoding built on Windows, decoding not yet) | none; `Window` to read a canvas or make a texture |

@@ -143,6 +143,13 @@ pub fn info(n: i64) -> (i64, i64, i64) {
     })
 }
 
+/// Sound `n`'s samples, interleaved with its channels, for an encoder
+/// (spec 14.38); none once it is gone.
+pub fn samples(n: i64) -> Vec<f32> {
+    let sound = store().sounds.get(&n).cloned();
+    sound.map(|s| s.samples.clone()).unwrap_or_default()
+}
+
 /// Lets sound `n` go; voices playing it play on.
 pub fn drop_sound(n: i64) {
     store().sounds.remove(&n);

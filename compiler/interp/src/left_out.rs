@@ -4,7 +4,7 @@
 
 //! What a build without the `system` feature leaves out: the browser
 //! playground's (decision 0170), which has no windows, input devices,
-//! sound, file watching, dialogs, GPUs, other programs, sockets or
+//! sound, video, file watching, dialogs, GPUs, other programs, sockets or
 //! threads. Without the `crypto` feature, `std.random`'s and
 //! `std.crypto`'s system generator is left out too. A call to one fails
 //! as it does on a machine without the thing, where the spec has such an
@@ -56,6 +56,9 @@ fn left_out(module: &str, name: &str, args: &crate::calls::Args<'_>) -> Option<A
                 "play_id" | "listen_id" | "voice_id" | "stream_id" | "record_id" | "use_output_id",
             ) => Answer::Unavailable("AudioError", "sound"),
             ("audio", "outputs_id" | "inputs_id") => Answer::Nothing,
+            ("video", "encoder_id" | "aac_encoder_id") => {
+                Answer::Unavailable("VideoError", "video encoders")
+            }
             ("app", "open_id") => Answer::Unavailable("AppError", "other programs"),
             ("app", "secret_get_id" | "secret_set_id" | "secret_remove_id") => {
                 Answer::Unavailable("AppError", "secret store")
@@ -65,6 +68,7 @@ fn left_out(module: &str, name: &str, args: &crate::calls::Args<'_>) -> Option<A
             ("window", _) | ("app", "dialog_id") => Answer::Stop("Window"),
             ("input", _) => Answer::Stop("Input"),
             ("audio", _) => Answer::Stop("Audio"),
+            ("video", _) => Answer::Stop("video"),
             ("process", _) => Answer::Stop("Process"),
             ("system", _) | ("app" | "font", "machine_text_id") => Answer::Stop("System"),
             ("net", _) => Answer::Stop("Net"),

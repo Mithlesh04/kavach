@@ -95,6 +95,10 @@ pub(crate) fn op_entries() -> Vec<RuntimeFn> {
             kavach_runtime_native::kv_rt_audio as *const u8,
         ),
         (
+            "kv_rt_video",
+            kavach_runtime_native::kv_rt_video as *const u8,
+        ),
+        (
             "kv_rt_text_methods",
             kavach_runtime_native::kv_rt_text_methods as *const u8,
         ),

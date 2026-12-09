@@ -1,0 +1,11 @@
+// Rule: `video.encoder` takes an even width and height from 64 to 4,096 and 1 to 240 pictures a second; another number breaks its contract and panics, before any system encoder is asked.
+// Spec: 14.38
+// expect panic: contract failed
+
+use std.video
+
+fn main() ! VideoError {
+    const width = [1081][0]                         // odd: 4:2:0 needs whole 2 × 2 blocks
+    const enc = try video.encoder(width, 1920, 30)
+    print(enc.width)
+}

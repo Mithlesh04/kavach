@@ -93,6 +93,11 @@ impl RtOp {
                 | RtOp::AudioRecord
                 | RtOp::AudioUseOutput
                 | RtOp::AudioOpusDecode
+                | RtOp::VideoEncoder
+                | RtOp::VideoAacEncoder
+                | RtOp::VideoEncode
+                | RtOp::VideoAacEncode
+                | RtOp::VideoFinish
                 | RtOp::ClipReadText
                 | RtOp::ClipWriteText
                 | RtOp::ClipReadImage
@@ -203,6 +208,8 @@ impl RtOp {
             "kv_rt_input"
         } else if group("Audio") {
             "kv_rt_audio"
+        } else if group("Video") {
+            "kv_rt_video"
         } else if group("Text") {
             "kv_rt_text_methods"
         } else if group("Window") {

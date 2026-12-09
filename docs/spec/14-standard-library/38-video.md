@@ -1,6 +1,6 @@
 # 14.38 std.video
 
-*Not built yet: encoding on Windows comes first (to-do, step 7 item 3, clip recording), then decoding; other systems later.*
+*Built: encoding on Windows (`encoder` and `aac_encoder`). Not built yet: decoding (`decoder`), which comes next, and other systems.*
 
 Video through the system's own media framework ([decision 0214](../../decisions/0214-video-through-the-systems-frameworks.md)). An **encoder** takes pictures drawn into a canvas (14.24.1) and gives compressed **packets**; a **decoder** takes packets and gives each picture as a texture to draw (14.24). The system's encoders and decoders use the GPU's video hardware where it has some, so Kavach ships no codec of its own.
 
@@ -44,6 +44,7 @@ fn record_clip() -> [Packet] ! Error uses Window {
 - A **packet** is `Packet(data: Bytes, at: Int, key: Bool)`: the compressed bytes of one picture, the number of that picture from 0 (so it is shown at `at / fps` seconds), and whether it is a **key** packet, one a decoder can start from with nothing before it.
 - The packets come in the order the pictures went in: no picture is held back to be sent after a later one (H.264 without B-frames). So a file's decoding order and showing order are the same. (for a maintainer's review)
 - An H.264 packet holds the picture's units in the Annex B form, each after a start code (`00 00 00 01`), and a key packet starts with the stream's parameter sets (SPS and PPS). An MP4 package turns them into the lengths and the `avcC` box MP4 keeps. An AV1 packet is one temporal unit of OBUs, as MP4 and WebM keep them, and a key packet starts with the sequence header. (for a maintainer's review)
+- An H.264 stream is of the High profile, which phones and video sites play. (for a maintainer's review)
 - A key packet comes every 2 seconds of pictures, and the first packet is one, so a player can start or seek every 2 seconds. (for a maintainer's review)
 - The bit rate is chosen from the size: `width * height * fps / 8` bits a second, about 7.8 Mb/s for 1080 × 1920 at 30 a second. It can't be set yet. (for a maintainer's review)
 - `width` and `height` are even numbers from 64 to 4,096, and `fps` 1 to 240; another number breaks `encoder`'s `require` (chapter 7), so it panics. The system's encoder may refuse a size inside those, as a large one on an older GPU: that is `Unavailable`. A canvas of another size than the encoder's breaks `encode`'s `require`.
