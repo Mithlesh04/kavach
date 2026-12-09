@@ -66,7 +66,7 @@ The code is in [runtime/native/src/text_items.rs](../../runtime/native/src/text_
 
 ## Lists by columns
 
-A record type that implements `Columns` (spec [2.26](../spec/02-types/26-column-layouts.md), [decision XXXX](../decisions/XXXX-column-layouts.md)) is flat in another order: each field is a column of its own, as C++'s struct of arrays.
+A record type that implements `Columns` (spec [2.26](../spec/02-types/26-column-layouts.md), [decision 0218](../decisions/0218-column-layouts.md)) is flat in another order: each field is a column of its own, as C++'s struct of arrays.
 
 ```
 by rows:     [x0 y0 x1 y1 x2 y2 …]
