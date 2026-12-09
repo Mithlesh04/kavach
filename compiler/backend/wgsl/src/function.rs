@@ -38,7 +38,11 @@ impl<'p> Writer<'p> {
         if let Some(name) = self.names.get(&fid) {
             return Some(name.clone());
         }
-        let name = format!("f{fid}");
+        // `f16`, `f32` and `f64` are WGSL's own names, never a function's.
+        let name = match fid {
+            16 | 32 | 64 => format!("f{fid}_"),
+            _ => format!("f{fid}"),
+        };
         self.names.insert(fid, name.clone());
         let f = self.program().functions.get(fid as usize)?;
         let kernel = !lists.is_empty();
