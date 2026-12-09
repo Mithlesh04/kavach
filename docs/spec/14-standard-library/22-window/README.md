@@ -29,6 +29,8 @@ A function that only draws needs no `Input`, so it can't read what a person type
 | `win.present(pixels, width, height) ! WindowError` | Shows a picture of the program's own pixels in the window, with no GPU (14.22.5) |
 | `win.start_drag_out(files, text) -> DragOutcome` | Drags files or text out of the window to another program, and says how it ended (14.22.7) |
 | `win.set_accessibility(tree)`, `win.update_accessibility(nodes)`, `win.accessibility()` | Tells screen readers what is in the window, as a tree of `AccessNode`s, and changes it (14.22.8) |
+| `win.set_menu(items) ! WindowError` | Gives the window the system's menu bar (14.22.9) |
+| `win.show_menu(items, x, y) ! WindowError` | Opens the system's menu at a place in the window, as a right click does (14.22.9) |
 | `win.close()` | Closes the window; a window is closed anyway when its last holder ends. After it, the window has no events left to give |
 
 `title()`, as `cursor()` (14.22.3), gives what the program set, not what the system shows, so it is the same under `kavach test`'s fake window (11.5), and after `close()`:
@@ -72,6 +74,7 @@ print(win.title())                      // notes.txt - Editor
 | `Pinch(scale: Float, phase: String)` | Two fingers on a touchpad moved apart or together: multiply the zoom by `scale` (14.22.7) |
 | `Rotate(degrees: Float, phase: String)` | Two fingers on a touchpad turned by `degrees`, anticlockwise above 0 (14.22.7) |
 | `AccessAction(id: Int, action: String)` | A screen reader asks for `action`, such as `Click`, on the node `id` of the window's accessibility tree (14.22.8) |
+| `MenuChosen(id: String)` | The person picked the menu item with this `id` (14.22.9) |
 
 The events from `Key` to `Composing`, but `Redraw` and `Woken`, come only after `listen_input()`, and so do `Pinch` and `Rotate`. Gamepad events come to every window that listens to input.
 
@@ -111,7 +114,7 @@ win.run(e => match e {
 ```
 
 - The system's event loop runs on a thread of the runtime's own, so a slow frame never freezes a window.
-- `window.open_id`, `events_id`, `texts_id`, `listen_id`, `size_id`, `scale_id`, `set_title_id`, `set_fullscreen_id`, `lock_cursor_id`, `wake_id`, `text_input_id`, `caret_id`, `set_id`, `info_id`, `monitors_id`, `monitor_names_id`, `preferences_id`, `present_id`, `drag_out_id`, `access_id`, `access_numbers_id`, `access_texts_id` and `close_id` are what `open` and the methods are built on, by the window's number.
+- `window.open_id`, `events_id`, `texts_id`, `listen_id`, `size_id`, `scale_id`, `set_title_id`, `set_fullscreen_id`, `lock_cursor_id`, `wake_id`, `text_input_id`, `caret_id`, `set_id`, `info_id`, `monitors_id`, `monitor_names_id`, `preferences_id`, `present_id`, `drag_out_id`, `menu_id`, `access_id`, `access_numbers_id`, `access_texts_id` and `close_id` are what `open` and the methods are built on, by the window's number.
 - Under `kavach test`, `Window` and `Input` are faked (11.5): a window lives in memory, shows nothing, and gets generated events that end in `Closed`; a `test` block chooses its own with `with Window = fake(events: [...])` (11.8).
 
 ## Sections
@@ -128,6 +131,7 @@ Each section is a file of its own: new sections go at the end, with the next num
 | 14.22.6 Window state | [06-window-state.md](06-window-state.md) |
 | 14.22.7 Dragging out and gestures | [07-dragging-out-and-gestures.md](07-dragging-out-and-gestures.md) |
 | 14.22.8 Accessibility | [08-accessibility.md](08-accessibility.md) |
+| 14.22.9 Menus | [09-menus.md](09-menus.md) |
 
 ## Open questions
 
@@ -155,3 +159,5 @@ Each section is a file of its own: new sections go at the end, with the next num
 - For a maintainer's review (14.22.7): `start_drag_out` gives a union of four, `DragOutcome`, not an error, as a drag given up is no failure; files are offered to be copied only, never moved, so a file manager (which on Windows moves a file dropped within one drive) never takes away a file the program keeps, while text may be moved, so an editor can cut what was dragged; it needs `Window` only, not `Clipboard`, as the person carries the data over themselves; relative paths are made full from the current folder, and files are not checked; called with no mouse button held, it starts nothing and gives `Cancelled`, rather than dropping at once where the pointer is; the calling task waits for the drop. Left for later: a picture under the pointer while dragging (the system's own is used), other kinds of data (pictures, links, HTML), where the drop happened, and dragging out on Linux and macOS.
 - For a maintainer's review (14.22.7): Windows' drag is OLE's `DoDragDrop`, called by hand (a maintainer chose it 2026-12-09, [decision 0200](../../../decisions/0200-dragging-data-out.md), with its `unsafe` in [decision 0203](../../../decisions/0203-ole-drag-out-on-windows.md)); text dragged with files is only copied; while the drag runs, the window's events and pictures given to `present` wait on the event loop's thread, and come after it.
 - For a maintainer's review (14.22.8): the tree is a list of plain records with the parent's `children` as ids, as AccessKit takes it, not nested records, so a change gives only the nodes that changed; a broken tree, two `Focused` nodes in one call, and an update before any tree are panics, not errors, as they are mistakes in the program; roles and states are closed unions of the common parts only (tables, trees, tooltips and menu bars later); which actions a node is offered follows from its role and states, not from a field of its own; `value` is text only (a slider's number, smallest and largest value, and the `SetValue` action, which carries a value the event has no field for, later); `AccessAction` comes without `listen_input()`; bounds are in pixels from the window's top left, as `set_caret` takes them; `accessibility()` reads the kept tree back, as `title()` does, for tests and for checking.
+- For a maintainer's review (14.22.9): menus are lists of a union, `MenuItem`, given whole to `set_menu` and `show_menu`, not objects the program changes item by item, so the program keeps their state and sets the menu again; a pick is an event, `MenuChosen`, also for `show_menu`, which doesn't wait; shortcuts are text checked by a contract, keys named by their place as `Key` names them, with `Meta` for Command; `&` marks a label's key as Windows writes it; `MenuChosen` comes without `listen_input()`; `x` and `y` are `Float`s, as `MouseMoved` gives them; the methods fail with the existing `WindowError.Unavailable` where menus aren't built, rather than a new error. Left for later: icons in items, radio groups, the system's own items (Copy, Paste, the macOS application menu), and menus on Linux (GTK, which `winit` doesn't use) and macOS.
+- For a maintainer's review (14.22.9): how Windows' menus are made, through the `muda` crate or by the system's calls, is [decision XXXX](../../../decisions/XXXX-native-menus.md), still to be chosen; until then Windows gives `Unavailable` too.

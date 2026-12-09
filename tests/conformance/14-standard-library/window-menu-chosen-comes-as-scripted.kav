@@ -1,0 +1,13 @@
+// Rule: A scripted `MenuChosen` comes to the fake window as the person's pick would, with no `listen_input()`, in the order scripted.
+// Spec: 14.22.9, 11.8
+// expect test pass
+
+use std.window
+
+test "the person picks Save, then Quit" uses Window with Window = fake(events: [Event.MenuChosen(id: "save"), Event.MenuChosen(id: "quit")]) {
+    const win = try window.open("Editor", 800, 600)
+    try win.set_menu([MenuItem.Item(id: "save", label: "&Save"), MenuItem.Item(id: "quit", label: "E&xit")])
+    assert win.events() == [Event.MenuChosen(id: "save")]
+    assert win.events() == [Event.MenuChosen(id: "quit")]
+    assert win.events() == []
+}

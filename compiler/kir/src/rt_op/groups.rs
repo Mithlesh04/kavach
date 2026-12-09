@@ -55,6 +55,7 @@ impl RtOp {
                 | RtOp::CompressDecode
                 | RtOp::WindowOpen
                 | RtOp::WindowPresent
+                | RtOp::WindowMenu
                 | RtOp::RunStart
                 | RtOp::FsWriterOpen
                 | RtOp::FsWriterWrite

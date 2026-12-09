@@ -1,0 +1,152 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.window.menus (spec 14.22.9): the system's menu bar and the menu a
+// right click opens. A menu goes to the runtime as six texts an item
+// (`runtime/window/src/menus.rs`); a pick comes back as
+// `Event.MenuChosen`. `std.window` brings this in, so every window has
+// the methods.
+
+use std.window
+use std.window.{AppWindow, WindowError}
+
+/// One line of a menu: a command picked by its `id`, a menu of its own,
+/// or a line between groups. `shortcut` is modifiers and a key joined by
+/// `+`, as `Ctrl+KeyS`; an `&` in a label marks its Alt letter.
+pub type MenuItem = Item(id: String, label: String, shortcut: String = "", enabled: Bool = true, checked: Bool = false) |
+    Submenu(label: String, items: [MenuItem], enabled: Bool = true) |
+    Separator
+
+extend AppWindow {
+    /// Gives the window a menu bar of `items`, in place of the one
+    /// before; `[]` takes it away. Picks come as `MenuChosen`.
+    pub fn set_menu(self, items: [MenuItem]) ! WindowError uses Window
+        require menu_ok(items)
+    {
+        try window.menu_id(self.number(), menu_lines(items, 0), [])
+    }
+
+    /// Opens a menu of `items` with its top-left corner at `x`, `y`, in
+    /// pixels from the window's top left, and gives back at once; a pick
+    /// comes as `MenuChosen`.
+    pub fn show_menu(self, items: [MenuItem], x: Float, y: Float) ! WindowError uses Window
+        require menu_ok(items)
+    {
+        try window.menu_id(self.number(), menu_lines(items, 0), [x, y])
+    }
+}
+
+/// Whether every item has an id and a label, every submenu a label, and
+/// every shortcut is one 14.22.9 allows, all the way down.
+fn menu_ok(items: [MenuItem]) -> Bool
+    example menu_ok([MenuItem.Item(id: "save", label: "&Save", shortcut: "Ctrl+KeyS"), MenuItem.Separator])
+    example not menu_ok([MenuItem.Submenu(label: "File", items: [MenuItem.Item(id: "", label: "Open")])])
+    example not menu_ok([MenuItem.Item(id: "save", label: "Save", shortcut: "Ctrl+S")])
+{
+    for item in items {
+        const ok = match item {
+            MenuItem.Item(id, label, shortcut) => not id.is_empty() and not label.is_empty() and is_shortcut(shortcut),
+            MenuItem.Submenu(label: label, items: inner) => not label.is_empty() and menu_ok(inner),
+            MenuItem.Separator => true,
+        }
+        if not ok {
+            return false
+        }
+    }
+    true
+}
+
+/// Whether `s` is no shortcut, or modifiers, each once, and a key, all
+/// joined by `+`.
+fn is_shortcut(s: String) -> Bool
+    example is_shortcut("")
+    example is_shortcut("Ctrl+Shift+KeyZ")
+    example is_shortcut("F5")
+    example not is_shortcut("Ctrl+")
+    example not is_shortcut("Ctrl+Ctrl+KeyS")
+    example not is_shortcut("Hyper+KeyS")
+    example not is_shortcut("Shift")
+{
+    if s.is_empty() {
+        return true
+    }
+    const parts = s.split("+")
+    const modifiers = ["Ctrl", "Shift", "Alt", "Meta"]
+    for m in parts[:parts.len() - 1] {
+        if modifiers.index_of(m) == none or parts.count(p => p == m) > 1 {
+            return false
+        }
+    }
+    is_key(parts[parts.len() - 1])
+}
+
+/// Whether `k` names a key by its place, as `Key` events do, from the
+/// keys a shortcut may use.
+fn is_key(k: String) -> Bool
+    example is_key("KeyA")
+    example is_key("Digit7")
+    example is_key("F24")
+    example is_key("ArrowLeft")
+    example not is_key("F25")
+    example not is_key("F0")
+    example not is_key("Keya")
+    example not is_key("Ctrl")
+{
+    const named = ["Enter", "Escape", "Tab", "Space", "Backspace", "Delete", "Insert", "Home", "End", "PageUp", "PageDown", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Minus", "Equal", "Comma", "Period", "Slash", "Backslash", "Semicolon", "Quote", "Backquote", "BracketLeft", "BracketRight"]
+    if named.index_of(k) != none {
+        return true
+    }
+    if k.len() == 4 and k.starts_with("Key") {
+        return "ABCDEFGHIJKLMNOPQRSTUVWXYZ".contains(k[3])
+    }
+    if k.len() == 6 and k.starts_with("Digit") {
+        return "0123456789".contains(k[5])
+    }
+    if k.len() >= 2 and k.len() <= 3 and k.starts_with("F") and k[1] != '0' {
+        const n = Int(k[1:]) catch _ => 0
+        return n >= 1 and n <= 24
+    }
+    false
+}
+
+/// The menu as the runtime reads it: six texts an item, in order, each
+/// submenu's items right after it: how deep it is, its kind (`Item`,
+/// `Submenu` or `Separator`), its id, its label, its shortcut, and two
+/// flags, enabled and checked, as `1` or `0`.
+fn menu_lines(items: [MenuItem], depth: Int) -> [String]
+    require depth >= 0 and depth < 1000000
+    example menu_lines([MenuItem.Separator], 0) == ["0", "Separator", "", "", "", "10"]
+    example menu_lines([MenuItem.Submenu(label: "File", items: [MenuItem.Item(id: "a", label: "A", checked: true)])], 0) == ["0", "Submenu", "", "File", "", "10", "1", "Item", "a", "A", "", "11"]
+{
+    let out: [String] = []
+    for item in items {
+        const row = match item {
+            MenuItem.Item(id, label, shortcut, enabled, checked) => ["Item", id, label, shortcut, flags(enabled, checked)],
+            MenuItem.Submenu(label: label, enabled: enabled) => ["Submenu", "", label, "", flags(enabled, false)],
+            MenuItem.Separator => ["Separator", "", "", "", "10"],
+        }
+        out.push(`{depth}`)
+        for text in row {
+            out.push(text)
+        }
+        match item {
+            MenuItem.Submenu(items: inner) => {
+                for text in menu_lines(inner, depth + 1) {
+                    out.push(text)
+                }
+            },
+            _ => {}
+        }
+    }
+    out
+}
+
+/// Two flags as the runtime reads them: enabled, then checked.
+fn flags(enabled: Bool, checked: Bool) -> String
+    example flags(true, false) == "10"
+{
+    const e = if enabled { "1" } else { "0" }
+    const c = if checked { "1" } else { "0" }
+    `{e}{c}`
+}

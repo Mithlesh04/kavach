@@ -28,6 +28,7 @@ mod drag;
 mod drag_windows;
 mod events;
 mod inbox;
+mod menus;
 mod monitors;
 mod pixels;
 mod preferences;
@@ -41,6 +42,7 @@ pub use inbox::{
     Waker, deliver_input, frame_shown, listen_input, on_event, ready, scale, size, take,
     take_numbers, texts, transparent, wake,
 };
+pub use menus::{MenuItem, menu, read_menu};
 pub use monitors::Monitor;
 pub use pixels::{
     PRESENT_AFTER_SCREEN, PresentError, SCREEN_AFTER_PIXELS, drawn_with_gpu, may_draw_with_gpu,

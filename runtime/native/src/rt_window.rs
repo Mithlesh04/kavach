@@ -210,6 +210,21 @@ crate::rt_data::entry!(kv_rt_window, |op, a, b, c, code, line| {
                 .collect();
             alloc_slots(type_of(code), 0, texts)
         }
+        // `b` the menu's texts and `c` its place, `[]` for the bar, both
+        // owned (spec 14.22.9).
+        RtOp::WindowMenu => {
+            let texts = crate::rt_net::texts_of(b);
+            release(b);
+            let at: Vec<f64> = (crate::heap::slots(c).iter())
+                .map(|s| f64::from_bits(*s))
+                .collect();
+            release(c);
+            let place = (at.len() == 2).then(|| (at[0], at[1]));
+            match win::menu(a, &texts, place) {
+                Ok(()) => 0,
+                Err(why) => fail(&why),
+            }
+        }
         _ => {
             win::close(a);
             0

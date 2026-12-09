@@ -8,7 +8,8 @@
 // their methods; `decoding.kav` turns the runtime's numbers into
 // `Event`s; `state.kav` minimizes, maximizes, hides and shows them;
 // `drag.kav` drags files and text out of them; `access.kav` tells
-// screen readers what is in them.
+// screen readers what is in them; `menus.kav` gives them the system's
+// menus.
 
 use std.input
 use std.window
@@ -16,6 +17,7 @@ use std.window.access
 use std.window.decoding
 use std.window.desktop
 use std.window.drag
+use std.window.menus
 use std.window.pixels
 use std.window.state
 use std.window.state.{WindowState}
@@ -36,7 +38,7 @@ pub type Modifiers {
 /// Something that happened to a window, or to a gamepad (spec 14.26).
 /// From `Key` to `Composing`, but `Redraw` and `Woken`, and `Pinch` and
 /// `Rotate` (spec 14.22.7), they come only after `listen_input()`.
-pub type Event = Closed | Resized(width: Int, height: Int) | Scaled(factor: Float) | Focused(on: Bool) | Key(key: String, down: Bool, name: String = "", repeat: Bool = false, modifiers: Modifiers = Modifiers()) | Text(text: String) | MouseMoved(x: Float, y: Float, modifiers: Modifiers = Modifiers()) | MouseButton(button: Int, down: Bool, clicks: Int = 1, modifiers: Modifiers = Modifiers()) | Wheel(x: Float, y: Float, pixels: Bool = false, phase: String = "Moved", modifiers: Modifiers = Modifiers()) | Motion(x: Float, y: Float) | PadConnected(pad: Int, name: String) | PadGone(pad: Int) | PadButton(pad: Int, button: String, down: Bool) | PadAxis(pad: Int, axis: String, value: Float) | Touch(id: Int, x: Float, y: Float, phase: String, pressure: Float) | Redraw | Woken | MouseEntered | MouseLeft | Composing(text: String, from: Int, to: Int) | Moved(x: Int, y: Int) | FileHovered(path: String) | FileDropped(path: String) | FileHoverEnded | PreferencesChanged | StateChanged(state: WindowState) | Pinch(scale: Float, phase: String) | Rotate(degrees: Float, phase: String) | AccessAction(id: Int, action: String)
+pub type Event = Closed | Resized(width: Int, height: Int) | Scaled(factor: Float) | Focused(on: Bool) | Key(key: String, down: Bool, name: String = "", repeat: Bool = false, modifiers: Modifiers = Modifiers()) | Text(text: String) | MouseMoved(x: Float, y: Float, modifiers: Modifiers = Modifiers()) | MouseButton(button: Int, down: Bool, clicks: Int = 1, modifiers: Modifiers = Modifiers()) | Wheel(x: Float, y: Float, pixels: Bool = false, phase: String = "Moved", modifiers: Modifiers = Modifiers()) | Motion(x: Float, y: Float) | PadConnected(pad: Int, name: String) | PadGone(pad: Int) | PadButton(pad: Int, button: String, down: Bool) | PadAxis(pad: Int, axis: String, value: Float) | Touch(id: Int, x: Float, y: Float, phase: String, pressure: Float) | Redraw | Woken | MouseEntered | MouseLeft | Composing(text: String, from: Int, to: Int) | Moved(x: Int, y: Int) | FileHovered(path: String) | FileDropped(path: String) | FileHoverEnded | PreferencesChanged | StateChanged(state: WindowState) | Pinch(scale: Float, phase: String) | Rotate(degrees: Float, phase: String) | AccessAction(id: Int, action: String) | MenuChosen(id: String)
 
 /// A side or corner of a window, to resize it from (spec 14.22.3).
 pub type Edge = North | South | East | West | NorthEast | NorthWest | SouthEast | SouthWest

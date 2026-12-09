@@ -190,3 +190,9 @@ ImageDecodeFloat,
     std image.decode_float_id(bytes: Bytes, most: Int) -> [Int] ! ImageError
 ImageFloatPixels,
     std image.float_pixels_id(id: Int) -> [Float32]
+/// `win.set_menu(items)` and `win.show_menu(items, x, y)` (spec 14.22.9):
+/// window `a`'s menu bar, or a menu opened at `c`, from the menu's texts
+/// `b`, six an item; `c` (owned) is `[]` for the bar, `[x, y]` for a menu
+/// at a place (`runtime/native/src/rt_window.rs`).
+WindowMenu,
+    std window.menu_id(id: Int, items: [String], at: [Float]) -> nothing ! WindowError

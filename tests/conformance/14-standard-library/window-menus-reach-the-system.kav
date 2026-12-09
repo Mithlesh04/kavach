@@ -1,0 +1,33 @@
+// Rule: `set_menu` and `show_menu` ask the system for its menus on a real window, or fail with `WindowError.Unavailable` where they aren't built; on a closed window they do nothing. The program goes on either way.
+// Spec: 14.22.9
+// expect output: bar: asked
+// expect output: menu: asked
+// expect output: closed: nothing
+
+use std.window
+
+fn main() uses Window, Console {
+    match window.open("Kavach menus", 320, 200) {
+        ok(win) => {
+            const items = [MenuItem.Submenu(label: "&File", items: [MenuItem.Item(id: "quit", label: "E&xit", shortcut: "Ctrl+KeyQ")])]
+            match win.set_menu(items) {
+                ok(_) => print("bar: asked"),
+                err(WindowError.Unavailable(_)) => print("bar: asked"),
+            }
+            match win.show_menu(items, 10.0, 10.0) {
+                ok(_) => print("menu: asked"),
+                err(WindowError.Unavailable(_)) => print("menu: asked"),
+            }
+            win.close()
+            match win.set_menu(items) {
+                ok(_) => print("closed: nothing"),
+                err(_) => print("closed: failed"),
+            }
+        }
+        err(WindowError.Unavailable(_)) => {
+            print("bar: asked")
+            print("menu: asked")
+            print("closed: nothing")
+        }
+    }
+}

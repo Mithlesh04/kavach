@@ -1,0 +1,12 @@
+// Rule: Giving a window a menu bar, or opening a menu in it, needs `Window`.
+// Spec: 14.22.9, 8.1
+// expect compile error
+
+use std.window
+
+pub fn right_click(win: AppWindow, x: Float, y: Float) ! WindowError uses Input {
+    try win.show_menu([MenuItem.Item(id: "copy", label: "Copy")], x, y)      // error: `right_click` uses Window (through `show_menu`), but its `uses` clause doesn't list it
+}
+
+fn main() {
+}

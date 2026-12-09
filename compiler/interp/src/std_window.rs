@@ -153,13 +153,34 @@ impl<'a> Interp<'a> {
                     Ok(()) => Value::Unit,
                     Err(win::PresentError::Misuse(why)) => return Err(self.panic(why, span)),
                     Err(win::PresentError::Unavailable(why)) => {
-                        let reason = self.str_value(&why);
-                        return Err(Flow::Fail(self.builtin_variant(
-                            "WindowError",
-                            "Unavailable",
-                            vec![("reason", reason)],
-                        )));
+                        return Err(self.window_unavailable(&why));
                     }
+                }
+            }
+            // The menu bar, or a menu at a place (spec 14.22.9).
+            "menu_id" => {
+                let texts: Vec<String> = match args.get(1) {
+                    Some(Value::List(xs)) => (xs.iter())
+                        .map(|x| match x {
+                            Value::Str(t) => t.to_string(),
+                            _ => String::new(),
+                        })
+                        .collect(),
+                    _ => Vec::new(),
+                };
+                let at: Vec<f64> = match args.get(2) {
+                    Some(Value::List(xs)) => (xs.iter())
+                        .map(|x| match x {
+                            Value::Float(f) => *f,
+                            _ => 0.0,
+                        })
+                        .collect(),
+                    _ => Vec::new(),
+                };
+                let place = (at.len() == 2).then(|| (at[0], at[1]));
+                match win::menu(n, &texts, place) {
+                    Ok(()) => Value::Unit,
+                    Err(why) => return Err(self.window_unavailable(&why)),
                 }
             }
             // Dragged out to another program, waited for (spec 14.22.7).
@@ -191,6 +212,12 @@ impl<'a> Interp<'a> {
                 Value::Unit
             }
         })
+    }
+
+    /// A `WindowError.Unavailable` with `why`, to fail with.
+    fn window_unavailable(&mut self, why: &str) -> Flow<'a> {
+        let reason = self.str_value(why);
+        Flow::Fail(self.builtin_variant("WindowError", "Unavailable", vec![("reason", reason)]))
     }
 
     /// Waits until window `n` has an event or is closed, while other
@@ -328,8 +355,9 @@ impl<'a> Interp<'a> {
             // No one drops: a test never drags to the machine's other
             // programs (spec 14.22.7).
             "drag_out_id" => Value::Int(i128::from(win::DRAG_CANCELLED), Prim::Int),
-            // The title, the caret, the input method, the locked pointer
-            // and pixels from `present` (spec 14.22.5) show nothing here.
+            // The title, the caret, the input method, the locked pointer,
+            // pixels from `present` (spec 14.22.5) and menus (spec
+            // 14.22.9) show nothing here; no one picks from a menu.
             _ => Value::Unit,
         }
     }

@@ -63,9 +63,12 @@ fn names() -> &'static Vec<HashSet<String>> {
                     // `std.reflect`'s `Kind` has one per type (`Int`, `Json`):
                     // they go with `Kind` or `reflect` (spec 14.32).
                     // `std.uuid`'s `Invalid` goes with `uuid` or `UuidError`.
+                    // `std.window.menus`' `Item` and `Separator` go with
+                    // `MenuItem` (spec 14.22.9).
                     if *module == "std.ai"
                         || *module == "std.reflect"
                         || *module == "std.uuid"
+                        || *module == "std.window.menus"
                         || module.starts_with("std.table")
                     {
                         continue;
@@ -372,14 +375,16 @@ fn f(e: Event) {}",
                 // Gamepad events come to windows (spec 14.26), and so do
                 // the desktop's preferences (spec 14.22.4); every window
                 // can be given pixels (spec 14.22.5), has a state (spec
-                // 14.22.6), drags data out (spec 14.22.7) and tells
-                // screen readers what is in it (spec 14.22.8).
+                // 14.22.6), drags data out (spec 14.22.7), tells
+                // screen readers what is in it (spec 14.22.8) and has
+                // menus (spec 14.22.9).
                 vec![
                     "std.window",
                     "std.window.desktop",
                     "std.window.pixels",
                     "std.window.access",
                     "std.window.drag",
+                    "std.window.menus",
                     "std.window.state",
                     "std.window.decoding",
                     "std.input",

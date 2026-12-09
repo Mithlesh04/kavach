@@ -313,6 +313,7 @@ mod tests {
             ("window", "access_id", RtOp::WindowAccess),
             ("window", "access_numbers_id", RtOp::WindowAccessNumbers),
             ("window", "access_texts_id", RtOp::WindowAccessTexts),
+            ("window", "menu_id", RtOp::WindowMenu),
             ("audio", "sound_id", RtOp::AudioSound),
             ("audio", "decode_id", RtOp::AudioDecode),
             ("audio", "info_id", RtOp::AudioInfo),

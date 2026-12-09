@@ -70,6 +70,8 @@ pub const ROTATE: i64 = 27;
 /// A screen reader's action on a node of the window's accessibility
 /// tree: the node's id, and the action's name as text (spec 14.22.8).
 pub const ACCESS_ACTION: i64 = 28;
+/// A menu item was picked (spec 14.22.9): its id is the text.
+pub const MENU_CHOSEN: i64 = 29;
 
 /// A window's states, numbered as `std.window`'s `WindowState` is.
 pub const NORMAL: i64 = 0;

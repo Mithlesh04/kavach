@@ -1,0 +1,10 @@
+// Rule: A shortcut that isn't modifiers and a key named by its place, joined by `+`, breaks `set_menu`'s contract: `Ctrl+S` names no key's place (`Ctrl+KeyS` does).
+// Spec: 14.22.9, 7
+// expect test fail
+
+use std.window
+
+test "a shortcut names the key's place" uses Window {
+    const win = try window.open("Editor", 800, 600)
+    try win.set_menu([MenuItem.Item(id: "save", label: "&Save", shortcut: "Ctrl+S")])
+}

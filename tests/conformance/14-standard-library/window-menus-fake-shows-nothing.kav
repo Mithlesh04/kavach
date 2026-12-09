@@ -1,0 +1,23 @@
+// Rule: Under `kavach test`, the fake window accepts `set_menu` and `show_menu` and shows nothing: a menu bar, an empty one, a menu at a place, an empty menu, and both on a closed window. No one picks, so no `MenuChosen` comes.
+// Spec: 14.22.9, 11.5
+// expect test pass
+
+use std.window
+
+test "menus on the fake window show nothing" uses Window with Window = fake {
+    const win = try window.open("Editor", 800, 600)
+    const file = MenuItem.Submenu(label: "&File", items: [
+        MenuItem.Item(id: "open", label: "&Open...", shortcut: "Ctrl+KeyO"),
+        MenuItem.Item(id: "save", label: "&Save", shortcut: "Ctrl+Shift+KeyS", enabled: false),
+        MenuItem.Separator,
+        MenuItem.Submenu(label: "Recent", items: [MenuItem.Item(id: "r1", label: "a.txt", checked: true)]),
+    ])
+    try win.set_menu([file, MenuItem.Item(id: "help", label: "Help", shortcut: "F1")])
+    try win.show_menu([MenuItem.Item(id: "copy", label: "&Copy")], 10.5, 20.0)
+    try win.show_menu([], 0.0, 0.0)
+    try win.set_menu([])
+    assert win.events() == []
+    win.close()
+    try win.set_menu([file])
+    try win.show_menu([file], 1.0, 1.0)
+}
