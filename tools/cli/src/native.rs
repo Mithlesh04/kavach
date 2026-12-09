@@ -15,7 +15,34 @@ fn lowered(
     compiled: &kavach_driver::Compiled,
     path: &str,
 ) -> Result<kavach_kir::Program, ExitCode> {
-    kavach_pipeline::lower(compiled, &[]).map_err(|u| unsupported(compiled, path, &u))
+    let program =
+        kavach_pipeline::lower(compiled, &[]).map_err(|u| unsupported(compiled, path, &u))?;
+    // Every shader checked as the GPU will, so a broken one is an error
+    // now, not while the program runs (spec 14.24).
+    if let Some(r) = kavach_pipeline::check_shaders(&program).first() {
+        let (file, line) = place(compiled, path, r.line);
+        eprintln!(
+            "error: the compiler wrote a GPU {} the GPU would refuse: {}
+ --> {file}:{line}
+help: this is a bug in Kavach; please report it",
+            r.what, r.reason
+        );
+        return Err(ExitCode::from(3));
+    }
+    Ok(program)
+}
+
+/// The file and line of KIR's `line`, which counts the lines of all the
+/// program's files together.
+fn place<'a>(compiled: &'a kavach_driver::Compiled, path: &'a str, line: u32) -> (&'a str, usize) {
+    compiled
+        .files
+        .iter()
+        .rev()
+        .find(|f| f.first_line <= line as usize)
+        .map_or((path, line as usize), |f| {
+            (f.path.as_str(), line as usize - f.first_line + 1)
+        })
 }
 
 /// Reports what the native compiler doesn't support yet, where.
@@ -24,15 +51,7 @@ pub(crate) fn unsupported(
     path: &str,
     u: &kavach_pipeline::Unsupported,
 ) -> ExitCode {
-    // `u.line` counts lines of all the program's files together.
-    let file = compiled
-        .files
-        .iter()
-        .rev()
-        .find(|f| f.first_line <= u.line as usize)
-        .map_or((path, u.line as usize), |f| {
-            (f.path.as_str(), u.line as usize - f.first_line + 1)
-        });
+    let file = place(compiled, path, u.line);
     eprintln!(
         "error: the native compiler doesn't support {} yet
  --> {}:{}
@@ -182,6 +201,12 @@ pub(crate) fn build(
         options.push("KAVACH_BACKEND=cranelift".into());
     }
     kavach_driver::set_build_options(&options);
+    // The pipelines it can make, and their forms (spec 14.24.1).
+    if std::env::var_os("KAVACH_PAR_LOG").is_some() {
+        for line in kavach_driver::pipeline_list(&compiled) {
+            eprintln!("{line}");
+        }
+    }
     let mut program = match lowered(&compiled, path) {
         Ok(p) => p,
         Err(code) => return code,

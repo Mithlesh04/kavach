@@ -15,6 +15,7 @@ mod native;
 
 pub use app::app_info;
 pub use kavach_backend_cranelift::Change;
+pub use kavach_backend_wgsl::check as check_shaders;
 pub use kavach_lower::{Library, Unsupported, library};
 pub use native::{build, build_library, cranelift_only, give_shaders, lower, run, run_hot};
 

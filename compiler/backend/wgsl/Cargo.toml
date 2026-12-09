@@ -9,6 +9,9 @@ publish = false
 
 [dependencies]
 kavach-kir = { path = "../../kir" }
+# The WGSL reader and validator `wgpu` uses, to check shaders when a
+# program is built (decision 0216).
+naga = { version = "30", features = ["wgsl-in"] }
 
 [dev-dependencies]
 kavach-driver = { path = "../../driver" }

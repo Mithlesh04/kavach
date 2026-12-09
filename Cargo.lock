@@ -1984,6 +1984,7 @@ dependencies = [
  "kavach-kir",
  "kavach-lower",
  "kavach-runtime-gpu",
+ "naga",
 ]
 
 [[package]]

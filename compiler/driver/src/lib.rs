@@ -14,6 +14,7 @@ mod config;
 mod default_caps;
 mod dep_sums;
 pub mod deps;
+mod draw_forms;
 mod embeds;
 mod fetch_checks;
 mod frozen;
@@ -45,6 +46,7 @@ pub use agent_config::{AiPriceKey, DEFAULT_MAX_TOKENS, DEFAULT_MODEL, model_sett
 pub use config::{
     AgentConfig, AgentMode, AiConfig, Config, Level, Limits, TestConfig, relative_path,
 };
+pub use draw_forms::{draw_forms, pipeline_list};
 pub use embeds::{Embedded, LARGE};
 use kavach_ast::{Code, File, Span};
 pub use kavach_checker::{AiModel, Prim, Ty, show_type, type_member_lines};

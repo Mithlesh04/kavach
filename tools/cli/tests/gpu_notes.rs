@@ -3,7 +3,9 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! `kavach check`'s notes on loops that wait for the GPU each round
-//! (spec 15.2): where and why, in the program's own files only.
+//! (spec 15.2): where and why, in the program's own files only. And
+//! `KAVACH_PAR_LOG=1 kavach build`'s list of pipelines and their forms
+//! (spec 14.24.1).
 
 use std::process::Command;
 
@@ -91,4 +93,70 @@ fn check_leaves_out_the_standard_librarys_loops() {
         "{said}"
     );
     assert!(!said.contains("std/"), "{said}");
+}
+
+/// `KAVACH_PAR_LOG=1 kavach build` lists each pipeline and the forms its
+/// frames ask for; the program built, run with `KAVACH_PAR_LOG=1`, notes
+/// each form compiled during a frame, and each is one the list gave
+/// (spec 14.24.1). With no GPU, nothing is drawn and nothing noted.
+#[test]
+fn build_lists_the_pipelines_and_the_forms_a_frame_compiles() {
+    let src =
+        include_str!("../../../tests/conformance/14-standard-library/gpu-mask-limits-draws.kav");
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-pipeline-list-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("main.kav"), src).unwrap();
+    let exe = dir.join(format!("masked{}", std::env::consts::EXE_SUFFIX));
+    let built = Command::new(env!("CARGO_BIN_EXE_kavach"))
+        .args(["build", "main.kav", "-o"])
+        .arg(&exe)
+        .current_dir(&dir)
+        .env("KAVACH_PAR_LOG", "1")
+        .output()
+        .unwrap();
+    let listed = String::from_utf8_lossy(&built.stderr).replace("\r\n", "\n");
+    assert!(built.status.success(), "{listed}");
+    let pipelines: Vec<&str> = (listed.lines())
+        .filter(|l| l.starts_with("kavach: pipeline ("))
+        .collect();
+    assert_eq!(
+        pipelines,
+        [
+            "kavach: pipeline (place, solid) at main.kav:56, compiled ahead in its usual form",
+            "kavach: pipeline (place_painted, painted) at main.kav:57, compiled ahead in its usual form",
+        ],
+        "{listed}"
+    );
+    let forms = "kavach: forms a pipeline is compiled in at its first draw in them: ";
+    let forms: Vec<&str> = (listed.lines())
+        .find_map(|l| l.strip_prefix(forms))
+        .expect(&listed)
+        .split("; ")
+        .collect();
+    assert_eq!(forms, ["mask Write", "mask Inside", "mask Outside"]);
+    let ran = Command::new(&exe)
+        .current_dir(&dir)
+        .env("KAVACH_PAR_LOG", "1")
+        .output()
+        .unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+    let noted = String::from_utf8_lossy(&ran.stderr).to_string();
+    assert!(ran.status.success(), "{noted}");
+    for note in noted
+        .lines()
+        .filter(|l| l.contains("was compiled during a frame ("))
+    {
+        // `(Rgba8UnormSrgb, 1 sample, mask Inside)`: the form after the
+        // picture's format and samples.
+        let parts = note
+            .split_once("frame (")
+            .unwrap()
+            .1
+            .split_once(')')
+            .unwrap()
+            .0;
+        let form = parts.splitn(3, ", ").nth(2).unwrap_or_default();
+        assert!(forms.contains(&form), "{note} is not in {forms:?}");
+    }
 }

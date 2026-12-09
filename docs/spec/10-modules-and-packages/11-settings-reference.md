@@ -106,7 +106,7 @@ For work on the compiler (they print what a pass did, or turn one off):
 | `KAVACH_SROA_LOG` | Prints each record split |
 | `KAVACH_FUSE_LOG` | Prints each pair of loops fused into one |
 | `KAVACH_FUSE_SKELETON` | Prints `main`'s loops before and after fusing |
-| `KAVACH_PAR_LOG` | Prints each `on cores` loop spread over the cores, when building; when running, a note when `[run] cores` or `KAVACH_CORES` asks for more cores than the machine has, each GPU device opened or skipped, and each `map` split across GPUs (15.6) |
+| `KAVACH_PAR_LOG` | Prints each `on cores` loop spread over the cores, and each pipeline with the forms it can be compiled in during a frame (14.24.1), when building; when running, a note when `[run] cores` or `KAVACH_CORES` asks for more cores than the machine has, each GPU device opened or skipped, and each `map` split across GPUs (15.6) |
 | `KAVACH_UNRECURSE_LOG` | Prints why a recursion did or didn't become a loop |
 | `KAVACH_FUZZ_CASES` | How many cases the fuzz tests try |
 | `KAVACH_ISOLATED` | `1` in a throwaway container: the runtime's tests may then free ports and add and remove users (14.25); they also need Docker's own `/.dockerenv`, so the setting alone changes nothing on a real machine |

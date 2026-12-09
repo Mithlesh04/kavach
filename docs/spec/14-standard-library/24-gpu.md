@@ -85,6 +85,7 @@ frame.draw(scene, ground)                    // a mesh drawn every frame: sent o
 ```
 
 - `frame.draw` without `instances:` or `shared:` that its pipeline's vertex fn takes is a compile error.
+- **Shaders are checked when the program is built.** `kavach build` (and `kavach run --native`) reads every shader the compiler writes, each pipeline's and each GPU `map`'s kernel (15.2), and checks it as the GPU will ([decision 0216](../../decisions/0216-shaders-checked-at-build.md)). One the GPU would refuse, or a pipeline whose shaders couldn't be written, is a build error at the Kavach line that made it, not a failure while the program draws. A refused shader is a bug in Kavach, never in the program: the error says so.
 - A texture's width and height are each 1 to 8192 pixels.
 - **Loading in another task.** `gpu.texture`, `gpu.compressed_texture`, `gpu.update` and canvases work in any task, of any kind (9.8), so a game loads between its frames. A texture's pixels go to the GPU from the task that makes it, at once, not with the next frame: a frame that draws it later doesn't wait for them. A `Texture` crosses tasks as any value does: the copies are one texture, let go of when the last holder's block ends (6.1, 9.1). Tasks take turns (9.7), and `screen.frame()` is a wait: the loading task runs there, while the frame loop only draws. For a maintainer's review: the frame is a wait in every present mode, so a program runs the same in each; the other ways were (b) a task running ahead (9.8) making textures while the frames run, and (c) the frame loop sleeping or taking from a channel itself. A list a loading task drew stays in GPU memory in the task that gets it (15.7):
 
@@ -141,6 +142,13 @@ fn panel(frame: Frame, ui: Ui) uses Window {
 - `set_clip` with a negative number is a panic (a contract).
 - A pipeline is compiled ahead in its usual form (14.24). Its first draw with premultiplied blending or a mask compiles that form then: draw it once while a program loads, so no frame waits for it.
 - `KAVACH_PAR_LOG=1` notes each form compiled at its first draw, with the pipeline's number, the picture's colour format and samples a pixel, and the blending and mask when they are used: `kavach: pipeline 3 was compiled during a frame (Bgra8UnormSrgb, 4 samples, mask Inside); the frame waited for it`. A game finds this way the forms to draw once before its first frame.
+- `KAVACH_PAR_LOG=1 kavach build` lists every pipeline the program can make, each `gpu.pipeline` call with its fns and its place, then the forms a pipeline can be compiled in at its first draw: premultiplied blending if a frame's `set_premultiplied` is given anything but `false`, each mask `set_mask` is given (all three when the mask isn't written out as `Mask.Write`, `Mask.Inside` or `Mask.Outside`), and each mask with premultiplied blending. Each form a note gives while the program runs is one of them, so a game knows before it runs which forms to draw once while it loads:
+
+```
+kavach: pipeline (place, solid) at shop.kav:56, compiled ahead in its usual form
+kavach: pipeline (place_painted, painted) at shop.kav:57, compiled ahead in its usual form
+kavach: forms a pipeline is compiled in at its first draw in them: mask Write; mask Inside; mask Outside
+```
 
 **Smooth edges.** `gpu.screen(win, samples: 4)` and `gpu.canvas(width, height, samples: 4)` draw each pixel from 4 samples, which are blended when the frame is shown, so a triangle's edge is smooth instead of stepped. It costs the GPU about four times the memory for the picture. Any other number than 1 or 4 is a panic (a contract). A picture's depths and mask have the same samples.
 
@@ -394,7 +402,8 @@ fn run(win: AppWindow) ! GpuError uses Window {
 ## Open questions
 
 - For a maintainer's review (14.24.1): a frame's clip, blending and mask are state the draws after them follow, not arguments of each draw, so `frame.draw` keeps its shape. The mask is one mark a pixel, not nested masks. A canvas needs `Window`, as `gpu.texture` does, though it opens no window. Pipelines' other forms are compiled at their first draw, not ahead.
-- Compiling pipelines when the program is built (`kavach build`), kept with it, so no shader compiles while a game runs (decision 0106's next stage). The machine code depends on the player's driver, so the driver's cache is kept after the first run instead (14.24.4); checking every shader at `kavach build` still waits (it needs `naga` as a direct dependency, a decision record).
+- **For a maintainer's review** (14.24, 14.24.1, [decision 0216](../../decisions/0216-shaders-checked-at-build.md)): a refused shader is a build error, not a warning. The listed forms are the program's, not each pipeline's: any pipeline may be drawn after any `set_mask`, so each form is listed for all of them. The forms listed are not compiled ahead when the program runs, as a program with many pipelines and masks would then compile each pipeline in every form at its start. `naga` checks a shader for a GPU with none of `wgpu`'s optional features, as `std.gpu` opens one.
+- Compiling pipelines when the program is built (`kavach build`), kept with it, so no shader compiles while a game runs (decision 0106's next stage). The machine code depends on the player's driver, so the driver's cache is kept after the first run instead (14.24.4). Every shader is checked at `kavach build` (14.24).
 - **For a maintainer's review** ([decision 0174](../../decisions/0174-gpu-pipeline-cache-on-disk.md)): the pipeline cache in each program's own cache folder rather than one folder for every Kavach program, and the second `unsafe` call in `runtime/gpu` it needs.
 - Changing part of a 16-bit texture, a `gpu.update` of `[UInt16]` (14.24.1).
 - KTX2 files supercompressed with Basis Universal (ETC1S, UASTC), which a GPU of any kind can read once they are turned into its blocks. Zstandard is read (14.24).
