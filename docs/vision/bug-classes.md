@@ -116,13 +116,13 @@ Go's remaining holes (bare `f()` dropping the error, `err` shadowing) don't exis
 
 Kavach goes further: `kavach test` runs every caller once per declared error variant of every capability it uses ([spec 11](../spec/11-testing.md)). The "simple testing of error paths" that would have caught 58% of catastrophic failures ([OSDI 2014](https://blog.acolyer.org/2016/10/06/simple-testing-can-prevent-most-critical-failures/)) is generated, not hand-written.
 
-**Data races.** Values are copied into tasks. `Shared<T>` with automatic locking is the *only* shared mutable state, so safe Kavach has no way to write a data race: there is nothing unlocked to share ([spec 9](../spec/09-concurrency.md), [spec 6](../spec/06-memory.md)). Deadlocks and other ordering bugs remain possible.
+**Data races.** Values are copied into tasks. `Shared<T>` with automatic locking is the *only* shared mutable state, so safe Kavach has no way to write a data race: there is nothing unlocked to share ([spec 9](../spec/09-concurrency/README.md), [spec 6](../spec/06-memory.md)). Deadlocks and other ordering bugs remain possible.
 
 This is the Rust-grade guarantee, achieved without ownership annotations. It is the design with real-world evidence: Rust's non-blocking concurrency bugs required `unsafe` ([PLDI 2020](https://pldi20.sigplan.org/details/pldi-2020-papers/76/Understanding-Memory-and-Thread-Safety-Practices-and-Issues-in-Real-World-Rust-Progra)).
 
 Deterministic turn-taking ([decision 0020](../decisions/0020-tasks-take-turns.md)) goes further than any mainstream language. The interleavings that made Dirty COW latent for 11 years and made races unreproducible are *the same on every run*. So a concurrency bug that exists is a bug tests can replay.
 
-**Task leaks and unobserved async failure.** A task cannot outlive its spawning function, and siblings are cancelled on failure ([spec 9](../spec/09-concurrency.md)). This removes the goroutine-leak class ([ASPLOS 2019](https://blog.acolyer.org/2019/05/17/understanding-real-world-concurrency-bugs-in-go/)). It also removes the silently-swallowed-rejection class, which Node tolerated for five years before making it fatal in Node 15 ([nodejs/node #35232](https://github.com/nodejs/node/issues/35232)).
+**Task leaks and unobserved async failure.** A task cannot outlive its spawning function, and siblings are cancelled on failure ([spec 9](../spec/09-concurrency/README.md)). This removes the goroutine-leak class ([ASPLOS 2019](https://blog.acolyer.org/2019/05/17/understanding-real-world-concurrency-bugs-in-go/)). It also removes the silently-swallowed-rejection class, which Node tolerated for five years before making it fatal in Node 15 ([nodejs/node #35232](https://github.com/nodejs/node/issues/35232)).
 
 **ReDoS.** `regex.new` is linear-time by specification. The backtracking engine is a separate, explicitly-named opt-in with a bounded work budget ([spec 14](../spec/14-standard-library/README.md)). Go proved linear-time-only is shippable. Backtracking-by-default took down Stack Overflow and Cloudflare ([Cloudflare postmortem](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/)).
 
@@ -158,7 +158,7 @@ Kavach's containment is already good. A panic stops one task, and an agent keeps
 
 **Compound operations on `Shared`.** Single `update` calls are atomic. Cooperative turn-taking means a task is never preempted between waits. That silently removes most of Lu et al.'s atomicity-violation category (~97% of non-deadlock concurrency bugs are atomicity or order violations, [ASPLOS 2008](https://www.cs.columbia.edu/~junfeng/08fa-e6998/sched/readings/concurrency-bugs.pdf)).
 
-But check-then-act *across an I/O wait*, or invariants spanning two `Shared` values, can still be written. Deadlock detection fires only when *every* task waits ([spec 9](../spec/09-concurrency.md)).
+But check-then-act *across an I/O wait*, or invariants spanning two `Shared` values, can still be written. Deadlock detection fires only when *every* task waits ([spec 9](../spec/09-concurrency/README.md)).
 
 **Needed: a short spec section naming the hazard ("a `Shared` read is stale after any wait") plus an idiom: pass a closure spanning the whole transaction to `update`, or a `Shared.transaction` over several values.**
 

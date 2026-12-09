@@ -46,7 +46,7 @@ Three principles run through every area:
 
 ## Tasks, threads and async I/O
 
-The model is already in [spec chapter 9](../spec/09-concurrency.md): lightweight tasks, **no `async`/`await`** and no "function colors". Any function can wait on I/O; the runtime runs other tasks meanwhile.
+The model is already in [spec chapter 9](../spec/09-concurrency/README.md): lightweight tasks, **no `async`/`await`** and no "function colors". Any function can wait on I/O; the runtime runs other tasks meanwhile.
 
 - A work-stealing scheduler runs tasks on one thread per core.
 - I/O goes through io_uring (Linux), IOCP (Windows) and kqueue (macOS): one system call for many operations.
@@ -186,7 +186,7 @@ Backend developers who build web services and APIs today with Node.js (Express, 
 
 ## GPU compute and pipelines
 
-Built as [spec chapter 15](../spec/15-gpu.md) describes, through `wgpu` ([decision 0044](../decisions/0044-gpu-through-wgpu.md)):
+Built as [spec chapter 15](../spec/15-gpu/README.md) describes, through `wgpu` ([decision 0044](../decisions/0044-gpu-through-wgpu.md)):
 
 - Kernels are Kavach functions marked `gpu fn`, using a safe subset of the language (no heap allocation, no capabilities). They are translated to WGSL and run through Vulkan, Metal and DirectX 12.
 - There are no buffers, indices or launches in the code: `list.map(f)` with a `gpu fn` runs on the GPU, so a kernel can't read outside its data.
