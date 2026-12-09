@@ -164,11 +164,16 @@ impl AnyDecimal {
             return Some(AnyDecimal::Small(d));
         }
         // As `Decimal::div`: 18 places when it doesn't end, then trailing
-        // zeros dropped down to the scale of the operands.
+        // zeros dropped down to the scale of the operands; one that ends
+        // keeps the fewest places that hold it.
         let (x, y) = (self.big(), other.big());
-        let keep = x.scale.max(y.scale);
-        let mut scale = keep.max(DIVISION_SCALE);
-        let mut q = x.rescaled(scale + y.scale) / &y.mantissa;
+        let mut scale = x.scale.max(y.scale).max(DIVISION_SCALE);
+        let a = x.rescaled(scale + y.scale);
+        let keep = match (&a % &y.mantissa).sign() {
+            Sign::NoSign => 0,
+            _ => x.scale.max(y.scale),
+        };
+        let mut q = a / &y.mantissa;
         let ten = BigInt::from(10);
         while scale > keep && (&q % &ten).sign() == Sign::NoSign {
             q /= &ten;

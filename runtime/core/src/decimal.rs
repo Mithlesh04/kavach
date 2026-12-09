@@ -84,7 +84,8 @@ impl Decimal {
         })
     }
 
-    /// `None` on division by zero or overflow.
+    /// `None` on division by zero or overflow. One that doesn't end keeps
+    /// 18 places.
     pub fn div(self, other: Decimal) -> Option<Decimal> {
         if other.mantissa == 0 {
             return None;
@@ -92,7 +93,12 @@ impl Decimal {
         let scale = self.scale.max(other.scale).max(DIVISION_SCALE);
         let a = self.rescale(scale + other.scale)?;
         let q = a / other.mantissa;
-        Some(Decimal { mantissa: q, scale }.trimmed(self.scale.max(other.scale)))
+        // One that ends keeps the fewest places that hold it (spec 2.1).
+        let keep = match a % other.mantissa {
+            0 => 0,
+            _ => self.scale.max(other.scale),
+        };
+        Some(Decimal { mantissa: q, scale }.trimmed(keep))
     }
 
     /// Removes trailing zeros beyond `keep` digits after the point.

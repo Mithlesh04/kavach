@@ -1,0 +1,15 @@
+// Rule: A `Decimal` division that ends keeps the fewest places that hold its result exactly.
+// Spec: 2.1
+// expect output: 0.375
+// expect output: 3
+// expect output: 2.5
+
+fn divide(a: Decimal, b: Decimal) -> Decimal {
+    a / b
+}
+
+fn main() {
+    print(divide(1.50, 4))
+    print(divide(1.50, 0.50))
+    print(divide(5.00, 2))
+}
