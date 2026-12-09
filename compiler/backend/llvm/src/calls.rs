@@ -9,6 +9,7 @@
 
 use crate::func::{FnEmit, fn_name};
 use crate::module::llvm_type;
+use kavach_kir::c_abi::Part;
 use kavach_kir::{Expr, ExprKind, Type};
 use kavach_runtime_native::heap::FIELDS;
 
@@ -170,6 +171,7 @@ impl FnEmit<'_> {
                 }
                 "i" => format!("i64 {v}"),
                 "f" => format!("double {v}"),
+                "g" => format!("float {v}"),
                 kind @ ("s" | "h") => {
                     let p = self.val(format!("inttoptr i64 {v} to ptr"));
                     let how = if kind == "s" { "byval" } else { "sret" };
@@ -178,7 +180,8 @@ impl FnEmit<'_> {
                 _ => format!("{} {v}", llvm_type(a.ty)),
             });
         }
-        let part = |c: char| if c == 'f' { "double" } else { "i64" };
+        let parts: Vec<Part> = result.chars().filter_map(Part::from_letter).collect();
+        let part = |c: char| llvm_type(Part::from_letter(c).map_or(Type::I64, Part::ty));
         let ret = match result {
             "v" => "void".to_string(),
             "n" => crate::module::ret_type(ty, false),
@@ -198,15 +201,16 @@ impl FnEmit<'_> {
             return Some(r);
         };
         let one = result.len() == 1;
-        for (k, c) in result.chars().enumerate() {
+        for (k, (p, offset)) in Part::offsets(&parts).into_iter().enumerate() {
             let v = if one {
                 r.clone()
             } else {
                 self.val(format!("extractvalue {ret} {r}, {k}"))
             };
-            let at = self.val(format!("add i64 {out}, {}", 8 * k));
-            let p = self.val(format!("inttoptr i64 {at} to ptr"));
-            self.ins(format!("store {} {v}, ptr {p}, align 1", part(c)));
+            let at = self.val(format!("add i64 {out}, {offset}"));
+            let at = self.val(format!("inttoptr i64 {at} to ptr"));
+            let t = llvm_type(p.ty());
+            self.ins(format!("store {t} {v}, ptr {at}, align 1"));
         }
         None
     }

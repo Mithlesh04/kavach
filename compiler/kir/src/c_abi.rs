@@ -33,32 +33,74 @@ impl Rules {
             None
         }
     }
-
-    /// Whether a record laid out as `l` goes by value under these rules:
-    /// on Arm64 not one of 2 to 4 `Float32`s alone (each in a register of
-    /// its own, which the parts here don't express yet).
-    pub fn takes(self, l: &Layout) -> bool {
-        self != Rules::Aapcs64 || !l.floats_alone(Type::F32)
-    }
 }
 
-/// An eightbyte of a record, in a whole-number or a floating register.
+/// A piece of a record in a register: an eightbyte in a whole-number or a
+/// floating register, or on Arm64 a `Float32` in a floating register of
+/// its own.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Part {
     Int,
     Float,
+    Single,
+}
+
+impl Part {
+    /// The type the part is passed as.
+    pub fn ty(self) -> Type {
+        match self {
+            Part::Int => Type::I64,
+            Part::Float => Type::F64,
+            Part::Single => Type::F32,
+        }
+    }
+
+    /// Its letter in a descriptor.
+    pub fn letter(self) -> char {
+        match self {
+            Part::Int => 'i',
+            Part::Float => 'f',
+            Part::Single => 'g',
+        }
+    }
+
+    /// The part a descriptor's letter names.
+    pub fn from_letter(c: char) -> Option<Part> {
+        [Part::Int, Part::Float, Part::Single]
+            .into_iter()
+            .find(|p| p.letter() == c)
+    }
+
+    /// Each of `parts` with its offset in the record: 8 bytes apart, or 4
+    /// for `Single`s.
+    pub fn offsets(parts: &[Part]) -> Vec<(Part, i128)> {
+        let mut at = 0;
+        (parts.iter())
+            .map(|p| {
+                let here = at;
+                at += if *p == Part::Single { 4 } else { 8 };
+                (*p, here)
+            })
+            .collect()
+    }
 }
 
 /// How a record goes to C.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Passed {
-    /// Its eightbytes, each in a register.
+    /// Its parts, each in a register.
     Parts(Vec<Part>),
     /// The address of a copy (Windows, for sizes other than 1, 2, 4, 8;
     /// Arm64, over 16 bytes).
     Copy,
     /// A copy on the stack (System V, for more than 16 bytes).
     Stack,
+    /// Arm64's copy on the stack, once registers of its kind run out:
+    /// `pad` unused registers of the kind of `words` filled first, so it
+    /// and later arguments of that kind go on the stack, then its
+    /// eightbytes, as plain values (Cranelift can't copy a record to the
+    /// stack on Arm64).
+    Pushed { pad: usize, words: Vec<Part> },
 }
 
 /// How a record comes back from C.
@@ -78,20 +120,27 @@ pub struct Layout<'a> {
 }
 
 impl Layout<'_> {
-    /// Arm64's homogeneous float record: 1 to 4 numbers, all of type
-    /// `t`, filling it.
-    fn floats_alone(&self, t: Type) -> bool {
-        let n = self.fields.len() as i128;
-        let size = if t == Type::F32 { 4 } else { 8 };
-        (1..=4).contains(&n) && self.fields.iter().all(|(f, _)| *f == t) && self.size == n * size
+    /// Arm64's homogeneous float record: 1 to 4 numbers of type `t` one
+    /// after another, filling it, how many it holds; the fields of a
+    /// union, which overlap, count once.
+    fn floats_alone(&self, t: Type) -> Option<usize> {
+        let one = if t == Type::F32 { 4 } else { 8 };
+        let n = self.size / one;
+        let alone = (1..=4).contains(&n)
+            && self.size % one == 0
+            && (self.fields.iter()).all(|(f, at)| *f == t && at % one == 0);
+        alone.then_some(n as usize)
     }
 
     /// Arm64's parts for a record of up to 16 bytes, or of up to 4
-    /// `Float`s alone: each `Float` in a register of its own, else its
-    /// eightbytes in whole-number registers.
+    /// `Float`s or `Float32`s alone: each of those in a register of its
+    /// own, else its eightbytes in whole-number registers.
     fn arm_parts(&self) -> Vec<Part> {
-        if self.floats_alone(Type::F64) {
-            return vec![Part::Float; self.fields.len()];
+        if let Some(n) = self.floats_alone(Type::F64) {
+            return vec![Part::Float; n];
+        }
+        if let Some(n) = self.floats_alone(Type::F32) {
+            return vec![Part::Single; n];
         }
         vec![Part::Int; ((self.size + 7) / 8) as usize]
     }
@@ -119,9 +168,10 @@ const SYSV_REGISTERS: (usize, usize) = (6, 8);
 const ARM_REGISTERS: (usize, usize) = (8, 8);
 
 /// How each argument goes, given `args` (each a record's layout or a
-/// plain value's type) and whether a hidden result pointer comes first.
+/// plain value's type) and whether a hidden result pointer comes first
+/// (on Arm64 in `x8`, which no argument takes).
 pub fn passed(rules: Rules, args: &[Result<&Layout, Type>], hidden: bool) -> Vec<Option<Passed>> {
-    let mut used = (usize::from(hidden), 0);
+    let mut used = (usize::from(hidden && rules != Rules::Aapcs64), 0);
     args.iter()
         .map(|a| match (rules, a) {
             (_, Err(t)) => {
@@ -137,7 +187,7 @@ pub fn passed(rules: Rules, args: &[Result<&Layout, Type>], hidden: bool) -> Vec
             }),
             // Over 16 bytes and not 4 `Float`s or fewer: the address of a
             // copy, in a whole-number register.
-            (Rules::Aapcs64, Ok(l)) if l.size > 16 && !l.floats_alone(Type::F64) => {
+            (Rules::Aapcs64, Ok(l)) if l.size > 16 && l.floats_alone(Type::F64).is_none() => {
                 used.0 += 1;
                 Some(Passed::Copy)
             }
@@ -148,12 +198,14 @@ pub fn passed(rules: Rules, args: &[Result<&Layout, Type>], hidden: bool) -> Vec
                 // Whole in registers, or whole on the stack, and no later
                 // argument of its kind in registers.
                 if used.0 + ints > ARM_REGISTERS.0 || used.1 + floats > ARM_REGISTERS.1 {
-                    if ints > 0 {
-                        used.0 = ARM_REGISTERS.0;
-                    } else {
-                        used.1 = ARM_REGISTERS.1;
-                    }
-                    Some(Passed::Stack)
+                    let (kind, used, all) = match ints > 0 {
+                        true => (Part::Int, &mut used.0, ARM_REGISTERS.0),
+                        false => (Part::Float, &mut used.1, ARM_REGISTERS.1),
+                    };
+                    let pad = all.saturating_sub(*used);
+                    *used = all;
+                    let words = vec![kind; ((l.size + 7) / 8) as usize];
+                    Some(Passed::Pushed { pad, words })
                 } else {
                     used = (used.0 + ints, used.1 + floats);
                     Some(Passed::Parts(parts))
@@ -186,23 +238,17 @@ pub fn returned(rules: Rules, l: &Layout) -> Returned {
         Rules::SysV64 if l.size > 16 => Returned::Hidden,
         Rules::SysV64 => Returned::Parts(l.parts()),
         // Through `x8`, which a hidden result pointer takes on Arm64.
-        Rules::Aapcs64 if l.size > 16 && !l.floats_alone(Type::F64) => Returned::Hidden,
+        Rules::Aapcs64 if l.size > 16 && l.floats_alone(Type::F64).is_none() => Returned::Hidden,
         Rules::Aapcs64 => Returned::Parts(l.arm_parts()),
-    }
-}
-
-fn letter(p: Part) -> char {
-    match p {
-        Part::Int => 'i',
-        Part::Float => 'f',
     }
 }
 
 /// The text the backends read for a call (`RtOp::CallC`): the result,
 /// `|`, then one word per operand after the target, joined by `,`.
 /// Result: `v` (nothing), `n` (a plain value) or its parts (`i`, `f`,
-/// `if`, …) written to the `m` operand. Operands: `n` a plain argument,
-/// `i` or `f` one part of a record, `s<size>` the address of a copy that
+/// `g`, `if`, …, as `Part::letter`) written to the `m` operand, each at
+/// its offset (`Part::offsets`). Operands: `n` a plain argument, `i`,
+/// `f` or `g` one part of a record, `s<size>` the address of a copy that
 /// goes on the stack, `h<size>` the hidden result pointer, `m` where the
 /// result's parts go (not an argument).
 pub fn descriptor(result: &str, operands: &[String]) -> String {
@@ -212,7 +258,7 @@ pub fn descriptor(result: &str, operands: &[String]) -> String {
 /// The result word for `returned`.
 pub fn result_word(r: &Returned) -> String {
     match r {
-        Returned::Parts(parts) => parts.iter().map(|p| letter(*p)).collect(),
+        Returned::Parts(parts) => parts.iter().map(|p| p.letter()).collect(),
         Returned::Hidden => "v".into(),
     }
 }
@@ -220,9 +266,13 @@ pub fn result_word(r: &Returned) -> String {
 /// The operand words for one argument passed as `p`.
 pub fn operand_words(p: &Passed, size: i128) -> Vec<String> {
     match p {
-        Passed::Parts(parts) => parts.iter().map(|p| letter(*p).to_string()).collect(),
+        Passed::Parts(parts) => parts.iter().map(|p| p.letter().to_string()).collect(),
         Passed::Copy => vec!["n".into()],
         Passed::Stack => vec![format!("s{size}")],
+        Passed::Pushed { pad, words } => (words.iter().take(1).cycle().take(*pad))
+            .chain(words)
+            .map(|p| p.letter().to_string())
+            .collect(),
     }
 }
 

@@ -4,13 +4,13 @@
 
 //! Records passed to C and given back by value (spec 10.7): each copied
 //! into C memory, as a `Ptr` write does, and passed as this machine's C
-//! passes a `struct` (`c_abi.rs`): its eightbytes in registers, the
-//! address of a copy, or a copy on the stack. A record result comes back
+//! passes a `struct` (`c_abi.rs`): its parts in registers, the address
+//! of a copy, or a copy on the stack. A record result comes back
 //! in registers or through a hidden pointer, and is read from memory.
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_kir::RtOp;
-use kavach_kir::c_abi::{self, Layout, Passed, Returned, Rules};
+use kavach_kir::c_abi::{self, Layout, Part, Passed, Returned, Rules};
 use kavach_kir::ir::{self, Block, ExprKind as K, FastOp, Stmt, Type};
 
 fn at(kind: K, ty: Type, line: u32) -> ir::Expr {
@@ -49,20 +49,6 @@ impl<'a> Lowerer<'a> {
                 },
             )
         });
-        let taken = |size: i128, fields: &[(Type, i128)]| rules.takes(&Layout { size, fields });
-        let refused = (result.iter().map(|(s, _)| (*s, &flat_result)))
-            .chain(
-                layouts
-                    .iter()
-                    .zip(&flat)
-                    .filter_map(|(l, f)| l.as_ref().map(|(s, _)| (*s, f))),
-            )
-            .any(|(size, fields)| !taken(size, fields));
-        if refused {
-            return Err(
-                self.unsupported("a record of `Float32`s alone by value to C on Arm64", span)
-            );
-        }
         let hidden = matches!(returned, Some(Returned::Hidden));
         let kinds: Vec<Result<Layout, Type>> = (layouts.iter().zip(&values).zip(&flat))
             .map(|((l, v), fields)| match l {
@@ -101,20 +87,28 @@ impl<'a> Lowerer<'a> {
             let write = self.record_access(v.ty, fields, address, Some(v), line)?;
             stmts.push(Stmt::Expr(write));
             words.extend(c_abi::operand_words(how, *size));
-            match how {
-                Passed::Parts(parts) => {
-                    for (k, part) in parts.iter().enumerate() {
-                        let t = match part {
-                            c_abi::Part::Int => Type::I64,
-                            c_abi::Part::Float => Type::F64,
-                        };
-                        let offset = Box::new(at(K::Int(8 * k as i128), Type::I64, line));
-                        let base = Box::new(self.local_expr(mem, line));
-                        let addr = at(K::Fast(FastOp::Add, base, offset), Type::I64, line);
-                        operands.push(at(K::Rt(RtOp::PtrRead, vec![addr]), t, line));
+            let parts = match how {
+                Passed::Parts(parts) => parts,
+                Passed::Pushed { pad, words: pushed } => {
+                    // Unused registers filled with zeros, then the words.
+                    for _ in 0..*pad {
+                        operands.push(match pushed[0] {
+                            Part::Int => at(K::Int(0), Type::I64, line),
+                            _ => at(K::Float(0.0), Type::F64, line),
+                        });
                     }
+                    pushed
                 }
-                Passed::Copy | Passed::Stack => operands.push(self.local_expr(mem, line)),
+                Passed::Copy | Passed::Stack => {
+                    operands.push(self.local_expr(mem, line));
+                    continue;
+                }
+            };
+            for (part, offset) in Part::offsets(parts) {
+                let offset = Box::new(at(K::Int(offset), Type::I64, line));
+                let base = Box::new(self.local_expr(mem, line));
+                let addr = at(K::Fast(FastOp::Add, base, offset), Type::I64, line);
+                operands.push(at(K::Rt(RtOp::PtrRead, vec![addr]), part.ty(), line));
             }
         }
         let result_word = match &returned {

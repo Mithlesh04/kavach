@@ -93,9 +93,6 @@ impl Lowerer<'_> {
                 None => Err(*t),
             })
             .collect();
-        if kinds.iter().flatten().any(|l| !rules.takes(l)) {
-            return Err(self.unsupported("a record of `Float32`s alone from C on Arm64", span));
-        }
         let refs: Vec<Result<&Layout, Type>> =
             kinds.iter().map(|k| k.as_ref().map_err(|t| *t)).collect();
         let passed = c_abi::passed(rules, &refs, false);
@@ -124,14 +121,10 @@ impl Lowerer<'_> {
                     let alloc = K::Rt(RtOp::PtrAlloc, vec![count, bytes]);
                     stmts.push(Stmt::Let(mem, at(alloc, Type::I64, line)));
                     memory.push(mem);
-                    for (k, part) in parts.iter().enumerate() {
-                        let pt = match part {
-                            Part::Int => Type::I64,
-                            Part::Float => Type::F64,
-                        };
-                        let local = self.new_local(pt);
+                    for (part, offset) in Part::offsets(parts) {
+                        let local = self.new_local(part.ty());
                         params.push(local);
-                        let offset = Box::new(at(K::Int(8 * k as i128), Type::I64, line));
+                        let offset = Box::new(at(K::Int(offset), Type::I64, line));
                         let base = Box::new(self.local_expr(mem, line));
                         let place = at(K::Fast(FastOp::Add, base, offset), Type::I64, line);
                         let value = self.local_expr(local, line);
@@ -145,7 +138,7 @@ impl Lowerer<'_> {
                     params.push(local);
                     self.local_expr(local, line)
                 }
-                Passed::Stack => {
+                Passed::Stack | Passed::Pushed { .. } => {
                     return Err(self.unsupported("a record C passes on the stack", span));
                 }
             };

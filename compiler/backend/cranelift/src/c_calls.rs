@@ -25,6 +25,7 @@ use cranelift_codegen::ir::{AbiParam, InstBuilder, Value, types};
 use cranelift_codegen::isa::CallConv;
 use cranelift_module::{FuncId, Linkage, Module, ModuleReloc, ModuleRelocTarget};
 use kavach_kir::Type;
+use kavach_kir::c_abi::Part;
 
 /// Whether `...` calls can be made here; or why not.
 pub(crate) fn supported(module: &dyn Module) -> Result<(), String> {
@@ -74,6 +75,12 @@ pub(crate) fn callee(module: &mut dyn Module, c: FuncId, name: &str) -> Result<F
         .define_function_bytes(thunk, 16, &bytes, &relocs)
         .map_err(|e| e.to_string())?;
     Ok(thunk)
+}
+
+/// The parts a descriptor's result word names, each with its offset.
+fn parts_of(word: &str) -> Vec<(Part, i128)> {
+    let parts: Vec<Part> = word.chars().filter_map(Part::from_letter).collect();
+    Part::offsets(&parts)
 }
 
 impl FnGen<'_, '_> {
@@ -203,6 +210,7 @@ impl FnGen<'_, '_> {
                 }
                 "i" => AbiParam::new(types::I64),
                 "f" => AbiParam::new(types::F64),
+                "g" => AbiParam::new(types::F32),
                 "s" => AbiParam::special(types::I64, ArgumentPurpose::StructArgument(size)),
                 "h" => AbiParam::special(types::I64, ArgumentPurpose::StructReturn),
                 _ => crate::abi::c_signature(&*self.module, &[a.ty], Type::Unit).params[0],
@@ -214,9 +222,10 @@ impl FnGen<'_, '_> {
             "v" => {}
             "n" => sig.returns = crate::abi::c_signature(&*self.module, &[], ty).returns,
             parts => sig.returns.extend(
-                parts
-                    .chars()
-                    .map(|c| AbiParam::new(if c == 'f' { types::F64 } else { types::I64 })),
+                parts_of(parts)
+                    .iter()
+                    .filter_map(|(p, _)| crate::abi::cl_type(p.ty()))
+                    .map(AbiParam::new),
             ),
         }
         let sig = self.b.import_signature(sig);
@@ -225,10 +234,10 @@ impl FnGen<'_, '_> {
         match (result, out) {
             ("n", _) => results.first().copied(),
             (_, Some(out)) => {
-                for (k, r) in results.into_iter().enumerate() {
+                for (r, (_, offset)) in results.into_iter().zip(parts_of(result)) {
                     self.b
                         .ins()
-                        .store(MemFlags::trusted(), r, out, 8 * k as i32);
+                        .store(MemFlags::trusted(), r, out, offset as i32);
                 }
                 None
             }
