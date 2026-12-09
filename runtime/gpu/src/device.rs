@@ -4,7 +4,8 @@
 
 //! Opening one GPU device (spec 15.2, 15.6): its queue, the layout every
 //! kernel's buffers follow, and a watch for its loss. Which device runs
-//! the work is chosen in `devices.rs`.
+//! the work is chosen in `devices.rs`; a lost one is opened again there
+//! (spec 15.6).
 
 use std::collections::HashMap;
 use std::future::Future;
@@ -33,9 +34,14 @@ pub(crate) struct Gpu {
     /// The work sent to it and not finished: Kavach's own count, which
     /// sends new work to the least busy device.
     pub(crate) busy: AtomicUsize,
-    /// Set when the device is lost or runs out of memory: it is skipped
-    /// from then on.
+    /// Set when the device is lost or runs out of memory.
     pub(crate) lost: Arc<AtomicBool>,
+    /// Set when it ran out of memory: it is skipped from then on, while a
+    /// device only lost is opened again (spec 15.6).
+    pub(crate) full: Arc<AtomicBool>,
+    /// Its six texture samplers, blending and nearest for each kind of
+    /// edges (`sampler.rs`).
+    pub(crate) samplers: std::sync::OnceLock<Vec<wgpu::Sampler>>,
     /// Buffers for draws' words that no frame holds now (`upload::Words`).
     pub(crate) draws: Mutex<Vec<wgpu::Buffer>>,
 }
@@ -66,6 +72,12 @@ impl Gpu {
     /// Whether the device was lost or ran out of memory.
     pub(crate) fn is_lost(&self) -> bool {
         self.lost.load(Ordering::Relaxed)
+    }
+
+    /// Whether `other` is this device as it is open now: one opened again
+    /// after a loss has the same number, and none of the old one's memory.
+    pub(crate) fn is(&self, other: &Gpu) -> bool {
+        std::ptr::eq(self, other)
     }
 }
 
@@ -102,14 +114,22 @@ pub(crate) fn open(
     };
     let (device, queue) =
         block_on(adapter.request_device(&descriptor)).map_err(|e| e.to_string())?;
-    // A lost device, or one out of memory, is skipped from then on (spec
-    // 15.6); any other error is a mistake in Kavach, and stops it.
-    let lost = Arc::new(AtomicBool::new(false));
+    // A lost device is opened again, one out of memory skipped from then
+    // on (spec 15.6); any other error is a mistake in Kavach, and stops
+    // it, unless the device is lost: then its work is let go.
+    let (lost, full) = (
+        Arc::new(AtomicBool::new(false)),
+        Arc::new(AtomicBool::new(false)),
+    );
     let on_lost = lost.clone();
     device.set_device_lost_callback(move |_, _| on_lost.store(true, Ordering::Relaxed));
-    let on_error = lost.clone();
+    let (on_error, on_full) = (lost.clone(), full.clone());
     device.on_uncaptured_error(Arc::new(move |e: wgpu::Error| match e {
-        wgpu::Error::OutOfMemory { .. } => on_error.store(true, Ordering::Relaxed),
+        wgpu::Error::OutOfMemory { .. } => {
+            on_full.store(true, Ordering::Relaxed);
+            on_error.store(true, Ordering::Relaxed);
+        }
+        _ if on_error.load(Ordering::Relaxed) => {}
         e => panic!("the GPU reported an error: {e}"),
     }));
     let storage = |binding, read_only| wgpu::BindGroupLayoutEntry {
@@ -156,6 +176,8 @@ pub(crate) fn open(
         max_items: words as usize,
         busy: AtomicUsize::new(0),
         lost,
+        full,
+        samplers: std::sync::OnceLock::new(),
         draws: Mutex::new(Vec::new()),
     })
 }

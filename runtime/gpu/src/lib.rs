@@ -22,6 +22,7 @@ mod devices;
 pub mod draw;
 pub mod features;
 mod layout;
+pub mod lost;
 mod picture;
 mod pipelines;
 pub mod present;
@@ -66,7 +67,7 @@ pub struct Resident {
 impl Drop for Resident {
     fn drop(&mut self) {
         if Arc::strong_count(&self.buffer) == 1 {
-            spare::give(self.gpu.index, &self.buffer);
+            spare::give(self.gpu, &self.buffer);
         }
     }
 }
@@ -85,6 +86,17 @@ impl Resident {
     /// The number of the device holding it.
     pub fn device(&self) -> usize {
         self.gpu.index
+    }
+
+    /// Whether the device holding it was lost, and its items with it
+    /// (spec 15.6).
+    pub fn is_lost(&self) -> bool {
+        self.gpu.is_lost()
+    }
+
+    /// Whether it is in `gpu`'s memory, as that device is open now.
+    pub(crate) fn is_on(&self, gpu: &Gpu) -> bool {
+        self.gpu.is(gpu)
     }
 
     /// Whether `other` is in the same GPU memory, as a slice read in
@@ -140,7 +152,7 @@ impl Gpu {
     /// when no spare one is there.
     fn load(&self, items: &[u8]) -> wgpu::Buffer {
         let size = items.len().max(4) as u64;
-        let buffer = spare::take(self.index, size).unwrap_or_else(|| self.items_buffer(size));
+        let buffer = spare::take(self, size).unwrap_or_else(|| self.items_buffer(size));
         self.upload(&buffer, 0, items);
         buffer
     }
@@ -237,7 +249,7 @@ impl Gpu {
         info.extend_from_slice(captures);
         let info = init(&bytes(&info), wgpu::BufferUsages::STORAGE);
         let out_size = (out_words.max(1) * 4) as u64;
-        let output = into.cloned().or_else(|| spare::take(self.index, out_size));
+        let output = into.cloned().or_else(|| spare::take(self, out_size));
         let output = output.unwrap_or_else(|| self.items_buffer(out_size));
         let stop = init(
             &[0u8; 20],

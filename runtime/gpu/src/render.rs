@@ -8,7 +8,7 @@
 //! frame says (spec 14.24.1). The pipelines themselves are in
 //! `pipelines.rs`.
 
-use crate::devices::gpu;
+use crate::Gpu;
 pub use crate::picture::{picture, picture_with};
 use crate::pipelines::{Form, made};
 pub use crate::pipelines::{Layout, Mask, has_depth, is_made, layout, pipeline, rebuild};
@@ -47,10 +47,12 @@ pub struct State {
     pub mask: Mask,
 }
 
-/// Where a draw goes: the picture (with samples a pixel, the one they
-/// are resolved into), its color format and size, its depths and mask
-/// (with whether each is still to be cleared), and how it draws now.
+/// Where a draw goes: the device it is on, the picture (with samples a
+/// pixel, the one they are resolved into), its color format and size,
+/// its depths and mask (with whether each is still to be cleared), and
+/// how it draws now.
 pub(crate) struct Target<'a> {
+    pub gpu: &'static Gpu,
     pub view: &'a wgpu::TextureView,
     pub resolve: Option<&'a wgpu::TextureView>,
     pub format: wgpu::TextureFormat,
@@ -89,7 +91,7 @@ pub(crate) fn draw_into(
     draw: Draw<'_>,
 ) -> Result<(), String> {
     let (vertices, instances, shared) = draw.parts;
-    let g = gpu().ok_or("this machine has no GPU")?;
+    let g = target.gpu;
     let state = target.state;
     let form = Form {
         format: target.format,
@@ -99,9 +101,9 @@ pub(crate) fn draw_into(
     };
     // A form not compiled ahead is compiled now, in the frame, which
     // waits for it.
-    let (m, layout) = made(draw.pipeline, form, true).ok_or("this pipeline couldn't be made")?;
+    let (m, layout) = made(g, draw.pipeline, form, true).ok_or("this pipeline couldn't be made")?;
     let textures = match &m.textures {
-        Some(l) => Some(crate::sampler::group(l, layout.textures, draw.textures)?),
+        Some(l) => Some(crate::sampler::group(g, l, layout.textures, draw.textures)?),
         None => None,
     };
     let depth = match (layout.depth || state.mask != Mask::Off, target.depth) {
@@ -112,38 +114,44 @@ pub(crate) fn draw_into(
     let mut put = |w: &[u32]| words.put(g, w);
     // Words go over with the frame's other draws' words; a kept list is
     // drawn where it is, or copied over from another device's memory
-    // (spec 15.6). Either way: the buffer, the bytes of it the items
-    // take, and how many items there are.
+    // (spec 15.6); one only on a lost device is gone. Either way: the
+    // buffer, the bytes of it the items take, and how many items there
+    // are.
     fn source(
         items: &Items<'_>,
         width: usize,
-        here: usize,
+        here: &Gpu,
         put: &mut impl FnMut(&[u32]) -> (wgpu::Buffer, Range<u64>),
-    ) -> (wgpu::Buffer, Range<u64>, u32) {
+    ) -> Result<(wgpu::Buffer, Range<u64>, u32), String> {
         let width = width.max(1);
-        match *items {
+        Ok(match *items {
             Items::Words(w) => {
                 let (b, at) = put(w);
                 (b, at, (w.len() / width) as u32)
             }
-            Items::Kept(r) if r.device() == here => {
+            Items::Kept(r) if r.is_on(here) => {
                 let (b, words) = r.parts();
                 (b.clone(), 0..b.size(), (words / width) as u32)
             }
             Items::Kept(r) => {
                 let mut bytes = vec![0u8; r.bytes()];
-                let _ = crate::read(r, &mut bytes);
+                if crate::read(r, &mut bytes).is_err() {
+                    return Err(crate::lost::stopped(r).into());
+                }
                 let w: Vec<u32> = (bytes.as_chunks::<4>().0.iter())
                     .map(|b| u32::from_le_bytes(*b))
                     .collect();
                 let (b, at) = put(&w);
                 (b, at, (w.len() / width) as u32)
             }
-        }
+        })
     }
-    let (vb, vat, count) = source(&vertices, layout.vertex.len(), g.index, &mut put);
-    let ib = (!layout.instance.is_empty())
-        .then(|| source(&instances, layout.instance.len(), g.index, &mut put));
+    let (vb, vat, count) = source(&vertices, layout.vertex.len(), g, &mut put)?;
+    let ib = if layout.instance.is_empty() {
+        None
+    } else {
+        Some(source(&instances, layout.instance.len(), g, &mut put)?)
+    };
     let times = ib.as_ref().map_or(1, |(_, _, n)| *n);
     // Every index names a vertex there is (spec 14.24).
     let indices = match draw.indices {
@@ -156,7 +164,7 @@ pub(crate) fn draw_into(
             Some((put(ix), ix.len() as u32))
         }
         Some(kept) => {
-            let (b, at, n) = source(&kept, 1, g.index, &mut put);
+            let (b, at, n) = source(&kept, 1, g, &mut put)?;
             Some(((b, at), n))
         }
         None => None,

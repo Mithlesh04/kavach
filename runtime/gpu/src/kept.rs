@@ -39,7 +39,7 @@ impl Gpu {
                 return buffer;
             }
             drop(buffer);
-            spare::clear(self.index);
+            spare::clear(self);
             if !ROOM.get().is_some_and(|make_room| make_room(self.index)) {
                 return self.device.create_buffer(&desc);
             }

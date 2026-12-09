@@ -7,6 +7,7 @@
 //! (`sampler.rs`). A texture has four channels (sRGB colours and
 //! opacity) or one (spec 14.24.1), and part of it can be changed.
 
+use crate::Gpu;
 use crate::devices::gpu;
 pub use crate::sampler::{Edges, Sampling};
 use std::collections::HashMap;
@@ -17,6 +18,8 @@ pub const MOST: u32 = 8192;
 
 /// A texture kept by number: what draws read, and what it is.
 pub(crate) struct Kept {
+    /// The device it is on: one lost takes it along (spec 14.24.6).
+    gpu: &'static Gpu,
     pub(crate) view: Arc<wgpu::TextureView>,
     /// Kept for changing part of it; `None` for compressed blocks.
     texture: Option<wgpu::Texture>,
@@ -34,6 +37,7 @@ struct Textures {
 
 /// Keeps a texture: its number.
 pub(crate) fn keep(
+    gpu: &'static Gpu,
     view: Arc<wgpu::TextureView>,
     texture: Option<wgpu::Texture>,
     sampling: Sampling,
@@ -45,6 +49,7 @@ pub(crate) fn keep(
     t.all.insert(
         n,
         Kept {
+            gpu,
             view,
             texture,
             sampling,
@@ -131,16 +136,17 @@ pub fn texture_of(
         size,
     );
     let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
-    Ok(keep(Arc::new(view), Some(texture), sampling, channels))
+    Ok(keep(g, Arc::new(view), Some(texture), sampling, channels))
 }
 
 /// Changes the part of texture `n` from pixel `(x, y)`, `width` ×
 /// `height` pixels, to `pixels`, row by row from the top; or why not.
-/// Draws already sent keep what they read (spec 14.24.1).
+/// Draws already sent keep what they read (spec 14.24.1). One on a lost
+/// GPU is gone, so nothing changes (spec 14.24.6).
 pub fn update(n: i64, at: (u32, u32), size: (u32, u32), pixels: &[u8]) -> Result<(), String> {
-    let g = gpu().ok_or("this machine has no GPU")?;
     let t = textures();
     let kept = t.all.get(&n).ok_or("the texture is gone")?;
+    let g = kept.gpu;
     let texture = (kept.texture.as_ref()).ok_or("a compressed texture can't be changed")?;
     let ((x, y), (w, h)) = (at, size);
     check(w, h, kept.channels, pixels)?;
@@ -152,6 +158,9 @@ pub fn update(n: i64, at: (u32, u32), size: (u32, u32), pixels: &[u8]) -> Result
             texture.width(),
             texture.height()
         ));
+    }
+    if g.is_lost() {
+        return Ok(());
     }
     g.queue.write_texture(
         wgpu::TexelCopyTextureInfo {
@@ -236,16 +245,26 @@ pub fn compressed(bytes: &[u8], edges: Edges) -> Result<(i64, u32, u32), (&'stat
         nearest: false,
         edges,
     };
-    Ok((keep(Arc::new(view), None, sampling, 4), t.width, t.height))
+    Ok((
+        keep(g, Arc::new(view), None, sampling, 4),
+        t.width,
+        t.height,
+    ))
 }
 
-/// Each texture of `ids`, as a draw reads it: its view and how it is
-/// sampled.
-pub(crate) fn for_draw(ids: &[i64]) -> Result<Vec<(Arc<wgpu::TextureView>, Sampling)>, String> {
+/// Each texture of `ids`, as a draw on `g` reads it: its view and how it
+/// is sampled. One made on a GPU since lost is an error (spec 14.24.6).
+pub(crate) fn for_draw(
+    g: &Gpu,
+    ids: &[i64],
+) -> Result<Vec<(Arc<wgpu::TextureView>, Sampling)>, String> {
     let t = textures();
     (ids.iter())
         .map(|n| {
             let k = t.all.get(n).ok_or("a texture of this draw is gone")?;
+            if !k.gpu.is(g) {
+                return Err(crate::lost::TEXTURE_LOST.into());
+            }
             Ok((Arc::clone(&k.view), k.sampling))
         })
         .collect()
@@ -264,10 +283,9 @@ pub fn drop_texture(n: i64) {
     textures().all.remove(&n);
 }
 
-/// A depth and mask buffer `width` × `height` pixels, of `samples` a
-/// pixel, for pipelines with depth or a mask (spec 14.24.1).
-pub(crate) fn depth(width: u32, height: u32, samples: u32) -> Option<wgpu::TextureView> {
-    let g = gpu()?;
+/// A depth and mask buffer on `g`, `width` × `height` pixels, of
+/// `samples` a pixel, for pipelines with depth or a mask (spec 14.24.1).
+pub(crate) fn depth(g: &Gpu, width: u32, height: u32, samples: u32) -> wgpu::TextureView {
     let texture = g.device.create_texture(&wgpu::TextureDescriptor {
         label: Some("kavach depth"),
         size: wgpu::Extent3d {
@@ -282,7 +300,7 @@ pub(crate) fn depth(width: u32, height: u32, samples: u32) -> Option<wgpu::Textu
         usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
         view_formats: &[],
     });
-    Some(texture.create_view(&wgpu::TextureViewDescriptor::default()))
+    texture.create_view(&wgpu::TextureViewDescriptor::default())
 }
 
 /// The format of every depth buffer: depths, and the mask's mark.

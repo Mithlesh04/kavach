@@ -6,7 +6,8 @@ A machine may have several GPUs, of any vendors: an NVIDIA or AMD card, the proc
 
 - **The devices are ranked once, at the first GPU work:** discrete GPUs, then integrated ones, then virtual and other ones, each kind in the order the system lists them. The CPU comes last. A software GPU (`GpuKind.Software`, which draws on the processor) runs work only when chosen, as the CPU runs Kavach's own code faster.
 - **New work goes to the least busy device:** the one with the least work in its queue, by Kavach's own count of the work it sent and hasn't finished; on a tie, the best ranked. A list already in one GPU's memory (15.2) is worked on there.
-- **A device that fails is skipped from then on:** one that can't be opened, is lost, or runs out of memory. Its work goes to the next device in the ranking, and to the CPU after the last. The results are the same on any device (15.2), so only the time shows it.
+- **A device that fails is skipped from then on:** one that can't be opened, or runs out of memory. Its work goes to the next device in the ranking, and to the CPU after the last. The results are the same on any device (15.2), so only the time shows it.
+- **A device that is lost is opened again** at the next work that goes to it: its driver was reset, it was unplugged, or the system moved the program to another GPU. After a driver reset the GPU is usually there again, so work goes on there; one that can't be opened again fails, as above. Work on it when it was lost goes on as for a device that fails. What it held is gone (below).
 - **Listing the devices takes at most 10 seconds.** A GPU driver that doesn't answer by then leaves the program with no GPU: its GPU work runs on the CPU, and a device it names is missing (below). The program's end doesn't wait for that driver either: once its output is written and its finishing hooks have run, the program ends at once, as on `cli.exit` (5.8), so the driver's clean-up can't hold it up.
 
 **A developer can choose**, in four ways:
@@ -70,6 +71,18 @@ How it is cut, and what it gives:
 - A split's results come back to main memory: they don't stay in GPU memory for a later `map` (15.2).
 - `KAVACH_PAR_LOG=1` notes each split, with each device's items: `kavach: a map of 4096 items split across GPUs: 0 (2048), 1 (2048)`.
 - For tests and comparisons, `KAVACH_GPU_SPLIT=on` splits every `map` that may split, at any size, opening the devices it needs first; `KAVACH_GPU_SPLIT=off` never splits.
+
+**A lost device's memory is gone** ([decision 0172](../../decisions/0172-lists-kept-on-the-gpu.md) keeps lists there, 15.7). A list the CPU has a copy of is sent again, to whichever device works on it next. A list whose items were only there, as a `map` or `gpu.run` left them, can't be read: reading it, or giving it to more GPU work, is a panic naming the loss. So a program keeps the data it makes such lists from, and makes them again, as it makes its screens and textures again (14.24.6):
+
+```kavach
+let swarm = start.map(settle)        // only in GPU memory until read
+// ... the GPU is lost here ...
+print(swarm[0])                      // a panic: the GPU holding this list's items was lost
+```
+
+A program that sees `GpuError.Lost` makes such lists again from what the CPU holds, before it reads them: `swarm = start.map(settle)`.
+
+The interpreter runs GPU `map`s on the CPU, so there no list is only on a GPU.
 
 **Devices of one kind are not ranked by memory.** The GPU interface Kavach uses, `wgpu`, doesn't report a device's memory: reading it needs calls of each system's own interface (Vulkan's memory heaps, DirectX's adapter description) that Kavach's safe code can't make. So within a kind the system's order stays, as `system.gpus()` lists it (14.25).
 

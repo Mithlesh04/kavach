@@ -162,7 +162,7 @@ impl<'a> Interp<'a> {
                 let reason = me.str_value(&why);
                 Err(Flow::Fail(me.builtin_variant(
                     "GpuError",
-                    "Unavailable",
+                    kavach_runtime_gpu::lost::variant(&why),
                     vec![("reason", reason)],
                 )))
             }

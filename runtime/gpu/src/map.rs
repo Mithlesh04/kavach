@@ -38,7 +38,7 @@ pub(crate) fn on_device<T>(
     loop {
         let gpu = devices::pick(wgsl, holder).ok_or(GpuError::Unavailable)?;
         let done = match items {
-            Items::Resident(r) if r.device() != gpu.index => {
+            Items::Resident(r) if !r.is_on(gpu) => {
                 let mut bytes = vec![0u8; r.bytes()];
                 read(r, &mut bytes)?;
                 work(gpu, Items::Bytes(&bytes))

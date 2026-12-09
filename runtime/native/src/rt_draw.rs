@@ -14,9 +14,10 @@ use kavach_kir::{RtOp, Shape};
 use kavach_runtime_gpu::{draw, render};
 use kavach_runtime_window as win;
 
-/// Leaves `why` as a `GpuError.Unavailable` for `kv_take_error`.
+/// Leaves `why` as a `GpuError.Unavailable` for `kv_take_error`, or
+/// `Lost` when the GPU was lost (spec 14.24.6).
 fn fail(why: &str) -> i64 {
-    fail_as("Unavailable", why)
+    fail_as(kavach_runtime_gpu::lost::variant(why), why)
 }
 
 /// Leaves `why` as a `GpuError` of `variant` for `kv_take_error`.

@@ -62,7 +62,7 @@ fn main() ! Error uses Window {
 | `gpu.atomic_add(xs[j], v)`, `gpu.atomic_min`, `gpu.atomic_max` | In a `gpu kernel fn`: changes the item `xs[j]` of an `inout` list of `Int32`s or `UInt32`s safely while other items change it too, and gives its old value (15.7) |
 | `gpu.compare_exchange(xs[j], expected, new) -> (T, Bool)` | In a `gpu kernel fn`: sets `xs[j]` to `new` if it is `expected`, and gives the old value and whether it was set (15.7) |
 
-- `GpuError` is `Unavailable(reason: String)`: there is no GPU, not even a software one (14.24.3), or the window can't be drawn into, as on a server with no screen; or `BadTexture(reason: String)`: a KTX2 file that can't be read. A frame that can't be had (the window is minimized, or its surface was lost) is `Unavailable` too; the next `frame()` tries again.
+- `GpuError` is `Unavailable(reason: String)`: there is no GPU, not even a software one (14.24.3), or the window can't be drawn into, as on a server with no screen; or `BadTexture(reason: String)`: a KTX2 file that can't be read; or `Lost(reason: String)`: the GPU was lost, and the screen or canvas with it (14.24.6). A frame that can't be had (the window is minimized, or its surface was lost) is `Unavailable` too; the next `frame()` tries again.
 - A frame not shown before its last holder ends is thrown away: nothing reaches the screen.
 - A window is drawn either by a screen or by `win.present`'s pixels (14.22.5), never both: `gpu.screen` on a window that was given pixels is a panic (a contract).
 - The vertices are a list of a record type; without `indices:`, each three make a triangle. An index past the last vertex is a panic, before anything is drawn. A draw draws over what the frame already holds, blending by opacity.
@@ -269,6 +269,39 @@ fn shadow_size() -> Int ! GpuError uses Window {
 - It opens the GPU that draws, as a canvas does, so it needs `Window` (14.24). Under `kavach test`, it is the real GPU's, as a canvas is.
 - `gpu.devices()[l.device]` gives that GPU's name and kind; listing them needs `Gpu` (15.6).
 
+## 14.24.6 A lost GPU
+
+A GPU can stop working while a program draws: its driver is reset after a hang (a TDR on Windows), it is unplugged, or the system moves the program to another GPU, as a laptop switching GPUs does. Everything the program had in its memory is gone with it. The program doesn't crash or hang: its next frame says so, and it makes what it draws with again.
+
+```kavach
+fn run(win: AppWindow) ! GpuError uses Window {
+    let screen = try gpu.screen(win)
+    let atlas = try gpu.texture(64, 64, glyphs)    // `glyphs`: the program's own pixels
+    const flat = gpu.pipeline(corner, paint)
+    while true {
+        const frame = match screen.frame() {
+            ok(f) => f,
+            err(GpuError.Lost(_)) => {
+                screen = try gpu.screen(win)          // on the GPU opened again
+                atlas = try gpu.texture(64, 64, glyphs)
+                continue
+            },
+            err(e) => fail e,
+        }
+        frame.draw(flat, quads, textures: [atlas])  // `flat` needs nothing: compiled again
+        frame.show()
+    }
+}
+```
+
+- **What gives `Lost`:** `frame()` of a screen or canvas made on the lost GPU, at once and every time after, and `canvas.pixels()` of one, which panics with the same reason, as it has no error to give.
+- **Nothing crashes in between.** A frame had before the loss takes its draws and `show()` as usual, and none of it reaches the screen. `gpu.update` of a texture made on the lost GPU changes nothing.
+- **Made again:** a screen, canvas or texture made after the loss is on the GPU opened again (15.6): the same one after a driver reset, or else the next one, as 15.6 ranks them. A new screen on a window lets go of the lost one's hold on it. Drawing with a texture made before the loss is a panic, saying to make it again.
+- **Pipelines need nothing:** a pipeline is the program's shaders, not the GPU's, so it is compiled again for the new GPU at its next draw, as `KAVACH_PAR_LOG` notes (14.24.1). Making it again with `gpu.pipeline` gives the same pipeline.
+- **The program keeps its source data:** pictures, meshes and other lists it draws, as a game keeps its textures' files. A list it holds is sent again from the CPU's copy; a list whose items were only in the lost GPU's memory can't be read (15.6).
+- `KAVACH_PAR_LOG=1` notes the loss and the GPU opened again: `kavach: GPU 0 (NVIDIA GeForce RTX 4070) was lost, and opened again`.
+- For tests, `KAVACH_FAKE_GPU_LOSS=n` loses the GPU as the program asks for its `n`th frame, counting the frames of every screen and canvas from 1, as a driver reset would.
+
 ## Open questions
 
 - For a maintainer's review (14.24.1): a frame's clip, blending and mask are state the draws after them follow, not arguments of each draw, so `frame.draw` keeps its shape. The mask is one mark a pixel, not nested masks. A canvas needs `Window`, as `gpu.texture` does, though it opens no window. Pipelines' other forms are compiled at their first draw, not ahead.
@@ -280,4 +313,5 @@ fn shadow_size() -> Int ! GpuError uses Window {
 - Choosing a screen's colour format (14.24.2): HDR output (a float format, a wider colour space) comes with it.
 - A GPU's memory for budgets (14.24.5): `wgpu` doesn't report it, and reading it needs each system's own calls in `unsafe` code (15.6). Left out until an engine needs it.
 - **For a maintainer's review** (14.24.2, 14.24.5): `screen.format` as `wgpu`'s name in a `String`, not a union of formats, as more come with HDR; `latency:` from 1 to 3, not read back; `gpu.limits()` needing `Window`, as the GPU that draws is opened, with six limits that drawing and `gpu fn`s meet today (no compute workgroup limits until `gpu.run` is built), and `software` and `device` saying what drawing fell back to.
+- **For a maintainer's review** (14.24.6, 2026-12-09): pipelines are compiled again by themselves after a loss, so only screens, canvases and textures are made again; `canvas.pixels()` of a lost canvas panics, as it gives no error; a frame had before the loss takes its draws and shows nothing, rather than panicking; `gpu.update` of a lost texture changes nothing; the name `KAVACH_FAKE_GPU_LOSS` and its counting of frames.
 - **For a maintainer's review** ([decision 0157](../../decisions/0157-drawing-without-a-usable-gpu.md)): `present:` on `gpu.screen` with `Vsync`, `Mailbox` and `Immediate`, falling back with no error; drawing falling back to a software GPU by itself, while `map`s go to the CPU; `software` and `low-power` as values of `KAVACH_GPU` and `[run] gpu`, `low-power` never missing; low power as a setting of the program, not of a screen.

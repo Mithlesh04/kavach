@@ -5,8 +5,9 @@
 //! The program's GPUs (spec 15.6): one table, listed once at the first
 //! GPU work, so a device's number never changes while the program runs.
 //! A device is opened when work first goes to it; one that can't be
-//! opened, or is lost, is skipped from then on. Which device gets the
-//! work is worked out by the plain functions of `choice.rs`.
+//! opened, or runs out of memory, is skipped from then on, and one that
+//! is lost is opened again. Which device gets the work is worked out by
+//! the plain functions of `choice.rs`.
 
 use crate::choice::{self, Seen};
 use crate::device::{self, Gpu};
@@ -14,8 +15,8 @@ use crate::listing::{self, Kind, Listed, Real};
 use crate::split::{self, Mode};
 use kavach_runtime_core::GpuPlace;
 use std::ops::Range;
-use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Mutex, OnceLock};
 
 /// One device of the table.
 pub(crate) struct Device {
@@ -24,7 +25,9 @@ pub(crate) struct Device {
     /// entry of `KAVACH_FAKE_GPUS` opens the real GPU of its name).
     source: OnceLock<Option<(wgpu::Instance, wgpu::Adapter)>>,
     opened: OnceLock<Option<Gpu>>,
-    /// Can't be opened, or lost: skipped.
+    /// The device as opened again after its last loss, if it was lost.
+    again: Mutex<Option<&'static Gpu>>,
+    /// Can't be opened, or out of memory: skipped.
     failed: AtomicBool,
     /// Being opened in the background, for when its betters are busy.
     opening: AtomicBool,
@@ -58,6 +61,7 @@ pub(crate) fn table() -> &'static [Device] {
                     listed,
                     source: found,
                     opened: OnceLock::new(),
+                    again: Mutex::new(None),
                     failed: AtomicBool::new(false),
                     opening: AtomicBool::new(false),
                     speed: AtomicU64::new(0),
@@ -80,12 +84,14 @@ fn real_named(name: &str) -> Option<(wgpu::Instance, wgpu::Adapter)> {
 fn seen() -> Vec<Seen> {
     (table().iter())
         .map(|d| {
-            let open = d.opened.get().and_then(Option::as_ref);
+            let open = now(d);
+            // A device only lost is opened again when work goes to it.
+            let full = open.is_some_and(|g| g.full.load(Ordering::Relaxed));
             Seen {
                 vendor: listing::vendor(d.listed.vendor),
                 software: d.listed.kind == Kind::Software,
                 integrated: d.listed.kind == Kind::Integrated,
-                failed: d.failed.load(Ordering::Relaxed) || open.is_some_and(Gpu::is_lost),
+                failed: d.failed.load(Ordering::Relaxed) || full,
                 open: open.is_some(),
                 busy: open.map_or(0, |g| g.busy.load(Ordering::Relaxed)),
             }
@@ -93,7 +99,15 @@ fn seen() -> Vec<Seen> {
         .collect()
 }
 
-/// Device `i`, opened now if it isn't yet; `None` when it can't be.
+/// Device `d` as it is open now: as opened again after its last loss,
+/// or as first opened.
+fn now(d: &'static Device) -> Option<&'static Gpu> {
+    let again = *d.again.lock().unwrap_or_else(|e| e.into_inner());
+    again.or_else(|| d.opened.get().and_then(Option::as_ref))
+}
+
+/// Device `i`, opened now if it isn't yet, or again if it was lost (spec
+/// 15.6); `None` when it can't be.
 pub(crate) fn device(i: usize) -> Option<&'static Gpu> {
     let d = table().get(i)?;
     if d.failed.load(Ordering::Relaxed) {
@@ -108,15 +122,48 @@ pub(crate) fn device(i: usize) -> Option<&'static Gpu> {
         note(i, opened.as_ref().err().map(String::as_str));
         opened.ok()
     });
-    match gpu {
+    let open = gpu.as_ref().and(now(d));
+    match open {
         Some(g) if !g.is_lost() => Some(g),
+        Some(g) if !g.full.load(Ordering::Relaxed) => open_again(i, g).or_else(|| {
+            if !d.failed.swap(true, Ordering::Relaxed) {
+                note(i, Some("it was lost, and couldn't be opened again"));
+            }
+            None
+        }),
         _ => {
             if !d.failed.swap(true, Ordering::Relaxed) && gpu.is_some() {
-                note(i, Some("it was lost or ran out of memory"));
+                note(i, Some("it ran out of memory"));
             }
             None
         }
     }
+}
+
+/// Device `i`, lost as `lost`, opened again, as after a driver reset:
+/// a new device on the same GPU, with none of the old one's memory. The
+/// old one stays for what still holds it, lost.
+fn open_again(i: usize, lost: &'static Gpu) -> Option<&'static Gpu> {
+    let d = &table()[i];
+    let mut again = d.again.lock().unwrap_or_else(|e| e.into_inner());
+    // Another thread may have opened it again meanwhile.
+    if let Some(g) = *again
+        && !g.is(lost)
+        && !g.is_lost()
+    {
+        return Some(g);
+    }
+    let (instance, adapter) = d.source.get()?.clone()?;
+    let g: &'static Gpu = Box::leak(Box::new(device::open(i, instance, adapter).ok()?));
+    crate::spare::clear(lost);
+    *again = Some(g);
+    if std::env::var_os("KAVACH_PAR_LOG").is_some() {
+        eprintln!(
+            "kavach: GPU {i} ({}) was lost, and opened again",
+            d.listed.name
+        );
+    }
+    Some(g)
 }
 
 /// With `KAVACH_PAR_LOG`, notes device `i` opened, or skipped and why.

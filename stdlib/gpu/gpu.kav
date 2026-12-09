@@ -14,8 +14,10 @@ use std.system
 use std.window
 
 /// Why there is nothing to draw into: no GPU, a window that can't be
-/// drawn into, or a frame that can't be had now.
-pub type GpuError = Unavailable(reason: String) | BadTexture(reason: String)
+/// drawn into, or a frame that can't be had now; a texture file that
+/// can't be read; or a GPU lost, after which the program makes its
+/// screens, canvases and textures again (spec 14.24.6).
+pub type GpuError = Unavailable(reason: String) | BadTexture(reason: String) | Lost(reason: String)
 
 /// What draws into a window.
 pub type Screen: Drop {

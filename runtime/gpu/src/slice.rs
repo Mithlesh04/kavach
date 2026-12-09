@@ -36,7 +36,7 @@ pub fn map_slice(
     let words = out.len() / 4;
     let n = words / out_width(wgsl);
     match devices::pick(wgsl, Some(items.device())) {
-        Some(gpu) if gpu.index == items.device() && wgsl.contains(ITEM_AT) => {
+        Some(gpu) if items.is_on(gpu) && wgsl.contains(ITEM_AT) => {
             let c = captures.len();
             let at = format!("    let k = info[{}u] + i * info[{}u];\n", c + 1, c + 2);
             let wgsl = wgsl.replacen(ITEM_AT, &at, 1);

@@ -8,8 +8,7 @@
 //! has a second bind group: one sampler, which a draw's textures share,
 //! then each texture in turn.
 
-use crate::devices::gpu;
-use std::sync::OnceLock;
+use crate::Gpu;
 
 /// What a texture's `sample` reads past its edges (spec 15.3).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -50,9 +49,8 @@ pub struct Sampling {
     pub edges: Edges,
 }
 
-/// The bind group layout of `count` textures and their sampler.
-pub(crate) fn layout(count: usize) -> Option<wgpu::BindGroupLayout> {
-    let g = gpu()?;
+/// The bind group layout of `count` textures and their sampler, on `g`.
+pub(crate) fn layout(g: &Gpu, count: usize) -> wgpu::BindGroupLayout {
     let mut entries = vec![wgpu::BindGroupLayoutEntry {
         binding: 0,
         visibility: wgpu::ShaderStages::FRAGMENT,
@@ -71,23 +69,19 @@ pub(crate) fn layout(count: usize) -> Option<wgpu::BindGroupLayout> {
             count: None,
         });
     }
-    Some(
-        g.device
-            .create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-                label: Some("kavach textures"),
-                entries: &entries,
-            }),
-    )
+    g.device
+        .create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("kavach textures"),
+            entries: &entries,
+        })
 }
 
-/// The six samplers: blending between the nearest pixels, or taking the
-/// nearest one; past an edge, the edge's pixels, the texture again, or
-/// the texture mirrored (spec 15.3).
-fn sampler(how: Sampling) -> Option<&'static wgpu::Sampler> {
+/// `g`'s six samplers: blending between the nearest pixels, or taking
+/// the nearest one; past an edge, the edge's pixels, the texture again,
+/// or the texture mirrored (spec 15.3).
+fn sampler(g: &Gpu, how: Sampling) -> Option<&wgpu::Sampler> {
     const ALL: [Edges; 3] = [Edges::Clamp, Edges::Repeat, Edges::Mirror];
-    static SAMPLERS: OnceLock<Option<Vec<wgpu::Sampler>>> = OnceLock::new();
-    let all = SAMPLERS.get_or_init(|| {
-        let g = gpu()?;
+    let all = g.samplers.get_or_init(|| {
         let make = |filter, edges: Edges| {
             g.device.create_sampler(&wgpu::SamplerDescriptor {
                 label: Some("kavach sampler"),
@@ -100,19 +94,18 @@ fn sampler(how: Sampling) -> Option<&'static wgpu::Sampler> {
             })
         };
         let filters = [wgpu::FilterMode::Linear, wgpu::FilterMode::Nearest];
-        Some(
-            (ALL.iter())
-                .flat_map(|e| filters.map(|f| make(f, *e)))
-                .collect(),
-        )
+        (ALL.iter())
+            .flat_map(|e| filters.map(|f| make(f, *e)))
+            .collect()
     });
     let at = 2 * ALL.iter().position(|e| *e == how.edges)? + usize::from(how.nearest);
-    all.as_ref()?.get(at)
+    all.get(at)
 }
 
-/// The bind group giving textures `ids`, in order, to a draw through a
-/// pipeline of `layout`, which takes `count` of them.
+/// The bind group giving textures `ids`, in order, to a draw on `g`
+/// through a pipeline of `layout`, which takes `count` of them.
 pub(crate) fn group(
+    g: &Gpu,
     layout: &wgpu::BindGroupLayout,
     count: usize,
     ids: &[i64],
@@ -123,11 +116,10 @@ pub(crate) fn group(
             ids.len()
         ));
     }
-    let g = gpu().ok_or("this machine has no GPU")?;
     let (views, sampling): (Vec<_>, Vec<Sampling>) =
-        crate::texture::for_draw(ids)?.into_iter().unzip();
+        crate::texture::for_draw(g, ids)?.into_iter().unzip();
     shared_sampling(&sampling)?;
-    let sampler = sampler(sampling[0]).ok_or("this machine has no GPU")?;
+    let sampler = sampler(g, sampling[0]).ok_or("no sampler for these textures")?;
     let mut entries = vec![wgpu::BindGroupEntry {
         binding: 0,
         resource: wgpu::BindingResource::Sampler(sampler),

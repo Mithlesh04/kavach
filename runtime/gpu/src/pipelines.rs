@@ -11,8 +11,10 @@
 //! (spec 14.24.1). The plain form is compiled ahead, never in the middle
 //! of a frame: for every screen's format when the screen opens, and when
 //! it is made while a screen is open. Another form is compiled at its
-//! first draw, which `KAVACH_PAR_LOG` notes (spec 14.24.1).
+//! first draw, which `KAVACH_PAR_LOG` notes (spec 14.24.1). On a GPU
+//! opened again after a loss, each is compiled again (spec 14.24.6).
 
+use crate::Gpu;
 use crate::devices::gpu;
 use crate::layout::Blend;
 pub use crate::layout::{Layout, layout};
@@ -80,6 +82,8 @@ struct Pipeline {
 
 #[derive(Default)]
 struct Pipelines {
+    /// The device the forms are compiled on (its address).
+    on: usize,
     /// The places' formats and samples opened so far.
     places: Vec<(wgpu::TextureFormat, u32)>,
     all: HashMap<i64, Pipeline>,
@@ -114,8 +118,10 @@ pub fn pipeline(wgsl: &str) -> Result<i64, String> {
     p.by_text.insert(wgsl.to_string(), n);
     let places = p.places.clone();
     drop(p);
-    for (format, samples) in places {
-        made(n, Form::plain(format, samples), false);
+    if let Some(g) = gpu() {
+        for (format, samples) in places {
+            made(g, n, Form::plain(format, samples), false);
+        }
     }
     Ok(n)
 }
@@ -148,10 +154,11 @@ impl Pipelines {
 }
 
 /// Compiles every pipeline made so far for a place of `format` and
-/// `samples`, and those made later as they come, so frames never wait
-/// for a compile.
-pub(crate) fn ready_for(format: wgpu::TextureFormat, samples: u32) {
+/// `samples` on `g`, and those made later as they come, so frames never
+/// wait for a compile.
+pub(crate) fn ready_for(g: &Gpu, format: wgpu::TextureFormat, samples: u32) {
     let mut p = pipelines();
+    p.move_to(g);
     if p.places.contains(&(format, samples)) {
         return;
     }
@@ -159,7 +166,20 @@ pub(crate) fn ready_for(format: wgpu::TextureFormat, samples: u32) {
     let all: Vec<i64> = p.all.keys().copied().collect();
     drop(p);
     for n in all {
-        made(n, Form::plain(format, samples), false);
+        made(g, n, Form::plain(format, samples), false);
+    }
+}
+
+impl Pipelines {
+    /// Forgets the forms compiled on another device than `g`: the one
+    /// before was lost (spec 14.24.6).
+    fn move_to(&mut self, g: &Gpu) {
+        let at = std::ptr::from_ref(g) as usize;
+        if self.on != at {
+            self.on = at;
+            self.places.clear();
+            self.all.values_mut().for_each(|p| p.made.clear());
+        }
     }
 }
 
@@ -173,15 +193,16 @@ pub fn has_depth(n: i64) -> bool {
     pipelines().all.get(&n).is_some_and(|p| p.layout.depth)
 }
 
-/// Pipeline `n` compiled in `form`, and its layout. One compiled now
-/// `in_frame`, at its first draw, is noted with `KAVACH_PAR_LOG`.
-pub(crate) fn made(n: i64, form: Form, in_frame: bool) -> Option<(Arc<Made>, Layout)> {
+/// Pipeline `n` compiled in `form` on `g`, and its layout. One compiled
+/// now `in_frame`, at its first draw, is noted with `KAVACH_PAR_LOG`.
+pub(crate) fn made(g: &Gpu, n: i64, form: Form, in_frame: bool) -> Option<(Arc<Made>, Layout)> {
     let mut p = pipelines();
+    p.move_to(g);
     let pipe = p.all.get_mut(&n)?;
     if let Some(m) = pipe.made.get(&form) {
         return Some((m.clone(), pipe.layout.clone()));
     }
-    let m = Arc::new(compile(&pipe.wgsl, &pipe.layout, form)?);
+    let m = Arc::new(compile(g, &pipe.wgsl, &pipe.layout, form)?);
     pipe.made.insert(form, m.clone());
     if in_frame && std::env::var_os("KAVACH_PAR_LOG").is_some() {
         eprintln!("{}", frame_note(n, form));
@@ -255,8 +276,7 @@ fn depth_stencil(layout: &Layout, mask: Mask) -> Option<wgpu::DepthStencilState>
     })
 }
 
-fn compile(wgsl: &str, layout: &Layout, form: Form) -> Option<Made> {
-    let g = gpu()?;
+fn compile(g: &Gpu, wgsl: &str, layout: &Layout, form: Form) -> Option<Made> {
     let module = g.device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("kavach pipeline"),
         source: wgpu::ShaderSource::Wgsl(wgsl.into()),
@@ -281,9 +301,7 @@ fn compile(wgsl: &str, layout: &Layout, form: Form) -> Option<Made> {
                 entries: &entries,
             })
     });
-    let textures = (layout.textures > 0)
-        .then(|| crate::sampler::layout(layout.textures))
-        .flatten();
+    let textures = (layout.textures > 0).then(|| crate::sampler::layout(g, layout.textures));
     let mut groups: Vec<Option<&wgpu::BindGroupLayout>> = vec![shared.as_ref()];
     if let Some(t) = &textures {
         groups.push(Some(t));

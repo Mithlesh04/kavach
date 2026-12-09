@@ -25,7 +25,7 @@ pub fn picture_with(
     let g = gpu().ok_or("this machine has no GPU")?;
     let (w, h) = (size.0.max(1), size.1.max(1));
     let format = wgpu::TextureFormat::Rgba8Unorm;
-    crate::pipelines::ready_for(format, 1);
+    crate::pipelines::ready_for(g, format, 1);
     let texture = g.device.create_texture(&wgpu::TextureDescriptor {
         label: Some("kavach picture"),
         size: wgpu::Extent3d {
@@ -60,13 +60,13 @@ pub fn picture_with(
         ..Default::default()
     }));
     let depths = (draws.iter().any(|(d, s)| needs_depth(d.pipeline, s)))
-        .then(|| crate::texture::depth(w, h, 1))
-        .flatten();
+        .then(|| crate::texture::depth(g, w, h, 1));
     let (mut fresh, mut fresh_mask) = (true, true);
     let mut words = crate::upload::Words::default();
     for (d, state) in draws {
         let deep = crate::render::has_depth(d.pipeline);
         let target = Target {
+            gpu: g,
             view: &view,
             resolve: None,
             format,
@@ -81,14 +81,17 @@ pub fn picture_with(
     }
     words.send();
     g.queue.submit([encoder.finish()]);
-    let bytes = read_back(&texture, 4)?;
+    let bytes = read_back(g, &texture, 4)?;
     Ok(bytes.as_chunks::<4>().0.to_vec())
 }
 
-/// The pixels of `texture`, `channels` bytes each, row by row from the
-/// top, once the GPU has done what it was sent.
-pub(crate) fn read_back(texture: &wgpu::Texture, channels: u32) -> Result<Vec<u8>, String> {
-    let g = gpu().ok_or("this machine has no GPU")?;
+/// The pixels of `texture`, on `g`, `channels` bytes each, row by row
+/// from the top, once the GPU has done what it was sent.
+pub(crate) fn read_back(
+    g: &crate::Gpu,
+    texture: &wgpu::Texture,
+    channels: u32,
+) -> Result<Vec<u8>, String> {
     let (w, h) = (texture.width(), texture.height());
     // Rows are copied 256 bytes apart.
     let row = (channels * w).div_ceil(256) * 256;

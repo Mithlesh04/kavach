@@ -14,10 +14,12 @@
 use super::Gpu;
 use std::sync::Mutex;
 
-/// A buffer the CPU writes items into, and the copy that last read it.
+/// A buffer the CPU writes items into, and the copy that last read it,
+/// on the device at `gpu` (a device opened again keeps its number).
 struct Upload {
     buffer: wgpu::Buffer,
     used: wgpu::SubmissionIndex,
+    gpu: usize,
 }
 
 /// The upload buffers, the most recently used last.
@@ -43,8 +45,10 @@ impl Gpu {
             return;
         }
         let mut ring = RING.lock().unwrap_or_else(|e| e.into_inner());
-        let same = ring.iter().filter(|u| u.buffer.size() == size).count();
-        let staging = match ring.iter().position(|u| u.buffer.size() == size) {
+        let me = std::ptr::from_ref(self) as usize;
+        let fits = |u: &Upload| u.buffer.size() == size && u.gpu == me;
+        let same = ring.iter().filter(|u| fits(u)).count();
+        let staging = match ring.iter().position(fits) {
             Some(i) if same >= TURNS => {
                 let old = ring.remove(i);
                 let written =
@@ -76,6 +80,7 @@ impl Gpu {
         ring.push(Upload {
             buffer: staging,
             used,
+            gpu: me,
         });
         if ring.len() > MOST {
             ring.remove(0);

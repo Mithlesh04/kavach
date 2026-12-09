@@ -9,8 +9,9 @@
 //! each frame; or a canvas, a texture of its own (spec 14.24.1). Either
 //! may draw with several samples a pixel, resolved into the picture. A
 //! frame is the place's next picture: what is drawn into it is recorded,
-//! and `show` sends it.
+//! and `show` sends it; on a lost GPU, nothing (`lost.rs`).
 
+use crate::Gpu;
 use crate::devices::gpu;
 use crate::present::{Present, present_mode, screen_options};
 use crate::render::{Mask, State};
@@ -32,6 +33,8 @@ enum Kind {
 }
 
 struct Place {
+    /// The device it draws on, as it was open when the place was made.
+    gpu: &'static Gpu,
     kind: Kind,
     format: wgpu::TextureFormat,
     samples: u32,
@@ -97,14 +100,14 @@ fn samples_ok(samples: u32) -> Result<u32, String> {
 }
 
 fn add(place: Place) -> i64 {
-    let (format, samples) = (place.format, place.samples);
+    let (g, format, samples) = (place.gpu, place.format, place.samples);
     let mut d = drawing();
     d.next += 1;
     let n = d.next;
     d.places.insert(n, place);
     drop(d);
     // Compiled here, on the program's thread, not on the window's.
-    crate::pipelines::ready_for(format, samples);
+    crate::pipelines::ready_for(g, format, samples);
     n
 }
 
@@ -119,6 +122,10 @@ pub fn screen_on(n: i64, size: (u32, u32), options: i64) -> Result<i64, String> 
     if gpu().is_none() {
         return Err(NO_GPU.into());
     }
+    drawing().places.retain(|_, p| {
+        // A screen on a lost GPU lets go of the window for the new one.
+        !(p.gpu.is_lost() && matches!(p.kind, Kind::Surface { window, .. } if window == n))
+    });
     let window = n;
     let shown = (present, latency);
     let place = kavach_runtime_window::with_window(n, move |w| surface(w, window, size, shown))
@@ -159,6 +166,7 @@ fn surface(
     };
     surface.configure(&g.device, &config);
     Ok(Place {
+        gpu: g,
         kind: Kind::Surface {
             surface,
             config,
@@ -232,6 +240,7 @@ pub fn canvas(width: u32, height: u32, samples: u32) -> Result<i64, String> {
     });
     let view = Arc::new(texture.create_view(&wgpu::TextureViewDescriptor::default()));
     Ok(add(Place {
+        gpu: g,
         kind: Kind::Canvas { texture, view },
         format,
         samples,
@@ -240,37 +249,45 @@ pub fn canvas(width: u32, height: u32, samples: u32) -> Result<i64, String> {
     }))
 }
 
-/// Canvas `n`'s pixels as its last frame shown left them: four bytes a
-/// pixel, in sRGB, row by row from the top.
-pub fn canvas_pixels(n: i64) -> Result<Vec<u8>, String> {
-    let texture = match drawing().places.get(&n).map(|p| &p.kind) {
-        Some(Kind::Canvas { texture, .. }) => texture.clone(),
-        _ => return Err("the canvas is gone".into()),
-    };
-    crate::picture::read_back(&texture, 4)
-}
-
-/// Canvas `n` as a texture for fragment fns to read: its number.
-pub fn canvas_texture(n: i64, nearest: bool) -> Result<i64, String> {
-    match drawing().places.get(&n).map(|p| &p.kind) {
-        Some(Kind::Canvas { view, .. }) => {
-            let sampling = crate::texture::Sampling {
-                nearest,
-                ..Default::default()
-            };
-            Ok(crate::texture::keep(Arc::clone(view), None, sampling, 4))
-        }
+/// Canvas `n`'s device, texture and view.
+fn canvas_parts(n: i64) -> Result<(&'static Gpu, wgpu::Texture, Arc<wgpu::TextureView>), String> {
+    match drawing().places.get(&n) {
+        Some(Place {
+            gpu,
+            kind: Kind::Canvas { texture, view },
+            ..
+        }) => Ok((*gpu, texture.clone(), Arc::clone(view))),
         _ => Err("the canvas is gone".into()),
     }
 }
 
+/// Canvas `n`'s pixels as its last frame shown left them: four bytes a
+/// pixel, in sRGB, row by row from the top.
+pub fn canvas_pixels(n: i64) -> Result<Vec<u8>, String> {
+    let (g, texture, _) = canvas_parts(n)?;
+    if g.is_lost() {
+        return Err(crate::lost::LOST.into());
+    }
+    crate::picture::read_back(g, &texture, 4)
+}
+
+/// Canvas `n` as a texture for fragment fns to read: its number.
+pub fn canvas_texture(n: i64, nearest: bool) -> Result<i64, String> {
+    let (g, _, view) = canvas_parts(n)?;
+    let sampling = crate::texture::Sampling {
+        nearest,
+        ..Default::default()
+    };
+    Ok(crate::texture::keep(g, view, None, sampling, 4))
+}
+
 /// A picture of `samples` a pixel, `size` pixels, in `format`.
 fn multisampled(
+    g: &Gpu,
     format: wgpu::TextureFormat,
     size: (u32, u32),
     samples: u32,
-) -> Option<wgpu::TextureView> {
-    let g = gpu()?;
+) -> wgpu::TextureView {
     let texture = g.device.create_texture(&wgpu::TextureDescriptor {
         label: Some("kavach samples"),
         size: wgpu::Extent3d {
@@ -285,16 +302,20 @@ fn multisampled(
         usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
         view_formats: &[],
     });
-    Some(texture.create_view(&wgpu::TextureViewDescriptor::default()))
+    texture.create_view(&wgpu::TextureViewDescriptor::default())
 }
 
 /// The next picture of place `n`, a screen whose window is now `width` ×
 /// `height` pixels or a canvas: its number, or why there is none now
-/// (try again next frame).
+/// (try again next frame), `lost::LOST` when its GPU was lost.
 pub fn frame(n: i64, width: u32, height: u32) -> Result<i64, String> {
-    let g = gpu().ok_or("this machine has no GPU")?;
     let mut d = drawing();
     let place = d.places.get_mut(&n).ok_or("the screen is closed")?;
+    let g = place.gpu;
+    crate::lost::at_frame(g);
+    if g.is_lost() {
+        return Err(crate::lost::LOST.into());
+    }
     let (texture, view) = match &mut place.kind {
         Kind::Canvas { view, .. } => (None, (**view).clone()),
         Kind::Surface {
@@ -323,8 +344,7 @@ pub fn frame(n: i64, width: u32, height: u32) -> Result<i64, String> {
     };
     let size = place.size();
     if place.samples > 1 && place.multi.as_ref().is_none_or(|(_, s)| *s != size) {
-        let multi =
-            multisampled(place.format, size, place.samples).ok_or("this machine has no GPU")?;
+        let multi = multisampled(g, place.format, size, place.samples);
         place.multi = Some((multi, size));
     }
     let mut encoder = g
@@ -360,7 +380,7 @@ pub fn clear(f: i64, [r, g, b, a]: [f64; 4]) {
     let Some(frame) = frames.get_mut(&f) else {
         return;
     };
-    let Some(place) = places.get(&frame.place) else {
+    let Some(place) = places.get(&frame.place).filter(|p| !p.gpu.is_lost()) else {
         return;
     };
     (frame.fresh, frame.fresh_mask) = (true, true);
@@ -418,6 +438,9 @@ pub fn draw(f: i64, draw: crate::render::Draw<'_>) -> Result<(), String> {
     let Drawing { places, frames, .. } = &mut *d;
     let frame = frames.get_mut(&f).ok_or("the frame is gone")?;
     let place = places.get_mut(&frame.place).ok_or("the screen is closed")?;
+    if place.gpu.is_lost() {
+        return Ok(()); // the next frame says so
+    }
     if let Kind::Canvas { view, .. } = &place.kind
         && draw
             .textures
@@ -430,8 +453,7 @@ pub fn draw(f: i64, draw: crate::render::Draw<'_>) -> Result<(), String> {
     if crate::render::needs_depth(draw.pipeline, &frame.state)
         && place.depth.as_ref().is_none_or(|(_, s)| *s != size)
     {
-        let view = crate::texture::depth(size.0, size.1, place.samples)
-            .ok_or("this machine has no GPU")?;
+        let view = crate::texture::depth(place.gpu, size.0, size.1, place.samples);
         place.depth = Some((view, size));
         (frame.fresh, frame.fresh_mask) = (true, true);
     }
@@ -440,6 +462,7 @@ pub fn draw(f: i64, draw: crate::render::Draw<'_>) -> Result<(), String> {
         None => (&frame.view, None),
     };
     let target = crate::render::Target {
+        gpu: place.gpu,
         view,
         resolve,
         format: place.format,
@@ -463,12 +486,14 @@ pub fn show(f: i64) {
     let Some(mut frame) = d.frames.remove(&f) else {
         return;
     };
-    let window = match d.places.get(&frame.place).map(|p| &p.kind) {
+    let place = d.places.get(&frame.place);
+    let window = match place.map(|p| &p.kind) {
         Some(Kind::Surface { window, .. }) => Some(*window),
         _ => None,
     };
+    let g = place.map(|p| p.gpu).filter(|g| !g.is_lost());
     drop(d);
-    if let Some(g) = gpu() {
+    if let Some(g) = g {
         if let Some(t) = &frame.timer {
             crate::timers::stop(&mut frame.encoder, t);
         }

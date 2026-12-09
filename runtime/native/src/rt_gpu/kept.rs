@@ -109,6 +109,7 @@ pub(crate) fn resident(list: i64) -> Option<kavach_runtime_gpu::Resident> {
 /// `list`'s items in GPU memory, as `resident`, without sending the items
 /// set since; noted as used now.
 fn made_now(list: i64) -> Option<kavach_runtime_gpu::Resident> {
+    drop_lost(list);
     let (items, view) = RESIDENT.with(|r| {
         let mut r = r.borrow_mut();
         let k = r.0.iter_mut().find(|k| k.list == list)?;
@@ -128,9 +129,29 @@ fn made_now(list: i64) -> Option<kavach_runtime_gpu::Resident> {
     Some(made)
 }
 
+/// Lets go of `list`'s items in GPU memory when that GPU was lost (spec
+/// 15.6), so the CPU's copy is sent again; when they were only there,
+/// the program can't go on: a panic naming the loss.
+fn drop_lost(list: i64) {
+    let lost = RESIDENT.with(|r| {
+        let kept = &mut r.borrow_mut().0;
+        let at = (kept.iter()).position(|k| k.list == list && k.items.is_lost())?;
+        if kept[at].stale {
+            return Some(None);
+        }
+        Some(Some(kept.remove(at)))
+    });
+    match lost {
+        Some(Some(k)) => release(k.list),
+        Some(None) => panic_with(kavach_runtime_gpu::lost::LIST_LOST, 0),
+        None => {}
+    }
+}
+
 /// `list`, a slice not made yet, and the items of its list it reads in
 /// place.
 pub(super) fn view_of(list: i64) -> Option<(kavach_runtime_gpu::Resident, View)> {
+    drop_lost(list);
     RESIDENT.with(|r| {
         let r = r.borrow();
         let k = r.0.iter().find(|k| k.list == list)?;
@@ -156,7 +177,7 @@ fn made(
 ) -> kavach_runtime_gpu::Resident {
     let n = crate::heap::list_len_items_pub(list);
     kavach_runtime_gpu::slice(items, view.start, view.step, n, view.width)
-        .unwrap_or_else(|_| panic_with("the GPU stopped working while it held a list's items", 0))
+        .unwrap_or_else(|_| panic_with(kavach_runtime_gpu::lost::stopped(items), 0))
 }
 
 /// `k`'s items, a slice made first if it isn't yet.
@@ -247,7 +268,9 @@ fn make_room(device: usize) -> bool {
     let oldest = RESIDENT.with(|r| {
         let kept = &mut r.borrow_mut().0;
         let at = (kept.iter().enumerate())
-            .filter(|(_, k)| k.frames.is_empty() && k.items.device() == device)
+            .filter(|(_, k)| {
+                k.frames.is_empty() && k.items.device() == device && !k.items.is_lost()
+            })
             .min_by_key(|(_, k)| k.used)?
             .0;
         Some(kept.remove(at))
@@ -396,13 +419,13 @@ pub(super) fn bring_back(list: i64, items: &kavach_runtime_gpu::Resident) {
     if width == 0 {
         let bytes = &mut as_bytes_mut(crate::heap::slots_mut(list))[..n * 4];
         if kavach_runtime_gpu::read(items, bytes).is_err() {
-            panic_with("the GPU stopped working while it held a list's items", 0);
+            panic_with(kavach_runtime_gpu::lost::stopped(items), 0);
         }
         return;
     }
     let mut words = vec![0u64; (n * width).div_ceil(2)];
     if kavach_runtime_gpu::read(items, &mut as_bytes_mut(&mut words)[..n * width * 4]).is_err() {
-        panic_with("the GPU stopped working while it held a list's items", 0);
+        panic_with(kavach_runtime_gpu::lost::stopped(items), 0);
     }
     // Each field's type once, then item by item: 4 million fields come
     // back in a few milliseconds, not twenty (benchmarks/gpu).
@@ -427,6 +450,7 @@ pub(super) fn bring_back(list: i64, items: &kavach_runtime_gpu::Resident) {
 /// (and nothing lets go of it to make room). With whether they are only
 /// there.
 pub(super) fn take_alone(list: i64) -> Option<(kavach_runtime_gpu::Resident, bool)> {
+    drop_lost(list);
     if obj(list).rc != 2 || drawn(list) {
         return None;
     }

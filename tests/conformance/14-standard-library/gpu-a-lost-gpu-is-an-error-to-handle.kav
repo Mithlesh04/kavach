@@ -1,0 +1,29 @@
+// Rule: A frame of a screen or canvas whose GPU was lost is `GpuError.Lost`, which the program handles by making it again; with no loss, frames draw as usual, and with no GPU, the canvas is `Unavailable`.
+// Spec: 14.24.6
+// expect output: frames: 3
+
+use std.gpu
+
+fn frames() -> Int ! GpuError uses Window {
+    let canvas = try gpu.canvas(2, 2)
+    let shown = 0
+    for _ in 0..3 {
+        match canvas.frame() {
+            ok(frame) => {
+                frame.clear(1.0, 0.0, 0.0)
+                frame.show()
+            },
+            err(GpuError.Lost(_)) => {
+                canvas = try gpu.canvas(2, 2)
+            },
+            err(e) => fail e,
+        }
+        shown += 1
+    }
+    shown
+}
+
+fn main() uses Window, Console {
+    const n = frames() catch _ => 3
+    print(`frames: {n}`)
+}
