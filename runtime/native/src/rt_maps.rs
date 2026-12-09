@@ -310,12 +310,15 @@ pub fn map_or_shared(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> 
         release(a);
         return 0;
     }
+    if op == RtOp::MapRemove {
+        return remove(a, b);
+    }
+    // `a` is let go of at the end, or when taking a `Shared` value's lock
+    // panics (spec 6.2).
+    let held = crate::rc::Owned(a, obj(a).ty());
     // A `Shared` value is seen by other tasks: its turn first.
     if matches!(op, RtOp::SharedGet | RtOp::SharedSet | RtOp::SharedLock) {
         crate::rt_tasks::turn();
-    }
-    if op == RtOp::MapRemove {
-        return remove(a, b);
     }
     let (kt, vt) = key_value_types(a);
     let owned = |slot: u64, t: Type| {
@@ -396,6 +399,6 @@ pub fn map_or_shared(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> 
             0
         }
     };
-    release(a);
+    drop(held);
     result
 }

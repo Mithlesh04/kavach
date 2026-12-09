@@ -123,12 +123,15 @@ pub fn json_op(op: RtOp, a: i64, b: i64, c: i64, code: i64) -> i64 {
             Shape::Tuple(ts) => ts[0],
             _ => Type::Unit,
         };
+        // `a` is let go of even when showing a `Shared` in it panics (spec
+        // 6.2).
+        let held = crate::rc::Owned(a, obj(a).ty());
         // A dict of `Json` values needs no text in between.
         if op == RtOp::JsonOf
             && item.is_ref()
             && let Some(j) = crate::rt_json_of::of_map(slots(a)[0] as i64, item, type_of(code))
         {
-            release(a);
+            drop(held);
             return j;
         }
         let (indent, big) = match op {
@@ -140,7 +143,7 @@ pub fn json_op(op: RtOp, a: i64, b: i64, c: i64, code: i64) -> i64 {
             big_as_text: big != 0,
         };
         let text = crate::rt_json_write::text_of(slots(a)[0] as i64, item, indent, o);
-        release(a);
+        drop(held);
         if op == RtOp::JsonStringify {
             return crate::shapes::new_str(text, type_of(code));
         }

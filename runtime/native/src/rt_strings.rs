@@ -9,7 +9,7 @@
 
 use crate::display::{append_display, display};
 use crate::equality::compare;
-use crate::heap::{Data, new_str, obj, release, release_slot, str_of, unique, with_str};
+use crate::heap::{Data, new_str, obj, release, str_of, unique, with_str};
 use crate::rt::{text, type_of};
 use crate::send::crossed::shown_at;
 
@@ -36,9 +36,11 @@ pub extern "C-unwind" fn kv_format(
     line: i32,
 ) -> i64 {
     let ty = type_of(code);
+    // Let go of even when showing it panics (spec 6.2).
+    let held = crate::rc::Owned(slot, ty);
     let add = |s: &mut crate::text::Text| shown_at(line, || append_display(s, slot, ty));
     let acc = format_into(acc, str_code, add);
-    release_slot(slot, ty);
+    drop(held);
     acc
 }
 
@@ -88,9 +90,12 @@ pub(crate) fn format_into(
     } else {
         unique(acc)
     };
+    // The text so far is let go of if `add` panics.
+    let held = crate::rc::Owned(acc, type_of(str_code));
     if let Data::Str(s) = &mut *crate::heap::data(acc).borrow_mut() {
         add(s);
     }
+    held.done();
     acc
 }
 
@@ -98,8 +103,9 @@ pub(crate) fn format_into(
 #[unsafe(no_mangle)]
 pub extern "C-unwind" fn kv_print_value(slot: i64, code: i64, line: i32) {
     let ty = type_of(code);
+    let held = crate::rc::Owned(slot, ty);
     crate::rt::print_piece(&shown_at(line, || display(slot, ty, true)));
-    release_slot(slot, ty);
+    drop(held);
 }
 
 /// -1, 0 or 1, comparing two texts.

@@ -1,0 +1,21 @@
+// Rule: A task that panics while its `update` takes a `Shared` value's lock (here an `update` inside its own) lets go of the `Shared` values its calls held, so none is left when the program ends.
+// Spec: 5.6, 6.2
+// expect output: 0
+// expect output: 0
+// expect output: 1
+
+fn twice(count: Shared<Int>) -> Int {
+    count.update(n => {
+        count.update(m => m + 10)
+        n + 1
+    })
+    1
+}
+
+fn main() {
+    const count = Shared(1)
+    for t in [spawn twice(count), spawn cores twice(count)] {
+        print(t.wait() catch _ => 0)
+    }
+    print(count.get())
+}

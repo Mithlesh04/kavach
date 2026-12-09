@@ -192,7 +192,9 @@ fn a_crossed_wait_in_json_of_panics_at_its_line() {
         noted().retain(|(t, _)| *t != 500 + 1);
         theirs.owner.store(0, Ordering::Release);
         let_go_after_panic();
-        crate::heap::release(tuple);
+        // The panic let go of the tuple `json.of` took, and with it the
+        // `Shared` (the memory checker found it kept, 2026-12-09).
+        assert_eq!(Arc::strong_count(&theirs), 1, "the Shared was freed");
         let panic = ended.expect_err("json.of panics");
         panic
             .downcast_ref::<crate::rt::TaskPanic>()

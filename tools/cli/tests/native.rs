@@ -106,6 +106,11 @@ fn check(n: usize, path: &Path, root: &Path, out_dir: &Path) -> Checked {
                 "{name} ({how}): reference counting leaked memory: {stderr}"
             ));
         }
+        // A `Shared` value left alive is reported as a cycle's (spec
+        // 6.2); only a test of that report expects one.
+        if stderr.contains("leak: ") && !expected.stderr.contains("leak: ") {
+            mismatches.push(format!("{name} ({how}): a `Shared` value leaked: {stderr}"));
+        }
         let timed = TIMED.iter().any(|t| name.replace('\\', "/").ends_with(t));
         if stdout != expected.stdout
             || code != expected.exit_code

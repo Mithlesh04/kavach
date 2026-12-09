@@ -174,6 +174,26 @@ pub fn release_slot(slot: i64, t: Type) {
     }
 }
 
+/// A value of type `.1` a runtime operation took (owned): let go of when
+/// it is dropped, so also when a panic unwinds out of the operation
+/// before it is done with it (decision 0160). A panic of a wait that
+/// would close a circle of `update`s (spec 6.2) comes after the value
+/// was taken. `done` hands it on instead.
+pub(crate) struct Owned(pub i64, pub Type);
+
+impl Owned {
+    /// The operation let go of the value, or gave it on, itself.
+    pub(crate) fn done(self) {
+        std::mem::forget(self);
+    }
+}
+
+impl Drop for Owned {
+    fn drop(&mut self) {
+        release_slot(self.0, self.1);
+    }
+}
+
 /// An object that only the caller holds, ready to change: `p` itself when
 /// nobody else has it, otherwise a copy (copy-on-write).
 pub fn unique(p: i64) -> i64 {
