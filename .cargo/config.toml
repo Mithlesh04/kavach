@@ -5,7 +5,11 @@
 CFLAGS_x86_64_pc_windows_msvc = "/Gy /Gw"
 # Tracy's client (decision 0123) without call stacks, which Kavach never
 # asks for: on Windows they need `dbghelp`, which may be set up already.
-TRACY_CLIENT_SYS_CXXFLAGS = "-DTRACY_NO_CALLSTACK"
+# It is compiled once, with `/MD`, for `kavach` and the programs' runtime
+# library both; a program links it with the static C++ runtime (`libcpmt`,
+# spec 10.7), as it does a package's `/MT` C++, so its object leaves out
+# the runtime record MSVC's linker would refuse to mix with theirs.
+TRACY_CLIENT_SYS_CXXFLAGS = "-DTRACY_NO_CALLSTACK -D_ALLOW_RUNTIME_LIBRARY_MISMATCH"
 
 # The LLVM linker that comes with Rust links the workspace's many test
 # binaries faster than Microsoft's.
