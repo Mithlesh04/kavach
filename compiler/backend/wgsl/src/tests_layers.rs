@@ -301,6 +301,7 @@ fn a_fragment_fn_picks_from_its_list_of_textures() {
             textures: &skins,
             indices: None,
             lists: &[],
+            commands: None,
         };
         let pixels = render::picture(vec![draw], (1, 1)).expect("drawn");
         assert_eq!(pixels[0], [want[0], want[1], want[2], 255], "texture {k}");
