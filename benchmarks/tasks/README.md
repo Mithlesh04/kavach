@@ -7,6 +7,7 @@ Tasks that only compute, run one by one and with `parallel_map` ([spec 9](../../
 | [kavach/parallel-map.kav](kavach/parallel-map.kav) | Eight sums of 150 million rounds each: `map`, then `parallel_map` |
 | [cpp/parallel-map.cpp](cpp/parallel-map.cpp) | The same in C++: one by one, then a `std::thread` per sum |
 | [kavach/shared.kav](kavach/shared.kav) | What `Shared.get` and `update` cost ([spec 6.2](../../docs/spec/06-memory.md#62-level-2-shared-state)), against a plain variable doing the same work: on one task, beside busy `spawn cores` workers, and from many workers at once |
+| [kavach/file-reads.kav](kavach/file-reads.kav) | 2,000 small files read with `fs.read_bytes`: one by one, then a task per file ([spec 9.7](../../docs/spec/09-concurrency.md#97-taking-turns)) |
 
 ## Results
 
@@ -62,3 +63,23 @@ Measured 2026-12-08 on branch `ui-32` (`kavach 0.2.0`, commit 1afa37bb, the bran
 - Workers with a `Shared` each don't contend for one lock, yet an update still costs 2× more on 8 cores than on 1. Something in that path is shared between cores.
 - Many workers on one `Shared` spin for its lock: 0.5 µs a round with 3, 8 µs with 15. A program that updates one value from every core in a tight loop is slow, as with any lock.
 - Part 2, the share of a UI frame (to-do 31's frame), waits for 31. For scale: at 60 frames a second a frame is 16.7 ms, so 1,000 `update`s in one frame take about 0.15 ms (0.9%), and 1,000 `get`s about 0.03 ms.
+
+## Results: many small files
+
+Measured 2026-12-09 on branch `g-47` (base commit b33430a9f) on the build server: AMD EPYC 7452 in Docker, pinned to 8 CPUs (`taskset -c 40-47`), the server shared with other jobs. Release build of `kavach`; `kavach build` with LLVM. 2,000 files of 4 KB each, in the page cache. Five runs of five rounds; medians in milliseconds, lowest and highest in brackets.
+
+| Way | ms |
+|---|---|
+| One by one, before the program has spawned a task | 30 [30–31] |
+| One by one, once tasks exist | 90 [69–102] |
+| A task per file (rounds 2–5) | 73 [71–77] |
+| 2,000 tasks that read nothing, for scale | 65 [62–67] |
+
+In the interpreter: one by one 72–126 ms, a task per file 358–471 ms.
+
+**What the numbers say:**
+
+- Before any task exists, a file call runs where it is made: about 15 µs a file. Once tasks exist, each call goes to the pool of file threads and back: about 45 µs. The two thread wake-ups cost more than the read.
+- A task per file costs about what 2,000 empty tasks cost: the reads add 6–8 ms. The worker spends its time starting and joining tasks, so the pool's four threads keep up and calls never queue.
+- So batching calls on the pool changes nothing here. It was tried (to-do step 7 item 3, task T-G-47): a pool thread took up to 32 queued calls and woke their tasks together. Task per file stayed at 73 ms and one by one at 89 ms, against 73.5 and 91 without it, so it was not kept. What would help is a cheaper task start and join, and a cheaper hand-off to the pool and back.
+

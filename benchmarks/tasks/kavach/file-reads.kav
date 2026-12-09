@@ -1,0 +1,73 @@
+use std.cli
+use std.fs
+use std.time
+
+// Many small files read at once, as a game loads its assets (spec 9.7):
+// each `fs.read_bytes` runs on the runtime's pool of file threads while
+// the other tasks take their turns. Arguments: files (default 2,000),
+// bytes in each (default 4,096) and rounds (default 5). Each line is the
+// milliseconds of one round, one by one and then a task per file.
+
+const folder = "kavach-file-reads"
+
+fn path(i: Int) -> String {
+    `{folder}/f{i}.bin`
+}
+
+fn write_all(files: Int, size: Int) ! FsError uses Fs {
+    try fs.create_dir(folder)
+    let body: [UInt8] = []
+    for i in 0..size {
+        body.push(UInt8(i % 251))
+    }
+    const data = Bytes(body)
+    for i in 0..files {
+        try fs.write_bytes(path(i), data)
+    }
+}
+
+fn read_one(i: Int) -> Int ! FsError uses Fs {
+    (try fs.read_bytes(path(i))).len()
+}
+
+fn one_by_one(files: Int) -> Int ! FsError uses Fs {
+    let total = 0
+    for i in 0..files {
+        total += try read_one(i)
+    }
+    total
+}
+
+fn all_at_once(files: Int) -> Int ! Error uses Fs {
+    let tasks: [Task<Int>] = []
+    for i in 0..files {
+        tasks.push(spawn read_one(i))
+    }
+    let total = 0
+    for t in tasks {
+        total += try t.wait()
+    }
+    total
+}
+
+fn ms_since(start: Int) -> Int {
+    (time.monotonic_ns() - start) / 1_000_000
+}
+
+fn main() ! Error uses Env, Fs, Console {
+    const args = cli.args()
+    const files = if args.len() > 0 { Int(args[0]) catch 2_000 } else { 2_000 }
+    const size = if args.len() > 1 { Int(args[1]) catch 4_096 } else { 4_096 }
+    const rounds = if args.len() > 2 { Int(args[2]) catch 5 } else { 5 }
+    try write_all(files, size)
+    print(`files {files}, bytes each {size}`)
+    for r in 0..rounds {
+        const a = time.monotonic_ns()
+        const one = try one_by_one(files)
+        const one_ms = ms_since(a)
+        const b = time.monotonic_ns()
+        const many = try all_at_once(files)
+        print(`round {r}: one by one {one_ms} ms, a task per file {ms_since(b)} ms ({one == many})`)
+    }
+    try fs.remove_all(folder)
+}
