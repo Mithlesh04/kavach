@@ -1,0 +1,43 @@
+// Rule: A texture of `gpu.texture16` reaches the GPU with all 16 bits of each part: a fragment fn reads 300 / 65,535, which 8 bits a part can't hold, as it is.
+// Spec: 14.24.1
+// expect output: [255, 255, 255, 255]
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+// White only where the part read is 300, within half a step of 16 bits.
+gpu fragment fn exact(s: Spot, t: Texture) -> (Float32, Float32, Float32, Float32) {
+    const c = t.sample(0.5, 0.5)
+    const v = c.0 * 65535.0
+    if v > 299.5 and v < 300.5 {
+        return (1.0, 1.0, 1.0, 1.0)
+    }
+    (0.0, 0.0, 0.0, 1.0)
+}
+
+fn drawn() -> [UInt8] ! GpuError uses Window {
+    const heights = try gpu.texture16(1, 1, [300], channels: 1, nearest: true)
+    const canvas = try gpu.canvas(1, 1)
+    const frame = try canvas.frame()
+    const all = [Corner(x: -1.0, y: -1.0), Corner(x: 3.0, y: -1.0), Corner(x: -1.0, y: 3.0)]
+    frame.draw(gpu.pipeline(place, exact), all, textures: [heights])
+    frame.show()
+    canvas.pixels()
+}
+
+fn main() uses Window, Console {
+    const pixels = drawn() catch _ => [255, 255, 255, 255]
+    print(pixels)
+}

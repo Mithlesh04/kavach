@@ -1,0 +1,23 @@
+// Rule: `image.png16` writes an `Image16` as a PNG file of 16 bits a part, and `image.decode16` reads every part back as it was; `image.decode` reads the same file's high 8 bits.
+// Spec: 14.29
+// expect output: 2 × 1
+// expect output: (1, 258, 65535, 0) (12345, 54321, 7, 65534)
+// expect output: (0, 1, 255, 0) (48, 212, 0, 255)
+
+use std.image
+
+fn main() {
+    const img = Image16(width: 2, height: 1, pixels: [1, 258, 65_535, 0, 12_345, 54_321, 7, 65_534])
+    const file = image.png16(img)
+    const back = image.decode16(file) catch e => {
+        print(e)
+        return
+    }
+    print(`{back.width} × {back.height}`)
+    print(`{back.pixel(0, 0)} {back.pixel(1, 0)}`)
+    const low = image.decode(file) catch e => {
+        print(e)
+        return
+    }
+    print(`{low.pixel(0, 0)} {low.pixel(1, 0)}`)
+}

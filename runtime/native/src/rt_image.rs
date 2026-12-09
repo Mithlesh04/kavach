@@ -21,10 +21,10 @@ fn fail(why: &str) -> i64 {
     0
 }
 
-// `a` is the file's bytes (owned) for `ImageDecode`, `ImageFrames` and
-// `ImageDecodeFloat`, with `b` its `most` and, for `ImageDecode`, `c` its
-// `max_side`; a picture's number; or the width for `ImagePng`, with `b`
-// the height and `c` the pixels (owned).
+// `a` is the file's bytes (owned) for `ImageDecode`, `ImageFrames`,
+// `ImageDecodeFloat` and `ImageDecode16`, with `b` its `most` and, for
+// `ImageDecode`, `c` its `max_side`; a picture's number; or the width for
+// `ImagePng`, with `b` the height and `c` the pixels (owned).
 crate::rt_data::entry!(kv_rt_image, |op, a, b, c, code, line| {
     match op {
         RtOp::ImageDecode => {
@@ -55,6 +55,11 @@ crate::rt_data::entry!(kv_rt_image, |op, a, b, c, code, line| {
                 Ok(kept) => alloc_slots(type_of(code), 0, kept.map(|v| v as u64).to_vec()),
                 Err(why) => fail(&why),
             }
+        }
+        RtOp::ImageDecode16 => {
+            let made = crate::rt_bytes::with_bytes(a, |bytes| image::decode16_kept(bytes, b));
+            release(a);
+            made.unwrap_or_else(|why| fail(&why))
         }
         RtOp::ImageFloatPixels => {
             // A `Float32` item is its bits in a slot of its own.

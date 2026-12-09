@@ -4,8 +4,8 @@
 
 //! Images for `std.image` (spec 14.29, decisions 0117 and 0192): PNG,
 //! JPEG, GIF and WebP files decoded to RGBA pixels, 8 bits a part, row by
-//! row from the top, an animated file's frames each whole, and PNG
-//! written. A JPEG file is turned upright as its EXIF data says, and can
+//! row from the top, or a PNG file's 16 bits a part (`sixteen.rs`), an
+//! animated file's frames each whole, and PNG written. A JPEG file is turned upright as its EXIF data says, and can
 //! be decoded smaller. A decoded image is kept by number until
 //! `std.image` has read its size and pixels.
 
@@ -17,9 +17,11 @@ mod float;
 mod gif;
 mod hdr;
 mod openexr;
+mod sixteen;
 mod webp;
 
 pub use float::{FloatImage, decode_float_kept, decode_float_within, take_float_pixels};
+pub use sixteen::{Image16, decode16_kept, decode16_within};
 
 #[cfg(test)]
 mod frames_tests;
@@ -108,13 +110,18 @@ fn animated(bytes: &[u8], most: u64, all: bool) -> Result<Vec<Frame>, String> {
 /// bytes, if it can't: a side outside 1 to 65,535, which an `Image` can't
 /// hold, or more than `most` bytes of pixels.
 pub(crate) fn too_big(width: u32, height: u32, most: u64) -> Result<(), String> {
+    too_big_each(width, height, most, 4)
+}
+
+/// As `too_big`, a pixel taking `each` bytes.
+pub(crate) fn too_big_each(width: u32, height: u32, most: u64, each: u64) -> Result<(), String> {
     let side = 1..=65_535;
     if !side.contains(&width) || !side.contains(&height) {
         return Err(format!(
             "the picture is {width} × {height} pixels: its sides must be 1 to 65,535"
         ));
     }
-    let bytes = u64::from(width) * u64::from(height) * 4;
+    let bytes = u64::from(width) * u64::from(height) * each;
     match bytes > most {
         true => Err(format!(
             "the picture would be {width} × {height} pixels, {bytes} bytes, more than {most}"
@@ -123,7 +130,15 @@ pub(crate) fn too_big(width: u32, height: u32, most: u64) -> Result<(), String> 
     }
 }
 
-fn png_image(bytes: &[u8], most: u64) -> Result<Image, String> {
+/// A PNG file's picture as the `png` crate gives it, its pixels at most
+/// `most` bytes, `each` a pixel, checked from its header: palettes and
+/// low bit depths widened to 8 bits, and 16-bit parts cut to 8 unless
+/// `each` is 8, two bytes a part.
+pub(crate) fn png_frame(
+    bytes: &[u8],
+    most: u64,
+    each: u64,
+) -> Result<(png::OutputInfo, Vec<u8>), String> {
     let bad = |e: png::DecodingError| format!("this PNG file can't be read: {e}");
     // `too_big` bounds the picture; the decoder's own budget covers its
     // other buffers too.
@@ -132,16 +147,23 @@ fn png_image(bytes: &[u8], most: u64) -> Result<Image, String> {
         bytes: budget.max(64 << 20),
     };
     let mut decoder = png::Decoder::new_with_limits(std::io::Cursor::new(bytes), limits);
-    // Palettes and low bit depths widened, 16-bit parts cut to 8.
-    decoder.set_transformations(png::Transformations::EXPAND | png::Transformations::STRIP_16);
+    decoder.set_transformations(match each {
+        8 => png::Transformations::EXPAND,
+        _ => png::Transformations::EXPAND | png::Transformations::STRIP_16,
+    });
     let mut reader = decoder.read_info().map_err(bad)?;
-    too_big(reader.info().width, reader.info().height, most)?;
+    too_big_each(reader.info().width, reader.info().height, most, each)?;
     let size = reader
         .output_buffer_size()
         .ok_or("this PNG file is too big")?;
     let mut buf = vec![0; size];
     let info = reader.next_frame(&mut buf).map_err(bad)?;
     buf.truncate(info.buffer_size());
+    Ok((info, buf))
+}
+
+fn png_image(bytes: &[u8], most: u64) -> Result<Image, String> {
+    let (info, buf) = png_frame(bytes, most, 4)?;
     let rgba = match info.color_type {
         png::ColorType::Rgba => buf,
         png::ColorType::Rgb => buf
@@ -228,20 +250,34 @@ fn jpeg_image(bytes: &[u8], most: u64, max_side: u32) -> Result<Image, String> {
     Ok(exif::upright(img, turn))
 }
 
-/// `rgba` (`width` × `height` pixels, four bytes each) as a PNG file.
+/// `rgba` (`width` × `height` pixels, four bytes each) as a PNG file; or
+/// eight bytes each, 16-bit parts with the low byte first, as
+/// `image.png16` gives them, as a PNG file of 16 bits a part.
 pub fn png(width: u32, height: u32, rgba: &[u8]) -> Result<Vec<u8>, String> {
-    if rgba.len() as u64 != u64::from(width) * u64::from(height) * 4 || width == 0 || height == 0 {
+    let pixels = u64::from(width) * u64::from(height);
+    let sixteen = rgba.len() as u64 == pixels * 8;
+    if !(sixteen || rgba.len() as u64 == pixels * 4) || width == 0 || height == 0 {
         return Err(format!(
             "{width} × {height} pixels take {} bytes",
-            u64::from(width) * u64::from(height) * 4
+            pixels * 4
         ));
     }
     let mut out = Vec::new();
     let mut encoder = png::Encoder::new(&mut out, width, height);
     encoder.set_color(png::ColorType::Rgba);
-    encoder.set_depth(png::BitDepth::Eight);
+    encoder.set_depth(match sixteen {
+        true => png::BitDepth::Sixteen,
+        false => png::BitDepth::Eight,
+    });
     let mut writer = encoder.write_header().map_err(|e| e.to_string())?;
-    writer.write_image_data(rgba).map_err(|e| e.to_string())?;
+    // A PNG file stores a 16-bit part with its high byte first.
+    let data: std::borrow::Cow<[u8]> = match sixteen {
+        true => (rgba.as_chunks::<2>().0.iter())
+            .flat_map(|p| [p[1], p[0]])
+            .collect(),
+        false => rgba.into(),
+    };
+    writer.write_image_data(&data).map_err(|e| e.to_string())?;
     writer.finish().map_err(|e| e.to_string())?;
     Ok(out)
 }
@@ -273,7 +309,7 @@ pub fn frames_kept(bytes: &[u8], most: i64) -> Result<Vec<i64>, String> {
 }
 
 /// `most` as `std.image` gives it: never below 0 (spec 14.29).
-fn at_most(most: i64) -> Result<u64, String> {
+pub(crate) fn at_most(most: i64) -> Result<u64, String> {
     u64::try_from(most).map_err(|_| format!("`most` is {most}: it can't be below 0"))
 }
 

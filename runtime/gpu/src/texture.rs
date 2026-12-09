@@ -5,10 +5,10 @@
 //! Textures (spec 15.3): pictures a `gpu fragment fn` reads with
 //! `sample`, kept on the GPU by number, each with how it is sampled
 //! (`sampler.rs`). A texture has four channels (sRGB colours and
-//! opacity) or one (spec 14.24.1), and part of it can be changed. It has
-//! one layer or more, and six square ones are a cube map; a fragment fn
-//! reads each texture as one picture, by layer, as a cube, or as a
-//! canvas's depths (`View`).
+//! opacity) or one (spec 14.24.1), of 8 bits or 16 (values), and part of
+//! it can be changed. It has one layer or more, and six square ones are a
+//! cube map; a fragment fn reads each texture as one picture, by layer,
+//! as a cube, or as a canvas's depths (`View`).
 
 use crate::Gpu;
 use crate::devices::gpu;
@@ -37,7 +37,7 @@ pub(crate) struct Kept {
     texture: Option<wgpu::Texture>,
     /// Sampled to the nearest pixel or blended, and past its edges.
     sampling: Sampling,
-    /// One channel, or four.
+    /// Bytes a pixel: 1 or 4, or 2 or 8 for 16-bit parts.
     channels: u32,
     /// A canvas's depths, compared with, not sampled (spec 15.3).
     depths: bool,
@@ -163,7 +163,8 @@ pub fn texture(width: u32, height: u32, pixels: &[u8]) -> Result<i64, String> {
 }
 
 /// A texture of `channels` bytes a pixel (4, as `texture` takes, or 1,
-/// a value from 0 to 1 each, not a colour), sampled as `sampling` says,
+/// a value from 0 to 1 each, not a colour; or 8 or 2, 16-bit parts, each
+/// its low byte first, values as they are), sampled as `sampling` says,
 /// `size` its width, height and layers, one after another in `pixels`,
 /// with `mipmaps` the GPU makes or not: its number, or why there is none
 /// (spec 14.24.1, 15.3).
@@ -177,6 +178,17 @@ pub fn texture_of(
     check(size, channels, pixels)?;
     let (width, height, layers) = size;
     let g = gpu().ok_or("this machine has no GPU")?;
+    // Sampled as linear colors, which the screen's sRGB turns back; one
+    // channel, and 16-bit parts, are values, as they are.
+    let format = match channels {
+        1 => wgpu::TextureFormat::R8Unorm,
+        2 => wgpu::TextureFormat::R16Unorm,
+        8 => wgpu::TextureFormat::Rgba16Unorm,
+        _ => wgpu::TextureFormat::Rgba8UnormSrgb,
+    };
+    if !g.device.features().contains(format.required_features()) {
+        return Err("this GPU can't read textures of 16-bit parts".into());
+    }
     let size = wgpu::Extent3d {
         width,
         height,
@@ -192,13 +204,7 @@ pub fn texture_of(
         },
         sample_count: 1,
         dimension: wgpu::TextureDimension::D2,
-        // Sampled as linear colors, which the screen's sRGB turns back;
-        // one channel is a value, as it is.
-        format: if channels == 1 {
-            wgpu::TextureFormat::R8Unorm
-        } else {
-            wgpu::TextureFormat::Rgba8UnormSrgb
-        },
+        format,
         // Mipmaps are drawn from the level before (`mips.rs`).
         usage: wgpu::TextureUsages::TEXTURE_BINDING
             | wgpu::TextureUsages::COPY_DST

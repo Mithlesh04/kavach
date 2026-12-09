@@ -222,3 +222,9 @@ AudioOpusDecode,
     std audio.opus_decode_id(id: Int, packet: Bytes) -> Int ! AudioError
 AudioOpusDrop,
     std audio.drop_opus_id(id: Int)
+/// `image.decode16` (spec 14.29): decode PNG file `a` (owned; can fail),
+/// its pixels at most `b` bytes, eight a pixel, and keep the picture as
+/// `ImageDecode` does, each 16-bit part two bytes, the low one first
+/// (`runtime/native/src/rt_image.rs`).
+ImageDecode16,
+    std image.decode16_id(bytes: Bytes, most: Int) -> Int ! ImageError

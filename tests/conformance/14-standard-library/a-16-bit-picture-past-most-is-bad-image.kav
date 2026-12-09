@@ -1,0 +1,18 @@
+// Rule: `image.decode16(bytes, most:)` refuses a picture whose pixels would take more than `most` bytes, eight a pixel, with `BadImage`, from its header.
+// Spec: 14.29
+// Checks: misuse
+// expect output: 2 × 1
+// expect output: BadImage(reason: "the picture would be 2 × 1 pixels, 16 bytes, more than 15")
+
+use std.image
+
+fn read(bytes: Bytes, most: Int) -> String {
+    const img = image.decode16(bytes, most: most) catch e => return `{e}`
+    `{img.width} × {img.height}`
+}
+
+fn main() {
+    const file = image.png16(Image16(width: 2, height: 1, pixels: [9, 9, 9, 9, 9, 9, 9, 9]))
+    print(read(file, 16))
+    print(read(file, 15))
+}

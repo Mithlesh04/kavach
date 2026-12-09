@@ -1,0 +1,16 @@
+// Rule: `image.decode16` widens a PNG file's 8-bit parts to 16 bits, `v * 257`, so 255 is 65,535; a picture without opacity is fully opaque.
+// Spec: 14.29
+// expect output: (0, 257, 32896, 65535)
+// expect output: (65535, 0, 2570, 65535)
+
+use std.image
+
+fn main() {
+    const rgba = image.png(image.new(2, 1, [0, 1, 128, 255, 255, 0, 10, 255]))
+    const img = image.decode16(rgba) catch e => {
+        print(e)
+        return
+    }
+    print(img.pixel(0, 0))
+    print(img.pixel(1, 0))
+}

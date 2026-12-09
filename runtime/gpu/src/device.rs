@@ -107,13 +107,15 @@ pub(crate) fn open(
         label: Some("kavach"),
         required_limits: limits.clone(),
         // Timestamps, when a trace is written (spec 14.12), the block
-        // formats of compressed textures the GPU reads (spec 14.24), and
-        // drawing into `Float11` canvases (spec 14.24.1).
+        // formats of compressed textures the GPU reads, textures of
+        // 16-bit parts (spec 14.24), and drawing into `Float11` canvases
+        // (spec 14.24.1).
         required_features: crate::timers::features(&adapter)
             | (adapter.features()
                 & (wgpu::Features::TEXTURE_COMPRESSION_BC
                     | wgpu::Features::TEXTURE_COMPRESSION_ASTC
-                    | wgpu::Features::RG11B10UFLOAT_RENDERABLE)),
+                    | wgpu::Features::RG11B10UFLOAT_RENDERABLE
+                    | wgpu::Features::TEXTURE_FORMAT_16BIT_NORM)),
         ..Default::default()
     };
     let (device, queue) =

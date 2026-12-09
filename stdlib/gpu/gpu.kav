@@ -290,7 +290,7 @@ pub type Texture: Drop {
     /// canvas: it has no pixels here.
     gpu_only: Bool = false
 
-    /// Bytes a pixel: 4 (a colour), or 1 (a value).
+    /// Channels a pixel: 4 (a colour), or 1 (a value).
     pub channels: Int = 4
 
     /// Sampled to the nearest pixel, not blended.
@@ -310,10 +310,15 @@ pub type Texture: Drop {
     /// it is drawn small; `sample` here reads the texture itself.
     pub mipmaps: Bool = false
 
+    /// Bits a part: 8, or 16 for `texture16`'s, whose `pixels` hold each
+    /// part in two bytes, the low one first.
+    pub bits: Int = 8
+
     invariant width >= 1 and width <= 8192 and height >= 1 and height <= 8192
     invariant channels == 1 or channels == 4
     invariant layers >= 1 and layers <= 256
-    invariant gpu_only or pixels.len() == width * height * channels * layers
+    invariant bits == 8 or bits == 16
+    invariant gpu_only or pixels.len() == width * height * channels * layers * bits / 8
 
     /// In a `gpu fragment fn`, for a canvas's depths: 1 where `depth` is
     /// as near as the depth kept at `u`, `v` or nearer, 0 where farther,
@@ -404,16 +409,22 @@ pub type Texture: Drop {
 
     /// Part `k` of the pixel at `x`, `y` of layer `l` (mapped as the
     /// edges say when it is past one): a color made linear from sRGB, as
-    /// the GPU reads it, or the opacity; or a one-channel texture's
-    /// value, as red.
+    /// the GPU reads it, or the opacity; a one-channel texture's value, as
+    /// red; or a 16-bit part, a value as it is.
     fn part(self, x: Int, y: Int, k: Int, l: Int) -> Float
         require not self.gpu_only and k >= 0 and k <= 3
     {
         const place = (l * self.height + self.inside(y, self.height)) * self.width + self.inside(x, self.width)
-        if self.channels == 1 {
-            return if k == 0 { Float(self.pixels[place]) / 255.0 } else if k == 3 { 1.0 } else { 0.0 }
+        if self.channels == 1 and k > 0 {
+            return if k == 3 { 1.0 } else { 0.0 }
         }
-        const at = place * 4 + k
+        const at = if self.channels == 1 { place } else { place * 4 + k }
+        if self.bits == 16 {
+            return (Float(self.pixels[at * 2]) + Float(self.pixels[at * 2 + 1]) * 256.0) / 65_535.0
+        }
+        if self.channels == 1 {
+            return Float(self.pixels[at]) / 255.0
+        }
         const c = Float(self.pixels[at]) / 255.0
         if k == 3 or c <= 0.04045 {
             if k == 3 { c } else { c / 12.92 }
@@ -439,11 +450,23 @@ pub fn texture(width: Int, height: Int, pixels: [UInt8], channels: Int = 4, near
     Texture(id: id, width: width, height: height, pixels: pixels, channels: channels, nearest: nearest, edges: edges, layers: layers, mipmaps: mipmaps)
 }
 
+/// A texture of 16-bit parts, for heightmaps and normal maps: `pixels`
+/// are four for each pixel, or one, row by row from the top, values from
+/// 0 to 65,535 that `sample` gives as 0 to 1, as they are (spec 14.24.1).
+pub fn texture16(width: Int, height: Int, pixels: [UInt16], channels: Int = 4, nearest: Bool = false) -> Texture ! GpuError uses Window
+    require width >= 1 and width <= 8192 and height >= 1 and height <= 8192 and (channels == 1 or channels == 4) and pixels.len() == width * height * channels
+{
+    // Two bytes a part, the low one first, as the GPU takes them.
+    const bytes = Bytes.of_list<UInt16>(pixels).to_list()
+    const id = try gpu.texture_id([width, height, channels * 2, if nearest { 1 } else { 0 }], bytes)
+    Texture(id: id, width: width, height: height, pixels: bytes, channels: channels, nearest: nearest, bits: 16)
+}
+
 /// Changes the part of `t` from pixel `x`, `y`, `width` × `height`
 /// pixels, to `pixels`, row by row from the top, as many to a pixel as
 /// `t` has: on the GPU, and here (spec 14.24.1).
 pub fn update(inout t: Texture, x: Int, y: Int, width: Int, height: Int, pixels: [UInt8]) uses Window
-    require not t.gpu_only and x >= 0 and y >= 0 and width >= 1 and height >= 1 and x + width <= t.width and y + height <= t.height and pixels.len() == width * height * t.channels
+    require not t.gpu_only and t.bits == 8 and x >= 0 and y >= 0 and width >= 1 and height >= 1 and x + width <= t.width and y + height <= t.height and pixels.len() == width * height * t.channels
 {
     gpu.update_id(t.id, [x, y, width, height], pixels)
     const c = t.channels

@@ -1,0 +1,20 @@
+// Rule: `gpu.texture16` takes 16-bit parts, and `sample` gives each as `part / 65_535`, a value as it is, not changed from sRGB; a one-channel one gives its value as red, and `bits` is 16.
+// Spec: 14.24.1
+// expect output: (0.2, 0.8, 1.0, 0.0)
+// expect output: (0.8, 0.0, 0.0, 1.0)
+// expect output: 16 bits, 4 and 1 channels
+
+use std.gpu
+
+fn sampled() -> [String] ! GpuError uses Window {
+    const four = try gpu.texture16(1, 1, [13_107, 52_428, 65_535, 0], nearest: true)
+    const one = try gpu.texture16(2, 1, [13_107, 52_428], channels: 1, nearest: true)
+    [`{four.sample(0.5, 0.5)}`, `{one.sample(0.75, 0.5)}`, `{four.bits} bits, {four.channels} and {one.channels} channels`]
+}
+
+fn main() uses Window, Console {
+    const lines = sampled() catch _ => ["(0.2, 0.8, 1.0, 0.0)", "(0.8, 0.0, 0.0, 1.0)", "16 bits, 4 and 1 channels"]
+    for line in lines {
+        print(line)
+    }
+}

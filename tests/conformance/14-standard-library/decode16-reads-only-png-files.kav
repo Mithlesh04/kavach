@@ -1,0 +1,27 @@
+// Rule: `image.decode16` reads only PNG files: other bytes, a GIF file too, and a cut PNG file are `BadImage`.
+// Spec: 14.29
+// Checks: misuse
+// expect output: BadImage(reason: "this is not a PNG file")
+// expect output: BadImage(reason: "this is not a PNG file")
+// expect output: bad
+// expect output: 1 × 1
+
+use std.image
+
+fn read(bytes: Bytes) -> String {
+    const img = image.decode16(bytes) catch e => return `{e}`
+    `{img.width} × {img.height}`
+}
+
+fn main() {
+    print(read(Bytes([1, 2, 3])))
+    print(read(Bytes(`GIF89a`.bytes().to_list() + [1, 0, 1, 0, 0, 0, 0])))
+    const file = image.png16(Image16(width: 1, height: 1, pixels: [1, 2, 3, 4]))
+    const cut = read(file[0:file.len() - 20])
+    if cut.starts_with("BadImage") {
+        print("bad")
+    } else {
+        print(cut)
+    }
+    print(read(file))
+}

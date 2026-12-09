@@ -1,0 +1,16 @@
+// Rule: `gpu.update` on a texture of `gpu.texture16` is a panic (a contract): changing part of a 16-bit texture is an open question.
+// Spec: 14.24.1
+// Checks: misuse
+// expect panic
+
+use std.gpu
+
+fn main() uses Window {
+    match gpu.texture16(1, 1, [1], channels: 1) {
+        ok(t) => {
+            let changed = t
+            gpu.update(changed, 0, 0, 1, 1, [255, 255])
+        }
+        err(_) => panic("no GPU: the contract is checked before the GPU is"),
+    }
+}
