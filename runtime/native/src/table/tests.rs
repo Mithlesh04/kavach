@@ -159,7 +159,7 @@ fn small_tables_find_keys_without_an_index_and_grow_into_one() {
         for j in 0..=k {
             assert_eq!(t.find(j / 2, |x| x == j), Some(j as usize), "{j} after {k}");
         }
-        assert_eq!(t.find(99, |_| true), None);
+        assert_eq!(t.find(99 << 40, |_| true), None);
     }
     let mut small = Table::with_capacity(3);
     for k in 0..3u64 {
@@ -184,4 +184,24 @@ fn a_hint_finds_at_once_and_a_wrong_one_still_finds() {
         assert_eq!(t.find_from(usize::MAX, h(1), |x| x == 1), Some(1));
         assert_eq!(t.find_from(1, h(1), |x| x == 99_999), None);
     }
+}
+
+/// The index keeps each hash's top bits, so a probe passes over entries
+/// whose hashes differ there without reading their keys or `hashes`.
+#[test]
+fn a_probe_compares_only_keys_whose_hash_bits_match() {
+    let mut t = Table::default();
+    // Every hash starts at position 0, so each lookup probes past others.
+    for k in 0..100u64 {
+        t.push((k + 1) << 32, k, k);
+    }
+    for k in 0..100u64 {
+        let mut compared = 0;
+        let found = t.find((k + 1) << 32, |x| {
+            compared += 1;
+            x == k
+        });
+        assert_eq!((found, compared), (Some(k as usize), 1));
+    }
+    assert_eq!(t.find(101 << 32, |_| true), None);
 }

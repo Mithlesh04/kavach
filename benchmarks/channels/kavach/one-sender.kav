@@ -1,0 +1,17 @@
+// One task on another core sends 20 million integers through a channel
+// made with `one_sender: true` that holds 1024; main receives them and
+// adds them up.
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1024, one_sender: true)
+    const producer = spawn cores {
+        for i in 0..20_000_000 {
+            send.put(i)
+        }
+        send.close()
+    }
+    let total = 0
+    for n in receive {
+        total += n
+    }
+    print(total)
+}

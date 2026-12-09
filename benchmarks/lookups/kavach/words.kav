@@ -1,0 +1,19 @@
+// Single reads from a large map with text keys: 10 million lookups at
+// keys a Lehmer generator picks, over 1 million entries.
+fn main() {
+    let keys: [String] = []
+    for i in 0..1_000_000 {
+        keys.push(`key-{i * 7919}`)
+    }
+    let m: {String: Int} = {:}
+    for i in 0..1_000_000 {
+        m[keys[i]] = i * 2 + 1
+    }
+    let j = 12345
+    let total = 0
+    for _ in 0..10_000_000 {
+        j = j * 48271 % 2147483647
+        total += m[keys[j % 1_000_000]] ?? 0
+    }
+    print(total)
+}

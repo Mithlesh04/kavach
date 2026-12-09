@@ -205,3 +205,22 @@ fn a_crossed_wait_in_json_of_panics_at_its_line() {
     assert!(why.contains("wait for each other"), "{why}");
     assert!(why.ends_with(&format!(" at {path}:{line}")), "{why}");
 }
+
+/// Cells made one after another, as for one task each on other cores,
+/// share no cache line: an `update` on one core never takes another
+/// core's line (false sharing).
+#[test]
+fn cells_made_together_share_no_cache_line() {
+    let cells: Vec<Arc<SharedCell>> = (0..8).map(|_| cell()).collect();
+    let lines: Vec<usize> = cells
+        .iter()
+        .map(|c| Arc::as_ptr(c) as usize / 128)
+        .collect();
+    for (i, c) in cells.iter().enumerate() {
+        assert_eq!(Arc::as_ptr(c) as usize % 128, 0);
+        assert!(
+            !lines[i + 1..].contains(&lines[i]),
+            "cell {i} shares a line"
+        );
+    }
+}

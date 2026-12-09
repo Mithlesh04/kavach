@@ -17,6 +17,12 @@ use std::sync::Arc;
 /// all cores, `get`, `set` and `update` take it (decision 0052). It is
 /// held for a few instructions, never across a wait, so a task that
 /// finds it taken spins.
+///
+/// Each cell has cache lines of its own (128 bytes, as the processor
+/// fetches lines in pairs): cells made one after another, one for each
+/// task on another core, would otherwise share a line, and every `update`
+/// on one core would take that line from the others (false sharing).
+#[repr(align(128))]
 pub struct SharedCell {
     pub(super) value: Cell<u64>,
     /// The task holding the lock, plus one; 0 when it is free.

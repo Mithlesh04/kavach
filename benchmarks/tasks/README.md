@@ -61,9 +61,20 @@ Measured 2026-12-08 on branch `ui-32` (`kavach 0.2.0`, commit 1afa37bb, the bran
 - On one task, natively, an `update` costs about 125–150 ns more than the same step on a plain variable, and a `get` about 25–30 ns. LLVM and Cranelift are the same: the time is in the run-time library (`runtime/native/src/send/`), not in the compiled code. Busy workers on other cores don't change it.
 - In the interpreter, every round costs microseconds anyway: `Shared` adds about a fifth to a half, inside a wide spread.
 - An `update` is far more than its lock (one compare-and-swap and one store, a few ns uncontended). By reading the code, not measured one by one: each `update` makes a closure for its function, takes the object's `RefCell` borrow, joins and leaves a thread-local list of held cells (an `Arc` clone and a `Vec` push and search), marks the task as holding a lock (`tasks::hold`), and arms the crossed-update check. A profile would show which of these weighs most.
-- Workers with a `Shared` each don't contend for one lock, yet an update still costs 2× more on 8 cores than on 1. Something in that path is shared between cores.
+- Workers with a `Shared` each don't contend for one lock, yet an update still costs 2× more on 8 cores than on 1. Something in that path is shared between cores: the cells themselves, made one after another and so next to each other in memory (found 2026-12-09, below).
 - Many workers on one `Shared` spin for its lock: 0.5 µs a round with 3, 8 µs with 15. A program that updates one value from every core in a tight loop is slow, as with any lock.
 - Part 2, the share of a UI frame (to-do 31's frame), waits for 31. For scale: at 60 frames a second a frame is 16.7 ms, so 1,000 `update`s in one frame take about 0.15 ms (0.9%), and 1,000 `get`s about 0.03 ms.
+
+## Results: a `Shared` each, on cache lines of their own
+
+Measured 2026-12-09 on branch `sp-cache` (base commit fcb884a12) on the build server: AMD EPYC 7452 in Docker, the server **busy** (load 50 to 90 on 64 threads). Release build of `kavach`, `kavach build` with LLVM. `shared.kav` with 5 million rounds, the "a `Shared` each: update" line; the runtime as it was and with the change built from one checkout, run in turns (ten runs each, `taskset -c 40-47` for 7 workers): median nanoseconds per round, lowest and highest in brackets.
+
+| Workers (cores) | before | after |
+|---|---|---|
+| 1 (2) | 157 [119–187] | 151 [121–164] |
+| 7 (8) | 309 [230–453] | 187 [172–275] |
+
+**What changed:** each task's `Shared(0)` cell was made one after another, so two or three cells shared a 64-byte cache line, and every `update` on one core took that line from the cores updating its neighbours (false sharing). A cell now has 128 bytes to itself, aligned to them (`#[repr(align(128))]` on `SharedCell`, `runtime/native/src/send/shared.rs`; 128 as the processor fetches lines in pairs): 7 workers now pay about what one does, 40% less than before. Each cell takes 256 bytes with its `Arc` counts, against 48 before; programs make few cells. Test: `cells_made_together_share_no_cache_line` (`runtime/native/src/send/lock_tests.rs`). There is no C++ twin: C++ has no `Shared`, and what such a cell costs depends on how a C++ program lays out its own.
 
 ## Results: many small files
 

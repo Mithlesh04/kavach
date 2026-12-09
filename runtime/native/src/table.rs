@@ -57,6 +57,11 @@ fn empty() -> u64 {
     seed() ^ K1
 }
 
+/// An index position for entry `e` with hash `hash` (see `Table::index`).
+fn tagged(hash: u64, e: usize) -> u64 {
+    (hash >> 32 << 32) | (e as u64 + 1)
+}
+
 #[derive(Clone)]
 pub struct Table {
     /// This run's hash seed (`hashing::seed`), kept here so lookups skip
@@ -69,10 +74,14 @@ pub struct Table {
     pub slots: Vec<u64>,
     /// The hash of each entry (empty when the keys are integers).
     hashes: Vec<u64>,
-    /// At each position, the entry number plus 1; 0 when empty. The length
-    /// is a power of two, at least twice the number of entries. Only
-    /// tables whose keys are not integers use it; integer keys use `fast`.
-    index: Vec<u32>,
+    /// At each position, the entry number plus 1 in the low 32 bits and
+    /// the top 32 bits of the entry's hash above them; 0 when empty
+    /// (`tagged`). A probe compares the hash's bits right there, so a
+    /// lookup reads the index and the entry's slots, never `hashes`: one
+    /// cache miss fewer in a big map. The length is a power of two, at
+    /// least twice the number of entries. Only tables whose keys are not
+    /// integers use it; integer keys use `fast`.
+    index: Vec<u64>,
     /// The integer-keyed index: `Bucket`s at hashed positions, a power of
     /// two long, at least twice the number of entries.
     fast: Vec<Bucket>,
@@ -160,7 +169,9 @@ impl Table {
         }
     }
 
-    /// The entry whose hash is `hash` and whose key satisfies `same`.
+    /// The entry whose key satisfies `same`, for a key whose hash is
+    /// `hash`. Keys `same` finds equal must have equal hashes: once the
+    /// index is in use, only the hash's top bits are compared.
     pub fn find(&self, hash: u64, mut same: impl FnMut(u64) -> bool) -> Option<usize> {
         if self.index.is_empty() {
             // A small table: no index (see the top of this file).
@@ -169,13 +180,17 @@ impl Table {
         }
         let mask = self.index.len() - 1;
         let mut at = hash as usize & mask;
+        let tag = hash >> 32;
         loop {
-            let e = self.index[at] as usize;
-            if e == 0 {
+            let slot = self.index[at];
+            if slot == 0 {
                 return None;
             }
-            if self.hashes[e - 1] == hash && same(self.slots[(e - 1) * 2]) {
-                return Some(e - 1);
+            // Keys `same` finds equal have equal hashes, so the hash's
+            // top bits stand for the whole hash here.
+            let e = slot as u32 as usize - 1;
+            if slot >> 32 == tag && same(self.slots[e * 2]) {
+                return Some(e);
             }
             at = (at + 1) & mask;
         }
@@ -371,13 +386,14 @@ impl Table {
     /// Puts entry `e` in the index; returns how many positions it probed.
     fn place(&mut self, e: usize) -> usize {
         let mask = self.index.len() - 1;
-        let mut at = self.hash_of(e) as usize & mask;
+        let hash = self.hash_of(e);
+        let mut at = hash as usize & mask;
         let mut probe = 0;
         while self.index[at] != 0 {
             at = (at + 1) & mask;
             probe += 1;
         }
-        self.index[at] = e as u32 + 1;
+        self.index[at] = tagged(hash, e);
         probe
     }
 
