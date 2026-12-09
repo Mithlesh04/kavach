@@ -102,6 +102,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/log.rs` | `std.log` with a `[log]` section: the level, a file instead of the console, and files set aside when full (spec 14.12) |
 | `tests/frames.rs` | Frame timing and spans written as a Chrome trace (spec 14.4, 14.12) |
 | `tests/sound.rs` | A playing voice seeks and says where it is, and 300 voices play on the sound clock, one started on a frame of it and ramped, interpreted and natively, on Linux's ALSA null device at volume 0 (spec 14.27) |
+| `tests/linux_screen.rs` | The Linux path end to end: a window under Xvfb, 60 frames drawn on lavapipe while a sound plays on ALSA's null device, gamepads watched, interpreted, natively and as a built program that links only the C library (spec 10.17) |
 | `tests/prompts.rs` | `std.term`'s prompts answered through a pipe, interpreted and natively (spec 14.13) |
 | `tests/stopping.rs` | A program holding its stop finishes its work after `SIGTERM`, and a server answers the request under way (decision 0088; Unix) |
 | `tests/task_kinds.rs` | `spawn`, `spawn thread` and `spawn cores` print the same, alone and together (spec 9.8, decision 0069) |

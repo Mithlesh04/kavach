@@ -216,3 +216,17 @@ MimeType=x-scheme-handler/notes;application/x-com.example.notes-note;
 | `CFBundleDocumentTypes` | One document type for each file type: `CFBundleTypeName` is its `name`, `CFBundleTypeExtensions` lists its extensions, and `CFBundleTypeRole` is `Editor`, as the app opens and changes such files (for a maintainer's review) |
 
 - Not yet: macOS gives an app a link or a file it opens as an event, not as an argument. Kavach doesn't read that event yet, so the app starts without it (Open questions of [10](README.md#open-questions)).
+
+## Building for Linux
+
+`kavach build` makes a program for the system it runs on (above), so a Linux program is built on Linux. From Windows or macOS, build it in a Linux container (Docker or Podman), in a virtual machine, or in WSL on Windows. The build needs Kavach and a C linker there (`cc`, from `build-essential` on Debian and Ubuntu):
+
+```
+$ docker run --rm -v "$PWD:/app" -w /app <a Linux image with Kavach and cc> kavach build --bundle
+built .kavach/bundle/notes
+```
+
+- **The program needs only the C library.** It links the C library's own parts (`libc`, `libm`, `libgcc_s`, and on systems older than glibc 2.34 `libpthread` and `libdl`), which every Linux system with glibc has. What windows, drawing, sound and gamepads need is loaded the first time the program uses it: X11 or Wayland for windows (14.22), Vulkan and its driver for the GPU (14.24), ALSA for sound (14.27, [decision 0151](../../decisions/0151-alsa-loaded-on-first-use.md)), and the system's device files for gamepads (14.26). So the same file starts on a server with none of them, and a missing one is that module's `Unavailable` error, not a program that fails to start.
+- **Build on the oldest Linux it should run on.** A program runs on a system whose C library (glibc) is as new as the one it was built with, or newer. An image of an older release (such as Debian 12) builds a program that runs on more systems (for a maintainer's review).
+- **Checked in a container.** Kavach's own tests open a window under Xvfb, draw 60 frames on Mesa's software Vulkan (lavapipe), play a sound into ALSA's null device and start watching gamepads, interpreted, with `run --native` and as a built program (`tools/cli/tests/linux_screen.rs`). Not checked: real gamepads on Linux and a Steam Deck, which need the hardware.
+- Not yet: `kavach build --target` to build a Linux program on Windows or macOS (Open questions of [10](README.md#open-questions)).
