@@ -88,7 +88,9 @@ for e in win.events() {
 - `AccessAction` comes without `listen_input()`, as a screen reader acts for a person who chose it. The program checks the node and the action, as it checks a click: a screen reader may ask for an action on a node that changed meanwhile.
 - `Checked` and `Mixed` on a `CheckBox`, `RadioButton` or `Switch` that has neither mean it is off. `value` is text, read as it is: a `Slider` or `ProgressBar` says its number in it.
 - On a closed window, `set_accessibility` and `update_accessibility` do nothing, and `accessibility()` gives `[]`.
-- **What each system gives.** The tree goes to the system through AccessKit ([decision 0204](../../../decisions/0204-accessibility-through-accesskit.md)): UI Automation on Windows, AT-SPI on Linux, the accessibility API of AppKit on macOS. For now, on every system the tree is kept and checked but no screen reader reads it yet, and no `AccessAction` comes. Windows comes first.
+- **What each system gives.** The tree goes to the system through AccessKit ([decision 0204](../../../decisions/0204-accessibility-through-accesskit.md)): UI Automation on Windows, AT-SPI on Linux, the accessibility API of AppKit on macOS.
+  - **Windows:** UI Automation is given the tree, so Narrator, NVDA and other screen readers read it and act in it, and their actions come as `AccessAction`. A screen reader that starts later is given the tree the window keeps then. Before `set_accessibility`, a screen reader sees the window with nothing in it.
+  - **Linux and macOS:** for now the tree is kept and checked, but no screen reader reads it yet, and no `AccessAction` comes.
 - `window.access_id`, `access_numbers_id` and `access_texts_id` are what the methods are built on, by the window's number.
 - Under `kavach test`, the fake window (11.5) keeps the tree and checks it, as a real one does. `AccessAction`s come only when a `test` block scripts them (11.8): no generated event is one.
 

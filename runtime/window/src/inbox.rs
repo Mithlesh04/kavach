@@ -44,6 +44,9 @@ pub(crate) struct Inbox {
     pub(crate) state: i64,
     /// The tree screen readers are told of (spec 14.22.8).
     pub(crate) access: crate::access::AccessTree,
+    /// Its changes that UI Automation isn't given yet.
+    #[cfg(windows)]
+    pub(crate) access_pending: crate::access_windows::Pending,
 }
 
 impl Inbox {

@@ -328,10 +328,15 @@ pub fn action_name(a: Action) -> Option<&'static str> {
 /// them; or why its tree would be broken. On a closed window, nothing.
 pub fn set_access(n: i64, numbers: &[f64], texts: &[String]) -> Result<(), String> {
     let mut all = crate::inbox::hub().lock();
-    match all.get_mut(&n) {
-        Some(inbox) => inbox.access.apply(numbers, texts).map(|_| ()),
-        None => Ok(()),
-    }
+    let Some(inbox) = all.get_mut(&n) else {
+        return Ok(());
+    };
+    let kept = inbox.access.apply(numbers, texts)?;
+    #[cfg(windows)]
+    crate::access_windows::changed(n, inbox, numbers, kept);
+    #[cfg(not(windows))]
+    let _ = kept;
+    Ok(())
 }
 
 /// Window `n`'s tree, as `AccessTree::numbers` gives it; none once it

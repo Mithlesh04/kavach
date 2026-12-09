@@ -20,6 +20,8 @@ use winit::event_loop::{ActiveEventLoop, EventLoop, EventLoopProxy};
 use winit::window::{CursorGrabMode, Fullscreen, Window, WindowId};
 
 mod access;
+#[cfg(windows)]
+mod access_windows;
 mod calls;
 mod drag;
 #[cfg(windows)]
@@ -73,6 +75,9 @@ enum Command {
     Run(i64, Box<dyn FnOnce(Option<Arc<Window>>) + Send>),
     /// A picture of the program's own pixels to show (spec 14.22.5).
     Present(i64, pixels::Shown),
+    /// The window's accessibility tree changed (spec 14.22.8).
+    #[cfg(windows)]
+    Access(i64),
 }
 
 /// The running event loop, or why there is none.
@@ -136,6 +141,9 @@ struct App {
     owned: HashMap<i64, (i64, bool)>,
     /// The surfaces of the windows given pixels (spec 14.22.5).
     pixels: pixels::Surfaces,
+    /// What gives each window's tree to UI Automation (spec 14.22.8).
+    #[cfg(windows)]
+    access: HashMap<i64, accesskit_winit::Adapter>,
 }
 
 impl App {
@@ -152,6 +160,9 @@ impl App {
             ));
         }
         let attributes = settings::owned(attributes, owner.as_deref(), s);
+        // AccessKit's adapter is made before the window is first shown.
+        #[cfg(windows)]
+        let attributes = attributes.with_visible(false);
         let window = Arc::new(el.create_window(attributes).map_err(|e| shown_error(&e))?);
         self.next += 1;
         let n = self.next;
@@ -171,6 +182,12 @@ impl App {
             self.owned.insert(n, (s.owner, modal));
         }
         hub().add(n, inbox);
+        #[cfg(windows)]
+        {
+            self.access
+                .insert(n, access_windows::adapter(el, &window, n));
+            window.set_visible(true);
+        }
         self.numbers.insert(window.id(), n);
         self.windows.insert(n, window);
         preferences::look(self.windows.keys().copied());
@@ -297,7 +314,12 @@ impl ApplicationHandler<Command> for App {
             Command::Present(n, shown) => {
                 pixels::take(&mut self.pixels, n, self.windows.get(&n), shown);
             }
+            #[cfg(windows)]
+            Command::Access(n) => access_windows::update(self.access.get_mut(&n), n),
             Command::Close(n) => {
+                // The adapter goes before its window.
+                #[cfg(windows)]
+                self.access.remove(&n);
                 if let Some(w) = self.windows.remove(&n) {
                     self.numbers.remove(&w.id());
                 }
@@ -319,6 +341,10 @@ impl ApplicationHandler<Command> for App {
         let Some(&n) = self.numbers.get(&id) else {
             return;
         };
+        #[cfg(windows)]
+        if let (Some(a), Some(w)) = (self.access.get_mut(&n), self.windows.get(&n)) {
+            a.process_event(w, &event);
+        }
         if let WindowEvent::Focused(on) = event {
             self.focused = on.then_some(n);
         }

@@ -36,6 +36,9 @@ windows = { version = "0.62", features = [
     "Win32_UI_Shell",
 ] }
 windows-core = "0.62"
+# The tree given to UI Automation (spec 14.22.8, decision 0204), Windows
+# first: without its default features, so no AT-SPI on Linux yet.
+accesskit_winit = { version = "0.34", default-features = false, features = ["rwh_06"] }
 
 [lints]
 workspace = true
