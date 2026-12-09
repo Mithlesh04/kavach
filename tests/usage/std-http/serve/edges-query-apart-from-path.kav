@@ -7,7 +7,6 @@
 // Schema: 1
 // Uses: std.http.get, std.http.text, std.net.listen
 // Needs: net
-// Known-bug: not built (spec 14.11)
 // expect output: /search | q=tea&n=2
 // expect output: /menu |
 

@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: std.image.png, std.image.new
-// Known-bug: not built (spec 14.29)
 // expect panic: contract failed
 
 use std.image

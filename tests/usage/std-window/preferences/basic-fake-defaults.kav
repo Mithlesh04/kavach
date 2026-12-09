@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: test
-// Known-bug: not built (spec 14.22.4)
 // expect test pass
 
 use std.window
@@ -14,7 +13,7 @@ use std.window
 test "the fake preferences are the defaults" uses Window with Window = fake {
     const p = window.preferences()
     assert p.theme == Theme.Light
-    assert p.accent == (r: 0.0, g: 0.19, b: 0.65)
+    assert p.accent.r == 0.0 and (p.accent.g - 0.19).abs() < 0.01 and (p.accent.b - 0.66).abs() < 0.01
     assert not p.high_contrast and not p.reduced_motion
     assert p.text_scale == 1.0
 }

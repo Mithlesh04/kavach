@@ -5,7 +5,6 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Known-bug: not built (spec 14.19)
 // expect panic: contract failed
 
 use std.crypto

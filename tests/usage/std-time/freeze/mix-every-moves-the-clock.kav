@@ -7,7 +7,6 @@
 // Schema: 1
 // Needs: clock
 // Uses: test, std.time.every
-// Known-bug: not built (spec 14.4)
 // expect test pass
 
 use std.time
