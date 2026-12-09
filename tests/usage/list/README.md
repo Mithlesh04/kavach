@@ -10,7 +10,7 @@ The dimension files are at the top; each method has a folder.
 | [limits-fixed-length.cases.toml](limits-fixed-length.cases.toml) | limits | positive, 5 rows | `len` lists hold exactly n items |
 | [limits-past.cases.toml](limits-past.cases.toml) | limits | negative, 7 rows | literals that don't fit their `max` or `len` |
 | [limits-full.cases.toml](limits-full.cases.toml) | limits | failure, 3 rows | push or `+=` onto a full list panics |
-| [limits-max-past](limits-max-past.kav) | limits | negative | A limit past 4,294,967,294 in a list's type is a compile error (Known-bug) |
+| [limits-max-past](limits-max-past.kav) | limits | negative | A limit past 4,294,967,294 in a list's type is a compile error |
 | [literals.cases.toml](literals.cases.toml) | literals | positive, 14 rows | list literals of every item type, as they print |
 | [literals-past.cases.toml](literals-past.cases.toml) | literals | negative, 5 rows | items that don't fit the list's item type |
 | [declare.cases.toml](declare.cases.toml) | declare | positive, 9 rows | `let` and `const`, every spelling of the type |

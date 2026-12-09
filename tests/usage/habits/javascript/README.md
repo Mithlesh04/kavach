@@ -21,5 +21,5 @@ Lambdas (`x => x * 2`), `filter`, `map`, `push`, `?.`, `??` and destructuring wo
 | [usage: list/for-each/misuse-camel-case](../../list/for-each/misuse-camel-case.kav) | misuse | usage | `forEach` |
 | [usage: list/index-of/misuse-camel-case](../../list/index-of/misuse-camel-case.kav) | misuse | usage | `indexOf` |
 | [usage: stream/find-index/misuse-javascript-name](../../stream/find-index/misuse-javascript-name.kav) | misuse | usage | `findIndex` |
-| [misuse-async-await](misuse-async-await.kav) | misuse | negative | A JavaScript habit: `async` and `await` are refused; any Kavach function can wait, so the call is written plainly (Known-bug) |
-| [misuse-try-catch-block](misuse-try-catch-block.kav) | misuse | negative | A JavaScript habit: a `try { … } catch (e) { … }` block is refused; Kavach handles a call's error with `catch` right after the call (Known-bug) |
+| [misuse-async-await](misuse-async-await.kav) | misuse | negative | A JavaScript habit: `async` and `await` are refused; any Kavach function can wait, so the call is written plainly |
+| [misuse-try-catch-block](misuse-try-catch-block.kav) | misuse | negative | A JavaScript habit: a `try { … } catch (e) { … }` block is refused; Kavach handles a call's error with `catch` right after the call |

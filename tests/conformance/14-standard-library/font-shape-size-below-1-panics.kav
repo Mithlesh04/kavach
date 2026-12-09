@@ -1,5 +1,5 @@
-// Rule: Shaping at a size outside 1 to 1,000 pixels to the em is a panic (a contract).
-// Spec: 14.31
+// Rule: Shaping at a size outside 1 to 1,000 pixels to the em is a panic (a contract) when the size is worked out while running (one known while compiling is a compile error, 7.7).
+// Spec: 14.31, 7.7
 // Checks: misuse
 // expect panic
 
@@ -20,7 +20,11 @@ fn sample() -> Font ! Error {
     try font.load(try base64.decode(file))
 }
 
+fn too_small() -> Float {
+    0.5
+}
+
 fn main() ! Error {
     const f = try sample()
-    print(f.shape("A", 0.5).width)       // panics: a size below 1
+    print(f.shape("A", too_small()).width)       // panics: a size below 1
 }

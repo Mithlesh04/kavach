@@ -16,6 +16,6 @@ Kavach has no classes and no inheritance: a record holds the data and its method
 | [conformance: no-overloading](../../../conformance/01-basics/no-overloading.kav) | misuse | conformance | Overloading by count: already a conformance test, linked, not copied |
 | [conformance: no-semicolons](../../../conformance/01-basics/no-semicolons.kav) | misuse | conformance | `const x = 1;` |
 | [usage: syntax/fn/misuse-two-functions-one-name](../../syntax/fn/misuse-two-functions-one-name.kav) | misuse | usage | Overloading, fixed with two names |
-| [misuse-class-extends](misuse-class-extends.kav) | misuse | negative | A Java habit: `class Dog extends Pet` is refused; Kavach has no classes and no inheritance, so a record type implements an interface (Known-bug) |
-| [misuse-switch](misuse-switch.kav) | misuse | negative | A Java habit: `switch` with `case` labels is refused; Kavach chooses with `match`, whose arms cover every value (Known-bug) |
-| [misuse-throw](misuse-throw.kav) | misuse | negative | A Java habit: `throw` for an error is refused; a Kavach function gives its error back with `fail`, and the caller handles it with `catch` (Known-bug) |
+| [misuse-class-extends](misuse-class-extends.kav) | misuse | negative | A Java habit: `class Dog extends Pet` is refused; Kavach has no classes and no inheritance, so a record type implements an interface |
+| [misuse-switch](misuse-switch.kav) | misuse | negative | A Java habit: `switch` with `case` labels is refused; Kavach chooses with `match`, whose arms cover every value |
+| [misuse-throw](misuse-throw.kav) | misuse | negative | A Java habit: `throw` for an error is refused; a Kavach function gives its error back with `fail`, and the caller handles it with `catch` |

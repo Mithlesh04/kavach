@@ -12,4 +12,4 @@ What people used to C# write in Kavach. Each `misuse` case is refused with the c
 | [recipes-join-in-a-template](recipes-join-in-a-template.kav) | recipes | positive | `$"…{string.Join(", ", items)}"` becomes a template with `join` |
 | [conformance: var-is-not-kavach](../../../conformance/01-basics/var-is-not-kavach.kav) | misuse | conformance | `var`: already a conformance test, linked, not copied |
 | [usage: syntax/fn/misuse-two-functions-one-name](../../syntax/fn/misuse-two-functions-one-name.kav) | misuse | usage | Overloading, fixed with two names |
-| [misuse-public-fn](misuse-public-fn.kav) | misuse | negative | A C# habit: `public` before a function is refused; Kavach marks what other modules see with `pub`, and the rest is private (Known-bug) |
+| [misuse-public-fn](misuse-public-fn.kav) | misuse | negative | A C# habit: `public` before a function is refused; Kavach marks what other modules see with `pub`, and the rest is private |

@@ -14,4 +14,4 @@ Kavach frees memory by itself, has no pointers outside `unsafe` (6.4), and check
 | [conformance: no-semicolons](../../../conformance/01-basics/no-semicolons.kav) | misuse | conformance | `const x = 1;` |
 | [conformance: logic-is-written-in-words](../../../conformance/01-basics/logic-is-written-in-words.kav) | misuse | conformance | `!ready` |
 | [usage: operators/logic/misuse-double-ampersand](../../operators/logic/misuse-double-ampersand.kav) | misuse | usage | `&&` |
-| [misuse-include](misuse-include.kav) | misuse | negative | A C++ habit: `#include` is refused; Kavach brings in a module with `use`, and `print` needs no module at all (Known-bug) |
+| [misuse-include](misuse-include.kav) | misuse | negative | A C++ habit: `#include` is refused; Kavach brings in a module with `use`, and `print` needs no module at all |

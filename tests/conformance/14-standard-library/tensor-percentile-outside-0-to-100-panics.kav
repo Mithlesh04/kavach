@@ -1,9 +1,13 @@
-// Rule: `percentile` requires a `q` from 0 to 100.
-// Spec: 14.33
+// Rule: `percentile` requires a `q` from 0 to 100: one outside it, worked out while running (one known while compiling is a compile error, 7.7), is a contract failure.
+// Spec: 14.33, 7.7
 // expect panic: contract failed: require q >= 0.0 and q <= 100.0
 
 use std.tensor
 
+fn q() -> Float {
+    101.0
+}
+
 fn main() {
-    print(tensor.of([1.0, 2.0]).percentile(101.0) ?? 0.0)
+    print(tensor.of([1.0, 2.0]).percentile(q()) ?? 0.0)
 }

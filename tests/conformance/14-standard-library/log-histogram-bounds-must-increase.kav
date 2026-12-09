@@ -1,13 +1,17 @@
-// Rule: `log.histogram`'s `bounds` are its buckets' upper bounds in increasing order (a `require`).
-// Spec: 14.12
+// Rule: `log.histogram`'s `bounds` are its buckets' upper bounds in increasing order (a `require`), checked when they are worked out while running (one known while compiling is a compile error, 7.7).
+// Spec: 14.12, 7.7
 // expect output: measured
 // expect panic
 
 use std.log
 
+fn swapped() -> [Float] {
+    [0.05, 0.01]
+}
+
 fn main() {
     log.histogram("http.server.request.duration", 0.02, bounds: [0.005, 0.01, 0.025, 0.05])
     print("measured")
-    log.histogram("http.server.request.duration", 0.02, bounds: [0.05, 0.01])
+    log.histogram("http.server.request.duration", 0.02, bounds: swapped())
     print("not reached")
 }

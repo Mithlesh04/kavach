@@ -1,12 +1,16 @@
-// Rule: `gen.int(from, to)` needs `from` no larger than `to`; a `sample` that asks for an empty range fails the test run.
-// Spec: 14.7
+// Rule: `gen.int(from, to)` needs `from` no larger than `to`; a `sample` that asks for an empty range fails the test run when the range is worked out while running (one known while compiling is a compile error, 7.7).
+// Spec: 14.7, 7.7
 // expect test fail
+
+fn top() -> Int {
+    6
+}
 
 type Roll: Sample {
     die: Int
 
     fn sample(gen: Gen) -> Roll {
-        Roll(die: gen.int(6, 1))
+        Roll(die: gen.int(top(), 1))
     }
 }
 

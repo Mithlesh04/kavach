@@ -1,5 +1,5 @@
-// Rule: Drawing an atlas at a size outside 1 to 1,000 pixels to the em is a panic (a contract).
-// Spec: 14.31
+// Rule: Drawing an atlas at a size outside 1 to 1,000 pixels to the em is a panic (a contract) when the size is worked out while running (one known while compiling is a compile error, 7.7).
+// Spec: 14.31, 7.7
 // Checks: misuse
 // expect panic
 
@@ -20,7 +20,11 @@ fn sample() -> Font ! Error {
     try font.load(try base64.decode(file))
 }
 
+fn too_big() -> Float {
+    1_001.0
+}
+
 fn main() ! Error {
     const f = try sample()
-    print(f.atlas("A", 1_001.0).size)     // panics: a size above 1,000
+    print(f.atlas("A", too_big()).size)     // panics: a size above 1,000
 }

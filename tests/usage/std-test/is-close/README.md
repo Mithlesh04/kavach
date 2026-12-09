@@ -20,4 +20,4 @@
 | [conformance: close-floats-negative-tolerance-panics](../../../conformance/14-standard-library/close-floats-negative-tolerance-panics.kav) | fails | failure | A negative `rel` |
 | [recipes-check-an-average](recipes-check-an-average.kav) | recipes | positive | An average of readings is close to the one worked out by hand |
 | [stages-negative-ulps-written-out](stages-negative-ulps-written-out.kav) | stages | negative | `ulps: -1` written out always breaks `require ulps >= 0`: a compile error (7.7) |
-| [stages-negative-rel-written-out](stages-negative-rel-written-out.kav) | stages | negative | A negative `rel` written out is a compile error (Known-bug) |
+| [stages-negative-rel-written-out](stages-negative-rel-written-out.kav) | stages | negative | A negative `rel` written out is a compile error |

@@ -1,12 +1,16 @@
-// Rule: A canvas or screen draws each pixel from 1 or 4 samples; any other number is a panic (a contract).
-// Spec: 14.24.1
+// Rule: A canvas or screen draws each pixel from 1 or 4 samples; any other number is a panic (a contract) when it is worked out while running (one known while compiling is a compile error, 7.7).
+// Spec: 14.24.1, 7.7
 // Checks: misuse
 // expect panic
 
 use std.gpu
 
+fn samples() -> Int {
+    2
+}
+
 fn main() uses Window {
-    match gpu.canvas(4, 4, samples: 2) {
+    match gpu.canvas(4, 4, samples: samples()) {
         ok(_) => {},
         err(_) => {},
     }

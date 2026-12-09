@@ -23,5 +23,5 @@ Many Python habits work in Kavach as they are: `and`, `or`, `not`, chained compa
 | [usage: list/swap/misuse-python-swap](../../list/swap/misuse-python-swap.kav) | misuse | usage | `xs[i], xs[j] = xs[j], xs[i]` |
 | [usage: list/ops-refused.cases.toml](../../list/ops-refused.cases.toml) | misuse | usage | `xs[-2]`, row `written-negative-two` |
 | [usage: json/len/misuse-python-len](../../json/len/misuse-python-len.kav) | misuse | usage | `len(doc)` on a `Json` |
-| [misuse-def](misuse-def.kav) | misuse | negative | A Python habit: `def` for a function is refused; Kavach declares a function with `fn` (Known-bug) |
-| [misuse-import](misuse-import.kav) | misuse | negative | A Python habit: `import math` is refused; Kavach brings in a standard module with `use std.math` (Known-bug) |
+| [misuse-def](misuse-def.kav) | misuse | negative | A Python habit: `def` for a function is refused; Kavach declares a function with `fn` |
+| [misuse-import](misuse-import.kav) | misuse | negative | A Python habit: `import math` is refused; Kavach brings in a standard module with `use std.math` |
