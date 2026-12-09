@@ -151,3 +151,54 @@ fn only_a_program_built_with_tracy_holds_it() {
     assert_eq!(String::from_utf8_lossy(&ran.stdout), "true\n", "{said}");
     assert!(said.is_empty(), "{said}");
 }
+
+const TASKS: &str = "use std.log
+use std.time
+
+fn report(name: String, ms: Int) -> String {
+    log.span(name) {
+        time.sleep_ms(ms)
+    }
+    name
+}
+
+fn main() ! Error {
+    log.span(\"main\") {
+        const slow = spawn report(\"slow\", 60)
+        const fast = spawn report(\"fast\", 20)
+        print(`{try fast.wait()} {try slow.wait()}`)
+    }
+}
+";
+
+/// Built with `--tracy`, tasks that take turns as coroutines each enter
+/// and leave a Tracy fiber of their own around every turn (decision
+/// 0175), and their spans, open across turns, end in it: the program runs
+/// as without Tracy, with no viewer.
+#[test]
+fn tasks_taking_turns_run_as_tracy_fibers() {
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-tracy-fibers-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("main.kav"), TASKS).unwrap();
+    let exe = dir.join(format!("tasks{}", std::env::consts::EXE_SUFFIX));
+    let built = Command::new(env!("CARGO_BIN_EXE_kavach"))
+        .args(["build", "--tracy", "main.kav", "-o"])
+        .arg(&exe)
+        .current_dir(&dir)
+        .output()
+        .unwrap();
+    let ran = built
+        .status
+        .success()
+        .then(|| Command::new(&exe).output().unwrap());
+    let _ = std::fs::remove_dir_all(&dir);
+    let ran = ran.unwrap_or_else(|| panic!("{}", String::from_utf8_lossy(&built.stderr)));
+    let said = String::from_utf8_lossy(&ran.stderr);
+    assert_eq!(
+        String::from_utf8_lossy(&ran.stdout),
+        "fast slow\n",
+        "{said}"
+    );
+    assert!(ran.status.success() && said.is_empty(), "{said}");
+}

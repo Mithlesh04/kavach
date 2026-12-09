@@ -238,7 +238,11 @@ fn resume(t: TaskId) {
     let host = Context::take();
     hosted.context.put(true);
     CURRENT.set(Some(t));
+    // With a profiler on, the task's spans go on a row of its own
+    // (decision 0175).
+    kavach_runtime_core::profiler::enter(t);
     let result = hosted.co.resume(());
+    kavach_runtime_core::profiler::leave();
     CURRENT.set(None);
     hosted.context = Context::take();
     // The coroutine may have given the turn to a task on another thread,

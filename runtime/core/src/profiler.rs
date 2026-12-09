@@ -9,13 +9,16 @@
 
 use std::sync::OnceLock;
 
-/// What a profiler is told: a span `id` named so begins, a span ends, and
-/// the GPU did work `name` between two of its clock's ticks, each `period`
-/// nanoseconds.
+/// What a profiler is told: a span `id` named so begins, a span ends, the
+/// GPU did work `name` between two of its clock's ticks, each `period`
+/// nanoseconds, and a task that is a coroutine begins (`enter`) or stops
+/// (`leave`) running on this thread (decision 0175).
 pub struct Profiler {
     pub begin: fn(u64, &str),
     pub end: fn(u64),
     pub gpu: fn(&str, u64, u64, f32),
+    pub enter: fn(usize),
+    pub leave: fn(),
 }
 
 static PROFILER: OnceLock<Profiler> = OnceLock::new();
@@ -39,6 +42,22 @@ pub(crate) fn begin(id: u64, name: &str) {
 pub(crate) fn end(id: u64) {
     if let Some(p) = PROFILER.get() {
         (p.end)(id);
+    }
+}
+
+/// Coroutine task `task` begins running on this thread: just before its
+/// coroutine resumes (`rt_coroutines.rs`).
+pub fn enter(task: usize) {
+    if let Some(p) = PROFILER.get() {
+        (p.enter)(task);
+    }
+}
+
+/// The coroutine that `enter` named stopped running: just after it
+/// suspends or ends.
+pub fn leave() {
+    if let Some(p) = PROFILER.get() {
+        (p.leave)();
     }
 }
 

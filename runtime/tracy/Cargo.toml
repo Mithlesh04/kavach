@@ -11,7 +11,8 @@ publish = false
 kavach-runtime-core = { path = "../core", default-features = false }
 # Tracy's own client, which streams to the Tracy profiler (decision 0123).
 # Started by hand, so a program that doesn't ask never starts it.
-tracy-client = { version = "0.18", default-features = false, features = ["enable", "manual-lifetime", "only-localhost"] }
+# `fibers`: native tasks as Tracy fibers, one row each (decision 0175).
+tracy-client = { version = "0.18", default-features = false, features = ["enable", "fibers", "manual-lifetime", "only-localhost"] }
 
 [lints]
 workspace = true
