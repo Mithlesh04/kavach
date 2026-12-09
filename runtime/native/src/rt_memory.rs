@@ -440,7 +440,10 @@ mod tests {
     /// A block the system refuses, asked for inside `given_back`, fails
     /// the `try_reserve` that asked, and the program goes on (spec 5.10).
     /// 4 EB is past every machine's address space, so nothing is taken.
+    /// Not under Miri, which stops the program at a block it can't give
+    /// ("resource exhaustion") instead of refusing it.
     #[test]
+    #[cfg_attr(miri, ignore)]
     fn a_refused_block_is_given_back_when_asked() {
         use kavach_runtime_core::refusals::given_back;
         let mut huge: Vec<u8> = Vec::new();
