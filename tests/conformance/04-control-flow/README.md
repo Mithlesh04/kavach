@@ -82,6 +82,7 @@ Conformance tests for spec chapter [4. Control flow](../../../docs/spec/04-contr
 | 4.9 | [on-cores-keeps-a-sum-modulo-a-number.kav](on-cores-keeps-a-sum-modulo-a-number.kav) | An `on cores` loop may keep a whole-number sum modulo a number written in the code, and gives the one-core result. | runs |
 | 4.9 | [on-cores-count-under-one-panics.kav](on-cores-count-under-one-panics.kav) | A count worked out while running that is under 1 panics before the loop runs; more cores than there are uses them all. | panic |
 | 4.9 | [on-cores-count-of-zero-is-an-error.kav](on-cores-count-of-zero-is-an-error.kav) | A count written as 0 or a negative number is a compile error: a loop runs on at least one core or thread. | compile error |
+| 4.9 | [on-cores-count-from-a-const-zero-is-an-error.kav](on-cores-count-from-a-const-zero-is-an-error.kav) | A `const` set to 0 as the count is a compile error, as a written 0 is. | compile error |
 | 4.3 | [a-name-arm-after-none-holds-the-value.kav](a-name-arm-after-none-holds-the-value.kav) | In a `match` on a `T?`, a name arm after a `none` arm binds a `T`. | runs |
 | 4.3 | [a-field-pattern-takes-names-or-places-not-both.kav](a-field-pattern-takes-names-or-places-not-both.kav) | A pattern taking one field by a bare field name and another by its place is a compile error. | compile error |
 | 4.9 | [on-threads-count-of-zero-is-an-error.kav](on-threads-count-of-zero-is-an-error.kav) | `on threads(0)` is a compile error. | compile error |

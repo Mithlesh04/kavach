@@ -51,7 +51,7 @@ impl Checker<'_> {
     ) {
         if let Some(n) = &place.count {
             self.check_expect(n, &Ty::Prim(Prim::Int));
-            if matches!(n.kind, ExprKind::Int(0) | ExprKind::Unary(UnaryOp::Neg, _)) {
+            if below_one(self, n) {
                 let what = if place.threads { "thread" } else { "core" };
                 self.error(
                     n.span,
@@ -159,7 +159,7 @@ impl Checker<'_> {
         match place {
             ValuePlace::Cores(Some(n)) => {
                 self.check_expect(n, &Ty::Prim(Prim::Int));
-                if matches!(n.kind, ExprKind::Int(0) | ExprKind::Unary(UnaryOp::Neg, _)) {
+                if below_one(self, n) {
                     self.error(
                         n.span,
                         Code::WrongPlace,
@@ -322,4 +322,10 @@ fn is_sum_of(target: &Expr, value: &Expr) -> bool {
     };
     matches!(&sum.kind, ExprKind::Binary(BinaryOp::Add, left, _)
         if matches!(&left.kind, ExprKind::Name(l) if l.name == t.name))
+}
+
+/// Whether a count of cores or threads is written as a number below 1:
+/// a literal, or a `const` set to one, as `const workers = 0` (spec 4.9).
+fn below_one(checker: &Checker, n: &Expr) -> bool {
+    matches!(n.kind, ExprKind::Unary(UnaryOp::Neg, _)) || checker.const_num(n).is_some_and(|v| v < 1)
 }

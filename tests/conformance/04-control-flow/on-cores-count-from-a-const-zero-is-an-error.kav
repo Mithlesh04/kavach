@@ -1,0 +1,12 @@
+// Rule: a `const` set to 0 counts as a number written in the code, so `on cores` with it is a compile error, not a panic while running.
+// Spec: 4.9
+// expect compile error
+
+fn main() {
+    const workers = 0
+    let squares = [0, 0, 0]
+    on cores(workers) for i in 0..3 {   // error: a loop runs on at least one core
+        squares[i] = i * i
+    }
+    print(squares)
+}
