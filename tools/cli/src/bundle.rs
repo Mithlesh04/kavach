@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! The app's settings, which every `kavach build` checks and gives the
-//! linker, and `kavach build --bundle` (spec 10.17, decision 0156).
+//! `kavach build --bundle` (spec 10.17, decision 0156): the app's
+//! settings, which `kavach_pipeline::app_info` checks, written beside
+//! the program.
 
+use kavach_link::AppInfo;
 use kavach_link::bundle::{self, System};
-use kavach_link::{AppInfo, FileType};
 use std::path::{Path, PathBuf};
 
 /// Takes `--bundle` out of `build`'s arguments (it comes before the
@@ -26,49 +27,6 @@ pub(crate) fn take_flag(mut args: Vec<String>) -> (Vec<String>, bool) {
         }
         None => (args, false),
     }
-}
-
-/// The settings of the app built from `file`, with their defaults, and
-/// checked as every system needs them (spec 10.17).
-pub(crate) fn app_info(file: &Path) -> Result<AppInfo, String> {
-    let config = kavach_driver::Config::for_file(file)?;
-    let name = match config.package.name.as_str() {
-        "" => file
-            .file_stem()
-            .map_or("program".into(), |s| s.to_string_lossy().into_owned()),
-        name => name.to_string(),
-    };
-    let build = config.build;
-    let app = AppInfo {
-        display_name: build.display_name.unwrap_or_else(|| name.clone()),
-        identifier: (build.identifier).unwrap_or_else(|| AppInfo::default_identifier(&name)),
-        version: config.package.version,
-        description: config.package.description,
-        company: build.company,
-        copyright: build.copyright,
-        categories: build.categories,
-        console: build.console,
-        icon: kavach_driver::program_icon(file)?,
-        url_schemes: build.url_schemes,
-        file_types: (build.file_types.into_iter())
-            .map(|t| FileType {
-                name: t.name,
-                extensions: t.extensions,
-            })
-            .collect(),
-        name,
-    };
-    app.check()?;
-    Ok(app)
-}
-
-/// The app's settings checked for `kavach run` too, as `kavach build`
-/// checks them (spec 10.17): a project that runs also builds.
-pub(crate) fn check_app(file: &str) -> Result<(), std::process::ExitCode> {
-    app_info(Path::new(file)).map(drop).map_err(|e| {
-        eprintln!("error: {e}");
-        std::process::ExitCode::from(2)
-    })
 }
 
 /// Where the program goes, and what `kavach build` names as built: the

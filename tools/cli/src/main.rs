@@ -179,7 +179,7 @@ fn cli() -> ExitCode {
             },
             Err(e) => {
                 print!("{}", kavach_ai::unchecked_json(&e));
-                ExitCode::from(2)
+                ExitCode::from(1)
             }
         },
         ["outline", path] => match load(path) {
@@ -303,10 +303,12 @@ fn read(path: &str) -> Result<Compiled, ExitCode> {
 
 /// `path` compiled, as a library when `library` (spec 10.10), with its
 /// project, `kavach.toml` and dependencies (`kavach_pipeline::check_file`).
+/// A file that can't be read, or a setting that stops the check, is a
+/// problem found, with exit code 1 (spec 10.5).
 pub(crate) fn read_as(path: &str, library: bool) -> Result<Compiled, ExitCode> {
     let compiled = kavach_pipeline::check_file(path, library).map_err(|e| {
         eprintln!("error: {e}");
-        ExitCode::from(2)
+        ExitCode::from(1)
     })?;
     rooted(compiled)
 }
@@ -362,9 +364,6 @@ fn command(path: &str, run: impl FnOnce(&Compiled) -> kavach_interp::Output) -> 
         Ok(c) => c,
         Err(code) => return code,
     };
-    if let Err(code) = bundle::check_app(path) {
-        return code;
-    }
     let output = run(&compiled);
     let _ = std::io::stdout().write_all(output.stdout.as_bytes());
     let _ = std::io::stderr().write_all(output.stderr.as_bytes());

@@ -158,7 +158,7 @@ pub(crate) fn build(
     };
     program.tracy = tracy;
     // The app's settings, checked on every system (spec 10.5, 10.17).
-    let app = crate::bundle::app_info(std::path::Path::new(path));
+    let app = kavach_pipeline::app_info(std::path::Path::new(path));
     let placed = app.and_then(|app| {
         let (out, shown) = crate::bundle::place(&app, path, out, bundle)?;
         Ok((app, out, shown))
@@ -194,9 +194,6 @@ pub(crate) fn native(path: &str, args: &[&str]) -> ExitCode {
         Ok(p) => p,
         Err(code) => return code,
     };
-    if let Err(code) = crate::bundle::check_app(path) {
-        return code;
-    }
     if let Err(e) = load_c_files(&program) {
         eprintln!("error: {e}");
         return ExitCode::from(3);

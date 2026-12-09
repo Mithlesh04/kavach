@@ -372,34 +372,43 @@ fn a_bundle_holds_the_app_for_this_system() {
     assert!(err.contains("`[build] categories`"), "{err}");
 }
 
-/// `kavach run` checks the app's settings as `kavach build` does (spec
-/// 10.17), so a project that runs also builds: in the interpreter and
-/// with `--native`.
+/// Every command that reads the project checks the app's settings and
+/// its icon as `kavach build` does (spec 10.17), so a project that runs
+/// also builds: `check`, `test`, and `run` in the interpreter and with
+/// `--native`. A wrong one names its line in `kavach.toml`.
 #[test]
-fn kavach_run_checks_the_app_settings() {
+fn every_command_checks_the_app_settings() {
     let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
         .join(format!("kavach-run-settings-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("icon.png"), png()).unwrap();
-    let toml = notes_toml("identifier = \".notes\"\n");
-    std::fs::write(dir.join("kavach.toml"), toml).unwrap();
     std::fs::write(dir.join("main.kav"), "fn main() {\n    print(\"hi\")\n}\n").unwrap();
-    let run = |native: bool| {
-        let mut cmd = Command::new(env!("CARGO_BIN_EXE_kavach"));
-        cmd.arg("run");
-        if native {
-            cmd.arg("--native");
+    let commands: [&[&str]; 4] = [&["run"], &["run", "--native"], &["check"], &["test"]];
+    let wrong = [
+        (
+            "identifier = \".notes\"\n",
+            "`identifier = \".notes\"` in `[build]`",
+        ),
+        ("", "the icon must be a PNG file\n  --> kavach.toml:7"),
+    ];
+    for (extra, says) in wrong {
+        std::fs::write(dir.join("kavach.toml"), notes_toml(extra)).unwrap();
+        // The second time, the icon isn't a PNG picture.
+        if extra.is_empty() {
+            std::fs::write(dir.join("icon.png"), "not a picture").unwrap();
         }
-        cmd.arg("main.kav").current_dir(&dir).output().unwrap()
-    };
-    let (interpreted, native) = (run(false), run(true));
-    let _ = std::fs::remove_dir_all(&dir);
-    for out in [interpreted, native] {
-        let err = String::from_utf8_lossy(&out.stderr);
-        assert!(!out.status.success() && out.stdout.is_empty(), "{err}");
-        assert!(
-            err.contains("`identifier = \".notes\"` in `[build]`"),
-            "{err}"
-        );
+        for args in commands {
+            let out = Command::new(env!("CARGO_BIN_EXE_kavach"))
+                .args(args)
+                .arg("main.kav")
+                .current_dir(&dir)
+                .output()
+                .unwrap();
+            let err = String::from_utf8_lossy(&out.stderr);
+            assert_eq!(out.status.code(), Some(1), "{args:?}: {err}");
+            assert!(out.stdout.is_empty(), "{args:?}: {err}");
+            assert!(err.contains(says), "{args:?}: {err}");
+        }
     }
+    let _ = std::fs::remove_dir_all(&dir);
 }

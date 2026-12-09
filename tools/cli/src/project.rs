@@ -192,12 +192,12 @@ pub(crate) fn new(name: &str) -> ExitCode {
         eprintln!(
             "error: `{name}` is not a valid project name: use lowercase kebab-case, like `my-app`"
         );
-        return ExitCode::from(2);
+        return ExitCode::from(1);
     }
     let root = Path::new(name);
     if root.exists() {
         eprintln!("error: `{name}` already exists");
-        return ExitCode::from(2);
+        return ExitCode::from(1);
     }
     let files = [
         (

@@ -21,16 +21,27 @@ fn new_projects_run_build_and_check_without_a_file() {
     let base = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
         .join(format!("kavach-project-{}", std::process::id()));
     std::fs::create_dir_all(&base).unwrap();
-    assert!(!kavach(&base, &["new", "Not_Kebab"]).status.success());
+    // A name `kavach new` refuses is a problem found: exit code 1, and no
+    // folder (spec 10.5).
+    assert_eq!(kavach(&base, &["new", "MyShop"]).status.code(), Some(1));
+    assert!(!base.join("MyShop").exists());
     assert!(kavach(&base, &["new", "demo-app"]).status.success());
     let root = base.join("demo-app");
     for file in ["kavach.toml", "src/main.kav", ".gitignore"] {
         assert!(root.join(file).is_file(), "{file} is missing");
     }
-    assert!(
-        !kavach(&base, &["new", "demo-app"]).status.success(),
+    assert_eq!(
+        kavach(&base, &["new", "demo-app"]).status.code(),
+        Some(1),
         "it must not overwrite"
     );
+    // So is a file that doesn't exist, for each command that reads one.
+    for command in ["run", "check", "build", "test"] {
+        let out = kavach(&root, &[command, "src/orders.kav"]);
+        let err = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(out.status.code(), Some(1), "{command}: {err}");
+        assert!(err.contains("src/orders.kav"), "{command}: {err}");
+    }
 
     let run = kavach(&root.join("src"), &["run"]);
     assert_eq!(String::from_utf8_lossy(&run.stdout), "Hello, world!\n");

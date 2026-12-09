@@ -10,8 +10,10 @@
 //! test harnesses call this instead of putting the steps together
 //! themselves, so each of them checks and builds a program the same way.
 
+mod app;
 mod native;
 
+pub use app::app_info;
 pub use kavach_lower::{Library, Unsupported, library};
 pub use native::{build, build_library, cranelift_only, give_shaders, lower, run};
 
@@ -29,7 +31,7 @@ pub fn options(path: &Path) -> Result<Options, String> {
 /// `library` (spec 10.10): the project's dependencies fetched when some
 /// aren't here yet (10.12), its `kavach.toml` read (10.4), and the whole
 /// program checked (`check`). An error is a file or setting that can't be
-/// read.
+/// read, or an app setting that is wrong (spec 10.17).
 pub fn check_file(path: &str, library: bool) -> Result<Compiled, String> {
     let src = std::fs::read_to_string(path).map_err(|e| format!("can't read {path}: {e}"))?;
     let file = Path::new(path);
@@ -39,6 +41,7 @@ pub fn check_file(path: &str, library: bool) -> Result<Compiled, String> {
     }
     let mut options = options(file)?;
     options.library = library;
+    app_info(file)?;
     Ok(check(file, &src, options))
 }
 

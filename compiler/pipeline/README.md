@@ -11,7 +11,8 @@ It sits above the crates it joins: the driver, the interpreter (which runs the c
 | Function | What it does | Called by |
 |---|---|---|
 | `options(path)` | The settings from the nearest `kavach.toml` (spec 10.4) | the language server, the conformance runner, `kavach add` |
-| `check_file(path, library)` | What `kavach check` does: dependencies fetched, `kavach.toml` read, then `check` | `kavach check`, `run`, `test`, `build`, `outline`, `context`; `kavach mcp` |
+| `check_file(path, library)` | What `kavach check` does: dependencies fetched, `kavach.toml` and the app's settings read (`app_info`), then `check` | `kavach check`, `run`, `test`, `build`, `outline`, `context`; `kavach mcp` |
+| `app_info(file)` | The app's settings with their defaults, and its icon, checked as every system needs them (spec 10.17) | `check_file`, `kavach build` |
 | `check(path, text, options)` | The program `path` belongs to (its project's files, or the one text), then `check_sources` | the conformance runner, the native test harnesses |
 | `check_sources(sources, options)` | The driver's front end, then each tagged literal and model checked, when nothing failed before | `check`, the language server, `kavach test`'s native tests |
 | `lower(c, exports)` | KIR, its passes run, and the GPU `map` kernels written: what every backend builds | `kavach build`, `build --lib`, `run --native`, `kavach check`'s GPU notes, native tests |
@@ -26,4 +27,5 @@ What stays outside on purpose: the browser playground uses the driver alone (it 
 | File | Job |
 |---|---|
 | `src/lib.rs` | `options`, `check_file`, `check`, `check_sources` |
+| `src/app.rs` | `app_info`: the app's settings and icon, checked by every command that reads the project, a wrong one with its line in `kavach.toml` (spec 10.17) |
 | `src/native.rs` | `lower`, `build`, `build_library`, `run`, `cranelift_only`, `give_shaders` |
