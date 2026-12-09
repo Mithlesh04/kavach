@@ -122,6 +122,16 @@ impl Checker<'_> {
                 match args {
                     [a] if a.name.as_ref().is_some_and(|n| n.name == "capacity") => {
                         self.check_expect(&a.value, &Ty::Prim(Prim::Int));
+                        // Written, or a `const` set to one (spec 9.4).
+                        if let Some(n) = self.const_num(&a.value).filter(|n| *n < 1) {
+                            self.error(
+                                a.value.span,
+                                Code::Literal,
+                                format!(
+                                    "a channel's capacity must be at least 1, not {n} (spec 9.4)"
+                                ),
+                            );
+                        }
                     }
                     _ => self.error(
                         span,

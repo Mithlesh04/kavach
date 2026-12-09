@@ -1,7 +1,9 @@
-// Rule: a channel's capacity must be at least 1.
-// Spec: 9.4
-// expect panic: at least 1
+// Rule: a channel's capacity must be at least 1: one below 1 written as a number, or a const set to one, is a compile error.
+// Spec: 9.4, 13.6
+// expect compile error
 
 fn main() {
-    const (_send, _receive) = Channel<Int>(capacity: 0)
+    const room = 0
+    const (_send, _receive) = Channel<Int>(capacity: 0)         // error: must be at least 1
+    const (_out, _in) = Channel<Int>(capacity: room)            // error: must be at least 1
 }

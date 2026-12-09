@@ -175,7 +175,7 @@ match receive.take() {
 
 `for v in receive` takes values until `take()` gives `Closed`. Waiting in `put` and `take` is waiting in the sense of 9.7: other tasks run meanwhile, and tasks waiting on one channel go on in the order they started waiting. If every task waits and none can go on (a receiver whose sender never closes, say), the program panics: `every task is waiting for another one (a deadlock)`.
 
-`capacity` must be at least 1. As with a count in 4.9, one below 1 is a compile error when written as a number (or a `const` set to one), and a panic when worked out while running: `Channel<Int>(capacity: 0)` doesn't compile. *Not built yet:* today one written as a number panics too. Copies of an end share the channel, like `Shared` (6.2).
+`capacity` must be at least 1. As with a count in 4.9, one below 1 is a compile error when written as a number (or a `const` set to one), and a panic when worked out while running: `Channel<Int>(capacity: 0)` doesn't compile. Copies of an end share the channel, like `Shared` (6.2).
 
 A receiver is gone once nothing holds it: every copy of the `Receiver` was let go, as when the task that held it ended. A task that sends to many, such as a chat room's, sees at once that a member left, since `try_put` gives `false`:
 

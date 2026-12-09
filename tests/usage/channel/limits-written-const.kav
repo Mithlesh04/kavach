@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: const
-// Known-bug: not built (spec 9.4)
 // expect compile error
 
 fn main() {

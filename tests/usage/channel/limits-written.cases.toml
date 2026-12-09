@@ -18,4 +18,3 @@ rows = [
   ["zero", "0"],
   ["minus-one", "-1"],
 ]
-known_bug = { "zero" = "not built (spec 9.4)", "minus-one" = "not built (spec 9.4)" }
