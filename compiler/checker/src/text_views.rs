@@ -92,11 +92,16 @@ impl Checker<'_> {
             )
         {
             let shown = self.show(&found);
+            // A `Char` is added with `push_char` (spec 2.18).
+            let fix = match found {
+                Ty::Prim(Prim::Char) if name == "push" => ": write `push_char` for a `Char`",
+                _ => "",
+            };
             self.error(
                 text.span,
                 Code::TypeMismatch,
                 format!(
-                    "`{name}` takes a `String` or a `StrView`, but this is `{shown}` (spec 2.18)"
+                    "`{name}` takes a `String` or a `StrView`, but this is `{shown}`{fix} (spec 2.18)"
                 ),
             );
         }
