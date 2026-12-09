@@ -14,6 +14,7 @@
 
 mod exprs;
 mod layout;
+mod lists;
 mod print;
 mod rebuild;
 #[cfg(test)]
@@ -55,6 +56,11 @@ pub fn run(program: &mut Program) -> Vec<(u32, String)> {
             errors: HashSet::new(),
             result: results[i].clone(),
             own: 0,
+            rooms: HashMap::new(),
+            was: HashMap::new(),
+            single: HashSet::new(),
+            mutated: HashSet::new(),
+            unlimited: HashSet::new(),
             problems: &mut problems,
             line: f.line,
         };
@@ -118,6 +124,17 @@ pub(super) struct Rewriter<'a, 'b> {
     /// How many leaves this function's result has: its error's go in the
     /// slots after them.
     own: usize,
+    /// The type each local kept by value had.
+    was: HashMap<Local, Type>,
+    /// Each list variable's room: the local with its address.
+    rooms: HashMap<Local, Local>,
+    /// Lists set once, or parameters: moving one shares its items.
+    single: HashSet<Local>,
+    /// Lists changed in place.
+    mutated: HashSet<Local>,
+    /// Lists made from a literal: `[T]` or `[T]<len: n>`, which a board
+    /// can't grow.
+    unlimited: HashSet<Local>,
     problems: &'a mut Vec<(u32, String)>,
     line: u32,
 }
@@ -140,11 +157,16 @@ impl Rewriter<'_, '_> {
             self.split.insert(l, ls);
             // The local itself is never used again.
             self.locals[l as usize] = Type::I64;
+            self.was.insert(l, t);
         }
+        let mut start = Vec::new();
+        self.rooms(f, &mut start);
         f.params = (f.params.iter())
             .flat_map(|p| self.split.get(p).cloned().unwrap_or_else(|| vec![*p]))
             .collect();
         let mut body = self.block(&f.body);
+        start.append(&mut body.stmts);
+        body.stmts = start;
         if let Some(result) = self.result.clone() {
             if let Some(value) = body.value.take() {
                 let leaves = self.agg(&value, &mut body.stmts);
@@ -154,6 +176,12 @@ impl Rewriter<'_, '_> {
         }
         f.body = body;
         f.locals = std::mem::take(&mut self.locals);
+    }
+
+    /// Whether `l` is a list kept by value.
+    fn list_local(&mut self, l: Local) -> bool {
+        let was = self.was.get(&l).copied();
+        was.is_some_and(|t| self.item(t).is_some())
     }
 
     pub(super) fn new_local(&mut self, t: Type) -> Local {
@@ -195,6 +223,7 @@ impl Rewriter<'_, '_> {
 
     fn stmt(&mut self, s: &Stmt, out: &mut Vec<Stmt>) {
         match s {
+            Stmt::Let(l, e) if self.list_local(*l) => self.give_list(*l, e, out),
             Stmt::Let(l, e) if self.split.contains_key(l) => {
                 let leaves = self.agg(e, out);
                 let locals = self.split[l].clone();
@@ -231,6 +260,12 @@ impl Rewriter<'_, '_> {
                 inclusive: *inclusive,
                 body: self.block(body),
             }),
+            Stmt::ForEach {
+                var,
+                index,
+                list,
+                body,
+            } if self.list_local(*list) => self.for_each(*var, *index, *list, body, out),
             Stmt::ForEach {
                 var,
                 index,

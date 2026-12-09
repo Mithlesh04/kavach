@@ -9,7 +9,7 @@
 
 use super::layout::zero;
 use super::{Rewriter, local, take};
-use crate::{BinOp, Block, Expr, ExprKind as K, Stmt, Type, UnOp};
+use crate::{BinOp, Block, Expr, ExprKind as K, RtOp, Stmt, Type, UnOp};
 
 impl Rewriter<'_, '_> {
     /// The leaves of `e`, whose type is kept by value.
@@ -148,6 +148,10 @@ impl Rewriter<'_, '_> {
                 out.push(Stmt::Expr(ended));
                 want.iter().map(|t| zero(*t, line)).collect()
             }
+            K::List(_) | K::Rt(..) => match self.list_agg(e, out) {
+                Some(leaves) => leaves,
+                None => return self.unsupported(e, &want),
+            },
             _ => return self.unsupported(e, &want),
         };
         if leaves.len() != want.len() {
@@ -240,6 +244,26 @@ impl Rewriter<'_, '_> {
                 let (at, _) = self.layouts.field(x.ty, *i, e.ty).unwrap_or((0, 0));
                 all.get(at).cloned().unwrap_or_else(|| zero(e.ty, line))
             }
+            K::Index(x, i) if self.item(x.ty).is_some() => {
+                let list = self.agg(x, pre);
+                let i = self.scalar_in(i, pre);
+                let i = self.materialize(i, pre);
+                let check = self.index_check(&i, &list[0]);
+                pre.push(check);
+                super::lists::read(&list[2], i, e.ty)
+            }
+            K::Rt(o @ (RtOp::ListLen | RtOp::ListIsEmpty | RtOp::ListIsFull), args)
+                if self.item(args[0].ty).is_some() =>
+            {
+                let list = self.agg(&args[0], pre);
+                let zero = super::lists::int(0, line);
+                let (a, b, op) = match o {
+                    RtOp::ListLen => return list[0].clone(),
+                    RtOp::ListIsEmpty => (list[0].clone(), zero, BinOp::Eq),
+                    _ => (list[0].clone(), list[1].clone(), BinOp::Ge),
+                };
+                at(K::Binary(op, Box::new(a), Box::new(b)), Type::Bool)
+            }
             K::Index(x, i) if self.layouts.split(x.ty) => {
                 let k = match i.kind {
                     K::Int(k) => k as u32,
@@ -269,7 +293,9 @@ impl Rewriter<'_, '_> {
                 pre.push(unwrap_check(&all[0], line));
                 all[1].clone()
             }
-            K::Binary(op @ (BinOp::Eq | BinOp::Ne), a, b) if self.layouts.split(a.ty) => {
+            K::Binary(op @ (BinOp::Eq | BinOp::Ne), a, b)
+                if self.layouts.split(a.ty) && !self.is_list(a.ty) =>
+            {
                 let (a, b) = (self.agg(a, pre), self.agg(b, pre));
                 let same = a
                     .into_iter()
@@ -297,6 +323,13 @@ impl Rewriter<'_, '_> {
                 }
                 let one = at(K::Int(1), Type::I64);
                 at(K::Fail(Box::new(one)), e.ty)
+            }
+            K::Assign(l, v) if self.was.get(l).is_some_and(|t| self.is_list(*t)) => {
+                self.give_list(*l, v, pre);
+                block_of(Vec::new(), None, Type::Unit, line)
+            }
+            K::Binary(BinOp::Eq | BinOp::Ne, a, _) if self.is_list(a.ty) => {
+                self.unsupported(e, &[Type::Bool]).remove(0)
             }
             K::Assign(l, v) if self.split.contains_key(l) => {
                 let leaves = self.agg(v, pre);

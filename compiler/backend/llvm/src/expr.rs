@@ -74,6 +74,11 @@ impl FnEmit<'_> {
                 let (a, b) = (self.expr(l)?, self.expr(r)?);
                 Some(self.ref_binary(*op, l.ty, &a, &b))
             }
+            ExprKind::Rt(kavach_kir::RtOp::BoardBuffer, args) => Some(self.board_buffer(&args[0])),
+            ExprKind::Rt(kavach_kir::RtOp::BoardPrint, args) => {
+                self.board_print(&args[0]);
+                None
+            }
             ExprKind::Rt(kavach_kir::RtOp::PanicText, args) if self.m.board.is_some() => {
                 self.board_panic(&args[0], e.line);
                 None

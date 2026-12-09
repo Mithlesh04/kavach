@@ -21,6 +21,8 @@ const ON_A_BOARD: &[RtOp] = &[
     RtOp::PtrWriteVolatile,
     RtOp::InoutStash,
     RtOp::InoutTake,
+    RtOp::BoardBuffer,
+    RtOp::BoardPrint,
 ];
 
 /// Takes out what every program's start does that a board has no use
@@ -120,6 +122,9 @@ impl Found<'_> {
                         _ => self.expr(part, via),
                     }
                 }
+                return;
+            }
+            ExprKind::Rt(RtOp::BoardPrint, args) if matches!(args[0].kind, ExprKind::Str(_)) => {
                 return;
             }
             ExprKind::Rt(op, _) if !ON_A_BOARD.contains(op) => {

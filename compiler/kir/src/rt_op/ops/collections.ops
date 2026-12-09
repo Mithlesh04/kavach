@@ -262,6 +262,13 @@ ListRoom,
 /// file, as a list that reads them in place, in an optional of type
 /// `code`; `none` when they can't be (`runtime/native/src/mapped_lists.rs`).
 BytesView,
+/// A board's memory for a list kept by value (spec 10.19, decision
+/// 0222): `a` bytes in the function's own stack frame, for as long as
+/// it runs; gives its address. Only a board build has it.
+BoardBuffer,
+/// A board's `print` of one value, or of a text literal, with no line
+/// end after it: a list's items one by one (`kavach_kir::by_value`).
+BoardPrint,
 // Lowered without an op of their own: `b.is_empty()` is `b.len() == 0`;
 // a set's walks are loops (`compiler/lower/src/lower_set_loops.rs`), and
 // so are a list's (`lower_lambda.rs`); `pop`, `enumerate` and

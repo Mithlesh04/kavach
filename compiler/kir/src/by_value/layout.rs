@@ -57,27 +57,41 @@ impl<'a> Layouts<'a> {
         match self.shapes.get(id as usize)? {
             Shape::Record { fields, .. } => {
                 for f in fields.clone() {
-                    out.extend(self.leaves(f.ty)?);
+                    out.extend(self.part(f.ty)?);
                 }
             }
             Shape::Tuple(items) => {
                 for t in items.clone() {
-                    out.extend(self.leaves(t)?);
+                    out.extend(self.part(t)?);
                 }
             }
             Shape::Union { .. } => {
                 out.push(Type::I64);
                 for (_, t) in self.slots(Type::Ref(id)) {
-                    out.extend(self.leaves(t)?);
+                    out.extend(self.part(t)?);
                 }
             }
             Shape::Optional(inner) => {
                 out.push(Type::Bool);
-                out.extend(self.leaves(*inner)?);
+                out.extend(self.part(*inner)?);
+            }
+            // A list of numbers: its length, its limit and its items'
+            // address (`lists.rs`).
+            Shape::List(item) if !item.is_ref() && *item != Type::Unit => {
+                out.extend([Type::I64, Type::I64, Type::I64]);
             }
             _ => return None,
         }
         Some(out)
+    }
+
+    /// The leaves of a part of a value: a list is kept only as a value
+    /// of its own, not inside another.
+    fn part(&mut self, t: Type) -> Option<Vec<Type>> {
+        match self.shape(t) {
+            Some(Shape::List(_)) => None,
+            _ => self.leaves(t),
+        }
     }
 
     /// A union's field places: each field position and type, once, in

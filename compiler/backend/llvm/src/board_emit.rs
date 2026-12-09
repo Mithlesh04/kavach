@@ -26,6 +26,26 @@ impl FnEmit<'_> {
         self.val(format!("zext i32 {sp} to i64"))
     }
 
+    /// `BoardBuffer(bytes)`: that many bytes in this function's frame,
+    /// for as long as it runs (a list kept by value); its address.
+    pub(crate) fn board_buffer(&mut self, bytes: &Expr) -> String {
+        let ExprKind::Int(n) = bytes.kind else {
+            panic!("a board buffer's size is known when building");
+        };
+        let words = (n.max(1) as u64).div_ceil(8);
+        let slot = self.slot_of_type(&format!("[{words} x i64]"));
+        self.val(format!("ptrtoint ptr {slot} to i64"))
+    }
+
+    /// `BoardPrint(x)`: `x` printed with no line end, a text literal as
+    /// it is.
+    pub(crate) fn board_print(&mut self, x: &Expr) {
+        match &x.kind {
+            ExprKind::Str(text) => self.print_text(text),
+            _ => self.print_value(x),
+        }
+    }
+
     /// `panic(message)` on a board: `panic: `, each part of the message
     /// as `print` writes it, then the place, and the program ends.
     pub(crate) fn board_panic(&mut self, message: &Expr, line: u32) {

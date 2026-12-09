@@ -106,7 +106,40 @@ const RUNS: &[(&str, &str, &str, i32)] = &[
         101,
     ),
     ("records", RECORDS, RECORDS_PRINT, 0),
+    ("lists", LISTS, LISTS_PRINT, 101),
 ];
+
+/// Lists with a limit, kept by value.
+const LISTS: &str = r#"fn total(xs: [Int32]<max: 8>) -> Int32 {
+    let t: Int32 = 0
+    for x in xs {
+        t += x
+    }
+    t
+}
+
+fn main() {
+    let xs: [Int32]<max: 8> = []
+    xs.push(4)
+    xs.push(5)
+    xs[0] = 7
+    print(xs[1], xs.len(), xs.is_full())
+    const ys: [Int]<len: 3> = [1, 2, 3]
+    print(ys)
+    print(total(xs))
+    let copy = xs
+    copy.push(9)
+    print(xs, copy)
+    const last = xs.pop()
+    print(last, xs)
+    const cs: [Char]<len: 2> = ['a', 'b']
+    print(cs)
+    let full: [Int]<max: 2> = [1, 2]
+    full.push(3)
+}
+"#;
+
+const LISTS_PRINT: &str = "5 2 false\n[1, 2, 3]\n12\n[7, 5] [7, 5, 9]\n5 [7]\n['a', 'b']\npanic: the list is full (max 2)\n  at main.kav:26\n";
 
 /// Records, tuples, unions, optionals and errors, kept by value.
 const RECORDS: &str = r#"type Point {
@@ -214,7 +247,7 @@ fn programs_run_on_the_board() {
 const REFUSED: &[(&str, &str, &str)] = &[
     (
         "list",
-        "fn main() {\n    const xs = [1, 2, 3]\n    print(xs.len())\n}\n",
+        "fn main() {\n    let xs = [1, 2]\n    xs.push(3)\n    print(xs.len())\n}\n",
         "a list without a limit",
     ),
     (

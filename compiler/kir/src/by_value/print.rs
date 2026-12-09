@@ -19,6 +19,8 @@ enum Piece {
     Value(Expr),
     /// Each form with the condition that chooses it; the last has none.
     Choice(Vec<(Option<Expr>, Vec<Piece>)>),
+    /// A list's items: its length, its items' address and their type.
+    Items(Expr, Expr, Type),
 }
 
 impl Rewriter<'_, '_> {
@@ -36,7 +38,9 @@ impl Rewriter<'_, '_> {
         }
         let line = self.line;
         let mut forms = 0;
-        let stmts = emit(Vec::new(), &pieces, &mut forms);
+        let stmts = emit(Vec::new(), &pieces, &mut forms, &mut || {
+            self.new_local(Type::I64)
+        });
         if forms > FORMS {
             self.problem(
                 line,
@@ -110,6 +114,10 @@ impl Rewriter<'_, '_> {
                 }
                 vec![Piece::Choice(forms)]
             }
+            Shape::List(item) => {
+                let items = Piece::Items(leaves[0].clone(), leaves[2].clone(), *item);
+                vec![text("["), items, text("]")]
+            }
             _ => vec![text("?")],
         }
     }
@@ -146,8 +154,14 @@ fn text(t: &str) -> Piece {
 }
 
 /// The `print` statements for `done`, then `rest`: one `print`, or an
-/// `if` for each choice.
-fn emit(mut done: Vec<PrintPart>, rest: &[Piece], forms: &mut usize) -> Vec<Stmt> {
+/// `if` for each choice. A list's items are printed one by one, with
+/// what comes before them printed first with no line end.
+fn emit(
+    mut done: Vec<PrintPart>,
+    rest: &[Piece],
+    forms: &mut usize,
+    index: &mut dyn FnMut() -> u32,
+) -> Vec<Stmt> {
     for (i, piece) in rest.iter().enumerate() {
         match piece {
             Piece::Text(t) => match done.last_mut() {
@@ -159,7 +173,13 @@ fn emit(mut done: Vec<PrintPart>, rest: &[Piece], forms: &mut usize) -> Vec<Stmt
                 if *forms > FORMS {
                     return Vec::new();
                 }
-                return choose(&done, alts, &rest[i + 1..], forms);
+                return choose(&done, alts, &rest[i + 1..], forms, index);
+            }
+            Piece::Items(len, addr, item) => {
+                let mut out: Vec<Stmt> = done.drain(..).map(piece_print).collect();
+                out.extend(items(len, addr, *item, index()));
+                out.extend(emit(Vec::new(), &rest[i + 1..], forms, index));
+                return out;
             }
         }
     }
@@ -167,11 +187,80 @@ fn emit(mut done: Vec<PrintPart>, rest: &[Piece], forms: &mut usize) -> Vec<Stmt
     vec![Stmt::Print(done)]
 }
 
+/// One part printed with no line end.
+fn piece_print(part: PrintPart) -> Stmt {
+    let x = match part {
+        PrintPart::Text(t) => Expr {
+            kind: K::Str(t),
+            ty: Type::Unit,
+            line: 0,
+        },
+        PrintPart::Value(e) => e,
+    };
+    let line = x.line;
+    Stmt::Expr(Expr {
+        kind: K::Rt(crate::RtOp::BoardPrint, vec![x]),
+        ty: Type::Unit,
+        line,
+    })
+}
+
+/// A loop printing `len` items at `addr`, `, ` between them; a `Char`
+/// quoted, as inside any list.
+fn items(len: &Expr, addr: &Expr, item: Type, k: u32) -> Vec<Stmt> {
+    let line = len.line;
+    let at = super::local(k, Type::I64, line);
+    let int = |n| super::lists::int(n, line);
+    let cmp = |o, a: Expr, b: Expr| Expr {
+        kind: K::Binary(o, Box::new(a), Box::new(b)),
+        ty: Type::Bool,
+        line,
+    };
+    let value = super::lists::read(addr, at.clone(), item);
+    let mut body = vec![Stmt::Expr(Expr {
+        kind: K::If(
+            Box::new(cmp(BinOp::Gt, at.clone(), int(0))),
+            Block {
+                stmts: vec![piece_print(PrintPart::Text(", ".into()))],
+                value: None,
+            },
+            Block::default(),
+        ),
+        ty: Type::Unit,
+        line,
+    })];
+    let quote = item == Type::Char;
+    if quote {
+        body.push(piece_print(PrintPart::Text("'".into())));
+    }
+    body.push(piece_print(PrintPart::Value(value)));
+    if quote {
+        body.push(piece_print(PrintPart::Text("'".into())));
+    }
+    let next = Expr {
+        kind: K::Fast(crate::FastOp::Add, Box::new(at.clone()), Box::new(int(1))),
+        ty: Type::I64,
+        line,
+    };
+    body.push(Stmt::Let(k, next));
+    vec![
+        Stmt::Let(k, int(0)),
+        Stmt::While {
+            cond: cmp(BinOp::Lt, at, len.clone()),
+            body: Block {
+                stmts: body,
+                value: None,
+            },
+        },
+    ]
+}
+
 fn choose(
     done: &[PrintPart],
     alts: &[(Option<Expr>, Vec<Piece>)],
     rest: &[Piece],
     forms: &mut usize,
+    index: &mut dyn FnMut() -> u32,
 ) -> Vec<Stmt> {
     let Some(((cond, form), others)) = alts.split_first() else {
         return Vec::new();
@@ -181,12 +270,12 @@ fn choose(
         then.push(copy(p));
     }
     then.extend(rest.iter().map(copy));
-    let stmts = emit(done.to_vec(), &then, forms);
+    let stmts = emit(done.to_vec(), &then, forms, index);
     let Some(cond) = cond else {
         return stmts;
     };
     let line = cond.line;
-    let otherwise = choose(done, others, rest, forms);
+    let otherwise = choose(done, others, rest, forms, index);
     vec![Stmt::Expr(Expr {
         kind: K::If(
             Box::new(cond.clone()),
@@ -205,6 +294,7 @@ fn copy(p: &Piece) -> Piece {
     match p {
         Piece::Text(t) => Piece::Text(t.clone()),
         Piece::Value(e) => Piece::Value(e.clone()),
+        Piece::Items(len, addr, item) => Piece::Items(len.clone(), addr.clone(), *item),
         Piece::Choice(alts) => Piece::Choice(
             alts.iter()
                 .map(|(c, ps)| (c.clone(), ps.iter().map(copy).collect()))
