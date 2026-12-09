@@ -67,14 +67,23 @@ pub fn check(program: &Program) -> Vec<Refused> {
 
 /// Why `naga` refuses WGSL module `text`, or `None` when it is valid for
 /// a GPU with none of `wgpu`'s optional features, as `runtime/gpu` opens
-/// one.
+/// one, but those its header says it needs (`// needs subgroups`, `//
+/// needs atomics64`), which `gpu.features()` lists (spec 15.8).
 pub fn refused(text: &str) -> Option<String> {
+    use naga::valid::Capabilities;
     let module = match naga::front::wgsl::parse_str(text) {
         Ok(m) => m,
         Err(e) => return Some(e.message().to_string()),
     };
     let flags = naga::valid::ValidationFlags::all();
-    let caps = naga::valid::Capabilities::default();
+    let header: Vec<&str> = text.lines().take_while(|l| l.starts_with("//")).collect();
+    let mut caps = Capabilities::default();
+    if header.contains(&crate::subgroup::NEEDS) {
+        caps |= Capabilities::SUBGROUP;
+    }
+    if header.contains(&crate::wide::NEEDS) {
+        caps |= Capabilities::SHADER_INT64 | Capabilities::SHADER_INT64_ATOMIC_ALL_OPS;
+    }
     match naga::valid::Validator::new(flags, caps).validate(&module) {
         Ok(_) => None,
         Err(e) => {
