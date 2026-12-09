@@ -148,8 +148,24 @@ pub static BUILT: AtomicBool = AtomicBool::new(false);
 
 static LOADED: OnceLock<Result<(), String>> = OnceLock::new();
 
-/// In a built program, the first time a variable is read: its `.env`.
+/// What was wrong with the `.env` file `kavach run` or `kavach test`
+/// read for the program: reported at its first `env` call, as a built
+/// program reports it (spec 10.13).
+static WRONG: RwLock<Option<String>> = RwLock::new(None);
+
+/// Keeps `why` the file was wrong, or that it was right (`None`).
+pub fn set_wrong(why: Option<String>) {
+    if let Ok(mut w) = WRONG.write() {
+        *w = why;
+    }
+}
+
+/// The first time a variable is read: what was wrong with the file `kavach
+/// run` read, or, in a built program, its `.env`.
 pub fn load_once() -> Result<(), String> {
+    if let Some(why) = WRONG.read().ok().and_then(|w| w.clone()) {
+        return Err(why);
+    }
     if !BUILT.load(Ordering::Relaxed) {
         return Ok(());
     }

@@ -139,3 +139,45 @@ fn values_in_kavach_toml_become_text() {
 
     let _ = fs::remove_dir_all(&dir);
 }
+
+/// A wrong line in `.env` is the program's error at its first `env` call,
+/// with exit code 2, under `kavach run` as in a built program, which gets
+/// the file copied as it is (spec 10.13).
+#[test]
+fn a_wrong_line_ends_the_program_at_its_first_env_call() {
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-env-wrong-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(dir.join("src")).unwrap();
+    fs::write(
+        dir.join("kavach.toml"),
+        "[package]\nname = \"wrong\"\nversion = \"0.1.0\"\n\n[env.vars]\nMODE = \"toml\"\n",
+    )
+    .unwrap();
+    fs::write(
+        dir.join("src/main.kav"),
+        "fn main() uses Env, Console {\n    print(\"starting\")\n    print(reveal(env(\"PORT\") catch \"unset\"))\n}\n",
+    )
+    .unwrap();
+    fs::write(dir.join(".env"), "GREETING=hi\nPORT 8080\n").unwrap();
+    let ends = |out: Output| {
+        let err = String::from_utf8_lossy(&out.stderr).into_owned();
+        assert_eq!(out.status.code(), Some(2), "{err}");
+        assert_eq!(String::from_utf8_lossy(&out.stdout), "starting\n");
+        assert!(err.contains(".env:2: expected `NAME=value`"), "{err}");
+    };
+    let kavach = env!("CARGO_BIN_EXE_kavach");
+    ends(run(&dir, kavach, &["run"], &[]));
+    ends(run(&dir, kavach, &["run", "--native", "src/main.kav"], &[]));
+
+    let built = run(&dir, kavach, &["build"], &[]);
+    assert!(built.status.success(), "{built:?}");
+    let copy = fs::read_to_string(dir.join(".kavach/bin/.env")).unwrap();
+    assert!(copy.contains("GREETING=hi\nPORT 8080\n"), "{copy}");
+    assert!(copy.ends_with("MODE=\"toml\"\n"), "{copy}");
+    let exe = dir
+        .join(".kavach/bin")
+        .join(format!("wrong{}", std::env::consts::EXE_SUFFIX));
+    ends(run(&dir, &exe.to_string_lossy(), &[], &[]));
+    let _ = fs::remove_dir_all(&dir);
+}

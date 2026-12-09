@@ -124,12 +124,22 @@ impl<'a> Interp<'a> {
                 }
                 Ok(Value::Shared(v))
             }
-            "env" => match self.env_value(&arg.display(), span)? {
-                Some(v) => Ok(self.str_value(&v)),
-                None => Err(Flow::Fail(Value::BuiltinError(
-                    format!("environment variable `{}` is not set", arg.display()).into(),
-                ))),
-            },
+            "env" => {
+                // A wrong line in the `.env` file ends the program at its
+                // first `env` call, as in native code (spec 10.13).
+                if !self.faking("Env")
+                    && let Err(why) = kavach_runtime_core::env_file::load_once()
+                {
+                    self.err.push_str(&format!("error: {why}\n"));
+                    return Err(Flow::Exit(2));
+                }
+                match self.env_value(&arg.display(), span)? {
+                    Some(v) => Ok(self.str_value(&v)),
+                    None => Err(Flow::Fail(Value::BuiltinError(
+                        format!("environment variable `{}` is not set", arg.display()).into(),
+                    ))),
+                }
+            }
             "alloc" | "free" => Err(self.panic(
                 "`unsafe` code runs with the native compiler, not the interpreter",
                 span,

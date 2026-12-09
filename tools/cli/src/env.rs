@@ -7,7 +7,6 @@
 //! NAME=value`, `--no-env-file` and `[env]` in `kavach.toml`.
 
 use kavach_runtime_core::env_file;
-use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -18,8 +17,10 @@ pub(crate) struct Flags {
     none: bool,
 }
 
-/// What `kavach build` writes beside the executable, worked out first.
-static FOR_BUILD: Mutex<Vec<(String, String)>> = Mutex::new(Vec::new());
+/// What `kavach build` writes beside the executable, worked out first:
+/// the `.env` file's text as it is, and the values written after it.
+type ForBuild = (String, Vec<(String, String)>);
+static FOR_BUILD: Mutex<Option<ForBuild>> = Mutex::new(None);
 
 /// Takes `--env-file <path>`, `--env NAME=value` and `--no-env-file`
 /// from among Kavach's own flags, before the file (spec 10.5): one behind
@@ -61,9 +62,11 @@ pub(crate) fn take_flags(mut args: Vec<String>) -> Result<(Vec<String>, Flags), 
     Ok((args, flags))
 }
 
-/// The file's variables, then `[env.vars]` (which override them), for
-/// the program at `path`.
-fn defaults(flags: &Flags, path: &str) -> Result<Vec<(String, String)>, String> {
+/// The `.env` file for the program at `path`, as it is shown and its
+/// text, when there is one; and `[env.vars]`, which override it.
+type Sources = (Option<(String, String)>, Vec<(String, String)>);
+
+fn sources(flags: &Flags, path: &str) -> Result<Sources, String> {
     let full = std::fs::canonicalize(path).unwrap_or_else(|_| PathBuf::from(path));
     let root = full
         .ancestors()
@@ -84,33 +87,41 @@ fn defaults(flags: &Flags, path: &str) -> Result<Vec<(String, String)>, String> 
         (None, Some(r)) => Some(r.join(".env")).filter(|f| f.is_file()),
         (None, None) => None,
     };
-    let mut out = Vec::new();
-    if let Some(f) = file {
-        let shown = kavach_driver::relative_path(&f);
-        let text = std::fs::read_to_string(&f).map_err(|e| format!("can't read {shown}: {e}"))?;
-        out = env_file::parse(&text, &shown)?;
-    }
-    out.extend(config.vars_as_text()?);
-    Ok(out)
+    let text = match file {
+        Some(f) => {
+            let shown = kavach_driver::relative_path(&f);
+            let text =
+                std::fs::read_to_string(&f).map_err(|e| format!("can't read {shown}: {e}"))?;
+            Some((shown, text))
+        }
+        None => None,
+    };
+    Ok((text, config.vars_as_text()?))
 }
 
 /// Before `command` runs the program at `path`: for `run` and `test`, the
-/// values the program sees; for `build`, what goes beside it.
+/// values the program sees; for `build`, what goes beside it. A wrong
+/// line in the file is the program's error at its first `env` call, so
+/// `build` copies the file as it is (spec 10.13).
 pub(crate) fn prepare(command: &str, flags: Flags, path: &str) -> Result<(), String> {
-    let defaults = defaults(&flags, path)?;
+    let (file, vars) = sources(&flags, path)?;
     if command == "build" {
         // `--no-env-file` builds without one at all.
-        let merged: BTreeMap<String, String> = defaults.into_iter().chain(flags.vars).collect();
+        let text = file.map(|(_, text)| text).unwrap_or_default();
+        let after: Vec<_> = vars.into_iter().chain(flags.vars).collect();
         if let Ok(mut b) = FOR_BUILD.lock() {
-            *b = if flags.none {
-                Vec::new()
-            } else {
-                merged.into_iter().collect()
-            };
+            *b = (!flags.none).then_some((text, after));
         }
-    } else {
-        env_file::set(flags.vars, defaults);
+        return Ok(());
     }
+    let (mut defaults, wrong) = match file.map(|(shown, text)| env_file::parse(&text, &shown)) {
+        Some(Err(why)) => (Vec::new(), Some(why)),
+        Some(Ok(read)) => (read, None),
+        None => (Vec::new(), None),
+    };
+    env_file::set_wrong(wrong);
+    defaults.extend(vars);
+    env_file::set(flags.vars, defaults);
     Ok(())
 }
 
@@ -119,9 +130,9 @@ pub(crate) fn prepare(command: &str, flags: Flags, path: &str) -> Result<(), Str
 /// nothing to write; any other is left alone. A copy that can't be
 /// removed fails the build: the program would read its old values.
 pub(crate) fn write_beside(out: &Path) -> Result<(), String> {
-    let vars = FOR_BUILD.lock().map(|v| v.clone()).unwrap_or_default();
+    let wanted = FOR_BUILD.lock().ok().and_then(|v| v.clone());
     let beside = out.with_file_name(".env");
-    if vars.is_empty() {
+    let Some((file, vars)) = wanted.filter(|(f, v)| !f.trim().is_empty() || !v.is_empty()) else {
         let ours = std::fs::read_to_string(&beside)
             .is_ok_and(|t| t.starts_with("# Written by `kavach build`"));
         if ours {
@@ -129,15 +140,20 @@ pub(crate) fn write_beside(out: &Path) -> Result<(), String> {
                 .map_err(|e| format!("can't remove {}: {e}", beside.display()))?;
         }
         return Ok(());
+    };
+    // The file as it is, then the values that beat it: a name given
+    // twice keeps its last value.
+    let written = env_file::write(&vars);
+    let (header, lines) = written.split_once('\n').unwrap_or((&written, ""));
+    let file = file.strip_prefix('\u{feff}').unwrap_or(&file);
+    let mut text = format!("{header}\n{file}");
+    if !text.ends_with('\n') {
+        text.push('\n');
     }
-    std::fs::write(&beside, env_file::write(&vars))
-        .map_err(|e| format!("can't write {}: {e}", beside.display()))?;
+    text.push_str(lines);
+    std::fs::write(&beside, text).map_err(|e| format!("can't write {}: {e}", beside.display()))?;
     only_owner_reads(&beside);
-    eprintln!(
-        "wrote {} ({} variables)",
-        kavach_driver::relative_path(&beside),
-        vars.len()
-    );
+    eprintln!("wrote {}", kavach_driver::relative_path(&beside));
     Ok(())
 }
 
