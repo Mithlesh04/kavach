@@ -27,3 +27,5 @@ The native UI framework a maintainer plans writes a screen as nested calls with 
 - **Several items per round, separated by commas** (`for x in xs { a, b }`). It would make the body a list of items, not a block, so a `const` or a statement couldn't go there, and `if c { x } else { y }` would read differently inside a list than outside. Left for later; nesting covers it.
 - **A spread** (`[a, ...rest]`). Useful, but a separate feature, with its own questions (dicts, sets); not asked for in stage 1.
 - **Writing it as a lambda call** (`items.map(row)` plus `+`). Works today, but a condition in the middle of a list needs `(if c { [x] } else { [] })` and a `+` on each side, which is what this replaces.
+
+- **Built 2026-12-09:** the formatter and the VS Code colours learned the form (branch ui-26); native code needed no change.

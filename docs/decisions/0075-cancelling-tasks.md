@@ -73,3 +73,5 @@ Recommendation: only `task.cancel()` stops computing tasks; a function's end kee
 - **"Stops at any cost" without corrupting anything.** Checks inside loops stop Kavach code anywhere. Values aren't shared, and the few shared things (`Shared`, journals, durable files) are made whole at the stop. So nothing has to be killed blindly.
 - **What is isolated may be killed.** A process shares no memory, so ending it is safe; a thread is not, so it is never killed.
 - **Errors aren't lost.** A failed task nobody waits for is the quiet bug of Go goroutines and JavaScript promises; printing it costs nothing when nothing fails.
+
+- **2026-12-09, a maintainer:** cancelling a task that has already ended does nothing, so `.wait()` gives its value or its own error; spec 9.6's later sentence was fixed to match, and the code follows (branch cancel-ended).
