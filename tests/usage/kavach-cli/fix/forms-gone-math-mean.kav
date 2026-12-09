@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: list.mean, std.math.sqrt
-// Known-bug: not built (spec 12.7)
 // Stages: check, fix
 // Fix:
 //     use std.math

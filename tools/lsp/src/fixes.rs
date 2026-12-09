@@ -271,6 +271,7 @@ pub fn fix_file(path: &str) -> std::io::Result<(Vec<String>, Vec<String>)> {
     };
     let mut text = std::fs::read_to_string(path)?;
     let mut c = compile(&text);
+    let named_before = crate::unused_uses::counts(&c, path);
     let mut done = Vec::new();
     let mut left_out = HashSet::new();
     // Each fix changes the text, so the next is found in a new compile.
@@ -311,6 +312,17 @@ pub fn fix_file(path: &str) -> std::io::Result<(Vec<String>, Vec<String>)> {
         }
         (text, c) = (fixed, after);
         done.push(e.title);
+    }
+    // A `use` the fixes left unused goes too, the last line first.
+    let unused = crate::unused_uses::left_unused(&c, path, &text, &named_before);
+    for (from, to, line) in unused.into_iter().rev() {
+        let mut fixed = text.clone();
+        fixed.replace_range(from..to, "");
+        let after = compile(&fixed);
+        if errors(&after) <= errors(&c) {
+            (text, c) = (fixed, after);
+            done.push(format!("Remove `{line}`, now unused"));
+        }
     }
     let (named, renamed, left) = crate::names::fix_names(&text, path, compile);
     done.extend(renamed);

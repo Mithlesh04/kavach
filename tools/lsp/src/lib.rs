@@ -31,6 +31,7 @@ mod rename;
 mod rpc;
 mod suggest;
 mod tokens;
+mod unused_uses;
 mod uri;
 mod widen;
 
