@@ -10,6 +10,7 @@
 //! program needs something else, and the caller uses Cranelift instead.
 //! `library.rs` builds shared libraries the same way (decision 0026).
 
+mod assign;
 mod branches;
 mod bytes;
 mod calls;

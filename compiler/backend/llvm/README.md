@@ -16,6 +16,7 @@ The generated code calls the same runtime functions and reads the same object la
 | `src/func.rs` | One function: stack slots, blocks, runtime calls, the stack check, returns |
 | `src/debug.rs` | Line tables for profilers and debuggers (spec 10.5, decision 0213): lines marked while writing, then a subprogram per function and a location on every instruction, which LLVM writes as DWARF or CodeView |
 | `src/unwind.rs` | A panic frees what its task held (decision 0160): calls become `invoke`s whose unwind edge releases the function's heap locals |
+| `src/assign.rs` | Assignment to a local, changed in place where it can be |
 | `src/expr.rs` | Expressions |
 | `src/branches.rs` | Expressions that branch: `if`/`else`, `fallback` and the short-circuit `and`/`or`, each merged through a stack slot |
 | `src/json.rs` | Reading a `Json` with a constant key: `j["key"]` and `j["key"].int() ?? 0`, read in place (decision 0082) |
