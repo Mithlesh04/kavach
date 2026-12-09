@@ -1944,6 +1944,7 @@ name = "kavach-fmt"
 version = "0.2.0"
 dependencies = [
  "kavach-lexer",
+ "kavach-parser",
 ]
 
 [[package]]
