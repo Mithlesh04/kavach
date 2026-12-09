@@ -38,7 +38,7 @@ fn main() ! Error uses Window {
 | `frame.clear(r, g, b, a)` | The same with opacity `a`, from 0 to 1; 1 when left out. Below 1, what is behind shows through a transparent window (14.22.3), and a canvas keeps it: `frame.clear(0.0, 0.0, 0.0, 0.0)` |
 | `frame.draw(pipeline, vertices)` | Draws `vertices` through `pipeline` (15.3) |
 | `frame.draw(pipeline, vertices, instances: items)` | The same once for each item of `items`, which the vertex fn gets as its second parameter |
-| `frame.draw(pipeline, vertices, instances: items, shared: value)` | The same, `value` given to every vertex as the vertex fn's last parameter |
+| `frame.draw(pipeline, vertices, instances: items, shared: value)` | The same, `value` given to every vertex as the vertex fn's last parameter; lists it holds are read by index (15.3) |
 | `frame.draw(pipeline, vertices, textures: [t])` | The same, the fragment fn reading the textures `t` (15.3) |
 | `frame.draw(pipeline, vertices, indices: corners)` | Triangles of the vertices that `corners`, a `[UInt32]`, names by their place in `vertices`: each three make a triangle, so a corner two triangles share is one vertex |
 | `frame.show()` | Puts the picture on the screen |

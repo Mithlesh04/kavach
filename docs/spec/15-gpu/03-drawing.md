@@ -59,7 +59,7 @@ frame.draw(boxes, corners, instances: rects, shared: Style(radius: 6.0, softness
 - **`math.fwidth(x)`** is how much `x` changes from this pixel to the next across, plus to the next down: the GPU works out neighbouring pixels together, and compares them. It is for edges one pixel soft at any scale, as text from a distance atlas (14.31) and rounded corners want. It works only in a `gpu fragment fn`; anywhere else it is a compile error. Every pixel must reach it, as WGSL requires: not inside an `if` or a loop that depends on the pixel. On the CPU, where no neighbours are drawn, it is 0, so an edge drawn there is sharp.
 - `gpu.pipeline(v, f)` is a compile error unless `v` is a `gpu vertex fn`, `f` a `gpu fragment fn`, and `f` takes what `v` gives. `frame.draw` is a compile error unless its vertices, instances and shared value are what `v` takes.
 - `vertex` and `fragment` are words only between `gpu` and `fn`.
-- A vertex's, instance's or shared value's fields are `Float32`s, `Int32`s or `UInt32`s, 1 to 16 of them. A vertex and an instance have at most 16 fields between them, as a GPU reads at most 16 for each corner: a vertex of 2 fields leaves 14 for the instance, as a user interface's rectangle wants (place, size, colours, corner radii, clip). More is a compile error that says how many there are.
+- A vertex's, instance's or shared value's fields are `Float32`s, `Int32`s or `UInt32`s, 1 to 16 of them; a shared value may also hold lists (see *Lists read by index* below). A vertex and an instance have at most 16 fields between them, as a GPU reads at most 16 for each corner: a vertex of 2 fields leaves 14 for the instance, as a user interface's rectangle wants (place, size, colours, corner radii, clip). More is a compile error that says how many there are.
 - A draw can't stop the program, so in a vertex or fragment fn a whole-number overflow or a division by zero gives a wrong value for that corner or pixel, not a panic (5.6): the GPU has no way to say so in the middle of a frame. On the CPU, the same fn panics as any other.
 
 ### Depth
@@ -160,3 +160,37 @@ const glow = gpu.pipeline(place, spark, blend: Blend.Add)
 - The opacity the picture keeps is as for `Over` in every mode: `a + e × (1 − a)`, `e` the opacity there.
 - `blend:` is written `Blend.Over`, `Blend.Add` or `Blend.Multiply`, as `shape:` is. No other ways of blending are given: a program that needs one draws into a canvas and reads it as a texture (14.24.1).
 - **For a maintainer's review** (2026-12-09): `shape:` and `blend:` are fixed for each pipeline, as `depth:` is, not frame state like `set_premultiplied`; lines and points are one pixel; the opacity kept is `Over`'s in every mode; the textures of one draw share their edges.
+
+### Lists read by index
+
+A draw's shared value may hold lists, which its vertex fn and fragment fn read by index: the bones of a skinned mesh, a scene's lights, a palette. They don't go through each corner, so they don't count toward its 16 fields.
+
+```kavach
+type Light {
+    x: Float32
+    y: Float32
+    power: Float32
+}
+
+type World {
+    time: Float32
+    lights: [Light]
+}
+
+gpu fragment fn lit(s: Spot, w: World) -> (Float32, Float32, Float32, Float32) {
+    let sum: Float32 = 0.0
+    for i in 0..w.lights.len() {
+        sum += shine(s, w.lights[i])        // a gpu fn of the program's own
+    }
+    (sum, sum, sum, 1.0)
+}
+
+lights[3] = Light(x: 1.0, y: 2.0, power: 5.0)   // only this item goes over (15.7)
+frame.draw(scene, ground, shared: World(time: t, lights: lights))
+```
+
+- A field of a shared value may be a list of `Float32`s, `Int32`s, `UInt32`s or `Bool`s, or of records or tuples of 1 to 16 of them. A shared value has at most 6 lists, and at most 16 other fields; it may be lists alone.
+- A vertex or fragment fn only reads them, through the value it takes: `w.lights[i]` and `w.lights.len()`, whose key and length are `Int32`s, as in a kernel (15.7). Setting an item, or using the list another way, is a compile error that says why.
+- The lists stay on the GPU as a draw's vertices do (15.7): a list the draw used stays there while the program holds it, a draw of an unchanged one sends nothing, and setting an item sends only that item.
+- An index out of range gives the item's zero value (every field 0, or `false`) for that corner or pixel, not a panic, as an overflow does in a draw. On the CPU the same fn panics, as any index does.
+- **For a maintainer's review** (2026-12-09): the lists come in the shared value, the smallest change: `frame.draw` and `Pipeline` stay as they are, and both fns see the same lists. The alternative was lists as parameters of their own after the fn's inputs, given as `frame.draw(…, lists: (bones, lights))`, which adds a fifth type to `Pipeline` and a rule for which fn takes which list. A `std.vec` vector or matrix as an item (bones as `Mat4`s) comes later: today a bone is a record of 16 `Float32`s.

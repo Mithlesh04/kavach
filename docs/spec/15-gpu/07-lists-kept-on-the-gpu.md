@@ -27,7 +27,7 @@ for _ in 0..frames {
 print(cells[7])                                   // the one copy back of cells
 ```
 
-**A list stays on the GPU while the program holds it.** A list any GPU call used (a `map`, `filter` or slice, a `gpu.run`, a draw's vertices, instances or indices) stays in GPU memory until its last holder ends. Its type stays `[T]`. This replaces 15.2's "for a while":
+**A list stays on the GPU while the program holds it.** A list any GPU call used (a `map`, `filter` or slice, a `gpu.run`, a draw's vertices, instances or indices, or a list its shared value holds, 15.3) stays in GPU memory until its last holder ends. Its type stays `[T]`. This replaces 15.2's "for a while":
 
 - **Copied back once:** at the first CPU read of its items after a GPU call changed it (15.2). Then the CPU and the GPU both have it, until the next change. `xs.len()` reads no items, so it copies nothing.
 - **The CPU side:** a list whose items came from the CPU keeps its CPU copy, so reading it costs nothing. A list a GPU call made or changed has no CPU copy until it is read.
