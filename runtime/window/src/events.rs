@@ -216,6 +216,13 @@ fn phase_name(p: TouchPhase) -> &'static str {
     }
 }
 
+/// A pinch's factor or a turn's degrees, `amount`, in its phase (spec
+/// 14.22.7); `none`, no change, when `winit` gives NaN.
+fn gesture(kind: i64, amount: f64, none: f64, phase: TouchPhase) -> Event {
+    let a = if amount.is_nan() { none } else { amount };
+    full(kind, [a, 0.0, 0.0, 0.0], phase_name(phase).into())
+}
+
 /// The place of byte `at` of `text`, in characters.
 fn chars_to(text: &str, at: usize) -> f64 {
     text.get(..at).map_or(-1.0, |t| t.chars().count() as f64)
@@ -317,15 +324,12 @@ pub(crate) fn translate(event: WindowEvent, inbox: &mut Inbox) -> Vec<Event> {
             let text = phase_name(phase).to_string();
             vec![full(WHEEL, [x, y, pixels, mods], text)]
         }
-        // macOS only (`winit` 0.30); NaN, which `winit` may give, is no
-        // change.
+        // macOS only (`winit` 0.30).
         WindowEvent::PinchGesture { delta, phase, .. } if input => {
-            let scale = if delta.is_nan() { 1.0 } else { 1.0 + delta };
-            vec![full(PINCH, [scale, 0.0, 0.0, 0.0], phase_name(phase).into())]
+            vec![gesture(PINCH, 1.0 + delta, 1.0, phase)]
         }
         WindowEvent::RotationGesture { delta, phase, .. } if input => {
-            let degrees = if delta.is_nan() { 0.0 } else { f64::from(delta) };
-            vec![full(ROTATE, [degrees, 0.0, 0.0, 0.0], phase_name(phase).into())]
+            vec![gesture(ROTATE, f64::from(delta), 0.0, phase)]
         }
         WindowEvent::Touch(t) if input => {
             let pressure = t.force.map_or(1.0, |f| f.normalized());
