@@ -94,18 +94,7 @@ impl Checker<'_> {
             }
             ExprKind::Char(_) => Ty::Prim(Prim::Char),
             ExprKind::Bool(_) => BOOL,
-            // Whole numbers have no infinity (spec 1.7).
-            ExprKind::Infinity => match expected.map(|t| self.inf.resolve(t)) {
-                Some(Ty::Prim(p)) if p.is_int() || matches!(p, Prim::BigInt) => {
-                    self.error(
-                        e.span,
-                        Code::TypeMismatch,
-                        "`infinity` is a `Float`, and whole numbers have no infinity: for no limit, use an optional and `none` (spec 1.7)",
-                    );
-                    Ty::Error
-                }
-                _ => Ty::Prim(Prim::Float),
-            },
+            ExprKind::Infinity => self.infinity(e, expected),
             ExprKind::Str(parts) => {
                 for part in parts {
                     if let StrPart::Expr(x) = part {
@@ -149,7 +138,7 @@ impl Checker<'_> {
             ExprKind::Map(entries) => self.dict_literal(entries, expected),
             ExprKind::Tuple(items) => self.tuple_literal(items, expected),
             ExprKind::AnonRecord(fields) => self.record_literal(fields, expected),
-            ExprKind::Unary(op, x) => self.unary(*op, x),
+            ExprKind::Unary(op, x) => self.unary(*op, x, expected),
             ExprKind::Binary(op, l, r) => self.binary(*op, l, r),
             ExprKind::Compare(first, links) => self.chain(first, links),
             ExprKind::Call {
@@ -305,12 +294,14 @@ impl Checker<'_> {
         );
     }
 
-    fn unary(&mut self, op: UnaryOp, x: &Expr) -> Ty {
+    fn unary(&mut self, op: UnaryOp, x: &Expr, expected: Option<&Ty>) -> Ty {
         match op {
             UnaryOp::Not => self.check_expect(x, &BOOL),
             UnaryOp::Deref => self.deref(x),
             UnaryOp::Neg | UnaryOp::BitNot => {
-                let t = self.value(x, None);
+                // `-infinity` is a `Float32` where one is expected (spec 1.7).
+                let infinity = matches!(x.kind, ExprKind::Infinity);
+                let t = self.value(x, expected.filter(|_| infinity));
                 let method = if op == UnaryOp::Neg { "neg" } else { "bit_not" };
                 if let Some(out) = self.user_unary(method, x, &t) {
                     return out;

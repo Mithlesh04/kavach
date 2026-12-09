@@ -1,0 +1,11 @@
+// Rule: An optional compares with a value of the type it holds: true when it holds that value, false when it holds another or is `none`.
+// Spec: 1.8
+// expect output: true false false
+// expect output: false true
+
+fn main() {
+    const found: Int? = 5
+    const gone: Int? = none
+    print(found == 5, found == 6, gone == 5)
+    print(found != 5, gone != 5)
+}

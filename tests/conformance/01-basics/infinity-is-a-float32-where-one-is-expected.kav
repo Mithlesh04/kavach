@@ -1,0 +1,12 @@
+// Rule: Where a `Float32` is expected, `infinity` is a `Float32`, and `-infinity` too.
+// Spec: 1.7
+// expect output: inf -inf
+// expect output: true true
+
+fn main() {
+    const top: Float32 = infinity
+    const bottom: Float32 = -infinity
+    print(top, bottom)
+    const big: Float32 = 3.4e38
+    print(top > big, top == infinity)
+}

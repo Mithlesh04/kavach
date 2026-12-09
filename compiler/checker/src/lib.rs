@@ -71,6 +71,7 @@ mod hook_keys;
 mod hooks;
 mod iface_bounds;
 mod infer;
+mod infinity;
 mod inline_unions;
 mod inout;
 mod instances;
