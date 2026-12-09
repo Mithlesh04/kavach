@@ -1,6 +1,6 @@
 # 14.27 std.audio
 
-Sound: effects that start the moment something happens, and music ([decision 0114](../../decisions/0114-sound-through-cpal.md); the file kinds, [decision 0193](../../decisions/0193-sound-files-through-symphonia.md)). A program loads or makes a `Sound` and plays it. The runtime mixes every playing sound on the sound device's own thread, so a slow frame or a pause in the program never makes the sound click.
+Sound: effects that start the moment something happens, and music ([decision 0114](../../decisions/0114-sound-through-cpal.md); the file kinds, [decision 0193](../../decisions/0193-sound-files-through-symphonia.md); Opus, [decision XXXX](../../decisions/XXXX-opus-through-libopus.md)). A program loads or makes a `Sound` and plays it. The runtime mixes every playing sound on the sound device's own thread, so a slow frame or a pause in the program never makes the sound click.
 
 Playing sound needs `Audio` (8.1), and recording what the microphone hears needs `Microphone`. Reading or making a sound needs nothing: a sound is data until it plays.
 
@@ -19,7 +19,7 @@ fn main() ! Error uses Audio, Fs.read {
 
 | Function or method | Gives |
 |---|---|
-| `audio.decode(bytes) -> Sound ! AudioError` | The sound in the bytes of a WAV file (whole-number samples of 8, 16, 24 or 32 bits, or 32-bit floats), an Ogg Vorbis file, an MP3 file, an AAC-LC file (ADTS, as `.aac`, or MP4, as `.m4a`) or a FLAC file, told apart by their first bytes |
+| `audio.decode(bytes) -> Sound ! AudioError` | The sound in the bytes of a WAV file (whole-number samples of 8, 16, 24 or 32 bits, or 32-bit floats), an Ogg Vorbis or Ogg Opus file, an MP3 file, an AAC-LC file (ADTS, as `.aac`, or MP4, as `.m4a`) or a FLAC file, told apart by their first bytes |
 | `audio.sound(samples, rate, channels) -> Sound` | A sound of `samples`, a `[Float32]` each from -1 to 1, at `rate` frames a second (1,000 to 384,000), with 1 to 8 `channels` taking turns: with two, left and right; with more, as **More than two channels** says |
 | `sound.rate`, `sound.channels`, `sound.frames: Int` | Its frames a second, its channels, and how many frames (one sample of each channel) it has |
 | `sound.seconds() -> Float` | How long it lasts |
@@ -163,12 +163,51 @@ fn centre_click() -> Sound {
 
 `pan` moves only sounds of 1 or 2 channels; one of more channels plays with each channel where it belongs. A file streamed with `audio.stream` is folded into two channels as above as it is read. (for a maintainer's review)
 
+**Opus, for voice chat.** Opus is the codec voice chat sends: a few dozen bytes for 20 ms of speech, and a lost packet hidden by a guess that flows with the sound around it. An `OpusEncoder` turns samples into packets, one call per packet; an `OpusDecoder` turns each packet back into a `Sound`. Sending the packets is the program's own (UDP, 14.10). Both run in the program's own thread and need no capability: a packet is data until it plays.
+
+```kavach
+use std.audio
+
+// The talking side: 20 ms of mono speech at 48,000 a second is 960 samples.
+fn send_frame(enc: OpusEncoder, frame: [Float32]) -> Bytes {
+    enc.encode(frame)                              // one packet, often under 100 bytes
+}
+
+// The listening side: `none` when the packet never came.
+fn heard(dec: OpusDecoder, packet: Bytes?) -> Sound ! AudioError {
+    try dec.decode(packet ?? Bytes([]))            // empty: a guess for the lost 20 ms
+}
+
+fn main() ! AudioError uses Audio {
+    const enc = audio.opus_encoder(48_000, 1)
+    const dec = audio.opus_decoder()
+    let quiet: [Float32] = []
+    for _ in 0..960 {
+        quiet.push(Float32(0.0))
+    }
+    try audio.play(try heard(dec, send_frame(enc, quiet)))
+    try audio.play(try heard(dec, none))           // the next packet was lost
+}
+```
+
+| Function or method | Gives |
+|---|---|
+| `audio.opus_encoder(rate, channels) -> OpusEncoder` | An encoder for sound at `rate` frames a second (8,000, 12,000, 16,000, 24,000 or 48,000) with 1 or 2 `channels`, tuned for speech |
+| `enc.rate`, `enc.channels` | The rate and channels it was made with |
+| `enc.encode(samples) -> Bytes` | One packet of `samples`, a `[Float32]` as `audio.sound` takes, each from -1 to 1, interleaved when there are two channels. They hold 2.5, 5, 10, 20, 40 or 60 ms of sound at the encoder's rate: at 48,000 in stereo, 20 ms is 960 frames, 1,920 samples |
+| `audio.opus_decoder() -> OpusDecoder` | A decoder for packets from any Opus encoder, of any rate, made at 48,000 frames a second |
+| `dec.decode(packet) -> Sound ! AudioError` | The sound in `packet`, at 48,000 frames a second, with the packet's channels. An empty packet stands for one that was lost: it gives the decoder's guess, as long as the packet before it (20 ms before any), with that packet's channels (1 before any). Bytes that aren't an Opus packet are `BadSound` |
+
+- An encoder and a decoder each keep state from one packet to the next: each packet is made, and read, knowing the ones before it. So a stream has one encoder at its sender and one decoder at each listener, packets are decoded in the order they were made, and a lost one is decoded as an empty packet in its place. A program that reorders late packets (a jitter buffer) is the program's or a package's.
+- The encoder is tuned for speech (libopus's VoIP setting) at libopus's own bit rate for its rate and channels (about 51 kb/s for 20 ms packets of mono at 48,000); it can't be set yet. (for a maintainer's review)
+- A packet's frame count must be one of the six lengths, and whole frames: `samples.len()` other than `rate * channels` times 0.0025, 0.005, 0.01, 0.02, 0.04 or 0.06 breaks `encode`'s `require`, so it panics, as a `rate` or `channels` outside those above breaks `opus_encoder`'s.
+
 - `AudioError` is `Unavailable(reason: String)`, when nothing can play or record (the machine has no sound device or microphone, as a server, or, on Linux, no ALSA library, `libasound.so.2`, which Kavach loads only when a program first plays or records sound; or the output took no new voice for two seconds; or no device has the name asked for), or `BadSound(reason: String)`, when the bytes aren't a sound file Kavach reads.
-- A file of more than eight channels keeps its first eight. AAC is read in its low-complexity profile (AAC-LC), as nearly all music is; HE-AAC and Opus aren't read yet, and are `BadSound`.
+- A file of more than eight channels keeps its first eight. AAC is read in its low-complexity profile (AAC-LC), as nearly all music is; HE-AAC isn't read yet, and is `BadSound`. An Ogg Opus file is read at 48,000 frames a second, as Opus decodes, whatever rate it says its sound first had.
 - A voice that has ended gives `position_ms()` 0, not its length, and a seek past the end of a looped voice starts it again from its start, not at that time into its next time through. (for a maintainer's review)
 - A file that is cut short is `BadSound`: one that ends inside a frame, and one with fewer frames than it says it has (FLAC says so in its header, an MP3 file in its encoder's tag, as LAME and FFmpeg write). An MP3 or ADTS file cut between two frames, with no such tag, can't be told from a shorter file. (for a maintainer's review)
 - `decode` holds at most 2<sup>28</sup> samples (1 GiB; about 46 minutes of stereo at 48,000 frames a second): a longer file is `BadSound`, and plays with `audio.stream`. (for a maintainer's review)
-- A program that uses `std.audio` holds the Symphonia decoders (MPL-2.0, [decision 0193](../../decisions/0193-sound-files-through-symphonia.md)), so a shipped one carries the notice Kavach's own archives carry in `NOTICE.txt`: Symphonia 0.6.1 is inside, unchanged, under MPL-2.0, and its source is at https://crates.io/crates/symphonia. A sound at another rate than the device's, and a streamed file or a voice the program fills at another, is played at the device's rate through a windowed-sinc filter: 16 frames around the place played, weighed by a Kaiser window (β 6), cut at 0.9 of half the sound's rate. At the device's own rate its frames are played as they are. A sound of more than about 1.1 times the device's rate (96,000 frames a second on a 48,000 device) can fold some of its highest sound down where it is heard. (for a maintainer's review)
+- A program that uses `std.audio` holds the Symphonia decoders (MPL-2.0, [decision 0193](../../decisions/0193-sound-files-through-symphonia.md)), so a shipped one carries the notice Kavach's own archives carry in `NOTICE.txt`: Symphonia 0.6.1 is inside, unchanged, under MPL-2.0, and its source is at https://crates.io/crates/symphonia; and libopus 1.6.1 is inside, under its BSD licence, whose copyright lines and text it repeats. A sound at another rate than the device's, and a streamed file or a voice the program fills at another, is played at the device's rate through a windowed-sinc filter: 16 frames around the place played, weighed by a Kaiser window (β 6), cut at 0.9 of half the sound's rate. At the device's own rate its frames are played as they are. A sound of more than about 1.1 times the device's rate (96,000 frames a second on a 48,000 device) can fold some of its highest sound down where it is heard. (for a maintainer's review)
 - Any number of voices play at once. The mixer's list of voices grows as more play, made on the program's side before it is needed, so the sound thread never waits or makes one; each voice costs time on the sound thread, so a game with many keeps them short or stops the quiet ones itself.
 - Voices add up. A soft limiter keeps their sum between -1 and 1 without the hard edge of clipping: a sample up to 0.9 is as it is, and one above it is bent toward 1 and never reaches past it, `0.9 + 0.1 * tanh((x - 0.9) / 0.1)` (the same below 0). The limiter looks at each sample alone, so it never lowers the sound around a loud one. (for a maintainer's review)
 - A number outside its range breaks the function's `require` (chapter 7), so it panics: a `volume` outside 0 to 4 or a `pan` outside -1 to 1 (`play`, `stream`, `voice`, `set_volume`, `set_pan`, `ramp`), an `at` below 0 (`play`), `seconds` below 0 or above 3,600 (`ramp`); `seconds` not above 0 or above 3,600 (`record`); and in `sound`, a `rate` outside 1,000 to 384,000, `channels` outside 1 to 8, or samples that don't make whole frames (`samples.len() % channels != 0`):
@@ -183,3 +222,5 @@ fn centre_click() -> Sound {
 
 - Choosing the microphone's rate, instead of its own.
 - A voice whose samples a Kavach function makes on the sound device's own thread, with no time ahead: it needs a calling rule that never allocates, which the compiler doesn't have yet.
+- Setting an Opus encoder's bit rate, its forward error correction (a packet carrying a lower-quality copy of the one before) and its silence detection (DTX), and decoding that copy in place of a lost packet.
+- Encoding what the microphone hears: a recording's `Sound` gives no samples yet, and its rate may not be one Opus takes.
