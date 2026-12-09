@@ -230,3 +230,48 @@ fn unused_names_are_a_warning() {
     named.sort_unstable();
     assert_eq!(named, ["i", "never", "rest"], "{:?}", res.warnings);
 }
+
+/// `parts` (module name, source) parsed together as one program, the
+/// first the entry file, and resolved.
+fn resolve_parts(parts: &[(&str, &str)]) -> (String, kavach_resolver::Resolution) {
+    let (mut src, mut modules) = (String::new(), Vec::new());
+    for (name, text) in parts {
+        let start = src.len() as u32;
+        src.push_str(text);
+        modules.push(kavach_resolver::Module {
+            name: name.to_string(),
+            start,
+            end: src.len() as u32,
+            package: String::new(),
+            library: name.starts_with("std."),
+        });
+    }
+    let parsed = kavach_parser::parse(&src);
+    assert!(parsed.errors.is_empty(), "{:?}", parsed.errors);
+    let res = kavach_resolver::resolve_modules(&parsed.file, &modules);
+    (src, res)
+}
+
+/// A type name two standard modules have is the one from the module the
+/// program uses, not one a used module uses itself; with both used, the
+/// name alone is an error naming both (spec 14.1).
+#[test]
+fn a_standard_type_name_is_the_used_modules() {
+    let a = "pub type Thing {\n    pub s: String\n}\n";
+    let b = "use std.a\n\npub type Thing {\n    pub n: Int\n}\n";
+    let program = |uses: &str| format!("{uses}\n\nfn f(t: Thing) -> Int {{\n    0\n}}\n");
+    let one = program("use std.b");
+    let (src, res) = resolve_parts(&[("main", &one), ("std.a", a), ("std.b", b)]);
+    let at = src.find("Thing)").expect("the parameter's type") as u32;
+    let def = res.def_at(at).and_then(|d| d.span).expect("resolved");
+    assert_eq!(res.modules[res.module_at(def.start)].name, "std.b");
+    let both = program("use std.a\nuse std.b");
+    let (_, res) = resolve_parts(&[("main", &both), ("std.a", a), ("std.b", b)]);
+    let errors: Vec<&str> = res.errors.iter().map(|e| e.message.as_str()).collect();
+    assert_eq!(
+        errors,
+        [
+            "`Thing` is a type of `std.a` and `std.b`: write it through its module, as `a.Thing` or `b.Thing` (spec 14.1)"
+        ]
+    );
+}

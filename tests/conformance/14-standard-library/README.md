@@ -21,6 +21,8 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.1 | [files-need-fs.kav](files-need-fs.kav) | Calling std.fs needs the Fs capability. | compile error |
 | 14.1 | [unknown-modules-are-errors.kav](unknown-modules-are-errors.kav) | Only the modules of chapter 14 exist in `std`. | compile error |
 | 14.1 | [std-types-are-named-by-use.kav](std-types-are-named-by-use.kav) | `use std.time.{Date}` names the type itself, which makes values and is checked like any type. | compile error |
+| 14.1 | [a-standard-type-name-means-the-used-modules.kav](a-standard-type-name-means-the-used-modules.kav) | A standard type's name alone means the one from the module this module uses, not one from a module a used module uses. | runs |
+| 14.1 | [a-standard-type-name-two-used-modules-have-is-an-error.kav](a-standard-type-name-two-used-modules-have-is-an-error.kav) | When two used standard modules have a type of one name, the name alone is a compile error that names both. | compile error |
 | 14.1 | [runtime-functions-are-not-named-alone.kav](runtime-functions-are-not-named-alone.kav) | `use std.fs.{read_text}` is a compile error: a function the runtime provides is called through its module. | compile error |
 | 14.1 | [std-hooks-are-only-for-the-standard-library.kav](std-hooks-are-only-for-the-standard-library.kav) | The functions the standard library's Kavach code is built on (`log.metric_id`, `process.start_id` and the others ending in `_id`) are refused outside the standard library. | compile error |
 | 14.2 | [number-methods.kav](number-methods.kav) | Numbers have abs, min, max and clamp. | runs |

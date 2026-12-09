@@ -92,7 +92,42 @@ impl Checker<'_> {
         };
         // An `Unknown` fits nowhere else until its type is checked (2.23).
         let message = message + &self.unknown_help(&ga, e, &want, "…");
+        let message = match want == got {
+            true => message + &self.modules_apart(&we, &ga),
+            false => message,
+        };
         self.error(e.span, code, message);
+    }
+
+    /// Two types of one name from different modules, which read alike in
+    /// a message (`Screen` of `std.gpu` and of `std.system`): where each
+    /// comes from.
+    fn modules_apart(&self, want: &Ty, got: &Ty) -> String {
+        let (mut a, mut b) = (Vec::new(), Vec::new());
+        adts(want, &mut a);
+        adts(got, &mut b);
+        let module = |d: usize| {
+            let at = self.res.defs[d].span.map_or(0, |s| s.start);
+            self.res.modules[self.res.module_at(at)].name.clone()
+        };
+        let mut notes: Vec<String> = Vec::new();
+        for (x, y) in a.iter().flat_map(|x| b.iter().map(move |y| (*x, *y))) {
+            let name = self.def_name(x);
+            if x != y && name == self.def_name(y) {
+                let note = format!(
+                    "the `{name}` expected is `{}`'s, the one found is `{}`'s",
+                    module(x),
+                    module(y)
+                );
+                if !notes.contains(&note) {
+                    notes.push(note);
+                }
+            }
+        }
+        match notes.is_empty() {
+            true => String::new(),
+            false => format!(" ({})", notes.join("; ")),
+        }
     }
 
     /// Whether `expected` and `actual` are one type but for the `uses`
@@ -124,5 +159,28 @@ impl Checker<'_> {
             },
             _ => "this".to_string(),
         }
+    }
+}
+
+/// The records, unions and other declared types in `ty`, at any depth.
+fn adts(ty: &Ty, out: &mut Vec<usize>) {
+    match ty {
+        Ty::Adt(d, ts) => {
+            out.push(*d);
+            ts.iter().for_each(|t| adts(t, out));
+        }
+        Ty::List(t) | Ty::Set(t) | Ty::Optional(t) | Ty::Range(t) => adts(t, out),
+        Ty::Sized(t, ..) | Ty::Frozen(t, ..) | Ty::Variants(t, ..) => adts(t, out),
+        Ty::Map(k, v) | Ty::Result(k, v) => {
+            adts(k, out);
+            adts(v, out);
+        }
+        Ty::Tuple(ts) | Ty::Union(ts) | Ty::Builtin(_, ts) => ts.iter().for_each(|t| adts(t, out)),
+        Ty::Fn(ps, r, _) => {
+            ps.iter().for_each(|t| adts(t, out));
+            adts(r, out);
+        }
+        Ty::Anon(fs, _) => fs.iter().for_each(|(_, t)| adts(t, out)),
+        _ => {}
     }
 }

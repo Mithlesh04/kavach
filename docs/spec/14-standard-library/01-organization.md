@@ -12,6 +12,26 @@
   ```
 
 - `use std.time.{Date, utc}` names a module's public types and functions that are written in Kavach directly: `Date(year: 2024, month: 1, day: 2)` makes one, checked as any type is. A function the runtime provides can't be named alone: `use std.fs.{read_text}` is a compile error that says to write `fs.read_text`.
+- A standard library type is named without its module, as `AppWindow` or `Json` are, in every module that has no type of that name itself. Two standard modules may have a type of one name: `std.gpu` and `std.system` both have a `Screen`. Then the name alone means the one from the module that this module `use`s. A type from a module it doesn't `use` never wins over one it does, even when a module it uses uses that other module itself. If it uses both modules, or neither, the name alone is a compile error that names both, and the type is written through its module (for a maintainer's review):
+
+  ```kavach
+  use std.window
+  use std.gpu                          // std.gpu uses std.system, which has a `Screen` too
+
+  fn draw(screen: Screen) ! GpuError { // std.gpu's `Screen`: this module uses std.gpu
+      const frame = try screen.frame()
+      frame.show()
+  }
+  ```
+
+  ```kavach
+  use std.gpu
+  use std.system
+
+  fn draw(screen: Screen) { }          // error: `Screen` is a type of `std.gpu` and `std.system`
+  fn show(screen: gpu.Screen) { }      // fine
+  ```
+
 - A function in a module that touches the outside world needs that capability (8.1). `fs.read_text` needs `Fs`, so a function calling it needs `uses Fs` (or infers it).
 - Functions that can fail return errors as values (chapter 5). `std.fs` errors are an `FsError` union that code can `match` on (14.3), and so are `std.regex`'s: `RegexError.BadPattern(at)` (14.8). The other modules' errors print as a clear message.
 - Most of `std` is written in Kavach, in `stdlib/` (it ships with the compiler). The parts that need the operating system (files, clocks, the terminal) or exact low-level work (regex engines) are provided by the runtime. A program can't tell the difference.

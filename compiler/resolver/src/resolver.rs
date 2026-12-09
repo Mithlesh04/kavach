@@ -277,6 +277,9 @@ impl Resolver {
     /// `ident` is not a name here: the message says `what`, and has `code`,
     /// unless the name is a habit from another language or is known later.
     pub(crate) fn unknown(&mut self, ident: &Ident, what: &str) {
+        if self.ambiguous_std_type(ident) {
+            return;
+        }
         let name = &ident.name;
         // Another language's print: `println(x)`, `console.log(x)`.
         if matches!(name.as_str(), "println" | "printf" | "console" | "fmt") {

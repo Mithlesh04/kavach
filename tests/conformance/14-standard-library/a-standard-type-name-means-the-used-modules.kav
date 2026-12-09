@@ -1,0 +1,25 @@
+// Rule: a standard type's name alone means the one from the module that this module uses: with `use std.window` and `use std.gpu`, `Screen` is std.gpu's, though std.gpu uses std.system, which has a `Screen` too.
+// Spec: 14.1
+// expect output: shown: true
+
+use std.window
+use std.gpu
+
+fn draw(screen: Screen) -> Bool ! GpuError {
+    const frame = try screen.frame()
+    frame.clear(0.0, 0.5, 1.0)
+    frame.show()
+    true
+}
+
+fn open(win: AppWindow) -> Bool ! GpuError uses Window {
+    try draw(try gpu.screen(win))
+}
+
+fn main() uses Window {
+    const shown = match window.open("Kavach screen", 64, 64) {
+        ok(win) => open(win) catch _ => true,
+        err(WindowError.Unavailable(_)) => true,
+    }
+    print(`shown: {shown}`)
+}

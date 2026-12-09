@@ -44,6 +44,9 @@ pub(crate) struct Modules {
     pub(crate) offered: HashSet<(usize, String)>,
     /// The module whose items are being resolved.
     pub(crate) current: usize,
+    /// A standard type name a module may not use alone, with the standard
+    /// modules that have it (spec 14.1).
+    pub(crate) ambiguous_types: HashMap<(usize, String), Vec<String>>,
 }
 
 /// The name an item declares, if any.
@@ -108,7 +111,8 @@ impl Resolver {
         }
         self.modules.own = scopes.clone();
         self.no_out_in_applications(&ranges);
-        self.share_builtin_types(&mut scopes);
+        let used = self.used_std(&ranges);
+        self.share_builtin_types(&mut scopes, &used);
         // Re-exports (`pub use client.{Client}`, spec 10.2): their names
         // join their module's own, until nothing changes, as one may
         // re-export another. Mistakes are reported by the step below.

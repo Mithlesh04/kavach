@@ -42,3 +42,18 @@ fn a_wrong_item_in_a_list_of_models_is_one_error() {
         "{errors:?}"
     );
 }
+
+/// Two standard types of one name read alike in a message, so it says
+/// which module each comes from (spec 14.1).
+#[test]
+fn two_types_of_one_name_are_told_apart_by_module() {
+    let src = "use std.gpu\nuse std.system\n\nfn width(s: system.Screen) -> Int {\n    s.width\n}\n\nfn count(win: AppWindow) -> Int ! GpuError uses Window {\n    width(try gpu.screen(win))\n}\n\nfn main() {\n}\n";
+    let error = first_error(src);
+    assert!(
+        error.contains("expected `Screen`, found `Screen`")
+            && error.contains(
+                "the `Screen` expected is `std.system.parts`'s, the one found is `std.gpu`'s"
+            ),
+        "{error}"
+    );
+}

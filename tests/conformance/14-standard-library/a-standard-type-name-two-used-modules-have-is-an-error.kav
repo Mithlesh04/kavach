@@ -1,0 +1,17 @@
+// Rule: when two standard modules that a module uses both have a type of one name, the name alone is a compile error that names both modules; the type is written through its module.
+// Spec: 14.1
+// expect compile error
+
+use std.gpu
+use std.system
+
+fn width(_screen: Screen) -> Int {       // error: `Screen` is a type of `std.gpu` and `std.system`
+    0
+}
+
+fn height(_screen: gpu.Screen) -> Int {
+    0
+}
+
+fn main() {
+}
