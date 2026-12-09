@@ -72,10 +72,7 @@ impl<'a> Interp<'a> {
             (UnaryOp::Neg, Value::Wide(n, p)) => return self.wide_op("neg", &n, &n, p, span),
             (UnaryOp::BitNot, Value::Wide(n, p)) => return self.wide_op("~", &n, &n, p, span),
             (UnaryOp::Deref, _) => {
-                return Err(self.panic(
-                    "`*p` reads raw memory, which runs in native code only: run with `kavach run --native` (spec 6.4)",
-                    span,
-                ));
+                return Err(self.panic(crate::statics::raw_memory("`*p`"), span));
             }
             (UnaryOp::BitNot, Value::Int(n, p)) => {
                 Value::Int(fits(!n, p).unwrap_or(!n & int_range(p).1), p)

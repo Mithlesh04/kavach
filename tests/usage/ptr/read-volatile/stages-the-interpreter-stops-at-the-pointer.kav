@@ -8,7 +8,6 @@
 // Uses: unsafe
 // Only: interp
 // Stages: run
-// Known-bug: not built (spec 6.4)
 // File: kavach.toml
 //     [package]
 //     name = "device"

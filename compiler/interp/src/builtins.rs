@@ -140,10 +140,9 @@ impl<'a> Interp<'a> {
                     ))),
                 }
             }
-            "alloc" | "free" => Err(self.panic(
-                "`unsafe` code runs with the native compiler, not the interpreter",
-                span,
-            )),
+            "alloc" | "free" => {
+                Err(self.panic(crate::statics::raw_memory(&format!("`{name}`")), span))
+            }
             _ => self.convert(name, arg, span),
         }
     }

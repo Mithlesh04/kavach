@@ -34,7 +34,14 @@ impl<'a> Interp<'a> {
             ("Set", "of", _) => Ok(self.set_of(args.into_iter().map(|(_, v)| v).collect())),
             ("List" | "Dict" | "Set" | "Ring", "capacity", _) => self.capacity(owner, args, span),
             ("List", "filled", _) => Ok(self.list_filled(args, span)),
+            ("Ptr", _, _) => Err(self.panic(raw_memory(&format!("`Ptr.{name}`")), span)),
             _ => return Err(args),
         })
     }
+}
+
+/// Why the interpreter stops at a pointer operation: pointers run in
+/// native code (spec 6.4).
+pub(crate) fn raw_memory(what: &str) -> String {
+    format!("{what} works on raw memory, which runs in native code: run with `kavach run --native`")
 }
