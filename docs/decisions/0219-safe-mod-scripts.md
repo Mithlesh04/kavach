@@ -1,7 +1,7 @@
 # 0219. Safe mod scripts: Kavach source in a sandboxed process of its own
 
 - **Status:** Accepted by a maintainer (2026-12-09): option A, plain `pub fn`s, the name `std.plugin`, an OS sandbox from the start, one sandboxed process for each plugin loaded, a small host program shipped beside the game (on Windows with `win32k` off too), and plugins reading nothing from disk. The defaults (budgets, the memory margin, the watchdog's time) and the older open questions keep the recommendations below, for a maintainer's review.
-- **Built** on Linux (2026-12-09): `std.plugin`, the host program, the protocol, steps, and the Linux sandbox. Windows next; macOS later. Not built yet: a count of each call's bytes that is the same on every machine (the system's memory limit stands in), `inout` parameters and generic interfaces.
+- **Built** on Linux and Windows (2026-12-09): `std.plugin`, the host program, the protocol, steps, and both sandboxes; macOS later. On Windows the host is started with no console (`DETACHED_PROCESS`: a console host can't start in an AppContainer), links no `user32` (`/OPT:REF`, and `kavach-runtime-process` without `kavach-runtime-core`'s devices), and is given read and run access to itself through `icacls`. Built alone (`cargo build -p kavach-plugin-host`) it leaves out the interpreter's system parts; built with `kavach-cli` in one command, Cargo joins their features and it links `user32`, which the AppContainer then can't load. Not built yet: a count of each call's bytes that is the same on every machine (the system's memory limit stands in), `inout` parameters and generic interfaces.
 - **Date:** 2026-12-09
 - **Changes:** spec [8.10](../spec/08-capabilities-and-agents/10-plugins.md) (new); the `std.plugin` row in spec [14.1](../spec/14-standard-library/01-organization.md); `stdlib/plugin/plugin.kav`; `compiler/driver/src/plugins/` (the code each `plugin.load` becomes, and what the host checks); `compiler/interp/src/plugin_child.rs`; the host program `runtime/plugin`; `runtime/process/src/plugins.rs`, `sandbox.rs` and `sandbox_linux.rs`, the new system calls, and a line for them in AGENTS.md section 8
 
@@ -79,7 +79,7 @@ A second language to specify, check, teach and give tools to, and creators hit i
 
 Systems with no child processes (the browser playground, consoles, iOS) have no `std.plugin`: `plugin.load` fails with `Rejected`, saying the system can't sandbox it.
 
-**Built first:** Linux (2026-12-09), then Windows; macOS after them.
+**Built:** Linux and Windows (2026-12-09); macOS after them.
 
 ### Costs, to measure before building
 

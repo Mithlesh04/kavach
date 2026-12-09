@@ -1,6 +1,6 @@
 # 8.10 Plugins: code loaded while running
 
-Accepted by a maintainer (2026-12-09): Kavach source run by the interpreter, a plain `pub fn` for each method, the name `std.plugin`, one sandboxed process for each plugin loaded, from the start, run by a small host program shipped beside the game, and plugins reading nothing from disk: the game passes in what they need through its calls. The defaults and the rest are for a maintainer's review. The choices are in [decision 0219](../../decisions/0219-safe-mod-scripts.md). **Built** on Linux (2026-12-09); on Windows next, macOS later.
+Accepted by a maintainer (2026-12-09): Kavach source run by the interpreter, a plain `pub fn` for each method, the name `std.plugin`, one sandboxed process for each plugin loaded, from the start, run by a small host program shipped beside the game, and plugins reading nothing from disk: the game passes in what they need through its calls. The defaults and the rest are for a maintainer's review. The choices are in [decision 0219](../../decisions/0219-safe-mod-scripts.md). **Built** on Linux and Windows (2026-12-09); macOS later.
 
 A **plugin** is Kavach source that a program loads while it runs: a game's mods, a creator's job script, a service's extension. The program decides what a plugin may touch. A plugin that asks for more is refused before any of it runs, and each plugin runs in a process of its own that the system keeps from files, the network and other programs.
 
@@ -88,13 +88,13 @@ Each `plugin.load` starts one process for that plugin: `kavach-plugin-host`, a s
 | System | How the host is kept in |
 |---|---|
 | Linux | Resource limits (address space, files, no new processes), `no_new_privs`, Landlock refusing every file where the kernel has it, and a seccomp filter that allows only the calls the interpreter makes on its pipes, refuses those that only look (opening a file) and ends the process at any other: a socket, a new process, code made while running, a signal to another process |
-| Windows (next) | An AppContainer with no capabilities, and a job object: no child processes, a memory limit, one core, no clipboard or desktop; `win32k` calls off and no code made while running |
+| Windows | The game starts it in an AppContainer with no capabilities (no network, no user files), with no console, `win32k` calls off, no code made while running and no child processes, in a job object: one process, a memory limit, one core's share, no clipboard or desktop. It refuses to run a plugin outside an AppContainer. The container is given read and run access to the host program alone |
 | macOS (later) | A sandbox profile that denies everything but its pipes, and resource limits |
 
 - **Calls cross by the host's standard input and output,** a line of JSON each way (rule 2). When the plugin calls a granted capability, the line comes back to the program, which runs its implementation with its own rights while the call waits, and sends the answer back.
 - **Budgets are kept twice.** Steps are counted in the host, the same on every machine (rule 7). The system limits the host's memory (the `memory` budget and 512 MB for the interpreter), and the program ends a call that takes longer than 10 seconds. These limits of the system may not stop a call at the same point on every machine.
 - **A call costs more than a function call:** a round trip on a pipe, tens of microseconds, and one more for each capability call the plugin makes. Starting a plugin takes milliseconds. Give capabilities that take lists (`place_targets([…])`) where a plugin would call them many times.
-- **Where the host can't be sandboxed** (macOS and Windows for now, the browser playground, consoles, iOS), or isn't beside the program, `plugin.load` fails with `Rejected`, saying why.
+- **Where the host can't be sandboxed** (macOS for now, the browser playground, consoles, iOS), or isn't beside the program, `plugin.load` fails with `Rejected`, saying why.
 
 What a plugin that oversteps gets:
 

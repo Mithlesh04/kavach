@@ -7,7 +7,8 @@
 //! beside the running program, and talks to it in lines on its standard
 //! input and output. The interpreter and native code both call these, by
 //! the plugin's number. How the host is started is each system's own:
-//! on Linux it locks itself in (`sandbox.rs`).
+//! on Linux it locks itself in (`sandbox.rs`); on Windows the game starts
+//! it in an AppContainer and a job (`plugins_windows.rs`).
 
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read, Write};
@@ -152,6 +153,11 @@ fn start_at(path: &Path, memory: u64, extra: &[String]) -> Result<Started, Strin
     system_start(path, memory, extra)
 }
 
+#[cfg(windows)]
+fn system_start(path: &Path, memory: u64, extra: &[String]) -> Result<Started, String> {
+    crate::plugins_windows::start(path, memory, crate::sandbox::MARGIN, extra)
+}
+
 /// On Linux the host locks itself in, before it reads anything.
 #[cfg(target_os = "linux")]
 fn system_start(path: &Path, memory: u64, extra: &[String]) -> Result<Started, String> {
@@ -195,7 +201,7 @@ impl Running for std::process::Child {
     }
 }
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(any(windows, target_os = "linux")))]
 fn system_start(_: &Path, _: u64, _: &[String]) -> Result<Started, String> {
     Err("this system can't sandbox a plugin yet (spec 8.10)".to_string())
 }

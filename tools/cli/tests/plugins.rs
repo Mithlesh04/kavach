@@ -8,7 +8,7 @@
 //! refused when loaded; one that loops forever or asks for too much
 //! memory fails that call with `Denied`, and the game goes on. These need
 //! the host program beside `kavach`: `cargo build -p kavach-plugin-host`.
-#![cfg(target_os = "linux")]
+#![cfg(any(target_os = "linux", windows))]
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};

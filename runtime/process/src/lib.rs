@@ -228,6 +228,8 @@ pub mod notify;
 pub mod open;
 pub mod parts;
 pub mod plugins;
+#[cfg(windows)]
+mod plugins_windows;
 #[cfg(target_os = "linux")]
 pub mod portal;
 pub mod priority;

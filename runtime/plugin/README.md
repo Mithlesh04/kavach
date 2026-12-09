@@ -7,5 +7,6 @@ It locks itself into the sandbox first (`kavach_runtime_process::sandbox`), then
 | File | Job |
 |---|---|
 | `src/main.rs` | The sandbox, the first line, the check, and the calls |
+| `build.rs` | Links only the functions the host calls (`/OPT:REF`), so on Windows it loads no `user32.dll`, which `win32k` being off forbids |
 
-Build it with `cargo build -p kavach-plugin-host`; the tests of `std.plugin` (`tools/cli/tests/plugins.rs`) need it beside `kavach`.
+Build it alone, `cargo build -p kavach-plugin-host`: built in one command with `kavach-cli`, Cargo joins their features and the host links the interpreter's system parts and `user32.dll`, which its AppContainer can't load. The tests of `std.plugin` (`tools/cli/tests/plugins.rs`) need it beside `kavach`.

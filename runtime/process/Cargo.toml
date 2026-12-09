@@ -8,7 +8,7 @@ repository.workspace = true
 publish = false
 
 [dependencies]
-kavach-runtime-core = { path = "../core" }
+kavach-runtime-core = { path = "../core", default-features = false }
 
 # Each system's own calls, allowed `unsafe` (decision 0105).
 [target.'cfg(unix)'.dependencies]
@@ -34,9 +34,12 @@ windows-sys = { version = "0.61", features = [
     "Win32_System_IO",
     "Win32_System_Ioctl",
     "Win32_System_Performance",
+    "Win32_System_Pipes",
     "Win32_System_Power",
     "Win32_Security",
+    "Win32_Security_Authorization",
     "Win32_Security_Credentials",
+    "Win32_Security_Isolation",
     "Win32_System_Diagnostics_ToolHelp",
     "Win32_System_JobObjects",
     "Win32_System_LibraryLoader",

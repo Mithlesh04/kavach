@@ -13,6 +13,9 @@
 #[cfg(target_os = "linux")]
 #[path = "sandbox_linux.rs"]
 mod system;
+#[cfg(windows)]
+#[path = "sandbox_windows.rs"]
+mod system;
 
 /// Memory the interpreter may hold beyond the plugin's own budget: its
 /// code, its stacks and the program it checked.
@@ -22,9 +25,9 @@ pub const MARGIN: u64 = 512 << 20;
 /// core dumps, no new privileges, and no file access where the kernel
 /// can say so. `memory` is the plugin's budget in bytes.
 pub fn process(memory: u64) -> Result<(), String> {
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", windows))]
     return system::process(memory.saturating_add(MARGIN));
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(any(target_os = "linux", windows)))]
     {
         let _ = memory;
         Err(unsupported())
@@ -35,13 +38,13 @@ pub fn process(memory: u64) -> Result<(), String> {
 /// processes or threads, and only the system calls the interpreter needs,
 /// for every thread of the process.
 pub fn thread() -> Result<(), String> {
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", windows))]
     return system::thread();
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(any(target_os = "linux", windows)))]
     Err(unsupported())
 }
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(any(target_os = "linux", windows)))]
 fn unsupported() -> String {
     "this system can't sandbox a plugin yet (spec 8.10)".to_string()
 }
