@@ -327,5 +327,6 @@ fn is_sum_of(target: &Expr, value: &Expr) -> bool {
 /// Whether a count of cores or threads is written as a number below 1:
 /// a literal, or a `const` set to one, as `const workers = 0` (spec 4.9).
 fn below_one(checker: &Checker, n: &Expr) -> bool {
-    matches!(n.kind, ExprKind::Unary(UnaryOp::Neg, _)) || checker.const_num(n).is_some_and(|v| v < 1)
+    matches!(n.kind, ExprKind::Unary(UnaryOp::Neg, _))
+        || checker.const_num(n).is_some_and(|v| v < 1)
 }
