@@ -1,6 +1,6 @@
 # 0205. A tray icon through each system's own calls
 
-- **Status:** Proposed
+- **Status:** Accepted (the coordinator, 2026-12-09, for a maintainer's review)
 - **Date:** 2026-12-09
 - **Changes:** spec 14.30 ("A tray icon"), 8.1 (`Window`), 11.5 and 11.8 (the fake `Window`, `fake(tray: [...])`); widens what `runtime/process` may do with `unsafe`, as [decision 0199](0199-notifications-by-hand.md) did ([decision 0105](0105-std-process.md), [decision 0110](0110-std-system.md))
 
