@@ -43,7 +43,10 @@ let x = 0.0
 let y = 0.0
 for e in win.events() {
     match e {
-        Event.MouseMoved(x: at_x, y: at_y) => { x = at_x; y = at_y },
+        Event.MouseMoved(x: at_x, y: at_y) => {
+            x = at_x
+            y = at_y
+        },
         Event.MouseButton(button, down) => if button == 1 and not down {
             try win.show_menu([MenuItem.Item(id: "copy", label: "&Copy", shortcut: "Ctrl+KeyC")], x, y)
         },

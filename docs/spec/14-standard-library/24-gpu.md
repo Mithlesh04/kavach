@@ -155,7 +155,7 @@ const lit = try gpu.canvas(1280, 720, format: PixelFormat.Float16)
 | `PixelFormat.Float11` | red and green 11-bit floats, blue a 10-bit float, linear, from 0 to 65024; no opacity | 4 | HDR colours in half the memory |
 
 - A fragment fn's colour goes into a canvas of floats as it is: linear, not made sRGB, and not cut to 0 to 1. `Float11` keeps no sign: a part below 0 is 0. Blending works on the floats as on bytes (15.3).
-- A float keeps few digits: a 16-bit float about 3 (1000.5 is 1000.0 or 1001.0), an 11-bit float about 2, a 10-bit float fewer.
+- A float keeps few digits: a 16-bit float about 3 (2000.3 is kept as 2000.0, as its steps are 1 apart from 1024 to 2048), an 11-bit float about 2, a 10-bit float fewer.
 - `canvas.floats()` reads a canvas of floats back, with a `Float11` canvas's opacity 1. `canvas.pixels()` on a canvas of floats, and `canvas.floats()` on one of bytes, is a panic (a contract).
 - `canvas.texture()` of a canvas of floats samples its floats as they are, so a fragment fn reading it gets colours past 1, and makes them fit the screen itself.
 - Every GPU draws into `Float16`. A GPU that can't draw into `Float11` makes `gpu.canvas` fail with `Unavailable`.

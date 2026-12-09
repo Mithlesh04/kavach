@@ -141,6 +141,8 @@ log.histogram("checkout_ms", Float(elapsed))
 An event that happens very often can be sampled: only one in `n` of them is written. The code chooses which events, with `log.sample<E>(every: n)`, not a setting. It gives a `LogSampler<E>`, which has `debug`, `info`, `warn` and `error` as `log` has, for events of type `E` only:
 
 ```kavach
+use std.log
+
 type Retrying: LogEvent {
     attempt: Int
 }

@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Every conformance test and example must type-check as the spec says.
+//! Every conformance test, example and whole program in the spec must
+//! type-check as the spec says.
 
 use kavach_driver::{Config, Options, Severity, compile, compile_sources, project_sources};
 use std::fs;
@@ -133,17 +134,10 @@ fn check_program(path: &Path) -> Vec<String> {
         if later(&src) {
             return Vec::new();
         }
-        // Compiled as a program is, with the standard library modules
-        // every program has; only this file's errors count. By its path,
-        // so its embedded files are found beside it (spec 10.16).
-        let c = compile(&src, &path.to_string_lossy(), Options::default());
-        let errors: Vec<(usize, String)> = c
-            .messages
-            .iter()
-            .filter(|m| m.severity == Severity::Error && c.is_own(m.span.start))
-            .map(|m| (c.location(m.span.start).1, m.text.clone()))
+        // By its path, so its embedded files are found beside it (spec 10.16).
+        return check_file(&name, &src, &path.to_string_lossy())
+            .into_iter()
             .collect();
-        return report(&name, &src, &errors).into_iter().collect();
     };
     if sources.iter().any(|s| later(&s.text)) {
         return Vec::new();
@@ -176,6 +170,129 @@ fn check_program(path: &Path) -> Vec<String> {
         problems.extend(report(&format!("{project}/{inside}"), &s.text, &here));
     }
     problems
+}
+
+/// What differs from the markers in the one file `src`, compiled as a
+/// program is: see `errors`.
+fn check_file(name: &str, src: &str, path: &str) -> Option<String> {
+    report(name, src, &errors(src, path))
+}
+
+/// The errors (line, text) in the one file `src` at `path`, compiled as a
+/// program is, with the standard library modules every program has; only
+/// this file's errors count.
+fn errors(src: &str, path: &str) -> Vec<(usize, String)> {
+    let c = compile(src, path, Options::default());
+    (c.messages.iter())
+        .filter(|m| m.severity == Severity::Error && c.is_own(m.span.start))
+        .map(|m| (c.location(m.span.start).1, m.text.clone()))
+        .collect()
+}
+
+/// Errors that show a program leans on what its block doesn't show: a
+/// name defined in another block, a module of its project, an embedded
+/// file or a package setting. Such a block is a piece, and isn't checked.
+const PIECE: [&str; 5] = [
+    "is not defined",
+    "is not a known type",
+    "there is no module",
+    "paths start at the package's root",
+    "doesn't allow `unsafe`",
+];
+
+/// Programs the spec shows that the compiler doesn't take yet, as their
+/// section says (*Not built yet*): the page, and a line of the program.
+const NOT_BUILT: [(&str, &str); 1] = [
+    // 2.22: `fs.lines` still gives `Lines`, not a stream.
+    ("02-types/22-streams.md", "fs.lines(\"server.log\").count("),
+];
+
+/// Every whole program in the spec, a `kavach` block with a `fn main`,
+/// compiles, but on the lines marked `// error` or `// compile error`,
+/// each of which has an error (the spec's words for it may differ from
+/// the compiler's). A block that leans on code it doesn't show (`PIECE`)
+/// is skipped, as are blocks without `fn main`: they are pieces.
+#[test]
+fn spec_programs_check() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/spec");
+    let mut pages = Vec::new();
+    md_files(&root, &mut pages);
+    let mut programs = Vec::new();
+    for page in &pages {
+        let text = fs::read_to_string(page).unwrap();
+        let name = page.strip_prefix(&root).unwrap().to_string_lossy();
+        let name = name.replace('\\', "/");
+        for (line, src) in kavach_blocks(&text) {
+            let not_built = (NOT_BUILT.iter()).any(|(p, l)| *p == name && src.contains(l));
+            if src.lines().any(|l| l.starts_with("fn main(")) && !not_built {
+                programs.push((format!("{name}:{line}"), src));
+            }
+        }
+    }
+    let path = root.join("program.kav").to_string_lossy().to_string();
+    let checked = in_parallel(&programs, |(name, src)| {
+        let errors = errors(src, &path);
+        if (errors.iter()).any(|(_, t)| PIECE.iter().any(|p| t.contains(p))) {
+            return None;
+        }
+        let marked: Vec<usize> = (src.lines().enumerate())
+            .filter(|(_, l)| l.contains("// error") || l.contains("// compile error"))
+            .map(|(i, _)| i + 1)
+            .collect();
+        let mut wrong: Vec<String> = (marked.iter())
+            .filter(|l| !errors.iter().any(|(e, _)| e == *l))
+            .map(|l| format!("line {l}: no error"))
+            .collect();
+        wrong.extend(
+            (errors.iter())
+                .filter(|(l, _)| !marked.contains(l))
+                .map(|(l, t)| format!("line {l}, not marked: {t:?}")),
+        );
+        Some((!wrong.is_empty()).then(|| format!("{name}:\n  {}", wrong.join("\n  "))))
+    });
+    let whole = checked.iter().flatten().count();
+    let problems: Vec<String> = checked.into_iter().flatten().flatten().collect();
+    assert!(whole > 40, "only {whole} whole programs checked");
+    assert!(
+        problems.is_empty(),
+        "{} spec programs differ from their markers:\n{}",
+        problems.len(),
+        problems.join("\n")
+    );
+}
+
+fn md_files(dir: &Path, out: &mut Vec<PathBuf>) {
+    for entry in fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_dir() {
+            md_files(&path, out);
+        } else if path.extension().is_some_and(|e| e == "md") {
+            out.push(path);
+        }
+    }
+}
+
+/// Each ` ```kavach ` block in the Markdown `text`: the line its fence is
+/// on, and its code, without the fence's indent (a block in a list).
+fn kavach_blocks(text: &str) -> Vec<(usize, String)> {
+    let mut blocks = Vec::new();
+    let mut open: Option<(usize, usize, String)> = None;
+    for (i, line) in text.lines().enumerate() {
+        match &mut open {
+            None if line.trim_start() == "```kavach" => {
+                let indent = line.len() - line.trim_start().len();
+                open = Some((i + 1, indent, String::new()));
+            }
+            None => {}
+            Some(_) if line.trim() == "```" => blocks.extend(open.take().map(|(l, _, s)| (l, s))),
+            Some((_, indent, src)) => {
+                let cut = line.len() - line.trim_start().len();
+                src.push_str(&line[cut.min(*indent)..]);
+                src.push('\n');
+            }
+        }
+    }
+    blocks
 }
 
 /// The differences in the file `name`, if any, as one problem.

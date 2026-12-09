@@ -12,7 +12,7 @@ fn main() ! Error uses Audio, Fs.read {
     const boom = try audio.decode(try fs.read_bytes("boom.ogg"))
     const music = try audio.decode(try fs.read_bytes("theme.wav"))
     const theme = try audio.play(music, volume: 0.6, looped: true)
-    try audio.play(boom, pan: -0.5)
+    const _ = try audio.play(boom, pan: -0.5)
     theme.set_volume(0.3)
 }
 ```
@@ -60,8 +60,8 @@ use std.audio
 fn start_level(drum: Sound, music: Sound) ! AudioError uses Audio {
     const beat = 24_000                                  // half a second, at 48,000 a second
     const first = audio.now() + 4_800                    // 0.1 s ahead: time to hand the voices over
-    try audio.play(drum, at: first)
-    try audio.play(drum, at: first + beat)
+    const _ = try audio.play(drum, at: first)
+    const _ = try audio.play(drum, at: first + beat)
     const theme = try audio.play(music, volume: 0.0, looped: true, at: first)
     theme.ramp(0.8, 2.0)                                 // from silence to 0.8 over two seconds
 }
@@ -185,8 +185,8 @@ fn main() ! AudioError uses Audio {
     for _ in 0..960 {
         quiet.push(Float32(0.0))
     }
-    try audio.play(try heard(dec, send_frame(enc, quiet)))
-    try audio.play(try heard(dec, none))           // the next packet was lost
+    const _ = try audio.play(try heard(dec, send_frame(enc, quiet)))
+    const _ = try audio.play(try heard(dec, none)) // the next packet was lost
 }
 ```
 
@@ -217,7 +217,7 @@ fn main() ! AudioError uses Audio {
   ```kavach
   const odd = audio.sound([Float32(0.5), Float32(0.5), Float32(0.5)], 48_000, 2)   // panics: 3 samples, 2 channels
   ```
-- Letting a `Voice` go doesn't stop it, so `audio.play(boom)` alone plays the whole sound. Letting a `Sound` go while it plays plays it to its end.
+- Letting a `Voice` go doesn't stop it, so `const _ = try audio.play(boom)` plays the whole sound. Letting a `Sound` go while it plays plays it to its end.
 - Generated tests (11.5) skip functions that use `Audio` or `Microphone`, so a test run plays and records nothing.
 
 ## Open questions

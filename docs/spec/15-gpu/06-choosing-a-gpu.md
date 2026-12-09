@@ -24,6 +24,7 @@ gpu(1) fn shade(x: Float32) -> Float32 {     // this function's maps on device 1
 }
 
 fn main() uses Console, Gpu {
+    const xs = [Float32(1.0), Float32(2.0), Float32(3.0)]
     const devices = gpu.devices()            // [GpuDevice], the best first
     for d in devices {
         print(`{d.index}: {d.name} ({d.vendor})`)
