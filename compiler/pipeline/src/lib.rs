@@ -11,9 +11,11 @@
 //! themselves, so each of them checks and builds a program the same way.
 
 mod app;
+mod board;
 mod native;
 
 pub use app::app_info;
+pub use board::{BoardError, board_program, build_board};
 pub use kavach_backend_cranelift::Change;
 pub use kavach_backend_wgsl::check as check_shaders;
 pub use kavach_lower::{Library, Unsupported, library};

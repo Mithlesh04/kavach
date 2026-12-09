@@ -2191,6 +2191,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "kavach-runtime-bare"
+version = "0.2.0"
+dependencies = [
+ "kavach-kir",
+ "kavach-runtime-core",
+]
+
+[[package]]
 name = "kavach-runtime-core"
 version = "0.2.0"
 dependencies = [

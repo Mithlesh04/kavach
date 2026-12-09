@@ -34,6 +34,12 @@ pub struct BuildConfig {
     pub file_types: Vec<FileType>,
     /// `[build.release]` (chapter 7): accepted, not read yet.
     pub release: Option<toml::Value>,
+    /// The board package the program is built for (spec 10.19).
+    pub board: Option<String>,
+    /// How many tasks a board program may run at once (spec 10.19).
+    pub tasks: Option<u32>,
+    /// The bytes of each task's stack on a board (spec 10.19).
+    pub task_stack: Option<u32>,
 }
 
 impl Default for BuildConfig {
@@ -50,6 +56,9 @@ impl Default for BuildConfig {
             url_schemes: Vec::new(),
             file_types: Vec::new(),
             release: None,
+            board: None,
+            tasks: None,
+            task_stack: None,
         }
     }
 }

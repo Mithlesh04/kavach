@@ -24,6 +24,10 @@ Every command that reads `kavach.toml` (`run`, `build`, `test`, `check` and the 
 | `[build]` | `identifier` | a reversed domain, such as `"com.example.notes"` | `"local.<name>"` | 10.17: the macOS bundle identifier |
 | `[build]` | `url_schemes` | a list of URL schemes, such as `["notes"]` | `[]` | 10.17: the links the app opens |
 | `[build]` | `file_types` | a list of `{ name = "…", extensions = ["…"] }` | `[]` | 10.17: the kinds of file the app opens |
+| `[build]` | `board` | a dependency's name | none | 10.19: builds the program for that board package, with the `no_heap` profile |
+| `[build]` | `tasks` | a whole number, 1 or more | `4` | 10.19: the task stacks a board program has; *not built yet* |
+| `[build]` | `task_stack` | a whole number of bytes | `2048` | 10.19: each task stack's size on a board; *not built yet* |
+| `[board]` | `target`, `cpu`, `linker_script`, `run` | text; `run` a list of text | none; `run` `[]` | 10.19: only in a board package |
 | `[limits]` | `file_lines` | a whole number | `500` | 12.1 |
 | `[limits]` | `fn_lines` | a whole number | `80` | 12.1 |
 | `[limits]` | `level` | `"error"`, `"warn"`, `"off"` | `"error"` | 12.1 |
@@ -84,6 +88,9 @@ For running programs:
 | `SOURCE_DATE_EPOCH` | a whole number of seconds since 1970 | The moment `kavach build` writes into the program, instead of the clock's | 10.5 |
 | `KAVACH_LLVM_BIN` | a folder | Where LLVM's tools are | 10.5 |
 | `KAVACH_RUNTIME_LIB` | a file's path | Where the runtime library is, for linking | 10.5 |
+| `KAVACH_BARE_RUNTIME` | a file's path | Where a board's runtime library is, built for its processor | 10.19 |
+| `KAVACH_BOARD_CC` | a program | The C compiler for a board's C files, instead of `clang` | 10.19 |
+| `KAVACH_BOARD_LD` | a program | The linker of a board build, instead of `rust-lld` | 10.19 |
 | `KAVACH_UNPACKED` | a folder | Where a program built with `--compress` unpacks itself | 10.5 |
 | `KAVACH_CORES` | a whole number, 1 or more | The most cores the program uses: `on cores` loops, `spawn cores` tasks, a big `sort` or matrix product, and `system.cores()`; never more than the machine gives it. 0, or a value that isn't a whole number, stops the program when it starts, with exit code 2 | 4.9 |
 | `KAVACH_SERIAL` | any value | The same as `KAVACH_CORES=1`, and wins over `KAVACH_CORES` | 4.9 |

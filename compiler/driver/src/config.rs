@@ -315,6 +315,8 @@ pub struct Config {
     pub env: EnvConfig,
     pub workspace: Option<toml::Value>,
     pub architecture: Option<toml::Value>,
+    /// A board package's `[board]`, read by `board::of_file` (spec 10.19).
+    pub board: Option<toml::Value>,
     /// The folder `kavach.toml` was found in; `None` without one.
     #[serde(skip)]
     pub root: Option<PathBuf>,

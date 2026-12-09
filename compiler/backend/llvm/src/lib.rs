@@ -11,6 +11,8 @@
 //! `library.rs` builds shared libraries the same way (decision 0026).
 
 mod assign;
+pub mod board;
+mod board_emit;
 mod branches;
 mod bytes;
 mod calls;
@@ -81,13 +83,14 @@ pub fn build(program: &Program, out: &Path, exe: kavach_link::Exe) -> Result<(),
 
 /// The whole program as LLVM IR text.
 pub fn emit(program: &Program) -> String {
-    let (m, body) = emit_body(program);
+    let (m, body) = emit_body(program, None);
     m.finish(program, &body, &func::fn_name(program.entry as usize))
 }
 
 /// Every function as LLVM IR, and the module collecting declarations.
-pub(crate) fn emit_body(program: &Program) -> (module::Module, String) {
+pub(crate) fn emit_body(program: &Program, board: Option<&str>) -> (module::Module, String) {
     let mut m = module::Module::default();
+    m.board = board.map(String::from);
     m.fails = program.functions.iter().map(|f| f.fails).collect();
     m.closures = kavach_kir::borrows::closure_functions(&program.functions);
     m.c_names = program

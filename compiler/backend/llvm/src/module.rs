@@ -59,6 +59,8 @@ pub(crate) struct Module {
     /// How many loops are kept scalar (`scalar_loop`): each has its own
     /// loop metadata, `!100`, `!101`, ….
     scalar_loops: usize,
+    /// The board's target in a board build (spec 10.19, `board.rs`).
+    pub(crate) board: Option<String>,
 }
 
 impl Module {
@@ -187,16 +189,21 @@ impl Module {
         self.surround(body, "thread_local")
     }
 
-    fn surround(self, body: &str, tls: &str) -> String {
+    pub(crate) fn surround(self, body: &str, tls: &str) -> String {
         let mut out = String::new();
-        let triple = if cfg!(windows) {
-            "x86_64-pc-windows-msvc"
-        } else {
-            "x86_64-unknown-linux-gnu"
+        let triple = match &self.board {
+            Some(target) => target.as_str(),
+            None if cfg!(windows) => "x86_64-pc-windows-msvc",
+            None => "x86_64-unknown-linux-gnu",
         };
         let _ = writeln!(out, "target triple = \"{triple}\"\n");
+        // A board's runtime has no heap: its counts are always 0.
+        let place = match self.board {
+            Some(_) => "internal global i64 0",
+            None => "external global i64",
+        };
         for global in ["kv_pool", "kv_live", "kv_free_at_exit", "kv_drops_waiting"] {
-            let _ = writeln!(out, "@{global} = external global i64");
+            let _ = writeln!(out, "@{global} = {place}");
         }
         // Each thread's stack limit (`func.rs`): tasks run on several
         // threads at once. The runtime sets it through `kv_limit_slot`.
@@ -222,7 +229,8 @@ impl Module {
         out.push('\n');
         out.push_str(body);
         // The stack pointer, for the stack-overflow check (`func.rs`).
-        out.push_str("!0 = !{!\"rsp\"}\n");
+        let sp = if self.board.is_some() { "sp" } else { "rsp" };
+        let _ = writeln!(out, "!0 = !{{!\"{sp}\"}}");
         // Type-based alias tags (`heap.rs`): object headers and items
         // (list items, record fields) are never the same memory.
         out.push_str("!1 = !{!\"kavach\"}\n");

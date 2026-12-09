@@ -19,6 +19,7 @@ Code that is linked into every Kavach program and runs alongside it. Written in 
 | [process/](process/README.md) | Other programs for `std.process`, run with no shell as trees that end together, through each system's own calls (`kavach-runtime-process`, decision 0105) |
 | [matrix/](matrix/README.md) | The matrix product of `std.tensor`'s `@`: in one fixed order, or fast through `gemm`, on flat lists of numbers (`kavach-runtime-matrix`, decisions 0111 and 0136) |
 | [native/](native/README.md) | The run-time library of native programs: heap values, printing, panics; linked into executables (`kavach-runtime-native`) |
+| [bare/](bare/README.md) | The run-time library of programs built for a board: printing and panics with no heap and no operating system, through the board's C functions (`kavach-runtime-bare`, decision 0222) |
 | [unpack/](unpack/README.md) | Packed executables: the format and the small C starter that unpacks a program built with `kavach build --compress` (`kavach-runtime-unpack`, decision 0081) |
 | [plugin/](plugin/README.md) | `kavach-plugin-host`, the program each plugin runs in, beside the game, locked into a sandbox (spec 8.10, decision 0219) |
 | `memory/` | Empty: kept for allocation, arenas and cycle detection (debug) if they move out of `native/` |

@@ -399,7 +399,7 @@ impl FnEmit<'_> {
         lists
     }
 
-    fn print_text(&mut self, text: &str) {
+    pub(crate) fn print_text(&mut self, text: &str) {
         if text.is_empty() {
             return;
         }
@@ -412,7 +412,7 @@ impl FnEmit<'_> {
         );
     }
 
-    fn print_value(&mut self, e: &Expr) {
+    pub(crate) fn print_value(&mut self, e: &Expr) {
         let Some(v) = self.expr(e) else { return };
         match e.ty {
             Type::F64 => {

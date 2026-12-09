@@ -1,0 +1,23 @@
+[package]
+name = "kavach-runtime-bare"
+description = "The run-time library of programs built for a board (spec 10.19): printing, panics and tasks, with no heap and no operating system"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+# An `rlib` for the host, where only the tests use it. A board build
+# makes the archive with `cargo rustc -p kavach-runtime-bare --target
+# <target> --release --crate-type staticlib` (decision 0222).
+[lib]
+test = true
+
+[dev-dependencies]
+# The tests check that a board prints numbers and names types as every
+# other system does.
+kavach-runtime-core = { path = "../core" }
+kavach-kir = { path = "../../compiler/kir" }
+
+[lints]
+workspace = true

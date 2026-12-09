@@ -460,9 +460,7 @@ impl<'a> FnEmit<'a> {
     /// rather than on entry, a path that makes no call (a recursion's
     /// leaf) needs no stack frame.
     pub(crate) fn stack_check(&mut self, line: u32) {
-        self.m
-            .declare("llvm.read_register.i64", "i64", &["metadata"], false);
-        let sp = self.val("call i64 @llvm.read_register.i64(metadata !0)".into());
+        let sp = self.stack_pointer();
         let limit = self.val("load i64, ptr @kv_tls_limit".into());
         let low = self.val(format!("icmp ult i64 {sp}, {limit}"));
         let (bad, ok) = (self.label(), self.label());

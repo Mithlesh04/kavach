@@ -34,7 +34,11 @@ help: this is a bug in Kavach; please report it",
 
 /// The file and line of KIR's `line`, which counts the lines of all the
 /// program's files together.
-fn place<'a>(compiled: &'a kavach_driver::Compiled, path: &'a str, line: u32) -> (&'a str, usize) {
+pub(crate) fn place<'a>(
+    compiled: &'a kavach_driver::Compiled,
+    path: &'a str,
+    line: u32,
+) -> (&'a str, usize) {
     compiled
         .files
         .iter()
@@ -179,6 +183,10 @@ pub(crate) fn build(
     compress: Option<kavach_runtime_unpack::Method>,
     bundle: bool,
 ) -> ExitCode {
+    // A board's ELF file (spec 10.19).
+    if let Some(code) = crate::board::build(path, out) {
+        return code;
+    }
     let compiled = match load(path) {
         Ok(c) => c,
         Err(code) => return code,

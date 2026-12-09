@@ -13,6 +13,7 @@ pub mod catalog;
 mod encode;
 pub mod ir;
 mod list_layout;
+pub mod no_heap;
 mod rt_op;
 pub mod walk;
 

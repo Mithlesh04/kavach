@@ -29,7 +29,7 @@ pub fn build_library(
     let bin = tools().ok_or_else(|| {
         NotBuilt::Unsupported("LLVM's tools (`rustup component add llvm-tools`)".into())
     })?;
-    let (mut m, body) = crate::emit_body(program);
+    let (mut m, body) = crate::emit_body(program, None);
     let (path, path_len) = m.text(&program.path);
     let shapes_text = encode_shapes(&program.shapes);
     let (shapes, shapes_len) = m.text(&shapes_text);

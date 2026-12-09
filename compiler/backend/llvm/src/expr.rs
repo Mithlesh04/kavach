@@ -74,6 +74,10 @@ impl FnEmit<'_> {
                 let (a, b) = (self.expr(l)?, self.expr(r)?);
                 Some(self.ref_binary(*op, l.ty, &a, &b))
             }
+            ExprKind::Rt(kavach_kir::RtOp::PanicText, args) if self.m.board.is_some() => {
+                self.board_panic(&args[0], e.line);
+                None
+            }
             ExprKind::Rt(kavach_kir::RtOp::StrLen, args) => self.str_len(&args[0]),
             ExprKind::Rt(kavach_kir::RtOp::BytesLen, args) => self.bytes_len(&args[0]),
             ExprKind::Rt(kavach_kir::RtOp::BytesData, args) => self.embedded_bytes(&args[0], e.ty),

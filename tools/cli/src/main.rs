@@ -7,6 +7,7 @@
 mod approvals;
 mod audit;
 mod audit_verify;
+mod board;
 mod bundle;
 mod context;
 mod deps;
@@ -158,6 +159,9 @@ fn cli() -> ExitCode {
         ["build", path] => native::build(path, None, compress, bundle),
         ["build", path, "-o", out] => native::build(path, Some(out), compress, bundle),
         ["run", path, rest @ ..] if !path.starts_with("--") => {
+            if let Some(code) = board::run(path) {
+                return code;
+            }
             // `kavach run app.kav -- a b` and `kavach run app.kav a b` are the same.
             let rest = rest.strip_prefix(&["--"]).unwrap_or(rest);
             let args: Vec<String> = rest.iter().map(|a| a.to_string()).collect();

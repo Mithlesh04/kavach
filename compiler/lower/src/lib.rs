@@ -134,3 +134,13 @@ pub struct Unsupported {
     pub feature: String,
     pub line: u32,
 }
+
+/// Lowers a checked file with no optional pass on (spec 10.11): what a
+/// board build checks for the `no_heap` profile (spec 10.19), so an
+/// optimization never decides whether a program builds.
+pub fn lower_without_passes(
+    c: &kavach_driver::Compiled,
+) -> Result<kavach_kir::Program, Unsupported> {
+    let none = kavach_passes::PassSet::parse("none").unwrap_or_default();
+    lower::lower_passes(c, &[], none)
+}
