@@ -6,7 +6,8 @@
 //! conversion of a known value into a type it doesn't fit (`Int8(300)`),
 //! a `Decimal` or `BigInt` `/` or `%` by a known `0`, and arithmetic on
 //! known `Decimal<digits: d, places: p>` values whose result doesn't fit.
-//! And `clamp` with known bounds the wrong way round (14.2, 7.7).
+//! And `clamp` with known bounds the wrong way round (14.2, 7.7), and a
+//! `Duration` unit of a known number too large for it (`n.days`, 14.4).
 
 use super::{DIVIDE_BY_ZERO, Holds, Known};
 use crate::constants::fits;
@@ -226,6 +227,26 @@ impl Known<'_, '_> {
             let message =
                 "this always panics: contract failed: `clamp` needs `lo <= hi` (spec 14.2)";
             self.errors.push((e.span, message.to_string()));
+        }
+    }
+
+    /// `n.days` with a known `n` whose milliseconds don't fit in an `Int`
+    /// (spec 14.4): the run's overflow panic.
+    pub(super) fn unit(&mut self, e: &Expr, base: &Expr, name: &Ident) {
+        let Some((_, per)) = crate::DURATION_UNITS.iter().find(|(u, _)| *u == name.name) else {
+            return;
+        };
+        if self.whole(base) != Some(Prim::Int) {
+            return;
+        }
+        let Some(n) = self.value(base).filter(|n| fits(n, Prim::Int)) else {
+            return;
+        };
+        if !fits(&(&n * BigInt::from(*per)), Prim::Int) {
+            let message = format!(
+                "this always panics: integer overflow: {n} * {per} doesn't fit in Int: a `Duration` is a whole number of milliseconds (spec 14.4)"
+            );
+            self.errors.push((e.span, message));
         }
     }
 }

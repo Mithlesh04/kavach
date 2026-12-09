@@ -1,0 +1,19 @@
+// Rule: `const SAVE = …` at the top level gets one error, at its name, saying to write `save`; its reads get none.
+// Spec: 1.13, 1.5
+// expect compile error
+
+type Op = Load | Store
+
+const SAVE = (1, 2)          // error: `SAVE` is not a variant of any type
+
+fn label(op: Op) -> Int {
+    match op {
+        Op.Load => SAVE.0,
+        Op.Store => 2,
+    }
+}
+
+fn main() {
+    print(label(Op.Load))
+    print(`{SAVE}`)
+}

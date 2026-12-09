@@ -333,3 +333,32 @@ fn a_build_works_in_the_project_folder() {
     assert!(left.is_empty(), "left behind: {left:?}");
     let _ = std::fs::remove_dir_all(&base);
 }
+
+/// `check` gives the errors `run` stops on, word for word (spec 10.5): a
+/// constant named like a variant gets one error, and its reads none (1.13).
+#[test]
+fn check_and_run_give_the_same_errors() {
+    let base = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-same-errors-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&base);
+    std::fs::create_dir_all(&base).unwrap();
+    assert!(kavach(&base, &["new", "same-errors"]).status.success());
+    let root = base.join("same-errors");
+    let program = "tests/conformance/01-basics/constants-named-like-variants-get-one-error.kav";
+    let program = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .join(program);
+    std::fs::copy(program, root.join("src/main.kav")).unwrap();
+    let errors = |args: &[&str]| {
+        let out = kavach(&root, args);
+        assert_eq!(out.status.code(), Some(1), "{args:?}");
+        String::from_utf8_lossy(&out.stderr).into_owned()
+    };
+    for file in [&[][..], &["src/main.kav"]] {
+        let check = errors(&[&["check"][..], file].concat());
+        assert!(check.contains("`SAVE` is not a variant"), "{check}");
+        assert!(!check.contains("not defined"), "{check}");
+        assert_eq!(errors(&[&["run"][..], file].concat()), check, "{file:?}");
+    }
+    let _ = std::fs::remove_dir_all(&base);
+}

@@ -15,7 +15,8 @@
 //! `always_panics/contracts.rs`), and `.unwrap()` on a value known to be
 //! `none`. So are a unary `-`, `**` and a shift of known values that
 //! always panic (`always_panics/powers.rs`). Other number types' are in
-//! `always_panics/numbers.rs`.
+//! `always_panics/numbers.rs`, with a `Duration` unit (`n.days`) whose
+//! milliseconds don't fit in an `Int`.
 
 use crate::checker::Checker;
 use crate::constants::fits;
@@ -484,6 +485,11 @@ impl VisitMut for Known<'_, '_> {
             }
             ExprKind::Index { base, index } => self.each_round(|k| k.index(e, base, index)),
             ExprKind::Unary(UnaryOp::Neg, x) => self.each_round(|k| k.negate(e, x)),
+            ExprKind::Field {
+                base,
+                name,
+                optional: false,
+            } => self.each_round(|k| k.unit(e, base, name)),
             _ => {}
         }
     }

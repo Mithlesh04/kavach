@@ -111,6 +111,24 @@ impl Resolver {
                 ItemKind::Use(_) | ItemKind::Extend(_) | ItemKind::Test(_) => {}
             }
         }
+        // `const SAVE = …`: a capital letter makes the name a variant, and
+        // walking the pattern says to write `save` (spec 1.5). The name is
+        // still defined, so its reads get no second error.
+        for item in items {
+            if let ItemKind::Stmt(s) = &item.kind
+                && let StmtKind::Let {
+                    mutable: false,
+                    pattern,
+                    ..
+                } = &s.kind
+                && let PatternKind::Variant { path, fields: None } = &pattern.kind
+                && let [id] = path.segments.as_slice()
+                && !self.variants.contains_key(&id.name)
+                && self.lookup(&id.name).is_none()
+            {
+                self.define(id, DefKind::Local { mutable: false });
+            }
+        }
     }
 
     pub(crate) fn item(&mut self, item: &Item) {

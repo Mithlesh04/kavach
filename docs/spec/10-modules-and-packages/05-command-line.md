@@ -6,7 +6,7 @@
 | `kavach run` | Compile quickly and run (a project, or one file: 10.9) |
 | `kavach run --dry-run` | Run without executing capability calls |
 | `kavach run --native` | Compile to machine code first, as `build` does, then run |
-| `kavach check [file]` | Only check the program for errors and warnings, without running it (13.6); `--format json` gives one JSON line per message |
+| `kavach check [file]` | Only check the program for errors and warnings, without running it (13.6): the same errors `kavach run` stops on; `--format json` gives one JSON line per message |
 | `kavach run --record <journal>` / `kavach run --replay <journal>` | Run, writing down what the program gets from outside (the clock, random numbers, environment variables, files read); or run again with the answers the journal holds (10.18) |
 | `kavach run --watch` | Run, and run again each time a `.kav` file, `kavach.toml`, an embedded file or a file the program read changes: the running program is stopped first (below) |
 | `kavach run --hot` | Run, and swap in each function changed in a `.kav` file while the program goes on, keeping its values (below); `kavach run --hot --native` does it in native code |

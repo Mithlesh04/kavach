@@ -1,0 +1,11 @@
+// Rule: A `Duration` unit of a number known while compiling, whose milliseconds don't fit in an `Int`, always fails, so it is a compile error.
+// Spec: 14.4
+// expect compile error
+
+use std.time
+
+fn main() {
+    print(200_000_000_000_000.days.ms)     // error: integer overflow: 200000000000000 * 86400000
+    const count = 3_000_000_000_000
+    print(count.hours.ms)                  // error: doesn't fit in Int
+}
