@@ -159,18 +159,20 @@ fn check(
 /// green, blue and opacity, in sRGB), row by row from the top: its
 /// number, or why there is none.
 pub fn texture(width: u32, height: u32, pixels: &[u8]) -> Result<i64, String> {
-    texture_of((width, height, 1), pixels, 4, Sampling::default())
+    texture_of((width, height, 1), pixels, 4, Sampling::default(), false)
 }
 
 /// A texture of `channels` bytes a pixel (4, as `texture` takes, or 1,
 /// a value from 0 to 1 each, not a colour), sampled as `sampling` says,
-/// `size` its width, height and layers, one after another in `pixels`:
-/// its number, or why there is none (spec 14.24.1, 15.3).
+/// `size` its width, height and layers, one after another in `pixels`,
+/// with `mipmaps` the GPU makes or not: its number, or why there is none
+/// (spec 14.24.1, 15.3).
 pub fn texture_of(
     size: (u32, u32, u32),
     pixels: &[u8],
     channels: u32,
     sampling: Sampling,
+    mipmaps: bool,
 ) -> Result<i64, String> {
     check(size, channels, pixels)?;
     let (width, height, layers) = size;
@@ -183,7 +185,11 @@ pub fn texture_of(
     let texture = g.device.create_texture(&wgpu::TextureDescriptor {
         label: Some("kavach texture"),
         size,
-        mip_level_count: 1,
+        mip_level_count: if mipmaps {
+            crate::mips::levels(width, height)
+        } else {
+            1
+        },
         sample_count: 1,
         dimension: wgpu::TextureDimension::D2,
         // Sampled as linear colors, which the screen's sRGB turns back;
@@ -193,7 +199,14 @@ pub fn texture_of(
         } else {
             wgpu::TextureFormat::Rgba8UnormSrgb
         },
-        usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+        // Mipmaps are drawn from the level before (`mips.rs`).
+        usage: wgpu::TextureUsages::TEXTURE_BINDING
+            | wgpu::TextureUsages::COPY_DST
+            | if mipmaps {
+                wgpu::TextureUsages::RENDER_ATTACHMENT
+            } else {
+                wgpu::TextureUsages::empty()
+            },
         view_formats: &[],
     });
     g.queue.write_texture(
@@ -206,6 +219,7 @@ pub fn texture_of(
         },
         size,
     );
+    crate::mips::make(g, &texture);
     let (view, all, cube) = views(&texture);
     let n = keep(g, Arc::new(view), Some(texture), sampling, channels);
     if let Some(k) = textures().all.get_mut(&n) {
@@ -256,6 +270,7 @@ pub fn update(n: i64, at: (u32, u32), size: (u32, u32), pixels: &[u8]) -> Result
             depth_or_array_layers: 1,
         },
     );
+    crate::mips::make(g, texture);
     Ok(())
 }
 

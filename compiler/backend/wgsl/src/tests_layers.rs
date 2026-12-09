@@ -147,8 +147,8 @@ fn a_texture_is_read_by_layer() {
     }
     let n = render::pipeline(&pipeline_of(LAYERED)).expect("a layout");
     let rgb = [[255, 0, 0], [0, 255, 0], [0, 0, 255]];
-    let skins =
-        texture::texture_of((1, 1, 3), &solid(&rgb, 1), 4, Default::default()).expect("a texture");
+    let skins = texture::texture_of((1, 1, 3), &solid(&rgb, 1), 4, Default::default(), false)
+        .expect("a texture");
     let all = square(&[]);
     for (layer, want) in [
         (0, rgb[0]),
@@ -188,7 +188,8 @@ fn a_cube_map_is_read_by_direction() {
     for c in &colors {
         faces.extend(solid(&[*c, [0, 0, 0], [0, 0, 0], [0, 0, 0]], 1));
     }
-    let cube = texture::texture_of((2, 2, 6), &faces, 4, Default::default()).expect("a cube");
+    let cube =
+        texture::texture_of((2, 2, 6), &faces, 4, Default::default(), false).expect("a cube");
     let flat = texture::texture(1, 1, &[0, 0, 0, 255]).expect("a texture");
     // The direction to each face's top left pixel (spec 15.3's table).
     let top_left: [[f32; 3]; 6] = [

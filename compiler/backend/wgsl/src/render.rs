@@ -253,6 +253,10 @@ pub(crate) fn module(
     }
 
     let mut module = first;
+    if !textures.is_empty() {
+        // A texture read in an `if` picks its mipmap level (`texture.rs`).
+        module.push_str("diagnostic(off, derivative_uniformity);\n");
+    }
     // Checked arithmetic, with nothing to tell when it would panic.
     let helpers = &PRELUDE[PRELUDE.find("fn add_i")?..];
     module.push_str("var<private> halted: bool;\nfn halt(code: u32, a: u32, b: u32, line: u32) { halted = true; }\nfn rk_hidden() -> u32 { return u32(halted); }\n");

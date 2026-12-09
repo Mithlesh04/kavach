@@ -165,7 +165,8 @@ crate::rt_data::entry!(kv_rt_draw, |op, a, b, c, _code, line| {
             }
         }
         // `a` the list (owned) of width, height, channels, 1 for nearest
-        // the edges' number and layers; the pixels in list `b` (owned).
+        // the edges' number, layers and 1 for mipmaps; the pixels in list
+        // `b` (owned).
         RtOp::DrawTexture => {
             let s = ints(a);
             let part = |k: usize| fit(s.get(k).copied().unwrap_or(0));
@@ -180,6 +181,7 @@ crate::rt_data::entry!(kv_rt_draw, |op, a, b, c, _code, line| {
                 &pixels,
                 part(2),
                 sampling,
+                part(6) == 1,
             )
             .unwrap_or_else(|why| fail(&why))
         }

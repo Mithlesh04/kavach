@@ -101,7 +101,7 @@ frame.draw(tiles, square, textures: [skin])
 - A color from `sample` is blended between the four pixels nearest the spot, red, green, blue and opacity, each from 0 to 1. A spot past an edge takes the edge's pixels, unless the texture was made with other `edges:` (below).
 - A texture's colors are in sRGB, as image files and screens have them: a texture sampled and drawn as it is shows its own pixels.
 - `frame.draw` gives one texture for each `Texture` the fragment fn takes, in order, as `textures:`. Leaving `textures:` out when the fragment fn takes one is a compile error; a list of another length is a panic.
-- `sample`, `sample_dir` and `sample_compare` (below) are the calls on a `Texture` a `gpu fn` can make, and only a `gpu fragment fn` takes textures. On the CPU, `sample` reads the same pixels and gives the same colors, up to rounding.
+- `sample`, `sample_dir` and `sample_compare` (below) are the calls on a `Texture` a `gpu fn` can make, and only a `gpu fragment fn` takes textures. On the CPU, `sample` reads the same pixels and gives the same colors, up to rounding, except for a texture with mipmaps drawn smaller than it is (14.24.1).
 
 **Past the edges.** A floor or a wall shows one small picture many times over. `gpu.texture(…, edges: Edges.Repeat)` makes a texture whose `sample` past an edge reads the texture again, so `u` from 0 to 4 shows it four times across:
 

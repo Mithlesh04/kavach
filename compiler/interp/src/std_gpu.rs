@@ -340,6 +340,7 @@ impl<'a> Interp<'a> {
                     &pixels,
                     fit(2),
                     sampling,
+                    fit(6) == 1,
                 );
                 return number(made, self);
             }

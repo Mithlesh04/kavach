@@ -400,6 +400,7 @@ pub use map::{map, map_range, out_width, prepare, read};
 mod kept;
 pub mod ktx2;
 mod late;
+mod mips;
 pub use kept::{on_full, send, write};
 mod later;
 mod pipeline;

@@ -274,6 +274,11 @@ pub(crate) const BUILTIN: &[(&str, &str, &str)] = &[
         include_str!("../../../stdlib/system/system.kav"),
     ),
     (
+        "std/gpu/devices.kav",
+        "std.gpu.devices",
+        include_str!("../../../stdlib/gpu/devices.kav"),
+    ),
+    (
         "std/gpu.kav",
         "std.gpu",
         include_str!("../../../stdlib/gpu/gpu.kav"),

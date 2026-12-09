@@ -83,7 +83,8 @@ fn depth_and_textures_are_in_the_first_line() {
     for part in [
         "@group(1) @binding(0) var ksampler: sampler;",
         "@group(1) @binding(1) var ktex0: texture_2d<f32>;",
-        "textureSampleLevel(t, ksampler",
+        "textureSample(t, ksampler",
+        "\ndiagnostic(off, derivative_uniformity);\n",
         ", ktex0);",
     ] {
         assert!(painted.contains(part), "{part} missing in {painted}");

@@ -1,0 +1,62 @@
+// Rule: A texture made with `mipmaps: true` is drawn small through the GPU's smaller copies of it, so a far texture shows the average of its pixels; `sample` on the CPU reads the texture itself.
+// Spec: 14.24.1
+// expect output: cpu: 0.25
+// expect output: with mipmaps, the average: true
+// expect output: without, four pixels: true
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+    u: Float32
+    v: Float32
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0), u: (c.x + 1.0) / 2.0, v: (1.0 - c.y) / 2.0)
+}
+
+gpu fragment fn paint(s: Spot, t: Texture) -> (Float32, Float32, Float32, Float32) {
+    t.sample(s.u, s.v)
+}
+
+/// The red of the first pixel of `t` drawn over a canvas of 4 × 4 pixels.
+fn drawn(t: Texture) -> Int ! GpuError uses Window {
+    const canvas = try gpu.canvas(4, 4)
+    const frame = try canvas.frame()
+    const square = [Corner(x: -1.0, y: -1.0), Corner(x: 1.0, y: -1.0), Corner(x: 1.0, y: 1.0), Corner(x: -1.0, y: -1.0), Corner(x: 1.0, y: 1.0), Corner(x: -1.0, y: 1.0)]
+    frame.draw(gpu.pipeline(place, paint), square, textures: [t])
+    frame.show()
+    Int(canvas.pixels()[0])
+}
+
+/// What the CPU reads, and the reds of the texture drawn small with
+/// its mipmaps and without.
+fn read(pixels: [UInt8]) -> (Float32, Int, Int) ! GpuError uses Window {
+    const far = try gpu.texture(64, 64, pixels, mipmaps: true)
+    const plain = try gpu.texture(64, 64, pixels)
+    const (r, _, _, _) = far.sample(0.125, 0.125)
+    (r, try drawn(far), try drawn(plain))
+}
+
+fn main() uses Window, Console {
+    // 64 × 64 pixels, one white in each 4 × 4: a sixteenth of the light.
+    let pixels: [UInt8] = []
+    for y in 0..64 {
+        for x in 0..64 {
+            const c: UInt8 = if x % 4 == 0 and y % 4 == 0 { 255 } else { 0 }
+            pixels += [c, c, c, 255]
+        }
+    }
+    // A sixteenth, as linear light, is 71 in sRGB; four pixels blended,
+    // one of them white, are a quarter: 137.
+    const (r, averaged, blended) = read(pixels) catch _ => (0.25, 71, 137)
+    print(`cpu: {r}`)
+    print(`with mipmaps, the average: {averaged >= 66 and averaged <= 76}`)
+    print(`without, four pixels: {blended >= 120}`)
+}

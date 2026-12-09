@@ -1,0 +1,71 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.gpu.devices (spec 14.24.5, 15.6): the GPUs the program could use,
+// and what the one that draws can do. `std.gpu` brings this in and
+// gives each name as its own: `gpu.limits()`, `gpu.devices()`.
+
+use std.gpu
+use std.gpu.{GpuError}
+use std.system.{GpuKind}
+use std.window
+
+/// What the GPU that draws can do (spec 14.24.5), and which GPU it is.
+pub type GpuLimits {
+    /// Its number, as `gpu.devices()` lists them.
+    pub device: Int
+
+    /// Whether it is a software GPU, which drawing fell back to or a
+    /// setting chose (spec 14.24.3).
+    pub software: Bool
+
+    /// The widest and highest texture, in pixels.
+    pub texture_size: Int
+
+    /// The most textures one fragment fn reads.
+    pub textures: Int
+
+    /// The most fields of a vertex and its instance together.
+    pub vertex_fields: Int
+
+    /// The most bytes of one list on the GPU.
+    pub buffer_bytes: Int
+
+    /// The most bytes of a list one `gpu fn` reads or writes at once.
+    pub list_bytes: Int
+
+    /// The most bytes of a draw's shared value.
+    pub shared_bytes: Int
+}
+
+/// What the GPU that draws can do, and which GPU it is: one drawing
+/// fell back to too (spec 14.24.5).
+pub fn limits() -> GpuLimits ! GpuError uses Window {
+    const l = try gpu.limits_id()
+    GpuLimits(device: l[0], software: l[1] == 1, texture_size: l[2], textures: l[3], vertex_fields: l[4], buffer_bytes: l[5], list_bytes: l[6], shared_bytes: l[7])
+}
+
+/// One GPU the program could use: its number from 0, as `system.gpus()`
+/// lists them, with its name, maker, kind and interface (spec 15.6).
+pub type GpuDevice {
+    pub index: Int
+    pub name: String
+    pub vendor: String
+    pub kind: GpuKind
+    pub backend: String
+}
+
+/// Each GPU the program could use, the best first, to choose one with
+/// `gpu.on(device) { … }` or `xs.map(f, on: device)` (spec 15.6).
+pub fn devices() -> [GpuDevice] uses Gpu {
+    const texts = gpu.devices_id()
+    let out: [GpuDevice] = []
+    let i = 0
+    while i + 3 < texts.len() {
+        const kind = GpuKind.parse(texts[i + 2]) ?? GpuKind.Other
+        out.push(GpuDevice(index: i / 4, name: texts[i], vendor: texts[i + 1], kind: kind, backend: texts[i + 3]))
+        i += 4
+    }
+    out
+}

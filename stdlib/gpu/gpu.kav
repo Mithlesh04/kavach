@@ -12,6 +12,7 @@ use std.gpu
 use std.math
 use std.system
 use std.window
+pub use std.gpu.devices.{GpuLimits, limits, GpuDevice, devices}
 
 /// Why there is nothing to draw into: no GPU, a window that can't be
 /// drawn into, or a frame that can't be had now; a texture file that
@@ -305,6 +306,10 @@ pub type Texture: Drop {
     /// square ones are a cube map (spec 15.3).
     pub layers: Int = 1
 
+    /// With smaller copies the GPU made, which a fragment fn reads when
+    /// it is drawn small; `sample` here reads the texture itself.
+    pub mipmaps: Bool = false
+
     invariant width >= 1 and width <= 8192 and height >= 1 and height <= 8192
     invariant channels == 1 or channels == 4
     invariant layers >= 1 and layers <= 256
@@ -425,12 +430,13 @@ pub type Texture: Drop {
 /// A picture for fragment fns to read (spec 15.3): `pixels` are four for
 /// each pixel (red, green, blue and opacity, in sRGB), or one (a value),
 /// row by row from the top, for each of its `layers` in turn; sampled
-/// blended, or to the `nearest` pixel; past its edges, as `edges` says.
-pub fn texture(width: Int, height: Int, pixels: [UInt8], channels: Int = 4, nearest: Bool = false, edges: Edges = Edges.Clamp, layers: Int = 1) -> Texture ! GpuError uses Window
+/// blended, or to the `nearest` pixel; past its edges, as `edges` says;
+/// with `mipmaps` the GPU makes or not (spec 14.24.1).
+pub fn texture(width: Int, height: Int, pixels: [UInt8], channels: Int = 4, nearest: Bool = false, edges: Edges = Edges.Clamp, layers: Int = 1, mipmaps: Bool = false) -> Texture ! GpuError uses Window
     require width >= 1 and width <= 8192 and height >= 1 and height <= 8192 and (channels == 1 or channels == 4) and layers >= 1 and layers <= 256 and pixels.len() == width * height * channels * layers
 {
-    const id = try gpu.texture_id([width, height, channels, if nearest { 1 } else { 0 }, edges_number(edges), layers], pixels)
-    Texture(id: id, width: width, height: height, pixels: pixels, channels: channels, nearest: nearest, edges: edges, layers: layers)
+    const id = try gpu.texture_id([width, height, channels, if nearest { 1 } else { 0 }, edges_number(edges), layers, if mipmaps { 1 } else { 0 }], pixels)
+    Texture(id: id, width: width, height: height, pixels: pixels, channels: channels, nearest: nearest, edges: edges, layers: layers, mipmaps: mipmaps)
 }
 
 /// Changes the part of `t` from pixel `x`, `y`, `width` × `height`
@@ -457,63 +463,4 @@ pub fn update(inout t: Texture, x: Int, y: Int, width: Int, height: Int, pixels:
 pub fn compressed_texture(file: Bytes, edges: Edges = Edges.Clamp) -> Texture ! GpuError uses Window {
     const parts = try gpu.compressed_id(file, edges_number(edges))
     Texture(id: parts[0], width: parts[1], height: parts[2], pixels: [], gpu_only: true, edges: edges)
-}
-
-/// What the GPU that draws can do (spec 14.24.5), and which GPU it is.
-pub type GpuLimits {
-    /// Its number, as `gpu.devices()` lists them.
-    pub device: Int
-
-    /// Whether it is a software GPU, which drawing fell back to or a
-    /// setting chose (spec 14.24.3).
-    pub software: Bool
-
-    /// The widest and highest texture, in pixels.
-    pub texture_size: Int
-
-    /// The most textures one fragment fn reads.
-    pub textures: Int
-
-    /// The most fields of a vertex and its instance together.
-    pub vertex_fields: Int
-
-    /// The most bytes of one list on the GPU.
-    pub buffer_bytes: Int
-
-    /// The most bytes of a list one `gpu fn` reads or writes at once.
-    pub list_bytes: Int
-
-    /// The most bytes of a draw's shared value.
-    pub shared_bytes: Int
-}
-
-/// What the GPU that draws can do, and which GPU it is: one drawing
-/// fell back to too (spec 14.24.5).
-pub fn limits() -> GpuLimits ! GpuError uses Window {
-    const l = try gpu.limits_id()
-    GpuLimits(device: l[0], software: l[1] == 1, texture_size: l[2], textures: l[3], vertex_fields: l[4], buffer_bytes: l[5], list_bytes: l[6], shared_bytes: l[7])
-}
-
-/// One GPU the program could use: its number from 0, as `system.gpus()`
-/// lists them, with its name, maker, kind and interface (spec 15.6).
-pub type GpuDevice {
-    pub index: Int
-    pub name: String
-    pub vendor: String
-    pub kind: GpuKind
-    pub backend: String
-}
-
-/// Each GPU the program could use, the best first, to choose one with
-/// `gpu.on(device) { … }` or `xs.map(f, on: device)` (spec 15.6).
-pub fn devices() -> [GpuDevice] uses Gpu {
-    const texts = gpu.devices_id()
-    let out: [GpuDevice] = []
-    let i = 0
-    while i + 3 < texts.len() {
-        const kind = GpuKind.parse(texts[i + 2]) ?? GpuKind.Other
-        out.push(GpuDevice(index: i / 4, name: texts[i], vendor: texts[i + 1], kind: kind, backend: texts[i + 3]))
-        i += 4
-    }
-    out
 }

@@ -109,6 +109,7 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.24.1 | [gpu-nearest-texture-takes-one-pixel.kav](gpu-nearest-texture-takes-one-pixel.kav) | A texture made with `nearest: true` is sampled to the pixel under the spot. | runs |
 | 14.24.1 | [gpu-update-changes-part-of-a-texture.kav](gpu-update-changes-part-of-a-texture.kav) | `gpu.update` changes part of a texture on the GPU and in the value, so `sample` sees it. | runs |
 | 14.24.1 | [gpu-update-past-the-edge-panics.kav](gpu-update-past-the-edge-panics.kav) | Updating a part of a texture past its edges is a panic (a contract). | panic |
+| 14.24.1 | [gpu-mipmaps-average-a-far-texture.kav](gpu-mipmaps-average-a-far-texture.kav) | A texture with `mipmaps: true` drawn small shows the average of its pixels; `sample` on the CPU reads the texture itself. | runs |
 | 14.24.2 | [gpu-screen-takes-a-present-mode.kav](gpu-screen-takes-a-present-mode.kav) | `gpu.screen(win, present:)` takes `Present.Vsync`, `Mailbox` or `Immediate`; a mode the GPU lacks falls back with no error. | runs |
 | 14.24.2 | [gpu-present-mode-is-a-present.kav](gpu-present-mode-is-a-present.kav) | A screen's present mode is a `Present`, not a number or a `Bool`. | compile error |
 | 14.24.2, 11.5 | [gpu-fake-screen-takes-any-present-mode.kav](gpu-fake-screen-takes-any-present-mode.kav) | Under `kavach test`, a screen on a fake window takes any present mode and draws nowhere. | tests pass |

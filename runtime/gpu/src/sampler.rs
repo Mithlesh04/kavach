@@ -109,6 +109,11 @@ fn sampler(g: &Gpu, how: Sampling) -> Option<&wgpu::Sampler> {
                 address_mode_w: edges.address(),
                 mag_filter: filter,
                 min_filter: filter,
+                // Between mipmap levels too, as between pixels (14.24.1).
+                mipmap_filter: match filter {
+                    wgpu::FilterMode::Linear => wgpu::MipmapFilterMode::Linear,
+                    wgpu::FilterMode::Nearest => wgpu::MipmapFilterMode::Nearest,
+                },
                 ..Default::default()
             })
         };

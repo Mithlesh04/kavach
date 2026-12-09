@@ -11,7 +11,10 @@
 //! (`sample_dir`), written at the end for the view it got. A parameter
 //! read with `t.sample_compare(u, v, depth)` is a canvas's depths, a
 //! `texture_depth_2d`, compared through the sampler that compares,
-//! `kcompare`.
+//! `kcompare`. Pictures sample with the GPU's own choice of mipmap level (spec 14.24.1), which it
+//! makes from how the spot changes between neighbouring pixels: so the
+//! module turns off WGSL's rule that such reads happen in uniform
+//! control flow (`render.rs`), as a texture read inside an `if` is.
 
 use crate::expr::{Body, Writer};
 use kavach_kir::{Expr, ExprKind as K, FuncId, Local, Program, RtOp, Stmt, Type};
@@ -199,12 +202,12 @@ pub(crate) fn declarations(views: &[View], sampled: &Sampled) -> String {
             View::Cube => "kface(u, v, layer)",
         };
         text.push_str(&format!(
-            "fn ks{l}(t: {}, u: f32, v: f32, layer: i32) -> S{s} {{\n    let c = textureSampleLevel(t, ksampler, {at}, 0.0);\n{give}",
+            "fn ks{l}(t: {}, u: f32, v: f32, layer: i32) -> S{s} {{\n    let c = textureSample(t, ksampler, {at});\n{give}",
             v.wgsl()
         ));
         if *v == View::Cube {
             text.push_str(&format!(
-                "fn kd{l}(t: texture_cube<f32>, x: f32, y: f32, z: f32) -> S{s} {{\n    let d = vec3<f32>(x, y, z);\n    let c = textureSampleLevel(t, ksampler, select(d, vec3<f32>(1.0, 0.0, 0.0), all(d == vec3<f32>(0.0))), 0.0);\n{give}"
+                "fn kd{l}(t: texture_cube<f32>, x: f32, y: f32, z: f32) -> S{s} {{\n    let d = vec3<f32>(x, y, z);\n    let c = textureSample(t, ksampler, select(d, vec3<f32>(1.0, 0.0, 0.0), all(d == vec3<f32>(0.0))));\n{give}"
             ));
         }
     }

@@ -170,6 +170,7 @@ const BUILTIN: [(&str, &str); 82] = [
         include_str!("../../../stdlib/system/system.kav"),
     ),
     ("std.gpu", include_str!("../../../stdlib/gpu/gpu.kav")),
+    ("std.gpu.devices", include_str!("../../../stdlib/gpu/devices.kav")),
     ("std.tasks", include_str!("../../../stdlib/tasks/tasks.kav")),
     (
         "std.literals",
