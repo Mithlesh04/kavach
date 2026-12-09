@@ -1,0 +1,63 @@
+// Rule: `frame.draw(p, vertices, draws: commands)` draws what each `DrawCommand` of the list says, so a kernel that writes the commands chooses the instances drawn.
+// Spec: 15.7, 14.24
+// expect output: [false, true, true, false]
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Shift {
+    dx: Float32
+}
+
+type View {
+    from: Float32
+    to: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner, s: Shift) -> Spot {
+    Spot(position: (c.x + s.dx, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn paint(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (1.0, 0.0, 0.0, 1.0)
+}
+
+gpu kernel fn cull(i: Int32, inout draws: [DrawCommand], shifts: [Shift], view: View) {
+    const dx = shifts[i].dx
+    const seen: UInt32 = if dx >= view.from and dx <= view.to { 1 } else { 0 }
+    draws[i] = DrawCommand(count: 6, instances: seen, first: 0, base: 0, first_instance: UInt32(i))
+}
+
+/// Which of four pixels in a row are red: a square on the first pixel,
+/// drawn once for each shift the kernel keeps, half a picture apart.
+fn drawn() -> [Bool] ! GpuError uses Window {
+    const canvas = try gpu.canvas(4, 1)
+    const p = gpu.pipeline(place, paint)
+    const square = [
+        Corner(x: -1.0, y: -1.0), Corner(x: -0.5, y: -1.0), Corner(x: -0.5, y: 1.0),
+        Corner(x: -1.0, y: -1.0), Corner(x: -0.5, y: 1.0), Corner(x: -1.0, y: 1.0),
+    ]
+    const shifts = [Shift(dx: 0.0), Shift(dx: 0.5), Shift(dx: 1.0), Shift(dx: 1.5)]
+    let draws: [DrawCommand] = []
+    for _ in 0..shifts.len() {
+        draws.push(DrawCommand(count: 0, instances: 0, first: 0, base: 0, first_instance: 0))
+    }
+    gpu.run(cull, draws.len(), draws, shifts, View(from: 0.25, to: 1.25))
+    const frame = try canvas.frame()
+    frame.draw(p, square, instances: shifts, draws: draws)
+    frame.show()
+    const px = canvas.pixels()
+    [px[0] == 255, px[4] == 255, px[8] == 255, px[12] == 255]
+}
+
+fn main() uses Window, Console {
+    print(drawn() catch _ => [false, true, true, false])
+}

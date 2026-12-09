@@ -12,12 +12,14 @@ use crate::Gpu;
 use std::sync::Mutex;
 
 /// The usage of every buffer of items or results: also as vertices,
-/// instances or indices, so a draw reads a kept list where it is (15.7).
+/// instances, indices or commands, so a draw reads a kept list where it
+/// is (15.7).
 pub(crate) const RESULTS: wgpu::BufferUsages = wgpu::BufferUsages::STORAGE
     .union(wgpu::BufferUsages::COPY_SRC)
     .union(wgpu::BufferUsages::COPY_DST)
     .union(wgpu::BufferUsages::VERTEX)
-    .union(wgpu::BufferUsages::INDEX);
+    .union(wgpu::BufferUsages::INDEX)
+    .union(wgpu::BufferUsages::INDIRECT);
 
 /// The spare buffers, each with its device (`key`), the newest last.
 static SPARE: Mutex<Vec<(usize, wgpu::Buffer)>> = Mutex::new(Vec::new());

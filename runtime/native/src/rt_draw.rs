@@ -190,7 +190,7 @@ crate::rt_data::entry!(kv_rt_draw, |op, a, b, c, _code, line| {
             0
         }
         // `a` is the frame, `b` the pipeline, `c` the tuple of vertices,
-        // instances, shared value, textures and indices.
+        // instances, shared value, textures, indices and commands.
         RtOp::DrawDraw => {
             let parts = slots(c).to_vec();
             // A list kept in GPU memory is drawn from there, and one drawn
@@ -255,6 +255,14 @@ crate::rt_data::entry!(kv_rt_draw, |op, a, b, c, _code, line| {
                 Some(r) => Some(render::Items::Kept(r)),
                 None => ix_words.as_deref().map(render::Items::Words),
             };
+            // The commands, when given (spec 15.7): kept, as the vertices.
+            let cm = parts[5] as i64;
+            let kept_cm = (cm != 0).then(|| crate::rt_gpu::for_draw(cm, a)).flatten();
+            let cm_words = (cm != 0 && kept_cm.is_none()).then(|| list_words(cm));
+            let commands = match &kept_cm {
+                Some(r) => Some(render::Items::Kept(r)),
+                None => cm_words.as_deref().map(render::Items::Words),
+            };
             let drawn = draw::draw(
                 a,
                 render::Draw {
@@ -263,6 +271,7 @@ crate::rt_data::entry!(kv_rt_draw, |op, a, b, c, _code, line| {
                     textures: &textures,
                     indices,
                     lists: &lists,
+                    commands,
                 },
             );
             release(c);

@@ -6,7 +6,8 @@
 //! A pipeline is its number: `DrawPipeline` takes the two gpu fns, as
 //! closures, and the WGSL the backend writes for them (`attach` in
 //! `compiler/backend/wgsl`). A draw takes the frame, the pipeline, and its
-//! vertices, instances, shared value, textures and indices as one tuple.
+//! vertices, instances, shared value, textures, indices and commands as
+//! one tuple.
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
@@ -64,7 +65,7 @@ impl<'a> Lowerer<'a> {
             values.push(self.at(K::Str(key), text, line));
             return Ok(self.at(K::Rt(RtOp::DrawPipeline, values), Type::I64, line));
         }
-        if values.len() != 7 {
+        if values.len() != 8 {
             return Err(self.unsupported("this draw", span));
         }
         let rest = values.split_off(2);
@@ -75,11 +76,12 @@ impl<'a> Lowerer<'a> {
 }
 
 impl<'a> Lowerer<'a> {
-    /// `frame.draw(p, vertices, instances:, shared:, textures:)` (spec
-    /// 15.3), lowered here rather than through `Frame.draw` in
+    /// `frame.draw(p, vertices, instances:, shared:, textures:, indices:,
+    /// draws:)` (spec 15.3, 15.7), lowered here rather than through `Frame.draw` in
     /// `std/gpu.kav`, whose defaults have the pipeline's types: an instance
-    /// or shared value not given is an empty list or `none` of them, and
-    /// textures not given an empty list. `None` for any other call.
+    /// or shared value not given is an empty list or `none` of them,
+    /// textures not given an empty list, and indices and commands not
+    /// given `none`. `None` for any other call.
     pub(crate) fn frame_draw(
         &mut self,
         base: &'a ast::Expr,
@@ -147,7 +149,21 @@ impl<'a> Lowerer<'a> {
             }
             None => self.at(K::None, indices_ty, line),
         };
-        let rest = vec![vertices, instances, shared, textures, indices];
+        let Some(command) = self.c.resolution.std_type("DrawCommand") else {
+            return Ok(None);
+        };
+        let draws_ty = self.kir_type(
+            &Ty::Optional(Box::new(Ty::List(Box::new(Ty::Adt(command, Vec::new()))))),
+            span,
+        )?;
+        let draws = match named("draws") {
+            Some(a) => {
+                let v = self.expr(&a.value)?;
+                self.coerce(v, draws_ty)?
+            }
+            None => self.at(K::None, draws_ty, line),
+        };
+        let rest = vec![vertices, instances, shared, textures, indices, draws];
         let tuple = self.shapes_intern(Shape::Tuple(rest.iter().map(|v| v.ty).collect()));
         let parts = self.at(K::Tuple(rest), tuple, line);
         Ok(Some(self.at(

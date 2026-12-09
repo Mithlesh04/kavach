@@ -164,6 +164,7 @@ fn a_texture_is_read_by_layer() {
             textures: &[skins],
             indices: None,
             lists: &[],
+            commands: None,
         };
         let pixels = render::picture(vec![draw], (1, 1)).expect("drawn");
         assert_eq!(pixels[0], [want[0], want[1], want[2], 255], "layer {layer}");
@@ -208,6 +209,7 @@ fn a_cube_map_is_read_by_direction() {
             textures,
             indices: None,
             lists: &[],
+            commands: None,
         };
         render::picture(vec![draw], (1, 1)).map(|p| p[0])
     };

@@ -27,7 +27,7 @@ for _ in 0..frames {
 print(cells[7])                                   // the one copy back of cells
 ```
 
-**A list stays on the GPU while the program holds it.** A list any GPU call used (a `map`, `filter` or slice, a `gpu.run`, a draw's vertices, instances or indices, or a list its shared value holds, 15.3) stays in GPU memory until its last holder ends. Its type stays `[T]`. This replaces 15.2's "for a while":
+**A list stays on the GPU while the program holds it.** A list any GPU call used (a `map`, `filter` or slice, a `gpu.run`, a draw's vertices, instances, indices or commands, or a list its shared value holds, 15.3) stays in GPU memory until its last holder ends. Its type stays `[T]`. This replaces 15.2's "for a while":
 
 - **Copied back once:** at the first CPU read of its items after a GPU call changed it (15.2). Then the CPU and the GPU both have it, until the next change. `xs.len()` reads no items, so it copies nothing.
 - **The CPU side:** a list whose items came from the CPU keeps its CPU copy, so reading it costs nothing. A list a GPU call made or changed has no CPU copy until it is read.
@@ -49,6 +49,35 @@ print(cells[7])                                   // the one copy back of cells
 - `kernel` is a word only between `gpu` and `fn`, as `vertex` and `fragment` are (15.3).
 
 **A fixed order.** GPU calls (maps, `gpu.run`s, draws, writes of items) happen in the order the program makes them: each sees what the calls before it wrote, and nothing the calls after it write. A draw sees a list as it was when `frame.draw` was called. Inside one `gpu.run`, the numbers run in no fixed order.
+
+**Draws a kernel chooses.** `frame.draw(p, vertices, draws: commands)` draws what a list of `DrawCommand`s (14.24) says. A kernel writes the list where it is, and the GPU reads it there, so a scene culled on the GPU is drawn with nothing coming back to the CPU:
+
+```kavach
+gpu kernel fn cull(i: Int32, inout draws: [DrawCommand], rocks: [Rock], view: View) {
+    const seen: UInt32 = if in_view(rocks[i], view) { 1 } else { 0 }   // a gpu fn of the program's own
+    draws[i] = DrawCommand(count: 6, instances: seen, first: 0, base: 0, first_instance: UInt32(i))
+}
+
+// draws: a `let` [DrawCommand], one for each rock
+gpu.run(cull, rocks.len(), draws, rocks, view)
+frame.draw(rocky, quad, instances: rocks, draws: draws)   // only the rocks in view
+```
+
+| `DrawCommand` field | Says |
+|---|---|
+| `count: UInt32` | How many corners it draws: vertices, or with `indices:` indices |
+| `instances: UInt32` | How many instances it draws |
+| `first: UInt32` | Its first vertex, or with `indices:` its first index |
+| `base: Int32` | A number added to each index before its vertex is read, so meshes put one after another in one list of vertices keep their indices from 0 |
+| `first_instance: UInt32` | Its first instance |
+
+- Each command is a draw of its own, in the list's order, with the draw's pipeline, vertices, instances, shared value and textures: it draws the indices from `first` to `first + count - 1`, each plus `base`, for the instances from `first_instance` to `first_instance + instances - 1`. A command of no corners or no instances draws nothing.
+- Without `indices:`, the vertices are numbered as if `indices:` were `[0, 1, 2, …]`, one for each vertex: `first` and `count` choose vertices, and `base` moves them.
+- A vertex fn that takes no instance draws a command's corners once for each of its instances, all at the same place.
+- A command whose corners or instances go past the end of their lists draws nothing, and the others draw: the CPU doesn't read the commands, so it can't panic. A vertex that `base` moves past the last one reads some vertex of the list, or zeros, never other memory.
+- The GPU reads the commands where they are, all in one draw where it can (multi-draw), and one draw for each where it can't. A GPU that can't read draws from its memory, or can't start them at an instance other than 0 (OpenGL), gets the commands copied back first, which waits for the GPU, and each is drawn from the CPU. The picture is the same every way.
+- The commands are a list as a draw's others are: kept on the GPU while the program holds it, and sent once while unchanged.
+- **For a maintainer's review** (2026-12-09): one `DrawCommand` type for draws with and without `indices:`, numbering the vertices as if the indices were `[0, 1, 2, …]`; a command past the ends drawing nothing, not a panic; no count of commands a kernel writes (all of the list's commands draw, and one of no instances draws nothing).
 
 **Atomics.** In a `gpu kernel fn`, these work on an item of an `inout` list of `Int32`s or `UInt32`s, safely when many items change it at once. Anywhere else they are a compile error.
 

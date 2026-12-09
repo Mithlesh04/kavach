@@ -397,6 +397,7 @@ mod filter;
 pub use filter::filter;
 mod map;
 pub use map::{map, map_range, out_width, prepare, read};
+mod indirect;
 mod kept;
 pub mod ktx2;
 mod late;

@@ -104,6 +104,7 @@ fn a_draw_reads_its_shared_lists_by_index() {
             textures: &[],
             indices: None,
             lists: &lists,
+            commands: None,
         };
         let pixels = render::picture(vec![draw], (2, 1)).expect("drawn");
         assert_eq!(pixels[0], first, "the first square");

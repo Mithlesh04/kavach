@@ -76,14 +76,14 @@ DrawClose,
 /// `gpu.pipeline(v, f)`: the vertex and fragment fns, and their WGSL.
 DrawPipeline,
 /// A frame's draw: the frame, the pipeline, and (vertices, instances,
-/// shared value, textures).
+/// shared value, textures, indices, commands).
 DrawDraw,
 // `gpu.draw_id` is lowered by hand as `DrawDraw`, its vertices,
-// instances, shared value and textures given together
+// instances, shared value, textures, indices and commands given together
 // (`compiler/lower/src/lower_std.rs`); the call settles the pipeline's
 // letters.
 _,
-    std gpu.draw_id(id: Int, pipeline: Pipeline<V, I, S, T>, vertices: [V], instances: [I], shared: S?, textures: [Texture], indices: [UInt32]?)
+    std gpu.draw_id(id: Int, pipeline: Pipeline<V, I, S, T>, vertices: [V], instances: [I], shared: S?, textures: [Texture], indices: [UInt32]?, draws: [DrawCommand]?)
 /// A texture (spec 15.3): `a` the list of width, height, channels, 1
 /// for nearest and its edges' number, the pixels in list `b` (can fail);
 /// and letting texture `a` go.

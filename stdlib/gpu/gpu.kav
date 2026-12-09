@@ -108,9 +108,10 @@ pub type Frame: Drop {
     /// each of `instances` when its vertex fn takes an instance, with
     /// `shared` given to every corner when it takes one, `textures` to its
     /// fragment fn (spec 15.3), and the vertices by their place in
-    /// `indices` when given, three to a triangle.
-    pub fn draw<V, I, S, T>(self, pipeline: Pipeline<V, I, S, T>, vertices: [V], instances: [I] = [], shared: S? = none, textures: [Texture] = [], indices: [UInt32]? = none) uses Window {
-        gpu.draw_id(self.id, pipeline, vertices, instances, shared, textures, indices)
+    /// `indices` when given, three to a triangle; as the commands of
+    /// `draws` say when given (spec 15.7).
+    pub fn draw<V, I, S, T>(self, pipeline: Pipeline<V, I, S, T>, vertices: [V], instances: [I] = [], shared: S? = none, textures: [Texture] = [], indices: [UInt32]? = none, draws: [DrawCommand]? = none) uses Window {
+        gpu.draw_id(self.id, pipeline, vertices, instances, shared, textures, indices, draws)
     }
 
     /// Puts the picture on the screen.
@@ -275,6 +276,17 @@ fn edges_number(edges: Edges) -> Int
         Edges.Repeat => 1,
         Edges.Mirror => 2,
     }
+}
+
+/// One draw of a frame's `draws:` (spec 15.7): `count` vertices, or
+/// indices, from `first`, `base` added to each index, for `instances`
+/// instances from `first_instance`. A kernel usually writes them.
+pub type DrawCommand {
+    pub count: UInt32
+    pub instances: UInt32
+    pub first: UInt32
+    pub base: Int32
+    pub first_instance: UInt32
 }
 
 /// What a pipeline's vertex fn doesn't take: an instance, or a value

@@ -12,7 +12,7 @@ use std::process::Command;
 
 /// The chapter's tests of lists kept on the GPU: a `map`'s results stay
 /// there too.
-const KEPT: [(&str, &str); 10] = [
+const KEPT: [(&str, &str); 11] = [
     (
         "sets",
         include_str!("../../../tests/conformance/15-gpu/gpu-kept-list-sets-items-in-place.kav"),
@@ -58,6 +58,12 @@ const KEPT: [(&str, &str); 10] = [
     (
         "one-field",
         include_str!("../../../tests/conformance/15-gpu/gpu-fn-maps-records-of-one-field.kav"),
+    ),
+    (
+        "commands",
+        include_str!(
+            "../../../tests/conformance/15-gpu/gpu-draws-are-what-a-kernels-commands-say.kav"
+        ),
     ),
 ];
 

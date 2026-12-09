@@ -35,6 +35,9 @@ pub struct Draw<'a> {
     /// The lists the shared value holds, in order (spec 15.3): their
     /// lengths are the last words of `parts.2`.
     pub lists: &'a [Items<'a>],
+    /// The draws its commands say, when given (spec 15.7): five words
+    /// each (`indirect.rs`).
+    pub commands: Option<Items<'a>>,
 }
 
 /// How a frame draws now (spec 14.24.1): only inside its clip, `x`, `y`,
@@ -194,6 +197,28 @@ pub(crate) fn draw_into(
         }
         None => None,
     };
+    // Commands (spec 15.7), read where they are, or from the CPU; without
+    // indices they draw the numbers 0, 1, 2, … as indices.
+    let commands = match &draw.commands {
+        Some(c) if crate::indirect::on_gpu(g) => {
+            let (b, at, n) = source(c, crate::indirect::WIDTH, g.index, &mut put);
+            Some(crate::indirect::Commands::Gpu(b, at, n))
+        }
+        Some(c) => {
+            let words = match c {
+                Items::Words(w) => w.to_vec(),
+                Items::Kept(r) => crate::indirect::read_back(r),
+            };
+            let corners = indices.as_ref().map_or(count, |(_, n)| *n);
+            let each = crate::indirect::direct(&words, corners, ib.as_ref().map(|(_, _, n)| *n));
+            Some(crate::indirect::Commands::Cpu(each))
+        }
+        None => None,
+    };
+    let indices = match (indices, &commands) {
+        (None, Some(_)) => Some((crate::indirect::numbers(g, count), count)),
+        (ix, _) => ix,
+    };
     // A clip that leaves nothing draws nothing.
     let Some([cx, cy, cw, ch]) = clipped(state.clip, target.size) else {
         return Ok(());
@@ -290,12 +315,15 @@ pub(crate) fn draw_into(
     if let Some((ib, at, _)) = ib {
         pass.set_vertex_buffer(1, ib.slice(at));
     }
-    match indices {
-        Some(((buffer, at), n)) => {
+    match (indices, commands) {
+        (Some(((buffer, at), n)), commands) => {
             pass.set_index_buffer(buffer.slice(at), wgpu::IndexFormat::Uint32);
-            pass.draw_indexed(0..n, 0, 0..times);
+            match commands {
+                Some(c) => crate::indirect::draw(&mut pass, c),
+                None => pass.draw_indexed(0..n, 0, 0..times),
+            }
         }
-        None => pass.draw(0..count, 0..times),
+        (None, _) => pass.draw(0..count, 0..times),
     }
     Ok(())
 }

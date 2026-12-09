@@ -302,14 +302,16 @@ impl<'a> Interp<'a> {
                     .map(|w| kavach_runtime_gpu::render::Items::Words(w))
                     .collect();
                 let textures = texture_ids(args.get(5));
-                let indices = match args.get(6) {
-                    Some(Value::List(_)) => {
-                        let mut ix = Vec::new();
-                        words(&args[6], &mut ix);
-                        Some(ix)
+                // The indices and the commands (spec 15.7), when given.
+                let given = |k: usize| match args.get(k) {
+                    Some(v @ Value::List(_)) => {
+                        let mut w = Vec::new();
+                        words(v, &mut w);
+                        Some(w)
                     }
                     _ => None,
                 };
+                let (indices, commands) = (given(6), given(7));
                 let made = kavach_runtime_gpu::render::Draw {
                     pipeline: int(1),
                     parts: (
@@ -322,6 +324,7 @@ impl<'a> Interp<'a> {
                         .as_deref()
                         .map(kavach_runtime_gpu::render::Items::Words),
                     lists: &lists,
+                    commands: (commands.as_deref()).map(kavach_runtime_gpu::render::Items::Words),
                 };
                 if let Err(why) = draw::draw(n, made) {
                     return Err(self.panic(why, span));

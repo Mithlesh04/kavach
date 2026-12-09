@@ -362,6 +362,7 @@ pub(crate) fn one<'a>(
         textures: &[],
         indices: None,
         lists: &[],
+        commands: None,
     }
 }
 

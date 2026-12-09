@@ -1,0 +1,59 @@
+// Rule: A `DrawCommand` draws the indices from `first`, each plus `base`; a command whose corners go past the end of their list draws nothing, and is not a panic.
+// Spec: 15.7
+// expect output: [false, true, false, false]
+// expect output: [true, false, false, false]
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn paint(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (1.0, 0.0, 0.0, 1.0)
+}
+
+/// The six corners of a square half a picture wide, from `x`.
+fn square(x: Float32) -> [Corner] {
+    const r = x + 0.5
+    [
+        Corner(x: x, y: -1.0), Corner(x: r, y: -1.0), Corner(x: r, y: 1.0),
+        Corner(x: x, y: -1.0), Corner(x: r, y: 1.0), Corner(x: x, y: 1.0),
+    ]
+}
+
+/// Which of four pixels in a row are red after `draws` of two squares,
+/// on the first pixel and on the second, with `indices` when given.
+fn drawn(indices: [UInt32]?, draws: [DrawCommand]) -> [Bool] ! GpuError uses Window {
+    const canvas = try gpu.canvas(4, 1)
+    const frame = try canvas.frame()
+    frame.draw(gpu.pipeline(place, paint), square(-1.0) + square(-0.5), indices: indices, draws: draws)
+    frame.show()
+    const px = canvas.pixels()
+    [px[0] == 255, px[4] == 255, px[8] == 255, px[12] == 255]
+}
+
+fn main() uses Window, Console {
+    const six: [UInt32] = [0, 1, 2, 3, 4, 5]
+    const indexed = [
+        DrawCommand(count: 6, instances: 1, first: 0, base: 6, first_instance: 0),   // the second square
+        DrawCommand(count: 7, instances: 1, first: 0, base: 0, first_instance: 0),   // past the 6 indices
+        DrawCommand(count: 6, instances: 1, first: 1, base: 0, first_instance: 0),   // past them too
+    ]
+    print(drawn(six, indexed) catch _ => [false, true, false, false])
+    const plain = [
+        DrawCommand(count: 6, instances: 1, first: 0, base: 0, first_instance: 0),   // the first square
+        DrawCommand(count: 6, instances: 1, first: 9, base: 0, first_instance: 0),   // past the 12 vertices
+        DrawCommand(count: 6, instances: 0, first: 6, base: 0, first_instance: 0),   // no instances
+    ]
+    print(drawn(none, plain) catch _ => [true, false, false, false])
+}

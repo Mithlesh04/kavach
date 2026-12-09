@@ -166,6 +166,7 @@ impl Words {
                         size: grown(old, size, most),
                         usage: wgpu::BufferUsages::VERTEX
                             | wgpu::BufferUsages::INDEX
+                            | wgpu::BufferUsages::INDIRECT
                             | wgpu::BufferUsages::STORAGE
                             | wgpu::BufferUsages::COPY_DST,
                         mapped_at_creation: false,
