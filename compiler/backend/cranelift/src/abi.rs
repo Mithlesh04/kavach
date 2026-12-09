@@ -9,7 +9,7 @@ use cranelift_codegen::ir::{AbiParam, Signature, types};
 use cranelift_module::{FuncId as CFuncId, Linkage, Module};
 use kavach_kir::Type;
 use kavach_runtime_native::{
-    heap, rt, rt_bytes, rt_data, rt_errors, rt_maps, rt_numbers, text_items,
+    heap, rt, rt_bytes, rt_c_threads, rt_data, rt_errors, rt_maps, rt_numbers, text_items,
 };
 
 /// The runtime functions native code calls.
@@ -95,6 +95,12 @@ pub(crate) fn runtime_functions() -> Vec<RuntimeFn> {
         ("kv_print_bool", rt::kv_print_bool as *const u8, &[I8], &[]),
         ("kv_print_end", rt::kv_print_end as *const u8, &[], &[]),
         ("kv_panic", rt::kv_panic as *const u8, &[I64, I64, I32], &[]),
+        (
+            "kv_callback_thread",
+            rt_c_threads::kv_callback_thread as *const u8,
+            &[I64, I64, I32],
+            &[],
+        ),
         (
             "kv_overflow",
             rt::kv_overflow as *const u8,

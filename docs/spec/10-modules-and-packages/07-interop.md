@@ -15,7 +15,7 @@ fn cube_root(x: Float) -> Float {
 `extern c "name"` declares functions of a C library, by their C names and with their C types written as Kavach types. A call is `unsafe` (6.4): it goes inside `unsafe { … }`, so the package needs `unsafe = true`, and the usual way is a safe Kavach function around it, as `cube_root` is here. A C call needs no capability, unlike a call into Python or JavaScript (`Foreign`, below): C can do anything, so a dependency allowed `unsafe` is treated as granting every capability (10.12).
 
 - **Types.** Numbers and booleans are passed the same way C passes them: `Int` and `UInt64` are 64-bit integers (`int64_t`, `uint64_t`), `Int32`, `Int16`, `Int8` and the other `UInt` types match their C sizes, `Float` is a `double` and `Bool` a C `bool`. `Ptr<T>` (6.4) is a C pointer `T*`, as a parameter or a result; a `Ptr` to a record is a pointer to a C `struct`. A record of those types (6.4) goes to C and comes back **by value**, as a C `struct` does: laid out as C lays it out, and passed as the system's C passes a `struct`, in registers, on the stack or through a hidden pointer. This works on x86-64 (Windows, Linux, macOS on Intel) and on Arm64 (Linux, Windows, macOS on Apple silicon), by Arm's rules, except a record of 2 to 4 `Float32`s alone there, for now; elsewhere it is a compile error. A `String` parameter is a `const char*`: C gets a copy of the text ending in a zero byte, valid only during the call; a text with a zero byte in it panics. A `Bytes` parameter is a `const uint8_t*`: C gets a copy of the bytes, valid only during the call, and is told how many by another argument, as C functions are. A function without `->` returns `void`. A C function can't give a `String`: it gives a `Ptr<UInt8>`, and `p.text()` copies the text (6.4); freeing the C memory, if the library says to, is up to the program. Other types are a compile error for now.
-- **Callbacks.** A parameter of a function type, such as `fn(Ptr<Int32>, Ptr<Int32>) -> Int32`, is a C function pointer, with C types only. Its argument is the name of a Kavach function of exactly that type, which can't fail (no `!`): C calls it directly. A callback may take records by value too, as C passes them; one C would pass on the stack (over 16 bytes on x86-64 Linux and macOS, or once registers run out) is a compile error for now. A callback gives back a number, a boolean, a `Ptr` or nothing. A lambda or a closure can't be passed, because C has nowhere to keep what it captures. A panic inside the callback ends the program, as it does anywhere else.
+- **Callbacks.** A parameter of a function type, such as `fn(Ptr<Int32>, Ptr<Int32>) -> Int32`, is a C function pointer, with C types only. Its argument is the name of a Kavach function of exactly that type, which can't fail (no `!`): C calls it directly. A callback may take records by value too, as C passes them; one C would pass on the stack (over 16 bytes on x86-64 Linux and macOS, or once registers run out) is a compile error for now. A callback gives back a number, a boolean, a `Ptr` or nothing. A lambda or a closure can't be passed, because C has nowhere to keep what it captures. A panic inside the callback ends the program, as it does anywhere else. C may call it only on a thread of Kavach's (*Callbacks on C's own threads*, below).
 - **More arguments.** A C function whose parameters end in `...`, as `printf`'s do, takes more arguments after its own. Each goes as its type is, after C's promotions: `Int8`, `Int16`, `UInt8` and `UInt16` become a C `int`, and a `Float32` a `double`. A number literal there is an `Int` (`int64_t`) or a `Float` (`double`), so write `Int32(42)` where C reads an `int` (`%d`). Only numbers, `Ptr`s and `String`s go after `...`. A Kavach function has no `...`: it takes more values in a list (3.1).
 - **Libraries.** The library is linked by name: `"z"` is `libz` (`-lz`) on Linux and macOS and `z.lib` on Windows. `"c"` (the C library) and `"m"` (its math part) are always there.
 - **Libraries loaded while running.** `extern c library Name { … }` declares the functions of a library the program loads itself, for plugins and for libraries that may be missing: it isn't linked. `Name` is a type: `Name.open(path)` loads the library at `path` (a file name alone is looked for as the system does) and finds each function of the block in it, giving a `Name`; or it fails with a `LibraryError`, whose text says which library couldn't be loaded, and why, or which function it lacks. Each function is then a method of that value, `lib.add(2, 3)`, and takes what a function of `extern c "name"` takes: text, records by value, callbacks, UTF-16 text and `Shared`s. Loading runs the library's own start-up code, so `open` and each call go inside `unsafe { … }`. A loaded library stays loaded until the program ends.
@@ -102,6 +102,36 @@ fn main() ! LibraryError {
 ```
 
 **Freeing memory across the line.** `alloc` and `free` (6.4) are the program's C library's `calloc` and `free`. So C code may free what Kavach allocated, and Kavach what C allocated, only when both use that one C library. On Linux and macOS a program has one. On Windows each library can bring its own: a C library built with the static C runtime (`/MT`) has a heap of its own, and memory freed in the wrong heap corrupts it, with no error at the time. Free memory with the library that allocated it: call the C library's own free function for what it gives, and give it only memory it may free, as its documentation says.
+
+**Callbacks on C's own threads.** A callback runs only on a thread that runs Kavach code: the thread that called into C, or another thread of the program's, such as a task's (for a maintainer's review: any of the program's threads, not only the one inside the C call). Some C libraries call back from threads they start themselves, as a physics engine's job threads call its contact listeners, or an audio library's thread asks for sound. Kavach code never runs there: such a thread has none of what Kavach code needs (its memory pool, its task, its stack limit). When C calls a callback from a thread of its own, the program panics at once, before any of the callback's code runs: the message names the callback and says to hand the events to Kavach through a queue (exit code 101, 5.8). The check is one read of a thread-local flag on each call. In a library for other languages (10.10), a thread of the program that uses it runs Kavach code while it is inside a call of the library's functions.
+
+A C function can't put a value into a Kavach `Channel`. So the C side keeps its own queue, behind its own lock: its threads add the events to it, and Kavach takes them out on its own thread, once a frame or after each call that may add some.
+
+```kavach
+type Contact {
+    first: UInt32
+    second: UInt32
+}
+
+// The C side's job threads add each contact to a queue the C side keeps.
+extern c "physics" {
+    fn world_step(world: Ptr<UInt8>, seconds: Float)
+    fn world_next_contact(world: Ptr<UInt8>, out: Ptr<Contact>) -> Bool
+}
+
+fn step(world: Ptr<UInt8>) -> [Contact] {
+    unsafe {
+        world_step(world, 1.0 / 60.0)
+        const out: Ptr<Contact> = alloc(1)
+        let contacts: [Contact] = []
+        while world_next_contact(world, out) {        // `false` once the queue is empty
+            contacts.push(out.read(0))
+        }
+        free(out)
+        contacts
+    }
+}
+```
 
 ### System APIs from C
 

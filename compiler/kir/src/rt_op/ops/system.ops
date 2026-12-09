@@ -366,6 +366,11 @@ MachineTrayNext,
     std app.tray_next_id(id: Int) -> Int
 MachineTrayClose,
     std app.tray_close_id(id: Int)
+/// The start of the function C calls for a callback (spec 10.7): `a`
+/// is the callback's name, a text constant the backends read; they call
+/// `kv_callback_thread`, which ends the program on a thread C started
+/// itself (`runtime/native/src/rt_c_threads.rs`).
+CallbackThread,
 // Lowered without an op of their own (`compiler/lower/src/lower_std.rs`).
 _,
     time.freeze(ms: Int)

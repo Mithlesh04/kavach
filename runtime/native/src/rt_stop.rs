@@ -50,6 +50,8 @@ pub fn catch_stops(hooks: fn()) {
 /// runs destructors or exit handlers, as other threads still run
 /// (`rt_end::end_now`).
 fn stop(code: i32) {
+    // The end hooks run Kavach code on this thread.
+    crate::rt_c_threads::mark_ours();
     if STOPPING.swap(true, Ordering::SeqCst) {
         crate::rt_end::quit(code);
     }

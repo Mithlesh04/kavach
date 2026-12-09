@@ -107,5 +107,6 @@ This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling 
 | `src/rt_image.rs` | `std.image` (spec 14.29): its own entry, so only programs with images link the decoders |
 | `src/rt_font.rs` | `std.font` (spec 14.31): its own entry, so only programs with fonts link the shaper |
 | `src/rt_clib.rs` | Libraries loaded while running (spec 10.7): `dlopen` and `dlsym`, or `LoadLibraryW` and `GetProcAddress`; its own entry, so only programs that load libraries link it. `load_for_run` loads a package's C files, built into a shared library, for `kavach run --native` |
+| `src/rt_c_threads.rs` | Callbacks on C's own threads (spec 10.7): the threads that run Kavach code mark themselves; the function C calls for a callback checks the mark first and ends the program, naming the callback, on a thread C started itself |
 | `src/rt_tracy.rs` | `kv_tracy_start`, which `main` calls in a program built with `--tracy` (decision 0123), so only such a program links Tracy |
 | `src/rt_app.rs` | `std.app` (spec 14.30): folders and crash reports, the system's secret store (`kavach_runtime_process::keychain`), and the dialogs in an entry of their own, so only programs with dialogs link `rfd` |

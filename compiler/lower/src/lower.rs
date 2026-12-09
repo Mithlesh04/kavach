@@ -99,8 +99,8 @@ pub(crate) struct Lowerer<'a> {
     pub(crate) generic_fns: HashMap<DefId, &'a ast::FnDecl>,
     /// C variables (spec 10.7): each its declaration, read as its address.
     pub(crate) c_variables: HashMap<DefId, &'a ast::FnDecl>,
-    /// For each callback C calls taking a `Shared`, the function made for
-    /// C to call (`lower_c.rs`).
+    /// For each callback C calls, the function made for C to call
+    /// (`lower_c_entry.rs`).
     pub(crate) c_entries: HashMap<FuncId, FuncId>,
     /// The C unions' types (spec 10.7, `lower_c_layout.rs`).
     pub(crate) c_unions: std::collections::HashSet<kavach_kir::ir::TypeId>,

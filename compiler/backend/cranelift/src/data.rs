@@ -291,6 +291,7 @@ impl FnGen<'_, '_> {
             }
             ExprKind::Rt(RtOp::CallAddress, args) => return self.call_address(e.ty, args),
             ExprKind::Rt(RtOp::CVariable, args) => return Some(self.c_variable(args)),
+            ExprKind::Rt(RtOp::CallbackThread, args) => return self.callback_thread(args, e.line),
             ExprKind::Rt(RtOp::CallC, args) => return self.call_c(e.ty, args),
             // `math.sqrt`, `floor` and `ceil`: one exactly rounded
             // instruction, not a runtime call. `round` stays a call:

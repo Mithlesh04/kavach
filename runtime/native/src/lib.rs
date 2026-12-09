@@ -45,6 +45,7 @@ mod rt_base64;
 pub mod rt_big_decimal;
 pub mod rt_bigint;
 pub mod rt_bytes;
+pub mod rt_c_threads;
 mod rt_channels;
 pub mod rt_cli;
 mod rt_clib;

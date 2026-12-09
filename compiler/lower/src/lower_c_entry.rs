@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! What C calls for a Kavach callback (spec 10.7). A callback of only
-//! C's plain types is called directly. One taking a `Shared` or a record
-//! is called through a function made here, which takes its arguments as
-//! C passes them and gives the callback Kavach's: a `Shared`'s address,
-//! with a count of its own for the call, since a Kavach function owns what
-//! it is given; a record's parts in registers (`c_abi.rs`), or the address
-//! of C's copy, read into a record.
+//! What C calls for a Kavach callback (spec 10.7): a function made here.
+//! It first checks that C called it on a thread of the program's, not one
+//! C started itself (`RtOp::CallbackThread`). Then it takes the arguments
+//! as C passes them and gives the callback Kavach's: a `Shared`'s
+//! address, with a count of its own for the call, since a Kavach function
+//! owns what it is given; a record's parts in registers (`c_abi.rs`), or
+//! the address of C's copy, read into a record.
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
@@ -22,8 +22,8 @@ fn at(kind: K, ty: Type, line: u32) -> ir::Expr {
 }
 
 impl Lowerer<'_> {
-    /// What C calls for callback `func`, of checker type `ty`: `func`
-    /// itself, or the function made for it (once).
+    /// What C calls for callback `func`, of checker type `ty`: the
+    /// function made for it (once), or `func` itself when `ty` is unknown.
     pub(crate) fn c_entry(
         &mut self,
         func: FuncId,
@@ -39,10 +39,6 @@ impl Lowerer<'_> {
         let mut types = Vec::new();
         for p in &params {
             types.push(self.kir_type(p, span)?);
-        }
-        let record = |l: &Self, t: Type| l.c_layout(t).is_some();
-        if !types.iter().any(|t| self.is_shared(*t) || record(self, *t)) {
-            return Ok(func);
         }
         let ret = self.kir_type(&ret, span)?;
         let line = self.line(span);
@@ -103,8 +99,12 @@ impl Lowerer<'_> {
         let refs: Vec<Result<&Layout, Type>> =
             kinds.iter().map(|k| k.as_ref().map_err(|t| *t)).collect();
         let passed = c_abi::passed(rules, &refs, false);
-        let (mut params, mut stmts, mut args, mut memory) =
-            (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+        let (mut params, mut args, mut memory) = (Vec::new(), Vec::new(), Vec::new());
+        // Before anything else: C's own thread runs no Kavach code.
+        let text = self.str_type();
+        let name = at(K::Str(self.decl_of(func).name.name.clone()), text, line);
+        let check = K::Rt(RtOp::CallbackThread, vec![name]);
+        let mut stmts = vec![Stmt::Expr(at(check, Type::Unit, line))];
         for ((t, how), layout) in types.iter().zip(&passed).zip(&layouts) {
             let (Some(how), Some((size, fields))) = (how, layout) else {
                 // A `Shared` comes as an address, read with a count.

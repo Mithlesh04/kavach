@@ -56,6 +56,12 @@ fn unlock() {
     FREE.notify_one();
 }
 
+/// Whether this thread is inside a call of the library's functions, so
+/// may run Kavach code (`rt_c_threads.rs`).
+pub(crate) fn inside() -> bool {
+    CALLS.get() > 0
+}
+
 /// Before an effect other calls could see: a library call that runs
 /// without the lock waits for it.
 pub(crate) fn turn() {

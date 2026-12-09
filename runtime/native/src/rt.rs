@@ -68,8 +68,10 @@ pub fn parallel() -> bool {
 const STACK_RESERVE: usize = 8 * 1024 * 1024;
 
 /// Sets the stack limit for the current thread, which has a stack of
-/// `size` bytes and is about to run generated code.
+/// `size` bytes and is about to run generated code: a thread of the
+/// program's, which C may call callbacks on (`rt_c_threads.rs`).
 pub fn set_stack_limit(size: usize) {
+    crate::rt_c_threads::mark_ours();
     set_stack_use(size - STACK_RESERVE);
 }
 

@@ -133,6 +133,22 @@ impl FnEmit<'_> {
         self.val(format!("ptrtoint ptr @{name} to i64"))
     }
 
+    /// The start of the function C calls for a callback
+    /// (`RtOp::CallbackThread`, spec 10.7): `args[0]` is its name.
+    pub(crate) fn c_callback(&mut self, args: &[Expr], line: u32) -> Option<String> {
+        let ExprKind::Str(name) = &args[0].kind else {
+            unreachable!("a callback's name is a text constant")
+        };
+        let (ptr, len) = self.m.text(name);
+        let args = [
+            ("i64", ptr),
+            ("i64", len.to_string()),
+            ("i32", line.to_string()),
+        ];
+        self.call_rt("kv_callback_thread", "void", &args, false);
+        None
+    }
+
     /// A call into C with records by value (`RtOp::CallC`), as
     /// `args[0]` says (`kavach_kir::c_abi::descriptor`): `args[1]` is the
     /// function's address; result parts are stored where `m` points.

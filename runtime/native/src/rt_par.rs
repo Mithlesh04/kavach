@@ -105,6 +105,7 @@ fn pool() -> &'static Pool {
 /// One kept worker: waits for a job it hasn't run, helps until no
 /// rounds are left, and tells the caller when it leaves.
 fn work() {
+    crate::rt_c_threads::mark_ours();
     let p = pool();
     let mut seen = 0;
     loop {

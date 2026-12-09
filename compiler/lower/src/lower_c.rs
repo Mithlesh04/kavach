@@ -149,8 +149,9 @@ impl<'a> Lowerer<'a> {
         at(K::Rt(RtOp::CVariable, operands), Type::I64, line)
     }
 
-    /// The callback `a` for C: the address of the named Kavach function,
-    /// which C calls directly (an `env` of `Unit`: no closure object).
+    /// The callback `a` for C: the address of the function made for the
+    /// named Kavach function (`lower_c_entry.rs`), which C calls directly
+    /// (an `env` of `Unit`: no closure object).
     fn c_callback(&mut self, a: &'a ast::Arg, line: u32) -> Lowered<ir::Expr> {
         let named = match &a.value.kind {
             ast::ExprKind::Name(id) => self.c.resolution.uses.get(&id.span.start),

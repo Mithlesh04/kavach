@@ -164,6 +164,22 @@ impl FnGen<'_, '_> {
         }
     }
 
+    /// The start of the function C calls for a callback
+    /// (`RtOp::CallbackThread`, spec 10.7): `args[0]` is its name.
+    pub(crate) fn callback_thread(
+        &mut self,
+        args: &[kavach_kir::Expr],
+        line: u32,
+    ) -> Option<Value> {
+        let kavach_kir::ExprKind::Str(name) = &args[0].kind else {
+            unreachable!("a callback's name is a text constant")
+        };
+        let (ptr, len) = self.constant_text(name);
+        let line = self.i32(line as i64);
+        self.call_rt("kv_callback_thread", &[ptr, len, line]);
+        None
+    }
+
     /// A call into C with records by value (`RtOp::CallC`): `args[0]`
     /// says how each operand goes (`kavach_kir::c_abi::descriptor`),
     /// `args[1]` is the function's address. Result parts are stored where

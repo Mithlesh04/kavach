@@ -309,6 +309,7 @@ impl FnEmit<'_> {
             }
             ExprKind::Rt(kavach_kir::RtOp::CallAddress, args) => self.call_address(e.ty, args),
             ExprKind::Rt(kavach_kir::RtOp::CVariable, args) => Some(self.c_variable(args)),
+            ExprKind::Rt(kavach_kir::RtOp::CallbackThread, args) => self.c_callback(args, e.line),
             ExprKind::Rt(kavach_kir::RtOp::CallC, args) => self.call_c(e.ty, args),
             ExprKind::Rt(op, args) if op.is_ptr_access() => self.ptr_access(*op, e.ty, args),
             ExprKind::Rt(
