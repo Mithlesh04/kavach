@@ -1,8 +1,8 @@
-# 0219. Safe mod scripts: Kavach source, checked at load, run in the interpreter
+# 0219. Safe mod scripts: Kavach source in a sandboxed process of its own
 
-- **Status:** Proposed (design only, not built; for a maintainer's review)
+- **Status:** Proposed (design only, not built). Option A, plain `pub fn`s, the name `std.plugin`, and an OS sandbox from the start: accepted by a maintainer (2026-12-09). The rest is for a maintainer's review.
 - **Date:** 2026-12-09
-- **Changes, once accepted:** spec [8.10](../spec/08-capabilities-and-agents/10-plugins.md) (new); the `std.plugin` row in spec [14.1](../spec/14-standard-library/01-organization.md); a new crate `runtime/plugin`; the glue for `plugin.load` in both backends
+- **Changes, once accepted:** spec [8.10](../spec/08-capabilities-and-agents/10-plugins.md) (new); the `std.plugin` row in spec [14.1](../spec/14-standard-library/01-organization.md); a new crate `runtime/plugin`; new system calls in `runtime/process` and a line for them in AGENTS.md section 8; the glue for `plugin.load` in both backends
 
 ## Context
 
@@ -10,7 +10,7 @@ Games let players and creators add content. Some of it is code: a job layout tha
 
 The first user is VAULTFALL, on the Swarm engine. Its plan (Swarm 1.0, Phase 4) asks for "sandboxed creator scripts, limited by capabilities": job layouts may use small scripts, and a creator may change targets, stashes and routes, never physics, police strength or scores. What the game's design adds:
 
-- **Native code.** The game calls C (Jolt), so it runs only as native code (`kavach build`, `kavach run --native`). Mods must run inside a native program.
+- **Native code.** The game calls C (Jolt), so it runs only as native code (`kavach build`, `kavach run --native`). Mods must run beside a native program.
 - **Same results everywhere.** Co-op and leaderboard replays need the simulation to give the same bits on every machine (decision [0122](0122-floats-give-the-same-bits-everywhere.md)). A mod that runs during a job must do the same, and fail the same way on every machine.
 - **Reviewed by a person.** Every creator item gets a person's review and a "creator-safe" tag, so a mod should be readable.
 - **The frame budget.** A mod must not hang the game.
@@ -21,73 +21,89 @@ What exists already:
 - Agents (8.3, 8.8): a `can` list narrows what code may use, checked at compile time; `start` takes an implementation for each declared capability.
 - Generated plans (8.9, Phase 4): `Plan.compile(source, grant: [...])` already promises Kavach source compiled while running, rejected when it uses something outside its grant.
 - The interpreter (decision [0014](0014-development-interpreter.md)): it runs the whole language with the same results as native code, checked by the conformance suite. It already runs outside the command line: the browser playground builds it for `wasm32-wasip1` (decision [0078](0078-browser-playground.md)).
-- Interface values (2.15, decision [0029](0029-interface-values.md)): a value of any type that implements an interface.
+- Interface values (2.15, decision [0029](0029-interface-values.md)).
 - No state shared through modules: a module constant can't hold a `Shared`, a task or a channel (1.13), so a file of functions keeps no state between calls.
+- Process trees (decision [0105](0105-std-process.md)): `runtime/process` starts programs in a Windows job object that ends them together, with its own `unsafe` system calls, `windows-sys` on Windows and `libc` on Unix.
 
 ## Options
 
-### A. Kavach source, checked when loaded, run in the interpreter (recommended)
+### A. Kavach source, checked when loaded, run in the interpreter (chosen)
 
-The game embeds Kavach's front end and interpreter, only when it uses `std.plugin` (decision [0024](0024-pay-only-for-what-you-use.md)). `plugin.load<T>(name, source, …)` checks the mod's source as a file of its own, with only what the game grants, and gives a `T`, an interface the game declares. Each call of one of `T`'s methods runs the mod's function of that name in the interpreter.
+`plugin.load<T>(name, source, …)` checks the mod's source with only what the game grants, and gives a `T`, an interface the game declares. Each call of one of `T`'s methods runs the mod's function of that name in the interpreter.
 
-- **Safety.** Three walls, each reusing a rule that exists. (1) The checker: every effect in Kavach needs a capability, and a mod gets none of the built-in ones, only the game's own declared capabilities, each answered by code the game wrote. `unsafe`, `extern`, `Foreign`, agents, tasks and the reads that need no capability but differ between machines (the clock, the machine) are load errors. A mod that oversteps never runs. (2) The interpreter is safe Rust: a mod's bug can't reach the game's memory. (3) Budgets: each call has a number of steps and bytes; past them the call fails with `Denied`. The weak point is that a bug in the checker or the interpreter is a hole, with no second wall behind it. Mitigation: a small allowed surface, generated hostile mods in the tests, and an OS sandbox around whole plugins later for servers that run strangers' code.
-- **Hot reload.** A mod keeps no state between calls (1.13), so loading it again and using the new value loses nothing. The game watches its mods folder with `fs.watch`, which `--hot` leaves to the program (10.5).
-- **Determinism.** The interpreter gives the same bits as native code (0122, the conformance suite). Steps and bytes are counted by rule, not measured, so a mod runs out at the same step on every machine. No clock, no machine reads, no tasks: a call's result depends only on its arguments and on what the game's capabilities answer.
-- **Performance.** A tree-walking interpreter: much slower than native code (to be measured on a job script before building). Fine for scripts that run on events (a job starts, an alarm goes off), not for work per entity per frame. Loading checks the source: about the time `kavach check` takes on a file that size. A later version can compile mods with Cranelift where the platform allows run-time code, behind the same API.
-- **Cost.** A new crate, `runtime/plugin`, linking the front end and the interpreter into native programs that use `std.plugin`: the program grows by a few MB (to be measured). Glue in both backends that copies arguments and results between native values and the interpreter's, for plain data only. The interpreter can't call C, and a mod can't either, so nothing is lost there. Consoles and iOS forbid code made while running; an interpreter is allowed there.
+- **Safety.** The checker: every effect needs a capability, and a mod gets only the game's own declared capabilities. `unsafe`, `extern`, `Foreign`, agents, tasks and the reads that differ between machines are load errors. The interpreter is safe Rust. Budgets of steps and bytes per call. And, by the maintainer's answer, the OS sandbox below, so a bug in the checker or the interpreter is not a hole.
+- **Hot reload.** A mod keeps no state between calls (1.13), so loading it again loses nothing.
+- **Determinism.** The interpreter gives the same bits as native code (0122). Steps and bytes are counted by rule, so a mod runs out at the same step on every machine.
+- **Performance.** A tree-walking interpreter, plus a pipe between processes (below): fine for scripts that run on events, not for work per entity per frame.
+- **Cost.** A new crate, `runtime/plugin`, linking the front end and the interpreter into programs that use `std.plugin` (decision [0024](0024-pay-only-for-what-you-use.md)); the sandbox's system calls; the glue that copies plain data.
 
 ### B. Kavach compiled to WebAssembly, run in an embedded WASM engine
 
-Creators build their mod with the Kavach toolchain into a `.wasm` file; the game runs it in an embedded engine (`wasmtime` or `wasmi`), with its granted capabilities as the module's imports.
-
-- **Safety.** Two walls: the checker when the mod is built, and WASM's own isolation of memory, which holds even if the mod was not made by Kavach. Fuel metering is built into both engines.
-- **Hot reload.** Load the new module. The same as A.
-- **Determinism.** WASM's float results are exact except NaN bits, which differ between engines and machines unless the engine makes them canonical (`wasmtime` can, at some cost); 0122's promise must be checked again for a third backend.
-- **Performance.** The fastest with `wasmtime`'s compiler, but that is code made while running, which consoles and iOS forbid; `wasmi` is an interpreter again.
-- **Cost.** The highest: Kavach has no WASM backend for programs yet (decision [0005](0005-backends-cranelift-llvm-wasm.md) plans it through LLVM, for Phase 4); an outside engine as a new dependency (`wasmtime` is several MB more and its own record); a copying ABI for records and lists across WASM memory; creators need the whole toolchain. Mods are binary files, which a person can't review: the source must ship beside them, and nothing proves the binary came from it.
+Mods built into `.wasm` with the Kavach toolchain and run in `wasmtime` or `wasmi`. WASM isolates memory and meters fuel. But Kavach has no WASM backend for programs yet (decision [0005](0005-backends-cranelift-llvm-wasm.md), Phase 4); the engine is a large new dependency; NaN bits differ unless made canonical; `wasmtime`'s compiler makes code while running, which consoles and iOS forbid; and mods are binary files a person can't review. Not chosen.
 
 ### C. Native libraries, through `extern c library` (rejected)
 
-The game loads each mod as a DLL or shared object (10.7 already does this for plugins).
+No isolation: machine code can do anything the game can, and loading it needs `unsafe` (10.7). It is the risk this feature removes.
 
-- **Safety.** None. Machine code can do anything the game can: capabilities can't be checked in it. Loading it needs `unsafe` (10.7).
-- **Hot reload.** Possible, with care for the library's own state. **Determinism:** up to the mod's compiler. **Performance:** native.
-- Rejected: it is exactly the risk this feature removes.
+### D. A small script language of its own (rejected)
 
-### D. A small script language of its own, or data with expressions (rejected)
-
-Mods as data (VAULTFALL's job files) plus a small expression language, as `limit` blocks are (8.3).
-
-- **Safety.** The strongest by size: only what the little language has.
-- **Hot reload, determinism.** Easy.
-- **Performance.** An interpreter of its own, small.
-- Rejected: a second language to specify, check, teach and give tools to, and creators hit its walls at once (no functions, no lists, no types). Option A with no grants is already that: pure Kavach functions, with every tool Kavach has.
+A second language to specify, check, teach and give tools to, and creators hit its walls at once. Option A with no grants is already pure Kavach functions.
 
 ## Decision
 
-Option A, the smallest design that reuses what exists:
+### The language side
 
-- **`plugin.load<T>(name, source, <Capability>: implementation, …, steps:, memory:)`** in a new module `std.plugin`. `T` is an interface the game declares. The capability arguments are written as `start`'s are (8.8): one implementation for each, named by its capability. It gives a `T`, or fails with `PluginError.Rejected(errors)` listing the checker's errors.
-- **The mod is a plain `.kav` file** with a `pub fn` for each method of `T`: the same name, the parameters without `self`, the same result and error. It sees the game's types through `use host.{…}`: `T`, the granted capabilities, and every type their signatures name.
-- **What a mod may use:** the granted capabilities, which can only be ones the game declares (8.2), never built-in ones; and the pure parts of `std`. Not: `unsafe`, `extern`, `Foreign`, `agent`, `ask`, `spawn` and tasks, embedded files, reading the time or the machine. Each is a load error.
-- **Every method of `T` can be refused,** as every capability method can (8.2): its error is a union with `Denied(reason: String)`, or `plugin.load<T>` is a compile error in the game. A mod that runs past its steps or memory, or panics, fails that one call with `Denied(reason)`, and the game goes on, as after an agent's handler panics (8.8).
-- **Plain data crosses:** parameters and results are copied, so they must be numbers, `Bool`, text, `Bytes`, lists, dicts, sets, optionals, tuples, and records and unions made of them. Anything else in `T`'s or a granted capability's signatures is a compile error at `plugin.load<T>`.
-- **Budgets per call,** counted by rule: `steps` (each function call and each turn of a loop is one) and `memory` (the bytes the call's values hold). Both have defaults.
-- **Generated plans (8.9)** later sit on the same machinery: a plan is a plugin with one function, run under an agent.
+- **`plugin.load<T>(name, source, <Capability>: implementation, …, steps:, memory:)`** in `std.plugin` (accepted). `T` is an interface the game declares; the capability arguments are written as `start`'s are (8.8). It gives a `T`, or fails with `PluginError.Rejected(errors)` listing the checker's errors.
+- **The mod is a plain `.kav` file with a `pub fn` for each method of `T`** (accepted): the same name, the parameters without `self`, the same result and error. It sees the game's types through `use host.{…}`.
+- **Grants are only the game's own declared capabilities** (8.2), never built-in ones. The mod may use the pure parts of `std`; not `unsafe`, `extern`, `Foreign`, `agent`, `ask`, tasks, embedded files, or reading the time or the machine.
+- **Every method of `T` can be refused:** its error is a union with `Denied(reason: String)`, as a capability method's is (8.2).
+- **Plain data crosses:** numbers, `Bool`, text, `Bytes`, lists, dicts, sets, optionals, tuples, and records and unions of them. Anything else in the signatures is a compile error at `plugin.load<T>`.
+- **Budgets per call, counted by rule:** `steps` and `memory`, with defaults.
+
+### The process: an OS sandbox from the start (accepted)
+
+- **One child process per `plugin.load`.** The child is the game's own executable, started again with a setting that makes it a plugin host before `main` runs: the same Kavach runtime, with the front end and the interpreter built in, and nothing extra to ship.
+- **The source is checked in the child,** after it is locked down, so the checker never reads a stranger's text with the game's rights. The game gets the errors back.
+- **Calls cross by the child's standard input and output,** as messages of plain data. A call of a method of `T` is one message there and one back. A capability call the mod makes is a message to the game, which runs its implementation on the thread that is waiting for the call, with the game's rights, and sends the answer back. Standard error carries a panic's message, which the game prints.
+- **Budgets twice.** Steps and memory are counted by rule in the child, the same on every machine. The OS limits the child too, in case that counting has a bug: memory (the `memory` budget plus a fixed margin for the interpreter), one core, no child processes, and a watchdog in the game that ends a call taking more than a fixed wall time. An OS limit can differ between machines, so it is only the backstop.
+- **A child that crashes, is killed or breaks a rule of the sandbox fails the call with `Denied(reason)`**, and the game goes on. The next call starts a new child, which loads the same source again: a mod keeps no state, so nothing is lost.
+
+| System | Mechanism | What it needs |
+|---|---|---|
+| Windows (first) | The child starts in an **AppContainer** with no capabilities (no network, no user files, no other app's objects), suspended, put in a **job object**, then resumed. The job: one active process (no children), a process memory limit, a hard cap of one core's CPU rate, UI limits (no clipboard, no desktop, no global atoms), killed when the game's handle closes, killed on an unhandled exception. A mitigation policy forbids code made while running. | `CreateProcessW` with an attribute list (`InitializeProcThreadAttributeList`, `UpdateProcThreadAttribute`, `PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES` and `…_MITIGATION_POLICY`), `CreateAppContainerProfile` or `DeriveAppContainerSidFromAppContainerName`, `FreeSid`, and more limits through `SetInformationJobObject`. New `unsafe` calls in `runtime/process`, each with a `SAFETY:` comment. No new crate: two more `windows-sys` features (`Win32_Security_Isolation`, `Win32_System_Pipes`) |
+| Linux (first) | The child is started with `std::process::Command` (no `unsafe` there). Before reading anything, it sets **rlimits** (address space, open files, file size 0, processes 0, core 0), sets `no_new_privs`, applies a **Landlock** rule set that allows no file access where the kernel has it (5.13+), and last a **seccomp-bpf** filter that allows only what the interpreter needs on its pipes (`read`, `write`, `mmap`, `munmap`, `mremap`, `madvise`, `brk`, `futex`, `rt_sigreturn`, `sigaltstack`, `clock_gettime`, `getrandom`, `exit`, `exit_group`) and kills the process on any other call. New user, network and mount **namespaces** where the system allows them; many don't (Ubuntu 24.04 restricts them), so they are a layer added when present, and seccomp is the wall that is always there. | `setrlimit`, `prctl`, `seccomp` (by `syscall`), the three `landlock_*` system calls (by `syscall`), `unshare`. New `unsafe` calls in `runtime/process`, each with a `SAFETY:` comment. No new crate: `libc` has the numbers and structures; the BPF filter is a short table written by hand, not `seccompiler` |
+| macOS (later) | `sandbox_init` with a profile that denies everything but the pipes and memory, plus rlimits as on Linux. | `sandbox_init`, an `extern "C"` function of the system's `libsandbox`, deprecated by Apple but used by browsers: new `unsafe`. No new crate |
+
+Systems with no child processes (the browser playground, consoles, iOS) have no `std.plugin`: `plugin.load` fails with `Rejected`, saying the system can't sandbox it.
+
+**Built first:** Windows and Linux together (the game ships there first, and the Steam Deck is Linux); macOS after them.
+
+### Costs, to measure before building
+
+| Cost | Estimate |
+|---|---|
+| Starting a child and checking a small mod | Linux about 5 ms; Windows about 30 to 100 ms (the first AppContainer profile is slower) |
+| One call with small arguments (one round trip on a pipe) | Linux about 10 to 20 µs; Windows about 20 to 50 µs |
+| Each capability call the mod makes | One more round trip |
+| Memory per child | The executable's pages are shared; a few MB of its own, plus what the mod's values hold |
+
+So a mod that makes 100 capability calls in one event costs a few ms on Windows. A game's capabilities should take lists (`place_targets([…])`) where a mod would call them many times.
 
 ## Consequences
 
-- A game can take mods from strangers: what a mod may touch is the game's list, read from the `plugin.load` call; a mod that asks for more is refused before it runs, with the checker's message.
+- A game can take mods from strangers: what a mod may touch is the game's list, read from the `plugin.load` call. A mod that asks for more is refused before it runs; one that finds a hole in the checker or the interpreter is still inside a process that can't open a file, a socket or a program.
 - Mods are source, so a person can review them, and every machine can compare their hashes before a co-op job.
-- Mods are slow next to native code. Scripts that run on events are fine; per-entity work each frame stays in the game.
-- Native programs that use `std.plugin` carry the front end and the interpreter. Others pay nothing.
-- The checker and the interpreter become security boundaries: their bugs are now holes. They need hostile tests (generated mods that try every forbidden thing) before this ships.
-- Both backends need the glue that copies plain data across, and the interpreter needs counted steps and bytes.
+- Each call costs a pipe's round trip on top of the interpreter. Scripts that run on events are fine; per-entity work each frame stays in the game.
+- `runtime/process` gets new `unsafe` system calls; AGENTS.md section 8 names them when this record is accepted.
+- The game's executable must be readable from an AppContainer on Windows. Under `Program Files` it is; a game folder elsewhere (a Steam library on another drive) needs read access granted to the container.
+- The interpreter in the child must stay on one thread, and need no system call outside the seccomp list. Hostile tests (mods that try every forbidden thing, and a child that tries each blocked system call) go with the build.
 
 ## Alternatives considered
 
 The options above. Also:
 
-- **Running each mod in a process of its own** (an OS sandbox, a to-do item for AI work): a strong second wall, but each call crosses processes, too slow for a frame, and the OS sandbox isn't built. It can wrap whole plugins later, for servers.
-- **Mods under an agent's `limit`s** (8.3): reuses more, but limit windows are measured in wall time, which differs between machines and breaks lockstep. The game counts in its capability's implementation instead.
-- **Granting built-in capabilities** (`Fs.read("mods/heist")`): convenient, but then the game's grant must be read together with Kavach's narrowing rules to know what a mod can do. Only the game's own capabilities keep the answer in the game's code.
+- **The interpreter inside the game's own process, with the OS sandbox later:** the first draft of this record. Cheaper calls, but a bug in the checker or the interpreter would be a hole. The maintainer chose the sandbox from the start.
+- **A small plugin-host executable shipped beside the game,** with only the runtime and the interpreter: it would not load the game's DLLs (`user32`, the GPU, Jolt), so on Windows it could also turn off `win32k` system calls, as browsers do. But it is a second file to build, ship and sign. Kept as a later step if the same executable proves too wide.
+- **`seccompiler` and `landlock` crates** for Linux: tidier code, but new dependencies, each needing its own record. The system calls are few enough to write with `libc`.
+- **Mods under an agent's `limit`s** (8.3): limit windows are measured in wall time, which differs between machines and breaks lockstep. The game counts in its capability's implementation instead.
+- **Granting built-in capabilities** (`Fs.read("mods/heist")`): then the game's grant must be read together with Kavach's narrowing rules to know what a mod can do, and the sandbox would have to open holes for it.

@@ -1,8 +1,8 @@
 # 8.10 Plugins: code loaded while running
 
-**(For a maintainer's review; not built yet.** The choices are in [decision 0219](../../decisions/0219-safe-mod-scripts.md).)
+**(Not built yet.** Accepted by a maintainer (2026-12-09): Kavach source run by the interpreter, a plain `pub fn` for each method, the name `std.plugin`, and each plugin in a sandboxed process of its own from the start. The rest is for a maintainer's review. The choices are in [decision 0219](../../decisions/0219-safe-mod-scripts.md).)
 
-A **plugin** is Kavach source that a program loads while it runs: a game's mods, a creator's job script, a service's extension. The program decides what a plugin may touch. A plugin that asks for more is refused before any of it runs.
+A **plugin** is Kavach source that a program loads while it runs: a game's mods, a creator's job script, a service's extension. The program decides what a plugin may touch. A plugin that asks for more is refused before any of it runs, and each plugin runs in a process of its own that the system keeps from files, the network and other programs.
 
 `std.plugin` has one function, `plugin.load<T>`. `T` is an interface (2.8) the program declares: the functions it will call. The other arguments are the plugin's name for messages, its source text, and an implementation for each capability the program grants, named by its capability as `start` takes them (8.8):
 
@@ -69,9 +69,24 @@ Rules:
 5. **A plugin may use the pure parts of `std`:** `std.math`, `std.text`, `std.collections`, `std.json`, `std.regex`, `std.vec`, `std.base64` and `std.random`'s keys (14.15, *Keys*), and the prelude. Not: other `std` modules, `unsafe`, `extern`, `Foreign`, `agent`, `ask`, `spawn` and every other task or channel, embedded files (10.16), tagged literals that read files (10.15), and reading the time or the machine. Each is an error when it is loaded. So a call's result depends only on its arguments and on what the program's capabilities answer, and it is the same on every machine.
 6. **The plugin is checked when it is loaded,** as `kavach check` checks a file, with `host` and the allowed parts of `std` as the only modules it can `use`. Any error, a missing function for one of `T`'s methods, or one whose signature differs, fails `plugin.load` with `PluginError.Rejected(errors)`, each error a line as `kavach check` prints it. Nothing of the plugin has run.
 7. **Each call has a budget:** `steps` (each call of a function and each turn of a loop is one step; default 1,000,000) and `memory` (the bytes the call's values hold; default 64 MB). Both are counted by rule, not measured, so a plugin runs out at the same step on every machine.
-8. **A call that can't finish fails, and the program goes on.** A call that runs past its steps or memory, nests its calls deeper than the interpreter allows, or panics, fails with `Denied(reason)`, and its changes to `inout` arguments are dropped. The panic's message is printed, as an agent handler's is (8.8). The plugin can be called again.
+8. **A call that can't finish fails, and the program goes on.** A call that runs past its steps or memory, nests its calls deeper than the interpreter allows, or panics, fails with `Denied(reason)`, and its changes to `inout` arguments are dropped. The panic's message is printed, as an agent handler's is (8.8). A call whose process crashed, broke a rule of its sandbox, or was stopped by a limit of the system (below) fails the same way. The plugin can be called again: after its process ended, the next call starts a new one.
 9. **A plugin keeps no state between calls.** Its module constants are worked out when it is loaded (1.13), and can't hold state that changes. State it needs is passed in and given back, as `on_alarm`'s `inout guards` is.
-10. **It runs in the interpreter,** inside native programs too. The program pays for it only when it uses `std.plugin` ([decision 0024](../../decisions/0024-pay-only-for-what-you-use.md)).
+10. **It runs in a sandboxed process of its own,** in the interpreter, beside native programs too (below). The program pays for it only when it uses `std.plugin` ([decision 0024](../../decisions/0024-pay-only-for-what-you-use.md)).
+
+### The plugin's process
+
+Each `plugin.load` starts a child process: the program's own executable, started again as a plugin host, with the interpreter built in. The system locks the child down before it reads the plugin's source, so the source is checked and run inside the sandbox. The child can't open a file, a network connection or another program, on any system that has `std.plugin`:
+
+| System | How the child is kept in |
+|---|---|
+| Windows | An AppContainer with no capabilities, and a job object: no child processes, a memory limit, one core, no clipboard or desktop, no code made while running |
+| Linux | Resource limits, Landlock where the kernel has it, new namespaces where the system allows them, and a seccomp filter that ends the child at any system call outside the few the interpreter needs |
+| macOS (later) | A sandbox profile that denies everything but its pipes, and resource limits |
+
+- **Calls cross by a pipe,** as plain data (rule 2). A call of a method of `T` is a message to the child and one back. When the plugin calls a granted capability, the message comes back to the program, which runs its implementation with its own rights, while the call waits, and sends the answer to the child.
+- **Budgets are kept twice.** Steps and memory are counted in the child, the same on every machine (rule 7). The system limits the child's memory (the `memory` budget and a fixed margin for the interpreter) and its cores, and the program ends a call that runs longer than a fixed time. These limits of the system are a backstop: a call they stop fails with `Denied` as in rule 8, but unlike the steps it may not fail at the same point on every machine.
+- **A call costs more than a function call:** a round trip on a pipe, tens of microseconds, and one more for each capability call the plugin makes. Starting a plugin takes milliseconds. Give capabilities that take lists (`place_targets([…])`) where a plugin would call them many times.
+- **Where there are no child processes** (the browser playground, consoles, iOS), `plugin.load` fails with `Rejected`, saying the system can't sandbox it.
 
 What a plugin that oversteps gets:
 
