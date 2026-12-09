@@ -1,6 +1,6 @@
 # 14.29 std.image
 
-Pictures as values ([decision 0117](../../decisions/0117-images-png-and-jpeg.md), [decision 0192](../../decisions/0192-gif-and-webp-images.md)): read from PNG, JPEG, GIF and WebP files, written as PNG, and given to the GPU as they are. An image is data, so it needs no capability; reading its file needs `Fs.read`.
+Pictures as values ([decision 0117](../../decisions/0117-images-png-and-jpeg.md), [decision 0192](../../decisions/0192-gif-and-webp-images.md)): read from PNG, JPEG, GIF and WebP files, written as PNG, and given to the GPU as they are. Pictures of floats, for HDR skies and light maps, are read from Radiance and OpenEXR files ([below](#pictures-of-floats)). An image is data, so it needs no capability; reading its file needs `Fs.read`.
 
 ```kavach
 use std.image
@@ -71,7 +71,46 @@ print(`{photo.width} × {photo.height}`)   // 375 × 500: upright, at 1/8
 - `most` counts the picture at its full size, from its header, whatever size it comes out at (for a maintainer's review). A progressive JPEG file keeps data for every pixel of its full size while it is decoded, so a smaller size doesn't make a larger file safe. A program that reads large photos raises `most`, as before.
 - `image.decode_frames` has no `max_side`: GIF and WebP files can't be decoded smaller.
 
+## Pictures of floats
+
+A sky, a light map or a photo of the sun holds colours far brighter than white. Radiance (`.hdr`) and OpenEXR (`.exr`) files store them as floats, and `image.decode_float` reads them ([decision 0206](../../decisions/0206-openexr-through-exr.md)):
+
+```kavach
+use std.image
+use std.fs
+
+// A 4096 × 2048 sky takes 134,217,728 bytes as floats: more than the default.
+const sky = try image.decode_float(try fs.read_bytes("sky.hdr"), most: 200_000_000)
+print(`{sky.width} × {sky.height}`)
+print(sky.pixel(0, 0))   // red, green, blue and opacity, each may be past 1.0
+```
+
+| Function or method | Gives |
+|---|---|
+| `image.decode_float(bytes, most: 64_000_000) -> FloatImage ! ImageError` | The picture in a Radiance or OpenEXR file's bytes, told apart by their first bytes, as linear floats; its pixels at most `most` bytes, sixteen a pixel |
+| `img.pixel(x, y) -> (Float32, Float32, Float32, Float32)` | A `FloatImage`'s pixel at `x` (0 left) and `y` (0 top): red, green, blue and opacity. A pixel outside the image is a panic (a contract) |
+
+- A `FloatImage` is a record of `width: Int`, `height: Int` and `pixels: [Float32]`: four for each pixel, red, green, blue and opacity, row by row from the top. Its width and height are 1 to 65,535, and `pixels` has `width * height * 4` items, as an `Image`'s.
+- The parts are linear light, as the file stores them, not sRGB: 1.0 is the white of a screen, and a part may be far past it. A file without opacity gives 1.0.
+- `most` counts four bytes a part, sixteen a pixel: 64,000,000 is 4,000,000 pixels, 2000 × 2000. A picture past it, or with a side outside 1 to 65,535, is `BadImage`, refused from the file's header before its pixels are read. A negative `most` breaks `decode_float`'s contract, `require most >= 0` (7.1), so it panics; a known one is a compile error (7.7).
+- A file that is neither a Radiance nor an OpenEXR file, or one cut or damaged, is `BadImage`. `image.decode` doesn't read these two formats, and `decode_float` doesn't read PNG, JPEG, GIF or WebP files (for a maintainer's review).
+- Giving a `FloatImage` to the GPU waits for textures of floats (Open questions).
+
+**Radiance files.** Each pixel is three 8-bit numbers sharing one exponent (RGBE), in rows stored flat or run-length coded.
+
+- A part is its number times 2<sup>exponent − 136</sup>, and 0 when the exponent is 0. Radiance's own reader adds 0.5 to the number first; this one doesn't, so a part written as 1.0 reads as 1.0 (for a maintainer's review).
+- The file's `EXPOSURE` line is ignored: the parts come as stored, not divided by it (for a maintainer's review).
+- Only rows from the top, each from the left, are read: the size line `-Y height +X width`, as nearly every file has. A file in another order is `BadImage` (for a maintainer's review).
+- Colours stored as XYZ (`FORMAT=32-bit_rle_xyze`) are `BadImage`: only RGB is read (for a maintainer's review).
+
+**OpenEXR files.** Read through the `exr` crate.
+
+- The first layer with red, green and blue channels (`R`, `G`, `B`, and `A` if it has one) is read, at its largest size when the file holds smaller ones (mip levels). Its half, float and 32-bit whole channels all come as `Float32`. A file without such a layer is `BadImage`.
+- Every compression is read except HTJ2K. Files of deep data (several samples a pixel) and files with subsampled channels are `BadImage`.
+- `most` counts every layer in the file together, as their sizes are in its headers: a file with a second large layer needs room for it too.
+
 ## Open questions
 
 - Compressed GPU textures are `gpu.compressed_texture` (14.24), and fonts `std.font` (14.31).
 - Resizing and other image operations: packages, written in Kavach over `Image`.
+- Textures of floats in `std.gpu`, which a `FloatImage` is ready for, come with float canvases (14.24).
