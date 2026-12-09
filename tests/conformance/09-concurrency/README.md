@@ -23,6 +23,7 @@ Conformance tests for spec chapter [9. Concurrency](../../../docs/spec/09-concur
 | 9.7 | [tasks-take-turns.kav](tasks-take-turns.kav) | A spawned task runs when the running one waits; ready tasks run in the order they became ready. | runs |
 | 9.7 | [sleeping-tasks-overlap.kav](sleeping-tasks-overlap.kav) | Other tasks run while one sleeps, so sleeps overlap; tasks wake in time order. | runs |
 | 9.7 | [a-sleep-over-before-its-first-turn-keeps-time-order.kav](a-sleep-over-before-its-first-turn-keeps-time-order.kav) | A sleep already over when its task first runs makes the task ready at the sleep's end, so it runs before a task whose sleep ended later, even one spawned first. | runs |
+| 9.7, 14.24 | [screen-frame-is-a-wait.kav](screen-frame-is-a-wait.kav) | `screen.frame()` is a wait: the tasks that are ready take their turn before the frame loop goes on. | runs |
 | 9.4 | [channels-pass-values-in-order.kav](channels-pass-values-in-order.kav) | A channel passes values in order; `put` waits while it is full, `take` while it is empty; a closed, empty channel gives `none`. | runs |
 | 9.4 | [a-for-over-a-channel-takes-values-of-every-kind.kav](a-for-over-a-channel-takes-values-of-every-kind.kav) | `for v in receive` takes every value until the channel is closed and empty, whatever the values' type. | runs |
 | 9.4 | [a-receiver-nobody-closes-deadlocks.kav](a-receiver-nobody-closes-deadlocks.kav) | When every task waits and none can go on, the program panics with a deadlock. | panic |
