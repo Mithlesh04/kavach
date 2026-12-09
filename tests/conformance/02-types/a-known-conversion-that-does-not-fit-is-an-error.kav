@@ -1,0 +1,8 @@
+// Rule: Converting a value the compiler knows into a type it doesn't fit always panics, so it is a compile error.
+// Spec: 2.1, 13.6
+// expect compile error
+
+fn main() {
+    const seats = 300
+    print(Int8(seats))         // error: this always panics: 300 doesn't fit in Int8 (spec 2.1)
+}

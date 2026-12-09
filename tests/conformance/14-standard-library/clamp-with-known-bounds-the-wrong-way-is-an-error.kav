@@ -1,0 +1,8 @@
+// Rule: `x.clamp(lo, hi)` with known bounds, `lo` above `hi`, always breaks its contract, so it is a compile error.
+// Spec: 14.2, 7.7
+// expect compile error
+
+fn main() {
+    const speed = 2.5
+    print(speed.clamp(10.0, 1.0))    // error: this always panics: contract failed: `clamp` needs `lo <= hi` (spec 14.2)
+}

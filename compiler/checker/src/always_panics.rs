@@ -14,7 +14,8 @@
 //! does a known result that breaks an `ensure` (spec 7.7,
 //! `always_panics/contracts.rs`), and `.unwrap()` on a value known to be
 //! `none`. So are a unary `-`, `**` and a shift of known values that
-//! always panic (`always_panics/powers.rs`).
+//! always panic (`always_panics/powers.rs`). Other number types' are in
+//! `always_panics/numbers.rs`.
 
 use crate::checker::Checker;
 use crate::constants::fits;
@@ -108,6 +109,8 @@ struct Known<'c, 'r> {
 #[derive(Clone)]
 enum Holds {
     Whole(BigInt),
+    /// A number literal with a point, exactly (`numbers.rs`).
+    Exact(numbers::Exact),
     Nothing,
 }
 
@@ -115,7 +118,7 @@ impl Holds {
     fn whole(&self) -> Option<&BigInt> {
         match self {
             Holds::Whole(n) => Some(n),
-            Holds::Nothing => None,
+            Holds::Exact(_) | Holds::Nothing => None,
         }
     }
 }
@@ -123,6 +126,7 @@ impl Holds {
 mod contracts;
 mod help;
 mod lets;
+mod numbers;
 mod powers;
 mod rounds;
 mod std_contracts;
@@ -164,7 +168,7 @@ impl Known<'_, '_> {
         if self.is_none(e) {
             return Some(Holds::Nothing);
         }
-        self.value(e).map(Holds::Whole)
+        (self.value(e).map(Holds::Whole)).or_else(|| self.decimal_literal(e))
     }
 
     /// Whether `e` is known to be `none`.
@@ -220,6 +224,9 @@ impl Known<'_, '_> {
     }
 
     fn binary(&mut self, e: &Expr, op: BinaryOp, l: &Expr, r: &Expr) {
+        if self.decimal_binary(e, op, l, r) {
+            return;
+        }
         let Some(p) = self.whole(e) else { return };
         if matches!(op, BinaryOp::Div | BinaryOp::Rem) {
             let b = self.value(r);
@@ -467,6 +474,8 @@ impl VisitMut for Known<'_, '_> {
                 let before = self.errors.len();
                 self.each_round(|k| k.call(e, callee, args));
                 self.each_round(|k| k.builtin_require(e, callee, args));
+                self.each_round(|k| k.conversion(e, callee, args));
+                self.clamp(e, callee, args);
                 if self.errors.len() == before && self.ranges.is_empty() {
                     self.std_call(e, callee, args);
                 }

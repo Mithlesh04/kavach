@@ -32,8 +32,8 @@ The whole-number types: `Int` (64 bits, signed), the sized `Int8`, `Int16`, `Int
 | [types-bits-n.cases.toml](types-bits-n.cases.toml) | types | positive, 6 rows | `count_ones`, `leading_zeros`, `trailing_zeros`, `is_even` and `is_odd` on `Int<bits: n>` and `UInt<bits: n>` |
 | [stages-known-methods.cases.toml](stages-known-methods.cases.toml) | stages | negative, 6 rows | a known value that always makes `abs`, `neg`, unary `-`, `add` or `pow` panic: a compile error (1.8) |
 | [stages-same.cases.toml](stages-same.cases.toml) | stages | positive, 28 rows | each method on a constant and on a parameter gives one result |
-| [stages-known-convert-const](stages-known-convert-const.kav) | stages | negative | A const that doesn't fit Int8 is a known value, so converting it is refused while compiling, where a parameter of the same value panics (Known-bug) |
-| [stages-known-convert.cases.toml](stages-known-convert.cases.toml) | stages | negative, 6 rows | …(…) of a known value that doesn't fit always panics, so the compiler refuses it; the same value passed in while running panics instead (convert-past) (Known-bug) |
+| [stages-known-convert-const](stages-known-convert-const.kav) | stages | negative | A const that doesn't fit Int8 is a known value, so converting it is refused while compiling, where a parameter of the same value panics |
+| [stages-known-convert.cases.toml](stages-known-convert.cases.toml) | stages | negative, 6 rows | …(…) of a known value that doesn't fit always panics, so the compiler refuses it; the same value passed in while running panics instead (convert-past) |
 | [abs/](abs/README.md) | method | 11 cases | the absolute value |
 | [min/](min/README.md) | method | 11 cases | the smaller of two |
 | [max/](max/README.md) | method | 11 cases | the larger of two |

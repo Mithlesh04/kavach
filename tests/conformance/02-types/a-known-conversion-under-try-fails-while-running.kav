@@ -1,0 +1,16 @@
+// Rule: Under `try`, a known value that doesn't fit is no compile error: the conversion fails with a `SizeError` while running.
+// Spec: 2.1
+// expect output: 300 doesn't fit in Int8
+// expect output: 0
+
+fn small() -> Int8 ! SizeError {
+    try Int8(300)
+}
+
+fn main() {
+    let n = small() catch e => {
+        print(e)
+        0
+    }
+    print(n)
+}

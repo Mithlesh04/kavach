@@ -12,7 +12,6 @@ fn main() {
 }
 '''
 expect_compile_error = true
-known_bug = { "divide" = "not built (spec 2.1)", "remainder" = "not built (spec 2.1)" }
 columns = ["case", "op"]
 rows = [
   ["divide",     "/"],

@@ -1,0 +1,7 @@
+// Rule: Converting a known whole number that is no character's code point to `Char` always panics, so it is a compile error.
+// Spec: 2.1, 13.6
+// expect compile error
+
+fn main() {
+    print(Char(1114112))       // error: this always panics: 1114112 is not a character's code point (spec 2.1)
+}

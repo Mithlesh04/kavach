@@ -17,4 +17,3 @@ rows = [
   ["one-past",       "1114112", "one past the largest code point, 0x10FFFF"],
   ["negative",       "-1",      "a negative number"],
 ]
-known_bug = { "last-surrogate" = "not built (spec 1.8)", "one-past" = "not built (spec 1.8)", "negative" = "not built (spec 1.8)" }

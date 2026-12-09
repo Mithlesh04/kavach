@@ -12,7 +12,6 @@ fn main() {
 }
 '''
 expect_compile_error = true
-known_bug = { "divide-by-zero" = "not built (spec 2.1)", "fixed-places-divide-by-zero" = "not built (spec 2.1)", "fixed-places-overflow" = "not built (spec 2.1)", "convert-past" = "not built (spec 2.1)" }
 columns = ["case", "type", "amount", "code", "running"]
 rows = [
   ["divide-by-zero",              "Decimal",                        "12.50",  "amount / 0",                             "ops-zero#plain"],

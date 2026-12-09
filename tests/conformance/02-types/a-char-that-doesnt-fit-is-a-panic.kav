@@ -3,7 +3,11 @@
 // expect output: 97
 // expect panic: é doesn't fit in Int8
 
+fn small(c: Char) -> Int8 {
+    Int8(c)
+}
+
 fn main() {
-    print(Int8('a'))
-    print(Int8('é'))
+    print(small('a'))
+    print(small('é'))
 }

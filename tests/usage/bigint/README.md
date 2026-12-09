@@ -19,7 +19,7 @@
 | [stages-typed.cases.toml](stages-typed.cases.toml) | stages | negative, 3 rows | the same constant with a type written is refused while compiling |
 | [stages-running.cases.toml](stages-running.cases.toml) | stages | failure, 3 rows | the same arithmetic on `Int`s worked out while running panics |
 | [stages-same.cases.toml](stages-same.cases.toml) | stages | positive, 4 rows | each method gives the same from a known constant and a parameter |
-| [stages-known.cases.toml](stages-known.cases.toml) | stages | negative, 2 rows | `total … 0` on a known BigInt always panics, so the compiler refuses it; worked out while running, it panics (ops-fails) (Known-bug) |
+| [stages-known.cases.toml](stages-known.cases.toml) | stages | negative, 2 rows | `total … 0` on a known BigInt always panics, so the compiler refuses it; worked out while running, it panics (ops-fails) |
 | [abs/](abs/README.md) | method | 10 cases | `b.abs()` |
 | [min/](min/README.md) | method | 10 cases | `b.min(c)` |
 | [max/](max/README.md) | method | 10 cases | `b.max(c)` |

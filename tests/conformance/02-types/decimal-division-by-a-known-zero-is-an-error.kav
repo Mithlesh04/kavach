@@ -1,0 +1,9 @@
+// Rule: A `Decimal` or `BigInt` `/` or `%` by a `0` the compiler knows always panics, so it is a compile error.
+// Spec: 2.1, 13.6
+// expect compile error
+
+fn main() {
+    const total: BigInt = 2 ** 80
+    const shares: BigInt = 0
+    print(total % shares)      // error: this always panics: division by zero
+}

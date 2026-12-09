@@ -6,6 +6,10 @@
 // expect output: 2.345
 // expect panic: 123456789 doesn't fit in Decimal<digits: 10, places: 2>
 
+fn fixed(n: Int) -> Decimal<digits: 10, places: 2> {
+    Decimal<digits: 10, places: 2>(n)
+}
+
 fn main() {
     let d: Decimal = 2.345
     const money = Decimal<digits: 10, places: 2>(d)
@@ -13,6 +17,5 @@ fn main() {
     print(Decimal<digits: 10, places: 2>(7))
     print(Decimal<digits: 10, places: 2>(2.5))
     print(Decimal(money) + 0.005 - 0.01)
-    let n = 123456789
-    print(Decimal<digits: 10, places: 2>(n))
+    print(fixed(123456789))
 }

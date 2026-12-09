@@ -162,6 +162,7 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.2 | [text-upper-is-not-a-number-method.kav](text-upper-is-not-a-number-method.kav) | Text methods are not number methods: `upper` on an `Int` is a compile error. | compile error |
 | 14.2 | [min-max-and-clamp-give-nan-for-nan.kav](min-max-and-clamp-give-nan-for-nan.kav) | `min`, `max` and `clamp` give `NaN` when any value is `NaN`, on either side. | runs |
 | 14.2 | [clamp-with-lo-above-hi-panics.kav](clamp-with-lo-above-hi-panics.kav) | `x.clamp(lo, hi)` with `lo` above `hi` breaks its contract: a panic. | panic |
+| 14.2, 7.7 | [clamp-with-known-bounds-the-wrong-way-is-an-error.kav](clamp-with-known-bounds-the-wrong-way-is-an-error.kav) | `x.clamp(lo, hi)` with known bounds, `lo` above `hi`, always breaks its contract, so it is a compile error. | compile error |
 | 14.2 | [mod-of-the-smallest-int-by-minus-one-is-zero.kav](mod-of-the-smallest-int-by-minus-one-is-zero.kav) | `Int.MIN.mod(-1)` is 0, as `Int.MIN % -1` is; `div_floor` of them overflows. | runs |
 | 14.3 | [files-read-and-write.kav](files-read-and-write.kav) | std.fs reads, writes, appends, lists and removes files. | runs |
 | 14.3 | [files-are-written-piece-by-piece.kav](files-are-written-piece-by-piece.kav) | `fs.create_writer` writes a file as its pieces come; `finish` gives the bytes written, a writer let go unfinished deletes its file, and `write` after `finish` fails. | runs |

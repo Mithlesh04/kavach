@@ -11,7 +11,6 @@ fn main() {
 }
 '''
 expect_compile_error = true
-known_bug = { "Int8-above" = "not built (spec 2.1)", "Int8-fraction" = "not built (spec 2.1)", "Int8-char" = "not built (spec 2.1)", "UInt8-below" = "not built (spec 2.1)", "UInt-bits-12-above" = "not built (spec 2.1)", "range-above" = "not built (spec 2.1)" }
 columns = ["case", "type", "value"]
 rows = [
   ["Int8-above",          "Int8",               "300"],

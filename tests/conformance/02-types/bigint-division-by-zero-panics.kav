@@ -2,8 +2,11 @@
 // Spec: 2.1, 5.6
 // expect panic: division by zero
 
+fn divide(a: BigInt, b: BigInt) -> BigInt {
+    a / b
+}
+
 fn main() {
     const a = 2 ** 100
-    const zero: BigInt = 0
-    print(a / zero)
+    print(divide(a, 0))
 }

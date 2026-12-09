@@ -1,0 +1,9 @@
+// Rule: Arithmetic on known `Decimal<digits: d, places: p>` values whose result doesn't fit always panics, so it is a compile error.
+// Spec: 2.1, 13.6
+// expect compile error
+
+fn main() {
+    const price: Decimal<digits: 6, places: 2> = 5000.00
+    const count: Decimal<digits: 6, places: 2> = 300
+    print(price * count)       // error: this always panics: decimal overflow: 5000.00 * 300 doesn't fit in Decimal<digits: 6, places: 2> (spec 2.1)
+}
