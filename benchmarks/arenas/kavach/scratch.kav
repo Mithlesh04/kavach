@@ -1,0 +1,117 @@
+// One game frame's scratch memory, made fresh each frame: 20,000 bodies
+// move (through small `Vec2` records), are sorted by cell of a 64 × 64
+// grid (a counting sort, in four lists), touching pairs in a cell become a
+// list of contacts, bodies on screen become a draw list, and a line of
+// text is made for the screen. 200 frames; every temporary is dropped at
+// its frame's end.
+// kavach-kept/scratch.kav does the same work with no value made per frame.
+type Vec2 {
+    x: Float
+    y: Float
+}
+
+type Contact {
+    a: Int
+    b: Int
+    depth: Float
+}
+
+type Sprite {
+    id: Int
+    x: Float
+    y: Float
+}
+
+const size = 1024.0
+const side = 64
+
+fn wrap(v: Float) -> Float {
+    if v < 0.0 {
+        v + size
+    } else if v >= size {
+        v - size
+    } else {
+        v
+    }
+}
+
+fn moved(p: Vec2, v: Vec2) -> Vec2 {
+    Vec2(x: wrap(p.x + v.x), y: wrap(p.y + v.y))
+}
+
+fn main() {
+    const n = 20_000
+    let xs: [Float] = []
+    let ys: [Float] = []
+    let vx: [Float] = []
+    let vy: [Float] = []
+    for i in 0..n {
+        xs.push(Float(i * 37 % 1021))
+        ys.push(Float(i * 53 % 1019) + 0.5)
+        vx.push(Float(i % 7 - 3) * 0.5)
+        vy.push(Float(i % 5 - 2) * 0.75)
+    }
+    let total = 0
+    for frame in 0..200 {
+        for i in 0..n {
+            const p = moved(Vec2(x: xs[i], y: ys[i]), Vec2(x: vx[i], y: vy[i]))
+            xs[i] = p.x
+            ys[i] = p.y
+        }
+        let starts: [Int] = []
+        for _ in 0..side * side + 1 {
+            starts.push(0)
+        }
+        let cell_of: [Int] = []
+        for i in 0..n {
+            const c = Int(xs[i] / 16.0) + Int(ys[i] / 16.0) * side
+            cell_of.push(c)
+            starts[c + 1] += 1
+        }
+        let fill: [Int] = []
+        for c in 0..side * side {
+            starts[c + 1] += starts[c]
+            fill.push(starts[c])
+        }
+        let order: [Int] = []
+        for _ in 0..n {
+            order.push(0)
+        }
+        for i in 0..n {
+            order[fill[cell_of[i]]] = i
+            fill[cell_of[i]] += 1
+        }
+        let contacts: [Contact] = []
+        for c in 0..side * side {
+            for j in starts[c]..starts[c + 1] {
+                for k in j + 1..starts[c + 1] {
+                    const a = order[j]
+                    const b = order[k]
+                    const dx = xs[a] - xs[b]
+                    const dy = ys[a] - ys[b]
+                    const d2 = dx * dx + dy * dy
+                    if d2 < 16.0 {
+                        contacts.push(Contact(a: a, b: b, depth: 16.0 - d2))
+                    }
+                }
+            }
+        }
+        let sprites: [Sprite] = []
+        for i in 0..n {
+            if xs[i] < 640.0 and ys[i] < 360.0 {
+                sprites.push(Sprite(id: i, x: xs[i], y: ys[i]))
+            }
+        }
+        let depth = 0.0
+        for c in contacts {
+            depth += c.depth
+        }
+        let drawn = 0
+        for s in sprites {
+            drawn += s.id + Int(s.x + s.y)
+        }
+        const hud = `frame {frame}: {contacts.len()} contacts, {sprites.len()} sprites`
+        total += Int(depth) + drawn + hud.len()
+    }
+    print(total)
+}

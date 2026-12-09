@@ -1,0 +1,125 @@
+// The same frames as kavach/scratch.kav with no value made per frame:
+// positions as plain numbers instead of `Vec2` records, and the sort's four
+// lists, the contacts and the draw list kept across frames as lists of
+// numbers that are written over (with a count of the items each frame uses
+// where that changes).
+// Only the line of text is still made each frame. The difference in time
+// is the most per-frame memory could cost: a region would still make the
+// records, so it could save less.
+const size = 1024.0
+const side = 64
+
+fn wrap(v: Float) -> Float {
+    if v < 0.0 {
+        v + size
+    } else if v >= size {
+        v - size
+    } else {
+        v
+    }
+}
+
+fn main() {
+    const n = 20_000
+    let xs: [Float] = []
+    let ys: [Float] = []
+    let vx: [Float] = []
+    let vy: [Float] = []
+    for i in 0..n {
+        xs.push(Float(i * 37 % 1021))
+        ys.push(Float(i * 53 % 1019) + 0.5)
+        vx.push(Float(i % 7 - 3) * 0.5)
+        vy.push(Float(i % 5 - 2) * 0.75)
+    }
+    let starts: [Int] = []
+    let fill: [Int] = []
+    for _ in 0..side * side + 1 {
+        starts.push(0)
+        fill.push(0)
+    }
+    let cell_of: [Int] = []
+    let order: [Int] = []
+    for _ in 0..n {
+        cell_of.push(0)
+        order.push(0)
+    }
+    let ca: [Int] = []
+    let cb: [Int] = []
+    let cd: [Float] = []
+    let sid: [Int] = []
+    let sx: [Float] = []
+    let sy: [Float] = []
+    let total = 0
+    for frame in 0..200 {
+        for i in 0..n {
+            xs[i] = wrap(xs[i] + vx[i])
+            ys[i] = wrap(ys[i] + vy[i])
+        }
+        for c in 0..side * side + 1 {
+            starts[c] = 0
+        }
+        for i in 0..n {
+            const c = Int(xs[i] / 16.0) + Int(ys[i] / 16.0) * side
+            cell_of[i] = c
+            starts[c + 1] += 1
+        }
+        for c in 0..side * side {
+            starts[c + 1] += starts[c]
+            fill[c] = starts[c]
+        }
+        for i in 0..n {
+            order[fill[cell_of[i]]] = i
+            fill[cell_of[i]] += 1
+        }
+        let contacts = 0
+        for c in 0..side * side {
+            for j in starts[c]..starts[c + 1] {
+                for k in j + 1..starts[c + 1] {
+                    const a = order[j]
+                    const b = order[k]
+                    const dx = xs[a] - xs[b]
+                    const dy = ys[a] - ys[b]
+                    const d2 = dx * dx + dy * dy
+                    if d2 < 16.0 {
+                        if contacts < ca.len() {
+                            ca[contacts] = a
+                            cb[contacts] = b
+                            cd[contacts] = 16.0 - d2
+                        } else {
+                            ca.push(a)
+                            cb.push(b)
+                            cd.push(16.0 - d2)
+                        }
+                        contacts += 1
+                    }
+                }
+            }
+        }
+        let sprites = 0
+        for i in 0..n {
+            if xs[i] < 640.0 and ys[i] < 360.0 {
+                if sprites < sid.len() {
+                    sid[sprites] = i
+                    sx[sprites] = xs[i]
+                    sy[sprites] = ys[i]
+                } else {
+                    sid.push(i)
+                    sx.push(xs[i])
+                    sy.push(ys[i])
+                }
+                sprites += 1
+            }
+        }
+        let depth = 0.0
+        for c in 0..contacts {
+            depth += cd[c]
+        }
+        let drawn = 0
+        for s in 0..sprites {
+            drawn += sid[s] + Int(sx[s] + sy[s])
+        }
+        const hud = `frame {frame}: {contacts} contacts, {sprites} sprites`
+        total += Int(depth) + drawn + hud.len()
+    }
+    print(total)
+}
