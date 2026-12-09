@@ -233,6 +233,14 @@ impl<'t> Walk<'t> {
             }
             ExprKind::Unary(UnaryOp::Neg | UnaryOp::Not | UnaryOp::BitNot, x)
             | ExprKind::Return(Some(x)) => self.expr(c, x),
+            // `m.inverse() ?? fallback` on a `Mat3` or `Mat4` (spec 15.1):
+            // the only optional a `gpu fn` uses, chosen by its determinant.
+            ExprKind::Binary(BinaryOp::Default, l, r) if self.vec_inverse(c, l) => {
+                if let ExprKind::Call { callee, args, .. } = &l.kind {
+                    self.call(c, l, callee, args);
+                }
+                self.expr(c, r);
+            }
             ExprKind::Binary(op, l, r) => {
                 if matches!(
                     op,
@@ -401,6 +409,20 @@ impl Walk<'_> {
     fn random_key(&self, c: &Checker<'_>, base: &Expr) -> bool {
         let key = c.res.builtin_type("std.random", "Key");
         matches!(self.types.get(&(base.span.start, base.span.end)), Some(Ty::Adt(d, _)) if Some(*d) == key)
+    }
+
+    /// Whether `e` is `m.inverse()` on a value `m` of `std.vec`'s types.
+    fn vec_inverse(&self, c: &Checker<'_>, e: &Expr) -> bool {
+        let ExprKind::Call { callee, args, .. } = &e.kind else {
+            return false;
+        };
+        let ExprKind::Field { base, name, .. } = &callee.kind else {
+            return false;
+        };
+        name.name == "inverse"
+            && args.is_empty()
+            && self.types.contains_key(&(base.span.start, base.span.end))
+            && self.std_vec(c, base)
     }
 
     /// Whether `base` is a value of one of `std.vec`'s types, or names one.

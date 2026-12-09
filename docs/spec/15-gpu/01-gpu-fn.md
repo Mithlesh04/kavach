@@ -30,3 +30,12 @@ Anything else (lists, text, dicts, `print`, capabilities, a function that isn't 
 A `gpu fn` gives its result back: `inout` parameters (3.9) are a compile error, with a message showing the function that returns the new value instead (`gpu fn bump(x: Float32) -> Float32`). This holds for a `gpu fn` called from another too, so every `gpu fn` follows one rule. Only a `gpu kernel fn` takes `inout` lists, to write them (15.7).
 
 A `gpu fn` is also an ordinary function: it can be called anywhere, and runs on the CPU when called directly.
+
+A `gpu fn` has no optional values, with one exception: `m.inverse() ?? fallback` on a `Mat3` or `Mat4` of `Float32` (14.28). The GPU works out `m`'s determinant: when it isn't 0, the result is the inverse; when it is, the result is `fallback`, which is computed only then. `m.inverse()` alone, or any other `??`, is a compile error. **(For a maintainer's review, 2026-12-09.)** The alternative, any optional of the GPU's types in a `gpu fn` (a value and a flag, with `??` and `== none`), is a bigger change and waits until a program needs it.
+
+```kavach
+gpu fn normal(n: Vec3<Float32>, model: Mat4<Float32>) -> Vec3<Float32> {
+    const undo = model.mat3().inverse() ?? Mat3.identity()
+    (undo.transposed() @ n).normalized()
+}
+```

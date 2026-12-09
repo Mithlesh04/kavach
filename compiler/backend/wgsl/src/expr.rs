@@ -170,13 +170,13 @@ impl<'p> Writer<'p> {
 }
 
 impl<'p> Body<'p> {
-    fn line(&mut self, s: &str) {
+    pub(crate) fn line(&mut self, s: &str) {
         self.code.push_str(&"    ".repeat(self.depth));
         self.code.push_str(s);
         self.code.push('\n');
     }
 
-    fn temp(&mut self, t: Type) -> Option<String> {
+    pub(crate) fn temp(&mut self, t: Type) -> Option<String> {
         ty_name(self.program, t)?;
         self.temps.push(t);
         Some(format!("t{}", self.temps.len() - 1))
@@ -445,6 +445,9 @@ impl<'p> Body<'p> {
                 self.line("}");
                 r.unwrap_or_default()
             }
+            K::Block(b) if crate::vec::inverse_or(self.program, b).is_some() => {
+                self.inverse_or(w, b, t)?
+            }
             K::Block(b) => {
                 for s in &b.stmts {
                     self.stmt(w, s)?;
@@ -470,7 +473,7 @@ impl<'p> Body<'p> {
     }
 
     /// One branch of an `if`, its value into `r`.
-    fn arm(&mut self, w: &mut Writer<'p>, b: &Block, r: Option<&str>) -> Option<()> {
+    pub(crate) fn arm(&mut self, w: &mut Writer<'p>, b: &Block, r: Option<&str>) -> Option<()> {
         self.depth += 1;
         for s in &b.stmts {
             self.stmt(w, s)?;

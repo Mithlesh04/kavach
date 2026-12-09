@@ -1,0 +1,25 @@
+// Rule: A `gpu fn` uses `m.inverse() ?? fallback` on a `Mat3` or `Mat4` of `Float32`: the inverse when the determinant isn't 0, else the fallback.
+// Spec: 15.1, 14.28
+// expect output: Vec4(x: 1.0, y: 2.0, z: 3.0, w: 1.0)
+// expect output: Vec4(x: 0.0, y: 2.0, z: 3.0, w: 1.0)
+// expect output: [0.5, 1.0]
+
+use std.vec
+
+gpu fn back(p: Vec4<Float32>, sx: Float32) -> Vec4<Float32> {
+    const m = Mat4.scaling(Vec3(x: sx, y: 1.0, z: 1.0))
+    (m.inverse() ?? Mat4.identity()) @ (m @ p)
+}
+
+gpu fn half(k: Float32) -> Float32 {
+    const n = Mat3.scaling(Vec3(x: k, y: 1.0, z: 1.0)).inverse() ?? Mat3.identity()
+    n.c0.x
+}
+
+fn main() {
+    const p = Vec4(x: Float32(1.0), y: 2.0, z: 3.0, w: 1.0)
+    print(back(p, 2.0))
+    print(back(p, 0.0))
+    const ks: [Float32] = [2.0, 0.0]
+    print(ks.map(k => half(k)))
+}

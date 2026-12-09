@@ -1,6 +1,6 @@
 # tests/conformance/15-gpu/
 
-Conformance tests for spec chapter [15. GPU](../../../docs/spec/15-gpu/README.md). Format: [../README.md](../README.md). These lists are short, so they run on the CPU; `tools/cli/tests/textures.rs` samples textures, `tools/cli/tests/gpu.rs` runs `map`s, `filter`, `sum`, `min` and `max` on the GPU (`KAVACH_GPU=on` and `check`), `tools/cli/tests/gpu_choice.rs` chooses among GPUs listed by `KAVACH_FAKE_GPUS` and real ones (15.6), `tools/cli/tests/gpu_split.rs` splits a `map` across two of them, and `tools/cli/tests/gpu_passes.rs` runs a `map` in several passes of the GPU, and `tools/cli/tests/gpu_slices.rs` slices lists in GPU memory there (15.4).
+Conformance tests for spec chapter [15. GPU](../../../docs/spec/15-gpu/README.md). Format: [../README.md](../README.md). These lists are short, so they run on the CPU; `tools/cli/tests/textures.rs` samples textures, `tools/cli/tests/gpu.rs` runs `map`s, `filter`, `sum`, `min` and `max` on the GPU (`KAVACH_GPU=on` and `check`), `tools/cli/tests/gpu_choice.rs` chooses among GPUs listed by `KAVACH_FAKE_GPUS` and real ones (15.6), `tools/cli/tests/gpu_split.rs` splits a `map` across two of them, and `tools/cli/tests/gpu_passes.rs` runs a `map` in several passes of the GPU, `tools/cli/tests/gpu_slices.rs` slices lists in GPU memory there (15.4), and `tools/cli/tests/gpu_vec.rs` runs a matrix's `inverse() ?? fallback` there (15.1).
 
 | Section | Test | Rule | Result |
 |---|---|---|---|
@@ -32,6 +32,8 @@ Conformance tests for spec chapter [15. GPU](../../../docs/spec/15-gpu/README.md
 | 15.3 | [frame-draw-gives-the-textures-its-fragment-fn-reads.kav](frame-draw-gives-the-textures-its-fragment-fn-reads.kav) | `frame.draw` gives the textures its pipeline's fragment fn takes, as `textures:`. | compile error |
 | 15.3 | [gpu-fn-reads-a-texture-only-by-sample.kav](gpu-fn-reads-a-texture-only-by-sample.kav) | `sample` is the one call on a `Texture` a gpu fn can make. | compile error |
 | 15.3, 14.28 | [gpu-fn-uses-std-vec.kav](gpu-fn-uses-std-vec.kav) | A gpu fn may use std.vec's types of Float32, their operators and methods; a vertex fn's position and a fragment fn's color may be a Vec4. | runs |
+| 15.1, 14.28 | [gpu-fn-inverse-or-a-fallback.kav](gpu-fn-inverse-or-a-fallback.kav) | A `gpu fn` uses `m.inverse() ?? fallback` on a `Mat3` or `Mat4`: the inverse when the determinant isn't 0, else the fallback. | runs |
+| 15.1 | [gpu-fn-inverse-needs-a-fallback.kav](gpu-fn-inverse-needs-a-fallback.kav) | A `gpu fn` has no optional values: `m.inverse()` without `?? fallback` is a compile error. | compile error |
 | 14.24, 8.1 | [gpu-screen-needs-window.kav](gpu-screen-needs-window.kav) | Drawing changes the program's own windows, so a `pub` function that calls `gpu.screen` must say `uses Window`. | compile error |
 | 14.24 | [gpu-texture-pixels-are-four-per-pixel.kav](gpu-texture-pixels-are-four-per-pixel.kav) | `gpu.texture`'s pixels are four for each pixel: another length than `width * height * 4` is a panic. | panic |
 | 15.1 | [gpu-fn-calls-no-plain-fn.kav](gpu-fn-calls-no-plain-fn.kav) | A `gpu fn` calls only other `gpu fn`s: calling a plain `fn` of the same types is a compile error. | compile error |

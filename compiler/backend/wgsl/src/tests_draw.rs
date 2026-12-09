@@ -320,3 +320,33 @@ fn main() {
         assert!(k.contains(part), "{part} missing in {k}");
     }
 }
+
+/// `m.inverse() ?? fallback` in a `gpu fn` (spec 15.1): the inverse when
+/// the determinant isn't 0, else the fallback, for `Mat3` and `Mat4`.
+#[test]
+fn an_inverse_or_a_fallback_chooses_by_the_determinant() {
+    let k = crate::tests::kernel_of(
+        "use std.vec
+
+gpu fn undo(v: Vec4<Float32>) -> Vec4<Float32> {
+    const m = Mat4.translation(Vec3(x: v.x, y: 2.0, z: 3.0))
+    const n = m.mat3().inverse() ?? Mat3.identity()
+    (m.inverse() ?? Mat4.identity()) @ v * n.c0.x
+}
+
+fn main() {
+    let vs: [Vec4<Float32>] = [Vec4(x: 3.0, y: 4.0, z: 0.0, w: 1.0)]
+    print(vs.map(v => undo(v)))
+}
+",
+    );
+    for part in [
+        "fn kv_inverse3(",
+        "fn kv_inverse4(",
+        "if (kv_det3(",
+        "if (kv_det4(",
+    ] {
+        assert!(k.contains(part), "{part} missing in {k}");
+    }
+    assert_eq!(k.matches("fn kv_inverse4(").count(), 1, "{k}");
+}

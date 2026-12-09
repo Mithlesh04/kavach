@@ -11,7 +11,7 @@
 //! names `std.vec Vec3.dot` and so on, become WGSL's operations.
 
 use crate::expr::{Body, Writer};
-use kavach_kir::{Expr, FieldShape, Program, Shape, Type};
+use kavach_kir::{Block, Expr, ExprKind as K, FieldShape, Program, Shape, Stmt, Type};
 
 /// The WGSL type that record type `t` is written as, if it is one of
 /// these.
@@ -105,5 +105,81 @@ impl<'p> Body<'p> {
             "determinant" => format!("determinant({})", at(0)),
             _ => return None,
         })
+    }
+}
+
+/// `m.inverse() ?? fallback` (spec 15.1), as `kavach-lower` writes it:
+/// `{ let o = inverse(m); if is_some(o) { unwrap(o) } else { fallback } }`.
+/// Gives the matrix `m`, the size, 3 or 4, and the fallback's block.
+pub(crate) fn inverse_or<'b>(program: &Program, b: &'b Block) -> Option<(&'b Expr, u8, &'b Block)> {
+    let [Stmt::Let(o, call)] = &b.stmts[..] else {
+        return None;
+    };
+    let K::Call(fid, args) = &call.kind else {
+        return None;
+    };
+    let name = &program.functions.get(*fid as usize)?.name;
+    let n = match (name.as_str(), vec_type(program, args.first()?.ty)?) {
+        ("std.vec Mat3.inverse", "mat3x3<f32>") => 3,
+        ("std.vec Mat4.inverse", "mat4x4<f32>") => 4,
+        _ => return None,
+    };
+    let K::If(present, _, fallback) = &b.value.as_ref()?.kind else {
+        return None;
+    };
+    let K::IsSome(x) = &present.kind else {
+        return None;
+    };
+    matches!(x.kind, K::Local(l) | K::Move(l) if l == *o).then_some((&args[0], n, fallback))
+}
+
+/// The determinant and the inverse of a `Mat3` or `Mat4`, worked out as
+/// `stdlib/vec/vec.kav` does on the CPU.
+const INVERSES: [&str; 2] = [
+    "fn kv_det3(m: mat3x3<f32>) -> f32 { return dot(m[0], cross(m[1], m[2])); }
+fn kv_inverse3(m: mat3x3<f32>) -> mat3x3<f32> {
+    let d = kv_det3(m);
+    return transpose(mat3x3<f32>(cross(m[1], m[2]) / d, cross(m[2], m[0]) / d, cross(m[0], m[1]) / d));
+}
+
+",
+    "fn kv_det4(m: mat4x4<f32>) -> f32 {
+    let a = m[0].xyz; let b = m[1].xyz; let c = m[2].xyz; let d = m[3].xyz;
+    let u = a * m[1].w - b * m[0].w; let v = c * m[3].w - d * m[2].w;
+    return dot(cross(a, b), v) + dot(cross(c, d), u);
+}
+fn kv_inverse4(m: mat4x4<f32>) -> mat4x4<f32> {
+    let a = m[0].xyz; let b = m[1].xyz; let c = m[2].xyz; let d = m[3].xyz;
+    let x = m[0].w; let y = m[1].w; let z = m[2].w; let w = m[3].w;
+    let det = kv_det4(m);
+    let s = cross(a, b) / det; let t = cross(c, d) / det;
+    let u = (a * y - b * x) / det; let v = (c * w - d * z) / det;
+    let r0 = cross(b, v) + t * y; let r1 = cross(v, a) - t * x;
+    let r2 = cross(d, u) + s * w; let r3 = cross(u, c) - s * z;
+    return transpose(mat4x4<f32>(vec4<f32>(r0, -dot(b, t)), vec4<f32>(r1, dot(a, t)),
+        vec4<f32>(r2, -dot(d, s)), vec4<f32>(r3, dot(c, s))));
+}
+
+",
+];
+
+impl<'p> Body<'p> {
+    /// `m.inverse() ?? fallback`: the inverse when the determinant isn't
+    /// 0, else the fallback, computed only then.
+    pub(crate) fn inverse_or(&mut self, w: &mut Writer<'p>, b: &Block, t: Type) -> Option<String> {
+        let (m, n, fallback) = inverse_or(w.program(), b)?;
+        let text = INVERSES[usize::from(n - 3)];
+        if !w.out.contains(&format!("fn kv_inverse{n}(")) {
+            w.out.push_str(text);
+        }
+        let v = self.expr(w, m)?;
+        let (tm, r) = (self.temp(m.ty)?, self.temp(t)?);
+        self.line(&format!("{tm} = {v};"));
+        self.line(&format!("if (kv_det{n}({tm}) != 0.0) {{"));
+        self.line(&format!("    {r} = kv_inverse{n}({tm});"));
+        self.line("} else {");
+        self.arm(w, fallback, Some(&r))?;
+        self.line("}");
+        Some(r)
     }
 }

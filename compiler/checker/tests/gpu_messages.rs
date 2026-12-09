@@ -148,3 +148,36 @@ fn kernels_say_what_is_wrong() {
         "{found}"
     );
 }
+
+/// A `gpu fn` uses `m.inverse() ?? fallback` on a `Mat3` or `Mat4`, and no
+/// other optional (spec 15.1).
+#[test]
+fn a_gpu_fn_takes_an_inverse_only_with_a_fallback() {
+    let body = |line: &str| {
+        format!(
+            "use std.vec\n\ngpu fn f(v: Vec4<Float32>) -> Vec4<Float32> {{\n    const m = Mat4.translation(Vec3(x: Float32(1.0), y: 2.0, z: 3.0))\n    {line}\n}}\n\nfn main() {{}}\n"
+        )
+    };
+    for (line, error) in [
+        ("(m.inverse() ?? Mat4.identity()) @ v", ""),
+        (
+            "const n = m.mat3().inverse() ?? Mat3.identity()\n    v * n.c0.x",
+            "",
+        ),
+        ("const u = m.inverse()\n    v", "a `Mat4<Float32>?`"),
+        (
+            "const k: Float32? = none\n    v * (k ?? 1.0)",
+            "a `Float32?`",
+        ),
+    ] {
+        let found = first_error(&body(line));
+        assert!(
+            if error.is_empty() {
+                found.is_empty()
+            } else {
+                found.contains(error)
+            },
+            "{line}: {found}"
+        );
+    }
+}
