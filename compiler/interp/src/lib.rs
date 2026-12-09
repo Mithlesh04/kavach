@@ -50,6 +50,7 @@ mod json_dates;
 mod json_decode;
 mod json_encode;
 mod json_texts;
+mod known_calls;
 mod left_out;
 mod list_items;
 mod literal_checks;
@@ -323,18 +324,22 @@ pub fn end_hooks() {
     task_errors::show_on_stop();
 }
 
-/// Runs each tag's checker on each tagged literal (spec 10.15), and each
-/// model's provider's `check` and `price` (spec 8.4): the problems join
+/// Runs each tag's checker on each tagged literal (spec 10.15), each
+/// model's provider's `check` and `price` (spec 8.4), and the `require`s
+/// of standard calls given known arguments (spec 7.7): the problems join
 /// the program's messages, as compile errors and warnings.
 pub fn check_literals(program: &Compiled) -> Vec<kavach_driver::Message> {
     let asks = program.resolution.builtin_fn("std.ai", "wire").is_some();
-    if program.literal_uses.is_empty() && program.ai_written.is_empty() && !asks {
+    let none = program.literal_uses.is_empty() && program.known_calls.is_empty();
+    if none && program.ai_written.is_empty() && !asks {
         return Vec::new();
     }
     let found = std::sync::Mutex::new((Vec::new(), Default::default()));
     on_big_stack(program, false, Arc::default(), |i| {
         let mut problems = i.literal_problems();
         problems.extend(i.model_problems());
+        // Standard calls that always break a `require` (spec 7.7).
+        problems.extend(i.broken_requires());
         let prices = i.model_prices();
         *found.lock().unwrap_or_else(|e| e.into_inner()) = (problems, prices);
         0

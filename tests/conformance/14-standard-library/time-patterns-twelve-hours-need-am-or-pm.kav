@@ -1,9 +1,13 @@
-// Rule: A 12-hour clock (`h`, `hh`) in a pattern needs `A`, AM or PM, or the hour can't be told apart: a pattern without it breaks `format`'s `require`, a panic.
-// Spec: 14.4
+// Rule: A 12-hour clock (`h`, `hh`) in a pattern needs `A`, AM or PM, or the hour can't be told apart: a pattern without it breaks `format`'s `require`, a panic when the pattern is worked out while running (one known while compiling is a compile error, 7.7).
+// Spec: 14.4, 7.7
 // expect panic: contract failed: require patterns.fits(pattern, "time", false)
 
 use std.time
 
+fn pattern() -> String {
+    "hh:mm"
+}
+
 fn main() {
-    print(time.Time(hour: 21, minute: 5, second: 0, ms: 0).format("hh:mm"))
+    print(time.Time(hour: 21, minute: 5, second: 0, ms: 0).format(pattern()))
 }

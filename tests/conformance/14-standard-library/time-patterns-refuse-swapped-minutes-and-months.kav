@@ -1,9 +1,13 @@
-// Rule: A pattern with minutes (`mm`) but no hour is a mistake in the program, a panic: it breaks `format`'s `require`, so a month written `mm` by mistake never writes the minutes.
-// Spec: 14.4
+// Rule: A pattern with minutes (`mm`) but no hour is a mistake in the program, a panic when the pattern is worked out while running (one known while compiling is a compile error, 7.7): it breaks `format`'s `require`, so a month written `mm` by mistake never writes the minutes.
+// Spec: 14.4, 7.7
 // expect panic: contract failed: require patterns.fits(pattern, "date", false)
 
 use std.time
 
+fn pattern() -> String {
+    "YYYY-mm-DD"
+}
+
 fn main() {
-    print(time.Date(year: 2026, month: 11, day: 4).format("YYYY-mm-DD"))
+    print(time.Date(year: 2026, month: 11, day: 4).format(pattern()))
 }

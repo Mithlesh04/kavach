@@ -118,6 +118,9 @@ pub struct Checked {
     pub agent_settings: HashMap<String, AgentSetup>,
     /// Each tagged literal, for its tag's checker (spec 10.15).
     pub literal_uses: Vec<LiteralUse>,
+    /// Calls of standard functions whose `require`s read only known
+    /// arguments, for the interpreter to check (spec 7.7).
+    pub known_calls: Vec<crate::KnownCall>,
     /// Numbers in types that code generation needs (spec 2.9).
     pub numbers: Settled,
     /// Each call of the built-in `freeze` and `unfreeze`, by span (spec

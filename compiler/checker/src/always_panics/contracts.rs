@@ -64,6 +64,8 @@ pub(super) struct Contract {
     name: String,
     module: usize,
     params: Vec<String>,
+    /// Each parameter's default, as written.
+    defaults: Vec<Option<Expr>>,
     requires: Vec<Expr>,
 }
 
@@ -87,6 +89,7 @@ pub(super) fn contracts(
                     name: f.name.name.clone(),
                     module: k.checker.res.module_at(f.name.span.start),
                     params: f.params.iter().map(|p| p.name.name.clone()).collect(),
+                    defaults: f.params.iter().map(|p| p.default.clone()).collect(),
                     requires: f.requires.clone(),
                 },
             );
@@ -219,15 +222,28 @@ impl Known<'_, '_> {
         // Each parameter's known value: positional arguments in order,
         // then named ones by name.
         let mut known: HashMap<&str, Number> = HashMap::new();
+        let mut given = std::collections::HashSet::new();
         let positional = args.iter().filter(|a| a.name.is_none());
         for (name, a) in c.params.iter().zip(positional) {
+            given.insert(name.as_str());
             if let Some(v) = number(self, &a.value) {
                 known.insert(name, v);
             }
         }
         for a in args {
+            if let Some(n) = &a.name {
+                given.insert(n.name.as_str());
+            }
             if let (Some(n), Some(v)) = (&a.name, number(self, &a.value)) {
                 known.insert(n.name.as_str(), v);
+            }
+        }
+        // A literal default the call leaves out is known too.
+        for (name, default) in c.params.iter().zip(&c.defaults) {
+            if let Some(d) = default.as_ref().filter(|_| !given.contains(name.as_str()))
+                && let Some(v) = number(self, d)
+            {
+                known.insert(name, v);
             }
         }
         let mut parts = Vec::new();

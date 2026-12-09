@@ -1,9 +1,13 @@
-// Rule: A `rel` or `abs` below 0, or a `ulps` below 0, breaks `test.is_close`'s contract: a panic.
-// Spec: 14.7
+// Rule: A `rel` or `abs` below 0, or a `ulps` below 0, worked out while running, breaks `test.is_close`'s contract: a panic. One known while compiling is a compile error (7.7).
+// Spec: 14.7, 7.7
 // expect panic: contract failed
 
 use std.test
 
+fn tolerance() -> Float {
+    -0.1
+}
+
 fn main() {
-    print(test.is_close(1.0, 1.0, rel: -0.1))
+    print(test.is_close(1.0, 1.0, rel: tolerance()))
 }

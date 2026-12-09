@@ -152,6 +152,9 @@ pub struct Compiled {
     /// Each tagged literal, for its tag's checker (spec 10.15), which the
     /// interpreter runs (`kavach_interp::check_literals`).
     pub literal_uses: Vec<kavach_checker::LiteralUse>,
+    /// Calls of standard functions whose `require`s read only known
+    /// arguments, which `kavach_interp::check_literals` checks (7.7).
+    pub known_calls: Vec<kavach_checker::KnownCall>,
     /// The value each literal's checker gave, by the literal's text's span,
     /// when its checker gives one (decision 0163). Set once, by
     /// `kavach_interp::check_literals`.
@@ -421,6 +424,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         full_asks: checked.full_asks,
         ai_prices: std::sync::OnceLock::new(),
         literal_uses: checked.literal_uses,
+        known_calls: checked.known_calls,
         literal_values: std::sync::OnceLock::new(),
         literal_fixes: std::sync::OnceLock::new(),
         numbers: checked.numbers,

@@ -1,0 +1,13 @@
+// Rule: A standard library `require` is checked while compiling whatever it calls, a function of the library or `all` over a list, when every argument it reads is known: a call that always breaks it is a compile error.
+// Spec: 7.7
+// expect compile error
+
+use std.compress
+use std.random
+use std.test
+
+fn main() {
+    print(compress.encode("abc".bytes(), Format.Zstd, level: 23).len())     // error: from its known arguments
+    print(random.key(1).categorical([1.0, -0.5]))      // error: from its known arguments
+    print(test.is_close(1.0, 1.0, rel: -0.1))          // error: from its known arguments
+}

@@ -47,11 +47,14 @@ impl Checker<'_> {
             inout_fns: HashSet::new(),
             lists: HashMap::new(),
             contracts: HashMap::new(),
+            std_contracts: HashMap::new(),
+            known_calls: Vec::new(),
             errors: Vec::new(),
             warnings: Vec::new(),
         };
         found.contracts = contracts::contracts(&found, file);
         found.inout_fns = contracts::inout_fns(&found, file);
+        found.std_contracts = std_contracts::std_contracts(&found, file);
         for item in &mut file.clone().items {
             // A function can't rely on what top-level code set.
             if !matches!(item.kind, ItemKind::Stmt(_)) {
@@ -63,6 +66,8 @@ impl Checker<'_> {
         found.results_against_ensures(file);
         let errors = std::mem::take(&mut found.errors);
         let warnings = std::mem::take(&mut found.warnings);
+        let known_calls = std::mem::take(&mut found.known_calls);
+        self.known_calls.extend(known_calls);
         for (span, message) in errors {
             self.error(span, Code::AlwaysFails, message);
         }
@@ -90,6 +95,10 @@ struct Known<'c, 'r> {
     lists: HashMap<DefId, usize>,
     /// What calls of functions with a `require` are checked against.
     contracts: HashMap<DefId, contracts::Contract>,
+    /// The standard library's functions with a `require`, which the
+    /// interpreter checks (`std_contracts.rs`), and the calls it checks.
+    std_contracts: HashMap<DefId, std_contracts::StdContract>,
+    known_calls: Vec<KnownCall>,
     errors: Vec<(Span, String)>,
     warnings: Vec<(Span, String)>,
 }
@@ -114,9 +123,11 @@ mod contracts;
 mod help;
 mod lets;
 mod rounds;
+mod std_contracts;
 
 use help::Written;
 pub use help::widened;
+pub use std_contracts::KnownCall;
 
 impl Known<'_, '_> {
     /// The value of `e` when the compiler knows it: whole-number literals
@@ -448,7 +459,11 @@ impl VisitMut for Known<'_, '_> {
         match &e.kind {
             ExprKind::Binary(op, l, r) => self.each_round(|k| k.binary(e, *op, l, r)),
             ExprKind::Call { callee, args, .. } => {
+                let before = self.errors.len();
                 self.each_round(|k| k.call(e, callee, args));
+                if self.errors.len() == before && self.ranges.is_empty() {
+                    self.std_call(e, callee, args);
+                }
                 self.unwrap(e, callee, args);
                 self.after_call(callee, args);
             }

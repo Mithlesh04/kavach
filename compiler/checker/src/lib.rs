@@ -152,7 +152,7 @@ mod written;
 
 pub use agent_settings::{AgentSetup, AuditSetup};
 pub use ai_models::{AiModel, AiModels};
-pub use always_panics::widened;
+pub use always_panics::{KnownCall, widened};
 pub use catalog::{changes_in_place, is_function, timed_wait};
 pub use checked::Checked;
 pub use embeds::{EmbedKind, EmbedUse};
@@ -366,6 +366,7 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
         agent_settings,
         literal_uses: std::mem::take(&mut checker.literal_uses),
         numbers,
+        known_calls: std::mem::take(&mut checker.known_calls),
         frozen_calls: std::mem::take(&mut checker.frozen.calls),
         frozen_reads: std::mem::take(&mut checker.frozen.reads),
         range_lists: std::mem::take(&mut checker.range_lists),

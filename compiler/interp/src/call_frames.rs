@@ -70,7 +70,7 @@ impl<'a> Interp<'a> {
 
     /// Starts `f`'s frame; gives how many file scopes there were before.
     #[inline(never)]
-    fn enter_call(
+    pub(crate) fn enter_call(
         &mut self,
         f: &'a FnDecl,
         self_value: Option<Value<'a>>,
@@ -149,7 +149,7 @@ impl<'a> Interp<'a> {
 
     /// Gives `f`'s parameters their values, and checks its `require`s.
     #[inline(never)]
-    fn bind_params(
+    pub(crate) fn bind_params(
         &mut self,
         f: &'a FnDecl,
         args: Vec<(Option<&str>, Value<'a>)>,

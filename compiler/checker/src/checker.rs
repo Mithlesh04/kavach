@@ -304,6 +304,8 @@ pub(crate) struct Checker<'a> {
     /// The tags for literals, and each literal written (spec 10.15).
     pub(crate) literal_tags: HashMap<DefId, crate::literals::LiteralTag>,
     pub(crate) literal_uses: Vec<crate::literals::LiteralUse>,
+    /// Standard calls the interpreter checks against a `require` (7.7).
+    pub(crate) known_calls: Vec<crate::always_panics::KnownCall>,
     /// Numbers in types (spec 2.9, `sizes.rs`).
     pub(crate) sizes: crate::sizes::Sizes,
     /// Capabilities outside functions' bodies (`cap_parts.rs`).
@@ -442,6 +444,7 @@ impl<'a> Checker<'a> {
             extending: None,
             literal_tags: HashMap::new(),
             literal_uses: Vec::new(),
+            known_calls: Vec::new(),
             sizes: Default::default(),
             caps: Default::default(),
         }

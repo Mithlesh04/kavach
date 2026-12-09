@@ -5,7 +5,6 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Known-bug: not built (spec 7.7)
 // Fix:
 //     print((try time.parse_time("9:05 PM", "h:mm A")).iso())
 // expect compile error

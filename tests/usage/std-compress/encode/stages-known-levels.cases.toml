@@ -3,7 +3,6 @@ item = "std.compress.encode"
 category = "stages"
 about = "Level {level} written in the code is not one of {format}'s levels, so the call always breaks encode's require and is refused while compiling: {name}. Worked out while running, it panics (fails.cases.toml)."
 spec = "14.21, 7.7"
-known_bug = { "zstd-has-no-level-zero" = "not built (spec 7.7)", "zstd-past-22" = "not built (spec 7.7)", "brotli-past-11" = "not built (spec 7.7)", "lz4-has-only-level-zero" = "not built (spec 7.7)", "deflate-below-zero" = "not built (spec 7.7)" }
 since = "1.0.0"
 source = "ai"
 template = """

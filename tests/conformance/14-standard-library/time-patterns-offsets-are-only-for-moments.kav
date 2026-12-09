@@ -1,9 +1,13 @@
-// Rule: Only a moment has an offset: `Z` or `ZZ` in the pattern of a `DateTime`'s `format` breaks its `require`, a panic, since a `DateTime` has no zone.
-// Spec: 14.4
+// Rule: Only a moment has an offset: `Z` or `ZZ` in the pattern of a `DateTime`'s `format` breaks its `require`, a panic when the pattern is worked out while running (one known while compiling is a compile error, 7.7), since a `DateTime` has no zone.
+// Spec: 14.4, 7.7
 // expect panic: contract failed: require patterns.fits(pattern, "datetime", false)
 
 use std.time
 
+fn pattern() -> String {
+    "YYYY-MM-DD HH:mm Z"
+}
+
 fn main() {
-    print(time.utc(0).format("YYYY-MM-DD HH:mm Z"))
+    print(time.utc(0).format(pattern()))
 }

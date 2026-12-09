@@ -1,11 +1,15 @@
-// Rule: a level outside its format's range breaks `encode`'s `require`, so it panics: it is a mistake in the program.
-// Spec: 14.21
+// Rule: a level outside its format's range, worked out while running, breaks `encode`'s `require`, so it panics: it is a mistake in the program. One known while compiling is a compile error (7.7).
+// Spec: 14.21, 7.7
 // expect output: true
 // expect panic: contract failed: require level_fits(format, level)
 
 use std.compress
 
+fn gzip_level() -> Int {
+    12
+}
+
 fn main() uses Console {
     print(compress.encode("abc".bytes(), Format.Zstd, level: 19).len() > 0)
-    const _ = compress.encode("abc".bytes(), Format.Gzip, level: 12)
+    const _ = compress.encode("abc".bytes(), Format.Gzip, level: gzip_level())
 }
