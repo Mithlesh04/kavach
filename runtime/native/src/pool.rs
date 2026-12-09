@@ -35,6 +35,13 @@ pub const MAX_SLOTS: usize = 16;
 const BLOCK: usize = 4 << 20;
 const BLOCK_ALIGN: usize = 2 << 20;
 
+/// A pool's first block is smaller than a huge page, so it isn't asked
+/// for on huge pages (`huge_pages.rs`): the first write to a huge page
+/// clears all 2 MB of it, which made starting a program and a task
+/// 0.5 ms slower (benchmarks/everyday `startup`, 2026-12-10). A pool that
+/// fills it has many objects, and its next blocks are whole 2 MB pages.
+const FIRST_BLOCK: usize = 1 << 20;
+
 /// A thread's own pool passes objects on once it holds this many bytes
 /// of free objects of one size, and passes half of them.
 const MOST_HELD: usize = 1 << 20;
@@ -193,7 +200,12 @@ fn take_from(pool: &mut Pool, n: usize, size: usize, own: bool) -> *mut u8 {
         if own && let Some(p) = from_left(pool, n, size) {
             return p;
         }
-        let layout = Layout::from_size_align(BLOCK, BLOCK_ALIGN).expect("a block layout");
+        let bytes = if pool.end.is_null() {
+            FIRST_BLOCK
+        } else {
+            BLOCK
+        };
+        let layout = Layout::from_size_align(bytes, BLOCK_ALIGN).expect("a block layout");
         // SAFETY: the layout's size is not zero. Blocks are never freed:
         // their objects are reused through the free lists.
         let block = unsafe { std::alloc::alloc(layout) };
@@ -202,7 +214,7 @@ fn take_from(pool: &mut Pool, n: usize, size: usize, own: bool) -> *mut u8 {
         }
         pool.next = block;
         // SAFETY: `end` is one past the block's last byte.
-        pool.end = unsafe { block.add(BLOCK) };
+        pool.end = unsafe { block.add(layout.size()) };
     }
     let p = pool.next;
     // SAFETY: `size` bytes fit between `next` and `end` (checked above).
@@ -323,6 +335,24 @@ mod checked {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A pool's first block is under a huge page, so a program or task
+    /// that makes few objects never clears a whole 2 MB page; the blocks
+    /// after it are whole huge pages.
+    #[test]
+    fn only_a_pools_later_blocks_are_huge() {
+        let mut pool = Pool {
+            free: [null_mut(); MAX_SLOTS + 1],
+            next: null_mut(),
+            end: null_mut(),
+            held: [0; MAX_SLOTS + 1],
+        };
+        let first = take_from(&mut pool, 3, 32, false);
+        assert_eq!(pool.end as usize - first as usize, FIRST_BLOCK);
+        pool.next = pool.end;
+        let second = take_from(&mut pool, 3, 32, false);
+        assert_eq!(pool.end as usize - second as usize, BLOCK);
+    }
 
     /// A thread that ends leaves the rest of its block, and the next
     /// thread cuts its objects from it instead of taking a new block.

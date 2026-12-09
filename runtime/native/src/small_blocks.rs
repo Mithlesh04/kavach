@@ -237,7 +237,11 @@ fn refill(l: &mut Local, i: usize) -> *mut u8 {
             if region == 0 {
                 return null_mut();
             }
-            crate::huge_pages::advise(region as *mut u8, REGION);
+            // The first region isn't on huge pages, as in `pool.rs`: a
+            // program that makes little never clears a whole 2 MB page.
+            if s.end != 0 {
+                crate::huge_pages::advise(region as *mut u8, REGION);
+            }
             s.next = region;
             s.end = region + REGION;
         }
