@@ -20,14 +20,14 @@ impl Checker<'_> {
         if t.implements.iter().any(|i| named(i, "Drop")) {
             self.error(
                 marker.span,
-                Code::Check,
+                Code::TypeMismatch,
                 format!("`{name}` can't be both `Columns` and `Drop`: each value of a `Drop` type is an object of its own (spec 2.26)"),
             );
         }
         let (Shape::Record(fields), TypeBody::Record(r)) = (shape, &t.body) else {
             self.error(
                 marker.span,
-                Code::Check,
+                Code::TypeMismatch,
                 format!("only a record can be `Columns`: `{name}` is not one (spec 2.26)"),
             );
             return;
@@ -37,7 +37,7 @@ impl Checker<'_> {
                 let shown = self.show(&f.ty);
                 self.error(
                     written.ty.span,
-                    Code::Check,
+                    Code::TypeMismatch,
                     format!("a field of a `Columns` record is a number, `Bool` or `Char`: `{}` is a `{shown}` (spec 2.26)", f.name),
                 );
             }
