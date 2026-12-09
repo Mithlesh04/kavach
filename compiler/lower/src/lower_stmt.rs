@@ -15,17 +15,18 @@ impl<'a> Lowerer<'a> {
         let line = self.line(s.span);
         match &s.kind {
             StmtKind::Let {
-                pattern, ty, value, ..
+                pattern,
+                ty,
+                value,
+                mutable,
             } => {
                 let declared = match ty {
                     Some(t) => Some(self.declared_type(t, pattern)?),
                     None => None,
                 };
                 // How many items a list literal shows (spec 1.12).
-                let known = match &value.kind {
-                    ExprKind::List(xs) => xs.len(),
-                    _ => 0,
-                };
+                let known = self.known_items(value);
+                self.note_const_list(pattern, value, *mutable);
                 let mut value = self.expr(value)?;
                 if let Some(want) = declared {
                     value = self.coerce(value, want)?;

@@ -2,9 +2,12 @@
 // Spec: 1.12
 // expect compile error
 
-fn main() {
-    const scores = [90, 75]
+fn report(scores: [Int]) {
     const [first, second = 0] = scores
     print(second + 1)
     print(first + 1)                // error: expected a number, found `Int?`
+}
+
+fn main() {
+    report([90, 75])
 }

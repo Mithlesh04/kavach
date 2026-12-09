@@ -32,6 +32,9 @@ pub(crate) struct Sizes {
     pub(crate) type_generics: HashMap<DefId, Vec<DefId>>,
     /// Constants known while compiling: `const n = 4`.
     pub(crate) consts: HashMap<DefId, i64>,
+    /// Constants set to a list literal, with how many items it has:
+    /// `const sizes = [2, 3]` (spec 1.12).
+    pub(crate) lists: HashMap<DefId, usize>,
     /// Values made with a `max` limit in their type, by span: the limit,
     /// a `Num` or a number parameter's `Param`.
     pub(crate) limits: HashMap<(u32, u32), Ty>,
@@ -117,11 +120,17 @@ impl Checker<'_> {
 
     /// Records a constant known while compiling (`const n = 4`).
     pub(crate) fn note_const(&mut self, pattern: &Pattern, value: &Expr, mutable: bool) {
-        if let (false, PatternKind::Binding(id)) = (mutable, &pattern.kind)
-            && let Some(&def) = self.decl.get(&id.span.start)
-            && let Some(v) = self.const_num(value)
-        {
+        let (false, PatternKind::Binding(id)) = (mutable, &pattern.kind) else {
+            return;
+        };
+        let Some(&def) = self.decl.get(&id.span.start) else {
+            return;
+        };
+        if let Some(v) = self.const_num(value) {
             self.sizes.consts.insert(def, v);
+        }
+        if let ExprKind::List(items) = &value.kind {
+            self.sizes.lists.insert(def, items.len());
         }
     }
 

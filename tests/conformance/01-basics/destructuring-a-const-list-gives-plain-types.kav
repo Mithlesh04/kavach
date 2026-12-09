@@ -1,0 +1,14 @@
+// Rule: A `const` set to a list literal is taken apart as the literal is: no name can be missing, so the names have the items' own types.
+// Spec: 1.12
+// expect output: 5
+// expect output: 2 [3, 4]
+
+const sizes = [2, 3]
+
+fn main() {
+    const [small, large] = sizes
+    print(small + large)
+    const numbers = [2, 3, 4]
+    const [first, ...rest] = numbers
+    print(first * 1, rest)
+}

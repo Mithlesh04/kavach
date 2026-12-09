@@ -20,8 +20,16 @@ impl Checker<'_> {
         if !matches!(p.kind, PatternKind::List { .. } | PatternKind::Record(_)) {
             return false;
         }
+        // A list literal, or a `const` set to one, shows its items.
         let known = match &value.kind {
             ExprKind::List(xs) => xs.len(),
+            ExprKind::Name(id) => self
+                .res
+                .uses
+                .get(&id.span.start)
+                .and_then(|d| self.sizes.lists.get(d))
+                .copied()
+                .unwrap_or(0),
             _ => 0,
         };
         self.take_apart(p, ty, false, known);

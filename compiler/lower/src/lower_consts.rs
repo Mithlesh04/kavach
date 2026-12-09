@@ -25,6 +25,9 @@ use std::collections::HashMap;
 pub(crate) struct Consts<'a> {
     values: HashMap<DefId, &'a ast::Expr>,
     made: HashMap<DefId, FuncId>,
+    /// The local constants set to a list literal, with how many items it
+    /// has (spec 1.12).
+    lists: HashMap<DefId, usize>,
     /// How many are kept once per thread: the next one's number.
     kept: u32,
 }
@@ -46,6 +49,32 @@ impl<'a> Lowerer<'a> {
         }
         self.consts.values.insert(def, value);
         true
+    }
+
+    /// Notes local `const` pattern `p` when it is a name set to a list
+    /// literal, whose items a pattern can then count on (spec 1.12).
+    pub(crate) fn note_const_list(&mut self, p: &ast::Pattern, value: &ast::Expr, mutable: bool) {
+        if let (false, ast::PatternKind::Binding(id), ast::ExprKind::List(xs)) =
+            (mutable, &p.kind, &value.kind)
+            && let Some(&def) = self.decl.get(&id.span.start)
+        {
+            self.consts.lists.insert(def, xs.len());
+        }
+    }
+
+    /// How many items `value`, taken apart by a pattern, surely has: a
+    /// list literal's, or a `const` set to one (spec 1.12); else 0.
+    pub(crate) fn known_items(&self, value: &ast::Expr) -> usize {
+        let def = match &value.kind {
+            ast::ExprKind::List(xs) => return xs.len(),
+            ast::ExprKind::Name(id) => self.c.resolution.uses.get(&id.span.start),
+            _ => None,
+        };
+        let Some(def) = def else { return 0 };
+        match self.consts.values.get(def).map(|v| &v.kind) {
+            Some(ast::ExprKind::List(xs)) => xs.len(),
+            _ => self.consts.lists.get(def).copied().unwrap_or(0),
+        }
     }
 
     /// The name `id` of type `ty`: a local, or a module constant's value.
