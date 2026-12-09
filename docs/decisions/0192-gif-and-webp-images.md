@@ -32,3 +32,4 @@ A decoder is the part of a program that reads files from strangers. A few hundre
 - **`libwebp` from C source** (decision 0182): the reference decoder, but C code that reads strangers' files. The pure-Rust crate does the same in safe code.
 - **Frames as they are stored** (a part of the picture, a position and a way to draw it): smaller, but every program would have to draw them over each other, and get GIF's disposal rules right.
 - **Formats only in packages:** every program showing a GIF would need one first, and the UI framework and games need them.
+- **2026-12-09:** float pictures (Radiance by hand, OpenEXR through `exr`) are [decision 0206](0206-openexr-through-exr.md).
