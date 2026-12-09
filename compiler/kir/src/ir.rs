@@ -147,8 +147,7 @@ pub enum Shape {
     /// an error, as a failing function does. The object behind it is a
     /// `Closure`.
     Func(Vec<Type>, Type, Option<Type>),
-    /// A closure object: the function's address, then the captured
-    /// values of these types.
+    /// A closure object: the function's address, then the captured values.
     Closure(Vec<Type>),
     /// An interface value (spec 2.15, decision 0029): the concrete value,
     /// its type (as a slot, for printing, equality and freeing), then one
@@ -164,11 +163,9 @@ pub enum Shape {
     Record {
         name: String,
         fields: Vec<FieldShape>,
-        /// The type implements `Drop` (spec 6.1): its values are never
-        /// stored flat in a list, so each item can wait for its `drop`.
+        /// It implements `Drop` (6.1): never flat, each item waits for `drop`.
         drop: bool,
-        /// The type implements `Columns` (spec 2.26): a list of it keeps
-        /// each field in a column of its own (`list_layout::columns`).
+        /// It implements `Columns`: lists keep it by columns (spec 2.26).
         columns: bool,
     },
     Union {

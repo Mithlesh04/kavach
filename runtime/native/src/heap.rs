@@ -266,10 +266,7 @@ pub(crate) fn new_obj(ty: Type, tag: u32, slots: Vec<u64>, data: Data) -> i64 {
         let width = crate::flat::width(ty).max(1);
         let slots = crate::flat::fit(slots, width);
         let (len, cap) = (slots.len() / width, slots.capacity() / width);
-        let slots = match crate::flat::columns(ty) {
-            true => crate::columns::to_columns(&slots, width, cap),
-            false => slots,
-        };
+        let slots = crate::columns::laid_out(ty, slots, cap);
         let mut slots = std::mem::ManuallyDrop::new(slots);
         let o = Box::new(ListObj {
             head: head(ty, tag, LIST, 0),

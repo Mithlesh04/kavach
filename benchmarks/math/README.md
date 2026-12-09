@@ -10,6 +10,7 @@ Arithmetic over large data (to-do item 1: the math target). Each program is smal
 | `roots` | `sqrt` over 20 million floats, 10 times; exactly rounded, so doing several at once is allowed |
 | `vectors` | A million particles, positions and velocities as `Vec3`s (`std.vec`), moved 20 times (`p + v * 0.016`), adding up the dot products: small records made, read and stored back in a list. The C++ twin uses a struct with operators |
 | `mat4` | A 4 × 4 `Mat4<Float32>` (`std.vec`) turned by a step 20 million times (`step.product(m)`), and a point moved by each (`m @ p`): small records of records kept in registers. The C++ twin uses structs with operators |
+| `particles` | A million particles of eight fields, moved 100 times, each round changing three fields from two others: `particles.kav` keeps them by columns (`Columns`, spec 2.26), `particles_rows.kav` by rows. The C++ twins are a struct of arrays and an array of structs |
 | `matmul` | The product of two 1024 × 1024 float matrices, 4 times, as `Tensor`s (spec 14.33): each item adds its products in order, the C++ loop's order, so both give the same bits. Kavach's product uses all cores; `cpp/matmul_cores.cpp` is the C++ loop on all cores (`g++ -O2 -fopenmp`). Also in NumPy (`numpy/`) and Eigen (`eigen/`), below |
 
 Run them (Linux or WSL):
@@ -65,6 +66,16 @@ Measured 2026-12-09 on the build server as `vectors` above (one core each with `
 | 5,000 | 204 | 694 | **0.29** |
 
 Before, every `Vec4` and `Mat4` was an object, made and freed several times a round. Now a `Mat4` of `Vec4`s splits into sixteen numbers, the product is inlined, and LLVM multiplies four `Float32`s at once in a vector register, each rounded as written, so the bits are the interpreter's ([optimizer review, item 7](../../docs/architecture/optimizer-review.md#item-7-small-records-as-plain-values-2026-12-09); spec 14.28). GCC 11 at `-O2`, this folder's setting, leaves the C++ twin's arithmetic one number at a time; at `-O3` it vectorizes too and takes 157 ms, so Kavach is 1.3× that.
+
+## Lists by columns: particles
+
+Measured 2026-12-10 on the build server (Linux, other jobs running), each program pinned to one core with `taskset`, best of 9 in three rounds, the best round shown; Kavach built with the LLVM backend by a debug compiler of the same tree. All four print 709300.
+
+| Kavach by rows ms | Kavach by columns ms | C++ array of structs ms | C++ struct of arrays ms | Columns ÷ C++ struct of arrays |
+|---|---|---|---|---|
+| 635 | 442 | 714 | 384 | 1.15 |
+
+The other two rounds: 828, 487, 895, 477 and 765, 531, 864, 465. By columns, the loop reads and writes only the five columns it uses, and `ps[i].x = v` writes one word ([flat lists](../../docs/architecture/flat-lists.md#lists-by-columns)).
 
 ## Products against NumPy and Eigen
 

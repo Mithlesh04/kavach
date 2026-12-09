@@ -47,6 +47,15 @@ pub fn to_columns(rows: &[u64], width: usize, cap: usize) -> Vec<u64> {
     cols
 }
 
+/// The words of a new flat list of type `ty` (`heap::new_obj`), rows
+/// with room for `cap` items: as they are, or laid out by columns.
+pub fn laid_out(ty: kavach_kir::Type, rows: Vec<u64>, cap: usize) -> Vec<u64> {
+    match crate::flat::columns(ty) {
+        true => to_columns(&rows, crate::flat::width(ty), cap),
+        false => rows,
+    }
+}
+
 /// The first `n` items of `cols`, a buffer by columns with room for
 /// `cap`, as rows, with room for `room` items.
 fn to_rows(cols: &[u64], width: usize, cap: usize, n: usize, room: usize) -> Vec<u64> {
