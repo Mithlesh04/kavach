@@ -3,15 +3,16 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! GPU uploads from worker tasks (spec 14.24, 15.7): a task loads 50
-//! textures while the frame loop draws, and a mesh one task drew is
-//! drawn by the frames with nothing sent. Without a GPU the program says
-//! so, and there is nothing to check.
+//! textures while a screen's frame loop only draws, and a mesh one task
+//! drew is drawn by the frames with nothing sent. Without a GPU or a
+//! screen the program says so, and there is nothing to check.
 
 use std::process::Command;
 
-/// A mesh drawn once by a task, then each frame; 50 textures loaded by
-/// another task, each frame drawing the next.
+/// A mesh drawn once by a task, then by each frame of a screen; 50
+/// textures loaded by another task while the frames only draw.
 const LOADING: &str = "use std.gpu
+use std.window
 
 type Corner {
     x: Float32
@@ -45,30 +46,34 @@ fn mesh() -> [Corner] ! GpuError uses Window {
     corners
 }
 
-fn load(send: Sender<Texture>) ! GpuError uses Window {
+fn load(done: Shared<Int>) -> [Texture] ! GpuError uses Window {
+    let all: [Texture] = []
     for k in 1..51 {
-        send.put(try plain(k))
+        all.push(try plain(k))
+        done.update(n => n + 1)
     }
-    send.close()
+    all
 }
 
 fn run() -> String ! Error uses Window {
     const corners = try (spawn thread mesh()).wait()
-    const (send, receive) = Channel<Texture>(capacity: 4)
-    const loading = spawn thread load(send)
-    const canvas = try gpu.canvas(2, 2)
+    const done = Shared(0)
+    const loading = spawn thread load(done)
+    const win = try window.open(\"Loading\", 64, 64)
+    const screen = try gpu.screen(win)
     const p = gpu.pipeline(place, paint)
-    let got = 0
-    // Each frame draws a texture the task made since the last: taking it
-    // is a wait, so the task runs between frames (spec 9.7).
-    for t in receive {
-        const frame = try canvas.frame()
-        frame.draw(p, corners, textures: [t])
+    const skin = try plain(0)
+    let frames = 0
+    // The loop takes nothing from the task: it only draws. Each frame is
+    // a wait (spec 9.7), so the task runs there.
+    while done.get() < 50 and frames < 2000 {
+        const frame = try screen.frame()
+        frame.draw(p, corners, textures: [skin])
         frame.show()
-        got += 1
+        frames += 1
     }
-    try loading.wait()
-    `{got} textures, red {canvas.pixels()[0]}`
+    const all = try loading.wait()
+    `{all.len()} textures, loaded while the frames drew: {frames < 2000}`
 }
 
 fn main() uses Window, Console {
@@ -101,9 +106,9 @@ fn run(src: &str, native: bool, env: &[(&str, &str)]) -> (String, String) {
     (text(&out.stdout), text(&out.stderr))
 }
 
-/// Both engines draw the 50 textures as they come; natively, the frames
-/// send no list and compile no pipeline: no frame waits for the GPU's
-/// copies (spec 14.24, 15.7).
+/// In both engines the task loads its 50 textures at the frames' waits,
+/// with nothing taken from it; natively, the frames send no list and
+/// compile no pipeline (spec 14.24, 15.7).
 #[test]
 fn a_task_loads_textures_while_the_frames_draw() {
     let env = [("KAVACH_GPU", "on"), ("KAVACH_PAR_LOG", "1")];
@@ -113,11 +118,9 @@ fn a_task_loads_textures_while_the_frames_draw() {
             eprintln!("no GPU to draw on: nothing to check");
             return;
         }
-        let (count, red) = got.split_once(", red ").unwrap_or_default();
-        assert_eq!(count, "50 textures", "native {native}: {err}");
-        // The last texture's red, 250 in sRGB, through linear and back.
-        let red: u8 = red.trim().parse().unwrap_or(0);
-        assert!((249..=251).contains(&red), "native {native}: {got}{err}");
+        let want = "50 textures, loaded while the frames drew: true
+";
+        assert_eq!(got, want, "native {native}: {err}");
         assert!(!err.contains("not freed"), "native {native}: {err}");
         assert!(!err.contains("during a frame"), "native {native}: {err}");
         if native {

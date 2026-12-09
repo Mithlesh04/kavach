@@ -35,8 +35,12 @@ pub type Screen: Drop {
 
     /// The next picture to draw, as big as the window is now; with
     /// `Present.Vsync`, it waits for the screen's next refresh when the
-    /// last picture isn't shown yet.
+    /// last picture isn't shown yet. It is a wait of spec 9.7 in every
+    /// present mode: the tasks ready run first, as a game's loading task.
     pub fn frame(self) -> Frame ! GpuError uses Window {
+        // Waiting for a task made now: those ready before it run first.
+        const turn = spawn {}
+        turn.wait() catch _ => {}
         const f = try gpu.frame_id(self.id, self.window)
         Frame(id: f)
     }

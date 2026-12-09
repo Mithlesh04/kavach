@@ -33,7 +33,7 @@ fn main() ! Error uses Window {
 | `gpu.screen(win, present: Present.Mailbox) -> Screen ! GpuError` | The same, showing its frames as `present` says: `Vsync`, the default, `Mailbox` or `Immediate` (14.24.2) |
 | `gpu.screen(win, latency: 1) -> Screen ! GpuError` | The same, with at most `latency` frames waiting to be shown: 1 to 3, 2 when left out (14.24.2) |
 | `screen.present_mode: Present`, `screen.format: String` | The present mode the screen got, after any fall back, and the colour format of its pictures, as `wgpu` names it: `"Bgra8UnormSrgb"` (14.24.2) |
-| `screen.frame() -> Frame ! GpuError` | The next picture to draw, as big as the window is now. With `Present.Vsync`, the default, it waits for the screen's next refresh when the last picture isn't shown yet, so a loop of frames runs at the screen's rate (14.24.2) |
+| `screen.frame() -> Frame ! GpuError` | The next picture to draw, as big as the window is now. With `Present.Vsync`, the default, it waits for the screen's next refresh when the last picture isn't shown yet, so a loop of frames runs at the screen's rate (14.24.2). In every present mode it is a wait (9.7): the other tasks ready take their turn first |
 | `frame.clear(r, g, b)` | Fills the picture with one color; each part is a `Float32` from 0 to 1, and a part outside that is a contract failure |
 | `frame.clear(r, g, b, a)` | The same with opacity `a`, from 0 to 1; 1 when left out. Below 1, what is behind shows through a transparent window (14.22.3), and a canvas keeps it: `frame.clear(0.0, 0.0, 0.0, 0.0)` |
 | `frame.draw(pipeline, vertices)` | Draws `vertices` through `pipeline` (15.3) |
@@ -86,7 +86,7 @@ frame.draw(scene, ground)                    // a mesh drawn every frame: sent o
 
 - `frame.draw` without `instances:` or `shared:` that its pipeline's vertex fn takes is a compile error.
 - A texture's width and height are each 1 to 8192 pixels.
-- **Loading in another task.** `gpu.texture`, `gpu.compressed_texture`, `gpu.update` and canvases work in any task, of any kind (9.8), so a game loads between its frames. A texture's pixels go to the GPU from the task that makes it, at once, not with the next frame: a frame that draws it later doesn't wait for them. A `Texture` crosses tasks as any value does: the copies are one texture, let go of when the last holder's block ends (6.1, 9.1). Tasks take turns (9.7): the loading task runs while the frame loop waits, as for a sleep or a channel. A list a loading task drew stays in GPU memory in the task that gets it (15.7):
+- **Loading in another task.** `gpu.texture`, `gpu.compressed_texture`, `gpu.update` and canvases work in any task, of any kind (9.8), so a game loads between its frames. A texture's pixels go to the GPU from the task that makes it, at once, not with the next frame: a frame that draws it later doesn't wait for them. A `Texture` crosses tasks as any value does: the copies are one texture, let go of when the last holder's block ends (6.1, 9.1). Tasks take turns (9.7), and `screen.frame()` is a wait: the loading task runs there, while the frame loop only draws. For a maintainer's review: the frame is a wait in every present mode, so a program runs the same in each; the other ways were (b) a task running ahead (9.8) making textures while the frames run, and (c) the frame loop sleeping or taking from a channel itself. A list a loading task drew stays in GPU memory in the task that gets it (15.7):
 
 ```kavach
 fn load(names: [String], send: Sender<Texture>) ! Error uses (Fs, Window) {
@@ -98,7 +98,7 @@ fn load(names: [String], send: Sender<Texture>) ! Error uses (Fs, Window) {
 }
 
 const (send, receive) = Channel<Texture>(capacity: 8)
-const loading = spawn thread load(names, send)     // runs while the frames wait
+const loading = spawn thread load(names, send)     // runs at each screen.frame()
 // in each frame, before its draws: a texture loaded since the last one
 if let t = receive.try_take() {
     textures.push(t)
@@ -397,7 +397,6 @@ fn run(win: AppWindow) ! GpuError uses Window {
 - Compiling pipelines when the program is built (`kavach build`), kept with it, so no shader compiles while a game runs (decision 0106's next stage). The machine code depends on the player's driver, so the driver's cache is kept after the first run instead (14.24.4); checking every shader at `kavach build` still waits (it needs `naga` as a direct dependency, a decision record).
 - **For a maintainer's review** ([decision 0174](../../decisions/0174-gpu-pipeline-cache-on-disk.md)): the pipeline cache in each program's own cache folder rather than one folder for every Kavach program, and the second `unsafe` call in `runtime/gpu` it needs.
 - Changing part of a 16-bit texture, a `gpu.update` of `[UInt16]` (14.24.1).
-- Whether `screen.frame()` waiting for the screen's refresh (14.24.2) is a wait of 9.7, so a loading task runs then without the frame loop sleeping or taking from a channel; and whether a task running ahead (9.8) may make textures while the frame loop runs.
 - KTX2 files supercompressed with Basis Universal (ETC1S, UASTC), which a GPU of any kind can read once they are turned into its blocks. Zstandard is read (14.24).
 - Changing part of a layer other than the first with `gpu.update`; cube maps and layers in KTX2 files.
 - Reading image files into textures: left to packages, which give `gpu.texture` the pixels.

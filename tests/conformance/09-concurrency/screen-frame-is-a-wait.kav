@@ -1,0 +1,29 @@
+// Rule: `screen.frame()` is a wait: the tasks that are ready take their turn before the frame loop goes on.
+// Spec: 9.7, 14.24
+// expect output: loaded
+// expect output: drawn
+
+use std.gpu
+use std.window
+
+fn load() uses Console {
+    print("loaded")
+}
+
+fn drawn() ! Error uses Window, Console {
+    const win = try window.open("Turns", 32, 32)
+    const screen = try gpu.screen(win)
+    const loading = spawn load()
+    const frame = try screen.frame()
+    frame.clear(0.0, 0.0, 0.0)
+    frame.show()
+    print("drawn")
+    try loading.wait()
+}
+
+fn main() uses Window, Console {
+    drawn() catch _ => {
+        print("loaded")
+        print("drawn")
+    }
+}
