@@ -207,3 +207,47 @@ fn a_case_stopped_by_the_clock_is_too_slow() {
     );
     assert!(out.stdout.contains("   1 too slow   "), "{}", out.stdout);
 }
+
+/// `--fn name` (spec 10.9) keeps each filling of a generic function's or
+/// type's parameters: a test's name without them is the name `--fn` takes.
+#[test]
+fn a_name_without_its_filled_types() {
+    for (name, plain) in [
+        ("count", "count"),
+        ("first<Int>", "first"),
+        ("Box<Map<String, Int>>.get", "Box.get"),
+        ("Box<Int>.map<String>", "Box.map"),
+    ] {
+        assert_eq!(super::targets::plain_name(name), plain);
+    }
+}
+
+/// `--fn` runs one function's examples and generated tests, and no other
+/// function's, nor any `test` block (spec 10.9).
+#[test]
+fn only_the_named_functions_tests_run() {
+    let src = "fn first<T>(xs: List<T>) -> Int\n    example first([1]) == 1\n{\n    xs.len()\n}\n\n\
+               fn other(n: Int) -> Int\n    example other(1) == 9\n{\n    n\n}\n\n\
+               test \"never\" {\n    assert other(1) == 2\n}\n";
+    let compiled = kavach_driver::compile(src, "only.kav", Default::default());
+    assert!(!compiled.has_errors(), "{}", compiled.render());
+    let opts = crate::TestOptions {
+        only: Some("first".into()),
+        ..Default::default()
+    };
+    let out = crate::test(&compiled, &opts);
+    assert_eq!(out.exit_code, 0, "{}", out.stdout);
+    assert!(
+        out.stdout
+            .contains("✓ first: example first([1]) == 1\n1 passed, 0 failed\n"),
+        "{}",
+        out.stdout
+    );
+    let generated = |l: &str| l.starts_with("✓ first") && l.ends_with(" cases");
+    assert!(out.stdout.lines().any(generated), "{}", out.stdout);
+    assert!(
+        !out.stdout.contains("other") && !out.stdout.contains("never"),
+        "{}",
+        out.stdout
+    );
+}

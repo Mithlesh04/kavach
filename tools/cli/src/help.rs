@@ -13,6 +13,8 @@ usage:
   kavach new <name>         create a project (spec 10.5); inside one, run, build,
                             test and check need no file: they use src/main.kav
   kavach run <file.kav> [args…]   check a file, then run it with these arguments
+  kavach run <file.kav> --fn <name>   run that function, which takes no arguments,
+                            instead of main, and print what it gives (spec 10.9)
   kavach run --native <f>   compile it to machine code first (a growing subset)
   kavach run --dry-run <f>  run it without executing capability calls (spec 8.5)
   kavach run --record <journal> <f>   write down what it gets from outside: the clock,
@@ -36,6 +38,8 @@ usage:
   kavach test <file.kav> [--seed N] [--deep]
                             run its examples and `test` blocks, then generated
                             tests for every function (spec 11)
+  kavach test <file.kav> --fn <name>   only that function's examples and
+                            generated tests; `Type.method` for a method (spec 10.9)
   kavach test <file.kav> --keep   found cases that now pass become `example`s
   kavach check <file.kav>   only check it for errors
   kavach fmt [files or folders] [--check]   set the layout of these, or of every

@@ -47,6 +47,9 @@ pub struct TestOptions {
     /// Runs the examples and `test` blocks that reach C as native code
     /// (spec 11.2); `None` lists them as not run.
     pub native: Option<NativeRunner>,
+    /// `kavach test --fn name` (spec 10.9): only that function's (or
+    /// `Type.method`'s) examples, found cases and generated tests.
+    pub only: Option<String>,
 }
 
 impl Default for TestOptions {
@@ -57,6 +60,7 @@ impl Default for TestOptions {
             step_budget: 1_000_000,
             found_file: None,
             native: None,
+            only: None,
         }
     }
 }
@@ -220,7 +224,12 @@ impl<'a> Interp<'a> {
         opts: &TestOptions,
         examples_failed: &std::collections::HashSet<u32>,
     ) -> usize {
-        let (targets, mut skipped) = self.targets();
+        let (mut targets, mut skipped) = self.targets();
+        // `--fn name`: that function only, each filling of its types too.
+        if let Some(only) = &opts.only {
+            targets.retain(|t| targets::plain_name(&t.name) == *only);
+            skipped.retain(|s| targets::plain_name(s.split(':').next().unwrap_or(s)) == *only);
+        }
         let mut native = 0;
         self.out.push_str(&format!("seed {}\n", opts.seed));
         // Each module's found cases, read once; the new ones, by file.

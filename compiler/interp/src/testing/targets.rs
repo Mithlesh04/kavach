@@ -219,6 +219,22 @@ fn numbers_in<'t>(texts: impl Iterator<Item = &'t str>) -> Vec<i128> {
     out
 }
 
+/// A test's name without the types filled in for a generic function or
+/// type: `Box<Int>.get` is `Box.get` (spec 11.2).
+pub(super) fn plain_name(name: &str) -> String {
+    let mut depth = 0;
+    name.chars()
+        .filter(|c| {
+            match c {
+                '<' => depth += 1,
+                '>' => depth -= 1,
+                _ => return depth == 0,
+            }
+            false
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::critical;

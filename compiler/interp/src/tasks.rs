@@ -330,6 +330,7 @@ impl<'a> Interp<'a> {
             step_limit: self.step_limit,
             std_modules: self.std_modules.clone(),
             args: self.args.clone(),
+            entry: None,
             testing: self.testing,
             fake_ai: self.fake_ai,
             tasks: Some(tasks),

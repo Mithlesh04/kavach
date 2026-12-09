@@ -91,6 +91,9 @@ type TestCase<'a> = Box<dyn Fn(&mut Interp<'a>) -> Result<bool, Flow<'a>> + 'a>;
 impl<'a> Interp<'a> {
     /// Runs `main`, or the top-level statements (spec 1.3).
     pub(crate) fn run_main(&mut self) -> Result<(), Flow<'a>> {
+        if let Some(name) = self.entry.take() {
+            return self.run_fn(&name);
+        }
         // Module constants first (spec 1.13): a panic in one stops the
         // program before `main`.
         self.module_consts_first()?;
@@ -145,15 +148,10 @@ impl<'a> Interp<'a> {
         for item in self.c.own_items() {
             // A function's examples, and its methods' (spec 7.6): in a
             // type's body and in `extend` blocks.
-            let fns: Vec<(String, &'a kavach_ast::FnDecl)> = match &item.kind {
-                ItemKind::Fn(f) => vec![(f.name.name.clone(), f)],
-                ItemKind::Type(t) => match &t.body {
-                    kavach_ast::TypeBody::Record(r) => methods_of(&t.name.name, &r.methods),
-                    _ => Vec::new(),
-                },
-                ItemKind::Extend(x) => methods_of(self.text(x.target.span), &x.methods),
-                _ => Vec::new(),
-            };
+            let mut fns = self.fns_of(item);
+            // `--fn name`: that function's examples only (spec 10.9).
+            let only = opts.only.as_deref();
+            fns.retain(|(name, _)| only.is_none_or(|o| o == name));
             let cases: Vec<(String, TestCase<'a>, NativeKind, Option<u32>)> = match &item.kind {
                 ItemKind::Fn(_) | ItemKind::Type(_) | ItemKind::Extend(_) => fns
                     .into_iter()
@@ -180,7 +178,7 @@ impl<'a> Interp<'a> {
                         (label, run, kind, Some(f.name.span.start))
                     })
                     .collect(),
-                ItemKind::Test(t) => {
+                ItemKind::Test(t) if only.is_none() => {
                     let label = format!("test {}", self.text(t.name.span));
                     // `with Fs = fake`: those capabilities faked (11.8),
                     // and `fake(events: [...])`, a window's events or the
@@ -292,6 +290,61 @@ impl<'a> Interp<'a> {
         (failed, failed_fns)
     }
 
+    /// The functions `item` declares, each with its name in reports:
+    /// itself, or the methods of a type or an `extend` block, each
+    /// `Type.method` (spec 7.6).
+    fn fns_of(&self, item: &'a kavach_ast::Item) -> Vec<(String, &'a kavach_ast::FnDecl)> {
+        match &item.kind {
+            ItemKind::Fn(f) => vec![(f.name.name.clone(), f)],
+            ItemKind::Type(t) => match &t.body {
+                kavach_ast::TypeBody::Record(r) => methods_of(&t.name.name, &r.methods),
+                _ => Vec::new(),
+            },
+            ItemKind::Extend(x) => methods_of(self.text(x.target.span), &x.methods),
+            _ => Vec::new(),
+        }
+    }
+
+    /// The program's own function or method named `name` (`Type.method`),
+    /// for `--fn` (spec 10.9).
+    pub(crate) fn own_fn(&self, name: &str) -> Option<&'a kavach_ast::FnDecl> {
+        (self.c.own_items().iter())
+            .flat_map(|item| self.fns_of(item))
+            .find(|(n, _)| n == name)
+            .map(|(_, f)| f)
+    }
+
+    /// `kavach test --fn name` naming no function of the program: the
+    /// error to print (spec 10.9).
+    pub(crate) fn missing_fn(&self, opts: &crate::TestOptions) -> Option<String> {
+        let name = opts.only.as_deref()?;
+        let why = format!("error: kavach test --fn: the program declares no function `{name}`\n");
+        self.own_fn(name).is_none().then_some(why)
+    }
+
+    /// `kavach run file --fn name` (spec 10.9): runs the function `name`,
+    /// which takes no arguments, instead of `main`, and prints what it
+    /// gave unless it gave `()`.
+    pub(crate) fn run_fn(&mut self, name: &str) -> Result<(), Flow<'a>> {
+        let refuse = |i: &mut Self, why: String| {
+            i.err.push_str(&format!("error: kavach run --fn: {why}\n"));
+            Err(Flow::Exit(1))
+        };
+        let Some(f) = self.own_fn(name).filter(|_| !name.contains('.')) else {
+            return refuse(self, format!("the program declares no function `{name}`"));
+        };
+        if !f.params.is_empty() {
+            let why = format!("{name} takes arguments; it runs a function that takes none");
+            return refuse(self, why);
+        }
+        self.module_consts_first()?;
+        match self.call_fn(f, None, Vec::new(), f.name.span)? {
+            Value::Unit => {}
+            v => self.out.push_str(&format!("{}\n", v.display())),
+        }
+        Ok(())
+    }
+
     /// A `test` block's body, in a frame of its own: the tasks it spawned
     /// and left running are cancelled when it ends, as a function's are
     /// (spec 9.2), so a server it started doesn't keep the run going.
@@ -324,4 +377,13 @@ fn methods_of<'a>(
             _ => None,
         })
         .collect()
+}
+
+/// `kavach run file --fn name` (spec 10.9): runs the function `name`
+/// instead of `main`, as [`crate::run_live_with_args`] runs `main`.
+pub fn run_fn_live(program: &kavach_driver::Compiled, name: &str) -> crate::Output {
+    crate::on_big_stack(program, true, Default::default(), |i| {
+        i.entry = Some(name.to_string());
+        crate::main_of(i, &[], false)
+    })
 }

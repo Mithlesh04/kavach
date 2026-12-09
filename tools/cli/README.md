@@ -47,6 +47,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `src/approvals.rs` | `kavach approvals`, `approve` and `deny`: the requests a project's agents wait on, and a person's answer (spec 8.3) |
 | `src/proto.rs` | `kavach proto`: the `proto3` file for a program's types (spec 14.14) |
 | `src/record.rs` | `kavach run --record` and `--replay`: the flags taken and the run journal opened (spec 10.18) |
+| `src/test_command.rs` | `kavach test` and its options: `--seed`, `--deep`, `--keep` and `--fn`, one function's tests (spec 10.9) |
 | `src/keep.rs` | `kavach test --keep`: passing found cases become `example` clauses (spec 11.4) |
 | `src/native_tests.rs` | `kavach test` for the examples and `test` blocks that reach C: built as one native program, each run in a process of its own, its results read back (spec 11.2) |
 | `src/test_source.rs` | That native program's source: the program's files without `main`, and each test as functions in its own module |
@@ -74,6 +75,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/fix.rs` | `kavach fix` with no file at a workspace's root: every member's files fixed, an old `.slice(a, b)` and an old `sql"""…"""` among them, and the workspace then compiles (spec 10.5, 12.7) |
 | `tests/audit.rs` | `kavach audit` lists unsafe code, revealed secrets, `audited fn` calls, the program's capability use and each package's default capabilities; `--fail-on-unsafe` |
 | `tests/context.rs` | `query` and `context` without a file inside a project |
+| `tests/one_fn.rs` | `--fn`: `kavach run` of one function instead of `main`, and `kavach test` of one function's examples and generated tests (spec 10.9) |
 | `tests/keep.rs` | Found cases: where they are saved, and `kavach test --keep` |
 | `tests/proto.rs` | `kavach proto` writes the `proto3` file for a program's types (spec 14.14) |
 | `tests/version.rs` | `kavach --version`, `kavach version <program>`, and `--version` answered by a program only with `[build] version_flag` (spec 10.5) |

@@ -15,6 +15,7 @@ And through the language server (`kavach lsp`, `tools/lsp`), started when a `.ka
 - hover: a declaration as written, its `///` docs, its module, how many places use it and a link to it; a variable's type, where its value is freed and whether it is frozen
 - go to definition (`F12`), also on a module or a folder in a `use` line; links on the paths of `embed`, `embed_text` and `embed_dir`
 - find references (`Shift+F12`), "N uses" above each declaration, the call hierarchy (`Shift+Alt+H`) and rename (`F2`) in every file of the project
+- "▶ Run" above `fn main` (`kavach run`) and above each `example` line (`kavach test --fn`, that function's tests), with the output in the **Kavach: Run** panel
 - completion: the names in scope, and after a `.` the fields and methods of the value or a module's `pub` names; modules on a `use` line; letters in order (`tot` finds `order_total`), locals first; another module's `pub` name adds its `use` line
 - quick fixes (`Ctrl+.`), the same ones `kavach fix` applies
 - colors for names the compiler knows: imported names and standard library methods

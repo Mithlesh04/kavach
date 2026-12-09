@@ -219,7 +219,7 @@ pub fn references(
 }
 
 /// `textDocument/codeLens`: "N uses" above each declaration of the file
-/// at `path`.
+/// at `path`, and "▶ Run" above `fn main` and each `example` (spec 10.9).
 pub fn lenses(c: &Compiled, path: &str) -> Vec<Value> {
     let Some(file) = c.files.iter().find(|f| same_file(&f.path, path)) else {
         return Vec::new();
@@ -254,6 +254,7 @@ pub fn lenses(c: &Compiled, path: &str) -> Vec<Value> {
             out.push(json!({"range": range, "command": {"title": title, "command": ""}}));
         }
     }
+    out.extend(crate::run_lenses::run_lenses(c, path, from, end));
     out
 }
 

@@ -90,6 +90,9 @@ pub(crate) struct Interp<'a> {
     pub(crate) std_modules: HashMap<DefId, String>,
     /// The program's command-line arguments (`cli.args`, spec 14.6).
     pub(crate) args: Vec<String>,
+    /// `kavach run --fn name` (spec 10.9): the function run instead of
+    /// `main`.
+    pub(crate) entry: Option<String>,
     /// Running a generated test: the terminal gives no input.
     pub(crate) testing: bool,
     /// Running a `test` block without `with Ai = real`: each `ask` gives
@@ -221,6 +224,7 @@ impl<'a> Interp<'a> {
             step_limit: None,
             std_modules: HashMap::new(),
             args: Vec::new(),
+            entry: None,
             testing: false,
             fake_ai: false,
             tasks: None,

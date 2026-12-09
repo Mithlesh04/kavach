@@ -4,8 +4,9 @@
 
 // The VS Code side of the Kavach language server (`kavach lsp`, spec 10.5
 // and 13.12): errors as you type, hover, go to definition, completion,
-// quick fixes, colors, references, "N uses" above declarations, links on
-// embedded paths, the call hierarchy and rename for `.kav` files. The messages go through
+// quick fixes, colors, references, "N uses" above declarations, "▶ Run"
+// above `fn main` and each `example` (spec 10.9), links on embedded
+// paths, the call hierarchy and rename for `.kav` files. The messages go through
 // `client/rpc.js`, and the ones a test also sends are built in
 // `client/protocol.js`; nothing else is needed, so the extension installs
 // without any npm packages.
@@ -13,6 +14,8 @@
 'use strict';
 
 const vscode = require('vscode');
+const { spawn } = require('child_process');
+const path = require('path');
 const { Connection } = require('./client/rpc');
 const protocol = require('./client/protocol');
 
@@ -105,6 +108,25 @@ function opened(document) {
   });
 }
 
+/**
+ * "▶ Run" (spec 10.9): saves the file, then runs `kavach` with the lens's
+ * arguments in the file's folder, its output shown in the "Kavach: Run"
+ * output panel.
+ */
+async function run(args, uri, panel) {
+  const document = vscode.workspace.textDocuments.find((d) => d.uri.toString() === uri.toString());
+  if (document && document.isDirty) await document.save();
+  const command = vscode.workspace.getConfiguration('kavach').get('path') || 'kavach';
+  panel.clear();
+  panel.show(true);
+  panel.appendLine(`$ kavach ${args.join(' ')}`);
+  const child = spawn(command, args, { cwd: path.dirname(uri.fsPath) });
+  child.stdout.on('data', (b) => panel.append(b.toString()));
+  child.stderr.on('data', (b) => panel.append(b.toString()));
+  child.on('error', (e) => panel.appendLine(`can't start \`${command}\`: ${e.message}`));
+  child.on('close', (code) => panel.appendLine(`(exit code ${code})`));
+}
+
 /** Starts the server, and tells it which files are open. Returns its capabilities. */
 async function start() {
   const command = vscode.workspace.getConfiguration('kavach').get('path') || 'kavach';
@@ -153,12 +175,14 @@ async function restart() {
 
 async function activate(context) {
   output = vscode.window.createOutputChannel('Kavach');
+  const runs = vscode.window.createOutputChannel('Kavach: Run');
   diagnostics = vscode.languages.createDiagnosticCollection('kavach');
-  context.subscriptions.push(output, diagnostics);
+  context.subscriptions.push(output, runs, diagnostics);
   const capabilities = await start();
   const legend = capabilities.semanticTokensProvider.legend;
   context.subscriptions.push(
     vscode.commands.registerCommand('kavach.restartServer', restart),
+    vscode.commands.registerCommand('kavach.run', (args, uri) => run(args, uri, runs)),
     vscode.workspace.onDidOpenTextDocument(opened),
     // The whole text each time: simple, and checks are fast.
     vscode.workspace.onDidChangeTextDocument((e) => {
@@ -232,14 +256,17 @@ async function activate(context) {
         return (found || []).map((l) => new vscode.DocumentLink(range(l.range), vscode.Uri.parse(l.target)));
       },
     }),
-    // "N uses" above each declaration; a click lists them.
+    // "N uses" above each declaration; a click lists them. "▶ Run" runs
+    // the `kavach` command the server gives.
     vscode.languages.registerCodeLensProvider('kavach', {
       async provideCodeLenses(document) {
         const params = { textDocument: { uri: document.uri.toString() } };
         const found = await connection.request('textDocument/codeLens', params);
         return (found || []).map((l) => {
           const at = range(l.range).start;
-          const command = { title: l.command.title, command: 'kavach.showUses', arguments: [document.uri, at] };
+          const command = l.command.command === 'kavach.run'
+            ? { title: l.command.title, command: 'kavach.run', arguments: [l.command.arguments[0], document.uri] }
+            : { title: l.command.title, command: 'kavach.showUses', arguments: [document.uri, at] };
           return new vscode.CodeLens(range(l.range), command);
         });
       },

@@ -26,6 +26,7 @@ The VS Code extension, [editors/vscode](../../editors/vscode/README.md), is its 
 | `src/complete.rs` | Completion: the names in scope, or after a `.` the fields and methods of the value; matching and ranking |
 | `src/imports.rs` | Completion of modules on a `use` line, a module's `pub` names, and other modules' names with their `use` line |
 | `src/calls.rs` | The call hierarchy: a function's callers and callees |
+| `src/run_lenses.rs` | "▶ Run" above `fn main` and each `example` line: the `kavach run` or `kavach test --fn` command the editor runs (spec 10.9) |
 | `src/rename.rs` | Rename across the project, with the new name checked |
 | `src/deprecated.rs` | A call to a deprecated function rewritten with its `fix`: parameters replaced by the arguments |
 | `src/names.rs` | Names in the wrong style (spec 1.5) renamed with every use, for `kavach fix` and the quick fix; `pub` names and names already taken left to a person |

@@ -283,6 +283,26 @@ fn references_and_uses_above_declarations() {
         .find(|l| l["range"]["start"]["line"] == 8)
         .unwrap();
     assert_eq!(helper["command"]["title"], "1 use");
+    // "▶ Run" above the example runs its function's tests (spec 10.9).
+    let run = |l: &&Value| l["command"]["command"] == "kavach.run";
+    let example = lens.iter().find(run).unwrap();
+    assert_eq!(example["range"]["start"]["line"], 3);
+    let args = example["command"]["arguments"][0].as_array().unwrap();
+    assert_eq!(args[0], "test");
+    assert!(
+        args[1].as_str().unwrap().ends_with("orders.kav"),
+        "{args:?}"
+    );
+    assert_eq!(args[2..], [json!("--fn"), json!("count")]);
+    // And above `fn main`, the program.
+    let main = p.ask(
+        "src/main.kav",
+        MAIN,
+        &[("textDocument/codeLens", json!({}))],
+    );
+    let main = main[0].as_array().unwrap().iter().find(run).unwrap();
+    assert_eq!(main["range"]["start"]["line"], 4);
+    assert_eq!(main["command"]["arguments"][0][0], "run");
 }
 
 #[test]

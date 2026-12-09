@@ -29,6 +29,7 @@ mod position;
 mod quick;
 mod rename;
 mod rpc;
+mod run_lenses;
 mod suggest;
 mod tokens;
 mod unused_uses;

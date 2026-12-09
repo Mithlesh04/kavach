@@ -26,6 +26,7 @@ How code is split into modules and packages, how a project is laid out and built
 
 ## Open questions
 
+- How to run one `test` block alone (10.9), for the editor's ▶ Run button above it: a flag such as `kavach test file --test "name"`, or `--fn` taking a block's name too.
 - Registry name and URL (e.g. `hub.kavach.io`), version numbers and how they are chosen, and package signing.
 - What a built program says about its build (10.5, chosen 2026-11-23, for a maintainer's review): the moment, the system and the options that change the program, with `SOURCE_DATE_EPOCH` for repeatable builds. Not yet: the commit of the program's own source, or a hash of its files.
 - Watching the files a program reads (10.5, chosen 2026-12-01, for a maintainer's review; decision 0158). Not yet: a `[run] watch` setting for files read outside `std.fs` (through C, or by another program), and an event a program running hot could handle instead of running again.

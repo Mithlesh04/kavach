@@ -24,6 +24,7 @@ mod pack;
 mod project;
 mod proto;
 mod record;
+mod test_command;
 mod test_source;
 mod watch;
 mod watched;
@@ -158,6 +159,11 @@ fn cli() -> ExitCode {
         ["build", "--lib", path, "-o", dir] => library::build_lib(path, Some(dir), &bind),
         ["build", path] => native::build(path, None, compress, bundle),
         ["build", path, "-o", out] => native::build(path, Some(out), compress, bundle),
+        // One function instead of `main` (spec 10.9).
+        ["run", path, "--fn", name] => command(path, |c| {
+            kavach_pipeline::give_shaders(c, false);
+            kavach_interp::run_fn_live(c, name)
+        }),
         ["run", path, rest @ ..] if !path.starts_with("--") => {
             if let Some(code) = board::run(path) {
                 return code;
@@ -170,7 +176,7 @@ fn cli() -> ExitCode {
                 kavach_interp::run_live_with_args(c, &args)
             })
         }
-        ["test", path, rest @ ..] => test(path, rest),
+        ["test", path, rest @ ..] => test_command::test(path, rest),
         // A board's `no_heap` profile is checked too (spec 10.19).
         ["check", path] => board::check(path),
         // A setting that stops the check is a message too (spec 13.6).
@@ -425,69 +431,6 @@ fn watchdog(budget_ms: u64) {
             }
         }
     });
-}
-
-/// `kavach test`: examples, `test` blocks and generated tests (spec 11.9).
-/// Found cases go to the project's `tests/found/<file>.kavf`; a file in
-/// no project prints them instead.
-fn test(path: &str, flags: &[&str]) -> ExitCode {
-    let settings = match config(path) {
-        Ok(c) => c.test,
-        Err(code) => return code,
-    };
-    let Some(budget_ms) = settings.budget_ms() else {
-        eprintln!(
-            "error: `time_budget = \"{}\"` in kavach.toml: write it like \"1s\" or \"500ms\"",
-            settings.time_budget
-        );
-        return ExitCode::from(2);
-    };
-    let mut opts = kavach_interp::TestOptions {
-        // Every run prints its seed, so any run can be repeated.
-        seed: std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map_or(1, |d| d.as_nanos() as u64 % 1_000_000),
-        cases: settings.cases,
-        // About a million loop rounds or calls per second of budget.
-        step_budget: budget_ms * 1_000,
-        found_file: None,
-        // Tests that reach C run in native code, each stopped as the
-        // watchdog stops the others (spec 11.2, 11.9).
-        native: Some(native_tests::runner(std::time::Duration::from_millis(
-            budget_ms.saturating_mul(60),
-        ))),
-    };
-    let mut keep = false;
-    let mut flags = flags.iter();
-    while let Some(flag) = flags.next() {
-        match (*flag, flags.clone().next()) {
-            ("--keep", _) => keep = true,
-            ("--seed", Some(n)) if n.parse::<u64>().is_ok() => {
-                opts.seed = n.parse().unwrap_or(1);
-                flags.next();
-            }
-            ("--deep", _) => opts.cases = settings.deep_cases,
-            _ => {
-                eprintln!(
-                    "error: unknown option `{flag}` for `kavach test`
-{HELP}"
-                );
-                return ExitCode::from(2);
-            }
-        }
-    }
-    opts.found_file = project::found_file(std::path::Path::new(path));
-    // This process only runs tests: nothing may change the machine.
-    kavach_interp::forbid_changes();
-    if keep {
-        return keep::keep(path, &opts);
-    }
-    watchdog(budget_ms);
-    command(path, |c| {
-        // Pipelines draw into canvases in tests too (spec 11.5, 14.24.1).
-        kavach_pipeline::give_shaders(c, true);
-        kavach_interp::test(c, &opts)
-    })
 }
 
 fn fail(message: &str) -> ExitCode {
