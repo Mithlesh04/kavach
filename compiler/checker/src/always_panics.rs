@@ -13,7 +13,8 @@
 //! A call whose known arguments break a `require` always panics too, as
 //! does a known result that breaks an `ensure` (spec 7.7,
 //! `always_panics/contracts.rs`), and `.unwrap()` on a value known to be
-//! `none`.
+//! `none`. So are a unary `-`, `**` and a shift of known values that
+//! always panic (`always_panics/powers.rs`).
 
 use crate::checker::Checker;
 use crate::constants::fits;
@@ -122,6 +123,7 @@ impl Holds {
 mod contracts;
 mod help;
 mod lets;
+mod powers;
 mod rounds;
 mod std_contracts;
 
@@ -227,6 +229,9 @@ impl Known<'_, '_> {
                 self.uneven(e, l, r);
             }
             return;
+        }
+        if matches!(op, BinaryOp::Pow | BinaryOp::Shl | BinaryOp::Shr) {
+            return self.power_or_shift(e, p, op, l, r);
         }
         let names = |x: &Expr| crate::constants::const_int(x).is_none();
         if !matches!(op, BinaryOp::Add | BinaryOp::Sub | BinaryOp::Mul) || !(names(l) || names(r)) {
@@ -468,6 +473,7 @@ impl VisitMut for Known<'_, '_> {
                 self.after_call(callee, args);
             }
             ExprKind::Index { base, index } => self.each_round(|k| k.index(e, base, index)),
+            ExprKind::Unary(UnaryOp::Neg, x) => self.each_round(|k| k.negate(e, x)),
             _ => {}
         }
     }

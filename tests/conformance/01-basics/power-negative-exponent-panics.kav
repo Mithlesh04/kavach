@@ -1,8 +1,11 @@
-// Rule: A whole number to a negative power panics: the result wouldn't be whole.
+// Rule: A whole number to a negative power worked out while running panics: the result wouldn't be whole.
 // Spec: 1.8
 // expect panic: 2 ** -1: a whole number to a negative power isn't whole; use floats
 
+fn power(e: Int) -> Int {
+    2 ** e
+}
+
 fn main() {
-    const e = -1
-    print(2 ** e)
+    print(power(-1))
 }

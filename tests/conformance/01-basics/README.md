@@ -44,6 +44,7 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.7 | [multi-line-string.kav](multi-line-string.kav) | Text over lines leaves out the line break after its opening backtick, and the one before a closing backtick on its own line. | runs |
 | 1.7 | [a-quoted-string-is-plain.kav](a-quoted-string-is-plain.kav) | A string in quotes has no escapes and fills nothing in. | runs |
 | 1.7 | [a-quoted-string-that-looks-like-a-template-warns.kav](a-quoted-string-that-looks-like-a-template-warns.kav) | `"Hello, {name}"` with `name` in scope, or `"a\nb"`, warns to use backticks; a path or a pattern doesn't. | warning |
+| 1.7 | [other-languages-fill-ins-warn.kav](other-languages-fill-ins-warn.kav) | `"$name"` and `"\(name)"` in quotes, and `` `${name}` `` in a template, warn with the Kavach form. | warning |
 | 1.7 | [r-strings-are-not-kavach.kav](r-strings-are-not-kavach.kav) | `r"…"` is a compile error that says to drop the `r`. | compile error |
 | 1.7 | [a-template-spans-lines.kav](a-template-spans-lines.kav) | A template whose text starts on the next line spans lines, and fills in `{…}` there. | runs |
 | 1.7 | [string-escapes.kav](string-escapes.kav) | Templates read the escapes \` \\ \{ and \u{…}; a `"` needs none. | runs |
@@ -83,6 +84,8 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.8 | [a-let-that-always-overflows-is-an-error.kav](a-let-that-always-overflows-is-an-error.kav) | A `let` set to known values, with nothing between that may change it, is checked as a `const` is. | compile error |
 | 1.8 | [a-let-a-branch-or-loop-may-change-is-not-assumed.kav](a-let-a-branch-or-loop-may-change-is-not-assumed.kav) | A `let` a branch, a loop or a lambda may set, an `if` tests, or an `inout` call may change, is not assumed known. | runs |
 | 1.8 | [arithmetic-that-always-panics-is-an-error.kav](arithmetic-that-always-panics-is-an-error.kav) | `+ - *` of known values whose result doesn't fit the type is a compile error. | compile error |
+| 1.8 | [minus-power-and-shift-of-known-values-are-errors.kav](minus-power-and-shift-of-known-values-are-errors.kav) | A unary `-`, `**` or a shift of known values that always panics is a compile error. | compile error |
+| 1.8 | [an-optional-compares-with-its-value-type.kav](an-optional-compares-with-its-value-type.kav) | `found == 5` with `found: Int?` is true only when it holds 5. | runs |
 | 1.8, 2.7 | [unwrap-of-a-known-none-is-an-error.kav](unwrap-of-a-known-none-is-an-error.kav) | `.unwrap()` on a value the compiler knows is `none` always panics, so it is a compile error. | compile error |
 | 1.8 | [unwrap-of-a-none-that-may-change-is-not-assumed.kav](unwrap-of-a-none-that-may-change-is-not-assumed.kav) | An optional set to `none` is known no more after a branch or a loop that may set it, nor where an `if` tests it, so `.unwrap()` there gets no compile error. | runs |
 | 1.8 | [division-by-a-known-zero-is-an-error.kav](division-by-a-known-zero-is-an-error.kav) | A whole-number division or remainder by a known `0` is a compile error. | compile error |
@@ -93,6 +96,7 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.9 | [blocks-are-expressions.kav](blocks-are-expressions.kav) | A block has the value of its last expression. | runs |
 | 1.11 | [values-print-like-literals.kav](values-print-like-literals.kav) | print shows values the way they are written in code. | runs |
 | 1.12 | [destructuring-lists.kav](destructuring-lists.kav) | Lists come apart by position: missing items are `none` or their default; `...rest`; `_`. | runs |
+| 1.12 | [destructuring-a-const-list-gives-plain-types.kav](destructuring-a-const-list-gives-plain-types.kav) | A `const` set to a list literal is taken apart as the literal is: the names have the items' own types. | runs |
 | 1.12 | [destructuring-records.kav](destructuring-records.kav) | Records come apart by field name, renamed or with a default for a `T?` field. | runs |
 | 1.12 | [destructuring-maps.kav](destructuring-maps.kav) | Dicts come apart by key, in braces as a dict is written; a bare name is a text key. | runs |
 | 1.12 | [destructuring-nests.kav](destructuring-nests.kav) | Patterns nest; inside a part that may be missing, names are `none` unless they have defaults. | runs |
@@ -194,6 +198,7 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.14 | [tuple-assignment-sets-places-in-order.kav](tuple-assignment-sets-places-in-order.kav) | The places are set left to right, each worked out when it is set. | runs |
 | 1.14 | [tuple-assignment-needs-one-value-per-place.kav](tuple-assignment-needs-one-value-per-place.kav) | The right side has one value for each place; another number is a compile error. | compile error |
 | 1.14 | [tuple-assignment-values-must-fit.kav](tuple-assignment-values-must-fit.kav) | Each value must fit its place, as for `=`. | compile error |
+| 1.14 | [tuple-assignment-keeps-known-values-known.kav](tuple-assignment-keeps-known-values-known.kav) | A `let` set by a tuple assignment of known values stays known, so a later overflow is a compile error. | compile error |
 | 1.14 | [tuple-assignment-places-must-change.kav](tuple-assignment-places-must-change.kav) | Each place is one `=` could set alone: a `const` among them is a compile error. | compile error |
 | 1.14 | [tuple-assignment-is-only-equals.kav](tuple-assignment-is-only-equals.kav) | Only `=` sets several places at once: `(a, b) += (1, 1)` is a compile error. | compile error |
 | 1.14 | [tuple-assignment-needs-parentheses.kav](tuple-assignment-needs-parentheses.kav) | Python's `a, b = b, a`, without parentheses, is a compile error that shows the form with them. | compile error |
@@ -203,6 +208,7 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.10 | [print-writes-text-among-values-as-it-is.kav](print-writes-text-among-values-as-it-is.kav) | Among several values, text is written as it is, while text inside a collection is quoted. | runs |
 | 1.8 | [a-small-overflow-has-two-ways-out.kav](a-small-overflow-has-two-ways-out.kav) | Arithmetic keeps its operands' type; for a wider result, widen the operands first, or wrap on purpose. | runs |
 | 1.7 | [infinity-is-a-float.kav](infinity-is-a-float.kav) | `infinity` is a `Float`, the same value as `math.inf`; `-infinity` is minus infinity, and they print as `inf` and `-inf`. | runs |
+| 1.7 | [infinity-is-a-float32-where-one-is-expected.kav](infinity-is-a-float32-where-one-is-expected.kav) | Where a `Float32` is expected, `infinity` is a `Float32`. | runs |
 | 1.7 | [a-whole-number-has-no-infinity.kav](a-whole-number-has-no-infinity.kav) | Whole numbers have no infinity: `infinity` given as an `Int` is a compile error. | compile error |
 | 1.8 | [a-range-needs-an-end.kav](a-range-needs-an-end.kav) | A range always has an end: `0..` is a compile error that says to write `0..infinity`. | compile error |
 | 1.8 | [a-range-that-never-ends-is-not-a-list.kav](a-range-that-never-ends-is-not-a-list.kav) | A range that never ends is counted only by a `for`, or cut by a slice with an end: any other use, which would build an endless list, is a compile error. | compile error |

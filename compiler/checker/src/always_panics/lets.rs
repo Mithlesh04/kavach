@@ -116,13 +116,29 @@ impl Known<'_, '_> {
     /// `x = v` or `x op= v`, on a local: what the run would panic on, and
     /// what `x` is now.
     pub(super) fn assign(&mut self, s: &Stmt, target: &Expr, op: AssignOp, value: &Expr) {
-        // `(a, b) = (b, a)` (spec 1.14): what its names hold is not known.
-        if matches!(target.kind, ExprKind::Tuple(_)) {
-            for p in target.places() {
+        // `(a, b) = (1, 127)` (spec 1.14): each name holds its item, when
+        // known, as after `=`; every item is worked out before any is set.
+        if let ExprKind::Tuple(places) = &target.kind {
+            // A nested tuple, `((a, b), c)`: what its names hold is not known.
+            let names = target.places();
+            let items = match &value.kind {
+                ExprKind::Tuple(items)
+                    if items.len() == names.len()
+                        && places.len() == names.len()
+                        && op.binary().is_none() =>
+                {
+                    items.iter().map(|x| self.holds(x)).collect()
+                }
+                _ => vec![None; names.len()],
+            };
+            for (p, known) in names.into_iter().zip(items) {
                 if let ExprKind::Name(id) = &p.kind
                     && let Some(&d) = self.checker.res.uses.get(&id.span.start)
                 {
-                    self.lets.remove(&d);
+                    match known {
+                        Some(v) if !self.frozen.contains(&d) => self.lets.insert(d, v),
+                        _ => self.lets.remove(&d),
+                    };
                 }
             }
             return;

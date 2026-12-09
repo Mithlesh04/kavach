@@ -1,0 +1,15 @@
+// Rule: A unary `-`, `**` or a shift of known values that always panics is a compile error, as an overflow of `+` is.
+// Spec: 1.8
+// expect compile error
+
+fn main() {
+    const low: Int8 = -128
+    const base: Int8 = 2
+    const width = 64
+    const below = -1
+    print(-low)             // error: this always panics: integer overflow: -(-128) doesn't fit in Int8
+    print(base ** 7)        // error: this always panics: integer overflow: 2 ** 7 doesn't fit in Int8
+    print(1 << width)       // error: this always panics: integer overflow: 1 << 64 doesn't fit in Int
+    print(2 ** below)       // error: this always panics: 2 ** -1: a whole number to a negative power
+    print(-base, base ** 6, 1 << 62)
+}
