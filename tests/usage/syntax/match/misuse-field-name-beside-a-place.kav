@@ -5,7 +5,6 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Known-bug: not built (spec 4.3)
 // Fix:
 //     Shape.Rect(height, width: w) => w * height
 // expect compile error
@@ -15,7 +14,7 @@ type Shape = Square(side: Int) | Rect(width: Int, height: Int)
 fn area(shape: Shape) -> Int {
     match shape {
         Shape.Square(side) => side * side
-        Shape.Rect(height, w) => w * height     // error: check
+        Shape.Rect(height, w) => w * height     // error: arguments
     }
 }
 

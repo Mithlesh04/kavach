@@ -6,13 +6,12 @@
 // Source: ai
 // Schema: 1
 // Stages: check, run, fmt
-// Known-bug: not built (spec 1.10)
 // expect output: total 1250
-// expect stderr: forms-file-and-line-on-standard-error.kav:16: total 1250
+// expect stderr: forms-file-and-line-on-standard-error.kav:15: total 1250
 
 fn main() {
     const prices = [500, 750]
-    const total = prices.sum()
+    const total = prices.sum(p => p)
     debug("total", total)
     print(`total {total}`)
 }

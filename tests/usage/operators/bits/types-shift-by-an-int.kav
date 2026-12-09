@@ -5,7 +5,6 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Known-bug: not built (spec 1.8)
 // expect output: 4080 15
 
 fn main() {

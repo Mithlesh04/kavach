@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: float.abs
-// Known-bug: not built (spec 1.8)
 // expect output: 2.5
 
 fn main() {

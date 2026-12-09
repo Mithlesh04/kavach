@@ -5,7 +5,6 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Known-bug: not built (spec 1.11)
 // expect output: 250..=255
 // expect output: 9223372036854775806..=9223372036854775807
 // expect output: 0..5

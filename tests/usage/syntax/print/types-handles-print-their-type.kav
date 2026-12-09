@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: shared, spawn, task.wait
-// Known-bug: not built (spec 1.11)
 // expect output: <Shared>
 // expect output: <Weak>
 // expect output: <Task>
@@ -22,5 +21,5 @@ fn main() {
     print(count.weak())
     const task = spawn five()
     print(task)
-    print(task.wait())
+    print(task.wait() catch 0)
 }

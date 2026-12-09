@@ -5,13 +5,12 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Known-bug: not built (spec 1.12)
 // Fix:
 //     const { "asha": asha, "ravi": ravi } = ages
 // expect compile error
 
 fn main() {
     const ages = {"asha": 31, "ravi": 28}
-    const ["asha": asha, "ravi": ravi] = ages       // error: check
+    const ["asha": asha, "ravi": ravi] = ages       // error: syntax
     print(asha ?? 0, ravi ?? 0)
 }

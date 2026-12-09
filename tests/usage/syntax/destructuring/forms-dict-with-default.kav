@@ -6,7 +6,6 @@
 // Changed: 1.0.0 - dict patterns are written in braces, as dicts are
 // Source: ai
 // Schema: 1
-// Known-bug: not built (spec 1.12)
 // expect output: example.org 8080
 
 fn main() {

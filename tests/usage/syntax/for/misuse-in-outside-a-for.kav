@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: if, list.contains
-// Known-bug: not built (spec 1.8)
 // Fix:
 //     if roles.contains("admin") {
 // expect compile error
