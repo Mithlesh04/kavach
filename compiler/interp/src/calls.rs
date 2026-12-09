@@ -435,6 +435,14 @@ impl<'a> Interp<'a> {
                 .into_iter()
                 .map(|(_, v)| v)
                 .collect(),
+            // A regex's `text` and `new`, by position or by name (14.8).
+            (Value::Regex(_), m) if !kavach_checker::regex_params(m).is_empty() => {
+                let placed = crate::json::arrange(args, kavach_checker::regex_params(m));
+                placed
+                    .into_iter()
+                    .map(|v| v.unwrap_or(Value::Unit))
+                    .collect()
+            }
             // `b.text(start, end)`, by position or by name (spec 2.13).
             (Value::Bytes(_), "text") if !args.is_empty() => {
                 let int = |n: i128| Value::Int(n, kavach_checker::Prim::Int);

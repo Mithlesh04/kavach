@@ -13,14 +13,13 @@ use kavach_ast::{Code, Expr, ExprKind, Span};
 use kavach_resolver::DefKind;
 
 /// The built-in error types, which carry their message across.
-const ERRORS: [&str; 8] = [
+const ERRORS: [&str; 7] = [
     "Error",
     "ParseError",
     "InvariantError",
     "SizeError",
     "MemoryError",
     "CliError",
-    "RegexError",
     "LibraryError",
 ];
 

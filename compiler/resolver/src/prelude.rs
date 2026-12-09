@@ -51,7 +51,6 @@ pub const TYPES: &[&str] = &[
     "CliError",
     "LibraryError",
     "Regex",
-    "RegexError",
     "Lines",
     "Chunks",
     "Self",

@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: match, catch
-// Known-bug: not built (spec 14.8)
 // expect output: ok
 // expect output: bad pattern
 

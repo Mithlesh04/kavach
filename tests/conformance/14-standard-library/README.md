@@ -347,7 +347,9 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.8 | [regex-is-linear-time.kav](regex-is-linear-time.kav) | regex.new matches in time that grows with the text only, whatever the pattern. | runs |
 | 14.8 | [lookaround-needs-advanced.kav](lookaround-needs-advanced.kav) | Lookaround and backreferences need regex.advanced. | runs |
 | 14.8 | [advanced-regex-gives-up.kav](advanced-regex-gives-up.kav) | An advanced pattern that needs too much work on some text panics instead of hanging. | panic |
-| 14.8 | [invalid-patterns-are-errors.kav](invalid-patterns-are-errors.kav) | An invalid pattern worked out while the program runs is an error value, not a crash. | runs |
+| 14.8 | [invalid-patterns-are-errors.kav](invalid-patterns-are-errors.kav) | An invalid pattern worked out while the program runs is an error value, `BadPattern` with the place of its fault, not a crash. | runs |
+| 14.8 | [regex-error-is-a-union-to-match.kav](regex-error-is-a-union-to-match.kav) | `RegexError` is a union, `BadPattern(at)`: a pattern from outside that isn't valid is matched as `regex.BadPattern`, with the character position of its fault. | runs |
+| 14.8, 3.2 | [regex-replace-takes-its-arguments-by-name.kav](regex-replace-takes-its-arguments-by-name.kav) | A regex's `replace` and `replace_all` take `text` and `new` by name too, in any order after the positional ones. | runs |
 | 14.8 | [invalid-patterns-are-errors-in-both-engines.kav](invalid-patterns-are-errors-in-both-engines.kav) | A pattern that isn't valid is an error value from `regex.new` and from `regex.advanced` alike, never a crash. | runs |
 | 14.8 | [regex-captures-mark-groups-that-did-not-take-part.kav](regex-captures-mark-groups-that-did-not-take-part.kav) | `captures` gives `none` for a group that didn't take part, and `named_captures` leaves such a group out; both give `none` without a match. | runs |
 | 14.8 | [regex-flags-laziness-and-unicode.kav](regex-flags-laziness-and-unicode.kav) | Patterns take the common syntax: `(?i)` ignores case, `*?` and `+?` are lazy, `{2,3}` repeats, and classes such as `\w` cover Unicode letters. | runs |

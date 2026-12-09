@@ -1,0 +1,14 @@
+// Rule: A regex's `replace` and `replace_all` take `text` and `new` by name too, in any order after the positional ones.
+// Spec: 14.8, 3.2
+// expect output: a#b2
+// expect output: a#b#
+// expect output: a#b#
+
+use std.regex
+
+fn main() ! Error {
+    const digit = try regex.new("\d")
+    print(digit.replace("a1b2", new: "#"))
+    print(digit.replace_all(text: "a1b2", new: "#"))
+    print(digit.replace_all(new: "#", text: "a1b2"))
+}

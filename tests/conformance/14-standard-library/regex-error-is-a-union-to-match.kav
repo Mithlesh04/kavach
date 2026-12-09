@@ -1,0 +1,20 @@
+// Rule: `RegexError` is a union, `BadPattern(at)`: a pattern from outside that isn't valid is matched as `regex.BadPattern`, with the character position of its fault.
+// Spec: 14.8
+// expect output: ok
+// expect output: bad pattern at 2
+
+use std.regex
+
+fn check(pattern: String) -> String {
+    const _compiled = regex.new(pattern) catch e => match e {
+        regex.BadPattern(at) => {
+            return `bad pattern at {at}`
+        }
+    }
+    "ok"
+}
+
+fn main() {
+    print(check("\d+"))
+    print(check("ab(?=c)"))
+}

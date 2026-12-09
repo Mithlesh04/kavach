@@ -268,11 +268,16 @@ impl Checker<'_> {
                 return m.ret;
             }
             let named = m.named.into_iter().map(|(n, t)| (n.to_string(), t, true));
+            let names = crate::more_methods::param_names(&recv, &name.name);
+            let param = |i: usize| match names.get(i) {
+                Some(n) => n.to_string(),
+                None => format!("argument {}", i + 1),
+            };
             // A function given to it gets frozen items (spec 2.20).
             let params: Vec<_> = (self.items_frozen_in(base, &recv, &name.name, m.params))
                 .into_iter()
                 .enumerate()
-                .map(|(i, t)| (format!("argument {}", i + 1), t, false))
+                .map(|(i, t)| (param(i), t, false))
                 .chain(named)
                 .collect();
             // The function given to `update` runs with the value locked.

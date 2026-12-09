@@ -318,8 +318,13 @@ impl<'a> Lowerer<'a> {
             }
             return self.shared_update(receiver, &f.value, with, ty, line);
         }
+        // A regex's `text` and `new` given by name (spec 14.8).
+        let names = match self.shapes.shape(receiver.ty) {
+            Some(Shape::Regex) => kavach_checker::regex_params(&name.name),
+            _ => &[],
+        };
         let mut values = vec![receiver];
-        for a in args {
+        for a in in_order(args, names) {
             values.push(self.expr(&a.value)?);
         }
         if let Some(made) = self.view_method(base, &name.name, &mut values, ty, line)? {
@@ -332,4 +337,20 @@ impl<'a> Lowerer<'a> {
         }
         self.value_method(&name.name, values, ty, line, span)
     }
+}
+
+/// `args` in the order of the parameters `names`: the positional ones,
+/// then the rest by name. Written order when `names` is empty.
+fn in_order<'e>(args: &'e [ast::Arg], names: &[&str]) -> Vec<&'e ast::Arg> {
+    if names.is_empty() {
+        return args.iter().collect();
+    }
+    let mut out: Vec<&ast::Arg> = args.iter().filter(|a| a.name.is_none()).collect();
+    for n in names.iter().skip(out.len()) {
+        let named = args
+            .iter()
+            .find(|a| a.name.as_ref().is_some_and(|x| x.name == *n));
+        out.extend(named);
+    }
+    out
 }

@@ -189,8 +189,14 @@ impl<'a> Interp<'a> {
                 Value::Unit
             }
             RtOp::RegexNew | RtOp::RegexAdvanced => {
-                let pattern = Pattern::new(&text(0), op == RtOp::RegexAdvanced)
-                    .map_err(|e| Flow::Fail(Value::BuiltinError(e.into())))?;
+                let (source, advanced) = (text(0), op == RtOp::RegexAdvanced);
+                let Ok(pattern) = Pattern::new(&source, advanced) else {
+                    // `BadPattern(at)`, the fault's place (spec 14.8).
+                    let at = kavach_runtime_core::regex::fault_at(&source, advanced);
+                    let at = Value::Int(at as i128, Prim::Int);
+                    let bad = self.builtin_variant("RegexError", "BadPattern", vec![("at", at)]);
+                    return Err(Flow::Fail(bad));
+                };
                 Value::Regex(Rc::new(pattern))
             }
             _ => return Err(self.panic(format!("std.{module} has no function `{name}`"), span)),

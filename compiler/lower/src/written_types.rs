@@ -52,7 +52,6 @@ impl Lowerer<'_> {
                                 | "SizeError"
                                 | "MemoryError"
                                 | "CliError"
-                                | "RegexError"
                                 | "LibraryError"
                         ) =>
                     {

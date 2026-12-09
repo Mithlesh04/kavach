@@ -170,6 +170,7 @@ pub use kavach_resolver::Diagnostic;
 use kavach_resolver::{DefId, Resolution};
 pub use literals::LiteralUse;
 pub use made_types::MadeFacts;
+pub use more_methods::regex_params;
 pub use reflect::{show_type, type_member_lines};
 pub use size_calls::Settled;
 use std::collections::HashMap;

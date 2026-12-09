@@ -240,8 +240,42 @@ fn reversed_count(source: &str) -> bool {
     false
 }
 
+/// Where the fault is found in a pattern `Pattern::new` refused: its
+/// character index, as `BadPattern(at)` gives it (spec 14.8). The linear
+/// engine marks it under the pattern with `^`; the advanced one's parser
+/// gives its place. 0 when neither says.
+pub fn fault_at(source: &str, advanced: bool) -> usize {
+    let marked = || match regex::Regex::new(source) {
+        Err(regex::Error::Syntax(text)) if !source.contains('\n') => (text.lines())
+            .find(|l| l.trim_start().starts_with('^'))
+            .and_then(|l| l.find('^'))
+            .map(|column| column.saturating_sub(4)),
+        _ => None,
+    };
+    let parsed = || match fancy_regex::Expr::parse_tree(source) {
+        Err(fancy_regex::Error::ParseError(at, _)) => {
+            Some(source.get(..at).map_or(0, |s| s.chars().count()))
+        }
+        _ => None,
+    };
+    let found = if advanced {
+        parsed().or_else(marked)
+    } else {
+        marked().or_else(parsed)
+    };
+    found.unwrap_or(0)
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_fault_is_found_where_it_is() {
+        assert_eq!(super::fault_at(r"(\d{4}", false), 0);
+        assert_eq!(super::fault_at("ab(?=c)", false), 2);
+        assert_eq!(super::fault_at("é[", false), 1);
+        assert_eq!(super::fault_at("ab(?<=x", true), 2);
+    }
+
     #[test]
     fn a_count_whose_start_passes_its_end_is_refused_by_both_engines() {
         for advanced in [false, true] {

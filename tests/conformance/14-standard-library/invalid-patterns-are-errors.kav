@@ -1,6 +1,6 @@
-// Rule: An invalid pattern worked out while the program runs is an error value, not a crash.
+// Rule: An invalid pattern worked out while the program runs is an error value, `BadPattern` with the place of its fault, not a crash.
 // Spec: 14.8
-// expect output: invalid pattern
+// expect output: BadPattern(at: 0)
 
 use std.regex
 
@@ -10,7 +10,7 @@ fn unclosed() -> String {
 
 fn main() {
     const _r = regex.new(unclosed()) catch e => {
-        print(`{e}`[:15])
+        print(e)
         return
     }
 }

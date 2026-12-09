@@ -1,6 +1,6 @@
 // Rule: Lookaround and backreferences need regex.advanced.
 // Spec: 14.8
-// expect output: true
+// expect output: BadPattern(at: 3)
 // expect output: 5
 // expect output: true
 
@@ -12,7 +12,7 @@ fn lookahead() -> String {
 
 fn main() ! Error {
     const _refused = regex.new(lookahead()) catch e => {
-        print(`{e}`.contains("regex.advanced"))
+        print(e)
         try regex.new("")
     }
     const kg = try regex.advanced("\d+(?= kg)")

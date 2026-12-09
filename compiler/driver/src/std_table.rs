@@ -79,6 +79,11 @@ pub(crate) const BUILTIN: &[(&str, &str, &str)] = &[
         include_str!("../../../stdlib/crypto/crypto.kav"),
     ),
     (
+        "std/regex.kav",
+        "std.regex",
+        include_str!("../../../stdlib/regex/regex.kav"),
+    ),
+    (
         "std/base64.kav",
         "std.base64",
         include_str!("../../../stdlib/base64/base64.kav"),

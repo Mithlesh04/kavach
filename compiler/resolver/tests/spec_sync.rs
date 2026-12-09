@@ -43,6 +43,7 @@ const BUILTIN: [(&str, &str); 78] = [
         "std.crypto",
         include_str!("../../../stdlib/crypto/crypto.kav"),
     ),
+    ("std.regex", include_str!("../../../stdlib/regex/regex.kav")),
     (
         "std.base64",
         include_str!("../../../stdlib/base64/base64.kav"),

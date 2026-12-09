@@ -238,6 +238,25 @@ impl Checker<'_> {
     }
 }
 
+/// The names of built-in method `name`'s parameters, so a call may give
+/// them by name (spec 3.2); empty for a method whose parameters have none.
+pub(crate) fn param_names(recv: &Ty, name: &str) -> &'static [&'static str] {
+    match recv {
+        Ty::Builtin("Regex", _) => regex_params(name),
+        _ => &[],
+    }
+}
+
+/// The parameters of a `Regex`'s method `name` (spec 14.8): `text`, and
+/// for `replace` and `replace_all` then `new`.
+pub fn regex_params(name: &str) -> &'static [&'static str] {
+    match name {
+        "replace" | "replace_all" => &["text", "new"],
+        "is_match" | "find" | "find_all" | "captures" | "named_captures" | "split" => &["text"],
+        _ => &[],
+    }
+}
+
 /// A whole number whose bits a method reads (spec 14.2): `Int8` …
 /// `UInt64`, and `Int<bits: n>` and `UInt<bits: n>` of at most 64 bits.
 /// A wider one is a `BigInt` underneath, which they don't read yet.

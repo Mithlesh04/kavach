@@ -53,10 +53,15 @@ fn strings(xs: Vec<String>, code: i64) -> i64 {
 
 pub fn regex_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
     if matches!(op, RtOp::RegexNew | RtOp::RegexAdvanced) {
-        return match Pattern::new(&text(a), op == RtOp::RegexAdvanced) {
+        let (source, advanced) = (text(a), op == RtOp::RegexAdvanced);
+        return match Pattern::new(&source, advanced) {
             Ok(p) => alloc(type_of(code), Data::Regex(wrap(Arc::new(p)))),
-            Err(e) => {
-                set_error(new_str(e, str_type()));
+            // `BadPattern(at)`, the fault's place (spec 14.8).
+            Err(_) => {
+                let at = kavach_runtime_core::regex::fault_at(&source, advanced);
+                if let Some(ty) = crate::shapes::find_union("RegexError", "BadPattern") {
+                    set_error(crate::rt_json::new_variant(ty, "BadPattern", &[at as u64]));
+                }
                 0
             }
         };

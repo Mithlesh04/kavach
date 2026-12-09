@@ -275,7 +275,7 @@ impl Lowerer<'_> {
             Ty::Result(ok, _) => self.kir_type(ok, span)?,
             Ty::Builtin(
                 "Error" | "ParseError" | "InvariantError" | "SizeError" | "MemoryError"
-                | "CliError" | "RegexError" | "LibraryError",
+                | "CliError" | "LibraryError",
                 _,
             ) => self.error_type(),
             Ty::Builtin("Regex", _) => self.shapes.intern(Shape::Regex),

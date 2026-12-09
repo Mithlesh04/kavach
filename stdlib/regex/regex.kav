@@ -1,0 +1,11 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.regex (spec 14.8): the error of std.regex. Patterns are compiled
+// and matched by the runtime (`runtime/core/src/regex.rs`), which gives
+// this value when a pattern isn't valid.
+
+/// Why a pattern isn't valid: it can't be read, or it uses what its
+/// engine doesn't have; `at` is the character position of the fault.
+pub type RegexError = BadPattern(at: Int)
