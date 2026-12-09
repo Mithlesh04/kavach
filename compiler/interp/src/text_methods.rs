@@ -91,6 +91,7 @@ impl<'a> Interp<'a> {
                     RtOp::ChanTryPut => Ok(Value::Bool(self.channel_try_put(c, arg))),
                     RtOp::ChanClose => self.channel_close(c),
                     RtOp::ChanTake => self.channel_take(c, None, span),
+                    RtOp::ChanTryTake => Ok(self.channel_try_take(c)),
                     _ => Err(self.panic(format!("no method `{name}` here"), span)),
                 }
             }

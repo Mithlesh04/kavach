@@ -163,6 +163,7 @@ for order in receive {
 | `send.try_put(v) -> Bool` | Adds `v` if the channel has room and gives `true`; when it is full or closed, or its receivers are all gone, gives `false` at once and `v` is let go. It never waits, so one slow taker can't hold up a task that sends to many. |
 | `send.close()` | No more values will come. Values already in the channel can still be taken. Closing it again does nothing. |
 | `receive.take() -> Taken<T>` | The next value, in the order they were put, as `Taken.Item(value)`. It waits while the channel is empty, and gives `Taken.Closed` once the channel is closed and empty. |
+| `receive.try_take() -> T?` | The next value if one is there; `none` at once when the channel is empty, or closed and empty. It never waits, so a task that has other work, such as drawing a window's frames, can look for messages between its steps. |
 
 `Taken<T> = Item(value: T) | Closed` keeps a value and the channel's end apart, even when the values are optional: a `Channel<Order?>` can carry `none`, and `none` taken is `Item(value: none)`, not `Closed` ([decision 0097](../decisions/0097-take-gives-taken.md)).
 
@@ -172,6 +173,15 @@ match receive.take() {
     Taken.Closed => print("no more orders"),
 }
 ```
+
+```kavach
+if let message = inbox.try_take() {
+    handle(message)
+}
+draw_frame()
+```
+
+As optionals don't nest (2.7), a `none` that `try_take` gives on a `Channel<Order?>` may be a `none` that was put, or no value at all; `take()` keeps the two apart (for a maintainer's review).
 
 `for v in receive` takes values until `take()` gives `Closed`. Waiting in `put` and `take` is waiting in the sense of 9.7: other tasks run meanwhile, and tasks waiting on one channel go on in the order they started waiting. If every task waits and none can go on (a receiver whose sender never closes, say), the program panics: `every task is waiting for another one (a deadlock)`.
 

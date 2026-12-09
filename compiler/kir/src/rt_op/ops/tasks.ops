@@ -51,3 +51,7 @@ TaskParallel,
 /// says whether it did; it never waits.
 ChanTryPut,
     Sender<T>.try_put(T) -> Bool
+/// `receive.try_take()` (spec 9.4): the next value if one is there, or
+/// `none`; it never waits.
+ChanTryTake,
+    Receiver<T>.try_take() -> T?

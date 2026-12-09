@@ -55,6 +55,7 @@ This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling 
 | `src/rt_ai.rs` | `ask<T>` (spec 8.4): the model call from `runtime/core`, the answer decoded as `T`, asked again when it doesn't fit |
 | `src/opaque.rs` | A feature's own values (sockets, regexes) in heap objects, freed through the feature's functions so other programs don't link its code (decision 0024) |
 | `src/rt_channels.rs` | Channels (spec 9.4), as in the interpreter |
+| `src/rt_channels/try_take.rs` | `receive.try_take()` (spec 9.4): the next value if one is there, or `none`, never waiting |
 | `src/rt_bytes.rs` | `Bytes` (spec 2.13): raw data in one buffer |
 | `src/rt_net.rs` | `std.net` (spec 14.10): TCP, with the code in `runtime/core` |
 | `src/rt_fake_net.rs` | The `Net` fake of a native test (spec 11.2): connections to the interpreter's fake server, from `runtime/core` |

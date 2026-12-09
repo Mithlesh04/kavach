@@ -18,6 +18,8 @@ use std::collections::VecDeque;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
+mod try_take;
+
 /// A channel: its state behind a lock, since with tasks on all cores
 /// (decision 0049) tasks on several workers use it at once.
 pub struct ChanObj {
@@ -230,6 +232,7 @@ pub fn chan_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
             0
         }
         RtOp::ChanTryPut => i64::from(try_put(a, b)),
+        RtOp::ChanTryTake => try_take::try_take(a, code),
         RtOp::ChanTakeFor => take(a, code, crate::rt_tasks::limit(b, line), line),
         RtOp::ChanTakeValue => {
             let v = next(a, None, line);

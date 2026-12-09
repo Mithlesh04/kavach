@@ -173,6 +173,19 @@ impl<'a> Interp<'a> {
         }
     }
 
+    /// `receive.try_take()` (spec 9.4): the next value if one is there,
+    /// else `none` (empty, or closed and empty); never waits.
+    pub(crate) fn channel_try_take(&mut self, c: &Channel<'a>) -> Value<'a> {
+        let mut st = c.borrow_mut();
+        let Some(v) = st.values.pop_front() else {
+            return Value::None;
+        };
+        let putter = st.putters.pop_front();
+        drop(st);
+        self.unpark(putter);
+        v
+    }
+
     /// `receive.take()`: `Taken.Item(value)`, or `Taken.Closed` (spec 9.4,
     /// decision 0097).
     pub(crate) fn channel_take(

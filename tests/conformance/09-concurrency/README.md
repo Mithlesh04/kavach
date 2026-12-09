@@ -29,6 +29,8 @@ Conformance tests for spec chapter [9. Concurrency](../../../docs/spec/09-concur
 | 9.4 | [put-into-a-closed-channel-panics.kav](put-into-a-closed-channel-panics.kav) | Putting a value into a closed channel panics. | panic |
 | 9.4 | [channel-capacity-is-at-least-one.kav](channel-capacity-is-at-least-one.kav) | A channel's capacity must be at least 1: one below 1 written, or a `const` set to one, is a compile error. | compile error |
 | 9.4 | [try-put-never-waits.kav](try-put-never-waits.kav) | `send.try_put(v)` adds `v` only when the channel has room and is open, and says whether it did; it never waits. | runs |
+| 9.4 | [try-take-never-waits.kav](try-take-never-waits.kav) | `receive.try_take()` gives the next value if one is there, and `none` at once when the channel is empty; it never waits, and a `put` waiting for room goes on once it takes a value. | runs |
+| 9.4, 2.7 | [try-take-gives-none-once-closed.kav](try-take-gives-none-once-closed.kav) | `receive.try_take()` on a closed channel gives the values still in it, then `none`; on a channel of optionals, a `none` put and no value both give `none`. | runs |
 | 9.4 | [a-sent-none-is-not-the-end.kav](a-sent-none-is-not-the-end.kav) | `take()` gives `Taken.Item(value)` or `Taken.Closed`, so a `none` sent on a `Channel<T?>` is a value, not the channel's end. | runs |
 | 9.4 | [a-channel-with-no-receivers-takes-nothing.kav](a-channel-with-no-receivers-takes-nothing.kav) | Once every receiver is gone, `try_put` gives `false` and `put` panics. | panics |
 | 9.4 | [a-waiting-put-ends-when-the-receivers-go.kav](a-waiting-put-ends-when-the-receivers-go.kav) | A `put` waiting for room panics when the last receiver goes. | panics |

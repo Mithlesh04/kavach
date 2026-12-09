@@ -1,0 +1,18 @@
+// Rule: `receive.try_take()` on a closed channel gives the values still in it, then `none`; on a channel of optionals, a `none` put and no value both give `none`.
+// Spec: 9.4, 2.7
+// expect output: 1 none none
+// expect output: 5 none none
+// expect output: Closed
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 2)
+    send.put(1)
+    send.close()
+    print(`{receive.try_take()} {receive.try_take()} {receive.try_take()}`)
+    const (maybe, maybe_in) = Channel<Int?>(capacity: 2)
+    maybe.put(5)
+    maybe.put(none)
+    print(`{maybe_in.try_take()} {maybe_in.try_take()} {maybe_in.try_take()}`)
+    maybe.close()
+    print(maybe_in.take())
+}

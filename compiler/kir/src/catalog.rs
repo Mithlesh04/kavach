@@ -176,6 +176,7 @@ mod tests {
             ("Sender", "try_put", RtOp::ChanTryPut),
             ("Sender", "close", RtOp::ChanClose),
             ("Receiver", "take", RtOp::ChanTake),
+            ("Receiver", "try_take", RtOp::ChanTryTake),
         ];
         for (recv, name, o) in want {
             assert_eq!(op(recv, name), Some(o), "{recv}.{name}");
@@ -245,6 +246,7 @@ mod tests {
             assert!(waits(b.recv, b.name), "{}.{}", b.recv, b.name);
         }
         assert!(!waits("Task", "cancel") && !waits("Sender", "try_put"));
+        assert!(!waits("Receiver", "try_take"));
         let read = timed_by_name("read").expect("a timed wait");
         assert_eq!((read.recv, read.timed), ("Connection", net));
         assert!(timed_by_name("cancel").is_none() && timed_by_name("open_stream").is_none());
