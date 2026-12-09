@@ -207,31 +207,35 @@ pub(crate) fn draw_into(
     // The shared value's words, then each list's items: an empty one
     // still binds a word, as a buffer can't be empty, and its length,
     // 0, keeps it from being read.
-    let group = m.shared.as_ref().map(|l| {
-        let mut buffers = vec![put(shared)];
-        for list in draw.lists {
-            let (b, at, _) = match list {
-                Items::Words([]) => source(&Items::Words(&[0]), 1, g.index, &mut put),
-                list => source(list, 1, g.index, &mut put),
-            };
-            buffers.push((b, at));
-        }
-        let entries: Vec<wgpu::BindGroupEntry> = (buffers.iter().enumerate())
-            .map(|(k, (b, at))| wgpu::BindGroupEntry {
-                binding: k as u32,
-                resource: wgpu::BindingResource::Buffer(wgpu::BufferBinding {
-                    buffer: b,
-                    offset: at.start,
-                    size: wgpu::BufferSize::new(at.end - at.start),
-                }),
-            })
-            .collect();
-        g.device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("kavach shared"),
-            layout: l,
-            entries: &entries,
-        })
-    });
+    let group = m
+        .shared
+        .as_ref()
+        .map(|l| -> Result<wgpu::BindGroup, String> {
+            let mut buffers = vec![put(shared)];
+            for list in draw.lists {
+                let (b, at, _) = match list {
+                    Items::Words([]) => source(&Items::Words(&[0]), 1, g, &mut put)?,
+                    list => source(list, 1, g, &mut put)?,
+                };
+                buffers.push((b, at));
+            }
+            let entries: Vec<wgpu::BindGroupEntry> = (buffers.iter().enumerate())
+                .map(|(k, (b, at))| wgpu::BindGroupEntry {
+                    binding: k as u32,
+                    resource: wgpu::BindingResource::Buffer(wgpu::BufferBinding {
+                        buffer: b,
+                        offset: at.start,
+                        size: wgpu::BufferSize::new(at.end - at.start),
+                    }),
+                })
+                .collect();
+            Ok(g.device.create_bind_group(&wgpu::BindGroupDescriptor {
+                label: Some("kavach shared"),
+                layout: l,
+                entries: &entries,
+            }))
+        });
+    let group = group.transpose()?;
     let pictures = std::iter::once((target.view, target.resolve))
         .chain(target.also.iter().map(|p| (p.view, p.resolve)));
     let colors: Vec<_> = pictures
