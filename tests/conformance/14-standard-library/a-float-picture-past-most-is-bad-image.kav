@@ -1,0 +1,26 @@
+// Rule: `image.decode_float(bytes, most:)` refuses a picture whose pixels would take more than `most` bytes, sixteen a pixel (64,000,000 unless given), with `BadImage`, from its header, before its pixels are read.
+// Spec: 14.29
+// Checks: misuse
+// expect output: 1000 × 1
+// expect output: BadImage(reason: "the picture would be 1000 × 1 pixels, 16000 bytes, more than 15999")
+// expect output: BadImage(reason: "the picture would be 4000 × 4000 pixels, 256000000 bytes, more than 64000000")
+
+use std.image
+
+fn read(bytes: Bytes, most: Int) -> String {
+    const img = image.decode_float(bytes, most: most) catch e => return `{e}`
+    `{img.width} × {img.height}`
+}
+
+fn radiance(size: String, pixels: [UInt8]) -> Bytes {
+    Bytes(`#?RADIANCE\n\n{size}\n`.bytes().to_list() + pixels)
+}
+
+fn main() {
+    // One flat pixel, then old runs repeating it 231 and 3 × 256 times.
+    const row: [UInt8] = [9, 9, 9, 129, 1, 1, 1, 231, 1, 1, 1, 3]
+    print(read(radiance("-Y 1 +X 1000", row), 16_000))
+    print(read(radiance("-Y 1 +X 1000", row), 15_999))
+    // The file claims 4000 × 4000 and has no pixels: refused by its size.
+    print(read(radiance("-Y 4000 +X 4000", []), 64_000_000))
+}

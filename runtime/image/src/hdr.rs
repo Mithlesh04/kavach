@@ -7,19 +7,7 @@
 //! floats. Written in safe Rust, with no crate: every count and offset is
 //! checked against the file and the row.
 
-use crate::too_big;
-
-/// A picture of floats: its size, and four parts a pixel (red, green,
-/// blue, opacity), linear, row by row from the top.
-#[derive(Clone, Debug, PartialEq)]
-pub struct FloatImage {
-    pub width: u32,
-    pub height: u32,
-    pub rgba: Vec<f32>,
-}
-
-/// Bytes a float pixel takes: four parts of four bytes.
-const PIXEL: u64 = 16;
+use crate::float::{FloatImage, float_too_big};
 
 const CUT: &str = "this Radiance file is cut short";
 
@@ -49,13 +37,7 @@ pub(crate) fn decode(bytes: &[u8], most: u64) -> Result<FloatImage, String> {
         }
     }
     let (width, height) = size(line(bytes, &mut at).ok_or(CUT)?)?;
-    too_big(width, height, u64::MAX)?;
-    let need = u64::from(width) * u64::from(height) * PIXEL;
-    if need > most {
-        return Err(format!(
-            "the picture would be {width} × {height} pixels, {need} bytes, more than {most}"
-        ));
-    }
+    float_too_big(width, height, most)?;
     let w = width as usize;
     let mut row = vec![[0u8; 4]; w];
     let mut rgba = Vec::with_capacity(w * height as usize * 4);

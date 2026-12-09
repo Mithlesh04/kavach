@@ -21,10 +21,10 @@ fn fail(why: &str) -> i64 {
     0
 }
 
-// `a` is the file's bytes (owned) for `ImageDecode` and `ImageFrames`,
-// with `b` its `most` and, for `ImageDecode`, `c` its `max_side`; a
-// picture's number; or the width for `ImagePng`, with `b` the height and
-// `c` the pixels (owned).
+// `a` is the file's bytes (owned) for `ImageDecode`, `ImageFrames` and
+// `ImageDecodeFloat`, with `b` its `most` and, for `ImageDecode`, `c` its
+// `max_side`; a picture's number; or the width for `ImagePng`, with `b`
+// the height and `c` the pixels (owned).
 crate::rt_data::entry!(kv_rt_image, |op, a, b, c, code, line| {
     match op {
         RtOp::ImageDecode => {
@@ -48,6 +48,23 @@ crate::rt_data::entry!(kv_rt_image, |op, a, b, c, code, line| {
             alloc_slots(type_of(code), 0, vec![w as u64, h as u64])
         }
         RtOp::ImagePixels => crate::rt_bytes::new_bytes(image::take_pixels(a), type_of(code)),
+        RtOp::ImageDecodeFloat => {
+            let made = crate::rt_bytes::with_bytes(a, |bytes| image::decode_float_kept(bytes, b));
+            release(a);
+            match made {
+                Ok(kept) => alloc_slots(type_of(code), 0, kept.map(|v| v as u64).to_vec()),
+                Err(why) => fail(&why),
+            }
+        }
+        RtOp::ImageFloatPixels => {
+            // A `Float32` item is its bits in a slot of its own.
+            let floats = image::take_float_pixels(a).into_iter();
+            alloc_slots(
+                type_of(code),
+                0,
+                floats.map(|f| u64::from(f.to_bits())).collect(),
+            )
+        }
         _ => {
             let fit = |v: i64| u32::try_from(v).unwrap_or(0);
             let made = crate::rt_bytes::with_bytes(c, |px| image::png(fit(a), fit(b), px));

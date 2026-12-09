@@ -1,0 +1,20 @@
+// Rule: `image.decode_float` reads a Radiance file only with rows from the top, each from the left (`-Y height +X width`), and only RGB colours; another order, or XYZ colours, is `BadImage`.
+// Spec: 14.29
+// Checks: misuse
+// expect output: BadImage(reason: "this Radiance file's rows are in another order (`+Y 1 +X 1`): only `-Y … +X …` is read")
+// expect output: BadImage(reason: "this Radiance file's colours aren't RGB: only RGBE is read")
+// expect output: 1 × 1
+
+use std.image
+
+fn read(header: String) -> String {
+    const file = Bytes(header.bytes().to_list() + [128, 128, 128, 129])
+    const img = image.decode_float(file) catch e => return `{e}`
+    `{img.width} × {img.height}`
+}
+
+fn main() {
+    print(read(`#?RADIANCE\n\n+Y 1 +X 1\n`))
+    print(read(`#?RADIANCE\nFORMAT=32-bit_rle_xyze\n\n-Y 1 +X 1\n`))
+    print(read(`#?RADIANCE\nFORMAT=32-bit_rle_rgbe\nEXPOSURE=2.0\n\n-Y 1 +X 1\n`))
+}

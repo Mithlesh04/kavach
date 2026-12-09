@@ -1,0 +1,30 @@
+// Rule: `image.decode_float` gives `BadImage` for bytes that are neither a Radiance nor an OpenEXR file (a PNG file too), and for a cut or damaged one.
+// Spec: 14.29
+// Checks: misuse
+// expect output: BadImage(reason: "this is not a Radiance or OpenEXR file")
+// expect output: BadImage(reason: "this is not a Radiance or OpenEXR file")
+// expect output: BadImage(reason: "this Radiance file is cut short")
+// expect output: bad
+// expect output: 2 × 1
+
+use std.image
+
+fn read(bytes: Bytes) -> String {
+    const img = image.decode_float(bytes) catch e => return `{e}`
+    `{img.width} × {img.height}`
+}
+
+fn main() {
+    print(read(Bytes([1, 2, 3])))
+    print(read(image.png(image.new(1, 1, [1, 2, 3, 4]))))
+    const hdr: [UInt8] = `#?RADIANCE\n\n-Y 1 +X 2\n`.bytes().to_list() + [128, 0, 0, 129, 128, 0, 0]
+    print(read(Bytes(hdr)))
+    // An OpenEXR file's first bytes, then nothing.
+    const exr = read(Bytes([118, 47, 49, 1, 2, 0, 0, 0]))
+    if exr.starts_with("BadImage") {
+        print("bad")
+    } else {
+        print(exr)
+    }
+    print(read(Bytes(hdr + [129])))
+}

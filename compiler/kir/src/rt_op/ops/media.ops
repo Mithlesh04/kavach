@@ -177,3 +177,11 @@ WindowAccessNumbers,
     std window.access_numbers_id(id: Int) -> [Float]
 WindowAccessTexts,
     std window.access_texts_id(id: Int) -> [String]
+/// `image.decode_float` (spec 14.29): decode a Radiance or OpenEXR file
+/// `a` (owned; can fail), its pixels at most `b` bytes, sixteen a pixel,
+/// and keep the floats: their number, width and height; then the kept
+/// floats, taken (`runtime/native/src/rt_image.rs`).
+ImageDecodeFloat,
+    std image.decode_float_id(bytes: Bytes, most: Int) -> [Int] ! ImageError
+ImageFloatPixels,
+    std image.float_pixels_id(id: Int) -> [Float32]

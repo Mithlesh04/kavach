@@ -13,8 +13,8 @@ use kavach_runtime_image as image;
 use std::rc::Rc;
 
 impl<'a> Interp<'a> {
-    /// `image.decode_id`, `frames_id`, `size_id`, `pixels_id` and
-    /// `png_id`.
+    /// `image.decode_id`, `frames_id`, `size_id`, `pixels_id`,
+    /// `decode_float_id`, `float_pixels_id` and `png_id`.
     pub(crate) fn image_call(&mut self, name: &str, args: &[Value<'a>], span: Span) -> Eval<'a> {
         let int = |i: usize| match args.get(i) {
             Some(Value::Int(n, _)) => *n as i64,
@@ -45,6 +45,14 @@ impl<'a> Interp<'a> {
                 ints(&[w, h][..])
             }
             "pixels_id" => Value::Bytes(image::take_pixels(int(0)).into()),
+            "decode_float_id" => match image::decode_float_kept(&bytes(0), int(1)) {
+                Ok(kept) => ints(&kept[..]),
+                Err(why) => return Err(self.bad_image(&why)),
+            },
+            "float_pixels_id" => {
+                let all = image::take_float_pixels(int(0)).into_iter();
+                Value::List(Rc::new(all.map(Value::Float32).collect::<Vec<_>>().into()))
+            }
             _ => {
                 let fit = |v: i64| u32::try_from(v).unwrap_or(0);
                 match image::png(fit(int(0)), fit(int(1)), &bytes(2)) {

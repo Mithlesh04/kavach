@@ -1,6 +1,6 @@
 [package]
 name = "kavach-runtime-image"
-description = "Images for std.image (spec 14.29): PNG, JPEG, GIF and WebP decoded to RGBA pixels, animated frames whole, PNG written"
+description = "Images for std.image (spec 14.29): PNG, JPEG, GIF and WebP decoded to RGBA pixels, animated frames whole, Radiance and OpenEXR as floats, PNG written"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -15,6 +15,8 @@ jpeg-decoder = { version = "0.3", default-features = false }
 # `gif` without `color_quant`, which only its encoder uses.
 gif = { version = "0.14.2", default-features = false, features = ["std"] }
 image-webp = "0.2.5"
+# OpenEXR read, in pure Rust (decision 0206), without its `rayon` threads.
+exr = { version = "1.74.3", default-features = false }
 
 [lints]
 workspace = true

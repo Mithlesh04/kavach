@@ -13,11 +13,13 @@ use std::collections::HashMap;
 use std::sync::{Mutex, MutexGuard, OnceLock};
 
 mod exif;
+mod float;
 mod gif;
 mod hdr;
+mod openexr;
 mod webp;
 
-pub use hdr::FloatImage;
+pub use float::{FloatImage, decode_float_kept, decode_float_within, take_float_pixels};
 
 #[cfg(test)]
 mod frames_tests;
@@ -73,16 +75,6 @@ pub fn decode_reduced(bytes: &[u8], most: u64, max_side: u32) -> Result<Image, S
         first
             .map(|f| f.image)
             .ok_or_else(|| "this file has no picture".to_string())
-    }
-}
-
-/// The picture in a Radiance file's bytes as linear floats, its pixels at
-/// most `most` bytes, sixteen a pixel (spec 14.29).
-pub fn decode_float_within(bytes: &[u8], most: u64) -> Result<FloatImage, String> {
-    if hdr::is_hdr(bytes) {
-        hdr::decode(bytes, most)
-    } else {
-        Err("this is not a Radiance file".into())
     }
 }
 

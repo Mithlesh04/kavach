@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-// std.image (spec 14.29, decisions 0117 and 0192): pictures as values.
-// The runtime decodes PNG, JPEG, GIF and WebP files to RGBA pixels, an
-// animation's frames each whole, a JPEG turned upright and, if asked,
-// decoded smaller, and writes PNG (`runtime/image`); this
-// file gives them their types.
+// std.image (spec 14.29, decisions 0117, 0192 and 0206): pictures as
+// values. The runtime decodes PNG, JPEG, GIF and WebP files to RGBA
+// pixels, an animation's frames each whole, a JPEG turned upright and, if
+// asked, decoded smaller, Radiance and OpenEXR files to floats, and
+// writes PNG (`runtime/image`); this file gives them their types.
 
 use std.image
 
@@ -66,6 +66,37 @@ pub fn decode_frames(bytes: Bytes, most: Int = 64_000_000) -> [ImageFrame] ! Ima
         frames.push(ImageFrame(image: try kept(ids[i * 2]), duration_ms: ids[i * 2 + 1]))
     }
     frames
+}
+
+/// A picture of floats, for HDR skies and light maps: four `Float32`s a
+/// pixel (red, green, blue, opacity), linear, row by row from the top.
+pub type FloatImage {
+    pub width: Int
+    pub height: Int
+    pub pixels: [Float32]
+
+    invariant width >= 1 and width <= 65_535 and height >= 1 and height <= 65_535
+    invariant pixels.len() == width * height * 4
+
+    /// The pixel at `x` (0 left) and `y` (0 top).
+    pub fn pixel(self, x: Int, y: Int) -> (Float32, Float32, Float32, Float32)
+        require x >= 0 and x < self.width and y >= 0 and y < self.height
+    {
+        const at = (y * self.width + x) * 4
+        (self.pixels[at], self.pixels[at + 1], self.pixels[at + 2], self.pixels[at + 3])
+    }
+}
+
+/// The picture in a Radiance (`.hdr`) or OpenEXR file's bytes, told apart
+/// by their first bytes, as linear floats; its pixels at most `most`
+/// bytes, sixteen a pixel: a larger one is refused from its header
+/// (spec 14.29).
+pub fn decode_float(bytes: Bytes, most: Int = 64_000_000) -> FloatImage ! ImageError
+    require most >= 0
+{
+    // The floats' number, then the picture's width and height.
+    const kept = try image.decode_float_id(bytes, most)
+    FloatImage(width: kept[1], height: kept[2], pixels: image.float_pixels_id(kept[0]))
 }
 
 /// Picture `id`, as the runtime keeps it, taken; `BadImage` if it isn't
