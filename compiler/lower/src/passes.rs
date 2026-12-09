@@ -201,6 +201,9 @@ pub(crate) fn finish(
             kavach_passes::counters::count_remainders(f);
         }
     }
+    // Last, so no op the passes add at the entry's start comes before it.
+    let check = l.version_check();
+    functions[roots[0] as usize].body.stmts.insert(0, check);
     (functions, roots, quiet_from, notes)
 }
 

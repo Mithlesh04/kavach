@@ -121,3 +121,24 @@ fn a_chain_over_a_range_builds_no_list_with_the_passes_off() {
         ExprKind::Rt(RtOp::ListPush, _)
     )));
 }
+
+/// The version check is the entry's first op (spec 10.5), whatever the
+/// passes add at its start: `[log]` settings, the wrapper that waits for
+/// tasks, stop points. A runtime library from another Kavach crashed on
+/// the `[log]` settings before it (2026-12-10).
+#[test]
+fn the_version_check_comes_before_any_other_op() {
+    let src = "use std.log\n\ntype Hit: LogEvent {\n    n: Int\n}\n\nfn work() {\n    for i in 0..3 {\n        log.info(Hit(n: i))\n    }\n}\n\nfn main() {\n    const t = spawn work()\n    t.cancel()\n    log.info(Hit(n: 9))\n}\n";
+    for passes in ["", "none"] {
+        let p = lowered(src, passes);
+        let first = p.functions[p.entry as usize].body.stmts.first();
+        let first = first.and_then(|s| match s {
+            kavach_kir::ir::Stmt::Expr(e) => Some(&e.kind),
+            _ => None,
+        });
+        assert!(
+            matches!(first, Some(ExprKind::Rt(RtOp::CliVersion, _))),
+            "{passes:?}: {first:?}"
+        );
+    }
+}

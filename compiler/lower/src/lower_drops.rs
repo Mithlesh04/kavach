@@ -18,18 +18,8 @@ impl<'a> Lowerer<'a> {
     /// program's own code: a worker per core when the program has a
     /// `spawn cores` (spec 9.8), and each `Drop` type's `drop`.
     pub(crate) fn program_start(&mut self) -> Lowered<Vec<Stmt>> {
-        // What built the program, as text inside it; it answers
-        // `--version` with it when `[build] version_flag` says (10.5).
-        let (text, flag) = self.c.program_version();
         let at = |kind, ty| ir::Expr { kind, ty, line: 1 };
-        let text = at(K::Str(kavach_driver::marked(&text)), self.str_type());
-        let flag = at(K::Bool(flag), Type::Bool);
-        // And which runtime operations it was compiled for.
-        let ops = at(K::Int(i128::from(RtOp::FINGERPRINT)), Type::I64);
-        let mut out = vec![Stmt::Expr(at(
-            K::Rt(RtOp::CliVersion, vec![text, flag, ops]),
-            Type::Unit,
-        ))];
+        let mut out = Vec::new();
         // `[run] cores` (spec 4.9) and `gpu` (15.2), before anything asks.
         let run = &self.c.config.run;
         if run.cores.is_some() || run.on_cpu() || run.threads.is_some() {
@@ -53,6 +43,24 @@ impl<'a> Lowerer<'a> {
         out.extend(self.drop_registrations()?);
         out.extend(self.display_registrations()?);
         Ok(out)
+    }
+
+    /// What built the program, as text inside it, which it answers
+    /// `--version` with when `[build] version_flag` says, and which
+    /// runtime operations it was compiled for (spec 10.5). It is the
+    /// entry's first statement, put there after the passes (`passes.rs`):
+    /// before any other op, as a runtime library from another Kavach would
+    /// get that op wrong (`[log]` settings crashed one, 2026-12-10).
+    pub(crate) fn version_check(&mut self) -> Stmt {
+        let (text, flag) = self.c.program_version();
+        let at = |kind, ty| ir::Expr { kind, ty, line: 1 };
+        let text = at(K::Str(kavach_driver::marked(&text)), self.str_type());
+        let flag = at(K::Bool(flag), Type::Bool);
+        let ops = at(K::Int(i128::from(RtOp::FINGERPRINT)), Type::I64);
+        Stmt::Expr(at(
+            K::Rt(RtOp::CliVersion, vec![text, flag, ops]),
+            Type::Unit,
+        ))
     }
 
     /// The statements that register each `Drop` type's `drop`, for the
