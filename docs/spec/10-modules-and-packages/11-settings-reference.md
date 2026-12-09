@@ -52,6 +52,7 @@ Every command that reads `kavach.toml` (`run`, `build`, `test`, `check` and the 
 | `[workspace]` | `members` | the folders of a workspace's packages, `*` matching any folder name: `["packages/*"]` | none | 10.14 |
 | `[c]` | `sources` | a list of `.c`, `.cpp` and `.cc` files, relative to `kavach.toml` | `[]` | 10.7: C and C++ files compiled and linked into the program; needs `unsafe = true` |
 | `[c]` | `defines` | a list of `NAME` or `NAME=value` | `[]` | 10.7: C's `-D` for each of the package's C files |
+| `[c]` | `flags` | a table from a file of `sources`, as written there, to a list of compiler flags | `{}` | 10.7: more flags for that file, after the build's own |
 | `[c]` | `includes` | a list of folders, relative to `kavach.toml` | `[]` | 10.7: where a `#include` of each of the package's C files also looks |
 | `[c]` | `libraries` | a table from a system, `<processor>-<system>` (`"x86_64-windows"`), to a static library's path, relative to `kavach.toml`: `.lib` on Windows, `.a` elsewhere | `{}` | 10.7: the library linked on that system; needs `unsafe = true` |
 | `[c]` | `cpp` | `true`, `false` | `false` | 10.7: links the C++ runtime, for a library written in C++ |

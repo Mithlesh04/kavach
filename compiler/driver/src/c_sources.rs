@@ -20,6 +20,8 @@ pub struct CConfig {
     pub defines: Vec<String>,
     /// Folders a `#include` looks in, relative to `kavach.toml`.
     pub includes: Vec<String>,
+    /// More compiler flags for one file of `sources`, as written there.
+    pub flags: BTreeMap<String, Vec<String>>,
     /// A static library per system, `<processor>-<system>`, relative to
     /// `kavach.toml`.
     pub libraries: BTreeMap<String, String>,
@@ -35,6 +37,8 @@ pub struct CPackage {
     pub sources: Vec<PathBuf>,
     pub defines: Vec<String>,
     pub includes: Vec<PathBuf>,
+    /// More flags for some of `sources`, by their paths.
+    pub flags: Vec<(PathBuf, Vec<String>)>,
     /// Each system's static library, by `<processor>-<system>`.
     pub libraries: Vec<(String, PathBuf)>,
     /// Whether the C++ runtime is linked: asked for, or C++ files.
@@ -111,6 +115,15 @@ fn of_package(root: &Path, table: &toml::Table) -> Result<Option<CPackage>, Stri
         }
         sources.push(inside(root, &home, s)?);
     }
+    let mut flags = Vec::new();
+    for (file, more) in &c.flags {
+        let Some(at) = c.sources.iter().position(|s| s == file) else {
+            return Err(format!(
+                "`flags` names `{file}`, which isn't one of `sources`"
+            ));
+        };
+        flags.push((sources[at].clone(), more.clone()));
+    }
     let mut includes = Vec::new();
     for folder in &c.includes {
         let path = inside(root, &home, folder)?;
@@ -152,6 +165,7 @@ fn of_package(root: &Path, table: &toml::Table) -> Result<Option<CPackage>, Stri
         sources,
         defines: c.defines,
         includes,
+        flags,
         libraries,
         cpp,
     }))
@@ -229,6 +243,10 @@ mod tests {
             ("sources = [\"c/none.c\"]\n", "no file `c/none.c`"),
             ("sources = [\"kavach.toml\"]\n", "no C or C++ file"),
             (
+                "sources = [\"c/adder.c\"]\nflags = { \"c/other.c\" = [\"-O3\"] }\n",
+                "`flags` names `c/other.c`, which isn't one of `sources`",
+            ),
+            (
                 "sources = [\"c/adder.c\"]\nincludes = [\"c/adder.c\"]\n",
                 "`c/adder.c` is no folder",
             ),
@@ -291,15 +309,17 @@ mod tests {
         std::fs::remove_dir_all(root).unwrap();
     }
 
-    /// A C++ file links the C++ runtime; include folders are listed.
+    /// A C++ file links the C++ runtime; include folders and one file's
+    /// flags are listed.
     #[test]
     fn cpp_files_and_include_folders() {
         let (root, read) = package(
             "cpp",
-            "[package]\nname = \"adder\"\nunsafe = true\n[c]\nsources = [\"c/adder.c\", \"c/shape.cpp\"]\nincludes = [\"c\"]\n",
+            "[package]\nname = \"adder\"\nunsafe = true\n[c]\nsources = [\"c/adder.c\", \"c/shape.cpp\"]\nincludes = [\"c\"]\nflags = { \"c/shape.cpp\" = [\"-O3\"] }\n",
         );
         let c = read.unwrap().unwrap();
         assert!(c.cpp);
+        assert_eq!(c.flags, [(c.sources[1].clone(), vec!["-O3".to_string()])]);
         assert!(c.includes[0].ends_with("c"), "{:?}", c.includes);
         std::fs::remove_dir_all(root).unwrap();
     }

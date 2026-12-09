@@ -3,10 +3,11 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! C files a package carries (`[c]`, spec 10.7, decision 0182): a
-//! dependency's C file, compiled with its define, is linked by `kavach
-//! build` with each backend and by `kavach test`'s native program, its
-//! object kept for the next build; `kavach run --native` links it into a
-//! shared library it loads, kept for the next run. A two-file C++
+//! dependency's C file, compiled with its define and its own flag, is
+//! linked by `kavach build` with each backend and by `kavach test`'s
+//! native program, its object kept for the next build; `kavach run
+//! --native` links it into a shared library it loads, kept for the next
+//! run, which has its C variable on every system. A two-file C++
 //! library with an include folder is compiled again when a header there
 //! changes. Without a C compiler the test says it was not run.
 
@@ -20,6 +21,7 @@ unsafe = true
 [c]
 sources = [\"c/adder.c\"]
 defines = [\"STEP=40\"]
+flags = { \"c/adder.c\" = [\"-DBONUS=0\"] }
 ";
 
 const ADDER_H: &str = "int add_step(int a);\n";
@@ -28,15 +30,24 @@ const ADDER_C: &str = "#include \"adder.h\"
 #ifndef STEP
 #error \"STEP is not defined\"
 #endif
-int add_step(int a) { return a + STEP; }
+#ifndef BONUS
+#error \"BONUS, a flag of this file only, is not defined\"
+#endif
+int add_step(int a) { return a + STEP + BONUS; }
+int adder_count = 7;
 ";
 
 const ADDER_LIB: &str = "extern c \"adder\" {
     fn add_step(a: Int32) -> Int32
+    const adder_count: Ptr<Int32>
 }
 
 pub(out) fn answer(a: Int32) -> Int32 {
     unsafe { add_step(a) }
+}
+
+pub(out) fn count() -> Int32 {
+    unsafe { adder_count.read(0) }
 }
 ";
 
@@ -57,6 +68,7 @@ fn answer_of(a: Int32) -> Int32
 
 fn main() {
     print(answer_of(2))
+    print(adder.count())
 }
 ";
 
@@ -127,7 +139,7 @@ fn a_packages_c_file_is_compiled_and_linked() {
         }
         assert!(made.status.success(), "{backend}: {text}");
         let ran = Command::new(&exe).output().unwrap();
-        assert_eq!(String::from_utf8_lossy(&ran.stdout), "42\n", "{backend}");
+        assert_eq!(String::from_utf8_lossy(&ran.stdout), "42\n7\n", "{backend}");
         // One object, made by the first build and kept by the second.
         objects.push(kept(&app));
     }
@@ -169,7 +181,7 @@ fn run_native_loads_a_packages_c_files() {
             return;
         }
         assert!(jit.status.success(), "{text}");
-        assert_eq!(String::from_utf8_lossy(&jit.stdout), "42\n", "{text}");
+        assert_eq!(String::from_utf8_lossy(&jit.stdout), "42\n7\n", "{text}");
         let files = kept(&app);
         let made: Vec<_> = (files.iter())
             .filter(|f| f.ends_with(&format!(".{library}")))

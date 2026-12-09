@@ -24,6 +24,8 @@ pub struct CFiles {
     pub defines: Vec<String>,
     /// Folders a `#include` looks in, for every file of the package.
     pub includes: Vec<PathBuf>,
+    /// More compiler flags for some of `sources`.
+    pub flags: Vec<(PathBuf, Vec<String>)>,
     /// A static library for each system, `<processor>-<system>`.
     pub libraries: Vec<(String, PathBuf)>,
     /// Whether the C++ runtime is linked.
@@ -121,11 +123,15 @@ const SHARED: &str = "run-native-";
 
 /// The C files and libraries set by `set_c_files`, built into one shared
 /// library that `kavach run --native` loads (spec 10.7); `None` when
-/// there are none. It has `exports`, the C functions the program calls,
-/// taken from the packages' static libraries too; on Windows only those.
-/// It is kept beside the objects, named by a hash of them, of the
-/// libraries and of `exports`, so a later run reuses it.
-pub fn shared_library(exports: &[String]) -> Result<Option<PathBuf>, String> {
+/// there are none. It has `functions` and `variables`, the C functions
+/// and variables the program uses, taken from the packages' static
+/// libraries too; on Windows only those. It is kept beside the objects,
+/// named by a hash of them, of the libraries and of what it exports, so
+/// a later run reuses it.
+pub fn shared_library(
+    functions: &[String],
+    variables: &[String],
+) -> Result<Option<PathBuf>, String> {
     let objects = inputs()?;
     if objects.is_empty() {
         return Ok(None);
@@ -143,7 +149,7 @@ pub fn shared_library(exports: &[String]) -> Result<Option<PathBuf>, String> {
         )
             .hash(&mut hash);
     }
-    exports.hash(&mut hash);
+    (functions, variables).hash(&mut hash);
     let ext = std::env::consts::DLL_EXTENSION;
     let name = format!("{SHARED}{:016x}.{ext}", hash.finish());
     let library = dir.join(&name);
@@ -158,16 +164,23 @@ pub fn shared_library(exports: &[String]) -> Result<Option<PathBuf>, String> {
         cmd.args(["/NOLOGO", "/DLL"])
             .arg(format!("/OUT:{}", partial.display()))
             .args(&objects);
-        cmd.args(exports.iter().map(|e| format!("/EXPORT:{e}")));
+        cmd.args(functions.iter().map(|e| format!("/EXPORT:{e}")));
+        // A variable is exported as data, which has no code to call.
+        cmd.args(variables.iter().map(|e| format!("/EXPORT:{e},DATA")));
     } else {
         let (shared, symbol) = if cfg!(target_os = "macos") {
             ("-dynamiclib", "_")
         } else {
             ("-shared", "")
         };
-        // `-u` takes each function out of a static library, which links
-        // only what something uses.
-        cmd.args(exports.iter().map(|e| format!("-Wl,-u,{symbol}{e}")));
+        // `-u` takes each function and variable out of a static library,
+        // which links only what something uses.
+        cmd.args(
+            functions
+                .iter()
+                .chain(variables)
+                .map(|e| format!("-Wl,-u,{symbol}{e}")),
+        );
         cmd.arg(shared).args(&objects).arg("-o").arg(&partial);
     }
     cmd.args(cpp_runtime());

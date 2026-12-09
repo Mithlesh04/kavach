@@ -107,8 +107,8 @@ impl Compiler {
     }
 
     /// What `source` is compiled with, but where its object goes: the
-    /// flags, C++'s too for a C++ file, the defines and the include
-    /// folders.
+    /// flags, C++'s too for a C++ file, the defines, the include folders
+    /// and the file's own flags.
     fn args(&self, package: &CFiles, source: &Path) -> Vec<String> {
         let (flags, cpp, define, include): (&[&str], &[&str], _, _) = match self.msvc {
             true => (&MSVC_FLAGS, &MSVC_CPP, "/D", "/I"),
@@ -121,6 +121,9 @@ impl Compiler {
         args.extend(package.defines.iter().map(|d| format!("{define}{d}")));
         let folders = package.includes.iter();
         args.extend(folders.map(|f| format!("{include}{}", f.display())));
+        // This file's own flags come last, so they win.
+        let own = package.flags.iter().filter(|(file, _)| file == source);
+        args.extend(own.flat_map(|(_, more)| more.iter().cloned()));
         args
     }
 }

@@ -55,6 +55,7 @@ pub(crate) fn c_files(root: &std::path::Path) -> Result<(), ExitCode> {
         sources: p.sources,
         defines: p.defines,
         includes: p.includes,
+        flags: p.flags,
         libraries: p.libraries,
         cpp: p.cpp,
     });
@@ -62,20 +63,38 @@ pub(crate) fn c_files(root: &std::path::Path) -> Result<(), ExitCode> {
     Ok(())
 }
 
-/// Loads the packages' C files `program` calls (spec 10.7), built into a
-/// shared library, so the code run in memory finds them.
+/// Loads the packages' C files `program` calls or reads (spec 10.7),
+/// built into a shared library, so the code run in memory finds them.
 fn load_c_files(program: &kavach_kir::Program) -> Result<(), String> {
     let bundled = kavach_link::bundled_libraries();
     let mut calls: Vec<String> = (program.functions.iter())
         .filter(|f| f.external.as_ref().is_some_and(|l| bundled.contains(l)))
         .map(|f| f.name.clone())
         .collect();
-    if calls.is_empty() {
-        return Ok(());
-    }
     calls.sort();
     calls.dedup();
-    match kavach_link::shared_library(&calls)? {
+    // The C variables of the files it reads (`const` in `extern c`).
+    let mut variables = Vec::new();
+    for f in &program.functions {
+        kavach_kir::walk::any_in_block(&f.body, &mut |e| {
+            use kavach_kir::ExprKind::{Rt, Str};
+            if let Rt(kavach_kir::RtOp::CVariable, args) = &e.kind
+                && let [name, library] = &args[..]
+                && let (Str(name), Str(library)) = (&name.kind, &library.kind)
+                && bundled.contains(library)
+                && !calls.contains(name)
+            {
+                variables.push(name.clone());
+            }
+            false
+        });
+    }
+    if calls.is_empty() && variables.is_empty() {
+        return Ok(());
+    }
+    variables.sort();
+    variables.dedup();
+    match kavach_link::shared_library(&calls, &variables)? {
         Some(library) => kavach_runtime_native::load_for_run(&library.to_string_lossy()),
         None => Ok(()),
     }
