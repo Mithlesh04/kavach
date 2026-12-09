@@ -189,7 +189,7 @@ hello
 
 Some antivirus tools distrust programs that unpack themselves, which is why packing is asked for, not done by default.
 
-A built program also carries which runtime operations its compiler knew. Linked with a runtime library from another Kavach (an old copy, or `KAVACH_RUNTIME_LIB` pointing at one), it stops at its start with exit code 2 and a message saying so, instead of calling the wrong operations.
+A built program also carries which runtime operations its compiler knew, and which copy of Kavach built it. Linked with a runtime library from another Kavach (an old copy, another copy's left in a shared build folder, or `KAVACH_RUNTIME_LIB` pointing at one), it stops at its start with exit code 2 and a message saying so, instead of calling the wrong operations.
 
 **Symbols for profilers and debuggers.** Every program and library `kavach build` writes has a symbol file beside it, with no flag: `game.pdb` beside `game.exe` on Windows, which Visual Studio, WinDbg, PIX, RenderDoc and Superluminal read, and `game.debug` beside `game` on Linux, which perf, gdb and `addr2line` read. With it, a profiler or a debugger names each of the program's functions and the line each machine instruction came from. The executable holds only the symbol file's name and a value that ties the two together, so it is as small as before, runs the same, and is shipped without the symbol file. A choice for a maintainer's review: always, rather than only with a `--debug` flag ([decision 0213](../../decisions/0213-symbols-beside-the-program.md)).
 
