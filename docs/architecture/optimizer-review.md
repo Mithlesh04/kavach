@@ -348,11 +348,11 @@ The game engine's hot loops (to-do step 7 item 3 (11), game task T-G-28) move sm
 2. **Built: a record chosen by `if` or `match` splits** (section 2, gap 1): each branch stores its own fields.
 3. **Built: `xs[i].x = v` on a flat list changes no boxed copy.** The item is taken into a local, split, changed and stored back; a split record stored into or pushed onto a flat list goes in field by field.
 4. **Built (LLVM): flat stores in a counted loop go straight into the buffer.** `raw_set_targets` (`backend/llvm/src/stmt/raw.rs`) took only lists of numbers that the loop never read. It now takes flat lists of records too, and lists the loop reads by index; one check before the loop (in range, unshared), then plain stores. Each flat store also goes through the item's view, the address reads use, so LLVM forwards a field written and read back in the same round: written through another address, the read stalled on the store (224 against 98 ms on the benchmark below, measured with and without this piece). Cranelift is unchanged: it keeps every check, and the results are the same.
-5. **Left: records with heap fields** (section 2, gap 2), and a record inside a list of such records: `rows[r].items[k] = v` copies the `Row` twice a write (about 400 ns), as the item is read whole, so it is shared while its field is emptied and set back (`assign_path` in `compiler/lower/src/lower_stmt.rs`). Taking the item out of the list while its field changes, as `change_in_place` does for a list, would fix it.
+5. **Built: a record inside a list of such records changes in place.** `rows[r].items[k] = v` read the `Row` whole, so it was shared while its field was emptied and set back (`assign_path` in `compiler/lower/src/lower_stmt.rs`), and copied twice a write. Now the item is taken out of its list while its field changes (`set_item_field` in `compiler/lower/src/lower_concat.rs`), as `change_in_place` does for a list; the new value is worked out first, as it may read the item. Records with heap fields kept in registers (section 2, gap 2) are still left.
 6. **Left, needs a decision record: records passed to and returned from functions that are not inlined** (section 2, gaps 3 and 4): a calling convention, in both backends.
 7. **Left: `Vec2` to `Vec4` of `Float32` in SIMD registers** (game task T-G-29) and struct-of-arrays layouts (T-G-30).
 
-No spec change: what a program does stays the same (spec 6.1); conformance tests copy, change one side through each new path and check the other (`06-memory/an-item-of-a-list-of-records-read-in-a-loop-is-its-own.kav`, `a-record-chosen-by-if-or-match-is-its-own.kav`, `a-field-of-an-item-set-in-a-loop-changes-only-that-list.kav`). Unit tests: `sroa/tests.rs`.
+No spec change: what a program does stays the same (spec 6.1); conformance tests copy, change one side through each new path and check the other (`06-memory/an-item-of-a-list-of-records-read-in-a-loop-is-its-own.kav`, `a-record-chosen-by-if-or-match-is-its-own.kav`, `a-field-of-an-item-set-in-a-loop-changes-only-that-list.kav`, `a-field-of-an-item-holding-a-list-changes-only-that-list.kav`). Unit tests: `sroa/tests.rs`, `lower_concat.rs` and `backend/llvm/src/ir_checks.rs`.
 
 **Speed.** Measured on the build server (Linux, 64 threads, other jobs running; each program pinned to one core with `taskset`, best of 9, in turns), LLVM builds by a debug compiler of the same tree before and after:
 
@@ -363,7 +363,11 @@ No spec change: what a program does stays the same (spec 6.1); conformance tests
 | `ps[i].x += vs[i].x * 0.016` and `.y` the same, 20 rounds | 2,362 | 98 | |
 | "best so far" chosen by `if`, 50 million rounds | 1,237 | 113 | |
 
-The probes besides `vectors` are not in `benchmarks/`. Windows numbers (the fair-benchmarks rule) are still to measure.
+| `rows[i % 64].items[i % 63] = i` on 64 `Row`s of a list of 64 numbers, 4 million writes (piece 5) | 2,452 | 332 | |
+| the same in a Cranelift build | 2,057 | 669 | |
+| `cells[i % 64].push(i)` on a list of 64 lists, 8 million pushes: LLVM set a list's item that is held by reference through a runtime call, so emptying the item and setting it back took two; now inline, as in Cranelift (`list_set` in `backend/llvm/src/lists.rs`) | 1,176 | 122 | |
+
+The last three rows were measured the same way on 2026-12-09, after the rest (Cranelift's push: 127 ms before, 140 after, the same within noise). The probes besides `vectors` are not in `benchmarks/`. Windows numbers (the fair-benchmarks rule) are still to measure.
 
 ## Needs a decision record
 

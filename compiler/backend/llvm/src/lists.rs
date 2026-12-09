@@ -242,8 +242,16 @@ impl FnEmit<'_> {
         self.plain_list(t) && !item.is_ref()
     }
 
+    /// Whether `t` is a plain list (`plain_list`) of items held by
+    /// reference, so a store releases what it overwrites.
+    pub(crate) fn ref_items(&self, t: Type) -> bool {
+        let Type::Ref(id) = t else { return false };
+        self.plain_list(t) && matches!(self.shapes[id as usize], Shape::List(item) if item.is_ref())
+    }
+
     /// `list[index] = item` on an owned list: stored in place when nobody
-    /// else holds it; otherwise the runtime copies it first. Panics when
+    /// else holds it (an item held by reference releases the one it
+    /// replaces); otherwise the runtime copies it first. Panics when
     /// `index` is out of range. Gives the list to keep.
     pub(crate) fn list_set(
         &mut self,
@@ -267,7 +275,16 @@ impl FnEmit<'_> {
             self.store_packed(&base, index, item, size);
         } else {
             let at = self.val(format!("getelementptr i64, ptr {base}, i64 {index}"));
+            // `cells[c] = cell` on a list of lists: inline, as Cranelift
+            // does, not a runtime call (98 against 15 ns a push onto an
+            // item's list, which empties the item and sets it back).
+            let old = self
+                .ref_items(ty)
+                .then(|| self.val(format!("load i64, ptr {at}, {ITEM}")));
             self.ins(format!("store i64 {item}, ptr {at}, {ITEM}"));
+            if let Some(old) = old {
+                self.release(&old);
+            }
         }
         self.ins(format!("store i64 {list}, ptr {result}"));
         self.br(&done);

@@ -254,7 +254,7 @@ impl FnEmit<'_> {
                 let (list, item) = (self.slot_of(&args[0]), self.slot_of(&args[1]));
                 Some(self.list_push(&list, &item, e.ty, e.line))
             }
-            ExprKind::Rt(kavach_kir::RtOp::ListSet, args) if self.plain_items(args[0].ty) => {
+            ExprKind::Rt(kavach_kir::RtOp::ListSet, args) if self.plain_list(args[0].ty) => {
                 let (list, index, item) = (
                     self.slot_of(&args[0]),
                     self.slot_of(&args[1]),

@@ -18,6 +18,7 @@ The generated code calls the same runtime functions and reads the same object la
 | `src/unwind.rs` | A panic frees what its task held (decision 0160): calls become `invoke`s whose unwind edge releases the function's heap locals |
 | `src/assign.rs` | Assignment to a local, changed in place where it can be |
 | `src/expr.rs` | Expressions |
+| `src/assign.rs` | `local = value`: a change to the local it changes (a push, an item or a field set) takes its reference, so an unshared value changes in place |
 | `src/branches.rs` | Expressions that branch: `if`/`else`, `fallback` and the short-circuit `and`/`or`, each merged through a stack slot |
 | `src/json.rs` | Reading a `Json` with a constant key: `j["key"]` and `j["key"].int() ?? 0`, read in place (decision 0082) |
 | `src/inout.rs` | The `inout` values a call leaves for its caller: a store into and a load from the thread's `@kv_tls_inout` slots, no runtime call (S11) |

@@ -168,6 +168,10 @@ impl<'a> Lowerer<'a> {
                 let base_value = self.expr(base)?;
                 let (index, field_ty) = self.field_index(base_value.ty, &name.name, name.span)?;
                 let value = self.coerce(value, field_ty)?;
+                // `rows[r].n = v`: the item taken out while it changes.
+                if self.item_object(base, &base_value) {
+                    return self.set_item_field(base, base_value, index, value, &name.name);
+                }
                 let ty = base_value.ty;
                 let changed = ir::Expr {
                     kind: ir::ExprKind::SetField(Box::new(base_value), index, Box::new(value)),

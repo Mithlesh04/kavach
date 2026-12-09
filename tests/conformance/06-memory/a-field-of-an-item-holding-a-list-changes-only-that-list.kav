@@ -1,0 +1,31 @@
+// Rule: Setting a field of an item of a list of records that hold a list or text (native code takes the item out of its list while the field changes) changes only that list: copies of the list and of the item made before keep their values, and the new value may read the item it changes.
+// Spec: 6.1
+// expect output: [Row(items: [1, 2], n: 0, name: "a"), Row(items: [3], n: 0, name: "b")]
+// expect output: Row(items: [1, 2], n: 0, name: "a")
+// expect output: [Row(items: [2, 2], n: 2, name: "a"), Row(items: [3, 4], n: 4, name: "ba")]
+// expect output: 99 4
+
+type Row {
+    items: [Int]
+    n: Int
+    name: String
+}
+
+fn main() {
+    let rows = [Row(items: [1, 2], n: 0, name: "a"), Row(items: [3], n: 0, name: "b")]
+    const before = rows
+    const first = rows[0]
+    const r = 1
+    for i in 0..4 {
+        rows[i % 2].items[0] = i
+        rows[i % 2].n = rows[i % 2].n + rows[i % 2].items[0]
+    }
+    rows[r].items.push(rows[r].n)
+    rows[r].name = rows[r].name + rows[0].name
+    let grid = [rows]
+    grid[0][r].n = 99
+    print(before)
+    print(first)
+    print(rows)
+    print(`{grid[0][r].n} {rows[r].n}`)
+}

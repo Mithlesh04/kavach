@@ -178,3 +178,38 @@ fn main() {
     let counts = frees(&src.replace("s.label.len()", "1")).unwrap();
     assert_eq!(reads, counts);
 }
+
+/// Whether some loop has a way round that calls nothing whose name
+/// starts with `prefix`: a cycle of blocks with no such call.
+fn loops_without(ir: &str, prefix: &str) -> bool {
+    let call = format!("@{prefix}");
+    blocks(ir).iter().any(|f| {
+        let calls: Vec<bool> = f
+            .iter()
+            .map(|b| b.0.iter().any(|l| l.contains(&call)))
+            .collect();
+        (0..f.len()).filter(|&b| !calls[b]).any(|b| {
+            let mut seen = vec![false; f.len()];
+            let mut work: Vec<usize> = f[b].1.iter().copied().filter(|&x| !calls[x]).collect();
+            while let Some(x) = work.pop() {
+                if x == b {
+                    return true;
+                }
+                if !std::mem::replace(&mut seen[x], true) {
+                    work.extend(f[x].1.iter().copied().filter(|&y| !calls[y]));
+                }
+            }
+            false
+        })
+    })
+}
+
+/// `cells[i % 2].push(i)` on a list of lists empties the item and sets
+/// it back: the sets are stored in place, the old item released, with
+/// no runtime call on the way round (98 against Cranelift's 15 ns a push).
+#[test]
+fn setting_an_item_of_a_list_of_lists_calls_no_runtime() {
+    let src = "fn main() {\n    let cells: [[Int]] = [[], []]\n    for i in 0..1000 {\n        cells[i % 2].push(i)\n    }\n    print(cells[1].len())\n}\n";
+    let Some(ir) = optimized(src) else { return };
+    assert!(loops_without(&ir, "kv_rt"), "{ir}");
+}

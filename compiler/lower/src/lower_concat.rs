@@ -235,6 +235,56 @@ impl<'a> Lowerer<'a> {
         }
     }
 
+    /// Whether `item`, read from the place `base`, is an item of a list
+    /// that keeps each item as an object (not flat), at a path that can
+    /// be written again: `rows[r]`, with `Row` holding a list.
+    pub(crate) fn item_object(&self, base: &ast::Expr, item: &ir::Expr) -> bool {
+        let K::Index(list, _) = &item.kind else {
+            return false;
+        };
+        self.is_list_type(list.ty)
+            && kavach_kir::flat_width(&self.shapes.list, list.ty) == 0
+            && matches!(self.shapes.shape(item.ty), Some(Shape::Record { .. }))
+            && self.simple_path(base)
+    }
+
+    /// `rows[r].f = value` (field `index`), `item` being `rows[r]`
+    /// (`item_object`). Read whole, the item was held by the list too, so
+    /// setting its field copied it: twice a write for `rows[r].items[k] =
+    /// v`, which empties and sets back `items` (`change_in_place`). The
+    /// item is held in a local and its place emptied while the field
+    /// changes, so it has one holder and changes in place (spec 6.1).
+    /// `value` is worked out before the place is emptied: it may read it.
+    pub(crate) fn set_item_field(
+        &mut self,
+        base: &'a ast::Expr,
+        item: ir::Expr,
+        index: u32,
+        value: ir::Expr,
+        field: &str,
+    ) -> Lowered<Stmt> {
+        let (ty, line) = (item.ty, item.line);
+        let (held, given) = (self.new_local(ty), self.new_local(value.ty));
+        let field_ty = value.ty;
+        let mut stmts = vec![Stmt::Let(held, item), Stmt::Let(given, value)];
+        // No invariant sees the empty place: the item is put back below.
+        let was = std::mem::replace(&mut self.emptying, true);
+        let emptied = self.assign_path(base, self.at(K::Int(0), ty, line));
+        self.emptying = was;
+        stmts.push(emptied?);
+        let value = self.at(K::Move(given), field_ty, line);
+        let held = Box::new(self.at(K::Move(held), ty, line));
+        let changed = self.at(K::SetField(held, index, Box::new(value)), ty, line);
+        let changed = self.mark_given(changed, index, line);
+        let changed = self.with_invariants_on(changed, Some(field))?;
+        stmts.push(self.assign_path(base, changed)?);
+        Ok(Stmt::Expr(self.at(
+            K::Block(Block { stmts, value: None }),
+            Type::Unit,
+            line,
+        )))
+    }
+
     /// `for item in r { acc = acc.push(item) }`.
     fn push_all(&mut self, acc: Local, r: ir::Expr, line: u32) -> Vec<Stmt> {
         let list_ty = self.locals[acc as usize];
@@ -382,5 +432,36 @@ mod tests {
         };
         let copied: Vec<_> = changes.iter().filter(|c| !kept(c)).collect();
         assert!(copied.is_empty(), "the place keeps its list: {copied:?}");
+    }
+
+    /// `rows[r].items[k] = v` read the `Row` whole while its list held
+    /// it too, so setting its field copied it, twice a write (about 400
+    /// ns). The item leaves its list while its field changes: no field is
+    /// set on an item still read from its list.
+    #[test]
+    fn an_item_leaves_its_list_while_its_field_changes() {
+        for change in [
+            "rows[r].items[0] = 2",
+            "rows[r % 1].n = rows[r].n + 1",
+            "rows[r].items.push(1)",
+            "grid[0][r].n = 3",
+        ] {
+            let src = format!(
+                "type Row {{\n    items: [Int]\n    n: Int\n}}\n\nfn main() {{\n    let rows = [Row(items: [1], n: 0)]\n    let grid = [rows]\n    let r = 0\n    {change}\n    print(`{{rows[0].items}} {{grid[0][0].n}} {{r}}`)\n}}\n"
+            );
+            let c = kavach_driver::compile(&src, "t.kav", Default::default());
+            let program = crate::lower(&c).expect("lowers");
+            let body = &program.functions[program.entry as usize].body;
+            let sets = |read: bool| {
+                kavach_kir::walk::any_in_block(body, &mut |e| match &e.kind {
+                    ExprKind::SetField(base, ..) => {
+                        read == matches!(base.kind, ExprKind::Index(..))
+                    }
+                    _ => false,
+                })
+            };
+            assert!(sets(false), "{change}: sets a field");
+            assert!(!sets(true), "{change}: copies the item");
+        }
     }
 }

@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Assignment to a local: `local = value`, with the changes that can
-//! happen in place (a push, a set, a field) written straight into the
-//! local's value instead of copying it.
+//! `local = value`: a change written back to the local it changes
+//! (`items.push(x)`, `items[i] = v`, `p.x = v`) takes the local's
+//! reference, so an unshared value changes in place. Split from
+//! `expr.rs`.
 
 use crate::func::FnEmit;
 use kavach_kir::{Expr, ExprKind};
@@ -118,7 +119,7 @@ impl FnEmit<'_> {
                 kavach_kir::RtOp::ListPush => {
                     self.list_push(&current, &slots[0], value.ty, value.line)
                 }
-                kavach_kir::RtOp::ListSet if self.plain_items(value.ty) => {
+                kavach_kir::RtOp::ListSet if self.plain_list(value.ty) => {
                     self.list_set(&current, &slots[0], &slots[1], value.ty, value.line)
                 }
                 kavach_kir::RtOp::MapInsert => {
