@@ -27,6 +27,11 @@
 # (KAVACH_GPU=on, unless KAVACH_GPU is already set), so neither the time
 # nor the printed digits depend on how many ran on the CPU while the GPU
 # opened (benchmarks/gpu/README.md, "Running it").
+# With PIN set to a CPU number (Linux), every row that isn't an all-core
+# row runs both sides on that one CPU (`taskset -c $PIN`), Kavach with
+# KAVACH_CORES=1: one pinned core against one. PYTHON=none, NODE=none,
+# GO=none and DOTNET=none leave those languages out. A Kavach program
+# with no C++ twin of its name is skipped.
 # Usage: sh scripts/run-benchmarks.sh [path/to/kavach] [benchmarks/chains]
 set -e
 cd "$(dirname "$0")/.."
@@ -34,6 +39,8 @@ KAVACH=${1:-${CARGO_TARGET_DIR:-target}/release/kavach}
 BENCH=${2:-benchmarks/loops}
 GO=${GO:-go}
 DOTNET=${DOTNET:-dotnet}
+PYTHON=${PYTHON:-python3}
+NODE=${NODE:-node}
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
 export KAVACH_GPU="${KAVACH_GPU:-on}"
 if [ ! -x "$KAVACH" ]; then
@@ -66,6 +73,11 @@ time_one() {
     twin=$3
     cores=$4
     shift 4
+    pin=
+    if [ -n "$PIN" ] && [ -z "$twin" ]; then
+        pin="taskset -c $PIN"
+        cores=1
+    fi
     kv=999999
     cpp=999999
     go_ms=-
@@ -76,10 +88,10 @@ time_one() {
         if [ -n "$cores" ]; then
             export KAVACH_CORES="$cores"
         fi
-        t=$(ms "$OUT/kv_$name" "$@")
+        t=$(ms $pin "$OUT/kv_$name" "$@")
         unset KAVACH_CORES
         [ "$t" -lt "$kv" ] && kv=$t
-        t=$(ms "$OUT/cpp_$name$twin" "$@")
+        t=$(ms $pin "$OUT/cpp_$name$twin" "$@")
         [ "$t" -lt "$cpp" ] && cpp=$t
         if [ "$go_ms" != - ]; then
             t=$(ms "$OUT/go_$name$twin" "$@")
@@ -92,44 +104,46 @@ time_one() {
     done
     ratio=$(awk "BEGIN { printf \"%.2f\", $kv / ($cpp > 0 ? $cpp : 1) }")
     py=-
-    if [ -z "$twin" ] && [ -f "$BENCH/python/$name.py" ] && command -v python3 > /dev/null 2>&1; then
+    if [ -z "$twin" ] && [ -f "$BENCH/python/$name.py" ] && command -v "$PYTHON" > /dev/null 2>&1; then
         py=999999
         for run in 1 2 3; do
-            t=$(ms python3 "$BENCH/python/$name.py" "$@")
+            t=$(ms "$PYTHON" "$BENCH/python/$name.py" "$@")
             [ "$t" -lt "$py" ] && py=$t
         done
     fi
     node_ms=-
-    if [ -z "$twin" ] && [ -f "$BENCH/js/$name.js" ] && command -v node > /dev/null 2>&1; then
+    if [ -z "$twin" ] && [ -f "$BENCH/js/$name.js" ] && command -v "$NODE" > /dev/null 2>&1; then
         node_ms=999999
         for run in 1 2 3; do
-            t=$(ms node "$BENCH/js/$name.js" "$@")
+            t=$(ms "$NODE" "$BENCH/js/$name.js" "$@")
             [ "$t" -lt "$node_ms" ] && node_ms=$t
         done
     fi
     # Peak memory, from one more run of each outside the timed ones.
     [ -n "$cores" ] && export KAVACH_CORES="$cores"
-    kv_mb=$(peak "$OUT/kv_$name" "$@")
+    kv_mb=$(peak $pin "$OUT/kv_$name" "$@")
     unset KAVACH_CORES
-    cpp_mb=$(peak "$OUT/cpp_$name$twin" "$@")
+    cpp_mb=$(peak $pin "$OUT/cpp_$name$twin" "$@")
     printf "%-34s %10s %10s %7sx %11s %9s %7s %7s %9s %8s\n" "$label" "$kv" "$cpp" "$ratio" "$py" "$node_ms" "$go_ms" "$cs" "$kv_mb" "$cpp_mb"
 }
 # Times a benchmark in one row, or in two (1 core, all cores) when it
 # has all-core twins.
+# (time_one sets `label`, so this keeps its own in `row`.)
 time_rows() {
-    label=$1
+    row=$1
     name=$2
     shift 2
     if [ -x "$OUT/cpp_${name}_cores" ]; then
-        time_one "$label (1 core)" "$name" "" 1 "$@"
-        time_one "$label (all cores)" "$name" _cores "" "$@"
+        time_one "$row (1 core)" "$name" "" 1 "$@"
+        time_one "$row (all cores)" "$name" _cores "" "$@"
     else
-        time_one "$label" "$name" "" "" "$@"
+        time_one "$row" "$name" "" "" "$@"
     fi
 }
 printf "%-34s %10s %10s %8s %11s %9s %7s %7s %9s %8s\n" benchmark "kavach ms" "c++ ms" ratio "python ms" "node ms" "go ms" "c# ms" "kavach MB" "c++ MB"
 for src in "$BENCH"/kavach/*.kav; do
     name=$(basename "$src" .kav)
+    [ -f "$BENCH/cpp/$name.cpp" ] || continue
     if ! "$KAVACH" build "$src" -o "$OUT/kv_$name" > "$OUT/build.txt" 2>&1; then
         printf "%-10s fails to build:\n" "$name"
         cat "$OUT/build.txt"
