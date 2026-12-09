@@ -310,16 +310,14 @@ fn conformance_tests_and_examples_resolve() {
         "locals-only-after-let.kav",
         "parameters-cannot-be-reassigned.kav",
     ];
-    let mut problems = Vec::new();
-    let mut checked = 0;
-    for path in &files {
+    // Each file on its own, on every core; in the files' order.
+    let results = in_parallel(&files, |path| {
         let src = fs::read_to_string(path).unwrap();
         let (all, modules) = with_builtins(&src);
         let parsed = kavach_parser::parse(&all);
         if !parsed.errors.is_empty() {
-            continue; // syntax-error tests belong to the parser
+            return None; // syntax-error tests belong to the parser
         }
-        checked += 1;
         let name = path.file_name().unwrap().to_string_lossy().to_string();
         let marked = src
             .lines()
@@ -344,10 +342,43 @@ fn conformance_tests_and_examples_resolve() {
             }
             Some(line) => on_marked_line(line),
         };
-        if !ok {
-            problems.push(format!("{name} (marked line {marked:?}): {errors:?}"));
-        }
-    }
+        Some((!ok).then(|| format!("{name} (marked line {marked:?}): {errors:?}")))
+    });
+    let checked = results.iter().flatten().count();
+    let problems: Vec<String> = results.into_iter().flatten().flatten().collect();
     assert!(checked > 90, "only {checked} files checked");
     assert!(problems.is_empty(), "\n{}", problems.join("\n"));
+}
+
+/// `f` of each of `items`, in their order, worked out on as many threads
+/// as the machine has (`RUST_TEST_THREADS` at most, when it is set).
+fn in_parallel<T: Sync, R: Send>(items: &[T], f: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    let cores = std::thread::available_parallelism().map_or(1, |n| n.get());
+    let limit = std::env::var("RUST_TEST_THREADS")
+        .ok()
+        .and_then(|n| n.parse().ok());
+    let threads = limit.map_or(cores, |n: usize| cores.min(n.max(1)));
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let mut out: Vec<(usize, R)> = std::thread::scope(|s| {
+        let workers: Vec<_> = (0..threads)
+            .map(|_| {
+                s.spawn(|| {
+                    let mut done = Vec::new();
+                    loop {
+                        let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                        let Some(item) = items.get(i) else {
+                            return done;
+                        };
+                        done.push((i, f(item)));
+                    }
+                })
+            })
+            .collect();
+        workers
+            .into_iter()
+            .flat_map(|w| w.join().unwrap())
+            .collect()
+    });
+    out.sort_by_key(|(i, _)| *i);
+    out.into_iter().map(|(_, r)| r).collect()
 }

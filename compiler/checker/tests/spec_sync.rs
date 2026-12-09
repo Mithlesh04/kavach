@@ -31,14 +31,62 @@ fn kav_files(dir: &Path, out: &mut Vec<PathBuf>) {
 /// one.
 #[test]
 fn conformance_tests_and_examples_check() {
-    // The compiler walks expressions recursively, and spec 1.8 sets no
-    // limit on their depth (a test nests 300 parentheses): it runs on a
-    // stack as deep as the CLI's, not a test thread's 2 MB.
-    let deep = std::thread::Builder::new().stack_size(256 * 1024 * 1024);
-    deep.spawn(conformance_tests_and_examples_check_on_a_deep_stack)
-        .unwrap()
-        .join()
-        .unwrap();
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let mut files = Vec::new();
+    kav_files(&root.join("tests/conformance"), &mut files);
+    kav_files(&root.join("examples"), &mut files);
+
+    // Each program on its own, on every core; in the files' order.
+    let problems: Vec<String> = in_parallel(&files, |path| check_program(path))
+        .into_iter()
+        .flatten()
+        .collect();
+    assert!(files.len() > 100, "found only {} files", files.len());
+    assert!(
+        problems.is_empty(),
+        "{} files differ from their markers:\n{}",
+        problems.len(),
+        problems.join("\n")
+    );
+}
+
+/// `f` of each of `items`, in their order, worked out on as many threads
+/// as the machine has (`RUST_TEST_THREADS` at most, when it is set).
+fn in_parallel<T: Sync, R: Send>(items: &[T], f: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    let cores = std::thread::available_parallelism().map_or(1, |n| n.get());
+    let limit = std::env::var("RUST_TEST_THREADS")
+        .ok()
+        .and_then(|n| n.parse().ok());
+    let threads = limit.map_or(cores, |n: usize| cores.min(n.max(1)));
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let mut out: Vec<(usize, R)> = std::thread::scope(|s| {
+        let workers: Vec<_> = (0..threads)
+            .map(|_| {
+                // The compiler walks expressions recursively, and spec 1.8
+                // sets no limit on their depth (a test nests 300
+                // parentheses): it runs on a stack as deep as the CLI's,
+                // not a test thread's 2 MB.
+                let deep = std::thread::Builder::new().stack_size(256 * 1024 * 1024);
+                deep.spawn_scoped(s, || {
+                    let mut done = Vec::new();
+                    loop {
+                        let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                        let Some(item) = items.get(i) else {
+                            return done;
+                        };
+                        done.push((i, f(item)));
+                    }
+                })
+                .unwrap()
+            })
+            .collect();
+        workers
+            .into_iter()
+            .flat_map(|w| w.join().unwrap())
+            .collect()
+    });
+    out.sort_by_key(|(i, _)| *i);
+    out.into_iter().map(|(_, r)| r).collect()
 }
 
 /// Each line marked `// error: …`, with the marker's text.
@@ -69,25 +117,6 @@ fn differences(marked: &[(usize, &str)], errors: &[(usize, String)]) -> Vec<Stri
         }
     }
     wrong
-}
-
-fn conformance_tests_and_examples_check_on_a_deep_stack() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let mut files = Vec::new();
-    kav_files(&root.join("tests/conformance"), &mut files);
-    kav_files(&root.join("examples"), &mut files);
-
-    let mut problems = Vec::new();
-    for path in &files {
-        problems.extend(check_program(path));
-    }
-    assert!(files.len() > 100, "found only {} files", files.len());
-    assert!(
-        problems.is_empty(),
-        "{} files differ from their markers:\n{}",
-        problems.len(),
-        problems.join("\n")
-    );
 }
 
 /// What differs from the markers in the program `path`: a single file, or
