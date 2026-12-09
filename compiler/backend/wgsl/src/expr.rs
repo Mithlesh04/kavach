@@ -47,6 +47,8 @@ pub(crate) struct Writer<'p> {
     /// The lists of a draw's shared value: its shape, the field and the
     /// item type (`render_lists.rs`, spec 15.3).
     pub(crate) draw_lists: Vec<(u32, u32, Type)>,
+    /// A kernel made a subgroup call (`subgroup.rs`, spec 15.8).
+    pub(crate) subgroups: bool,
 }
 
 /// One function being written.
@@ -83,6 +85,7 @@ impl<'p> Writer<'p> {
             names: HashMap::new(),
             lists: Vec::new(),
             draw_lists: Vec::new(),
+            subgroups: false,
         }
     }
 
@@ -241,6 +244,9 @@ impl<'p> Body<'p> {
         }
         if let Some(read) = self.draw_list(w, e) {
             return read;
+        }
+        if let K::Rt(RtOp::GpuSubgroup, args) = &e.kind {
+            return self.subgroup(w, e, args);
         }
         let t = e.ty;
         Some(match &e.kind {

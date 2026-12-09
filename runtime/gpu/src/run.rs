@@ -29,12 +29,14 @@ pub fn run_lists(wgsl: &str) -> Option<Vec<(bool, usize)>> {
         .collect()
 }
 
-/// Whether kernel `wgsl` changes a list by atomics (`a` in its header),
-/// so its results depend on the order its numbers run in.
-pub fn run_atomics(wgsl: &str) -> bool {
-    (wgsl.lines().take_while(|l| l.starts_with("//")))
+/// Whether kernel `wgsl`'s results depend on how its numbers run: it
+/// changes a list by atomics (`a` in its header), whose order they
+/// decide, or uses subgroups, which the GPU makes (spec 15.8).
+pub fn run_varies(wgsl: &str) -> bool {
+    let atomics = (wgsl.lines().take_while(|l| l.starts_with("//")))
         .find_map(|l| l.strip_prefix("// kernel"))
-        .is_some_and(|kinds| kinds.split_whitespace().any(|k| k.starts_with('a')))
+        .is_some_and(|kinds| kinds.split_whitespace().any(|k| k.starts_with('a')));
+    atomics || !crate::features::needs(wgsl).is_empty()
 }
 
 /// Runs kernel `wgsl` for each number from 0 to `n - 1` on the device
@@ -56,6 +58,10 @@ pub fn run(
     });
     loop {
         let gpu = devices::pick(wgsl, holder).ok_or(GpuError::Unavailable)?;
+        // A device without what the kernel needs leaves it to the CPU.
+        if !crate::features::may_run(gpu, wgsl) {
+            return Err(GpuError::Unavailable);
+        }
         match run_on(gpu, wgsl, n, lists, info, late) {
             Err(GpuError::Unavailable) if gpu.is_lost() => continue,
             done => return done,

@@ -297,6 +297,27 @@ impl<'a> Lowerer<'a> {
         Ok(self.at(all, ty, line))
     }
 
+    /// `gpu.subgroup_add(x)` and its kin in a kernel (spec 15.8): `x` and
+    /// which call it is, for the runtime, where each number is a subgroup
+    /// of one, and for the WGSL backend, which writes the GPU's own.
+    pub(crate) fn gpu_subgroup(
+        &mut self,
+        name: &str,
+        args: &'a [ast::Arg],
+        ty: Type,
+        line: u32,
+        span: ast::Span,
+    ) -> Lowered<ir::Expr> {
+        let which = RtOp::SUBGROUP_CALLS.iter().position(|c| *c == name);
+        let (Some(which), Some(x)) = (which, args.first()) else {
+            return Err(self.unsupported("this subgroup call", span));
+        };
+        let x = self.expr(&x.value)?;
+        let x = self.coerce(x, ty)?;
+        let which = self.at(K::Int(which as i128), Type::I64, line);
+        Ok(self.at(K::Rt(RtOp::GpuSubgroup, vec![x, which]), ty, line))
+    }
+
     /// A list's key, an `Int` or (in a kernel) an `Int32`, as the `Int`
     /// a list takes.
     pub(crate) fn list_key(&mut self, index: &'a ast::Expr) -> Lowered<ir::Expr> {

@@ -120,6 +120,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/gpu_notes.rs` | `kavach check`'s notes on loops that wait for the GPU each round: where and why, only in the program's own files (spec 15.2) |
 | `tests/gpu_passes.rs` | A `map` too big for one pass of the GPU, made small by `KAVACH_GPU_WORDS`, gives the CPU's results (spec 15.2) |
 | `tests/gpu_slices.rs` | Slices of lists in GPU memory, made there, give the CPU's items (spec 15.4) |
+| `tests/gpu_features.rs` | What the program's GPU has (spec 15.8): a kernel adds by subgroups on a GPU with them, and a subgroup call is a panic naming them with no GPU |
 | `tests/gpu_kept.rs` | Lists kept in GPU memory (spec 15.7): items set and lists drawn give the CPU's results, and an unchanged list is drawn without sending it again |
 | `tests/gpu_tasks.rs` | GPU uploads from worker tasks (spec 14.24, 15.7): a task loads 50 textures for the frames to draw, and a mesh another task drew is drawn with nothing sent, in both engines |
 | `tests/gpu_choice.rs` | Choosing a GPU (spec 15.6), with fake AMD and NVIDIA GPUs and Windows' WARP as a real second device |

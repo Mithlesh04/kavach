@@ -74,6 +74,8 @@ fn main() ! Error uses Window {
 | `gpu.run(kernel, n, args…)` | Runs the `gpu kernel fn` `kernel` for each number from 0 to `n - 1`, with `args` as its other parameters; its `inout` lists change, and stay in GPU memory (15.7). It doesn't wait for the GPU, and needs no capability. |
 | `gpu.atomic_add(xs[j], v)`, `gpu.atomic_min`, `gpu.atomic_max` | In a `gpu kernel fn`: changes the item `xs[j]` of an `inout` list of `Int32`s or `UInt32`s safely while other items change it too, and gives its old value (15.7) |
 | `gpu.compare_exchange(xs[j], expected, new) -> (T, Bool)` | In a `gpu kernel fn`: sets `xs[j]` to `new` if it is `expected`, and gives the old value and whether it was set (15.7) |
+| `gpu.features() -> GpuFeatures` | What the program's GPU has that only some GPUs have: `subgroups` (15.8). Needs no capability |
+| `gpu.subgroup_add(x)`, `subgroup_exclusive_add`, `subgroup_min`, `subgroup_max`, `subgroup_all`, `subgroup_any` | In a `gpu kernel fn`, on a GPU with subgroups: a value from every number of the subgroup that runs the call (15.8) |
 
 - `GpuError` is `Unavailable(reason: String)`: there is no GPU, not even a software one (14.24.3), or the window can't be drawn into, as on a server with no screen; or `BadTexture(reason: String)`: a KTX2 file that can't be read; or `Lost(reason: String)`: the GPU was lost, and the screen or canvas with it (14.24.6). A frame that can't be had (the window is minimized, or its surface was lost) is `Unavailable` too; the next `frame()` tries again.
 - A frame not shown before its last holder ends is thrown away: nothing reaches the screen.
@@ -111,7 +113,7 @@ if let t = receive.try_take() {
 ```
 
 - Choosing a GPU (15.6) needs `Gpu`, not `Window`: `gpu.devices()` and `gpu.on` draw nothing. `GpuKind` is `std.system`'s.
-- `gpu.screen_id`, `screen_info_id`, `limits_id`, `frame_id`, `clear_id`, `show_id`, `state_id`, `canvas_id`, `canvas_pixels_id`, `canvas_texture_id`, `texture_id`, `update_id` and `close_id` are what these are built on, by number.
+- `gpu.screen_id`, `screen_info_id`, `limits_id`, `features_id`, `frame_id`, `clear_id`, `show_id`, `state_id`, `canvas_id`, `canvas_pixels_id`, `canvas_texture_id`, `texture_id`, `update_id` and `close_id` are what these are built on, by number.
 - Under `kavach test`, a screen on a fake window (11.5) draws nowhere: its frames are accepted and dropped. Canvases are the real ones, so a test reads back what it drew (14.24.1).
 
 ## 14.24.1 Drawing for user interfaces

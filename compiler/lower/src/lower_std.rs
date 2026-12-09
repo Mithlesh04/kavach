@@ -128,6 +128,9 @@ impl<'a> Lowerer<'a> {
             ("gpu", "atomic_add" | "atomic_min" | "atomic_max" | "compare_exchange") => {
                 return self.gpu_atomic(name, args, ty, line, span);
             }
+            ("gpu", n) if RtOp::SUBGROUP_CALLS.contains(&n) => {
+                return self.gpu_subgroup(n, args, ty, line, span);
+            }
             // `text.nfkc(s)` and the other normal forms (spec 14.9).
             ("text", "nfc" | "nfd" | "nfkc" | "nfkd") => {
                 let form = kavach_runtime_core::normalize::form_of(name).unwrap_or(0);

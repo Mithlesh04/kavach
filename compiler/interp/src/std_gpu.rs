@@ -198,6 +198,14 @@ impl<'a> Interp<'a> {
                 let names = draw::screen_info(n).map(|t| self.str_value(&t));
                 return Ok(Value::List(Rc::new(Vec::from(names).into())));
             }
+            // What the program's GPU has (15.8).
+            "features_id" => {
+                let flags = kavach_runtime_gpu::features::features();
+                let items: Vec<Value<'a>> = (flags.into_iter())
+                    .map(|v| Value::Int(i128::from(v), Prim::Int))
+                    .collect();
+                return Ok(Value::List(Rc::new(items.into())));
+            }
             // What the GPU that draws can do (14.24.5).
             "limits_id" => {
                 let made = kavach_runtime_gpu::features::limits().map(|l| {

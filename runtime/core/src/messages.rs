@@ -91,3 +91,11 @@ pub const RANGE_LIST_HELP: &str = " numbers of a range: a chain reads them one a
 /// (spec 15.7): a contract of the call.
 pub const GPU_RUN_COUNT: &str =
     "contract failed: require n >= 0 and n <= 2147483647, the numbers gpu.run gives a kernel";
+
+/// The panic of `gpu.<call>` where the program's GPU lacks `feature`, a
+/// field of `GpuFeatures` (spec 15.8).
+pub fn gpu_feature_panic(call: &str, feature: &str) -> String {
+    format!(
+        "gpu.{call} needs {feature}, which this program's GPU doesn't have: check gpu.features().{feature} first"
+    )
+}

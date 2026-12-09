@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-// std.gpu.devices (spec 14.24.5, 15.6): the GPUs the program could use,
-// and what the one that draws can do. `std.gpu` brings this in and
-// gives each name as its own: `gpu.limits()`, `gpu.devices()`.
+// std.gpu.devices (spec 14.24.5, 15.6, 15.8): the GPUs the program could
+// use, what the one that draws can do, and what the program's GPU has.
+// `std.gpu` brings this in and gives each name as its own:
+// `gpu.limits()`, `gpu.devices()`, `gpu.features()`.
 
 use std.gpu
 use std.gpu.{GpuError}
@@ -44,6 +45,19 @@ pub type GpuLimits {
 pub fn limits() -> GpuLimits ! GpuError uses Window {
     const l = try gpu.limits_id()
     GpuLimits(device: l[0], software: l[1] == 1, texture_size: l[2], textures: l[3], vertex_fields: l[4], buffer_bytes: l[5], list_bytes: l[6], shared_bytes: l[7])
+}
+
+/// What the program's GPU has that only some GPUs have (spec 15.8).
+pub type GpuFeatures {
+    /// Whether its kernels may use subgroup operations.
+    pub subgroups: Bool
+}
+
+/// What the program's GPU has, the first that GPU work goes to: all
+/// `false` with no GPU (spec 15.8).
+pub fn features() -> GpuFeatures {
+    const f = gpu.features_id()
+    GpuFeatures(subgroups: f.len() > 0 and f[0] == 1)
 }
 
 /// One GPU the program could use: its number from 0, as `system.gpus()`

@@ -64,7 +64,7 @@ fn left_out(module: &str, name: &str, args: &crate::calls::Args<'_>) -> Option<A
             ("app", "secret_get_id" | "secret_set_id" | "secret_remove_id") => {
                 Answer::Unavailable("AppError", "secret store")
             }
-            ("gpu", "devices_id") => Answer::Nothing,
+            ("gpu", "devices_id" | "features_id") => Answer::Nothing,
             ("gpu", _) => Answer::Stop("a GPU"),
             ("window", _) | ("app", "dialog_id") => Answer::Stop("Window"),
             ("input", _) => Answer::Stop("Input"),

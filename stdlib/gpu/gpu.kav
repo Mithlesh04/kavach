@@ -12,7 +12,7 @@ use std.gpu
 use std.math
 use std.system
 use std.window
-pub use std.gpu.devices.{GpuLimits, limits, GpuDevice, devices}
+pub use std.gpu.devices.{GpuLimits, limits, GpuDevice, devices, GpuFeatures, features}
 pub use std.gpu.modes.{Present, Mask, PixelFormat}
 
 /// Why there is nothing to draw into: no GPU, a window that can't be

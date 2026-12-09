@@ -149,6 +149,10 @@ pub(crate) fn run_kernel(program: &Program, fid: FuncId) -> Option<String> {
         text.push_str(LOOPS_END);
         text.push('\n');
     }
+    if w.subgroups {
+        text.push_str(crate::subgroup::NEEDS);
+        text.push('\n');
+    }
     for (code, message) in w.panics.iter().enumerate() {
         let message = message.replace('\n', " ");
         text.push_str(&format!("// stop {}: {message}\n", 100 + code));
@@ -176,6 +180,9 @@ pub(crate) fn run_kernel(program: &Program, fid: FuncId) -> Option<String> {
     }
     for k in 0..n {
         text.push_str(&helpers(&mut w, k)?);
+    }
+    if w.subgroups {
+        text.push_str(crate::subgroup::HELPERS);
     }
     for &id in &w.structs {
         let fields = struct_fields(program, Type::Ref(id))?;

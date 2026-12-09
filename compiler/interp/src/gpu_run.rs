@@ -35,6 +35,7 @@ impl<'a> Interp<'a> {
             "atomic_add" | "atomic_min" | "atomic_max" | "compare_exchange" => {
                 Some(self.atomic(e, &name.name, args))
             }
+            n if kavach_kir::RtOp::SUBGROUP_CALLS.contains(&n) => Some(self.subgroup(e, n, args)),
             _ => None,
         }
     }
@@ -74,6 +75,28 @@ impl<'a> Interp<'a> {
         };
         self.store(&place, new, span)?;
         Ok(given)
+    }
+
+    /// `gpu.subgroup_add(x)` and its kin (spec 15.8): on the CPU each
+    /// number is a subgroup of one, so `x`, or 0 for an exclusive sum; a
+    /// panic when the program's GPU has no subgroups.
+    fn subgroup(&mut self, e: &'a Expr, name: &str, args: &'a [Arg]) -> Eval<'a> {
+        let Some(x) = args.first() else {
+            return Err(self.panic("a subgroup call takes a value", e.span));
+        };
+        let x = self.eval(&x.value)?;
+        #[cfg(feature = "system")]
+        let has = kavach_runtime_gpu::features::subgroups();
+        #[cfg(not(feature = "system"))]
+        let has = false;
+        if !has {
+            let why = kavach_runtime_core::gpu_feature_panic(name, "subgroups");
+            return Err(self.panic(&why, e.span));
+        }
+        Ok(match (name, x) {
+            ("subgroup_exclusive_add", Value::Int(_, p)) => Value::Int(0, p),
+            (_, x) => x,
+        })
     }
 
     /// `xs.len()` in a kernel, which is an `Int32` there (spec 15.7):

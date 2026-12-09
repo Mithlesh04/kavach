@@ -159,3 +159,40 @@ fn a_list_of_records_is_as_long_as_its_items() {
     let text = run_kernel(DOTS);
     assert!(text.contains("(info[0u].y / 4u)"), "{text}");
 }
+
+/// A kernel's subgroup calls are the GPU's own (spec 15.8): its header
+/// says it needs subgroups, and a sum is checked as `+` is.
+#[test]
+fn subgroup_calls_are_the_gpus_own() {
+    let text = run_kernel(
+        "use std.gpu
+
+gpu kernel fn total(i: Int32, inout sums: [Int32], xs: [UInt32]) {
+    const s = gpu.subgroup_add(xs[i])
+    if gpu.subgroup_exclusive_add(1) == 0 and gpu.subgroup_all(s > 0) {
+        sums[0] = gpu.subgroup_min(i) + gpu.subgroup_max(i)
+    }
+}
+
+fn main() {
+    const xs: [UInt32] = [1, 2]
+    let sums: [Int32] = [0]
+    if gpu.features().subgroups {
+        gpu.run(total, xs.len(), sums, xs)
+    }
+    print(sums)
+}
+",
+    );
+    assert!(text.contains("\n// needs subgroups\n"), "{text}");
+    assert!(text.contains("sg_sum_u(subgroupAdd("), "{text}");
+    assert!(text.contains("sg_sum_i(subgroupExclusiveAdd("), "{text}");
+    assert!(
+        text.contains("subgroupAll(") && text.contains("subgroupMax("),
+        "{text}"
+    );
+    assert!(
+        text.contains("a subgroup's sum doesn't fit in UInt32"),
+        "{text}"
+    );
+}

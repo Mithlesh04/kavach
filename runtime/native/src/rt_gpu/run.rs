@@ -58,9 +58,9 @@ pub(super) fn run(values: i64, lists: i64, text: i64, line: i32, stay: bool) -> 
         return done(0);
     }
     let info = info_words(values);
-    // A kernel with atomics isn't compared: its results depend on the
-    // order its numbers run in (spec 15.7).
-    if mode == "check" && !kavach_runtime_gpu::run_atomics(&kernel) {
+    // A kernel with atomics or subgroups isn't compared: its results
+    // depend on how its numbers run (spec 15.7, 15.8).
+    if mode == "check" && !kavach_runtime_gpu::run_varies(&kernel) {
         check(&kernel, n, &held, &info, line);
         return done(0);
     }
@@ -225,4 +225,26 @@ pub(super) fn atomic(op: RtOp, old: i64, v: i64, new: i64, code: i64, line: i32)
         _ if a == b => new,
         _ => old,
     }
+}
+
+/// What the program's GPU has (spec 15.8): a list of `code`'s type, 1 or
+/// 0 for each field of `GpuFeatures`.
+pub(super) fn features(code: i64) -> i64 {
+    let flags = kavach_runtime_gpu::features::features();
+    let slots = flags.into_iter().map(|f| f as u64).collect();
+    crate::heap::alloc_slots(crate::rt::type_of(code), 0, slots)
+}
+
+/// Subgroup call `which` (`RtOp::SUBGROUP_CALLS`' place) of `x` on the CPU,
+/// where each number is a subgroup of one (spec 15.8): `x`, or 0 for an
+/// exclusive sum; a panic when the program's GPU has no subgroups.
+pub(super) fn subgroup(x: i64, which: i64, line: i32) -> i64 {
+    if !kavach_runtime_gpu::features::subgroups() {
+        let call = RtOp::SUBGROUP_CALLS[which.clamp(0, 5) as usize];
+        panic_with(
+            &kavach_runtime_core::gpu_feature_panic(call, "subgroups"),
+            line,
+        );
+    }
+    if which == 1 { 0 } else { x }
 }

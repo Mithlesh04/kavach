@@ -52,6 +52,9 @@ impl Checker<'_> {
             || (module == "system" && name.starts_with("basic_"))
             // Letting a watcher go (spec 14.3).
             || (module == "fs" && matches!(name, "watch_close_id" | "reader_close_id"))
+            // What the program's GPU has needs nothing, as a kernel
+            // doesn't (spec 15.8).
+            || (module == "gpu" && name == "features_id")
             // Letting the machine's events go (spec 14.25).
             || (module == "system" && name == "events_close_id")
             // Taking a tray icon away (spec 14.30).

@@ -87,9 +87,11 @@ fn outside_call(c: &Checker<'_>, e: &Expr) -> Option<String> {
         ExprKind::Try { expr, .. } | ExprKind::Catch { expr, .. } => outside_call(c, expr),
         ExprKind::Call { callee, .. } => match &callee.kind {
             ExprKind::Name(id) if PRINTS.contains(&id.name.as_str()) => Some(id.name.clone()),
-            // A kernel's atomics stay in the program (spec 15.7).
+            // A kernel's atomics and subgroups stay in the program
+            // (spec 15.7, 15.8).
             ExprKind::Field { base, name, .. }
-                if crate::gpu_kernel::ATOMICS.contains(&name.name.as_str())
+                if (crate::gpu_kernel::ATOMICS.contains(&name.name.as_str())
+                    || crate::gpu_subgroup::is_subgroup(&name.name))
                     && is_module(c, base, "gpu") =>
             {
                 None
@@ -332,8 +334,8 @@ impl<'t> Walk<'t> {
     }
 
     fn call(&mut self, c: &Checker<'_>, e: &Expr, callee: &Expr, args: &[Arg]) {
-        // A kernel's atomics (spec 15.7).
-        if self.kernel_atomic(c, callee, args) {
+        // A kernel's atomics and subgroups (spec 15.7, 15.8).
+        if self.kernel_atomic(c, callee, args) || self.kernel_subgroup(c, callee, args) {
             return;
         }
         // WGSL has no rounding to places, nor this choice of how a half

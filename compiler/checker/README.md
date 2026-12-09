@@ -134,6 +134,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/op_impls.rs` | An operator or indexing interface implemented more than once (spec 2.16, decision 0136): which method each use chooses |
 | `src/conform.rs` | A type that says it implements an interface has each of its methods, with the same parameters, `inout`s, errors and types (spec 2.8) |
 | `src/gpu_walk.rs` | The walk over a `gpu fn`'s body: what it may use, with a message naming anything else |
+| `src/gpu_subgroup.rs` | A kernel's subgroup calls (spec 15.8): `gpu.subgroup_add(x)` and its kin, only in a `gpu kernel fn`'s own body, on `Int32`s, `UInt32`s or `Bool`s |
 | `src/always_panics.rs` | Arithmetic that always panics (spec 1.8): division by a known `0`, `+ - *` of known values that can't fit, an index past a known list's end; `1 / 2` warns |
 | `src/always_panics/help.rs` | The help line of an overflow of a type smaller than `Int` (spec 1.8): widen first, or wrap |
 | `src/always_panics/lets.rs` | A `let` whose value is known where it is read (spec 1.8) |

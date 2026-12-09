@@ -38,6 +38,7 @@ mod prelude;
 mod random;
 mod reduce;
 mod render_lists;
+mod subgroup;
 mod targets;
 #[cfg(test)]
 mod tests;

@@ -264,3 +264,45 @@ fn draws_read_their_shared_lists() {
         }
     }
 }
+
+/// Each error of a kernel's subgroup calls (spec 15.8): only in a
+/// kernel's own body, on an `Int32` or `UInt32` (a `Bool` for
+/// `subgroup_all` and `subgroup_any`), one value. An empty text means
+/// the program compiles.
+#[test]
+fn subgroup_calls_say_what_is_wrong() {
+    let cases = [
+        (
+            "gpu kernel fn k(i: Int32, inout xs: [UInt32]) {\n    const s = gpu.subgroup_add(xs[i])\n    const m = gpu.subgroup_min(i) + gpu.subgroup_exclusive_add(1)\n    if gpu.subgroup_all(s > 0) and gpu.subgroup_any(m == 0) {\n        xs[i] = gpu.subgroup_max(s)\n    }\n}",
+            "",
+        ),
+        (
+            "gpu fn f(x: Int32) -> Int32 {\n    gpu.subgroup_add(x)\n}",
+            "works only in a `gpu kernel fn`'s own body",
+        ),
+        (
+            "fn g() -> Int32 {\n    gpu.subgroup_max(Int32(1))\n}",
+            "works only in a `gpu kernel fn`'s own body",
+        ),
+        (
+            "gpu kernel fn k(i: Int32, inout xs: [Float32]) {\n    xs[i] = gpu.subgroup_add(xs[i])\n}",
+            "works on `Int32`s and `UInt32`s",
+        ),
+        (
+            "gpu kernel fn k(i: Int32, inout xs: [Int32]) {\n    const b = gpu.subgroup_all(i)\n}",
+            "expected",
+        ),
+        (
+            "gpu kernel fn k(i: Int32, inout xs: [Int32]) {\n    xs[i] = gpu.subgroup_add(i, i)\n}",
+            "takes one value",
+        ),
+    ];
+    for (code, want) in cases {
+        let src = format!("use std.gpu\n\n{code}\n\nfn main() {{}}\n");
+        let found = first_error(&src);
+        match want {
+            "" => assert_eq!(found, "", "{code}"),
+            want => assert!(found.contains(want), "{code}\n gives: {found}"),
+        }
+    }
+}

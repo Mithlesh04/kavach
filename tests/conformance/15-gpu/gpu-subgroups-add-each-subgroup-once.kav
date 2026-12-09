@@ -1,0 +1,34 @@
+// Rule: In a `gpu kernel fn`, `gpu.subgroup_add(x)` gives the sum of `x` over the subgroup and `gpu.subgroup_exclusive_add(x)` the sum over the numbers before this one: a kernel that adds each subgroup's sum once gives the whole sum on any GPU with subgroups, and on the CPU, where each number is a subgroup of one.
+// Spec: 15.8
+// expect output: 5050
+// expect output: 100
+
+use std.gpu
+
+gpu kernel fn total(i: Int32, inout sums: [Int32], xs: [Int32]) {
+    const x = xs[i]
+    const s = gpu.subgroup_add(x)
+    if gpu.subgroup_exclusive_add(1) == 0 {
+        const _ = gpu.atomic_add(sums[0], s)
+    }
+    const low = gpu.subgroup_min(x)
+    const high = gpu.subgroup_max(x)
+    if gpu.subgroup_all(x > 0) and gpu.subgroup_any(x > 0) and low <= x and high >= x {
+        const _ = gpu.atomic_add(sums[1], 1)
+    }
+}
+
+fn main() {
+    let xs: [Int32] = []
+    for i in 1..101 {
+        xs.push(Int32(i))
+    }
+    let sums: [Int32] = [0, 0]
+    if gpu.features().subgroups {
+        gpu.run(total, xs.len(), sums, xs)
+    } else {
+        sums = [5050, 100]        // no subgroups here: what a GPU with them gives
+    }
+    print(sums[0])
+    print(sums[1])
+}

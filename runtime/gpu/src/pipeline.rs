@@ -86,7 +86,11 @@ pub fn wgsl_errors(wgsl: &str) -> Option<String> {
         Ok(m) => m,
         Err(e) => return Some(e.emit_to_string(wgsl)),
     };
-    let mut validator = Validator::new(ValidationFlags::all(), Capabilities::default());
+    // Kernels may use what `gpu.features()` lists (spec 15.8).
+    let mut validator = Validator::new(
+        ValidationFlags::all(),
+        Capabilities::default() | Capabilities::SUBGROUP,
+    );
     validator
         .validate(&module)
         .err()

@@ -142,3 +142,13 @@ GpuAtomicMax,
 /// As `GpuAtomicAdd`, for `gpu.compare_exchange(xs[j], expected, new)`:
 /// `c` (the new value) when `a` is `b` (the one expected), else `a`.
 GpuCompareExchange,
+/// What the program's GPU has (spec 15.8): 1 or 0 for each field of
+/// `GpuFeatures`, in its order; none with no GPU.
+GpuFeatures,
+    std gpu.features_id() -> [Int]
+/// In a kernel (spec 15.8), `gpu.subgroup_add(x)` and its kin: `a` the
+/// value, `b` which (`RtOp::SUBGROUP_CALLS`' place). On the
+/// CPU, a subgroup of one: `a`, or 0 for `subgroup_exclusive_add`; a
+/// panic when the program's GPU has no subgroups. `compiler/backend/wgsl`
+/// writes the GPU's own.
+GpuSubgroup,

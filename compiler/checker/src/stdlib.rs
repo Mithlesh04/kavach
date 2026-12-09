@@ -141,6 +141,10 @@ impl Checker<'_> {
         if module == "gpu" && crate::gpu_kernel::ATOMICS.contains(&name) {
             return Some(self.atomic_call(name, args, span));
         }
+        // `gpu.subgroup_add(x)` and its kin, in a kernel (15.8).
+        if module == "gpu" && crate::gpu_subgroup::is_subgroup(name) {
+            return Some(self.subgroup_call(name, args, span));
+        }
         // `ai.spent_text` is the catalog's, a hook of `std.ai`.
         if module == "ai" && name != "spent_text" {
             return Some(self.ai_call(name, generics, args, span));
