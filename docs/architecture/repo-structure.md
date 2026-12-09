@@ -61,6 +61,7 @@ kavach/
 │   ├── matrix/             fixed-order and fast products for std.tensor's @ (gemm)
 │   ├── native/             run-time library of native programs
 │   ├── unpack/             packed executables: the format and the C starter
+│   ├── plugin/             kavach-plugin-host, the sandboxed program each plugin runs in
 │   ├── memory/             empty for now (runtime/README.md says where the code is)
 │   ├── tasks/              empty for now
 │   ├── agents/             empty for now

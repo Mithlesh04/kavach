@@ -60,6 +60,7 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/on_threads.rs` | `on threads(n) for …` (spec 4.9): each round a task, at most `n` at once, its slot writes and sums applied in round order |
 | `src/timeouts.rs` | `x.timeout(d)` (spec 9.6): a wait or a network call for at most `d`; `spawn … within d` |
 | `src/processes.rs` | `spawn process f(args)` (spec 9.8): the call run in a child started with the command `kavach run` gives, its lines printed in turn; in the child, running only that call |
+| `src/plugin_child.rs` | A plugin's calls in its host program (spec 8.10): its functions called by name with JSON arguments and a budget of steps, the reply as JSON, and its capability calls sent to the game |
 | `src/channels.rs` | Channels (spec 9.4): `put` waits while full, `take` while empty |
 | `src/value.rs` | Run-time values and how they print |
 | `src/map.rs` | Maps (and sets): insertion order plus a hash index |

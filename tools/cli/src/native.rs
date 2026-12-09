@@ -226,7 +226,9 @@ pub(crate) fn build(
         }
     };
     let exe = kavach_link::Exe { app: Some(&app) };
-    let built = kavach_pipeline::build(&program, &out, exe).and_then(|()| env::write_beside(&out));
+    let built = kavach_pipeline::build(&program, &out, exe)
+        .and_then(|()| env::write_beside(&out))
+        .and_then(|()| host_beside(&compiled, &out));
     let packed = built.and_then(|()| compress.map(|m| pack::pack(&out, m)).transpose());
     match packed {
         Ok(sizes) => {
@@ -241,6 +243,23 @@ pub(crate) fn build(
             ExitCode::from(3)
         }
     }
+}
+
+/// A program that uses `std.plugin` gets its plugins' host program
+/// beside it (spec 8.10), copied from beside `kavach`.
+fn host_beside(compiled: &kavach_driver::Compiled, out: &std::path::Path) -> Result<(), String> {
+    if !compiled.files.iter().any(|f| f.path == "std/plugin.kav") {
+        return Ok(());
+    }
+    let from = kavach_runtime_process::plugins::host_path();
+    let to = out.with_file_name(kavach_runtime_process::plugins::HOST);
+    std::fs::copy(&from, &to).map_err(|e| {
+        format!(
+            "can't put the plugin host `{}` beside the program: {e}; build it with `cargo build -p kavach-plugin-host`",
+            from.display()
+        )
+    })?;
+    Ok(())
 }
 
 /// `kavach run --native`: KIR → Cranelift → machine code, run in memory.

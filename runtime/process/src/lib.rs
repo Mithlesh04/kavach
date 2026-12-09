@@ -19,8 +19,9 @@
 //! each monitor's work area is `monitors.rs` (spec 14.22.3),
 //! opening a link or file with the system's program is `open.rs`
 //! (14.30), the system's secret store is `keychain.rs` (14.30), tray
-//! icons are `tray.rs` (14.30), and a thread's priority is
-//! `priority.rs` (spec 9.9).
+//! icons are `tray.rs` (14.30), a thread's priority is `priority.rs`
+//! (spec 9.9), and plugins' processes and the sandbox their host locks
+//! itself into are `plugins.rs` and `sandbox.rs` (spec 8.10).
 //! Those are the only `unsafe` code here.
 
 use kavach_runtime_core::inbox::{Inbox, Waker};
@@ -226,11 +227,13 @@ pub mod monitors;
 pub mod notify;
 pub mod open;
 pub mod parts;
+pub mod plugins;
 #[cfg(target_os = "linux")]
 pub mod portal;
 pub mod priority;
 #[cfg(windows)]
 mod registry;
+pub mod sandbox;
 mod smbios;
 pub mod tray;
 

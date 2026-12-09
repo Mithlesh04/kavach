@@ -384,3 +384,13 @@ _,
 /// `kavach_runtime_process::priority`).
 MachineThreadPriority,
     std tasks.set_priority_id(level: Int)
+/// A plugin's process (spec 8.10, decision 0219), by its number: start
+/// it with first line `a` (owned) and memory budget `b`; send it line `b`
+/// (owned); its next line within `b` milliseconds, as a list of one, or
+/// none once it has ended (waits); why it ended; end it
+/// (`runtime/native/src/rt_run.rs`, `kavach_runtime_process::plugins`).
+RunPluginOpen,
+RunPluginSend,
+RunPluginNext,
+RunPluginWhy,
+RunPluginClose,

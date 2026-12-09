@@ -90,6 +90,39 @@ impl<'a> Interp<'a> {
                 run::close(id);
                 Value::Unit
             }
+            // A plugin's process (spec 8.10).
+            "plugin_open_id" => {
+                let load = match args.first() {
+                    Some(Value::Str(s)) => s.to_string(),
+                    _ => String::new(),
+                };
+                let memory = match args.get(1) {
+                    Some(Value::Int(n, _)) => (*n).clamp(0, i64::MAX as i128) as i64,
+                    _ => 0,
+                };
+                Value::Int(i128::from(run::plugins::open(&load, memory)), Prim::Int)
+            }
+            "plugin_send_id" => {
+                if let Some(Value::Str(line)) = args.get(1) {
+                    run::plugins::send(id, line);
+                }
+                Value::Unit
+            }
+            "plugin_next_id" => {
+                let wait = match args.get(1) {
+                    Some(Value::Int(n, _)) => (*n).clamp(1, i64::MAX as i128) as i64,
+                    _ => 1,
+                };
+                match run::plugins::next(id, wait) {
+                    Some(line) => list(vec![self.str_value(&line)]),
+                    None => list(Vec::new()),
+                }
+            }
+            "plugin_why_id" => self.str_value(&run::plugins::why(id)),
+            "plugin_close_id" => {
+                run::plugins::close(id);
+                Value::Unit
+            }
             "cpu_ms_id" => Value::Int(i128::from(run::cpu_ms()), Prim::Int),
             _ => Value::Int(i128::from(run::peak_bytes()), Prim::Int),
         })

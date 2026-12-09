@@ -38,6 +38,7 @@ pub(crate) struct World {
     pub(crate) only: Option<Vec<String>>,
     /// The case's secret store (spec 14.30): empty at the start, each
     /// value by its service and name.
+    #[cfg_attr(not(feature = "system"), allow(dead_code))]
     pub(crate) secrets: std::collections::BTreeMap<(String, String), String>,
     /// The case's windows and gamepads (`fake_window.rs`).
     pub(crate) windows: crate::fake_window::Windows,

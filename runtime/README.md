@@ -20,6 +20,7 @@ Code that is linked into every Kavach program and runs alongside it. Written in 
 | [matrix/](matrix/README.md) | The matrix product of `std.tensor`'s `@`: in one fixed order, or fast through `gemm`, on flat lists of numbers (`kavach-runtime-matrix`, decisions 0111 and 0136) |
 | [native/](native/README.md) | The run-time library of native programs: heap values, printing, panics; linked into executables (`kavach-runtime-native`) |
 | [unpack/](unpack/README.md) | Packed executables: the format and the small C starter that unpacks a program built with `kavach build --compress` (`kavach-runtime-unpack`, decision 0081) |
+| [plugin/](plugin/README.md) | `kavach-plugin-host`, the program each plugin runs in, beside the game, locked into a sandbox (spec 8.10, decision 0219) |
 | `memory/` | Empty: kept for allocation, arenas and cycle detection (debug) if they move out of `native/` |
 | `tasks/` | Empty: the task scheduler lives in `core/` (`src/tasks.rs`), its native side in `native/` (`src/rt_tasks.rs`) |
 | `agents/` | Empty: agents' guards (limits, approvals, the audit log) live in `core/` (`src/agents.rs`) and `native/` (`src/rt_agents.rs`) |

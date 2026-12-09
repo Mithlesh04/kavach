@@ -185,6 +185,12 @@ impl<'a> Interp<'a> {
             );
             return Ok(self.simulate(decl.ret.as_ref(), &shown));
         }
+        // In a plugin's host program, outside an agent: the game answers
+        // (spec 8.10).
+        if self.running.is_empty() && self.plugin_ask.is_some() {
+            let named = named_args(decl, &args);
+            return self.plugin_capability(&format!("{cap_name}.{method}"), decl, named);
+        }
         let agent = self.running.last().cloned();
         let implementation = agent.as_ref().and_then(|a| a.impls.get(cap_name)).cloned();
         let (Some(agent), Some(implementation)) = (agent, implementation) else {

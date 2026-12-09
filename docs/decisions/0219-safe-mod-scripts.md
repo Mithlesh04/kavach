@@ -1,8 +1,9 @@
 # 0219. Safe mod scripts: Kavach source in a sandboxed process of its own
 
-- **Status:** Proposed (design only, not built). Option A, plain `pub fn`s, the name `std.plugin`, and an OS sandbox from the start: accepted by a maintainer (2026-12-09). The rest is for a maintainer's review.
+- **Status:** Accepted by a maintainer (2026-12-09): option A, plain `pub fn`s, the name `std.plugin`, an OS sandbox from the start, one sandboxed process for each plugin loaded, a small host program shipped beside the game (on Windows with `win32k` off too), and plugins reading nothing from disk. The defaults (budgets, the memory margin, the watchdog's time) and the older open questions keep the recommendations below, for a maintainer's review.
+- **Built** on Linux (2026-12-09): `std.plugin`, the host program, the protocol, steps, and the Linux sandbox. Windows next; macOS later. Not built yet: a count of each call's bytes that is the same on every machine (the system's memory limit stands in), `inout` parameters and generic interfaces.
 - **Date:** 2026-12-09
-- **Changes, once accepted:** spec [8.10](../spec/08-capabilities-and-agents/10-plugins.md) (new); the `std.plugin` row in spec [14.1](../spec/14-standard-library/01-organization.md); a new crate `runtime/plugin`; new system calls in `runtime/process` and a line for them in AGENTS.md section 8; the glue for `plugin.load` in both backends
+- **Changes:** spec [8.10](../spec/08-capabilities-and-agents/10-plugins.md) (new); the `std.plugin` row in spec [14.1](../spec/14-standard-library/01-organization.md); `stdlib/plugin/plugin.kav`; `compiler/driver/src/plugins/` (the code each `plugin.load` becomes, and what the host checks); `compiler/interp/src/plugin_child.rs`; the host program `runtime/plugin`; `runtime/process/src/plugins.rs`, `sandbox.rs` and `sandbox_linux.rs`, the new system calls, and a line for them in AGENTS.md section 8
 
 ## Context
 
@@ -62,7 +63,9 @@ A second language to specify, check, teach and give tools to, and creators hit i
 
 ### The process: an OS sandbox from the start (accepted)
 
-- **One child process per `plugin.load`.** The child is the game's own executable, started again with a setting that makes it a plugin host before `main` runs: the same Kavach runtime, with the front end and the interpreter built in, and nothing extra to ship.
+- **One child process per `plugin.load`** (accepted): `kavach-plugin-host`, a small program with the front end and the interpreter, built without the system's parts, which `kavach build` puts beside the game (accepted). It loads none of the game's libraries, so on Windows it can turn `win32k` calls off too.
+- **Plugins read nothing from disk** (accepted): the game reads their source and passes it in, and passes what they need through its calls.
+- **`plugin.load<T>` becomes Kavach code before checking:** a type that implements `T` by sending each call to the process, and a function that answers the plugin's capability calls with the game's implementations, written in the call's file with a name that fills the call's place in its line. So the interpreter and both backends run it with nothing of their own; only five runtime functions are new (`process.plugin_*_id`).
 - **The source is checked in the child,** after it is locked down, so the checker never reads a stranger's text with the game's rights. The game gets the errors back.
 - **Calls cross by the child's standard input and output,** as messages of plain data. A call of a method of `T` is one message there and one back. A capability call the mod makes is a message to the game, which runs its implementation on the thread that is waiting for the call, with the game's rights, and sends the answer back. Standard error carries a panic's message, which the game prints.
 - **Budgets twice.** Steps and memory are counted by rule in the child, the same on every machine. The OS limits the child too, in case that counting has a bug: memory (the `memory` budget plus a fixed margin for the interpreter), one core, no child processes, and a watchdog in the game that ends a call taking more than a fixed wall time. An OS limit can differ between machines, so it is only the backstop.
@@ -71,12 +74,12 @@ A second language to specify, check, teach and give tools to, and creators hit i
 | System | Mechanism | What it needs |
 |---|---|---|
 | Windows (first) | The child starts in an **AppContainer** with no capabilities (no network, no user files, no other app's objects), suspended, put in a **job object**, then resumed. The job: one active process (no children), a process memory limit, a hard cap of one core's CPU rate, UI limits (no clipboard, no desktop, no global atoms), killed when the game's handle closes, killed on an unhandled exception. A mitigation policy forbids code made while running. | `CreateProcessW` with an attribute list (`InitializeProcThreadAttributeList`, `UpdateProcThreadAttribute`, `PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES` and `…_MITIGATION_POLICY`), `CreateAppContainerProfile` or `DeriveAppContainerSidFromAppContainerName`, `FreeSid`, and more limits through `SetInformationJobObject`. New `unsafe` calls in `runtime/process`, each with a `SAFETY:` comment. No new crate: two more `windows-sys` features (`Win32_Security_Isolation`, `Win32_System_Pipes`) |
-| Linux (first) | The child is started with `std::process::Command` (no `unsafe` there). Before reading anything, it sets **rlimits** (address space, open files, file size 0, processes 0, core 0), sets `no_new_privs`, applies a **Landlock** rule set that allows no file access where the kernel has it (5.13+), and last a **seccomp-bpf** filter that allows only what the interpreter needs on its pipes (`read`, `write`, `mmap`, `munmap`, `mremap`, `madvise`, `brk`, `futex`, `rt_sigreturn`, `sigaltstack`, `clock_gettime`, `getrandom`, `exit`, `exit_group`) and kills the process on any other call. New user, network and mount **namespaces** where the system allows them; many don't (Ubuntu 24.04 restricts them), so they are a layer added when present, and seccomp is the wall that is always there. | `setrlimit`, `prctl`, `seccomp` (by `syscall`), the three `landlock_*` system calls (by `syscall`), `unshare`. New `unsafe` calls in `runtime/process`, each with a `SAFETY:` comment. No new crate: `libc` has the numbers and structures; the BPF filter is a short table written by hand, not `seccompiler` |
+| Linux (first) | The child is started with `std::process::Command` (no `unsafe` there). Before reading anything, it sets **rlimits** (address space, open files, file size 0, processes 0, core 0), sets `no_new_privs`, applies a **Landlock** rule set that allows no file access where the kernel has it (5.13+), and last a **seccomp-bpf** filter, on every thread, that allows only what the interpreter needs on its pipes (`read`, `write`, memory without `PROT_EXEC`, `futex`, signals to itself, the clock, `getrandom`, `exit`), refuses with `EPERM` the calls that only look (opening or reading a file's details), and kills the process on any other call. Namespaces were left out: many systems refuse them (Ubuntu 24.04), and seccomp is the wall that is always there. | `setrlimit`, `prctl`, `getpid`, `seccomp` (by `syscall`), the two `landlock_*` system calls (by `syscall`). New `unsafe` calls in `runtime/process`, each with a `SAFETY:` comment. No new crate: `libc` has the numbers and structures; the BPF filter is a short table written by hand, not `seccompiler` |
 | macOS (later) | `sandbox_init` with a profile that denies everything but the pipes and memory, plus rlimits as on Linux. | `sandbox_init`, an `extern "C"` function of the system's `libsandbox`, deprecated by Apple but used by browsers: new `unsafe`. No new crate |
 
 Systems with no child processes (the browser playground, consoles, iOS) have no `std.plugin`: `plugin.load` fails with `Rejected`, saying the system can't sandbox it.
 
-**Built first:** Windows and Linux together (the game ships there first, and the Steam Deck is Linux); macOS after them.
+**Built first:** Linux (2026-12-09), then Windows; macOS after them.
 
 ### Costs, to measure before building
 
@@ -95,7 +98,7 @@ So a mod that makes 100 capability calls in one event costs a few ms on Windows.
 - Mods are source, so a person can review them, and every machine can compare their hashes before a co-op job.
 - Each call costs a pipe's round trip on top of the interpreter. Scripts that run on events are fine; per-entity work each frame stays in the game.
 - `runtime/process` gets new `unsafe` system calls; AGENTS.md section 8 names them when this record is accepted.
-- The game's executable must be readable from an AppContainer on Windows. Under `Program Files` it is; a game folder elsewhere (a Steam library on another drive) needs read access granted to the container.
+- The host program must be readable from an AppContainer on Windows. Under `Program Files` it is; a game folder elsewhere (a Steam library on another drive) needs read access granted to the container.
 - The interpreter in the child must stay on one thread, and need no system call outside the seccomp list. Hostile tests (mods that try every forbidden thing, and a child that tries each blocked system call) go with the build.
 
 ## Alternatives considered
@@ -103,7 +106,7 @@ So a mod that makes 100 capability calls in one event costs a few ms on Windows.
 The options above. Also:
 
 - **The interpreter inside the game's own process, with the OS sandbox later:** the first draft of this record. Cheaper calls, but a bug in the checker or the interpreter would be a hole. The maintainer chose the sandbox from the start.
-- **A small plugin-host executable shipped beside the game,** with only the runtime and the interpreter: it would not load the game's DLLs (`user32`, the GPU, Jolt), so on Windows it could also turn off `win32k` system calls, as browsers do. But it is a second file to build, ship and sign. Kept as a later step if the same executable proves too wide.
+- **The game's own executable as the host,** started again in a mode of its own: nothing extra to ship, but it loads the game's libraries (`user32`, the GPU, Jolt), so `win32k` calls can't be turned off, and it links everything the game does. A maintainer chose the small host program (2026-12-09).
 - **`seccompiler` and `landlock` crates** for Linux: tidier code, but new dependencies, each needing its own record. The system calls are few enough to write with `libc`.
 - **Mods under an agent's `limit`s** (8.3): limit windows are measured in wall time, which differs between machines and breaks lockstep. The game counts in its capability's implementation instead.
 - **Granting built-in capabilities** (`Fs.read("mods/heist")`): then the game's grant must be read together with Kavach's narrowing rules to know what a mod can do, and the sandbox would have to open holes for it.

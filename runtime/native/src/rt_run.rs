@@ -122,6 +122,28 @@ crate::rt_data::entry!(kv_rt_run, |op, a, b, c, code, line| {
             0
         }
         RtOp::RunCpu => run::cpu_ms(),
+        // A plugin's process (spec 8.10): `a` its first line (owned) and
+        // `b` its memory; the others `a` its number.
+        RtOp::RunPluginOpen => {
+            let load = str_of(a);
+            release(a);
+            run::plugins::open(&load, b)
+        }
+        RtOp::RunPluginSend => {
+            let line = str_of(b);
+            release(b);
+            run::plugins::send(a, &line);
+            0
+        }
+        RtOp::RunPluginNext => match run::plugins::next(a, b) {
+            Some(line) => texts(&[&line], code),
+            None => texts(&[], code),
+        },
+        RtOp::RunPluginWhy => new_str(run::plugins::why(a), type_of(code)),
+        RtOp::RunPluginClose => {
+            run::plugins::close(a);
+            0
+        }
         // `a` the link or path (owned), handed to the system's program
         // (spec 14.30), unless the target or this code's `Process` refuses.
         RtOp::RunOpen => {

@@ -1,0 +1,22 @@
+[package]
+name = "kavach-plugin-host"
+description = "The program a plugin runs in, beside the game, locked into a sandbox (spec 8.10, decision 0219)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "kavach-plugin-host"
+path = "src/main.rs"
+
+[dependencies]
+kavach-driver = { path = "../../compiler/driver" }
+# Without the system's parts: a plugin reaches nothing but the game.
+kavach-interp = { path = "../../compiler/interp", default-features = false }
+kavach-runtime-core = { path = "../core", default-features = false }
+kavach-runtime-process = { path = "../process" }
+
+[lints]
+workspace = true

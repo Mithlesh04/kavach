@@ -74,6 +74,7 @@ mod parallel_map;
 mod partial_values;
 mod patterns;
 mod places;
+mod plugin_child;
 mod processes;
 mod provided;
 mod reads;
@@ -138,6 +139,7 @@ mod value;
 mod wide;
 
 use kavach_driver::Compiled;
+pub use plugin_child::{Ask, Calls, serve_plugin};
 pub use processes::set_restart;
 pub use run::{longest_running, stop_generated_case};
 use std::sync::Arc;

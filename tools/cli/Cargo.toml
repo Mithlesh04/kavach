@@ -24,6 +24,7 @@ kavach-pipeline = { path = "../../compiler/pipeline" }
 kavach-svd = { path = "../svd" }
 kavach-runtime-core = { path = "../../runtime/core" }
 kavach-runtime-native = { path = "../../runtime/native" }
+kavach-runtime-process = { path = "../../runtime/process" }
 kavach-runtime-net = { path = "../../runtime/net" }
 kavach-runtime-tracy = { path = "../../runtime/tracy" }
 kavach-runtime-unpack = { path = "../../runtime/unpack" }

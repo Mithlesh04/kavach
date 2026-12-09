@@ -1,0 +1,107 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.plugin (spec 8.10, decision 0219): Kavach source loaded while the
+// program runs, in a sandboxed process of its own. `plugin.load<T>` is
+// made into a call of code written for it when the program is compiled
+// (`compiler/driver/src/plugins`); that code is built on this file: a
+// plugin's process by its number, and its lines as JSON.
+
+use std.json
+use std.process
+
+/// Why a plugin wasn't loaded: each error its check found, or why its
+/// process couldn't start, as a line.
+pub type PluginError = Rejected(errors: [String])
+
+/// A refused call, as a reply's JSON has it.
+type Refusal = Denied(reason: String)
+
+/// What the plugin's process says.
+type FromHost = Loaded | Rejected(errors: [String]) | Reply(json: String) | Ask(call: String, args: String)
+
+/// What the game says to it.
+type ToHost = Call(method: String, args: String) | Answer(json: String)
+
+/// The first line: what to check, and each call's steps.
+type Load {
+    name: String
+    host: String
+    checks: String
+    source: String
+    steps: Int
+}
+
+/// The longest a call may take, in milliseconds, before the game ends
+/// the plugin's process (spec 8.10): a backstop to its steps.
+const call_ms = 10_000
+
+/// A plugin's process. It ends when its last holder lets go.
+pub type Conn: Drop {
+    id: Int
+    name: String
+
+    /// Calls the plugin's function `method` with `args` (JSON), answering
+    /// its capability calls with `serve`: the reply's JSON.
+    pub fn call(self, method: String, args: String, serve: fn(String, String) -> String) -> String {
+        process.plugin_send_id(self.id, json.stringify(ToHost.Call(method: method, args: args)))
+        while true {
+            const lines = process.plugin_next_id(self.id, call_ms)
+            if lines.len() == 0 {
+                return refuse(`{self.name}: {process.plugin_why_id(self.id)}`)
+            }
+            const m = json.decode<FromHost>(lines[0]) catch e => return refuse(`{self.name}: {e}`)
+            match m {
+                FromHost.Reply(json) => {
+                    return json
+                },
+                FromHost.Ask(call, args) => {
+                    const answer = serve(call, args)
+                    process.plugin_send_id(self.id, json.stringify(ToHost.Answer(json: answer)))
+                },
+                _ => {
+                    return refuse(`{self.name}: an answer out of turn`)
+                },
+            }
+        }
+        refuse(`{self.name}: no answer`)
+    }
+
+    fn drop(self) {
+        process.plugin_close_id(self.id)
+    }
+}
+
+/// Starts a plugin's process and has it check `source`, with `host`'s
+/// declarations and `checks`; `steps` for each call and `memory` bytes.
+pub fn open(name: String, source: String, host: String, checks: String, steps: Int, memory: Int) -> Conn ! PluginError {
+    const load = json.stringify(Load(name: name, host: host, checks: checks, source: source, steps: steps))
+    const id = process.plugin_open_id(load, memory)
+    const conn = Conn(id: id, name: name)
+    const lines = process.plugin_next_id(id, 60_000)
+    if lines.len() == 0 {
+        fail PluginError.Rejected(errors: [`{name}: {process.plugin_why_id(id)}`])
+    }
+    const m = json.decode<FromHost>(lines[0]) catch e => fail PluginError.Rejected(errors: [`{name}: {e}`])
+    match m {
+        FromHost.Loaded => conn,
+        FromHost.Rejected(errors) => fail PluginError.Rejected(errors: errors),
+        _ => fail PluginError.Rejected(errors: [`{name}: an answer out of turn`]),
+    }
+}
+
+/// `value` as JSON.
+pub fn encode<T>(value: T) -> String {
+    json.stringify(value)
+}
+
+/// A `T` read from JSON.
+pub fn decode<T>(text: String) -> T ! JsonError {
+    try json.decode<T>(text)
+}
+
+/// A reply that refuses, saying why.
+pub fn refuse(reason: String) -> String {
+    json.stringify(Refusal.Denied(reason: reason))
+}

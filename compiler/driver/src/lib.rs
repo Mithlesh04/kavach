@@ -27,6 +27,7 @@ mod literal_values;
 mod lock_file;
 mod operators;
 mod options;
+pub mod plugins;
 mod project;
 mod regex_literals;
 mod render;
@@ -211,6 +212,8 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
             s.module = module.to_string();
         }
     }
+    // `plugin.load` calls, made into Kavach code (spec 8.10).
+    let plugin_problems = plugins::expand(&mut sources);
     // Only the modules the program uses (decision 0024).
     let used = std_modules::used(&sources);
     sources.extend(used);
@@ -289,6 +292,14 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         .map(|e| error(e.code, &e.message, e.span))
         .collect();
     let syntax_errors = messages.len();
+    for p in plugin_problems {
+        let at = files[p.source].start + p.at;
+        messages.push(error(
+            Code::Check,
+            &p.text,
+            Span::new(at as usize, at as usize),
+        ));
+    }
     messages.extend((resolution.errors.iter()).map(|e| error(e.code, &e.message, e.span)));
     // A test file with no module beside it (spec 11.8).
     for (f, s) in files.iter().zip(&sources) {

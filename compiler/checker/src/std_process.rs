@@ -36,6 +36,15 @@ impl Checker<'_> {
             "exit_id" => (vec![id], Ty::List(Box::new(int))),
             "kill_id" | "close_id" => (vec![id], Ty::Unit),
             "peak_bytes_id" | "cpu_ms_id" => (vec![], int),
+            // A plugin's process (spec 8.10): started with its first line
+            // and a memory budget, a line sent, the next line it printed
+            // within a time (`[]` once it has ended), why it ended, and
+            // ending it.
+            "plugin_open_id" => (vec![p("load", &string), p("memory", &int)], int),
+            "plugin_send_id" => (vec![id, p("line", &string)], Ty::Unit),
+            "plugin_next_id" => (vec![id, p("wait_ms", &int)], texts),
+            "plugin_why_id" => (vec![id], string),
+            "plugin_close_id" => (vec![id], Ty::Unit),
             _ => return None,
         })
     }
