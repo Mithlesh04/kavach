@@ -116,13 +116,34 @@ impl Scheduler {
     /// Spins until it is `me`'s turn, for `SPIN` at most, unless enough
     /// threads spin already.
     fn spin_for(&self, me: TaskId, worker: usize) {
+        let now = &self.shards[worker].running_now;
+        self.spin_until(|| now.load(Ordering::Acquire) == me);
+    }
+
+    /// Spins until `done()`, for `SPIN` at most, unless enough threads
+    /// spin already: a thread about to sleep for something another
+    /// thread will soon do (its turn, a call on the pool) sees it in well
+    /// under a microsecond, where waking it would take several.
+    pub(super) fn spin_until(&self, done: impl Fn() -> bool) {
         if self.spinners.fetch_add(1, Ordering::AcqRel) < self.max_spinners {
             let start = Instant::now();
-            let now = &self.shards[worker].running_now;
-            while now.load(Ordering::Acquire) != me && start.elapsed() < SPIN {
+            while !done() && start.elapsed() < SPIN {
                 std::hint::spin_loop();
             }
         }
         self.spinners.fetch_sub(1, Ordering::AcqRel);
+    }
+}
+
+/// Spins until `done()`, for `SPIN` at most, where more than one core can
+/// run the program: for a thread of the runtime's own about to sleep
+/// (the pool's, `blocking.rs`).
+pub(super) fn spin_alone(done: impl Fn() -> bool) {
+    static SPINS: OnceLock<bool> = OnceLock::new();
+    if *SPINS.get_or_init(|| max_spinners() > 0) {
+        let start = Instant::now();
+        while !done() && start.elapsed() < SPIN {
+            std::hint::spin_loop();
+        }
     }
 }

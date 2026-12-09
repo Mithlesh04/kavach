@@ -21,6 +21,8 @@ use corosensei::{Coroutine, CoroutineResult, Yielder};
 use kavach_runtime_core::tasks::{Host, TaskId};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
+use std::hash::BuildHasherDefault;
+use std::time::{Duration, Instant};
 
 mod stacks;
 
@@ -121,15 +123,22 @@ impl Context {
     }
 }
 
-/// A coroutine task, and its context while it doesn't run.
+/// A coroutine task, its context while it doesn't run, and how long
+/// tasks ran on its stack since the stack was last looked at
+/// (`stacks.rs`).
 struct Hosted {
     co: Co,
     context: Context,
+    ran: Duration,
 }
+
+/// The host's coroutines by task id, hashed fast: the ids are the
+/// scheduler's, not a program's input.
+type Table = HashMap<TaskId, Hosted, BuildHasherDefault<crate::hashing::FastHasher>>;
 
 thread_local! {
     /// The host's coroutines that aren't running.
-    static HOSTED: RefCell<HashMap<TaskId, Hosted>> = RefCell::new(HashMap::new());
+    static HOSTED: RefCell<Table> = RefCell::new(Table::default());
     /// The coroutine running now, if any.
     static CURRENT: Cell<Option<TaskId>> = const { Cell::new(None) };
     /// The running coroutine's yielder (a `*const Yielder<(), ()>`).
@@ -195,7 +204,7 @@ fn outside_coroutines() -> bool {
 /// Starts task `id` as a coroutine running `body`, its first turn to come
 /// from the scheduler. `false` when no stack could be made.
 pub(crate) fn start(id: TaskId, body: impl FnOnce() + 'static) -> bool {
-    let Some(stack) = stacks::take(crate::STACK_SIZE) else {
+    let Some((stack, ran)) = stacks::take(crate::STACK_SIZE) else {
         return false;
     };
     let co = Coroutine::with_stack(stack, move |y: &Yielder<(), ()>, ()| {
@@ -205,6 +214,7 @@ pub(crate) fn start(id: TaskId, body: impl FnOnce() + 'static) -> bool {
     let hosted = Hosted {
         co,
         context: Context::default(),
+        ran,
     };
     HOSTED.with(|h| h.borrow_mut().insert(id, hosted));
     // Its turn wakes the host, wherever the host waits.
@@ -241,7 +251,9 @@ fn resume(t: TaskId) {
     // With a profiler on, the task's spans go on a row of its own
     // (decision 0175).
     kavach_runtime_core::profiler::enter(t);
+    let start = Instant::now();
     let result = hosted.co.resume(());
+    hosted.ran += start.elapsed();
     kavach_runtime_core::profiler::leave();
     CURRENT.set(None);
     hosted.context = Context::take();
@@ -255,6 +267,6 @@ fn resume(t: TaskId) {
         CoroutineResult::Yield(()) => {
             HOSTED.with(|h| h.borrow_mut().insert(t, hosted));
         }
-        CoroutineResult::Return(()) => stacks::give(hosted.co.into_stack()),
+        CoroutineResult::Return(()) => stacks::give(hosted.co.into_stack(), hosted.ran),
     }
 }

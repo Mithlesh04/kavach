@@ -1,0 +1,51 @@
+use std.cli
+use std.time
+
+// What starting a task and waiting for it costs (spec 9.1): tasks that
+// do nothing, spawned and waited for one at a time, then many spawned at
+// once and waited for in order. Arguments: tasks (default 100,000), how
+// many at once (default 2,000) and rounds (default 5). Each line is the
+// nanoseconds per task of one round.
+
+fn one_at_a_time(tasks: Int) -> Int ! Error {
+    let total = 0
+    for i in 0..tasks {
+        const t = spawn { i }
+        total += try t.wait()
+    }
+    total
+}
+
+fn many_at_once(tasks: Int, batch: Int) -> Int ! Error {
+    let total = 0
+    for _ in 0..tasks / batch {
+        let started: [Task<Int>] = []
+        for i in 0..batch {
+            started.push(spawn { i })
+        }
+        for t in started {
+            total += try t.wait()
+        }
+    }
+    total
+}
+
+fn ns_each(start: Int, tasks: Int) -> Int {
+    (time.monotonic_ns() - start) / tasks
+}
+
+fn main() ! Error uses Env, Console {
+    const args = cli.args()
+    const tasks = if args.len() > 0 { Int(args[0]) catch 100_000 } else { 100_000 }
+    const batch = if args.len() > 1 { Int(args[1]) catch 2_000 } else { 2_000 }
+    const rounds = if args.len() > 2 { Int(args[2]) catch 5 } else { 5 }
+    print(`tasks {tasks}, at once {batch}`)
+    for r in 0..rounds {
+        const a = time.monotonic_ns()
+        const one = try one_at_a_time(tasks)
+        const one_ns = ns_each(a, tasks)
+        const b = time.monotonic_ns()
+        const many = try many_at_once(tasks, batch)
+        print(`round {r}: one at a time {one_ns} ns, {batch} at once {ns_each(b, tasks)} ns ({one > 0 and many > 0})`)
+    }
+}

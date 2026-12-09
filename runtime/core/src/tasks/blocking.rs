@@ -10,9 +10,16 @@
 //! quick the call, so the order of turns doesn't hang on how fast the
 //! disk is. Then it waits for the call as for a socket (`wait_io`): the
 //! pool's thread wakes it.
+//!
+//! Waking a sleeping thread costs more than a small read, and a call
+//! makes two wake-ups: the pool's thread, then the task's. So where more
+//! than one core runs the program, a pool thread spins a moment for the
+//! next call before it sleeps, and a task with nothing else to run spins a
+//! moment for its call's result (`turns.rs`).
 
 use super::{Scheduler, Stop, TaskId};
 use std::collections::VecDeque;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, OnceLock};
 use std::time::Instant;
 
@@ -21,18 +28,23 @@ const THREADS: usize = 4;
 
 type Job = Box<dyn FnOnce() + Send>;
 
-/// The calls waiting for a thread, how many threads wait for a call, and
-/// how many there are.
+/// The calls waiting for a thread, how many threads wait for a call (and
+/// of those, how many sleep), and how many there are.
 #[derive(Default)]
 struct Jobs {
     queue: VecDeque<Job>,
     idle: usize,
+    asleep: usize,
     threads: usize,
 }
 
 struct Pool {
     jobs: Mutex<Jobs>,
     more: Condvar,
+    /// The queue's length, for a thread spinning without the lock.
+    queued: AtomicUsize,
+    /// Whether a thread spins for the next call: one at most.
+    spinning: AtomicBool,
 }
 
 static POOL: OnceLock<Pool> = OnceLock::new();
@@ -47,9 +59,12 @@ fn submit(job: Job) {
     let pool = POOL.get_or_init(|| Pool {
         jobs: Mutex::new(Jobs::default()),
         more: Condvar::new(),
+        queued: AtomicUsize::new(0),
+        spinning: AtomicBool::new(false),
     });
     let mut jobs = lock(&pool.jobs);
     jobs.queue.push_back(job);
+    pool.queued.store(jobs.queue.len(), Ordering::Release);
     if jobs.idle == 0 && jobs.threads < THREADS {
         let started = std::thread::Builder::new()
             .name("kavach-files".into())
@@ -58,6 +73,7 @@ fn submit(job: Job) {
             jobs.threads += 1;
         } else if jobs.threads == 0 {
             let job = jobs.queue.pop_back();
+            pool.queued.store(jobs.queue.len(), Ordering::Release);
             drop(jobs);
             if let Some(job) = job {
                 job();
@@ -65,7 +81,10 @@ fn submit(job: Job) {
             return;
         }
     }
-    pool.more.notify_one();
+    // A spinning thread sees the call without a signal.
+    if jobs.asleep > 0 {
+        pool.more.notify_one();
+    }
 }
 
 /// A pool thread: runs calls as they come, for as long as the program.
@@ -73,22 +92,34 @@ fn serve(pool: &'static Pool) {
     let mut jobs = lock(&pool.jobs);
     loop {
         if let Some(job) = jobs.queue.pop_front() {
+            pool.queued.store(jobs.queue.len(), Ordering::Release);
             drop(jobs);
             job();
             jobs = lock(&pool.jobs);
             continue;
         }
         jobs.idle += 1;
-        jobs = pool.more.wait(jobs).unwrap_or_else(|e| e.into_inner());
+        if !pool.spinning.swap(true, Ordering::AcqRel) {
+            drop(jobs);
+            super::turns::spin_alone(|| pool.queued.load(Ordering::Acquire) > 0);
+            pool.spinning.store(false, Ordering::Release);
+            jobs = lock(&pool.jobs);
+        }
+        if jobs.queue.is_empty() {
+            jobs.asleep += 1;
+            jobs = pool.more.wait(jobs).unwrap_or_else(|e| e.into_inner());
+            jobs.asleep -= 1;
+        }
         jobs.idle -= 1;
     }
 }
 
 /// A call's result, once the pool has it, and the wait its task is in
-/// for it, once it waits.
+/// for it, once it waits; `done` once the result is there, for a task
+/// spinning without the lock.
 struct Slot<T> {
-    value: Option<T>,
-    waiting: Option<u64>,
+    value: Mutex<(Option<T>, Option<u64>)>,
+    done: AtomicBool,
 }
 
 impl Scheduler {
@@ -106,17 +137,18 @@ impl Scheduler {
         if super::HOLDING.get() > 0 {
             return Ok(call());
         }
-        let slot = Arc::new(Mutex::new(Slot {
-            value: None,
-            waiting: None,
-        }));
+        let slot = Arc::new(Slot {
+            value: Mutex::new((None, None)),
+            done: AtomicBool::new(false),
+        });
         let (sched, theirs) = (Arc::clone(self), Arc::clone(&slot));
         submit(Box::new(move || {
             let value = call();
             let waiting = {
-                let mut s = lock(&theirs);
-                s.value = Some(value);
-                s.waiting
+                let mut s = lock(&theirs.value);
+                s.0 = Some(value);
+                theirs.done.store(true, Ordering::Release);
+                s.1
             };
             if let Some(wait) = waiting {
                 sched.wake_from_thread(me, wait);
@@ -127,13 +159,18 @@ impl Scheduler {
             Ok(()) | Err(Stop::TimedOut) => {}
             Err(stop) => return Err(stop),
         }
+        // With no other task ready, the result may come before a sleep
+        // would end.
+        if self.lock_of(me).ready.is_empty() {
+            self.spin_until(|| slot.done.load(Ordering::Acquire));
+        }
         loop {
             {
-                let mut s = lock(&slot);
-                if let Some(value) = s.value.take() {
+                let mut s = lock(&slot.value);
+                if let Some(value) = s.0.take() {
                     return Ok(value);
                 }
-                s.waiting = Some(self.next_wait(me));
+                s.1 = Some(self.next_wait(me));
             }
             self.lock_of(me).io_waiting += 1;
             let waited = self.wait(me, None, None, false);

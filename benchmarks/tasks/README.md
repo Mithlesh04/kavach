@@ -8,6 +8,7 @@ Tasks that only compute, run one by one and with `parallel_map` ([spec 9](../../
 | [cpp/parallel-map.cpp](cpp/parallel-map.cpp) | The same in C++: one by one, then a `std::thread` per sum |
 | [kavach/shared.kav](kavach/shared.kav) | What `Shared.get` and `update` cost ([spec 6.2](../../docs/spec/06-memory.md#62-level-2-shared-state)), against a plain variable doing the same work: on one task, beside busy `spawn cores` workers, and from many workers at once |
 | [kavach/file-reads.kav](kavach/file-reads.kav) | 2,000 small files read with `fs.read_bytes`: one by one, then a task per file ([spec 9.7](../../docs/spec/09-concurrency/07-taking-turns.md)) |
+| [kavach/spawn-wait.kav](kavach/spawn-wait.kav) | What starting a task and waiting for it costs: 100,000 tasks that do nothing, one at a time, then 2,000 (or 1,000) at once |
 
 ## Results
 
@@ -81,5 +82,25 @@ In the interpreter: one by one 72–126 ms, a task per file 358–471 ms.
 
 - Before any task exists, a file call runs where it is made: about 15 µs a file. Once tasks exist, each call goes to the pool of file threads and back: about 45 µs. The two thread wake-ups cost more than the read.
 - A task per file costs about what 2,000 empty tasks cost: the reads add 6–8 ms. The worker spends its time starting and joining tasks, so the pool's four threads keep up and calls never queue.
-- So batching calls on the pool changes nothing here. It was tried (to-do step 7 item 3, task T-G-47): a pool thread took up to 32 queued calls and woke their tasks together. Task per file stayed at 73 ms and one by one at 89 ms, against 73.5 and 91 without it, so it was not kept. What would help is a cheaper task start and join, and a cheaper hand-off to the pool and back.
+- So batching calls on the pool changes nothing here. It was tried (to-do step 7 item 3, task T-G-47): a pool thread took up to 32 queued calls and woke their tasks together. Task per file stayed at 73 ms and one by one at 89 ms, against 73.5 and 91 without it, so it was not kept. What would help is a cheaper task start and join, and a cheaper hand-off to the pool and back: both were done next ([below](#results-starting-and-waiting-for-tasks)).
+
+## Results: starting and waiting for tasks
+
+Measured 2026-12-09 on branch `sp-spawn` (base commit cd3cad4b7) on the build server: AMD EPYC 7452 in Docker, shared with other jobs. Release build of `kavach`; `kavach build` with LLVM. One core is `taskset -c 40`; all cores are 8 CPUs, `taskset -c 40-47`. Three runs of five rounds (`spawn-wait.kav 100000 2000 5`, `file-reads.kav 2000 4096 5`); medians of rounds 1–4, which skip the first round's new stacks. Each spawn-wait cell is nanoseconds per task; file-reads cells are milliseconds for 2,000 files.
+
+| Case | 1 core before | 1 core after | 8 cores before | 8 cores after |
+|---|---|---|---|---|
+| `spawn` and `.wait()`, one at a time | 4,000 | 1,430 | 2,820 | 1,410 |
+| 2,000 tasks at once, then each waited for | 47,000 | 1,500 | 33,400 | 1,430 |
+| Files one by one, once tasks exist | 78 | 62 | 95 | 47 |
+| A task per file | 150 | 43 | 76 | 12 |
+
+One by one before any task exists (a file call where it is made) stays 32 ms. 1,000 tasks at once cost 1,200 ns each after.
+
+**Where the time went** (profiled with `perf` and `strace` on the server's host):
+
+- **New stacks.** A task's coroutine takes a stack kept from an ended task, and a host kept 16. With 2,000 tasks alive, 1,984 got a new 512 MB reservation each: `mmap`, `mprotect`, `madvise`, page faults for the stack and its page tables, then `munmap`. That was 30–45 µs a task. A host now keeps up to 4,096 stacks, those that stayed within 64 KB (`runtime/native/src/rt_coroutines/stacks.rs`). It never keeps more than it had tasks at once, as stacks come back only from tasks that ended.
+- **Looking at a stack's depth.** Half of a spawn and its wait was in the kernel, for its one system call: `mincore`, which tells whether a stack grew too deep to keep. A stack grows only by the system mapping a page for it, about a microsecond each, so it is now looked at only once tasks have run 10 µs on it since the last look. That halved the one-at-a-time cost.
+- **The coroutine table** hashed task ids with SipHash; it uses the runtime's fast hash now. A small part.
+- **The file pool.** A call made two wake-ups: the pool's thread, then the task's. Where more than one core runs the program, a pool thread now spins up to 50 µs for the next call before it sleeps, and a task with nothing else ready spins up to 50 µs for its call's result, as threads already spin for their turn (`runtime/core/src/tasks/blocking.rs`). On one core nothing spins, and the gain there comes from the stacks and from no longer signalling a pool thread that isn't asleep.
 
