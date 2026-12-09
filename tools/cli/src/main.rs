@@ -171,15 +171,8 @@ fn cli() -> ExitCode {
             })
         }
         ["test", path, rest @ ..] => test(path, rest),
-        ["check", path] => match load(path) {
-            Ok(c) => {
-                gpu_notes(&c);
-                let shown = kavach_driver::relative_path(std::path::Path::new(path));
-                eprintln!("{shown}: no errors");
-                ExitCode::SUCCESS
-            }
-            Err(code) => code,
-        },
+        // A board's `no_heap` profile is checked too (spec 10.19).
+        ["check", path] => board::check(path),
         // A setting that stops the check is a message too (spec 13.6).
         ["check", "--format", "json", path] => match kavach_pipeline::check_file(path, false) {
             // C files a package can't use are a setting's message too.
@@ -359,7 +352,7 @@ fn config(path: &str) -> Result<kavach_driver::Config, ExitCode> {
 /// round, and why (spec 15.2): not the standard library's, which the
 /// program can't change. This takes lowering the program, so only a
 /// program with GPU work pays.
-fn gpu_notes(c: &Compiled) {
+pub(crate) fn gpu_notes(c: &Compiled) {
     if c.gpu_maps.is_empty() {
         return;
     }

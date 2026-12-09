@@ -93,22 +93,48 @@ fn named(path: &str) -> PathBuf {
     PathBuf::from(format!("{name}.elf"))
 }
 
+/// `kavach check`: the program's errors, and for a project with a board
+/// the lines its `no_heap` profile refuses (spec 10.19).
+pub(crate) fn check(path: &str) -> ExitCode {
+    let compiled = match crate::load(path) {
+        Ok(c) => c,
+        Err(code) => return code,
+    };
+    crate::gpu_notes(&compiled);
+    match board_of(path) {
+        Ok(Some(_)) => {
+            if let Err(e) = kavach_pipeline::board_program(&compiled) {
+                return reported(&compiled, path, e);
+            }
+        }
+        Ok(None) => {}
+        Err(code) => return code,
+    }
+    let shown = kavach_driver::relative_path(std::path::Path::new(path));
+    eprintln!("{shown}: no errors");
+    ExitCode::SUCCESS
+}
+
 /// Checks the program for the `no_heap` profile and builds it into `file`.
 fn built(path: &str, file: &std::path::Path, board: &Board) -> Result<(), ExitCode> {
     let compiled = crate::load(path)?;
-    match kavach_pipeline::build_board(&compiled, board, file) {
-        Ok(()) => Ok(()),
-        Err(BoardError::Unsupported(u)) => Err(crate::native::unsupported(&compiled, path, &u)),
-        Err(BoardError::NoHeap(lines)) => {
+    kavach_pipeline::build_board(&compiled, board, file).map_err(|e| reported(&compiled, path, e))
+}
+
+/// Says why a board build stopped, and gives the exit code.
+fn reported(compiled: &kavach_driver::Compiled, path: &str, e: BoardError) -> ExitCode {
+    match e {
+        BoardError::Unsupported(u) => crate::native::unsupported(compiled, path, &u),
+        BoardError::NoHeap(lines) => {
             for (line, why) in lines {
-                let (shown, at) = crate::native::place(&compiled, path, line);
+                let (shown, at) = crate::native::place(compiled, path, line);
                 eprintln!("error: {why}\n --> {shown}:{at}\n");
             }
-            Err(ExitCode::from(1))
+            ExitCode::from(1)
         }
-        Err(BoardError::Failed(e)) => {
+        BoardError::Failed(e) => {
             eprintln!("error: {e}");
-            Err(ExitCode::from(3))
+            ExitCode::from(3)
         }
     }
 }
