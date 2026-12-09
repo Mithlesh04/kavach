@@ -68,10 +68,7 @@ pub fn decode(text: &str, url: bool) -> Result<Vec<u8>, Base64Fail> {
     if body.contains(&'=') || pads_wrong {
         return Err(Base64Fail::BadPadding);
     }
-    let values: Vec<u32> = body
-        .iter()
-        .map(|c| value(*c).unwrap_or(0) as u32)
-        .collect();
+    let values: Vec<u32> = body.iter().map(|c| value(*c).unwrap_or(0) as u32).collect();
     let mut out = Vec::with_capacity(values.len() * 3 / 4);
     for group in values.chunks(4) {
         let n = group

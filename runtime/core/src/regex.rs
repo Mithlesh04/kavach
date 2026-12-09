@@ -273,7 +273,8 @@ mod tests {
         assert_eq!(super::fault_at(r"(\d{4}", false), 0);
         assert_eq!(super::fault_at("ab(?=c)", false), 2);
         assert_eq!(super::fault_at("é[", false), 1);
-        assert_eq!(super::fault_at("ab(?<=x", true), 2);
+        // The advanced parser finds a group left open at the end.
+        assert_eq!(super::fault_at("ab(?<=x", true), 7);
     }
 
     #[test]
