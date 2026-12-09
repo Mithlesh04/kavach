@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: std.system.cores, env.KAVACH_CORES
-// Known-bug: not built (spec 4.9)
 // Env: KAVACH_SERIAL=1 KAVACH_CORES=2
 // expect output: 1
 
