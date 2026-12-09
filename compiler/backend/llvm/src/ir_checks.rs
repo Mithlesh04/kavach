@@ -246,8 +246,9 @@ fn main() {
 
 /// `m[k] ?? 0` for an integer key probes the map's buckets in the loop
 /// itself: the view is asked for once, before the loop, and the runtime
-/// is called only on its slow path; `m[k] = v` takes the runtime's short
-/// way for integer keys (benchmarks/loops `sizedmaps`).
+/// is called only on its slow path. `m[k] = v` is set in the loop too:
+/// where the map's table is is asked once, before the loop, and only the
+/// slow path calls the runtime (benchmarks/loops `sizedmaps`).
 #[test]
 fn an_integer_key_is_looked_up_in_the_loop_itself() {
     let src = "fn main() {\n    let m: {Int: Int} = {:}\n    for i in 0..1000 {\n        m[i] = i % 7\n    }\n    let t = 0\n    for i in 0..1000 {\n        t += m[i] ?? 0\n    }\n    print(t)\n}\n";
@@ -260,4 +261,7 @@ fn an_integer_key_is_looked_up_in_the_loop_itself() {
     assert!(lookups >= 1, "{ir}");
     assert!(ir.contains("@kv_map_set_int("), "{ir}");
     assert!(!ir.contains("@kv_map_insert("), "{ir}");
+    assert!(!ir.contains("call i64 @kv_map_set_int_here("), "{ir}");
+    assert!(ir.contains("@kv_map_table_at("), "{ir}");
+    assert!(!called_in_loop(&ir, "kv_map_table_at"), "{ir}");
 }

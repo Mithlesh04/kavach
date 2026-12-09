@@ -17,12 +17,21 @@
 //! `kv_map_get_int` as before. Generated code probes a few buckets only,
 //! then calls the runtime too, so every long probe is still seen and
 //! watched (`table.rs`).
+//!
+//! `m[k] = v` for an integer key and a plain value is done in generated
+//! code too, while the map is held once and has room: the key's bucket
+//! is found the same way, and a new key is written to its bucket, its
+//! entry number to `numbers`, and its key and value to the end of the
+//! table's entries, which follow the view (`entries.rs`). Room means
+//! the entries' buffer has it, the index stays at most half full and
+//! the map's limit isn't reached. Anything else calls the runtime.
 
 use super::{Bucket, Table};
 
 /// Where a table's integer index is, for generated code. The field
 /// offsets are fixed: generated code reads `buckets` at 0, `mask` at 8,
-/// `seed` at 16, `none` at 24 and `slow` at 32.
+/// `seed` at 16, `none` at 24, `slow` at 32 and `numbers` at 40, and the
+/// table's `Entries` right after the view, at 48.
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct IntView {
@@ -38,6 +47,9 @@ pub struct IntView {
     none: u64,
     /// Not 0: the runtime must look up every key.
     slow: u64,
+    /// The address of the first entry number (`Table::fast_e`, a `u32`
+    /// for each bucket: the entry's number plus 1).
+    numbers: usize,
 }
 
 const _: () = {
@@ -46,6 +58,9 @@ const _: () = {
     assert!(std::mem::offset_of!(IntView, seed) == 16);
     assert!(std::mem::offset_of!(IntView, none) == 24);
     assert!(std::mem::offset_of!(IntView, slow) == 32);
+    assert!(std::mem::offset_of!(IntView, numbers) == 40);
+    assert!(std::mem::offset_of!(Table, view) == 0);
+    assert!(std::mem::offset_of!(Table, slots) == 48);
     assert!(std::mem::offset_of!(Bucket, key) == 0);
     assert!(std::mem::offset_of!(Bucket, value) == 8);
     assert!(std::mem::size_of::<Bucket>() == 16);
@@ -59,6 +74,7 @@ impl IntView {
         seed: 0,
         none: 0,
         slow: 1,
+        numbers: 0,
     };
 }
 
@@ -76,6 +92,7 @@ impl Table {
                 seed: self.seed,
                 none: self.none,
                 slow: 0,
+                numbers: self.fast_e.as_ptr() as usize,
             }
         } else {
             IntView::SLOW
@@ -118,6 +135,26 @@ pub extern "C-unwind" fn kv_map_int_view(map: i64) -> i64 {
     }
 }
 
+/// How far the pointer to a map's table is from the start of the map's
+/// object: where generated code that sets a key finds the view, the
+/// table's first field, with no call for each key (`maps.rs`). A call
+/// would sit in the loop, as the map it is asked of may change there.
+/// Every map object holds `Data::Map`, at the place Rust's layout gives,
+/// the same for all of them; it is found once, on a map made for that.
+#[unsafe(no_mangle)]
+pub extern "C-unwind" fn kv_map_table_at() -> i64 {
+    static AT: std::sync::OnceLock<i64> = std::sync::OnceLock::new();
+    *AT.get_or_init(|| {
+        let cell = std::cell::RefCell::new(crate::heap::Data::Map(Box::default()));
+        let start = &cell as *const _ as usize;
+        let field = match &*cell.borrow() {
+            crate::heap::Data::Map(t) => t as *const Box<Table> as usize,
+            _ => start,
+        };
+        (std::mem::offset_of!(crate::heap::WithData, data) + field - start) as i64
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -144,6 +181,24 @@ mod tests {
             at = (at + 1) & view.mask;
         }
         None
+    }
+
+    /// The table of a real map object is where `kv_map_table_at` says.
+    #[test]
+    fn a_maps_table_is_where_generated_code_looks() {
+        // Of no program's type, so it is never let go of.
+        let map = crate::heap::alloc(
+            kavach_kir::Type::I64,
+            crate::heap::Data::Map(Box::default()),
+        );
+        let at = (map + kv_map_table_at()) as *const *const Table;
+        // SAFETY: `map` is a live map object, and `at` is inside it.
+        let found = unsafe { *at };
+        match &*crate::heap::data(map).borrow() {
+            crate::heap::Data::Map(t) => assert_eq!(found, &**t as *const Table),
+            _ => panic!("a map object holds a table"),
+        }
+        assert_eq!(found as i64, kv_map_int_view(map));
     }
 
     /// The view finds what `get_int` finds, after growing, and a table

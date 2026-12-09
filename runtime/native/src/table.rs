@@ -26,6 +26,7 @@
 //! document with a million small objects saves a million allocations.
 
 use crate::hashing::{K1, mix, seed};
+use entries::Entries;
 use std::cell::Cell;
 
 /// Tables with keys that are not integers find entries by scanning their
@@ -64,16 +65,22 @@ fn tagged(hash: u64, e: usize) -> u64 {
     (hash >> 32 << 32) | (e as u64 + 1)
 }
 
-/// Copies bring their view up to date (`view.rs`).
+/// Copies bring their view up to date (`view.rs`). C's layout keeps the
+/// view and the entries together, in that order: generated code reads
+/// both from the view's address.
+#[repr(C)]
 pub struct Table {
+    /// Where the integer index is, for generated code (`view.rs`); kept
+    /// up to date by `rebuild`.
+    view: view::IntView,
+    /// Keys and values in turn, in insertion order.
+    pub slots: Entries,
     /// This run's hash seed (`hashing::seed`), kept here so lookups skip
     /// the `OnceLock` behind it.
     seed: u64,
     /// The key that marks an empty bucket (`empty()`), kept for the same
     /// reason.
     none: u64,
-    /// Keys and values in turn, in insertion order.
-    pub slots: Vec<u64>,
     /// The hash of each entry (empty when the keys are integers).
     hashes: Vec<u64>,
     /// At each position, the entry number plus 1 in the low 32 bits and
@@ -102,9 +109,6 @@ pub struct Table {
     /// Entries the program said it will add (`Map.with_capacity`): the
     /// index starts that big, whichever kind of keys come.
     room: usize,
-    /// Where the integer index is, for generated code (`view.rs`); kept
-    /// up to date by `rebuild`.
-    view: view::IntView,
 }
 
 impl Default for Table {
@@ -112,7 +116,7 @@ impl Default for Table {
         Table {
             seed: seed(),
             none: empty(),
-            slots: Vec::new(),
+            slots: Entries::default(),
             hashes: Vec::new(),
             index: Vec::new(),
             fast: Vec::new(),
@@ -137,7 +141,7 @@ impl Table {
             vec![0; (n * 2).next_power_of_two()]
         };
         Table {
-            slots: Vec::with_capacity(n * 2),
+            slots: Entries::with_capacity(n * 2),
             hashes: Vec::with_capacity(n),
             index,
             ..Table::default()
@@ -151,7 +155,7 @@ impl Table {
     pub fn with_room(n: usize) -> Table {
         let room = n.min(MAX_ROOM);
         Table {
-            slots: Vec::with_capacity(room * 2),
+            slots: Entries::with_capacity(room * 2),
             room,
             ..Table::default()
         }
@@ -461,6 +465,7 @@ impl Table {
     }
 }
 
+mod entries;
 mod grow;
 pub mod view;
 

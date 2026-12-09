@@ -5,7 +5,8 @@
 //! Reading a map in place in generated code: `m[k] ?? d` for integer
 //! keys, and `m[k]` and `m[k] ?? d` for text keys, with no call through
 //! the runtime's generic entry; a text key that is an item of a list of
-//! text is read where it is (Sakshi's S7).
+//! text is read where it is (Sakshi's S7). `m[k] = v` for an integer
+//! key and a plain value is done in place too, while the map has room.
 
 use crate::func::FnEmit;
 use crate::module::Module;
@@ -13,6 +14,9 @@ use kavach_kir::{Expr, ExprKind};
 
 /// The function `int_lookup` defines.
 const INT_LOOKUP: &str = "kv_map_get_int_here";
+
+/// The function `int_insert` defines.
+const INT_INSERT: &str = "kv_map_set_int_here";
 
 /// How many buckets generated code probes before it asks the runtime,
 /// which watches long probes (`runtime/native/src/table.rs`).
@@ -80,6 +84,130 @@ slow:
 }}"
         );
         self.define(INT_LOOKUP, body);
+    }
+
+    /// Defines `kv_map_set_int_here(map, key, value, line)`, once: `map[key]
+    /// = value` for an integer key and a value that holds no reference,
+    /// with `map` owned; it gives the map. Through the same view as
+    /// `int_lookup`, found from the map's object with no call in the loop
+    /// (`kv_map_table_at`: the map may change there), it finds the key's
+    /// bucket in up to `PROBES` probes. A key there gets its value in the
+    /// bucket and in its entry. A new key
+    /// goes in the empty bucket and at the end of the entries, when the
+    /// map is held once, the entries' buffer has room, the index stays at
+    /// most half full and the map's limit isn't reached (`table/view.rs`).
+    /// Anything else calls `kv_map_set_int`, which copies, grows or panics.
+    pub(crate) fn int_insert(&mut self) {
+        use kavach_runtime_native::heap::{LIMIT, RC};
+        self.declare("kv_map_table_at", "i64", &[], false);
+        self.declare(
+            "kv_map_set_int",
+            "i64",
+            &["i64", "i64", "i64", "i32"],
+            false,
+        );
+        let body = format!(
+            "define internal i64 @{INT_INSERT}(i64 %map, i64 %key, i64 %value, i32 %line) alwaysinline uwtable {{
+entry:
+  %mp = inttoptr i64 %map to ptr
+  %rcp = getelementptr inbounds i8, ptr %mp, i64 {RC}
+  %rc = load i64, ptr %rcp, !tbaa !3
+  %at0 = call i64 @kv_map_table_at()
+  %tablep = getelementptr inbounds i8, ptr %mp, i64 %at0
+  %v = load ptr, ptr %tablep
+  %buckets = load ptr, ptr %v
+  %maskp = getelementptr inbounds i8, ptr %v, i64 8
+  %mask = load i64, ptr %maskp
+  %seedp = getelementptr inbounds i8, ptr %v, i64 16
+  %seed = load i64, ptr %seedp
+  %nonep = getelementptr inbounds i8, ptr %v, i64 24
+  %none = load i64, ptr %nonep
+  %slowp = getelementptr inbounds i8, ptr %v, i64 32
+  %slowv = load i64, ptr %slowp
+  %shared = icmp ne i64 %rc, 1
+  %isslow = icmp ne i64 %slowv, 0
+  %isnone = icmp eq i64 %key, %none
+  %either = or i1 %shared, %isslow
+  %runtime = or i1 %either, %isnone
+  br i1 %runtime, label %slow, label %start, !prof !7
+start:
+  %x = xor i64 %key, %seed
+  %h = shl i64 %x, 1
+  %first = and i64 %h, %mask
+  br label %probe
+probe:
+  %at = phi i64 [ %first, %start ], [ %nextat, %next ]
+  %n = phi i32 [ 0, %start ], [ %nextn, %next ]
+  %bucket = getelementptr inbounds {{ i64, i64 }}, ptr %buckets, i64 %at
+  %k = load i64, ptr %bucket
+  %hit = icmp eq i64 %k, %key
+  br i1 %hit, label %found, label %miss
+miss:
+  %empty = icmp eq i64 %k, %none
+  br i1 %empty, label %add, label %next
+next:
+  %nextn = add i32 %n, 1
+  %step = add i64 %at, 1
+  %nextat = and i64 %step, %mask
+  %more = icmp ult i32 %nextn, {PROBES}
+  br i1 %more, label %probe, label %slow
+found:
+  %valuep = getelementptr inbounds i8, ptr %bucket, i64 8
+  store i64 %value, ptr %valuep
+  %numsp = getelementptr inbounds i8, ptr %v, i64 40
+  %nums = load ptr, ptr %numsp
+  %nump = getelementptr inbounds i32, ptr %nums, i64 %at
+  %num = load i32, ptr %nump
+  %num64 = zext i32 %num to i64
+  %was = shl i64 %num64, 1
+  %entriesp = getelementptr inbounds i8, ptr %v, i64 48
+  %entries = load ptr, ptr %entriesp
+  %valueat = getelementptr inbounds i64, ptr %entries, i64 %was
+  %entryvalue = getelementptr inbounds i64, ptr %valueat, i64 -1
+  store i64 %value, ptr %entryvalue
+  ret i64 %map
+add:
+  %lenp = getelementptr inbounds i8, ptr %v, i64 56
+  %len = load i64, ptr %lenp
+  %capp = getelementptr inbounds i8, ptr %v, i64 64
+  %cap = load i64, ptr %capp
+  %after = add i64 %len, 2
+  %roomy = icmp ule i64 %after, %cap
+  %size = add i64 %mask, 1
+  %half = icmp ule i64 %after, %size
+  %limp = getelementptr inbounds i8, ptr %mp, i64 {LIMIT}
+  %lim = load i32, ptr %limp, !tbaa !3
+  %lim64 = zext i32 %lim to i64
+  %most = add i64 %lim64, -1
+  %count = lshr i64 %len, 1
+  %under = icmp ult i64 %count, %most
+  %ok1 = and i1 %roomy, %half
+  %ok = and i1 %ok1, %under
+  br i1 %ok, label %put, label %slow, !prof !8
+put:
+  store i64 %key, ptr %bucket
+  %newvaluep = getelementptr inbounds i8, ptr %bucket, i64 8
+  store i64 %value, ptr %newvaluep
+  %numsp2 = getelementptr inbounds i8, ptr %v, i64 40
+  %nums2 = load ptr, ptr %numsp2
+  %nump2 = getelementptr inbounds i32, ptr %nums2, i64 %at
+  %number = add i64 %count, 1
+  %number32 = trunc i64 %number to i32
+  store i32 %number32, ptr %nump2
+  %entriesp2 = getelementptr inbounds i8, ptr %v, i64 48
+  %entries2 = load ptr, ptr %entriesp2
+  %keyat = getelementptr inbounds i64, ptr %entries2, i64 %len
+  store i64 %key, ptr %keyat
+  %newvalueat = getelementptr inbounds i64, ptr %keyat, i64 1
+  store i64 %value, ptr %newvalueat
+  store i64 %after, ptr %lenp
+  ret i64 %map
+slow:
+  %r = call i64 @kv_map_set_int(i64 %map, i64 %key, i64 %value, i32 %line)
+  ret i64 %r
+}}"
+        );
+        self.define(INT_INSERT, body);
     }
 }
 
@@ -187,7 +315,8 @@ impl FnEmit<'_> {
 impl FnEmit<'_> {
     /// `m[k] = v` on map `map` (owned), with the key and value as `slots`:
     /// the map changed. Integer keys with values that hold no reference
-    /// take the runtime's short way (`kv_map_set_int`).
+    /// are set in place (`int_insert`), or, in a quiet chunk, which may
+    /// call nothing, take the runtime's short way (`kv_map_set_int`).
     pub(crate) fn map_insert(&mut self, map: &str, slots: &[String], value: &Expr) -> String {
         let plain = matches!(value.ty, kavach_kir::Type::Ref(id) if matches!(
             self.shapes[id as usize],
@@ -199,6 +328,11 @@ impl FnEmit<'_> {
             ("i64", slots[1].clone()),
             ("i32", value.line.to_string()),
         ];
+        if plain && !self.quiet {
+            self.m.int_insert();
+            let list: Vec<String> = args.iter().map(|(t, v)| format!("{t} {v}")).collect();
+            return self.val(format!("call i64 @{INT_INSERT}({})", list.join(", ")));
+        }
         let name = if plain {
             "kv_map_set_int"
         } else {

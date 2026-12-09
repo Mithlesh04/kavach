@@ -217,7 +217,7 @@ pub fn unique(p: i64) -> i64 {
         false => slots(p).to_vec(),
     };
     let held = match &data {
-        Data::Map(t) => t.slots.clone(),
+        Data::Map(t) => t.slots.to_vec(),
         Data::Context(c) => vec![c.1],
         Data::View(of, ..) => vec![*of],
         Data::Json(_, _, made) => vec![*made as u64],

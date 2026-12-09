@@ -133,7 +133,7 @@ const _: () = assert!(
 #[repr(C)]
 pub(crate) struct WithData {
     head: Obj,
-    data: RefCell<Data>,
+    pub(crate) data: RefCell<Data>,
 }
 
 #[derive(Clone)]

@@ -204,7 +204,7 @@ pub fn items_of(p: i64) -> Items {
     #[cfg(test)]
     WHOLE_READS.with(|n| n.set(n.get() + 1));
     if let Data::Map(t) = &*data(p).borrow() {
-        let slots = t.slots.clone();
+        let slots = t.slots.to_vec();
         return Items {
             slots,
             boxed: false,

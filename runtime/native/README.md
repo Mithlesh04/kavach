@@ -21,7 +21,7 @@ This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling 
 | `src/pool.rs` | A pool for small objects: free lists per size, cut from 4 MB blocks on huge pages |
 | `src/small_blocks.rs` | Small blocks for all that Rust code allocates: a free list per size per thread, cut from regions on huge pages |
 | `src/text.rs` | Text contents: up to 30 bytes inside the object, longer text in a heap buffer |
-| `src/table.rs` | The hash table behind maps and sets ([design](../../docs/architecture/hash-maps.md)); `src/table/grow.rs` doubles an index of integer keys in place; `src/table/view.rs` keeps the `IntView` generated code probes integer keys through |
+| `src/table.rs` | The hash table behind maps and sets ([design](../../docs/architecture/hash-maps.md)); `src/table/grow.rs` doubles an index of integer keys in place; `src/table/view.rs` keeps the `IntView` generated code probes and sets integer keys through; `src/table/entries.rs` holds the entries in insertion order, laid out so generated code can add one |
 | `src/rt.rs` | Printing, panics, integer checks, the stack limit |
 | `src/rt_data.rs` | Run-time functions for heap values: text, lists, records, optionals; `kv_rt`, the core's entry for built-in operations |
 | `src/rt_families.rs` | The entries of the core's families of built-in methods (lists, sorting and joining lists, maps, text, numbers), apart from `kv_rt`, so a program links only the families it uses (decision 0024) |

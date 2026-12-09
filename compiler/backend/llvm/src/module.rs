@@ -82,6 +82,8 @@ impl Module {
             // The same for a map's `IntView` (`maps.rs`): its address is
             // fixed while the map lives; its fields are loaded each use.
             (_, "kv_map_int_view") => " memory(none) nounwind willreturn",
+            // A number fixed for the whole run: asked once per function.
+            (_, "kv_map_table_at") => " memory(none) nounwind willreturn speculatable",
             _ => "",
         };
         self.decls
@@ -246,6 +248,8 @@ impl Module {
         out.push_str("!4 = !{!\"item\", !1, i64 0}\n!5 = !{!4, !4, i64 0}\n");
         // Branch weights: the runtime path of a lookup is rare (`maps.rs`).
         out.push_str("!7 = !{!\"branch_weights\", i32 1, i32 2000}\n");
+        // ... and an insert's room is rarely missing (`maps.rs`).
+        out.push_str("!8 = !{!\"branch_weights\", i32 2000, i32 1}\n");
         if self.scalar_loops > 0 {
             out.push_str("!6 = !{!\"llvm.loop.vectorize.enable\", i1 false}\n");
             for n in 100..100 + self.scalar_loops {
