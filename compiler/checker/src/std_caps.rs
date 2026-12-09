@@ -67,7 +67,7 @@ impl Checker<'_> {
             || (module == "app" && name == "tray_close_id")
             // Sounds are data; playing them needs `Audio` (spec 14.27).
             || (module == "audio"
-                && matches!(name, "sound_id" | "decode_id" | "info_id" | "drop_sound_id" | "drop_recording_id"))
+                && matches!(name, "sound_id" | "decode_id" | "info_id" | "samples_id" | "drop_sound_id" | "drop_recording_id"))
             // Opus packets are data too (spec 14.27).
             || (module == "audio" && (name.starts_with("opus_") || name == "drop_opus_id"));
         if let Some(cap) = (MODULES.iter())
@@ -100,6 +100,8 @@ impl Checker<'_> {
                 ("app", "open_id") => "Process",
                 // The system's secret store (14.30, decision 0202).
                 ("app", "secret_get_id" | "secret_set_id" | "secret_remove_id") => "Keychain",
+                // The program's own folder, as its arguments (14.30).
+                ("app", "folder_id") => "Env",
                 ("app", _) => "Fs.write",
                 // Recording what the microphone hears, and listing the
                 // inputs (spec 14.27).

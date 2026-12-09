@@ -79,6 +79,15 @@ crate::rt_data::entry!(kv_rt_audio, |op, a, b, c, code, _line| {
                 vec![rate as u64, channels as u64, frames as u64],
             )
         }
+        RtOp::AudioSamples => {
+            // A `Float32` item is its bits in a slot of its own.
+            let all = audio::samples(a).into_iter();
+            alloc_slots(
+                type_of(code),
+                0,
+                all.map(|f| u64::from(f.to_bits())).collect(),
+            )
+        }
         RtOp::AudioDropSound => {
             audio::drop_sound(a);
             0

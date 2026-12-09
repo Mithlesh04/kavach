@@ -99,9 +99,10 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/fs_map.rs` | `fs.map` in native code maps the file instead of reading it (spec 14.3) |
 | `tests/accessibility.rs` | On Windows, PowerShell reads a window's accessibility tree through UI Automation, finds the button the program named and invokes it, and the program gets `AccessAction`, interpreted and natively; run by hand on a desktop (spec 14.22.8) |
 | `tests/app.rs` | `std.app`: a program's folders, and a crash report naming the functions that were running (spec 14.30) |
+| `tests/app_folder.rs` | `app.folder()`: the package's root under `kavach run` and `run --native`, from any folder, and a built program's executable's folder (spec 14.30) |
 | `tests/log.rs` | `std.log` with a `[log]` section: the level, a file instead of the console, and files set aside when full (spec 14.12) |
 | `tests/frames.rs` | Frame timing and spans written as a Chrome trace (spec 14.4, 14.12) |
-| `tests/sound.rs` | A playing voice seeks and says where it is, and 300 voices play on the sound clock, one started on a frame of it and ramped, interpreted and natively, on Linux's ALSA null device at volume 0 (spec 14.27) |
+| `tests/sound.rs` | A playing voice seeks and says where it is, and 300 voices play on the sound clock, one started on a frame of it and ramped, interpreted and natively, on Linux's ALSA null device at volume 0, and a voice fed a block at a time (spec 14.27) |
 | `tests/linux_screen.rs` | The Linux path end to end: a window under Xvfb, 60 frames drawn on lavapipe while a sound plays on ALSA's null device, gamepads watched, interpreted, natively and as a built program that links only the C library (spec 10.17) |
 | `tests/video.rs` | A clip as spec 14.38 shows it: 300 pictures drawn into a 1080 × 1920 canvas become 300 H.264 packets in order, key every 2 seconds, whose first 2 seconds decode back into textures in order, and a second of sound AAC packets of 1,024 frames, interpreted and natively, through Media Foundation; Windows only (spec 14.38) |
 | `tests/prompts.rs` | `std.term`'s prompts answered through a pipe, interpreted and natively (spec 14.13) |

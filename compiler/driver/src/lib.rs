@@ -48,7 +48,7 @@ pub use config::{
     AgentConfig, AgentMode, AiConfig, Config, Level, Limits, TestConfig, relative_path,
 };
 pub use draw_forms::{draw_forms, pipeline_list};
-pub use embeds::{Embedded, LARGE};
+pub use embeds::{Embedded, LARGE, root_of};
 use kavach_ast::{Code, File, Span};
 pub use kavach_checker::{AiModel, Prim, Ty, show_type, type_member_lines};
 use kavach_resolver::Resolution;

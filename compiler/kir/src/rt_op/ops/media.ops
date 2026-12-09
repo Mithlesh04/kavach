@@ -268,3 +268,8 @@ VideoPicture,
     std video.picture_id(id: Int) -> Int ! VideoError
 VideoDropDecoder,
     std video.drop_decoder_id(id: Int)
+/// `sound.samples()` (spec 14.27): a copy of sound `a`'s samples, its
+/// channels taking turns; none once it is gone
+/// (`runtime/native/src/rt_audio.rs`).
+AudioSamples,
+    std audio.samples_id(id: Int) -> [Float32]

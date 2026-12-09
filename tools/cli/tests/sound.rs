@@ -7,7 +7,8 @@
 //! games: the sound clock, voices started on a frame of it, ramps, and
 //! more voices than the mixer's first list holds; and choosing the
 //! output, with a fake list naming ALSA's `null` device as 5.1, and a
-//! sound of six channels playing on it. Linux only, where
+//! sound of six channels playing on it; and a voice fed a block at a
+//! time. Linux only, where
 //! the test machines play into ALSA's null device; elsewhere it would be
 //! heard. The voice plays silence at volume 0. A machine with no sound
 //! device prints so, and the test says it was skipped.
@@ -161,5 +162,56 @@ fn a_six_channel_sound_plays_on_the_output_chosen() {
             text, "null 6\ndefault 2\n1\ntrue\ntrue\nrefused\ntrue\n",
             "{errors}"
         );
+    }
+}
+
+const FED: &str = "use std.audio
+
+fn block(frames: Int) -> [Float32] {
+    (0..frames * 2).map(_ => Float32(0.0))
+}
+
+fn main() uses Audio {
+    const out = audio.voice(volume: 0.0) catch _ => {
+        print(\"no sound device\")
+        return
+    }
+    const first = out.room()
+    print(first > 0 and first <= 2_400)
+    out.feed(block(24_000))
+    print(out.room())
+    out.feed(block(4_800))
+    print(out.room())
+    const s = audio.sound([0.5, -0.5], 48_000, 2)
+    const played = audio.play(s, volume: 0.0, looped: true) catch _ => {
+        print(\"refused\")
+        return
+    }
+    print(played.room())
+    played.feed(block(480))
+    const other = audio.voice(volume: 0.0) catch _ => {
+        print(\"refused\")
+        return
+    }
+    other.stop()
+    print(other.room())
+    played.stop()
+    out.stop()
+    out.feed([Float32(0.5)])
+}
+";
+
+/// A voice the program feeds a block at a time (spec 14.27): it takes
+/// up to 50 ms at first, holds half a second, and drops what is past it;
+/// any other voice, and one stopped, takes nothing; an odd number of
+/// samples breaks `feed`'s contract.
+#[test]
+fn a_voice_is_fed_blocks_while_it_has_room() {
+    let Some(printed) = run_both(FED, "fed", &[]) else {
+        return;
+    };
+    for (text, errors) in printed {
+        assert_eq!(text, "true\n0\n0\n0\n0\n", "{errors}");
+        assert!(errors.contains("contract failed"), "{errors}");
     }
 }

@@ -23,11 +23,14 @@ fn main() ! Error uses Audio, Fs.read {
 | `audio.sound(samples, rate, channels) -> Sound` | A sound of `samples`, a `[Float32]` each from -1 to 1, at `rate` frames a second (1,000 to 384,000), with 1 to 8 `channels` taking turns: with two, left and right; with more, as **More than two channels** says |
 | `sound.rate`, `sound.channels`, `sound.frames: Int` | Its frames a second, its channels, and how many frames (one sample of each channel) it has |
 | `sound.seconds() -> Float` | How long it lasts |
+| `sound.samples() -> [Float32]` | Its samples, a copy, `frames * channels` of them, the channels taking turns as `audio.sound` takes them: for a mixer, an effect or an encoder written in Kavach, from a decoded file, a recording's take or an Opus packet alike |
 | `audio.play(sound, volume: 1.0, pan: 0.0, looped: false, at: 0) -> Voice ! AudioError` | Starts playing `sound` and gives at once: `volume` 0 is silent, 1 the sound as it is (up to 4); `pan` -1 is left, 1 right; `looped` plays it over and over; `at` is the frame of the sound clock its first frame is heard at, exact to the sample, where 0, or a frame the mixer has made already, starts it at once. Needs `Audio` |
 | `audio.now() -> Int` | The sound clock: the frame the mixer makes next, counted at 48,000 frames a second since the sound output opened (the first call opens it); 0 where nothing can play. Needs `Audio` |
 | `audio.stream(path, volume: 1.0, pan: 0.0, looped: false) -> Voice ! AudioError` | Plays the sound file at `path`, of any kind `decode` reads, as `play` plays a sound, reading it a piece at a time: for long music, which `decode` would hold whole in memory. A file that can't be read or isn't one of those is `BadSound`. Needs `Audio` and `Fs.read` |
 | `audio.voice(volume: 1.0, pan: 0.0) -> Voice ! AudioError` | A voice the program fills with sound it makes, 48,000 frames a second: for synthesizers and sound made as a game runs. Needs `Audio` |
 | `voice.fill(state, next) -> S` | For a voice from `audio.voice`: makes as many frames as it has room for, about 50 ms ahead, each by `next: fn(S) -> (S, Float32, Float32)` (the state after the frame, then its left and right), from `state`; gives the state after them. Needs `Audio` |
+| `voice.room() -> Int` | For a voice from `audio.voice`: how many frames it takes now to be about 50 ms ahead, what `fill` would make; 0 for any other voice, or one stopped. Needs `Audio` |
+| `voice.feed(samples)` | For a voice from `audio.voice`: queues `samples`, a `[Float32]` with left and right taking turns, at once, behind what it holds. It holds up to half a second (24,000 frames); samples past that are dropped. Nothing for any other voice. Needs `Audio` |
 | `voice.stop()` | Stops it at once. Needs `Audio`, as do the three below |
 | `voice.set_volume(volume)`, `voice.set_pan(pan)` | Changes it while it plays |
 | `voice.ramp(volume, seconds)` | Moves its volume in a straight line to `volume` (0 to 4) over `seconds` (0 to 3,600), a step every frame: from the volume it has at the next frame the mixer makes, or from its first frame for a voice not started yet. A new ramp or `set_volume` takes over from where the volume is |
@@ -87,6 +90,27 @@ fn play_tone(seconds: Int) ! AudioError uses Audio, Clock {
     for _ in 0..seconds * 60 {
         phase = synth.fill(phase, tone)
         time.sleep(16.ms)                                 // a game's frame
+    }
+}
+```
+
+**Voices fed a block at a time.** A mixer written in Kavach makes its sound a block of frames at a time, not a frame a call. Each frame of the program's loop, it asks `voice.room()` how many frames the voice needs to be about 50 ms ahead, and hands blocks over with `voice.feed(samples)` while there is room. Neither waits: the mixer keeps ahead of the speaker without holding up the frame. `fill` is the same two steps, with a frame from each call of `next`.
+
+```kavach
+use std.audio
+
+// The program's own mixer: 480 frames (10 ms) of left and right a block.
+fn mix_block() -> [Float32] {
+    let block: [Float32] = []
+    for _ in 0..480 * 2 {
+        block.push(Float32(0.0))
+    }
+    block
+}
+
+fn keep_ahead(out: Voice) uses Audio {
+    while out.room() > 0 {
+        out.feed(mix_block())                            // up to 480 frames past 50 ms: they fit
     }
 }
 ```
@@ -212,17 +236,18 @@ fn main() ! AudioError uses Audio {
 - A program that uses `std.audio` holds the Symphonia decoders (MPL-2.0, [decision 0193](../../decisions/0193-sound-files-through-symphonia.md)), so a shipped one carries the notice Kavach's own archives carry in `NOTICE.txt`: Symphonia 0.6.1 is inside, unchanged, under MPL-2.0, and its source is at https://crates.io/crates/symphonia; and libopus 1.6.1 is inside, under its BSD licence, whose copyright lines and text it repeats. A sound at another rate than the device's, and a streamed file or a voice the program fills at another, is played at the device's rate through a windowed-sinc filter: 16 frames around the place played, weighed by a Kaiser window (β 6), cut at 0.9 of half the sound's rate. At the device's own rate its frames are played as they are. A sound of more than about 1.1 times the device's rate (96,000 frames a second on a 48,000 device) can fold some of its highest sound down where it is heard. (for a maintainer's review)
 - Any number of voices play at once. The mixer's list of voices grows as more play, made on the program's side before it is needed, so the sound thread never waits or makes one; each voice costs time on the sound thread, so a game with many keeps them short or stops the quiet ones itself.
 - Voices add up. A soft limiter keeps their sum between -1 and 1 without the hard edge of clipping: a sample up to 0.9 is as it is, and one above it is bent toward 1 and never reaches past it, `0.9 + 0.1 * tanh((x - 0.9) / 0.1)` (the same below 0). The limiter looks at each sample alone, so it never lowers the sound around a loud one. (for a maintainer's review)
-- A number outside its range breaks the function's `require` (chapter 7), so it panics: a `volume` outside 0 to 4 or a `pan` outside -1 to 1 (`play`, `stream`, `voice`, `set_volume`, `set_pan`, `ramp`), an `at` below 0 (`play`), `seconds` below 0 or above 3,600 (`ramp`); `seconds` not above 0 or above 3,600 (`record`); and in `sound`, a `rate` outside 1,000 to 384,000, `channels` outside 1 to 8, or samples that don't make whole frames (`samples.len() % channels != 0`):
+- A number outside its range breaks the function's `require` (chapter 7), so it panics: a `volume` outside 0 to 4 or a `pan` outside -1 to 1 (`play`, `stream`, `voice`, `set_volume`, `set_pan`, `ramp`), an `at` below 0 (`play`), `seconds` below 0 or above 3,600 (`ramp`); `seconds` not above 0 or above 3,600 (`record`); in `sound`, a `rate` outside 1,000 to 384,000, `channels` outside 1 to 8, or samples that don't make whole frames (`samples.len() % channels != 0`); and in `feed`, samples that aren't whole frames of two (`samples.len() % 2 != 0`):
 
   ```kavach
   const odd = audio.sound([Float32(0.5), Float32(0.5), Float32(0.5)], 48_000, 2)   // panics: 3 samples, 2 channels
   ```
 - Letting a `Voice` go doesn't stop it, so `const _ = try audio.play(boom)` plays the whole sound. Letting a `Sound` go while it plays plays it to its end.
 - Generated tests (11.5) skip functions that use `Audio` or `Microphone`, so a test run plays and records nothing.
+- For a maintainer's review (`sound.samples()`, `voice.room()` and `voice.feed`, 2026-12-10): `samples()` gives a copy, so a program that changes it changes no sound, and needs no capability, as a sound is data; `feed` drops what doesn't fit in the voice's half a second rather than failing or waiting, so a program that keeps to `room()` never loses any; `room()` is the frames to 50 ms ahead, not the frames queued.
 
 ## Open questions
 
 - Choosing the microphone's rate, instead of its own.
 - A voice whose samples a Kavach function makes on the sound device's own thread, with no time ahead: it needs a calling rule that never allocates, which the compiler doesn't have yet.
 - Setting an Opus encoder's bit rate, its forward error correction (a packet carrying a lower-quality copy of the one before) and its silence detection (DTX), and decoding that copy in place of a lost packet.
-- Encoding what the microphone hears: a recording's `Sound` gives no samples yet, and its rate may not be one Opus takes.
+- Encoding what the microphone hears: a recording's `Sound` gives its samples (`samples()`), but its rate may not be one Opus takes.

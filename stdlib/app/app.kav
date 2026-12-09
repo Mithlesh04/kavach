@@ -39,6 +39,12 @@ pub fn cache_dir(name: String) -> String ! AppError uses Fs.write {
     try app.dir_id(2, name)
 }
 
+/// The folder the running program comes from: a built program's
+/// executable's, or under `kavach run` its package's root.
+pub fn folder() -> String uses Env {
+    app.folder_id()
+}
+
 /// From now on, a panic that ends the program also writes a report into
 /// `folder`, which is made now.
 pub fn crash_reports(folder: String) ! AppError uses Fs.write {

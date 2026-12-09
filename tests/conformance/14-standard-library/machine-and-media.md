@@ -154,6 +154,7 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.26 | [rumbling-a-pad-needs-input.kav](rumbling-a-pad-needs-input.kav) | Making a pad vibrate (`pad.rumble`) needs `Input`, as reading it does. | compile error |
 | 14.26 | [the-standard-layout-names-seventeen-buttons.kav](the-standard-layout-names-seventeen-buttons.kav) | The standard layout's buttons are, in order, the four face buttons, the bumpers, the triggers, Select, Start, Mode, the sticks pressed in and the four D-pad directions. | runs |
 | 14.27 | [sounds-are-data-until-played.kav](sounds-are-data-until-played.kav) | Making or reading a sound needs no capability; bytes that aren't a WAV, Ogg (Vorbis or Opus), MP3, AAC or FLAC file are `BadSound`. | runs |
+| 14.27 | [sound-samples-are-its-frames-channels-taking-turns.kav](sound-samples-are-its-frames-channels-taking-turns.kav) | `sound.samples()` gives a copy of a sound's samples, `frames * channels` of them, its channels taking turns, from a made sound and a decoded file alike; it needs no capability. | runs |
 | 14.27 | [playing-sound-needs-audio.kav](playing-sound-needs-audio.kav) | Playing sound needs `Audio`. | compile error |
 | 14.27 | [recording-needs-microphone.kav](recording-needs-microphone.kav) | Recording what the microphone hears needs `Microphone`. | compile error |
 | 14.27 | [streaming-sound-reads-its-file.kav](streaming-sound-reads-its-file.kav) | `audio.stream` reads its file, so it needs `Fs.read` as well as `Audio` |
@@ -164,6 +165,7 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.27 | [a-sound-file-keeps-up-to-eight-channels.kav](a-sound-file-keeps-up-to-eight-channels.kav) | A sound file keeps its channels, up to 8; one of more keeps its first eight. | runs |
 | 14.27 | [changing-a-voice-needs-audio.kav](changing-a-voice-needs-audio.kav) | Changing a voice while it plays (`set_volume`, `set_pan`, `stop`) needs `Audio`. | compile error |
 | 14.27 | [filling-a-voice-needs-audio.kav](filling-a-voice-needs-audio.kav) | `voice.fill` queues frames to be heard, so it needs `Audio`. | compile error |
+| 14.27 | [feeding-a-voice-needs-audio.kav](feeding-a-voice-needs-audio.kav) | `voice.room()` and `voice.feed(samples)` hand sound to be heard to a voice, so they need `Audio`. | compile error |
 | 14.27 | [making-a-voice-needs-audio.kav](making-a-voice-needs-audio.kav) | A voice the program fills (`audio.voice`) plays sound, so making one needs `Audio`. | compile error |
 | 14.27 | [play-volume-outside-the-range-panics.kav](play-volume-outside-the-range-panics.kav) | `audio.play` takes a volume from 0 to 4; a volume outside that breaks its contract and panics before anything plays. | panic |
 | 14.27 | [playing-at-a-frame-before-zero-panics.kav](playing-at-a-frame-before-zero-panics.kav) | `audio.play` starts a voice at a frame of the sound clock, 0 or more; a frame below 0 breaks its contract and panics before anything plays. | panic |
@@ -261,6 +263,7 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.30, 11.5 | [app-dialogs-are-cancelled-under-test.kav](app-dialogs-are-cancelled-under-test.kav) | Under `kavach test`, with `Window` faked, a dialog shows nothing and the person cancels: `none`, or `false` for `confirm`. | tests pass |
 | 14.30 | [app-file-dialogs-take-filters.kav](app-file-dialogs-take-filters.kav) | The open and save dialogs take file type filters, `Filter(name:, extensions:)`, as a named argument; with none they show every file. | tests pass |
 | 14.30, 8.1 | [app-folders-need-fs-write.kav](app-folders-need-fs-write.kav) | The program's data, settings and cache folders are made if missing, so asking for one needs `Fs.write`; `Fs.read` doesn't cover it. | compile error |
+| 14.30 | [app-the-program-folder-needs-env.kav](app-the-program-folder-needs-env.kav) | `app.folder()`, the folder the running program comes from, needs `Env`, as the program's arguments do. | compile error |
 | 14.30, 11.5, 11.8 | [app-languages-and-region-are-fake-under-test.kav](app-languages-and-region-are-fake-under-test.kav) | Under `kavach test`, with `System` faked, the person's languages are `["en-US"]` and their region is `US`. | tests pass |
 | 14.30, 8.1 | [app-languages-and-region-need-system.kav](app-languages-and-region-need-system.kav) | Reading the person's languages and region needs `uses System`: together they help tell people apart. | compile error |
 | 14.30 | [app-languages-are-tags-most-preferred-first.kav](app-languages-are-tags-most-preferred-first.kav) | `app.languages()` gives BCP 47 tags, most preferred first, and `app.region()` a two-letter or three-digit region, or `""`. | runs |

@@ -1,0 +1,14 @@
+// Rule: `voice.room()` and `voice.feed(samples)` hand sound to be heard to a voice, so they need `Audio`.
+// Spec: 14.27
+// expect compile error
+
+use std.audio
+
+pub fn keep_ahead(v: Voice, block: [Float32]) {    // error: `keep_ahead` is `pub`, so it must say what it uses: add `uses Audio`
+    if v.room() > 0 {
+        v.feed(block)
+    }
+}
+
+fn main() {
+}

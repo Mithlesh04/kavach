@@ -143,8 +143,8 @@ pub fn info(n: i64) -> (i64, i64, i64) {
     })
 }
 
-/// Sound `n`'s samples, interleaved with its channels, for an encoder
-/// (spec 14.38); none once it is gone.
+/// Sound `n`'s samples, interleaved with its channels: `sound.samples()`
+/// (spec 14.27), and for an encoder (spec 14.38); none once it is gone.
 pub fn samples(n: i64) -> Vec<f32> {
     let sound = store().sounds.get(&n).cloned();
     sound.map(|s| s.samples.clone()).unwrap_or_default()
@@ -380,6 +380,10 @@ fn fed_voices() -> MutexGuard<'static, HashMap<i64, Arc<stream::Stream>>> {
 pub fn voice_room(v: i64) -> i64 {
     if !playing(v) {
         fed_voices().remove(&v);
+        return 0;
+    }
+    // Stopped, though the mixer may not have let it go yet.
+    if controls(v).is_some_and(|c| c.stop.load(Ordering::Relaxed)) {
         return 0;
     }
     fed_voices().get(&v).map_or(0, |s| stream::room(s) as i64)

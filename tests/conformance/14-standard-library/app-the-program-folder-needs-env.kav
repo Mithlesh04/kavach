@@ -1,0 +1,12 @@
+// Rule: `app.folder()`, the folder the running program comes from, needs `Env`, as the program's arguments do.
+// Spec: 14.30
+// expect compile error
+
+use std.app
+
+pub fn content() -> String {    // error: `content` is `pub`, so it must say what it uses: add `uses Env`
+    app.folder() + "/content"
+}
+
+fn main() {
+}

@@ -85,6 +85,42 @@ pub fn folder(kind: Kind, name: &str) -> Result<String, String> {
     Ok(path.to_string_lossy().into_owned())
 }
 
+/// The running program's own folder under `kavach run` and `kavach test`:
+/// its package's root, set by the command line before it runs.
+static RUNS_FROM: OnceLock<PathBuf> = OnceLock::new();
+
+/// Sets the folder the program runs from under `kavach run` or `kavach
+/// test` (`program_folder`): its package's root, absolute.
+pub fn set_program_folder(root: PathBuf) {
+    let _ = RUNS_FROM.set(root);
+}
+
+/// The folder the running program comes from (`app.folder()`, spec
+/// 14.30): a built program's executable's, else the one
+/// `set_program_folder` set; the working folder where neither is known.
+pub fn program_folder() -> String {
+    let built = crate::env_file::BUILT.load(std::sync::atomic::Ordering::Relaxed);
+    let exe = std::env::current_exe().ok();
+    let cwd = std::env::current_dir().ok();
+    let path = which_folder(built, exe.as_deref(), RUNS_FROM.get(), cwd);
+    path.to_string_lossy().into_owned()
+}
+
+/// The program's folder from whether it was built, its executable `exe`,
+/// the folder `kavach run` set and the working folder `cwd`.
+fn which_folder(
+    built: bool,
+    exe: Option<&std::path::Path>,
+    set: Option<&PathBuf>,
+    cwd: Option<PathBuf>,
+) -> PathBuf {
+    let found = match built {
+        true => exe.and_then(std::path::Path::parent).map(PathBuf::from),
+        false => set.cloned(),
+    };
+    found.or(cwd).unwrap_or_else(|| PathBuf::from("."))
+}
+
 /// Where crash reports go, and the program's name they give.
 fn crash_folder() -> &'static Mutex<Option<(PathBuf, String)>> {
     static FOLDER: OnceLock<Mutex<Option<(PathBuf, String)>>> = OnceLock::new();
@@ -217,6 +253,26 @@ mod tests {
             at(Kind::Data, "linux", &env(&[])).is_err(),
             "no home folder"
         );
+    }
+
+    #[test]
+    fn the_program_folder_is_the_executables_or_the_one_set() {
+        let (exe, set, cwd) = (
+            PathBuf::from("/games/sky/sky"),
+            PathBuf::from("/src/sky"),
+            PathBuf::from("/work"),
+        );
+        let cases = [
+            (true, Some(&exe), Some(&set), "/games/sky"),
+            (true, None, Some(&set), "/work"),
+            (false, Some(&exe), Some(&set), "/src/sky"),
+            (false, Some(&exe), None, "/work"),
+        ];
+        for (built, exe, set, want) in cases {
+            let got = which_folder(built, exe.map(PathBuf::as_path), set, Some(cwd.clone()));
+            assert_eq!(got, PathBuf::from(want), "built {built}");
+        }
+        assert_eq!(which_folder(false, None, None, None), PathBuf::from("."));
     }
 
     #[test]

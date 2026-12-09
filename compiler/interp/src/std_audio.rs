@@ -115,6 +115,10 @@ impl<'a> Interp<'a> {
                 let all = [r, c, f].map(|v| Value::Int(i128::from(v), Prim::Int));
                 Value::List(Rc::new(all.to_vec().into()))
             }
+            "samples_id" => {
+                let all = audio::samples(n).into_iter().map(Value::Float32);
+                Value::List(Rc::new(all.collect::<Vec<_>>().into()))
+            }
             "drop_sound_id" => {
                 audio::drop_sound(n);
                 Value::Unit

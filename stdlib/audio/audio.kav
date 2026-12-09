@@ -30,6 +30,12 @@ pub type Sound: Drop {
         Float(self.frames) / Float(self.rate)
     }
 
+    /// Its samples, a copy, its channels taking turns: `frames *
+    /// channels` of them.
+    pub fn samples(self) -> [Float32] {
+        audio.samples_id(self.id)
+    }
+
     fn drop(self) {
         audio.drop_sound_id(self.id)
     }
@@ -92,7 +98,7 @@ pub type Voice {
     /// room for, about 50 ms ahead, each with `next`, from `state`; gives
     /// the state after them. Called once a frame of the program's loop.
     pub fn fill<S>(self, state: S, next: fn(S) -> (S, Float32, Float32)) -> S uses Audio {
-        const room = audio.voice_room_id(self.id)
+        const room = self.room()
         let s = state
         let frames: [Float32] = []
         for _ in 0..room {
@@ -101,8 +107,23 @@ pub type Voice {
             frames.push(left)
             frames.push(right)
         }
-        audio.voice_feed_id(self.id, frames)
+        self.feed(frames)
         s
+    }
+
+    /// For a voice from `audio.voice`: how many frames it takes now to be
+    /// about 50 ms ahead; 0 for any other voice, or one stopped.
+    pub fn room(self) -> Int uses Audio {
+        audio.voice_room_id(self.id)
+    }
+
+    /// For a voice from `audio.voice`: queues `samples`, left and right
+    /// taking turns, behind what it holds, up to half a second; what is
+    /// past that is dropped. Nothing for any other voice.
+    pub fn feed(self, samples: [Float32]) uses Audio
+        require samples.len() % 2 == 0
+    {
+        audio.voice_feed_id(self.id, samples)
     }
 }
 

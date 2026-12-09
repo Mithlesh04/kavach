@@ -15,7 +15,7 @@ use crate::value::{Eval, Flow, Value};
 use kavach_runtime_core::app::{self, Kind};
 
 impl<'a> Interp<'a> {
-    /// `app.dir_id`, `crash_id`, `dialog_id`, `machine_text_id`,
+    /// `app.dir_id`, `folder_id`, `crash_id`, `dialog_id`, `machine_text_id`,
     /// `keep_awake_id`, `open_id`, `notify_id` and the `secret_..._id` calls.
     pub(crate) fn app_call(&mut self, name: &str, args: &[Value<'a>]) -> Eval<'a> {
         let int = |i: usize| match args.get(i) {
@@ -30,6 +30,11 @@ impl<'a> Interp<'a> {
             let reason = me.str_value(&why);
             Flow::Fail(me.builtin_variant("AppError", "Unavailable", vec![("reason", reason)]))
         };
+        // The program's own folder (spec 14.30): a path, real under
+        // `kavach test` too, as the program's arguments are.
+        if name == "folder_id" {
+            return Ok(self.str_value(&app::program_folder()));
+        }
         // The person's languages and region (spec 14.30), facts of the
         // machine; a fake `System` (11.5, 11.8) gives `["en-US"]` and `US`.
         #[cfg(feature = "system")]

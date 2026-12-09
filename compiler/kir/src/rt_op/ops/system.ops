@@ -394,3 +394,8 @@ RunPluginSend,
 RunPluginNext,
 RunPluginWhy,
 RunPluginClose,
+/// `app.folder()` (spec 14.30): the running program's own folder, a
+/// built program's executable's or, under `kavach run`, its package's
+/// root (`runtime/native/src/rt_app.rs`, `kavach_runtime_core::app`).
+AppFolder,
+    std app.folder_id() -> String

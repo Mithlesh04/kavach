@@ -1,0 +1,30 @@
+// Rule: `sound.samples()` gives a copy of a sound's samples, `frames * channels` of them, its channels taking turns, from a made sound and a decoded file alike; it needs no capability.
+// Spec: 14.27
+// expect output: [0.5, -0.5, 0.25, 0.0]
+// expect output: 4
+// expect output: [0.5, -0.5]
+// expect output: 2
+
+use std.audio
+
+// A WAV file: 16-bit samples, one channel, 8,000 frames a second, two frames.
+fn wav() -> Bytes {
+    const head = [82, 73, 70, 70, 40, 0, 0, 0, 87, 65, 86, 69, 102, 109, 116, 32, 16, 0, 0, 0, 1, 0, 1, 0]
+    const rate = [64, 31, 0, 0, 128, 62, 0, 0, 2, 0, 16, 0, 100, 97, 116, 97, 4, 0, 0, 0]
+    const frames = [0, 64, 0, 192]                 // 16384 and -16384: 0.5 and -0.5
+    Bytes(head + rate + frames)
+}
+
+fn main() {
+    const made = audio.sound([0.5, -0.5, 0.25, 0.0], 48_000, 2)
+    let copy = made.samples()
+    print(copy)
+    copy.push(Float32(1.0))                        // a copy: the sound keeps its own
+    print(made.samples().len())
+    const read = audio.decode(wav()) catch e => {
+        print(e)
+        return
+    }
+    print(read.samples())
+    print(read.frames * read.channels)
+}

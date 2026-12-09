@@ -138,7 +138,7 @@ fn large(path: &str, size: usize) -> String {
 
 /// The root a file's paths start from: the folder with the `kavach.toml`
 /// of its package, or the file's own folder.
-pub(crate) fn root_of(file: &Path) -> PathBuf {
+pub fn root_of(file: &Path) -> PathBuf {
     // Not `canonicalize`: on Windows it gives paths that start `\\?\`,
     // which `kavach run --watch` shows.
     let full = std::path::absolute(file).unwrap_or_else(|_| file.to_path_buf());

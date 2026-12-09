@@ -1,6 +1,6 @@
 # 14.30 std.app
 
-What a desktop program or game needs from the system it runs on ([decision 0118](../../decisions/0118-app-folders-crash-reports-and-dialogs.md)): its own folders for saves, settings and caches, a report when it crashes, the system's dialogs, the person's languages and region, keeping the screen awake, opening a link or file with the program the person chose for it, showing a notification ([decision 0199](../../decisions/0199-notifications-by-hand.md)), the secrets kept in the system's secret store, and an icon in the system's tray.
+What a desktop program or game needs from the system it runs on ([decision 0118](../../decisions/0118-app-folders-crash-reports-and-dialogs.md)): its own folders for saves, settings and caches, the folder it runs from, a report when it crashes, the system's dialogs, the person's languages and region, keeping the screen awake, opening a link or file with the program the person chose for it, showing a notification ([decision 0199](../../decisions/0199-notifications-by-hand.md)), the secrets kept in the system's secret store, and an icon in the system's tray.
 
 ```kavach
 use std.app
@@ -25,6 +25,17 @@ fn main() ! Error uses Fs, Window {
 | `app.cache_dir(name) -> String ! AppError` | Where it keeps what it can make again, which the system may clear: `%LOCALAPPDATA%\name\cache`, `$XDG_CACHE_HOME/name` or `~/.cache/name`, `~/Library/Caches/name` |
 
 The folders are made if missing. On Linux and macOS they are made readable by their user alone (`0700`), as the XDG Base Directory spec asks, so others on the machine can't read a program's saves and settings. A relative `XDG_DATA_HOME`, `XDG_CONFIG_HOME` or `XDG_CACHE_HOME` is ignored, as that spec says.
+
+**The program's own folder.** `app.folder() -> String` gives the folder the running program comes from, so it finds the files shipped beside it: a game's `content/` folder, a library it loads. For a built program it is the folder its executable is in. Under `kavach run`, `kavach run --native` and `kavach test` it is the program's package root, the folder with its `kavach.toml`, or a lone file's own folder, where embedded files are read from (10.16). It is absolute, with no separator at its end. It reads no file and makes none, and needs `Env`, as the program's arguments do (14.6).
+
+```kavach
+use std.app
+use std.fs
+
+fn level(n: Int) -> String ! FsError uses Env, Fs.read {
+    try fs.read_text(`{app.folder()}/content/level-{n}.txt`)
+}
+```
 
 **Crash reports.** `app.crash_reports(folder) ! AppError` makes the folder, and from then on a panic that ends the program (5.8) also writes a report into it: a file `crash-<time>.txt` with the message, where it happened, the functions that were running, the program, Kavach's version, the system and the time. It needs `Fs.write`.
 
@@ -267,3 +278,4 @@ test "a click on the tray icon is heard" uses Window with Window = fake(tray: [T
 - For a maintainer's review (the tray icon, 2026-12-09): it needs `Window`, not a capability of its own; it is made by hand on Windows, with no crate ([decision 0205](../../decisions/0205-tray-icon-by-hand.md)); there are three clicks, `Clicked`, `DoubleClicked` and `RightClicked`, with no place on the screen; a double click gives a `Clicked` first; an icon is at most 256 by 256 pixels; a long tooltip is cut, not refused; the icon goes when its `Tray` drops; under the fake `Window` a test scripts its clicks with `fake(tray: [...])`.
 - A tray icon's own menu, shown at a right click (with the window menus' items, 14.22), changing a tray's icon and tooltip while it shows, and its balloon messages.
 - The tray on Linux waits for D-Bus's StatusNotifierItem, and on macOS for `NSStatusItem`.
+- For a maintainer's review (`app.folder()`, 2026-12-10): it needs `Env`, not `Fs.read`, as the program's arguments do; under `kavach run` it is the package's root, not the main file's folder (`src/`), so a project finds `content/` in the same place before and after it is built and shipped; in a macOS app (10.17) it is `Contents/MacOS`, so shipped files are at `../Resources` from it; on Linux a link to the executable is followed to the file itself; where the system can't say where the executable is, it is the working folder.

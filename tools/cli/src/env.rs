@@ -100,10 +100,16 @@ fn sources(flags: &Flags, path: &str) -> Result<Sources, String> {
 }
 
 /// Before `command` runs the program at `path`: for `run` and `test`, the
-/// values the program sees; for `build`, what goes beside it. A wrong
+/// values the program sees and its own folder; for `build`, what goes beside it. A wrong
 /// line in the file is the program's error at its first `env` call, so
 /// `build` copies the file as it is (spec 10.13).
 pub(crate) fn prepare(command: &str, flags: Flags, path: &str) -> Result<(), String> {
+    // The program's own folder under `run` and `test`: its package's
+    // root (spec 14.30).
+    if command != "build" {
+        let root = kavach_driver::root_of(Path::new(path));
+        kavach_runtime_core::app::set_program_folder(root);
+    }
     let (file, vars) = sources(&flags, path)?;
     if command == "build" {
         // `--no-env-file` builds without one at all.
