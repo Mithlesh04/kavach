@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! C files a package carries (spec 10.7, decision 0182), compiled with
-//! the system's C compiler before linking. The objects are kept in the
-//! build root's `c/` folder, a project's `.kavach/tmp/c/`, named by a
-//! hash of all that makes them, so a later build reuses them. For
-//! `kavach run --native` they are linked into a shared library, kept
-//! there too.
+//! C files a package carries (spec 10.7, decisions 0182 and 0208),
+//! compiled with the system's C compiler before linking, and the static
+//! library it carries for this system. The objects are kept in the build
+//! root's `c/` folder, a project's `.kavach/tmp/c/`, named by a hash of
+//! all that makes them, so a later build reuses them. For `kavach run
+//! --native` they are linked into a shared library, kept there too.
 
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
@@ -23,6 +23,10 @@ pub struct CFiles {
     pub library: String,
     pub sources: Vec<PathBuf>,
     pub defines: Vec<String>,
+    /// A static library for each system, `<processor>-<system>`.
+    pub libraries: Vec<(String, PathBuf)>,
+    /// Whether the C++ runtime is linked.
+    pub cpp: bool,
 }
 
 /// The C files this process's builds link.
@@ -55,11 +59,43 @@ const CC_FLAGS: [&str; 5] = [
     "-fdata-sections",
 ];
 
+/// What the packages set by `set_c_files` link: the object of each C
+/// file, then the static library each carries for this system.
+pub(crate) fn inputs() -> Result<Vec<PathBuf>, String> {
+    let mut out = objects()?;
+    let system = format!("{}-{}", std::env::consts::ARCH, std::env::consts::OS);
+    for package in c_files().iter().filter(|p| !p.libraries.is_empty()) {
+        let Some((_, file)) = package.libraries.iter().find(|(s, _)| *s == system) else {
+            let has: Vec<&str> = package.libraries.iter().map(|(s, _)| s.as_str()).collect();
+            return Err(format!(
+                "the package `{}` carries no library for {system}, the system this builds on: its `[c] libraries` has {} (spec 10.7)",
+                package.library,
+                has.join(", ")
+            ));
+        };
+        out.push(file.clone());
+    }
+    Ok(out)
+}
+
+/// The C++ runtime, linked when a package asks for it (spec 10.7): the
+/// static one MSVC's `/MT` goes with on Windows, the system's elsewhere.
+pub(crate) fn cpp_runtime() -> Option<&'static str> {
+    c_files().iter().any(|p| p.cpp).then_some(if cfg!(windows) {
+        "libcpmt.lib"
+    } else if cfg!(target_os = "macos") {
+        "-lc++"
+    } else {
+        "-lstdc++"
+    })
+}
+
 /// The object of each C file set by `set_c_files`, compiled now or kept
 /// from an earlier build.
-pub(crate) fn objects() -> Result<Vec<PathBuf>, String> {
+fn objects() -> Result<Vec<PathBuf>, String> {
     let files = c_files();
-    if files.is_empty() {
+    // A package with only a library needs no C compiler.
+    if files.iter().all(|p| p.sources.is_empty()) {
         return Ok(Vec::new());
     }
     let dir = crate::link::build_root().join("c");
@@ -77,20 +113,29 @@ pub(crate) fn objects() -> Result<Vec<PathBuf>, String> {
 /// How the shared libraries `shared_library` builds start.
 const SHARED: &str = "run-native-";
 
-/// The C files set by `set_c_files`, built into one shared library that
-/// `kavach run --native` loads (spec 10.7); `None` when there are none.
-/// On Windows it exports `exports`, the C functions the program calls;
-/// elsewhere it exports all it defines. It is kept beside the objects,
-/// named by a hash of them and of `exports`, so a later run reuses it.
+/// The C files and libraries set by `set_c_files`, built into one shared
+/// library that `kavach run --native` loads (spec 10.7); `None` when
+/// there are none. It has `exports`, the C functions the program calls,
+/// taken from the packages' static libraries too; on Windows only those.
+/// It is kept beside the objects, named by a hash of them, of the
+/// libraries and of `exports`, so a later run reuses it.
 pub fn shared_library(exports: &[String]) -> Result<Option<PathBuf>, String> {
-    let objects = objects()?;
+    let objects = inputs()?;
     if objects.is_empty() {
         return Ok(None);
     }
     let dir = crate::link::build_root().join("c");
+    std::fs::create_dir_all(&dir).map_err(|e| format!("can't make {}: {e}", dir.display()))?;
     let mut hash = DefaultHasher::new();
     for object in &objects {
         object.file_name().hash(&mut hash);
+        // A library's name stays when it is built again; its size or time not.
+        let meta = object.metadata().ok();
+        (
+            meta.as_ref().map(|m| m.len()),
+            meta.and_then(|m| m.modified().ok()),
+        )
+            .hash(&mut hash);
     }
     exports.hash(&mut hash);
     let ext = std::env::consts::DLL_EXTENSION;
@@ -109,13 +154,17 @@ pub fn shared_library(exports: &[String]) -> Result<Option<PathBuf>, String> {
             .args(&objects);
         cmd.args(exports.iter().map(|e| format!("/EXPORT:{e}")));
     } else {
-        let shared = if cfg!(target_os = "macos") {
-            "-dynamiclib"
+        let (shared, symbol) = if cfg!(target_os = "macos") {
+            ("-dynamiclib", "_")
         } else {
-            "-shared"
+            ("-shared", "")
         };
+        // `-u` takes each function out of a static library, which links
+        // only what something uses.
+        cmd.args(exports.iter().map(|e| format!("-Wl,-u,{symbol}{e}")));
         cmd.arg(shared).args(&objects).arg("-o").arg(&partial);
     }
+    cmd.args(cpp_runtime());
     let kept = crate::link::run(cmd).and_then(|()| match std::fs::rename(&partial, &library) {
         // Another run made the same library meanwhile.
         Err(e) if !library.is_file() => Err(format!("can't keep {}: {e}", library.display())),

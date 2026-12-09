@@ -42,8 +42,9 @@ help: run it with `kavach run {path}` (the interpreter) for now",
     ExitCode::from(3)
 }
 
-/// The C files of the project at `root` and its dependencies (spec
-/// 10.7), handed to the linker, which compiles them when it links.
+/// The C files and libraries of the project at `root` and its
+/// dependencies (spec 10.7), handed to the linker, which compiles the
+/// files when it links.
 pub(crate) fn c_files(root: &std::path::Path) -> Result<(), ExitCode> {
     let packages = kavach_driver::c_sources::of_project(root).map_err(|e| {
         eprintln!("error: {e}");
@@ -53,6 +54,8 @@ pub(crate) fn c_files(root: &std::path::Path) -> Result<(), ExitCode> {
         library: p.library,
         sources: p.sources,
         defines: p.defines,
+        libraries: p.libraries,
+        cpp: p.cpp,
     });
     kavach_link::set_c_files(files.collect());
     Ok(())

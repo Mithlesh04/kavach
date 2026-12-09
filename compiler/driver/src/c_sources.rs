@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! C files a package carries (spec 10.7, decision 0182): `[c]` in
-//! `kavach.toml`, read for a project and each of its dependencies, so the
-//! build can compile and link them.
+//! C files a package carries (spec 10.7, decisions 0182 and 0208): `[c]`
+//! in `kavach.toml`, read for a project and each of its dependencies, so
+//! the build can compile and link them.
 
 use serde::Deserialize;
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 /// `[c]` (spec 10.11).
@@ -17,6 +18,11 @@ pub struct CConfig {
     pub sources: Vec<String>,
     /// `NAME` or `NAME=value`, for each of the package's C files.
     pub defines: Vec<String>,
+    /// A static library per system, `<processor>-<system>`, relative to
+    /// `kavach.toml`.
+    pub libraries: BTreeMap<String, String>,
+    /// Whether the C++ runtime is linked.
+    pub cpp: bool,
 }
 
 /// One package's C files, checked.
@@ -26,6 +32,9 @@ pub struct CPackage {
     pub library: String,
     pub sources: Vec<PathBuf>,
     pub defines: Vec<String>,
+    /// Each system's static library, by `<processor>-<system>`.
+    pub libraries: Vec<(String, PathBuf)>,
+    pub cpp: bool,
 }
 
 /// The C files of the project at `top` and of its dependencies. A
@@ -67,7 +76,7 @@ fn of_package(root: &Path, table: &toml::Table) -> Result<Option<CPackage>, Stri
         return Ok(None);
     };
     let c: CConfig = section.clone().try_into().map_err(|e| e.to_string())?;
-    if c.sources.is_empty() {
+    if c.sources.is_empty() && c.libraries.is_empty() {
         return Ok(None);
     }
     let package = table.get("package");
@@ -75,7 +84,9 @@ fn of_package(root: &Path, table: &toml::Table) -> Result<Option<CPackage>, Stri
     if field("unsafe").and_then(|v| v.as_bool()) != Some(true) {
         return Err(format!(
             "C code is unchecked, so a package with C files needs `unsafe = true` in `[package]`{}",
-            crate::toml_places::place(root, "c", "sources").unwrap_or_default()
+            (crate::toml_places::place(root, "c", "sources"))
+                .or_else(|| crate::toml_places::place(root, "c", "libraries"))
+                .unwrap_or_default()
         ));
     }
     let library = field("name").and_then(|v| v.as_str()).unwrap_or("");
@@ -91,12 +102,27 @@ fn of_package(root: &Path, table: &toml::Table) -> Result<Option<CPackage>, Stri
         if !s.ends_with(".c") {
             return Err(format!("`{s}` is no `.c` file"));
         }
-        let path = std::fs::canonicalize(root.join(s)).map_err(|_| format!("no file `{s}`"))?;
-        if !path.starts_with(&home) {
-            return Err(format!("`{s}` is outside the package's folder"));
+        sources.push(inside(root, &home, s)?);
+    }
+    let mut libraries = Vec::new();
+    for (system, file) in &c.libraries {
+        let named = system.split_once('-');
+        if !named.is_some_and(|(p, s)| is_c_name(p) && is_c_name(s)) {
+            return Err(format!(
+                "`{system}` is no system: write `<processor>-<system>`, as `x86_64-windows` or `aarch64-macos`"
+            ));
         }
-        // Without Windows' `\\?\` prefix, which C compilers don't take.
-        sources.push(crate::lock_file::plain(&path));
+        let kind = if system.ends_with("-windows") {
+            ".lib"
+        } else {
+            ".a"
+        };
+        if !file.ends_with(kind) {
+            return Err(format!(
+                "`{file}` is no static library for {system}: write a `{kind}` file"
+            ));
+        }
+        libraries.push((system.clone(), inside(root, &home, file)?));
     }
     for d in &c.defines {
         let name = d.split_once('=').map_or(d.as_str(), |(n, _)| n);
@@ -110,7 +136,20 @@ fn of_package(root: &Path, table: &toml::Table) -> Result<Option<CPackage>, Stri
         library: library.to_string(),
         sources,
         defines: c.defines,
+        libraries,
+        cpp: c.cpp,
     }))
+}
+
+/// The file `name` of the package at `root`, whose folder is `home`:
+/// there, and inside the folder.
+fn inside(root: &Path, home: &Path, name: &str) -> Result<PathBuf, String> {
+    let path = std::fs::canonicalize(root.join(name)).map_err(|_| format!("no file `{name}`"))?;
+    if !path.starts_with(home) {
+        return Err(format!("`{name}` is outside the package's folder"));
+    }
+    // Without Windows' `\\?\` prefix, which C compilers don't take.
+    Ok(crate::lock_file::plain(&path))
 }
 
 /// Whether `name` is a C name: letters, digits and `_`, not starting
@@ -127,7 +166,8 @@ fn is_c_name(name: &str) -> bool {
 mod tests {
     use super::*;
 
-    /// A package folder `pkg` with `adder.c` in `c/` and `kavach.toml`
+    /// A package folder `pkg` with `adder.c` in `c/`, two libraries (not
+    /// really compiled) in `lib/` and `kavach.toml`
     /// holding `toml`, and `x.c` beside it, in the build folder: the
     /// folder, to remove, and `[c]` read.
     fn package(name: &str, toml: &str) -> (PathBuf, Result<Option<CPackage>, String>) {
@@ -136,6 +176,9 @@ mod tests {
         let root = base.join("pkg");
         std::fs::create_dir_all(root.join("c")).unwrap();
         std::fs::write(root.join("c/adder.c"), "int one(void) { return 1; }\n").unwrap();
+        std::fs::create_dir_all(root.join("lib")).unwrap();
+        std::fs::write(root.join("lib/libadder.a"), "!<arch>\n").unwrap();
+        std::fs::write(root.join("lib/adder.lib"), "!<arch>\n").unwrap();
         std::fs::write(base.join("x.c"), "int two(void) { return 2; }\n").unwrap();
         std::fs::write(root.join("kavach.toml"), toml).unwrap();
         let table: toml::Table = toml.parse().unwrap();
@@ -173,6 +216,26 @@ mod tests {
                 "`1X=2` is no define",
             ),
             ("source = [\"c/adder.c\"]\n", "unknown field `source`"),
+            (
+                "[package]\nname = \"adder\"\n[c]\nlibraries = { \"x86_64-linux\" = \"lib/libadder.a\" }\n",
+                "unsafe = true",
+            ),
+            (
+                "libraries = { \"linux\" = \"lib/libadder.a\" }\n",
+                "`linux` is no system",
+            ),
+            (
+                "libraries = { \"x86_64-linux\" = \"lib/adder.lib\" }\n",
+                "no static library for x86_64-linux: write a `.a` file",
+            ),
+            (
+                "libraries = { \"x86_64-windows\" = \"lib/libadder.a\" }\n",
+                "write a `.lib` file",
+            ),
+            (
+                "libraries = { \"x86_64-linux\" = \"lib/none.a\" }\n",
+                "no file `lib/none.a`",
+            ),
         ];
         for (i, (body, why)) in cases.iter().enumerate() {
             let toml = if body.starts_with('[') {
@@ -185,6 +248,21 @@ mod tests {
             assert!(message.contains(why), "{body}: {message}");
             std::fs::remove_dir_all(root).unwrap();
         }
+    }
+
+    /// A package may carry a compiled library per system, and no C files.
+    #[test]
+    fn a_package_lists_its_libraries() {
+        let (root, read) = package(
+            "libs",
+            "[package]\nname = \"adder\"\nunsafe = true\n[c]\ncpp = true\nlibraries = { \"x86_64-windows\" = \"lib/adder.lib\", \"aarch64-linux\" = \"lib/libadder.a\" }\n",
+        );
+        let c = read.unwrap().unwrap();
+        assert!(c.sources.is_empty() && c.cpp);
+        let systems: Vec<&str> = c.libraries.iter().map(|(s, _)| s.as_str()).collect();
+        assert_eq!(systems, ["aarch64-linux", "x86_64-windows"]);
+        assert!(c.libraries[1].1.ends_with("adder.lib"), "{:?}", c.libraries);
+        std::fs::remove_dir_all(root).unwrap();
     }
 
     #[test]

@@ -252,7 +252,7 @@ fn press(key: UInt16) {
 
 ### C files in a package
 
-A package can carry C source files, which the build compiles and links into the program ([decision 0182](../../decisions/0182-packages-carry-c-sources.md)). So a package can wrap a C library that systems don't have, such as SQLite on Windows, and choose its compile settings. `[c]` in `kavach.toml` lists them:
+A package can carry C source files, which the build compiles and links into the program ([decision 0182](../../decisions/0182-packages-carry-c-sources.md)), or a compiled library for each system ([decision 0208](../../decisions/0208-prebuilt-and-cpp-c-files.md)). So a package can wrap a C library that systems don't have, such as SQLite on Windows, and choose its compile settings. `[c]` in `kavach.toml` lists them:
 
 ```toml
 [package]
@@ -276,12 +276,29 @@ pub(out) fn version() -> Int32 {
 
 - **Files.** `sources` are `.c` files, relative to `kavach.toml` and inside the package's folder. A `#include "…"` finds a header beside the file, as C does.
 - **The library's name.** An `extern c` block named after the package, its `[package] name`, declares functions of its C files. They are linked into the program; no system library of that name is looked for.
-- **Unsafe.** C code is unchecked, so a package with `[c] sources` needs `unsafe = true`, and a package that uses it allows that in its dependency entry (10.12). Nothing checks what the C does against the entry's `can`: allowing `unsafe` grants every capability (10.12).
+- **Unsafe.** C code is unchecked, so a package with `[c] sources` or `libraries` needs `unsafe = true`, and a package that uses it allows that in its dependency entry (10.12). Nothing checks what the C does against the entry's `can`: allowing `unsafe` grants every capability (10.12).
 - **Defines.** Each of `defines` is `NAME` or `NAME=value`, as C's `-D` takes it, for every C file of the package. `NAME` is a C name: letters, digits and `_`, not starting with a digit.
 - **The compiler.** On Windows, MSVC's `cl.exe`, from the Build Tools that linking needs anyway, with `/O2 /MT`. Elsewhere, `CC` when it is set, then `cc`, then `clang`, then `zig cc`: the first that runs, with `-O2 -fPIC`. With none, the build stops and says what to install.
 - **Compiled once.** The objects go in the project's `.kavach/tmp/c/` (10.3) and stay there. A later build compiles a file again only when it, a `.h` file in its folder, its defines or the compiler changed.
 - **Where it works.** `kavach build`, `kavach build --lib`, and the program `kavach test` builds for the tests that reach C (11.2) link the objects into the program. The interpreter stops at the first C call, as for any C function.
-- **`kavach run --native`.** It links no program, so when the program calls a package's C functions, it links the objects into one shared library (a `.dll`, `.so` or `.dylib`) and loads it before running, as `extern c library` loads one (above). The library is kept in `.kavach/tmp/c/` beside the objects, named by a hash of them and of the functions the program calls: a later run loads it again, with nothing compiled or linked, until a C file, a header beside it, a define or the compiler changes. On Windows the shared library has its own C library (`/MT`), so memory its C code allocates is freed by its own functions (*Freeing memory across the line*, above), and it exports only the functions the program calls: a C variable of the files (`const`) is found by `kavach build`, not yet by `kavach run --native` there.
+- **`kavach run --native`.** It links no program, so when the program calls a package's C functions, it links the objects and the packages' libraries (below) into one shared library (a `.dll`, `.so` or `.dylib`) and loads it before running, as `extern c library` loads one (above). The library is kept in `.kavach/tmp/c/` beside the objects, named by a hash of them and of the functions the program calls: a later run loads it again, with nothing compiled or linked, until a C file, a header beside it, a define or the compiler changes. On Windows the shared library has its own C library (`/MT`), so memory its C code allocates is freed by its own functions (*Freeing memory across the line*, above), and it exports only the functions the program calls: a C variable of the files (`const`) is found by `kavach build`, not yet by `kavach run --native` there.
+
+**Prebuilt libraries.** A package can carry a static library for each system instead, for C code that is hard to compile with the build, or C++ behind C functions (`extern "C"`), as JoltC is for the Jolt physics engine:
+
+```toml
+[package]
+name = "jolt"
+unsafe = true
+
+[c]
+libraries = { "x86_64-windows" = "lib/joltc.lib", "x86_64-linux" = "lib/libjoltc.a" }
+cpp = true
+```
+
+- **The systems.** Each key of `libraries` is a system as `kavach version` names it (10.5), `<processor>-<system>`: `x86_64-windows`, `x86_64-linux`, `aarch64-macos`. Its value is a static library, relative to `kavach.toml` and inside the package's folder: a `.lib` file on Windows, a `.a` file elsewhere. One file per system (for a maintainer's review): a library made of several is merged into one first (`lib /OUT:` on Windows, `ar` elsewhere).
+- **Linking.** `extern c "<package name>"` declares the library's functions, as it does the package's C files. The build links the library for the system it builds on: `kavach build`, `kavach build --lib`, the program `kavach test` builds, and `kavach run --native`'s shared library, as for the C files. On a system the table lacks, the build stops and names the system and the ones the package has. `kavach check` and the interpreter need no library.
+- **How it is compiled.** As the build compiles C files: on Windows with `/MT`, the static C runtime the program links; elsewhere position-independent (`-fPIC`), as programs are. A library compiled otherwise fails to link, or to load.
+- **C++.** `cpp = true` links the C++ runtime too, which a library written in C++ needs: MSVC's static one (`libcpmt`) on Windows, the system's `libstdc++` on Linux and `libc++` on macOS (for a maintainer's review: a Linux program then needs `libstdc++.so.6`, which every desktop has).
 
 ### Python and JavaScript (Phase 3)
 

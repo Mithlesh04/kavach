@@ -52,6 +52,8 @@ Every command that reads `kavach.toml` (`run`, `build`, `test`, `check` and the 
 | `[workspace]` | `members` | the folders of a workspace's packages, `*` matching any folder name: `["packages/*"]` | none | 10.14 |
 | `[c]` | `sources` | a list of `.c` files, relative to `kavach.toml` | `[]` | 10.7: C files compiled and linked into the program; needs `unsafe = true` |
 | `[c]` | `defines` | a list of `NAME` or `NAME=value` | `[]` | 10.7: C's `-D` for each of the package's C files |
+| `[c]` | `libraries` | a table from a system, `<processor>-<system>` (`"x86_64-windows"`), to a static library's path, relative to `kavach.toml`: `.lib` on Windows, `.a` elsewhere | `{}` | 10.7: the library linked on that system; needs `unsafe = true` |
+| `[c]` | `cpp` | `true`, `false` | `false` | 10.7: links the C++ runtime, for a library written in C++ |
 | `[env]` | `file`, `vars` | the `.env` file to read; single variables that override it | `.env`, none | 10.13 |
 
 Paths are relative to the folder `kavach.toml` is in. `[run]`'s keys (`cores`, `threads`, `gpu`, `watch_nan`) are read when the program is compiled: `kavach build` writes them into the program, which doesn't read `kavach.toml` when it starts. The environment variables that win over them (`KAVACH_CORES`, `KAVACH_GPU`) are read when it starts. `[build.release]` and `[architecture]` are accepted and described where they are used (10.4), but not read yet.

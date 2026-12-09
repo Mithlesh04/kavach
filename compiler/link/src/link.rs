@@ -126,7 +126,7 @@ pub struct Exe<'a> {
 }
 
 /// Links `object` with the runtime, the C libraries `libs` and the
-/// packages' C files (spec 10.7) into the executable `out`: `"c"` and
+/// packages' C files and libraries (spec 10.7) into the executable `out`: `"c"` and
 /// `"m"` are always there; another `"z"` is `-lz`, or `z.lib` on Windows.
 /// On
 /// Windows it also gets its resources: a manifest, and the app's icon
@@ -136,7 +136,7 @@ pub struct Exe<'a> {
 pub fn link(object: &Path, out: &Path, libs: &[String], exe: Exe) -> Result<(), String> {
     let libs = by_name(libs);
     let lib = runtime_lib()?;
-    let c_objects = crate::c_files::objects()?;
+    let c_objects = crate::c_files::inputs()?;
     let mut cmd = linker()?;
     cmd.args(crate::hardening::PROGRAM);
     if cfg!(windows) {
@@ -167,6 +167,7 @@ pub fn link(object: &Path, out: &Path, libs: &[String], exe: Exe) -> Result<(), 
             .arg(&lib)
             .args(WINDOWS_LIBS);
         cmd.args(libs.iter().map(|l| format!("{l}.lib")));
+        cmd.args(crate::c_files::cpp_runtime());
     } else {
         cmd.arg(object)
             .args(&c_objects)
@@ -174,6 +175,7 @@ pub fn link(object: &Path, out: &Path, libs: &[String], exe: Exe) -> Result<(), 
             .arg("-o")
             .arg(out);
         cmd.args(libs.iter().map(|l| format!("-l{l}")));
+        cmd.args(crate::c_files::cpp_runtime());
         if cfg!(target_os = "linux") {
             // Drops the runtime code the program never calls, and the
             // runtime's debug information, as the Windows linker does
@@ -254,7 +256,7 @@ pub fn link_library(
 ) -> Result<(), String> {
     let libs = by_name(libs);
     let lib = runtime_lib()?;
-    let c_objects = crate::c_files::objects()?;
+    let c_objects = crate::c_files::inputs()?;
     let mut cmd = linker()?;
     cmd.args(crate::hardening::LIBRARY);
     if cfg!(windows) {
@@ -271,6 +273,7 @@ pub fn link_library(
             .args(WINDOWS_LIBS);
         cmd.args(exports.iter().map(|e| format!("/EXPORT:{e}")));
         cmd.args(libs.iter().map(|l| format!("{l}.lib")));
+        cmd.args(crate::c_files::cpp_runtime());
     } else {
         let shared = if cfg!(target_os = "macos") {
             "-dynamiclib"
@@ -280,6 +283,7 @@ pub fn link_library(
         cmd.arg(shared).arg(object).args(&c_objects);
         cmd.arg(&lib).arg("-o").arg(out);
         cmd.args(libs.iter().map(|l| format!("-l{l}")));
+        cmd.args(crate::c_files::cpp_runtime());
         if cfg!(target_os = "linux") {
             // The runtime's symbols become local to the library.
             cmd.args([
@@ -338,10 +342,16 @@ fn missing_linker(cmd: &Command) -> String {
     format!("can't find the linker `{name}`, which building a program needs; {install}")
 }
 
+/// An MSVC tool, as `link.exe`, `cl.exe` or `lib.exe`, found where
+/// the Visual Studio Build Tools put it, with the environment it needs.
+#[cfg(windows)]
+pub fn msvc_tool(name: &str) -> Option<Command> {
+    cc::windows_registry::find_tool("x86_64-pc-windows-msvc", name).map(|tool| tool.to_command())
+}
+
 #[cfg(windows)]
 pub(crate) fn linker() -> Result<Command, String> {
-    cc::windows_registry::find_tool("x86_64-pc-windows-msvc", "link.exe")
-        .map(|tool| tool.to_command())
+    msvc_tool("link.exe")
         .ok_or_else(|| {
             "can't find the MSVC linker `link.exe`; install the Visual Studio Build Tools with the C++ workload".to_string()
         })

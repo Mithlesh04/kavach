@@ -211,6 +211,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0203](0203-ole-drag-out-on-windows.md) | OLE drag out on Windows: `DoDragDrop` with our own `IDataObject` and `IDropSource` through `windows` 0.62, its `unsafe` in `runtime/window/src/drag_windows.rs` only, each block with a `SAFETY:` comment | Accepted |
 | [0204](0204-accessibility-through-accesskit.md) | Accessibility through AccessKit (spec 14.22.8): a window's tree as plain `AccessNode` records, given whole or as changed nodes, kept and checked in `runtime/window` and turned into AccessKit's `TreeUpdate` (`accesskit` 0.25); screen readers' actions as `Event.AccessAction`; the systems through `accesskit_winit` 0.34 next, Windows first | Accepted (a maintainer chose AccessKit, 2026-12-08; the API for review) |
 | [0205](0205-tray-icon-by-hand.md) | A tray icon: `app.tray(icon, tooltip)` giving a `Tray`, its clicks into a channel through `tray.events(send)`, needing `Window`; Windows' `Shell_NotifyIconW` called by hand in `runtime/process`, with no crate; Linux's StatusNotifierItem over D-Bus later | Accepted |
+| [0208](0208-prebuilt-and-cpp-c-files.md) | A package carries a static library per system (`[c] libraries`), linked instead of compiling, and `cpp = true` links the C++ runtime (spec 10.7); extends 0182 | Accepted (points for review) |
 
 ## Open decisions
 
