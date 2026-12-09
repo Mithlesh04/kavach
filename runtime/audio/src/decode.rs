@@ -4,9 +4,9 @@
 
 //! Sound files into samples (decision 0114): WAV, read here, and Ogg
 //! Vorbis, MP3, AAC and FLAC, through Symphonia (`coded.rs`, decision
-//! 0193). A file of more than two channels keeps its first two.
+//! 0193). A file of more than eight channels keeps its first eight.
 
-use crate::mixer::SoundData;
+use crate::mixer::{MOST_CHANNELS, SoundData};
 
 /// The samples of a WAV, Ogg Vorbis, MP3, AAC or FLAC file, told apart
 /// by their first bytes; or why it can't be read.
@@ -64,7 +64,7 @@ fn wav(bytes: &[u8]) -> Result<SoundData, String> {
                     "{bits}-bit samples of format {format} aren't supported"
                 ))
             })?;
-            return Ok(stereo_at_most(samples, channels, rate));
+            return Ok(at_most_eight(samples, channels, rate));
         }
         at += 8 + size + (size & 1);
     }
@@ -94,25 +94,23 @@ pub(crate) fn samples(body: &[u8], format: u16, bits: u16) -> Option<Vec<f32>> {
     })
 }
 
-/// The first two channels of interleaved `samples` of `channels`.
-pub(crate) fn stereo_at_most(samples: Vec<f32>, channels: u16, rate: u32) -> SoundData {
-    if channels <= 2 {
-        let whole = samples.len() - samples.len() % usize::from(channels);
+/// The first `MOST_CHANNELS` channels of interleaved `samples` of
+/// `channels`, in whole frames.
+pub(crate) fn at_most_eight(samples: Vec<f32>, channels: u16, rate: u32) -> SoundData {
+    let n = usize::from(channels.max(1));
+    let kept = channels.clamp(1, MOST_CHANNELS);
+    let samples = if channels <= MOST_CHANNELS {
         let mut samples = samples;
-        samples.truncate(whole);
-        return SoundData {
-            samples,
-            channels,
-            rate,
-        };
-    }
-    let n = usize::from(channels);
-    let samples = (samples.chunks_exact(n))
-        .flat_map(|f| [f[0], f[1]])
-        .collect();
+        samples.truncate(samples.len() - samples.len() % n);
+        samples
+    } else {
+        (samples.chunks_exact(n))
+            .flat_map(|f| f[..usize::from(kept)].iter().copied())
+            .collect()
+    };
     SoundData {
         samples,
-        channels: 2,
+        channels: kept,
         rate,
     }
 }

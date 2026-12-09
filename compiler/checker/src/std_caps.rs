@@ -90,10 +90,12 @@ impl Checker<'_> {
                 // The system's secret store (14.30, decision 0202).
                 ("app", "secret_get_id" | "secret_set_id" | "secret_remove_id") => "Keychain",
                 ("app", _) => "Fs.write",
-                // Recording what the microphone hears (spec 14.27).
-                ("audio", "listen_id" | "take_id" | "stop_listening_id" | "record_id") => {
-                    "Microphone"
-                }
+                // Recording what the microphone hears, and listing the
+                // inputs (spec 14.27).
+                (
+                    "audio",
+                    "listen_id" | "take_id" | "stop_listening_id" | "record_id" | "inputs_id",
+                ) => "Microphone",
                 // Listing the GPUs to choose one (spec 15.6).
                 ("gpu", "devices_id") => "Gpu",
                 // Parts `System` doesn't cover (spec 14.25, decision 0112).

@@ -7,8 +7,8 @@
 //! sounds and voices by number, as the interpreter and native code call
 //! them. The program's side keeps the sounds and each voice's controls;
 //! the mixer (`mixer.rs`, with `resample.rs`) plays on the device's
-//! real-time thread (`device.rs`). Decoding is `decode.rs` and `coded.rs`, and the
-//! microphone `input.rs`.
+//! real-time thread (`device.rs`). Decoding is `decode.rs` and `coded.rs`, the
+//! microphone `input.rs`, and the list of outputs and inputs `devices.rs`.
 
 #[cfg(target_os = "linux")]
 mod alsa;
@@ -16,6 +16,7 @@ mod coded;
 mod controls;
 mod decode;
 mod device;
+mod devices;
 mod input;
 pub mod mixer;
 mod resample;
@@ -23,11 +24,14 @@ mod stream;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
+mod tests_channels;
+#[cfg(test)]
 mod tests_coded;
 #[cfg(test)]
 mod tests_mixer;
 
 use device::Handed;
+pub use devices::SoundDevice;
 use mixer::{Controls, SoundData, Voice};
 use std::collections::HashMap;
 use std::sync::atomic::Ordering;
@@ -101,10 +105,10 @@ fn keep(sound: SoundData) -> i64 {
     n
 }
 
-/// A sound of `samples` (interleaved, `channels` of 1 or 2, each from -1
+/// A sound of `samples` (interleaved, `channels` of 1 to 8, each from -1
 /// to 1) at `rate` frames a second: its number.
 pub fn sound(samples: Vec<f32>, rate: u32, channels: u16) -> i64 {
-    let channels = channels.clamp(1, 2);
+    let channels = channels.clamp(1, mixer::MOST_CHANNELS);
     let mut samples = samples;
     samples.truncate(samples.len() - samples.len() % usize::from(channels));
     for x in &mut samples {
@@ -151,8 +155,8 @@ const CLOCK_RATE: u64 = stream::VOICE_RATE as u64;
 /// play.
 pub fn now() -> i64 {
     device::output().map_or(0, |out| {
-        let rate = u128::from(out.rate.max(1));
-        (u128::from(out.clock()) * u128::from(CLOCK_RATE) / rate) as i64
+        let (frame, rate) = out.clock();
+        (u128::from(frame) * u128::from(CLOCK_RATE) / u128::from(rate.max(1))) as i64
     })
 }
 
@@ -173,7 +177,7 @@ pub fn play(n: i64, volume: f64, pan: f64, looped: bool, at: i64) -> Result<i64,
     let mut s = store();
     let sound = s.sounds.get(&n).cloned().ok_or("this sound is gone")?;
     let mut voice = Voice::new(sound, looped, controls_at(volume, pan));
-    voice.start = mixer_frame(at, out.rate);
+    voice.start = mixer_frame(at, out.clock().1);
     hand(out, &mut s, voice)
 }
 
@@ -256,10 +260,24 @@ pub fn playing(v: i64) -> bool {
     controls(v).is_some_and(|c| !c.done.load(Ordering::Acquire))
 }
 
-/// Starts recording from the default microphone: the recording's number,
-/// or why it can't.
-pub fn listen() -> Result<i64, String> {
-    let recording = input::listen()?;
+/// The outputs, or the inputs, the system has, its default first (spec
+/// 14.27).
+pub fn devices(inputs: bool) -> Vec<SoundDevice> {
+    devices::list(inputs)
+}
+
+/// Plays all sound, from now on, on the output named `name` (`""`: the
+/// system's default), voices already playing with it; or why not, the
+/// sound staying where it was (spec 14.27).
+pub fn use_output(name: &str) -> Result<(), String> {
+    let to = devices::find(name, false)?;
+    device::output()?.switch(to)
+}
+
+/// Starts recording from the input named `device` (`""`: the system's
+/// default microphone): the recording's number, or why it can't.
+pub fn listen(device: &str) -> Result<i64, String> {
+    let recording = input::listen(devices::find(device, true)?)?;
     let mut s = store();
     s.next += 1;
     let n = s.next;
@@ -295,11 +313,12 @@ pub fn drop_recording(n: i64) {
     }
 }
 
-/// Records `seconds` (at most an hour) and gives the sound's number,
-/// taking every second so the ring never fills.
-pub fn record(seconds: f64) -> Result<i64, String> {
+/// Records `seconds` (at most an hour) from the input named `device`
+/// (`""`: the default) and gives the sound's number, taking every second
+/// so the ring never fills.
+pub fn record(seconds: f64, device: &str) -> Result<i64, String> {
     let seconds = seconds.clamp(0.0, 3600.0);
-    let recording = input::listen()?;
+    let recording = input::listen(devices::find(device, true)?)?;
     let (rate, channels) = (recording.rate, recording.channels);
     let want = (seconds * f64::from(rate)) as usize * usize::from(channels);
     let start = std::time::Instant::now();

@@ -5,7 +5,9 @@
 //! A playing voice's place (spec 14.27): `seek` and `position_ms` on a
 //! real sound device, interpreted and in native code; and the mixer for
 //! games: the sound clock, voices started on a frame of it, ramps, and
-//! more voices than the mixer's first list holds. Linux only, where
+//! more voices than the mixer's first list holds; and choosing the
+//! output, with a fake list naming ALSA's `null` device as 5.1, and a
+//! sound of six channels playing on it. Linux only, where
 //! the test machines play into ALSA's null device; elsewhere it would be
 //! heard. The voice plays silence at volume 0. A machine with no sound
 //! device prints so, and the test says it was skipped.
@@ -31,9 +33,10 @@ fn main() uses Audio {
 }
 ";
 
-/// Runs `program` interpreted, then natively: what each printed, and
-/// its errors; or `None` on a machine with no sound device.
-fn run_both(program: &str, name: &str) -> Option<Vec<(String, String)>> {
+/// Runs `program` interpreted, then natively, with the environment
+/// values `env`: what each printed, and its errors; or `None` on a
+/// machine with no sound device.
+fn run_both(program: &str, name: &str, env: &[(&str, &str)]) -> Option<Vec<(String, String)>> {
     let mut printed = Vec::new();
     for native in [false, true] {
         let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
@@ -45,6 +48,7 @@ fn run_both(program: &str, name: &str) -> Option<Vec<(String, String)>> {
         if native {
             cmd.arg("--native");
         }
+        cmd.envs(env.iter().copied());
         let out = cmd.arg("main.kav").current_dir(&dir).output().unwrap();
         let _ = std::fs::remove_dir_all(&dir);
         let text = String::from_utf8_lossy(&out.stdout).to_string();
@@ -92,7 +96,7 @@ fn main() uses Audio, Clock {
 
 #[test]
 fn many_voices_play_on_the_sound_clock() {
-    let Some(printed) = run_both(MANY, "many-voices") else {
+    let Some(printed) = run_both(MANY, "many-voices", &[]) else {
         return;
     };
     for (text, errors) in printed {
@@ -102,10 +106,60 @@ fn many_voices_play_on_the_sound_clock() {
 
 #[test]
 fn a_playing_voice_seeks_and_says_where_it_is() {
-    let Some(printed) = run_both(PROGRAM, "sound") else {
+    let Some(printed) = run_both(PROGRAM, "sound", &[]) else {
         return;
     };
     for (text, errors) in printed {
         assert_eq!(text, "true\ntrue\n0\n", "{errors}");
+    }
+}
+
+const CHOOSING: &str = "use std.audio
+use std.time
+
+fn main() uses Audio, Microphone, Clock {
+    for d in audio.outputs() {
+        print(`{d.name} {d.channels}`)
+    }
+    print(audio.inputs().len())
+    const s = audio.sound((0..4_800 * 6).map(_ => Float32(0.0)), 48_000, 6)
+    const v = audio.play(s, volume: 0.0, looped: true) catch _ => {
+        print(\"no sound device\")
+        return
+    }
+    const before = audio.now()
+    audio.use_output(\"null\") catch e => {
+        print(e)
+        return
+    }
+    print(v.is_playing())
+    time.sleep(100.ms)
+    print(audio.now() > before)
+    audio.use_output(\"missing\") catch _ => {
+        print(\"refused\")
+    }
+    audio.use_output(\"\") catch e => {
+        print(e)
+        return
+    }
+    print(v.is_playing())
+    v.stop()
+}
+";
+
+#[test]
+fn a_six_channel_sound_plays_on_the_output_chosen() {
+    let fake = [(
+        "KAVACH_FAKE_SOUND_DEVICES",
+        "output:6:null;output:2:default;input:1:null",
+    )];
+    let Some(printed) = run_both(CHOOSING, "choosing", &fake) else {
+        return;
+    };
+    for (text, errors) in printed {
+        assert_eq!(
+            text, "null 6\ndefault 2\n1\ntrue\ntrue\nrefused\ntrue\n",
+            "{errors}"
+        );
     }
 }

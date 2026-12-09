@@ -89,6 +89,7 @@ impl RtOp {
                 | RtOp::AudioPlay
                 | RtOp::AudioListen
                 | RtOp::AudioRecord
+                | RtOp::AudioUseOutput
                 | RtOp::ClipReadText
                 | RtOp::ClipWriteText
                 | RtOp::ClipReadImage

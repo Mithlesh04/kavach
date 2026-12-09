@@ -69,12 +69,13 @@ ImagePixels,
     std image.pixels_id(id: Int) -> Bytes
 ImagePng,
     std image.png_id(width: Int, height: Int, pixels: Bytes) -> Bytes
-/// The microphone (spec 14.27): start recording (can fail), what it heard
-/// since the last take as a sound, stop it, let it go (`a` the
-/// recording); and record `a` seconds (a `Float`'s bits; can fail)
+/// The microphone (spec 14.27): start recording from the input named `a`
+/// (owned, `""` the default; can fail), what it heard since the last take
+/// as a sound, stop it, let it go (`a` the recording); and record `a`
+/// seconds (a `Float`'s bits) from the input named `b` (owned; can fail)
 /// (`runtime/native/src/rt_audio.rs`).
 AudioListen,
-    std audio.listen_id() -> Int ! AudioError
+    std audio.listen_id(device: String) -> Int ! AudioError
 AudioTake,
     std audio.take_id(id: Int) -> Int
 AudioStopListening,
@@ -82,7 +83,7 @@ AudioStopListening,
 AudioDropRecording,
     std audio.drop_recording_id(id: Int)
 AudioRecord,
-    std audio.record_id(seconds: Float) -> Int ! AudioError
+    std audio.record_id(seconds: Float, device: String) -> Int ! AudioError
 /// `std.font` (spec 14.31, decision 0121): a font's metrics from its
 /// file's bytes `a` (owned; can fail), `b` (text, owned) shaped at `c`
 /// pixels (a `Float`'s bits) from font `a`, an atlas of its glyphs kept
@@ -196,3 +197,13 @@ ImageFloatPixels,
 /// at a place (`runtime/native/src/rt_window.rs`).
 WindowMenu,
     std window.menu_id(id: Int, items: [String], at: [Float]) -> nothing ! WindowError
+/// The sound devices (spec 14.27): the outputs and the inputs, the
+/// system's default first, as a name then its channels for each; and all
+/// sound moved to the output named `a` (owned, `""` the default; can
+/// fail) (`runtime/native/src/rt_audio.rs`).
+AudioOutputs,
+    std audio.outputs_id() -> [String]
+AudioInputs,
+    std audio.inputs_id() -> [String]
+AudioUseOutput,
+    std audio.use_output_id(name: String) -> nothing ! AudioError

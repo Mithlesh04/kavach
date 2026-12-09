@@ -1,0 +1,19 @@
+// Rule: Listing the sound outputs and choosing one needs `Audio`.
+// Spec: 14.27
+// expect compile error
+
+use std.audio
+
+pub fn first_output() -> String {    // error: `first_output` is `pub`, so it must say what it uses: add `uses Audio`
+    const all = audio.outputs()
+    if all.len() == 0 {
+        return ""
+    }
+    audio.use_output(all[0].name) catch _ => {
+        return ""
+    }
+    all[0].name
+}
+
+fn main() {
+}

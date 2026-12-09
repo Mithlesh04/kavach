@@ -145,9 +145,9 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.27 | [streaming-sound-reads-its-file.kav](streaming-sound-reads-its-file.kav) | `audio.stream` reads its file, so it needs `Fs.read` as well as `Audio` |
 | 14.27 | [a-missing-stream-is-bad-sound.kav](a-missing-stream-is-bad-sound.kav) | A file `audio.stream` can't read is `BadSound`, even with no sound device |
 | 14.27 | [a-cut-or-damaged-sound-file-is-bad-sound.kav](a-cut-or-damaged-sound-file-is-bad-sound.kav) | A WAV or Ogg Vorbis file that is cut short or damaged isn't a sound Kavach reads, so `audio.decode` gives `BadSound`. | runs |
-| 14.27 | [a-sound-has-one-or-two-channels.kav](a-sound-has-one-or-two-channels.kav) | A sound made with `audio.sound` has 1 or 2 channels; asking for 3 breaks its contract and panics. | panic |
+| 14.27 | [a-sound-has-one-to-eight-channels.kav](a-sound-has-one-to-eight-channels.kav) | A sound made with `audio.sound` has 1 to 8 channels; asking for 9 breaks its contract and panics. | panic |
 | 14.27 | [a-wav-of-an-unread-sample-kind-is-bad-sound.kav](a-wav-of-an-unread-sample-kind-is-bad-sound.kav) | A WAV file whose samples are none of the kinds Kavach reads (here 4-bit ADPCM) is `BadSound`. | runs |
-| 14.27 | [a-wav-of-more-than-two-channels-keeps-two.kav](a-wav-of-more-than-two-channels-keeps-two.kav) | A sound file of more than two channels keeps its first two. | runs |
+| 14.27 | [a-sound-file-keeps-up-to-eight-channels.kav](a-sound-file-keeps-up-to-eight-channels.kav) | A sound file keeps its channels, up to 8; one of more keeps its first eight. | runs |
 | 14.27 | [changing-a-voice-needs-audio.kav](changing-a-voice-needs-audio.kav) | Changing a voice while it plays (`set_volume`, `set_pan`, `stop`) needs `Audio`. | compile error |
 | 14.27 | [filling-a-voice-needs-audio.kav](filling-a-voice-needs-audio.kav) | `voice.fill` queues frames to be heard, so it needs `Audio`. | compile error |
 | 14.27 | [making-a-voice-needs-audio.kav](making-a-voice-needs-audio.kav) | A voice the program fills (`audio.voice`) plays sound, so making one needs `Audio`. | compile error |
@@ -162,6 +162,9 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.27 | [mp3-aac-and-flac-files-decode.kav](mp3-aac-and-flac-files-decode.kav) | `audio.decode` reads MP3, AAC (in ADTS or MP4) and FLAC files, told apart by their first bytes, and gives each sound's rate, channels and frames. | runs |
 | 14.27 | [a-cut-mp3-aac-or-flac-file-is-bad-sound.kav](a-cut-mp3-aac-or-flac-file-is-bad-sound.kav) | An MP3, AAC or FLAC file that is cut short isn't a sound Kavach reads, so `audio.decode` gives `BadSound`. | runs |
 | 14.27 | [seeking-a-voice-needs-audio.kav](seeking-a-voice-needs-audio.kav) | Seeking a voice and asking where it is (`seek`, `position_ms`) need `Audio`. | compile error |
+| 14.27 | [choosing-an-output-needs-audio.kav](choosing-an-output-needs-audio.kav) | Listing the sound outputs and choosing one needs `Audio`. | compile error |
+| 14.27 | [listing-inputs-needs-microphone.kav](listing-inputs-needs-microphone.kav) | Listing the microphones and other inputs needs `Microphone`. | compile error |
+| 14.27 | [a-missing-output-is-unavailable.kav](a-missing-output-is-unavailable.kav) | Choosing an output the system doesn't list is `Unavailable`, and the sound stays where it was. | runs |
 | 14.28 | [vectors-matrices-and-quaternions.kav](vectors-matrices-and-quaternions.kav) | std.vec has vectors, 4 x 4 matrices and quaternions over Float or Float32, with their operators, products and transforms. | runs |
 | 14.28 | [three-by-three-matrices.kav](three-by-three-matrices.kav) | std.vec's `Mat3`: transforms, product, transpose, determinant, an inverse that is `none` when the determinant is 0, and a `Mat4`'s `mat3()`. | runs |
 | 14.28 | [whole-number-vectors.kav](whole-number-vectors.kav) | std.vec's vectors over whole numbers: operators, `dot`, `cross`, `length_squared`. | runs |

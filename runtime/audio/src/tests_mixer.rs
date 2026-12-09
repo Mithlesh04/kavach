@@ -7,10 +7,10 @@
 //! frame, the soft limiter's curve, a thousand voices, and the
 //! resampler's error.
 
-use crate::device::{FIRST_ROOM, Handed, Mixer};
+use crate::device::{Clock, FIRST_ROOM, Handed, Mixer};
 use crate::mixer::{Controls, KNEE, SoundData, Voice, limit, mix};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::Ordering;
 use std::sync::mpsc::sync_channel;
 
 /// A voice of `samples` (mono) at `rate`, at volume 1.
@@ -109,7 +109,7 @@ fn the_limiter_leaves_quiet_sound_and_bends_loud_sound_under_one() {
 fn a_thousand_voices_play_and_the_mixer_makes_no_list() {
     let (add, handed) = sync_channel(2_048);
     let (to_free, freed) = sync_channel(2_048);
-    let mut mixer = Mixer::new(handed, to_free, Arc::new(AtomicU64::new(0)));
+    let mut mixer = Mixer::new(handed, to_free, Arc::new(Clock::default()));
     // The program's side: a longer list before the mixer's would fill.
     let mut room = 0;
     let mut longest = 0;
@@ -145,12 +145,12 @@ fn a_thousand_voices_play_and_the_mixer_makes_no_list() {
 fn the_clock_moves_by_each_period_and_maps_to_the_mixers_frames() {
     let (_add, handed) = sync_channel(4);
     let (to_free, _freed) = sync_channel(4);
-    let clock = Arc::new(AtomicU64::new(0));
+    let clock = Arc::new(Clock::default());
     let mut mixer = Mixer::new(handed, to_free, clock.clone());
     let mut out = vec![0.0f32; 2 * 441];
     mixer.period(&mut out, 2, 44_100);
     mixer.period(&mut out, 2, 44_100);
-    assert_eq!(clock.load(Ordering::Acquire), 882);
+    assert_eq!(clock.frame.load(Ordering::Acquire), 882);
     // The sound clock counts 48,000 a second; the mixer's, its rate.
     assert_eq!(crate::mixer_frame(48_000, 44_100), 44_100);
     assert_eq!(crate::mixer_frame(1, 44_100), 1, "the first not before");

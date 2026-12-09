@@ -70,7 +70,7 @@ fn mixed_voices_add_up_and_stay_in_range() {
 }
 
 /// A WAV file of 16-bit samples.
-fn wav16(channels: u16, rate: u32, samples: &[i16]) -> Vec<u8> {
+pub(crate) fn wav16(channels: u16, rate: u32, samples: &[i16]) -> Vec<u8> {
     let data: Vec<u8> = samples.iter().flat_map(|s| s.to_le_bytes()).collect();
     let mut b = Vec::new();
     b.extend_from_slice(b"RIFF");
@@ -291,7 +291,7 @@ fn damaged_sound_files_never_panic() {
             }
         }
         if let Ok(sound) = crate::decode::decode(&file) {
-            assert!((1..=2).contains(&sound.channels));
+            assert!((1..=8).contains(&sound.channels));
             assert_eq!(sound.samples.len() % usize::from(sound.channels), 0);
         }
     }

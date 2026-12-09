@@ -45,8 +45,12 @@ impl<'a> Interp<'a> {
         // Under `kavach test` no sound device is reached (spec 11.8):
         // there is none, so nothing plays and nothing is heard. Sounds
         // are made, read and let go as usual: they are only numbers.
+        let text = |i: usize| match args.get(i) {
+            Some(Value::Str(s)) => s.to_string(),
+            _ => String::new(),
+        };
         let device = match name {
-            "play_id" | "voice_id" | "stream_id" => Some("Audio"),
+            "play_id" | "voice_id" | "stream_id" | "use_output_id" => Some("Audio"),
             "listen_id" | "record_id" => Some("Microphone"),
             _ => None,
         };
@@ -58,6 +62,29 @@ impl<'a> Interp<'a> {
                 self,
                 "Unavailable",
             );
+        }
+        // The devices, each a name then its channels; none under
+        // `kavach test`.
+        if let Some((inputs, capability)) = match name {
+            "outputs_id" => Some((false, "Audio")),
+            "inputs_id" => Some((true, "Microphone")),
+            _ => None,
+        } {
+            let found = match self.faking(capability) {
+                true => Vec::new(),
+                false => audio::devices(inputs),
+            };
+            let texts = (found.iter())
+                .flat_map(|d| [d.name.clone(), d.channels.to_string()])
+                .map(|t| self.str_value(&t))
+                .collect();
+            return Ok(Value::List(Rc::new(texts)));
+        }
+        if name == "use_output_id" {
+            return match audio::use_output(&text(0)) {
+                Ok(()) => Ok(Value::Unit),
+                Err(why) => number(Err(why), self, "Unavailable"),
+            };
         }
         // With no device, the sound clock stands at 0.
         if name == "now_id" {
@@ -73,7 +100,7 @@ impl<'a> Interp<'a> {
             "sound_id" => {
                 let samples = floats(0).into_iter().map(|f| f as f32).collect();
                 let fit = |v: i64, top: i64| v.clamp(1, top) as u32;
-                let made = audio::sound(samples, fit(int(1), 384_000), fit(int(2), 2) as u16);
+                let made = audio::sound(samples, fit(int(1), 384_000), fit(int(2), 8) as u16);
                 Value::Int(i128::from(made), Prim::Int)
             }
             "decode_id" => {
@@ -119,7 +146,7 @@ impl<'a> Interp<'a> {
                 Value::Unit
             }
             "position_id" => Value::Int(i128::from(audio::position_ms(n)), Prim::Int),
-            "listen_id" => return number(audio::listen(), self, "Unavailable"),
+            "listen_id" => return number(audio::listen(&text(0)), self, "Unavailable"),
             "voice_id" => {
                 let s = floats(0);
                 let part = |k: usize| s.get(k).copied().unwrap_or(0.0);
@@ -165,7 +192,7 @@ impl<'a> Interp<'a> {
                     Some(Value::Float(f)) => *f,
                     _ => 0.0,
                 };
-                return number(audio::record(seconds), self, "Unavailable");
+                return number(audio::record(seconds, &text(1)), self, "Unavailable");
             }
             _ => Value::Bool(audio::playing(n)),
         })

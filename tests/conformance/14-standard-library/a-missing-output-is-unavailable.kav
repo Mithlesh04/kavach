@@ -1,0 +1,13 @@
+// Rule: Choosing an output the system doesn't list is `Unavailable`, and the sound stays where it was.
+// Spec: 14.27
+// expect output: Unavailable(reason: "there is no sound output named \"No Such Speakers\"")
+
+use std.audio
+
+fn main() uses Audio {
+    audio.use_output("No Such Speakers") catch e => {
+        print(e)
+        return
+    }
+    print("chosen")
+}

@@ -194,7 +194,7 @@ fn damaged_mp3_aac_and_flac_files_never_panic() {
             file.truncate((next() % file.len() as u64) as usize);
         }
         if let Ok(sound) = crate::decode::decode(&file) {
-            assert!((1..=2).contains(&sound.channels));
+            assert!((1..=8).contains(&sound.channels));
             assert_eq!(sound.samples.len() % usize::from(sound.channels), 0);
         }
     }

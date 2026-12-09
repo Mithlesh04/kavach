@@ -8,11 +8,11 @@
 //! `cpal` (decision 0024), or on Linux the code that loads ALSA on first
 //! use (decision 0151).
 
-use crate::heap::{alloc_slots, release};
+use crate::heap::{alloc_slots, new_str, release, shape, str_of};
 use crate::rt::type_of;
 use crate::rt_errors::set_error;
 use crate::shapes::items_of;
-use kavach_kir::{RtOp, Shape};
+use kavach_kir::{RtOp, Shape, Type};
 use kavach_runtime_audio as audio;
 
 /// Leaves `why` as an `AudioError` of `variant` for `kv_take_error`.
@@ -23,6 +23,27 @@ fn fail(variant: &str, why: &str) -> i64 {
         set_error(crate::rt_json::new_variant(ty, variant, &[text as u64]));
     }
     0
+}
+
+/// Text `p` (owned).
+fn text(p: i64) -> String {
+    let t = str_of(p);
+    release(p);
+    t
+}
+
+/// The devices, a name then its channels for each, as a list of the
+/// list type `code`.
+fn devices(inputs: bool, code: i64) -> i64 {
+    let item = match shape(type_of(code)) {
+        Shape::List(t) => *t,
+        _ => Type::I64,
+    };
+    let texts = (audio::devices(inputs).into_iter())
+        .flat_map(|d| [d.name, d.channels.to_string()])
+        .map(|t| new_str(t, item) as u64)
+        .collect();
+    alloc_slots(type_of(code), 0, texts)
 }
 
 /// The floats in list `p` (owned) of `Float`s.
@@ -43,7 +64,7 @@ crate::rt_data::entry!(kv_rt_audio, |op, a, b, c, code, _line| {
                 .collect();
             release(a);
             let fit = |v: i64, top: i64| v.clamp(1, top) as u32;
-            audio::sound(samples, fit(b, 384_000), fit(c, 2) as u16)
+            audio::sound(samples, fit(b, 384_000), fit(c, 8) as u16)
         }
         RtOp::AudioDecode => {
             let made = crate::rt_bytes::with_bytes(a, audio::decode);
@@ -117,7 +138,15 @@ crate::rt_data::entry!(kv_rt_audio, |op, a, b, c, code, _line| {
         }
         RtOp::AudioPosition => audio::position_ms(a),
         RtOp::AudioNow => audio::now(),
-        RtOp::AudioListen => audio::listen().unwrap_or_else(|why| fail("Unavailable", &why)),
+        RtOp::AudioListen => {
+            audio::listen(&text(a)).unwrap_or_else(|why| fail("Unavailable", &why))
+        }
+        RtOp::AudioOutputs => devices(false, code),
+        RtOp::AudioInputs => devices(true, code),
+        RtOp::AudioUseOutput => match audio::use_output(&text(a)) {
+            Ok(()) => 0,
+            Err(why) => fail("Unavailable", &why),
+        },
         RtOp::AudioTake => audio::take(a),
         RtOp::AudioStopListening => {
             audio::stop_listening(a);
@@ -128,7 +157,9 @@ crate::rt_data::entry!(kv_rt_audio, |op, a, b, c, code, _line| {
             0
         }
         RtOp::AudioRecord => {
-            audio::record(f64::from_bits(a as u64)).unwrap_or_else(|why| fail("Unavailable", &why))
+            let device = text(b);
+            audio::record(f64::from_bits(a as u64), &device)
+                .unwrap_or_else(|why| fail("Unavailable", &why))
         }
         _ => i64::from(audio::playing(a)),
     }

@@ -23,7 +23,7 @@ pub type Sound: Drop {
     pub frames: Int
 
     invariant rate >= 1000 and rate <= 384_000
-    invariant channels >= 1 and channels <= 2 and frames >= 0
+    invariant channels >= 1 and channels <= 8 and frames >= 0
 
     /// How long it lasts, in seconds.
     pub fn seconds(self) -> Float {
@@ -123,10 +123,12 @@ pub fn decode(bytes: Bytes) -> Sound ! AudioError {
     Sound(id: id, rate: i[0], channels: i[1], frames: i[2])
 }
 
-/// A sound of `samples`, each from -1 to 1, at `rate` frames a second;
-/// with two channels, left and right take turns.
+/// A sound of `samples`, each from -1 to 1, at `rate` frames a second,
+/// with 1 to 8 channels taking turns: left and right, or 5.1's and 7.1's
+/// in their order (front left, front right, centre, low, back left, back
+/// right, side left, side right).
 pub fn sound(samples: [Float32], rate: Int, channels: Int) -> Sound
-    require rate >= 1000 and rate <= 384_000 and channels >= 1 and channels <= 2 and samples.len() % channels == 0
+    require rate >= 1000 and rate <= 384_000 and channels >= 1 and channels <= 8 and samples.len() % channels == 0
 {
     const id = audio.sound_id(samples, rate, channels)
     Sound(id: id, rate: rate, channels: channels, frames: samples.len() / channels)
@@ -182,16 +184,53 @@ pub type Recording: Drop {
     }
 }
 
-/// Starts recording what the default microphone hears, and gives at once.
-pub fn listen() -> Recording ! AudioError uses Microphone {
-    Recording(id: try audio.listen_id())
+/// Starts recording what the input named `device` hears (`""`, the
+/// system's default microphone), and gives at once.
+pub fn listen(device: String = "") -> Recording ! AudioError uses Microphone {
+    Recording(id: try audio.listen_id(device))
 }
 
-/// Records for `seconds`, waiting meanwhile, and gives the sound.
-pub fn record(seconds: Float) -> Sound ! AudioError uses Microphone
+/// Records for `seconds` from the input named `device` (`""`, the
+/// default), waiting meanwhile, and gives the sound.
+pub fn record(seconds: Float, device: String = "") -> Sound ! AudioError uses Microphone
     require seconds > 0.0 and seconds <= 3600.0
 {
-    const id = try audio.record_id(seconds)
+    const id = try audio.record_id(seconds, device)
     const i = audio.info_id(id)
     Sound(id: id, rate: i[0], channels: i[1], frames: i[2])
+}
+
+/// A sound output or input: the system's name for it, which
+/// `use_output` and `listen` take, and how many channels it plays.
+pub type SoundDevice {
+    pub name: String
+    pub channels: Int
+}
+
+/// The devices in `texts`, a name then its channels for each.
+fn devices_of(texts: [String]) -> [SoundDevice] {
+    let out: [SoundDevice] = []
+    let i = 0
+    while i + 1 < texts.len() {
+        const channels = Int(texts[i + 1]) catch _ => 2
+        out.push(SoundDevice(name: texts[i], channels: channels))
+        i += 2
+    }
+    out
+}
+
+/// The sound outputs the system has, its default first.
+pub fn outputs() -> [SoundDevice] uses Audio {
+    devices_of(audio.outputs_id())
+}
+
+/// The microphones and other inputs the system has, its default first.
+pub fn inputs() -> [SoundDevice] uses Microphone {
+    devices_of(audio.inputs_id())
+}
+
+/// Plays all sound, from now on, on the output named `name`, voices
+/// already playing with it; `""` goes back to the system's default.
+pub fn use_output(name: String) ! AudioError uses Audio {
+    try audio.use_output_id(name)
 }

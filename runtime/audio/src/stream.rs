@@ -227,11 +227,24 @@ impl Reader {
     }
 }
 
-/// Interleaved `samples` of `channels` as left and right.
-fn stereo(samples: &[f32], channels: u16) -> Vec<f32> {
+/// Interleaved `samples` of `channels` as left and right: a file of
+/// more than two channels folded into two (spec 14.27).
+pub(crate) fn stereo(samples: &[f32], channels: u16) -> Vec<f32> {
     let n = usize::from(channels.max(1));
     (samples.chunks_exact(n))
-        .flat_map(|f| if n == 1 { [f[0], f[0]] } else { [f[0], f[1]] })
+        .flat_map(|f| match n {
+            1 => [f[0], f[0]],
+            2 => [f[0], f[1]],
+            _ => {
+                let mut lr = [0.0f32; 2];
+                for (k, x) in f.iter().enumerate() {
+                    let (l, r) = crate::mixer::fold(k, *x);
+                    lr[0] += l;
+                    lr[1] += r;
+                }
+                lr
+            }
+        })
         .collect()
 }
 

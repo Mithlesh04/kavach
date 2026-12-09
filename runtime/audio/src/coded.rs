@@ -197,5 +197,5 @@ pub(crate) fn decode(bytes: &[u8], kind: &str) -> Result<SoundData, String> {
             "it is cut short: it says {stated} frames and has {frames}"
         )));
     }
-    Ok(crate::decode::stereo_at_most(all, file.channels, file.rate))
+    Ok(crate::decode::at_most_eight(all, file.channels, file.rate))
 }

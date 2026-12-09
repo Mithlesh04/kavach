@@ -49,9 +49,11 @@ fn left_out(module: &str, name: &str, args: &crate::calls::Args<'_>) -> Option<A
             ("gpu", "screen_id" | "canvas_id" | "frame_id" | "texture_id" | "compressed_id") => {
                 Answer::Unavailable("GpuError", "GPU")
             }
-            ("audio", "play_id" | "listen_id" | "voice_id" | "stream_id" | "record_id") => {
-                Answer::Unavailable("AudioError", "sound")
-            }
+            (
+                "audio",
+                "play_id" | "listen_id" | "voice_id" | "stream_id" | "record_id" | "use_output_id",
+            ) => Answer::Unavailable("AudioError", "sound"),
+            ("audio", "outputs_id" | "inputs_id") => Answer::Nothing,
             ("app", "open_id") => Answer::Unavailable("AppError", "other programs"),
             ("app", "secret_get_id" | "secret_set_id" | "secret_remove_id") => {
                 Answer::Unavailable("AppError", "secret store")

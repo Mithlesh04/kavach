@@ -9,11 +9,12 @@
 //! position one the mixer sets, and a finished voice goes back to the
 //! program's side to be freed. A voice starts at a frame of the mixer's
 //! clock, and its volume moves frame by frame, so both are exact to the
-//! sample.
+//! sample. A sound of more than two channels goes channel by channel to
+//! the output's own, or folded into its front two (`add_channel`).
 
 pub use crate::controls::Controls;
 use crate::controls::Gain;
-use crate::resample::{HALF, TAPS, blend};
+use crate::resample::{HALF, TAPS, blend, weights};
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
@@ -24,8 +25,11 @@ pub(crate) const LEAD: f64 = (HALF + 1) as f64;
 /// Where the soft limiter starts to bend the mix (spec 14.27).
 pub const KNEE: f32 = 0.9;
 
-/// A sound's samples: interleaved, one or two channels, at `rate` frames
-/// a second, each from -1 to 1.
+/// The most channels a sound has (spec 14.27): 7.1.
+pub const MOST_CHANNELS: u16 = 8;
+
+/// A sound's samples: interleaved, one to `MOST_CHANNELS` channels, at
+/// `rate` frames a second, each from -1 to 1.
 #[derive(Debug)]
 pub struct SoundData {
     pub samples: Vec<f32>,
@@ -39,7 +43,7 @@ impl SoundData {
         self.samples.len() / usize::from(self.channels.max(1))
     }
 
-    /// Frame `k`, as left and right.
+    /// Frame `k` of a sound of one or two channels, as left and right.
     fn frame(&self, k: usize) -> (f32, f32) {
         if self.channels == 2 {
             (self.samples[2 * k], self.samples[2 * k + 1])
@@ -211,18 +215,75 @@ fn add(frame: &mut [f32], l: f32, r: f32) {
     }
 }
 
+/// The weight of a channel folded into a front side: -3 dB.
+const FOLD: f32 = std::f32::consts::FRAC_1_SQRT_2;
+
+/// Sample `x` of channel `k` of a sound of more than two channels, as
+/// left and right on an output without that channel (spec 14.27): the
+/// front two as they are, the centre (2) into both at -3 dB, the
+/// low-frequency channel (3) left out, and the rest into the left (`k`
+/// even) or the right (`k` odd) at -3 dB.
+pub(crate) fn fold(k: usize, x: f32) -> (f32, f32) {
+    match k {
+        0 => (x, 0.0),
+        1 => (0.0, x),
+        2 => (x * FOLD, x * FOLD),
+        3 => (0.0, 0.0),
+        k if k % 2 == 0 => (x * FOLD, 0.0),
+        _ => (0.0, x * FOLD),
+    }
+}
+
+/// Adds sample `x` of channel `k` of a sound of more than two channels
+/// into `frame`. An output of 6 or 8 channels (5.1 or 7.1) plays it on
+/// its own channel, a 7.1 sound's sides on 5.1's backs; any other output
+/// takes it folded into its front two (`fold`).
+#[inline]
+fn add_channel(frame: &mut [f32], k: usize, x: f32) {
+    let surround = matches!(frame.len(), 6 | 8);
+    if surround && k < frame.len() {
+        frame[k] += x;
+    } else if surround && k < 8 {
+        frame[k - 2] += x;
+    } else {
+        let (l, r) = fold(k, x);
+        add(frame, l, r);
+    }
+}
+
+/// Frame `i` of a sound of `frames` frames, as the filter reads it: none
+/// (silence) before the start and past the end, or for a looped sound
+/// the frame at the other end.
+#[inline]
+fn frame_at(i: isize, frames: usize, looped: bool) -> Option<usize> {
+    if (0..frames as isize).contains(&i) {
+        Some(i as usize)
+    } else if looped {
+        Some(i.rem_euclid(frames as isize) as usize)
+    } else {
+        None
+    }
+}
+
 /// Adds voice `v`, a sound of `frames` frames, into `out`; whether it
 /// finished. At the device's rate its frames are taken as they are;
 /// at another, through the resampler.
 fn sound_into(out: &mut [f32], channels: usize, rate: u32, v: &mut Voice, frames: usize) -> bool {
     let step = f64::from(v.sound.rate) / f64::from(rate.max(1));
     let (sl, sr) = v.controls.sides();
+    let wide = v.sound.channels > 2;
     for frame in out.chunks_mut(channels) {
         if v.at >= frames as f64 {
             if !v.looped {
                 return true;
             }
             v.at -= frames as f64;
+        }
+        let g = v.gain.next();
+        if wide {
+            wide_frame(frame, v, frames, step, g);
+            v.at += step;
+            continue;
         }
         let k = v.at as usize;
         let t = v.at - k as f64;
@@ -231,23 +292,42 @@ fn sound_into(out: &mut [f32], channels: usize, rate: u32, v: &mut Voice, frames
         } else {
             let (sound, looped) = (&v.sound, v.looped);
             blend(t as f32, |j| {
-                // Before the start and past the end: silence, or the
-                // other end of a looped sound.
                 let i = (k + j) as isize - (HALF as isize - 1);
-                if (0..frames as isize).contains(&i) {
-                    sound.frame(i as usize)
-                } else if looped {
-                    sound.frame(i.rem_euclid(frames as isize) as usize)
-                } else {
-                    (0.0, 0.0)
-                }
+                frame_at(i, frames, looped).map_or((0.0, 0.0), |f| sound.frame(f))
             })
         };
-        let g = v.gain.next();
         add(frame, l * g * sl, r * g * sr);
         v.at += step;
     }
     false
+}
+
+/// Adds the frame where voice `v` is, of a sound of more than two
+/// channels and `frames` frames, at volume `g`, into `frame`, channel by
+/// channel; `step` is the sound's frames to one of the output's. Pan
+/// moves only sounds of one or two channels.
+fn wide_frame(frame: &mut [f32], v: &Voice, frames: usize, step: f64, g: f32) {
+    let n = usize::from(v.sound.channels);
+    let s = &v.sound.samples;
+    let k = v.at as usize;
+    let t = v.at - k as f64;
+    if step == 1.0 && t == 0.0 {
+        for c in 0..n {
+            add_channel(frame, c, s[k * n + c] * g);
+        }
+        return;
+    }
+    let w = weights(t as f32);
+    for c in 0..n {
+        let mut x = 0.0;
+        for (j, wj) in w.iter().enumerate() {
+            let i = (k + j) as isize - (HALF as isize - 1);
+            if let Some(f) = frame_at(i, frames, v.looped) {
+                x += wj * s[f * n + c];
+            }
+        }
+        add_channel(frame, c, x * g);
+    }
 }
 
 /// Adds streamed voice `v` into `out`, frame by frame from its ring;

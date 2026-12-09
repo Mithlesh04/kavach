@@ -7,15 +7,17 @@
 //! without `libasound.so.2`. A machine without it gets an error from the
 //! call that needed sound, which becomes `AudioError.Unavailable`.
 //!
-//! `Pcm` opens the default device, interleaved, with 32-bit floats or
-//! else 16-bit integers, and writes or reads whole periods; an underrun
-//! or overrun is recovered from. The calls into the loaded library are
-//! the only `unsafe` code in this crate.
+//! `Pcm` opens a device by name (`default`, the system's own),
+//! interleaved, with 32-bit floats or else 16-bit integers, and writes
+//! or reads whole periods; an underrun or overrun is recovered from.
+//! `names` lists the devices (spec 14.27). The calls into the loaded
+//! library, and `free` for the names it gives, are the only `unsafe`
+//! code in this crate.
 
 #![allow(unsafe_code)]
 
 use libloading::Library;
-use std::ffi::{CStr, c_char, c_int, c_long, c_uint, c_ulong, c_void};
+use std::ffi::{CStr, CString, c_char, c_int, c_long, c_uint, c_ulong, c_void};
 use std::ptr::null_mut;
 use std::sync::OnceLock;
 
@@ -58,6 +60,15 @@ struct Api {
     readi: unsafe extern "C" fn(Handle, *mut c_void, c_ulong) -> c_long,
     recover: unsafe extern "C" fn(Handle, c_int, c_int) -> c_int,
     strerror: unsafe extern "C" fn(c_int) -> *const c_char,
+    name_hint: unsafe extern "C" fn(c_int, *const c_char, *mut *mut *mut c_void) -> c_int,
+    get_hint: unsafe extern "C" fn(*const c_void, *const c_char) -> *mut c_char,
+    free_hint: unsafe extern "C" fn(*mut *mut c_void) -> c_int,
+}
+
+unsafe extern "C" {
+    /// The C library's `free`, for the text ALSA's hints give, which it
+    /// made with `malloc`.
+    fn free(ptr: *mut c_void);
 }
 
 /// The library, loaded once; or why it can't be.
@@ -72,8 +83,8 @@ fn load() -> Result<Api, String> {
     let library = unsafe { Library::new(LIBRARY) }.map_err(unloaded)?;
     let l = &library;
     // SAFETY: each field's type is that function's C signature in ALSA's
-    // `pcm.h` (its enums are `int`, frame counts `unsigned long` and
-    // `long`), and the pointers are used only while `library`, kept in
+    // `pcm.h` and `control.h` (its enums are `int`, frame counts `unsigned
+    // long` and `long`), and the pointers are used only while `library`, kept in
     // `Api`, stays loaded.
     unsafe {
         Ok(Api {
@@ -95,6 +106,9 @@ fn load() -> Result<Api, String> {
             readi: symbol(l, c"snd_pcm_readi")?,
             recover: symbol(l, c"snd_pcm_recover")?,
             strerror: symbol(l, c"snd_strerror")?,
+            name_hint: symbol(l, c"snd_device_name_hint")?,
+            get_hint: symbol(l, c"snd_device_name_get_hint")?,
+            free_hint: symbol(l, c"snd_device_name_free_hint")?,
             _library: library,
         })
     }
@@ -177,8 +191,8 @@ impl Sample for i16 {
     }
 }
 
-/// The default PCM device, open for output or input: used by the one
-/// thread that opened it, and closed when dropped.
+/// A PCM device, open for output or input: used by the one thread that
+/// opened it, and closed when dropped.
 pub(crate) struct Pcm {
     api: &'static Api,
     handle: Handle,
@@ -190,18 +204,20 @@ pub(crate) struct Pcm {
 }
 
 impl Pcm {
-    /// Opens the default device, for input or output, at about `rate`
-    /// frames a second and `channels` channels; or why it can't.
-    pub(crate) fn open(input: bool, rate: u32, channels: u32) -> Result<Pcm, String> {
+    /// Opens device `name` (`default` for the system's), for input or
+    /// output, at about `rate` frames a second and `channels` channels;
+    /// or why it can't.
+    pub(crate) fn open(input: bool, name: &str, rate: u32, channels: u32) -> Result<Pcm, String> {
         let api = api()?;
         let (stream, what) = match input {
             true => (STREAM_CAPTURE, "the microphone"),
             false => (STREAM_PLAYBACK, "the sound output"),
         };
+        let c_name = CString::new(name).map_err(|_| format!("{what} {name:?} can't be opened"))?;
         let mut handle = null_mut();
         // SAFETY: `handle` is a place for the new handle; the name is a
         // NUL-ended string; mode 0 is blocking.
-        let code = unsafe { (api.open)(&mut handle, c"default".as_ptr(), stream, 0) };
+        let code = unsafe { (api.open)(&mut handle, c_name.as_ptr(), stream, 0) };
         api.check(code, &format!("{what} can't be opened"))?;
         // From here on, `Drop` closes it.
         let mut pcm = Pcm {
@@ -330,6 +346,61 @@ impl Drop for Pcm {
         // SAFETY: the handle is open, and closed only here, once.
         unsafe { (self.api.close)(self.handle) };
     }
+}
+
+/// The names of the PCM devices ALSA knows for input or output, in its
+/// order (spec 14.27).
+pub(crate) fn names(input: bool) -> Result<Vec<String>, String> {
+    let api = api()?;
+    let mut hints: *mut *mut c_void = null_mut();
+    // SAFETY: card -1 asks for every card; the kind is a NUL-ended
+    // string; `hints` is a place for the list.
+    let code = unsafe { (api.name_hint)(-1, c"pcm".as_ptr(), &mut hints) };
+    api.check(code, "the sound devices can't be listed")?;
+    let mut names = Vec::new();
+    let mut at = hints;
+    loop {
+        // SAFETY: the list ends with a null pointer, and `at` never
+        // passes it.
+        let hint = unsafe { *at };
+        if hint.is_null() {
+            break;
+        }
+        // No "IOID" means both ways.
+        let wanted = match hint_text(api, hint, c"IOID").as_deref() {
+            None => true,
+            Some("Input") => input,
+            Some("Output") => !input,
+            Some(_) => false,
+        };
+        if wanted && let Some(name) = hint_text(api, hint, c"NAME") {
+            names.push(name);
+        }
+        // SAFETY: `hint` wasn't the null at the end, so the next entry is
+        // still in the list.
+        at = unsafe { at.add(1) };
+    }
+    // SAFETY: the list `snd_device_name_hint` made, freed once, here.
+    unsafe { (api.free_hint)(hints) };
+    Ok(names)
+}
+
+/// Field `id` of `hint`, one of a hint list's entries, as text.
+fn hint_text(api: &Api, hint: *mut c_void, id: &CStr) -> Option<String> {
+    // SAFETY: `hint` is an entry of a list not yet freed, and `id` a
+    // NUL-ended string.
+    let text = unsafe { (api.get_hint)(hint, id.as_ptr()) };
+    if text.is_null() {
+        return None;
+    }
+    // SAFETY: not null: a NUL-ended string ALSA made for us.
+    let out = unsafe { CStr::from_ptr(text) }
+        .to_string_lossy()
+        .into_owned();
+    // SAFETY: made with `malloc` by ALSA for the caller to free; freed
+    // once, here, and not used after.
+    unsafe { free(text.cast()) };
+    Some(out)
 }
 
 /// Hardware parameters, freed when dropped.

@@ -2,14 +2,16 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! The microphone (spec 14.27): the system's default input, opened by each
-//! `listen` on a thread of its own until the recording stops. On Linux
+//! The microphone (spec 14.27): the system's default input, or the one a
+//! `listen` names, opened by each `listen` on a thread of its own until
+//! the recording stops. On Linux
 //! that thread reads ALSA a period at a time (`alsa.rs`, decision 0151);
 //! elsewhere it keeps the `cpal` stream, whose callback does the reading.
 //! What is read goes into a ring made before it starts (`Ring`), so the
 //! reader never allocates, locks or waits on the program; `take` empties
 //! the ring on the program's side.
 
+use crate::devices::SoundDevice;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
 use std::sync::mpsc::Sender;
@@ -126,14 +128,15 @@ impl Listening {
 /// A recording's ring, rate and kept channels, or why it can't start.
 type Ready = Sender<Result<(Arc<Ring>, u32, u16), String>>;
 
-/// Starts recording from the default input, or says why it can't.
-pub(crate) fn listen() -> Result<Listening, String> {
+/// Starts recording from `from` (`None`, the system's default input), or
+/// says why it can't.
+pub(crate) fn listen(from: Option<SoundDevice>) -> Result<Listening, String> {
     let (ready, wait) = std::sync::mpsc::channel();
     let stop = Arc::new(AtomicBool::new(false));
     let stopped = stop.clone();
     let handle = std::thread::Builder::new()
         .name("kavach-microphone".into())
-        .spawn(move || system::record(ready, &stopped))
+        .spawn(move || system::record(from.as_ref(), ready, &stopped))
         .map_err(|e| e.to_string())?;
     let (ring, rate, channels) = wait.recv().map_err(|e| e.to_string())??;
     Ok(Listening {
@@ -152,15 +155,16 @@ fn ring_for(rate: u32, channels: u16) -> Arc<Ring> {
     ))
 }
 
-/// The default input through ALSA, read on this thread a period at a
-/// time until `stopped`.
+/// An input through ALSA, read on this thread a period at a time until
+/// `stopped`.
 #[cfg(target_os = "linux")]
 mod system {
-    use super::{AtomicBool, Ordering, Ready, first_two, ring_for};
+    use super::{AtomicBool, Ordering, Ready, SoundDevice, first_two, ring_for};
     use crate::alsa::{Format, Pcm, Sample};
 
-    pub(super) fn record(ready: Ready, stopped: &AtomicBool) {
-        let pcm = match Pcm::open(true, 48_000, 2) {
+    pub(super) fn record(from: Option<&SoundDevice>, ready: Ready, stopped: &AtomicBool) {
+        let name = from.map_or("default", |d| d.name.as_str());
+        let pcm = match Pcm::open(true, name, 48_000, 2) {
             Ok(pcm) => pcm,
             Err(why) => {
                 let _ = ready.send(Err(why));
@@ -193,17 +197,17 @@ mod system {
     }
 }
 
-/// The default input through `cpal`, whose stream this thread keeps
-/// until `stopped`.
+/// An input through `cpal`, whose stream this thread keeps until
+/// `stopped`.
 #[cfg(not(target_os = "linux"))]
 mod system {
-    use super::{AtomicBool, Ordering, Ready, Ring, first_two, ring_for};
-    use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
+    use super::{AtomicBool, Ordering, Ready, Ring, SoundDevice, first_two, ring_for};
+    use cpal::traits::{DeviceTrait, StreamTrait};
     use cpal::{FromSample, SampleFormat, SizedSample, StreamConfig};
     use std::sync::Arc;
 
-    pub(super) fn record(ready: Ready, stopped: &AtomicBool) {
-        match start() {
+    pub(super) fn record(from: Option<&SoundDevice>, ready: Ready, stopped: &AtomicBool) {
+        match start(from) {
             Ok((stream, ring, rate, channels)) => {
                 let _ = ready.send(Ok((ring, rate, channels)));
                 // The stream records while this thread keeps it.
@@ -218,13 +222,10 @@ mod system {
         }
     }
 
-    /// Opens the default input and starts its stream, keeping at most two
-    /// channels and `KEPT_SECONDS` seconds.
-    fn start() -> Result<(cpal::Stream, Arc<Ring>, u32, u16), String> {
-        let host = cpal::default_host();
-        let device = host
-            .default_input_device()
-            .ok_or("this machine has no microphone")?;
+    /// Opens `from` (`None`, the default input) and starts its stream,
+    /// keeping at most two channels and `KEPT_SECONDS` seconds.
+    fn start(from: Option<&SoundDevice>) -> Result<(cpal::Stream, Arc<Ring>, u32, u16), String> {
+        let device = crate::devices::device(from.map(|d| d.name.as_str()), true)?;
         let supported = device.default_input_config().map_err(|e| e.to_string())?;
         let format = supported.sample_format();
         let config: StreamConfig = supported.into();

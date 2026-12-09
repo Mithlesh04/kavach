@@ -84,18 +84,24 @@ fn make() -> Table {
     t
 }
 
-/// The left and right at place `t` (0 to 1) between frames `k` and
-/// `k + 1`, where `frame(j)` gives frame `k - (HALF - 1) + j`.
+/// The weight of each tap at place `t` (0 to 1) between frames `k` and
+/// `k + 1`: tap `j` weighs frame `k - (HALF - 1) + j`.
 #[inline]
-pub(crate) fn blend(t: f32, frame: impl Fn(usize) -> (f32, f32)) -> (f32, f32) {
+pub(crate) fn weights(t: f32) -> [f32; TAPS] {
     let table = table();
     let at = t.clamp(0.0, 1.0) * PHASES as f32;
     let p = (at as usize).min(PHASES - 1);
     let f = at - p as f32;
     let (a, b) = (&table[p], &table[p + 1]);
+    std::array::from_fn(|j| a[j] + (b[j] - a[j]) * f)
+}
+
+/// The left and right at place `t` (0 to 1) between frames `k` and
+/// `k + 1`, where `frame(j)` gives frame `k - (HALF - 1) + j`.
+#[inline]
+pub(crate) fn blend(t: f32, frame: impl Fn(usize) -> (f32, f32)) -> (f32, f32) {
     let (mut l, mut r) = (0.0f32, 0.0f32);
-    for j in 0..TAPS {
-        let w = a[j] + (b[j] - a[j]) * f;
+    for (j, w) in weights(t).into_iter().enumerate() {
         let (x, y) = frame(j);
         l += w * x;
         r += w * y;

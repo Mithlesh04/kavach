@@ -1,0 +1,12 @@
+// Rule: Listing the microphones and other inputs needs `Microphone`.
+// Spec: 14.27
+// expect compile error
+
+use std.audio
+
+pub fn microphones() -> Int {    // error: `microphones` is `pub`, so it must say what it uses: add `uses Microphone`
+    audio.inputs().len()
+}
+
+fn main() {
+}

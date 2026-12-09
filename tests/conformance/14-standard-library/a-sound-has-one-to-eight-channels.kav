@@ -1,6 +1,7 @@
-// Rule: A sound made with `audio.sound` has 1 or 2 channels; asking for 3 breaks its contract and panics.
+// Rule: A sound made with `audio.sound` has 1 to 8 channels; asking for 9 breaks its contract and panics.
 // Spec: 14.27
-// expect output: 1 2
+// expect output: 1 2 6 8
+// expect output: 2
 // expect panic: contract failed
 
 use std.audio
@@ -8,7 +9,10 @@ use std.audio
 fn main() {
     const mono = audio.sound([0.25, -0.25], 8000, 1)
     const stereo = audio.sound([0.25, -0.25], 8000, 2)
-    print(`{mono.channels} {stereo.channels}`)
-    const three = [3][0]
-    print(audio.sound([0.0, 0.0, 0.0], 8000, three).channels)
+    const surround = audio.sound((0..12).map(_ => Float32(0.0)), 8000, 6)
+    const wide = audio.sound((0..8).map(_ => Float32(0.0)), 8000, 8)
+    print(`{mono.channels} {stereo.channels} {surround.channels} {wide.channels}`)
+    print(surround.frames)
+    const nine = [9][0]
+    print(audio.sound((0..9).map(_ => Float32(0.0)), 8000, nine).channels)
 }
