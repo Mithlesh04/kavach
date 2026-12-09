@@ -22,6 +22,7 @@ fn point() -> Shape {
         name: "Point".into(),
         fields: vec![field("x"), field("y")],
         drop: false,
+        columns: false,
     }
 }
 
