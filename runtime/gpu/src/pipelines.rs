@@ -318,7 +318,7 @@ fn compile(g: &Gpu, wgsl: &str, layout: &Layout, form: Form) -> Option<Made> {
                 entries: &entries,
             })
     });
-    let textures = (layout.textures > 0).then(|| crate::sampler::layout(g, layout.textures));
+    let textures = (layout.textures > 0).then(|| crate::sampler::layout(g, &layout.depths));
     let mut groups: Vec<Option<&wgpu::BindGroupLayout>> = vec![shared.as_ref()];
     if let Some(t) = &textures {
         groups.push(Some(t));

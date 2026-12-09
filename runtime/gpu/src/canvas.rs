@@ -129,15 +129,61 @@ pub fn canvas_texture(n: i64, nearest: bool) -> Result<i64, String> {
     }
 }
 
-/// Whether `place`, a canvas, is one of the textures `textures`: a
-/// canvas read while it is drawn into.
-pub(crate) fn is_read(place: Option<&Place>, textures: &[i64]) -> bool {
-    match place.map(|p| &p.kind) {
-        Some(Kind::Canvas { view, .. }) => {
-            (textures.iter()).any(|t| crate::texture::is_view(*t, view))
-        }
-        _ => false,
+/// Canvas `n`'s depths as a texture a fragment fn compares with (spec
+/// 15.3): its number. They start at 1, the farthest.
+pub fn canvas_depths(n: i64) -> Result<i64, String> {
+    let mut d = drawing();
+    let place = d.places.get_mut(&n).ok_or("the canvas is gone")?;
+    if !matches!(place.kind, Kind::Canvas { .. }) || place.samples != 1 {
+        return Err("only a canvas of 1 sample a pixel gives its depths".into());
     }
+    let (size, g) = (place.size(), place.gpu);
+    if place.depth.is_none() {
+        let view = crate::texture::depth(g, size.0, size.1, 1);
+        let mut encoder = (g.device).create_command_encoder(&Default::default());
+        clear_depths(&mut encoder, &view);
+        g.queue.submit([encoder.finish()]);
+        place.depth = Some((view, size));
+    }
+    let Some((view, _)) = &place.depth else {
+        return Err(NO_GPU.into());
+    };
+    let depths = view.texture().create_view(&wgpu::TextureViewDescriptor {
+        aspect: wgpu::TextureAspect::DepthOnly,
+        ..Default::default()
+    });
+    Ok(crate::texture::keep_depths(g, Arc::new(depths)))
+}
+
+/// Records, on `encoder`, every depth of `view` set to 1, the farthest.
+pub(crate) fn clear_depths(encoder: &mut wgpu::CommandEncoder, view: &wgpu::TextureView) {
+    drop(encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+        label: Some("kavach depths"),
+        depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
+            view,
+            depth_ops: Some(wgpu::Operations {
+                load: wgpu::LoadOp::Clear(1.0),
+                store: wgpu::StoreOp::Store,
+            }),
+            stencil_ops: None,
+        }),
+        ..Default::default()
+    }));
+}
+
+/// Whether `place`, a canvas, or its depths, is one of the textures
+/// `textures`: a canvas read while it is drawn into.
+pub(crate) fn is_read(place: Option<&Place>, textures: &[i64]) -> bool {
+    let Some(place) = place else {
+        return false;
+    };
+    let Kind::Canvas { texture, .. } = &place.kind else {
+        return false;
+    };
+    let depths = place.depth.as_ref().map(|(v, _)| v.texture());
+    (textures.iter()).any(|t| {
+        crate::texture::is_of(*t, texture) || depths.is_some_and(|d| crate::texture::is_of(*t, d))
+    })
 }
 
 /// Makes each canvas of `also` ready to be drawn into: its picture of

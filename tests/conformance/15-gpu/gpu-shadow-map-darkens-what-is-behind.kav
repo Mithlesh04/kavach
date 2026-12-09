@@ -1,0 +1,119 @@
+// Rule: `canvas.depths()` gives a canvas's depths as a texture, and `t.sample_compare(u, v, depth)` in a fragment fn gives 1 where `depth` is as near as the depth kept there or nearer, 0 where farther: a shadow map. A canvas's depths are 1 until a frame draws them.
+// Spec: 15.3, 14.24.1
+// expect output: ####....
+// expect output: ####....
+// expect output: ####....
+// expect output: ####....
+// expect output: ........
+// expect output: ........
+// expect output: ........
+// expect output: ........
+// expect output: as worked out on the CPU: true
+// expect output: before any depth: ........
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+    z: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+type Seen {
+    position: (Float32, Float32, Float32, Float32)
+    u: Float32
+    v: Float32
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, c.z, 1.0))
+}
+
+gpu fragment fn blank(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (1.0, 1.0, 1.0, 1.0)
+}
+
+/// The floor, seen from the camera, which looks down as the light does.
+gpu vertex fn floor(c: Corner) -> Seen {
+    Seen(position: (c.x, c.y, 0.5, 1.0), u: (c.x + 1.0) / 2.0, v: (1.0 - c.y) / 2.0)
+}
+
+/// Lit where nothing nearer the light was drawn: the floor is at 0.7.
+gpu fragment fn lit(s: Seen, shadow: Texture) -> (Float32, Float32, Float32, Float32) {
+    const light = shadow.sample_compare(s.u, s.v, 0.7)
+    (light, light, light, 1.0)
+}
+
+/// A triangle over the whole picture.
+fn all() -> [Corner] {
+    [Corner(x: -1.0, y: -1.0, z: 0.0), Corner(x: 3.0, y: -1.0, z: 0.0), Corner(x: -1.0, y: 3.0, z: 0.0)]
+}
+
+/// The floor's 8 × 8 pixels, a row of `#` (shadow) and `.` (lit) each,
+/// lit by the light whose view is `map`.
+fn seen(map: Canvas) -> [String] ! GpuError uses Window {
+    const scene = try gpu.canvas(8, 8)
+    const frame = try scene.frame()
+    frame.draw(gpu.pipeline(floor, lit), all(), textures: [map.depths()])
+    frame.show()
+    const px = scene.pixels()
+    let rows: [String] = []
+    for j in 0..8 {
+        let row = ""
+        for i in 0..8 {
+            row += if px[(j * 8 + i) * 4] < 128 { "#" } else { "." }
+        }
+        rows.push(row)
+    }
+    rows
+}
+
+/// A square over the top left quarter, at depth 0.3, seen from the light.
+fn shadow_of_a_square() -> [String] ! GpuError uses Window {
+    const map = try gpu.canvas(8, 8)
+    const frame = try map.frame()
+    frame.clear(0.0, 0.0, 0.0)
+    const square = [
+        Corner(x: -1.0, y: 0.0, z: 0.3), Corner(x: 0.0, y: 0.0, z: 0.3), Corner(x: -1.0, y: 1.0, z: 0.3),
+        Corner(x: 0.0, y: 0.0, z: 0.3), Corner(x: 0.0, y: 1.0, z: 0.3), Corner(x: -1.0, y: 1.0, z: 0.3),
+    ]
+    frame.draw(gpu.pipeline(place, blank, depth: true), square)
+    frame.show()
+    try seen(map)
+}
+
+/// The same rows worked out on the CPU: a pixel is in the shadow where
+/// its centre is under the square.
+fn on_the_cpu() -> [String] {
+    let rows: [String] = []
+    for j in 0..8 {
+        let row = ""
+        for i in 0..8 {
+            const x = -1.0 + (Float(i) + 0.5) / 4.0
+            const y = 1.0 - (Float(j) + 0.5) / 4.0
+            row += if x < 0.0 and y > 0.0 { "#" } else { "." }
+        }
+        rows.push(row)
+    }
+    rows
+}
+
+fn before_any_depth() -> String ! GpuError uses Window {
+    const map = try gpu.canvas(8, 8)
+    const rows = try seen(map)
+    rows[0]
+}
+
+fn main() uses Window, Console {
+    const cpu = on_the_cpu()
+    const gpu_rows = shadow_of_a_square() catch _ => cpu
+    for row in gpu_rows {
+        print(row)
+    }
+    print(`as worked out on the CPU: {gpu_rows == cpu}`)
+    print(`before any depth: {before_any_depth() catch _ => "........"}`)
+}

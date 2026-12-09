@@ -213,8 +213,18 @@ pub type Canvas: Drop {
     /// The canvas as a texture for fragment fns to read, which changes as
     /// the canvas is drawn into. Only the GPU reads it.
     pub fn texture(self, nearest: Bool = false) -> Texture uses Window {
-        const t = gpu.canvas_texture_id(self.id, nearest)
+        const t = gpu.canvas_texture_id(self.id, if nearest { 1 } else { 0 })
         Texture(id: t, width: self.width, height: self.height, pixels: [], gpu_only: true, nearest: nearest)
+    }
+
+    /// The canvas's depths as a texture a fragment fn compares with,
+    /// `sample_compare`, as a shadow map is read (spec 15.3). Only the
+    /// GPU reads it.
+    pub fn depths(self) -> Texture uses Window
+        require self.samples == 1
+    {
+        const t = gpu.canvas_texture_id(self.id, 2)
+        Texture(id: t, width: self.width, height: self.height, pixels: [], gpu_only: true, depths: true)
     }
 
     fn drop(self) uses Window {
@@ -288,9 +298,22 @@ pub type Texture: Drop {
     /// What `sample` reads past its edges.
     pub edges: Edges = Edges.Clamp
 
+    /// A canvas's depths, which `sample_compare` reads (spec 15.3).
+    pub depths: Bool = false
+
     invariant width >= 1 and width <= 8192 and height >= 1 and height <= 8192
     invariant channels == 1 or channels == 4
     invariant gpu_only or pixels.len() == width * height * channels
+
+    /// In a `gpu fragment fn`, for a canvas's depths: 1 where `depth` is
+    /// as near as the depth kept at `u`, `v` or nearer, 0 where farther,
+    /// blended between the four nearest (spec 15.3). Only the GPU reads
+    /// depths, so on the CPU it is a panic.
+    pub fn sample_compare(self, u: Float32, v: Float32, depth: Float32) -> Float32
+        require self.depths and not self.gpu_only
+    {
+        0.0
+    }
 
     /// The color at `u` (0 left, 1 right) and `v` (0 top, 1 bottom),
     /// blended between the four nearest pixels, as the GPU blends them,

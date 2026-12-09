@@ -1,0 +1,19 @@
+// Rule: A fragment fn reads a `Texture` with `sample`, as a picture, or with `sample_compare`, as a canvas's depths; reading one texture both ways is a compile error.
+// Spec: 15.3
+// expect compile error
+
+use std.gpu
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+    u: Float32
+}
+
+gpu fragment fn both(s: Spot, t: Texture) -> (Float32, Float32, Float32, Float32) {
+    const light = t.sample_compare(s.u, 0.5, 0.5)
+    t.sample(s.u * light, 0.5)     // error: `t` is read with both `sample` and `sample_compare`
+}
+
+fn main() {
+    print("never")
+}

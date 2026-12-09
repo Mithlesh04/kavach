@@ -42,6 +42,8 @@ pub(crate) struct Gpu {
     /// Its six texture samplers, blending and nearest for each kind of
     /// edges (`sampler.rs`).
     pub(crate) samplers: std::sync::OnceLock<Vec<wgpu::Sampler>>,
+    /// Its sampler that compares with a canvas's depths (`sampler.rs`).
+    pub(crate) comparing: std::sync::OnceLock<wgpu::Sampler>,
     /// Buffers for draws' words that no frame holds now (`upload::Words`).
     pub(crate) draws: Mutex<Vec<wgpu::Buffer>>,
 }
@@ -180,6 +182,7 @@ pub(crate) fn open(
         lost,
         full,
         samplers: std::sync::OnceLock::new(),
+        comparing: std::sync::OnceLock::new(),
         draws: Mutex::new(Vec::new()),
     })
 }

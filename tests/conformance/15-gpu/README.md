@@ -118,3 +118,6 @@ Conformance tests for spec chapter [15. GPU](../../../docs/spec/15-gpu/README.md
 | 15.3, 3.9 | [gpu-draw-only-reads-shared-lists.kav](gpu-draw-only-reads-shared-lists.kav) | A vertex or fragment fn only reads the lists of the draw's shared value: setting an item is a compile error. | compile error |
 | 15.3 | [gpu-shared-value-holds-at-most-6-lists.kav](gpu-shared-value-holds-at-most-6-lists.kav) | A draw's shared value holds at most 6 lists. | compile error |
 | 15.3 | [gpu-fragment-fn-gives-several-colours.kav](gpu-fragment-fn-gives-several-colours.kav) | A `gpu fragment fn` may give a record of 2 to 4 colours; a field of another type is a compile error. | compile error |
+| 15.3, 14.24.1 | [gpu-shadow-map-darkens-what-is-behind.kav](gpu-shadow-map-darkens-what-is-behind.kav) | `canvas.depths()` and `sample_compare` read a shadow map: what is behind a square seen from the light is dark, as worked out on the CPU; a canvas's depths are 1 until drawn. | runs |
+| 15.3 | [gpu-texture-is-compared-or-sampled.kav](gpu-texture-is-compared-or-sampled.kav) | A texture read with both `sample` and `sample_compare` is a compile error. | compile error |
+| 15.3 | [gpu-depths-are-read-by-compare-only.kav](gpu-depths-are-read-by-compare-only.kav) | A canvas's depths given for a texture read with `sample` is a panic. | panic |

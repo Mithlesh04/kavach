@@ -12,7 +12,7 @@
 //! and `show` sends it; on a lost GPU, nothing (`lost.rs`).
 
 use crate::Gpu;
-pub use crate::canvas::{canvas, canvas_pixels, canvas_texture, format_of};
+pub use crate::canvas::{canvas, canvas_depths, canvas_pixels, canvas_texture, format_of};
 use crate::devices::gpu;
 use crate::present::{Present, present_mode, screen_options};
 use crate::render::{Mask, State};
@@ -442,6 +442,17 @@ pub fn show(f: i64) {
         Some(Kind::Surface { window, .. }) => Some(*window),
         _ => None,
     };
+    // A canvas's depths, which a texture may read, are 1 when this frame
+    // drew none since its start or its last clear (spec 15.3).
+    if let Some(Place {
+        kind: Kind::Canvas { .. },
+        depth: Some((view, _)),
+        ..
+    }) = d.places.get(&frame.place)
+        && frame.fresh
+    {
+        crate::canvas::clear_depths(&mut frame.encoder, view);
+    }
     let g = place.map(|p| p.gpu).filter(|g| !g.is_lost());
     drop(d);
     if let Some(g) = g {

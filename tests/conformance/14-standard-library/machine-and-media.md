@@ -103,6 +103,8 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.24.1, 15.3 | [gpu-frame-draws-into-several-canvases.kav](gpu-frame-draws-into-several-canvases.kav) | `canvas.frame(also: [b])` draws a fragment fn's first colour into the canvas and its second into `b`, of another format; `clear` clears both. | runs |
 | 14.24.1 | [gpu-several-pictures-take-as-many-colours.kav](gpu-several-pictures-take-as-many-colours.kav) | A fragment fn of one colour drawing into a frame of several pictures is a panic. | panic |
 | 14.24.1 | [gpu-also-canvases-are-of-one-size.kav](gpu-also-canvases-are-of-one-size.kav) | A canvas of `also:` of another size than the frame's canvas is a panic (a contract). | panic |
+| 14.24.1 | [gpu-canvas-depths-need-one-sample.kav](gpu-canvas-depths-need-one-sample.kav) | `canvas.depths()` of a canvas of 4 samples a pixel is a panic (a contract). | panic |
+| 14.24.1, 15.3 | [gpu-a-canvas-cant-read-its-depths.kav](gpu-a-canvas-cant-read-its-depths.kav) | A draw into a canvas that reads the canvas's own depths is a panic. | panic |
 | 14.24.1 | [gpu-one-channel-texture-samples-as-red.kav](gpu-one-channel-texture-samples-as-red.kav) | A one-channel texture takes a byte a pixel, and `sample` gives it as red: `(value, 0, 0, 1)`. | runs |
 | 14.24.1 | [gpu-nearest-texture-takes-one-pixel.kav](gpu-nearest-texture-takes-one-pixel.kav) | A texture made with `nearest: true` is sampled to the pixel under the spot. | runs |
 | 14.24.1 | [gpu-update-changes-part-of-a-texture.kav](gpu-update-changes-part-of-a-texture.kav) | `gpu.update` changes part of a texture on the GPU and in the value, so `sample` sees it. | runs |

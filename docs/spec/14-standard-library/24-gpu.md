@@ -56,6 +56,7 @@ fn main() ! Error uses Window {
 | `texture.channels: Int`, `texture.nearest: Bool`, `texture.edges: Edges` | Its bytes a pixel, 4 or 1, whether it is sampled to the nearest pixel, and what is past its edges, as it was made |
 | `texture.sample(u, v) -> (Float32, Float32, Float32, Float32)` | The texture's color at `u` (0 left, 1 right) and `v` (0 top, 1 bottom), blended between the nearest pixels; in a `gpu fragment fn` and on the CPU alike. The colour is linear, the sRGB pixels turned linear as the GPU reads them, and a spot past an edge read as its `edges` say (15.3) |
 | `gpu.limits() -> GpuLimits ! GpuError` | What the GPU that draws can do, and which GPU that is: one drawing fell back to too (14.24.5) |
+| `texture.sample_compare(u, v, depth) -> Float32` | In a `gpu fragment fn`, for a canvas's depths: 1 where `depth` is as near as the depth kept at `u`, `v` or nearer, 0 where it is farther, and between near an edge (15.3). Only the GPU reads depths: on the CPU it is a panic (a contract) |
 | `gpu.devices() -> [GpuDevice]` | Each GPU the program could use, the best first, as `system.gpus()` lists them (14.25): `GpuDevice(index:, name:, vendor:, kind:, backend:)`, `index` its number from 0, the rest as `GpuInfo`'s. Needs `Gpu` |
 | `gpu.on(device) { … }` | The block, with its GPU work on `device` (15.6): a block given to a call (4.8). Needs `Gpu` |
 | `gpu.run(kernel, n, args…)` | Runs the `gpu kernel fn` `kernel` for each number from 0 to `n - 1`, with `args` as its other parameters; its `inout` lists change, and stay in GPU memory (15.7). It doesn't wait for the GPU, and needs no capability. |
@@ -127,6 +128,7 @@ fn panel(frame: Frame, ui: Ui) uses Window {
 | `gpu.canvas(width, height, format: PixelFormat.Float16)` | A canvas whose pixels are floats, not bytes: for colours past white and for values that aren't colours (below) |
 | `canvas.frame(also: [b, c])` | The next picture to draw into it and into canvases `b` and `c` at once, for a fragment fn giving several colours (below) |
 | `canvas.floats() -> [Float32]` | A canvas of floats' pixels as its last frame shown left them: four for each pixel (red, green, blue and opacity, linear), row by row from the top. It waits for the GPU |
+| `canvas.depths() -> Texture` | The canvas's depths (15.3) as a texture a fragment fn compares with, `sample_compare`, as a shadow map is read (15.3). It changes as the canvas is drawn into. Only the GPU reads it. A canvas of 4 samples a pixel keeps a depth for each sample, and has none to give: a panic (a contract) |
 | `canvas.width`, `canvas.height: Int` | Its size in pixels |
 | `canvas.samples: Int`, `canvas.format: PixelFormat` | Its samples a pixel and its format, as it was made |
 
@@ -166,7 +168,7 @@ frame.show()
 - `also` has at most 3 canvases, so a frame draws into at most 4 pictures, as every GPU can. Each is as wide and as high as the canvas, with as many samples, and each is another canvas than the canvas and the rest. Anything else is a panic (a contract). Their formats may differ.
 - A draw into such a frame goes through a pipeline whose fragment fn gives as many colours as the frame has pictures; another number is a panic. A fragment fn of one colour draws into a frame of one picture.
 - `frame.clear` clears every picture of the frame to its colour. The frame's depths and mask are its canvas's. `frame.show()` finishes the drawing into all of them, and each canvas's pixels and texture show what it got.
-- A draw that reads any of the frame's canvases' textures is a panic, as for the canvas itself.
+- A draw that reads any of the frame's canvases' textures, or the depths of its canvas, is a panic, as for the canvas itself.
 - A pipeline drawing several colours is compiled at its first draw, for the formats of the pictures it draws into: draw it once while the program loads. `KAVACH_PAR_LOG=1` names the other pictures' formats too: `(Rgba8UnormSrgb, 1 sample, also Rgba16Float)`.
 
 **Textures for text and pictures.**
@@ -355,3 +357,4 @@ fn run(win: AppWindow) ! GpuError uses Window {
 - **For a maintainer's review** (14.24.6, 2026-12-09): pipelines are compiled again by themselves after a loss, so only screens, canvases and textures are made again; `canvas.pixels()` of a lost canvas panics, as it gives no error; a frame had before the loss takes its draws and shows nothing, rather than panicking; `gpu.update` of a lost texture changes nothing; the name `KAVACH_FAKE_GPU_LOSS` and its counting of frames.
 - **For a maintainer's review** ([decision 0157](../../decisions/0157-drawing-without-a-usable-gpu.md)): `present:` on `gpu.screen` with `Vsync`, `Mailbox` and `Immediate`, falling back with no error; drawing falling back to a software GPU by itself, while `map`s go to the CPU; `software` and `low-power` as values of `KAVACH_GPU` and `[run] gpu`, `low-power` never missing; low power as a setting of the program, not of a screen.
 - **For a maintainer's review** (2026-12-09, [decision 0215](../../decisions/0215-float-canvases-and-several-pictures.md)): `format:` is given to canvases only, not screens; the formats are named `Srgb8`, `Float16` and `Float11`; a canvas of floats is read back with `floats()`, not `pixels()`; several pictures are a canvas's frame with `also:`, at most 4 in all; a pipeline drawing several colours is compiled at its first draw.
+- **For a maintainer's review** (2026-12-09): a canvas's depths are a `Texture`, not a type of their own, and a fragment fn's texture read with `sample_compare` is depths; on the CPU, `sample_compare` is a panic, as depths can't be read back; a spot past an edge compares with the edge's depth.

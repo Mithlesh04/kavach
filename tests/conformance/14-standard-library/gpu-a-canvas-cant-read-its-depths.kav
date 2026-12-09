@@ -1,0 +1,31 @@
+// Rule: A draw into a canvas that reads the canvas's own depths is a panic, as one reading its own texture is.
+// Spec: 14.24.1, 15.3
+// Checks: misuse
+// expect panic
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn lit(s: Spot, shadow: Texture) -> (Float32, Float32, Float32, Float32) {
+    const light = shadow.sample_compare(0.5, 0.5, 0.5)
+    (light, light, light, 1.0)
+}
+
+fn main() uses Window {
+    const canvas = gpu.canvas(2, 2) catch _ => panic("no GPU: nothing to draw into")
+    const frame = canvas.frame() catch _ => panic("no frame")
+    const all = [Corner(x: -1.0, y: -1.0), Corner(x: 3.0, y: -1.0), Corner(x: -1.0, y: 3.0)]
+    frame.draw(gpu.pipeline(place, lit), all, textures: [canvas.depths()])
+}

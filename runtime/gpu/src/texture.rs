@@ -27,6 +27,8 @@ pub(crate) struct Kept {
     sampling: Sampling,
     /// One channel, or four.
     channels: u32,
+    /// A canvas's depths, compared with, not sampled (spec 15.3).
+    depths: bool,
 }
 
 #[derive(Default)]
@@ -54,9 +56,28 @@ pub(crate) fn keep(
             texture,
             sampling,
             channels,
+            depths: false,
         },
     );
     n
+}
+
+/// Keeps a canvas's depths, `view` of their depth aspect, as a texture
+/// a fragment fn compares with (spec 15.3): its number.
+pub(crate) fn keep_depths(gpu: &'static Gpu, view: Arc<wgpu::TextureView>) -> i64 {
+    let n = keep(gpu, view, None, Sampling::default(), 1);
+    if let Some(k) = textures().all.get_mut(&n) {
+        k.depths = true;
+    }
+    n
+}
+
+/// Whether each texture of `ids` is a canvas's depths.
+pub(crate) fn are_depths(ids: &[i64]) -> Vec<bool> {
+    let t = textures();
+    (ids.iter())
+        .map(|n| t.all.get(n).is_some_and(|k| k.depths))
+        .collect()
 }
 
 fn textures() -> MutexGuard<'static, Textures> {
@@ -270,12 +291,13 @@ pub(crate) fn for_draw(
         .collect()
 }
 
-/// Whether texture `n` is `view`: a canvas read while it is drawn into.
-pub(crate) fn is_view(n: i64, view: &Arc<wgpu::TextureView>) -> bool {
+/// Whether texture `n` reads `texture`: a canvas, or its depths, read
+/// while it is drawn into.
+pub(crate) fn is_of(n: i64, texture: &wgpu::Texture) -> bool {
     textures()
         .all
         .get(&n)
-        .is_some_and(|k| Arc::ptr_eq(&k.view, view))
+        .is_some_and(|k| k.view.texture() == texture)
 }
 
 /// Lets texture `n` go. A draw already recorded keeps it until it is sent.
@@ -284,7 +306,8 @@ pub fn drop_texture(n: i64) {
 }
 
 /// A depth and mask buffer on `g`, `width` × `height` pixels, of
-/// `samples` a pixel, for pipelines with depth or a mask (spec 14.24.1).
+/// `samples` a pixel, for pipelines with depth or a mask (spec 14.24.1);
+/// one of a sample a pixel can be read as a texture too (spec 15.3).
 pub(crate) fn depth(g: &Gpu, width: u32, height: u32, samples: u32) -> wgpu::TextureView {
     let texture = g.device.create_texture(&wgpu::TextureDescriptor {
         label: Some("kavach depth"),
@@ -297,7 +320,11 @@ pub(crate) fn depth(g: &Gpu, width: u32, height: u32, samples: u32) -> wgpu::Tex
         sample_count: samples,
         dimension: wgpu::TextureDimension::D2,
         format: DEPTH,
-        usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+        usage: if samples == 1 {
+            wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING
+        } else {
+            wgpu::TextureUsages::RENDER_ATTACHMENT
+        },
         view_formats: &[],
     });
     texture.create_view(&wgpu::TextureViewDescriptor::default())

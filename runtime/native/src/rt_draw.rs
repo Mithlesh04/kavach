@@ -91,8 +91,13 @@ crate::rt_data::entry!(kv_rt_draw, |op, a, b, c, _code, line| {
             ),
             Err(why) => fail(&why),
         },
+        // `b` 0 blended, 1 to the nearest pixel, 2 its depths (spec 15.3).
         RtOp::DrawCanvasTexture => {
-            draw::canvas_texture(a, b != 0).unwrap_or_else(|why| crate::rt::panic_with(&why, line))
+            let made = match b {
+                2 => draw::canvas_depths(a),
+                how => draw::canvas_texture(a, how == 1),
+            };
+            made.unwrap_or_else(|why| crate::rt::panic_with(&why, line))
         }
         // `a` the frame, `b` which part, `c` the values (owned).
         RtOp::DrawState => {

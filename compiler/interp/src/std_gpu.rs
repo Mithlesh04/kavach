@@ -228,9 +228,13 @@ impl<'a> Interp<'a> {
                     Err(why) => Err(self.panic(why, span)),
                 };
             }
+            // 0 blended, 1 to the nearest pixel, 2 its depths (spec 15.3).
             "canvas_texture_id" => {
-                let nearest = matches!(args.get(1), Some(Value::Bool(true)));
-                return match draw::canvas_texture(n, nearest) {
+                let made = match int(1) {
+                    2 => draw::canvas_depths(n),
+                    how => draw::canvas_texture(n, how == 1),
+                };
+                return match made {
                     Ok(t) => Ok(Value::Int(i128::from(t), Prim::Int)),
                     Err(why) => Err(self.panic(why, span)),
                 };

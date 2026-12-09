@@ -337,8 +337,8 @@ impl<'p> Body<'p> {
                 self.line("}");
                 r
             }
-            K::Call(_, args) if args.first().is_some_and(|a| self.texture_ty(a.ty)) => {
-                self.sample(w, args, t)?
+            K::Call(fid, args) if args.first().is_some_and(|a| self.texture_ty(a.ty)) => {
+                self.sample(w, *fid, args, t)?
             }
             K::Call(fid, args) if crate::random::is_random(self.program, *fid) => {
                 self.random_call(w, *fid, args, t)?

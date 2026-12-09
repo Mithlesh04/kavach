@@ -122,6 +122,9 @@ pub(crate) struct Walk<'t> {
     /// The lists of a draw's shared value a vertex or fragment fn reads:
     /// its parameter and the field's name (spec 15.3).
     pub(crate) fields: Vec<(DefId, String)>,
+    /// Each texture read so far, by name, and how: `sample` or
+    /// `sample_compare` (spec 15.3).
+    read_as: HashMap<String, String>,
 }
 
 impl<'t> Walk<'t> {
@@ -135,6 +138,7 @@ impl<'t> Walk<'t> {
             fragment: false,
             lists: Vec::new(),
             fields: Vec::new(),
+            read_as: HashMap::new(),
         }
     }
 
@@ -415,14 +419,23 @@ impl<'t> Walk<'t> {
                     self.expr(c, base)
                 }
             }
-            // A fragment fn's texture, read (spec 15.3).
+            // A fragment fn's texture, read, as a picture or as depths;
+            // one texture is read one way (spec 15.3).
             ExprKind::Field { base, name, .. }
-                if name.name == "sample"
+                if matches!(name.name.as_str(), "sample" | "sample_compare")
                     && self.types.get(&(base.span.start, base.span.end))
-                        == Some(&c.builtin_ty("Texture")) => {}
+                        == Some(&c.builtin_ty("Texture")) =>
+            {
+                let ExprKind::Name(id) = &base.kind else { return };
+                let how = self.read_as.entry(id.name.clone()).or_insert(name.name.clone());
+                if *how != name.name {
+                    let why = format!("`{}` is read with both `sample` and `sample_compare`: a texture is a picture or a canvas's depths, not both (spec 15.3)", id.name);
+                    self.errors.push((e.span, why));
+                }
+            }
             _ => self.no(
                 e.span,
-                "this call: only other `gpu fn`s, conversions, `abs`, `min`, `max`, `clamp`, and a texture's `sample`",
+                "this call: only other `gpu fn`s, conversions, `abs`, `min`, `max`, `clamp`, and a texture's `sample` or `sample_compare`",
             ),
         }
     }

@@ -217,3 +217,25 @@ frame.draw(surfaces, mesh)   // a frame of a canvas `also:` one more
 - With `Mask.Write` (14.24.1), the first colour's opacity says which pixels are marked.
 - A record of one field, of more than 4, or with a field that isn't four `Float32`s, is a compile error.
 - On the CPU the fn gives the record, as any fn does.
+
+### Shadow maps
+
+A canvas keeps its depths (Depth, above), and `canvas.depths()` gives them as a texture (14.24.1). A fragment fn compares a depth with them: `t.sample_compare(u, v, depth)` gives 1 where `depth` is as near as the depth kept at `u`, `v` or nearer, and 0 where it is farther. That is a shadow map: draw the scene from the light into a canvas, with depth; then, drawing it from the camera, compare each pixel's depth seen from the light with the canvas's. Where something nearer the light was drawn, the pixel is in its shadow:
+
+```kavach
+gpu fragment fn lit(s: Seen, shadow: Texture) -> (Float32, Float32, Float32, Float32) {
+    // A little nearer than it is, so a surface doesn't shadow itself.
+    const light = shadow.sample_compare(s.light_u, s.light_v, s.light_depth - 0.005)
+    (s.r * light, s.g * light, s.b * light, 1.0)
+}
+
+const from_light = try gpu.canvas(1024, 1024)
+// … the scene drawn into from_light through a pipeline made with depth: true
+frame.draw(scene, mesh, textures: [from_light.depths()])
+```
+
+- Like `sample`, `sample_compare` blends between the four depths nearest the spot: each compared gives 1 or 0, and the answer is their blend, so a shadow's edge is soft by one pixel of the map. A spot past an edge compares with the edge's depths.
+- A fragment fn's `Texture` read with `sample_compare` takes a canvas's depths, and one read with `sample` a picture. Reading one both ways is a compile error. A draw giving depths for a texture not read with `sample_compare`, or a picture for one that is, is a panic.
+- A canvas's depths are 1, the farthest, until a frame draws them; a frame shown with no draw of depth since its start or its last `clear` leaves them all at 1, as 15.3 says a frame's depths start.
+- Depths are kept in 24 bits, so two depths closer than about one part in 16 million compare as equal.
+- Only the GPU reads depths: on the CPU, `sample_compare` is a panic (a contract).

@@ -121,6 +121,13 @@ impl<'a> Lowerer<'a> {
                 let ty = &self.c.resolution.defs[*def].name;
                 format!("std.random {ty}.{}", f.name.name)
             }
+            // `std.gpu`'s: a texture's `sample` and `sample_compare` stay
+            // calls in a `gpu fn`, which the WGSL backend gives WGSL's
+            // own (spec 15.3).
+            Some(Owner::Adt(def)) if self.declared_in(*def, "std/gpu.kav") => {
+                let ty = &self.c.resolution.defs[*def].name;
+                format!("std.gpu {ty}.{}", f.name.name)
+            }
             Some(_) => format!("method {}", f.name.name),
             None if f.is_gpu && self.in_std_random(f.name.span.start) => {
                 format!("std.random {}", f.name.name)
@@ -158,13 +165,18 @@ impl<'a> Lowerer<'a> {
 impl Lowerer<'_> {
     /// Whether type `def` is declared in `std.vec` (spec 14.28).
     pub(crate) fn declared_in_std_vec(&self, def: kavach_resolver::DefId) -> bool {
+        self.declared_in(def, "std/vec.kav")
+    }
+
+    /// Whether type `def` is declared in the file at `path`.
+    fn declared_in(&self, def: kavach_resolver::DefId, path: &str) -> bool {
         let Some(span) = self.c.resolution.defs[def].span else {
             return false;
         };
         let file = (self.c.files.iter())
             .filter(|f| f.start <= span.start)
             .max_by_key(|f| f.start);
-        file.is_some_and(|f| f.path == "std/vec.kav")
+        file.is_some_and(|f| f.path == path)
     }
 
     /// Whether the code at `start` is in one of `std.random`'s files.

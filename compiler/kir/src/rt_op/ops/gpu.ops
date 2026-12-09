@@ -103,7 +103,7 @@ GpuStart,
 /// Drawing for user interfaces (spec 14.24.1): a canvas (`a` the list of
 /// width, height, samples and format, owned; can fail), its pixels as
 /// bytes (a canvas of floats' as `f32`s), its texture (`b` 1 for
-/// nearest); a frame's state (`a` the frame, `b` which part, 4 a canvas
+/// nearest, 2 for its depths); a frame's state (`a` the frame, `b` which part, 4 a canvas
 /// drawn into too, `c` the values, owned); and part of texture `a`
 /// changed (`b` the area, `c` the pixels, both owned).
 DrawCanvas,
@@ -111,7 +111,7 @@ DrawCanvas,
 DrawCanvasPixels,
     std gpu.canvas_pixels_id(id: Int) -> Bytes
 DrawCanvasTexture,
-    std gpu.canvas_texture_id(id: Int, nearest: Bool) -> Int
+    std gpu.canvas_texture_id(id: Int, how: Int) -> Int
 DrawState,
     std gpu.state_id(id: Int, what: Int, values: [Int])
 DrawUpdate,

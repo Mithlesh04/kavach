@@ -1,0 +1,31 @@
+// Rule: A draw giving a canvas's depths for a texture its fragment fn reads with `sample`, not `sample_compare`, is a panic.
+// Spec: 15.3
+// Checks: misuse
+// expect panic
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn copy(s: Spot, t: Texture) -> (Float32, Float32, Float32, Float32) {
+    t.sample(0.5, 0.5)
+}
+
+fn main() uses Window {
+    const map = gpu.canvas(2, 2) catch _ => panic("no GPU: nothing to draw into")
+    const scene = gpu.canvas(2, 2) catch _ => panic("no GPU: nothing to draw into")
+    const frame = scene.frame() catch _ => panic("no frame")
+    const all = [Corner(x: -1.0, y: -1.0), Corner(x: 3.0, y: -1.0), Corner(x: -1.0, y: 3.0)]
+    frame.draw(gpu.pipeline(place, copy), all, textures: [map.depths()])
+}

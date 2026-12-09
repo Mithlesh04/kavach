@@ -1,0 +1,11 @@
+// Rule: `canvas.depths()` of a canvas of 4 samples a pixel is a panic (a contract): it keeps a depth for each sample.
+// Spec: 14.24.1
+// Checks: misuse
+// expect panic
+
+use std.gpu
+
+fn main() uses Window {
+    const canvas = gpu.canvas(2, 2, samples: 4) catch _ => panic("no GPU: nothing to draw into")
+    const _ = canvas.depths()
+}
