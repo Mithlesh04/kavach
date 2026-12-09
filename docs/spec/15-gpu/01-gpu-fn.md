@@ -2,7 +2,7 @@
 
 A function marked `gpu fn` may run on the GPU, so it uses only what a GPU can do. It **must**:
 
-- take and give only `Float32`, `Int32`, `UInt32` and `Bool` (2.1), and records and tuples of 1 to 8 fields of those types. GPUs compute 32-bit numbers fast; `Float` and `Int` (64 bits) are slow or missing there;
+- take and give only `Float32`, `Int32`, `UInt32` and `Bool` (2.1), and records and tuples of 1 to 16 fields of those types, as many as a draw's vertex has (15.3). GPUs compute 32-bit numbers fast; `Float` and `Int` (64 bits) are slow or missing there;
 - use in its body only: `const` and `let` of those types, assignment, `if` and `else`, `while`, `for` over a range (`0..n`), `return`, the operators of 1.8 (`**` on `Float32` only), conversions between those types (`Float32(n)`, `Int32(x)`), the methods `abs`, `min`, `max` and `clamp` and their `math` forms (`math.abs(x)`, 14.5), `math.sqrt`, `floor`, `ceil`, `round`, `pow`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `exp`, `ln`, `log2`, `exp2`, `sinh`, `cosh`, `tanh`, `asinh`, `acosh`, `atanh`, `trunc`, `sign`, `fma`, `to_radians`, `to_degrees`, `smoothstep` and `mix` (14.5), `math.fwidth` in a `gpu fragment fn` (15.3), `std.vec`'s types of `Float32` with their operators and methods (14.28), on a `random.Key` (14.15), `fold` with a `UInt32` and `uniform` and `normal` of `Float32`, which give the CPU's bits, calls to other `gpu fn`s, and the fields of its records and tuples: reading one (`p.x`, `t.0`), and making a new record or tuple (`Particle(x: x, y: y)`, `(a, b)`).
 
 A `gpu fn` that gives a record moves a whole item at a time, so a game's frame is one `map` of the list of the last frame (15.2):

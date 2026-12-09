@@ -93,9 +93,12 @@ fn check(list: i64, line: i32) -> i64 {
         return list;
     };
     // Records and tuples are compared field by field, in the flat list's
-    // words; other items one by one.
+    // words or each item's own; other items one by one.
     let cpu: Vec<u64> = match width {
         1 => items_of(list).iter().copied().collect(),
+        _ if boxed_records(obj(list).ty()) => (items_of(list).iter())
+            .flat_map(|r| crate::heap::slots(*r as i64).to_vec())
+            .collect(),
         w => {
             let words = crate::heap::list_len_items_pub(list) * w;
             crate::heap::slots(list)[..words].to_vec()
@@ -237,11 +240,36 @@ pub(crate) fn with_kernel_bytes<R>(
             .collect();
         return f(&bytes);
     }
-    let bytes: Vec<u8> = items_of(list)
-        .iter()
-        .flat_map(|s| word(*s, item).to_le_bytes())
+    // Records of more than 8 fields: one object an item, read field by
+    // field.
+    let boxed = boxed_records(ty);
+    let bytes: Vec<u8> = (items_of(list).iter())
+        .flat_map(|s| match boxed {
+            true => record_words(*s as i64),
+            false => vec![word(*s, item)],
+        })
+        .flat_map(u32::to_le_bytes)
         .collect();
     f(&bytes)
+}
+
+/// Whether list type `ty` holds records or tuples one object an item, as
+/// those of more than 8 fields are: never kept flat (`flat-lists.md`), so
+/// never kept in GPU memory either (spec 15.1).
+pub(crate) fn boxed_records(ty: Type) -> bool {
+    let item = crate::flat::item_type(ty);
+    let fields = matches!(shape(item), Shape::Record { .. } | Shape::Tuple(_));
+    fields && crate::flat::width(ty) == 0
+}
+
+/// A record's or tuple's fields, one word each; none for `none` (0).
+pub(crate) fn record_words(record: i64) -> Vec<u32> {
+    if record == 0 {
+        return Vec::new();
+    }
+    (crate::heap::slots(record).iter().enumerate())
+        .map(|(i, s)| word(*s, crate::shapes::slot_type(record, i)))
+        .collect()
 }
 
 /// `stay`: the result may stay in GPU memory only, as every read of it
@@ -288,7 +316,9 @@ fn map(list: i64, closure: i64, text: i64, code: i64, line: i32, stay: bool) -> 
     let width = kavach_runtime_gpu::out_width(&kernel);
     let direct = !checking && width == 1 && crate::flat::item_size(list_ty) == 4;
     // A flat list of records stays too: its fields come back on `fetch`.
-    let stay = stay && (direct || (!checking && width > 1));
+    // Records kept one object an item never stay (`boxed_records`).
+    let boxed = boxed_records(list_ty);
+    let stay = stay && (direct || (!checking && width > 1 && !boxed));
     let mut out = vec![0u64; (n * width).div_ceil(2)];
     let bytes = &mut as_bytes_mut(&mut out)[..n * width * 4];
     // A slice not made yet (spec 15.4) is read where its list's items are.
@@ -338,6 +368,7 @@ fn map(list: i64, closure: i64, text: i64, code: i64, line: i32, stay: bool) -> 
         items: Some(on_gpu),
         ..
     }) = &res
+        && !boxed_records(obj(list).ty())
     {
         keep(list, on_gpu.clone(), false);
     }
@@ -353,22 +384,29 @@ fn map(list: i64, closure: i64, text: i64, code: i64, line: i32, stay: bool) -> 
                 // A flat list of records or tuples: their fields, slot by
                 // slot; when they stay on the GPU, `fetch` writes them.
                 false if stay => crate::heap::alloc_words(list_ty, vec![0; n * width]),
-                false if width > 1 => crate::heap::alloc_words(
-                    list_ty,
-                    (0..n * width)
+                false if width > 1 => {
+                    let fields: Vec<u64> = (0..n * width)
                         .map(|j| {
                             let w = crate::flat::get_item(&out, j, 4) as u32;
                             slot(w, crate::flat::field_type(result, j % width))
                         })
-                        .collect(),
-                ),
+                        .collect();
+                    // Records of more than 8 fields: an object each.
+                    match boxed {
+                        true => {
+                            let items = crate::flat::box_all(result, &fields, width);
+                            alloc_slots(list_ty, 0, items)
+                        }
+                        false => crate::heap::alloc_words(list_ty, fields),
+                    }
+                }
                 false => {
                     let slots =
                         (0..n).map(|i| slot(crate::flat::get_item(&out, i, 4) as u32, result));
                     alloc_slots(list_ty, 0, slots.collect())
                 }
             };
-            if let Some(on_gpu) = kept.results {
+            if let (Some(on_gpu), false) = (kept.results, boxed) {
                 keep(made, on_gpu, stay);
             }
             made

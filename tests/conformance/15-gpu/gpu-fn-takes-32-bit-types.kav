@@ -2,7 +2,7 @@
 // Spec: 15.1
 // expect compile error
 
-gpu fn one(x: Float) -> Float32 {       // error: `x` is a `Float`, and a `gpu fn` works with `Float32`, `Int32`, `UInt32` and `Bool`, and records and tuples of 1 to 8 of them
+gpu fn one(x: Float) -> Float32 {       // error: `x` is a `Float`, and a `gpu fn` works with `Float32`, `Int32`, `UInt32` and `Bool`, and records and tuples of 1 to 16 of them
     1.0
 }
 

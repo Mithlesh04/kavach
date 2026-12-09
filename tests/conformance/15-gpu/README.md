@@ -45,7 +45,8 @@ Conformance tests for spec chapter [15. GPU](../../../docs/spec/15-gpu/README.md
 | 15.1 | [gpu-fn-makes-no-lists.kav](gpu-fn-makes-no-lists.kav) | A `gpu fn` uses no lists, in its body as in its signature. | compile error |
 | 15.1 | [gpu-fn-power-is-float32-only.kav](gpu-fn-power-is-float32-only.kav) | In a `gpu fn`, `**` works on `Float32` only; on whole numbers it is a compile error. | compile error |
 | 15.1 | [gpu-fn-record-fields-are-32-bit.kav](gpu-fn-record-fields-are-32-bit.kav) | The records a `gpu fn` takes have fields only of `Float32`, `Int32`, `UInt32` and `Bool`. | compile error |
-| 15.1 | [gpu-fn-records-have-at-most-8-fields.kav](gpu-fn-records-have-at-most-8-fields.kav) | A record a `gpu fn` takes or gives has 1 to 8 fields. | compile error |
+| 15.1 | [gpu-fn-records-have-at-most-16-fields.kav](gpu-fn-records-have-at-most-16-fields.kav) | A record a `gpu fn` takes or gives has 1 to 16 fields. | compile error |
+| 15.1 | [gpu-fn-takes-a-record-of-12-fields.kav](gpu-fn-takes-a-record-of-12-fields.kav) | A `gpu fn` takes and gives records of up to 16 fields: a `map` of records of 12 fields, and a vertex fn that hands its instance of 12 fields to one. | runs |
 | 15.1, 14.5 | [gpu-fn-uses-angles-exp-and-ln.kav](gpu-fn-uses-angles-exp-and-ln.kav) | A `gpu fn` may use `math.sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `exp` and `ln` on `Float32`; they give a `Float32`. | runs |
 | 15.1, 14.5 | [gpu-fn-uses-math-abs-min-max-and-clamp.kav](gpu-fn-uses-math-abs-min-max-and-clamp.kav) | A `gpu fn` may call `math.abs`, `math.min`, `math.max` and `math.clamp`, as it may the methods. | runs |
 | 15.1, 14.5 | [gpu-fn-uses-log2-and-exp2.kav](gpu-fn-uses-log2-and-exp2.kav) | A `gpu fn` may use `math.log2` and `math.exp2` on `Float32`. | runs |

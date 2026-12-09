@@ -3,7 +3,7 @@
 // expect compile error
 
 gpu fn lookup(x: Int32) -> Int32 {
-    const _table: {Int32: Int32} = {1: 10, 2: 20}     // error: this is a `{Int32: Int32}`, and a `gpu fn` works with `Float32`, `Int32`, `UInt32` and `Bool`, and records and tuples of 1 to 8 of them
+    const _table: {Int32: Int32} = {1: 10, 2: 20}     // error: this is a `{Int32: Int32}`, and a `gpu fn` works with `Float32`, `Int32`, `UInt32` and `Bool`, and records and tuples of 1 to 16 of them
     x
 }
 

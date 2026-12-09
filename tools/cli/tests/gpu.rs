@@ -475,3 +475,18 @@ Ball(y: 6.5, vy: -6.0, bounces: 1, up: false)
         assert!(!err.contains("not freed"), "{err}");
     }
 }
+
+/// Records of 9 to 16 fields, one object an item (spec 15.1): mapped and
+/// drawn, as the interpreter does.
+#[test]
+fn wide_records_on_the_gpu_give_the_cpus_answers() {
+    let src =
+        include_str!("../../../tests/conformance/15-gpu/gpu-fn-takes-a-record-of-12-fields.kav");
+    let (cpu, err) = run(src, "wide-i", false, "off");
+    assert!(cpu.contains("[1.5, 2.5, 3.5]"), "{err}");
+    for mode in ["on", "check", ""] {
+        let (got, err) = run(src, &format!("wide-{mode}"), true, mode);
+        assert_eq!(got, cpu, "KAVACH_GPU={mode}: {err}");
+        assert!(!err.contains("not freed"), "{err}");
+    }
+}

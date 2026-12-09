@@ -73,8 +73,8 @@ pub(crate) fn chosen_maps(
 }
 
 /// Whether a `map` on the GPU can take items of type `t` (spec 15.2): one
-/// of the four types, or a tuple or record of at most 8 of them, which a
-/// list keeps flat.
+/// of the four types, or a tuple or record of at most 16 of them, as a
+/// draw's vertex (spec 15.1).
 pub(crate) fn gpu_item(c: &Checker<'_>, t: &Ty) -> bool {
     if gpu_vec(c, t) {
         return true;
@@ -90,7 +90,7 @@ pub(crate) fn gpu_item(c: &Checker<'_>, t: &Ty) -> bool {
         },
         t => return gpu_type(t),
     };
-    (1..=8).contains(&fields.len())
+    (1..=16).contains(&fields.len())
         && fields
             .iter()
             .all(|f| gpu_type(f) || vector(f) || gpu_vec(c, f))
@@ -108,7 +108,7 @@ pub(crate) fn vector(t: &Ty) -> bool {
     matches!(t, Ty::Tuple(ts) if (2..=4).contains(&ts.len()) && ts.iter().all(|t| matches!(t, Ty::Prim(Prim::Float32))))
 }
 
-pub(crate) const WHY: &str = "a `gpu fn` works with `Float32`, `Int32`, `UInt32` and `Bool`, and records and tuples of 1 to 8 of them (spec 15.1)";
+pub(crate) const WHY: &str = "a `gpu fn` works with `Float32`, `Int32`, `UInt32` and `Bool`, and records and tuples of 1 to 16 of them (spec 15.1)";
 
 impl Checker<'_> {
     /// Notes the `gpu fn`s, before bodies are checked, so `map` calls

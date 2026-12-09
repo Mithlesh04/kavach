@@ -87,15 +87,14 @@ pub(super) fn send(list: i64, items: &kavach_runtime_gpu::Resident, ranges: &[(u
 /// `list`'s items in GPU memory for a draw in frame `frame`: kept there,
 /// or sent now and kept, so drawing it again unchanged sends nothing.
 /// `None` for one drawn from words each time: records of more than 8
-/// fields (not kept flat), an empty list, or no GPU.
+/// fields (`boxed_records`), an empty list, or no GPU.
 pub(crate) fn for_draw(list: i64, frame: i64) -> Option<kavach_runtime_gpu::Resident> {
     let items = match kept::resident(list) {
         Some(items) => items,
         None => {
             let ty = obj(list).ty();
             let item = crate::flat::item_type(ty);
-            let record = matches!(shape(item), Shape::Record { .. });
-            if record && crate::flat::width(ty) == 0 {
+            if super::boxed_records(ty) {
                 return None;
             }
             let n = crate::heap::list_len_items_pub(list);

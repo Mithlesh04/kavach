@@ -1,4 +1,4 @@
-// Rule: A `gpu fn` takes and gives records and tuples of 1 to 8 fields of the four types, reading their fields and making new ones.
+// Rule: A `gpu fn` takes and gives records and tuples of 1 to 16 fields of the four types, reading their fields and making new ones.
 // Spec: 15.1
 // expect output: Ball(y: 0.75, vy: -0.25)
 // expect output: (2, 1.5)

@@ -1,0 +1,32 @@
+// Rule: A record a `gpu fn` takes or gives has 1 to 16 fields.
+// Spec: 15.1
+// expect compile error
+
+type Wide {
+    a: Float32
+    b: Float32
+    c: Float32
+    d: Float32
+    e: Float32
+    f: Float32
+    g: Float32
+    h: Float32
+    i: Float32
+    j: Float32
+    k: Float32
+    l: Float32
+    m: Float32
+    n: Float32
+    o: Float32
+    p: Float32
+    q: Float32
+}
+
+gpu fn first(w: Wide) -> Float32 {      // error: `w` is a `Wide`, and a `gpu fn` works with `Float32`, `Int32`, `UInt32` and `Bool`, and records and tuples of 1 to 16 of them
+    w.a
+}
+
+fn main() {
+    print(first(Wide(a: 1.0, b: 0.0, c: 0.0, d: 0.0, e: 0.0, f: 0.0, g: 0.0, h: 0.0, i: 0.0,
+        j: 0.0, k: 0.0, l: 0.0, m: 0.0, n: 0.0, o: 0.0, p: 0.0, q: 0.0)))
+}

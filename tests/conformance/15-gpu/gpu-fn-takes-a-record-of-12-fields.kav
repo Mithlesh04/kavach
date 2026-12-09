@@ -1,0 +1,77 @@
+// Rule: A `gpu fn` takes and gives records of up to 16 fields: a `map` of records of 12 fields, and a vertex fn that hands its instance of 12 fields to one.
+// Spec: 15.1
+// expect output: [1.5, 2.5, 3.5]
+// expect output: [1.5, 2.0, 2.5]
+// expect output: [0.0, 1.0, 2.0]
+// expect output: [255, 0, 255, 255]
+
+use std.gpu
+
+type Light {
+    x: Float32
+    y: Float32
+    z: Float32
+    r: Float32
+    g: Float32
+    b: Float32
+    power: Float32
+    range: Float32
+    dx: Float32
+    dy: Float32
+    dz: Float32
+    on: Float32
+}
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Lit {
+    position: (Float32, Float32, Float32, Float32)
+    r: Float32
+    g: Float32
+    b: Float32
+}
+
+gpu fn dimmed(l: Light) -> Light {
+    Light(x: l.x, y: l.y, z: l.z, r: l.r, g: l.g, b: l.b, power: l.power * 0.5,
+        range: l.range + l.on, dx: l.dx, dy: l.dy, dz: l.dz - 1.0, on: l.on)
+}
+
+gpu fn spot(c: Corner, l: Light) -> (Float32, Float32, Float32, Float32) {
+    (l.x + c.x * l.range, l.y + c.y * l.range, 0.0, 1.0)
+}
+
+gpu vertex fn place(c: Corner, l: Light) -> Lit {
+    Lit(position: spot(c, l), r: l.r, g: l.g, b: l.b)
+}
+
+gpu fragment fn fill(l: Lit) -> (Float32, Float32, Float32, Float32) {
+    (l.r, l.g, l.b, 1.0)
+}
+
+fn light(k: Float32) -> Light {
+    Light(x: -1.0, y: -1.0, z: 0.0, r: 1.0, g: 0.0, b: 1.0, power: k * 2.0 + 1.0,
+        range: 1.0, dx: 0.0, dy: 0.0, dz: k, on: k * 0.5)
+}
+
+fn drawn(l: Light) -> [UInt8] ! GpuError uses Window {
+    const canvas = try gpu.canvas(1, 1)
+    const frame = try canvas.frame()
+    const all = [Corner(x: 0.0, y: 0.0), Corner(x: 1.0, y: 0.0), Corner(x: 0.0, y: 1.0)]
+    frame.draw(gpu.pipeline(place, fill), all, instances: [l])
+    frame.show()
+    canvas.pixels()
+}
+
+fn main() uses Window, Console {
+    const lights = [light(1.0), light(2.0), light(3.0)]
+    const dim = lights.map(dimmed)
+    print(dim.map(l => l.power))
+    print(dim.map(l => l.range))
+    print(dim.map(l => l.dz))
+    const wide = Light(x: -1.0, y: -1.0, z: 0.0, r: 1.0, g: 0.0, b: 1.0, power: 1.0,
+        range: 4.0, dx: 0.0, dy: 0.0, dz: 0.0, on: 1.0)
+    print(drawn(wide) catch _ => [255, 0, 255, 255])
+}

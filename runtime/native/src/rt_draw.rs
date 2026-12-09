@@ -10,6 +10,7 @@
 
 use crate::heap::{release, slots};
 use crate::rt_errors::set_error;
+use crate::rt_gpu::record_words;
 use kavach_kir::{RtOp, Shape};
 use kavach_runtime_gpu::{draw, render};
 use kavach_runtime_window as win;
@@ -228,28 +229,10 @@ crate::rt_data::entry!(kv_rt_draw, |op, a, b, c, _code, line| {
 /// A list of records as the GPU reads it: each item's fields, one word
 /// each, item after item.
 fn list_words(list: i64) -> Vec<u32> {
-    let ty = crate::heap::obj(list).ty();
-    let item = crate::flat::item_type(ty);
-    // Records of more than 8 fields (spec 15.3) aren't kept flat: one
-    // object an item, read field by field.
-    let record = matches!(crate::heap::shape(item), Shape::Record { .. });
-    if record && crate::flat::width(ty) == 0 {
-        let items = crate::heap::items_of(list);
-        return items.iter().flat_map(|r| record_words(*r as i64)).collect();
-    }
+    let item = crate::flat::item_type(crate::heap::obj(list).ty());
     let n = crate::heap::list_len_items_pub(list);
     crate::rt_gpu::with_kernel_bytes(list, item, n, |bytes| {
         let (words, _) = bytes.as_chunks::<4>();
         words.iter().map(|b| u32::from_le_bytes(*b)).collect()
     })
-}
-
-/// The shared value: a record's fields, one word each; none for `none`.
-fn record_words(record: i64) -> Vec<u32> {
-    if record == 0 {
-        return Vec::new();
-    }
-    (slots(record).iter().enumerate())
-        .map(|(i, s)| crate::rt_gpu::word(*s, crate::shapes::slot_type(record, i)))
-        .collect()
 }
