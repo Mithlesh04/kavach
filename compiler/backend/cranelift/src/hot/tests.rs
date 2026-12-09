@@ -66,6 +66,7 @@ fn program(step: i128, consts: Consts) -> Program {
         shapes: vec![Shape::Str],
         notes: Vec::new(),
         tracy: false,
+        cores: false,
         blobs: Vec::new(),
     }
 }
