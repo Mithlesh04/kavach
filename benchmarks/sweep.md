@@ -83,4 +83,24 @@ Both measured before and after side by side, in turns, pinned to one core (best 
 - **`scratch`: `Int(f)` is cut in line.** Converting a `Float` to a whole number called the runtime every time (`kv_float_to_int`), twice per body per frame to find its grid cell. LLVM can keep nothing in registers across such a call. Now the conversion is LLVM's `fptosi` after one check that the value fits, and only a value that doesn't fit calls the runtime, which panics (`compiler/backend/llvm/src/ops.rs`). Found on the way: the runtime let the float 2⁶³ through as `Int` (it became -2⁶³), as `hi as f64` rounds up to 2⁶³; now it panics, as the interpreter does (`runtime/native/src/rt.rs`, test `tests/conformance/02-types/a-float-at-two-to-the-63-does-not-fit-int.kav`).
 - **`ui`: a field of a constant record of numbers is its number.** `const dark = Colour(r: 0.1, g: 0.1, b: 0.12)` is kept once per thread (spec 1.13), and each read of it, `dark.r` too, was two runtime calls and a reference count: six per glyph, some 135,000 a frame. Now `dark.r` is `0.1` where it is written, with no read of the constant (`compiler/lower/src/lower_consts.rs`). A read of the whole record is kept as before: made fresh at each read instead, the frame got twice as slow, as each read then allocated.
 
-`tokens` (1.25×) is left: its time is splitting 11 million words, already done in place in the runtime, and making their list.
+`tokens` (1.25×) was left here, and made faster in the second round below.
+
+## The second round (2026-12-10)
+
+The rows still behind C++, and the map benchmarks short of 2× C++, taken in order. Same server and way of timing, with the build before (the round-10 stack, with the huge pages and inline lookups of [benchmarks/loops](loops/README.md#on-a-linux-server-2026-12-09)) and after in turns with C++: best of 9 in each of two rounds (both shown), *1* pinned to one core (`taskset -c 41`, `KAVACH_CORES=1`), *all* unpinned. The server's load was 35 to 50.
+
+| Benchmark | Cores | Before ms | After ms | C++ ms | Kavach / C++ before → after |
+|---|---|---|---|---|---|
+| loops `sizedmaps` | 1 | 91, 91 | 81, 78 | 127, 132 | 0.72 → 0.64, 0.69 → 0.60 |
+| loops `sizedmaps` | all | 100, 97 | 84, 93 | 128, 135 | 0.78 → 0.66, 0.72 → 0.69 |
+| loops `maps` | 1 | 79, 88 | 71, 72 | 159, 171 | 0.50 → 0.44, 0.51 → 0.42 |
+| loops `maps` | all | 111, 98 | 87, 85 | 159, 168 | 0.70 → 0.55, 0.58 → 0.50 |
+| arenas `tokens` | 1 | 316, 330 | 202, 211 | 266, 274 | 1.19 → 0.76, 1.20 → 0.77 |
+| arenas `tokens` | all | 316, 326 | 208, 214 | 274, 274 | 1.16 → 0.76, 1.19 → 0.78 |
+| everyday `startup` | 1 | 3.8 | 3.3 | 2.6 | 1.50 → 1.30 |
+| everyday `startup` | all | 3.2 | 2.7 | 2.1 | 1.56 → 1.30 |
+
+- **`m[k] = v` in generated code.** An insert with an integer key and a plain value was a runtime call each. Now generated code finds the key's bucket through the table's view, as lookups do, and writes a new key into its bucket, its entry number and the end of the entries, while the map is held once, the entries have room, the index stays half empty and the map's limit isn't reached; anything else calls the runtime as before (`compiler/backend/llvm/src/maps.rs`). For that the entries are a buffer whose address, length and room sit at fixed offsets after the view (`runtime/native/src/table/entries.rs`), and the table is found from the map's object by an offset asked once per function (`kv_map_table_at`), not by a call per key: the map may change in the loop, so such a call can't leave it. Tests: `an_integer_key_is_looked_up_in_the_loop_itself` (IR), `tests/conformance/06-memory/integer-keys-set-in-a-loop-keep-every-entry.kav` (both engines: growth, values set again, order, a copy, a full map's panic).
+- **`tokens`: a written separator makes no text.** `line.split(" ")` made a text object for `" "` each line, and the runtime copied it into a `String` again. Now a separator written in the program goes to the runtime as its bytes (`kv_str_split_text`), and the runtime reads any separator where it is (`runtime/native/src/rt_text.rs`). Test: `a_written_separator_makes_no_text_object` (IR).
+- **`startup`: a program that makes little touches no huge page.** The first write to a huge page clears all 2 MB of it: 0.3 to 1 ms each on this server, twice at the start (the first region of small blocks, and the program thread's first block of objects). Now the first of each is under 2 MB and not asked for on huge pages; the blocks after it are (`runtime/native/src/pool.rs`, `small_blocks.rs`). Test: `only_a_pools_later_blocks_are_huge`. What is left (0.7 ms against C) is starting the signal thread and the program's thread.
+- **Not changed:** `index@millions` was 0.93 to 0.94× C++ in every run of this round, so its 1.14 was the first sweep's noise. `nestedchain` stays 1.13 to 1.19×: building its rows alone is 1.17 to 1.20× C++, with the same page faults (19,700), and the chain itself costs what C++'s loop does; finding where the rows lose time needs a profiler, which the server's containers don't have. `fib` is 0.83×.
