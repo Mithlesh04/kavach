@@ -152,7 +152,9 @@ pub type VideoPicture {
 extend Texture {
     /// Texture `id` of a decoded picture, `width` × `height`, which only
     /// the GPU reads.
-    fn of_video(id: Int, width: Int, height: Int) -> Texture {
+    fn of_video(id: Int, width: Int, height: Int) -> Texture
+        require width >= 1 and width <= 8192 and height >= 1 and height <= 8192
+    {
         Texture(id: id, width: width, height: height, pixels: [], gpu_only: true)
     }
 }
