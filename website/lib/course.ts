@@ -141,7 +141,7 @@ const raw: [slug: string, title: string, level: Level, pages: Raw[]][] = [
     ["Cryptography", "14.19"],
     ["Base64", "14.20"],
     ["Compression", "14.21"],
-    ["Windows", "14.22", ["Windows for applications", "Desktop preferences", "Pixels without a GPU", "Window state", "Dragging out"]],
+    ["Windows", "14.22", ["Windows for applications", "Desktop preferences", "Pixels without a GPU", "Window state", "Dragging out and gestures", "Accessibility"]],
     ["Running Programs", "14.23"],
     ["GPU Screens", "14.24", ["Drawing for user interfaces", "Present modes", "Drawing without a usable GPU"]],
     ["The Machine", "14.25"],
@@ -218,7 +218,7 @@ const raw: [slug: string, title: string, level: Level, pages: Raw[]][] = [
     ["Native Executables", "—"],
   ]],
   ["other-languages", "Other Languages", "advanced", [
-    ["Calling C", "—", ["Numbers", "Text", "Callbacks", "Records", "More arguments", "Libraries loaded while running", "C files in a package"]],
+    ["Calling C", "—", ["Numbers", "Text", "Callbacks", "Records", "More arguments", "Libraries loaded while running", "C files in a package", "Prebuilt libraries"]],
     ["System APIs from C", "10.7", ["UTF-16 text", "Calls through a pointer", "State for a callback", "C variables", "C unions", "Records given to callbacks"]],
     ["A Library for Any Language", "—"],
     ["kavach audit", "—"],

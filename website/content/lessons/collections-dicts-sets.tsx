@@ -258,6 +258,9 @@ export const tuplesDoc: LessonDoc = {
         <C>5</C> in brackets, and <C>()</C> is nothing:
       </P>
       <Ex name="types/tuple-sizes" />
+      <P><C>(5,)</C>, Python&apos;s tuple of one item, is a compile error that says to write the value alone:</P>
+      <Ex name="types/tuple-one.fails" />
+      <SrcRef file="docs/spec/02-types/03-tuples.md" line={8} symbol="is a compile error" label="spec 2.3 · no tuple of one item" />
       <Note>
         Use tuples for short-lived groupings. When the same group is passed around, give its parts names with a{" "}
         <Link href="/docs/types/records/">record</Link>.

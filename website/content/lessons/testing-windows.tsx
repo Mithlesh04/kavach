@@ -10,6 +10,7 @@ import { Ex, H2, Note, P } from "./parts";
 // Every sample here runs: generated cases always get the fakes, and each
 // test block that opens a window or a dialog says `with Window = fake`.
 // The canvas sample opens no window; it draws on the GPU, or returns.
+// The tray and accessibility samples are .shown: compiled, not run.
 
 const SPEC = "docs/spec/11-testing.md";
 const TESTS = "tests/conformance/11-testing";
@@ -103,9 +104,9 @@ export const windowsInTestsDoc: LessonDoc = {
         <li><C>with Window = fake</C> with no events gives a window that gets none of its own. Only <C>Window</C>&apos;s and <C>System</C>&apos;s fakes take arguments: <C>System</C>&apos;s gives <Link href="/docs/standard-library/the-machine/#changes-while-it-runs">system events</Link>.</li>
       </ul>
       <Note>
-        A <C>test</C> block given <C>Window</C> or <C>Input</C> with <C>uses</C> alone reaches the real ones, as{" "}
-        <C>Fs</C> does: it would open a real window. Add <C>with Window = fake</C> to keep it in memory. Generated cases
-        always get the fakes.
+        A test never reaches the machine&apos;s devices. A <C>test</C> block given <C>Window</C> or <C>Input</C> with{" "}
+        <C>uses</C> alone gets the fake too, as if it said <C>with Window = fake</C>, and a test can&apos;t ask for a real
+        one. Writing <C>with Window = fake</C> changes nothing, but <C>fake(events: [...])</C> still chooses the events.
       </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} label="spec 11.8 · test blocks" />
@@ -114,6 +115,31 @@ export const windowsInTestsDoc: LessonDoc = {
         <SrcRef file={`${TESTS}/a-test-may-script-window-events.kav`} label="scripted events, tested" />
         <SrcRef file={`${TESTS}/scripted-input-needs-listening.kav`} label="listen first, tested" />
         <SrcRef file={`${TESTS}/only-window-and-system-fakes-take-arguments.kav`} label="only Window and System, tested" />
+      </div>
+      <H2>Tray clicks and screen readers</H2>
+      <P>
+        Under the fake, a <Link href="/docs/standard-library/desktop-apps/#a-tray-icon">tray icon</Link> shows nothing
+        and hears no clicks: its <C>events</C> closes its channel at once. A test chooses the clicks with{" "}
+        <C>with Window = fake(tray: [...])</C>, a list of <C>TrayEvent</C>s. The first tray icon the test shows gets them
+        in order, then its channel closes. <C>events:</C> and <C>tray:</C> may be given together:
+      </P>
+      <Ex name="app/tray-test.shown" />
+      <P>
+        The fake window keeps an{" "}
+        <Link href="/docs/standard-library/windows/accessibility/">accessibility tree</Link> and checks it, as a real one
+        does. No generated event is an <C>AccessAction</C>: a test gives a screen reader&apos;s action in its{" "}
+        <C>events</C> list. It comes without <C>listen_input()</C>:
+      </P>
+      <Ex name="window/access-test.shown" />
+      <Note>
+        These samples are only compiled here: this site doesn&apos;t run their tests.
+      </Note>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/11-testing.md" line={357} label="spec 11.8 · fake(tray: [...])" />
+        <SrcRef file="compiler/interp/src/fake_script.rs" line={33} symbol="tray" label="tray clicks scripted" />
+        <SrcRef file={FAKE} line={313} symbol="access" label="the fake's tree" />
+        <SrcRef file="tests/conformance/14-standard-library/app-tray-fake-takes-tray-events.kav" label="tray clicks, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/window-access-actions-are-scripted-events.kav" label="screen reader's actions, tested" />
       </div>
       <H2>Checking what is drawn</H2>
       <P>

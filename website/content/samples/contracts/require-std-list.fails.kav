@@ -1,0 +1,6 @@
+use std.random
+
+fn main() {
+    const key = random.key(1)
+    print(key.categorical([1.0, -0.5]))     // a weight below 0
+}

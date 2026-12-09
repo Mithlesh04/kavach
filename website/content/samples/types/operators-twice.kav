@@ -10,5 +10,4 @@ fn main() {
     const v = Vec2(x: 1.0, y: 2.0)
     print(v * v)        // the `mul` that takes a Vec2
     print(v * 3.0)      // the `mul` that takes a Float
-    print(v * 3)        // 3 is a Float here: a literal takes its type from where it goes
 }

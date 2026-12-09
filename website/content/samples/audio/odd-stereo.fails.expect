@@ -1,0 +1,1 @@
+error: this call always breaks `require rate >= 1000 and rate <= 384_000 and channels >= 1 and channels <= 2 and samples.len() % channels == 0` of `audio.sound`, from its known arguments `[0.1, 0.2, 0.3]`, `8000`, `2` (spec 7.7)

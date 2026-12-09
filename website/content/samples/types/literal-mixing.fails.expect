@@ -1,0 +1,1 @@
+error: expected a whole number, found a float: a whole-number literal is not a float, so write the whole numbers here with a point, as `2.0` (spec 2.1)

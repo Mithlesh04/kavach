@@ -1,0 +1,1 @@
+error: this call always breaks `require rows.all(r => r.len() == rows[0].len())` of `tensor.of_rows`, from its known arguments `[[1, 2], [3]]` (spec 7.7)

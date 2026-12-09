@@ -1,0 +1,9 @@
+use std.time
+
+fn main() {
+    const done = spawn { 42 }
+    time.sleep_ms(50)       // the task has ended by now
+    done.cancel()           // does nothing
+    const n = done.wait() catch _ => 0
+    print(n)                // its value, not "cancelled"
+}

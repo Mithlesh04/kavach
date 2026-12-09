@@ -162,7 +162,7 @@ export async function codeHtml(code: string, lang = "kavach", notes: HoverNote[]
   });
 }
 
-const languageName: Record<string, string> = { kavach: "Kavach", toml: "TOML", c: "C", sh: "Shell", text: "Text" };
+const languageName: Record<string, string> = { kavach: "Kavach", toml: "TOML", c: "C", cpp: "C++", sh: "Shell", text: "Text" };
 const lineCount = (code: string) => code.split("\n").length;
 
 /** The command that printed a sample's output, as typed: a file is run by name, a project file by `kavach run`. */

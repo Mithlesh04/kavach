@@ -1,0 +1,17 @@
+use std.app
+use std.fs
+use std.image
+
+fn main() ! Error uses Fs, Window, Console {
+    const icon = try image.decode(try fs.read_bytes("tray.png"))
+    const tray = try app.tray(icon, "Skyfall: syncing")
+    const (send, clicks) = Channel<TrayEvent>(capacity: 8)
+    spawn tray.events(send)
+    for click in clicks {
+        match click {
+            TrayEvent.Clicked => print("show the window"),
+            TrayEvent.DoubleClicked => print("open the inbox"),
+            TrayEvent.RightClicked => print("show the menu"),
+        }
+    }
+}

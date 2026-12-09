@@ -1,0 +1,35 @@
+use std.window
+
+type View {
+    zoom: Float = 1.0
+    turn: Float = 0.0
+}
+
+/// The map's view after `e`: two fingers zoom and turn it.
+fn followed(view: View, e: Event) -> View {
+    match e {
+        Event.Pinch(scale, _) => view with { zoom: view.zoom * scale },
+        Event.Rotate(degrees, _) => view with { turn: view.turn + degrees },
+        _ => view,
+    }
+}
+
+fn main() ! WindowError uses Window, Input, Console {
+    const win = try window.open("Map", 800, 600)
+    win.listen_input()                  // Pinch and Rotate come only after this
+    let view = View()
+    let running = true
+    while running {
+        const events = win.events()
+        running = not events.is_empty()
+        for e in events {
+            view = followed(view, e)
+            match e {
+                Event.Pinch(_, phase) => if phase == "Ended" {
+                    print(`zoom {view.zoom}, turned {view.turn} degrees`)
+                },
+                _ => {}
+            }
+        }
+    }
+}

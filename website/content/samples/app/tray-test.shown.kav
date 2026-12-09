@@ -1,0 +1,22 @@
+use std.app
+use std.image
+
+/// Gives each click on the app's tray icon, until its channel closes.
+fn clicks_of(tray: Tray) -> [TrayEvent] uses Window {
+    const (send, clicks) = Channel<TrayEvent>(capacity: 4)
+    spawn tray.events(send)
+    let seen: [TrayEvent] = []
+    for click in clicks {
+        seen.push(click)
+    }
+    seen
+}
+
+test "a click on the tray icon is heard" uses Window with Window = fake(tray: [TrayEvent.Clicked, TrayEvent.RightClicked]) {
+    const icon = Image(width: 1, height: 1, pixels: [0, 0, 0, 255])
+    const tray = app.tray(icon, "Skyfall") catch e => panic(`{e}`)
+    assert clicks_of(tray) == [TrayEvent.Clicked, TrayEvent.RightClicked]
+}
+
+fn main() {
+}

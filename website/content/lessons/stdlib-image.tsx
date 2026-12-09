@@ -87,8 +87,11 @@ export const imageDoc: LessonDoc = {
         <SrcRef file="tests/conformance/14-standard-library/image-sides-past-65535-are-bad-image.kav" label="sides past 65,535, tested" />
         <SrcRef file="stdlib/image/image.kav" line={49} symbol="pub fn decode" />
       </div>
-      <P><C>image.new</C> checks its pixels: <C>width * height * 4</C> numbers, no more and no fewer:</P>
-      <Ex name="image/wrong-count.panics" />
+      <P>
+        <C>image.new</C> checks its pixels: <C>width * height * 4</C> numbers, no more and no fewer. A wrong count
+        breaks its contract, a panic; one the compiler knows, as here, is a compile error:
+      </P>
+      <Ex name="image/wrong-count.fails" />
       <H2>Every function and method</H2>
       <ModuleTable file="29-image.md" number="14.29" first="Function or method" />
       <P>

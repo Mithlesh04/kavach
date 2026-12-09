@@ -56,7 +56,7 @@ export const shipDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="compiler/link/src/app_info.rs" line={74} symbol="check" label="the checks" />
         <SrcRef file="compiler/link/src/app_info.rs" line={248} symbol="the_settings_are_checked" label="tested" />
-        <SrcRef file="tools/cli/tests/windows_resources.rs" line={379} symbol="kavach_run_checks_the_app_settings" label="kavach run checks them, tested" />
+        <SrcRef file="tools/cli/tests/windows_resources.rs" line={380} symbol="every_command_checks_the_app_settings" label="every command checks them, tested" />
       </div>
       <H2>Version information on Windows</H2>
       <P>

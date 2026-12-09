@@ -454,8 +454,8 @@ export const formatterDoc: LessonDoc = {
         written.
       </P>
       <P>
-        A file with syntax errors is left unchanged, and its errors are reported: the formatter never guesses at code
-        it can&apos;t read. An empty file stays empty.
+        A file with syntax errors is left unchanged, its errors are reported, and <C>kavach fmt</C> ends with exit
+        code 1: the formatter never guesses at code it can&apos;t read. An empty file stays empty.
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/12-maintainability.md" label="spec 12.7 · one way to write it" />

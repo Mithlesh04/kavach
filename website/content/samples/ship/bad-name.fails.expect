@@ -1,2 +1,3 @@
 $ kavach build
 error: `display_name = "Notes/Pro"` in `[build]`: it names a folder on macOS, so it can't be empty or hold `/`, `\` or a control character
+  --> kavach.toml:6

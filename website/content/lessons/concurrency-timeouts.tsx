@@ -34,7 +34,7 @@ export const timeoutsDoc: LessonDoc = {
       <Ex name="tasks/timeout-inout.fails" />
       <P>A type with a <C>timeout</C> method of its own keeps it: <C>.timeout</C> on its value calls that method.</P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/09-concurrency/06-timeouts-and-cancellation.md" line={84} label="spec 9.6 · a time limit on any call" />
+        <SrcRef file="docs/spec/09-concurrency/06-timeouts-and-cancellation.md" line={94} label="spec 9.6 · a time limit on any call" />
         <SrcRef file="compiler/checker/src/spawn_parts.rs" line={76} symbol="pub(crate) fn timed_call" />
         <SrcRef file="compiler/checker/src/spawn_parts.rs" line={126} symbol="fn refuse_timed_change" />
         <SrcRef file="tests/conformance/09-concurrency/a-time-limit-on-any-call-stops-its-work.kav" label="tested" />
@@ -52,12 +52,20 @@ export const timeoutsDoc: LessonDoc = {
         </li>
         <li>
           Cancelling is not an error: <C>catch</C> and <C>match</C> don&apos;t see it, so a task can&apos;t refuse to
-          stop. Only <C>.wait()</C> on a cancelled task fails, with <C>the task was cancelled</C>: <C>t.cancel()</C>, then{" "}
-          <C>t.wait() catch e =&gt; print(e)</C>, prints <C>the task was cancelled</C>.{" "}
-          <SrcRef file="tests/conformance/09-concurrency/waiting-after-cancel-fails.kav" label="tested" />
+          stop. Only <C>.wait()</C> on a task cancelled before it ended fails, with <C>the task was cancelled</C>:{" "}
+          <C>t.cancel()</C>, then <C>t.wait() catch e =&gt; print(e)</C>, prints <C>the task was cancelled</C>.{" "}
+          <SrcRef file="tests/conformance/09-concurrency/waiting-for-a-cancelled-task-fails.kav" label="tested" />
         </li>
-        <li>Cancelling a task that has ended does nothing.</li>
       </ul>
+      <P>
+        Cancelling a task that has already ended does nothing. It is not cancelled, so <C>.wait()</C> gives its
+        value, or its own error:
+      </P>
+      <Ex name="tasks/cancel-ended" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/09-concurrency/06-timeouts-and-cancellation.md" line={85} symbol="A task that has already ended is not cancelled" label="spec 9.6 · an ended task" />
+        <SrcRef file="tests/conformance/09-concurrency/cancelling-an-ended-task-does-nothing.kav" label="tested" />
+      </div>
       <P>
         A cancel always wins, and nothing is left half-done all the same. Inside <C>Shared.update</C>, the task stops
         once the update&apos;s function returns, so the value is never half-changed. An agent&apos;s event that is cut

@@ -12,7 +12,7 @@ import { allNodes } from "@/lib/nav";
 import { samplePages, sampleNames } from "@/lib/sample-pages";
 import { hasContent } from "@/lib/site";
 import { kindOf } from "@/lib/sample-kinds.mjs";
-import { H2, Note, P } from "./parts";
+import { H2, P } from "./parts";
 import { Cell, Table } from "./spec-table";
 
 // ---------- Reference › Compiler Messages ----------
@@ -96,11 +96,6 @@ function Codes() {
         <C>append</C> names <C>push</C>, <C>length</C> names <C>len()</C>, <C>toUpperCase</C> names <C>upper()</C>. A
         name with no such method is <C>no-method</C> or <C>no-field</C>.
       </P>
-      <Note>
-        Not built yet: two rows of the second table, which compile today (a channel capacity of 0 or less, and a
-        whole-number literal where a <C>Float</C> is needed); <C>not-kavach</C> for other languages&apos; method names;
-        and refusing the habits from <C>++</C> to <C>def</C>, and other languages&apos; print calls.
-      </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/13-ai-tooling.md" line={100} label="spec 13.6 · message codes" />
         <SrcRef file="compiler/lexer/src/code.rs" label="the codes" />

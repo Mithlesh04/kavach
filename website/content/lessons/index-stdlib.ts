@@ -11,6 +11,7 @@ import { pixelsDoc } from "./stdlib-window-pixels";
 import { preferencesDoc } from "./stdlib-window-prefs";
 import { windowStateDoc } from "./stdlib-window-state";
 import { dragOutDoc } from "./stdlib-window-drag-out";
+import { accessibilityDoc } from "./stdlib-window-access";
 import { processDoc } from "./stdlib-process";
 import { systemDoc } from "./stdlib-system";
 import { gamepadDoc } from "./stdlib-input";
@@ -84,7 +85,8 @@ export const stdlibLessons: Record<string, LessonDoc> = {
   "standard-library/windows/desktop-preferences": preferencesDoc,
   "standard-library/windows/pixels-without-a-gpu": pixelsDoc,
   "standard-library/windows/window-state": windowStateDoc,
-  "standard-library/windows/dragging-out": dragOutDoc,
+  "standard-library/windows/dragging-out-and-gestures": dragOutDoc,
+  "standard-library/windows/accessibility": accessibilityDoc,
   "standard-library/running-programs": processDoc,
   "standard-library/gpu-screens": gpuScreenDoc,
   "standard-library/gpu-screens/drawing-for-user-interfaces": gpuUiDoc,

@@ -205,10 +205,8 @@ export const wholeMathDoc: LessonDoc = {
         The names in the table are the parameters&apos; names, so a call may name its arguments, as any call may:
       </P>
       <Ex name="math/named" />
-      <Note>
-        The spec makes <C>math.round(2.5, -1)</C> a compile error too. Not built yet: today it compiles, and panics
-        when it runs.
-      </Note>
+      <P><C>round</C>&apos;s places can&apos;t be negative, so a known <C>-1</C> is a compile error too:</P>
+      <Ex name="math/round-places.fails" />
       <P>A result that may be <C>none</C> is read with <C>if let</C>:</P>
       <Ex name="math/lottery" />
       <div className="flex flex-wrap gap-2.5">

@@ -285,7 +285,7 @@ export const channelsDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>put</C> waits when the channel already holds <C>capacity</C> values: a fast producer can&apos;t run ahead and fill memory.</li>
         <li><C>for n in receive</C> takes values until the channel is closed and empty.</li>
-        <li><C>capacity</C> must be at least 1. One below 1 worked out while the program runs is a panic: see below. As with <C>cores(n)</C> in an <C>on</C> loop, one written as a number (<C>capacity: 0</C>) is to be a compile error; not built yet: today it panics too.</li>
+        <li><C>capacity</C> must be at least 1. One written as a number, or a <C>const</C> set to one, is a compile error: <C>Channel&lt;Int&gt;(capacity: 0)</C> doesn&apos;t compile. One worked out while the program runs is a panic: see below.</li>
         <li>Each value goes in as a value of its own: changing yours afterwards never changes what the taker gets. The runtime makes no copy unless one is needed. With one worker, an object goes in shared, its count raised; with several workers it is copied, as tasks on other threads must not share counts.</li>
       </ul>
       <Note>Channels are how tasks talk without sharing anything: one task produces, another consumes. There is no lock you can see, hold or wait on: a channel&apos;s own bookkeeping takes a few nanoseconds inside the runtime, and a full or empty channel parks only the task, never a thread or a core.</Note>
@@ -305,6 +305,22 @@ export const channelsDoc: LessonDoc = {
       <Ex name="channels/try-put" />
       <P>It never waits, so one slow taker can&apos;t hold up a task that sends to many, such as a server sending news to every listener.</P>
       <SrcRef file="tests/conformance/09-concurrency/try-put-never-waits.kav" label="tested" />
+      <H2>Taking without waiting</H2>
+      <P>
+        <C>receive.try_take()</C> gives the next value if one is there, and <C>none</C> at once when the channel is
+        empty, or closed and empty. It never waits, so a task with other work, such as drawing a window&apos;s
+        frames, can look for messages between its steps:
+      </P>
+      <Ex name="channels/try-take" />
+      <P>
+        Optionals don&apos;t nest, so on a <C>{"Channel<Int?>"}</C> a <C>none</C> from <C>try_take</C> may be a{" "}
+        <C>none</C> that was put, or no value at all. <C>take()</C> keeps the two apart.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/09-concurrency/04-channels.md" line={26} symbol="receive.try_take()" label="spec 9.4 · try_take" />
+        <SrcRef file="tests/conformance/09-concurrency/try-take-never-waits.kav" label="tested" />
+        <SrcRef file="tests/conformance/09-concurrency/try-take-gives-none-once-closed.kav" label="closed, tested" />
+      </div>
       <H2>When the receivers are gone</H2>
       <P>
         A receiver is gone once nothing holds it: every copy of the <C>Receiver</C> was let go, as when the task that
@@ -324,7 +340,9 @@ export const channelsDoc: LessonDoc = {
         <SrcRef file="tests/conformance/09-concurrency/a-waiting-put-ends-when-the-receivers-go.kav" label="a waiting put, tested" />
       </div>
       <H2>Limits and sizes</H2>
+      <Ex name="channels/capacity-zero-written.fails" />
       <Ex name="channels/capacity-zero.panics" />
+      <SrcRef file="tests/conformance/09-concurrency/channel-capacity-is-at-least-one.kav" label="tested" />
       <Limits id="tasks" />
     </>
   ),

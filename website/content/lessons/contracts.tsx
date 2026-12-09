@@ -67,6 +67,7 @@ export const requireDoc: LessonDoc = {
         <li><C>half(10)</C> keeps the rule, so only the second call is refused.</li>
         <li>Decimals count too: <C>speed(120.0, -2.0)</C> against <C>require hours &gt; 0.0</C> is refused the same way. Whole numbers compare exactly; anything with a decimal compares as <C>Float</C>.</li>
         <li>A <C>require</C> with parts joined by <C>and</C> has each part checked, and the message names every value involved.</li>
+        <li>A literal default that the call leaves out is a known argument too (below).{" "}<SrcRef file="tests/conformance/07-contracts/a-left-out-literal-default-is-a-known-argument.kav" label="tested" /></li>
         <li>A call through a function value is checked only while running, even when the value is known: <C>const f = half</C>, then <C>f(-4)</C>, compiles and panics.</li>
         <li>
           Standard-library contracts count too, even those that compare two parameters or call a check of the
@@ -80,9 +81,14 @@ export const requireDoc: LessonDoc = {
         early. The message names the first value that breaks the rule:
       </P>
       <Ex name="contracts/require-loop.fails" />
+      <P>Here <C>half</C>&apos;s default, <C>-4</C>, breaks its <C>require</C>, so <C>half()</C> is refused:</P>
+      <Ex name="contracts/require-default.fails" />
       <Ex name="contracts/require-std-two.fails" />
+      <P>Whatever a standard <C>require</C> calls, even <C>all</C> over a list, it is checked while compiling when every argument it reads is known:</P>
+      <Ex name="contracts/require-std-list.fails" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/07-contracts.md" line={214} label="spec 7.7 · the standard library" />
+        <SrcRef file="tests/conformance/07-contracts/a-standard-library-require-is-checked-whatever-it-calls.kav" label="whatever it calls, tested" />
       </div>
       <H2>A contract only reads</H2>
       <P>

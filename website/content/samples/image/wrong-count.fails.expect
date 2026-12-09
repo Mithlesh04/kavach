@@ -1,0 +1,1 @@
+error: this call always breaks `require width >= 1 and width <= 65_535 and height >= 1 and height <= 65_535 and pixels.len() == width * height * 4` of `image.new`, from its known arguments `2`, `2`, `[255, 0, 0, 255]` (spec 7.7)

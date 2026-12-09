@@ -1,1 +1,1 @@
-error: `push` takes a `String` or a `StrView`, but this is `Char` (spec 2.18)
+error: `push` takes a `String` or a `StrView`, but this is `Char`: write `push_char` for a `Char` (spec 2.18)

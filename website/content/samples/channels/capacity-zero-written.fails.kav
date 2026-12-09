@@ -1,0 +1,3 @@
+fn main() {
+    const (_send, _receive) = Channel<Int>(capacity: 0)
+}

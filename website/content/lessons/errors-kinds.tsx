@@ -107,6 +107,14 @@ export const errorKindsDoc: LessonDoc = {
       </P>
       <Ex name="errors/unwrap-known.fails" />
       <P>
+        So is every other known value that always panics: a conversion into a type it doesn&apos;t fit, a{" "}
+        <C>Decimal</C> or <C>BigInt</C> divided by <C>0</C>, a method such as <C>clamp</C> given its bounds the wrong
+        way round, and a call that breaks a standard function&apos;s{" "}
+        <Link href="/docs/errors/contracts/require/">require</Link>. The message is the one the run would give:
+      </P>
+      <Ex name="errors/known-convert.fails" />
+      <Ex name="errors/known-decimal-zero.fails" />
+      <P>
         A <C>let</C> is known no more once a branch, a loop or a lambda may set it, once an <C>if</C>, <C>while</C> or{" "}
         <C>match</C> tests it, or once it is passed to an <C>inout</C> parameter. The test may be what keeps the
         arithmetic safe, so this one compiles and runs:
@@ -134,6 +142,9 @@ export const errorKindsDoc: LessonDoc = {
         <SrcRef file="tests/conformance/01-basics/a-known-loop-that-adds-past-its-type-is-an-error.kav" label="adds past its type, tested" />
         <SrcRef file="tests/conformance/01-basics/a-known-value-through-a-conversion-is-checked.kav" label="through a conversion, tested" />
         <SrcRef file="tests/conformance/01-basics/unwrap-of-a-known-none-is-an-error.kav" label="unwrap of none, tested" />
+        <SrcRef file="docs/spec/02-types/01-built-in-types.md" line={54} symbol="Known values that always panic are compile errors" label="spec 2.1 · known conversions" />
+        <SrcRef file="tests/conformance/02-types/decimal-division-by-a-known-zero-is-an-error.kav" label="division by 0, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/clamp-with-known-bounds-the-wrong-way-is-an-error.kav" label="clamp, tested" />
         <SrcRef file="tests/conformance/01-basics/a-loop-that-may-not-reach-a-round-is-not-assumed.kav" label="loops not checked, tested" />
       </div>
       <Note>

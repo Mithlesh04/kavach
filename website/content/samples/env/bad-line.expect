@@ -1,2 +1,3 @@
 $ kavach run src/main.kav
+starting
 error: shop.env:2: expected `NAME=value`

@@ -57,7 +57,7 @@ export const cryptoDoc: LessonDoc = {
         <li>Compare secrets with <C>crypto.equal</C>, not <C>==</C>: it takes the same time wherever they differ, so a secret can&apos;t be guessed a byte at a time from how long the answer takes.</li>
         <li><C>token()</C> gives 32 random bytes as 43 letters of URL-safe text: a session id or a reset link.</li>
         <li><C>random_bytes(n)</C> fails with a <Link href="/docs/errors/">MemoryError</Link> when <C>n</C> is past 1 GB, or the system won&apos;t give that many, before asking for any; not handled, it is a panic.</li>
-        <li>A negative <C>n</C> breaks its contract, <C>require n &gt;= 0</C>: a panic. The spec makes a known negative <C>n</C> a compile error; not built yet, it compiles and panics.</li>
+        <li>A negative <C>n</C> breaks its contract, <C>require n &gt;= 0</C>: a panic. A known negative <C>n</C>, as <C>random_bytes(-1)</C>, is a compile error.</li>
       </ul>
       <H2>Every function</H2>
       <ModuleTable file="19-crypto.md" number="14.19" first="Function" />

@@ -1,0 +1,35 @@
+use std.window
+
+const save_button = (x: 536.0, y: 472.0, width: 80.0, height: 32.0)
+
+/// The notes window, as a screen reader reads it: a heading, the note
+/// being written, and a Save button.
+fn tell_screen_readers(win: AppWindow, note: String) uses Window {
+    win.set_accessibility([
+        AccessNode(id: 1, role: AccessRole.Window, name: "Notes", children: [2, 3, 4]),
+        AccessNode(id: 2, role: AccessRole.Heading, name: "Today", bounds: (x: 16.0, y: 16.0, width: 300.0, height: 32.0)),
+        AccessNode(id: 3, role: AccessRole.TextArea, name: "Note", value: note, states: [AccessState.Focused], bounds: (x: 16.0, y: 56.0, width: 600.0, height: 400.0)),
+        AccessNode(id: 4, role: AccessRole.Button, name: "Save", bounds: save_button),
+    ])
+}
+
+fn main() ! WindowError uses Window, Console {
+    const win = try window.open("Notes", 640, 520)
+    const note = "milk"
+    tell_screen_readers(win, note)
+    let running = true
+    while running {
+        const events = win.events()
+        running = not events.is_empty()
+        for e in events {
+            match e {
+                // A screen reader clicked Save for the person.
+                Event.AccessAction(id, action) => if id == 4 and action == "Click" {
+                    print(`saved: {note}`)
+                    win.update_accessibility([AccessNode(id: 4, role: AccessRole.Button, name: "Saved", states: [AccessState.Disabled], bounds: save_button)])
+                },
+                _ => {}
+            }
+        }
+    }
+}

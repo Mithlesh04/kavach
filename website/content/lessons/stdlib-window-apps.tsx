@@ -180,7 +180,7 @@ export const windowAppsDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 14.22.3 · dropped files" />
         <SrcRef file={STD} line={33} symbol="FileDropped" />
-        <SrcRef file={`${RT}/events.rs`} line={205} symbol="DroppedFile" />
+        <SrcRef file={`${RT}/events.rs`} line={260} symbol="DroppedFile" />
         <SrcRef file={`${TESTS}/window-dropped-files-are-events.kav`} label="drops, tested" />
       </div>
       <H2>Transparency</H2>
@@ -247,7 +247,7 @@ export const windowAppsDoc: LessonDoc = {
       <ul className={list}>
         <li>A child window, drawn inside another as one of its parts. Draw such a part into the window itself instead.</li>
         <li>A picture of the program&apos;s own as the pointer; letting clicks pass through a window&apos;s transparent parts.</li>
-        <li>Text or pictures dragged from another program, and where the pointer is during a drag. Dragging files and text <em>out</em> of a window is <Link href="/docs/standard-library/windows/dragging-out/">Dragging out</Link>.</li>
+        <li>Text or pictures dragged from another program, and where the pointer is during a drag. Dragging files and text <em>out</em> of a window is <Link href="/docs/standard-library/windows/dragging-out-and-gestures/">Dragging out and gestures</Link>.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 14.22.3 · windows for applications" />

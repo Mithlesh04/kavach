@@ -1,0 +1,1 @@
+error: this call always breaks `require level_fits(format, level)` of `compress.encode`, from its known arguments `Format.Zstd`, `30` (spec 7.7)

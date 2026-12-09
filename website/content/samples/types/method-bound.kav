@@ -10,5 +10,5 @@ fn main() {
     const counts: Pair<Int> = Pair(a: 1, b: 2)
     print(counts.sum())                  // sum: for every Number
     print(Pair(a: 1.0, b: 2.0).mean())   // mean: only for Floating
-    print(Pair(a: 1, b: 2).mean())       // no type given: the literals become Floats
+    print(Pair(a: 0.5, b: 2.5).mean())   // no type given: float literals become Floats
 }

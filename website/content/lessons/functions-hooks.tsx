@@ -57,6 +57,13 @@ export const hooksDoc: LessonDoc = {
         <li>Allowed: an <C>if</C>&apos;s condition, a <C>match</C>&apos;s value and a <C>for</C>&apos;s list, as each runs once.</li>
       </ul>
       <Ex name="functions/hook-in-condition" />
+      <P>
+        An <C>if</C> or <C>for</C> item in a <Link href="/docs/collections/lists/">list literal</Link> counts as an{" "}
+        <C>if</C> branch or a <C>for</C> loop. The first item in each list runs once, so it is allowed:
+      </P>
+      <Ex name="functions/hook-in-list-if.fails" />
+      <Ex name="functions/hook-in-list-for.fails" />
+      <SrcRef file={SPEC} line={314} symbol="item in a list literal" label="spec 3.11 · items of a list literal" />
       <H2>Calls that may be skipped</H2>
       <P>
         A call can be skipped without an <C>if</C> too. So these are refused as well: a call after an early{" "}

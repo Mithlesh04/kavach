@@ -11,8 +11,8 @@ import { Table } from "./spec-table";
 // Spec 14.30. Its folders are made in the real home folder and its
 // dialogs open on the screen, so this site shows them from the spec and
 // runs only the compile error and the refused names. Keeping the screen
-// awake, opening links and notifications act on the machine, so their
-// samples are .shown. Its tables have no headings, so each
+// awake, opening links, notifications and the tray icon act on the
+// machine, so their samples are .shown. Its tables have no headings, so each
 // is picked by its place and checked by its first row.
 
 const FILE = "14-standard-library/30-app.md";
@@ -24,9 +24,9 @@ function AppTable({ n, first }: { n: number; first: string }) {
 }
 
 export const appDoc: LessonDoc = {
-  lead: "std.app gives a desktop program or game what it needs from the system: its own folders for saves, settings and caches, a crash report when it crashes, the system's file and message dialogs, keeping the screen awake, opening links and files with the person's own programs, and notifications.",
+  lead: "std.app gives a desktop program or game what it needs from the system: its own folders for saves, settings and caches, a crash report when it crashes, the system's file and message dialogs, keeping the screen awake, opening links and files with the person's own programs, notifications, the person's languages and region, the system's secret store, and an icon in the system's tray.",
   simple: <>Every desktop program needs a place to keep its saves and settings, and every system has its own place for them. <C>std.app</C> finds the right one on Windows, Linux and macOS, writes a note when the program crashes, and shows the usual &quot;Open file&quot; box.</>,
-  minutes: 8,
+  minutes: 11,
   before: ["standard-library/files", "standard-library/windows"],
   body: (
     <>
@@ -103,6 +103,29 @@ export const appDoc: LessonDoc = {
         <SrcRef file="stdlib/app/app.kav" line={48} symbol="pub type Filter" />
         <SrcRef file="stdlib/app/app.kav" line={55} symbol="pub fn open_file" />
         <SrcRef file="tests/conformance/14-standard-library/app-file-dialogs-take-filters.kav" label="filters, tested" />
+      </div>
+      <H2>Languages and region</H2>
+      <P>
+        What the person chose for their desktop, so a program can show its text in their language. They need{" "}
+        <C>System</C>: with the machine&apos;s other details, they help tell people apart. They read this machine, so
+        this program is shown here, not run:
+      </P>
+      <Ex name="app/languages.shown" />
+      <AppTable n={2} first="app.languages" />
+      <AppTable n={3} first="Windows" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A POSIX locale is read as a tag: <C>en_IN.UTF-8</C> is <C>en-IN</C>, without its character set and <C>@</C> variant. <C>C</C> and <C>POSIX</C> name no language. As in GNU gettext, <C>LANGUAGE</C> counts only when the locale is a language&apos;s.</li>
+        <li>A tag appears once, at its first place.</li>
+        <li>Writing dates, numbers and money as a region does is left to packages: these give only what the person chose.</li>
+        <li>Under <C>kavach test</C>, with <C>System</C> faked, the languages are <C>[&quot;en-US&quot;]</C> and the region is <C>US</C>.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="stdlib/app/app.kav" line={93} symbol="pub fn languages" />
+        <SrcRef file="stdlib/app/app.kav" line={99} symbol="pub fn region" />
+        <SrcRef file="runtime/process/src/locale.rs" line={68} symbol="languages" label="read from the system" />
+        <SrcRef file="tests/conformance/14-standard-library/app-languages-are-tags-most-preferred-first.kav" label="tags, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/app-languages-and-region-need-system.kav" label="needs System, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/app-languages-and-region-are-fake-under-test.kav" label="under test, tested" />
       </div>
       <H2>Keeping the screen awake</H2>
       <P>
@@ -184,6 +207,66 @@ export const appDoc: LessonDoc = {
         <SrcRef file="tests/conformance/14-standard-library/app-notify-needs-window.kav" label="needs Window, tested" />
         <SrcRef file="tests/conformance/14-standard-library/app-notify-shows-nothing-under-test.kav" label="under test, tested" />
       </div>
+      <H2>The system&apos;s secret store</H2>
+      <P>
+        A password, token or key a program keeps for the person belongs in the store the system keeps for them, locked
+        with their login, not in a file of the program&apos;s. These need{" "}
+        <Link href="/docs/agents/capabilities/">Keychain</Link>, as what a person keeps there is private. They reach
+        the machine&apos;s store, so this program is shown here, not run:
+      </P>
+      <Ex name="app/secrets.shown" />
+      <AppTable n={6} first="app.secret_get" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>service</C> names the program or site the value is for (<C>Skyfall</C>, <C>api.example.com</C>), and <C>name</C> whose it is: a user name, an e-mail address, <C>token</C>. Neither may be empty or hold a NUL, and <C>service</C> holds no <C>/</C>. A <C>value</C> is at most 2,560 bytes in UTF-8 on every system. Anything else fails with <C>Unavailable</C>, before the store is asked.</li>
+        <li><C>value</C> is a <C>secret</C> parameter, and the value given back is a secret, so neither reaches <C>print</C> or a log unseen. See <Link href="/docs/agents/secrets/">Secrets</Link>.</li>
+        <li>The store is the person&apos;s: their other programs may read what is kept there, other people on the machine can&apos;t. Kavach keeps no copy.</li>
+        <li>When the store is missing or locked, or the person refused, the call fails with <C>AppError.Unavailable(reason)</C>.</li>
+        <li>Under <C>kavach test</C> the store is a fake in memory, empty at the start of each generated case and <C>test</C> block.</li>
+      </ul>
+      <AppTable n={7} first="Windows" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="stdlib/app/app.kav" line={126} symbol="pub fn secret_get" />
+        <SrcRef file="runtime/process/src/keychain.rs" line={24} symbol="refused" label="which names are refused" />
+        <SrcRef file="docs/decisions/0202-keychain-capability.md" label="decision 0202" />
+        <SrcRef file="tests/conformance/14-standard-library/app-secrets-need-keychain.kav" label="needs Keychain, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/app-secret-names-are-checked.kav" label="names, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/app-secret-values-stay-secret.kav" label="stays secret, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/app-secret-store-is-faked-in-tests.kav" label="under test, tested" />
+      </div>
+      <H2>A tray icon</H2>
+      <P>
+        A program that works in the background, as a chat program or a sync tool, shows a small icon in the
+        system&apos;s tray (on Windows the notification area, beside the clock), so the person can reach it while its
+        window is closed. <C>app.tray(icon, tooltip)</C> shows one, and <C>tray.events(send)</C> puts each click on it
+        into <C>send</C>, the sending end of a <Link href="/docs/concurrency/channels/">channel</Link>. Both need{" "}
+        <C>Window</C>, as the icon is on the screen. It shows a real icon, so this program is shown here, not run:
+      </P>
+      <Ex name="app/tray.shown" />
+      <AppTable n={8} first="app.tray" />
+      <P>Each click is a <C>TrayEvent</C>:</P>
+      <AppTable n={9} first="Clicked" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The icon is at most 256 by 256 pixels; the system scales it to the tray&apos;s size, so a square picture of 32 or 64 pixels looks sharp. Its opacity is kept. A larger one fails with <C>{"Unavailable(reason: \"a tray icon is at most 256 by 256 pixels\")"}</C> before the system is asked.</li>
+        <li><C>tooltip</C> is plain text. Windows shows at most 127 UTF-16 units of it, so a longer one is cut there, never inside a character.</li>
+        <li>The icon stays while its <C>Tray</C> lives, and goes when the <C>Tray</C> drops. A program may show several, each with its own <C>Tray</C>. A program ended without its drops (<C>cli.exit</C>, Ctrl+C) leaves its icon until the pointer passes over it, when Windows removes it.</li>
+        <li>Call <C>events</C> once for each tray: a click goes to one call only. While <C>send</C> is full, the clicks wait in order; none is lost.</li>
+        <li>When the system&apos;s tray starts again (on Windows, when Explorer restarts), the icon is shown again.</li>
+        <li>Under <C>kavach test</C>, with <C>Window</C> faked, nothing is shown: <C>app.tray</C> checks its icon, then <C>events</C> gives the clicks a <C>test</C> block scripted with <C>with Window = fake(tray: [...])</C>, and closes <C>send</C>. A generated case scripts none, so <C>send</C> closes at once.</li>
+      </ul>
+      <AppTable n={10} first="Windows" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="stdlib/app/tray.kav" line={17} symbol="TrayEvent" />
+        <SrcRef file="stdlib/app/tray.kav" line={41} symbol="pub fn tray" />
+        <SrcRef file="stdlib/app/tray.kav" line={25} symbol="events" />
+        <SrcRef file="runtime/process/src/tray.rs" line={66} symbol="open" label="handed to the system" />
+        <SrcRef file="docs/decisions/0205-tray-icon-by-hand.md" label="decision 0205" />
+        <SrcRef file="tests/conformance/14-standard-library/app-tray-needs-window.kav" label="needs Window, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/app-tray-icons-are-at-most-256-pixels.kav" label="256 pixels, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/app-tray-clicks-come-in-the-order-scripted.kav" label="clicks in order, tested" />
+      </div>
+      <Note>
+        Not yet: changing a tray&apos;s icon or tooltip while it shows, a menu of its own, and balloon messages.
+      </Note>
       <Note>
         An executable&apos;s icon is set in <C>kavach.toml</C>: see{" "}
         <Link href="/docs/tools/the-kavach-command/build/">kavach build</Link>. Not yet: the line of each call in a crash report.

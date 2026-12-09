@@ -32,6 +32,11 @@ export const compressDoc: LessonDoc = {
         <C>encode</C>&apos;s contract and panics. <C>compress.level_fits</C> checks one first:
       </P>
       <Ex name="compress/level.panics" />
+      <P>
+        A level the compiler knows, as one written as a number, is checked while compiling: one outside the range
+        always breaks the contract, so it is a compile error.
+      </P>
+      <Ex name="compress/level-known.fails" />
       <H2>The format a header names</H2>
       <P>
         HTTP names formats in headers such as <C>accept-encoding</C>. <C>compress.from_name</C> reads such a name, in

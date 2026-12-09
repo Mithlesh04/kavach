@@ -1,0 +1,22 @@
+use std.window
+
+/// The notes window, as a screen reader reads it: a heading, the note
+/// being written, and a Save button.
+fn tell_screen_readers(win: AppWindow, note: String) uses Window {
+    win.set_accessibility([
+        AccessNode(id: 1, role: AccessRole.Window, name: "Notes", children: [2, 3, 4]),
+        AccessNode(id: 2, role: AccessRole.Heading, name: "Today"),
+        AccessNode(id: 3, role: AccessRole.TextArea, name: "Note", value: note, states: [AccessState.Focused]),
+        AccessNode(id: 4, role: AccessRole.Button, name: "Save"),
+    ])
+}
+
+test "the Save button is clicked by a screen reader" uses Window with Window = fake(events: [Event.AccessAction(id: 4, action: "Click")]) {
+    const win = try window.open("Notes", 640, 520)
+    tell_screen_readers(win, "milk")
+    assert win.events() == [Event.AccessAction(id: 4, action: "Click")]
+    assert win.accessibility().len() == 4
+}
+
+fn main() {
+}

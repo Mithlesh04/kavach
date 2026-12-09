@@ -126,8 +126,11 @@ export const soundDoc: LessonDoc = {
         <li>With 2 channels, left and right take turns: left, right, left, right.</li>
         <li><C>frames</C>, <C>rate</C> and <C>channels</C> are fields; <C>seconds()</C> is how long it lasts.</li>
       </ul>
-      <P>So a stereo sound needs an even number of samples. Three can&apos;t be stereo:</P>
-      <Ex name="audio/odd-stereo.panics" />
+      <P>
+        So a stereo sound needs an even number of samples. Three can&apos;t be stereo, and when the compiler knows
+        the samples, as here, that is a compile error:
+      </P>
+      <Ex name="audio/odd-stereo.fails" />
       <P>
         Every number with a range is checked the same way, by a{" "}
         <Link href="/docs/errors/contracts/require/">require</Link>, so a wrong one panics before any sound plays:

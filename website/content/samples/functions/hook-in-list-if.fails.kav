@@ -1,0 +1,11 @@
+hook fn use_label(name: String) -> String {
+    `{name}#{site_id()}`
+}
+
+fn render(big: Bool) -> [String] {
+    [use_label("title"), if big { use_label("extra") }]
+}
+
+fn main() {
+    print(render(true))
+}

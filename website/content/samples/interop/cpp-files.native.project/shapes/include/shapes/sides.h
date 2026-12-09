@@ -1,0 +1,2 @@
+#define SQUARE_SIDES 4
+#define TRIANGLE_SIDES 3

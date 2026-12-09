@@ -1,0 +1,13 @@
+fn main() {
+    const (send, receive) = Channel<String>(capacity: 4)
+    print(receive.try_take() ?? "nothing yet")     // empty: none at once
+    send.put("hello")
+    send.put("bye")
+    for frame in 1..=3 {
+        if let message = receive.try_take() {
+            print(`frame {frame}: got {message}`)
+        } else {
+            print(`frame {frame}: no message`)
+        }
+    }
+}

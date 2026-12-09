@@ -45,6 +45,16 @@ export const vecDoc: LessonDoc = {
         <li>Angles are in radians, as <C>std.math</C>&apos;s are: a quarter turn is <C>math.pi / 2.0</C>.</li>
         <li><C>Mat4.perspective</C> gives depth from 0 to 1, as GPUs take it; see <Link href="/docs/speed/gpu/drawing-triangles/">Drawing triangles</Link>.</li>
       </ul>
+      <P>
+        <C>inverse()</C> gives the matrix that undoes a <C>Mat4</C>: a move&apos;s is the move back, and a
+        camera&apos;s takes a point on the screen back into the world. It gives <C>none</C> when the matrix flattens
+        space, so <C>??</C> picks what to use then:
+      </P>
+      <Ex name="vec/mat4-inverse" />
+      <P>
+        A <C>gpu fn</C> can&apos;t use <C>??</C> (see <Link href="/docs/speed/gpu/gpu-fn/">gpu fn</Link>), so
+        there <C>inverse()</C> is for the CPU only.
+      </P>
       <VecTable n={1} first="Mat4.identity()" />
       <VecTable n={3} first="Quat.identity()" />
       <H2>3 × 3 matrices</H2>
@@ -103,6 +113,8 @@ export const vecDoc: LessonDoc = {
         <SrcRef file="tests/conformance/14-standard-library/vectors-matrices-and-quaternions.kav" label="tested" />
         <SrcRef file="tests/conformance/14-standard-library/vectors-of-float32.kav" label="Float32, tested" />
         <SrcRef file="tests/conformance/14-standard-library/three-by-three-matrices.kav" label="Mat3, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/mat4-inverse-undoes-a-transform.kav" label="Mat4.inverse, tested" />
+        <SrcRef file="stdlib/vec/vec.kav" line={158} symbol="pub fn inverse(self) -> Mat4<T>?" label="Mat4.inverse" />
         <SrcRef file="tests/conformance/14-standard-library/whole-number-vectors.kav" label="whole numbers, tested" />
         <SrcRef file="tests/conformance/15-gpu/gpu-fn-uses-std-vec.kav" label="in gpu fns, tested" />
         <SrcRef file="stdlib/vec/vec.kav" label="vec.kav" />

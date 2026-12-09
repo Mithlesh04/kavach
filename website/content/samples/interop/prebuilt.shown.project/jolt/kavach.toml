@@ -1,0 +1,8 @@
+[package]
+name = "jolt"
+version = "0.1.0"
+unsafe = true
+
+[c]
+libraries = { "x86_64-windows" = "lib/joltc.lib", "x86_64-linux" = "lib/libjoltc.a" }
+cpp = true

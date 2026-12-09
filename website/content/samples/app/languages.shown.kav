@@ -1,0 +1,12 @@
+use std.app
+
+/// "Namaste" for a person whose first language is Hindi, else "Hello".
+fn greeting() -> String uses System {
+    const first = app.languages().get(0) ?? "en"
+    if first.starts_with("hi") { "Namaste" } else { "Hello" }
+}
+
+fn main() uses System, Console {
+    print(greeting())
+    print(`dates and numbers as in {app.region()}`)
+}

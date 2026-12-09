@@ -146,7 +146,9 @@ export const gpuSumsDoc: LessonDoc = {
       <P>
         <C>kavach check</C> says which loops still wait for the GPU, and why, with the line to look at. A note isn&apos;t
         an error: it goes to standard error, and the exit code stays 0. <C>kavach check --format json</C> leaves the
-        notes out. These are all the reasons:
+        notes out. It notes only loops in the program&apos;s own files, not those inside the standard library, which
+        the program can&apos;t change (<SrcRef file="compiler/kir/src/lib.rs" line={85} symbol="pub fn in_std" label="in_std" />).
+        These are all the reasons:
       </P>
       <Table header={["The note says", "The line it points at", "What to do"]} rows={noteRows()} />
       <details>

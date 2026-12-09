@@ -96,7 +96,7 @@ export const genericsDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A <C>where</C> bound is <C>Number</C>, <C>Floating</C>, or an operator&apos;s interface with no type arguments, as <C>BitAnd</C> (below). It names the type&apos;s own parameters.</li>
         <li>In the method&apos;s body the parameter has the bound, so <C>2.0</C> and <C>std.math</C> may be used on a <C>T</C>.</li>
-        <li>A literal with no type of its own becomes a <C>Float</C> there: <C>Pair(a: 1, b: 2).mean()</C> is <C>1.5</C>.</li>
+        <li>A float literal with no type of its own becomes a <C>Float</C> there: <C>Pair(a: 0.5, b: 2.5).mean()</C> is <C>1.5</C>. A whole literal is not a float, so <C>Pair(a: 1, b: 2).mean()</C> is an error that says to write <C>1.0</C>.</li>
         <li>A function writes its bounds in <C>&lt;T: …&gt;</C>. <C>where</C> is a keyword only on a method&apos;s line; elsewhere it may be a name.</li>
       </ul>
       <P>Calling the method on a type that doesn&apos;t meet the bound is an error that names the bound:</P>

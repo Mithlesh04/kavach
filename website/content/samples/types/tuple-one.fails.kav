@@ -1,0 +1,4 @@
+fn main() {
+    const code = (5,)
+    print(code)
+}

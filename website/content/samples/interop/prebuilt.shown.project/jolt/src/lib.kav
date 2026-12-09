@@ -1,0 +1,11 @@
+extern c "jolt" {
+    fn JPC_RegisterDefaultAllocator()
+    fn JPC_Init() -> Bool
+}
+
+pub(out) fn start() -> Bool {
+    unsafe {
+        JPC_RegisterDefaultAllocator()
+        JPC_Init()
+    }
+}

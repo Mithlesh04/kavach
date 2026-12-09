@@ -1,0 +1,5 @@
+use std.math
+
+fn main() {
+    print(math.round(2.5, -1))
+}

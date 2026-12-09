@@ -1,1 +1,1 @@
-error: unknown escape `\q`
+error: unknown escape `\q`: a Char knows `\n`, `\r`, `\t`, `\\`, `\'` and `\u{1F600}`; write `\\` for a backslash (spec 1.7)

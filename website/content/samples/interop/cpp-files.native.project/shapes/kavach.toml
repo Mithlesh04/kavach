@@ -1,0 +1,9 @@
+[package]
+name = "shapes"
+version = "0.1.0"
+unsafe = true
+
+[c]
+sources = ["c/sides.cpp"]
+includes = ["include"]
+flags = { "c/sides.cpp" = ["-DSCALE=10"] }

@@ -1,4 +1,7 @@
+fn add_one(x: Decimal<digits: 10, places: 2>) -> Decimal<digits: 10, places: 2> {
+    x + 1
+}
+
 fn main() {
-    const most: Decimal<digits: 10, places: 2> = 99999999.99
-    print(most + 1)
+    print(add_one(99999999.99))
 }

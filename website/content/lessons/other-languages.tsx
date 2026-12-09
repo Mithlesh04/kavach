@@ -18,8 +18,6 @@ const offset = loadProject("interop/offset.native", ["src/main.kav"]);
 const money = loadProject("interop/sprintf.native", ["src/main.kav"]);
 const loadedUnsafe = loadProject("interop/loaded-unsafe.fails", ["src/main.kav"]);
 const mathlib = loadSample("interop/mathlib.lib");
-const cFiles = loadProject("interop/c-files.native", ["src/main.kav", "adder/src/lib.kav", "kavach.toml"]);
-const cParts = loadProject("interop/c-files.native", ["adder/kavach.toml", "adder/c/adder.c"]);
 const audit = loadProject("agents/audit-cmd", ["src/main.kav"]);
 const auditUnsafe = loadProject("agents/audit-unsafe", ["src/main.kav"]);
 
@@ -266,62 +264,7 @@ export const cLoadedDoc: LessonDoc = {
   ),
 };
 
-// ---------- Calling C › C files in a package ----------
-//
-// Spec 10.7 "C files in a package" (decision 0182): `[c] sources` and
-// `defines` in a package's kavach.toml; the build compiles them once into
-// .kavach/tmp/c/ and links them; `kavach run --native` loads them as one
-// shared library.
-
-export const cSourcesDoc: LessonDoc = {
-  lead: "A package can carry C source files. [c] in its kavach.toml lists them, and the build compiles and links them into the program, so a package can wrap a C library that systems don't have.",
-  simple: <>Some C libraries, such as SQLite on Windows, aren&apos;t on every machine. Instead of asking each user to install one, a package can bring the library&apos;s C files along, and Kavach compiles them for you, once.</>,
-  minutes: 4,
-  before: ["other-languages/calling-c"],
-  body: (
-    <>
-      <P>
-        The package <C>adder</C> carries one C file, and sets <C>STEP</C> for it as C&apos;s <C>-D</C> would:
-      </P>
-      <CodeBlock code={cParts.files[0].code} file="adder/kavach.toml" lang="toml" />
-      <CodeBlock code={cParts.files[1].code} file="adder/c/adder.c" lang="c" />
-      <P>
-        Its <C>extern c</C> block is named after the package, <C>&quot;adder&quot;</C>, so it declares functions of
-        those C files. A program that uses the package allows its unsafe code in the dependency entry:
-      </P>
-      <CodeBlock code={cFiles.files[0].code} file="src/main.kav" also={cFiles.files.slice(1)} output={cFiles.output} />
-      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li><C>sources</C> are <C>.c</C> files, relative to <C>kavach.toml</C> and inside the package&apos;s folder. A <C>#include &quot;…&quot;</C> finds a header beside the file, as C does.</li>
-        <li>Each of <C>defines</C> is <C>NAME</C> or <C>NAME=value</C>, for every C file of the package.</li>
-        <li>C code is unchecked, so a package with <C>[c] sources</C> needs <C>unsafe = true</C>. Nothing checks what the C does against the entry&apos;s <C>can</C>: allowing <C>unsafe</C> grants every capability.</li>
-        <li>No system library named <C>adder</C> is looked for: the C files are linked into the program.</li>
-      </ul>
-      <H2>Compiling the C files</H2>
-      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>On Windows, MSVC&apos;s <C>cl.exe</C> compiles them, from the Build Tools that linking needs anyway. Elsewhere, <C>CC</C> when it is set, then <C>cc</C>, then <C>clang</C>, then <C>zig cc</C>: the first that runs. With none, the build stops and says what to install.</li>
-        <li>The objects go in the project&apos;s <C>.kavach/tmp/c/</C> and stay there. A later build compiles a file again only when it, a <C>.h</C> file in its folder, its defines or the compiler changed.</li>
-        <li><C>kavach build</C>, <C>kavach build --lib</C> and the program <C>kavach test</C> builds for <Link href="/docs/errors/testing/tests-that-reach-c/">tests that reach C</Link> link the objects into the program.</li>
-        <li><C>kavach run --native</C> links no program, so it links the objects into one shared library (a <C>.dll</C>, <C>.so</C> or <C>.dylib</C>) and loads it before running. The library is kept in <C>.kavach/tmp/c/</C> too, so a later run loads it again with nothing compiled, until a C file, a header beside it, a define or the compiler changes.</li>
-        <li><C>kavach run</C> without <C>--native</C> stops at the first C call, as for any C function.</li>
-      </ul>
-      <Note>
-        On Windows, the shared library of <C>kavach run --native</C> has its own C library, so memory its C code
-        allocates is freed by its own functions. It exports only the functions the program calls, so a C variable of
-        the files is found by <C>kavach build</C>, not yet by <C>kavach run --native</C> there.
-      </Note>
-      <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/10-modules-and-packages/07-interop.md" line={253} symbol="C files in a package" label="spec 10.7 · C files in a package" />
-        <SrcRef file="docs/decisions/0182-packages-carry-c-sources.md" label="decision 0182" />
-        <SrcRef file="compiler/driver/src/c_sources.rs" line={34} symbol="pub fn of_project" label="reading [c]" />
-        <SrcRef file="compiler/link/src/c_files.rs" line={60} symbol="fn objects" label="compiling, kept once" />
-        <SrcRef file="compiler/link/src/c_files.rs" line={85} symbol="pub fn shared_library" label="run --native's library" />
-        <SrcRef file="tools/cli/tests/c_sources.rs" line={108} symbol="fn a_packages_c_file_is_compiled_and_linked" label="build and test, tested" />
-        <SrcRef file="tools/cli/tests/c_sources.rs" line={154} symbol="fn run_native_loads_a_packages_c_files" label="run --native, tested" />
-        <SrcRef file="tools/cli/tests/c_sources.rs" line={194} symbol="fn c_files_need_unsafe" label="unsafe, tested" />
-      </div>
-    </>
-  ),
-};
+// Calling C › C files in a package, and Prebuilt libraries: other-languages-packages.tsx.
 
 // ---------- A Library for Any Language ----------
 

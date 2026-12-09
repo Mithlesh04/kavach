@@ -1,1 +1,0 @@
-panic: contract failed: require rows.all(r => r.len() == rows[0].len())

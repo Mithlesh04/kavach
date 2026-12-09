@@ -189,10 +189,15 @@ export const envDoc: LessonDoc = {
         <li>A file that <C>[env] file</C> or <C>--env-file</C> names must be there: a missing one is an error. A missing <C>.env</C> is not.</li>
         <li>One file run outside a project reads no <C>.env</C>.</li>
       </ul>
-      <P>Here the second line of <C>shop.env</C> has no <C>=</C>, so the program stops with an error that names the file and the line:</P>
+      <P>
+        Here the second line of <C>shop.env</C> has no <C>=</C>. The file is read the first time the program reads a
+        variable, so <C>starting</C> is printed first. Then that <C>env</C> call stops the program with exit code 2,
+        and an error that names the file and the line. A program that never calls <C>env</C> never sees it:
+      </P>
       <CodeBlock code={badLine.files[1].code} file="shop.env" lang="text" />
       <CodeBlock code={badLine.files[2].code} file="src/main.kav" />
       <Terminal session={badLine.output ?? ""} />
+      <SrcRef file="docs/spec/10-modules-and-packages/13-environment-variables.md" line={23} symbol="Any other line is an error" label="spec 10.13 · a wrong line" />
       <H2>Which value wins</H2>
       <P>Strongest first:</P>
       <ol className="m-0 flex list-decimal flex-col gap-1.5 pl-5">

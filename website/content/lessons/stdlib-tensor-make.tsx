@@ -21,9 +21,9 @@ export const tensorMakeDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>zeros</C>, <C>ones</C> and <C>eye</C> name the number type, as nothing else says it; <C>full</C>, <C>of</C> and <C>of_rows</C> take it from their numbers.</li>
         <li>A shape&apos;s sizes are 0 or more. <C>[]</C> is a shape too: one number and no dimensions.</li>
-        <li><C>of_rows</C> requires every row as long; rows of different lengths break that <C>require</C>.</li>
+        <li><C>of_rows</C> requires every row as long; rows of different lengths break that <C>require</C>, a panic. Rows the compiler knows, as here, make it a compile error.</li>
       </ul>
-      <Ex name="tensor/rows.panics" />
+      <Ex name="tensor/rows.fails" />
       <H2>Counting</H2>
       <Ex name="tensor/ranges" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
@@ -45,9 +45,10 @@ export const tensorMakeDoc: LessonDoc = {
       <Ex name="tensor/random-int" />
       <P>
         One call draws at most 16,777,216 (2<sup>24</sup>) numbers, a 4,096 × 4,096 matrix. Asking for more breaks
-        the function&apos;s <Link href="/docs/errors/contracts/require/">contract</Link>:
+        the function&apos;s <Link href="/docs/errors/contracts/require/">contract</Link>, a panic. A shape the
+        compiler knows, as here, makes it a compile error:
       </P>
-      <Ex name="tensor/random-int-bound.panics" />
+      <Ex name="tensor/random-int-bound.fails" />
       <P>The bound lets the tests <C>kavach test</C> makes from that contract end in time: they skip shapes it rules out.</P>
       <P>They need <C>uses Random</C>, as every random number does. <C>normal</C> uses the Box–Muller method, with <C>std.math</C>&apos;s functions, which give the same bits everywhere.</P>
       <H2>Random numbers from a key</H2>

@@ -57,9 +57,9 @@ export const gamepadDoc: LessonDoc = {
       <P>
         <C>rumble</C>&apos;s numbers have ranges: <C>strong</C> and <C>weak</C> from 0 to 1, <C>millis</C> from 0 to
         60,000. A number outside breaks its <Link href="/docs/errors/contracts/require/">require</Link>, so it panics
-        before any pad is asked to shake. This pad is made by hand, so nothing shakes either way:
+        before any pad is asked to shake. A number the compiler knows, as here, is a compile error instead:
       </P>
-      <Ex name="gamepads/rumble-range.panics" />
+      <Ex name="gamepads/rumble-range.fails" />
       <SrcRef file="stdlib/input/input.kav" line={35} symbol="pub fn rumble" />
       <H2>The gyroscope</H2>
       <P>

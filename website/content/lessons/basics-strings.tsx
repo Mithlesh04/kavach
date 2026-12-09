@@ -101,6 +101,12 @@ export const makeStringsDoc: LessonDoc = {
       </P>
       <Ex name="strings/looks-like-template.warns" />
       <P>
+        Other languages&apos; ways to fill in a value get the same warning, with the Kavach form: <C>&quot;$name&quot;</C>{" "}
+        in quotes when <C>name</C> is in scope, and <C>{"`${total}`"}</C> in a template, which fills in{" "}
+        <C>total</C> but writes the <C>$</C> too:
+      </P>
+      <Ex name="strings/other-fill-ins.warns" />
+      <P>
         There is no <C>r&quot;…&quot;</C>: text in quotes is raw already, and the message says to drop the <C>r</C>:
       </P>
       <Ex name="strings/r-string.fails" />
@@ -118,6 +124,7 @@ export const makeStringsDoc: LessonDoc = {
         <SrcRef file="tests/conformance/01-basics/json-over-lines-in-a-template.kav" label="JSON over lines, tested" />
         <SrcRef file="tests/conformance/01-basics/triple-quotes-are-not-kavach.kav" label="no triple quotes, tested" />
         <SrcRef file="tests/conformance/01-basics/a-quoted-string-that-looks-like-a-template-warns.kav" label="the warning, tested" />
+        <SrcRef file="tests/conformance/01-basics/other-languages-fill-ins-warn.kav" label="other languages' fill-ins, tested" />
         <SrcRef file="tests/conformance/01-basics/r-strings-are-not-kavach.kav" label="no r, tested" />
       </div>
     </>

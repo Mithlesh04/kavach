@@ -6,6 +6,6 @@ fn main() {
 
     // A list like any other: it can grow, and be summed.
     let xs = data.as_list<Float32>() ?? []
-    xs.push(5)
+    xs.push(5.0)
     print(xs.sum(x => x))
 }

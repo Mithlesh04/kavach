@@ -1,0 +1,7 @@
+extern c "shapes" {
+    fn total_sides(squares: Int32, triangles: Int32) -> Int32
+}
+
+pub(out) fn sides(squares: Int32, triangles: Int32) -> Int32 {
+    unsafe { total_sides(squares, triangles) }
+}

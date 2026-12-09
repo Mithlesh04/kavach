@@ -120,9 +120,10 @@ export const mathFunctionsDoc: LessonDoc = {
         The function and the method are the same in every way: for every number type, <C>Int</C>, the sized whole
         numbers, <C>Float</C>, <C>Float32</C> and <C>Decimal</C>, keeping the type, and with the same overflow,{" "}
         <C>NaN</C> and contracts. A <C>gpu fn</C> may call either. <C>clamp</C> keeps <C>x</C> between <C>lo</C> and{" "}
-        <C>hi</C>, and <C>lo</C> above <C>hi</C> breaks its contract:
+        <C>hi</C>, and <C>lo</C> above <C>hi</C> breaks its contract: a panic. Bounds the compiler knows, as here,
+        always break it, so that is a compile error:
       </P>
-      <Ex name="math/clamp-order.panics" />
+      <Ex name="math/clamp-order.fails" />
       <P>With a float, a <C>NaN</C> on either side gives <C>NaN</C>, as IEEE 754 says, so a lost value is never hidden:</P>
       <Ex name="math/nan-min-max" />
       <div className="flex flex-wrap gap-2.5">

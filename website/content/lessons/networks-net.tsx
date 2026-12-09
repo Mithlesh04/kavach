@@ -7,7 +7,7 @@ import type { LessonDoc } from "@/lib/chapter";
 import { loadProject } from "@/lib/samples";
 import { Ex, H2, Note, P, SpecCode, Syntax } from "./parts";
 import { Limits } from "./limits";
-import { ModuleTable } from "./spec-table";
+import { ModuleTable, Table } from "./spec-table";
 
 // ---------- Sockets ----------
 
@@ -68,10 +68,16 @@ export const tcpDoc: LessonDoc = {
   ),
 };
 
+// Results read from content/samples/net/udp-batch.expect.
+const UDP_BATCH = [
+  ["`sock.send_all(datagrams)`", "Sends each datagram, in order, to the address in its `from`", "`client.send_all(batch)`", "the three, in order, to the server"],
+  ["`sock.receive_some()`", "Waits for at least one datagram, then gives every one already waiting, up to 64", "`server.receive_some()`", "`[\"a\", \"b\", \"c\"]`, gathered until all three came"],
+];
+
 export const udpDoc: LessonDoc = {
   lead: "UDP sends datagrams: single messages with no connection, fast, but each may be lost, doubled or come out of order.",
   simple: <>UDP is like sending postcards: no call to set up, so it is quick, but a card can get lost or arrive late. It suits games and live audio, where a late answer is useless anyway.</>,
-  minutes: 2,
+  minutes: 4,
   body: (
     <>
       <Ex name="net/udp" />
@@ -79,6 +85,39 @@ export const udpDoc: LessonDoc = {
         Each datagram says who sent it, in <C>from</C>, so a server can answer. Use UDP where a late answer is
         worthless anyway, as in games and live audio; use TCP or QUIC when every byte must arrive.
       </P>
+      <H2>Many datagrams at a time</H2>
+      <P>
+        A game server sends and receives thousands of datagrams a second, and one system call for each costs more
+        than the datagram. <C>send_all</C> and <C>receive_some</C> carry many in one go:
+      </P>
+      <Ex name="net/udp-batch" />
+      <Table header={["Method", "What it does", "In the sample", "Result"]} rows={UDP_BATCH} />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>
+          For <C>send_all</C>, a datagram&apos;s <C>from</C> is where it goes. So one batch can go to many addresses,
+          and a datagram you received is answered by changing only its <C>data</C>.
+        </li>
+        <li>
+          Every address is checked against <C>uses Net</C> and looked up first. If one is refused or not found, the
+          call fails and nothing was sent.
+        </li>
+        <li>
+          <C>receive_some</C> waits as long as <C>receive</C> does, unless <C>.timeout(d)</C> says otherwise.{" "}
+          <C>send_all</C> has the usual 30-second deadline. An empty list sends nothing.
+        </li>
+        <li>
+          The datagrams are the same as with <C>send</C> and <C>receive</C>: each whole, and lost, doubled or
+          reordered as UDP always may be. Only the number of system calls changes. Today Linux sends a batch in one
+          call (<C>sendmmsg</C>, up to 64); receiving, and other systems, still take one call a datagram.
+        </li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/14-standard-library/10-net.md" label="spec 14.10 · datagrams in batches" />
+        <SrcRef file="docs/decisions/0209-udp-in-batches.md" label="decision 0209" />
+        <SrcRef file="runtime/net/src/net/udp_batch.rs" line={18} symbol="pub const BATCH" label="udp_batch.rs" />
+        <SrcRef file="tests/conformance/14-standard-library/net-udp-batches-carry-many-datagrams.kav" label="tested" />
+        <SrcRef file="tests/conformance/14-standard-library/net-udp-batches-check-every-address-first.kav" label="addresses first, tested" />
+      </div>
     </>
   ),
 };

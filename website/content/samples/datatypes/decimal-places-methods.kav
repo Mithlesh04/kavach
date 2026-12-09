@@ -1,0 +1,8 @@
+fn main() {
+    const refund: Decimal<digits: 10, places: 2> = -3.50
+    const price: Decimal<digits: 10, places: 2> = 12.25
+    const most: Decimal<digits: 10, places: 2> = 10
+    print(refund.abs())
+    print(price.min(most))
+    print(price.clamp(0, most))
+}

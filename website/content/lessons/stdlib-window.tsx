@@ -65,8 +65,9 @@ export const windowDoc: LessonDoc = {
       </div>
       <H2>Events</H2>
       <P>
-        <C>Event</C> is a union. The variants from <C>Key</C> on come only after <C>listen_input()</C>, which
-        needs <C>Input</C>. Gamepad events come to every window that listens to input; see{" "}
+        <C>Event</C> is a union. The variants from <C>Key</C> to <C>Composing</C>, but <C>Redraw</C> and{" "}
+        <C>Woken</C>, come only after <C>listen_input()</C>, which needs <C>Input</C>, and so do <C>Pinch</C> and{" "}
+        <C>Rotate</C>. Gamepad events come to every window that listens to input; see{" "}
         <Link href="/docs/standard-library/gamepads/">Gamepads</Link>:
       </P>
       <ModuleTable file={FILE} number="14.22" first="`Event`" />
@@ -120,8 +121,10 @@ export const windowDoc: LessonDoc = {
       <P>
         A window can also be minimized, maximized, restored, hidden and shown, with a <C>StateChanged</C> event when that
         changes: see <Link href="/docs/standard-library/windows/window-state/">Window state</Link>. A person can drag
-        files and text out of a window to another program: see{" "}
-        <Link href="/docs/standard-library/windows/dragging-out/">Dragging out</Link>.
+        files and text out of a window to another program, and pinch or turn two fingers on a touchpad: see{" "}
+        <Link href="/docs/standard-library/windows/dragging-out-and-gestures/">Dragging out and gestures</Link>. A
+        screen reader reads a window aloud when the program tells it what is in it: see{" "}
+        <Link href="/docs/standard-library/windows/accessibility/">Accessibility</Link>.
       </P>
       <H2>User interface frameworks are packages</H2>
       <P>

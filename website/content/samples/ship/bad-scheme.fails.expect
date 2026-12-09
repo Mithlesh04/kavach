@@ -1,2 +1,3 @@
 $ kavach run
 error: the scheme "Notes" in `[build] url_schemes`: a scheme is a lowercase letter, then lowercase letters, digits, `+`, `-` and `.`, such as "notes"
+  --> kavach.toml:6

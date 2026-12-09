@@ -302,9 +302,12 @@ export const regexDoc: LessonDoc = {
       <Ex name="regex/bad-literal.fails" />
       <P>
         A pattern that comes from outside, from a file or a person, is checked when the program runs.{" "}
-        <C>regex.new</C> fails with a <C>RegexError</C>, which says what is wrong:
+        <C>regex.new</C> fails with a <C>RegexError</C>. It has one case, <C>BadPattern(at)</C>: the pattern
+        can&apos;t be read, or uses what its engine doesn&apos;t have. <C>at</C> is the character position where the
+        fault is found, here the <C>(</C> that is never closed:
       </P>
       <Ex name="regex/bad" />
+      <SrcRef file="docs/spec/14-standard-library/08-regex.md" line={42} symbol="pub type RegexError" label="spec 14.8 · RegexError" />
       <H2>Every method</H2>
       <ModuleTable file="08-regex.md" number="14.8" first="Method" />
       <Note>

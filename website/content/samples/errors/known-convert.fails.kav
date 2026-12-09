@@ -1,0 +1,4 @@
+fn main() {
+    const seats = 300
+    print(Int8(seats))      // 300 doesn't fit in an Int8
+}

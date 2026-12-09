@@ -1,0 +1,9 @@
+fn half(x: Int = -4) -> Int
+    require x > 0
+{
+    x / 2
+}
+
+fn main() {
+    print(half())       // the default, -4, is known
+}

@@ -1,0 +1,11 @@
+hook fn use_label(name: String) -> String {
+    `{name}#{site_id()}`
+}
+
+fn render(names: [String]) -> [String] {
+    [use_label("title"), for n in names { use_label(n) }]
+}
+
+fn main() {
+    print(render(["a", "b"]))
+}

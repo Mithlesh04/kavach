@@ -1,0 +1,24 @@
+use std.net
+
+fn main() ! Error {
+    const server = try net.bind("127.0.0.1:0")
+    const client = try net.bind("127.0.0.1:0")
+    // Three datagrams, one call: each goes to the address in its `from`.
+    const batch = ["a", "b", "c"].map(t => Datagram(data: t.bytes(), from: server.address()))
+    try client.send_all(batch)
+
+    // Waits for one, then takes every one already waiting.
+    let got: [Datagram] = []
+    while got.len() < 3 {
+        got += try server.receive_some()
+    }
+    print(got.map(d => d.data.text() ?? "?"))
+
+    // Answer each: change only its data, and it goes back to its sender.
+    try server.send_all(got.map(d => Datagram(data: (d.data.text() ?? "?").upper().bytes(), from: d.from)))
+    let back: [Datagram] = []
+    while back.len() < 3 {
+        back += try client.receive_some()
+    }
+    print(back.map(d => d.data.text() ?? "?"))
+}

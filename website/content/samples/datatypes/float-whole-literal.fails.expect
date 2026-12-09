@@ -1,0 +1,1 @@
+error: `2` is a whole number, not a `Float`: write `2.0` (spec 2.1)

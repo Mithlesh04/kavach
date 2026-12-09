@@ -1,0 +1,5 @@
+warning: `$name` in quotes is these characters: to fill in `name`, write the text in backticks, `` `…{name}…` `` (spec 1.7)
+warning: `${total}` writes the `$` too, then fills in `total`: write `{total}` (spec 1.7)
+Hello, $name
+Total: $42
+Hello, Asha. Total: 42

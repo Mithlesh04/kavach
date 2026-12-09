@@ -1,0 +1,5 @@
+use shapes
+
+fn main() {
+    print(shapes.sides(2, 1))   // (4 + 4 + 3) × 10
+}

@@ -66,9 +66,8 @@ export const testBlocksDoc: LessonDoc = {
       <ModuleTable file="07-test.md" number="14.7" first="Tolerance" />
       <P>Giving one tolerance leaves the others at their defaults: <C>test.is_close(100.0, 101.0, rel: 0.01)</C> is <C>true</C>.</P>
       <P>
-        A tolerance below 0 breaks the functions&apos; contract: a panic. Written out, <C>ulps: -1</C> is a compile
-        error. The spec makes a written <C>rel</C> or <C>abs</C> below 0 one too; not built yet, they compile and
-        panic.
+        A tolerance below 0 breaks the functions&apos; contract: a panic. Written out, <C>ulps: -1</C>,{" "}
+        <C>rel: -0.1</C> or <C>abs: -0.1</C> is a compile error.
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/14-standard-library/07-test.md" line={28} label="spec 14.7 · close floats" />

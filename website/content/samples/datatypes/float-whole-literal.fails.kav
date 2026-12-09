@@ -1,0 +1,7 @@
+fn area(radius: Float) -> Float {
+    3.14159 * radius * radius / 2
+}
+
+fn main() {
+    print(area(1.5))
+}

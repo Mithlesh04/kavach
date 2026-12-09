@@ -192,6 +192,15 @@ export const floatDoc: LessonDoc = {
         <Link href="/docs/basics/data-types/decimal/">Decimal</Link>.
       </P>
       <P>
+        A whole literal is not a float. Where a <C>Float</C> or <C>Float32</C> is needed, write <C>2.0</C>, not{" "}
+        <C>2</C>; the message says so. A <C>Decimal</C> or a <C>BigInt</C> takes a whole literal as before:
+      </P>
+      <Ex name="datatypes/float-whole-literal.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/02-types/01-built-in-types.md" line={46} symbol="A whole-number literal is not a float" label="spec 2.1 · a whole literal" />
+        <SrcRef file="tests/conformance/02-types/a-whole-literal-is-not-a-float.kav" label="tested" />
+      </div>
+      <P>
         A number literal must fit its type. A <C>Float32</C> reaches only about <C>3.4e38</C>, so a bigger literal is
         a compile error. A value worked out while the program runs that grows past it becomes <C>inf</C> instead:
       </P>
@@ -318,20 +327,30 @@ export const decimalDoc: LessonDoc = {
         <C>0.185</C> has 3 places:
       </P>
       <Ex name="datatypes/decimal-places-literal.fails" />
-      <P>A result with more digits before the point than the type has room for panics, as overflow does:</P>
+      <P>
+        A result with more digits before the point than the type has room for panics, as overflow does. When the
+        compiler knows the values, as for <C>most + 1</C> with <C>most</C> a <C>const</C>, it always panics, so it is
+        a compile error:
+      </P>
       <Ex name="datatypes/decimal-places-overflow.panics" />
       <P>
         <C>Decimal&lt;digits: 10, places: 2&gt;(x)</C> converts any number, rounding the same way, and panics when{" "}
         <C>x</C> doesn&apos;t fit. Under <C>try</C> or <C>catch</C> it fails with a <C>SizeError</C> instead. Text is
-        read as a <C>Decimal</C> first: <C>Decimal&lt;digits: 10, places: 2&gt;(try Decimal(text))</C>. Not built
-        yet: one given to a generic function, its methods such as <C>round</C>, and a list&apos;s <C>sum</C>; convert
-        with <C>Decimal(x)</C> first.
+        read as a <C>Decimal</C> first: <C>Decimal&lt;digits: 10, places: 2&gt;(try Decimal(text))</C>.
+      </P>
+      <P><C>abs</C>, <C>min</C>, <C>max</C> and <C>clamp</C> give the same type, with its places:</P>
+      <Ex name="datatypes/decimal-places-methods" />
+      <P>
+        Not built yet: one given to a generic function, its other methods such as <C>round</C>, and a list&apos;s{" "}
+        <C>sum</C>; convert with <C>Decimal(x)</C> first.
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/02-types/decimal-places-round-each-result.kav" label="rounding, tested" />
         <SrcRef file="tests/conformance/02-types/a-literal-that-does-not-fit-decimal-places-is-an-error.kav" label="literals, tested" />
         <SrcRef file="tests/conformance/02-types/decimal-places-panic-past-their-digits.kav" label="overflow, tested" />
+        <SrcRef file="tests/conformance/02-types/known-decimal-places-overflow-is-an-error.kav" label="known overflow, tested" />
         <SrcRef file="tests/conformance/02-types/try-into-decimal-places-fails-with-a-size-error.kav" label="SizeError, tested" />
+        <SrcRef file="tests/conformance/02-types/decimal-places-have-abs-min-max-and-clamp.kav" label="abs, min, max, clamp, tested" />
         <SrcRef file="compiler/checker/src/decimal_places.rs" label="the checker's rules" />
       </div>
       <H2>Reading one from text</H2>
@@ -429,12 +448,19 @@ export const convertDoc: LessonDoc = {
           <C>catch _ =&gt; 0</C> uses 0. Errors have their own part of the course.
         </li>
         <li>When the text is written in the code, as in <C>Int(&quot;2&quot;)</C>, the compiler reads it itself.</li>
-        <li>A value too big for the type you ask for panics: <C>Int8(300)</C>.</li>
+        <li>
+          A value too big for the type you ask for panics when the program works it out, and fails with a{" "}
+          <C>SizeError</C> under <C>try</C>. When the compiler knows it, as in <C>Int8(300)</C>, it always panics,
+          so it is a compile error.{" "}
+          <SrcRef file="tests/conformance/02-types/a-known-conversion-that-does-not-fit-is-an-error.kav" label="tested" />
+        </li>
       </ul>
       <P>A <C>Bool</C> is not a number, so <C>Int(true)</C> is refused. Write <C>if ready {"{ 1 } else { 0 }"}</C>:</P>
       <Ex name="types/convert-bool.fails" />
-      <P>Numbers written straight in the code may mix, because the compiler knows their exact values. Typed values say which way to go:</P>
+      <P>Typed values say which way to go:</P>
       <Ex name="types/sub-mixing" />
+      <P>Numbers written straight in the code don&apos;t mix either: a whole literal is not a float, so write <C>2.0 + 2.4</C>:</P>
+      <Ex name="types/literal-mixing.fails" />
     </>
   ),
 };

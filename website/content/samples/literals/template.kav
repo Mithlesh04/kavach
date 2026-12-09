@@ -11,7 +11,7 @@ fn check_sql(text: String) -> [LiteralProblem] {
 }
 
 fn pg_param(n: Int) -> String {
-    `${n}`
+    "$" + String(n)
 }
 
 fn main() {

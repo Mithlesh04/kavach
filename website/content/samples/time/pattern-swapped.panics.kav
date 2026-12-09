@@ -1,7 +1,11 @@
 use std.time
 
+fn show(day: time.Date, pattern: String) {
+    print(day.format(pattern))
+}
+
 fn main() {
     const day = time.Date(year: 2026, month: 11, day: 4)
-    print(day.format("YYYY-MM-DD"))
-    print(day.format("YYYY-mm-DD"))
+    show(day, "YYYY-MM-DD")
+    show(day, "YYYY-mm-DD")
 }

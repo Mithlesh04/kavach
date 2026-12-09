@@ -1,0 +1,5 @@
+use jolt
+
+fn main() {
+    print(jolt.start())
+}
