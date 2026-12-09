@@ -78,7 +78,7 @@ Without LLVM's tools, `kavach build` still works through its other backend, Cran
 | [runtime/](runtime/README.md) | Memory, task scheduler, agent guardrails, durable execution |
 | [stdlib/](stdlib/README.md) | Standard library, written in Kavach |
 | [tools/](tools/README.md) | `kavach` CLI, formatter, language server, package manager, AI tooling |
-| [interop/](interop/README.md) | Calling C, Python and JavaScript from Kavach, and Kavach from other languages |
+| [interop/](interop/README.md) | Calling C from Kavach, and Kavach from other languages |
 | [editors/](editors/README.md) | Editor support: the VS Code extension ([how to install it](editors/vscode/README.md#install)) |
 | [website/](website/README.md) | The official docs site, [kavachlang.com](https://kavachlang.com/) ([decision 0033](docs/decisions/0033-docs-site-in-the-repo.md)) |
 | [examples/](examples/README.md) | Example programs, in learning order |
