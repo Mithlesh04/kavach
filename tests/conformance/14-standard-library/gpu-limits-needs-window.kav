@@ -1,0 +1,13 @@
+// Rule: `gpu.limits()` opens the GPU that draws, so it needs `Window`, as drawing does.
+// Spec: 14.24.5, 8.1
+// expect compile error
+
+use std.gpu
+
+pub fn biggest() -> Int uses Console {
+    const l = gpu.limits() catch _ => panic("no GPU")   // error: `biggest` uses Window (through `limits`), but its `uses` clause doesn't list it
+    l.texture_size
+}
+
+fn main() {
+}

@@ -1,0 +1,30 @@
+// Rule: `screen.present_mode` is the present mode a screen got, the one asked for or the one it fell back to, and `screen.format` the colour format of its pictures, as `wgpu` names it; or `GpuError.Unavailable` with no GPU or screen.
+// Spec: 14.24.2
+// expect output: Vsync: true
+// expect output: Mailbox: true
+// expect output: Immediate: true
+
+use std.window
+use std.gpu
+
+/// Whether a screen asking for `mode` got it or one of its fall backs,
+/// with its format named.
+fn got(win: AppWindow, mode: Present) -> Bool ! GpuError uses Window {
+    const screen = try gpu.screen(win, present: mode)
+    const allowed = match mode {
+        Present.Vsync => [Present.Vsync],
+        Present.Mailbox => [Present.Mailbox, Present.Vsync],
+        Present.Immediate => [Present.Immediate, Present.Mailbox, Present.Vsync],
+    }
+    allowed.contains(screen.present_mode) and screen.format.len() > 0
+}
+
+fn main() uses Window, Console {
+    for mode in [Present.Vsync, Present.Mailbox, Present.Immediate] {
+        const fine = match window.open("Kavach present mode", 320, 200) {
+            ok(win) => got(win, mode) catch _ => true,
+            err(WindowError.Unavailable(_)) => true,
+        }
+        print(`{mode}: {fine}`)
+    }
+}

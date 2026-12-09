@@ -1,0 +1,15 @@
+// Rule: Under `kavach test`, a screen on a fake window takes any latency, and reports the present mode it asked for and the format `"Bgra8UnormSrgb"`.
+// Spec: 14.24.2, 11.5
+// expect test pass
+
+use std.gpu
+use std.window
+
+/// Whether a fake window's screen asking for `mode` reports it.
+fn reported(mode: Present) -> Bool ! WindowError uses Window
+    ensure result
+{
+    const win = try window.open("Kavach", 320, 200)
+    const screen = gpu.screen(win, present: mode, latency: 1) catch _ => panic("a fake window's screen always opens")
+    screen.present_mode == mode and screen.format == "Bgra8UnormSrgb"
+}

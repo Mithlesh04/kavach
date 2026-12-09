@@ -85,6 +85,7 @@ impl RtOp {
                 | RtOp::DrawTexture
                 | RtOp::DrawCompressed
                 | RtOp::DrawCanvas
+                | RtOp::DrawLimits
                 | RtOp::AudioDecode
                 | RtOp::AudioPlay
                 | RtOp::AudioListen

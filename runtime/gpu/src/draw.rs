@@ -84,7 +84,7 @@ fn drawing() -> MutexGuard<'static, Drawing> {
 }
 
 /// Why nothing can be drawn (spec 14.24.3).
-const NO_GPU: &str = "this machine has no GPU, not even a software one";
+pub(crate) const NO_GPU: &str = "this machine has no GPU, not even a software one";
 
 /// The samples a pixel a place may have: 1 or 4, which every GPU has.
 fn samples_ok(samples: u32) -> Result<u32, String> {
@@ -114,24 +114,26 @@ fn add(place: Place) -> i64 {
 /// where every system gives its handle; the device opens before, so the
 /// window's events don't wait for it.
 pub fn screen_on(n: i64, size: (u32, u32), options: i64) -> Result<i64, String> {
-    let (samples, present) = screen_options(options);
+    let (samples, present, latency) = screen_options(options);
     let samples = samples_ok(samples)?;
     if gpu().is_none() {
         return Err(NO_GPU.into());
     }
     let window = n;
-    let place = kavach_runtime_window::with_window(n, move |w| surface(w, window, size, present))
+    let shown = (present, latency);
+    let place = kavach_runtime_window::with_window(n, move |w| surface(w, window, size, shown))
         .unwrap_or_else(|| Err("the window is closed".into()))?;
     Ok(add(Place { samples, ..place }))
 }
 
 /// A place on `window`, number `number`, now `size` pixels, showing its
-/// frames as `present` asks; or why it can't be drawn into.
+/// frames as `present` asks, with at most `latency` waiting; or why it
+/// can't be drawn into.
 fn surface(
     window: impl Into<wgpu::SurfaceTarget<'static>>,
     number: i64,
     size: (u32, u32),
-    present: Present,
+    (present, latency): (Present, u32),
 ) -> Result<Place, String> {
     let g = gpu().ok_or(NO_GPU)?;
     let surface = g
@@ -150,7 +152,7 @@ fn surface(
         width: size.0.max(1),
         height: size.1.max(1),
         present_mode: present_mode(present, &caps.present_modes),
-        desired_maximum_frame_latency: 2,
+        desired_maximum_frame_latency: latency,
         alpha_mode: alpha_mode(&caps.alpha_modes, number),
         view_formats: Vec::new(),
         color_space: wgpu::SurfaceColorSpace::Auto,
@@ -182,6 +184,22 @@ fn alpha_mode(offered: &[wgpu::CompositeAlphaMode], number: i64) -> wgpu::Compos
     (wanted.iter().find(|m| offered.contains(m)).copied())
         .or_else(|| offered.first().copied())
         .unwrap_or(M::Auto)
+}
+
+/// Screen `n`'s present mode, as `Present` names it, and its colour
+/// format, as `wgpu` names it (spec 14.24.2); empty names for no screen.
+pub fn screen_info(n: i64) -> [String; 2] {
+    match drawing().places.get(&n) {
+        Some(Place {
+            kind: Kind::Surface { config, .. },
+            format,
+            ..
+        }) => [
+            crate::present::name(config.present_mode).into(),
+            format!("{format:?}"),
+        ],
+        _ => [String::new(), String::new()],
+    }
 }
 
 /// A canvas `width` × `height` pixels of `samples` a pixel, cleared to

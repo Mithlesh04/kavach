@@ -169,6 +169,29 @@ impl<'a> Interp<'a> {
                 }
                 return number(made, self);
             }
+            // The mode and format the screen got (14.24.2).
+            "screen_info_id" => {
+                let names = draw::screen_info(n).map(|t| self.str_value(&t));
+                return Ok(Value::List(Rc::new(Vec::from(names).into())));
+            }
+            // What the GPU that draws can do (14.24.5).
+            "limits_id" => {
+                let made = kavach_runtime_gpu::features::limits().map(|l| {
+                    let items: Vec<Value<'a>> = l
+                        .into_iter()
+                        .map(|v| Value::Int(i128::from(v), Prim::Int))
+                        .collect();
+                    Value::List(Rc::new(items.into()))
+                });
+                return made.map_err(|why| {
+                    let reason = self.str_value(&why);
+                    Flow::Fail(self.builtin_variant(
+                        "GpuError",
+                        "Unavailable",
+                        vec![("reason", reason)],
+                    ))
+                });
+            }
             "canvas_id" => {
                 let s = ints(args.first());
                 let fit = |k: usize| u32::try_from(s.get(k).copied().unwrap_or(0)).unwrap_or(0);
@@ -343,6 +366,11 @@ impl<'a> Interp<'a> {
                 )))
             }
             "frame_id" if fake => made(),
+            // It got the mode it asked for, named by none here (14.24.2).
+            "screen_info_id" if fake => {
+                let names = [self.str_value(""), self.str_value("Bgra8UnormSrgb")];
+                Ok(Value::List(Rc::new(Vec::from(names).into())))
+            }
             "draw_id" if fake => {
                 let count = match args.get(2) {
                     Some(Value::List(v)) => v.len(),

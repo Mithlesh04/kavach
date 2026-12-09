@@ -115,3 +115,11 @@ DrawState,
     std gpu.state_id(id: Int, what: Int, values: [Int])
 DrawUpdate,
     std gpu.update_id(id: Int, area: [Int], pixels: [UInt8])
+/// What a screen got (spec 14.24.2): screen `a`'s present mode, as
+/// `Present` names it, and its colour format, as `wgpu` names it.
+DrawScreenInfo,
+    std gpu.screen_info_id(id: Int) -> [String]
+/// What the GPU that draws can do (spec 14.24.5): its number, 1 when it
+/// is software, then its limits in `GpuLimits`' order (can fail).
+DrawLimits,
+    std gpu.limits_id() -> [Int] ! GpuError

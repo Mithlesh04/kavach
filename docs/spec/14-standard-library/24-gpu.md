@@ -31,6 +31,8 @@ fn main() ! Error uses Window {
 | `gpu.screen(win) -> Screen ! GpuError` | What draws into the window `win`, using the program's GPU |
 | `gpu.screen(win, samples: 4) -> Screen ! GpuError` | The same, each pixel drawn from 4 samples, so edges are smooth (14.24.1) |
 | `gpu.screen(win, present: Present.Mailbox) -> Screen ! GpuError` | The same, showing its frames as `present` says: `Vsync`, the default, `Mailbox` or `Immediate` (14.24.2) |
+| `gpu.screen(win, latency: 1) -> Screen ! GpuError` | The same, with at most `latency` frames waiting to be shown: 1 to 3, 2 when left out (14.24.2) |
+| `screen.present_mode: Present`, `screen.format: String` | The present mode the screen got, after any fall back, and the colour format of its pictures, as `wgpu` names it: `"Bgra8UnormSrgb"` (14.24.2) |
 | `screen.frame() -> Frame ! GpuError` | The next picture to draw, as big as the window is now. With `Present.Vsync`, the default, it waits for the screen's next refresh when the last picture isn't shown yet, so a loop of frames runs at the screen's rate (14.24.2) |
 | `frame.clear(r, g, b)` | Fills the picture with one color; each part is a `Float32` from 0 to 1, and a part outside that is a contract failure |
 | `frame.clear(r, g, b, a)` | The same with opacity `a`, from 0 to 1; 1 when left out. Below 1, what is behind shows through a transparent window (14.22.3), and a canvas keeps it: `frame.clear(0.0, 0.0, 0.0, 0.0)` |
@@ -53,6 +55,7 @@ fn main() ! Error uses Window {
 | `texture.width`, `texture.height: Int` | Its size in pixels |
 | `texture.channels: Int`, `texture.nearest: Bool`, `texture.edges: Edges` | Its bytes a pixel, 4 or 1, whether it is sampled to the nearest pixel, and what is past its edges, as it was made |
 | `texture.sample(u, v) -> (Float32, Float32, Float32, Float32)` | The texture's color at `u` (0 left, 1 right) and `v` (0 top, 1 bottom), blended between the nearest pixels; in a `gpu fragment fn` and on the CPU alike. The colour is linear, the sRGB pixels turned linear as the GPU reads them, and a spot past an edge read as its `edges` say (15.3) |
+| `gpu.limits() -> GpuLimits ! GpuError` | What the GPU that draws can do, and which GPU that is: one drawing fell back to too (14.24.5) |
 | `gpu.devices() -> [GpuDevice]` | Each GPU the program could use, the best first, as `system.gpus()` lists them (14.25): `GpuDevice(index:, name:, vendor:, kind:, backend:)`, `index` its number from 0, the rest as `GpuInfo`'s. Needs `Gpu` |
 | `gpu.on(device) { … }` | The block, with its GPU work on `device` (15.6): a block given to a call (4.8). Needs `Gpu` |
 | `gpu.run(kernel, n, args…)` | Runs the `gpu kernel fn` `kernel` for each number from 0 to `n - 1`, with `args` as its other parameters; its `inout` lists change, and stay in GPU memory (15.7). It doesn't wait for the GPU, and needs no capability. *Built on the CPU only:* for now it runs the numbers in order there, as with no GPU |
@@ -75,7 +78,7 @@ frame.draw(scene, ground)                    // a mesh drawn every frame: sent o
 - `frame.draw` without `instances:` or `shared:` that its pipeline's vertex fn takes is a compile error.
 - A texture's width and height are each 1 to 8192 pixels.
 - Choosing a GPU (15.6) needs `Gpu`, not `Window`: `gpu.devices()` and `gpu.on` draw nothing. `GpuKind` is `std.system`'s.
-- `gpu.screen_id`, `frame_id`, `clear_id`, `show_id`, `state_id`, `canvas_id`, `canvas_pixels_id`, `canvas_texture_id`, `texture_id`, `update_id` and `close_id` are what these are built on, by number.
+- `gpu.screen_id`, `screen_info_id`, `limits_id`, `frame_id`, `clear_id`, `show_id`, `state_id`, `canvas_id`, `canvas_pixels_id`, `canvas_texture_id`, `texture_id`, `update_id` and `close_id` are what these are built on, by number.
 - Under `kavach test`, a screen on a fake window (11.5) draws nowhere: its frames are accepted and dropped. Canvases are the real ones, so a test reads back what it drew (14.24.1).
 
 ## 14.24.1 Drawing for user interfaces
@@ -159,7 +162,25 @@ const screen = try gpu.screen(win, present: Present.Mailbox)
 - A mode the GPU lacks falls back as the table says, with no error. Which modes there are depends on the GPU, its driver and the window system, so a program asking for `Mailbox` runs everywhere, at the screen's rate where it must.
 - A loop that doesn't wait draws as fast as the GPU can, and uses its power for pictures nobody sees. A user interface that draws only when something changed (`Redraw`, 14.22.1) keeps `Vsync`.
 - A canvas has no present mode: its frames never wait (14.24.1).
-- Under `kavach test`, a screen on a fake window (11.5) takes any mode and draws nowhere, as before.
+- Under `kavach test`, a screen on a fake window (11.5) takes any mode and draws nowhere, as before. It takes any latency, and reports the mode it asked for and the format `"Bgra8UnormSrgb"`.
+
+**The mode and format a screen got.** `screen.present_mode` is the mode the screen got: the one asked for, or the one it fell back to. `screen.format` is the colour format of its pictures, as `wgpu` names it, the name `KAVACH_PAR_LOG` notes too (14.24.1). A screen takes an sRGB format where the GPU offers one, so the colours a program gives look as they should; `"Bgra8UnormSrgb"` on most systems. Both stay as they are while the screen lives, as the window changes size.
+
+```kavach
+const screen = try gpu.screen(win, present: Present.Mailbox)
+if screen.present_mode != Present.Mailbox {
+    print(`no mailbox here: {screen.present_mode}`)   // Vsync
+}
+```
+
+**Frames waiting to be shown.** While the GPU draws one picture, the pictures before it may wait to be shown. `latency:` is how many may wait at most: 1 to 3, 2 when left out. With 1, a frame's picture is drawn only once the one before it is shown, so what the player does shows a refresh sooner, and the GPU sometimes waits. With 3, the GPU waits least, and a picture shows later. Another number is a panic (a contract).
+
+```kavach
+const screen = try gpu.screen(win, latency: 1)   // a fighting game: input shows soonest
+```
+
+- The system takes `latency` as the most it should keep waiting; some keep one picture more, and the window system may add its own. A screen doesn't read back what it got.
+- A canvas has no latency: its frames are drawn when they are shown (14.24.1).
 
 ## 14.24.3 Drawing without a usable GPU
 
@@ -216,6 +237,38 @@ const flat = gpu.pipeline(corner, paint)
 - It is written only when it changed, and so that a program reading it never sees half a file. A file that can't be written is let go.
 - Under `kavach test`, nothing is read or written.
 
+## 14.24.5 What the GPU can do
+
+GPUs differ in how much they can do: how big a texture may be, how many textures a fragment fn reads, how much a list on the GPU holds. `gpu.limits()` says it for the program's GPU that draws, and which GPU that is, so a program chooses what to draw before it draws:
+
+```kavach
+use std.gpu
+
+fn shadow_size() -> Int ! GpuError uses Window {
+    const l = try gpu.limits()
+    if l.software {
+        return 512        // a software GPU (14.24.3) draws on the processor
+    }
+    l.texture_size.min(4096)
+}
+```
+
+| `GpuLimits` field | What it is |
+|---|---|
+| `device: Int` | The GPU that draws, by its number, as `gpu.devices()` lists them (15.6) |
+| `software: Bool` | Whether it is a software GPU (14.24.3): drawing fell back to it, as no other GPU opened, or a setting chose it |
+| `texture_size: Int` | The widest and highest texture it takes, in pixels |
+| `textures: Int` | The most textures one fragment fn reads |
+| `vertex_fields: Int` | The most fields a vertex and its instance have together (15.3) |
+| `buffer_bytes: Int` | The most bytes one list on the GPU holds |
+| `list_bytes: Int` | The most bytes of a list one `gpu fn` reads or writes at once |
+| `shared_bytes: Int` | The most bytes of a draw's shared value |
+
+- These are the GPU's own limits. Kavach's own rules still hold where they are smaller: a texture or canvas is at most 8192 pixels each way (14.24), and a vertex's fields are counted as 15.3 says.
+- With no GPU, not even a software one, it is `Unavailable`, as drawing is (14.24.3).
+- It opens the GPU that draws, as a canvas does, so it needs `Window` (14.24). Under `kavach test`, it is the real GPU's, as a canvas is.
+- `gpu.devices()[l.device]` gives that GPU's name and kind; listing them needs `Gpu` (15.6).
+
 ## Open questions
 
 - For a maintainer's review (14.24.1): a frame's clip, blending and mask are state the draws after them follow, not arguments of each draw, so `frame.draw` keeps its shape. The mask is one mark a pixel, not nested masks. A canvas needs `Window`, as `gpu.texture` does, though it opens no window. Pipelines' other forms are compiled at their first draw, not ahead.
@@ -224,5 +277,7 @@ const flat = gpu.pipeline(corner, paint)
 - Mipmaps made from `gpu.texture`'s pixels. GPU timers are in the trace (14.12).
 - KTX2 files supercompressed with Basis Universal (ETC1S, UASTC), which a GPU of any kind can read once they are turned into its blocks. Zstandard is read (14.24).
 - Reading image files into textures: left to packages, which give `gpu.texture` the pixels.
-- Choosing a screen's colour format, and reading back which present mode a screen got (14.24.2).
+- Choosing a screen's colour format (14.24.2): HDR output (a float format, a wider colour space) comes with it.
+- A GPU's memory for budgets (14.24.5): `wgpu` doesn't report it, and reading it needs each system's own calls in `unsafe` code (15.6). Left out until an engine needs it.
+- **For a maintainer's review** (14.24.2, 14.24.5): `screen.format` as `wgpu`'s name in a `String`, not a union of formats, as more come with HDR; `latency:` from 1 to 3, not read back; `gpu.limits()` needing `Window`, as the GPU that draws is opened, with six limits that drawing and `gpu fn`s meet today (no compute workgroup limits until `gpu.run` is built), and `software` and `device` saying what drawing fell back to.
 - **For a maintainer's review** ([decision 0157](../../decisions/0157-drawing-without-a-usable-gpu.md)): `present:` on `gpu.screen` with `Vsync`, `Mailbox` and `Immediate`, falling back with no error; drawing falling back to a software GPU by itself, while `map`s go to the CPU; `software` and `low-power` as values of `KAVACH_GPU` and `[run] gpu`, `low-power` never missing; low power as a setting of the program, not of a screen.

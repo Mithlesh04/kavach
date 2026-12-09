@@ -46,9 +46,11 @@ fn left_out(module: &str, name: &str, args: &crate::calls::Args<'_>) -> Option<A
         let zstd = matches!(args.get(1), Some((_, crate::value::Value::Int(2, _))));
         let answer = match (module, name) {
             ("window", "open_id") => Answer::Unavailable("WindowError", "windows"),
-            ("gpu", "screen_id" | "canvas_id" | "frame_id" | "texture_id" | "compressed_id") => {
-                Answer::Unavailable("GpuError", "GPU")
-            }
+            (
+                "gpu",
+                "screen_id" | "canvas_id" | "frame_id" | "texture_id" | "compressed_id"
+                | "limits_id",
+            ) => Answer::Unavailable("GpuError", "GPU"),
             (
                 "audio",
                 "play_id" | "listen_id" | "voice_id" | "stream_id" | "record_id" | "use_output_id",

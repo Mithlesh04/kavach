@@ -307,3 +307,36 @@ fn drawing_falls_back_to_a_software_gpu_or_says_there_is_none() {
         assert!(err.contains(&note), "native: {native}: {err}");
     }
 }
+
+/// Which GPU draws, and whether it is software, from `gpu.limits()`.
+const LIMITS: &str = "use std.gpu
+
+fn main() uses Window {
+    match gpu.limits() {
+        ok(l) => print(`{l.device} {l.software} {l.texture_size >= 2048}`),
+        err(GpuError.Unavailable(why)) => print(`unavailable: {why}`),
+        err(_) => print(\"bad texture\"),
+    }
+}
+";
+
+#[test]
+fn gpu_limits_say_when_drawing_fell_back_to_a_software_gpu() {
+    // A fake AMD GPU can't be opened: with nothing else, there are none.
+    let amd = "AMD Radeon RX 7900:0x1002:discrete:vulkan";
+    let none = "unavailable: this machine has no GPU, not even a software one\n";
+    for native in [false, true] {
+        let (out, err, _) = run(LIMITS, None, native, &[("KAVACH_FAKE_GPUS", amd)]);
+        assert_eq!(out, none, "native: {native}: {err}");
+    }
+    let Some(name) = software_gpu() else {
+        eprintln!("skipped: this machine has no software GPU (WARP, llvmpipe or lavapipe)");
+        return;
+    };
+    // With the machine's software GPU beside it, drawing falls back there.
+    let fake = format!("{amd};{name}:0x1414:software:vulkan");
+    for native in [false, true] {
+        let (out, err, _) = run(LIMITS, None, native, &[("KAVACH_FAKE_GPUS", &fake)]);
+        assert_eq!(out, "1 true true\n", "native: {native}: {err}");
+    }
+}

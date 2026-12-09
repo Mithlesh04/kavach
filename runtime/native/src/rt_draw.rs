@@ -71,6 +71,25 @@ crate::rt_data::entry!(kv_rt_draw, |op, a, b, c, _code, line| {
             Ok(px) => crate::rt_bytes::new_bytes(px, crate::rt::type_of(_code)),
             Err(why) => crate::rt::panic_with(&why, line),
         },
+        // The mode and format screen `a` got (spec 14.24.2).
+        RtOp::DrawScreenInfo => {
+            let list = crate::rt::type_of(_code);
+            let item = match crate::shapes::shape(list) {
+                Shape::List(t) => *t,
+                _ => crate::heap::first_of(&Shape::Str),
+            };
+            let names = draw::screen_info(a).map(|s| crate::shapes::new_str(s, item) as u64);
+            crate::heap::alloc_slots(list, 0, Vec::from(names))
+        }
+        // What the GPU that draws can do (spec 14.24.5).
+        RtOp::DrawLimits => match kavach_runtime_gpu::features::limits() {
+            Ok(l) => crate::heap::alloc_slots(
+                crate::rt::type_of(_code),
+                0,
+                l.into_iter().map(|v| v as u64).collect(),
+            ),
+            Err(why) => fail(&why),
+        },
         RtOp::DrawCanvasTexture => {
             draw::canvas_texture(a, b != 0).unwrap_or_else(|why| crate::rt::panic_with(&why, line))
         }

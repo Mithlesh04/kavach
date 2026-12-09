@@ -1,0 +1,13 @@
+// Rule: `gpu.limits()` gives the limits of the GPU that draws, as the GPU has them, and which GPU that is; or `GpuError.Unavailable` with no GPU, not even a software one.
+// Spec: 14.24.5
+// expect output: true
+
+use std.gpu
+
+fn main() uses Window, Console {
+    match gpu.limits() {
+        ok(l) => print(l.device >= 0 and l.texture_size >= 2048 and l.textures >= 16 and l.vertex_fields >= 16 and l.buffer_bytes > 0 and l.list_bytes > 0 and l.shared_bytes >= 16384),
+        err(GpuError.Unavailable(_)) => print(true),
+        err(_) => print(false),
+    }
+}

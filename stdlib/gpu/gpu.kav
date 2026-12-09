@@ -22,6 +22,14 @@ pub type Screen: Drop {
     id: Int
     window: Int
 
+    /// The present mode it got: the one asked for, or the one it fell
+    /// back to (spec 14.24.2).
+    pub present_mode: Present
+
+    /// Its pictures' colour format, as `wgpu` names it:
+    /// `"Bgra8UnormSrgb"` on most systems.
+    pub format: String
+
     /// The next picture to draw, as big as the window is now; with
     /// `Present.Vsync`, it waits for the screen's next refresh when the
     /// last picture isn't shown yet.
@@ -116,13 +124,18 @@ pub type Present = Vsync | Mailbox | Immediate
 
 /// What draws into the window `win`, using the program's GPU, with
 /// `samples` samples a pixel (1, or 4 for smooth edges), showing its
-/// frames as `present` says.
-pub fn screen(win: AppWindow, samples: Int = 1, present: Present = Present.Vsync) -> Screen ! GpuError uses Window
+/// frames as `present` says, with at most `latency` frames waiting to
+/// be shown.
+pub fn screen(win: AppWindow, samples: Int = 1, present: Present = Present.Vsync, latency: Int = 2) -> Screen ! GpuError uses Window
     require samples == 1 or samples == 4
+    require latency >= 1 and latency <= 3
 {
     const n = win.number()
-    const id = try gpu.screen_id(n, samples + 8 * present_number(present))
-    Screen(id: id, window: n)
+    const id = try gpu.screen_id(n, samples + 8 * present_number(present) + 32 * latency)
+    // The mode it got, and its format; a fake window's screen (spec
+    // 11.5) names no mode: it got the one asked for.
+    const got = gpu.screen_info_id(id)
+    Screen(id: id, window: n, present_mode: Present.parse(got[0]) ?? present, format: got[1])
 }
 
 /// The runtime's number for `present`, in the order of `Present`.
@@ -347,6 +360,41 @@ pub fn update(inout t: Texture, x: Int, y: Int, width: Int, height: Int, pixels:
 pub fn compressed_texture(file: Bytes, edges: Edges = Edges.Clamp) -> Texture ! GpuError uses Window {
     const parts = try gpu.compressed_id(file, edges_number(edges))
     Texture(id: parts[0], width: parts[1], height: parts[2], pixels: [], gpu_only: true, edges: edges)
+}
+
+/// What the GPU that draws can do (spec 14.24.5), and which GPU it is.
+pub type GpuLimits {
+    /// Its number, as `gpu.devices()` lists them.
+    pub device: Int
+
+    /// Whether it is a software GPU, which drawing fell back to or a
+    /// setting chose (spec 14.24.3).
+    pub software: Bool
+
+    /// The widest and highest texture, in pixels.
+    pub texture_size: Int
+
+    /// The most textures one fragment fn reads.
+    pub textures: Int
+
+    /// The most fields of a vertex and its instance together.
+    pub vertex_fields: Int
+
+    /// The most bytes of one list on the GPU.
+    pub buffer_bytes: Int
+
+    /// The most bytes of a list one `gpu fn` reads or writes at once.
+    pub list_bytes: Int
+
+    /// The most bytes of a draw's shared value.
+    pub shared_bytes: Int
+}
+
+/// What the GPU that draws can do, and which GPU it is: one drawing
+/// fell back to too (spec 14.24.5).
+pub fn limits() -> GpuLimits ! GpuError uses Window {
+    const l = try gpu.limits_id()
+    GpuLimits(device: l[0], software: l[1] == 1, texture_size: l[2], textures: l[3], vertex_fields: l[4], buffer_bytes: l[5], list_bytes: l[6], shared_bytes: l[7])
 }
 
 /// One GPU the program could use: its number from 0, as `system.gpus()`

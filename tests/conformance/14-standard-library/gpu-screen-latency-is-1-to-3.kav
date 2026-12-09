@@ -1,0 +1,11 @@
+// Rule: A screen's `latency:`, the most frames waiting to be shown, is 1 to 3; another number is a panic (a contract), and one known while compiling a compile error (7.7).
+// Spec: 14.24.2, 7.7
+// expect compile error
+
+use std.window
+use std.gpu
+
+fn main() ! Error uses Window {
+    const win = try window.open("Kavach", 320, 200)
+    const screen = try gpu.screen(win, latency: 4)   // error: always breaks
+}

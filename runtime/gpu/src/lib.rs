@@ -20,6 +20,7 @@ mod choice;
 mod device;
 mod devices;
 pub mod draw;
+pub mod features;
 mod layout;
 mod picture;
 mod pipelines;

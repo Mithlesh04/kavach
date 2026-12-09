@@ -14,16 +14,28 @@ pub enum Present {
     Immediate,
 }
 
-/// A screen's samples a pixel and present mode, from the one number
-/// `gpu.screen_id` takes: `samples + 8 * mode`.
-pub fn screen_options(options: i64) -> (u32, Present) {
+/// A screen's samples a pixel, present mode and latency (the most frames
+/// waiting to be shown, 1 to 3), from the one number `gpu.screen_id`
+/// takes: `samples + 8 * mode + 32 * latency`.
+pub fn screen_options(options: i64) -> (u32, Present, u32) {
     let samples = u32::try_from(options.rem_euclid(8)).unwrap_or(1);
-    let present = match options.div_euclid(8) {
+    let present = match options.div_euclid(8).rem_euclid(4) {
         1 => Present::Mailbox,
         2 => Present::Immediate,
         _ => Present::Vsync,
     };
-    (samples, present)
+    let latency = u32::try_from(options.div_euclid(32).clamp(1, 3)).unwrap_or(2);
+    (samples, present, latency)
+}
+
+/// The name `Present` gives the mode `mode` (spec 14.24.2): `Fifo`, which
+/// a screen gets when it asks for `Vsync` or falls back, is `Vsync`.
+pub(crate) fn name(mode: wgpu::PresentMode) -> &'static str {
+    match mode {
+        wgpu::PresentMode::Mailbox => "Mailbox",
+        wgpu::PresentMode::Immediate => "Immediate",
+        _ => "Vsync",
+    }
 }
 
 /// The mode a screen gets when it asks for `wanted` and the GPU offers
@@ -47,15 +59,31 @@ mod tests {
     #[test]
     fn one_number_holds_the_samples_and_the_present_mode() {
         let table = [
-            (1, (1, Present::Vsync)),
-            (4, (4, Present::Vsync)),
-            (9, (1, Present::Mailbox)),
-            (20, (4, Present::Immediate)),
-            (3, (3, Present::Vsync)),
-            (8 * 7 + 1, (1, Present::Vsync)),
+            (1 + 32 * 2, (1, Present::Vsync, 2)),
+            (4 + 32, (4, Present::Vsync, 1)),
+            (9 + 32 * 3, (1, Present::Mailbox, 3)),
+            (20 + 32 * 2, (4, Present::Immediate, 2)),
+            (3 + 32, (3, Present::Vsync, 1)),
+            (8 * 3 + 1 + 32, (1, Present::Vsync, 1)),
+            // A latency past 1 to 3 is held to it; the contract keeps it so.
+            (1, (1, Present::Vsync, 1)),
+            (1 + 32 * 9, (1, Present::Vsync, 3)),
         ];
         for (options, want) in table {
             assert_eq!(screen_options(options), want, "{options}");
+        }
+    }
+
+    #[test]
+    fn a_screen_names_the_mode_it_got_as_present_does() {
+        let table = [
+            (M::Fifo, "Vsync"),
+            (M::FifoRelaxed, "Vsync"),
+            (M::Mailbox, "Mailbox"),
+            (M::Immediate, "Immediate"),
+        ];
+        for (mode, want) in table {
+            assert_eq!(name(mode), want, "{mode:?}");
         }
     }
 
