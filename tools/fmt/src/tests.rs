@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-use super::format;
+use super::{format, layout};
 
 /// (input, formatted) pairs.
 const CASES: &[(&str, &str)] = &[
@@ -93,10 +93,12 @@ const big = a >>
     ),
 ];
 
+/// The layout alone: `a >` at a line's end doesn't parse, but its line
+/// still continues.
 #[test]
 fn formats_layout_only() {
     for (input, want) in CASES {
-        assert_eq!(format(input).as_deref(), Ok(*want), "input: {input:?}");
+        assert_eq!(layout(input).as_deref(), Ok(*want), "input: {input:?}");
     }
 }
 
@@ -115,8 +117,8 @@ fn triple_quotes_are_not_formatted() {
 #[test]
 fn formatting_twice_changes_nothing() {
     for (input, _) in CASES {
-        let once = format(input).unwrap();
-        assert_eq!(format(&once).unwrap(), once, "input: {input:?}");
+        let once = layout(input).unwrap();
+        assert_eq!(layout(&once).unwrap(), once, "input: {input:?}");
     }
 }
 

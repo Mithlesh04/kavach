@@ -88,6 +88,12 @@ pub fn format(src: &str) -> Result<String, String> {
         let line = src[..e.span.start as usize].matches('\n').count() + 1;
         return Err(format!("line {line}: {}", e.message));
     }
+    layout(&src)
+}
+
+/// The lines of `src` laid out in the one style, whether or not it parses.
+fn layout(src: &str) -> Result<String, String> {
+    let src = src.replace("\r\n", "\n");
     let lexed = lex(&src);
     let tokens: Vec<&Token> = lexed
         .tokens
