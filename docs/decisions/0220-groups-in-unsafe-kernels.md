@@ -1,6 +1,6 @@
 # 0220. Groups in unsafe kernels
 
-- **Status:** Proposed (built 2026-12-09; for a maintainer's review)
+- **Status:** Accepted by a maintainer (2026-12-09); built 2026-12-09
 - **Date:** 2026-12-09
 - **Changes:** spec [15.9](../spec/15-gpu/09-groups-in-unsafe-kernels.md), new; extends [0172](0172-lists-kept-on-the-gpu.md)
 

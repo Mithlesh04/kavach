@@ -40,8 +40,8 @@ A group's own number is `i / g.size`, and its first number `i - g.local`. Its fi
 
 **Running one.** `gpu.run(f, n, …, group: size)` runs it in groups of `size` numbers; `group:` comes after the kernel's arguments, as a named argument does (3.2). It is given for an unsafe kernel, and for no other one: either mistake is a compile error.
 
-- `size` is 1 to 256, the most every GPU runs in one group; `n` is a whole number of groups: 0, `size`, `2 * size`… Either otherwise is a panic (a contract): `contract failed: require group >= 1 and group <= 256 and n % group == 0, the groups gpu.run runs` (the wording is for a maintainer's review). So every number of every group runs, and the kernel checks its lists' lengths itself, as `sums` does.
-- No `unsafe { … }` is needed around the call: the kernel's author vouches for it, and a wrong size can't break memory, as every index is checked (for a maintainer's review).
+- `size` is 1 to 256, the most every GPU runs in one group; `n` is a whole number of groups: 0, `size`, `2 * size`… Either otherwise is a panic (a contract): `contract failed: require group >= 1 and group <= 256 and n % group == 0, the groups gpu.run runs` (the wording was accepted by a maintainer, 2026-12-09). So every number of every group runs, and the kernel checks its lists' lengths itself, as `sums` does.
+- No `unsafe { … }` is needed around the call: the kernel's author vouches for it, and a wrong size can't break memory, as every index is checked (accepted by a maintainer, 2026-12-09).
 - Everything else is as 15.7 says: where it runs, the program's order, `KAVACH_GPU=check`.
 
 **Group memory.** `let part = gpu.group_memory<T>(n)` is a list of `n` items of `T`: a number or `Bool`, or a record or tuple of 1 to 8 of them. Each group has its own, shared by its numbers, and all zeros (`false` for a `Bool`) when the group starts.

@@ -114,7 +114,7 @@ frame.draw(tiles, square, textures: [waves])       // drawn as the kernel left i
 - `store` works only in a `gpu kernel fn`, on a texture it takes. A kernel only stores into its textures: reading them (`sample`) is a fragment fn's. Both are compile errors.
 - A pixel outside the texture is a panic (a contract), with the CPU's message and line, as an item out of range is.
 - The texture is one `gpu.texture` made of four channels of 8 bits (14.24). Storing into one of one channel or of 16-bit parts, a compressed texture or a canvas's, or on a GPU that can't write textures (one reached through OpenGL), is a panic.
-- The pixels change in the GPU's copy of the texture, which draws read. Its mipmaps (14.24.1) are made again before its next draw. The pixels the texture keeps for `sample` on the CPU (14.24) stay as it was made and as `gpu.update` changed them. **(For a maintainer's review, 2026-12-09.)**
+- The pixels change in the GPU's copy of the texture, which draws read. Its mipmaps (14.24.1) are made again before its next draw. The pixels the texture keeps for `sample` on the CPU (14.24) stay as it was made and as `gpu.update` changed them. **(Accepted by a maintainer, 2026-12-09.)**
 - The kernel runs on the GPU the texture is on, the one that draws (14.24), however little its work; its lists go there. When the CPU runs it (with `KAVACH_GPU=off`, or as the list under **Kernels** says), each `store` sets the pixel in the GPU's copy at once, so it gives the same pixels. `KAVACH_GPU=check` doesn't compare it.
 - Like `gpu.update` (14.24.1), it changes the texture for a frame not shown yet that draws it.
 
