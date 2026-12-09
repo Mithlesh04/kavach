@@ -164,7 +164,14 @@ fn a_gpu_fn_takes_an_inverse_only_with_a_fallback() {
             "const n = m.mat3().inverse() ?? Mat3.identity()\n    v * n.c0.x",
             "",
         ),
-        ("const u = m.inverse()\n    v", "a `Mat4<Float32>?`"),
+        (
+            "const u = m.inverse()\n    v",
+            "a `Mat4<Float32>?`, and a `gpu fn` uses `m.inverse()` only with `?? fallback`, the value when the matrix has no inverse: write `m.inverse() ?? Mat4.identity()`",
+        ),
+        (
+            "const u = m.mat3().inverse()\n    v",
+            "write `m.inverse() ?? Mat3.identity()`",
+        ),
         (
             "const k: Float32? = none\n    v * (k ?? 1.0)",
             "a `Float32?`",

@@ -51,7 +51,7 @@ fn worth_it(kernel: &str, n: usize) -> bool {
 crate::rt_data::entry!(kv_rt_gpu, |op, a, b, c, code, line| match op {
     RtOp::GpuMap => map(a, b, c, code, line, false),
     RtOp::GpuMapStay => map(a, b, c, code, line, true),
-    RtOp::GpuFetch => fetch(a),
+    RtOp::GpuFetch => fetch(a, line),
     RtOp::GpuSum | RtOp::GpuMin | RtOp::GpuMax => reduce::reduce(op, a, b, c, code, line),
     RtOp::GpuReduced => reduce::reduced(),
     RtOp::GpuSumLater | RtOp::GpuMinLater | RtOp::GpuMaxLater => {
@@ -303,7 +303,7 @@ fn map(list: i64, closure: i64, text: i64, code: i64, line: i32, stay: bool) -> 
     if kernel.is_empty() || !wanted || n == 0 {
         // The CPU reads it next.
         if range.is_none() {
-            fetch(list);
+            fetch(list, line);
         }
         release(list);
         release(closure);
@@ -388,7 +388,7 @@ fn map(list: i64, closure: i64, text: i64, code: i64, line: i32, stay: bool) -> 
     }
     // The CPU runs it next, or too with `KAVACH_GPU=check`.
     if (res.is_err() || checking) && range.is_none() {
-        fetch(list);
+        fetch(list, line);
     }
     release(list);
     match res {

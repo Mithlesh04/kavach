@@ -92,7 +92,7 @@ pub(super) fn add(op: RtOp, list: i64, closure: i64, text: i64, code: i64, line:
         }),
         _ => {
             // The CPU reads the list.
-            fetch(list);
+            fetch(list, line);
             None
         }
     };
@@ -214,7 +214,7 @@ fn finish(round: Round) {
                 Some((items, true)) => bring_back(list, items),
                 Some(_) => {}
                 None => {
-                    fetch(list);
+                    fetch(list, round.line);
                 }
             }
             GIVEN.set((0, list));

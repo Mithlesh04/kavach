@@ -101,15 +101,15 @@ impl Drop for Resident {
 /// `list`'s items in GPU memory, when they are kept there, with the
 /// items set since sent over. A slice not made yet is made now.
 pub(crate) fn resident(list: i64) -> Option<kavach_runtime_gpu::Resident> {
-    let items = made_now(list)?;
+    let items = made_now(list, 0)?;
     flush(list);
     Some(items)
 }
 
 /// `list`'s items in GPU memory, as `resident`, without sending the items
-/// set since; noted as used now.
-fn made_now(list: i64) -> Option<kavach_runtime_gpu::Resident> {
-    drop_lost(list);
+/// set since; noted as used now. A panic for items lost names `line`.
+fn made_now(list: i64, line: i32) -> Option<kavach_runtime_gpu::Resident> {
+    drop_lost(list, line);
     let (items, view) = RESIDENT.with(|r| {
         let mut r = r.borrow_mut();
         let k = r.0.iter_mut().find(|k| k.list == list)?;
@@ -131,8 +131,9 @@ fn made_now(list: i64) -> Option<kavach_runtime_gpu::Resident> {
 
 /// Lets go of `list`'s items in GPU memory when that GPU was lost (spec
 /// 15.6), so the CPU's copy is sent again; when they were only there,
-/// the program can't go on: a panic naming the loss.
-fn drop_lost(list: i64) {
+/// the program can't go on: a panic naming the loss and `line`, the
+/// program's line that reads them (0 when no line is known).
+fn drop_lost(list: i64, line: i32) {
     let lost = RESIDENT.with(|r| {
         let kept = &mut r.borrow_mut().0;
         let at = (kept.iter()).position(|k| k.list == list && k.items.is_lost())?;
@@ -143,7 +144,7 @@ fn drop_lost(list: i64) {
     });
     match lost {
         Some(Some(k)) => release(k.list),
-        Some(None) => panic_with(kavach_runtime_gpu::lost::LIST_LOST, 0),
+        Some(None) => panic_with(kavach_runtime_gpu::lost::LIST_LOST, line),
         None => {}
     }
 }
@@ -151,7 +152,7 @@ fn drop_lost(list: i64) {
 /// `list`, a slice not made yet, and the items of its list it reads in
 /// place.
 pub(super) fn view_of(list: i64) -> Option<(kavach_runtime_gpu::Resident, View)> {
-    drop_lost(list);
+    drop_lost(list, 0);
     RESIDENT.with(|r| {
         let r = r.borrow();
         let k = r.0.iter().find(|k| k.list == list)?;
@@ -310,7 +311,7 @@ pub(super) fn flush(list: i64) {
 /// table's hold doesn't count), no slice not made yet reads them, and no
 /// frame not shown yet draws them.
 pub(super) fn for_write(list: i64) -> Option<(kavach_runtime_gpu::Resident, bool, bool)> {
-    let items = made_now(list)?;
+    let items = made_now(list, 0)?;
     let (stale, drawn) = RESIDENT.with(|r| {
         let r = r.borrow();
         let k = r.0.iter().find(|k| k.list == list)?;
@@ -386,13 +387,14 @@ pub(super) fn set_most(list: i64, most: u32) {
     });
 }
 
-/// `list`, with its items written here if they were only on the GPU.
-pub(super) fn fetch(list: i64) -> i64 {
+/// `list`, with its items written here if they were only on the GPU;
+/// `line`, the program's line that reads it, or 0.
+pub(super) fn fetch(list: i64, line: i32) -> i64 {
     if !only_on_gpu(list) {
         return list;
     }
     // Made and sent outside the table: making room may change it.
-    let Some(items) = made_now(list) else {
+    let Some(items) = made_now(list, line) else {
         return list;
     };
     flush(list);
@@ -450,7 +452,7 @@ pub(super) fn bring_back(list: i64, items: &kavach_runtime_gpu::Resident) {
 /// (and nothing lets go of it to make room). With whether they are only
 /// there.
 pub(super) fn take_alone(list: i64) -> Option<(kavach_runtime_gpu::Resident, bool)> {
-    drop_lost(list);
+    drop_lost(list, 0);
     if obj(list).rc != 2 || drawn(list) {
         return None;
     }

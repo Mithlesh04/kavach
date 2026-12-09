@@ -29,7 +29,7 @@ pub(super) fn run(values: i64, lists: i64, text: i64, line: i32, stay: bool) -> 
     let done = |ran: i64| {
         if ran == 0 {
             for &l in &held {
-                fetch(l);
+                fetch(l, line);
             }
         }
         release(values);
@@ -97,7 +97,7 @@ pub(super) fn run(values: i64, lists: i64, text: i64, line: i32, stay: bool) -> 
             for ((&l, r), &(written, _)) in held.iter().zip(kept).zip(&kinds) {
                 kept::after_run(l, r, written);
                 if written && !stay {
-                    fetch(l);
+                    fetch(l, line);
                 }
             }
             done(1)
@@ -165,7 +165,7 @@ fn info_words(values: i64) -> Vec<u32> {
 fn check(kernel: &str, n: usize, held: &[i64], info: &[u32], line: i32) {
     let sent: Vec<Vec<u8>> = (held.iter())
         .map(|&l| {
-            fetch(l);
+            fetch(l, line);
             let item = crate::flat::item_type(obj(l).ty());
             let len = crate::heap::list_len_items_pub(l);
             with_kernel_bytes(l, item, len, <[u8]>::to_vec)

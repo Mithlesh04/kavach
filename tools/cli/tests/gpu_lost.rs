@@ -193,7 +193,7 @@ fn a_screen_on_a_lost_gpu_is_made_again_and_shows() {
 }
 
 #[test]
-fn a_list_only_on_a_lost_gpu_panics_naming_the_loss() {
+fn a_list_only_on_a_lost_gpu_panics_naming_the_loss_and_line() {
     // The interpreter runs GPU maps on the CPU: nothing is only there.
     let env = [("KAVACH_FAKE_GPU_LOSS", "1"), ("KAVACH_GPU", "on")];
     let (got, err, ok) = run(ONLY_THERE, false, &env);
@@ -210,4 +210,6 @@ fn a_list_only_on_a_lost_gpu_panics_naming_the_loss() {
         err.contains("the GPU holding this list's items was lost"),
         "{err}"
     );
+    // The panic names the line that reads the list, `print(ys[0])`.
+    assert!(err.contains("main.kav:22"), "{err}");
 }

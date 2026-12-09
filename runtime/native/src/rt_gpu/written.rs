@@ -27,7 +27,7 @@ fn before_set(list: i64, i: i64) -> Option<i64> {
     let n = crate::heap::list_len_items_pub(list);
     if i < 0 || i as usize >= n {
         // The CPU's copy panics, with its items brought back first.
-        super::fetch(list);
+        super::fetch(list, 0);
         return None;
     }
     let (items, stale, in_place) = for_write(list)?;
@@ -49,7 +49,7 @@ fn before_set(list: i64, i: i64) -> Option<i64> {
         .then(|| kavach_runtime_gpu::slice(&items, 0, 1, n, width).ok())
         .flatten();
     let Some(copy) = copy else {
-        super::fetch(list);
+        super::fetch(list, 0);
         return None;
     };
     let made = match width {
@@ -133,7 +133,7 @@ pub(crate) fn check_indices(list: i64, vertices: usize) -> Result<(), String> {
 
 /// The items of index list `list`, read on the CPU.
 fn indices(list: i64) -> Vec<u32> {
-    super::fetch(list);
+    super::fetch(list, 0);
     let item = match shape(obj(list).ty()) {
         Shape::List(t) => *t,
         _ => Type::I64,

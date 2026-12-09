@@ -88,7 +88,7 @@ pub(super) fn reduce(op: RtOp, list: i64, closure: i64, text: i64, code: i64, li
     } = plan(op, list, closure, text);
     // The CPU reads the list unless the GPU gives the value.
     let cpu = |list: i64| {
-        fetch(list);
+        fetch(list, line);
         release(list);
         0
     };

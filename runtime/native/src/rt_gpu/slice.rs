@@ -24,7 +24,7 @@ pub(super) fn slice(list: i64, words: i64, code: i64, line: i32, stay: bool) -> 
         release(list);
         return made;
     }
-    fetch(list);
+    fetch(list, line);
     crate::rt_slices::slice_list(list, &part, code, line)
 }
 

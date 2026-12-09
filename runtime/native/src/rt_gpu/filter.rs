@@ -35,7 +35,7 @@ pub(super) fn filter(list: i64, closure: i64, text: i64, code: i64, line: i32, s
     release(closure);
     if !wanted {
         // The CPU reads it next.
-        fetch(list);
+        fetch(list, line);
         release(list);
         return 0;
     }
@@ -72,7 +72,7 @@ pub(super) fn filter(list: i64, closure: i64, text: i64, code: i64, line: i32, s
             made
         }
         Err(GpuError::Unavailable) => {
-            fetch(list);
+            fetch(list, line);
             release(list);
             0
         }

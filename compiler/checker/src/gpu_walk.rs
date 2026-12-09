@@ -229,11 +229,25 @@ impl<'t> Walk<'t> {
                 self.errors.push((e.span, why.to_string()));
                 return;
             }
+            let shown = c.show(t);
+            // `m.inverse()` without its `?? fallback` (spec 15.1).
+            if self.vec_inverse(c, e) {
+                let mat = if shown.starts_with("Mat3") {
+                    "Mat3"
+                } else {
+                    "Mat4"
+                };
+                let a = crate::op_impls::a_shown(&shown);
+                let why = format!(
+                    "this is {a}, and a `gpu fn` uses `m.inverse()` only with `?? fallback`, the value when the matrix has no inverse: write `m.inverse() ?? {mat}.identity()` (spec 15.1)"
+                );
+                self.errors.push((e.span, why));
+                return;
+            }
             if self.told.contains(t) {
                 return;
             }
             self.told.push(t.clone());
-            let shown = c.show(t);
             self.errors.push((
                 e.span,
                 format!(
