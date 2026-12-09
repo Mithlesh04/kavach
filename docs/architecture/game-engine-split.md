@@ -13,6 +13,8 @@ The rule it checks (a maintainer, 2026-12-09): keep Kavach things, and the small
 | **Game** | Rules and content |
 | **Service** | Servers: relay, voice, analytics |
 
+"Common" means usable outside games too (a maintainer, 2026-12-10). Such pieces live in Kavach's `std`, as `std.tensor` does: vector maths, pictures, sound, video and GPU compute. Only game-specific policy and systems go to the engine.
+
 ## Summary
 
 - **Nothing built in Kavach has to move out.** Every item below is core or a small common piece, and none holds engine policy: there is no renderer, camera, scene, entity system, input actions, tone mapping, spatialiser, bus or reverb in `runtime/` or `stdlib/`.
