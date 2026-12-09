@@ -373,3 +373,43 @@ pub fn locals_mut(block: &mut Block, f: &mut impl FnMut(&mut Local)) {
         _ => {}
     });
 }
+
+/// The expressions and blocks right inside `e`.
+pub fn kids(e: &Expr) -> (Vec<&Expr>, Vec<&Block>) {
+    use ExprKind as K;
+    match &e.kind {
+        K::Assign(_, x)
+        | K::Unary(_, x)
+        | K::Convert(x, _)
+        | K::Some(x)
+        | K::IsSome(x)
+        | K::Unwrap(x)
+        | K::GetField(x, _)
+        | K::HasVariant(x, _)
+        | K::Parse(x)
+        | K::Fail(x) => (vec![x], vec![]),
+        K::Binary(_, a, b)
+        | K::Fast(_, a, b)
+        | K::And(a, b)
+        | K::Or(a, b)
+        | K::Index(a, b)
+        | K::InRange(a, b)
+        | K::Context(a, b)
+        | K::SetField(a, _, b) => (vec![a, b], vec![]),
+        K::Format(items)
+        | K::List(items)
+        | K::Tuple(items)
+        | K::Call(_, items)
+        | K::Rt(_, items)
+        | K::Record { fields: items, .. }
+        | K::Closure {
+            captures: items, ..
+        } => (items.iter().collect(), vec![]),
+        K::CallValue(callee, args) => (std::iter::once(&**callee).chain(args).collect(), vec![]),
+        K::Map(pairs) => (pairs.iter().flat_map(|(k, v)| [k, v]).collect(), vec![]),
+        K::If(cond, then, otherwise) => (vec![cond], vec![then, otherwise]),
+        K::Block(b) => (vec![], vec![b]),
+        K::Fallback(fast, slow) => (vec![], vec![fast, slow]),
+        _ => (vec![], vec![]),
+    }
+}

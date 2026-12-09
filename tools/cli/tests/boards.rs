@@ -105,7 +105,84 @@ const RUNS: &[(&str, &str, &str, i32)] = &[
         "10\npanic: stack overflow: calls are nested too deeply (spec 3.8)\n",
         101,
     ),
+    ("records", RECORDS, RECORDS_PRINT, 0),
 ];
+
+/// Records, tuples, unions, optionals and errors, kept by value.
+const RECORDS: &str = r#"type Point {
+    x: Int32
+    y: Int32
+}
+
+type Mode = Off | On | Blink
+
+type Shape = Dot(at: Point) | Line(from: Point, len: Int)
+
+type Bad = TooBig | Odd(n: Int)
+
+fn move(p: Point, dx: Int32) -> Point {
+    Point(x: p.x + dx, y: p.y)
+}
+
+fn pick(n: Int) -> Int? {
+    if n > 0 {
+        return n
+    }
+    none
+}
+
+fn half(n: Int) -> Int ! Bad {
+    if n % 2 != 0 {
+        fail Bad.Odd(n: n)
+    }
+    n / 2
+}
+
+fn twice(n: Int) -> Int ! Bad {
+    const h = try half(n)
+    h * 2
+}
+
+fn corner(s: Shape) -> Point {
+    match s {
+        Shape.Dot(at) => at,
+        Shape.Line(from: f, len: _) => f,
+    }
+}
+
+fn main() {
+    let p = Point(x: 1, y: 2)
+    p = move(p, 3)
+    p.y = 9
+    print(p)
+    print(p.x)
+    const m = Mode.On
+    match m {
+        Mode.Off => print("off"),
+        Mode.On => print("on"),
+        Mode.Blink => print("blink"),
+    }
+    const t = (3, 'k')
+    print(t.0)
+    print(t)
+    const s = Shape.Line(from: p, len: 4)
+    print(s)
+    print(corner(s).y)
+    if let v = pick(5) {
+        print(v)
+    }
+    print(pick(-1))
+    print(twice(6) catch _ => 0)
+    const e = twice(7) catch err => match err {
+        Bad.Odd(n) => n * 100,
+        Bad.TooBig => 1,
+    }
+    print(e)
+    print(p == Point(x: 4, y: 9), p == move(p, 1))
+}
+"#;
+
+const RECORDS_PRINT: &str = "Point(x: 4, y: 9)\n4\non\n3\n(3, 'k')\nLine(from: Point(x: 4, y: 9), len: 4)\n9\n5\nnone\n6\n700\ntrue false\n";
 
 #[test]
 fn programs_run_on_the_board() {
@@ -157,14 +234,17 @@ fn what_needs_the_heap_is_refused_at_its_line() {
     let mut wrong = Vec::new();
     for (name, main, why) in REFUSED {
         let dir = project(&format!("refused-{name}"), main);
-        let out = kavach(&dir, &["build", "main.kav"], None);
-        let stderr = String::from_utf8_lossy(&out.stderr);
-        let at_line = stderr.contains("main.kav:2") || stderr.contains("main.kav:3");
-        if out.status.code() != Some(1) || !stderr.contains(why) || !at_line {
-            wrong.push(format!(
-                "{name}: exit {:?}, said {stderr:?}, want {why:?}",
-                out.status.code()
-            ));
+        // `kavach check` refuses what `kavach build` does.
+        for command in ["build", "check"] {
+            let out = kavach(&dir, &[command, "main.kav"], None);
+            let stderr = String::from_utf8_lossy(&out.stderr);
+            let at_line = stderr.contains("main.kav:2") || stderr.contains("main.kav:3");
+            if out.status.code() != Some(1) || !stderr.contains(why) || !at_line {
+                let code = out.status.code();
+                wrong.push(format!(
+                    "{command} {name}: exit {code:?}, said {stderr:?}, want {why:?}"
+                ));
+            }
         }
         let _ = std::fs::remove_dir_all(&dir);
     }

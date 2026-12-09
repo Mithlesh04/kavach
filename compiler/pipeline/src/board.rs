@@ -28,17 +28,26 @@ pub enum BoardError {
 /// it need something a board doesn't have.
 pub fn board_program(c: &Compiled) -> Result<Program, BoardError> {
     let mut plain = kavach_lower::lower_without_passes(c).map_err(BoardError::Unsupported)?;
-    kavach_kir::no_heap::strip_start(&mut plain);
-    let refused = kavach_kir::no_heap::check(&plain);
+    let refused = for_a_board(&mut plain);
     if !refused.is_empty() {
         return Err(BoardError::NoHeap(refused));
     }
     let mut fast = kavach_lower::lower_with(c, &[]).map_err(BoardError::Unsupported)?;
-    kavach_kir::no_heap::strip_start(&mut fast);
-    Ok(match kavach_kir::no_heap::check(&fast).is_empty() {
+    Ok(match for_a_board(&mut fast).is_empty() {
         true => fast,
         false => plain,
     })
+}
+
+/// `program` as a board keeps it (values by value, no `--version`
+/// text), and the lines the `no_heap` profile refuses.
+fn for_a_board(program: &mut Program) -> Vec<(u32, String)> {
+    let mut refused = kavach_kir::by_value::run(program);
+    kavach_kir::no_heap::strip_start(program);
+    refused.extend(kavach_kir::no_heap::check(program));
+    refused.sort_by_key(|(line, _)| *line);
+    refused.dedup_by_key(|(line, _)| *line);
+    refused
 }
 
 /// Builds `c` for `board` into the ELF file `out`.

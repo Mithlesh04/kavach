@@ -10,7 +10,7 @@
 
 use crate::func::FnEmit;
 use crate::module::llvm_type;
-use kavach_kir::{Expr, ExprKind, RtOp};
+use kavach_kir::{Expr, ExprKind, RtOp, Type};
 
 impl FnEmit<'_> {
     /// `e` when it is one of the two ops; `None` for anything else.
@@ -28,14 +28,27 @@ impl FnEmit<'_> {
         if *op == RtOp::InoutStash {
             let ty = args[1].ty;
             let v = self.expr(&args[1])?;
-            let wide = self.widen(&v, ty);
+            // A float goes as its bits (a board's results, `by_value.rs`).
+            let wide = match ty {
+                Type::F64 => self.val(format!("bitcast double {v} to i64")),
+                Type::F32 => {
+                    let bits = self.val(format!("bitcast float {v} to i32"));
+                    self.val(format!("zext i32 {bits} to i64"))
+                }
+                _ => self.widen(&v, ty),
+            };
             self.ins(format!("store i64 {wide}, ptr {at}"));
             return Some(None);
         }
         let v = self.val(format!("load i64, ptr {at}"));
-        Some(Some(match llvm_type(e.ty) {
-            "i64" => v,
-            t => self.val(format!("trunc i64 {v} to {t}")),
+        Some(Some(match (e.ty, llvm_type(e.ty)) {
+            (Type::F64, _) => self.val(format!("bitcast i64 {v} to double")),
+            (Type::F32, _) => {
+                let bits = self.val(format!("trunc i64 {v} to i32"));
+                self.val(format!("bitcast i32 {bits} to float"))
+            }
+            (_, "i64") => v,
+            (_, t) => self.val(format!("trunc i64 {v} to {t}")),
         }))
     }
 }

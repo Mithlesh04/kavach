@@ -19,6 +19,8 @@ const ON_A_BOARD: &[RtOp] = &[
     RtOp::PtrWrite,
     RtOp::PtrReadVolatile,
     RtOp::PtrWriteVolatile,
+    RtOp::InoutStash,
+    RtOp::InoutTake,
 ];
 
 /// Takes out what every program's start does that a board has no use
@@ -67,9 +69,6 @@ impl Found<'_> {
         let func = &self.program.functions[f as usize];
         if func.external.is_some() {
             return;
-        }
-        if func.fails {
-            self.error(func.line, via, "a function that can fail (`!`)".into());
         }
         self.block(&func.body, via);
     }
@@ -145,7 +144,7 @@ impl Found<'_> {
             let why = self.why_ref(x.ty);
             self.error(x.line, via, why);
         }
-        let (exprs, blocks) = kids(x);
+        let (exprs, blocks) = crate::walk::kids(x);
         for e in exprs {
             self.expr(e, via);
         }
@@ -171,7 +170,7 @@ impl Found<'_> {
             }
             Shape::Task(_) | Shape::Channel(_) => "a task or a channel".into(),
             Shape::Record { .. } | Shape::Tuple(_) | Shape::Union { .. } | Shape::Optional(_) => {
-                "a record, tuple, union or optional, which boards don't keep by value yet".into()
+                "a record, tuple, union or optional that holds something on the heap".into()
             }
             _ => "this kind of value".into(),
         }
@@ -193,46 +192,6 @@ impl Found<'_> {
             ),
         };
         self.out.push((line, text));
-    }
-}
-
-/// The expressions and blocks right inside `e`.
-fn kids(e: &Expr) -> (Vec<&Expr>, Vec<&Block>) {
-    use ExprKind as K;
-    match &e.kind {
-        K::Assign(_, x)
-        | K::Unary(_, x)
-        | K::Convert(x, _)
-        | K::Some(x)
-        | K::IsSome(x)
-        | K::Unwrap(x)
-        | K::GetField(x, _)
-        | K::HasVariant(x, _)
-        | K::Parse(x)
-        | K::Fail(x) => (vec![x], vec![]),
-        K::Binary(_, a, b)
-        | K::Fast(_, a, b)
-        | K::And(a, b)
-        | K::Or(a, b)
-        | K::Index(a, b)
-        | K::InRange(a, b)
-        | K::Context(a, b)
-        | K::SetField(a, _, b) => (vec![a, b], vec![]),
-        K::Format(items)
-        | K::List(items)
-        | K::Tuple(items)
-        | K::Call(_, items)
-        | K::Rt(_, items)
-        | K::Record { fields: items, .. }
-        | K::Closure {
-            captures: items, ..
-        } => (items.iter().collect(), vec![]),
-        K::CallValue(callee, args) => (std::iter::once(&**callee).chain(args).collect(), vec![]),
-        K::Map(pairs) => (pairs.iter().flat_map(|(k, v)| [k, v]).collect(), vec![]),
-        K::If(cond, then, otherwise) => (vec![cond], vec![then, otherwise]),
-        K::Block(b) => (vec![], vec![b]),
-        K::Fallback(fast, slow) => (vec![], vec![fast, slow]),
-        _ => (vec![], vec![]),
     }
 }
 

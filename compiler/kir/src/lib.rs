@@ -8,6 +8,7 @@
 //! and depends on no other Kavach crate (decision 0164).
 
 pub mod borrows;
+pub mod by_value;
 pub mod c_abi;
 pub mod catalog;
 mod encode;
