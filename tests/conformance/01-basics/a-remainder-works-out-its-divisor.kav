@@ -1,0 +1,12 @@
+// Rule: `a % b` works out `b` even when `a` is smaller than it: a conversion in `b` that doesn't fit panics.
+// Spec: 1.8, 3.10
+// expect panic: 2147483648 doesn't fit in UInt8
+
+fn big() -> Int {
+    2147483648
+}
+
+fn main() {
+    const one: UInt8 = 1
+    print(one % UInt8(big()))
+}

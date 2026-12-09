@@ -157,10 +157,15 @@ fn to_fast(e: &mut Expr, op: FastOp) {
     e.kind = ExprKind::Fast(op, x, y);
 }
 
-/// `a % c` with `a >= 0`: `a` itself when it is always below `c`, one
-/// subtract when it is below `2c`, otherwise an unsigned remainder.
+/// `a % c` with `a >= 0`: `a` itself when it is always below `c` and `c`
+/// is plain, one subtract when it is below `2c`, otherwise an unsigned
+/// remainder.
 fn rewrite_rem(e: &mut Expr, a: Range, c: i128) {
-    if a.hi >= c {
+    // A divisor that may panic, as a conversion that doesn't fit, is
+    // still worked out (spec 3.10): only a plain one may be left out.
+    let plain = matches!(&e.kind, ExprKind::Binary(_, _, y)
+        if matches!(y.kind, ExprKind::Int(_) | ExprKind::Local(_) | ExprKind::Move(_)));
+    if a.hi >= c || !plain {
         let op = if a.hi < 2 * c {
             FastOp::RemOnce
         } else if a.hi.max(c) <= SMALL {
