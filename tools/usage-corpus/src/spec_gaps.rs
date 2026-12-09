@@ -21,7 +21,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 /// The chapters whose `` `x.name(` `` are functions a case should call.
-const STD_CHAPTERS: [&str; 2] = ["14-standard-library", "15-gpu.md"];
+const STD_CHAPTERS: [&str; 2] = ["14-standard-library", "15-gpu"];
 
 /// The types every program has (spec 2.1, 2.2): with the types the
 /// standard library declares or extends, the types whose own functions,

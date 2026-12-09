@@ -1,6 +1,6 @@
 # shared.update
 
-`s.update(f)` holds the value's lock, gives `f` the value, stores what `f` gives, and gives the new value; the result may be left unused. Updates from many tasks, on any number of cores, never lose one. The function may not wait. Spec [6.2](../../../../docs/spec/06-memory.md#62-level-2-shared-state), [9.5](../../../../docs/spec/09-concurrency.md#95-no-data-races).
+`s.update(f)` holds the value's lock, gives `f` the value, stores what `f` gives, and gives the new value; the result may be left unused. Updates from many tasks, on any number of cores, never lose one. The function may not wait. Spec [6.2](../../../../docs/spec/06-memory.md#62-level-2-shared-state), [9.5](../../../../docs/spec/09-concurrency/05-no-data-races.md#95-no-data-races).
 
 | Case | Category | Check | About |
 |---|---|---|---|

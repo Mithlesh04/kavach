@@ -1,6 +1,6 @@
 # sender.put
 
-`send.put(v)` adds `v` to the channel. When the channel already holds `capacity` values it waits until one is taken. Putting into a closed channel, or one whose receivers are all gone, panics. Spec [9.4](../../../../docs/spec/09-concurrency.md#94-channels).
+`send.put(v)` adds `v` to the channel. When the channel already holds `capacity` values it waits until one is taken. Putting into a closed channel, or one whose receivers are all gone, panics. Spec [9.4](../../../../docs/spec/09-concurrency/04-channels.md#94-channels).
 
 | Case | Category | Check | About |
 |---|---|---|---|

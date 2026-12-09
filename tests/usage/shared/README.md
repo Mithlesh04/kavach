@@ -1,6 +1,6 @@
 # shared
 
-`Shared<T>` is the only shared, changeable state: copies of a `Shared` are one value, and `update` takes its lock, so tasks on any number of cores never lose a change. `Weak<T>` points to a `Shared<T>` without keeping it alive. Spec [6.2](../../../docs/spec/06-memory.md#62-level-2-shared-state), [9.5](../../../docs/spec/09-concurrency.md#95-no-data-races).
+`Shared<T>` is the only shared, changeable state: copies of a `Shared` are one value, and `update` takes its lock, so tasks on any number of cores never lose a change. `Weak<T>` points to a `Shared<T>` without keeping it alive. Spec [6.2](../../../docs/spec/06-memory.md#62-level-2-shared-state), [9.5](../../../docs/spec/09-concurrency/05-no-data-races.md#95-no-data-races).
 
 ## Dimensions
 

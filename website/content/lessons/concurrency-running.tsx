@@ -9,7 +9,6 @@ import { fileFigure, fileTables, specBlock, specTables } from "@/lib/spec-tables
 import { Ex, H2, Note, P, Syntax } from "./parts";
 import { Table } from "./spec-table";
 
-const SPEC = "docs/spec/09-concurrency.md";
 const ALL_CORES = "docs/architecture/tasks-on-all-cores.md";
 
 // The look as it runs today, side by side with no look and C++, from the runs in the architecture doc.
@@ -79,7 +78,7 @@ export const turnsDoc: LessonDoc = {
         This holds on every core. An LLVM build lets a <C>spawn thread</C> task compute ahead on another core, but
         only before its first effect, such as printing or putting. From then on it computes only while it holds its
         turn, like any task.{" "}
-        <SrcRef file={SPEC} line={379} label="spec 9.7 · computing ahead" />{" "}
+        <SrcRef file="docs/spec/09-concurrency/07-taking-turns.md" line={46} label="spec 9.7 · computing ahead" />{" "}
         <SrcRef file="tests/conformance/09-concurrency/a-stage-keeps-its-turn-after-a-put.kav" label="tested" />
       </P>
       <H2>File calls are waits too</H2>
@@ -103,7 +102,7 @@ export const turnsDoc: LessonDoc = {
         </li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} line={404} label="spec 9.7 · file calls are waits" />
+        <SrcRef file="docs/spec/09-concurrency/07-taking-turns.md" line={71} label="spec 9.7 · file calls are waits" />
         <SrcRef file="docs/spec/14-standard-library/03-fs.md" line={31} label="spec 14.3 · which calls wait" />
         <SrcRef file="runtime/core/src/tasks/blocking.rs" line={101} symbol="pub fn off_worker" label="the pool" />
         <SrcRef file="runtime/core/src/tasks/tests.rs" line={361} symbol="ready_tasks_go_before_a_quick_call_returns" label="ready tasks first, tested" />
@@ -111,7 +110,7 @@ export const turnsDoc: LessonDoc = {
         <SrcRef file="tests/conformance/09-concurrency/a-file-details-call-lets-ready-tasks-run-first.kav" label="a file's details, tested" />
       </div>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} label="spec 9.7 · taking turns" />
+        <SrcRef file="docs/spec/09-concurrency/07-taking-turns.md" label="spec 9.7 · taking turns" />
         <SrcRef file="docs/decisions/0020-tasks-take-turns.md" label="decision 0020" />
       </div>
     </>
@@ -123,7 +122,7 @@ export const turnsDoc: LessonDoc = {
 const tasksToml = loadProject("tasks/tasks-toml.fails", ["kavach.toml"]);
 /** The kinds of spawn, as spec 9.8 lists them. */
 const kinds = () => {
-  const t = specTables("09-concurrency.md", "9.8").find((x) => x.header[0] === "Written");
+  const t = specTables("09-concurrency/08-how-tasks-run.md", "9.8").find((x) => x.header[0] === "Written");
   if (!t) throw new Error("spec 9.8: no Written table");
   return t;
 };
@@ -135,7 +134,7 @@ export const howTasksRunDoc: LessonDoc = {
   before: ["concurrency/taking-turns"],
   body: (
     <>
-      <Syntax code={specBlock("09-concurrency.md", "9.8")} />
+      <Syntax code={specBlock("09-concurrency/08-how-tasks-run.md", "9.8")} />
       <Table header={kinds().header} rows={kinds().rows} />
       <P>Three of them in one program: a producer on the cores, a slow task on a thread of its own, a fast coroutine:</P>
       <Ex name="tasks/spawn-kinds" />
@@ -239,7 +238,7 @@ export const howTasksRunDoc: LessonDoc = {
       <P>How tasks run is chosen in the code, not in <C>kavach.toml</C>. The old <C>tasks =</C> setting says where it went:</P>
       <CodeBlock code={tasksToml.files[0].code} file="kavach.toml" lang="toml" output={tasksToml.output} outcome="refused" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} label="spec 9.8 · how tasks run" />
+        <SrcRef file="docs/spec/09-concurrency/08-how-tasks-run.md" label="spec 9.8 · how tasks run" />
         <SrcRef file="docs/decisions/0069-each-task-chooses-how-it-runs.md" label="decision 0069" />
         <SrcRef file="docs/decisions/0048-tasks-as-coroutines-per-core.md" label="decision 0048" />
         <SrcRef file="docs/decisions/0075-cancelling-tasks.md" label="decision 0075 · spawn process" />

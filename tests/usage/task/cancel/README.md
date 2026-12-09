@@ -1,6 +1,6 @@
 # task.cancel
 
-`task.cancel()` stops a task at its first stop point: a wait, the end of a loop's round, or the start of a function call. Every function it is in returns at once, their `Drop` cleanup runs, and the tasks it spawned are cancelled in turn. Cancelling a task that has ended does nothing. Cancelling is not an error: `catch` doesn't see it. Spec [9.6](../../../../docs/spec/09-concurrency.md#96-timeouts-and-cancellation).
+`task.cancel()` stops a task at its first stop point: a wait, the end of a loop's round, or the start of a function call. Every function it is in returns at once, their `Drop` cleanup runs, and the tasks it spawned are cancelled in turn. Cancelling a task that has ended does nothing. Cancelling is not an error: `catch` doesn't see it. Spec [9.6](../../../../docs/spec/09-concurrency/06-timeouts-and-cancellation.md#96-timeouts-and-cancellation).
 
 | Case | Category | Check | About |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 # sender.close
 
-`send.close()` says no more values will come. Values already in the channel can still be taken; then `take()` gives `Taken.Closed` and a `for` over the receiver ends. Closing it again does nothing. Spec [9.4](../../../../docs/spec/09-concurrency.md#94-channels).
+`send.close()` says no more values will come. Values already in the channel can still be taken; then `take()` gives `Taken.Closed` and a `for` over the receiver ends. Closing it again does nothing. Spec [9.4](../../../../docs/spec/09-concurrency/04-channels.md#94-channels).
 
 | Case | Category | Check | About |
 |---|---|---|---|

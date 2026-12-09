@@ -1,6 +1,6 @@
 # runtime/gpu/
 
-GPU compute for `gpu fn` (spec [chapter 15](../../docs/spec/15-gpu.md), [decision 0044](../../docs/decisions/0044-gpu-through-wgpu.md)), through `wgpu`: a table of every device, the least busy or the chosen one running each piece of work (spec 15.6), a pipeline compiled once per kernel and device, and `map` over 32-bit items. Native code reaches it through `kv_rt_gpu` (`runtime/native/src/rt_gpu.rs`), so programs without GPU code don't link it (decision 0024). The kernels' WGSL comes from `compiler/backend/wgsl`.
+GPU compute for `gpu fn` (spec [chapter 15](../../docs/spec/15-gpu/README.md), [decision 0044](../../docs/decisions/0044-gpu-through-wgpu.md)), through `wgpu`: a table of every device, the least busy or the chosen one running each piece of work (spec 15.6), a pipeline compiled once per kernel and device, and `map` over 32-bit items. Native code reaches it through `kv_rt_gpu` (`runtime/native/src/rt_gpu.rs`), so programs without GPU code don't link it (decision 0024). The kernels' WGSL comes from `compiler/backend/wgsl`.
 
 | File | Job |
 |---|---|

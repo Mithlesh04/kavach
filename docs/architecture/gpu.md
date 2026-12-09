@@ -1,6 +1,6 @@
 # GPU Computing: What Makes It Hard, and How Kavach Makes It Easy
 
-Research done 2026-11-03 for the to-do item "GPU code that is easy to write and at least 20× faster". It covers what makes GPU programming hard today, how other projects ease it, and the design that follows for Kavach. The language rules are in spec [chapter 15](../spec/15-gpu.md), and the choice of library is in [decision 0044](../decisions/0044-gpu-through-wgpu.md).
+Research done 2026-11-03 for the to-do item "GPU code that is easy to write and at least 20× faster". It covers what makes GPU programming hard today, how other projects ease it, and the design that follows for Kavach. The language rules are in spec [chapter 15](../spec/15-gpu/README.md), and the choice of library is in [decision 0044](../decisions/0044-gpu-through-wgpu.md).
 
 ## Why a GPU, and when it is not faster
 

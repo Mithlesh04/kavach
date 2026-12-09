@@ -1,6 +1,6 @@
 # task
 
-A `Task<T>` is what `spawn` gives (spec [9.1](../../../docs/spec/09-concurrency.md#91-tasks)): `wait()` gives its result as `T ! Error`, and `cancel()` stops it ([9.6](../../../docs/spec/09-concurrency.md#96-timeouts-and-cancellation)). How tasks are started is in [syntax/spawn](../syntax/spawn/README.md); time limits are in [syntax/within](../syntax/within/README.md) and [syntax/timeout](../syntax/timeout/README.md).
+A `Task<T>` is what `spawn` gives (spec [9.1](../../../docs/spec/09-concurrency/01-tasks.md#91-tasks)): `wait()` gives its result as `T ! Error`, and `cancel()` stops it ([9.6](../../../docs/spec/09-concurrency/06-timeouts-and-cancellation.md#96-timeouts-and-cancellation)). How tasks are started is in [syntax/spawn](../syntax/spawn/README.md); time limits are in [syntax/within](../syntax/within/README.md) and [syntax/timeout](../syntax/timeout/README.md).
 
 ## Dimensions
 

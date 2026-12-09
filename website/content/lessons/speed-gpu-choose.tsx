@@ -12,7 +12,6 @@ import { Ex, Files, H2, Note, P } from "./parts";
 // [run] gpu choose with no code change. The samples that run use a
 // made-up GPU list (KAVACH_FAKE_GPUS), so no page prints this machine's GPUs.
 
-const SPEC = "docs/spec/15-gpu.md";
 const TESTS = "tests/conformance/15-gpu";
 
 export const gpuChooseDoc: LessonDoc = {
@@ -134,7 +133,7 @@ export const gpuChooseDoc: LessonDoc = {
         memory, so they aren&apos;t ranked by it. Not built yet: a matrix product split across GPUs.
       </Note>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} label="spec 15.6 · choosing a GPU" />
+        <SrcRef file="docs/spec/15-gpu/06-choosing-a-gpu.md" label="spec 15.6 · choosing a GPU" />
         <SrcRef file="docs/decisions/0139-choosing-gpus.md" label="decision 0139" />
         <SrcRef file="stdlib/gpu/gpu.kav" line={307} symbol="fn devices" />
         <SrcRef file="stdlib/gpu/gpu.kav" line={297} symbol="type GpuDevice" />

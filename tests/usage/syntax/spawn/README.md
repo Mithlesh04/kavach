@@ -1,6 +1,6 @@
 # spawn
 
-`spawn` starts a task and gives a `Task<T>`; `.wait()` gives its result as `T ! Error`. The call's arguments are worked out at the spawn. `spawn thread` and `spawn cores` choose how the task runs and take the same things: a call or a block. A program prints the same whichever is chosen. Spec [9.1](../../../../docs/spec/09-concurrency.md#91-tasks), [9.8](../../../../docs/spec/09-concurrency.md#98-how-tasks-run). `spawn process` has its own folder, [spawn-process](../spawn-process/README.md), as its rules differ.
+`spawn` starts a task and gives a `Task<T>`; `.wait()` gives its result as `T ! Error`. The call's arguments are worked out at the spawn. `spawn thread` and `spawn cores` choose how the task runs and take the same things: a call or a block. A program prints the same whichever is chosen. Spec [9.1](../../../../docs/spec/09-concurrency/01-tasks.md#91-tasks), [9.8](../../../../docs/spec/09-concurrency/08-how-tasks-run.md#98-how-tasks-run). `spawn process` has its own folder, [spawn-process](../spawn-process/README.md), as its rules differ.
 
 | Case | Category | Check | About |
 |---|---|---|---|

@@ -95,7 +95,7 @@ export const gpuScreenDoc: LessonDoc = {
       </div>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 14.24 · std.gpu" />
-        <SrcRef file="docs/spec/15-gpu.md" label="spec 15.3 · drawing" />
+        <SrcRef file="docs/spec/15-gpu/03-drawing.md" label="spec 15.3 · drawing" />
         <SrcRef file="tests/conformance/14-standard-library/screens-draw-or-say-why.kav" label="screens, tested" />
         <SrcRef file="compiler/backend/wgsl/src/tests_draw.rs" symbol="indices_name_the_vertices_of_each_triangle" label="indices, tested" />
         <SrcRef file="stdlib/gpu/gpu.kav" label="gpu.kav" />

@@ -1,6 +1,6 @@
 # channel
 
-`Channel<T>(capacity: n)` gives two ends, a `Sender<T>` and a `Receiver<T>`, that pass values between tasks in order. `take` gives a `Taken<T>`: `Item(value: T)` or `Closed`. Copies of an end share the channel. Spec [9.4](../../../docs/spec/09-concurrency.md#94-channels).
+`Channel<T>(capacity: n)` gives two ends, a `Sender<T>` and a `Receiver<T>`, that pass values between tasks in order. `take` gives a `Taken<T>`: `Item(value: T)` or `Closed`. Copies of an end share the channel. Spec [9.4](../../../docs/spec/09-concurrency/04-channels.md#94-channels).
 
 ## Dimensions
 

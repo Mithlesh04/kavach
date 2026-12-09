@@ -14,7 +14,6 @@ import { Ex, Files, H2, Note, P, Syntax } from "./parts";
 
 const late = loadProject("gpu/late", ["src/main.kav"]);
 
-const SPEC = "docs/spec/15-gpu.md";
 
 // What runs where today (spec 15, its open questions, and runtime/gpu).
 const where: [op: string, runs: string, note: React.ReactNode][] = [
@@ -110,7 +109,7 @@ export const gpuDoc: LessonDoc = {
       <RaceChart suite="gpu" id="second" />
       <VerifyBlock suite="gpu" id="first" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} label="spec 15 · GPU" />
+        <SrcRef file="docs/spec/15-gpu/README.md" label="spec 15 · GPU" />
         <SrcRef file="docs/architecture/gpu.md" label="how it works inside" />
         <SrcRef file="docs/decisions/0044-gpu-through-wgpu.md" label="decision 0044" />
       </div>
@@ -151,7 +150,7 @@ export const gpuMapDoc: LessonDoc = {
       <Ex name="gpu/captured-field" />
       <P>A lambda that uses the whole record (<C>q =&gt; near(q, peer)</C>), or a field of a captured tuple (<C>t.0</C>), runs on the CPU: copy that into a <C>const</C> first.</P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/15-gpu.md" line={71} label="spec 15.2 · captured fields" />
+        <SrcRef file="docs/spec/15-gpu/02-running-on-the-gpu.md" line={22} label="spec 15.2 · captured fields" />
         <SrcRef file="tests/conformance/15-gpu/gpu-map-reads-a-captured-records-field.kav" label="tested" />
       </div>
     </>
@@ -277,7 +276,7 @@ export const gpuWhereDoc: LessonDoc = {
       </P>
       <Files name="gpu/setting-typo.fails" first={["kavach.toml"]} outcome="refused" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/15-gpu.md" label="spec 15.2 · where it runs" />
+        <SrcRef file="docs/spec/15-gpu/02-running-on-the-gpu.md" label="spec 15.2 · where it runs" />
         <SrcRef file="docs/spec/10-modules-and-packages/11-settings-reference.md" label="spec 10.11 · settings" />
       </div>
     </>

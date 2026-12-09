@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (chosen while a maintainer was away, 2026-12-01; for review); amended 2026-12-01
 - **Date:** 2026-12-01
-- **Changes:** spec [14.24.2](../spec/14-standard-library/24-gpu.md#14242-present-modes), [14.24.3](../spec/14-standard-library/24-gpu.md#14243-drawing-without-a-usable-gpu), [15.6](../spec/15-gpu.md#156-choosing-a-gpu), the settings reference (10.11), and, for part 1, [14.22.5](../spec/14-standard-library/22-window/05-pixels.md#14225-pixels-without-a-gpu); `std.gpu`, `std.window`, `runtime/window`, `runtime/gpu`, `runtime/core`'s GPU setting, the driver's check of `kavach.toml`, the interpreter and native code
+- **Changes:** spec [14.24.2](../spec/14-standard-library/24-gpu.md#14242-present-modes), [14.24.3](../spec/14-standard-library/24-gpu.md#14243-drawing-without-a-usable-gpu), [15.6](../spec/15-gpu/06-choosing-a-gpu.md#156-choosing-a-gpu), the settings reference (10.11), and, for part 1, [14.22.5](../spec/14-standard-library/22-window/05-pixels.md#14225-pixels-without-a-gpu); `std.gpu`, `std.window`, `runtime/window`, `runtime/gpu`, `runtime/core`'s GPU setting, the driver's check of `kavach.toml`, the interpreter and native code
 
 ## Context
 

@@ -1,6 +1,6 @@
 # sender.try_put
 
-`send.try_put(v) -> Bool` adds `v` if the channel has room and gives `true`. When it is full or closed, or its receivers are all gone, it gives `false` at once and `v` is let go. It never waits. Spec [9.4](../../../../docs/spec/09-concurrency.md#94-channels).
+`send.try_put(v) -> Bool` adds `v` if the channel has room and gives `true`. When it is full or closed, or its receivers are all gone, it gives `false` at once and `v` is let go. It never waits. Spec [9.4](../../../../docs/spec/09-concurrency/04-channels.md#94-channels).
 
 | Case | Category | Check | About |
 |---|---|---|---|

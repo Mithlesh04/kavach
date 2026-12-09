@@ -145,7 +145,7 @@ export const freedDoc: LessonDoc = {
         goes when the function that spawned the task lets go of it.
       </P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/09-concurrency.md" label="spec 9.1 · a Drop value a task gave" />
+        <SrcRef file="docs/spec/09-concurrency/01-tasks.md" label="spec 9.1 · a Drop value a task gave" />
         <SrcRef file="tests/conformance/09-concurrency/a-waited-drop-value-ends-with-its-inner-block.kav" label="its block, tested" />
         <SrcRef file="tests/conformance/09-concurrency/a-waited-drop-value-moved-out-drops-with-its-holder.kav" label="moved out, tested" />
       </div>

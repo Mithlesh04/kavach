@@ -1,6 +1,6 @@
 # benchmarks/gpu
 
-`map` with a `gpu fn` on the GPU ([spec 15](../../docs/spec/15-gpu.md), [decision 0044](../../docs/decisions/0044-gpu-through-wgpu.md)), against the same `map` on the CPU and against C++ on one core and on all cores. The work is heavy per item (1,000 dependent multiply-adds), the kind a GPU is built for; light work, where copying the list costs more than computing it, stays on the CPU ([architecture/gpu.md](../../docs/architecture/gpu.md)).
+`map` with a `gpu fn` on the GPU ([spec 15](../../docs/spec/15-gpu/README.md), [decision 0044](../../docs/decisions/0044-gpu-through-wgpu.md)), against the same `map` on the CPU and against C++ on one core and on all cores. The work is heavy per item (1,000 dependent multiply-adds), the kind a GPU is built for; light work, where copying the list costs more than computing it, stays on the CPU ([architecture/gpu.md](../../docs/architecture/gpu.md)).
 
 | File | What it measures |
 |---|---|

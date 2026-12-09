@@ -1,6 +1,6 @@
 # 9. Concurrency
 
-Conformance tests for spec chapter [9. Concurrency](../../../docs/spec/09-concurrency.md). Format: [../README.md](../README.md). Tasks take turns ([decision 0020](../../../docs/decisions/0020-tasks-take-turns.md)); in programs built by `kavach build`, new tasks compute ahead on all cores; a function's tasks are cancelled when it returns.
+Conformance tests for spec chapter [9. Concurrency](../../../docs/spec/09-concurrency/README.md). Format: [../README.md](../README.md). Tasks take turns ([decision 0020](../../../docs/decisions/0020-tasks-take-turns.md)); in programs built by `kavach build`, new tasks compute ahead on all cores; a function's tasks are cancelled when it returns.
 
 | Spec | Test | Rule | Expects |
 |---|---|---|---|

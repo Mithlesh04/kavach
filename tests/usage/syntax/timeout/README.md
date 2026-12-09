@@ -1,6 +1,6 @@
 # timeout
 
-`.timeout(d)` gives any call, and the waits `task.wait()`, `receive.take()` and `send.put(v)`, a time limit `d`, a `Duration`. It gives `T ! Error`: the call's value or error, or `timed out after <ms> ms` once `d` has passed. On any other call, `x.timeout(d)` is `(spawn x within d).wait()`. Spec [9.6](../../../../docs/spec/09-concurrency.md#96-timeouts-and-cancellation).
+`.timeout(d)` gives any call, and the waits `task.wait()`, `receive.take()` and `send.put(v)`, a time limit `d`, a `Duration`. It gives `T ! Error`: the call's value or error, or `timed out after <ms> ms` once `d` has passed. On any other call, `x.timeout(d)` is `(spawn x within d).wait()`. Spec [9.6](../../../../docs/spec/09-concurrency/06-timeouts-and-cancellation.md#96-timeouts-and-cancellation).
 
 | Case | Category | Check | About |
 |---|---|---|---|

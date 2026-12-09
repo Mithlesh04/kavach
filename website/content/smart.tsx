@@ -280,7 +280,7 @@ export const smart: SmartThing[] = [
     title: "The GPU only when it wins",
     what: <>A <C>map</C> goes to the GPU only when the list is long and the work per item big enough; otherwise the CPU does it.</>,
     where: "speed/gpu",
-    proof: spec("15-gpu.md", "spec 15"),
+    proof: spec("15-gpu/README.md", "spec 15"),
   },
   {
     group: "Fast without effort",
@@ -351,7 +351,7 @@ export const smart: SmartThing[] = [
     title: "No data races",
     what: <>Tasks can&apos;t change the same value at the same time: the compiler refuses code that could.</>,
     where: "concurrency/no-data-races",
-    proof: spec("09-concurrency.md", "spec 9.5"),
+    proof: spec("09-concurrency/05-no-data-races.md", "spec 9.5"),
   },
   {
     group: "Safe by default",

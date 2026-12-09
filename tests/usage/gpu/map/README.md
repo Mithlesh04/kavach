@@ -1,6 +1,6 @@
 # list.map on the GPU
 
-`xs.map(f)` runs on the GPU when `f` is a `gpu fn` or a lambda made only of calls to `gpu fn`s, the list's items are of the four GPU types (or records and tuples of them), and the work is big enough; otherwise on the CPU, with the same results. `xs.map(f, on: device)` chooses the device. Spec [15.2](../../../../docs/spec/15-gpu.md#152-running-on-the-gpu), [15.6](../../../../docs/spec/15-gpu.md#156-choosing-a-gpu). `map` on the CPU is in the `list` group.
+`xs.map(f)` runs on the GPU when `f` is a `gpu fn` or a lambda made only of calls to `gpu fn`s, the list's items are of the four GPU types (or records and tuples of them), and the work is big enough; otherwise on the CPU, with the same results. `xs.map(f, on: device)` chooses the device. Spec [15.2](../../../../docs/spec/15-gpu/02-running-on-the-gpu.md#152-running-on-the-gpu), [15.6](../../../../docs/spec/15-gpu/06-choosing-a-gpu.md#156-choosing-a-gpu). `map` on the CPU is in the `list` group.
 
 | Case | Category | Check | About |
 |---|---|---|---|

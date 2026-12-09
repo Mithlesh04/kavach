@@ -1,6 +1,6 @@
 # list.parallel_map
 
-`xs.parallel_map(f, max: n)` runs `f` on each item in a task of its own, at most `max` tasks at a time, and gives the results in the items' order. Without `max`, or with 0, every task starts at once. Given a function that can fail, it fails with the first error in the items' order; a panic in an item's task is a panic where it was called: "an item of `parallel_map` panicked: …" ([9.3](../../../../docs/spec/09-concurrency.md#93-doing-many-things-at-once)).
+`xs.parallel_map(f, max: n)` runs `f` on each item in a task of its own, at most `max` tasks at a time, and gives the results in the items' order. Without `max`, or with 0, every task starts at once. Given a function that can fail, it fails with the first error in the items' order; a panic in an item's task is a panic where it was called: "an item of `parallel_map` panicked: …" ([9.3](../../../../docs/spec/09-concurrency/03-doing-many-things-at-once.md#93-doing-many-things-at-once)).
 
 | Case | Category | Check | About |
 |---|---|---|---|

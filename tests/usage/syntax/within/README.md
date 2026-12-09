@@ -1,6 +1,6 @@
 # within
 
-`spawn f(x) within d` gives the task `d`, a `Duration`, to finish. When the time is up it stops at its next stop point (a wait, the start of a call, the end of a loop's round), as if cancelled, and `.wait()` fails with `timed out after <ms> ms`. Spec [9.6](../../../../docs/spec/09-concurrency.md#96-timeouts-and-cancellation).
+`spawn f(x) within d` gives the task `d`, a `Duration`, to finish. When the time is up it stops at its next stop point (a wait, the start of a call, the end of a loop's round), as if cancelled, and `.wait()` fails with `timed out after <ms> ms`. Spec [9.6](../../../../docs/spec/09-concurrency/06-timeouts-and-cancellation.md#96-timeouts-and-cancellation).
 
 | Case | Category | Check | About |
 |---|---|---|---|

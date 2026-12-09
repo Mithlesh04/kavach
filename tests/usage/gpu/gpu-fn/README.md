@@ -1,6 +1,6 @@
 # gpu fn
 
-`gpu fn name(…) -> T { … }` marks a function that may run on the GPU. It takes and gives only `Float32`, `Int32`, `UInt32`, `Bool`, and records and tuples of 1 to 8 of them, and its body uses only what 15.1 lists. Called directly it runs on the CPU; given to `map` it may run on the GPU, with the same results. Spec [15.1](../../../../docs/spec/15-gpu.md#151-gpu-fn).
+`gpu fn name(…) -> T { … }` marks a function that may run on the GPU. It takes and gives only `Float32`, `Int32`, `UInt32`, `Bool`, and records and tuples of 1 to 8 of them, and its body uses only what 15.1 lists. Called directly it runs on the CPU; given to `map` it may run on the GPU, with the same results. Spec [15.1](../../../../docs/spec/15-gpu/01-gpu-fn.md#151-gpu-fn).
 
 Whole numbers, and `+`, `-`, `*` on `Float32` values that are exact, give the same bits on the GPU and the CPU (15.2), so these cases print exact results.
 

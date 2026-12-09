@@ -1,6 +1,6 @@
 # task.wait
 
-`task.wait()` waits for the task to end and gives its result as `T ! Error`: the value, or the task's error (a panic in it comes out as an error too). The result stays in the task, so calling it again gives the same. Spec [9.1](../../../../docs/spec/09-concurrency.md#91-tasks).
+`task.wait()` waits for the task to end and gives its result as `T ! Error`: the value, or the task's error (a panic in it comes out as an error too). The result stays in the task, so calling it again gives the same. Spec [9.1](../../../../docs/spec/09-concurrency/01-tasks.md#91-tasks).
 
 | Case | Category | Check | About |
 |---|---|---|---|

@@ -21,7 +21,7 @@ export const gpuDrawDoc: LessonDoc = {
         This is the spec&apos;s example: dots of a swarm, each drawn as a square, under a camera. It draws into a
         window, so it is shown here, not run:
       </P>
-      <SpecCode file="15-gpu.md" number="15.3" text={"gpu vertex fn"} />
+      <SpecCode file="15-gpu/03-drawing.md" number="15.3" text={"gpu vertex fn"} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>
           A <C>gpu vertex fn</C> takes the vertex, then the instance and the value shared by the whole draw, if the
@@ -34,7 +34,7 @@ export const gpuDrawDoc: LessonDoc = {
         <li>
           The GPU blends that color over what the frame holds, by its opacity. Blending may round differently from one
           GPU vendor to another, so a blended part of a color may differ by one step in 255.{" "}
-          <SrcRef file="docs/spec/15-gpu.md" line={180} symbol="one step (one in 255)" label="spec 15.3 · blending" />{" "}
+          <SrcRef file="docs/spec/15-gpu/03-drawing.md" line={41} symbol="one step (one in 255)" label="spec 15.3 · blending" />{" "}
           <SrcRef file="tests/conformance/14-standard-library/gpu-premultiplied-blending.kav" label="within one step, tested" />
         </li>
         <li>
@@ -64,7 +64,7 @@ export const gpuDrawDoc: LessonDoc = {
         colour, a corner radius or a time that every pixel reads. Here each box&apos;s corners are rounded by the
         draw&apos;s one <C>Style</C>. Shown, not run:
       </P>
-      <SpecCode file="15-gpu.md" number="15.3" text={"gpu fragment fn rounded"} />
+      <SpecCode file="15-gpu/03-drawing.md" number="15.3" text={"gpu fragment fn rounded"} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>It is the same value the vertex fn takes last, of the same type. A vertex fn that doesn&apos;t read it need not take it, and the draw still gives it as <C>shared:</C>.</li>
         <li>A vertex fn and a fragment fn taking shared values of two types is a compile error.</li>
@@ -81,7 +81,7 @@ export const gpuDrawDoc: LessonDoc = {
         A pipeline made with <C>depth: true</C> draws a pixel only where it is nearer than what is already there. So a
         3D scene can be drawn in any order, and a near box still hides the wall behind it. Shown, not run:
       </P>
-      <SpecCode file="15-gpu.md" number="15.3" text={"depth: true"} />
+      <SpecCode file="15-gpu/03-drawing.md" number="15.3" text={"depth: true"} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A pixel&apos;s depth is the third part of <C>position</C> divided by the fourth: 0 is nearest, 1 farthest. Only pixels from 0 to 1 are drawn.</li>
         <li>Each frame keeps one depth for each pixel. They start at 1, the farthest, and <C>frame.clear</C> sets them back to 1.</li>
@@ -98,7 +98,7 @@ export const gpuDrawDoc: LessonDoc = {
         <C>t.sample(u, v)</C> gives the color of texture <C>t</C> at <C>u</C> (0 left, 1 right) and <C>v</C> (0 top, 1
         bottom). Shown, not run:
       </P>
-      <SpecCode file="15-gpu.md" number="15.3" text={"fn paint("} />
+      <SpecCode file="15-gpu/03-drawing.md" number="15.3" text={"fn paint("} />
       <P>
         <C>gpu.texture(width, height, pixels)</C> makes a texture from its pixels, four numbers each: red, green, blue
         and opacity, row by row from the top. <C>sample</C> works on the CPU too, with the same colors, so this runs
@@ -155,7 +155,7 @@ export const gpuDrawDoc: LessonDoc = {
         <Link href="/docs/standard-library/gpu-screens/">GPU Screens</Link>.
       </P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/15-gpu.md" label="spec 15.3 · drawing" />
+        <SrcRef file="docs/spec/15-gpu/03-drawing.md" label="spec 15.3 · drawing" />
         <SrcRef file="docs/spec/14-standard-library/24-gpu.md" label="spec 14.24 · std.gpu" />
         <SrcRef file="tests/conformance/15-gpu/gpu-vertex-and-fragment-fns-run-on-the-cpu.kav" label="on the CPU, tested" />
         <SrcRef file="compiler/backend/wgsl/src/tests.rs" symbol="a_pipeline_draws_what_its_gpu_fns_say" line={312} label="real pixels, tested" />

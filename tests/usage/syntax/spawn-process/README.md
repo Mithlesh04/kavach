@@ -1,6 +1,6 @@
 # spawn process
 
-`spawn process f(args)` runs a call of a function in an operating-system process of its own. The arguments and the result are copied in and out, so they can't be `Shared` values, channels, tasks, functions or agents. What it prints comes out in turn, and its error or panic comes out of `.wait()`. Every case here needs `Needs: process`. Spec [9.8](../../../../docs/spec/09-concurrency.md#98-how-tasks-run).
+`spawn process f(args)` runs a call of a function in an operating-system process of its own. The arguments and the result are copied in and out, so they can't be `Shared` values, channels, tasks, functions or agents. What it prints comes out in turn, and its error or panic comes out of `.wait()`. Every case here needs `Needs: process`. Spec [9.8](../../../../docs/spec/09-concurrency/08-how-tasks-run.md#98-how-tasks-run).
 
 | Case | Category | Check | About |
 |---|---|---|---|

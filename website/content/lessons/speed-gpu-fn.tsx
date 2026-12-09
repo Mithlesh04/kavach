@@ -10,7 +10,6 @@ import { Limits } from "./limits";
 // Spec 15.1: what a gpu fn may use. Split from speed-gpu.tsx, which was
 // near the 500-line limit.
 
-const SPEC = "docs/spec/15-gpu.md";
 
 export const gpuFnDoc: LessonDoc = {
   lead: "A gpu fn uses only what a GPU can do: 32-bit numbers and Bool, arithmetic, if, loops and other gpu fns. Anything else is a compile error that names it.",
@@ -83,7 +82,7 @@ export const gpuFnDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/15-gpu/gpu-fn-draws-from-a-key.kav" label="keys on the GPU, tested" />
         <SrcRef file="tests/conformance/15-gpu/gpu-fn-folds-a-key-with-a-uint32.kav" label="fold with a UInt32, tested" />
-        <SrcRef file={SPEC} label="spec 15.1 · what a gpu fn may use" />
+        <SrcRef file="docs/spec/15-gpu/01-gpu-fn.md" label="spec 15.1 · what a gpu fn may use" />
       </div>
       <H2>Limits and sizes</H2>
       <Limits id="gpu" />

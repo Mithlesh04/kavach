@@ -65,7 +65,7 @@ export const limitAreas: LimitArea[] = [
     title: "Tasks and channels",
     page: "concurrency/channels",
     rows: [
-      { what: "Channel capacity", value: "1 or more; put waits while the channel is full", source: spec("09-concurrency.md") },
+      { what: "Channel capacity", value: "1 or more; put waits while the channel is full", source: spec("09-concurrency/04-channels.md") },
       { what: "A task's stack", value: "512 MB of address space each, used only as calls need it", source: "runtime/native/src/lib.rs" },
     ],
   },
@@ -133,8 +133,8 @@ export const limitAreas: LimitArea[] = [
     title: "GPU",
     page: "speed/gpu/gpu-fn",
     rows: [
-      { what: "Values in a gpu fn", value: "Float32, Int32, UInt32 and Bool only", source: spec("15-gpu.md") },
-      { what: "A record or tuple item", value: "1 to 8 fields of those types", source: spec("15-gpu.md") },
+      { what: "Values in a gpu fn", value: "Float32, Int32, UInt32 and Bool only", source: spec("15-gpu/01-gpu-fn.md") },
+      { what: "A record or tuple item", value: "1 to 8 fields of those types", source: spec("15-gpu/01-gpu-fn.md") },
     ],
   },
   {

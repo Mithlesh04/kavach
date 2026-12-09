@@ -1,6 +1,6 @@
 # compiler/backend/wgsl/
 
-KIR to WGSL: the kernel of each `map` that may run on the GPU (spec [chapter 15](../../../docs/spec/15-gpu.md), [decision 0044](../../../docs/decisions/0044-gpu-through-wgpu.md)). The CLI calls `attach` after lowering; the GPU runtime (`runtime/gpu`) compiles each kernel at its first use.
+KIR to WGSL: the kernel of each `map` that may run on the GPU (spec [chapter 15](../../../docs/spec/15-gpu/README.md), [decision 0044](../../../docs/decisions/0044-gpu-through-wgpu.md)). The CLI calls `attach` after lowering; the GPU runtime (`runtime/gpu`) compiles each kernel at its first use.
 
 | File | Job |
 |---|---|

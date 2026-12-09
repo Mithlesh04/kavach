@@ -80,7 +80,7 @@ export const guideCoresDoc: LessonDoc = {
       <CodeBlock code={chain.file(main)} file={main} />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/04-control-flow.md" label="spec 4.9 · where a loop runs" />
-        <SrcRef file="docs/spec/15-gpu.md" label="spec 15.2 · running on the GPU" />
+        <SrcRef file="docs/spec/15-gpu/02-running-on-the-gpu.md" label="spec 15.2 · running on the GPU" />
         <SrcRef file="website/content/samples/guides/longest-chain.project/runs" label="the commands this page runs" />
       </div>
     </>

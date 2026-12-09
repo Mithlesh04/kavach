@@ -1,0 +1,22 @@
+# 9. Concurrency
+
+Kavach runs many lightweight **tasks** at once. There is no `async`/`await`. Any function can wait on I/O, and the runtime runs other tasks while it waits.
+
+Each section is a file of its own: new sections go at the end, with the next number.
+
+| Section | File |
+|---|---|
+| 9.1 Tasks | [01-tasks.md](01-tasks.md) |
+| 9.2 Structured: tasks never leak | [02-tasks-never-leak.md](02-tasks-never-leak.md) |
+| 9.3 Doing many things at once | [03-doing-many-things-at-once.md](03-doing-many-things-at-once.md) |
+| 9.4 Channels | [04-channels.md](04-channels.md) |
+| 9.5 No data races | [05-no-data-races.md](05-no-data-races.md) |
+| 9.6 Timeouts and cancellation | [06-timeouts-and-cancellation.md](06-timeouts-and-cancellation.md) |
+| 9.7 Taking turns | [07-taking-turns.md](07-taking-turns.md) |
+| 9.8 How tasks run | [08-how-tasks-run.md](08-how-tasks-run.md) |
+
+## Open questions
+
+- `select` over several channels: syntax and whether it is needed in v1.
+- `spawn process` of a generic function: refused for now, since the arguments and the result go between the processes as JSON. (`Bytes` go as base64 text, 2.12.)
+- Closing a channel when its last `Sender` is gone, instead of with `close()`: when that happens differs between the interpreter and native code, which frees a variable after its last use.

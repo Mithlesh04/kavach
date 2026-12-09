@@ -205,7 +205,7 @@ export const gpuSumsDoc: LessonDoc = {
         </li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/15-gpu.md" label="spec 15.2 · the rule" />
+        <SrcRef file="docs/spec/15-gpu/02-running-on-the-gpu.md" label="spec 15.2 · the rule" />
         <SrcRef file="docs/decisions/0067-streaming-data-through-the-gpu.md" label="decision 0067" />
         <SrcRef file="tests/conformance/15-gpu/gpu-sums-in-a-loop-run-in-order.kav" label="sums in order, tested" />
         <SrcRef file="tools/cli/tests/gpu_streams.rs" label="same results and the notes, tested" />

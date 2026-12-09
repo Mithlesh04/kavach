@@ -31,7 +31,7 @@ const CHAPTER = "14-standard-library";
 const ELSEWHERE: Record<string, [string, string]> = {
   "std.json": ["02-types/12-json.md", "2.12"],
   "std.bytes": ["02-types/13-bytes.md", "2.13"],
-  "std.tasks": ["09-concurrency.md", "9.4"],
+  "std.tasks": ["09-concurrency/04-channels.md", "9.4"],
   "std.ai": ["08-capabilities-and-agents/04-typed-ai-calls.md", "8.4"],
   "std.literals": ["10-modules-and-packages/15-tagged-literals.md", "10.15"],
 };

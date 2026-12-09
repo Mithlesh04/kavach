@@ -1,0 +1,34 @@
+# 15. GPU
+
+Kavach runs data-parallel work on the GPU with no buffers, indices or launches in the code ([decision 0044](../../decisions/0044-gpu-through-wgpu.md)). Mark a function `gpu fn`, and `map` a list with it. Why it works this way, and what it costs, is in [architecture/gpu.md](../../architecture/gpu.md).
+
+```kavach
+gpu fn glow(x: Float32, gain: Float32) -> Float32 {
+    let v = x
+    for _ in 0..100 {
+        v = v * 0.99 + gain
+    }
+    v
+}
+
+const bright = pixels.map(p => glow(p, 0.5))    // on the GPU for a long list
+```
+
+Each section is a file of its own: new sections go at the end, with the next number.
+
+| Section | File |
+|---|---|
+| 15.1 gpu fn | [01-gpu-fn.md](01-gpu-fn.md) |
+| 15.2 Running on the GPU | [02-running-on-the-gpu.md](02-running-on-the-gpu.md) |
+| 15.3 Drawing | [03-drawing.md](03-drawing.md) |
+| 15.4 Slicing on the GPU | [04-slicing-on-the-gpu.md](04-slicing-on-the-gpu.md) |
+| 15.5 Grouping and tables on the GPU | [05-grouping-and-tables.md](05-grouping-and-tables.md) |
+| 15.6 Choosing a GPU | [06-choosing-a-gpu.md](06-choosing-a-gpu.md) |
+| 15.7 Lists kept on the GPU | [07-lists-kept-on-the-gpu.md](07-lists-kept-on-the-gpu.md) |
+
+## Open questions
+
+- A `Slice` method in a `gpu fn`: its `Part` holds `Int?`s, which a `gpu fn` can't take (15.1). **Chosen 2026-11-22, for a maintainer's review:** no. Any slice in a `gpu fn` is a compile error that says why (15.4): it is the simplest rule, and the GPU has no lists to slice there. A `Part` of `Int32`s for the GPU could come later.
+- **For a maintainer's review** (15.4, 2026-11-22): the GPU makes a slice of a list in its memory as a copy there, not yet a view read in place; it does so when the list's items are only there, or when the slice stays there too, and otherwise the CPU makes it; an empty slice is made on the CPU.
+- `min` and `max` of `Float32` on the GPU, and `filter` of records and tuples. Float `min` and `max` must keep `NaN` last (14.2). Float sums are decided: exact and rounded once, in any order ([decision 0135](../../decisions/0135-tables-and-grouping.md), which replaces [decision 0031](../../decisions/0031-loops-on-all-cores.md)'s in-order float sums for lists).
+- **For a maintainer's review** (15.6, decision 0144): the size that pays for a split (a second of the CPU's time, 100 units of work for each word moved, then a tenth sooner by measured speeds with 2 ms a part); speeds guessed by kind at first (a discrete GPU as 8 integrated ones), then measured; a device not open yet not waited for; the first part's panic reported; `KAVACH_GPU_SPLIT`; no ranking by memory unless Kavach reads it through each system's own interface, which needs `unsafe` code and a decision record.

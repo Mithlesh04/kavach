@@ -1,6 +1,6 @@
 # receiver.take
 
-`receive.take() -> Taken<T>` gives the next value, in the order they were put, as `Taken.Item(value)`. It waits while the channel is empty, and gives `Taken.Closed` once the channel is closed and empty. `for v in receive` takes values until `Closed`. Spec [9.4](../../../../docs/spec/09-concurrency.md#94-channels).
+`receive.take() -> Taken<T>` gives the next value, in the order they were put, as `Taken.Item(value)`. It waits while the channel is empty, and gives `Taken.Closed` once the channel is closed and empty. `for v in receive` takes values until `Closed`. Spec [9.4](../../../../docs/spec/09-concurrency/04-channels.md#94-channels).
 
 | Case | Category | Check | About |
 |---|---|---|---|

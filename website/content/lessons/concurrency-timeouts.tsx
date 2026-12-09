@@ -4,7 +4,6 @@ import { SrcRef } from "@/components/src-ref";
 import type { LessonDoc } from "@/lib/chapter";
 import { Ex, H2, Note, P } from "./parts";
 
-const SPEC = "docs/spec/09-concurrency.md";
 
 // ---------- Timeouts & Cancellation ----------
 
@@ -35,7 +34,7 @@ export const timeoutsDoc: LessonDoc = {
       <Ex name="tasks/timeout-inout.fails" />
       <P>A type with a <C>timeout</C> method of its own keeps it: <C>.timeout</C> on its value calls that method.</P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} line={293} label="spec 9.6 · a time limit on any call" />
+        <SrcRef file="docs/spec/09-concurrency/06-timeouts-and-cancellation.md" line={84} label="spec 9.6 · a time limit on any call" />
         <SrcRef file="compiler/checker/src/spawn_parts.rs" line={76} symbol="pub(crate) fn timed_call" />
         <SrcRef file="compiler/checker/src/spawn_parts.rs" line={126} symbol="fn refuse_timed_change" />
         <SrcRef file="tests/conformance/09-concurrency/a-time-limit-on-any-call-stops-its-work.kav" label="tested" />
@@ -106,7 +105,7 @@ export const timeoutsDoc: LessonDoc = {
         <SrcRef file="tests/conformance/09-concurrency/cancelled-tasks-drop-at-once.kav" label="native code too, tested" />
       </div>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} label="spec 9.6 · timeouts and cancellation" />
+        <SrcRef file="docs/spec/09-concurrency/06-timeouts-and-cancellation.md" label="spec 9.6 · timeouts and cancellation" />
         <SrcRef file="docs/decisions/0075-cancelling-tasks.md" label="decision 0075" />
         <SrcRef file="tests/conformance/09-concurrency/a-time-limit-stops-a-stuck-task.kav" label="a time limit, tested" />
       </div>
