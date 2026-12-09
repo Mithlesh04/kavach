@@ -11,7 +11,7 @@ import { Cell, ModuleTable, Table } from "./spec-table";
 
 /** Spec 11.3's table of the values each type is tried with first. */
 function generatedValues() {
-  const t = specTables("11-testing.md", "11.3").find((x) => x.header[0] === "Type");
+  const t = specTables("11-testing/03-generated-values.md", "11.3").find((x) => x.header[0] === "Type");
   if (!t) throw new Error("spec 11.3: no Type table");
   return t;
 }
@@ -383,7 +383,7 @@ export const fromTypesDoc: LessonDoc = {
       <H2>When no inputs are generated</H2>
       <P>Some functions get no generated arguments. The report lists each as <C>not generated</C>, with the reason:</P>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        {specListAfter("11-testing.md", "11.2", "Some functions get no generated arguments").map((item) => (
+        {specListAfter("11-testing/02-every-function-is-tested.md", "11.2", "Some functions get no generated arguments").map((item) => (
           <li key={item}><Cell text={item} /></li>
         ))}
       </ul>
