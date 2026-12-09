@@ -21,6 +21,9 @@
 //!
 //! A kernel whose every loop surely ends says `// loops end`, and is
 //! compiled without `wgpu`'s counter in each loop (decision 0077).
+//!
+//! A `gpu.run`'s kernel (spec 15.7) binds its lists instead
+//! (`kernel.rs`).
 
 mod render;
 pub use render::{options, pipeline_sources};
@@ -28,6 +31,8 @@ mod convert;
 mod cost;
 mod expr;
 mod filter;
+mod function;
+mod kernel;
 mod ops;
 mod prelude;
 mod random;
@@ -36,6 +41,8 @@ mod reduce;
 mod tests;
 #[cfg(test)]
 mod tests_draw;
+#[cfg(test)]
+mod tests_kernel;
 #[cfg(test)]
 mod tests_ui;
 mod texture;
@@ -338,6 +345,9 @@ fn kernel_key(e: &Expr) -> Option<String> {
     let ExprKind::Rt(op, args) = &e.kind else {
         return None;
     };
+    if let Some(fid) = run_kernel_of(e) {
+        return Some(format!("run {fid}"));
+    }
     let (list, f) = (args.first()?, args.get(1)?);
     let funcs: Vec<FuncId> = stages(f).unwrap_or_default().iter().map(|s| s.0).collect();
     let op = match op {
@@ -356,6 +366,9 @@ fn kernel_of(program: &Program, e: &Expr) -> Option<String> {
     let ExprKind::Rt(op, args) = &e.kind else {
         return None;
     };
+    if let Some(fid) = run_kernel_of(e) {
+        return kernel::run_kernel(program, fid);
+    }
     let (item, range) = match program.shapes.get(match args.first()?.ty {
         Type::Ref(id) => id as usize,
         _ => return None,
@@ -388,6 +401,21 @@ fn kernel_of(program: &Program, e: &Expr) -> Option<String> {
         RtOp::GpuMax | RtOp::GpuMaxLater => {
             reduce::kernel(program, None, item, reduce::Reduce::Max)
         }
+        _ => None,
+    }
+}
+
+/// The kernel function a `gpu.run` runs (`GpuRun`): the address first in
+/// its first tuple (`compiler/lower/src/lower_gpu_run.rs`).
+fn run_kernel_of(e: &Expr) -> Option<FuncId> {
+    let ExprKind::Rt(RtOp::GpuRun | RtOp::GpuRunStay, args) = &e.kind else {
+        return None;
+    };
+    let ExprKind::Tuple(items) = &args.first()?.kind else {
+        return None;
+    };
+    match &items.first()?.kind {
+        ExprKind::Closure { func, .. } => Some(*func),
         _ => None,
     }
 }

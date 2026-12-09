@@ -42,20 +42,27 @@ pub(crate) struct Writer<'p> {
     /// that of the colors `sample` gives, once one is written.
     pub(crate) texture: Option<u32>,
     pub(crate) sampled: Option<u32>,
-    names: HashMap<FuncId, String>,
+    pub(crate) names: HashMap<FuncId, String>,
+    /// A kernel's lists, as it binds them (`kernel.rs`).
+    pub(crate) lists: Vec<crate::kernel::List>,
 }
 
 /// One function being written.
 pub(crate) struct Body<'p> {
-    program: &'p Program,
+    pub(crate) program: &'p Program,
     pub(crate) f: &'p Function,
-    env: Option<Local>,
+    pub(crate) env: Option<Local>,
     /// The item, when it is a tuple or record (`Writer::item`).
-    item: Option<Local>,
-    code: String,
-    temps: Vec<Type>,
-    depth: usize,
+    pub(crate) item: Option<Local>,
+    pub(crate) code: String,
+    pub(crate) temps: Vec<Type>,
+    pub(crate) depth: usize,
     pub(crate) texture: Option<u32>,
+    /// In a kernel's own function (spec 15.7): the locals that hold its
+    /// lists, each with its list's place in `Writer::lists`. It gives
+    /// nothing back.
+    pub(crate) lists: HashMap<Local, usize>,
+    pub(crate) kernel: bool,
 }
 
 impl<'p> Writer<'p> {
@@ -72,85 +79,8 @@ impl<'p> Writer<'p> {
             texture: None,
             sampled: None,
             names: HashMap::new(),
+            lists: Vec::new(),
         }
-    }
-
-    /// Writes function `fid` and those it calls; gives its WGSL name. With
-    /// `env`, that parameter is the closure, whose fields are captures.
-    pub(crate) fn function(&mut self, fid: FuncId, env: Option<Local>) -> Option<String> {
-        if let Some(name) = self.names.get(&fid) {
-            return Some(name.clone());
-        }
-        let name = format!("f{fid}");
-        self.names.insert(fid, name.clone());
-        let f = self.program.functions.get(fid as usize)?;
-        let ret = self.name_of(f.ret)?;
-        // Only the entry (the closure's function) takes the item.
-        let item = self.item.clone().filter(|_| env.is_some());
-        let mut b = Body {
-            program: self.program,
-            f,
-            env,
-            item: item.as_ref().map(|(l, _)| *l),
-            code: String::new(),
-            temps: Vec::new(),
-            depth: 1,
-            texture: self.texture,
-        };
-        let params: Vec<Local> = f
-            .params
-            .iter()
-            .copied()
-            .filter(|p| Some(*p) != env)
-            .collect();
-        let whole = b.item;
-        let plain: Vec<Local> = (params.iter().copied())
-            .filter(|p| Some(*p) != whole && !b.is_texture(*p))
-            .collect();
-        for p in plain {
-            b.line(&format!("l{p} = p{p};"));
-        }
-        // The item as one value too, for a use of all of it.
-        if let (Some(l), Some((_, fields))) = (whole, &item)
-            && let Some(made) = ty_name(self.program, f.locals[l as usize])
-        {
-            let parts: Vec<String> = (0..fields.len()).map(|k| format!("p{l}_{k}")).collect();
-            b.line(&format!("l{l} = {made}({});", parts.join(", ")));
-        }
-        for s in &f.body.stmts {
-            b.stmt(self, s)?;
-        }
-        let value = b.expr(self, f.body.value.as_ref()?)?;
-        b.line(&format!("return {value};"));
-        let mut text = format!("fn {name}(");
-        let mut typed = Vec::new();
-        for p in &params {
-            match &item {
-                Some((l, fields)) if l == p => {
-                    for (k, t) in fields.iter().enumerate() {
-                        typed.push(format!("p{p}_{k}: {}", wgsl_type(*t)?));
-                    }
-                }
-                _ if b.is_texture(*p) => typed.push(format!("p{p}: texture_2d<f32>")),
-                _ => typed.push(format!("p{p}: {}", self.name_of(f.locals[*p as usize])?)),
-            }
-        }
-        text.push_str(&typed.join(", "));
-        text.push_str(&format!(") -> {ret} {{\n"));
-        for (l, t) in f.locals.iter().enumerate() {
-            if Some(l as Local) != env
-                && let Some(wt) = self.name_of(*t)
-            {
-                text.push_str(&format!("    var l{l}: {wt};\n"));
-            }
-        }
-        for (k, t) in b.temps.iter().enumerate() {
-            text.push_str(&format!("    var t{k}: {};\n", self.name_of(*t)?));
-        }
-        text.push_str(&b.code);
-        text.push_str("}\n\n");
-        self.out.push_str(&text);
-        Some(name)
     }
 
     pub(crate) fn program(&self) -> &'p Program {
@@ -196,10 +126,11 @@ impl<'p> Body<'p> {
     /// stopped; gives where it starts, for `drop_halted`.
     fn halted(&mut self) -> usize {
         let at = self.code.len();
-        self.line(&format!(
-            "if (halted) {{ return {}; }}",
-            zero(self.program, self.f.ret)
-        ));
+        let back = match self.kernel {
+            true => String::new(),
+            false => format!(" {}", zero(self.program, self.f.ret)),
+        };
+        self.line(&format!("if (halted) {{ return{back}; }}"));
         at
     }
 
@@ -230,7 +161,10 @@ impl<'p> Body<'p> {
         Some(())
     }
 
-    fn stmt(&mut self, w: &mut Writer<'p>, s: &Stmt) -> Option<()> {
+    pub(crate) fn stmt(&mut self, w: &mut Writer<'p>, s: &Stmt) -> Option<()> {
+        if let Some(done) = self.list_stmt(w, s) {
+            return done;
+        }
         match s {
             Stmt::Let(l, e) => {
                 let v = self.expr(w, e)?;
@@ -299,6 +233,9 @@ impl<'p> Body<'p> {
     /// `e` as a WGSL expression, after the statements it needs; empty for
     /// one with no value.
     pub(crate) fn expr(&mut self, w: &mut Writer<'p>, e: &Expr) -> Option<String> {
+        if let Some(v) = self.list_expr(w, e) {
+            return v;
+        }
         let t = e.ty;
         Some(match &e.kind {
             K::Int(n) => match t {

@@ -26,9 +26,10 @@ GPU compute for `gpu fn` (spec [chapter 15](../../docs/spec/15-gpu/README.md), [
 | [src/slice.rs](src/slice.rs) | `slice`: a slice of a list in GPU memory made there, item `start + i * step` copied into item `i` (spec 15.4) |
 | [src/filter.rs](src/filter.rs) | `filter`: the kernel's two runs over the same items, and where each workgroup's kept items start |
 | [src/late.rs](src/late.rs) | The stop flags of `map`s that didn't wait for the GPU, read later (decision 0061) |
-| [src/pipeline.rs](src/pipeline.rs) | Compiling each kernel into a pipeline once; a kernel whose loops surely end goes without `wgpu`'s loop counter ([decision 0077](../../docs/decisions/0077-kernels-whose-loops-end.md)) |
+| [src/pipeline.rs](src/pipeline.rs) | Compiling each kernel into a pipeline once; a kernel whose loops surely end goes without `wgpu`'s loop counter ([decision 0077](../../docs/decisions/0077-kernels-whose-loops-end.md)); a kernel's WGSL checked with no GPU |
+| [src/run.rs](src/run.rs) | `gpu.run` (spec 15.7): a kernel run on its lists where they are, in place, its buffers bound as its header says |
 | [src/spare.rs](src/spare.rs) | Buffers of items and results no list holds any more, reused by the next `map` of the same size |
 | [src/kept.rs](src/kept.rs) | Lists kept in GPU memory (spec 15.7): buffers made with room made first when the memory is full, items written over, a draw's list sent once |
 | [src/upload.rs](src/upload.rs) | Items of 1 MB or more copied over through two buffers of our own, used in turn: `write_buffer` made a new 64 MB staging buffer every few chunks of a stream, at 100–280 ms each; and the words of a frame's draws, one after another in one buffer that later frames use again, so many draws make no buffer each |
 | [src/timers.rs](src/timers.rs) | The GPU's own time for a frame's drawing and each `map`, from timestamp queries, when a trace or Tracy is on (spec 14.12, decision 0123); read back without waiting |
-| [src/tests.rs](src/tests.rs) | A kernel on a real GPU: results, results left there and read back, a stop, big items through the upload buffers (skipped without a GPU); what listing and opening the GPUs costs, timed by hand |
+| [src/tests.rs](src/tests.rs) | A kernel on a real GPU: results, results left there and read back, a stop, big items through the upload buffers, a `gpu.run` setting its list in place (skipped without a GPU); what listing and opening the GPUs costs, timed by hand |

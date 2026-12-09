@@ -332,3 +332,51 @@ fn start_up_cost() {
     let opened = device::open(0, instance, adapter);
     eprintln!("opening {name}: {:.1} ms ({})", ms(t), opened.is_ok());
 }
+
+/// A `gpu.run`'s kernel: `xs[i] += ys[i] * k`, its lists bound as its
+/// header says, `stop` bound though it never stops.
+const ADD: &str = "// work 2
+// kernel w1 r1
+@group(0) @binding(0) var<storage, read_write> b0: array<u32>;
+@group(0) @binding(1) var<storage, read> b1: array<u32>;
+@group(0) @binding(2) var<uniform> info: array<vec4<u32>, 1>;
+@group(0) @binding(3) var<storage, read_write> stop: array<atomic<u32>, 5>;
+
+@compute @workgroup_size(256)
+fn main(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) groups: vec3<u32>) {
+    let i = id.x + id.y * groups.x * 256u;
+    if (i >= info[0].x) { return; }
+    b0[i] = b0[i] + b1[i] * info[0].w;
+}
+";
+
+#[test]
+fn a_run_sets_its_list_where_it_is() {
+    assert_eq!(run_lists(ADD), Some(vec![(true, 1), (false, 1)]));
+    assert_eq!(run_lists("// work 1\n"), None);
+    assert_eq!(wgsl_errors(ADD), None);
+    if !available() {
+        eprintln!("no GPU: skipped");
+        return;
+    }
+    let words = |n: u32, f: fn(u32) -> u32| -> Vec<u8> {
+        (0..n).flat_map(|i| f(i).to_le_bytes()).collect()
+    };
+    let (xs, ys) = (words(1000, |i| i), words(1000, |_| 1));
+    let lists = run(
+        ADD,
+        1000,
+        &[Items::Bytes(&xs), Items::Bytes(&ys)],
+        &[3],
+        false,
+    )
+    .unwrap();
+    // Again on the lists where they are now: `xs` is set in its buffer.
+    let again = [Items::Resident(&lists[0]), Items::Resident(&lists[1])];
+    let after = run(ADD, 1000, &again, &[2], true).unwrap();
+    assert!(Arc::ptr_eq(&after[0].buffer, &lists[0].buffer));
+    assert_eq!(finish(), None);
+    let mut back = vec![0u8; xs.len()];
+    read(&after[0], &mut back).unwrap();
+    assert_eq!(back, words(1000, |i| i + 5));
+}

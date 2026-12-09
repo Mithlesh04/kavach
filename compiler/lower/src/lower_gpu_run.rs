@@ -2,16 +2,21 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `gpu kernel fn`s in native code (spec 15.7). `gpu.run(f, n, …)` is a
-//! loop on the CPU, which calls the kernel once for each number from 0 to
-//! `n - 1`, in order, as it runs with no GPU. Each argument is worked out
-//! once; an `inout` list goes from call to call in a local, handed over
-//! each time so it changes in place, and back to its place at the end. A
-//! kernel's list keys and lengths are `Int32`s.
+//! `gpu kernel fn`s in native code (spec 15.7). `gpu.run(f, n, …)` asks
+//! the runtime to run the kernel on the GPU (`GpuRun`, with the WGSL that
+//! `compiler/backend/wgsl` writes for it); when it doesn't, a loop on the
+//! CPU calls the kernel once for each number from 0 to `n - 1`, in order.
+//! Each argument is worked out once. A list in a variable is given as it
+//! is, so it stays the variable's on the GPU (`gpu_stay.rs`); any other
+//! argument goes into a local, an `inout` list in a field leaving its
+//! place for the run. On the CPU an `inout` list goes from call to call,
+//! handed over each time so it changes in place, and back to its place at
+//! the end. A kernel's list keys and lengths are `Int32`s.
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
-use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Local, Stmt, Type};
+use kavach_kir::RtOp;
+use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Local, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     /// `gpu.run(f, n, …)`, which gives nothing.
@@ -61,9 +66,9 @@ impl<'a> Lowerer<'a> {
                 line,
             },
         ];
-        // The other arguments, each in a local, by its parameter's place;
-        // an `inout` list a variable holds leaves it for the run.
-        let mut given: Vec<Option<(Local, &'a ast::Expr)>> = vec![None; params.len()];
+        // The other arguments by their parameters' places, each with
+        // whether it was put in a local of its own.
+        let mut given: Vec<Option<(Local, &'a ast::Expr, bool)>> = vec![None; params.len()];
         for (k, a) in args.iter().skip(2).enumerate() {
             let at = match &a.name {
                 Some(name) => params.iter().position(|p| p.name.name == name.name),
@@ -72,69 +77,141 @@ impl<'a> Lowerer<'a> {
             let Some(at) = at.filter(|at| *at < params.len()) else {
                 continue;
             };
-            let mut v = self.expr(&a.value)?;
-            if params[at].is_inout
-                && let K::Local(l) = v.kind
-                && v.ty.is_ref()
-            {
-                v.kind = K::Move(l);
+            let v = self.expr(&a.value)?;
+            let list = matches!(self.shapes.shape(v.ty), Some(Shape::List(_)));
+            if let (true, K::Local(l)) = (list, &v.kind) {
+                given[at] = Some((*l, &a.value, false));
+                continue;
             }
-            let l = self.new_local(v.ty);
+            let (ty, inout) = (v.ty, params[at].is_inout);
+            let l = self.new_local(ty);
             stmts.push(Stmt::Let(l, v));
-            given[at] = Some((l, &a.value));
+            // A list in a field leaves it for the run, so only the run holds
+            // it; it is put back below.
+            if inout && list && crate::lower_concat::simple_path(&a.value) {
+                self.emptying = true;
+                let emptied = self.assign_path(&a.value, self.at(K::Int(0), ty, line));
+                self.emptying = false;
+                stmts.push(emptied?);
+            }
+            given[at] = Some((l, &a.value, true));
         }
+        // On the GPU: the kernel's address (which keeps it as written),
+        // the count and the values; then the lists.
+        let address = self.at(
+            K::Closure {
+                func: fid,
+                env: Type::Unit,
+                captures: Vec::new(),
+            },
+            Type::I64,
+            line,
+        );
+        let mut values = vec![address, self.local_expr(count, line)];
+        let mut lists = Vec::new();
         let i = self.new_local(Type::I64);
         let number = K::Convert(Box::new(self.local_expr(i, line)), false);
-        let mut values = vec![self.at(number, Type::I32, line)];
+        let mut call = vec![self.at(number, Type::I32, line)];
         let mut inout = Vec::new();
         for (p, g) in params.iter().zip(&given).skip(1) {
-            let Some((l, arg)) = *g else {
+            let Some((l, arg, own)) = *g else {
                 return Err(
                     self.unsupported("a `gpu.run` without each of its kernel's arguments", span)
                 );
             };
+            let ty = self.locals[l as usize];
+            match self.shapes.shape(ty) {
+                Some(Shape::List(_)) => lists.push(self.local_expr(l, line)),
+                _ => values.push(self.local_expr(l, line)),
+            }
             let kind = match p.is_inout {
                 true => K::Move(l),
                 false => K::Local(l),
             };
-            values.push(self.at(kind, self.locals[l as usize], line));
+            call.push(self.at(kind, ty, line));
             if p.is_inout {
-                inout.push((l, arg));
+                inout.push((l, arg, own));
             }
         }
+        let checked: Vec<Local> = (lists.iter())
+            .filter_map(|e| match e.kind {
+                K::Local(l) => Some(l),
+                _ => None,
+            })
+            .collect();
+        let tuple = |l: &mut Self, items: Vec<ir::Expr>| {
+            let ty = l.shapes_intern(Shape::Tuple(items.iter().map(|e| e.ty).collect()));
+            l.at(K::Tuple(items), ty, line)
+        };
+        let (values, lists) = (tuple(self, values), tuple(self, lists));
+        let device = self.kernel_device_line(&args[0].value);
+        let str_ty = self.str_type();
+        let text = self.at(K::Str(device), str_ty, line);
+        let ran = K::Rt(RtOp::GpuRun, vec![values, lists, text]);
+        let ran = self.at(ran, Type::Bool, line);
+        let mut cpu = vec![self.cpu_run(fid, call, &inout, count, i, line)];
+        // With `KAVACH_GPU=check`, each list against the GPU's.
+        for l in checked {
+            let ty = self.locals[l as usize];
+            let moved = self.at(K::Move(l), ty, line);
+            let against = self.at(K::Rt(RtOp::GpuCheck, vec![moved]), ty, line);
+            let kind = K::Assign(l, Box::new(against));
+            cpu.push(Stmt::Expr(self.at(kind, Type::Unit, line)));
+        }
+        let cpu = Block {
+            stmts: cpu,
+            value: None,
+        };
+        let choose = K::If(Box::new(ran), Block::default(), cpu);
+        stmts.push(Stmt::Expr(self.at(choose, Type::Unit, line)));
+        for (l, arg, own) in inout {
+            if own {
+                let back = self.local_expr(l, line);
+                stmts.push(self.assign_inout(arg, back)?);
+            }
+        }
+        let all = K::Block(Block { stmts, value: None });
+        Ok(self.at(all, Type::Unit, line))
+    }
+
+    /// The loop on the CPU: kernel `fid` called with `call` for each
+    /// number `i` from 0 to `count - 1`, each of its `inout` lists as the
+    /// call before left it.
+    fn cpu_run(
+        &mut self,
+        fid: ir::FuncId,
+        call: Vec<ir::Expr>,
+        inout: &[(Local, &'a ast::Expr, bool)],
+        count: Local,
+        i: Local,
+        line: u32,
+    ) -> Stmt {
         let types: Vec<Type> = (inout.iter())
-            .map(|(l, _)| self.locals[*l as usize])
+            .map(|(l, ..)| self.locals[*l as usize])
             .collect();
         let mut body = Vec::new();
         if types.is_empty() {
-            body.push(Stmt::Expr(self.at(K::Call(fid, values), Type::Unit, line)));
+            body.push(Stmt::Expr(self.at(K::Call(fid, call), Type::Unit, line)));
         } else {
-            // Each `inout` list as the call left it, for the next number.
             let tuple = self.inout_tuple(Type::Unit, &types, false);
             let held = self.new_local(tuple);
-            body.push(Stmt::Let(held, self.at(K::Call(fid, values), tuple, line)));
+            body.push(Stmt::Let(held, self.at(K::Call(fid, call), tuple, line)));
             let (_, parts) = self.inout_parts(held, tuple, Type::Unit, &types, line);
-            for ((l, _), part) in inout.iter().zip(parts) {
+            for ((l, ..), part) in inout.iter().zip(parts) {
                 let kind = K::Assign(*l, Box::new(part));
                 body.push(Stmt::Expr(self.at(kind, Type::Unit, line)));
             }
         }
-        stmts.push(Stmt::ForRange {
+        Stmt::ForRange {
             var: i,
-            start: int(0),
+            start: self.at(K::Int(0), Type::I64, line),
             end: self.local_expr(count, line),
             inclusive: false,
             body: Block {
                 stmts: body,
                 value: None,
             },
-        });
-        for (l, arg) in inout {
-            let back = self.local_expr(l, line);
-            stmts.push(self.assign_inout(arg, back)?);
         }
-        let all = K::Block(Block { stmts, value: None });
-        Ok(self.at(all, Type::Unit, line))
     }
 
     /// A list's key, an `Int` or (in a kernel) an `Int32`, as the `Int`

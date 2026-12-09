@@ -1,0 +1,24 @@
+// Rule: GPU calls (maps, `gpu.run`s, draws, writes of items) happen in the order the program makes them: each sees what the calls before it wrote.
+// Spec: 15.7
+// expect output: [3, 4, 12, 6]
+// expect output: [6, 8, 24, 12]
+
+use std.gpu
+
+gpu fn twice(x: Int32) -> Int32 {
+    x * 2
+}
+
+gpu kernel fn bump(i: Int32, inout xs: [Int32]) {
+    xs[i] = xs[i] + 1
+}
+
+fn main() {
+    let xs: [Int32] = [1, 2, 3, 4]
+    gpu.run(bump, xs.len(), xs)     // [2, 3, 4, 5]
+    xs[2] = 11                      // sets one item after the run
+    gpu.run(bump, xs.len(), xs)     // sees it: [3, 4, 12, 6]
+    const ys = xs.map(twice)        // sees the second run
+    print(xs)
+    print(ys)
+}

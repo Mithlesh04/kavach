@@ -49,10 +49,12 @@ impl Gpu {
         } else {
             self.device.create_shader_module(source)
         };
-        let group = if in_place {
-            &self.in_place
-        } else {
-            &self.layout
+        // A `gpu.run`'s kernel binds its own lists (`run.rs`).
+        let run = crate::run::run_lists(&text).map(|lists| self.run_layout(&lists));
+        let group = match (&run, in_place) {
+            (Some(run), _) => run,
+            (None, true) => &self.in_place,
+            (None, false) => &self.layout,
         };
         let layout = self
             .device
@@ -74,4 +76,19 @@ impl Gpu {
         cache.insert(text, pipeline.clone());
         pipeline
     }
+}
+
+/// What is wrong with kernel `wgsl` as WGSL, checked as the GPU's own
+/// compiler first checks it (naga), with no GPU; `None` when nothing is.
+pub fn wgsl_errors(wgsl: &str) -> Option<String> {
+    use wgpu::naga::valid::{Capabilities, ValidationFlags, Validator};
+    let module = match wgpu::naga::front::wgsl::parse_str(wgsl) {
+        Ok(m) => m,
+        Err(e) => return Some(e.emit_to_string(wgsl)),
+    };
+    let mut validator = Validator::new(ValidationFlags::all(), Capabilities::default());
+    validator
+        .validate(&module)
+        .err()
+        .map(|e| e.emit_to_string(wgsl))
 }

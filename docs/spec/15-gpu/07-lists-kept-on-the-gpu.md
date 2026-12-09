@@ -1,6 +1,6 @@
 # 15.7 Lists kept on the GPU
 
-*Not built yet:* kernels on the GPU, and atomics. Lists kept while the program holds them, items written by index and by slice, and kernels (`gpu kernel fn`, `gpu.run`) on the CPU are built: for now `gpu.run` always runs on the CPU, the numbers in order from 0.
+*Not built yet:* atomics. Lists kept while the program holds them, items written by index and by slice, and kernels (`gpu kernel fn`, `gpu.run`) on the GPU and the CPU are built.
 
 A game keeps data on the GPU for its whole run: meshes drawn every frame, a swarm moved every frame, counters that many GPU threads add to. In Kavach this data is lists, as everywhere else ([decision 0172](../../decisions/0172-lists-kept-on-the-gpu.md), which extends [decision 0106](../../decisions/0106-drawing-on-the-gpu.md)). There is no buffer type, and no call that keeps a list.
 
@@ -46,6 +46,7 @@ print(cells[7])                                   // the one copy back of cells
 - An `inout` argument is a `let` list or a field of one, and one list can't be given twice when one is `inout` (3.9). So no two names reach one list.
 - `n` is 0 to 2,147,483,647; more is a panic (a contract): `contract failed: require n >= 0 and n <= 2147483647, the numbers gpu.run gives a kernel` (the wording is for a maintainer's review). An index out of range and an overflow panic with the CPU's message and line, as in a `map` (15.2).
 - `gpu.run` doesn't wait for the GPU ([decision 0061](../../decisions/0061-gpu-maps-dont-wait.md)). It runs where its lists are, on the GPU chosen as 15.6 says. With no GPU, with `KAVACH_GPU=off`, or when its lists don't fit in GPU memory, it runs on the CPU, the numbers in order from 0. Called directly, a kernel runs one number on the CPU, as an ordinary function.
+- When none of its lists is in GPU memory yet, it goes there only when the work is big enough, as a `map` does (15.2); `KAVACH_GPU=on` sends it there anyway. It runs on the CPU too when a list it sets is also held elsewhere (another variable, a slice not made yet, a frame not shown yet), as the GPU would change it for them too; the CPU copies it first (2.2). Neither changes its results (for a maintainer's review). `KAVACH_PAR_LOG=1` notes each list a run sends, `kavach: a gpu.run sent a list of 1000000 items to the GPU, which keeps it`, and each list copied back, `kavach: a list of 1000000 items came back from the GPU`.
 - `kernel` is a word only between `gpu` and `fn`, as `vertex` and `fragment` are (15.3).
 
 **A fixed order.** GPU calls (maps, `gpu.run`s, draws, writes of items) happen in the order the program makes them: each sees what the calls before it wrote, and nothing the calls after it write. A draw sees a list as it was when `frame.draw` was called. Inside one `gpu.run`, the numbers run in no fixed order.

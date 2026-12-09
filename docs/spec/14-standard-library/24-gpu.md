@@ -58,7 +58,7 @@ fn main() ! Error uses Window {
 | `gpu.limits() -> GpuLimits ! GpuError` | What the GPU that draws can do, and which GPU that is: one drawing fell back to too (14.24.5) |
 | `gpu.devices() -> [GpuDevice]` | Each GPU the program could use, the best first, as `system.gpus()` lists them (14.25): `GpuDevice(index:, name:, vendor:, kind:, backend:)`, `index` its number from 0, the rest as `GpuInfo`'s. Needs `Gpu` |
 | `gpu.on(device) { … }` | The block, with its GPU work on `device` (15.6): a block given to a call (4.8). Needs `Gpu` |
-| `gpu.run(kernel, n, args…)` | Runs the `gpu kernel fn` `kernel` for each number from 0 to `n - 1`, with `args` as its other parameters; its `inout` lists change, and stay in GPU memory (15.7). It doesn't wait for the GPU, and needs no capability. *Built on the CPU only:* for now it runs the numbers in order there, as with no GPU |
+| `gpu.run(kernel, n, args…)` | Runs the `gpu kernel fn` `kernel` for each number from 0 to `n - 1`, with `args` as its other parameters; its `inout` lists change, and stay in GPU memory (15.7). It doesn't wait for the GPU, and needs no capability. |
 | `gpu.atomic_add(xs[j], v)`, `gpu.atomic_min`, `gpu.atomic_max` | In a `gpu kernel fn`: changes the item `xs[j]` of an `inout` list of `Int32`s or `UInt32`s safely while other items change it too, and gives its old value (15.7). *Not built yet* |
 | `gpu.compare_exchange(xs[j], expected, new) -> (T, Bool)` | In a `gpu kernel fn`: sets `xs[j]` to `new` if it is `expected`, and gives the old value and whether it was set (15.7). *Not built yet* |
 
@@ -67,7 +67,7 @@ fn main() ! Error uses Window {
 - A window is drawn either by a screen or by `win.present`'s pixels (14.22.5), never both: `gpu.screen` on a window that was given pixels is a panic (a contract).
 - The vertices are a list of a record type; without `indices:`, each three make a triangle. An index past the last vertex is a panic, before anything is drawn. A draw draws over what the frame already holds, blending by opacity.
 - A list that a GPU `map` made, and that is still in GPU memory (15.2), is drawn from there with nothing copied, as vertices or as instances: a particle swarm moved by a `map` each frame is drawn where it is, and never comes back to the CPU.
-- A list a draw used, as vertices, instances or indices, stays in GPU memory while the program holds it, so drawing it again unchanged sends nothing and checks no index again (15.7). Setting some of its items (`ground[3] = c`) sends only those items. A list a `gpu.run` wrote is drawn where it is, as a `map`'s is (`gpu.run` is not built yet):
+- A list a draw used, as vertices, instances or indices, stays in GPU memory while the program holds it, so drawing it again unchanged sends nothing and checks no index again (15.7). Setting some of its items (`ground[3] = c`) sends only those items. A list a `gpu.run` wrote is drawn where it is, as a `map`'s is:
 
 ```kavach
 gpu.run(move, dots.len(), dots, 0.016)       // writes dots in GPU memory

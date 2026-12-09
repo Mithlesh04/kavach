@@ -294,7 +294,7 @@ impl<'a> Lowerer<'a> {
 
 /// Whether `e` is a path whose indexes are names or numbers, which can
 /// be written three times: read, emptied and set.
-fn simple_path(mut e: &ast::Expr) -> bool {
+pub(crate) fn simple_path(mut e: &ast::Expr) -> bool {
     loop {
         match &e.kind {
             ast::ExprKind::Name(_) => return true,

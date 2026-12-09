@@ -1,6 +1,6 @@
 # tests/conformance/15-gpu/
 
-Conformance tests for spec chapter [15. GPU](../../../docs/spec/15-gpu/README.md). Format: [../README.md](../README.md). These lists are short, so they run on the CPU; `tools/cli/tests/textures.rs` samples textures, `tools/cli/tests/gpu.rs` runs `map`s, `filter`, `sum`, `min` and `max` on the GPU (`KAVACH_GPU=on` and `check`), `tools/cli/tests/gpu_choice.rs` chooses among GPUs listed by `KAVACH_FAKE_GPUS` and real ones (15.6), `tools/cli/tests/gpu_split.rs` splits a `map` across two of them, and `tools/cli/tests/gpu_passes.rs` runs a `map` in several passes of the GPU, `tools/cli/tests/gpu_slices.rs` slices lists in GPU memory there (15.4), and `tools/cli/tests/gpu_vec.rs` runs a matrix's `inverse() ?? fallback` there (15.1).
+Conformance tests for spec chapter [15. GPU](../../../docs/spec/15-gpu/README.md). Format: [../README.md](../README.md). These lists are short, so they run on the CPU; `tools/cli/tests/textures.rs` samples textures, `tools/cli/tests/gpu.rs` runs `map`s, `filter`, `sum`, `min` and `max` on the GPU (`KAVACH_GPU=on` and `check`), `tools/cli/tests/gpu_choice.rs` chooses among GPUs listed by `KAVACH_FAKE_GPUS` and real ones (15.6), `tools/cli/tests/gpu_split.rs` splits a `map` across two of them, and `tools/cli/tests/gpu_passes.rs` runs a `map` in several passes of the GPU, `tools/cli/tests/gpu_slices.rs` slices lists in GPU memory there (15.4), `tools/cli/tests/gpu_vec.rs` runs a matrix's `inverse() ?? fallback` there (15.1), and `tools/cli/tests/gpu_kept.rs` keeps lists there and runs kernels on them (15.7).
 
 | Section | Test | Rule | Result |
 |---|---|---|---|
@@ -108,3 +108,5 @@ Conformance tests for spec chapter [15. GPU](../../../docs/spec/15-gpu/README.md
 | 15.3 | [gpu-blend-adds-and-multiplies.kav](gpu-blend-adds-and-multiplies.kav) | `blend: Blend.Add` adds the colour, by its opacity, to what is there; `Blend.Multiply` multiplies what is there by it. | runs |
 | 15.3 | [gpu-pipeline-shape-is-written-by-name.kav](gpu-pipeline-shape-is-written-by-name.kav) | `shape:` of `gpu.pipeline` is written `Shape.Triangles`, `Shape.Lines` or `Shape.Points`. | compile error |
 | 15.3 | [gpu-pipeline-blend-is-written-by-name.kav](gpu-pipeline-blend-is-written-by-name.kav) | `blend:` of `gpu.pipeline` is written `Blend.Over`, `Blend.Add` or `Blend.Multiply`. | compile error |
+| 15.7 | [gpu-calls-run-in-program-order.kav](gpu-calls-run-in-program-order.kav) | GPU calls (maps, `gpu.run`s, draws, writes of items) happen in the order the program makes them: each sees what the calls before it wrote. | runs |
+| 15.7, 14.24 | [gpu-a-draw-sees-what-a-run-wrote.kav](gpu-a-draw-sees-what-a-run-wrote.kav) | A draw after a `gpu.run` sees the items the run set, where they are. | runs |

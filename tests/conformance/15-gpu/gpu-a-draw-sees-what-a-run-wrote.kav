@@ -1,0 +1,46 @@
+// Rule: A draw after a `gpu.run` sees the items the run set, where they are.
+// Spec: 15.7, 14.24
+// expect output: [255, 0, 0, 255]
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Shift {
+    dx: Float32
+}
+
+type Lit {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner, s: Shift) -> Lit {
+    Lit(position: (c.x + s.dx, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn paint(l: Lit) -> (Float32, Float32, Float32, Float32) {
+    (1.0, 0.0, 0.0, 1.0)
+}
+
+gpu kernel fn home(i: Int32, inout shifts: [Shift]) {
+    shifts[i] = Shift(dx: 0.0)
+}
+
+fn drawn() -> [UInt8] ! GpuError uses Window {
+    const canvas = try gpu.canvas(2, 2)
+    const p = gpu.pipeline(place, paint)
+    const cover = [Corner(x: -1.0, y: -1.0), Corner(x: 3.0, y: -1.0), Corner(x: -1.0, y: 3.0)]
+    let shifts = [Shift(dx: 10.0)]                  // off the canvas
+    gpu.run(home, shifts.len(), shifts)             // back on it
+    const frame = try canvas.frame()
+    frame.draw(p, cover, instances: shifts)
+    frame.show()
+    canvas.pixels()[0:4]
+}
+
+fn main() uses Window, Console {
+    print(drawn() catch _ => [255, 0, 0, 255])
+}

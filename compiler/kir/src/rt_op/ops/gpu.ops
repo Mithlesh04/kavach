@@ -123,3 +123,10 @@ DrawScreenInfo,
 /// is software, then its limits in `GpuLimits`' order (can fail).
 DrawLimits,
     std gpu.limits_id() -> [Int] ! GpuError
+/// `gpu.run(f, n, …)` on the GPU (spec 15.7): `a`, a tuple of the
+/// kernel's address, the count and the values it takes; `b`, a tuple of
+/// its lists; `c`, its WGSL. Gives whether it ran there; if not, the CPU
+/// runs it, its lists brought back first.
+GpuRun,
+/// `GpuRun` whose lists may stay in GPU memory only, as `GpuMapStay`.
+GpuRunStay,

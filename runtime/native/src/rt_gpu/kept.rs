@@ -167,6 +167,30 @@ fn whole(k: &Kept) -> kavach_runtime_gpu::Resident {
     }
 }
 
+/// Whether `list` is kept, with its items in GPU memory.
+pub(super) fn is_kept(list: i64) -> bool {
+    RESIDENT.with(|r| r.borrow().0.iter().any(|k| k.list == list))
+}
+
+/// Keeps `list`, whose items a `gpu.run` had as `items` (spec 15.7);
+/// `changed`, it set them, so they are only there now.
+pub(super) fn after_run(list: i64, items: kavach_runtime_gpu::Resident, changed: bool) {
+    let found = RESIDENT.with(|r| {
+        let mut r = r.borrow_mut();
+        let k = r.0.iter_mut().find(|k| k.list == list)?;
+        k.items = items.clone();
+        k.stale |= changed;
+        k.used = tick();
+        if changed {
+            k.most = None;
+        }
+        Some(())
+    });
+    if found.is_none() {
+        keep(list, items, changed);
+    }
+}
+
 /// Whether `list`'s items are only in GPU memory, not written here yet.
 pub(super) fn only_on_gpu(list: i64) -> bool {
     RESIDENT.with(|r| r.borrow().0.iter().any(|k| k.list == list && k.stale))
@@ -364,6 +388,9 @@ pub(super) fn fetch(list: i64) -> i64 {
 pub(super) fn bring_back(list: i64, items: &kavach_runtime_gpu::Resident) {
     finish_late();
     let n = crate::heap::list_len_items_pub(list);
+    if std::env::var_os("KAVACH_PAR_LOG").is_some() {
+        eprintln!("kavach: a list of {n} items came back from the GPU");
+    }
     let ty = obj(list).ty();
     let width = crate::flat::width(ty);
     if width == 0 {

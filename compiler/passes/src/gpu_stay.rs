@@ -10,12 +10,15 @@
 //! with no fetch, so a loop of `map`s copies back only at the end. Before
 //! a loop that reads such a local but doesn't set it, one fetch goes
 //! ahead of the loop instead of one per round. A `map` whose result only
-//! a GPU op reads (`xs.map(f).sum(g)`) stays on the GPU the same way.
+//! a GPU op reads (`xs.map(f).sum(g)`) stays on the GPU the same way, as
+//! do the lists a `gpu.run` is given (`gpu_stay/run.rs`).
 
 use kavach_kir::RtOp;
 use kavach_kir::ir::{Block, Expr, ExprKind as K, Function, Local, Stmt, Type};
 use kavach_kir::walk::{self, Part};
 use std::collections::HashSet;
+
+mod run;
 
 pub fn keep_on_gpu(f: &mut Function) {
     // Such a list is held only for the op, which brings it back itself
@@ -52,6 +55,7 @@ pub fn keep_on_gpu(f: &mut Function) {
             }
         }
     });
+    run::unfetch_runs(f);
     // Each such `map` leaves its result on the GPU, and reads its own
     // list without fetching it.
     walk::exprs_mut(&mut f.body, &mut |e| {
@@ -73,9 +77,10 @@ pub fn keep_on_gpu(f: &mut Function) {
     });
 }
 
-/// The locals a GPU `map` or `filter` sets.
+/// The locals a GPU `map` or `filter` sets, and the lists a `gpu.run` is
+/// given (`run.rs`).
 pub fn set_by_gpu(f: &mut Function) -> HashSet<Local> {
-    let mut set_by_gpu = HashSet::new();
+    let mut set_by_gpu = run::run_lists(f);
     walk::blocks_mut(&mut f.body, &mut |b| {
         for s in &mut b.stmts {
             if let Stmt::Let(l, e) = s
@@ -340,153 +345,4 @@ fn first_line(s: &Stmt) -> u32 {
 }
 
 #[cfg(test)]
-mod tests {
-    use kavach_kir::RtOp;
-    use kavach_kir::ir::ExprKind;
-
-    /// How many of each op the program's `main` has.
-    fn ops(src: &str, op: RtOp) -> usize {
-        let c = kavach_driver::compile(src, "t.kav", Default::default());
-        let program = kavach_lower::lower(&c).expect("lowers");
-        let main = &program.functions[program.entry as usize];
-        let mut n = 0;
-        kavach_kir::walk::any_in_block(&main.body, &mut |e| {
-            n += usize::from(matches!(&e.kind, ExprKind::Rt(o, _) if *o == op));
-            false
-        });
-        n
-    }
-
-    #[test]
-    fn a_loop_of_maps_fetches_once_after_it() {
-        let src = "gpu fn step(x: Int32) -> Int32 {\n    x + 1\n}\n\nfn main() {\n    let xs: [Int32] = [1, 2]\n    for _ in 0..9 {\n        xs = xs.map(step)\n    }\n    let t = 0\n    for i in 0..xs.len() {\n        t += Int(xs[i])\n    }\n    print(t)\n}\n";
-        assert_eq!(ops(src, RtOp::GpuMapStay), 1);
-        // One fetch before the second loop: none for `xs.len()`, which
-        // reads no items, nor for the `map`'s own list.
-        assert_eq!(ops(src, RtOp::GpuFetch), 1);
-    }
-
-    /// Setting items of a list in GPU memory sends them there: the list
-    /// isn't brought back for it (spec 15.7).
-    #[test]
-    fn setting_items_doesnt_fetch() {
-        let src = "gpu fn step(x: Int32) -> Int32 {
-    x + 1
-}
-
-fn main() {
-    let xs: [Int32] = [1, 2, 3]
-    xs = xs.map(step)
-    xs[0] = 7
-    xs[1:3] = [8, 9]
-    xs = xs.map(step)
-    print(xs.len())
-}
-";
-        assert_eq!(ops(src, RtOp::GpuFetch), 0);
-    }
-
-    #[test]
-    fn a_map_only_a_sum_reads_stays_on_the_gpu() {
-        let src = "gpu fn step(x: Int32) -> Int32 {\n    x + 1\n}\n\nfn main() {\n    const xs: [Int32] = [1, 2]\n    print(xs.map(step).sum(x => x))\n}\n";
-        assert_eq!(ops(src, RtOp::GpuMapStay), 1);
-        assert_eq!(ops(src, RtOp::GpuMap), 0);
-        assert_eq!(ops(src, RtOp::GpuFetch), 0);
-    }
-
-    #[test]
-    fn a_sum_min_or_max_reads_the_list_on_the_gpu() {
-        let src = "gpu fn step(x: Int32) -> Int32 {
-    x + 1
-}
-
-fn main() {
-    let xs: [Int32] = [1, 2]
-    for _ in 0..9 {
-        xs = xs.map(step)
-    }
-    print(xs.sum(x => x))
-    print(xs.max())
-}
-";
-        assert_eq!(ops(src, RtOp::GpuSum), 1);
-        assert_eq!(ops(src, RtOp::GpuMax), 1);
-        assert_eq!(ops(src, RtOp::GpuFetch), 0);
-    }
-
-    #[test]
-    fn a_filter_kept_in_a_variable_stays_on_the_gpu() {
-        let src = "gpu fn step(x: Int32) -> Int32 {\n    x + 1\n}\n\nfn main() {\n    let xs: [Int32] = [1, 2]\n    xs = xs.map(step)\n    let ys = xs.filter(x => x > 1)\n    ys = ys.map(step)\n    print(ys)\n}\n";
-        assert_eq!(ops(src, RtOp::GpuFilterStay), 1);
-        assert_eq!(ops(src, RtOp::GpuMapStay), 2);
-        // Only `print(ys)` reads a list on the CPU.
-        assert_eq!(ops(src, RtOp::GpuFetch), 1);
-    }
-
-    /// A slice of a list in GPU memory reads it there, and stays there
-    /// when it is kept or only a GPU op reads it (spec 15.4).
-    #[test]
-    fn a_slice_of_a_list_on_the_gpu_is_made_there() {
-        let src = "gpu fn step(x: Int32) -> Int32 {\n    x + 1\n}\n\nfn main() {\n    let xs: [Int32] = [1, 2]\n    xs = xs.map(step)\n    const ys = xs[0:1]\n    print(xs[::-1].sum(x => x))\n    print(ys)\n}\n";
-        assert_eq!(ops(src, RtOp::GpuSliceStay), 2);
-        // Only `print(ys)` reads a list on the CPU.
-        assert_eq!(ops(src, RtOp::GpuFetch), 1);
-    }
-
-    #[test]
-    fn a_map_of_a_value_not_kept_copies_back() {
-        let src = "gpu fn step(x: Int32) -> Int32 {\n    x + 1\n}\n\nfn main() {\n    const xs: [Int32] = [1, 2]\n    print(xs.map(step))\n}\n";
-        assert_eq!(ops(src, RtOp::GpuMapStay), 0);
-        assert_eq!(ops(src, RtOp::GpuFetch), 0);
-    }
-
-    /// A swarm moved by a GPU `map` each frame is drawn where it is: a list
-    /// passed to `frame.draw` is not brought back (decision 0106).
-    #[test]
-    fn a_list_drawn_is_not_fetched() {
-        let src = "use std.window
-use std.gpu
-
-type Corner {
-    x: Float32
-    y: Float32
-}
-
-type Dot {
-    x: Float32
-    y: Float32
-}
-
-type Lit {
-    position: (Float32, Float32, Float32, Float32)
-}
-
-gpu fn step(d: Dot) -> Dot {
-    Dot(x: d.x + 0.01, y: d.y)
-}
-
-gpu vertex fn place(c: Corner, d: Dot) -> Lit {
-    Lit(position: (c.x + d.x, c.y + d.y, 0.0, 1.0))
-}
-
-gpu fragment fn glow(l: Lit) -> (Float32, Float32, Float32, Float32) {
-    (1.0, 1.0, 1.0, 1.0)
-}
-
-fn main() ! Error uses Window {
-    const win = try window.open(\"Swarm\", 64, 64)
-    const screen = try gpu.screen(win)
-    const p = gpu.pipeline(place, glow)
-    const square = [Corner(x: 0.0, y: 0.0), Corner(x: 0.1, y: 0.0), Corner(x: 0.0, y: 0.1)]
-    let swarm = [Dot(x: 0.0, y: 0.0), Dot(x: 0.5, y: 0.5)]
-    for _ in 0..10 {
-        swarm = swarm.map(step)
-        const frame = try screen.frame()
-        frame.draw(p, square, instances: swarm)
-        frame.show()
-    }
-}
-";
-        assert_eq!(ops(src, RtOp::GpuFetch), 0);
-    }
-}
+mod tests;

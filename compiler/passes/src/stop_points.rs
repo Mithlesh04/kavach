@@ -61,7 +61,12 @@ fn gpu_functions(functions: &[Function]) -> std::collections::HashSet<usize> {
             if let ExprKind::Rt(op, args) = &e.kind
                 && on_gpu(*op)
             {
-                for a in args {
+                // A `gpu.run`'s kernel is in its first tuple.
+                let items = args.iter().flat_map(|a| match &a.kind {
+                    ExprKind::Tuple(items) => items.iter().collect(),
+                    _ => vec![a],
+                });
+                for a in items {
                     if let ExprKind::Closure { func, .. } = &a.kind {
                         found.push(*func as usize);
                     }
@@ -102,6 +107,8 @@ fn on_gpu(op: RtOp) -> bool {
             | RtOp::GpuMinLater
             | RtOp::GpuMaxLater
             | RtOp::GpuWarm
+            | RtOp::GpuRun
+            | RtOp::GpuRunStay
             | RtOp::DrawPipeline
     )
 }

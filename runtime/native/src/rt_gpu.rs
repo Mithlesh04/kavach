@@ -19,6 +19,7 @@ mod kept;
 pub(crate) mod later;
 mod range;
 mod reduce;
+mod run;
 mod slice;
 mod written;
 
@@ -68,13 +69,15 @@ crate::rt_data::entry!(kv_rt_gpu, |op, a, b, c, code, line| match op {
     RtOp::GpuWarm => warm(a),
     RtOp::GpuPlace => choice::place(a, line),
     RtOp::GpuStart => choice::start(a, b, c),
+    RtOp::GpuRun => run::run(a, b, c, line, false),
+    RtOp::GpuRunStay => run::run(a, b, c, line, true),
     _ => 0,
 });
 
 thread_local! {
-    /// With `KAVACH_GPU=check`: the GPU's list, and its item type, waiting
-    /// for the CPU's to compare with.
-    static PENDING: std::cell::RefCell<Option<(Vec<u64>, Type, usize)>> = const { std::cell::RefCell::new(None) };
+    /// With `KAVACH_GPU=check`: the GPU's lists, each with its item type
+    /// and words per item, waiting in order for the CPU's to compare with.
+    static PENDING: std::cell::RefCell<std::collections::VecDeque<(Vec<u64>, Type, usize)>> = const { std::cell::RefCell::new(std::collections::VecDeque::new()) };
 }
 
 /// Panics for the first item that stopped in a `map` that didn't wait
@@ -89,7 +92,7 @@ fn finish_late() {
 /// `KAVACH_GPU=check` (spec 15.2): the CPU's `list` against the GPU's,
 /// floats compared with `near`; gives `list`.
 fn check(list: i64, line: i32) -> i64 {
-    let Some((gpu, t, width)) = PENDING.with(|p| p.borrow_mut().take()) else {
+    let Some((gpu, t, width)) = PENDING.with(|p| p.borrow_mut().pop_front()) else {
         return list;
     };
     // Records and tuples are compared field by field, in the flat list's
@@ -420,7 +423,7 @@ fn map(list: i64, closure: i64, text: i64, code: i64, line: i32, stay: bool) -> 
             let slots: Vec<u64> = (0..n * width)
                 .map(|j| slot(crate::flat::get_item(&out, j, 4) as u32, type_at(j)))
                 .collect();
-            PENDING.with(|p| *p.borrow_mut() = Some((slots, result, width)));
+            PENDING.with(|p| p.borrow_mut().push_back((slots, result, width)));
             0
         }
         Err(kavach_runtime_gpu::GpuError::Unavailable) => 0,
@@ -454,6 +457,8 @@ fn message(code: u32, a: u32, b: u32, kernel: &str) -> String {
     };
     match code {
         20 => "division by zero".to_string(),
+        // An item out of range, in a kernel (spec 15.7).
+        29 => kavach_runtime_core::list_index_panic(i128::from(a as i32), b as usize),
         91 => format!("integer overflow: -({}) doesn't fit in Int32", a as i32),
         11..=82 => {
             let op = ["+", "-", "*", "/", "%", "**", "<<", ">>"][(code / 10 - 1) as usize];

@@ -1,0 +1,120 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! The kernels of `gpu.run` (spec 15.7), written from whole programs and
+//! checked as WGSL with no GPU.
+
+use kavach_kir::{ExprKind, RtOp, walk};
+
+/// The kernel text of the first `gpu.run` in `src` (empty when the CPU
+/// runs it), checked as WGSL.
+fn run_kernel(src: &str) -> String {
+    let c = kavach_driver::compile(src, "main.kav", Default::default());
+    assert!(!c.has_errors(), "{}", c.render());
+    let mut program = kavach_lower::lower(&c).expect("lowered");
+    crate::attach(&mut program);
+    let mut text = String::new();
+    for f in &program.functions {
+        walk::any_in_block(&f.body, &mut |e| {
+            if let ExprKind::Rt(RtOp::GpuRun | RtOp::GpuRunStay, args) = &e.kind
+                && let ExprKind::Str(s) = &args[2].kind
+                && text.is_empty()
+            {
+                text = s.clone();
+            }
+            false
+        });
+    }
+    if !text.is_empty()
+        && let Some(e) = kavach_runtime_gpu::wgsl_errors(&text)
+    {
+        panic!("{e}\n{text}");
+    }
+    text
+}
+
+const DOTS: &str = "use std.gpu
+
+type Dot {
+    x: Float32
+    y: Float32
+    vx: Float32
+    vy: Float32
+}
+
+gpu fn ahead(x: Float32, v: Float32, dt: Float32) -> Float32 {
+    x + v * dt
+}
+
+gpu kernel fn move(i: Int32, inout dots: [Dot], dt: Float32) {
+    const d = dots[i]
+    dots[i] = Dot(x: ahead(d.x, d.vx, dt), y: ahead(d.y, d.vy, dt), vx: d.vx, vy: d.vy)
+}
+
+gpu kernel fn count(i: Int32, inout seen: [Int32], dots: [Dot], extra: Int32) {
+    seen[i] = dots.len() + extra
+}
+
+fn main() {
+    let dots = [Dot(x: 1.0, y: 2.0, vx: 1.0, vy: 0.0)]
+    for _ in 0..3 {
+        gpu.run(move, dots.len(), dots, 0.5)
+    }
+    let seen: [Int32] = [0, 0]
+    gpu.run(count, 2, seen, dots, 7)
+    print(seen)
+    print(dots)
+}
+";
+
+#[test]
+fn a_kernel_writes_its_inout_list_in_place() {
+    let text = run_kernel(DOTS);
+    assert!(text.contains("// kernel w4\n"), "{text}");
+    // The list is its buffer, written; `dt` comes in `info`, a uniform.
+    assert!(
+        text.contains("var<storage, read_write> b0: array<u32>;"),
+        "{text}"
+    );
+    assert!(
+        text.contains("var<uniform> info: array<vec4<u32>, 1>;"),
+        "{text}"
+    );
+    assert!(text.contains("set0(") && text.contains("get0("), "{text}");
+    assert!(text.contains("bitcast<f32>(info[0u].z)"), "{text}");
+    assert!(text.lines().any(|l| l == crate::LOOPS_END), "{text}");
+}
+
+#[test]
+fn a_list_only_read_is_bound_read_only() {
+    let src = DOTS.replace("gpu.run(move, dots.len(), dots, 0.5)", "");
+    let text = run_kernel(&src);
+    assert!(text.contains("// kernel w1 r4\n"), "{text}");
+    assert!(
+        text.contains("var<storage, read> b1: array<u32>;"),
+        "{text}"
+    );
+    // `dots.len()`: its length in `info`, after `n` and `seen`'s.
+    assert!(text.contains("i32(info[0u].z)"), "{text}");
+}
+
+#[test]
+fn an_item_out_of_range_stops_with_its_line() {
+    let text = run_kernel(
+        "use std.gpu
+
+gpu kernel fn shift(i: Int32, inout xs: [Int32]) {
+    xs[i] = xs[i + 1]
+}
+
+fn main() {
+    let xs: [Int32] = [1, 2, 3]
+    gpu.run(shift, xs.len(), xs)
+    print(xs)
+}
+",
+    );
+    assert!(text.contains("halt(29u, bitcast<u32>(j)"), "{text}");
+    assert!(text.contains(", 4u)"), "the kernel's line: {text}");
+}
