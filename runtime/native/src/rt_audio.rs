@@ -147,6 +147,28 @@ crate::rt_data::entry!(kv_rt_audio, |op, a, b, c, code, _line| {
             Ok(()) => 0,
             Err(why) => fail("Unavailable", &why),
         },
+        RtOp::AudioOpusEncoder => {
+            let fit = |v: i64, top: i64| v.clamp(1, top) as u32;
+            audio::opus_encoder(fit(a, 48_000), fit(b, 2) as u16)
+        }
+        RtOp::AudioOpusEncode => {
+            let samples: Vec<f32> = items_of(b)
+                .iter()
+                .map(|s| f32::from_bits(*s as u32))
+                .collect();
+            release(b);
+            crate::rt_bytes::new_bytes(audio::opus_encode(a, &samples), type_of(code))
+        }
+        RtOp::AudioOpusDecoder => audio::opus_decoder(),
+        RtOp::AudioOpusDecode => {
+            let made = crate::rt_bytes::with_bytes(b, |p| audio::opus_decode(a, p));
+            release(b);
+            made.unwrap_or_else(|why| fail("BadSound", &why))
+        }
+        RtOp::AudioOpusDrop => {
+            audio::drop_opus(a);
+            0
+        }
         RtOp::AudioTake => audio::take(a),
         RtOp::AudioStopListening => {
             audio::stop_listening(a);

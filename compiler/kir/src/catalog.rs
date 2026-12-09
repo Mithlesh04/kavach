@@ -336,6 +336,11 @@ mod tests {
             ("audio", "outputs_id", RtOp::AudioOutputs),
             ("audio", "inputs_id", RtOp::AudioInputs),
             ("audio", "use_output_id", RtOp::AudioUseOutput),
+            ("audio", "opus_encoder_id", RtOp::AudioOpusEncoder),
+            ("audio", "opus_encode_id", RtOp::AudioOpusEncode),
+            ("audio", "opus_decoder_id", RtOp::AudioOpusDecoder),
+            ("audio", "opus_decode_id", RtOp::AudioOpusDecode),
+            ("audio", "drop_opus_id", RtOp::AudioOpusDrop),
             ("image", "decode_id", RtOp::ImageDecode),
             ("image", "size_id", RtOp::ImageSize),
             ("image", "pixels_id", RtOp::ImagePixels),
@@ -443,5 +448,17 @@ mod tests {
         assert!(constant("math", "nan").is_some_and(f64::is_nan));
         assert_eq!(constant("math", "sqrt"), None);
         assert_eq!(constant("net", "pi"), None);
+    }
+
+    /// A hook that can fail (`! E` in its line) has an op that can, so
+    /// native code hands its error to the `try` around it.
+    #[test]
+    fn a_hook_that_can_fail_has_an_op_that_can() {
+        let wrong: Vec<_> = (BUILTINS.iter())
+            .filter(|b| b.std_only && matches!(b.ret, Tpl::Fails(..)))
+            .filter(|b| b.op.is_some_and(|op| !op.can_fail()))
+            .map(|b| format!("{}.{}", b.recv, b.name))
+            .collect();
+        assert!(wrong.is_empty(), "{wrong:?}");
     }
 }

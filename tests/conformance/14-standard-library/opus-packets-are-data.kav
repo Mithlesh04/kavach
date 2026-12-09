@@ -1,0 +1,22 @@
+// Rule: Opus packets are data, so encoding and decoding them needs no capability. A packet decodes to a sound at 48,000 frames a second with the packet's channels, and an empty packet stands for a lost one: a guess as long as the packet before it.
+// Spec: 14.27
+// expect output: true
+// expect output: 48000 1 480
+// expect output: 1 480
+
+use std.audio
+
+fn main() ! AudioError {
+    const enc = audio.opus_encoder(48_000, 1)
+    const dec = audio.opus_decoder()
+    let frame: [Float32] = []
+    for _ in 0..480 {
+        frame.push(Float32(0.25))
+    }
+    const packet = enc.encode(frame)                // 10 ms of mono
+    print(packet.len() > 0 and packet.len() < 200)
+    const heard = try dec.decode(packet)
+    print(`{heard.rate} {heard.channels} {heard.frames}`)
+    const guess = try dec.decode(Bytes([]))         // the next one was lost
+    print(`{guess.channels} {guess.frames}`)
+}

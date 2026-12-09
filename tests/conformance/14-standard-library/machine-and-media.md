@@ -139,7 +139,7 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.26 | [rumbling-a-gone-pad-does-nothing.kav](rumbling-a-gone-pad-does-nothing.kav) | Rumbling a pad that is gone, or can't rumble, does nothing: it is not an error. | runs |
 | 14.26 | [rumbling-a-pad-needs-input.kav](rumbling-a-pad-needs-input.kav) | Making a pad vibrate (`pad.rumble`) needs `Input`, as reading it does. | compile error |
 | 14.26 | [the-standard-layout-names-seventeen-buttons.kav](the-standard-layout-names-seventeen-buttons.kav) | The standard layout's buttons are, in order, the four face buttons, the bumpers, the triggers, Select, Start, Mode, the sticks pressed in and the four D-pad directions. | runs |
-| 14.27 | [sounds-are-data-until-played.kav](sounds-are-data-until-played.kav) | Making or reading a sound needs no capability; bytes that aren't a WAV, Ogg Vorbis, MP3, AAC or FLAC file are `BadSound`. | runs |
+| 14.27 | [sounds-are-data-until-played.kav](sounds-are-data-until-played.kav) | Making or reading a sound needs no capability; bytes that aren't a WAV, Ogg (Vorbis or Opus), MP3, AAC or FLAC file are `BadSound`. | runs |
 | 14.27 | [playing-sound-needs-audio.kav](playing-sound-needs-audio.kav) | Playing sound needs `Audio`. | compile error |
 | 14.27 | [recording-needs-microphone.kav](recording-needs-microphone.kav) | Recording what the microphone hears needs `Microphone`. | compile error |
 | 14.27 | [streaming-sound-reads-its-file.kav](streaming-sound-reads-its-file.kav) | `audio.stream` reads its file, so it needs `Fs.read` as well as `Audio` |
@@ -165,6 +165,10 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.27 | [choosing-an-output-needs-audio.kav](choosing-an-output-needs-audio.kav) | Listing the sound outputs and choosing one needs `Audio`. | compile error |
 | 14.27 | [listing-inputs-needs-microphone.kav](listing-inputs-needs-microphone.kav) | Listing the microphones and other inputs needs `Microphone`. | compile error |
 | 14.27 | [a-missing-output-is-unavailable.kav](a-missing-output-is-unavailable.kav) | Choosing an output the system doesn't list is `Unavailable`, and the sound stays where it was. | runs |
+| 14.27 | [opus-packets-are-data.kav](opus-packets-are-data.kav) | Opus packets are data, so encoding and decoding them needs no capability. A packet decodes to a sound at 48,000 frames a second with the packet's channels, and an empty packet stands for a lost one: a guess as long as the packet before it. | runs |
+| 14.27 | [bytes-that-are-not-an-opus-packet-are-bad-sound.kav](bytes-that-are-not-an-opus-packet-are-bad-sound.kav) | Bytes that aren't an Opus packet are `BadSound` when an `OpusDecoder` decodes them. | runs |
+| 14.27 | [an-opus-packet-of-another-length-panics.kav](an-opus-packet-of-another-length-panics.kav) | `enc.encode` takes 2.5, 5, 10, 20, 40 or 60 ms of samples at the encoder's rate and channels; any other count breaks its contract and panics. | panic |
+| 14.27 | [an-opus-encoder-takes-five-rates.kav](an-opus-encoder-takes-five-rates.kav) | `audio.opus_encoder` takes a rate of 8,000, 12,000, 16,000, 24,000 or 48,000 frames a second; another rate breaks its contract and panics. | panic |
 | 14.28 | [vectors-matrices-and-quaternions.kav](vectors-matrices-and-quaternions.kav) | std.vec has vectors, 4 x 4 matrices and quaternions over Float or Float32, with their operators, products and transforms. | runs |
 | 14.28 | [three-by-three-matrices.kav](three-by-three-matrices.kav) | std.vec's `Mat3`: transforms, product, transpose, determinant, an inverse that is `none` when the determinant is 0, and a `Mat4`'s `mat3()`. | runs |
 | 14.28 | [whole-number-vectors.kav](whole-number-vectors.kav) | std.vec's vectors over whole numbers: operators, `dot`, `cross`, `length_squared`. | runs |

@@ -1,0 +1,11 @@
+// Rule: `audio.opus_encoder` takes a rate of 8,000, 12,000, 16,000, 24,000 or 48,000 frames a second; another rate breaks its contract and panics.
+// Spec: 14.27
+// expect panic: contract failed
+
+use std.audio
+
+fn main() {
+    const rate = [44_100][0]                        // CD audio's rate, not one of the five
+    const enc = audio.opus_encoder(rate, 1)
+    print(enc.rate)
+}

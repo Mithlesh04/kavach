@@ -207,3 +207,18 @@ AudioInputs,
     std audio.inputs_id() -> [String]
 AudioUseOutput,
     std audio.use_output_id(name: String) -> nothing ! AudioError
+/// Opus (spec 14.27, decision 0210): an encoder for speech at rate `a`
+/// with `b` channels (0 when refused), one packet of encoder `a`'s
+/// samples `b` (owned; empty when refused), a decoder, the sound in
+/// packet `b` (owned; empty: a lost one) from decoder `a` (can fail), and
+/// letting an encoder or decoder go (`runtime/native/src/rt_audio.rs`).
+AudioOpusEncoder,
+    std audio.opus_encoder_id(rate: Int, channels: Int) -> Int
+AudioOpusEncode,
+    std audio.opus_encode_id(id: Int, samples: [Float32]) -> Bytes
+AudioOpusDecoder,
+    std audio.opus_decoder_id() -> Int
+AudioOpusDecode,
+    std audio.opus_decode_id(id: Int, packet: Bytes) -> Int ! AudioError
+AudioOpusDrop,
+    std audio.drop_opus_id(id: Int)

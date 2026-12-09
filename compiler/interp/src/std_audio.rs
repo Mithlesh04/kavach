@@ -147,6 +147,27 @@ impl<'a> Interp<'a> {
             }
             "position_id" => Value::Int(i128::from(audio::position_ms(n)), Prim::Int),
             "listen_id" => return number(audio::listen(&text(0)), self, "Unavailable"),
+            "opus_encoder_id" => {
+                let fit = |v: i64, top: i64| v.clamp(1, top) as u32;
+                let made = audio::opus_encoder(fit(int(0), 48_000), fit(int(1), 2) as u16);
+                Value::Int(i128::from(made), Prim::Int)
+            }
+            "opus_encode_id" => {
+                let samples: Vec<f32> = floats(1).into_iter().map(|f| f as f32).collect();
+                Value::Bytes(audio::opus_encode(n, &samples).into())
+            }
+            "opus_decoder_id" => Value::Int(i128::from(audio::opus_decoder()), Prim::Int),
+            "opus_decode_id" => {
+                let made = match args.get(1) {
+                    Some(Value::Bytes(p)) => audio::opus_decode(n, p),
+                    _ => Err("no packet".into()),
+                };
+                return number(made, self, "BadSound");
+            }
+            "drop_opus_id" => {
+                audio::drop_opus(n);
+                Value::Unit
+            }
             "voice_id" => {
                 let s = floats(0);
                 let part = |k: usize| s.get(k).copied().unwrap_or(0.0);

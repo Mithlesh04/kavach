@@ -80,7 +80,7 @@ impl Stream {
 }
 
 /// A file being read: WAV samples left in its data (which starts at byte
-/// `start` and has `size` bytes), or Ogg Vorbis, MP3, AAC or FLAC.
+/// `start` and has `size` bytes), or Ogg (Vorbis or Opus), MP3, AAC or FLAC.
 enum Reader {
     Wav {
         file: BufReader<File>,
@@ -105,9 +105,7 @@ fn open(path: &str) -> Result<(Reader, u32), String> {
         return wav_header(file, path);
     }
     let Some(kind) = crate::coded::sniff(&head) else {
-        return Err(format!(
-            "{path} is not a WAV, Ogg Vorbis, MP3, AAC or FLAC file"
-        ));
+        return Err(format!("{path} is not a WAV, Ogg, MP3, AAC or FLAC file"));
     };
     let coded = crate::coded::open(Box::new(file.into_inner()))
         .map_err(|e| format!("{path} can't be read as {kind}: {e}"))?;

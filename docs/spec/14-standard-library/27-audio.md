@@ -1,6 +1,6 @@
 # 14.27 std.audio
 
-Sound: effects that start the moment something happens, and music ([decision 0114](../../decisions/0114-sound-through-cpal.md); the file kinds, [decision 0193](../../decisions/0193-sound-files-through-symphonia.md); Opus, [decision XXXX](../../decisions/XXXX-opus-through-libopus.md)). A program loads or makes a `Sound` and plays it. The runtime mixes every playing sound on the sound device's own thread, so a slow frame or a pause in the program never makes the sound click.
+Sound: effects that start the moment something happens, and music ([decision 0114](../../decisions/0114-sound-through-cpal.md); the file kinds, [decision 0193](../../decisions/0193-sound-files-through-symphonia.md); Opus, [decision 0210](../../decisions/0210-opus-through-libopus.md)). A program loads or makes a `Sound` and plays it. The runtime mixes every playing sound on the sound device's own thread, so a slow frame or a pause in the program never makes the sound click.
 
 Playing sound needs `Audio` (8.1), and recording what the microphone hears needs `Microphone`. Reading or making a sound needs nothing: a sound is data until it plays.
 
@@ -200,6 +200,8 @@ fn main() ! AudioError uses Audio {
 
 - An encoder and a decoder each keep state from one packet to the next: each packet is made, and read, knowing the ones before it. So a stream has one encoder at its sender and one decoder at each listener, packets are decoded in the order they were made, and a lost one is decoded as an empty packet in its place. A program that reorders late packets (a jitter buffer) is the program's or a package's.
 - The encoder is tuned for speech (libopus's VoIP setting) at libopus's own bit rate for its rate and channels (about 51 kb/s for 20 ms packets of mono at 48,000); it can't be set yet. (for a maintainer's review)
+- An empty packet stands for a lost one, with no method of its own. A mono packet decodes to a sound of 1 channel and a stereo one to 2. A lost packet's guess is as long as the packet before it, 20 ms before any. (for a maintainer's review)
+- An Ogg Opus file of 3 to 8 channels (surround) keeps them all, turned from the Vorbis order Ogg Opus keeps them in to the order of **More than two channels**. A file whose channels are in no order Ogg Opus names (mapping family 255) keeps the order it has. (for a maintainer's review)
 - A packet's frame count must be one of the six lengths, and whole frames: `samples.len()` other than `rate * channels` times 0.0025, 0.005, 0.01, 0.02, 0.04 or 0.06 breaks `encode`'s `require`, so it panics, as a `rate` or `channels` outside those above breaks `opus_encoder`'s.
 
 - `AudioError` is `Unavailable(reason: String)`, when nothing can play or record (the machine has no sound device or microphone, as a server, or, on Linux, no ALSA library, `libasound.so.2`, which Kavach loads only when a program first plays or records sound; or the output took no new voice for two seconds; or no device has the name asked for), or `BadSound(reason: String)`, when the bytes aren't a sound file Kavach reads.

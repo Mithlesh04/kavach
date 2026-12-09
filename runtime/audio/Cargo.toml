@@ -1,6 +1,6 @@
 [package]
 name = "kavach-runtime-audio"
-description = "Sound for std.audio (spec 14.27), through cpal or ALSA loaded on first use: a mixer on the real-time thread, WAV, Ogg Vorbis, MP3, AAC and FLAC"
+description = "Sound for std.audio (spec 14.27), through cpal or ALSA loaded on first use: a mixer on the real-time thread, WAV, Ogg Vorbis, MP3, AAC and FLAC, and Opus"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -11,6 +11,10 @@ publish = false
 # Ogg Vorbis, MP3, AAC-LC (ADTS and MP4) and FLAC, in pure Rust; MPL-2.0
 # (decision 0193).
 symphonia = { version = "0.6.1", default-features = false, features = ["ogg", "vorbis", "mp3", "aac", "isomp4", "flac", "id3v2"] }
+# Opus both ways: libopus 1.6.1 built from its C source with CMake by
+# `opusic-sys` (BSD-3-Clause), under the safe `opus` wrapper (MIT or
+# Apache-2.0) (decision 0210).
+opus = "0.4.0"
 
 # The speakers and the microphone on Windows and macOS (decision 0114).
 [target.'cfg(not(target_os = "linux"))'.dependencies]

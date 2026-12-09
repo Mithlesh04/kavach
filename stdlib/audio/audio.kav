@@ -13,8 +13,8 @@ use std.audio
 /// voices), or why some bytes aren't a sound.
 pub type AudioError = Unavailable(reason: String) | BadSound(reason: String)
 
-/// Samples to play: from a sound file (WAV, Ogg Vorbis, MP3, AAC or
-/// FLAC), or made from numbers.
+/// Samples to play: from a sound file (WAV, Ogg Vorbis or Opus, MP3,
+/// AAC or FLAC) or an Opus packet, or made from numbers.
 /// A sound let go while it plays plays to its end.
 pub type Sound: Drop {
     id: Int
@@ -116,7 +116,8 @@ pub fn voice(volume: Float = 1.0, pan: Float = 0.0) -> Voice ! AudioError uses A
     Voice(id: v)
 }
 
-/// The sound in the bytes of a WAV, Ogg Vorbis, MP3, AAC or FLAC file.
+/// The sound in the bytes of a WAV, Ogg Vorbis or Opus, MP3, AAC or
+/// FLAC file.
 pub fn decode(bytes: Bytes) -> Sound ! AudioError {
     const id = try audio.decode_id(bytes)
     const i = audio.info_id(id)
@@ -233,4 +234,63 @@ pub fn inputs() -> [SoundDevice] uses Microphone {
 /// already playing with it; `""` goes back to the system's default.
 pub fn use_output(name: String) ! AudioError uses Audio {
     try audio.use_output_id(name)
+}
+
+/// Turns sound into Opus packets for voice chat (spec 14.27), one call a
+/// packet; each packet is made knowing the ones before it.
+pub type OpusEncoder: Drop {
+    id: Int
+    pub rate: Int
+    pub channels: Int
+
+    /// One packet of `samples`, each from -1 to 1, interleaved with two
+    /// channels: 2.5, 5, 10, 20, 40 or 60 ms of sound at its rate.
+    pub fn encode(self, samples: [Float32]) -> Bytes
+        require opus_length(samples.len(), self.rate * self.channels)
+    {
+        audio.opus_encode_id(self.id, samples)
+    }
+
+    fn drop(self) {
+        audio.drop_opus_id(self.id)
+    }
+}
+
+/// Whether `samples` samples are one of an Opus packet's six lengths, at
+/// `per_second` samples a second (the rate times the channels).
+fn opus_length(samples: Int, per_second: Int) -> Bool {
+    // 2.5 ms is a 400th of a second; the lengths are 1, 2, 4, 8, 16 and
+    // 24 of those.
+    samples * 400 % per_second == 0 and [1, 2, 4, 8, 16, 24].contains(samples * 400 / per_second)
+}
+
+/// An encoder for speech at `rate` frames a second (8,000, 12,000,
+/// 16,000, 24,000 or 48,000) with 1 or 2 `channels`.
+pub fn opus_encoder(rate: Int, channels: Int) -> OpusEncoder
+    require [8000, 12_000, 16_000, 24_000, 48_000].contains(rate) and channels >= 1 and channels <= 2
+{
+    OpusEncoder(id: audio.opus_encoder_id(rate, channels), rate: rate, channels: channels)
+}
+
+/// Turns Opus packets back into sound, at 48,000 frames a second; each
+/// packet is read knowing the ones before it.
+pub type OpusDecoder: Drop {
+    id: Int
+
+    /// The sound in `packet`, with its channels; an empty packet stands
+    /// for a lost one and gives a guess as long as the packet before it.
+    pub fn decode(self, packet: Bytes) -> Sound ! AudioError {
+        const id = try audio.opus_decode_id(self.id, packet)
+        const i = audio.info_id(id)
+        Sound(id: id, rate: i[0], channels: i[1], frames: i[2])
+    }
+
+    fn drop(self) {
+        audio.drop_opus_id(self.id)
+    }
+}
+
+/// A decoder for packets from any Opus encoder.
+pub fn opus_decoder() -> OpusDecoder {
+    OpusDecoder(id: audio.opus_decoder_id())
 }

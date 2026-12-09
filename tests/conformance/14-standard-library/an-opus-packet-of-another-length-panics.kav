@@ -1,0 +1,15 @@
+// Rule: `enc.encode` takes 2.5, 5, 10, 20, 40 or 60 ms of samples at the encoder's rate and channels; any other count breaks its contract and panics.
+// Spec: 14.27
+// expect panic: contract failed
+
+use std.audio
+
+fn main() {
+    const enc = audio.opus_encoder(48_000, 2)
+    let samples: [Float32] = []
+    for _ in 0..960 {
+        samples.push(Float32(0.0))
+    }
+    samples.push(Float32(0.0))                      // 961: 10 ms of stereo is 960
+    print(enc.encode(samples).len())
+}

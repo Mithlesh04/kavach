@@ -1,0 +1,14 @@
+// Rule: Bytes that aren't an Opus packet are `BadSound` when an `OpusDecoder` decodes them.
+// Spec: 14.27
+// expect output: BadSound(reason: "this is not an Opus packet: corrupted stream")
+
+use std.audio
+
+fn main() {
+    const dec = audio.opus_decoder()
+    const heard = dec.decode(Bytes([3, 0])) catch e => {   // says it holds no frames
+        print(e)
+        return
+    }
+    print(heard.frames)
+}

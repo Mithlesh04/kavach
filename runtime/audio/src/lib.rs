@@ -7,8 +7,9 @@
 //! sounds and voices by number, as the interpreter and native code call
 //! them. The program's side keeps the sounds and each voice's controls;
 //! the mixer (`mixer.rs`, with `resample.rs`) plays on the device's
-//! real-time thread (`device.rs`). Decoding is `decode.rs` and `coded.rs`, the
-//! microphone `input.rs`, and the list of outputs and inputs `devices.rs`.
+//! real-time thread (`device.rs`). Decoding is `decode.rs` and `coded.rs`,
+//! Opus `opus.rs`, the microphone `input.rs`, and the list of outputs and
+//! inputs `devices.rs`.
 
 #[cfg(target_os = "linux")]
 mod alsa;
@@ -19,6 +20,7 @@ mod device;
 mod devices;
 mod input;
 pub mod mixer;
+mod opus;
 mod resample;
 mod stream;
 #[cfg(test)]
@@ -29,6 +31,13 @@ mod tests_channels;
 mod tests_coded;
 #[cfg(test)]
 mod tests_mixer;
+#[cfg(test)]
+mod tests_opus;
+
+pub use opus::{
+    decode as opus_decode, decoder as opus_decoder, drop_coder as drop_opus, encode as opus_encode,
+    encoder as opus_encoder,
+};
 
 use device::Handed;
 pub use devices::SoundDevice;
@@ -121,7 +130,7 @@ pub fn sound(samples: Vec<f32>, rate: u32, channels: u16) -> i64 {
     })
 }
 
-/// The sound in a WAV, Ogg Vorbis, MP3, AAC or FLAC file: its number, or
+/// The sound in a WAV, Ogg (Vorbis or Opus), MP3, AAC or FLAC file: its number, or
 /// why not.
 pub fn decode(bytes: &[u8]) -> Result<i64, String> {
     decode::decode(bytes).map(keep)

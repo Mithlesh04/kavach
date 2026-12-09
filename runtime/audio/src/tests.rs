@@ -103,11 +103,11 @@ fn a_wav_file_is_read() {
 #[test]
 fn what_is_not_a_sound_file_is_refused() {
     for (bytes, why) in [
-        (b"hello".to_vec(), "not a WAV, Ogg Vorbis, MP3, AAC or FLAC"),
+        (b"hello".to_vec(), "not a WAV, Ogg, MP3, AAC or FLAC"),
         (wav16(1, 44_100, &[1, 2])[..30].to_vec(), "can't be read"),
         (
             b"OggS but not really a vorbis stream".to_vec(),
-            "Ogg Vorbis file can't be read",
+            "Ogg file can't be read",
         ),
     ] {
         let err = crate::decode(&bytes).expect_err("refused");

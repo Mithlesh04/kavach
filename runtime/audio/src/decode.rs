@@ -4,11 +4,12 @@
 
 //! Sound files into samples (decision 0114): WAV, read here, and Ogg
 //! Vorbis, MP3, AAC and FLAC, through Symphonia (`coded.rs`, decision
-//! 0193). A file of more than eight channels keeps its first eight.
+//! 0193), and Ogg Opus through libopus (decision 0210). A file of more
+//! than eight channels keeps its first eight.
 
 use crate::mixer::{MOST_CHANNELS, SoundData};
 
-/// The samples of a WAV, Ogg Vorbis, MP3, AAC or FLAC file, told apart
+/// The samples of a WAV, Ogg (Vorbis or Opus), MP3, AAC or FLAC file, told apart
 /// by their first bytes; or why it can't be read.
 pub fn decode(bytes: &[u8]) -> Result<SoundData, String> {
     if bytes.len() >= 12 && &bytes[..4] == b"RIFF" && &bytes[8..12] == b"WAVE" {
@@ -21,7 +22,7 @@ pub fn decode(bytes: &[u8]) -> Result<SoundData, String> {
 }
 
 /// Why bytes that start as no sound file Kavach reads are refused.
-pub(crate) const NOT_SOUND: &str = "this is not a WAV, Ogg Vorbis, MP3, AAC or FLAC file";
+pub(crate) const NOT_SOUND: &str = "this is not a WAV, Ogg, MP3, AAC or FLAC file";
 
 fn u16_at(b: &[u8], at: usize) -> Option<u16> {
     Some(u16::from_le_bytes(b.get(at..at + 2)?.try_into().ok()?))
