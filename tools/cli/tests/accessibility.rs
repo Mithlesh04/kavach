@@ -16,8 +16,8 @@ use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
-/// A window with one button, Save; it prints the first screen-reader
-/// action and ends. `TITLE` is made unique for each run.
+/// A window with one button, Save; it prints each screen-reader action
+/// and ends at the first `Click`. `TITLE` is made unique for each run.
 const PROGRAM: &str = "use std.window
 
 fn main() ! WindowError uses Window, Console {
@@ -32,7 +32,7 @@ fn main() ! WindowError uses Window, Console {
             match e {
                 Event.AccessAction(id, action) => {
                     print(`{id} {action}`)
-                    done = true
+                    done = action == \"Click\"
                 },
                 Event.Closed => {
                     done = true
@@ -69,7 +69,10 @@ $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).In
 
 /// The button is found as a UIA button by its name, and invoking it
 /// reaches the program as `AccessAction(id: 4, action: \"Click\")`, in
-/// the interpreter and in native code.
+/// the interpreter and in native code. The UIA client gives the button
+/// the keyboard just before it invokes it, so a `Focus` on the button,
+/// which spec 14.22.8 offers on a button too, may come first; nothing
+/// else may.
 #[test]
 #[ignore = "opens a real window and reads it through UI Automation: run by hand on a Windows desktop"]
 fn a_screen_reader_finds_the_button_and_clicks_it() {
@@ -109,6 +112,14 @@ fn a_screen_reader_finds_the_button_and_clicks_it() {
         let _ = program.wait();
         let _ = std::fs::remove_dir_all(&dir);
         assert_eq!(found.trim(), "ControlType.Button", "native {native}: {err}");
-        assert_eq!(out, "4 Click\n", "native {native}: {err}");
+        let (first, click) = out
+            .trim_end()
+            .rsplit_once('\n')
+            .unwrap_or(("", out.trim_end()));
+        assert_eq!(click, "4 Click", "native {native}: {out}{err}");
+        assert!(
+            first.lines().all(|l| l == "4 Focus"),
+            "native {native}: {out}{err}"
+        );
     }
 }
