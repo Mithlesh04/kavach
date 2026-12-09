@@ -5,9 +5,10 @@ Images for `std.image` (spec 14.29): PNG, JPEG, GIF and WebP files decoded to RG
 | File | Job |
 |---|---|
 | `Cargo.toml` | The crate `kavach-runtime-image`: `png`, `jpeg-decoder` without its threads, `gif` without its encoder's `color_quant`, and `image-webp` |
-| `src/lib.rs` | `decode`, `decode_within` and `decode_reduced` (any PNG, JPEG, GIF or WebP to 8-bit RGBA, its size checked from the header against `most`, a JPEG at 1/2, 1/4 or 1/8 for `max_side`), `decode_frames_within` (every frame), `png`, and pictures kept by number for `std.image`: `decode_kept`, `frames_kept`, `size`, `take_pixels` |
+| `src/lib.rs` | `decode`, `decode_within` and `decode_reduced` (any PNG, JPEG, GIF or WebP to 8-bit RGBA, its size checked from the header against `most`, a JPEG at 1/2, 1/4 or 1/8 for `max_side`), `decode_frames_within` (every frame), `decode_float_within` (a Radiance file as floats), `png`, and pictures kept by number for `std.image`: `decode_kept`, `frames_kept`, `size`, `take_pixels` |
 | `src/exif.rs` | A JPEG file's EXIF orientation, read with every offset checked, and the picture turned or mirrored to show upright |
 | `src/gif.rs` | GIF files: each frame drawn over the ones before it, as its disposal says |
+| `src/hdr.rs` | Radiance `.hdr` files read into linear 32-bit floats (`FloatImage`), flat or run-length coded rows, every count checked; its tests |
 | `src/webp.rs` | WebP files, still or animated; each picture inside checked against the file's size before it is decoded |
 | `src/tests.rs` | A PNG written and read back, JPEG files of a known color, turned upright and decoded smaller, and what isn't an image refused |
 | `src/frames_tests.rs` | GIF files written by hand and WebP files, still and animated: each frame whole, every size checked first, damaged files never panic |
