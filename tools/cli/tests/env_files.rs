@@ -160,15 +160,15 @@ fn a_wrong_line_ends_the_program_at_its_first_env_call() {
     )
     .unwrap();
     fs::write(dir.join(".env"), "GREETING=hi\nPORT 8080\n").unwrap();
-    let ends = |out: Output| {
+    let ends = |out: Output, line: u32| {
         let err = String::from_utf8_lossy(&out.stderr).into_owned();
         assert_eq!(out.status.code(), Some(2), "{err}");
         assert_eq!(String::from_utf8_lossy(&out.stdout), "starting\n");
-        assert!(err.contains(".env:2: expected `NAME=value`"), "{err}");
+        assert!(err.contains(&format!(".env:{line}: expected `NAME=value`")), "{err}");
     };
     let kavach = env!("CARGO_BIN_EXE_kavach");
-    ends(run(&dir, kavach, &["run"], &[]));
-    ends(run(&dir, kavach, &["run", "--native", "src/main.kav"], &[]));
+    ends(run(&dir, kavach, &["run"], &[]), 2);
+    ends(run(&dir, kavach, &["run", "--native", "src/main.kav"], &[]), 2);
 
     let built = run(&dir, kavach, &["build"], &[]);
     assert!(built.status.success(), "{built:?}");
@@ -178,6 +178,7 @@ fn a_wrong_line_ends_the_program_at_its_first_env_call() {
     let exe = dir
         .join(".kavach/bin")
         .join(format!("wrong{}", std::env::consts::EXE_SUFFIX));
-    ends(run(&dir, &exe.to_string_lossy(), &[], &[]));
+    // The copy starts with a line that says `kavach build` wrote it.
+    ends(run(&dir, &exe.to_string_lossy(), &[], &[]), 3);
     let _ = fs::remove_dir_all(&dir);
 }
