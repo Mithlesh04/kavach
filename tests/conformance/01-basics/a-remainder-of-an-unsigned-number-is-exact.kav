@@ -1,0 +1,17 @@
+// Rule: `%` keeps its meaning for every value of an unsigned type, those in the top half of its range too.
+// Spec: 1.8
+// expect output: 55 72 0 127
+// expect output: 5 1852516352
+
+fn rem8(x: UInt8) -> UInt8 {
+    x % 128
+}
+
+fn rem32(x: UInt32) -> UInt32 {
+    x % 2147483648
+}
+
+fn main() {
+    print(rem8(55), rem8(200), rem8(128), rem8(255))
+    print(rem32(5), rem32(4000000000))
+}

@@ -124,10 +124,14 @@ impl FnEmit<'_> {
     /// it doesn't overflow.
     pub(crate) fn fast(&mut self, op: FastOp, ty: Type, a: &str, b: &str) -> String {
         let t = llvm_type(ty);
+        // The result fits the type: no signed wrap for a signed type, no
+        // unsigned wrap for an unsigned one, whose top half is negative
+        // signed.
+        let no_wrap = if ty.is_signed() { "nsw" } else { "nuw" };
         match op {
-            FastOp::Add => self.val(format!("add nsw {t} {a}, {b}")),
-            FastOp::Sub => self.val(format!("sub nsw {t} {a}, {b}")),
-            FastOp::Mul => self.val(format!("mul nsw {t} {a}, {b}")),
+            FastOp::Add => self.val(format!("add {no_wrap} {t} {a}, {b}")),
+            FastOp::Sub => self.val(format!("sub {no_wrap} {t} {a}, {b}")),
+            FastOp::Mul => self.val(format!("mul {no_wrap} {t} {a}, {b}")),
             FastOp::DivPositive => self.val(format!("udiv {t} {a}, {b}")),
             FastOp::RemPositive => self.val(format!("urem {t} {a}, {b}")),
             FastOp::DivSmall | FastOp::RemSmall => {
@@ -145,9 +149,10 @@ impl FnEmit<'_> {
                 self.val(format!("zext i32 {r} to i64"))
             }
             FastOp::RemOnce => {
-                // 0 <= a < 2b, so `a % b` is `a - b` when a >= b.
+                // 0 <= a < 2b, so `a % b` is `a - b` when a >= b. Compared
+                // unsigned: an unsigned type's top half is negative signed.
                 let less = self.val(format!("sub {t} {a}, {b}"));
-                let over = self.val(format!("icmp sge {t} {a}, {b}"));
+                let over = self.val(format!("icmp uge {t} {a}, {b}"));
                 self.val(format!("select i1 {over}, {t} {less}, {t} {a}"))
             }
         }

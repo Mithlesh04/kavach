@@ -123,9 +123,10 @@ impl FnGen<'_, '_> {
                 self.b.ins().uextend(ty, r)
             }
             FastOp::RemOnce => {
-                // 0 <= a < 2b, so `a % b` is `a - b` when a >= b.
+                // 0 <= a < 2b, so `a % b` is `a - b` when a >= b. Compared
+                // unsigned: an unsigned type's top half is negative signed.
                 let less = self.b.ins().isub(a, b);
-                let over = self.b.ins().icmp(IntCC::SignedGreaterThanOrEqual, a, b);
+                let over = self.b.ins().icmp(IntCC::UnsignedGreaterThanOrEqual, a, b);
                 self.b.ins().select(over, less, a)
             }
         }

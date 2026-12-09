@@ -54,6 +54,7 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.7 | [negative-literals-reach-the-minimum.kav](negative-literals-reach-the-minimum.kav) | A minus before a whole-number literal belongs to it: `-128` is an `Int8`. | runs |
 | 1.8 | [assignment-is-a-statement.kav](assignment-is-a-statement.kav) | Assignment is a statement, not an expression. | compile error |
 | 1.8 | [integer-division-truncates.kav](integer-division-truncates.kav) | Int / Int is an Int, truncated. | runs |
+| 1.8 | [a-remainder-of-an-unsigned-number-is-exact.kav](a-remainder-of-an-unsigned-number-is-exact.kav) | `%` keeps its meaning for every value of an unsigned type, those in the top half of its range too. | runs |
 | 1.8 | [remainders-of-a-loop-counter.kav](remainders-of-a-loop-counter.kav) | `i % n` of a counted loop's counter is its remainder in every round, from any start, with `continue`, `break` and nested loops. | runs |
 | 1.8 | [operator-precedence.kav](operator-precedence.kav) | Operators follow the precedence table: * before +, not before and, ?? lowest. | runs |
 | 1.8 | [equality-compares-contents.kav](equality-compares-contents.kav) | `==` compares contents at every depth; maps and sets ignore order, lists keep it. | runs |
