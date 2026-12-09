@@ -74,7 +74,7 @@ impl<'a> Lowerer<'a> {
         line: u32,
         out: &mut Vec<Stmt>,
     ) -> Lowered<Option<ir::Expr>> {
-        if matches!(target.kind, ast::ExprKind::Name(_)) || !simple_path(target) {
+        if matches!(target.kind, ast::ExprKind::Name(_)) || !self.simple_path(target) {
             return Ok(Some(r));
         }
         let list = self.expr(target)?;
@@ -148,8 +148,9 @@ impl<'a> Lowerer<'a> {
         stmts.extend([
             Stmt::Let(len, at(K::Rt(RtOp::ListLen, vec![list]), Type::I64)),
             Stmt::Let(item, last),
-            self.assign_path(base, cut)?,
         ]);
+        // `cells[c].pop()`: cut where it is, not a copy (spec 6.1).
+        self.change_in_place(base, cut, &mut stmts)?;
         Ok(at(
             K::Block(Block {
                 stmts,
@@ -163,8 +164,8 @@ impl<'a> Lowerer<'a> {
     /// `base` holds. A field's or item's list is held by its place too, so
     /// changing it would copy it each time (Sakshi's S6: 40,000 pushes in 5
     /// s). Held in a local, with the place emptied while the op runs, it has
-    /// one holder and changes in place (spec 6.1). Only for a path whose
-    /// indexes are names or numbers, as it is written three times.
+    /// one holder and changes in place (spec 6.1). Only for a path that can
+    /// be written three times (`simple_path`).
     pub(crate) fn change_in_place(
         &mut self,
         base: &'a ast::Expr,
@@ -181,7 +182,7 @@ impl<'a> Lowerer<'a> {
         };
         if !op.changes_receiver()
             || matches!(base.kind, ast::ExprKind::Name(_))
-            || !simple_path(base)
+            || !self.simple_path(base)
             || args.is_empty()
         {
             let changed = self.at(K::Rt(op, args), ty, line);
@@ -208,6 +209,30 @@ impl<'a> Lowerer<'a> {
         let changed = self.at(K::Rt(op, operands), ty, line);
         out.push(self.assign_path(base, changed)?);
         Ok(())
+    }
+
+    /// Whether `e` is a path that can be written three times: read,
+    /// emptied and set. Its keys are plain (`is_plain`: names, numbers,
+    /// arithmetic on them), or were worked out once into locals
+    /// (`hold_keys`): `cells[i % 8]`, `cells[cell_of[i]]`.
+    fn simple_path(&self, mut e: &ast::Expr) -> bool {
+        loop {
+            match &e.kind {
+                ast::ExprKind::Name(_) => return true,
+                ast::ExprKind::Field {
+                    base,
+                    optional: false,
+                    ..
+                } => e = base,
+                ast::ExprKind::Index { base, index }
+                    if index.is_plain()
+                        || (self.held_parts).contains_key(&(index.span.start, index.span.end)) =>
+                {
+                    e = base
+                }
+                _ => return false,
+            }
+        }
     }
 
     /// `for item in r { acc = acc.push(item) }`.
@@ -321,29 +346,41 @@ mod tests {
     /// Sakshi's S6: `b.items.push(x)` copied the list each time, as the
     /// field held it too; `b.items += ys` and `rows[0] += ys` copied it
     /// too (9 s for 32,768 blocks). The place is emptied (a null) while
-    /// the list changes.
+    /// the list changes. Native code copied an item's list on every write
+    /// when a key was worked out (`cells[i % 8][k] = v`, found by the
+    /// arena benchmark: 36 µs a write into 4,096 items), and on `pop`.
     #[test]
     fn a_place_lets_go_of_its_list_while_it_grows() {
-        for change in ["b.items.push(1)", "b.items += [1, 2]", "rows[0] += [1, 2]"] {
+        let changes = [
+            "b.items.push(1)",
+            "b.items += [1, 2]",
+            "rows[0] += [1, 2]",
+            "rows[n % 1].push(1)",
+            "rows[n % 1][0] = 2",
+            "rows[pick()].push(1)",
+            "rows[keys[0]][0] = 2",
+            "rows[pick()] += [1, 2]",
+            "const _ = rows[0].pop()",
+        ];
+        let kept = |change: &&str| {
             let src = format!(
-                "type Box {{\n    items: [Int]\n}}\n\nfn main() {{\n    let b = Box(items: [])\n    let rows: [[Int]] = [[]]\n    {change}\n    print(`{{b.items}} {{rows}}`)\n}}\n"
+                "type Box {{\n    items: [Int]\n}}\n\nfn pick() -> Int {{\n    0\n}}\n\nfn main() {{\n    let b = Box(items: [])\n    let rows: [[Int]] = [[3]]\n    let n = 0\n    const keys = [0]\n    {change}\n    print(`{{b.items}} {{rows}} {{n}} {{keys}}`)\n}}\n"
             );
             let c = kavach_driver::compile(&src, "t.kav", Default::default());
             let program = crate::lower(&c).expect("lowers");
             let main = &program.functions[program.entry as usize];
-            let mut emptied = false;
             kavach_kir::walk::any_in_block(&main.body, &mut |e| {
                 let set = match &e.kind {
                     ExprKind::SetField(_, _, v) => Some(v.as_ref()),
                     ExprKind::Rt(RtOp::ListSet, args) => args.last(),
                     _ => None,
                 };
-                emptied |= set.is_some_and(|v| {
+                set.is_some_and(|v| {
                     matches!(v.kind, ExprKind::Int(0)) && matches!(v.ty, Type::Ref(_))
-                });
-                false
-            });
-            assert!(emptied, "{change}");
-        }
+                })
+            })
+        };
+        let copied: Vec<_> = changes.iter().filter(|c| !kept(c)).collect();
+        assert!(copied.is_empty(), "the place keeps its list: {copied:?}");
     }
 }
