@@ -32,6 +32,8 @@ pub(crate) struct List {
     /// An atomic changes its items (`a` in the header): every item is
     /// an `atomic<i32>` or `atomic<u32>`, read and set as one.
     pub(crate) atomic: bool,
+    /// Group memory of this many items, not a buffer (`group.rs`).
+    pub(crate) group: Option<usize>,
 }
 
 /// The atomic whose value `v` is, as `compiler/lower` writes it: its
@@ -66,6 +68,9 @@ impl List {
 
 /// List `k`'s length in items: `info` has its words.
 fn length(l: &List, k: usize) -> String {
+    if let Some(n) = l.group {
+        return format!("{n}u");
+    }
     match l.buffer_words() {
         1 => info(1 + k),
         n => format!("({} / {n}u)", info(1 + k)),
@@ -113,6 +118,7 @@ fn write_run_kernel(program: &Program, fid: FuncId) -> Option<String> {
                     // A list of `Int`s or `UInt64`s only atomics change
                     // (spec 15.8).
                     atomic: wide(item),
+                    group: None,
                 });
             }
             None => values.push((p, t)),
@@ -130,14 +136,21 @@ fn write_run_kernel(program: &Program, fid: FuncId) -> Option<String> {
         }
         false
     });
+    // A kernel run in groups takes its `Group` first of its values.
+    let grouped = values
+        .first()
+        .is_some_and(|(_, t)| crate::group::is_group(program, *t));
+    w.group = grouped;
     let name = w.kernel_function(fid, lists)?;
     // 64-bit values need the GPU's 64-bit atomics, and helpers (15.8).
     let wide_helpers = crate::wide::used(&w).then(|| crate::wide::helpers(&mut w));
+    let buffers = w.lists.iter().filter(|l| l.group.is_none()).count();
     // The values after the lists' lengths in `info`.
-    let mut at = 1 + w.lists.len();
+    let mut at = 1 + buffers;
     let mut args = vec!["bitcast<i32>(i)".to_string()];
     for (_, t) in values {
         let arg = match wgsl_type(t) {
+            _ if grouped && args.len() == 1 => crate::group::group_value(&mut w, t)?,
             Some(_) => load(&info(at), t),
             None => {
                 let fields = struct_fields(program, t)?;
@@ -152,7 +165,7 @@ fn write_run_kernel(program: &Program, fid: FuncId) -> Option<String> {
         at += 1;
         args.push(arg);
     }
-    let kinds: Vec<String> = (w.lists.iter())
+    let kinds: Vec<String> = (w.lists.iter().filter(|l| l.group.is_none()))
         .map(|l| {
             let kind = match (l.atomic, l.written) {
                 (true, _) => "a",
@@ -167,6 +180,9 @@ fn write_run_kernel(program: &Program, fid: FuncId) -> Option<String> {
         crate::cost::work(program, fid),
         kinds.join(" ")
     );
+    if grouped {
+        text.push_str("// group\n");
+    }
     if !w.open_loop {
         text.push_str(LOOPS_END);
         text.push('\n');
@@ -183,8 +199,12 @@ fn write_run_kernel(program: &Program, fid: FuncId) -> Option<String> {
         let message = message.replace('\n', " ");
         text.push_str(&format!("// stop {}: {message}\n", 100 + code));
     }
-    let n = w.lists.len();
+    let n = buffers;
     for (k, l) in w.lists.iter().enumerate() {
+        if let Some(memory) = crate::group::memory(l, k) {
+            text.push_str(&memory);
+            continue;
+        }
         let (access, word) = match l.atomic {
             true => ("read_write", format!("atomic<{}>", wgsl_type(l.item)?)),
             false if l.written => ("read_write", "u32".to_string()),
@@ -204,7 +224,7 @@ fn write_run_kernel(program: &Program, fid: FuncId) -> Option<String> {
         text.push_str(&line.replace("info[0] ==", "info[0].x =="));
         text.push('\n');
     }
-    for k in 0..n {
+    for k in 0..w.lists.len() {
         text.push_str(&helpers(&mut w, k)?);
     }
     if let Some(h) = &wide_helpers {
@@ -221,6 +241,11 @@ fn write_run_kernel(program: &Program, fid: FuncId) -> Option<String> {
         text.push_str(&format!("struct S{id} {{ {} }}\n", typed.join(", ")));
     }
     text.push_str(&w.out);
+    if grouped {
+        let call = format!("{name}({})", args.join(", "));
+        text.push_str(&crate::group::group_main(&call));
+        return Some(text);
+    }
     text.push_str(&format!(
         "@compute @workgroup_size(256)\nfn main(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) groups: vec3<u32>) {{\n    let i = id.x + id.y * groups.x * 256u;\n    if (i >= info[0].x) {{ return; }}\n    {name}({});\n}}\n",
         args.join(", ")
@@ -337,6 +362,9 @@ impl<'p> Body<'p> {
         if self.lists.is_empty() {
             return None;
         }
+        if let Some(done) = self.group_expr(e) {
+            return Some(Some(done));
+        }
         Some(match &e.kind {
             K::Index(base, key) | K::InRange(base, key) => {
                 let k = self.list_at(base)?;
@@ -366,6 +394,9 @@ impl<'p> Body<'p> {
     pub(crate) fn list_stmt(&mut self, w: &mut Writer<'p>, s: &Stmt) -> Option<Option<()>> {
         if !self.kernel {
             return None;
+        }
+        if let Some(done) = self.group_stmt(w, s) {
+            return Some(done);
         }
         Some(match s {
             Stmt::Let(l, v) if self.list_value(v) => self.set_list(w, *l, v),

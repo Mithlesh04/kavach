@@ -1,0 +1,3 @@
+[package]
+name = "gpu-return-in-an-unsafe-kernel-is-an-error"
+unsafe = true

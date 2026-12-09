@@ -135,8 +135,10 @@ impl Checker<'_> {
         if !sig.params.is_empty() {
             sig.params.remove(0);
         }
+        // `group:`, for a kernel run in groups (spec 15.9).
+        let rest = self.run_group(&mut sig, &args[2..], span);
         let name = self.res.defs[def].name.clone();
-        self.apply(&sig, HashMap::new(), &[], &args[2..], span, &name);
+        self.apply(&sig, HashMap::new(), &[], &rest, span, &name);
         Ty::Unit
     }
 }

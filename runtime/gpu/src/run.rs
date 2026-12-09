@@ -91,7 +91,8 @@ fn run_on(
         };
         held.push(resident);
     }
-    let pipeline = gpu.pipeline(wgsl, false);
+    let (sized, (x, y)) = groups(wgsl, n, info);
+    let pipeline = gpu.pipeline(&sized, false);
     // `info` is `vec4`s in WGSL: whole ones.
     let mut words = vec![n as u32];
     words.extend(held.iter().map(|r| r.words as u32));
@@ -119,7 +120,6 @@ fn run_on(
         layout: &pipeline.get_bind_group_layout(0),
         entries: &entries,
     });
-    let (x, y) = crate::dispatch(n);
     let mut encoder = gpu.device.create_command_encoder(&Default::default());
     let timer = crate::timers::start(&gpu.device, &mut encoder, "gpu run");
     {
@@ -139,6 +139,23 @@ fn run_on(
         false => gpu.read_back(&staging, 0, None, Some(index))?,
     }
     Ok(held)
+}
+
+/// The kernel to build and the groups to run for `n` numbers: a kernel
+/// run in groups (`// group`, spec 15.9) with its size, the first of its
+/// values in `info`, written into it, one group for each `size` numbers;
+/// any other as it is, in groups of 256.
+fn groups(wgsl: &str, n: usize, info: &[u32]) -> (String, (u32, u32)) {
+    let grouped = (wgsl.lines().take_while(|l| l.starts_with("//"))).any(|l| l == "// group");
+    let size = info.first().copied().filter(|_| grouped).unwrap_or(0);
+    if size == 0 {
+        return (wgsl.to_string(), crate::dispatch(n));
+    }
+    let line = format!("const group_size: u32 = {size}u;");
+    let sized = wgsl.replacen("const group_size: u32 = 256u;", &line, 1);
+    let count = (n as u32 / size).max(1);
+    let x = count.min(65_535);
+    (sized, (x, count.div_ceil(x)))
 }
 
 /// `bytes`, a list's words, in `gpu`'s memory; `Unavailable` when they

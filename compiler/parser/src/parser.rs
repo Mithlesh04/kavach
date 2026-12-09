@@ -129,6 +129,21 @@ impl<'a> Parser<'a> {
         n
     }
 
+    /// `unsafe` before `gpu` (spec 15.9), taken: `unsafe gpu kernel fn`.
+    pub(crate) fn unsafe_gpu(&mut self) -> bool {
+        let here = self.at_kw(kavach_lexer::Keyword::Unsafe)
+            && *self.nth(1) == TokenKind::Ident
+            && self.nth_text(1) == "gpu";
+        if here {
+            self.bump();
+            if !self.at_gpu_fn() {
+                let why = "`unsafe` before `gpu` marks a kernel run in groups: `unsafe gpu kernel fn` (spec 15.9)";
+                self.error_here(kavach_ast::Code::Syntax, why);
+            }
+        }
+        here
+    }
+
     /// At `gpu fn`, `gpu vertex fn` or `gpu fragment fn` (spec 15), with
     /// `gpu` the current word.
     pub(crate) fn at_gpu_fn(&self) -> bool {

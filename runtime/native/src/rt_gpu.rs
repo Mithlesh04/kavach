@@ -15,6 +15,7 @@ use kavach_runtime_core::format_float;
 
 mod choice;
 mod filter;
+mod groups;
 mod kept;
 pub(crate) mod later;
 mod range;
@@ -49,8 +50,7 @@ fn worth_it(kernel: &str, n: usize) -> bool {
 }
 
 crate::rt_data::entry!(kv_rt_gpu, |op, a, b, c, code, line| match op {
-    RtOp::GpuMap => map(a, b, c, code, line, false),
-    RtOp::GpuMapStay => map(a, b, c, code, line, true),
+    RtOp::GpuMap | RtOp::GpuMapStay => map(a, b, c, code, line, op == RtOp::GpuMapStay),
     RtOp::GpuFetch => fetch(a, line),
     RtOp::GpuSum | RtOp::GpuMin | RtOp::GpuMax => reduce::reduce(op, a, b, c, code, line),
     RtOp::GpuReduced => reduce::reduced(),
@@ -69,8 +69,8 @@ crate::rt_data::entry!(kv_rt_gpu, |op, a, b, c, code, line| match op {
     RtOp::GpuWarm => warm(a),
     RtOp::GpuPlace => choice::place(a, line),
     RtOp::GpuStart => choice::start(a, b, c),
-    RtOp::GpuRun => run::run(a, b, c, line, false),
-    RtOp::GpuRunStay => run::run(a, b, c, line, true),
+    RtOp::GpuRun | RtOp::GpuRunStay => run::run(a, b, c, line, op == RtOp::GpuRunStay),
+    _ if groups::is_group(op) => groups::op(op, a, b, c, code, line),
     RtOp::GpuAtomicAdd | RtOp::GpuAtomicMin | RtOp::GpuAtomicMax | RtOp::GpuCompareExchange => {
         run::atomic(op, a, b, c, code, line)
     }

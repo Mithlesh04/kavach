@@ -1,0 +1,23 @@
+// Rule: `gpu.barrier()` stands only at the top of an unsafe kernel's body or of a loop placed so; inside an `if` it is a compile error, as some numbers of the group may never reach it.
+// Spec: 15.9
+// expect compile error
+
+use std.gpu
+
+unsafe gpu kernel fn half(i: Int32, g: Group, inout xs: [Int32]) {
+    let part = gpu.group_memory<Int32>(64)
+    part[g.local] = xs[i]
+    if g.local < 32 {
+        gpu.barrier()     // error: stands only at the top of an unsafe kernel's body
+    }
+    xs[i] = part[63 - g.local]
+}
+
+fn main() {
+    let xs: [Int32] = []
+    for i in 0..64 {
+        xs.push(Int32(i))
+    }
+    gpu.run(half, 64, xs, group: 64)
+    print(xs[0])
+}

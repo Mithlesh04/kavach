@@ -1,0 +1,3 @@
+[package]
+name = "gpu-group-kernels-match-the-cpu"
+unsafe = true

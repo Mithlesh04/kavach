@@ -1,0 +1,3 @@
+[package]
+name = "gpu-barrier-in-a-branch-is-an-error"
+unsafe = true

@@ -152,3 +152,21 @@ GpuFeatures,
 /// panic when the program's GPU has no subgroups. `compiler/backend/wgsl`
 /// writes the GPU's own.
 GpuSubgroup,
+/// `gpu.run(f, n, …, group: size)` of an unsafe kernel on the CPU (spec
+/// 15.9): `a`, the address of its member function, `fn(i, local, size)`,
+/// which runs one number; `b`, a tuple of `n` and `size`; `c`, a tuple of
+/// the kernel's arguments after its group, which the members take and
+/// give back (`GpuGroupTake`, `GpuGroupGive`). Runs the groups one after
+/// another, each number of a group in turn from barrier to barrier, and
+/// gives `c` back, its `inout` lists as the run left them.
+GpuGroups,
+/// In a group run on the CPU: slot `a` (an argument of `GpuGroups`' `c`,
+/// or group memory after them), taken from the group. With `b`, a
+/// read-only value, held once more and left there; with `c` above 0,
+/// group memory of `c` items, made zero when the group has none yet.
+GpuGroupTake,
+/// In a group run on the CPU: `b` given back to slot `a`.
+GpuGroupGive,
+/// `gpu.barrier()` (spec 15.9): on the CPU the number gives way to the
+/// next of its group; `compiler/backend/wgsl` writes the GPU's barrier.
+GpuBarrier,

@@ -123,6 +123,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/gpu_features.rs` | What the program's GPU has (spec 15.8): a kernel adds by subgroups, and changes `Int`s by 64-bit atomics, on a GPU with them, and each is a panic naming the feature with no GPU |
 | `tests/gpu_kept.rs` | Lists kept in GPU memory (spec 15.7): items set and lists drawn give the CPU's results, and an unchanged list is drawn without sending it again |
 | `tests/gpu_tasks.rs` | GPU uploads from worker tasks (spec 14.24, 15.7): a task loads 50 textures for the frames to draw, and a mesh another task drew is drawn with nothing sent, in both engines |
+| `tests/gpu_groups.rs` | Unsafe kernels run in groups (spec 15.9): on the GPU, compared with the CPU, and on the CPU as coroutines, they give the interpreter's results, and a number's panic is the CPU's |
 | `tests/gpu_choice.rs` | Choosing a GPU (spec 15.6), with fake AMD and NVIDIA GPUs and Windows' WARP as a real second device |
 | `tests/gpu_split.rs` | One `map` split across GPUs (spec 15.6, decision 0144) |
 | `tests/fake_gpus.rs` | `system.gpus()` with `KAVACH_FAKE_GPUS`: GPUs of every vendor on any machine, best kind first (spec 14.25) |

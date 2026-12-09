@@ -1,0 +1,3 @@
+[package]
+name = "gpu-run-groups-must-divide-n"
+unsafe = true

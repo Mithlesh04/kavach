@@ -137,6 +137,10 @@ impl Checker<'_> {
         if module == "gpu" && name == "run" {
             return Some(self.run_call(args, span));
         }
+        // `gpu.barrier()` and `gpu.group_memory<T>(n)` (spec 15.9).
+        if module == "gpu" && crate::gpu_group::group_name(name) {
+            return Some(self.group_call(name, generics, args, span));
+        }
         // `gpu.atomic_add(xs[j], v)` and the like, in a kernel (15.7).
         if module == "gpu" && crate::gpu_kernel::ATOMICS.contains(&name) {
             return Some(self.atomic_call(name, args, span));

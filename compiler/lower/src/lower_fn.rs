@@ -81,8 +81,10 @@ impl<'a> Lowerer<'a> {
             return Err(self.unsupported("functions without a body", f.name.span));
         };
         let line = self.line(ast_body.span);
+        self.start_group_kernel(f);
         if f.ensures.is_empty() {
             self.block_into(ast_body, ret != Type::Unit, &mut body)?;
+            self.end_group_kernel(&mut body, line);
             if let Some(v) = body.value.take() {
                 let v = self.coerce(*v, ret)?;
                 body.value = Some(Box::new(v));
@@ -93,6 +95,7 @@ impl<'a> Lowerer<'a> {
             self.ensures = &f.ensures;
             let mut inner = ir::Block::default();
             self.block_into(ast_body, ret != Type::Unit, &mut inner)?;
+            self.end_group_kernel(&mut inner, line);
             if let Some(v) = inner.value.take() {
                 let v = self.coerce(*v, ret)?;
                 inner.value = Some(Box::new(v));

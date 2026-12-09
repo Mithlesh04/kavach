@@ -87,11 +87,12 @@ fn outside_call(c: &Checker<'_>, e: &Expr) -> Option<String> {
         ExprKind::Try { expr, .. } | ExprKind::Catch { expr, .. } => outside_call(c, expr),
         ExprKind::Call { callee, .. } => match &callee.kind {
             ExprKind::Name(id) if PRINTS.contains(&id.name.as_str()) => Some(id.name.clone()),
-            // A kernel's atomics and subgroups stay in the program
-            // (spec 15.7, 15.8).
+            // A kernel's atomics, subgroups and barriers stay in the
+            // program (spec 15.7, 15.8, 15.9).
             ExprKind::Field { base, name, .. }
                 if (crate::gpu_kernel::ATOMICS.contains(&name.name.as_str())
-                    || crate::gpu_subgroup::is_subgroup(&name.name))
+                    || crate::gpu_subgroup::is_subgroup(&name.name)
+                    || crate::gpu_group::group_name(&name.name))
                     && is_module(c, base, "gpu") =>
             {
                 None
@@ -152,6 +153,9 @@ impl<'t> Walk<'t> {
     pub(crate) fn block(&mut self, c: &Checker<'_>, b: &Block) {
         for s in &b.stmts {
             match &s.kind {
+                // Group memory, a list of the kernel's (spec 15.9).
+                StmtKind::Let { value, .. }
+                    if crate::gpu_group::group_call(c, value) == Some(false) => {}
                 StmtKind::Let { pattern, value, .. } => {
                     // `const _ = gpu.atomic_add(…)` drops what it gives.
                     if !matches!(
@@ -338,8 +342,12 @@ impl<'t> Walk<'t> {
     }
 
     fn call(&mut self, c: &Checker<'_>, e: &Expr, callee: &Expr, args: &[Arg]) {
-        // A kernel's atomics and subgroups (spec 15.7, 15.8).
-        if self.kernel_atomic(c, callee, args) || self.kernel_subgroup(c, callee, args) {
+        // A kernel's atomics (spec 15.7) and subgroups (15.8), and its
+        // barriers (15.9), whose place the checker sees to.
+        if self.kernel_atomic(c, callee, args)
+            || self.kernel_subgroup(c, callee, args)
+            || crate::gpu_group::group_call(c, e).is_some()
+        {
             return;
         }
         // WGSL has no rounding to places, nor this choice of how a half

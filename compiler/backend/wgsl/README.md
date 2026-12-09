@@ -9,6 +9,7 @@ KIR to WGSL: the kernel of each `map` that may run on the GPU (spec [chapter 15]
 | [src/expr.rs](src/expr.rs) | KIR function bodies as WGSL functions |
 | [src/function.rs](src/function.rs) | A KIR function as a WGSL function: its parameters, locals and body; a kernel's own takes its lists as buffers |
 | [src/kernel.rs](src/kernel.rs) | The kernel of a `gpu.run` (spec 15.7): its lists as storage buffers, read or written in place, items read and set with the CPU's range check, its values in a uniform; a list atomics change bound as `atomic<i32>` or `atomic<u32>` |
+| [src/group.rs](src/group.rs) | An unsafe kernel, run in groups (spec 15.9): its `Group`, group memory as `var<workgroup>` words, barriers, a `main` that runs whole groups, its size set by the runtime |
 | [src/render.rs](src/render.rs) | A pipeline's shaders: the vertex and fragment fns with `vs_main` and `fs_main` around them, and the buffers' layout, depth and texture count first (spec 15.3) |
 | [src/wide.rs](src/wide.rs) | A kernel's 64-bit values (spec 15.8): lists of `Int`s or `UInt64`s as `atomic<i64>` or `atomic<u64>`, checked sums and shifts, and the header line `// needs atomics64` |
 | [src/subgroup.rs](src/subgroup.rs) | A kernel's subgroup calls (spec 15.8) as WGSL's `subgroupAdd` and kin, a sum checked as `+` is; the header line `// needs subgroups` |
@@ -25,6 +26,7 @@ KIR to WGSL: the kernel of each `map` that may run on the GPU (spec [chapter 15]
 | [src/reduce.rs](src/reduce.rs) | Kernels for `sum`, `min` and `max` of 32-bit whole numbers: one ordered partial per workgroup |
 | [src/tests.rs](src/tests.rs) | Kernels written from whole programs: the work estimate, record items |
 | [src/tests_kernel.rs](src/tests_kernel.rs) | The kernels of `gpu.run`, written from whole programs and checked as WGSL with no GPU (spec 15.7) |
+| [src/tests_group.rs](src/tests_group.rs) | The kernels of unsafe kernels run in groups, checked as WGSL for several sizes, and their run on the CPU (spec 15.9) |
 | [src/tests_draw.rs](src/tests_draw.rs) | Depth, textures, indices and `std.vec`, written and drawn off-screen (spec 15.3, 14.24, 14.28) |
 | [src/tests_draw_lists.rs](src/tests_draw_lists.rs) | Lists of a draw's shared value read by index, written and drawn off-screen (spec 15.3) |
 | [src/tests_targets.rs](src/tests_targets.rs) | Several colours at once, canvases of floats and canvases' depths compared with, written and drawn off-screen (spec 15.3, 14.24.1) |

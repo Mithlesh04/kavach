@@ -1,0 +1,15 @@
+// Rule: An `unsafe gpu kernel fn` is `unsafe`: its package needs `unsafe = true` in kavach.toml.
+// Spec: 15.9, 6.4
+// expect compile error
+
+use std.gpu
+
+unsafe gpu kernel fn mark(i: Int32, g: Group, inout xs: [Int32]) {     // error: this package doesn't allow `unsafe`
+    xs[i] = g.local
+}
+
+fn main() {
+    let xs: [Int32] = [0, 0, 0, 0]
+    gpu.run(mark, 4, xs, group: 4)
+    print(xs)
+}

@@ -94,4 +94,4 @@ frame.draw(rocky, quad, instances: rocks, draws: draws)   // only the rocks in v
 
 **Same results as the CPU,** unless items race: two set one item, or one reads an item another sets, in one run. A race gives one of the values written, never broken memory, since every index is checked. Sums, minimums and maximums made by atomics are the same on every run; the old values they give, and `compare_exchange`'s results, depend on the order. `KAVACH_GPU=check` (15.2) compares a kernel's lists, except a kernel that uses those.
 
-Left out on purpose: GPU buffer and pointer types; other atomics (sub, and, or, xor, exchange), and `Float32` ones; writes and atomics in vertex and fragment fns, so a draw stays read-only; workgroup size, workgroup memory and barriers, which come with kernels in `unsafe`; and order between groups inside one run.
+Left out on purpose: GPU buffer and pointer types; other atomics (sub, and, or, xor, exchange), and `Float32` ones; writes and atomics in vertex and fragment fns, so a draw stays read-only; groups, their memory and barriers, which are for kernels in `unsafe` (15.9); and order between groups inside one run.

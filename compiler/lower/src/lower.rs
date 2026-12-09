@@ -160,6 +160,8 @@ pub(crate) struct Lowerer<'a> {
     /// (`lower_list_items.rs`): each one's span, its list's local and
     /// item type.
     pub(crate) item_bodies: Vec<((u32, u32), (Local, Type))>,
+    /// The unsafe kernel being lowered: what its numbers hand on (spec 15.9).
+    pub(crate) group_kernel: Option<crate::lower_gpu_group::GroupKernel>,
 }
 
 /// Lowers a checked file, or reports the first feature the native
@@ -212,6 +214,7 @@ fn lower_all(
         decl,
         blobs: Vec::new(),
         item_bodies: Vec::new(),
+        group_kernel: None,
         fn_ids: HashMap::new(),
         on_cores: std::collections::HashSet::new(),
         spread_sum: None,

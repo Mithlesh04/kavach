@@ -1,0 +1,16 @@
+// Rule: `group:` in `gpu.run` is for an unsafe kernel, which runs in groups; given for any other kernel it is a compile error.
+// Spec: 15.9
+// expect compile error
+
+use std.gpu
+
+gpu kernel fn copy(i: Int32, inout out: [Int32], xs: [Int32]) {
+    out[i] = xs[i]
+}
+
+fn main() {
+    let out: [Int32] = [0, 0]
+    const xs: [Int32] = [1, 2]
+    gpu.run(copy, 2, out, xs, group: 2)     // error: `group:` is for an `unsafe gpu kernel fn`
+    print(out)
+}

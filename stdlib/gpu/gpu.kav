@@ -285,6 +285,13 @@ pub type DrawCommand {
 pub type NoInput {
 }
 
+/// The group an `unsafe gpu kernel fn`'s number runs in (spec 15.9): its
+/// place in the group and the group's size. Only `gpu.run` makes one.
+pub type Group {
+    pub(read) local: Int32
+    pub(read) size: Int32
+}
+
 /// A picture on the GPU for fragment fns to read (spec 15.3). Its pixels
 /// are kept here too, so `sample` gives the same colors on the CPU.
 pub type Texture: Drop {

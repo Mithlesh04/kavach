@@ -1,0 +1,17 @@
+// Rule: `gpu.run(f, n, …, group: size)` takes a size of 1 to 256 and an `n` that is a whole number of groups; otherwise it is a panic, as a contract's.
+// Spec: 15.9, 7.4
+// expect panic: contract failed: require group >= 1 and group <= 256 and n % group == 0
+
+use std.gpu
+
+unsafe gpu kernel fn mark(i: Int32, g: Group, inout xs: [Int32]) {
+    if i < xs.len() {
+        xs[i] = g.local
+    }
+}
+
+fn main() {
+    let xs: [Int32] = [0, 0, 0]
+    gpu.run(mark, 100, xs, group: 64)
+    print("never")
+}

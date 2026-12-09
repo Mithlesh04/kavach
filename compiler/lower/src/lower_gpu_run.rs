@@ -66,14 +66,19 @@ impl<'a> Lowerer<'a> {
                 line,
             },
         ];
+        // An unsafe kernel's group, given by `group:` (spec 15.9).
+        let group = self.run_group_size(f, args, count, &mut stmts, line)?;
+        let skip = 1 + usize::from(group.is_some());
         // The other arguments by their parameters' places, each with
         // whether it was put in a local of its own.
         let mut given: Vec<Option<(Local, &'a ast::Expr, bool)>> = vec![None; params.len()];
-        for (k, a) in args.iter().skip(2).enumerate() {
+        let mut k = skip;
+        for a in args.iter().skip(2) {
             let at = match &a.name {
                 Some(name) => params.iter().position(|p| p.name.name == name.name),
-                None => Some(k + 1),
+                None => Some(k),
             };
+            k += usize::from(a.name.is_none());
             let Some(at) = at.filter(|at| *at < params.len()) else {
                 continue;
             };
@@ -108,12 +113,13 @@ impl<'a> Lowerer<'a> {
             line,
         );
         let mut values = vec![address, self.local_expr(count, line)];
+        values.extend(group.map(|g| self.local_expr(g, line)));
         let mut lists = Vec::new();
         let i = self.new_local(Type::I64);
         let number = K::Convert(Box::new(self.local_expr(i, line)), false);
         let mut call = vec![self.at(number, Type::I32, line)];
         let mut inout = Vec::new();
-        for (p, g) in params.iter().zip(&given).skip(1) {
+        for (p, g) in params.iter().zip(&given).skip(skip) {
             let Some((l, arg, own)) = *g else {
                 return Err(
                     self.unsupported("a `gpu.run` without each of its kernel's arguments", span)
@@ -149,7 +155,10 @@ impl<'a> Lowerer<'a> {
         let text = self.at(K::Str(device), str_ty, line);
         let ran = K::Rt(RtOp::GpuRun, vec![values, lists, text]);
         let ran = self.at(ran, Type::Bool, line);
-        let mut cpu = vec![self.cpu_run(fid, call, &inout, count, i, line)];
+        let mut cpu = match group {
+            Some(size) => self.cpu_groups(fid, &params, call, &inout, (count, size), span)?,
+            None => vec![self.cpu_run(fid, call, &inout, count, i, line)],
+        };
         // With `KAVACH_GPU=check`, each list against the GPU's.
         for l in checked {
             let ty = self.locals[l as usize];

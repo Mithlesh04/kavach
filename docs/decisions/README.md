@@ -223,6 +223,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0215](0215-float-canvases-and-several-pictures.md) | Canvases of floats and several pictures at once: `gpu.canvas(…, format: PixelFormat.Float16)` or `Float11`, read back with `canvas.floats()`; `canvas.frame(also: [b, c])`, at most 4 pictures; a fragment fn giving a record of 2 to 4 colours (spec 14.24.1, 15.3) | Proposed (built; for a maintainer's review) |
 | [0216](0216-shaders-checked-at-build.md) | Shaders checked at build: `kavach build` validates every pipeline's module and `map` kernel with `naga` (a direct dependency, the version `wgpu` uses), a refused one a build error at its Kavach line; `KAVACH_PAR_LOG=1 kavach build` lists the pipelines and the forms a frame can compile | Proposed (built 2026-12-09; for a maintainer's review) |
 | [0218](0218-column-layouts.md) | Column layouts: a record that implements `Columns` (spec 2.26) is kept field by field in every list of it; only records of plain fields, written on the type, not with `Drop`; the layout in native code follows T-G-28 | Proposed |
+| [0220](0220-groups-in-unsafe-kernels.md) | Groups in unsafe kernels, extending 0172: `unsafe gpu kernel fn f(i: Int32, g: Group, …)` run by `gpu.run(f, n, …, group: 256)`; `gpu.group_memory<T>(n)` and `gpu.barrier()`; a barrier only where every number of the group reaches it; on the CPU a group's numbers run in order from barrier to barrier (spec 15.9) | Proposed (built; for a maintainer's review) |
 
 ## Open decisions
 

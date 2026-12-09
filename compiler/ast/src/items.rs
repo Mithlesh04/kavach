@@ -134,6 +134,8 @@ pub struct FnDecl {
     pub gpu_stage: GpuStage,
     /// `gpu(n) fn`: its GPU work on device `n` (spec 15.6).
     pub gpu_device: Option<u64>,
+    /// `unsafe gpu kernel fn` (spec 15.9): a kernel run in groups.
+    pub is_unsafe: bool,
     /// `deprecated "…" fix …` on the line before (spec 12.6).
     pub deprecated: Option<Box<Deprecation>>,
 }

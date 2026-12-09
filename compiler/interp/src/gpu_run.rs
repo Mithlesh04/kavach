@@ -36,6 +36,8 @@ impl<'a> Interp<'a> {
                 Some(self.atomic(e, &name.name, args))
             }
             n if kavach_kir::RtOp::SUBGROUP_CALLS.contains(&n) => Some(self.subgroup(e, n, args)),
+            "barrier" => Some(Ok(Value::Unit)),
+            "group_memory" => Some(Ok(self.group_memory(e, args))),
             _ => None,
         }
     }
@@ -140,11 +142,18 @@ impl<'a> Interp<'a> {
         let first = params.first().map_or("", |p| p.name.name.as_str());
         let mut values: Vec<(&'a str, Value<'a>)> = vec![(first, Value::Unit)];
         let mut lent = Vec::new();
-        for (k, a) in args.iter().skip(2).enumerate() {
+        // An unsafe kernel takes its group second; `group:`, last, its size.
+        let (mut k, mut group) = (1 + usize::from(f.is_unsafe), None);
+        for a in args.iter().skip(2) {
             let p = match &a.name {
+                Some(name) if name.name == "group" && f.is_unsafe => {
+                    group = Some(self.eval(&a.value)?);
+                    continue;
+                }
                 Some(name) => params.iter().find(|p| p.name.name == name.name),
-                None => params.get(k + 1),
+                None => params.get(k),
             };
+            k += usize::from(a.name.is_none());
             let Some(p) = p else { continue };
             let value = match p.is_inout {
                 true => {
@@ -158,7 +167,10 @@ impl<'a> Interp<'a> {
             };
             values.push((p.name.name.as_str(), value));
         }
-        for i in 0..n {
+        if let Some(size) = group {
+            self.run_groups(f, &mut values, (n, size), span)?;
+        }
+        for i in (0..n).filter(|_| !f.is_unsafe) {
             values[0].1 = Value::Int(i, Prim::Int32);
             let given = (values.iter_mut().enumerate())
                 .map(|(k, (name, v))| {

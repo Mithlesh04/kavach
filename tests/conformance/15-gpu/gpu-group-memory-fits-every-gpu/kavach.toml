@@ -1,0 +1,3 @@
+[package]
+name = "gpu-group-memory-fits-every-gpu"
+unsafe = true

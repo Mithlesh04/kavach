@@ -1,0 +1,20 @@
+// Rule: An unsafe kernel's group memory is 16,384 bytes at most in all, what every GPU gives a group; more is a compile error.
+// Spec: 15.9
+// expect compile error
+
+use std.gpu
+
+unsafe gpu kernel fn big(i: Int32, g: Group, inout xs: [Float32]) {
+    let a = gpu.group_memory<Float32>(2048)
+    let b = gpu.group_memory<Float32>(4096)     // error: every GPU gives a group 16384
+    a[g.local] = xs[i]
+    b[g.local] = xs[i]
+    gpu.barrier()
+    xs[i] = a[g.local] + b[g.local]
+}
+
+fn main() {
+    let xs: [Float32] = [1.0]
+    gpu.run(big, 0, xs, group: 64)
+    print(xs)
+}

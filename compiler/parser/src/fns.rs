@@ -68,6 +68,7 @@ impl Parser<'_> {
             is_gpu: false,
             gpu_stage: GpuStage::Compute,
             gpu_device: None,
+            is_unsafe: false,
             deprecated: None,
         }
     }

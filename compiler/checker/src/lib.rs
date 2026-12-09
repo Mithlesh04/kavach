@@ -64,6 +64,7 @@ mod gpu;
 mod gpu_choice;
 mod gpu_draw;
 mod gpu_fit;
+mod gpu_group;
 mod gpu_kernel;
 mod gpu_subgroup;
 mod gpu_walk;

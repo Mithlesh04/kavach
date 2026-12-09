@@ -48,6 +48,13 @@ pub(crate) fn audit(args: &[&str]) -> ExitCode {
                 format!("extern c \"{lib}\" fn {}", f.name.name),
             ));
         }
+        // A kernel run in groups (spec 15.9).
+        if let ItemKind::Fn(f) = &item.kind
+            && f.is_unsafe
+        {
+            let name = &f.name.name;
+            lines.push((f.name.span, format!("unsafe gpu kernel fn {name}")));
+        }
         // A library loaded while running (spec 10.7).
         if let ItemKind::Type(t) = &item.kind
             && let kavach_ast::TypeBody::Record(r) = &t.body

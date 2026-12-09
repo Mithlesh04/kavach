@@ -1,0 +1,94 @@
+// Rule: An `unsafe gpu kernel fn` runs in groups: its numbers share group memory and wait for each other at `gpu.barrier()`, in loops too, and give the CPU's results.
+// Spec: 15.9
+// expect output: true
+// expect output: true
+// expect output: true
+// expect output: 4500.0
+
+use std.gpu
+
+unsafe gpu kernel fn sums(i: Int32, g: Group, inout out: [Float32], xs: [Float32]) {
+    let part = gpu.group_memory<Float32>(64)
+    part[g.local] = if i < xs.len() { xs[i] } else { 0.0 }
+    gpu.barrier()
+    let s = g.size / 2
+    while s > 0 {
+        if g.local < s {
+            part[g.local] = part[g.local] + part[g.local + s]
+        }
+        gpu.barrier()
+        s = s / 2
+    }
+    if g.local == 0 {
+        out[i / g.size] = part[0]
+    }
+}
+
+unsafe gpu kernel fn reverse(i: Int32, g: Group, inout out: [Int32], xs: [Int32]) {
+    let tile = gpu.group_memory<Int32>(64)
+    tile[g.local] = xs[i]
+    gpu.barrier()
+    out[i] = tile[g.size - 1 - g.local]
+}
+
+unsafe gpu kernel fn scan(i: Int32, g: Group, inout out: [Int32], xs: [Int32]) {
+    let a = gpu.group_memory<Int32>(64)
+    a[g.local] = xs[i]
+    gpu.barrier()
+    let step = 1
+    for _ in 0..6 {
+        let v = a[g.local]
+        if g.local >= step {
+            v = v + a[g.local - step]
+        }
+        gpu.barrier()
+        a[g.local] = v
+        gpu.barrier()
+        step = step * 2
+    }
+    out[i] = a[g.local]
+}
+
+fn main() {
+    let xs: [Float32] = []
+    for i in 0..1000 {
+        xs.push(Float32(i % 10))
+    }
+    let out: [Float32] = []
+    let cpu: [Float32] = []
+    for g in 0..16 {
+        out.push(0.0)
+        let s: Float32 = 0.0
+        for i in g * 64..(g * 64 + 64).min(1000) {
+            s += xs[i]
+        }
+        cpu.push(s)
+    }
+    gpu.run(sums, 16 * 64, out, xs, group: 64)
+    print(out == cpu)
+
+    let ns: [Int32] = []
+    let back: [Int32] = []
+    let sums_cpu: [Int32] = []
+    let total: Int32 = 0
+    for i in 0..1024 {
+        ns.push(Int32(i % 13))
+        back.push(0)
+    }
+    for i in 0..1024 {
+        if i % 64 == 0 {
+            total = 0
+        }
+        total += Int32(i % 13)
+        sums_cpu.push(total)
+    }
+    gpu.run(reverse, 1024, back, ns, group: 64)
+    print(back[0] == ns[63] and back[64] == ns[127] and back[1023] == ns[960])
+    let scanned: [Int32] = []
+    for _ in 0..1024 {
+        scanned.push(0)
+    }
+    gpu.run(scan, 1024, scanned, ns, group: 64)
+    print(scanned == sums_cpu)
+    print(out.sum(s => s))
+}

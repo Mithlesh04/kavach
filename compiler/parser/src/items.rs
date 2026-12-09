@@ -76,6 +76,7 @@ impl Parser<'_> {
         }
         let is_pub = self.eat_kw(Keyword::Pub);
         let is_out = is_pub && self.pub_out();
+        let is_unsafe = self.unsafe_gpu();
         let mut kind = match self.kind() {
             TokenKind::Keyword(Keyword::Fn) => ItemKind::Fn(self.fn_decl(true)),
             // `audited fn` (spec 10.15): a word only before `fn`.
@@ -122,6 +123,7 @@ impl Parser<'_> {
                 f.is_gpu = true;
                 f.gpu_stage = stage;
                 f.gpu_device = device;
+                f.is_unsafe = is_unsafe;
                 ItemKind::Fn(f)
             }
             TokenKind::Keyword(Keyword::Type) => ItemKind::Type(self.type_decl()),

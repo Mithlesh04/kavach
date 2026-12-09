@@ -99,3 +99,7 @@ pub fn gpu_feature_panic(call: &str, feature: &str) -> String {
         "gpu.{call} needs {feature}, which this program's GPU doesn't have: check gpu.features().{feature} first"
     )
 }
+
+/// The panic of `gpu.run(f, n, …, group: size)` with a size a GPU can't
+/// run, or an `n` that isn't a whole number of groups (spec 15.9).
+pub const GPU_RUN_GROUPS: &str = "contract failed: require group >= 1 and group <= 256 and n % group == 0, the groups gpu.run runs";

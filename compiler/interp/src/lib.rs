@@ -35,6 +35,7 @@ mod files;
 mod frozen;
 mod generics;
 mod gpu_choice;
+mod gpu_groups;
 mod gpu_run;
 mod grouped_sums;
 mod guard;

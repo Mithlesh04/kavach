@@ -125,7 +125,10 @@ impl<'p> Writer<'p> {
         for (k, t) in b.temps.iter().enumerate() {
             text.push_str(&format!("    var t{k}: {};\n", self.name_of(*t)?));
         }
-        text.push_str(&b.code);
+        match self.group {
+            true => text.push_str(&crate::group::without_early_ends(&b.code)),
+            false => text.push_str(&b.code),
+        }
         text.push_str("}\n\n");
         self.out.push_str(&text);
         Some(name)

@@ -32,6 +32,7 @@ mod cost;
 mod expr;
 mod filter;
 mod function;
+mod group;
 mod kernel;
 mod ops;
 mod prelude;
@@ -46,6 +47,8 @@ mod tests;
 mod tests_draw;
 #[cfg(test)]
 mod tests_draw_lists;
+#[cfg(test)]
+mod tests_group;
 #[cfg(test)]
 mod tests_kernel;
 #[cfg(test)]
