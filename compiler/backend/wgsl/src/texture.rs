@@ -33,6 +33,10 @@ pub(crate) enum View {
     Cube,
     /// A canvas's depths, read only with `sample_compare`.
     Depth,
+    /// The fragment fn's list of textures, the last: `klist`, each read
+    /// by `xs[i].sample(u, v)` through `kls`, `klen` of them, which the
+    /// runtime sets for each length a draw gives (spec 15.3).
+    List,
 }
 
 /// The WGSL type of a texture a kernel stores into: its sRGB bytes as
@@ -77,6 +81,7 @@ impl View {
             View::Layers => "texture_2d_array<f32>",
             View::Cube => "texture_cube<f32>",
             View::Depth => "texture_depth_2d",
+            View::List => "binding_array<texture_2d<f32>, klen>",
         }
     }
 }
@@ -88,6 +93,8 @@ pub(crate) struct Sampled {
     pub(crate) color: Option<u32>,
     /// How each texture parameter is read.
     views: BTreeMap<Local, View>,
+    /// An item of the list of textures is sampled: `kls` is needed.
+    pub(crate) list: bool,
 }
 
 impl Sampled {
@@ -170,6 +177,16 @@ impl<'p> Body<'p> {
         let Type::Ref(id) = color else { return None };
         w.name_of(color)?;
         w.sampled.color = Some(id);
+        // `xs[i].sample(u, v)` of the list of textures (spec 15.3).
+        if let K::Index(list, key) = &peel(t).kind
+            && let K::Local(l) | K::Move(l) = list.kind
+            && self.is_texture_list(l)
+        {
+            w.sampled.list = true;
+            let j = self.int32_key(w, key)?;
+            let (a, b) = (self.expr(w, a)?, self.expr(w, b)?);
+            return Some(format!("kls({j}, {a}, {b})"));
+        }
         let (K::Local(l) | K::Move(l)) = peel(t).kind else {
             return None;
         };
@@ -199,10 +216,51 @@ pub(crate) fn header(views: &[View]) -> String {
                 View::Layers => " a",
                 View::Cube => " c",
                 View::Depth => " d",
+                View::List => " l",
             });
         }
     }
     text
+}
+
+/// The length of the list of textures, which the runtime sets for each
+/// length a draw gives (`runtime/gpu/src/pipelines.rs`).
+pub(crate) const KLEN: &str = "const klen: u32 = 1u;\n";
+
+impl Body<'_> {
+    /// Whether local `l` holds the fragment fn's list of textures.
+    pub(crate) fn is_texture_list(&self, l: Local) -> bool {
+        (self.f.locals.get(l as usize))
+            .and_then(|t| crate::render_lists::list_item(self.program, *t))
+            .is_some_and(|item| self.texture_ty(item))
+    }
+
+    /// `xs.len()` of the list of textures, an `Int32`; `None` for anything
+    /// else.
+    pub(crate) fn texture_list_len(&self, e: &Expr) -> Option<String> {
+        let K::Convert(x, _) = &e.kind else {
+            return None;
+        };
+        let K::Rt(RtOp::ListLen, args) = &x.kind else {
+            return None;
+        };
+        let (K::Local(l) | K::Move(l)) = args.first()?.kind else {
+            return None;
+        };
+        (e.ty == Type::I32 && self.is_texture_list(l)).then(|| "i32(klen)".to_string())
+    }
+}
+
+impl<'p> Body<'p> {
+    /// A list's key, an `Int32` made an `Int` for the CPU's list.
+    fn int32_key(&mut self, w: &mut Writer<'p>, key: &Expr) -> Option<String> {
+        match &key.kind {
+            K::Convert(x, _) if x.ty == Type::I32 => self.expr(w, x),
+            K::Int(n) => i32::try_from(*n).ok().map(|n| format!("i32({n})")),
+            _ if key.ty == Type::I32 => self.expr(w, key),
+            _ => None,
+        }
+    }
 }
 
 /// From a cube map's layer and its `u`, `v`, the direction to read
@@ -229,11 +287,18 @@ const FACE: &str = "fn kface(u: f32, v: f32, layer: i32) -> vec3<f32> {
 pub(crate) fn declarations(views: &[View], sampled: &Sampled) -> String {
     let mut text = String::from("@group(1) @binding(0) var ksampler: sampler;\n");
     for (k, v) in views.iter().enumerate() {
+        let name = match v {
+            View::List => "klist".to_string(),
+            _ => format!("ktex{k}"),
+        };
         text.push_str(&format!(
-            "@group(1) @binding({}) var ktex{k}: {};\n",
+            "@group(1) @binding({}) var {name}: {};\n",
             k + 1,
             v.wgsl()
         ));
+    }
+    if views.contains(&View::List) {
+        text.push_str(KLEN);
     }
     if views.contains(&View::Depth) {
         text.push_str(&format!(
@@ -243,12 +308,22 @@ pub(crate) fn declarations(views: &[View], sampled: &Sampled) -> String {
     }
     let Some(s) = sampled.color else { return text };
     let give = format!("    return S{s}(c.x, c.y, c.z, c.w);\n}}\n");
+    // Each texture of the list in turn, read by the pixels that picked
+    // it: an index the same for every pixel, which every GPU with binding
+    // arrays reads (software ones read no index that differs between
+    // pixels), at the mipmap level the spot's own change picks. One out
+    // of range reads none, and gives 0.
+    if sampled.list {
+        text.push_str(&format!(
+            "fn kls(j: i32, u: f32, v: f32) -> S{s} {{\n    let uv = vec2<f32>(u, v);\n    let dx = dpdx(uv);\n    let dy = dpdy(uv);\n    var c = vec4<f32>(0.0);\n    for (var k = 0u; k < klen; k++) {{\n        if (j >= 0 && u32(j) == k) {{ c = textureSampleGrad(klist[k], ksampler, uv, dx, dy); }}\n    }}\n{give}"
+        ));
+    }
     if sampled.views.values().any(|v| *v == View::Cube) {
         text.push_str(FACE);
     }
     for (l, v) in &sampled.views {
         let at = match v {
-            View::Depth => continue,
+            View::Depth | View::List => continue,
             View::Flat => "vec2<f32>(u, v)",
             View::Layers => "vec2<f32>(u, v), clamp(layer, 0, i32(textureNumLayers(t)) - 1)",
             View::Cube => "kface(u, v, layer)",

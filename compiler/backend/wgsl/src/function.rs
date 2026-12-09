@@ -69,7 +69,10 @@ impl<'p> Writer<'p> {
         let params: Vec<Local> = (f.params.iter().copied())
             // A kernel's textures are its globals (`kernel.rs`).
             .filter(|p| {
-                Some(*p) != env && !b.lists.contains_key(p) && !(kernel && b.is_texture(*p))
+                Some(*p) != env
+                    && !b.lists.contains_key(p)
+                    && !(kernel && b.is_texture(*p))
+                    && !b.is_texture_list(*p)
             })
             .collect();
         let whole = b.item;

@@ -234,3 +234,76 @@ fn a_cube_map_is_read_by_direction() {
     texture::drop_texture(cube);
     texture::drop_texture(flat);
 }
+
+/// A square over the picture, its fragment fn picking a texture from its
+/// list by the number the draw shares (spec 15.3).
+const LISTED: &str = "use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+type Which {
+    k: Int32
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn pick(s: Spot, which: Which, skins: [Texture]) -> (Float32, Float32, Float32, Float32) {
+    if which.k >= skins.len() {
+        return (1.0, 1.0, 1.0, 1.0)
+    }
+    skins[which.k].sample(0.5, 0.5)
+}
+
+fn main() {
+    const _ = gpu.pipeline(place, pick)
+}
+";
+
+/// The list is a binding array as long as the draw's, which the runtime
+/// sets for each form; each pixel reads the one its number picks.
+#[test]
+fn a_fragment_fn_picks_from_its_list_of_textures() {
+    let text = pipeline_of(LISTED);
+    assert!(text.contains("| 1 l |"), "{text}");
+    for part in [
+        "var klist: binding_array<texture_2d<f32>, klen>;",
+        "const klen: u32 = 1u;",
+        "fn kls(",
+        "i32(klen)",
+    ] {
+        assert!(text.contains(part), "{part} missing in {text}");
+    }
+    let _alone = drawing();
+    let lists = kavach_runtime_gpu::features::limits().map_or(0, |l| l[8]);
+    if !kavach_runtime_gpu::available() || lists < 3 {
+        return;
+    }
+    let n = render::pipeline(&text).expect("a layout");
+    let rgb = [[255, 0, 0], [0, 255, 0], [0, 0, 255]];
+    let skins: Vec<i64> = (rgb.iter())
+        .map(|c| texture::texture(1, 1, &solid(&[*c], 1)).expect("a texture"))
+        .collect();
+    let all = square(&[]);
+    for (k, want) in [(0, rgb[0]), (2, rgb[2]), (1, rgb[1]), (3, [255, 255, 255])] {
+        let shared = [k as u32];
+        let draw = Draw {
+            pipeline: n,
+            parts: (Words(&all), Words(&[]), &shared),
+            textures: &skins,
+            indices: None,
+            lists: &[],
+        };
+        let pixels = render::picture(vec![draw], (1, 1)).expect("drawn");
+        assert_eq!(pixels[0], [want[0], want[1], want[2], 255], "texture {k}");
+    }
+    skins.into_iter().for_each(texture::drop_texture);
+}

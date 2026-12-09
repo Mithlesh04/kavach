@@ -1,0 +1,17 @@
+// Rule: A fragment fn reads its list of textures only as `xs[i].sample(u, v)` and `xs.len()`: reading a layer of one is a compile error.
+// Spec: 15.3
+// expect compile error
+
+use std.gpu
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+    u: Float32
+}
+
+gpu fragment fn paint(s: Spot, materials: [Texture]) -> (Float32, Float32, Float32, Float32) {
+    materials[0].sample(s.u, 0.5, 1)     // error: only as `xs[i].sample(u, v)`
+}
+
+fn main() {
+}

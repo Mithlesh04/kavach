@@ -68,6 +68,7 @@ mod gpu_group;
 mod gpu_kernel;
 mod gpu_subgroup;
 mod gpu_walk;
+mod gpu_walk_textures;
 mod gpu_wide;
 mod grouped_sums;
 mod growing_calls;

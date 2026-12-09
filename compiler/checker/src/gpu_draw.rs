@@ -165,10 +165,12 @@ impl Checker<'_> {
                 );
             }
             let texture = self.builtin_ty("Texture");
-            // The draw's shared value may come first (spec 15.3).
+            // The draw's shared value may come first (spec 15.3), and a
+            // list of textures last.
+            let list = Ty::List(Box::new(texture.clone()));
             let shared = params
                 .get(1)
-                .is_some_and(|t| *t != texture && self.shared_input(t));
+                .is_some_and(|t| *t != texture && *t != list && self.shared_input(t));
             let lists = (params.get(1).filter(|t| **t != texture))
                 .and_then(|t| self.record_fields(t))
                 .is_some_and(|fs| fs.iter().any(|(_, t)| matches!(t, Ty::List(_))));
@@ -176,10 +178,11 @@ impl Checker<'_> {
                 self.error(f.name.span, Code::Gpu, SHARED);
             } else if params
                 .iter()
+                .enumerate()
                 .skip(1 + usize::from(shared))
-                .any(|t| *t != texture)
+                .any(|(k, t)| *t != texture && (*t != list || k + 1 != params.len()))
             {
-                self.error(f.name.span, Code::Gpu, "after what the vertex fn gives, a `gpu fragment fn` takes the value shared by the draw, if it reads it, then only `Texture`s (spec 15.3)");
+                self.error(f.name.span, Code::Gpu, "after what the vertex fn gives, a `gpu fragment fn` takes the value shared by the draw, if it reads it, then only `Texture`s, and last a `[Texture]` it picks from (spec 15.3)");
             }
             // One colour, or a record of 2 to 4, one for each picture a
             // frame draws into at once (spec 15.3, 14.24.1).
@@ -250,7 +253,8 @@ impl Checker<'_> {
             .skip(1)
             .map(|p| self.inf.resolve(&p.ty))
             .collect();
-        if let Some(shared) = after.first().filter(|t| **t != texture) {
+        let list = Ty::List(Box::new(texture.clone()));
+        if let Some(shared) = after.first().filter(|t| **t != texture && **t != list) {
             if inputs[2] == nothing {
                 inputs[2] = shared.clone();
             } else if inputs[2] != *shared {
@@ -258,7 +262,7 @@ impl Checker<'_> {
                 self.error(args[1].value.span, Code::Gpu, format!("the vertex fn takes a shared `{v}` and the fragment fn a `{s}`: a draw has one value shared by both (spec 15.3)"));
             }
         }
-        inputs.push(match after.contains(&texture) {
+        inputs.push(match after.contains(&texture) || after.contains(&list) {
             true => texture,
             false => nothing,
         });

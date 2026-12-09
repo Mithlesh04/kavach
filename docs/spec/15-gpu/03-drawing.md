@@ -287,3 +287,30 @@ frame.draw(scene, mesh, textures: [from_light.depths()])
 - A canvas's depths are 1, the farthest, until a frame draws them; a frame shown with no draw of depth since its start or its last `clear` leaves them all at 1, as 15.3 says a frame's depths start.
 - Depths are kept in 24 bits, so two depths closer than about one part in 16 million compare as equal.
 - Only the GPU reads depths: on the CPU, `sample_compare` is a panic (a contract).
+
+### A list of textures
+
+A fragment fn may take a list of textures, `[Texture]`, after its single ones, and pick one by index for each pixel: the materials of many things drawn in one draw, each instance naming its own.
+
+```kavach
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+    u: Float32
+    v: Float32
+    material: Float32
+}
+
+gpu fragment fn paint(s: Spot, materials: [Texture]) -> (Float32, Float32, Float32, Float32) {
+    materials[Int32(s.material)].sample(s.u, s.v)
+}
+
+frame.draw(props, quad, instances: crates, textures: [wood, metal, rust])
+```
+
+- The list is the fragment fn's last parameter. A draw's `textures:` gives the single textures first, in order, then the list's, as many as it gives after them: at least one. Fewer is a panic.
+- A fragment fn reads the list only as `xs[i].sample(u, v)`, which reads a texture's first layer, and `xs.len()`; the index and the length are `Int32`s, as for a shared value's lists. Anything else (a layer, `sample_dir`, `sample_compare`, the list or an item on its own) is a compile error that says so.
+- An index out of range gives the colour 0, all four parts, not a panic, as an item out of range does in a draw. On the CPU the same fn panics, as any index does.
+- The list's textures are pictures, not a canvas's depths, and share their sampling (`nearest:`, `edges:`) with the draw's other textures, as every texture of a draw does (14.24.1).
+- Not every GPU reads a list of textures. `gpu.limits().texture_list` (14.24.5) is the most a list holds on the GPU that draws, and 0 on one that reads none (OpenGL and some older GPUs). A draw with a longer list, or with any list on such a GPU, is a panic.
+- A pipeline whose fragment fn takes a list is compiled at its first draw with each length of list, as one giving several colours is (14.24.1): draw it once with each length while the program loads.
+- **For a maintainer's review** (2026-12-09): a list as the fragment fn's last parameter, given through `textures:`, so `Pipeline` and `frame.draw` keep their shape; the pipeline compiled for each length of list rather than for the GPU's largest; an index out of range giving the colour 0; each pixel finding its texture by a step for each texture of the list, as software GPUs read no index that differs between pixels, so a list of hundreds costs each pixel hundreds of steps.

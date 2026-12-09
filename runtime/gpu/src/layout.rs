@@ -36,13 +36,15 @@ pub struct Layout {
 
 /// How a fragment fn reads a texture (spec 15.3): its first layer, its
 /// layers by number, its six as a cube, or a canvas's depths, compared
-/// with; the first line names them `f`, `a`, `c` and `d`.
+/// with; or its list of textures, last, each read by its first layer.
+/// The first line names them `f`, `a`, `c`, `d` and `l`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum View {
     Flat,
     Layers,
     Cube,
     Depth,
+    List,
 }
 
 /// How a fragment fn reads each texture, from the first line's textures
@@ -58,12 +60,15 @@ pub fn read_views(part: &str) -> Option<Vec<View>> {
             "a" => View::Layers,
             "c" => View::Cube,
             "d" => View::Depth,
+            "l" => View::List,
             _ => return None,
         });
     }
+    // A list only last.
+    let list = views.iter().position(|v| *v == View::List);
     match views.len() {
         0 => Some(vec![View::Flat; count]),
-        n if n == count => Some(views),
+        n if n == count && list.is_none_or(|k| k + 1 == n) => Some(views),
         _ => None,
     }
 }
@@ -208,8 +213,10 @@ mod tests {
 
     #[test]
     fn the_first_line_says_how_each_texture_is_read() {
-        use super::View::{Cube, Depth, Flat, Layers};
-        let table: [(&str, Option<&[super::View]>); 6] = [
+        use super::View::{Cube, Depth, Flat, Layers, List};
+        let table: [(&str, Option<&[super::View]>); 8] = [
+            ("// draw f |  | 0 | 0 | 2 f l", Some(&[Flat, List])),
+            ("// draw f |  | 0 | 0 | 2 l f", None),
             (
                 "// draw f |  | 0 | 0 | 2 | triangles | over",
                 Some(&[Flat, Flat]),

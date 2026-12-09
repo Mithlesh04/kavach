@@ -124,12 +124,14 @@ pub(crate) struct Walk<'t> {
     pub(crate) lists: crate::gpu_kernel::KernelLists,
     /// A kernel's textures, which it stores into (spec 15.7).
     pub(crate) textures: Vec<DefId>,
+    /// A fragment fn's list of textures, which it picks from (spec 15.3).
+    pub(crate) texture_list: Option<DefId>,
     /// The lists of a draw's shared value a vertex or fragment fn reads:
     /// its parameter and the field's name (spec 15.3).
     pub(crate) fields: Vec<(DefId, String)>,
     /// Each texture read so far, by name, and how: `sample` (or
     /// `sample_dir`) or `sample_compare` (spec 15.3).
-    read_as: HashMap<String, String>,
+    pub(crate) read_as: HashMap<String, String>,
 }
 
 impl<'t> Walk<'t> {
@@ -143,6 +145,7 @@ impl<'t> Walk<'t> {
             fragment: false,
             lists: Vec::new(),
             textures: Vec::new(),
+            texture_list: None,
             fields: Vec::new(),
             read_as: HashMap::new(),
         }
@@ -345,11 +348,13 @@ impl<'t> Walk<'t> {
     }
 
     fn call(&mut self, c: &Checker<'_>, e: &Expr, callee: &Expr, args: &[Arg]) {
-        // A kernel's atomics (spec 15.7) and subgroups (15.8), and its
-        // barriers (15.9), whose place the checker sees to.
+        // A kernel's atomics (spec 15.7) and subgroups (15.8), its
+        // barriers (15.9), whose place the checker sees to, and calls on
+        // textures.
         if self.kernel_atomic(c, callee, args)
             || self.kernel_subgroup(c, callee, args)
             || crate::gpu_group::group_call(c, e).is_some()
+            || self.texture_call(c, e, callee, args)
         {
             return;
         }
@@ -448,35 +453,6 @@ impl<'t> Walk<'t> {
             ExprKind::Field { base, .. } if self.std_vec(c, base) => {
                 if !matches!(base.kind, ExprKind::Name(_)) || self.types.contains_key(&(base.span.start, base.span.end)) {
                     self.expr(c, base)
-                }
-            }
-            // A kernel's texture, stored into (spec 15.7); `store`
-            // anywhere else is the checker's error (`methods.rs`).
-            ExprKind::Field { base, name, .. }
-                if name.name == "store"
-                    && self.types.get(&(base.span.start, base.span.end))
-                        == Some(&c.builtin_ty("Texture")) => {}
-            // A fragment fn's texture, read, as a picture or as depths;
-            // one texture is read one way (spec 15.3).
-            ExprKind::Field { base, name, .. }
-                if matches!(name.name.as_str(), "sample" | "sample_dir" | "sample_compare")
-                    && self.types.get(&(base.span.start, base.span.end))
-                        == Some(&c.builtin_ty("Texture")) =>
-            {
-                let ExprKind::Name(id) = &base.kind else { return };
-                if (c.res.uses.get(&id.span.start)).is_some_and(|d| self.textures.contains(d)) {
-                    let why = format!("`{}` is a kernel's texture, which it only stores into: a `gpu fragment fn` reads textures (spec 15.7)", id.name);
-                    return self.errors.push((e.span, why));
-                }
-                // `sample_dir` reads a picture, as `sample` does.
-                let kind = match name.name.as_str() {
-                    "sample_compare" => "sample_compare",
-                    _ => "sample",
-                };
-                let how = self.read_as.entry(id.name.clone()).or_insert(kind.into());
-                if how != kind {
-                    let why = format!("`{}` is read with both `sample` and `sample_compare`: a texture is a picture or a canvas's depths, not both (spec 15.3)", id.name);
-                    self.errors.push((e.span, why));
                 }
             }
             _ => self.no(

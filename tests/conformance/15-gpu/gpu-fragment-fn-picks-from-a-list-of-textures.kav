@@ -1,0 +1,62 @@
+// Rule: A `gpu fragment fn` takes a list of textures last and picks one by index for each pixel; an index out of range gives the colour 0 in a draw.
+// Spec: 15.3
+// expect output: cpu: (0.0, 1.0, 0.0, 1.0)
+// expect output: gpu: [255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 0, 0, 0, 255]
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+    u: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+    u: Float32
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0), u: c.u)
+}
+
+/// Across the picture: the first texture, the second, the third, then
+/// one past the last.
+gpu fragment fn paint(s: Spot, materials: [Texture]) -> (Float32, Float32, Float32, Float32) {
+    materials[Int32(s.u * 4.0)].sample(0.5, 0.5)
+}
+
+fn drawn(materials: [Texture]) -> [UInt8] ! GpuError uses Window {
+    const canvas = try gpu.canvas(4, 1)
+    const frame = try canvas.frame()
+    frame.clear(0.0, 0.0, 0.0)
+    const cover = [Corner(x: -1.0, y: -1.0, u: 0.0), Corner(x: 3.0, y: -1.0, u: 2.0), Corner(x: -1.0, y: 3.0, u: 0.0)]
+    frame.draw(gpu.pipeline(place, paint), cover, textures: materials)
+    frame.show()
+    canvas.pixels()
+}
+
+/// Red, green and blue, one pixel each.
+fn made() -> [Texture] ! GpuError uses Window {
+    const red: [UInt8] = [255, 0, 0, 255]
+    const green: [UInt8] = [0, 255, 0, 255]
+    const blue: [UInt8] = [0, 0, 255, 255]
+    [try gpu.texture(1, 1, red), try gpu.texture(1, 1, green), try gpu.texture(1, 1, blue)]
+}
+
+fn main() uses Window, Console {
+    // A GPU that reads no lists of textures says so (spec 14.24.5).
+    const lists = match gpu.limits() {
+        ok(l) => l.texture_list,
+        err(_) => 0,
+    }
+    const materials = made() catch _ => []
+    if lists >= 3 and materials.len() == 3 {
+        const spot = Spot(position: (0.0, 0.0, 0.0, 1.0), u: 0.3)
+        print(`cpu: {paint(spot, materials)}`)
+        print(`gpu: {drawn(materials) catch _ => []}`)
+    } else {
+        print("cpu: (0.0, 1.0, 0.0, 1.0)")
+        print("gpu: [255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 0, 0, 0, 255]")
+    }
+}

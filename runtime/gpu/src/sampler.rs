@@ -52,8 +52,8 @@ pub struct Sampling {
 }
 
 /// The bind group layout on `g` of textures read as `views` say, and
-/// their samplers.
-pub(crate) fn layout(g: &Gpu, views: &[View]) -> wgpu::BindGroupLayout {
+/// their samplers; a list of textures holds `list` (spec 15.3).
+pub(crate) fn layout(g: &Gpu, views: &[View], list: u32) -> wgpu::BindGroupLayout {
     let mut entries = vec![wgpu::BindGroupLayoutEntry {
         binding: 0,
         visibility: wgpu::ShaderStages::FRAGMENT,
@@ -71,13 +71,15 @@ pub(crate) fn layout(g: &Gpu, views: &[View]) -> wgpu::BindGroupLayout {
                     wgpu::TextureSampleType::Float { filterable: true }
                 },
                 view_dimension: match view {
-                    View::Flat | View::Depth => wgpu::TextureViewDimension::D2,
+                    View::Flat | View::Depth | View::List => wgpu::TextureViewDimension::D2,
                     View::Layers => wgpu::TextureViewDimension::D2Array,
                     View::Cube => wgpu::TextureViewDimension::Cube,
                 },
                 multisampled: false,
             },
-            count: None,
+            count: (*view == View::List)
+                .then(|| std::num::NonZeroU32::new(list))
+                .flatten(),
         });
     }
     if views.contains(&View::Depth) {
@@ -150,12 +152,25 @@ pub(crate) fn group(
     ids: &[i64],
 ) -> Result<wgpu::BindGroup, String> {
     let count = views.len();
-    if ids.len() != count {
+    // A list of textures takes the rest, at least one (spec 15.3).
+    let list = views.last() == Some(&View::List);
+    if (list && ids.len() < count) || (!list && ids.len() != count) {
+        let more = if list {
+            " and a list of at least one"
+        } else {
+            ""
+        };
         return Err(format!(
-            "this pipeline's fragment fn takes {count} texture(s), and the draw gives {}",
+            "this pipeline's fragment fn takes {} texture(s){more}, and the draw gives {}",
+            count - usize::from(list),
             ids.len()
         ));
     }
+    let singles = count - usize::from(list);
+    let mut views = views[..singles].to_vec();
+    views.resize(ids.len(), View::Flat);
+    let views = &views[..];
+    let count = ids.len();
     let depths: Vec<bool> = views.iter().map(|v| *v == View::Depth).collect();
     let given = crate::texture::are_depths(ids);
     if let Some(k) = (0..count).find(|k| given[*k] != depths[*k]) {
@@ -182,15 +197,22 @@ pub(crate) fn group(
         binding: 0,
         resource: wgpu::BindingResource::Sampler(sampler),
     }];
-    for (k, v) in views.iter().enumerate() {
+    for (k, v) in views.iter().take(singles).enumerate() {
         entries.push(wgpu::BindGroupEntry {
             binding: 1 + k as u32,
             resource: wgpu::BindingResource::TextureView(v),
         });
     }
+    let listed: Vec<&wgpu::TextureView> = views[singles..].iter().collect();
+    if list {
+        entries.push(wgpu::BindGroupEntry {
+            binding: 1 + singles as u32,
+            resource: wgpu::BindingResource::TextureViewArray(&listed),
+        });
+    }
     if depths.contains(&true) {
         entries.push(wgpu::BindGroupEntry {
-            binding: 1 + count as u32,
+            binding: 1 + (singles + usize::from(list)) as u32,
             resource: wgpu::BindingResource::Sampler(comparing(g)),
         });
     }

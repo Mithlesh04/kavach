@@ -126,6 +126,7 @@ pub(crate) fn draw_into(
         premultiplied: state.premultiplied,
         mask: state.mask,
         also,
+        list: list_length(g, draw.pipeline, draw.textures.len())?,
     };
     // A form not compiled ahead is compiled now, in the frame, which
     // waits for it.
@@ -326,6 +327,34 @@ pub(crate) fn draw_into(
         (None, _) => pass.draw(0..count, 0..times),
     }
     Ok(())
+}
+
+/// The length of the list of textures a draw of `given` textures through
+/// pipeline `n` on `g` gives its fragment fn: 0 when it takes none; or
+/// why the GPU can't read it (spec 15.3).
+fn list_length(g: &Gpu, n: i64, given: usize) -> Result<u32, String> {
+    let Some(len) = crate::pipelines::list_of(n, given) else {
+        return Ok(0);
+    };
+    let most = crate::features::texture_list(
+        &g.device.limits(),
+        g.device
+            .features()
+            .contains(crate::features::texture_lists()),
+    );
+    match u32::try_from(len) {
+        Ok(0) => {
+            Err("this draw gives its fragment fn's list no textures: give it one at least".into())
+        }
+        Ok(n) if n <= most => Ok(n),
+        _ if most == 0 => Err(
+            "this GPU can't read a list of textures in one draw: `gpu.limits().texture_list` is 0"
+                .into(),
+        ),
+        _ => Err(format!(
+            "this draw gives a list of {len} textures, and this GPU reads at most {most} (`gpu.limits().texture_list`)"
+        )),
+    }
 }
 
 #[cfg(test)]

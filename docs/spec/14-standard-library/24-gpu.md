@@ -382,6 +382,7 @@ fn shadow_size() -> Int ! GpuError uses Window {
 | `buffer_bytes: Int` | The most bytes one list on the GPU holds |
 | `list_bytes: Int` | The most bytes of a list one `gpu fn` reads or writes at once |
 | `shared_bytes: Int` | The most bytes of a draw's shared value |
+| `texture_list: Int` | The most textures in a list a fragment fn reads (15.3): 0 on a GPU that reads no lists of textures |
 
 - These are the GPU's own limits. Kavach's own rules still hold where they are smaller: a texture or canvas is at most 8192 pixels each way (14.24), and a vertex's fields are counted as 15.3 says.
 - With no GPU, not even a software one, it is `Unavailable`, as drawing is (14.24.3).

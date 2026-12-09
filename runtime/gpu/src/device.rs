@@ -109,7 +109,8 @@ pub(crate) fn open(
         // Timestamps, when a trace is written (spec 14.12), the block
         // formats of compressed textures the GPU reads, textures of
         // 16-bit parts (spec 14.24), drawing into `Float11` canvases
-        // (spec 14.24.1), commands starting at any instance (spec 15.7),
+        // (spec 14.24.1), lists of textures a fragment fn picks from
+        // (spec 15.3), commands starting at any instance (spec 15.7),
         // and what `gpu.features()` lists (spec 15.8).
         required_features: crate::timers::features(&adapter)
             | (adapter.features()
@@ -118,7 +119,8 @@ pub(crate) fn open(
                     | wgpu::Features::RG11B10UFLOAT_RENDERABLE
                     | wgpu::Features::TEXTURE_FORMAT_16BIT_NORM
                     | wgpu::Features::INDIRECT_FIRST_INSTANCE
-                    | crate::features::OPTIONAL)),
+                    | crate::features::OPTIONAL
+                    | crate::features::texture_lists())),
         ..Default::default()
     };
     let (device, queue) =

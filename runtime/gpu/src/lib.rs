@@ -18,6 +18,7 @@ mod background;
 pub use background::{in_background, in_driver, settle};
 mod canvas;
 mod choice;
+mod compile;
 mod device;
 mod devices;
 pub mod draw;

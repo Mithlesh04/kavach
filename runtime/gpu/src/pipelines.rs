@@ -11,12 +11,12 @@
 //! (spec 14.24.1). The plain form is compiled ahead, never in the middle
 //! of a frame: for every screen's format when the screen opens, and when
 //! it is made while a screen is open. Another form is compiled at its
-//! first draw, which `KAVACH_PAR_LOG` notes (spec 14.24.1). On a GPU
+//! first draw, which `KAVACH_PAR_LOG` notes (spec 14.24.1), as is a form
+//! for each length of a fragment fn's list of textures (spec 15.3). On a GPU
 //! opened again after a loss, each is compiled again (spec 14.24.6).
 
 use crate::Gpu;
 use crate::devices::gpu;
-use crate::layout::Blend;
 pub use crate::layout::{Layout, layout};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
@@ -56,6 +56,9 @@ pub(crate) struct Form {
     pub mask: Mask,
     /// The formats of the other pictures it draws into (spec 14.24.1).
     pub also: [Option<wgpu::TextureFormat>; 3],
+    /// The textures in its fragment fn's list, 0 when it takes none
+    /// (spec 15.3).
+    pub list: u32,
 }
 
 impl Form {
@@ -67,6 +70,7 @@ impl Form {
             premultiplied: false,
             mask: Mask::Off,
             also: [None; 3],
+            list: 0,
         }
     }
 }
@@ -202,6 +206,17 @@ pub fn colors(n: i64) -> usize {
     pipelines().all.get(&n).map_or(1, |p| p.layout.colors)
 }
 
+/// How many of `given` textures a draw through pipeline `n` gives its
+/// fragment fn's list: `None` when it takes no list, or none is left
+/// for one (spec 15.3).
+pub fn list_of(n: i64, given: usize) -> Option<usize> {
+    let p = pipelines();
+    let views = &p.all.get(&n)?.layout.views;
+    (views.last() == Some(&crate::layout::View::List))
+        .then(|| given.checked_sub(views.len() - 1))
+        .flatten()
+}
+
 /// Pipeline `n` compiled in `form` on `g`, and its layout. One compiled
 /// now `in_frame`, at its first draw, is noted with `KAVACH_PAR_LOG`. A
 /// form of another number of pictures than its colours is never
@@ -216,7 +231,12 @@ pub(crate) fn made(g: &Gpu, n: i64, form: Form, in_frame: bool) -> Option<(Arc<M
     if 1 + form.also.iter().flatten().count() != pipe.layout.colors {
         return None;
     }
-    let m = Arc::new(compile(g, &pipe.wgsl, &pipe.layout, form)?);
+    // A list of textures is compiled for its length, at a draw.
+    let lists = pipe.layout.views.last() == Some(&crate::layout::View::List);
+    if lists != (form.list > 0) {
+        return None;
+    }
+    let m = Arc::new(crate::compile::compile(g, &pipe.wgsl, &pipe.layout, form)?);
     pipe.made.insert(form, m.clone());
     if in_frame && std::env::var_os("KAVACH_PAR_LOG").is_some() {
         eprintln!("{}", frame_note(n, form));
@@ -238,172 +258,10 @@ fn frame_note(n: i64, form: Form) -> String {
     for other in form.also.iter().flatten() {
         how.push_str(&format!(", also {other:?}"));
     }
+    if form.list > 0 {
+        how.push_str(&format!(", a list of {} textures", form.list));
+    }
     format!("kavach: pipeline {n} was compiled during a frame ({how}); the frame waited for it")
-}
-
-fn attributes(formats: &[wgpu::VertexFormat], first: u32) -> Vec<wgpu::VertexAttribute> {
-    (formats.iter().enumerate())
-        .map(|(k, f)| wgpu::VertexAttribute {
-            format: *f,
-            offset: 4 * k as u64,
-            shader_location: first + k as u32,
-        })
-        .collect()
-}
-
-/// The depths and mask a form keeps: nearer pixels only, each keeping
-/// its depth (spec 15.3), and the mask marked or read (spec 14.24.1).
-fn depth_stencil(layout: &Layout, mask: Mask) -> Option<wgpu::DepthStencilState> {
-    if !layout.depth && mask == Mask::Off {
-        return None;
-    }
-    let (compare, pass) = match mask {
-        Mask::Off => (wgpu::CompareFunction::Always, wgpu::StencilOperation::Keep),
-        Mask::Write => (
-            wgpu::CompareFunction::Always,
-            wgpu::StencilOperation::Replace,
-        ),
-        Mask::Inside => (wgpu::CompareFunction::Equal, wgpu::StencilOperation::Keep),
-        Mask::Outside => (
-            wgpu::CompareFunction::NotEqual,
-            wgpu::StencilOperation::Keep,
-        ),
-    };
-    let face = wgpu::StencilFaceState {
-        compare,
-        fail_op: wgpu::StencilOperation::Keep,
-        depth_fail_op: wgpu::StencilOperation::Keep,
-        pass_op: pass,
-    };
-    Some(wgpu::DepthStencilState {
-        format: crate::texture::DEPTH,
-        depth_write_enabled: Some(layout.depth),
-        depth_compare: Some(if layout.depth {
-            wgpu::CompareFunction::Less
-        } else {
-            wgpu::CompareFunction::Always
-        }),
-        stencil: wgpu::StencilState {
-            front: face,
-            back: face,
-            read_mask: 0xFF,
-            write_mask: if mask == Mask::Write { 0xFF } else { 0 },
-        },
-        bias: wgpu::DepthBiasState::default(),
-    })
-}
-
-fn compile(g: &Gpu, wgsl: &str, layout: &Layout, form: Form) -> Option<Made> {
-    let module = g.device.create_shader_module(wgpu::ShaderModuleDescriptor {
-        label: Some("kavach pipeline"),
-        source: wgpu::ShaderSource::Wgsl(wgsl.into()),
-    });
-    // The shared value's words, then its lists (spec 15.3).
-    let entries: Vec<wgpu::BindGroupLayoutEntry> = (0..=layout.lists as u32)
-        .map(|binding| wgpu::BindGroupLayoutEntry {
-            binding,
-            visibility: wgpu::ShaderStages::VERTEX_FRAGMENT,
-            ty: wgpu::BindingType::Buffer {
-                ty: wgpu::BufferBindingType::Storage { read_only: true },
-                has_dynamic_offset: false,
-                min_binding_size: None,
-            },
-            count: None,
-        })
-        .collect();
-    let shared = (layout.shared > 0).then(|| {
-        g.device
-            .create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-                label: Some("kavach shared"),
-                entries: &entries,
-            })
-    });
-    let textures = (layout.textures > 0).then(|| crate::sampler::layout(g, &layout.views));
-    let mut groups: Vec<Option<&wgpu::BindGroupLayout>> = vec![shared.as_ref()];
-    if let Some(t) = &textures {
-        groups.push(Some(t));
-    }
-    while groups.last() == Some(&None) {
-        groups.pop();
-    }
-    let pipeline_layout = g
-        .device
-        .create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("kavach pipeline"),
-            bind_group_layouts: &groups,
-            immediate_size: 0,
-        });
-    let vertex = attributes(&layout.vertex, 0);
-    let instance = attributes(&layout.instance, layout.vertex.len() as u32);
-    let mut buffers = vec![Some(wgpu::VertexBufferLayout {
-        array_stride: 4 * layout.vertex.len() as u64,
-        step_mode: wgpu::VertexStepMode::Vertex,
-        attributes: &vertex,
-    })];
-    if !instance.is_empty() {
-        buffers.push(Some(wgpu::VertexBufferLayout {
-            array_stride: 4 * layout.instance.len() as u64,
-            step_mode: wgpu::VertexStepMode::Instance,
-            attributes: &instance,
-        }));
-    }
-    let writing = form.mask == Mask::Write;
-    let entry = if writing {
-        // Marking the mask leaves out the pixels of no opacity.
-        "fs_mask"
-    } else if layout.blend == Blend::Multiply && !form.premultiplied {
-        "fs_premultiplied"
-    } else {
-        "fs_main"
-    };
-    let pipeline = g
-        .device
-        .create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-            label: Some("kavach pipeline"),
-            layout: Some(&pipeline_layout),
-            vertex: wgpu::VertexState {
-                module: &module,
-                entry_point: Some("vs_main"),
-                compilation_options: Default::default(),
-                buffers: &buffers,
-            },
-            primitive: wgpu::PrimitiveState {
-                topology: layout.shape,
-                ..Default::default()
-            },
-            depth_stencil: depth_stencil(layout, form.mask),
-            multisample: wgpu::MultisampleState {
-                count: form.samples,
-                ..Default::default()
-            },
-            fragment: Some(wgpu::FragmentState {
-                module: &module,
-                entry_point: Some(entry),
-                compilation_options: Default::default(),
-                // Opacity blends a pixel with what is drawn under it,
-                // in each picture (spec 14.24.1).
-                targets: &(std::iter::once(form.format).chain(form.also.iter().flatten().copied()))
-                    .map(|format| {
-                        Some(wgpu::ColorTargetState {
-                            format,
-                            blend: Some(layout.blend.state(form.premultiplied)),
-                            write_mask: if writing {
-                                wgpu::ColorWrites::empty()
-                            } else {
-                                wgpu::ColorWrites::ALL
-                            },
-                        })
-                    })
-                    .collect::<Vec<_>>(),
-            }),
-            multiview_mask: None,
-            cache: None,
-        });
-    Some(Made {
-        pipeline,
-        shared,
-        textures,
-    })
 }
 
 #[cfg(test)]
@@ -440,6 +298,7 @@ mod tests {
             premultiplied,
             mask,
             also: [None; 3],
+            list: 0,
         };
         let table = [
             (

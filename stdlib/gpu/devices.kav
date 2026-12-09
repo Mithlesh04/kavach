@@ -38,13 +38,17 @@ pub type GpuLimits {
 
     /// The most bytes of a draw's shared value.
     pub shared_bytes: Int
+
+    /// The most textures in a list a fragment fn reads (spec 15.3): 0
+    /// on a GPU that reads no lists of textures.
+    pub texture_list: Int
 }
 
 /// What the GPU that draws can do, and which GPU it is: one drawing
 /// fell back to too (spec 14.24.5).
 pub fn limits() -> GpuLimits ! GpuError uses Window {
     const l = try gpu.limits_id()
-    GpuLimits(device: l[0], software: l[1] == 1, texture_size: l[2], textures: l[3], vertex_fields: l[4], buffer_bytes: l[5], list_bytes: l[6], shared_bytes: l[7])
+    GpuLimits(device: l[0], software: l[1] == 1, texture_size: l[2], textures: l[3], vertex_fields: l[4], buffer_bytes: l[5], list_bytes: l[6], shared_bytes: l[7], texture_list: l[8])
 }
 
 /// What the program's GPU has that only some GPUs have (spec 15.8).

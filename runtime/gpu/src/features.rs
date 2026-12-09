@@ -16,11 +16,33 @@ use crate::listing::Kind;
 pub fn limits() -> Result<Vec<i64>, String> {
     let g = gpu().ok_or(crate::draw::NO_GPU)?;
     let software = table()[g.index].listed.kind == Kind::Software;
-    Ok(numbers(g.index, software, &g.device.limits()))
+    let lists = g.device.features().contains(texture_lists());
+    Ok(numbers(g.index, software, &g.device.limits(), lists))
 }
 
-/// Device `index`'s numbers for `GpuLimits`, from its `limits`.
-fn numbers(index: usize, software: bool, limits: &wgpu::Limits) -> Vec<i64> {
+/// What a GPU needs to read a list of textures in a fragment fn (spec
+/// 15.3): binding arrays, read by an index that `wgpu` can't prove the
+/// same for every pixel. Each pixel finds its own by a loop over the
+/// list (`compiler/backend/wgsl/src/texture.rs`), so the index read at
+/// once is the same for all, as software GPUs need.
+pub(crate) fn texture_lists() -> wgpu::Features {
+    wgpu::Features::TEXTURE_BINDING_ARRAY
+        | wgpu::Features::SAMPLED_TEXTURE_AND_STORAGE_BUFFER_ARRAY_NON_UNIFORM_INDEXING
+}
+
+/// The most textures in a list a fragment fn reads on a GPU of `limits`
+/// that reads `lists` of them, or 0 (spec 15.3).
+pub(crate) fn texture_list(limits: &wgpu::Limits, lists: bool) -> u32 {
+    match lists {
+        true => (limits.max_binding_array_elements_per_shader_stage)
+            .min(limits.max_sampled_textures_per_shader_stage),
+        false => 0,
+    }
+}
+
+/// Device `index`'s numbers for `GpuLimits`, from its `limits`, and
+/// whether it reads `lists` of textures.
+fn numbers(index: usize, software: bool, limits: &wgpu::Limits, lists: bool) -> Vec<i64> {
     let n = |v: u64| i64::try_from(v).unwrap_or(i64::MAX);
     vec![
         n(index as u64),
@@ -31,6 +53,7 @@ fn numbers(index: usize, software: bool, limits: &wgpu::Limits) -> Vec<i64> {
         n(limits.max_buffer_size),
         n(limits.max_storage_buffer_binding_size),
         n(limits.max_uniform_buffer_binding_size),
+        n(texture_list(limits, lists).into()),
     ]
 }
 
@@ -115,11 +138,22 @@ mod tests {
     fn each_gpu_s_limits_come_in_gpu_limits_order() {
         // Fake GPUs: the least a downlevel GPU has, and WebGPU's own.
         let low = wgpu::Limits::downlevel_defaults();
-        let want = [1, 1, 2048, 16, 16, 1 << 28, 1 << 27, 16 << 10];
-        assert_eq!(numbers(1, true, &low), want);
+        let want = [1, 1, 2048, 16, 16, 1 << 28, 1 << 27, 16 << 10, 0];
+        assert_eq!(numbers(1, true, &low, false), want);
         let web = wgpu::Limits::default();
-        let want = [0, 0, 8192, 16, 16, 1 << 28, 1 << 27, 64 << 10];
-        assert_eq!(numbers(0, false, &web), want);
+        let want = [0, 0, 8192, 16, 16, 1 << 28, 1 << 27, 64 << 10, 0];
+        assert_eq!(numbers(0, false, &web, false), want);
+        // A list holds as many as both limits let it.
+        let big = wgpu::Limits {
+            max_binding_array_elements_per_shader_stage: 500_000,
+            ..Default::default()
+        };
+        assert_eq!(numbers(0, false, &big, true)[8], 16);
+        let bigger = wgpu::Limits {
+            max_sampled_textures_per_shader_stage: 1_000_000,
+            ..big
+        };
+        assert_eq!(numbers(0, false, &bigger, true)[8], 500_000);
     }
 
     #[test]

@@ -152,6 +152,7 @@ impl Checker<'_> {
             walk.fields = self.draw_lists(f, def);
             walk.told = self.gpu_signature_types(def);
             walk.fragment = f.gpu_stage == GpuStage::Fragment;
+            walk.texture_list = self.texture_list(f, def);
             // `std.random`'s `gpu fn`s run Kavach on the CPU and the code
             // the compiler writes for them on the GPU (decision 0181).
             let own = self.res.modules[self.res.module_at(f.name.span.start)]
@@ -166,6 +167,20 @@ impl Checker<'_> {
             calls.insert(def, walk.calls);
         }
         self.gpu_recursion(file, &calls);
+    }
+
+    /// A fragment fn's list of textures, which it picks from (spec 15.3).
+    fn texture_list(&self, f: &FnDecl, def: DefId) -> Option<DefId> {
+        let sig = self
+            .fns
+            .get(&def)
+            .filter(|_| f.gpu_stage == GpuStage::Fragment)?;
+        let list = Ty::List(Box::new(self.builtin_ty("Texture")));
+        let params = f.params.iter().filter(|p| p.name.name != "self");
+        let (p, _) = params
+            .zip(&sig.params)
+            .find(|(_, info)| self.inf.resolve(&info.ty) == list)?;
+        self.decl.get(&p.name.span.start).copied()
     }
 
     /// Inside a `gpu fn`, a number with no other type is an `Int32` or a

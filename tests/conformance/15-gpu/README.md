@@ -120,6 +120,8 @@ Conformance tests for spec chapter [15. GPU](../../../docs/spec/15-gpu/README.md
 | 15.7 | [gpu-store-only-in-a-kernel.kav](gpu-store-only-in-a-kernel.kav) | `t.store(x, y, colour)` works only in a `gpu kernel fn`; anywhere else it is a compile error. | compile error |
 | 15.7 | [gpu-kernel-takes-a-texture-inout.kav](gpu-kernel-takes-a-texture-inout.kav) | A `gpu kernel fn` takes a `Texture` only `inout`, to store into it. | compile error |
 | 15.7 | [gpu-kernel-reads-no-texture.kav](gpu-kernel-reads-no-texture.kav) | A `gpu kernel fn` only stores into its textures: `sample` on one is a compile error. | compile error |
+| 15.3 | [gpu-fragment-fn-picks-from-a-list-of-textures.kav](gpu-fragment-fn-picks-from-a-list-of-textures.kav) | A `gpu fragment fn` takes a list of textures last and picks one by index for each pixel; an index out of range gives the colour 0 in a draw. | runs |
+| 15.3 | [gpu-texture-list-is-read-by-sample.kav](gpu-texture-list-is-read-by-sample.kav) | A fragment fn reads its list of textures only as `xs[i].sample(u, v)` and `xs.len()`. | compile error |
 | 15.3, 15.7 | [gpu-draw-reads-shared-lists-by-index.kav](gpu-draw-reads-shared-lists-by-index.kav) | A draw's shared value may hold lists, which its vertex fn and fragment fn read by index, with `Int32` keys and lengths; a set item is drawn at the next draw. | runs |
 | 15.3, 3.9 | [gpu-draw-only-reads-shared-lists.kav](gpu-draw-only-reads-shared-lists.kav) | A vertex or fragment fn only reads the lists of the draw's shared value: setting an item is a compile error. | compile error |
 | 15.3 | [gpu-shared-value-holds-at-most-6-lists.kav](gpu-shared-value-holds-at-most-6-lists.kav) | A draw's shared value holds at most 6 lists. | compile error |

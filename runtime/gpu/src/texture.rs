@@ -407,7 +407,7 @@ pub(crate) fn for_draw(
                 return Err(crate::lost::TEXTURE_LOST.into());
             }
             let picked = match view {
-                View::Flat | View::Depth => Some((*k.view).clone()),
+                View::Flat | View::Depth | View::List => Some((*k.view).clone()),
                 View::Layers => k.layers.clone(),
                 View::Cube => k.cube.clone(),
             };

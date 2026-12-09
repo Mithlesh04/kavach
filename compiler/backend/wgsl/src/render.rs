@@ -134,13 +134,18 @@ pub(crate) fn module(
         .map(|p| ff.locals[*p as usize])
         .collect();
     let is_texture = |t: &Type| is_named(program, *t, "Texture");
-    let fshared = after.first().copied().filter(|t| !is_texture(t));
+    // A list of textures, last (spec 15.3).
+    let list = (after.last().copied())
+        .and_then(|t| render_lists::list_item(program, t))
+        .filter(is_texture);
+    let fshared = (after.first().copied())
+        .filter(|t| !is_texture(t) && render_lists::list_item(program, *t).is_none());
     let textures: Vec<Type> = after.iter().copied().filter(is_texture).collect();
     let inputs: Vec<Type> = inputs.iter().map(|p| vf.locals[*p as usize]).collect();
     let corner = fields(program, vf.ret)?;
     let pos = corner.iter().position(|(n, _)| n == "position")?;
     let mut w = Writer::new(program);
-    w.texture = textures.first().and_then(|t| struct_id(*t));
+    w.texture = textures.first().copied().or(list).and_then(struct_id);
     let shared_ty = inputs.get(2).copied().or(fshared);
     w.draw_lists = shared_ty.map_or_else(Vec::new, |t| render_lists::shared_lists(program, t));
     let vname = w.function(vertex, Some(venv))?;
@@ -197,10 +202,13 @@ pub(crate) fn module(
     }
     header.push(u8::from(depth).to_string());
     // How the fragment fn reads each texture, now its calls are written.
-    let views: Vec<crate::texture::View> = (ff.params.iter().skip(2))
+    let mut views: Vec<crate::texture::View> = (ff.params.iter().skip(2))
         .filter(|p| is_texture(&ff.locals[**p as usize]))
         .map(|p| w.sampled.view(*p))
         .collect();
+    if list.is_some() {
+        views.push(crate::texture::View::List);
+    }
     header.push(crate::texture::header(&views));
     // Its shape and blending (spec 15.3).
     let shape = ["lines", "points"].into_iter().find(|w| has(w));
@@ -253,7 +261,11 @@ pub(crate) fn module(
     }
 
     let mut module = first;
-    if !textures.is_empty() {
+    // A list of textures is a binding array, which WGSL asks for first.
+    if list.is_some() {
+        module.push_str("enable wgpu_binding_array;\n");
+    }
+    if !views.is_empty() {
         // A texture read in an `if` picks its mipmap level (`texture.rs`).
         module.push_str("diagnostic(off, derivative_uniformity);\n");
     }
@@ -262,7 +274,7 @@ pub(crate) fn module(
     module.push_str("var<private> halted: bool;\nfn halt(code: u32, a: u32, b: u32, line: u32) { halted = true; }\nfn rk_hidden() -> u32 { return u32(halted); }\n");
     module.push_str(helpers);
     module.push_str(&structs(program, &ids)?);
-    if !textures.is_empty() {
+    if !views.is_empty() {
         module.push_str(&crate::texture::declarations(&views, &w.sampled));
     }
     module.push_str(&text);

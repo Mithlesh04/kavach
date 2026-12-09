@@ -133,6 +133,11 @@ impl<'p> Body<'p> {
 
     /// A local's name, if a kernel can hold its type.
     fn local(&self, l: Local) -> Option<String> {
+        // A list of textures is the global `klist` (`texture.rs`): read
+        // only through `kls` and `klen`.
+        if self.is_texture_list(l) {
+            return Some(String::new());
+        }
         // A texture stays the parameter it came in as.
         if self.is_texture(l) {
             // A kernel's are globals, which only `store` names (`texture.rs`).
@@ -272,6 +277,9 @@ impl<'p> Body<'p> {
         }
         if let K::Rt(RtOp::GpuSubgroup, args) = &e.kind {
             return self.subgroup(w, e, args);
+        }
+        if let Some(n) = self.texture_list_len(e) {
+            return Some(n);
         }
         let t = e.ty;
         Some(match &e.kind {
