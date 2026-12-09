@@ -394,6 +394,7 @@ fn a_record_of_records_splits_into_numbers() {
     };
     shapes.push(Shape::Record {
         drop: false,
+        columns: false,
         name: "Seg".into(),
         fields: vec![part("a"), part("b")],
     });

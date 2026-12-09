@@ -84,6 +84,7 @@ mod tests {
         let shapes = vec![
             Shape::Record {
                 drop: false,
+                columns: false,
                 name: "P".into(),
                 fields: vec![field("x"), field("y")],
             },
