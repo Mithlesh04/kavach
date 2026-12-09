@@ -5,7 +5,6 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Known-bug: not built (spec 8.1)
 // Fix:
 //     pub fn open_h3(cert: String, key: String) -> Listener ! NetError uses Net {
 //         try net.listen_quic("0.0.0.0:4433", cert, key, protocols: ["h3"])

@@ -4,8 +4,8 @@
 
 use std.process
 
-pub fn version() -> Int ! ProcessError {
-    const done = try process.run("git", ["--version"])     // error: `version` is `pub`, so it must say what it uses: add `uses Process`
+pub fn version() -> Int ! ProcessError {    // error: `version` is `pub`, so it must say what it uses: add `uses Process`
+    const done = try process.run("git", ["--version"])
     done.code
 }
 

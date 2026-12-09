@@ -5,7 +5,6 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Known-bug: not built (spec 8.1)
 // Fix:
 //     pub fn open_secure(cert: String, key: String) -> Listener ! NetError uses Net {
 //         try net.listen_tls("0.0.0.0:8443", cert, key)

@@ -4,8 +4,8 @@
 
 use std.fs
 
-pub fn watch_levels() -> Watcher ! FsError {
-    try fs.watch("levels")     // error: `watch_levels` is `pub`, so it must say what it uses
+pub fn watch_levels() -> Watcher ! FsError {    // error: `watch_levels` is `pub`, so it must say what it uses
+    try fs.watch("levels")
 }
 
 fn main() {

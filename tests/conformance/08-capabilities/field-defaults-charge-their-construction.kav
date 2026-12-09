@@ -12,8 +12,8 @@ type Holder {
     n: Int = probe()
 }
 
-pub fn make() -> Int {
-    Holder().n                  // error: `make` is `pub`, so it must say what it uses
+pub fn make() -> Int {    // error: `make` is `pub`, so it must say what it uses
+    Holder().n
 }
 
 fn main() {

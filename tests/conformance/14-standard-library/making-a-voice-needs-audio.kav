@@ -4,8 +4,8 @@
 
 use std.audio
 
-pub fn synth() -> Bool {
-    const _v = audio.voice() catch _ => {     // error: `synth` is `pub`, so it must say what it uses: add `uses Audio`
+pub fn synth() -> Bool {    // error: `synth` is `pub`, so it must say what it uses: add `uses Audio`
+    const _v = audio.voice() catch _ => {
         return false
     }
     true

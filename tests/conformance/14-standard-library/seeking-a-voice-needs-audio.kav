@@ -4,12 +4,12 @@
 
 use std.audio
 
-pub fn rewind(v: Voice) {
-    v.seek(0)             // error: `rewind` is `pub`, so it must say what it uses: add `uses Audio`
+pub fn rewind(v: Voice) {    // error: `rewind` is `pub`, so it must say what it uses: add `uses Audio`
+    v.seek(0)
 }
 
-pub fn place(v: Voice) -> Int {
-    v.position_ms()       // error: `place` is `pub`, so it must say what it uses: add `uses Audio`
+pub fn place(v: Voice) -> Int {    // error: `place` is `pub`, so it must say what it uses: add `uses Audio`
+    v.position_ms()
 }
 
 fn main() {

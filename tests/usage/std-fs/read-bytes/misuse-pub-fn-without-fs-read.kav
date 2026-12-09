@@ -5,7 +5,6 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Known-bug: not built (spec 8.1)
 // Fix:
 //     pub fn load_icon(path: String) -> Bytes ! FsError uses Fs.read {
 //         try fs.read_bytes(path)

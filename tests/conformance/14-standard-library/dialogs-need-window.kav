@@ -4,8 +4,8 @@
 
 use std.app
 
-pub fn pick() -> String? {
-    app.open_file("Load a level")     // error: `pick` is `pub`, so it must say what it uses: add `uses Window`
+pub fn pick() -> String? {    // error: `pick` is `pub`, so it must say what it uses: add `uses Window`
+    app.open_file("Load a level")
 }
 
 fn main() {

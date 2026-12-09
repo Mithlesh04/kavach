@@ -6,6 +6,6 @@ interface Report {
     fn write(self) -> Bool uses Fs
 }
 
-pub fn save(r: Report) -> Bool {
-    r.write()                   // error: `save` is `pub`, so it must say what it uses
+pub fn save(r: Report) -> Bool {    // error: `save` is `pub`, so it must say what it uses
+    r.write()
 }

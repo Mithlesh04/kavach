@@ -4,8 +4,8 @@
 
 use std.system
 
-pub fn free_bytes() -> Int {
-    system.volumes().sum(v => v.available)      // error: `free_bytes` is `pub`, so it must say what it uses
+pub fn free_bytes() -> Int {    // error: `free_bytes` is `pub`, so it must say what it uses
+    system.volumes().sum(v => v.available)
 }
 
 fn main() {

@@ -4,8 +4,8 @@
 
 use std.audio
 
-pub fn clip() -> Int {
-    const s = audio.record(1.0) catch _ => {     // error: `clip` is `pub`, so it must say what it uses: add `uses Microphone`
+pub fn clip() -> Int {    // error: `clip` is `pub`, so it must say what it uses: add `uses Microphone`
+    const s = audio.record(1.0) catch _ => {
         return 0
     }
     s.frames

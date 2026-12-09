@@ -4,8 +4,8 @@
 
 use std.gpu
 
-pub fn count() -> Int {
-    gpu.devices().len()     // error: `count` is `pub`, so it must say what it uses
+pub fn count() -> Int {    // error: `count` is `pub`, so it must say what it uses
+    gpu.devices().len()
 }
 
 fn main() {

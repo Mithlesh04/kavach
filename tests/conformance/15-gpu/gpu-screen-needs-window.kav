@@ -5,8 +5,8 @@
 use std.window
 use std.gpu
 
-pub fn draw(win: AppWindow) ! GpuError {
-    const screen = try gpu.screen(win)     // error: `draw` is `pub`, so it must say what it uses
+pub fn draw(win: AppWindow) ! GpuError {    // error: `draw` is `pub`, so it must say what it uses
+    const screen = try gpu.screen(win)
     const frame = try screen.frame()
     frame.show()
 }

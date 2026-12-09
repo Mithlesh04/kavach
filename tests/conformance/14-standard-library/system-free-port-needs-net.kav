@@ -4,8 +4,8 @@
 
 use std.net
 
-pub fn spare() -> Int ! NetError {
-    try net.free_port()           // error: `spare` is `pub`, so it must say what it uses
+pub fn spare() -> Int ! NetError {    // error: `spare` is `pub`, so it must say what it uses
+    try net.free_port()
 }
 
 fn main() {

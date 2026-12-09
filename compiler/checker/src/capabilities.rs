@@ -362,6 +362,9 @@ impl Checker<'_> {
             let mut allowed = info.declared.clone().unwrap_or_default();
             allowed.extend(info.defaults.iter().cloned());
             let mut reported = BTreeSet::new();
+            // A `pub` function with no `uses` clause: what it must list,
+            // reported once, on its `fn` line (spec 8.1, rule 3).
+            let mut unlisted: Vec<(String, String)> = Vec::new();
             for n in needs.get(d).into_iter().flatten() {
                 let caps = caps_of(&n.need, &effective, &outside, 0);
                 if n.in_contract {
@@ -391,12 +394,24 @@ impl Checker<'_> {
                             "`{name}` uses {cap}{via}, but its `uses` clause doesn't list it: add `{cap}` to `uses` (spec 8.1)"
                         )
                     } else {
-                        format!(
-                            "`{name}` is `pub`, so it must say what it uses: add `uses {cap}`{via} (spec 8.1)"
-                        )
+                        unlisted.push((cap.clone(), via));
+                        continue;
                     };
                     errors.push((n.span, Code::Capability, text));
                 }
+            }
+            if !unlisted.is_empty() {
+                let caps: Vec<&str> = unlisted.iter().map(|(c, _)| c.as_str()).collect();
+                // Through what, when there is one capability to name.
+                let via = match unlisted.as_slice() {
+                    [(_, via)] => via.as_str(),
+                    _ => "",
+                };
+                let text = format!(
+                    "`{name}` is `pub`, so it must say what it uses: add `uses {}`{via} (spec 8.1)",
+                    caps.join(", ")
+                );
+                errors.push((info.decl.name.span, Code::Capability, text));
             }
         }
         // A dependency may use only what its entry grants (spec 10.12):

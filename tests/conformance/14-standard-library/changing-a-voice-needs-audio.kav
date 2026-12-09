@@ -4,8 +4,8 @@
 
 use std.audio
 
-pub fn quieter(v: Voice) {
-    v.set_volume(0.2)     // error: `quieter` is `pub`, so it must say what it uses: add `uses Audio`
+pub fn quieter(v: Voice) {    // error: `quieter` is `pub`, so it must say what it uses: add `uses Audio`
+    v.set_volume(0.2)
 }
 
 fn main() {

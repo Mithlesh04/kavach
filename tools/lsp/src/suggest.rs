@@ -268,9 +268,11 @@ fn add_uses(c: &Compiled, base: usize, text: &str, at: usize, uses: &str) -> Opt
 /// The function or method whose body holds `at`.
 fn around(items: &[Item], at: u32) -> Option<&FnDecl> {
     items.iter().find_map(|item| match &item.kind {
+        // From its `fn` line, where a `pub` function's missing `uses`
+        // is reported (spec 8.1), to its body's end.
         ItemKind::Fn(f) => {
             let s = f.body.as_ref()?.span;
-            (s.start <= at && at < s.end).then_some(f)
+            (item.span.start.min(s.start) <= at && at < s.end).then_some(f)
         }
         ItemKind::Type(TypeDecl {
             body: TypeBody::Record(r),

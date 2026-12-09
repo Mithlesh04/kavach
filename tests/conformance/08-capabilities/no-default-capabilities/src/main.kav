@@ -2,8 +2,8 @@
 // Spec: 8.1
 // expect compile error
 
-pub fn greet(name: String) {
-    print(`hello {name}`)       // error: `greet` is `pub`, so it must say what it uses: add `uses Console`
+pub fn greet(name: String) {    // error: `greet` is `pub`, so it must say what it uses: add `uses Console`
+    print(`hello {name}`)
 }
 
 fn main() {

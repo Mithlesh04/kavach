@@ -4,8 +4,8 @@
 
 use std.system
 
-pub fn listen(send: Sender<SystemEvent>) {
-    system.events(send) catch _ => {}       // error: `listen` is `pub`, so it must say what it uses
+pub fn listen(send: Sender<SystemEvent>) {    // error: `listen` is `pub`, so it must say what it uses
+    system.events(send) catch _ => {}
 }
 
 fn main() {

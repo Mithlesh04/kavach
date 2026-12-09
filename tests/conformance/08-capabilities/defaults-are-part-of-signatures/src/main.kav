@@ -4,8 +4,8 @@
 
 use loud
 
-pub fn greet() {
-    loud.hello()                // error: `greet` is `pub`, so it must say what it uses: add `uses Console` (through `hello`)
+pub fn greet() {    // error: `greet` is `pub`, so it must say what it uses: add `uses Console` (through `hello`)
+    loud.hello()
 }
 
 fn main() {

@@ -4,8 +4,8 @@
 
 use std.audio
 
-pub fn listen_once() -> Int {
-    const rec = audio.listen() catch _ => {     // error: `listen_once` is `pub`, so it must say what it uses: add `uses Microphone`
+pub fn listen_once() -> Int {    // error: `listen_once` is `pub`, so it must say what it uses: add `uses Microphone`
+    const rec = audio.listen() catch _ => {
         return 0
     }
     rec.take().frames

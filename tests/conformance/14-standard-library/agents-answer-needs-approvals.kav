@@ -4,8 +4,8 @@
 
 use std.agents
 
-pub fn approve(id: String) ! ApprovalError {
-    try agents.answer(id, approved: true, by: "asha")      // error: `approve` is `pub`, so it must say what it uses
+pub fn approve(id: String) ! ApprovalError {    // error: `approve` is `pub`, so it must say what it uses
+    try agents.answer(id, approved: true, by: "asha")
 }
 
 fn main() ! ApprovalError {
