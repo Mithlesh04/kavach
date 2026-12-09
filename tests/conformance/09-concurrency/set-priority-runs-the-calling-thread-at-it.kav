@@ -1,0 +1,17 @@
+// Rule: `tasks.set_priority(p)` in `main` or in a `spawn thread` block asks the system to run that thread at `p`; it never fails, and the program prints the same whatever the system answers.
+// Spec: 9.9
+// expect output: sound ready
+// expect output: game over
+
+use std.tasks
+
+fn main() {
+    tasks.set_priority(Priority.Low)
+    const sound = spawn thread {
+        tasks.set_priority(Priority.High)
+        "sound ready"
+    }
+    print(sound.wait() catch "no sound")
+    tasks.set_priority(Priority.Normal)
+    print("game over")
+}

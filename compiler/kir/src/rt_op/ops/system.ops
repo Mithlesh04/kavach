@@ -373,3 +373,9 @@ _,
     time.after(d: Duration, f: fn() -> T) -> Task<T>
     time.every(d: Duration) -> Ticker
     time.every_ms(ms: Int) -> Ticker
+/// `tasks.set_priority(p)` (spec 9.9): asks the system to run the
+/// calling thread at level `a`, 0 low, 1 normal, 2 high; nothing changes
+/// where it refuses (`runtime/native/src/rt_machine.rs`,
+/// `kavach_runtime_process::priority`).
+MachineThreadPriority,
+    std tasks.set_priority_id(level: Int)

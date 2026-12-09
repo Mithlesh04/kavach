@@ -84,10 +84,12 @@ impl Checker<'_> {
             Some(t) => t,
             None => {
                 self.copies.push((x.span.start, "task"));
+                self.own_thread.push(false);
                 let outer_loops = std::mem::take(&mut self.loops);
                 let t = self.infer(x, None);
                 self.loops = outer_loops;
                 self.copies.pop();
+                self.own_thread.pop();
                 t
             }
         };

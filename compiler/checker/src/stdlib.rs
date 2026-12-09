@@ -84,6 +84,40 @@ impl Checker<'_> {
         }
     }
 
+    /// `tasks.set_priority(p)` sets the calling thread's priority, so it
+    /// is called where the code has a thread of its own: in a `spawn
+    /// thread`, or in `main` outside any `spawn` or lambda (spec 9.9).
+    pub(crate) fn check_own_thread(&mut self, callee: &kavach_ast::Expr, span: Span) {
+        // `tasks.set_priority` comes here as the function's own name.
+        let name = match &callee.kind {
+            kavach_ast::ExprKind::Name(id) | kavach_ast::ExprKind::Field { name: id, .. } => id,
+            _ => return,
+        };
+        let Some(&def) = self.res.uses.get(&name.span.start) else {
+            return;
+        };
+        let d = &self.res.defs[def];
+        let in_tasks = (d.span)
+            .is_some_and(|s| self.res.modules[self.res.module_at(s.start)].name == "std.tasks");
+        if d.name != "set_priority" || !in_tasks {
+            return;
+        }
+        let own = match self.own_thread.last() {
+            Some(own) => *own,
+            None => self
+                .ctx
+                .as_ref()
+                .is_some_and(|c| c.name == "main" && c.self_ty.is_none()),
+        };
+        if !own {
+            self.error(
+                span,
+                Code::WrongPlace,
+                "`tasks.set_priority` sets the priority of a thread of its own: call it in `main` or in a `spawn thread` block (spec 9.9)",
+            );
+        }
+    }
+
     /// A call to a standard library function: `fs.read_text(path)`.
     pub(crate) fn std_call(
         &mut self,

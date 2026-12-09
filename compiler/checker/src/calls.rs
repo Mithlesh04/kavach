@@ -24,6 +24,7 @@ impl Checker<'_> {
         if let Some(t) = self.number_conversion(callee, args) {
             return t;
         }
+        self.check_own_thread(callee, e.span);
         match &callee.kind {
             ExprKind::Name(id) => {
                 if let Some(&def) = self.res.uses.get(&id.span.start) {

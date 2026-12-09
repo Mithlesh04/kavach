@@ -115,6 +115,7 @@ impl Checker<'_> {
             .filter_map(|p| self.decl.get(&p.name.span.start));
         self.secret_flow.own.push(own.copied().collect());
         self.copies.push((body.span.start, "lambda"));
+        self.own_thread.push(false);
         self.lambdas.push(body.span);
         let outer_loops = std::mem::take(&mut self.loops);
         // A body checked against the wanted result gives that type: a
@@ -149,6 +150,7 @@ impl Checker<'_> {
         self.secret_flow.own.pop();
         self.loops = outer_loops;
         self.copies.pop();
+        self.own_thread.pop();
         self.lambdas.pop();
         self.ctx = outer_ctx;
         let failed = std::mem::replace(&mut self.lambda_failed, outer_failed);

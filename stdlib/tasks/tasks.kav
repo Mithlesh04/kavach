@@ -2,11 +2,27 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-// std.tasks (spec 9.4): what taking from a channel gives. Tasks and
-// channels themselves are built into the compiler and runtime; every
-// program that uses a channel gets this module.
+// std.tasks (spec 9.4, 9.9): what taking from a channel gives, and a
+// thread's priority. Tasks and channels themselves are built into the
+// compiler and runtime; every program that uses a channel gets this
+// module.
+
+use std.tasks
 
 /// What `receive.take()` gives: the next value, or `Closed` once the
 /// channel is closed and empty. A `none` sent on a `Channel<T?>` is
 /// `Item(value: none)`, never `Closed` (decision 0097).
 pub type Taken<T> = Item(value: T) | Closed
+
+/// How the system runs a thread next to the others (spec 9.9).
+pub type Priority = Low | Normal | High
+
+/// Asks the system to run the calling thread at `p`: in `main`, or in a
+/// `spawn thread` block. Where the system refuses, nothing changes.
+pub fn set_priority(p: Priority) {
+    tasks.set_priority_id(match p {
+        Priority.Low => 0,
+        Priority.Normal => 1,
+        Priority.High => 2,
+    })
+}

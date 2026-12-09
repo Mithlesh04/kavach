@@ -367,6 +367,7 @@ mod tests {
             ("time", "machine_text_id", RtOp::MachineText),
             ("app", "machine_text_id", RtOp::MachineText),
             ("app", "keep_awake_id", RtOp::MachineKeepAwake),
+            ("tasks", "set_priority_id", RtOp::MachineThreadPriority),
             ("font", "machine_text_id", RtOp::MachineText),
             ("app", "open_id", RtOp::RunOpen),
             ("app", "notify_id", RtOp::MachineNotify),
@@ -405,7 +406,7 @@ mod tests {
         );
         let families = [
             "fs", "cli", "net", "devices", "window", "audio", "image", "gpu", "ai", "time", "app",
-            "font",
+            "font", "tasks",
         ];
         assert_eq!(
             marked.filter(|b| families.contains(&b.recv)).count(),

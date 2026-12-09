@@ -1,0 +1,21 @@
+// Rule: `tasks.set_priority` is called only in `main` or in a `spawn thread` block; anywhere else, where the thread may be shared, it is a compile error.
+// Spec: 9.9
+// expect compile error
+
+use std.tasks
+
+fn mix() {
+    tasks.set_priority(Priority.High)    // error: a thread of its own
+}
+
+fn main() {
+    mix()
+    spawn {
+        tasks.set_priority(Priority.High)    // error: a thread of its own
+    }
+    spawn cores {
+        tasks.set_priority(Priority.High)    // error: a thread of its own
+    }
+    const raise = (p: Priority) => tasks.set_priority(p)    // error: a thread of its own
+    raise(Priority.Low)
+}

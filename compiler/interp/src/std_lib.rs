@@ -147,6 +147,15 @@ impl<'a> Interp<'a> {
             "font" => return self.font_call(name, &args, span),
             "app" if name.starts_with("tray_") => return self.tray_call(name, &args, span),
             "app" => return self.app_call(name, &args),
+            // The calling thread's priority (spec 9.9): a request the
+            // system may refuse, and none in a build without its parts.
+            "tasks" if name == "set_priority_id" => {
+                #[cfg(feature = "system")]
+                if let Some(Value::Int(level, _)) = args.first() {
+                    kavach_runtime_process::priority::set_this_thread(*level as i64);
+                }
+                return Ok(Value::Unit);
+            }
             #[cfg(feature = "system")]
             "process" => return self.process_call(name, &args, span),
             #[cfg(feature = "system")]

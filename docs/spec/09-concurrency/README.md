@@ -14,6 +14,7 @@ Each section is a file of its own: new sections go at the end, with the next num
 | 9.6 Timeouts and cancellation | [06-timeouts-and-cancellation.md](06-timeouts-and-cancellation.md) |
 | 9.7 Taking turns | [07-taking-turns.md](07-taking-turns.md) |
 | 9.8 How tasks run | [08-how-tasks-run.md](08-how-tasks-run.md) |
+| 9.9 A thread's priority | [09-thread-priority.md](09-thread-priority.md) |
 
 ## Open questions
 

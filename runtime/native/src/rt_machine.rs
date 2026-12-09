@@ -7,9 +7,10 @@
 //! `kavach_runtime_gpu`, as the interpreter gives them
 //! (`compiler/interp/src/std_process.rs`), and the machine's changes
 //! from `kavach_runtime_process::events`, keeping the screen awake
-//! (`app.keep_awake`, spec 14.30), notifications (`app.notify`) and
-//! tray icons (`app.tray`). An entry of its own, so only a program that
-//! asks links it (decision 0024).
+//! (`app.keep_awake`, spec 14.30), notifications (`app.notify`), tray
+//! icons (`app.tray`) and a thread's priority (`tasks.set_priority`,
+//! spec 9.9). An entry of its own, so only a program that asks links it
+//! (decision 0024).
 
 use crate::heap::{alloc_slots, new_str, shape};
 use crate::rt::type_of;
@@ -118,6 +119,12 @@ crate::rt_data::entry!(kv_rt_machine, |op, a, b, c, code, line| {
             if !crate::rt_std::faking("Window") {
                 kavach_runtime_process::awake::keep(a != 0);
             }
+            0
+        }
+        // The calling thread's priority, `a` 0 to 2 (spec 9.9): a request
+        // the system may refuse.
+        RtOp::MachineThreadPriority => {
+            kavach_runtime_process::priority::set_this_thread(a);
             0
         }
         // Title `a` and text `b` (owned) shown among the system's

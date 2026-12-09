@@ -192,6 +192,9 @@ pub(crate) struct Checker<'a> {
     /// each body starts, and what it is. Outside variables are copies
     /// inside them (spec 3.3, 9.5).
     pub(crate) copies: Vec<(u32, &'static str)>,
+    /// The same, for each: whether it runs on a thread of its own, as a
+    /// `spawn thread` does (`tasks.set_priority`, spec 9.9).
+    pub(crate) own_thread: Vec<bool>,
     /// The parts of spawned calls worked out at the spawn (spec 9.1).
     pub(crate) spawns: crate::spawn_parts::SpawnParts,
     /// How deep the checker is inside the function given to `update`,
@@ -394,6 +397,7 @@ impl<'a> Checker<'a> {
             read_only_uses: Default::default(),
             frozen: Default::default(),
             copies: Vec::new(),
+            own_thread: Vec::new(),
             spawns: Default::default(),
             updating: 0,
             rethrow: None,
