@@ -257,6 +257,11 @@ PtrReadTextAnsi,
 /// room for `a` items made at once, or a `MemoryError` when the system
 /// won't give it (`runtime/native/src/capacity.rs`).
 ListRoom,
+/// `matrix.view_id<T>(b)`, behind `tensor.view_bytes` (spec 14.33,
+/// decision 0184): the numbers of `Bytes` `a` (owned), mapped from a
+/// file, as a list that reads them in place, in an optional of type
+/// `code`; `none` when they can't be (`runtime/native/src/mapped_lists.rs`).
+BytesView,
 // Lowered without an op of their own: `b.is_empty()` is `b.len() == 0`;
 // a set's walks are loops (`compiler/lower/src/lower_set_loops.rs`), and
 // so are a list's (`lower_lambda.rs`); `pop`, `enumerate` and

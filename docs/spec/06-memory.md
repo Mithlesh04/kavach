@@ -44,6 +44,8 @@ The bugs this rules out are real and common. The official guides of those langua
 
 **Why Kavach chose values.** A value changes only through the name that holds it, so code can be read one function at a time, by people and by AI tools alike. Tasks on many cores can't race on data they don't share. The cost is small: nothing is copied until something changes (next section). Swift chose the same for its arrays, dictionaries and strings, for the same reasons ([Swift.org](https://www.swift.org/documentation/articles/value-and-reference-types.html)).
 
+**One exception, asked for by name.** A tensor made with `tensor.view_bytes` from a file mapped with `fs.map` reads its numbers where the file is, so another program's writes to the file can show in it (14.33, 14.3). Inside the program it is still a value: its first change copies it.
+
 **When you want the sharing on purpose,** say so; each case has its own way:
 
 | You want | Write |

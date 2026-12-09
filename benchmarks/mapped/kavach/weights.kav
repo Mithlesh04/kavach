@@ -1,0 +1,20 @@
+// A model's weights: a file of Float32s made a tensor, copied
+// (`tensor.from_bytes`) or read in place (`tensor.view_bytes`), then 4,096
+// numbers read from all over it, as a model's first steps read a few
+// rows (spec 14.33, decision 0184). Run as `weights <file> copy|view`.
+use std.cli
+use std.fs
+use std.tensor
+
+fn main() ! FsError uses Fs.read, Console {
+    const args = cli.args()
+    const b = try fs.map(args[0])
+    const n = b.len() / 4
+    const t = if args[1] == "view" { tensor.view_bytes<Float32>(b, [n]) } else { tensor.from_bytes<Float32>(b, [n]) }
+    const step = n / 4096
+    let sum = 0.0
+    for i in 0..4096 {
+        sum += Float(t.items[i * step])
+    }
+    print(`{args[1]}: {n} numbers, sum {sum}`)
+}

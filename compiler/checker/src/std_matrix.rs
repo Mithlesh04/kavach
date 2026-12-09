@@ -4,8 +4,9 @@
 
 //! The signature of `matrix.product_id<T>(a, b, sizes)`, the product of
 //! `std.tensor`'s `a @ b` on flat lists of items (spec 14.33, decisions
-//! 0111 and 0136). The item type comes as a type argument. Only the
-//! standard library may `use std.matrix` (`stdlib.rs`).
+//! 0111 and 0136), and of `matrix.view_id<T>(b)`, behind
+//! `tensor.view_bytes` (decision 0184). The item type comes as a type
+//! argument. Only the standard library may `use std.matrix` (`stdlib.rs`).
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
@@ -36,6 +37,11 @@ impl Checker<'_> {
         let ints = Ty::List(Box::new(Ty::Prim(Prim::Int)));
         let p = |n: &str, t: &Ty| (n.to_string(), t.clone(), false);
         let (a, b) = (p("a", &items), p("b", &items));
+        // `tensor.view_bytes`' list, read in place, or `none` (decision 0184).
+        if name == "view_id" {
+            let bytes = p("b", &Ty::Prim(Prim::Bytes));
+            return Some((vec![bytes], Ty::Optional(Box::new(items))));
+        }
         // The sizes: rows, inner, columns, and 1 for `fast`.
         (name == "product_id").then(|| (vec![a, b, p("sizes", &ints)], items))
     }

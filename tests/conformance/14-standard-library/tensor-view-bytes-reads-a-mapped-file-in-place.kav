@@ -1,0 +1,38 @@
+// Rule: `tensor.view_bytes` gives the numbers `from_bytes` gives, from a mapped block whether its numbers are aligned or not, and a change to the tensor or its items changes a copy, never the file or another holder.
+// Spec: 14.33, 14.3, 6.1
+// expect output: [2, 2] [3.0, 4.0, 5.0, 6.0] true
+// expect output: [2.0, 3.0] true
+// expect output: 9.0 3.0 3.0 5
+// expect output: [3.0, 8.0, 2.0, 3.0]
+// expect output: true
+
+use std.fs
+use std.tensor
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "kavach-t-tensor-view-bytes"
+    try fs.create_dir(dir)
+    const path = `{dir}/weights.bin`
+    const contents = Bytes.of<UInt64>(16) + Bytes.of_list<Float32>([1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
+    try fs.write_bytes(path, contents)
+    const part = try fs.map(path, at: 16, len: 16)
+    const t = tensor.view_bytes<Float32>(part, [2, 2])
+    print(`{t.shape} {t.items} {t.items == tensor.from_bytes<Float32>(part, [2, 2]).items}`)
+    const odd = try fs.map(path, at: 12, len: 8)   // not at a multiple of 8: copied
+    const u = tensor.view_bytes<Float32>(odd, [2])
+    print(`{u.items} {u.items == tensor.from_bytes<Float32>(odd, [2]).items}`)
+    let tuned = t
+    tuned[0, 0] = 9.0
+    let items = t.items
+    items.push(7.0)
+    print(`{tuned[0, 0]} {t[0, 0]} {items[0]} {items.len()}`)
+    // Held once: set in place, and in a loop, still into a copy.
+    let xs = tensor.view_bytes<Float32>(part, [4]).items
+    xs[1] = 8.0
+    for i in 2..4 {
+        xs[i] = Float32(i)
+    }
+    print(xs)
+    print(try fs.read_bytes(path) == contents)
+    try fs.remove_all(dir)
+}

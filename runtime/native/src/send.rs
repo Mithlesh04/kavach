@@ -151,6 +151,10 @@ pub fn copy(slot: u64, ty: Type) -> u64 {
         crate::rt_drops::copied(p, made);
         return made as u64;
     }
+    // A view of a mapped file: a view of the same pages (decision 0184).
+    if let Some(view) = crate::mapped_lists::copy_of(p) {
+        return view as u64;
+    }
     // A list by columns goes as rows, which `new_obj` lays out again.
     let mut words = match crate::flat::columns(own) {
         true => crate::columns::rows(p),

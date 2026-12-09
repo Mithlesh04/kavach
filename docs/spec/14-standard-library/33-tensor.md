@@ -42,6 +42,7 @@ fn main() {
 | `tensor.random_from<T: Floating>(key: random.Key, shape: [Int]) -> Tensor<T> ! MemoryError` | Each number as `key.uniform<T>()` gives it (14.15), with no `uses Random`; at most 2^30 numbers (a `require`) |
 | `tensor.normal_from<T: Floating>(key: random.Key, shape: [Int], mean: T = 0.0, std: T = 1.0) -> Tensor<T> ! MemoryError` | Each number `mean + std * z`, `z` as `key.normal<T>()` gives it (14.15), with no `uses Random`; at most 2^30 numbers (a `require`) |
 | `tensor.from_bytes<T: Number>(b: Bytes, shape: [Int]) -> Tensor<T>` | The numbers in `b`, little-endian, read as `b.as_list<T>()` reads them (2.13) and copied once (below) |
+| `tensor.view_bytes<T: Number>(b: Bytes, shape: [Int]) -> Tensor<T>` | The same numbers, read in place from a file mapped with `fs.map`, with no copy (below) |
 
 *Not built yet:* the `dims:` in these result types ([the number of dimensions in the type](#the-number-of-dimensions-in-the-type), below). Today each gives a plain `Tensor<T>`, and a program writes `Tensor<T>` too.
 
@@ -77,8 +78,24 @@ const bias = tensor.from_bytes<Float32>(try fs.map("model.safetensors", at: star
 
 - `T` is written, and is a number of fixed size, as for `as_list` (2.13): `Int8`, `Int16`, `Int32`, `Int`, `UInt8`, `UInt16`, `UInt32`, `UInt64`, `Float32` or `Float`. Another type, a type parameter, or no `T` at all is a compile error.
 - It requires a shape whose sizes are 0 or more, with a count that fits an `Int`, and `b` holding exactly that many numbers: `b.len()` is the count times the size of one `T`. Bytes left over, or too few, break the contract.
-- The bytes are little-endian, so a file reads the same on every machine. They need no alignment: the numbers are copied once, into the tensor's `items`. A tensor that shares a mapped file's memory, with no copy, is an open question (below).
+- The bytes are little-endian, so a file reads the same on every machine. They need no alignment: the numbers are copied once, into the tensor's `items`. `view_bytes` reads them without a copy (next).
 - Weights kept in blocks of 8 or 4 bits with a scale each, as GGUF's `Q8_0` and `Q4_0`, are a `Quantized` tensor, used with no copy ([14.35](35-quantized.md)).
+
+**From a mapped file, with no copy.** `tensor.view_bytes<T>(b, shape)` gives the tensor `from_bytes` gives, but when `b` came from `fs.map` (14.3) it reads the numbers where the file is ([decision 0184](../../decisions/0184-copy-free-views-of-mapped-bytes.md)). A model too big to copy becomes a tensor at once, only the pages used are read, and programs that map one file share them.
+
+```kavach
+const b = try fs.map("model.bin", at: 4096, len: 50_000 * 768 * 4)
+const e = tensor.view_bytes<Float32>(b, [50_000, 768])   // no copy: read where the file is
+print(e[0, 0])                // reads one page of the file
+let tuned = e
+tuned[0, 0] = 0.5             // `tuned` gets its own copy; `e` still reads the file
+```
+
+- It takes the same `T` and has the same `require`s as `from_bytes`.
+- **The one exception to values (6.1).** Such a tensor follows the three rules of a mapped `Bytes` (14.3): another program's writes to the file can show in it, even between two reads of one number; a file made shorter ends the program at the next read past its end on Linux and macOS; replacing the file is safe. Inside the program it is a value, as nothing in the program writes the file. `t.items` gives the same list, so the exception goes where the list goes, also to a task on another core, which reads the same pages.
+- **Copied on the first change.** The first change to the tensor, or to a list taken from its `items`, copies all its numbers into the program's memory, as any shared list is copied (6.1); from then on it is a plain value. A program that changes its weights, as fine-tuning does, should use `from_bytes`.
+- **Aligned numbers only.** The numbers are read in place when they start at a byte of the file that is a multiple of 8 and fill whole 8-byte words: `at % 8 == 0` and `len % 8 == 0`, whatever `T` is, so an odd count of `Float32`s is copied (for a maintainer's review: decision 0184 asks for a multiple of `T`'s size, but native code reads a list's numbers as 8-byte words). Otherwise they are copied once, as `from_bytes` copies them, which is not an error. GGUF aligns each tensor's data to 32 bytes, and safetensors pads its header to 8.
+- **Where it copies.** `Bytes` that isn't mapped is a value, so a copy changes nothing a program can see; the bytes of an embedded file (10.16) are read in place too. The interpreter, the fake file system of `kavach test` (11.5) and a big-endian processor copy. The GPU reads such a tensor straight from the mapped pages (15.7).
 
 ## Shape, items and indexing
 
@@ -473,4 +490,3 @@ for step in 0..20 {
 - **Sampling, for a maintainer's review.** Chosen closest to PyTorch and Hugging Face: `m` of 0 when a lane's largest is infinite; `top_p` keeps each index whose probabilities before it add up to less than `top_p`, as Hugging Face's, with the running sums exact; `temperature` and `top_p` are `Float`s whatever `T` is. Not yet: sampling a batch, `[batch, vocab]` logits giving one index for each row, row `i` with `key.fold(i)`; `min_p` and repetition penalties.
 - `BFloat16` and `Float16` for storage (D2), and autodiff as a tape (D4).
 - Views that share numbers with the tensor they came from (slices, `transpose`), and the layout choice of to-do 14.
-- **`from_bytes` with no copy**, for models too big to copy. The tensor's list would hold the mapped `Bytes` and read its numbers in place, copying them before any change. Such a list would show another program's writes to the file, as the mapped `Bytes` does (14.3), which changes the rule that a list is a value (6.1), so it needs a decision record. The numbers would then need aligning to their size in the file. [Decision 0184](../../decisions/0184-copy-free-views-of-mapped-bytes.md) proposes one, `tensor.view_bytes`.

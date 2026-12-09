@@ -40,6 +40,7 @@ Every suite with a C++ twin, measured in one sweep and ranked by how far Kavach 
 | [math/](math/README.md) | Arithmetic over large data: sums, dot products, element-wise operations, square roots |
 | [everyday/](everyday/README.md) | What programs do all day: callbacks (nested too), branches, copies, deep call stacks, short-lived values |
 | [bytes/](bytes/README.md) | Raw bytes work storage engines live on: checksums (CRC32C) |
+| [mapped/](mapped/README.md) | A model's weights from a mapped file of 1 GB: copied into a tensor or read in place (`tensor.view_bytes`), Kavach against itself |
 | [lookups/](lookups/README.md) | Single reads at a given index or key, from a large list and a large map, against C++, Python and Node |
 | [chains/](chains/README.md) | Chained calls, the fluent style: data chains, builder chains and chains inside chains, against C++, Python and Node |
 | [tasks/](tasks/README.md) | Tasks that only compute: `map` against `parallel_map` on all cores; what `Shared.get` and `update` cost |

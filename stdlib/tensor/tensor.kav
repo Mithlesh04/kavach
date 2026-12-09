@@ -13,6 +13,7 @@
 // in `drawn.kav`.
 
 use std.math
+use std.matrix
 use std.random as draw
 use std.test
 use std.tensor.shapes
@@ -310,6 +311,17 @@ pub fn from_bytes<T: Number>(b: Bytes, shape: [Int]) -> Tensor<T>
     example from_bytes<Int16>(Bytes([1, 0, 255, 255]), [1, 2]).items == [1, -1]
 {
     Tensor(shape: shape, items: b.as_list<T>() ?? [])
+}
+
+/// The tensor `from_bytes` gives, its numbers read in place when `b` came
+/// from `fs.map` and they are aligned, copied on their first change; else
+/// copied once, as `from_bytes` copies them (spec 14.33, decision 0184).
+pub fn view_bytes<T: Number>(b: Bytes, shape: [Int]) -> Tensor<T>
+    require shapes.count(shape) != none
+    require b.len() % Bytes.of<T>(T(0)).len() == 0 and b.len() / Bytes.of<T>(T(0)).len() == shapes.sized(shape)
+    example view_bytes<Float32>(Bytes([0, 0, 128, 63, 0, 0, 0, 64]), [2]).items == [1.0, 2.0]
+{
+    Tensor(shape: shape, items: matrix.view_id<T>(b) ?? (b.as_list<T>() ?? []))
 }
 
 /// A tensor of two dimensions from its rows, each as long.

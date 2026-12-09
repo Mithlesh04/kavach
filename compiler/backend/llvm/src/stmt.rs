@@ -9,7 +9,7 @@
 use crate::func::FnEmit;
 use crate::module::llvm_type;
 use kavach_kir::{BinOp, Block, Expr, ExprKind, FastOp, Local, PrintPart, Stmt, Type, walk};
-use kavach_runtime_native::heap::{LEN, LIMIT, PTR, RC};
+use kavach_runtime_native::heap::{CAP, LEN, LIMIT, PTR, RC};
 
 /// Whether `b` has a loop inside, at any depth. `any_in_block` reaches
 /// every block inside, so only each block's own statements are looked
@@ -169,6 +169,10 @@ impl FnEmit<'_> {
             let value = self.load_local(list).expect("a list");
             let rc = self.load_at(&value, RC);
             let alone = self.val(format!("icmp eq i64 {rc}, 1"));
+            // Not a view of a mapped file (`cap` 0, decision 0184).
+            let cap = self.load_at(&value, CAP);
+            let room = self.val(format!("icmp ne i64 {cap}, 0"));
+            let alone = self.val(format!("and i1 {alone}, {room}"));
             let len = self.load_at(&value, LEN);
             let fits = self.val(format!("icmp {cc} i64 {e}, {len}"));
             let both = self.val(format!("and i1 {alone}, {fits}"));

@@ -148,6 +148,10 @@ fn words_per_item(l: i64) -> Option<usize> {
 /// place: no slice not made yet reads it, and no frame not shown yet
 /// draws it.
 fn alone(l: i64) -> bool {
+    // A view's numbers are a mapped file's, read only (decision 0184).
+    if crate::mapped_lists::is_view(l) {
+        return false;
+    }
     let kept = kept::is_kept(l);
     let holders = 2 + usize::from(kept);
     if obj(l).rc > holders || drawn(l) {

@@ -67,6 +67,8 @@ This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling 
 | `src/rt_scopes.rs` | Each task's scope stack: folders of `uses Fs(…)`, the program of `uses Process(…)`, spans and seeds of blocks given to a call (spec 4.8), swapped as tasks take turns |
 | `src/rt_files.rs` | Files read as a `for` loop goes: `fs.lines`, `fs.chunks` (spec 14.3) |
 | `src/rt_map.rs` | `fs.map` (spec 14.3): a file, or part of it, mapped into memory, read only, as the bytes of a `Bytes` value; let go with its last holder |
+| `src/mapped_lists.rs` | Lists that read their numbers in place from a mapped file, behind `tensor.view_bytes` (spec 14.33, decision 0184): made, copied before any change, a view again for another thread, freed without their numbers |
+| `src/mapped_lists/tests.rs` | Its tests: read in place, a set or a push copies, a task gets a view, the last holder lets the mapping go, numbers not aligned aren't viewed |
 | `src/rt_nan.rs` | The NaN watch (spec 5.9): a watched float operation worked out and checked; its own entry, so only programs built with the watch link it |
 | `src/send.rs` | Deep copies of a value for a task that runs ahead on another thread; cells that copies share (`Shared`, channels, tasks) |
 | `src/send/shared.rs` | `Shared` values (spec 6.2): the cell and its lock (decision 0052), making one, `get`, `set` and printing its value, the leak check's list of cells, and `Weak`s around a cell |

@@ -15,6 +15,9 @@ use kavach_kir::{Shape, Type};
 
 pub(crate) fn free(p: i64) {
     count_live(-1);
+    if crate::mapped_lists::is_view(p) {
+        return crate::mapped_lists::forget(p);
+    }
     let o = obj(p);
     // What freeing needs from the header, read before the object is taken
     // apart: the `Box` made of it below ends the header's borrow, so a
@@ -176,6 +179,8 @@ pub fn release_slot(slot: i64, t: Type) {
 pub fn unique(p: i64) -> i64 {
     let o = obj(p);
     if o.rc == 1 {
+        // A view of a mapped file gets numbers of its own first.
+        crate::mapped_lists::own(p);
         return p;
     }
     // A packed list's buffer copies as it is (decisions 0030 and 0045).

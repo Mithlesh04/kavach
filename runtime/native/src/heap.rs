@@ -66,8 +66,9 @@ pub struct Obj {
     pub tag: u32,
     pub(crate) kind: u16,
     /// The number of slots of a fixed object; for a list, 1 when it is a
-    /// ring, which drops its oldest item when full (spec 2.2), and 2 when
-    /// that ring's items are a window of its buffer (`ring.rs`).
+    /// ring, which drops its oldest item when full (spec 2.2), 2 when
+    /// that ring's items are a window of its buffer (`ring.rs`), and 3
+    /// when it reads a mapped file (`mapped_lists.rs`).
     pub(crate) fixed_len: u16,
     /// The object's type: its index in the shape table (see `ty`).
     pub type_id: u32,
@@ -110,7 +111,7 @@ const _: () = assert!(std::mem::offset_of!(ListObj, cap) == CAP as usize);
 /// A list: the header, then its items as a `Vec<u64>` taken apart.
 #[repr(C)]
 pub(crate) struct ListObj {
-    head: Obj,
+    pub(crate) head: Obj,
     pub(crate) ptr: *mut u64,
     pub(crate) len: usize,
     pub(crate) cap: usize,
@@ -197,7 +198,7 @@ pub enum Data {
     Json(std::sync::Arc<crate::rt_json_tape::Doc>, u64, i64),
 }
 
-fn head(ty: Type, tag: u32, kind: u16, fixed_len: u16) -> Obj {
+pub(crate) fn head(ty: Type, tag: u32, kind: u16, fixed_len: u16) -> Obj {
     Obj {
         rc: 1,
         tag,
@@ -340,10 +341,11 @@ pub fn limit_of(p: i64) -> Option<usize> {
     obj(p).limit.checked_sub(1).map(|n| n as usize)
 }
 
-/// Whether list `p` is a ring (`Ring<T>`, spec 2.2).
+/// Whether list `p` is a ring (`Ring<T>`, spec 2.2), not a view of a
+/// mapped file (`mapped_lists.rs`).
 pub fn is_ring(p: i64) -> bool {
     let o = obj(p);
-    o.kind == LIST && o.fixed_len != 0
+    o.kind == LIST && !matches!(o.fixed_len, 0 | crate::mapped_lists::VIEW)
 }
 
 /// Makes new list `p` a ring, or a plain list again.

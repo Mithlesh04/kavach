@@ -27,6 +27,7 @@ mod huge_pages;
 mod lib_calls;
 pub mod lists;
 mod live;
+mod mapped_lists;
 #[cfg(test)]
 mod never_panic_tests;
 mod opaque;

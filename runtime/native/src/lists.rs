@@ -5,7 +5,8 @@
 //! A list's buffer: changing it as a `Vec`, and adding to it. A list
 //! keeps its buffer as a `Vec<u64>` taken apart (`heap::ListObj`), with
 //! its length and capacity counted in items; a flat list's items are
-//! several words each (`flat.rs`).
+//! several words each (`flat.rs`). A view of a mapped file gets a
+//! buffer of its own before any change (`mapped_lists.rs`).
 
 use crate::heap::{list_mut, obj};
 
@@ -52,6 +53,7 @@ pub fn with_slots<R>(p: i64, f: impl FnOnce(&mut Vec<u64>) -> R) -> R {
 #[allow(unsafe_code)]
 fn with_packed<R>(p: i64, f: impl FnOnce(usize, &mut Vec<u64>) -> R) -> R {
     crate::ring::settle(p);
+    crate::mapped_lists::own(p);
     let size = crate::flat::item_size(obj(p).ty());
     let l = list_mut(p);
     let cap = crate::flat::words_for(l.cap, size);
@@ -89,6 +91,7 @@ fn exactly(words: &[u64], room: usize) -> Vec<u64> {
 #[allow(unsafe_code)]
 pub fn with_words<R>(p: i64, f: impl FnOnce(&mut Vec<u64>) -> R) -> R {
     crate::ring::settle(p);
+    crate::mapped_lists::own(p);
     // A list by columns (spec 2.26) is changed as rows.
     if crate::flat::columns(obj(p).ty()) {
         return crate::columns::with_words(p, f);

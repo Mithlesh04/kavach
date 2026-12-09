@@ -168,9 +168,9 @@ impl Checker<'_> {
         }
     }
 
-    /// `tensor.from_bytes<T>(b, shape)`, when `name` names that function
-    /// of `std.tensor`: `T` written, a number of fixed size, as for
-    /// `b.as_list<T>()` (spec 14.33, 2.13).
+    /// `tensor.from_bytes<T>(b, shape)` or `tensor.view_bytes<T>(b, shape)`,
+    /// when `name` names one of them in `std.tensor`: `T` written, a number
+    /// of fixed size, as for `b.as_list<T>()` (spec 14.33, 2.13).
     pub(crate) fn check_from_bytes(&mut self, name: &Ident, generics: &[TypeExpr], span: Span) {
         let Some(def) = self.res.def_at(name.span.start) else {
             return;
@@ -178,13 +178,14 @@ impl Checker<'_> {
         let in_tensor =
             |s: Span| self.res.modules[self.res.module_at(s.start)].name == "std.tensor";
         if def.kind != kavach_resolver::DefKind::Fn
-            || def.name != "from_bytes"
+            || !matches!(def.name.as_str(), "from_bytes" | "view_bytes")
             || !def.span.is_some_and(in_tensor)
         {
             return;
         }
-        let how = "tensor.from_bytes<Float32>(b, shape)";
-        self.fixed_number(generics, span, "tensor.from_bytes", how);
+        let what = format!("tensor.{}", def.name);
+        let how = format!("{what}<Float32>(b, shape)");
+        self.fixed_number(generics, span, &what, &how);
     }
 
     /// `t.sum(axis: -1)`: a written negative axis is an error, as

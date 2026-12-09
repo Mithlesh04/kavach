@@ -265,6 +265,12 @@ impl FnEmit<'_> {
         let (fast, rare, done) = (self.label(), self.label(), self.label());
         let rc = self.load_at(list, RC);
         let alone = self.val(format!("icmp eq i64 {rc}, 1"));
+        // A view of a mapped file has no room (`cap` 0): its pages are
+        // read only, so the runtime copies it (decision 0184). Any other
+        // list with `cap` 0 is empty, and the runtime panics as here.
+        let cap = self.load_at(list, CAP);
+        let room = self.val(format!("icmp ne i64 {cap}, 0"));
+        let alone = self.val(format!("and i1 {alone}, {room}"));
         self.cond_br(&alone, &fast, &rare);
         self.start(&fast);
         let len = self.load_at(list, LEN);

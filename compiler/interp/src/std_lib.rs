@@ -162,6 +162,8 @@ impl<'a> Interp<'a> {
             "process" => return self.process_call(name, &args, span),
             #[cfg(feature = "system")]
             "system" => return self.system_call(name, &args, span),
+            // The interpreter copies a mapped file's numbers (decision 0184).
+            "matrix" if name == "view_id" => return Ok(Value::None),
             "matrix" => return self.matrix_call(&args, span),
             #[cfg(feature = "system")]
             "gpu" => return self.gpu_call(name, &args, span),

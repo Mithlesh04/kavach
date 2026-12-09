@@ -332,7 +332,8 @@ impl FnGen<'_, '_> {
 
     /// `list[i] = v` on an owned list: stored in place when nobody else
     /// holds the list and `i` is in range (the old item is released);
-    /// otherwise the runtime copies the list or panics.
+    /// otherwise the runtime copies the list or panics. A list's `cap` is
+    /// never below its `len`, except a view's (0).
     pub(crate) fn list_set(
         &mut self,
         list: Value,
@@ -360,8 +361,11 @@ impl FnGen<'_, '_> {
         self.b.ins().brif(alone, check, &[], rare, &[]);
 
         self.b.switch_to_block(check);
-        let len = self.load(list, LEN);
-        let inside = self.b.ins().icmp(IntCC::UnsignedLessThan, index, len);
+        // A view of a mapped file has no room (`cap` 0): its pages are
+        // read only, so the runtime copies it (decision 0184).
+        let (len, cap) = (self.load(list, LEN), self.load(list, CAP));
+        let settable = self.b.ins().umin(len, cap);
+        let inside = self.b.ins().icmp(IntCC::UnsignedLessThan, index, settable);
         self.b.ins().brif(inside, fast, &[], rare, &[]);
 
         self.b.switch_to_block(fast);

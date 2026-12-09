@@ -31,7 +31,9 @@ pub(crate) static KEPT_SET: std::sync::OnceLock<KeptSet> = std::sync::OnceLock::
 /// changes in place, and the GPU's copy gets the item too (spec 15.7).
 pub fn list_set(list: i64, i: i64, value: i64, line: i32) -> i64 {
     let kept = match KEPT_SET.get() {
-        Some((before, _)) if obj(list).rc > 1 => before(list, i),
+        Some((before, _)) if obj(list).rc > 1 && !crate::mapped_lists::is_view(list) => {
+            before(list, i)
+        }
         _ => None,
     };
     let q = kept.unwrap_or_else(|| unique(list));

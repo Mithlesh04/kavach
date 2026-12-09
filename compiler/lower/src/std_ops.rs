@@ -36,6 +36,7 @@ pub(crate) fn std_op(module: &str, name: &str) -> Option<RtOp> {
         ("system", "events_next_id") => RtOp::MachineEventsNext,
         ("system", "events_close_id") => RtOp::MachineEventsClose,
         ("matrix", "product_id") => RtOp::MatrixProduct,
+        ("matrix", "view_id") => RtOp::BytesView,
         ("log", "metric_id") => RtOp::OtlpMetric,
         ("log", "trace_id_text") => RtOp::ScopeTraceId,
         ("log", "traceparent_text") => RtOp::ScopeTraceparent,
