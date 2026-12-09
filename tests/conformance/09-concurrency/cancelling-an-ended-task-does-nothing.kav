@@ -1,0 +1,24 @@
+// Rule: cancelling a task that has already ended does nothing: `.wait()` gives its value, or its own error.
+// Spec: 9.6
+// expect output: 1
+// expect output: disk full
+
+use std.time
+
+fn risky() -> Int ! Error {
+    fail Error("disk full")
+}
+
+fn main() {
+    const fine = spawn { 1 }
+    const failing = spawn risky()
+    time.sleep_ms(50)
+    fine.cancel()
+    failing.cancel()
+    const n = fine.wait() catch _ => 0
+    print(n)
+    const _n = failing.wait() catch e => {
+        print(e)
+        0
+    }
+}

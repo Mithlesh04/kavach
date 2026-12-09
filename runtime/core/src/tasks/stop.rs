@@ -29,17 +29,19 @@ pub fn any_stop_now() -> bool {
 
 impl Scheduler {
     /// `task.cancel()`: cancels `task` so that it stops at once. A task
-    /// that has ended is left as it is.
-    pub fn cancel_now(&self, task: TaskId) {
+    /// that has ended is left as it is (decision 0075). Whether `task`
+    /// had not ended yet, so it now counts as cancelled.
+    pub fn cancel_now(&self, task: TaskId) -> bool {
         {
             let mut st = self.lock_of(task);
             if st.task(task).is_none_or(|t| t.done) {
-                return;
+                return false;
             }
             st.tasks[task & super::SLOT_MASK].stop_now = true;
         }
         STOP_NOW.fetch_add(1, Ordering::Relaxed);
         self.cancel(task);
+        true
     }
 
     /// Whether task `me` must stop now: it was cancelled with `cancel()`,

@@ -291,7 +291,7 @@ fn main() {
 // watching stopped
 ```
 
-Cancelling is not an error: `catch` and `match` don't see it, so a task can't refuse to stop. `.wait()` on a cancelled task (one given `cancel()`, or a `Task` handed out of the function that spawned it) fails with the error `the task was cancelled`: `t.cancel()`, then `t.wait() catch e => print(e)`, prints `the task was cancelled`.
+Cancelling is not an error: `catch` and `match` don't see it, so a task can't refuse to stop. `.wait()` on a task cancelled before it ended (one given `cancel()` while it ran, or a `Task` handed out of the function that spawned it) fails with the error `the task was cancelled`: `t.cancel()`, then `t.wait() catch e => print(e)`, prints `the task was cancelled`. A task that has already ended is not cancelled: `.wait()` gives its value, or its own error.
 
 A wait can be given a time limit, a `Duration` (14.4), with `.timeout(d)` on `task.wait()`, `receive.take()`, `send.put(v)` and the network waits of [14.10](14-standard-library/10-net.md#1410-stdnet). It waits at most `d`; then it stops waiting and fails with an error, `timed out after 5000 ms` (a network wait fails with `NetError.TimedOut`). A `.wait()` that timed out leaves the task running (it is still cancelled when its function returns); a `put` that timed out puts nothing.
 

@@ -46,8 +46,8 @@ pub struct TaskObj {
     pub(crate) result: Cell<Option<(u64, i64)>>,
     /// A `.wait()` read the result (atomic: waiters on several cores may
     /// set it at once); the task was cancelled (so its error is none);
-    /// `cancel()` was called (so `.wait()` fails, spec 9.6); the line it
-    /// was spawned at: for an error nobody reads.
+    /// `cancel()` was called before it ended (so `.wait()` fails, spec
+    /// 9.6); the line it was spawned at: for an error nobody reads.
     pub(crate) read: std::sync::atomic::AtomicBool,
     pub(crate) quiet: Cell<bool>,
     pub(crate) called_off: std::sync::atomic::AtomicBool,

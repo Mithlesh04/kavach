@@ -24,8 +24,9 @@ pub(crate) struct Unread {
     pub(crate) read: AtomicBool,
     /// The task was cancelled: its "error" is no error (spec 9.6).
     pub(crate) cancelled: AtomicBool,
-    /// `cancel()` was called on it: `.wait()` then fails with "the task
-    /// was cancelled", even when it had already ended (spec 9.6).
+    /// `cancel()` was called on it before it ended: `.wait()` then fails
+    /// with "the task was cancelled", even if it ended before it stopped
+    /// (spec 9.6).
     pub(crate) called_off: AtomicBool,
     /// Where it was spawned: `main.kav:6`.
     pub(crate) at: String,

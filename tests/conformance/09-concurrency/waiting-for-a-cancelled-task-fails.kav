@@ -1,4 +1,4 @@
-// Rule: `.wait()` on a task that was cancelled fails with the error `the task was cancelled`.
+// Rule: `.wait()` on a task cancelled before it ended fails with the error `the task was cancelled`.
 // Spec: 9.6
 // expect output: the task was cancelled
 // expect output: -1

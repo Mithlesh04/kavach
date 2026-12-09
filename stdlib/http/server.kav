@@ -299,8 +299,7 @@ fn run_watched(conn: Connection, handler: fn(Request) -> Response, request: Requ
         }
         err(_) => {}
     }
-    // A task's value is lost once it is cancelled (9.6): take it first
-    // when the watch has ended.
+    // Take the watch's value when it has ended; stop it otherwise (9.6).
     const seen = match watch.wait().timeout(0.ms) {
         ok(w) => w,
         err(_) => {

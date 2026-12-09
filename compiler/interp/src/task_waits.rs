@@ -37,7 +37,7 @@ impl<'a> Interp<'a> {
         let result = t.result.lock().unwrap_or_else(|e| e.into_inner());
         let relaxed = std::sync::atomic::Ordering::Relaxed;
         t.unread.read.store(true, relaxed);
-        // Cancelled, even after it ended: its value is not given (9.6).
+        // Cancelled before it ended: its value is not given (9.6).
         if t.unread.called_off.load(relaxed) {
             let why = "the task was cancelled";
             return Err(Flow::Fail(Value::BuiltinError(why.into())));

@@ -254,11 +254,12 @@ pub(crate) fn cancelled(task: i64) {
 }
 
 /// `task.cancel()` (spec 9.6): it stops at its next wait or stop point,
-/// even while it computes, and `.wait()` fails from now on, even when
-/// the task had already ended.
+/// even while it computes, and `.wait()` fails from now on. A task that
+/// has ended is left as it is: `.wait()` gives its result (decision 0075).
 pub(crate) fn cancel(task: i64) -> i64 {
-    crate::rt_tasks::with_task(task, |t| t.called_off.store(true, Ordering::Relaxed));
-    crate::rt_tasks::sched().cancel_now(crate::rt_tasks::task_id(task));
+    if crate::rt_tasks::sched().cancel_now(crate::rt_tasks::task_id(task)) {
+        crate::rt_tasks::with_task(task, |t| t.called_off.store(true, Ordering::Relaxed));
+    }
     crate::heap::release(task);
     0
 }

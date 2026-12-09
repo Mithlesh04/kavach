@@ -46,7 +46,7 @@ Conformance tests for spec chapter [9. Concurrency](../../../docs/spec/09-concur
 | 9.6 | [cancel-keeps-errors-of-calls.kav](cancel-keeps-errors-of-calls.kav) | In a program that cancels tasks, a call that fails still fails where it is made, also when its arguments are calls. | runs |
 | 9.6 | [a-time-limit-stops-a-stuck-task.kav](a-time-limit-stops-a-stuck-task.kav) | `spawn … within d` stops a stuck task when its time is up; `.wait()` fails with `timed out after … ms`. | runs |
 | 9.6 | [cancelling-is-not-an-error.kav](cancelling-is-not-an-error.kav) | `catch` doesn't see cancelling, so a cancelled task stops even inside `catch`. | runs |
-| 9.6 | [waiting-for-a-cancelled-task-fails.kav](waiting-for-a-cancelled-task-fails.kav) | `.wait()` on a cancelled task fails with the error `the task was cancelled`. | runs |
+| 9.6 | [waiting-for-a-cancelled-task-fails.kav](waiting-for-a-cancelled-task-fails.kav) | `.wait()` on a task cancelled before it ended fails with the error `the task was cancelled`. | runs |
 | 9.6 | [timeouts-end-a-wait.kav](timeouts-end-a-wait.kav) | `.timeout(d)` on `wait`, `take` and `put` waits at most `d`, then fails with an error. | runs |
 | 9.6 | [a-time-limit-on-any-call-stops-its-work.kav](a-time-limit-on-any-call-stops-its-work.kav) | `.timeout(d)` on any call runs it as a task with a time limit: in time it gives the call's value, else the call stops at its next stop point and `.timeout` fails with `timed out after … ms`. | runs |
 | 9.6 | [a-time-limit-on-a-call-runs-its-cleanup.kav](a-time-limit-on-a-call-runs-its-cleanup.kav) | When a call's time limit passes, its `Drop` cleanup runs before `.timeout` fails. | runs |
@@ -91,5 +91,5 @@ Conformance tests for spec chapter [9. Concurrency](../../../docs/spec/09-concur
 | 9.8 | [spawn-process-refuses-a-channel-end.kav](spawn-process-refuses-a-channel-end.kav) | a `spawn process` call can't take a channel end: what it takes is copied out of the program, and a channel can't be. | compile error |
 | 9.8 | [spawn-process-refuses-a-shared.kav](spawn-process-refuses-a-shared.kav) | a `spawn process` call can't take a `Shared` value: what it takes is copied out of the program, and a `Shared` can't be. | compile error |
 | 9.4 | [a-negative-channel-capacity-is-a-panic.kav](a-negative-channel-capacity-is-a-panic.kav) | A channel's capacity of -1, worked out while running, is a panic, as 0 is. | panic |
-| 9.6 | [waiting-after-cancel-fails.kav](waiting-after-cancel-fails.kav) | `.wait()` after `cancel()` fails with `the task was cancelled`, even when the task had already ended. | runs |
+| 9.6 | [cancelling-an-ended-task-does-nothing.kav](cancelling-an-ended-task-does-nothing.kav) | Cancelling a task that has already ended does nothing: `.wait()` gives its value, or its own error. | runs |
 | 9.8, 9.1 | [spawn-thread-and-cores-take-what-spawn-takes.kav](spawn-thread-and-cores-take-what-spawn-takes.kav) | `spawn thread` and `spawn cores` take what plain `spawn` takes. | runs |

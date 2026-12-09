@@ -353,8 +353,7 @@ fn run_watched(handler: fn(Request) -> Response, request: Request, gone: Receive
         }
         err(_) => {}
     }
-    // A task's value is lost once it is cancelled (9.6): take it first
-    // when the watch has ended.
+    // Take the watch's value when it has ended; stop it otherwise (9.6).
     const left = match watch.wait().timeout(0.ms) {
         ok(l) => l,
         err(_) => {
