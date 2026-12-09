@@ -17,6 +17,7 @@ mod layout;
 mod lists;
 mod print;
 mod rebuild;
+mod tasks;
 #[cfg(test)]
 mod tests;
 
@@ -40,6 +41,8 @@ pub fn run(program: &mut Program) -> Vec<(u32, String)> {
         })
         .collect();
     let mut problems = Vec::new();
+    let mut starters = Vec::new();
+    let first_starter = program.functions.len() as FuncId;
     for (i, f) in program.functions.iter_mut().enumerate() {
         if f.external.is_some() {
             continue;
@@ -61,10 +64,22 @@ pub fn run(program: &mut Program) -> Vec<(u32, String)> {
             single: HashSet::new(),
             mutated: HashSet::new(),
             unlimited: HashSet::new(),
+            ended: None,
+            starters: &mut starters,
+            first_starter,
             problems: &mut problems,
             line: f.line,
         };
         r.function(f);
+    }
+    for (thunk, types) in starters {
+        let line = program.functions[thunk as usize].line;
+        program.functions.push(tasks::starter(thunk, &types, line));
+    }
+    // Starters are ordinary functions, not the quiet chunks that would
+    // otherwise come last (decision 0031).
+    if program.quiet_from == first_starter {
+        program.quiet_from = program.functions.len() as FuncId;
     }
     problems.sort_by_key(|(line, _)| *line);
     problems.dedup_by_key(|(line, _)| *line);
@@ -77,7 +92,7 @@ fn reached(program: &Program) -> HashSet<FuncId> {
     let mut todo = vec![program.entry];
     while let Some(f) = todo.pop() {
         crate::walk::any_in_block(&program.functions[f as usize].body, &mut |e| {
-            if let ExprKind::Call(g, _) = e.kind
+            if let ExprKind::Call(g, _) | ExprKind::Closure { func: g, .. } = e.kind
                 && seen.insert(g)
             {
                 todo.push(g);
@@ -135,6 +150,13 @@ pub(super) struct Rewriter<'a, 'b> {
     /// Lists made from a literal: `[T]` or `[T]<len: n>`, which a board
     /// can't grow.
     unlimited: HashSet<Local>,
+    /// Whether the last take from a channel found it ended (`tasks.rs`).
+    ended: Option<Local>,
+    /// The starters of spawned tasks to make: each task's function and
+    /// the types of what it captured; the first is function
+    /// `first_starter`.
+    starters: &'a mut Vec<(FuncId, Vec<Type>)>,
+    first_starter: FuncId,
     problems: &'a mut Vec<(u32, String)>,
     line: u32,
 }
@@ -303,6 +325,9 @@ impl Rewriter<'_, '_> {
     /// as its error when it fails, with the error's leaves in the slots
     /// after the value's.
     fn let_result(&mut self, value: Local, error: Local, call: &Expr, out: &mut Vec<Stmt>) {
+        if let ExprKind::Rt(crate::RtOp::TaskWait, args) = &call.kind {
+            return self.task_wait(value, error, &args[0], out);
+        }
         let ExprKind::Call(f, args) = &call.kind else {
             let call = self.scalar(call);
             out.push(Stmt::LetResult { value, error, call });

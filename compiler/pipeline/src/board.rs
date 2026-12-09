@@ -57,6 +57,7 @@ pub fn build_board(c: &Compiled, board: &Board, out: &Path) -> Result<(), BoardE
         target: board.target.clone(),
         cpu: board.cpu.clone(),
         linker_script: board.linker_script.clone(),
+        tasks: board.tasks,
         c: board
             .c
             .iter()

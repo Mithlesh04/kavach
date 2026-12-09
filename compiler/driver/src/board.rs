@@ -34,6 +34,9 @@ pub struct Board {
     pub run: Vec<String>,
     /// The C files of the board and of every other package (spec 10.7).
     pub c: Vec<crate::c_sources::CPackage>,
+    /// How many tasks may run at once, and each one's stack's bytes
+    /// (`[build] tasks`, `task_stack`).
+    pub tasks: (u32, u32),
 }
 
 impl Board {
@@ -54,7 +57,19 @@ pub fn of_file(file: &Path) -> Result<Option<Board>, String> {
     let (Some(name), Some(root)) = (config.build.board.clone(), config.root.clone()) else {
         return Ok(None);
     };
-    of_project(&root, &name).map(Some)
+    let tasks = (
+        config.build.tasks.unwrap_or(4),
+        config.build.task_stack.unwrap_or(2048),
+    );
+    if !(1..=16).contains(&tasks.0) || tasks.1 < 512 {
+        return Err(
+            "`[build] tasks` is from 1 to 16, and `task_stack` at least 512 bytes (spec 10.19)"
+                .into(),
+        );
+    }
+    let mut board = of_project(&root, &name)?;
+    board.tasks = tasks;
+    Ok(Some(board))
 }
 
 fn of_project(root: &Path, name: &str) -> Result<Board, String> {
@@ -94,6 +109,7 @@ fn of_project(root: &Path, name: &str) -> Result<Board, String> {
         linker_script,
         run: board.run,
         c: crate::c_sources::of_project(root)?,
+        tasks: (4, 2048),
     })
 }
 
@@ -110,6 +126,7 @@ mod tests {
             linker_script: PathBuf::from("link.ld"),
             run: vec!["qemu".into(), "-kernel".into(), "{elf}".into()],
             c: vec![],
+            tasks: (4, 2048),
         };
         let cmd = board.run_command(Path::new("out.elf")).expect("a command");
         let args: Vec<_> = cmd

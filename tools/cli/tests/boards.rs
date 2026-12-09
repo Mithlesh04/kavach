@@ -107,7 +107,41 @@ const RUNS: &[(&str, &str, &str, i32)] = &[
     ),
     ("records", RECORDS, RECORDS_PRINT, 0),
     ("lists", LISTS, LISTS_PRINT, 101),
+    ("tasks", TASKS, TASKS_PRINT, 0),
+    (
+        "deadlock",
+        "fn main() {\n    const (send, _receive) = Channel<Int32>(capacity: 1)\n    send.put(1)\n    print(1)\n    send.put(2)\n    print(2)\n}\n",
+        "1\npanic: every task is waiting for another one (a deadlock)",
+        101,
+    ),
 ];
+
+/// Tasks and a channel, on the board's scheduler (spec 9.7).
+const TASKS: &str = r#"fn count(to: Int32, out: Sender<Int32>) {
+    for i in 1..=to {
+        out.put(i)
+        print(`sent {i}`)
+    }
+    out.close()
+}
+
+fn square(n: Int) -> Int {
+    n * n
+}
+
+fn main() {
+    const (send, receive) = Channel<Int32>(capacity: 2)
+    const t = spawn count(4, send)
+    for n in receive {
+        print(`got {n}`)
+    }
+    t.wait() catch _ => {}
+    const s = spawn square(7)
+    print(s.wait() catch _ => 0)
+}
+"#;
+
+const TASKS_PRINT: &str = "sent 1\nsent 2\ngot 1\ngot 2\nsent 3\nsent 4\ngot 3\ngot 4\n49\n";
 
 /// Lists with a limit, kept by value.
 const LISTS: &str = r#"fn total(xs: [Int32]<max: 8>) -> Int32 {

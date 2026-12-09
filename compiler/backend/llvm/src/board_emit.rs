@@ -10,7 +10,7 @@
 
 use crate::func::FnEmit;
 use crate::module::Module;
-use kavach_kir::{Expr, ExprKind, Program};
+use kavach_kir::{Expr, ExprKind, Program, RtOp, Type};
 
 impl FnEmit<'_> {
     /// The stack pointer, as a 64-bit number (`stack_check`).
@@ -46,6 +46,57 @@ impl FnEmit<'_> {
         }
     }
 
+    /// A call of the board runtime's function for `op`
+    /// (`runtime/bare/src/tasks.rs`): `BoardSpawn` is `kv_board_spawn`.
+    /// Each argument goes as 64 bits, a float as its bits, a function
+    /// (a task's starter) as its address.
+    pub(crate) fn board_call(&mut self, op: RtOp, args: &[Expr], ty: Type) -> Option<String> {
+        let mut name = String::from("kv");
+        for c in format!("{op:?}").chars() {
+            if c.is_ascii_uppercase() {
+                name.push('_');
+            }
+            name.push(c.to_ascii_lowercase());
+        }
+        let mut list = Vec::new();
+        for a in args {
+            let v = match &a.kind {
+                ExprKind::Closure { func, .. } => {
+                    let f = crate::func::fn_name(*func as usize);
+                    self.val(format!("ptrtoint ptr @{f} to i64"))
+                }
+                _ => {
+                    let v = self.expr(a)?;
+                    match a.ty {
+                        Type::F64 => self.val(format!("bitcast double {v} to i64")),
+                        Type::F32 => {
+                            let bits = self.val(format!("bitcast float {v} to i32"));
+                            self.val(format!("zext i32 {bits} to i64"))
+                        }
+                        t => self.widen(&v, t),
+                    }
+                }
+            };
+            list.push(("i64", v));
+        }
+        if ty == Type::Unit {
+            self.call_rt(&name, "void", &list, false);
+            return None;
+        }
+        let v = self.call_rt(&name, "i64", &list, false);
+        Some(match ty {
+            Type::F64 => self.val(format!("bitcast i64 {v} to double")),
+            Type::F32 => {
+                let bits = self.val(format!("trunc i64 {v} to i32"));
+                self.val(format!("bitcast i32 {bits} to float"))
+            }
+            t => match crate::module::llvm_type(t) {
+                "i64" => v,
+                lt => self.val(format!("trunc i64 {v} to {lt}")),
+            },
+        })
+    }
+
     /// `panic(message)` on a board: `panic: `, each part of the message
     /// as `print` writes it, then the place, and the program ends.
     pub(crate) fn board_panic(&mut self, message: &Expr, line: u32) {
@@ -78,8 +129,14 @@ impl Module {
         let (path, path_len) = self.text(&program.path);
         self.declare("kv_bare_files", "void", &["i64", "i64"], false);
         self.declare("kv_board_halt", "void", &["i32"], true);
+        // The task stacks (`runtime/bare/src/tasks.rs`).
+        let (count, size) = self.tasks;
+        let bytes = count as u64 * size as u64;
+        let stacks = format!(
+            "@kv_task_stacks = global [{bytes} x i8] zeroinitializer, align 8\n@kv_task_count = constant i32 {count}\n@kv_task_stack_size = constant i32 {size}\n"
+        );
         let start = format!(
-            "@_kv_stack_limit = external global i8\n\ndefine void @kv_start() {{\n  store i64 ptrtoint (ptr @_kv_stack_limit to i64), ptr @kv_tls_limit\n  call void @kv_bare_files(i64 {path}, i64 {path_len})\n  call void @{entry}()\n  call void @kv_board_halt(i32 0)\n  unreachable\n}}\n"
+            "{stacks}@_kv_stack_limit = external global i8\n\ndefine void @kv_start() {{\n  store i64 ptrtoint (ptr @_kv_stack_limit to i64), ptr @kv_tls_limit\n  call void @kv_bare_files(i64 {path}, i64 {path_len})\n  call void @{entry}()\n  call void @kv_board_halt(i32 0)\n  unreachable\n}}\n"
         );
         self.surround(&format!("{body}{start}"), "")
     }

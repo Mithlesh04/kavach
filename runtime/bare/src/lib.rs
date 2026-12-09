@@ -19,6 +19,8 @@ pub mod show;
 
 #[cfg(target_os = "none")]
 mod exports;
+#[cfg(all(target_os = "none", target_arch = "arm"))]
+mod tasks;
 
 /// A panic inside this library itself: a bug in Kavach.
 #[cfg(target_os = "none")]

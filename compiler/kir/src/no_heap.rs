@@ -23,22 +23,35 @@ const ON_A_BOARD: &[RtOp] = &[
     RtOp::InoutTake,
     RtOp::BoardBuffer,
     RtOp::BoardPrint,
+    RtOp::BoardSpawn,
+    RtOp::BoardSetArg,
+    RtOp::BoardArg,
+    RtOp::BoardDone,
+    RtOp::BoardResult,
+    RtOp::BoardWait,
+    RtOp::BoardMark,
+    RtOp::BoardJoin,
+    RtOp::BoardCancelling,
+    RtOp::BoardWaitRoom,
+    RtOp::BoardWaitItem,
 ];
 
 /// Takes out what every program's start does that a board has no use
 /// for: the text `--version` prints (spec 10.5), which is made on the
 /// heap. A board program has no command line.
 pub fn strip_start(program: &mut Program) {
-    let entry = &mut program.functions[program.entry as usize];
-    entry.body.stmts.retain(|s| {
-        !matches!(
-            s,
-            Stmt::Expr(Expr {
-                kind: ExprKind::Rt(RtOp::CliVersion, _),
-                ..
-            })
-        )
-    });
+    // With tasks, `main` runs the program's own `main` as its body.
+    for f in &mut program.functions {
+        f.body.stmts.retain(|s| {
+            !matches!(
+                s,
+                Stmt::Expr(Expr {
+                    kind: ExprKind::Rt(RtOp::CliVersion, _),
+                    ..
+                })
+            )
+        });
+    }
 }
 
 /// Each line that needs what a board doesn't have, with why, once per
@@ -125,6 +138,13 @@ impl Found<'_> {
                 return;
             }
             ExprKind::Rt(RtOp::BoardPrint, args) if matches!(args[0].kind, ExprKind::Str(_)) => {
+                return;
+            }
+            // A task's starter, by its address (`by_value/tasks.rs`).
+            ExprKind::Rt(RtOp::BoardSpawn, args) => {
+                if let ExprKind::Closure { func, .. } = args[0].kind {
+                    self.function(func, via);
+                }
                 return;
             }
             ExprKind::Rt(op, _) if !ON_A_BOARD.contains(op) => {

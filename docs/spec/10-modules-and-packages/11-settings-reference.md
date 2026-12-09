@@ -25,8 +25,8 @@ Every command that reads `kavach.toml` (`run`, `build`, `test`, `check` and the 
 | `[build]` | `url_schemes` | a list of URL schemes, such as `["notes"]` | `[]` | 10.17: the links the app opens |
 | `[build]` | `file_types` | a list of `{ name = "…", extensions = ["…"] }` | `[]` | 10.17: the kinds of file the app opens |
 | `[build]` | `board` | a dependency's name | none | 10.19: builds the program for that board package, with the `no_heap` profile |
-| `[build]` | `tasks` | a whole number, 1 or more | `4` | 10.19: the task stacks a board program has; *not built yet* |
-| `[build]` | `task_stack` | a whole number of bytes | `2048` | 10.19: each task stack's size on a board; *not built yet* |
+| `[build]` | `tasks` | a whole number, 1 or more | `4` | 10.19: the task stacks a board program has, from 1 to 16 |
+| `[build]` | `task_stack` | a whole number of bytes | `2048` | 10.19: each task stack's size on a board, at least 512 |
 | `[board]` | `target`, `cpu`, `linker_script`, `run` | text; `run` a list of text | none; `run` `[]` | 10.19: only in a board package |
 | `[limits]` | `file_lines` | a whole number | `500` | 12.1 |
 | `[limits]` | `fn_lines` | a whole number | `80` | 12.1 |

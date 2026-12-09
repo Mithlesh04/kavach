@@ -22,6 +22,9 @@ pub struct Board {
     pub linker_script: PathBuf,
     /// The C files to compile, with their defines and include folders.
     pub c: Vec<CFile>,
+    /// The task stacks a program that spawns has: how many, and the
+    /// bytes of each (`[build] tasks`, `task_stack`).
+    pub tasks: (u32, u32),
 }
 
 pub struct CFile {
@@ -31,8 +34,17 @@ pub struct CFile {
 }
 
 /// The whole program as LLVM IR text for `target`.
-pub fn emit(program: &Program, target: &str) -> String {
-    let (m, body) = crate::emit_body(program, Some(target));
+pub fn emit(program: &Program, target: &str, tasks: (u32, u32)) -> String {
+    let (mut m, body) = crate::emit_body(program, Some(target));
+    let spawns = program.functions.iter().any(|f| {
+        kavach_kir::walk::any_in_block(&f.body, &mut |e| {
+            matches!(
+                e.kind,
+                kavach_kir::ExprKind::Rt(kavach_kir::RtOp::BoardSpawn, _)
+            )
+        })
+    });
+    m.tasks = if spawns { tasks } else { (0, 0) };
     m.finish_board(
         program,
         &body,
@@ -48,7 +60,7 @@ pub fn build(program: &Program, out: &Path, board: &Board) -> Result<(), String>
     let bin =
         tools().ok_or("a board build needs LLVM's tools (`rustup component add llvm-tools`)")?;
     let runtime = runtime(&board.target)?;
-    let ir = emit(program, &board.target);
+    let ir = emit(program, &board.target, board.tasks);
     if std::env::var_os("KAVACH_LLVM_IR").is_some() {
         eprintln!("{ir}");
     }

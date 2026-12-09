@@ -14,4 +14,5 @@ On the development machine it is an ordinary library that only its tests use: th
 | `src/lib.rs` | The crate's rules (`no_std` on a board, where `unsafe` is allowed) and its panic handler |
 | `src/show.rs` | Numbers, overflow and index messages and file lines as text, in a buffer on the stack |
 | `src/show/tests.rs` | The same text as `runtime/core` and the compiler's type names give |
+| `src/tasks.rs` | The scheduler of a board's tasks: slots on the program's task stacks, the line of tasks waiting their turn, waits for tasks and channels, and the stack switch (Cortex-M assembly) |
 | `src/exports.rs` | The functions native code calls (`kv_print_*`, `kv_panic`, `kv_overflow`, …) and the board's two C functions |

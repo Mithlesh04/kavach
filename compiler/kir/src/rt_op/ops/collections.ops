@@ -269,6 +269,25 @@ BoardBuffer,
 /// A board's `print` of one value, or of a text literal, with no line
 /// end after it: a list's items one by one (`kavach_kir::by_value`).
 BoardPrint,
+/// A board's tasks (spec 10.19, `runtime/bare/src/tasks.rs`): start the
+/// starter function at address `a` on a free stack, giving its handle;
+/// set argument `b` of task `a` to `c`; read argument `a` of the running
+/// task; set result `a` of the running task to `b`; read result `b` of
+/// task `a`; wait for task `a`; the count of tasks started, as a mark;
+/// end the tasks started after mark `a`; whether the running task is
+/// told to stop; wait for room in channel `a` (put at line `b`); wait
+/// for an item in channel `a`, giving 0 when it is closed and empty.
+BoardSpawn,
+BoardSetArg,
+BoardArg,
+BoardDone,
+BoardResult,
+BoardWait,
+BoardMark,
+BoardJoin,
+BoardCancelling,
+BoardWaitRoom,
+BoardWaitItem,
 // Lowered without an op of their own: `b.is_empty()` is `b.len() == 0`;
 // a set's walks are loops (`compiler/lower/src/lower_set_loops.rs`), and
 // so are a list's (`lower_lambda.rs`); `pop`, `enumerate` and

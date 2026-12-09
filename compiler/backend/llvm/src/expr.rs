@@ -79,6 +79,9 @@ impl FnEmit<'_> {
                 self.board_print(&args[0]);
                 None
             }
+            ExprKind::Rt(op, args) if format!("{op:?}").starts_with("Board") => {
+                self.board_call(*op, args, e.ty)
+            }
             ExprKind::Rt(kavach_kir::RtOp::PanicText, args) if self.m.board.is_some() => {
                 self.board_panic(&args[0], e.line);
                 None

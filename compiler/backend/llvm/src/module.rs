@@ -61,6 +61,8 @@ pub(crate) struct Module {
     scalar_loops: usize,
     /// The board's target in a board build (spec 10.19, `board.rs`).
     pub(crate) board: Option<String>,
+    /// A board program's task stacks: how many, and the bytes of each.
+    pub(crate) tasks: (u32, u32),
 }
 
 impl Module {
@@ -207,7 +209,13 @@ impl Module {
         }
         // Each thread's stack limit (`func.rs`): tasks run on several
         // threads at once. The runtime sets it through `kv_limit_slot`.
-        let _ = writeln!(out, "@kv_tls_limit = internal {tls} global i64 0\n");
+        // A board's scheduler sets it when it switches tasks.
+        let link = if self.board.is_some() {
+            ""
+        } else {
+            "internal "
+        };
+        let _ = writeln!(out, "@kv_tls_limit = {link}{tls} global i64 0\n");
         out.push_str("define internal ptr @kv_limit_slot() {\n  ret ptr @kv_tls_limit\n}\n");
         // The `inout` values a call leaves for its caller (`inout.rs`).
         let _ = writeln!(

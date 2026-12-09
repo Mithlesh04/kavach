@@ -150,7 +150,10 @@ impl Rewriter<'_, '_> {
             }
             K::List(_) | K::Rt(..) => match self.list_agg(e, out) {
                 Some(leaves) => leaves,
-                None => return self.unsupported(e, &want),
+                None => match self.task_agg(e, out) {
+                    Some(leaves) => leaves,
+                    None => return self.unsupported(e, &want),
+                },
             },
             _ => return self.unsupported(e, &want),
         };
@@ -343,6 +346,7 @@ impl Rewriter<'_, '_> {
             K::Local(l) | K::Move(l) if self.split.contains_key(l) => {
                 self.unsupported(e, &[Type::I64]).remove(0)
             }
+            K::Rt(o, _) if super::tasks::is_task_op(*o) => self.task_scalar(e, pre),
             _ => self.rebuild(e, pre),
         }
     }

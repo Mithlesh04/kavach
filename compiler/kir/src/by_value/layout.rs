@@ -80,6 +80,16 @@ impl<'a> Layouts<'a> {
             Shape::List(item) if !item.is_ref() && *item != Type::Unit => {
                 out.extend([Type::I64, Type::I64, Type::I64]);
             }
+            // A task's handle, a channel's address (`tasks.rs`).
+            Shape::Task(_) | Shape::Channel(_) => out.push(Type::I64),
+            // What a spawned task captured.
+            Shape::Closure(captures) => {
+                for t in captures.clone() {
+                    out.extend(self.part(t)?);
+                }
+            }
+            // An error of any type: a board keeps only that there is one.
+            Shape::Error => {}
             _ => return None,
         }
         Some(out)
@@ -130,6 +140,16 @@ impl<'a> Layouts<'a> {
                     at += count(self, *t)?;
                 }
                 Some((at, count(self, *items.get(i as usize)?)?))
+            }
+            // A closure's field 0 is its function: the captures follow.
+            Shape::Closure(captures) => {
+                let captures = captures.clone();
+                let i = (i as usize).checked_sub(1)?;
+                let mut at = 0;
+                for t in &captures[..i] {
+                    at += count(self, *t)?;
+                }
+                Some((at, count(self, *captures.get(i)?)?))
             }
             Shape::Union { .. } => {
                 let mut at = 1;
