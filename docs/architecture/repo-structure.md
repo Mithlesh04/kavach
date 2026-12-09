@@ -74,7 +74,7 @@ kavach/
 ├── tools/                  developer tools
 │   ├── cli/  fmt/  lsp/  ai/  playground/  svd/  usage-corpus/
 │
-├── interop/                C, Python, JavaScript
+├── interop/                C, Python, JavaScript; bindings for other languages
 ├── editors/                VS Code (syntax highlighting now) and future editors
 ├── website/                the official docs site, kavachlang.com (decision 0033)
 ├── examples/               example programs, numbered in learning order

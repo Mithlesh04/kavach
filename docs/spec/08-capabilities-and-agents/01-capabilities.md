@@ -23,7 +23,7 @@ A capability is permission to affect the outside world. Built-in capabilities:
 | `System` | Reading what can tell one machine from another: its processor, memory, GPUs, hostname, uptime, disks, devices and the rest of 14.25, and the person's languages and region (14.30). Its system, architecture, cores and time zone need none |
 | `System.critical` | What is critical to the machine and its people, in two parts: `System.critical.read` reads serial numbers, MAC addresses and the applications installed; `System.critical.write` changes the machine for everyone on it (14.25). Unlike other parts, `uses System` doesn't cover it: it is written by name |
 | `Approvals` | Answering agents' approval requests in code (14.16). An agent's `can` may never list it (8.3) |
-| `Foreign` | Calling Python or JavaScript code, which Kavach cannot check (10.7) |
+| `Foreign` | Calling Python or JavaScript code through a package built on C (10.7), which Kavach cannot check |
 
 Functions list the capabilities they use with `uses`:
 

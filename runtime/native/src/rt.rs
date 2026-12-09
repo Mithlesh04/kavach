@@ -221,13 +221,15 @@ pub(crate) struct TaskPanic(pub(crate) String);
 
 /// Prints `panic: …`. In a spawned task, the panic stops only that task
 /// (spec 9.1): it unwinds to the task's start, which gives `.wait()` the
-/// error `panicked: … at …`. Anywhere else it ends the program with exit
-/// code 101 (spec 5.8).
+/// error `panicked: … at …`; in a library function that can fail, it
+/// unwinds to the function's C entry (`kv_lib_guard`). Anywhere else it
+/// ends the program with exit code 101 (spec 5.8).
 pub fn panic_with(message: &str, line: i32) -> ! {
     crate::rt_tasks::turn();
     let _ = std::io::stdout().flush();
     let (path, line, inside) = panic_location(line);
-    if crate::rt_task_errors::in_spawned_task() {
+    // In a library function that gives errors to C, too (spec 10.10).
+    if crate::rt_task_errors::in_spawned_task() || crate::lib_calls::guarded() {
         eprintln!("panic: {message}\n  at {path}:{line}{inside}");
         let why = format!("panicked: {message} at {path}:{line}");
         kavach_runtime_core::tasks::panic_shown(&why);

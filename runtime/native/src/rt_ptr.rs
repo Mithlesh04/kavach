@@ -253,6 +253,11 @@ pub extern "C-unwind" fn kv_lib_error(error: i64) -> i64 {
     code
 }
 
+/// Keeps `text` as the calling thread's last library error.
+pub(crate) fn set_last_error(text: String) {
+    LAST_ERROR.set(Some(text));
+}
+
 /// `<package>_last_error`: the calling thread's last error as C text,
 /// for `<package>_free`, or null before any.
 #[unsafe(no_mangle)]

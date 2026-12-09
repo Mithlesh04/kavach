@@ -14,6 +14,7 @@ mod distinct;
 mod grouped_sums;
 mod invariant_checks;
 mod library;
+mod library_json;
 mod lower;
 mod lower_agents;
 mod lower_ai;
@@ -123,7 +124,8 @@ mod std_ops;
 mod types;
 mod written_types;
 
-pub use library::{Library, library};
+pub use library::{Library, library, upper_snake};
+pub use library_json::{Crossing, Export, Param};
 pub use lower::{lower, lower_with, lower_with_pipelines};
 
 /// A language feature the native compiler doesn't handle yet.

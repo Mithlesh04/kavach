@@ -1988,6 +1988,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "kavach-bind"
+version = "0.2.0"
+dependencies = [
+ "kavach-lower",
+]
+
+[[package]]
 name = "kavach-checker"
 version = "0.2.0"
 dependencies = [
@@ -2005,6 +2012,7 @@ version = "0.2.0"
 dependencies = [
  "kavach-ai",
  "kavach-ast",
+ "kavach-bind",
  "kavach-driver",
  "kavach-fmt",
  "kavach-interp",

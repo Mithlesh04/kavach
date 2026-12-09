@@ -91,6 +91,10 @@ fn cli() -> ExitCode {
     if let Some(code) = watch::watch(&args) {
         return code;
     }
+    // `--bind <languages>`: a library's bindings (spec 10.10).
+    let Ok((args, bind)) = library::take_bind(args).map_err(|e| fail(&e)) else {
+        return ExitCode::from(2);
+    };
     let args = project::expand(args);
     let (args, compress) = pack::take_flag(args);
     // `--bundle`: an app for this system (spec 10.17).
@@ -149,8 +153,8 @@ fn cli() -> ExitCode {
             let args: Vec<String> = rest.iter().map(|a| a.to_string()).collect();
             command(path, |c| kavach_interp::run_dry_with_args(c, &args))
         }
-        ["build", "--lib", path] => library::build_lib(path, None),
-        ["build", "--lib", path, "-o", dir] => library::build_lib(path, Some(dir)),
+        ["build", "--lib", path] => library::build_lib(path, None, &bind),
+        ["build", "--lib", path, "-o", dir] => library::build_lib(path, Some(dir), &bind),
         ["build", path] => native::build(path, None, compress, bundle),
         ["build", path, "-o", out] => native::build(path, Some(out), compress, bundle),
         ["run", path, rest @ ..] if !path.starts_with("--") => {

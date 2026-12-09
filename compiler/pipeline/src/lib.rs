@@ -35,7 +35,15 @@ pub fn options(path: &Path) -> Result<Options, String> {
 /// program checked (`check`). An error is a file or setting that can't be
 /// read, or an app setting that is wrong (spec 10.17).
 pub fn check_file(path: &str, library: bool) -> Result<Compiled, String> {
+    check_file_with(path, library, "")
+}
+
+/// As `check_file`, with `extra` added at the end of `path`'s text: a
+/// library's JSON wrappers (decision 0221), so the file's own lines keep
+/// their numbers.
+pub fn check_file_with(path: &str, library: bool, extra: &str) -> Result<Compiled, String> {
     let src = std::fs::read_to_string(path).map_err(|e| format!("can't read {path}: {e}"))?;
+    let src = format!("{src}{extra}");
     let file = Path::new(path);
     let full = std::fs::canonicalize(file).unwrap_or_else(|_| file.to_path_buf());
     if let Some(root) = full.ancestors().find(|d| d.join("kavach.toml").is_file()) {
@@ -44,7 +52,13 @@ pub fn check_file(path: &str, library: bool) -> Result<Compiled, String> {
     let mut options = options(file)?;
     options.library = library;
     app_info(file)?;
-    Ok(check(file, &src, options))
+    if extra.is_empty() {
+        return Ok(check(file, &src, options));
+    }
+    let mut sources = kavach_driver::project_sources(file)
+        .unwrap_or_else(|| vec![Source::single(&file.to_string_lossy(), &src)]);
+    sources[0].text = src;
+    Ok(check_sources(sources, options))
 }
 
 /// The program `path` belongs to, checked with `options` as

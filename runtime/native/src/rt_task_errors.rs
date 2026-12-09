@@ -234,6 +234,19 @@ pub(crate) fn panicked(task: i64, payload: Box<dyn std::any::Any + Send>) {
     }
 }
 
+/// A library call's panic, caught at its exported function (spec 10.10,
+/// decision 0221): what the unwound calls held is let go of and their
+/// `drop`s run, as for a task. Gives the panic's text.
+pub(crate) fn lib_call_panicked(payload: Box<dyn std::any::Any + Send>) -> String {
+    PANICKED.store(true, std::sync::atomic::Ordering::Relaxed);
+    let why = panic_text(payload);
+    crate::rt_tasks::MARKS.with(|m| m.borrow_mut().clear());
+    crate::send::let_go_after_panic();
+    crate::rt_gpu::later::let_go_after_panic(0);
+    drops_after_panic();
+    why
+}
+
 /// What a cancelled task leaves for whoever waits for it: an error, the
 /// time limit's when its time ran out (`within`). (Its body handed over
 /// a placeholder, 0, which holds nothing.)

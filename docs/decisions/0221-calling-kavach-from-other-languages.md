@@ -1,6 +1,6 @@
 # 0221. Calling Kavach from other languages, and them from Kavach
 
-- **Status:** Proposed (for a maintainer's review)
+- **Status:** Accepted (a maintainer's choices, 2026-12-10)
 - **Date:** 2026-12-10
 - **Builds on:** [decision 0026](0026-a-library-for-other-languages.md) (`kavach build --lib`), [decision 0035](0035-library-calls-overlap.md) (calls from many threads), [decision 0065](0065-a-panic-stops-only-its-task.md) and [decision 0160](0160-a-panic-frees-what-its-task-held.md) (a panic stops only its task); spec [10.7](../spec/10-modules-and-packages/07-interop.md), [10.10](../spec/10-modules-and-packages/10-a-library-for-other-languages.md)
 
@@ -82,23 +82,24 @@ The host is native code in the same process: it can already do anything the libr
 
 ## Decision
 
-**Reuse `kavach build --lib` and the C ABI; add generated bindings and a contained panic; add nothing new for Kavach calling others.**
+**Reuse `kavach build --lib` and the C ABI; add generated bindings, a contained panic and JSON for other values; add nothing new for Kavach calling others.** A maintainer answered the questions on 2026-12-10: Node.js through `koffi`; panics caught only in exports with `!`; JSON for lists, dicts and records now; `extern python` and `extern js` become packages.
 
-1. **Bindings (option B).** `kavach build --lib --bind <language>` (several separated by commas) writes, beside the library and its header, one source file per language that uses only what the language ships with: `<package>.py` (`ctypes`), `<Package>.cs` (`LibraryImport`), `<Package>.java` (FFM), `<package>.go` (cgo). Each loads the library, declares each export with its types, copies text in, copies text out and frees it with `<package>_free`, and turns an error code into the language's own error: a Python exception, a C# or Java exception, Go's `(T, error)`, each naming the variant and holding `<package>_last_error()`'s text. A flag of `--lib`, not a separate command: the bindings come from the same build as the library, so they never disagree with it. The emitters read the description the header is made from (`compiler/lower/src/library.rs`).
-2. **A contained panic (option B).** A panic in an export with `!` stops only that call: the export returns `<PACKAGE>_PANICKED` (-1, named in the header), `<package>_last_error()` gives `panicked: <message> at <file>:<line>`, and the library's lock is let go of. LLVM-built libraries only; a Cranelift-built library, and an export without `!`, end the process as today.
-3. **Capabilities (option A).** An export runs with what its `uses` clause lists; the host is the program's owner. The header shows it in a comment above each function, and the bindings in their doc comments. `kavach build --lib` prints each export's capabilities, and `kavach audit` lists them as it lists `main`'s.
-4. **Values (options A and B now, C later).** Records of C types cross by value, as `extern c` passes them. Every crossing is a copy: Kavach never lends the host a value it owns, and the host frees what it is given with `<package>_free`. A `Ptr` stays the one exception, under the program's own promise. JSON text for other values waits for a host that needs it.
-5. **Kavach calling others (options A, B, C).** No new mechanism: the C ABI for libraries in the same process, `std.process` with JSON for a program in any language, HTTP and gRPC for services. Embedding a runtime (option D) stays in Phase 3 as `extern python` and `extern js`, and when it comes, it is built on `extern c library` in a package, not in the compiler.
-6. **Node.js** gets bindings once a maintainer chooses its way (question 1, below); until then it uses the header through any FFI package.
+1. **Bindings (option B).** `kavach build --lib --bind <languages>` (several separated by commas) writes, beside the library and its header, one source file per language: `<package>.py` (`ctypes`), `<Package>.cs` (`DllImport`), `<Package>.java` (FFM), `<package>.go` (cgo) and `<package>.js` (the npm package `koffi`, the one outside package, as Node.js has no FFI of its own). Each loads the library, declares each export with its types, copies text in, copies text out and frees it with `<package>_free`, turns JSON text into the language's own values, and turns an error code into the language's own error: a Python exception, a C# or Java exception, a JavaScript `Error`, Go's `(T, error)`, each naming the variant and holding `<package>_last_error()`'s text. A flag of `--lib`, not a separate command: the bindings come from the same build as the library, so they never disagree with it. The emitters live in `interop/bind/` and read the description the header is made from (`compiler/lower/src/library.rs`).
+2. **A contained panic (option B).** A panic in an export with `!` stops only that call: the export returns `<PACKAGE>_PANICKED` (-1, named in the header), `<package>_last_error()` gives `panicked: <message> at <file>:<line>`, what the call held is let go of, and the library's lock is given back. The export runs the call through the runtime's `kv_lib_guard`, which catches the unwinding before it reaches the caller's frames. LLVM-built libraries only; in a Cranelift-built library, and in an export without `!`, a panic ends the process as before.
+3. **Capabilities (option A).** An export runs with what its `uses` clause lists; the host is the program's owner. The header shows it in a comment above each function, and the bindings in their doc comments.
+4. **Values (options A and C).** Numbers, `Bool`, `Ptr` and text cross as before. Every other value, a record, a list, a dict, an optional or a union, crosses as UTF-8 JSON text: `kavach build --lib` adds a wrapper function for each such export that decodes its JSON arguments with `json.decode<T>` (a panic when the text isn't JSON of `T`) and gives its value through `json.stringify`. A function whose wrapper doesn't compile, because a value has no JSON form, isn't exported, and the build says why. Every crossing is a copy: Kavach never lends the host a value it owns. A `Ptr` stays the one exception, under the program's own promise.
+5. **Kavach calling others (options A, B, C).** No new mechanism: the C ABI for libraries in the same process, `std.process` with JSON for a program in any language, HTTP and gRPC for services. Embedding a runtime (option D) leaves the language: `extern python` and `extern js` are removed from spec 10.7, and calling Python or JavaScript in the same process becomes a package built on `extern c library` (CPython's C API, Node-API).
+
+Not yet: records of C types by value, as a C `struct` (option B of values); they cross as JSON for now.
 
 ## Consequences
 
-- Python, C#, Java and Go programs call a Kavach library with one import and no glue of their own.
+- Python, C#, Java, Go and Node.js programs call a Kavach library with one import and no glue of their own.
 - A server in another language survives a bug in a Kavach function that can fail.
-- Four emitters to keep, one per language, each a few hundred lines of Rust: one file per language in a new crate, `interop/bind/`.
-- Each emitter needs a test that runs the language itself: Python, .NET, a JDK 22 or later, and Go, on the build box, not on every contributor's machine. A missing language is a failing test there, never a skipped one.
-- The export's C function catches unwinding, and must never let it reach the host's frames, which would be undefined behaviour.
-- `extern python` and `extern js` keep their place in 10.7 for Phase 3.
+- Five emitters to keep, one file per language, in `interop/bind/`.
+- Each emitter has a test that runs the language itself (`tools/cli/tests/bindings.rs`): Python everywhere; Node.js with `koffi`, Go, .NET and a JDK 22 or later on Linux, on the build box. A missing language is a failing test there, never a skipped one.
+- A JSON value costs a copy and a parse on each call; numbers and text cost what they did.
+- `Foreign`, the capability for calling Python and JavaScript, stays for those packages.
 
 ## Alternatives considered
 
@@ -110,9 +111,9 @@ The host is native code in the same process: it can already do anything the libr
 - **Handles to Kavach values:** counts kept across the boundary, and a forgotten release leaks; copies are simpler and safe.
 - **Embedding Python, Java or Node.js now:** each runtime's threads, versions and lock; and `std.process` with JSON already reaches them, with crash isolation.
 
-## Questions for a maintainer
+## Questions answered (2026-12-10)
 
-1. **Node.js:** a generated Node-API addon in C (needs `node-gyp` and a C compiler on the user's machine), or JavaScript for the npm package `koffi` (an outside dependency of the user's program), or nothing until Node ships an FFI of its own?
-2. **Panics:** contain them only in exports with `!` (recommended), or change every export to return a status code?
-3. **Values:** is JSON text for records, lists and maps wanted now, or only when a host asks for it (recommended)?
-4. **Embedding:** keep `extern python` and `extern js` in the spec for Phase 3, or remove them in favour of packages built on `extern c library`?
+1. **Node.js:** through the npm package `koffi`.
+2. **Panics:** caught only in exports with `!`; in others a panic ends the process.
+3. **Values:** JSON text for lists, dicts and nested records now, with C types as before.
+4. **Embedding:** `extern python` and `extern js` are removed from the spec; they become packages built on `extern c library`.

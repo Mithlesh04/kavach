@@ -51,6 +51,9 @@ pub fn build_library(
     free: &str,
     last_error: &str,
 ) -> Result<(), String> {
+    if cranelift_only() {
+        return kavach_backend_cranelift::build_library(program, out, free, last_error);
+    }
     match kavach_backend_llvm::library::build_library(program, out, free, last_error) {
         Ok(()) => Ok(()),
         Err(kavach_backend_llvm::NotBuilt::Failed(e)) => Err(e),

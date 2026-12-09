@@ -1,0 +1,14 @@
+[package]
+name = "kavach-bind"
+description = "Bindings of a Kavach library for Python, C#, Java, Go and Node.js"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+kavach-lower = { path = "../../compiler/lower" }
+
+[lints]
+workspace = true

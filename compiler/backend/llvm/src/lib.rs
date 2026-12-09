@@ -26,6 +26,7 @@ mod inout;
 mod ir_checks;
 mod json;
 pub mod library;
+mod library_guard;
 mod lists;
 mod maps;
 mod module;

@@ -91,6 +91,9 @@ out = ctypes.c_void_p()
 print(lib.geometry_label(40, ctypes.byref(out)), ctypes.string_at(out.value).decode('utf-8'), flush=True)
 lib.geometry_free(out)
 print(lib.geometry_label(40, None), lib.geometry_label(-5, None), flush=True)
+lib.geometry_total.argtypes = [ctypes.c_char_p]
+lib.geometry_total.restype = ctypes.c_int64
+print(lib.geometry_total(b'[1, 2, 3]'), flush=True)
 ";
 
 #[test]
@@ -109,10 +112,6 @@ fn other_languages_call_a_kavach_library() {
         .unwrap();
     let said = String::from_utf8_lossy(&built.stderr);
     assert!(built.status.success(), "{said}");
-    assert!(
-        said.contains("not exported: `total`: it takes `[Int]`"),
-        "{said}"
-    );
     let out = dir.join(".kavach/lib");
     let header = std::fs::read_to_string(out.join("geometry.h")).unwrap();
     for line in [
@@ -126,13 +125,13 @@ fn other_languages_call_a_kavach_library() {
         "int32_t geometry_check_age(int64_t age, int64_t* result);",
         "int32_t geometry_label(int64_t age, char** result);",
         "char* geometry_last_error(void);",
+        "#define GEOMETRY_PANICKED -1",
+        "/* JSON text: xs: [Int] */\nint64_t geometry_total(const char* xs);",
+        "/* uses Console */\nint64_t geometry_fib(int64_t n);",
     ] {
         assert!(header.contains(line), "{header}");
     }
-    assert!(
-        !header.contains("helper") && !header.contains("total"),
-        "{header}"
-    );
+    assert!(!header.contains("helper"), "{header}");
     let file = if cfg!(windows) {
         "geometry.dll"
     } else {
@@ -151,7 +150,7 @@ fn other_languages_call_a_kavach_library() {
     assert_eq!(
         String::from_utf8_lossy(&ran.stdout).replace("\r\n", "\n"),
         "7.0\nfib(50) from Kavach\n12586269025\nFalse True\nhello Zoë, 3 letters\n\
-         0 30\n2 TooOld(age: 200)\n1\n0 age 40\n0 1\n",
+         0 30\n2 TooOld(age: 200)\n1\n0 age 40\n0 1\n6\n",
         "{said}"
     );
     std::fs::remove_dir_all(&dir).unwrap();
@@ -216,7 +215,9 @@ print('failed', lib.back_outer(sys.argv[1].encode('utf-8'), None), flush=True)
 /// Each call back in gets its own stack below where it began, and gives
 /// the outer call its own limit back as it leaves (spec 10.10, 3.8): the
 /// outer call's endless recursion is a panic, not a crash past the
-/// thread's stack, however often it called back in on the way down.
+/// thread's stack, however often it called back in on the way down. The
+/// panic unwinds past the frames the calls back in left, to `outer`'s
+/// export.
 #[test]
 fn a_call_back_in_gives_the_outer_call_its_stack_limit_back() {
     let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
@@ -261,6 +262,13 @@ fn a_call_back_in_gives_the_outer_call_its_stack_limit_back() {
             said.contains("panic: stack overflow: calls are nested too deeply"),
             "{backend}: {out}{said}"
         );
-        assert_eq!(ran.status.code(), Some(101), "{backend}: {out}{said}");
+        // Through LLVM, `outer` can fail: its panic is its error -1
+        // (decision 0221). Cranelift's code can't unwind: it ends.
+        if backend == "llvm" {
+            assert!(out.contains("failed -1"), "{backend}: {out}{said}");
+            assert_eq!(ran.status.code(), Some(0), "{backend}: {out}{said}");
+        } else {
+            assert_eq!(ran.status.code(), Some(101), "{backend}: {out}{said}");
+        }
     }
 }
