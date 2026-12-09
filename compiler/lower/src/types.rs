@@ -246,6 +246,7 @@ impl Lowerer<'_> {
                     name,
                     fields,
                     drop: false,
+                    columns: false,
                 })
             }
             // A generic parameter of the function being lowered.
@@ -373,6 +374,7 @@ impl Lowerer<'_> {
                 name: decl.name.name.clone(),
                 fields,
                 drop: self.c.drop_types.contains(&def),
+                columns: decl.implements.iter().any(columns_marker),
             }),
             TypeBody::Union(vs) => vs
                 .iter()
@@ -398,5 +400,34 @@ impl Lowerer<'_> {
         let shape = shape?;
         self.shapes.list[id as usize] = shape;
         Ok(Type::Ref(id))
+    }
+}
+
+/// Whether `t`, after a type's `:`, is the prelude's `Columns` (spec 2.26).
+fn columns_marker(t: &ast::TypeExpr) -> bool {
+    matches!(&t.kind, ast::TypeKind::Named { path, .. }
+        if path.segments.len() == 1 && path.segments[0].name == "Columns")
+}
+
+#[cfg(test)]
+mod tests {
+    use kavach_kir::ir::Shape;
+
+    /// `type P: Columns` reaches KIR (spec 2.26); a record without it
+    /// doesn't.
+    #[test]
+    fn a_columns_record_is_marked() {
+        let src = "type P: Columns {\n    x: Float\n}\n\ntype Q {\n    x: Float\n}\n\nfn main() {\n    const ps = [P(x: 1.0)]\n    const qs = [Q(x: 2.0)]\n    print(`{ps.len()} {qs.len()}`)\n}\n";
+        let c = kavach_driver::compile(src, "t.kav", Default::default());
+        let program = crate::lower(&c).expect("lowers");
+        let marks: Vec<(String, bool)> = (program.shapes.iter())
+            .filter_map(|s| match s {
+                Shape::Record { name, columns, .. } => Some((name.clone(), *columns)),
+                _ => None,
+            })
+            .filter(|(name, _)| name == "P" || name == "Q")
+            .collect();
+        assert_eq!(marks.len(), 2, "{marks:?}");
+        assert!(marks.iter().all(|(name, cols)| (name == "P") == *cols));
     }
 }

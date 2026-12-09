@@ -145,6 +145,9 @@ pub fn item_owned(p: i64, i: usize) -> i64 {
             }
             slot
         }
+        _ if crate::flat::columns(ty) => {
+            crate::flat::box_item(crate::flat::item_type(ty), &crate::columns::item(p, i))
+        }
         w => crate::flat::box_item(crate::flat::item_type(ty), &slots(p)[i * w..(i + 1) * w]),
     }
 }
@@ -231,7 +234,9 @@ pub fn items_of(p: i64) -> Items {
             boxed: false,
         },
         w => Items {
-            slots: crate::flat::box_all(crate::flat::item_type(ty), slots(p), w),
+            slots: crate::flat::with_rows(p, |rows| {
+                crate::flat::box_all(crate::flat::item_type(ty), rows, w)
+            }),
             boxed: true,
         },
     }

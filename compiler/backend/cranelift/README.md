@@ -49,6 +49,7 @@ Text constants are placed in the module's data, never as addresses from the comp
 | `src/stack.rs` | The stack check before each call (spec 3.8): the runtime's one limit while tasks take turns, or each thread's, read once on entry, in a program with `spawn cores` (spec 9.8) |
 | `src/text_lists.rs` | Lists of text: items through the runtime, the length of short ASCII text read from the item's tag |
 | `src/flat.rs` | Flat lists of plain records: fields read and written in the list's buffer ([design](../../../docs/architecture/flat-lists.md)) |
+| `src/columns.rs` | Lists of `Columns` records, each field in a column: item views with a stride (spec 2.26) |
 
 Windows and Linux (x86-64) are tested; macOS is not yet.
 

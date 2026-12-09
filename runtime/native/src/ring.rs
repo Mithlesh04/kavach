@@ -101,6 +101,14 @@ pub(crate) fn push_full(p: i64, item: u64, n: usize) {
     if let size @ 1.. = crate::flat::item_size(ty) {
         return push_packed(p, item, n, size);
     }
+    // A ring by columns (spec 2.26) has no window: its items move down one.
+    if crate::flat::columns(ty) {
+        let w = width(p);
+        return crate::lists::with_words(p, |rows| {
+            rows.drain(..w);
+            crate::flat::unbox_into(item as i64, rows);
+        });
+    }
     let w = width(p);
     let (start, mut buf) = match buffer(p) {
         Some((base, room)) => {

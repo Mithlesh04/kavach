@@ -14,12 +14,19 @@ Two ways to ask for it were on the table: (a) a marker on the type, `type Partic
 
 1. **`Columns` is a built-in interface with no methods** (spec 2.26), written on the type's declaration, like `Drop`. It changes only the layout: results never change, in either engine.
 2. **Only records of plain fields** (numbers other than `Decimal` and `BigInt`, `Bool`, `Char`): the fields a flat list already keeps in place. Not with `Drop`, not through `extend`. Each is a compile error.
-3. **The layout in native code** (not built yet). A list of a `Columns` type keeps `cap × width` words: field `k` of item `i` is word `k × cap + i`, so each field is one column, `cap` items long. Length and capacity still count items, so `len()` and bounds checks don't change.
+3. **The layout in native code** (built 2026-12-10). A list of a `Columns` type keeps `cap × width` words: field `k` of item `i` is word `k × cap + i`, so each field is one column, `cap` items long. Length and capacity still count items, so `len()` and bounds checks don't change.
    - **Generated code** finds a field at `ptr + (k × cap + i) × 8`. `push` with room stores each field in its column; growing moves each column to its place in the larger buffer. A `for` variable's view of an item (flat lists' *view*) steps by `cap × 8` from one field to the next instead of by 8.
+   - **One field changed is one store:** `xs[i].x = v` writes only `x`'s column. `sroa` (`compiler/passes/src/sroa.rs`) leaves such a change as it is, instead of reading the item out and storing it back whole, which would write every column.
+   - **No limit of 8 fields**, the limit of a flat list by rows: a column costs nothing when a loop doesn't read it.
    - **The run-time library** speaks rows to its generic code: making a list from words takes rows and lays out columns, and printing, comparing, JSON, sorting, slices, copies, sending to a task and the GPU's upload read rows (`flat::rows`). Setting, swapping and cutting items address the columns in place.
    - **A ring** of such a type has no window: a push onto a full ring moves each column down one item.
-   - **Which types:** a marker shape in KIR (`Shape::Columns(record)`) beside the record's, read by `kavach_kir::columns(shapes, list)` next to `flat_width`, so no `Shape::Record` literal changes.
-4. **Order of work.** The spec, the marker and its checks come first (this record). The layout follows task T-G-28 (small records kept as plain values), which rewrites the LLVM backend's paths that read and store flat items field by field (`records.rs`, `stmt/raw.rs`): the columns hook into those same paths.
+   - **The GPU** takes such a list one object an item, as it takes records of more than 8 fields (`flat::row_width`): never kept on the GPU between runs, for now.
+   - **Which types:** `Shape::Record` has a `columns` flag, read by `kavach_kir::columns(shapes, list)` next to `flat_width`.
+4. **Order of work.** The spec, the marker and its checks came first; the layout followed T-G-28 (small records kept as plain values), whose LLVM paths that read and store flat items field by field (`records.rs`, `stmt/raw.rs`) it uses.
+
+## Measured
+
+Build server (Linux, other jobs running), one core each (`taskset`), best of 9 in 3 rounds, LLVM build, `benchmarks/math` `particles`: Kavach by columns 442 ms, by rows 635 ms; C++ (`g++ -O2`) struct of arrays 384 ms, array of structs 714 ms. Same output (709300) from all four.
 
 ## Consequences
 

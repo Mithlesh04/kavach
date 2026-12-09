@@ -141,7 +141,9 @@ impl Writer {
     }
 
     fn list(&mut self, p: i64, ty: Type, item: Type, level: usize) {
-        let words = slots(p);
+        // A list by columns (spec 2.26) is written from its rows.
+        let rows = flat::columns(ty).then(|| crate::columns::rows(p));
+        let words = rows.as_deref().unwrap_or_else(|| slots(p));
         if flat::is_text(ty) {
             let width = flat::width(ty);
             self.array(words.len() / width, level, |w, i| {

@@ -89,6 +89,10 @@ fn exactly(words: &[u64], room: usize) -> Vec<u64> {
 #[allow(unsafe_code)]
 pub fn with_words<R>(p: i64, f: impl FnOnce(&mut Vec<u64>) -> R) -> R {
     crate::ring::settle(p);
+    // A list by columns (spec 2.26) is changed as rows.
+    if crate::flat::columns(obj(p).ty()) {
+        return crate::columns::with_words(p, f);
+    }
     let width = crate::flat::width(obj(p).ty()).max(1);
     let l = list_mut(p);
     // SAFETY: a list's `ptr`, `len` and `cap` (in items of `width` words)
@@ -219,6 +223,10 @@ pub fn swap_checked(p: i64, i: i64, j: i64, line: i32) -> i64 {
         });
         return q;
     }
+    if crate::flat::columns(ty) {
+        crate::columns::swap(q, i, j);
+        return q;
+    }
     let width = crate::flat::width(ty).max(1);
     let words = crate::heap::slots_mut(q);
     for k in 0..width {
@@ -240,6 +248,12 @@ pub fn truncate_list(p: i64, n: usize) {
         with_packed(p, |_, w| {
             (n..len).for_each(|i| crate::flat::set_item(w, i, size, 0))
         });
+        list_mut(p).len = n;
+        return;
+    }
+    // A list by columns holds only numbers: its columns stay where they
+    // are, the items past `n` unread.
+    if crate::flat::columns(ty) {
         list_mut(p).len = n;
         return;
     }

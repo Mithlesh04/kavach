@@ -85,7 +85,12 @@ fn scalarize_once(
     let flat: Vec<bool> = (f.locals.iter())
         .map(|t| kavach_kir::flat_width(shapes, *t) > 0)
         .collect();
-    rewrite::take_flat_items(f, &flat);
+    // A field set on an item of a list by columns stays one store into its
+    // column (spec 2.26): the item isn't taken out and stored back whole.
+    let rows: Vec<bool> = (f.locals.iter().zip(&flat))
+        .map(|(t, flat)| *flat && !kavach_kir::columns(shapes, *t))
+        .collect();
+    rewrite::take_flat_items(f, &rows);
     let field_types = |l: Local| -> Option<Vec<Type>> {
         let Type::Ref(id) = f.locals[l as usize] else {
             return None;

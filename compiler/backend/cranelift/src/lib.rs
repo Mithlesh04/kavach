@@ -15,6 +15,7 @@ mod bytes;
 mod c_calls;
 mod calls;
 mod codegen;
+mod columns;
 mod data;
 mod errors;
 mod fallback;
@@ -365,6 +366,8 @@ pub(crate) fn compile(
             steady: vec![None; f.locals.len()],
             unchecked: Vec::new(),
             text_views: vec![false; f.locals.len()],
+            col_views: Default::default(),
+            col_locals: vec![None; f.locals.len()],
             fallbacks: Vec::new(),
         };
         // A closure's function borrows its closure and the captures it

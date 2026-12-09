@@ -58,6 +58,7 @@ pub extern "C-unwind" fn kv_init(p: i64, i: i64, slot: i64) {
     }
     match crate::flat::width(obj(p).ty()) {
         0 => crate::heap::slots_mut(p)[i as usize] = slot as u64,
+        _ if crate::flat::columns(obj(p).ty()) => crate::columns::store(p, i as usize, slot),
         w => {
             let at = i as usize * w;
             crate::flat::store(&mut crate::heap::slots_mut(p)[at..at + w], slot);

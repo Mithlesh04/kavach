@@ -51,9 +51,11 @@ impl FnEmit<'_> {
         obj
     }
 
-    /// Field `i` of fixed object `obj` as a slot (borrowed).
+    /// Field `i` of fixed object `obj`, or of a view, as a slot
+    /// (borrowed).
     pub(crate) fn field(&mut self, obj: &str, i: u32) -> String {
-        self.load_item_at(obj, FIELDS + 8 * i as i32)
+        let (at, off) = self.field_at(obj, i);
+        self.load_item_at(&at, off)
     }
 
     /// `x.f`: field `f` of `x` as an owned value of type `ty`.
@@ -115,30 +117,46 @@ impl FnEmit<'_> {
         self.val(format!("sub i64 {addr}, {FIELDS}"))
     }
 
-    /// Stores `fields` into the item at `addr`, through its view as reads
-    /// go, so LLVM sees one address for a field written and then read
-    /// (read back through another, it stalled on the store, 2026-12-09).
-    pub(crate) fn store_flat(&mut self, addr: &str, fields: &[String]) {
-        let view = self.flat_view(addr);
+    /// Stores `fields` into the item `view` shows, through the view as
+    /// reads go, so LLVM sees one address for a field written and then
+    /// read (read back through another, it stalled on the store,
+    /// 2026-12-09).
+    pub(crate) fn store_flat(&mut self, view: &str, fields: &[String]) {
         for (k, f) in fields.iter().enumerate() {
-            self.store_item_at(f, &view, FIELDS + 8 * k as i32);
+            let (at, off) = self.field_at(view, k as u32);
+            self.store_item_at(f, &at, off);
         }
     }
 
-    /// `list[i] = item` into a flat list's buffer `ptr`, proven in range
-    /// and unshared for the whole loop (`raw_set_targets`): the item's
-    /// fields go straight in, with no object made.
-    pub(crate) fn raw_flat_set(&mut self, ptr: &str, i: &str, item: &Expr, width: usize) {
-        let fields = self.flat_fields(item, width);
-        let addr = self.flat_addr(ptr, i, width);
-        self.store_flat(&addr, &fields);
+    /// `l[i] = item` into a flat list's buffer `ptr`, proven in range and
+    /// unshared for the whole loop (`raw_set_targets`): the item's fields
+    /// go straight in, with no object made; into a list by columns, only
+    /// the field that changed (`one_field`).
+    pub(crate) fn raw_flat_set(
+        &mut self,
+        l: kavach_kir::Local,
+        ptr: &str,
+        set: (&Expr, &str),
+        item: &Expr,
+        ty: Type,
+    ) {
+        let (index, i) = set;
+        let list = self.load_local(l).expect("a list");
+        if let Some((k, v)) = self.one_field(l, index, item) {
+            let slot = self.slot_of(v);
+            let view = self.item_view(&list, ptr, i, ty);
+            let (at, off) = self.field_at(&view, k);
+            return self.store_item_at(&slot, &at, off);
+        }
+        let fields = self.flat_fields(item, self.flat_width(ty));
+        let view = self.item_view(&list, ptr, i, ty);
+        self.store_flat(&view, &fields);
     }
 
-    /// A new object of type `item` with the `width` fields at `addr`.
-    pub(crate) fn flat_box(&mut self, addr: &str, item: Type, width: usize) -> String {
-        let fields: Vec<String> = (0..width)
-            .map(|k| self.load_item_at(addr, 8 * k as i32))
-            .collect();
+    /// A new object of type `item` with the `width` fields of the item
+    /// `view` shows.
+    pub(crate) fn flat_box(&mut self, view: &str, item: Type, width: usize) -> String {
+        let fields: Vec<String> = (0..width as u32).map(|k| self.field(view, k)).collect();
         self.new_fixed(item, &fields)
     }
 
@@ -175,7 +193,6 @@ impl FnEmit<'_> {
         ty: Type,
         line: u32,
     ) -> String {
-        let width = fields.len();
         let result = self.slot(Type::I64);
         let (room_check, fast, rare, done) =
             (self.label(), self.label(), self.label(), self.label());
@@ -188,8 +205,8 @@ impl FnEmit<'_> {
         self.cond_br(&room, &fast, &rare);
         self.start(&fast);
         let buffer = self.load_at(list, PTR);
-        let addr = self.flat_addr(&buffer, &len, width);
-        self.store_flat(&addr, fields);
+        let view = self.item_view(list, &buffer, &len, ty);
+        self.store_flat(&view, fields);
         let more = self.val(format!("add i64 {len}, 1"));
         self.store_at(&more, list, LEN);
         self.ins(format!("store i64 {list}, ptr {result}"));
@@ -218,6 +235,10 @@ impl FnEmit<'_> {
         if width == 0 || !is_l {
             return false;
         }
+        if let Some((k, v)) = self.one_field(l, &args[1], &args[2]) {
+            self.set_one_field(l, &args[1], k, v, value.ty);
+            return true;
+        }
         // The index and the fields first: they may read the list.
         let index = self.slot_of(&args[1]);
         let fields = self.flat_fields(&args[2], width);
@@ -233,8 +254,8 @@ impl FnEmit<'_> {
         self.cond_br(&inside, &fast, &rare);
         self.start(&fast);
         let buffer = self.load_at(&list, PTR);
-        let addr = self.flat_addr(&buffer, &index, width);
-        self.store_flat(&addr, &fields);
+        let view = self.item_view(&list, &buffer, &index, value.ty);
+        self.store_flat(&view, &fields);
         self.ins(format!("store i64 {list}, ptr {result}"));
         self.br(&done);
         self.start(&rare);

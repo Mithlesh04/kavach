@@ -15,6 +15,7 @@ mod branches;
 mod bytes;
 mod calls;
 mod check;
+mod columns;
 mod data;
 mod debug;
 mod expr;

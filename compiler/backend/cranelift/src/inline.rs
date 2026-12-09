@@ -132,9 +132,11 @@ impl FnGen<'_, '_> {
         self.unpack(slot, ty)
     }
 
-    /// Field `i`, of type `ty`, of fixed object `p` (borrowed).
+    /// Field `i`, of type `ty`, of fixed object `p` (borrowed), or of a
+    /// view (`columns.rs`).
     pub(crate) fn field_value(&mut self, p: Value, i: u32, ty: Type) -> Value {
-        self.typed_load(p, FIELDS + 8 * i as i32, ty)
+        let (at, off) = self.field_at(p, i);
+        self.typed_load(at, off, ty)
     }
 
     /// An index out of range of a list with `len` items: a panic. Only a
@@ -159,9 +161,10 @@ impl FnGen<'_, '_> {
         matches!(t, Type::Ref(id) if matches!(self.shapes[id as usize], Shape::Union { .. }))
     }
 
-    /// Field `i` of fixed object `p` (borrowed).
+    /// Field `i` of fixed object `p` (borrowed), or of a view.
     pub(crate) fn field(&mut self, p: Value, i: u32) -> Value {
-        self.load(p, FIELDS + 8 * i as i32)
+        let (at, off) = self.field_at(p, i);
+        self.load(at, off)
     }
 
     /// Stores `v` into field `i` of a new fixed object `p`.

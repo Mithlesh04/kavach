@@ -64,6 +64,22 @@ long:   [pointer to a text object | 0]
 
 The code is in [runtime/native/src/text_items.rs](../../runtime/native/src/text_items.rs) and [compiler/backend/cranelift/src/text_lists.rs](../../compiler/backend/cranelift/src/text_lists.rs).
 
+## Lists by columns
+
+A record type that implements `Columns` (spec [2.26](../spec/02-types/26-column-layouts.md), [decision XXXX](../decisions/XXXX-column-layouts.md)) is flat in another order: each field is a column of its own, as C++'s struct of arrays.
+
+```
+by rows:     [x0 y0 x1 y1 x2 y2 …]
+by columns:  [x0 x1 x2 … (cap) | y0 y1 y2 … (cap)]
+```
+
+- The buffer holds `cap × width` words, all set: field `k` of item `i` is word `k × cap + i`. There is no limit of 8 fields.
+- Generated code reads a field at `ptr + (k × cap + i) × 8`. A view of an item is the address of its first field minus the header size, as for rows, but its fields are `cap × 8` bytes apart: the backends keep that *stride* beside each view (`columns.rs` in each), and a `for` variable's views get it from the loop.
+- `xs[i].x = v` writes only `x`'s column: `sroa` leaves such a field change as it is, and the backends store the one field (`one_field`).
+- The runtime's generic code reads rows: `columns::rows` gathers them, and `new_obj` lays out the rows it is given as columns. Growing a list moves each column (`columns::with_words`). A ring by columns has no window: a push onto a full ring moves each column down one item. The GPU takes such a list one object an item, as records of more than 8 fields (`flat::row_width`).
+
+The code is in [runtime/native/src/columns.rs](../../runtime/native/src/columns.rs), [compiler/backend/llvm/src/columns.rs](../../compiler/backend/llvm/src/columns.rs) and [compiler/backend/cranelift/src/columns.rs](../../compiler/backend/cranelift/src/columns.rs). Times in [benchmarks/math](../../benchmarks/math/README.md#lists-by-columns-particles).
+
 ## Results
 
 Times in [benchmarks/loops](../../benchmarks/loops/README.md).

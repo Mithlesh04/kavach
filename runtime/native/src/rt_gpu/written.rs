@@ -43,7 +43,7 @@ fn before_set(list: i64, i: i64) -> Option<i64> {
     let ty = obj(list).ty();
     let width = match crate::flat::item_size(ty) {
         4 => 1,
-        _ => crate::flat::width(ty),
+        _ => crate::flat::row_width(ty),
     };
     let copy = (width > 0)
         .then(|| kavach_runtime_gpu::slice(&items, 0, 1, n, width).ok())
@@ -67,10 +67,10 @@ pub(super) fn send(list: i64, items: &kavach_runtime_gpu::Resident, ranges: &[(u
     let item = crate::flat::item_type(ty);
     let width = match crate::flat::item_size(ty) {
         4 => 1,
-        _ => crate::flat::width(ty).max(1),
+        _ => crate::flat::row_width(ty).max(1),
     };
     for &(from, to) in ranges {
-        let bytes: Vec<u8> = match (crate::flat::item_size(ty), crate::flat::width(ty)) {
+        let bytes: Vec<u8> = match (crate::flat::item_size(ty), crate::flat::row_width(ty)) {
             (4, _) => as_bytes(crate::heap::slots(list))[from * 4..to * 4].to_vec(),
             (_, w @ 1..) => (crate::heap::slots(list)[from * w..to * w].iter())
                 .enumerate()

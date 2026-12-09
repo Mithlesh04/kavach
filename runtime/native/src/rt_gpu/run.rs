@@ -123,7 +123,7 @@ fn words_per_item(l: i64) -> Option<usize> {
     if crate::flat::item_size(ty) == 4 {
         return Some(1);
     }
-    let width = crate::flat::width(ty);
+    let width = crate::flat::row_width(ty);
     (width > 0 && !crate::flat::is_text(ty)).then_some(width)
 }
 

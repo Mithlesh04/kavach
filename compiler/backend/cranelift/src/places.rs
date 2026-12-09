@@ -75,9 +75,7 @@ impl FnGen<'_, '_> {
         if !self.known_in_range(base, i) {
             self.check_index(view, index, e.line);
         }
-        let width = self.flat_width(base.ty);
-        let addr = self.flat_addr(view.0, index, width);
-        self.flat_view(addr)
+        self.item_view(obj, view.0, index, base.ty)
     }
 
     /// The value of a place (see `is_place`), borrowed.
@@ -100,7 +98,10 @@ impl FnGen<'_, '_> {
                 };
                 self.field_value(obj, *f, e.ty)
             }
-            ExprKind::Local(l) | ExprKind::Move(l) => self.b.use_var(self.vars[*l as usize]),
+            ExprKind::Local(l) | ExprKind::Move(l) => {
+                let v = self.b.use_var(self.vars[*l as usize]);
+                self.read_of(*l, v)
+            }
             _ => unreachable!("a place"),
         }
     }

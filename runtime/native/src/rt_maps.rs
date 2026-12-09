@@ -47,7 +47,9 @@ pub fn list_set(list: i64, i: i64, value: i64, line: i32) -> i64 {
             line,
         )
     }
-    if let w @ 1.. = crate::flat::width(o.ty()) {
+    if crate::flat::columns(o.ty()) {
+        crate::columns::store(q, i as usize, value);
+    } else if let w @ 1.. = crate::flat::width(o.ty()) {
         // A flat list: the item's fields are copied in.
         let at = i as usize * w;
         crate::flat::store(&mut crate::heap::slots_mut(q)[at..at + w], value);

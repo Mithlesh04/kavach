@@ -14,6 +14,7 @@ fn e(kind: ExprKind, ty: Type) -> Expr {
 fn unshared_records_become_locals() {
     let shapes = vec![Shape::Record {
         drop: false,
+        columns: false,
         name: "P".into(),
         fields: vec![
             FieldShape {
@@ -109,6 +110,7 @@ fn unshared_records_become_locals() {
 fn a_shared_record_stays_whole() {
     let shapes = vec![Shape::Record {
         drop: false,
+        columns: false,
         name: "P".into(),
         fields: vec![FieldShape {
             name: "x".into(),
@@ -235,6 +237,7 @@ fn point_shapes() -> Vec<Shape> {
     vec![
         Shape::Record {
             drop: false,
+            columns: false,
             name: "P".into(),
             fields: vec![field("x"), field("y")],
         },

@@ -4,7 +4,7 @@
 
 //! The KIR data types.
 
-pub use crate::list_layout::{FLAT_MAX, flat_width, item_bytes, packed_size, text_list};
+pub use crate::list_layout::{FLAT_MAX, columns, flat_width, item_bytes, packed_size, text_list};
 pub use crate::rt_op::RtOp;
 
 /// How a value is stored in machine code. Heap values (text, lists,
@@ -167,6 +167,9 @@ pub enum Shape {
         /// The type implements `Drop` (spec 6.1): its values are never
         /// stored flat in a list, so each item can wait for its `drop`.
         drop: bool,
+        /// The type implements `Columns` (spec 2.26): a list of it keeps
+        /// each field in a column of its own (`list_layout::columns`).
+        columns: bool,
     },
     Union {
         name: String,

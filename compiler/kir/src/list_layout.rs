@@ -3,7 +3,8 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! How a list lays out its items in machine code: flat records and
-//! tuples, packed small numbers, and text kept inside its two words
+//! tuples, by rows or by columns, packed small numbers, and text kept
+//! inside its two words
 //! (`docs/architecture/flat-lists.md`). Split from `ir.rs`.
 
 use crate::ir::{Shape, Type};
@@ -29,12 +30,27 @@ pub fn flat_width(shapes: &[Shape], list: Type) -> usize {
         Shape::Tuple(ts) => ts.clone(),
         _ => return 0,
     };
-    let plain = !fields.is_empty() && fields.len() <= FLAT_MAX;
+    // A `Columns` record has no limit: its fields are columns (spec 2.26).
+    let wide = matches!(&shapes[*item as usize], Shape::Record { columns: true, .. });
+    let plain = !fields.is_empty() && (fields.len() <= FLAT_MAX || wide);
     if plain && fields.iter().all(|t| !t.is_ref()) {
         fields.len()
     } else {
         0
     }
+}
+
+/// Whether list type `list` is flat and keeps its items by columns: its
+/// items implement `Columns` (spec 2.26), so field `k` of item `i` is word
+/// `k × cap + i` of its buffer, `cap` being the list's capacity in items
+/// (`docs/architecture/flat-lists.md`).
+pub fn columns(shapes: &[Shape], list: Type) -> bool {
+    let Type::Ref(id) = list else { return false };
+    let Some(Shape::List(Type::Ref(item))) = shapes.get(id as usize) else {
+        return false;
+    };
+    matches!(&shapes[*item as usize], Shape::Record { columns: true, .. })
+        && flat_width(shapes, list) > 0
 }
 
 /// The bytes a list packs each item of type `item` into (decisions 0030
@@ -65,4 +81,47 @@ pub fn text_list(shapes: &[Shape], list: Type) -> bool {
     let Type::Ref(id) = list else { return false };
     matches!(shapes.get(id as usize), Some(Shape::List(Type::Ref(item)))
         if shapes.get(*item as usize) == Some(&Shape::Str))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{FLAT_MAX, columns, flat_width};
+    use crate::ir::{FieldShape, Shape, Type};
+
+    /// A list of records of `n` floats, the record `Columns` or not.
+    fn list(n: usize, cols: bool) -> Vec<Shape> {
+        let fields = (0..n)
+            .map(|k| FieldShape {
+                name: format!("f{k}"),
+                ty: Type::F64,
+                secret: false,
+            })
+            .collect();
+        vec![
+            Shape::List(Type::Ref(1)),
+            Shape::Record {
+                name: "P".into(),
+                fields,
+                drop: false,
+                columns: cols,
+            },
+        ]
+    }
+
+    /// A list of `Columns` records is kept by columns, with no limit on
+    /// its fields; one of other records by rows, up to `FLAT_MAX` fields.
+    #[test]
+    fn columns_are_flat_and_take_any_number_of_fields() {
+        let wide = FLAT_MAX + 4;
+        for (n, cols, width, by_columns) in [
+            (3, false, 3, false),
+            (3, true, 3, true),
+            (wide, false, 0, false),
+            (wide, true, wide, true),
+        ] {
+            let shapes = list(n, cols);
+            assert_eq!(flat_width(&shapes, Type::Ref(0)), width);
+            assert_eq!(columns(&shapes, Type::Ref(0)), by_columns);
+        }
+    }
 }

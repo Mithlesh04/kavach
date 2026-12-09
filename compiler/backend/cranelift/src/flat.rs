@@ -38,11 +38,12 @@ impl FnGen<'_, '_> {
         self.b.ins().iadd_imm(addr, -(FIELDS as i64))
     }
 
-    /// A new object of type `item` with the `width` fields at `addr`.
-    pub(crate) fn flat_box(&mut self, addr: Value, item: Type, width: usize) -> Value {
+    /// A new object of type `item` with the `width` fields of the item
+    /// `view` shows (by rows or by columns).
+    pub(crate) fn flat_box(&mut self, view: Value, item: Type, width: usize) -> Value {
         let obj = self.alloc_fixed(item, 0, width).expect("a plain record");
         for k in 0..width {
-            let word = self.b.ins().load(types::I64, flags(), addr, 8 * k as i32);
+            let word = self.field(view, k as u32);
             self.init_field(obj, k, word);
         }
         obj
@@ -75,22 +76,19 @@ impl FnGen<'_, '_> {
         }
     }
 
-    /// Stores an item at `addr`: its `fields`, or the fields of the object
-    /// `obj` (whose reference is consumed).
-    fn flat_store(&mut self, addr: Value, item: &FlatItem, width: usize) {
-        match item {
-            FlatItem::Fields(fields) => {
-                for (k, f) in fields.iter().enumerate() {
-                    self.b.ins().store(flags(), *f, addr, 8 * k as i32);
-                }
-            }
-            FlatItem::Object(obj) => {
-                for k in 0..width {
-                    let word = self.field(*obj, k as u32);
-                    self.b.ins().store(flags(), word, addr, 8 * k as i32);
-                }
-                self.release(*obj);
-            }
+    /// Stores an item into the item `view` shows: its `fields`, or the
+    /// fields of the object `obj` (whose reference is consumed).
+    fn flat_store(&mut self, view: Value, item: &FlatItem, width: usize) {
+        let words: Vec<Value> = match item {
+            FlatItem::Fields(fields) => fields.clone(),
+            FlatItem::Object(obj) => (0..width as u32).map(|k| self.field(*obj, k)).collect(),
+        };
+        for (k, w) in words.iter().enumerate() {
+            let (at, off) = self.field_at(view, k as u32);
+            self.b.ins().store(flags(), *w, at, off);
+        }
+        if let FlatItem::Object(obj) = item {
+            self.release(*obj);
         }
     }
 
@@ -144,8 +142,8 @@ impl FnGen<'_, '_> {
 
         self.b.switch_to_block(fast);
         let ptr = self.load(list, PTR);
-        let addr = self.flat_addr(ptr, len, width);
-        self.flat_store(addr, &item, width);
+        let view = self.item_view(list, ptr, len, ty);
+        self.flat_store(view, &item, width);
         let len = self.b.ins().iadd_imm(len, 1);
         self.store(len, list, LEN);
         self.b.ins().jump(merge, &[list.into()]);
@@ -190,8 +188,8 @@ impl FnGen<'_, '_> {
 
         self.b.switch_to_block(fast);
         let ptr = self.load(list, PTR);
-        let addr = self.flat_addr(ptr, index, width);
-        self.flat_store(addr, &FlatItem::Object(obj), width);
+        let view = self.item_view(list, ptr, index, ty);
+        self.flat_store(view, &FlatItem::Object(obj), width);
         self.b.ins().jump(merge, &[list.into()]);
 
         self.b.switch_to_block(rare);
@@ -202,12 +200,13 @@ impl FnGen<'_, '_> {
         self.b.block_params(merge)[0]
     }
 
-    /// Fills item `i` of a new flat list `list` with `e`.
-    pub(crate) fn flat_init(&mut self, list: Value, i: usize, e: &Expr, width: usize) {
+    /// Fills item `i` of a new flat list `list` (of type `ty`) with `e`.
+    pub(crate) fn flat_init(&mut self, list: Value, i: usize, e: &Expr, ty: Type) {
         let item = self.flat_item(e);
         let ptr = self.load(list, PTR);
-        let addr = self.b.ins().iadd_imm(ptr, (8 * width * i) as i64);
-        self.flat_store(addr, &item, width);
+        let index = self.int(types::I64, i as i64);
+        let view = self.item_view(list, ptr, index, ty);
+        self.flat_store(view, &item, self.flat_width(ty));
     }
 }
 

@@ -129,9 +129,8 @@ impl FnGen<'_, '_> {
             ExprKind::List(items) if self.flat_width(e.ty) > 0 => {
                 let (code, n) = (self.code(e.ty), self.int(types::I64, items.len() as i64));
                 let obj = self.call_rt("kv_list", &[code, n])[0];
-                let width = self.flat_width(e.ty);
                 for (i, item) in items.iter().enumerate() {
-                    self.flat_init(obj, i, item, width);
+                    self.flat_init(obj, i, item, e.ty);
                 }
                 obj
             }
@@ -199,8 +198,8 @@ impl FnGen<'_, '_> {
                     if owned || !self.known_in_range(x, i) {
                         self.check_index(view, index, e.line);
                     }
-                    let addr = self.flat_addr(view.0, index, width);
-                    let item = self.flat_box(addr, e.ty, width);
+                    let item_view = self.item_view(obj, view.0, index, x.ty);
+                    let item = self.flat_box(item_view, e.ty, width);
                     if owned {
                         self.release(obj);
                     }

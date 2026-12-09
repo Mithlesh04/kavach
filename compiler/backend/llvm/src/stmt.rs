@@ -316,6 +316,15 @@ impl FnEmit<'_> {
         let ty = self.f.locals[var as usize];
         let width = self.flat_width(self.f.locals[list as usize]);
         let text = self.text_list(self.f.locals[list as usize]);
+        // By columns (spec 2.26): an item's fields are a stride apart, and
+        // each read of a view in the body knows it (`columns.rs`).
+        let stride = self.columns(self.f.locals[list as usize]).then(|| {
+            let l = self.load_local(list).expect("a list");
+            self.stride(&l)
+        });
+        if self.borrowed[var as usize] {
+            self.col_local(var, stride.clone());
+        }
         let (body_label, step, exit) = (self.label(), self.label(), self.label());
         let any = self.val(format!("icmp slt i64 0, {}", view.1));
         self.cond_br(&any, &body_label, &exit);
@@ -329,11 +338,17 @@ impl FnEmit<'_> {
                 self.text_item(&view.0, &i, ty)
             }
         } else if width > 0 {
-            let addr = self.flat_addr(&view.0, &i, width);
+            let item = match &stride {
+                Some(stride) => self.col_view(&view.0, &i, stride),
+                None => {
+                    let addr = self.flat_addr(&view.0, &i, width);
+                    self.flat_view(&addr)
+                }
+            };
             if self.borrowed[var as usize] {
-                self.flat_view(&addr)
+                item
             } else {
-                self.flat_box(&addr, ty, width)
+                self.flat_box(&item, ty, width)
             }
         } else {
             let item = self.item(view.clone(), &i, ty, 0, false);
@@ -354,6 +369,7 @@ impl FnEmit<'_> {
         let more = self.val(format!("icmp slt i64 {next}, {}", view.1));
         self.cond_br(&more, &body_label, &exit);
         self.start(&exit);
+        self.col_local(var, None);
     }
 
     /// The lists that the body of an innermost `for var in …` loop indexes

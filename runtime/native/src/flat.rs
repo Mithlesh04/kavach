@@ -23,22 +23,40 @@ use std::sync::OnceLock;
 
 /// For each heap type: the width of its items when it is a flat list
 /// (of records or of text), otherwise 0; whether it is a list of text;
-/// and the bytes per item when its items are packed (decisions 0030 and
-/// 0045), otherwise 0.
-static WIDTHS: OnceLock<Vec<(usize, bool, usize)>> = OnceLock::new();
+/// the bytes per item when its items are packed (decisions 0030 and
+/// 0045), otherwise 0; and whether its items are kept by columns (spec
+/// 2.26, `columns.rs`).
+static WIDTHS: OnceLock<Vec<(usize, bool, usize, bool)>> = OnceLock::new();
 
 pub fn set_widths(shapes: &[Shape]) {
     let widths = (0..shapes.len())
         .map(|id| {
             let ty = Type::Ref(id as u32);
             let packed = kavach_kir::item_bytes(shapes, ty);
+            let columns = kavach_kir::columns(shapes, ty);
             match kavach_kir::text_list(shapes, ty) {
-                true => (text_items::WIDTH, true, 0),
-                false => (kavach_kir::flat_width(shapes, ty), false, packed),
+                true => (text_items::WIDTH, true, 0, false),
+                false => (kavach_kir::flat_width(shapes, ty), false, packed, columns),
             }
         })
         .collect();
     let _ = WIDTHS.set(widths);
+}
+
+/// Whether `ty` is a flat list that keeps its items by columns (spec
+/// 2.26): field `k` of item `i` is word `k × cap + i` (`columns.rs`).
+pub fn columns(ty: Type) -> bool {
+    match (ty, WIDTHS.get()) {
+        (Type::Ref(id), Some(w)) => w[id as usize].3,
+        _ => false,
+    }
+}
+
+/// `width`, but 0 for a list by columns: code that reads a flat list's
+/// words item after item, as the GPU's does, takes such a list one object
+/// an item instead, as it takes records of more than 8 fields.
+pub fn row_width(ty: Type) -> usize {
+    if columns(ty) { 0 } else { width(ty) }
 }
 
 /// The bytes per item of `ty` when it is a list whose items are packed
@@ -101,6 +119,15 @@ pub fn slot_of(words: &[u64], i: usize, item: Type) -> u64 {
 /// Unpacks `n` packed items of type `item` into one item per word.
 pub fn unpack(words: &[u64], n: usize, item: Type) -> Vec<u64> {
     (0..n).map(|i| slot_of(words, i, item)).collect()
+}
+
+/// `f` given the words of flat list `p`, `width` an item, item after
+/// item: read in place, or as rows from a list by columns.
+pub fn with_rows<R>(p: i64, f: impl FnOnce(&[u64]) -> R) -> R {
+    match columns(crate::heap::obj(p).ty()) {
+        true => f(&crate::columns::rows(p)),
+        false => f(crate::heap::slots(p)),
+    }
 }
 
 /// The item type of list type `ty`.

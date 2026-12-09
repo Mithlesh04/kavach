@@ -12,6 +12,7 @@ The generated code calls the same runtime functions and reads the same object la
 |---|---|
 | `src/lib.rs` | `build`: finding the tools, `opt`, `llc`, linking |
 | `src/check.rs` | What is supported so far |
+| `src/columns.rs` | Lists of `Columns` records, each field in a column: item views with a stride, one field stored alone (spec 2.26) |
 | `src/module.rs` | Declarations, text constants, the C `main` |
 | `src/func.rs` | One function: stack slots, blocks, runtime calls, the stack check, returns |
 | `src/debug.rs` | Line tables for profilers and debuggers (spec 10.5, decision 0213): lines marked while writing, then a subprogram per function and a location on every instruction, which LLVM writes as DWARF or CodeView |

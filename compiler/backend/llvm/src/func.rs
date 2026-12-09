@@ -48,6 +48,10 @@ pub(crate) struct FnEmit<'a> {
     /// `for` variables over a list of text that hold the address of their
     /// item instead of an object, because the body only asks its length.
     pub(crate) text_views: Vec<bool>,
+    /// Views of items of lists by columns, and the bytes between their
+    /// fields; and `for` variables holding such views (`columns.rs`).
+    pub(crate) col_views: std::collections::HashMap<String, String>,
+    pub(crate) col_locals: Vec<Option<String>>,
     /// For each enclosing `Fallback`'s fast block: the label of its slow
     /// block, where a failed check goes instead of panicking.
     pub(crate) fallbacks: Vec<String>,
@@ -105,6 +109,8 @@ impl<'a> FnEmit<'a> {
             steady: vec![None; f.locals.len()],
             borrowed: vec![false; f.locals.len()],
             text_views: vec![false; f.locals.len()],
+            col_views: Default::default(),
+            col_locals: vec![None; f.locals.len()],
             fallbacks: Vec::new(),
             unwind: !is_main && !quiet && f.locals.iter().any(|t| t.is_ref()),
             invoked: false,
@@ -311,7 +317,11 @@ impl<'a> FnEmit<'a> {
 
     pub(crate) fn load_local(&mut self, l: Local) -> Option<String> {
         let t = self.f.locals[l as usize];
-        (t != Type::Unit).then(|| self.val(format!("load {}, ptr %l{l}", llvm_type(t))))
+        let v = (t != Type::Unit).then(|| self.val(format!("load {}, ptr %l{l}", llvm_type(t))))?;
+        if let Some(stride) = self.col_locals[l as usize].clone() {
+            self.col_views.insert(v.clone(), stride);
+        }
+        Some(v)
     }
 
     pub(crate) fn store_local(&mut self, l: Local, v: &str) {

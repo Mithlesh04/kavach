@@ -44,7 +44,7 @@ fn on_gpu(list: i64, part: &Part, code: i64, line: i32, stay: bool) -> Option<i6
     let width = match crate::flat::item_size(ty) {
         4 => 1,
         _ if crate::flat::is_text(ty) => return None,
-        _ => crate::flat::width(ty),
+        _ => crate::flat::row_width(ty),
     };
     let n = crate::heap::list_len_items_pub(list);
     if width == 0 || (from.is_none() && items.bytes() != n * width * 4) {

@@ -43,7 +43,7 @@ type Named: Columns {
 
 **A choice, not the default.** Taking an item out whole (`const p = ps[i]`) or putting a record in whole (`ps.push(p)`) gathers or spreads its fields over the columns, which costs more than with rows. So rows stay the default, and `Columns` is chosen per type where a profile (14.12) shows loops over a few fields.
 
-*Built so far:* both engines accept `Columns` and check the rules above. Lists of a `Columns` type are still kept by rows, which gives the same results. *Not built yet:* the column layout in native code ([decision 0218](../../decisions/0218-column-layouts.md)).
+Native code keeps such lists by columns (LLVM and Cranelift builds); the interpreter keeps every list its own way and gives the same results ([decision 0218](../../decisions/0218-column-layouts.md)).
 
 ## Open questions
 

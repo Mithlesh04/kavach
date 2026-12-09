@@ -29,6 +29,7 @@ impl<'a> Lowerer<'a> {
                 field("inclusive", Type::Bool),
             ],
             drop: false,
+            columns: false,
         })
     }
 

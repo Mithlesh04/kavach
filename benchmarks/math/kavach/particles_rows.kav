@@ -1,0 +1,34 @@
+// A million particles of eight fields, moved 100 times: each round reads
+// and changes five of the fields, the particles kept by rows: the same
+// program as `particles.kav` without `Columns` (spec 2.26).
+type Particle {
+    x: Float
+    y: Float
+    z: Float
+    vx: Float
+    vy: Float
+    vz: Float
+    life: Float
+    size: Float
+}
+
+fn main() {
+    let ps: [Particle] = []
+    for i in 0..1_000_000 {
+        const f = Float(i % 1000)
+        ps.push(Particle(x: f, y: 0.0, z: f * 0.5, vx: 1.0, vy: f * 0.25, vz: -1.0, life: 10.0, size: 1.0))
+    }
+    const dt = 0.016
+    for _ in 0..100 {
+        for i in 0..ps.len() {
+            ps[i].x = ps[i].x + ps[i].vx * dt
+            ps[i].y = ps[i].y + ps[i].vy * dt
+            ps[i].life = ps[i].life - dt
+        }
+    }
+    let total = 0.0
+    for p in ps {
+        total = total + p.x + p.y + p.life
+    }
+    print(Int(total / 1000.0))
+}

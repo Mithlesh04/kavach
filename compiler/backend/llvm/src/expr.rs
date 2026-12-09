@@ -131,8 +131,8 @@ impl FnEmit<'_> {
                     self.check_index(&index, &len, e.line);
                 }
                 let width = self.flat_width(x.ty);
-                let addr = self.flat_addr(&ptr, &index, width);
-                let item = self.flat_box(&addr, e.ty, width);
+                let view = self.item_view(&list, &ptr, &index, x.ty);
+                let item = self.flat_box(&view, e.ty, width);
                 if owned {
                     self.release(&list);
                 }

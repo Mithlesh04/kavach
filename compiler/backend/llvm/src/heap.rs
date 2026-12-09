@@ -189,9 +189,7 @@ impl FnEmit<'_> {
         if checked {
             self.check_index(&index, &len, e.line);
         }
-        let width = self.flat_width(base.ty);
-        let addr = self.flat_addr(&ptr, &index, width);
-        self.flat_view(&addr)
+        self.item_view(&list, &ptr, &index, base.ty)
     }
 
     /// The value of a place (see `is_place`), borrowed.

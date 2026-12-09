@@ -380,7 +380,7 @@ pub(super) fn bring_back(list: i64, items: &kavach_runtime_gpu::Resident) {
         eprintln!("kavach: a list of {n} items came back from the GPU");
     }
     let ty = obj(list).ty();
-    let width = crate::flat::width(ty);
+    let width = crate::flat::row_width(ty);
     if width == 0 {
         let bytes = &mut as_bytes_mut(crate::heap::slots_mut(list))[..n * 4];
         if kavach_runtime_gpu::read(items, bytes).is_err() {

@@ -232,6 +232,7 @@ impl Lowerer<'_> {
                     name: String::new(),
                     fields,
                     drop: false,
+                    columns: false,
                 })
             }
             // `String | Int` (spec 2.6), as the checker made it.

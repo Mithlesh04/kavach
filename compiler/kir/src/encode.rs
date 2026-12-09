@@ -180,9 +180,19 @@ pub fn encode_shapes(shapes: &[Shape]) -> String {
             let items: Vec<String> = ts.iter().map(|t| ty(*t)).collect();
             format!("tup {}", items.join(" ")).trim_end().to_string()
         }
-        Shape::Record { name, fields, drop } => {
+        Shape::Record {
+            name,
+            fields,
+            drop,
+            columns,
+        } => {
             let fields: Vec<String> = fields.iter().map(field).collect();
-            let tag = if *drop { "drec" } else { "rec" };
+            // `Drop` and `Columns` never go together (spec 2.26).
+            let tag = match (drop, columns) {
+                (true, _) => "drec",
+                (_, true) => "crec",
+                _ => "rec",
+            };
             format!("{tag} {name} {}", fields.join(" "))
                 .trim_end()
                 .to_string()
@@ -262,13 +272,14 @@ pub fn decode_shapes(text: &str) -> Option<Vec<Shape>> {
                 "clo" => Shape::Closure(rest.iter().map(|t| parse_ty(t)).collect::<Option<_>>()?),
                 "opt" => Shape::Optional(parse_ty(rest.first()?)?),
                 "tup" => Shape::Tuple(rest.iter().map(|t| parse_ty(t)).collect::<Option<_>>()?),
-                "rec" | "drec" => Shape::Record {
+                "rec" | "drec" | "crec" => Shape::Record {
                     name: rest.first()?.to_string(),
                     fields: rest[1..]
                         .iter()
                         .map(|f| parse_field(f))
                         .collect::<Option<_>>()?,
                     drop: kind == "drec",
+                    columns: kind == "crec",
                 },
                 "iface" => Shape::Iface {
                     name: rest.first()?.to_string(),
@@ -342,11 +353,13 @@ mod tests {
                 name: "Gebruiker".into(),
                 fields: vec![f("naam", Type::Ref(0), false), f("pin", Type::I32, true)],
                 drop: false,
+                columns: true,
             },
             Shape::Record {
                 name: "Empty".into(),
                 fields: Vec::new(),
                 drop: true,
+                columns: false,
             },
             Shape::Union {
                 name: "Status".into(),

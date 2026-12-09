@@ -70,6 +70,10 @@ pub(crate) struct FnGen<'a, 'b> {
     /// `for` variables over a list of text that hold the address of their
     /// item instead of an object, because the body only asks their length.
     pub(crate) text_views: Vec<bool>,
+    /// Views of items of lists by columns, and the bytes between their
+    /// fields; and `for` variables holding such views (`columns.rs`).
+    pub(crate) col_views: std::collections::HashMap<Value, Value>,
+    pub(crate) col_locals: Vec<Option<Value>>,
     /// For each enclosing `Fallback`'s fast block: its slow block, where
     /// a failed check goes instead of panicking (`kavach_passes::fuse`).
     pub(crate) fallbacks: Vec<CBlock>,

@@ -108,7 +108,9 @@ fn flat_part(a: i64, part: &Part, code: i64, line: i32) -> Option<i64> {
         return None;
     }
     let n = crate::heap::list_len_items_pub(a);
-    let words = crate::heap::slots(a);
+    // A list by columns (spec 2.26) is read as rows.
+    let rows = crate::flat::columns(ty).then(|| crate::columns::rows(a));
+    let words = rows.as_deref().unwrap_or_else(|| crate::heap::slots(a));
     let mut out = Vec::new();
     if part.step.unwrap_or(1) == 1 {
         let (start, end, _) = part.bounds(n).unwrap_or_else(|m| panic_with(m, line));

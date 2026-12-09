@@ -240,6 +240,14 @@ impl FnGen<'_, '_> {
         // and length once.
         let l = self.b.use_var(self.vars[list as usize]);
         let (ptr, len) = (self.load(l, PTR), self.load(l, LEN));
+        // By columns (spec 2.26): an item's fields are a stride apart, and
+        // each read of a view in the body knows it (`columns.rs`).
+        let stride = self
+            .columns(self.types[list as usize])
+            .then(|| self.stride(l));
+        if self.borrowed[var as usize] {
+            self.col_locals[var as usize] = stride;
+        }
         let (header, body_block, step, exit) = (
             self.b.create_block(),
             self.b.create_block(),
@@ -261,11 +269,17 @@ impl FnGen<'_, '_> {
                 self.text_box(addr, ty)
             }
         } else if width > 0 {
-            let addr = self.flat_addr(ptr, i, width);
+            let view = match stride {
+                Some(stride) => self.col_view(ptr, i, stride),
+                None => {
+                    let addr = self.flat_addr(ptr, i, width);
+                    self.flat_view(addr)
+                }
+            };
             if self.borrowed[var as usize] {
-                self.flat_view(addr)
+                view
             } else {
-                self.flat_box(addr, ty, width)
+                self.flat_box(view, ty, width)
             }
         } else {
             let item = self.item_at(ptr, i, ty);
@@ -286,5 +300,6 @@ impl FnGen<'_, '_> {
         let go = self.b.ins().icmp(IntCC::SignedLessThan, next, len);
         self.b.ins().brif(go, body_block, &[], exit, &[]);
         self.b.switch_to_block(exit);
+        self.col_locals[var as usize] = None;
     }
 }

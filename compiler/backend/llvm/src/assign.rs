@@ -32,8 +32,8 @@ impl FnEmit<'_> {
                 .map(|(_, _, ptr)| ptr.clone());
             if let Some(ptr) = raw {
                 let i = self.expr(&args[1]).expect("an index");
-                if let width @ 1.. = self.flat_width(value.ty) {
-                    return self.raw_flat_set(&ptr, &i, &args[2], width);
+                if self.flat_width(value.ty) > 0 {
+                    return self.raw_flat_set(l, &ptr, (&args[1], &i), &args[2], value.ty);
                 }
                 let slot = self.slot_of(&args[2]);
                 let base = self.val(format!("inttoptr i64 {ptr} to ptr"));

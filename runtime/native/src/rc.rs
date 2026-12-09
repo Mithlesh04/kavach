@@ -186,7 +186,11 @@ pub fn unique(p: i64) -> i64 {
         return copy;
     }
     let data = data(p).borrow().clone();
-    let copied = slots(p).to_vec();
+    // A list by columns is copied as rows, which `new_obj` lays out again.
+    let copied = match crate::flat::columns(o.ty()) {
+        true => crate::columns::rows(p),
+        false => slots(p).to_vec(),
+    };
     let held = match &data {
         Data::Map(t) => t.slots.clone(),
         Data::Context(c) => vec![c.1],

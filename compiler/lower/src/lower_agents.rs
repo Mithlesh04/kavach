@@ -260,6 +260,7 @@ impl<'a> Lowerer<'a> {
                 name,
                 fields,
                 drop: false,
+                columns: false,
             },
         ))
     }

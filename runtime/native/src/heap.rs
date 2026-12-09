@@ -260,15 +260,22 @@ pub(crate) fn new_obj(ty: Type, tag: u32, slots: Vec<u64>, data: Data) -> i64 {
             let n = slots.len();
             return new_list_raw(ty, tag, crate::flat::pack(&slots, size), n);
         }
-        // A flat list's words, `width` per item.
+        // A flat list's words, `width` per item: as they are, or laid out
+        // by columns (spec 2.26).
         count_live(1);
         let width = crate::flat::width(ty).max(1);
-        let mut slots = std::mem::ManuallyDrop::new(crate::flat::fit(slots, width));
+        let slots = crate::flat::fit(slots, width);
+        let (len, cap) = (slots.len() / width, slots.capacity() / width);
+        let slots = match crate::flat::columns(ty) {
+            true => crate::columns::to_columns(&slots, width, cap),
+            false => slots,
+        };
+        let mut slots = std::mem::ManuallyDrop::new(slots);
         let o = Box::new(ListObj {
             head: head(ty, tag, LIST, 0),
             ptr: slots.as_mut_ptr(),
-            len: slots.len() / width,
-            cap: slots.capacity() / width,
+            len,
+            cap,
         });
         return Box::into_raw(o) as i64;
     }

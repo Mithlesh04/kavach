@@ -42,6 +42,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/module_consts.rs` | Module constants (spec 1.13), checked before the functions that read them |
 | `src/reflect.rs` | `T.members()`, `m.members()` and `x.has_member(name)` (spec 14.32), worked out while compiling |
 | `src/collect.rs` | Signatures of functions, types and methods |
+| `src/columns.rs` | `Columns` records: only plain fields, on the declaration, not with `Drop` (spec 2.26) |
 | `src/written.rs` | Written types → checker types |
 | `src/instances.rs` | A generic type's instances: fresh type arguments for each use, or the ones written at a construction (spec 2.9) |
 | `src/distinct.rs` | Distinct types (spec 2.21): `type NetId = distinct Int`, a record of one field, `value`, never mixed with another type |

@@ -17,6 +17,7 @@ This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling 
 | `src/lists.rs` | A list's buffer: changing it as a `Vec`, adding to it |
 | `src/ring.rs` | A push onto a full ring in O(1): its items a window that moves along a buffer with room for twice as many |
 | `src/flat.rs` | Flat lists of plain records: boxing items for generic code, unboxing them back ([design](../../docs/architecture/flat-lists.md)) |
+| `src/columns.rs` | Lists of `Columns` records, each field in a column: read as rows and laid out again for generic code (spec 2.26) |
 | `src/pool.rs` | A pool for small objects: free lists per size, cut from 4 MB blocks on huge pages |
 | `src/small_blocks.rs` | Small blocks for all that Rust code allocates: a free list per size per thread, cut from regions on huge pages |
 | `src/text.rs` | Text contents: up to 30 bytes inside the object, longer text in a heap buffer |

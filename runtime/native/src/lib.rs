@@ -17,6 +17,7 @@
 #![allow(unsafe_code)]
 
 mod capacity;
+pub mod columns;
 pub mod display;
 pub mod equality;
 pub mod flat;

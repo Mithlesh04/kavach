@@ -246,7 +246,7 @@ pub(crate) fn with_kernel_bytes<R>(
     }
     // A flat list of tuples or records: their fields, one word each, item
     // after item, as the kernel reads them.
-    if let (w @ 1.., false) = (crate::flat::width(ty), crate::flat::is_text(ty)) {
+    if let (w @ 1.., false) = (crate::flat::row_width(ty), crate::flat::is_text(ty)) {
         let bytes: Vec<u8> = crate::heap::slots(list)[..n * w]
             .iter()
             .enumerate()
@@ -273,7 +273,7 @@ pub(crate) fn with_kernel_bytes<R>(
 pub(crate) fn boxed_records(ty: Type) -> bool {
     let item = crate::flat::item_type(ty);
     let fields = matches!(shape(item), Shape::Record { .. } | Shape::Tuple(_));
-    fields && crate::flat::width(ty) == 0
+    fields && crate::flat::row_width(ty) == 0
 }
 
 /// A record's or tuple's fields, one word each; none for `none` (0).

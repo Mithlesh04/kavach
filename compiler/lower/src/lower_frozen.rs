@@ -26,6 +26,7 @@ impl<'a> Lowerer<'a> {
             name: kavach_kir::SEALED.to_string(),
             fields: vec![field("value", value), field("key", key)],
             drop: false,
+            columns: false,
         })
     }
 

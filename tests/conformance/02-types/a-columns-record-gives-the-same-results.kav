@@ -6,6 +6,16 @@
 // expect output: 0.5
 // expect output: false
 // expect output: [9.0, 2.5, 1.5, 0.5]
+// expect output: 100 99.0 4950.0
+// expect output: 99 198.0 3.0 1.0
+// expect output: [P(a: 3, b: 30, c: true), P(a: 2, b: 20, c: false)]
+// expect output: true true
+// expect output: [{"a":1,"b":10,"c":false},{"a":2,"b":20,"c":true}]
+// expect output: [P(a: 2, b: 20, c: true), P(a: 3, b: 30, c: true)]
+// expect output: 7 7
+// expect output: [P(a: 2, b: 20, c: true), P(a: 3, b: 30, c: false)]
+
+use std.json
 
 type Particle: Columns {
     x: Float
@@ -13,6 +23,12 @@ type Particle: Columns {
     vx: Float
     vy: Float
     alive: Bool
+}
+
+type P: Columns {
+    a: Int
+    b: Int
+    c: Bool
 }
 
 fn main() {
@@ -37,4 +53,39 @@ fn main() {
     print(ps == copy)
     const order = ps.sort_by(p => -p.x).map(p => p.x)
     print(order)
+
+    // Growing past its room, then shrinking: every column moves.
+    let many: [Particle] = []
+    for i in 0..100 {
+        many.push(Particle(x: Float(i), y: Float(i * 2), vx: 0.0, vy: 0.0, alive: true))
+    }
+    let sum = 0.0
+    for p in many {
+        sum = sum + p.x
+    }
+    print(`{many.len()} {many[99].x} {sum}`)
+    const last = many.pop()
+    many.swap(0, 1)
+    print(`{many.len()} {last?.y ?? 0.0} {many[1].x + many[0].x * 3.0} {many[0].x}`)
+
+    // Slices, sorting, equality and JSON, read as any list.
+    const items = [P(a: 1, b: 10, c: false), P(a: 2, b: 20, c: true), P(a: 3, b: 30, c: false)]
+    print(items[1:3].sort_by(p => -p.a).map(p => P(a: p.a, b: p.b, c: not p.c)))
+    let grown: [P] = []
+    for p in items {
+        grown.push(p)
+    }
+    print(`{grown == items} {items[0:2] == grown[0:2]}`)
+    print(json.stringify(items[0:2].map(p => P(a: p.a, b: p.b, c: p.a == 2))))
+    let shared = items
+    shared[0] = P(a: 2, b: 20, c: true)
+    shared[1].a = 3
+    shared[1].b = 30
+    print(shared[0:2])
+    print(`{items[0].a + items[1].a + items[2].a + 1} {shared.len() + 4}`)
+    let recent: Ring<P, max: 2> = Ring()
+    for p in items {
+        recent.push(p)
+    }
+    print(recent.to_list())
 }

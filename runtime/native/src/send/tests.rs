@@ -57,6 +57,7 @@ pub(crate) fn set_shapes() {
             name: name.into(),
             fields,
             drop: false,
+            columns: false,
         };
         crate::shapes::set_shapes(&[
             Shape::Str,
