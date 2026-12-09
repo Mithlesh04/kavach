@@ -1,0 +1,14 @@
+// Rule: `Pinch` and `Rotate` are input events: one that comes before `listen_input()` is lost, and after it they come in order, with their phase.
+// Spec: 14.22.7, 11.8
+// expect test pass
+
+use std.window
+
+test "a pinch before listening is lost" uses Window, Input with Window = fake(events: [Event.Pinch(scale: 1.5, phase: "Began"), Event.Redraw, Event.Pinch(scale: 0.5, phase: "Moved"), Event.Rotate(degrees: 90.0, phase: "Ended")]) {
+    const win = try window.open("Map", 640, 480)
+    assert win.events() == [Event.Redraw]
+    win.listen_input()
+    assert win.events() == [Event.Pinch(scale: 0.5, phase: "Moved")]
+    assert win.events() == [Event.Rotate(degrees: 90.0, phase: "Ended")]
+    assert win.events().is_empty()
+}

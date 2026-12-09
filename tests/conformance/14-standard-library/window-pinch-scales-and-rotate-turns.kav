@@ -1,0 +1,37 @@
+// Rule: `Pinch(scale, phase)` gives a factor to multiply the zoom by, above 1 as the fingers move apart; `Rotate(degrees, phase)` gives the turn since the last one, anticlockwise above 0; each says only what changed since the event before.
+// Spec: 14.22.7
+// expect output: zoom 1.5 turn 20.0
+// expect output: zoom 0.75 turn 20.0
+
+use std.window
+
+type View {
+    zoom: Float = 1.0
+    turn: Float = 0.0
+}
+
+/// The view after `e`: two fingers zoom and turn it.
+fn followed(view: View, e: Event) -> View {
+    match e {
+        Event.Pinch(scale, _) => view with { zoom: view.zoom * scale },
+        Event.Rotate(degrees, _) => view with { turn: view.turn + degrees },
+        _ => view,
+    }
+}
+
+fn main() {
+    const gesture = [
+        Event.Pinch(scale: 1.25, phase: "Began"),
+        Event.Rotate(degrees: 30.0, phase: "Began"),
+        Event.Pinch(scale: 1.2, phase: "Moved"),
+        Event.Rotate(degrees: -10.0, phase: "Ended"),
+        Event.Pinch(scale: 1.0, phase: "Ended"),
+    ]
+    let view = View()
+    for e in gesture {
+        view = followed(view, e)
+    }
+    print(`zoom {view.zoom} turn {view.turn}`)
+    view = followed(view, Event.Pinch(scale: 0.5, phase: "Moved"))
+    print(`zoom {view.zoom} turn {view.turn}`)
+}

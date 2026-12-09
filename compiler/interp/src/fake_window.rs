@@ -85,10 +85,10 @@ impl Raw {
         self.numbers[0] as u8
     }
 
-    /// Keys, the mouse, text and pads: they come only after
-    /// `listen_input()` (spec 14.22).
+    /// Keys, the mouse, text, pads and gestures: they come only after
+    /// `listen_input()` (spec 14.22, 14.22.7).
     fn is_input(&self) -> bool {
-        matches!(self.kind(), KEY..=TOUCH | ENTERED..=COMPOSING)
+        matches!(self.kind(), KEY..=TOUCH | ENTERED..=COMPOSING | PINCH..=ROTATE)
     }
 }
 
@@ -112,6 +112,8 @@ const MOVED: u8 = 20;
 const DROPPED: u8 = 22;
 const PREFERENCES_CHANGED: u8 = 24;
 const STATE_CHANGED: u8 = 25;
+const PINCH: u8 = 26;
+const ROTATE: u8 = 27;
 
 /// The case's windows.
 #[derive(Debug)]

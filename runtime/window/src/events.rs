@@ -61,6 +61,12 @@ pub const FILE_HOVER_ENDED: i64 = 23;
 pub const PREFERENCES_CHANGED: i64 = 24;
 /// The window's state changed (spec 14.22.6): it is `a` now.
 pub const STATE_CHANGED: i64 = 25;
+/// Two fingers pinched on a touchpad: the zoom's factor (`a`), its
+/// phase the text (spec 14.22.7).
+pub const PINCH: i64 = 26;
+/// Two fingers turned on a touchpad: by `a` degrees, anticlockwise above
+/// 0, its phase the text (spec 14.22.7).
+pub const ROTATE: i64 = 27;
 
 /// A window's states, numbered as `std.window`'s `WindowState` is.
 pub const NORMAL: i64 = 0;
@@ -200,7 +206,7 @@ pub(crate) fn key_name(key: &Key) -> String {
     }
 }
 
-/// A phase's name, as `Touch` and `Wheel` give it.
+/// A phase's name, as `Touch`, `Wheel`, `Pinch` and `Rotate` give it.
 fn phase_name(p: TouchPhase) -> &'static str {
     match p {
         TouchPhase::Started => "Began",
@@ -310,6 +316,16 @@ pub(crate) fn translate(event: WindowEvent, inbox: &mut Inbox) -> Vec<Event> {
             };
             let text = phase_name(phase).to_string();
             vec![full(WHEEL, [x, y, pixels, mods], text)]
+        }
+        // macOS only (`winit` 0.30); NaN, which `winit` may give, is no
+        // change.
+        WindowEvent::PinchGesture { delta, phase, .. } if input => {
+            let scale = if delta.is_nan() { 1.0 } else { 1.0 + delta };
+            vec![full(PINCH, [scale, 0.0, 0.0, 0.0], phase_name(phase).into())]
+        }
+        WindowEvent::RotationGesture { delta, phase, .. } if input => {
+            let degrees = if delta.is_nan() { 0.0 } else { f64::from(delta) };
+            vec![full(ROTATE, [degrees, 0.0, 0.0, 0.0], phase_name(phase).into())]
         }
         WindowEvent::Touch(t) if input => {
             let pressure = t.force.map_or(1.0, |f| f.normalized());

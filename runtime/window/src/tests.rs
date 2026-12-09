@@ -46,6 +46,31 @@ fn input_events_come_only_after_listening() {
     assert_eq!(translate(touched, &mut inbox), vec![began]);
 }
 
+#[test]
+fn pinches_and_turns_give_a_factor_and_degrees() {
+    let pinch = |delta: f64| WindowEvent::PinchGesture {
+        device_id: DeviceId::dummy(),
+        delta,
+        phase: TouchPhase::Moved,
+    };
+    let turn = |delta: f32| WindowEvent::RotationGesture {
+        device_id: DeviceId::dummy(),
+        delta,
+        phase: TouchPhase::Ended,
+    };
+    let mut inbox = Inbox::default();
+    assert!(translate(pinch(0.25), &mut inbox).is_empty(), "input only");
+    inbox.input = true;
+    let apart = translate(pinch(0.25), &mut inbox);
+    assert_eq!(apart[0].numbers(), [PINCH as f64, 1.25, 0.0, 0.0, 0.0]);
+    assert_eq!(apart[0].text, "Moved");
+    assert_eq!(translate(pinch(f64::NAN), &mut inbox)[0].a, 1.0);
+    let turned = translate(turn(-15.0), &mut inbox);
+    assert_eq!(turned[0].numbers(), [ROTATE as f64, -15.0, 0.0, 0.0, 0.0]);
+    assert_eq!(turned[0].text, "Ended");
+    assert_eq!(translate(turn(f32::NAN), &mut inbox)[0].a, 0.0);
+}
+
 /// A made-up window numbered `n`, with nothing in its inbox.
 fn fake(n: i64) {
     hub().add(n, Inbox::default());
