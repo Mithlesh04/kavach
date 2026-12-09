@@ -1,0 +1,8 @@
+use std.image
+
+fn read_sky(bytes: Bytes) -> FloatImage ! ImageError {
+    try image.decode_float(bytes, most: -1)
+}
+
+fn main() {
+}

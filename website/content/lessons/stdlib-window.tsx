@@ -124,7 +124,8 @@ export const windowDoc: LessonDoc = {
         files and text out of a window to another program, and pinch or turn two fingers on a touchpad: see{" "}
         <Link href="/docs/standard-library/windows/dragging-out-and-gestures/">Dragging out and gestures</Link>. A
         screen reader reads a window aloud when the program tells it what is in it: see{" "}
-        <Link href="/docs/standard-library/windows/accessibility/">Accessibility</Link>.
+        <Link href="/docs/standard-library/windows/accessibility/">Accessibility</Link>. A window gets the system&apos;s
+        menu bar, and a menu on a right click: see <Link href="/docs/standard-library/windows/menus/">Menus</Link>.
       </P>
       <H2>User interface frameworks are packages</H2>
       <P>

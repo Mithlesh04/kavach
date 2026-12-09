@@ -1,0 +1,51 @@
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+    depth: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+    depth: Float32
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, c.depth, 1.0), depth: c.depth)
+}
+
+gpu fragment fn plain(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (1.0, 1.0, 1.0, 1.0)
+}
+
+// 1 where this pixel's depth is as near as the map's, or nearer: lit.
+gpu fragment fn lit(s: Spot, shadow: Texture) -> (Float32, Float32, Float32, Float32) {
+    const light = shadow.sample_compare(0.5, 0.5, s.depth)
+    (light, light, light, 1.0)
+}
+
+/// Two triangles over the whole picture, all at `depth`.
+fn square(depth: Float32) -> [Corner] {
+    [Corner(x: -1.0, y: -1.0, depth: depth), Corner(x: 1.0, y: -1.0, depth: depth),
+        Corner(x: 1.0, y: 1.0, depth: depth), Corner(x: -1.0, y: -1.0, depth: depth),
+        Corner(x: 1.0, y: 1.0, depth: depth), Corner(x: -1.0, y: 1.0, depth: depth)]
+}
+
+fn main() ! GpuError uses Window, Console {
+    // Seen from the light: something at depth 0.5.
+    const from_light = try gpu.canvas(4, 4)
+    const map = try from_light.frame()
+    map.clear(0.0, 0.0, 0.0)
+    map.draw(gpu.pipeline(place, plain, depth: true), square(0.5))
+    map.show()
+
+    for depth in [0.25, 0.75] {
+        const seen = try gpu.canvas(1, 1)
+        const frame = try seen.frame()
+        frame.clear(0.0, 0.0, 0.0)
+        frame.draw(gpu.pipeline(place, lit), square(Float32(depth)), textures: [from_light.depths()])
+        frame.show()
+        print(`at depth {depth}: {seen.pixels()[0:3]}`)
+    }
+}

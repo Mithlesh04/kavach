@@ -11,6 +11,7 @@ import { Ex, H2, Note, P } from "./parts";
 // test block that opens a window or a dialog says `with Window = fake`.
 // The canvas sample opens no window; it draws on the GPU, or returns.
 // The tray and accessibility samples are .shown: compiled, not run.
+// Menus on the fake are told in prose, with their conformance tests.
 
 const SPEC = "docs/spec/11-testing.md";
 const TESTS = "tests/conformance/11-testing";
@@ -116,7 +117,7 @@ export const windowsInTestsDoc: LessonDoc = {
         <SrcRef file={`${TESTS}/scripted-input-needs-listening.kav`} label="listen first, tested" />
         <SrcRef file={`${TESTS}/only-window-and-system-fakes-take-arguments.kav`} label="only Window and System, tested" />
       </div>
-      <H2>Tray clicks and screen readers</H2>
+      <H2>Tray clicks, screen readers and menus</H2>
       <P>
         Under the fake, a <Link href="/docs/standard-library/desktop-apps/#a-tray-icon">tray icon</Link> shows nothing
         and hears no clicks: its <C>events</C> closes its channel at once. A test chooses the clicks with{" "}
@@ -131,6 +132,12 @@ export const windowsInTestsDoc: LessonDoc = {
         <C>events</C> list. It comes without <C>listen_input()</C>:
       </P>
       <Ex name="window/access-test.shown" />
+      <P>
+        The fake window takes <Link href="/docs/standard-library/windows/menus/">menus</Link>, from{" "}
+        <C>set_menu</C> and <C>show_menu</C>, and shows nothing; their contracts are still checked. No one picks, so a{" "}
+        <C>MenuChosen</C> comes only when a test scripts it, without <C>listen_input()</C>:{" "}
+        <C>with Window = fake(events: [Event.MenuChosen(id: &quot;save&quot;)])</C>.
+      </P>
       <Note>
         These samples are only compiled here: this site doesn&apos;t run their tests.
       </Note>
@@ -140,6 +147,8 @@ export const windowsInTestsDoc: LessonDoc = {
         <SrcRef file={FAKE} line={313} symbol="access" label="the fake's tree" />
         <SrcRef file="tests/conformance/14-standard-library/app-tray-fake-takes-tray-events.kav" label="tray clicks, tested" />
         <SrcRef file="tests/conformance/14-standard-library/window-access-actions-are-scripted-events.kav" label="screen reader's actions, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/window-menus-fake-shows-nothing.kav" label="menus on the fake, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/window-menu-chosen-comes-as-scripted.kav" label="menu picks, tested" />
       </div>
       <H2>Checking what is drawn</H2>
       <P>
@@ -163,7 +172,7 @@ export const windowsInTestsDoc: LessonDoc = {
       <Ex name="testing/sub-pipeline.test" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/11-testing.md" line={202} label="spec 11.5 · drawing" />
-        <SrcRef file="compiler/interp/src/std_gpu.rs" line={119} symbol="faking" label="fake screens" />
+        <SrcRef file="compiler/interp/src/std_gpu.rs" line={172} symbol="faking" label="fake screens" />
         <SrcRef file="compiler/lower/src/lower_pipeline_maker.rs" line={21} symbol="fn pipeline_maker" label="every pipeline's shaders" />
         <SrcRef file={`${TESTS}/a-test-draws-into-a-canvas.kav`} label="canvas, tested" />
         <SrcRef file={`${TESTS}/a-test-block-may-make-a-pipeline.kav`} label="a pipeline in a test, tested" />

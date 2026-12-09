@@ -1,0 +1,21 @@
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    let canvas = try gpu.canvas(2, 2)
+    let drawn = 0
+    while drawn < 3 {
+        const frame = match canvas.frame() {
+            ok(f) => f,
+            err(GpuError.Lost(_)) => {
+                print("the GPU was lost: making the canvas again")
+                canvas = try gpu.canvas(2, 2)
+                continue
+            },
+            err(e) => fail e,
+        }
+        frame.clear(0.0, 0.0, 1.0)
+        frame.show()
+        drawn += 1
+        print(`frame {drawn}: {canvas.pixels()[0:4]}`)
+    }
+}

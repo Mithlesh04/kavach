@@ -1,0 +1,12 @@
+use std.gpu
+
+gpu kernel fn bump(i: Int32, inout xs: [Int32]) {
+    const _ = gpu.atomic_add(xs[i], 10)
+}
+
+fn main() {
+    let xs: [Int32] = [1, 2, 3]
+    bump(1, xs)              // called directly: one number, on the CPU
+    print(xs)
+    gpu.run(bump, -1, xs)
+}

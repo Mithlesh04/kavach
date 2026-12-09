@@ -110,7 +110,7 @@ export const reflectDoc: LessonDoc = {
         <SrcRef file="docs/spec/14-standard-library/32-reflect.md" line={82} label="spec 14.32 · not members" />
         <SrcRef file="docs/decisions/0168-one-built-in-catalog.md" label="decision 0168 · one built-in catalog" />
         <SrcRef file="compiler/checker/src/std_hooks.rs" line={15} symbol="fn std_hook_place" label="where a call is refused" />
-        <SrcRef file="compiler/checker/src/stdlib.rs" line={132} symbol="fs.stat" label="fs.stat, refused" />
+        <SrcRef file="compiler/checker/src/stdlib.rs" line={172} symbol="fs.stat" label="fs.stat, refused" />
         <SrcRef file="compiler/checker/src/catalog.rs" line={114} symbol="fn catalog_functions" label="where members leave them out" />
         <SrcRef file="tests/conformance/14-standard-library/std-hooks-are-only-for-the-standard-library.kav" label="refused, tested" />
         <SrcRef file="tests/conformance/14-standard-library/reflect-std-members-leave-out-hooks.kav" label="not members, tested" />

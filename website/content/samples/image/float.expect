@@ -1,0 +1,4 @@
+2 × 1, 8 floats
+(1.0, 0.0, 0.0, 1.0)
+(6.0, 4.0, 2.0, 1.0)
+BadImage(reason: "the picture would be 2 × 1 pixels, 32 bytes, more than 16")

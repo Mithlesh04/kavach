@@ -1,0 +1,21 @@
+use std.audio
+
+fn main() ! AudioError {
+    const enc = audio.opus_encoder(48_000, 1)          // mono speech
+    const dec = audio.opus_decoder()
+    let frame: [Float32] = []
+    for _ in 0..960 {                                  // 20 ms at 48,000 a second
+        frame.push(Float32(0.25))
+    }
+    const packet = enc.encode(frame)
+    print(`a small packet: {packet.len() < 200}`)
+    const heard = try dec.decode(packet)
+    print(`heard: {heard.rate} a second, {heard.channels} channel, {heard.frames} frames`)
+    const guess = try dec.decode(Bytes([]))            // the next packet was lost
+    print(`guessed: {guess.frames} frames`)
+    const bad = dec.decode(Bytes([3, 0])) catch e => {
+        print(e)
+        return
+    }
+    print(bad.frames)
+}

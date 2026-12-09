@@ -1,0 +1,11 @@
+use std.gpu
+
+fn main() ! Error {
+    // Four pixels of one channel in a row: 0, 0.2, 0.4 and 1
+    const strip: [UInt8] = [0, 51, 102, 255]
+    for edges in [Edges.Clamp, Edges.Repeat, Edges.Mirror] {
+        const t = try gpu.texture(4, 1, strip, channels: 1, nearest: true, edges: edges)
+        const (value, _, _, _) = t.sample(1.375, 0.5)    // past the right edge
+        print(`{t.edges}: {value}`)
+    }
+}

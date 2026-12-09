@@ -1,0 +1,11 @@
+use std.audio
+
+// The settings screen's lists: the outputs, then the microphones.
+fn main() uses Audio, Microphone, Console {
+    for d in audio.outputs() {
+        print(`output {d.name}: {d.channels} channels`)  // the system's default first
+    }
+    for d in audio.inputs() {
+        print(`input {d.name}: {d.channels} channel`)
+    }
+}

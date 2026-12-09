@@ -1,0 +1,41 @@
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+type Surface {
+    color: (Float32, Float32, Float32, Float32)
+    normal: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+// Two colours: the first to the canvas, the second to the one `also:` names.
+gpu fragment fn surface(s: Spot) -> Surface {
+    Surface(color: (1.0, 0.0, 0.0, 1.0), normal: (0.0, -0.5, 1.0, 1.0))
+}
+
+/// Two triangles over the whole picture.
+fn square() -> [Corner] {
+    [Corner(x: -1.0, y: -1.0), Corner(x: 1.0, y: -1.0), Corner(x: 1.0, y: 1.0),
+        Corner(x: -1.0, y: -1.0), Corner(x: 1.0, y: 1.0), Corner(x: -1.0, y: 1.0)]
+}
+
+fn main() ! GpuError uses Window, Console {
+    const albedo = try gpu.canvas(2, 2)
+    const normals = try gpu.canvas(2, 2, format: PixelFormat.Float16)
+    const frame = try albedo.frame(also: [normals])
+    frame.clear(0.0, 0.0, 0.0, 0.0)
+    frame.draw(gpu.pipeline(place, surface), square())
+    frame.show()
+    print(`albedo:  {albedo.pixels()[0:4]}`)
+    print(`normals: {normals.floats()[0:4]}`)
+}

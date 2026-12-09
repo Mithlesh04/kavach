@@ -9,10 +9,11 @@ import { Table } from "./spec-table";
 // ---------- Sound ----------
 //
 // Spec 14.27. The site's checks must never make a sound or listen to the
-// room, so playing and recording are shown from the spec; making and
-// reading sounds needs nothing, so those samples run, and the compile
-// errors are checked. Both tables start "Function or method", so each is
-// picked by its place and checked by its first row.
+// room, so playing and recording are shown (from the spec, or as .shown
+// samples); making and reading sounds needs nothing, so those samples
+// run, and the compile errors are checked. The spec's tables start
+// "Function or method", so each is picked by its place and checked by
+// its first row. The clock, devices and Opus have pages of their own.
 
 const FILE = "14-standard-library/27-audio.md";
 const TESTS = "tests/conformance/14-standard-library";
@@ -31,12 +32,12 @@ export const soundDoc: LessonDoc = {
   body: (
     <>
       <P>
-        Load two sounds, play music on a loop, and an effect on the left. This is the spec&apos;s example. It makes a
-        sound, so it is shown here, not run:
+        Load two sounds, play music on a loop, and an effect on the left. It makes a sound, so it is shown here, not
+        run. The compiler checks it:
       </P>
-      <SpecCode file={FILE} number="14.27" text={"audio.play(music"} name="main.kav" />
+      <Ex name="audio/play.shown" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li><C>audio.decode(bytes)</C> reads a WAV, Ogg Vorbis, MP3, AAC or FLAC file, told apart by their first bytes.</li>
+        <li><C>audio.decode(bytes)</C> reads a WAV, Ogg Vorbis, Ogg Opus, MP3, AAC or FLAC file, told apart by their first bytes.</li>
         <li><C>audio.play</C> starts the sound and gives a <C>Voice</C> at once: the program doesn&apos;t wait.</li>
         <li><C>volume</C> 0 is silent and 1 the sound as it is; <C>pan</C> -1 is left and 1 right; <C>looped</C> plays it over and over.</li>
         <li>The <C>Voice</C> changes the sound while it plays: <C>set_volume</C>, <C>set_pan</C>, <C>stop</C>.</li>
@@ -45,10 +46,17 @@ export const soundDoc: LessonDoc = {
         The runtime mixes every playing sound on the sound device&apos;s own thread. So a slow frame, or a pause in the
         program, never makes the sound click.
       </Note>
+      <P>
+        Three pages go further: starting sounds on an exact frame and fading them, in{" "}
+        <Link href="/docs/standard-library/sound/sound-at-an-exact-time/">Sound at an exact time</Link>; choosing the
+        speakers or microphone, and sounds of up to 8 channels, in{" "}
+        <Link href="/docs/standard-library/sound/sound-devices-and-channels/">Sound devices and channels</Link>; and
+        packets for voice chat, in <Link href="/docs/standard-library/sound/opus-for-voice-chat/">Opus for voice chat</Link>.
+      </P>
       <H2>Sound files</H2>
       <P>
         <C>audio.decode</C> reads the sound files people have: WAV (whole-number samples of 8, 16, 24 or 32 bits, or
-        32-bit floats), Ogg Vorbis, MP3, AAC (on its own as <C>.aac</C>, or in an MP4 file as <C>.m4a</C>) and FLAC.
+        32-bit floats), Ogg Vorbis, Ogg Opus, MP3, AAC (on its own as <C>.aac</C>, or in an MP4 file as <C>.m4a</C>) and FLAC.
         Reading a sound plays nothing, so this runs. The files are tiny, and the program takes them in with{" "}
         <Link href="/docs/tools/embedded-files/">embed</Link>:
       </P>
@@ -56,14 +64,15 @@ export const soundDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A file that is cut short is <C>BadSound</C>: one that ends inside a frame, and one with fewer frames than it says it has. FLAC says so in its header, and an MP3 file in its encoder&apos;s tag, as LAME and FFmpeg write.</li>
         <li>An MP3 or AAC file cut between two frames, with no such tag, can&apos;t be told from a shorter file.</li>
-        <li>AAC is read in its low-complexity profile, AAC-LC, as nearly all music is. HE-AAC and Opus aren&apos;t read yet: they are <C>BadSound</C>.</li>
-        <li>A file of more than two channels keeps its first two.</li>
+        <li>AAC is read in its low-complexity profile, AAC-LC, as nearly all music is. HE-AAC isn&apos;t read yet: it is <C>BadSound</C>.</li>
+        <li>A file of more than eight channels keeps its first eight. See <Link href="/docs/standard-library/sound/sound-devices-and-channels/">Sound devices and channels</Link>.</li>
         <li><C>decode</C> holds at most 2<sup>28</sup> samples (1 GiB, about 46 minutes of stereo at 48,000 frames a second). A longer file is <C>BadSound</C>: play it with <C>audio.stream</C>.</li>
       </ul>
       <P>
         The decoders are Symphonia&apos;s, under the MPL-2.0 licence. So a program that uses <C>std.audio</C>, shipped,
         carries the notice Kavach&apos;s own archives carry in <C>NOTICE.txt</C>: Symphonia 0.6.1 is inside, unchanged,
-        and its source is at crates.io.
+        and its source is at crates.io. It holds libopus 1.6.1 too, under its BSD licence, whose copyright lines and
+        text it repeats.
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/decisions/0193-sound-files-through-symphonia.md" label="decision 0193 · sound files through Symphonia" />
@@ -97,8 +106,8 @@ export const soundDoc: LessonDoc = {
         <li>Both need <C>Audio</C>, as every <C>Voice</C> method does.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="stdlib/audio/audio.kav" line={69} symbol="pub fn position_ms" />
-        <SrcRef file="stdlib/audio/audio.kav" line={76} symbol="pub fn seek" />
+        <SrcRef file="stdlib/audio/audio.kav" line={78} symbol="pub fn position_ms" />
+        <SrcRef file="stdlib/audio/audio.kav" line={85} symbol="pub fn seek" />
         <SrcRef file={`${TESTS}/seeking-a-voice-needs-audio.kav`} label="seeking needs Audio, tested" />
       </div>
       <H2>Voices you fill</H2>
@@ -123,7 +132,7 @@ export const soundDoc: LessonDoc = {
       <Ex name="audio/tone" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>rate</C> is frames a second, 1,000 to 384,000. A frame is one sample of each channel.</li>
-        <li>With 2 channels, left and right take turns: left, right, left, right.</li>
+        <li><C>channels</C> is 1 to 8, taking turns. With 2, left and right: left, right, left, right.</li>
         <li><C>frames</C>, <C>rate</C> and <C>channels</C> are fields; <C>seconds()</C> is how long it lasts.</li>
       </ul>
       <P>
@@ -136,16 +145,17 @@ export const soundDoc: LessonDoc = {
         <Link href="/docs/errors/contracts/require/">require</Link>, so a wrong one panics before any sound plays:
       </P>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li><C>volume</C> from 0 to 4 and <C>pan</C> from -1 to 1, in <C>play</C>, <C>stream</C>, <C>voice</C>, <C>set_volume</C> and <C>set_pan</C>.</li>
+        <li><C>volume</C> from 0 to 4 and <C>pan</C> from -1 to 1, in <C>play</C>, <C>stream</C>, <C>voice</C>, <C>set_volume</C>, <C>set_pan</C> and <C>ramp</C>.</li>
+        <li><C>at</C> 0 or more, in <C>play</C>; <C>seconds</C> from 0 to 3,600, in <C>ramp</C>.</li>
         <li><C>seconds</C> above 0 and at most 3,600, in <C>record</C>.</li>
-        <li>In <C>sound</C>: <C>rate</C> from 1,000 to 384,000, <C>channels</C> 1 or 2, and samples that make whole frames.</li>
+        <li>In <C>sound</C>: <C>rate</C> from 1,000 to 384,000, <C>channels</C> 1 to 8, and samples that make whole frames.</li>
       </ul>
-      <SrcRef file="stdlib/audio/audio.kav" line={86} symbol="pub fn voice" label="the requires, in audio.kav" />
+      <SrcRef file="stdlib/audio/audio.kav" line={112} symbol="pub fn voice" label="the requires, in audio.kav" />
       <H2>When it fails</H2>
       <P>
         <C>AudioError</C> has two cases. <C>BadSound(reason)</C>: the bytes aren&apos;t a sound file Kavach reads.{" "}
-        <C>Unavailable(reason)</C>: nothing can play, as on a server with no sound device, or with 256 voices playing
-        already.
+        <C>Unavailable(reason)</C>: nothing can play, as on a server with no sound device; or the output took no new
+        voice for two seconds; or no device has the name asked for.
       </P>
       <P>
         On Linux, Kavach opens ALSA&apos;s library, <C>libasound.so.2</C>, only when a program first plays or records
@@ -166,9 +176,9 @@ export const soundDoc: LessonDoc = {
       </P>
       <Ex name="audio/needs-audio.fails" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>Letting a <C>Voice</C> go doesn&apos;t stop it, so <C>audio.play(boom)</C> alone plays the whole sound.</li>
+        <li>Letting a <C>Voice</C> go doesn&apos;t stop it, so <C>const _ = try audio.play(boom)</C> plays the whole sound.</li>
         <li>Letting a <C>Sound</C> go while it plays plays it to its end.</li>
-        <li>Voices add up. Where they add past 1, the sound is held at 1.</li>
+        <li>Voices add up. A soft limiter keeps the sum between -1 and 1: see <Link href="/docs/standard-library/sound/sound-at-an-exact-time/#how-the-mixer-adds-voices">how the mixer adds voices</Link>.</li>
         <li>Generated tests skip functions that use <C>Audio</C> or <C>Microphone</C>, so a test run plays and records nothing.</li>
       </ul>
       <H2>Recording</H2>
@@ -179,12 +189,12 @@ export const soundDoc: LessonDoc = {
       </P>
       <SpecCode file={FILE} number="14.27" text={"audio.listen("} name="main.kav" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>It records the system&apos;s default microphone, at its own rate and with its first two channels.</li>
+        <li>It records the system&apos;s default microphone, or the input named by <C>device:</C>, at its own rate and with its first two channels.</li>
         <li>What it hears is a <C>Sound</C>, like any other: play it, or read its samples.</li>
         <li>Between takes it keeps up to 60 seconds; past that, what it hears is dropped until the next take.</li>
         <li><C>rec.stop()</C> stops it, and letting a <C>Recording</C> go stops it too.</li>
       </ul>
-      <AudioTable n={1} first="audio.listen()" />
+      <AudioTable n={1} first="audio.listen(" />
       <P>
         What is said near the machine is private, so recording is a capability of its own. A <C>pub</C> function that
         records must say <C>uses Microphone</C>:
@@ -194,10 +204,9 @@ export const soundDoc: LessonDoc = {
       <AudioTable n={0} first="audio.decode" />
       <H2>Not yet</H2>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>Choosing the microphone, and its rate, instead of the system&apos;s default.</li>
+        <li>Choosing the microphone&apos;s rate, instead of its own.</li>
         <li>A voice whose sound a Kavach function makes on the sound device&apos;s own thread, with no time ahead.</li>
-        <li>Choosing the output device, and what playing voices do when it changes, as when headphones are pulled out.</li>
-        <li>HE-AAC and Opus files.</li>
+        <li>HE-AAC files.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 14.27 · std.audio" />

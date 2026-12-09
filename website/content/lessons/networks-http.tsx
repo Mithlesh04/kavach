@@ -38,9 +38,9 @@ export const httpDoc: LessonDoc = {
       </ul>
       <H2>Every core at work</H2>
       <P>
-        <C>http.serve</C> runs each connection in a task of its own, spawned with <C>spawn cores</C>, so in a release
-        build (<C>kavach build</C>) handlers run at once on every core. <C>kavach run</C> answers them on one core, in
-        turn, with the same responses.
+        <C>http.serve</C> runs each connection in a task of its own, spawned with <C>spawn cores</C>, so in native
+        code (<C>run --native</C> and <C>kavach build</C>) handlers run at once on every core. The interpreter
+        (<C>kavach run</C>) answers them on one core, in turn, with the same responses.
       </P>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A handler that computes answered in {computes()}.</li>

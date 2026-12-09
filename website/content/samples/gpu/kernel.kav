@@ -1,0 +1,20 @@
+use std.gpu
+
+// Each number i doubles its own item.
+gpu kernel fn double(i: Int32, inout xs: [Int32]) {
+    xs[i] = xs[i] * 2
+}
+
+// Many numbers add to one bin at once, safely.
+gpu kernel fn count(i: Int32, inout bins: [UInt32], xs: [Int32]) {
+    const _ = gpu.atomic_add(bins[xs[i] % 3], 1)
+}
+
+fn main() {
+    let xs: [Int32] = [1, 2, 3, 4, 5, 6, 7]
+    gpu.run(double, xs.len(), xs)          // xs stays in GPU memory
+    let bins: [UInt32] = [0, 0, 0]
+    gpu.run(count, xs.len(), bins, xs)     // runs after double, and sees its writes
+    print(xs)
+    print(bins)
+}

@@ -1,0 +1,10 @@
+use std.audio
+use std.fs
+
+fn main() ! Error uses Audio, Fs.read {
+    const boom = try audio.decode(try fs.read_bytes("boom.ogg"))
+    const music = try audio.decode(try fs.read_bytes("theme.wav"))
+    const theme = try audio.play(music, volume: 0.6, looped: true)
+    const _ = try audio.play(boom, pan: -0.5)       // plays to its end
+    theme.set_volume(0.3)
+}

@@ -1,0 +1,9 @@
+use std.audio
+
+// The frame of the sound clock half a second from now.
+pub fn next_beat() -> Int {
+    audio.now() + 24_000
+}
+
+fn main() {
+}

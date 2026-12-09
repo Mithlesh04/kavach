@@ -1,0 +1,1 @@
+error: `right_click` uses Window (through `show_menu`), but its `uses` clause doesn't list it: add `Window` to `uses` (spec 8.1)

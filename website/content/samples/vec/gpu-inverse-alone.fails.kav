@@ -1,0 +1,10 @@
+use std.vec
+
+gpu fn undo(m: Mat4<Float32>, v: Vec4<Float32>) -> Vec4<Float32> {
+    const u = m.inverse()
+    u @ v
+}
+
+fn main() {
+    print(undo(Mat4.identity(), Vec4(x: Float32(1.0), y: 0.0, z: 0.0, w: 1.0)))
+}

@@ -1,0 +1,18 @@
+use std.tasks
+
+fn mix(blocks: Int) -> Int {
+    let mixed = 0
+    for _ in 0..blocks {
+        mixed += 1
+    }
+    mixed
+}
+
+fn main() {
+    const sound = spawn thread {
+        tasks.set_priority(Priority.High)    // this thread, ahead of others
+        mix(48)
+    }
+    print("the game runs at Normal")
+    print(`mixed {sound.wait() catch 0} blocks of sound`)
+}

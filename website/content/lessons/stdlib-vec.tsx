@@ -52,9 +52,18 @@ export const vecDoc: LessonDoc = {
       </P>
       <Ex name="vec/mat4-inverse" />
       <P>
-        A <C>gpu fn</C> can&apos;t use <C>??</C> (see <Link href="/docs/speed/gpu/gpu-fn/">gpu fn</Link>), so
-        there <C>inverse()</C> is for the CPU only.
+        A <C>gpu fn</C> has no optional values (see <Link href="/docs/speed/gpu/gpu-fn/">gpu fn</Link>), so there a
+        matrix&apos;s <C>inverse()</C> is used only with <C>??</C>: <C>m.inverse() ?? fallback</C>, on a <C>Mat3</C>{" "}
+        or <C>Mat4</C> of <C>Float32</C>. The fallback is computed only when the determinant is 0:
       </P>
+      <Ex name="vec/gpu-inverse" />
+      <P><C>m.inverse()</C> alone is a compile error there:</P>
+      <Ex name="vec/gpu-inverse-alone.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/15-gpu/01-gpu-fn.md" line={34} label="spec 15.1 · inverse with ??" />
+        <SrcRef file="tests/conformance/15-gpu/gpu-fn-inverse-or-a-fallback.kav" label="tested" />
+        <SrcRef file="tests/conformance/15-gpu/gpu-fn-inverse-needs-a-fallback.kav" label="alone, tested" />
+      </div>
       <VecTable n={1} first="Mat4.identity()" />
       <VecTable n={3} first="Quat.identity()" />
       <H2>3 × 3 matrices</H2>

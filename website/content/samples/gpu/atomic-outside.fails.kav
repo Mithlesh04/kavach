@@ -1,0 +1,7 @@
+use std.gpu
+
+fn main() {
+    let xs: [Int32] = [1]
+    const old = gpu.atomic_add(xs[0], 1)
+    print(old)
+}

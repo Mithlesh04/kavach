@@ -1,0 +1,9 @@
+use std.tasks
+
+fn mix() {
+    tasks.set_priority(Priority.High)    // any task could call this
+}
+
+fn main() {
+    mix()
+}

@@ -6,8 +6,8 @@ import { SrcRef } from "@/components/src-ref";
 import { Terminal } from "@/components/terminal";
 import type { LessonDoc } from "@/lib/chapter";
 import { loadProject } from "@/lib/samples";
-import { fileFigure, specBlockWith } from "@/lib/spec-tables";
-import { H2, Note, P, SpecCode } from "./parts";
+import { fileFigure } from "@/lib/spec-tables";
+import { H2, Note, P } from "./parts";
 import { Table } from "./spec-table";
 
 // The commands `kavach --help` lists today; spec 10.5 has the rest, which
@@ -21,7 +21,7 @@ const today: [cmd: string, does: string][] = [
   ["kavach run --dry-run", "run without making any capability call"],
   ["kavach run --native", "compile to machine code first"],
   ["kavach run --watch", "run, and run again each time a .kav file, kavach.toml, an embedded file or a file the program read changes"],
-  ["kavach run --hot", "run, and swap in each function changed in a .kav file while the program goes on, keeping its values"],
+  ["kavach run --hot", "run, and swap in each function changed in a .kav file while the program goes on, keeping its values; --hot --native does it in native code"],
   ["kavach build [file.kav] [-o out]", "write an executable"],
   ["kavach build --bundle", "write the program as an app for this system, with its menu entry or app folder and its icon"],
   ["kavach build --compress [=max]", "write a smaller executable, packed without losing anything; it unpacks itself when it starts"],
@@ -113,7 +113,7 @@ export const commandDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="compiler/driver/src/lib.rs" line={188} symbol="compile" />
         <SrcRef file="compiler/pipeline/src/native.rs" line={34} symbol="build" label="LLVM, else Cranelift" />
-        <SrcRef file="compiler/backend/wgsl/src/lib.rs" line={254} symbol="attach" />
+        <SrcRef file="compiler/backend/wgsl/src/lib.rs" line={297} symbol="attach" />
         <SrcRef file="compiler/backend/llvm/src/lib.rs" line={165} symbol="opt" />
       </div>
       <Note>Coming later, as spec 10.5 describes: {later.join(", ")}. Until then, each says it is not built yet.</Note>
@@ -146,7 +146,6 @@ export const newDoc: LessonDoc = {
 };
 
 const run = loadProject("tools/run", ["src/main.kav"]);
-const built = loadProject("tools/build", ["src/main.kav"]);
 const checked = loadProject("tools/check", ["src/main.kav"]);
 const checkedJson = loadProject("tools/check-json", ["src/main.kav"]);
 
@@ -171,8 +170,6 @@ const fixes: { key: string; mistake: React.ReactNode; writes: React.ReactNode }[
   { key: "gone", mistake: <>Something gone from Kavach: <C>xs.skip(1)</C> and the other methods that did a slice&apos;s job, text in <C>&quot;&quot;&quot;</C>, <C>Int.parse(s)</C>, <C>var</C>, <C>term.ask</C>, <C>math.mean(xs)</C>, <C>collections.unique(xs)</C> and <C>collections.counts(xs)</C></>, writes: <>the new way: <C>xs[1:]</C>, the text in backticks, <C>Int(s)</C>, <C>let</C>, <C>term.prompt</C>, and the list methods <C>xs.mean(x =&gt; x)</C>, <C>xs.unique()</C> and <C>xs.count_by(x =&gt; x)</C>. A <C>use</C> the fix leaves unused, as <C>use std.math</C> after the last <C>math.mean</C>, is removed too</> },
 ];
 const formatted = loadProject("tools/fmt", ["src/main.kav"]);
-// The spec's own example: the commit in it changes with every compiler, so no sample could hold it still.
-const versionShown = specBlockWith("10-modules-and-packages/05-command-line.md", "10.5", "$ kavach version");
 
 export const runDoc: LessonDoc = {
   lead: "kavach run checks a program and runs it at once, like a script. Words after -- go to the program.",
@@ -189,115 +186,6 @@ export const runDoc: LessonDoc = {
         run&apos;s answers from outside and run it again with them: see{" "}
         <Link href="/docs/tools/the-kavach-command/record-and-replay/">record and replay</Link>.
       </P>
-    </>
-  ),
-};
-
-export const buildDoc: LessonDoc = {
-  lead: "kavach build writes an executable: one file that runs your program at native speed.",
-  simple: <><C>kavach build</C> is like baking dough into bread: it turns your program into one finished file that runs the program by itself.</>,
-  minutes: 2,
-  body: (
-    <>
-      <Terminal session={built.output ?? ""} />
-      <P>
-        In a project, the executable goes to <C>.kavach/bin/</C>, named after the project. One file,{" "}
-        <C>kavach build hello.kav</C>, becomes <C>hello</C> (<C>hello.exe</C> on Windows) in the current folder;{" "}
-        <C>-o</C> names it. See <Link href="/docs/speed/native-executables/">Native Executables</Link>.
-      </P>
-      <P>
-        The program may be running while it is built again. Windows can&apos;t overwrite a running program, so there
-        the old file is set aside, and a later build removes it.
-      </P>
-      <P>
-        The files a build makes on the way, its object files and linker input, go to the project&apos;s{" "}
-        <C>.kavach/tmp/</C>, so the build stays on the project&apos;s drive. Each build has a folder of its own there,
-        removed when it ends; one a stopped build left behind is removed by a later build once it is a day old. A
-        file in no project uses the system&apos;s temporary folder, and <C>kavach run --native</C> writes no files.{" "}
-        <SrcRef file="docs/spec/10-modules-and-packages/03-project-layout.md" line={25} label="spec 10.3" />{" "}
-        <SrcRef file="compiler/link/src/link.rs" line={80} symbol="pub fn build_folder" />{" "}
-        <SrcRef file="tools/cli/tests/project.rs" line={303} symbol="a_build_works_in_the_project_folder" label="tested" />
-      </P>
-      <H2>A smaller executable</H2>
-      <Terminal commands session={"kavach build --compress hello.kav -o hello\n./hello"} />
-      <P>
-        <C>--compress</C> packs the executable without losing anything: it unpacks itself when it starts, and the
-        build prints what it saved, such as <C>packed: 571 KB, 42% of 1346 KB</C>. <C>--compress=max</C> packs
-        harder. Some antivirus tools distrust programs that unpack themselves, which is why packing is asked for,
-        not done by default.
-      </P>
-      <H2>A program&apos;s version</H2>
-      <P>
-        Every executable carries its package&apos;s <C>name</C> and <C>version</C> from <C>kavach.toml</C>, the
-        version and commit of the compiler that built it, and how it was built. <C>kavach version</C> prints them, so a
-        program found on a server, or the program that trained a model, can be traced to its source and its build:
-      </P>
-      <Terminal session={versionShown} />
-      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>
-          The third line says when <C>kavach build</C> ran, in UTC; the system the program is for, as{" "}
-          <C>&lt;processor&gt;-&lt;system&gt;</C> (<C>x86_64-windows</C>, <C>aarch64-macos</C>); and the options that
-          change what is built: <C>--tracy</C>, <C>--watch-nan</C>, <C>--compress</C> and{" "}
-          <C>KAVACH_BACKEND=cranelift</C>. Without them, the line ends after the system.
-        </li>
-        <li>
-          With <C>SOURCE_DATE_EPOCH</C> set to a number of seconds since 1970, as tools for repeatable builds set it, that
-          moment is written instead of the clock&apos;s, so building the same source again gives the same text.
-        </li>
-        <li><C>kavach run</C> keeps no executable, so a program run that way has the first two lines only.</li>
-        <li>A program built from one file has the file&apos;s name and no version.</li>
-        <li>
-          With <C>version_flag = true</C> under <C>[build]</C> in <C>kavach.toml</C>, the program answers{" "}
-          <C>--version</C> itself: given that one argument, it prints the same lines and ends with exit code 0,
-          before <C>main</C> runs. This holds however it runs: <C>kavach run -- --version</C>, <C>run --native</C> and
-          the built executable.
-        </li>
-        <li>Without the setting, <C>--version</C> is an argument like any other, for the program to read.</li>
-        <li>
-          A program linked with the run-time library of another Kavach stops at its start with exit code 2 and a
-          message saying so, instead of calling the wrong operations.
-        </li>
-      </ul>
-      <H2>An icon and a manifest on Windows</H2>
-      <P>
-        On Windows, <C>kavach build</C> gives the executable a manifest: it runs as the user who starts it, with no
-        administrator prompt; it is sharp on high-DPI screens; and it may use paths longer than 260 characters. With{" "}
-        <C>icon</C> under <C>[build]</C>, the executable also has that icon, which Explorer and the taskbar show:
-      </P>
-      <SpecCode file="10-modules-and-packages/05-command-line.md" number="10.5" text={"icon = "} name="kavach.toml" lang="toml" />
-      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>The path is relative to <C>kavach.toml</C>. A file that isn&apos;t a PNG, or one larger than 256 × 256, is an error that says so, from every command that reads the project (<C>check</C>, <C>run</C>, <C>test</C> and <C>build</C>).</li>
-        <li>Kavach writes the Windows resources itself, so no Windows SDK is needed.</li>
-        <li>Other systems give a program its icon outside the executable, as a <C>.desktop</C> file on Linux or an app bundle on macOS, which <C>kavach build --bundle</C> writes. A plain <C>kavach build</C> there checks the setting but doesn&apos;t use it.</li>
-        <li>The version information Explorer shows beside the icon, and app bundles: <Link href="/docs/tools/shipping-an-app/">Shipping an App</Link>.</li>
-      </ul>
-      <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" label="spec 10.5 · a program's version" />
-        <SrcRef file="tools/cli/tests/packed.rs" label="packed executables, tested" />
-        <SrcRef file="tools/cli/tests/windows_resources.rs" line={187} symbol="a_built_program_has_its_icon_and_a_manifest" label="icon and manifest, tested" />
-        <SrcRef file="docs/decisions/0120-windows-icon-and-manifest.md" label="decision 0120" />
-        <SrcRef file="tools/cli/tests/version.rs" line={44} symbol="a_program_says_what_built_it_and_answers_version_only_when_asked_to" label="its test, in every way of running" />
-        <SrcRef file="runtime/native/src/rt_std.rs" line={491} symbol="a_program_for_other_operations_is_stopped_with_a_reason" label="the run-time library's check" />
-      </div>
-      <H2>No console window on Windows</H2>
-      <P>
-        A program that shows a window doesn&apos;t want a console window beside it. With <C>console = false</C> under{" "}
-        <C>[build]</C>, <C>kavach build</C> makes it a Windows window program, which starts with no console window:
-      </P>
-      <SpecCode file="10-modules-and-packages/05-command-line.md" number="10.5" text={"console = "} name="kavach.toml" lang="toml" />
-      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>What it prints goes nowhere, as nothing shows it.</li>
-        <li>
-          A panic still ends it, and goes to the{" "}
-          <Link href="/docs/standard-library/desktop-apps/#crash-reports">crash reports</Link> of <C>std.app</C> when
-          the program asks for them.
-        </li>
-        <li>The default is <C>true</C>. Other systems have no such kind of program, so there the setting is checked, and used only in a Linux bundle&apos;s <C>.desktop</C> file.</li>
-      </ul>
-      <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" label="spec 10.5 · no console window" />
-        <SrcRef file="tools/cli/tests/windows_resources.rs" line={215} symbol="console_false_makes_a_window_program" label="tested" />
-      </div>
     </>
   ),
 };

@@ -1,0 +1,2 @@
+took 1
+panic: `put` from a second task into a channel made with `one_sender: true`

@@ -1,0 +1,1 @@
+error: `next_beat` is `pub`, so it must say what it uses: add `uses Audio` (through `now`) (spec 8.1)

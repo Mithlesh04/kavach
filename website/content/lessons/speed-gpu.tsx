@@ -158,7 +158,7 @@ export const gpuMapDoc: LessonDoc = {
 };
 
 export const gpuRecordsDoc: LessonDoc = {
-  lead: "Items can be records or tuples of 1 to 8 GPU-type fields, and two lists can run together through collections.zip.",
+  lead: "Items can be records or tuples of 1 to 16 GPU-type fields, and two lists can run together through collections.zip.",
   simple: <>Each item can be a small form with a few number boxes, such as a moving particle. The GPU reads the boxes and fills in a new form for each item; it never changes the old one.</>,
   minutes: 3,
   body: (
@@ -178,6 +178,13 @@ export const gpuRecordsDoc: LessonDoc = {
         Inside, it reads fields (<C>b.vy</C>, or <C>t.0</C> of a tuple) and makes a new record or tuple. It can&apos;t
         change the record it was given: the result is a new one. The answer is the same with{" "}
         <C>KAVACH_GPU=off</C>, on the CPU.
+      </P>
+      <P>
+        A record of 9 to 16 fields works the same, but in a native program it doesn&apos;t stay in GPU memory between{" "}
+        <C>map</C>s: its fields go to the GPU and come back each time. The values are the same; it is slower. Records
+        of up to 8 fields stay.{" "}
+        <SrcRef file="docs/spec/15-gpu/README.md" line={38} label="spec 15 · records of 9 to 16 fields" />{" "}
+        <SrcRef file="tests/conformance/15-gpu/gpu-fn-records-have-at-most-16-fields.kav" label="16 fields, tested" />
       </P>
       <H2>Light work, frame after frame</H2>
       <P>300 frames of a million light particles, against C++ and CUDA:</P>
@@ -292,9 +299,9 @@ const canUse: [what: string, ok: boolean, instead: React.ReactNode][] = [
   ["sum, min or max after a GPU map", true, <>On whole numbers they run on the GPU too, and only the result comes back.</>],
   ["filter after a GPU map", true, <>It runs on the GPU too when its items are numbers, not yet records or tuples, and its lambda fits a <C>gpu fn</C>. The kept items stay there. Otherwise it runs on the CPU cores.</>],
   ["sort after a GPU map", true, <>Allowed, and it runs on the CPU cores, on the results.</>],
-  ["Records and tuples as items", true, <>Of 1 to 8 fields of GPU types: see Records and two lists.</>],
+  ["Records and tuples as items", true, <>Of 1 to 16 fields of GPU types: see Records and two lists.</>],
   ["Pointers (Ptr)", false, <>Pass the numbers themselves; <C>map</C> hands each item over for you.</>],
-  ["inout parameters", false, <>Give the new value back as the result, and <C>map</C> collects the results. This holds for a <C>gpu fn</C> called from another too: one rule for every <C>gpu fn</C>.</>],
+  ["inout parameters", false, <>Give the new value back as the result, and <C>map</C> collects the results. This holds for a <C>gpu fn</C> called from another too: one rule for every <C>gpu fn</C>. To change a list in place, write a <Link href="/docs/speed/gpu/lists-kept-on-the-gpu/">gpu kernel fn</Link>.</>],
   ["Files, network, print, AI", false, <>Read the file before the <C>map</C> and write the results after it: a GPU can&apos;t reach the outside world.</>],
   ["Text, lists or dicts inside a gpu fn", false, <>The list is what <C>map</C> goes over; inside, work on one item&apos;s numbers.</>],
   ["Recursion", false, <>Use a <C>while</C> loop: a GPU has no call stack.</>],

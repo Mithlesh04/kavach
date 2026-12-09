@@ -134,7 +134,11 @@ export const limitAreas: LimitArea[] = [
     page: "speed/gpu/gpu-fn",
     rows: [
       { what: "Values in a gpu fn", value: "Float32, Int32, UInt32 and Bool only", source: spec("15-gpu/01-gpu-fn.md") },
-      { what: "A record or tuple item", value: "1 to 8 fields of those types", source: spec("15-gpu/01-gpu-fn.md") },
+      { what: "A record or tuple item", value: "1 to 16 fields of those types", source: spec("15-gpu/01-gpu-fn.md") },
+      { what: "A gpu kernel fn's lists", value: "up to 6; gpu.run's count from 0 to 2,147,483,647", source: spec("15-gpu/07-lists-kept-on-the-gpu.md") },
+      { what: "A draw's shared value", value: "up to 6 lists and 16 other fields", source: spec("15-gpu/03-drawing.md") },
+      { what: "A texture", value: "1 to 8192 pixels each way, 1 to 256 layers", source: spec("14-standard-library/24-gpu.md") },
+      { what: "One frame's pictures", value: "up to 4: a canvas and 3 more given as also:", source: spec("14-standard-library/24-gpu.md") },
     ],
   },
   {

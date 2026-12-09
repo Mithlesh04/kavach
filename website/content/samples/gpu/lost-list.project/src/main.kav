@@ -1,0 +1,20 @@
+use std.gpu
+
+gpu fn settle(x: Float32) -> Float32 {
+    x * 0.5
+}
+
+fn main() ! GpuError uses Window, Console {
+    const start: [Float32] = [1.0, 2.0, 3.0, 4.0]
+    let swarm = start.map(settle)            // only in GPU memory until read
+    const canvas = try gpu.canvas(2, 2)
+    match canvas.frame() {
+        ok(f) => f.show(),
+        err(GpuError.Lost(_)) => {
+            print("lost: making swarm again")
+            swarm = start.map(settle)
+        },
+        err(e) => fail e,
+    }
+    print(swarm)
+}

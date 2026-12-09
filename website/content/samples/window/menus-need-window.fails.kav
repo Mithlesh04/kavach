@@ -1,0 +1,8 @@
+use std.window
+
+pub fn right_click(win: AppWindow, x: Float, y: Float) ! WindowError uses Input {
+    try win.show_menu([MenuItem.Item(id: "copy", label: "&Copy")], x, y)
+}
+
+fn main() {
+}

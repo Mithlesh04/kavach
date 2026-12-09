@@ -12,13 +12,16 @@ import { preferencesDoc } from "./stdlib-window-prefs";
 import { windowStateDoc } from "./stdlib-window-state";
 import { dragOutDoc } from "./stdlib-window-drag-out";
 import { accessibilityDoc } from "./stdlib-window-access";
+import { menusDoc } from "./stdlib-window-menus";
 import { processDoc } from "./stdlib-process";
 import { systemDoc } from "./stdlib-system";
 import { gamepadDoc } from "./stdlib-input";
 import { soundDoc } from "./stdlib-audio";
+import { soundDevicesDoc, soundTimeDoc } from "./stdlib-audio-mixer";
+import { opusDoc } from "./stdlib-audio-opus";
 import { vecDoc } from "./stdlib-vec";
 import { imageDoc } from "./stdlib-image";
-import { imageFramesDoc, imagePhotosDoc } from "./stdlib-image-frames";
+import { imageFloatsDoc, imageFramesDoc, imagePhotosDoc } from "./stdlib-image-frames";
 import { appDoc } from "./stdlib-app";
 import { fontDoc } from "./stdlib-font";
 import { fontInstalledDoc, fontSystemDoc } from "./stdlib-font-installed";
@@ -39,6 +42,8 @@ import { gpuScreenDoc } from "./stdlib-gpu";
 import { presentModesDoc } from "./stdlib-gpu-present";
 import { softwareGpuDoc } from "./stdlib-gpu-software";
 import { gpuUiDoc } from "./stdlib-gpu-ui";
+import { gpuLimitsDoc } from "./stdlib-gpu-limits";
+import { gpuLostDoc } from "./stdlib-gpu-lost";
 import { textCollectionsDoc } from "./stdlib-text";
 import { jsonBuildingDoc, jsonDoc, jsonNestedDoc, jsonReadingDoc, jsonValuesDoc } from "./stdlib-json";
 import { jsonDecodingDoc } from "./stdlib-json-decode";
@@ -87,18 +92,25 @@ export const stdlibLessons: Record<string, LessonDoc> = {
   "standard-library/windows/window-state": windowStateDoc,
   "standard-library/windows/dragging-out-and-gestures": dragOutDoc,
   "standard-library/windows/accessibility": accessibilityDoc,
+  "standard-library/windows/menus": menusDoc,
   "standard-library/running-programs": processDoc,
   "standard-library/gpu-screens": gpuScreenDoc,
   "standard-library/gpu-screens/drawing-for-user-interfaces": gpuUiDoc,
   "standard-library/gpu-screens/present-modes": presentModesDoc,
   "standard-library/gpu-screens/drawing-without-a-usable-gpu": softwareGpuDoc,
+  "standard-library/gpu-screens/what-the-gpu-can-do": gpuLimitsDoc,
+  "standard-library/gpu-screens/a-lost-gpu": gpuLostDoc,
   "standard-library/the-machine": systemDoc,
   "standard-library/gamepads": gamepadDoc,
   "standard-library/sound": soundDoc,
+  "standard-library/sound/sound-at-an-exact-time": soundTimeDoc,
+  "standard-library/sound/sound-devices-and-channels": soundDevicesDoc,
+  "standard-library/sound/opus-for-voice-chat": opusDoc,
   "standard-library/vectors": vecDoc,
   "standard-library/images": imageDoc,
   "standard-library/images/animated-images": imageFramesDoc,
   "standard-library/images/photos": imagePhotosDoc,
+  "standard-library/images/pictures-of-floats": imageFloatsDoc,
   "standard-library/desktop-apps": appDoc,
   "standard-library/fonts": fontDoc,
   "standard-library/fonts/installed-fonts": fontInstalledDoc,

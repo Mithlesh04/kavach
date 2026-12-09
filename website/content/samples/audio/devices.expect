@@ -1,0 +1,4 @@
+$ KAVACH_FAKE_SOUND_DEVICES=output:6:Living-room;output:2:Headphones;input:1:Desk-mic kavach run src/main.kav
+output Living-room: 6 channels
+output Headphones: 2 channels
+input Desk-mic: 1 channel

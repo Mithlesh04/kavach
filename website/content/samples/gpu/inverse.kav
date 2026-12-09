@@ -1,0 +1,13 @@
+use std.vec
+
+// How far a point at x = 1 lands once the scaling `s` is undone.
+gpu fn undo(s: Float32) -> Float32 {
+    const m = Mat3.scaling(Vec3(x: s, y: s, z: s))
+    const back = m.inverse() ?? Mat3.identity()
+    (back @ Vec3(x: 1.0, y: 0.0, z: 0.0)).x
+}
+
+fn main() {
+    const sizes: [Float32] = [2.0, 0.0, 0.5]
+    print(sizes.map(undo))     // 0 can't be undone: identity
+}

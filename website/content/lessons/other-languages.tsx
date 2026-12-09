@@ -158,6 +158,29 @@ export const cCallbacksDoc: LessonDoc = {
         state the program keeps comes to it as a{" "}
         <Link href="/docs/other-languages/system-apis-from-c/state-for-a-callback/">Shared</Link>.
       </P>
+      <H2>Callbacks on C&apos;s own threads</H2>
+      <P>
+        A callback runs only on a thread that runs Kavach code: the thread that called into C, or another thread of
+        the program&apos;s, such as a task&apos;s. Some C libraries call back from threads they start themselves, as a
+        physics engine&apos;s job threads call its contact listeners. Such a thread has none of what Kavach code
+        needs (its memory pool, its task, its stack limit), so the program panics at once, before any of the
+        callback&apos;s code runs, with exit code 101. The message names the callback and says what to do instead:
+      </P>
+      <P>
+        A C function can&apos;t put a value into a Kavach <C>Channel</C>. So the C side keeps its own queue, behind
+        its own lock: its threads add the events, and Kavach takes them out on its own thread, once a frame or after
+        each call that may add some:
+      </P>
+      <SpecCode file="10-modules-and-packages/07-interop.md" number="10.7" text="world_next_contact" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The check is one read of a thread-local flag on each call.</li>
+        <li>In a <Link href="/docs/other-languages/a-library-for-any-language/">library for other languages</Link>, a thread of the program that uses it runs Kavach code while it is inside a call of the library&apos;s functions.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/10-modules-and-packages/07-interop.md" line={106} label="spec 10.7 · C's own threads" />
+        <SrcRef file="runtime/native/src/rt_c_threads.rs" line={40} symbol="kv_callback_thread" />
+        <SrcRef file="tools/cli/tests/c_threads.rs" line={160} symbol="a_callback_on_cs_own_thread_is_refused" label="tested" />
+      </div>
     </>
   ),
 };
@@ -182,9 +205,20 @@ export const cRecordsDoc: LessonDoc = {
       <Native run={byValue} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>It is passed as the system&apos;s C passes a <C>struct</C>: in registers, on the stack, or through a hidden pointer.</li>
-        <li>This works on x86-64 (Windows, Linux, macOS on Intel) and on Arm64 (Linux, Windows, macOS on Apple silicon), by Arm&apos;s rules. A record of 2 to 4 <C>Float32</C>s alone is a compile error on Arm64 for now, and so is any record by value elsewhere.</li>
+        <li>This works on x86-64 (Windows, Linux, macOS on Intel) and on Arm64 (Linux, Windows, macOS on Apple silicon). Elsewhere a record by value is a compile error.</li>
+        <li>
+          On Arm64, by Arm&apos;s rules (AAPCS64): a record of 1 to 4 <C>Float</C>s alone, or of 1 to 4{" "}
+          <C>Float32</C>s alone, puts each number in a floating register of its own; another record of up to 16 bytes
+          goes in whole-number registers; a larger one goes as the address of a copy, and comes back through a hidden
+          pointer; a record that no longer fits in the registers left goes whole on the stack.
+        </li>
       </ul>
-      <SrcRef file="tools/cli/tests/c_libraries.rs" line={191} symbol="records_go_to_a_c_library_by_value" label="by value, tested" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/10-modules-and-packages/07-interop.md" line={17} label="spec 10.7 · records by value" />
+        <SrcRef file="compiler/kir/src/c_abi.rs" line={173} symbol="pub fn passed" label="how each is passed" />
+        <SrcRef file="compiler/kir/src/c_abi/tests.rs" line={146} symbol="arm64_puts_each_float32_alone_in_a_register_of_its_own" label="Arm64, tested" />
+        <SrcRef file="tools/cli/tests/c_libraries.rs" line={191} symbol="records_go_to_a_c_library_by_value" label="by value, tested" />
+      </div>
       <H2>Counting in bytes</H2>
       <P>
         <C>p + n</C> counts whole values. Some C memory is laid out in bytes instead, such as records of different

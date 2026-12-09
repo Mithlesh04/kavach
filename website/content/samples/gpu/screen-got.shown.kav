@@ -1,0 +1,23 @@
+use std.gpu
+use std.window
+
+fn main() ! Error uses Window, Console {
+    const win = try window.open("Fight", 1280, 720)
+    // At most 1 frame waits to be shown: input shows soonest.
+    const screen = try gpu.screen(win, present: Present.Mailbox, latency: 1)
+    if screen.present_mode != Present.Mailbox {
+        print(`no mailbox here: {screen.present_mode}`)
+    }
+    print(screen.format)      // "Bgra8UnormSrgb" on most systems
+    while true {
+        for e in win.events() {
+            match e {
+                Event.Closed => return,
+                _ => {}
+            }
+        }
+        const frame = try screen.frame()
+        frame.clear(0.0, 0.0, 0.2)
+        frame.show()
+    }
+}

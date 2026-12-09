@@ -3,6 +3,10 @@ import { C } from "@/components/inline-code";
 import { SrcRef } from "@/components/src-ref";
 import type { LessonDoc } from "@/lib/chapter";
 import { Ex, H2, Note, P, SpecCode } from "./parts";
+import { ModuleTable } from "./spec-table";
+
+const DRAW = "15-gpu/03-drawing.md";
+const TESTS = "tests/conformance/15-gpu";
 
 // ---------- GPU › Drawing triangles ----------
 //
@@ -11,7 +15,7 @@ import { Ex, H2, Note, P, SpecCode } from "./parts";
 // CPU instead, and the compile errors are checked.
 
 export const gpuDrawDoc: LessonDoc = {
-  lead: "A gpu vertex fn places each corner of a triangle, a gpu fragment fn colors each pixel inside it, and gpu.pipeline joins the two for frame.draw, with depth for 3D and textures for pictures.",
+  lead: "A gpu vertex fn places each corner of a triangle, a gpu fragment fn colors each pixel inside it, and gpu.pipeline joins the two for frame.draw, with depth for 3D, textures for pictures, lines and points, and ways of blending.",
   simple: <>A picture on a screen is made of many small triangles. For each corner, the GPU asks one function where it goes. For each pixel inside, it asks another what color it is. You write both functions in Kavach, and the GPU runs them for millions of pixels at once.</>,
   minutes: 9,
   before: ["speed/gpu/gpu-fn", "standard-library/gpu-screens"],
@@ -106,10 +110,10 @@ export const gpuDrawDoc: LessonDoc = {
       </P>
       <Ex name="gpu/texture-sample" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>A color from <C>sample</C> is blended between the four pixels nearest the spot. A spot past an edge takes the edge&apos;s pixels.</li>
+        <li>A color from <C>sample</C> is blended between the four pixels nearest the spot. A spot past an edge takes the edge&apos;s pixels, unless the texture was made with other <Link href="/docs/speed/gpu/textures/">edges</Link>.</li>
         <li>A texture&apos;s colors are in sRGB, as image files and screens have them, so a texture drawn as it is shows its own pixels.</li>
         <li>A texture is 1 to 8192 pixels wide and high. Making one needs a GPU: with none, <C>gpu.texture</C> fails with a <C>GpuError</C>.</li>
-        <li><C>sample</C> is the one call on a <C>Texture</C> a <C>gpu fn</C> can make, and only a <C>gpu fragment fn</C> takes textures.</li>
+        <li><C>sample</C>, <C>sample_dir</C> and <C>sample_compare</C> are the calls on a <C>Texture</C> a <C>gpu fn</C> can make, and only a <C>gpu fragment fn</C> takes textures. Edges, layers, cube maps and shadow maps are on <Link href="/docs/speed/gpu/textures/">Textures</Link>.</li>
       </ul>
       <P>
         <C>frame.draw</C> gives one texture for each <C>Texture</C> the fragment fn takes, in order, as{" "}
@@ -124,7 +128,7 @@ export const gpuDrawDoc: LessonDoc = {
       </P>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>The blocks are BC1 to BC7, which desktop GPUs read, or ASTC 4×4, which phones read. Width and height are each a multiple of 4.</li>
-        <li>Its mip levels, the smaller copies for far away, come with it.</li>
+        <li>Its mip levels, the smaller copies for far away, come with it. It takes <C>edges:</C> as <C>gpu.texture</C> does.</li>
         <li>A file may be supercompressed with Zstandard, to be smaller on disk: each mip level is decompressed, through <Link href="/docs/standard-library/compression/">std.compress</Link>&apos;s zstd, before the GPU gets it. One supercompressed with Basis Universal is <C>BadTexture</C> for now.</li>
         <li>A GPU that can&apos;t read its blocks gives <C>Unavailable</C>.</li>
         <li>Only the GPU reads it, so <C>sample</C> on the CPU is a panic.</li>
@@ -132,6 +136,67 @@ export const gpuDrawDoc: LessonDoc = {
       </ul>
       <P>Bytes that aren&apos;t a KTX2 file are <C>BadTexture</C>, on any machine:</P>
       <Ex name="gpu/bad-ktx2" />
+      <H2>Lines and points</H2>
+      <P>
+        A pipeline draws triangles, or, made with <C>shape:</C>, lines or points: a chart&apos;s axes, a wireframe, a
+        star field. Here a line across a 4 × 4 canvas, then two points, each on one pixel&apos;s middle:
+      </P>
+      <Ex name="gpu/lines-points" />
+      <ModuleTable file={DRAW} number="15.3" first="`Shape`" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A line or a point follows the same rules as a triangle: the fragment fn colours each pixel, and depth, blending, the clip and the mask apply.</li>
+        <li>A line is one pixel wide and a point one pixel, on every GPU. A wider line or a bigger point is two triangles the program draws itself.</li>
+        <li><C>shape:</C> is part of the pipeline, compiled ahead, as <C>depth:</C> is: it is written <C>Shape.Lines</C> and so on, never a value worked out while running.</li>
+      </ul>
+      <H2>Blending</H2>
+      <P>
+        A pipeline blends its colours over what the frame holds, by their opacity. Made with <C>blend:</C>, it adds
+        them instead, for light, fire and glows, or multiplies them, for shadows and tints. Here 0.5 gray is drawn over
+        0.25 gray each way, into a <Link href="/docs/standard-library/gpu-screens/drawing-for-user-interfaces/#canvases-of-floats">canvas of floats</Link>:
+      </P>
+      <Ex name="gpu/blend" />
+      <ModuleTable file={DRAW} number="15.3" first="`Blend`" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>c</C> and <C>a</C> are the fragment fn&apos;s colour and opacity, <C>d</C> the colour there. Blending is in linear light, and in a canvas of bytes a part above 1 is 1.</li>
+        <li>After <C>frame.set_premultiplied(true)</C> the colour is already multiplied by its opacity: <C>Add</C> gives <C>d + c</C>, and <C>Multiply</C> gives <C>d × (c + 1 − a)</C>.</li>
+        <li>The opacity a picture keeps is as for <C>Over</C> in every mode.</li>
+        <li><C>blend:</C> is written by name, as <C>shape:</C> is. A program that needs another way draws into a canvas and reads it as a texture.</li>
+      </ul>
+      <H2>Lists read by index</H2>
+      <P>
+        A draw&apos;s shared value may hold lists, which its vertex fn and fragment fn read by index: the bones of a
+        skinned mesh, a scene&apos;s lights, a palette. They don&apos;t go through each corner, so they don&apos;t count
+        toward its 16 fields. Here every pixel adds up the lights:
+      </P>
+      <Ex name="gpu/shared-lists" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A list holds <C>Float32</C>s, <C>Int32</C>s, <C>UInt32</C>s or <C>Bool</C>s, or records or tuples of 1 to 16 of them. A shared value has at most 6 lists and at most 16 other fields; it may be lists alone.</li>
+        <li>A vertex or fragment fn only reads them: <C>w.lights[i]</C> and <C>w.lights.len()</C>, whose key and length are <C>Int32</C>s. Setting an item there is a compile error.</li>
+        <li>The lists stay on the GPU as a draw&apos;s vertices do: an unchanged one sends nothing, and <C>lights[2] = …</C> sends only that item.</li>
+        <li>An index out of range gives the item&apos;s zero value for that corner or pixel, not a panic, as an overflow does in a draw. On the CPU the same fn panics.</li>
+      </ul>
+      <H2>Several colours at once</H2>
+      <P>
+        A <C>gpu fragment fn</C> may give a record of 2 to 4 colours instead of one, each four <C>Float32</C>s or a{" "}
+        <C>Vec4&lt;Float32&gt;</C>. A frame drawing into{" "}
+        <Link href="/docs/standard-library/gpu-screens/drawing-for-user-interfaces/#several-pictures-at-once">several pictures at once</Link>{" "}
+        puts the first field into its first picture, the second into the next, and so on.
+      </P>
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Each colour is blended into its picture by its own opacity, as the pipeline&apos;s <C>blend:</C> says.</li>
+        <li>With <C>Mask.Write</C>, the first colour&apos;s opacity says which pixels are marked.</li>
+        <li>A record of one field, of more than 4, or with a field that isn&apos;t a colour, is a compile error. On the CPU the fn gives the record, as any fn does.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={`docs/spec/${DRAW}`} line={172} label="spec 15.3 · lines, blending, lists, colours" />
+        <SrcRef file="stdlib/gpu/gpu.kav" line={253} symbol="Shape" />
+        <SrcRef file="stdlib/gpu/gpu.kav" line={257} symbol="Blend" />
+        <SrcRef file={`${TESTS}/gpu-pipeline-draws-lines-and-points.kav`} label="lines and points, tested" />
+        <SrcRef file={`${TESTS}/gpu-blend-adds-and-multiplies.kav`} label="blending, tested" />
+        <SrcRef file={`${TESTS}/gpu-draw-reads-shared-lists-by-index.kav`} label="lists by index, tested" />
+        <SrcRef file={`${TESTS}/gpu-draw-only-reads-shared-lists.kav`} label="only read, tested" />
+        <SrcRef file={`${TESTS}/gpu-fragment-fn-gives-several-colours.kav`} label="several colours, tested" />
+      </div>
       <H2>Mistakes caught when compiling</H2>
       <P>
         Every part of a draw is checked before the program runs. A vertex fn must give a <C>position</C>:
@@ -160,7 +225,7 @@ export const gpuDrawDoc: LessonDoc = {
         <SrcRef file="tests/conformance/15-gpu/gpu-vertex-and-fragment-fns-run-on-the-cpu.kav" label="on the CPU, tested" />
         <SrcRef file="compiler/backend/wgsl/src/tests.rs" symbol="a_pipeline_draws_what_its_gpu_fns_say" line={312} label="real pixels, tested" />
         <SrcRef file="compiler/backend/wgsl/src/tests.rs" symbol="a_pipeline_compiles_before_its_first_draw" line={335} label="compiled before a draw, tested" />
-        <SrcRef file="compiler/passes/src/gpu_stay.rs" symbol="a_list_drawn_is_not_fetched" line={434} label="drawn in place, tested" />
+        <SrcRef file="compiler/passes/src/gpu_stay/tests.rs" symbol="a_list_drawn_is_not_fetched" line={109} label="drawn in place, tested" />
         <SrcRef file="docs/decisions/0106-drawing-on-the-gpu.md" label="decision 0106" />
         <SrcRef file="tests/conformance/15-gpu/gpu-pipeline-depth-is-true-or-false.kav" label="depth, tested" />
         <SrcRef file="tests/conformance/15-gpu/gpu-fragment-fn-takes-textures-after-its-input.kav" label="textures, tested" />

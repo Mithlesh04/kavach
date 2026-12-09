@@ -44,6 +44,39 @@ export const gpuUiDoc: LessonDoc = {
       <ModuleTable file={FILE} number="14.24.1" first="Function or method" />
       <P>A draw into a canvas can&apos;t read that canvas&apos;s own texture: a picture can&apos;t be read while it is drawn.</P>
       <Ex name="gpu/canvas-reads-itself.panics" />
+      <H2>Canvases of floats</H2>
+      <P>
+        A canvas of bytes keeps each part of a colour from 0 to 1, in 256 steps. A lit scene&apos;s colours go past
+        white, and are made to fit the screen only at the end. A later pass&apos;s normals and positions are not
+        colours at all. A canvas made with <C>format:</C> keeps floats, which <C>canvas.floats()</C> reads back:
+      </P>
+      <Ex name="gpu/float-canvas" />
+      <ModuleTable file={FILE} number="14.24.1" first="`PixelFormat`" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A fragment fn&apos;s colour goes into a canvas of floats as it is: linear, and not cut to 0 to 1. <C>Float11</C> keeps no sign, so a part below 0 is 0.</li>
+        <li>A float keeps few digits: a 16-bit float about 3, so 2000.5 is 2000.0; an 11-bit float about 2, so it is 1984.0.</li>
+        <li><C>canvas.floats()</C> gives four floats a pixel, with a <C>Float11</C> canvas&apos;s opacity 1. <C>pixels()</C> on a canvas of floats, or <C>floats()</C> on one of bytes, is a panic.</li>
+        <li>Its texture gives a fragment fn the floats as they are, past 1 too.</li>
+        <li>Every GPU draws into <C>Float16</C>. A GPU that can&apos;t draw into <C>Float11</C> makes <C>gpu.canvas</C> fail with <C>Unavailable</C>.</li>
+      </ul>
+      <H2>Several pictures at once</H2>
+      <P>
+        Deferred shading draws a scene once into several canvases: each pixel&apos;s colour into one, its normal into
+        another, and lights the picture from them later. <C>canvas.frame(also: [b])</C> draws into the canvas and the
+        canvases <C>also</C> names at once. A fragment fn giving a record of colours puts its first field into the
+        canvas and the others into <C>also</C>, in order:
+      </P>
+      <Ex name="gpu/several-pictures" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>also</C> has at most 3 canvases, so a frame draws into at most 4 pictures, as every GPU can. Each is as big as the canvas, with as many samples, and their formats may differ. Anything else is a panic.</li>
+        <li>The pipeline&apos;s fragment fn gives as many colours as the frame has pictures, or the draw is a panic. See <Link href="/docs/speed/gpu/drawing-triangles/#several-colours-at-once">Several colours at once</Link>.</li>
+        <li><C>frame.clear</C> clears every picture. <C>frame.show()</C> finishes them all, and each canvas&apos;s pixels and texture show what it got.</li>
+        <li>Such a pipeline is compiled at its first draw, for the formats it draws into: draw it once while the program loads.</li>
+      </ul>
+      <P>
+        A canvas also keeps its depths, and <C>canvas.depths()</C> gives them as a texture a fragment fn compares
+        with: a <Link href="/docs/speed/gpu/textures/#shadow-maps">shadow map</Link>.
+      </P>
       <H2>How a frame draws</H2>
       <ModuleTable file={FILE} number="14.24.1" first="Method" />
       <P>
@@ -86,6 +119,7 @@ export const gpuUiDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><strong className="text-ink">One channel.</strong> <C>channels: 1</C> takes one byte a pixel, a quarter of the memory. <C>sample</C> gives the value as red: <C>(value, 0.0, 0.0, 1.0)</C>. It is a value, not a colour, as a glyph atlas&apos;s coverage is (see <Link href="/docs/standard-library/fonts/">Fonts</Link>).</li>
         <li><strong className="text-ink">Nearest pixel.</strong> <C>nearest: true</C> samples the pixel under the spot instead of blending the four nearest: for pixel art, and for a glyph atlas drawn at its own size. The textures of one draw are all nearest, or none is.</li>
+        <li><strong className="text-ink">Mipmaps.</strong> <C>mipmaps: true</C> has the GPU make smaller copies of a texture, each half as wide and high, down to 1 × 1. A fragment fn then reads the copy that fits the size it is drawn at, so a far texture doesn&apos;t flicker. They take a third more memory, and are made again after each <C>gpu.update</C>. On the CPU, <C>sample</C> reads the texture itself. A canvas&apos;s texture has none.</li>
         <li><strong className="text-ink">Changing part of a texture.</strong> <C>gpu.update(t, x, y, width, height, pixels)</C> changes only that part, on the GPU and in <C>t</C>, so <C>sample</C> on the CPU sees it too.</li>
       </ul>
       <P>Here one pixel of a 2 × 2 one-channel texture is set, and the others stay:</P>
@@ -97,14 +131,19 @@ export const gpuUiDoc: LessonDoc = {
       </P>
       <SpecCode file={FILE} number="14.24.1" text={"atlas = atlas.add(sans, typed)"} />
       <Note>
-        Not built yet, and listed as open questions in the spec: lines and points as well as triangles, other kinds
-        of blending, and choosing the colour format.
+        Not built yet, and listed as open questions in the spec: choosing a screen&apos;s colour format (HDR output),
+        and changing a layer other than the first with <C>gpu.update</C>. Lines, points and other blending are built:
+        see <Link href="/docs/speed/gpu/drawing-triangles/#lines-and-points">Drawing triangles</Link>.
       </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 14.24.1 · drawing for user interfaces" />
-        <SrcRef file="stdlib/gpu/gpu.kav" line={50} symbol="set_clip" />
-        <SrcRef file="stdlib/gpu/gpu.kav" line={143} symbol="Canvas" />
-        <SrcRef file="stdlib/gpu/gpu.kav" line={273} symbol="update" />
+        <SrcRef file="stdlib/gpu/gpu.kav" line={61} symbol="set_clip" />
+        <SrcRef file="stdlib/gpu/gpu.kav" line={163} symbol="Canvas" />
+        <SrcRef file="stdlib/gpu/gpu.kav" line={159} symbol="PixelFormat" />
+        <SrcRef file="stdlib/gpu/gpu.kav" line={174} symbol="also" label="frame(also:)" />
+        <SrcRef file="stdlib/gpu/gpu.kav" line={445} symbol="update" />
+        <SrcRef file="stdlib/gpu/gpu.kav" line={311} symbol="mipmaps" />
+        <SrcRef file="docs/decisions/0215-float-canvases-and-several-pictures.md" label="decision 0215" />
       </div>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`${TESTS}/gpu-clip-keeps-draws-inside.kav`} label="clip, tested" />
@@ -112,6 +151,9 @@ export const gpuUiDoc: LessonDoc = {
         <SrcRef file={`${TESTS}/gpu-premultiplied-blending.kav`} label="premultiplied, tested" />
         <SrcRef file={`${TESTS}/gpu-four-samples-smooth-an-edge.kav`} label="4 samples, tested" />
         <SrcRef file={`${TESTS}/gpu-update-changes-part-of-a-texture.kav`} label="update, tested" />
+        <SrcRef file={`${TESTS}/gpu-float-canvas-keeps-colours-past-one.kav`} label="floats, tested" />
+        <SrcRef file={`${TESTS}/gpu-frame-draws-into-several-canvases.kav`} label="several pictures, tested" />
+        <SrcRef file={`${TESTS}/gpu-mipmaps-average-a-far-texture.kav`} label="mipmaps, tested" />
       </div>
     </>
   ),

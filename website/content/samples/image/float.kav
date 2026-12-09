@@ -1,0 +1,20 @@
+use std.image
+
+// A Radiance file of 2 × 1 pixels: three numbers sharing one exponent
+// each. 128 with exponent 129 is 1.0; 192, 128, 64 with 131 is 6, 4, 2.
+fn sky() -> Bytes {
+    const head = `#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y 1 +X 2\n`
+    Bytes(head.bytes().to_list() + [128, 0, 0, 129, 192, 128, 64, 131])
+}
+
+fn main() ! ImageError {
+    const img = try image.decode_float(sky())
+    print(`{img.width} × {img.height}, {img.pixels.len()} floats`)
+    print(img.pixel(0, 0))                      // white: 1.0
+    print(img.pixel(1, 0))                      // six times as bright as white
+    const small = image.decode_float(sky(), most: 16) catch e => {
+        print(e)                                // two pixels are 32 bytes
+        return
+    }
+    print(small.width)
+}

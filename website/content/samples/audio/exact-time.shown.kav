@@ -1,0 +1,21 @@
+use std.audio
+
+// Two beats of a drum at 120 a minute, the music faded in under them.
+fn start_level(drum: Sound, music: Sound) ! AudioError uses Audio {
+    const beat = 24_000                                  // half a second, at 48,000 a second
+    const first = audio.now() + 4_800                    // 0.1 s ahead: time to hand the voices over
+    const _ = try audio.play(drum, at: first)
+    const _ = try audio.play(drum, at: first + beat)
+    const theme = try audio.play(music, volume: 0.0, looped: true, at: first)
+    theme.ramp(0.8, 2.0)                                 // from silence to 0.8 over two seconds
+}
+
+fn main() ! AudioError uses Audio {
+    let samples: [Float32] = []
+    for i in 0..2_400 {                                  // 0.05 s of a falling click
+        samples.push(Float32(0.5) * Float32(2_400 - i) / Float32(2_400))
+    }
+    const drum = audio.sound(samples, 48_000, 1)
+    const music = audio.sound(samples, 48_000, 1)
+    try start_level(drum, music)
+}

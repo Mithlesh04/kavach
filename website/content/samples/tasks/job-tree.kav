@@ -1,0 +1,17 @@
+fn sum(lo: Int, hi: Int) -> Int {
+    if hi - lo <= 1000 {
+        let total = 0
+        for i in lo..hi {
+            total += i
+        }
+        return total
+    }
+    const mid = (lo + hi) / 2
+    const left = spawn cores sum(lo, mid)
+    const right = spawn cores sum(mid, hi)
+    (left.wait() catch 0) + (right.wait() catch 0)   // gives the worker away while it waits
+}
+
+fn main() {
+    print(sum(0, 1_000_000))
+}

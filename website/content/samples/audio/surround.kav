@@ -1,0 +1,18 @@
+use std.audio
+
+// A 5.1 sound, 0.01 s of it, heard only from the centre: six channels
+// take turns, front left, front right, centre, low, back left, back right.
+fn centre_click() -> Sound {
+    let samples: [Float32] = []
+    for i in 0..480 {
+        for ch in 0..6 {
+            samples.push(if ch == 2 and i < 48 { Float32(0.5) } else { Float32(0.0) })
+        }
+    }
+    audio.sound(samples, 48_000, 6)
+}
+
+fn main() {
+    const click = centre_click()
+    print(`{click.channels} channels, {click.frames} frames, {click.seconds()} seconds`)
+}

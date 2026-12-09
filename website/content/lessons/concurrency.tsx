@@ -339,6 +339,27 @@ export const channelsDoc: LessonDoc = {
         <SrcRef file="tests/conformance/09-concurrency/a-channel-with-no-receivers-takes-nothing.kav" label="tested" />
         <SrcRef file="tests/conformance/09-concurrency/a-waiting-put-ends-when-the-receivers-go.kav" label="a waiting put, tested" />
       </div>
+      <H2>One sender</H2>
+      <P>
+        <C>Channel&lt;T&gt;(capacity: n, one_sender: true)</C> makes a channel that only one task puts into: a fast
+        lane between two tasks on different cores, such as a game&apos;s simulation handing each frame to its
+        renderer. It has the same methods, and they do the same, only faster:
+      </P>
+      <Ex name="channels/one-sender" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Its <C>capacity</C> slots are made with the channel and never grow.</li>
+        <li>While there are values to take and room to put, <C>put</C> and <C>take</C> take no lock.</li>
+        <li>A value only the sender holds goes over as it is, with no copy, even across cores. One the sender still holds is copied, as on any channel.</li>
+        <li>Any task may <C>close</C> it, and any number of tasks may take from it. Leaving <C>one_sender</C> out, or <C>false</C>, makes an ordinary channel.</li>
+      </ul>
+      <P>The sender is the first task that puts. A <C>put</C> or <C>try_put</C> from any other task panics, even when that task holds a copy of the <C>Sender</C>:</P>
+      <Ex name="channels/second-sender.panics" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/09-concurrency/04-channels.md" line={56} label="spec 9.4 · one sender" />
+        <SrcRef file="runtime/native/src/rt_channels/one_sender.rs" line={28} symbol="pub struct Ring" label="the slots" />
+        <SrcRef file="tests/conformance/09-concurrency/a-one-sender-channel-hands-values-across-cores.kav" label="across cores, tested" />
+        <SrcRef file="tests/conformance/09-concurrency/a-second-sender-on-a-one-sender-channel-panics.kav" label="a second sender, tested" />
+      </div>
       <H2>Limits and sizes</H2>
       <Ex name="channels/capacity-zero-written.fails" />
       <Ex name="channels/capacity-zero.panics" />

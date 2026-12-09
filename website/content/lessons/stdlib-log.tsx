@@ -72,16 +72,21 @@ export const loggingDoc: LessonDoc = {
         </li>
         <li>
           <C>kavach run --tracy</C> and <C>kavach build --tracy</C> show the same live in the Tracy profiler: each span
-          is a Tracy zone on its thread, and the GPU&apos;s timed work a Tracy GPU context. The program waits for
-          nothing; Tracy&apos;s viewer, on the same machine, connects when it starts. A program built without{" "}
+          is a Tracy zone on its task&apos;s row, and the GPU&apos;s timed work a Tracy GPU context. The program waits
+          for nothing; Tracy&apos;s viewer, on the same machine, connects when it starts. A program built without{" "}
           <C>--tracy</C> holds none of Tracy.
         </li>
         <li>
-          Zones nest on a thread, so when tasks take turns on one thread, a span that ends while another task&apos;s is
-          open shows in Tracy until that one ends. The Chrome trace keeps its exact time.
+          Each task has a row of its own. In native code, tasks that take turns on one thread are Tracy fibers, one row
+          per task (<C>task 7</C>, by the task&apos;s number), whichever thread runs it; a task with a thread of its own
+          has that thread&apos;s row. So a task&apos;s spans nest only among themselves and show their exact time.
         </li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/14-standard-library/12-log.md" line={116} label="spec 14.12 · Tracy" />
+        <SrcRef file="runtime/tracy/src/fibers.rs" line={45} symbol="pub(crate) fn enter" label="a fiber per task" />
+        <SrcRef file="tools/cli/tests/frames.rs" line={179} symbol="tasks_taking_turns_run_as_tracy_fibers" label="fibers, tested" />
+        <SrcRef file="docs/decisions/0175-tracy-fibers.md" label="decision 0175" />
         <SrcRef file="tools/cli/tests/frames.rs" line={120} symbol="only_a_program_built_with_tracy_holds_it" label="--tracy, tested" />
         <SrcRef file="docs/decisions/0123-tracy-for-live-profiling.md" label="decision 0123" />
       </div>

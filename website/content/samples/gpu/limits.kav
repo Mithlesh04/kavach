@@ -1,0 +1,17 @@
+use std.gpu
+
+/// How big a shadow map to draw on this machine's GPU.
+fn shadow_size() -> Int ! GpuError uses Window {
+    const l = try gpu.limits()
+    if l.software {
+        return 512        // a software GPU draws on the processor
+    }
+    l.texture_size.min(4096)
+}
+
+fn main() ! GpuError uses Window, Console {
+    const size = try shadow_size()
+    print(size == 512 or size == 4096)
+    const l = try gpu.limits()
+    print(l.textures >= 16 and l.vertex_fields >= 16)
+}

@@ -1,0 +1,5 @@
+$ KAVACH_FAKE_GPU_LOSS=2 kavach run src/main.kav
+frame 1: [0, 0, 255, 255]
+the GPU was lost: making the canvas again
+frame 2: [0, 0, 255, 255]
+frame 3: [0, 0, 255, 255]

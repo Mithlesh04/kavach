@@ -1,7 +1,10 @@
 import Link from "next/link";
+import { CodeBlock } from "@/components/code-block";
 import { C } from "@/components/inline-code";
 import { SrcRef } from "@/components/src-ref";
+import { Terminal } from "@/components/terminal";
 import type { LessonDoc } from "@/lib/chapter";
+import { loadProject } from "@/lib/samples";
 import { Ex, Files, H2, Note, P } from "./parts";
 
 // ---------- Choosing a GPU ----------
@@ -11,8 +14,10 @@ import { Ex, Files, H2, Note, P } from "./parts";
 // block, an argument, `on gpu(n)` or `gpu(n) fn`; KAVACH_GPU and
 // [run] gpu choose with no code change. The samples that run use a
 // made-up GPU list (KAVACH_FAKE_GPUS), so no page prints this machine's GPUs.
+// The lost-list story loses the GPU on purpose (KAVACH_FAKE_GPU_LOSS).
 
 const TESTS = "tests/conformance/15-gpu";
+const lostList = loadProject("gpu/lost-list", ["src/main.kav"]);
 
 export const gpuChooseDoc: LessonDoc = {
   lead: "A machine may have several GPUs, of any vendors. Kavach numbers them from 0, the best first, sends each map to the least busy one, and splits a big one across them; gpu.on, on:, on gpu(n) and gpu(n) fn choose one yourself.",
@@ -32,7 +37,8 @@ export const gpuChooseDoc: LessonDoc = {
           <Link href="/docs/standard-library/gpu-screens/drawing-without-a-usable-gpu/">Drawing without a usable GPU</Link>.
         </li>
         <li><strong>New work goes to the least busy device</strong>; on a tie, the best ranked. A list already in one GPU&apos;s memory is worked on there.</li>
-        <li><strong>A device that fails is skipped</strong> from then on: one that can&apos;t be opened, is lost, or runs out of memory. Its work goes to the next device, and to the CPU after the last.</li>
+        <li><strong>A device that fails is skipped</strong> from then on: one that can&apos;t be opened, or runs out of memory. Its work goes to the next device, and to the CPU after the last.</li>
+        <li><strong>A device that is lost is opened again</strong> at the next work that goes to it: its driver was reset, it was unplugged, or the system moved the program to another GPU. After a driver reset the GPU is usually there again. One that can&apos;t be opened again fails, as above. What it held is gone (below).</li>
         <li>
           <strong>Listing the devices takes at most 10 seconds.</strong> A GPU driver that doesn&apos;t answer by then
           leaves the program with no GPU: its GPU work runs on the CPU, and a device it names is missing (below). The
@@ -107,6 +113,26 @@ export const gpuChooseDoc: LessonDoc = {
         <C>KAVACH_GPU_SPLIT=on</C> splits every <C>map</C> that may split, at any size, and <C>off</C> never splits.
       </P>
       <SrcRef file="docs/decisions/0144-one-map-across-gpus.md" label="decision 0144 · one map across GPUs" />
+      <H2>A lost device&apos;s memory is gone</H2>
+      <P>
+        A list the CPU has a copy of is sent again, to whichever device works on it next. A list whose items were only
+        on the lost GPU, as a <C>map</C> or <C>gpu.run</C> left them, can&apos;t be read: reading it, or giving it to
+        more GPU work, is a panic naming the loss. So a program keeps the data it made such a list from, and makes it
+        again when it sees <C>GpuError.Lost</C>, as it makes its{" "}
+        <Link href="/docs/standard-library/gpu-screens/a-lost-gpu/">screens and textures</Link> again.
+      </P>
+      <P>
+        Here <C>KAVACH_FAKE_GPU_LOSS=1</C> loses the GPU at the program&apos;s first frame, and <C>KAVACH_GPU=on</C>{" "}
+        keeps the small <C>map</C> on the GPU. The interpreter runs GPU <C>map</C>s on the CPU, where no list is only on
+        a GPU, so this runs as a native program:
+      </P>
+      <CodeBlock code={lostList.files[0].code} file="src/main.kav" />
+      <Terminal session={lostList.output ?? ""} />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/15-gpu/06-choosing-a-gpu.md" line={75} label="spec 15.6 · a lost device's memory" />
+        <SrcRef file="runtime/gpu/src/lost.rs" line={20} symbol="LIST_LOST" label="the panic" />
+        <SrcRef file="runtime/gpu/src/devices.rs" line={109} label="opened again" />
+      </div>
       <H2>With no code change</H2>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>
@@ -135,8 +161,8 @@ export const gpuChooseDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/15-gpu/06-choosing-a-gpu.md" label="spec 15.6 · choosing a GPU" />
         <SrcRef file="docs/decisions/0139-choosing-gpus.md" label="decision 0139" />
-        <SrcRef file="stdlib/gpu/gpu.kav" line={307} symbol="fn devices" />
-        <SrcRef file="stdlib/gpu/gpu.kav" line={297} symbol="type GpuDevice" />
+        <SrcRef file="stdlib/gpu/devices.kav" line={61} symbol="fn devices" />
+        <SrcRef file="stdlib/gpu/devices.kav" line={51} symbol="type GpuDevice" />
         <SrcRef file="compiler/checker/src/gpu_choice.rs" label="the checker's GPU choices" />
         <SrcRef file={`${TESTS}/gpu-on-gives-the-same-values.kav`} label="the same values, tested" />
         <SrcRef file={`${TESTS}/gpu-map-needs-no-capability.kav`} label="no choice, no capability, tested" />

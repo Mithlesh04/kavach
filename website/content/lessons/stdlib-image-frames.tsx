@@ -2,14 +2,16 @@ import Link from "next/link";
 import { C } from "@/components/inline-code";
 import { SrcRef } from "@/components/src-ref";
 import type { LessonDoc } from "@/lib/chapter";
-import { Ex, H2, P, SpecCode } from "./parts";
+import { Ex, H2, Note, P, SpecCode } from "./parts";
+import { ModuleTable } from "./spec-table";
 
 // ---------- Images › Animated images, and Photos ----------
 //
 // Spec 14.29's "Animated images" (image.decode_frames, ImageFrame) and
 // "Photos: turned upright and decoded smaller" (EXIF orientation and
-// max_side), decision 0192. The samples hold their tiny files as bytes,
-// from the conformance tests, so nothing touches the disk.
+// max_side), decision 0192; and "Pictures of floats" (image.decode_float,
+// FloatImage), decision 0206. The samples hold their tiny files as
+// bytes, from the conformance tests, so nothing touches the disk.
 
 const FILE = "14-standard-library/29-image.md";
 const TESTS = "tests/conformance/14-standard-library";
@@ -109,6 +111,61 @@ export const imagePhotosDoc: LessonDoc = {
         <SrcRef file={`${TESTS}/decode-max-side-reduces-a-jpeg.kav`} label="decoded smaller, tested" />
         <SrcRef file={`${TESTS}/decode-max-side-leaves-other-formats-whole.kav`} label="other formats whole, tested" />
         <SrcRef file={`${TESTS}/decode-max-side-below-1-panics.kav`} label="max_side below 1, tested" />
+      </div>
+    </>
+  ),
+};
+
+export const imageFloatsDoc: LessonDoc = {
+  lead: "image.decode_float reads a Radiance (.hdr) or OpenEXR (.exr) file into a FloatImage: four Float32s a pixel, in linear light, where a colour may be far brighter than white.",
+  simple: <>A normal picture stops at white: the brightest a screen shows. But the sun in a sky is many times brighter than a white wall. HDR files keep those bright colours as plain numbers that can go past 1.0, so a game can light its world from them.</>,
+  minutes: 3,
+  before: ["standard-library/images"],
+  body: (
+    <>
+      <P>
+        A Radiance file of 2 × 1 pixels, held in the program as bytes: one pixel white, one six times as bright. Then
+        the same file with too small a <C>most</C>:
+      </P>
+      <Ex name="image/float" />
+      <ModuleTable file="29-image.md" number="14.29" first="Function or method" heading="Pictures of floats" />
+      <ul className={list}>
+        <li>A <C>FloatImage</C> is a record of <C>width</C>, <C>height</C> and <C>pixels: [Float32]</C>: four for each pixel, red, green, blue and opacity, row by row from the top. Its sides are 1 to 65,535, as an <C>Image</C>&apos;s.</li>
+        <li>The parts are linear light, as the file stores them, not sRGB. 1.0 is the white of a screen, and a part may be far past it. A file without opacity gives 1.0.</li>
+        <li>The two kinds are told apart by their first bytes. <C>image.decode</C> doesn&apos;t read them, and <C>decode_float</C> doesn&apos;t read PNG, JPEG, GIF or WebP files.</li>
+        <li>A file that is neither, or one cut or damaged, is <C>BadImage</C>.</li>
+      </ul>
+      <H2>Too many pixels</H2>
+      <P>
+        <C>most</C> counts four bytes a part, sixteen a pixel. The default, 64,000,000, is 4,000,000 pixels: 2000 ×
+        2000. A 4096 × 2048 sky needs more, so a program says so: <C>image.decode_float(bytes, most: 200_000_000)</C>.
+        A picture past it, or with a side outside 1 to 65,535, is <C>BadImage</C>, refused from its header before its
+        pixels are read. A negative <C>most</C> breaks the contract; a known one is a compile error:
+      </P>
+      <Ex name="image/float-most.fails" />
+      <H2>The two file kinds</H2>
+      <ul className={list}>
+        <li><strong className="text-ink">Radiance</strong> stores three 8-bit numbers sharing one exponent a pixel (RGBE), in rows stored flat or run-length coded. A part is its number times 2<sup>exponent − 136</sup>, and 0 when the exponent is 0, so a part written as 1.0 reads as 1.0. The file&apos;s <C>EXPOSURE</C> line is ignored.</li>
+        <li>Only Radiance rows from the top, each from the left, are read (the size line <C>-Y height +X width</C>, as nearly every file has), and only RGB: a file in another order, or of XYZ colours, is <C>BadImage</C>.</li>
+        <li><strong className="text-ink">OpenEXR</strong> is read through the <C>exr</C> crate. The first layer with red, green and blue channels (and <C>A</C> if it has one) is read, at its largest size. Half, float and 32-bit whole channels all come as <C>Float32</C>.</li>
+        <li>Every OpenEXR compression is read except HTJ2K. Files of deep data and files with subsampled channels are <C>BadImage</C>. <C>most</C> counts every layer in the file together.</li>
+      </ul>
+      <Note>
+        Not yet: giving a <C>FloatImage</C> to the GPU. It waits for textures of floats in <C>std.gpu</C>.
+      </Note>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={`docs/spec/${FILE}`} label="spec 14.29 · pictures of floats" />
+        <SrcRef file="docs/decisions/0206-openexr-through-exr.md" label="decision 0206" />
+        <SrcRef file="stdlib/image/image.kav" line={72} symbol="pub type FloatImage" />
+        <SrcRef file="stdlib/image/image.kav" line={94} symbol="pub fn decode_float" />
+        <SrcRef file="runtime/image/src/hdr.rs" line={155} symbol="fn linear" label="Radiance's parts" />
+        <SrcRef file="runtime/image/src/openexr.rs" line={23} symbol="decode" label="OpenEXR, read" />
+      </div>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={`${TESTS}/radiance-and-openexr-files-decode-to-floats.kav`} label="both kinds, tested" />
+        <SrcRef file={`${TESTS}/a-float-picture-past-most-is-bad-image.kav`} label="most, tested" />
+        <SrcRef file={`${TESTS}/a-cut-or-other-float-file-is-bad-image.kav`} label="cut files, tested" />
+        <SrcRef file={`${TESTS}/decode-float-requires-a-most-of-zero-or-more.kav`} label="negative most, tested" />
       </div>
     </>
   ),

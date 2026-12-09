@@ -30,7 +30,7 @@ export const gpuFnDoc: LessonDoc = {
           <tbody>
             {[
               ["Float32, Int32, UInt32, Bool", "Float, Int and other 64-bit types", "GPUs compute 32-bit numbers fast: consumer NVIDIA GPUs run 64-bit floats at 1/64 of the speed, and WebGPU's shading language has none"],
-              ["those types, and records and tuples of 1 to 8 of them, as parameters and result", "text, lists, dicts, pointers", "each GPU thread holds a few fixed-size numbers; it can't make or grow a value in memory"],
+              ["those types, and records and tuples of 1 to 16 of them, as parameters and result", "text, lists, dicts, pointers", "each GPU thread holds a few fixed-size numbers; it can't make or grow a value in memory"],
               ["const, let, =, if/else, while, for over 0..n, return", "for over a list, match, try, recursion", "a GPU has no call stack, and nothing a thread could loop over but its own numbers"],
               ["+ - * / % and comparisons; ** on Float32", "print, debug, capabilities (files, network, AI)", "thousands of threads run at once, cut off from the outside world"],
               ["Float32(n), Int32(x); abs, min, max, clamp, as methods or math.abs(x) …; math.sqrt, floor, ceil, round, trunc, sign, pow, fma, sin, cos, tan, asin, acos, atan, atan2, to_radians, to_degrees, sinh, cosh, tanh, asinh, acosh, atanh, exp, exp2, ln, log2, smoothstep, mix; std.vec's Float32 types; on a random.Key: fold with a UInt32, uniform and normal of Float32", "a function that isn't a gpu fn, other std modules, math that is for the CPU only", "the compiler can only translate what it has checked follows these rules"],
@@ -83,6 +83,24 @@ export const gpuFnDoc: LessonDoc = {
         <SrcRef file="tests/conformance/15-gpu/gpu-fn-draws-from-a-key.kav" label="keys on the GPU, tested" />
         <SrcRef file="tests/conformance/15-gpu/gpu-fn-folds-a-key-with-a-uint32.kav" label="fold with a UInt32, tested" />
         <SrcRef file="docs/spec/15-gpu/01-gpu-fn.md" label="spec 15.1 · what a gpu fn may use" />
+      </div>
+      <H2>An inverse, or a fallback</H2>
+      <P>
+        A <C>gpu fn</C> has no optional values, with one exception: <C>m.inverse() ?? fallback</C> on a{" "}
+        <Link href="/docs/standard-library/vectors/">Mat3 or Mat4</Link> of <C>Float32</C>. The GPU works out{" "}
+        <C>m</C>&apos;s determinant. When it isn&apos;t 0, the result is the inverse; when it is, the result is{" "}
+        <C>fallback</C>, worked out only then. Lighting needs it to turn a model&apos;s normals the right way:
+      </P>
+      <Ex name="gpu/inverse" />
+      <P>
+        A scaling by 0 can&apos;t be undone, so the middle item gets the identity. <C>m.inverse()</C> alone, or any
+        other <C>??</C>, is a compile error in a <C>gpu fn</C>.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/15-gpu/01-gpu-fn.md" line={34} label="spec 15.1 · an inverse or a fallback" />
+        <SrcRef file="compiler/checker/src/gpu_walk.rs" line={260} symbol="inverse" label="the check" />
+        <SrcRef file="tests/conformance/15-gpu/gpu-fn-inverse-or-a-fallback.kav" label="tested" />
+        <SrcRef file="tests/conformance/15-gpu/gpu-fn-inverse-needs-a-fallback.kav" label="a fallback needed, tested" />
       </div>
       <H2>Limits and sizes</H2>
       <Limits id="gpu" />

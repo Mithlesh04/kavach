@@ -1,0 +1,15 @@
+use std.gpu
+
+fn main() ! Error {
+    // Three layers of one pixel and one channel: the kinds of soil
+    const soils = try gpu.texture(1, 1, [0, 51, 102], channels: 1, layers: 3)
+    print(`{soils.layers} layers`)
+    print(soils.sample(0.5, 0.5, 1).0)
+    print(soils.sample(0.5, 0.5, 9).0)       // past the last: the last
+
+    // Six layers are a cube map: +x, -x, +y, -y, +z, -z
+    const sky = try gpu.texture(1, 1, [0, 51, 102, 153, 204, 255], channels: 1, layers: 6, mipmaps: true)
+    print(sky.sample_dir(0.0, 1.0, 0.0).0)   // straight up: +y
+    print(sky.sample_dir(0.0, 0.0, -5.0).0)  // only the direction counts: -z
+    print(sky.mipmaps)
+}

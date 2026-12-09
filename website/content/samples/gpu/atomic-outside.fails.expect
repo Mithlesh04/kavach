@@ -1,0 +1,1 @@
+error: `gpu.atomic_add(xs[j], v)` works only in a `gpu kernel fn`, on an item of one of its `inout` lists, which many of its numbers may change at once (spec 15.7)

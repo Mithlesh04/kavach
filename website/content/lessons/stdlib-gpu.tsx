@@ -29,7 +29,8 @@ export const gpuScreenDoc: LessonDoc = {
         <li><C>frame.clear(r, g, b)</C> fills it with one color, each part from 0 to 1, and <C>frame.show()</C> puts it on the screen. A frame never shown is thrown away.</li>
         <li><C>frame.clear(r, g, b, a)</C> also gives the opacity <C>a</C>, from 0 to 1. Left out, it is 1: fully opaque.</li>
         <li>Drawing changes the program&apos;s own windows, so it needs <C>Window</C>.</li>
-        <li>With no GPU, drawing uses a <Link href="/docs/standard-library/gpu-screens/drawing-without-a-usable-gpu/">software GPU</Link>. Where there is not even one, or the window can&apos;t be drawn into, it fails with <C>GpuError.Unavailable(reason)</C>. So does a frame of a minimized window; the next <C>frame()</C> tries again. A KTX2 file that can&apos;t be read is <C>GpuError.BadTexture(reason)</C>.</li>
+        <li>With no GPU, drawing uses a <Link href="/docs/standard-library/gpu-screens/drawing-without-a-usable-gpu/">software GPU</Link>. Where there is not even one, or the window can&apos;t be drawn into, it fails with <C>GpuError.Unavailable(reason)</C>. So does a frame of a minimized window; the next <C>frame()</C> tries again. A KTX2 file that can&apos;t be read is <C>GpuError.BadTexture(reason)</C>. A GPU that stops working while the program draws is <C>GpuError.Lost(reason)</C>: see <Link href="/docs/standard-library/gpu-screens/a-lost-gpu/">A lost GPU</Link>.</li>
+        <li><C>gpu.limits()</C> says what the GPU that draws can do: see <Link href="/docs/standard-library/gpu-screens/what-the-gpu-can-do/">What the GPU can do</Link>.</li>
       </ul>
       <P>
         A private function may leave its <C>uses</C> out, and the compiler works it out. A <C>pub</C> one must say it, so
@@ -75,6 +76,7 @@ export const gpuScreenDoc: LessonDoc = {
         <li>A draw without the <C>instances:</C> or <C>shared:</C> value its vertex fn takes is a compile error.</li>
         <li>A list a GPU <C>map</C> made is drawn from GPU memory, with nothing copied.</li>
         <li>A pipeline is compiled for the GPU when it is made, or when a screen opens, never in the middle of a frame.</li>
+        <li>A pipeline made with <C>shape:</C> draws lines or points, and one made with <C>blend:</C> adds or multiplies its colours: see <Link href="/docs/speed/gpu/drawing-triangles/#lines-and-points">Drawing triangles</Link>.</li>
       </ul>
       <H2>For user interfaces</H2>
       <P>

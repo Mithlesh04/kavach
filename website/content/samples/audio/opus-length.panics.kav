@@ -1,0 +1,10 @@
+use std.audio
+
+fn main() {
+    const enc = audio.opus_encoder(48_000, 1)
+    let frame: [Float32] = []
+    for _ in 0..100 {                                  // not 2.5, 5, 10, 20, 40 or 60 ms
+        frame.push(Float32(0.0))
+    }
+    print(enc.encode(frame).len())
+}

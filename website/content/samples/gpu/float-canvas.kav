@@ -1,0 +1,39 @@
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+// Not a colour a screen shows: past white, and below 0.
+gpu fragment fn bright(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (2.5, -1.0, 2000.5, 1.0)
+}
+
+/// Two triangles over the whole picture.
+fn square() -> [Corner] {
+    [Corner(x: -1.0, y: -1.0), Corner(x: 1.0, y: -1.0), Corner(x: 1.0, y: 1.0),
+        Corner(x: -1.0, y: -1.0), Corner(x: 1.0, y: 1.0), Corner(x: -1.0, y: 1.0)]
+}
+
+fn drawn(format: PixelFormat) -> [Float32] ! GpuError uses Window {
+    const canvas = try gpu.canvas(1, 1, format: format)
+    const frame = try canvas.frame()
+    frame.clear(0.0, 0.0, 0.0)
+    frame.draw(gpu.pipeline(place, bright), square())
+    frame.show()
+    canvas.floats()
+}
+
+fn main() ! GpuError uses Window, Console {
+    print(`Float16: {try drawn(PixelFormat.Float16)}`)
+    print(`Float11: {try drawn(PixelFormat.Float11)}`)
+}

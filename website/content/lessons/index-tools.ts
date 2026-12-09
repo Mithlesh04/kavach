@@ -16,9 +16,8 @@ import {
   aiToolsDoc, contextDoc as aiContextDoc, mcpDoc, modulesDoc, outlineDoc, packagesDoc, pubDoc, queryDoc, useDoc, workspacesDoc,
 } from "./tools-project";
 import { smallFilesDoc } from "./tools-small-files";
-import {
-  buildDoc as kavachBuildDoc, checkDoc, commandDoc, fixDoc, formatterDoc, newDoc, runDoc, testDoc,
-} from "./tools-cli";
+import { buildDoc as kavachBuildDoc } from "./tools-build";
+import { checkDoc, commandDoc, fixDoc, formatterDoc, newDoc, runDoc, testDoc } from "./tools-cli";
 import { editorDoc } from "./tools-editor";
 import { aiWritesDoc } from "./tools-ai-writes";
 import { stabilityDoc } from "./tools-stability";

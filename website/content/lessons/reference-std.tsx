@@ -57,7 +57,9 @@ const chapterFiles = fs
   .map((f) => {
     const text = fs.readFileSync(path.join(SPEC_DIR, CHAPTER, f), "utf8").replace(/\r\n/g, "\n");
     const [, number, title] = text.match(/^# (14\.\d+) (.+)/)!;
-    const notBuilt = text.split("\n").find((l, i) => i > 0 && l.trim())?.trim() === NOT_BUILT;
+    // `*Not built yet.*`, or `*Not built yet: what comes first …*` (14.38).
+    const first = text.split("\n").find((l, i) => i > 0 && l.trim())?.trim() ?? "";
+    const notBuilt = first === NOT_BUILT || first.startsWith("*Not built yet:");
     return { file: `${CHAPTER}/${f}`, number, title: title.trim(), notBuilt };
   });
 
@@ -252,6 +254,25 @@ function Overview() {
         </table>
       </div>
       <SrcRef file="stdlib/README.md" label="stdlib/README.md" />
+      <Planned />
     </>
+  );
+}
+
+/** Modules the spec describes before their code lands, each with what it will give, from spec 14.1's table. */
+function Planned() {
+  const planned = chapterFiles.filter((c) => c.notBuilt);
+  const table = fileTables(`docs/spec/${CHAPTER}/01-organization.md`).find((t) => t.header[0] === "Module");
+  if (!planned.length) return null;
+  return (
+    <Note>
+      Planned, not built yet, so with no page here:
+      {planned.map((c) => (
+        <span key={c.file}>
+          {" "}<C>{c.title}</C>: <Cell text={table?.rows.find((r) => r[0] === `\`${c.title}\``)?.[1] ?? `spec ${c.number}`} />.{" "}
+          <SrcRef file={`docs/spec/${c.file}`} label={`spec ${c.number}`} />
+        </span>
+      ))}
+    </Note>
   );
 }

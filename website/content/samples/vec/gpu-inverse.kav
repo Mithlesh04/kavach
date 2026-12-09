@@ -1,0 +1,13 @@
+use std.vec
+
+// In a gpu fn, inverse() is used only with ??: the fallback when nothing can undo it.
+gpu fn undone(k: Float32) -> Float32 {
+    const m = Mat3.scaling(Vec3(x: k, y: 1.0, z: 1.0))
+    const back = m.inverse() ?? Mat3.identity()
+    back.c0.x
+}
+
+fn main() {
+    const ks: [Float32] = [2.0, 4.0, 0.0]
+    print(ks.map(k => undone(k)))
+}

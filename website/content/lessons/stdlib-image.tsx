@@ -55,7 +55,9 @@ export const imageDoc: LessonDoc = {
         An animated file gives its first frame. For every frame, see{" "}
         <Link href="/docs/standard-library/images/animated-images/">Animated images</Link>. A JPEG photo is turned
         upright as the camera says, and can be decoded smaller: see{" "}
-        <Link href="/docs/standard-library/images/photos/">Photos</Link>.
+        <Link href="/docs/standard-library/images/photos/">Photos</Link>. HDR pictures, whose colours go past white, are
+        read from Radiance and OpenEXR files: see{" "}
+        <Link href="/docs/standard-library/images/pictures-of-floats/">Pictures of floats</Link>.
       </P>
       <SrcRef file="tests/conformance/14-standard-library/gif-and-webp-files-decode.kav" label="GIF and WebP, tested" />
       <H2>When it fails</H2>

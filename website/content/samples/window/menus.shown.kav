@@ -1,0 +1,55 @@
+use std.window
+
+/// The menu bar, drawn from the program's state: Save is enabled only
+/// when there is something to save, and Word wrap shows a check mark
+/// when it is on.
+fn menu_bar(changed: Bool, wrapping: Bool) -> [MenuItem] {
+    [
+        MenuItem.Submenu(label: "&File", items: [
+            MenuItem.Item(id: "open", label: "&Open...", shortcut: "Ctrl+KeyO"),
+            MenuItem.Item(id: "save", label: "&Save", shortcut: "Ctrl+KeyS", enabled: changed),
+            MenuItem.Separator,
+            MenuItem.Item(id: "quit", label: "E&xit"),
+        ]),
+        MenuItem.Submenu(label: "&View", items: [
+            MenuItem.Item(id: "wrap", label: "&Word wrap", checked: wrapping),
+        ]),
+    ]
+}
+
+fn main() ! WindowError uses Window, Input, Console {
+    const win = try window.open("Notes", 640, 480)
+    win.listen_input()
+    let wrapping = false
+    try win.set_menu(menu_bar(true, wrapping))
+    let x = 0.0
+    let y = 0.0
+    let running = true
+    while running {
+        const events = win.events()
+        running = not events.is_empty()
+        for e in events {
+            match e {
+                Event.MouseMoved(x: at_x, y: at_y) => {
+                    x = at_x
+                    y = at_y
+                },
+                // A right click lets go: a menu opens where the pointer is.
+                Event.MouseButton(button, down) => if button == 1 and not down {
+                    try win.show_menu([MenuItem.Item(id: "copy", label: "&Copy", shortcut: "Ctrl+KeyC")], x, y)
+                },
+                Event.MenuChosen(id) => {
+                    print(`chosen: {id}`)
+                    if id == "wrap" {
+                        wrapping = not wrapping
+                        try win.set_menu(menu_bar(true, wrapping))   // the check mark follows
+                    }
+                    if id == "quit" {
+                        running = false
+                    }
+                },
+                _ => {}
+            }
+        }
+    }
+}

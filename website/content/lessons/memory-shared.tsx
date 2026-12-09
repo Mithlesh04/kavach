@@ -101,9 +101,9 @@ export const sharedDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>It depends on timing: when the two <C>update</C>s don&apos;t overlap, both end and nothing panics.</li>
         <li>
-          Only tasks that compute on several cores at once can overlap: those started with <C>spawn cores</C>, in a
-          program <C>kavach build</C> makes with LLVM. <C>kavach run</C>, <C>run --native</C> and a Cranelift build
-          run such tasks in turn on one core, so the same program ends there without a panic. Other tasks take turns
+          Only tasks that compute on several cores at once can overlap: those started with <C>spawn cores</C>, in
+          native code: <C>run --native</C> and every <C>kavach build</C>, with LLVM or Cranelift. The interpreter
+          (<C>kavach run</C>) runs such tasks in turn on one core, so the same program ends there without a panic. Other tasks take turns
           at every <C>update</C>, so they can&apos;t cross.
         </li>
         <li>The fix: never update two <C>Shared</C> values inside each other in both orders. Pick one order and keep it everywhere.</li>

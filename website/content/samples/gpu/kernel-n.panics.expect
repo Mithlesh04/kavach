@@ -1,0 +1,2 @@
+[1, 12, 3]
+panic: contract failed: require n >= 0 and n <= 2147483647, the numbers gpu.run gives a kernel

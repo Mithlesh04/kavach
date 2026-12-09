@@ -1,0 +1,9 @@
+use std.audio
+
+// Fades a voice out: a ramp's seconds go from 0 to 3,600.
+fn fade_out(v: Voice) uses Audio {
+    v.ramp(0.0, -2.0)
+}
+
+fn main() {
+}

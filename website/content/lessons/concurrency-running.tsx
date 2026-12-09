@@ -75,10 +75,11 @@ export const turnsDoc: LessonDoc = {
       </P>
       <Ex name="tasks/stage-turn" />
       <P>
-        This holds on every core. An LLVM build lets a <C>spawn thread</C> task compute ahead on another core, but
-        only before its first effect, such as printing or putting. From then on it computes only while it holds its
-        turn, like any task.{" "}
-        <SrcRef file="docs/spec/09-concurrency/07-taking-turns.md" line={46} label="spec 9.7 · computing ahead" />{" "}
+        This holds on every core. Native code may let a <C>spawn thread</C> task compute ahead on another core, but
+        only before its first effect, such as printing or putting. An LLVM build always does; Cranelift&apos;s code
+        does in a program with <C>spawn cores</C>. From then on the task computes only while it holds its turn,
+        like any task.{" "}
+        <SrcRef file="docs/spec/09-concurrency/07-taking-turns.md" line={54} label="spec 9.7 · computing ahead" />{" "}
         <SrcRef file="tests/conformance/09-concurrency/a-stage-keeps-its-turn-after-a-put.kav" label="tested" />
       </P>
       <H2>File calls are waits too</H2>
@@ -146,14 +147,29 @@ export const howTasksRunDoc: LessonDoc = {
           changes. A <C>spawn cores</C> task keeps a looser order: its own lines come out in order, whole, and a line
           it prints before it sends a value, spawns a task or ends comes before what the receiver prints after that.
         </li>
-        <li>Only an LLVM build (<C>kavach build</C>) runs <C>spawn cores</C> tasks on every core today. Other runs run them on one core, in turn, and print the same: <C>kavach run</C>, <C>run --native</C>, and a program <C>kavach build</C> makes with Cranelift (<C>KAVACH_BACKEND=cranelift</C>, or a program LLVM doesn&apos;t build yet).</li>
+        <li>Native code runs <C>spawn cores</C> tasks on every core: <C>run --native</C> and every <C>kavach build</C>, with LLVM or with Cranelift (<C>KAVACH_BACKEND=cranelift</C>, or a program LLVM doesn&apos;t build yet). The interpreter (<C>kavach run</C>) runs them on one core, in turn, and prints the same.{" "}<SrcRef file="docs/spec/09-concurrency/08-how-tasks-run.md" line={23} label="spec 9.8 · every core" /></li>
       </ul>
+      <H2>A task that waits gives its core away</H2>
+      <P>
+        A <C>spawn cores</C> task that waits gives its worker to the other tasks there until it can go on: waiting
+        for a task (<C>.wait()</C>), on a channel, for a timer or for the network. So a program may have far more
+        waiting tasks than cores, such as a tree of tasks each waiting for its halves, and all of them finish:
+      </P>
+      <Ex name="tasks/job-tree" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>No counter type is needed: a task&apos;s <C>.wait()</C>, or a channel each job puts its result in, is the counter.</li>
+        <li>A task that waits inside a C call holds its worker. That is what <C>spawn thread</C> is for.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/09-concurrency/08-how-tasks-run.md" line={24} label="spec 9.8 · waiting gives the worker away" />
+        <SrcRef file="tests/conformance/09-concurrency/a-waiting-cores-task-gives-its-worker-to-others.kav" label="tested" />
+      </div>
       <H2>What the machine does</H2>
       <P>Which thread runs each kind, in a program built with <C>kavach build</C> on 4 cores:</P>
       <Explainer id="spawn-kinds" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="runtime/native/src/rt_tasks.rs" line={246} symbol="fn spawn" />
-        <SrcRef file="runtime/native/src/rt_workers.rs" line={22} symbol="fn count" label="a worker per core: LLVM builds" />
+        <SrcRef file="runtime/native/src/rt_workers.rs" line={22} symbol="fn count" label="a worker per core" />
         <SrcRef file="compiler/lower/src/lower_drops.rs" line={140} symbol="fn spawns_on_cores" label="workers start at the top" />
       </div>
       <H2>Waiting for the network</H2>
@@ -243,6 +259,53 @@ export const howTasksRunDoc: LessonDoc = {
         <SrcRef file="docs/decisions/0048-tasks-as-coroutines-per-core.md" label="decision 0048" />
         <SrcRef file="docs/decisions/0075-cancelling-tasks.md" label="decision 0075 · spawn process" />
         <SrcRef file="tests/conformance/09-concurrency/spawn-process-runs-a-call-in-its-own-process.kav" label="spawn process, tested" />
+      </div>
+    </>
+  ),
+};
+
+// ---------- Thread Priority ----------
+
+export const priorityDoc: LessonDoc = {
+  lead: "tasks.set_priority(p) asks the system to run the calling thread ahead of others, behind them, or as usual. It is a request: where the system refuses, nothing changes.",
+  simple: <>Some work must never be late, like a game&apos;s sound. You can ask the machine to serve that worker first. The machine may say no, and then everything goes on as before.</>,
+  minutes: 3,
+  before: ["concurrency/how-tasks-run"],
+  body: (
+    <>
+      <Syntax code={"tasks.set_priority(Priority.High)    // Low | Normal | High"} />
+      <Ex name="tasks/priority" />
+      <Table
+        header={["Name", "What it asks", "Windows", "Linux (nice value)"]}
+        rows={[
+          ["`Priority.Low`", "Run this thread behind others", "`THREAD_PRIORITY_LOWEST`", "10"],
+          ["`Priority.Normal`", "As usual: every thread starts here", "`THREAD_PRIORITY_NORMAL`", "0"],
+          ["`Priority.High`", "Run this thread ahead of others", "`THREAD_PRIORITY_HIGHEST`", "-10"],
+        ]}
+      />
+      <P>On other systems it does nothing yet. Either way the program prints the same: priority changes only how fast it runs.</P>
+      <H2>Only on a thread of its own</H2>
+      <P>
+        It sets the priority of a <strong>thread</strong>, so it is called only in <C>main</C> or in a{" "}
+        <C>spawn thread</C> block. Anywhere else it is a compile error: a function could be called from any task,
+        and a plain <C>spawn</C> or <C>spawn cores</C> block, or a function value, runs on a thread other tasks share.
+      </P>
+      <Ex name="tasks/priority-in-a-fn.fails" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Plain <C>spawn</C> tasks of <C>main</C> run on <C>main</C>&apos;s thread, so they run at its priority too.</li>
+        <li>
+          It is a request. Where the system refuses, the thread keeps the priority it had: no error, no panic. Linux
+          raises a thread&apos;s priority only with the right permission (<C>CAP_SYS_NICE</C>, or a raised{" "}
+          <C>RLIMIT_NICE</C>), and the same goes for going back to <C>Normal</C> after <C>Low</C>.
+        </li>
+        <li>It needs no capability: it changes only how the program&apos;s own threads share the machine.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/09-concurrency/09-thread-priority.md" label="spec 9.9 · a thread's priority" />
+        <SrcRef file="stdlib/tasks/tasks.kav" line={22} symbol="pub fn set_priority" />
+        <SrcRef file="runtime/process/src/priority.rs" line={10} symbol="pub fn set_this_thread" label="the system call" />
+        <SrcRef file="compiler/checker/src/stdlib.rs" line={102} symbol="set_priority" label="only on a thread of its own" />
+        <SrcRef file="tests/conformance/09-concurrency/set-priority-needs-a-thread-of-its-own.kav" label="tested" />
       </div>
     </>
   ),

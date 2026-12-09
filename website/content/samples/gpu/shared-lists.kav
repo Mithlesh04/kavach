@@ -1,0 +1,51 @@
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+type Light {
+    power: Float32
+}
+
+type World {
+    lights: [Light]
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+// Every pixel adds up the lights, read by index.
+gpu fragment fn lit(s: Spot, w: World) -> (Float32, Float32, Float32, Float32) {
+    let sum: Float32 = 0.0
+    for i in 0..w.lights.len() {
+        sum += w.lights[i].power
+    }
+    (sum, sum, sum, 1.0)
+}
+
+/// Two triangles over the whole picture.
+fn square() -> [Corner] {
+    [Corner(x: -1.0, y: -1.0), Corner(x: 1.0, y: -1.0), Corner(x: 1.0, y: 1.0),
+        Corner(x: -1.0, y: -1.0), Corner(x: 1.0, y: 1.0), Corner(x: -1.0, y: 1.0)]
+}
+
+fn main() ! GpuError uses Window, Console {
+    let lights = [Light(power: 0.25), Light(power: 0.5), Light(power: 0.125)]
+    const scene = gpu.pipeline(place, lit)
+    for round in 0..2 {
+        const canvas = try gpu.canvas(1, 1, format: PixelFormat.Float16)
+        const frame = try canvas.frame()
+        frame.clear(0.0, 0.0, 0.0)
+        frame.draw(scene, square(), shared: World(lights: lights))
+        frame.show()
+        print(`round {round}: {canvas.floats()[0]}`)
+        lights[2] = Light(power: 1.0)      // only this item goes to the GPU
+    }
+}

@@ -1,0 +1,14 @@
+fn put_one(send: Sender<Int>) -> Int {
+    send.put(1)
+    1
+}
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 4, one_sender: true)
+    const first = spawn put_one(send)    // the first task that puts is the sender
+    const _n = first.wait() catch 0
+    if let v = receive.try_take() {
+        print(`took {v}`)
+    }
+    send.put(2)                          // main is a second task
+}

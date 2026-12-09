@@ -1,0 +1,4 @@
+a small packet: true
+heard: 48000 a second, 1 channel, 960 frames
+guessed: 960 frames
+BadSound(reason: "this is not an Opus packet: corrupted stream")

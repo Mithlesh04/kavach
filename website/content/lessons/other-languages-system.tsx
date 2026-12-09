@@ -315,7 +315,7 @@ export const cRecordsBackDoc: LessonDoc = {
         <SrcRef file="docs/spec/10-modules-and-packages/07-interop.md" line={18} label="spec 10.7 · callbacks" />
         <SrcRef file="docs/decisions/0154-c-for-system-apis.md" line={117} label="decision 0154" />
         <SrcRef file="compiler/lower/src/lower_c_entry.rs" line={27} symbol="c_entry" />
-        <SrcRef file="compiler/kir/src/c_abi.rs" line={123} symbol="passed" />
+        <SrcRef file="compiler/kir/src/c_abi.rs" line={173} symbol="passed" />
         <SrcRef file="tools/cli/tests/c_system.rs" line={405} symbol="callbacks_take_records_by_value" label="tested" />
         <SrcRef file="tests/conformance/10-modules/c-callbacks-give-back-plain-values/src/main.kav" label="plain values back, tested" />
       </div>

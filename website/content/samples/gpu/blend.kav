@@ -1,0 +1,40 @@
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn half(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (0.5, 0.5, 0.5, 1.0)
+}
+
+/// Two triangles over the whole picture.
+fn square() -> [Corner] {
+    [Corner(x: -1.0, y: -1.0), Corner(x: 1.0, y: -1.0), Corner(x: 1.0, y: 1.0),
+        Corner(x: -1.0, y: -1.0), Corner(x: 1.0, y: 1.0), Corner(x: -1.0, y: 1.0)]
+}
+
+/// A 1 x 1 canvas of floats, cleared to 0.25 gray, then drawn 0.5 gray over.
+fn drawn(how: Pipeline<Corner, NoInput, NoInput, NoInput>) -> [Float32] ! GpuError uses Window {
+    const canvas = try gpu.canvas(1, 1, format: PixelFormat.Float16)
+    const frame = try canvas.frame()
+    frame.clear(0.25, 0.25, 0.25)
+    frame.draw(how, square())
+    frame.show()
+    canvas.floats()[0:3]
+}
+
+fn main() ! GpuError uses Window, Console {
+    print(`over:     {try drawn(gpu.pipeline(place, half))}`)
+    print(`add:      {try drawn(gpu.pipeline(place, half, blend: Blend.Add))}`)
+    print(`multiply: {try drawn(gpu.pipeline(place, half, blend: Blend.Multiply))}`)
+}

@@ -49,7 +49,7 @@ import {
   channelsDoc, deadlockDoc, leakDoc, manyDoc, putTakeDoc, racesDoc, sendersDoc, taskFailsDoc, tasksDoc,
 } from "./concurrency";
 import { timeoutsDoc as taskTimeoutsDoc } from "./concurrency-timeouts";
-import { howTasksRunDoc, turnsDoc } from "./concurrency-running";
+import { howTasksRunDoc, priorityDoc, turnsDoc } from "./concurrency-running";
 import { httpCallDoc, httpDoc, httpJsonDoc, httpServeDoc, httpSessionDoc, httpSocketsDoc } from "./networks-http";
 import { httpSafeDoc, httpServe3Doc } from "./networks-http-safe";
 import { quicDoc, socketOptionsDoc } from "./networks-quic";
@@ -71,6 +71,8 @@ import { gpuFnDoc } from "./speed-gpu-fn";
 import { gpuSumsDoc } from "./gpu-streams";
 import { gpuChooseDoc } from "./speed-gpu-choose";
 import { gpuDrawDoc } from "./speed-gpu-draw";
+import { gpuKernelsDoc } from "./speed-gpu-kernels";
+import { gpuTexturesDoc } from "./speed-gpu-textures";
 import {
   capabilitiesDoc, declareCapDoc, defaultCapsDoc, fsNarrowDoc, implementCapDoc, netNarrowDoc, ownCapsDoc, pureDoc, refusedCapDoc, usesDoc,
 } from "./agents-capabilities";
@@ -384,7 +386,9 @@ export const lessons: Record<string, LessonDoc> = {
   "speed/gpu/can-i-use-it-on-the-gpu": gpuCanDoc,
   "speed/gpu/sums-in-a-loop": gpuSumsDoc,
   "speed/gpu/drawing-triangles": gpuDrawDoc,
+  "speed/gpu/textures": gpuTexturesDoc,
   "speed/gpu/choosing-a-gpu": gpuChooseDoc,
+  "speed/gpu/lists-kept-on-the-gpu": gpuKernelsDoc,
   "speed/gpu/use-cases": gpuUsesDoc,
   "networks/http": httpDoc,
   "networks/http/calling-an-api": httpCallDoc,
@@ -420,6 +424,7 @@ export const lessons: Record<string, LessonDoc> = {
   "concurrency/timeouts-and-cancellation": taskTimeoutsDoc,
   "concurrency/taking-turns": turnsDoc,
   "concurrency/how-tasks-run": howTasksRunDoc,
+  "concurrency/thread-priority": priorityDoc,
   "agents/capabilities": capabilitiesDoc,
   "agents/capabilities/uses": usesDoc,
   "agents/capabilities/default-capabilities": defaultCapsDoc,

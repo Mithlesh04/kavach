@@ -1,0 +1,21 @@
+type Frame {
+    tick: Int
+    spots: [Int]
+}
+
+fn simulate(tick: Int) -> Frame {
+    Frame(tick: tick, spots: [tick, tick * 2])
+}
+
+fn main() {
+    const (frames, next_frame) = Channel<Frame>(capacity: 3, one_sender: true)
+    const _sim = spawn cores {
+        for tick in 0..4 {
+            frames.put(simulate(tick))    // goes over with no copy
+        }
+        frames.close()
+    }
+    for frame in next_frame {
+        print(`frame {frame.tick}: {frame.spots}`)
+    }
+}

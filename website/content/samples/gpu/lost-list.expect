@@ -1,0 +1,3 @@
+$ KAVACH_GPU=on KAVACH_FAKE_GPU_LOSS=1 kavach run --native src/main.kav
+lost: making swarm again
+[0.5, 1.0, 1.5, 2.0]

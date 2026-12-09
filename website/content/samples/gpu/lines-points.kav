@@ -1,0 +1,43 @@
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn ink(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (1.0, 1.0, 1.0, 1.0)
+}
+
+/// How many pixels of a 4 x 4 canvas `how` draws white with `corners`.
+fn lit(how: Pipeline<Corner, NoInput, NoInput, NoInput>, corners: [Corner]) -> Int ! GpuError uses Window {
+    const canvas = try gpu.canvas(4, 4)
+    const frame = try canvas.frame()
+    frame.clear(0.0, 0.0, 0.0)
+    frame.draw(how, corners)
+    frame.show()
+    const px = canvas.pixels()
+    let n = 0
+    for i in 0..16 {
+        if px[i * 4] == 255 {
+            n += 1
+        }
+    }
+    n
+}
+
+fn main() ! GpuError uses Window, Console {
+    // Across the middle of the second row, then on one pixel's middle.
+    const across = [Corner(x: -1.0, y: 0.25), Corner(x: 1.0, y: 0.25)]
+    const dots = [Corner(x: -0.25, y: -0.25), Corner(x: 0.75, y: 0.75)]
+    print(`a line: {try lit(gpu.pipeline(place, ink, shape: Shape.Lines), across)} pixels`)
+    print(`two points: {try lit(gpu.pipeline(place, ink, shape: Shape.Points), dots)} pixels`)
+}
