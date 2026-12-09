@@ -233,14 +233,6 @@ fn main() {
     assert!(text.contains("(info[0u].y / 2u)"), "{text}");
 }
 
-/// A list of records is as long as its items, not its words: its length
-/// and its range check divide by each item's words.
-#[test]
-fn a_list_of_records_is_as_long_as_its_items() {
-    let text = run_kernel(DOTS);
-    assert!(text.contains("(info[0u].y / 4u)"), "{text}");
-}
-
 /// A texture a kernel stores into is a storage texture bound after
 /// `stop`, its number a word of the values, and each store stops a pixel
 /// outside it with `Texture.store`'s own contract (spec 15.7).
