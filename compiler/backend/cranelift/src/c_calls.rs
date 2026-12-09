@@ -88,7 +88,7 @@ impl FnGen<'_, '_> {
     ) -> Vec<Value> {
         let id = self.funcs[f as usize];
         let Some(own) = self.variadic[f as usize] else {
-            return self.call(id, values);
+            return self.call_program(f, values);
         };
         let windows = self.module.isa().default_call_conv() == CallConv::WindowsFastcall;
         let types: Vec<Type> = args.iter().map(|a| a.ty).collect();

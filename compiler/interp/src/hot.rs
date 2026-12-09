@@ -11,11 +11,11 @@
 //! a function by its definition, which stays the same while only bodies
 //! change; a change of anything else restarts the program.
 
-use crate::hot_changes::{shape, what_changed};
 use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::{FnDecl, ItemKind, Span, TypeBody};
 use kavach_driver::Compiled;
+use kavach_driver::hot_changes::{shape, what_changed};
 use kavach_resolver::DefId;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};

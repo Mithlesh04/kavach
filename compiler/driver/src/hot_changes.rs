@@ -5,10 +5,11 @@
 //! What changed between two generations of a program running hot (spec
 //! 10.5): only function bodies, so its functions can be swapped in, or
 //! more, which runs it again and is named in the message saying why:
-//! "changed the type `Player`".
+//! "changed the type `Player`". For both engines: the interpreter's
+//! `hot.rs` and `kavach run --hot --native`.
 
+use crate::Compiled;
 use kavach_ast::{FnDecl, Item, ItemKind, Span, TypeBody};
-use kavach_driver::Compiled;
 
 /// Every function body of `c`, methods too, in source order.
 fn bodies(c: &Compiled) -> Vec<Span> {
@@ -61,7 +62,7 @@ fn emptied(c: &Compiled, bodies: &[Span], start: usize, end: usize) -> String {
 /// `c`'s source with every function body emptied: two generations whose
 /// shapes are equal differ only in their bodies, so their definitions
 /// and values match.
-pub(crate) fn shape(c: &Compiled) -> String {
+pub fn shape(c: &Compiled) -> String {
     emptied(c, &bodies(c), 0, c.src.len())
 }
 
@@ -117,7 +118,7 @@ fn declarations(c: &Compiled) -> Vec<(String, String, String)> {
 /// What changed from `old` to `new` beyond function bodies, said after
 /// the files that changed: "changed the type `Player`", "added the
 /// function `jump`", and how many more changes there are.
-pub(crate) fn what_changed(old: &Compiled, new: &Compiled) -> String {
+pub fn what_changed(old: &Compiled, new: &Compiled) -> String {
     let (before, after) = (declarations(old), declarations(new));
     let find = |list: &[(String, String, String)], key: &str| {
         list.iter()

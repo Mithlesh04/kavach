@@ -27,7 +27,7 @@ pub fn build(program: &Program, out: &Path, exe: link::Exe) -> Result<(), String
         .map_err(|e| e.to_string())?;
     let mut module = ObjectModule::new(builder);
     let mut unwinds = crate::unwind::Unwinds::default();
-    let entry = compile(&mut module, program, Some(&mut unwinds))?;
+    let entry = compile(&mut module, program, Some(&mut unwinds), false)?;
     let main = &program.functions[program.entry as usize];
     c_main(&mut module, program, entry, main.fails)?;
     let mut product = module.finish();

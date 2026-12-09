@@ -19,6 +19,7 @@ mod data;
 mod errors;
 mod fallback;
 mod flat;
+mod hot;
 mod inline;
 mod jit_unwind;
 mod library;
@@ -67,6 +68,7 @@ fn missing_c_variable(program: &Program) -> Option<String> {
     missing
 }
 
+pub use hot::{Change, run_hot};
 pub use library::build_library;
 pub use object::build;
 
@@ -93,6 +95,21 @@ pub fn run_with_args(program: &Program, args: &[String]) -> Result<i32, String> 
 fn run_here(program: &Program) -> Result<i32, String> {
     let mut clock = kavach_times::Clock::start();
     runtime::start(&program.path, program.shapes.as_slice());
+    let (module, entry) = jit(program, None)?;
+    note_functions(&module, program);
+    let entry = Entry::of(&module, entry, program);
+    clock.lap("codegen");
+    // `module` keeps the code while it runs.
+    Ok(enter(entry))
+}
+
+/// `program` compiled into a JIT module of its own, its code placed and
+/// its unwind tables registered; and its entry function. With `hot`, its
+/// calls of program functions go through that table (`hot.rs`).
+pub(crate) fn jit(
+    program: &Program,
+    hot: Option<&'static [std::sync::atomic::AtomicUsize]>,
+) -> Result<(JITModule, cranelift_module::FuncId), String> {
     let isa = new_isa(false, true)?;
     // Each C function of the system's C library must be found here: one
     // that isn't is an error, not a crash (spec 10.7).
@@ -147,14 +164,21 @@ fn run_here(program: &Program) -> Result<i32, String> {
         "kv_free_at_exit",
         std::ptr::addr_of!(runtime::rt::kv_free_at_exit) as *const u8,
     );
+    if let Some(table) = hot {
+        builder.symbol(hot::TABLE, table.as_ptr() as *const u8);
+    }
     let mut module = JITModule::new(builder);
     // Unwind tables, so a panic stops only its task (decision 0065).
     let mut unwinds = unwind::Unwinds::default();
-    let entry = compile(&mut module, program, Some(&mut unwinds))?;
+    let entry = compile(&mut module, program, Some(&mut unwinds), hot.is_some())?;
     let prepared = jit_unwind::prepare(&mut module, &unwinds)?;
     module.finalize_definitions().map_err(|e| e.to_string())?;
     jit_unwind::register(&module, module.isa(), unwinds, prepared);
-    // Each function's start, name and line, for crash reports (14.30).
+    Ok((module, entry))
+}
+
+/// Each function's start, name and line, for crash reports (14.30).
+pub(crate) fn note_functions(module: &JITModule, program: &Program) {
     let starts: Vec<usize> = (0..program.functions.len())
         .map(|i| match module.get_name(&format!("kv_fn_{i}")) {
             Some(cranelift_module::FuncOrDataId::Func(f)) => {
@@ -165,17 +189,37 @@ fn run_here(program: &Program) -> Result<i32, String> {
         .collect();
     let names = runtime::crash_stack::names_text(&program.functions);
     runtime::crash_stack::set_functions(names, &starts);
-    let code = module.get_finalized_function(entry);
-    clock.lap("codegen");
-    let main = &program.functions[program.entry as usize];
-    // The one `unsafe` in this crate (decision 0178).
-    #[allow(unsafe_code)]
-    // SAFETY: `code` is `program`'s entry function, just compiled and
-    // finalized by `module`, which never frees it; its signature is
-    // `fn() -> i64` exactly when `main.fails` (`codegen`). `start` ran at
-    // the top, and `run_with_args` gave this thread `STACK_SIZE` bytes.
-    let code = unsafe { runtime::run_entry(code, main.fails) };
-    Ok(code)
+}
+
+/// A program's entry function, compiled and placed by a JIT module, and
+/// whether it fails, ready to run (`enter`).
+pub(crate) struct Entry {
+    code: usize,
+    fails: bool,
+}
+
+impl Entry {
+    /// The entry `id` of `program`, which `module` placed.
+    pub(crate) fn of(module: &JITModule, id: cranelift_module::FuncId, program: &Program) -> Entry {
+        Entry {
+            code: module.get_finalized_function(id) as usize,
+            fails: program.functions[program.entry as usize].fails,
+        }
+    }
+}
+
+/// Runs `entry` to its end: its exit code. Called only on a thread of
+/// `STACK_SIZE` bytes, after `runtime::start` with its program, while its
+/// module lives: `run_here`'s thread, and `hot.rs`'s program thread.
+// The one `unsafe` in this crate (decision 0178).
+#[allow(unsafe_code)]
+pub(crate) fn enter(entry: Entry) -> i32 {
+    // SAFETY: `entry.code` is a program's entry function, compiled and
+    // finalized by a JIT module (`Entry::of`), which never frees it and
+    // which its caller keeps while it runs; its signature is `fn() -> i64`
+    // exactly when `entry.fails` (`codegen`). Its callers called `start`
+    // first and run it on a thread of `STACK_SIZE` bytes.
+    unsafe { runtime::run_entry(entry.code as *const u8, entry.fails) }
 }
 
 /// The kind of machine this compiler runs on, as a code generation
@@ -201,11 +245,13 @@ pub(crate) fn new_isa(pic: bool, host: bool) -> Result<OwnedTargetIsa, String> {
 
 /// Compiles every function; returns the entry function's id. With
 /// `unwinds`, each function's unwind description is kept for its object
-/// file (`unwind.rs`).
+/// file (`unwind.rs`). With `hot`, calls of program functions go through
+/// the table `hot::TABLE` (`kavach run --hot --native`).
 pub(crate) fn compile(
     module: &mut dyn Module,
     program: &Program,
     mut unwinds: Option<&mut unwind::Unwinds>,
+    hot: bool,
 ) -> Result<cranelift_module::FuncId, String> {
     let rt = declare_runtime(module);
     let mut funcs = Vec::new();
@@ -253,6 +299,13 @@ pub(crate) fn compile(
     let free_at_exit = module
         .declare_data("kv_free_at_exit", Linkage::Import, true, false)
         .map_err(|e| e.to_string())?;
+    let table = match hot {
+        true => Some(
+            (module.declare_data(hot::TABLE, Linkage::Import, true, false))
+                .map_err(|e| e.to_string())?,
+        ),
+        false => None,
+    };
     let mut fctx = FunctionBuilderContext::new();
     for (i, f) in program.functions.iter().enumerate() {
         if f.external.is_some() {
@@ -280,6 +333,7 @@ pub(crate) fn compile(
             pool,
             live,
             free_at_exit: (i == program.entry as usize).then_some(free_at_exit),
+            table,
             funcs: &funcs,
             fails: &fails,
             variadic: &variadic,

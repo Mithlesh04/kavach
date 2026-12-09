@@ -19,6 +19,7 @@ mod fetch_checks;
 mod frozen;
 mod git_fetch;
 mod grants;
+pub mod hot_changes;
 mod indexing;
 mod limits;
 mod literal_values;

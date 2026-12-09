@@ -37,7 +37,7 @@ pub fn build_library(
     let builder = ObjectBuilder::new(isa, "kavach_library", default_libcall_names())
         .map_err(|e| e.to_string())?;
     let mut module = ObjectModule::new(builder);
-    compile(&mut module, program, None)?;
+    compile(&mut module, program, None, false)?;
     let path = place_text(&mut module, &program.path);
     let shapes_text = encode_shapes(&program.shapes);
     let shapes = place_text(&mut module, &shapes_text);

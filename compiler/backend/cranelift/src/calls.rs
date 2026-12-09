@@ -8,10 +8,28 @@
 //! just for the call afterwards.
 
 use crate::codegen::FnGen;
-use cranelift_codegen::ir::{InstBuilder, Value};
+use cranelift_codegen::ir::{InstBuilder, MemFlags, Value, types};
 use kavach_kir::Expr;
 
 impl FnGen<'_, '_> {
+    /// Calls program function `f` with `values`: straight to it, or, under
+    /// `kavach run --hot --native`, to the address its table holds now
+    /// (`hot.rs`). A C function is always called straight.
+    pub(crate) fn call_program(&mut self, f: u32, values: &[Value]) -> Vec<Value> {
+        let id = self.funcs[f as usize];
+        let decl = self.module.declarations().get_function_decl(id);
+        let (Some(table), cranelift_module::Linkage::Local) = (self.table, decl.linkage) else {
+            return self.call(id, values);
+        };
+        let sig = self.b.import_signature(decl.signature.clone());
+        let gv = self.module.declare_data_in_func(table, self.b.func);
+        let base = self.b.ins().symbol_value(types::I64, gv);
+        let flags = MemFlags::trusted();
+        let code = self.b.ins().load(types::I64, flags, base, 8 * f as i32);
+        let call = self.b.ins().call_indirect(sig, code, values);
+        self.b.inst_results(call).to_vec()
+    }
+
     /// A closure for a call that borrows it (`kavach_kir::borrows`), and
     /// whether it was made for the call (then it is let go of after): a
     /// place is read in place unless an argument gives the local it is

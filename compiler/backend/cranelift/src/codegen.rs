@@ -34,6 +34,9 @@ pub(crate) struct FnGen<'a, 'b> {
     /// In `main` only: the runtime's flag saying whether to free locals
     /// on return (`kv_free_at_exit`).
     pub(crate) free_at_exit: Option<DataId>,
+    /// Under `kavach run --hot --native`: the table that calls of program
+    /// functions go through (`hot.rs`).
+    pub(crate) table: Option<DataId>,
     pub(crate) funcs: &'a [CFuncId],
     /// Whether each program function can fail (returns an error too).
     pub(crate) fails: &'a [bool],

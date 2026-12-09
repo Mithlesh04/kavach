@@ -9,7 +9,7 @@
 | `kavach check [file]` | Only check the program for errors and warnings, without running it (13.6); `--format json` gives one JSON line per message |
 | `kavach run --record <journal>` / `kavach run --replay <journal>` | Run, writing down what the program gets from outside (the clock, random numbers, environment variables, files read); or run again with the answers the journal holds (10.18) |
 | `kavach run --watch` | Run, and run again each time a `.kav` file, `kavach.toml`, an embedded file or a file the program read changes: the running program is stopped first (below) |
-| `kavach run --hot` | Run, and swap in each function changed in a `.kav` file while the program goes on, keeping its values (below) |
+| `kavach run --hot` | Run, and swap in each function changed in a `.kav` file while the program goes on, keeping its values (below); `kavach run --hot --native` does it in native code |
 | `kavach build` | Compile to an executable file (a project, or one file: 10.9). The program may be running while it is built again: on Windows, whose running programs can't be overwritten, the old file is set aside and removed by a later build |
 | `kavach build --release` | Optimized build |
 | `--env-file <path>`, `--env NAME=value`, `--no-env-file` | On `run`, `test` and `build`: which `.env` file and which single variables the program gets (10.13) |
@@ -80,7 +80,7 @@ $ kavach run --watch
 -- running again: assets/prices.json changed
 ```
 
-`kavach run --hot` runs the program in the interpreter, and when a `.kav` file changes, checks the program again and swaps in its new functions without stopping it, keeping every value it has: a game keeps its level, its player and its window while you change how it moves. Each call made after the change runs the new code; code already running goes on as it was, so a loop in `main` that calls `update(state)` each frame runs the new `update` from the next frame on.
+`kavach run --hot` runs the program, and when a `.kav` file changes, checks the program again and swaps in its new functions without stopping it, keeping every value it has: a game keeps its level, its player and its window while you change how it moves. Each call made after the change runs the new code; code already running goes on as it was, so a loop in `main` that calls `update(state)` each frame runs the new `update` from the next frame on.
 
 ```
 $ kavach run --hot game.kav
@@ -99,7 +99,21 @@ $ kavach run --hot game.kav
       (1.0, 0.0, 0.0, 1.0)      // changed to (0.0, 1.0, 0.0, 1.0): the next frame is green
   }
   ```
-- It is for working on a program, and runs it in the interpreter only.
+- It is for working on a program.
+
+**Running hot in native code.** `kavach run --hot` runs the program in the interpreter; `kavach run --hot --native` runs it in native code, as `kavach run --native` does, for a program that calls C (10.7), which the interpreter can't. Everything above holds for both, with the same messages:
+
+- Each function changed is compiled again, and each call made after the change runs its new code. Code already running goes on as it was, and so does a lambda made before the change; a call it makes runs the newest code.
+- The C libraries the program loaded stay loaded, with their state: a physics world made in C before the change is the same world after it. A change that calls a package's C function, or reads its C variable, that the program didn't use before runs it again from its start, as the library is built with what the program uses: `-- running again: game.kav uses C it didn't use before`.
+- One more change runs the program again from its start: one whose bodies make a kind of value the program didn't make before, such as its first `[Point]` or `(Int, String)`, since native code knows each kind of value by a number given as it is compiled. So may a change to which module constants kept once per thread (1.13) the bodies read, as each has a number too. The message says so: `-- running again: game.kav changed the kinds of values it makes`.
+- Native code running hot calls its functions through a table, with no inlining between functions, so it runs a little slower than `kavach run --native`.
+
+```
+$ kavach run --hot --native game.kav
+-- functions swapped: game.kav changed
+```
+
+The choices are in [decision 0211](../../decisions/0211-native-hot-reload.md).
 
 **Files a program reads.** An app reads its images, fonts and styles when it runs, so `--watch` and `--hot` watch them too, with nothing to set up: each file the program reads with `std.fs` (`fs.read_text`, `fs.read_bytes`, `fs.map`, `fs.lines`, `fs.chunks`, 14.3) is watched from the moment it is read, and a change runs the program again.
 

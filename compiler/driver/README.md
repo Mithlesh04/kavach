@@ -43,6 +43,7 @@ It also reads `kavach.toml` (spec 10.4; every key in 10.11), found in the file's
 | `src/tensors.rs` | `std.tensor`'s rules made plain code, once checked (spec 14.33): `Tensor<U>(t)` is `t.converted<U>()`, and a number given where a tensor is asked for becomes one |
 | `src/tables.rs` | A table's column, `t["amount"]`, made the call it stands for, once checked (spec 14.34) |
 | `src/frozen.rs` | Frozen values made into plain code, once checked (spec 2.20): a value frozen without a key is the value; a sealed one, the hidden record `Sealed<T, K>`, is read as its `value` |
+| `src/hot_changes.rs` | What changed between two generations of a program running hot (spec 10.5), for both engines: only function bodies, or a declaration, named in the message ("changed the type `Player`") |
 | `src/version.rs` | What built a program (spec 10.5): the compiler's version and commit (from `build.rs`), the text each executable carries, and finding it again |
 | `build.rs` | Records the commit the compiler is built from |
 | `src/schema.rs` | The JSON Schema of a type: what `ask<T>` sends the model (spec 8.4) and `json.schema<T>()` gives (2.12), for the interpreter and native code |

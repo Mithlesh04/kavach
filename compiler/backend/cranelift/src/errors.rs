@@ -28,9 +28,8 @@ impl FnGen<'_, '_> {
                 let Some((values, made)) = self.call_args(*f, args) else {
                     return;
                 };
-                let id = self.funcs[*f as usize];
                 self.check_stack(call.line);
-                let results = self.call(id, &values);
+                let results = self.call_program(*f, &values);
                 if let Some(c) = made {
                     self.release(c);
                 }

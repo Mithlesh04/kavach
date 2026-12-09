@@ -40,6 +40,7 @@ Text constants are placed in the module's data, never as addresses from the comp
 | `src/ops.rs` | Operators and conversions, with overflow and division checks |
 | `src/pointers.rs` | Reads and writes through a `Ptr` (spec 6.4): one load or store |
 | `src/inline.rs` | Heap access in generated code: reference counts, items, fields, `push`, in-place changes |
+| `src/hot.rs` | `kavach run --hot --native` (spec 10.5, decision 0211): each generation of the program in a JIT module of its own, its calls of program functions through a table, and a change swapped in by pointing every table at the new code; `src/hot/tests.rs` swaps a function while a loop calls it |
 | `src/jit_unwind.rs` | Unwind tables for code the JIT makes (decision 0065, step 3), registered by the runtime once the code is placed |
 | `src/winx64.rs` | A function's Windows unwind codes, written from Cranelift's description of its prologue, because Cranelift's own encoder puts saved registers in the wrong slots; `src/winx64/tests.rs` undoes them as Windows does |
 | `src/c_calls.rs` | Calls into C beyond Cranelift's plain calls (spec 10.7): through an address, for a library loaded while running; with records by value (`RtOp::CallC`), stack copies and hidden result pointers; and of functions ending in `...`, with a signature for each call, on x86-64 System V a thunk that sets `al` and jumps to the function, on Windows a `double` among the extra arguments in an integer register |
