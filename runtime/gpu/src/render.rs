@@ -201,7 +201,7 @@ pub(crate) fn draw_into(
     // indices they draw the numbers 0, 1, 2, … as indices.
     let commands = match &draw.commands {
         Some(c) if crate::indirect::on_gpu(g) => {
-            let (b, at, n) = source(c, crate::indirect::WIDTH, g.index, &mut put);
+            let (b, at, n) = source(c, crate::indirect::WIDTH, g, &mut put)?;
             Some(crate::indirect::Commands::Gpu(b, at, n))
         }
         Some(c) => {
