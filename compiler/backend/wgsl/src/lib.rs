@@ -114,8 +114,9 @@ fn chain_kernel(program: &Program, stages: &[(FuncId, u32)], range: Option<u32>)
             let second = text.find('\n').map_or(0, |i| i + 1);
             text.insert_str(second, &format!("// out {width}\n"));
             text.push_str(&format!("    let r = {value};\n"));
+            // A `std.vec` vector's parts are read by index (`values.rs`).
             let words: Vec<String> = (fields.iter().enumerate())
-                .map(|(k, t)| store(&format!("r.f{k}"), *t))
+                .map(|(k, t)| store(&values::field(program, p.ret, "r", k as i128), *t))
                 .collect();
             // Four words go out as one `vec4`, as they come in.
             if width == 4 {
@@ -128,7 +129,11 @@ fn chain_kernel(program: &Program, stages: &[(FuncId, u32)], range: Option<u32>)
             }
             text.push_str("}\n");
         }
-        None => text.push_str(&format!("    out[i] = {};\n}}\n", store(&value, p.ret))),
+        // A matrix's items are not flat words: the CPU maps to them.
+        None => {
+            wgsl_type(p.ret)?;
+            text.push_str(&format!("    out[i] = {};\n}}\n", store(&value, p.ret)));
+        }
     }
     Some(text)
 }

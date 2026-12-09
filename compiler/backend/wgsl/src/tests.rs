@@ -413,3 +413,21 @@ fn math_functions_are_written_as_wgsls() {
         assert!(text.contains(wgsl), "{call}: {text}");
     }
 }
+
+/// A `std.vec` vector goes out by its parts' indexes, as WGSL reads them,
+/// and the kernel is valid WGSL; a matrix result stays on the CPU.
+#[test]
+fn a_vector_result_goes_out_by_its_parts() {
+    let text = kernel_of(
+        "use std.vec\n\ngpu fn grow(p: Vec4<Float32>) -> Vec4<Float32> {\n    p * Float32(2.0)\n}\n\nfn main() {\n    const ps: [Vec4<Float32>] = [Vec4(x: 1.0, y: 2.0, z: 3.0, w: 4.0)]\n    print(ps.map(grow)[0].w)\n}\n",
+    );
+    assert!(
+        text.contains("out[i] = vec4<u32>(bitcast<u32>((r)[0]),"),
+        "{text}"
+    );
+    assert_eq!(kavach_runtime_gpu::wgsl_errors(&text), None, "{text}");
+    let text = kernel_of(
+        "use std.vec\n\ngpu fn spin(p: Vec4<Float32>) -> Mat4<Float32> {\n    Mat4.scaling(Vec3(x: p.x, y: p.y, z: p.z))\n}\n\nfn main() {\n    const ps: [Vec4<Float32>] = [Vec4(x: 1.0, y: 2.0, z: 3.0, w: 4.0)]\n    print(ps.map(spin)[0].c0.x)\n}\n",
+    );
+    assert_eq!(text, "");
+}
