@@ -324,9 +324,22 @@ impl Disk {
     pub fn symlink(&mut self, target: &str, link: &str) -> Result<()> {
         let link = clean(link);
         let target = match link.rsplit_once('/') {
-            Some((folder, _)) if !target.starts_with('/') => clean(&format!("{folder}/{target}")),
-            _ => clean(target),
+            Some((folder, _)) if !target.starts_with('/') => format!("{folder}/{target}"),
+            _ => target.to_string(),
         };
+        // `notes/../c.sh` is `c.sh`.
+        let mut parts: Vec<&str> = Vec::new();
+        for part in target.split('/') {
+            match part {
+                "." | "" => {}
+                ".." => {
+                    parts.pop();
+                }
+                part => parts.push(part),
+            }
+        }
+        let root = if target.starts_with('/') { "/" } else { "" };
+        let target = format!("{root}{}", parts.join("/"));
         if !matches!(self.entry(&link), Entry::Missing) {
             return Err(Error::from(ErrorKind::AlreadyExists));
         }
