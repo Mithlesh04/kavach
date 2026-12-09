@@ -69,14 +69,12 @@ impl Module {
         // which never changes while it is held (a change copies it, spec
         // 2.13): so they depend on their argument alone, and LLVM reads
         // them once before a loop even when the loop calls the runtime
-        // (Sakshi's S11 probe: 5 ns a byte). Speculatable, as the code
-        // passes them only a `Bytes` it holds, and LLVM may pass 0 too,
-        // which they take (`rt_bytes.rs`).
+        // (Sakshi's S11 probe: 5 ns a byte). Not speculatable: LLVM could
+        // then move a call to where the `Bytes` may already be freed, and
+        // read the freed object. They still take 0 (`rt_bytes.rs`).
         let attrs = match (never_returns, name) {
             (true, _) => " noreturn cold",
-            (_, "kv_bytes_data" | "kv_bytes_count") => {
-                " memory(none) nounwind willreturn speculatable"
-            }
+            (_, "kv_bytes_data" | "kv_bytes_count") => " memory(none) nounwind willreturn",
             _ => "",
         };
         self.decls
