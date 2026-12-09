@@ -26,14 +26,54 @@ impl<'a> Interp<'a> {
         let ExprKind::Name(m) = &base.kind else {
             return None;
         };
-        if name.name != "run" {
-            return None;
-        }
         let module = self.c.resolution.uses.get(&m.span.start)?;
         if self.std_modules.get(module).map(String::as_str) != Some("gpu") {
             return None;
         }
-        Some(self.run_kernel(e, args))
+        match name.name.as_str() {
+            "run" => Some(self.run_kernel(e, args)),
+            "atomic_add" | "atomic_min" | "atomic_max" | "compare_exchange" => {
+                Some(self.atomic(e, &name.name, args))
+            }
+            _ => None,
+        }
+    }
+
+    /// `gpu.atomic_add(xs[j], v)` and the like (spec 15.7): on the CPU,
+    /// where a kernel's numbers run one after another, the item is read,
+    /// set, and its old value given; `compare_exchange` gives whether it
+    /// set it too.
+    fn atomic(&mut self, e: &'a Expr, name: &str, args: &'a [Arg]) -> Eval<'a> {
+        let span = e.span;
+        let Some(item) = args.first() else {
+            return Err(self.panic("an atomic takes an item first", span));
+        };
+        let place = self.place(&item.value, span)?;
+        let mut values = Vec::new();
+        for a in &args[1..] {
+            values.push(self.eval(&a.value)?);
+        }
+        let old = self.read_place(&place, &item.value)?;
+        let int = |v: &Value<'a>| match v {
+            Value::Int(n, _) => *n,
+            _ => 0,
+        };
+        let (new, given) = match (name, &values[..]) {
+            ("atomic_add", [v]) => {
+                let sum = self.arith(kavach_ast::BinaryOp::Add, old.clone(), v.clone(), span)?;
+                (sum, old.clone())
+            }
+            ("atomic_min", [v]) if int(v) < int(&old) => (v.clone(), old.clone()),
+            ("atomic_max", [v]) if int(v) > int(&old) => (v.clone(), old.clone()),
+            ("compare_exchange", [expected, new]) => {
+                let same = int(expected) == int(&old);
+                let set = if same { new.clone() } else { old.clone() };
+                (set, Value::Tuple(vec![old.clone(), Value::Bool(same)]))
+            }
+            _ => (old.clone(), old.clone()),
+        };
+        self.store(&place, new, span)?;
+        Ok(given)
     }
 
     /// `xs.len()` in a kernel, which is an `Int32` there (spec 15.7):

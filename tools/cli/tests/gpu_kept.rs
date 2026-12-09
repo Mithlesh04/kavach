@@ -11,7 +11,7 @@
 use std::process::Command;
 
 /// The chapter's tests of lists kept on the GPU.
-const KEPT: [(&str, &str); 7] = [
+const KEPT: [(&str, &str); 9] = [
     (
         "sets",
         include_str!("../../../tests/conformance/15-gpu/gpu-kept-list-sets-items-in-place.kav"),
@@ -43,6 +43,16 @@ const KEPT: [(&str, &str); 7] = [
     (
         "run-then-draw",
         include_str!("../../../tests/conformance/15-gpu/gpu-a-draw-sees-what-a-run-wrote.kav"),
+    ),
+    (
+        "histogram",
+        include_str!("../../../tests/conformance/15-gpu/gpu-atomics-count-into-cells.kav"),
+    ),
+    (
+        "atomics",
+        include_str!(
+            "../../../tests/conformance/15-gpu/gpu-atomics-min-max-and-compare-exchange.kav"
+        ),
     ),
 ];
 

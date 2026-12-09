@@ -125,6 +125,9 @@ impl<'a> Lowerer<'a> {
             ("base64", _) => return self.base64_call(name, args, ty, line, span),
             ("gpu", "pipeline" | "draw_id") => return self.draw_call(name, args, ty, line, span),
             ("gpu", "run") => return self.gpu_run(args, line, span),
+            ("gpu", "atomic_add" | "atomic_min" | "atomic_max" | "compare_exchange") => {
+                return self.gpu_atomic(name, args, ty, line, span);
+            }
             // `text.nfkc(s)` and the other normal forms (spec 14.9).
             ("text", "nfc" | "nfd" | "nfkc" | "nfkd") => {
                 let form = kavach_runtime_core::normalize::form_of(name).unwrap_or(0);

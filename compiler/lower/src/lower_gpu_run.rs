@@ -214,6 +214,89 @@ impl<'a> Lowerer<'a> {
         }
     }
 
+    /// `gpu.atomic_add(xs[j], v)`, `atomic_min`, `atomic_max` and
+    /// `gpu.compare_exchange(xs[j], expected, new)` in a kernel (spec
+    /// 15.7). On the CPU, where a kernel's numbers run one after another,
+    /// each reads the item, sets it and gives its old value; the value it
+    /// sets is its own op's (`GpuAtomicAdd`, …), which the WGSL backend
+    /// writes, with the set, as the GPU's atomic.
+    pub(crate) fn gpu_atomic(
+        &mut self,
+        name: &str,
+        args: &'a [ast::Arg],
+        ty: Type,
+        line: u32,
+        span: ast::Span,
+    ) -> Lowered<ir::Expr> {
+        let op = match name {
+            "atomic_add" => RtOp::GpuAtomicAdd,
+            "atomic_min" => RtOp::GpuAtomicMin,
+            "atomic_max" => RtOp::GpuAtomicMax,
+            _ => RtOp::GpuCompareExchange,
+        };
+        let Some(ast::ExprKind::Index { base, index }) = args.first().map(|a| &a.value.kind) else {
+            return Err(self.unsupported("this atomic", span));
+        };
+        let list = self.expr(base)?;
+        let item = match (self.shapes.shape(list.ty), &list.kind) {
+            (Some(Shape::List(item)), K::Local(_)) => *item,
+            _ => return Err(self.unsupported("this atomic", span)),
+        };
+        let K::Local(l) = list.kind else {
+            return Err(self.unsupported("this atomic", span));
+        };
+        // The key as written, an `Int32` in a kernel, made an `Int` where
+        // the list takes it (as `list_key` does), so the GPU reads it too.
+        let key = self.expr(index)?;
+        let k = self.new_local(key.ty);
+        let mut stmts = vec![Stmt::Let(k, key)];
+        let at = |l: &Self| {
+            let k = l.local_expr(k, line);
+            match k.ty {
+                Type::I32 => l.at(K::Convert(Box::new(k), false), Type::I64, line),
+                _ => k,
+            }
+        };
+        let mut values = Vec::new();
+        for a in &args[1..] {
+            let v = self.expr(&a.value)?;
+            let v = self.coerce(v, item)?;
+            let x = self.new_local(item);
+            stmts.push(Stmt::Let(x, v));
+            values.push(x);
+        }
+        let old = self.new_local(item);
+        let read = K::Index(Box::new(self.local_expr(l, line)), Box::new(at(self)));
+        stmts.push(Stmt::Let(old, self.at(read, item, line)));
+        let mut operands = vec![self.local_expr(old, line)];
+        operands.extend(values.iter().map(|x| self.local_expr(*x, line)));
+        let new = self.at(K::Rt(op, operands), item, line);
+        let set = vec![self.local_expr(l, line), at(self), new];
+        let set = self.at(K::Rt(RtOp::ListSet, set), list.ty, line);
+        stmts.push(Stmt::Expr(self.at(
+            K::Assign(l, Box::new(set)),
+            Type::Unit,
+            line,
+        )));
+        let value = match (op, values.first()) {
+            (RtOp::GpuCompareExchange, Some(expected)) => {
+                let same = K::Binary(
+                    BinOp::Eq,
+                    Box::new(self.local_expr(old, line)),
+                    Box::new(self.local_expr(*expected, line)),
+                );
+                let same = self.at(same, Type::Bool, line);
+                self.at(K::Tuple(vec![self.local_expr(old, line), same]), ty, line)
+            }
+            _ => self.local_expr(old, line),
+        };
+        let all = K::Block(Block {
+            stmts,
+            value: Some(Box::new(value)),
+        });
+        Ok(self.at(all, ty, line))
+    }
+
     /// A list's key, an `Int` or (in a kernel) an `Int32`, as the `Int`
     /// a list takes.
     pub(crate) fn list_key(&mut self, index: &'a ast::Expr) -> Lowered<ir::Expr> {

@@ -71,6 +71,9 @@ crate::rt_data::entry!(kv_rt_gpu, |op, a, b, c, code, line| match op {
     RtOp::GpuStart => choice::start(a, b, c),
     RtOp::GpuRun => run::run(a, b, c, line, false),
     RtOp::GpuRunStay => run::run(a, b, c, line, true),
+    RtOp::GpuAtomicAdd | RtOp::GpuAtomicMin | RtOp::GpuAtomicMax | RtOp::GpuCompareExchange => {
+        run::atomic(op, a, b, c, code, line)
+    }
     _ => 0,
 });
 

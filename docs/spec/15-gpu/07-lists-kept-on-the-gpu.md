@@ -1,7 +1,5 @@
 # 15.7 Lists kept on the GPU
 
-*Not built yet:* atomics. Lists kept while the program holds them, items written by index and by slice, and kernels (`gpu kernel fn`, `gpu.run`) on the GPU and the CPU are built.
-
 A game keeps data on the GPU for its whole run: meshes drawn every frame, a swarm moved every frame, counters that many GPU threads add to. In Kavach this data is lists, as everywhere else ([decision 0172](../../decisions/0172-lists-kept-on-the-gpu.md), which extends [decision 0106](../../decisions/0106-drawing-on-the-gpu.md)). There is no buffer type, and no call that keeps a list.
 
 ```kavach
@@ -62,6 +60,7 @@ print(cells[7])                                   // the one copy back of cells
 - An add is checked as `+` is: an overflow panics.
 - `compare_exchange` fails only when the item isn't `expected`, never by chance.
 - A list an atomic touches can be read and set as usual in the same kernel.
+- Called outside `gpu.run`, as an ordinary function, a kernel's atomics read and set the item on the CPU, as they do there.
 
 **Same results as the CPU,** unless items race: two set one item, or one reads an item another sets, in one run. A race gives one of the values written, never broken memory, since every index is checked. Sums, minimums and maximums made by atomics are the same on every run; the old values they give, and `compare_exchange`'s results, depend on the order. `KAVACH_GPU=check` (15.2) compares a kernel's lists, except a kernel that uses those.
 

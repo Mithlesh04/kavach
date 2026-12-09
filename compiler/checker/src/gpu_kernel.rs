@@ -122,7 +122,99 @@ impl Checker<'_> {
     }
 }
 
+/// The atomics a kernel may call on an item of an `inout` list.
+pub(crate) const ATOMICS: [&str; 4] =
+    ["atomic_add", "atomic_min", "atomic_max", "compare_exchange"];
+
+impl Checker<'_> {
+    /// `gpu.atomic_add(xs[j], v)`, `atomic_min`, `atomic_max` and
+    /// `gpu.compare_exchange(xs[j], expected, new)` (spec 15.7): in a
+    /// kernel, on an item of `Int32`s or `UInt32`s, with values of its
+    /// type; giving its old value, and for `compare_exchange` whether it
+    /// was set too. The walk over the kernel checks the list is one of its
+    /// `inout` lists.
+    pub(crate) fn atomic_call(&mut self, name: &str, args: &[Arg], span: Span) -> Ty {
+        let swap = name == "compare_exchange";
+        let item = match args.first() {
+            Some(a) => self.value(&a.value, None),
+            None => Ty::Error,
+        };
+        let item = self.inf.resolve(&item);
+        let given = if swap { "expected, new" } else { "v" };
+        let form = format!("`gpu.{name}(xs[j], {given})`");
+        let why = if !self.in_gpu_kernel() {
+            Some(format!(
+                "{form} works only in a `gpu kernel fn`, on an item of one of its `inout` lists, which many of its numbers may change at once (spec 15.7)"
+            ))
+        } else if !matches!(
+            args.first().map(|a| &a.value.kind),
+            Some(ExprKind::Index { .. })
+        ) {
+            Some(format!(
+                "{form} takes an item of an `inout` list first (spec 15.7)"
+            ))
+        } else if !matches!(item, Ty::Prim(Prim::Int32 | Prim::UInt32) | Ty::Error) {
+            let shown = crate::op_impls::a_shown(&self.show(&item));
+            Some(format!(
+                "{form} works on `Int32`s and `UInt32`s, and this item is {shown} (spec 15.7)"
+            ))
+        } else {
+            None
+        };
+        let want = if swap { 3 } else { 2 };
+        for a in args.iter().skip(1) {
+            match &item {
+                Ty::Prim(Prim::Int32 | Prim::UInt32) => self.check_expect(&a.value, &item),
+                _ => self.value(&a.value, None),
+            };
+        }
+        if let Some(why) = why {
+            self.error(span, Code::Gpu, why);
+        } else if args.len() != want || args.iter().any(|a| a.name.is_some()) {
+            self.error(
+                span,
+                Code::Gpu,
+                format!("{form} takes {want} values, in order (spec 15.7)"),
+            );
+        }
+        match swap {
+            true => Ty::Tuple(vec![item, Ty::Prim(Prim::Bool)]),
+            false => item,
+        }
+    }
+}
+
 impl Walk<'_> {
+    /// In a kernel: `gpu.atomic_add(xs[j], v)` and the like, whose item
+    /// must be of one of its `inout` lists. `false` for any other call.
+    pub(crate) fn kernel_atomic(&mut self, c: &Checker<'_>, callee: &Expr, args: &[Arg]) -> bool {
+        let ExprKind::Field { base, name, .. } = &callee.kind else {
+            return false;
+        };
+        if !crate::gpu_walk::is_module(c, base, "gpu") || !ATOMICS.contains(&name.name.as_str()) {
+            return false;
+        }
+        if let Some(Arg { value, .. }) = args.first()
+            && let ExprKind::Index { base, index } = &value.kind
+        {
+            match self.kernel_list(c, base) {
+                Some((_, true)) => self.expr(c, index),
+                Some(_) => {
+                    let why = "an item of a list that isn't `inout`: a kernel's atomics change an item of one of its `inout` lists (spec 15.7)";
+                    self.errors.push((
+                        value.span,
+                        format!("`gpu.{}` can't change {why}", name.name),
+                    ));
+                }
+                None => self.expr(c, value),
+            }
+        }
+        for a in args.iter().skip(1) {
+            self.expr(c, &a.value);
+        }
+        true
+    }
+
     /// The kernel list that `e` names, and whether it is `inout`.
     fn kernel_list(&self, c: &Checker<'_>, e: &Expr) -> Option<(DefId, bool)> {
         let ExprKind::Name(id) = &e.kind else {

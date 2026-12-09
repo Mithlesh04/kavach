@@ -8,7 +8,7 @@ KIR to WGSL: the kernel of each `map` that may run on the GPU (spec [chapter 15]
 | [src/prelude.rs](src/prelude.rs) | The kernel frame (buffers, checked arithmetic, the stop flag), and scalar types as WGSL types and buffer words |
 | [src/expr.rs](src/expr.rs) | KIR function bodies as WGSL functions |
 | [src/function.rs](src/function.rs) | A KIR function as a WGSL function: its parameters, locals and body; a kernel's own takes its lists as buffers |
-| [src/kernel.rs](src/kernel.rs) | The kernel of a `gpu.run` (spec 15.7): its lists as storage buffers, read or written in place, items read and set with the CPU's range check, its values in a uniform |
+| [src/kernel.rs](src/kernel.rs) | The kernel of a `gpu.run` (spec 15.7): its lists as storage buffers, read or written in place, items read and set with the CPU's range check, its values in a uniform; a list atomics change bound as `atomic<i32>` or `atomic<u32>` |
 | [src/render.rs](src/render.rs) | A pipeline's shaders: the vertex and fragment fns with `vs_main` and `fs_main` around them, and the buffers' layout, depth and texture count first (spec 15.3) |
 | [src/texture.rs](src/texture.rs) | A fragment fn's `Texture` parameters as `texture_2d<f32>`, and `sample` through the pipeline's sampler (spec 15.3) |
 | [src/vec.rs](src/vec.rs) | `std.vec`'s types of `Float32` as WGSL's own `vec2<f32>` to `mat4x4<f32>`, and its methods as WGSL's operations (spec 14.28) |

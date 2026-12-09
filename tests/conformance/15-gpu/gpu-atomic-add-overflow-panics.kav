@@ -1,0 +1,15 @@
+// Rule: `gpu.atomic_add` is checked as `+` is: an overflow panics.
+// Spec: 15.7
+// expect panic: integer overflow: 2147483647 + 1 doesn't fit in Int32
+
+use std.gpu
+
+gpu kernel fn bump(i: Int32, inout xs: [Int32]) {
+    const _ = gpu.atomic_add(xs[0], 1)
+}
+
+fn main() {
+    let xs: [Int32] = [2147483646]
+    gpu.run(bump, 2, xs)
+    print(xs)
+}

@@ -392,7 +392,7 @@ mod later;
 mod pipeline;
 mod run;
 pub use pipeline::wgsl_errors;
-pub use run::{run, run_lists};
+pub use run::{run, run_atomics, run_lists};
 mod slice;
 pub use slice::{map_slice, slice};
 mod spare;

@@ -16,7 +16,7 @@ use super::{PENDING, finish_late, message, slot, with_kernel_bytes, word, worth_
 use crate::heap::{obj, release, shape, slot_types, with_str};
 use crate::rt::panic_with;
 use crate::shapes::items_of;
-use kavach_kir::Shape;
+use kavach_kir::{RtOp, Shape, Type};
 
 /// `values`, the kernel's address, the count and its values; `lists`,
 /// its lists; `text`, its WGSL. With `stay`, the lists it sets may stay
@@ -58,7 +58,9 @@ pub(super) fn run(values: i64, lists: i64, text: i64, line: i32, stay: bool) -> 
         return done(0);
     }
     let info = info_words(values);
-    if mode == "check" {
+    // A kernel with atomics isn't compared: its results depend on the
+    // order its numbers run in (spec 15.7).
+    if mode == "check" && !kavach_runtime_gpu::run_atomics(&kernel) {
         check(&kernel, n, &held, &info, line);
         return done(0);
     }
@@ -201,5 +203,30 @@ fn check(kernel: &str, n: usize, held: &[i64], info: &[u32], line: i32) {
             .map(|(j, b)| slot(u32::from_le_bytes(*b), type_at(j)))
             .collect();
         PENDING.with(|p| p.borrow_mut().push_back((slots, item, width)));
+    }
+}
+
+/// The value a kernel's atomic leaves in its item on the CPU (spec
+/// 15.7): `old` plus `v` (checked as `+` is), the smaller or the larger,
+/// or `new` when `old` is `v`, the one expected. `code` is the item's
+/// type, `Int32` or `UInt32`.
+pub(super) fn atomic(op: RtOp, old: i64, v: i64, new: i64, code: i64, line: i32) -> i64 {
+    let signed = crate::rt::type_of(code) == Type::I32;
+    let (a, b) = (old as u32, v as u32);
+    match op {
+        RtOp::GpuAtomicAdd if signed => match (a as i32).checked_add(b as i32) {
+            Some(sum) => i64::from(sum),
+            None => panic_with(&message(11, a, b, ""), line),
+        },
+        RtOp::GpuAtomicAdd => match a.checked_add(b) {
+            Some(sum) => i64::from(sum),
+            None => panic_with(&message(12, a, b, ""), line),
+        },
+        RtOp::GpuAtomicMin if signed => i64::from((a as i32).min(b as i32)),
+        RtOp::GpuAtomicMin => i64::from(a.min(b)),
+        RtOp::GpuAtomicMax if signed => i64::from((a as i32).max(b as i32)),
+        RtOp::GpuAtomicMax => i64::from(a.max(b)),
+        _ if a == b => new,
+        _ => old,
     }
 }

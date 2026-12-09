@@ -118,3 +118,35 @@ fn main() {
     assert!(text.contains("halt(29u, bitcast<u32>(j)"), "{text}");
     assert!(text.contains(", 4u)"), "the kernel's line: {text}");
 }
+
+/// A list an atomic changes is bound as atomics, and each atomic is the
+/// GPU's own: an add checked as `+` is, and a compare-exchange that
+/// fails never by chance, in a loop the GPU bounds.
+#[test]
+fn a_list_atomics_change_is_bound_as_atomics() {
+    let text = run_kernel(
+        "use std.gpu
+
+gpu kernel fn count(i: Int32, inout cells: [UInt32], xs: [Int32]) {
+    const _ = gpu.atomic_add(cells[xs[i]], 1)
+    const r = gpu.compare_exchange(cells[0], 0, 7)
+    cells[1] = cells[2]
+}
+
+fn main() {
+    const xs: [Int32] = [0, 1]
+    let cells: [UInt32] = [0, 0, 0]
+    gpu.run(count, xs.len(), cells, xs)
+    print(cells)
+}
+",
+    );
+    assert!(text.contains("// kernel a1 r1\n"), "{text}");
+    assert!(text.contains("b0: array<atomic<u32>>;"), "{text}");
+    assert!(
+        text.contains("= add0(") && text.contains("= cx0("),
+        "{text}"
+    );
+    assert!(text.contains("atomicStore(&b0[a], v);"), "{text}");
+    assert!(!text.lines().any(|l| l == crate::LOOPS_END), "{text}");
+}

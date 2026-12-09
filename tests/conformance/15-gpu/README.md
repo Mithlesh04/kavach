@@ -110,3 +110,7 @@ Conformance tests for spec chapter [15. GPU](../../../docs/spec/15-gpu/README.md
 | 15.3 | [gpu-pipeline-blend-is-written-by-name.kav](gpu-pipeline-blend-is-written-by-name.kav) | `blend:` of `gpu.pipeline` is written `Blend.Over`, `Blend.Add` or `Blend.Multiply`. | compile error |
 | 15.7 | [gpu-calls-run-in-program-order.kav](gpu-calls-run-in-program-order.kav) | GPU calls (maps, `gpu.run`s, draws, writes of items) happen in the order the program makes them: each sees what the calls before it wrote. | runs |
 | 15.7, 14.24 | [gpu-a-draw-sees-what-a-run-wrote.kav](gpu-a-draw-sees-what-a-run-wrote.kav) | A draw after a `gpu.run` sees the items the run set, where they are. | runs |
+| 15.7 | [gpu-atomics-count-into-cells.kav](gpu-atomics-count-into-cells.kav) | `gpu.atomic_add(xs[j], v)` in a kernel adds to an item of an `inout` list of `Int32`s or `UInt32`s safely while other numbers add to it too: a histogram equals the CPU's. | runs |
+| 15.7 | [gpu-atomics-min-max-and-compare-exchange.kav](gpu-atomics-min-max-and-compare-exchange.kav) | `gpu.atomic_min` and `atomic_max` keep the smaller or larger value; `gpu.compare_exchange` sets the new value only when the item is the one expected, and gives `(old, swapped)`. | runs |
+| 15.7 | [gpu-atomic-add-overflow-panics.kav](gpu-atomic-add-overflow-panics.kav) | `gpu.atomic_add` is checked as `+` is: an overflow panics. | panic |
+| 15.7 | [gpu-atomics-only-in-a-kernel.kav](gpu-atomics-only-in-a-kernel.kav) | Atomics work only in a `gpu kernel fn`; anywhere else they are a compile error. | compile error |

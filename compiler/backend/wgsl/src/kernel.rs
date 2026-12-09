@@ -10,13 +10,14 @@
 //! each list's length, then the values it takes, a word each (a record's
 //! fields one after another); `stop` follows, as in every kernel
 //! (`lib.rs`). The header says what each list is, after `// kernel`: `r`
-//! read, `w` written, and its words per item (`// kernel w4 r1`). An item
+//! read, `w` written, `a` changed by atomics (its items `atomic<i32>`
+//! or `atomic<u32>`), and its words per item (`// kernel w4 r1`). An item
 //! out of range stops with code 29, its index and the list's length.
 
 use crate::expr::{Body, Writer};
 use crate::prelude::{PRELUDE, load, store, wgsl_type};
 use crate::{LOOPS_END, struct_fields};
-use kavach_kir::{Expr, ExprKind as K, FuncId, Local, Program, RtOp, Shape, Stmt, Type};
+use kavach_kir::{Expr, ExprKind as K, FuncId, Local, Program, RtOp, Shape, Stmt, Type, walk};
 use std::collections::HashMap;
 
 /// The code of an item out of range (`runtime/native/src/rt_gpu.rs`).
@@ -28,6 +29,21 @@ pub(crate) struct List {
     pub(crate) words: Vec<Type>,
     pub(crate) item: Type,
     pub(crate) written: bool,
+    /// An atomic changes its items (`a` in the header): every item is
+    /// an `atomic<i32>` or `atomic<u32>`, read and set as one.
+    pub(crate) atomic: bool,
+}
+
+/// The atomic whose value `v` is, as `compiler/lower` writes it: its
+/// function's name here.
+fn atomic_op(v: &Expr) -> Option<&'static str> {
+    match &v.kind {
+        K::Rt(RtOp::GpuAtomicAdd, _) => Some("add"),
+        K::Rt(RtOp::GpuAtomicMin, _) => Some("min"),
+        K::Rt(RtOp::GpuAtomicMax, _) => Some("max"),
+        K::Rt(RtOp::GpuCompareExchange, _) => Some("cx"),
+        _ => None,
+    }
 }
 
 /// Word `k` of `info`, which holds four to an element.
@@ -68,11 +84,24 @@ pub(crate) fn run_kernel(program: &Program, fid: FuncId) -> Option<String> {
                     words,
                     item,
                     written: false,
+                    atomic: false,
                 });
             }
             None => values.push((p, t)),
         }
     }
+    // A list an atomic changes is bound as atomics.
+    walk::any_in_block(&f.body, &mut |e| {
+        if let K::Rt(RtOp::ListSet, args) = &e.kind
+            && let [base, _, v] = &args[..]
+            && atomic_op(v).is_some()
+            && let K::Local(l) | K::Move(l) = base.kind
+            && let Some(&k) = lists.get(&l)
+        {
+            w.lists[k].atomic = true;
+        }
+        false
+    });
     let name = w.kernel_function(fid, lists)?;
     // The values after the lists' lengths in `info`.
     let mut at = 1 + w.lists.len();
@@ -94,7 +123,14 @@ pub(crate) fn run_kernel(program: &Program, fid: FuncId) -> Option<String> {
         args.push(arg);
     }
     let kinds: Vec<String> = (w.lists.iter())
-        .map(|l| format!("{}{}", if l.written { "w" } else { "r" }, l.words.len()))
+        .map(|l| {
+            let kind = match (l.atomic, l.written) {
+                (true, _) => "a",
+                (false, true) => "w",
+                (false, false) => "r",
+            };
+            format!("{kind}{}", l.words.len())
+        })
         .collect();
     let mut text = format!(
         "// work {}\n// kernel {}\n",
@@ -111,9 +147,13 @@ pub(crate) fn run_kernel(program: &Program, fid: FuncId) -> Option<String> {
     }
     let n = w.lists.len();
     for (k, l) in w.lists.iter().enumerate() {
-        let access = if l.written { "read_write" } else { "read" };
+        let (access, word) = match l.atomic {
+            true => ("read_write", format!("atomic<{}>", wgsl_type(l.item)?)),
+            false if l.written => ("read_write", "u32".to_string()),
+            false => ("read", "u32".to_string()),
+        };
         text.push_str(&format!(
-            "@group(0) @binding({k}) var<storage, {access}> b{k}: array<u32>;\n"
+            "@group(0) @binding({k}) var<storage, {access}> b{k}: array<{word}>;\n"
         ));
     }
     let elements = at.div_ceil(4).max(1);
@@ -153,8 +193,12 @@ fn helpers(w: &mut Writer<'_>, k: usize) -> Option<String> {
     let mut text = format!(
         "fn at{k}(j: i32, line: u32) -> u32 {{\n    if (j < 0 || u32(j) >= {len}) {{ halt({OUT_OF_RANGE}u, bitcast<u32>(j), {len}, line); return 0xffffffffu; }}\n    return u32(j) * {width}u;\n}}\n"
     );
-    let (words, item) = (l.words.clone(), l.item);
+    let (words, item, atomic) = (l.words.clone(), l.item, l.atomic);
     let ty = w.name_of(item)?;
+    if atomic {
+        text.push_str(&atomics(k, &ty));
+        return Some(text);
+    }
     let loads: Vec<String> = (words.iter().enumerate())
         .map(|(f, t)| load(&format!("b{k}[a + {f}u]"), *t))
         .collect();
@@ -181,6 +225,39 @@ fn helpers(w: &mut Writer<'_>, k: usize) -> Option<String> {
         ));
     }
     Some(text)
+}
+
+/// The functions of list `k`, of `ty`, whose items are atomics: read,
+/// set, added to (checked as `+` is: an overflow stops the item, though
+/// the GPU's add wraps), made smaller or larger, and set if they are what
+/// is expected, which fails never by chance.
+fn atomics(k: usize, ty: &str) -> String {
+    let checked = if ty == "i32" { "add_i" } else { "add_u" };
+    let head = |f: &str, params: &str| {
+        format!(
+            "fn {f}{k}(j: i32, {params}line: u32) -> {ty} {{\n    let a = at{k}(j, line);\n    if (a == 0xffffffffu) {{ return {ty}(); }}\n"
+        )
+    };
+    let v = format!("v: {ty}, ");
+    let mut text = format!("{}    return atomicLoad(&b{k}[a]);\n}}\n", head("get", ""));
+    text.push_str(&format!(
+        "fn set{k}(j: i32, v: {ty}, line: u32) {{\n    let a = at{k}(j, line);\n    if (a == 0xffffffffu) {{ return; }}\n    atomicStore(&b{k}[a], v);\n}}\n"
+    ));
+    text.push_str(&format!(
+        "{}    let old = atomicAdd(&b{k}[a], v);\n    _ = {checked}(old, v, line);\n    return old;\n}}\n",
+        head("add", &v)
+    ));
+    for (f, op) in [("min", "atomicMin"), ("max", "atomicMax")] {
+        text.push_str(&format!(
+            "{}    return {op}(&b{k}[a], v);\n}}\n",
+            head(f, &v)
+        ));
+    }
+    text.push_str(&format!(
+        "{}    var r = atomicCompareExchangeWeak(&b{k}[a], e, n);\n    loop {{\n        if (r.exchanged || r.old_value != e) {{ break; }}\n        r = atomicCompareExchangeWeak(&b{k}[a], e, n);\n    }}\n    return r.old_value;\n}}\n",
+        head("cx", &format!("e: {ty}, n: {ty}, "))
+    ));
+    text
 }
 
 impl<'p> Body<'p> {
@@ -272,9 +349,28 @@ impl<'p> Body<'p> {
                 };
                 let k = self.list_at(base)?;
                 let j = self.key(w, key)?;
-                let x = self.expr(w, value)?;
                 w.lists[k].written = true;
-                self.line(&format!("set{k}({j}, {x}, {}u);", v.line));
+                match (atomic_op(value), &value.kind) {
+                    // `old = atomic(…)`: the item's old value, as the
+                    // atomic gives it (`compiler/lower/src/lower_gpu_run.rs`).
+                    (Some(f), K::Rt(_, parts)) if w.lists[k].atomic => {
+                        let (K::Local(old) | K::Move(old)) = parts.first()?.kind else {
+                            return None;
+                        };
+                        let mut given = vec![j];
+                        for p in &parts[1..] {
+                            given.push(self.expr(w, p)?);
+                        }
+                        w.open_loop |= f == "cx";
+                        let given = given.join(", ");
+                        self.line(&format!("l{old} = {f}{k}({given}, {}u);", v.line));
+                    }
+                    (Some(_), _) => return None,
+                    (None, _) => {
+                        let x = self.expr(w, value)?;
+                        self.line(&format!("set{k}({j}, {x}, {}u);", v.line));
+                    }
+                }
                 k
             }
             _ => self.list_at(v)?,

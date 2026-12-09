@@ -16,17 +16,25 @@ use crate::{Gpu, GpuError, Items, Resident, devices, entry, late};
 use std::sync::Arc;
 
 /// What a kernel does with each of its lists, from its header: whether
-/// it sets their items, and each item's words. `None` for a kernel that
-/// isn't a `gpu.run`'s.
+/// it sets their items (by atomics too), and each item's words. `None`
+/// for a kernel that isn't a `gpu.run`'s.
 pub fn run_lists(wgsl: &str) -> Option<Vec<(bool, usize)>> {
     let line = (wgsl.lines().take_while(|l| l.starts_with("//")))
         .find_map(|l| l.strip_prefix("// kernel"))?;
     line.split_whitespace()
         .map(|k| {
-            let written = k.starts_with('w');
+            let written = k.starts_with(['w', 'a']);
             Some((written, k.get(1..)?.parse().ok()?))
         })
         .collect()
+}
+
+/// Whether kernel `wgsl` changes a list by atomics (`a` in its header),
+/// so its results depend on the order its numbers run in.
+pub fn run_atomics(wgsl: &str) -> bool {
+    (wgsl.lines().take_while(|l| l.starts_with("//")))
+        .find_map(|l| l.strip_prefix("// kernel"))
+        .is_some_and(|kinds| kinds.split_whitespace().any(|k| k.starts_with('a')))
 }
 
 /// Runs kernel `wgsl` for each number from 0 to `n - 1` on the device

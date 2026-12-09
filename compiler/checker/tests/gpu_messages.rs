@@ -181,3 +181,44 @@ fn a_gpu_fn_takes_an_inverse_only_with_a_fallback() {
         );
     }
 }
+
+/// Each error of a kernel's atomics (spec 15.7): only in a kernel, on an
+/// item of an `inout` list of `Int32`s or `UInt32`s, with values of its
+/// type. An empty text means the program compiles.
+#[test]
+fn atomics_say_what_is_wrong() {
+    let cases = [
+        (
+            "gpu kernel fn k(i: Int32, inout xs: [UInt32]) {\n    const old = gpu.atomic_add(xs[0], 1)\n    const r = gpu.compare_exchange(xs[1], old, 2)\n    xs[2] = r.0\n}",
+            "",
+        ),
+        (
+            "fn g() {\n    let xs: [Int32] = [0]\n    const _ = gpu.atomic_add(xs[0], 1)\n}",
+            "works only in a `gpu kernel fn`",
+        ),
+        (
+            "gpu fn f(x: Int32) -> Int32 {\n    gpu.atomic_max(x, 1)\n}",
+            "works only in a `gpu kernel fn`",
+        ),
+        (
+            "gpu kernel fn k(i: Int32, inout xs: [Float32]) {\n    const _ = gpu.atomic_add(xs[0], 1.0)\n}",
+            "works on `Int32`s and `UInt32`s",
+        ),
+        (
+            "gpu kernel fn k(i: Int32, inout xs: [Int32], ys: [Int32]) {\n    const _ = gpu.atomic_min(ys[0], 1)\n}",
+            "isn't `inout`",
+        ),
+        (
+            "gpu kernel fn k(i: Int32, inout xs: [Int32]) {\n    const _ = gpu.compare_exchange(xs[0], 1)\n}",
+            "takes 3 values",
+        ),
+    ];
+    for (code, want) in cases {
+        let src = format!("use std.gpu\n\n{code}\n\nfn main() {{}}\n");
+        let found = first_error(&src);
+        match want {
+            "" => assert_eq!(found, "", "{code}"),
+            want => assert!(found.contains(want), "{code}\n gives: {found}"),
+        }
+    }
+}

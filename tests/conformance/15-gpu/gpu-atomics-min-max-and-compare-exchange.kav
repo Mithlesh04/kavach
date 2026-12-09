@@ -1,0 +1,31 @@
+// Rule: `gpu.atomic_min` and `gpu.atomic_max` keep the smaller or larger value; `gpu.compare_exchange(xs[j], expected, new)` sets `new` only when the item is `expected`, never failing by chance, and gives `(old, swapped)`; a list atomics change is read and set as usual too.
+// Spec: 15.7
+// expect output: [-7, 9, 7]
+// expect output: 1
+// expect output: true
+
+use std.gpu
+
+gpu kernel fn bounds(i: Int32, inout edges: [Int32], xs: [Int32]) {
+    const _ = gpu.atomic_min(edges[0], xs[i])
+    const _ = gpu.atomic_max(edges[1], xs[i])
+    edges[2] = 7
+}
+
+gpu kernel fn claim(i: Int32, inout owner: [Int32]) {
+    const r = gpu.compare_exchange(owner[0], -1, i)     // one number wins
+    if r.1 {
+        const _ = gpu.atomic_add(owner[1], r.0 + 2)
+    }
+}
+
+fn main() {
+    const xs: [Int32] = [4, -7, 9, 2]
+    let edges: [Int32] = [100, -100, 0]
+    gpu.run(bounds, xs.len(), edges, xs)
+    print(edges)
+    let owner: [Int32] = [-1, 0]
+    gpu.run(claim, 3, owner)
+    print(owner[1])
+    print(owner[0] >= 0 and owner[0] < 3)
+}

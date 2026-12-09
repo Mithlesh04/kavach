@@ -130,3 +130,14 @@ DrawLimits,
 GpuRun,
 /// `GpuRun` whose lists may stay in GPU memory only, as `GpuMapStay`.
 GpuRunStay,
+/// In a kernel (spec 15.7), the value `gpu.atomic_add(xs[j], v)` leaves
+/// in the item: `a` the item's old value, `b` the value added, checked as
+/// `+` is. `compiler/backend/wgsl` writes the item's set with it as the
+/// GPU's atomic.
+GpuAtomicAdd,
+/// As `GpuAtomicAdd`, for `gpu.atomic_min` and `gpu.atomic_max`.
+GpuAtomicMin,
+GpuAtomicMax,
+/// As `GpuAtomicAdd`, for `gpu.compare_exchange(xs[j], expected, new)`:
+/// `c` (the new value) when `a` is `b` (the one expected), else `a`.
+GpuCompareExchange,

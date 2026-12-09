@@ -24,12 +24,17 @@ const CONVERSIONS: [&str; 4] = ["Float32", "Int32", "UInt32", "Bool"];
 
 /// Whether `e` names the module `std.math`.
 fn is_math(c: &Checker<'_>, e: &Expr) -> bool {
+    is_module(c, e, "math")
+}
+
+/// Whether `e` names the standard library's module `module`.
+pub(crate) fn is_module(c: &Checker<'_>, e: &Expr, module: &str) -> bool {
     let ExprKind::Name(id) = &e.kind else {
         return false;
     };
     let def = c.res.uses.get(&id.span.start);
     def.and_then(|d| c.std_modules.get(d))
-        .is_some_and(|m| m == "math")
+        .is_some_and(|m| m == module)
 }
 
 /// Why `math.fwidth` is for fragment fns alone (spec 15.3).
@@ -82,6 +87,13 @@ fn outside_call(c: &Checker<'_>, e: &Expr) -> Option<String> {
         ExprKind::Try { expr, .. } | ExprKind::Catch { expr, .. } => outside_call(c, expr),
         ExprKind::Call { callee, .. } => match &callee.kind {
             ExprKind::Name(id) if PRINTS.contains(&id.name.as_str()) => Some(id.name.clone()),
+            // A kernel's atomics stay in the program (spec 15.7).
+            ExprKind::Field { base, name, .. }
+                if crate::gpu_kernel::ATOMICS.contains(&name.name.as_str())
+                    && is_module(c, base, "gpu") =>
+            {
+                None
+            }
             ExprKind::Field { base, name, .. } if reaches_outside(c, base) => match &base.kind {
                 ExprKind::Name(m) => Some(format!("{}.{}", m.name, name.name)),
                 _ => None,
@@ -131,7 +143,11 @@ impl<'t> Walk<'t> {
         for s in &b.stmts {
             match &s.kind {
                 StmtKind::Let { pattern, value, .. } => {
-                    if !matches!(pattern.kind, PatternKind::Binding(_)) {
+                    // `const _ = gpu.atomic_add(…)` drops what it gives.
+                    if !matches!(
+                        pattern.kind,
+                        PatternKind::Binding(_) | PatternKind::Wildcard
+                    ) {
                         self.no(pattern.span, "patterns: name one value");
                     }
                     self.expr(c, value);
@@ -294,6 +310,10 @@ impl<'t> Walk<'t> {
     }
 
     fn call(&mut self, c: &Checker<'_>, e: &Expr, callee: &Expr, args: &[Arg]) {
+        // A kernel's atomics (spec 15.7).
+        if self.kernel_atomic(c, callee, args) {
+            return;
+        }
         // WGSL has no rounding to places, nor this choice of how a half
         // rounds: they are for the CPU only (14.5).
         if let ExprKind::Field { base, name, .. } = &callee.kind

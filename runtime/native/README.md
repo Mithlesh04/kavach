@@ -98,7 +98,7 @@ This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling 
 | `src/rt_gpu/range.rs` | `(a..b).map(f)` on the GPU (spec 15.2): the range's ends `GpuMap` gets, its first number and its length |
 | `src/rt_gpu/slice.rs` | `xs[a:b:step]` of a list in GPU memory (spec 15.4): made there by the GPU when its items are only there or the slice stays there, else on the CPU |
 | `src/rt_gpu/kept.rs` | Lists kept in GPU memory while the program holds them (spec 15.7): brought back once when read, items set sent before the next GPU use, the one used longest ago let go when GPU memory is full |
-| `src/rt_gpu/run.rs` | `gpu.run` on the GPU (spec 15.7): the kernel run where its lists are, which stay there; the CPU runs it when a list it sets is held elsewhere, or the work is small; `KAVACH_GPU=check` compares |
+| `src/rt_gpu/run.rs` | `gpu.run` on the GPU (spec 15.7): the kernel run where its lists are, which stay there; the CPU runs it when a list it sets is held elsewhere, or the work is small; `KAVACH_GPU=check` compares; a kernel's atomics on the CPU |
 | `src/rt_gpu/written.rs` | `xs[i] = v` and `xs[a:b:step] = ys` on a kept list, in place with only those items sent; a draw's lists kept, and its indices checked once until they change (spec 15.7) |
 | `src/rt_run.rs` | `std.process` (spec 14.23): its own entry, by the child's number; waiting lets other tasks run. Also `app.open` (14.30), which starts the system's program |
 | `src/rt_window.rs` | `std.window` (spec 14.22): its own entry, so only programs with windows link `winit` |
