@@ -1,0 +1,43 @@
+// Rule: a `spawn cores` task that waits, for another task or on a channel, gives its worker to other tasks, so many more waiting tasks than cores all finish.
+// Spec: 9.8
+// expect output: 300 tasks each took a value: 45150
+// expect output: a tree of tasks adds 0..4096 to 8386560
+
+fn take_one(receive: Receiver<Int>) -> Int {
+    match receive.take() {
+        Taken.Item(n) => n,
+        Taken.Closed => 0,
+    }
+}
+
+// Each task splits its range in two, and waits for both halves.
+fn sum(lo: Int, hi: Int) -> Int {
+    if hi - lo <= 8 {
+        let total = 0
+        for i in lo..hi {
+            total += i
+        }
+        return total
+    }
+    const mid = (lo + hi) / 2
+    const left = spawn cores sum(lo, mid)
+    const right = spawn cores sum(mid, hi)
+    (left.wait() catch 0) + (right.wait() catch 0)
+}
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    let takers: [Task<Int>] = []
+    for _ in 0..300 {
+        takers.push(spawn cores take_one(receive))
+    }
+    for i in 1..301 {
+        send.put(i)
+    }
+    let total = 0
+    for t in takers {
+        total += t.wait() catch 0
+    }
+    print(`300 tasks each took a value: {total}`)
+    print(`a tree of tasks adds 0..4096 to {sum(0, 4096)}`)
+}
