@@ -66,6 +66,19 @@ impl Checker<'_> {
                     "a `gpu kernel fn` takes the item's number first, as `{pn}: Int32`: `gpu.run` gives it each number from 0 to `n - 1` (spec 15.7)"
                 ),
                 _ if k == 0 => continue,
+                // `Int`s and `UInt64`s, which only atomics change (15.8).
+                Ty::List(item) if crate::gpu_wide::wide(&self.defaulted(item)) => {
+                    if !p.is_inout {
+                        format!(
+                            "`{pn}` is {shown}, and a kernel takes a list of `Int`s or `UInt64`s only `inout`, for its atomics to change (spec 15.8)"
+                        )
+                    } else {
+                        if let Some(&d) = self.decl.get(&p.name.span.start) {
+                            lists.push((d, true));
+                        }
+                        continue;
+                    }
+                }
                 Ty::List(item) if gpu_item(self, &self.defaulted(item)) => {
                     if let Some(&d) = self.decl.get(&p.name.span.start) {
                         lists.push((d, p.is_inout));
@@ -159,10 +172,13 @@ impl Checker<'_> {
             Some(format!(
                 "{form} takes an item of an `inout` list first (spec 15.7)"
             ))
-        } else if !matches!(item, Ty::Prim(Prim::Int32 | Prim::UInt32) | Ty::Error) {
+        } else if !matches!(
+            item,
+            Ty::Prim(Prim::Int32 | Prim::UInt32 | Prim::Int | Prim::UInt64) | Ty::Error
+        ) {
             let shown = crate::op_impls::a_shown(&self.show(&item));
             Some(format!(
-                "{form} works on `Int32`s and `UInt32`s, and this item is {shown} (spec 15.7)"
+                "{form} works on `Int32`s and `UInt32`s, and on `Int`s and `UInt64`s where the GPU has 64-bit atomics, and this item is {shown} (spec 15.7, 15.8)"
             ))
         } else {
             None
@@ -170,7 +186,9 @@ impl Checker<'_> {
         let want = if swap { 3 } else { 2 };
         for a in args.iter().skip(1) {
             match &item {
-                Ty::Prim(Prim::Int32 | Prim::UInt32) => self.check_expect(&a.value, &item),
+                Ty::Prim(Prim::Int32 | Prim::UInt32 | Prim::Int | Prim::UInt64) => {
+                    self.check_expect(&a.value, &item)
+                }
                 _ => self.value(&a.value, None),
             };
         }
@@ -275,6 +293,15 @@ impl Walk<'_> {
         let ExprKind::Index { base, index } = &target.kind else {
             return false;
         };
+        // Only atomics change an item of `Int`s or `UInt64`s (spec 15.8).
+        if let Some(t) = self.types.get(&(target.span.start, target.span.end))
+            && crate::gpu_wide::wide(t)
+            && self.kernel_list(c, base).is_some()
+        {
+            let why = "an item of a list of `Int`s or `UInt64`s in a kernel is changed only by atomics, `gpu.atomic_max(xs[j], v)` (spec 15.8)";
+            self.errors.push((target.span, why.to_string()));
+            return true;
+        }
         match self.kernel_list(c, base) {
             Some((_, true)) if plain(index) => self.expr(c, index),
             // A list that isn't `inout` can't change, as any parameter

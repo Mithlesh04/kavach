@@ -89,7 +89,10 @@ pub fn wgsl_errors(wgsl: &str) -> Option<String> {
     // Kernels may use what `gpu.features()` lists (spec 15.8).
     let mut validator = Validator::new(
         ValidationFlags::all(),
-        Capabilities::default() | Capabilities::SUBGROUP,
+        Capabilities::default()
+            | Capabilities::SUBGROUP
+            | Capabilities::SHADER_INT64
+            | Capabilities::SHADER_INT64_ATOMIC_ALL_OPS,
     );
     validator
         .validate(&module)

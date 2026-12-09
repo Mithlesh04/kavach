@@ -1,0 +1,16 @@
+// Rule: Only atomics change the items of a kernel's list of `Int`s or `UInt64`s: reading one is a compile error.
+// Spec: 15.8
+// expect compile error
+
+use std.gpu
+
+gpu kernel fn bump(i: Int32, inout totals: [Int]) {
+    const t = totals[i]        // error: an `Int` or a `UInt64` in a kernel is an item of an `inout` list that atomics change
+    const _ = gpu.atomic_add(totals[0], t)
+}
+
+fn main() {
+    let totals: [Int] = [1, 2]
+    gpu.run(bump, 2, totals)
+    print(totals)
+}

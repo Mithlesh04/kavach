@@ -59,6 +59,7 @@ mod validate;
 pub use validate::{Refused, check, refused};
 mod values;
 mod vec;
+mod wide;
 
 use kavach_kir::{Expr, ExprKind, FuncId, Program, RtOp, Shape, Stmt, Type, walk};
 use std::collections::HashMap;

@@ -196,3 +196,47 @@ fn main() {
         "{text}"
     );
 }
+
+/// A list of `Int`s or `UInt64`s is bound as 64-bit atomics, its length
+/// in items, and the kernel needs the GPU's 64-bit atomics (spec 15.8).
+#[test]
+fn a_list_of_ints_is_bound_as_64_bit_atomics() {
+    let text = run_kernel(
+        "use std.gpu
+
+gpu kernel fn pack(i: Int32, inout seen: [UInt64], inout totals: [Int], xs: [UInt32]) {
+    const key = (UInt64(xs[i]) << 32) | UInt64(UInt32(i))
+    const _ = gpu.atomic_max(seen[0], key)
+    const r = gpu.compare_exchange(totals[0], 0, Int(i))
+    if r.1 {
+        const _ = gpu.atomic_add(totals[1], Int(xs[i]))
+    }
+}
+
+fn main() {
+    const xs: [UInt32] = [1, 2]
+    let seen: [UInt64] = [0]
+    let totals: [Int] = [0, 0]
+    gpu.run(pack, xs.len(), seen, totals, xs)
+    print(seen)
+}
+",
+    );
+    assert!(text.contains("// kernel a2 a2 r1\n"), "{text}");
+    assert!(text.contains("\n// needs atomics64\n"), "{text}");
+    assert!(text.contains("b0: array<atomic<u64>>;"), "{text}");
+    assert!(text.contains("b1: array<atomic<i64>>;"), "{text}");
+    assert!(
+        text.contains("shl_lu(") && text.contains("add_l("),
+        "{text}"
+    );
+    assert!(text.contains("(info[0u].y / 2u)"), "{text}");
+}
+
+/// A list of records is as long as its items, not its words: its length
+/// and its range check divide by each item's words.
+#[test]
+fn a_list_of_records_is_as_long_as_its_items() {
+    let text = run_kernel(DOTS);
+    assert!(text.contains("(info[0u].y / 4u)"), "{text}");
+}

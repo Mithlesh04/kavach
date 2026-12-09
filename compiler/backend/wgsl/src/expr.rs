@@ -253,6 +253,9 @@ impl<'p> Body<'p> {
             K::Int(n) => match t {
                 Type::U32 => format!("{}u", u32::try_from(*n).ok()?),
                 Type::I32 => format!("bitcast<i32>({}u)", i32::try_from(*n).ok()? as u32),
+                // A kernel's 64-bit values (spec 15.8).
+                Type::I64 => format!("bitcast<i64>({}lu)", i64::try_from(*n).ok()? as u64),
+                Type::U64 => format!("{}lu", u64::try_from(*n).ok()?),
                 _ => return None,
             },
             K::Float(f) if t == Type::F32 => {

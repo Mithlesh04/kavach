@@ -55,6 +55,11 @@ impl<'a> Interp<'a> {
             values.push(self.eval(&a.value)?);
         }
         let old = self.read_place(&place, &item.value)?;
+        // On `Int`s and `UInt64`s, behind the GPU's 64-bit atomics (15.8).
+        if matches!(old, Value::Int(_, Prim::Int | Prim::UInt64)) && !gpu_has(1) {
+            let why = kavach_runtime_core::gpu_feature_panic(name, "atomics64");
+            return Err(self.panic(&why, span));
+        }
         let int = |v: &Value<'a>| match v {
             Value::Int(n, _) => *n,
             _ => 0,
@@ -85,11 +90,7 @@ impl<'a> Interp<'a> {
             return Err(self.panic("a subgroup call takes a value", e.span));
         };
         let x = self.eval(&x.value)?;
-        #[cfg(feature = "system")]
-        let has = kavach_runtime_gpu::features::subgroups();
-        #[cfg(not(feature = "system"))]
-        let has = false;
-        if !has {
+        if !gpu_has(0) {
             let why = kavach_runtime_core::gpu_feature_panic(name, "subgroups");
             return Err(self.panic(&why, e.span));
         }
@@ -182,4 +183,14 @@ impl<'a> Interp<'a> {
         }
         Ok(Value::Unit)
     }
+}
+
+/// Whether the program's GPU has feature `k` of `GpuFeatures` (spec
+/// 15.8): none in a build without the system's parts.
+fn gpu_has(k: usize) -> bool {
+    #[cfg(feature = "system")]
+    let flags = kavach_runtime_gpu::features::features();
+    #[cfg(not(feature = "system"))]
+    let flags: Vec<i64> = Vec::new();
+    flags.get(k) == Some(&1)
 }

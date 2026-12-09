@@ -79,7 +79,7 @@ frame.draw(rocky, quad, instances: rocks, draws: draws)   // only the rocks in v
 - The commands are a list as a draw's others are: kept on the GPU while the program holds it, and sent once while unchanged.
 - **For a maintainer's review** (2026-12-09): one `DrawCommand` type for draws with and without `indices:`, numbering the vertices as if the indices were `[0, 1, 2, …]`; a command past the ends drawing nothing, not a panic; no count of commands a kernel writes (all of the list's commands draw, and one of no instances draws nothing).
 
-**Atomics.** In a `gpu kernel fn`, these work on an item of an `inout` list of `Int32`s or `UInt32`s, safely when many items change it at once. Anywhere else they are a compile error.
+**Atomics.** In a `gpu kernel fn`, these work on an item of an `inout` list of `Int32`s or `UInt32`s, safely when many items change it at once; and of `Int`s or `UInt64`s on a GPU with 64-bit atomics (15.8). Anywhere else they are a compile error.
 
 | Call | Does | Gives |
 |---|---|---|
@@ -94,4 +94,4 @@ frame.draw(rocky, quad, instances: rocks, draws: draws)   // only the rocks in v
 
 **Same results as the CPU,** unless items race: two set one item, or one reads an item another sets, in one run. A race gives one of the values written, never broken memory, since every index is checked. Sums, minimums and maximums made by atomics are the same on every run; the old values they give, and `compare_exchange`'s results, depend on the order. `KAVACH_GPU=check` (15.2) compares a kernel's lists, except a kernel that uses those.
 
-Left out on purpose: GPU buffer and pointer types; other atomics (sub, and, or, xor, exchange), and `Float32` and 64-bit ones; writes and atomics in vertex and fragment fns, so a draw stays read-only; workgroup size, workgroup memory and barriers, which come with kernels in `unsafe`; and order between groups inside one run.
+Left out on purpose: GPU buffer and pointer types; other atomics (sub, and, or, xor, exchange), and `Float32` ones; writes and atomics in vertex and fragment fns, so a draw stays read-only; workgroup size, workgroup memory and barriers, which come with kernels in `unsafe`; and order between groups inside one run.

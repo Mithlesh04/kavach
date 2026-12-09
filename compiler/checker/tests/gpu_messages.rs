@@ -306,3 +306,45 @@ fn subgroup_calls_say_what_is_wrong() {
         }
     }
 }
+
+/// Each error of a kernel's 64-bit atomics (spec 15.8): an `inout` list
+/// of `Int`s or `UInt64`s that only atomics change, and 64-bit values made
+/// only from literals, conversions of 32-bit numbers, shifts, `|` and `&`.
+/// An empty text means the program compiles.
+#[test]
+fn atomics64_say_what_is_wrong() {
+    let cases = [
+        (
+            "gpu kernel fn k(i: Int32, inout xs: [UInt64], inout ts: [Int]) {\n    const key = (UInt64(UInt32(i)) << 32) | 7\n    const old = gpu.atomic_max(xs[0], key)\n    const r = gpu.compare_exchange(ts[0], Int(i), 1)\n    if r.1 and old == 0 {\n        const _ = gpu.atomic_add(ts[1], Int(i) & 3)\n    }\n}",
+            "",
+        ),
+        (
+            "gpu kernel fn k(i: Int32, ts: [Int]) {\n    const _ = i\n}",
+            "only `inout`",
+        ),
+        (
+            "gpu kernel fn k(i: Int32, inout ts: [Int]) {\n    const t = ts[i]\n}",
+            "an `Int` or a `UInt64` in a kernel is",
+        ),
+        (
+            "gpu kernel fn k(i: Int32, inout ts: [Int]) {\n    ts[i] = 1\n}",
+            "changed only by atomics",
+        ),
+        (
+            "gpu kernel fn k(i: Int32, inout ts: [Int]) {\n    const _ = gpu.atomic_add(ts[0], Int(i) + 1)\n}",
+            "an `Int` or a `UInt64` in a kernel is",
+        ),
+        (
+            "gpu kernel fn k(i: Int32, inout ts: [UInt64]) {\n    const _ = gpu.atomic_add(ts[0], UInt64(i))\n}",
+            "an `Int` or a `UInt64` in a kernel is",
+        ),
+    ];
+    for (code, want) in cases {
+        let src = format!("use std.gpu\n\n{code}\n\nfn main() {{}}\n");
+        let found = first_error(&src);
+        match want {
+            "" => assert_eq!(found, "", "{code}"),
+            want => assert!(found.contains(want), "{code}\n gives: {found}"),
+        }
+    }
+}

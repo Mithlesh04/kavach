@@ -382,7 +382,9 @@ pub(super) fn bring_back(list: i64, items: &kavach_runtime_gpu::Resident) {
     let ty = obj(list).ty();
     let width = crate::flat::row_width(ty);
     if width == 0 {
-        let bytes = &mut as_bytes_mut(crate::heap::slots_mut(list))[..n * 4];
+        // Two words an item for `Int`s and `UInt64`s (spec 15.8).
+        let size = if super::run::wide(ty) { 8 } else { 4 };
+        let bytes = &mut as_bytes_mut(crate::heap::slots_mut(list))[..n * size];
         if kavach_runtime_gpu::read(items, bytes).is_err() {
             panic_with(kavach_runtime_gpu::lost::stopped(items), 0);
         }

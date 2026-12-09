@@ -11,9 +11,11 @@ use kavach_kir::{BinOp, FastOp, Type};
 /// checked helper (`add_i`, `f_to_u`…), or a function of the program
 /// (`f12`), which may.
 pub(crate) fn can_stop(code: &str) -> bool {
-    let helper = ["halt(", "_i(", "_u(", "f_to_", "i_to_", "u_to_"]
-        .iter()
-        .any(|h| code.contains(h));
+    let helper = [
+        "halt(", "_i(", "_u(", "_l(", "_lu(", "f_to_", "i_to_", "u_to_",
+    ]
+    .iter()
+    .any(|h| code.contains(h));
     let call = code.match_indices('f').any(|(i, _)| {
         let before = code[..i]
             .chars()
@@ -58,6 +60,15 @@ pub(crate) fn binary(op: BinOp, t: Type, x: &str, y: &str, line: u32) -> Option<
         BinOp::BitAnd if !s.is_empty() => format!("({x} & {y})"),
         BinOp::BitOr if !s.is_empty() => format!("({x} | {y})"),
         BinOp::BitXor if !s.is_empty() => format!("({x} ^ {y})"),
+        // A kernel's 64-bit values (spec 15.8, `wide.rs`).
+        BinOp::BitAnd | BinOp::BitOr if crate::kernel::wide(t) => {
+            format!("({x} {} {y})", op.symbol())
+        }
+        BinOp::Shl | BinOp::Shr if crate::kernel::wide(t) => {
+            let name = if op == BinOp::Shl { "shl" } else { "shr" };
+            let s = if t == Type::I64 { "l" } else { "lu" };
+            format!("{name}_{s}({x}, {y}, {line}u)")
+        }
         _ => return None,
     })
 }

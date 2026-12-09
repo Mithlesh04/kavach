@@ -69,6 +69,9 @@ impl<'p> Body<'p> {
             (Type::F32, Type::U32) => format!("f_to_u({v}, {}u)", x.line),
             (Type::I32, Type::U32) => format!("i_to_u({v}, {}u)", x.line),
             (Type::U32, Type::I32) => format!("u_to_i({v}, {}u)", x.line),
+            // Into a kernel's 64-bit values, which always fit (spec 15.8).
+            (Type::I32 | Type::U32, Type::I64) => format!("i64({v})"),
+            (Type::U32, Type::U64) => format!("u64({v})"),
             _ => return None,
         })
     }

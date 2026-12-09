@@ -51,9 +51,22 @@ fn info(k: usize) -> String {
     format!("info[{}u].{}", k / 4, ["x", "y", "z", "w"][k % 4])
 }
 
+/// Whether `t` is an `Int` or a `UInt64`: items only a kernel's 64-bit
+/// atomics change (spec 15.8).
+pub(crate) fn wide(t: Type) -> bool {
+    matches!(t, Type::I64 | Type::U64)
+}
+
+impl List {
+    /// The 32-bit words of each item in its buffer: two for an `Int`.
+    fn buffer_words(&self) -> usize {
+        if wide(self.item) { 2 } else { self.words.len() }
+    }
+}
+
 /// List `k`'s length in items: `info` has its words.
 fn length(l: &List, k: usize) -> String {
-    match l.words.len() {
+    match l.buffer_words() {
         1 => info(1 + k),
         n => format!("({} / {n}u)", info(1 + k)),
     }
@@ -71,6 +84,11 @@ fn list_item(program: &Program, t: Type) -> Option<Type> {
 /// The WGSL of the kernel `gpu.run` runs as function `fid`, or `None`
 /// when it uses something a GPU can't do: then the CPU runs it.
 pub(crate) fn run_kernel(program: &Program, fid: FuncId) -> Option<String> {
+    crate::wide::in_run(|| write_run_kernel(program, fid))
+}
+
+/// `run_kernel`'s text, with 64-bit values allowed (`wide.rs`).
+fn write_run_kernel(program: &Program, fid: FuncId) -> Option<String> {
     let f = program.functions.get(fid as usize)?;
     let (&first, rest) = f.params.split_first()?;
     if f.locals[first as usize] != Type::I32 {
@@ -92,7 +110,9 @@ pub(crate) fn run_kernel(program: &Program, fid: FuncId) -> Option<String> {
                     words,
                     item,
                     written: false,
-                    atomic: false,
+                    // A list of `Int`s or `UInt64`s only atomics change
+                    // (spec 15.8).
+                    atomic: wide(item),
                 });
             }
             None => values.push((p, t)),
@@ -111,6 +131,8 @@ pub(crate) fn run_kernel(program: &Program, fid: FuncId) -> Option<String> {
         false
     });
     let name = w.kernel_function(fid, lists)?;
+    // 64-bit values need the GPU's 64-bit atomics, and helpers (15.8).
+    let wide_helpers = crate::wide::used(&w).then(|| crate::wide::helpers(&mut w));
     // The values after the lists' lengths in `info`.
     let mut at = 1 + w.lists.len();
     let mut args = vec!["bitcast<i32>(i)".to_string()];
@@ -137,7 +159,7 @@ pub(crate) fn run_kernel(program: &Program, fid: FuncId) -> Option<String> {
                 (false, true) => "w",
                 (false, false) => "r",
             };
-            format!("{kind}{}", l.words.len())
+            format!("{kind}{}", l.buffer_words())
         })
         .collect();
     let mut text = format!(
@@ -147,6 +169,10 @@ pub(crate) fn run_kernel(program: &Program, fid: FuncId) -> Option<String> {
     );
     if !w.open_loop {
         text.push_str(LOOPS_END);
+        text.push('\n');
+    }
+    if wide_helpers.is_some() {
+        text.push_str(crate::wide::NEEDS);
         text.push('\n');
     }
     if w.subgroups {
@@ -180,6 +206,9 @@ pub(crate) fn run_kernel(program: &Program, fid: FuncId) -> Option<String> {
     }
     for k in 0..n {
         text.push_str(&helpers(&mut w, k)?);
+    }
+    if let Some(h) = &wide_helpers {
+        text.push_str(h);
     }
     if w.subgroups {
         text.push_str(crate::subgroup::HELPERS);
@@ -247,7 +276,13 @@ fn helpers(w: &mut Writer<'_>, k: usize) -> Option<String> {
 /// the GPU's add wraps), made smaller or larger, and set if they are what
 /// is expected, which fails never by chance.
 fn atomics(k: usize, ty: &str) -> String {
-    let checked = if ty == "i32" { "add_i" } else { "add_u" };
+    let checked = match ty {
+        "i32" => "add_i",
+        "u32" => "add_u",
+        // 64-bit sums (`wide.rs`).
+        "i64" => "add_l",
+        _ => "add_lu",
+    };
     let head = |f: &str, params: &str| {
         format!(
             "fn {f}{k}(j: i32, {params}line: u32) -> {ty} {{\n    let a = at{k}(j, line);\n    if (a == 0xffffffffu) {{ return {ty}(); }}\n"

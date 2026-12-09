@@ -30,6 +30,7 @@ fn sum(xs: [Int32]) -> Int32 {
 | `GpuFeatures` field | What it is |
 |---|---|
 | `subgroups: Bool` | Whether its kernels may use subgroup operations (below) |
+| `atomics64: Bool` | Whether its kernels' atomics work on `Int`s and `UInt64`s (below): all four of them, as Vulkan and DirectX 12 GPUs give them. Metal has only their `min` and `max`, so there it is `false` |
 
 - **The program's GPU** is the one its GPU work goes to first (15.6): the device `KAVACH_GPU` or `[run] gpu` names, or else the best one that isn't software. With none, every field is `false`. It doesn't change while the program runs. **(For a maintainer's review, 2026-12-09.)**
 - It needs no capability, as a `map` and `gpu.run` need none. It opens the program's GPU, as its first GPU work would.
@@ -52,3 +53,30 @@ fn sum(xs: [Int32]) -> Int32 {
 - **Results depend on the GPU:** which numbers share a subgroup, and how many, is the GPU's. So a kernel that uses subgroups gives the same results on every GPU and on the CPU only when it is written to, as `total` above is: every subgroup adds its sum once. `KAVACH_GPU=check` (15.2) doesn't compare such a kernel's lists, as it doesn't compare one with atomics.
 
 Left out on purpose: subgroup operations on `Float32`, as a float sum would depend on the order (15.5 keeps sums exact) and a float minimum on how a GPU orders `NaN` (14.2); broadcasts and shuffles, a subgroup's size and a number's place in it, and subgroup barriers, which come with workgroup memory (15.7). **(For a maintainer's review, 2026-12-09.)**
+
+**64-bit atomics.** A kernel's atomics (15.7) also change items of `Int`s and `UInt64`s, where `gpu.features().atomics64` is `true`: totals that don't fit 32 bits, and keys packed from two 32-bit numbers, as a depth and a number in a visibility buffer:
+
+```kavach
+use std.gpu
+
+type Hit {
+    pixel: Int32
+    depth: Float32
+    triangle: UInt32
+}
+
+// The nearest triangle at each pixel: its depth's bits high, its number low.
+gpu kernel fn nearest(i: Int32, inout seen: [UInt64], hits: [Hit]) {
+    const h = hits[i]
+    const key = (UInt64(UInt32(1000000.0 - h.depth)) << 32) | UInt64(h.triangle)
+    const _ = gpu.atomic_max(seen[h.pixel], key)
+}
+```
+
+- A kernel takes such a list only `inout`, and only atomics change its items: reading `xs[j]` or setting it is a compile error. `atomic_add`, `atomic_min`, `atomic_max` and `compare_exchange` work as on `Int32`s, an add checked as `+` is.
+- A kernel makes the 64-bit values it gives them only these ways: a number literal; `Int(x)` of an `Int32` or a `UInt32`, and `UInt64(x)` of a `UInt32`, which always fit; `<<`, `>>`, `|` and `&` of those, checked as on the CPU (1.8); and what an atomic gives, which it may also compare. Anything else with an `Int` or a `UInt64` is a compile error, as in any `gpu fn` (15.1).
+- **Behind the feature:** where `gpu.features().atomics64` is `false`, each such atomic is a panic, wherever the kernel runs: `gpu.atomic_max needs atomics64, which this program's GPU doesn't have: check gpu.features().atomics64 first`. On the CPU they work as the CPU's own `Int`s and `UInt64`s.
+- A list of `Int`s or `UInt64`s that a kernel changed comes back to main memory after the run: it isn't kept in GPU memory (15.7).
+- On the GPU, an overflow's panic says what overflowed, not the values: `integer overflow: an atomic add doesn't fit in Int`, `integer overflow: a shift doesn't fit in UInt64`. **(For a maintainer's review, 2026-12-09.)**
+
+**(For a maintainer's review, 2026-12-09.)** This is the smallest form: 64-bit values only for atomics. The fuller one would let a kernel's own body use `Int` and `UInt64` as ordinary values, with all their checked arithmetic, behind the same feature (wgpu's `SHADER_INT64`); it waits until a program needs it.

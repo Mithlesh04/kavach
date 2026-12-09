@@ -72,7 +72,11 @@ pub(super) fn run(values: i64, lists: i64, text: i64, line: i32, stay: bool) -> 
         if r.is_none() {
             let item = crate::flat::item_type(obj(l).ty());
             let len = crate::heap::list_len_items_pub(l);
-            sent.push(with_kernel_bytes(l, item, len, <[u8]>::to_vec));
+            sent.push(match wide(obj(l).ty()) {
+                // `Int`s and `UInt64`s as they are, two words each.
+                true => super::as_bytes(&crate::heap::slots(l)[..len]).to_vec(),
+                false => with_kernel_bytes(l, item, len, <[u8]>::to_vec),
+            });
         }
         on.push(r);
     }
@@ -95,6 +99,12 @@ pub(super) fn run(values: i64, lists: i64, text: i64, line: i32, stay: bool) -> 
                 }
             }
             for ((&l, r), &(written, _)) in held.iter().zip(kept).zip(&kinds) {
+                // A list of 64-bit items comes back at once: it isn't kept
+                // in GPU memory (spec 15.8).
+                if wide(obj(l).ty()) {
+                    kept::bring_back(l, &r);
+                    continue;
+                }
                 kept::after_run(l, r, written);
                 if written && !stay {
                     fetch(l, line);
@@ -122,6 +132,9 @@ fn words_per_item(l: i64) -> Option<usize> {
     let ty = obj(l).ty();
     if crate::flat::item_size(ty) == 4 {
         return Some(1);
+    }
+    if wide(ty) {
+        return Some(2);
     }
     let width = crate::flat::row_width(ty);
     (width > 0 && !crate::flat::is_text(ty)).then_some(width)
@@ -205,9 +218,13 @@ fn check(kernel: &str, n: usize, held: &[i64], info: &[u32], line: i32) {
 /// The value a kernel's atomic leaves in its item on the CPU (spec
 /// 15.7): `old` plus `v` (checked as `+` is), the smaller or the larger,
 /// or `new` when `old` is `v`, the one expected. `code` is the item's
-/// type, `Int32` or `UInt32`.
+/// type, `Int32` or `UInt32`, or `Int` or `UInt64` (spec 15.8).
 pub(super) fn atomic(op: RtOp, old: i64, v: i64, new: i64, code: i64, line: i32) -> i64 {
-    let signed = crate::rt::type_of(code) == Type::I32;
+    let ty = crate::rt::type_of(code);
+    if matches!(ty, Type::I64 | Type::U64) {
+        return atomic64(op, old, v, new, ty == Type::I64, line);
+    }
+    let signed = ty == Type::I32;
     let (a, b) = (old as u32, v as u32);
     match op {
         RtOp::GpuAtomicAdd if signed => match (a as i32).checked_add(b as i32) {
@@ -222,6 +239,53 @@ pub(super) fn atomic(op: RtOp, old: i64, v: i64, new: i64, code: i64, line: i32)
         RtOp::GpuAtomicMin => i64::from(a.min(b)),
         RtOp::GpuAtomicMax if signed => i64::from((a as i32).max(b as i32)),
         RtOp::GpuAtomicMax => i64::from(a.max(b)),
+        _ if a == b => new,
+        _ => old,
+    }
+}
+
+/// Whether list type `ty` holds `Int`s or `UInt64`s, which only a
+/// kernel's 64-bit atomics change on the GPU (spec 15.8).
+pub(super) fn wide(ty: Type) -> bool {
+    matches!(crate::flat::item_type(ty), Type::I64 | Type::U64)
+}
+
+/// `atomic` on an item of `Int`s (`signed`) or `UInt64`s: a panic when
+/// the program's GPU has no 64-bit atomics (spec 15.8).
+fn atomic64(op: RtOp, old: i64, v: i64, new: i64, signed: bool, line: i32) -> i64 {
+    if !kavach_runtime_gpu::features::atomics64() {
+        let call = match op {
+            RtOp::GpuAtomicAdd => "atomic_add",
+            RtOp::GpuAtomicMin => "atomic_min",
+            RtOp::GpuAtomicMax => "atomic_max",
+            _ => "compare_exchange",
+        };
+        panic_with(
+            &kavach_runtime_core::gpu_feature_panic(call, "atomics64"),
+            line,
+        );
+    }
+    let (a, b) = (old as u64, v as u64);
+    let overflow = |shown: String| -> ! {
+        panic_with(
+            &format!(
+                "integer overflow: {shown} doesn't fit in {}",
+                if signed { "Int" } else { "UInt64" }
+            ),
+            line,
+        )
+    };
+    match op {
+        RtOp::GpuAtomicAdd if signed => old
+            .checked_add(v)
+            .unwrap_or_else(|| overflow(format!("{old} + {v}"))),
+        RtOp::GpuAtomicAdd => a
+            .checked_add(b)
+            .unwrap_or_else(|| overflow(format!("{a} + {b}"))) as i64,
+        RtOp::GpuAtomicMin if signed => old.min(v),
+        RtOp::GpuAtomicMin => a.min(b) as i64,
+        RtOp::GpuAtomicMax if signed => old.max(v),
+        RtOp::GpuAtomicMax => a.max(b) as i64,
         _ if a == b => new,
         _ => old,
     }

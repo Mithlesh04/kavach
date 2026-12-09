@@ -108,7 +108,7 @@ fn outside_call(c: &Checker<'_>, e: &Expr) -> Option<String> {
 
 /// A walk over one `gpu fn`'s body, collecting what it may not use.
 pub(crate) struct Walk<'t> {
-    types: &'t HashMap<(u32, u32), Ty>,
+    pub(crate) types: &'t HashMap<(u32, u32), Ty>,
     /// Whether each plain function would fit the GPU (`gpu_fit.rs`), for
     /// the message when one is called.
     fits: &'t crate::gpu_fit::Fits,
@@ -207,6 +207,10 @@ impl<'t> Walk<'t> {
     }
 
     pub(crate) fn expr(&mut self, c: &Checker<'_>, e: &Expr) {
+        // A kernel's 64-bit values (spec 15.8).
+        if self.kernel_wide(c, e) {
+            return;
+        }
         if !(self.lists.is_empty() && self.fields.is_empty()) && self.kernel_read(c, e) {
             return;
         }

@@ -112,6 +112,9 @@ pub(crate) fn wgsl_type(t: Type) -> Option<&'static str> {
         Type::U32 => "u32",
         Type::F32 => "f32",
         Type::Bool => "bool",
+        // Only a `gpu.run`'s kernel has these (spec 15.8).
+        Type::I64 if crate::wide::allowed() => "i64",
+        Type::U64 if crate::wide::allowed() => "u64",
         _ => return None,
     })
 }
