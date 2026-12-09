@@ -261,20 +261,24 @@ fn compile(wgsl: &str, layout: &Layout, form: Form) -> Option<Made> {
         label: Some("kavach pipeline"),
         source: wgpu::ShaderSource::Wgsl(wgsl.into()),
     });
+    // The shared value's words, then its lists (spec 15.3).
+    let entries: Vec<wgpu::BindGroupLayoutEntry> = (0..=layout.lists as u32)
+        .map(|binding| wgpu::BindGroupLayoutEntry {
+            binding,
+            visibility: wgpu::ShaderStages::VERTEX_FRAGMENT,
+            ty: wgpu::BindingType::Buffer {
+                ty: wgpu::BufferBindingType::Storage { read_only: true },
+                has_dynamic_offset: false,
+                min_binding_size: None,
+            },
+            count: None,
+        })
+        .collect();
     let shared = (layout.shared > 0).then(|| {
         g.device
             .create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
                 label: Some("kavach shared"),
-                entries: &[wgpu::BindGroupLayoutEntry {
-                    binding: 0,
-                    visibility: wgpu::ShaderStages::VERTEX_FRAGMENT,
-                    ty: wgpu::BindingType::Buffer {
-                        ty: wgpu::BufferBindingType::Storage { read_only: true },
-                        has_dynamic_offset: false,
-                        min_binding_size: None,
-                    },
-                    count: None,
-                }],
+                entries: &entries,
             })
     });
     let textures = (layout.textures > 0)

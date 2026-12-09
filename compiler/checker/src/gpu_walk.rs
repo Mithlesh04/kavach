@@ -119,6 +119,9 @@ pub(crate) struct Walk<'t> {
     pub(crate) fragment: bool,
     /// A kernel's lists, and whether each is `inout` (spec 15.7).
     pub(crate) lists: crate::gpu_kernel::KernelLists,
+    /// The lists of a draw's shared value a vertex or fragment fn reads:
+    /// its parameter and the field's name (spec 15.3).
+    pub(crate) fields: Vec<(DefId, String)>,
 }
 
 impl<'t> Walk<'t> {
@@ -131,6 +134,7 @@ impl<'t> Walk<'t> {
             told: Vec::new(),
             fragment: false,
             lists: Vec::new(),
+            fields: Vec::new(),
         }
     }
 
@@ -197,7 +201,7 @@ impl<'t> Walk<'t> {
     }
 
     pub(crate) fn expr(&mut self, c: &Checker<'_>, e: &Expr) {
-        if !self.lists.is_empty() && self.kernel_read(c, e) {
+        if !(self.lists.is_empty() && self.fields.is_empty()) && self.kernel_read(c, e) {
             return;
         }
         // `fs.read_text(p) catch _ => ""`: the call is the reason, not the

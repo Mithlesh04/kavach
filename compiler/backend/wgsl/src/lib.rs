@@ -37,12 +37,15 @@ mod ops;
 mod prelude;
 mod random;
 mod reduce;
+mod render_lists;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod tests_draw;
 #[cfg(test)]
 mod tests_kernel;
+#[cfg(test)]
+mod tests_draw_lists;
 #[cfg(test)]
 mod tests_ui;
 mod texture;
@@ -248,13 +251,15 @@ pub(crate) fn ty_name(program: &Program, t: Type) -> Option<String> {
     }
     // Fields of the four types, or one level down a vector (a draw's
     // `position`, spec 15.3); a `map`'s items stay flat (`struct_fields`).
+    // A draw's shared value's lists are buffers of their own, not fields
+    // (`render_lists.rs`).
     let parts: Vec<Type> = match program.shapes.get(id as usize)? {
         Shape::Tuple(ts) => ts.clone(),
         Shape::Record { fields, .. } => fields.iter().map(|f| f.ty).collect(),
         _ => return None,
     };
     for p in parts {
-        if wgsl_type(p).is_none() {
+        if wgsl_type(p).is_none() && render_lists::list_item(program, p).is_none() {
             struct_fields(program, p)?;
         }
     }

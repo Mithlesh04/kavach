@@ -32,6 +32,9 @@ pub struct Draw<'a> {
     /// The vertices of each triangle by their place, when given. Kept
     /// ones (spec 15.7) were checked against the vertices by the caller.
     pub indices: Option<Items<'a>>,
+    /// The lists the shared value holds, in order (spec 15.3): their
+    /// lengths are the last words of `parts.2`.
+    pub lists: &'a [Items<'a>],
 }
 
 /// How a frame draws now (spec 14.24.1): only inside its clip, `x`, `y`,
@@ -162,19 +165,38 @@ pub(crate) fn draw_into(
     let Some([cx, cy, cw, ch]) = clipped(state.clip, target.size) else {
         return Ok(());
     };
+    if draw.lists.len() != layout.lists {
+        let (n, given) = (layout.lists, draw.lists.len());
+        return Err(format!(
+            "this pipeline reads {n} lists, and the draw gives {given}"
+        ));
+    }
+    // The shared value's words, then each list's items: an empty one
+    // still binds a word, as a buffer can't be empty, and its length,
+    // 0, keeps it from being read.
     let group = m.shared.as_ref().map(|l| {
-        let (sb, at) = put(shared);
-        g.device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("kavach shared"),
-            layout: l,
-            entries: &[wgpu::BindGroupEntry {
-                binding: 0,
+        let mut buffers = vec![put(shared)];
+        for list in draw.lists {
+            let (b, at, _) = match list {
+                Items::Words([]) => source(&Items::Words(&[0]), 1, g.index, &mut put),
+                list => source(list, 1, g.index, &mut put),
+            };
+            buffers.push((b, at));
+        }
+        let entries: Vec<wgpu::BindGroupEntry> = (buffers.iter().enumerate())
+            .map(|(k, (b, at))| wgpu::BindGroupEntry {
+                binding: k as u32,
                 resource: wgpu::BindingResource::Buffer(wgpu::BufferBinding {
-                    buffer: &sb,
+                    buffer: b,
                     offset: at.start,
                     size: wgpu::BufferSize::new(at.end - at.start),
                 }),
-            }],
+            })
+            .collect();
+        g.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("kavach shared"),
+            layout: l,
+            entries: &entries,
         })
     });
     let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {

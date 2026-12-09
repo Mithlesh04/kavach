@@ -18,7 +18,7 @@ GPU compute for `gpu fn` (spec [chapter 15](../../docs/spec/15-gpu/README.md), [
 | [src/features.rs](src/features.rs) | What the GPU that draws can do (spec 14.24.5): its limits, its number, and whether it is software |
 | [src/pipelines.rs](src/pipelines.rs) | Pipelines by their module's text, each compiled in a form for each place it draws into (format, samples, blending, use of the mask): the plain form ahead, when a place opens or when made once one is open (spec 15.3) |
 | [src/layout.rs](src/layout.rs) | A pipeline's layout, from its module's first line: the vertex's and instance's fields, the shared value's words, depth, textures, its shape (triangles, lines or points) and its blending (over, add or multiply), with the blend factors of each (spec 15.3) |
-| [src/render.rs](src/render.rs) | Draws from 32-bit words, or a list kept in GPU memory, into a frame, with its depths and mask, inside its clip (spec 15.3, 14.24.1) |
+| [src/render.rs](src/render.rs) | Draws from 32-bit words, or a list kept in GPU memory, into a frame, with its depths and mask, inside its clip, binding the lists its shared value holds (spec 15.3, 14.24.1) |
 | [src/picture.rs](src/picture.rs) | `picture`: draws into a texture off the screen, read back, for tests (decision 0106); `read_back`, a texture's pixels, as a canvas's |
 | [src/texture.rs](src/texture.rs) | Textures by number, of four channels or one, changed in part; depth and mask buffers (spec 15.3, 14.24.1) |
 | [src/sampler.rs](src/sampler.rs) | How textures are sampled: blended or to the nearest pixel, clamped, repeated or mirrored past their edges; the one sampler a draw's textures share and their bind group (spec 15.3, 14.24.1) |

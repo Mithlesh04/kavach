@@ -1,0 +1,37 @@
+// Rule: A vertex or fragment fn only reads the lists of the draw's shared value: setting an item is a compile error.
+// Spec: 15.3
+// expect compile error
+
+use std.gpu
+
+type Paint {
+    r: Float32
+    g: Float32
+    b: Float32
+}
+
+type Look {
+    palette: [Paint]
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn paint(s: Spot, look: Look) -> (Float32, Float32, Float32, Float32) {
+    look.palette[0] = Paint(r: 1.0, g: 0.0, b: 0.0)     // error: is a parameter, so it can't change
+    (1.0, 1.0, 1.0, 1.0)
+}
+
+fn main() {
+    const _ = gpu.pipeline(place, paint)
+}

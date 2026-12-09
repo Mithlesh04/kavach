@@ -10,7 +10,6 @@
 
 use crate::heap::{release, slots};
 use crate::rt_errors::set_error;
-use crate::rt_gpu::record_words;
 use kavach_kir::{RtOp, Shape};
 use kavach_runtime_gpu::{draw, render};
 use kavach_runtime_window as win;
@@ -191,7 +190,25 @@ crate::rt_data::entry!(kv_rt_draw, |op, a, b, c, _code, line| {
                 Some(_) => Vec::new(),
                 None => list_words(parts[k] as i64),
             };
-            let (vw, iw, shared) = (words(0), words(1), record_words(parts[2] as i64));
+            let (vw, iw) = (words(0), words(1));
+            // The shared value's lists are drawn where they are kept, as
+            // vertices are (spec 15.3).
+            let (shared, lists) = shared_parts(parts[2] as i64);
+            let kept_lists: Vec<_> = (lists.iter())
+                .map(|l| crate::rt_gpu::for_draw(*l, a))
+                .collect();
+            let sent: Vec<Vec<u32>> = (lists.iter().zip(&kept_lists))
+                .map(|(l, k)| match k {
+                    Some(_) => Vec::new(),
+                    None => list_words(*l),
+                })
+                .collect();
+            let lists: Vec<render::Items> = (kept_lists.iter().zip(&sent))
+                .map(|(k, w)| match k {
+                    Some(r) => render::Items::Kept(r),
+                    None => render::Items::Words(w),
+                })
+                .collect();
             let vertices = match &kept[0] {
                 Some(r) => render::Items::Kept(r),
                 None => render::Items::Words(&vw),
@@ -231,6 +248,7 @@ crate::rt_data::entry!(kv_rt_draw, |op, a, b, c, _code, line| {
                     parts: (vertices, instances, &shared),
                     textures: &textures,
                     indices,
+                    lists: &lists,
                 },
             );
             release(c);
@@ -245,6 +263,27 @@ crate::rt_data::entry!(kv_rt_draw, |op, a, b, c, _code, line| {
         }
     }
 });
+
+/// Shared value `record`'s words: its numbers, then the lengths of the
+/// lists it holds (spec 15.3); and those lists. None for `none` (0).
+fn shared_parts(record: i64) -> (Vec<u32>, Vec<i64>) {
+    let (mut words, mut lists) = (Vec::new(), Vec::new());
+    if record == 0 {
+        return (words, lists);
+    }
+    for (i, s) in slots(record).iter().enumerate() {
+        let t = crate::shapes::slot_type(record, i);
+        match crate::heap::shape(t) {
+            Shape::List(_) => lists.push(*s as i64),
+            _ => words.push(crate::rt_gpu::word(*s, t)),
+        }
+    }
+    let lengths = lists
+        .iter()
+        .map(|l| crate::heap::list_len_items_pub(*l) as u32);
+    words.extend(lengths);
+    (words, lists)
+}
 
 /// A list of records as the GPU reads it: each item's fields, one word
 /// each, item after item.

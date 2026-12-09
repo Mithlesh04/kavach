@@ -1,0 +1,36 @@
+// Rule: A draw's shared value holds at most 6 lists.
+// Spec: 15.3
+// expect compile error
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+type Many {
+    a: [Float32]
+    b: [Float32]
+    c: [Float32]
+    d: [Float32]
+    e: [Float32]
+    f: [Float32]
+    g: [Float32]
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn paint(s: Spot, m: Many) -> (Float32, Float32, Float32, Float32) {     // error: at most 6 lists
+    (m.a[0], m.g[0], 0.0, 1.0)
+}
+
+fn main() {
+    const _ = gpu.pipeline(place, paint)
+}

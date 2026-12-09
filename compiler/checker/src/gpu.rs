@@ -147,6 +147,7 @@ impl Checker<'_> {
             self.gpu_signature(f, def);
             let mut walk = Walk::new(&types, &fits);
             walk.lists = self.kernel_signature(f, def);
+            walk.fields = self.draw_lists(f, def);
             walk.told = self.gpu_signature_types(def);
             walk.fragment = f.gpu_stage == GpuStage::Fragment;
             // `std.random`'s `gpu fn`s run Kavach on the CPU and the code

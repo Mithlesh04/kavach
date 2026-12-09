@@ -10,13 +10,16 @@
 //! `// draw f f | f f f | 1 | 0 | 0 | triangles | over`: the vertex's
 //! fields (`f` a `Float32`, `i` an `Int32`, `u` a `UInt32`), the
 //! instance's, the shared value's number of words, whether it has depth,
-//! how many textures the fragment fn takes, its shape and its blending. A draw can't stop the program, so in these shaders a
+//! how many textures the fragment fn takes, its shape and its blending;
+//! then, when the shared value holds lists, how many (`render_lists.rs`).
+//! A draw can't stop the program, so in these shaders a
 //! panic only marks itself (`halt` does nothing), and the arithmetic goes
 //! on with the value it has. Its fragment entries are `fs_main`;
 //! `fs_mask`, which leaves out the pixels of no opacity, for marking a
 //! frame's mask (spec 14.24.1); and, for multiplying, `fs_premultiplied`.
 
 use crate::expr::Writer;
+use crate::render_lists::{self, list_item};
 use crate::vec::vec_type;
 use crate::{PRELUDE, load, wgsl_type};
 use kavach_kir::{FuncId, Program, Shape, Type};
@@ -54,6 +57,7 @@ fn structs(program: &Program, ids: &[u32]) -> Option<String> {
         }
         for t in parts(program, Type::Ref(id))? {
             if let Type::Ref(inner) = t
+                && list_item(program, t).is_none()
                 && !all.contains(&inner)
             {
                 all.push(inner);
@@ -67,9 +71,15 @@ fn structs(program: &Program, ids: &[u32]) -> Option<String> {
     // `std.vec`'s are WGSL's own types, with nothing to declare.
     all.retain(|id| vec_type(program, Type::Ref(*id)).is_none());
     for id in all {
-        let typed: Vec<String> = (parts(program, Type::Ref(id))?.iter().enumerate())
+        // A list of a draw's shared value is a buffer, not a field.
+        let mut typed: Vec<String> = (parts(program, Type::Ref(id))?.iter().enumerate())
+            .filter(|(_, t)| list_item(program, **t).is_none())
             .map(|(k, t)| Some(format!("f{k}: {}", type_name(program, *t)?)))
             .collect::<Option<_>>()?;
+        // A shared value of lists alone: WGSL has no empty struct.
+        if typed.is_empty() {
+            typed.push("pad: u32".to_string());
+        }
         text.push_str(&format!("struct S{id} {{ {} }}\n", typed.join(", ")));
     }
     Some(text)
@@ -128,8 +138,15 @@ pub(crate) fn module(
     let pos = corner.iter().position(|(n, _)| n == "position")?;
     let mut w = Writer::new(program);
     w.texture = textures.first().and_then(|t| struct_id(*t));
+    let shared_ty = inputs.get(2).copied().or(fshared);
+    w.draw_lists = shared_ty.map_or_else(Vec::new, |t| render_lists::shared_lists(program, t));
     let vname = w.function(vertex, Some(venv))?;
     let fname = w.function(fragment, Some(fenv))?;
+    // The numbers of the shared value, then its lists' lengths (spec 15.3).
+    let numbers = shared_ty
+        .and_then(|t| fields(program, t))
+        .map_or(0, |fs| fs.len() - w.draw_lists.len());
+    let list_code = render_lists::code(&mut w, numbers)?;
     let ids: Vec<u32> = w.structs.iter().copied().collect();
 
     // The vertex's and the instance's fields, at locations in turn.
@@ -159,11 +176,13 @@ pub(crate) fn module(
     // The value shared by the whole draw, as words, read as a map's
     // captures are, by the vertex fn, the fragment fn or both.
     let mut shared_value = String::new();
-    if let Some(shared) = inputs.get(2).copied().or(fshared) {
+    if let Some(shared) = shared_ty {
         let fs = fields(program, shared)?;
-        header.push(fs.len().to_string());
+        header.push((numbers + w.draw_lists.len()).to_string());
         text.push_str("@group(0) @binding(0) var<storage, read> shared_words: array<u32>;\n");
-        let loads: Vec<String> = (fs.iter().enumerate())
+        let loads: Vec<String> = (fs.iter())
+            .filter(|(_, t)| list_item(program, *t).is_none())
+            .enumerate()
             .map(|(k, (_, t))| load(&format!("shared_words[{k}u]"), *t))
             .collect();
         shared_value = format!("{}({})", type_name(program, shared)?, loads.join(", "));
@@ -180,6 +199,10 @@ pub(crate) fn module(
     header.push(shape.unwrap_or("triangles").to_string());
     let blend = ["add", "multiply"].into_iter().find(|w| has(w));
     header.push(blend.unwrap_or("over").to_string());
+    // How many lists the shared value holds, when it holds some.
+    if !w.draw_lists.is_empty() {
+        header.push(w.draw_lists.len().to_string());
+    }
     let first = format!("// draw {}\n", header.join(" | "));
 
     // What goes from the vertex fn to the fragment fn: `position`, then
@@ -220,6 +243,7 @@ pub(crate) fn module(
         module.push_str(&crate::texture::declarations(textures.len(), w.sampled));
     }
     module.push_str(&text);
+    module.push_str(&list_code);
     if !attributes.is_empty() {
         module.push_str(&format!("struct VIn {{ {} }}\n", attributes.join(", ")));
     }

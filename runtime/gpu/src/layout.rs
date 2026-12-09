@@ -6,7 +6,7 @@
 //! `// draw f f | f f f | 1 | 0 | 0 | triangles | over`, gives the
 //! vertex's fields, the instance's, the shared value's words, whether it
 //! has depth (1), how many textures its fragment fn takes, and its shape
-//! and blending.
+//! and blending; then, when its shared value holds lists, how many.
 
 /// What the first line of a pipeline's module says.
 #[derive(Clone, Debug, PartialEq)]
@@ -22,6 +22,8 @@ pub struct Layout {
     pub shape: wgpu::PrimitiveTopology,
     /// How it blends its colours with what is there (spec 15.3).
     pub blend: Blend,
+    /// The lists its shared value holds, bound after its words.
+    pub lists: usize,
 }
 
 /// How a pipeline blends its colours with what is there (spec 15.3).
@@ -65,10 +67,11 @@ impl Blend {
 pub fn layout(wgsl: &str) -> Option<Layout> {
     let line = wgsl.lines().next()?.strip_prefix("// draw ")?;
     let parts: Vec<&str> = line.split('|').map(str::trim).collect();
-    let (vertex, instance, shared, depth, textures, shape, blend) = match parts[..] {
-        [v, i, s] => (v, i, s, "0", "0", "triangles", "over"),
-        [v, i, s, d, t] => (v, i, s, d, t, "triangles", "over"),
-        [v, i, s, d, t, shape, blend] => (v, i, s, d, t, shape, blend),
+    let (vertex, instance, shared, depth, textures, shape, blend, lists) = match parts[..] {
+        [v, i, s] => (v, i, s, "0", "0", "triangles", "over", "0"),
+        [v, i, s, d, t] => (v, i, s, d, t, "triangles", "over", "0"),
+        [v, i, s, d, t, shape, blend] => (v, i, s, d, t, shape, blend, "0"),
+        [v, i, s, d, t, shape, blend, l] => (v, i, s, d, t, shape, blend, l),
         _ => return None,
     };
     let formats = |s: &str| {
@@ -99,6 +102,7 @@ pub fn layout(wgsl: &str) -> Option<Layout> {
             "multiply" => Blend::Multiply,
             _ => return None,
         },
+        lists: lists.parse().ok()?,
     })
 }
 

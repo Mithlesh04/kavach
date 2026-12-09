@@ -361,6 +361,7 @@ pub(crate) fn one<'a>(
         parts: (Words(vertices), Words(instances), shared),
         textures: &[],
         indices: None,
+        lists: &[],
     }
 }
 

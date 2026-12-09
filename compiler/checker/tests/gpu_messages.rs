@@ -222,3 +222,38 @@ fn atomics_say_what_is_wrong() {
         }
     }
 }
+
+/// A draw's shared value holds lists its vertex and fragment fns read by
+/// index, with `Int32` keys and lengths, and only read (spec 15.3).
+#[test]
+fn draws_read_their_shared_lists() {
+    let draw = |look: &str, body: &str| {
+        format!(
+            "use std.gpu\n\ntype Spot {{\n    position: (Float32, Float32, Float32, Float32)\n}}\n\ntype Look {{\n{look}\n}}\n\ngpu fragment fn paint(s: Spot, look: Look) -> (Float32, Float32, Float32, Float32) {{\n{body}\n}}\n\nfn main() {{}}\n"
+        )
+    };
+    let cases = [
+        (
+            "    gain: Float32\n    xs: [Float32]",
+            "    const i: Int32 = look.xs.len() - 1\n    (look.xs[i] * look.gain, 0.0, 0.0, 1.0)",
+            "",
+        ),
+        (
+            "    xs: [String]",
+            "    (0.0, 0.0, 0.0, 1.0)",
+            "at most 6 lists",
+        ),
+        (
+            "    xs: [Float32]",
+            "    const ys = look.xs\n    (0.0, 0.0, 0.0, 1.0)",
+            "only reads its items",
+        ),
+    ];
+    for (look, body, want) in cases {
+        let found = first_error(&draw(look, body));
+        match want {
+            "" => assert_eq!(found, "", "{body}"),
+            want => assert!(found.contains(want), "{body}\n gives: {found}"),
+        }
+    }
+}

@@ -5,7 +5,7 @@
 //! Operators and checks as WGSL text: what `expr.rs` writes for an
 //! operator, and whether written code can stop an item.
 
-use kavach_kir::{BinOp, Type};
+use kavach_kir::{BinOp, FastOp, Type};
 
 /// Whether WGSL `code` calls anything that can stop an item: `halt`, a
 /// checked helper (`add_i`, `f_to_u`…), or a function of the program
@@ -60,4 +60,24 @@ pub(crate) fn binary(op: BinOp, t: Type, x: &str, y: &str, line: u32) -> Option<
         BinOp::BitXor if !s.is_empty() => format!("({x} ^ {y})"),
         _ => return None,
     })
+}
+
+/// `x op y` with no check, where one isn't needed: `I32` division and
+/// remainder of numbers that aren't negative go unsigned, as `div_k`
+/// says why.
+pub(crate) fn fast(op: FastOp, t: Type, x: &str, y: &str) -> String {
+    match op {
+        FastOp::Add => format!("({x} + {y})"),
+        FastOp::Sub => format!("({x} - {y})"),
+        FastOp::Mul => format!("({x} * {y})"),
+        FastOp::RemOnce => format!("select({x}, {x} - {y}, {x} >= {y})"),
+        FastOp::DivPositive | FastOp::DivSmall if t == Type::I32 => {
+            format!("bitcast<i32>(bitcast<u32>({x}) / bitcast<u32>({y}))")
+        }
+        FastOp::RemPositive | FastOp::RemSmall if t == Type::I32 => {
+            format!("bitcast<i32>(bitcast<u32>({x}) % bitcast<u32>({y}))")
+        }
+        FastOp::DivPositive | FastOp::DivSmall => format!("({x} / {y})"),
+        FastOp::RemPositive | FastOp::RemSmall => format!("({x} % {y})"),
+    }
 }

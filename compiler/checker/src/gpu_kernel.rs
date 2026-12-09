@@ -24,10 +24,16 @@ const RUN: &str = "`gpu.run` takes a `gpu kernel fn` by name, the count, then th
 pub(crate) type KernelLists = Vec<(DefId, bool)>;
 
 impl Checker<'_> {
-    /// Whether the function being checked is a `gpu kernel fn`, where a
-    /// list's key and length are `Int32`s (spec 15.7).
+    /// Whether the function being checked is a `gpu kernel fn`, or a
+    /// vertex or fragment fn reading its shared value's lists, where a
+    /// list's key and length are `Int32`s (spec 15.7, 15.3).
     pub(crate) fn in_gpu_kernel(&self) -> bool {
-        (self.current_fn).is_some_and(|d| self.gpu_stages.get(&d) == Some(&GpuStage::Kernel))
+        (self.current_fn).is_some_and(|d| {
+            matches!(
+                self.gpu_stages.get(&d),
+                Some(GpuStage::Kernel | GpuStage::Vertex | GpuStage::Fragment)
+            )
+        })
     }
 
     /// The type of a list's key here: an `Int`, or an `Int32` in a kernel.
@@ -215,13 +221,24 @@ impl Walk<'_> {
         true
     }
 
-    /// The kernel list that `e` names, and whether it is `inout`.
+    /// The kernel list that `e` names, and whether it is `inout`; or a
+    /// list of a draw's shared value, `w.lights`, never `inout` (15.3).
     fn kernel_list(&self, c: &Checker<'_>, e: &Expr) -> Option<(DefId, bool)> {
-        let ExprKind::Name(id) = &e.kind else {
-            return None;
+        let (id, field) = match &e.kind {
+            ExprKind::Name(id) => (id, None),
+            ExprKind::Field { base, name, .. } => match &base.kind {
+                ExprKind::Name(id) => (id, Some(&name.name)),
+                _ => return None,
+            },
+            _ => return None,
         };
         let def = c.res.uses.get(&id.span.start)?;
-        self.lists.iter().find(|(d, _)| d == def).copied()
+        match field {
+            None => self.lists.iter().find(|(d, _)| d == def).copied(),
+            Some(n) => (self.fields.iter())
+                .any(|(d, f)| d == def && f == n)
+                .then_some((*def, false)),
+        }
     }
 
     /// In a kernel: `xs[j]` and `xs.len()` of one of its lists, which it
@@ -243,6 +260,11 @@ impl Walk<'_> {
                 self.errors.push((e.span, format!("`{n}` is a list, and a kernel only reads its items, `{n}[j]`, and its length, `{n}.len()`, and sets the items of an `inout` one (spec 15.7)")));
                 true
             }
+            ExprKind::Field { name, .. } if self.kernel_list(c, e).is_some() => {
+                let n = &name.name;
+                self.errors.push((e.span, format!("`{n}` is a list of the draw's shared value, and a vertex or fragment fn only reads its items, `.{n}[j]`, and its length, `.{n}.len()` (spec 15.3)")));
+                true
+            }
             _ => false,
         }
     }
@@ -256,7 +278,8 @@ impl Walk<'_> {
         match self.kernel_list(c, base) {
             Some((_, true)) if plain(index) => self.expr(c, index),
             // A list that isn't `inout` can't change, as any parameter
-            // (3.9): the checker says so.
+            // (3.9), nor a list of a draw's shared value (15.3): the
+            // checker says so.
             Some(_) if plain(index) => {}
             _ => return false,
         }

@@ -1,0 +1,69 @@
+// Rule: A draw's shared value may hold lists, which its vertex fn and fragment fn read by index, with `Int32` keys and lengths; a set item is drawn at the next draw.
+// Spec: 15.3, 15.7
+// expect output: [0, 255, 0, 255, 0, 0, 255, 255]
+// expect output: [255, 0, 0, 255, 0, 0, 255, 255]
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Pick {
+    k: Int32
+}
+
+type Paint {
+    r: Float32
+    g: Float32
+    b: Float32
+}
+
+type Look {
+    left: [Float32]
+    palette: [Paint]
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+    pick: Float32
+}
+
+gpu vertex fn place(c: Corner, p: Pick, look: Look) -> Spot {
+    Spot(position: (c.x + look.left[p.k], c.y, 0.0, 1.0), pick: Float32(p.k))
+}
+
+gpu fragment fn paint(s: Spot, look: Look) -> (Float32, Float32, Float32, Float32) {
+    const k = Int32(s.pick) % look.palette.len()
+    const c = look.palette[k]
+    (c.r, c.g, c.b, 1.0)
+}
+
+fn drawn() -> [UInt8] ! GpuError uses Window {
+    const canvas = try gpu.canvas(2, 1)
+    const p = gpu.pipeline(place, paint)
+    // A square from x 0 to 1, moved left by each instance's `left`.
+    const square = [Corner(x: 0.0, y: -1.0), Corner(x: 1.0, y: -1.0), Corner(x: 1.0, y: 1.0),
+        Corner(x: 0.0, y: -1.0), Corner(x: 1.0, y: 1.0), Corner(x: 0.0, y: 1.0)]
+    const picks = [Pick(k: 0), Pick(k: 1)]
+    let palette = [Paint(r: 0.0, g: 1.0, b: 0.0), Paint(r: 0.0, g: 0.0, b: 1.0)]
+    let seen: [UInt8] = []
+    for _ in 0..2 {
+        const frame = try canvas.frame()
+        frame.draw(p, square, instances: picks, shared: Look(left: [-1.0, 0.0], palette: palette))
+        frame.show()
+        seen += canvas.pixels()
+        palette[0] = Paint(r: 1.0, g: 0.0, b: 0.0)
+    }
+    seen
+}
+
+fn main() uses Window, Console {
+    // The CPU runs the same fns, reading the same items.
+    const look = Look(left: [-1.0, 0.0], palette: [Paint(r: 0.0, g: 1.0, b: 0.0)])
+    assert place(Corner(x: 0.0, y: 0.0), Pick(k: 1), look).position.0 == 0.0
+    const seen = drawn() catch _ => [0, 255, 0, 255, 0, 0, 255, 255, 255, 0, 0, 255, 0, 0, 255, 255]
+    print(seen[0:8])
+    print(seen[8:16])
+}

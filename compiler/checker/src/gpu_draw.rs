@@ -8,7 +8,7 @@
 //! the two take.
 
 use crate::checker::{Checker, Shape};
-use crate::gpu::vector;
+use crate::gpu::{gpu_type, vector};
 use crate::ty::{Prim, Ty};
 use kavach_ast::Code;
 use kavach_ast::*;
@@ -34,6 +34,10 @@ const TAKES: &str = "a `gpu vertex fn` takes the vertex, then the instance and t
 /// The most fields a vertex and an instance have between them: what a
 /// GPU reads from its buffers for each corner.
 const ATTRIBUTES: usize = 16;
+/// The most lists a draw's shared value holds: with its numbers, what
+/// every GPU binds to one draw (spec 15.3).
+const LISTS: usize = 6;
+const SHARED: &str = "the value shared by a draw holds at most 6 lists, of `Float32`s, `Int32`s, `UInt32`s or `Bool`s or of records or tuples of 1 to 16 of them, and at most 16 other fields, each a `Float32`, `Int32` or `UInt32` (spec 15.3)";
 const CORNER: &str = "a record with the field `position: (Float32, Float32, Float32, Float32)` and at most 8 more fields, each a `Float32` (spec 15.3)";
 
 impl Checker<'_> {
@@ -56,6 +60,57 @@ impl Checker<'_> {
     fn draw_input(&self, t: &Ty) -> bool {
         self.record_fields(t)
             .is_some_and(|fs| (1..=16).contains(&fs.len()) && fs.iter().all(|(_, t)| attribute(t)))
+    }
+
+    /// A draw's shared value: up to 16 numbers, as a vertex's, and up to
+    /// 6 lists read by index (spec 15.3).
+    fn shared_input(&self, t: &Ty) -> bool {
+        self.record_fields(t).is_some_and(|fs| {
+            let lists = fs.iter().filter(|(_, t)| matches!(t, Ty::List(_))).count();
+            !fs.is_empty()
+                && fs.len() - lists <= ATTRIBUTES
+                && lists <= LISTS
+                && fs.iter().all(|(_, t)| attribute(t) || self.draw_list(t))
+        })
+    }
+
+    /// A list a draw's shared value may hold: of numbers or `Bool`s, or
+    /// of records or tuples of 1 to 16 of them, a GPU reads as words.
+    fn draw_list(&self, t: &Ty) -> bool {
+        let Ty::List(item) = t else { return false };
+        let item = self.defaulted(item);
+        let fields = match &item {
+            Ty::Tuple(ts) => Some(ts.clone()),
+            t => (self.record_fields(t)).map(|fs| fs.into_iter().map(|(_, t)| t).collect()),
+        };
+        gpu_type(&item)
+            || fields
+                .is_some_and(|fs| (1..=ATTRIBUTES).contains(&fs.len()) && fs.iter().all(gpu_type))
+    }
+
+    /// The lists of the shared value a vertex or fragment fn takes: its
+    /// parameter and each list field's name, which its body reads by
+    /// index (spec 15.3).
+    pub(crate) fn draw_lists(&self, f: &FnDecl, def: DefId) -> Vec<(DefId, String)> {
+        let (true, Some(sig)) = (
+            matches!(f.gpu_stage, GpuStage::Vertex | GpuStage::Fragment),
+            self.fns.get(&def),
+        ) else {
+            return Vec::new();
+        };
+        let mut out = Vec::new();
+        for (p, info) in f.params.iter().zip(&sig.params) {
+            let fields = self.record_fields(&self.inf.resolve(&info.ty));
+            let Some(&d) = self.decl.get(&p.name.span.start) else {
+                continue;
+            };
+            for (name, t) in fields.unwrap_or_default() {
+                if matches!(t, Ty::List(_)) {
+                    out.push((d, name));
+                }
+            }
+        }
+        out
     }
 
     /// What a vertex fn gives and a fragment fn takes.
@@ -82,8 +137,12 @@ impl Checker<'_> {
         let ret = self.inf.resolve(&sig.ret);
         let name = &f.name.name;
         if f.gpu_stage == GpuStage::Vertex {
-            if !(1..=3).contains(&params.len()) || !params.iter().all(|t| self.draw_input(t)) {
+            let inputs = params.iter().take(2).all(|t| self.draw_input(t));
+            let shared = params.get(2).is_none_or(|t| self.shared_input(t));
+            if !(1..=3).contains(&params.len()) || !inputs {
                 self.error(f.name.span, Code::Gpu, TAKES);
+            } else if !shared {
+                self.error(f.name.span, Code::Gpu, SHARED);
             }
             let count = |t: &Ty| self.record_fields(t).map_or(0, |fs| fs.len());
             let read: usize = params.iter().take(2).map(count).sum();
@@ -109,8 +168,13 @@ impl Checker<'_> {
             // The draw's shared value may come first (spec 15.3).
             let shared = params
                 .get(1)
-                .is_some_and(|t| *t != texture && self.draw_input(t));
-            if params
+                .is_some_and(|t| *t != texture && self.shared_input(t));
+            let lists = (params.get(1).filter(|t| **t != texture))
+                .and_then(|t| self.record_fields(t))
+                .is_some_and(|fs| fs.iter().any(|(_, t)| matches!(t, Ty::List(_))));
+            if lists && !shared {
+                self.error(f.name.span, Code::Gpu, SHARED);
+            } else if params
                 .iter()
                 .skip(1 + usize::from(shared))
                 .any(|t| *t != texture)

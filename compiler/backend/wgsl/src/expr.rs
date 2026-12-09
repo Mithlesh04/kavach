@@ -11,8 +11,7 @@ use crate::ops::{binary, can_stop};
 use crate::values::{field, zero};
 use crate::{ty_name, wgsl_type};
 use kavach_kir::{
-    BinOp, Block, Expr, ExprKind as K, FastOp, FuncId, Function, Local, Program, RtOp, Stmt, Type,
-    UnOp,
+    BinOp, Block, Expr, ExprKind as K, FuncId, Function, Local, Program, RtOp, Stmt, Type, UnOp,
 };
 use std::collections::{BTreeSet, HashMap};
 
@@ -45,6 +44,9 @@ pub(crate) struct Writer<'p> {
     pub(crate) names: HashMap<FuncId, String>,
     /// A kernel's lists, as it binds them (`kernel.rs`).
     pub(crate) lists: Vec<crate::kernel::List>,
+    /// The lists of a draw's shared value: its shape, the field and the
+    /// item type (`render_lists.rs`, spec 15.3).
+    pub(crate) draw_lists: Vec<(u32, u32, Type)>,
 }
 
 /// One function being written.
@@ -80,6 +82,7 @@ impl<'p> Writer<'p> {
             sampled: None,
             names: HashMap::new(),
             lists: Vec::new(),
+            draw_lists: Vec::new(),
         }
     }
 
@@ -236,6 +239,9 @@ impl<'p> Body<'p> {
         if let Some(v) = self.list_expr(w, e) {
             return v;
         }
+        if let Some(read) = self.draw_list(w, e) {
+            return read;
+        }
         let t = e.ty;
         Some(match &e.kind {
             K::Int(n) => match t {
@@ -316,21 +322,7 @@ impl<'p> Body<'p> {
             }
             K::Fast(op, a, b) => {
                 let (x, y) = (self.expr(w, a)?, self.expr(w, b)?);
-                match op {
-                    FastOp::Add => format!("({x} + {y})"),
-                    FastOp::Sub => format!("({x} - {y})"),
-                    FastOp::Mul => format!("({x} * {y})"),
-                    FastOp::RemOnce => format!("select({x}, {x} - {y}, {x} >= {y})"),
-                    // Neither is negative: unsigned, as `div_k` says why.
-                    FastOp::DivPositive | FastOp::DivSmall if a.ty == Type::I32 => {
-                        format!("bitcast<i32>(bitcast<u32>({x}) / bitcast<u32>({y}))")
-                    }
-                    FastOp::RemPositive | FastOp::RemSmall if a.ty == Type::I32 => {
-                        format!("bitcast<i32>(bitcast<u32>({x}) % bitcast<u32>({y}))")
-                    }
-                    FastOp::DivPositive | FastOp::DivSmall => format!("({x} / {y})"),
-                    FastOp::RemPositive | FastOp::RemSmall => format!("({x} % {y})"),
-                }
+                crate::ops::fast(*op, a.ty, &x, &y)
             }
             K::And(a, b) | K::Or(a, b) => {
                 let and = matches!(e.kind, K::And(..));

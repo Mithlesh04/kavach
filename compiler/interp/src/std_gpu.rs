@@ -79,6 +79,30 @@ fn words(v: &Value<'_>, out: &mut Vec<u32>) {
     }
 }
 
+/// A draw's shared value's words: its numbers, then the lengths of the
+/// lists it holds; and each of those lists' words (spec 15.3).
+fn shared_parts(v: Option<&Value<'_>>) -> (Vec<u32>, Vec<Vec<u32>>) {
+    let (mut out, mut lists, mut lengths) = (Vec::new(), Vec::new(), Vec::new());
+    match v {
+        Some(Value::Record { fields, .. }) => {
+            for f in fields.iter() {
+                if let Value::List(items) = &f.value {
+                    let mut w = Vec::new();
+                    words(&f.value, &mut w);
+                    lists.push(w);
+                    lengths.push(items.len() as u32);
+                } else {
+                    words(&f.value, &mut out);
+                }
+            }
+        }
+        Some(v) => words(v, &mut out),
+        None => {}
+    }
+    out.extend(lengths);
+    (out, lists)
+}
+
 /// The whole numbers of a `[Int]`.
 fn ints(v: Option<&Value<'_>>) -> Vec<i64> {
     match v {
@@ -262,11 +286,16 @@ impl<'a> Interp<'a> {
             }
             "draw_id" => {
                 let mut parts = [Vec::new(), Vec::new(), Vec::new()];
-                for (k, part) in parts.iter_mut().enumerate() {
+                for (k, part) in parts.iter_mut().enumerate().take(2) {
                     if let Some(v) = args.get(2 + k) {
                         words(v, part);
                     }
                 }
+                let (shared, lists) = shared_parts(args.get(4));
+                parts[2] = shared;
+                let lists: Vec<_> = (lists.iter())
+                    .map(|w| kavach_runtime_gpu::render::Items::Words(w))
+                    .collect();
                 let textures = texture_ids(args.get(5));
                 let indices = match args.get(6) {
                     Some(Value::List(_)) => {
@@ -287,6 +316,7 @@ impl<'a> Interp<'a> {
                     indices: indices
                         .as_deref()
                         .map(kavach_runtime_gpu::render::Items::Words),
+                    lists: &lists,
                 };
                 if let Err(why) = draw::draw(n, made) {
                     return Err(self.panic(why, span));

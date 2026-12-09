@@ -133,6 +133,7 @@ fn a_fragment_fn_samples_its_texture() {
         parts: (Words(&square), Words(&[]), &[]),
         textures: &[skin],
         indices: None,
+        lists: &[],
     };
     let pixels = render::picture(vec![draw], (4, 4)).expect("drawn");
     assert_eq!(pixels[4], [255, 0, 0, 255], "left, the red pixel");
@@ -148,6 +149,7 @@ fn a_fragment_fn_samples_its_texture() {
         parts: (Words(&square), Words(&[]), &[]),
         textures: &[],
         indices: None,
+        lists: &[],
     };
     assert!(render::picture(vec![none], (4, 4)).is_err());
     texture::drop_texture(skin);
@@ -181,6 +183,7 @@ fn a_compressed_texture_samples_its_blocks() {
         parts: (Words(&square), Words(&[]), &[]),
         textures: &[green],
         indices: None,
+        lists: &[],
     };
     let pixels = render::picture(vec![draw], (4, 4)).expect("drawn");
     assert!(pixels.iter().all(|p| *p == [0, 255, 0, 255]), "{pixels:?}");
@@ -204,6 +207,7 @@ fn indices_name_the_vertices_of_each_triangle() {
         parts: (Words(&square), Words(&[]), &[]),
         textures: &[],
         indices: Some(Words(ix)),
+        lists: &[],
     };
     let pixels = render::picture(vec![indexed(&[0, 1, 2, 0, 2, 3])], (8, 8)).expect("drawn");
     assert!(
