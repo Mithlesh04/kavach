@@ -275,6 +275,14 @@ impl Parser<'_> {
                 span,
             };
         }
+        // There is no tuple of one item (spec 2.3).
+        if items.len() == 1 {
+            self.error(
+                span,
+                Code::Check,
+                "a tuple has two items or more: write the value without `(…,)` (spec 2.3)",
+            );
+        }
         Expr {
             kind: ExprKind::Tuple(items),
             span,

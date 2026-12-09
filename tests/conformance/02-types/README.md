@@ -149,7 +149,7 @@ The tests are listed in eight files, by section:
 | 2.9 | [number-bounds-do-arithmetic.kav](number-bounds-do-arithmetic.kav) | `T: Number` and `T: Floating` let generic code do arithmetic, use literals and `T(x)`, and call `std.math` on `T`; each type it is used with gets its own copy. | runs |
 | 2.9 | [a-number-bound-takes-only-numbers.kav](a-number-bound-takes-only-numbers.kav) | A type given for a parameter with a number bound must be a number type; for `Floating`, `Float` or `Float32`. | compile error |
 | 2.9 | [a-fraction-needs-floating.kav](a-fraction-needs-floating.kav) | A literal with a fraction is a `T` only when `T` is `Floating`. | compile error |
-| 2.9 | [a-method-can-add-a-bound.kav](a-method-can-add-a-bound.kav) | A method may add a bound to its type's parameter with `where`; a bare literal becomes a `Float` there. | runs |
+| 2.9 | [a-method-can-add-a-bound.kav](a-method-can-add-a-bound.kav) | A method may add a bound to its type's parameter with `where`; a bare float literal becomes a `Float` there. | runs |
 | 2.9 | [a-method-bound-must-be-met.kav](a-method-bound-must-be-met.kav) | Calling a method whose `where` bound isn't met is a compile error. | compile error |
 | 2.10 | [parameter-types-required.kav](parameter-types-required.kav) | Function parameters must have written types. | compile error |
 | 2.11 | [secret-cannot-be-printed.kav](secret-cannot-be-printed.kav) | A secret value must not flow into print. | compile error |
@@ -200,6 +200,7 @@ The tests are listed in eight files, by section:
 | 2.3 | [a-tuple-has-no-item-past-its-size.kav](a-tuple-has-no-item-past-its-size.kav) | A tuple's size is fixed by its type: reading an item past it is a compile error. | compile error |
 | 2.3 | [tuple-destructuring-needs-every-item.kav](tuple-destructuring-needs-every-item.kav) | A tuple is taken apart by position, one name for each item: a pattern with more names than the tuple has items is a compile error. | compile error |
 | 2.3 | [tuple-items-are-read-by-position.kav](tuple-items-are-read-by-position.kav) | A tuple's items are read by position, `t.0`, `t.1`, …, each with its own type; tuples are values compared by `==` item by item. | runs |
+| 2.3 | [a-tuple-of-one-item-is-an-error.kav](a-tuple-of-one-item-is-an-error.kav) | There is no tuple of one item: `(x,)` is a compile error. | compile error |
 | 2.3 | [tuple-items-must-have-their-types.kav](tuple-items-must-have-their-types.kav) | Each item of a tuple has its own type: a tuple whose item has another type is a compile error. | compile error |
 | 2.4, 1.4 | [field-of-a-const-record-cannot-change.kav](field-of-a-const-record-cannot-change.kav) | Fields are assigned only through a `let`: assigning a field of a `const` record is an error. | compile error |
 | 2.4 | [optional-typed-field-must-still-be-given.kav](optional-typed-field-must-still-be-given.kav) | A field written `nickname: String?` (no `?` after the name, no default) must still be given, perhaps as `none`. | compile error |
