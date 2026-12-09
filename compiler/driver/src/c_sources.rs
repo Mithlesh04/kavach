@@ -14,10 +14,12 @@ use std::path::{Path, PathBuf};
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct CConfig {
-    /// `.c` files, relative to `kavach.toml`.
+    /// `.c`, `.cpp` and `.cc` files, relative to `kavach.toml`.
     pub sources: Vec<String>,
     /// `NAME` or `NAME=value`, for each of the package's C files.
     pub defines: Vec<String>,
+    /// Folders a `#include` looks in, relative to `kavach.toml`.
+    pub includes: Vec<String>,
     /// A static library per system, `<processor>-<system>`, relative to
     /// `kavach.toml`.
     pub libraries: BTreeMap<String, String>,
@@ -32,8 +34,10 @@ pub struct CPackage {
     pub library: String,
     pub sources: Vec<PathBuf>,
     pub defines: Vec<String>,
+    pub includes: Vec<PathBuf>,
     /// Each system's static library, by `<processor>-<system>`.
     pub libraries: Vec<(String, PathBuf)>,
+    /// Whether the C++ runtime is linked: asked for, or C++ files.
     pub cpp: bool,
 }
 
@@ -89,6 +93,7 @@ fn of_package(root: &Path, table: &toml::Table) -> Result<Option<CPackage>, Stri
                 .unwrap_or_default()
         ));
     }
+    let cpp = c.cpp || c.sources.iter().any(|s| !s.ends_with(".c"));
     let library = field("name").and_then(|v| v.as_str()).unwrap_or("");
     if library.is_empty() {
         return Err(
@@ -99,10 +104,20 @@ fn of_package(root: &Path, table: &toml::Table) -> Result<Option<CPackage>, Stri
     let home = std::fs::canonicalize(root).map_err(|e| e.to_string())?;
     let mut sources = Vec::new();
     for s in &c.sources {
-        if !s.ends_with(".c") {
-            return Err(format!("`{s}` is no `.c` file"));
+        if ![".c", ".cpp", ".cc"].iter().any(|e| s.ends_with(e)) {
+            return Err(format!(
+                "`{s}` is no C or C++ file: write a `.c`, `.cpp` or `.cc` file"
+            ));
         }
         sources.push(inside(root, &home, s)?);
+    }
+    let mut includes = Vec::new();
+    for folder in &c.includes {
+        let path = inside(root, &home, folder)?;
+        if !path.is_dir() {
+            return Err(format!("`{folder}` is no folder"));
+        }
+        includes.push(path);
     }
     let mut libraries = Vec::new();
     for (system, file) in &c.libraries {
@@ -136,8 +151,9 @@ fn of_package(root: &Path, table: &toml::Table) -> Result<Option<CPackage>, Stri
         library: library.to_string(),
         sources,
         defines: c.defines,
+        includes,
         libraries,
-        cpp: c.cpp,
+        cpp,
     }))
 }
 
@@ -176,6 +192,7 @@ mod tests {
         let root = base.join("pkg");
         std::fs::create_dir_all(root.join("c")).unwrap();
         std::fs::write(root.join("c/adder.c"), "int one(void) { return 1; }\n").unwrap();
+        std::fs::write(root.join("c/shape.cpp"), "int three() { return 3; }\n").unwrap();
         std::fs::create_dir_all(root.join("lib")).unwrap();
         std::fs::write(root.join("lib/libadder.a"), "!<arch>\n").unwrap();
         std::fs::write(root.join("lib/adder.lib"), "!<arch>\n").unwrap();
@@ -196,6 +213,7 @@ mod tests {
         assert_eq!(c.library, "adder");
         assert!(c.sources[0].ends_with("adder.c"), "{:?}", c.sources);
         assert_eq!(c.defines, ["STEP=40", "FAST"]);
+        assert!(!c.cpp && c.includes.is_empty());
         std::fs::remove_dir_all(root).unwrap();
     }
 
@@ -209,7 +227,15 @@ mod tests {
                 "unsafe = true",
             ),
             ("sources = [\"c/none.c\"]\n", "no file `c/none.c`"),
-            ("sources = [\"kavach.toml\"]\n", "no `.c` file"),
+            ("sources = [\"kavach.toml\"]\n", "no C or C++ file"),
+            (
+                "sources = [\"c/adder.c\"]\nincludes = [\"c/adder.c\"]\n",
+                "`c/adder.c` is no folder",
+            ),
+            (
+                "sources = [\"c/adder.c\"]\nincludes = [\"..\"]\n",
+                "`..` is outside the package's folder",
+            ),
             ("sources = [\"../x.c\"]\n", "outside the package's folder"),
             (
                 "sources = [\"c/adder.c\"]\ndefines = [\"1X=2\"]\n",
@@ -262,6 +288,19 @@ mod tests {
         let systems: Vec<&str> = c.libraries.iter().map(|(s, _)| s.as_str()).collect();
         assert_eq!(systems, ["aarch64-linux", "x86_64-windows"]);
         assert!(c.libraries[1].1.ends_with("adder.lib"), "{:?}", c.libraries);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    /// A C++ file links the C++ runtime; include folders are listed.
+    #[test]
+    fn cpp_files_and_include_folders() {
+        let (root, read) = package(
+            "cpp",
+            "[package]\nname = \"adder\"\nunsafe = true\n[c]\nsources = [\"c/adder.c\", \"c/shape.cpp\"]\nincludes = [\"c\"]\n",
+        );
+        let c = read.unwrap().unwrap();
+        assert!(c.cpp);
+        assert!(c.includes[0].ends_with("c"), "{:?}", c.includes);
         std::fs::remove_dir_all(root).unwrap();
     }
 

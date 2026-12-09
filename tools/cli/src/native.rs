@@ -54,6 +54,7 @@ pub(crate) fn c_files(root: &std::path::Path) -> Result<(), ExitCode> {
         library: p.library,
         sources: p.sources,
         defines: p.defines,
+        includes: p.includes,
         libraries: p.libraries,
         cpp: p.cpp,
     });

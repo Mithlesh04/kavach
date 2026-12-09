@@ -6,8 +6,9 @@
 //! dependency's C file, compiled with its define, is linked by `kavach
 //! build` with each backend and by `kavach test`'s native program, its
 //! object kept for the next build; `kavach run --native` links it into a
-//! shared library it loads, kept for the next run. Without a C compiler
-//! the test says it was not run.
+//! shared library it loads, kept for the next run. A two-file C++
+//! library with an include folder is compiled again when a header there
+//! changes. Without a C compiler the test says it was not run.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -210,4 +211,113 @@ fn c_files_need_unsafe() {
     let _ = std::fs::remove_dir_all(&dir);
     assert_eq!(out.status.code(), Some(2), "{text}");
     assert!(text.contains("needs `unsafe = true`"), "{text}");
+}
+
+const SHAPES_TOML: &str = "[package]
+name = \"shapes\"
+unsafe = true
+
+[c]
+sources = [\"cpp/area.cpp\", \"cpp/scale.cc\"]
+includes = [\"include\"]
+";
+
+/// In the include folder, not beside the files.
+const SQUARE_HPP: &str = "#define SCALE 2
+class Square {
+public:
+    explicit Square(int side) : side_(side) {}
+    int area() const { return side_ * side_; }
+private:
+    int side_;
+};
+int scaled(int area);
+";
+
+/// Two C++ files: `scaled` keeps C++'s name, `shapes_area` is C's.
+const AREA_CPP: &str = "#include <vector>
+#include \"shapes/square.hpp\"
+extern \"C\" int shapes_area(int side) {
+    std::vector<Square> squares{Square(side)};
+    return scaled(squares[0].area());
+}
+";
+
+const SCALE_CC: &str = "#include <shapes/square.hpp>
+int scaled(int area) { return area * SCALE; }
+";
+
+const SHAPES_LIB: &str = "extern c \"shapes\" {
+    fn shapes_area(side: Int32) -> Int32
+}
+
+pub(out) fn area(side: Int32) -> Int32 {
+    unsafe { shapes_area(side) }
+}
+";
+
+/// A two-file C++ library behind a C function, with an include folder:
+/// built and run, then run again natively after a header there changed.
+#[test]
+fn a_packages_cpp_files_are_compiled_and_linked() {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-csources-cpp-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    write(&dir.join("shapes/kavach.toml"), SHAPES_TOML);
+    let header = dir.join("shapes/include/shapes/square.hpp");
+    write(&header, SQUARE_HPP);
+    write(&dir.join("shapes/cpp/area.cpp"), AREA_CPP);
+    write(&dir.join("shapes/cpp/scale.cc"), SCALE_CC);
+    write(&dir.join("shapes/src/lib.kav"), SHAPES_LIB);
+    let app = dir.join("app");
+    let toml = "[package]\nname = \"app\"\n\n[dependencies]\nshapes = { path = \"../shapes\", unsafe = true }\n";
+    write(&app.join("kavach.toml"), toml);
+    let main = "use shapes\n\nfn main() {\n    print(shapes.area(3))\n}\n";
+    write(&app.join("src/main.kav"), main);
+    let exe = app.join(format!("app{}", std::env::consts::EXE_SUFFIX));
+    let made = kavach()
+        .args(["build", "src/main.kav", "-o"])
+        .arg(&exe)
+        .current_dir(&app)
+        .output()
+        .unwrap();
+    let text = said(&made);
+    if text.contains("can't find a C++ compiler") || text.contains("can't find the MSVC") {
+        println!("not run: no C++ compiler here: {text}");
+        let _ = std::fs::remove_dir_all(&dir);
+        return;
+    }
+    assert!(made.status.success(), "{text}");
+    let ran = Command::new(&exe).output().unwrap();
+    assert_eq!(
+        String::from_utf8_lossy(&ran.stdout),
+        "18\n",
+        "{}",
+        said(&ran)
+    );
+    let objects = kept(&app);
+    assert_eq!(objects.len(), 2, "{objects:?}");
+    write(&header, &SQUARE_HPP.replace("SCALE 2", "SCALE 3"));
+    let jit = kavach()
+        .args(["run", "--native", "src/main.kav"])
+        .current_dir(&app)
+        .output()
+        .unwrap();
+    assert_eq!(
+        String::from_utf8_lossy(&jit.stdout),
+        "27\n",
+        "{}",
+        said(&jit)
+    );
+    // Both objects were compiled again, and replaced the old ones.
+    let now: Vec<String> = kept(&app)
+        .into_iter()
+        .filter(|f| !f.starts_with("run-native-"))
+        .collect();
+    assert_eq!(now.len(), 2, "{now:?}");
+    assert!(
+        now.iter().all(|f| !objects.contains(f)),
+        "{objects:?} {now:?}"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
 }

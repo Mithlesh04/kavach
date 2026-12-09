@@ -155,6 +155,7 @@ fn every_default_is_the_listed_one() {
         ("[log]", "keep", c.log.keep.to_string()),
         ("[c]", "sources", format!("{:?}", c.c.sources)),
         ("[c]", "defines", format!("{:?}", c.c.defines)),
+        ("[c]", "includes", format!("{:?}", c.c.includes)),
         ("[c]", "libraries", format!("{:?}", c.c.libraries)),
         ("[c]", "cpp", c.c.cpp.to_string()),
     ];

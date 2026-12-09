@@ -15,11 +15,14 @@ A game engine in Kavach needs two C++ libraries: the Jolt physics engine, throug
 1. **`[c] libraries`** maps a system, `<processor>-<system>` as `kavach version` names it (`x86_64-windows`, `aarch64-macos`), to a static library the package carries: a `.lib` on Windows, a `.a` elsewhere, inside the package's folder. One file per system.
 2. **The build links the library for the system it builds on**, wherever the package's C files are linked: `kavach build`, `build --lib`, `kavach test`'s native program, and `run --native`'s shared library. On Linux and macOS that shared library is linked with `-u` for each function the program calls, so they come out of the static library. A system the table lacks is an error when linking, naming the system: `kavach check` and the interpreter need no library.
 3. **`cpp = true`** links the C++ runtime, for a library written in C++ behind C functions: `libcpmt` (MSVC's static one, which `/MT` goes with) on Windows, `libstdc++` on Linux, `libc++` on macOS. It is a key of its own, not implied by a prebuilt library, because a C library needs no C++ runtime.
+4. **C++ files in `sources`**: `.cpp` and `.cc`, compiled as C++17: by `cl.exe` with `/TP /EHsc /std:c++17` on Windows, elsewhere by `CXX`, then `c++`, `clang++` and `zig c++`, the first that runs, with `-std=c++17` and the C files' flags. A package with one links the C++ runtime without saying `cpp`. The program calls the C functions they declare (`extern "C"`).
+5. **`[c] includes`** lists folders inside the package, given to every file of it as `-I` (`/I`). Every file in them, and in the folders inside them, is part of each object's hash, so a changed header compiles the package again: 0182's consequence that a header in another folder needs the C file touched no longer holds.
 
 ## Consequences
 
 - JoltC and AEC3 can be packages: each ships its libraries, built once with its own build system, and a Kavach program links them with nothing more installed than `kavach build` needs.
 - A package's author builds a library for each system it supports, with `/MT` on Windows and `-fPIC` elsewhere, and rebuilds it for each release of the library.
+- A big include folder is read on every build, to hash it; reading is fast next to compiling.
 - On Linux and macOS the C++ runtime is the system's shared library: a program needs `libstdc++.so.6` on Linux, which every desktop has.
 
 ## Alternatives considered

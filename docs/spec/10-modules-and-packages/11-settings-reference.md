@@ -50,8 +50,9 @@ Every command that reads `kavach.toml` (`run`, `build`, `test`, `check` and the 
 
 | `[dependencies]` | a dependency's name | `{ path = "…" }`, or `{ git = "…" }` with at most one of `tag`, `branch` and `rev`, and `dir = "…"` for a folder of the repository; either may add `can = ["Net", …]` (the capabilities it may use) and `unsafe = true` (which grants every capability) | none | 10.12 |
 | `[workspace]` | `members` | the folders of a workspace's packages, `*` matching any folder name: `["packages/*"]` | none | 10.14 |
-| `[c]` | `sources` | a list of `.c` files, relative to `kavach.toml` | `[]` | 10.7: C files compiled and linked into the program; needs `unsafe = true` |
+| `[c]` | `sources` | a list of `.c`, `.cpp` and `.cc` files, relative to `kavach.toml` | `[]` | 10.7: C and C++ files compiled and linked into the program; needs `unsafe = true` |
 | `[c]` | `defines` | a list of `NAME` or `NAME=value` | `[]` | 10.7: C's `-D` for each of the package's C files |
+| `[c]` | `includes` | a list of folders, relative to `kavach.toml` | `[]` | 10.7: where a `#include` of each of the package's C files also looks |
 | `[c]` | `libraries` | a table from a system, `<processor>-<system>` (`"x86_64-windows"`), to a static library's path, relative to `kavach.toml`: `.lib` on Windows, `.a` elsewhere | `{}` | 10.7: the library linked on that system; needs `unsafe = true` |
 | `[c]` | `cpp` | `true`, `false` | `false` | 10.7: links the C++ runtime, for a library written in C++ |
 | `[env]` | `file`, `vars` | the `.env` file to read; single variables that override it | `.env`, none | 10.13 |
