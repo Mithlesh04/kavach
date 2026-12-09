@@ -1,6 +1,6 @@
 # decimal
 
-`Decimal` is an exact base-10 number with as many digits as it needs, for money: it has no size limit, and a division that doesn't end keeps 18 digits after the point. `Decimal<digits: d, places: p>` holds at most `d` digits, `p` of them after the point, as SQL's `NUMERIC(d, p)`: arithmetic rounds each result to `p` places, a half away from zero, and a result too big panics. A `Decimal` prints every digit, keeping its scale ([2.1](../../../docs/spec/02-types/01-built-in-types.md), [2.9](../../../docs/spec/02-types/09-generics.md), [1.11](../../../docs/spec/01-basics/11-how-values-are-printed.md)). The methods of a `Decimal` with fixed places are not built yet (2.1): the method cases use a plain `Decimal`, and each `types` case on fixed places is marked `Known-bug`. The scale of a sum, a product or a division that ends is not in the spec yet (2.1), so no case depends on it.
+`Decimal` is an exact base-10 number with as many digits as it needs, for money: it has no size limit, and a division that doesn't end keeps 18 digits after the point. `Decimal<digits: d, places: p>` holds at most `d` digits, `p` of them after the point, as SQL's `NUMERIC(d, p)`: arithmetic rounds each result to `p` places, a half away from zero, and a result too big panics. A `Decimal` prints every digit, keeping its scale ([2.1](../../../docs/spec/02-types/01-built-in-types.md), [2.9](../../../docs/spec/02-types/09-generics.md), [1.11](../../../docs/spec/01-basics/11-how-values-are-printed.md)). A `Decimal` with fixed places has `abs`, `min`, `max` and `clamp`, each giving that type; its other methods are not built yet (2.1), so the other method cases use a plain `Decimal`. The scale of a sum, a product or a division that ends is not in the spec yet (2.1), so no case depends on it.
 
 | Item or file | Category or dimension | Cases | About |
 |---|---|---|---|
@@ -22,7 +22,7 @@
 | [stages-places-known.cases.toml](stages-places-known.cases.toml) | stages | negative, 3 rows | a literal beside an operator that doesn't fit fixed places is refused while compiling |
 | [stages-places-running.cases.toml](stages-places-running.cases.toml) | stages | positive, 3 rows | the same kind of result worked out while running is rounded; one too big panics, as in [limits-over.cases.toml](limits-over.cases.toml) |
 | [stages-same.cases.toml](stages-same.cases.toml) | stages | positive, 6 rows | each method gives the same from a known constant and a parameter |
-| [stages-known.cases.toml](stages-known.cases.toml) | stages | negative, 4 rows | `…` on known values always panics, so the compiler refuses it; worked out while running, it panics (the … row) (Known-bug) |
+| [stages-known.cases.toml](stages-known.cases.toml) | stages | negative, 4 rows | `…` on known values always panics, so the compiler refuses it; worked out while running, it panics (the … row) |
 | [round/](round/README.md) | method | 10 cases | `d.round(places)` |
 | [round-even/](round-even/README.md) | method | 10 cases | `d.round_even(places)` |
 | [abs/](abs/README.md) | method | 11 cases | `d.abs()` |

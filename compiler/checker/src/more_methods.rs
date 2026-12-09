@@ -174,7 +174,8 @@ impl Checker<'_> {
         let list = |t: Ty| Ty::List(Box::new(t));
         let opt = |t: Ty| Ty::Optional(Box::new(t));
         match recv {
-            t if number(t) => match name {
+            // A `Decimal<digits: …, places: …>` has a `Decimal`'s (2.1).
+            t if number(t) || matches!(t, Ty::Prim(Prim::Places(..))) => match name {
                 "abs" => sig(vec![], t.clone()),
                 // The operator interfaces' methods (spec 2.16): `a.add(b)` is `a + b`.
                 "add" | "sub" | "mul" | "div" | "rem" => sig(vec![t.clone()], t.clone()),

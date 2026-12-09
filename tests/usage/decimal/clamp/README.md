@@ -1,6 +1,6 @@
 # decimal.clamp
 
-`d.clamp(lo, hi)` gives a plain `Decimal` limited to `lo..=hi`; `math.clamp(d, lo, hi)` is the same. `lo` above `hi` breaks its contract: a panic ([14.2](../../../../docs/spec/14-standard-library/02-built-in-methods.md), [14.5](../../../../docs/spec/14-standard-library/05-math.md)). A `Decimal<digits: d, places: p>`'s methods are not built yet (2.1), so its case is marked `Known-bug`.
+`d.clamp(lo, hi)` gives a plain `Decimal` limited to `lo..=hi`; `math.clamp(d, lo, hi)` is the same. `lo` above `hi` breaks its contract: a panic ([14.2](../../../../docs/spec/14-standard-library/02-built-in-methods.md), [14.5](../../../../docs/spec/14-standard-library/05-math.md)). A `Decimal<digits: d, places: p>` has it too, and it gives that type (2.1).
 
 | Case | Category | Check | About |
 |---|---|---|---|
@@ -8,7 +8,7 @@
 | [forms-math-function](forms-math-function.kav) | forms | positive | the method and `math.clamp` |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs-call-bounds](inputs-call-bounds.kav) | inputs | positive | bounds from function calls |
-| [types-fixed-places](types-fixed-places.kav) | types | positive, known bug | on a `Decimal<digits: 4, places: 2>` |
+| [types-fixed-places](types-fixed-places.kav) | types | positive | on a `Decimal<digits: 4, places: 2>` |
 | [nest-in-product](nest-in-product.kav) | nest | positive | inside a product |
 | [chain-then-round](chain-then-round.kav) | chain | positive | clamp, then round |
 | [places-in-lambda](places-in-lambda.kav) | places | positive | inside a lambda given to `map` |

@@ -1,0 +1,18 @@
+// Rule: A `Decimal<digits: d, places: p>` has `abs`, `min`, `max` and `clamp`, which give the same type.
+// Spec: 2.1, 14.2
+// expect output: 3.50
+// expect output: 0.30
+// expect output: 1.25
+// expect output: 2.00
+
+fn main() {
+    const loss: Decimal<digits: 10, places: 2> = -3.50
+    const low: Decimal<digits: 10, places: 2> = 0
+    const high: Decimal<digits: 10, places: 2> = 0.30
+    const a: Decimal<digits: 10, places: 2> = 1.25
+    const b: Decimal<digits: 10, places: 2> = 2.00
+    print(loss.abs())
+    print(a.clamp(low, high))
+    print(a.min(b))
+    print(a.max(b))
+}
