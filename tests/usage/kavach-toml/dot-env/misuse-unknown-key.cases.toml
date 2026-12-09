@@ -5,7 +5,6 @@ about = "[env] has only file and vars, so {key} is an error that names them."
 spec = "10.11, 10.13"
 since = "1.0.0"
 source = "ai"
-known_bug = { "files" = "not built (spec 13.6)", "path" = "not built (spec 13.6)", "var" = "not built (spec 13.6)" }
 files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[env]\n{key} = {value}  # error: settings\n" }
 fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[env]\nvars = {{ PORT = \"8080\" }}\n" }
 template = """

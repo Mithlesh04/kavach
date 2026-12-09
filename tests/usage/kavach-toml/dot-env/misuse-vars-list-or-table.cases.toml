@@ -5,7 +5,6 @@ about = "A {kind} in [env.vars] is an error: a list is written as text and split
 spec = "10.13, 10.11"
 since = "1.0.0"
 source = "ai"
-known_bug = { "list" = "not built (spec 13.6)", "empty-list" = "not built (spec 13.6)", "inline-table" = "not built (spec 13.6)", "table" = "not built (spec 13.6)" }
 files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[env.vars]\n{line}\n" }
 fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[env.vars]\n{fixed}\n" }
 template = """

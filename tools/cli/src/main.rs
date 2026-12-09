@@ -170,6 +170,8 @@ fn cli() -> ExitCode {
         },
         // A setting that stops the check is a message too (spec 13.6).
         ["check", "--format", "json", path] => match kavach_pipeline::check_file(path, false) {
+            // C files a package can't use are a setting's message too.
+            Ok(c) if c_files_json(&c) => ExitCode::from(2),
             Ok(c) => match rooted(c) {
                 Ok(c) => {
                     print!("{}", kavach_ai::messages_json(&c));
@@ -311,6 +313,16 @@ pub(crate) fn read_as(path: &str, library: bool) -> Result<Compiled, ExitCode> {
         ExitCode::from(1)
     })?;
     rooted(compiled)
+}
+
+/// Whether C files of `c`'s project can't be used: then it printed why,
+/// as `kavach check --format json` does a setting's mistake (spec 13.6).
+fn c_files_json(c: &Compiled) -> bool {
+    let Some(Err(e)) = (c.config.root.as_deref()).map(kavach_driver::c_sources::of_project) else {
+        return false;
+    };
+    print!("{}", kavach_ai::unchecked_json(&e));
+    true
 }
 
 /// `compiled`, its project's build folder set and C files compiled.

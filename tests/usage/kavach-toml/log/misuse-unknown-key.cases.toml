@@ -5,7 +5,6 @@ about = "[log] has no key {key}, so writing it is an error that names the keys t
 spec = "10.11, 14.12"
 since = "1.0.0"
 source = "ai"
-known_bug = { "path" = "not built (spec 13.6)", "colour" = "not built (spec 13.6)", "format" = "not built (spec 13.6)", "max_files" = "not built (spec 13.6)" }
 files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[log]\n{key} = {value}  # error: settings\n" }
 fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[log]\n" }
 template = """

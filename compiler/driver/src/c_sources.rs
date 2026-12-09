@@ -44,9 +44,16 @@ pub fn of_project(top: &Path) -> Result<Vec<CPackage>, String> {
         let table: toml::Table = text
             .parse()
             .map_err(|e| format!("{}: {e}", file.display()))?;
-        if let Some(package) = of_package(&root, &table)
-            .map_err(|why| format!("`[c]` in {}: {why} (spec 10.7)", file.display()))?
-        {
+        if let Some(package) = of_package(&root, &table).map_err(|why| {
+            // A place the message names stays its last line.
+            let (why, at) = why.split_once("\n  --> ").unwrap_or((why.as_str(), ""));
+            let at = if at.is_empty() {
+                String::new()
+            } else {
+                format!("\n  --> {at}")
+            };
+            format!("`[c]` in {}: {why} (spec 10.7){at}", file.display())
+        })? {
             out.push(package);
         }
     }
@@ -66,10 +73,10 @@ fn of_package(root: &Path, table: &toml::Table) -> Result<Option<CPackage>, Stri
     let package = table.get("package");
     let field = |key: &str| package.and_then(|p| p.get(key));
     if field("unsafe").and_then(|v| v.as_bool()) != Some(true) {
-        return Err(
-            "C code is unchecked, so a package with C files needs `unsafe = true` in `[package]`"
-                .into(),
-        );
+        return Err(format!(
+            "C code is unchecked, so a package with C files needs `unsafe = true` in `[package]`{}",
+            crate::toml_places::place(root, "c", "sources").unwrap_or_default()
+        ));
     }
     let library = field("name").and_then(|v| v.as_str()).unwrap_or("");
     if library.is_empty() {

@@ -123,15 +123,16 @@ impl Default for AiConfig {
 
 impl AiConfig {
     /// An error for the settings that moved into the code.
-    pub(crate) fn moved(&self) -> Option<String> {
+    pub(crate) fn moved(&self) -> Option<(String, &'static str)> {
         let key = match (&self.model, &self.max_tokens) {
             (Some(_), _) => "model",
             (_, Some(_)) => "max_tokens",
             _ => return None,
         };
-        Some(format!(
+        let why = format!(
             "`{key}` in `[ai]` moved into the code: give the agent `model Model(name: \"…\")`, or a call `model:` (spec 8.4, decision 0056)"
-        ))
+        );
+        Some((why, key))
     }
 }
 
@@ -393,21 +394,43 @@ impl Config {
             let path = dir.join("kavach.toml");
             if let Ok(text) = std::fs::read_to_string(&path) {
                 let mut config = Config::parse_file(&text, &path)?;
-                if let Some(moved) = config.ai.moved() {
-                    return Err(format!("{moved}\n  --> {}", relative_path(&path)));
+                // Where the setting is written, or the file (spec 13.6).
+                let at = |section: &str, key: &str| {
+                    crate::toml_places::place(dir, section, key)
+                        .unwrap_or_else(|| format!("\n  --> {}", relative_path(&path)))
+                };
+                if let Some((moved, key)) = config.ai.moved() {
+                    return Err(format!("{moved}{}", at("ai", key)));
                 }
                 if config.package.tasks.is_some() {
                     return Err(format!(
-                        "`tasks` in `[package]` moved into the code: write `spawn thread …` or `spawn cores …` where a task should run another way; a plain `spawn` is a coroutine (spec 9.8, decision 0069)\n  --> {}",
-                        relative_path(&path)
+                        "`tasks` in `[package]` moved into the code: write `spawn thread …` or `spawn cores …` where a task should run another way; a plain `spawn` is a coroutine (spec 9.8, decision 0069){}",
+                        at("package", "tasks")
                     ));
                 }
-                let mut moved: Vec<&String> = config.agents.moved.keys().collect();
-                moved.sort();
-                if let Some(name) = moved.first() {
+                let mut moved: Vec<(&String, &toml::Value)> = config.agents.moved.iter().collect();
+                moved.sort_by_key(|(name, _)| *name);
+                if let Some((name, value)) = moved.first() {
+                    if !value.is_table() {
+                        return Err(format!(
+                            "unknown key `{name}` in [agents]: expected `folder`{}",
+                            at("agents", name.as_str())
+                        ));
+                    }
                     return Err(format!(
-                        "`[agents.{name}]` moved into the code: give agent `{name}` `settings AgentSettings(…)` (spec 8.5, decision 0060). `mode = \"observe\"` is `mode: AgentMode.Observe`; `audit_log`, `audit_format` and `audit_otlp` are `audit: Audit(file: \"…\", format: AuditFormat.JsonLines, otlp: true)`; `state` and `journal` are on by default, in `agents/{name}/`. `kavach.toml` keeps only `[agents] folder`\n  --> {}",
-                        relative_path(&path)
+                        "`[agents.{name}]` moved into the code: give agent `{name}` `settings AgentSettings(…)` (spec 8.5, decision 0060). `mode = \"observe\"` is `mode: AgentMode.Observe`; `audit_log`, `audit_format` and `audit_otlp` are `audit: Audit(file: \"…\", format: AuditFormat.JsonLines, otlp: true)`; `state` and `journal` are on by default, in `agents/{name}/`. `kavach.toml` keeps only `[agents] folder`{}",
+                        at("agents", name.as_str())
+                    ));
+                }
+                if let Err(why) = config.env.vars_as_text() {
+                    let name = why.split('`').nth(1).unwrap_or_default();
+                    return Err(format!("{why}{}", at("env.vars", name)));
+                }
+                let workspace = config.workspace.as_ref().and_then(|w| w.as_table());
+                if let Some(key) = workspace.and_then(|w| w.keys().find(|k| *k != "members")) {
+                    return Err(format!(
+                        "unknown key `{key}` in [workspace]: expected `members` (spec 10.14){}",
+                        at("workspace", key.as_str())
                     ));
                 }
                 if let Some(wrong) = config.run.wrong() {

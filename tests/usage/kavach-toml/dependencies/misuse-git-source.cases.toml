@@ -5,7 +5,6 @@ about = "A git source {about_text} is refused, so nothing is fetched."
 spec = "10.12, 10.11"
 since = "1.0.0"
 source = "ai"
-known_bug = { "http" = "not built (spec 13.6)", "git-protocol" = "not built (spec 13.6)", "ftp" = "not built (spec 13.6)", "token" = "not built (spec 13.6)" }
 needs = "net"
 files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies.money]\ngit = \"{url}\"  # error: settings\ntag = \"v1.0.0\"\n" }
 fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies.money]\ngit = \"https://github.com/example/money\"\ntag = \"v1.0.0\"\n" }

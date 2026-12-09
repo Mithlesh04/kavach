@@ -5,7 +5,6 @@ about = "[capabilities] has only the key default, so {key} is an error that name
 spec = "10.11, 8.1"
 since = "1.0.0"
 source = "ai"
-known_bug = { "defaults" = "not built (spec 13.6)", "allow" = "not built (spec 13.6)", "uses" = "not built (spec 13.6)" }
 files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[capabilities]\n{key} = [\"Console\"]  # error: settings\n" }
 fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[capabilities]\ndefault = [\"Console\"]\n" }
 template = """

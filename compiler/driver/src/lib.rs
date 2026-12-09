@@ -34,6 +34,7 @@ mod std_modules;
 mod std_table;
 mod tables;
 mod tensors;
+mod toml_places;
 mod type_unions;
 mod variants;
 mod version;

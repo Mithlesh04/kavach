@@ -5,7 +5,6 @@ about = "dir = \"{dir}\" {about_text}, so the dependency is refused."
 spec = "10.12, 10.11"
 since = "1.0.0"
 source = "ai"
-known_bug = { "slash-first" = "not built (spec 13.6)", "dash-first" = "not built (spec 13.6)", "dots-inside" = "not built (spec 13.6)", "dots-first" = "not built (spec 13.6)" }
 needs = "net"
 files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies.router]\ngit = \"https://github.com/example/rath\"\ntag = \"v1.0.0\"\ndir = \"{dir}\"  # error: settings\n" }
 fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies.router]\ngit = \"https://github.com/example/rath\"\ntag = \"v1.0.0\"\ndir = \"packages/router\"\n" }

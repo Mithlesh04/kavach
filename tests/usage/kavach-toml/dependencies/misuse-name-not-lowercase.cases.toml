@@ -5,7 +5,6 @@ about = "A dependency named {dep} is an error that names the entry: its name is 
 spec = "10.12, 10.11"
 since = "1.0.0"
 source = "ai"
-known_bug = { "Kit" = "not built (spec 13.6)", "KIT" = "not built (spec 13.6)", "my-kit" = "not built (spec 13.6)", "2kit" = "not built (spec 13.6)" }
 files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies.{dep}]  # error: settings\npath = \"libs/kit\"\n", "libs/kit/kavach.toml" = "[package]\nname = \"kit\"\nversion = \"0.1.0\"\n", "libs/kit/src/lib.kav" = "pub(out) fn ready() -> Bool {{\n    true\n}}\n" }
 fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies.kit]\npath = \"libs/kit\"\n" }
 template = """

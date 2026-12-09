@@ -5,7 +5,6 @@ about = "A git dependency with both {first} and {second} is an error that names 
 spec = "10.12, 10.11"
 since = "1.0.0"
 source = "ai"
-known_bug = { "tag-and-branch" = "not built (spec 13.6)", "tag-and-rev" = "not built (spec 13.6)", "branch-and-rev" = "not built (spec 13.6)" }
 needs = "net"
 files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies.money]  # error: settings\ngit = \"https://github.com/example/money\"\n{first} = \"{first_value}\"\n{second} = \"{second_value}\"\n" }
 fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies.money]\ngit = \"https://github.com/example/money\"\n{first} = \"{first_value}\"\n" }

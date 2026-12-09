@@ -16,6 +16,7 @@ use crate::fetch_checks::{is_commit, is_device_name, unsafe_url};
 use crate::git_fetch::{checkout, commit_of};
 use crate::lock_file::{Locked, lock_text, plain, read_lock};
 use crate::project::Source;
+use crate::toml_places::{dependency, place as toml_place};
 use std::path::{Path, PathBuf};
 
 /// Where a dependency comes from.
@@ -78,6 +79,11 @@ pub(crate) fn own_name(root: &Path) -> Option<String> {
     is_name(name).then(|| name.to_string())
 }
 
+/// The keys a dependency's entry may have (spec 10.11).
+const ENTRY_KEYS: [&str; 8] = [
+    "path", "git", "tag", "branch", "rev", "dir", "can", "unsafe",
+];
+
 /// The dependencies `root/kavach.toml` declares.
 fn declared(root: &Path) -> Result<Vec<Dep>, String> {
     let table = read_toml(root)?;
@@ -86,12 +92,15 @@ fn declared(root: &Path) -> Result<Vec<Dep>, String> {
     };
     let mut out = Vec::new();
     for (name, entry) in deps {
-        let wrong = |why: &str| {
+        // What is wrong, shown at `key` of the entry or at the entry.
+        let wrong_at = |key: Option<&str>, why: &str| {
             format!(
-                "dependency `{name}` in {}: {why}",
-                root.join("kavach.toml").display()
+                "dependency `{name}` in {}: {why}{}",
+                root.join("kavach.toml").display(),
+                dependency(root, name, key)
             )
         };
+        let wrong = |why: &str| wrong_at(None, why);
         if !is_name(name) {
             return Err(wrong(
                 "its name is used as a module name: lowercase letters, digits and `_`",
@@ -107,6 +116,13 @@ fn declared(root: &Path) -> Result<Vec<Dep>, String> {
                 "there is no package registry yet: give a `path` or `git` (spec 10.12)",
             ));
         };
+        if let Some(key) = t.keys().find(|k| !ENTRY_KEYS.contains(&k.as_str())) {
+            let known = ENTRY_KEYS.map(|k| format!("`{k}`")).join(", ");
+            return Err(wrong_at(
+                Some(key),
+                &format!("an entry has no key `{key}`: its keys are {known} (spec 10.11)"),
+            ));
+        }
         let text = |key: &str| t.get(key).and_then(|v| v.as_str()).map(str::to_string);
         let from = match (text("path"), text("git")) {
             (Some(p), None) => From::Path(root.join(p)),
@@ -119,7 +135,10 @@ fn declared(root: &Path) -> Result<Vec<Dep>, String> {
                     return Err(wrong("give at most one of `tag`, `branch` and `rev`"));
                 }
                 if let Some(why) = unsafe_url(&url) {
-                    return Err(wrong(&format!("can't fetch `{url}`: {why}")));
+                    return Err(wrong_at(
+                        Some("git"),
+                        &format!("can't fetch `{url}`: {why}"),
+                    ));
                 }
                 if let Some((kind, v)) = wants.first() {
                     let bad = if kind == "rev" {
@@ -128,7 +147,10 @@ fn declared(root: &Path) -> Result<Vec<Dep>, String> {
                         v.starts_with('-') || v.chars().any(char::is_control)
                     };
                     if bad {
-                        return Err(wrong(&format!("`{kind} = \"{v}\"` is not a {kind} name")));
+                        return Err(wrong_at(
+                            Some(kind.as_str()),
+                            &format!("`{kind} = \"{v}\"` is not a {kind} name"),
+                        ));
                     }
                 }
                 let dir = text("dir");
@@ -138,9 +160,12 @@ fn declared(root: &Path) -> Result<Vec<Dep>, String> {
                         || d.contains('\\')
                         || d.split('/').any(|p| p == ".." || is_device_name(p)))
                 {
-                    return Err(wrong(&format!(
-                        "`dir = \"{d}\"` must be a folder inside the repository, written with `/`"
-                    )));
+                    return Err(wrong_at(
+                        Some("dir"),
+                        &format!(
+                            "`dir = \"{d}\"` must be a folder inside the repository, written with `/`"
+                        ),
+                    ));
                 }
                 From::Git(url, wants.into_iter().next(), dir)
             }
@@ -154,18 +179,29 @@ fn declared(root: &Path) -> Result<Vec<Dep>, String> {
                 .map(|v| v.as_str().map(str::to_string))
                 .collect::<Option<_>>()
                 .ok_or_else(|| {
-                    wrong("`can` lists capability names as text, such as `can = [\"Net\"]`")
+                    wrong_at(
+                        Some("can"),
+                        "`can` lists capability names as text, such as `can = [\"Net\"]`",
+                    )
                 })?,
-            Some(_) => return Err(wrong("`can` is a list, such as `can = [\"Net\"]`")),
+            Some(_) => {
+                return Err(wrong_at(
+                    Some("can"),
+                    "`can` is a list, such as `can = [\"Net\"]`",
+                ));
+            }
         };
         if let Some(bad) = can.iter().find(|c| {
             !kavach_resolver::CAPABILITIES.contains(&c.as_str())
                 && !crate::grants::NARROW.contains(&c.as_str())
         }) {
             let known = kavach_resolver::CAPABILITIES.join(", ");
-            return Err(wrong(&format!(
-                "`{bad}` in `can` is not a capability: they are {known}, and `Fs.read` or `Fs.write` for part of `Fs` (spec 8.1)"
-            )));
+            return Err(wrong_at(
+                Some("can"),
+                &format!(
+                    "`{bad}` in `can` is not a capability: they are {known}, and `Fs.read` or `Fs.write` for part of `Fs` (spec 8.1)"
+                ),
+            ));
         }
         out.push(Dep {
             name: name.clone(),
@@ -258,17 +294,22 @@ pub fn resolve(top: &Path, fetch: bool) -> Result<Vec<Package>, String> {
             && (local.join(format!("{}.kav", dep.name)).is_file() || local.join(&dep.name).is_dir())
         {
             return Err(format!(
-                "the module `{0}` in src/ has the name of the dependency `{0}`: rename one of them (spec 10.2)",
-                dep.name
+                "the module `{0}` in src/ has the name of the dependency `{0}`: rename one of them (spec 10.2){1}",
+                dep.name,
+                toml_place(top, "dependencies", &dep.name).unwrap_or_default()
             ));
         }
         if let Some(seen) = found.iter().find(|p| p.name == dep.name) {
             if seen.root != root {
+                // Shown where the project names it, if it does.
+                let place = toml_place(top, "dependencies", &dep.name)
+                    .or_else(|| toml_place(&from_root, "dependencies", &dep.name));
                 return Err(format!(
-                    "two packages are named `{}` ({} and {}): rename one in its `[dependencies]`",
+                    "two packages are named `{}` ({} and {}): rename one in its `[dependencies]`{}",
                     dep.name,
                     seen.root.display(),
-                    root.display()
+                    root.display(),
+                    place.unwrap_or_default()
                 ));
             }
             continue;
@@ -289,9 +330,10 @@ pub fn resolve(top: &Path, fetch: bool) -> Result<Vec<Package>, String> {
             .unwrap_or(false);
         if own_unsafe && !dep.allow_unsafe {
             return Err(format!(
-                "dependency `{}` uses `unsafe` code: write `unsafe = true` in its entry in {} to allow it (spec 10.12)",
+                "dependency `{}` uses `unsafe` code: write `unsafe = true` in its entry in {} to allow it (spec 10.12){}",
                 dep.name,
-                from_root.join("kavach.toml").display()
+                from_root.join("kavach.toml").display(),
+                toml_place(&from_root, "dependencies", &dep.name).unwrap_or_default()
             ));
         }
         queue.extend(

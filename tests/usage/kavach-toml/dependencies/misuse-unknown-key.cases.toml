@@ -5,7 +5,6 @@ about = "A dependency entry has no key {key}, so writing it is an error that nam
 spec = "10.11, 10.12"
 since = "1.0.0"
 source = "ai"
-known_bug = { "version" = "not built (spec 13.6)", "folder" = "not built (spec 13.6)", "caps" = "not built (spec 13.6)", "optional" = "not built (spec 13.6)" }
 files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies.kit]\npath = \"libs/kit\"\n{key} = {value}  # error: settings\n", "libs/kit/kavach.toml" = "[package]\nname = \"kit\"\nversion = \"0.1.0\"\n", "libs/kit/src/lib.kav" = "pub(out) fn ready() -> Bool {{\n    true\n}}\n" }
 fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies.kit]\npath = \"libs/kit\"\n" }
 template = """
