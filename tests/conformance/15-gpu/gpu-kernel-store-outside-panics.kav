@@ -3,6 +3,8 @@
 // Checks: misuse
 // expect panic
 // expect stderr: panic: contract failed: require x >= 0 and y >= 0 and Int(x) < self.width and Int(y) < self.height
+// expect stderr:   at gpu-kernel-store-outside-panics.kav:12
+// expect stderr:   inside std/gpu.kav:426
 
 use std.gpu
 
