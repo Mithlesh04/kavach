@@ -1,0 +1,22 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.gpu.modes (spec 14.24.1, 14.24.2): the modes screens, frames and
+// canvases are made or drawn in. `std.gpu` brings this in and gives
+// each name as its own: `Present.Mailbox`, `Mask.Inside`.
+
+/// How a screen shows its frames (spec 14.24.2): at the screen's
+/// refresh, waiting for it; the newest picture at the refresh, not
+/// waiting; or each picture at once, which may tear. A mode the GPU
+/// lacks falls back to the one before it.
+pub type Present = Vsync | Mailbox | Immediate
+
+/// How a draw uses its frame's mask (spec 14.24.1): not at all; marking
+/// the pixels it covers, colouring none; or drawing only inside, or only
+/// outside, the marked pixels.
+pub type Mask = Off | Write | Inside | Outside
+
+/// What a canvas keeps for each pixel (spec 14.24.1): 8-bit sRGB
+/// bytes; 16-bit floats; or 11- and 10-bit floats, with no opacity.
+pub type PixelFormat = Srgb8 | Float16 | Float11
