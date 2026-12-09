@@ -5,7 +5,7 @@
 use std.vec
 
 gpu fn undo(m: Mat4<Float32>, v: Vec4<Float32>) -> Vec4<Float32> {
-    const u = m.inverse()           // error: a `Mat4<Float32>?` isn't a GPU type
+    const u = m.inverse()           // error: this is a `Mat4<Float32>?`, and a `gpu fn` works with
     v
 }
 
