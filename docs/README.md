@@ -31,7 +31,8 @@
 | 25 | [architecture/memcheck.md](architecture/memcheck.md) | The native runtime run under AddressSanitizer, Valgrind, ThreadSanitizer and Miri: how to run them, what they found and fixed, and what is left |
 | 26 | [architecture/gpu-buffers-options.md](architecture/gpu-buffers-options.md) | Options for a maintainer for the game engine's GPU asks: buffers, atomics, compute kernels and kept vertex data, with a recommendation each |
 | 27 | [architecture/usage-tests.md](architecture/usage-tests.md) | How the usage tests are read, expanded, run, indexed and exported as a dataset (planned) |
-| 28 | [decisions/](decisions/README.md) | Why big decisions were made |
+| 28 | [architecture/game-engine-split.md](architecture/game-engine-split.md) | What Kavach holds for games and what the game engine holds: each game feature's layer, and what is missing |
+| 29 | [decisions/](decisions/README.md) | Why big decisions were made |
 
 ## Folders
 
