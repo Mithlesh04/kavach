@@ -297,17 +297,20 @@ fn image_base(_: usize) -> Option<usize> {
 }
 
 /// The name table `set_functions` takes, for `functions`: each one's own
-/// name (a method's without its type, as the interpreter knows it) and
-/// the program line it starts on.
+/// name (`shown_name`) and the program line it starts on.
 pub fn names_text(functions: &[kavach_kir::Function]) -> String {
     functions
         .iter()
-        .map(|f| {
-            let last = f.name.rsplit(' ').next().unwrap_or(&f.name);
-            let own = last.rsplit('.').next().unwrap_or(last);
-            format!("{own}\t{}\n", f.line)
-        })
+        .map(|f| format!("{}\t{}\n", shown_name(&f.name), f.line))
         .collect()
+}
+
+/// A function's own name, as a crash report and the symbol file beside a
+/// built program (spec 10.5) show it: a method's without its type, as the
+/// interpreter knows it.
+pub fn shown_name(name: &str) -> &str {
+    let last = name.rsplit(' ').next().unwrap_or(name);
+    last.rsplit('.').next().unwrap_or(last)
 }
 
 #[cfg(test)]

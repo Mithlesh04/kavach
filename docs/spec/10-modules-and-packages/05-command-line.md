@@ -190,3 +190,19 @@ hello
 Some antivirus tools distrust programs that unpack themselves, which is why packing is asked for, not done by default.
 
 A built program also carries which runtime operations its compiler knew. Linked with a runtime library from another Kavach (an old copy, or `KAVACH_RUNTIME_LIB` pointing at one), it stops at its start with exit code 2 and a message saying so, instead of calling the wrong operations.
+
+**Symbols for profilers and debuggers.** Every program and library `kavach build` writes has a symbol file beside it, with no flag: `game.pdb` beside `game.exe` on Windows, which Visual Studio, WinDbg, PIX, RenderDoc and Superluminal read, and `game.debug` beside `game` on Linux, which perf, gdb and `addr2line` read. With it, a profiler or a debugger names each of the program's functions and the line each machine instruction came from. The executable holds only the symbol file's name and a value that ties the two together, so it is as small as before, runs the same, and is shipped without the symbol file. A choice for a maintainer's review: always, rather than only with a `--debug` flag ([decision 0205](../../decisions/0213-symbols-beside-the-program.md)).
+
+```
+$ kavach build game.kav
+built game
+$ ls
+game  game.debug  game.kav
+$ perf record ./game && perf report    # Kavach's functions, by name and line
+```
+
+- A function is named as a crash report names it (14.30): `fib`, a method without its type, in the symbol table (which perf reads) as in the line tables. Where two functions have one name, or a function has a name the system's code has (`main`), the symbol adds the function's number after a dot (`main.0`). Each instruction keeps its line through LLVM's optimizations; code a call was inlined into shows both the call's line and the inlined function's.
+- Line tables only: a debugger shows where the program is, steps through its lines and stops at a line, but doesn't show values yet.
+- A program built with Cranelift (one LLVM can't build yet, or `KAVACH_BACKEND=cranelift`, 10.11) gets a symbol file with symbol names but no lines yet.
+- On Windows the program names its PDB by its full path, so a tool finds it wherever the program runs; on Linux a tool looks beside the program, so a program packed with `--compress`, which runs from the cache folder, needs the tool pointed at `game.debug` (gdb's `symbol-file`). A bundle (10.17) has the symbol file beside the program inside it.
+- macOS: not written yet (it needs `dsymutil`'s `.dSYM` folder).

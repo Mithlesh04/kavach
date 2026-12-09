@@ -230,7 +230,7 @@ impl Module {
 }
 
 /// Bytes as the inside of an LLVM `c"…"` string.
-fn escape(bytes: &[u8]) -> String {
+pub(crate) fn escape(bytes: &[u8]) -> String {
     let mut s = String::new();
     for &b in bytes {
         if b.is_ascii_graphic() && b != b'"' && b != b'\\' || b == b' ' {

@@ -17,7 +17,8 @@ impl FnEmit<'_> {
         b.value.as_deref().and_then(|v| self.expr(v))
     }
 
-    pub(crate) fn expr(&mut self, e: &Expr) -> Option<String> {
+    /// `e`'s value; `expr` (`debug.rs`) marks its line first.
+    pub(crate) fn expr_here(&mut self, e: &Expr) -> Option<String> {
         if let Some(v) = self.data_expr(e) {
             return v;
         }

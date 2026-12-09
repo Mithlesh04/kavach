@@ -15,6 +15,7 @@ mod bytes;
 mod calls;
 mod check;
 mod data;
+mod debug;
 mod expr;
 mod func;
 mod heap;
@@ -62,10 +63,13 @@ pub fn build(program: &Program, out: &Path, exe: kavach_link::Exe) -> Result<(),
     let mut clock = kavach_times::Clock::start();
     let ir = emit(program);
     // For work on the compiler: `KAVACH_LLVM_IR=1` prints the IR before
-    // LLVM optimizes it (like `KAVACH_CLIF` for Cranelift).
+    // LLVM optimizes it (like `KAVACH_CLIF` for Cranelift), its lines
+    // still as markers.
     if std::env::var_os("KAVACH_LLVM_IR").is_some() {
         eprintln!("{ir}");
     }
+    // The line tables of the symbol file beside the program (spec 10.5).
+    let ir = debug::attach(&ir, program);
     let dir = kavach_link::build_folder("kavach-llvm");
     let built = compile(&bin, &dir, &ir, out, &c_libraries(program), exe, &mut clock);
     let _ = std::fs::remove_dir_all(&dir);

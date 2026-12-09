@@ -14,6 +14,7 @@ mod hardening;
 mod link;
 pub mod opens;
 pub mod resources;
+mod symbols;
 
 pub use app_info::AppInfo;
 pub use c_files::{CFiles, bundled_libraries, set_c_files, shared_library};

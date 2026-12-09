@@ -165,7 +165,8 @@ pub fn link(object: &Path, out: &Path, libs: &[String], exe: Exe) -> Result<(), 
             .args(&c_objects)
             .arg(&res)
             .arg(&lib)
-            .args(WINDOWS_LIBS);
+            .args(WINDOWS_LIBS)
+            .args(crate::symbols::windows_options(out));
         cmd.args(libs.iter().map(|l| format!("{l}.lib")));
         cmd.args(crate::c_files::cpp_runtime());
     } else {
@@ -177,13 +178,14 @@ pub fn link(object: &Path, out: &Path, libs: &[String], exe: Exe) -> Result<(), 
         cmd.args(libs.iter().map(|l| format!("-l{l}")));
         cmd.args(crate::c_files::cpp_runtime());
         if cfg!(target_os = "linux") {
-            // Drops the runtime code the program never calls, and the
-            // runtime's debug information, as the Windows linker does
-            // (decision 0024).
-            cmd.args(["-Wl,--gc-sections", "-s", "-lpthread", "-ldl", "-lm"]);
+            // Drops the runtime code the program never calls, as the
+            // Windows linker does (decision 0024). The debug information
+            // goes to the symbol file after (`symbols.rs`).
+            cmd.args(["-Wl,--gc-sections", "-lpthread", "-ldl", "-lm"]);
         }
     }
-    run(cmd).and_then(|()| made(out))
+    run(cmd).and_then(|()| made(out))?;
+    crate::symbols::split(out)
 }
 
 /// Moves an old program at `out` out of the linker's way on Windows. A
@@ -276,6 +278,7 @@ pub fn link_library(
             .args(&c_objects)
             .arg(&lib)
             .args(WINDOWS_LIBS);
+        cmd.args(crate::symbols::windows_options(out));
         cmd.args(exports.iter().map(|e| format!("/EXPORT:{e}")));
         cmd.args(libs.iter().map(|l| format!("{l}.lib")));
         cmd.args(crate::c_files::cpp_runtime());
@@ -300,7 +303,8 @@ pub fn link_library(
             ]);
         }
     }
-    run(cmd).and_then(|()| made(out))
+    run(cmd).and_then(|()| made(out))?;
+    crate::symbols::split(out)
 }
 
 /// Whether the linker left `out` where it was asked to: a build never

@@ -70,6 +70,9 @@ pub(crate) struct FnEmit<'a> {
     /// Retains not written yet (`heap.rs`): a release of the same value
     /// before anything that could see or change a count cancels both.
     pub(crate) retains: Vec<String>,
+    /// The program line the instructions written now come from, for the
+    /// line tables (`debug.rs`).
+    pub(crate) line: u32,
 }
 
 /// The name of program function `i`.
@@ -110,6 +113,7 @@ impl<'a> FnEmit<'a> {
             pads: Vec::new(),
             never_panics: false,
             retains: Vec::new(),
+            line: f.line,
         }
     }
 
@@ -152,6 +156,8 @@ impl<'a> FnEmit<'a> {
         }
         let personality = if self.invoked {
             self.unwind = false;
+            // The blocks a panic unwinds through: the function's own line.
+            self.at_line(f.line);
             self.cleanup()
         } else {
             String::new()
@@ -215,6 +221,13 @@ impl<'a> FnEmit<'a> {
             self.open = false;
         }
         let _ = writeln!(self.out, "  {text}");
+    }
+
+    /// A marker of the program line the next instructions come from
+    /// (`debug.rs`). Retains not written yet stay so: a retain and a
+    /// release still cancel across it.
+    pub(crate) fn mark(&mut self, line: &str) {
+        let _ = writeln!(self.out, "{line}");
     }
 
     /// A line of the body as it is (the unwind block's).

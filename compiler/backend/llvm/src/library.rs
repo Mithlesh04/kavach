@@ -63,6 +63,7 @@ pub fn build_library(
     if std::env::var_os("KAVACH_LLVM_IR").is_some() {
         eprintln!("{ir}");
     }
+    let ir = crate::debug::attach(&ir, program);
     let dir = kavach_link::build_folder("kavach-llvm-lib");
     let built = compile(&bin, &dir, &ir, out, program, free_name, last_error_name);
     let _ = std::fs::remove_dir_all(&dir);
