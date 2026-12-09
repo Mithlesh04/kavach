@@ -17,7 +17,6 @@ test "{func} on the disk in memory" uses Fs with Fs = fake {
 }
 '''
 expect_test = "pass"
-known_bug = { "std.fs.set_read_only" = "not built (spec 11.5)", "std.fs.set_permissions" = "not built (spec 11.5)", "std.fs.symlink" = "not built (spec 11.5)" }
 columns = ["func", "act", "check"]
 rows = [
   ["std.fs.set_read_only",   'try fs.set_read_only("notes/today.txt", true)',     '(try fs.info("notes/today.txt")).read_only'],
