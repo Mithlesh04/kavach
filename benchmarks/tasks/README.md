@@ -7,7 +7,7 @@ Tasks that only compute, run one by one and with `parallel_map` ([spec 9](../../
 | [kavach/parallel-map.kav](kavach/parallel-map.kav) | Eight sums of 150 million rounds each: `map`, then `parallel_map` |
 | [cpp/parallel-map.cpp](cpp/parallel-map.cpp) | The same in C++: one by one, then a `std::thread` per sum |
 | [kavach/shared.kav](kavach/shared.kav) | What `Shared.get` and `update` cost ([spec 6.2](../../docs/spec/06-memory.md#62-level-2-shared-state)), against a plain variable doing the same work: on one task, beside busy `spawn cores` workers, and from many workers at once |
-| [kavach/file-reads.kav](kavach/file-reads.kav) | 2,000 small files read with `fs.read_bytes`: one by one, then a task per file ([spec 9.7](../../docs/spec/09-concurrency.md#97-taking-turns)) |
+| [kavach/file-reads.kav](kavach/file-reads.kav) | 2,000 small files read with `fs.read_bytes`: one by one, then a task per file ([spec 9.7](../../docs/spec/09-concurrency/07-taking-turns.md)) |
 
 ## Results
 
