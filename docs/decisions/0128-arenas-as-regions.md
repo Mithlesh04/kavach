@@ -42,3 +42,5 @@ fn parse_all(lines: [String]) -> Summary {
 ## Outcome
 
 The proof came first (2026-11-18, [benchmarks/arenas](../../benchmarks/arenas/README.md)): Kavach's plain `{ }` already beat C++ with `std::pmr::monotonic_buffer_resource` (`tokens` 353 ms against 725, `frames` 44 against 151), and most of `tokens`' time was scanning and copying, not allocating, so a 2× gain over `{ }` was unlikely. As point 6 provides, a maintainer chose again on 2026-11-18: `arena` stays as it was, the escape check and the wait for its tasks, with no region. A program whose profile shows allocation as the bottleneck reopens it.
+
+- **2026-12-09:** measured, [benchmarks/arenas](../../benchmarks/arenas/README.md) `scratch`: allocation is 2–7% of a game frame; no region.
