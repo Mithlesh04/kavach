@@ -238,44 +238,47 @@ An executable from `kavach build` holds the program and Kavach's run time, so a 
 | | Windows | Linux |
 |---|---|---|
 | Processor | x86-64 | x86-64 |
-| Lowest system | Windows 10 | glibc <MEASURE>, the version on the machine that built the program, or newer (below) |
-| Libraries it is linked with | only Windows' own DLLs | <MEASURE: `readelf -d`> |
+| Lowest system | Windows 10 | glibc 2.34 when built on Ubuntu 22.04: the version of the machine that built the program, or a little older (below) |
+| Libraries it is linked with | only Windows' own DLLs | `libc.so.6`, `libm.so.6`, `libgcc_s.so.1` and the loader `ld-linux-x86-64.so.2`, which every system with glibc has |
 | Libraries a window program also opens | Windows' own DLLs, and the GPU driver's | X11 or Wayland, Vulkan or OpenGL, and the others in the table below, each only when it is used |
 
 ### Windows
 
-The Windows numbers were read with `dumpbin` from programs Kavach built on 2026-12-08 (commit `fe825f23`).
+The Windows numbers were read with `dumpbin` from programs Kavach built on 2026-12-09 (Kavach at commit `15541468`), on Windows 11.
 
 - **No Visual C++ redistributable.** The start-up code of the C run time and `vcruntime` are linked into the program, so it doesn't need `VCRUNTIME140.dll`, which a fresh Windows may lack. The Universal C Run Time (`api-ms-win-crt-*.dll`) stays a DLL: it is part of every Windows from 10 on.
-- **Windows 10 or newer.** The program calls functions older Windows lack, `WaitOnAddress`, `ProcessPrng` and `CreateWaitableTimerExW` among them, and its manifest (10.5) names Windows 10. The executable's header says 6.00 (Windows Vista), but that is only the linker's default: Windows 7, 8 and 8.1 aren't supported (for a maintainer's review).
+- **Windows 10 or newer.** The program calls functions older Windows lack, `WaitOnAddress`, `ProcessPrng` and `CreateWaitableTimerExW` among them, and its manifest (10.5) names Windows 10. The executable's header says 6.00 (Windows Vista), but that is only the linker's default: Windows 7, 8 and 8.1 aren't supported (accepted by a maintainer, 2026-12-09).
 - **The DLLs it imports** (`dumpbin /dependents`) all come with Windows. A program imports only what it calls. Every program imports `kernel32.dll`, `ntdll.dll`, `bcryptprimitives.dll`, `api-ms-win-core-synch-l1-2-0.dll` and the Universal C Run Time; a program that uses more imports more:
 
 | A program that… | Also imports |
 |---|---|
 | prints and ends | nothing more |
 | connects over the network (14.10) | `ws2_32.dll`, `mswsock.dll`, `bcrypt.dll`, `crypt32.dll`, `advapi32.dll` |
-| shows a window and draws its own pixels (14.22.5) | `user32.dll`, `gdi32.dll`, `imm32.dll`, `uxtheme.dll`, `dwmapi.dll`, `ole32.dll`, `shell32.dll`, `advapi32.dll` |
-| draws with the GPU (14.24) | the above, and `dxgi.dll`, `opengl32.dll`, `setupapi.dll`, `oleaut32.dll`, `psapi.dll`, `pdh.dll`, `netapi32.dll`, `iphlpapi.dll` |
+| shows a window and draws its own pixels (14.22.5) | `user32.dll`, `gdi32.dll`, `imm32.dll`, `uxtheme.dll`, `dwmapi.dll`, `ole32.dll`, `oleaut32.dll`, `combase.dll`, `shell32.dll`, `advapi32.dll`, and `uiautomationcore.dll` for screen readers (14.22.8) |
+| draws with the GPU (14.24) | the above, and `dxgi.dll`, `opengl32.dll`, `setupapi.dll`, `psapi.dll`, `pdh.dll`, `netapi32.dll`, `iphlpapi.dll`, `api-ms-win-core-winrt-l1-1-0.dll` |
 | plays sound (14.27) | `ole32.dll`, `oleaut32.dll`, `combase.dll`, `mmdevapi.dll`, `api-ms-win-core-winrt-error-l1-1-0.dll` |
 | reads game controllers (14.26) | `user32.dll`, `gdi32.dll`, `ole32.dll`, `oleaut32.dll`, `shell32.dll`, `advapi32.dll`, `winmm.dll`, `cfgmgr32.dll`, and two more C run time DLLs |
-| opens a file dialog (14.30) | `user32.dll`, `ole32.dll`, `combase.dll`, `shell32.dll` |
+| opens a file dialog (14.30) | the same as a program that draws with the GPU |
 
-- **What a program that draws loads as it runs.** Drawing loads Direct3D 12 (`d3d12.dll`, and `d3dcompiler_47.dll` for its shaders) or Vulkan (`vulkan-1.dll`) when it starts. All of them come with Windows 10, apart from Vulkan, which comes with the GPU's driver. With no usable GPU, drawing falls back to WARP, Windows' own software GPU (14.24.2). A `dxcompiler.dll` the program finds beside it or on `PATH` is used instead of `d3dcompiler_47.dll`; it is never needed. This list is read from the code of `wgpu`, the library Kavach draws with, not yet from a running program on a fresh Windows.
+- **What a program that draws loads as it runs.** Drawing loads Direct3D 12 (`d3d12.dll`, `d3d12core.dll`, and `d3dcompiler_47.dll` for its shaders), Vulkan (`vulkan-1.dll`) and the GPU driver's own DLLs when it starts. All of them come with Windows 10, apart from Vulkan and the driver's DLLs, which come with the GPU's driver. With no usable GPU, drawing falls back to WARP, Windows' own software GPU (`d3d10warp.dll`, 14.24.2). A `dxcompiler.dll` the program finds beside it or on `PATH` is used instead of `d3dcompiler_47.dll`; it is never needed. This list was read from a running program on Windows 11 with an NVIDIA and an Intel GPU, not yet on a fresh Windows.
 
 ### Linux
 
-- **glibc.** A Linux program needs the GNU C library, at least the version it was linked against: the newest `GLIBC_` version among its symbols (`objdump -T`). That depends on the machine `kavach build` runs on, not on the program. Built on <MEASURE: system, glibc>, a program needs glibc <MEASURE> or newer.
-- **Checked on old systems:** <MEASURE: built on X, runs or fails on Debian 11 (glibc 2.31) and Ubuntu 20.04 (glibc 2.31), with the loader's message>. To run on an older system, build the program on the oldest system it must run on.
-- **musl** (Alpine Linux) runs no Kavach program: they all need glibc.
-- **Libraries opened when used.** A program doesn't link the desktop's libraries. It opens them with `dlopen` the first time it uses them, so the same program runs on a server with no desktop, and only the call that needs a missing library fails, with an ordinary error:
+The Linux numbers were read on 2026-12-09 from programs Kavach built on Ubuntu 22.04 (glibc 2.35), and run in Docker images of other systems.
+
+- **Its libraries** (`readelf -d`) are the same for every program: `libc.so.6`, `libm.so.6`, `libgcc_s.so.1` and the loader `ld-linux-x86-64.so.2`. Nothing else is linked, whatever the program uses.
+- **glibc.** A Linux program needs the GNU C library, at least the newest `GLIBC_` version among its symbols (`objdump -T`). That depends on the glibc of the machine `kavach build` runs on, not on the program. Built on Ubuntu 22.04 (glibc 2.35), a program needs glibc 2.34 or newer: `pthread_create`, `dlsym` and `__libc_start_main` carry 2.34, the version that moved the thread library into the C library.
+- **Checked on other systems.** The program built on Ubuntu 22.04 runs on Debian 12 (glibc 2.36), Ubuntu 22.04 (2.35) and Fedora 41 (2.40). It doesn't start on Debian 11 or Ubuntu 20.04 (glibc 2.31); the loader says `version 'GLIBC_2.34' not found (required by ./hello)`, and the same for 2.32 and 2.33. To run on an older system, build the program on the oldest system it must run on.
+- **musl** (Alpine Linux) runs no Kavach program: they all need glibc. On Alpine 3.20 the system can't start one at all, as the glibc loader it names isn't there.
+- **Libraries opened when used.** A program doesn't link the desktop's libraries. It opens them with `dlopen` the first time it uses them, so the same program runs on a server with no desktop, and only the call that needs a missing library fails, with an ordinary error. On Debian 12 and Fedora 41 with none of them installed, `window.open` gives `Unavailable` ("Failed to load one of xlib's shared libraries") and `audio.voice()` gives `Unavailable` (`libasound.so.2` can't be loaded), and the program goes on:
 
 | Used for | Libraries it opens |
 |---|---|
-| A window on X11 (14.22) | <MEASURE: `libX11.so.6`, `libXcursor.so.1`, `libXrandr.so.2`, `libXi.so.6`, `libxkbcommon.so.0`, `libxkbcommon-x11.so.0`, …> |
-| A window on Wayland | `libwayland-client.so.0`, `libwayland-cursor.so.0`, `libxkbcommon.so.0` <MEASURE> |
-| Drawing with the GPU (14.24) | `libvulkan.so.1`, and the driver it names; `libEGL.so.1` for OpenGL <MEASURE> |
+| A window on X11 (14.22) | `libX11.so.6`, `libX11-xcb.so.1`, `libXcursor.so.1`, `libXi.so.6`, `libxkbcommon-x11.so.0` |
+| A window on Wayland | `libwayland-client.so.0` and `libxkbcommon.so.0`, and `libwayland-egl.so.1` when it draws with OpenGL. Read from the code of `winit` and `wgpu`, not yet from a running program |
+| Drawing with the GPU (14.24) | `libvulkan.so.1`, which loads the GPU driver's own library, and `libEGL.so.1` for OpenGL. It also looks for `librenderdoc.so`, a debugging tool, and goes on without it |
 | Sound (14.27) | `libasound.so.2` (decision 0151) |
-| A file dialog (14.30) | `libdbus-1.so.3`, for the desktop portal; without it, the `zenity` program <MEASURE> |
-| Game controllers (14.26) | <MEASURE: `libudev.so.1`?> |
+| A file dialog (14.30) | `libdbus-1.so.3`, for the desktop portal; without it or the portal, the dialog runs the `zenity` program |
+| Game controllers (14.26) | `libudev.so.1` |
 
-  The table lists what a program opened under `LD_DEBUG=libs` on <MEASURE: system, X server>; the libraries those load in turn are left out.
+  The table lists the libraries each program opened itself, read with `LD_DEBUG=files` on Ubuntu 22.04 with an X server (Xvfb) and Mesa's software Vulkan; the libraries those load in turn are left out. A window's pixels (`win.present`, 14.22.5) need Wayland: on X11 they give `Unavailable` (decision 0157).
