@@ -1,0 +1,12 @@
+// Rule: Telling screen readers what is in a window needs `Window`.
+// Spec: 14.22.8, 8.1
+// expect compile error
+
+use std.window
+
+pub fn tell(win: AppWindow) uses Input {
+    win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window)])      // error: `tell` uses Window (through `set_accessibility`), but its `uses` clause doesn't list it
+}
+
+fn main() {
+}

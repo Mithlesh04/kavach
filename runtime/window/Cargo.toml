@@ -16,6 +16,9 @@ winit = "0.30"
 softbuffer = { version = "0.4", default-features = false, features = ["wayland", "wayland-dlopen"] }
 # The desktop's preferences, only read (spec 14.22.4, decision 0155).
 kavach-runtime-process = { path = "../process" }
+# A window's accessibility tree, in the shape screen readers are given
+# it (spec 14.22.8, decision 0204).
+accesskit = { version = "0.25", default-features = false }
 
 # Dragging files and text out of a window on Windows (spec 14.22.7,
 # decision 0203): OLE's `DoDragDrop`, called by hand. No new crate:

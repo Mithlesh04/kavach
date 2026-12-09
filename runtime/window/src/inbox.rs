@@ -42,6 +42,8 @@ pub(crate) struct Inbox {
     /// The state the program was last told, as `events::NORMAL` and the
     /// rest (spec 14.22.6).
     pub(crate) state: i64,
+    /// The tree screen readers are told of (spec 14.22.8).
+    pub(crate) access: crate::access::AccessTree,
 }
 
 impl Inbox {

@@ -1,0 +1,10 @@
+// Rule: Under `kavach test`, `update_accessibility` before `set_accessibility` is a panic, as on a real window, so the test fails.
+// Spec: 14.22.8
+// expect test fail
+
+use std.window
+
+test "a change to no tree" uses Window with Window = fake {
+    const win = try window.open("Notes", 640, 480)
+    win.update_accessibility([AccessNode(id: 4, role: AccessRole.Button, name: "Save")])
+}

@@ -372,11 +372,13 @@ fn f(e: Event) {}",
                 // Gamepad events come to windows (spec 14.26), and so do
                 // the desktop's preferences (spec 14.22.4); every window
                 // can be given pixels (spec 14.22.5), has a state (spec
-                // 14.22.6) and drags data out (spec 14.22.7).
+                // 14.22.6), drags data out (spec 14.22.7) and tells
+                // screen readers what is in it (spec 14.22.8).
                 vec![
                     "std.window",
                     "std.window.desktop",
                     "std.window.pixels",
+                    "std.window.access",
                     "std.window.drag",
                     "std.window.state",
                     "std.window.decoding",

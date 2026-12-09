@@ -166,3 +166,14 @@ AudioPosition,
 /// (`runtime/native/src/rt_window.rs`).
 WindowDragOut,
     std window.drag_out_id(id: Int, files: [String], text: String) -> Int
+/// `win.set_accessibility(tree)` and `update_accessibility(nodes)` (spec
+/// 14.22.8): window `a`'s accessibility tree, whole when the numbers `b`
+/// start with 1, the changed nodes when with 0, the names and values `c`
+/// (both owned); a broken tree is a panic. Then the tree kept, as numbers
+/// and as texts (`runtime/native/src/rt_window.rs`).
+WindowAccess,
+    std window.access_id(id: Int, numbers: [Float], texts: [String])
+WindowAccessNumbers,
+    std window.access_numbers_id(id: Int) -> [Float]
+WindowAccessTexts,
+    std window.access_texts_id(id: Int) -> [String]

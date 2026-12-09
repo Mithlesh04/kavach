@@ -183,6 +183,33 @@ crate::rt_data::entry!(kv_rt_window, |op, a, b, c, code, line| {
             release(c);
             win::drag_out(a, &files, &text)
         }
+        // `b` the numbers and `c` the names and values of the nodes,
+        // both owned: window `a`'s accessibility tree (spec 14.22.8).
+        RtOp::WindowAccess => {
+            let numbers: Vec<f64> = (crate::heap::slots(b).iter())
+                .map(|s| f64::from_bits(*s))
+                .collect();
+            release(b);
+            let texts = crate::rt_net::texts_of(c);
+            release(c);
+            match win::set_access(a, &numbers, &texts) {
+                Ok(()) => 0,
+                Err(why) => {
+                    crate::rt::panic_with(&format!("a broken accessibility tree: {why}"), line)
+                }
+            }
+        }
+        RtOp::WindowAccessNumbers => {
+            let numbers = win::access_numbers(a).iter().map(|f| f.to_bits()).collect();
+            alloc_slots(type_of(code), 0, numbers)
+        }
+        RtOp::WindowAccessTexts => {
+            let t = item(code);
+            let texts = (win::access_texts(a).into_iter())
+                .map(|s| new_str(s, t) as u64)
+                .collect();
+            alloc_slots(type_of(code), 0, texts)
+        }
         _ => {
             win::close(a);
             0

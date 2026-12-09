@@ -1,0 +1,14 @@
+// Rule: Under `kavach test`, two `Focused` nodes in one call are a panic, as on a real window, so the test fails.
+// Spec: 14.22.8
+// expect test fail
+
+use std.window
+
+test "two nodes have the keyboard" uses Window with Window = fake {
+    const win = try window.open("Notes", 640, 480)
+    win.set_accessibility([
+        AccessNode(id: 1, role: AccessRole.Window, children: [2, 3]),
+        AccessNode(id: 2, role: AccessRole.TextInput, states: [AccessState.Focused]),
+        AccessNode(id: 3, role: AccessRole.Button, states: [AccessState.Focused]),
+    ])
+}

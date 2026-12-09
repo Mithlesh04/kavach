@@ -1,0 +1,37 @@
+// Rule: `set_accessibility(tree)` keeps a window's tree, which `accessibility()` reads back, each node before its children; `update_accessibility(nodes)` replaces nodes by id, adds new ones, leaves out the nodes no longer reached, and moves `Focused`; on a closed window they do nothing and `accessibility()` gives `[]`.
+// Spec: 14.22.8, 11.5
+// expect test pass
+
+use std.window
+
+fn ids(win: AppWindow) -> [Int] uses Window {
+    win.accessibility().map(n => n.id)
+}
+
+test "the tree is kept, changed and read back" uses Window with Window = fake {
+    const win = try window.open("Notes", 640, 480)
+    assert win.accessibility() == []
+    const save = AccessNode(id: 4, role: AccessRole.Button, name: "Save", states: [AccessState.Focused], bounds: (x: 8.0, y: 400.0, width: 80.0, height: 32.0))
+    win.set_accessibility([
+        AccessNode(id: 1, role: AccessRole.Window, name: "Notes", children: [2, 4]),
+        save,
+        AccessNode(id: 2, role: AccessRole.List, name: "Files", children: [3]),
+        AccessNode(id: 3, role: AccessRole.ListItem, name: "a.txt", states: [AccessState.Selected]),
+        AccessNode(id: 9, role: AccessRole.Label, name: "not reached"),
+    ])
+    assert ids(win) == [1, 2, 3, 4]
+    assert win.accessibility()[3] == save
+    // A new item in the list, which takes the keyboard from Save.
+    win.update_accessibility([
+        AccessNode(id: 2, role: AccessRole.List, name: "Files", children: [3, 5]),
+        AccessNode(id: 5, role: AccessRole.ListItem, name: "b.txt", states: [AccessState.Focused]),
+    ])
+    assert ids(win) == [1, 2, 3, 5, 4]
+    assert win.accessibility()[4].states == []
+    // The list taken away, with its items.
+    win.update_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: "Notes", children: [4])])
+    assert ids(win) == [1, 4]
+    win.close()
+    win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window)])
+    assert win.accessibility() == []
+}

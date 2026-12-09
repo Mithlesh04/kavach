@@ -307,6 +307,14 @@ impl Windows {
         }
     }
 
+    /// Window `n`'s accessibility tree; `None` once it is closed (spec
+    /// 14.22.8).
+    #[cfg(feature = "system")]
+    pub(crate) fn access(&mut self, n: i64) -> Option<&mut kavach_runtime_window::AccessTree> {
+        let w = self.windows.get_mut(&n).filter(|w| !w.closed)?;
+        Some(&mut w.access)
+    }
+
     /// From now on, input events come to window `n`.
     pub(crate) fn listen(&mut self, n: i64) {
         if let Some(w) = self.windows.get_mut(&n) {

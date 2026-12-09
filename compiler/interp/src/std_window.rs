@@ -38,6 +38,10 @@ impl<'a> Interp<'a> {
                 .collect(),
             _ => Vec::new(),
         };
+        // The accessibility tree, real or fake (spec 14.22.8).
+        if name.starts_with("access_") {
+            return self.window_access_call(name, args, span);
+        }
         let n = int(0);
         // Under `kavach test`, windows live in memory (spec 11.5).
         if self.faking("Window") {

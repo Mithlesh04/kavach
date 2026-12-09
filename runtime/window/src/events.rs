@@ -67,6 +67,9 @@ pub const PINCH: i64 = 26;
 /// Two fingers turned on a touchpad: by `a` degrees, anticlockwise above
 /// 0, its phase the text (spec 14.22.7).
 pub const ROTATE: i64 = 27;
+/// A screen reader's action on a node of the window's accessibility
+/// tree: the node's id, and the action's name as text (spec 14.22.8).
+pub const ACCESS_ACTION: i64 = 28;
 
 /// A window's states, numbered as `std.window`'s `WindowState` is.
 pub const NORMAL: i64 = 0;

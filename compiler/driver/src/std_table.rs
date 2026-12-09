@@ -109,6 +109,11 @@ pub(crate) const BUILTIN: &[(&str, &str, &str)] = &[
         include_str!("../../../stdlib/window/pixels.kav"),
     ),
     (
+        "std/window/access.kav",
+        "std.window.access",
+        include_str!("../../../stdlib/window/access.kav"),
+    ),
+    (
         "std/window/drag.kav",
         "std.window.drag",
         include_str!("../../../stdlib/window/drag.kav"),

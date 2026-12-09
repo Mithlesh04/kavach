@@ -1,0 +1,228 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.window.access (spec 14.22.8, decision 0204): what is in a window,
+// told to screen readers as a tree of nodes. The runtime keeps and
+// checks each window's tree (`runtime/window/src/access.rs`), given as
+// numbers and texts; `std.window` brings this in, so every window has
+// these methods.
+
+use std.window
+use std.window.{AppWindow}
+
+/// What a part of a window is, to a screen reader.
+pub type AccessRole = Window | Group | Dialog | Button | CheckBox | RadioButton | Switch | Link | TextInput | TextArea | Label | Heading | Image | List | ListItem | ComboBox | Slider | ProgressBar | Menu | MenuItem | TabList | Tab | Toolbar
+
+/// What is true of a part now.
+pub type AccessState = Focused | Disabled | Checked | Mixed | Selected | Expanded | Collapsed | ReadOnly | Required
+
+/// One part of a window, as a screen reader reads it: its own number,
+/// what it is, its name and value, its states, the numbers of the parts
+/// inside it, and where it is, in pixels from the window's top left.
+pub type AccessNode {
+    pub id: Int
+    pub role: AccessRole
+    pub name: String = ""
+    pub value: String = ""
+    pub states: [AccessState] = []
+    pub children: [Int] = []
+    pub bounds: (x: Float, y: Float, width: Float, height: Float) = (x: 0.0, y: 0.0, width: 0.0, height: 0.0)
+}
+
+extend AppWindow {
+    /// Tells screen readers what is in the window: the whole tree, its
+    /// root first. A broken tree is a panic.
+    pub fn set_accessibility(self, tree: [AccessNode]) uses Window
+        require not tree.is_empty()
+        require tree.all(n => n.id >= 0 and n.id < 9_007_199_254_740_992)
+    {
+        window.access_id(self.number(), numbers_of(1.0, tree), texts_of(tree))
+    }
+
+    /// Changes the tree: each node given, whole, takes the place of the
+    /// node with its id, or is new.
+    pub fn update_accessibility(self, nodes: [AccessNode]) uses Window
+        require nodes.all(n => n.id >= 0 and n.id < 9_007_199_254_740_992)
+    {
+        window.access_id(self.number(), numbers_of(0.0, nodes), texts_of(nodes))
+    }
+
+    /// The tree as the window keeps it: each node before its children;
+    /// `[]` before any tree, and once the window is closed.
+    pub fn accessibility(self) -> [AccessNode] uses Window {
+        nodes_of(window.access_numbers_id(self.number()), window.access_texts_id(self.number()))
+    }
+}
+
+/// The runtime's numbers for `nodes`, after `first` (1 for a whole tree,
+/// 0 for changed nodes): each node's id, role, states, bounds and how
+/// many children it has, then their ids.
+fn numbers_of(first: Float, nodes: [AccessNode]) -> [Float]
+    example numbers_of(1.0, [AccessNode(id: 1, role: AccessRole.Button, states: [AccessState.Focused], children: [2])]) == [1.0, 1.0, 3.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 2.0]
+{
+    let out: [Float] = [first]
+    for n in nodes {
+        const b = n.bounds
+        for v in [Float(n.id), Float(role_number(n.role)), Float(state_bits(n.states)), b.x, b.y, b.width, b.height, Float(n.children.len())] {
+            out.push(v)
+        }
+        for c in n.children {
+            out.push(Float(c))
+        }
+    }
+    out
+}
+
+/// Each node's name and value, for the runtime.
+fn texts_of(nodes: [AccessNode]) -> [String]
+    example texts_of([AccessNode(id: 1, role: AccessRole.Slider, name: "Volume", value: "40 %")]) == ["Volume", "40 %"]
+{
+    let out: [String] = []
+    for n in nodes {
+        out.push(n.name)
+        out.push(n.value)
+    }
+    out
+}
+
+/// The nodes the runtime keeps, from its numbers and texts, as
+/// `numbers_of` and `texts_of` give them; it stops at a node cut short.
+fn nodes_of(numbers: [Float], texts: [String]) -> [AccessNode]
+    require numbers.all(v => v.abs() <= 1e15)
+    example nodes_of([1.0, 3.0, 2.0, 4.0, 8.0, 80.0, 32.0, 0.0], ["Save", ""]) == [AccessNode(id: 1, role: AccessRole.Button, name: "Save", states: [AccessState.Disabled], bounds: (x: 4.0, y: 8.0, width: 80.0, height: 32.0))]
+    example nodes_of([1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 5.0, 2.0], ["", ""]) == []
+{
+    let out: [AccessNode] = []
+    let at = 0
+    while at + 8 <= numbers.len() and 2 * out.len() + 1 < texts.len() {
+        const count = Int(numbers[at + 7])
+        if count < 0 or at + 8 + count > numbers.len() {
+            return out
+        }
+        const children = numbers[at + 8:at + 8 + count].map(c => Int(c))
+        const bounds = (x: numbers[at + 3], y: numbers[at + 4], width: numbers[at + 5], height: numbers[at + 6])
+        const k = 2 * out.len()
+        out.push(AccessNode(id: Int(numbers[at]), role: role_of(Int(numbers[at + 1])), name: texts[k], value: texts[k + 1], states: states_of(Int(numbers[at + 2])), children: children, bounds: bounds))
+        at = at + 8 + count
+    }
+    out
+}
+
+/// Every state, in the order of their bits.
+fn all_states() -> [AccessState] {
+    [AccessState.Focused, AccessState.Disabled, AccessState.Checked, AccessState.Mixed, AccessState.Selected, AccessState.Expanded, AccessState.Collapsed, AccessState.ReadOnly, AccessState.Required]
+}
+
+/// The runtime's bit for `state`.
+fn state_bit(state: AccessState) -> Int
+    example state_bit(AccessState.Focused) == 1
+    example state_bit(AccessState.Required) == 256
+{
+    match state {
+        AccessState.Focused => 1,
+        AccessState.Disabled => 2,
+        AccessState.Checked => 4,
+        AccessState.Mixed => 8,
+        AccessState.Selected => 16,
+        AccessState.Expanded => 32,
+        AccessState.Collapsed => 64,
+        AccessState.ReadOnly => 128,
+        AccessState.Required => 256,
+    }
+}
+
+/// The bits of `states`, each state once.
+fn state_bits(states: [AccessState]) -> Int
+    example state_bits([AccessState.Checked, AccessState.Focused, AccessState.Checked]) == 5
+    example state_bits([]) == 0
+{
+    let bits = 0
+    for s in all_states() {
+        if states.any(x => x == s) {
+            bits = bits + state_bit(s)
+        }
+    }
+    bits
+}
+
+/// The states in `bits`, in the order of `AccessState`.
+fn states_of(bits: Int) -> [AccessState]
+    example states_of(5) == [AccessState.Focused, AccessState.Checked]
+    example states_of(0) == []
+{
+    let out: [AccessState] = []
+    for s in all_states() {
+        if bits >= 0 and bits / state_bit(s) % 2 == 1 {
+            out.push(s)
+        }
+    }
+    out
+}
+
+/// The runtime's number for `role`, in the order of `AccessRole`.
+fn role_number(role: AccessRole) -> Int
+    example role_number(AccessRole.Window) == 0
+    example role_number(AccessRole.TextArea) == 9
+    example role_number(AccessRole.Toolbar) == 22
+{
+    match role {
+        AccessRole.Window => 0,
+        AccessRole.Group => 1,
+        AccessRole.Dialog => 2,
+        AccessRole.Button => 3,
+        AccessRole.CheckBox => 4,
+        AccessRole.RadioButton => 5,
+        AccessRole.Switch => 6,
+        AccessRole.Link => 7,
+        AccessRole.TextInput => 8,
+        AccessRole.TextArea => 9,
+        AccessRole.Label => 10,
+        AccessRole.Heading => 11,
+        AccessRole.Image => 12,
+        AccessRole.List => 13,
+        AccessRole.ListItem => 14,
+        AccessRole.ComboBox => 15,
+        AccessRole.Slider => 16,
+        AccessRole.ProgressBar => 17,
+        AccessRole.Menu => 18,
+        AccessRole.MenuItem => 19,
+        AccessRole.TabList => 20,
+        AccessRole.Tab => 21,
+        AccessRole.Toolbar => 22,
+    }
+}
+
+/// The role the runtime numbers `n`; `Group` for a number it doesn't
+/// give.
+fn role_of(n: Int) -> AccessRole
+    example role_of(3) == AccessRole.Button
+    example role_of(22) == AccessRole.Toolbar
+    example role_of(99) == AccessRole.Group
+{
+    match n {
+        0 => AccessRole.Window,
+        2 => AccessRole.Dialog,
+        3 => AccessRole.Button,
+        4 => AccessRole.CheckBox,
+        5 => AccessRole.RadioButton,
+        6 => AccessRole.Switch,
+        7 => AccessRole.Link,
+        8 => AccessRole.TextInput,
+        9 => AccessRole.TextArea,
+        10 => AccessRole.Label,
+        11 => AccessRole.Heading,
+        12 => AccessRole.Image,
+        13 => AccessRole.List,
+        14 => AccessRole.ListItem,
+        15 => AccessRole.ComboBox,
+        16 => AccessRole.Slider,
+        17 => AccessRole.ProgressBar,
+        18 => AccessRole.Menu,
+        19 => AccessRole.MenuItem,
+        20 => AccessRole.TabList,
+        21 => AccessRole.Tab,
+        22 => AccessRole.Toolbar,
+        _ => AccessRole.Group,
+    }
+}

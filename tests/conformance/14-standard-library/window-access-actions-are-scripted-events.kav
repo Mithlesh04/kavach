@@ -1,0 +1,15 @@
+// Rule: A screen reader's action comes as `Event.AccessAction(id, action)`, without `listen_input()`; under `kavach test`, only when a `test` block scripts it.
+// Spec: 14.22.8, 11.8
+// expect test pass
+
+use std.window
+
+test "a screen reader clicks Save" uses Window with Window = fake(events: [Event.AccessAction(id: 4, action: "Click")]) {
+    const win = try window.open("Notes", 640, 480)
+    win.set_accessibility([
+        AccessNode(id: 1, role: AccessRole.Window, name: "Notes", children: [4]),
+        AccessNode(id: 4, role: AccessRole.Button, name: "Save"),
+    ])
+    assert win.events() == [Event.AccessAction(id: 4, action: "Click")]
+    assert win.poll() == []
+}

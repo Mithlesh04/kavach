@@ -33,6 +33,10 @@ pub(super) struct FakeWindow {
     /// Whether it got a GPU screen, or pixels (spec 14.22.5).
     pub(super) screen: bool,
     pub(super) pixels: bool,
+    /// The tree screen readers would be told of, checked as a real
+    /// window's is (spec 14.22.8).
+    #[cfg(feature = "system")]
+    pub(super) access: kavach_runtime_window::AccessTree,
 }
 
 impl FakeWindow {

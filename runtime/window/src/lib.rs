@@ -19,6 +19,7 @@ use winit::event::{DeviceEvent, DeviceId, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, EventLoop, EventLoopProxy};
 use winit::window::{CursorGrabMode, Fullscreen, Window, WindowId};
 
+mod access;
 mod calls;
 mod drag;
 #[cfg(windows)]
@@ -29,6 +30,7 @@ mod monitors;
 mod pixels;
 mod preferences;
 mod settings;
+pub use access::{AccessTree, access_numbers, access_texts, action_name, set_access};
 pub use calls::*;
 pub use drag::{DRAG_CANCELLED, DRAG_COPIED, DRAG_MOVED, DRAG_UNAVAILABLE, drag_out};
 pub use events::*;

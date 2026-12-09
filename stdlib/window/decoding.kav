@@ -97,6 +97,7 @@ fn event_of(kind: Int, a: Float, b: Float, more: [Float], text: String) -> Event
     example event_of(25, 2.0, 0.0, [0.0, 0.0], "") == Event.StateChanged(state: WindowState.Maximized)
     example event_of(26, 1.25, 0.0, [0.0, 0.0], "Moved") == Event.Pinch(scale: 1.25, phase: "Moved")
     example event_of(27, -15.0, 0.0, [0.0, 0.0], "Ended") == Event.Rotate(degrees: -15.0, phase: "Ended")
+    example event_of(28, 4.0, 0.0, [0.0, 0.0], "Click") == Event.AccessAction(id: 4, action: "Click")
 {
     match kind {
         0 => Event.Closed,
@@ -126,6 +127,7 @@ fn event_of(kind: Int, a: Float, b: Float, more: [Float], text: String) -> Event
         25 => Event.StateChanged(state: state_of(Int(a))),
         26 => Event.Pinch(scale: a, phase: text),
         27 => Event.Rotate(degrees: a, phase: text),
+        28 => Event.AccessAction(id: Int(a), action: text),
         _ => touch_of(a, b, text),
     }
 }

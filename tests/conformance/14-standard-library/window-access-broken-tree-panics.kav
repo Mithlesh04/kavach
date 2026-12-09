@@ -1,0 +1,10 @@
+// Rule: Under `kavach test`, a child that isn't in the tree is a panic, as on a real window, so the test fails.
+// Spec: 14.22.8
+// expect test fail
+
+use std.window
+
+test "a child that isn't in the tree" uses Window with Window = fake {
+    const win = try window.open("Notes", 640, 480)
+    win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, children: [2])])
+}
