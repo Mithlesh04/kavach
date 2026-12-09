@@ -259,11 +259,11 @@ pub type OpusEncoder: Drop {
 /// Whether `samples` samples are one of an Opus packet's six lengths, at
 /// `per_second` samples a second (the rate times the channels).
 fn opus_length(samples: Int, per_second: Int) -> Bool
-    require per_second > 0
+    require per_second > 0 and per_second <= 96_000
 {
     // 2.5 ms is a 400th of a second; the lengths are 1, 2, 4, 8, 16 and
-    // 24 of those.
-    samples * 400 % per_second == 0 and [1, 2, 4, 8, 16, 24].contains(samples * 400 / per_second)
+    // 24 of those, all under a second.
+    samples >= 0 and samples <= per_second and samples * 400 % per_second == 0 and [1, 2, 4, 8, 16, 24].contains(samples * 400 / per_second)
 }
 
 /// An encoder for speech at `rate` frames a second (8,000, 12,000,
