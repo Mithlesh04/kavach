@@ -113,6 +113,15 @@ impl Checker<'_> {
         {
             return Ty::Prim(Prim::Int32);
         }
+        // A texture is stored into only by a kernel (spec 15.7).
+        if name.name == "store"
+            && recv == self.builtin_ty("Texture")
+            && !(self.current_fn)
+                .is_some_and(|d| self.gpu_stages.get(&d) == Some(&GpuStage::Kernel))
+        {
+            let why = "`t.store(x, y, colour)` works only in a `gpu kernel fn`, on a `Texture` it takes `inout` (spec 15.7)";
+            self.error(name.span, Code::Gpu, why);
+        }
         if matches!(recv, Ty::Prim(Prim::Bytes)) && name.name == "as_list" {
             return self.bytes_as_list(generics, args, name.span);
         }

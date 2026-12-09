@@ -323,7 +323,7 @@ pub fn options(key: &str) -> String {
 }
 
 /// Whether `t` is the record named `name`, as `Texture`.
-fn is_named(program: &Program, t: Type, name: &str) -> bool {
+pub(crate) fn is_named(program: &Program, t: Type, name: &str) -> bool {
     let shape = struct_id(t).and_then(|id| program.shapes.get(id as usize));
     matches!(shape, Some(Shape::Record { name: n, .. }) if n == name)
 }

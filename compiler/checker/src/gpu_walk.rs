@@ -122,6 +122,8 @@ pub(crate) struct Walk<'t> {
     pub(crate) fragment: bool,
     /// A kernel's lists, and whether each is `inout` (spec 15.7).
     pub(crate) lists: crate::gpu_kernel::KernelLists,
+    /// A kernel's textures, which it stores into (spec 15.7).
+    pub(crate) textures: Vec<DefId>,
     /// The lists of a draw's shared value a vertex or fragment fn reads:
     /// its parameter and the field's name (spec 15.3).
     pub(crate) fields: Vec<(DefId, String)>,
@@ -140,6 +142,7 @@ impl<'t> Walk<'t> {
             told: Vec::new(),
             fragment: false,
             lists: Vec::new(),
+            textures: Vec::new(),
             fields: Vec::new(),
             read_as: HashMap::new(),
         }
@@ -447,6 +450,12 @@ impl<'t> Walk<'t> {
                     self.expr(c, base)
                 }
             }
+            // A kernel's texture, stored into (spec 15.7); `store`
+            // anywhere else is the checker's error (`methods.rs`).
+            ExprKind::Field { base, name, .. }
+                if name.name == "store"
+                    && self.types.get(&(base.span.start, base.span.end))
+                        == Some(&c.builtin_ty("Texture")) => {}
             // A fragment fn's texture, read, as a picture or as depths;
             // one texture is read one way (spec 15.3).
             ExprKind::Field { base, name, .. }
@@ -455,6 +464,10 @@ impl<'t> Walk<'t> {
                         == Some(&c.builtin_ty("Texture")) =>
             {
                 let ExprKind::Name(id) = &base.kind else { return };
+                if (c.res.uses.get(&id.span.start)).is_some_and(|d| self.textures.contains(d)) {
+                    let why = format!("`{}` is a kernel's texture, which it only stores into: a `gpu fragment fn` reads textures (spec 15.7)", id.name);
+                    return self.errors.push((e.span, why));
+                }
                 // `sample_dir` reads a picture, as `sample` does.
                 let kind = match name.name.as_str() {
                     "sample_compare" => "sample_compare",

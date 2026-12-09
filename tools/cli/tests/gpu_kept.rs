@@ -12,7 +12,7 @@ use std::process::Command;
 
 /// The chapter's tests of lists kept on the GPU: a `map`'s results stay
 /// there too.
-const KEPT: [(&str, &str); 11] = [
+const KEPT: [(&str, &str); 12] = [
     (
         "sets",
         include_str!("../../../tests/conformance/15-gpu/gpu-kept-list-sets-items-in-place.kav"),
@@ -64,6 +64,10 @@ const KEPT: [(&str, &str); 11] = [
         include_str!(
             "../../../tests/conformance/15-gpu/gpu-draws-are-what-a-kernels-commands-say.kav"
         ),
+    ),
+    (
+        "store",
+        include_str!("../../../tests/conformance/15-gpu/gpu-kernel-stores-into-a-texture.kav"),
     ),
 ];
 
@@ -239,6 +243,22 @@ fn a_kernel_on_the_gpu_panics_as_the_cpu() {
         assert!(
             err.contains("index 3 is out of range: the list has 3 items")
                 && err.contains("main.kav:10"),
+            "KAVACH_GPU={mode}: {err}"
+        );
+    }
+}
+
+/// A pixel outside the texture a kernel stores into panics with the
+/// CPU's contract and the kernel's line, on the GPU and the CPU alike
+/// (spec 15.7).
+#[test]
+fn a_store_outside_the_texture_panics_as_the_cpu() {
+    let src = include_str!("../../../tests/conformance/15-gpu/gpu-kernel-store-outside-panics.kav");
+    for mode in ["on", "cpu"] {
+        let (_, err) = run(src, true, &[("KAVACH_GPU", mode)]);
+        assert!(
+            err.contains("require x >= 0 and y >= 0 and Int(x) < self.width")
+                && (mode == "cpu" || err.contains("main.kav:10") || err.contains("main.kav:21")),
             "KAVACH_GPU={mode}: {err}"
         );
     }

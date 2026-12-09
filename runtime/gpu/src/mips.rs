@@ -82,7 +82,9 @@ pub(crate) fn make(g: &Gpu, texture: &wgpu::Texture) {
     if texture.mip_level_count() < 2 {
         return;
     }
-    let pipeline = halving(g, texture.format());
+    // A texture a kernel writes keeps sRGB bytes, read as sRGB (`store.rs`).
+    let format = texture.format().add_srgb_suffix();
+    let pipeline = halving(g, format);
     let sampler = g.device.create_sampler(&wgpu::SamplerDescriptor {
         label: Some("kavach mipmaps"),
         mag_filter: wgpu::FilterMode::Linear,
@@ -93,6 +95,10 @@ pub(crate) fn make(g: &Gpu, texture: &wgpu::Texture) {
     for layer in 0..texture.depth_or_array_layers() {
         let level = |k: u32| {
             texture.create_view(&wgpu::TextureViewDescriptor {
+                format: Some(format),
+                usage: Some(
+                    wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::RENDER_ATTACHMENT,
+                ),
                 dimension: Some(wgpu::TextureViewDimension::D2),
                 base_mip_level: k,
                 mip_level_count: Some(1),

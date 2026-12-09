@@ -1,0 +1,23 @@
+// Rule: A kernel's `t.store` of a pixel outside the texture is a panic (a contract), with the CPU's message and line.
+// Spec: 15.7
+// Checks: misuse
+// expect panic
+// expect stderr: panic: contract failed: require x >= 0 and y >= 0 and Int(x) < self.width and Int(y) < self.height
+
+use std.gpu
+
+gpu kernel fn fill(i: Int32, inout t: Texture) {
+    t.store(i, 0, (1.0, 1.0, 1.0, 1.0))
+}
+
+fn main() uses Window, Console {
+    const black: [UInt8] = [0, 0, 0, 255, 0, 0, 0, 255]
+    match gpu.texture(2, 1, black) {
+        ok(t) => {
+            let picture = t
+            gpu.run(fill, 3, picture)
+            print(picture.width)
+        }
+        err(_) => panic("contract failed: require x >= 0 and y >= 0 and Int(x) < self.width and Int(y) < self.height"),
+    }
+}

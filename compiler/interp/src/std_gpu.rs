@@ -248,6 +248,13 @@ impl<'a> Interp<'a> {
                 };
             }
             "state_id" => draw::set_state(n, int(1), &ints(args.get(2))),
+            // A kernel's `store` on the CPU (spec 15.7).
+            "store_id" => {
+                let made = kavach_runtime_gpu::texture::store(n, int(1), int(2));
+                if let Err(why) = made {
+                    return Err(self.panic(why, span));
+                }
+            }
             "update_id" => {
                 let area = ints(args.get(1));
                 let fit = |k: usize| u32::try_from(area.get(k).copied().unwrap_or(0)).unwrap_or(0);

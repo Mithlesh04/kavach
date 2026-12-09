@@ -116,6 +116,11 @@ DrawState,
     std gpu.state_id(id: Int, what: Int, values: [Int])
 DrawUpdate,
     std gpu.update_id(id: Int, area: [Int], pixels: [UInt8])
+/// A kernel's `t.store(x, y, colour)` on the CPU (spec 15.7): pixel `b`
+/// (its place, row by row) of texture `a` set in the GPU's copy to `c`,
+/// four sRGB bytes from the lowest; a texture it can't write panics.
+DrawStore,
+    std gpu.store_id(id: Int, at: Int, rgba: Int)
 /// What a screen got (spec 14.24.2): screen `a`'s present mode, as
 /// `Present` names it, and its colour format, as `wgpu` names it.
 DrawScreenInfo,

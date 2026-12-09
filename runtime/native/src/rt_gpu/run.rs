@@ -48,7 +48,9 @@ pub(super) fn run(values: i64, lists: i64, text: i64, line: i32, stay: bool) -> 
         && (held.iter().zip(&kinds)).all(|(&l, &(written, width))| {
             words_per_item(l) == Some(width) && (!written || alone(l))
         });
-    let on_gpu = held.iter().any(|&l| kept::is_kept(l));
+    // A kernel storing into textures runs where they are (spec 15.7).
+    let textures = !kavach_runtime_gpu::run_textures(&kernel).is_empty();
+    let on_gpu = textures || held.iter().any(|&l| kept::is_kept(l));
     let wanted = match mode.as_str() {
         "off" => false,
         "on" | "check" => true,
@@ -59,8 +61,9 @@ pub(super) fn run(values: i64, lists: i64, text: i64, line: i32, stay: bool) -> 
     }
     let info = info_words(values);
     // A kernel with atomics or subgroups isn't compared: its results
-    // depend on how its numbers run (spec 15.7, 15.8).
-    if mode == "check" && !kavach_runtime_gpu::run_varies(&kernel) {
+    // depend on how its numbers run (spec 15.7, 15.8); nor one storing
+    // into textures, which both would set (spec 15.7).
+    if mode == "check" && !textures && !kavach_runtime_gpu::run_varies(&kernel) {
         check(&kernel, n, &held, &info, line);
         return done(0);
     }

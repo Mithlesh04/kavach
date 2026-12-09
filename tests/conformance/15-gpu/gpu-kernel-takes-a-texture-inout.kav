@@ -1,0 +1,12 @@
+// Rule: A `gpu kernel fn` takes a `Texture` only `inout`, to store into it; one taken otherwise is a compile error.
+// Spec: 15.7
+// expect compile error
+
+use std.gpu
+
+gpu kernel fn fill(i: Int32, t: Texture) {     // error: a kernel takes one only to store into it
+    t.store(i, 0, (1.0, 1.0, 1.0, 1.0))
+}
+
+fn main() {
+}

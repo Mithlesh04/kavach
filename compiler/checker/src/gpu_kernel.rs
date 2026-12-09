@@ -18,6 +18,9 @@ use std::collections::HashMap;
 /// The most lists a kernel takes: what every GPU binds to one run.
 const LISTS: usize = 6;
 
+/// The most textures a kernel stores into: what every GPU writes at once.
+const TEXTURES: usize = 4;
+
 const RUN: &str = "`gpu.run` takes a `gpu kernel fn` by name, the count, then the kernel's other arguments: `gpu.run(move, dots.len(), dots, 0.016)` (spec 15.7)";
 
 /// A kernel's list parameters, and whether each is `inout`.
@@ -45,16 +48,18 @@ impl Checker<'_> {
     }
 
     /// A kernel's signature: the item's number (`Int32`) first, then up to
-    /// 6 lists and any values a `gpu fn` takes, giving nothing. Gives its
-    /// list parameters, for the walk over its body.
-    pub(crate) fn kernel_signature(&mut self, f: &FnDecl, def: DefId) -> KernelLists {
-        let mut lists = Vec::new();
+    /// 6 lists, up to 4 `inout` textures and any values a `gpu fn` takes,
+    /// giving nothing. Gives its list and texture parameters, for the
+    /// walk over its body.
+    pub(crate) fn kernel_signature(&mut self, f: &FnDecl, def: DefId) -> (KernelLists, Vec<DefId>) {
+        let (mut lists, mut textures) = (Vec::new(), Vec::new());
         if f.gpu_stage != GpuStage::Kernel {
-            return lists;
+            return (lists, textures);
         }
         let Some(sig) = self.fns.get(&def).cloned() else {
-            return lists;
+            return (lists, textures);
         };
+        let texture = self.builtin_ty("Texture");
         let name = &f.name.name;
         let params = f.params.iter().filter(|p| p.name.name != "self");
         for (k, (p, info)) in params.zip(&sig.params).enumerate() {
@@ -88,6 +93,15 @@ impl Checker<'_> {
                 Ty::List(_) => format!(
                     "`{pn}` is {shown}, and a kernel's lists hold what a `gpu fn` takes: {WHY}"
                 ),
+                _ if t == texture && !p.is_inout => format!(
+                    "`{pn}` is a `Texture`, and a kernel takes one only to store into it: `inout {pn}: Texture` (spec 15.7)"
+                ),
+                _ if t == texture => {
+                    if let Some(&d) = self.decl.get(&p.name.span.start) {
+                        textures.push(d);
+                    }
+                    continue;
+                }
                 _ if !gpu_item(self, &t) => format!(
                     "`{pn}` is {shown}, and a kernel takes lists and what a `gpu fn` takes: {WHY}"
                 ),
@@ -105,10 +119,14 @@ impl Checker<'_> {
             let n = lists.len();
             self.error(f.name.span, Code::Gpu, format!("`{name}` takes {n} lists, and a `gpu kernel fn` takes at most {LISTS}: a GPU binds only so many to one run. Put fields used together in one list of records (spec 15.7)"));
         }
+        if textures.len() > TEXTURES {
+            let n = textures.len();
+            self.error(f.name.span, Code::Gpu, format!("`{name}` takes {n} textures, and a `gpu kernel fn` stores into at most {TEXTURES}: a GPU writes only so many in one run (spec 15.7)"));
+        }
         if self.inf.resolve(&sig.ret) != Ty::Unit {
             self.error(f.name.span, Code::Gpu, format!("a `gpu kernel fn` gives nothing: it sets items of its `inout` lists, so `{name}` has no `->` (spec 15.7)"));
         }
-        lists
+        (lists, textures)
     }
 
     /// `gpu.run(f, n, …)`: `f` a `gpu kernel fn` by name, `n` an `Int`,

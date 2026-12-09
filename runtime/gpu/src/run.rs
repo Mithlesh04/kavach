@@ -7,7 +7,9 @@
 //! storage buffers, those it sets read and written in place; `info`, a
 //! uniform buffer, holds `n`, the lists' lengths and its values; `stop`
 //! is every kernel's (`compiler/backend/wgsl/src/kernel.rs`). Its header
-//! says what each list is: `// kernel w4 r1`. Like every GPU call, a run
+//! says what each list is: `// kernel w4 r1`, and `// textures 0 2`
+//! where its values hold the textures it stores into, each bound after
+//! `stop` as a storage view of its first layer. Like every GPU call, a run
 //! goes into the device's queue in the program's order, after the maps,
 //! writes of items and runs before it.
 
@@ -27,6 +29,19 @@ pub fn run_lists(wgsl: &str) -> Option<Vec<(bool, usize)>> {
             Some((written, k.get(1..)?.parse().ok()?))
         })
         .collect()
+}
+
+/// Where kernel `wgsl`'s values hold the numbers of the textures it
+/// stores into (spec 15.7), from its header: `// textures 0 2`.
+pub fn run_textures(wgsl: &str) -> Vec<usize> {
+    (wgsl.lines().take_while(|l| l.starts_with("//")))
+        .find_map(|l| l.strip_prefix("// textures"))
+        .map(|l| {
+            l.split_whitespace()
+                .filter_map(|k| k.parse().ok())
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 /// Whether kernel `wgsl`'s results depend on how its numbers run: it
@@ -52,9 +67,15 @@ pub fn run(
     info: &[u32],
     late: bool,
 ) -> Result<Vec<Resident>, GpuError> {
-    let holder = lists.iter().find_map(|l| match l {
-        Items::Resident(r) => Some(r.device()),
-        Items::Bytes(_) => None,
+    // It runs where its textures are, or else its lists.
+    let textures: Vec<i64> = (run_textures(wgsl).iter())
+        .filter_map(|&k| info.get(k).map(|w| i64::from(*w)))
+        .collect();
+    let holder = (textures.first().and_then(|&n| crate::store::device_of(n))).or_else(|| {
+        lists.iter().find_map(|l| match l {
+            Items::Resident(r) => Some(r.device()),
+            Items::Bytes(_) => None,
+        })
     });
     loop {
         let gpu = devices::pick(wgsl, holder).ok_or(GpuError::Unavailable)?;
@@ -62,22 +83,24 @@ pub fn run(
         if !crate::features::may_run(gpu, wgsl) {
             return Err(GpuError::Unavailable);
         }
-        match run_on(gpu, wgsl, n, lists, info, late) {
+        match run_on(gpu, wgsl, n, (lists, &textures), info, late) {
             Err(GpuError::Unavailable) if gpu.is_lost() => continue,
             done => return done,
         }
     }
 }
 
-/// `run` on device `gpu`, the lists first moved to its memory.
+/// `run` on device `gpu`, the lists first moved to its memory; the
+/// textures must be there, or the CPU runs it.
 fn run_on(
     gpu: &'static Gpu,
     wgsl: &str,
     n: usize,
-    lists: &[Items],
+    (lists, textures): (&[Items], &[i64]),
     info: &[u32],
     late: bool,
 ) -> Result<Vec<Resident>, GpuError> {
+    let stores = crate::store::for_run(gpu, textures).ok_or(GpuError::Unavailable)?;
     let mut held = Vec::new();
     for items in lists {
         let resident = match *items {
@@ -115,6 +138,12 @@ fn run_on(
         .collect();
     entries.push(entry(held.len() as u32, &info));
     entries.push(entry(held.len() as u32 + 1, &stop));
+    for (k, view) in stores.iter().enumerate() {
+        entries.push(wgpu::BindGroupEntry {
+            binding: held.len() as u32 + 2 + k as u32,
+            resource: wgpu::BindingResource::TextureView(view),
+        });
+    }
     let group = gpu.device.create_bind_group(&wgpu::BindGroupDescriptor {
         label: None,
         layout: &pipeline.get_bind_group_layout(0),
@@ -174,8 +203,12 @@ fn load(gpu: &'static Gpu, bytes: &[u8]) -> Result<Resident, GpuError> {
 impl Gpu {
     /// The layout of a `gpu.run`'s kernel's buffers, from its header
     /// (`run_lists`): each list, read only or written, then `info` and
-    /// `stop`.
-    pub(crate) fn run_layout(&self, lists: &[(bool, usize)]) -> wgpu::BindGroupLayout {
+    /// `stop`, then the `textures` it stores into.
+    pub(crate) fn run_layout(
+        &self,
+        lists: &[(bool, usize)],
+        textures: usize,
+    ) -> wgpu::BindGroupLayout {
         let buffer = |binding, ty| wgpu::BindGroupLayoutEntry {
             binding,
             visibility: wgpu::ShaderStages::COMPUTE,
@@ -193,6 +226,18 @@ impl Gpu {
         let n = lists.len() as u32;
         entries.push(buffer(n, wgpu::BufferBindingType::Uniform));
         entries.push(buffer(n + 1, storage(false)));
+        for k in 0..textures as u32 {
+            entries.push(wgpu::BindGroupLayoutEntry {
+                binding: n + 2 + k,
+                visibility: wgpu::ShaderStages::COMPUTE,
+                ty: wgpu::BindingType::StorageTexture {
+                    access: wgpu::StorageTextureAccess::WriteOnly,
+                    format: crate::store::WRITTEN,
+                    view_dimension: wgpu::TextureViewDimension::D2,
+                },
+                count: None,
+            });
+        }
         self.device
             .create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
                 label: Some("kavach run"),

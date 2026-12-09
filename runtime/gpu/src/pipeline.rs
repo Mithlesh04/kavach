@@ -50,7 +50,8 @@ impl Gpu {
             self.device.create_shader_module(source)
         };
         // A `gpu.run`'s kernel binds its own lists (`run.rs`).
-        let run = crate::run::run_lists(&text).map(|lists| self.run_layout(&lists));
+        let run = (crate::run::run_lists(&text))
+            .map(|lists| self.run_layout(&lists, crate::run::run_textures(&text).len()));
         let group = match (&run, in_place) {
             (Some(run), _) => run,
             (None, true) => &self.in_place,

@@ -1,0 +1,12 @@
+// Rule: A `gpu kernel fn` only stores into its textures: `sample` on one is a compile error.
+// Spec: 15.7
+// expect compile error
+
+use std.gpu
+
+gpu kernel fn copy(i: Int32, inout t: Texture) {
+    t.store(i, 0, t.sample(0.5, 0.5))     // error: which it only stores into
+}
+
+fn main() {
+}

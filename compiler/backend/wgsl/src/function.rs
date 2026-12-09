@@ -4,8 +4,8 @@
 
 //! A KIR function as a WGSL function: its parameters, its locals and
 //! temporaries, and its body (`expr.rs`). A kernel's own function (spec
-//! 15.7) takes its lists as the kernel's buffers, not as parameters, and
-//! gives nothing back.
+//! 15.7) takes its lists as the kernel's buffers, not as parameters,
+//! its textures as storage textures, and gives nothing back.
 
 use crate::expr::{Body, Writer};
 use crate::{ty_name, wgsl_type};
@@ -16,7 +16,7 @@ impl<'p> Writer<'p> {
     /// Writes function `fid` and those it calls; gives its WGSL name. With
     /// `env`, that parameter is the closure, whose fields are captures.
     pub(crate) fn function(&mut self, fid: FuncId, env: Option<Local>) -> Option<String> {
-        self.write_function(fid, env, HashMap::new())
+        self.write_function(fid, env, HashMap::new(), false)
     }
 
     /// Writes kernel `fid`, whose list parameters `lists` holds, each with
@@ -26,7 +26,7 @@ impl<'p> Writer<'p> {
         fid: FuncId,
         lists: HashMap<Local, usize>,
     ) -> Option<String> {
-        self.write_function(fid, None, lists)
+        self.write_function(fid, None, lists, true)
     }
 
     fn write_function(
@@ -34,6 +34,7 @@ impl<'p> Writer<'p> {
         fid: FuncId,
         env: Option<Local>,
         lists: HashMap<Local, usize>,
+        kernel: bool,
     ) -> Option<String> {
         if let Some(name) = self.names.get(&fid) {
             return Some(name.clone());
@@ -45,7 +46,6 @@ impl<'p> Writer<'p> {
         };
         self.names.insert(fid, name.clone());
         let f = self.program().functions.get(fid as usize)?;
-        let kernel = !lists.is_empty();
         let ret = match kernel {
             true => String::new(),
             false => format!(" -> {}", self.name_of(f.ret)?),
@@ -63,9 +63,14 @@ impl<'p> Writer<'p> {
             texture: self.texture,
             lists,
             kernel,
+            textures: HashMap::new(),
+            given: Vec::new(),
         };
         let params: Vec<Local> = (f.params.iter().copied())
-            .filter(|p| Some(*p) != env && !b.lists.contains_key(p))
+            // A kernel's textures are its globals (`kernel.rs`).
+            .filter(|p| {
+                Some(*p) != env && !b.lists.contains_key(p) && !(kernel && b.is_texture(*p))
+            })
             .collect();
         let whole = b.item;
         let plain: Vec<Local> = (params.iter().copied())
@@ -117,6 +122,7 @@ impl<'p> Writer<'p> {
         text.push_str(&format!("){ret} {{\n"));
         for (l, t) in f.locals.iter().enumerate() {
             if Some(l as Local) != env
+                && !b.given.contains(&(l as Local))
                 && let Some(wt) = self.name_of(*t)
             {
                 text.push_str(&format!("    var l{l}: {wt};\n"));
@@ -140,7 +146,9 @@ impl Body<'_> {
     /// of them.
     pub(crate) fn gives_lists(&self, v: &kavach_kir::Expr) -> bool {
         match &v.kind {
-            K::Local(l) | K::Move(l) => self.lists.contains_key(l),
+            // A texture is a handle: giving it back does nothing.
+            _ if self.texture_ty(v.ty) => true,
+            K::Local(l) | K::Move(l) => self.lists.contains_key(l) || self.given.contains(l),
             K::Tuple(items) => items.iter().all(|x| self.gives_lists(x)),
             _ => false,
         }

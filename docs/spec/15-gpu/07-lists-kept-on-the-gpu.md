@@ -94,4 +94,28 @@ frame.draw(rocky, quad, instances: rocks, draws: draws)   // only the rocks in v
 
 **Same results as the CPU,** unless items race: two set one item, or one reads an item another sets, in one run. A race gives one of the values written, never broken memory, since every index is checked. Sums, minimums and maximums made by atomics are the same on every run; the old values they give, and `compare_exchange`'s results, depend on the order. `KAVACH_GPU=check` (15.2) compares a kernel's lists, except a kernel that uses those.
 
-Left out on purpose: GPU buffer and pointer types; other atomics (sub, and, or, xor, exchange), and `Float32` ones; writes and atomics in vertex and fragment fns, so a draw stays read-only; groups, their memory and barriers, which are for kernels in `unsafe` (15.9); and order between groups inside one run.
+**Writing textures.** A kernel can set the pixels of a texture, which draws then read: a picture worked out on the GPU, such as a noise map, a fluid or a pass over another picture.
+
+```kavach
+gpu kernel fn rings(i: Int32, inout t: Texture, size: Int32, time: Float32) {
+    const x = i % size
+    const y = i / size
+    const v = 0.5 + 0.5 * math.sin(math.sqrt(Float32(x * x + y * y)) * 0.2 - time)
+    t.store(x, y, (v, 0.5 * v, 1.0 - v, 1.0))
+}
+
+let waves = try gpu.texture(256, 256, blank)     // blank: 256 * 256 * 4 bytes
+gpu.run(rings, 256 * 256, waves, 256, time)        // sets every pixel on the GPU
+frame.draw(tiles, square, textures: [waves])       // drawn as the kernel left it
+```
+
+- A kernel takes a `Texture` as an `inout` parameter after its number, at most 4 of them besides its lists, as every GPU writes 4 at once. A `Texture` that isn't `inout`, or a fifth, is a compile error.
+- `t.store(x, y, colour)` sets pixel `x`, `y` (`Int32`s, from the top left) of the texture's first layer to `colour`: red, green, blue and opacity, four `Float32`s, linear, as a fragment fn gives them (15.3); a part below 0 is 0 and one above 1 is 1. The texture keeps it in sRGB, as its pixels are, so a draw's `sample` gives it back, up to rounding.
+- `store` works only in a `gpu kernel fn`, on a texture it takes. A kernel only stores into its textures: reading them (`sample`) is a fragment fn's. Both are compile errors.
+- A pixel outside the texture is a panic (a contract), with the CPU's message and line, as an item out of range is.
+- The texture is one `gpu.texture` made of four channels of 8 bits (14.24). Storing into one of one channel or of 16-bit parts, a compressed texture or a canvas's, or on a GPU that can't write textures (one reached through OpenGL), is a panic.
+- The pixels change in the GPU's copy of the texture, which draws read. Its mipmaps (14.24.1) are made again before its next draw. The pixels the texture keeps for `sample` on the CPU (14.24) stay as it was made and as `gpu.update` changed them. **(For a maintainer's review, 2026-12-09.)**
+- The kernel runs on the GPU the texture is on, the one that draws (14.24), however little its work; its lists go there. When the CPU runs it (with `KAVACH_GPU=off`, or as the list under **Kernels** says), each `store` sets the pixel in the GPU's copy at once, so it gives the same pixels. `KAVACH_GPU=check` doesn't compare it.
+- Like `gpu.update` (14.24.1), it changes the texture for a frame not shown yet that draws it.
+
+Left out on purpose: GPU buffer and pointer types; other atomics (sub, and, or, xor, exchange), and `Float32` ones; writes and atomics in vertex and fragment fns, so a draw stays read-only; groups, their memory and barriers, which are for kernels in `unsafe` (15.9); and order between groups inside one run; reading a texture in a kernel, and storing into a layer other than the first, into a canvas, or as floats.

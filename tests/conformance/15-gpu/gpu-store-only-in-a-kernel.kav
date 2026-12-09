@@ -1,0 +1,11 @@
+// Rule: `t.store(x, y, colour)` works only in a `gpu kernel fn`; anywhere else it is a compile error.
+// Spec: 15.7
+// expect compile error
+
+use std.gpu
+
+fn main() uses Window {
+    const white: [UInt8] = [255, 255, 255, 255]
+    const t = gpu.texture(1, 1, white) catch _ => return
+    t.store(0, 0, (0.0, 0.0, 0.0, 1.0))     // error: only in a `gpu kernel fn`
+}

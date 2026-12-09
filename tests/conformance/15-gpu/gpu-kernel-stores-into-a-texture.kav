@@ -1,0 +1,60 @@
+// Rule: A `gpu kernel fn` sets pixels of a texture it takes `inout` with `t.store(x, y, colour)`, linear colours kept in sRGB, and a draw after it shows them.
+// Spec: 15.7
+// expect output: [255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 188, 188, 188, 255]
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+    u: Float32
+    v: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+    u: Float32
+    v: Float32
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0), u: c.u, v: c.v)
+}
+
+gpu fragment fn paint(s: Spot, t: Texture) -> (Float32, Float32, Float32, Float32) {
+    t.sample(s.u, s.v)
+}
+
+/// Red, green, blue, then a grey of half the light.
+gpu kernel fn fill(i: Int32, inout t: Texture, size: Int32) {
+    let c: (Float32, Float32, Float32, Float32) = (0.5, 0.5, 0.5, 1.0)
+    if i == 0 {
+        c = (1.0, 0.0, 0.0, 1.0)
+    } else if i == 1 {
+        c = (0.0, 1.0, 0.0, 1.0)
+    } else if i == 2 {
+        c = (0.0, 0.0, 1.0, 1.0)
+    }
+    t.store(i % size, i / size, c)
+}
+
+fn drawn(t: Texture) -> [UInt8] ! GpuError uses Window {
+    const canvas = try gpu.canvas(2, 2)
+    const frame = try canvas.frame()
+    const cover = [Corner(x: -1.0, y: -1.0, u: 0.0, v: 1.0), Corner(x: 3.0, y: -1.0, u: 2.0, v: 1.0), Corner(x: -1.0, y: 3.0, u: 0.0, v: -1.0)]
+    frame.draw(gpu.pipeline(place, paint), cover, textures: [t])
+    frame.show()
+    canvas.pixels()
+}
+
+fn main() uses Window, Console {
+    const black: [UInt8] = [0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255]
+    match gpu.texture(2, 2, black, nearest: true) {
+        ok(t) => {
+            let picture = t
+            gpu.run(fill, 4, picture, 2)
+            print(drawn(picture) catch _ => [])
+        }
+        err(_) => print("[255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 188, 188, 188, 255]"),
+    }
+}

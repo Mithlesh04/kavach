@@ -8,12 +8,14 @@
 //! opacity) or one (spec 14.24.1), of 8 bits or 16 (values), and part of
 //! it can be changed. It has one layer or more, and six square ones are a
 //! cube map; a fragment fn reads each texture as one picture, by layer,
-//! as a cube, or as a canvas's depths (`View`).
+//! as a cube, or as a canvas's depths (`View`). A kernel stores into one
+//! of four channels of 8 bits (`store.rs`).
 
 use crate::Gpu;
 use crate::devices::gpu;
 pub use crate::layout::{View, read_views};
 pub use crate::sampler::{Edges, Sampling};
+pub use crate::store::store;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
@@ -26,7 +28,7 @@ pub const MOST_LAYERS: u32 = 256;
 /// A texture kept by number: what draws read, and what it is.
 pub(crate) struct Kept {
     /// The device it is on: one lost takes it along (spec 14.24.6).
-    gpu: &'static Gpu,
+    pub(crate) gpu: &'static Gpu,
     /// Its first layer, the one picture.
     pub(crate) view: Arc<wgpu::TextureView>,
     /// All its layers, and the cube of six square ones: `None` for a
@@ -34,18 +36,21 @@ pub(crate) struct Kept {
     layers: Option<wgpu::TextureView>,
     cube: Option<wgpu::TextureView>,
     /// Kept for changing part of it; `None` for compressed blocks.
-    texture: Option<wgpu::Texture>,
+    pub(crate) texture: Option<wgpu::Texture>,
     /// Sampled to the nearest pixel or blended, and past its edges.
     sampling: Sampling,
     /// Bytes a pixel: 1 or 4, or 2 or 8 for 16-bit parts.
-    channels: u32,
+    pub(crate) channels: u32,
     /// A canvas's depths, compared with, not sampled (spec 15.3).
-    depths: bool,
+    pub(crate) depths: bool,
+    /// A kernel stored into it: its mipmaps are made again before its
+    /// next draw (spec 15.7).
+    pub(crate) stored: bool,
 }
 
 #[derive(Default)]
-struct Textures {
-    all: HashMap<i64, Kept>,
+pub(crate) struct Textures {
+    pub(crate) all: HashMap<i64, Kept>,
     next: i64,
 }
 
@@ -71,6 +76,7 @@ pub(crate) fn keep(
             sampling,
             channels,
             depths: false,
+            stored: false,
         },
     );
     n
@@ -95,7 +101,8 @@ pub(crate) fn are_depths(ids: &[i64]) -> Vec<bool> {
 }
 
 /// The views of `texture`'s layers: its first, all of them, and the cube
-/// when they are six square ones.
+/// when they are six square ones; sRGB for one a kernel writes as bytes
+/// (`store.rs`).
 fn views(
     texture: &wgpu::Texture,
 ) -> (
@@ -105,6 +112,9 @@ fn views(
 ) {
     let of = |dimension, layers| {
         texture.create_view(&wgpu::TextureViewDescriptor {
+            format: Some(texture.format().add_srgb_suffix()),
+            // Sampled only: an sRGB view can't be written by a kernel.
+            usage: Some(wgpu::TextureUsages::TEXTURE_BINDING),
             dimension: Some(dimension),
             array_layer_count: Some(layers),
             ..Default::default()
@@ -120,7 +130,7 @@ fn views(
     )
 }
 
-fn textures() -> MutexGuard<'static, Textures> {
+pub(crate) fn textures() -> MutexGuard<'static, Textures> {
     static TEXTURES: OnceLock<Mutex<Textures>> = OnceLock::new();
     TEXTURES
         .get_or_init(Mutex::default)
@@ -178,12 +188,16 @@ pub fn texture_of(
     check(size, channels, pixels)?;
     let (width, height, layers) = size;
     let g = gpu().ok_or("this machine has no GPU")?;
+    // Four channels a kernel may store into (spec 15.7): kept as their
+    // bytes, read as sRGB.
+    let written = channels == 4 && crate::store::can_write(g);
     // Sampled as linear colors, which the screen's sRGB turns back; one
     // channel, and 16-bit parts, are values, as they are.
-    let format = match channels {
-        1 => wgpu::TextureFormat::R8Unorm,
-        2 => wgpu::TextureFormat::R16Unorm,
-        8 => wgpu::TextureFormat::Rgba16Unorm,
+    let format = match (channels, written) {
+        (1, _) => wgpu::TextureFormat::R8Unorm,
+        (2, _) => wgpu::TextureFormat::R16Unorm,
+        (8, _) => wgpu::TextureFormat::Rgba16Unorm,
+        (_, true) => crate::store::WRITTEN,
         _ => wgpu::TextureFormat::Rgba8UnormSrgb,
     };
     if !g.device.features().contains(format.required_features()) {
@@ -212,8 +226,17 @@ pub fn texture_of(
                 wgpu::TextureUsages::RENDER_ATTACHMENT
             } else {
                 wgpu::TextureUsages::empty()
+            }
+            | if written {
+                wgpu::TextureUsages::STORAGE_BINDING
+            } else {
+                wgpu::TextureUsages::empty()
             },
-        view_formats: &[],
+        view_formats: if written {
+            &[wgpu::TextureFormat::Rgba8UnormSrgb]
+        } else {
+            &[]
+        },
     });
     g.queue.write_texture(
         texture.as_image_copy(),
@@ -367,7 +390,16 @@ pub(crate) fn for_draw(
     ids: &[i64],
     wanted: &[View],
 ) -> Result<Vec<(wgpu::TextureView, Sampling)>, String> {
-    let t = textures();
+    let mut t = textures();
+    // Mipmaps of a texture a kernel stored into, made again (spec 15.7).
+    for n in ids {
+        if let Some(k) = t.all.get_mut(n).filter(|k| k.stored && k.gpu.is(g)) {
+            k.stored = false;
+            if let Some(texture) = &k.texture {
+                crate::mips::make(g, texture);
+            }
+        }
+    }
     (ids.iter().zip(wanted).enumerate())
         .map(|(at, (n, view))| {
             let k = t.all.get(n).ok_or("a texture of this draw is gone")?;

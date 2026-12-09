@@ -115,6 +115,11 @@ Conformance tests for spec chapter [15. GPU](../../../docs/spec/15-gpu/README.md
 | 15.7 | [gpu-atomics-min-max-and-compare-exchange.kav](gpu-atomics-min-max-and-compare-exchange.kav) | `gpu.atomic_min` and `atomic_max` keep the smaller or larger value; `gpu.compare_exchange` sets the new value only when the item is the one expected, and gives `(old, swapped)`. | runs |
 | 15.7 | [gpu-atomic-add-overflow-panics.kav](gpu-atomic-add-overflow-panics.kav) | `gpu.atomic_add` is checked as `+` is: an overflow panics. | panic |
 | 15.7 | [gpu-atomics-only-in-a-kernel.kav](gpu-atomics-only-in-a-kernel.kav) | Atomics work only in a `gpu kernel fn`; anywhere else they are a compile error. | compile error |
+| 15.7 | [gpu-kernel-stores-into-a-texture.kav](gpu-kernel-stores-into-a-texture.kav) | A `gpu kernel fn` sets pixels of a texture it takes `inout` with `t.store(x, y, colour)`, linear colours kept in sRGB, and a draw after it shows them. | runs |
+| 15.7 | [gpu-kernel-store-outside-panics.kav](gpu-kernel-store-outside-panics.kav) | A kernel's `t.store` of a pixel outside the texture is a panic (a contract), with the CPU's message and line. | panic |
+| 15.7 | [gpu-store-only-in-a-kernel.kav](gpu-store-only-in-a-kernel.kav) | `t.store(x, y, colour)` works only in a `gpu kernel fn`; anywhere else it is a compile error. | compile error |
+| 15.7 | [gpu-kernel-takes-a-texture-inout.kav](gpu-kernel-takes-a-texture-inout.kav) | A `gpu kernel fn` takes a `Texture` only `inout`, to store into it. | compile error |
+| 15.7 | [gpu-kernel-reads-no-texture.kav](gpu-kernel-reads-no-texture.kav) | A `gpu kernel fn` only stores into its textures: `sample` on one is a compile error. | compile error |
 | 15.3, 15.7 | [gpu-draw-reads-shared-lists-by-index.kav](gpu-draw-reads-shared-lists-by-index.kav) | A draw's shared value may hold lists, which its vertex fn and fragment fn read by index, with `Int32` keys and lengths; a set item is drawn at the next draw. | runs |
 | 15.3, 3.9 | [gpu-draw-only-reads-shared-lists.kav](gpu-draw-only-reads-shared-lists.kav) | A vertex or fragment fn only reads the lists of the draw's shared value: setting an item is a compile error. | compile error |
 | 15.3 | [gpu-shared-value-holds-at-most-6-lists.kav](gpu-shared-value-holds-at-most-6-lists.kav) | A draw's shared value holds at most 6 lists. | compile error |

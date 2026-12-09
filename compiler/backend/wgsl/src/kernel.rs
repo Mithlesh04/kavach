@@ -13,6 +13,9 @@
 //! read, `w` written, `a` changed by atomics (its items `atomic<i32>`
 //! or `atomic<u32>`), and its words per item (`// kernel w4 r1`). An item
 //! out of range stops with code 29, its index and the list's length.
+//! A texture it stores into (spec 15.7) is a storage texture bound after
+//! `stop`, its number a word of `info`; `// textures 0 2` says which
+//! words of the values are those numbers.
 
 use crate::expr::{Body, Writer};
 use crate::prelude::{PRELUDE, load, store, wgsl_type};
@@ -104,6 +107,10 @@ fn write_run_kernel(program: &Program, fid: FuncId) -> Option<String> {
     let mut values = Vec::new();
     for &p in rest {
         let t = f.locals[p as usize];
+        if let (true, Type::Ref(id)) = (crate::render::is_named(program, t, "Texture"), t) {
+            w.texture = Some(id);
+            w.stored.insert(p, w.stored.len());
+        }
         match list_item(program, t) {
             Some(item) => {
                 let words = match wgsl_type(item) {
@@ -148,9 +155,16 @@ fn write_run_kernel(program: &Program, fid: FuncId) -> Option<String> {
     // The values after the lists' lengths in `info`.
     let mut at = 1 + buffers;
     let mut args = vec!["bitcast<i32>(i)".to_string()];
+    let mut textures = Vec::new();
     for (_, t) in values {
         let arg = match wgsl_type(t) {
             _ if grouped && args.len() == 1 => crate::group::group_value(&mut w, t)?,
+            // A texture's number, which the runtime binds it by.
+            None if crate::render::is_named(program, t, "Texture") => {
+                textures.push(at - 1 - buffers);
+                at += 1;
+                continue;
+            }
             Some(_) => load(&info(at), t),
             None => {
                 let fields = struct_fields(program, t)?;
@@ -182,6 +196,10 @@ fn write_run_kernel(program: &Program, fid: FuncId) -> Option<String> {
     );
     if grouped {
         text.push_str("// group\n");
+    }
+    if !textures.is_empty() {
+        let places: Vec<String> = textures.iter().map(usize::to_string).collect();
+        text.push_str(&format!("// textures {}\n", places.join(" ")));
     }
     if !w.open_loop {
         text.push_str(LOOPS_END);
@@ -219,6 +237,16 @@ fn write_run_kernel(program: &Program, fid: FuncId) -> Option<String> {
         "@group(0) @binding({n}) var<uniform> info: array<vec4<u32>, {elements}>;\n@group(0) @binding({}) var<storage, read_write> stop: array<atomic<u32>, 5>;\n",
         n + 1
     ));
+    for k in 0..textures.len() {
+        text.push_str(&format!(
+            "@group(0) @binding({}) var ktw{k}: {};\n",
+            n + 2 + k,
+            crate::texture::STORED
+        ));
+    }
+    for k in 0..textures.len() {
+        text.push_str(&crate::texture::kstore(k));
+    }
     // The frame of every kernel, but its buffers.
     for line in PRELUDE.lines().filter(|l| !l.starts_with("@group")) {
         text.push_str(&line.replace("info[0] ==", "info[0].x =="));
@@ -400,6 +428,11 @@ impl<'p> Body<'p> {
         }
         Some(match s {
             Stmt::Let(l, v) if self.list_value(v) => self.set_list(w, *l, v),
+            // Its `inout` lists and textures, held together to give back.
+            Stmt::Let(l, v) if matches!(v.kind, K::Tuple(_)) && self.gives_lists(v) => {
+                self.given.push(*l);
+                Some(())
+            }
             Stmt::Return(None) => {
                 self.line("return;");
                 Some(())

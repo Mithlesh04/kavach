@@ -50,6 +50,9 @@ impl Checker<'_> {
             || (module == "net" && name.starts_with("websocket_"))
             || (module == "process" && matches!(name, "peak_bytes_id" | "cpu_ms_id"))
             || (module == "system" && name.starts_with("basic_"))
+            // A kernel's store into a texture the program already made
+            // with `Window`, as `gpu.run` needs nothing (spec 15.7).
+            || (module == "gpu" && name == "store_id")
             // Letting a watcher go (spec 14.3).
             || (module == "fs" && matches!(name, "watch_close_id" | "reader_close_id"))
             // What the program's GPU has needs nothing, as a kernel

@@ -116,6 +116,11 @@ crate::rt_data::entry!(kv_rt_draw, |op, a, b, c, _code, line| {
                 Err(why) => crate::rt::panic_with(&why, line),
             }
         }
+        // A kernel's `store` on the CPU (spec 15.7).
+        RtOp::DrawStore => match kavach_runtime_gpu::texture::store(a, b, c) {
+            Ok(()) => 0,
+            Err(why) => crate::rt::panic_with(&why, line),
+        },
         RtOp::DrawCompressed => {
             let edges = kavach_runtime_gpu::texture::Edges::of(b);
             let made = crate::rt_bytes::with_bytes(a, |file| {

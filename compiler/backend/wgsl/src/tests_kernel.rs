@@ -240,3 +240,71 @@ fn a_list_of_records_is_as_long_as_its_items() {
     let text = run_kernel(DOTS);
     assert!(text.contains("(info[0u].y / 4u)"), "{text}");
 }
+
+/// A texture a kernel stores into is a storage texture bound after
+/// `stop`, its number a word of the values, and each store stops a pixel
+/// outside it with `Texture.store`'s own contract (spec 15.7).
+#[test]
+fn a_kernel_stores_into_a_storage_texture() {
+    let text = run_kernel(
+        "use std.gpu
+
+gpu kernel fn fill(i: Int32, inout seen: [Int32], inout t: Texture, size: Int32) {
+    seen[i] = i
+    t.store(i % size, i / size, (1.0, 0.5, 0.0, 1.0))
+}
+
+fn main() uses Window {
+    let seen: [Int32] = [0, 0, 0, 0]
+    const black: [UInt8] = [0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255]
+    let t = gpu.texture(2, 2, black) catch _ => return
+    gpu.run(fill, 4, seen, t, 2)
+    print(seen)
+}
+",
+    );
+    assert!(text.contains("// kernel w1\n// textures 0\n"), "{text}");
+    assert!(
+        text.contains("@group(0) @binding(3) var ktw0: texture_storage_2d<rgba8unorm, write>;"),
+        "{text}"
+    );
+    assert!(
+        text.contains("kstore0(") && text.contains("fn kstore0("),
+        "{text}"
+    );
+    let stop = format!(": {}\n", crate::texture::OUTSIDE);
+    assert!(text.contains(&stop), "{text}");
+}
+
+/// The panic of a pixel outside the texture is the CPU's: the text of
+/// `Texture.store`'s contract.
+#[test]
+fn a_store_outside_says_the_cpus_contract() {
+    let kav = include_str!("../../../../stdlib/gpu/gpu.kav");
+    let want = crate::texture::OUTSIDE.replace("contract failed: ", "        ");
+    assert!(kav.contains(&format!("{want}\n")), "{want}");
+}
+
+/// A kernel with two `inout` lists, which it gives back together, runs
+/// on the GPU: the tuple it gives them back in is nothing there.
+#[test]
+fn a_kernel_sets_two_inout_lists() {
+    let text = run_kernel(
+        "use std.gpu
+
+gpu kernel fn both(i: Int32, inout xs: [Int32], inout ys: [Int32]) {
+    xs[i] = i
+    ys[i] = i + 1
+}
+
+fn main() {
+    let xs: [Int32] = [0, 0]
+    let ys: [Int32] = [0, 0]
+    gpu.run(both, 2, xs, ys)
+    print(xs)
+    print(ys)
+}
+",
+    );
+    assert!(text.contains("// kernel w1 w1\n"), "{text}");
+}

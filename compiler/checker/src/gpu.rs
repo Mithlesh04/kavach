@@ -147,7 +147,7 @@ impl Checker<'_> {
             self.gpu_signature(f, def);
             self.group_signature(f, def);
             let mut walk = Walk::new(&types, &fits);
-            walk.lists = self.kernel_signature(f, def);
+            (walk.lists, walk.textures) = self.kernel_signature(f, def);
             walk.lists.extend(self.group_lists(f));
             walk.fields = self.draw_lists(f, def);
             walk.told = self.gpu_signature_types(def);

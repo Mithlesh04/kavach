@@ -363,6 +363,7 @@ mod tests {
             ("gpu", "canvas_texture_id", RtOp::DrawCanvasTexture),
             ("gpu", "state_id", RtOp::DrawState),
             ("gpu", "update_id", RtOp::DrawUpdate),
+            ("gpu", "store_id", RtOp::DrawStore),
             ("gpu", "screen_info_id", RtOp::DrawScreenInfo),
             ("gpu", "limits_id", RtOp::DrawLimits),
             ("gpu", "devices_id", RtOp::MachineGpus),

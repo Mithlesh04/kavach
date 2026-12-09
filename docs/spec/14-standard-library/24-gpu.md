@@ -66,6 +66,7 @@ fn main() ! Error uses Window {
 | `texture.mipmaps: Bool` | Whether it has mipmaps, as it was made |
 | `texture.layers: Int` | Its layers, as it was made: 1 unless `layers:` was given |
 | `texture.sample(u, v, layer)` | The same in layer `layer`, an `Int32`: below 0 the first, past the last the last (15.3) |
+| `texture.store(x, y, colour)` | In a `gpu kernel fn`, on a texture it takes `inout`: sets pixel `x`, `y` of its first layer to `colour`, four linear `Float32`s, in the GPU's copy that draws read (15.7) |
 | `texture.sample_dir(x, y, z) -> (Float32, Float32, Float32, Float32)` | A cube map's colour in direction `(x, y, z)` from its middle (15.3); on a texture that isn't 6 square layers, a panic (a contract) |
 | `gpu.limits() -> GpuLimits ! GpuError` | What the GPU that draws can do, and which GPU that is: one drawing fell back to too (14.24.5) |
 | `texture.sample_compare(u, v, depth) -> Float32` | In a `gpu fragment fn`, for a canvas's depths: 1 where `depth` is as near as the depth kept at `u`, `v` or nearer, 0 where it is farther, and between near an edge (15.3). Only the GPU reads depths: on the CPU it is a panic (a contract) |
@@ -113,7 +114,7 @@ if let t = receive.try_take() {
 ```
 
 - Choosing a GPU (15.6) needs `Gpu`, not `Window`: `gpu.devices()` and `gpu.on` draw nothing. `GpuKind` is `std.system`'s.
-- `gpu.screen_id`, `screen_info_id`, `limits_id`, `features_id`, `frame_id`, `clear_id`, `show_id`, `state_id`, `canvas_id`, `canvas_pixels_id`, `canvas_texture_id`, `texture_id`, `update_id` and `close_id` are what these are built on, by number.
+- `gpu.screen_id`, `screen_info_id`, `limits_id`, `features_id`, `frame_id`, `clear_id`, `show_id`, `state_id`, `canvas_id`, `canvas_pixels_id`, `canvas_texture_id`, `texture_id`, `update_id`, `store_id` and `close_id` are what these are built on, by number.
 - Under `kavach test`, a screen on a fake window (11.5) draws nowhere: its frames are accepted and dropped. Canvases are the real ones, so a test reads back what it drew (14.24.1).
 
 ## 14.24.1 Drawing for user interfaces

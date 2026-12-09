@@ -15,6 +15,10 @@
 //! makes from how the spot changes between neighbouring pixels: so the
 //! module turns off WGSL's rule that such reads happen in uniform
 //! control flow (`render.rs`), as a texture read inside an `if` is.
+//!
+//! A kernel's texture (spec 15.7) is a storage texture of the sRGB bytes
+//! it keeps, the global `ktw<k>`, which `t.store(x, y, colour)` writes
+//! through `kstore<k>`.
 
 use crate::expr::{Body, Writer};
 use kavach_kir::{Expr, ExprKind as K, FuncId, Local, Program, RtOp, Stmt, Type};
@@ -29,6 +33,35 @@ pub(crate) enum View {
     Cube,
     /// A canvas's depths, read only with `sample_compare`.
     Depth,
+}
+
+/// The WGSL type of a texture a kernel stores into: its sRGB bytes as
+/// they are (`runtime/gpu/src/store.rs`).
+pub(crate) const STORED: &str = "texture_storage_2d<rgba8unorm, write>";
+
+/// The panic of a pixel outside the texture: `Texture.store`'s contract
+/// (`stdlib/gpu/gpu.kav`), as the CPU says it.
+pub(crate) const OUTSIDE: &str =
+    "contract failed: require x >= 0 and y >= 0 and Int(x) < self.width and Int(y) < self.height";
+
+/// `kstore<k>`, which stores colour `c`, linear, as sRGB into pixel `x`,
+/// `y` of the kernel's texture `k`, or stops the item with `code` when
+/// the pixel is outside it. WGSL takes no storage texture as a
+/// parameter, so each texture has its own.
+pub(crate) fn kstore(k: usize) -> String {
+    format!("fn kstore{k}(x: i32, y: i32, c: vec4<f32>, code: u32, line: u32) {{
+    let d = textureDimensions(ktw{k});
+    if (x < 0 || y < 0 || u32(x) >= d.x || u32(y) >= d.y) {{ halt(code, 0u, 0u, line); return; }}
+    let v = clamp(c, vec4<f32>(0.0), vec4<f32>(1.0));
+    let s = select(1.055 * pow(v.xyz, vec3<f32>(1.0 / 2.4)) - 0.055, v.xyz * 12.92, v.xyz <= vec3<f32>(0.0031308));
+    textureStore(ktw{k}, vec2<i32>(x, y), vec4<f32>(s, v.w));
+}}
+")
+}
+
+/// Whether function `fid` is `Texture.store`.
+pub(crate) fn is_store(program: &Program, fid: FuncId) -> bool {
+    (program.functions.get(fid as usize)).is_some_and(|f| f.name == "std.gpu Texture.store")
 }
 
 /// Whether function `fid` is `Texture.sample_compare`.
@@ -92,6 +125,25 @@ impl<'p> Body<'p> {
     /// Whether local `l` holds a texture.
     pub(crate) fn is_texture(&self, l: Local) -> bool {
         (self.f.locals.get(l as usize)).is_some_and(|t| self.texture_ty(*t))
+    }
+
+    /// A kernel's `t.store(x, y, colour)`, on line `line`: a statement,
+    /// with no value.
+    pub(crate) fn store(&mut self, w: &mut Writer<'p>, args: &[Expr], line: u32) -> Option<String> {
+        let [t, x, y, c] = args else { return None };
+        let (K::Local(l) | K::Move(l)) = peel(t).kind else {
+            return None;
+        };
+        let k = *w.stored.get(self.textures.get(&l).unwrap_or(&l))?;
+        let (x, y, colour) = (self.expr(w, x)?, self.expr(w, y)?, self.expr(w, c)?);
+        w.name_of(c.ty)?;
+        let held = self.temp(c.ty)?;
+        self.line(&format!("{held} = {colour};"));
+        w.panics.push(OUTSIDE.to_string());
+        let code = 99 + w.panics.len();
+        let c = format!("vec4<f32>({held}.f0, {held}.f1, {held}.f2, {held}.f3)");
+        self.line(&format!("kstore{k}({x}, {y}, {c}, {code}u, {line}u);"));
+        Some(String::new())
     }
 
     /// `t.sample(u, v, layer)` or `t.sample_dir(x, y, z)` (function

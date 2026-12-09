@@ -11,7 +11,8 @@
 //! argument goes into a local, an `inout` list in a field leaving its
 //! place for the run. On the CPU an `inout` list goes from call to call,
 //! handed over each time so it changes in place, and back to its place at
-//! the end. A kernel's list keys and lengths are `Int32`s.
+//! the end. A kernel's list keys and lengths are `Int32`s. A texture it
+//! stores into goes to the GPU as its number, among the values.
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
@@ -128,6 +129,11 @@ impl<'a> Lowerer<'a> {
             let ty = self.locals[l as usize];
             match self.shapes.shape(ty) {
                 Some(Shape::List(_)) => lists.push(self.local_expr(l, line)),
+                Some(Shape::Record { name, .. }) if name == "Texture" => {
+                    let (id, id_ty) = self.field_index(ty, "id", span)?;
+                    let get = K::GetField(Box::new(self.local_expr(l, line)), id);
+                    values.push(self.at(get, id_ty, line));
+                }
                 _ => values.push(self.local_expr(l, line)),
             }
             let kind = match p.is_inout {

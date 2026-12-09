@@ -447,9 +447,27 @@ pub type Texture: Drop {
         }
     }
 
+    /// In a `gpu kernel fn`: sets pixel `x`, `y` of its first layer to
+    /// `colour`, linear, kept in sRGB, in the GPU's copy that draws read;
+    /// `sample` here still reads `pixels` (spec 15.7).
+    pub fn store(self, x: Int32, y: Int32, colour: (Float32, Float32, Float32, Float32))
+        require x >= 0 and y >= 0 and Int(x) < self.width and Int(y) < self.height
+    {
+        const bytes = [srgb(colour.0), srgb(colour.1), srgb(colour.2), Int(math.round(Float(colour.3).clamp(0.0, 1.0) * 255.0))]
+        gpu.store_id(self.id, Int(y) * self.width + Int(x), bytes[0] + 256 * bytes[1] + 65536 * bytes[2] + 16777216 * bytes[3])
+    }
+
     fn drop(self) uses Window {
         gpu.drop_texture_id(self.id)
     }
+}
+
+/// A linear part of a colour, cut to 0 to 1, as an sRGB byte.
+fn srgb(c: Float32) -> Int
+    example srgb(0.0) == 0 and srgb(1.0) == 255 and srgb(0.5) == 188
+{
+    const v = Float(c).clamp(0.0, 1.0)
+    Int(math.round(255.0 * if v <= 0.0031308 { v * 12.92 } else { 1.055 * math.pow(v, 1.0 / 2.4) - 0.055 }))
 }
 
 /// A picture for fragment fns to read (spec 15.3): `pixels` are four for

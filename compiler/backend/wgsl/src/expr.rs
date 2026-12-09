@@ -44,6 +44,9 @@ pub(crate) struct Writer<'p> {
     pub(crate) names: HashMap<FuncId, String>,
     /// A kernel's lists, as it binds them (`kernel.rs`).
     pub(crate) lists: Vec<crate::kernel::List>,
+    /// A kernel's texture parameters, each with its place among them:
+    /// `ktw<k>`, stored into by `kstore<k>` (`texture.rs`).
+    pub(crate) stored: HashMap<Local, usize>,
     /// The lists of a draw's shared value: its shape, the field and the
     /// item type (`render_lists.rs`, spec 15.3).
     pub(crate) draw_lists: Vec<(u32, u32, Type)>,
@@ -69,6 +72,12 @@ pub(crate) struct Body<'p> {
     /// nothing back.
     pub(crate) lists: HashMap<Local, usize>,
     pub(crate) kernel: bool,
+    /// Locals that hold a texture parameter, each with that parameter: a
+    /// texture is a handle, never copied (spec 15.3, 15.7).
+    pub(crate) textures: HashMap<Local, Local>,
+    /// Locals holding a kernel's `inout` lists and textures together, as
+    /// it gives them back: nothing on the GPU (spec 15.7).
+    pub(crate) given: Vec<Local>,
 }
 
 impl<'p> Writer<'p> {
@@ -86,6 +95,7 @@ impl<'p> Writer<'p> {
             sampled: Default::default(),
             names: HashMap::new(),
             lists: Vec::new(),
+            stored: HashMap::new(),
             draw_lists: Vec::new(),
             subgroups: false,
             group: false,
@@ -125,7 +135,11 @@ impl<'p> Body<'p> {
     fn local(&self, l: Local) -> Option<String> {
         // A texture stays the parameter it came in as.
         if self.is_texture(l) {
-            return Some(format!("p{l}"));
+            // A kernel's are globals, which only `store` names (`texture.rs`).
+            if self.kernel {
+                return Some(String::new());
+            }
+            return Some(format!("p{}", self.textures.get(&l).unwrap_or(&l)));
         }
         ty_name(self.program, *self.f.locals.get(l as usize)?)?;
         Some(format!("l{l}"))
@@ -175,6 +189,14 @@ impl<'p> Body<'p> {
             return done;
         }
         match s {
+            // A texture held under another name: the same parameter.
+            Stmt::Let(l, e) if self.is_texture(*l) => {
+                let (K::Local(t) | K::Move(t)) = e.kind else {
+                    return None;
+                };
+                let t = *self.textures.get(&t).unwrap_or(&t);
+                self.textures.insert(*l, t);
+            }
             Stmt::Let(l, e) => {
                 let v = self.expr(w, e)?;
                 let name = self.local(*l)?;
@@ -266,6 +288,14 @@ impl<'p> Body<'p> {
             }
             K::Bool(b) => b.to_string(),
             K::Local(l) | K::Move(l) => self.local(*l)?,
+            K::Assign(l, x) if self.is_texture(*l) => {
+                let (K::Local(t) | K::Move(t)) = x.kind else {
+                    return None;
+                };
+                let t = *self.textures.get(&t).unwrap_or(&t);
+                self.textures.insert(*l, t);
+                String::new()
+            }
             K::Assign(l, x) => {
                 let v = self.expr(w, x)?;
                 let name = self.local(*l)?;
@@ -348,6 +378,9 @@ impl<'p> Body<'p> {
                 self.depth -= 1;
                 self.line("}");
                 r
+            }
+            K::Call(fid, args) if crate::texture::is_store(self.program, *fid) => {
+                self.store(w, args, e.line)?
             }
             K::Call(fid, args) if args.first().is_some_and(|a| self.texture_ty(a.ty)) => {
                 self.sample(w, *fid, args, t)?
