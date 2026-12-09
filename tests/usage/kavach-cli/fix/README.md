@@ -19,7 +19,7 @@
 | [forms-range-one-past-the-end](forms-range-one-past-the-end.kav) | forms | warning | kavach fix makes a loop over 0..=xs.len() that reads xs[i] a loop over 0..xs.len(). |
 | [forms-slice-methods.cases.toml](forms-slice-methods.cases.toml) | forms | negative, 5 rows | `slice`, `take`, `skip`, `reverse` and `truncate` made slices |
 | [forms-type-name-style](forms-type-name-style.kav) | forms | negative | kavach fix renames a type in the wrong style to PascalCase, where it is declared and where it is used. |
-| [forms-uses-added](forms-uses-added.kav) | forms | negative | kavach fix adds the uses a pub function needs: Fs, for a function that writes a file. |
+| [forms-uses-added](forms-uses-added.kav) | forms | negative | kavach fix adds the uses a pub function needs: Fs.write, for a function that writes a file. |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 4 rows | the project, a folder, a file and `kv fix` |
 | [edges-closest-name-not-applied](edges-closest-name-not-applied.kav) | edges | negative | A misspelled name's closest match may not be the one meant, so kavach fix leaves it, and the error stays. |
 | [edges-deprecated-argument-in-parentheses](edges-deprecated-argument-in-parentheses.kav) | edges | warning | Where the fix expression uses a parameter inside an operator, an argument that is an expression goes in parentheses, so it keeps its meaning. |
