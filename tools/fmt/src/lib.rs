@@ -15,7 +15,8 @@
 //! - text over lines is left exactly as it is.
 //!
 //! Comments stay where they are. After formatting, the file's tokens must
-//! be the same as before; if not, nothing is changed. Names are never
+//! be the same as before; if not, nothing is changed. A file with syntax
+//! errors is left as it is, and an empty file stays empty. Names are never
 //! changed: one in the wrong style is `kavach fix`'s (spec 1.5).
 
 use kavach_lexer::{Keyword, Token, TokenKind as T, block_comment_len, lex};
@@ -81,10 +82,13 @@ fn code_tokens(src: &str) -> Vec<T> {
 /// `src` in Kavach's one style, or why it can't be formatted.
 pub fn format(src: &str) -> Result<String, String> {
     let src = src.replace("\r\n", "\n");
-    let lexed = lex(&src);
-    if let Some(e) = lexed.errors.first() {
-        return Err(format!("the file doesn't lex: {}", e.message));
+    // A file with syntax errors is left unchanged, and they are reported
+    // (spec 12.7).
+    if let Some(e) = kavach_parser::parse(&src).errors.first() {
+        let line = src[..e.span.start as usize].matches('\n').count() + 1;
+        return Err(format!("line {line}: {}", e.message));
     }
+    let lexed = lex(&src);
     let tokens: Vec<&Token> = lexed
         .tokens
         .iter()
@@ -292,6 +296,10 @@ fn tidy_blank_lines(lines: &[String]) -> String {
             }
         }
         out.push(line);
+    }
+    // An empty file stays empty (spec 12.7).
+    if out.is_empty() {
+        return String::new();
     }
     let mut text = out.join("\n");
     text.push('\n');

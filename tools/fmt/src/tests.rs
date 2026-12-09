@@ -120,6 +120,19 @@ fn formatting_twice_changes_nothing() {
     }
 }
 
+/// A file with a syntax error is left as it is, and the error names its
+/// line; an empty file stays empty (spec 12.7).
+#[test]
+fn syntax_errors_and_empty_files() {
+    let got = format("pub fn discount(amount: Int -> Int {\namount / 10\n}\n");
+    assert!(
+        got.as_ref().is_err_and(|e| e.starts_with("line 1: ")),
+        "{got:?}"
+    );
+    assert_eq!(format("").as_deref(), Ok(""));
+    assert_eq!(format("\n\n").as_deref(), Ok(""));
+}
+
 #[test]
 fn every_kavach_file_in_the_repository_is_formatted() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -132,7 +145,8 @@ fn every_kavach_file_in_the_repository_is_formatted() {
     files.retain(|f| !f.ends_with("code-may-be-indented-with-tabs.kav"));
     for f in files {
         let src = std::fs::read_to_string(&f).unwrap();
-        if kavach_lexer::lex(&src).errors.is_empty() {
+        // A file with syntax errors is left as it is (spec 12.7).
+        if kavach_parser::parse(&src).errors.is_empty() {
             // The repository follows its own formatter.
             let formatted = format(&src).unwrap_or_else(|e| panic!("{}: {e}", f.display()));
             assert_eq!(

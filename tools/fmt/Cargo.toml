@@ -9,6 +9,7 @@ publish = false
 
 [dependencies]
 kavach-lexer = { path = "../../compiler/lexer" }
+kavach-parser = { path = "../../compiler/parser" }
 
 [lints]
 workspace = true

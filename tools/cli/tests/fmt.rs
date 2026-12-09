@@ -126,3 +126,19 @@ fn names_are_for_fix_not_fmt() {
     );
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// A file with a syntax error is left unchanged, its error reported, with
+/// exit code 1; an empty file stays empty (spec 12.7).
+#[test]
+fn syntax_errors_are_left_and_empty_files_stay_empty() {
+    let dir = folder("broken");
+    let broken = "pub fn discount(amount: Int -> Int {\namount / 10\n}\n";
+    std::fs::write(dir.join("draft.kav"), broken).unwrap();
+    std::fs::write(dir.join("notes.kav"), "").unwrap();
+    let (code, err) = fmt(&dir, &["draft.kav", "notes.kav"]);
+    assert_eq!(code, 1, "{err}");
+    assert!(err.contains("draft.kav: line 1: "), "{err}");
+    assert_eq!(read(dir.join("draft.kav")), broken);
+    assert_eq!(read(dir.join("notes.kav")), "");
+    let _ = std::fs::remove_dir_all(&dir);
+}
