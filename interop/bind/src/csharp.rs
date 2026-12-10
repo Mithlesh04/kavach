@@ -4,9 +4,10 @@
 
 //! C# bindings, through `DllImport`: `<Package>.cs`, a static class of
 //! the package's name in the namespace `Kavach`. JSON crosses through
-//! `System.Text.Json`, which .NET ships with.
+//! `System.Text.Json`, which .NET ships with. A record by value is a
+//! `struct` laid out as C's (`LayoutKind.Sequential`).
 
-use crate::{Kind, doc_lines, error_name, errors, kind, pascal, variant_list};
+use crate::{Kind, doc_lines, error_name, errors, kind, pascal, record_name, variant_list};
 use kavach_lower::{Crossing, Export, Library};
 use std::fmt::Write;
 
@@ -22,9 +23,18 @@ fn native(c: &str) -> &'static str {
         "uint16_t" => "ushort",
         "uint8_t" => "byte",
         "double" => "double",
+        "float" => "float",
         "bool" => "bool",
         "const char*" => "byte[]",
         _ => "IntPtr",
+    }
+}
+
+/// C#'s type of a parameter or result, as the import declares it.
+fn native_of(c: &Crossing) -> String {
+    match c.record {
+        true => c.kavach.clone(),
+        false => native(&c.c).into(),
     }
 }
 
@@ -34,7 +44,7 @@ fn public(c: &Crossing, out: bool) -> String {
         Kind::Json if out => "JsonNode?".into(),
         Kind::Json => "object?".into(),
         Kind::Text => "string".into(),
-        Kind::Plain | Kind::Ptr => native(&c.c).into(),
+        Kind::Plain | Kind::Ptr | Kind::Record => native_of(c),
     }
 }
 
@@ -66,6 +76,27 @@ pub(crate) fn write(lib: &Library) -> String {
          \x20       public sealed class Panicked : KavachException\n        {{\n\
          \x20           public Panicked(string variant, string message) : base(variant, message) {{ }}\n        }}\n"
     );
+    for st in &lib.structs {
+        let _ = write!(
+            out,
+            "\n        /// <summary>The Kavach record `{0}`, as C lays it out.</summary>\n\
+             \x20       [StructLayout(LayoutKind.Sequential)]\n        public struct {0}\n        {{\n",
+            st.name
+        );
+        for f in &st.fields {
+            let ty = match f.record {
+                true => record_name(&lib.structs, &f.c),
+                false => native(&f.c),
+            };
+            let _ = writeln!(
+                out,
+                "            {}public {ty} {};",
+                marshal(&f.c),
+                pascal(&f.name)
+            );
+        }
+        out.push_str("        }\n");
+    }
     let mut arms = String::new();
     for (name, _) in errors(lib) {
         let _ = write!(
@@ -102,7 +133,7 @@ fn arg(name: &str, c: &Crossing) -> String {
     match kind(c) {
         Kind::Text => format!("In({name})"),
         Kind::Json => format!("In(JsonSerializer.Serialize({name}))"),
-        Kind::Plain | Kind::Ptr => name.to_string(),
+        Kind::Plain | Kind::Ptr | Kind::Record => name.to_string(),
     }
 }
 
@@ -111,7 +142,7 @@ fn back(v: &str, c: &Crossing) -> String {
     match kind(c) {
         Kind::Text => format!("Take({v})"),
         Kind::Json => format!("JsonNode.Parse(Take({v}))"),
-        Kind::Plain | Kind::Ptr => v.to_string(),
+        Kind::Plain | Kind::Ptr | Kind::Record => v.to_string(),
     }
 }
 
@@ -123,19 +154,19 @@ fn function(e: &Export) -> String {
             format!(
                 "{}{} {}",
                 marshal(&p.crossing.c),
-                native(&p.crossing.c),
+                native_of(&p.crossing),
                 p.name
             )
         })
         .collect();
     if fails && let Some(r) = &e.ret {
-        natives.push(format!("{}out {} result", marshal(&r.c), native(&r.c)));
+        natives.push(format!("{}out {} result", marshal(&r.c), native_of(r)));
     }
-    let value = e.ret.as_ref().map_or("void", |r| native(&r.c));
+    let value = e.ret.as_ref().map_or("void".into(), native_of);
     let (ret, ret_mark) = if fails {
-        ("int", "")
+        ("int".into(), "")
     } else if value == "bool" {
-        ("bool", "[return: MarshalAs(UnmanagedType.U1)] ")
+        (value, "[return: MarshalAs(UnmanagedType.U1)] ")
     } else {
         (value, "")
     };

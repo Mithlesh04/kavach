@@ -4,7 +4,8 @@
 
 //! Node.js bindings, through the npm package `koffi` (decision 0221):
 //! `<package>.js`, a CommonJS module loading the library from its own
-//! folder.
+//! folder. A record by value is a `koffi.struct`, given and taken as a
+//! plain object.
 
 use crate::{Kind, camel, doc_lines, error_name, errors, files, kind, variant_list};
 use kavach_lower::{Crossing, Export, Library};
@@ -16,10 +17,12 @@ fn ktype(c: &str) -> String {
     match c {
         "const char*" => "const char *".into(),
         "char*" => "void *".into(),
-        "bool" | "double" | "int64_t" | "int32_t" | "int16_t" | "int8_t" | "uint64_t"
+        "bool" | "double" | "float" | "int64_t" | "int32_t" | "int16_t" | "int8_t" | "uint64_t"
         | "uint32_t" | "uint16_t" | "uint8_t" => c.into(),
         // A pointer, as koffi's own.
-        _ => "void *".into(),
+        _ if c.ends_with('*') => "void *".into(),
+        // A struct, by the name `koffi.struct` gave it.
+        _ => c.into(),
     }
 }
 
@@ -42,6 +45,18 @@ pub(crate) fn write(lib: &Library) -> String {
          /** A panic in a function that can fail: a bug in the library. */\n\
          class Panicked extends KavachError {{}}\n"
     );
+    for st in &lib.structs {
+        let fields: Vec<String> = (st.fields.iter())
+            .map(|f| format!("{}: '{}'", f.name, ktype(&f.c)))
+            .collect();
+        let _ = write!(
+            out,
+            "\n/** The Kavach record `{}`, as C lays it out. */\nkoffi.struct('{}', {{ {} }});\n",
+            st.name,
+            st.c_name,
+            fields.join(", ")
+        );
+    }
     let mut names = vec!["KavachError".to_string(), "Panicked".to_string()];
     for (name, _) in errors(lib) {
         let _ = write!(
@@ -68,7 +83,7 @@ pub(crate) fn write(lib: &Library) -> String {
 fn arg(name: &str, c: &Crossing) -> String {
     match kind(c) {
         Kind::Json => format!("JSON.stringify({name})"),
-        Kind::Plain | Kind::Ptr | Kind::Text => name.to_string(),
+        Kind::Plain | Kind::Ptr | Kind::Text | Kind::Record => name.to_string(),
     }
 }
 
@@ -77,7 +92,7 @@ fn back(v: &str, c: &Crossing) -> String {
     match kind(c) {
         Kind::Text => format!("take({v})"),
         Kind::Json => format!("JSON.parse(take({v}))"),
-        Kind::Plain | Kind::Ptr => v.to_string(),
+        Kind::Plain | Kind::Ptr | Kind::Record => v.to_string(),
     }
 }
 
@@ -125,8 +140,10 @@ fn function(e: &Export) -> String {
         out.push_str("}\n");
         return out;
     }
-    if e.ret.is_some() {
-        out.push_str("  const result = [null];\n");
+    if let Some(r) = &e.ret {
+        // koffi fills an object for a struct, an array's item otherwise.
+        let room = if r.record { "{}" } else { "[null]" };
+        let _ = writeln!(out, "  const result = {room};");
         args.push("result".into());
     }
     let _ = writeln!(out, "  const code = c_{js}({});", args.join(", "));
@@ -137,7 +154,8 @@ fn function(e: &Export) -> String {
         variant_list(e)
     );
     if let Some(r) = &e.ret {
-        let _ = writeln!(out, "  return {};", back("result[0]", r));
+        let got = if r.record { "result" } else { "result[0]" };
+        let _ = writeln!(out, "  return {};", back(got, r));
     }
     out.push_str("}\n");
     out

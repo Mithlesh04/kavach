@@ -3,9 +3,9 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! Python bindings, through `ctypes`: `<package>.py`, loading the library
-//! from its own folder.
+//! from its own folder. A record by value is a `ctypes.Structure`.
 
-use crate::{Kind, doc_lines, error_name, errors, files, kind, variant_list};
+use crate::{Kind, doc_lines, error_name, errors, files, kind, record_name, variant_list};
 use kavach_lower::{Crossing, Export, Library};
 use std::fmt::Write;
 
@@ -21,6 +21,7 @@ fn ctype(c: &str) -> &'static str {
         "uint16_t" => "_c.c_uint16",
         "uint8_t" => "_c.c_uint8",
         "double" => "_c.c_double",
+        "float" => "_c.c_float",
         "bool" => "_c.c_bool",
         "const char*" => "_c.c_char_p",
         // Text the library gives, and pointers, as addresses.
@@ -55,6 +56,21 @@ pub(crate) fn write(lib: &Library) -> String {
          \x20   def __init__(self, variant, text):\n        super().__init__(text)\n        self.variant = variant\n\n\n\
          class Panicked(KavachError):\n    \"\"\"A panic in a function that can fail: a bug in the library.\"\"\"\n"
     );
+    for st in &lib.structs {
+        let fields: Vec<String> = (st.fields.iter())
+            .map(|f| match f.record {
+                true => format!("(\"{}\", {})", f.name, record_name(&lib.structs, &f.c)),
+                false => format!("(\"{}\", {})", f.name, ctype(&f.c)),
+            })
+            .collect();
+        let _ = write!(
+            out,
+            "\n\nclass {}(_c.Structure):\n    \"\"\"The Kavach record `{}`, as C lays it out.\"\"\"\n\n    _fields_ = [{}]\n",
+            st.name,
+            st.name,
+            fields.join(", ")
+        );
+    }
     for (name, _) in errors(lib) {
         let _ = write!(
             out,
@@ -80,7 +96,15 @@ fn arg(name: &str, c: &Crossing) -> String {
     match kind(c) {
         Kind::Text => format!("{name}.encode(\"utf-8\")"),
         Kind::Json => format!("_json.dumps({name}).encode(\"utf-8\")"),
-        Kind::Plain | Kind::Ptr => name.to_string(),
+        Kind::Plain | Kind::Ptr | Kind::Record => name.to_string(),
+    }
+}
+
+/// The `ctypes` type of a parameter or result.
+fn ctype_of(c: &Crossing) -> String {
+    match c.record {
+        true => c.kavach.clone(),
+        false => ctype(&c.c).to_string(),
     }
 }
 
@@ -89,25 +113,23 @@ fn back(v: &str, c: &Crossing) -> String {
     match kind(c) {
         Kind::Text => format!("_take({v})"),
         Kind::Json => format!("_json.loads(_take({v}))"),
-        Kind::Plain | Kind::Ptr => v.to_string(),
+        Kind::Plain | Kind::Ptr | Kind::Record => v.to_string(),
     }
 }
 
 fn function(e: &Export) -> String {
     let c = &e.c_name;
-    let ret_type = e.ret.as_ref().map(|r| ctype(&r.c));
+    let ret_type = e.ret.as_ref().map(ctype_of);
     let fails = e.fails.is_some();
-    let mut argtypes: Vec<String> = (e.params.iter())
-        .map(|p| ctype(&p.crossing.c).to_string())
-        .collect();
-    if fails && let Some(t) = ret_type {
+    let mut argtypes: Vec<String> = (e.params.iter()).map(|p| ctype_of(&p.crossing)).collect();
+    if fails && let Some(t) = &ret_type {
         argtypes.push(format!("_c.POINTER({t})"));
     }
     let mut out = String::new();
-    let restype = if fails {
-        "_c.c_int32"
-    } else {
-        ret_type.unwrap_or("None")
+    let restype = match (fails, &ret_type) {
+        (true, _) => "_c.c_int32",
+        (false, Some(t)) => t.as_str(),
+        (false, None) => "None",
     };
     let _ = write!(
         out,
@@ -132,7 +154,7 @@ fn function(e: &Export) -> String {
         }
         return out;
     }
-    if let Some(t) = ret_type {
+    if let Some(t) = &ret_type {
         let _ = writeln!(out, "    _r = {t}()");
         args.push("_c.byref(_r)".into());
     }
@@ -144,7 +166,8 @@ fn function(e: &Export) -> String {
         variant_list(e)
     );
     if let Some(r) = &e.ret {
-        let _ = writeln!(out, "    return {}", back("_r.value", r));
+        let got = if r.record { "_r" } else { "_r.value" };
+        let _ = writeln!(out, "    return {}", back(got, r));
     }
     out
 }

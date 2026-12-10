@@ -6,16 +6,18 @@
 //! decision 0221): one source file per language, using only what the
 //! language ships with (Node.js: the npm package `koffi`). Each loads the
 //! library, declares its exports, copies text both ways, frees what the
-//! library gives, turns JSON text into the language's own values, and
-//! turns error codes into the language's own errors.
+//! library gives, turns JSON text into the language's own values, passes
+//! records of numbers by value as the language's own C structs (decision
+//! 0228), and turns error codes into the language's own errors.
 
 mod csharp;
 mod go;
 mod java;
 mod node;
 mod python;
+mod rust;
 
-use kavach_lower::{Crossing, Export, Library};
+use kavach_lower::{CStruct, Crossing, Export, Library};
 
 /// A language bindings are written for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -25,6 +27,7 @@ pub enum Language {
     Java,
     Go,
     Node,
+    Rust,
 }
 
 /// The languages of `--bind`'s value, separated by commas.
@@ -37,9 +40,10 @@ pub fn languages(list: &str) -> Result<Vec<Language>, String> {
             "java" => Language::Java,
             "go" => Language::Go,
             "node" => Language::Node,
+            "rust" => Language::Rust,
             _ => {
                 return Err(format!(
-                    "`--bind` doesn't know `{name}`: it takes python, csharp, java, go and node"
+                    "`--bind` doesn't know `{name}`: it takes python, csharp, java, go, node and rust"
                 ));
             }
         };
@@ -59,6 +63,7 @@ pub fn bindings(lang: Language, lib: &Library) -> (String, String) {
         Language::Java => (format!("{}.java", pascal(p)), java::write(lib)),
         Language::Go => (format!("{p}.go"), go::write(lib)),
         Language::Node => (format!("{p}.js"), node::write(lib)),
+        Language::Rust => (format!("{p}.rs"), rust::write(lib)),
     }
 }
 
@@ -113,10 +118,14 @@ pub(crate) enum Kind {
     Ptr,
     Text,
     Json,
+    /// A record by value, as a C struct (decision 0228).
+    Record,
 }
 
 pub(crate) fn kind(c: &Crossing) -> Kind {
-    if c.json {
+    if c.record {
+        Kind::Record
+    } else if c.json {
         Kind::Json
     } else if c.c.contains("char*") {
         Kind::Text
@@ -125,6 +134,11 @@ pub(crate) fn kind(c: &Crossing) -> Kind {
     } else {
         Kind::Plain
     }
+}
+
+/// The Kavach name of struct `c_name`, a field's type.
+pub(crate) fn record_name<'a>(structs: &'a [CStruct], c_name: &'a str) -> &'a str {
+    (structs.iter().find(|s| s.c_name == c_name)).map_or(c_name, |s| s.name.as_str())
 }
 
 /// An export's comment: its `///` lines, what it uses, and what it can

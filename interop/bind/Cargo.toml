@@ -1,6 +1,6 @@
 [package]
 name = "kavach-bind"
-description = "Bindings of a Kavach library for Python, C#, Java, Go and Node.js"
+description = "Bindings of a Kavach library for Python, C#, Java, Go, Node.js and Rust"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

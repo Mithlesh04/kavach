@@ -3,9 +3,11 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! Go bindings, through cgo: `<package>.go`, a package of that name that
-//! links the library and its header from its own folder.
+//! links the library and its header from its own folder. A record by
+//! value is a Go struct, copied to and from its C struct.
 
-use crate::{Kind, doc_lines, error_name, files, kind, pascal, variant_list};
+use crate::{Kind, doc_lines, error_name, files, kind, pascal, record_name, variant_list};
+use kavach_lower::CStruct;
 use kavach_lower::{Crossing, Export, Library};
 use std::fmt::Write;
 
@@ -16,6 +18,7 @@ fn types(c: &str) -> (&'static str, String) {
         "int64_t" | "int32_t" | "int16_t" | "int8_t" | "uint64_t" | "uint32_t" | "uint16_t"
         | "uint8_t" => (go_int(c), format!("C.{c}")),
         "double" => num("float64", "double"),
+        "float" => num("float32", "float"),
         "bool" => num("bool", "bool"),
         "const char*" | "char*" => ("string", "*C.char".into()),
         _ => ("unsafe.Pointer", cgo_pointer(c)),
@@ -52,13 +55,45 @@ fn cgo_pointer_inner(c: &str) -> String {
 }
 
 /// Go's zero value of a result of Go type `go`.
-fn zero(go: &str) -> &'static str {
+fn zero(go: &str) -> String {
     match go {
-        "string" => "\"\"",
-        "bool" => "false",
-        "any" | "unsafe.Pointer" => "nil",
-        _ => "0",
+        "string" => "\"\"".into(),
+        "bool" => "false".into(),
+        "any" | "unsafe.Pointer" => "nil".into(),
+        "int64" | "int32" | "int16" | "int8" | "uint64" | "uint32" | "uint16" | "uint8"
+        | "float64" | "float32" => "0".into(),
+        record => format!("{record}{{}}"),
     }
+}
+
+/// Go's struct of C struct `st`, and its copies to and from C.
+fn record(st: &CStruct, structs: &[CStruct]) -> String {
+    let n = &st.name;
+    let c = &st.c_name;
+    let (mut fields, mut to_c, mut from_c) = (Vec::new(), Vec::new(), Vec::new());
+    for f in &st.fields {
+        let name = pascal(&f.name);
+        let cf = &f.name;
+        if f.record {
+            let inner = record_name(structs, &f.c);
+            fields.push(format!("\t{name} {inner}"));
+            to_c.push(format!("{cf}: v.{name}.c()"));
+            from_c.push(format!("{name}: from{inner}(c.{cf})"));
+        } else {
+            let (go, cgo) = types(&f.c);
+            fields.push(format!("\t{name} {go}"));
+            to_c.push(format!("{cf}: {cgo}(v.{name})"));
+            from_c.push(format!("{name}: {go}(c.{cf})"));
+        }
+    }
+    format!(
+        "\n// {n} is the Kavach record {n}, as C lays it out.\ntype {n} struct {{\n{}\n}}\n\n\
+         func (v {n}) c() C.{c} {{\n\treturn C.{c}{{{}}}\n}}\n\n\
+         func from{n}(c C.{c}) {n} {{\n\treturn {n}{{{}}}\n}}\n",
+        fields.join("\n"),
+        to_c.join(", "),
+        from_c.join(", ")
+    )
 }
 
 pub(crate) fn write(lib: &Library) -> String {
@@ -104,6 +139,9 @@ pub(crate) fn write(lib: &Library) -> String {
     if any_json {
         out.push_str(JSON_HELPERS);
     }
+    for st in &lib.structs {
+        out.push_str(&record(st, &lib.structs));
+    }
     for e in &lib.items {
         out.push_str(&function(e));
     }
@@ -112,10 +150,10 @@ pub(crate) fn write(lib: &Library) -> String {
 
 /// Go's type of a parameter or result.
 fn go_type(c: &Crossing) -> String {
-    if c.json {
-        "any".into()
-    } else {
-        types(&c.c).0.into()
+    match kind(c) {
+        Kind::Json => "any".into(),
+        Kind::Record => c.kavach.clone(),
+        _ => types(&c.c).0.into(),
     }
 }
 
@@ -125,6 +163,7 @@ fn back(v: &str, c: &Crossing) -> String {
         Kind::Text => format!("take({v})"),
         Kind::Json => format!("fromJSON(take({v}))"),
         Kind::Ptr => format!("unsafe.Pointer({v})"),
+        Kind::Record => format!("from{}({v})", c.kavach),
         Kind::Plain => format!("{}({v})", types(&c.c).0),
     }
 }
@@ -171,6 +210,7 @@ fn function(e: &Export) -> String {
                 args.push(format!("c_{n}"));
             }
             Kind::Ptr => args.push(format!("({cgo})({n})")),
+            Kind::Record => args.push(format!("{n}.c()")),
             Kind::Plain => args.push(format!("{cgo}({n})")),
         }
     }
@@ -189,7 +229,11 @@ fn function(e: &Export) -> String {
         return out;
     }
     if let Some(r) = &e.ret {
-        let _ = writeln!(out, "\tvar r {}", types(&r.c).1);
+        let cgo = match r.record {
+            true => format!("C.{}", r.c),
+            false => types(&r.c).1,
+        };
+        let _ = writeln!(out, "\tvar r {cgo}");
         args.push("&r".into());
     }
     let _ = writeln!(out, "\tcode := C.{c}({})", args.join(", "));
