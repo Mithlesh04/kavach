@@ -109,7 +109,7 @@ Run results are not written into the indexes: they would change thousands of lin
   | operator | `basic`, `types`, `nest`, `edges`, `misuse`, `stages` |
   | type family | the dimensions `limits`, `literals`, `declare`, `convert`, `ops`; collections also `shapes` |
 
-  An experimental item needs only `basic`.
+  An experimental item needs every category too (a maintainer's choice, 2026-12-10).
 - **`needs-spec`.** A limit or a result the spec doesn't give (the largest number of parameters, a type's range as constants) is listed in `gaps.md` as `needs-spec`, with the chapter's open question. It is never guessed.
 - **Code coverage.** Once a release run has passed, the compiler is run over the corpus with coverage on. Compiler code no case reaches becomes the next list of cases to write.
 
