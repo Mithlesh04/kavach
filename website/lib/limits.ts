@@ -77,9 +77,9 @@ export const limitAreas: LimitArea[] = [
       { what: "Any network wait (not accept or receive)", value: "gives up after 30 seconds, with TimedOut; .timeout(d) changes it", source: spec("14-standard-library/10-net.md") },
       { what: "conn.read()", value: "at most 64 KB at a time", source: spec("14-standard-library/10-net.md") },
       { what: "A UDP datagram", value: "at most 64 KB is read", source: spec("14-standard-library/10-net.md") },
-      { what: "An HTTP server's idle connection", value: "closed after 5 seconds without a request", source: spec("14-standard-library/11-http.md") },
-      { what: "An HTTP response's status line and headers", value: "64 KB (65,536 bytes), then TooLarge; FetchLimits(max_header_bytes:) raises it", source: spec("14-standard-library/11-http.md") },
-      { what: "An HTTP response's body", value: "10,000,000 bytes, then TooLarge; FetchLimits(max_body_bytes:) raises it", source: spec("14-standard-library/11-http.md") },
+      { what: "An HTTP server's idle connection", value: "closed after 5 seconds without a request", source: spec("14-standard-library/11-http/07-limits-and-safety.md") },
+      { what: "An HTTP response's status line and headers", value: "64 KB (65,536 bytes), then TooLarge; FetchLimits(max_header_bytes:) raises it", source: spec("14-standard-library/11-http/07-limits-and-safety.md") },
+      { what: "An HTTP response's body", value: "10,000,000 bytes, then TooLarge; FetchLimits(max_body_bytes:) raises it", source: spec("14-standard-library/11-http/07-limits-and-safety.md") },
     ],
   },
   {

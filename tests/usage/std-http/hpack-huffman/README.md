@@ -1,6 +1,6 @@
 # std.http.hpack.huffman
 
-`hpack.huffman(data) -> Bytes ! HpackError` decodes Huffman-coded text (RFC 7541 appendix B), the code HPACK and QPACK use. Padding that isn't the start of the end-of-string code fails with `Malformed`. It needs no capability ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)).
+`hpack.huffman(data) -> Bytes ! HpackError` decodes Huffman-coded text (RFC 7541 appendix B), the code HPACK and QPACK use. Padding that isn't the start of the end-of-string code fails with `Malformed`. It needs no capability ([spec 14.11](../../../../docs/spec/14-standard-library/11-http/04-http2.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 # std.http.percent_encode
 
-`http.percent_encode(text) -> String` gives `text` ready for a URL's path segment or query value: every byte of its UTF-8 but RFC 3986's unreserved characters (ASCII letters, digits, `-`, `.`, `_`, `~`) becomes `%XX`, in capitals. It needs no capability ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)).
+`http.percent_encode(text) -> String` gives `text` ready for a URL's path segment or query value: every byte of its UTF-8 but RFC 3986's unreserved characters (ASCII letters, digits, `-`, `.`, `_`, `~`) becomes `%XX`, in capitals. It needs no capability ([spec 14.11](../../../../docs/spec/14-standard-library/11-http/03-forms-and-urls.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|

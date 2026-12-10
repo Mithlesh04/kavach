@@ -1,6 +1,6 @@
 # std.http.post
 
-`http.post(url, body) -> Response ! HttpError` sends `POST url` with `body` (`Bytes`) and gives the `Response`. It needs `Net`. A body up to `buffered_body` (1 MB) reaches a handler whole in `r.body` ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)).
+`http.post(url, body) -> Response ! HttpError` sends `POST url` with `body` (`Bytes`) and gives the `Response`. It needs `Net`. A body up to `buffered_body` (1 MB) reaches a handler whole in `r.body` ([spec 14.11](../../../../docs/spec/14-standard-library/11-http/README.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|

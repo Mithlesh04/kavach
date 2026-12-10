@@ -1,6 +1,6 @@
 # std.http.hpack.encode
 
-`hpack.encode(headers) -> Bytes` gives an HPACK block (RFC 7541) for each `Header(name:, value:)`, names in lower case: a header the static table holds whole is its index, one whose name it holds is that index and the value, and text is Huffman-coded where that is shorter. It adds nothing to the dynamic table and needs no capability ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)).
+`hpack.encode(headers) -> Bytes` gives an HPACK block (RFC 7541) for each `Header(name:, value:)`, names in lower case: a header the static table holds whole is its index, one whose name it holds is that index and the value, and text is Huffman-coded where that is shorter. It adds nothing to the dynamic table and needs no capability ([spec 14.11](../../../../docs/spec/14-standard-library/11-http/04-http2.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 # std.http.percent_decode
 
-`http.percent_decode(text) -> String ! HttpError` gives `text` with each `%XX` turned back into its byte, hex digits in capitals or not. A `+` stays a `+`. A `%` without two hexadecimal digits after it, or bytes that aren't UTF-8, fail with `BadUrl(url: text)`. It needs no capability ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)).
+`http.percent_decode(text) -> String ! HttpError` gives `text` with each `%XX` turned back into its byte, hex digits in capitals or not. A `+` stays a `+`. A `%` without two hexadecimal digits after it, or bytes that aren't UTF-8, fail with `BadUrl(url: text)`. It needs no capability ([spec 14.11](../../../../docs/spec/14-standard-library/11-http/03-forms-and-urls.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|

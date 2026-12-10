@@ -1,6 +1,6 @@
 # std.http.get3
 
-`http.get3(url, roots: String = "") -> Response ! HttpError` sends `GET url` over HTTP/3 (`https://` only), the server's certificate checked as `net.connect_quic` checks it. It gives the same `Response` and `HttpError` as `http.get`, and needs `Net` ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)).
+`http.get3(url, roots: String = "") -> Response ! HttpError` sends `GET url` over HTTP/3 (`https://` only), the server's certificate checked as `net.connect_quic` checks it. It gives the same `Response` and `HttpError` as `http.get`, and needs `Net` ([spec 14.11](../../../../docs/spec/14-standard-library/11-http/05-http3.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|

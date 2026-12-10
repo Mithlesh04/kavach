@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (a maintainer chose 2026-12-06)
 - **Date:** 2026-12-06
-- **Changes:** spec [6.1](../spec/06-memory.md#61-level-1-automatic) (chains joined into one loop), new [2.22](../spec/02-types/22-streams.md) (streams), [2.12](../spec/02-types/12-json.md) (`json.items`), [14.3](../spec/14-standard-library/03-fs.md) (`fs.lines`, `fs.chunks`), [14.11](../spec/14-standard-library/11-http.md) (bodies)
+- **Changes:** spec [6.1](../spec/06-memory.md#61-level-1-automatic) (chains joined into one loop), new [2.22](../spec/02-types/22-streams.md) (streams), [2.12](../spec/02-types/12-json.md) (`json.items`), [14.3](../spec/14-standard-library/03-fs.md) (`fs.lines`, `fs.chunks`), [14.11](../spec/14-standard-library/11-http/README.md) (bodies)
 
 ## Context
 

@@ -10,17 +10,19 @@ import { ModuleTable, Table } from "./spec-table";
 // ---------- HTTP ----------
 
 // What spec 14.11 measured for http.serve on every core, read from its sentence.
-const HTTP_FILE = "14-standard-library/11-http.md";
-const HTTP_SPEC = `docs/spec/${HTTP_FILE}`;
-const computes = () => fileFigure(HTTP_SPEC, /a handler that computes answered in ([\d.–]+ s instead of [\d.–]+ s on one core)/);
-const idles = () => fileFigure(HTTP_SPEC, /one that does nearly nothing in ([\d–]+ ms instead of [\d–]+ ms)/);
+const HTTP_DIR = "14-standard-library/11-http";
+const HTTP_SPEC = `docs/spec/${HTTP_DIR}/README.md`;
+const SERVER_SPEC = `docs/spec/${HTTP_DIR}/02-server.md`;
+const LIMITS_FILE = `${HTTP_DIR}/07-limits-and-safety.md`;
+const computes = () => fileFigure(SERVER_SPEC, /a handler that computes answered in ([\d.–]+ s instead of [\d.–]+ s on one core)/);
+const idles = () => fileFigure(SERVER_SPEC, /one that does nearly nothing in ([\d–]+ ms instead of [\d–]+ ms)/);
 /** Spec 14.11's table of what a form and its parts give. */
 const formTable = () => {
-  const t = specTables(HTTP_FILE, "14.11").find((x) => x.header[0] === "Written" && x.rows.some((r) => r[0].includes("form.next()")));
+  const t = specTables(`${HTTP_DIR}/03-forms-and-urls.md`, "14.11.3").find((x) => x.header[0] === "Written" && x.rows.some((r) => r[0].includes("form.next()")));
   if (!t) throw new Error("spec 14.11: no table of form.next()");
   return t;
 };
-const servedSetup = () => fileFigure(HTTP_SPEC, /measured on (Windows \(\d+ cores, \d+ clients making \d+ requests each on kept-open connections\))/);
+const servedSetup = () => fileFigure(SERVER_SPEC, /measured on (Windows \(\d+ cores, \d+ clients making \d+ requests each on kept-open connections\))/);
 
 export const httpDoc: LessonDoc = {
   lead: "std.http calls web APIs and serves them: HTTP/1.1, HTTP/2 and HTTP/3, written in Kavach itself.",
@@ -53,7 +55,7 @@ export const httpDoc: LessonDoc = {
         <SrcRef file="tests/conformance/14-standard-library/http-serves-many-clients-on-every-core.kav" label="tested" />
       </div>
       <H2>Every function</H2>
-      <ModuleTable file="11-http.md" number="14.11" first="Function" />
+      <ModuleTable file="14-standard-library/11-http/README.md" number="14.11" first="Function" />
       <Note>
         Network access needs the <C>Net</C> capability, so a <C>pub</C> function that calls an API says{" "}
         <C>uses Net</C>, and an agent must list it in its <C>can</C>: see{" "}
@@ -71,7 +73,7 @@ export const httpDoc: LessonDoc = {
         a response: see <Link href="/docs/networks/http/safe-urls-and-headers/">Safe URLs and headers</Link>.
       </P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/14-standard-library/11-http.md" label="spec 14.11 · std.http" />
+        <SrcRef file="docs/spec/14-standard-library/11-http/README.md" label="spec 14.11 · std.http" />
         <SrcRef file="docs/decisions/0022-http2-and-http3.md" label="decision 0022" />
       </div>
     </>
@@ -142,7 +144,7 @@ export const httpCallDoc: LessonDoc = {
         until its memory runs out. So every answer a client reads is held to <C>FetchLimits</C>, whose fields have
         safe defaults: <C>http.get(url)</C> is already protected.
       </P>
-      <Syntax code={specBlockWith(HTTP_FILE, "14.11", "pub type FetchLimits")} />
+      <Syntax code={specBlockWith(LIMITS_FILE, "14.11.7", "pub type FetchLimits")} />
       <P>
         <C>http.request</C> and <C>http.open</C> take <C>limits:</C> for a call that needs more, or less.{" "}
         <C>http.get</C>, <C>http.post</C> and the JSON calls use the defaults:
@@ -177,10 +179,10 @@ export const httpCallDoc: LessonDoc = {
         <li><C>http.serve</C> answers a request with an unreadable <C>content-length</C> with 400.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={HTTP_SPEC} label="spec 14.11 · a client's limits, lengths" />
+        <SrcRef file={`docs/spec/${LIMITS_FILE}`} label="spec 14.11 · a client's limits, lengths" />
         <SrcRef file="tests/conformance/14-standard-library/http-responses-past-the-fetch-limits-fail.kav" label="limits, tested" />
         <SrcRef file="tests/conformance/14-standard-library/http2-answers-past-the-fetch-limits-stop.kav" label="HTTP/2 limits, tested" />
-        <SrcRef file={HTTP_SPEC} line={288} symbol="in time in proportion to their size" label="spec 14.11 · read in time to size" />
+        <SrcRef file={`docs/spec/${LIMITS_FILE}`} line={71} symbol="in time in proportion to their size" label="spec 14.11 · read in time to size" />
         <SrcRef file="tools/cli/tests/http_client.rs" line={183} symbol="large_answers_come_quickly" label="large answers, tested" />
         <SrcRef file="tests/conformance/14-standard-library/http-a-response-without-a-length-runs-until-close.kav" label="no length, tested" />
         <SrcRef file="tests/conformance/14-standard-library/http-an-unreadable-content-length-is-bad-message.kav" label="bad length, tested" />
@@ -209,7 +211,7 @@ export const httpServeDoc: LessonDoc = {
       <P>
         The query is raw text today: reading its names and values, decoded, is an open question in the spec.
       </P>
-      <SrcRef file="docs/spec/14-standard-library/11-http.md" line={12} label="spec 14.11 · path and query" />
+      <SrcRef file="docs/spec/14-standard-library/11-http/README.md" line={12} label="spec 14.11 · path and query" />
       <H2>Who sent it</H2>
       <P>
         <C>r.peer</C> is the address of whoever opened the connection, for limits per client. A request made by hand
@@ -267,7 +269,7 @@ export const httpServeDoc: LessonDoc = {
         protected. Change only the ones you need:
       </P>
       <Ex name="http/limits" />
-      <Syntax code={specBlockWith(HTTP_FILE, "14.11", "pub type ServeLimits")} />
+      <Syntax code={specBlockWith(LIMITS_FILE, "14.11.7", "pub type ServeLimits")} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A request that breaks a limit gets its status and the connection is closed. The handler never sees it.</li>
         <li>A client that sends its headers a byte at a time holds a task for at most <C>header_timeout</C>.</li>
@@ -366,7 +368,7 @@ export const httpServeDoc: LessonDoc = {
         An HTML form with files sends a <C>multipart/form-data</C> body. <C>http.form(r)</C> reads it a part at a
         time, and each part&apos;s data as it comes, so a large upload is never all in memory:
       </P>
-      <Syntax code={specBlockWith(HTTP_FILE, "14.11", "const form = try http.form(r)")} />
+      <Syntax code={specBlockWith(`${HTTP_DIR}/03-forms-and-urls.md`, "14.11.3", "const form = try http.form(r)")} />
       <Table header={formTable().header} rows={formTable().rows} />
       <P>A form that isn&apos;t <C>multipart/form-data</C>, has no boundary, or is cut off fails with <C>BadMessage</C>.</P>
       <div className="flex flex-wrap gap-2.5">
@@ -399,7 +401,7 @@ export const httpJsonDoc: LessonDoc = {
 
 /** Spec 14.11's rows for an HTTP/2 client that takes many requests. */
 const h2Table = () => {
-  const t = specTables(HTTP_FILE, "14.11").find((x) => x.header[0] === "Function" && x.rows.some((r) => r[0].includes("h2.connect(")));
+  const t = specTables(`${HTTP_DIR}/04-http2.md`, "14.11.4").find((x) => x.header[0] === "Function" && x.rows.some((r) => r[0].includes("h2.connect(")));
   if (!t) throw new Error("spec 14.11: no table of h2.connect");
   return { header: t.header, rows: t.rows.filter((r) => /^`(h2\.connect|c\.)/.test(r[0])) };
 };
@@ -451,7 +453,7 @@ export const httpSessionDoc: LessonDoc = {
 
 /** Spec 14.11's table of WebSockets and event streams. */
 const socketTable = () => {
-  const t = specTables(HTTP_FILE, "14.11").find((x) => x.header[0] === "Written" && x.rows.some((r) => r[0].includes("http.websocket(")));
+  const t = specTables(`${HTTP_DIR}/06-websockets.md`, "14.11.6").find((x) => x.header[0] === "Written" && x.rows.some((r) => r[0].includes("http.websocket(")));
   if (!t) throw new Error("spec 14.11: no table of http.websocket");
   return t;
 };
@@ -488,7 +490,7 @@ export const httpSocketsDoc: LessonDoc = {
         <li>Over HTTP/2 and HTTP/3 neither is offered yet: such a request gets 501.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={HTTP_SPEC} label="spec 14.11 · WebSockets and events" />
+        <SrcRef file={`docs/spec/${HTTP_DIR}/06-websockets.md`} label="spec 14.11 · WebSockets and events" />
         <SrcRef file="tests/conformance/14-standard-library/http-websockets-and-events.kav" label="tested" />
         <SrcRef file="tests/conformance/14-standard-library/websocket-sends-from-many-tasks-stay-whole.kav" label="sends from many tasks, tested" />
         <SrcRef file="docs/decisions/0092-websockets-and-server-sent-events.md" label="decision 0092" />

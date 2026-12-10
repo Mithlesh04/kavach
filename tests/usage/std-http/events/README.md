@@ -1,6 +1,6 @@
 # std.http.events
 
-`http.events(r, feed: fn(EventStream) ! NetError) -> Response` answers with server-sent events: `200` with `text/event-stream`, then `feed` runs on the connection's own task. `out.send(data, event: "", id: "")` sends one event; each line of `data` is a `data:` line ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)).
+`http.events(r, feed: fn(EventStream) ! NetError) -> Response` answers with server-sent events: `200` with `text/event-stream`, then `feed` runs on the connection's own task. `out.send(data, event: "", id: "")` sends one event; each line of `data` is a `data:` line ([spec 14.11](../../../../docs/spec/14-standard-library/11-http/06-websockets.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|

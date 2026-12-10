@@ -1,6 +1,6 @@
 # std.http.h3.encode
 
-`h3.encode(headers) -> Bytes` gives a QPACK header block (RFC 9204) of `Header(name:, value:)`s, using the static table and literals only. It needs no capability ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)). The spec doesn't fix the bytes of a block, so the cases read it back with `h3.decode`.
+`h3.encode(headers) -> Bytes` gives a QPACK header block (RFC 9204) of `Header(name:, value:)`s, using the static table and literals only. It needs no capability ([spec 14.11](../../../../docs/spec/14-standard-library/11-http/05-http3.md)). The spec doesn't fix the bytes of a block, so the cases read it back with `h3.decode`.
 
 | Case | Category | Check | About |
 |---|---|---|---|

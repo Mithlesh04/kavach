@@ -1,6 +1,6 @@
 # benchmarks/http
 
-`http.serve` ([spec 14.11](../../docs/spec/14-standard-library/11-http.md)) under load: requests arrive at a fixed rate, whatever the server does, so a stall shows as a slow or failed request instead of a lower rate. Each request is `GET /json` on a kept-open connection, answered with a small JSON body encoded for that request. Go's `net/http` answers the same requests.
+`http.serve` ([spec 14.11](../../docs/spec/14-standard-library/11-http/README.md)) under load: requests arrive at a fixed rate, whatever the server does, so a stall shows as a slow or failed request instead of a lower rate. Each request is `GET /json` on a kept-open connection, answered with a small JSON body encoded for that request. Go's `net/http` answers the same requests.
 
 | File | What it is |
 |---|---|

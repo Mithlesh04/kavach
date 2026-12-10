@@ -1,6 +1,6 @@
 # std.http.h3.decode
 
-`h3.decode(block) -> [Header] ! H3Error` reads a QPACK header block (RFC 9204) that uses the static table and literals only. A block that needs a dynamic table fails with `Protocol(reason)`, as Kavach announces a dynamic table of size 0. It needs no capability ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)).
+`h3.decode(block) -> [Header] ! H3Error` reads a QPACK header block (RFC 9204) that uses the static table and literals only. A block that needs a dynamic table fails with `Protocol(reason)`, as Kavach announces a dynamic table of size 0. It needs no capability ([spec 14.11](../../../../docs/spec/14-standard-library/11-http/05-http3.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|

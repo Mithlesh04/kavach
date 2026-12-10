@@ -16,7 +16,7 @@ Each section is a file of its own: new sections go at the end, with the next num
 | 14.8 std.regex | [08-regex.md](08-regex.md) |
 | 14.9 std.text and std.collections | [09-text-and-collections.md](09-text-and-collections.md) |
 | 14.10 std.net | [10-net.md](10-net.md) |
-| 14.11 std.http | [11-http.md](11-http.md) |
+| 14.11 std.http | [11-http/](11-http/README.md) |
 | 14.12 std.log | [12-log.md](12-log.md) |
 | 14.13 std.term | [13-term.md](13-term.md) |
 | 14.14 std.grpc | [14-grpc.md](14-grpc.md) |

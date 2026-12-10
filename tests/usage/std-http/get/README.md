@@ -1,6 +1,6 @@
 # std.http.get
 
-`http.get(url) -> Response ! HttpError` sends `GET url` and gives the `Response`: its `status`, `headers` and `body`. It needs `Net`. The URL must be a plain `http://` or `https://` URL; anything else is `BadUrl` before anything is sent ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)).
+`http.get(url) -> Response ! HttpError` sends `GET url` and gives the `Response`: its `status`, `headers` and `body`. It needs `Net`. The URL must be a plain `http://` or `https://` URL; anything else is `BadUrl` before anything is sent ([spec 14.11](../../../../docs/spec/14-standard-library/11-http/README.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|

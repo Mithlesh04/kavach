@@ -1,6 +1,6 @@
 # std.http.request
 
-`http.request(method, url, headers: [Header] = [], body: Bytes = Bytes([]), limits: FetchLimits = FetchLimits(), roots: String = "") -> Response ! HttpError` sends any method with the headers and body given. It needs `Net`. A method and a header name must be HTTP tokens, and a header value holds no CR, LF or NUL, or the call fails with `BadMessage` before anything is sent ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)).
+`http.request(method, url, headers: [Header] = [], body: Bytes = Bytes([]), limits: FetchLimits = FetchLimits(), roots: String = "") -> Response ! HttpError` sends any method with the headers and body given. It needs `Net`. A method and a header name must be HTTP tokens, and a header value holds no CR, LF or NUL, or the call fails with `BadMessage` before anything is sent ([spec 14.11](../../../../docs/spec/14-standard-library/11-http/README.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|

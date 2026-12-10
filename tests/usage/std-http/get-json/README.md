@@ -1,6 +1,6 @@
 # std.http.get_json
 
-`http.get_json<T>(url) -> T ! HttpError` sends `GET url` and decodes the response's JSON body into a `T` (`json.decode<T>`, 2.12), skipping fields `T` doesn't have. A status other than 2xx fails with `Status(code)`, a body that isn't the JSON of a `T` with `BadJson(error)`. It needs `Net` ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)).
+`http.get_json<T>(url) -> T ! HttpError` sends `GET url` and decodes the response's JSON body into a `T` (`json.decode<T>`, 2.12), skipping fields `T` doesn't have. A status other than 2xx fails with `Status(code)`, a body that isn't the JSON of a `T` with `BadJson(error)`. It needs `Net` ([spec 14.11](../../../../docs/spec/14-standard-library/11-http/README.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|

@@ -13,13 +13,17 @@ import { Table } from "./spec-table";
 // request); and http.serve answering HTTP/3 beside HTTP/1.1 and HTTP/2,
 // with mutual TLS, and a Client that moves to HTTP/3 when told where it is.
 
-const SPEC = "docs/spec/14-standard-library/11-http.md";
+const SPEC_DIR = "docs/spec/14-standard-library/11-http";
+const CLIENT_SPEC = `${SPEC_DIR}/01-client.md`;
+const URL_SPEC = `${SPEC_DIR}/03-forms-and-urls.md`;
+const H3_SPEC = `${SPEC_DIR}/05-http3.md`;
+const SAFETY_SPEC = `${SPEC_DIR}/07-limits-and-safety.md`;
 const TESTS = "tests/conformance/14-standard-library";
 const list = "m-0 flex list-disc flex-col gap-1.5 pl-5";
 
 /** Spec 14.11's table of a Client's calls. */
 const CLIENT = (() => {
-  const t = specTables("14-standard-library/11-http.md", "14.11").find((x) => x.rows.some((r) => r[0].includes("http.new_client")));
+  const t = specTables("14-standard-library/11-http/01-client.md", "14.11.1").find((x) => x.rows.some((r) => r[0].includes("http.new_client")));
   if (!t) throw new Error("spec 14.11: no table of http.new_client");
   return t;
 })();
@@ -100,10 +104,10 @@ export const httpSafeDoc: LessonDoc = {
         NUL, is malformed too, and gets 400 the same way.
       </P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} line={234} symbol="What a URL may hold." label="spec 14.11 · what a URL may hold" />
-        <SrcRef file={SPEC} line={255} symbol="What a request may hold." label="what a request may hold" />
-        <SrcRef file={SPEC} line={265} symbol="What a response may hold." label="what a response may hold" />
-        <SrcRef file={SPEC} line={269} symbol="What a request to a server may hold." label="what a request to a server may hold" />
+        <SrcRef file={URL_SPEC} line={43} symbol="What a URL may hold." label="spec 14.11 · what a URL may hold" />
+        <SrcRef file={SAFETY_SPEC} line={27} symbol="What a request may hold." label="what a request may hold" />
+        <SrcRef file={SAFETY_SPEC} line={37} symbol="What a response may hold." label="what a response may hold" />
+        <SrcRef file={SAFETY_SPEC} line={41} symbol="What a request to a server may hold." label="what a request to a server may hold" />
         <SrcRef file="stdlib/http/client.kav" label="the client's checks" />
         <SrcRef file="stdlib/http/message.kav" label="tokens and values" />
       </div>
@@ -174,7 +178,7 @@ export const httpServe3Doc: LessonDoc = {
         </li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} line={405} symbol="A request's body is read as over HTTP/1.1" label="spec 14.11 · HTTP/3 bodies, leaving, GOAWAY" />
+        <SrcRef file={H3_SPEC} line={53} symbol="A request's body is read as over HTTP/1.1" label="spec 14.11 · HTTP/3 bodies, leaving, GOAWAY" />
         <SrcRef file="stdlib/http/h3serving.kav" line={118} symbol="h3.goaway" label="GOAWAY sent" />
         <SrcRef file="tools/cli/tests/http3_serving.rs" line={158} symbol="http3_serving_reads_bodies_and_watches_its_clients" label="bodies and leaving clients, tested" />
       </div>
@@ -184,7 +188,7 @@ export const httpServe3Doc: LessonDoc = {
         <Link href="/docs/networks/sockets/quic/#mutual-tls">net.listen_quic</Link> asks it. A client without one fails
         its handshake and never reaches the handler:
       </P>
-      <SpecCode file="14-standard-library/11-http.md" number="14.11" text="http3: true, clients: ca" />
+      <SpecCode file="14-standard-library/11-http/05-http3.md" number="14.11.5" text="http3: true, clients: ca" />
       <ul className={list}>
         <li><C>clients</C> is for the QUIC side only. The TCP side asks for certificates when its listener does, so give <C>net.listen_tls</C> the same <C>clients</C>, as here.</li>
         <li><C>r.client_cert</C> holds the names on the client&apos;s certificate, over HTTP/3 as over TCP.</li>
@@ -196,7 +200,7 @@ export const httpServe3Doc: LessonDoc = {
         <C>http.new_client()</C> remembers where an <C>https://</C> server says it also speaks HTTP/3, in its{" "}
         <C>alt-svc</C> header, and sends its later requests to that server over HTTP/3:
       </P>
-      <SpecCode file="14-standard-library/11-http.md" number="14.11" text="http.new_client()" />
+      <SpecCode file="14-standard-library/11-http/01-client.md" number="14.11.1" text="http.new_client()" />
       <Table header={CLIENT.header} rows={CLIENT.rows} wrapFirst />
       <ul className={list}>
         <li>The program holds the <C>Client</C> and passes it where requests are made. There is no hidden cache for the whole program, so a new client knows nothing, and a test starts from nothing. Copies share what it learned, so tasks can share one.</li>
@@ -217,13 +221,13 @@ export const httpServe3Doc: LessonDoc = {
         Kavach&apos;s tests run.
       </Note>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} line={382} symbol="Serving HTTP/3." label="spec 14.11 · serving HTTP/3" />
+        <SrcRef file={H3_SPEC} line={30} symbol="Serving HTTP/3." label="spec 14.11 · serving HTTP/3" />
         <SrcRef file="docs/decisions/0022-http2-and-http3.md" label="decision 0022" />
         <SrcRef file="stdlib/http/h3serving.kav" label="std.http's HTTP/3 server" />
         <SrcRef file="tools/cli/tests/tls.rs" line={219} symbol="one_handler_answers_http3_beside_tcp" label="tested" />
-        <SrcRef file={SPEC} line={411} symbol="Mutual TLS over HTTP/3." label="spec 14.11 · mutual TLS over HTTP/3" />
+        <SrcRef file={H3_SPEC} line={59} symbol="Mutual TLS over HTTP/3." label="spec 14.11 · mutual TLS over HTTP/3" />
         <SrcRef file="tools/cli/tests/tls.rs" line={276} symbol="quic_clients_prove_who_they_are" label="mutual TLS, tested" />
-        <SrcRef file={SPEC} line={419} symbol="A client that remembers." label="spec 14.11 · a client that remembers" />
+        <SrcRef file={CLIENT_SPEC} line={64} symbol="A client that remembers." label="spec 14.11 · a client that remembers" />
         <SrcRef file="stdlib/http/remembering.kav" line={120} symbol="pub fn new_client" />
         <SrcRef file="tools/cli/tests/http_client.rs" line={80} symbol="a_client_remembers_where_http3_is" label="remembering, tested" />
         <SrcRef file={`${TESTS}/http3-serving-needs-a-cert-and-key.kav`} label="a certificate needed, tested" />

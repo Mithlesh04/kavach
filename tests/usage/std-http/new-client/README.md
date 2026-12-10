@@ -1,6 +1,6 @@
 # std.http.new_client
 
-`http.new_client(limits: FetchLimits = FetchLimits(), roots: String = "") -> Client` gives a client that keeps what servers tell it between requests: where an `https://` server also speaks HTTP/3. `c.get(url)`, `c.post(url, body)` and `c.request(method, url, …)` send through it, each response held to `limits`. Making one needs no capability; its requests need `Net` ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)).
+`http.new_client(limits: FetchLimits = FetchLimits(), roots: String = "") -> Client` gives a client that keeps what servers tell it between requests: where an `https://` server also speaks HTTP/3. `c.get(url)`, `c.post(url, body)` and `c.request(method, url, …)` send through it, each response held to `limits`. Making one needs no capability; its requests need `Net` ([spec 14.11](../../../../docs/spec/14-standard-library/11-http/01-client.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 # std.http.read_json
 
-`http.read_json<T>(request) -> T ! JsonError` decodes a request's JSON body into a `T`, as `json.decode<T>` does (2.12): a missing field takes its default or `none`, and a body that isn't the JSON of a `T` fails. It needs no capability ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)).
+`http.read_json<T>(request) -> T ! JsonError` decodes a request's JSON body into a `T`, as `json.decode<T>` does (2.12): a missing field takes its default or `none`, and a body that isn't the JSON of a `T` fails. It needs no capability ([spec 14.11](../../../../docs/spec/14-standard-library/11-http/README.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|

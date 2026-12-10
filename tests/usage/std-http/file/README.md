@@ -1,6 +1,6 @@
 # std.http.file
 
-`http.file(path) -> Response ! FsError` answers with a file, sent as it is read, never held in memory whole: its `content-type` comes from the file's extension and its `content-length` from its size. It needs `Fs.read` ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)). The cases write only inside a folder they make and remove.
+`http.file(path) -> Response ! FsError` answers with a file, sent as it is read, never held in memory whole: its `content-type` comes from the file's extension and its `content-length` from its size. It needs `Fs.read` ([spec 14.11](../../../../docs/spec/14-standard-library/11-http/README.md)). The cases write only inside a folder they make and remove.
 
 | Case | Category | Check | About |
 |---|---|---|---|

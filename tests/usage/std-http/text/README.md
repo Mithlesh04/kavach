@@ -1,6 +1,6 @@
 # std.http.text
 
-`http.text(status, body) -> Response` makes a response with the `Int` status and the `String` body as UTF-8 bytes. It needs no capability: it only builds a value ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)).
+`http.text(status, body) -> Response` makes a response with the `Int` status and the `String` body as UTF-8 bytes. It needs no capability: it only builds a value ([spec 14.11](../../../../docs/spec/14-standard-library/11-http/README.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|

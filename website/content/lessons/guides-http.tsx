@@ -85,7 +85,7 @@ export const guideHttpDoc: LessonDoc = {
       <CodeBlock code={svc.file("src/stock.kav")} file="src/stock.kav" />
       <CodeBlock code={svc.file("kavach.toml")} file="kavach.toml" lang="toml" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/14-standard-library/11-http.md" label="spec 14.11 · std.http" />
+        <SrcRef file="docs/spec/14-standard-library/11-http/README.md" label="spec 14.11 · std.http" />
         <SrcRef file="docs/spec/06-memory.md" label="spec 6.2 · Shared" />
         <SrcRef file="website/content/samples/guides/stock-service.project/runs" label="the commands this page runs" />
       </div>

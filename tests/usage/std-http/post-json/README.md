@@ -1,6 +1,6 @@
 # std.http.post_json
 
-`http.post_json<T>(url, body) -> T ! HttpError` sends `POST url` with the `Json` value `body` (`content-type: application/json`) and decodes the JSON answer into a `T`. A status other than 2xx fails with `Status(code)`, an answer that isn't the JSON of a `T` with `BadJson(error)`. It needs `Net` ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)).
+`http.post_json<T>(url, body) -> T ! HttpError` sends `POST url` with the `Json` value `body` (`content-type: application/json`) and decodes the JSON answer into a `T`. A status other than 2xx fails with `Status(code)`, an answer that isn't the JSON of a `T` with `BadJson(error)`. It needs `Net` ([spec 14.11](../../../../docs/spec/14-standard-library/11-http/README.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|

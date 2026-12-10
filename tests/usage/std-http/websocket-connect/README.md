@@ -1,6 +1,6 @@
 # std.http.websocket_connect
 
-`http.websocket_connect(url, roots: String = "") -> WebSocket ! HttpError` opens a client WebSocket to a `ws://` or `wss://` URL, taken by the same rules as an HTTP URL, a `wss://` server's certificate checked with `roots`. `ws.receive()` gives `WsMessage.Text(text)`, `WsMessage.Binary(data)` or `none`; `send_text`, `send_bytes` and `close` do as named. It needs `Net` ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)).
+`http.websocket_connect(url, roots: String = "") -> WebSocket ! HttpError` opens a client WebSocket to a `ws://` or `wss://` URL, taken by the same rules as an HTTP URL, a `wss://` server's certificate checked with `roots`. `ws.receive()` gives `WsMessage.Text(text)`, `WsMessage.Binary(data)` or `none`; `send_text`, `send_bytes` and `close` do as named. It needs `Net` ([spec 14.11](../../../../docs/spec/14-standard-library/11-http/06-websockets.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 # std.http.form
 
-`http.form(r) -> Form ! HttpError` opens a `multipart/form-data` body, from `r.body` or `r.read_body()` alike, to read a part at a time: `form.next()` gives each `FormPart` (`name`, `filename`, `content_type`), whose data is read with `part.read()` or `part.text()`. A form that isn't `multipart/form-data`, has no boundary, or is cut off fails with `BadMessage` ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)).
+`http.form(r) -> Form ! HttpError` opens a `multipart/form-data` body, from `r.body` or `r.read_body()` alike, to read a part at a time: `form.next()` gives each `FormPart` (`name`, `filename`, `content_type`), whose data is read with `part.read()` or `part.text()`. A form that isn't `multipart/form-data`, has no boundary, or is cut off fails with `BadMessage` ([spec 14.11](../../../../docs/spec/14-standard-library/11-http/03-forms-and-urls.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|

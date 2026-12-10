@@ -1,6 +1,6 @@
 # std.http.h2.request
 
-`h2.request(conn, headers, body) -> H2Message ! H2Error` sends one request over HTTP/2 on the connection `conn` (`headers` start with `:method`, `:scheme`, `:authority`, `:path`) and reads the response, an `H2Message(stream:, headers:, body:)` with `:status` among its headers. Without TLS it speaks to a server that takes HTTP/2 "with prior knowledge", as `http.serve` does. It needs `Net` ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)).
+`h2.request(conn, headers, body) -> H2Message ! H2Error` sends one request over HTTP/2 on the connection `conn` (`headers` start with `:method`, `:scheme`, `:authority`, `:path`) and reads the response, an `H2Message(stream:, headers:, body:)` with `:status` among its headers. Without TLS it speaks to a server that takes HTTP/2 "with prior knowledge", as `http.serve` does. It needs `Net` ([spec 14.11](../../../../docs/spec/14-standard-library/11-http/04-http2.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|

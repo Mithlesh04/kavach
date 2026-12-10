@@ -1,6 +1,6 @@
 # std.http.serve
 
-`http.serve(listener, handler, limits: ServeLimits(), cert: String = "", key: String = "", http3: Bool = false, clients: String = "") ! NetError` serves HTTP on `listener`, answering each request with `handler: fn(Request) -> Response`, each connection in a task of its own, each client held to `limits`. It runs until the function that called it returns, and needs `Net` ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)).
+`http.serve(listener, handler, limits: ServeLimits(), cert: String = "", key: String = "", http3: Bool = false, clients: String = "") ! NetError` serves HTTP on `listener`, answering each request with `handler: fn(Request) -> Response`, each connection in a task of its own, each client held to `limits`. It runs until the function that called it returns, and needs `Net` ([spec 14.11](../../../../docs/spec/14-standard-library/11-http/README.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|

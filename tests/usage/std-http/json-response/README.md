@@ -1,6 +1,6 @@
 # std.http.json_response
 
-`http.json_response(status, value) -> Response` makes a response whose body is the `Json` value `value` as JSON text, with `content-type: application/json`. A typed value goes in through `json.of`. It needs no capability ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)).
+`http.json_response(status, value) -> Response` makes a response whose body is the `Json` value `value` as JSON text, with `content-type: application/json`. A typed value goes in through `json.of`. It needs no capability ([spec 14.11](../../../../docs/spec/14-standard-library/11-http/README.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|

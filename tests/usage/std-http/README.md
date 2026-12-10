@@ -1,6 +1,6 @@
 # std-http
 
-Usage cases for `std.http`, HTTP clients and servers, and its submodules `std.http.h2`, `std.http.h3` and `std.http.hpack` ([spec 14.11](../../../docs/spec/14-standard-library/11-http.md)). Format: [format.md](../format.md).
+Usage cases for `std.http`, HTTP clients and servers, and its submodules `std.http.h2`, `std.http.h3` and `std.http.hpack` ([spec 14.11](../../../docs/spec/14-standard-library/11-http/README.md)). Format: [format.md](../format.md).
 
 Every case that uses the network has `Needs: net` and talks only to a server the same program starts on `127.0.0.1:0`; none prints an address or a port. A URL the client refuses fails before anything is sent, so those cases need no network. Cases that write a file do it inside a folder they make and remove. HTTP/3 and TLS servers need a certificate the spec gives none of, so their positive cases are not written. Of the submodules, only the parts whose results the spec or an RFC fixes without a certificate are covered: HPACK blocks, QPACK blocks, and `h2.request` to the program's own server without TLS.
 

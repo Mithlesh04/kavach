@@ -1,6 +1,6 @@
 # std.http.hpack.decode
 
-`hpack.decode(block, table) -> Decoded ! HpackError` reads an HPACK block (RFC 7541) with the table of the blocks before it, and gives `Decoded(headers: [Header], table: HeaderTable)`: the headers and the table for the next block. `hpack.new_table(limit)` makes the first, empty table (HTTP/2 starts with 4096 bytes). A broken block fails with `Malformed(reason)`. It needs no capability ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)).
+`hpack.decode(block, table) -> Decoded ! HpackError` reads an HPACK block (RFC 7541) with the table of the blocks before it, and gives `Decoded(headers: [Header], table: HeaderTable)`: the headers and the table for the next block. `hpack.new_table(limit)` makes the first, empty table (HTTP/2 starts with 4096 bytes). A broken block fails with `Malformed(reason)`. It needs no capability ([spec 14.11](../../../../docs/spec/14-standard-library/11-http/04-http2.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|

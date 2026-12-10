@@ -1,6 +1,6 @@
 # std.http.websocket
 
-`http.websocket(r, session: fn(WebSocket) ! NetError) -> Response` accepts a WebSocket (RFC 6455): the server answers `101 Switching Protocols`, then runs `session` on the connection's own task until it returns. A request that isn't a WebSocket request gets 400 ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)).
+`http.websocket(r, session: fn(WebSocket) ! NetError) -> Response` accepts a WebSocket (RFC 6455): the server answers `101 Switching Protocols`, then runs `session` on the connection's own task until it returns. A request that isn't a WebSocket request gets 400 ([spec 14.11](../../../../docs/spec/14-standard-library/11-http/06-websockets.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|
