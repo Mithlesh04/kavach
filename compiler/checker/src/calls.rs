@@ -348,11 +348,22 @@ impl Checker<'_> {
                         if let Some(t) = self.enum_call(def, name, args, span) {
                             return Some(t);
                         }
-                        self.error(
-                            name.span,
-                            Code::TypeMismatch,
-                            format!("`{type_name}` has no function `{}`", name.name),
-                        );
+                        // A capital name on a union is a variant it lacks,
+                        // as in a pattern (spec 2.6).
+                        let variant = name.name.starts_with(char::is_uppercase)
+                            && matches!(
+                                self.types.get(&def).map(|t| &t.shape),
+                                Some(Shape::Union(_))
+                            );
+                        let (code, what) = match variant {
+                            true => (Code::UnknownName, "variant"),
+                            false => (Code::NoMethod, "function"),
+                        };
+                        let message = format!("`{type_name}` has no {what} `{}`", name.name);
+                        self.error(name.span, code, message);
+                        for a in args {
+                            self.value(&a.value, None);
+                        }
                         Some(Ty::Error)
                     }
                 }
@@ -436,7 +447,7 @@ impl Checker<'_> {
                     ));
                 } else {
                     let message = format!("`{type_name}` has no function `{}`", name.name);
-                    self.error(name.span, Code::TypeMismatch, message);
+                    self.error(name.span, Code::NoMethod, message);
                 }
                 for a in args {
                     self.value(&a.value, None);

@@ -226,6 +226,19 @@ impl Checker<'_> {
         }
     }
 
+    /// Whether `name`, a variant pattern's last part, names a variant of
+    /// a union that has every variant in `have`: the union a form of it
+    /// leaves some out of (spec 2.24).
+    fn variant_of_union_with(&self, name: &Ident, have: &[String]) -> bool {
+        let Some(def) = self.res.uses.get(&name.span.start) else {
+            return false;
+        };
+        let kavach_resolver::DefKind::Variant { of } = self.res.defs[*def].kind else {
+            return false;
+        };
+        (self.made.unions.get(&of)).is_some_and(|all| have.iter().all(|v| all.contains(v)))
+    }
+
     /// `arm_type` for pattern `p` on a value of type `t`, after `earlier`.
     fn arm_variants(&mut self, t: &Ty, earlier: &[&Pattern], p: &Pattern) -> Option<Ty> {
         let have = self.variants_in(t)?;
@@ -233,6 +246,12 @@ impl Checker<'_> {
             && let Some(last) = path.segments.last()
             && !have.contains(&last.name)
         {
+            // A variant of another union, or a name no union has, is the
+            // pattern's own error (`patterns.rs`, the resolver): one
+            // mistake, one message.
+            if !self.variant_of_union_with(last, &have) {
+                return None;
+            }
             let message = format!(
                 "`{}` has no variant `{}`, so this arm could never match (spec 2.24)",
                 self.show_in(t),

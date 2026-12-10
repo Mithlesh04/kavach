@@ -1,0 +1,20 @@
+// Rule: A variant the union doesn't have is a compile error, with fields or without.
+// Spec: 2.6
+// expect compile error
+
+type Shape = Circle(radius: Float) | Square(side: Float)
+
+type Light = Red | Green
+
+fn area(s: Shape) -> Float {
+    match s {
+        Shape.Circle(radius) => radius * radius * 3.14,
+        Shape.Square(side) => side * side,
+    }
+}
+
+fn main() {
+    print(area(Shape.Triangle(side: 1.0)))      // error: `Shape` has no variant `Triangle`
+    const l: Light = Light.Blue                 // error: `Light` has no variant `Blue`
+    print(l)
+}

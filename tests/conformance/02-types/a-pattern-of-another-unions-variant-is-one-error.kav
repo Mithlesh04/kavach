@@ -1,0 +1,16 @@
+// Rule: A `match` case naming another union's variant is one compile error, not also an arm that could never match.
+// Spec: 2.6
+// expect compile error
+
+type Shape = Circle(radius: Int) | Square(side: Int)
+
+type Light = Red | Green
+
+fn main() {
+    const s = Shape.Circle(radius: 2)
+    print(match s {
+        Shape.Circle(radius) => radius,
+        Light.Red => 0,                         // error: `Red` is a variant of `Light`, but this value is `Shape`
+        _ => 1,
+    })
+}

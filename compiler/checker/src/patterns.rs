@@ -236,7 +236,7 @@ impl Checker<'_> {
             let union = self.def_name(of).to_string();
             self.error(
                 p.span,
-                Code::Variant,
+                Code::TypeMismatch,
                 format!(
                     "`{}` is a variant of `{union}`, but this value is `{shown}`",
                     last.name

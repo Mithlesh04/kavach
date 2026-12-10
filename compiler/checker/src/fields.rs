@@ -30,10 +30,16 @@ impl Checker<'_> {
                     }
                 };
             }
-            if let Some(Shape::Union(vs)) = self.types.get(&def).map(|t| &t.shape)
-                && vs.iter().any(|v| v.name == name.name)
-            {
-                return self.instance(def).0;
+            if let Some(Shape::Union(vs)) = self.types.get(&def).map(|t| &t.shape) {
+                if vs.iter().any(|v| v.name == name.name) {
+                    return self.instance(def).0;
+                }
+                // `Door.Ajar`: a variant the union doesn't have.
+                if name.name.starts_with(char::is_uppercase) {
+                    let message = format!("`{}` has no variant `{}`", id.name, name.name);
+                    self.error(name.span, Code::UnknownName, message);
+                    return Ty::Error;
+                }
             }
             // `Int.max`: a number type has no constants (spec 2.1).
             if crate::ty::Prim::from_name(&id.name).is_some() {

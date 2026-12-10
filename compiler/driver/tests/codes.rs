@@ -146,6 +146,31 @@ fn each_message_has_the_code_its_kind_is_given_in_the_spec() {
             "unknown-name",
         ),
         (
+            "type S = A(n: Int) | B\n\nfn main() {\n    print(S.C(n: 1))\n}\n",
+            "`S` has no variant `C`",
+            "unknown-name",
+        ),
+        (
+            "type S = A | B\n\nfn main() {\n    const s: S = S.C\n    print(s)\n}\n",
+            "`S` has no variant `C`",
+            "unknown-name",
+        ),
+        (
+            "type S = A | B\n\ntype L = R | G\n\nfn main() {\n    match S.A {\n        S.A => print(1)\n        L.R => print(2)\n        _ => print(3)\n    }\n}\n",
+            "is a variant of `L`, but this value is `S`",
+            "type-mismatch",
+        ),
+        (
+            "type P {\n    n: Int\n}\n\nfn main() {\n    print(P.make(1))\n}\n",
+            "has no function `make`",
+            "no-method",
+        ),
+        (
+            "fn main() {\n    print(Int.make(1))\n}\n",
+            "has no function `make`",
+            "no-method",
+        ),
+        (
             "fn f() {}\n\nfn main() {\n    f = 1\n}\n",
             "can't be assigned to",
             "cannot-change",
