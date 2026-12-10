@@ -266,7 +266,7 @@ fn main_of(i: &mut interp::Interp<'_>, args: &[String], dry_run: bool) -> i32 {
     }
     let run = &program.config.run;
     if let Some(n) = run.cores {
-        kavach_runtime_core::set_file_cores(n as usize);
+        kavach_runtime_core::set_file_cores(usize::try_from(n).unwrap_or(usize::MAX));
     }
     if run.on_cpu() {
         kavach_runtime_core::set_file_gpu_cpu();
@@ -279,7 +279,9 @@ fn main_of(i: &mut interp::Interp<'_>, args: &[String], dry_run: bool) -> i32 {
         return 1;
     }
     if let (Some(n), Some(tasks)) = (run.threads, &i.tasks) {
-        tasks.rounds.set_most(n as usize);
+        tasks
+            .rounds
+            .set_most(usize::try_from(n).unwrap_or(usize::MAX));
     }
     if answers && args == ["--version"] {
         i.out.push_str(&format!("{version}\n"));

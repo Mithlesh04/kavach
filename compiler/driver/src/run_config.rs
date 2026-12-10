@@ -11,11 +11,12 @@ use serde::Deserialize;
 #[serde(default, deny_unknown_fields)]
 pub struct RunConfig {
     /// The most cores the program uses; `None`: all the machine gives it.
-    /// `KAVACH_CORES` at launch wins.
-    pub cores: Option<u32>,
+    /// `KAVACH_CORES` at launch wins. Any whole number TOML holds is read
+    /// (10.11): more than the machine has means all it has.
+    pub cores: Option<u64>,
     /// The most `on threads` rounds running at once in the whole program
     /// (spec 4.9); `None`: 256.
-    pub threads: Option<u32>,
+    pub threads: Option<u64>,
     /// `"cpu"` keeps every `map` with a `gpu fn` on the CPU; `"auto"`, the
     /// default, lets the runtime choose; a vendor's name or a device's
     /// number chooses the device (spec 15.6). `KAVACH_GPU` at launch wins.

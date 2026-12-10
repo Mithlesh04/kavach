@@ -315,10 +315,18 @@ fn run_cores_is_read_and_must_be_one_or_more() {
     let file = dir.join("main.kav");
     std::fs::write(dir.join("kavach.toml"), "[run]\ncores = 3\n").unwrap();
     let three = Config::for_file(&file).map(|c| c.run.cores);
+    // Any whole number 1 or more (10.11): more than the machine has is all it has.
+    std::fs::write(
+        dir.join("kavach.toml"),
+        format!("[run]\ncores = {}\n", i64::MAX),
+    )
+    .unwrap();
+    let most = Config::for_file(&file).map(|c| c.run.cores);
     std::fs::write(dir.join("kavach.toml"), "[run]\ncores = 0\n").unwrap();
     let zero = Config::for_file(&file).expect_err("0 cores");
     std::fs::remove_dir_all(&dir).unwrap();
     assert_eq!(three, Ok(Some(3)));
+    assert_eq!(most, Ok(Some(i64::MAX as u64)));
     assert!(zero.contains("at least one core"), "{zero}");
 }
 
