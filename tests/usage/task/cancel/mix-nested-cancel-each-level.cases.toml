@@ -1,0 +1,108 @@
+schema = 1
+item = "task.cancel"
+category = "mix"
+about = "Of three nested tasks, {which}; the cancel reaches the leaf, whose cleanup runs before the wait on the cancelled task fails."
+spec = "9.6, 9.2, 9.1, 9.7, 6.1"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, try, catch, drop, channel, sender.put, receiver.take, std.time.sleep_ms, template, {uses}"
+needs = "clock"
+template = '''
+use std.time
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`released {{self.name}}`)
+    }
+}
+
+fn leaf(ready: Sender<Bool>) -> Int {
+    const _guard = Guard(name: "leaf")
+    ready.put(true)
+    time.sleep_ms(60_000)
+    print("leaf woke")
+    1
+}
+
+{levels}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["id", "which", "uses", "levels", "body", "out"]
+rows = [
+  ["the-outer-task-by-main", "main cancels the outer one", "fn", '''fn middle(ready: Sender<Bool>) -> Int ! Error {
+    const below = spawn leaf(ready)
+    (try below.wait()) + 10
+}
+
+fn outer(ready: Sender<Bool>) -> Int ! Error {
+    const below = spawn middle(ready)
+    (try below.wait()) + 100
+}''', '''const (ready, started) = Channel<Bool>(capacity: 1)
+    const top = spawn outer(ready)
+    const _ = started.take()
+    top.cancel()
+    const n = top.wait() catch e => {
+        print(`main saw: {e}`)
+        -1
+    }
+    print(n)''', "released leaf\nmain saw: the task was cancelled\n-1"],
+  ["the-middle-task-by-the-outer", "the outer one cancels the middle one and goes on", "fn", '''fn middle(ready: Sender<Bool>) -> Int ! Error {
+    const below = spawn leaf(ready)
+    (try below.wait()) + 10
+}
+
+fn outer() -> Int {
+    const (ready, started) = Channel<Bool>(capacity: 1)
+    const below = spawn middle(ready)
+    const _ = started.take()
+    below.cancel()
+    const got = below.wait() catch e => {
+        print(`outer saw: {e}`)
+        0
+    }
+    got + 100
+}''', '''const top = spawn outer()
+    print(top.wait() catch -1)''', "released leaf\nouter saw: the task was cancelled\n100"],
+  ["the-leaf-by-the-middle", "the middle one cancels the leaf and goes on", "fn", '''fn middle() -> Int {
+    const (ready, started) = Channel<Bool>(capacity: 1)
+    const below = spawn leaf(ready)
+    const _ = started.take()
+    below.cancel()
+    const got = below.wait() catch e => {
+        print(`middle saw: {e}`)
+        0
+    }
+    got + 10
+}
+
+fn outer() -> Int ! Error {
+    const below = spawn middle()
+    (try below.wait()) + 100
+}''', '''const top = spawn outer()
+    print(top.wait() catch -1)''', "released leaf\nmiddle saw: the task was cancelled\n110"],
+  ["the-outer-task-then-two-waits", "main cancels the outer one and waits on it twice", "for", '''fn middle(ready: Sender<Bool>) -> Int ! Error {
+    const below = spawn leaf(ready)
+    (try below.wait()) + 10
+}
+
+fn outer(ready: Sender<Bool>) -> Int ! Error {
+    const below = spawn middle(ready)
+    (try below.wait()) + 100
+}''', '''const (ready, started) = Channel<Bool>(capacity: 1)
+    const top = spawn outer(ready)
+    const _ = started.take()
+    top.cancel()
+    for round in 1..=2 {
+        const n = top.wait() catch e => {
+            print(`wait {round}: {e}`)
+            -1
+        }
+        print(n)
+    }''', "released leaf\nwait 1: the task was cancelled\n-1\nwait 2: the task was cancelled\n-1"],
+]

@@ -1,0 +1,41 @@
+schema = 1
+item = "task.wait"
+category = "mix"
+about = "A {elem.type} made by the deepest of {depth.name} of nested {kind.name} tasks comes back unchanged through the wait at every level."
+spec = "9.1, 9.8, 3.8, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, try, recursion, return, if"
+strength = "pairwise"
+template = '''
+fn make() -> {elem.type} {
+    {elem.sample}
+}
+
+fn relay(depth: Int) -> {elem.type} ! Error {
+    if depth == 0 {
+        return make()
+    }
+    const below = {kind.code} relay(depth - 1)
+    try below.wait()
+}
+
+fn main() ! Error {
+    const top = {kind.code} relay({depth.below})
+    print(try top.wait())
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values" }
+depth = [
+  { name = "two levels", below = "1" },
+  { name = "three levels", below = "2" },
+  { name = "five levels", below = "4" },
+]
+kind = [
+  { name = "plain", code = "spawn" },
+  { name = "thread", code = "spawn thread" },
+  { name = "cores", code = "spawn cores" },
+]

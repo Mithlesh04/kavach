@@ -1,0 +1,36 @@
+// Item: spawn
+// Category: mix
+// About: A spawned parent that panics while its own child sleeps: the wait on the parent gives the panic as an error, and the child, which can't outlive its parent, never wakes.
+// Spec: 9.1, 9.2, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: task.wait, try, catch, panic, if, std.time.sleep_ms, string.starts_with
+// Needs: clock
+// expect output: true
+// expect output: -1
+
+use std.time
+
+fn child() -> Int {
+    time.sleep_ms(60_000)
+    print("child woke")
+    1
+}
+
+fn parent(stock: Int) -> Int ! Error {
+    const below = spawn child()
+    if stock == 0 {
+        panic("the shelf is empty")
+    }
+    stock + (try below.wait())
+}
+
+fn main() {
+    const job = spawn parent(0)
+    const n = job.wait() catch e => {
+        print(`{e}`.starts_with("panicked: the shelf is empty"))
+        -1
+    }
+    print(n)
+}

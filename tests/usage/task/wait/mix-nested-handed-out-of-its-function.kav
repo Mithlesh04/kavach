@@ -1,0 +1,32 @@
+// Item: task.wait
+// Category: mix
+// About: A Task returned from the function that spawned it is cancelled when that function returns, so a wait on it in the caller fails with "the task was cancelled".
+// Spec: 9.2, 9.6, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, catch, fn, std.time.sleep_ms
+// Needs: clock
+// expect output: the task was cancelled
+// expect output: 0
+
+use std.time
+
+fn slow_total() -> Int {
+    time.sleep_ms(60_000)
+    42
+}
+
+fn start() -> Task<Int> {
+    const job = spawn slow_total()
+    job
+}
+
+fn main() {
+    const job = start()
+    const n = job.wait() catch e => {
+        print(e)
+        0
+    }
+    print(n)
+}

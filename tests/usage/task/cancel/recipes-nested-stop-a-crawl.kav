@@ -1,0 +1,52 @@
+// Item: task.cancel
+// Category: recipes
+// About: A crawl spawns a fetch for each page; once every fetch has started, the person stops the crawl, and cancelling it stops every fetch, whose cleanup counts itself.
+// Spec: 9.6, 9.2, 9.4, 9.7, 6.1, 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, try, catch, drop, shared, shared.update, shared.get, channel, sender.put, receiver.take, for, list.push, std.time.sleep_ms, template
+// Needs: clock
+// expect output: crawl gave -1, 3 fetches stopped
+
+use std.time
+
+type Fetch: Drop {
+    stopped: Shared<Int>
+
+    fn drop(self) {
+        self.stopped.update(n => n + 1)
+    }
+}
+
+fn fetch(page: String, stopped: Shared<Int>, started: Sender<String>) -> Int {
+    const _fetch = Fetch(stopped: stopped)
+    started.put(page)
+    time.sleep_ms(60_000)
+    page.len()
+}
+
+fn crawl(pages: [String], stopped: Shared<Int>, started: Sender<String>) -> Int ! Error {
+    let tasks: [Task<Int>] = []
+    for page in pages {
+        tasks.push(spawn fetch(page, stopped, started))
+    }
+    let total = 0
+    for task in tasks {
+        total += try task.wait()
+    }
+    total
+}
+
+fn main() {
+    const pages = ["home", "about", "news"]
+    const stopped = Shared(0)
+    const (started, heard) = Channel<String>(capacity: 3)
+    const job = spawn crawl(pages, stopped, started)
+    for _ in pages {
+        const _ = heard.take()
+    }
+    job.cancel()
+    const total = job.wait() catch _ => -1
+    print(`crawl gave {total}, {stopped.get()} fetches stopped`)
+}

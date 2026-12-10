@@ -1,0 +1,28 @@
+// Item: task.wait
+// Category: misuse
+// About: A middle task's function passes its child's error on with try, so its signature must say it can fail.
+// Spec: 9.1, 5.2, 5.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, try, catch, fail, return, if
+// Fix:
+//     fn middle(item: String) -> Int ! Error {
+// expect compile error
+
+fn stock(item: String) -> Int ! Error {
+    if item == "soda" {
+        return 12
+    }
+    fail Error(`no {item} on the shelf`)
+}
+
+fn middle(item: String) -> Int {
+    const below = spawn stock(item)
+    (try below.wait()) * 2          // error: can-fail
+}
+
+fn main() {
+    const top = spawn middle("tea")
+    print(top.wait() catch -1)
+}

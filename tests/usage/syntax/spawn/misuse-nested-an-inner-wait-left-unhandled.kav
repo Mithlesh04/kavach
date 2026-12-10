@@ -1,0 +1,23 @@
+// Item: spawn
+// Category: misuse
+// About: Inside a spawned block, the wait on an inner task gives T ! Error too, so its value needs catch before arithmetic.
+// Spec: 9.1, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: task.wait, catch
+// Fix:
+//     (inner.wait() catch 0) + 1
+// expect compile error
+
+fn square(n: Int) -> Int {
+    n * n
+}
+
+fn main() {
+    const outer = spawn {
+        const inner = spawn square(3)
+        inner.wait() + 1            // error: can-fail
+    }
+    print(outer.wait() catch 0)
+}

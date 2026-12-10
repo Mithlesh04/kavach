@@ -1,0 +1,48 @@
+// Item: task.wait
+// Category: recipes
+// About: An order is quoted with a task per line, each waiting for a task that looks up the price; a line with no price fails the quote, with context added on the way up.
+// Spec: 9.1, 9.2, 5.2, 5.3, 5.7, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, try, catch, fail, context, continue, for, list.push, tuple, destructuring, dict.index, operator.default, template
+// expect output: total 575 cents
+// expect output: can't quote: quote: no price for tea
+
+fn unit_price(item: String) -> Int ! Error {
+    const prices = {"soda": 150, "muffin": 275}
+    const price = prices[item] ?? -1
+    if price < 0 {
+        fail Error(`no price for {item}`)
+    }
+    price
+}
+
+fn line_total(item: String, count: Int) -> Int ! Error {
+    const price = spawn unit_price(item)
+    (try price.wait()) * count
+}
+
+fn quote(lines: [(String, Int)]) -> Int ! Error {
+    let tasks: [Task<Int>] = []
+    for (item, count) in lines {
+        tasks.push(spawn line_total(item, count))
+    }
+    let total = 0
+    for task in tasks {
+        total += try task.wait() context "quote"
+    }
+    total
+}
+
+fn main() {
+    const orders = [[("soda", 2), ("muffin", 1)], [("soda", 1), ("tea", 3)]]
+    for order in orders {
+        const job = spawn quote(order)
+        const total = job.wait() catch e => {
+            print(`can't quote: {e}`)
+            continue
+        }
+        print(`total {total} cents`)
+    }
+}

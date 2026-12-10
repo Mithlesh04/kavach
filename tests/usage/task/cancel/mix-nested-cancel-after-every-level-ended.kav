@@ -1,0 +1,31 @@
+// Item: task.cancel
+// Category: mix
+// About: Cancelling the outer of three nested tasks after all of them ended does nothing: a second wait gives the same value.
+// Spec: 9.6, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, try, catch
+// expect output: 111
+// expect output: 111
+
+fn leaf() -> Int {
+    1
+}
+
+fn middle() -> Int ! Error {
+    const below = spawn leaf()
+    (try below.wait()) + 10
+}
+
+fn outer() -> Int ! Error {
+    const below = spawn middle()
+    (try below.wait()) + 100
+}
+
+fn main() {
+    const top = spawn outer()
+    print(top.wait() catch -1)
+    top.cancel()
+    print(top.wait() catch -1)
+}

@@ -16,12 +16,18 @@
 | [places-inside-another-task](places-inside-another-task.kav) | places | positive | a task spawns and waits for tasks of its own |
 | [mix-with-catch-fallback](mix-with-catch-fallback.kav) | mix | failure | a task's error caught at the wait |
 | [mix-a-panic-in-the-task-releases-first](mix-a-panic-in-the-task-releases-first.kav) | mix | positive; failure under test | a task that panics runs its `Drop` cleanup before `.wait()` gives the error (interpreter only: Cranelift code runs no `drop` on a panic, 5.6) |
+| [mix-nested-places.cases.toml](mix-nested-places.cases.toml) | mix | positive, 8 rows | spawn in a function a task calls, a lambda, a closure over a changed `let`, a method on `self`, a `match` arm inside a task, a loop body inside a task, a recursive function (fib 10), and blocks five deep; the value comes back up through every wait |
+| [mix-nested-a-parent-ends-while-children-run.cases.toml](mix-nested-a-parent-ends-while-children-run.cases.toml) | mix | positive, 4 rows | a parent returns (with one child, with two), fails with `fail`, or passes a sibling's error on with `try`, while its child waits for a grandchild: both are cancelled and the grandchild's cleanup runs before the caller goes on |
+| [mix-nested-a-computing-child-finishes-after-its-parent-returns](mix-nested-a-computing-child-finishes-after-its-parent-returns.kav) | mix | positive | a child that never waits finishes its work when its parent returns, and the return waits for it |
+| [mix-nested-a-parent-panics-while-its-child-waits](mix-nested-a-parent-panics-while-its-child-waits.kav) | mix | failure | a spawned parent panics while its child sleeps: the wait gives `panicked: …`, and the child never wakes |
 | [edges.matrix.toml](edges.matrix.toml) | edges | positive, matrix | 0, 1, 2 and 1000 tasks of each kind, repeated |
 | [misuse-arithmetic-on-the-task](misuse-arithmetic-on-the-task.kav) | misuse | negative | `spawn f(x) * 10` multiplies a task |
 | [misuse-task-used-as-its-value](misuse-task-used-as-its-value.kav) | misuse | negative | a `Task` is not its value |
+| [misuse-nested-an-inner-wait-left-unhandled](misuse-nested-an-inner-wait-left-unhandled.kav) | misuse | negative | inside a spawned block, an inner task's wait used in arithmetic without `catch` |
 | [fails-error-passed-on-with-try](fails-error-passed-on-with-try.kav) | fails | failure | `try` on a failed wait ends `main` with exit code 1 |
 | [fails-an-argument-panics-in-the-spawning-code](fails-an-argument-panics-in-the-spawning-code.kav) | fails | failure | an argument worked out at the spawn panics in the spawning function, after the first task's value printed |
 | [recipes-load-a-dashboard](recipes-load-a-dashboard.kav) | recipes | positive | two parts worked out at once |
+| [recipes-nested-sum-a-folder-tree](recipes-nested-sum-a-folder-tree.kav) | recipes | positive | a task per folder spawns a task per sub-folder and adds their sizes |
 | [stages-same-at-every-core-count.matrix.toml](stages-same-at-every-core-count.matrix.toml) | stages | positive, matrix | plain, `thread` and `cores` tasks summing squares print the same in run and build, on 1, 2 and all cores |
 | [stages-thread-prints-in-its-turn](stages-thread-prints-in-its-turn.kav) | stages | positive | a `spawn thread` task a build lets compute ahead still prints in its turn |
 

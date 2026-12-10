@@ -1,0 +1,28 @@
+// Item: spawn
+// Category: recipes
+// About: The size of a folder tree, with a task for each folder that spawns a task for each of its sub-folders and adds what they give back.
+// Spec: 9.1, 9.2, 2.2, 2.7, 3.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: task.wait, try, recursion, dict, dict.index, operator.default, for, list.push, template
+// expect output: home holds 4321 KB
+
+fn folder_size(tree: {String: [String]}, sizes: {String: Int}, name: String) -> Int ! Error {
+    let tasks: [Task<Int>] = []
+    for child in tree[name] ?? [] {
+        tasks.push(spawn folder_size(tree, sizes, child))
+    }
+    let total = sizes[name] ?? 0
+    for task in tasks {
+        total += try task.wait()
+    }
+    total
+}
+
+fn main() ! Error {
+    const tree = {"home": ["docs", "photos"], "photos": ["2024"]}
+    const sizes = {"home": 1, "docs": 20, "photos": 300, "2024": 4000}
+    const top = spawn folder_size(tree, sizes, "home")
+    print(`home holds {try top.wait()} KB`)
+}

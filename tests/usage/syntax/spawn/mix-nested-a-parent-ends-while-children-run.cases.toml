@@ -1,0 +1,84 @@
+schema = 1
+item = "spawn"
+category = "mix"
+about = "A parent that {how} while its child task waits for a grandchild: the child and the grandchild are cancelled, and the grandchild's cleanup runs before the parent's caller goes on."
+spec = "9.2, 9.6, 9.7, 6.1, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "task.wait, try, drop, channel, sender.put, receiver.take, std.time.sleep_ms, {uses}"
+needs = "clock"
+template = '''
+use std.time
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`released {{self.name}}`)
+    }
+}
+
+fn leaf(ready: Sender<Bool>) -> Int {
+    const _guard = Guard(name: "leaf")
+    ready.put(true)
+    time.sleep_ms(60_000)
+    print("leaf woke")
+    1
+}
+
+fn middle(ready: Sender<Bool>) -> Int ! Error {
+    const below = spawn leaf(ready)
+    (try below.wait()) + 10
+}
+
+{parent}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["id", "how", "spec", "uses", "parent", "body", "out"]
+rows = [
+  ["returns-a-value", "returns a value", "3.1", "fn", '''fn parent() -> Int {
+    const (ready, started) = Channel<Bool>(capacity: 1)
+    const _below = spawn middle(ready)
+    const _ = started.take()
+    print("parent returns")
+    7
+}''', '''print(parent())''', "parent returns\nreleased leaf\n7"],
+  ["returns-with-two-children", "returns a value with two such children", "3.1", "fn", '''fn parent() -> Int {
+    const (ready, started) = Channel<Bool>(capacity: 2)
+    const _first = spawn middle(ready)
+    const _second = spawn middle(ready)
+    const _ = started.take()
+    const _ = started.take()
+    print("parent returns")
+    7
+}''', '''print(parent())''', "parent returns\nreleased leaf\nreleased leaf\n7"],
+  ["fails-with-fail", "fails with `fail`", "5.1, 5.3", "fail, catch", '''fn parent() -> Int ! Error {
+    const (ready, started) = Channel<Bool>(capacity: 1)
+    const _below = spawn middle(ready)
+    const _ = started.take()
+    fail Error("parent gave up")
+}''', '''const n = parent() catch e => {
+        print(e)
+        -1
+    }
+    print(n)''', "released leaf\nparent gave up\n-1"],
+  ["passes-a-sibling-error-on", "passes a failed sibling's error on with `try`", "5.2, 5.3", "fail, catch", '''fn refuse() -> Int ! Error {
+    fail Error("sibling failed")
+}
+
+fn parent() -> Int ! Error {
+    const (ready, started) = Channel<Bool>(capacity: 1)
+    const _below = spawn middle(ready)
+    const sibling = spawn refuse()
+    const _ = started.take()
+    (try sibling.wait()) + 7
+}''', '''const n = parent() catch e => {
+        print(e)
+        -1
+    }
+    print(n)''', "released leaf\nsibling failed\n-1"],
+]

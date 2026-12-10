@@ -1,0 +1,131 @@
+schema = 1
+item = "task.wait"
+category = "mix"
+about = "An error from the deepest of three nested tasks is {how}."
+spec = "9.1, 5.2, 5.3, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, try, catch, fail, return, if, for, template, {uses}"
+template = '''
+{code}
+
+fn main() {
+    for wanted in ["soda", "tea"] {
+        const job = spawn top(wanted)
+        {handle}
+        print(n)
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["id", "how", "spec", "uses", "code", "handle", "out"]
+rows = [
+  ["caught-by-main", "passed up with try at every level and caught by main", "5.5", "error-type", '''fn stock(item: String) -> Int ! Error {
+    if item == "soda" {
+        return 12
+    }
+    fail Error(`no {item} on the shelf`)
+}
+
+fn middle(item: String) -> Int ! Error {
+    const below = spawn stock(item)
+    (try below.wait()) * 2
+}
+
+fn top(item: String) -> Int ! Error {
+    const below = spawn middle(item)
+    (try below.wait()) + 1
+}''', '''const n = job.wait() catch e => {
+            print(`main caught: {e}`)
+            -1
+        }''', "25\nmain caught: no tea on the shelf\n-1"],
+  ["caught-in-the-middle", "caught by the middle task, which goes on with 0", "5.5", "error-type", '''fn stock(item: String) -> Int ! Error {
+    if item == "soda" {
+        return 12
+    }
+    fail Error(`no {item} on the shelf`)
+}
+
+fn middle(item: String) -> Int {
+    const below = spawn stock(item)
+    const n = below.wait() catch e => {
+        print(`middle caught: {e}`)
+        0
+    }
+    n * 2
+}
+
+fn top(item: String) -> Int ! Error {
+    const below = spawn middle(item)
+    (try below.wait()) + 1
+}''', '''const n = job.wait() catch e => {
+            print(`main caught: {e}`)
+            -1
+        }''', "25\nmiddle caught: no tea on the shelf\n1"],
+  ["caught-at-the-top", "passed up by the middle task and caught by the top one", "5.5", "error-type", '''fn stock(item: String) -> Int ! Error {
+    if item == "soda" {
+        return 12
+    }
+    fail Error(`no {item} on the shelf`)
+}
+
+fn middle(item: String) -> Int ! Error {
+    const below = spawn stock(item)
+    (try below.wait()) * 2
+}
+
+fn top(item: String) -> Int {
+    const below = spawn middle(item)
+    const n = below.wait() catch e => {
+        print(`top caught: {e}`)
+        0
+    }
+    n + 1
+}''', '''const n = job.wait() catch e => {
+            print(`main caught: {e}`)
+            -1
+        }''', "25\ntop caught: no tea on the shelf\n1"],
+  ["given-context-at-each-level", "passed up with try and context at every level, so main sees each level's words before it", "5.5, 5.7", "error-type, context", '''fn stock(item: String) -> Int ! Error {
+    if item == "soda" {
+        return 12
+    }
+    fail Error(`no {item} on the shelf`)
+}
+
+fn middle(item: String) -> Int ! Error {
+    const below = spawn stock(item)
+    (try below.wait() context "middle") * 2
+}
+
+fn top(item: String) -> Int ! Error {
+    const below = spawn middle(item)
+    (try below.wait() context "top") + 1
+}''', '''const n = job.wait() catch e => {
+            print(`main caught: {e}`)
+            -1
+        }''', "25\nmain caught: top: middle: no tea on the shelf\n-1"],
+  ["matched-by-its-type-in-main", "of a union type of the program's own, kept through every level, and matched by its variant in main", "5.5, 2.6, 4.3", "union, match", '''type ShelfError = Empty(item: String)
+
+fn stock(item: String) -> Int ! ShelfError {
+    if item == "soda" {
+        return 12
+    }
+    fail ShelfError.Empty(item: item)
+}
+
+fn middle(item: String) -> Int ! Error {
+    const below = spawn stock(item)
+    (try below.wait()) * 2
+}
+
+fn top(item: String) -> Int ! Error {
+    const below = spawn middle(item)
+    (try below.wait()) + 1
+}''', '''const n = job.wait() catch e => match e {
+            ShelfError.Empty(item) => {
+                print(`main caught: {item} is out`)
+                -1
+            }
+            _ => -2,
+        }''', "25\nmain caught: tea is out\n-1"],
+]

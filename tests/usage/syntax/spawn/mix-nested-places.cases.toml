@@ -1,0 +1,123 @@
+schema = 1
+item = "spawn"
+category = "mix"
+about = "spawn {where}, and the inner task's value comes back up through every wait."
+spec = "9.1, 9.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "task.wait, catch, {uses}"
+template = '''
+{code}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["id", "where", "spec", "uses", "code", "body", "out"]
+rows = [
+  ["in-a-function-a-task-calls", "inside a function that a spawned task calls", "3.1", "fn, template", '''fn square(n: Int) -> Int {
+    n * n
+}
+
+fn sum_of_squares(a: Int, b: Int) -> Int {
+    const first = spawn square(a)
+    const second = spawn square(b)
+    (first.wait() catch 0) + (second.wait() catch 0)
+}
+
+fn report(a: Int, b: Int) -> String {
+    `{a} and {b} give {sum_of_squares(a, b)}`
+}''', '''const job = spawn report(3, 4)
+    print(job.wait() catch "failed")''', "3 and 4 give 25"],
+  ["in-a-lambda", "inside a lambda that a spawned block calls twice", "3.3", "lambda", '''fn square(n: Int) -> Int {
+    n * n
+}''', '''const doubled_square = (n: Int) => {
+        const task = spawn square(n)
+        (task.wait() catch 0) * 2
+    }
+    const outer = spawn {
+        doubled_square(3) + doubled_square(1)
+    }
+    print(outer.wait() catch 0)''', "20"],
+  ["in-a-closure-over-a-value", "inside a lambda that keeps a copy of a let changed after it was made", "3.3, 9.5", "lambda, let", '''fn with_tax(cents: Int, rate: Int) -> Int {
+    cents + cents * rate / 100
+}''', '''let rate = 20
+    const priced = (cents: Int) => {
+        const task = spawn with_tax(cents, rate)
+        task.wait() catch 0
+    }
+    rate = 0
+    print(priced(250))''', "300"],
+  ["in-a-method", "inside a record's method, spawning two calls of another method on self", "2.5", "record.methods, list.sum, try", '''type Basket {
+    prices: [Int]
+
+    fn total(self) -> Int {
+        self.prices.sum(p => p)
+    }
+
+    fn total_twice(self) -> Int ! Error {
+        const first = spawn self.total()
+        const second = spawn self.total()
+        (try first.wait()) + (try second.wait())
+    }
+}''', '''const basket = Basket(prices: [3, 4])
+    const job = spawn basket.total_twice()
+    print(job.wait() catch -1)''', "14"],
+  ["in-a-match-arm-inside-a-task", "in each arm of a match, inside a function two tasks run", "4.3, 2.6", "match, union, try", '''type Size = Small | Large
+
+fn price(units: Int) -> Int {
+    units * 25
+}
+
+fn cost(size: Size) -> Int ! Error {
+    const job = match size {
+        Size.Small => spawn price(1),
+        Size.Large => spawn price(3),
+    }
+    try job.wait()
+}''', '''const small = spawn cost(Size.Small)
+    const large = spawn cost(Size.Large)
+    print((small.wait() catch 0) + (large.wait() catch 0))''', "100"],
+  ["in-a-loop-body-inside-a-task", "once per round of a for loop, inside a spawned function that waits for them all", "4.4", "for, list.push", '''fn square(n: Int) -> Int {
+    n * n
+}
+
+fn sum_squares(upto: Int) -> Int {
+    let tasks: [Task<Int>] = []
+    for n in 1..=upto {
+        tasks.push(spawn square(n))
+    }
+    let total = 0
+    for task in tasks {
+        total += task.wait() catch 0
+    }
+    total
+}''', '''const job = spawn sum_squares(4)
+    print(job.wait() catch -1)''', "30"],
+  ["in-a-recursive-function", "inside a recursive function, two tasks per call, each spawning its own", "3.8", "recursion, return, try", '''fn fib(n: Int) -> Int ! Error {
+    if n < 2 {
+        return n
+    }
+    const left = spawn fib(n - 1)
+    const right = spawn fib(n - 2)
+    (try left.wait()) + (try right.wait())
+}''', '''const top = spawn fib(10)
+    print(top.wait() catch -1)''', "55"],
+  ["five-blocks-deep", "inside spawned blocks five levels deep, each adding its own digit", "1.9", "block", '''fn one() -> Int {
+    1
+}''', '''const l1 = spawn {
+        const l2 = spawn {
+            const l3 = spawn {
+                const l4 = spawn {
+                    const l5 = spawn one()
+                    (l5.wait() catch 0) + 10
+                }
+                (l4.wait() catch 0) + 100
+            }
+            (l3.wait() catch 0) + 1000
+        }
+        (l2.wait() catch 0) + 10000
+    }
+    print(l1.wait() catch 0)''', "11111"],
+]

@@ -1,0 +1,27 @@
+// Item: spawn
+// Category: mix
+// About: A child task that only computes and never waits is not stopped when its parent returns: it finishes its work first, and the parent's return waits for it.
+// Spec: 9.2, 9.6, 9.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, for, let, template
+// expect output: parent returns
+// expect output: child summed 10
+// expect output: 7
+
+fn parent() -> Int {
+    const _sum = spawn {
+        let total = 0
+        for n in 1..=4 {
+            total += n
+        }
+        print(`child summed {total}`)
+    }
+    print("parent returns")
+    7
+}
+
+fn main() {
+    print(parent())
+}
