@@ -1,0 +1,88 @@
+schema = 1
+item = "require"
+category = "mix"
+about = "A require on {what} holds, and the call gives its value."
+spec = "7.1, 2.5, 2.6, 2.7, 2.8, 3.2, 3.5, 5.2, 8.1"
+since = "1.0.0"
+source = "ai"
+uses = "record.methods, extend, union, match, interface, named-arguments, optional, operator.optional-chain, operator.default, fail, catch, uses"
+template = '''
+{decl}
+
+fn main() {
+    print({call})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "decl", "call", "out"]
+rows = [
+  ["a-function-of-a-type", "a function called on the type, with no self", '''
+type Box {
+    size: Int
+
+    fn of(size: Int) -> Box
+        require size >= 0
+    {
+        Box(size: size)
+    }
+}''', "Box.of(3).size", "3"],
+  ["a-method-added-to-a-union", "a method that extend adds to a union", '''
+type Size = Small | Large
+
+extend Size {
+    fn price(self, base: Int) -> Int
+        require base > 0 and base <= 1000
+    {
+        match self {
+            Size.Small => base
+            Size.Large => base * 2
+        }
+    }
+}''', "Size.Large.price(30)", "60"],
+  ["an-interface-method", "a type's method that implements an interface", '''
+interface Pricing {
+    fn price(self, count: Int) -> Int
+}
+
+type Ticket: Pricing {
+    each: Int
+
+    fn price(self, count: Int) -> Int
+        require count >= 1 and count <= 10
+        require self.each >= 0 and self.each <= 1000
+    {
+        self.each * count
+    }
+}''', "Ticket(each: 12).price(3)", "36"],
+  ["a-default-left-out", "a parameter whose literal default the call leaves out, and the default keeps it", '''
+fn fits(text: String, width: Int = 6) -> Bool
+    require width > 0
+{
+    text.len() <= width
+}''', '''fits("muffins")''', "false"],
+  ["an-optional-parameter", "an optional parameter read with ?. and ??", '''
+fn label(name: String?) -> String
+    require (name?.len() ?? 0) <= 10
+{
+    name ?? "guest"
+}''', "label(none)", "guest"],
+  ["a-function-that-can-fail", "a function that can fail, called with catch", '''
+type QtyError = Bad
+
+fn qty(text: String, most: Int) -> Int ! QtyError
+    require most > 0
+{
+    const n = Int(text) catch _ => fail QtyError.Bad
+    if n > most {
+        fail QtyError.Bad
+    }
+    n
+}''', '''qty("7", 9) catch 0''', "7"],
+  ["a-function-with-uses", "a function that lists uses Console before its require", '''
+fn report(count: Int) -> Int uses Console
+    require count >= 0 and count < 1000
+{
+    print(`count {count}`)
+    count + 1
+}''', "report(4)", "count 4\n5"],
+]

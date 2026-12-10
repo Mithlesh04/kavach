@@ -1,0 +1,23 @@
+schema = 1
+item = "require"
+category = "edges"
+about = "A require that a {type} parameter is from {min} to {max} holds at both ends, the type's smallest and largest values."
+spec = "7.1, 7.7, 2.1, 2.9, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn keep(value: {type}) -> {type}
+    require value >= {min}
+    require value <= {max}
+{
+    value
+}
+
+fn main() {
+    print(keep({min}))
+    print(keep({max}))
+}
+'''
+expect_output = ["{min}", "{max}"]
+rows_from = "values"
+where = { family = ["int", "sized"] }

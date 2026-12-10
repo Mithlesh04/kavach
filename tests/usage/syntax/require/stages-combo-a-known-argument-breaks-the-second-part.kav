@@ -1,0 +1,19 @@
+// Item: require
+// Category: stages
+// About: Each part of a require joined with `and` is checked against a known argument, so 9 breaking `count <= 8` is refused while compiling.
+// Spec: 7.7, 1.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect compile error
+
+fn seats(count: Int) -> Int
+    require count > 0 and count <= 8
+{
+    count * 2
+}
+
+fn main() {
+    print(seats(3))
+    print(seats(9))                 // error: always-fails
+}

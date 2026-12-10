@@ -1,0 +1,36 @@
+// Item: require
+// Category: mix
+// About: A require broken in a task spawned by another task: try passes the inner wait's error on, so the outer wait fails with the same panicked text.
+// Spec: 7.1, 7.4, 5.6, 9.1, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, try, catch, for
+// expect output: panicked: contract failed: require people > 0 at mix-combo-broken-in-a-nested-task.kav:15
+// expect output: -1
+// expect stderr: panic: contract failed: require people > 0
+// expect stderr:   at mix-combo-broken-in-a-nested-task.kav:15
+
+fn share(total: Int, people: Int) -> Int
+    require people > 0
+{
+    total / people
+}
+
+fn share_later(total: Int, people: Int) -> Int ! Error {
+    const inner = spawn share(total, people)
+    try inner.wait()
+}
+
+fn main() {
+    let people = 2
+    for _ in 0..2 {
+        people -= 1
+    }
+    const outer = spawn share_later(100, people)
+    const each = outer.wait() catch e => {
+        print(e)
+        -1
+    }
+    print(each)
+}

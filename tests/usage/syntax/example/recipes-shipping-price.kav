@@ -1,0 +1,37 @@
+// Item: example
+// Category: recipes
+// About: A parcel type keeps its weight in range, and a shipping price states its bounds, one worked example and one error example; kavach test checks them all.
+// Spec: 7.1, 7.2, 7.3, 7.6, 11.2, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require, ensure, invariant, fail, catch, record
+// expect output: 900
+// expect output: 0
+// expect test pass
+
+type ShipError = TooHeavy(grams: Int)
+
+type Parcel {
+    grams: Int
+
+    invariant grams > 0 and grams <= 50_000
+}
+
+fn price_cents(parcel: Parcel, per_kg: Int) -> Int ! ShipError
+    require per_kg > 0 and per_kg <= 10_000
+    ensure result >= per_kg
+    example price_cents(Parcel(grams: 2_500), 300) == 900
+    example price_cents(Parcel(grams: 31_000), 300) fails ShipError.TooHeavy(grams: 31_000)
+{
+    if parcel.grams > 30_000 {
+        fail ShipError.TooHeavy(grams: parcel.grams)
+    }
+    const kilos = (parcel.grams + 999) / 1000
+    kilos * per_kg
+}
+
+fn main() {
+    print(price_cents(Parcel(grams: 2_500), 300) catch 0)
+    print(price_cents(Parcel(grams: 40_000), 300) catch 0)
+}

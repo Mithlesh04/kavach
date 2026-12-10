@@ -1,0 +1,29 @@
+// Item: require
+// Category: mix
+// About: A recursive function whose last step passes -1 breaks its own require; the panic points at the require's line, and kavach test finds 0.
+// Spec: 7.1, 7.4, 3.8, 5.8, 11.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: recursion, if
+// expect output: 6
+// expect panic: contract failed: require n >= 0
+// expect exit: 101
+// expect stderr: panic: contract failed: require n >= 0
+// expect stderr:   at mix-combo-broken-in-recursion.kav:17
+// expect test fail
+
+fn total_to(n: Int) -> Int
+    require n >= 0
+{
+    if n == 1 {
+        1
+    } else {
+        n + total_to(n - 1)
+    }
+}
+
+fn main() {
+    print(total_to(3))
+    print(total_to(0))
+}

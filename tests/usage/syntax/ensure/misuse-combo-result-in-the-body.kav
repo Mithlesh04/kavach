@@ -1,0 +1,25 @@
+// Item: ensure
+// Category: misuse
+// About: result is a keyword only in ensure and example clauses; in the body it is an ordinary name, and none is defined there.
+// Spec: 1.6, 7.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const twice = n * 2
+//     print(twice)
+//     twice
+// expect compile error
+
+fn doubled(n: Int) -> Int
+    require n >= 0 and n <= 1000
+    ensure result >= n
+{
+    const twice = n * 2
+    print(result)                   // error: unknown-name
+    twice
+}
+
+fn main() {
+    print(doubled(4))
+}

@@ -26,3 +26,7 @@
 | [types-ordered.matrix.toml](types-ordered.matrix.toml) | types | positive; matrix, pairwise | `low <= high` over the number types and `String`, made and changed |
 | [nest.cases.toml](nest.cases.toml) | nest | positive, 5 rows | a record with an invariant inside another, its inner field changed, a list of them, an optional one, `with` inside `with` |
 | [chain.cases.toml](chain.cases.toml) | chain | positive, 4 rows | methods that copy with `with` chained, `with`s in a row, made with `catch` then a method, down to zero and back |
+| [mix-combo-kept-across-methods](mix-combo-kept-across-methods.kav) | mix | failure; failure under test | kept by methods that give changed copies, broken by one; the panic points at the invariant |
+| [mix-combo-broken-in-a-task](mix-combo-broken-in-a-task.kav) | mix | positive, panic in a task | a copy made in a spawned task breaks it; `wait` gives `panicked: …` |
+| [edges-combo-limits-of-a-field.cases.toml](edges-combo-limits-of-a-field.cases.toml) | edges | failure, rows from values.toml | a field below the largest value of each sized number type, made with the smallest, then the largest |
+| [misuse-combo-a-field-the-type-lacks](misuse-combo-a-field-the-type-lacks.kav) | misuse | negative | `self.count` on a type with no such field |

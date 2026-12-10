@@ -1,0 +1,33 @@
+schema = 1
+item = "require"
+category = "edges"
+about = "A require that a {type} is above {min} holds for {max}, and the value {min} passed through a parameter panics while running."
+spec = "7.1, 7.4, 7.7, 1.8, 2.1, 5.6, 5.8, 11.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn above_min(value: {type}) -> {type}
+    require value > {min}
+{
+    value
+}
+
+fn forward(value: {type}) -> {type} {
+    above_min(value)
+}
+
+fn main() {
+    print(forward({max}))
+    print(forward({min}))
+}
+'''
+expect_output = ["{max}"]
+expect_panic = "contract failed: require value > {min}"
+expect_exit = 101
+expect_test = "fail"
+rows_from = "values"
+where = { family = ["int", "sized"] }
+
+# Inside `forward`, `value` is a parameter, not a known value (1.8), so the
+# call compiles and panics when it runs (7.7). `kavach test` gives `forward`
+# the smallest value too, which breaks the require (11.2, 11.3).

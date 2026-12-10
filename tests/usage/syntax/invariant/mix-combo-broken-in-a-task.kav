@@ -1,0 +1,42 @@
+// Item: invariant
+// Category: mix
+// About: A copy made in a spawned task that breaks the invariant stops only that task; wait gives the panic as an error, and main goes on with its own value.
+// Spec: 7.3, 7.4, 5.6, 9.1, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, catch, with, for
+// expect output: 4
+// expect output: panicked: contract failed: invariant taken <= total at mix-combo-broken-in-a-task.kav:20
+// expect output: 2
+// expect stderr: panic: contract failed: invariant taken <= total
+// expect stderr:   at mix-combo-broken-in-a-task.kav:20
+// expect test fail
+
+type Seats {
+    taken: Int
+    total: Int
+
+    invariant taken <= total
+}
+
+fn book(seats: Seats, n: Int) -> Seats {
+    seats with { taken: seats.taken + n }
+}
+
+fn main() {
+    const hall = Seats(taken: 2, total: 4)
+    let extra = 0
+    for _ in 0..3 {
+        extra += 1
+    }
+    const fits = spawn book(hall, extra - 1)
+    const booked = fits.wait() catch _ => hall
+    print(booked.taken)
+    const too_many = spawn book(hall, extra)
+    const after = too_many.wait() catch e => {
+        print(e)
+        hall
+    }
+    print(after.taken)
+}

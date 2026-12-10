@@ -1,0 +1,20 @@
+// Item: require
+// Category: misuse
+// About: A require must be a Bool condition; an Int parameter alone is not one.
+// Spec: 7.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     require people > 0
+// expect compile error
+
+fn share(total: Int, people: Int) -> Int
+    require people                  // error: type-mismatch
+{
+    total / people
+}
+
+fn main() {
+    print(share(90, 3))
+}

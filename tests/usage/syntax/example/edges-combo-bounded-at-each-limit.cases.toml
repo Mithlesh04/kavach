@@ -1,0 +1,24 @@
+schema = 1
+item = "example"
+category = "edges"
+about = "A step_up function on {type} with an example at {min}: its require keeps the generated largest value from overflowing, so kavach test passes."
+spec = "7.6, 7.1, 7.2, 11.2, 11.3, 2.1, 1.8"
+since = "1.0.0"
+source = "ai"
+uses = "require, ensure"
+template = '''
+fn step_up(value: {type}) -> {type}
+    require value < {max}
+    ensure result > value
+    example step_up({min}) > {min}
+{
+    value + 1
+}
+'''
+expect_test = "pass"
+rows_from = "values"
+where = { family = "int" }
+
+# `kavach test` tries the values next to every number in a require (11.3):
+# one below {max} gives {max}, which fits. Without the require, {max} + 1
+# would overflow and the test would fail (11.2).

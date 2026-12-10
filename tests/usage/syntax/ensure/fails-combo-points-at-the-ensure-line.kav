@@ -1,0 +1,30 @@
+// Item: ensure
+// Category: fails
+// About: A broken ensure is the called function's bug, so the panic points at the ensure's own line, not at the call in the lambda that passed the price.
+// Spec: 7.2, 7.4, 5.6, 5.8, 11.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require, list.sum, lambda
+// expect output: 40
+// expect panic: contract failed: ensure result <= price
+// expect exit: 101
+// expect stderr: panic: contract failed: ensure result <= price
+// expect stderr:   at fails-combo-points-at-the-ensure-line.kav:18
+// expect test fail
+
+fn discount(price: Int) -> Int
+    require price >= 0 and price <= 1000
+    ensure result <= price
+{
+    price - 10 + price / 5
+}
+
+fn checkout(prices: [Int]) -> Int {
+    prices.sum(p => discount(p))
+}
+
+fn main() {
+    print(checkout([0, 50]))
+    print(checkout([100]))
+}

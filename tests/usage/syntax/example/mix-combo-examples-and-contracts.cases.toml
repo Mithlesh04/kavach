@@ -1,0 +1,85 @@
+schema = 1
+item = "example"
+category = "mix"
+about = "Examples on {what}, after its require and ensure; kavach test checks them with the generated cases."
+spec = "7.6, 7.1, 7.2, 7.3, 2.5, 2.6, 2.7, 2.8, 2.9, 11.2"
+since = "1.0.0"
+source = "ai"
+uses = "require, ensure, invariant, record.methods, extend, union, match, interface, generics, optional, operator.default, for, return"
+template = '''
+{decl}
+'''
+expect_test = "pass"
+columns = ["case", "what", "decl"]
+rows = [
+  ["a-method-of-a-type-with-an-invariant", "a method whose require keeps the type's invariant", '''
+type Cart {
+    items: Int
+
+    invariant items >= 0 and items <= 50
+
+    fn add(self, n: Int) -> Cart
+        require n >= 0 and n <= 50 - self.items
+        ensure result.items == self.items + n
+        example Cart(items: 2).add(3).items == 5
+    {
+        Cart(items: self.items + n)
+    }
+}'''],
+  ["a-method-added-to-a-union", "a method that extend adds to a union", '''
+type Size = Small | Medium | Large
+
+extend Size {
+    fn cups(self, base: Int) -> Int
+        require base >= 1 and base <= 1000
+        ensure result >= base
+        example Size.Large.cups(2) == 6
+        example Size.Small.cups(2) == 2
+    {
+        match self {
+            Size.Small => base
+            Size.Medium => base * 2
+            Size.Large => base * 3
+        }
+    }
+}'''],
+  ["an-interface-method", "a method that implements an interface", '''
+interface Area {
+    fn area(self) -> Int
+}
+
+type Square: Area {
+    side: Int
+
+    invariant side >= 0 and side <= 1000
+
+    fn area(self) -> Int
+        ensure result >= self.side
+        example Square(side: 4).area() == 16
+    {
+        self.side * self.side
+    }
+}'''],
+  ["a-generic-function", "a generic function, one example for each type kavach test fills it with", '''
+fn clamp<T: Comparable>(value: T, low: T, high: T) -> T
+    require low <= high
+    ensure low <= result and result <= high
+    example clamp(15, 0, 10) == 10
+    example clamp("m", "a", "k") == "k"
+{
+    if value < low { low } else if value > high { high } else { value }
+}'''],
+  ["an-optional-result", "a function that gives an optional, read with ?? in the examples", '''
+fn first_even(numbers: [Int]) -> Int?
+    ensure (result ?? 0) % 2 == 0
+    example (first_even([3, 4, 6]) ?? -1) == 4
+    example (first_even([1, 5]) ?? -1) == -1
+{
+    for n in numbers {
+        if n % 2 == 0 {
+            return n
+        }
+    }
+    none
+}'''],
+]

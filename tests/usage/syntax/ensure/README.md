@@ -24,3 +24,10 @@
 | [a-contract-cannot-read-a-name-of-the-body](../../../conformance/07-contracts/a-contract-cannot-read-a-name-of-the-body.kav) | misuse | conformance | an ensure reads a name of the body |
 | [stages-test-finds-a-zero-price](stages-test-finds-a-zero-price.kav) | stages | positive; failure under test | holds for main's price; `kavach test` finds the price 0 |
 | n/a | layout | | made by the tool from other cases |
+| [mix-combo-kinds-of-functions.cases.toml](mix-combo-kinds-of-functions.cases.toml) | mix | positive, 7 rows | a function of a type, a method extend adds to a union, an interface method on a type with an invariant, a function that fails, an optional result, a function with `uses`, a generic function |
+| [mix-combo-before-and-after-each-type.matrix.toml](mix-combo-before-and-after-each-type.matrix.toml) | mix | positive; matrix, pairwise | no `old`: a list and a tuple parameter from before the call, an `inout` one after it, with every type of values.toml but the floats |
+| [mix-combo-broken-at-depth.cases.toml](mix-combo-broken-at-depth.cases.toml) | mix | failure, 4 rows | broken from main, 3 calls deep, in a lambda, at the bottom of a recursion |
+| [fails-combo-points-at-the-ensure-line](fails-combo-points-at-the-ensure-line.kav) | fails | failure | the panic points at the ensure's own line |
+| [misuse-combo-old-is-not-kavach-syntax](misuse-combo-old-is-not-kavach-syntax.kav) | misuse | negative | `old(total)` in an ensure |
+| [misuse-combo-result-in-the-body](misuse-combo-result-in-the-body.kav) | misuse | negative | `result` read in the body |
+| [misuse-combo-result-compared-with-text](misuse-combo-result-compared-with-text.kav) | misuse | negative | an `Int` result compared with text |

@@ -1,0 +1,21 @@
+// Item: invariant
+// Category: misuse
+// About: An invariant may read self, but only the fields and methods the type has; Basket has no field count.
+// Spec: 7.3, 2.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     invariant items.len() <= 10
+// expect compile error
+
+type Basket {
+    items: [String]
+
+    invariant self.count <= 10          // error: no-field
+}
+
+fn main() {
+    const basket = Basket(items: ["soda"])
+    print(basket.items.len())
+}

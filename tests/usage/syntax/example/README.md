@@ -25,3 +25,7 @@
 | [what-an-example-calls-is-not-in-its-functions-uses](../../../conformance/07-contracts/what-an-example-calls-is-not-in-its-functions-uses.kav) | misuse | conformance | an example that uses a capability |
 | [stages-a-wrong-example-fails-only-under-test](stages-a-wrong-example-fails-only-under-test.kav) | stages | positive; failure under test | examples are left out of `kavach run`, so a wrong one fails only under `kavach test` |
 | n/a | layout | | made by the tool from other cases |
+| [mix-combo-examples-and-contracts.cases.toml](mix-combo-examples-and-contracts.cases.toml) | mix | positive, 5 rows | with require and ensure on a method of a type with an invariant, a method extend adds to a union, an interface method, a generic function, an optional result |
+| [edges-combo-bounded-at-each-limit.cases.toml](edges-combo-bounded-at-each-limit.cases.toml) | edges | positive, rows from values.toml | a require keeps each whole-number type's largest value from overflowing under `kavach test` |
+| [stages-combo-an-unbounded-parameter-fails-under-test](stages-combo-an-unbounded-parameter-fails-under-test.kav) | stages | positive; failure under test | the example passes, but the largest `Int` overflows under `kavach test` |
+| [recipes-shipping-price](recipes-shipping-price.kav) | recipes | positive | a shipping price with require, ensure, examples and a parcel's invariant |

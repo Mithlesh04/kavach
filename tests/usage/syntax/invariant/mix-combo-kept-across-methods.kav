@@ -1,0 +1,49 @@
+// Item: invariant
+// Category: mix
+// About: Methods that give changed copies keep the invariant until one spends more than the wallet holds; the panic points at the invariant's line, and kavach test finds the same.
+// Spec: 7.3, 7.4, 2.4, 2.5, 5.8, 11.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require, record.methods, with, for
+// expect output: 750
+// expect output: 50
+// expect panic: contract failed: invariant cents >= 0
+// expect exit: 101
+// expect stderr: panic: contract failed: invariant cents >= 0
+// expect stderr:   at mix-combo-kept-across-methods.kav:21
+// expect test fail
+
+type Wallet {
+    owner: String
+    cents: Int
+
+    invariant cents >= 0
+
+    fn add(self, amount: Int) -> Wallet
+        require amount >= 0 and amount <= 1_000_000
+        require self.cents <= 1_000_000
+    {
+        self with { cents: self.cents + amount }
+    }
+
+    fn spend(self, amount: Int) -> Wallet
+        require amount >= 0 and amount <= 1_000_000
+    {
+        self with { cents: self.cents - amount }
+    }
+}
+
+fn main() {
+    let wallet = Wallet(owner: "Anna", cents: 500)
+    wallet = wallet.add(250)
+    print(wallet.cents)
+    wallet = wallet.spend(700)
+    print(wallet.cents)
+    let asked = 0
+    for _ in 0..3 {
+        asked += 20
+    }
+    wallet = wallet.spend(asked)
+    print(wallet.cents)
+}

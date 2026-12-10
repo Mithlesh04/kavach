@@ -1,0 +1,23 @@
+// Item: require
+// Category: mix
+// About: A function that uses Random has a require on its parameter and an ensure on its result; the contracts only read values, so they need no capability.
+// Spec: 7.1, 7.2, 7.5, 8.1, 14.15, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ensure, uses, std.random.int
+// expect output: true
+
+use std.random
+
+fn roll(sides: Int) -> Int uses Random
+    require sides >= 2 and sides <= 100
+    ensure result >= 1 and result <= sides
+{
+    random.int(1, sides + 1)
+}
+
+fn main() {
+    const face = roll(6)
+    print(face >= 1 and face <= 6)
+}

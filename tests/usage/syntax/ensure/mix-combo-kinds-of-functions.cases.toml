@@ -1,0 +1,97 @@
+schema = 1
+item = "ensure"
+category = "mix"
+about = "An ensure on {what} holds, and the call gives its value."
+spec = "7.2, 7.3, 2.5, 2.6, 2.7, 2.8, 2.9, 5.2, 8.1"
+since = "1.0.0"
+source = "ai"
+uses = "require, invariant, record.methods, extend, union, match, interface, generics, optional, operator.default, fail, catch, for, return, uses"
+template = '''
+{decl}
+
+fn main() {
+    print({call})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "decl", "call", "out"]
+rows = [
+  ["a-function-of-a-type", "a function called on the type, comparing a field of result with a parameter", '''
+type Box {
+    size: Int
+
+    fn of(size: Int) -> Box
+        require size >= 0
+        ensure result.size == size
+    {
+        Box(size: size)
+    }
+}''', "Box.of(3).size", "3"],
+  ["a-method-added-to-a-union", "a method that extend adds to a union", '''
+type Size = Small | Large
+
+extend Size {
+    fn price(self, base: Int) -> Int
+        require base > 0 and base <= 1000
+        ensure result >= base
+    {
+        match self {
+            Size.Small => base
+            Size.Large => base * 2
+        }
+    }
+}''', "Size.Small.price(30)", "30"],
+  ["an-interface-method-of-a-type-with-an-invariant", "a method that implements an interface, on a type whose invariant bounds the field", '''
+interface Area {
+    fn area(self) -> Int
+}
+
+type Square: Area {
+    side: Int
+
+    invariant side >= 0 and side <= 1000
+
+    fn area(self) -> Int
+        ensure result >= self.side
+    {
+        self.side * self.side
+    }
+}''', "Square(side: 4).area()", "16"],
+  ["a-function-that-fails", "a function that fails here, so its ensure isn't checked and catch gives the fallback", '''
+type StockError = Short(missing: Int)
+
+fn take(stock: Int, n: Int) -> Int ! StockError
+    require stock >= 0 and n >= 0
+    ensure result >= 0 and result <= stock
+{
+    if n > stock {
+        fail StockError.Short(missing: n - stock)
+    }
+    stock - n
+}''', "take(2, 5) catch 0", "0"],
+  ["an-optional-result", "an optional result read with ??", '''
+fn first_even(numbers: [Int]) -> Int?
+    ensure (result ?? 0) % 2 == 0
+{
+    for n in numbers {
+        if n % 2 == 0 {
+            return n
+        }
+    }
+    none
+}''', "first_even([3, 4, 6]) ?? -1", "4"],
+  ["a-function-with-uses", "a function that lists uses Console before its contracts", '''
+fn report(count: Int) -> Int uses Console
+    require count >= 0 and count < 1000
+    ensure result == count + 1
+{
+    print(`count {count}`)
+    count + 1
+}''', "report(4)", "count 4\n5"],
+  ["a-generic-function-with-a-bound", "a generic function whose bound gives `>=`", '''
+fn larger<T: Comparable>(a: T, b: T) -> T
+    ensure result >= a and result >= b
+{
+    if a > b { a } else { b }
+}''', '''larger("fig", "date")''', "fig"],
+]

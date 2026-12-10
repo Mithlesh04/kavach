@@ -1,0 +1,102 @@
+schema = 1
+item = "require"
+category = "mix"
+about = "A value worked out while running breaks a require {what}: the program panics with the contract's text and exits with 101."
+spec = "7.1, 7.4, 7.7, 1.8, 5.6, 5.8, 11.2"
+since = "1.0.0"
+source = "ai"
+uses = "fn, for, lambda, list.map, record.methods"
+template = '''
+{decl}
+
+fn main() {
+    let start = 0
+    for _ in 0..2 {
+        start -= 2
+    }
+    print({call})
+}
+'''
+expect_panic = "contract failed: require n > 0"
+expect_exit = 101
+expect_test = "{test}"
+columns = ["case", "what", "decl", "call", "test"]
+
+# `start` is set in a loop, so it isn't a known value (1.8) and the call
+# compiles; it is -4 when the call runs. The functions between `main` and
+# `half` have no require of their own, so `kavach test` gives them 0 and
+# they break `half`'s: the test stage fails for those rows (11.2).
+rows = [
+  ["one-call-deep", "in the function main calls", '''
+fn half(n: Int) -> Int
+    require n > 0
+{
+    n / 2
+}''', "half(start)", "pass"],
+  ["two-calls-deep", "two calls deep", '''
+fn half(n: Int) -> Int
+    require n > 0
+{
+    n / 2
+}
+
+fn outer(n: Int) -> Int {
+    half(n)
+}''', "outer(start)", "fail"],
+  ["three-calls-deep", "three calls deep", '''
+fn half(n: Int) -> Int
+    require n > 0
+{
+    n / 2
+}
+
+fn middle(n: Int) -> Int {
+    half(n)
+}
+
+fn outer(n: Int) -> Int {
+    middle(n)
+}''', "outer(start)", "fail"],
+  ["five-calls-deep", "five calls deep", '''
+fn half(n: Int) -> Int
+    require n > 0
+{
+    n / 2
+}
+
+fn fourth(n: Int) -> Int {
+    half(n)
+}
+
+fn third(n: Int) -> Int {
+    fourth(n)
+}
+
+fn second(n: Int) -> Int {
+    third(n)
+}
+
+fn first(n: Int) -> Int {
+    second(n)
+}''', "first(start)", "fail"],
+  ["in-a-lambda", "in a lambda given to map, on the second item", '''
+fn half(n: Int) -> Int
+    require n > 0
+{
+    n / 2
+}''', "[8, start].map(n => half(n))", "pass"],
+  ["in-a-method", "in a method that passes its field on", '''
+fn half(n: Int) -> Int
+    require n > 0
+{
+    n / 2
+}
+
+type Plate {
+    size: Int
+
+    fn halved(self) -> Int {
+        half(self.size)
+    }
+}''', "Plate(size: start).halved()", "fail"],
+]

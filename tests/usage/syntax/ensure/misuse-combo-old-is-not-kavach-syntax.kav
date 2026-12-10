@@ -1,0 +1,22 @@
+// Item: ensure
+// Category: misuse
+// About: Kavach has no old() in an ensure: a parameter already holds its value from before the call, so old is an unknown name.
+// Spec: 7.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     ensure result == total + points
+// expect compile error
+
+fn add_points(total: Int, points: Int) -> Int
+    require points >= 0 and points <= 100
+    require total >= 0 and total <= 1_000_000
+    ensure result == old(total) + points    // error: unknown-name
+{
+    total + points
+}
+
+fn main() {
+    print(add_points(10, 5))
+}

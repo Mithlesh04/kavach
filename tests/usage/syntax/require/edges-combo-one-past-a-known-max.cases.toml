@@ -1,0 +1,21 @@
+schema = 1
+item = "require"
+category = "edges"
+about = "A require that a {type} is below {max}, given the literal {max}, is refused while compiling: the call would always panic."
+spec = "7.7, 1.8, 2.1, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn below_max(value: {type}) -> {type}
+    require value < {max}
+{
+    value
+}
+
+fn main() {
+    print(below_max({max}))         // error: always-fails
+}
+'''
+expect_compile_error = true
+rows_from = "values"
+where = { family = ["int", "sized"] }

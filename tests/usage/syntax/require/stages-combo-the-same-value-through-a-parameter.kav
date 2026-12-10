@@ -1,0 +1,27 @@
+// Item: require
+// Category: stages
+// About: The 9 that a known argument can't pass compiles when it reaches the require through a parameter, and panics while running with the whole contract as its text.
+// Spec: 7.7, 7.4, 1.8, 5.8, 11.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn
+// expect output: 6
+// expect panic: contract failed: require count > 0 and count <= 8
+// expect exit: 101
+// expect test fail
+
+fn seats(count: Int) -> Int
+    require count > 0 and count <= 8
+{
+    count * 2
+}
+
+fn book(count: Int) -> Int {
+    seats(count)
+}
+
+fn main() {
+    print(book(3))
+    print(book(9))
+}

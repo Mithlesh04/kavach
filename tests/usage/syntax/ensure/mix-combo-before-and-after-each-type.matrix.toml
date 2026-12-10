@@ -1,0 +1,64 @@
+schema = 1
+item = "ensure"
+category = "mix"
+about = "An ensure {shape.what}, with {elem.type} values."
+spec = "7.2, 3.9, 2.2, 2.3, 1.8, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "inout, list.push, list.len, tuple"
+strength = "pairwise"
+template = '''
+{shape.decl}
+
+fn main() {
+    {shape.body}
+}
+'''
+expect_output = ["{shape.out}"]
+
+# There is no `old` (7.2): a parameter in an ensure is its value from before
+# the call, and an `inout` one is its new value. Floats are left out: `==`
+# on a float worked out while running is a warning (1.8).
+[axes]
+elem = { from = "values", family = ["int", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+
+[[axes.shape]]
+name = "a-list-before-the-call"
+what = "compares the length of result with the list from before the call"
+out = "2"
+decl = '''
+fn add(items: [{elem.type}], item: {elem.type}) -> [{elem.type}]
+    ensure result.len() == items.len() + 1
+{
+    let out = items
+    out.push(item)
+    out
+}'''
+body = "print(add([{elem.sample}], {elem.other}).len())"
+
+[[axes.shape]]
+name = "an-inout-after-the-call"
+what = "sees the new value of an inout parameter"
+out = "true"
+decl = '''
+fn replace(inout slot: {elem.type}, with_value: {elem.type})
+    ensure slot == with_value
+{
+    slot = with_value
+}'''
+body = '''
+let slot: {elem.type} = {elem.sample}
+    replace(slot, {elem.other})
+    print(slot == {elem.other})'''
+
+[[axes.shape]]
+name = "a-tuple-before-the-call"
+what = "compares result with both items of a tuple parameter"
+out = "true"
+decl = '''
+fn swapped(pair: ({elem.type}, {elem.type})) -> ({elem.type}, {elem.type})
+    ensure result.0 == pair.1 and result.1 == pair.0
+{
+    (pair.1, pair.0)
+}'''
+body = "print(swapped(({elem.sample}, {elem.other})).1 == {elem.sample})"

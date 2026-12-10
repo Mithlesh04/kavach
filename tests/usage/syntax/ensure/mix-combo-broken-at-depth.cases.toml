@@ -1,0 +1,73 @@
+schema = 1
+item = "ensure"
+category = "mix"
+about = "A discount whose body breaks its ensure for the price 100, called {what}, panics with the ensure's text and exits with 101."
+spec = "7.2, 7.4, 7.7, 1.8, 5.6, 5.8, 11.2"
+since = "1.0.0"
+source = "ai"
+uses = "require, fn, for, lambda, list.map, recursion"
+template = '''
+{decl}
+
+fn main() {
+    let price = 0
+    for _ in 0..4 {
+        price += 25
+    }
+    print({call})
+}
+'''
+expect_panic = "contract failed: ensure result <= price"
+expect_exit = 101
+expect_test = "fail"
+columns = ["case", "what", "decl", "call"]
+
+# `price` is set in a loop, so it isn't known (1.8) and the call compiles.
+# It is 100 when the call runs: 100 - 10 + 100 / 5 is 110, above 100.
+# `kavach test` finds the same bug in `discount` itself (11.2).
+rows = [
+  ["one-call-deep", "from main", '''
+fn discount(price: Int) -> Int
+    require price >= 0 and price <= 1000
+    ensure result <= price
+{
+    price - 10 + price / 5
+}''', "discount(price)"],
+  ["three-calls-deep", "three calls deep", '''
+fn discount(price: Int) -> Int
+    require price >= 0 and price <= 1000
+    ensure result <= price
+{
+    price - 10 + price / 5
+}
+
+fn line_total(price: Int) -> Int {
+    discount(price)
+}
+
+fn checkout(price: Int) -> Int {
+    line_total(price)
+}''', "checkout(price)"],
+  ["in-a-lambda", "in a lambda given to map, after a first price that keeps it", '''
+fn discount(price: Int) -> Int
+    require price >= 0 and price <= 1000
+    ensure result <= price
+{
+    price - 10 + price / 5
+}''', "[0, price].map(p => discount(p))"],
+  ["in-recursion", "at the bottom of a recursion", '''
+fn discount(price: Int) -> Int
+    require price >= 0 and price <= 1000
+    ensure result <= price
+{
+    price - 10 + price / 5
+}
+
+fn after_rounds(price: Int, rounds: Int) -> Int {
+    if rounds <= 0 {
+        discount(price)
+    } else {
+        after_rounds(price, rounds - 1)
+    }
+}''', "after_rounds(price, 3)"],
+]
