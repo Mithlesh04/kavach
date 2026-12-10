@@ -236,7 +236,10 @@ fn spec_programs_check() {
             return None;
         }
         let marked: Vec<usize> = (src.lines().enumerate())
+            // `// error on a board` is the `no_heap` profile's (10.19), which
+            // a desktop check doesn't apply.
             .filter(|(_, l)| l.contains("// error") || l.contains("// compile error"))
+            .filter(|(_, l)| !l.contains("// error on a board"))
             .map(|(i, _)| i + 1)
             .collect();
         let mut wrong: Vec<String> = (marked.iter())
