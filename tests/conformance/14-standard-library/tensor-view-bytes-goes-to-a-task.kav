@@ -1,0 +1,29 @@
+// Rule: a tensor from `tensor.view_bytes` sent to a task on another core holds the same numbers there.
+// Spec: 14.33, 9.5
+// expect output: 10.0
+// expect output: 10.0
+
+use std.fs
+use std.tensor
+
+fn total(t: Tensor<Float32>) -> Float32 {
+    t.items.sum(x => x)
+}
+
+// The mappings go before the file does: Windows can't remove a mapped
+// file.
+fn send(path: String) ! Error uses Fs.read, Console {
+    const e = tensor.view_bytes<Float32>(try fs.map(path), [2, 2])
+    const task = spawn cores total(e)
+    print(try task.wait())
+    print(total(e))
+}
+
+fn main() ! Error uses Fs, Console {
+    const dir = "kavach-t-tensor-view-task"
+    try fs.create_dir(dir)
+    const path = `{dir}/weights.bin`
+    try fs.write_bytes(path, Bytes.of_list<Float32>([1.0, 2.0, 3.0, 4.0]))
+    try send(path)
+    try fs.remove_all(dir)
+}

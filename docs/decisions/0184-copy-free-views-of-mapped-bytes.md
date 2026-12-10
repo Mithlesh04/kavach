@@ -82,3 +82,5 @@ fn main() ! FsError uses Fs.read, Console {
 ## Decided
 
 A maintainer chose (2026-12-06): accept the exception to 6.1 for `view_bytes`, with the three rules of 14.3; numbers not aligned are copied once, not an error; the way in is `tensor.view_bytes`.
+
+Built 2026-12-09 (`runtime/native/src/mapped_lists.rs`, spec 14.33), with one difference for a maintainer's review: a view needs its bytes to start and end on 8-byte boundaries, not only `T`'s size, since native code reads a list's numbers a word at a time; other bytes are copied.
