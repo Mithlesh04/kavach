@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: shared.get, dict, operator.default, spawn, task.wait, catch, for, list.push
 // expect output: 4 allowed, 2 refused
-// expect output: asha asked 4 times
+// expect output: anna asked 4 times
 
 fn allow(hits: Shared<{String: Int}>, user: String) -> Bool {
     const now = hits.update(h => {
@@ -21,7 +21,7 @@ fn allow(hits: Shared<{String: Int}>, user: String) -> Bool {
 fn main() {
     const hits: Shared<{String: Int}> = Shared({:})
     let jobs: [Task<Bool>] = []
-    for user in ["asha", "ravi", "asha", "asha", "ravi", "asha"] {
+    for user in ["anna", "liam", "anna", "anna", "liam", "anna"] {
         jobs.push(spawn allow(hits, user))
     }
     let allowed = 0
@@ -31,5 +31,5 @@ fn main() {
         }
     }
     print(`{allowed} allowed, {jobs.len() - allowed} refused`)
-    print(`asha asked {hits.get()["asha"] ?? 0} times`)
+    print(`anna asked {hits.get()["anna"] ?? 0} times`)
 }

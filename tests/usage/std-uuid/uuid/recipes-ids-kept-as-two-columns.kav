@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: record, for, try, std.uuid.parse, std.uuid.Uuid.version
-// expect output: asha: 0190163d-8694-739b-aea5-966c26f8ad91 v7
-// expect output: ravi: 919108f7-52d1-4320-9bac-f847db4148a8 v4
+// expect output: anna: 0190163d-8694-739b-aea5-966c26f8ad91 v7
+// expect output: liam: 919108f7-52d1-4320-9bac-f847db4148a8 v4
 // expect output: everyone: ffffffff-ffff-ffff-ffff-ffffffffffff v15
 // expect output: true
 
@@ -21,14 +21,14 @@ type Row {
 
 fn main() ! Error {
     const rows = [
-        Row(id_high: 112_614_444_190_954_395, id_low: -5_862_113_948_698_366_575, name: "asha"),
-        Row(id_high: -7_957_569_208_247_565_536, id_low: -7_229_130_314_331_633_496, name: "ravi"),
+        Row(id_high: 112_614_444_190_954_395, id_low: -5_862_113_948_698_366_575, name: "anna"),
+        Row(id_high: -7_957_569_208_247_565_536, id_low: -7_229_130_314_331_633_496, name: "liam"),
         Row(id_high: -1, id_low: -1, name: "everyone"),
     ]
     for row in rows {
         const id = uuid.Uuid(high: row.id_high, low: row.id_low)
         print(`{row.name}: {id} v{id.version()}`)
     }
-    const asha = try uuid.parse("0190163D-8694-739B-AEA5-966C26F8AD91")
-    print(asha == uuid.Uuid(high: rows[0].id_high, low: rows[0].id_low))
+    const anna = try uuid.parse("0190163D-8694-739B-AEA5-966C26F8AD91")
+    print(anna == uuid.Uuid(high: rows[0].id_high, low: rows[0].id_low))
 }

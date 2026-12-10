@@ -8,8 +8,8 @@
 // Uses: channel, list.filter, lambda, for, list.push, sender.close
 // expect output: after hello: 2 still listening
 // expect output: after lunch?: 1 still listening
-// expect output: asha got ["hello", "lunch?"]
-// expect output: ravi got ["hello"]
+// expect output: anna got ["hello", "lunch?"]
+// expect output: liam got ["hello"]
 
 fn gone_member() -> Sender<String> {
     const (send, _inbox) = Channel<String>(capacity: 4)
@@ -29,15 +29,15 @@ fn read_all(inbox: Receiver<String>) -> [String] {
 }
 
 fn main() {
-    const (asha, asha_inbox) = Channel<String>(capacity: 4)
-    const (ravi, ravi_inbox) = Channel<String>(capacity: 1)
-    let members = [asha, ravi, gone_member()]
+    const (anna, anna_inbox) = Channel<String>(capacity: 4)
+    const (liam, liam_inbox) = Channel<String>(capacity: 1)
+    let members = [anna, liam, gone_member()]
     for message in ["hello", "lunch?"] {
         members = broadcast(members, message)
         print(`after {message}: {members.len()} still listening`)
     }
-    asha.close()
-    ravi.close()
-    print(`asha got {read_all(asha_inbox)}`)
-    print(`ravi got {read_all(ravi_inbox)}`)
+    anna.close()
+    liam.close()
+    print(`anna got {read_all(anna_inbox)}`)
+    print(`liam got {read_all(liam_inbox)}`)
 }

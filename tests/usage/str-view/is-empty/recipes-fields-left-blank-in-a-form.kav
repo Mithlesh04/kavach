@@ -13,7 +13,7 @@ fn missing(form: {String: String}, required: [String]) -> [String] {
 }
 
 fn main() {
-    const form = {"name": "Asha", "email": "   ", "city": "Pune"}
+    const form = {"name": "Anna", "email": "   ", "city": "Lisbon"}
     const gaps = missing(form, ["name", "email", "phone"])
     if gaps.is_empty() {
         print("ok")

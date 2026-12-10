@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: shared.get, spawn, task.wait, catch, list.sum, int.max, dict, dict.keys, for, operator.default
-// expect output: asha: 70
-// expect output: ravi: 90
-// expect output: mina: 30
+// expect output: anna: 70
+// expect output: liam: 90
+// expect output: maria: 30
 // expect output: best: 90
 
 fn play(best: Shared<Int>, moves: [Int]) -> Int {
@@ -19,7 +19,7 @@ fn play(best: Shared<Int>, moves: [Int]) -> Int {
 
 fn main() {
     const best = Shared(0)
-    const players = {"asha": [3, 4], "ravi": [9], "mina": [1, 1, 1]}
+    const players = {"anna": [3, 4], "liam": [9], "maria": [1, 1, 1]}
     let games: [Task<Int>] = []
     for name in players.keys() {
         games.push(spawn play(best, players[name] ?? []))

@@ -14,20 +14,20 @@ The tables at the top hold one row per method, for the categories where the meth
 | [misuse.cases.toml](misuse.cases.toml) | misuse | negative, 14 rows | wrong arguments, `view(a, b)`, a view used as a `Bool` or a `String` |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 3 rows | an index past the end or negative, a step of 0, worked out while running |
 | [stages.cases.toml](stages.cases.toml) | stages | negative, 2 rows | the same index and step written in the code, refused while compiling |
-| [len/](len/README.md) | method | table rows | `str-view.len` |
-| [is-empty/](is-empty/README.md) | method | table rows | `str-view.is_empty` |
-| [index/](index/README.md) | method | 1 case + table rows | `str-view.index`: `v[i]`, `v[#k]` |
-| [slice/](slice/README.md) | method | table rows | `str-view.slice`: `v[start:end:step]` |
-| [trim/](trim/README.md) | method | 1 case + table rows | `str-view.trim` |
-| [trim-start/](trim-start/README.md) | method | 1 case + table rows | `str-view.trim_start` |
-| [trim-end/](trim-end/README.md) | method | 1 case + table rows | `str-view.trim_end` |
-| [split/](split/README.md) | method | 2 cases + table rows | `str-view.split` |
-| [lines/](lines/README.md) | method | 1 case + table rows | `str-view.lines` |
-| [find/](find/README.md) | method | 2 cases + table rows | `str-view.find` |
-| [starts-with/](starts-with/README.md) | method | 1 case + table rows | `str-view.starts_with` |
-| [ends-with/](ends-with/README.md) | method | 1 case + table rows | `str-view.ends_with` |
-| [contains/](contains/README.md) | method | table rows | `str-view.contains` |
-| [to-string/](to-string/README.md) | method | 1 case + table rows | `str-view.to_string` |
+| [len/](len/README.md) | method | 2 cases + table rows | `str-view.len` |
+| [is-empty/](is-empty/README.md) | method | 2 cases + table rows | `str-view.is_empty` |
+| [index/](index/README.md) | method | 3 cases + table rows | `str-view.index`: `v[i]`, `v[#k]` |
+| [slice/](slice/README.md) | method | 2 cases + table rows | `str-view.slice`: `v[start:end:step]` |
+| [trim/](trim/README.md) | method | 3 cases + table rows | `str-view.trim` |
+| [trim-start/](trim-start/README.md) | method | 3 cases + table rows | `str-view.trim_start` |
+| [trim-end/](trim-end/README.md) | method | 3 cases + table rows | `str-view.trim_end` |
+| [split/](split/README.md) | method | 4 cases + table rows | `str-view.split` |
+| [lines/](lines/README.md) | method | 3 cases + table rows | `str-view.lines` |
+| [find/](find/README.md) | method | 4 cases + table rows | `str-view.find` |
+| [starts-with/](starts-with/README.md) | method | 3 cases + table rows | `str-view.starts_with` |
+| [ends-with/](ends-with/README.md) | method | 3 cases + table rows | `str-view.ends_with` |
+| [contains/](contains/README.md) | method | 2 cases + table rows | `str-view.contains` |
+| [to-string/](to-string/README.md) | method | 3 cases + table rows | `str-view.to_string` |
 
 ## Not covered yet
 

@@ -13,7 +13,7 @@
 //     version = "0.1.0"
 //     edition = "2026"
 //     unsafe = true
-// expect output: ["chai", "दाल", "roti"]
+// expect output: ["soda", "日本語", "muffin"]
 
 fn c_string(text: String) -> Ptr<UInt8> {
     unsafe {
@@ -27,7 +27,7 @@ fn c_string(text: String) -> Ptr<UInt8> {
 }
 
 fn main() {
-    const words = ["chai", "दाल", "roti"]
+    const words = ["soda", "日本語", "muffin"]
     unsafe {
         const list: Ptr<Ptr<UInt8>> = alloc(words.len())
         for i in 0..words.len() {

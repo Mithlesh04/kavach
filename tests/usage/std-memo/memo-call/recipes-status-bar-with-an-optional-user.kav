@@ -9,7 +9,7 @@
 // expect output: drawing
 // expect output: drawing
 // expect output: drawing
-// expect output: guest (online) | guest (online) | asha (online) | asha (offline)
+// expect output: guest (online) | guest (online) | anna (online) | anna (offline)
 
 use std.memo
 
@@ -29,8 +29,8 @@ fn main() {
     const updates = [
         Status(user: none, online: true),
         Status(user: none, online: true),
-        Status(user: "asha", online: true),
-        Status(user: "asha", online: false),
+        Status(user: "anna", online: true),
+        Status(user: "anna", online: false),
     ]
     let shown: [String] = []
     for update in updates {

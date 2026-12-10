@@ -6,10 +6,10 @@
 // Source: ai
 // Schema: 1
 // Uses: std.memo.new, shared.update, shared.get, lambda, record, list.sum, for
-// expect output: 150 INR
-// expect output: 150 INR
-// expect output: 200 INR
-// expect output: 200 INR
+// expect output: 150 EUR
+// expect output: 150 EUR
+// expect output: 200 EUR
+// expect output: 200 EUR
 // expect output: drawn 2 times for 4 frames
 
 use std.memo
@@ -26,10 +26,10 @@ fn main() {
         `{cart.items.sum(p => p)} {cart.currency}`
     })
     const frames = [
-        Cart(items: [120, 30], currency: "INR"),
-        Cart(items: [120, 30], currency: "INR"),
-        Cart(items: [120, 30, 50], currency: "INR"),
-        Cart(items: [120, 30, 50], currency: "INR"),
+        Cart(items: [120, 30], currency: "EUR"),
+        Cart(items: [120, 30], currency: "EUR"),
+        Cart(items: [120, 30, 50], currency: "EUR"),
+        Cart(items: [120, 30, 50], currency: "EUR"),
     ]
     for cart in frames {
         print(label.call(cart))

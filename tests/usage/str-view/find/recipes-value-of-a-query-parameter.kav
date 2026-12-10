@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: string.view, if let, str-view.slice, operator.default, str-view.to_string, for, return
-// expect output: user: asha
+// expect output: user: anna
 // expect output: sort: new
 // expect output: lang: not given
 
@@ -22,7 +22,7 @@ fn param(query: String, name: String) -> String? {
 }
 
 fn main() {
-    const query = "page=2&user=asha&sort=new"
+    const query = "page=2&user=anna&sort=new"
     for name in ["user", "sort", "lang"] {
         print(`{name}: {param(query, name) ?? "not given"}`)
     }

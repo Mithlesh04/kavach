@@ -7,14 +7,14 @@
 // Schema: 1
 // Uses: unsafe, extern c, operator.default, for, list.push, list.join, string.lower
 // Only: native
-// Env: SHOP_CITY=Pune SHOP_CURRENCY=INR
+// Env: SHOP_CITY=Lisbon SHOP_CURRENCY=EUR
 // File: kavach.toml
 //     [package]
 //     name = "settings"
 //     version = "0.1.0"
 //     edition = "2026"
 //     unsafe = true
-// expect output: shop_city=Pune shop_currency=INR shop_not_set_anywhere=-
+// expect output: shop_city=Lisbon shop_currency=EUR shop_not_set_anywhere=-
 
 extern c "c" {
     fn getenv(name: String) -> Ptr<UInt8>

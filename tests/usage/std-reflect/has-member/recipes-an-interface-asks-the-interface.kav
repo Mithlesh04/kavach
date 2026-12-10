@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: interface, record.methods, for, if, list
-// expect output: clock (IST): stop false
-// expect output: weather in Pune: stop false
+// expect output: clock (CET): stop false
+// expect output: weather in Lisbon: stop false
 // expect output: clock stopped
 
 interface Plugin {
@@ -35,7 +35,7 @@ type Weather: Plugin {
 }
 
 fn main() {
-    const plugins: [Plugin] = [Clock(zone: "IST"), Weather(city: "Pune")]
+    const plugins: [Plugin] = [Clock(zone: "CET"), Weather(city: "Lisbon")]
     for plugin in plugins {
         print(`{plugin.name()}: stop {plugin.has_member("stop")}`)
     }
