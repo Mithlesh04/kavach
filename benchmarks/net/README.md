@@ -58,7 +58,23 @@ Measured on the 64-thread Linux build server, in a Docker container, with other 
 
 Counted with a wrapper around the C library's calls (no `strace` or `perf` in the container), `pingpong` on one core made 10 system calls a round trip: 2 `send`, 4 `recv` (2 of them found nothing), 2 `epoll_wait` and 2 `futex`. C++ makes 4 (2 `read`, 2 `write`) but blocks in each read, so the kernel switches threads about 15,000 times; Kavach's tasks switch with none. The `futex` calls were the scheduler's `notify_all` after each wake-up, a system call even when no thread waits. With one worker, the thread that waits on the readiness queue is the scheduler's own and is awake, so it now skips it: 8 calls a round trip, about 4% faster on one core.
 
-Skipping the read that would find nothing, after a short read had emptied the socket (as Tokio does), took the count to 6 and `clients` to C++'s 4, but changed the times by no more than the spread of the rounds, as on 2026-11-05 below, and two unit tests of the model call's token server sometimes timed out with it, a lost wake-up not yet understood. It was not kept. What is left is the kernel's own work: the system time of `pingpong` is 0.15 s of its 0.19 s, nearly all of it in `send` and `recv`. On all cores, `clients_cores` stays about 3.3× behind C++: that is the cost of waking workers on other cores ([tasks on all cores](../../docs/architecture/tasks-on-all-cores.md#measured-so-far)), not of the network's calls.
+Skipping the read that would find nothing, after a short read had emptied the socket (as Tokio does), took the count to 6 and `clients` to C++'s 4, but changed the times by no more than the spread of the rounds, as on 2026-11-05 below, and two unit tests of the model call's token server sometimes timed out with it, a lost wake-up not yet understood. It was not kept. What is left is the kernel's own work: the system time of `pingpong` is 0.15 s of its 0.19 s, nearly all of it in `send` and `recv`. On all cores, `clients_cores` stayed about 3.3× behind C++; the next section found why.
+
+### Linux build server: the table of open files (2026-12-10)
+
+Why `clients_cores` was 3.3× behind C++ on all cores was not waking workers on other cores: per round trip it made 4 `recv`, 2 `send`, 1.4 `epoll_wait` and no `futex` at all (counted with `strace -f -c`, 100 clients × 1,000 trips, less the same with 1 trip). Most of its time went before the first round trip. With 100 clients and one round trip each, Kavach took 58–71 ms on 64 workers, 22 on 8, against C++'s 11; and timed inside the program, `net.listen` alone took 30–36 ms on 64 workers, 0.2 ms on 8.
+
+The cause is Linux's table of a process's open files. It starts with room for 64 and doubles as it fills, and when several threads share it, each growth waits until every core has passed a quiet point (`synchronize_rcu`): `strace` showed one `epoll_create1` taking 15.8 ms and one `fcntl` 9.4 ms. Each of the 64 workers has a readiness queue of three files (the queue, a copy of it for registering, a wake-up), so a program's first socket crossed 64 and 128 at once, and its connections crossed them again with fewer workers. Now native code grows the table to 1,024 places before its first thread starts (`room_for_files` in `runtime/native/src/lib.rs`), when no wait is needed; past 1,024 it grows as before, one wait per doubling.
+
+*Before* is Kavach at d69303d73 (the section above), *now* adds this change. Same method as above: best of 9 runs in ms, as a range over 5 rounds, the programs in turns; *one core* is `taskset -c 5` with `KAVACH_CORES=1` for Kavach, *all cores* nothing pinned (64 workers, C++ 200 threads). The server was busier than above: load 46–50 on 64 threads.
+
+| Program | One core: before | One core: now | One core: C++ | All cores: before | All cores: now | All cores: C++ |
+|---|---|---|---|---|---|---|
+| `pingpong` | 198–249 | 201–247 | 200–242 | 199–225 | 195–202 | 197–237 |
+| `clients` (100 × 100 trips) | 286–318 | 213–277 | 232–293 | 262–298 | 215–308 | 29–31 |
+| `clients_cores` (100 × 100 trips) | 260–319 | 227–276 | 242–293 | 100–109 | 54–73 | 26–31 |
+
+`clients` gains on one core too: its 100 connections' helper threads share the table. On all cores, `clients_cores` is now about 2× behind C++, from three costs: the 2 `recv` a round trip that find nothing and the `epoll_wait` (C++'s blocking reads make neither), a helper thread for each `net.connect`, and starting 63 worker threads (a program that only spawns one `spawn cores` task takes 7 ms on 64 workers, 2–3 ms on 8). With 1,000 trips per client, Kavach took 310 ms against C++'s 203 on 64 cores, and was level with it on 8 (559 against 572).
 
 ### Windows: completion-based reads and writes, against Go (2026-12-02)
 
