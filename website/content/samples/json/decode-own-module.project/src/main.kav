@@ -1,6 +1,6 @@
 use bank
 
 fn main() {
-    const a = bank.from_json(`\{"balance": 10, "owner": "asha"}`) catch _ => return
+    const a = bank.from_json(`\{"balance": 10, "owner": "anna"}`) catch _ => return
     print(`{a.owner} has {a.balance}`)
 }

@@ -18,7 +18,7 @@ type Order {
 
 fn main() ! Error {
     const text = `
-        \{ "id": 7, "customer": \{ "name": "Asha", "city": "Pune" },
+        \{ "id": 7, "customer": \{ "name": "Anna", "city": "Rome" },
           "items": [ \{ "name": "pen", "price": 20 }, \{ "name": "ink", "price": 45 } ] }
         `
     const order = try json.decode<Order>(text)

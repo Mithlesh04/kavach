@@ -1,5 +1,5 @@
 fn main() {
-    let guests = Set(["Asha", "Ravi"])
-    guests.add("Meera")
+    let guests = Set(["Anna", "Liam"])
+    guests.add("Maria")
     print(guests.len())
 }

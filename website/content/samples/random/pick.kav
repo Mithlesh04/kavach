@@ -1,7 +1,7 @@
 use std.random
 
 fn main() {
-    const names = ["Asha", "Omar", "Zoe", "Ravi"]
+    const names = ["Anna", "Omar", "Zoe", "Liam"]
     const winner = random.pick(names) ?? "nobody"
     print(`the winner is one of them: {names.contains(winner)}`)
     const order = random.shuffle(names)

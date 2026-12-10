@@ -4,7 +4,7 @@ type User {
 
 fn main() {
     const nickname: String? = none
-    const found: User? = User(name: "Asha")
+    const found: User? = User(name: "Anna")
     print(nickname ?? "friend")
     print(found?.name)
 }

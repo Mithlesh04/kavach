@@ -5,9 +5,9 @@ fn main() {
     print(recent)
     print(recent.is_full())
 
-    let ages: {String: Int}<max: 2> = {"asha": 31}
-    ages["asha"] = 32       // changes a key: not adding
-    ages["ravi"] = 27       // now full
+    let ages: {String: Int}<max: 2> = {"anna": 31}
+    ages["anna"] = 32       // changes a key: not adding
+    ages["liam"] = 27       // now full
     print(ages)
     print(ages.is_full())
 

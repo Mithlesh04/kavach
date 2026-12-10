@@ -12,8 +12,8 @@ fn env_var(name: String) -> String? {
 }
 
 fn main() {
-    print(c_length("namaste"))
-    print(c_length("नमस्ते"))
+    print(c_length("bonjour"))
+    print(c_length("日本語"))
     print(env_var("PATH") != none)
     print(env_var("KAVACH_DOCS_NOT_SET") ?? "not set")
 }

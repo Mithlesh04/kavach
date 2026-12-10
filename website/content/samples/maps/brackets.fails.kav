@@ -1,4 +1,4 @@
 fn main() {
-    const ages = ["asha": 31]
+    const ages = ["anna": 31]
     print(ages)
 }

@@ -1,6 +1,6 @@
 fn main() {
-    let ages = {"asha": 31}
-    ages["asha"] = (ages["asha"] ?? 0) + 1
-    ages["ravi"] = (ages["ravi"] ?? 0) + 1
+    let ages = {"anna": 31}
+    ages["anna"] = (ages["anna"] ?? 0) + 1
+    ages["liam"] = (ages["liam"] ?? 0) + 1
     print(ages)
 }

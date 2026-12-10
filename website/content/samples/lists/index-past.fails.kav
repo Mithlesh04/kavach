@@ -1,4 +1,4 @@
 fn main() {
-    const names = ["Asha", "Ravi", "Meena"]
+    const names = ["Anna", "Liam", "Elena"]
     print(names[5])
 }

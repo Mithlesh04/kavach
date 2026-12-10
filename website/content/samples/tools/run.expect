@@ -1,4 +1,4 @@
 $ kavach run
-Namaste
+Bonjour
 $ kavach run -- --loud
-NAMASTE!
+BONJOUR!

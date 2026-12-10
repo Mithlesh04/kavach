@@ -9,5 +9,5 @@ fn public(u: User) -> User without password {
 }
 
 fn main() {
-    print(public(User(id: 1, name: "Asha", password: "s3cret")))
+    print(public(User(id: 1, name: "Anna", password: "s3cret")))
 }

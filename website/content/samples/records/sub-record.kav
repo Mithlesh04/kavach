@@ -1,15 +1,15 @@
 type User {
     name: String
     age: Int
-    city: String = "Pune"
+    city: String = "Rome"
 }
 
 fn main() {
-    const asha = User(name: "Asha", age: 31)
-    print(`{asha.name}, {asha.age}, {asha.city}`)
-    const older = asha with { age: 32 }
-    print(`{asha.age} -> {older.age}`)
-    let copy = asha
-    copy.city = "Delhi"
-    print(`{asha.city} / {copy.city}`)
+    const anna = User(name: "Anna", age: 31)
+    print(`{anna.name}, {anna.age}, {anna.city}`)
+    const older = anna with { age: 32 }
+    print(`{anna.age} -> {older.age}`)
+    let copy = anna
+    copy.city = "Paris"
+    print(`{anna.city} / {copy.city}`)
 }

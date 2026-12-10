@@ -97,7 +97,7 @@ export const ifLetDoc: LessonDoc = {
     <>
       <Ex name="if/iflet" />
       <P>
-        <C>ages[&quot;asha&quot;]</C> may find nothing, so its type is <C>Int?</C>: an <C>Int</C> or <C>none</C>.{" "}
+        <C>ages[&quot;anna&quot;]</C> may find nothing, so its type is <C>Int?</C>: an <C>Int</C> or <C>none</C>.{" "}
         <C>if let age = …</C> runs the block only when there is a value, and inside it <C>age</C> is a plain{" "}
         <C>Int</C>.
       </P>

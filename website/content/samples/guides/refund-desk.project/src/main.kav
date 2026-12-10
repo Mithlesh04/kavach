@@ -51,7 +51,7 @@ fn main() ! Error {
     time.sleep(1.seconds)
     for r in agents.waiting() {
         print(`  waiting for finance: {r.id}`)
-        try agents.answer(r.id, approved: true, by: "asha")
+        try agents.answer(r.id, approved: true, by: "anna")
     }
     try waits.wait()
 

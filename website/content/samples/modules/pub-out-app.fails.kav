@@ -3,5 +3,5 @@ pub(out) fn greet(name: String) -> String {
 }
 
 fn main() {
-    print(greet("Asha"))
+    print(greet("Anna"))
 }

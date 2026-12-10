@@ -40,7 +40,7 @@ fn main() ! Error {
     time.sleep(1.seconds)
     for r in agents.waiting() {
         print(`waiting: {r.id}`)
-        try agents.answer(r.id, approved: true, by: "asha")
+        try agents.answer(r.id, approved: true, by: "anna")
     }
     try waits.wait()
     const chain_start = "  prev: " + "0".repeat(64)

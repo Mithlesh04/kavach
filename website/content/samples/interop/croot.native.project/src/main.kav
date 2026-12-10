@@ -16,5 +16,5 @@ fn c_length(s: String) -> UInt64 {
 
 fn main() {
     print(cube_root(27.0))
-    print(c_length("namaste"))
+    print(c_length("bonjour"))
 }

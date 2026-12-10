@@ -1,5 +1,5 @@
 fn main() {
-    const queue = ["asha", "ravi", "meera", "john", "lin"]
+    const queue = ["anna", "liam", "maria", "john", "lin"]
     print(queue[0])          // the first
     print(queue[#1])         // the last
     print(queue[:2])         // the first two

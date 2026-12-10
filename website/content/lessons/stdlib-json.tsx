@@ -35,7 +35,7 @@ const kinds: [json: string, example: string, jsonCase: string, read: string, dec
   ["null", "null", "Null", "is_null()", "none, in an optional (T?)"],
   ["true / false", "true", "Boolean(value)", "bool()", "Bool"],
   ["a number", "42, 2.5, 1e3", "Number(digits)", "int(), float(), decimal(), bigint()", "Int, Float, Decimal, BigInt, or a sized integer"],
-  ["a string", "\"Asha\"", "Text(value)", "text()", "String (Char for one character)"],
+  ["a string", "\"Anna\"", "Text(value)", "text()", "String (Char for one character)"],
   ["an array", "[1, 2]", "Array(items)", "list()", "a list, set or tuple"],
   ["an object", "{\"id\": 7}", "Object(fields)", "object()", "a record, or a dict with String keys"],
 ];

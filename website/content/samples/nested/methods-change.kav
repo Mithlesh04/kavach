@@ -9,7 +9,7 @@ fn main() {
     let shelf = Shelf(
         numbers: [5, 2],
         tags: Set.of("new"),
-        ages: {"asha": 31},
+        ages: {"anna": 31},
         recent: Ring<Int, max: 2>([1, 2]),
     )
     shelf.numbers.push(8)
@@ -18,8 +18,8 @@ fn main() {
     const top = shelf.numbers.pop() ?? 0
     shelf.tags.add("cheap")
     shelf.tags.remove("new")
-    shelf.ages["ravi"] = 27
-    shelf.ages.remove("asha")
+    shelf.ages["liam"] = 27
+    shelf.ages.remove("anna")
     shelf.recent.push(3)
     print(`popped {top}`)
     print(shelf.numbers)

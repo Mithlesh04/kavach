@@ -1,5 +1,5 @@
 fn main() {
-    const ages = {"asha": 31}
-    const next = ages["asha"] + 1
+    const ages = {"anna": 31}
+    const next = ages["anna"] + 1
     print(next)
 }

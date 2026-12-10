@@ -6,6 +6,6 @@ fn main() {
     const pen = tags["pen"] ?? Set.of()
     print(pen.contains("cheap"))
 
-    const teams: [Set<String>] = [Set.of("asha", "ravi"), Set.of("zoe")]
+    const teams: [Set<String>] = [Set.of("anna", "liam"), Set.of("zoe")]
     print(teams[0].len())
 }

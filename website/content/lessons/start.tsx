@@ -215,7 +215,7 @@ export const firstProgramDoc: LessonDoc = {
   ),
   tryIt: {
     task: <>Change the program so it prints your own name on the first line.</>,
-    answer: <P>Replace the text inside the first <C>print(…)</C>, keeping the quotes: <C>print(&quot;Asha&quot;)</C>.</P>,
+    answer: <P>Replace the text inside the first <C>print(…)</C>, keeping the quotes: <C>print(&quot;Anna&quot;)</C>.</P>,
   },
   quiz: [
     {

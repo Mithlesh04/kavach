@@ -3,6 +3,6 @@ fn shortest(names: [String]) -> Int {
 }
 
 fn main() {
-    const s: Stream<String> = ["asha", "om"]
+    const s: Stream<String> = ["anna", "tom"]
     print(shortest(s))
 }

@@ -12,7 +12,7 @@ fn withdraw(account: Account, amount: Decimal) -> Account
 }
 
 fn main() {
-    const before = Account(owner: "Asha", balance: 500)
+    const before = Account(owner: "Anna", balance: 500)
     const after = withdraw(before, 120)
     print(after.balance)
 }

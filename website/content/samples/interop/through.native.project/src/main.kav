@@ -15,7 +15,7 @@ fn main() {
         table[0] = Table(absolute: llabs, length: strlen)
         // Read an address from memory, then call the function there.
         print(table[0].absolute.call(-42))
-        print(table[0].length.call("namaste"))
+        print(table[0].length.call("bonjour"))
         free(table)
     }
 }

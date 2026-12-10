@@ -1,6 +1,6 @@
 fn main() {
-    greet("Asha")
-    greet("Ravi")
+    greet("Anna")
+    greet("Liam")
 }
 
 fn greet(name: String) {

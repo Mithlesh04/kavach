@@ -1,6 +1,6 @@
 fn main() {
-    let ages = {"asha": 31, "ravi": 27, "omar": 45}
-    print(ages["ravi"] ?? 0)
+    let ages = {"anna": 31, "liam": 27, "omar": 45}
+    print(ages["liam"] ?? 0)
     print(ages["zoe"] ?? 0)
     for name in ["bo", "cy", "di", "ed", "fay", "gus"] {
         ages[name] = 20

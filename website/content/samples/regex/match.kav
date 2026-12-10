@@ -2,8 +2,8 @@ use std.regex
 
 fn main() ! Error {
     const email = try regex.new("^[\w.+-]+@[\w-]+\.[\w.]+$")
-    print(email.is_match("asha@example.com"))
-    print(email.is_match("asha at example"))
+    print(email.is_match("anna@example.com"))
+    print(email.is_match("anna at example"))
 
     const date = try regex.new("(?<year>\d{4})-(?<month>\d{2})")
     const parts = date.named_captures("due 2026-10") ?? {:}

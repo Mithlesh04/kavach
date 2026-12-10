@@ -2,7 +2,7 @@ use std.json
 
 fn main() ! Error {
     const body = `
-        \{"name": "asha", "age": 31, "extra": \{"vip": true}}
+        \{"name": "anna", "age": 31, "extra": \{"vip": true}}
         `
     const doc = try json.parse(body)
     print(doc["name"].text() ?? "nobody")

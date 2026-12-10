@@ -10,7 +10,7 @@ extend Seat {
 }
 
 fn main() {
-    const _first = Seat.Booked(name: "Asha")
+    const _first = Seat.Booked(name: "Anna")
     const _second = Seat.Empty
     print("the show starts")
 }

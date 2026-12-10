@@ -1,7 +1,7 @@
 use bank
 
 fn main() {
-    let a = bank.open("Asha")
+    let a = bank.open("Anna")
     bank.deposit(a, 5)
     bank.deposit(a, 20)
     print(`{a.owner}: {a.balance}, from {a.history.len()} deposits`)

@@ -1,5 +1,5 @@
 fn main() {
-    const visits = ["asha", "ravi", "asha", "mira", "ravi"]
+    const visits = ["anna", "liam", "anna", "ivan", "liam"]
     let people = Set.of()
     for name in visits {
         people.add(name)

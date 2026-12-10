@@ -1,5 +1,5 @@
 fn main() {
-    const s = "  Namaste  "
+    const s = "  Bonjour  "
     print(s.trim())
     print(s.trim().upper())
     print(s.trim().lower())

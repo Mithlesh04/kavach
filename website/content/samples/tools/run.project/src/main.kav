@@ -3,8 +3,8 @@ use std.cli
 fn main() {
     const args = cli.args()
     if args.contains("--loud") {
-        print("NAMASTE!")
+        print("BONJOUR!")
     } else {
-        print("Namaste")
+        print("Bonjour")
     }
 }

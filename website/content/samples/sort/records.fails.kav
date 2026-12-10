@@ -4,6 +4,6 @@ type Player {
 }
 
 fn main() {
-    const players = [Player(name: "Zoe", score: 70), Player(name: "Asha", score: 90)]
+    const players = [Player(name: "Zoe", score: 70), Player(name: "Anna", score: 90)]
     print(players.sort())
 }

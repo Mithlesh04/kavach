@@ -1,5 +1,5 @@
 fn main() {
-    const names = ["Asha", "Ravi", "Meena"]
+    const names = ["Anna", "Liam", "Elena"]
     for (index, name) in names.enumerate() {
         print(`{index}: {name}`)
     }

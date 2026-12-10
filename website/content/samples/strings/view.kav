@@ -1,5 +1,5 @@
 fn main() {
-    const line = "  id=42, name=Asha  "
+    const line = "  id=42, name=Anna  "
     const fields = line.view().trim().split(", ")     // [StrView]: no text copied
     for f in fields {
         const parts = f.split("=")
@@ -7,5 +7,5 @@ fn main() {
     }
     const id = Int(fields[0][3:5]) catch 0      // a number read from a view
     print(id + 1)
-    print(fields[1] == "name=Asha")                   // a view compares with a String
+    print(fields[1] == "name=Anna")                   // a view compares with a String
 }

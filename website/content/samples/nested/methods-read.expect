@@ -16,5 +16,5 @@ set: Set.of(3, 5) Set.of("cheap")
 set for_each new
 set for_each cheap
 dict: 31 27 2 false false
-dict: true ["asha", "ravi"] [31, 27]
+dict: true ["anna", "liam"] [31, 27]
 ring: 3 false true 2 4 2 true [2, 3, 4]

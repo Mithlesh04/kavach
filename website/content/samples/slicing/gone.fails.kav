@@ -1,4 +1,4 @@
 fn main() {
-    const queue = ["asha", "ravi", "meera"]
+    const queue = ["anna", "liam", "maria"]
     print(queue.take(2))
 }

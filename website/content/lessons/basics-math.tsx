@@ -162,7 +162,7 @@ export const mathFunctionsDoc: LessonDoc = {
 
 export const roundingDoc: LessonDoc = {
   lead: "floor rounds down, ceil up, round to the nearest with halves away from zero, trunc toward zero, and round(x, places) to a number of digits. With even: true, a half goes to the even neighbour.",
-  simple: <>Rounding turns a number with a fraction into a simpler one, like a shop rounding a price to the nearest rupee. You choose the direction: always down, always up, or to the nearest.</>,
+  simple: <>Rounding turns a number with a fraction into a simpler one, like a shop rounding a price to the nearest euro. You choose the direction: always down, always up, or to the nearest.</>,
   minutes: 3,
   body: (
     <>

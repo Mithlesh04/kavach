@@ -23,7 +23,7 @@ export const inputDoc: LessonDoc = {
         <C>use std.term</C>.
       </P>
       <Ex name="input/text" />
-      {typed("Asha")}
+      {typed("Anna")}
       <H2>Why the ?? &quot;friend&quot;</H2>
       <P>
         The user may type nothing at all and end the input (Ctrl+D, or a file that runs out). Then there is no
@@ -53,7 +53,7 @@ export const askTextDoc: LessonDoc = {
   body: (
     <>
       <Ex name="input/text" />
-      {typed("Asha")}
+      {typed("Anna")}
       <P>The question is printed with a space after it, and the answer is typed on the same line.</P>
     </>
   ),

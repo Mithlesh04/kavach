@@ -4,6 +4,6 @@ fn main() {
     print(deep.get("x")?.get("b") ?? 0)     // 0: no "x", so none
     const word: String? = none
     print(word?.upper() ?? "nothing")
-    const name: String? = "asha"
+    const name: String? = "anna"
     print(name?.upper() ?? "nothing")
 }

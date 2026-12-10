@@ -11,7 +11,7 @@ fn main() {
         numbers: [5, 2, 8, 2],
         names: ["pen", "ink"],
         tags: Set.of("new", "cheap"),
-        ages: {"asha": 31, "ravi": 27},
+        ages: {"anna": 31, "liam": 27},
         recent: Ring<Int, max: 3>([1, 2, 3, 4]),
     )
     const n = shelf.numbers
@@ -32,8 +32,8 @@ fn main() {
     print(`set: {t.any(x => x == "new")} {t.all(x => x.len() > 2)} {t.count(x => x != "new")} {t.sum(x => x.len())} {t.find(x => x.len() > 3) ?? "-"}`)
     print(`set: {t.map(x => x.len())} {t.filter(x => x != "new")}`)
     t.for_each(x => print(`set for_each {x}`))
-    print(`dict: {shelf.ages["asha"] ?? 0} {shelf.ages.get("ravi") ?? 0} {shelf.ages.len()} {shelf.ages.is_empty()} {shelf.ages.is_full()}`)
-    print(`dict: {shelf.ages.contains_key("asha")} {shelf.ages.keys()} {shelf.ages.values()}`)
+    print(`dict: {shelf.ages["anna"] ?? 0} {shelf.ages.get("liam") ?? 0} {shelf.ages.len()} {shelf.ages.is_empty()} {shelf.ages.is_full()}`)
+    print(`dict: {shelf.ages.contains_key("anna")} {shelf.ages.keys()} {shelf.ages.values()}`)
     const r = shelf.recent
     print(`ring: {r.len()} {r.is_empty()} {r.is_full()} {r.first() ?? 0} {r.last() ?? 0} {r.get(0) ?? 0} {r.contains(4)} {r.to_list()}`)
 }

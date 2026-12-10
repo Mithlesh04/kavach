@@ -1,9 +1,9 @@
 use std.app
 
-/// "Namaste" for a person whose first language is Hindi, else "Hello".
+/// "Bonjour" for a person whose first language is French, else "Hello".
 fn greeting() -> String uses System {
     const first = app.languages().get(0) ?? "en"
-    if first.starts_with("hi") { "Namaste" } else { "Hello" }
+    if first.starts_with("fr") { "Bonjour" } else { "Hello" }
 }
 
 fn main() uses System, Console {

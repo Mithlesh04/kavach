@@ -20,8 +20,8 @@ const single: [string, string, string, string][] = [
   ["Decimal", "an exact decimal of any size: Kavach's big decimal, for money", "499.99", "/docs/basics/data-types/decimal/"],
   ["BigInt", "a whole number of any size", "2 ** 100", "/docs/basics/data-types/bigint/"],
   ["Bool", "true or false", "true", "/docs/basics/data-types/bool/"],
-  ["Char", "one character", "'A', 'क'", "/docs/basics/data-types/char/"],
-  ["String", "text", "\"Asha\"", "/docs/basics/strings/"],
+  ["Char", "one character", "'A', '日'", "/docs/basics/data-types/char/"],
+  ["String", "text", "\"Anna\"", "/docs/basics/strings/"],
   ["Bytes", "raw bytes, as in files and on the network", "\"hi\".bytes()", "/docs/standard-library/bytes/"],
   ["Json", "JSON whose shape is known only while running", "json.parse(text)", "/docs/standard-library/json/json-values/"],
 ];
@@ -404,7 +404,7 @@ export const boolDoc: LessonDoc = {
 };
 
 export const charDoc: LessonDoc = {
-  lead: "Char is one character, written in single quotes: 'k', 'क'.",
+  lead: "Char is one character, written in single quotes: 'k', '日'.",
   simple: <>A <C>Char</C> is one letter, digit or symbol, like one tile in a word game. Text is a row of such tiles, and the letters can come from any writing system.</>,
   minutes: 2,
   body: (

@@ -205,8 +205,8 @@ export const comparisonDoc: LessonDoc = {
         chain
         formHeader="Comparison"
         rows={[
-          ["==", "Case counts", "Capital and small letters are different letters", '"Asha" == "asha"'],
-          ["==", "Ignoring case", "Bring both sides to small letters first", '"Asha".lower() == "asha".lower()'],
+          ["==", "Case counts", "Capital and small letters are different letters", '"Anna" == "anna"'],
+          ["==", "Ignoring case", "Bring both sides to small letters first", '"Anna".lower() == "anna".lower()'],
           ["<", "Text order", "Text compares letter by letter, as in a dictionary", '"apple" < "banana"'],
           ["<", "Capitals first", "Letters compare by their character code, so every capital comes before every small letter", '"Zebra" < "apple"'],
           ["<", "Digits in text", "Text compares character by character, so \"10\" comes before \"9\"", '"10" < "9"'],
@@ -214,7 +214,7 @@ export const comparisonDoc: LessonDoc = {
           ["<", "Characters", "One character against another, by its code", "'a' < 'b'"],
           ["==", "Same look, different text", "é as one character and as e plus an accent are different text: text is not normalized", '`\\u{e9}` == `e\\u{301}`'],
           ["==", "Missing values", "none equals none", "missing == none"],
-          ["==", "Records", "Equal when all their fields are equal", 'User(name: "Asha") == User(name: "Asha")'],
+          ["==", "Records", "Equal when all their fields are equal", 'User(name: "Anna") == User(name: "Anna")'],
         ]}
       />
       <P>Two kinds of number never compare silently: an <C>Int</C> against a <C>Float</C> is refused, with the fix:</P>

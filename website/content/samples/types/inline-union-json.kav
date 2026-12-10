@@ -1,7 +1,7 @@
 use std.json
 
 fn main() {
-    const row: [String | Int | none] = ["Asha", 31, none]
+    const row: [String | Int | none] = ["Anna", 31, none]
     print(json.stringify(row))
     const back = json.decode<[String | Int | Bool]>(`[1, "two", true]`) catch e => {
         print(e)

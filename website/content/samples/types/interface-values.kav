@@ -16,7 +16,7 @@ type Rect: Describe {
 }
 
 fn main() {
-    const all: [Describe] = [User(name: "Ravi"), Rect(width: 1, height: 1), User(name: "Mira")]
+    const all: [Describe] = [User(name: "Liam"), Rect(width: 1, height: 1), User(name: "Ivan")]
     for d in all {
         print(d.describe())
     }

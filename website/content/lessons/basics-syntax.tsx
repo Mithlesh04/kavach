@@ -122,7 +122,7 @@ export const namesDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>snake_case</C> for variables, functions and modules: <C>total_price</C>.</li>
         <li><C>PascalCase</C> for types and their variants: <C>OrderStatus</C>, <C>Paid</C>.</li>
-        <li>Letters from any script work: <C>नाम</C> is a fine name. A name can&apos;t start with a digit.</li>
+        <li>Letters from any script work: <C>名前</C> is a fine name. A name can&apos;t start with a digit.</li>
       </ul>
       <P>The compiler enforces the style, and says exactly what to write:</P>
       <Ex name="syntax/names-style.fails" />

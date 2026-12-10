@@ -15,7 +15,7 @@ const FILE = "14-standard-library/31-font.md";
 
 export const fontInstalledDoc: LessonDoc = {
   lead: "A program can use the fonts the machine has instead of shipping each one, and find a fallback: an installed font with the glyphs another font lacks. Kavach shapes and draws them itself, so text looks the same on every system.",
-  simple: <>Your app ships one font for English. Someone types Hindi, and that font has no Hindi letters. Instead of boxes, the app asks which installed font has them, and draws those letters with it.</>,
+  simple: <>Your app ships one font for English. Someone types Japanese, and that font has no Japanese letters. Instead of boxes, the app asks which installed font has them, and draws those letters with it.</>,
   minutes: 3,
   before: ["standard-library/fonts"],
   body: (
@@ -23,7 +23,7 @@ export const fontInstalledDoc: LessonDoc = {
       <SpecCode file={FILE} number="14.31.1" text={"fn fonts()"} />
       <ModuleTable file={FILE} number="14.31.1" first="Function or method" />
       <P>
-        Here a program checks that it finds fonts, and a font for Hindi. Which fonts a machine has is about that
+        Here a program checks that it finds fonts, and a font for Japanese. Which fonts a machine has is about that
         machine, so the sample prints only true or false:
       </P>
       <Ex name="font/installed" />

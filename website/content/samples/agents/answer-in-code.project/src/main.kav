@@ -36,7 +36,7 @@ fn main() ! Error uses Approvals, Clock, Console {
         bot.refund(1, 900) catch e => print(`refused: {e}`)
     }
     time.sleep(1.seconds)
-    try review("asha")
+    try review("anna")
     try waits.wait()
-    agents.answer("Refunder-1-1", approved: true, by: "asha") catch e => print(`again: {e}`)
+    agents.answer("Refunder-1-1", approved: true, by: "anna") catch e => print(`again: {e}`)
 }

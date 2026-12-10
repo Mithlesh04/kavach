@@ -150,7 +150,7 @@ export const namedDoc: LessonDoc = {
       <Ex name="functions/sub-named" />
       <P>
         <C>greeting</C> has a default, so a call may leave it out. Naming an argument says what it means at the
-        place of the call: <C>greet(&quot;Asha&quot;, greeting: &quot;Namaste&quot;)</C>.
+        place of the call: <C>greet(&quot;Anna&quot;, greeting: &quot;Bonjour&quot;)</C>.
       </P>
     </>
   ),

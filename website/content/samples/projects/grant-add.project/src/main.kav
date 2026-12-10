@@ -1,5 +1,5 @@
 use greeter
 
 fn main() {
-    greeter.greet("Asha")
+    greeter.greet("Anna")
 }

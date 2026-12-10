@@ -17,7 +17,7 @@ fn lite_param(n: Int) -> String {
 }
 
 fn main() {
-    const owner = "asha"
+    const owner = "anna"
     const q = sql`select id from orders where owner = {owner} and qty > {1 + 2}`
     print(q.text)
     print(q.params)

@@ -65,8 +65,8 @@ export const approveDoc: LessonDoc = {
           and when each was asked and runs out, in UTC.
         </li>
         <li>
-          <C>kavach approve Refunder-1-1 --as asha</C> approves one, and{" "}
-          <C>kavach deny Refunder-1-1 --as asha --reason &quot;duplicate&quot;</C> refuses it. <C>--as</C> is
+          <C>kavach approve Refunder-1-1 --as anna</C> approves one, and{" "}
+          <C>kavach deny Refunder-1-1 --as anna --reason &quot;duplicate&quot;</C> refuses it. <C>--as</C> is
           needed, because the answer and who gave it go in the audit log.
         </li>
         <li>A running program sees an answer within a second.</li>
@@ -113,7 +113,7 @@ export const approveDoc: LessonDoc = {
         <C>when amount &gt; 10 by &quot;finance&quot;</C>:
       </P>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>Approved: <C>approved by asha for finance (amount &gt; 10)</C></li>
+        <li>Approved: <C>approved by anna for finance (amount &gt; 10)</C></li>
         <li>Denied with a reason: <C>not approved by finance (amount &gt; 10): duplicate</C></li>
         <li>Out of time: <C>not approved by finance (amount &gt; 10) within 1 second</C></li>
       </ul>

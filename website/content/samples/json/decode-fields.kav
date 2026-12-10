@@ -2,13 +2,13 @@ use std.json
 
 type User {
     name: String
-    city: String = "Pune"
+    city: String = "Rome"
     nickname: String?
 }
 
 fn main() ! Error {
     const text = `
-        \{"name": "Asha"}
+        \{"name": "Anna"}
         `
     const user = try json.decode<User>(text)
     print(user.name)

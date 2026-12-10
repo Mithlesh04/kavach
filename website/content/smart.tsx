@@ -115,7 +115,7 @@ export const smart: SmartThing[] = [
   {
     group: "Numbers and types",
     title: "Decimal never runs out of digits",
-    what: <>A <C>Decimal</C> keeps as many digits as it needs, so money adds up to the paisa however large it gets.</>,
+    what: <>A <C>Decimal</C> keeps as many digits as it needs, so money adds up to the cent however large it gets.</>,
     where: "basics/data-types/decimal",
     proof: decision("0042-decimal-has-no-size-limit.md", "decision 0042"),
   },

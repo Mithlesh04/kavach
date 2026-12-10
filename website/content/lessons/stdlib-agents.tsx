@@ -33,7 +33,7 @@ export const agentsStdDoc: LessonDoc = {
       <P>
         <C>waiting</C> and <C>answer</C> let a program take a person&apos;s answer from a web page, a chat or an
         email, and pass it on, as <Link href="/docs/agents/agents/approve/">kavach approve</Link> does. Here the
-        program asks for a refund in one task, then answers the request for <C>asha</C>:
+        program asks for a refund in one task, then answers the request for <C>anna</C>:
       </P>
       <CodeBlock code={answered.files[0].code} file="src/main.kav" />
       <Terminal session={answered.output ?? ""} />

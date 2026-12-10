@@ -4,6 +4,6 @@ type User {
 }
 
 fn main() {
-    const asha = User(name: "Asha")
-    print(asha.name)
+    const anna = User(name: "Anna")
+    print(anna.name)
 }

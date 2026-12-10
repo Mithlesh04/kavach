@@ -11,7 +11,7 @@ import { Ex, H2, Note, P } from "./parts";
 // ---------- Dicts ----------
 
 export const mapsDoc: LessonDoc = {
-  lead: "A dict stores values under keys: {\"asha\": 31} keeps 31 under the key \"asha\".",
+  lead: "A dict stores values under keys: {\"anna\": 31} keeps 31 under the key \"anna\".",
   simple: <>A dict, short for dictionary, is like a row of labelled lockers: each label, the key, opens one locker with a value inside. You find things by their label, not by their position.</>,
   minutes: 5,
   before: ["collections/lists", "basics/if-let"],
@@ -25,13 +25,13 @@ export const mapsDoc: LessonDoc = {
       </ul>
       <H2>Keys</H2>
       <P>
-        A key written as a plain name is that text, as in JavaScript: <C>{"{name: \"Asha\"}"}</C> has the key{" "}
+        A key written as a plain name is that text, as in JavaScript: <C>{"{name: \"Anna\"}"}</C> has the key{" "}
         <C>&quot;name&quot;</C>. For the value of a variable, put it in brackets. Other keys are literals, such as
         text in quotes, numbers, <C>true</C> and <C>false</C>, or tuples, <C>{"{(x, 1): \"a\"}"}</C>:
       </P>
       <Ex name="maps/keys" />
       <P>
-        A key worked out by code, such as a call or a sum, goes in brackets too: <C>{"{[key_for(7)]: \"Asha\"}"}</C>.
+        A key worked out by code, such as a call or a sum, goes in brackets too: <C>{"{[key_for(7)]: \"Anna\"}"}</C>.
         Without them the braces read as a block, and the error says to add them:
       </P>
       <Ex name="maps/key-code.fails" />

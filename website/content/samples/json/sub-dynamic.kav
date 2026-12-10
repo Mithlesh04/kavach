@@ -2,7 +2,7 @@ use std.json
 
 fn main() ! Error {
     const body = `
-        \{"user": \{"name": "asha"}, "tags": ["vip", "new"]}
+        \{"user": \{"name": "anna"}, "tags": ["vip", "new"]}
         `
     const doc = try json.parse(body)
     print(doc["user"]["name"].text() ?? "guest")

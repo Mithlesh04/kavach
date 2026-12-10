@@ -11,7 +11,7 @@ type Email: Sample {
 
 fn domain(email: Email) -> String
     ensure result.contains(".")
-    example domain(Email(value: "asha@example.com")) == "example.com"
+    example domain(Email(value: "anna@example.com")) == "example.com"
 {
     email.value[(email.value.index_of("@") ?? 0) + 1:]
 }

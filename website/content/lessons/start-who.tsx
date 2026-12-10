@@ -75,7 +75,7 @@ type Idea = { title: string; what: string; uses: [label: string, page: string][]
 
 const ideas: [level: string, color: string, list: Idea[]][] = [
   ["Your first projects", "text-ok", [
-    { title: "Tip splitter", what: "Ask for the bill and the number of people, print each share to the paisa.", uses: [["User Input", "basics/user-input"], ["Decimal", "basics/data-types/decimal"]] },
+    { title: "Tip splitter", what: "Ask for the bill and the number of people, print each share to the cent.", uses: [["User Input", "basics/user-input"], ["Decimal", "basics/data-types/decimal"]] },
     { title: "Number guessing game", what: "The program picks a number; the player guesses until right, with \"higher\" and \"lower\" hints.", uses: [["While Loop", "basics/while-loop"], ["If...Else", "basics/if-else"], ["Random Numbers", "standard-library/random-numbers"]] },
     { title: "Word counter", what: "Count every word of a text and print the ten most common.", uses: [["Dicts", "collections/dicts"], ["Strings", "basics/strings"], ["Sorting", "collections/lists/sorting"]] },
     { title: "Quiz in the terminal", what: "Questions in a list of records, answers checked, a score at the end.", uses: [["Records", "types/records"], ["For Loop", "basics/for-loop"], ["User Input", "basics/user-input"]] },

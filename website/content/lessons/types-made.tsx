@@ -30,8 +30,8 @@ export const madeTypesDoc: LessonDoc = {
         rows={[
           ["`R without a, b`", "The type `R` with every field but `a` and `b`", "`User without password`", "Fields `id`, `name`, `email`"],
           ["`R only a, b`", "The type `R` with just `a` and `b`", "`User only email, password`", "Fields `email`, `password`"],
-          ["`v.without(a, b)`", "The value `v` with those fields left out", "`asha.without(password)`", "`(id: 1, name: \"Asha\", email: \"asha@example.com\")`"],
-          ["`v.only(a, b)`", "The value `v` with only those fields", "`asha.only(id)`", "`(id: 1)`"],
+          ["`v.without(a, b)`", "The value `v` with those fields left out", "`anna.without(password)`", "`(id: 1, name: \"Anna\", email: \"anna@example.com\")`"],
+          ["`v.only(a, b)`", "The value `v` with only those fields", "`anna.only(id)`", "`(id: 1)`"],
         ]}
       />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">

@@ -7,11 +7,11 @@ type User {
 }
 
 fn main() {
-    const ok = json.decode<User without password>(`\{"id": 1, "name": "Asha"}`) catch _ => {
+    const ok = json.decode<User without password>(`\{"id": 1, "name": "Anna"}`) catch _ => {
         return
     }
     print(ok.name)
-    const sneaky = `\{"id": 1, "name": "Asha", "password": "x"}`
+    const sneaky = `\{"id": 1, "name": "Anna", "password": "x"}`
     const bad = json.decode<User without password>(sneaky) catch e => {
         print(e)                            // the field can't be smuggled in
         return

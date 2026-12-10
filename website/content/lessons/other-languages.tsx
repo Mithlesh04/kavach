@@ -112,7 +112,7 @@ export const cTextDoc: LessonDoc = {
     <>
       <Native run={text} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li><C>strlen</C> counts bytes, as C does: <C>नमस्ते</C> is 6 characters but 18 bytes in UTF-8.</li>
+        <li><C>strlen</C> counts bytes, as C does: <C>日本語</C> is 3 characters but 9 bytes in UTF-8.</li>
         <li>The copy C gets is valid only during the call: C must not keep it.</li>
         <li><C>.text()</C> gives <C>none</C> for a null pointer, as <C>getenv</C> returns for a variable that isn&apos;t set.</li>
         <li>If the library says its text must be freed, freeing it is up to your program.</li>

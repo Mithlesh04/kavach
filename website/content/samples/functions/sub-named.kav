@@ -3,6 +3,6 @@ fn greet(name: String, greeting: String = "Hello") -> String {
 }
 
 fn main() {
-    print(greet("Asha"))
-    print(greet("Asha", greeting: "Namaste"))
+    print(greet("Anna"))
+    print(greet("Anna", greeting: "Bonjour"))
 }

@@ -5,12 +5,12 @@ type Shelf {
 }
 
 fn main() {
-    const shelf = Shelf(numbers: [5, 2], tags: Set.of("new"), ages: {"asha": 31})
+    const shelf = Shelf(numbers: [5, 2], tags: Set.of("new"), ages: {"anna": 31})
     shelf.numbers.push(8)
     shelf.numbers[0] = 50
     shelf.numbers += [9]
     const _ = shelf.numbers.pop()
     shelf.tags.add("cheap")
-    shelf.ages["ravi"] = 27
-    shelf.ages.remove("asha")
+    shelf.ages["liam"] = 27
+    shelf.ages.remove("anna")
 }

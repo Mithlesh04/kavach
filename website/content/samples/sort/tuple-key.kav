@@ -6,10 +6,10 @@ type Person {
 
 fn main() {
     const people = [
-        Person(name: "Zoe", city: "Pune", age: 30),
-        Person(name: "Asha", city: "Delhi", age: 25),
-        Person(name: "Omar", city: "Pune", age: 25),
-        Person(name: "Bo", city: "Delhi", age: 30),
+        Person(name: "Zoe", city: "Rome", age: 30),
+        Person(name: "Anna", city: "Paris", age: 25),
+        Person(name: "Omar", city: "Rome", age: 25),
+        Person(name: "Bo", city: "Paris", age: 30),
     ]
     for p in people.sort_by(p => (p.city, p.name)) {
         print(`{p.city}: {p.name}`)

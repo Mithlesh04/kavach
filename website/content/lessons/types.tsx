@@ -24,8 +24,8 @@ export const recordsDoc: LessonDoc = {
       <Ex name="records/sub-record" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>type User {"{ … }"}</C> declares the record; <C>User(name: …, age: …)</C> makes one, naming every field.</li>
-        <li><C>asha.name</C> reads a field.</li>
-        <li>A record is a value: <C>copy</C> changing its city leaves <C>asha</C> as she was.</li>
+        <li><C>anna.name</C> reads a field.</li>
+        <li>A record is a value: <C>copy</C> changing its city leaves <C>anna</C> as she was.</li>
         <li>A <C>match</C> takes a record apart by its fields, <C>User(name, age) if age &gt;= 18 =&gt; …</C>: see <Link href="/docs/basics/match/patterns/#records">Patterns</Link>.</li>
       </ul>
       <Note>Other languages call this a struct, or a class with only data.</Note>
@@ -54,12 +54,12 @@ export const declareRecordDoc: LessonDoc = {
 
 export const defaultsRecordDoc: LessonDoc = {
   lead: "A field with = value may be left out when the record is made, and then takes that value.",
-  simple: <>A default is like a box on a form that is already filled in with the usual answer, such as the city Pune. Leave it alone and that answer is used, or write a different one.</>,
+  simple: <>A default is like a box on a form that is already filled in with the usual answer, such as the city Rome. Leave it alone and that answer is used, or write a different one.</>,
   minutes: 2,
   body: (
     <>
       <Ex name="records/sub-record" />
-      <P><C>city: String = &quot;Pune&quot;</C> has a default, so <C>User(name: &quot;Asha&quot;, age: 31)</C> is enough.</P>
+      <P><C>city: String = &quot;Rome&quot;</C> has a default, so <C>User(name: &quot;Anna&quot;, age: 31)</C> is enough.</P>
     </>
   ),
 };

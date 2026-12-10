@@ -22,6 +22,6 @@ fn show<T: Describe>(item: T) -> String {
 }
 
 fn main() {
-    print(show(User(name: "Asha")))
+    print(show(User(name: "Anna")))
     print(show(Rect(width: 2, height: 3)))
 }

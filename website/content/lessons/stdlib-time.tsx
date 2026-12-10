@@ -147,7 +147,7 @@ export const timeDoc: LessonDoc = {
       <ModuleTable file="04-time.md" number="14.4" first="Function or method" heading="Dates and times of day" />
       <H2>Time zones</H2>
       <P>
-        A <C>Zone</C> is a named time zone, such as <C>Asia/Kolkata</C> or <C>America/New_York</C>: what the clocks
+        A <C>Zone</C> is a named time zone, such as <C>Asia/Tokyo</C> or <C>America/New_York</C>: what the clocks
         there show at each moment, daylight saving time included. Like reading the clock, it needs no capability.
         One moment, in three places:
       </P>
@@ -179,7 +179,7 @@ export const timeDoc: LessonDoc = {
       <Ex name="time/local-zone" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>It is found each time it is called, so a program sees a change the person makes while it runs.</li>
-        <li>A name the zone database doesn&apos;t have is passed over, and so is a <C>TZ</C> written as a POSIX rule (<C>IST-5:30</C>). With none left, the zone is <C>UTC</C>, so <C>local_zone</C> never fails.</li>
+        <li>A name the zone database doesn&apos;t have is passed over, and so is a <C>TZ</C> written as a POSIX rule (<C>JST-9</C>). With none left, the zone is <C>UTC</C>, so <C>local_zone</C> never fails.</li>
         <li>Under <C>kavach test</C>, on a fake or frozen clock, the zone is <C>UTC</C>, so a test gives the same answer on every machine.</li>
         <li>A <Link href="/docs/tools/the-kavach-command/record-and-replay/">replayed run</Link> reads the zone again, so a replay on a machine in another zone can differ.</li>
       </ul>

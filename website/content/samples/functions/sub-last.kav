@@ -1,5 +1,5 @@
 fn greet(name: String) -> String {
-    `namaste, {name}`
+    `bonjour, {name}`
 }
 
 fn add(a: Int, b: Int) -> Int {
@@ -7,6 +7,6 @@ fn add(a: Int, b: Int) -> Int {
 }
 
 fn main() {
-    print(greet("asha"))
+    print(greet("anna"))
     print(add(2, 3))
 }

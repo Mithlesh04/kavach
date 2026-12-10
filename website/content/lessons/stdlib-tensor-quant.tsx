@@ -17,7 +17,7 @@ const list = "m-0 flex list-disc flex-col gap-1.5 pl-5";
 
 export const tensorQuantDoc: LessonDoc = {
   lead: "A Quantized tensor keeps numbers in 8 or 4 bits, in blocks of 32 that share one scale, laid out byte for byte as llama.cpp's GGUF files keep Q8_0 and Q4_0. A model's weights are used as the file holds them, and q @ x multiplies them by a vector.",
-  simple: <>A language model is mostly a huge table of numbers. Kept as full floats it may not fit in memory, so model files keep each number in 8 or even 4 bits, with one shared scale for every 32. It is like writing prices in whole rupees plus one note saying &quot;times 0.5&quot; for the whole row.</>,
+  simple: <>A language model is mostly a huge table of numbers. Kept as full floats it may not fit in memory, so model files keep each number in 8 or even 4 bits, with one shared scale for every 32. It is like writing prices in whole euros plus one note saying &quot;times 0.5&quot; for the whole row.</>,
   minutes: 6,
   before: ["standard-library/tensors", "standard-library/tensors/linear-algebra"],
   body: (

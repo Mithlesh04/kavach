@@ -30,7 +30,7 @@ export const fontDoc: LessonDoc = {
         <li>A <C>Line</C> is <C>glyphs: [Glyph]</C> and <C>width: Float</C>, in pixels.</li>
         <li>A <C>Glyph</C> is <C>id</C>, its number in the font; <C>x</C> and <C>y</C>, where its origin goes: from the start of the line, on the baseline, <C>y</C> growing downwards as on the screen; <C>cluster</C>, the character of the text it comes from; and <C>advance</C>, how far it moves the pen to the right, in pixels.</li>
         <li>Shaping is HarfBuzz&apos;s: kerning, ligatures, and the joined and reordered forms of scripts such as Devanagari and Arabic.</li>
-        <li>A glyph is not a letter: <C>&quot;fi&quot;</C> can be one glyph, and <C>&quot;क्ष&quot;</C> one glyph from three letters.</li>
+        <li>A glyph is not a letter: <C>&quot;fi&quot;</C> can be one glyph, and <C>&quot;لا&quot;</C> one glyph from two letters.</li>
         <li>The script and direction come from the text itself; right-to-left text is placed from right to left.</li>
         <li>A <C>Font</C> has <C>ascent</C>, <C>descent</C> (negative) and <C>line_gap</C> in ems, so lines are <C>(ascent - descent + line_gap) * size</C> pixels apart.</li>
       </ul>

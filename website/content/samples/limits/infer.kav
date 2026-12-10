@@ -3,6 +3,6 @@ fn main() {
     a.push(1)
     print(a)
     let names: Dict<max: 5> = {:}
-    names["asha"] = true
+    names["anna"] = true
     print(names)
 }

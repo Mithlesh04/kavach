@@ -13,7 +13,7 @@ fn main() ! Error {
         const reply = try session.get(path)
         print(reply.body.text() ?? "")
     }
-    const made = try session.post("/users", "Asha".bytes())
+    const made = try session.post("/users", "Anna".bytes())
     print(made.body.text() ?? "")
     session.close()
 }

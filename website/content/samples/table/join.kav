@@ -11,7 +11,7 @@ type Order {
 }
 
 fn main() {
-    const users = [User(id: 1, name: "asha"), User(id: 2, name: "ravi")]
+    const users = [User(id: 1, name: "anna"), User(id: 2, name: "liam")]
     const orders = table.of([
         Order(user_id: 1, total: 10.0),
         Order(user_id: 2, total: 5.0),

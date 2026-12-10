@@ -3,8 +3,8 @@ fn pick(nick: String?, name: String?) -> String? {
 }
 
 fn main() {
-    print(pick("Ravi", "Asha") ?? "guest")
-    print(pick(none, "Asha") ?? "guest")
+    print(pick("Liam", "Anna") ?? "guest")
+    print(pick(none, "Anna") ?? "guest")
     print(pick(none, none) ?? "guest")
 
     const phone: Int? = none

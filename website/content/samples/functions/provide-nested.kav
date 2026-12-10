@@ -4,7 +4,7 @@ fn greet() -> String {
     const locale = Locale.current() ?? Locale("en")
     match locale.value {
         "fr" => "bonjour",
-        "hi" => "namaste",
+        "hi" => "bonjour",
         _ => "hello",
     }
 }

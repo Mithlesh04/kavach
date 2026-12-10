@@ -4,13 +4,13 @@ fn main() uses System, Console {
     const all = font.installed()
     print(`some fonts are installed: {all.len() > 0}`)
     print(`each has a family and a file: {all.all(f => f.family != "" and f.path != "")}`)
-    if let f = font.fallback("नमस्ते") {
+    if let f = font.fallback("日本語") {
         const loads = match f.load() {
             ok(_) => true,
             err(_) => false,
         }
-        print(`a font for Hindi loads: {loads}`)
+        print(`a font for Japanese loads: {loads}`)
     } else {
-        print("no installed font has Hindi's glyphs")
+        print("no installed font has Japanese glyphs")
     }
 }

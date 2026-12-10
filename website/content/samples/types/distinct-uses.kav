@@ -11,7 +11,7 @@ type Pin {
 
 fn main() ! Error {
     let seats: {Seat: String} = {:}
-    seats[Seat(3)] = "Asha"
+    seats[Seat(3)] = "Anna"
     let s = Seat(3)
     s.value += 1
     print(`{seats.get(Seat(3)) ?? "free"} {s}`)

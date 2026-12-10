@@ -6,7 +6,7 @@ type Score<T>: Comparable {
 }
 
 fn main() {
-    const scores = [Score(points: 1, tag: "Zoe"), Score(points: 3, tag: "Asha"), Score(points: 2, tag: "Omar")]
+    const scores = [Score(points: 1, tag: "Zoe"), Score(points: 3, tag: "Anna"), Score(points: 2, tag: "Omar")]
     print(scores.sort().map(s => s.tag))
     print(scores.min()?.tag ?? "")
 }

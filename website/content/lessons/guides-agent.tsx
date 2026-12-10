@@ -57,7 +57,7 @@ export const guideAgentDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>The refund of 40 went through at once: it is under the limit, and under 100.</li>
         <li>The refund of 900 was refused, and the bank never saw it.</li>
-        <li>The refund of 300 waited, then went through once <C>asha</C> approved it for finance.</li>
+        <li>The refund of 300 waited, then went through once <C>anna</C> approved it for finance.</li>
         <li>
           Each record ends with <C>prev:</C>, the hash of the record before it, so a record changed later can be found
           with <C>kavach audit verify agents/Refunder/audit.log</C>. The program prints <C>…</C> for the hashes that
@@ -67,7 +67,7 @@ export const guideAgentDoc: LessonDoc = {
       </ul>
       <P>
         From another terminal, <C>kavach approvals</C> lists what waits, and{" "}
-        <C>kavach approve Refunder-3-1 --as asha</C> or <C>kavach deny</C> answers it. Here nothing is left:
+        <C>kavach approve Refunder-3-1 --as anna</C> or <C>kavach deny</C> answers it. Here nothing is left:
       </P>
       <Terminal session={desk.said("approvals")} />
       <H2>4. Test the rules</H2>

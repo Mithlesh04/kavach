@@ -4,7 +4,7 @@ type Order {
 }
 
 fn main() {
-    const names = ["asha", "ravi", "meenakshi"]
+    const names = ["anna", "liam", "alexandra"]
     print(names.map(.upper()))
     print(names.filter(.len() > 4))
     const orders = [Order(amount: 300, paid: true), Order(amount: 120, paid: false)]

@@ -1,6 +1,6 @@
 fn main() {
     let queue: [String]<max: 2> = []
-    for name in ["asha", "ravi", "mira"] {
+    for name in ["anna", "liam", "ivan"] {
         if queue.is_full() {
             print(`no room for {name}`)
         } else {

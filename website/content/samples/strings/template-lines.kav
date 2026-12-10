@@ -1,9 +1,9 @@
 fn main() {
-    const name = "Asha"
+    const name = "Anna"
     const total = 1250
     const receipt = `
         Thank you, {name}.
-          Total: {total} rupees
+          Total: {total} euros
         `
     print(receipt)
 }

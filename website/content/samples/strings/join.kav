@@ -1,6 +1,6 @@
 fn main() {
-    const first = "Asha"
-    const last = "Rao"
+    const first = "Anna"
+    const last = "Lee"
     print(first + " " + last)
     print(["red", "green", "blue"].join(", "))
     print("ab".repeat(3))

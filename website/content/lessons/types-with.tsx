@@ -22,9 +22,9 @@ export const withDoc: LessonDoc = {
     <>
       <Ex name="records/sub-record" />
       <P>
-        <C>asha with {"{ age: 32 }"}</C> is a new <C>User</C>, and <C>asha</C> is still 31. The fields you don&apos;t
+        <C>anna with {"{ age: 32 }"}</C> is a new <C>User</C>, and <C>anna</C> is still 31. The fields you don&apos;t
         name are copied as they are. Through a <C>let</C>, you can also assign a field directly, as{" "}
-        <C>copy.city = &quot;Delhi&quot;</C> does: that changes only <C>copy</C>.
+        <C>copy.city = &quot;Paris&quot;</C> does: that changes only <C>copy</C>.
       </P>
       <H2>Why it exists</H2>
       <P>
@@ -59,7 +59,7 @@ export const withDoc: LessonDoc = {
             </tr>
           </thead>
           <tbody className="text-muted">
-            <tr className="border-b border-line align-top"><td className="py-2 pr-4 text-ink">A changed copy, the original kept</td><td className="py-2"><C>const older = asha with {"{ age: 32 }"}</C></td></tr>
+            <tr className="border-b border-line align-top"><td className="py-2 pr-4 text-ink">A changed copy, the original kept</td><td className="py-2"><C>const older = anna with {"{ age: 32 }"}</C></td></tr>
             <tr className="border-b border-line align-top"><td className="py-2 pr-4 text-ink">To give back the next state from a function</td><td className="py-2"><C>{"s with { phase: phase }"}</C> as its result</td></tr>
             <tr className="border-b border-line align-top"><td className="py-2 pr-4 text-ink">To change your own variable, field by field</td><td className="py-2">a <C>let</C> and <C>user.age = 32</C></td></tr>
             <tr className="border-b border-line align-top"><td className="py-2 pr-4 text-ink">The caller&apos;s variable changed by a function</td><td className="py-2">an <Link href="/docs/functions/inout-parameters/">inout</Link> parameter</td></tr>

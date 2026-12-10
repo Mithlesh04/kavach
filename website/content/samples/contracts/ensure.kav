@@ -12,6 +12,6 @@ fn withdraw(account: Account, amount: Decimal) -> Account
 }
 
 fn main() {
-    const after = withdraw(Account(owner: "Asha", balance: 500), 120)
+    const after = withdraw(Account(owner: "Anna", balance: 500), 120)
     print(after.balance)
 }

@@ -4,8 +4,8 @@ type User {
 
 fn main() {
     const missing: Int? = none
-    print("Asha" == "asha")
-    print("Asha".lower() == "asha".lower())
+    print("Anna" == "anna")
+    print("Anna".lower() == "anna".lower())
     print("apple" < "banana")
     print("Zebra" < "apple")
     print("10" < "9")
@@ -13,5 +13,5 @@ fn main() {
     print('a' < 'b')
     print(`\u{e9}` == `e\u{301}`)
     print(missing == none)
-    print(User(name: "Asha") == User(name: "Asha"))
+    print(User(name: "Anna") == User(name: "Anna"))
 }

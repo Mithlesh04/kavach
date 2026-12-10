@@ -1,6 +1,6 @@
 use std.crypto
 
 fn main() {
-    const k = crypto.sha256("asha".bytes())
+    const k = crypto.sha256("anna".bytes())
     print(k[32])
 }

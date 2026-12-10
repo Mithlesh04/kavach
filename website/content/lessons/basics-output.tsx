@@ -34,8 +34,8 @@ export const outputDoc: LessonDoc = {
     task: <>Print three lines: your name, your age as a number, and a list of two favourite foods.</>,
     answer: (
       <P>
-        Three calls, one per line: <C>print(&quot;Asha&quot;)</C>, <C>print(31)</C>,{" "}
-        <C>print([&quot;dosa&quot;, &quot;mango&quot;])</C>.
+        Three calls, one per line: <C>print(&quot;Anna&quot;)</C>, <C>print(31)</C>,{" "}
+        <C>print([&quot;taco&quot;, &quot;mango&quot;])</C>.
       </P>
     ),
   },

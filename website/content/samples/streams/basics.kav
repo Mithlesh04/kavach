@@ -7,7 +7,7 @@ fn total(xs: Stream<Int>) -> Int {
 }
 
 fn main() {
-    print(long_names(["asha", "ravindra", "om"])) // a list
+    print(long_names(["anna", "carlos", "tom"])) // a list
     print(total(1..=5))                          // a range
     const (send, receive) = Channel<Int>(capacity: 4)
     send.put(1)

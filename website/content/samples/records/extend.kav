@@ -5,5 +5,5 @@ extend String {
 }
 
 fn main() {
-    print("namaste".shout())
+    print("bonjour".shout())
 }

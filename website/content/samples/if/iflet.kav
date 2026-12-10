@@ -1,7 +1,7 @@
 fn main() {
-    const ages = {"asha": 31, "ravi": 27}
-    if let age = ages["asha"] {
-        print(`Asha is {age}`)
+    const ages = {"anna": 31, "liam": 27}
+    if let age = ages["anna"] {
+        print(`Anna is {age}`)
     }
     if let age = ages["omar"] {
         print(`Omar is {age}`)

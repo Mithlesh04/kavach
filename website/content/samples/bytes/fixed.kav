@@ -5,7 +5,7 @@ fn key_of(text: String) -> Bytes<len: 32> {
 }
 
 fn main() {
-    const k = key_of("asha")
+    const k = key_of("anna")
     print(k.len())
     print(k[31] == k[#1])
     const plain: Bytes = k                        // fits where any `Bytes` may go

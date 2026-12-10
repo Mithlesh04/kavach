@@ -8,10 +8,10 @@ fn main() {
     const nickname: String? = none
     print(7.0)
     print(price)
-    print('क')
-    print(["asha", "ravi"])
-    print({"asha": 31})
+    print('日')
+    print(["anna", "liam"])
+    print({"anna": 31})
     print((200, "OK"))
     print(nickname)
-    print(User(name: "Asha", age: 31))
+    print(User(name: "Anna", age: 31))
 }

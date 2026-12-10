@@ -1,7 +1,7 @@
 fn main() {
-    const names = ["Asha", "Ravi"]
+    const names = ["Anna", "Liam"]
     print(names.get(5) ?? "nobody")
-    const ages = {"asha": 31}
-    print(ages["asha"] ?? 0)
+    const ages = {"anna": 31}
+    print(ages["anna"] ?? 0)
     print(ages["omar"] ?? 0)
 }

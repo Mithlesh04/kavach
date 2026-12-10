@@ -69,8 +69,8 @@ export const filesDoc: LessonDoc = {
     </>
   ),
   tryIt: {
-    task: <>Write <C>hello.txt</C> with the text <C>Namaste</C>, read it back and print it.</>,
-    answer: <P><C>try fs.write_text(&quot;hello.txt&quot;, &quot;Namaste&quot;)</C>, then <C>print(try fs.read_text(&quot;hello.txt&quot;))</C>, in a <C>main</C> marked <C>! Error</C>.</P>,
+    task: <>Write <C>hello.txt</C> with the text <C>Bonjour</C>, read it back and print it.</>,
+    answer: <P><C>try fs.write_text(&quot;hello.txt&quot;, &quot;Bonjour&quot;)</C>, then <C>print(try fs.read_text(&quot;hello.txt&quot;))</C>, in a <C>main</C> marked <C>! Error</C>.</P>,
   },
   quiz: [
     {
@@ -363,7 +363,7 @@ export const watchDoc: LessonDoc = {
 
 export const cliDoc: LessonDoc = {
   lead: "A command-line program reads the words typed after its name. cli.args gives them as a list; cli.parse turns them into a record.",
-  simple: <>When you type <C>greet Asha Pune</C>, the words after the program&apos;s name are its arguments, like instructions written on an order slip. The program reads them to know what to do.</>,
+  simple: <>When you type <C>greet Anna Rome</C>, the words after the program&apos;s name are its arguments, like instructions written on an order slip. The program reads them to know what to do.</>,
   minutes: 4,
   before: ["standard-library/files"],
   body: (
@@ -378,7 +378,7 @@ export const cliDoc: LessonDoc = {
       <H2>Every function</H2>
       <ModuleTable file="06-io-and-cli.md" number="14.6" first="Function" />
       <Note>
-        <C>kavach build</C> makes the program an executable of its own, run as <C>./greet Asha Pune</C>, with the
+        <C>kavach build</C> makes the program an executable of its own, run as <C>./greet Anna Rome</C>, with the
         same arguments.
       </Note>
     </>

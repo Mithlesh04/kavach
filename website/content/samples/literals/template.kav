@@ -15,7 +15,7 @@ fn pg_param(n: Int) -> String {
 }
 
 fn main() {
-    const owner = "asha"
+    const owner = "anna"
     const newest = 40
     const q = sql`select id, item from orders where owner = {owner} and id > {newest}`
     print(q.text)

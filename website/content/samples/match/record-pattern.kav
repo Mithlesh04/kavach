@@ -24,8 +24,8 @@ fn place(p: Point) -> String {
 }
 
 fn main() {
-    print(greet(Customer(name: "Asha", age: 31)))
-    print(greet(Customer(name: "Ravi", age: 9)))
+    print(greet(Customer(name: "Anna", age: 31)))
+    print(greet(Customer(name: "Liam", age: 9)))
     print(place(Point(x: 0, y: 0)))
     print(place(Point(x: 0, y: 4)))
     print(place(Point(x: 2, y: 5)))

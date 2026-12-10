@@ -9,6 +9,6 @@ fn main() {
     print(xs.sort()[::-1])
     print(xs)
     print(xs.max() ?? 0)
-    const players = [Player(name: "Asha", score: 72), Player(name: "Ravi", score: 90)]
+    const players = [Player(name: "Anna", score: 72), Player(name: "Liam", score: 90)]
     print(players.sort_by(.score)[::-1].map(.name))
 }

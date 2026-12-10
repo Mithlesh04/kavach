@@ -1,7 +1,7 @@
 fn main() {
     const age = 31
     const price: Float = 4.99
-    const name = "asha"
+    const name = "anna"
     const happy = true
     let count = 0
     count += 1

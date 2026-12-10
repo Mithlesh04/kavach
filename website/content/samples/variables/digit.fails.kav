@@ -1,4 +1,4 @@
 fn main() {
-    const 2nd_place = "Ravi"
+    const 2nd_place = "Liam"
     print(2nd_place)
 }

@@ -3,7 +3,7 @@ fn greet(name: String) -> String {
 }
 
 fn main() {
-    const text = greet("Asha") {
+    const text = greet("Anna") {
         print("x")
     }
     print(text)

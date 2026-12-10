@@ -14,7 +14,7 @@ import { Ex, H2, Note, P } from "./parts";
 const shapes: [string, string, string][] = [
   ["[[Int]]", "a list of lists", "[[1, 2], [3]]"],
   ["{String: [String]}", "a dict of lists", "{\"fruit\": [\"apple\"]}"],
-  ["[{String: String}]", "a list of dicts", "[{\"name\": \"Asha\"}]"],
+  ["[{String: String}]", "a list of dicts", "[{\"name\": \"Anna\"}]"],
   ["{String: {String: [Int]}}", "a dict of dicts of lists", "{\"pens\": {\"blue\": [10]}}"],
   ["{String: Set<String>}", "a dict of sets", "{\"pen\": Set.of(\"blue\")}"],
   ["[(Int, Int)]", "a list of tuples", "[(1, 2), (3, 4)]"],
@@ -154,7 +154,7 @@ export const nestedDoc: LessonDoc = {
       <Ex name="nested/list-of-maps" />
       <Note>
         When every dict has the same keys, as here, a <Link href="/docs/types/records/">record</Link> is better:{" "}
-        <C>Person(name: &quot;Asha&quot;, city: &quot;Pune&quot;)</C>. Its fields are checked when the program is
+        <C>Person(name: &quot;Anna&quot;, city: &quot;Rome&quot;)</C>. Its fields are checked when the program is
         built, and reading one never gives an optional.
       </Note>
       <H2>Deeper</H2>

@@ -11,9 +11,9 @@ fn label(u: (User without age, password), n: Int) -> String {
 }
 
 fn main() {
-    const a: User without password = (id: 1, name: "Asha")
+    const a: User without password = (id: 1, name: "Anna")
     print(a.age, a.nick)                    // a default and an optional field stay
-    print(label((id: 2, name: "Ravi"), 1))
+    print(label((id: 2, name: "Liam"), 1))
     const maybe: (User without password)? = none
     print(maybe ?? a)
 }

@@ -1,5 +1,5 @@
 fn main() {
-    print("asha".capitalize())
+    print("anna".capitalize())
     print("the tALE of two".title())
     print(`[{"  menu  ".trim_start()}]`)
     print(`[{"  menu  ".trim_end()}]`)

@@ -14,5 +14,5 @@ type User: Describe {
 }
 
 fn main() {
-    print(User(name: "Asha").describe())
+    print(User(name: "Anna").describe())
 }

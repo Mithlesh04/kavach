@@ -7,7 +7,7 @@ type User {
 
 fn main() ! Error {
     const text = `
-        \{"name": "Asha", "nickname": null}
+        \{"name": "Anna", "nickname": null}
         `
     const doc = try json.parse(text)
     print(doc["nickname"].is_null())

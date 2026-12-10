@@ -5,9 +5,9 @@ fn note(name: String) -> String {
 }
 
 pub fn greet(name: String) uses Fs.read {
-    print(`Namaste, {name}: {note("note.txt")}`)
+    print(`Bonjour, {name}: {note("note.txt")}`)
 }
 
 fn main() {
-    greet("Asha")
+    greet("Anna")
 }

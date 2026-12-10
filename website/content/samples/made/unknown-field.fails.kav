@@ -6,6 +6,6 @@ type User {
 type Short = User without phone
 
 fn main() {
-    const s: Short = (id: 1, name: "Asha")
+    const s: Short = (id: 1, name: "Anna")
     print(s)
 }

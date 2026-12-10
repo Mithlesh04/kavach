@@ -20,7 +20,7 @@ fn main() {
     print(t)
     print(t.kind)
     print(reflect.type_of({"a": 1.5}).name)
-    const name: String? = "Asha"
+    const name: String? = "Anna"
     print(reflect.type_of(name))
     const o = Order(id: 7, total: 499.0)
     print(reflect.type_of(o) == Order)

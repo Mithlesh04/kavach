@@ -1,4 +1,4 @@
 fn main() {
-    const names: Stream<String> = ["ravi", "asha"]
+    const names: Stream<String> = ["liam", "anna"]
     print(names.sort())
 }

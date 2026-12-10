@@ -3,7 +3,7 @@ fn mark(inout n: Int?) {
 }
 
 fn main() {
-    let ages = {"asha": 31}
-    mark(ages["asha"])
+    let ages = {"anna": 31}
+    mark(ages["anna"])
     print(ages)
 }

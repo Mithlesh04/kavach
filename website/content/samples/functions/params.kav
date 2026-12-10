@@ -3,6 +3,6 @@ fn welcome(name: String, city: String) {
 }
 
 fn main() {
-    welcome("Asha", "Pune")
-    welcome("Ravi", "Delhi")
+    welcome("Anna", "Rome")
+    welcome("Liam", "Paris")
 }

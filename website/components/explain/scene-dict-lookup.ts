@@ -31,7 +31,7 @@ import type { HeapObject, Scene, SceneFrame, Slot } from "./types";
 const core = "cpu.core0";
 const chip = "ram.chip3";
 
-const KEYS = ["asha", "ravi", "omar", "bo", "cy", "di", "ed", "fay", "gus"];
+const KEYS = ["anna", "liam", "omar", "bo", "cy", "di", "ed", "fay", "gus"];
 const VALUES = ["31", "27", "45", "20", "20", "20", "20", "20", "20"];
 const SIZE = 32;
 
@@ -97,21 +97,21 @@ const frames: SceneFrame[] = [
     caption:
       "The runtime makes the dict while running: one 64-byte object with the count, pointing to its table. The entries sit in the order they were added, key then value, and each key's hash is kept beside them. A key is a pointer to its text. With up to 8 entries, and keys that aren't whole numbers, there is no index.",
   }),
-  at(1, "ages[\"ravi\"]", {
-    labels: { [core]: "hash \"ravi\"", [chip]: "ages" },
-    regs: regs(["key", "\"ravi\""], ["hash", "h(ravi)", "the bytes, 8 at a time, mixed with the seed"]),
+  at(1, "ages[\"liam\"]", {
+    labels: { [core]: "hash \"liam\"", [chip]: "ages" },
+    regs: regs(["key", "\"liam\""], ["hash", "h(liam)", "the bytes, 8 at a time, mixed with the seed"]),
     heap: heap({ n: 3 }),
     caption:
-      "To find \"ravi\", the core hashes its bytes, 8 at a time, mixed with this run's seed. The runtime picked the seed at random when the program started, so nobody can know ahead which keys collide.",
+      "To find \"liam\", the core hashes its bytes, 8 at a time, mixed with this run's seed. The runtime picked the seed at random when the program started, so nobody can know ahead which keys collide.",
   }),
   at(1, "?? 0", {
     labels: { [core]: "compare hashes", [chip]: "ages" },
     packets: [{ from: chip, to: core, label: "27" }],
-    regs: regs(["hash", "h(ravi)"], ["compared", "h(asha), h(ravi)", "in order, until one matches"], ["result", "27"]),
+    regs: regs(["hash", "h(liam)"], ["compared", "h(anna), h(liam)", "in order, until one matches"], ["result", "27"]),
     heap: heap({ n: 3, litHashes: [0, 1], litEntry: 1 }),
     output: "27",
     caption:
-      "No index, so the runtime compares the stored hashes in order: h(asha) differs, h(ravi) matches. It compares the key's text too, to be sure, then reads the value beside it: 27. With text keys and plain values, whole numbers here, a read with ?? is one runtime call that makes no optional value.",
+      "No index, so the runtime compares the stored hashes in order: h(anna) differs, h(liam) matches. It compares the key's text too, to be sure, then reads the value beside it: 27. With text keys and plain values, whole numbers here, a read with ?? is one runtime call that makes no optional value.",
   }),
   at(2, "ages[\"zoe\"]", {
     labels: { [core]: "no match", [chip]: "ages" },

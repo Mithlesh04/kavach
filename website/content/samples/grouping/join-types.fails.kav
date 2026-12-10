@@ -3,6 +3,6 @@ type User {
 }
 
 fn main() {
-    const users = [User(name: "asha")]
+    const users = [User(name: "anna")]
     print([1, 2].inner_join(users, x => x, u => u.name, (x, u) => x).len())
 }

@@ -1,5 +1,5 @@
 fn main() {
-    const user = {name: "Asha", city: "Pune"}
+    const user = {name: "Anna", city: "Rome"}
     print(user["name"] ?? "?")
 
     const field = "role"

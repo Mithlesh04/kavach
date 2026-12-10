@@ -18,5 +18,5 @@ fn show<T: Describe>(item: T) uses Fs.read {
 }
 
 fn main() {
-    show(User(name: "Asha"))
+    show(User(name: "Anna"))
 }

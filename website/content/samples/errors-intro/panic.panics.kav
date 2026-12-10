@@ -5,5 +5,5 @@ fn show(names: List<String>, count: Int) {
 }
 
 fn main() {
-    show(["Asha", "Ravi"], 3)
+    show(["Anna", "Liam"], 3)
 }

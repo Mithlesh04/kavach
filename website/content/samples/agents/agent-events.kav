@@ -24,6 +24,6 @@ agent Concierge {
 
 fn main() ! Error {
     const bot = Concierge.start(Email: Outbox())
-    try bot.welcome("Asha", "asha@example.com")
-    try bot.shipped(1042, "asha@example.com")
+    try bot.welcome("Anna", "anna@example.com")
+    try bot.shipped(1042, "anna@example.com")
 }

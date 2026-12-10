@@ -29,11 +29,11 @@ fn main() {
         name: "Sunrise School",
         rooms: {
             "3rd": Room(
-                teacher: "Mrs. Rao",
-                students: ["Asha", "Ravi"],
+                teacher: "Mrs. Lee",
+                students: ["Anna", "Liam"],
                 marks: {"math": [78, 92], "art": [88, 70]},
             ),
-            "4th": Room(teacher: "Mr. Das", students: ["Zoe", "Kabir"], marks: {"math": [65, 81]}),
+            "4th": Room(teacher: "Mr. Kim", students: ["Zoe", "Kenji"], marks: {"math": [65, 81]}),
         },
     )
 
@@ -55,6 +55,6 @@ fn main() {
     // Reach deep: a class, then a subject, then one student's mark.
     if let room = school.rooms["3rd"] {
         const art = room.marks["art"] ?? []
-        print(`Ravi's art mark: {art.get(1) ?? 0}`)
+        print(`Liam's art mark: {art.get(1) ?? 0}`)
     }
 }

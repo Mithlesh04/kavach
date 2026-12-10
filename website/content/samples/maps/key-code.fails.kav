@@ -3,6 +3,6 @@ fn key_for(id: Int) -> String {
 }
 
 fn main() {
-    const names = {key_for(7): "Asha"}
+    const names = {key_for(7): "Anna"}
     print(names)
 }

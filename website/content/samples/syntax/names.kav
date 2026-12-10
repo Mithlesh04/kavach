@@ -2,7 +2,7 @@ type OrderStatus = Pending | Paid
 
 fn main() {
     const total_price = 499
-    const नाम = "Asha"
+    const 名前 = "Anna"
     const status = OrderStatus.Paid
-    print(`{नाम} owes {total_price}: {status}`)
+    print(`{名前} owes {total_price}: {status}`)
 }

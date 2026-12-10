@@ -34,7 +34,7 @@ export const limitAreas: LimitArea[] = [
     page: "basics/strings",
     rows: [
       { what: "String", value: "UTF-8 text, as long as memory allows; it can't be changed in place", source: spec("02-types/01-built-in-types.md") },
-      { what: "s.len()", value: "counts characters, not bytes: \"नमस्ते\".len() is 6", source: spec("14-standard-library/02-built-in-methods.md") },
+      { what: "s.len()", value: "counts characters, not bytes: \"日本語\".len() is 3", source: spec("14-standard-library/02-built-in-methods.md") },
       { what: "Char", value: "one Unicode character: code points 0 to 0x10FFFF, surrogates excluded", source: spec("02-types/01-built-in-types.md") },
     ],
   },

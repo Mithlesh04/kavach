@@ -11,7 +11,7 @@ import { Ex, H2, Note, P } from "./parts";
 const naming: [string, React.ReactNode, React.ReactNode][] = [
   ["Letters, digits and _", <C key="a">player_2</C>, <C key="b">player-2</C>],
   ["Can't start with a digit", <C key="a">place_2nd</C>, <C key="b">2nd_place</C>],
-  ["Any script", <C key="a">नाम</C>, <span key="b" className="text-muted">mixing scripts in one name (a warning)</span>],
+  ["Any script", <C key="a">名前</C>, <span key="b" className="text-muted">mixing scripts in one name (a warning)</span>],
   ["snake_case for values", <C key="a">total_price</C>, <C key="b">totalPrice</C>],
   ["Not a keyword", <C key="a">matched</C>, <C key="b">match</C>],
   ["Any length", <span key="a" className="text-muted"><C>i</C>, or a name of hundreds of characters</span>, <span key="b" className="text-muted">(there is no limit)</span>],
@@ -33,7 +33,7 @@ export const variablesDoc: LessonDoc = {
         resultHeader="Prints"
         resultNote="Each example is followed by a print of the name it sets."
         rows={[
-          ["const name = value", "Constant", "Names a value that never changes", 'const city = "Pune"'],
+          ["const name = value", "Constant", "Names a value that never changes", 'const city = "Rome"'],
           ["let name = value", "Variable", "Names a value that can change later", "let count = 3"],
           ["name = value", "Change", "Gives a let a new value", "count = count + 1"],
           ["name += value", "Change in place", "Short for count = count + 10", "count += 10"],
@@ -44,7 +44,7 @@ export const variablesDoc: LessonDoc = {
       <H2>A whole program</H2>
       <Ex name="values/sub-types" />
       <P>
-        You don&apos;t have to write a type: <C>31</C> makes <C>age</C> an <C>Int</C>, and <C>&quot;asha&quot;</C>{" "}
+        You don&apos;t have to write a type: <C>31</C> makes <C>age</C> an <C>Int</C>, and <C>&quot;anna&quot;</C>{" "}
         makes <C>name</C> a <C>String</C>. Write one when you want to say it, as in <C>price: Float</C>.
       </P>
       <Note>

@@ -1,1 +1,1 @@
-error: this is a `Mat4<Float32>?`, and a `gpu fn` works with `Float32`, `Int32`, `UInt32` and `Bool`, and records and tuples of 1 to 16 of them (spec 15.1): write the type, as `const k: Float32 = 0.5`
+error: this is a `Mat4<Float32>?`, and a `gpu fn` uses `m.inverse()` only with `?? fallback`, the value when the matrix has no inverse: write `m.inverse() ?? Mat4.identity()` (spec 15.1)

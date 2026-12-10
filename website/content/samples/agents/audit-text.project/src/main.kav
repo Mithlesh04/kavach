@@ -22,7 +22,7 @@ agent Notifier {
 
 fn main() ! Error {
     const bot = Notifier.start(Mail: Outbox())
-    try bot.notify("asha@example.com", `Your refund is on its way.\nThanks for waiting.`)
+    try bot.notify("anna@example.com", `Your refund is on its way.\nThanks for waiting.`)
     for line in try fs.lines("agents/Notifier/audit.log") {
         // The time changes every run, and so does the hash: both are cut out.
         const text = line.split("Z ").last() ?? line

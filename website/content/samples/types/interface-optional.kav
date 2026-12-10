@@ -22,8 +22,8 @@ fn show(d: Describe?) -> String {
 }
 
 fn main() {
-    print(show(User(name: "Asha")))
-    const order = Order(id: 7, owner: User(name: "Ravi"))
+    print(show(User(name: "Anna")))
+    const order = Order(id: 7, owner: User(name: "Liam"))
     print(show(order.owner))
     print(show(none))
 }

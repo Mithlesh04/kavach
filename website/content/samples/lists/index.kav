@@ -1,5 +1,5 @@
 fn main() {
-    const names = ["Asha", "Ravi", "Meena"]
+    const names = ["Anna", "Liam", "Elena"]
     print(names[0])
     print(names[2])
     print(names.get(5) ?? "nobody")
