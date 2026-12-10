@@ -1,0 +1,98 @@
+schema = 1
+item = "destructuring"
+category = "misuse"
+about = "A function taken apart from a pattern is refused when {say}."
+spec = "1.12, 3.4, 3.9, 1.8, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "function-values, inout, tuple, list"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+fix = '''
+{top}fn main() {
+{fixed}
+}
+'''
+expect_compile_error = true
+columns = ["wrong", "say", "top", "body", "fixed"]
+rows = [
+  ["inout-function-in-a-list", "a function with an `inout` parameter is put in a list to be taken out, as it can't be a value", '''
+fn grow(inout n: Int) {
+    n += 1
+}
+
+''', '''
+    const [step] = [grow]      // error: wrong-place
+    print(step)''', '''
+    let count = 1
+    grow(count)
+    print(count)'''],
+  ["inout-function-in-a-tuple", "a function with an `inout` parameter is put in a tuple to be taken out", '''
+fn grow(inout n: Int) {
+    n += 1
+}
+
+''', '''
+    const (label, step) = ("grow", grow)      // error: wrong-place
+    print(label, step)''', '''
+    let count = 1
+    grow(count)
+    print("grow", count)'''],
+  ["too-many-arguments", "the name it was taken into is called with an argument too many", '''
+fn add(a: Int, b: Int) -> Int {
+    a + b
+}
+
+''', '''
+    const (label, op) = ("add", add)
+    print(label, op(1, 2, 3))      // error: arguments''', '''
+    const (label, op) = ("add", add)
+    print(label, op(1, 2))'''],
+  ["argument-of-the-wrong-type", "the name it was taken into is given text where an `Int` goes", '''
+fn add(a: Int, b: Int) -> Int {
+    a + b
+}
+
+''', '''
+    const [op] = [add]
+    print(op("1", 2))      // error: type-mismatch''', '''
+    const [op] = [add]
+    print(op(1, 2))'''],
+  ["named-argument", "the name it was taken into is called with named arguments, which a function value doesn't take", '''
+type Ops {
+    add: fn(Int, Int) -> Int
+}
+
+''', '''
+    const Ops(add) = Ops(add: (a, b) => a + b)
+    print(add(a: 1, b: 2))      // error: arguments''', '''
+    const Ops(add) = Ops(add: (a, b) => a + b)
+    print(add(1, 2))'''],
+  ["two-taken-out-compared", "two functions taken out of a list are compared with `==`", '''
+fn add(a: Int, b: Int) -> Int {
+    a + b
+}
+
+''', '''
+    const [first, second] = [add, add]
+    print(first == second)      // error: operators''', '''
+    const [first, second] = [add, add]
+    print(first(1, 2) == second(1, 2))'''],
+  ["failing-function-in-a-non-failing-type", "a function that can fail is put in a tuple whose written type says its function can't", '''
+type ParseError = Bad(text: String)
+
+fn parse(text: String) -> Int ! ParseError {
+    Int(text) catch _ => fail ParseError.Bad(text: text)
+}
+
+''', '''
+    const pair: (String, fn(String) -> Int) = ("parse", parse)      // error: type-mismatch
+    const (label, run) = pair
+    print(label, run("4"))''', '''
+    const pair: (String, fn(String) -> Int ! ParseError) = ("parse", parse)
+    const (label, run) = pair
+    print(label, run("4") catch _ => 0)'''],
+]

@@ -1,0 +1,39 @@
+// Item: destructuring
+// Category: recipes
+// About: Order lines read from text are taken apart by list patterns with defaults, kept as records, and a for loop takes each record apart by its type's name to print a report.
+// Spec: 1.12, 4.4, 2.4, 5.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, string.trim, catch, for, list.push, list.sum
+// expect output: soda x2 = 6
+// expect output: muffin x1 = 4
+// expect output: tea x0 = 0
+// expect output: total 10
+
+type Line {
+    item: String
+    qty: Int
+    price: Int
+}
+
+fn read_lines(text: String) -> [Line] {
+    let lines: [Line] = []
+    for row in text.split(";") {
+        const [item = "", qty = "0", price = "0"] = row.trim().split(",")
+        lines.push(Line(
+            item: item,
+            qty: Int(qty) catch _ => 0,
+            price: Int(price) catch _ => 0,
+        ))
+    }
+    lines
+}
+
+fn main() {
+    const lines = read_lines("soda,2,3; muffin,1,4; tea")
+    for Line(item, qty, price) in lines {
+        print(`{item} x{qty} = {qty * price}`)
+    }
+    print(`total {lines.sum(l => l.qty * l.price)}`)
+}

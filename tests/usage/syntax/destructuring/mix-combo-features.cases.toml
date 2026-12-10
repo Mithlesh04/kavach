@@ -1,0 +1,98 @@
+schema = 1
+item = "destructuring"
+category = "mix"
+about = "Destructuring {what}."
+spec = "1.12, 2.9, 2.14, 3.3, 5.1, 5.2, 5.3, 7.1, 7.2, 7.6, 9.1, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, catch, try, fail, string.split, require, ensure, example, generics, lambda, anonymous-record, list.min, list.max, operator.default, string.upper, for"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["results-of-several-tasks", '''
+fn bounds(xs: [Int]) -> (Int, Int) {
+    (xs.min() ?? 0, xs.max() ?? 0)
+}
+
+''', '''
+    const tasks = [spawn bounds([3, 8, 1]), spawn bounds([5])]
+    for task in tasks {
+        const (low, high) = task.wait() catch (0, 0)
+        print(low, high)
+    }''', "1 8\n5 5", "of each task's tuple, waited for in the list's order"],
+  ["try-in-a-loop-of-an-error-function", '''
+type ParseError = Bad(line: String)
+
+fn parse_pair(line: String) -> (String, Int) ! ParseError {
+    const [key = "", value = ""] = line.split("=")
+    const n = Int(value) catch _ => fail ParseError.Bad(line: line)
+    (key, n)
+}
+
+fn total(lines: [String]) -> Int ! ParseError {
+    let sum = 0
+    for line in lines {
+        const (_, n) = try parse_pair(line)
+        sum += n
+    }
+    sum
+}
+
+''', '''
+    const good = total(["a=1", "b=2"]) catch _ => -1
+    print(good)
+    const bad = total(["a=1", "b"]) catch e => {
+        print(e)
+        -1
+    }
+    print(bad)''', "3\nBad(line: \"b\")\n-1", "of a list from `split` with defaults, and of the tuple `try` passes on, in functions that can fail"],
+  ["record-in-a-function-with-contracts", '''
+type Span {
+    first: Int
+    last: Int
+}
+
+fn length(span: Span) -> Int
+    require 0 <= span.first <= span.last <= 1000
+    ensure result >= 0
+    example length(Span(first: 2, last: 9)) == 7
+{
+    const Span(first, last) = span
+    last - first
+}
+
+''', '''
+    print(length(Span(first: 10, last: 25)))''', "15", "of a record parameter by its type's name, in a function with `require`, `ensure` and `example`"],
+  ["tuple-in-a-generic-function-with-a-closure", '''
+fn apply_both<T>(pair: (T, T), f: fn(T) -> T) -> (T, T) {
+    const (left, right) = pair
+    (f(left), f(right))
+}
+
+''', '''
+    const bonus = 10
+    const (a, b) = apply_both((1, 2), n => n + bonus)
+    print(a, b)
+    print(apply_both(("x", "y"), s => s.upper()))''', "11 12\n(\"X\", \"Y\")", "of a pair of a type parameter, each part given to a closure"],
+  ["anonymous-record-a-function-gives", '''
+fn minmax(xs: [Int]) -> (lo: Int, hi: Int) {
+    (lo: xs.min() ?? 0, hi: xs.max() ?? 0)
+}
+
+''', '''
+    const { lo, hi } = minmax([3, 1, 4])
+    print(lo, hi)''', "1 4", "of the anonymous record a function gives, by field name"],
+  ["captured-tuple-inside-a-lambda", "", '''
+    const origin = (10, 20)
+    const shift = (p: (Int, Int)) => {
+        const (x, y) = p
+        const (ox, oy) = origin
+        (x + ox, y + oy)
+    }
+    print(shift((1, 2)))''', "(11, 22)", "of a lambda's parameter and of a tuple the lambda copied"],
+]

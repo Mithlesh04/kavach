@@ -1,0 +1,88 @@
+schema = 1
+item = "destructuring"
+category = "types"
+about = "A pattern takes apart {what}."
+spec = "1.12, 2.9, 2.20, 2.21, 2.7, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "distinct, freeze, generics, tuple, record, list, list.last, optional"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["distinct-in-a-tuple", '''
+type UserId = distinct Int
+
+''', '''
+    const (id, name) = (UserId(7), "Anna")
+    print(id, name, id.value + 1)''', "7 Anna 8", "a tuple holding a distinct type, which prints as the value it holds"],
+  ["distinct-in-a-list-rest", '''
+type UserId = distinct Int
+
+''', '''
+    const [first, ...rest] = [UserId(1), UserId(2), UserId(3)]
+    print(first, rest)''', "1 [2, 3]", "a list of a distinct type into its first item and the rest"],
+  ["distinct-text-in-a-record", '''
+type Sku = distinct String
+
+type Line {
+    sku: Sku
+    qty: Int
+}
+
+''', '''
+    const Line(sku, qty) = Line(sku: Sku("A-17"), qty: 2)
+    print(`{sku} x{qty}`)''', "A-17 x2", "a record holding a distinct text, by its type's name"],
+  ["frozen-record", '''
+type Order {
+    id: Int
+    lines: [String]
+}
+
+''', '''
+    const order = Order(id: 7, lines: ["soda", "muffin"]).freeze()
+    const Order(id, lines) = order
+    print(id, lines)''', "7 [\"soda\", \"muffin\"]", "a frozen record: its parts read as they are"],
+  ["frozen-part-unfrozen-copy", '''
+type Order {
+    id: Int
+    lines: [String]
+}
+
+''', '''
+    const order = Order(id: 7, lines: ["soda"]).freeze()
+    const { lines } = order
+    let mine = lines.unfreeze()
+    mine.push("muffin")
+    print(lines, mine)''', "[\"soda\"] [\"soda\", \"muffin\"]", "a frozen record's list field, copied with `unfreeze()` before it changes"],
+  ["generic-function-list-rest", '''
+fn ends<T>(xs: [T]) -> (T?, T?) {
+    const [first, ...rest] = xs
+    (first, rest.last())
+}
+
+''', '''
+    print(ends([1, 2, 3]))
+    print(ends(["a"]))''', "(1, 3)\n(\"a\", none)", "a list of a type parameter in a generic function: the first item and the last of the rest, as optionals"],
+  ["generic-record-in-a-tuple", '''
+type Pair<A, B> {
+    left: A
+    right: B
+}
+
+fn flip<A, B>(tagged: (String, Pair<A, B>)) -> (String, B, A) {
+    const (tag, Pair(left, right)) = tagged
+    (tag, right, left)
+}
+
+''', '''
+    print(flip(("p", Pair(left: 1, right: 'k'))))''', "(\"p\", 'k', 1)", "a generic record inside a tuple, by its type's name"],
+  ["optional-list-items", "", '''
+    const slots: [Int?] = [none, 5]
+    const [first, second] = slots
+    print(first, second)''', "none 5", "a list whose items are optional: a `none` item gives `none`"],
+]

@@ -1,0 +1,63 @@
+schema = 1
+item = "destructuring"
+category = "types"
+about = "{bind} takes a {elem.type} out of {shape.what}, and it keeps its type and value."
+spec = "1.12, 2.1, 2.2, 2.3, 2.4, 2.9, 2.13, 2.14, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "const, let, tuple, record, list, dict, anonymous-record"
+strength = "pairwise"
+template = '''
+{shape.top}fn main() {
+{shape.make}    {bind} {shape.pattern} = {shape.value}
+    print(value)
+}
+'''
+expect_output = ["{elem.shown}"]
+
+# Each shape puts the value two levels down. A name taken out of a list item
+# or a dict value may be missing, so it is optional, or plain with a default
+# (1.12); print shows the value either way (1.11).
+[axes]
+elem = { from = "values" }
+bind = ["const", "let"]
+
+[[axes.shape]]
+name = "tuple-in-a-list"
+what = "a tuple inside a list, with a default for the tuple"
+top = ""
+make = "    const rows: [(Int, {elem.type})] = [(1, {elem.sample})]\n"
+pattern = "[(_, value) = (0, {elem.other})]"
+value = "rows"
+
+[[axes.shape]]
+name = "record-in-a-tuple"
+what = "a record taken apart by its type's name inside a tuple"
+top = "type Holder {\n    value: {elem.type}\n}\n\n"
+make = "    const pair = (\"a\", Holder(value: {elem.sample}))\n"
+pattern = "(_, Holder(value))"
+value = "pair"
+
+[[axes.shape]]
+name = "list-in-a-dict"
+what = "a list held as a dict's value, with a default for the item"
+top = ""
+make = "    const groups: {String: [{elem.type}]} = {\"main\": [{elem.sample}]}\n"
+pattern = "{{main: [value = {elem.other}]}}"
+value = "groups"
+
+[[axes.shape]]
+name = "anonymous-record-in-a-tuple"
+what = "an anonymous record inside a tuple, by field name"
+top = ""
+make = "    const pair: (Int, (id: Int, value: {elem.type})) = (1, (id: 7, value: {elem.sample}))\n"
+pattern = "(_, {{ value }})"
+value = "pair"
+
+[[axes.shape]]
+name = "record-in-a-record"
+what = "a record in braces inside a record's field"
+top = "type Holder {\n    value: {elem.type}\n}\n\ntype Box {\n    inner: Holder\n}\n\n"
+make = "    const box = Box(inner: Holder(value: {elem.sample}))\n"
+pattern = "{{ inner: {{ value }} }}"
+value = "box"

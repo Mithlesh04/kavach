@@ -1,0 +1,113 @@
+schema = 1
+item = "destructuring"
+category = "nest"
+about = "Patterns nested {what}."
+spec = "1.12, 2.2, 2.3, 2.4, 2.6, 2.7, 4.3, 4.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "for, match, if let, tuple, record, list, dict, optional, union, list.len"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["two-tuples-in-a-list", "", '''
+    const pairs = [("a", 1), ("b", 2)]
+    const [(key, count), ...rest] = pairs
+    print(key, count, rest)''', "a 1 [(\"b\", 2)]", "two levels: a tuple pattern inside a list pattern, the rest kept as tuples"],
+  ["two-tuples-in-a-dict", "", '''
+    const spans: {String: (Int, Int)} = {"am": (9, 12), "pm": (13, 17)}
+    const {am: (am_start, am_stop) = (0, 0), night: (night_start, night_stop) = (0, 0)} = spans
+    print(am_stop - am_start, night_stop - night_start)''', "3 0", "two levels: tuple patterns as a dict's values, each with a default for a missing key"],
+  ["three-record-list-tuple", '''
+type Order {
+    id: Int
+    lines: [(String, Int)]
+}
+
+''', '''
+    const order = Order(id: 7, lines: [("soda", 2), ("muffin", 1)])
+    const { id, lines: [(item, qty) = ("none", 0), ...more] } = order
+    print(id, item, qty, more.len())''', "7 soda 2 1", "three levels: a record, its list field, the list's first tuple"],
+  ["three-tuple-record-dict", '''
+type Server {
+    name: String
+    ports: {String: Int}
+}
+
+''', '''
+    const entry = ("eu", Server(name: "web1", ports: {"http": 8080}))
+    const (region, Server(name, ports: {http = 80, https = 443})) = entry
+    print(region, name, http, https)''', "eu web1 8080 443", "three levels: a tuple, a record by its type's name, a dict field with defaults"],
+  ["three-in-a-for", "", '''
+    const hours: {String: (Int, Int)} = {"mon": (9, 17), "sat": (10, 14)}
+    for (day, (opens, closes)) in hours {
+        print(day, closes - opens)
+    }''', "mon 8\nsat 4", "three levels in a `for`: a dict's pairs, each value a tuple"],
+  ["five-tuple-record-list-dict-tuple", '''
+type Shelf {
+    label: String
+    bins: [{String: (Int, Int)}]
+}
+
+''', '''
+    const store = ("north", Shelf(label: "A", bins: [{"soda": (3, 9)}]))
+    const (side, Shelf(label, bins: [{soda: (count, price) = (0, 0)}])) = store
+    print(side, label, count, price)''', "north A 3 9", "five levels: a tuple, a record by its type's name, a list, a dict, a tuple"],
+  ["five-tuple-record-list-union-optional", '''
+type Reading = Value(n: Int?) | Broken
+
+type Sensor {
+    name: String
+    readings: [Reading]
+}
+
+''', '''
+    const pair = (Sensor(name: "t1", readings: [Reading.Value(n: 4), Reading.Value(n: 7), Reading.Broken, Reading.Value(n: none)]), 2)
+    const ({ name, readings: [_, ...rest] }, factor) = pair
+    for reading in rest {
+        const shown = match reading {
+            Reading.Value(n) => if let v = n { `{v * factor}` } else { "empty" },
+            Reading.Broken => "broken",
+        }
+        print(`{name}: {shown}`)
+    }''', "t1: 14\nt1: broken\nt1: empty", "five levels: a tuple of a record, its list, the rest's union variants, and the optional each holds, read by `match` and `if let`"],
+  ["five-in-match-optional-variant-tuple-record-literal", '''
+type Point {
+    x: Int
+    y: Int
+}
+
+type Parcel = Full(item: (String, Point)) | Empty
+
+fn where_is(found: Parcel?) -> String {
+    match found {
+        Parcel.Full(item: (label, Point(x: 0, y))) => `{label} on the axis at {y}`,
+        Parcel.Full(item: (label, Point(x, y))) => `{label} at {x},{y}`,
+        Parcel.Empty => "empty",
+        none => "nothing",
+    }
+}
+
+''', '''
+    print(where_is(Parcel.Full(item: ("box", Point(x: 0, y: 4)))))
+    print(where_is(Parcel.Full(item: ("bag", Point(x: 2, y: 3)))))
+    print(where_is(Parcel.Empty))
+    print(where_is(none))''', "box on the axis at 4\nbag at 2,3\nempty\nnothing", "five levels in `match` arms: an optional, a variant, a tuple, a record, a literal field"],
+  ["records-inside-a-list-rest", '''
+type Point {
+    x: Int
+    y: Int
+}
+
+''', '''
+    const points = [Point(x: 1, y: 2), Point(x: 3, y: 4), Point(x: 5, y: 6)]
+    const [{ x, y }, ...others] = points
+    print(x, y)
+    for Point(x: ox, y: oy) in others {
+        print(ox * oy)
+    }''', "1 2\n12\n30", "two levels: a record pattern in braces as a list's first item, the records in the rest taken apart by a `for`"],
+]

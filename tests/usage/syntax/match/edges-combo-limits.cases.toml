@@ -1,0 +1,42 @@
+schema = 1
+item = "match"
+category = "edges"
+about = "A match on a {type} finds its smallest value, {min}, and its largest, {max}, by literal patterns, alone and inside a tuple."
+spec = "4.3, 2.1, 2.3, 2.9"
+since = "1.0.0"
+source = "ai"
+uses = "fn, for, tuple"
+template = '''
+fn which(value: {type}) -> String {
+    match (value, value) {
+        ({min}, _) => "smallest",
+        (_, {max}) => "largest",
+        _ => "between",
+    }
+}
+
+fn main() {
+    const values: [{type}] = [{min}, {max}, {mid}]
+    for value in values {
+        print(which(value))
+    }
+}
+'''
+expect_output = ["smallest", "largest", "between"]
+columns = ["case", "type", "min", "max", "mid"]
+rows = [
+  ["int8", "Int8", "-128", "127", "0"],
+  ["int16", "Int16", "-32768", "32767", "0"],
+  ["int32", "Int32", "-2147483648", "2147483647", "0"],
+  ["int", "Int", "-9223372036854775808", "9223372036854775807", "0"],
+  ["uint8", "UInt8", "0", "255", "7"],
+  ["uint16", "UInt16", "0", "65535", "7"],
+  ["uint32", "UInt32", "0", "4294967295", "7"],
+  ["uint64", "UInt64", "0", "18446744073709551615", "7"],
+  ["int-12-bits", "Int<bits: 12>", "-2048", "2047", "0"],
+  ["uint-12-bits", "UInt<bits: 12>", "0", "4095", "7"],
+  ["int-range-1-to-6", "Int<range: 1..=6>", "1", "6", "3"],
+  ["int-128-bits", "Int<bits: 128>", "-170141183460469231731687303715884105728", "170141183460469231731687303715884105727", "0"],
+  ["uint-256-bits", "UInt<bits: 256>", "0", "115792089237316195423570985008687907853269984665640564039457584007913129639935", "7"],
+  ["int-range-minus-3-to-3", "Int<range: -3..=3>", "-3", "3", "0"],
+]

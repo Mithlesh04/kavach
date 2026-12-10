@@ -1,0 +1,22 @@
+// Item: destructuring
+// Category: misuse
+// About: A name a nested pattern takes and never reads gets a warning, and the program still runs; `_` says the part is not needed.
+// Spec: 1.4, 1.12, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: const, tuple, list
+// Fix:
+//     fn main() {
+//         const row = ("soda", [3, 4])
+//         const (name, [_, second = 0]) = row
+//         print(name, second)
+//     }
+// expect warning
+// expect output: soda 4
+
+fn main() {
+    const row = ("soda", [3, 4])
+    const (name, [first, second = 0]) = row     // warning: unused
+    print(name, second)
+}

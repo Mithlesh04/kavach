@@ -1,0 +1,36 @@
+// Item: match
+// Category: misuse
+// About: An arm whose nested pattern is the same as an earlier arm's can never match, so it gets a warning, and the program still runs the earlier arm.
+// Spec: 4.3, 4.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, fn
+// Fix:
+//     fn place(pair: (Int, Int)) -> String {
+//         match pair {
+//             (0, y) => `on the y axis at {y}`,
+//             (x, y) => `{x},{y}`,
+//         }
+//     }
+//
+//     fn main() {
+//         print(place((0, 4)))
+//         print(place((2, 4)))
+//     }
+// expect warning
+// expect output: on the y axis at 4
+// expect output: 2,4
+
+fn place(pair: (Int, Int)) -> String {
+    match pair {
+        (0, y) => `on the y axis at {y}`,
+        (0, y) => `at the left edge, {y}`,      // warning: never-runs
+        (x, y) => `{x},{y}`,
+    }
+}
+
+fn main() {
+    print(place((0, 4)))
+    print(place((2, 4)))
+}

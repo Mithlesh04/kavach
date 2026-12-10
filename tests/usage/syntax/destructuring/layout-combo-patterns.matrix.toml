@@ -1,0 +1,142 @@
+schema = 1
+item = "destructuring"
+category = "layout"
+about = "{form.what}, written {lay.say}, takes the same parts."
+spec = "1.1, 1.2, 1.12, 4.3"
+since = "1.0.0"
+source = "ai"
+uses = "const, comments, tuple, record, list, dict"
+strength = "full"
+template = '''
+{form.top}fn main() {
+{form.make}    const {form.pattern} = {form.value}
+    print({form.read})
+}
+'''
+expect_output = ["{form.out}"]
+
+# 1.1: inside ( ) and [ ] a line break never ends a statement; inside { } a
+# line goes on only when it ends with `,` or `{`, so the brace layouts end
+# every line with one. A line may end with \r\n, and indentation may use
+# tabs. 1.2: a block comment may sit between any two tokens.
+[axes]
+
+[[axes.form]]
+name = "tuple"
+what = "A tuple pattern"
+top = ""
+make = ""
+pattern = "({lay.open}drink{lay.sep}count{lay.close})"
+value = "(\"soda\", 3)"
+read = "drink, count"
+out = "soda 3"
+
+[[axes.form]]
+name = "list-with-rest"
+what = "A list pattern with a rest"
+top = ""
+make = ""
+pattern = "[{lay.open}first{lay.sep}...rest{lay.close}]"
+value = "[1, 2, 3]"
+read = "first, rest"
+out = "1 [2, 3]"
+
+[[axes.form]]
+name = "record-in-braces"
+what = "A record pattern in braces"
+top = "type Item {\n    name: String\n    price: Int\n}\n\n"
+make = "    const item = Item(name: \"soda\", price: 3)\n"
+pattern = "{{{lay.bopen}name{lay.bsep}price: cost{lay.bclose}}}"
+value = "item"
+read = "name, cost"
+out = "soda 3"
+
+[[axes.form]]
+name = "dict-with-defaults"
+what = "A dict pattern with a default"
+top = ""
+make = "    const ports = {\"http\": 80}\n"
+pattern = "{{{lay.bopen}\"http\": http = 0{lay.bsep}https = 443{lay.bclose}}}"
+value = "ports"
+read = "http, https"
+out = "80 443"
+
+[[axes.form]]
+name = "record-by-its-type"
+what = "A record pattern with its type's name"
+top = "type Item {\n    name: String\n    price: Int\n}\n\n"
+make = "    const item = Item(name: \"soda\", price: 3)\n"
+pattern = "Item({lay.open}name{lay.sep}price{lay.close})"
+value = "item"
+read = "name, price"
+out = "soda 3"
+
+[[axes.form]]
+name = "nested"
+what = "A tuple holding a list pattern"
+top = ""
+make = ""
+pattern = "({lay.open}label{lay.sep}[first = 0{lay.sep}...rest]{lay.close})"
+value = "(\"a\", [4, 5, 6])"
+read = "label, first, rest"
+out = "a 4 [5, 6]"
+
+[[axes.lay]]
+name = "one-line"
+say = "on one line"
+open = ""
+sep = ", "
+close = ""
+bopen = " "
+bsep = ", "
+bclose = " "
+
+[[axes.lay]]
+name = "one-part-a-line"
+say = "one part a line, indented with spaces"
+open = "\n        "
+sep = ",\n        "
+close = "\n    "
+bopen = "\n        "
+bsep = ",\n        "
+bclose = ",\n    "
+
+[[axes.lay]]
+name = "tabs"
+say = "one part a line, indented with tabs"
+open = "\n\t\t"
+sep = ",\n\t\t"
+close = "\n\t"
+bopen = "\n\t\t"
+bsep = ",\n\t\t"
+bclose = ",\n\t"
+
+[[axes.lay]]
+name = "crlf"
+say = "one part a line, the pattern's lines ending in CR LF"
+open = "\r\n        "
+sep = ",\r\n        "
+close = "\r\n    "
+bopen = "\r\n        "
+bsep = ",\r\n        "
+bclose = ",\r\n    "
+
+[[axes.lay]]
+name = "block-comments"
+say = "on one line, with block comments between the parts"
+open = "/* parts */ "
+sep = ", /* then */ "
+close = " /* end */"
+bopen = " /* parts */ "
+bsep = ", /* then */ "
+bclose = " /* end */ "
+
+[[axes.lay]]
+name = "line-comments"
+say = "one part a line, each line ending in a line comment"
+open = " // parts\n        "
+sep = ", // next\n        "
+close = "\n    "
+bopen = " // parts\n        "
+bsep = ", // next\n        "
+bclose = ",\n    "

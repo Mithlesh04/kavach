@@ -1,0 +1,56 @@
+schema = 1
+item = "destructuring"
+category = "edges"
+about = "A nested pattern at an edge: {what}."
+spec = "1.12, 2.2, 2.3, 2.7, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "tuple, list, dict, record, optional"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["missing-part-takes-its-own-default", "", '''
+    const empty: [[Int]] = []
+    const [[low = 1, high = 2] = [3, 4]] = empty
+    print(low, high)''', "3 4", "the outer list is empty, so the part's own default `[3, 4]` is taken apart, not the names' defaults"],
+  ["present-part-empty-inside", "", '''
+    const grid: [[Int]] = [[]]
+    const [[first = 7]] = grid
+    print(first)''', "7", "the outer item is there but empty, so the inner name takes its default"],
+  ["missing-dict-inside-a-dict", "", '''
+    const settings: {String: {String: Int}} = {:}
+    const {db: {port, timeout = 30}} = settings
+    print(port, timeout)''', "none 30", "an empty dict: the inner name with no default is `none`, the one with a default gets it"],
+  ["rest-empty-inside-a-tuple", "", '''
+    const ([head, ...tail], n) = (["only"], 1)
+    print(head, tail, n)''', "only [] 1", "a rest inside a tuple, after the only item, is empty"],
+  ["underscore-at-every-level", "", '''
+    const (_, [_, (_, last)]) = (1, [(2, 3), (4, 5)])
+    print(last)''', "5", "`_` at each of three levels, one name kept"],
+  ["unicode-keys-nested", "", '''
+    const menu = {"日本語": {"café": 300}}
+    const {"日本語": {"café": price = 0}} = menu
+    print(price)''', "300", "keys in Japanese and with an accent, one dict inside another"],
+  ["rest-alone-in-a-record-field", '''
+type Post {
+    title: String
+    tags: [String]
+}
+
+''', '''
+    const post = Post(title: "Hello", tags: [])
+    const { title, tags: [...all] } = post
+    print(title, all, all.len())''', "Hello [] 0", "a rest alone in a record's empty list field"],
+  ["whole-number-key-holding-a-list", "", '''
+    const levels = {1: [9, 8], 2: [7]}
+    const {1: [best = 0, ...others], 3: [top = -1]} = levels
+    print(best, others, top)''', "9 [8] -1", "whole-number keys: one there holding a list, one missing whose item takes its default"],
+  ["six-names-in-one-tuple", "", '''
+    const (a, b, c, d, e, f) = (1, 2, 3, 4, 5, 6)
+    print(a + b + c + d + e + f)''', "21", "six names in one tuple pattern"],
+]

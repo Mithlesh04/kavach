@@ -1,0 +1,37 @@
+// Item: destructuring
+// Category: recipes
+// About: A small command router: a dict pattern takes each handler out of a route table, with a default for a route the table lacks, and a list pattern splits each line into a command and its argument.
+// Spec: 1.12, 3.4, 4.3, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: function-values, string.split, string.upper, string.len, for, match, dict
+// expect output: HELLO
+// expect output: 5
+// expect output: no handler for host
+
+fn shout(arg: String) -> String {
+    arg.upper()
+}
+
+fn count(arg: String) -> String {
+    `{arg.len()}`
+}
+
+fn unknown(arg: String) -> String {
+    `no handler for {arg}`
+}
+
+fn main() {
+    const routes: {String: fn(String) -> String} = {"shout": shout, "count": count}
+    const {shout: on_shout = unknown, count: on_count = unknown, ping: on_ping = unknown} = routes
+    for line in ["shout hello", "count hello", "ping host"] {
+        const [command = "", arg = ""] = line.split(" ")
+        const handler = match command {
+            "shout" => on_shout,
+            "count" => on_count,
+            _ => on_ping,
+        }
+        print(handler(arg))
+    }
+}

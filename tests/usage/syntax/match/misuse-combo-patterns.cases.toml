@@ -1,0 +1,99 @@
+schema = 1
+item = "match"
+category = "misuse"
+about = "A match with nested patterns is refused when {say}."
+spec = "4.3, 2.6, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "union, record, tuple"
+template = '''
+{top}{code}
+
+fn main() {
+    print(describe({arg}))
+}
+'''
+fix = '''
+{top}{fixed}
+
+fn main() {
+    print(describe({arg}))
+}
+'''
+expect_compile_error = true
+columns = ["wrong", "say", "top", "arg", "code", "fixed"]
+rows = [
+  ["nested-variant-missing", "the arms cover one variant of the shape inside `Full` but not the other", "type Shape = Circle(radius: Int) | Square(side: Int)\n\ntype Parcel = Full(item: Shape) | Empty\n\n", "Parcel.Empty", '''
+fn describe(p: Parcel) -> String {
+    match p {      // error: not-covered
+        Parcel.Full(item: Shape.Circle(radius)) => `circle {radius}`,
+        Parcel.Empty => "empty",
+    }
+}''', '''
+fn describe(p: Parcel) -> String {
+    match p {
+        Parcel.Full(item: Shape.Circle(radius)) => `circle {radius}`,
+        Parcel.Full(item: Shape.Square(side)) => `square {side}`,
+        Parcel.Empty => "empty",
+    }
+}'''],
+  ["tuple-of-bools-missing-a-pair", "the arms on a tuple of two `Bool`s miss `(false, false)`", "", "(true, false)", '''
+fn describe(pair: (Bool, Bool)) -> String {
+    match pair {      // error: not-covered
+        (true, true) => "both",
+        (true, false) => "first",
+        (false, true) => "second",
+    }
+}''', '''
+fn describe(pair: (Bool, Bool)) -> String {
+    match pair {
+        (true, true) => "both",
+        (true, false) => "first",
+        (false, true) => "second",
+        (false, false) => "neither",
+    }
+}'''],
+  ["ranges-in-a-field-not-covering", "ranges in a variant's field leave some numbers out", "type Point {\n    x: Int\n    y: Int\n}\n\ntype Event = Click(at: Point) | Scroll(by: Int)\n\n", "Event.Scroll(by: 4)", '''
+fn describe(e: Event) -> String {
+    match e {      // error: not-covered
+        Event.Click(at: Point(x, y)) => `click {x},{y}`,
+        Event.Scroll(by: 0..=10) => "small",
+        Event.Scroll(by: 11..=100) => "large",
+    }
+}''', '''
+fn describe(e: Event) -> String {
+    match e {
+        Event.Click(at: Point(x, y)) => `click {x},{y}`,
+        Event.Scroll(by: 0..=10) => "small",
+        Event.Scroll(by) => `scroll {by}`,
+    }
+}'''],
+  ["variant-without-its-union-inside-a-variant", "a variant inside another is written without its union's name", "type Shape = Circle(radius: Int) | Square(side: Int)\n\ntype Parcel = Full(item: Shape) | Empty\n\n", "Parcel.Empty", '''
+fn describe(p: Parcel) -> String {
+    match p {
+        Parcel.Full(item: Circle(radius)) => `circle {radius}`,      // error: variant
+        Parcel.Full(item: _) => "other",
+        Parcel.Empty => "empty",
+    }
+}''', '''
+fn describe(p: Parcel) -> String {
+    match p {
+        Parcel.Full(item: Shape.Circle(radius)) => `circle {radius}`,
+        Parcel.Full(item: _) => "other",
+        Parcel.Empty => "empty",
+    }
+}'''],
+  ["field-name-beside-a-place-inside-a-variant", "a record pattern inside a variant mixes a field's name with a name taken by place", "type Point {\n    x: Int\n    y: Int\n}\n\ntype Event = Click(at: Point) | Scroll(by: Int)\n\n", "Event.Scroll(by: 4)", '''
+fn describe(e: Event) -> String {
+    match e {
+        Event.Click(at: Point(y, b)) => `click {b},{y}`,      // error: arguments
+        Event.Scroll(by) => `scroll {by}`,
+    }
+}''', '''
+fn describe(e: Event) -> String {
+    match e {
+        Event.Click(at: Point(y, x: b)) => `click {b},{y}`,
+        Event.Scroll(by) => `scroll {by}`,
+    }
+}'''],
+]

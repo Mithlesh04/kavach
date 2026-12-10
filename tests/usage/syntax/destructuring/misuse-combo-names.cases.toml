@@ -1,0 +1,108 @@
+schema = 1
+item = "destructuring"
+category = "misuse"
+about = "Names a nested pattern gives are refused when {say}."
+spec = "1.12, 1.4, 4.3, 4.4, 2.7, 2.20, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "const, let, for, match, record, tuple, dict, optional, freeze, unfreeze"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+fix = '''
+{top}fn main() {
+{fixed}
+}
+'''
+expect_compile_error = true
+columns = ["wrong", "say", "top", "body", "fixed"]
+rows = [
+  ["nested-field-missing", "a nested record pattern takes a field its record doesn't have", '''
+type Address {
+    city: String
+}
+
+type User {
+    name: String
+    home: Address
+}
+
+''', '''
+    const user = User(name: "Anna", home: Address(city: "Rome"))
+    const { name, home: { zip } } = user      // error: no-field
+    print(name, zip)''', '''
+    const user = User(name: "Anna", home: Address(city: "Rome"))
+    const { name, home: { city } } = user
+    print(name, city)'''],
+  ["const-name-changed", "a name a `const` tuple pattern gave is changed", "", '''
+    const (low, high) = (1, 9)
+    low = 2      // error: cannot-change
+    print(low, high)''', '''
+    let (low, high) = (1, 9)
+    low = 2
+    print(low, high)'''],
+  ["for-name-changed", "a name a `for` tuple pattern gave is changed", "", '''
+    for (item, count) in [("soda", 2)] {
+        count += 1      // error: cannot-change
+        print(item, count)
+    }''', '''
+    for (item, count) in [("soda", 2)] {
+        const more = count + 1
+        print(item, more)
+    }'''],
+  ["match-name-changed", "a name a `match` arm's tuple pattern gave is changed", "", '''
+    const pair = (2, 3)
+    match pair {
+        (first, second) => {
+            first = second      // error: cannot-change
+            print(first)
+        },
+    }''', '''
+    const pair = (2, 3)
+    match pair {
+        (_, second) => print(second),
+    }'''],
+  ["nested-optional-used-as-a-number", "a name from a nested dict pattern may be missing, so it is optional and can't be added to", "", '''
+    const settings: {String: {String: Int}} = {"server": {"port": 8080}}
+    const {server: {port}} = settings
+    print(port + 1)      // error: type-mismatch''', '''
+    const settings: {String: {String: Int}} = {"server": {"port": 8080}}
+    const {server: {port = 80}} = settings
+    print(port + 1)'''],
+  ["underscore-read", "`_`, which throws a part away, is read as if it were a name", "", '''
+    const (_, second) = (1, 2)
+    print(_, second)      // error: check''', '''
+    const (_first, second) = (1, 2)
+    print(_first, second)'''],
+  ["field-name-beside-a-place", "a record pattern with its type's name mixes a field's name with a name taken by place", '''
+type Point {
+    x: Int
+    y: Int
+}
+
+''', '''
+    const p = Point(x: 1, y: 2)
+    const Point(y, b) = p      // error: arguments
+    print(y, b)''', '''
+    const p = Point(x: 1, y: 2)
+    const Point(y, x: b) = p
+    print(y, b)'''],
+  ["frozen-part-changed", "a part taken out of a frozen record is changed", '''
+type Order {
+    id: Int
+    lines: [String]
+}
+
+''', '''
+    const order = Order(id: 7, lines: ["soda"]).freeze()
+    let Order(id, lines) = order
+    lines.push("muffin")      // error: type-mismatch
+    print(id, lines)''', '''
+    const order = Order(id: 7, lines: ["soda"]).freeze()
+    const Order(id, lines) = order
+    let mine = lines.unfreeze()
+    mine.push("muffin")
+    print(id, mine)'''],
+]

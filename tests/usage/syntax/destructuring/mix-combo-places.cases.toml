@@ -1,0 +1,133 @@
+schema = 1
+item = "destructuring"
+category = "mix"
+about = "A nested pattern {what}."
+spec = "1.12, 4.2, 4.3, 4.4, 5.1, 5.3, 9.1, 9.10, 3.3, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "for, match, select, catch, fail, if let, lambda, list.map, spawn, task.wait, sender.put, receiver.take, tuple, record, union, dict, list.sum"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["for-tuple-holding-a-record", '''
+type Point {
+    x: Int
+    y: Int
+}
+
+''', '''
+    const marks = [("start", Point(x: 0, y: 0)), ("end", Point(x: 3, y: 4))]
+    for (label, Point(x, y)) in marks {
+        print(`{label}: {x + y}`)
+    }''', "start: 0\nend: 7", "in a `for`: a tuple holding a record taken apart by its type's name"],
+  ["match-arm-tuple-holding-a-record", '''
+type Point {
+    x: Int
+    y: Int
+}
+
+fn describe(pair: (Int, Point)) -> String {
+    match pair {
+        (0, Point(x, y)) => `row 0 at {x},{y}`,
+        (row, Point(x: px, y: _)) => `row {row} at x {px}`,
+    }
+}
+
+''', '''
+    print(describe((0, Point(x: 1, y: 2))))
+    print(describe((5, Point(x: 8, y: 9))))''', "row 0 at 1,2\nrow 5 at x 8", "in `match` arms: a tuple with a literal or a name, holding a record pattern by place or by name"],
+  ["select-arm-tuple-holding-a-record", '''
+type Point {
+    x: Int
+    y: Int
+}
+
+''', '''
+    const (send, receive) = Channel<(String, Point)>(capacity: 1)
+    send.put(("tile", Point(x: 2, y: 5)))
+    select {
+        Taken.Item((label, Point(x, y))) = receive.take() => print(`{label} {x * y}`),
+    }''', "tile 10", "in a `select` arm: `Taken.Item` holding a tuple that holds a record pattern, each fitting every value"],
+  ["catch-handler-matches-a-record-in-a-variant", '''
+type Spot {
+    line: Int
+    column: Int
+}
+
+type LoadError = Missing(name: String) | Bad(at: Spot)
+
+fn load(text: String) -> Int ! LoadError {
+    if text.is_empty() {
+        fail LoadError.Missing(name: "config")
+    }
+    Int(text) catch _ => fail LoadError.Bad(at: Spot(line: 3, column: text.len()))
+}
+
+''', '''
+    for text in ["", "4x", "12"] {
+        const n = load(text) catch e => match e {
+            LoadError.Missing(name) => {
+                print(`missing {name}`)
+                0
+            },
+            LoadError.Bad(at: Spot(line, column)) => {
+                print(`bad at {line}:{column}`)
+                -1
+            },
+        }
+        print(n)
+    }''', "missing config\n0\nbad at 3:2\n-1\n12", "after a `catch` name: the error matched by a variant holding a record pattern"],
+  ["if-let-then-a-tuple", '''
+fn lookup(code: String) -> (String, Int)? {
+    if code == "DE" { ("Berlin", 3) } else { none }
+}
+
+''', '''
+    for code in ["DE", "XX"] {
+        if let found = lookup(code) {
+            const (city, rank) = found
+            print(`{city} {rank}`)
+        } else {
+            print(`{code}: unknown`)
+        }
+    }''', "Berlin 3\nXX: unknown", "inside an `if let` block: the value `if let` gave is a tuple, taken apart by `const`"],
+  ["lambda-body-dict-defaults", "", '''
+    const orders: [{String: Int}] = [{"qty": 2, "price": 5}, {"price": 7}]
+    print(orders.map(order => {
+        const {qty = 1, price = 0} = order
+        qty * price
+    }))''', "[10, 7]", "in a lambda's body: each dict taken apart with defaults"],
+  ["spawned-record-by-its-type", '''
+type Stats {
+    count: Int
+    total: Int
+}
+
+fn stats(xs: [Int]) -> Stats {
+    Stats(count: xs.len(), total: xs.sum(x => x))
+}
+
+''', '''
+    const task = spawn stats([3, 4, 5])
+    const Stats(count, total) = task.wait() catch Stats(count: 0, total: 0)
+    print(count, total)''', "3 12", "on what a task gives: a record taken apart by its type's name"],
+  ["let-in-a-match-arm", '''
+type Shape = Square(side: Int) | Box(size: (Int, Int, Int))
+
+''', '''
+    for shape in [Shape.Square(side: 3), Shape.Box(size: (2, 3, 4))] {
+        const volume = match shape {
+            Shape.Square(side) => side * side,
+            Shape.Box(size) => {
+                let (w, h, d) = size
+                w * h * d
+            },
+        }
+        print(volume)
+    }''', "9\n24", "in a `match` arm's block: a `let` taking a three-part tuple payload apart"],
+]

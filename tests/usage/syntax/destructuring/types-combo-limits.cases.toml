@@ -1,0 +1,18 @@
+schema = 1
+item = "destructuring"
+category = "types"
+about = "A tuple holding a list takes a {type}'s smallest value, {min}, and its largest, {max}, apart unchanged."
+spec = "1.12, 2.1, 2.9, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "const, tuple, list"
+template = '''
+fn main() {
+    const pair: ({type}, [{type}]) = ({min}, [{max}])
+    const (low, [high = {min}]) = pair
+    print(low, high)
+}
+'''
+expect_output = ["{min} {max}"]
+rows_from = "values"
+where = { family = ["int", "sized"] }

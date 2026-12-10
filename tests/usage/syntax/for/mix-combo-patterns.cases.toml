@@ -1,0 +1,65 @@
+schema = 1
+item = "for"
+category = "mix"
+about = "The loop's name is a nested pattern: {what}."
+spec = "4.4, 1.12, 4.3, 2.2, 2.3, 2.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "destructuring, tuple, record, dict, list.enumerate"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["enumerate-of-tuples", "", '''
+    const menu = [("soda", 3), ("muffin", 4)]
+    for (i, (item, price)) in menu.enumerate() {
+        print(i, item, price)
+    }''', "0 soda 3\n1 muffin 4", "a tuple inside the pair `enumerate` gives"],
+  ["record-with-a-tuple-field", '''
+type Line {
+    item: (String, Int)
+    price: Int
+}
+
+''', '''
+    const lines = [Line(item: ("soda", 2), price: 3), Line(item: ("tea", 1), price: 5)]
+    for Line(item: (name, qty), price) in lines {
+        print(name, qty * price)
+    }''', "soda 6\ntea 5", "a record by its type's name, one field taken apart as a tuple"],
+  ["records-inside-a-record", '''
+type Point {
+    x: Int
+    y: Int
+}
+
+type Segment {
+    from: Point
+    to: Point
+}
+
+''', '''
+    const segments = [Segment(from: Point(x: 1, y: 0), to: Point(x: 4, y: 0))]
+    for Segment(from: Point(x: x1, y: _), to: Point(x: x2, y: _)) in segments {
+        print(x2 - x1)
+    }''', "3", "records by their type's names, one inside another, with `_` for the parts not needed"],
+  ["dict-of-records", '''
+type Stock {
+    count: Int
+    price: Int
+}
+
+''', '''
+    const stock = {"soda": Stock(count: 4, price: 3), "tea": Stock(count: 0, price: 5)}
+    for (name, Stock(count, price)) in stock {
+        print(`{name}: {count * price}`)
+    }''', "soda: 12\ntea: 0", "a dict's pairs, each value a record taken apart by its type's name, in the order added"],
+  ["tuple-of-tuples-with-underscore", "", '''
+    const routes = [(("Paris", "Rome"), 1420), (("Lisbon", "Berlin"), 2310)]
+    for ((from, _), distance) in routes {
+        print(from, distance)
+    }''', "Paris 1420\nLisbon 2310", "a tuple inside a tuple, `_` for one part"],
+]

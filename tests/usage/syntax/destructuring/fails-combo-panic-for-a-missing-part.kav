@@ -1,0 +1,21 @@
+// Item: destructuring
+// Category: fails
+// About: A list pattern never fails itself, but a name it leaves `none` may be read with `?? panic(…)`, which stops the program with that message.
+// Spec: 1.12, 2.7, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, operator.default, panic
+// expect output: 9
+// expect panic: no closing hour
+
+fn parts(text: String) -> [String] {
+    text.split("-")
+}
+
+fn main() {
+    const [opens, closes] = parts("9")
+    print(opens ?? "?")
+    const last = closes ?? panic("no closing hour")
+    print(last)
+}

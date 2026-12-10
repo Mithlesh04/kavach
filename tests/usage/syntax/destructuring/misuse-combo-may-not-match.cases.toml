@@ -1,0 +1,124 @@
+schema = 1
+item = "destructuring"
+category = "misuse"
+about = "{say} may not match, nested in a `const` or `let` pattern, so it is refused with the advice to use `match`."
+spec = "1.12, 4.3, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "const, let, match, union, optional, tuple, record, list, dict"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+fix = '''
+{top}fn main() {
+{fixed}
+}
+'''
+expect_compile_error = true
+columns = ["wrong", "say", "top", "body", "fixed"]
+rows = [
+  ["variant-in-a-list", "A union variant as a list's item", '''
+type Shape = Circle(radius: Int) | Square(side: Int)
+
+''', '''
+    const shapes = [Shape.Circle(radius: 2)]
+    const [Shape.Circle(radius)] = shapes      // error: check
+    print(radius)''', '''
+    const shapes = [Shape.Circle(radius: 2)]
+    for shape in shapes {
+        match shape {
+            Shape.Circle(radius) => print(radius),
+            Shape.Square(side) => print(side),
+        }
+    }'''],
+  ["text-literal-as-a-dict-value", "A text literal as a dict's value", "", '''
+    const settings = {"mode": "fast", "level": "3"}
+    const {mode: "fast", level} = settings      // error: check
+    print(level)''', '''
+    const settings = {"mode": "fast", "level": "3"}
+    const {mode, level} = settings
+    if mode == "fast" {
+        print(level)
+    }'''],
+  ["range-as-a-record-field", "A range as a record's field", '''
+type Point {
+    x: Int
+    y: Int
+}
+
+''', '''
+    const p = Point(x: 4, y: 2)
+    const Point(x: 0..=9, y) = p      // error: check
+    print(y)''', '''
+    const p = Point(x: 4, y: 2)
+    const Point(x, y) = p
+    print(x, y)'''],
+  ["none-in-a-tuple", "`none` as a tuple's part", "", '''
+    const found: Int? = none
+    const (label, none) = ("Anna", found)      // error: check
+    print(label)''', '''
+    const found: Int? = none
+    const (label, count) = ("Anna", found)
+    print(label, count ?? 0)'''],
+  ["record-type-on-an-optional-in-a-tuple", "A record pattern with its type's name on an optional tuple part", '''
+type Point {
+    x: Int
+    y: Int
+}
+
+''', '''
+    const maybe: Point? = Point(x: 1, y: 2)
+    const (tag, Point(x, y)) = ("p", maybe)      // error: check
+    print(tag, x, y)''', '''
+    const maybe: Point? = Point(x: 1, y: 2)
+    const (tag, found) = ("p", maybe)
+    if let point = found {
+        const Point(x, y) = point
+        print(tag, x, y)
+    }'''],
+  ["variant-in-a-record-field", "A union variant as a record's field, in braces", '''
+type Shape = Circle(radius: Int) | Square(side: Int)
+
+type Slot {
+    shape: Shape
+}
+
+''', '''
+    const slot = Slot(shape: Shape.Square(side: 3))
+    let { shape: Shape.Square(side) } = slot      // error: check
+    print(side)''', '''
+    const slot = Slot(shape: Shape.Square(side: 3))
+    const { shape } = slot
+    match shape {
+        Shape.Square(side) => print(side),
+        Shape.Circle(radius) => print(radius),
+    }'''],
+  ["number-literal-in-a-nested-list", "A number literal inside a nested list", "", '''
+    const grid = [[1, 2], [0, 5]]
+    const [_, [0, y]] = grid      // error: check
+    print(y)''', '''
+    const grid = [[1, 2], [0, 5]]
+    const [_, [_, y]] = grid
+    print(y)'''],
+  ["bool-literal-in-a-tuple", "A `Bool` literal as a tuple's part", '''
+fn ready() -> Bool {
+    true
+}
+
+''', '''
+    const (true, label) = (ready(), "go")      // error: check
+    print(label)''', '''
+    const (is_ready, label) = (ready(), "go")
+    if is_ready {
+        print(label)
+    }'''],
+  ["char-literal-in-a-tuple", "A `Char` literal as a tuple's part", "", '''
+    const pair = ('a', "bc")
+    const ('a', rest) = pair      // error: check
+    print(rest)''', '''
+    const pair = ('a', "bc")
+    const (_, rest) = pair
+    print(rest)'''],
+]

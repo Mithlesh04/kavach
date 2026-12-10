@@ -1,0 +1,152 @@
+schema = 1
+item = "destructuring"
+category = "mix"
+about = "{bind} takes {form.what} apart in one statement."
+spec = "1.12, 1.4, 2.2, 2.3, 2.4, 2.7, 2.14, 4.3, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "const, let, tuple, record, list, dict, optional"
+strength = "full"
+template = '''
+{form.top}fn main() {
+{form.make}    {bind} {form.pattern} = {form.value}
+    print({form.read})
+}
+'''
+expect_output = ["{form.out}"]
+
+# Every form 1.12 gives, under `const` and under `let` (1.12: "With `let`,
+# the names are variables; with `const`, they never change"). A `let` never
+# changed gets no warning (1.4).
+[axes]
+bind = ["const", "let"]
+
+[[axes.form]]
+name = "tuple"
+what = "a tuple, by position"
+top = ""
+make = "    const pair = (\"soda\", 3)\n"
+pattern = "(drink, count)"
+value = "pair"
+read = "drink, count"
+out = "soda 3"
+
+[[axes.form]]
+name = "tuple-skip"
+what = "a tuple, skipping a part with `_`"
+top = ""
+make = "    const pair = (\"soda\", 3)\n"
+pattern = "(_, count)"
+value = "pair"
+read = "count"
+out = "3"
+
+[[axes.form]]
+name = "record-shorthand"
+what = "a record, each field by its own name"
+top = "type Item {\n    name: String\n    price: Int\n}\n\n"
+make = "    const item = Item(name: \"soda\", price: 3)\n"
+pattern = "{{ name, price }}"
+value = "item"
+read = "name, price"
+out = "soda 3"
+
+[[axes.form]]
+name = "record-rename"
+what = "a record, each field under another name"
+top = "type Item {\n    name: String\n    price: Int\n}\n\n"
+make = "    const item = Item(name: \"soda\", price: 3)\n"
+pattern = "{{ name: label, price: cost }}"
+value = "item"
+read = "label, cost"
+out = "soda 3"
+
+[[axes.form]]
+name = "record-default"
+what = "a record whose `none` field takes a default"
+top = "type Contact {\n    name: String\n    city: String?\n}\n\n"
+make = "    const contact = Contact(name: \"Anna\", city: none)\n"
+pattern = "{{ name, city = \"Lisbon\" }}"
+value = "contact"
+read = "name, city"
+out = "Anna Lisbon"
+
+[[axes.form]]
+name = "record-type-by-place"
+what = "a record by its type's name, the fields by place"
+top = "type Item {\n    name: String\n    price: Int\n}\n\n"
+make = "    const item = Item(name: \"soda\", price: 3)\n"
+pattern = "Item(label, cost)"
+value = "item"
+read = "label, cost"
+out = "soda 3"
+
+[[axes.form]]
+name = "record-type-by-name"
+what = "a record by its type's name, the fields by name"
+top = "type Item {\n    name: String\n    price: Int\n}\n\n"
+make = "    const item = Item(name: \"soda\", price: 3)\n"
+pattern = "Item(price: cost, name)"
+value = "item"
+read = "name, cost"
+out = "soda 3"
+
+[[axes.form]]
+name = "anonymous-record"
+what = "an anonymous record, by field name"
+top = ""
+make = "    const bounds = (lo: 2, hi: 9)\n"
+pattern = "{{ lo, hi }}"
+value = "bounds"
+read = "hi - lo"
+out = "7"
+
+[[axes.form]]
+name = "list-rest"
+what = "a list into its first item and the rest"
+top = ""
+make = "    const names = [\"Anna\", \"Liam\", \"Kenji\"]\n"
+pattern = "[first, ...others]"
+value = "names"
+read = "first, others"
+out = "Anna [\"Liam\", \"Kenji\"]"
+
+[[axes.form]]
+name = "list-defaults"
+what = "a list shorter than the pattern, with defaults"
+top = ""
+make = "    const scores: [Int] = [7]\n"
+pattern = "[low = 0, high = 10]"
+value = "scores"
+read = "low, high"
+out = "7 10"
+
+[[axes.form]]
+name = "dict-defaults"
+what = "a dict by bare names, a missing key taking its default"
+top = ""
+make = "    const ports = {\"http\": 80}\n"
+pattern = "{{ http = 0, https = 443 }}"
+value = "ports"
+read = "http, https"
+out = "80 443"
+
+[[axes.form]]
+name = "dict-whole-number-keys"
+what = "a dict whose keys are whole numbers, one missing"
+top = ""
+make = "    const words = {1: \"one\", 7: \"seven\"}\n"
+pattern = "{{ 7: seven, 2: two }}"
+value = "words"
+read = "seven, two"
+out = "seven none"
+
+[[axes.form]]
+name = "nested"
+what = "a tuple holding a list, the list taken apart in its place"
+top = ""
+make = "    const row = (\"a\", [4, 5, 6])\n"
+pattern = "(label, [first = 0, ...rest])"
+value = "row"
+read = "label, first, rest"
+out = "a 4 [5, 6]"

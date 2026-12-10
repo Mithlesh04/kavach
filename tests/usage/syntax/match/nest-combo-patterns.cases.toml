@@ -1,0 +1,125 @@
+schema = 1
+item = "match"
+category = "nest"
+about = "Patterns nested in a match's arms: {what}."
+spec = "4.3, 5.1, 5.4, 2.3, 2.4, 2.6, 2.7, 1.12, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "union, record, tuple, optional, fail, for, destructuring"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["tuple-of-a-variant-and-a-bool", '''
+type Light = Red | Amber | Green
+
+fn action(pair: (Light, Bool)) -> String {
+    match pair {
+        (Light.Green, _) => "go",
+        (Light.Amber, true) => "brake",
+        (Light.Amber, false) => "go on",
+        (Light.Red, _) => "stop",
+    }
+}
+
+''', '''
+    print(action((Light.Amber, true)))
+    print(action((Light.Amber, false)))
+    print(action((Light.Red, true)))
+    print(action((Light.Green, false)))''', "brake\ngo on\nstop\ngo", "a tuple of a variant and a `Bool` literal, the arms covering every pair between them"],
+  ["record-in-a-variant-with-literal-guard-and-range", '''
+type Point {
+    x: Int
+    y: Int
+}
+
+type Event = Click(at: Point) | Key(name: String) | Scroll(by: Int)
+
+fn describe(e: Event) -> String {
+    match e {
+        Event.Click(at: Point(x: 0, y: 0)) => "corner click",
+        Event.Click(at: Point(x, y)) if x == y => `diagonal click at {x}`,
+        Event.Click(at: Point(x, y)) => `click at {x},{y}`,
+        Event.Key(name: "q") => "quit",
+        Event.Key(name) => `key {name}`,
+        Event.Scroll(by: 1..=10) => "small scroll",
+        Event.Scroll(by) => `scroll {by}`,
+    }
+}
+
+''', '''
+    const events = [
+        Event.Click(at: Point(x: 0, y: 0)),
+        Event.Click(at: Point(x: 3, y: 3)),
+        Event.Click(at: Point(x: 1, y: 2)),
+        Event.Key(name: "q"),
+        Event.Key(name: "a"),
+        Event.Scroll(by: 4),
+        Event.Scroll(by: 40),
+    ]
+    for e in events {
+        print(describe(e))
+    }''', "corner click\ndiagonal click at 3\nclick at 1,2\nquit\nkey a\nsmall scroll\nscroll 40", "a record pattern inside a variant, with literals, a guard and a range in its fields"],
+  ["optional-name-arm-then-a-tuple", '''
+fn label(found: (String, Int)?) -> String {
+    match found {
+        none => "missing",
+        pair => {
+            const (name, count) = pair
+            `{name}: {count}`
+        },
+    }
+}
+
+''', '''
+    print(label(("soda", 3)))
+    print(label(none))''', "soda: 3\nmissing", "a name arm after `none` takes the tuple inside the optional, then `const` takes it apart"],
+  ["ok-and-err-holding-tuples-and-variants", '''
+type FetchError = Timeout(after: Int) | Status(code: Int)
+
+fn fetch(code: Int) -> (String, Int) ! FetchError {
+    if code == 0 {
+        fail FetchError.Timeout(after: 30)
+    }
+    if code >= 400 {
+        fail FetchError.Status(code: code)
+    }
+    ("ok", code)
+}
+
+''', '''
+    for code in [200, 0, 404, 503, 204] {
+        const text = match fetch(code) {
+            ok((body, 200)) => `fine: {body}`,
+            ok((_, other)) => `odd {other}`,
+            err(FetchError.Timeout(after)) => `timed out after {after}`,
+            err(FetchError.Status(code: 500..=599)) => "server error",
+            err(FetchError.Status(code: c)) => `client error {c}`,
+        }
+        print(text)
+    }''', "fine: ok\ntimed out after 30\nclient error 404\nserver error\nodd 204", "`ok` holding a tuple with a literal part, and `err` holding variants with a range in a field"],
+  ["record-holding-a-tuple-and-a-variant", '''
+type Size = Small | Large
+
+type Parcel {
+    dims: (Int, Int)
+    size: Size
+}
+
+fn fee(p: Parcel) -> Int {
+    match p {
+        Parcel(dims: (0, _), size: _) => 0,
+        Parcel(dims: (w, h), size: Size.Large) => w * h * 2,
+        Parcel(dims: (w, h), size: Size.Small) => w * h,
+    }
+}
+
+''', '''
+    print(fee(Parcel(dims: (0, 9), size: Size.Large)))
+    print(fee(Parcel(dims: (2, 3), size: Size.Large)))
+    print(fee(Parcel(dims: (2, 3), size: Size.Small)))''', "0\n12\n6", "a record pattern by field name holding a tuple with a literal and a variant"],
+]

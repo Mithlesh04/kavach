@@ -1,0 +1,84 @@
+schema = 1
+item = "for"
+category = "misuse"
+about = "A for loop whose pattern holds {say} may not match every item, so it is refused with the advice to use `match` inside the loop."
+spec = "4.4, 1.12, 4.3, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "destructuring, match, union, tuple, record, optional"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+fix = '''
+{top}fn main() {
+{fixed}
+}
+'''
+expect_compile_error = true
+columns = ["wrong", "say", "top", "body", "fixed"]
+rows = [
+  ["variant-inside-a-tuple", "a union variant inside a tuple", '''
+type Shape = Circle(radius: Int) | Square(side: Int)
+
+''', '''
+    const pairs = [(1, Shape.Circle(radius: 2)), (2, Shape.Square(side: 3))]
+    for (n, Shape.Circle(radius)) in pairs {      // error: check
+        print(n, radius)
+    }''', '''
+    const pairs = [(1, Shape.Circle(radius: 2)), (2, Shape.Square(side: 3))]
+    for (n, shape) in pairs {
+        match shape {
+            Shape.Circle(radius) => print(n, radius),
+            Shape.Square(side) => print(n, side),
+        }
+    }'''],
+  ["literal-inside-a-tuple", "a number literal inside a tuple", "", '''
+    const pairs = [("soda", 0), ("tea", 2)]
+    for (name, 0) in pairs {      // error: check
+        print(name)
+    }''', '''
+    const pairs = [("soda", 0), ("tea", 2)]
+    for (name, count) in pairs {
+        match count {
+            0 => print(name),
+            _ => {},
+        }
+    }'''],
+  ["record-type-on-optional-items", "a record pattern with its type's name, on items that may be `none`", '''
+type Point {
+    x: Int
+    y: Int
+}
+
+''', '''
+    const points: [Point?] = [Point(x: 1, y: 2), none]
+    for Point(x, y) in points {      // error: check
+        print(x + y)
+    }''', '''
+    const points: [Point?] = [Point(x: 1, y: 2), none]
+    for found in points {
+        if let point = found {
+            const Point(x, y) = point
+            print(x + y)
+        }
+    }'''],
+  ["range-in-a-record-field", "a range in a record's field", '''
+type Point {
+    x: Int
+    y: Int
+}
+
+''', '''
+    const points = [Point(x: 1, y: 2)]
+    for Point(x: 0..=9, y) in points {      // error: check
+        print(y)
+    }''', '''
+    const points = [Point(x: 1, y: 2)]
+    for Point(x, y) in points {
+        if 0 <= x and x <= 9 {
+            print(y)
+        }
+    }'''],
+]

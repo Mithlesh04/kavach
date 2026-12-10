@@ -1,0 +1,141 @@
+schema = 1
+item = "destructuring"
+category = "mix"
+about = "Functions as values, {what}, are taken apart by a pattern and called."
+spec = "1.12, 3.3, 3.4, 2.9, 2.14, 4.3, 4.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "function-values, lambda, generics, tuple, record, anonymous-record, list, dict, union, match, for, list.map, list.len, string.upper, string.lower, list.first, list.last"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["one-named-function-from-a-list", '''
+fn add(a: Int, b: Int) -> Int {
+    a + b
+}
+
+''', '''
+    const [plus] = [add]
+    print(plus(1, 2))''', "3", "a named function in a list literal, taken out by a list pattern"],
+  ["named-functions-first-and-rest", '''
+fn add(a: Int, b: Int) -> Int {
+    a + b
+}
+
+fn sub(a: Int, b: Int) -> Int {
+    a - b
+}
+
+fn mul(a: Int, b: Int) -> Int {
+    a * b
+}
+
+''', '''
+    const ops = [add, sub, mul]
+    const [first, ...others] = ops
+    print(first(2, 3))
+    print(others.map(op => op(10, 4)))''', "5\n[6, 40]", "a list of named functions, the first taken by name and the others as a rest"],
+  ["tuple-of-name-and-lambda-type-written", "", '''
+    const entry: (String, fn(Int) -> Int) = ("double", n => n * 2)
+    const (label, apply) = entry
+    print(`{label}: {apply(21)}`)''', "double: 42", "a tuple of a name and a lambda, its function type written out"],
+  ["tuple-of-name-and-closure-type-inferred", "", '''
+    let rate = 3
+    const scale = (n: Int) => n * rate
+    rate = 100
+    const (label, f) = ("triple", scale)
+    print(label, f(5), rate)''', "triple 15 100", "a tuple of a name and a closure, the types left to be worked out: the closure keeps the 3 it copied"],
+  ["record-of-functions-by-its-type", '''
+type Ops {
+    add: fn(Int, Int) -> Int
+    greet: fn(String) -> String
+}
+
+''', '''
+    const ops = Ops(add: (a, b) => a + b, greet: name => "Hello " + name)
+    const Ops(add, greet) = ops
+    print(add(2, 3))
+    print(greet("Anna"))''', "5\nHello Anna", "a record's function fields, taken by its type's name"],
+  ["record-of-functions-renamed", '''
+type Ops {
+    add: fn(Int, Int) -> Int
+    greet: fn(String) -> String
+}
+
+''', '''
+    const ops = Ops(add: (a, b) => a + b, greet: name => "Hello " + name)
+    const { add: plus, greet: hello } = ops
+    print(plus(4, 4), hello("Liam"))''', "8 Hello Liam", "a record's function fields, in braces under other names"],
+  ["anonymous-record-of-lambdas", "", '''
+    const tools = (inc: (n: Int) => n + 1, dec: (n: Int) => n - 1)
+    const { inc, dec } = tools
+    print(inc(9), dec(9))''', "10 8", "an anonymous record of lambdas, in braces"],
+  ["dict-of-handlers-with-a-default", '''
+fn shout(text: String) -> String {
+    text.upper()
+}
+
+fn whisper(text: String) -> String {
+    text.lower()
+}
+
+''', '''
+    const handlers: {String: fn(String) -> String} = {"shout": shout}
+    const {shout: loud = whisper, quiet = whisper} = handlers
+    print(loud("Hi"), quiet("Hi"))''', "HI hi", "a dict of handlers: a key that is there, and a missing one whose default is a named function"],
+  ["union-payload-in-a-for", '''
+type Op = Binary(f: fn(Int, Int) -> Int) | Unary(f: fn(Int) -> Int)
+
+''', '''
+    const table: [(String, Op)] = [("add", Op.Binary(f: (a, b) => a + b)), ("neg", Op.Unary(f: n => -n))]
+    for (name, op) in table {
+        const shown = match op {
+            Op.Binary(f) => f(10, 4),
+            Op.Unary(f: negate) => negate(10),
+        }
+        print(`{name}: {shown}`)
+    }''', "add: 14\nneg: -10", "union variants holding functions, two levels down in a `for`'s tuple, taken out by `match`"],
+  ["three-deep-list-tuple-record", '''
+type Step {
+    name: String
+    run: fn(Int) -> Int
+}
+
+''', '''
+    const plan = [("a", Step(name: "double", run: n => n * 2)), ("b", Step(name: "inc", run: n => n + 1))]
+    let value = 5
+    for (key, Step(name, run)) in plan {
+        value = run(value)
+        print(key, name, value)
+    }''', "a double 10\nb inc 11", "three levels: a list of tuples of records holding a function"],
+  ["dict-of-lists-of-lambdas-with-defaults", "", '''
+    const pipelines: {String: [fn(Int) -> Int]} = {"price": [(n: Int) => n * 2, (n: Int) => n + 5]}
+    const {price: [first = (n: Int) => n, second = (n: Int) => n], tax: [only = (n: Int) => n]} = pipelines
+    print(first(10), second(10), only(10))''', "20 15 10", "three levels: a dict of lists of lambdas, a missing key's item taking a lambda as its default"],
+  ["generic-functions-made-specific", '''
+fn first_of<T>(xs: [T]) -> T? {
+    xs.first()
+}
+
+fn last_of<T>(xs: [T]) -> T? {
+    xs.last()
+}
+
+''', '''
+    const picks: (fn([Int]) -> Int?, fn([Int]) -> Int?) = (first_of, last_of)
+    const (pick_first, pick_last) = picks
+    print(pick_first([4, 5, 6]), pick_last([4, 5, 6]))''', "4 6", "generic functions made specific by the tuple's written type"],
+  ["closures-from-a-call", '''
+fn stepper(step: Int) -> (fn(Int) -> Int, fn(Int) -> Int) {
+    (n => n + step, n => n - step)
+}
+
+''', '''
+    const (up, down) = stepper(5)
+    print(up(10), down(10))''', "15 5", "a tuple of closures a function gives, each keeping the `step` it copied"],
+]
