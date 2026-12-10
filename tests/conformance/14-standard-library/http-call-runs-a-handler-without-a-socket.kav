@@ -1,0 +1,42 @@
+// Rule: `http.call` runs a handler on a request made as `http.serve` makes one, with no socket, and gives its response as a client reads it: names in lower case, a streamed body read whole, no body for `HEAD`, and 500 for a handler that panics or a response that can't be sent.
+// Spec: 14.11
+// expect output: 200 /find q=tea agent=kavach
+// expect output: content-type text/plain; charset=utf-8
+// expect output: HEAD: 200 0
+// expect output: streamed: abcdef
+// expect output: panics: 500
+// expect output: ERROR BadResponse(reason: "the value of header x-bad holds a CR, LF or NUL")
+// expect output: bad header: 500
+// expect output: upgrade: 400
+
+use std.http
+
+fn pages(r: Request) -> Response {
+    if r.path == "/stream" {
+        return Response(status: 200, headers: [], body: "ab".bytes(), stream: ["cd".bytes(), "ef".bytes()])
+    }
+    if r.path == "/panic" {
+        const parts = r.path.split("/")
+        print(parts[7])
+    }
+    if r.path == "/bad" {
+        return Response(status: 200, headers: [Header(name: "x-bad", value: `a\nb`)], body: Bytes([]))
+    }
+    if r.path == "/ws" {
+        return http.websocket(r, ws => ws.close())
+    }
+    Response(status: 200, headers: [Header(name: "Content-Type", value: "text/plain; charset=utf-8")], body: `{r.path} {r.query} agent={r.header("user-agent") ?? "?"}`.bytes())
+}
+
+fn main() {
+    const r = http.call(pages, "GET", "/find?q=tea", headers: [Header(name: "User-Agent", value: "kavach")])
+    print(`{r.status} {r.body.text() ?? ""}`)
+    print(`{r.headers[0].name} {r.headers[0].value}`)
+    const head = http.call(pages, "HEAD", "/find")
+    print(`HEAD: {head.status} {head.body.len()}`)
+    const s = http.call(pages, "GET", "/stream")
+    print(`streamed: {s.body.text() ?? ""}`)
+    print(`panics: {http.call(pages, "GET", "/panic").status}`)
+    print(`bad header: {http.call(pages, "GET", "/bad").status}`)
+    print(`upgrade: {http.call(pages, "GET", "/ws").status}`)
+}

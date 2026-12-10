@@ -360,6 +360,8 @@ mod tests {
                     "std.http.cookies",
                     "std.http.cors",
                     "std.http.files",
+                    "std.http.testing",
+                    "std.http.eventsource",
                 ],
             ),
             // Public types and variants are seen everywhere (spec 14).

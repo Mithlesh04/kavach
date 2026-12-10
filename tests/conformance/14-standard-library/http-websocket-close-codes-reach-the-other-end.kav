@@ -1,0 +1,38 @@
+// Rule: `ws.close(code, reason)` sends its code and reason; the other end's `receive` gives `none`, and `ws.closed()` then gives them, and `none` before.
+// Spec: 14.11
+// expect output: before: none
+// expect output: client heard: 4001 bye now true
+// expect output: server heard: 1000
+
+use std.http
+use std.time
+
+fn handle(r: Request) -> Response {
+    http.websocket(r, ws => {
+        if r.path == "/leave" {
+            ws.close(code: 4001, reason: "bye now")
+            return
+        }
+        while true {
+            if (try ws.receive()) == none {
+                break
+            }
+        }
+        const got = ws.closed() ?? (code: 0, reason: "")
+        print(`server heard: {got.code}`)
+    })
+}
+
+fn main() ! Error {
+    try http.test_server(handle, s => {
+        const url = `ws{s.url[4:]}`
+        const ws = try http.websocket_connect(`{url}/leave`)
+        print(`before: {if ws.closed() == none { "none" } else { "some" }}`)
+        const first = try ws.receive()
+        const got = ws.closed() ?? (code: 0, reason: "")
+        print(`client heard: {got.code} {got.reason} {first == none}`)
+        const second = try http.websocket_connect(`{url}/stay`)
+        second.close()
+        time.sleep(100.ms)
+    })
+}

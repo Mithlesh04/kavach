@@ -1,0 +1,55 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.http.testing (spec 14.11, continued; decision 0248): a handler
+// called as a server calls it, with no socket (`http.call`), and a server
+// on a free local port for the length of a block (`http.test_server`).
+// `std.http` shows them as its own.
+
+use std.http
+use std.http.message
+use std.net
+
+/// A server `http.test_server` runs while its block runs.
+pub type TestServer {
+    /// `http://127.0.0.1:<port>`, with no `/` at the end.
+    pub url: String
+    listener: Listener
+
+    /// Stops the server early: later requests fail to connect.
+    pub fn stop(self) uses Net {
+        self.listener.close()
+    }
+}
+
+/// `handler` run on a request made as `http.serve` makes one, with no
+/// socket; its response as a client reads it (spec 14.11, continued).
+pub fn call(handler: fn(Request) -> Response, method: String, target: String, headers: [Header] = [], body: Bytes = Bytes([])) -> Response {
+    const lowered = headers.map(h => Header(name: h.name.lower(), value: h.value))
+    const request = Request(method: method, path: message.path_of(target), query: message.query_of(target), headers: lowered, body: body)
+    const work = spawn handler(request)
+    const given = work.wait() catch e => return http.text(500, "the handler failed")
+    const answer = message.checked(given)
+    if method == "HEAD" {
+        return Response(status: answer.status, headers: answer.headers, body: Bytes([]), take_over: answer.take_over)
+    }
+    const status = answer.status
+    const kept = answer.headers
+    const take_over = answer.take_over
+    let whole = answer.body
+    if let pieces = answer.stream {
+        for piece in pieces {
+            whole += piece
+        }
+    }
+    Response(status: status, headers: kept, body: whole, take_over: take_over)
+}
+
+/// `handler` served on a free port of `127.0.0.1` while `run` runs; the
+/// server stops when `run` returns (spec 9.2).
+pub fn test_server(handler: fn(Request) -> Response, run: fn(TestServer) ! Error) ! Error uses Net {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, handler)
+    try run(TestServer(url: `http://{listener.address()}`, listener: listener))
+}

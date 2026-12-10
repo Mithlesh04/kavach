@@ -1,0 +1,36 @@
+// Rule: `r.body_chunks()` gives a large request body's pieces as a `Stream<Bytes>`, a body read whole as one piece, and a response's `stream` takes it, so a handler sends back an upload as it comes.
+// Spec: 14.11
+// expect output: counted: 30000
+// expect output: echoed: 30000 true
+// expect output: small: 5 hello
+// expect output: next request: fine
+
+use std.http
+use std.net
+
+fn handle(r: Request) -> Response uses Net {
+    if r.path == "/fine" {
+        return http.text(200, "fine")
+    }
+    const pieces = r.body_chunks() catch _ => return http.text(400, "cut off")
+    if r.path == "/count" {
+        const total = pieces.sum(piece => piece.len())
+        return http.text(200, `{total}`)
+    }
+    Response(status: 200, headers: [], body: Bytes([]), stream: pieces)
+}
+
+fn main() ! Error {
+    const big = "0123456789".repeat(3_000).bytes()
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, handle, limits: ServeLimits(buffered_body: 1_000))
+    const session = try http.open(`http://{listener.address()}`)
+    const counted = try session.post("/count", big)
+    print(`counted: {counted.body.text() ?? ""}`)
+    const echoed = try session.post("/echo", big)
+    print(`echoed: {echoed.body.len()} {echoed.body == big}`)
+    const small = try session.post("/echo", "hello".bytes())
+    print(`small: {small.body.len()} {small.body.text() ?? ""}`)
+    print(`next request: {(try session.get("/fine")).body.text() ?? ""}`)
+    session.close()
+}

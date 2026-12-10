@@ -35,6 +35,8 @@ pub use std.http.cookies.{Cookie, cookies, set_cookie}
 pub use std.http.cors.{Cors, preflight, with_cors}
 pub use std.http.files.{from_dir, send_file}
 pub use std.http.remembering.{Client, new_client}
+pub use std.http.testing.{TestServer, call, test_server}
+pub use std.http.eventsource.{EventSource, ServerEvent, event_source}
 use std.http.server
 use std.http.upgrade
 pub use std.http.url.{Param, Url, parse_query, parse_url, query_text}
@@ -137,8 +139,8 @@ pub type Response {
     /// more than once (`set-cookie`).
     pub headers: [Header]
     pub body: Bytes
-    /// Sent after `body` as it is read (spec 14.11), such as `fs.chunks`
-    /// gives.
+    /// Sent after `body` as it is read (spec 14.11): a reader of
+    /// `fs.chunks`, a list of pieces, or a request's `body_chunks()`.
     pub stream: Stream<Bytes>? = none
     /// The file `stream` reads, set by `http.file`: on a plain connection
     /// on Linux the system sends it straight to the socket (`sendfile`).
@@ -269,9 +271,11 @@ pub type TakeOver {
 }
 
 /// Accepts the WebSocket request `r` and runs `session` on it (spec
-/// 14.11); 400 when `r` isn't one.
-pub fn websocket(r: Request, session: fn(WebSocket) ! NetError) -> Response {
-    upgrade.accept(r, session)
+/// 14.11); 400 when `r` isn't one. It speaks the first of `protocols` the
+/// client offered, refuses an `origin` other than its own host or one of
+/// `origins` (403), and adds `headers` to its answer.
+pub fn websocket(r: Request, session: fn(WebSocket) ! NetError, protocols: [String] = [], origins: [String] = [], headers: [Header] = []) -> Response {
+    upgrade.accept(r, session, protocols: protocols, origins: origins, extra: headers)
 }
 
 /// Server-sent events, sent by `feed` (spec 14.11).
@@ -280,9 +284,10 @@ pub fn events(r: Request, feed: fn(EventStream) ! NetError) -> Response {
 }
 
 /// A WebSocket to `url`, `ws://` or `wss://` (spec 14.11), a `wss://`
-/// server's certificate checked with `roots` (spec 14.10).
-pub fn websocket_connect(url: String, roots: String = "") -> WebSocket ! HttpError uses Net {
-    try upgrade.connect(url, roots)
+/// server's certificate checked with `roots` (spec 14.10), offering
+/// `protocols` and sending `headers` with the handshake.
+pub fn websocket_connect(url: String, roots: String = "", protocols: [String] = [], headers: [Header] = []) -> WebSocket ! HttpError uses Net {
+    try upgrade.connect(url, roots, protocols: protocols, given: headers)
 }
 
 /// The `multipart/form-data` form in `r`, read part by part (spec 14.11).

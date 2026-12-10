@@ -1,0 +1,250 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.http.eventsource (spec 14.11, continued; decision 0248): a client
+// for server-sent events, as a browser's `EventSource` reads them (the
+// WHATWG HTML standard, 9.2), over HTTP/1.1. When the connection ends it
+// connects again after the server's `retry` time, sending `last-event-id`.
+// `std.http` shows `event_source` as its own.
+
+use std.http
+use std.http.client
+use std.http.message
+use std.net
+use std.time
+
+/// One event: its name, its data lines joined with `\n`, and the last id
+/// the server sent so far.
+pub type ServerEvent {
+    pub event: String = "message"
+    pub data: String
+    pub id: String = ""
+}
+
+/// How far a stream of events has come.
+type Feed {
+    conn: Connection? = none
+    /// What came and isn't decoded yet, for a chunked answer.
+    raw: Bytes = Bytes([])
+    chunked: Bool = false
+    /// The body that came and isn't read yet.
+    text: Bytes = Bytes([])
+    /// Whether nothing of this answer's body was read yet (a BOM may come).
+    fresh: Bool = true
+    /// The event being read: its data lines and its name.
+    data: [String] = []
+    event: String = ""
+    last_id: String = ""
+    retry_ms: Int = 3_000
+    /// The server said there are no more events (204).
+    ended: Bool = false
+    /// The connection ended: connect again after `retry_ms`.
+    lost: Bool = false
+}
+
+/// A stream of server-sent events (spec 14.11, continued).
+pub type EventSource {
+    url: String
+    headers: [Header]
+    roots: String
+    feed: Shared<Feed>
+
+    /// The next event, waiting for it; `none` once the server says there
+    /// are no more. A connection that ends is made again after `retry`;
+    /// when that fails, this fails, and the next call tries again.
+    pub fn next(self) -> ServerEvent? ! HttpError uses Net, Clock {
+        while true {
+            let f = self.feed.get()
+            if f.ended {
+                return none
+            }
+            if f.conn == none {
+                if f.lost {
+                    time.sleep(f.retry_ms.ms)
+                }
+                f = try self.connect(f)
+                self.feed.update(_ => f)
+                continue
+            }
+            const got = try step(f)
+            f = got.feed
+            self.feed.update(_ => f)
+            if let e = got.event {
+                return e
+            }
+            const conn = f.conn ?? continue
+            const piece = conn.read() catch e => none
+            if let p = piece {
+                if f.chunked {
+                    f.raw += p
+                } else {
+                    f.text += p
+                }
+                const most = FetchLimits().max_body_bytes
+                if f.raw.len() + f.text.len() + f.data.sum(d => d.len()) > most {
+                    conn.close()
+                    self.feed.update(_ => Feed(last_id: f.last_id, retry_ms: f.retry_ms, lost: true))
+                    fail HttpError.TooLarge(field: "max_body_bytes", limit: most)
+                }
+                self.feed.update(_ => f)
+            } else {
+                // An event not ended yet is dropped (WHATWG 9.2.6).
+                conn.close()
+                self.feed.update(_ => Feed(last_id: f.last_id, retry_ms: f.retry_ms, lost: true))
+            }
+        }
+        none
+    }
+
+    /// The last event id the server sent.
+    pub fn last_id(self) -> String {
+        self.feed.get().last_id
+    }
+
+    /// Closes the connection.
+    pub fn close(self) uses Net {
+        if let conn = self.feed.get().conn {
+            conn.close()
+        }
+        self.feed.update(f => f with { conn: none, ended: true })
+    }
+
+    /// `f` connected again, its answer's head read; or ended, for a 204.
+    fn connect(self, f: Feed) -> Feed ! HttpError uses Net {
+        const target = try client.split_url(self.url)
+        const headers = client.traced(self.headers)
+        try client.check_request("GET", headers)
+        const conn = if target.secure {
+            net.connect_tls(target.host, protocols: ["http/1.1"], roots: self.roots) catch e => fail HttpError.Network(error: e)
+        } else {
+            net.connect(target.host) catch e => fail HttpError.Network(error: e)
+        }
+        const crlf = message.crlf()
+        let head = `GET {target.path} HTTP/1.1{crlf}host: {target.name}{crlf}accept: text/event-stream{crlf}cache-control: no-cache{crlf}`
+        if not f.last_id.is_empty() {
+            head += `last-event-id: {f.last_id}{crlf}`
+        }
+        for h in headers {
+            if not client.own_header(h.name) {
+                head += `{h.name}: {h.value}{crlf}`
+            }
+        }
+        conn.write((head + `connection: close{crlf}{crlf}`).bytes()) catch e => {
+            conn.close()
+            fail HttpError.Network(error: e)
+        }
+        let all = Bytes([])
+        let answer: Message? = none
+        while answer == none {
+            const piece = conn.read() catch e => {
+                conn.close()
+                fail HttpError.Network(error: e)
+            }
+            all += piece ?? {
+                conn.close()
+                fail HttpError.Network(error: NetError.Failed(address: target.host, reason: "the server closed the connection"))
+            }
+            answer = client.head_of(all, FetchLimits().max_header_bytes) catch e => {
+                conn.close()
+                fail e
+            }
+        }
+        const m = answer ?? fail HttpError.BadMessage(reason: "no answer")
+        const status = Int(m.first.split(" ").get(1) ?? "") catch e => 0
+        if status == 204 {
+            conn.close()
+            return Feed(last_id: f.last_id, ended: true)
+        }
+        if status != 200 {
+            conn.close()
+            fail HttpError.Status(code: status)
+        }
+        const kind = (message.first_header(m.headers, "content-type") ?? "").lower()
+        if not kind.starts_with("text/event-stream") {
+            conn.close()
+            fail HttpError.BadMessage(reason: `not an event stream: content-type {kind}`)
+        }
+        const chunked = message.chunked(m.headers)
+        if chunked {
+            return Feed(conn: conn, raw: m.body, chunked: true, last_id: f.last_id, retry_ms: f.retry_ms)
+        }
+        Feed(conn: conn, text: m.body, last_id: f.last_id, retry_ms: f.retry_ms)
+    }
+}
+
+/// Connects to the events at `url` (spec 14.11, continued), sending
+/// `headers`, and `last_event_id` when given; `roots` checks an
+/// `https://` server's certificate (spec 14.10).
+pub fn event_source(url: String, headers: [Header] = [], last_event_id: String = "", roots: String = "") -> EventSource ! HttpError uses Net {
+    const source = EventSource(url: url, headers: headers, roots: roots, feed: Shared(Feed(last_id: last_event_id)))
+    const f = try source.connect(source.feed.get())
+    source.feed.update(_ => f)
+    source
+}
+
+/// `f` with its chunks decoded and its whole lines read, until an event
+/// ends (WHATWG 9.2.6): the feed then, and the event, if one ended.
+fn step(f: Feed) -> (feed: Feed, event: ServerEvent?) ! HttpError
+    example step(Feed(text: `data: a\n\n`.bytes())).event?.data == "a"
+    example step(Feed(text: `event: tick\r\ndata: 1\r\ndata:2\r\n\r\n`.bytes())).event == ServerEvent(event: "tick", data: `1\n2`)
+    example step(Feed(text: `: hi\rid: 7\rretry: 50\rdata\r\r\n`.bytes())).event == ServerEvent(data: "", id: "7")
+    example step(Feed(text: `retry: 50\n\n`.bytes())).feed.retry_ms == 50
+    example step(Feed(text: `data: a\n`.bytes())).event == none
+    example step(Feed(raw: `4\r\ndata\r\n5\r\n: x\n\n\r\n`.bytes(), chunked: true)).event?.data == "x"
+{
+    let n = f
+    while n.chunked {
+        const c = message.next_chunk(n.raw, 0) ?? break
+        n.text += n.raw[c.start:c.start + c.size]
+        n.raw = n.raw[c.next:]
+    }
+    if n.fresh and n.text.len() >= 3 {
+        if n.text[:3] == Bytes([UInt8(239), UInt8(187), UInt8(191)]) {
+            n.text = n.text[3:]
+        }
+        n.fresh = false
+    }
+    while true {
+        let end = -1
+        for i in 0..n.text.len() {
+            if n.text[i] == 10 or n.text[i] == 13 {
+                end = i
+                break
+            }
+        }
+        // A CR at the end may be the start of a CR LF.
+        if end < 0 or (n.text[end] == 13 and end + 1 == n.text.len()) {
+            break
+        }
+        const skip = if n.text[end] == 13 and n.text[end + 1] == 10 { 2 } else { 1 }
+        const line = n.text[:end].text() ?? fail HttpError.BadMessage(reason: "an event that isn't UTF-8")
+        n.text = n.text[end + skip:]
+        if line.is_empty() {
+            const name = if n.event.is_empty() { "message" } else { n.event }
+            const ended = n.data
+            n.data = []
+            n.event = ""
+            if ended.len() > 0 {
+                return (feed: n, event: ServerEvent(event: name, data: ended.join(`\n`), id: n.last_id))
+            }
+            continue
+        }
+        const colon = line.index_of(":") ?? line.len()
+        const field = line[:colon]
+        let value = if colon < line.len() { line[colon + 1:] } else { "" }
+        if value.starts_with(" ") {
+            value = value[1:]
+        }
+        if field == "data" {
+            n.data.push(value)
+        } else if field == "event" {
+            n.event = value
+        } else if field == "id" and not value.contains(`\u{0}`) {
+            n.last_id = value
+        } else if field == "retry" and not value.is_empty() and value.chars().all(c => c.is_digit()) {
+            n.retry_ms = Int(value) catch e => n.retry_ms
+        }
+    }
+    (feed: n, event: none)
+}

@@ -1,0 +1,35 @@
+// Rule: `http.event_source` reads server-sent events; when the connection ends it connects again after `retry`, sending `last-event-id`, and a 204 ends the stream with `none`.
+// Spec: 14.11
+// expect output: message one 1
+// expect output: message two 2
+// expect output: asked again after 2
+// expect output: message three 3
+// expect output: end
+// expect output: last id: 3
+
+use std.http
+
+fn feed(r: Request) -> Response {
+    const kind = Header(name: "content-type", value: "text/event-stream")
+    const after = r.header("last-event-id") ?? ""
+    if after == "" {
+        return Response(status: 200, headers: [kind], body: `retry: 20\nid: 1\ndata: one\n\nid: 2\ndata: two\n\n`.bytes())
+    }
+    if after == "2" {
+        print(`asked again after {after}`)
+        return Response(status: 200, headers: [kind], body: `id: 3\ndata: three\n\n`.bytes())
+    }
+    Response(status: 204, headers: [], body: Bytes([]))
+}
+
+fn main() ! Error {
+    try http.test_server(feed, s => {
+        const source = try http.event_source(`{s.url}/events`)
+        while true {
+            const e = (try source.next()) ?? break
+            print(`{e.event} {e.data} {e.id}`)
+        }
+        print("end")
+        print(`last id: {source.last_id()}`)
+    })
+}

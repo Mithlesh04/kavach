@@ -1,0 +1,36 @@
+// Rule: `ws.ping()` sends a ping that the other end answers; `receive` takes the pong without the program seeing it, and `ws.heard_ms()` moves to when it came.
+// Spec: 14.11
+// expect output: heard later: true
+// expect output: echo: after the ping
+
+use std.http
+use std.time
+
+fn handle(r: Request) -> Response {
+    http.websocket(r, ws => {
+        while true {
+            const m = (try ws.receive()) ?? break
+            match m {
+                WsMessage.Text(text) => try ws.send_text(text),
+                WsMessage.Binary(data) => try ws.send_bytes(data),
+            }
+        }
+    })
+}
+
+fn main() ! Error {
+    try http.test_server(handle, s => {
+        const ws = try http.websocket_connect(`ws{s.url[4:]}`)
+        const before = ws.heard_ms()
+        time.sleep(30.ms)
+        try ws.ping("are you there".bytes())
+        try ws.send_text("after the ping")
+        const got = (try ws.receive()) ?? WsMessage.Text(text: "nothing")
+        print(`heard later: {ws.heard_ms() > before}`)
+        match got {
+            WsMessage.Text(text) => print(`echo: {text}`),
+            WsMessage.Binary(_) => print("binary?"),
+        }
+        ws.close()
+    })
+}

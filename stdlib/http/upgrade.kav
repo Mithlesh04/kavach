@@ -15,6 +15,7 @@ use std.http.client
 use std.http.hpack
 use std.http.message
 use std.net
+use std.time
 
 /// A message: text, or bytes.
 pub type WsMessage = Text(text: String) | Binary(data: Bytes)
@@ -32,6 +33,13 @@ pub type WebSocket {
     /// its whole frame, so frames from several tasks never mix.
     turn: Receiver<Bool>
     turn_back: Sender<Bool>
+    /// The subprotocol both ends chose; `""` for none.
+    chosen: String
+    /// The code and reason the other end closed with; code -1 before.
+    close_code: Shared<Int>
+    close_reason: Shared<String>
+    /// When anything last came from the other end (`time.monotonic_ms`).
+    heard: Shared<Int>
 
     /// The next message, or `none` once the other end closed. Pings are
     /// answered here, and a message larger than allowed closes the
@@ -41,8 +49,14 @@ pub type WebSocket {
         let kind = 0
         while true {
             const frame = (try self.frame()) ?? return none
+            self.heard.update(_ => time.monotonic_ms())
             if frame.opcode == 8 {
-                self.send(8, Bytes([])) catch e => {}
+                // Its code, if it gave one, is sent back (RFC 6455 5.5.1).
+                const d = frame.data
+                const code = if d.len() >= 2 { Int(d[0]) * 256 + Int(d[1]) } else { 1005 }
+                self.close_reason.update(_ => if d.len() > 2 { d[2:].text() ?? "" } else { "" })
+                self.close_code.update(_ => code)
+                self.send(8, if code == 1005 { Bytes([]) } else { d[:2] }) catch e => {}
                 self.conn.close()
                 return none
             }
@@ -87,10 +101,42 @@ pub type WebSocket {
         try self.send(2, data)
     }
 
-    /// Says goodbye and closes the connection.
-    pub fn close(self) uses Net {
-        self.send(8, close_code(1000)) catch e => {}
+    /// Says goodbye with `code` and `reason`, then closes the connection
+    /// (spec 14.11, continued).
+    pub fn close(self, code: Int = 1000, reason: String = "") uses Net
+        require code >= 1000 and code <= 4999 and not (code >= 1004 and code <= 1006) and code != 1015
+        require reason.bytes().len() <= 123
+    {
+        self.send(8, close_code(code) + reason.bytes()) catch e => {}
         self.conn.close()
+    }
+
+    /// The subprotocol both ends chose; `""` for none.
+    pub fn protocol(self) -> String {
+        self.chosen
+    }
+
+    /// Once `receive` gave `none`: the code and reason the other end
+    /// closed with (1005 when it gave none); `none` before.
+    pub fn closed(self) -> (code: Int, reason: String)? {
+        const code = self.close_code.get()
+        if code < 0 {
+            return none
+        }
+        (code: code, reason: self.close_reason.get())
+    }
+
+    /// Sends a ping; the other end answers with a pong.
+    pub fn ping(self, data: Bytes = Bytes([])) ! NetError uses Net
+        require data.len() <= 125
+    {
+        try self.send(9, data)
+    }
+
+    /// When anything last came from the other end: a message, a ping or a
+    /// pong (`time.monotonic_ms()`).
+    pub fn heard_ms(self) -> Int {
+        self.heard.get()
     }
 
     /// One frame with `opcode` and `data`, sent in its turn (spec 14.11).
@@ -212,22 +258,22 @@ type Frame {
 }
 
 /// The server's end of a WebSocket on `conn`, `first` what came after
-/// the request.
-pub fn server_end(conn: Connection, first: Bytes, most: Int) -> WebSocket {
-    socket(conn, first, false, most)
+/// the request, speaking subprotocol `chosen`.
+pub fn server_end(conn: Connection, first: Bytes, most: Int, chosen: String = "") -> WebSocket {
+    socket(conn, first, false, most, chosen)
 }
 
 /// The client's end of a WebSocket on `conn`, `first` what came after
-/// the response.
-pub fn client_end(conn: Connection, first: Bytes, most: Int) -> WebSocket {
-    socket(conn, first, true, most)
+/// the response, speaking subprotocol `chosen`.
+pub fn client_end(conn: Connection, first: Bytes, most: Int, chosen: String = "") -> WebSocket {
+    socket(conn, first, true, most, chosen)
 }
 
 /// A WebSocket on `conn`, its turn to send free.
-fn socket(conn: Connection, first: Bytes, client: Bool, most: Int) -> WebSocket {
+fn socket(conn: Connection, first: Bytes, client: Bool, most: Int, chosen: String) -> WebSocket {
     const (turn_back, turn) = Channel<Bool>(capacity: 1)
     turn_back.put(true)
-    WebSocket(conn: conn, held: Shared(first), client: client, most: most, turn: turn, turn_back: turn_back)
+    WebSocket(conn: conn, held: Shared(first), client: client, most: most, turn: turn, turn_back: turn_back, chosen: chosen, close_code: Shared(-1), close_reason: Shared(""), heard: Shared(time.monotonic_ms()))
 }
 
 /// `data` masked (or unmasked) with the four bytes of `key`.
@@ -279,20 +325,43 @@ pub fn event_stream(conn: Connection) -> EventStream {
 }
 
 /// A response accepting the WebSocket request `r`, then running
-/// `session`; 400 when `r` isn't one.
-pub fn accept(r: Request, session: fn(WebSocket) ! NetError) -> Response {
+/// `session`; 400 when `r` isn't one, 403 for an origin not allowed. It
+/// speaks the first of `protocols` the client offered, and adds `headers`
+/// to its answer (spec 14.11, continued).
+pub fn accept(r: Request, session: fn(WebSocket) ! NetError, protocols: [String] = [], origins: [String] = [], extra: [Header] = []) -> Response {
     const not_one = http.text(400, "not a WebSocket request")
     const key = r.header("sec-websocket-key") ?? return not_one
     if (r.header("upgrade") ?? "").lower() != "websocket" {
         return not_one
     }
-    const headers = [
+    if let origin = r.header("origin") {
+        if not origins.contains(origin) and host_of(origin) != (r.header("host") ?? "").lower() {
+            return http.text(403, "this origin may not open a WebSocket here")
+        }
+    }
+    const offered = (r.header("sec-websocket-protocol") ?? "").split(",").map(p => p.trim())
+    const chosen = protocols.find(p => offered.contains(p)) ?? ""
+    let headers = [
         Header(name: "upgrade", value: "websocket"),
         Header(name: "connection", value: "Upgrade"),
         Header(name: "sec-websocket-accept", value: net.websocket_accept(key)),
     ]
-    const run = (conn: Connection, first: Bytes, most: Int) => try session(server_end(conn, first, most))
-    Response(status: 101, headers: headers, body: Bytes([]), take_over: TakeOver(run: run))
+    if not chosen.is_empty() {
+        headers.push(Header(name: "sec-websocket-protocol", value: chosen))
+    }
+    const run = (conn: Connection, first: Bytes, most: Int) => try session(server_end(conn, first, most, chosen: chosen))
+    Response(status: 101, headers: headers + extra, body: Bytes([]), take_over: TakeOver(run: run))
+}
+
+/// The host, with its port, of an `origin` header's value, in lower case:
+/// `https://App.example.com:8443` gives `app.example.com:8443`.
+fn host_of(origin: String) -> String
+    example host_of("https://App.example.com:8443") == "app.example.com:8443"
+    example host_of("null") == "null"
+{
+    // No scheme: the whole text, as `-3 + 3` is 0.
+    const rest = origin[(origin.index_of("://") ?? -3) + 3:]
+    rest[:rest.index_of("/") ?? rest.len()].lower()
 }
 
 /// A response of server-sent events, sent by `feed`.
@@ -306,8 +375,10 @@ pub fn events(feed: fn(EventStream) ! NetError) -> Response {
 }
 
 /// A client's WebSocket to `url` (`ws://` or `wss://`), a `wss://`
-/// server's certificate checked with `roots`.
-pub fn connect(url: String, roots: String) -> WebSocket ! HttpError uses Net {
+/// server's certificate checked with `roots`, offering `protocols` and
+/// sending `given` with the handshake.
+pub fn connect(url: String, roots: String, protocols: [String] = [], given: [Header] = []) -> WebSocket ! HttpError uses Net {
+    try client.check_request("GET", given)
     const secure = url.starts_with("wss://")
     if not secure and not url.starts_with("ws://") {
         fail HttpError.BadUrl(url: url)
@@ -324,8 +395,16 @@ pub fn connect(url: String, roots: String) -> WebSocket ! HttpError uses Net {
     }
     const key = net.websocket_key()
     const crlf = message.crlf()
-    const head = `GET {path} HTTP/1.1{crlf}host: {name}{crlf}upgrade: websocket{crlf}connection: Upgrade{crlf}sec-websocket-key: {key}{crlf}sec-websocket-version: 13{crlf}{crlf}`
-    conn.write(head.bytes()) catch e => fail HttpError.Network(error: e)
+    let head = `GET {path} HTTP/1.1{crlf}host: {name}{crlf}upgrade: websocket{crlf}connection: Upgrade{crlf}sec-websocket-key: {key}{crlf}sec-websocket-version: 13{crlf}`
+    if not protocols.is_empty() {
+        head += `sec-websocket-protocol: {protocols.join(", ")}{crlf}`
+    }
+    for h in given {
+        if not client.own_header(h.name) {
+            head += `{h.name}: {h.value}{crlf}`
+        }
+    }
+    conn.write((head + crlf).bytes()) catch e => fail HttpError.Network(error: e)
     let all = Bytes([])
     let answer: Message? = none
     while answer == none {
@@ -343,7 +422,12 @@ pub fn connect(url: String, roots: String) -> WebSocket ! HttpError uses Net {
         conn.close()
         fail HttpError.BadMessage(reason: `the server didn't accept the WebSocket ({reply.first})`)
     }
-    client_end(conn, reply.body, FetchLimits().max_body_bytes)
+    const chosen = message.first_header(reply.headers, "sec-websocket-protocol") ?? ""
+    if not chosen.is_empty() and not protocols.contains(chosen) {
+        conn.close()
+        fail HttpError.BadMessage(reason: `the server chose a subprotocol not offered: {chosen}`)
+    }
+    client_end(conn, reply.body, FetchLimits().max_body_bytes, chosen: chosen)
 }
 
 /// The head of the answer to a WebSocket request once it has come in

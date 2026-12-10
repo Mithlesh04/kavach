@@ -140,6 +140,21 @@ impl<'a> Lowerer<'a> {
                     line,
                 })
             }
+            // The same where an optional stream is: made a stream, then
+            // present (a response's `stream`, spec 14.11).
+            Some(Shape::Optional(inner))
+                if expr.ty != *inner
+                    && matches!(self.shapes.shape(*inner), Some(Shape::Reader(_)))
+                    && (self.range_item(expr.ty).is_some()
+                        || matches!(
+                            self.shapes.shape(expr.ty),
+                            Some(Shape::List(_) | Shape::Channel(_))
+                        )) =>
+            {
+                let inner = *inner;
+                let stream = self.coerce(expr, inner)?;
+                self.coerce(stream, want)
+            }
             // A function that can't fail where one that can is wanted.
             Some(Shape::Func(_, _, Some(_))) if self.fn_error(expr.ty).is_none() => {
                 self.never_failing(expr, want)

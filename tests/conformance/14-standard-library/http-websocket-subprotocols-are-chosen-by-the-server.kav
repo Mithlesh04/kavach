@@ -1,0 +1,52 @@
+// Rule: a client offers subprotocols and sends headers with the handshake; the server speaks the first of its `protocols` the client offered, or none, and `ws.protocol()` names it on both ends.
+// Spec: 14.11
+// expect output: server: chat.v1 token=abc
+// expect output: client: chat.v1
+// expect output: server:  token=none
+// expect output: none in common: []
+// expect output: not offered: BadMessage
+
+use std.http
+use std.net
+
+fn handle(r: Request) -> Response {
+    if r.path == "/rogue" {
+        const key = r.header("sec-websocket-key") ?? ""
+        const take = (conn: Connection, first: Bytes, most: Int) => conn.close()
+        return Response(status: 101, headers: [
+            Header(name: "upgrade", value: "websocket"),
+            Header(name: "connection", value: "Upgrade"),
+            Header(name: "sec-websocket-accept", value: accept_of(key)),
+            Header(name: "sec-websocket-protocol", value: "other"),
+        ], body: Bytes([]), take_over: TakeOver(run: take))
+    }
+    const token = r.header("x-token") ?? "none"
+    http.websocket(r, ws => {
+        print(`server: {ws.protocol()} token={token}`)
+        try ws.send_text(ws.protocol())
+        ws.close()
+    }, protocols: ["chat.v2", "chat.v1"])
+}
+
+/// The answer to a key, read back from a real handshake.
+fn accept_of(key: String) -> String {
+    const r = Request(method: "GET", path: "/", headers: [Header(name: "upgrade", value: "websocket"), Header(name: "sec-websocket-key", value: key)], body: Bytes([]))
+    http.websocket(r, ws => ws.close()).header("sec-websocket-accept") ?? ""
+}
+
+fn main() ! Error {
+    try http.test_server(handle, s => {
+        const url = `ws{s.url[4:]}`
+        const ws = try http.websocket_connect(url, protocols: ["chat.v1", "chat.v0"], headers: [Header(name: "x-token", value: "abc")])
+        const _ = try ws.receive()
+        print(`client: {ws.protocol()}`)
+        const plain = try http.websocket_connect(url, protocols: ["chat.v9"])
+        const _ = try plain.receive()
+        print(`none in common: [{plain.protocol()}]`)
+        plain.close()
+        match http.websocket_connect(`{url}/rogue`, protocols: ["chat.v1"]) {
+            ok(_) => print("not offered: accepted"),
+            err(e) => print(`not offered: {match e { HttpError.BadMessage(_) => "BadMessage", _ => "other" }}`),
+        }
+    })
+}

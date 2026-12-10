@@ -1,0 +1,33 @@
+// Rule: a WebSocket request with an `origin` is accepted only when the origin's host is the request's `host` or one of `origins`; others get 403, and a request without `origin` is accepted.
+// Spec: 14.11
+// expect output: no origin: 101
+// expect output: same host: 101
+// expect output: listed: 101
+// expect output: other site: 403
+
+use std.http
+
+fn handle(r: Request) -> Response {
+    http.websocket(r, ws => ws.close(), origins: ["https://app.example.com"])
+}
+
+fn status(origin: String, host: String) -> Int {
+    let headers = [
+        Header(name: "host", value: host),
+        Header(name: "upgrade", value: "websocket"),
+        Header(name: "connection", value: "Upgrade"),
+        Header(name: "sec-websocket-key", value: "dGhlIHNhbXBsZSBub25jZQ=="),
+        Header(name: "sec-websocket-version", value: "13"),
+    ]
+    if origin != "" {
+        headers.push(Header(name: "origin", value: origin))
+    }
+    http.call(handle, "GET", "/chat", headers: headers).status
+}
+
+fn main() {
+    print(`no origin: {status("", "chat.example.com")}`)
+    print(`same host: {status("https://Chat.example.com:8443", "chat.example.com:8443")}`)
+    print(`listed: {status("https://app.example.com", "chat.example.com")}`)
+    print(`other site: {status("https://evil.example", "chat.example.com")}`)
+}

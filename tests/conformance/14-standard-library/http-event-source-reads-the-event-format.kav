@@ -1,0 +1,27 @@
+// Rule: an event client reads the event-stream format: lines end with CR LF, LF or CR, `:` starts a comment, `data:` lines join with a line end, `event:` names the event, an event without data is not given, and one space after the colon is left out.
+// Spec: 14.11
+// expect output: greeting: [hi|there]
+// expect output: message: [ two spaces]
+// expect output: message: [last]
+// expect output: no more
+
+use std.http
+
+fn feed(r: Request) -> Response {
+    if r.header("last-event-id") != none {
+        return Response(status: 204, headers: [], body: Bytes([]))
+    }
+    const text = `retry: 10\n: a comment\r\nevent: greeting\r\ndata: hi\r\ndata:there\r\n\r\nevent: lost\n\ndata:  two spaces\r\rdata: last\nid: 9\n\n`
+    Response(status: 200, headers: [Header(name: "content-type", value: "text/event-stream; charset=utf-8")], body: text.bytes())
+}
+
+fn main() ! Error {
+    try http.test_server(feed, s => {
+        const source = try http.event_source(s.url)
+        while true {
+            const e = (try source.next()) ?? break
+            print(`{e.event}: [{e.data.replace(`\n`, "|")}]`)
+        }
+        print("no more")
+    })
+}

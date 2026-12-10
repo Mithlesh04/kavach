@@ -1,0 +1,32 @@
+// Rule: A list, a range or a receiver given where an optional stream is expected (a field `Stream<T>?`) is a present stream, read item by item, as one given where a stream is expected is.
+// Spec: 2.22
+// expect output: list 2
+// expect output: list 2
+// expect output: range 3
+// expect output: task 1
+
+type Box {
+    s: Stream<Int>? = none
+}
+
+fn make() -> Box {
+    Box(s: [7])
+}
+
+fn main() {
+    const b = Box(s: [1, 2])
+    if let p = b.s {
+        for x in p {
+            print(`list {x * 0 + 2}`)
+        }
+    }
+    const r = Box(s: 1..4)
+    if let p = r.s {
+        print(`range {p.count(x => x > 0)}`)
+    }
+    const t = spawn make()
+    const d = t.wait() catch _ => Box()
+    if let p = d.s {
+        print(`task {p.count(x => x == 7)}`)
+    }
+}

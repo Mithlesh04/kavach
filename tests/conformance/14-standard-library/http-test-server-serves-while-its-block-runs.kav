@@ -1,0 +1,26 @@
+// Rule: `http.test_server` serves a handler on a free port of 127.0.0.1 while its block runs, `s.url` its address; `s.stop()` stops it early, so later requests fail to connect.
+// Spec: 14.11
+// expect output: http://127.0.0.1: true
+// expect output: hello from /home
+// expect output: after stop: failed
+// expect output: done
+
+use std.http
+
+fn hello(r: Request) -> Response {
+    http.text(200, `hello from {r.path}`)
+}
+
+fn main() ! Error {
+    try http.test_server(hello, s => {
+        print(`http://127.0.0.1: {s.url.starts_with("http://127.0.0.1:") and not s.url.ends_with("/")}`)
+        const page = try http.get(`{s.url}/home`)
+        print(page.body.text() ?? "")
+        s.stop()
+        match http.get(`{s.url}/home`) {
+            ok(_) => print("after stop: answered"),
+            err(_) => print("after stop: failed"),
+        }
+    })
+    print("done")
+}
