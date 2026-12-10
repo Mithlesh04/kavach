@@ -31,6 +31,8 @@
 | [misuse-whole-number-result](misuse-whole-number-result.kav) | misuse | negative | abs keeps the float type |
 | n/a | fails | | a float's abs never panics |
 | [recipes-within-tolerance](recipes-within-tolerance.kav) | recipes | positive | a machined part passes when it is within a tolerance of its target size |
+| [recipes-sensor-drift](recipes-sensor-drift.kav) | recipes | positive | a thermometer's drift either way |
+| [recipes-forecast-error](recipes-forecast-error.kav) | recipes | positive | a forecast's mean absolute error |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 2 rows (`abs`, `abs-Float32`) | the same result for a constant and for a parameter |
 | [conformance: number-methods](../../../conformance/14-standard-library/number-methods.kav) | basic | conformance | already a conformance test, linked, not copied |
 | [conformance: number-abs-on-every-number-type](../../../conformance/14-standard-library/number-abs-on-every-number-type.kav) | basic | conformance | already a conformance test, linked, not copied |

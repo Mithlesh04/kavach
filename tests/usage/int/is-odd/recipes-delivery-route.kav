@@ -1,0 +1,36 @@
+// Item: int.is_odd
+// Category: recipes
+// About: A courier goes up the street's odd side and back down the even side, so parcels are ordered that way.
+// Spec: 14.2, 2.4, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, list.sort_by, list.map, list.join
+// expect output: up the odd side: Maria, Liam, Elena
+// expect output: back the even side: Anna, Kenji, Tom
+// expect output: route: [3, 7, 15, 12, 8, 2]
+
+type Parcel {
+    house: Int
+    name: String
+}
+
+fn names(parcels: [Parcel]) -> String {
+    parcels.map(p => p.name).join(", ")
+}
+
+fn main() {
+    const parcels = [
+        Parcel(house: 12, name: "Anna"),
+        Parcel(house: 7, name: "Liam"),
+        Parcel(house: 3, name: "Maria"),
+        Parcel(house: 8, name: "Kenji"),
+        Parcel(house: 15, name: "Elena"),
+        Parcel(house: 2, name: "Tom"),
+    ]
+    const odd_side = parcels.filter(p => p.house.is_odd()).sort_by(p => p.house)
+    const even_side = parcels.filter(p => not p.house.is_odd()).sort_by(p => -p.house)
+    print(`up the odd side: {names(odd_side)}`)
+    print(`back the even side: {names(even_side)}`)
+    print(`route: {(odd_side + even_side).map(p => p.house)}`)
+}

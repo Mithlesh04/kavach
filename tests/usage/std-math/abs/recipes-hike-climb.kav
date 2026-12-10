@@ -1,0 +1,39 @@
+// Item: std.math.abs
+// Category: recipes
+// About: A hike's total climb and descent, the descents counted by their abs.
+// Spec: 14.5, 2.4, 2.19, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list, for, if
+// expect output: climb 1080 m, descent 400 m
+// expect output: walked 1480 m up and down, net 680 m
+
+use std.math
+
+type Point {
+    name: String
+    metres: Int
+}
+
+fn main() {
+    const route = [
+        Point(name: "car park", metres: 420),
+        Point(name: "ridge", metres: 910),
+        Point(name: "lake", metres: 760),
+        Point(name: "summit", metres: 1350),
+        Point(name: "hut", metres: 1100),
+    ]
+    let climb = 0
+    let descent = 0
+    for i in 1..route.len() {
+        const change = route[i].metres - route[i - 1].metres
+        if change > 0 {
+            climb += change
+        } else {
+            descent += math.abs(change)
+        }
+    }
+    print(`climb {climb} m, descent {descent} m`)
+    print(`walked {climb + descent} m up and down, net {route[#1].metres - route[0].metres} m`)
+}

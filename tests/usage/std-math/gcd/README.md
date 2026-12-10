@@ -25,4 +25,6 @@
 | [misuse-float-arguments](misuse-float-arguments.kav) | misuse | negative | Float arguments |
 | n/a | fails |  | the spec names no input that fails |
 | [recipes-aspect-ratio](recipes-aspect-ratio.kav) | recipes | positive | a screen's size is reduced to its aspect ratio by the greatest common divisor |
+| [recipes-simplest-ratios](recipes-simplest-ratios.kav) | recipes | positive | ratios in their simplest form |
+| [recipes-largest-tiles](recipes-largest-tiles.kav) | recipes | positive | the largest tiles for a floor |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

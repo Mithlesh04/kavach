@@ -1,0 +1,35 @@
+// Item: std.math.to_degrees
+// Category: recipes
+// About: A direction from the x axis, in radians, becomes a compass bearing in degrees clockwise from north, and its compass point.
+// Spec: 14.5, 1.13, 2.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, tuple, for, std.math.atan2, std.math.round
+// expect output: a: 14.0 degrees, N
+// expect output: b: 86.2 degrees, E
+// expect output: c: 219.8 degrees, SW
+// expect output: d: 137.7 degrees, SE
+
+use std.math
+
+const points = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+
+fn bearing(x: Float, y: Float) -> Float {
+    const b = 90.0 - math.to_degrees(math.atan2(y, x))
+    if b < 0.0 { b + 360.0 } else { b }
+}
+
+fn main() {
+    const moves = [
+        ("a", 0.5, 2.0),
+        ("b", 3.0, 0.2),
+        ("c", -1.0, -1.2),
+        ("d", 1.0, -1.1),
+    ]
+    for (name, x, y) in moves {
+        const b = bearing(x, y)
+        const point = points[Int(math.round(b / 45.0)) % 8]
+        print(`{name}: {math.round(b, 1)} degrees, {point}`)
+    }
+}

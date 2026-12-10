@@ -1,0 +1,38 @@
+// Item: std.math.fma
+// Category: recipes
+// About: An animated value between keyframes is the earlier value plus the fraction times the change, in one fma.
+// Spec: 14.5, 2.4, 2.7, 4.4, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, return, optional, operator.default
+// expect output: t 0.25: 15.0
+// expect output: t 1.5: 28.333333333333332
+// expect output: t 2.0: 26.666666666666668
+
+use std.math
+
+type Key {
+    time: Float
+    value: Float
+}
+
+fn value_at(keys: [Key], t: Float) -> Float? {
+    for i in 1..keys.len() {
+        const a = keys[i - 1]
+        const b = keys[i]
+        if a.time <= t <= b.time {
+            const f = (t - a.time) / (b.time - a.time)
+            return math.fma(f, b.value - a.value, a.value)
+        }
+    }
+    none
+}
+
+fn main() {
+    const keys = [Key(time: 0.0, value: 10.0), Key(time: 1.0, value: 30.0), Key(time: 2.5, value: 25.0)]
+    const times = [0.25, 1.5, 2.0]
+    for t in times {
+        print(`t {t}: {value_at(keys, t) ?? 0.0}`)
+    }
+}

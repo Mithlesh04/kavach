@@ -18,5 +18,7 @@
 | [misuse-two-arguments](misuse-two-arguments.kav) | misuse | negative | the value left out |
 | n/a | fails | | plain arithmetic on `Float32`s: it never panics |
 | [recipes-fog-fade](recipes-fog-fade.kav) | recipes | positive | fog fading in with distance |
+| [recipes-fade-in-intro](recipes-fade-in-intro.kav) | recipes | positive | a song's fade-in curve |
+| [recipes-hover-glow](recipes-hover-glow.kav) | recipes | positive | a button's glow, frame by frame |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |
 | [conformance: math-smoothstep-and-mix](../../../conformance/14-standard-library/math-smoothstep-and-mix.kav) | basic | conformance | already a conformance test, linked, not copied |

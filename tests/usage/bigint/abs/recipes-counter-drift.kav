@@ -1,0 +1,35 @@
+// Item: bigint.abs
+// Category: recipes
+// About: Each node's huge event counter is checked against the reference; the drift either way is its abs.
+// Spec: 14.2, 2.1, 2.4, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, list.max_by, if let
+// expect output: berlin-1: off by 3000000, ok
+// expect output: paris-2: off by 10000000, out of sync
+// expect output: lisbon-3: off by 1, ok
+// expect output: worst: paris-2
+
+type Node {
+    name: String
+    count: BigInt
+}
+
+fn main() {
+    const reference: BigInt = 120_000_000_000_000_000_000
+    const tolerance: BigInt = 5_000_000
+    const nodes = [
+        Node(name: "berlin-1", count: 120_000_000_000_003_000_000),
+        Node(name: "paris-2", count: 119_999_999_999_990_000_000),
+        Node(name: "lisbon-3", count: 120_000_000_000_000_000_001),
+    ]
+    for n in nodes {
+        const drift = (n.count - reference).abs()
+        const status = if drift > tolerance { "out of sync" } else { "ok" }
+        print(`{n.name}: off by {drift}, {status}`)
+    }
+    if let worst = nodes.max_by(n => (n.count - reference).abs()) {
+        print(`worst: {worst.name}`)
+    }
+}

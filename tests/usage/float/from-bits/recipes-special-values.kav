@@ -1,0 +1,41 @@
+// Item: float.from_bits
+// Category: recipes
+// About: A table of a float's special values is made from their bit patterns, and each is named by its kind.
+// Spec: 14.2, 1.7, 1.11, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if, for, float.is_nan, float.is_infinite, float.abs
+// expect output: 5e-324: subnormal
+// expect output: inf: infinite
+// expect output: NaN: not a number
+// expect output: 1.0: normal
+// expect output: -0.0: zero
+
+fn kind(v: Float) -> String {
+    if v.is_nan() {
+        "not a number"
+    } else if v.is_infinite() {
+        "infinite"
+    } else if v == 0.0 {
+        "zero"
+    } else if v.abs() < 2.2250738585072014e-308 {
+        "subnormal"
+    } else {
+        "normal"
+    }
+}
+
+fn main() {
+    const patterns: [UInt64] = [
+        0x0000_0000_0000_0001,
+        0x7FF0_0000_0000_0000,
+        0x7FF8_0000_0000_0000,
+        0x3FF0_0000_0000_0000,
+        0x8000_0000_0000_0000,
+    ]
+    for p in patterns {
+        const v = Float.from_bits(p)
+        print(`{v}: {kind(v)}`)
+    }
+}

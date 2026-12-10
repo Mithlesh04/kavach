@@ -1,0 +1,36 @@
+// Item: std.math.pi
+// Category: recipes
+// About: The area of round garden beds, pi r squared each, and the soil the planted ones need.
+// Spec: 14.5, 2.4, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, list.filter, list.sum, std.math.round
+// expect output: roses: 4.52 m2
+// expect output: herbs: 1.13 m2
+// expect output: pond: 12.57 m2
+// expect output: soil for 0.3 m deep: 1.7 m3
+
+use std.math
+
+type Bed {
+    name: String
+    radius: Float
+}
+
+fn area(b: Bed) -> Float {
+    math.pi * b.radius * b.radius
+}
+
+fn main() {
+    const beds = [
+        Bed(name: "roses", radius: 1.2),
+        Bed(name: "herbs", radius: 0.6),
+        Bed(name: "pond", radius: 2.0),
+    ]
+    for b in beds {
+        print(`{b.name}: {math.round(area(b), 2)} m2`)
+    }
+    const planted = beds.filter(b => b.name != "pond").sum(b => area(b))
+    print(`soil for 0.3 m deep: {math.round(planted * 0.3, 2)} m3`)
+}

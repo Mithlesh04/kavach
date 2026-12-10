@@ -31,6 +31,8 @@
 | [misuse-int-argument](misuse-int-argument.kav) | misuse | negative | an `Int` argument for a `Float` |
 | n/a | fails | | min never panics |
 | [recipes-capped-shipping](recipes-capped-shipping.kav) | recipes | positive | shipping costs 2.0 a kilo, capped at 10.0 |
+| [recipes-cheapest-flight](recipes-cheapest-flight.kav) | recipes | positive | the cheapest fare per city |
+| [recipes-top-speed](recipes-top-speed.kav) | recipes | positive | a speed held at its top |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row (`min`) | the same result for a constant and for a parameter |
 | [conformance: float-min-max-and-clamp](../../../conformance/14-standard-library/float-min-max-and-clamp.kav) | basic | conformance | already a conformance test, linked, not copied |
 | [conformance: min-max-and-clamp-give-nan-for-nan](../../../conformance/14-standard-library/min-max-and-clamp-give-nan-for-nan.kav) | edges | conformance | already a conformance test, linked, not copied |

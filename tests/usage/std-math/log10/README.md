@@ -29,5 +29,7 @@
 | [misuse-int-argument](misuse-int-argument.kav) | misuse | negative | an Int argument |
 | n/a | fails | | gives a float for every float: out of its domain it is inf or NaN, never a panic (5.9) |
 | [recipes-acidity](recipes-acidity.kav) | recipes | positive | pH from a concentration |
+| [recipes-sound-levels](recipes-sound-levels.kav) | recipes | positive | sound levels in decibels |
+| [recipes-order-of-magnitude](recipes-order-of-magnitude.kav) | recipes | positive | an amount's order of magnitude |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |
 | [conformance: math-roots-logs-and-gamma](../../../conformance/14-standard-library/math-roots-logs-and-gamma.kav) | basic | conformance | already a conformance test, linked, not copied |

@@ -1,0 +1,34 @@
+// Item: int.min
+// Category: recipes
+// About: The cheapest carrier quote for each region, or none for a region no carrier serves.
+// Spec: 14.2, 2.7, 2.2, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: optional, operator.default, dict, match, for
+// expect output: north: 380 cheapest of 3
+// expect output: south: no carrier
+// expect output: east: 300 cheapest of 1
+
+fn cheapest(quotes: [Int]) -> Int? {
+    let best: Int? = none
+    for q in quotes {
+        best = (best ?? q).min(q)
+    }
+    best
+}
+
+fn main() {
+    const regions: {String: [Int]} = {
+        "north": [450, 380, 520],
+        "south": [],
+        "east": [300],
+    }
+    for (region, quotes) in regions {
+        const shown = match cheapest(quotes) {
+            none => "no carrier"
+            price => `{price} cheapest of {quotes.len()}`
+        }
+        print(`{region}: {shown}`)
+    }
+}

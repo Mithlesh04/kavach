@@ -29,4 +29,6 @@
 | [misuse-int-argument](misuse-int-argument.kav) | misuse | negative | an Int argument |
 | n/a | fails |  | a float function never panics: past its domain it gives `NaN` or an infinity, in edges.cases.toml |
 | [recipes-tiny-daily-rate](recipes-tiny-daily-rate.kav) | recipes | positive | the interest on a million at a tiny continuous daily rate, kept to the cent by expm1 |
+| [recipes-returns-from-log-returns](recipes-returns-from-log-returns.kav) | recipes | positive | plain returns from log returns |
+| [recipes-capacitor-charge](recipes-capacitor-charge.kav) | recipes | positive | how far a capacitor has charged |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

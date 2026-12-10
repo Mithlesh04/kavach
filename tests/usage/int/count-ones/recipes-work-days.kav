@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: module-constant, record, list.enumerate, for, list.join, list.sum
-// expect output: Asha  5 days: Mo Tu We Th Fr
-// expect output: Ravi  3 days: Mo Sa Su
-// expect output: Meena 3 days: Tu Th Sa
+// expect output: Anna  5 days: Mo Tu We Th Fr
+// expect output: Liam  3 days: Mo Sa Su
+// expect output: Maria 3 days: Tu Th Sa
 // expect output: 11 shifts in all
 
 const days = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
@@ -30,9 +30,9 @@ fn day_list(mask: Int) -> String {
 
 fn main() {
     const team = [
-        Shift(name: "Asha", mask: 0b0011111),
-        Shift(name: "Ravi", mask: 0b1100001),
-        Shift(name: "Meena", mask: 0b0101010),
+        Shift(name: "Anna", mask: 0b0011111),
+        Shift(name: "Liam", mask: 0b1100001),
+        Shift(name: "Maria", mask: 0b0101010),
     ]
     for s in team {
         print(`{s.name.pad_right(6)}{s.mask.count_ones()} days: {day_list(s.mask)}`)

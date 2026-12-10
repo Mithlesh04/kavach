@@ -1,0 +1,29 @@
+// Item: float.is_infinite
+// Category: recipes
+// About: A road with no speed limit has infinity as its limit, shown as no limit, and nobody is over it.
+// Spec: 14.2, 1.7, 2.2, 2.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, infinity, tuple, for, operator.default
+// expect output: A1 (limit 130.0): 142.5 km/h, over by 12.5
+// expect output: Autobahn 9 (no limit): 210.0 km/h, fine
+// expect output: Main St (limit 50.0): 48.0 km/h, fine
+
+fn limit_text(limit: Float) -> String {
+    if limit.is_infinite() { "no limit" } else { `limit {limit}` }
+}
+
+fn main() {
+    const limits = {"A1": 130.0, "Autobahn 9": infinity, "Main St": 50.0}
+    const cars = [
+        ("A1", 142.5),
+        ("Autobahn 9", 210.0),
+        ("Main St", 48.0),
+    ]
+    for (road, speed) in cars {
+        const limit = limits[road] ?? 0.0
+        const verdict = if speed > limit { `over by {speed - limit}` } else { "fine" }
+        print(`{road} ({limit_text(limit)}): {speed} km/h, {verdict}`)
+    }
+}

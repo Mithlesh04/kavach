@@ -1,0 +1,36 @@
+// Item: std.math.max
+// Category: recipes
+// About: The strongest gust of each day, kept with math.max, and the windiest day of the week.
+// Spec: 14.5, 14.2, 2.2, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, dict.to_list, list.max_by, if let
+// expect output: Mon: gusts up to 30.1 km/h
+// expect output: Tue: gusts up to 41.7 km/h
+// expect output: Wed: gusts up to 15.4 km/h
+// expect output: windiest: Tue
+
+use std.math
+
+fn strongest(gusts: [Float]) -> Float {
+    let top = 0.0
+    for g in gusts {
+        top = math.max(top, g)
+    }
+    top
+}
+
+fn main() {
+    const week = {
+        "Mon": [12.5, 30.1, 22.0],
+        "Tue": [41.7, 38.2],
+        "Wed": [9.9, 15.4, 14.0, 11.1],
+    }
+    for (day, gusts) in week {
+        print(`{day}: gusts up to {strongest(gusts)} km/h`)
+    }
+    if let windiest = week.to_list().max_by(p => strongest(p.1)) {
+        print(`windiest: {windiest.0}`)
+    }
+}

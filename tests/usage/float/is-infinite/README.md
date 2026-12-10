@@ -30,6 +30,8 @@
 | [misuse-on-int](misuse-on-int.kav) | misuse | negative | an `Int` has no infinity |
 | n/a | fails | | is_infinite never panics |
 | [recipes-nearest-store](recipes-nearest-store.kav) | recipes | positive | the nearest store is found from infinity down; still infinite means there was none |
+| [recipes-speed-limits](recipes-speed-limits.kav) | recipes | positive | speed limits where none is infinity |
+| [recipes-route-time](recipes-route-time.kav) | recipes | positive | a route that never arrives |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row (`is-infinite`) | the same result for a constant and for a parameter |
 | [conformance: float-is-nan-finite-and-infinite](../../../conformance/14-standard-library/float-is-nan-finite-and-infinite.kav) | edges | conformance | already a conformance test, linked, not copied |
 | [conformance: infinity-is-a-float](../../../conformance/01-basics/infinity-is-a-float.kav) | edges | conformance | already a conformance test, linked, not copied |

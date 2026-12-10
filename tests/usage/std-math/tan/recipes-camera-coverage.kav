@@ -1,0 +1,29 @@
+// Item: std.math.tan
+// Category: recipes
+// About: How wide a scene a lens takes in at 10 m: twice the distance times the tan of half its field of view.
+// Spec: 14.5, 2.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, for, std.math.to_radians, std.math.round
+// expect output: wide: 18.01 m wide at 10 m
+// expect output: normal: 8.7 m wide at 10 m
+// expect output: tele: 2.1 m wide at 10 m
+
+use std.math
+
+fn coverage(fov_degrees: Float, distance: Float) -> Float {
+    2.0 * distance * math.tan(math.to_radians(fov_degrees / 2.0))
+}
+
+fn main() {
+    const lenses = [
+        ("wide", 84.0),
+        ("normal", 47.0),
+        ("tele", 12.0),
+    ]
+    for (name, fov) in lenses {
+        const width = math.round(coverage(fov, 10.0), 2)
+        print(`{name}: {width} m wide at 10 m`)
+    }
+}

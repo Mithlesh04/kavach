@@ -1,0 +1,34 @@
+// Item: std.math.erf
+// Category: recipes
+// About: The share of normally spread values within one, two and three standard deviations, and between two exam scores, by erf.
+// Spec: 14.5, 2.4, 2.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, tuple, for, std.math.sqrt, std.math.round
+// expect output: within one sd: 68.27%
+// expect output: within two sd: 95.45%
+// expect output: within three sd: 99.73%
+// expect output: scores 60 to 85: 77.5%
+
+use std.math
+
+type Normal {
+    mean: Float
+    sd: Float
+
+    fn below(self, x: Float) -> Float {
+        0.5 * (1.0 + math.erf((x - self.mean) / (self.sd * math.sqrt(2.0))))
+    }
+}
+
+fn main() {
+    const widths = [(1.0, "one"), (2.0, "two"), (3.0, "three")]
+    for (k, label) in widths {
+        const share = math.erf(k / math.sqrt(2.0))
+        print(`within {label} sd: {math.round(share * 100.0, 2)}%`)
+    }
+    const exam = Normal(mean: 70.0, sd: 10.0)
+    const between = exam.below(85.0) - exam.below(60.0)
+    print(`scores 60 to 85: {math.round(between * 100.0, 1)}%`)
+}

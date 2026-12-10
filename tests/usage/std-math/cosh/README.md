@@ -29,4 +29,6 @@
 | [misuse-without-use](misuse-without-use.kav) | misuse | negative | math without `use std.math` |
 | n/a | fails |  | a float function never panics: past its domain it gives `NaN` or an infinity, in edges.cases.toml |
 | [recipes-cable-sag](recipes-cable-sag.kav) | recipes | positive | how far a hanging cable sags in its middle, from the catenary a * cosh(x / a) |
+| [recipes-arch-heights](recipes-arch-heights.kav) | recipes | positive | the heights of an arch |
+| [recipes-proton-energy](recipes-proton-energy.kav) | recipes | positive | a proton's energy from its rapidity |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

@@ -1,0 +1,35 @@
+// Item: std.math.sinh
+// Category: recipes
+// About: The angle a hanging cable leaves its pole at: its slope there is the sinh of half the span over the cable's shape.
+// Spec: 14.5, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, std.math.atan, std.math.to_degrees, std.math.round
+// expect output: loose: leaves the pole at 80.6 degrees
+// expect output: medium: leaves the pole at 43.0 degrees
+// expect output: tight: leaves the pole at 7.1 degrees
+
+use std.math
+
+type Cable {
+    name: String
+    half_span: Float
+    shape: Float
+}
+
+fn end_angle(c: Cable) -> Float {
+    const slope = math.sinh(c.half_span / c.shape)
+    math.round(math.to_degrees(math.atan(slope)), 1)
+}
+
+fn main() {
+    const cables = [
+        Cable(name: "loose", half_span: 50.0, shape: 20.0),
+        Cable(name: "medium", half_span: 50.0, shape: 60.0),
+        Cable(name: "tight", half_span: 50.0, shape: 400.0),
+    ]
+    for c in cables {
+        print(`{c.name}: leaves the pole at {end_angle(c)} degrees`)
+    }
+}

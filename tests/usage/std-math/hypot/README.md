@@ -30,4 +30,6 @@
 | [misuse-one-argument](misuse-one-argument.kav) | misuse | negative | one side only |
 | n/a | fails |  | a float function never panics: past its domain it gives `NaN` or an infinity, in edges.cases.toml |
 | [recipes-path-length](recipes-path-length.kav) | recipes | positive | the length of a walk through points, adding each straight step |
+| [recipes-nearest-shop](recipes-nearest-shop.kav) | recipes | positive | the nearest shop |
+| [recipes-screen-diagonal](recipes-screen-diagonal.kav) | recipes | positive | a screen's diagonal in inches |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

@@ -20,4 +20,6 @@
 | [misuse-mixed-types](misuse-mixed-types.kav) | misuse | negative | an `Int8` and an `Int` |
 | n/a | fails | | min never fails |
 | [recipes-capped-discount](recipes-capped-discount.kav) | recipes | positive | a discount with a cap |
+| [recipes-cheapest-carrier](recipes-cheapest-carrier.kav) | recipes | positive | the cheapest quote per region |
+| [recipes-bikes-to-build](recipes-bikes-to-build.kav) | recipes | positive | bikes the parts allow, and what is left |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `min`: knowing the value while compiling changes nothing |

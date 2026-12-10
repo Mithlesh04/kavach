@@ -1,0 +1,28 @@
+// Item: std.math.is_prime
+// Category: recipes
+// About: A hash table gets the smallest prime number of slots at least twice its expected entries.
+// Spec: 14.5, 4.5, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, for
+// expect output: 10 entries: table of 23 slots
+// expect output: 50 entries: table of 101 slots
+// expect output: 1000 entries: table of 2003 slots
+
+use std.math
+
+fn table_size(entries: Int) -> Int {
+    let size = 2 * entries
+    while not math.is_prime(size) {
+        size += 1
+    }
+    size
+}
+
+fn main() {
+    const expected = [10, 50, 1000]
+    for n in expected {
+        print(`{n} entries: table of {table_size(n)} slots`)
+    }
+}

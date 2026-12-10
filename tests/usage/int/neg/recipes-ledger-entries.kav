@@ -1,0 +1,38 @@
+// Item: int.neg
+// Category: recipes
+// About: Credits and debits are union variants; a debit counts as its amount negated, for a running balance.
+// Spec: 2.16, 2.6, 4.3, 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, match, for, list.sum, int.min
+// expect output: Credit(amount: 1200): balance 1200
+// expect output: Debit(amount: 300): balance 900
+// expect output: Debit(amount: 950): balance -50
+// expect output: Credit(amount: 100): balance 50
+// expect output: spent 1250 in all
+
+type Entry = Credit(amount: Int) | Debit(amount: Int)
+
+fn signed(e: Entry) -> Int {
+    match e {
+        Entry.Credit(amount) => amount
+        Entry.Debit(amount) => amount.neg()
+    }
+}
+
+fn main() {
+    const entries = [
+        Entry.Credit(amount: 1200),
+        Entry.Debit(amount: 300),
+        Entry.Debit(amount: 950),
+        Entry.Credit(amount: 100),
+    ]
+    let balance = 0
+    for e in entries {
+        balance += signed(e)
+        print(`{e}: balance {balance}`)
+    }
+    const debits = entries.sum(e => signed(e).min(0))
+    print(`spent {debits.neg()} in all`)
+}

@@ -1,0 +1,34 @@
+// Item: decimal.max
+// Category: recipes
+// About: In a 40% sale each price is cut, but max keeps it from going below what the item cost.
+// Spec: 14.2, 2.1, 2.4, 4.4, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, decimal.round, for, if
+// expect output: shirt: 15.00
+// expect output: mug: 6.50 (at cost)
+// expect output: hat: 10.80
+
+type Product {
+    name: String
+    price: Decimal
+    cost: Decimal
+}
+
+fn sale_price(p: Product) -> Decimal {
+    (p.price * 0.60).round(2).max(p.cost)
+}
+
+fn main() {
+    const products = [
+        Product(name: "shirt", price: 25.00, cost: 12.00),
+        Product(name: "mug", price: 9.99, cost: 6.50),
+        Product(name: "hat", price: 18.00, cost: 4.00),
+    ]
+    for p in products {
+        const price = sale_price(p)
+        const note = if price == p.cost { " (at cost)" } else { "" }
+        print(`{p.name}: {price}{note}`)
+    }
+}

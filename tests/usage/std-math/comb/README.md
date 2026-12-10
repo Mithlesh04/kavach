@@ -25,6 +25,8 @@
 | [misuse-optional-as-int](misuse-optional-as-int.kav) | misuse | negative | the optional added to |
 | [fails-negative.cases.toml](fails-negative.cases.toml) | fails | failure, 2 rows | a negative n or k |
 | [recipes-lottery-odds](recipes-lottery-odds.kav) | recipes | positive | the odds of a lottery where 6 numbers are picked from 49, in any order |
+| [recipes-committees](recipes-committees.kav) | recipes | positive | committees picked from a team |
+| [recipes-faulty-items](recipes-faulty-items.kav) | recipes | positive | the chance of faulty items in a batch |
 | [stages-known.cases.toml](../stages-known.cases.toml) | stages | negative, 2 rows | negative values known while compiling break the contract: a compile error (7.7) |
 | [stages-running.cases.toml](../stages-running.cases.toml) | stages | failure, 2 rows | the same values through parameters: a panic |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

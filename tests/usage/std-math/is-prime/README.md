@@ -25,4 +25,6 @@
 | [misuse-float-argument](misuse-float-argument.kav) | misuse | negative | a Float argument |
 | n/a | fails |  | the spec names no input that fails |
 | [recipes-next-prime](recipes-next-prime.kav) | recipes | positive | a hash table's size is the first prime at or above the size asked for |
+| [recipes-hash-table-size](recipes-hash-table-size.kav) | recipes | positive | a prime-sized hash table |
+| [recipes-twin-primes](recipes-twin-primes.kav) | recipes | positive | twin primes below 100 |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

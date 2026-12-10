@@ -19,5 +19,7 @@
 | [misuse-no-argument](misuse-no-argument.kav) | misuse | negative | no argument |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 4 rows | below zero, below the smallest |
 | [recipes-stock-after-orders](recipes-stock-after-orders.kav) | recipes | positive | stock left after orders |
+| [recipes-hours-worked](recipes-hours-worked.kav) | recipes | positive | hours worked from start and end times |
+| [recipes-stock-count](recipes-stock-count.kav) | recipes | positive | a stock count against the books |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `sub`: a constant and a parameter that fit give one result; whether a known overflow through `sub` itself is refused, as through its operator, is open (1.8) |
 | [stages-known.cases.toml](../stages-known.cases.toml) | stages | negative, 9 rows | a known overflow or zero divisor, written with the operator, is a compile error (1.8); its running pair is a panic in the limits and ops tables |

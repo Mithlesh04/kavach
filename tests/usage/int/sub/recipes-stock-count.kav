@@ -1,0 +1,34 @@
+// Item: int.sub
+// Category: recipes
+// About: A stock count is checked against what the books expect; each difference is the count less the expected.
+// Spec: 2.16, 2.2, 2.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, operator.default, tuple, list.push, list.sort_by, for
+// expect output: milk: -20
+// expect output: soda: -3
+// expect output: bread: +2
+// expect output: 3 of 4 items off
+
+fn differences(expected: {String: Int}, counted: {String: Int}) -> [(String, Int)] {
+    let out: [(String, Int)] = []
+    for (item, want) in expected {
+        const diff = (counted[item] ?? 0).sub(want)
+        if diff != 0 {
+            out.push((item, diff))
+        }
+    }
+    out.sort_by(p => p.1)
+}
+
+fn main() {
+    const expected = {"soda": 48, "muffin": 30, "bread": 12, "milk": 20}
+    const counted = {"soda": 45, "muffin": 30, "bread": 14}
+    const off = differences(expected, counted)
+    for (item, diff) in off {
+        const sign = if diff > 0 { "+" } else { "" }
+        print(`{item}: {sign}{diff}`)
+    }
+    print(`{off.len()} of {expected.len()} items off`)
+}

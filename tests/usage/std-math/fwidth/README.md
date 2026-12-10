@@ -18,4 +18,6 @@
 | [conformance: gpu-fwidth-only-in-a-fragment-fn](../../../conformance/15-gpu/gpu-fwidth-only-in-a-fragment-fn.kav) | misuse | conformance | already a conformance test, linked, not copied |
 | n/a | fails |  | never fails: 0 on the CPU |
 | [recipes-soft-edge](recipes-soft-edge.kav) | recipes | positive | a circle's edge is softened by one pixel's width; on the CPU fwidth is 0, so the edge is sharp |
+| [recipes-striped-flag](recipes-striped-flag.kav) | recipes | positive | stripes with edges soft on the GPU, sharp on the CPU |
+| [recipes-grid-lines](recipes-grid-lines.kav) | recipes | positive | grid lines at least a pixel wide |
 | n/a | stages |  | only in a `gpu fragment fn`, which a module constant can't be; on the CPU every value gives 0 |

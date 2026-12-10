@@ -1,0 +1,34 @@
+// Item: decimal.min
+// Category: recipes
+// About: The cheapest supplier quote per part, folded with min, and what 500 of them cost.
+// Spec: 14.2, 2.1, 2.7, 2.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, optional, operator.default, match, for
+// expect output: bolts: 0.095 each, 500 for 47.500
+// expect output: nuts: no quotes
+// expect output: washers: 0.02 each, 500 for 10.00
+
+fn cheapest(quotes: [Decimal]) -> Decimal? {
+    let best: Decimal? = none
+    for q in quotes {
+        best = (best ?? q).min(q)
+    }
+    best
+}
+
+fn main() {
+    const quotes: {String: [Decimal]} = {
+        "bolts": [0.12, 0.095, 0.11],
+        "nuts": [],
+        "washers": [0.02],
+    }
+    for (part, offers) in quotes {
+        const shown = match cheapest(offers) {
+            none => "no quotes"
+            price => `{price} each, 500 for {price * 500}`
+        }
+        print(`{part}: {shown}`)
+    }
+}

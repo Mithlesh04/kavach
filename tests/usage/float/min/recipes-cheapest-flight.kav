@@ -1,0 +1,35 @@
+// Item: float.min
+// Category: recipes
+// About: The cheapest fare per city, each starting from infinity and lowered with min.
+// Spec: 14.2, 1.7, 2.2, 2.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, infinity, tuple, operator.default, dict.values, list.min, for
+// expect output: Paris: 74.5
+// expect output: Lisbon: 99.0
+// expect output: Berlin: 60.0
+// expect output: cheapest anywhere: 60.0
+
+fn cheapest(quotes: [(String, Float)]) -> {String: Float} {
+    let best: {String: Float} = {:}
+    for (city, fare) in quotes {
+        best[city] = (best[city] ?? infinity).min(fare)
+    }
+    best
+}
+
+fn main() {
+    const quotes = [
+        ("Paris", 89.99),
+        ("Lisbon", 120.5),
+        ("Paris", 74.5),
+        ("Berlin", 60.0),
+        ("Lisbon", 99.0),
+    ]
+    const best = cheapest(quotes)
+    for (city, fare) in best {
+        print(`{city}: {fare}`)
+    }
+    print(`cheapest anywhere: {best.values().min() ?? infinity}`)
+}

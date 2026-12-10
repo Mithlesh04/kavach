@@ -1,0 +1,42 @@
+// Item: int.is_odd
+// Category: recipes
+// About: The Luhn check doubles every digit at an odd place counted from the right, to catch a mistyped card number.
+// Spec: 14.2, 2.19, 2.4, 4.4, 1.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, string.chars, list.filter, list.map, list.slice, list.enumerate, for
+// expect output: Anna: valid
+// expect output: Liam: mistyped
+// expect output: Maria: valid
+
+type Card {
+    holder: String
+    number: String
+}
+
+fn luhn_ok(number: String) -> Bool {
+    const digits = number.chars().filter(c => c.is_digit()).map(c => Int(c) - Int('0'))
+    let total = 0
+    for (i, d) in digits[::-1].enumerate() {
+        if i.is_odd() {
+            const doubled = d * 2
+            total += if doubled > 9 { doubled - 9 } else { doubled }
+        } else {
+            total += d
+        }
+    }
+    total % 10 == 0
+}
+
+fn main() {
+    const cards = [
+        Card(holder: "Anna", number: "4539 1488 0343 6467"),
+        Card(holder: "Liam", number: "4539 1488 0343 6468"),
+        Card(holder: "Maria", number: "79927398713"),
+    ]
+    for card in cards {
+        const verdict = if luhn_ok(card.number) { "valid" } else { "mistyped" }
+        print(`{card.holder}: {verdict}`)
+    }
+}

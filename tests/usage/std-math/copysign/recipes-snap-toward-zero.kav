@@ -1,0 +1,30 @@
+// Item: std.math.copysign
+// Category: recipes
+// About: Values snap toward zero onto a grid: the size is floored and copysign puts the sign back, -0.0 included.
+// Spec: 14.5, 1.11, 2.4, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, list.map, std.math.floor, float.abs
+// expect output: half: [2.5, -2.5, 0.0, -0.0]
+// expect output: whole: [2.0, -2.0, 0.0, -0.0]
+
+use std.math
+
+type Grid {
+    name: String
+    step: Float
+}
+
+fn snap(value: Float, step: Float) -> Float {
+    const size = math.floor(value.abs() / step) * step
+    math.copysign(size, value)
+}
+
+fn main() {
+    const grids = [Grid(name: "half", step: 0.5), Grid(name: "whole", step: 1.0)]
+    const values = [2.75, -2.75, 0.4, -0.4]
+    for g in grids {
+        print(`{g.name}: {values.map(v => snap(v, g.step))}`)
+    }
+}

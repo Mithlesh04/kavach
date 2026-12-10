@@ -1,0 +1,32 @@
+// Item: std.math.perm
+// Category: recipes
+// About: How many schedules fill a track's slots from its talks, by perm, and how many line-ups that is when order doesn't count.
+// Spec: 14.5, 2.4, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, operator.default, std.math.comb
+// expect output: main hall: 24360 schedules, 4060 line-ups, 6 orders each
+// expect output: workshop: 1680 schedules, 70 line-ups, 24 orders each
+// expect output: lightning: 479001600 schedules, 1 line-ups, 479001600 orders each
+
+use std.math
+
+type Track {
+    name: String
+    talks: Int
+    slots: Int
+}
+
+fn main() {
+    const tracks = [
+        Track(name: "main hall", talks: 30, slots: 3),
+        Track(name: "workshop", talks: 8, slots: 4),
+        Track(name: "lightning", talks: 12, slots: 12),
+    ]
+    for t in tracks {
+        const schedules = math.perm(t.talks, t.slots) ?? 0
+        const lineups = math.comb(t.talks, t.slots) ?? 1
+        print(`{t.name}: {schedules} schedules, {lineups} line-ups, {schedules / lineups} orders each`)
+    }
+}

@@ -31,5 +31,7 @@
 | [misuse-int-argument](misuse-int-argument.kav) | misuse | negative | an `Int` argument |
 | n/a | fails | | min never panics |
 | [recipes-batches](recipes-batches.kav) | recipes | positive | a huge amount moved in batches of at most a set size |
+| [recipes-claims-against-cover](recipes-claims-against-cover.kav) | recipes | positive | claims paid up to the cover left |
+| [recipes-earliest-event](recipes-earliest-event.kav) | recipes | positive | the earliest of several event times |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, a row of the group table | the same result from a known constant and from a parameter |
 | [conformance: bigint-has-abs-min-max-and-clamp](../../../conformance/02-types/bigint-has-abs-min-max-and-clamp.kav) | edges | conformance | already a conformance test, linked, not copied |

@@ -1,0 +1,27 @@
+// Item: std.math.copysign
+// Category: recipes
+// About: A compressor shrinks a sample's size above a threshold, and copysign gives it back its sign.
+// Spec: 14.5, 14.2, 1.13, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, list.map, if, float.abs
+// expect output: [0.2, -0.6, 0.55, -0.3, 0.625]
+
+use std.math
+
+const threshold = 0.5
+const ratio = 4.0
+
+fn compress(sample: Float) -> Float {
+    const size = sample.abs()
+    if size <= threshold {
+        return sample
+    }
+    math.copysign(threshold + (size - threshold) / ratio, sample)
+}
+
+fn main() {
+    const samples = [0.2, -0.9, 0.7, -0.3, 1.0]
+    print(samples.map(s => compress(s)))
+}

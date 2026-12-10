@@ -1,0 +1,35 @@
+// Item: std.math.cbrt
+// Category: recipes
+// About: A 3D model is scaled evenly to a target volume; the scale factor is the cbrt of the volume ratio.
+// Spec: 14.5, 2.4, 2.5, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, std.math.round
+// expect output: to 64.0: x2.0 = 8.0 by 4.0 by 2.0
+// expect output: to 1.0: x0.5 = 2.0 by 1.0 by 0.5
+// expect output: to 8.0: x1.0 = 4.0 by 2.0 by 1.0
+
+use std.math
+
+type Model {
+    width: Float
+    height: Float
+    depth: Float
+
+    fn volume(self) -> Float {
+        self.width * self.height * self.depth
+    }
+}
+
+fn main() {
+    const chair = Model(width: 4.0, height: 2.0, depth: 1.0)
+    const targets = [64.0, 1.0, 8.0]
+    for target in targets {
+        const f = math.cbrt(target / chair.volume())
+        const w = math.round(chair.width * f, 2)
+        const h = math.round(chair.height * f, 2)
+        const d = math.round(chair.depth * f, 2)
+        print(`to {target}: x{math.round(f, 3)} = {w} by {h} by {d}`)
+    }
+}

@@ -1,0 +1,56 @@
+// Item: std.math.inf
+// Category: recipes
+// About: Shortest road distances from Berlin, every city starting at math.inf; a city no road reaches stays at inf.
+// Spec: 14.5, 1.11, 2.2, 2.3, 2.7, 4.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, tuple, list.filter, list.min_by, if let, for, operator.default
+// expect output: Berlin: 0.0
+// expect output: Paris: 1050.0
+// expect output: Lisbon: 2790.0
+// expect output: Rome: 1500.0
+// expect output: Oslo: inf
+
+use std.math
+
+fn shortest(from: String, cities: [String], roads: [(String, String, Float)]) -> {String: Float} {
+    let dist: {String: Float} = {:}
+    for c in cities {
+        dist[c] = math.inf
+    }
+    dist[from] = 0.0
+    let done: [String] = []
+    for _ in cities {
+        const known = dist
+        const finished = done
+        const left = cities.filter(c => not finished.contains(c))
+        if let city = left.min_by(c => known[c] ?? math.inf) {
+            const here = known[city] ?? math.inf
+            for (a, b, km) in roads {
+                if a == city and here + km < (dist[b] ?? math.inf) {
+                    dist[b] = here + km
+                }
+                if b == city and here + km < (dist[a] ?? math.inf) {
+                    dist[a] = here + km
+                }
+            }
+            done.push(city)
+        }
+    }
+    dist
+}
+
+fn main() {
+    const cities = ["Berlin", "Paris", "Lisbon", "Rome", "Oslo"]
+    const roads = [
+        ("Berlin", "Paris", 1050.0),
+        ("Paris", "Lisbon", 1740.0),
+        ("Berlin", "Rome", 1500.0),
+        ("Rome", "Lisbon", 2500.0),
+        ("Paris", "Rome", 1420.0),
+    ]
+    for (city, km) in shortest("Berlin", cities, roads) {
+        print(`{city}: {km}`)
+    }
+}

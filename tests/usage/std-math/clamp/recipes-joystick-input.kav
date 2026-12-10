@@ -1,0 +1,27 @@
+// Item: std.math.clamp
+// Category: recipes
+// About: Joystick readings inside a dead zone count as 0.0; the rest are scaled and clamped to -1.0 to 1.0.
+// Spec: 14.5, 14.2, 1.13, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, list.map, if, float.abs
+// expect output: [0.0, 0.75, -1.0, 1.0, 0.0]
+
+use std.math
+
+const dead_zone = 0.1
+const sensitivity = 1.5
+
+fn steer(raw: Float) -> Float {
+    if raw.abs() < dead_zone {
+        0.0
+    } else {
+        math.clamp(raw * sensitivity, -1.0, 1.0)
+    }
+}
+
+fn main() {
+    const readings = [0.05, 0.5, -0.9, 1.2, -0.08]
+    print(readings.map(r => steer(r)))
+}

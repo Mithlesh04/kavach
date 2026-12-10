@@ -28,6 +28,8 @@
 | [misuse-without-use](misuse-without-use.kav) | misuse | negative | math without `use std.math` |
 | n/a | fails | | gives a float for every float: out of its domain it is inf or NaN, never a panic (5.9) |
 | [recipes-card-hands](recipes-card-hands.kav) | recipes | positive | 5-card hands from 52, through lgamma |
+| [recipes-digits-of-a-factorial](recipes-digits-of-a-factorial.kav) | recipes | positive | the digits of a factorial |
+| [recipes-coin-flip-odds](recipes-coin-flip-odds.kav) | recipes | positive | the odds of many coin flips |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |
 | [conformance: math-lgamma-of-big-and-negative-numbers](../../../conformance/14-standard-library/math-lgamma-of-big-and-negative-numbers.kav) | edges | conformance | already a conformance test, linked, not copied |
 | [conformance: math-roots-logs-and-gamma](../../../conformance/14-standard-library/math-roots-logs-and-gamma.kav) | basic | conformance | already a conformance test, linked, not copied |

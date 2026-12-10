@@ -1,0 +1,36 @@
+// Item: std.math.tanh
+// Category: recipes
+// About: A tiny neural network layer: each neuron adds its weighted inputs and bias and squashes the sum with tanh.
+// Spec: 14.5, 2.4, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, list.map, list.enumerate, std.math.round
+// expect output: [0.537, 0.5005]
+// expect output: [0.9975, 0.5005]
+
+use std.math
+
+type Neuron {
+    weights: [Float]
+    bias: Float
+
+    fn fire(self, inputs: [Float]) -> Float {
+        let sum = self.bias
+        for (i, w) in self.weights.enumerate() {
+            sum += w * inputs[i]
+        }
+        math.round(math.tanh(sum), 4)
+    }
+}
+
+fn main() {
+    const layer = [
+        Neuron(weights: [0.5, -0.25, 1.0], bias: 0.1),
+        Neuron(weights: [-1.0, 0.75, 0.5], bias: -0.2),
+    ]
+    const examples = [[1.0, 2.0, 0.5], [0.0, -1.0, 3.0]]
+    for x in examples {
+        print(layer.map(n => n.fire(x)))
+    }
+}

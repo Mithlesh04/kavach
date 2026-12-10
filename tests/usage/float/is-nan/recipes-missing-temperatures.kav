@@ -1,0 +1,32 @@
+// Item: float.is_nan
+// Category: recipes
+// About: Missing temperatures are NaN; they are listed and left out of the average.
+// Spec: 14.2, 14.5, 2.4, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, std.math.nan, list.filter, list.map, list.mean, std.math.round
+// expect output: missing: ["Paris", "Oslo"]
+// expect output: average of 3: 9.58
+
+use std.math
+
+type Report {
+    city: String
+    celsius: Float
+}
+
+fn main() {
+    const reports = [
+        Report(city: "Berlin", celsius: 3.5),
+        Report(city: "Paris", celsius: math.nan),
+        Report(city: "Lisbon", celsius: 14.0),
+        Report(city: "Oslo", celsius: math.nan),
+        Report(city: "Rome", celsius: 11.25),
+    ]
+    const missing = reports.filter(r => r.celsius.is_nan()).map(r => r.city)
+    print(`missing: {missing}`)
+    const known = reports.filter(r => not r.celsius.is_nan())
+    const average = known.mean(r => r.celsius) ?? 0.0
+    print(`average of {known.len()}: {math.round(average, 2)}`)
+}

@@ -29,4 +29,6 @@
 | [misuse-without-use](misuse-without-use.kav) | misuse | negative | math without `use std.math` |
 | n/a | fails |  | a float function never panics: past its domain it gives `NaN` or an infinity, in edges.cases.toml |
 | [recipes-within-tolerance](recipes-within-tolerance.kav) | recipes | positive | the share of parts within 3 mm of the target, when their sizes spread normally by 2 mm |
+| [recipes-share-within-range](recipes-share-within-range.kav) | recipes | positive | the share of values within a range |
+| [recipes-percentile-rank](recipes-percentile-rank.kav) | recipes | positive | a student's percentile rank |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

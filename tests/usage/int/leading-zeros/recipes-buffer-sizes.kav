@@ -1,0 +1,39 @@
+// Item: int.leading_zeros
+// Category: recipes
+// About: Each buffer is rounded up to the next power of two, found from the leading zeros of its size less one.
+// Spec: 14.2, 1.8, 2.4, 3.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, return, operator.bits
+// expect output: header: 1 bytes in 1, 0 spare
+// expect output: name: 5 bytes in 8, 3 spare
+// expect output: block: 64 bytes in 64, 0 spare
+// expect output: page: 1000 bytes in 1024, 24 spare
+// expect output: chunk: 4097 bytes in 8192, 4095 spare
+
+type Request {
+    name: String
+    bytes: Int
+}
+
+fn buffer_size(wanted: Int) -> Int {
+    if wanted <= 1 {
+        return 1
+    }
+    1 << (64 - (wanted - 1).leading_zeros())
+}
+
+fn main() {
+    const requests = [
+        Request(name: "header", bytes: 1),
+        Request(name: "name", bytes: 5),
+        Request(name: "block", bytes: 64),
+        Request(name: "page", bytes: 1000),
+        Request(name: "chunk", bytes: 4097),
+    ]
+    for r in requests {
+        const size = buffer_size(r.bytes)
+        print(`{r.name}: {r.bytes} bytes in {size}, {size - r.bytes} spare`)
+    }
+}

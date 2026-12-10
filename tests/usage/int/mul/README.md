@@ -19,5 +19,7 @@
 | [misuse-float-argument](misuse-float-argument.kav) | misuse | negative | a `Float` argument for an `Int` |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 4 rows | products past each type's ends panic |
 | [recipes-seconds-in-days](recipes-seconds-in-days.kav) | recipes | positive | the seconds in a week |
+| [recipes-bill-in-cents](recipes-bill-in-cents.kav) | recipes | positive | a bill in cents with tax |
+| [recipes-scale-a-recipe](recipes-scale-a-recipe.kav) | recipes | positive | a recipe scaled to more people |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `mul`: a constant and a parameter that fit give one result; whether a known overflow through `mul` itself is refused, as through its operator, is open (1.8) |
 | [stages-known.cases.toml](../stages-known.cases.toml) | stages | negative, 9 rows | a known overflow or zero divisor, written with the operator, is a compile error (1.8); its running pair is a panic in the limits and ops tables |

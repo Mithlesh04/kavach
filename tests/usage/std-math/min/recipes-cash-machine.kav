@@ -1,0 +1,40 @@
+// Item: std.math.min
+// Category: recipes
+// About: A cash machine pays the smallest of the amount asked, the daily limit and the balance, by nesting math.min.
+// Spec: 14.5, 2.4, 1.13, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, module-constant, for, if
+// expect output: Anna: asked 300, paid 300
+// expect output: Liam: asked 800, paid 500 (capped)
+// expect output: Maria: asked 450, paid 450
+// expect output: Omar: asked 1000, paid 500 (capped)
+
+use std.math
+
+const daily_limit = 500
+
+type Request {
+    name: String
+    asked: Int
+    balance: Int
+}
+
+fn payout(r: Request) -> Int {
+    math.min(math.min(r.asked, daily_limit), r.balance)
+}
+
+fn main() {
+    const requests = [
+        Request(name: "Anna", asked: 300, balance: 1200),
+        Request(name: "Liam", asked: 800, balance: 650),
+        Request(name: "Maria", asked: 450, balance: 450),
+        Request(name: "Omar", asked: 1000, balance: 2500),
+    ]
+    for r in requests {
+        const paid = payout(r)
+        const note = if paid < r.asked { " (capped)" } else { "" }
+        print(`{r.name}: asked {r.asked}, paid {paid}{note}`)
+    }
+}

@@ -1,0 +1,28 @@
+// Item: std.math.tanh
+// Category: recipes
+// About: Audio samples are soft-clipped with tanh, which bends loud samples smoothly instead of cutting them like a hard clip.
+// Spec: 14.5, 14.2, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, float.clamp, module-constant
+// expect output: [0.293, 0.91, -0.996, 1.005]
+// expect output: hard clip: [0.1, 0.5, -0.9, 1.0]
+
+use std.math
+
+const drive = 3.0
+
+fn soft(sample: Float) -> Float {
+    math.round(math.tanh(drive * sample) / math.tanh(drive), 3)
+}
+
+fn hard(sample: Float) -> Float {
+    sample.clamp(-1.0, 1.0)
+}
+
+fn main() {
+    const samples = [0.1, 0.5, -0.9, 1.4]
+    print(samples.map(s => soft(s)))
+    print(`hard clip: {samples.map(s => hard(s))}`)
+}

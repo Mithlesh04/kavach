@@ -18,4 +18,6 @@
 | [misuse-float](misuse-float.kav) | misuse | negative | is_even on a `Float` |
 | n/a | fails | | is_even never fails |
 | [recipes-striped-rows](recipes-striped-rows.kav) | recipes | positive | light and dark rows in turn |
+| [recipes-isbn-check-digit](recipes-isbn-check-digit.kav) | recipes | positive | an ISBN-13 check digit |
+| [recipes-pick-teams](recipes-pick-teams.kav) | recipes | positive | players dealt into two teams |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `is-even`: knowing the value while compiling changes nothing |

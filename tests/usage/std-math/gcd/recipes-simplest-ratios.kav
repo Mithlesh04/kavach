@@ -1,0 +1,37 @@
+// Item: std.math.gcd
+// Category: recipes
+// About: Recipe ratios are written in their simplest form by dividing both sides by their gcd.
+// Spec: 14.5, 2.4, 2.5, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for
+// expect output: flour to water: 6/8 is 3/4
+// expect output: sugar to butter: 10/4 is 5/2
+// expect output: rice to water: 9/12 is 3/4
+// expect output: salt: 3/7 is 3/7
+
+use std.math
+
+type Ratio {
+    name: String
+    top: Int
+    bottom: Int
+
+    fn simplest(self) -> String {
+        const g = math.gcd(self.top, self.bottom)
+        `{self.top / g}/{self.bottom / g}`
+    }
+}
+
+fn main() {
+    const ratios = [
+        Ratio(name: "flour to water", top: 6, bottom: 8),
+        Ratio(name: "sugar to butter", top: 10, bottom: 4),
+        Ratio(name: "rice to water", top: 9, bottom: 12),
+        Ratio(name: "salt", top: 3, bottom: 7),
+    ]
+    for r in ratios {
+        print(`{r.name}: {r.top}/{r.bottom} is {r.simplest()}`)
+    }
+}

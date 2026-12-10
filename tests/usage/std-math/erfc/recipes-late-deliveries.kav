@@ -1,0 +1,31 @@
+// Item: std.math.erfc
+// Category: recipes
+// About: With delivery times spread normally, the share later than each promised time is half the erfc of its distance from the mean.
+// Spec: 14.5, 2.4, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, std.math.sqrt, std.math.round
+// expect output: promise 40.0 min: 15.87% late
+// expect output: promise 50.0 min: 2.28% late
+// expect output: promise 60.0 min: 0.13% late
+
+use std.math
+
+type Delays {
+    mean: Float
+    sd: Float
+
+    fn share_after(self, minutes: Float) -> Float {
+        0.5 * math.erfc((minutes - self.mean) / (self.sd * math.sqrt(2.0)))
+    }
+}
+
+fn main() {
+    const delays = Delays(mean: 30.0, sd: 10.0)
+    const promises = [40.0, 50.0, 60.0]
+    for t in promises {
+        const late = delays.share_after(t)
+        print(`promise {t} min: {math.round(late * 100.0, 2)}% late`)
+    }
+}

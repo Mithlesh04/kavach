@@ -1,0 +1,29 @@
+// Item: float.from_bits
+// Category: recipes
+// About: GPS fixes sent as pairs of raw UInt64 bits are turned back into latitude and longitude.
+// Spec: 14.2, 2.1, 2.4, 2.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, tuple, list.map, for
+// expect output: Fix(lat: 52.52, lon: 13.405)
+// expect output: Fix(lat: 48.8566, lon: 2.3522)
+
+type Fix {
+    lat: Float
+    lon: Float
+}
+
+fn decode(pair: (UInt64, UInt64)) -> Fix {
+    Fix(lat: Float.from_bits(pair.0), lon: Float.from_bits(pair.1))
+}
+
+fn main() {
+    const packets: [(UInt64, UInt64)] = [
+        (4632588350197921219, 4623735962180371087),
+        (4632072772483080310, 4612479102321767848),
+    ]
+    for fix in packets.map(p => decode(p)) {
+        print(fix)
+    }
+}

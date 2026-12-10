@@ -30,6 +30,8 @@
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | halves, a carry, zero places, fewer places, past 38 digits |
 | [misuse-float-places](misuse-float-places.kav) | misuse | negative | places is an `Int` |
 | [recipes-split-a-bill](recipes-split-a-bill.kav) | recipes | positive | a bill split three ways, to the cent |
+| [recipes-tax-per-line-or-total](recipes-tax-per-line-or-total.kav) | recipes | positive | tax rounded per line or on the total |
+| [recipes-price-per-kilo](recipes-price-per-kilo.kav) | recipes | positive | packs compared by price per kilo |
 | [stages-known-negative-places](stages-known-negative-places.kav) | stages | negative | `places` of -1 written in the code always breaks the `require`: a compile error (7.7) |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, a row of the group table | the same result from a known constant and from a parameter |
 | [conformance: floor-division-and-decimal-rounding](../../../conformance/14-standard-library/floor-division-and-decimal-rounding.kav) | basic | conformance | already a conformance test, linked, not copied |

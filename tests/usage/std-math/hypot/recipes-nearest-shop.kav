@@ -1,0 +1,39 @@
+// Item: std.math.hypot
+// Category: recipes
+// About: The straight-line distance from home to each shop, by hypot, and the nearest one.
+// Spec: 14.5, 2.4, 2.7, 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, list.min_by, if let, std.math.round
+// expect output: bakery: 5.0 km
+// expect output: market: 3.61 km
+// expect output: kiosk: 3.04 km
+// expect output: nearest: kiosk
+
+use std.math
+
+type Place {
+    name: String
+    x: Float
+    y: Float
+}
+
+fn distance(a: Place, b: Place) -> Float {
+    math.hypot(b.x - a.x, b.y - a.y)
+}
+
+fn main() {
+    const home = Place(name: "home", x: 2.0, y: 3.0)
+    const shops = [
+        Place(name: "bakery", x: 5.0, y: 7.0),
+        Place(name: "market", x: -1.0, y: 1.0),
+        Place(name: "kiosk", x: 2.5, y: 0.0),
+    ]
+    for s in shops {
+        print(`{s.name}: {math.round(distance(home, s), 2)} km`)
+    }
+    if let nearest = shops.min_by(s => distance(home, s)) {
+        print(`nearest: {nearest.name}`)
+    }
+}

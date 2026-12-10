@@ -20,4 +20,6 @@
 | [misuse-no-argument](misuse-no-argument.kav) | misuse | negative | max with no argument |
 | n/a | fails | | max never fails |
 | [recipes-minimum-shipping](recipes-minimum-shipping.kav) | recipes | positive | a shipping cost with a lowest charge |
+| [recipes-queue-peak](recipes-queue-peak.kav) | recipes | positive | the longest queue at each desk |
+| [recipes-login-streak](recipes-login-streak.kav) | recipes | positive | each user's longest login streak |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `max`: knowing the value while compiling changes nothing |

@@ -35,5 +35,7 @@
 | [misuse-three-arguments](misuse-three-arguments.kav) | misuse | negative | three arguments |
 | n/a | fails | | it gives one of its two numbers, or NaN: it never fails |
 | [recipes-peak-balance](recipes-peak-balance.kav) | recipes | positive | the highest balance reached |
+| [recipes-windiest-day](recipes-windiest-day.kav) | recipes | positive | the strongest gust of each day |
+| [recipes-best-round](recipes-best-round.kav) | recipes | positive | each team's best round |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |
 | [conformance: math-abs-min-max-clamp-are-the-methods](../../../conformance/14-standard-library/math-abs-min-max-clamp-are-the-methods.kav) | basic | conformance | already a conformance test, linked, not copied |

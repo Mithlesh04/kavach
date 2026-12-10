@@ -28,5 +28,7 @@
 | [misuse-int-argument](misuse-int-argument.kav) | misuse | negative | whole degrees as an Int |
 | n/a | fails | | gives a float for every float: out of its domain it is inf or NaN, never a panic (5.9) |
 | [recipes-point-on-a-circle](recipes-point-on-a-circle.kav) | recipes | positive | a point at 30 degrees |
+| [recipes-flight-distance](recipes-flight-distance.kav) | recipes | positive | the distance between cities |
+| [recipes-curve-length](recipes-curve-length.kav) | recipes | positive | the length of a road curve |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |
 | [conformance: math-degrees-and-radians](../../../conformance/14-standard-library/math-degrees-and-radians.kav) | basic | conformance | already a conformance test, linked, not copied |

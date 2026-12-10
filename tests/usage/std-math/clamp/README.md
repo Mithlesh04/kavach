@@ -38,4 +38,6 @@
 | [fails-limits-swapped](fails-limits-swapped.kav) | fails | failure | lo above hi on floats |
 | [conformance: math-clamp-with-lo-above-hi-panics](../../../conformance/14-standard-library/math-clamp-with-lo-above-hi-panics.kav) | fails | conformance | already a conformance test, linked, not copied |
 | [recipes-slider-percent](recipes-slider-percent.kav) | recipes | positive | raw slider values are kept to a percentage from 0 to 100 |
+| [recipes-brighten-pixels](recipes-brighten-pixels.kav) | recipes | positive | pixels brightened within 0 to 255 |
+| [recipes-joystick-input](recipes-joystick-input.kav) | recipes | positive | joystick readings with a dead zone |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

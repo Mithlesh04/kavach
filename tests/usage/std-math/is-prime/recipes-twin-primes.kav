@@ -1,0 +1,27 @@
+// Item: std.math.is_prime
+// Category: recipes
+// About: The twin primes below 100, pairs of primes two apart, found by filtering a range with is_prime.
+// Spec: 14.5, 2.2, 2.3, 2.7, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.range, list.filter, list.map, tuple, list.last, if let
+// expect output: 8 twin pairs below 100
+// expect output: [(3, 5), (5, 7), (11, 13), (17, 19), (29, 31), (41, 43), (59, 61), (71, 73)]
+// expect output: largest: (71, 73)
+
+use std.math
+
+fn twins_below(limit: Int) -> [(Int, Int)] {
+    const firsts = (2..limit).filter(p => math.is_prime(p) and math.is_prime(p + 2))
+    firsts.map(p => (p, p + 2))
+}
+
+fn main() {
+    const twins = twins_below(100)
+    print(`{twins.len()} twin pairs below 100`)
+    print(twins)
+    if let last = twins.last() {
+        print(`largest: {last}`)
+    }
+}

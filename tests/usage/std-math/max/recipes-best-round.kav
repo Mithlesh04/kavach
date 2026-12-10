@@ -1,0 +1,41 @@
+// Item: std.math.max
+// Category: recipes
+// About: Each team's best round score, found with math.max on whole numbers, and the team with the top round.
+// Spec: 14.5, 14.2, 2.4, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, list.max_by, if let
+// expect output: Lions: best round 22
+// expect output: Owls: best round 25
+// expect output: Foxes: best round 30
+// expect output: top round overall: 30 by Foxes
+
+use std.math
+
+type Team {
+    name: String
+    rounds: [Int]
+
+    fn best(self) -> Int {
+        let top = 0
+        for r in self.rounds {
+            top = math.max(top, r)
+        }
+        top
+    }
+}
+
+fn main() {
+    const teams = [
+        Team(name: "Lions", rounds: [14, 22, 9]),
+        Team(name: "Owls", rounds: [18, 18, 25]),
+        Team(name: "Foxes", rounds: [7, 30, 12]),
+    ]
+    for t in teams {
+        print(`{t.name}: best round {t.best()}`)
+    }
+    if let lead = teams.max_by(t => t.best()) {
+        print(`top round overall: {lead.best()} by {lead.name}`)
+    }
+}

@@ -18,4 +18,6 @@
 | [misuse-argument](misuse-argument.kav) | misuse | negative | an argument given |
 | n/a | fails | | is_odd never fails |
 | [recipes-collatz-steps](recipes-collatz-steps.kav) | recipes | positive | the Collatz steps from 6 |
+| [recipes-card-number-check](recipes-card-number-check.kav) | recipes | positive | a card number's Luhn check |
+| [recipes-delivery-route](recipes-delivery-route.kav) | recipes | positive | a delivery route up one side and back the other |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `is-odd`: knowing the value while compiling changes nothing |

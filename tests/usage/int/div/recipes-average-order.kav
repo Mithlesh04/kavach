@@ -1,0 +1,31 @@
+// Item: int.div
+// Category: recipes
+// About: Each customer's average order, in whole euros, and the customer with the highest one.
+// Spec: 2.16, 1.8, 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, list.sum, string.pad_right
+// expect output: Anna  3 orders, average 660
+// expect output: Liam  1 orders, average 99
+// expect output: Maria 2 orders, average 250
+// expect output: highest average: Anna
+
+fn average(amounts: [Int]) -> Int {
+    amounts.sum(a => a).div(amounts.len())
+}
+
+fn main() {
+    const orders = {"Anna": [450, 1200, 330], "Liam": [99], "Maria": [250, 251]}
+    let best = ""
+    let best_average = 0
+    for (name, amounts) in orders {
+        const avg = average(amounts)
+        print(`{name.pad_right(6)}{amounts.len()} orders, average {avg}`)
+        if avg > best_average {
+            best = name
+            best_average = avg
+        }
+    }
+    print(`highest average: {best}`)
+}

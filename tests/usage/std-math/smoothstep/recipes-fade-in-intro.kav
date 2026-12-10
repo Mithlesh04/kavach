@@ -1,0 +1,26 @@
+// Item: std.math.smoothstep
+// Category: recipes
+// About: A song's volume fades in over its first 4 seconds along a smoothstep curve, gentle at both ends.
+// Spec: 14.5, 2.1, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, float, record
+// expect output: [0.0, 0.15625, 0.5, 0.84375, 1.0, 1.0]
+
+use std.math
+
+type Intro {
+    seconds: Float32
+
+    fn volume(self, at: Float32) -> Float32 {
+        math.smoothstep(0.0, self.seconds, at)
+    }
+}
+
+fn main() {
+    const intro = Intro(seconds: 4.0)
+    const times: [Float32] = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0]
+    const volumes = times.map(t => intro.volume(t))
+    print(volumes)
+}

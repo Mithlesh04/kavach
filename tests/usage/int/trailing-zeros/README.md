@@ -19,4 +19,6 @@
 | [misuse-argument](misuse-argument.kav) | misuse | negative | an argument given |
 | n/a | fails | | trailing_zeros never fails |
 | [recipes-page-aligned](recipes-page-aligned.kav) | recipes | positive | whether an address starts a page |
+| [recipes-first-free-slot](recipes-first-free-slot.kav) | recipes | positive | the first free slot from a bit mask |
+| [recipes-texture-halvings](recipes-texture-halvings.kav) | recipes | positive | how often a texture halves evenly |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `trailing-zeros`: knowing the value while compiling changes nothing |

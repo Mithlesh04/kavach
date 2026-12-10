@@ -1,0 +1,30 @@
+// Item: std.math.lgamma
+// Category: recipes
+// About: The chance of exactly k heads in many fair flips, worked out in logarithms with lgamma so nothing overflows.
+// Spec: 14.5, 2.1, 2.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, for, std.math.exp, std.math.ln, std.math.round
+// expect output: 50 heads in 100: 0.079589
+// expect output: 500 heads in 1000: 0.025225
+// expect output: 550 heads in 1000: 0.000169
+
+use std.math
+
+fn log_chance(n: Int, k: Int) -> Float {
+    const ways = math.lgamma(Float(n) + 1.0) - math.lgamma(Float(k) + 1.0) - math.lgamma(Float(n - k) + 1.0)
+    ways - Float(n) * math.ln(2.0)
+}
+
+fn main() {
+    const cases = [
+        (100, 50),
+        (1000, 500),
+        (1000, 550),
+    ]
+    for (n, k) in cases {
+        const p = math.exp(log_chance(n, k))
+        print(`{k} heads in {n}: {math.round(p, 6)}`)
+    }
+}

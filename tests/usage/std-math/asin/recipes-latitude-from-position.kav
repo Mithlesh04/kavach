@@ -1,0 +1,36 @@
+// Item: std.math.asin
+// Category: recipes
+// About: A position given as x, y, z from the Earth's centre has latitude asin of z over its distance.
+// Spec: 14.5, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, std.math.sqrt, std.math.to_degrees, std.math.round
+// expect output: pole: latitude 90.0
+// expect output: station: latitude 51.67
+// expect output: ship: latitude -36.87
+
+use std.math
+
+type Position {
+    name: String
+    x: Float
+    y: Float
+    z: Float
+}
+
+fn latitude(p: Position) -> Float {
+    const r = math.sqrt(p.x * p.x + p.y * p.y + p.z * p.z)
+    math.round(math.to_degrees(math.asin(p.z / r)), 2)
+}
+
+fn main() {
+    const positions = [
+        Position(name: "pole", x: 0.0, y: 0.0, z: 6371.0),
+        Position(name: "station", x: 3000.0, y: 1000.0, z: 4000.0),
+        Position(name: "ship", x: 4000.0, y: 0.0, z: -3000.0),
+    ]
+    for p in positions {
+        print(`{p.name}: latitude {latitude(p)}`)
+    }
+}

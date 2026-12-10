@@ -1,0 +1,37 @@
+// Item: std.math.erfc
+// Category: recipes
+// About: A radio link's bit error rate at several signal-to-noise ratios, by erfc, shown as one error in so many bits.
+// Spec: 14.5, 2.1, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, std.math.pow, std.math.sqrt
+// expect output: cellar at 0.0 dB: one error in 12 bits
+// expect output: hall at 4.0 dB: one error in 79 bits
+// expect output: office at 8.0 dB: one error in 5238 bits
+// expect output: lab at 10.0 dB: one error in 258257 bits
+
+use std.math
+
+fn error_rate(snr_db: Float) -> Float {
+    const snr = math.pow(10.0, snr_db / 10.0)
+    0.5 * math.erfc(math.sqrt(snr))
+}
+
+type Link {
+    room: String
+    snr_db: Float
+}
+
+fn main() {
+    const links = [
+        Link(room: "cellar", snr_db: 0.0),
+        Link(room: "hall", snr_db: 4.0),
+        Link(room: "office", snr_db: 8.0),
+        Link(room: "lab", snr_db: 10.0),
+    ]
+    for l in links {
+        const rate = error_rate(l.snr_db)
+        print(`{l.room} at {l.snr_db} dB: one error in {Int(1.0 / rate)} bits`)
+    }
+}

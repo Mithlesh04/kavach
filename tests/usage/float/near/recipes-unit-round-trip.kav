@@ -1,0 +1,33 @@
+// Item: float.near
+// Category: recipes
+// About: Miles are converted to kilometres and back, and near checks the round trip gives the start again.
+// Spec: 14.2, 14.5, 1.13, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, std.math.round, for, if
+// expect output: 1.0 mi = 1.609 km, round trip ok
+// expect output: 26.2 mi = 42.165 km, round trip ok
+// expect output: 100.0 mi = 160.934 km, round trip ok
+// expect output: 0.3 mi = 0.483 km, round trip ok
+
+use std.math
+
+const km_per_mile = 1.609344
+
+fn to_km(miles: Float) -> Float {
+    miles * km_per_mile
+}
+
+fn to_miles(km: Float) -> Float {
+    km / km_per_mile
+}
+
+fn main() {
+    const distances = [1.0, 26.2, 100.0, 0.3]
+    for miles in distances {
+        const km = to_km(miles)
+        const verdict = if to_miles(km).near(miles) { "ok" } else { "off" }
+        print(`{miles} mi = {math.round(km, 3)} km, round trip {verdict}`)
+    }
+}

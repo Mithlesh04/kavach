@@ -1,0 +1,29 @@
+// Item: std.math.factorial
+// Category: recipes
+// About: e is approached by adding 1 over k factorial, and the gap to math.e shrinks as terms are added.
+// Spec: 14.5, 2.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, std.math.e
+// expect output: 2 terms: 2.5, off by 0.2182818284590451
+// expect output: 5 terms: 2.7166666666666663, off by 0.0016151617923787498
+// expect output: 10 terms: 2.7182818011463845, off by 2.7312660577649694e-8
+
+use std.math
+
+fn partial_sum(terms: Int) -> Float {
+    let sum = 0.0
+    for k in 0..=terms {
+        sum += 1.0 / Float(math.factorial(k))
+    }
+    sum
+}
+
+fn main() {
+    const counts = [2, 5, 10]
+    for n in counts {
+        const s = partial_sum(n)
+        print(`{n} terms: {s}, off by {math.e - s}`)
+    }
+}

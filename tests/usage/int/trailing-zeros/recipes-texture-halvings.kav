@@ -1,0 +1,37 @@
+// Item: int.trailing_zeros
+// Category: recipes
+// About: A texture can be halved evenly as many times as both sides have trailing zero bits.
+// Spec: 14.2, 1.8, 2.4, 2.7, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, int.min, for, list.max_by, if let
+// expect output: sky: 9 halvings, down to 2x1
+// expect output: wall: 5 halvings, down to 20x15
+// expect output: logo: 2 halvings, down to 75x50
+// expect output: most: sky
+
+type Texture {
+    name: String
+    width: Int
+    height: Int
+}
+
+fn halvings(t: Texture) -> Int {
+    t.width.trailing_zeros().min(t.height.trailing_zeros())
+}
+
+fn main() {
+    const textures = [
+        Texture(name: "sky", width: 1024, height: 512),
+        Texture(name: "wall", width: 640, height: 480),
+        Texture(name: "logo", width: 300, height: 200),
+    ]
+    for t in textures {
+        const n = halvings(t)
+        print(`{t.name}: {n} halvings, down to {t.width >> n}x{t.height >> n}`)
+    }
+    if let most = textures.max_by(t => halvings(t)) {
+        print(`most: {most.name}`)
+    }
+}

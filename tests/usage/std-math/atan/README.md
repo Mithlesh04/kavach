@@ -28,6 +28,8 @@
 | [misuse-two-arguments](misuse-two-arguments.kav) | misuse | negative | two numbers: that is atan2 |
 | n/a | fails |  | a float function never panics: past its domain it gives `NaN` or an infinity, in edges.cases.toml |
 | [recipes-road-grade](recipes-road-grade.kav) | recipes | positive | a road's grade in percent becomes its angle in whole degrees |
+| [recipes-screen-viewing-angle](recipes-screen-viewing-angle.kav) | recipes | positive | how wide a screen looks |
+| [recipes-trend-angle](recipes-trend-angle.kav) | recipes | positive | the trend of a series as an angle |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |
 
 No conformance test checks `atan` yet.

@@ -30,4 +30,6 @@
 | [misuse-decimal-argument](misuse-decimal-argument.kav) | misuse | negative | a Decimal argument |
 | n/a | fails |  | a float function never panics: past its domain it gives `NaN` or an infinity, in edges.cases.toml |
 | [recipes-rating-stars](recipes-rating-stars.kav) | recipes | positive | a rating shows one star for each whole point it has |
+| [recipes-age-in-years](recipes-age-in-years.kav) | recipes | positive | age in whole years |
+| [recipes-response-time-histogram](recipes-response-time-histogram.kav) | recipes | positive | a histogram of response times |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

@@ -1,0 +1,40 @@
+// Item: std.math.mix
+// Category: recipes
+// About: A colour gradient blue to white to red is read at a few points, each channel mixed between its two nearest stops.
+// Spec: 14.5, 2.1, 2.4, 2.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, tuple, for, break
+// expect output: 0.25: (127.5, 127.5, 255.0)
+// expect output: 0.5: (255.0, 255.0, 255.0)
+// expect output: 0.875: (255.0, 63.75, 63.75)
+
+use std.math
+
+type Stop {
+    at: Float32
+    color: (Float32, Float32, Float32)
+}
+
+fn blend(a: Stop, b: Stop, p: Float32) -> (Float32, Float32, Float32) {
+    const t = (p - a.at) / (b.at - a.at)
+    (math.mix(a.color.0, b.color.0, t), math.mix(a.color.1, b.color.1, t), math.mix(a.color.2, b.color.2, t))
+}
+
+fn main() {
+    const stops = [
+        Stop(at: 0.0, color: (0.0, 0.0, 255.0)),
+        Stop(at: 0.5, color: (255.0, 255.0, 255.0)),
+        Stop(at: 1.0, color: (255.0, 0.0, 0.0)),
+    ]
+    const points: [Float32] = [0.25, 0.5, 0.875]
+    for p in points {
+        for i in 1..stops.len() {
+            if p <= stops[i].at {
+                print(`{p}: {blend(stops[i - 1], stops[i], p)}`)
+                break
+            }
+        }
+    }
+}

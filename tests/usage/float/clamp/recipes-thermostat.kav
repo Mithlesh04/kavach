@@ -1,0 +1,39 @@
+// Item: float.clamp
+// Category: recipes
+// About: Typed thermostat settings are read, 21.0 when unreadable, and kept from 16.0 to 28.0.
+// Spec: 14.2, 2.1, 5.3, 2.4, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, catch, for, list.map, list.mean
+// expect output: hall: 19.5 -> 19.5
+// expect output: attic: 35 -> 28.0
+// expect output: cellar: 7.25 -> 16.0
+// expect output: study: warm -> 21.0
+// expect output: kitchen: 28.0 -> 28.0
+// expect output: average 22.5
+
+fn setpoint(text: String) -> Float {
+    const wanted = Float(text) catch _ => 21.0
+    wanted.clamp(16.0, 28.0)
+}
+
+type Room {
+    name: String
+    typed: String
+}
+
+fn main() {
+    const rooms = [
+        Room(name: "hall", typed: "19.5"),
+        Room(name: "attic", typed: "35"),
+        Room(name: "cellar", typed: "7.25"),
+        Room(name: "study", typed: "warm"),
+        Room(name: "kitchen", typed: "28.0"),
+    ]
+    for r in rooms {
+        print(`{r.name}: {r.typed} -> {setpoint(r.typed)}`)
+    }
+    const all = rooms.map(r => setpoint(r.typed))
+    print(`average {all.mean(v => v) ?? 0.0}`)
+}

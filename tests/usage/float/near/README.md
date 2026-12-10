@@ -29,6 +29,8 @@
 | [misuse-tolerance-argument](misuse-tolerance-argument.kav) | misuse | negative | no tolerance argument |
 | n/a | fails | | near never panics |
 | [recipes-bill-split](recipes-bill-split.kav) | recipes | positive | a bill split three ways adds back up to the bill, but for rounding |
+| [recipes-shares-add-up](recipes-shares-add-up.kav) | recipes | positive | chart shares that add up to 100 |
+| [recipes-unit-round-trip](recipes-unit-round-trip.kav) | recipes | positive | a unit conversion's round trip |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row (`near`) | the same result for a constant and for a parameter |
 | [conformance: float-near](../../../conformance/14-standard-library/float-near.kav) | basic | conformance | already a conformance test, linked, not copied |
 | [conformance: near-allows-for-the-type](../../../conformance/14-standard-library/near-allows-for-the-type.kav) | basic | conformance | already a conformance test, linked, not copied |

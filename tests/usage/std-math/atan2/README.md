@@ -30,4 +30,6 @@
 | [misuse-int-arguments](misuse-int-arguments.kav) | misuse | negative | Int coordinates |
 | n/a | fails |  | a float function never panics: past its domain it gives `NaN` or an infinity, in edges.cases.toml |
 | [recipes-compass-bearing](recipes-compass-bearing.kav) | recipes | positive | a compass bearing from 0 to 360 degrees, from how far east and north a place is |
+| [recipes-robot-headings](recipes-robot-headings.kav) | recipes | positive | a robot's heading on each leg |
+| [recipes-sort-around-a-centre](recipes-sort-around-a-centre.kav) | recipes | positive | points ordered around a centre |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

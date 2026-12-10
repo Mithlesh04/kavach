@@ -31,5 +31,7 @@
 | [misuse-float-argument](misuse-float-argument.kav) | misuse | negative | a `Float` argument |
 | n/a | fails | | max never panics |
 | [recipes-high-score](recipes-high-score.kav) | recipes | positive | the high score over all rounds |
+| [recipes-auction-winner](recipes-auction-winner.kav) | recipes | positive | an auction's top bid and who placed it |
+| [recipes-population-peak](recipes-population-peak.kav) | recipes | positive | a population's peak over the years |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, a row of the group table | the same result from a known constant and from a parameter |
 | [conformance: bigint-has-abs-min-max-and-clamp](../../../conformance/02-types/bigint-has-abs-min-max-and-clamp.kav) | edges | conformance | already a conformance test, linked, not copied |

@@ -28,5 +28,7 @@
 | [misuse-without-use](misuse-without-use.kav) | misuse | negative | math without `use std.math` |
 | n/a | fails | | gives a float for every float: out of its domain it is inf or NaN, never a panic (5.9) |
 | [recipes-joint-angle](recipes-joint-angle.kav) | recipes | positive | a joint angle shown in degrees |
+| [recipes-compass-direction](recipes-compass-direction.kav) | recipes | positive | a compass bearing from a direction |
+| [recipes-ramp-slope](recipes-ramp-slope.kav) | recipes | positive | a ramp's slope in degrees |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |
 | [conformance: math-degrees-and-radians](../../../conformance/14-standard-library/math-degrees-and-radians.kav) | basic | conformance | already a conformance test, linked, not copied |

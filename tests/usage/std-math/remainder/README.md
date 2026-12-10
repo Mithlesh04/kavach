@@ -28,6 +28,8 @@
 | [misuse-int-divisor](misuse-int-divisor.kav) | misuse | negative | an Int divisor |
 | n/a | fails | | gives a float for every float: out of its domain it is inf or NaN, never a panic (5.9) |
 | [recipes-shortest-turn](recipes-shortest-turn.kav) | recipes | positive | the shortest turn between headings |
+| [recipes-time-zone-gap](recipes-time-zone-gap.kav) | recipes | positive | the hours between two cities' clocks |
+| [recipes-off-the-grid](recipes-off-the-grid.kav) | recipes | positive | how far a measurement is from a mark |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |
 | [conformance: math-remainder-differs-from-percent](../../../conformance/14-standard-library/math-remainder-differs-from-percent.kav) | basic | conformance | already a conformance test, linked, not copied |
 | [conformance: math-roots-logs-and-gamma](../../../conformance/14-standard-library/math-roots-logs-and-gamma.kav) | basic | conformance | already a conformance test, linked, not copied |

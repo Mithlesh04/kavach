@@ -29,4 +29,6 @@
 | [misuse-two-arguments](misuse-two-arguments.kav) | misuse | negative | two arguments |
 | n/a | fails |  | a float function never panics: past its domain it gives `NaN` or an infinity, in edges.cases.toml |
 | [recipes-signed-scale](recipes-signed-scale.kav) | recipes | positive | asinh squeezes readings of both signs onto a small scale, the same size either way |
+| [recipes-star-image-stretch](recipes-star-image-stretch.kav) | recipes | positive | a star image brightened with asinh |
+| [recipes-cable-span](recipes-cable-span.kav) | recipes | positive | the span a hanging cable covers |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

@@ -1,0 +1,34 @@
+// Item: float.bits
+// Category: recipes
+// About: A float's bits are split into the sign, the exponent less its bias, and the fraction, as a file-format inspector shows them.
+// Spec: 14.2, 1.8, 2.1, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, operator.bits, for
+// expect output: 1.0: sign 0, exponent 0, fraction 0
+// expect output: -2.5: sign 1, exponent 1, fraction 1125899906842624
+// expect output: 0.1: sign 0, exponent -4, fraction 2702159776422298
+
+type Fields {
+    sign: UInt64
+    exponent: Int
+    fraction: UInt64
+}
+
+fn fields(value: Float) -> Fields {
+    const raw = value.bits()
+    Fields(
+        sign: raw >> 63,
+        exponent: Int((raw >> 52) & 0x7FF) - 1023,
+        fraction: raw & 0xF_FFFF_FFFF_FFFF,
+    )
+}
+
+fn main() {
+    const values = [1.0, -2.5, 0.1]
+    for v in values {
+        const f = fields(v)
+        print(`{v}: sign {f.sign}, exponent {f.exponent}, fraction {f.fraction}`)
+    }
+}

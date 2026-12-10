@@ -1,0 +1,40 @@
+// Item: int.max
+// Category: recipes
+// About: Each user's longest run of days logged in, kept with max as the days go by.
+// Spec: 14.2, 2.4, 4.4, 1.9, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, list.max_by, operator.optional-chain, operator.default
+// expect output: Anna: 3 days in a row
+// expect output: Liam: 0 days in a row
+// expect output: Maria: 7 days in a row
+// expect output: best: Maria
+
+type User {
+    name: String
+    logins: [Bool]
+}
+
+fn longest_streak(days: [Bool]) -> Int {
+    let current = 0
+    let best = 0
+    for logged_in in days {
+        current = if logged_in { current + 1 } else { 0 }
+        best = best.max(current)
+    }
+    best
+}
+
+fn main() {
+    const users = [
+        User(name: "Anna", logins: [true, true, false, true, true, true, false]),
+        User(name: "Liam", logins: [false, false, false, false, false, false, false]),
+        User(name: "Maria", logins: [true, true, true, true, true, true, true]),
+    ]
+    for u in users {
+        print(`{u.name}: {longest_streak(u.logins)} days in a row`)
+    }
+    const best = users.max_by(u => longest_streak(u.logins))?.name ?? "nobody"
+    print(`best: {best}`)
+}

@@ -1,0 +1,35 @@
+// Item: std.math.fwidth
+// Category: recipes
+// About: A fragment fn draws stripes whose edges are softened by fwidth; on the CPU fwidth is 0, so each pixel is fully one stripe or the other.
+// Spec: 14.5, 15.3, 15.1, 2.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fragment fn, record, for, std.math.floor, std.math.max, std.math.smoothstep
+// expect output: u 0.02: (0.0, 0.0, 0.0, 1.0)
+// expect output: u 0.07: (1.0, 1.0, 1.0, 1.0)
+// expect output: u 0.31: (0.0, 0.0, 0.0, 1.0)
+// expect output: u 0.88: (1.0, 1.0, 1.0, 1.0)
+
+use std.math
+
+type Pixel {
+    position: (Float32, Float32, Float32, Float32)
+    u: Float32
+}
+
+gpu fragment fn stripes(p: Pixel) -> (Float32, Float32, Float32, Float32) {
+    const x = p.u * 10.0
+    const band = x - math.floor(x)
+    const edge = math.max(math.fwidth(x), 0.001)
+    const c = math.smoothstep(0.5 - edge, 0.5 + edge, band)
+    (c, c, c, 1.0)
+}
+
+fn main() {
+    const corner: (Float32, Float32, Float32, Float32) = (0.0, 0.0, 0.0, 1.0)
+    const columns: [Float32] = [0.02, 0.07, 0.31, 0.88]
+    for u in columns {
+        print(`u {u}: {stripes(Pixel(position: corner, u: u))}`)
+    }
+}

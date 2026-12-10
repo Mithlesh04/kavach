@@ -1,0 +1,34 @@
+// Item: int.max
+// Category: recipes
+// About: Each desk's longest queue during the day, from its arrive and served events, never counted below zero.
+// Spec: 14.2, 4.3, 2.3, 2.2, 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, for, tuple, dict, destructuring
+// expect output: desk A: at most 4 waiting, 1 at closing
+// expect output: desk B: at most 1 waiting, 0 at closing
+
+fn busiest(events: [String]) -> (Int, Int) {
+    let waiting = 0
+    let peak = 0
+    for e in events {
+        waiting = match e {
+            "arrive" => waiting + 1
+            "served" => (waiting - 1).max(0)
+            _ => waiting
+        }
+        peak = peak.max(waiting)
+    }
+    (peak, waiting)
+}
+
+fn main() {
+    const a = ["arrive", "arrive", "arrive", "served", "arrive", "arrive"]
+    const b = ["served", "served", "served", "served", "served", "arrive"]
+    const desks = {"desk A": a + b, "desk B": ["served", "arrive", "served"]}
+    for (desk, events) in desks {
+        const (peak, left) = busiest(events)
+        print(`{desk}: at most {peak} waiting, {left} at closing`)
+    }
+}

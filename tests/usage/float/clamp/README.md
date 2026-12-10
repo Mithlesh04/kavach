@@ -31,6 +31,8 @@
 | [misuse-one-bound](misuse-one-bound.kav) | misuse | negative | one bound only |
 | [fails-low-above-high](fails-low-above-high.kav) | fails | failure | `lo` above `hi` panics |
 | [recipes-progress-percent](recipes-progress-percent.kav) | recipes | positive | a progress bar's percent stays from 0 to 100 even when more is done than planned |
+| [recipes-thermostat](recipes-thermostat.kav) | recipes | positive | thermostat settings kept in range |
+| [recipes-progress-bars](recipes-progress-bars.kav) | recipes | positive | progress bars that never overflow |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row (`clamp`) | the same result for a constant and for a parameter |
 | [conformance: float-min-max-and-clamp](../../../conformance/14-standard-library/float-min-max-and-clamp.kav) | basic | conformance | already a conformance test, linked, not copied |
 | [conformance: min-max-and-clamp-give-nan-for-nan](../../../conformance/14-standard-library/min-max-and-clamp-give-nan-for-nan.kav) | edges | conformance | already a conformance test, linked, not copied |

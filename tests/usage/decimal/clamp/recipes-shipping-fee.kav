@@ -1,0 +1,32 @@
+// Item: decimal.clamp
+// Category: recipes
+// About: Shipping is 5% of the order, rounded to cents and kept between 2.99 and 9.99.
+// Spec: 14.2, 2.1, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, decimal.round, for
+// expect output: A-17: 30.00 + shipping 2.99 = 32.99
+// expect output: A-18: 120.00 + shipping 6.00 = 126.00
+// expect output: A-19: 450.00 + shipping 9.99 = 459.99
+
+type Order {
+    id: String
+    amount: Decimal
+}
+
+fn shipping(amount: Decimal) -> Decimal {
+    (amount * 0.05).round(2).clamp(2.99, 9.99)
+}
+
+fn main() {
+    const orders = [
+        Order(id: "A-17", amount: 30.00),
+        Order(id: "A-18", amount: 120.00),
+        Order(id: "A-19", amount: 450.00),
+    ]
+    for o in orders {
+        const fee = shipping(o.amount)
+        print(`{o.id}: {o.amount} + shipping {fee} = {o.amount + fee}`)
+    }
+}

@@ -1,0 +1,27 @@
+// Item: std.math.exp2
+// Category: recipes
+// About: Each exposure stop doubles the light: the brightness factor of a change in EV is 2 to that power.
+// Spec: 14.5, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, std.math.round
+// expect output: [0.25, 0.5, 1.0, 1.4142, 2.0, 8.0]
+// expect output: 1/125 s at +3 EV is 0.064 s
+
+use std.math
+
+fn light_factor(ev: Float) -> Float {
+    math.round(math.exp2(ev), 4)
+}
+
+fn shutter_after(base: Float, ev: Float) -> Float {
+    math.round(base * math.exp2(ev), 4)
+}
+
+fn main() {
+    const changes = [-2.0, -1.0, 0.0, 0.5, 1.0, 3.0]
+    print(changes.map(e => light_factor(e)))
+    const base = 1.0 / 125.0
+    print(`1/125 s at +3 EV is {shutter_after(base, 3.0)} s`)
+}

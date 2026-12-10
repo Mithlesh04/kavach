@@ -1,0 +1,32 @@
+// Item: std.math.comb
+// Category: recipes
+// About: How many committees can be picked from a team, and how many of them include its lead.
+// Spec: 14.5, 2.4, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, operator.default
+// expect output: design: 20 committees, 10 with the lead in
+// expect output: ops: 210 committees, 84 with the lead in
+// expect output: board: 0 committees, 0 with the lead in
+
+use std.math
+
+type Team {
+    name: String
+    size: Int
+    seats: Int
+}
+
+fn main() {
+    const teams = [
+        Team(name: "design", size: 6, seats: 3),
+        Team(name: "ops", size: 10, seats: 4),
+        Team(name: "board", size: 3, seats: 5),
+    ]
+    for t in teams {
+        const all = math.comb(t.size, t.seats) ?? 0
+        const with_lead = math.comb(t.size - 1, t.seats - 1) ?? 0
+        print(`{t.name}: {all} committees, {with_lead} with the lead in`)
+    }
+}

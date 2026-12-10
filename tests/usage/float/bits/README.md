@@ -27,6 +27,8 @@
 | [misuse-into-int](misuse-into-int.kav) | misuse | negative | the result is a `UInt64`, not an `Int` |
 | n/a | fails | | bits never panics |
 | [recipes-negative-zero](recipes-negative-zero.kav) | recipes | positive | negative zero equals zero, so its sign bit tells the two apart |
+| [recipes-float-fields](recipes-float-fields.kav) | recipes | positive | a float split into sign, exponent and fraction |
+| [recipes-settings-changed](recipes-settings-changed.kav) | recipes | positive | settings compared by their bits |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row (`bits`) | the same result for a constant and for a parameter |
 | [conformance: float-bits-round-trip](../../../conformance/14-standard-library/float-bits-round-trip.kav) | basic | conformance | already a conformance test, linked, not copied |
 | [conformance: float-bits-of-negative-zero](../../../conformance/14-standard-library/float-bits-of-negative-zero.kav) | edges | conformance | already a conformance test, linked, not copied |

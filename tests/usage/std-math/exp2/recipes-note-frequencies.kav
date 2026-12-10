@@ -1,0 +1,32 @@
+// Item: std.math.exp2
+// Category: recipes
+// About: A note's pitch is 440 Hz times 2 to the power of its semitones from A4 over 12.
+// Spec: 14.5, 2.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, for, std.math.round
+// expect output: A4: 440.0 Hz
+// expect output: C5: 523.25 Hz
+// expect output: E5: 659.26 Hz
+// expect output: A5: 880.0 Hz
+// expect output: E4: 329.63 Hz
+
+use std.math
+
+fn frequency(semitones: Int) -> Float {
+    440.0 * math.exp2(Float(semitones) / 12.0)
+}
+
+fn main() {
+    const notes = [
+        ("A4", 0),
+        ("C5", 3),
+        ("E5", 7),
+        ("A5", 12),
+        ("E4", -5),
+    ]
+    for (name, steps) in notes {
+        print(`{name}: {math.round(frequency(steps), 2)} Hz`)
+    }
+}

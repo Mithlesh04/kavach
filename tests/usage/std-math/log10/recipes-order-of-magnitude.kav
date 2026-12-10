@@ -1,0 +1,33 @@
+// Item: std.math.log10
+// Category: recipes
+// About: Each amount's order of magnitude is the floor of its log10, and a match names it.
+// Spec: 14.5, 2.1, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, for, std.math.floor
+// expect output: 0.003: 10^-3, small
+// expect output: 42.0: 10^1, units
+// expect output: 12500.0: 10^4, thousands
+// expect output: 7000000000.0: 10^9, billions
+
+use std.math
+
+fn magnitude(x: Float) -> Int {
+    Int(math.floor(math.log10(x)))
+}
+
+fn main() {
+    const amounts = [0.003, 42.0, 12_500.0, 7e9]
+    for x in amounts {
+        const k = magnitude(x)
+        const word = match k {
+            3..=5 => "thousands"
+            9..=11 => "billions"
+            0..=2 => "units"
+            n if n < 0 => "small"
+            _ => "large"
+        }
+        print(`{x}: 10^{k}, {word}`)
+    }
+}

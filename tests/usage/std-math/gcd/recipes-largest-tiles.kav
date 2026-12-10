@@ -1,0 +1,30 @@
+// Item: std.math.gcd
+// Category: recipes
+// About: The largest square tile that covers a floor with no cutting has the gcd of its sides as its side.
+// Spec: 14.5, 2.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, for, destructuring
+// expect output: kitchen: 120 cm tiles, 12 of them
+// expect output: hall: 50 cm tiles, 40 of them
+// expect output: bath: 111 cm tiles, 6 of them
+
+use std.math
+
+fn tiles(width: Int, length: Int) -> (Int, Int) {
+    const side = math.gcd(width, length)
+    (side, (width / side) * (length / side))
+}
+
+fn main() {
+    const rooms = [
+        ("kitchen", 360, 480),
+        ("hall", 250, 400),
+        ("bath", 333, 222),
+    ]
+    for (name, w, l) in rooms {
+        const (side, count) = tiles(w, l)
+        print(`{name}: {side} cm tiles, {count} of them`)
+    }
+}

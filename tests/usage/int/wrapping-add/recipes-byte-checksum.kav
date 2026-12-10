@@ -1,0 +1,37 @@
+// Item: int.wrapping_add
+// Category: recipes
+// About: A packet carries an 8-bit sum of its characters that wraps past 255, and a changed body no longer matches it.
+// Spec: 5.6, 2.1, 14.2, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, with, string.chars, for
+// expect output: HELLO: check 116, ok
+// expect output: HELLP: check 116, corrupted
+// expect output: PING: check 46, ok
+
+fn checksum(message: String) -> UInt8 {
+    let sum: UInt8 = 0
+    for c in message.chars() {
+        sum = sum.wrapping_add(UInt8(Int(c)))
+    }
+    sum
+}
+
+type Packet {
+    body: String
+    check: UInt8
+}
+
+fn main() {
+    const sent = Packet(body: "HELLO", check: checksum("HELLO"))
+    const packets = [
+        sent,
+        sent with { body: "HELLP" },
+        Packet(body: "PING", check: checksum("PING")),
+    ]
+    for p in packets {
+        const verdict = if checksum(p.body) == p.check { "ok" } else { "corrupted" }
+        print(`{p.body}: check {p.check}, {verdict}`)
+    }
+}

@@ -26,6 +26,8 @@
 | [misuse-float-argument](misuse-float-argument.kav) | misuse | negative | a Float argument |
 | [fails-past-twenty](fails-past-twenty.kav) | fails | failure | 21! doesn't fit in Int, which factorial gives, so it panics |
 | [recipes-seating](recipes-seating.kav) | recipes | positive | five guests can sit in a row in 5! ways, and round a table in 4! ways |
+| [recipes-anagram-count](recipes-anagram-count.kav) | recipes | positive | arrangements of a word's letters |
+| [recipes-series-for-e](recipes-series-for-e.kav) | recipes | positive | a series of factorials that nears e |
 | [stages-known.cases.toml](../stages-known.cases.toml) | stages | negative, 2 rows | -1 and 21 known while compiling break the contract: a compile error (7.7) |
 | [stages-running.cases.toml](../stages-running.cases.toml) | stages | failure, 1 row | the same value through a parameter: a panic |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

@@ -1,0 +1,31 @@
+// Item: bigint.abs
+// Category: recipes
+// About: For each account, the net of its huge transfers and the gross amount moved, the sum of their abs.
+// Spec: 14.2, 2.1, 2.2, 2.3, 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, tuple, destructuring
+// expect output: reserve: net 0, moved 20000000000000000000000
+// expect output: clearing: net -590295810358705651712, moved 1770887431076116955136
+
+fn totals(changes: [BigInt]) -> (BigInt, BigInt) {
+    let net: BigInt = 0
+    let gross: BigInt = 0
+    for c in changes {
+        net += c
+        gross += c.abs()
+    }
+    (net, gross)
+}
+
+fn main() {
+    const books: {String: [BigInt]} = {
+        "reserve": [10 ** 22, -(3 * 10 ** 21), -(7 * 10 ** 21)],
+        "clearing": [-(2 ** 70), 2 ** 69],
+    }
+    for (account, changes) in books {
+        const (net, gross) = totals(changes)
+        print(`{account}: net {net}, moved {gross}`)
+    }
+}

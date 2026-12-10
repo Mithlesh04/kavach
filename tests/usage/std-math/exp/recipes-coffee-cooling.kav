@@ -1,0 +1,37 @@
+// Item: std.math.exp
+// Category: recipes
+// About: Hot coffee cools toward the room's temperature by Newton's law, with exp; a loop finds when it is drinkable.
+// Spec: 14.5, 2.4, 4.5, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, while, for, std.math.round
+// expect output: after 0 min: 90.0 C
+// expect output: after 5 min: 74.5 C
+// expect output: after 10 min: 62.5 C
+// expect output: drinkable after 12 min
+
+use std.math
+
+type Cup {
+    start: Float
+    room: Float
+    rate: Float
+
+    fn at(self, minutes: Float) -> Float {
+        self.room + (self.start - self.room) * math.exp(-self.rate * minutes)
+    }
+}
+
+fn main() {
+    const coffee = Cup(start: 90.0, room: 20.0, rate: 0.05)
+    const checks = [0, 5, 10]
+    for t in checks {
+        print(`after {t} min: {math.round(coffee.at(Float(t)), 1)} C`)
+    }
+    let minutes = 0
+    while coffee.at(Float(minutes)) > 60.0 {
+        minutes += 1
+    }
+    print(`drinkable after {minutes} min`)
+}

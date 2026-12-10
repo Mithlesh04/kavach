@@ -28,5 +28,7 @@
 | [misuse-int-result](misuse-int-result.kav) | misuse | negative | its Float given to an Int |
 | n/a | fails | | gives a float for every float: out of its domain it is inf or NaN, never a panic (5.9) |
 | [recipes-hours-and-minutes](recipes-hours-and-minutes.kav) | recipes | positive | hours split into hours and minutes |
+| [recipes-degrees-minutes-seconds](recipes-degrees-minutes-seconds.kav) | recipes | positive | a latitude in degrees, minutes and seconds |
+| [recipes-speed-display](recipes-speed-display.kav) | recipes | positive | whole units shown toward zero |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |
 | [conformance: math-trunc-sign-and-copysign](../../../conformance/14-standard-library/math-trunc-sign-and-copysign.kav) | basic | conformance | already a conformance test, linked, not copied |

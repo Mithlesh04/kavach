@@ -1,0 +1,26 @@
+// Item: std.math.nan
+// Category: recipes
+// About: An item with no price is given math.nan, so it is listed as missing and left out of the total.
+// Spec: 14.5, 14.2, 2.2, 2.7, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, operator.default, list.map, list.filter, list.sum, tuple
+// expect output: missing prices: ["tea", "jam"]
+// expect output: total of the rest: 6.75
+
+use std.math
+
+fn priced(items: [String], prices: {String: Float}) -> [(String, Float)] {
+    items.map(i => (i, prices[i] ?? math.nan))
+}
+
+fn main() {
+    const prices = {"soda": 1.5, "muffin": 2.25, "bread": 3.0}
+    const basket = ["soda", "tea", "muffin", "jam", "bread"]
+    const lines = priced(basket, prices)
+    const missing = lines.filter(l => l.1.is_nan()).map(l => l.0)
+    print(`missing prices: {missing}`)
+    const total = lines.filter(l => not l.1.is_nan()).sum(l => l.1)
+    print(`total of the rest: {total}`)
+}

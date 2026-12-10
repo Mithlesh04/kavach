@@ -1,0 +1,31 @@
+// Item: std.math.ln
+// Category: recipes
+// About: How many bits each character of a text carries: the entropy of its letter counts, with ln, turned into bits.
+// Spec: 14.5, 14.2, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, list.count_by, dict.values, for, std.math.round
+// expect output: abab: 1.0 bits per character
+// expect output: kavach: 2.252 bits per character
+// expect output: hello world: 2.845 bits per character
+
+use std.math
+
+fn entropy_bits(text: String) -> Float {
+    const counts = text.chars().count_by(c => c)
+    const n = Float(text.len())
+    let h = 0.0
+    for count in counts.values() {
+        const p = Float(count) / n
+        h -= p * math.ln(p)
+    }
+    h / math.ln(2.0)
+}
+
+fn main() {
+    const texts = ["abab", "kavach", "hello world"]
+    for t in texts {
+        print(`{t}: {math.round(entropy_bits(t), 3)} bits per character`)
+    }
+}

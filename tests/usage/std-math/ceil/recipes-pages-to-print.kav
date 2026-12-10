@@ -1,0 +1,39 @@
+// Item: std.math.ceil
+// Category: recipes
+// About: Pages for each document at 45 lines a page, and sheets printed on both sides, both rounded up with ceil.
+// Spec: 14.5, 2.1, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, std.math.ceil
+// expect output: report: 3 pages on 2 sheets
+// expect output: letter: 1 pages on 1 sheets
+// expect output: manual: 9 pages on 5 sheets
+// expect output: 8 sheets in all
+
+use std.math
+
+type Document {
+    name: String
+    lines: Int
+}
+
+fn up(a: Float, b: Float) -> Int {
+    Int(math.ceil(a / b))
+}
+
+fn main() {
+    const documents = [
+        Document(name: "report", lines: 130),
+        Document(name: "letter", lines: 22),
+        Document(name: "manual", lines: 401),
+    ]
+    let sheets = 0
+    for d in documents {
+        const pages = up(Float(d.lines), 45.0)
+        const both_sides = up(Float(pages), 2.0)
+        sheets += both_sides
+        print(`{d.name}: {pages} pages on {both_sides} sheets`)
+    }
+    print(`{sheets} sheets in all`)
+}

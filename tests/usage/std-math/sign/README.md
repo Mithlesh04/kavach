@@ -28,5 +28,7 @@
 | [misuse-int-result](misuse-int-result.kav) | misuse | negative | its Float given to an Int |
 | n/a | fails | | gives a float for every float: out of its domain it is inf or NaN, never a panic (5.9) |
 | [recipes-step-toward](recipes-step-toward.kav) | recipes | positive | a piece steps toward its target |
+| [recipes-zero-crossings](recipes-zero-crossings.kav) | recipes | positive | zero crossings in a signal |
+| [recipes-price-direction](recipes-price-direction.kav) | recipes | positive | a share's move named by its sign |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |
 | [conformance: math-trunc-sign-and-copysign](../../../conformance/14-standard-library/math-trunc-sign-and-copysign.kav) | basic | conformance | already a conformance test, linked, not copied |

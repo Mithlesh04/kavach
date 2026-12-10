@@ -29,6 +29,8 @@
 | [misuse-argument](misuse-argument.kav) | misuse | negative | it takes no argument |
 | n/a | fails | | is_finite never panics |
 | [recipes-safe-share](recipes-safe-share.kav) | recipes | positive | a share is shown only when it is a finite number; dividing by zero shows n/a |
+| [recipes-average-rate](recipes-average-rate.kav) | recipes | positive | an average of only the finite rates |
+| [recipes-steps-before-overflow](recipes-steps-before-overflow.kav) | recipes | positive | steps until a product overflows |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row (`is-finite`) | the same result for a constant and for a parameter |
 | [conformance: float-is-nan-finite-and-infinite](../../../conformance/14-standard-library/float-is-nan-finite-and-infinite.kav) | edges | conformance | already a conformance test, linked, not copied |
 | [conformance: infinity-is-a-float](../../../conformance/01-basics/infinity-is-a-float.kav) | edges | conformance | already a conformance test, linked, not copied |

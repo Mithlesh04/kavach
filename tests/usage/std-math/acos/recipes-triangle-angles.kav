@@ -1,0 +1,34 @@
+// Item: std.math.acos
+// Category: recipes
+// About: A triangle's angles from its three sides by the law of cosines, in degrees to one place.
+// Spec: 14.5, 2.3, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, for, continue, std.math.to_degrees, std.math.round
+// expect output: 3.0, 4.0, 5.0: [36.9, 53.1, 90.0]
+// expect output: 5.0, 5.0, 5.0: [60.0, 60.0, 60.0]
+// expect output: 2.0, 3.0, 9.0: not a triangle
+
+use std.math
+
+fn angle(opposite: Float, a: Float, b: Float) -> Float {
+    const cosine = (a * a + b * b - opposite * opposite) / (2.0 * a * b)
+    math.round(math.to_degrees(math.acos(cosine)), 1)
+}
+
+fn main() {
+    const triangles = [
+        (3.0, 4.0, 5.0),
+        (5.0, 5.0, 5.0),
+        (2.0, 3.0, 9.0),
+    ]
+    for (a, b, c) in triangles {
+        if not (a + b > c and a + c > b and b + c > a) {
+            print(`{a}, {b}, {c}: not a triangle`)
+            continue
+        }
+        const angles = [angle(a, b, c), angle(b, a, c), angle(c, a, b)]
+        print(`{a}, {b}, {c}: {angles}`)
+    }
+}

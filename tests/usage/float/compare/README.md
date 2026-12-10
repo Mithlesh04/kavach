@@ -29,5 +29,7 @@
 | [misuse-int-argument](misuse-int-argument.kav) | misuse | negative | an `Int` argument |
 | n/a | fails | | compare never panics |
 | [recipes-sort-products](recipes-sort-products.kav) | recipes | positive | a product type is Comparable by its price, using the Float's compare, so a list of them sorts |
+| [recipes-race-results](recipes-race-results.kav) | recipes | positive | race results sorted by time, then name |
+| [recipes-merge-sorted-readings](recipes-merge-sorted-readings.kav) | recipes | positive | two sorted lists merged |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row (`compare`) | the same result for a constant and for a parameter |
 | [conformance: float-compare-of-nan-is-zero](../../../conformance/02-types/float-compare-of-nan-is-zero.kav) | edges | conformance | already a conformance test, linked, not copied |

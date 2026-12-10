@@ -1,0 +1,29 @@
+// Item: std.math.lgamma
+// Category: recipes
+// About: How many digits n! has, from lgamma, without ever making the huge number.
+// Spec: 14.5, 2.1, 4.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, std.math.floor, std.math.ln, std.math.factorial, string.len
+// expect output: 10! has 7 digits
+// expect output: 100! has 158 digits
+// expect output: 1000! has 2568 digits
+// expect output: 100000! has 456574 digits
+// expect output: check: 10! is 3628800, 7 digits
+
+use std.math
+
+fn digits_of_factorial(n: Int) -> Int {
+    const log10_of = math.lgamma(Float(n) + 1.0) / math.ln(10.0)
+    Int(math.floor(log10_of)) + 1
+}
+
+fn main() {
+    const numbers = [10, 100, 1000, 100000]
+    for n in numbers {
+        print(`{n}! has {digits_of_factorial(n)} digits`)
+    }
+    const check = math.factorial(10)
+    print(`check: 10! is {check}, {String(check).len()} digits`)
+}

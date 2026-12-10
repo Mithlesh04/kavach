@@ -29,4 +29,6 @@
 | [misuse-one-argument](misuse-one-argument.kav) | misuse | negative | the sign left out |
 | n/a | fails |  | a float function never panics: past its domain it gives `NaN` or an infinity, in edges.cases.toml |
 | [recipes-friction](recipes-friction.kav) | recipes | positive | friction slows a speed toward zero, either way, and stops it rather than turn it round |
+| [recipes-audio-compressor](recipes-audio-compressor.kav) | recipes | positive | a compressor that keeps each sample's sign |
+| [recipes-snap-toward-zero](recipes-snap-toward-zero.kav) | recipes | positive | values snapped toward zero, sign kept |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

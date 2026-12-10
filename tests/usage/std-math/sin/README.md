@@ -28,6 +28,8 @@
 | [misuse-int-degrees](misuse-int-degrees.kav) | misuse | negative | an Int of degrees |
 | n/a | fails | | gives a float for every float: out of its domain it is inf or NaN, never a panic (5.9) |
 | [recipes-ramp-height](recipes-ramp-height.kav) | recipes | positive | how high a ramp rises |
+| [recipes-throw-distance](recipes-throw-distance.kav) | recipes | positive | how far a ball is thrown at each angle |
+| [recipes-tide-table](recipes-tide-table.kav) | recipes | positive | a tide table from a sine wave |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |
 | [conformance: math-angles-exp-and-ln](../../../conformance/14-standard-library/math-angles-exp-and-ln.kav) | basic | conformance | already a conformance test, linked, not copied |
 | [conformance: math-degrees-and-radians](../../../conformance/14-standard-library/math-degrees-and-radians.kav) | basic | conformance | already a conformance test, linked, not copied |

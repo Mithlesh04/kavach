@@ -31,4 +31,6 @@
 | [misuse-int-factorial](misuse-int-factorial.kav) | misuse | negative | an Int argument |
 | n/a | fails |  | a float function never panics: past its domain it gives `NaN` or an infinity, in edges.cases.toml |
 | [recipes-unit-ball](recipes-unit-ball.kav) | recipes | positive | the volume of a ball of radius 1 in 2 and 3 dimensions, pi ** (n / 2) / gamma(n / 2 + 1) |
+| [recipes-half-factorials](recipes-half-factorials.kav) | recipes | positive | factorials between whole numbers |
+| [recipes-beta-function](recipes-beta-function.kav) | recipes | positive | the Beta function from gamma |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

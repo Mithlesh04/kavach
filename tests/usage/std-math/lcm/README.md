@@ -24,4 +24,6 @@
 | [misuse-optional-as-int](misuse-optional-as-int.kav) | misuse | negative | the optional used as an Int |
 | n/a | fails |  | a result past `Int` is `none`, in edges.cases.toml, not a failure |
 | [recipes-jobs-meet](recipes-jobs-meet.kav) | recipes | positive | jobs run every few minutes meet when their least common multiple comes round; none when it doesn't fit in Int |
+| [recipes-add-fractions](recipes-add-fractions.kav) | recipes | positive | fractions added over a common denominator |
+| [recipes-blinking-lights](recipes-blinking-lights.kav) | recipes | positive | when blinking lights flash together |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

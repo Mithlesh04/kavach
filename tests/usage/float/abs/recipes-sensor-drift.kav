@@ -1,0 +1,36 @@
+// Item: float.abs
+// Category: recipes
+// About: Each thermometer's drift from a reference is the abs of the difference, and a large drift asks for recalibration.
+// Spec: 14.2, 14.5, 2.4, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, std.math.round, if
+// expect output: t1: off by 0.15
+// expect output: t2: off by 0.08
+// expect output: t3: off by 0.3 - recalibrate
+
+use std.math
+
+type Reading {
+    sensor: String
+    expected: Float
+    measured: Float
+}
+
+fn drift(r: Reading) -> Float {
+    (r.measured - r.expected).abs()
+}
+
+fn main() {
+    const readings = [
+        Reading(sensor: "t1", expected: 20.0, measured: 20.15),
+        Reading(sensor: "t2", expected: 18.5, measured: 18.42),
+        Reading(sensor: "t3", expected: 22.0, measured: 21.7),
+    ]
+    for r in readings {
+        const d = drift(r)
+        const note = if d > 0.2 { " - recalibrate" } else { "" }
+        print(`{r.sensor}: off by {math.round(d, 2)}{note}`)
+    }
+}

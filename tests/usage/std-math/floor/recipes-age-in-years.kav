@@ -1,0 +1,35 @@
+// Item: std.math.floor
+// Category: recipes
+// About: Age in whole years from days lived, rounded down with floor so nobody is older before the day comes.
+// Spec: 14.5, 2.1, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for
+// expect output: Anna: 27 years
+// expect output: Liam: 9 years
+// expect output: Maria: 0 years
+// expect output: Kenji: 54 years
+
+use std.math
+
+type Person {
+    name: String
+    days: Int
+}
+
+fn whole_years(days: Int) -> Int {
+    Int(math.floor(Float(days) / 365.25))
+}
+
+fn main() {
+    const people = [
+        Person(name: "Anna", days: 10000),
+        Person(name: "Liam", days: 3652),
+        Person(name: "Maria", days: 365),
+        Person(name: "Kenji", days: 20000),
+    ]
+    for p in people {
+        print(`{p.name}: {whole_years(p.days)} years`)
+    }
+}

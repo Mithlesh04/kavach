@@ -1,0 +1,36 @@
+// Item: int.neg
+// Category: recipes
+// About: A robot retraces its path home: the steps in reverse order, each one negated.
+// Spec: 2.16, 2.4, 2.19, 2.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.slice, list.map, list.sum, tuple, for
+// expect output: out to (1, 4)
+// expect output: step 1, -1
+// expect output: step 0, -3
+// expect output: step -2, 0
+// expect output: back at (0, 0)
+
+type Step {
+    dx: Int
+    dy: Int
+}
+
+fn back(path: [Step]) -> [Step] {
+    path[::-1].map(s => Step(dx: s.dx.neg(), dy: s.dy.neg()))
+}
+
+fn end_of(path: [Step]) -> (Int, Int) {
+    (path.sum(s => s.dx), path.sum(s => s.dy))
+}
+
+fn main() {
+    const path = [Step(dx: 2, dy: 0), Step(dx: 0, dy: 3), Step(dx: -1, dy: 1)]
+    const home = back(path)
+    print(`out to {end_of(path)}`)
+    for s in home {
+        print(`step {s.dx}, {s.dy}`)
+    }
+    print(`back at {end_of(path + home)}`)
+}

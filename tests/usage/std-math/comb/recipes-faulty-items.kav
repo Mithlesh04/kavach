@@ -1,0 +1,32 @@
+// Item: std.math.comb
+// Category: recipes
+// About: The chance of exactly k faulty items in a batch of 10 when each is faulty one time in ten, by the binomial formula.
+// Spec: 14.5, 2.1, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, operator.default, std.math.pow, std.math.round
+// expect output: 0 faulty: 0.3487
+// expect output: 1 faulty: 0.3874
+// expect output: 2 faulty: 0.1937
+// expect output: 3 faulty: 0.0574
+// expect output: at most 3: 0.9872
+
+use std.math
+
+fn chance(n: Int, k: Int, p: Float) -> Float {
+    const ways = Float(math.comb(n, k) ?? 0)
+    ways * math.pow(p, Float(k)) * math.pow(1.0 - p, Float(n - k))
+}
+
+fn main() {
+    const batch = 10
+    const rate = 0.1
+    let total = 0.0
+    for k in 0..4 {
+        const p = chance(batch, k, rate)
+        total += p
+        print(`{k} faulty: {math.round(p, 4)}`)
+    }
+    print(`at most 3: {math.round(total, 4)}`)
+}

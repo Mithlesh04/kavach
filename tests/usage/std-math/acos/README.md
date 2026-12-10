@@ -31,4 +31,6 @@
 | [misuse-without-use](misuse-without-use.kav) | misuse | negative | math without `use std.math` |
 | n/a | fails |  | a float function never panics: past its domain it gives `NaN` or an infinity, in edges.cases.toml |
 | [recipes-angle-between](recipes-angle-between.kav) | recipes | positive | the angle between two arrows, in whole degrees, from their dot product and lengths |
+| [recipes-triangle-angles](recipes-triangle-angles.kav) | recipes | positive | a triangle's angles from its sides |
+| [recipes-document-similarity](recipes-document-similarity.kav) | recipes | positive | how alike two documents are |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

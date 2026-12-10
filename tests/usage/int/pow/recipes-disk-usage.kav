@@ -1,0 +1,39 @@
+// Item: int.pow
+// Category: recipes
+// About: Disk usage is shown in the largest binary unit it reaches, each unit 1024 to a higher power.
+// Spec: 14.2, 1.13, 2.4, 4.5, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, record, while, for, string.pad_right
+// expect output: boot   512 B
+// expect output: home   5 MiB
+// expect output: media  3 GiB
+// expect output: backup 1 TiB
+
+const units = ["B", "KiB", "MiB", "GiB", "TiB"]
+
+fn human(bytes: Int) -> String {
+    let level = 0
+    while level + 1 < units.len() and bytes >= 1024.pow(level + 1) {
+        level += 1
+    }
+    `{bytes / 1024.pow(level)} {units[level]}`
+}
+
+type Disk {
+    name: String
+    used: Int
+}
+
+fn main() {
+    const disks = [
+        Disk(name: "boot", used: 512),
+        Disk(name: "home", used: 5_242_880),
+        Disk(name: "media", used: 3 * 1024 * 1024 * 1024 + 7),
+        Disk(name: "backup", used: 2_000_000_000_000),
+    ]
+    for d in disks {
+        print(`{d.name.pad_right(7)}{human(d.used)}`)
+    }
+}

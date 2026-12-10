@@ -1,0 +1,31 @@
+// Item: std.math.cos
+// Category: recipes
+// About: The work a push does on a cart is force times distance times the cos of the push's angle.
+// Spec: 14.5, 2.4, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, std.math.to_radians, std.math.round
+// expect output: pushed at 0.0 degrees: 500.0 J
+// expect output: pushed at 30.0 degrees: 433.0 J
+// expect output: pushed at 60.0 degrees: 250.0 J
+// expect output: pushed at 75.0 degrees: 129.4 J
+
+use std.math
+
+type Push {
+    newtons: Float
+    metres: Float
+}
+
+fn work(p: Push, degrees: Float) -> Float {
+    p.newtons * p.metres * math.cos(math.to_radians(degrees))
+}
+
+fn main() {
+    const push = Push(newtons: 100.0, metres: 5.0)
+    const angles = [0.0, 30.0, 60.0, 75.0]
+    for a in angles {
+        print(`pushed at {a} degrees: {math.round(work(push, a), 1)} J`)
+    }
+}

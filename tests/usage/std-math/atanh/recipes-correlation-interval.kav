@@ -1,0 +1,37 @@
+// Item: std.math.atanh
+// Category: recipes
+// About: A 95% interval for a correlation: atanh makes it nearly normal, the interval is taken there, and tanh brings it back.
+// Spec: 14.5, 2.4, 2.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, tuple, for, std.math.tanh, std.math.sqrt, std.math.round
+// expect output: sleep: r 0.45, 95% from 0.196 to 0.647
+// expect output: diet: r 0.1, 95% from 0.002 to 0.196
+// expect output: noise: r -0.6, 95% from -0.824 to -0.214
+
+use std.math
+
+type Study {
+    topic: String
+    r: Float
+    n: Int
+}
+
+fn interval(s: Study) -> (Float, Float) {
+    const z = math.atanh(s.r)
+    const se = 1.0 / math.sqrt(Float(s.n - 3))
+    (math.tanh(z - 1.96 * se), math.tanh(z + 1.96 * se))
+}
+
+fn main() {
+    const studies = [
+        Study(topic: "sleep", r: 0.45, n: 50),
+        Study(topic: "diet", r: 0.1, n: 400),
+        Study(topic: "noise", r: -0.6, n: 20),
+    ]
+    for s in studies {
+        const (lo, hi) = interval(s)
+        print(`{s.topic}: r {s.r}, 95% from {math.round(lo, 3)} to {math.round(hi, 3)}`)
+    }
+}

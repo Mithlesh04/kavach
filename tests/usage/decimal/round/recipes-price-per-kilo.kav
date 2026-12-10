@@ -1,0 +1,33 @@
+// Item: decimal.round
+// Category: recipes
+// About: Packs are compared by their price per kilo, worked out exactly and rounded to cents.
+// Spec: 14.2, 2.1, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.map, list.sort_by, for, tuple
+// expect output: oats: 4.98 per kg
+// expect output: coffee: 31.96 per kg
+// expect output: tea: 43.87 per kg
+
+type Pack {
+    name: String
+    price: Decimal
+    grams: Int
+}
+
+fn per_kilo(p: Pack) -> Decimal {
+    (p.price / Decimal(p.grams) * 1000).round(2)
+}
+
+fn main() {
+    const packs = [
+        Pack(name: "oats", price: 2.49, grams: 500),
+        Pack(name: "coffee", price: 7.99, grams: 250),
+        Pack(name: "tea", price: 3.29, grams: 75),
+    ]
+    const ranked = packs.map(p => (p.name, per_kilo(p))).sort_by(p => p.1)
+    for (name, price) in ranked {
+        print(`{name}: {price} per kg`)
+    }
+}

@@ -1,0 +1,36 @@
+// Item: std.math.log
+// Category: recipes
+// About: The years an investment takes to reach a target: the log of the growth wanted, to the base of the yearly growth.
+// Spec: 14.5, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, std.math.ceil, std.math.round
+// expect output: bonds: 14.2 years, so 15 full years
+// expect output: shares: 34.0 years, so 35 full years
+// expect output: savings: 13.7 years, so 14 full years
+
+use std.math
+
+type Plan {
+    name: String
+    start: Float
+    target: Float
+    growth: Float
+}
+
+fn years(p: Plan) -> Float {
+    math.log(p.target / p.start, p.growth)
+}
+
+fn main() {
+    const plans = [
+        Plan(name: "bonds", start: 1000.0, target: 2000.0, growth: 1.05),
+        Plan(name: "shares", start: 500.0, target: 5000.0, growth: 1.07),
+        Plan(name: "savings", start: 100.0, target: 150.0, growth: 1.03),
+    ]
+    for p in plans {
+        const y = years(p)
+        print(`{p.name}: {math.round(y, 1)} years, so {Int(math.ceil(y))} full years`)
+    }
+}

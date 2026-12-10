@@ -1,0 +1,35 @@
+// Item: float.max
+// Category: recipes
+// About: Each appliance's peak power from a stream of samples, kept per appliance with max.
+// Spec: 14.2, 2.2, 2.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, tuple, operator.default, dict.to_list, list.sort_by, list.sum, for
+// expect output: oven: 2400.25 W
+// expect output: kettle: 2200.0 W
+// expect output: tv: 95.5 W
+// expect output: all at once: 4695.75 W
+
+fn peaks(samples: [(String, Float)]) -> {String: Float} {
+    let best: {String: Float} = {:}
+    for (device, watts) in samples {
+        best[device] = (best[device] ?? 0.0).max(watts)
+    }
+    best
+}
+
+fn main() {
+    const samples = [
+        ("oven", 1800.5),
+        ("kettle", 2200.0),
+        ("oven", 2400.25),
+        ("kettle", 1950.0),
+        ("tv", 95.5),
+    ]
+    const ranked = peaks(samples).to_list().sort_by(p => -p.1)
+    for (device, watts) in ranked {
+        print(`{device}: {watts} W`)
+    }
+    print(`all at once: {ranked.sum(p => p.1)} W`)
+}

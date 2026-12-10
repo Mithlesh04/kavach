@@ -1,0 +1,36 @@
+// Item: decimal.abs
+// Category: recipes
+// About: Bank and book amounts are compared entry by entry; the size of each difference is its abs.
+// Spec: 14.2, 2.1, 2.4, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, list.count, list.sum
+// expect output: INV-2: off by 9.00
+// expect output: INV-3: off by 0.05
+// expect output: 2 of 3 entries differ, 9.05 in all
+
+type Entry {
+    ref: String
+    bank: Decimal
+    books: Decimal
+}
+
+fn gap(e: Entry) -> Decimal {
+    (e.bank - e.books).abs()
+}
+
+fn main() {
+    const entries = [
+        Entry(ref: "INV-1", bank: 120.50, books: 120.50),
+        Entry(ref: "INV-2", bank: 89.90, books: 98.90),
+        Entry(ref: "INV-3", bank: 15.25, books: 15.2),
+    ]
+    for e in entries {
+        if gap(e) > 0 {
+            print(`{e.ref}: off by {gap(e)}`)
+        }
+    }
+    const differ = entries.count(e => gap(e) > 0)
+    print(`{differ} of {entries.len()} entries differ, {entries.sum(e => gap(e))} in all`)
+}

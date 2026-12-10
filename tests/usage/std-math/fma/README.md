@@ -30,4 +30,6 @@
 | [misuse-two-arguments](misuse-two-arguments.kav) | misuse | negative | c left out |
 | n/a | fails |  | a float function never panics: past its domain it gives `NaN` or an infinity, in edges.cases.toml |
 | [recipes-dot-product](recipes-dot-product.kav) | recipes | positive | a dot product adds each pair's product with fma, one rounding per step |
+| [recipes-polynomial](recipes-polynomial.kav) | recipes | positive | a polynomial by Horner's rule |
+| [recipes-keyframe-values](recipes-keyframe-values.kav) | recipes | positive | values between animation keyframes |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

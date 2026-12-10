@@ -1,0 +1,29 @@
+// Item: float.abs
+// Category: recipes
+// About: A forecast's mean absolute error, and the day it missed most, from the abs of each day's miss.
+// Spec: 14.2, 2.3, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, list.map, list.enumerate, list.max_by, list.mean, if let
+// expect output: day 4 missed most, by 3.0
+// expect output: mean absolute error 1.4375
+
+fn misses(days: [(Float, Float)]) -> [Float] {
+    days.map(d => (d.0 - d.1).abs())
+}
+
+fn main() {
+    const days = [
+        (12.0, 10.5),
+        (8.0, 9.25),
+        (15.5, 15.5),
+        (20.0, 17.0),
+    ]
+    const errors = misses(days)
+    if let worst = errors.enumerate().max_by(p => p.1) {
+        print(`day {worst.0 + 1} missed most, by {worst.1}`)
+    }
+    const mean = errors.mean(e => e) ?? 0.0
+    print(`mean absolute error {mean}`)
+}

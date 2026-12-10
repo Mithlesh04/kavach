@@ -1,0 +1,36 @@
+// Item: int.mul
+// Category: recipes
+// About: A pancake recipe for 4 is scaled to 6 by multiplying each weight first, then dividing.
+// Spec: 2.16, 1.8, 2.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, with, list.map, for, list.sum
+// expect output: flour: 375 g
+// expect output: milk: 750 g
+// expect output: sugar: 45 g
+// expect output: butter: 67 g
+// expect output: 1237 g in all
+
+type Ingredient {
+    name: String
+    grams: Int
+}
+
+fn scale(dish: [Ingredient], serves: Int, wanted: Int) -> [Ingredient] {
+    dish.map(i => i with { grams: i.grams.mul(wanted) / serves })
+}
+
+fn main() {
+    const pancakes = [
+        Ingredient(name: "flour", grams: 250),
+        Ingredient(name: "milk", grams: 500),
+        Ingredient(name: "sugar", grams: 30),
+        Ingredient(name: "butter", grams: 45),
+    ]
+    const for_six = scale(pancakes, 4, 6)
+    for i in for_six {
+        print(`{i.name}: {i.grams} g`)
+    }
+    print(`{for_six.sum(i => i.grams)} g in all`)
+}

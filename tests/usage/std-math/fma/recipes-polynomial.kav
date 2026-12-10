@@ -1,0 +1,30 @@
+// Item: std.math.fma
+// Category: recipes
+// About: A polynomial is worked out by Horner's rule, each step one fused multiply-add.
+// Spec: 14.5, 1.11, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list
+// expect output: p(0.0) = 7.0
+// expect output: p(1.5) = 7.75
+// expect output: p(-2.0) = -22.0
+// expect output: p(0.1) = 7.022
+
+use std.math
+
+fn evaluate(coefficients: [Float], x: Float) -> Float {
+    let acc = 0.0
+    for c in coefficients {
+        acc = math.fma(acc, x, c)
+    }
+    acc
+}
+
+fn main() {
+    const p = [2.0, -3.0, 0.5, 7.0]
+    const points = [0.0, 1.5, -2.0, 0.1]
+    for x in points {
+        print(`p({x}) = {evaluate(p, x)}`)
+    }
+}

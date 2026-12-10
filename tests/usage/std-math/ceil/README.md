@@ -30,4 +30,6 @@
 | [misuse-places](misuse-places.kav) | misuse | negative | ceil takes no places |
 | n/a | fails |  | a float function never panics: past its domain it gives `NaN` or an infinity, in edges.cases.toml |
 | [recipes-boxes-needed](recipes-boxes-needed.kav) | recipes | positive | how many boxes items need, a part-full box counting as one |
+| [recipes-pages-to-print](recipes-pages-to-print.kav) | recipes | positive | pages and sheets to print |
+| [recipes-parking-fee](recipes-parking-fee.kav) | recipes | positive | parking charged per started hour |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

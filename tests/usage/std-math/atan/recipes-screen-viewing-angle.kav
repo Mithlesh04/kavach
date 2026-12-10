@@ -1,0 +1,36 @@
+// Item: std.math.atan
+// Category: recipes
+// About: How wide a screen looks from the sofa: twice the atan of half its width over the distance, in degrees.
+// Spec: 14.5, 2.4, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, if, std.math.to_degrees, std.math.round
+// expect output: 43 inch at 2.0 m: 26.7 degrees, comfortable
+// expect output: 65 inch at 2.0 m: 39.3 degrees, cinema-like
+// expect output: 65 inch at 3.5 m: 23.1 degrees, comfortable
+
+use std.math
+
+type Setup {
+    screen: String
+    width: Float
+    distance: Float
+}
+
+fn viewing_angle(s: Setup) -> Float {
+    math.round(math.to_degrees(2.0 * math.atan(s.width / 2.0 / s.distance)), 1)
+}
+
+fn main() {
+    const setups = [
+        Setup(screen: "43 inch", width: 0.95, distance: 2.0),
+        Setup(screen: "65 inch", width: 1.43, distance: 2.0),
+        Setup(screen: "65 inch", width: 1.43, distance: 3.5),
+    ]
+    for s in setups {
+        const angle = viewing_angle(s)
+        const note = if angle >= 30.0 { "cinema-like" } else { "comfortable" }
+        print(`{s.screen} at {s.distance} m: {angle} degrees, {note}`)
+    }
+}

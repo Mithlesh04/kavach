@@ -1,0 +1,34 @@
+// Item: int.is_even
+// Category: recipes
+// About: An ISBN-13's check digit weighs the digits at even positions by 1 and the others by 3.
+// Spec: 14.2, 5.1, 5.3, 5.5, 2.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, list.enumerate, char.is_digit, fail, catch, for, continue
+// expect output: 9780306406157
+// expect output: 9781861972712
+// expect output: 97803064X615: not a digit: X
+
+fn check_digit(first12: String) -> Int ! Error {
+    let total = 0
+    for (i, c) in first12.chars().enumerate() {
+        if not c.is_digit() {
+            fail Error(`not a digit: {c}`)
+        }
+        const digit = Int(c) - Int('0')
+        total += if i.is_even() { digit } else { digit * 3 }
+    }
+    (10 - total % 10) % 10
+}
+
+fn main() {
+    const codes = ["978030640615", "978186197271", "97803064X615"]
+    for code in codes {
+        const digit = check_digit(code) catch e => {
+            print(`{code}: {e}`)
+            continue
+        }
+        print(`{code}{digit}`)
+    }
+}

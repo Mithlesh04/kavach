@@ -29,4 +29,6 @@
 | [misuse-int-argument](misuse-int-argument.kav) | misuse | negative | an Int argument |
 | n/a | fails |  | a float function never panics: past its domain it gives `NaN` or an infinity, in edges.cases.toml |
 | [recipes-population](recipes-population.kav) | recipes | positive | 500 cells growing at 10% an hour, continuously, number about 1359 after 10 hours |
+| [recipes-softmax](recipes-softmax.kav) | recipes | positive | probabilities by softmax |
+| [recipes-coffee-cooling](recipes-coffee-cooling.kav) | recipes | positive | when hot coffee is drinkable |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

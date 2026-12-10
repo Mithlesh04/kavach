@@ -19,4 +19,6 @@
 | [misuse-whole-number](misuse-whole-number.kav) | misuse | negative | inf given to an Int |
 | n/a | fails |  | a constant can't fail |
 | [recipes-nearest-store](recipes-nearest-store.kav) | recipes | positive | the nearest store, where infinity marks a store out of reach and stays when none is in reach |
+| [recipes-shortest-routes](recipes-shortest-routes.kav) | recipes | positive | shortest routes, unreached cities at inf |
+| [recipes-fastest-lap](recipes-fastest-lap.kav) | recipes | positive | each driver's best lap |
 | n/a | stages |  | a constant has no input to be known or not; in a module constant it is the same value (places) |

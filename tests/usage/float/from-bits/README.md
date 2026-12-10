@@ -26,6 +26,8 @@
 | [misuse-text-argument](misuse-text-argument.kav) | misuse | negative | text is not a `UInt64` |
 | n/a | fails | | every `UInt64` is some `Float`, so it never panics |
 | [recipes-read-saved-values](recipes-read-saved-values.kav) | recipes | positive | values saved as raw bits are read back and added up |
+| [recipes-decode-gps-fixes](recipes-decode-gps-fixes.kav) | recipes | positive | GPS fixes decoded from raw bits |
+| [recipes-special-values](recipes-special-values.kav) | recipes | positive | special float values from their bits |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row (`from-bits`) | the same result for a constant and for a parameter |
 | [conformance: float-bits-round-trip](../../../conformance/14-standard-library/float-bits-round-trip.kav) | basic | conformance | already a conformance test, linked, not copied |
 | [conformance: float-bits-of-infinity-and-nan](../../../conformance/14-standard-library/float-bits-of-infinity-and-nan.kav) | edges | conformance | already a conformance test, linked, not copied |

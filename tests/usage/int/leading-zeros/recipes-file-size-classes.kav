@@ -1,0 +1,43 @@
+// Item: int.leading_zeros
+// Category: recipes
+// About: Files are sorted into power-of-two size classes, the class being 63 less the size's leading zeros.
+// Spec: 14.2, 1.8, 2.4, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, list.map, list.count_by, dict.to_list, list.sort_by, for
+// expect output: empty: ["lock", ".keep"]
+// expect output: 512 bytes and up: 2
+// expect output: 1024 bytes and up: 2
+// expect output: 2048 bytes and up: 1
+// expect output: 4096 bytes and up: 1
+// expect output: 1048576 bytes and up: 1
+
+type File {
+    name: String
+    size: Int
+}
+
+fn size_class(size: Int) -> Int {
+    63 - size.leading_zeros()
+}
+
+fn main() {
+    const files = [
+        File(name: "notes.txt", size: 700),
+        File(name: "lock", size: 0),
+        File(name: "photo.jpg", size: 1500),
+        File(name: "song.mp3", size: 3000),
+        File(name: "data.csv", size: 5000),
+        File(name: "video.mp4", size: 1_048_576),
+        File(name: "todo.md", size: 900),
+        File(name: "icon.png", size: 2047),
+        File(name: ".keep", size: 0),
+    ]
+    const empty = files.filter(f => f.size == 0).map(f => f.name)
+    print(`empty: {empty}`)
+    const classes = files.filter(f => f.size > 0).count_by(f => size_class(f.size))
+    for (k, n) in classes.to_list().sort_by(p => p.0) {
+        print(`{1 << k} bytes and up: {n}`)
+    }
+}

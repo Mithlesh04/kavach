@@ -1,0 +1,34 @@
+// Item: std.math.to_radians
+// Category: recipes
+// About: The length of a road curve is its radius times the angle it turns, once the angle is in radians.
+// Spec: 14.5, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, std.math.round
+// expect output: hairpin: 41.9 m of road
+// expect output: bend: 73.3 m of road
+// expect output: roundabout: 94.2 m of road
+
+use std.math
+
+type Curve {
+    name: String
+    radius: Float
+    degrees: Float
+}
+
+fn length(c: Curve) -> Float {
+    c.radius * math.to_radians(c.degrees)
+}
+
+fn main() {
+    const curves = [
+        Curve(name: "hairpin", radius: 15.0, degrees: 160.0),
+        Curve(name: "bend", radius: 120.0, degrees: 35.0),
+        Curve(name: "roundabout", radius: 20.0, degrees: 270.0),
+    ]
+    for c in curves {
+        print(`{c.name}: {math.round(length(c), 1)} m of road`)
+    }
+}

@@ -1,0 +1,30 @@
+// Item: std.math.sin
+// Category: recipes
+// About: How far a ball thrown at 20 m/s lands at each angle, by the sin of twice the angle, and the angle that throws farthest.
+// Spec: 14.5, 2.2, 4.4, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.max_by, if let, std.math.to_radians, std.math.round
+// expect output: 15.0 degrees: 20.4 m
+// expect output: 30.0 degrees: 35.3 m
+// expect output: 45.0 degrees: 40.8 m
+// expect output: 60.0 degrees: 35.3 m
+// expect output: 75.0 degrees: 20.4 m
+// expect output: farthest at 45.0 degrees
+
+use std.math
+
+fn distance(speed: Float, degrees: Float) -> Float {
+    speed * speed * math.sin(math.to_radians(2.0 * degrees)) / 9.81
+}
+
+fn main() {
+    const angles = [15.0, 30.0, 45.0, 60.0, 75.0]
+    for a in angles {
+        print(`{a} degrees: {math.round(distance(20.0, a), 1)} m`)
+    }
+    if let best = angles.max_by(a => distance(20.0, a)) {
+        print(`farthest at {best} degrees`)
+    }
+}

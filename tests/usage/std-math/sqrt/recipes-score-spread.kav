@@ -1,0 +1,32 @@
+// Item: std.math.sqrt
+// Category: recipes
+// About: The spread of each group's scores, the square root of their average squared distance from the mean.
+// Spec: 14.5, 14.2, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, list.sum, for, std.math.round
+// expect output: group A: mean 78.25, spread 9.65
+// expect output: group B: mean 80.0, spread 0.71
+
+use std.math
+
+fn spread(xs: [Float]) -> Float {
+    const mean = xs.sum(x => x) / Float(xs.len())
+    let total = 0.0
+    for x in xs {
+        total += (x - mean) * (x - mean)
+    }
+    math.sqrt(total / Float(xs.len()))
+}
+
+fn main() {
+    const scores = {
+        "group A": [72.0, 85.0, 90.0, 66.0],
+        "group B": [80.0, 80.0, 81.0, 79.0],
+    }
+    for (group, xs) in scores {
+        const mean = xs.sum(x => x) / Float(xs.len())
+        print(`{group}: mean {mean}, spread {math.round(spread(xs), 2)}`)
+    }
+}

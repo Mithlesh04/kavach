@@ -1,0 +1,36 @@
+// Item: std.math.sqrt
+// Category: recipes
+// About: A quadratic's real roots from the square root of its discriminant, or a note when there are none.
+// Spec: 14.5, 2.3, 4.3, 4.4, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, match, for
+// expect output: 1.0x2 + -3.0x + 2.0: roots 1.0 and 2.0
+// expect output: 1.0x2 + 2.0x + 5.0: no real roots
+// expect output: 2.0x2 + -4.0x + 2.0: one root 1.0
+
+use std.math
+
+fn roots(a: Float, b: Float, c: Float) -> String {
+    const d = b * b - 4.0 * a * c
+    match d {
+        x if x < 0.0 => "no real roots"
+        x if x > 0.0 => {
+            const r = math.sqrt(d)
+            `roots {(-b - r) / (2.0 * a)} and {(-b + r) / (2.0 * a)}`
+        }
+        _ => `one root {-b / (2.0 * a)}`
+    }
+}
+
+fn main() {
+    const equations = [
+        (1.0, -3.0, 2.0),
+        (1.0, 2.0, 5.0),
+        (2.0, -4.0, 2.0),
+    ]
+    for (a, b, c) in equations {
+        print(`{a}x2 + {b}x + {c}: {roots(a, b, c)}`)
+    }
+}

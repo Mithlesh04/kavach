@@ -1,0 +1,36 @@
+// Item: std.math.tan
+// Category: recipes
+// About: A tree's height from how far away you stand and the angle up to its top: the distance times the tan of the angle, plus eye height.
+// Spec: 14.5, 2.4, 1.13, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, module-constant, for, std.math.to_radians, std.math.round
+// expect output: oak: about 17.2 m tall
+// expect output: pine: about 27.3 m tall
+// expect output: birch: about 10.5 m tall
+
+use std.math
+
+const eye_height = 1.6
+
+type Sighting {
+    tree: String
+    metres_away: Float
+    degrees_up: Float
+}
+
+fn height(s: Sighting) -> Float {
+    s.metres_away * math.tan(math.to_radians(s.degrees_up)) + eye_height
+}
+
+fn main() {
+    const sightings = [
+        Sighting(tree: "oak", metres_away: 25.0, degrees_up: 32.0),
+        Sighting(tree: "pine", metres_away: 18.0, degrees_up: 55.0),
+        Sighting(tree: "birch", metres_away: 40.0, degrees_up: 12.5),
+    ]
+    for s in sightings {
+        print(`{s.tree}: about {math.round(height(s), 1)} m tall`)
+    }
+}

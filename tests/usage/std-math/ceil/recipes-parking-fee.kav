@@ -1,0 +1,37 @@
+// Item: std.math.ceil
+// Category: recipes
+// About: Parking is charged per started hour, worked out with ceil, up to a daily cap.
+// Spec: 14.5, 14.2, 2.1, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, float.min
+// expect output: BER-1: 45 min, 1 started hours, 2.5 euros
+// expect output: BER-2: 61 min, 2 started hours, 5.0 euros
+// expect output: BER-3: 120 min, 2 started hours, 5.0 euros
+// expect output: BER-4: 600 min, 10 started hours, 12.0 euros
+
+use std.math
+
+type Stay {
+    plate: String
+    minutes: Int
+}
+
+fn started_hours(minutes: Int) -> Float {
+    math.ceil(Float(minutes) / 60.0)
+}
+
+fn main() {
+    const stays = [
+        Stay(plate: "BER-1", minutes: 45),
+        Stay(plate: "BER-2", minutes: 61),
+        Stay(plate: "BER-3", minutes: 120),
+        Stay(plate: "BER-4", minutes: 600),
+    ]
+    for s in stays {
+        const hours = started_hours(s.minutes)
+        const fee = (hours * 2.5).min(12.0)
+        print(`{s.plate}: {s.minutes} min, {Int(hours)} started hours, {fee} euros`)
+    }
+}

@@ -1,0 +1,37 @@
+// Item: std.math.nan
+// Category: recipes
+// About: A page with no visits gets math.nan as its conversion rate, and sorting puts it after every number.
+// Spec: 14.5, 14.2, 1.11, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.map, list.sort_by, tuple, for, if
+// expect output: blog: 0.5%
+// expect output: home: 4.0%
+// expect output: pricing: 5.0%
+// expect output: beta: NaN%
+
+use std.math
+
+type Page {
+    name: String
+    signups: Int
+    visits: Int
+}
+
+fn rate(p: Page) -> Float {
+    if p.visits == 0 { math.nan } else { Float(p.signups) / Float(p.visits) * 100.0 }
+}
+
+fn main() {
+    const pages = [
+        Page(name: "home", signups: 120, visits: 3000),
+        Page(name: "pricing", signups: 45, visits: 900),
+        Page(name: "beta", signups: 0, visits: 0),
+        Page(name: "blog", signups: 6, visits: 1200),
+    ]
+    const ranked = pages.map(p => (p.name, rate(p))).sort_by(p => p.1)
+    for (name, r) in ranked {
+        print(`{name}: {r}%`)
+    }
+}

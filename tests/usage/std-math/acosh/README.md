@@ -30,4 +30,6 @@
 | [misuse-int-argument](misuse-int-argument.kav) | misuse | negative | an Int argument |
 | n/a | fails |  | a float function never panics: past its domain it gives `NaN` or an infinity, in edges.cases.toml |
 | [recipes-rapidity](recipes-rapidity.kav) | recipes | positive | a speed of 0.6 times light's has a Lorentz factor of 1.25, whose acosh, the rapidity, is ln 2 |
+| [recipes-cable-height](recipes-cable-height.kav) | recipes | positive | where a hanging cable reaches a height |
+| [recipes-hyperbolic-distance](recipes-hyperbolic-distance.kav) | recipes | positive | distances in the hyperbolic plane |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

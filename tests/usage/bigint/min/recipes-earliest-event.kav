@@ -1,0 +1,34 @@
+// Item: bigint.min
+// Category: recipes
+// About: The earliest of the servers' event times in picoseconds, and how long after it each server saw the event.
+// Spec: 14.2, 2.1, 2.2, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, optional, operator.default
+// expect output: first: 1765000000000000000500
+// expect output: berlin: +123456289 ps
+// expect output: paris: +0 ps
+// expect output: lisbon: +44999500 ps
+
+fn earliest(times: {String: BigInt}) -> BigInt? {
+    let first: BigInt? = none
+    for (_, t) in times {
+        first = (first ?? t).min(t)
+    }
+    first
+}
+
+fn main() {
+    const seen: {String: BigInt} = {
+        "berlin": 1_765_000_000_000_123_456_789,
+        "paris": 1_765_000_000_000_000_000_500,
+        "lisbon": 1_765_000_000_000_045_000_000,
+    }
+    if let first = earliest(seen) {
+        print(`first: {first}`)
+        for (server, t) in seen {
+            print(`{server}: +{t - first} ps`)
+        }
+    }
+}

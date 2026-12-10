@@ -1,0 +1,39 @@
+// Item: std.math.abs
+// Category: recipes
+// About: A machined part passes when the abs of its error is within its tolerance; the results are counted.
+// Spec: 14.5, 2.4, 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, list.map, list.count_by
+// expect output: P-1: pass
+// expect output: P-2: fail
+// expect output: P-3: pass
+// expect output: P-4: pass
+// expect output: {"pass": 3, "fail": 1}
+
+use std.math
+
+type Part {
+    id: String
+    target: Float
+    measured: Float
+    tolerance: Float
+}
+
+fn verdict(p: Part) -> String {
+    if math.abs(p.measured - p.target) <= p.tolerance { "pass" } else { "fail" }
+}
+
+fn main() {
+    const parts = [
+        Part(id: "P-1", target: 10.0, measured: 10.02, tolerance: 0.05),
+        Part(id: "P-2", target: 25.0, measured: 24.9, tolerance: 0.05),
+        Part(id: "P-3", target: 5.5, measured: 5.5, tolerance: 0.01),
+        Part(id: "P-4", target: 12.0, measured: 12.08, tolerance: 0.1),
+    ]
+    for p in parts {
+        print(`{p.id}: {verdict(p)}`)
+    }
+    print(parts.map(p => verdict(p)).count_by(v => v))
+}

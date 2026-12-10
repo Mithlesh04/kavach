@@ -28,6 +28,8 @@
 | [misuse-one-argument](misuse-one-argument.kav) | misuse | negative | the exponent left out |
 | n/a | fails | | gives a float for every float: out of its domain it is inf or NaN, never a panic (5.9) |
 | [recipes-savings-growth](recipes-savings-growth.kav) | recipes | positive | savings at 5 percent for 10 years |
+| [recipes-loan-payment](recipes-loan-payment.kav) | recipes | positive | a loan's monthly payment |
+| [recipes-metabolic-rate](recipes-metabolic-rate.kav) | recipes | positive | an animal's daily energy use |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |
 | [conformance: math-functions](../../../conformance/14-standard-library/math-functions.kav) | basic | conformance | already a conformance test, linked, not copied |
 | [conformance: math-sqrt-and-pow-keep-float32](../../../conformance/14-standard-library/math-sqrt-and-pow-keep-float32.kav) | basic | conformance | already a conformance test, linked, not copied |

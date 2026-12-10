@@ -20,4 +20,6 @@
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 3 rows | the smallest value panics |
 | [conformance: a-negated-smallest-int-of-bits-panics](../../../conformance/02-types/a-negated-smallest-int-of-bits-panics.kav) | fails | conformance | already a conformance test, linked, not copied |
 | [recipes-undo-ledger](recipes-undo-ledger.kav) | recipes | positive | a ledger undone by opposite entries |
+| [recipes-ledger-entries](recipes-ledger-entries.kav) | recipes | positive | credits and debits for a running balance |
+| [recipes-retrace-a-path](recipes-retrace-a-path.kav) | recipes | positive | a path retraced with each step negated |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `neg`: a constant and a parameter give one result; a known value that always panics is a compile error: [stages-known-methods.cases.toml](../stages-known-methods.cases.toml) |

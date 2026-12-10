@@ -1,0 +1,37 @@
+// Item: decimal.max
+// Category: recipes
+// About: A month's statement keeps a running balance, and max keeps the highest it reached.
+// Spec: 14.2, 2.1, 2.4, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, optional, operator.default
+// expect output: 05-01: 100.00
+// expect output: 05-03: 350.75
+// expect output: 05-09: 270.65
+// expect output: 05-12: 290.64
+// expect output: 05-20: -9.36
+// expect output: highest balance 350.75
+
+type Entry {
+    date: String
+    amount: Decimal
+}
+
+fn main() {
+    const entries = [
+        Entry(date: "05-01", amount: 100.00),
+        Entry(date: "05-03", amount: 250.75),
+        Entry(date: "05-09", amount: -80.10),
+        Entry(date: "05-12", amount: 19.99),
+        Entry(date: "05-20", amount: -300.00),
+    ]
+    let balance: Decimal = 0
+    let highest: Decimal? = none
+    for e in entries {
+        balance += e.amount
+        highest = (highest ?? balance).max(balance)
+        print(`{e.date}: {balance}`)
+    }
+    print(`highest balance {highest ?? 0}`)
+}

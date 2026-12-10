@@ -31,5 +31,7 @@
 | [misuse-mixed-places](misuse-mixed-places.kav) | misuse | negative | a `Decimal` with fixed places for a plain `Decimal` |
 | n/a | fails | | max never panics |
 | [recipes-minimum-charge](recipes-minimum-charge.kav) | recipes | positive | a delivery fee with a minimum charge |
+| [recipes-sale-price-floor](recipes-sale-price-floor.kav) | recipes | positive | sale prices that never go below cost |
+| [recipes-highest-balance](recipes-highest-balance.kav) | recipes | positive | the highest balance of a month |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, a row of the group table | the same result from a known constant and from a parameter |
 | [conformance: math-abs-min-max-clamp-are-the-methods](../../../conformance/14-standard-library/math-abs-min-max-clamp-are-the-methods.kav) | forms | conformance | already a conformance test, linked, not copied |

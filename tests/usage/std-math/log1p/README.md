@@ -28,6 +28,8 @@
 | [misuse-decimal-rate](misuse-decimal-rate.kav) | misuse | negative | a Decimal argument |
 | n/a | fails | | gives a float for every float: out of its domain it is inf or NaN, never a panic (5.9) |
 | [recipes-continuous-rate](recipes-continuous-rate.kav) | recipes | positive | the continuous rate of 5 percent a year |
+| [recipes-log-scale-bars](recipes-log-scale-bars.kav) | recipes | positive | bars on a log scale |
+| [recipes-doubling-days](recipes-doubling-days.kav) | recipes | positive | the days a small rate takes to double |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |
 | [conformance: math-logs-and-exponents](../../../conformance/14-standard-library/math-logs-and-exponents.kav) | basic | conformance | already a conformance test, linked, not copied |
 | [conformance: gpu-fn-has-no-log1p](../../../conformance/15-gpu/gpu-fn-has-no-log1p.kav) | basic | conformance | already a conformance test, linked, not copied |

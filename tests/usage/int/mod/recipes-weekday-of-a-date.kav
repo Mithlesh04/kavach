@@ -1,0 +1,43 @@
+// Item: int.mod
+// Category: recipes
+// About: The weekday of dates before and after a Wednesday, where mod keeps a negative offset on the week.
+// Spec: 14.2, 1.13, 2.4, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, record, match, for
+// expect output: rent due: Sat, in 10 days
+// expect output: dentist: Sun, 3 days ago
+// expect output: call home: Wed, today
+// expect output: trip: Sat, in 45 days
+// expect output: bill was due: Mon, 16 days ago
+
+const week = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+type Reminder {
+    what: String
+    offset: Int
+}
+
+fn weekday(start: Int, offset: Int) -> String {
+    week[(start + offset).mod(7)]
+}
+
+fn main() {
+    const today = 2
+    const reminders = [
+        Reminder(what: "rent due", offset: 10),
+        Reminder(what: "dentist", offset: -3),
+        Reminder(what: "call home", offset: 0),
+        Reminder(what: "trip", offset: 45),
+        Reminder(what: "bill was due", offset: -16),
+    ]
+    for r in reminders {
+        const when = match r.offset {
+            0 => "today"
+            n if n > 0 => `in {n} days`
+            n => `{-n} days ago`
+        }
+        print(`{r.what}: {weekday(today, r.offset)}, {when}`)
+    }
+}

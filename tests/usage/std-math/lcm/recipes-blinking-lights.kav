@@ -1,0 +1,38 @@
+// Item: std.math.lcm
+// Category: recipes
+// About: Lights blinking at different periods flash together every lcm of their periods; a pair whose lcm doesn't fit an Int gets none.
+// Spec: 14.5, 2.2, 2.7, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, dict.to_list, for, match, optional, operator.default
+// expect output: red and green: every 12 s
+// expect output: red and blue: every 20 s
+// expect output: green and blue: every 30 s
+// expect output: all three: every 60 s
+// expect output: pulsar and beacon: never within an Int
+
+use std.math
+
+fn together(a: Int, b: Int) -> String {
+    match math.lcm(a, b) {
+        none => "never within an Int"
+        s => `every {s} s`
+    }
+}
+
+fn main() {
+    const lights = {"red": 4, "green": 6, "blue": 10}
+    const pairs = lights.to_list()
+    for i in 0..pairs.len() {
+        for j in i + 1..pairs.len() {
+            print(`{pairs[i].0} and {pairs[j].0}: {together(pairs[i].1, pairs[j].1)}`)
+        }
+    }
+    let all = 1
+    for (_, period) in lights {
+        all = math.lcm(all, period) ?? 0
+    }
+    print(`all three: every {all} s`)
+    print(`pulsar and beacon: {together(4_611_686_018_427_387_904, 3)}`)
+}

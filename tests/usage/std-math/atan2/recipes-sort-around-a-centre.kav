@@ -1,0 +1,33 @@
+// Item: std.math.atan2
+// Category: recipes
+// About: Points are put in order around a centre by their atan2 angle, as a polygon is drawn.
+// Spec: 14.5, 14.2, 2.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.sort_by, list.map
+// expect output: ["D", "C", "A", "E", "B"]
+
+use std.math
+
+type Corner {
+    name: String
+    x: Float
+    y: Float
+}
+
+fn angle(c: Corner) -> Float {
+    math.atan2(c.y, c.x)
+}
+
+fn main() {
+    const corners = [
+        Corner(name: "A", x: 2.0, y: 0.5),
+        Corner(name: "B", x: -1.0, y: 2.0),
+        Corner(name: "C", x: 0.5, y: -2.0),
+        Corner(name: "D", x: -2.0, y: -1.0),
+        Corner(name: "E", x: 1.0, y: 2.0),
+    ]
+    const ordered = corners.sort_by(c => angle(c))
+    print(ordered.map(c => c.name))
+}

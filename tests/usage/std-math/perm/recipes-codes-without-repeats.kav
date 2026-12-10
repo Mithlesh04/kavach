@@ -1,0 +1,32 @@
+// Item: std.math.perm
+// Category: recipes
+// About: How many codes have no symbol twice, by perm, beside how many allow repeats.
+// Spec: 14.5, 14.2, 2.4, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, operator.default, int.pow
+// expect output: phone PIN: 5040 with no repeats, 10000 with
+// expect output: door code: 151200 with no repeats, 1000000 with
+// expect output: letter tag: 15600 with no repeats, 17576 with
+
+use std.math
+
+type Lock {
+    name: String
+    symbols: Int
+    length: Int
+}
+
+fn main() {
+    const locks = [
+        Lock(name: "phone PIN", symbols: 10, length: 4),
+        Lock(name: "door code", symbols: 10, length: 6),
+        Lock(name: "letter tag", symbols: 26, length: 3),
+    ]
+    for l in locks {
+        const distinct = math.perm(l.symbols, l.length) ?? 0
+        const any = l.symbols.pow(l.length)
+        print(`{l.name}: {distinct} with no repeats, {any} with`)
+    }
+}

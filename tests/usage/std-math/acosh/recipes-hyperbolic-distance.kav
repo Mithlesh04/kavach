@@ -1,0 +1,40 @@
+// Item: std.math.acosh
+// Category: recipes
+// About: Distances between points of the hyperbolic half-plane, as hierarchy embeddings use them, by acosh.
+// Spec: 14.5, 2.4, 2.2, 2.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, dict, tuple, operator.default, for, std.math.round
+// expect output: a to b: 2.39
+// expect output: a to c: 1.386
+// expect output: a to d: 1.201
+// expect output: b to c: 1.847
+
+use std.math
+
+type Point {
+    x: Float
+    y: Float
+}
+
+fn distance(p: Point, q: Point) -> Float {
+    const dx = q.x - p.x
+    const dy = q.y - p.y
+    math.acosh(1.0 + (dx * dx + dy * dy) / (2.0 * p.y * q.y))
+}
+
+fn main() {
+    const points = {
+        "a": Point(x: 0.0, y: 1.0),
+        "b": Point(x: 3.0, y: 1.0),
+        "c": Point(x: 0.0, y: 4.0),
+        "d": Point(x: 1.5, y: 2.0),
+    }
+    const pairs = [("a", "b"), ("a", "c"), ("a", "d"), ("b", "c")]
+    const origin = Point(x: 0.0, y: 1.0)
+    for (from, to) in pairs {
+        const d = distance(points[from] ?? origin, points[to] ?? origin)
+        print(`{from} to {to}: {math.round(d, 3)}`)
+    }
+}

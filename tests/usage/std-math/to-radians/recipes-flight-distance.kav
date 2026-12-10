@@ -1,0 +1,40 @@
+// Item: std.math.to_radians
+// Category: recipes
+// About: The great-circle distance between cities by the haversine formula, after turning their degrees into radians.
+// Spec: 14.5, 2.4, 2.2, 2.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, dict, tuple, for, operator.default, std.math.sin, std.math.cos, std.math.asin, std.math.sqrt, std.math.round
+// expect output: Berlin to Paris: 877 km
+// expect output: Paris to Lisbon: 1453 km
+// expect output: Berlin to Lisbon: 2312 km
+
+use std.math
+
+type Place {
+    lat: Float
+    lon: Float
+}
+
+fn km_between(a: Place, b: Place) -> Int {
+    const lat1 = math.to_radians(a.lat)
+    const lat2 = math.to_radians(b.lat)
+    const s1 = math.sin((lat2 - lat1) / 2.0)
+    const s2 = math.sin((math.to_radians(b.lon) - math.to_radians(a.lon)) / 2.0)
+    const h = s1 * s1 + math.cos(lat1) * math.cos(lat2) * s2 * s2
+    Int(math.round(2.0 * 6371.0 * math.asin(math.sqrt(h))))
+}
+
+fn main() {
+    const cities = {
+        "Berlin": Place(lat: 52.52, lon: 13.405),
+        "Paris": Place(lat: 48.8566, lon: 2.3522),
+        "Lisbon": Place(lat: 38.7223, lon: -9.1393),
+    }
+    const legs = [("Berlin", "Paris"), ("Paris", "Lisbon"), ("Berlin", "Lisbon")]
+    const nowhere = Place(lat: 0.0, lon: 0.0)
+    for (from, to) in legs {
+        print(`{from} to {to}: {km_between(cities[from] ?? nowhere, cities[to] ?? nowhere)} km`)
+    }
+}

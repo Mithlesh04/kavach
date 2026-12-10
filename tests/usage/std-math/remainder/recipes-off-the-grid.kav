@@ -1,0 +1,28 @@
+// Item: std.math.remainder
+// Category: recipes
+// About: How far each measurement lies from the nearest quarter mark, and on which side, by remainder.
+// Spec: 14.5, 14.2, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, float.abs, std.math.round
+// expect output: 10.3: 0.05 above a mark
+// expect output: 10.74: 0.01 below a mark
+// expect output: 9.98: 0.02 below a mark
+// expect output: 12.6: 0.1 above a mark
+
+use std.math
+
+fn offset(value: Float, step: Float) -> Float {
+    math.remainder(value, step)
+}
+
+fn main() {
+    const step = 0.25
+    const measured = [10.3, 10.74, 9.98, 12.6]
+    for x in measured {
+        const r = offset(x, step)
+        const side = if r > 0.0 { "above" } else { "below" }
+        print(`{x}: {math.round(r.abs(), 3)} {side} a mark`)
+    }
+}

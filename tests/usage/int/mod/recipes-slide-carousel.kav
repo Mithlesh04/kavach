@@ -1,0 +1,34 @@
+// Item: int.mod
+// Category: recipes
+// About: A carousel steps back and forth through its slides, mod wrapping a step before the first to the last.
+// Spec: 14.2, 4.3, 4.4, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, for, list
+// expect output: prev -> Contact
+// expect output: prev -> Offers
+// expect output: next -> Contact
+// expect output: jump5 -> Welcome
+// expect output: next -> Menu
+// expect output: next -> Offers
+
+fn rotate(position: Int, command: String, count: Int) -> Int {
+    const step = match command {
+        "next" => 1
+        "prev" => -1
+        "jump5" => 5
+        _ => 0
+    }
+    (position + step).mod(count)
+}
+
+fn main() {
+    const slides = ["Welcome", "Menu", "Offers", "Contact"]
+    const commands = ["prev", "prev", "next", "jump5", "next", "next"]
+    let position = 0
+    for command in commands {
+        position = rotate(position, command, slides.len())
+        print(`{command} -> {slides[position]}`)
+    }
+}

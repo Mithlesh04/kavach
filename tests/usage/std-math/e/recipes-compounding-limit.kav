@@ -1,0 +1,34 @@
+// Item: std.math.e
+// Category: recipes
+// About: Compounding 100% interest more and more often grows money toward e times, never past it.
+// Spec: 14.5, 2.3, 2.2, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, for, std.math.pow, std.math.round
+// expect output: e is 2.718281828459045
+// expect output: yearly: 2.0, short by 0.718282
+// expect output: monthly: 2.613035, short by 0.105247
+// expect output: daily: 2.714567, short by 0.003714
+// expect output: hourly: 2.718127, short by 0.000155
+
+use std.math
+
+fn grown(times_a_year: Int) -> Float {
+    const n = Float(times_a_year)
+    math.pow(1.0 + 1.0 / n, n)
+}
+
+fn main() {
+    print(`e is {math.e}`)
+    const schedules = [
+        (1, "yearly"),
+        (12, "monthly"),
+        (365, "daily"),
+        (8760, "hourly"),
+    ]
+    for (n, label) in schedules {
+        const g = grown(n)
+        print(`{label}: {math.round(g, 6)}, short by {math.round(math.e - g, 6)}`)
+    }
+}

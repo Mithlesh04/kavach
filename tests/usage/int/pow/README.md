@@ -22,4 +22,6 @@
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 5 rows | past the type, a negative exponent |
 | [conformance: number-pow-past-its-type-panics](../../../conformance/14-standard-library/number-pow-past-its-type-panics.kav) | fails | conformance | already a conformance test, linked, not copied |
 | [recipes-pin-count](recipes-pin-count.kav) | recipes | positive | the number of PINs of a length |
+| [recipes-read-digits](recipes-read-digits.kav) | recipes | positive | digits read by place value |
+| [recipes-disk-usage](recipes-disk-usage.kav) | recipes | positive | disk usage in binary units |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `pow`: a value that doesn't fail gives one result; a known value that always panics is a compile error: [stages-known-methods.cases.toml](../stages-known-methods.cases.toml) |

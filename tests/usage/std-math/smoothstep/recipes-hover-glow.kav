@@ -1,0 +1,29 @@
+// Item: std.math.smoothstep
+// Category: recipes
+// About: Buttons glow in over a quarter second after the pointer arrives, frame by frame, along a smoothstep curve.
+// Spec: 14.5, 2.1, 2.4, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, list.map, float
+// expect output: save: [0.0, 0.15625, 0.5, 0.84375, 1.0, 1.0]
+// expect output: share: [0.0, 0.0, 0.0, 0.15625, 0.5, 0.84375]
+
+use std.math
+
+type Button {
+    name: String
+    hovered_at: Float32
+}
+
+fn glow(b: Button, now: Float32) -> Float32 {
+    math.smoothstep(0.0, 0.25, now - b.hovered_at)
+}
+
+fn main() {
+    const buttons = [Button(name: "save", hovered_at: 0.0), Button(name: "share", hovered_at: 0.125)]
+    const frames: [Float32] = [0.0, 0.0625, 0.125, 0.1875, 0.25, 0.3125]
+    for b in buttons {
+        print(`{b.name}: {frames.map(t => glow(b, t))}`)
+    }
+}

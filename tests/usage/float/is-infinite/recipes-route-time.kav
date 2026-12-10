@@ -1,0 +1,39 @@
+// Item: float.is_infinite
+// Category: recipes
+// About: A route's time is the sum of its legs' times; a closed leg's speed of 0.0 makes it infinite.
+// Spec: 14.2, 2.4, 2.2, 1.8, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, dict, list.sum, list.find, if let, for
+// expect output: via bridge: never arrives, bridge has speed 0.0
+// expect output: via coast: 2.7 hours
+
+type Leg {
+    name: String
+    km: Float
+    kmh: Float
+}
+
+fn hours(l: Leg) -> Float {
+    l.km / l.kmh
+}
+
+fn main() {
+    const ferry = Leg(name: "ferry", km: 30.0, kmh: 25.0)
+    const road = Leg(name: "road", km: 90.0, kmh: 60.0)
+    const routes = {
+        "via bridge": [ferry, Leg(name: "bridge", km: 2.0, kmh: 0.0), road],
+        "via coast": [ferry, road],
+    }
+    for (route, legs) in routes {
+        const total = legs.sum(l => hours(l))
+        if total.is_infinite() {
+            if let closed = legs.find(l => hours(l).is_infinite()) {
+                print(`{route}: never arrives, {closed.name} has speed {closed.kmh}`)
+            }
+        } else {
+            print(`{route}: {total} hours`)
+        }
+    }
+}

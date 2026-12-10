@@ -1,0 +1,36 @@
+// Item: bigint.max
+// Category: recipes
+// About: The top bid of an auction in wei, and every bidder who placed it.
+// Spec: 14.2, 2.1, 2.4, 4.4, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, list.filter, list.map, list.join, if
+// expect output: top bid 22500000000000000000000 wei
+// expect output: tie between: Liam, Maria
+
+type Bid {
+    bidder: String
+    wei: BigInt
+}
+
+fn main() {
+    const bids = [
+        Bid(bidder: "Anna", wei: 15_000_000_000_000_000_000_000),
+        Bid(bidder: "Liam", wei: 22_500_000_000_000_000_000_000),
+        Bid(bidder: "Maria", wei: 22_500_000_000_000_000_000_000),
+        Bid(bidder: "Omar", wei: 900_000_000_000_000_000_000),
+    ]
+    let top: BigInt = 0
+    for b in bids {
+        top = top.max(b.wei)
+    }
+    print(`top bid {top} wei`)
+    const winners = bids.filter(b => b.wei == top).map(b => b.bidder)
+    const names = winners.join(", ")
+    if winners.len() > 1 {
+        print(`tie between: {names}`)
+    } else {
+        print(`winner: {names}`)
+    }
+}

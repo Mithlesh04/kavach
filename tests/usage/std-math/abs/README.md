@@ -37,4 +37,6 @@
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 3 rows | the smallest signed value |
 | [conformance: math-abs-of-the-smallest-int8-panics](../../../conformance/14-standard-library/math-abs-of-the-smallest-int8-panics.kav) | fails | conformance | already a conformance test, linked, not copied |
 | [recipes-largest-swing](recipes-largest-swing.kav) | recipes | positive | the largest change between two readings in a row, up or down, is found with math.abs |
+| [recipes-hike-climb](recipes-hike-climb.kav) | recipes | positive | a hike's climb and descent |
+| [recipes-parts-in-tolerance](recipes-parts-in-tolerance.kav) | recipes | positive | parts checked against their tolerance |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

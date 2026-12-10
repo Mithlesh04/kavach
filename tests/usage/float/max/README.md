@@ -31,6 +31,8 @@
 | [misuse-mixed-float-types](misuse-mixed-float-types.kav) | misuse | negative | a `Float` argument for a `Float32` |
 | n/a | fails | | max never panics |
 | [recipes-no-negative-balance](recipes-no-negative-balance.kav) | recipes | positive | a refund never takes a balance below zero |
+| [recipes-largest-drawdown](recipes-largest-drawdown.kav) | recipes | positive | the largest fall from a running peak |
+| [recipes-peak-power](recipes-peak-power.kav) | recipes | positive | each appliance's peak power |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row (`max`) | the same result for a constant and for a parameter |
 | [conformance: float-min-max-and-clamp](../../../conformance/14-standard-library/float-min-max-and-clamp.kav) | basic | conformance | already a conformance test, linked, not copied |
 | [conformance: min-max-and-clamp-give-nan-for-nan](../../../conformance/14-standard-library/min-max-and-clamp-give-nan-for-nan.kav) | edges | conformance | already a conformance test, linked, not copied |

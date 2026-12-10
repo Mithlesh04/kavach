@@ -1,0 +1,30 @@
+// Item: int.rem
+// Category: recipes
+// About: Tasks are handed out in turn, task i going to worker i rem the number of workers.
+// Spec: 2.16, 1.8, 2.2, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, list.enumerate, for, list.push
+// expect output: Anna (3): ["backup", "invoice", "patch"]
+// expect output: Liam (2): ["deploy", "audit"]
+// expect output: Omar (2): ["review", "triage"]
+
+fn assign(tasks: [String], workers: [String]) -> {String: [String]} {
+    let plan: {String: [String]} = {:}
+    for w in workers {
+        plan[w] = []
+    }
+    for (i, t) in tasks.enumerate() {
+        plan[workers[i.rem(workers.len())]].push(t)
+    }
+    plan
+}
+
+fn main() {
+    const workers = ["Anna", "Liam", "Omar"]
+    const tasks = ["backup", "deploy", "review", "invoice", "audit", "triage", "patch"]
+    for (worker, mine) in assign(tasks, workers) {
+        print(`{worker} ({mine.len()}): {mine}`)
+    }
+}

@@ -1,0 +1,36 @@
+// Item: std.math.erf
+// Category: recipes
+// About: Each student's percentile, from the normal curve of the class's scores worked out with erf.
+// Spec: 14.5, 2.4, 2.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, std.math.sqrt
+// expect output: Anna: 82.0 beats 84% of the class
+// expect output: Liam: 64.5 beats 32% of the class
+// expect output: Maria: 91.0 beats 95% of the class
+// expect output: Omar: 70.0 beats 50% of the class
+
+use std.math
+
+type Student {
+    name: String
+    score: Float
+}
+
+fn share_below(score: Float, mean: Float, sd: Float) -> Float {
+    0.5 * (1.0 + math.erf((score - mean) / (sd * math.sqrt(2.0))))
+}
+
+fn main() {
+    const students = [
+        Student(name: "Anna", score: 82.0),
+        Student(name: "Liam", score: 64.5),
+        Student(name: "Maria", score: 91.0),
+        Student(name: "Omar", score: 70.0),
+    ]
+    for s in students {
+        const percent = Int(share_below(s.score, 70.0, 12.0) * 100.0)
+        print(`{s.name}: {s.score} beats {percent}% of the class`)
+    }
+}

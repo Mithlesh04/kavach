@@ -1,0 +1,32 @@
+// Item: float.max
+// Category: recipes
+// About: The largest fall of a price from its highest point so far, the running peak kept with max.
+// Spec: 14.2, 14.5, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.enumerate, for, std.math.round, tuple, destructuring
+// expect output: worst drop 25.0% on day 3
+
+use std.math
+
+fn drawdown(prices: [Float]) -> (Float, Int) {
+    let peak = prices[0]
+    let worst = 0.0
+    let day = 0
+    for (i, p) in prices.enumerate() {
+        peak = peak.max(p)
+        const drop = (peak - p) / peak
+        if drop > worst {
+            worst = drop
+            day = i
+        }
+    }
+    (worst, day)
+}
+
+fn main() {
+    const closing = [100.0, 120.0, 90.0, 130.0, 104.0]
+    const (worst, day) = drawdown(closing)
+    print(`worst drop {math.round(worst * 100.0, 1)}% on day {day + 1}`)
+}

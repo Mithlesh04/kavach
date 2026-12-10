@@ -1,0 +1,32 @@
+// Item: std.math.remainder
+// Category: recipes
+// About: The hours between a city's clock and Tokyo's, kept within half a day either way by remainder over 24.
+// Spec: 14.5, 2.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, for, if, std.math.round, float.abs
+// expect output: Berlin: 8.0 h behind Tokyo
+// expect output: Lisbon: 9.0 h behind Tokyo
+// expect output: Honolulu: 5.0 h ahead of Tokyo
+// expect output: Auckland: 4.0 h ahead of Tokyo
+
+use std.math
+
+fn gap_to_tokyo(offset: Float) -> Float {
+    math.round(math.remainder(offset - 9.0, 24.0), 1)
+}
+
+fn main() {
+    const cities = [
+        ("Berlin", 1.0),
+        ("Lisbon", 0.0),
+        ("Honolulu", -10.0),
+        ("Auckland", 13.0),
+    ]
+    for (city, offset) in cities {
+        const gap = gap_to_tokyo(offset)
+        const side = if gap > 0.0 { "ahead of" } else { "behind" }
+        print(`{city}: {gap.abs()} h {side} Tokyo`)
+    }
+}

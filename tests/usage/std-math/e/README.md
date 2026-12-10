@@ -30,4 +30,6 @@
 | [misuse-assign](misuse-assign.kav) | misuse | negative | e can't be changed |
 | n/a | fails |  | a constant can't fail |
 | [recipes-continuous-interest](recipes-continuous-interest.kav) | recipes | positive | 1000 grown at 5% a year, added continuously, for 10 years is 1000 * e ** 0.5 |
+| [recipes-tracer-decay](recipes-tracer-decay.kav) | recipes | positive | how much of a tracer is left |
+| [recipes-compounding-limit](recipes-compounding-limit.kav) | recipes | positive | compounding that nears e |
 | n/a | stages |  | a constant has no input to be known or not; in a module constant it is the same value (places) |

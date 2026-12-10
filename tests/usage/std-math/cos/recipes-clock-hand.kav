@@ -1,0 +1,28 @@
+// Item: std.math.cos
+// Category: recipes
+// About: Where the tip of a clock's minute hand is: x by cos and y by sin of its angle from twelve.
+// Spec: 14.5, 2.3, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, for, std.math.sin, std.math.to_radians, std.math.round
+// expect output: 10 min: (8.66, 5.0)
+// expect output: 25 min: (5.0, -8.66)
+// expect output: 40 min: (-8.66, -5.0)
+// expect output: 55 min: (-5.0, 8.66)
+
+use std.math
+
+fn tip(minutes: Int, length: Float) -> (Float, Float) {
+    const angle = math.to_radians(90.0 - Float(minutes) * 6.0)
+    const x = math.round(length * math.cos(angle), 2)
+    const y = math.round(length * math.sin(angle), 2)
+    (x, y)
+}
+
+fn main() {
+    const times = [10, 25, 40, 55]
+    for minutes in times {
+        print(`{minutes} min: {tip(minutes, 10.0)}`)
+    }
+}

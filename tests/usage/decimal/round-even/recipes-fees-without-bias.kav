@@ -1,0 +1,41 @@
+// Item: decimal.round_even
+// Category: recipes
+// About: Half-cent fees rounded away from zero add up too high; round_even sends halves both ways.
+// Spec: 14.2, 2.1, 2.4, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.map, list.sum, for
+// expect output: 1.00: 0.00500 -> 0.01 or 0.00
+// expect output: 3.00: 0.01500 -> 0.02 or 0.02
+// expect output: 5.00: 0.02500 -> 0.03 or 0.02
+// expect output: 7.00: 0.03500 -> 0.04 or 0.04
+// expect output: 9.00: 0.04500 -> 0.05 or 0.04
+// expect output: totals: 0.15 or 0.12
+
+type Payment {
+    payer: String
+    amount: Decimal
+}
+
+fn fee(p: Payment) -> Decimal {
+    const rate: Decimal = 0.005
+    p.amount * rate
+}
+
+fn main() {
+    const payments = [
+        Payment(payer: "Anna", amount: 1.00),
+        Payment(payer: "Liam", amount: 3.00),
+        Payment(payer: "Maria", amount: 5.00),
+        Payment(payer: "Kenji", amount: 7.00),
+        Payment(payer: "Omar", amount: 9.00),
+    ]
+    for p in payments {
+        const f = fee(p)
+        print(`{p.amount}: {f} -> {f.round(2)} or {f.round_even(2)}`)
+    }
+    const away = payments.map(p => fee(p).round(2))
+    const even = payments.map(p => fee(p).round_even(2))
+    print(`totals: {away.sum(f => f)} or {even.sum(f => f)}`)
+}

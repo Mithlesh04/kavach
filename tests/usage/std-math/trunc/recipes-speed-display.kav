@@ -1,0 +1,31 @@
+// Item: std.math.trunc
+// Category: recipes
+// About: A display shows whole units cut toward zero with trunc, where floor would show -1 for a small negative value.
+// Spec: 14.5, 2.1, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.map, std.math.floor
+// expect output: 2.7: shows 2, floor would show 2
+// expect output: -2.7: shows -2, floor would show -3
+// expect output: -0.4: shows 0, floor would show -1
+// expect output: 13.99: shows 13, floor would show 13
+// expect output: all shown: [2, -2, 0, 13]
+
+use std.math
+
+fn shown(x: Float) -> Int {
+    Int(math.trunc(x))
+}
+
+fn floored(x: Float) -> Int {
+    Int(math.floor(x))
+}
+
+fn main() {
+    const readings = [2.7, -2.7, -0.4, 13.99]
+    for x in readings {
+        print(`{x}: shows {shown(x)}, floor would show {floored(x)}`)
+    }
+    print(`all shown: {readings.map(x => shown(x))}`)
+}

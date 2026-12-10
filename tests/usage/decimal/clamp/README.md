@@ -31,6 +31,8 @@
 | [misuse-int-bound](misuse-int-bound.kav) | misuse | negative | an `Int` bound |
 | [fails-low-above-high](fails-low-above-high.kav) | fails | failure | `lo` above `hi` panics |
 | [recipes-progress](recipes-progress.kav) | recipes | positive | progress kept from 0 to 1 |
+| [recipes-shipping-fee](recipes-shipping-fee.kav) | recipes | positive | a shipping fee kept within a range |
+| [recipes-tip-from-input](recipes-tip-from-input.kav) | recipes | positive | a typed tip rate kept within 0 to 30 |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, a row of the group table | the same result from a known constant and from a parameter |
 | [stages-known-bounds](stages-known-bounds.kav) | stages | negative | known bounds, low above high, are refused while compiling |
 | [conformance: number-clamp-keeps-both-ends](../../../conformance/14-standard-library/number-clamp-keeps-both-ends.kav) | basic | conformance | already a conformance test, linked, not copied |

@@ -28,5 +28,7 @@
 | [misuse-int-argument](misuse-int-argument.kav) | misuse | negative | an Int argument |
 | n/a | fails | | gives a float for every float: out of its domain it is inf or NaN, never a panic (5.9) |
 | [recipes-sentiment-meter](recipes-sentiment-meter.kav) | recipes | positive | a score shown as a percent |
+| [recipes-neural-layer](recipes-neural-layer.kav) | recipes | positive | a tiny neural network layer |
+| [recipes-soft-clipping](recipes-soft-clipping.kav) | recipes | positive | audio soft-clipped with tanh |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |
 | [conformance: math-hyperbolic-functions](../../../conformance/14-standard-library/math-hyperbolic-functions.kav) | basic | conformance | already a conformance test, linked, not copied |

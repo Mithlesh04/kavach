@@ -1,0 +1,33 @@
+// Item: std.math.round
+// Category: recipes
+// About: Vote shares that end in .5 are rounded to whole percents both ways; with even: true they still add up to 100.
+// Spec: 14.5, 2.2, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, dict.values, list.sum, for
+// expect output: Anna: 12.5% -> 13.0 or 12.0
+// expect output: Liam: 12.5% -> 13.0 or 12.0
+// expect output: Maria: 37.5% -> 38.0 or 38.0
+// expect output: Omar: 37.5% -> 38.0 or 38.0
+// expect output: sums: 102.0 or 100.0
+
+use std.math
+
+fn share(votes: Int, total: Int) -> Float {
+    Float(votes) / Float(total) * 100.0
+}
+
+fn main() {
+    const votes = {"Anna": 1, "Liam": 1, "Maria": 3, "Omar": 3}
+    const total = votes.values().sum(v => v)
+    let away_sum = 0.0
+    let even_sum = 0.0
+    for (name, n) in votes {
+        const s = share(n, total)
+        away_sum += math.round(s)
+        even_sum += math.round(s, even: true)
+        print(`{name}: {s}% -> {math.round(s)} or {math.round(s, even: true)}`)
+    }
+    print(`sums: {away_sum} or {even_sum}`)
+}

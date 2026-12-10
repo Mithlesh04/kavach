@@ -29,6 +29,8 @@
 | [misuse-log-for-ln](misuse-log-for-ln.kav) | misuse | negative | log with one number |
 | n/a | fails | | gives a float for every float: out of its domain it is inf or NaN, never a panic (5.9) |
 | [recipes-doubling-time](recipes-doubling-time.kav) | recipes | positive | years to double at 7 percent |
+| [recipes-log-returns](recipes-log-returns.kav) | recipes | positive | daily log returns that add up |
+| [recipes-text-entropy](recipes-text-entropy.kav) | recipes | positive | the entropy of a text |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |
 | [conformance: math-angles-exp-and-ln](../../../conformance/14-standard-library/math-angles-exp-and-ln.kav) | basic | conformance | already a conformance test, linked, not copied |
 | [conformance: math-out-of-domain-gives-nan](../../../conformance/14-standard-library/math-out-of-domain-gives-nan.kav) | edges | conformance | already a conformance test, linked, not copied |

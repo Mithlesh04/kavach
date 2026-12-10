@@ -1,0 +1,39 @@
+// Item: std.math.inf
+// Category: recipes
+// About: Each driver's best lap starts at math.inf and comes down; a driver with no laps still has inf, shown as no lap set.
+// Spec: 14.5, 14.2, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, float.min, float.is_infinite
+// expect output: Anna: best 91.8 s
+// expect output: Liam: no lap set
+// expect output: Maria: best 90.9 s
+
+use std.math
+
+type Driver {
+    name: String
+    laps: [Float]
+}
+
+fn best_lap(d: Driver) -> Float {
+    let best = math.inf
+    for lap in d.laps {
+        best = best.min(lap)
+    }
+    best
+}
+
+fn main() {
+    const drivers = [
+        Driver(name: "Anna", laps: [92.4, 91.8, 93.0]),
+        Driver(name: "Liam", laps: []),
+        Driver(name: "Maria", laps: [90.9, 95.2]),
+    ]
+    for d in drivers {
+        const best = best_lap(d)
+        const shown = if best.is_infinite() { "no lap set" } else { `best {best} s` }
+        print(`{d.name}: {shown}`)
+    }
+}

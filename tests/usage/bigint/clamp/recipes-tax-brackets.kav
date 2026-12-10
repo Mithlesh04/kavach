@@ -1,0 +1,38 @@
+// Item: bigint.clamp
+// Category: recipes
+// About: Income tax by brackets: the part of the income in each bracket is the income above its floor, clamped to its width.
+// Spec: 14.2, 2.1, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for
+// expect output: income 800000: tax 0
+// expect output: income 3000000: tax 400000
+// expect output: income 100000000000000000000: tax 39999999999998800000
+
+type Bracket {
+    lower: BigInt
+    upper: BigInt
+    percent: BigInt
+}
+
+fn tax(income: BigInt, brackets: [Bracket]) -> BigInt {
+    let total: BigInt = 0
+    for b in brackets {
+        const taxed = (income - b.lower).clamp(0, b.upper - b.lower)
+        total += taxed * b.percent / 100
+    }
+    total
+}
+
+fn main() {
+    const brackets = [
+        Bracket(lower: 0, upper: 1_000_000, percent: 0),
+        Bracket(lower: 1_000_000, upper: 5_000_000, percent: 20),
+        Bracket(lower: 5_000_000, upper: 10 ** 30, percent: 40),
+    ]
+    const incomes: [BigInt] = [800_000, 3_000_000, 10 ** 20]
+    for income in incomes {
+        print(`income {income}: tax {tax(income, brackets)}`)
+    }
+}

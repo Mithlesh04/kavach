@@ -9,7 +9,7 @@
 // expect output: paid 120, 380 left
 // expect output: declined 400: only 380
 // expect output: paid 380, 0 left
-// expect output: Account(owner: "Ravi", balance: 0)
+// expect output: Account(owner: "Liam", balance: 0)
 
 type Account {
     owner: String
@@ -25,7 +25,7 @@ fn withdraw(account: Account, amount: UInt32) -> (Account, String) {
 
 fn main() {
     const requests: [UInt32] = [120, 400, 380]
-    let account = Account(owner: "Ravi", balance: 500)
+    let account = Account(owner: "Liam", balance: 500)
     for amount in requests {
         const (next, note) = withdraw(account, amount)
         account = next

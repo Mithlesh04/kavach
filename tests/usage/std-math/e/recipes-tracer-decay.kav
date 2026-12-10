@@ -1,0 +1,32 @@
+// Item: std.math.e
+// Category: recipes
+// About: A medical tracer decays as e to the power of minus time over its mean life; the activity left is shown.
+// Spec: 14.5, 2.4, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, std.math.pow, std.math.round
+// expect output: after 0.0 h: 800.0 MBq
+// expect output: after 6.0 h: 400.1 MBq
+// expect output: after 24.0 h: 50.1 MBq
+// expect output: after 48.0 h: 3.1 MBq
+
+use std.math
+
+type Tracer {
+    name: String
+    activity: Float
+    mean_life_hours: Float
+}
+
+fn left_after(t: Tracer, hours: Float) -> Float {
+    t.activity * math.pow(math.e, -hours / t.mean_life_hours)
+}
+
+fn main() {
+    const dose = Tracer(name: "Tc-99m", activity: 800.0, mean_life_hours: 8.66)
+    const hours = [0.0, 6.0, 24.0, 48.0]
+    for h in hours {
+        print(`after {h} h: {math.round(left_after(dose, h), 1)} MBq`)
+    }
+}

@@ -1,0 +1,32 @@
+// Item: bigint.min
+// Category: recipes
+// About: Each claim is paid up to what is left of the cover, the smaller of the two, in a currency's smallest units.
+// Spec: 14.2, 2.1, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for
+// expect output: hail: claimed 40000000000000000000000, paid 40000000000000000000000
+// expect output: flood: claimed 75000000000000000000000, paid 60000000000000000000000
+// expect output: fire: claimed 2000000000000000000000, paid 0
+// expect output: cover left 0
+
+type Claim {
+    kind: String
+    amount: BigInt
+}
+
+fn main() {
+    let cover: BigInt = 100_000_000_000_000_000_000_000
+    const claims = [
+        Claim(kind: "hail", amount: 40_000_000_000_000_000_000_000),
+        Claim(kind: "flood", amount: 75_000_000_000_000_000_000_000),
+        Claim(kind: "fire", amount: 2_000_000_000_000_000_000_000),
+    ]
+    for c in claims {
+        const paid = c.amount.min(cover)
+        cover -= paid
+        print(`{c.kind}: claimed {c.amount}, paid {paid}`)
+    }
+    print(`cover left {cover}`)
+}

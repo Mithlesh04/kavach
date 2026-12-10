@@ -1,0 +1,38 @@
+// Item: std.math.to_degrees
+// Category: recipes
+// About: Each ramp's slope angle in degrees, from the atan of its rise over its run, checked against the 4.8 degrees a wheelchair ramp may have.
+// Spec: 14.5, 2.4, 1.13, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, module-constant, for, if, std.math.atan, std.math.round
+// expect output: library: 4.09 degrees, fine for wheelchairs
+// expect output: cafe: 7.13 degrees, too steep
+// expect output: garage: 9.46 degrees, too steep
+
+use std.math
+
+const steepest = 4.8
+
+type Ramp {
+    place: String
+    rise: Float
+    run: Float
+}
+
+fn angle(r: Ramp) -> Float {
+    math.round(math.to_degrees(math.atan(r.rise / r.run)), 2)
+}
+
+fn main() {
+    const ramps = [
+        Ramp(place: "library", rise: 0.3, run: 4.2),
+        Ramp(place: "cafe", rise: 0.5, run: 4.0),
+        Ramp(place: "garage", rise: 1.0, run: 6.0),
+    ]
+    for r in ramps {
+        const a = angle(r)
+        const verdict = if a <= steepest { "fine for wheelchairs" } else { "too steep" }
+        print(`{r.place}: {a} degrees, {verdict}`)
+    }
+}

@@ -1,0 +1,37 @@
+// Item: std.math.min
+// Category: recipes
+// About: Each parcel ships with the carrier offering the fewest days, kept with math.min.
+// Spec: 14.5, 2.4, 2.19, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for
+// expect output: P-100: arrives in 2 days, 3 offers
+// expect output: P-101: arrives in 4 days, 1 offers
+// expect output: P-102: arrives in 6 days, 3 offers
+
+use std.math
+
+type Parcel {
+    id: String
+    offers: [Int]
+
+    fn fastest(self) -> Int {
+        let best = self.offers[0]
+        for days in self.offers {
+            best = math.min(best, days)
+        }
+        best
+    }
+}
+
+fn main() {
+    const parcels = [
+        Parcel(id: "P-100", offers: [3, 5, 2]),
+        Parcel(id: "P-101", offers: [4]),
+        Parcel(id: "P-102", offers: [6, 6, 7]),
+    ]
+    for p in parcels {
+        print(`{p.id}: arrives in {p.fastest()} days, {p.offers.len()} offers`)
+    }
+}

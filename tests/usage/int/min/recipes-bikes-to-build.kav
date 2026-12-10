@@ -1,0 +1,46 @@
+// Item: int.min
+// Category: recipes
+// About: How many bikes the parts in stock allow, which part runs out first, and what is left after.
+// Spec: 14.2, 2.4, 2.3, 1.12, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, tuple, destructuring
+// expect output: 10 bikes; bolts run out first
+// expect output: wheels: 10 left
+// expect output: frames: 5 left
+// expect output: seats: 10 left
+// expect output: bolts: 10 left
+
+type Part {
+    name: String
+    in_stock: Int
+    per_bike: Int
+}
+
+fn buildable(parts: [Part]) -> (Int, String) {
+    let most = parts[0].in_stock / parts[0].per_bike
+    let limit = parts[0].name
+    for p in parts {
+        const units = p.in_stock / p.per_bike
+        if units < most {
+            limit = p.name
+        }
+        most = most.min(units)
+    }
+    (most, limit)
+}
+
+fn main() {
+    const parts = [
+        Part(name: "wheels", in_stock: 50, per_bike: 4),
+        Part(name: "frames", in_stock: 15, per_bike: 1),
+        Part(name: "seats", in_stock: 20, per_bike: 1),
+        Part(name: "bolts", in_stock: 130, per_bike: 12),
+    ]
+    const (bikes, first_out) = buildable(parts)
+    print(`{bikes} bikes; {first_out} run out first`)
+    for p in parts {
+        print(`{p.name}: {p.in_stock - bikes * p.per_bike} left`)
+    }
+}

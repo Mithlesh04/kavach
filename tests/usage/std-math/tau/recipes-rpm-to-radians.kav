@@ -1,0 +1,33 @@
+// Item: std.math.tau
+// Category: recipes
+// About: A motor's speed in turns a minute becomes radians a second: one turn is tau radians.
+// Spec: 14.5, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, std.math.round
+// expect output: fan: 1200.0 rpm = 125.66 rad/s
+// expect output: drill: 3000.0 rpm = 314.16 rad/s
+// expect output: turntable: 33.3 rpm = 3.49 rad/s
+
+use std.math
+
+type Motor {
+    name: String
+    rpm: Float
+}
+
+fn radians_per_second(m: Motor) -> Float {
+    m.rpm * math.tau / 60.0
+}
+
+fn main() {
+    const motors = [
+        Motor(name: "fan", rpm: 1200.0),
+        Motor(name: "drill", rpm: 3000.0),
+        Motor(name: "turntable", rpm: 33.3),
+    ]
+    for m in motors {
+        print(`{m.name}: {m.rpm} rpm = {math.round(radians_per_second(m), 2)} rad/s`)
+    }
+}

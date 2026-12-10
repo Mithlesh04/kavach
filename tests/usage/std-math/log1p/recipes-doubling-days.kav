@@ -1,0 +1,33 @@
+// Item: std.math.log1p
+// Category: recipes
+// About: The days a small daily rate takes to double money: ln of 2 over log1p of the rate, exact for tiny rates.
+// Spec: 14.5, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, std.math.ln, std.math.round
+// expect output: savings: doubles in 3466.1 days
+// expect output: loan: doubles in 693.5 days
+// expect output: card: doubles in 1386.6 days
+
+use std.math
+
+type Account {
+    kind: String
+    daily_rate: Float
+}
+
+fn doubling_days(a: Account) -> Float {
+    math.ln(2.0) / math.log1p(a.daily_rate)
+}
+
+fn main() {
+    const accounts = [
+        Account(kind: "savings", daily_rate: 0.0002),
+        Account(kind: "loan", daily_rate: 0.001),
+        Account(kind: "card", daily_rate: 0.0005),
+    ]
+    for a in accounts {
+        print(`{a.kind}: doubles in {math.round(doubling_days(a), 1)} days`)
+    }
+}

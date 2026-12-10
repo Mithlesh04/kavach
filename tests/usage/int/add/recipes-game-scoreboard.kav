@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: dict, tuple, dict.to_list, list.sort_by, list.enumerate, for
-// expect output: 1. Asha 17
-// expect output: 2. Ravi 16
-// expect output: 3. Meena 15
+// expect output: 1. Anna 17
+// expect output: 2. Liam 16
+// expect output: 3. Maria 15
 
 fn tally(rounds: [(String, Int)]) -> {String: Int} {
     let scores: {String: Int} = {:}
@@ -20,11 +20,11 @@ fn tally(rounds: [(String, Int)]) -> {String: Int} {
 
 fn main() {
     const rounds = [
-        ("Asha", 12),
-        ("Ravi", 7),
-        ("Asha", 5),
-        ("Meena", 15),
-        ("Ravi", 9),
+        ("Anna", 12),
+        ("Liam", 7),
+        ("Anna", 5),
+        ("Maria", 15),
+        ("Liam", 9),
     ]
     const ranked = tally(rounds).to_list().sort_by(p => -p.1)
     for (place, entry) in ranked.enumerate() {

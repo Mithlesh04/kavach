@@ -22,4 +22,6 @@
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 5 rows | by zero, for each type |
 | [conformance: mod-by-zero-panics](../../../conformance/14-standard-library/mod-by-zero-panics.kav) | fails | conformance | already a conformance test, linked, not copied |
 | [recipes-clock-time](recipes-clock-time.kav) | recipes | positive | minutes shown as a clock time |
+| [recipes-weekday-of-a-date](recipes-weekday-of-a-date.kav) | recipes | positive | weekdays of dates around today |
+| [recipes-slide-carousel](recipes-slide-carousel.kav) | recipes | positive | a carousel that wraps both ways |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `mod`: knowing the value while compiling changes nothing |

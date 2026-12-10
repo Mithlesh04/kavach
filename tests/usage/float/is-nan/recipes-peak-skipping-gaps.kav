@@ -1,0 +1,35 @@
+// Item: float.is_nan
+// Category: recipes
+// About: A peak that skips NaN gaps, beside a list's plain max, which sorts NaN after every number.
+// Spec: 14.2, 14.5, 2.7, 2.2, 4.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, std.math.nan, optional, operator.default, continue, for, list.max
+// expect output: a: peak 4.25, plain max NaN
+// expect output: b: peak none, plain max NaN
+// expect output: c: peak none, plain max none
+
+use std.math
+
+fn peak(values: [Float]) -> Float? {
+    let best: Float? = none
+    for v in values {
+        if v.is_nan() {
+            continue
+        }
+        best = (best ?? v).max(v)
+    }
+    best
+}
+
+fn main() {
+    const series: {String: [Float]} = {
+        "a": [1.5, math.nan, 4.25, 3.0],
+        "b": [math.nan, math.nan],
+        "c": [],
+    }
+    for (name, values) in series {
+        print(`{name}: peak {peak(values)}, plain max {values.max()}`)
+    }
+}

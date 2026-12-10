@@ -30,4 +30,6 @@
 | [misuse-int-argument](misuse-int-argument.kav) | misuse | negative | an Int argument |
 | n/a | fails |  | a float function never panics: past its domain it gives `NaN` or an infinity, in edges.cases.toml |
 | [recipes-ramp-degrees](recipes-ramp-degrees.kav) | recipes | positive | a ramp's angle in whole degrees from its height and length; a height past the length is no ramp |
+| [recipes-light-leaving-glass](recipes-light-leaving-glass.kav) | recipes | positive | light bending as it leaves glass |
+| [recipes-latitude-from-position](recipes-latitude-from-position.kav) | recipes | positive | a latitude from a position in space |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

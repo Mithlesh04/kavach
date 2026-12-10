@@ -1,0 +1,35 @@
+// Item: std.math.pow
+// Category: recipes
+// About: An animal's daily energy use by Kleiber's law, 70 times its mass to the power 0.75.
+// Spec: 14.5, 2.4, 2.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, std.math.round
+// expect output: mouse: 4 kcal a day
+// expect output: cat: 198 kcal a day
+// expect output: human: 1694 kcal a day
+// expect output: elephant: 41622 kcal a day
+
+use std.math
+
+type Animal {
+    name: String
+    kg: Float
+}
+
+fn kcal_per_day(a: Animal) -> Int {
+    Int(math.round(70.0 * math.pow(a.kg, 0.75)))
+}
+
+fn main() {
+    const animals = [
+        Animal(name: "mouse", kg: 0.02),
+        Animal(name: "cat", kg: 4.0),
+        Animal(name: "human", kg: 70.0),
+        Animal(name: "elephant", kg: 5000.0),
+    ]
+    for a in animals {
+        print(`{a.name}: {kcal_per_day(a)} kcal a day`)
+    }
+}

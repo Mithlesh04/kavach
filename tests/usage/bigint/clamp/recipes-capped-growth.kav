@@ -1,0 +1,32 @@
+// Item: bigint.clamp
+// Category: recipes
+// About: Points triple at each level but are held at the vault's cap, and the first capped level is named.
+// Spec: 14.2, 2.1, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, optional, operator.default, if
+// expect output: level 1: 300000000000000000
+// expect output: level 2: 900000000000000000
+// expect output: level 3: 1000000000000000000
+// expect output: level 4: 1000000000000000000
+// expect output: capped from level 3
+
+fn grow(points: BigInt, cap: BigInt) -> BigInt {
+    (points * 3).clamp(0, cap)
+}
+
+fn main() {
+    const cap: BigInt = 1_000_000_000_000_000_000
+    let points: BigInt = 100_000_000_000_000_000
+    let first_capped: Int? = none
+    for level in 1..=4 {
+        points = grow(points, cap)
+        print(`level {level}: {points}`)
+        if points == cap and first_capped == none {
+            first_capped = level
+        }
+    }
+    const shown = first_capped ?? 0
+    print(`capped from level {shown}`)
+}

@@ -19,4 +19,6 @@
 | [misuse-float](misuse-float.kav) | misuse | negative | on a `Float` |
 | n/a | fails | | leading_zeros never fails |
 | [recipes-bits-for-ids](recipes-bits-for-ids.kav) | recipes | positive | the bits an id needs |
+| [recipes-buffer-sizes](recipes-buffer-sizes.kav) | recipes | positive | buffers rounded up to a power of two |
+| [recipes-file-size-classes](recipes-file-size-classes.kav) | recipes | positive | files sorted into size classes |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `leading-zeros`: knowing the value while compiling changes nothing |

@@ -1,0 +1,37 @@
+// Item: std.math.trunc
+// Category: recipes
+// About: A latitude in decimal degrees is written as degrees, minutes and seconds, trunc cutting each part toward zero.
+// Spec: 14.5, 2.1, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, float.abs, std.math.round
+// expect output: Sydney: -33 degrees 52' 7.7"
+// expect output: Berlin: 52 degrees 31' 12.0"
+// expect output: Lima: -12 degrees 2' 47.0"
+
+use std.math
+
+type City {
+    name: String
+    latitude: Float
+}
+
+fn dms(x: Float) -> String {
+    const degrees = math.trunc(x)
+    const rest = (x - degrees).abs() * 60.0
+    const minutes = math.trunc(rest)
+    const seconds = math.round((rest - minutes) * 60.0, 1)
+    `{Int(degrees)} degrees {Int(minutes)}' {seconds}"`
+}
+
+fn main() {
+    const cities = [
+        City(name: "Sydney", latitude: -33.8688),
+        City(name: "Berlin", latitude: 52.52),
+        City(name: "Lima", latitude: -12.0464),
+    ]
+    for c in cities {
+        print(`{c.name}: {dms(c.latitude)}`)
+    }
+}

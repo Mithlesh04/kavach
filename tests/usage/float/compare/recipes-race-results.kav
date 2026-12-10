@@ -1,0 +1,42 @@
+// Item: float.compare
+// Category: recipes
+// About: Race results sort by time through compare, and runners with the same time by name.
+// Spec: 2.16, 14.2, 2.5, 1.8, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: interface, record, list.sort, list.enumerate, for
+// expect output: 1. Anna 11.98
+// expect output: 2. Maria 12.05
+// expect output: 3. Liam 12.31
+// expect output: 4. Omar 12.31
+
+type Run: Comparable {
+    runner: String
+    seconds: Float
+
+    fn compare(self, other: Run) -> Int {
+        const by_time = self.seconds.compare(other.seconds)
+        if by_time != 0 {
+            by_time
+        } else if self.runner < other.runner {
+            -1
+        } else if self.runner > other.runner {
+            1
+        } else {
+            0
+        }
+    }
+}
+
+fn main() {
+    const runs = [
+        Run(runner: "Liam", seconds: 12.31),
+        Run(runner: "Anna", seconds: 11.98),
+        Run(runner: "Omar", seconds: 12.31),
+        Run(runner: "Maria", seconds: 12.05),
+    ]
+    for (i, r) in runs.sort().enumerate() {
+        print(`{i + 1}. {r.runner} {r.seconds}`)
+    }
+}

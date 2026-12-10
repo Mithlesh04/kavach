@@ -1,0 +1,34 @@
+// Item: int.rem
+// Category: recipes
+// About: An ISBN-10's check character is 11 less the weighted digit sum's remainder by 11, with 10 written X.
+// Spec: 2.16, 1.8, 14.2, 4.3, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, string.chars, list.enumerate, match
+// expect output: Dune: 0441013597
+// expect output: The Trial: 0805209999
+// expect output: Emma: 0141439513
+
+fn check_char(first9: String) -> String {
+    let total = 0
+    for (i, c) in first9.chars().enumerate() {
+        total += (10 - i) * (Int(c) - Int('0'))
+    }
+    const r = (11 - total.rem(11)).rem(11)
+    match r {
+        10 => "X"
+        _ => String(r)
+    }
+}
+
+fn main() {
+    const books = {
+        "Dune": "044101359",
+        "The Trial": "080520999",
+        "Emma": "014143951",
+    }
+    for (title, code) in books {
+        print(`{title}: {code}{check_char(code)}`)
+    }
+}

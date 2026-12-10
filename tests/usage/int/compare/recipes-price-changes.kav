@@ -9,7 +9,7 @@
 // expect output: milk   up 4
 // expect output: rice   down 5
 // expect output: sugar  same
-// expect output: dal    up 10
+// expect output: beans  up 10
 // expect output: 2 prices rose
 
 type Price {
@@ -31,7 +31,7 @@ fn main() {
         Price(item: "milk", before: 52, after: 56),
         Price(item: "rice", before: 80, after: 75),
         Price(item: "sugar", before: 45, after: 45),
-        Price(item: "dal", before: 120, after: 130),
+        Price(item: "beans", before: 120, after: 130),
     ]
     for p in prices {
         print(`{p.item.pad_right(7)}{trend(p)}`)

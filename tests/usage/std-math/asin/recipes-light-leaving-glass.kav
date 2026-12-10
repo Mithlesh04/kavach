@@ -1,0 +1,36 @@
+// Item: std.math.asin
+// Category: recipes
+// About: Light leaving glass bends by Snell's law, found with asin; past the critical angle asin gives NaN and the light reflects back.
+// Spec: 14.5, 14.2, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, float.is_nan, std.math.sin, std.math.to_radians, std.math.to_degrees, std.math.round
+// expect output: 20.0 degrees: leaves at 30.9 degrees
+// expect output: 40.0 degrees: leaves at 74.6 degrees
+// expect output: 60.0 degrees: reflected back
+
+use std.math
+
+type Boundary {
+    inside: Float
+    outside: Float
+}
+
+fn exit_angle(b: Boundary, degrees: Float) -> Float {
+    const ratio = b.inside / b.outside * math.sin(math.to_radians(degrees))
+    math.asin(ratio)
+}
+
+fn main() {
+    const glass_to_air = Boundary(inside: 1.5, outside: 1.0)
+    const angles = [20.0, 40.0, 60.0]
+    for a in angles {
+        const out = exit_angle(glass_to_air, a)
+        if out.is_nan() {
+            print(`{a} degrees: reflected back`)
+        } else {
+            print(`{a} degrees: leaves at {math.round(math.to_degrees(out), 1)} degrees`)
+        }
+    }
+}

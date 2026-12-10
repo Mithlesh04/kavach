@@ -1,0 +1,33 @@
+// Item: std.math.isqrt
+// Category: recipes
+// About: Numbers are checked for being perfect squares with isqrt, exact even past what a Float holds.
+// Spec: 14.5, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, list.count
+// expect output: 16: square of 4
+// expect output: 17: not a square, root 4
+// expect output: 1000000: square of 1000
+// expect output: 999999999999999999: not a square, root 999999999
+// expect output: 4611686014132420609: square of 2147483647
+// expect output: 3 squares
+
+use std.math
+
+fn is_square(n: Int) -> Bool {
+    const r = math.isqrt(n)
+    r * r == n
+}
+
+fn main() {
+    const numbers = [16, 17, 1_000_000, 999_999_999_999_999_999, 4_611_686_014_132_420_609]
+    for n in numbers {
+        if is_square(n) {
+            print(`{n}: square of {math.isqrt(n)}`)
+        } else {
+            print(`{n}: not a square, root {math.isqrt(n)}`)
+        }
+    }
+    print(`{numbers.count(n => is_square(n))} squares`)
+}

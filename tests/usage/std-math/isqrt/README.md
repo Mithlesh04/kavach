@@ -26,6 +26,8 @@
 | [fails-negative](fails-negative.kav) | fails | failure | isqrt of a negative number breaks its contract: a panic |
 | [conformance: math-isqrt-of-a-negative-number-panics](../../../conformance/14-standard-library/math-isqrt-of-a-negative-number-panics.kav) | fails | conformance | already a conformance test, linked, not copied |
 | [recipes-photo-grid](recipes-photo-grid.kav) | recipes | positive | photos are laid out in a grid as near square as their count allows |
+| [recipes-perfect-squares](recipes-perfect-squares.kav) | recipes | positive | perfect squares, exact past a Float |
+| [recipes-draw-a-disc](recipes-draw-a-disc.kav) | recipes | positive | a disc drawn in text |
 | [stages-known.cases.toml](../stages-known.cases.toml) | stages | negative, 1 row | a negative value known while compiling breaks the contract: a compile error (7.7) |
 | [stages-running.cases.toml](../stages-running.cases.toml) | stages | failure, 1 row | the same value through a parameter: a panic |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

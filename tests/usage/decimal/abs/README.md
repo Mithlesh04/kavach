@@ -31,6 +31,8 @@
 | [misuse-into-float](misuse-into-float.kav) | misuse | negative | the result is a `Decimal` |
 | n/a | fails | | a `Decimal` has no limit, so abs never panics |
 | [recipes-largest-gap](recipes-largest-gap.kav) | recipes | positive | the largest gap between budget and spending |
+| [recipes-reconcile-a-statement](recipes-reconcile-a-statement.kav) | recipes | positive | a statement reconciled entry by entry |
+| [recipes-budget-check](recipes-budget-check.kav) | recipes | positive | spending over or under budget |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, a row of the group table | the same result from a known constant and from a parameter |
 | [conformance: number-abs-on-every-number-type](../../../conformance/14-standard-library/number-abs-on-every-number-type.kav) | basic | conformance | already a conformance test, linked, not copied |
 | [conformance: math-abs-min-max-clamp-are-the-methods](../../../conformance/14-standard-library/math-abs-min-max-clamp-are-the-methods.kav) | forms | conformance | already a conformance test, linked, not copied |

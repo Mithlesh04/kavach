@@ -31,5 +31,7 @@
 | [misuse-into-int](misuse-into-int.kav) | misuse | negative | the result is a `BigInt` |
 | n/a | fails | | a `BigInt` has no limit, so abs never panics |
 | [recipes-ledger-gap](recipes-ledger-gap.kav) | recipes | positive | the gap between two ledger totals |
+| [recipes-counter-drift](recipes-counter-drift.kav) | recipes | positive | counters drifting either way from a reference |
+| [recipes-net-and-gross](recipes-net-and-gross.kav) | recipes | positive | net and gross of huge transfers |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, a row of the group table | the same result from a known constant and from a parameter |
 | [conformance: bigint-has-abs-min-max-and-clamp](../../../conformance/02-types/bigint-has-abs-min-max-and-clamp.kav) | edges | conformance | already a conformance test, linked, not copied |

@@ -1,0 +1,40 @@
+// Item: std.math.round
+// Category: recipes
+// About: Prices in euros are converted to dollars and rounded to cents, then totalled.
+// Spec: 14.5, 2.4, 1.13, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, module-constant, for
+// expect output: ticket: 49.9 EUR = 54.07 USD
+// expect output: hotel: 312.35 EUR = 338.46 USD
+// expect output: dinner: 86.4 EUR = 93.62 USD
+// expect output: total 486.15 USD
+
+use std.math
+
+const usd_per_eur = 1.0836
+
+type Expense {
+    name: String
+    euros: Float
+}
+
+fn in_dollars(e: Expense) -> Float {
+    math.round(e.euros * usd_per_eur, 2)
+}
+
+fn main() {
+    const expenses = [
+        Expense(name: "ticket", euros: 49.9),
+        Expense(name: "hotel", euros: 312.35),
+        Expense(name: "dinner", euros: 86.4),
+    ]
+    let total = 0.0
+    for e in expenses {
+        const usd = in_dollars(e)
+        total += usd
+        print(`{e.name}: {e.euros} EUR = {usd} USD`)
+    }
+    print(`total {math.round(total, 2)} USD`)
+}

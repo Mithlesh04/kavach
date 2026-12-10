@@ -1,0 +1,36 @@
+// Item: float.min
+// Category: recipes
+// About: A game vehicle speeds up each frame, and min keeps it at its top speed.
+// Spec: 14.2, 2.4, 4.4, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, list.push
+// expect output: van: [2.0, 4.0, 6.0, 8.0, 9.0, 9.0]
+// expect output: bike: [1.25, 2.5, 3.75, 5.0, 6.25, 7.5]
+
+type Vehicle {
+    name: String
+    accel: Float
+    top: Float
+}
+
+fn speeds(v: Vehicle, frames: Int, step: Float) -> [Float] {
+    let speed = 0.0
+    let trace: [Float] = []
+    for _ in 0..frames {
+        speed = (speed + v.accel * step).min(v.top)
+        trace.push(speed)
+    }
+    trace
+}
+
+fn main() {
+    const vehicles = [
+        Vehicle(name: "van", accel: 4.0, top: 9.0),
+        Vehicle(name: "bike", accel: 2.5, top: 20.0),
+    ]
+    for v in vehicles {
+        print(`{v.name}: {speeds(v, 6, 0.5)}`)
+    }
+}

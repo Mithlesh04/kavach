@@ -1,0 +1,36 @@
+// Item: float.fract
+// Category: recipes
+// About: A position on a tiled map is split into its tile and its offset inside it, negative positions too.
+// Spec: 14.2, 14.5, 2.1, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, std.math.floor, for
+// expect output: tree: tile 3, offset 0.25
+// expect output: rock: tile -1, offset 0.75
+// expect output: well: tile 7, offset 0.0
+// expect output: gate: tile -3, offset 0.5
+
+use std.math
+
+type Thing {
+    name: String
+    x: Float
+}
+
+fn place(t: Thing) -> String {
+    const tile = Int(math.floor(t.x))
+    `tile {tile}, offset {t.x.fract()}`
+}
+
+fn main() {
+    const things = [
+        Thing(name: "tree", x: 3.25),
+        Thing(name: "rock", x: -0.25),
+        Thing(name: "well", x: 7.0),
+        Thing(name: "gate", x: -2.5),
+    ]
+    for t in things {
+        print(`{t.name}: {place(t)}`)
+    }
+}

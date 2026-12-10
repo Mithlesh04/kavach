@@ -1,0 +1,35 @@
+// Item: int.trailing_zeros
+// Category: recipes
+// About: Guests get the first free slot of eight, found as the trailing zeros of the flipped UInt8 mask.
+// Spec: 14.2, 1.8, 2.7, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: optional, match, for, operator.bits
+// expect output: Anna: slot 2
+// expect output: Liam: slot 4
+// expect output: Maria: slot 5
+// expect output: Kenji: slot 6
+// expect output: Omar: slot 7
+// expect output: Ivan: no slot left
+// expect output: used mask 255
+
+fn first_free(used: UInt8) -> Int? {
+    const slot = (~used).trailing_zeros()
+    if slot == 8 { none } else { slot }
+}
+
+fn main() {
+    let used: UInt8 = 0b0000_1011
+    const guests = ["Anna", "Liam", "Maria", "Kenji", "Omar", "Ivan"]
+    for g in guests {
+        match first_free(used) {
+            none => print(`{g}: no slot left`)
+            slot => {
+                used = used | (1 << slot)
+                print(`{g}: slot {slot}`)
+            }
+        }
+    }
+    print(`used mask {used}`)
+}

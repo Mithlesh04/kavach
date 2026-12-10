@@ -1,0 +1,31 @@
+// Item: std.math.floor
+// Category: recipes
+// About: Response times go in 100 ms buckets found with floor, and each bucket is drawn as a bar.
+// Spec: 14.5, 2.1, 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, operator.default, dict.to_list, list.sort_by, string.repeat, for
+// expect output: 0 ms: #
+// expect output: 100 ms: ##
+// expect output: 200 ms: #
+// expect output: 300 ms: ##
+
+use std.math
+
+fn bucket(ms: Float) -> Int {
+    Int(math.floor(ms / 100.0)) * 100
+}
+
+fn main() {
+    const times = [120.5, 99.9, 340.0, 105.2, 280.7, 310.1]
+    let counts: {Int: Int} = {:}
+    for t in times {
+        const b = bucket(t)
+        counts[b] = (counts[b] ?? 0) + 1
+    }
+    for (start, n) in counts.to_list().sort_by(p => p.0) {
+        const bar = "#".repeat(n)
+        print(`{start} ms: {bar}`)
+    }
+}

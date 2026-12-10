@@ -1,0 +1,38 @@
+// Item: int.wrapping_add
+// Category: recipes
+// About: A ticket machine numbers tickets in a UInt8 that goes from 255 back to 0.
+// Spec: 5.6, 2.1, 2.4, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, list.push, list.filter, list.map
+// expect output: #253 Anna
+// expect output: #254 Liam
+// expect output: #255 Maria
+// expect output: #0 Kenji
+// expect output: #1 Omar
+// expect output: after the wrap: ["Kenji", "Omar"]
+
+type Ticket {
+    number: UInt8
+    customer: String
+}
+
+fn issue(start: UInt8, customers: [String]) -> [Ticket] {
+    let next = start
+    let out: [Ticket] = []
+    for c in customers {
+        out.push(Ticket(number: next, customer: c))
+        next = next.wrapping_add(1)
+    }
+    out
+}
+
+fn main() {
+    const tickets = issue(253, ["Anna", "Liam", "Maria", "Kenji", "Omar"])
+    for t in tickets {
+        print(`#{t.number} {t.customer}`)
+    }
+    const wrapped = tickets.filter(t => t.number < 253).map(t => t.customer)
+    print(`after the wrap: {wrapped}`)
+}

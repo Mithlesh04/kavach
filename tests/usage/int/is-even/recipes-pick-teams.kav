@@ -1,0 +1,29 @@
+// Item: int.is_even
+// Category: recipes
+// About: Players in name order are dealt into two teams, even places to red and odd places to blue.
+// Spec: 14.2, 2.2, 4.4, 1.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, list.sort, list.enumerate, for, list.push, list.join
+// expect output: 5 players
+// expect output: red: Anna, Kenji, Maria
+// expect output: blue: Elena, Liam
+
+fn split_teams(players: [String]) -> {String: [String]} {
+    let teams: {String: [String]} = {"red": [], "blue": []}
+    for (i, p) in players.sort().enumerate() {
+        const team = if i.is_even() { "red" } else { "blue" }
+        teams[team].push(p)
+    }
+    teams
+}
+
+fn main() {
+    const players = ["Elena", "Anna", "Liam", "Maria", "Kenji"]
+    print(`{players.len()} players`)
+    for (team, names) in split_teams(players) {
+        const shown = names.join(", ")
+        print(`{team}: {shown}`)
+    }
+}

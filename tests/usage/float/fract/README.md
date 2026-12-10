@@ -31,6 +31,8 @@
 | [misuse-whole-number-result](misuse-whole-number-result.kav) | misuse | negative | the result is a float |
 | n/a | fails | | fract never panics; `NaN` and infinities give `NaN` |
 | [recipes-hours-and-minutes](recipes-hours-and-minutes.kav) | recipes | positive | hours given as a float are shown as whole hours and minutes |
+| [recipes-animation-frame](recipes-animation-frame.kav) | recipes | positive | the frame of a looping animation |
+| [recipes-tile-and-offset](recipes-tile-and-offset.kav) | recipes | positive | a map position as tile and offset |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row (`fract`) | the same result for a constant and for a parameter |
 | [conformance: fract-is-the-part-above-the-floor](../../../conformance/14-standard-library/fract-is-the-part-above-the-floor.kav) | basic | conformance | already a conformance test, linked, not copied |
 | [conformance: float-fract-of-nan-and-infinity-is-nan](../../../conformance/14-standard-library/float-fract-of-nan-and-infinity-is-nan.kav) | edges | conformance | already a conformance test, linked, not copied |

@@ -1,0 +1,31 @@
+// Item: decimal.clamp
+// Category: recipes
+// About: A tip rate typed by the customer is read as a Decimal, 10 when unreadable, and kept from 0 to 30 percent.
+// Spec: 14.2, 2.1, 5.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, decimal.round, for, list
+// expect output: 15: 15% tip is 12.60
+// expect output: 45: 30% tip is 25.20
+// expect output: abc: 10% tip is 8.40
+// expect output: -5: 0% tip is 0.00
+// expect output: 12.5: 12.5% tip is 10.50
+
+fn tip_rate(text: String) -> Decimal {
+    const asked = Decimal(text) catch _ => 10
+    asked.clamp(0, 30)
+}
+
+fn tip(bill: Decimal, rate: Decimal) -> Decimal {
+    (bill * rate * 0.01).round(2)
+}
+
+fn main() {
+    const bill: Decimal = 84.00
+    const typed = ["15", "45", "abc", "-5", "12.5"]
+    for text in typed {
+        const rate = tip_rate(text)
+        print(`{text}: {rate}% tip is {tip(bill, rate)}`)
+    }
+}

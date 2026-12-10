@@ -1,0 +1,31 @@
+// Item: std.math.exp
+// Category: recipes
+// About: A classifier's scores become probabilities by softmax: exp of each, divided by their sum.
+// Spec: 14.5, 14.2, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, dict.map_values, dict.values, list.sum, dict.to_list, list.max_by, for
+// expect output: cat: 0.659
+// expect output: dog: 0.242
+// expect output: fox: 0.099
+// expect output: best guess: cat
+
+use std.math
+
+fn softmax(scores: {String: Float}) -> {String: Float} {
+    const powers = scores.map_values(s => math.exp(s))
+    const total = powers.values().sum(p => p)
+    powers.map_values(p => p / total)
+}
+
+fn main() {
+    const scores = {"cat": 2.0, "dog": 1.0, "fox": 0.1}
+    const probabilities = softmax(scores)
+    for (label, p) in probabilities {
+        print(`{label}: {math.round(p, 3)}`)
+    }
+    if let best = probabilities.to_list().max_by(p => p.1) {
+        print(`best guess: {best.0}`)
+    }
+}

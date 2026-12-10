@@ -20,5 +20,7 @@
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 3 rows | by zero |
 | [conformance: narrow-division-overflow-panics](../../../conformance/05-errors/narrow-division-overflow-panics.kav) | fails | conformance | already a conformance test, linked, not copied |
 | [recipes-pack-boxes](recipes-pack-boxes.kav) | recipes | positive | boxes of 12 and the loose items |
+| [recipes-isbn-10](recipes-isbn-10.kav) | recipes | positive | an ISBN-10 check character |
+| [recipes-round-robin](recipes-round-robin.kav) | recipes | positive | tasks handed out in turn |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `rem`: a constant and a parameter give one result; whether a known zero divisor through `rem` itself is refused, as through its operator, is open (1.8) |
 | [stages-known.cases.toml](../stages-known.cases.toml) | stages | negative, 9 rows | a known overflow or zero divisor, written with the operator, is a compile error (1.8); its running pair is a panic in the limits and ops tables |

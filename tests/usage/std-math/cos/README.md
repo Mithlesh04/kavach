@@ -29,4 +29,6 @@
 | [misuse-without-use](misuse-without-use.kav) | misuse | negative | math without `use std.math` |
 | n/a | fails |  | a float function never panics: past its domain it gives `NaN` or an infinity, in edges.cases.toml |
 | [recipes-ladder-base](recipes-ladder-base.kav) | recipes | positive | how far from the wall a 10 m ladder stands at each angle, to the centimetre |
+| [recipes-work-on-a-cart](recipes-work-on-a-cart.kav) | recipes | positive | the work a push does |
+| [recipes-clock-hand](recipes-clock-hand.kav) | recipes | positive | the tip of a clock's minute hand |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

@@ -30,4 +30,6 @@
 | [misuse-without-use](misuse-without-use.kav) | misuse | negative | math without `use std.math` |
 | n/a | fails |  | a float function never panics: past its domain it gives `NaN` or an infinity, in edges.cases.toml |
 | [recipes-average-correlation](recipes-average-correlation.kav) | recipes | positive | two correlations are averaged through atanh, Fisher's z, and turned back with tanh |
+| [recipes-correlation-interval](recipes-correlation-interval.kav) | recipes | positive | an interval for a correlation |
+| [recipes-adding-fast-speeds](recipes-adding-fast-speeds.kav) | recipes | positive | fast speeds added through rapidities |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

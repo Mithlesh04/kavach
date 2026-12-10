@@ -18,5 +18,7 @@
 | [misuse-float64](misuse-float64.kav) | misuse | negative | a 64-bit Float |
 | n/a | fails | | plain arithmetic on `Float32`s: it never panics |
 | [recipes-blend-colours](recipes-blend-colours.kav) | recipes | positive | two colours blended a quarter of the way |
+| [recipes-crossfade](recipes-crossfade.kav) | recipes | positive | a cross-fade between two songs |
+| [recipes-gradient-colour](recipes-gradient-colour.kav) | recipes | positive | a colour gradient between stops |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |
 | [conformance: math-smoothstep-and-mix](../../../conformance/14-standard-library/math-smoothstep-and-mix.kav) | basic | conformance | already a conformance test, linked, not copied |

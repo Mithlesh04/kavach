@@ -1,0 +1,33 @@
+// Item: decimal.round
+// Category: recipes
+// About: Tax rounded on each line can add up to a cent more than tax rounded once on the total.
+// Spec: 14.2, 2.1, 2.4, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.map, list.sum, list.join
+// expect output: per line: 0.45, 0.45, 0.45 = 1.35
+// expect output: on the total 7.05: 1.34
+
+type Line {
+    name: String
+    price: Decimal
+}
+
+fn tax(amount: Decimal, rate: Decimal) -> Decimal {
+    (amount * rate).round(2)
+}
+
+fn main() {
+    const lines = [
+        Line(name: "soda", price: 2.35),
+        Line(name: "muffin", price: 2.35),
+        Line(name: "juice", price: 2.35),
+    ]
+    const rate: Decimal = 0.19
+    const per_line = lines.map(l => tax(l.price, rate))
+    const shown = per_line.map(t => String(t)).join(", ")
+    print(`per line: {shown} = {per_line.sum(t => t)}`)
+    const total = lines.sum(l => l.price)
+    print(`on the total {total}: {tax(total, rate)}`)
+}

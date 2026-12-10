@@ -28,5 +28,7 @@
 | [misuse-without-use](misuse-without-use.kav) | misuse | negative | math without `use std.math` |
 | n/a | fails | | reading a constant can't fail |
 | [recipes-wheel-distance](recipes-wheel-distance.kav) | recipes | positive | how far a wheel rolls in 100 turns |
+| [recipes-rpm-to-radians](recipes-rpm-to-radians.kav) | recipes | positive | turns a minute as radians a second |
+| [recipes-polygon-corners](recipes-polygon-corners.kav) | recipes | positive | the corners of a regular polygon |
 | n/a | stages |  | a constant has no input to be known or not; in a module constant it is the same value (places) |
 | [conformance: math-tau-inf-and-nan](../../../conformance/14-standard-library/math-tau-inf-and-nan.kav) | edges | conformance | already a conformance test, linked, not copied |

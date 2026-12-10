@@ -1,0 +1,32 @@
+// Item: decimal.abs
+// Category: recipes
+// About: Each month's spending is shown as over or under budget by the gap's abs, or on budget.
+// Spec: 14.2, 2.1, 4.3, 2.2, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, tuple, for, match
+// expect output: Jan: over by 50.40
+// expect output: Feb: under by 219.50
+// expect output: Mar: on budget
+
+fn verdict(spent: Decimal, budget: Decimal) -> String {
+    const gap = spent - budget
+    match gap {
+        g if g > 0 => `over by {g.abs()}`
+        g if g < 0 => `under by {g.abs()}`
+        _ => "on budget"
+    }
+}
+
+fn main() {
+    const months: {String: (Decimal, Decimal)} = {
+        "Jan": (1250.40, 1200.00),
+        "Feb": (980.50, 1200.00),
+        "Mar": (1200.00, 1200.00),
+    }
+    for (month, pair) in months {
+        const (spent, budget) = pair
+        print(`{month}: {verdict(spent, budget)}`)
+    }
+}

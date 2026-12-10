@@ -28,6 +28,8 @@
 | [misuse-float32-without-conversion](misuse-float32-without-conversion.kav) | misuse | negative | a Float given to a Float32 |
 | n/a | fails | | reading a constant can't fail |
 | [recipes-pizza-value](recipes-pizza-value.kav) | recipes | positive | which pizza costs less per square centimetre |
+| [recipes-garden-beds](recipes-garden-beds.kav) | recipes | positive | the area of round garden beds |
+| [recipes-can-sizes](recipes-can-sizes.kav) | recipes | positive | a can's volume and label |
 | n/a | stages |  | a constant has no input to be known or not; in a module constant it is the same value (places) |
 | [conformance: math-constants-are-full-precision-floats](../../../conformance/14-standard-library/math-constants-are-full-precision-floats.kav) | basic | conformance | already a conformance test, linked, not copied |
 | [conformance: math-functions](../../../conformance/14-standard-library/math-functions.kav) | basic | conformance | already a conformance test, linked, not copied |

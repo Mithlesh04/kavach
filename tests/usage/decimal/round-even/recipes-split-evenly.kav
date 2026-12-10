@@ -1,0 +1,35 @@
+// Item: decimal.round_even
+// Category: recipes
+// About: A bill split evenly is rounded half to even, and the first share takes up the cent the rounding gained or lost.
+// Spec: 14.2, 2.1, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for
+// expect output: dinner: 2 x 5.02, first pays 5.03
+// expect output: taxi: 2 x 5.08, first pays 5.07
+// expect output: cabin: 4 x 5.02, first pays 5.04
+
+type Bill {
+    name: String
+    total: Decimal
+    people: Int
+}
+
+fn shares(b: Bill) -> (Decimal, Decimal) {
+    const count = Decimal(b.people)
+    const share = (b.total / count).round_even(2)
+    (share, share + (b.total - share * count))
+}
+
+fn main() {
+    const bills = [
+        Bill(name: "dinner", total: 10.05, people: 2),
+        Bill(name: "taxi", total: 10.15, people: 2),
+        Bill(name: "cabin", total: 20.10, people: 4),
+    ]
+    for b in bills {
+        const (share, first) = shares(b)
+        print(`{b.name}: {b.people} x {share}, first pays {first}`)
+    }
+}

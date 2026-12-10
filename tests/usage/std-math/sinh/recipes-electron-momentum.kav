@@ -1,0 +1,29 @@
+// Item: std.math.sinh
+// Category: recipes
+// About: An electron's momentum is its rest energy times the sinh of its rapidity.
+// Spec: 14.5, 1.13, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, for, list.map, std.math.round
+// expect output: rapidity 0.5: momentum 0.266 MeV/c
+// expect output: rapidity 2.0: momentum 1.853 MeV/c
+// expect output: rapidity 5.0: momentum 37.918 MeV/c
+// expect output: all: [0.266, 1.853, 37.918]
+
+use std.math
+
+const electron_mev = 0.511
+
+fn momentum(rapidity: Float) -> Float {
+    math.round(electron_mev * math.sinh(rapidity), 3)
+}
+
+fn main() {
+    const rapidities = [0.5, 2.0, 5.0]
+    for r in rapidities {
+        print(`rapidity {r}: momentum {momentum(r)} MeV/c`)
+    }
+    const all = rapidities.map(r => momentum(r))
+    print(`all: {all}`)
+}

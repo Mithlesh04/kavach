@@ -1,0 +1,35 @@
+// Item: std.math.acos
+// Category: recipes
+// About: Two documents' word counts are vectors; the angle between them, from acos of the cosine similarity, says how alike they are.
+// Spec: 14.5, 2.2, 2.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, operator.default, for, tuple, std.math.sqrt, std.math.to_degrees, std.math.round
+// expect output: guide vs notes: 19.1 degrees
+// expect output: guide vs recipe: 83.1 degrees
+// expect output: notes vs recipe: 90.0 degrees
+
+use std.math
+
+fn length(counts: {String: Int}) -> Float {
+    math.sqrt(Float(counts.values().sum(n => n * n)))
+}
+
+fn angle(a: {String: Int}, b: {String: Int}) -> Float {
+    let dot = 0
+    for (word, n) in a {
+        dot += n * (b[word] ?? 0)
+    }
+    const cosine = Float(dot) / (length(a) * length(b))
+    math.round(math.to_degrees(math.acos(cosine)), 1)
+}
+
+fn main() {
+    const guide = {"kavach": 3, "fast": 1, "safe": 2}
+    const notes = {"kavach": 1, "safe": 1}
+    const recipe = {"cake": 2, "fast": 1}
+    print(`guide vs notes: {angle(guide, notes)} degrees`)
+    print(`guide vs recipe: {angle(guide, recipe)} degrees`)
+    print(`notes vs recipe: {angle(notes, recipe)} degrees`)
+}

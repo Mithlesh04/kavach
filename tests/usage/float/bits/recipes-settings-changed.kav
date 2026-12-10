@@ -1,0 +1,29 @@
+// Item: float.bits
+// Category: recipes
+// About: Saved settings are compared by their bits, which also catches a zero that became -0.0, where == sees no change.
+// Spec: 14.2, 1.8, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, dict.keys, list.filter, operator.default
+// expect output: changed by value: ["gain"]
+// expect output: changed by bits: ["offset", "gain"]
+
+fn changed_bits(before: {String: Float}, after: {String: Float}) -> [String] {
+    before.keys().filter(k => (before[k] ?? 0.0).bits() != (after[k] ?? 0.0).bits())
+}
+
+fn changed_value(before: {String: Float}, after: {String: Float}) -> [String] {
+    before.keys().filter(k => {
+        const a = before[k] ?? 0.0
+        const b = after[k] ?? 0.0
+        a < b or a > b
+    })
+}
+
+fn main() {
+    const before = {"volume": 0.5, "offset": 0.0, "gain": 1.25}
+    const after = {"volume": 0.5, "offset": -0.0, "gain": 1.5}
+    print(`changed by value: {changed_value(before, after)}`)
+    print(`changed by bits: {changed_bits(before, after)}`)
+}

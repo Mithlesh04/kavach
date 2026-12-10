@@ -1,0 +1,36 @@
+// Item: std.math.hypot
+// Category: recipes
+// About: A screen's diagonal in inches is the hypot of its width and height in pixels over its pixels per inch.
+// Spec: 14.5, 2.1, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, std.math.round
+// expect output: phone: 6.1 inch
+// expect output: laptop: 13.3 inch
+// expect output: monitor: 27.0 inch
+
+use std.math
+
+type Screen {
+    name: String
+    width_px: Int
+    height_px: Int
+    ppi: Float
+}
+
+fn diagonal(s: Screen) -> Float {
+    const pixels = math.hypot(Float(s.width_px), Float(s.height_px))
+    math.round(pixels / s.ppi, 1)
+}
+
+fn main() {
+    const screens = [
+        Screen(name: "phone", width_px: 1170, height_px: 2532, ppi: 460.0),
+        Screen(name: "laptop", width_px: 2560, height_px: 1600, ppi: 227.0),
+        Screen(name: "monitor", width_px: 3840, height_px: 2160, ppi: 163.0),
+    ]
+    for s in screens {
+        print(`{s.name}: {diagonal(s)} inch`)
+    }
+}

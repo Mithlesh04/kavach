@@ -30,6 +30,8 @@
 | [misuse-on-int](misuse-on-int.kav) | misuse | negative | an `Int` has no `is_nan` |
 | n/a | fails | | is_nan never panics |
 | [recipes-average-without-gaps](recipes-average-without-gaps.kav) | recipes | positive | the average of sensor readings leaves out the missing ones, which are NaN |
+| [recipes-missing-temperatures](recipes-missing-temperatures.kav) | recipes | positive | missing temperatures left out of an average |
+| [recipes-peak-skipping-gaps](recipes-peak-skipping-gaps.kav) | recipes | positive | a peak that skips NaN |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row (`is-nan`) | the same result for a constant and for a parameter |
 | [conformance: float-is-nan-finite-and-infinite](../../../conformance/14-standard-library/float-is-nan-finite-and-infinite.kav) | edges | conformance | already a conformance test, linked, not copied |
 | [conformance: nan-is-not-equal-to-itself](../../../conformance/02-types/nan-is-not-equal-to-itself.kav) | edges | conformance | already a conformance test, linked, not copied |

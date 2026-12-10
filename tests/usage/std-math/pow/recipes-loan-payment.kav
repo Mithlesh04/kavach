@@ -1,0 +1,38 @@
+// Item: std.math.pow
+// Category: recipes
+// About: A loan's monthly payment by the annuity formula, with pow, and the interest paid over its life.
+// Spec: 14.5, 2.4, 2.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, std.math.round
+// expect output: car: 347.99 a month, 2879.43 interest
+// expect output: home: 1122.61 a month, 154140.22 interest
+// expect output: laptop: 133.27 a month, 99.28 interest
+
+use std.math
+
+type Loan {
+    name: String
+    principal: Float
+    yearly_rate: Float
+    months: Int
+}
+
+fn monthly(l: Loan) -> Float {
+    const r = l.yearly_rate / 12.0
+    l.principal * r / (1.0 - math.pow(1.0 + r, -Float(l.months)))
+}
+
+fn main() {
+    const loans = [
+        Loan(name: "car", principal: 18000.0, yearly_rate: 0.06, months: 60),
+        Loan(name: "home", principal: 250000.0, yearly_rate: 0.035, months: 360),
+        Loan(name: "laptop", principal: 1500.0, yearly_rate: 0.12, months: 12),
+    ]
+    for l in loans {
+        const pay = monthly(l)
+        const interest = pay * Float(l.months) - l.principal
+        print(`{l.name}: {math.round(pay, 2)} a month, {math.round(interest, 2)} interest`)
+    }
+}

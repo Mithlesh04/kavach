@@ -1,0 +1,35 @@
+// Item: std.math.isqrt
+// Category: recipes
+// About: A disc of radius 4 is drawn in text, a cell filled when isqrt of its squared distance is within the radius.
+// Spec: 14.5, 2.2, 4.4, 1.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.push, list.join, operator.range
+// expect output: ..#####..
+// expect output: .#######.
+// expect output: #########
+// expect output: #########
+// expect output: #########
+// expect output: #########
+// expect output: #########
+// expect output: .#######.
+// expect output: ..#####..
+
+use std.math
+
+fn row(y: Int, radius: Int) -> String {
+    let cells: [String] = []
+    for x in -radius..=radius {
+        const inside = math.isqrt(x * x + y * y) <= radius
+        cells.push(if inside { "#" } else { "." })
+    }
+    cells.join("")
+}
+
+fn main() {
+    const radius = 4
+    for y in -radius..=radius {
+        print(row(y, radius))
+    }
+}

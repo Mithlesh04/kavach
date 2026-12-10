@@ -1,0 +1,29 @@
+// Item: std.math.asinh
+// Category: recipes
+// About: Faint stars are brightened with an asinh stretch before pixel values become 0 to 255, beside a plain linear scale.
+// Spec: 14.5, 2.1, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, module-constant
+// expect output: [4, 42, 144, 244, 23]
+// expect output: linear would give [0, 2, 25, 204, 1]
+
+use std.math
+
+const softening = 10.0
+const brightest = 1000.0
+
+fn stretch(value: Float) -> Int {
+    Int(math.asinh(value / softening) / math.asinh(brightest / softening) * 255.0)
+}
+
+fn linear(value: Float) -> Int {
+    Int(value / brightest * 255.0)
+}
+
+fn main() {
+    const pixels = [1.0, 10.0, 100.0, 800.0, 5.0]
+    print(pixels.map(p => stretch(p)))
+    print(`linear would give {pixels.map(p => linear(p))}`)
+}

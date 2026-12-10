@@ -1,0 +1,34 @@
+// Item: float.compare
+// Category: recipes
+// About: Two sorted lists of reading times are merged into one, compare choosing which list gives the next.
+// Spec: 2.16, 14.2, 4.5, 2.19, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, list.push, list.slice, operator.arithmetic
+// expect output: [0.5, 0.75, 1.25, 1.25, 2.5, 3.0, 4.75]
+// expect output: 7 readings
+
+fn merge(a: [Float], b: [Float]) -> [Float] {
+    let out: [Float] = []
+    let i = 0
+    let j = 0
+    while i < a.len() and j < b.len() {
+        if a[i].compare(b[j]) <= 0 {
+            out.push(a[i])
+            i += 1
+        } else {
+            out.push(b[j])
+            j += 1
+        }
+    }
+    out + a[i:] + b[j:]
+}
+
+fn main() {
+    const north = [0.5, 1.25, 3.0, 4.75]
+    const south = [0.75, 1.25, 2.5]
+    const all = merge(north, south)
+    print(all)
+    print(`{all.len()} readings`)
+}

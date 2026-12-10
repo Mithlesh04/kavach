@@ -31,6 +31,8 @@
 | [misuse-int-bound](misuse-int-bound.kav) | misuse | negative | an `Int` bound |
 | [fails-low-above-high](fails-low-above-high.kav) | fails | failure | `lo` above `hi` panics |
 | [recipes-store-as-counter](recipes-store-as-counter.kav) | recipes | positive | a total clamped into `UInt64` before it is stored |
+| [recipes-capped-growth](recipes-capped-growth.kav) | recipes | positive | points that grow up to a cap |
+| [recipes-tax-brackets](recipes-tax-brackets.kav) | recipes | positive | tax worked out bracket by bracket |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, a row of the group table | the same result from a known constant and from a parameter |
 | [stages-known-bounds](stages-known-bounds.kav) | stages | negative | known bounds, low above high, are refused while compiling |
 | [conformance: bigint-has-abs-min-max-and-clamp](../../../conformance/02-types/bigint-has-abs-min-max-and-clamp.kav) | edges | conformance | already a conformance test, linked, not copied |

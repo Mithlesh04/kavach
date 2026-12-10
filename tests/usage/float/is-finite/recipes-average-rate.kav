@@ -1,0 +1,28 @@
+// Item: float.is_finite
+// Category: recipes
+// About: Rates worked out from samples with no time give inf or NaN; only finite ones are averaged.
+// Spec: 14.2, 1.11, 2.3, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, list.map, list.filter, list.mean, operator.default
+// expect output: rates: [5.0, inf, NaN, 2.5]
+// expect output: 2 skipped, average 3.75
+
+fn rate(sample: (Float, Float)) -> Float {
+    sample.0 / sample.1
+}
+
+fn main() {
+    const samples = [
+        (10.0, 2.0),
+        (3.0, 0.0),
+        (0.0, 0.0),
+        (7.5, 3.0),
+    ]
+    const rates = samples.map(s => rate(s))
+    print(`rates: {rates}`)
+    const finite = rates.filter(r => r.is_finite())
+    const average = finite.mean(r => r) ?? 0.0
+    print(`{rates.len() - finite.len()} skipped, average {average}`)
+}

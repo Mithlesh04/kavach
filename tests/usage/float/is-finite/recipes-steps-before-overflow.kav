@@ -1,0 +1,33 @@
+// Item: float.is_finite
+// Category: recipes
+// About: A value is multiplied again and again while the next result is still finite, counting the steps.
+// Spec: 14.2, 2.1, 4.5, 2.3, 1.12, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, tuple, destructuring, for
+// expect output: 1e300 x 10.0: 8 steps, last 9.999999999999998e307
+// expect output: 2.0 x 2.0: 1022 steps, last 8.98846567431158e307
+// expect output: 1.5 x 1e100: 3 steps, last 1.5e300
+
+fn grow(start: Float, factor: Float) -> (Int, Float) {
+    let value = start
+    let steps = 0
+    while (value * factor).is_finite() {
+        value = value * factor
+        steps += 1
+    }
+    (steps, value)
+}
+
+fn main() {
+    const cases = [
+        (1e300, 10.0),
+        (2.0, 2.0),
+        (1.5, 1e100),
+    ]
+    for (start, factor) in cases {
+        const (steps, last) = grow(start, factor)
+        print(`{start} x {factor}: {steps} steps, last {last}`)
+    }
+}

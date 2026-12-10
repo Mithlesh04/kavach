@@ -29,6 +29,8 @@
 | [misuse-int-argument](misuse-int-argument.kav) | misuse | negative | an Int argument |
 | n/a | fails | | gives a float for every float: out of its domain it is inf or NaN, never a panic (5.9) |
 | [recipes-root-mean-square](recipes-root-mean-square.kav) | recipes | positive | the root mean square of two samples |
+| [recipes-score-spread](recipes-score-spread.kav) | recipes | positive | the spread of a group's scores |
+| [recipes-quadratic-roots](recipes-quadratic-roots.kav) | recipes | positive | a quadratic's real roots |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |
 | [conformance: math-functions](../../../conformance/14-standard-library/math-functions.kav) | basic | conformance | already a conformance test, linked, not copied |
 | [conformance: math-sqrt-and-pow-keep-float32](../../../conformance/14-standard-library/math-sqrt-and-pow-keep-float32.kav) | basic | conformance | already a conformance test, linked, not copied |

@@ -1,0 +1,37 @@
+// Item: std.math.atan2
+// Category: recipes
+// About: A robot's heading on each leg of its path, atan2 of the change in y and x, in degrees from the x axis.
+// Spec: 14.5, 2.4, 2.19, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, std.math.to_degrees, std.math.round
+// expect output: leg 1: heading 45.0
+// expect output: leg 2: heading 90.0
+// expect output: leg 3: heading 180.0
+// expect output: leg 4: heading -90.0
+
+use std.math
+
+type Spot {
+    x: Float
+    y: Float
+}
+
+fn heading(from: Spot, to: Spot) -> Float {
+    const angle = math.atan2(to.y - from.y, to.x - from.x)
+    math.round(math.to_degrees(angle), 1)
+}
+
+fn main() {
+    const path = [
+        Spot(x: 0.0, y: 0.0),
+        Spot(x: 3.0, y: 3.0),
+        Spot(x: 3.0, y: 7.0),
+        Spot(x: -1.0, y: 7.0),
+        Spot(x: -1.0, y: 2.0),
+    ]
+    for i in 1..path.len() {
+        print(`leg {i}: heading {heading(path[i - 1], path[i])}`)
+    }
+}

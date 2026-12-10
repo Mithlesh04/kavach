@@ -1,0 +1,35 @@
+// Item: std.math.atan
+// Category: recipes
+// About: Each series' trend is the angle of the line from its first to its last point, atan of the slope, named rising, falling or flat.
+// Spec: 14.5, 2.2, 2.19, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, match, std.math.to_degrees, std.math.round
+// expect output: visits: 85.7 degrees, rising
+// expect output: errors: -63.4 degrees, falling
+// expect output: signups: 2.9 degrees, flat
+
+use std.math
+
+fn trend(values: [Float]) -> Float {
+    const slope = (values[#1] - values[0]) / Float(values.len() - 1)
+    math.round(math.to_degrees(math.atan(slope)), 1)
+}
+
+fn main() {
+    const series = {
+        "visits": [120.0, 135.0, 128.0, 160.0],
+        "errors": [9.0, 7.0, 8.0, 3.0],
+        "signups": [40.0, 41.0, 39.0, 40.15],
+    }
+    for (name, values) in series {
+        const angle = trend(values)
+        const word = match angle {
+            a if a > 5.0 => "rising"
+            a if a < -5.0 => "falling"
+            _ => "flat"
+        }
+        print(`{name}: {angle} degrees, {word}`)
+    }
+}

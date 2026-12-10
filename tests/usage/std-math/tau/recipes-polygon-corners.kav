@@ -1,0 +1,29 @@
+// Item: std.math.tau
+// Category: recipes
+// About: The corners of a regular pentagon standing on its base, each a fifth of tau further round the circle from the top.
+// Spec: 14.5, 2.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, for, std.math.cos, std.math.sin, std.math.round
+// expect output: corner 0: (0.0, 10.0)
+// expect output: corner 1: (-9.51, 3.09)
+// expect output: corner 2: (-5.88, -8.09)
+// expect output: corner 3: (5.88, -8.09)
+// expect output: corner 4: (9.51, 3.09)
+
+use std.math
+
+fn corner(k: Int, sides: Int, radius: Float) -> (Float, Float) {
+    const angle = math.tau * Float(k) / Float(sides) + math.tau / 4.0
+    const x = math.round(radius * math.cos(angle), 2)
+    const y = math.round(radius * math.sin(angle), 2)
+    (x, y)
+}
+
+fn main() {
+    const sides = 5
+    for k in 0..sides {
+        print(`corner {k}: {corner(k, sides, 10.0)}`)
+    }
+}

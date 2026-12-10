@@ -1,0 +1,32 @@
+// Item: float.near
+// Category: recipes
+// About: Shares worked out from counts add up to 100 but for rounding, which near accepts; shares typed by hand don't.
+// Spec: 14.2, 14.5, 2.2, 1.8, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, dict.values, list.sum, std.math.round, for
+// expect output: mobile: 33.3%
+// expect output: desktop: 52.4%
+// expect output: tablet: 14.3%
+// expect output: counted shares add up: true
+// expect output: typed shares add up: false
+
+use std.math
+
+fn adds_up(shares: [Float]) -> Bool {
+    shares.sum(s => s).near(100.0)
+}
+
+fn main() {
+    const visits = {"mobile": 7, "desktop": 11, "tablet": 3}
+    const total = Float(visits.values().sum(v => v))
+    let shares: [Float] = []
+    for (kind, count) in visits {
+        const share = Float(count) / total * 100.0
+        shares.push(share)
+        print(`{kind}: {math.round(share, 1)}%`)
+    }
+    print(`counted shares add up: {adds_up(shares)}`)
+    print(`typed shares add up: {adds_up([33.3, 33.3, 33.3])}`)
+}

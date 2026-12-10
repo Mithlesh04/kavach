@@ -21,4 +21,6 @@
 | [conformance: wrapping-on-a-range-is-an-error](../../../conformance/02-types/wrapping-on-a-range-is-an-error.kav) | misuse | conformance | already a conformance test, linked, not copied |
 | n/a | fails | | wrapping_add never panics |
 | [recipes-packet-sequence](recipes-packet-sequence.kav) | recipes | positive | a sequence number that starts again after 65535 |
+| [recipes-byte-checksum](recipes-byte-checksum.kav) | recipes | positive | an 8-bit checksum that wraps |
+| [recipes-ticket-numbers](recipes-ticket-numbers.kav) | recipes | positive | ticket numbers that wrap at 255 |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `wrapping-add`: knowing the value while compiling changes nothing |

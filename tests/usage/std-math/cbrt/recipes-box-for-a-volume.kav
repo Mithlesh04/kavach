@@ -1,0 +1,37 @@
+// Item: std.math.cbrt
+// Category: recipes
+// About: The side of a cube holding each product's volume, by cbrt, and the smallest shipping box it fits.
+// Spec: 14.5, 2.4, 2.7, 14.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, list.find, match, optional, std.math.round
+// expect output: rice bin: cube of 27.1 cm, ships in the 30.0 cm box
+// expect output: cooler: cube of 35.6 cm, ships in the 40.0 cm box
+// expect output: jar: cube of 10.0 cm, ships in the 15.0 cm box
+// expect output: trunk: cube of 53.1 cm, too big to ship
+
+use std.math
+
+type Product {
+    name: String
+    litres: Float
+}
+
+fn main() {
+    const boxes = [15.0, 30.0, 40.0]
+    const products = [
+        Product(name: "rice bin", litres: 20.0),
+        Product(name: "cooler", litres: 45.0),
+        Product(name: "jar", litres: 1.0),
+        Product(name: "trunk", litres: 150.0),
+    ]
+    for p in products {
+        const side = math.round(math.cbrt(p.litres * 1000.0), 1)
+        const ships = match boxes.find(b => b >= side) {
+            none => "too big to ship"
+            b => `ships in the {b} cm box`
+        }
+        print(`{p.name}: cube of {side} cm, {ships}`)
+    }
+}

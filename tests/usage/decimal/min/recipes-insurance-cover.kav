@@ -1,0 +1,30 @@
+// Item: decimal.min
+// Category: recipes
+// About: Each claim is paid up to the cover that is left, the smaller of the two.
+// Spec: 14.2, 2.1, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for
+// expect output: roof: paid 400.00, cover left 600.00
+// expect output: car: paid 600.00, cover left 0.00
+// expect output: phone: paid 0.00, cover left 0.00
+
+type Claim {
+    item: String
+    amount: Decimal
+}
+
+fn main() {
+    const claims = [
+        Claim(item: "roof", amount: 400.00),
+        Claim(item: "car", amount: 750.50),
+        Claim(item: "phone", amount: 20.00),
+    ]
+    let cover: Decimal = 1000.00
+    for c in claims {
+        const paid = c.amount.min(cover)
+        cover -= paid
+        print(`{c.item}: paid {paid}, cover left {cover}`)
+    }
+}

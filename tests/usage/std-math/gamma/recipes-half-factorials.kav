@@ -1,0 +1,30 @@
+// Item: std.math.gamma
+// Category: recipes
+// About: Factorials between whole numbers, x! as gamma of x + 1, as a growth curve through 1!, 2!, 3! needs.
+// Spec: 14.5, 2.2, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, for, std.math.round
+// expect output: 0.5! = 0.8862
+// expect output: 1.5! = 1.3293
+// expect output: 2.5! = 3.3234
+// expect output: 4.0! = 24.0
+// expect output: whole ones: [1.0, 2.0, 6.0]
+
+use std.math
+
+fn factorial_of(x: Float) -> Float {
+    math.round(math.gamma(x + 1.0), 4)
+}
+
+fn main() {
+    const points = [0.5, 1.5, 2.5, 4.0]
+    for x in points {
+        const value = factorial_of(x)
+        print(`{x}! = {value}`)
+    }
+    const whole = [1.0, 2.0, 3.0]
+    const values = whole.map(x => factorial_of(x))
+    print(`whole ones: {values}`)
+}

@@ -1,0 +1,30 @@
+// Item: std.math.factorial
+// Category: recipes
+// About: How many different arrangements a word's letters have: the length's factorial over each repeated letter's.
+// Spec: 14.5, 14.2, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, list.count_by, dict.values, for
+// expect output: level: 30 arrangements
+// expect output: kavach: 360 arrangements
+// expect output: banana: 60 arrangements
+// expect output: abc: 6 arrangements
+
+use std.math
+
+fn arrangements(word: String) -> Int {
+    const letters = word.chars()
+    let n = math.factorial(letters.len())
+    for repeats in letters.count_by(c => c).values() {
+        n = n / math.factorial(repeats)
+    }
+    n
+}
+
+fn main() {
+    const words = ["level", "kavach", "banana", "abc"]
+    for w in words {
+        print(`{w}: {arrangements(w)} arrangements`)
+    }
+}

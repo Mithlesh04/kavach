@@ -1,0 +1,30 @@
+// Item: std.math.log2
+// Category: recipes
+// About: A binary search over n sorted items needs at most the ceil of log2 of n steps.
+// Spec: 14.5, 2.1, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.map, std.math.ceil
+// expect output: 50 items: at most 6 steps
+// expect output: 1000 items: at most 10 steps
+// expect output: 1000000 items: at most 20 steps
+// expect output: steps: [6, 10, 20]
+// expect output: twice as many items: 21 steps
+
+use std.math
+
+fn steps(items: Int) -> Int {
+    Int(math.ceil(math.log2(Float(items))))
+}
+
+fn main() {
+    const sizes = [50, 1000, 1_000_000]
+    for n in sizes {
+        print(`{n} items: at most {steps(n)} steps`)
+    }
+    const all = sizes.map(n => steps(n))
+    print(`steps: {all}`)
+    const doubled = steps(2_000_000)
+    print(`twice as many items: {doubled} steps`)
+}

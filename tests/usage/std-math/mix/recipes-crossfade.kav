@@ -1,0 +1,33 @@
+// Item: std.math.mix
+// Category: recipes
+// About: Two songs cross-fade in four steps: one track's volume is mixed down to 0 while the next is mixed up to 0.8.
+// Spec: 14.5, 2.1, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, float
+// expect output: step 0: out 1.0, in 0.0
+// expect output: step 1: out 0.75, in 0.2
+// expect output: step 2: out 0.5, in 0.4
+// expect output: step 3: out 0.25, in 0.6
+// expect output: step 4: out 0.0, in 0.8
+
+use std.math
+
+type Fade {
+    from: Float32
+    to: Float32
+
+    fn at(self, t: Float32) -> Float32 {
+        math.mix(self.from, self.to, t)
+    }
+}
+
+fn main() {
+    const out = Fade(from: 1.0, to: 0.0)
+    const next = Fade(from: 0.0, to: 0.8)
+    for step in 0..=4 {
+        const t = Float32(step) / 4.0
+        print(`step {step}: out {out.at(t)}, in {next.at(t)}`)
+    }
+}

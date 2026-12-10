@@ -1,0 +1,27 @@
+// Item: std.math.cosh
+// Category: recipes
+// About: A proton's energy is its rest energy times the cosh of its rapidity; the kinetic part is what is above rest.
+// Spec: 14.5, 1.13, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, for, std.math.round
+// expect output: rapidity 0.1: energy 943.0 MeV, kinetic 4.7 MeV
+// expect output: rapidity 1.0: energy 1447.8 MeV, kinetic 509.6 MeV
+// expect output: rapidity 3.0: energy 9446.2 MeV, kinetic 8507.9 MeV
+
+use std.math
+
+const rest_mev = 938.272
+
+fn energy(rapidity: Float) -> Float {
+    rest_mev * math.cosh(rapidity)
+}
+
+fn main() {
+    const rapidities = [0.1, 1.0, 3.0]
+    for r in rapidities {
+        const e = energy(r)
+        print(`rapidity {r}: energy {math.round(e, 1)} MeV, kinetic {math.round(e - rest_mev, 1)} MeV`)
+    }
+}

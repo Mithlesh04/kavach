@@ -1,0 +1,39 @@
+// Item: int.mul
+// Category: recipes
+// About: A bill kept in whole cents: each line's quantity times price, then 19% tax cut to the cent.
+// Spec: 2.16, 1.8, 14.2, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, string.pad_left, string.pad_right
+// expect output: soda    3 x 1.50 = 4.50
+// expect output: muffin  2 x 2.25 = 4.50
+// expect output: coffee  1 x 3.10 = 3.10
+// expect output: subtotal 12.10, tax 2.29, total 14.39
+
+type Item {
+    name: String
+    quantity: Int
+    cents: Int
+}
+
+fn euros(cents: Int) -> String {
+    const rest = String(cents % 100).pad_left(2, '0')
+    `{cents / 100}.{rest}`
+}
+
+fn main() {
+    const items = [
+        Item(name: "soda", quantity: 3, cents: 150),
+        Item(name: "muffin", quantity: 2, cents: 225),
+        Item(name: "coffee", quantity: 1, cents: 310),
+    ]
+    let subtotal = 0
+    for i in items {
+        const line = i.quantity.mul(i.cents)
+        subtotal += line
+        print(`{i.name.pad_right(8)}{i.quantity} x {euros(i.cents)} = {euros(line)}`)
+    }
+    const tax = subtotal.mul(19) / 100
+    print(`subtotal {euros(subtotal)}, tax {euros(tax)}, total {euros(subtotal + tax)}`)
+}

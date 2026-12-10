@@ -1,0 +1,32 @@
+// Item: std.math.expm1
+// Category: recipes
+// About: Daily log returns become plain returns with expm1, exact even for tiny ones, and log returns add over the week.
+// Spec: 14.5, 2.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, for, std.math.round
+// expect output: Mon: 0.04001%
+// expect output: Tue: -0.002%
+// expect output: Wed: 5.12711%
+// expect output: week: 5.16707%
+
+use std.math
+
+fn percent(log_return: Float) -> Float {
+    math.round(math.expm1(log_return) * 100.0, 5)
+}
+
+fn main() {
+    const days = [
+        ("Mon", 0.0004),
+        ("Tue", -0.00002),
+        ("Wed", 0.05),
+    ]
+    let week = 0.0
+    for (day, lr) in days {
+        week += lr
+        print(`{day}: {percent(lr)}%`)
+    }
+    print(`week: {percent(week)}%`)
+}

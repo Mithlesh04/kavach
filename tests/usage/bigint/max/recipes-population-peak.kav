@@ -1,0 +1,30 @@
+// Item: bigint.max
+// Category: recipes
+// About: A population triples each year less a cull, never below zero, and its peak is kept with max.
+// Spec: 14.2, 2.1, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.enumerate, for
+// expect output: year 1: 3000000000000000000
+// expect output: year 2: 4000000000000000000
+// expect output: year 3: 0
+// expect output: year 4: 0
+// expect output: peak 4000000000000000000
+
+fn main() {
+    const culls: [BigInt] = [
+        0,
+        5_000_000_000_000_000_000,
+        20_000_000_000_000_000_000,
+        100_000_000_000_000_000_000,
+    ]
+    let population: BigInt = 1_000_000_000_000_000_000
+    let peak = population
+    for (year, cull) in culls.enumerate() {
+        population = (population * 3 - cull).max(0)
+        peak = peak.max(population)
+        print(`year {year + 1}: {population}`)
+    }
+    print(`peak {peak}`)
+}

@@ -29,4 +29,6 @@
 | [misuse-int-argument](misuse-int-argument.kav) | misuse | negative | an Int argument |
 | n/a | fails |  | a float function never panics: past its domain it gives `NaN` or an infinity, in edges.cases.toml |
 | [recipes-cube-tank](recipes-cube-tank.kav) | recipes | positive | the side in metres of a cube-shaped tank that holds a number of litres |
+| [recipes-box-for-a-volume](recipes-box-for-a-volume.kav) | recipes | positive | the box a volume fits in |
+| [recipes-scale-a-model](recipes-scale-a-model.kav) | recipes | positive | a model scaled to a volume |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

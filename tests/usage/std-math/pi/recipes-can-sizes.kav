@@ -1,0 +1,38 @@
+// Item: std.math.pi
+// Category: recipes
+// About: A can's volume and the area of its label, both from pi and its radius and height.
+// Spec: 14.5, 2.4, 2.5, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, std.math.round
+// expect output: soup: 486.0 ml, label 259.2 cm2
+// expect output: soda: 393.4 ml, label 238.4 cm2
+// expect output: paint: 4312.6 ml, label 1014.7 cm2
+
+use std.math
+
+type Can {
+    name: String
+    radius: Float
+    height: Float
+
+    fn volume(self) -> Float {
+        math.pi * self.radius * self.radius * self.height
+    }
+
+    fn label(self) -> Float {
+        2.0 * math.pi * self.radius * self.height
+    }
+}
+
+fn main() {
+    const cans = [
+        Can(name: "soup", radius: 3.75, height: 11.0),
+        Can(name: "soda", radius: 3.3, height: 11.5),
+        Can(name: "paint", radius: 8.5, height: 19.0),
+    ]
+    for c in cans {
+        print(`{c.name}: {math.round(c.volume(), 1)} ml, label {math.round(c.label(), 1)} cm2`)
+    }
+}

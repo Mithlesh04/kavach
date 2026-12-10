@@ -1,0 +1,37 @@
+// Item: int.pow
+// Category: recipes
+// About: Digits are turned into a number by place value, each digit times 10 to its place's power.
+// Spec: 14.2, 2.19, 2.7, 4.3, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, char.is_digit, list.slice, list.enumerate, optional, match, for
+// expect output: 407 -> 408 next
+// expect output: 2026 -> 2027 next
+// expect output: "12a" is not a number
+// expect output: "" is not a number
+
+fn from_digits(digits: [Int]) -> Int {
+    let value = 0
+    for (place, d) in digits[::-1].enumerate() {
+        value += d * 10.pow(place)
+    }
+    value
+}
+
+fn read_number(text: String) -> Int? {
+    if text.is_empty() or not text.chars().all(c => c.is_digit()) {
+        return none
+    }
+    from_digits(text.chars().map(c => Int(c) - Int('0')))
+}
+
+fn main() {
+    const inputs = ["407", "2026", "12a", ""]
+    for text in inputs {
+        match read_number(text) {
+            none => print(`"{text}" is not a number`)
+            n => print(`{text} -> {n + 1} next`)
+        }
+    }
+}

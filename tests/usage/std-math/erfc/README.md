@@ -30,4 +30,6 @@
 | [misuse-two-arguments](misuse-two-arguments.kav) | misuse | negative | two arguments |
 | n/a | fails |  | a float function never panics: past its domain it gives `NaN` or an infinity, in edges.cases.toml |
 | [recipes-rejected-parts](recipes-rejected-parts.kav) | recipes | positive | the percentage of parts rejected for being more than two spreads off the target, either way |
+| [recipes-bit-error-rate](recipes-bit-error-rate.kav) | recipes | positive | a radio link's bit error rate |
+| [recipes-late-deliveries](recipes-late-deliveries.kav) | recipes | positive | the share of deliveries that come late |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

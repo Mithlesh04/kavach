@@ -1,0 +1,30 @@
+// Item: std.math.log1p
+// Category: recipes
+// About: Counts that span orders of magnitude are drawn on a log scale with log1p, which keeps a count of 0 at 0.
+// Spec: 14.5, 14.2, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, string.repeat, dict.to_list, list.max_by, if let
+// expect output: mon:  0
+// expect output: tue: ########### 9
+// expect output: wed: ####################### 99
+// expect output: thu: ################################## 999
+// expect output: busiest: thu
+
+use std.math
+
+fn bar(count: Int) -> String {
+    const length = Int(math.log1p(Float(count)) * 5.0)
+    "#".repeat(length)
+}
+
+fn main() {
+    const visits = {"mon": 0, "tue": 9, "wed": 99, "thu": 999}
+    for (day, count) in visits {
+        print(`{day}: {bar(count)} {count}`)
+    }
+    if let busiest = visits.to_list().max_by(p => p.1) {
+        print(`busiest: {busiest.0}`)
+    }
+}

@@ -28,6 +28,8 @@
 | [misuse-two-arguments](misuse-two-arguments.kav) | misuse | negative | two arguments |
 | n/a | fails | | gives a float for every float: out of its domain it is inf or NaN, never a panic (5.9) |
 | [recipes-road-grade](recipes-road-grade.kav) | recipes | positive | a road's grade in percent |
+| [recipes-tree-height](recipes-tree-height.kav) | recipes | positive | a tree's height from an angle |
+| [recipes-camera-coverage](recipes-camera-coverage.kav) | recipes | positive | how wide a scene a lens takes in |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |
 
 No conformance test checks `tan` yet.

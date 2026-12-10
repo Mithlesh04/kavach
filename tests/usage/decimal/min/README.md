@@ -31,5 +31,7 @@
 | [misuse-float-argument](misuse-float-argument.kav) | misuse | negative | a `Float` argument |
 | n/a | fails | | min never panics |
 | [recipes-cap-a-refund](recipes-cap-a-refund.kav) | recipes | positive | a refund never more than what was paid |
+| [recipes-insurance-cover](recipes-insurance-cover.kav) | recipes | positive | claims paid up to the cover left |
+| [recipes-cheapest-supplier](recipes-cheapest-supplier.kav) | recipes | positive | the cheapest quote per part |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, a row of the group table | the same result from a known constant and from a parameter |
 | [conformance: math-abs-min-max-clamp-are-the-methods](../../../conformance/14-standard-library/math-abs-min-max-clamp-are-the-methods.kav) | forms | conformance | already a conformance test, linked, not copied |

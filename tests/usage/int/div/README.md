@@ -20,5 +20,7 @@
 | [misuse-float-argument](misuse-float-argument.kav) | misuse | negative | a `Float` argument for an `Int` |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 3 rows | by zero, the smallest by -1 |
 | [recipes-split-a-bill](recipes-split-a-bill.kav) | recipes | positive | a bill split evenly, with what is left |
+| [recipes-average-order](recipes-average-order.kav) | recipes | positive | each customer's average order |
+| [recipes-track-lengths](recipes-track-lengths.kav) | recipes | positive | track lengths as minutes and seconds |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `div`: a constant and a parameter give one result; whether a known zero divisor through `div` itself is refused, as through its operator, is open (1.8) |
 | [stages-known.cases.toml](../stages-known.cases.toml) | stages | negative, 9 rows | a known overflow or zero divisor, written with the operator, is a compile error (1.8); its running pair is a panic in the limits and ops tables |

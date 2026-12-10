@@ -29,4 +29,6 @@
 | [misuse-int-argument](misuse-int-argument.kav) | misuse | negative | an Int argument |
 | n/a | fails |  | a float function never panics: past its domain it gives `NaN` or an infinity, in edges.cases.toml |
 | [recipes-backoff](recipes-backoff.kav) | recipes | positive | the waits before each retry double, and are capped at 10 seconds |
+| [recipes-note-frequencies](recipes-note-frequencies.kav) | recipes | positive | note frequencies from semitones |
+| [recipes-exposure-stops](recipes-exposure-stops.kav) | recipes | positive | light factors of exposure stops |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |

@@ -29,5 +29,7 @@
 | [misuse-int-base](misuse-int-base.kav) | misuse | negative | an Int base |
 | n/a | fails | | gives a float for every float: out of its domain it is inf or NaN, never a panic (5.9) |
 | [recipes-tree-levels](recipes-tree-levels.kav) | recipes | positive | levels of a tree of fan-out 100 |
+| [recipes-digits-in-a-base](recipes-digits-in-a-base.kav) | recipes | positive | the digits of a number in a base |
+| [recipes-years-to-grow](recipes-years-to-grow.kav) | recipes | positive | years for an investment to grow |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |
 | [conformance: math-logs-and-exponents](../../../conformance/14-standard-library/math-logs-and-exponents.kav) | basic | conformance | already a conformance test, linked, not copied |

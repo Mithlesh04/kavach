@@ -35,6 +35,8 @@
 | [misuse-mixed-types](misuse-mixed-types.kav) | misuse | negative | an Int and a Float |
 | n/a | fails | | it gives one of its two numbers, or NaN: it never fails |
 | [recipes-capped-discount](recipes-capped-discount.kav) | recipes | positive | a discount capped at 1500 cents |
+| [recipes-earliest-delivery](recipes-earliest-delivery.kav) | recipes | positive | the fastest delivery offer |
+| [recipes-cash-machine](recipes-cash-machine.kav) | recipes | positive | a cash machine's payout |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |
 | [conformance: math-abs-min-max-clamp-are-the-methods](../../../conformance/14-standard-library/math-abs-min-max-clamp-are-the-methods.kav) | basic | conformance | already a conformance test, linked, not copied |
 | [conformance: math-min-takes-numbers](../../../conformance/14-standard-library/math-min-takes-numbers.kav) | misuse | conformance | already a conformance test, linked, not copied |

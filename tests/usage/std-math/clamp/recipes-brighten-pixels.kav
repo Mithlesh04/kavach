@@ -1,0 +1,32 @@
+// Item: std.math.clamp
+// Category: recipes
+// About: Pixels are brightened or dimmed by a factor, and each channel is clamped back to 0 to 255.
+// Spec: 14.5, 2.1, 2.3, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, list.map, for
+// expect output: x1.5: [(255, 180, 60), (135, 255, 15), (0, 192, 255)]
+// expect output: x0.5: [(100, 60, 20), (45, 125, 5), (0, 64, 127)]
+
+use std.math
+
+fn channel(value: Int, factor: Float) -> Int {
+    math.clamp(Int(Float(value) * factor), 0, 255)
+}
+
+fn adjust(pixel: (Int, Int, Int), factor: Float) -> (Int, Int, Int) {
+    (channel(pixel.0, factor), channel(pixel.1, factor), channel(pixel.2, factor))
+}
+
+fn main() {
+    const pixels = [
+        (200, 120, 40),
+        (90, 250, 10),
+        (0, 128, 255),
+    ]
+    const factors = [1.5, 0.5]
+    for f in factors {
+        print(`x{f}: {pixels.map(p => adjust(p, f))}`)
+    }
+}

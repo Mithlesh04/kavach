@@ -1,0 +1,31 @@
+// Item: std.math.cosh
+// Category: recipes
+// About: Heights of a catenary arch at points out from its middle, by cosh.
+// Spec: 14.5, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, std.math.round
+// expect output: at 0.0 m: 100.0 m high
+// expect output: at 20.0 m: 93.1 m high
+// expect output: at 40.0 m: 69.1 m high
+// expect output: at 60.0 m: 17.1 m high
+
+use std.math
+
+type Arch {
+    top: Float
+    shape: Float
+
+    fn height(self, x: Float) -> Float {
+        self.top - self.shape * (math.cosh(x / self.shape) - 1.0)
+    }
+}
+
+fn main() {
+    const arch = Arch(top: 100.0, shape: 30.0)
+    const points = [0.0, 20.0, 40.0, 60.0]
+    for x in points {
+        print(`at {x} m: {math.round(arch.height(x), 1)} m high`)
+    }
+}

@@ -19,6 +19,8 @@
 | [misuse-even-without-name](misuse-even-without-name.kav) | misuse | negative | a Bool where places goes |
 | [fails-negative-places-even](fails-negative-places-even.kav) | fails | failure | negative places with even: true |
 | [recipes-grade-average](recipes-grade-average.kav) | recipes | positive | a grade average to two places |
+| [recipes-convert-prices](recipes-convert-prices.kav) | recipes | positive | prices converted and rounded to cents |
+| [recipes-vote-shares](recipes-vote-shares.kav) | recipes | positive | vote shares rounded two ways |
 | [stages-known.cases.toml](../stages-known.cases.toml) | stages | negative, 2 rows | a negative `places` known while compiling breaks the contract: a compile error (7.7) |
 | [stages-running.cases.toml](../stages-running.cases.toml) | stages | failure, 1 row | the same value through a parameter: a panic |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | in a module constant and through parameters, the same value |
