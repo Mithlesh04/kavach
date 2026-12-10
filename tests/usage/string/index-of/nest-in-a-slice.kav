@@ -7,10 +7,10 @@
 // Schema: 1
 // Uses: string.slice
 // expect output: name
-// expect output: Asha
+// expect output: Anna
 
 fn main() {
-    const pair = "name=Asha"
+    const pair = "name=Anna"
     const at = pair.index_of("=") ?? pair.len()
     print(pair[:at])
     print(pair[at + 1:])

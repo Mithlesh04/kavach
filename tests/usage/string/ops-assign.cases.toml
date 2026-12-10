@@ -15,7 +15,7 @@ fn main() {
 expect_output = ["[{out}]"]
 columns = ["case", "start", "more", "out", "says"]
 rows = [
-  ["word",    '"chai"', '" time"', "chai time", "a word"],
+  ["word",    '"soda"', '" time"', "soda time", "a word"],
   ["empty",   '""',     '"a"',     "a",         "onto empty text"],
   ["nothing", '"a"',    '""',      "a",         "empty text adds nothing"],
 ]

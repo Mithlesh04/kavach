@@ -15,8 +15,8 @@ columns = ["case", "expr", "out", "says"]
 rows = [
   ["empty",      '"".words()',              "[]",                   "Empty text has no words."],
   ["only-space", '"   ".words()',           "[]",                   "Text of only spaces has no words."],
-  ["one",        '"chai".words()',          '["chai"]',             "Text with no space is one word."],
-  ["devanagari", '"नमस्ते  दुनिया".words()', '["नमस्ते", "दुनिया"]',  "Words in any script."],
+  ["one",        '"soda".words()',          '["soda"]',             "Text with no space is one word."],
+  ["japanese",   '"漢字  カタカナ".words()', '["漢字", "カタカナ"]',  "Words in any script."],
   ["punctuation", '"hi, there!".words()',   '["hi,", "there!"]',    "Marks stay with their word: only white space splits."],
   ["tab-between", '`  to be\tor `.words()', '["to", "be", "or"]', "A tab splits words as spaces do, and spaces at both ends give no word."],
 ]

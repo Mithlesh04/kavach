@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: record, string.slice, string.pad_left, named-arguments, for
-// expect output: Asha RaghuPune....031
-// expect output: Ravi......Kochi...027
-// expect output: Lena......Bengalur045
+// expect output: Anna FitzpRome....031
+// expect output: Liam......Cairo...027
+// expect output: Lena......Barcelon045
 
 type Person {
     name: String
@@ -26,9 +26,9 @@ fn line(p: Person) -> String {
 
 fn main() {
     const people = [
-        Person(name: "Asha Raghunathan", city: "Pune", age: 31),
-        Person(name: "Ravi", city: "Kochi", age: 27),
-        Person(name: "Lena", city: "Bengaluru", age: 45),
+        Person(name: "Anna Fitzpatrick", city: "Rome", age: 31),
+        Person(name: "Liam", city: "Cairo", age: 27),
+        Person(name: "Lena", city: "Barcelona", age: 45),
     ]
     for p in people {
         print(line(p))

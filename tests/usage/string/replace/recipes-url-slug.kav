@@ -6,12 +6,12 @@
 // Source: ai
 // Schema: 1
 // Uses: string.trim, string.lower
-// expect output: masala-chai-recipe
+// expect output: orange-soda-recipe
 
 fn slug(title: String) -> String {
     title.trim().lower().replace(" ", "-")
 }
 
 fn main() {
-    print(slug(" Masala Chai Recipe "))
+    print(slug(" Orange Soda Recipe "))
 }

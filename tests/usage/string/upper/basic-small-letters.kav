@@ -5,8 +5,8 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: CHAI
+// expect output: SODA
 
 fn main() {
-    print("chai".upper())
+    print("soda".upper())
 }

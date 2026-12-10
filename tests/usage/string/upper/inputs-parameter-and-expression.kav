@@ -5,15 +5,15 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: NAMASTE
-// expect output: NAMASTE JI
+// expect output: BONJOUR
+// expect output: BONJOUR AMI
 
 fn shout(word: String) -> String {
     word.upper()
 }
 
 fn main() {
-    const greeting = "namaste"
+    const greeting = "bonjour"
     print(shout(greeting))
-    print((greeting + " ji").upper())
+    print((greeting + " ami").upper())
 }

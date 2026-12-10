@@ -8,7 +8,7 @@ source = "ai"
 uses = "string.view"
 template = '''
 fn main() {
-    const text = "masala chai"
+    const text = "orange soda"
     print({code})
 }
 '''
@@ -17,17 +17,17 @@ columns = ["case", "item", "code", "out", "says"]
 rows = [
   ["len-of-a-builder-view",        "str-view.len",         "TextBuilder(text).view().len()",                    "11",     "len works on the view a TextBuilder gives."],
   ["is-empty-of-an-empty-slice",   "str-view.is_empty",    "text.view()[4:4].is_empty()",                       "true",   "is_empty works on a slice of a view with nothing in it."],
-  ["index-worked-out",             "str-view.index",       "text.view()[text.len() - 1]",                       "i",      "The index can be worked out from the text's length."],
-  ["index-from-the-end",           "str-view.index",       "text.view()[#2]",                                   "a",      "#k counts from the end of a view, as for a String."],
-  ["slice-from-find",              "str-view.slice",       'text.view()[(text.view().find(" ") ?? 0) + 1:]',    "chai",   "A slice's start can come from find, and its end left out."],
-  ["trim-of-a-slice",              "str-view.trim",        "text.view()[6:].trim()",                            "chai",   "trim works on a slice of a view."],
+  ["index-worked-out",             "str-view.index",       "text.view()[text.len() - 1]",                       "a",      "The index can be worked out from the text's length."],
+  ["index-from-the-end",           "str-view.index",       "text.view()[#2]",                                   "d",      "#k counts from the end of a view, as for a String."],
+  ["slice-from-find",              "str-view.slice",       'text.view()[(text.view().find(" ") ?? 0) + 1:]',    "soda",   "A slice's start can come from find, and its end left out."],
+  ["trim-of-a-slice",              "str-view.trim",        "text.view()[6:].trim()",                            "soda",   "trim works on a slice of a view."],
   ["trim-start-of-a-slice",        "str-view.trim_start",  "text.view()[6:].trim_start().len()",                "4",      "trim_start works on a slice of a view."],
   ["trim-end-of-a-slice",          "str-view.trim_end",    "text.view()[:7].trim_end().len()",                  "6",      "trim_end works on a slice of a view."],
   ["split-separator-from-a-slice", "str-view.split",       "text.view().split(text[6:7]).len()",                "2",      "split takes a separator worked out by a slice of the text."],
   ["lines-of-a-template",          "str-view.lines",       '`{text}\n{text}`.view().lines().len()',             "2",      "lines works on a view of a template's text."],
   ["find-text-from-a-call",        "str-view.find",        'text.view().find(text.split(" ")[1])',              "7",      "find takes the text to look for from a call's result."],
   ["starts-with-a-slice-of-text",  "str-view.starts_with", "text.view().starts_with(text[0:3])",                "true",   "starts_with takes a String made by a slice."],
-  ["ends-with-a-call",             "str-view.ends_with",   'text.view().ends_with("CHAI".lower())',             "true",   "ends_with takes a String from a call."],
-  ["contains-an-expression",       "str-view.contains",    'text.view().contains("ch" + "ai")',                 "true",   "contains takes a String worked out by an expression."],
-  ["to-string-of-a-slice",         "str-view.to_string",   "text.view()[0:6].to_string().upper()",              "MASALA", "to_string copies out the text of a slice of a view."],
+  ["ends-with-a-call",             "str-view.ends_with",   'text.view().ends_with("SODA".lower())',             "true",   "ends_with takes a String from a call."],
+  ["contains-an-expression",       "str-view.contains",    'text.view().contains("so" + "da")',                 "true",   "contains takes a String worked out by an expression."],
+  ["to-string-of-a-slice",         "str-view.to_string",   "text.view()[0:6].to_string().upper()",              "ORANGE", "to_string copies out the text of a slice of a view."],
 ]

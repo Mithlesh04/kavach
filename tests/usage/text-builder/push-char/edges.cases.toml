@@ -18,6 +18,6 @@ columns = ["case", "c", "out", "says"]
 rows = [
   ["tab",   "'\\t'", "2 ['a', '\\t']", "A tab written as an escape is one character."],
   ["emoji", "'😀'",  "2 ['a', '😀']",   "An emoji is one character."],
-  ["mark",  "'ि'",   "2 ['a', 'ि']",    "A vowel sign is a character of its own."],
+  ["mark",  "'ิ'",   "2 ['a', 'ิ']",    "A vowel sign is a character of its own."],
   ["space", "' '",   "2 ['a', ' ']",    "A space is a character."],
 ]

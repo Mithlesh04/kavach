@@ -15,6 +15,6 @@ columns = ["case", "expr", "out", "says"]
 rows = [
   ["empty",      '"[" + "".trim_start() + "]"',            "[]",      "Empty text stays empty."],
   ["only-space", '"[" + "   ".trim_start() + "]"',         "[]",      "Text of only spaces becomes empty."],
-  ["nothing",    '"[" + "chai ".trim_start() + "]"',       "[chai ]", "Text that starts with no space stays."],
-  ["breaks",     '"[" + `\t\n chai`.trim_start() + "]"',   "[chai]",  "Tabs and line breaks at the start go too."],
+  ["nothing",    '"[" + "soda ".trim_start() + "]"',       "[soda ]", "Text that starts with no space stays."],
+  ["breaks",     '"[" + `\t\n soda`.trim_start() + "]"',   "[soda]",  "Tabs and line breaks at the start go too."],
 ]

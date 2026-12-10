@@ -25,10 +25,10 @@ rows = [
         print(`{c}`.upper())
     }''', "A\n1\nSS"],
   ["dict-key", "makes the key looked up in a dict keyed by text, with ?? for a missing one", "", '''
-    const countries = {"IN": "India", "JP": "Japan"}
-    for typed in ["in", "Jp", "xx"] {
+    const countries = {"KE": "Kenya", "JP": "Japan"}
+    for typed in ["ke", "Jp", "xx"] {
         print(countries[typed.upper()] ?? "unknown")
-    }''', "India\nJapan\nunknown"],
+    }''', "Kenya\nJapan\nunknown"],
   ["match-on-the-result", "is the value a match compares with text arms", '''
 fn level(name: String) -> Int {
     match name.upper() {
@@ -47,10 +47,10 @@ type Badge {
 }
 
 ''', '''
-    const team = [Badge(name: "asha", role: "lead"), Badge(name: "ravi", role: "dev")].freeze()
+    const team = [Badge(name: "anna", role: "lead"), Badge(name: "liam", role: "dev")].freeze()
     for badge in team {
         print(`{badge.name.upper()} ({badge.role})`)
-    }''', "ASHA (lead)\nRAVI (dev)"],
+    }''', "ANNA (lead)\nLIAM (dev)"],
   ["optional-chain-in-map", "is called through ?. on optional items, in a lambda given to map", "", '''
     const nicks: [String?] = ["kd", none]
     print(nicks.map(n => n?.upper() ?? "-"))''', '["KD", "-"]'],
@@ -58,7 +58,7 @@ type Badge {
     print(["bay", "ant", "Cow"].sort_by(w => w.upper()))''', '["ant", "bay", "Cow"]'],
   ["example-line", "runs on a slice in a function with an example line", '''
 fn code(name: String) -> String
-    example code("india") == "IND"
+    example code("kenya") == "KEN"
 {
     name[:3].upper()
 }

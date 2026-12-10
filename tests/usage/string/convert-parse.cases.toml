@@ -30,6 +30,6 @@ rows = [
   ["bigint",         "BigInt",  '"123456789012345678901234567890"', "a whole number past Int", "123456789012345678901234567890"],
   ["bool-true",      "Bool",    '"true"',      "true",                           "true"],
   ["bool-false",     "Bool",    '" false "',   "false with spaces around",       "false"],
-  ["char",           "Char",    '"क"',         "one character",                  "क"],
+  ["char",           "Char",    '"ж"',         "one character",                  "ж"],
   ["char-space",     "Char",    '" "',         "one space, which is not trimmed", " "],
 ]

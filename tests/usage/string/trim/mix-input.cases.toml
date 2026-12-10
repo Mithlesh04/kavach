@@ -50,7 +50,7 @@ fn clean(form: Signup) -> Signup {
 }
 
 ''', '''
-    print(clean(Signup(name: "  Asha ", email: " ASHA@Mail.in ")))''', 'Signup(name: "Asha", email: "asha@mail.in")'],
+    print(clean(Signup(name: "  Anna ", email: " ANNA@Mail.io ")))''', 'Signup(name: "Anna", email: "anna@mail.io")'],
   ["fail-try-catch", "runs in a function that fails on blank text, passed on with try and handled with catch", '''
 type FormError = Blank(field: String)
 
@@ -69,8 +69,8 @@ fn signup(name: String, city: String) -> String ! FormError {
 }
 
 ''', '''
-    print(signup(" Asha ", "Pune") catch e => `error: {e}`)
-    print(signup("Ravi", "  ") catch e => `error: {e}`)''', "Asha from Pune\nerror: Blank(field: \"city\")"],
+    print(signup(" Anna ", "Rome") catch e => `error: {e}`)
+    print(signup("Liam", "  ") catch e => `error: {e}`)''', "Anna from Rome\nerror: Blank(field: \"city\")"],
   ["all-with-examples", "runs in a lambda given to all, in a function with example lines", '''
 fn all_filled(fields: [String]) -> Bool
     example all_filled(["a", " b "])
@@ -80,7 +80,7 @@ fn all_filled(fields: [String]) -> Bool
 }
 
 ''', '''
-    print(all_filled(["Asha", `\t`]))''', "false"],
+    print(all_filled(["Anna", `\t`]))''', "false"],
   ["optional-chain-on-get", "is called through ?. on an item get may not find, inside a template", "", '''
     const answers = [" 42 ", "  "]
     for i in 0..3 {

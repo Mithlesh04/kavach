@@ -13,7 +13,7 @@
 | [chain.cases.toml](../chain.cases.toml) | chain | positive, row `index` | the `Char` goes on to `is_upper` |
 | n/a | places | | A method call is an expression and goes wherever its view does; the places cases show a view in a task, a lambda and a list |
 | [recipes-kind-of-line](recipes-kind-of-line.kav) | mix | positive | the first character as a `match` subject |
-| [edges.cases.toml](../edges.cases.toml) | edges | positive, 3 rows `index-…` | one character, `#1`, Devanagari |
+| [edges.cases.toml](../edges.cases.toml) | edges | positive, 3 rows `index-…` | one character, `#1`, Japanese |
 | [misuse.cases.toml](../misuse.cases.toml) | misuse | negative, row `index` | a float index |
 | [fails.cases.toml](../fails.cases.toml) | fails | failure, 2 rows `index-…` | past the end, and negative, worked out while running |
 | [recipes-kind-of-line](recipes-kind-of-line.kav) | recipes | positive | the kind of each config line, by its first character |

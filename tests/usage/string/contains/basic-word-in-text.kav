@@ -8,5 +8,5 @@
 // expect output: true
 
 fn main() {
-    print("masala chai".contains("chai"))
+    print("orange soda".contains("soda"))
 }

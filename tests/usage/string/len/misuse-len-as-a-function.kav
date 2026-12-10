@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     print("chai".len())
+//     print("soda".len())
 // expect compile error
 
 fn main() {
-    print(len("chai"))             // error: not-kavach
+    print(len("soda"))             // error: not-kavach
 }

@@ -13,9 +13,9 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["case", "expr", "out", "says"]
 rows = [
-  ["one",         '"chai".lines()',        '["chai"]',        "Text with no line break is one line."],
+  ["one",         '"soda".lines()',        '["soda"]',        "Text with no line break is one line."],
   ["blank-line",  '`a\n\nb`.lines()',      '["a", "", "b"]',  "An empty line in the middle is kept as empty text."],
   ["spaces-kept", '`  a\nb  `.lines()',    '["  a", "b  "]',  "Spaces on a line are kept."],
-  ["devanagari",  '`नम\nस्ते`.lines()',     '["नम", "स्ते"]',  "Lines in any script."],
+  ["japanese",    '`漢字\nカタカナ`.lines()',     '["漢字", "カタカナ"]',  "Lines in any script."],
   ["trailing-break", '`a\nb\n`.lines()',   '["a", "b"]',      "A line break at the end starts no line."],
 ]

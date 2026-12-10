@@ -17,6 +17,6 @@ rows = [
   ["only-sep",     '",".split(",")',        '["", ""]',        "Text that is only the separator gives two empty parts."],
   ["double-space", '"a  b".split(" ")',     '["a", "", "b"]',  "Two separators side by side leave an empty part."],
   ["emoji-sep",    '"a😀b".split("😀")',      '["a", "b"]',      "The separator may be an emoji."],
-  ["unicode-text", '"नम-स्ते".split("-")',   '["नम", "स्ते"]',  "Parts in any script."],
+  ["unicode-text", '"漢字-カタカナ".split("-")',   '["漢字", "カタカナ"]',  "Parts in any script."],
   ["empty-text",   '"".split(",")',         '[""]',            "Empty text is one empty part."],
 ]

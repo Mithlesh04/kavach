@@ -13,9 +13,9 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["case", "expr", "out", "says"]
 rows = [
-  ["none",       '"chai".count("x")',    "0", "A part that isn't there is counted 0 times."],
+  ["none",       '"soda".count("x")',    "0", "A part that isn't there is counted 0 times."],
   ["no-overlap", '"aaaa".count("aa")',   "2", "Matches don't overlap."],
-  ["devanagari", '"नमनम".count("नम")',   "2", "count works in any script."],
-  ["whole",      '"chai".count("chai")', "1", "The whole text is in itself once."],
+  ["japanese",   '"漢字漢字".count("漢字")',   "2", "count works in any script."],
+  ["whole",      '"soda".count("soda")', "1", "The whole text is in itself once."],
   ["longer",     '"a".count("ab")',      "0", "A longer part is never there."],
 ]

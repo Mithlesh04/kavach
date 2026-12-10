@@ -9,5 +9,5 @@
 // expect output: 2
 
 fn main() {
-    print("MaSala".lower().index_of("s") ?? -1)
+    print("OrAnge".lower().index_of("a") ?? -1)
 }

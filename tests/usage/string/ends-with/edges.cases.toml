@@ -13,11 +13,11 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["case", "expr", "out", "says"]
 rows = [
-  ["case",       '"CHAI".ends_with("ai")',      "false", "Capitals are not small letters."],
-  ["longer",     '"ai".ends_with("chai")',      "false", "A part longer than the text is not at its end."],
-  ["whole",      '"chai".ends_with("chai")',    "true",  "The whole text is at its own end."],
-  ["devanagari", '"नमस्ते".ends_with("स्ते")',   "true",  "ends_with works in any script."],
+  ["case",       '"SODA".ends_with("da")',      "false", "Capitals are not small letters."],
+  ["longer",     '"da".ends_with("soda")',      "false", "A part longer than the text is not at its end."],
+  ["whole",      '"soda".ends_with("soda")',    "true",  "The whole text is at its own end."],
+  ["japanese",   '"漢字カタカナ".ends_with("カタカナ")',   "true",  "ends_with works in any script."],
   ["newline",    '`line\n`.ends_with(`\n`)',    "true",  "A line break can end text."],
   ["empty-text", '"".ends_with("a")',           "false", "Empty text ends with nothing that has characters."],
-  ["empty-part", '"chai".ends_with("")',       "true",  "An empty part is at the end of every text."],
+  ["empty-part", '"soda".ends_with("")',       "true",  "An empty part is at the end of every text."],
 ]

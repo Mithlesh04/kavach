@@ -17,8 +17,8 @@ expect_output = ["{out}"]
 columns = ["case", "start", "more", "out", "says"]
 rows = [
   ["nothing",         '""',     '""',      "[] 0",       "Pushing empty text onto an empty builder leaves it empty."],
-  ["onto-empty",      '""',     '"chai"',  "[chai] 4",   "Text pushed onto an empty builder is all its text."],
-  ["empty-onto-text", '"chai"', '""',      "[chai] 4",   "Pushing empty text changes nothing."],
-  ["devanagari",      '"नम"',   '"स्ते"',  "[नमस्ते] 6", "len counts characters of any script."],
+  ["onto-empty",      '""',     '"soda"',  "[soda] 4",   "Text pushed onto an empty builder is all its text."],
+  ["empty-onto-text", '"soda"', '""',      "[soda] 4",   "Pushing empty text changes nothing."],
+  ["japanese",        '"漢字"',   '"カタカナ"',  "[漢字カタカナ] 6", "len counts characters of any script."],
   ["emoji",           '"hi "',  '"😀"',    "[hi 😀] 4",  "An emoji is one character."],
 ]

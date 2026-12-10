@@ -14,13 +14,13 @@ template = '''
 expect_output = ["{out}"]
 columns = ["case", "about", "spec", "uses", "decls", "body", "out"]
 rows = [
-  ["lines-loop-with-else", "is_upper on a line's first character, with no small letter in it, marks the headings of a menu in a lines loop.", "14.2, 4.1, 4.4, 1.7, 1.8", "string.lines, for, if, operator.logic, char.is_lower, list.any, string.chars, string.index, lambda", "", '''    for line in `MENU\ntea 10\nSNACKS\nsamosa 15`.lines() {
+  ["lines-loop-with-else", "is_upper on a line's first character, with no small letter in it, marks the headings of a menu in a lines loop.", "14.2, 4.1, 4.4, 1.7, 1.8", "string.lines, for, if, operator.logic, char.is_lower, list.any, string.chars, string.index, lambda", "", '''    for line in `MENU\ntea 10\nSNACKS\nmuffin 15`.lines() {
         if line[0].is_upper() and not line.chars().any(c => c.is_lower()) {
             print(`== {line} ==`)
         } else {
             print(line)
         }
-    }''', "== MENU ==\ntea 10\n== SNACKS ==\nsamosa 15"],
+    }''', "== MENU ==\ntea 10\n== SNACKS ==\nmuffin 15"],
   ["match-on-text-with-a-guard", "A match on a word has a text arm first, then a name arm whose guard asks is_upper of its first character.", "14.2, 4.3, 1.11", "match, string.words, list.map, string.index", '''fn kind(word: String) -> String {
     match word {
         "I" => "pronoun",
@@ -29,12 +29,12 @@ rows = [
     }
 }
 
-''', '''    print("I met Asha today".words().map(kind))''', '["pronoun", "word", "name", "word"]'],
-  ["optional-chain-from-a-dict", "is_upper is called through a chain of ?. from a dict's get, and ?? gives false for a missing key.", "14.2, 2.2, 2.7, 1.7", "dict.get, operator.optional-chain, string.chars, list.first, operator.default, for", "", '''    const owners = {"pune": "Asha", "goa": "ravi"}
-    for city in ["pune", "goa", "agra"] {
+''', '''    print("I met Anna today".words().map(kind))''', '["pronoun", "word", "name", "word"]'],
+  ["optional-chain-from-a-dict", "is_upper is called through a chain of ?. from a dict's get, and ?? gives false for a missing key.", "14.2, 2.2, 2.7, 1.7", "dict.get, operator.optional-chain, string.chars, list.first, operator.default, for", "", '''    const owners = {"paris": "Anna", "lisbon": "liam"}
+    for city in ["paris", "lisbon", "berlin"] {
         const capital = owners.get(city)?.chars()?.first()?.is_upper()
         print(`{city}: {capital ?? false}`)
-    }''', "pune: true\ngoa: false\nagra: false"],
+    }''', "paris: true\nlisbon: false\nberlin: false"],
   ["tuple-taken-apart", "A function gives the counts of is_upper and is_lower as a tuple, taken apart with const and printed whole.", "14.2, 2.3, 1.12, 1.11", "tuple, destructuring, char.is_lower, list.count, string.chars, lambda", '''fn cases(text: String) -> (Int, Int) {
     (text.chars().count(c => c.is_upper()), text.chars().count(c => c.is_lower()))
 }
@@ -52,7 +52,7 @@ fn token(word: String) -> Token {
     }
 }
 
-''', '''    print("Ravi likes Goa".words().map(token))''', '[Name(text: "Ravi"), Word(text: "likes"), Name(text: "Goa")]'],
+''', '''    print("Liam likes Rome".words().map(token))''', '[Name(text: "Liam"), Word(text: "likes"), Name(text: "Rome")]'],
   ["find-index-with-if-let", "is_upper inside find_index finds the first capital of a camelCase name, and a slice keeps what comes before it.", "14.2, 4.2, 2.19", "list.find_index, if let, string.chars, string.slice, lambda", "", '''    for name in ["getHTTPCode", "total"] {
         if let at = name.chars().find_index(c => c.is_upper()) {
             print(name[:at])

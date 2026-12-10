@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     print("masala chai".title())
+//     print("orange soda".title())
 // expect compile error
 
 fn main() {
-    print("masala chai".title_case())      // error: no-method
+    print("orange soda".title_case())      // error: no-method
 }

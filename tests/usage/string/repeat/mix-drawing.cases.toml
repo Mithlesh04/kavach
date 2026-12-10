@@ -38,10 +38,10 @@ fn bar(level: String) -> String {
     const parts = ["ab", "c"].map(p => p.repeat(3))
     print(parts, parts.sum(p => p.len()))''', '["ababab", "ccc"] 9'],
   ["dict-get-default", "takes its count from a dict keyed by text, with ?? 0 for a missing key", "", '''
-    const stars = {"asha": 4, "ravi": 2}
-    for name in ["asha", "ravi", "jo"] {
+    const stars = {"anna": 4, "liam": 2}
+    for name in ["anna", "liam", "jo"] {
         print(`{name} [{"*".repeat(stars.get(name) ?? 0)}]`)
-    }''', "asha [****]\nravi [**]\njo []"],
+    }''', "anna [****]\nliam [**]\njo []"],
   ["record-method", "runs in a record's method, and a negative width from a field gives empty text", '''
 type Divider {
     mark: String

@@ -15,6 +15,6 @@ fn quantity(line: String) -> Int {
 }
 
 fn main() {
-    print(quantity("3 cups of chai"))
-    print(quantity("a cup of chai"))
+    print(quantity("3 cups of soda"))
+    print(quantity("a cup of soda"))
 }

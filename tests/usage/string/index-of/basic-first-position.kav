@@ -5,8 +5,8 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: 2
+// expect output: 3
 
 fn main() {
-    print("chai".index_of("a"))
+    print("soda".index_of("a"))
 }

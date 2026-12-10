@@ -6,10 +6,10 @@
 // Source: ai
 // Schema: 1
 // Uses: string.view, str-view.slice, list.map
-// expect output: ["masala", "chai"]
+// expect output: ["orange", "soda"]
 
 fn main() {
-    const text = "masala chai"
+    const text = "orange soda"
     const parts: [StrView] = [text.view()[0:6], text.view()[7:]]
     print(parts.map(p => p.to_string()))
 }

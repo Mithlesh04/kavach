@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: string.split, list.sum, list.max, list.is_empty, optional, for
-// expect output: Asha: total 36, best 15
-// expect output: Ravi: total 24, best 20
+// expect output: Anna: total 36, best 15
+// expect output: Liam: total 24, best 20
 // expect output: Lena: no scores
 
 use std.text
@@ -24,8 +24,8 @@ fn summary(line: String) -> String {
 
 fn main() {
     const sheet = [
-        "Asha: 12, 15, 9",
-        "Ravi: 20, -3, 7",
+        "Anna: 12, 15, 9",
+        "Liam: 20, -3, 7",
         "Lena: none yet",
     ]
     for line in sheet {

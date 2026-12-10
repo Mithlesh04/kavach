@@ -13,5 +13,5 @@ fn same_user(a: String, b: String) -> Bool {
 }
 
 fn main() {
-    print(same_user("Asha@Example.com", " asha@example.COM"))
+    print(same_user("Anna@Example.com", " anna@example.COM"))
 }

@@ -7,10 +7,10 @@
 // Schema: 1
 // Uses: string.lines
 // expect output: buy milk
-// expect output: call Ravi
+// expect output: call Liam
 
 fn main() {
-    const note = `buy milk\n   \ncall Ravi`
+    const note = `buy milk\n   \ncall Liam`
     for line in note.lines() {
         if not line.is_blank() {
             print(line)

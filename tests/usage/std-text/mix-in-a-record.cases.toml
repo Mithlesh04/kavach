@@ -23,7 +23,7 @@ rows = [
   ["find_int",   "Int?",   'text.find_int("room 12")',     "12"],
   ["find_ints",  "[Int]",  'text.find_ints("1-2")',        "[1, 2]"],
   ["find_float", "Float?", 'text.find_float("none here")', "none"],
-  ["nfc",        "String", 'text.nfc("chai")',             '"chai"'],
+  ["nfc",        "String", 'text.nfc("soda")',             '"soda"'],
   ["nfd",        "Int",    'text.nfd(`\u{E9}`).len()',     "2"],
   ["nfkc",       "String", 'text.nfkc(`\u{FB01}le`)',      '"file"'],
   ["nfkd",       "String", 'text.nfkd("x²")',              '"x2"'],

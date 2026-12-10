@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: match, optional, list.map, list.count_by, string.slice
-// expect output: {"mail.in": 2, "work.com": 1, "invalid": 1}
+// expect output: {"mail.io": 2, "work.com": 1, "invalid": 1}
 
 fn domain(email: String) -> String {
     match email.index_of("@") {
@@ -17,10 +17,10 @@ fn domain(email: String) -> String {
 
 fn main() {
     const sign_ups = [
-        "asha@mail.in",
-        "ravi@work.com",
+        "anna@mail.io",
+        "liam@work.com",
         "nobody",
-        "lena@mail.in",
+        "lena@mail.io",
     ]
     const domains = sign_ups.map(domain)
     print(domains.count_by(d => d))

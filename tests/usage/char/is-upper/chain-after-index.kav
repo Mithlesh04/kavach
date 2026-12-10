@@ -9,5 +9,5 @@
 // expect output: true
 
 fn main() {
-    print("Asha"[0].is_upper())
+    print("Anna"[0].is_upper())
 }

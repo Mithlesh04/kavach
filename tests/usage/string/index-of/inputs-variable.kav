@@ -10,7 +10,7 @@
 
 fn main() {
     const sep = "="
-    const pair = "name=Asha"
+    const pair = "name=Anna"
     print(pair.index_of(sep))
-    print("Asha".index_of(sep))
+    print("Anna".index_of(sep))
 }

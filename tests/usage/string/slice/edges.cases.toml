@@ -13,12 +13,12 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["case", "expr", "out", "says"]
 rows = [
-  ["reversed",    '"chai"[::-1]',              "iahc",  "A step of -1 turns text around."],
-  ["last-two",    '"chai"[#2:]',               "ai",    "#2 starts two characters from the end."],
-  ["all-but-last", '"chai"[:#1]',              "cha",   ":#1 leaves the last character out."],
-  ["every-other", '"chai"[::2]',               "ca",    "A step of 2 takes every second character."],
-  ["past-end",    '"chai"[2:99]',              "ai",    "An end past the text is clamped."],
-  ["backwards",   '"[" + "chai"[3:1] + "]"',   "[]",    "A start after the end gives empty text."],
-  ["devanagari",  '"नमस्ते"[:2]',              "नम",    "Slices count characters in any script."],
-  ["whole",       '"chai"[:]',                 "chai",  "[:] is all of the text."],
+  ["reversed",    '"soda"[::-1]',              "ados",  "A step of -1 turns text around."],
+  ["last-two",    '"soda"[#2:]',               "da",    "#2 starts two characters from the end."],
+  ["all-but-last", '"soda"[:#1]',              "sod",   ":#1 leaves the last character out."],
+  ["every-other", '"soda"[::2]',               "sd",    "A step of 2 takes every second character."],
+  ["past-end",    '"soda"[2:99]',              "da",    "An end past the text is clamped."],
+  ["backwards",   '"[" + "soda"[3:1] + "]"',   "[]",    "A start after the end gives empty text."],
+  ["japanese",    '"漢字カタカナ"[:2]',              "漢字",    "Slices count characters in any script."],
+  ["whole",       '"soda"[:]',                 "soda",  "[:] is all of the text."],
 ]

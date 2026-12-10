@@ -14,13 +14,13 @@ template = '''
 expect_output = ["{out}"]
 columns = ["case", "about", "spec", "uses", "decls", "body", "out"]
 rows = [
-  ["loop-fills-the-room", "capacity makes room worked out from a list's length, and a for loop fills it; the trimmed view prints as text.", "2.18, 14.2, 4.4", "list.len, for, string.capitalize, text-builder.push, text-builder.push_char, text-builder.view, str-view.trim", "", '''    const names = ["asha", "ravi", "meera"]
+  ["loop-fills-the-room", "capacity makes room worked out from a list's length, and a for loop fills it; the trimmed view prints as text.", "2.18, 14.2, 4.4", "list.len, for, string.capitalize, text-builder.push, text-builder.push_char, text-builder.view, str-view.trim", "", '''    const names = ["anna", "liam", "maria"]
     let out = TextBuilder.capacity(names.len() * 8)
     for name in names {
         out.push(name.capitalize())
         out.push_char(' ')
     }
-    print(out.view().trim())''', "Asha Ravi Meera"],
+    print(out.view().trim())''', "Anna Liam Maria"],
   ["named-argument-default", "capacity takes its room from a parameter with a default, called with and without the named argument; less room than the text still holds it all.", "2.18, 3.2", "named-arguments, text-builder.push, text-builder.to_string", '''fn banner(text: String, room: Int = 64) -> String {
     let out = TextBuilder.capacity(room)
     out.push("*** ")

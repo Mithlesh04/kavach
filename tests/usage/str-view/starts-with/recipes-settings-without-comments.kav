@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: string.view, str-view.lines, str-view.trim, str-view.is_empty, str-view.to_string, list.push
-// expect output: ["name = chai", "price = 20"]
+// expect output: ["name = soda", "price = 20"]
 
 fn settings(text: String) -> [String] {
     let kept: [String] = []
@@ -20,5 +20,5 @@ fn settings(text: String) -> [String] {
 }
 
 fn main() {
-    print(settings(`# shop\n  name = chai  \n\n# price\nprice = 20`))
+    print(settings(`# shop\n  name = soda  \n\n# price\nprice = 20`))
 }

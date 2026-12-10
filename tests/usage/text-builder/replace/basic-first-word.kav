@@ -6,10 +6,10 @@
 // Source: ai
 // Schema: 1
 // Uses: text-builder.to_string
-// expect output: chai time
+// expect output: soda time
 
 fn main() {
     let b = TextBuilder("tea time")
-    b.replace(0, 3, "chai")
+    b.replace(0, 3, "soda")
     print(b.to_string())
 }

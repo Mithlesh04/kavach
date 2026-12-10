@@ -19,6 +19,6 @@ rows = [
   ["at-end",     '"ab"', "2",  '"c"',    "abc",  "A position at the end adds the text there."],
   ["past-end",   '"ab"', "99", '"!"',    "ab!",  "A position past the end is clamped to the end."],
   ["nothing",    '"ab"', "1",  '""',     "ab",   "Inserting empty text changes nothing."],
-  ["devanagari", '"नम"', "1",  '"X"',    "नXम",  "Positions count characters, not bytes."],
-  ["into-empty", '""',   "0",  '"chai"', "chai", "Inserting into an empty builder gives the text."],
+  ["japanese",   '"漢字"', "1",  '"X"',    "漢X字", "Positions count characters, not bytes."],
+  ["into-empty", '""',   "0",  '"soda"', "soda", "Inserting into an empty builder gives the text."],
 ]

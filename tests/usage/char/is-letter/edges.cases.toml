@@ -14,7 +14,7 @@ expect_output = ["{out}"]
 columns = ["case", "expr", "out", "says"]
 rows = [
   ["cyrillic",   "'Ж'.is_letter()",  "true",  "A Cyrillic letter is a letter."],
-  ["devanagari", "'क'.is_letter()",  "true",  "A Devanagari letter is a letter."],
+  ["arabic",     "'ب'.is_letter()",  "true",  "An Arabic letter is a letter."],
   ["han",        "'中'.is_letter()", "true",  "A Chinese character is a letter."],
   ["underscore", "'_'.is_letter()",  "false", "An underscore is not a letter."],
   ["digit",      "'1'.is_letter()",  "false", "A digit is not a letter."],

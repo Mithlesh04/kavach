@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: string.is_empty, text-builder.push, text-builder.to_string
-// expect output: 12 MG Road, Bengaluru
+// expect output: 12 Rue Cler, Paris
 
 fn address(parts: [String]) -> String {
     let out = TextBuilder()
@@ -23,5 +23,5 @@ fn address(parts: [String]) -> String {
 }
 
 fn main() {
-    print(address(["12 MG Road", "", "Bengaluru"]))
+    print(address(["12 Rue Cler", "", "Paris"]))
 }

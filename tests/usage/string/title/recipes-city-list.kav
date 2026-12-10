@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: string.trim, list.map, list.unique, list.sort, list.join
-// expect output: Kochi, New Delhi, Pune
+// expect output: Cairo, New York, Rome
 // expect output: 3 cities
 
 fn clean(cities: [String]) -> String {
@@ -16,11 +16,11 @@ fn clean(cities: [String]) -> String {
 
 fn main() {
     const typed = [
-        " pune",
-        "KOCHI ",
-        "new delhi",
-        "Pune",
-        "kochi",
+        " rome",
+        "CAIRO ",
+        "new york",
+        "Rome",
+        "cairo",
     ]
     const joined = clean(typed)
     print(joined)

@@ -39,7 +39,7 @@ photo.jpg image
 docs/ folder
 a.txt file'''],
   ["dict-get-optional-chain", "ends_with runs through ?. on a dict's get; ?? gives false for a missing key.", "", '''
-    const paths = {"home": "/users/asha/"}
+    const paths = {"home": "/users/anna/"}
     print(paths.get("home")?.ends_with('/') ?? false)
     print(paths.get("work")?.ends_with('/') ?? false)''', '''
 true

@@ -20,22 +20,22 @@ rows = [
     }''', "- The Old Man\n- A Tale"],
   ["dict-key", "makes the key of a dict keyed by text, so names typed in two cases count as one", "", '''
     let people: {String: Int} = {:}
-    for raw in ["asha rao", "ASHA RAO", "ravi"] {
+    for raw in ["anna lee", "ANNA LEE", "liam"] {
         const name = raw.title()
         people[name] = (people[name] ?? 0) + 1
     }
-    print(people)''', '{"Asha Rao": 2, "Ravi": 1}'],
+    print(people)''', '{"Anna Lee": 2, "Liam": 1}'],
   ["match-on-the-result", "is the value a match compares, with a guard for blank text", '''
 fn greet(name: String) -> String {
     match name.title() {
-        "Asha" => "Welcome back, Asha",
+        "Anna" => "Welcome back, Anna",
         _ if name.is_blank() => "Welcome, guest",
         _ => `Welcome, {name.title()}`,
     }
 }
 
 ''', '''
-    print(["asha", "  ", "ravi kumar"].map(greet))''', '["Welcome back, Asha", "Welcome, guest", "Welcome, Ravi Kumar"]'],
+    print(["anna", "  ", "liam smith"].map(greet))''', '["Welcome back, Anna", "Welcome, guest", "Welcome, Liam Smith"]'],
   ["method-and-optional-field", "runs in a record's method, with if let on a field that may be left out", '''
 type Person {
     first: String
@@ -51,11 +51,11 @@ type Person {
 }
 
 ''', '''
-    print(Person(first: "asha", last: "RAO").full())
-    print(Person(first: "ravi").full())''', "Asha Rao\nRavi"],
+    print(Person(first: "anna", last: "LEE").full())
+    print(Person(first: "liam").full())''', "Anna Lee\nLiam"],
   ["sort-by-the-last-word", "runs in a lambda given to map, after sort_by orders the names by their last word", "", '''
-    const names = ["ravi kumar", "asha rao", "bala"]
-    print(names.sort_by(n => n.words()[#1]).map(n => n.title()))''', '["Bala", "Ravi Kumar", "Asha Rao"]'],
+    const names = ["liam smith", "anna lee", "bo"]
+    print(names.sort_by(n => n.words()[#1]).map(n => n.title()))''', '["Bo", "Anna Lee", "Liam Smith"]'],
   ["union-payload", "changes the text a union variant carries, in a match arm", '''
 type Greeting = Hello(name: String) | Bye
 
@@ -67,7 +67,7 @@ fn say(greeting: Greeting) -> String {
 }
 
 ''', '''
-    print(say(Greeting.Hello(name: "mira devi")), say(Greeting.Bye))''', "Hello, Mira Devi! Bye!"],
+    print(say(Greeting.Hello(name: "mira jones")), say(Greeting.Bye))''', "Hello, Mira Jones! Bye!"],
   ["example-line", "runs in a function with an example line, inside a template", '''
 fn heading(text: String) -> String
     example heading("the end") == "# The End"

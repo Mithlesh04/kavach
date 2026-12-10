@@ -12,5 +12,5 @@ fn before(word: String, i: Int) -> Char {
 }
 
 fn main() {
-    print(before("chai", 0))
+    print(before("soda", 0))
 }

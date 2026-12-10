@@ -5,8 +5,8 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: Name: Asha|
+// expect output: Name: Anna|
 
 fn main() {
-    print("Name:".pad_right(6) + "Asha" + "|")
+    print("Name:".pad_right(6) + "Anna" + "|")
 }

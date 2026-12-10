@@ -9,10 +9,10 @@
 // expect output: 3
 
 fn main() {
-    const word = "chai"
-    print("masala chai".contains(word))
+    const word = "soda"
+    print("orange soda".contains(word))
     let vowels = 0
-    for c in "masala".chars() {
+    for c in "orange".chars() {
         if "aeiou".contains(c) {
             vowels += 1
         }

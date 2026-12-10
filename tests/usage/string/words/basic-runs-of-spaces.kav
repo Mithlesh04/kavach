@@ -5,8 +5,8 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: ["masala", "chai"]
+// expect output: ["orange", "soda"]
 
 fn main() {
-    print("  masala   chai ".words())
+    print("  orange   soda ".words())
 }

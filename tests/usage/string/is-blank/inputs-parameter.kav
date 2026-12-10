@@ -14,5 +14,5 @@ fn check(field: String) -> String {
 
 fn main() {
     print(check(` \t `))
-    print(check("Asha"))
+    print(check("Anna"))
 }

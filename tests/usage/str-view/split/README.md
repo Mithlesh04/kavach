@@ -13,7 +13,7 @@
 | [chain.cases.toml](../chain.cases.toml) | chain | positive, row `split` | each part trimmed and copied out |
 | [places-given-to-a-task](places-given-to-a-task.kav) | places | positive | in a function a spawned task runs |
 | n/a | mix | | Nothing it does depends on another feature; the recipes combine it with others |
-| [edges.cases.toml](../edges.cases.toml) | edges | positive, 4 rows `split-…` | no separator, separators at the ends, a long one, Devanagari |
+| [edges.cases.toml](../edges.cases.toml) | edges | positive, 4 rows `split-…` | no separator, separators at the ends, a long one, Japanese |
 | [misuse.cases.toml](../misuse.cases.toml) | misuse | negative, row `split` | no separator |
 | n/a | fails | | It never fails (2.18) |
 | [recipes-sum-a-csv-row](recipes-sum-a-csv-row.kav) | recipes | positive | the numbers of a CSV row added up |

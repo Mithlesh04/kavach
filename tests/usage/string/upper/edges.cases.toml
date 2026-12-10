@@ -15,9 +15,9 @@ columns = ["case", "expr", "out", "says"]
 rows = [
   ["empty",      '"[" + "".upper() + "]"', "[]",      "Empty text stays empty."],
   ["sharp-s",    '"straße".upper()',       "STRASSE", "One character may become two: ß becomes SS."],
-  ["already",    '"CHAI".upper()',         "CHAI",    "Capitals stay as they are."],
+  ["already",    '"SODA".upper()',         "SODA",    "Capitals stay as they are."],
   ["digits",     '"a1b2".upper()',         "A1B2",    "Digits have no case and stay."],
-  ["no-case",    '"नमस्ते".upper()',        "नमस्ते",  "A script with no case stays as it is."],
+  ["no-case",    '"漢字カタカナ".upper()',        "漢字カタカナ",  "A script with no case stays as it is."],
   ["accent",     '"éclair".upper()',       "ÉCLAIR",  "Accented letters get their capitals."],
   ["greek",      '"αβγ".upper()',          "ΑΒΓ",     "Greek letters get their capitals."],
   ["cyrillic",   '"жар".upper()',          "ЖАР",     "Cyrillic letters get their capitals."],

@@ -42,7 +42,7 @@ rows = [
         const cut = command.chars().find_index(c => c.is_whitespace()) ?? command.len()
         print(`[{command[:cut]}] [{command[cut:].trim()}]`)
     }''', "[deploy] [web now]\n[status] []"],
-  ["dict-keyed-by-text", "is_whitespace on the first and last character of each value in a dict keyed by field name finds the padded fields.", "14.2, 2.2, 2.19, 1.8, 4.4", "dict, for, if, string.index, string.len, operator.logic", "", '''    const form = {"name": " Asha", "city": "Pune", "pin": "411001 "}
+  ["dict-keyed-by-text", "is_whitespace on the first and last character of each value in a dict keyed by field name finds the padded fields.", "14.2, 2.2, 2.19, 1.8, 4.4", "dict, for, if, string.index, string.len, operator.logic", "", '''    const form = {"name": " Anna", "city": "Paris", "pin": "75001 "}
     for (field, value) in form {
         if value.len() > 0 and (value[0].is_whitespace() or value[#1].is_whitespace()) {
             print(`{field} has spaces at an end`)

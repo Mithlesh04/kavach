@@ -10,6 +10,6 @@
 // expect compile error
 
 fn main() {
-    const word = "chai"
+    const word = "soda"
     print(word[-1])                 // error: not-kavach
 }

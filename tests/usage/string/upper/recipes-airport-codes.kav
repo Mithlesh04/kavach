@@ -6,11 +6,11 @@
 // Source: ai
 // Schema: 1
 // Uses: string.trim, string.chars, list.all, char.is_letter, optional, if let
-// expect output: ok DEL
-// expect output: ok BOM
-// expect output: ok BLR
-// expect output: bad [MAA1]
-// expect output: ok GOA
+// expect output: ok CDG
+// expect output: ok LHR
+// expect output: ok NRT
+// expect output: bad [JFK1]
+// expect output: ok SFO
 // expect output: bad [x]
 
 fn airport(typed: String) -> String? {
@@ -23,7 +23,7 @@ fn airport(typed: String) -> String? {
 }
 
 fn main() {
-    const typed = [" del", "bom ", "Blr", "MAA1", "goa", "x"]
+    const typed = [" cdg", "lhr ", "Nrt", "JFK1", "sfo", "x"]
     for t in typed {
         if let code = airport(t) {
             print(`ok {code}`)

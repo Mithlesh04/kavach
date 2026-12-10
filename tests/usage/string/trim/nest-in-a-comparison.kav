@@ -8,6 +8,6 @@
 // expect output: true
 
 fn main() {
-    const typed = " Asha "
-    print(typed.trim() == "Asha")
+    const typed = " Anna "
+    print(typed.trim() == "Anna")
 }

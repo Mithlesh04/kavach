@@ -34,14 +34,14 @@ mice: one'''],
         }
     }''', "port=80"],
   ["lambda-in-map", "A lambda given to map takes each name's first character, and the list of Chars prints quoted.", "", '''
-    print(["asha", "ravi"].map(n => n[0]))''', "['a', 'r']"],
+    print(["anna", "liam"].map(n => n[0]))''', "['a', 'l']"],
   ["dict-keyed-by-first-letter", "Names are grouped in a dict keyed by the text of their first character.", "", '''
     let groups: {String: [String]} = {:}
-    for name in ["asha", "ravi", "amit"] {
+    for name in ["anna", "liam", "omar"] {
         const key = `{name[0]}`
         groups[key] = (groups[key] ?? []) + [name]
     }
-    print(groups)''', '{"a": ["asha", "amit"], "r": ["ravi"]}'],
+    print(groups)''', '{"a": ["anna", "omar"], "l": ["liam"]}'],
   ["while-loop-scan", "A while loop reads characters by index until it reaches a digit.", "", '''
     const code = "ab12"
     let i = 0
@@ -57,5 +57,5 @@ type Grade {
 
 ''', '''
     const marks = "A+"
-    print(Grade(name: "asha", letter: marks[0]))''', '''Grade(name: "asha", letter: 'A')'''],
+    print(Grade(name: "anna", letter: marks[0]))''', '''Grade(name: "anna", letter: 'A')'''],
 ]

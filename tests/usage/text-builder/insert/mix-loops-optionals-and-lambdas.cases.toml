@@ -36,9 +36,9 @@ rows = [
     out.to_string()
 }
 
-''', '''    print(with_title("Asha Rao", "Dr."))
-    print(with_title("Ravi", none))''', "Dr. Asha Rao\nRavi"],
-  ["index-of-with-if-let", "insert takes a position found by index_of and read with if let, or the start when nothing is found.", "2.18, 14.2, 4.2", "string.index_of, if let, for", "", '''    for url in ["https://shop.in", "shop.com"] {
+''', '''    print(with_title("Anna Lee", "Dr."))
+    print(with_title("Liam", none))''', "Dr. Anna Lee\nLiam"],
+  ["index-of-with-if-let", "insert takes a position found by index_of and read with if let, or the start when nothing is found.", "2.18, 14.2, 4.2", "string.index_of, if let, for", "", '''    for url in ["https://shop.org", "shop.com"] {
         let out = TextBuilder(url)
         if let at = url.index_of("://") {
             out.insert(at + 3, "www.")
@@ -46,13 +46,13 @@ rows = [
             out.insert(0, "https://www.")
         }
         print(out)
-    }''', "https://www.shop.in\nhttps://www.shop.com"],
-  ["builder-inside-a-lambda", "A lambda given to map makes its own builder, inserts into it, and gives back its text.", "2.18, 3.3, 1.11", "lambda, list.map, text-builder.to_string", "", '''    const names = ["asha", "ravi"]
+    }''', "https://www.shop.org\nhttps://www.shop.com"],
+  ["builder-inside-a-lambda", "A lambda given to map makes its own builder, inserts into it, and gives back its text.", "2.18, 3.3, 1.11", "lambda, list.map, text-builder.to_string", "", '''    const names = ["anna", "liam"]
     print(names.map(n => {
         let b = TextBuilder(n)
         b.insert(0, "@")
         b.to_string()
-    }))''', '["@asha", "@ravi"]'],
+    }))''', '["@anna", "@liam"]'],
   ["tuples-in-a-loop", "insert takes each position and text from a list of tuples, and a position past the end is clamped to it.", "2.18, 2.3, 4.4", "tuple, for, destructuring", "", '''    let line = TextBuilder("total")
     for (at, text) in [(0, "["), (100, "]")] {
         line.insert(at, text)

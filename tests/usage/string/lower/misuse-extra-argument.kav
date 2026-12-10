@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     print("CHAI".lower())
+//     print("SODA".lower())
 // expect compile error
 
 fn main() {
-    print("CHAI".lower(true))          // error: arguments
+    print("SODA".lower(true))          // error: arguments
 }

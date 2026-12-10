@@ -8,6 +8,6 @@
 // expect output: 4
 
 fn main() {
-    const b = TextBuilder("chai")
+    const b = TextBuilder("soda")
     print(b.len())
 }

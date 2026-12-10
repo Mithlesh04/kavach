@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: string.trim
-// expect output: [Masala Chai]
+// expect output: [Orange Soda]
 
 fn main() {
-    print("[" + "  masala chai ".trim().title() + "]")
+    print("[" + "  orange soda ".trim().title() + "]")
 }

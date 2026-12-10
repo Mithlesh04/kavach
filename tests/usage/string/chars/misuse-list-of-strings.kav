@@ -6,10 +6,10 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     const letters: [Char] = "chai".chars()
+//     const letters: [Char] = "soda".chars()
 // expect compile error
 
 fn main() {
-    const letters: [String] = "chai".chars()     // error: type-mismatch
+    const letters: [String] = "soda".chars()     // error: type-mismatch
     print(letters)
 }

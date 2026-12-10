@@ -21,11 +21,11 @@ rows = [
     }
     print(counts)''', '{"the": 2, "cat": 1, "and": 1, "hat": 1}'],
   ["lines-loop", "breaks each line of a loop over lines into fields, counted in a template", "", '''
-    const text = `asha 31 pune\nravi  27\n`
+    const text = `anna 31 rome\nliam  27\n`
     for line in text.lines() {
         const fields = line.words()
         print(`{fields[0]} has {fields.len()} fields`)
-    }''', "asha has 3 fields\nravi has 2 fields"],
+    }''', "anna has 3 fields\nliam has 2 fields"],
   ["match-on-the-first-word", "gives the command word a match compares, with ?? for blank text", '''
 fn run(command: String) -> String {
     const parts = command.words()

@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     print("--chai--".remove_prefix("--").remove_suffix("--"))
+//     print("--soda--".remove_prefix("--").remove_suffix("--"))
 // expect compile error
 
 fn main() {
-    print("--chai--".trim("-"))        // error: arguments
+    print("--soda--".trim("-"))        // error: arguments
 }

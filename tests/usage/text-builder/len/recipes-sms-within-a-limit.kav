@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: if let, optional, for, continue, string.len, text-builder.push_char
-// expect output: Hi Asha, your order 1042 has shipped. - Shop
+// expect output: Hi Anna, your order 1042 has shipped. - Shop
 // expect output: 44 characters, 1 part left out
 
 fn sms(parts: [String?], limit: Int) -> (text: String, left_out: Int) {
@@ -29,7 +29,7 @@ fn sms(parts: [String?], limit: Int) -> (text: String, left_out: Int) {
 }
 
 fn main() {
-    const parts = ["Hi Asha,", none, "your order 1042 has shipped.", "Track it in the app.", "- Shop"]
+    const parts = ["Hi Anna,", none, "your order 1042 has shipped.", "Track it in the app.", "- Shop"]
     const message = sms(parts, 50)
     print(message.text)
     print(`{message.text.len()} characters, {message.left_out} part left out`)

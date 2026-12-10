@@ -15,6 +15,6 @@ fn shelf_of(name: String) -> String {
 }
 
 fn main() {
-    print(shelf_of("'asha'"))
+    print(shelf_of("'anna'"))
     print(shelf_of("42"))
 }

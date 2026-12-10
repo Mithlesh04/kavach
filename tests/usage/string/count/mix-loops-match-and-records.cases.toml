@@ -15,7 +15,7 @@ expect_output = ["{out}"]
 columns = ["case", "about", "decls", "body", "out"]
 rows = [
   ["lines-with-enumerate", "count runs on each line of a CSV text, numbered by enumerate, inside a template.", "", '''
-    const csv = `name,age\nasha,31,pune\nravi`
+    const csv = `name,age\nanna,31,rome\nliam`
     for (i, line) in csv.lines().enumerate() {
         print(`line {i} fields={line.count(",") + 1}`)
     }''', '''

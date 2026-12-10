@@ -8,5 +8,5 @@
 // expect output: 4
 
 fn main() {
-    print("chai".len())
+    print("soda".len())
 }

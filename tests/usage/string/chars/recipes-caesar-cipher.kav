@@ -24,7 +24,7 @@ fn encode(text: String, by: Int) -> String {
 }
 
 fn main() {
-    const secret = encode("Meet at Gate 7, Zed!", 3)
-    print(secret)
-    print(encode(secret, 23))
+    const hidden = encode("Meet at Gate 7, Zed!", 3)
+    print(hidden)
+    print(encode(hidden, 23))
 }

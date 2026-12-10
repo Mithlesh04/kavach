@@ -19,6 +19,6 @@ fn all_small(word: String) -> Bool {
 }
 
 fn main() {
-    print(all_small("chai"))
-    print(all_small("Chai"))
+    print(all_small("soda"))
+    print(all_small("Soda"))
 }

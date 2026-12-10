@@ -8,7 +8,7 @@
 // Uses: dict, optional, for, operator.compare
 // expect output: same text before nfc: false
 // expect output: Renée: admin
-// expect output: ravi: staff
+// expect output: liam: staff
 // expect output: René: unknown user
 
 use std.text
@@ -20,11 +20,11 @@ fn role(accounts: {String: String}, typed: String) -> String {
 fn main() {
     const accounts = {
         [text.nfc("Renée")]: "admin",
-        "ravi": "staff",
+        "liam": "staff",
     }
     const typed = `Rene\u{301}e`
     print(`same text before nfc: {typed == "Renée"}`)
-    const logins = [`Rene\u{301}e`, "ravi", `Rene\u{301}`]
+    const logins = [`Rene\u{301}e`, "liam", `Rene\u{301}`]
     for name in logins {
         print(`{text.nfc(name)}: {role(accounts, name)}`)
     }

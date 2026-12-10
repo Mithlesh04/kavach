@@ -13,9 +13,9 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["case", "expr", "out", "says"]
 rows = [
-  ["last",        '"chai"[3]',     "i",  "The last position is len - 1."],
-  ["hash-len",    '"chai"[#4]',    "c",  "#len is the first character."],
-  ["devanagari",  '"नमस्ते"[3]',   "्",  "A vowel killer sign is a character of its own."],
+  ["last",        '"soda"[3]',     "a",  "The last position is len - 1."],
+  ["hash-len",    '"soda"[#4]',    "s",  "#len is the first character."],
+  ["thai",        '"ดนตรี"[4]',   "ี",  "A vowel sign is a character of its own."],
   ["emoji",       '"a😀b"[1]',      "😀", "An emoji is one position."],
   ["accent",      '"héllo"[#4]',   "é",  "#4 counts back to the accented letter."],
 ]

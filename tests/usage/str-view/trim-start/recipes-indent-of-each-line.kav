@@ -13,5 +13,5 @@ fn indents(text: String) -> [Int] {
 }
 
 fn main() {
-    print(indents(`shop:\n  name: chai\n  price: 20`))
+    print(indents(`shop:\n  name: soda\n  price: 20`))
 }

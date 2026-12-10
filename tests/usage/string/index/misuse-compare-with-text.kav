@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     print("chai"[1] == 'h')
+//     print("soda"[1] == 'o')
 // expect compile error
 
 fn main() {
-    print("chai"[1] == "h")            // error: type-mismatch
+    print("soda"[1] == "o")            // error: type-mismatch
 }

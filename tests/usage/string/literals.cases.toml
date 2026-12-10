@@ -14,12 +14,12 @@ fn main() {
 expect_output = ["{len}"]
 columns = ["case", "code", "says", "len"]
 rows = [
-  ["quoted",             '"chai"',        "in quotes",                                  "4"],
+  ["quoted",             '"soda"',        "in quotes",                                  "4"],
   ["quoted-backslash",   '"C:\temp"',     "in quotes with a backslash, which is kept",  "7"],
   ["quoted-pattern",     '"\d+"',         "in quotes as a pattern, read as written",    "3"],
   ["quoted-apostrophe",  "\"it's\"",      "in quotes with an apostrophe",               "4"],
-  ["quoted-unicode",     '"नमस्ते"',       "in quotes in Devanagari",                    "6"],
-  ["template",           '`chai`',        "in backticks with nothing to fill in",       "4"],
+  ["quoted-unicode",     '"漢字カタカナ"',       "in quotes in Japanese",                    "6"],
+  ["template",           '`soda`',        "in backticks with nothing to fill in",       "4"],
   ["template-tab",       '`a\tb`',        "in backticks with a tab escape",             "3"],
   ["template-newline",   '`a\nb`',        "in backticks with a line break escape",      "3"],
   ["template-crlf",      '`a\r\n`',       "in backticks with a carriage return and a line break", "3"],

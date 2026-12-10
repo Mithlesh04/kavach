@@ -5,8 +5,8 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: Masala Chai
+// expect output: Orange Soda
 
 fn main() {
-    print("masala chai".title())
+    print("orange soda".title())
 }

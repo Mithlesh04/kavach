@@ -14,11 +14,11 @@ template = '''
 expect_output = ["{out}"]
 columns = ["case", "about", "spec", "uses", "decls", "body", "out"]
 rows = [
-  ["words-loop-with-if", "is_alphanumeric inside all keeps the words of a line that hold only letters and digits, in any script.", "14.2, 4.1, 4.4", "string.words, for, if, list.all, string.chars, lambda", "", '''    for name in "asha_k ravi42 zoë! 王伟".words() {
+  ["words-loop-with-if", "is_alphanumeric inside all keeps the words of a line that hold only letters and digits, in any script.", "14.2, 4.1, 4.4", "string.words, for, if, list.all, string.chars, lambda", "", '''    for name in "anna_k liam42 zoë! 王伟".words() {
         if name.chars().all(c => c.is_alphanumeric()) {
             print(name)
         }
-    }''', "ravi42\n王伟"],
+    }''', "liam42\n王伟"],
   ["match-guard-in-a-mapped-function", "A function whose match has an is_alphanumeric guard is given to map, to make a slug.", "14.2, 4.3, 3.4, 1.7", "match, list.map, list.join, string.chars, string.lower", '''fn slug_part(c: Char) -> String {
     match c {
         ' ' => "-",
@@ -43,11 +43,11 @@ rows = [
     nick: String?
 }
 
-''', '''    const accounts = [Account(login: "asha", nick: "a_1"), Account(login: "ravi", nick: none)]
+''', '''    const accounts = [Account(login: "anna", nick: "a_1"), Account(login: "liam", nick: none)]
     for a in accounts {
         const clean = a.nick?.chars()?.all(c => c.is_alphanumeric()) ?? true
         print(`{a.login}: {clean}`)
-    }''', "asha: false\nravi: true"],
+    }''', "anna: false\nliam: true"],
   ["spawned-task", "A spawned task counts the letters and digits of a text with is_alphanumeric, and wait gives the count.", "14.2, 9.1", "spawn, task.wait, catch, list.count, string.chars, lambda", '''fn clean_count(text: String) -> Int {
     text.chars().count(c => c.is_alphanumeric())
 }

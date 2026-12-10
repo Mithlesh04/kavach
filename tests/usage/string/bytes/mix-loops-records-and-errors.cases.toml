@@ -15,12 +15,12 @@ expect_output = ["{out}"]
 columns = ["case", "about", "decls", "body", "out"]
 rows = [
   ["lines-in-a-loop", "Each line of a template is measured in characters and in UTF-8 bytes inside a for loop.", "", '''
-    const text = `tea\nchai\ncafé`
+    const text = `tea\nsoda\ncafé`
     for line in text.lines() {
         print(`{line}: {line.len()} chars, {line.bytes().len()} bytes`)
     }''', '''
 tea: 3 chars, 3 bytes
-chai: 4 chars, 4 bytes
+soda: 4 chars, 4 bytes
 café: 4 chars, 5 bytes'''],
   ["match-guard-on-words", "A match with a guard compares each word's byte count with its length in characters.", '''
 fn width(word: String) -> String {

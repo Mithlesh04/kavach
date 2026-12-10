@@ -14,6 +14,6 @@ fn sizes(word: String) -> String {
 }
 
 fn main() {
-    print(sizes("chai"))
-    print(sizes("नमस्ते"))
+    print(sizes("soda"))
+    print(sizes("漢字カタカナ"))
 }

@@ -6,14 +6,14 @@
 // Source: ai
 // Schema: 1
 // Uses: string.slice
-// expect output: Masala Chai
-// expect output: A Suitable...
+// expect output: Orange Soda
+// expect output: The Little...
 
 fn fit(title: String, width: Int) -> String {
     if title.len() <= width { title } else { title[:width - 3] + "..." }
 }
 
 fn main() {
-    print(fit("Masala Chai", 20))
-    print(fit("A Suitable Boy by Vikram Seth", 13))
+    print(fit("Orange Soda", 20))
+    print(fit("The Little Prince by Antoine de Saint-Exupéry", 13))
 }

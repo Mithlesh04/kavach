@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: record, list.map, lambda, for
-// expect output: INV-000042 Asha
-// expect output: INV-000007 Ravi
+// expect output: INV-000042 Anna
+// expect output: INV-000007 Liam
 // expect output: INV-001305 Lena
 
 type Invoice {
@@ -21,8 +21,8 @@ type Invoice {
 
 fn main() {
     const invoices = [
-        Invoice(number: 42, customer: "Asha"),
-        Invoice(number: 7, customer: "Ravi"),
+        Invoice(number: 42, customer: "Anna"),
+        Invoice(number: 7, customer: "Liam"),
         Invoice(number: 1305, customer: "Lena"),
     ]
     const lines = invoices.map(i => `{i.code()} {i.customer}`)

@@ -6,12 +6,12 @@
 // Source: ai
 // Schema: 1
 // Uses: string.words, list.map, list.join
-// expect output: ARR
+// expect output: ARL
 
 fn initials(name: String) -> String {
     name.words().map(w => `{w[0]}`).join("")
 }
 
 fn main() {
-    print(initials("Asha Rani Rao"))
+    print(initials("Anna Rose Lee"))
 }

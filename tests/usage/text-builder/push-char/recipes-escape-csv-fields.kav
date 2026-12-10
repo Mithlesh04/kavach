@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: string.chars, string.contains, if, for, list.map, list.join
-// expect output: Asha,"Say ""hi""","Pune, MH",42
+// expect output: Anna,"Say ""hi""","Paris, FR",42
 
 fn csv_field(field: String) -> String {
     if not field.contains('"') and not field.contains(',') {
@@ -25,6 +25,6 @@ fn csv_field(field: String) -> String {
 }
 
 fn main() {
-    const fields = ["Asha", `Say "hi"`, "Pune, MH", "42"]
+    const fields = ["Anna", `Say "hi"`, "Paris, FR", "42"]
     print(fields.map(csv_field).join(","))
 }

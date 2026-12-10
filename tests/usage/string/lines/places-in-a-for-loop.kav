@@ -7,10 +7,10 @@
 // Schema: 1
 // Uses: list.enumerate
 // expect output: 1: tea
-// expect output: 2: chai
+// expect output: 2: soda
 
 fn main() {
-    for (i, line) in `tea\nchai`.lines().enumerate() {
+    for (i, line) in `tea\nsoda`.lines().enumerate() {
         print(`{i + 1}: {line}`)
     }
 }

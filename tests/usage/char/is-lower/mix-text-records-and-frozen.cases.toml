@@ -14,11 +14,11 @@ template = '''
 expect_output = ["{out}"]
 columns = ["case", "about", "spec", "uses", "decls", "body", "out"]
 rows = [
-  ["words-loop-in-a-template", "is_lower on each word's first character finds the words of a sentence that need a capital.", "14.2, 4.1, 4.4, 1.7, 2.19", "string.words, for, if, string.index", "", '''    for word in "Asha met ravi in Pune".words() {
+  ["words-loop-in-a-template", "is_lower on each word's first character finds the words of a sentence that need a capital.", "14.2, 4.1, 4.4, 1.7, 2.19", "string.words, for, if, string.index", "", '''    for word in "Anna met liam in Paris".words() {
         if word[0].is_lower() {
             print(`{word} needs a capital`)
         }
-    }''', "met needs a capital\nravi needs a capital\nin needs a capital"],
+    }''', "met needs a capital\nliam needs a capital\nin needs a capital"],
   ["match-guards-mapped", "is_lower and is_upper are guards in a match, mapped over the characters of a text; ß is a small letter and 7 has no case.", "14.2, 4.3, 1.11", "match, char.is_upper, list.map, string.chars", '''fn case_of(c: Char) -> String {
     match c {
         _ if c.is_lower() => "lower",
@@ -44,10 +44,10 @@ rows = [
         print(`{word}: {rule.check(word)}`)
     }''', "ABCD: false\nabc: false\nABcD: true"],
   ["dict-keyed-by-text", "is_lower counts the small letters of each name into a dict keyed by the name, printed whole.", "14.2, 2.2, 4.4, 1.11", "dict, for, list.count, string.chars, lambda", "", '''    let lower: {String: Int} = {:}
-    for name in ["Asha", "ravi", "ÉLAN"] {
+    for name in ["Anna", "liam", "ÉLAN"] {
         lower[name] = name.chars().count(c => c.is_lower())
     }
-    print(lower)''', '{"Asha": 3, "ravi": 4, "ÉLAN": 0}'],
+    print(lower)''', '{"Anna": 3, "liam": 4, "ÉLAN": 0}'],
   ["frozen-list-filtered", "is_lower on each word's first character filters a frozen list, which reading leaves as it was.", "14.2, 2.20, 1.11", "freeze, list.filter, string.index, lambda", "", '''    const words = ["tea", "Milk", "jam"].freeze()
     print(words.filter(w => w[0].is_lower()))
     print(words)''', '["tea", "jam"]\n["tea", "Milk", "jam"]'],

@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: record, list.sort_by, string.pad_right, for
-// expect output: Ravi   1250
-// expect output: Asha    870
+// expect output: Liam   1250
+// expect output: Anna    870
 // expect output: Lena     95
 
 type Player {
@@ -21,8 +21,8 @@ fn row(p: Player) -> String {
 
 fn main() {
     const players = [
-        Player(name: "Asha", score: 870),
-        Player(name: "Ravi", score: 1250),
+        Player(name: "Anna", score: 870),
+        Player(name: "Liam", score: 1250),
         Player(name: "Lena", score: 95),
     ]
     for p in players.sort_by(x => -x.score) {

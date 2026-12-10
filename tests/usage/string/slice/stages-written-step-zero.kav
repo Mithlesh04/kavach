@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     print("chai"[::1])
+//     print("soda"[::1])
 // expect compile error
 
 fn main() {
-    print("chai"[::0])              // error: always-fails
+    print("soda"[::0])              // error: always-fails
 }

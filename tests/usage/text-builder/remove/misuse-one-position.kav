@@ -10,7 +10,7 @@
 // expect compile error
 
 fn main() {
-    let b = TextBuilder("chai!")
+    let b = TextBuilder("soda!")
     b.remove(4)                     // error: arguments
     print(b.to_string())
 }

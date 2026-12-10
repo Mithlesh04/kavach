@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: text-builder.to_string
-// expect output: chai
+// expect output: soda
 
 fn main() {
     let word = TextBuilder("cha")

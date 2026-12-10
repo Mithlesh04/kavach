@@ -16,7 +16,7 @@ rows = [
   ["zero",       '"[" + "ab".repeat(0) + "]"',  "[]",       "Zero times is empty text."],
   ["one",        '"ab".repeat(1)',              "ab",       "Once is the text itself."],
   ["empty-text", '"[" + "".repeat(5) + "]"',    "[]",       "Empty text repeated is still empty."],
-  ["devanagari", '"नम".repeat(2)',              "नमनम",     "repeat works on any script."],
+  ["japanese",   '"漢字".repeat(2)',              "漢字漢字",     "repeat works on any script."],
   ["emoji",      '"😀".repeat(3)',               "😀😀😀",     "repeat works on emoji."],
   ["negative",   '"[" + "ab".repeat(-1) + "]"', "[]",       "A negative count counts as 0, so the text is empty."],
 ]

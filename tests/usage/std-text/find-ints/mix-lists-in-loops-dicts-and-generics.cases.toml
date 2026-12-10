@@ -30,8 +30,8 @@ rows = [
         }
         print(shape)
     }''', "pair: 10 by 20\none: 7\nno numbers"],
-  ["map-values-of-a-dict-keyed-by-text", "", '''    const notes = {"asha": "won 3 of 5", "ravi": "won 0"}
-    print(notes.map_values(n => text.find_ints(n)))''', '{"asha": [3, 5], "ravi": [0]}'],
+  ["map-values-of-a-dict-keyed-by-text", "", '''    const notes = {"anna": "won 3 of 5", "liam": "won 0"}
+    print(notes.map_values(n => text.find_ints(n)))''', '{"anna": [3, 5], "liam": [0]}'],
   ["lambdas-in-flat-map-all-and-any", "", '''    const lines = ["ports 80 443", "port 8080"]
     print(lines.flat_map(l => text.find_ints(l)))
     print(lines.all(l => text.find_ints(l).any(p => p >= 1024)))''', "[80, 443, 8080]\nfalse"],

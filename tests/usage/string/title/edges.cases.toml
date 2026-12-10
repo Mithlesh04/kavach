@@ -14,7 +14,7 @@ expect_output = ["{out}"]
 columns = ["case", "expr", "out", "says"]
 rows = [
   ["empty",      '"[" + "".title() + "]"',  "[]",           "Empty text stays empty."],
-  ["shout",      '"CHAI".title()',          "Chai",         "The rest of each word goes to small letters."],
+  ["shout",      '"SODA".title()',          "Soda",         "The rest of each word goes to small letters."],
   ["apostrophe", "\"o'neil\".title()",      "O'neil",       "Words are split only at white space."],
   ["hyphen",     '"x-ray vision".title()',  "X-ray Vision", "A hyphen doesn't start a word."],
   ["accent",     '"élan vital".title()',    "Élan Vital",   "Accented letters get their capitals."],

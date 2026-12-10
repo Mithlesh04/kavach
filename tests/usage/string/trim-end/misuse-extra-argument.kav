@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     print("chai  ".trim_end())
+//     print("soda  ".trim_end())
 // expect compile error
 
 fn main() {
-    print("chai  ".trim_end(" "))      // error: arguments
+    print("soda  ".trim_end(" "))      // error: arguments
 }

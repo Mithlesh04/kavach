@@ -41,7 +41,7 @@ rows = [
     }
 }
 
-''', '''    print(Person(name: "Asha (Ravi) Rao").initials())''', "AR"],
+''', '''    print(Person(name: "Anna (Liam) Lee").initials())''', "AL"],
   ["dict-keyed-by-text", "is_letter counts the letters of each word into a dict keyed by the word, printed whole.", "14.2, 2.2, 4.4, 1.11", "dict, for, string.words, list.count, string.chars, lambda", "", '''    let counts: {String: Int} = {:}
     for word in "tea-2 milk Ωmega".words() {
         counts[word] = word.chars().count(c => c.is_letter())
@@ -51,6 +51,6 @@ rows = [
     text.chars().count(c => c.is_letter())
 }
 
-''', '''    const task = spawn letters("Flat 4B, Pune")
-    print(task.wait() catch 0)''', "9"],
+''', '''    const task = spawn letters("Flat 4B, Paris")
+    print(task.wait() catch 0)''', "10"],
 ]

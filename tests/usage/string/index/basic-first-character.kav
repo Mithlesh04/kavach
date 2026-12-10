@@ -5,8 +5,8 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: c
+// expect output: s
 
 fn main() {
-    print("chai"[0])
+    print("soda"[0])
 }

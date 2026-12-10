@@ -13,9 +13,9 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["case", "expr", "out", "says"]
 rows = [
-  ["missing",    '"chai".index_of("x")',       "none", "A part that isn't there gives none."],
+  ["missing",    '"soda".index_of("x")',       "none", "A part that isn't there gives none."],
   ["first-many", '"banana".index_of("a")',     "1",    "Of several matches, the first one's position."],
-  ["whole",      '"chai".index_of("chai")',    "0",    "The whole text is at 0."],
-  ["devanagari", '"नमस्ते".index_of("स")',     "2",    "Positions count characters, not bytes."],
+  ["whole",      '"soda".index_of("soda")',    "0",    "The whole text is at 0."],
+  ["japanese",   '"漢字カタカナ".index_of("カ")',     "2",    "Positions count characters, not bytes."],
   ["after-emoji", '"😀a".index_of("a")',        "1",    "An emoji counts as one position."],
 ]

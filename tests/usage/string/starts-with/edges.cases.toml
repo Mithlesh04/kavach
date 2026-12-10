@@ -13,11 +13,11 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["case", "expr", "out", "says"]
 rows = [
-  ["case",       '"Chai".starts_with("chai")',   "false", "A capital is not a small letter."],
+  ["case",       '"Soda".starts_with("soda")',   "false", "A capital is not a small letter."],
   ["longer",     '"ab".starts_with("abc")',      "false", "A part longer than the text is not at its start."],
-  ["whole",      '"chai".starts_with("chai")',   "true",  "The whole text is at its own start."],
-  ["devanagari", '"नमस्ते".starts_with("नम")',    "true",  "starts_with works in any script."],
+  ["whole",      '"soda".starts_with("soda")',   "true",  "The whole text is at its own start."],
+  ["japanese",   '"漢字カタカナ".starts_with("漢字")',    "true",  "starts_with works in any script."],
   ["emoji",      '"😀 hi".starts_with("😀")',     "true",  "An emoji may start text."],
   ["empty-text", '"".starts_with("a")',          "false", "Empty text starts with nothing that has characters."],
-  ["empty-part", '"chai".starts_with("")',     "true",  "An empty part is at the start of every text."],
+  ["empty-part", '"soda".starts_with("")',     "true",  "An empty part is at the start of every text."],
 ]

@@ -16,7 +16,7 @@ rows = [
   ["zero",    '"ab".pad_left(0)',          "ab",  "A width of 0 leaves the text as it was."],
   ["equal",   '"abc".pad_left(3)',         "abc", "Text already that wide is not padded."],
   ["empty",   "\"\".pad_left(3, '-')",     "---", "Empty text becomes only the fill."],
-  ["unicode", "\"नम\".pad_left(4, '.')",   "..नम", "Width counts characters, in any script."],
+  ["unicode", "\"漢字\".pad_left(4, '.')",   "..漢字", "Width counts characters, in any script."],
   ["zero-fill", "\"7\".pad_left(3, '0')", "007", "A fill of '0' gives a number its leading zeros."],
   ["negative",  '"ab".pad_left(-1)',      "ab",  "A negative width counts as 0, so the text is as it was."],
 ]

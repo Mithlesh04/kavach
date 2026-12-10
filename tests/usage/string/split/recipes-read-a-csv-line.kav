@@ -6,10 +6,10 @@
 // Source: ai
 // Schema: 1
 // Uses: string.trim, list.map
-// expect output: Asha bought 3 for 120
+// expect output: Anna bought 3 for 120
 
 fn main() {
-    const line = "Asha, 3, 120"
+    const line = "Anna, 3, 120"
     const cells = line.split(",").map(c => c.trim())
     const quantity = Int(cells[1]) catch 0
     const price = Int(cells[2]) catch 0

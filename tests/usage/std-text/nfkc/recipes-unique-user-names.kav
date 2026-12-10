@@ -7,9 +7,9 @@
 // Schema: 1
 // Uses: set.of, set.contains, set.add, string.lower, for, if
 // expect output: finn: taken
-// expect output: asha: taken
-// expect output: ravi: yours
-// expect output: ravi: taken
+// expect output: anna: taken
+// expect output: liam: yours
+// expect output: liam: taken
 
 use std.text
 
@@ -18,12 +18,12 @@ fn key(name: String) -> String {
 }
 
 fn main() {
-    let taken = Set.of("finn", "asha")
+    let taken = Set.of("finn", "anna")
     const wanted = [
         `\u{FB01}nn`,
-        "Asha",
-        "ravi",
-        `\u{FF32}avi`,
+        "Anna",
+        "liam",
+        `\u{FF2C}iam`,
     ]
     for name in wanted {
         const k = key(name)

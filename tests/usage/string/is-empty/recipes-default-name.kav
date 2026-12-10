@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: string.trim
 // expect output: guest
-// expect output: Asha
+// expect output: Anna
 
 fn display_name(name: String) -> String {
     const cleaned = name.trim()
@@ -16,5 +16,5 @@ fn display_name(name: String) -> String {
 
 fn main() {
     print(display_name("  "))
-    print(display_name(" Asha"))
+    print(display_name(" Anna"))
 }

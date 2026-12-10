@@ -21,7 +21,7 @@ expect_output = ["{len} {empty}", "[{text}]"]
 columns = ["case", "cap", "parts", "len", "empty", "text"]
 rows = [
   ["zero-nothing",          "0",        "[]",                       "0",  "true",   ""],
-  ["zero-then-text",        "0",        '["chai"]',                 "4",  "false",  "chai"],
+  ["zero-then-text",        "0",        '["soda"]',                 "4",  "false",  "soda"],
   ["one-byte-exactly",      "1",        '["a"]',                    "1",  "false",  "a"],
   ["one-byte-past",         "1",        '["ab"]',                   "2",  "false",  "ab"],
   ["bytes-not-characters",  "4",        '["café"]',                 "4",  "false",  "café"],

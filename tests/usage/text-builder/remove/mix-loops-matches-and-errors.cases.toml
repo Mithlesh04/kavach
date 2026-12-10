@@ -34,9 +34,9 @@ rows = [
     out.to_string()
 }
 
-''', '''    for line in ["name: Asha", "Asha"] {
+''', '''    for line in ["name: Anna", "Anna"] {
         print(strip_label(line))
-    }''', "Asha\nAsha"],
+    }''', "Anna\nAnna"],
   ["while-true-with-if-let", "remove takes out each tag in a while true loop that reads the builder's text again each round, and break leaves when no tag is left.", "2.18, 4.5, 4.6, 4.2, 2.7, 14.2", "while, break, if let, string.index_of, operator.default, text-builder.to_string", "", '''    let out = TextBuilder("<b>Tea</b> time")
     while true {
         const text = out.to_string()

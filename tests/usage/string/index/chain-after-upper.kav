@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: string.upper
-// expect output: C
+// expect output: S
 
 fn main() {
-    print("chai".upper()[0])
+    print("soda".upper()[0])
 }

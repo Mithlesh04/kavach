@@ -40,14 +40,14 @@ empty
 only spaces
 said yes'''],
   ["dict-get-with-a-default", "?? turns a missing dict key into empty text, which is blank too.", "", '''
-    const form = {"name": "  ", "city": "Pune"}
+    const form = {"name": "  ", "city": "Rome"}
     for key in ["name", "city", "phone"] {
         const value = form.get(key) ?? ""
         const shown = if value.is_blank() { "missing" } else { value }
         print(`{key}: {shown}`)
     }''', '''
 name: missing
-city: Pune
+city: Rome
 phone: missing'''],
   ["lambda-in-filter", "A lambda given to filter keeps the texts that aren't blank, and the list prints whole.", "", '''
     print(["a", " ", "", "b"].filter(s => not s.is_blank()))''', '["a", "b"]'],
@@ -62,9 +62,9 @@ fn need(field: String, value: String) -> String ! FormError {
 }
 
 ''', '''
-    print(need("name", "Asha") catch _ => "?")
+    print(need("name", "Anna") catch _ => "?")
     print(need("city", ` \t `) catch e => `{e}`)''', '''
-Asha
+Anna
 Blank(field: "city")'''],
   ["optional-record-field", "is_blank runs through ?. on a record's String? field, and ?? counts a missing one as blank.", '''
 type Profile {
@@ -73,11 +73,11 @@ type Profile {
 }
 
 ''', '''
-    const people = [Profile(name: "asha", bio: "  "), Profile(name: "ravi", bio: none), Profile(name: "meera", bio: "Writes code")]
+    const people = [Profile(name: "anna", bio: "  "), Profile(name: "liam", bio: none), Profile(name: "maria", bio: "Writes code")]
     for p in people {
         print(`{p.name}: {p.bio?.is_blank() ?? true}`)
     }''', '''
-asha: true
-ravi: true
-meera: false'''],
+anna: true
+liam: true
+maria: false'''],
 ]

@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: string.pad_right
 // expect output: tea    |   20
-// expect output: samosa |  150
+// expect output: muffin |  150
 
 fn row(item: String, price: Int) -> String {
     `{item.pad_right(7)}| {String(price).pad_left(4)}`
@@ -15,5 +15,5 @@ fn row(item: String, price: Int) -> String {
 
 fn main() {
     print(row("tea", 20))
-    print(row("samosa", 150))
+    print(row("muffin", 150))
 }

@@ -6,10 +6,10 @@
 // Source: ai
 // Schema: 1
 // Uses: record, string.starts_with, string.slice, for
-// expect output: https://api.shop.in/orders
-// expect output: https://api.shop.in/users
-// expect output: https://api.shop.in/cart
-// expect output: https://api.shop.in/pay
+// expect output: https://api.shop.io/orders
+// expect output: https://api.shop.io/users
+// expect output: https://api.shop.io/cart
+// expect output: https://api.shop.io/pay
 
 type Endpoint {
     base: String
@@ -28,10 +28,10 @@ fn url(e: Endpoint) -> String {
 
 fn main() {
     const endpoints = [
-        Endpoint(base: "https://api.shop.in/", path: "/orders"),
-        Endpoint(base: "https://api.shop.in", path: "users"),
-        Endpoint(base: "https://api.shop.in/", path: "cart"),
-        Endpoint(base: "https://api.shop.in", path: "/pay"),
+        Endpoint(base: "https://api.shop.io/", path: "/orders"),
+        Endpoint(base: "https://api.shop.io", path: "users"),
+        Endpoint(base: "https://api.shop.io/", path: "cart"),
+        Endpoint(base: "https://api.shop.io", path: "/pay"),
     ]
     for e in endpoints {
         print(url(e))

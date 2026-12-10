@@ -8,7 +8,7 @@
 // Uses: record, list.len, for, string.pad_right, string.pad_left, text-builder.push, text-builder.push_char, text-builder.len
 // expect output: Rice       120
 // expect output: Tea         45
-// expect output: Dal         85
+// expect output: Jam         85
 // expect output: 45 characters
 
 type Item {
@@ -30,7 +30,7 @@ fn main() {
     const items = [
         Item(name: "Rice", price: 120),
         Item(name: "Tea", price: 45),
-        Item(name: "Dal", price: 85),
+        Item(name: "Jam", price: 85),
     ]
     const r = receipt(items)
     print(r, end: "")

@@ -5,10 +5,10 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: Hello, Ravi!
+// expect output: Hello, Liam!
 
 fn main() {
     const template_text = "Hello, NAME!"
-    const name = "Ravi"
+    const name = "Liam"
     print(template_text.replace("NAME", name))
 }

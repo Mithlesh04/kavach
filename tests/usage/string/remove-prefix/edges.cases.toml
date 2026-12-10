@@ -16,5 +16,5 @@ rows = [
   ["case",       '"Va".remove_prefix("v")',            "Va",   "A capital is not a small letter: nothing is taken off."],
   ["whole",      '"[" + "abc".remove_prefix("abc") + "]"', "[]", "Taking off the whole text leaves empty text."],
   ["longer",     '"ab".remove_prefix("abc")',          "ab",   "A part longer than the text is not its start."],
-  ["devanagari", '"श्री राम".remove_prefix("श्री ")',   "राम",  "remove_prefix works in any script."],
+  ["cyrillic",   '"доктор Анна".remove_prefix("доктор ")',   "Анна",  "remove_prefix works in any script."],
 ]

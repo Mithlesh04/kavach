@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: asha@example.com
+// expect output: anna@example.com
 // expect output: new
 
 fn key_of(email: String) -> String {
@@ -13,7 +13,7 @@ fn key_of(email: String) -> String {
 }
 
 fn main() {
-    print(key_of("Asha@Example.COM"))
+    print(key_of("Anna@Example.COM"))
     const tag = "NEW"
     print(tag.lower())
 }

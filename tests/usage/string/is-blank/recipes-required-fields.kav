@@ -14,7 +14,7 @@ fn missing(form: {String: String}, required: [String]) -> [String] {
 
 fn main() {
     const form = {
-        "name": "Asha",
+        "name": "Anna",
         "email": "   ",
         "city": "",
     }

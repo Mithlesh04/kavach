@@ -50,13 +50,13 @@ one word'''],
     const fruits = ["banana", "kiwi", "papaya"]
     print(fruits.filter(w => (w.index_of("a") ?? -1) != (w.last_index_of("a") ?? -1)))''', '["banana", "papaya"]'],
   ["dict-loop-with-if-let", "A for loop over a dict keyed by text cuts each email from its last dot, in an if let expression.", "", '''
-    const emails = {"asha": "asha@mail.co.in", "ravi": "ravi"}
+    const emails = {"anna": "anna@mail.co.io", "liam": "liam"}
     for (name, email) in emails {
         const tld = if let dot = email.last_index_of(".") { email[dot:] } else { "?" }
         print(`{name}: {tld}`)
     }''', '''
-asha: .in
-ravi: ?'''],
+anna: .io
+liam: ?'''],
   ["module-constant", "last_index_of on a module constant splits a path into its folder and its last part.", '''
 const path = "/usr/local/bin"
 

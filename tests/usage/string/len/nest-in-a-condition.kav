@@ -13,6 +13,6 @@ fn check(password: String) -> String {
 }
 
 fn main() {
-    print(check("chai123"))
-    print(check("masala-chai"))
+    print(check("soda123"))
+    print(check("orange-soda"))
 }

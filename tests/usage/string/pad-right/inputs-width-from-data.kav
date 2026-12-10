@@ -6,11 +6,11 @@
 // Source: ai
 // Schema: 1
 // Uses: list.map, list.max
-// expect output: [Asha    ]
-// expect output: [Ravindra]
+// expect output: [Anna    ]
+// expect output: [Isabella]
 
 fn main() {
-    const names = ["Asha", "Ravindra"]
+    const names = ["Anna", "Isabella"]
     const width = names.map(n => n.len()).max() ?? 0
     for name in names {
         print("[" + name.pad_right(width) + "]")

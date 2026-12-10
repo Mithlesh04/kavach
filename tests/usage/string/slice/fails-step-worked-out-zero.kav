@@ -12,5 +12,5 @@ fn every(word: String, step: Int) -> String {
 }
 
 fn main() {
-    print(every("chai", 0))
+    print(every("soda", 0))
 }

@@ -48,7 +48,7 @@ type Link {
 }
 
 ''', '''
-    const links = [Link(url: "https://a.in", title: "Home"), Link(url: "ftp://b.in")]
+    const links = [Link(url: "https://a.io", title: "Home"), Link(url: "ftp://b.io")]
     for link in links {
         const safe = link.url.starts_with("https://")
         print(`{link.title ?? "untitled"} safe={safe}`)

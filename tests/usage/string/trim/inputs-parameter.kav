@@ -5,13 +5,13 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: [Asha]
+// expect output: [Anna]
 
 fn clean(field: String) -> String {
     field.trim()
 }
 
 fn main() {
-    const raw = `\t Asha \n`
+    const raw = `\t Anna \n`
     print("[" + clean(raw) + "]")
 }

@@ -10,6 +10,6 @@
 // expect compile error
 
 fn main() {
-    const word = "chai"
+    const word = "soda"
     print(word.index_of("a") + 1)          // error: type-mismatch
 }

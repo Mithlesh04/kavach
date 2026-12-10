@@ -18,7 +18,7 @@ rows = [
   ["empty",      '""',            "no characters at all",          "0",  "true"],
   ["one",        '"a"',           "a single character",            "1",  "false"],
   ["space",      '" "',           "a single space",                "1",  "false"],
-  ["devanagari", '"हिंदी"',        "Devanagari letters and marks",  "5",  "false"],
+  ["thai",       '"ดนตรี"',        "Thai letters and a vowel sign",  "5",  "false"],
   ["emoji",      '"😀👍"',          "two emoji",                     "2",  "false"],
-  ["mixed",      '"chai ☕ चाय"',    "several scripts in one text",   "10", "false"],
+  ["mixed",      '"soda ☕ 日本語"',    "several scripts in one text",   "10", "false"],
 ]

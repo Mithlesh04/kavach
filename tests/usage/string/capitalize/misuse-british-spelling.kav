@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     print("asha".capitalize())
+//     print("anna".capitalize())
 // expect compile error
 
 fn main() {
-    print("asha".capitalise())         // error: no-method
+    print("anna".capitalise())         // error: no-method
 }

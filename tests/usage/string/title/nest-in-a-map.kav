@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: list.map
-// expect output: ["Ravi Kumar", "Asha Rao"]
+// expect output: ["Liam Smith", "Anna Lee"]
 
 fn main() {
-    print(["ravi kumar", "ASHA RAO"].map(n => n.title()))
+    print(["liam smith", "ANNA LEE"].map(n => n.title()))
 }

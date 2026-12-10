@@ -5,9 +5,9 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: Mr. R.
+// expect output: Mr. L.
 
 fn main() {
-    const name = "Ravi"
+    const name = "Liam"
     print("Mr. " + name[:1] + ".")
 }

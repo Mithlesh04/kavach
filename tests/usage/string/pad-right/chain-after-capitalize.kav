@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: string.capitalize
-// expect output: [Asha  ]
+// expect output: [Anna  ]
 
 fn main() {
-    print("[" + "asha".capitalize().pad_right(6) + "]")
+    print("[" + "anna".capitalize().pad_right(6) + "]")
 }

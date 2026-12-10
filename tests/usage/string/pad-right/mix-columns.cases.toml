@@ -56,7 +56,7 @@ type Column {
   ["closure-in-map", "runs in a lambda that keeps a copy of a local width, given to map", "", '''
     const width = 5
     const pad = (name: String) => name.pad_right(width, '_')
-    print(["asha", "ravi", "jo"].map(pad))''', '["asha_", "ravi_", "jo___"]'],
+    print(["anna", "liam", "jo"].map(pad))''', '["anna_", "liam_", "jo___"]'],
   ["generic-bound", "pads what a generic function's bound promises", '''
 interface Named {
     fn name(self) -> String
@@ -75,7 +75,7 @@ fn row<T: Named>(item: T, price: Int) -> String {
 }
 
 ''', '''
-    print(row(Dish(title: "dosa"), 60))''', "dosa......60"],
+    print(row(Dish(title: "cake"), 60))''', "cake......60"],
   ["named-defaults", "takes its width and fill from a function's parameters with defaults, passed by name", '''
 fn cell(text: String, width: Int = 6, fill: Char = ' ') -> String {
     text.pad_right(width, fill)
@@ -97,7 +97,7 @@ fn field(name: String, width: Int) -> String ! NameError {
 }
 
 ''', '''
-    for name in ["asha", "", "ravindra"] {
+    for name in ["anna", "", "isabella"] {
         print(field(name, 6) catch e => `{e}`)
-    }''', "asha..\nEmpty\nTooWide(width: 6)"],
+    }''', "anna..\nEmpty\nTooWide(width: 6)"],
 ]

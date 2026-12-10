@@ -32,7 +32,7 @@ rows = [
   ["a-lambda-in-map-over-words", "", '''    const typed = `Zoe\u{308} and Rene\u{301}e`
     print(typed.words().map(w => text.nfc(w).len()))''', "[3, 3, 5]"],
   ["a-lambda-in-count-over-lines", "", '''    const query = `Jos\u{E9}`
-    const names = `Jose\u{301} Rao\nAna Jose\nJos\u{E9} K`
+    const names = `Jose\u{301} Lee\nAna Jose\nJos\u{E9} K`
     print(names.lines().count(l => text.nfc(l).contains(query)))''', "2"],
   ["a-record-method-that-compares", '''type Person {
     name: String

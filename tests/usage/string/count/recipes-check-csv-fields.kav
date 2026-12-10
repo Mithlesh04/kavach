@@ -5,8 +5,8 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: ok: chai,2,40
-// expect output: bad: samosa,3
+// expect output: ok: soda,2,40
+// expect output: bad: muffin,3
 
 fn fields(line: String) -> Int {
     line.count(",") + 1
@@ -14,7 +14,7 @@ fn fields(line: String) -> Int {
 
 fn main() {
     const header = "name,qty,price"
-    for line in ["chai,2,40", "samosa,3"] {
+    for line in ["soda,2,40", "muffin,3"] {
         if fields(line) == fields(header) {
             print(`ok: {line}`)
         } else {

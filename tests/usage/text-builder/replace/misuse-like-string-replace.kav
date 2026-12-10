@@ -6,11 +6,11 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     b.replace(0, 3, "chai")
+//     b.replace(0, 3, "soda")
 // expect compile error
 
 fn main() {
     let b = TextBuilder("tea time")
-    b.replace("tea", "chai")        // error: arguments
+    b.replace("tea", "soda")        // error: arguments
     print(b.to_string())
 }

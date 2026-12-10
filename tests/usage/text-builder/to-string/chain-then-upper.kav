@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: string.upper
-// expect output: CHAI
+// expect output: SODA
 
 fn main() {
-    const b = TextBuilder("chai")
+    const b = TextBuilder("soda")
     print(b.to_string().upper())
 }

@@ -7,11 +7,11 @@
 // Schema: 1
 // Uses: string.pad_right
 // expect output: tea        20
-// expect output: samosa    150
+// expect output: muffin    150
 // expect output: water       5
 
 fn main() {
-    const items = [("tea", 20), ("samosa", 150), ("water", 5)]
+    const items = [("tea", 20), ("muffin", 150), ("water", 5)]
     for (name, price) in items {
         print(name.pad_right(8) + String(price).pad_left(5))
     }

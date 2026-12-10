@@ -5,8 +5,8 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: Ravi kumar
+// expect output: Liam smith
 
 fn main() {
-    print("ravi kumar".capitalize())
+    print("liam smith".capitalize())
 }

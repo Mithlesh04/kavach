@@ -13,7 +13,7 @@ fn show(word: String, n: Int) {
 }
 
 fn main() {
-    show("chai", {n})
+    show("soda", {n})
 }
 '''
 expect_panic = ""

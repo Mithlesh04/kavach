@@ -33,14 +33,14 @@ fn greet(name: String) -> String {
 
 ''', '''
     print(greet(""))
-    print(greet("Asha"))''', '''
+    print(greet("Anna"))''', '''
 Hello, stranger
-Hello, Asha'''],
+Hello, Anna'''],
   ["dict-get-optional-chain", "is_empty runs through ?. on a dict's get, and gives none for a missing key.", "", '''
-    const nicks = {"asha": "", "ravi": "rk"}
-    print(nicks.get("asha")?.is_empty())
-    print(nicks.get("ravi")?.is_empty())
-    print(nicks.get("meera")?.is_empty())''', '''
+    const nicks = {"anna": "", "liam": "lm"}
+    print(nicks.get("anna")?.is_empty())
+    print(nicks.get("liam")?.is_empty())
+    print(nicks.get("maria")?.is_empty())''', '''
 true
 false
 none'''],

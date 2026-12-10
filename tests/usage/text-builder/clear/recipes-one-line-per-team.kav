@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: record, list.group_by, list.enumerate, for, text-builder.push
-// expect output: sales: Asha, Lena
-// expect output: tech: Ravi, Tom
+// expect output: sales: Anna, Lena
+// expect output: tech: Liam, Tom
 // expect output: admin: Mia
 
 type Person {
@@ -17,8 +17,8 @@ type Person {
 
 fn main() {
     const staff = [
-        Person(name: "Asha", team: "sales"),
-        Person(name: "Ravi", team: "tech"),
+        Person(name: "Anna", team: "sales"),
+        Person(name: "Liam", team: "tech"),
         Person(name: "Lena", team: "sales"),
         Person(name: "Tom", team: "tech"),
         Person(name: "Mia", team: "admin"),

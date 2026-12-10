@@ -16,5 +16,5 @@ rows = [
   ["accent",     "'É'.is_upper()", "true",  "An accented capital is upper case."],
   ["small",      "'a'.is_upper()", "false", "A small letter is not upper case."],
   ["digit",      "'1'.is_upper()", "false", "A digit has no case."],
-  ["devanagari", "'क'.is_upper()", "false", "A letter of a script with no case is neither."],
+  ["kana",       "'あ'.is_upper()", "false", "A letter of a script with no case is neither."],
 ]

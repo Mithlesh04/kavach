@@ -24,10 +24,10 @@ type Listing {
 
 fn main() {
     const listings = [
-        Listing(name: "Gel pen", price_text: "₹12.50 / piece"),
-        Listing(name: "Notebook", price_text: "₹45 each"),
+        Listing(name: "Gel pen", price_text: "€12.50 / piece"),
+        Listing(name: "Notebook", price_text: "€45 each"),
         Listing(name: "Eraser", price_text: "price on request"),
-        Listing(name: "Ruler", price_text: "₹9.99"),
+        Listing(name: "Ruler", price_text: "€9.99"),
     ]
     const priced = listings.filter(l => l.price() != none)
     for item in priced.sort_by(l => l.price() ?? 0.0) {

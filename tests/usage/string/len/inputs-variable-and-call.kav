@@ -9,11 +9,11 @@
 // expect output: 13
 
 fn greeting(name: String) -> String {
-    `Namaste, {name}`
+    `Bonjour, {name}`
 }
 
 fn main() {
-    const name = "Asha"
+    const name = "Anna"
     print(name.len())
     print(greeting(name).len())
 }

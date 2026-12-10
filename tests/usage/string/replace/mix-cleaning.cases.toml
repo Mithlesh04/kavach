@@ -22,17 +22,17 @@ rows = [
   ["match-guard-and-recursion", "runs in a match arm's guard branch, which calls the function again on what replace gave", '''
 fn spoken(code: String) -> String {
     match code {
-        "en-IN" => "English",
+        "en-GB" => "English",
         _ if code.contains("_") => spoken(code.replace("_", "-")),
         _ => "unknown",
     }
 }
 
 ''', '''
-    print(["en-IN", "en_IN", "fr"].map(spoken))''', '["English", "English", "unknown"]'],
+    print(["en-GB", "en_GB", "fr"].map(spoken))''', '["English", "English", "unknown"]'],
   ["optional-chain-on-a-dict", "is called through ?. on a dict's value, and ?? gives a default for a missing key", "", '''
-    const notes: {String: String} = {"asha": "likes tea", "ravi": "likes coffee"}
-    print(notes["asha"]?.replace("likes", "loves") ?? "no note")
+    const notes: {String: String} = {"anna": "likes tea", "liam": "likes coffee"}
+    print(notes["anna"]?.replace("likes", "loves") ?? "no note")
     print(notes["jo"]?.replace("likes", "loves") ?? "no note")''', "loves tea\nno note"],
   ["closure-in-map", "runs in a lambda given to map that keeps a copy of a local word", "", '''
     const banned = "darn"

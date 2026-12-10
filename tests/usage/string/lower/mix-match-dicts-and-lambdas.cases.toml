@@ -38,10 +38,10 @@ none'''],
     }
     print(counts)''', '{"tea": 3, "coffee": 1}'],
   ["lambda-in-find", "A lambda given to find compares lowered names, and ?? gives a default when none matches.", "", '''
-    const names = ["Asha", "Ravi"]
-    print(names.find(n => n.lower() == "ravi") ?? "nobody")
-    print(names.find(n => n.lower() == "meera") ?? "nobody")''', '''
-Ravi
+    const names = ["Anna", "Liam"]
+    print(names.find(n => n.lower() == "liam") ?? "nobody")
+    print(names.find(n => n.lower() == "maria") ?? "nobody")''', '''
+Liam
 nobody'''],
   ["lambda-sort-key", "sort puts capitals first, by code point; sort_by with lower as the key ignores case.", "", '''
     const fruits = ["banana", "apple", "Cherry"]
@@ -50,8 +50,8 @@ nobody'''],
 ["Cherry", "apple", "banana"]
 ["apple", "banana", "Cherry"]'''],
   ["lines-then-unique", "The lines of a template are lowered in a lambda given to map, and unique keeps each address once.", "", '''
-    const emails = `Asha@Mail.in\nasha@mail.in\nravi@mail.in`
-    print(emails.lines().map(e => e.lower()).unique())''', '["asha@mail.in", "ravi@mail.in"]'],
+    const emails = `Anna@Mail.io\nanna@mail.io\nliam@mail.io`
+    print(emails.lines().map(e => e.lower()).unique())''', '["anna@mail.io", "liam@mail.io"]'],
   ["record-method", "A record's method lowers its field and replaces the spaces.", '''
 type Tag {
     name: String

@@ -16,5 +16,5 @@ rows = [
   ["empty", '"".chars()',    "[]",                "Empty text has no characters."],
   ["emoji", '"😀".chars()',   "['😀']",             "An emoji is one Char."],
   ["space", '"a b".chars()', "['a', ' ', 'b']",   "A space is a Char."],
-  ["mark",  '"कि".chars()',  "['क', 'ि']",        "A vowel sign is a Char of its own."],
+  ["mark",  '"กิ".chars()',  "['ก', 'ิ']",        "A vowel sign is a Char of its own."],
 ]

@@ -5,8 +5,8 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: ['c', 'h', 'a', 'i']
+// expect output: ['s', 'o', 'd', 'a']
 
 fn main() {
-    print("chai".chars())
+    print("soda".chars())
 }

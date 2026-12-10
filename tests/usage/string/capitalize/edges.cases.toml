@@ -16,7 +16,7 @@ rows = [
   ["one",     '"a".capitalize()',       "A",      "One small letter becomes its capital."],
   ["accent",  '"éclair".capitalize()',  "Éclair", "An accented first letter gets its capital."],
   ["digit",   '"1st".capitalize()',     "1st",    "A digit first has no capital: the text stays."],
-  ["no-case", '"नमस्ते".capitalize()',  "नमस्ते", "A script with no case stays."],
-  ["rest",    '"aSHA".capitalize()',    "ASHA",   "The rest is kept as it was, capitals too."],
-  ["small-name", '"asha".capitalize()', "Asha", "A name in small letters gets its first letter's capital."],
+  ["no-case", '"漢字カタカナ".capitalize()',  "漢字カタカナ", "A script with no case stays."],
+  ["rest",    '"aNNA".capitalize()',    "ANNA",   "The rest is kept as it was, capitals too."],
+  ["small-name", '"anna".capitalize()', "Anna", "A name in small letters gets its first letter's capital."],
 ]

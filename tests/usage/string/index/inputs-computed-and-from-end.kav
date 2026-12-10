@@ -5,12 +5,12 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: i
-// expect output: i
 // expect output: a
+// expect output: a
+// expect output: d
 
 fn main() {
-    const word = "chai"
+    const word = "soda"
     print(word[word.len() - 1])
     print(word[#1])
     const back = 2

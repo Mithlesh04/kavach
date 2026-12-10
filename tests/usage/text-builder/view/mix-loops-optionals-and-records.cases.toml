@@ -28,7 +28,7 @@ rows = [
     print(b.view() == "tea")
     b.push("s")
     print(b.view() == "tea")''', "true\nfalse"],
-  ["find-with-a-default", "A view's find gives an Int?, and ?? gives -1 when the text isn't there.", "2.18, 2.7", "str-view.find, operator.default, text-builder.push", "", '''    let path = TextBuilder("/home/asha")
+  ["find-with-a-default", "A view's find gives an Int?, and ?? gives -1 when the text isn't there.", "2.18, 2.7", "str-view.find, operator.default, text-builder.push", "", '''    let path = TextBuilder("/home/anna")
     path.push("/notes.txt")
     print(path.view().find(".") ?? -1)
     print(path.view().find(".pdf") ?? -1)''', "16\n-1"],

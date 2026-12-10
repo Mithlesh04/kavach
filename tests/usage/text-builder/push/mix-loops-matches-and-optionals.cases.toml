@@ -57,7 +57,7 @@ fn badge(g: Guest) -> String {
     b.to_string()
 }
 
-''', '''    print([Guest(name: "Asha", nick: "Ash"), Guest(name: "Ravi", nick: none)].map(badge))''', '["Asha \"Ash\"", "Ravi"]'],
+''', '''    print([Guest(name: "Anna", nick: "Ash"), Guest(name: "Liam", nick: none)].map(badge))''', '["Anna \"Ash\"", "Liam"]'],
   ["inout-helper", "A helper changes the caller's builder through an inout parameter, pushing one row each call.", "2.18, 3.9, 1.7", "inout, for", '''fn add_row(inout out: TextBuilder, name: String, qty: Int) {
     out.push(`{name}:{qty};`)
 }

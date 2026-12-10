@@ -28,7 +28,7 @@ rows = [
         line.push(word)
     }
     print(line)''', "tea and\nmilk with\nsugar"],
-  ["characters-in-a-template", "len counts characters, not bytes, before and after push_char adds é, shown in a template.", "2.18, 1.7", "text-builder.push_char", "", '''    let order = TextBuilder("chai ☕")
+  ["characters-in-a-template", "len counts characters, not bytes, before and after push_char adds é, shown in a template.", "2.18, 1.7", "text-builder.push_char", "", '''    let order = TextBuilder("soda ☕")
     print(`{order.len()} characters`)
     order.push_char('é')
     print(`{order.len()} characters`)''', "6 characters\n7 characters"],
@@ -40,7 +40,7 @@ rows = [
     }
 }
 
-''', '''    print([TextBuilder(), TextBuilder("tea"), TextBuilder("masala chai")].map(size))''', '["empty", "short", "long"]'],
+''', '''    print([TextBuilder(), TextBuilder("tea"), TextBuilder("orange soda")].map(size))''', '["empty", "short", "long"]'],
   ["sum-with-a-lambda", "len is what a lambda gives to sum over a list of builders.", "2.18, 2.2, 3.3", "list.sum, lambda", "", '''    const parts = [TextBuilder("tea"), TextBuilder("milk"), TextBuilder()]
     print(parts.sum(b => b.len()))''', "7"],
   ["while-condition-pads", "len in a while condition pads a code with zeros at its start until it is 5 characters long.", "2.18, 4.5", "while, text-builder.insert", "", '''    let code = TextBuilder("42")

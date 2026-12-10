@@ -16,8 +16,8 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["case", "start", "from", "to", "out", "says"]
 rows = [
-  ["empty-range", '"chai"',   "1", "1",  "[chai]", "An empty range takes nothing out."],
-  ["past-end",    '"chai"',   "2", "99", "[ch]",   "An end past the text is clamped to its end."],
-  ["all",         '"chai"',   "0", "4",  "[]",     "Removing every character leaves the builder empty."],
-  ["devanagari",  '"नमस्ते"', "2", "6",  "[नम]",   "Positions count characters, not bytes."],
+  ["empty-range", '"soda"',   "1", "1",  "[soda]", "An empty range takes nothing out."],
+  ["past-end",    '"soda"',   "2", "99", "[so]",   "An end past the text is clamped to its end."],
+  ["all",         '"soda"',   "0", "4",  "[]",     "Removing every character leaves the builder empty."],
+  ["japanese",    '"漢字カタカナ"', "2", "6",  "[漢字]",   "Positions count characters, not bytes."],
 ]

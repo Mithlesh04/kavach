@@ -10,6 +10,6 @@
 // expect compile error
 
 fn main() {
-    const b = TextBuilder("chai")
+    const b = TextBuilder("soda")
     print(b.length())               // error: not-kavach
 }

@@ -13,10 +13,10 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["case", "expr", "out", "says"]
 rows = [
-  ["case",       '"Chai".contains("chai")',       "false", "contains tells capitals from small letters."],
-  ["whole",      '"chai".contains("chai")',       "true",  "Text contains itself."],
-  ["longer",     '"ch".contains("chai")',         "false", "A longer part is not in shorter text."],
-  ["devanagari", '"नमस्ते".contains("स्ते")',     "true",  "A part in another script is found."],
+  ["case",       '"Soda".contains("soda")',       "false", "contains tells capitals from small letters."],
+  ["whole",      '"soda".contains("soda")',       "true",  "Text contains itself."],
+  ["longer",     '"so".contains("soda")',         "false", "A longer part is not in shorter text."],
+  ["japanese",   '"漢字カタカナ".contains("カタカナ")',     "true",  "A part in another script is found."],
   ["emoji-char", "\"hi 😀\".contains('😀')",        "true",  "An emoji Char is found."],
   ["empty-text", '"".contains("a")',              "false", "Empty text contains no character."],
 ]

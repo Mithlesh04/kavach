@@ -5,9 +5,9 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: user-asha
+// expect output: user-anna
 
 fn main() {
-    const name = "ASHA"
+    const name = "ANNA"
     print(`user-{name.lower()}`)
 }

@@ -14,5 +14,5 @@ fn initial(name: String) -> String
 }
 
 fn main() {
-    print(initial("Asha"))
+    print(initial("Anna"))
 }

@@ -12,5 +12,5 @@ fn at(word: String, i: Int) -> Char {
 }
 
 fn main() {
-    print(at("chai", 4))
+    print(at("soda", 4))
 }

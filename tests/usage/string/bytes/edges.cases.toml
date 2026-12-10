@@ -16,5 +16,5 @@ rows = [
   ["empty",  '"".bytes()',   "Bytes()",         "Empty text gives no bytes."],
   ["accent", '"é".bytes()',  "Bytes(c3a9)",     "é is two bytes in UTF-8."],
   ["emoji",  '"😀".bytes()',  "Bytes(f09f9880)", "An emoji is four bytes in UTF-8."],
-  ["hindi",  '"क".bytes()',  "Bytes(e0a495)",   "A Devanagari letter is three bytes in UTF-8."],
+  ["kanji",  '"日".bytes()',  "Bytes(e697a5)",   "A kanji is three bytes in UTF-8."],
 ]

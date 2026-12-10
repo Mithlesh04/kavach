@@ -16,6 +16,6 @@ fn describe(note: String) -> String {
 fn main() {
     print(describe(""))
     print(describe("call back"))
-    const name = "Asha"
+    const name = "Anna"
     print(name[4:].is_empty())
 }

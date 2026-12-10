@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: record, list.enumerate, for, if, text-builder.push_char
-// expect output: [{"name":"Asha","age":31,"admin":true},{"name":"Ravi","age":27,"admin":false}]
+// expect output: [{"name":"Anna","age":31,"admin":true},{"name":"Liam","age":27,"admin":false}]
 
 type User {
     name: String
@@ -29,8 +29,8 @@ fn to_json(users: [User]) -> String {
 
 fn main() {
     const users = [
-        User(name: "Asha", age: 31, admin: true),
-        User(name: "Ravi", age: 27, admin: false),
+        User(name: "Anna", age: 31, admin: true),
+        User(name: "Liam", age: 27, admin: false),
     ]
     print(to_json(users))
 }

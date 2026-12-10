@@ -40,7 +40,7 @@ rows = [
 
 ''', '''    const readings = ["pH 6.8", "salt ?"].map(s => Reading(name: s.words()[0], value: text.find_float(s)))
     print(readings)''', '[Reading(name: "pH", value: 6.8), Reading(name: "salt", value: none)]'],
-  ["values-of-a-dict-keyed-by-text-in-a-template", "", '''    const prices = {"tea": "12.5 rupees", "milk": "unknown"}
+  ["values-of-a-dict-keyed-by-text-in-a-template", "", '''    const prices = {"tea": "12.5 euros", "milk": "unknown"}
     for (item, note) in prices {
         const price = text.find_float(note) ?? 0.0
         print(`{item}: {price * 2.0}`)

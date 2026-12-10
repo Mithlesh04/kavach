@@ -8,13 +8,13 @@ source = "ai"
 uses = "string.view"
 template = '''
 fn main() {
-    const v = "  masala chai  ".view()
+    const v = "  orange soda  ".view()
     {wrong}
 }
 '''
 fix = '''
 fn main() {
-    const v = "  masala chai  ".view()
+    const v = "  orange soda  ".view()
     {right}
 }
 '''
@@ -30,9 +30,9 @@ rows = [
   ["trim-end",    "str-view.trim_end",    'print(v.trim_end(2))            // error: arguments',     'print(v.trim_end())',                  "trim_end takes no count."],
   ["split",       "str-view.split",       'print(v.split().len())          // error: arguments',     'print(v.split(" ").len())',            "split needs a separator."],
   ["lines",       "str-view.lines",       'print(v.lines(",").len())       // error: arguments',     'print(v.lines().len())',               "lines takes no separator: split does."],
-  ["find",        "str-view.find",        'print(v.find(7))                // error: type-mismatch', 'print(v.find("chai"))',                "find looks for text, not a number."],
-  ["starts-with", "str-view.starts_with", 'print(v.starts_with(["ma"]))    // error: type-mismatch', 'print(v.starts_with("ma"))',           "starts_with takes text, not a list of it."],
-  ["ends-with",   "str-view.ends_with",   'print(v.ends_with(5))           // error: type-mismatch', 'print(v.ends_with("chai"))',           "ends_with takes text, not a number."],
-  ["contains",    "str-view.contains",    'print(v.contains(["chai"]))     // error: type-mismatch', 'print(v.contains("chai"))',            "contains takes text, not a list of it."],
+  ["find",        "str-view.find",        'print(v.find(7))                // error: type-mismatch', 'print(v.find("soda"))',                "find looks for text, not a number."],
+  ["starts-with", "str-view.starts_with", 'print(v.starts_with(["or"]))    // error: type-mismatch', 'print(v.starts_with("or"))',           "starts_with takes text, not a list of it."],
+  ["ends-with",   "str-view.ends_with",   'print(v.ends_with(5))           // error: type-mismatch', 'print(v.ends_with("soda"))',           "ends_with takes text, not a number."],
+  ["contains",    "str-view.contains",    'print(v.contains(["soda"]))     // error: type-mismatch', 'print(v.contains("soda"))',            "contains takes text, not a list of it."],
   ["to-string",   "str-view.to_string",   'print(v.upper())                // error: no-method',     'print(v.to_string().upper())',         "A view has no upper: to_string copies it out as a String, which has."],
 ]

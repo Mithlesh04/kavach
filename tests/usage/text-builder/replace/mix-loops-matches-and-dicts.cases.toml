@@ -49,9 +49,9 @@ rows = [
     }
 }
 
-''', '''    const contacts = [Contact(email: "asha@shop.in"), Contact(email: "r@x.in")]
-    print(contacts.map(c => c.masked()))''', '["a***@shop.in", "r@x.in"]'],
-  ["dict-keyed-by-text-fills-marks", "replace fills each <name> mark from a dict keyed by text, found afresh with a view's find after every change.", "2.18, 2.2, 4.2, 4.4, 1.7", "dict, for, if let, text-builder.view, str-view.find, string.len", "", '''    const values = {"who": "Asha", "day": "Monday"}
+''', '''    const contacts = [Contact(email: "anna@shop.org"), Contact(email: "r@x.org")]
+    print(contacts.map(c => c.masked()))''', '["a***@shop.org", "r@x.org"]'],
+  ["dict-keyed-by-text-fills-marks", "replace fills each <name> mark from a dict keyed by text, found afresh with a view's find after every change.", "2.18, 2.2, 4.2, 4.4, 1.7", "dict, for, if let, text-builder.view, str-view.find, string.len", "", '''    const values = {"who": "Anna", "day": "Monday"}
     let out = TextBuilder("Dear <who>, see you <day>.")
     for (key, value) in values {
         const mark = `<{key}>`
@@ -59,7 +59,7 @@ rows = [
             out.replace(at, at + mark.len(), value)
         }
     }
-    print(out)''', "Dear Asha, see you Monday."],
+    print(out)''', "Dear Anna, see you Monday."],
   ["end-clamped-inside-a-lambda", "replace inside a lambda given to map cuts a date to its year; an end past the text is clamped to it.", "2.18, 3.3, 1.11", "lambda, list.map, text-builder.to_string", "", '''    print(["2026-12-08", "2026"].map(d => {
         let b = TextBuilder(d)
         b.replace(4, 100, "")

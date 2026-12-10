@@ -15,7 +15,7 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["case", "expr", "out", "says"]
 rows = [
-  ["ascii",     'text.nfc("chai")',                     "chai", "Plain ASCII is already in NFC."],
+  ["ascii",     'text.nfc("soda")',                     "soda", "Plain ASCII is already in NFC."],
   ["empty",     '"[" + text.nfc("") + "]"',             "[]",   "Empty text stays empty."],
   ["composed",  'text.nfc("é").len()',                  "1",    "A letter that is already one code point stays one."],
   ["built",     'text.nfc("e" + String(Char(769))).len()', "1", "A letter and an accent joined at run time become one code point."],

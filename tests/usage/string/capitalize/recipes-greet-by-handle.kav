@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: record, dict, string.split, optional, for
-// expect output: Namaste, Asha!
-// expect output: Hello, Ravi!
+// expect output: Bonjour, Anna!
+// expect output: Hello, Liam!
 // expect output: Hello, Lena!
 
 type User {
@@ -22,10 +22,10 @@ fn greeting(user: User, greetings: {String: String}) -> String {
 }
 
 fn main() {
-    const greetings = {"hi": "Namaste", "en": "Hello"}
+    const greetings = {"fr": "Bonjour", "en": "Hello"}
     const users = [
-        User(handle: "asha_k", language: "hi"),
-        User(handle: "ravi_m", language: "en"),
+        User(handle: "anna_k", language: "fr"),
+        User(handle: "liam_m", language: "en"),
         User(handle: "lena", language: "de"),
     ]
     for user in users {

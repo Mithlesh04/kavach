@@ -33,8 +33,8 @@ empty
 short
 long'''],
   ["dict-map-values", "map_values gives a dict keyed by the same text, each value's len in place of the value.", "", "", '''
-    const names = {"asha": "Asha Rao", "ravi": "Ravi"}
-    print(names.map_values(n => n.len()))''', '{"asha": 8, "ravi": 4}'],
+    const names = {"anna": "Anna Lee", "liam": "Liam"}
+    print(names.map_values(n => n.len()))''', '{"anna": 8, "liam": 4}'],
   ["words-in-a-template", "len counts characters, not bytes, for each word, shown in a template.", "", "", '''
     for word in "naïve 日本 ok".words() {
         print(`{word} {word.len()}`)
@@ -53,13 +53,13 @@ fn short_name(name: String) -> String ! NameError {
 }
 
 ''', "", '''
-    print(short_name("Asha") catch _ => "?")
-    print(short_name("Meenakshi") catch e => `{e}`)''', '''
-Asha
+    print(short_name("Anna") catch _ => "?")
+    print(short_name("Anastasia") catch e => `{e}`)''', '''
+Anna
 TooLong(length: 9)'''],
   ["dict-get-optional-chain", "len runs through ?. on a dict's get and on an index of the dict, with ?? for a missing key.", "", "", '''
-    const codes = {"in": "India"}
-    print(codes.get("in")?.len() ?? 0)
+    const codes = {"ke": "Kenya"}
+    print(codes.get("ke")?.len() ?? 0)
     print(codes["us"]?.len() ?? 0)''', '''
 5
 0'''],
@@ -69,6 +69,6 @@ fn total_len(words: [String]) -> Int {
 }
 
 ''', " ! Error", '''
-    const task = spawn total_len(["tea", "chai"])
+    const task = spawn total_len(["tea", "soda"])
     print(try task.wait())''', "7"],
 ]

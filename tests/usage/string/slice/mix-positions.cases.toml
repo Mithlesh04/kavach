@@ -38,10 +38,10 @@ fn sign(amount: String) -> String {
         }
     }''', "port is 80\ndebug has no value"],
   ["dict-key", "is the key looked up in a dict keyed by text, with ?? for a missing one", "", '''
-    const areas = {"080": "Bengaluru", "022": "Mumbai"}
-    for phone in ["0801234", "0225678", "0111111"] {
+    const areas = {"030": "Berlin", "020": "London"}
+    for phone in ["0301234", "0205678", "0111111"] {
         print(areas[phone[:3]] ?? "other")
-    }''', "Bengaluru\nMumbai\nother"],
+    }''', "Berlin\nLondon\nother"],
   ["reversed-in-a-filter", "with a step of -1 is compared with == in a lambda given to filter", "", '''
     const words = ["level", "kavach", "noon"]
     print(words.filter(w => w == w[::-1]))''', '["level", "noon"]'],

@@ -5,8 +5,8 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: 99
+// expect output: 115
 
 fn main() {
-    print(Int("chai"[0]))
+    print(Int("soda"[0]))
 }

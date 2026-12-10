@@ -29,7 +29,7 @@ fn main() {
         food,rice,120
         travel,bus,40
         food,tea,abc
-        food,dal,85
+        food,jam,85
         travel,taxi,300
         `
     const (sums, bad) = totals(csv)

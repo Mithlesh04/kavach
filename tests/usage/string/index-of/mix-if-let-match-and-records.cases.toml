@@ -15,15 +15,15 @@ expect_output = ["{out}"]
 columns = ["case", "about", "decls", "body", "out"]
 rows = [
   ["if-let-in-a-loop", "if let takes the position index_of finds, and the text is cut there; the else branch handles none.", "", '''
-    for email in ["asha@mail.in", "ravi"] {
+    for email in ["anna@mail.io", "liam"] {
         if let at = email.index_of("@") {
             print(`{email[:at]} at {email[at + 1:]}`)
         } else {
             print(`{email}: no domain`)
         }
     }''', '''
-asha at mail.in
-ravi: no domain'''],
+anna at mail.io
+liam: no domain'''],
   ["match-on-the-optional", "A match on index_of's optional has a none arm, a name arm with a guard, and a name arm.", '''
 fn key_of(line: String) -> String {
     match line.index_of("=") {
@@ -41,7 +41,7 @@ port
 empty key
 no key'''],
   ["lines-with-a-default", "?? gives -1 for each line where index_of finds no colon.", "", '''
-    const text = `title: Notes\nbody\nauthor: Asha`
+    const text = `title: Notes\nbody\nauthor: Anna`
     for line in text.lines() {
         print(line.index_of(":") ?? -1)
     }''', '''
@@ -55,7 +55,7 @@ no key'''],
 6
 none'''],
   ["lambda-sort-key", "A lambda given to sort_by orders names by where their first a is, with ?? for a name without one.", "", '''
-    print(["ravi", "asha", "meera"].sort_by(n => n.index_of("a") ?? 99))''', '["asha", "ravi", "meera"]'],
+    print(["liam", "anna", "maria"].sort_by(n => n.index_of("a") ?? 99))''', '["anna", "maria", "liam"]'],
   ["characters-in-a-template", "index_of counts characters, so an accented letter before the part counts once; the position shows in a template.", "", '''
     const drink = "café au lait"
     const pos = drink.index_of("au") ?? -1
@@ -74,8 +74,8 @@ type Url {
 }
 
 ''', '''
-    print(Url(text: "https://a.in").scheme())
-    print(Url(text: "a.in").scheme() ?? "none given")''', '''
+    print(Url(text: "https://a.io").scheme())
+    print(Url(text: "a.io").scheme() ?? "none given")''', '''
 https
 none given'''],
 ]

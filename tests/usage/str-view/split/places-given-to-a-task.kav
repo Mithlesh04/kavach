@@ -13,7 +13,7 @@ fn count_words(line: StrView) -> Int {
 }
 
 fn main() {
-    const text = "masala chai with ginger"
+    const text = "orange soda with ginger"
     const counting = spawn count_words(text.view())
     print(counting.wait() catch 0)
 }

@@ -7,10 +7,10 @@
 // Schema: 1
 // Uses: string.view, str-view.trim, for
 // expect output: id is 42
-// expect output: name is Asha
+// expect output: name is Anna
 
 fn main() {
-    const line = "  id=42, name=Asha  "
+    const line = "  id=42, name=Anna  "
     const fields = line.view().trim().split(", ")
     for f in fields {
         const parts = f.split("=")

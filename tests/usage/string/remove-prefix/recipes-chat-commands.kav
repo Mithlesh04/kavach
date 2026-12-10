@@ -8,7 +8,7 @@
 // Uses: for, continue, string.starts_with, string.split, match, list.get
 // expect output: rolling a d20
 // expect output: commands: roll, help, kick
-// expect output: kicking ravi
+// expect output: kicking liam
 // expect output: unknown command: dance
 
 fn run(command: String) -> String {
@@ -22,7 +22,7 @@ fn run(command: String) -> String {
 }
 
 fn main() {
-    const messages = ["!roll 20", "hello all", "!help", "!kick ravi", "!dance"]
+    const messages = ["!roll 20", "hello all", "!help", "!kick liam", "!dance"]
     for message in messages {
         if not message.starts_with('!') {
             continue

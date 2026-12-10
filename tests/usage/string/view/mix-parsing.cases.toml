@@ -25,10 +25,10 @@ rows = [
         }
     }''', "read /a\nwrite /b\nother /c"],
   ["find-with-if-let", "is searched with find, read with if let, and cut into views on both sides", "", '''
-    const view = "user=asha".view()
+    const view = "user=anna".view()
     if let at = view.find("=") {
         print(view[at + 1:], view[:at].len())
-    }''', "asha 4"],
+    }''', "anna 4"],
   ["lambdas-count-filter-map", "gives parts that lambdas given to count, filter and map read, copied out at the end", "", '''
     const words = "tea milk tiramisu jam".view().split(" ")
     const long_words = words.filter(w => w.len() > 3).map(w => w.to_string())

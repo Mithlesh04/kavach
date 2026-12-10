@@ -9,7 +9,7 @@
 // expect output: example.com
 
 fn main() {
-    const email = "asha@example.com"
+    const email = "anna@example.com"
     const at = email.index_of("@") ?? 0
     const start = at + 1
     print(email[start:])

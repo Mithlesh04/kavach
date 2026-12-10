@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: string.lower
-// expect output: Asha
+// expect output: Anna
 
 fn main() {
-    print("ASHA".lower().capitalize())
+    print("ANNA".lower().capitalize())
 }

@@ -27,7 +27,7 @@ go
 halt
 unknown: jump'''],
   ["into-a-dict-with-if-let", "Lines of key=value fill a dict keyed by text, if let skips the line without =, and get reads a key back.", "", '''
-    const config = `host=a.in\n# note\nport=80`
+    const config = `host=a.io\n# note\nport=80`
     let settings: {String: String} = {:}
     for line in config.lines() {
         if let at = line.index_of("=") {
@@ -36,7 +36,7 @@ unknown: jump'''],
     }
     print(settings)
     print(settings.get("port") ?? "none")''', '''
-{"host": "a.in", "port": "80"}
+{"host": "a.io", "port": "80"}
 80'''],
   ["records-from-lines", "Each line is read into a record or none, with catch on the number; the list of optionals prints whole, and sum reads each through ?.", '''
 type Item {

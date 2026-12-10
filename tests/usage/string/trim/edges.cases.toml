@@ -16,7 +16,7 @@ rows = [
   ["empty",      '"[" + "".trim() + "]"',             "[]",       "Empty text stays empty."],
   ["only-space", '"[" + "   ".trim() + "]"',          "[]",       "Text of only spaces becomes empty."],
   ["inside",     '"[" + " a  b ".trim() + "]"',       "[a  b]",   "Spaces inside the text stay."],
-  ["breaks",     '"[" + `\t\nchai\r\n`.trim() + "]"', "[chai]",   "Tabs, line breaks and carriage returns are white space too."],
-  ["nothing",    '"[" + "chai".trim() + "]"',         "[chai]",   "Text without white space at its ends stays."],
-  ["devanagari", '"[" + " नमस्ते ".trim() + "]"',      "[नमस्ते]", "trim works beside any script."],
+  ["breaks",     '"[" + `\t\nsoda\r\n`.trim() + "]"', "[soda]",   "Tabs, line breaks and carriage returns are white space too."],
+  ["nothing",    '"[" + "soda".trim() + "]"',         "[soda]",   "Text without white space at its ends stays."],
+  ["japanese",   '"[" + " 漢字カタカナ ".trim() + "]"',      "[漢字カタカナ]", "trim works beside any script."],
 ]

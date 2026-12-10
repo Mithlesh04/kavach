@@ -9,5 +9,5 @@
 // expect output: 4
 
 fn main() {
-    print("  chai  ".trim().len())
+    print("  soda  ".trim().len())
 }

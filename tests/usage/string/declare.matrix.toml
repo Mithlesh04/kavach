@@ -12,7 +12,7 @@ fn main() {
     print(drink)
 }
 '''
-expect_output = ["chai"]
+expect_output = ["soda"]
 
 [axes]
 bind = ["let", "const"]
@@ -21,8 +21,8 @@ annot = [
   { name = "written",  code = ": String" },
 ]
 value = [
-  { name = "quoted",    code = '"chai"' },
-  { name = "template",  code = '`chai`' },
-  { name = "converted", code = 'String("chai")' },
-  { name = "joined",    code = '"ch" + "ai"' },
+  { name = "quoted",    code = '"soda"' },
+  { name = "template",  code = '`soda`' },
+  { name = "converted", code = 'String("soda")' },
+  { name = "joined",    code = '"so" + "da"' },
 ]

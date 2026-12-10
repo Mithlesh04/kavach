@@ -17,5 +17,5 @@ rows = [
   ["newline", '`\n`.is_empty()',  "false", "A line break is a character."],
   ["zero",    '"0".is_empty()',   "false", "The text 0 is not empty."],
   ["emoji",   '"😀".is_empty()',   "false", "One emoji is not empty."],
-  ["sliced",  '"chai"[2:2].is_empty()', "true", "A slice from a place to itself is empty."],
+  ["sliced",  '"soda"[2:2].is_empty()', "true", "A slice from a place to itself is empty."],
 ]

@@ -14,5 +14,5 @@ fn masked(email: String) -> String {
 }
 
 fn main() {
-    print(masked("asha@example.com"))
+    print(masked("anna@example.com"))
 }

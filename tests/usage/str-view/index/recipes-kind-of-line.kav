@@ -23,7 +23,7 @@ fn kind(line: StrView) -> String {
 }
 
 fn main() {
-    const config = `# shop\n[prices]\n\nchai = 20`
+    const config = `# shop\n[prices]\n\nsoda = 20`
     for line in config.view().lines() {
         print(kind(line))
     }

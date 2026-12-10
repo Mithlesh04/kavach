@@ -13,9 +13,9 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["case", "expr", "out", "says"]
 rows = [
-  ["no-match",   '"chai".replace("x", "y")',      "chai", "Text without the part comes back as it was."],
+  ["no-match",   '"soda".replace("x", "y")',      "soda", "Text without the part comes back as it was."],
   ["remove",     '"1,299".replace(",", "")',      "1299", "Replacing with empty text removes the part."],
   ["grows",      '"a".replace("a", "aa")',        "aa",   "The new text may hold the old one; it is not replaced again."],
-  ["devanagari", '"नमस्ते".replace("स्ते", "")',   "नम",   "replace works in any script."],
+  ["japanese",   '"漢字カタカナ".replace("カタカナ", "")',   "漢字",   "replace works in any script."],
   ["empty-text", '"[" + "".replace("a", "b") + "]"', "[]", "Empty text stays empty."],
 ]

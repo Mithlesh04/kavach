@@ -6,10 +6,10 @@
 // Source: ai
 // Schema: 1
 // Uses: text-builder.to_string
-// expect output: masala chai
+// expect output: orange soda
 
 fn main() {
-    let b = TextBuilder("chai")
-    b.insert(0, "masala ")
+    let b = TextBuilder("soda")
+    b.insert(0, "orange ")
     print(b.to_string())
 }

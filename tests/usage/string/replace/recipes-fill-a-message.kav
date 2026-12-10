@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: module-constant, dict, for, list
-// expect output: Hello Asha, your order #1042 ships on Monday.
-// expect output: Hello Ravi, your order #1043 ships on Friday.
+// expect output: Hello Anna, your order #1042 ships on Monday.
+// expect output: Hello Liam, your order #1043 ships on Friday.
 
 const message = "Hello [name], your order [order] ships on [day]."
 
@@ -21,8 +21,8 @@ fn fill(values: {String: String}) -> String {
 
 fn main() {
     const orders = [
-        {"name": "Asha", "order": "#1042", "day": "Monday"},
-        {"name": "Ravi", "order": "#1043", "day": "Friday"},
+        {"name": "Anna", "order": "#1042", "day": "Monday"},
+        {"name": "Liam", "order": "#1043", "day": "Friday"},
     ]
     for values in orders {
         print(fill(values))

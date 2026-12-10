@@ -7,8 +7,8 @@
 // Schema: 1
 // Uses: list.map, list.max, string.pad_right, list.join, for
 // expect output: item     | qty | city
-// expect output: notebook | 12  | Pune
-// expect output: pen      | 250 | Kochi
+// expect output: notebook | 12  | Rome
+// expect output: pen      | 250 | Cairo
 
 fn widths(rows: [[String]]) -> [Int] {
     (0..rows[0].len()).map(c => rows.map(r => r[c].len()).max() ?? 0)
@@ -17,8 +17,8 @@ fn widths(rows: [[String]]) -> [Int] {
 fn main() {
     const rows = [
         ["item", "qty", "city"],
-        ["notebook", "12", "Pune"],
-        ["pen", "250", "Kochi"],
+        ["notebook", "12", "Rome"],
+        ["pen", "250", "Cairo"],
     ]
     const sizes = widths(rows)
     for row in rows {

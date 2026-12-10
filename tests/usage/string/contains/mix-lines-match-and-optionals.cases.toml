@@ -43,20 +43,20 @@ refused
 query
 page'''],
   ["lambdas-in-all-and-filter", "Lambdas given to all and filter test each text with contains.", "", '''
-    const emails = ["asha@x.in", "ravi", "meera@y.com"]
+    const emails = ["anna@x.io", "liam", "maria@y.com"]
     print(emails.all(e => e.contains('@')))
     print(emails.filter(e => e.contains('@')))''', '''
 false
-["asha@x.in", "meera@y.com"]'''],
+["anna@x.io", "maria@y.com"]'''],
   ["dict-get-optional-chain", "contains runs through ?. on a dict's get, so a missing key gives the ?? default.", "", '''
-    const notes = {"asha": "likes tea", "ravi": "likes coffee"}
-    for name in ["asha", "ravi", "meera"] {
+    const notes = {"anna": "likes tea", "liam": "likes coffee"}
+    for name in ["anna", "liam", "maria"] {
         const tea = notes.get(name)?.contains("tea") ?? false
         print(`{name}: {tea}`)
     }''', '''
-asha: true
-ravi: false
-meera: false'''],
+anna: true
+liam: false
+maria: false'''],
   ["record-field-in-find", "find tests a record's text field with contains, and ?. reads another field of what it found.", '''
 type Book {
     title: String

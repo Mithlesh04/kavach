@@ -13,5 +13,5 @@ fn vowels(word: String) -> Int {
 }
 
 fn main() {
-    print(vowels("masala"))
+    print(vowels("orange"))
 }

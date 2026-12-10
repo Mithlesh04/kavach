@@ -5,14 +5,14 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: Asha
-// expect output: Ravi
+// expect output: Anna
+// expect output: Liam
 
 fn greet_name(name: String) -> String {
     name.capitalize()
 }
 
 fn main() {
-    print(greet_name("asha"))
-    print(greet_name("Ravi"))
+    print(greet_name("anna"))
+    print(greet_name("Liam"))
 }

@@ -8,13 +8,13 @@ source = "ai"
 uses = "string.view"
 template = '''
 fn main() {
-    const v = "chai".view()
+    const v = "soda".view()
     {wrong}
 }
 '''
 fix = '''
 fn main() {
-    const v = "chai".view()
+    const v = "soda".view()
     {right}
 }
 '''

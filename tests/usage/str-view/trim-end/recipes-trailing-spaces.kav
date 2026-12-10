@@ -6,12 +6,12 @@
 // Source: ai
 // Schema: 1
 // Uses: string.view, str-view.lines
-// expect output: [chai]
+// expect output: [soda]
 // expect output: [  milk]
 // expect output: [sugar]
 
 fn main() {
-    const text = `chai   \n  milk \nsugar`
+    const text = `soda   \n  milk \nsugar`
     for line in text.view().lines() {
         print(`[{line.trim_end()}]`)
     }

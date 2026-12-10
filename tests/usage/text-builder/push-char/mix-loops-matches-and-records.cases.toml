@@ -37,13 +37,13 @@ rows = [
     }
     print(out)''', "pin_****"],
   ["words-loop-with-if-let", "push_char adds each word's first character, read with if let from first, and the builder in a template is made upper case.", "2.18, 4.2, 1.7, 14.2", "string.words, for, if let, list.first, string.chars, string.upper", "", '''    let initials = TextBuilder()
-    for word in "asha kumari rao".words() {
+    for word in "anna louise lee".words() {
         if let first = word.chars().first() {
             initials.push_char(first)
             initials.push_char('.')
         }
     }
-    print(`{initials}`.upper())''', "A.K.R."],
+    print(`{initials}`.upper())''', "A.L.L."],
   ["while-loop-backwards", "push_char in a while loop that counts down writes a text backwards, one character at a time, ï as one.", "2.18, 4.5, 2.19, 14.2", "while, string.len, string.index, operator.compound-assignment", "", '''    const word = "naïve"
     let out = TextBuilder()
     let i = word.len()

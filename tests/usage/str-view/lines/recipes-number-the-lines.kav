@@ -11,7 +11,7 @@
 // expect output: 003 | }
 
 fn main() {
-    const source = `fn main() {\n    print("hi")\n}`
+    const source = `fn main() \{\n    print("hi")\n}`
     for (i, line) in source.view().lines().enumerate() {
         const number = `{i + 1}`.pad_left(3, '0')
         print(`{number} | {line}`)

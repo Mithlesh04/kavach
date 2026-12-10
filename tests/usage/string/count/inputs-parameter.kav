@@ -12,5 +12,5 @@ fn times(text: String, word: String) -> Int {
 }
 
 fn main() {
-    print(times("tea or chai or coffee", "or"))
+    print(times("tea or soda or coffee", "or"))
 }

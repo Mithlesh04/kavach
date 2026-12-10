@@ -13,5 +13,5 @@ fn capitals(text_in: String) -> Int {
 }
 
 fn main() {
-    print(capitals("New Delhi"))
+    print(capitals("Old Lisbon"))
 }

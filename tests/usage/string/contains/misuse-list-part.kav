@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     print(["tea", "chai"].any(w => "masala chai".contains(w)))
+//     print(["tea", "soda"].any(w => "orange soda".contains(w)))
 // expect compile error
 
 fn main() {
-    print("masala chai".contains(["tea", "chai"]))     // error: type-mismatch
+    print("orange soda".contains(["tea", "soda"]))     // error: type-mismatch
 }

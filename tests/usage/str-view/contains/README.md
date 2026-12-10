@@ -13,7 +13,7 @@
 | n/a | chain | | It gives a `Bool`, which has no methods to chain; the nest case uses it in a condition |
 | n/a | places | | A method call is an expression and goes wherever its view does; the places cases show a view in a task, a lambda and a list |
 | n/a | mix | | Nothing it does depends on another feature; the recipes combine it with others |
-| [edges.cases.toml](../edges.cases.toml) | edges | positive, 2 rows `contains-…` | past the end of a slice, Devanagari |
+| [edges.cases.toml](../edges.cases.toml) | edges | positive, 2 rows `contains-…` | past the end of a slice, Japanese |
 | [misuse.cases.toml](../misuse.cases.toml) | misuse | negative, row `contains` | a list of texts |
 | n/a | fails | | It never fails (2.18) |
 | [recipes-error-lines-of-a-log](../lines/recipes-error-lines-of-a-log.kav) | recipes | positive | ERROR lines found in a log |

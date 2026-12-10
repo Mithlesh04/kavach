@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: union, match, string.len, list.map, for
-// expect output: Valid(digits: "0225550142")
-// expect output: Valid(digits: "9876543210")
+// expect output: Valid(digits: "4155550142")
+// expect output: Valid(digits: "2079460958")
 // expect output: Invalid(length: 5)
 
 type Phone = Valid(digits: String) | Invalid(length: Int)
@@ -22,8 +22,8 @@ fn clean(typed: String) -> Phone {
 
 fn main() {
     const typed = [
-        "(022) 555-0142",
-        "98 765 43210",
+        "(415) 555-0142",
+        "20 7946 0958",
         "555-01",
     ]
     for phone in typed.map(clean) {

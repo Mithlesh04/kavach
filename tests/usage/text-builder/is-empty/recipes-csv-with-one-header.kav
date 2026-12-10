@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: record, list.filter, for, text-builder.push, text-builder.push_char
 // expect output: id,customer,total
-// expect output: 1,Asha,120
+// expect output: 1,Anna,120
 // expect output: 3,Lena,300
 
 type Order {
@@ -31,8 +31,8 @@ fn export(orders: [Order]) -> TextBuilder {
 
 fn main() {
     const orders = [
-        Order(id: 1, customer: "Asha", total: 120, paid: true),
-        Order(id: 2, customer: "Ravi", total: 40, paid: false),
+        Order(id: 1, customer: "Anna", total: 120, paid: true),
+        Order(id: 2, customer: "Liam", total: 40, paid: false),
         Order(id: 3, customer: "Lena", total: 300, paid: true),
     ]
     print(export(orders), end: "")

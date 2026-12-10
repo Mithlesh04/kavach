@@ -5,9 +5,9 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: chai
+// expect output: soda
 
 fn main() {
-    const b = TextBuilder("chai")
+    const b = TextBuilder("soda")
     print(b.to_string())
 }

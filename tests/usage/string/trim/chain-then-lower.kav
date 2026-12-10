@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: string.lower
-// expect output: [masala chai]
+// expect output: [orange soda]
 
 fn main() {
-    print("[" + "  Masala Chai  ".trim().lower() + "]")
+    print("[" + "  Orange Soda  ".trim().lower() + "]")
 }

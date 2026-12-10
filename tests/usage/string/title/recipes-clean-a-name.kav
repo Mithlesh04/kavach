@@ -6,12 +6,12 @@
 // Source: ai
 // Schema: 1
 // Uses: string.words, list.join
-// expect output: Asha Rani
+// expect output: Anna Rose
 
 fn clean_name(raw: String) -> String {
     raw.words().join(" ").title()
 }
 
 fn main() {
-    print(clean_name("  aSHA   rani "))
+    print(clean_name("  aNNA   rose "))
 }

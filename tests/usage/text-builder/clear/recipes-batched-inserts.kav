@@ -6,12 +6,12 @@
 // Source: ai
 // Schema: 1
 // Uses: tuple, list.enumerate, for, if, text-builder.push, text-builder.is_empty
-// expect output: INSERT INTO people VALUES ('Asha', 31), ('Ravi', 27);
+// expect output: INSERT INTO people VALUES ('Anna', 31), ('Liam', 27);
 // expect output: INSERT INTO people VALUES ('Lena', 45), ('Tom', 19);
 // expect output: INSERT INTO people VALUES ('Mia', 52);
 
 fn main() {
-    const rows = [("Asha", 31), ("Ravi", 27), ("Lena", 45), ("Tom", 19), ("Mia", 52)]
+    const rows = [("Anna", 31), ("Liam", 27), ("Lena", 45), ("Tom", 19), ("Mia", 52)]
     let sql = TextBuilder()
     let in_batch = 0
     for (i, (name, age)) in rows.enumerate() {

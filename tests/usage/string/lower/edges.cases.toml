@@ -14,10 +14,10 @@ expect_output = ["{out}"]
 columns = ["case", "expr", "out", "says"]
 rows = [
   ["empty",    '"[" + "".lower() + "]"', "[]",     "Empty text stays empty."],
-  ["already",  '"chai".lower()',         "chai",   "Small letters stay as they are."],
+  ["already",  '"soda".lower()',         "soda",   "Small letters stay as they are."],
   ["accent",   '"ÉCLAIR".lower()',       "éclair", "Accented capitals get their small letters."],
   ["greek",    '"ΑΒΓ".lower()',          "αβγ",    "Greek capitals get their small letters."],
   ["cyrillic", '"ЖАР".lower()',          "жар",    "Cyrillic capitals get their small letters."],
   ["marks",    '"A1-B2".lower()',        "a1-b2",  "Digits and marks stay."],
-  ["no-case",  '"नमस्ते".lower()',        "नमस्ते", "A script with no case stays as it is."],
+  ["no-case",  '"漢字カタカナ".lower()',        "漢字カタカナ", "A script with no case stays as it is."],
 ]

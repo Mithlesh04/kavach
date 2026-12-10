@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: record, string.slice, string.lines, catch, for
-// expect output: Row(name: "Asha", city: "Pune", age: 31)
-// expect output: Row(name: "Ravi", city: "Kochi", age: 27)
-// expect output: Row(name: "Lena Rao", city: "Delhi", age: 45)
+// expect output: Row(name: "Anna", city: "Rome", age: 31)
+// expect output: Row(name: "Liam", city: "Cairo", age: 27)
+// expect output: Row(name: "Lena Lee", city: "Paris", age: 45)
 
 type Row {
     name: String
@@ -25,9 +25,9 @@ fn read_row(line: String) -> Row {
 
 fn main() {
     const file = `
-        Asha      Pune      31
-        Ravi      Kochi     27
-        Lena Rao  Delhi     45
+        Anna      Rome      31
+        Liam      Cairo     27
+        Lena Lee  Paris     45
         `
     for line in file.lines() {
         print(read_row(line))

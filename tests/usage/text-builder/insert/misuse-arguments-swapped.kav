@@ -6,11 +6,11 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     b.insert(0, "masala ")
+//     b.insert(0, "orange ")
 // expect compile error
 
 fn main() {
-    let b = TextBuilder("chai")
-    b.insert("masala ", 0)          // error: type-mismatch
+    let b = TextBuilder("soda")
+    b.insert("orange ", 0)          // error: type-mismatch
     print(b.to_string())
 }

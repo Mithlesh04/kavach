@@ -6,11 +6,11 @@
 // Source: ai
 // Schema: 1
 // Uses: string.view, text-builder.to_string
-// expect output: Asha Rao, 4
+// expect output: Anna Lee, 4
 
 fn main() {
-    const name = "Asha"
-    const raw = "  Rao  "
+    const name = "Anna"
+    const raw = "  Lee  "
     let out = TextBuilder()
     out.push(name)
     out.push(" ")

@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: record, string.chars, list.filter, list.any, char.is_letter, for
-// expect output: asha: fine
-// expect output: ravi: shouting
+// expect output: anna: fine
+// expect output: liam: shouting
 // expect output: lena: shouting
 // expect output: tom: fine
 
@@ -23,8 +23,8 @@ fn is_shouting(m: Message) -> Bool {
 
 fn main() {
     const messages = [
-        Message(author: "asha", text: "Hello there"),
-        Message(author: "ravi", text: "WHY IS THIS BROKEN"),
+        Message(author: "anna", text: "Hello there"),
+        Message(author: "liam", text: "WHY IS THIS BROKEN"),
         Message(author: "lena", text: "OK 👍"),
         Message(author: "tom", text: "123 456"),
     ]

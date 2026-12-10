@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: record, list.filter, list.join, lambda, for
-// expect output: Asha Rao
-// expect output: Ravi K. Menon
+// expect output: Anna Lee
+// expect output: Liam K. Moore
 // expect output: Lena
 
 type Person {
@@ -22,8 +22,8 @@ type Person {
 
 fn main() {
     const people = [
-        Person(first: "Asha", last: "Rao"),
-        Person(first: "Ravi", middle: "K.", last: "Menon"),
+        Person(first: "Anna", last: "Lee"),
+        Person(first: "Liam", middle: "K.", last: "Moore"),
         Person(first: "Lena"),
     ]
     for person in people {

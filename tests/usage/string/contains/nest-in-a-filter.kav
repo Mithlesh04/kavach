@@ -9,5 +9,5 @@
 // expect output: ["lemon tea", "tea"]
 
 fn main() {
-    print(["chai", "lemon tea", "coffee", "tea"].filter(d => d.contains("tea")))
+    print(["soda", "lemon tea", "coffee", "tea"].filter(d => d.contains("tea")))
 }
