@@ -14,7 +14,7 @@ template = '''
 expect_output = ["{out}"]
 columns = ["case", "about", "spec", "uses", "decls", "body", "out"]
 rows = [
-  ["while-loop-from-the-end", "remove takes out each white space character in a while loop that counts down, so the positions not yet read stay right.", "2.18, 4.5, 14.2, 2.19", "while, if, string.len, string.index, char.is_whitespace, operator.compound-assignment", "", '''    const phone = "98 450 12 345"
+  ["while-loop-from-the-end", "remove takes out each white space character in a while loop that counts down, so the positions not yet read stay right.", "2.18, 4.5, 14.2, 2.19", "while, if, string.len, string.index, char.is_whitespace, operator.compound-assignment", "", '''    const phone = "20 79 46 09 58"
     let out = TextBuilder(phone)
     let i = phone.len()
     while i > 0 {
@@ -23,7 +23,7 @@ rows = [
             out.remove(i, i + 1)
         }
     }
-    print(out)''', "9845012345"],
+    print(out)''', "2079460958"],
   ["match-on-an-optional-gives-the-end", "remove takes an end that a match on index_of's Int? gives: 0 for none, past the label for a value.", "2.18, 4.3, 2.7, 14.2", "match, string.index_of, text-builder.to_string, for", '''fn strip_label(line: String) -> String {
     let out = TextBuilder(line)
     const end = match line.index_of(": ") {

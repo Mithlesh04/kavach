@@ -6,12 +6,12 @@
 // Source: ai
 // Schema: 1
 // Uses: string.chars, list.filter, list.join
-// expect output: 919845012345
+// expect output: 442079460958
 
 fn digits_of(phone: String) -> String {
     phone.chars().filter(c => c.is_digit()).join("")
 }
 
 fn main() {
-    print(digits_of("+91 98450-12345"))
+    print(digits_of("+44 2079-460958"))
 }

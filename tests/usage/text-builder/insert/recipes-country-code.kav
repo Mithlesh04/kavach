@@ -6,18 +6,18 @@
 // Source: ai
 // Schema: 1
 // Uses: string.starts_with, text-builder.to_string
-// expect output: +91 98450 12345
+// expect output: +44 20 7946 0958
 // expect output: +1 555 0100
 
 fn with_code(phone: String) -> String {
     let b = TextBuilder(phone)
     if not phone.starts_with("+") {
-        b.insert(0, "+91 ")
+        b.insert(0, "+44 ")
     }
     b.to_string()
 }
 
 fn main() {
-    print(with_code("98450 12345"))
+    print(with_code("20 7946 0958"))
     print(with_code("+1 555 0100"))
 }

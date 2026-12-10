@@ -12,5 +12,5 @@ fn is_code(text: String) -> Bool {
 }
 
 fn main() {
-    print(Set.of("INR", "USD", "EURO").all(is_code))
+    print(Set.of("GBP", "USD", "EURO").all(is_code))
 }

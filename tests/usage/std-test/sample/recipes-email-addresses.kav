@@ -13,12 +13,12 @@ type Email: Sample {
     invariant value.contains("@")
 
     fn sample(gen: Gen) -> Email {
-        Email(value: `{gen.word()}@{gen.pick(["example.com", "test.in"])}`)
+        Email(value: `{gen.word()}@{gen.pick(["example.com", "test.io"])}`)
     }
 }
 
 fn domain(e: Email) -> String
-    ensure result == "example.com" or result == "test.in"
+    ensure result == "example.com" or result == "test.io"
 {
     e.value.split("@").last() ?? ""
 }

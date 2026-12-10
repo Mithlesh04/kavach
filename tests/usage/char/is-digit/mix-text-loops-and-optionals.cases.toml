@@ -43,7 +43,7 @@ rows = [
   ["find-with-a-default", "is_digit on each text's first character is the test of find, with ?? for when none passes.", "14.2, 2.7, 2.19", "list.find, string.index, lambda, operator.default", "", '''    const codes = ["abc", "x9", "7up", "42"]
     print(codes.find(c => c[0].is_digit()) ?? "none")
     print(["abc"].find(c => c[0].is_digit()) ?? "none")''', "7up\nnone"],
-  ["dict-keyed-by-text", "is_digit counts the digits of each phone number in a dict keyed by name, shown in a template.", "14.2, 2.2, 4.4, 1.7", "dict, for, list.count, string.chars, lambda", "", '''    const phones = {"anna": "+91 98450", "liam": "n/a"}
+  ["dict-keyed-by-text", "is_digit counts the digits of each phone number in a dict keyed by name, shown in a template.", "14.2, 2.2, 4.4, 1.7", "dict, for, list.count, string.chars, lambda", "", '''    const phones = {"anna": "+44 20794", "liam": "n/a"}
     for (name, phone) in phones {
         const digits = phone.chars().count(c => c.is_digit())
         print(`{name}: {digits} digits`)
