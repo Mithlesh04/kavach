@@ -85,6 +85,8 @@ Most of `std.fs`'s calls are waits too (14.3):
 - a file read at any offset: `fs.open`, and its reader's `read_at` and `size` (`read_at` with `from_end: true` waits twice: for the size, then for the read);
 - a writer's `fs.create_writer` and `finish`.
 
+`std.app`'s dialogs (14.30) wait the same way, for the person.
+
 The call runs on a small pool of threads the runtime keeps, and its task waits for it while other tasks take their turns, so a slow disk, a network drive or a pipe holds up only the task that uses it (a maintainer chose a pool of threads over io_uring and IOCP, 2026-12-06). The tasks that are ready when the call starts take their turns first, however quick the call, so the order doesn't hang on the disk's speed:
 
 ```kavach

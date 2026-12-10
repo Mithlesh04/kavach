@@ -110,11 +110,14 @@ crate::rt_data::entry!(kv_rt_app, |op, a, b, c, code, _line| {
     }
 });
 
-// `a` is which dialog, `b` its title and `c` its text (both owned).
-crate::rt_data::entry!(kv_rt_dialog, |_op, a, b, c, code, _line| {
+// `a` is which dialog, `b` its title and `c` its text (both owned). The
+// dialog waits on the runtime's pool, as a file call does, so the other
+// tasks go on meanwhile (spec 14.30, 9.7).
+crate::rt_data::entry!(kv_rt_dialog, |_op, a, b, c, code, line| {
     if let Some(cancelled) = crate::rt_fake_window::dialog(b, c, code) {
         return cancelled;
     }
     let (title, text) = (take(b), take(c));
-    new_str(kavach_runtime_dialog::show(a, &title, &text), type_of(code))
+    let show = move || kavach_runtime_dialog::show(a, &title, &text);
+    new_str(crate::rt_waits::off_worker(line, show), type_of(code))
 });

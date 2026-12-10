@@ -99,6 +99,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/watch_files.rs` | `kavach run --watch` runs again when a file the program read changes, not one it wrote, interpreted and natively; `--hot` runs again when an embedded file changes; each saying which file (spec 10.5) |
 | `tests/record_replay.rs` | `kavach run --replay` prints what the recorded run printed though the variables and files changed, and stops where the program asks something else (spec 10.18) |
 | `tests/fs_map.rs` | `fs.map` in native code maps the file instead of reading it (spec 14.3) |
+| `tests/dialogs.rs` | On Windows, a program's other tasks go on while a `std.app` dialog is open; PowerShell closes the dialog through UI Automation, interpreted and natively; run by hand on a desktop (spec 14.30) |
 | `tests/accessibility.rs` | On Windows, PowerShell reads a window's accessibility tree through UI Automation, finds the button the program named and invokes it, and the program gets `AccessAction`, interpreted and natively; run by hand on a desktop (spec 14.22.8) |
 | `tests/app.rs` | `std.app`: a program's folders, and a crash report naming the functions that were running (spec 14.30) |
 | `tests/app_folder.rs` | `app.folder()`: the package's root under `kavach run` and `run --native`, from any folder, and a built program's executable's folder (spec 14.30) |

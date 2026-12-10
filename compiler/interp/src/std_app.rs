@@ -12,12 +12,13 @@
 
 use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};
+use kavach_ast::Span;
 use kavach_runtime_core::app::{self, Kind};
 
 impl<'a> Interp<'a> {
     /// `app.dir_id`, `folder_id`, `crash_id`, `dialog_id`, `machine_text_id`,
     /// `keep_awake_id`, `open_id`, `notify_id` and the `secret_..._id` calls.
-    pub(crate) fn app_call(&mut self, name: &str, args: &[Value<'a>]) -> Eval<'a> {
+    pub(crate) fn app_call(&mut self, name: &str, args: &[Value<'a>], span: Span) -> Eval<'a> {
         let int = |i: usize| match args.get(i) {
             Some(Value::Int(n, _)) => *n as i64,
             _ => 0,
@@ -123,9 +124,13 @@ impl<'a> Interp<'a> {
                 Ok(()) => Value::Unit,
                 Err(why) => return Err(fail(self, why)),
             },
+            // The dialog waits on the runtime's pool, as a file call does,
+            // so the other tasks go on meanwhile (spec 14.30, 9.7).
             #[cfg(feature = "system")]
             _ => {
-                let got = kavach_runtime_dialog::show(int(0), &text(1), &text(2));
+                let (which, title, asked) = (int(0), text(1), text(2));
+                let show = move || kavach_runtime_dialog::show(which, &title, &asked);
+                let got = self.off_worker(span, show)?;
                 self.str_value(&got)
             }
             // A build without dialogs refused the call (`left_out.rs`).

@@ -76,6 +76,7 @@ const photo = app.open_file("Choose a photo", filters: [images])
 
 - `AppError` is `Unavailable(reason: String)`: the system gives no such folder (no home folder, as for some services), or it can't be made; for `app.open`, the link or file can't be opened (below). A `name` must be one plain folder name, the same on every system: one that is empty, `.` or `..`, or holds `/`, `\` or `:`, is `Unavailable` too, so `app.data_dir("../saves")` and `app.data_dir("D:saves")` fail.
 - A dialog gives a path the person chose; reading or writing it still needs `Fs` (8.1).
+- A dialog waits as a file call on the runtime's pool does (9.7): only the task that shows it waits. The program's other tasks go on while it is open, and its windows keep drawing and getting events.
 - On a machine with no screen a dialog gives `none`, or `false` for `confirm`.
 - On the fake file system (11.5; `with Fs = fake` in a `test` block, 11.8), a folder is the path `/fake/data/name` (or `config`, `cache`) and none is made, and `crash_reports` writes nothing.
 - Under `kavach test`, with `Window` faked (11.5), a dialog shows nothing and the person cancels: `none`, or `false` for `confirm`.

@@ -148,7 +148,7 @@ impl<'a> Interp<'a> {
             "image" => return self.image_call(name, &args, span),
             "font" => return self.font_call(name, &args, span),
             "app" if name.starts_with("tray_") => return self.tray_call(name, &args, span),
-            "app" => return self.app_call(name, &args),
+            "app" => return self.app_call(name, &args, span),
             // The calling thread's priority (spec 9.9): a request the
             // system may refuse, and none in a build without its parts.
             "tasks" if name == "set_priority_id" => {
