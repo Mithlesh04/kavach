@@ -34,6 +34,9 @@ static WORKERS: AtomicUsize = AtomicUsize::new(0);
 thread_local! {
     /// The worker this thread is, once it says (`set_this_worker`).
     static WORKER: Cell<usize> = const { Cell::new(usize::MAX) };
+    /// Whether this thread is the scheduler's, waiting on its worker's
+    /// queue (`io_idle`): the wakers its events run need no notify.
+    static ON_QUEUE: Cell<bool> = const { Cell::new(false) };
 }
 
 /// Tasks run on `n` workers (decision 0049).
@@ -134,8 +137,13 @@ impl Scheduler {
         };
         if self.shards.len() == 1 {
             // Under the lock: the thread either hasn't checked yet, or
-            // waits.
-            self.shards[0].turn.notify_all();
+            // waits. Not from the scheduler's own wait on the queue:
+            // that thread is awake, and no other one waits on `turn`
+            // while it is there. A notify costs a system call even when
+            // no one waits.
+            if !ON_QUEUE.get() {
+                self.shards[0].turn.notify_all();
+            }
             return;
         }
         drop(st);
@@ -155,7 +163,9 @@ impl Scheduler {
             return (st, false);
         };
         drop(st);
+        ON_QUEUE.set(true);
         (q.idle)(worker, timeout);
+        ON_QUEUE.set(false);
         (self.lock(worker), true)
     }
 }
