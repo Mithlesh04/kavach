@@ -234,6 +234,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0232](0232-streams-the-runtime-makes.md) | Streams the runtime makes: `fs.lines`/`fs.chunks` give `Stream<String>`/`Stream<Bytes>` (`Lines`, `Chunks` go); `r.body_chunks()` over a std-only hook `net.pieces_id(next)`; `json.items<T>` cut by one shared splitter, each item decoded as `json.decode`; `min`/`max` on a stream keep one item; broken arrays panic until failed reads reach `try` | Proposed |
 | [0238](0238-scripting-frames-and-pads.md) | Scripting a test's window: `fake(frames: [[Event]])` gives several events a frame, beside `events:`; `input.pads()` follows the scripted pad events; one fake window for both engines in `kavach_runtime_core`, the script worked out in the interpreter and handed to native tests in a file; `time.freeze` in native tests | Proposed |
 | [0246](0246-http-serving-helpers.md) | std.http's serving helpers: functions a handler calls, not a server that decides | Proposed |
+| [0248](0248-http-tests-and-live-connections.md) | HTTP test helpers (`http.call`, `http.test_server` scoped to a block, 9.2), `r.body_chunks()` as a channel the server fills one piece ahead, a response's `stream` as `Stream<Bytes>`, an event client that reconnects with `last-event-id`, WebSocket subprotocols, `Origin` check by default, close codes and pings | Proposed |
 
 ## Open decisions
 
