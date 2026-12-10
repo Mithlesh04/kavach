@@ -1,0 +1,30 @@
+// Item: str-view.index
+// Category: recipes
+// About: An id is valid when its last character, read with v[#1], is the check digit worked out from the others.
+// Spec: 2.18, 2.19, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, str-view.trim, str-view.slice, catch, for, if, return, string.index, string.trim
+// expect output: 12340: valid
+// expect output: 7071: invalid
+// expect output: 9919: valid
+
+fn valid(id: String) -> Bool {
+    const v = id.view().trim()
+    if v.len() < 2 {
+        return false
+    }
+    let sum = 0
+    for i in 0..v.len() - 1 {
+        sum += Int(v[i:i + 1]) catch 0
+    }
+    v[#1] == "0123456789"[sum % 10]
+}
+
+fn main() {
+    for id in ["12340", "7071", " 9919 "] {
+        const state = if valid(id) { "valid" } else { "invalid" }
+        print(`{id.trim()}: {state}`)
+    }
+}

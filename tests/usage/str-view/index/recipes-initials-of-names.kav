@@ -1,0 +1,27 @@
+// Item: str-view.index
+// Category: recipes
+// About: The first character of each word of a name, read with v[0], makes its initials; the empty parts between double spaces are skipped.
+// Spec: 2.18, 2.19, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, str-view.trim, str-view.split, str-view.is_empty, list.push, list.join, for
+// expect output: A.R
+// expect output: m.k.l
+// expect output: O
+
+fn initials(name: String) -> String {
+    let out: [Char] = []
+    for part in name.view().trim().split(" ") {
+        if not part.is_empty() {
+            out.push(part[0])
+        }
+    }
+    out.join(".")
+}
+
+fn main() {
+    for name in ["Anna Ruiz", "  maria  k  lopez ", "Omar"] {
+        print(initials(name))
+    }
+}

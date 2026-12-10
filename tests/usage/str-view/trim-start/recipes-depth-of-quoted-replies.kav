@@ -1,0 +1,25 @@
+// Item: str-view.trim_start
+// Category: recipes
+// About: Each mail line's quote depth is how many > marks start it, with spaces allowed before and between them.
+// Spec: 2.18, 2.19, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, str-view.lines, str-view.starts_with, str-view.slice, while, list.map, list.max, operator.default
+// expect output: depths: [2, 1, 0, 2], deepest 2
+
+fn depth(line: StrView) -> Int {
+    let v = line.trim_start()
+    let n = 0
+    while v.starts_with(">") {
+        n += 1
+        v = v[1:].trim_start()
+    }
+    n
+}
+
+fn main() {
+    const mail = `> > old question\n> answer\nnew reply\n   >> nested`
+    const depths = mail.view().lines().map(l => depth(l))
+    print(`depths: {depths}, deepest {depths.max() ?? 0}`)
+}

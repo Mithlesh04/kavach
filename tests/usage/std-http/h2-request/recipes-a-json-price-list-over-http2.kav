@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: std.http.serve, std.http.json_response, std.json.of, std.json.decode, std.net.listen, std.net.connect, record, list.sum, list.filter, if, return
 // Needs: net
-// expect output: 3 items, 75 rupees in all, 2 under 30
+// expect output: 3 items, 75 euros in all, 2 under 30
 
 use std.http
 use std.http.h2
@@ -16,14 +16,14 @@ use std.net
 
 type Price {
     item: String
-    rupees: Int
+    euros: Int
 }
 
 fn prices(r: Request) -> Response {
     http.json_response(200, json.of([
-        Price(item: "tea", rupees: 20),
-        Price(item: "cake", rupees: 45),
-        Price(item: "pen", rupees: 10),
+        Price(item: "tea", euros: 20),
+        Price(item: "cake", euros: 45),
+        Price(item: "pen", euros: 10),
     ]))
 }
 
@@ -41,6 +41,6 @@ fn main() ! Error {
         return
     }
     const list = try json.decode<[Price]>(reply.body.text() ?? "[]")
-    const cheap = list.filter(p => p.rupees < 30).len()
-    print(`{list.len()} items, {list.sum(p => p.rupees)} rupees in all, {cheap} under 30`)
+    const cheap = list.filter(p => p.euros < 30).len()
+    print(`{list.len()} items, {list.sum(p => p.euros)} euros in all, {cheap} under 30`)
 }

@@ -25,4 +25,5 @@
 | [recipes-first-overdue-invoice](recipes-first-overdue-invoice.kav) | recipes | positive | the first late invoice, found early |
 | [a-result-that-always-breaks-an-ensure](../../../conformance/07-contracts/a-result-that-always-breaks-an-ensure.kav) | stages | conformance | a known value returned that breaks an `ensure` is a compile error |
 | [a-result-the-compiler-cant-know-is-checked-when-it-runs](../../../conformance/07-contracts/a-result-the-compiler-cant-know-is-checked-when-it-runs.kav) | stages | conformance | a returned value the compiler can't know is checked while running |
-| n/a | layout | | made by the tool from other cases |
+| [layout.matrix.toml](layout.matrix.toml) | layout | positive; matrix, pairwise | the value over lines (parentheses, a method on the next line, `??` at a line's end, a list, an `if`) or after comments × every type |
+| [layout-a-line-break-after-return](layout-a-line-break-after-return.kav) | layout | positive | a `return` alone on its line: the call below it is not its value and never runs |

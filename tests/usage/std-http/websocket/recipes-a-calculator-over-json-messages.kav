@@ -1,0 +1,69 @@
+// Item: std.http.websocket
+// Category: recipes
+// About: A WebSocket session reads JSON commands, adds or multiplies their numbers by a match on the operation, and answers each with a JSON result; a message that isn't a command gets an error.
+// Spec: 14.11, 2.12, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.websocket_connect, std.json.stringify, std.json.decode, std.net.listen, record, match, catch, list.sum, while, for
+// Needs: net
+// expect output: {"result":10}
+// expect output: {"result":24}
+// expect output: {"error":"not a command"}
+
+use std.http
+use std.json
+use std.net
+
+type Command {
+    op: String
+    numbers: [Int]
+}
+
+type Answer {
+    result: Int
+}
+
+type Problem {
+    error: String
+}
+
+fn reply_to(text: String) -> String {
+    const command = json.decode<Command>(text) catch _ => return json.stringify(Problem(error: "not a command"))
+    match command.op {
+        "add" => json.stringify(Answer(result: command.numbers.sum(n => n))),
+        "multiply" => {
+            let product = 1
+            for n in command.numbers {
+                product *= n
+            }
+            json.stringify(Answer(result: product))
+        },
+        _ => json.stringify(Problem(error: `no operation {command.op}`)),
+    }
+}
+
+fn calculator(r: Request) -> Response {
+    http.websocket(r, ws => {
+        while true {
+            match (try ws.receive()) ?? break {
+                WsMessage.Text(text) => try ws.send_text(reply_to(text)),
+                WsMessage.Binary(_) => try ws.send_text(json.stringify(Problem(error: "send text"))),
+            }
+        }
+    })
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, calculator)
+    const ws = try http.websocket_connect(`ws://{listener.address()}/calc`)
+    for command in [`\{"op":"add","numbers":[1,2,3,4]}`, `\{"op":"multiply","numbers":[2,3,4]}`, "hello"] {
+        try ws.send_text(command)
+        match (try ws.receive()) ?? WsMessage.Text(text: "no answer") {
+            WsMessage.Text(text) => print(text),
+            WsMessage.Binary(_) => print("binary"),
+        }
+    }
+    ws.close()
+}

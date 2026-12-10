@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: std.http.serve, std.http.read_json, std.http.json_response, std.http.text, std.json.of, std.net.listen, record, list.sum, catch
 // Needs: net
-// expect output: 3 items, 85 rupees
+// expect output: 3 items, 85 euros
 
 use std.http
 use std.json
@@ -21,12 +21,12 @@ type Line {
 
 type Total {
     items: Int
-    rupees: Int
+    euros: Int
 }
 
 fn price(r: Request) -> Response {
     const lines = http.read_json<[Line]>(r) catch _ => return http.text(400, "not a cart")
-    http.json_response(200, json.of(Total(items: lines.sum(l => l.qty), rupees: lines.sum(l => l.qty * l.price))))
+    http.json_response(200, json.of(Total(items: lines.sum(l => l.qty), euros: lines.sum(l => l.qty * l.price))))
 }
 
 fn main() ! Error {
@@ -34,5 +34,5 @@ fn main() ! Error {
     const _server = spawn http.serve(listener, price)
     const cart = [Line(item: "tea", qty: 2, price: 20), Line(item: "cake", qty: 1, price: 45)]
     const total = try http.post_json<Total>(`http://{listener.address()}/price`, json.of(cart))
-    print(`{total.items} items, {total.rupees} rupees`)
+    print(`{total.items} items, {total.euros} euros`)
 }

@@ -1,0 +1,33 @@
+// Item: str-view.is_empty
+// Category: recipes
+// About: A text's paragraphs are found between blank lines, a line of only spaces counting as blank, and their sizes listed.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, str-view.lines, str-view.trim, for, if, list.push
+// expect output: 3 paragraphs of [2, 1, 3] lines
+
+fn paragraphs(text: String) -> [Int] {
+    let sizes: [Int] = []
+    let current = 0
+    for line in text.view().lines() {
+        if line.trim().is_empty() {
+            if current > 0 {
+                sizes.push(current)
+            }
+            current = 0
+        } else {
+            current += 1
+        }
+    }
+    if current > 0 {
+        sizes.push(current)
+    }
+    sizes
+}
+
+fn main() {
+    const sizes = paragraphs(`one\ntwo\n\n   \nthree\n\nfour\nfive\nsix`)
+    print(`{sizes.len()} paragraphs of {sizes} lines`)
+}

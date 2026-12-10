@@ -17,4 +17,6 @@
 | [misuse.cases.toml](../misuse.cases.toml) | misuse | negative, row `trim-start` | a count given |
 | n/a | fails | | It never fails (2.18) |
 | [recipes-indent-of-each-line](recipes-indent-of-each-line.kav) | recipes | positive | the indent of each line |
+| [recipes-commands-from-a-transcript](recipes-commands-from-a-transcript.kav) | recipes | positive | commands picked from a transcript |
+| [recipes-depth-of-quoted-replies](recipes-depth-of-quoted-replies.kav) | recipes | positive | how deep each reply is quoted |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (2.18) |

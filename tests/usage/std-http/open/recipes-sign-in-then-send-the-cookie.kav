@@ -30,7 +30,7 @@ fn main() ! Error {
     const _server = spawn http.serve(listener, shop)
     const session = try http.open(`http://{listener.address()}`)
     print(`before: {(try session.get("/account")).status}`)
-    const login = try session.post("/login", "user=asha".bytes())
+    const login = try session.post("/login", "user=anna".bytes())
     const cookie = (login.headers.find(h => h.name == "set-cookie")?.value ?? "").split(";")[0]
     const after = try session.request("GET", "/account", headers: [Header(name: "cookie", value: cookie)])
     print(`after: {after.status} {after.body.text() ?? ""}`)

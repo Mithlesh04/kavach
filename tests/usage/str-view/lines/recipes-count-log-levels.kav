@@ -1,0 +1,25 @@
+// Item: str-view.lines
+// Category: recipes
+// About: A log is read line by line as views, and the lines are counted by their level, the second word.
+// Spec: 2.18, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, str-view.split, str-view.to_string, dict, operator.default, for, if
+// expect output: {"INFO": 2, "WARN": 1, "ERROR": 1}
+
+fn levels(log: String) -> {String: Int} {
+    let counts: {String: Int} = {:}
+    for line in log.view().lines() {
+        const parts = line.split(" ")
+        if parts.len() >= 2 {
+            const level = parts[1].to_string()
+            counts[level] = (counts[level] ?? 0) + 1
+        }
+    }
+    counts
+}
+
+fn main() {
+    print(levels(`10:00 INFO start\n10:01 WARN slow disk\n10:02 INFO saved\n\n10:03 ERROR crash`))
+}

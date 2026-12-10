@@ -1,0 +1,41 @@
+// Item: std.http.websocket
+// Category: recipes
+// About: A WebSocket session answers each binary message with its SHA-256 digest, and the client compares it with its own digest of what it sent.
+// Spec: 14.11, 14.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.websocket_connect, std.crypto.sha256, std.crypto.equal, std.net.listen, match, while, for, string.repeat
+// Needs: net
+// expect output: 5 bytes: digest matches
+// expect output: 3000 bytes: digest matches
+
+use std.crypto
+use std.http
+use std.net
+
+fn digests(r: Request) -> Response {
+    http.websocket(r, ws => {
+        while true {
+            match (try ws.receive()) ?? break {
+                WsMessage.Binary(data) => try ws.send_bytes(crypto.sha256(data)),
+                WsMessage.Text(_) => try ws.send_text("send bytes"),
+            }
+        }
+    })
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, digests)
+    const ws = try http.websocket_connect(`ws://{listener.address()}/check`)
+    for upload in ["hello".bytes(), "chunk ".repeat(500).bytes()] {
+        try ws.send_bytes(upload)
+        const verdict = match (try ws.receive()) ?? WsMessage.Text(text: "no answer") {
+            WsMessage.Binary(digest) => if crypto.equal(digest, crypto.sha256(upload)) { "digest matches" } else { "digest differs" },
+            WsMessage.Text(text) => text,
+        }
+        print(`{upload.len()} bytes: {verdict}`)
+    }
+    ws.close()
+}

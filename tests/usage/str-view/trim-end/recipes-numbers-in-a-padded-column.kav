@@ -1,0 +1,27 @@
+// Item: str-view.trim_end
+// Category: recipes
+// About: A column padded with spaces on the right is read as numbers after trim_end, and a cell that isn't one is counted as bad.
+// Spec: 2.18, 2.1, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, catch, for, if, fn
+// expect output: total 119, 1 bad
+
+fn column_total(cells: [String]) -> String {
+    let total = 0
+    let bad = 0
+    for cell in cells {
+        const n = Int(cell.view().trim_end()) catch -1
+        if n < 0 {
+            bad += 1
+        } else {
+            total += n
+        }
+    }
+    `total {total}, {bad} bad`
+}
+
+fn main() {
+    print(column_total(["12   ", "7    ", "abc  ", "100  "]))
+}

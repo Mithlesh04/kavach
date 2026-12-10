@@ -18,4 +18,5 @@
 | n/a | fails | | It never fails (2.18) |
 | [recipes-sum-a-csv-row](recipes-sum-a-csv-row.kav) | recipes | positive | the numbers of a CSV row added up |
 | [recipes-read-key-value-fields](recipes-read-key-value-fields.kav) | recipes | positive | the key=value fields of a line, split twice with no copy |
+| [recipes-numbers-from-a-route](recipes-numbers-from-a-route.kav) | recipes | positive | name and number pairs read from a path |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (2.18) |

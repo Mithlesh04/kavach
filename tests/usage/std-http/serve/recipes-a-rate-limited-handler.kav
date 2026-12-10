@@ -1,0 +1,47 @@
+// Item: std.http.serve
+// Category: recipes
+// About: A handler counts each API key's requests in a Shared dict and answers 429 with retry-after once a key passes three; another key has its own count.
+// Spec: 14.11, 6.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.text, std.http.request, std.net.listen, shared, shared.update, lambda, dict, dict.get, operator.default, list.find, operator.optional-chain, for, if, named-arguments
+// Needs: net
+// expect output: anna: 200 200 200 429
+// expect output: liam: 200
+// expect output: retry after 60 s
+
+use std.http
+use std.net
+
+fn main() ! Error {
+    const empty: {String: Int} = {:}
+    const counts = Shared(empty)
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, r => {
+        const key = r.header("x-api-key") ?? "anonymous"
+        const seen = counts.update(d => {
+            let next = d
+            next[key] = (d.get(key) ?? 0) + 1
+            next
+        })
+        if (seen.get(key) ?? 0) > 3 {
+            return Response(status: 429, headers: [Header(name: "retry-after", value: "60")], body: "slow down".bytes())
+        }
+        http.text(200, "ok")
+    })
+    const url = `http://{listener.address()}/search`
+    let wait = "?"
+    for (key, times) in [("anna", 4), ("liam", 1)] {
+        let statuses: [String] = []
+        for _ in 0..times {
+            const answer = try http.request("GET", url, headers: [Header(name: "x-api-key", value: key)])
+            statuses.push(`{answer.status}`)
+            if answer.status == 429 {
+                wait = answer.headers.find(h => h.name == "retry-after")?.value ?? "?"
+            }
+        }
+        print(`{key}: {statuses.join(" ")}`)
+    }
+    print(`retry after {wait} s`)
+}

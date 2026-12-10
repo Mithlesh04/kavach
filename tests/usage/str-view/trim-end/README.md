@@ -17,4 +17,6 @@
 | [misuse.cases.toml](../misuse.cases.toml) | misuse | negative, row `trim-end` | a count given |
 | n/a | fails | | It never fails (2.18) |
 | [recipes-trailing-spaces](recipes-trailing-spaces.kav) | recipes | positive | lines shown without their trailing spaces |
+| [recipes-hard-line-breaks](recipes-hard-line-breaks.kav) | recipes | positive | hard line breaks found from trailing spaces |
+| [recipes-numbers-in-a-padded-column](recipes-numbers-in-a-padded-column.kav) | recipes | positive | numbers read from a right-padded column |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (2.18) |

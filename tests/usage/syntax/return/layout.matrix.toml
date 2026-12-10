@@ -1,0 +1,70 @@
+schema = 1
+item = "return"
+category = "layout"
+about = "`return` with a {elem.type} value written {lay.say} leaves the function with that value."
+spec = "3.1, 1.1, 1.2, 1.8, 2.2, 2.7, 4.1"
+since = "1.0.0"
+source = "ai"
+uses = "fn, if, list, list.get, operator.default, comments"
+strength = "pairwise"
+template = '''
+fn first_or(value: {elem.type}, early: Bool) -> {elem.type} {
+    if early {
+        {lay.ret}
+    }
+    value
+}
+
+fn main() {
+    print(first_or({elem.sample}, true))
+}
+'''
+expect_output = ["{elem.shown}"]
+
+# A statement goes on after a line that ends with an operator, `(`, `[` or
+# `{`, or before a line that starts with `.` (1.1), so each value below is
+# still the `return`'s. A `return` alone at the end of a line is not:
+# layout-a-line-break-after-return.kav.
+
+[axes]
+elem = { from = "values" }
+
+[[axes.lay]]
+name = "one-line"
+say = "on its line"
+ret = "return value"
+
+[[axes.lay]]
+name = "block-comment"
+say = "after a block comment"
+ret = "return /* the value as it came */ value"
+
+[[axes.lay]]
+name = "line-comment"
+say = "with a line comment after it"
+ret = "return value    // leave now"
+
+[[axes.lay]]
+name = "in-parentheses-over-lines"
+say = "in parentheses over lines"
+ret = "return (\n            value\n        )"
+
+[[axes.lay]]
+name = "method-on-the-next-line"
+say = "with its method on the next line"
+ret = "return [value]\n            .get(0) ?? value"
+
+[[axes.lay]]
+name = "operator-at-the-line-end"
+say = "with `??` at the end of the first line"
+ret = "return [value].get(0) ??\n            value"
+
+[[axes.lay]]
+name = "list-over-lines"
+say = "as a list item, the list over lines"
+ret = "return [\n            value\n        ][0]"
+
+[[axes.lay]]
+name = "if-over-lines"
+say = "as an `if` over lines"
+ret = "return if early {\n            value\n        } else {\n            value\n        }"

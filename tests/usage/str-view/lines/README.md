@@ -17,4 +17,6 @@
 | [misuse.cases.toml](../misuse.cases.toml) | misuse | negative, row `lines` | a separator given |
 | n/a | fails | | It never fails (2.18) |
 | [recipes-error-lines-of-a-log](recipes-error-lines-of-a-log.kav) | recipes | positive | the messages of a log's ERROR lines |
+| [recipes-count-log-levels](recipes-count-log-levels.kav) | recipes | positive | log lines counted by level |
+| [recipes-number-the-lines](recipes-number-the-lines.kav) | recipes | positive | lines shown with their numbers |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (2.18) |

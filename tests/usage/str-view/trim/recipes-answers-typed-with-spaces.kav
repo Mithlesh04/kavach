@@ -1,0 +1,23 @@
+// Item: str-view.trim
+// Category: recipes
+// About: Answers typed with spaces around them are trimmed as views and compared with text; the unclear ones are copied out.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, str-view.to_string, for, if, list.push, operator.compare
+// expect output: 2 yes, unsure: ["maybe"]
+
+fn main() {
+    let yes = 0
+    let unsure: [String] = []
+    for answer in ["  yes", "no  ", " YES ", "  maybe "] {
+        const v = answer.view().trim()
+        if v == "yes" or v == "YES" {
+            yes += 1
+        } else if v != "no" {
+            unsure.push(v.to_string())
+        }
+    }
+    print(`{yes} yes, unsure: {unsure}`)
+}

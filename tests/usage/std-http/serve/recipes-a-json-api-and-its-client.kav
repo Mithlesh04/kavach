@@ -1,0 +1,47 @@
+// Item: std.http.serve
+// Category: recipes
+// About: A to-do API keeps its items in a Shared list; the client in the same program adds two items with post_json and lists them with get_json.
+// Spec: 14.11, 2.12, 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.read_json, std.http.json_response, std.http.text, std.http.post_json, std.http.get_json, std.json.of, std.net.listen, shared, shared.update, shared.get, lambda, record, match, catch, for
+// Needs: net
+// expect output: added 1: buy tea
+// expect output: added 2: call Liam
+// expect output: [Todo(id: 1, title: "buy tea"), Todo(id: 2, title: "call Liam")]
+
+use std.http
+use std.json
+use std.net
+
+type Todo {
+    id: Int
+    title: String
+}
+
+type NewTodo {
+    title: String
+}
+
+fn main() ! Error {
+    const empty: [Todo] = []
+    const todos = Shared(empty)
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, r => {
+        match r.method {
+            "POST" => {
+                const asked = http.read_json<NewTodo>(r) catch _ => return http.text(400, "not a to-do")
+                const all = todos.update(list => list + [Todo(id: list.len() + 1, title: asked.title)])
+                http.json_response(201, json.of(all[#1]))
+            },
+            _ => http.json_response(200, json.of(todos.get())),
+        }
+    })
+    const url = `http://{listener.address()}/todos`
+    for title in ["buy tea", "call Liam"] {
+        const made = try http.post_json<Todo>(url, json.of(NewTodo(title: title)))
+        print(`added {made.id}: {made.title}`)
+    }
+    print(try http.get_json<[Todo]>(url))
+}

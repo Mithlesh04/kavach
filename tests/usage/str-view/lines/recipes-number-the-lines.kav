@@ -1,0 +1,19 @@
+// Item: str-view.lines
+// Category: recipes
+// About: A source text's lines are shown with their numbers, padded to three digits, as an editor's margin shows them.
+// Spec: 2.18, 1.12, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, list.enumerate, destructuring, for, string.pad_left
+// expect output: 001 | fn main() {
+// expect output: 002 |     print("hi")
+// expect output: 003 | }
+
+fn main() {
+    const source = `fn main() {\n    print("hi")\n}`
+    for (i, line) in source.view().lines().enumerate() {
+        const number = `{i + 1}`.pad_left(3, '0')
+        print(`{number} | {line}`)
+    }
+}

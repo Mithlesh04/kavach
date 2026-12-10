@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: std.http.serve, std.http.text, std.net.listen, string.lines, string.split, for, catch, return, operator.compound-assignment
 // Needs: net
-// expect output: 200 3 rows, 150 rupees
+// expect output: 200 3 rows, 150 euros
 // expect output: 400 bad row: 2026-12-03,pen,ten
 
 use std.http
@@ -22,7 +22,7 @@ fn import_sales(r: Request) -> Response {
         total += amount
         rows += 1
     }
-    http.text(200, `{rows} rows, {total} rupees`)
+    http.text(200, `{rows} rows, {total} euros`)
 }
 
 fn main() ! Error {

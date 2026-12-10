@@ -1,0 +1,26 @@
+// Item: str-view.split
+// Category: recipes
+// About: A URL path is split at each / into views, and its name and number pairs are read into a dict.
+// Spec: 2.18, 2.1, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, str-view.to_string, dict, while, catch
+// expect output: {"users": 42, "orders": 7}
+// expect output: {"users": -1}
+
+fn params(path: String) -> {String: Int} {
+    let found: {String: Int} = {:}
+    const parts = path.view().split("/")
+    let i = 1
+    while i + 1 < parts.len() {
+        found[parts[i].to_string()] = Int(parts[i + 1]) catch -1
+        i += 2
+    }
+    found
+}
+
+fn main() {
+    print(params("/users/42/orders/7"))
+    print(params("/users/me"))
+}

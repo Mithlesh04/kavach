@@ -1,0 +1,20 @@
+// Item: str-view.slice
+// Category: recipes
+// About: A word is a palindrome when it equals its slice with step -1; the palindromes of a sentence are copied out.
+// Spec: 2.18, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, str-view.split, str-view.len, str-view.to_string, for, if, list.push
+// expect output: ["madam", "racecar", "noon", "kayak"]
+
+fn main() {
+    const sentence = "madam saw a racecar at noon near the kayak shop"
+    let found: [String] = []
+    for word in sentence.view().split(" ") {
+        if word.len() > 1 and word == word[::-1] {
+            found.push(word.to_string())
+        }
+    }
+    print(found)
+}

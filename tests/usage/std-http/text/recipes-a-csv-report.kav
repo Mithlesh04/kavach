@@ -1,0 +1,39 @@
+// Item: std.http.text
+// Category: recipes
+// About: A report endpoint builds a CSV from records with map and join and answers it with http.text; the client counts its lines and reads the last one.
+// Spec: 14.11, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.get, std.net.listen, record, list.map, list.join, list.last, string.lines, operator.default
+// Needs: net
+// expect output: 200, 4 lines
+// expect output: last: pen,5,50
+
+use std.http
+use std.net
+
+type Sale {
+    item: String
+    qty: Int
+    euros: Int
+}
+
+fn report(r: Request) -> Response {
+    const sales = [
+        Sale(item: "tea", qty: 2, euros: 40),
+        Sale(item: "cake", qty: 1, euros: 45),
+        Sale(item: "pen", qty: 5, euros: 50),
+    ]
+    const rows = sales.map(s => `{s.item},{s.qty},{s.euros}`)
+    http.text(200, `item,qty,euros\n{rows.join(`\n`)}`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, report)
+    const page = try http.get(`http://{listener.address()}/sales.csv`)
+    const lines = (page.body.text() ?? "").lines()
+    print(`{page.status}, {lines.len()} lines`)
+    print(`last: {lines.last() ?? "none"}`)
+}

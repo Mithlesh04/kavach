@@ -1,0 +1,27 @@
+// Item: str-view.to_string
+// Category: recipes
+// About: Only a document's first line is copied out as its title, so the summary doesn't keep the whole text.
+// Spec: 2.18, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, string.view, str-view.lines, list.first, operator.optional-chain, operator.default, for
+// expect output: Summary(title: "Monthly report", lines: 3)
+// expect output: Summary(title: "(empty)", lines: 0)
+
+type Summary {
+    title: String
+    lines: Int
+}
+
+fn summarize(document: String) -> Summary {
+    const lines = document.view().lines()
+    const title = lines.first()?.trim().to_string() ?? "(empty)"
+    Summary(title: title, lines: lines.len())
+}
+
+fn main() {
+    for document in [`  Monthly report\nsales up\ncosts down`, ""] {
+        print(summarize(document))
+    }
+}

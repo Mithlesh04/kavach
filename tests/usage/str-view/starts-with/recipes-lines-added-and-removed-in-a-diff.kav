@@ -1,0 +1,26 @@
+// Item: str-view.starts_with
+// Category: recipes
+// About: A diff's added and removed lines are counted by their first character, leaving out the two file-name lines.
+// Spec: 2.18, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, str-view.lines, for, continue, if
+// expect output: +2 -1
+
+fn main() {
+    const diff = `--- a.kav\n+++ b.kav\n-let x = 1\n+const x = 1\n+print(x)\n same`
+    let added = 0
+    let removed = 0
+    for line in diff.view().lines() {
+        if line.starts_with("+++") or line.starts_with("---") {
+            continue
+        }
+        if line.starts_with("+") {
+            added += 1
+        } else if line.starts_with("-") {
+            removed += 1
+        }
+    }
+    print(`+{added} -{removed}`)
+}

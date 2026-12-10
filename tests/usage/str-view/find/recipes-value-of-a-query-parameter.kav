@@ -1,0 +1,29 @@
+// Item: str-view.find
+// Category: recipes
+// About: A query string's parameter is found with find, and its value runs up to the next & or the end.
+// Spec: 2.18, 2.19, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, if let, str-view.slice, operator.default, str-view.to_string, for, return
+// expect output: user: asha
+// expect output: sort: new
+// expect output: lang: not given
+
+fn param(query: String, name: String) -> String? {
+    const v = query.view()
+    const key = `{name}=`
+    if let at = v.find(key) {
+        const rest = v[at + key.len():]
+        const end = rest.find("&") ?? rest.len()
+        return rest[:end].to_string()
+    }
+    none
+}
+
+fn main() {
+    const query = "page=2&user=asha&sort=new"
+    for name in ["user", "sort", "lang"] {
+        print(`{name}: {param(query, name) ?? "not given"}`)
+    }
+}

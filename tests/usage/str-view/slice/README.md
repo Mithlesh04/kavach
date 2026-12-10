@@ -17,4 +17,6 @@
 | [misuse.cases.toml](../misuse.cases.toml) | misuse | negative, row `slice` | `v.view(2, 8)` |
 | [fails.cases.toml](../fails.cases.toml) | fails | failure, row `slice-step-zero` | a step worked out to 0 |
 | [recipes-error-lines-of-a-log](../lines/recipes-error-lines-of-a-log.kav) | recipes | positive | the message after a log line's time and level |
+| [recipes-fixed-width-columns](recipes-fixed-width-columns.kav) | recipes | positive | fields cut from fixed-width columns |
+| [recipes-palindromes-in-a-sentence](recipes-palindromes-in-a-sentence.kav) | recipes | positive | palindromes found with a reversed slice |
 | [stages.cases.toml](../stages.cases.toml) | stages | negative, row `slice-written-step-zero` | a step of 0 written is refused; worked out it panics (fails) |

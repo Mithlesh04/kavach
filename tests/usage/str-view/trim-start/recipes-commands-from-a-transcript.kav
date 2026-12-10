@@ -1,0 +1,24 @@
+// Item: str-view.trim_start
+// Category: recipes
+// About: The commands of a shell transcript are its lines that start with $ once indented, without the $ and the spaces after it.
+// Spec: 2.18, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, str-view.lines, str-view.starts_with, str-view.slice, str-view.to_string, for, if, list.push
+// expect output: ["cd shop", "kavach run", "ls"]
+
+fn commands(transcript: String) -> [String] {
+    let found: [String] = []
+    for line in transcript.view().lines() {
+        const v = line.trim_start()
+        if v.starts_with("$") {
+            found.push(v[1:].trim_start().to_string())
+        }
+    }
+    found
+}
+
+fn main() {
+    print(commands(`  $ cd shop\nok\n    $   kavach run\nhello\n$ ls`))
+}

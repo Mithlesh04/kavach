@@ -1,0 +1,18 @@
+// Item: str-view.to_string
+// Category: recipes
+// About: Tags are split and trimmed as views, then copied out with to_string so they can be kept, made unique and sorted.
+// Spec: 2.18, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, str-view.split, str-view.trim, list.map, list.filter, list.unique, list.sort
+// expect output: 3 ["snack", "sweet", "tea"]
+
+fn tags(text: String) -> [String] {
+    text.view().split(",").map(t => t.trim().to_string()).filter(t => not t.is_empty()).unique()
+}
+
+fn main() {
+    const found = tags("tea, snack ,tea,,sweet")
+    print(found.len(), found.sort())
+}

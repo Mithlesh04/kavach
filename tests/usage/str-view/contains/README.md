@@ -17,4 +17,6 @@
 | [misuse.cases.toml](../misuse.cases.toml) | misuse | negative, row `contains` | a list of texts |
 | n/a | fails | | It never fails (2.18) |
 | [recipes-error-lines-of-a-log](../lines/recipes-error-lines-of-a-log.kav) | recipes | positive | ERROR lines found in a log |
+| [recipes-lines-that-mention-a-word](recipes-lines-that-mention-a-word.kav) | recipes | positive | line numbers that mention a word |
+| [recipes-products-with-a-tag](recipes-products-with-a-tag.kav) | recipes | positive | products picked by a tag |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (2.18) |

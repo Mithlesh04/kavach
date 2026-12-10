@@ -1,0 +1,25 @@
+// Item: str-view.ends_with
+// Category: recipes
+// About: Files are sorted into kinds by how their names end, and counted by kind.
+// Spec: 2.18, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, if, return, list.count_by
+// expect output: {"image": 2, "code": 2, "other": 1}
+
+fn kind_of(name: String) -> String {
+    const v = name.view()
+    if v.ends_with(".png") or v.ends_with(".jpg") {
+        return "image"
+    }
+    if v.ends_with(".kav") {
+        return "code"
+    }
+    "other"
+}
+
+fn main() {
+    const files = ["logo.png", "main.kav", "notes.txt", "photo.jpg", "test.kav"]
+    print(files.count_by(f => kind_of(f)))
+}

@@ -17,4 +17,6 @@
 | [misuse.cases.toml](../misuse.cases.toml) | misuse | negative, row `len` | an argument it doesn't take |
 | n/a | fails | | It never fails (2.18) |
 | [recipes-indent-of-each-line](../trim-start/recipes-indent-of-each-line.kav) | recipes | positive | indents measured from two lengths |
+| [recipes-longest-word-of-each-line](recipes-longest-word-of-each-line.kav) | recipes | positive | the longest word of each line |
+| [recipes-wrap-text-at-a-width](recipes-wrap-text-at-a-width.kav) | recipes | positive | text wrapped by the words' lengths |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (2.18) |

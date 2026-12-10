@@ -17,4 +17,6 @@
 | [misuse.cases.toml](../misuse.cases.toml) | misuse | negative, row `trim` | characters to trim given |
 | n/a | fails | | It never fails (2.18) |
 | [recipes-sum-a-csv-row](../split/recipes-sum-a-csv-row.kav) | recipes | positive | each CSV cell trimmed before it is read as a number |
+| [recipes-read-a-key-value-config](recipes-read-a-key-value-config.kav) | recipes | positive | a key = value config read into a dict |
+| [recipes-answers-typed-with-spaces](recipes-answers-typed-with-spaces.kav) | recipes | positive | typed answers trimmed and compared |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (2.18) |

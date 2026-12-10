@@ -17,4 +17,6 @@
 | [misuse.cases.toml](../misuse.cases.toml) | misuse | negative, row `ends-with` | a number |
 | n/a | fails | | It never fails (2.18) |
 | [recipes-pick-images](recipes-pick-images.kav) | recipes | positive | image files picked by their ending |
+| [recipes-count-files-by-kind](recipes-count-files-by-kind.kav) | recipes | positive | files counted by how their names end |
+| [recipes-questions-in-a-chat](recipes-questions-in-a-chat.kav) | recipes | positive | questions found by their last character |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (2.18) |

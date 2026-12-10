@@ -1,0 +1,24 @@
+// Item: str-view.trim_end
+// Category: recipes
+// About: A Markdown line that ends in two or more spaces is a hard line break; the spaces are counted from the lengths before and after trim_end.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, str-view.lines, str-view.len, for, if
+// expect output: first line <br>
+// expect output: second line
+// expect output: third line <br>
+// expect output: last
+
+fn main() {
+    const text = `first line  \nsecond line\nthird line   \nlast`
+    for line in text.view().lines() {
+        const kept = line.trim_end()
+        if line.len() - kept.len() >= 2 {
+            print(`{kept} <br>`)
+        } else {
+            print(kept)
+        }
+    }
+}

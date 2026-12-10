@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: std.http.Form.next, std.http.FormPart.text, std.json.stringify, record, dict, dict.get, operator.default, while
-// expect output: {"name":"Asha","email":"asha@example.com","plan":"free"}
+// expect output: {"name":"Anna","email":"anna@example.com","plan":"free"}
 
 use std.http
 use std.json
@@ -29,8 +29,8 @@ fn read_signup(r: Request) -> Signup ! HttpError {
 
 fn main() ! HttpError {
     const crlf = `\r\n`
-    const body = `--X{crlf}content-disposition: form-data; name="name"{crlf}{crlf}Asha{crlf}` +
-        `--X{crlf}content-disposition: form-data; name="email"{crlf}{crlf}asha@example.com{crlf}--X--{crlf}`
+    const body = `--X{crlf}content-disposition: form-data; name="name"{crlf}{crlf}Anna{crlf}` +
+        `--X{crlf}content-disposition: form-data; name="email"{crlf}{crlf}anna@example.com{crlf}--X--{crlf}`
     const kind = Header(name: "content-type", value: "multipart/form-data; boundary=X")
     const signup = try read_signup(Request(method: "POST", path: "/signup", headers: [kind], body: body.bytes()))
     print(json.stringify(signup))

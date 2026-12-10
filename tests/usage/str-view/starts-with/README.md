@@ -17,4 +17,6 @@
 | [misuse.cases.toml](../misuse.cases.toml) | misuse | negative, row `starts-with` | a list of texts |
 | n/a | fails | | It never fails (2.18) |
 | [recipes-settings-without-comments](recipes-settings-without-comments.kav) | recipes | positive | comment lines left out |
+| [recipes-route-chat-commands](recipes-route-chat-commands.kav) | recipes | positive | messages routed by how they start |
+| [recipes-lines-added-and-removed-in-a-diff](recipes-lines-added-and-removed-in-a-diff.kav) | recipes | positive | a diff's lines counted by their first character |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (2.18) |

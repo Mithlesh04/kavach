@@ -17,4 +17,6 @@
 | [misuse.cases.toml](../misuse.cases.toml) | misuse | negative, row `to-string` | `upper` on a view |
 | n/a | fails | | It never fails (2.18) |
 | [recipes-settings-without-comments](../starts-with/recipes-settings-without-comments.kav) | recipes | positive | the kept lines copied out |
+| [recipes-unique-tags](recipes-unique-tags.kav) | recipes | positive | tags copied out, made unique and sorted |
+| [recipes-title-of-a-long-document](recipes-title-of-a-long-document.kav) | recipes | positive | a document's first line kept as its title |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (2.18) |

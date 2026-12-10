@@ -1,0 +1,31 @@
+// Item: str-view.contains
+// Category: recipes
+// About: A shop lists the products whose tags contain a word, reading each tag list as a view.
+// Spec: 2.18, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, string.view, list.filter, list.map, for
+// expect output: hot: ["hot cocoa", "muffin"]
+// expect output: drink: ["hot cocoa", "lemonade"]
+// expect output: sweet: []
+
+type Product {
+    name: String
+    tags: String
+}
+
+fn tagged(products: [Product], tag: String) -> [String] {
+    products.filter(p => p.tags.view().contains(tag)).map(p => p.name)
+}
+
+fn main() {
+    const shelf = [
+        Product(name: "hot cocoa", tags: "hot,drink"),
+        Product(name: "lemonade", tags: "cold,drink"),
+        Product(name: "muffin", tags: "hot,snack"),
+    ]
+    for tag in ["hot", "drink", "sweet"] {
+        print(`{tag}: {tagged(shelf, tag)}`)
+    }
+}

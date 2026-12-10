@@ -17,7 +17,8 @@ Any parameter can be passed by name, after the positional arguments. A parameter
 | [fails-default-worked-out-when-left-out](fails-default-worked-out-when-left-out.kav) | fails | failure | given by name, the default isn't worked out; left out, it reads past the end of an empty list and panics |
 | [recipes-build-a-link](recipes-build-a-link.kav) | recipes | positive | a link with a default host and scheme |
 | [stages-literal-by-name-breaks-a-require](stages-literal-by-name-breaks-a-require.kav) | stages | negative | `people: 0` given by name is a known argument, so the broken require is found when compiling |
-| n/a | layout | | made by the tool from the cases above |
+| [layout-calls.matrix.toml](layout-calls.matrix.toml) | layout | positive; matrix, pairwise | 0, 1, 2 and 9 arguments, by position, by name reversed and mixed, × every type × 14 call layouts: one a line with and without a trailing comma, breaks before and after `:`, comments, blank lines, leading commas, a break between the name and `(`, tabs |
+| [layout-calls-limits.matrix.toml](layout-calls-limits.matrix.toml) | layout | positive; matrix, pairwise | the smallest, a typical and the largest value of each whole-number and sized type, by position, by name, reversed, mixed, defaults left out, × 5 layouts |
 
 How each call is written, positional, named, reversed and with defaults left out, is the matrix [fn/inputs-calls.matrix.toml](../fn/inputs-calls.matrix.toml).
 

@@ -1,0 +1,25 @@
+// Item: str-view.contains
+// Category: recipes
+// About: A small grep reads a log as views and gives the numbers of the lines that mention a word.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, str-view.lines, for, if, list.push
+// expect output: 2 lines: [2, 4]
+
+fn grep(text: String, word: String) -> [Int] {
+    let found: [Int] = []
+    const lines = text.view().lines()
+    for i in 0..lines.len() {
+        if lines[i].contains(word) {
+            found.push(i + 1)
+        }
+    }
+    found
+}
+
+fn main() {
+    const hits = grep(`connect ok\nread timeout\nretry\nwrite timeout`, "timeout")
+    print(`{hits.len()} lines: {hits}`)
+}

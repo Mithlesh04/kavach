@@ -1,0 +1,28 @@
+// Item: str-view.starts_with
+// Category: recipes
+// About: A chat bot routes each message by how it starts: /join with a room, another command, or plain text.
+// Spec: 2.18, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, str-view.trim, str-view.slice, str-view.split, if, return, for
+// expect output: join tea-lovers
+// expect output: unknown command /leave
+// expect output: say hello all
+
+fn route(message: String) -> String {
+    const v = message.view().trim()
+    if v.starts_with("/join ") {
+        return `join {v[6:].trim()}`
+    }
+    if v.starts_with("/") {
+        return `unknown command {v.split(" ")[0]}`
+    }
+    `say {v}`
+}
+
+fn main() {
+    for message in ["/join tea-lovers", "  /leave", "hello all"] {
+        print(route(message))
+    }
+}

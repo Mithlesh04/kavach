@@ -17,7 +17,7 @@ Everything is worked out once, left to right, as it is written: a call's argumen
 | [recipes-questions-asked-in-order](recipes-questions-asked-in-order.kav) | recipes | positive | questions asked inside a call, in the order written, not the parameters' order |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 8 rows | only defaults, the second written and the first defaulted, a function from an expression, `and`, `or` and `??` that skip their right, ten arguments, one |
 | n/a | misuse | | the order is a rule of running: no code is refused for it |
-| n/a | layout | | made by the tool from the cases above |
+| [layout-over-lines.matrix.toml](layout-over-lines.matrix.toml) | layout | positive; matrix, pairwise | positional, named reversed, mixed and nested calls × every type × 7 layouts over lines: the order stays as written |
 | n/a | stages | | the order is a rule of running, the same in the interpreter and in native code (3.10); nothing in it is worked out while compiling |
 
 `inout` arguments are worked out with the others, in [conformance](../../../conformance/03-functions/an-inout-arguments-keys-are-worked-out-once.kav). Hook calls in a template are numbered in this order: [hooks/mix-two-calls-in-a-template](../hooks/mix-two-calls-in-a-template.kav).

@@ -1,0 +1,33 @@
+// Item: str-view.len
+// Category: recipes
+// About: Text is wrapped at 12 characters, a word going to the next line when the line and the word's length would pass it.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, str-view.split, str-view.to_string, for, if, list.push, string.len
+// expect output: |tea is ready|
+// expect output: |in the|
+// expect output: |kitchen now|
+
+fn wrap(text: String, width: Int) -> [String] {
+    let lines: [String] = []
+    let line = ""
+    for word in text.view().split(" ") {
+        if line.len() > 0 and line.len() + 1 + word.len() > width {
+            lines.push(line)
+            line = ""
+        }
+        line = if line.len() == 0 { word.to_string() } else { `{line} {word}` }
+    }
+    if line.len() > 0 {
+        lines.push(line)
+    }
+    lines
+}
+
+fn main() {
+    for row in wrap("tea is ready in the kitchen now", 12) {
+        print(`|{row}|`)
+    }
+}

@@ -1,0 +1,28 @@
+// Item: str-view.trim
+// Category: recipes
+// About: A config file's lines are trimmed as views; blank lines and comments are skipped and each key = value is kept in a dict.
+// Spec: 2.18, 2.2, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, str-view.lines, str-view.split, str-view.starts_with, dict, for, continue, if
+// expect output: {"name": "shop", "port": "8080", "mode": "test"}
+
+fn read_config(text: String) -> {String: String} {
+    let config: {String: String} = {:}
+    for line in text.view().lines() {
+        const v = line.trim()
+        if v.is_empty() or v.starts_with("#") {
+            continue
+        }
+        const parts = v.split("=")
+        if parts.len() == 2 {
+            config[parts[0].trim().to_string()] = parts[1].trim().to_string()
+        }
+    }
+    config
+}
+
+fn main() {
+    print(read_config(`  name = shop  \n# comment\n\nport=8080\n  mode =  test`))
+}

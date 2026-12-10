@@ -1,0 +1,28 @@
+// Item: str-view.len
+// Category: recipes
+// About: The longest word of each line is found by comparing the words' lengths as views, and only that word is copied out.
+// Spec: 2.18, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, str-view.split, str-view.slice, str-view.to_string, for, if
+// expect output: quick (5)
+// expect output: ccc (3)
+// expect output: not (3)
+
+fn longest(text: String) -> String {
+    let best = text.view()[0:0]
+    for word in text.view().split(" ") {
+        if word.len() > best.len() {
+            best = word
+        }
+    }
+    best.to_string()
+}
+
+fn main() {
+    for line in ["the quick brown fox", "a bb ccc dd", "to be or not"] {
+        const word = longest(line)
+        print(`{word} ({word.len()})`)
+    }
+}

@@ -17,4 +17,6 @@
 | [misuse.cases.toml](../misuse.cases.toml) | misuse | negative, row `find` | a number to look for |
 | n/a | fails | | It never fails (2.18) |
 | [recipes-read-a-header](recipes-read-a-header.kav) | recipes | positive | one header of an HTTP message |
+| [recipes-value-of-a-query-parameter](recipes-value-of-a-query-parameter.kav) | recipes | positive | a query parameter's value |
+| [recipes-split-at-the-first-colon](recipes-split-at-the-first-colon.kav) | recipes | positive | headers split at their first colon |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (2.18) |

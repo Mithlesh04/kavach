@@ -1,0 +1,23 @@
+// Item: str-view.ends_with
+// Category: recipes
+// About: The lines of a chat that end with a question mark, once their trailing spaces are gone, are picked out and counted.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, str-view.lines, str-view.trim_end, for, if
+// expect output: question: are you free?
+// expect output: question: lunch at 1?
+// expect output: 2 questions
+
+fn main() {
+    const chat = `hi there  \nare you free?\nlunch at 1?  \nok`
+    let questions = 0
+    for line in chat.view().lines() {
+        if line.trim_end().ends_with("?") {
+            questions += 1
+            print(`question: {line.trim_end()}`)
+        }
+    }
+    print(`{questions} questions`)
+}

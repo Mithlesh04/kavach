@@ -21,7 +21,11 @@
 | [recipes-invoice-lines](recipes-invoice-lines.kav) | recipes | positive | invoice lines with defaults for count and discount |
 | [stages-test-finds-an-overflow](stages-test-finds-an-overflow.kav) | stages | positive; failure under test | runs for main's price; `kavach test` finds the largest `Int`, which overflows |
 | n/a | fails | | a function adds no failure of its own while running (3.1): what fails is its body, or a recursion too deep, which is [recursion's](../recursion/README.md) fails case (3.8) |
-| n/a | layout | | made by the tool from the cases above |
+| [layout-parameters.matrix.toml](layout-parameters.matrix.toml) | layout | positive; matrix, pairwise | 0, 1, 2 and 9 parameters, with and without a default, × every type of values.toml × 15 layouts of the parameter list: one a line, `)` alone or on the last line, breaks before and after `:` and `=`, block and line comments, comment lines, blank lines, leading commas, tabs, CR LF |
+| [layout-limits.matrix.toml](layout-limits.matrix.toml) | layout | positive; matrix, pairwise | the smallest and largest value of each whole-number and sized type, both given or the largest from its default, × 6 layouts |
+| [layout-signature.matrix.toml](layout-signature.matrix.toml) | layout | positive; matrix, pairwise | `->`, `! E` and `uses` in each mix × every type × 7 layouts: on one line, each clause on its own line, `{` alone (3.5), comments after or between clauses |
+| [layout-inout.matrix.toml](layout-inout.matrix.toml) | layout | positive; matrix, pairwise | an `inout` parameter of every type over lines, broken or commented between `inout` and its name, the call laid out the same |
+| [layout-name-then-a-line-break](layout-name-then-a-line-break.kav) | layout | positive | `add` at a line's end ends the statement: the `(` line below is a tuple assignment, not a call |
 | n/a | chain, nest | | covered by [inputs-calls.matrix.toml](inputs-calls.matrix.toml) (`at` axis) and [function-values](../function-values/README.md) |
 
 The language sets no limit on the number of parameters and arguments ([3.13](../../../../docs/spec/03-functions.md#313-no-limit-on-parameters-and-arguments)), so there is no limit case. Many parameters arriving in place are checked by the conformance tests [thirty-two-parameters-arrive-in-place](../../../conformance/03-functions/thirty-two-parameters-arrive-in-place.kav) and [sixty-four-parameters-arrive-in-place](../../../conformance/03-functions/sixty-four-parameters-arrive-in-place.kav).

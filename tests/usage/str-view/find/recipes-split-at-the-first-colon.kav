@@ -1,0 +1,24 @@
+// Item: str-view.find
+// Category: recipes
+// About: Header lines are split at the first colon only, so a value with a colon in it stays whole; a line with none gets an empty value.
+// Spec: 2.18, 2.19, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, tuple, destructuring, dict, for, str-view.slice, str-view.trim, operator.default
+// expect output: {"Host": "example.com", "Time": "10:30", "Broken": ""}
+
+fn header(line: String) -> (String, String) {
+    const v = line.view()
+    const at = v.find(":") ?? v.len()
+    (v[:at].trim().to_string(), v[at + 1:].trim().to_string())
+}
+
+fn main() {
+    let headers: {String: String} = {:}
+    for line in ["Host: example.com", "Time: 10:30", "Broken"] {
+        const (name, value) = header(line)
+        headers[name] = value
+    }
+    print(headers)
+}

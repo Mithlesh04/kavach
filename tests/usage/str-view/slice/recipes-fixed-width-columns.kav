@@ -1,0 +1,30 @@
+// Item: str-view.slice
+// Category: recipes
+// About: Lines of fixed-width columns are cut into fields with slices of a view, and a price that isn't a number counts as 0.
+// Spec: 2.18, 2.19, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, string.view, str-view.trim, str-view.to_string, catch, list.map, list.sum
+// expect output: ["Tea", "Muffin", "Cake"]
+// expect output: ["A001", "B002", "C003"]
+// expect output: total 55
+
+type Item {
+    code: String
+    name: String
+    price: Int
+}
+
+fn parse(line: String) -> Item {
+    const v = line.view()
+    const price = Int(v[16:].trim()) catch 0
+    Item(code: v[0:6].trim().to_string(), name: v[6:16].trim().to_string(), price: price)
+}
+
+fn main() {
+    const items = ["A001  Tea       40", "B002  Muffin    15", "C003  Cake      x1"].map(line => parse(line))
+    print(items.map(i => i.name))
+    print(items.map(i => i.code))
+    print(`total {items.sum(i => i.price)}`)
+}

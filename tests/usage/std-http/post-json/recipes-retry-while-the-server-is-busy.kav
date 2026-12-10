@@ -8,7 +8,7 @@
 // Uses: std.http.serve, std.http.json_response, std.http.text, std.json.of, std.net.listen, shared, lambda, record, while, match, break, operator.compound-assignment
 // Needs: net
 // expect output: try 1: status 503
-// expect output: try 2: 120 rupees
+// expect output: try 2: 120 euros
 
 use std.http
 use std.json
@@ -38,7 +38,7 @@ fn main() ! Error {
         tries += 1
         match http.post_json<Quote>(`http://{listener.address()}/quote`, json.of(Ask(item: "tea", qty: 6))) {
             ok(q) => {
-                print(`try {tries}: {q.price} rupees`)
+                print(`try {tries}: {q.price} euros`)
                 break
             },
             err(e) => match e {

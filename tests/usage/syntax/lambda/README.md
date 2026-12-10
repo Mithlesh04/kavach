@@ -12,7 +12,8 @@
 | [edges-empty-list](edges-empty-list.kav) | edges | positive | `map` over an empty list |
 | [misuse-assign-to-a-parameter](misuse-assign-to-a-parameter.kav) | misuse | negative | a lambda's parameter is a `const` |
 | [recipes-shout-long-words](recipes-shout-long-words.kav) | recipes | positive | `filter`, `map` and `join` with dot shorthand |
-| n/a | layout | | made by the tool from the cases above |
+| [layout.matrix.toml](layout.matrix.toml) | layout | positive; matrix, pairwise | 0, 1, 2 and 9 typed parameters × every type × 14 layouts, in a `const` or as an argument: one line, block bodies over lines or on one, parameters over lines, breaks before and after `=>` in an argument, comments |
+| [layout-a-break-before-the-arrow](layout-a-break-before-the-arrow.kav) | layout | negative | at the start of a statement a break before `=>` ends it |
 | n/a | stages | | a lambda has no contract or example of its own, and the compiler knows no more and no less in it than in a function's body: [fn's stages case](../fn/stages-test-finds-an-overflow.kav) covers it |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 12 rows | called with a literal, a `const`, a changed `let`, an expression, a call, a method, a field, an item, a template, another lambda's call, its own result, an `if` |
 | [types.matrix.toml](types.matrix.toml) | types | positive; matrix, pairwise | every type of values.toml through a typed parameter, a typed variable, `map`, a block body |

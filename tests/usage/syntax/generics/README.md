@@ -23,7 +23,8 @@
 | [forms-method-bound-with-where](forms-method-bound-with-where.kav) | forms | positive | a method with `where T: Floating` beside one every number type has |
 | [inputs-number-parameter-from-a-literal](inputs-number-parameter-from-a-literal.kav) | inputs | positive | `n` of `dot<n: Int>` from a list literal's length |
 | [misuse-whole-literals-for-a-floating-method](misuse-whole-literals-for-a-floating-method.kav) | misuse | negative | `Pair(a: 1, b: 2).mean()`: a whole literal is not a float |
-| n/a | layout | | made by the tool from the cases above |
+| [layout.matrix.toml](layout.matrix.toml) | layout | positive; matrix, pairwise | 1, 2 and 4 type parameters × every type × 9 layouts: breaks after `,` and comments in the declaration's `<…>`; breaks before `<`, after `<`, before `>` and comments in a call inside `print( … )` |
+| [layout-call-breaks-refused.cases.toml](layout-call-breaks-refused.cases.toml) | layout | negative, 2 rows | a generic call at the start of a statement broken after `<` or before `>` |
 
 Every built-in type through a generic function, plain and with `inout`, is in [fn/forms-declare.matrix.toml](../fn/forms-declare.matrix.toml) and [fn/forms-declare-inout.matrix.toml](../fn/forms-declare-inout.matrix.toml) (form `generic fn`).
 

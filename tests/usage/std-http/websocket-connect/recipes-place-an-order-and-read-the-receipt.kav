@@ -1,0 +1,61 @@
+// Item: std.http.websocket_connect
+// Category: recipes
+// About: A till connects once, sends each order as JSON over the WebSocket, and decodes the receipt the kitchen sends back.
+// Spec: 14.11, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.websocket, std.json.stringify, std.json.decode, std.net.listen, record, match, catch, while, for
+// Needs: net
+// expect output: order 1: 2 x tea, 40 euros
+// expect output: order 2: 1 x cake, 45 euros
+
+use std.http
+use std.json
+use std.net
+
+type Order {
+    item: String
+    qty: Int
+}
+
+type Receipt {
+    number: Int
+    order: Order
+    euros: Int
+}
+
+fn kitchen(r: Request) -> Response {
+    const prices = {"tea": 20, "cake": 45}
+    http.websocket(r, ws => {
+        let number = 0
+        while true {
+            match (try ws.receive()) ?? break {
+                WsMessage.Text(text) => {
+                    const order = json.decode<Order>(text) catch _ => continue
+                    number += 1
+                    const euros = (prices.get(order.item) ?? 0) * order.qty
+                    try ws.send_text(json.stringify(Receipt(number: number, order: order, euros: euros)))
+                },
+                WsMessage.Binary(_) => {},
+            }
+        }
+    })
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, kitchen)
+    const ws = try http.websocket_connect(`ws://{listener.address()}/orders`)
+    for order in [Order(item: "tea", qty: 2), Order(item: "cake", qty: 1)] {
+        try ws.send_text(json.stringify(order))
+        match (try ws.receive()) ?? WsMessage.Text(text: "") {
+            WsMessage.Text(text) => {
+                const receipt = try json.decode<Receipt>(text)
+                print(`order {receipt.number}: {receipt.order.qty} x {receipt.order.item}, {receipt.euros} euros`)
+            },
+            WsMessage.Binary(_) => print("binary"),
+        }
+    }
+    ws.close()
+}

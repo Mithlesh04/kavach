@@ -1,0 +1,22 @@
+// Item: return
+// Category: layout
+// About: A `return` at the end of a line ends the statement, so the call on the next line is not part of it and never runs.
+// Spec: 1.1, 3.1, 4.7, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, if, print
+// expect output: 2 errors
+
+fn report(errors: Int) {
+    if errors == 0 {
+        return
+            print("no errors")
+    }
+    print(`{errors} errors`)
+}
+
+fn main() {
+    report(0)
+    report(2)
+}

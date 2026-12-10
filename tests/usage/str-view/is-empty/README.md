@@ -17,4 +17,6 @@
 | [misuse.cases.toml](../misuse.cases.toml) | misuse | negative, row `is-empty` | a view used as a `Bool` |
 | n/a | fails | | It never fails (2.18) |
 | [recipes-settings-without-comments](../starts-with/recipes-settings-without-comments.kav) | recipes | positive | blank lines left out |
+| [recipes-paragraphs-between-blank-lines](recipes-paragraphs-between-blank-lines.kav) | recipes | positive | paragraphs found between blank lines |
+| [recipes-fields-left-blank-in-a-form](recipes-fields-left-blank-in-a-form.kav) | recipes | positive | required fields left blank |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (2.18) |

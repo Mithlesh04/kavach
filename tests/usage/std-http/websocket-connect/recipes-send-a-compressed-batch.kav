@@ -1,0 +1,41 @@
+// Item: std.http.websocket_connect
+// Category: recipes
+// About: A client sends a batch of log lines as one binary message compressed with gzip, and the server decompresses it and answers with how many lines came.
+// Spec: 14.11, 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.websocket, std.compress.encode, std.compress.decode, std.net.listen, match, catch, while, list.join, string.lines
+// Needs: net
+// expect output: server read 4 lines
+
+use std.compress
+use std.http
+use std.net
+
+fn logs(r: Request) -> Response {
+    http.websocket(r, ws => {
+        while true {
+            match (try ws.receive()) ?? break {
+                WsMessage.Binary(data) => {
+                    const raw = compress.decode(data, Format.Gzip) catch _ => Bytes([])
+                    try ws.send_text(`server read {(raw.text() ?? "").lines().len()} lines`)
+                },
+                WsMessage.Text(_) => try ws.send_text("send gzip bytes"),
+            }
+        }
+    })
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, logs)
+    const ws = try http.websocket_connect(`ws://{listener.address()}/logs`)
+    const batch = ["boot", "ready", "order 7 paid", "stop"].join(`\n`)
+    try ws.send_bytes(compress.encode(batch.bytes(), Format.Gzip))
+    match (try ws.receive()) ?? WsMessage.Text(text: "no answer") {
+        WsMessage.Text(text) => print(text),
+        WsMessage.Binary(_) => print("binary"),
+    }
+    ws.close()
+}

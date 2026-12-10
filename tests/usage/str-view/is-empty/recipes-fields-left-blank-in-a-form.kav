@@ -1,0 +1,23 @@
+// Item: str-view.is_empty
+// Category: recipes
+// About: A form lists the required fields that are missing or hold only spaces.
+// Spec: 2.18, 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, operator.default, string.view, str-view.trim, list.filter, list.join, if, list.is_empty
+// expect output: please fill in: email, phone
+
+fn missing(form: {String: String}, required: [String]) -> [String] {
+    required.filter(name => (form[name] ?? "").view().trim().is_empty())
+}
+
+fn main() {
+    const form = {"name": "Asha", "email": "   ", "city": "Pune"}
+    const gaps = missing(form, ["name", "email", "phone"])
+    if gaps.is_empty() {
+        print("ok")
+    } else {
+        print(`please fill in: {gaps.join(", ")}`)
+    }
+}

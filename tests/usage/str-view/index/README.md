@@ -17,4 +17,6 @@
 | [misuse.cases.toml](../misuse.cases.toml) | misuse | negative, row `index` | a float index |
 | [fails.cases.toml](../fails.cases.toml) | fails | failure, 2 rows `index-…` | past the end, and negative, worked out while running |
 | [recipes-kind-of-line](recipes-kind-of-line.kav) | recipes | positive | the kind of each config line, by its first character |
+| [recipes-check-digit-of-an-id](recipes-check-digit-of-an-id.kav) | recipes | positive | a check digit read from the end |
+| [recipes-initials-of-names](recipes-initials-of-names.kav) | recipes | positive | initials from each word's first character |
 | [stages.cases.toml](../stages.cases.toml) | stages | negative, row `index-written-negative` | a negative index written is refused; worked out it panics (fails) |

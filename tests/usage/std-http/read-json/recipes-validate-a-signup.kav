@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: std.http.serve, std.http.post, std.http.text, std.net.listen, record, list.push, list.join, list.is_empty, string.contains, catch, if, for
 // Needs: net
-// expect output: 201 welcome asha@example.com
+// expect output: 201 welcome anna@example.com
 // expect output: 422 email has no @; must be 18 or over
 // expect output: 400 not a signup
 
@@ -35,8 +35,8 @@ fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn http.serve(listener, signup)
     const bodies = [
-        `\{"email": "asha@example.com", "age": 30}`,
-        `\{"email": "ravi", "age": 12}`,
+        `\{"email": "anna@example.com", "age": 30}`,
+        `\{"email": "liam", "age": 12}`,
         `\{"email": "mei@example.com"}`,
     ]
     for body in bodies {

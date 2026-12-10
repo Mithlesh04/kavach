@@ -1,0 +1,24 @@
+// Item: std.net.bind
+// Category: recipes
+// About: A game client binds one UDP socket per local player at port 0 and checks that the system gave each its own port, kept in a set.
+// Spec: 14.10, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.UdpSocket.address, set, string.split, list.push, for
+// Needs: net
+// expect output: 3 sockets, each on its own port: true
+
+use std.net
+
+fn main() ! Error {
+    let sockets: [UdpSocket] = []
+    for _ in ["Anna", "Liam", "Maria"] {
+        sockets.push(try net.bind("127.0.0.1:0"))
+    }
+    let ports = Set.of(0)
+    for sock in sockets {
+        ports.add(sock.address().split(":")[1])
+    }
+    print(`{sockets.len()} sockets, each on its own port: {ports.len() == 4}`)
+}

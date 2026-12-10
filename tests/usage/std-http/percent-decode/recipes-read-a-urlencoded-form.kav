@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: dict, string.split, string.replace, for, if, continue
-// expect output: {"name": "Asha R", "message": "tea & cake?"}
+// expect output: {"name": "Anna R", "message": "tea & cake?"}
 
 use std.http
 
@@ -23,5 +23,5 @@ fn read_form(body: String) -> {String: String} ! HttpError {
 }
 
 fn main() ! HttpError {
-    print(try read_form("name=Asha+R&message=tea+%26+cake%3F&broken"))
+    print(try read_form("name=Anna+R&message=tea+%26+cake%3F&broken"))
 }
