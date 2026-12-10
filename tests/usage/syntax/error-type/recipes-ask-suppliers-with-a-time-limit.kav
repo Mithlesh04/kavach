@@ -1,0 +1,52 @@
+// Item: error-type
+// Category: recipes
+// About: Ask four suppliers at once, each in a task with a time limit; each wait gives a price, the supplier's own error or the time limit's, and the cheapest price wins.
+// Spec: 5.1, 5.3, 5.5, 9.1, 9.6, 1.11, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, catch, spawn, within, task.wait, for, while, continue, list.push, list, union
+// expect output: supplier 1: OutOfStock(item: "soda")
+// expect output: supplier 2: timed out after 50 ms
+// expect output: supplier 3: Closed
+// expect output: supplier 4: 124
+// expect output: supplier 5: 125
+// expect output: best: 124
+
+type SupplierError = OutOfStock(item: String) | Closed
+
+fn quote(supplier: Int, item: String) -> Int ! SupplierError {
+    if supplier == 1 {
+        fail SupplierError.OutOfStock(item: item)
+    }
+    if supplier == 2 {
+        let n = 0
+        while true {
+            n = n % 1000 + 1
+        }
+        return n
+    }
+    if supplier == 3 {
+        fail SupplierError.Closed
+    }
+    120 + supplier
+}
+
+fn main() {
+    let jobs: [Task<Int>] = []
+    for supplier in 1..=5 {
+        jobs.push(spawn quote(supplier, "soda") within 50.ms)
+    }
+    let best = 0
+    for supplier in 1..=5 {
+        const price = jobs[supplier - 1].wait() catch e => {
+            print(`supplier {supplier}: {e}`)
+            continue
+        }
+        print(`supplier {supplier}: {price}`)
+        if best == 0 or price < best {
+            best = price
+        }
+    }
+    print(`best: {best}`)
+}

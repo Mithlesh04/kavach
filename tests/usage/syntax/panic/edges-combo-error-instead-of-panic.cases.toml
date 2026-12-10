@@ -1,0 +1,74 @@
+schema = 1
+item = "panic"
+category = "edges"
+about = "{what}: the same bad value that panics without it gives an error value or none, so the program goes on."
+spec = "5.6, 5.10, 2.1, 2.7, 2.9, 2.2, 2.19, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "try, catch, int.checked_add, operator.default, list, string.repeat"
+template = '''
+{top}fn main() {
+    {body}
+    print("goes on")
+}
+'''
+expect_output = ["{out}", "goes on"]
+columns = ["case", "what", "top", "body", "out"]
+rows = [
+  ["narrowing-under-catch-gives-a-size-error", "A conversion into Int8 under catch fails with a SizeError holding the panic's text", '''fn small(n: Int) -> Int8 {
+    Int8(n) catch e => {
+        print(e)
+        0
+    }
+}
+
+''', "print(small(300))", "300 doesn't fit in Int8\n0"],
+  ["narrowing-passed-on-with-try", "A conversion into Int8 under try passes a SizeError on", '''fn small(n: Int) -> Int8 ! SizeError {
+    try Int8(n)
+}
+
+''', '''const got = small(-129) catch e => {
+        print(e)
+        0
+    }
+    print(got)''', "-129 doesn't fit in Int8\n0"],
+  ["a-range-type-under-catch", "A conversion into a range type under catch fails with a SizeError", '''fn port_of(n: Int) -> Int<range: 1..=65535> ! SizeError {
+    try Int<range: 1..=65535>(n)
+}
+
+''', '''const port = port_of(0) catch e => {
+        print(e)
+        1
+    }
+    print(port)''', "0 doesn't fit in Int<range: 1..=65535>\n1"],
+  ["a-list-into-a-max-under-catch", "A list made into a list with a max under catch fails with a SizeError", '''fn tripled(n: Int) -> [Int] {
+    [n, n, n]
+}
+
+''', '''const p = List<Int, max: 2>(tripled(4)) catch e => {
+        print(e)
+        []
+    }
+    print(p)''', "a list of 3 items doesn't fit `List<Int, max: 2>`\n[]"],
+  ["checked-add-gives-none", "checked_add gives none where + would overflow", '''fn bump(n: Int) -> Int? {
+    n.checked_add(1)
+}
+
+''', "print(bump(9223372036854775807) ?? -1)", "-1"],
+  ["checked-div-gives-none-for-zero", "checked_div gives none where / would divide by zero", '''fn share(total: Int, people: Int) -> Int? {
+    total.checked_div(people)
+}
+
+''', "print(share(10, 0) ?? 0)", "0"],
+  ["get-gives-none-past-the-end", "get gives none where an index would be out of range", '''fn pick(xs: [Int], i: Int) -> Int? {
+    xs.get(i)
+}
+
+''', "print(pick([1, 2], 5) ?? -1)", "-1"],
+  ["repeat-past-1-gb-under-catch", "repeat asking for more than 1 GB under catch fails with a MemoryError", '''fn huge() -> Int {
+    1_000_000_000
+}
+
+''', '''const text = "ab".repeat(huge()) catch _ => "too big"
+    print(text)''', "too big"],
+]

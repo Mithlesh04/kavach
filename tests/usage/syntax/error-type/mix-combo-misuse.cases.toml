@@ -1,0 +1,90 @@
+schema = 1
+item = "error-type"
+category = "mix"
+about = "{mistake}: one mistake, refused when compiling with its 13.6 code."
+spec = "5, 5.1, 5.2, 5.3, 5.4, 5.5, 2.7, 3.4, 8.8, 9.1, 9.6, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "fail, try, catch, match, template, operator.default, function-values, record, spawn, task.wait, timeout, agent"
+template = '''
+type Problem = TooBig(size: Int) | Empty
+
+fn check(n: Int) -> Int ! Problem {
+    if n > 9 {
+        fail Problem.TooBig(size: n)
+    }
+    if n < 0 {
+        fail Problem.Empty
+    }
+    n
+}
+
+{top}fn main() {
+    {body}
+}
+'''
+expect_compile_error = true
+columns = ["case", "mistake", "top", "body"]
+rows = [
+  ["unhandled-call", "A call that can fail, not handled", "", '''const n = check(5)      // error: can-fail
+    print(n)'''],
+  ["unhandled-call-in-a-template", "A call that can fail inside a template, not handled", "", '''print(`got {check(5)}`)      // error: can-fail'''],
+  ["unhandled-call-of-a-function-value", "A function value that can fail, called without handling", "", '''const f = check
+    print(f(5))      // error: can-fail'''],
+  ["unhandled-call-before-a-default", "An optional result that can also fail, given a default but not handled", '''fn find(n: Int) -> Int? ! Problem {
+    if n == 0 {
+        return none
+    }
+    try check(n)
+}
+
+''', '''print(find(5) ?? 0)      // error: can-fail'''],
+  ["unhandled-wait", "A task's wait, not handled", "", '''const job = spawn check(5)
+    const n = job.wait()      // error: can-fail
+    print(n)'''],
+  ["unhandled-timeout", "A call given a time limit, not handled", "", '''print(check(5).timeout(1.seconds))      // error: can-fail'''],
+  ["unhandled-send-to-an-agent", "A send to an agent, not handled", '''agent Desk {
+    on take(count: Int) -> Int {
+        count
+    }
+}
+
+''', '''const desk = Desk.start()
+    print(desk.take(5))      // error: can-fail'''],
+  ["try-in-main-without-an-error-type", "try in a main that has no `!`", "", '''print(try check(5))      // error: can-fail'''],
+  ["try-in-a-function-without-an-error-type", "try in a function that has no `!`", '''fn twice(n: Int) -> Int {
+    try check(n) * 2      // error: can-fail
+}
+
+''', "print(twice(5))"],
+  ["handler-match-misses-a-variant", "A catch handler's match that misses a variant", "", '''const n = check(5) catch e => match e {      // error: not-covered
+        Problem.TooBig(size) => size,
+    }
+    print(n)'''],
+  ["result-match-misses-ok", "A match on a call's result with no ok arm", "", '''match check(5) {      // error: not-covered
+        err(_) => print("bad"),
+    }'''],
+  ["match-on-a-task-error-without-a-catch-all", "A match on a task's Error with no `_` arm", "", '''const job = spawn check(5)
+    const n = job.wait() catch e => match e {      // error: not-covered
+        Problem.TooBig(size) => size,
+        Problem.Empty => 0,
+    }
+    print(n)'''],
+  ["variant-without-its-type-on-an-error", "A variant written without its type in a match on an Error", "", '''const job = spawn check(5)
+    const n = job.wait() catch e => match e {
+        TooBig(size) => size,      // error: variant
+        _ => 0,
+    }
+    print(n)'''],
+  ["failing-function-in-a-field-that-cannot-fail", "A function that can fail stored in a field whose type can't", '''type Step {
+    act: fn(Int) -> Int
+}
+
+''', '''const step = Step(act: check)      // error: type-mismatch
+    print(step.act(5))'''],
+  ["failing-function-passed-where-none-may-fail", "A function that can fail passed for a parameter whose type can't", '''fn apply(n: Int, f: fn(Int) -> Int) -> Int {
+    f(n)
+}
+
+''', '''print(apply(5, check))      // error: type-mismatch'''],
+]

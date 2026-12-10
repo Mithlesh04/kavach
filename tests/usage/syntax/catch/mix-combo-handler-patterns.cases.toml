@@ -1,0 +1,66 @@
+schema = 1
+item = "catch"
+category = "mix"
+about = "A catch handler on errors of a union of two error types {how}."
+spec = "5.2, 5.3, 5.4, 5.5, 2.6, 4.3, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "fail, try, error-type, match, union, for, if, template"
+template = '''
+type FileError = Missing(path: String) | Locked
+type SizeProblem = TooBig(size: Int)
+type LoadError = FileError | SizeProblem
+
+fn load(n: Int) -> Int ! LoadError {
+    if n < 0 {
+        fail FileError.Missing(path: `{{n}}.txt`)
+    }
+    if n == 0 {
+        fail FileError.Locked
+    }
+    if n > 9 {
+        fail SizeProblem.TooBig(size: n)
+    }
+    n
+}
+
+{top}fn main() {
+    for n in [3, -1, 0, 12, 500] {
+        const got = {call}(n) catch e => {
+            print({expr})
+            0
+        }
+        if got > 0 {
+            print(`ok {{got}}`)
+        }
+    }
+}
+'''
+expect_output = ["ok 3", "{out}"]
+columns = ["how", "top", "call", "expr", "out"]
+rows = [
+  ["matches-each-member-type-with-a-type-pattern", "", "load", '''match e {
+                f: FileError => `file: {f}`,
+                s: SizeProblem => `size: {s}`,
+            }''', "file: Missing(path: \"-1.txt\")\nfile: Locked\nsize: TooBig(size: 12)\nsize: TooBig(size: 500)"],
+  ["matches-each-variant-inside-each-type-with-a-guard-and-a-skipped-field", "", "load", '''match e {
+                f: FileError => match f {
+                    FileError.Missing(path) => `missing {path}`,
+                    FileError.Locked => "locked",
+                },
+                s: SizeProblem => match s {
+                    SizeProblem.TooBig(size) if size > 100 => `far too big: {size}`,
+                    SizeProblem.TooBig(size: _) => "too big",
+                },
+            }''', "missing -1.txt\nlocked\ntoo big\nfar too big: 500"],
+  ["matches-type-and-variant-after-try-into-the-error-catch-all", '''fn loaded(n: Int) -> Int ! Error {
+    try load(n)
+}
+
+''', "loaded", '''match e {
+                FileError.Missing(path) => `missing {path}`,
+                FileError.Locked => "locked",
+                SizeProblem.TooBig(size) => `too big: {size}`,
+                _ => "other",
+            }''', "missing -1.txt\nlocked\ntoo big: 12\ntoo big: 500"],
+]

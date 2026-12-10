@@ -1,0 +1,130 @@
+schema = 1
+item = "panic"
+category = "mix"
+about = "A panic from {kind.name} {task.name} stops only that task: the wait gives an Error, the catch gives -1, and main goes on with exit code 0."
+spec = "5.6, 9.1, 9.6, 5.3, 1.8, 2.1, 2.2"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, within, timeout, try, catch, error-type, list, dict, int"
+strength = "pairwise"
+template = '''
+{kind.helper}
+
+{task.top}fn main() {
+{task.call}
+    print("main goes on")
+}
+'''
+expect_output = ["-1", "main goes on"]
+
+[[axes.kind]]
+name = "an index past the end"
+arg = "5"
+helper = '''
+fn risky(i: Int) -> Int {
+    const xs = [1, 2]
+    xs[i]
+}'''
+
+[[axes.kind]]
+name = "an Int overflow"
+arg = "9223372036854775807"
+helper = '''
+fn risky(n: Int) -> Int {
+    n + 1
+}'''
+
+[[axes.kind]]
+name = "a division by zero"
+arg = "0"
+helper = '''
+fn risky(n: Int) -> Int {
+    100 / n
+}'''
+
+[[axes.kind]]
+name = "a conversion that doesn't fit"
+arg = "300"
+helper = '''
+fn risky(n: Int) -> Int {
+    Int(Int8(n))
+}'''
+
+[[axes.kind]]
+name = "a push past a list's max"
+arg = "3"
+helper = '''
+fn risky(n: Int) -> Int {
+    let xs: [Int]<max: 2> = []
+    for i in 0..n {
+        xs.push(i)
+    }
+    xs.len()
+}'''
+
+[[axes.kind]]
+name = "an explicit panic"
+arg = "7"
+helper = '''
+fn risky(n: Int) -> Int {
+    if n > 3 {
+        panic(`{{n}} is past the last shelf`)
+    }
+    n
+}'''
+
+[[axes.task]]
+name = "in a spawned call"
+top = ""
+call = '''
+    const job = spawn risky({kind.arg})
+    print(job.wait() catch _ => -1)'''
+
+[[axes.task]]
+name = "in a spawned block"
+top = ""
+call = '''
+    const job = spawn {
+        risky({kind.arg})
+    }
+    print(job.wait() catch _ => -1)'''
+
+[[axes.task]]
+name = "in a task inside a task, passed on with try"
+top = '''
+fn relay(n: Int) -> Int ! Error {
+    const inner = spawn risky(n)
+    try inner.wait()
+}
+
+'''
+call = '''
+    const outer = spawn relay({kind.arg})
+    print(outer.wait() catch _ => -1)'''
+
+[[axes.task]]
+name = "in a task with a time limit"
+top = ""
+call = '''
+    const job = spawn risky({kind.arg}) within 5.seconds
+    print(job.wait() catch _ => -1)'''
+
+[[axes.task]]
+name = "in a call given .timeout"
+top = ""
+call = '''
+    print(risky({kind.arg}).timeout(5.seconds) catch _ => -1)'''
+
+[[axes.task]]
+name = "in a call given .timeout inside a catch handler that names the error"
+top = ""
+call = '''
+    const n = risky({kind.arg}).timeout(5.seconds) catch e => {
+        const shown = `{{e}}`
+        if shown.starts_with("panicked: ") {
+            -1
+        } else {
+            -2
+        }
+    }
+    print(n)'''

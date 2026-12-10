@@ -1,0 +1,109 @@
+schema = 1
+item = "try"
+category = "mix"
+about = "try carries an error up through {through}; the good round gives its value and the bad round's error reaches main's catch."
+spec = "5.1, 5.2, 5.3, 3.2, 3.3, 3.4, 3.8, 2.2, 2.7, 2.9, 1.7, 1.9, 4.2, 4.3, 4.5"
+since = "1.0.0"
+source = "ai"
+uses = "fail, catch, error-type, recursion, lambda, function-values, generics, record, record.methods, named-arguments, list.map, list.filter, list.sort_by, list.sum, list.get, dict, operator.default, block, match, if let, template, while, for"
+template = '''
+type Problem = TooBig(size: Int)
+
+fn check(n: Int) -> Int ! Problem {
+    if n > 9 {
+        fail Problem.TooBig(size: n)
+    }
+    n
+}
+
+{top}fn run(n: Int) -> Int ! Problem {
+    {body}
+}
+
+fn main() {
+    for n in [3, 12] {
+        const got = run(n) catch e => {
+            print(`caught {{e}}`)
+            -1
+        }
+        print(got)
+    }
+}
+'''
+expect_output = ["{good}", "caught {bad}", "-1"]
+columns = ["through", "top", "body", "good", "bad"]
+rows = [
+  ["a-recursion-that-fails-ten-calls-down", '''fn count_up(k: Int, to: Int) -> Int ! Problem {
+    if k > to {
+        return 0
+    }
+    try check(k) + try count_up(k + 1, to)
+}
+
+''', "try count_up(1, n)", "6", "TooBig(size: 10)"],
+  ["a-lambda", "", '''const twice = (k: Int) => try check(k) * 2
+    try twice(n)''', "6", "TooBig(size: 12)"],
+  ["a-closure-over-a-local", "", '''const bonus = 10
+    const with_bonus = (k: Int) => try check(k) + bonus
+    try with_bonus(n)''', "13", "TooBig(size: 12)"],
+  ["a-method-that-calls-a-method", '''type Meter {
+    reading: Int
+
+    fn read(self) -> Int ! Problem {
+        try check(self.reading)
+    }
+
+    fn doubled(self) -> Int ! Problem {
+        try self.read() * 2
+    }
+}
+
+''', "try Meter(reading: n).doubled()", "6", "TooBig(size: 12)"],
+  ["a-generic-function-over-items-and-error", '''fn checked_all<T, E>(items: [T], f: fn(T) -> T ! E) -> [T] ! E {
+    try items.map(f)
+}
+
+''', '''const got = try checked_all([1, n], check)
+    got.sum(g => g)''', "4", "TooBig(size: 12)"],
+  ["a-function-value", "", '''const f: fn(Int) -> Int ! Problem = check
+    try f(n) + 100''', "103", "TooBig(size: 12)"],
+  ["a-record-field-holding-a-function", '''type Step {
+    act: fn(Int) -> Int ! Problem
+}
+
+''', '''const step = Step(act: check)
+    try step.act(n)''', "3", "TooBig(size: 12)"],
+  ["a-function-value-from-a-dict", "", '''const steps: {String: fn(Int) -> Int ! Problem} = {"check": check}
+    const f = steps["check"] ?? check
+    try f(n)''', "3", "TooBig(size: 12)"],
+  ["filter-given-a-lambda-that-can-fail", "", '''const kept = try [n, 1].filter(k => try check(k) > 2)
+    kept.len()''', "1", "TooBig(size: 12)"],
+  ["sort-by-given-a-key-that-can-fail", "", '''const sorted = try [n, 1].sort_by(k => try check(k))
+    sorted[0]''', "1", "TooBig(size: 12)"],
+  ["a-named-argument-with-a-default", '''fn scaled(k: Int, by: Int = 2) -> Int ! Problem {
+    try check(k) * by
+}
+
+''', "try scaled(n, by: 5)", "15", "TooBig(size: 12)"],
+  ["a-block-that-gives-a-value", "", '''const got = {
+        const checked = try check(n)
+        checked + 1
+    }
+    got''', "4", "TooBig(size: 12)"],
+  ["a-match-arm", "", '''match n % 2 {
+        0 => try check(n),
+        _ => try check(n + 1),
+    }''', "4", "TooBig(size: 12)"],
+  ["an-if-let", "", '''if let k = [n].get(0) {
+        try check(k)
+    } else {
+        0
+    }''', "3", "TooBig(size: 12)"],
+  ["a-while-loop", "", '''let total = 0
+    let k = 1
+    while k <= n {
+        total += try check(k)
+        k += 1
+    }
+    total''', "6", "TooBig(size: 10)"],
+]

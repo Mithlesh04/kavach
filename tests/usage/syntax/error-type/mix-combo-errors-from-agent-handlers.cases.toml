@@ -1,0 +1,59 @@
+schema = 1
+item = "error-type"
+category = "mix"
+about = "An agent's handler that {how}: each send can fail with an Error, and the agent goes on serving the next one."
+spec = "8.3, 8.8, 5.1, 5.2, 5.3, 5.5, 5.6, 5.7, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "agent, fail, try, catch, match, context, panic, for, string.starts_with"
+template = '''
+type Problem = TooBig(size: Int)
+
+fn check(n: Int) -> Int ! Problem {
+    if n > 9 {
+        fail Problem.TooBig(size: n)
+    }
+    n
+}
+
+agent Desk {
+    on take(count: Int) -> Int{sig} {
+        {handler}
+    }
+}
+
+fn main() {
+    const desk = Desk.start()
+    for count in [4, 12, 5] {
+        {send}
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["how", "sig", "handler", "send", "out"]
+rows = [
+  ["passes-its-own-error-on-with-try", " ! Problem", "try check(count) * 2", '''const got = desk.take(count) catch e => {
+            print(e)
+            -1
+        }
+        print(got)''', "8\nTooBig(size: 12)\n-1\n10"],
+  ["catches-the-error-itself", "", "check(count) catch 0", "print(desk.take(count) catch -1)", "4\n0\n5"],
+  ["fails-and-the-sender-matches-the-type-and-variant", " ! Problem", "try check(count)", '''const got = desk.take(count) catch e => match e {
+            Problem.TooBig(size) => size + 100,
+            _ => -1,
+        }
+        print(got)''', "4\n112\n5"],
+  ["adds-context-into-the-error-catch-all", " ! Error", '''try check(count) context "taking"''', '''const got = desk.take(count) catch e => {
+            print(e)
+            -1
+        }
+        print(got)''', "4\ntaking: TooBig(size: 12)\n-1\n5"],
+  ["panics", "", '''if count > 9 {
+            panic(`{count} is too many`)
+        }
+        check(count) catch 0''', '''const got = desk.take(count) catch e => {
+            print(String(e).starts_with("panicked: 12 is too many at "))
+            -1
+        }
+        print(got)''', "4\ntrue\n-1\n5"],
+]

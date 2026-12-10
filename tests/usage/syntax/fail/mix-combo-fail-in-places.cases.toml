@@ -1,0 +1,91 @@
+schema = 1
+item = "fail"
+category = "mix"
+about = "fail {where} leaves the function with the error; an empty list fails first with Empty, and main's catch shows each error."
+spec = "5.1, 5.2, 5.3, 3.3, 2.1, 2.2, 2.4, 2.7, 4.1, 4.2, 4.3, 4.4, 4.5"
+since = "1.0.0"
+source = "ai"
+uses = "try, catch, error-type, for, while, match, if let, lambda, list.map, list.find, list.sum, list.is_empty, record.methods, template"
+template = '''
+type Problem = TooBig(size: Int) | Empty
+
+{top}fn scan(values: [Int]) -> Int ! Problem {
+    if values.is_empty() {
+        fail Problem.Empty
+    }
+    {body}
+}
+
+fn main() {
+    for values in [[3, 5], [3, 12, 5], []] {
+        const got = scan(values) catch e => {
+            print(`failed: {{e}}`)
+            -1
+        }
+        print(got)
+    }
+}
+'''
+expect_output = ["{good}", "failed: TooBig(size: 12)", "-1", "failed: Empty", "-1"]
+columns = ["where", "top", "body", "good"]
+rows = [
+  ["in-a-for-loop", "", '''let total = 0
+    for v in values {
+        if v > 9 {
+            fail Problem.TooBig(size: v)
+        }
+        total += v
+    }
+    total''', "8"],
+  ["in-a-while-loop", "", '''let total = 0
+    let i = 0
+    while i < values.len() {
+        if values[i] > 9 {
+            fail Problem.TooBig(size: values[i])
+        }
+        total += values[i]
+        i += 1
+    }
+    total''', "8"],
+  ["as-a-match-arm-with-a-guard", "", '''let total = 0
+    for v in values {
+        total += match v {
+            big if big > 9 => fail Problem.TooBig(size: big),
+            small => small,
+        }
+    }
+    total''', "8"],
+  ["inside-an-if-let", "", '''if let big = values.find(v => v > 9) {
+        fail Problem.TooBig(size: big)
+    }
+    values.sum(v => v)''', "8"],
+  ["inside-a-lambda-given-to-map", "", '''const checked = try values.map(v => {
+        if v > 9 {
+            fail Problem.TooBig(size: v)
+        }
+        v
+    })
+    checked.sum(v => v)''', "8"],
+  ["inside-a-method", '''type Box {
+    limit: Int
+
+    fn take(self, v: Int) -> Int ! Problem {
+        if v > self.limit {
+            fail Problem.TooBig(size: v)
+        }
+        v
+    }
+}
+
+''', '''const box = Box(limit: 9)
+    let total = 0
+    for v in values {
+        total += try box.take(v)
+    }
+    total''', "8"],
+  ["in-a-catch-handler-of-a-conversion", "", '''let total = 0
+    for v in values {
+        total += Int(Int8(v * 20) catch _ => fail Problem.TooBig(size: v))
+    }
+    total''', "160"],
+]

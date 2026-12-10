@@ -1,0 +1,67 @@
+// Item: try
+// Category: recipes
+// About: Settings lines are split, read as numbers and stored, each layer passing its error up with try, and one match says what went wrong.
+// Spec: 5.1, 5.2, 5.4, 5.5, 5.7, 2.1, 1.12, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, match, context, error-type, for, if, destructuring, tuple, record, string.split, string.trim
+// expect output: Settings(port: 8080, workers: 4)
+// expect output: no '=' in "workers"
+// expect output: unknown setting speed
+// expect output: a value is not a number
+
+type SettingError = NoEquals(line: String) | Unknown(key: String)
+
+type Settings {
+    port: Int
+    workers: Int
+}
+
+fn split_line(line: String) -> (String, String) ! SettingError {
+    const parts = line.split("=")
+    if parts.len() != 2 {
+        fail SettingError.NoEquals(line: line)
+    }
+    (parts[0].trim(), parts[1].trim())
+}
+
+fn read_settings(lines: [String]) -> Settings ! Error {
+    let port = 80
+    let workers = 1
+    for line in lines {
+        const (key, value) = try split_line(line)
+        const number = try Int(value) context `reading {key}`
+        if key == "port" {
+            port = number
+        } else if key == "workers" {
+            workers = number
+        } else {
+            fail SettingError.Unknown(key: key)
+        }
+    }
+    Settings(port: port, workers: workers)
+}
+
+fn describe(e: Error) -> String {
+    match e {
+        SettingError.NoEquals(line) => `no '=' in "{line}"`,
+        SettingError.Unknown(key) => `unknown setting {key}`,
+        _ => "a value is not a number",
+    }
+}
+
+fn main() {
+    const files = [
+        ["port = 8080", "workers = 4"],
+        ["port = 8080", "workers"],
+        ["speed = 5"],
+        ["port = 80a"],
+    ]
+    for lines in files {
+        match read_settings(lines) {
+            ok(settings) => print(settings),
+            err(e) => print(describe(e)),
+        }
+    }
+}

@@ -1,0 +1,28 @@
+schema = 1
+item = "fail"
+category = "edges"
+about = "main fails with {case}: the program prints `error:` and the error as print shows it on standard error, and exits with code 1."
+spec = "5.1, 5.5, 5.8, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "error-type, union, record"
+template = '''
+{decl}fn main() ! {etype} {
+    print("checking")
+    fail {value}
+}
+'''
+expect_output = ["checking"]
+expect_stderr = ["error: {shown}"]
+expect_exit = 1
+columns = ["case", "decl", "etype", "value", "shown"]
+rows = [
+  ["a-variant-with-no-fields", "type Problem = Full\n\n", "Problem", "Problem.Full", "Full"],
+  ["a-variant-with-a-text-field", "type FileProblem = NotFound(path: String)\n\n", "FileProblem", 'FileProblem.NotFound(path: "a.txt")', 'NotFound(path: "a.txt")'],
+  ["a-record", "type Limit {\n    size: Int\n}\n\n", "Limit", "Limit(size: 12)", "Limit(size: 12)"],
+  ["a-plain-int", "", "Int", "404", "404"],
+  ["a-plain-string", "", "String", '"disk full"', "disk full"],
+  ["an-error-made-from-a-message", "", "Error", 'Error("disk full")', "disk full"],
+  ["an-error-holding-a-variant", "type Problem = Empty\n\n", "Error", "Problem.Empty", "Empty"],
+  ["an-error-message-in-japanese", "", "Error", 'Error("在庫がありません")', "在庫がありません"],
+]

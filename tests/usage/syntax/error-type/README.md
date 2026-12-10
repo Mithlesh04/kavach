@@ -26,3 +26,7 @@
 | [main-error-exits-with-1](../../../conformance/05-errors/main-error-exits-with-1.kav) | places | conformance | `main` with `! Error` |
 | n/a | layout | | made by the tool from other cases |
 | n/a | stages | | `! E` is checked when compiling, and the errors it names are values at every stage; `kavach test` counts them as expected results (11.2) |
+| [mix-combo-errors-from-tasks-and-time-limits.cases.toml](mix-combo-errors-from-tasks-and-time-limits.cases.toml) | mix | positive, 10 rows | a task's error from `.wait()`, matched by type and variant, the same at each wait, through a task in a task, with `context`; its own error versus `within` and `.timeout`; a cancelled task |
+| [mix-combo-errors-from-agent-handlers.cases.toml](mix-combo-errors-from-agent-handlers.cases.toml) | mix | positive, 5 rows | an agent handler that passes its error on, catches it, is matched by type and variant, adds `context`, or panics: the agent serves the next send |
+| [mix-combo-misuse.cases.toml](mix-combo-misuse.cases.toml) | mix | negative, 15 rows | one mistake each: unhandled calls, templates, function values, `??`, waits, `.timeout`, sends; `try` without `!`; matches that miss a variant, `ok`, or `_` on an `Error`; a bare variant; a failing function where none may fail |
+| [recipes-ask-suppliers-with-a-time-limit](recipes-ask-suppliers-with-a-time-limit.kav) | recipes | positive | ask suppliers in tasks with a time limit and keep the cheapest price |

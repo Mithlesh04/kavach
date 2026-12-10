@@ -1,0 +1,23 @@
+// Item: panic
+// Category: mix
+// About: unwrap outside a test warns, gives the value when there is one, and panics on none worked out while running.
+// Spec: 2.7, 5.6, 5.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: optional, list, for
+// expect warning
+// expect output: 20
+// expect panic: `.unwrap()` on `none`
+// expect exit: 101
+
+fn shelf(i: Int) -> Int? {
+    [10, 20].get(i)
+}
+
+fn main() {
+    for i in [1, 4] {
+        print(shelf(i).unwrap())        // warning: unwrap
+    }
+    print("never printed")
+}

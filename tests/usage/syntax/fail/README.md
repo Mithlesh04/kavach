@@ -26,3 +26,6 @@
 | [errors-are-not-failures](../../../conformance/11-testing/errors-are-not-failures.kav) | stages | conformance | under `kavach test`, a `fail` for a generated value is an expected result, not a failure |
 | n/a | layout | | made by the tool from other cases |
 | n/a | chain | | `fail` leaves the function and gives no value, so nothing follows it (5.1); what the caller does with the error is [catch's](../catch/README.md) chain |
+| [mix-combo-fail-in-places.cases.toml](mix-combo-fail-in-places.cases.toml) | mix | positive, 7 rows | `fail` in a `for`, a `while`, a guarded match arm, an `if let`, a lambda given to `map`, a method, a conversion's catch handler |
+| [edges-combo-error-values.cases.toml](edges-combo-error-values.cases.toml) | edges | positive, 11 rows | the smallest `Int`, Japanese text, and list, optional, record, `Float`, `Bool` and `Char`, tuple and dict fields, as print shows them |
+| [edges-combo-main-fails-with-each-shape.cases.toml](edges-combo-main-fails-with-each-shape.cases.toml) | edges | failure, 8 rows | `fail` in `main` with each error shape: `error: <shown>` on standard error, exit code 1 |

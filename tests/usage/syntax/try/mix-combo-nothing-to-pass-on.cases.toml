@@ -1,0 +1,50 @@
+schema = 1
+item = "try"
+category = "mix"
+about = "{what} can't fail, so the try or catch on it is a warning and does nothing."
+spec = "5.2, 5.3, 2.1, 3.3, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "catch, fail, error-type, lambda, record.methods, list.map"
+template = '''
+type Problem = TooBig(size: Int)
+
+fn check(n: Int) -> Int ! Problem {
+    if n > 9 {
+        fail Problem.TooBig(size: n)
+    }
+    n
+}
+
+{top}fn run(n: Int) -> Int ! Problem {
+    const checked = try check(n)
+    {body}
+}
+
+fn main() {
+    print(run(3) catch -1)
+}
+'''
+expect_warning = true
+expect_output = ["{out}"]
+columns = ["what", "top", "body", "out"]
+rows = [
+  ["a-text-literal-read-while-compiling", "", '''const two = Int("2") catch 0      // warning: can-fail
+    checked + two''', "5"],
+  ["a-lambda-that-cannot-fail", "", '''const double = (k: Int) => k * 2
+    try double(checked)      // warning: can-fail''', "6"],
+  ["a-method-that-cannot-fail", '''type Meter {
+    reading: Int
+
+    fn read(self) -> Int {
+        self.reading
+    }
+}
+
+''', "try Meter(reading: checked).read()      // warning: can-fail", "3"],
+  ["a-map-given-a-function-that-cannot-fail", "", '''const doubled = try [checked, 1].map(k => k * 2)      // warning: can-fail
+    doubled.len()''', "2"],
+  ["a-value-already-caught", "", "(check(checked) catch 0) catch 1      // warning: can-fail", "3"],
+  ["a-function-value-whose-type-cannot-fail", "", '''const f: fn(Int) -> Int = k => k + 1
+    f(checked) catch 0      // warning: can-fail''', "4"],
+]

@@ -1,0 +1,154 @@
+schema = 1
+item = "catch"
+category = "mix"
+about = "An error that is {shape.name} is handled by {handler.name}: the good round gives 4, the bad round shows how the handler sees the error."
+spec = "5.1, 5.2, 5.3, 5.4, 5.5, 2.6, 2.7, 1.11, 4.4, 4.6"
+since = "1.0.0"
+source = "ai"
+uses = "fail, try, error-type, match, for, continue, template, union, record, optional"
+strength = "pairwise"
+template = '''
+{shape.decl}fn check(n: Int) -> Int ! {shape.etype} {
+    if n > 9 {
+        fail {shape.value}
+    }
+    n
+}
+
+{handler.top}fn main() {
+    for n in [4, 12] {
+{handler.body}
+    }
+}
+'''
+expect_output = ["4", "{handler.out}"]
+
+[[axes.shape]]
+name = "a variant with no fields"
+decl = "type Problem = TooBig\n\n"
+etype = "Problem"
+value = "Problem.TooBig"
+shown = "TooBig"
+
+[[axes.shape]]
+name = "a variant with a field"
+decl = "type Problem = TooBig(size: Int)\n\n"
+etype = "Problem"
+value = "Problem.TooBig(size: n)"
+shown = "TooBig(size: 12)"
+
+[[axes.shape]]
+name = "a record"
+decl = "type Limit {\n    size: Int\n}\n\n"
+etype = "Limit"
+value = "Limit(size: n)"
+shown = "Limit(size: 12)"
+
+[[axes.shape]]
+name = "a plain Int"
+decl = ""
+etype = "Int"
+value = "n"
+shown = "12"
+
+[[axes.shape]]
+name = "a plain String"
+decl = ""
+etype = "String"
+value = '"too big"'
+shown = "too big"
+
+[[axes.shape]]
+name = "an Error made from a message"
+decl = ""
+etype = "Error"
+value = "Error(`{{n}} is too big`)"
+shown = "12 is too big"
+
+[[axes.shape]]
+name = "an Error holding a variant"
+decl = "type Problem = TooBig(size: Int)\n\n"
+etype = "Error"
+value = "Problem.TooBig(size: n)"
+shown = "TooBig(size: 12)"
+
+[[axes.handler]]
+name = "a default value"
+top = ""
+out = "-1"
+body = '''
+        print(check(n) catch -1)'''
+
+[[axes.handler]]
+name = "a handler that ignores the error"
+top = ""
+out = "-1"
+body = '''
+        print(check(n) catch _ => -1)'''
+
+[[axes.handler]]
+name = "a handler block that prints the error in a template"
+top = ""
+out = "failed: {shape.shown}\n-1"
+body = '''
+        const got = check(n) catch e => {
+            print(`failed: {{e}}`)
+            -1
+        }
+        print(got)'''
+
+[[axes.handler]]
+name = "a handler that skips the round with continue"
+top = ""
+out = "skipped"
+body = '''
+        const got = check(n) catch _ => {
+            print("skipped")
+            continue
+        }
+        print(got)'''
+
+[[axes.handler]]
+name = "a match that turns the result into an optional"
+top = ""
+out = "none"
+body = '''
+        const got = match check(n) {
+            ok(v) => v,
+            err(_) => none,
+        }
+        print(got)'''
+
+[[axes.handler]]
+name = "a function that fails again with its own error"
+top = '''
+type Wrapped = Failed(note: String)
+
+fn wrapped(n: Int) -> Int ! Wrapped {
+    check(n) catch e => fail Wrapped.Failed(note: `{{e}}`)
+}
+
+'''
+out = "Failed(note: \"{shape.shown}\")\n-1"
+body = '''
+        const got = wrapped(n) catch e => {
+            print(e)
+            -1
+        }
+        print(got)'''
+
+[[axes.handler]]
+name = "try into the Error catch-all, caught in main"
+top = '''
+fn passed(n: Int) -> Int ! Error {
+    try check(n)
+}
+
+'''
+out = "{shape.shown}\n-1"
+body = '''
+        const got = passed(n) catch e => {
+            print(e)
+            -1
+        }
+        print(got)'''

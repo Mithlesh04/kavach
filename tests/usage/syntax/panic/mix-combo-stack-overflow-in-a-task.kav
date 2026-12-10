@@ -1,0 +1,26 @@
+// Item: panic
+// Category: mix
+// About: A recursion that runs out of stack inside a spawned task stops only that task, and the wait gives it as an error.
+// Spec: 3.8, 5.6, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: recursion, spawn, task.wait, catch
+// expect output: 3
+// expect output: -1
+// expect output: main goes on
+
+fn steps_to_zero(n: Int) -> Int {
+    if n == 0 {
+        return 0
+    }
+    1 + steps_to_zero(n - 1)
+}
+
+fn main() {
+    const fine = spawn steps_to_zero(3)
+    print(fine.wait() catch _ => -1)
+    const endless = spawn steps_to_zero(-1)
+    print(endless.wait() catch _ => -1)
+    print("main goes on")
+}

@@ -1,0 +1,49 @@
+schema = 1
+item = "fail"
+category = "edges"
+about = "fail gives {case}, and the catch handler prints it as print shows any value."
+spec = "5.1, 5.5, 1.11, 2.3, 2.4, 2.6, 2.7"
+since = "1.0.0"
+source = "ai"
+uses = "catch, error-type, union, record, tuple, dict, optional"
+template = '''
+{decl}fn check(n: Int) -> Int ! {etype} {
+    if n < 0 {
+        fail {value}
+    }
+    n
+}
+
+fn main() {
+    const got = check({arg}) catch e => {
+        print(e)
+        0
+    }
+    print(got)
+}
+'''
+expect_output = ["{shown}", "0"]
+columns = ["case", "decl", "etype", "value", "arg", "shown"]
+rows = [
+  ["the-smallest-int-as-the-error", "", "Int", "n", "-9223372036854775808", "-9223372036854775808"],
+  ["an-error-message-in-japanese", "", "Error", 'Error("在庫がありません")', "-1", "在庫がありません"],
+  ["a-text-field-in-another-script", "type Problem = Bad(note: String)\n\n", "Problem", 'Problem.Bad(note: "日本語")', "-1", 'Bad(note: "日本語")'],
+  ["a-list-field", "type Problem = Bad(items: [Int])\n\n", "Problem", "Problem.Bad(items: [n, 0])", "-1", "Bad(items: [-1, 0])"],
+  ["an-optional-field-left-empty", "type Problem = Missing(id: Int?)\n\n", "Problem", "Problem.Missing(id: none)", "-1", "Missing(id: none)"],
+  ["a-record-inside-a-variant", '''type Place {
+    shelf: Int
+}
+
+type Problem = Lost(at: Place)
+
+''', "Problem", "Problem.Lost(at: Place(shelf: n))", "-1", "Lost(at: Place(shelf: -1))"],
+  ["a-float-field", "type Problem = Bad(ratio: Float)\n\n", "Problem", "Problem.Bad(ratio: Float(n) / 2.0)", "-1", "Bad(ratio: -0.5)"],
+  ["a-bool-and-a-char-field", "type Problem = Bad(ok: Bool, mark: Char)\n\n", "Problem", "Problem.Bad(ok: false, mark: 'x')", "-1", "Bad(ok: false, mark: 'x')"],
+  ["a-tuple-field", "type Problem = Bad(pair: (Int, String))\n\n", "Problem", 'Problem.Bad(pair: (n, "soda"))', "-1", 'Bad(pair: (-1, "soda"))'],
+  ["a-dict-field", "type Problem = Bad(counts: {String: Int})\n\n", "Problem", 'Problem.Bad(counts: {"soda": n})', "-1", 'Bad(counts: {"soda": -1})'],
+  ["a-record-with-a-list-held-by-error", '''type Refused {
+    codes: [Int]
+}
+
+''', "Error", "Refused(codes: [n, n * 2])", "-1", "Refused(codes: [-1, -2])"],
+]

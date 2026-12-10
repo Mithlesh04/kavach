@@ -1,0 +1,53 @@
+// Item: catch
+// Category: recipes
+// About: Import order rows: a bad number turns into the row's own error, a bad price falls back to 0, and each bad row is reported and skipped.
+// Spec: 5.1, 5.3, 2.1, 1.11, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, error-type, for, continue, template, record, union, string.split
+// expect output: soda: 300
+// expect output: skipped: Quantity(text: "x")
+// expect output: skipped: Columns(count: 2)
+// expect output: skipped: Negative(name: "jam")
+// expect output: bread: 0
+// expect output: rice: 250
+// expect output: total 550 cents, 3 rows skipped
+
+type RowError = Columns(count: Int) | Quantity(text: String) | Negative(name: String)
+
+type Line {
+    name: String
+    qty: Int
+    cents: Int
+}
+
+fn parse_row(row: String) -> Line ! RowError {
+    const parts = row.split(",")
+    if parts.len() != 3 {
+        fail RowError.Columns(count: parts.len())
+    }
+    const qty = Int(parts[1]) catch _ => fail RowError.Quantity(text: parts[1])
+    const cents = Int(parts[2]) catch 0
+    if qty < 0 {
+        fail RowError.Negative(name: parts[0])
+    }
+    Line(name: parts[0], qty: qty, cents: cents)
+}
+
+fn main() {
+    const rows = ["soda,2,150", "muffin,x,300", "tea,1", "jam,-1,400", "bread,3,abc", "rice,1,250"]
+    let total = 0
+    let skipped = 0
+    for row in rows {
+        const line = parse_row(row) catch e => {
+            print(`skipped: {e}`)
+            skipped += 1
+            continue
+        }
+        const cost = line.qty * line.cents
+        print(`{line.name}: {cost}`)
+        total += cost
+    }
+    print(`total {total} cents, {skipped} rows skipped`)
+}

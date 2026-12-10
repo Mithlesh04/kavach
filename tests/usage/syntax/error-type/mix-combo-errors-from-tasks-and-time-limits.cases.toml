@@ -1,0 +1,122 @@
+schema = 1
+item = "error-type"
+category = "mix"
+about = "An error {how}, and the catch shows which error won."
+spec = "5.1, 5.2, 5.3, 5.5, 5.7, 9.1, 9.6, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "fail, try, catch, match, context, spawn, task.wait, task.cancel, within, timeout, while"
+template = '''
+type Problem = TooBig(size: Int)
+
+fn check(n: Int) -> Int ! Problem {
+    if n > 9 {
+        fail Problem.TooBig(size: n)
+    }
+    n
+}
+
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["how", "top", "body", "out"]
+rows = [
+  ["of-a-task-comes-out-of-its-wait", "", '''const quick = spawn check(4)
+    print(quick.wait() catch -1)
+    const job = spawn check(12)
+    const got = job.wait() catch e => {
+        print(e)
+        -1
+    }
+    print(got)''', "4\nTooBig(size: 12)\n-1"],
+  ["of-a-task-is-matched-by-its-type-and-variant", "", '''const job = spawn check(12)
+    const got = job.wait() catch e => match e {
+        Problem.TooBig(size) => size,
+        _ => 0,
+    }
+    print(got)''', "12"],
+  ["of-a-task-is-the-same-at-each-wait", "", '''const job = spawn check(12)
+    for _ in 0..2 {
+        const got = job.wait() catch e => {
+            print(e)
+            -1
+        }
+        print(got)
+    }''', "TooBig(size: 12)\n-1\nTooBig(size: 12)\n-1"],
+  ["of-a-task-inside-a-task-is-passed-on-with-try", '''fn relay(n: Int) -> Int ! Error {
+    const inner = spawn check(n)
+    try inner.wait()
+}
+
+''', '''const outer = spawn relay(12)
+    const got = outer.wait() catch e => match e {
+        Problem.TooBig(size) => size,
+        _ => 0,
+    }
+    print(got)''', "12"],
+  ["of-a-wait-gets-context", '''fn counted(n: Int) -> Int ! Error {
+    const job = spawn check(n)
+    try job.wait() context "waiting for the count"
+}
+
+''', '''const got = counted(12) catch e => {
+        print(e)
+        -1
+    }
+    print(got)''', "waiting for the count: TooBig(size: 12)\n-1"],
+  ["of-the-task-itself-comes-before-a-long-time-limit", "", '''const job = spawn check(12) within 24.hours
+    const got = job.wait() catch e => {
+        print(e)
+        -1
+    }
+    print(got)''', "TooBig(size: 12)\n-1"],
+  ["of-the-time-limit-comes-first-for-a-task-that-never-ends", '''fn spin(n: Int) -> Int ! Problem {
+    let k = n
+    while true {
+        k = try check(k % 9) + 1
+    }
+    k
+}
+
+''', '''const job = spawn spin(4) within 30.ms
+    const got = job.wait() catch e => {
+        print(e)
+        -1
+    }
+    print(got)''', "timed out after 30 ms\n-1"],
+  ["of-a-call-comes-out-of-timeout", "", '''const got = check(12).timeout(1.seconds) catch e => {
+        print(e)
+        -1
+    }
+    print(got)''', "TooBig(size: 12)\n-1"],
+  ["of-the-time-limit-comes-out-of-timeout-for-a-call-that-never-ends", '''fn spin(n: Int) -> Int ! Problem {
+    let k = n
+    while true {
+        k = try check(k % 9) + 1
+    }
+    k
+}
+
+''', '''const got = spin(4).timeout(30.ms) catch e => {
+        print(e)
+        -1
+    }
+    print(got)''', "timed out after 30 ms\n-1"],
+  ["of-a-cancelled-task-is-not-its-own", '''fn spin(n: Int) -> Int ! Problem {
+    let k = n
+    while true {
+        k = try check(k % 9) + 1
+    }
+    k
+}
+
+''', '''const job = spawn spin(4)
+    job.cancel()
+    const got = job.wait() catch e => {
+        print(e)
+        -1
+    }
+    print(got)''', "the task was cancelled\n-1"],
+]

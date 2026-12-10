@@ -1,0 +1,48 @@
+schema = 1
+item = "panic"
+category = "mix"
+about = "{what}, with values the compiler knows, would always panic, so it is a compile error, not a panic while running."
+spec = "1.8, 2.1, 2.7, 7.7, 5.6, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "int, list, for, operator.default, require, std.math.isqrt"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_compile_error = true
+columns = ["case", "what", "top", "body"]
+rows = [
+  ["division-by-a-written-zero", "A whole-number division by a written 0", "", "print(100 / 0)       // error: always-fails"],
+  ["remainder-by-a-written-zero", "A whole-number remainder by a written 0", "", "print(100 % 0)       // error: always-fails"],
+  ["index-past-a-const-list", "An index past the end of a const list", "", '''const sizes = [1, 2, 3]
+    print(sizes[5])      // error: always-fails'''],
+  ["overflow-of-a-typed-const", "An overflow of a typed constant", "", '''const limit: Int32 = 2147483647
+    print(limit + 1)     // error: always-fails'''],
+  ["conversion-that-does-not-fit", "A conversion of a written number into a type it doesn't fit", "", "print(Int8(300))     // error: always-fails"],
+  ["minus-on-the-smallest-int8", "A minus on the smallest Int8", "", '''const low: Int8 = -128
+    print(-low)          // error: always-fails'''],
+  ["shift-past-the-width", "A shift past Int's 64 bits", "", "print(1 << 64)       // error: always-fails"],
+  ["unwrap-of-a-known-none", "An unwrap of a value known to be none", "", '''let found: Int? = none
+    print(found.unwrap())    // error: always-fails'''],
+  ["a-let-raised-past-its-type", "A let raised past its type with nothing in between", "", '''let count: Int8 = 120
+    count += 7
+    count += 1           // error: always-fails
+    print(count)'''],
+  ["for-over-a-known-range-reads-past-the-end", "A for over a known range that reads past a const list", "", '''const sizes = [1, 2, 3]
+    for i in 0..4 {
+        print(sizes[i])  // error: always-fails
+    }'''],
+  ["for-over-a-known-range-divides-by-zero", "A for over a known range that divides by its first value", "", '''for d in 0..3 {
+        print(12 / d)    // error: always-fails
+    }'''],
+  ["own-require-broken-by-a-literal", "A call whose literal argument breaks the function's own require", '''fn half(x: Int) -> Int
+    require x > 0
+{
+    x / 2
+}
+
+''', "print(half(-4))      // error: always-fails"],
+  ["library-require-broken-by-a-literal", "A call whose literal argument breaks a standard-library require", "use std.math\n\n", "print(math.isqrt(-4))    // error: always-fails"],
+]

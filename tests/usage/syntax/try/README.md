@@ -27,3 +27,8 @@
 | [main-error-exits-with-1](../../../conformance/05-errors/main-error-exits-with-1.kav) | fails | conformance | try in `main` ends the program with code 1 |
 | n/a | layout | | made by the tool from other cases |
 | n/a | stages | | an error `try` passes on is a value at every stage, and `kavach test` counts it as an expected result, as [errors-are-not-failures](../../../conformance/11-testing/errors-are-not-failures.kav) shows for `fail` |
+| [nest-combo-depth-and-catch-level.cases.toml](nest-combo-depth-and-catch-level.cases.toml) | nest | positive, 11 rows | an error raised 1, 2, 3 and 5 calls deep, passed up with `try` and caught at each level in turn or in `main` |
+| [edges-combo-depth-reaches-main.cases.toml](edges-combo-depth-reaches-main.cases.toml) | edges | failure, 4 rows | an error raised 1, 2, 3 and 5 calls deep, passed up with `try` by every level and `main`: exit code 1 |
+| [mix-combo-function-shapes.cases.toml](mix-combo-function-shapes.cases.toml) | mix | positive, 15 rows | `try` through recursion, a lambda, a closure, methods, a generic function, function values in a field and a dict, `filter` and `sort_by`, a named argument, a block, a match arm, an `if let`, a `while` |
+| [mix-combo-nothing-to-pass-on.cases.toml](mix-combo-nothing-to-pass-on.cases.toml) | mix | warning, 6 rows | `try` or `catch` on a text literal's conversion, a lambda, a method, a `map`, a caught value and a function value that can't fail |
+| [recipes-read-settings-through-three-layers](recipes-read-settings-through-three-layers.kav) | recipes | positive | settings lines split, read and stored, each layer passing its error up, one match naming it |

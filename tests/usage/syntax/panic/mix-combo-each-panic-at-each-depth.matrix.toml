@@ -1,0 +1,274 @@
+schema = 1
+item = "panic"
+category = "mix"
+about = "A panic from {kind.name}, worked out while running, reached {depth.name}, stops the program with its message and code 101."
+spec = "5.6, 5.8, 1.8, 2.1, 2.2, 2.7, 2.19, 3.3, 3.4, 2.9, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "lambda, function-values, generics, record.methods, for, list, dict, int, operator.default"
+strength = "pairwise"
+template = '''
+{kind.helper}
+
+{depth.top}fn main() {
+    print("start")
+{depth.call}
+    print("never printed")
+}
+'''
+expect_output = ["start"]
+expect_panic = "{kind.msg}"
+expect_exit = 101
+
+[[axes.kind]]
+name = "an index past the end"
+type = "Int"
+arg = "5"
+msg = "index 5 is out of range: the list has 2 items"
+helper = '''
+fn risky(i: Int) -> Int {
+    const xs = [1, 2]
+    xs[i]
+}'''
+
+[[axes.kind]]
+name = "an index past the end of text"
+type = "Int"
+arg = "9"
+msg = "index 9 is out of range: the text has 5 characters"
+helper = '''
+fn risky(i: Int) -> Int {
+    const s = "héllo"
+    Int(s[i])
+}'''
+
+[[axes.kind]]
+name = "an Int overflow"
+type = "Int"
+arg = "9223372036854775807"
+msg = "integer overflow: 9223372036854775807 + 1 doesn't fit in Int"
+helper = '''
+fn risky(n: Int) -> Int {
+    n + 1
+}'''
+
+[[axes.kind]]
+name = "a division by zero"
+type = "Int"
+arg = "0"
+msg = "division by zero"
+helper = '''
+fn risky(n: Int) -> Int {
+    100 / n
+}'''
+
+[[axes.kind]]
+name = "a remainder by zero"
+type = "Int"
+arg = "0"
+msg = ""
+helper = '''
+fn risky(n: Int) -> Int {
+    100 % n
+}'''
+
+[[axes.kind]]
+name = "a negative power of a whole number"
+type = "Int"
+arg = "-1"
+msg = ""
+helper = '''
+fn risky(n: Int) -> Int {
+    2 ** n
+}'''
+
+[[axes.kind]]
+name = "a shift past the width"
+type = "Int"
+arg = "64"
+msg = "a shift must be less than Int's 64 bits"
+helper = '''
+fn risky(n: Int) -> Int {
+    1 << n
+}'''
+
+[[axes.kind]]
+name = "a minus on the smallest Int8"
+type = "Int8"
+arg = "-128"
+msg = "-(-128) doesn't fit in Int8"
+helper = '''
+fn risky(n: Int8) -> Int {
+    Int(-n)
+}'''
+
+[[axes.kind]]
+name = "a conversion that doesn't fit"
+type = "Int"
+arg = "300"
+msg = "300 doesn't fit in Int8"
+helper = '''
+fn risky(n: Int) -> Int {
+    Int(Int8(n))
+}'''
+
+[[axes.kind]]
+name = "a push past a list's max"
+type = "Int"
+arg = "3"
+msg = "the list is full (max 2)"
+helper = '''
+fn risky(n: Int) -> Int {
+    let xs: [Int]<max: 2> = []
+    for i in 0..n {
+        xs.push(i)
+    }
+    xs.len()
+}'''
+
+[[axes.kind]]
+name = "a push to a missing dict key"
+type = "String"
+arg = '"large"'
+msg = "the dict has no key `large`"
+helper = '''
+fn risky(key: String) -> Int {
+    let groups = {"small": [1, 2]}
+    groups[key].push(3)
+    groups.len()
+}'''
+
+[[axes.kind]]
+name = "a default that panics with its reason"
+type = "Int"
+arg = "4"
+msg = "no shelf at 4"
+helper = '''
+fn risky(n: Int) -> Int {
+    [10, 20].get(n) ?? panic(`no shelf at {{n}}`)
+}'''
+
+[[axes.kind]]
+name = "an explicit panic"
+type = "Int"
+arg = "7"
+msg = "7 is past the last shelf"
+helper = '''
+fn risky(n: Int) -> Int {
+    if n > 3 {
+        panic(`{{n}} is past the last shelf`)
+    }
+    n
+}'''
+
+[[axes.depth]]
+name = "one call deep"
+top = ""
+call = '''
+    print(risky({kind.arg}))'''
+
+[[axes.depth]]
+name = "two calls deep"
+top = '''
+fn middle(v: {kind.type}) -> Int {
+    risky(v)
+}
+
+'''
+call = '''
+    print(middle({kind.arg}))'''
+
+[[axes.depth]]
+name = "three calls deep"
+top = '''
+fn outer(v: {kind.type}) -> Int {
+    middle(v)
+}
+
+fn middle(v: {kind.type}) -> Int {
+    risky(v)
+}
+
+'''
+call = '''
+    print(outer({kind.arg}))'''
+
+[[axes.depth]]
+name = "five calls deep"
+top = '''
+fn level4(v: {kind.type}) -> Int {
+    level3(v)
+}
+
+fn level3(v: {kind.type}) -> Int {
+    level2(v)
+}
+
+fn level2(v: {kind.type}) -> Int {
+    level1(v)
+}
+
+fn level1(v: {kind.type}) -> Int {
+    risky(v)
+}
+
+'''
+call = '''
+    print(level4({kind.arg}))'''
+
+[[axes.depth]]
+name = "through a lambda"
+top = ""
+call = '''
+    const step = (v: {kind.type}) => risky(v)
+    print(step({kind.arg}))'''
+
+[[axes.depth]]
+name = "through a closure over a local"
+top = ""
+call = '''
+    const extra = 1
+    const step = (v: {kind.type}) => risky(v) + extra
+    print(step({kind.arg}))'''
+
+[[axes.depth]]
+name = "through a method"
+top = '''
+type Shelf {
+    size: Int
+
+    fn take(self, v: {kind.type}) -> Int {
+        risky(v) + self.size
+    }
+}
+
+'''
+call = '''
+    print(Shelf(size: 1).take({kind.arg}))'''
+
+[[axes.depth]]
+name = "through a generic function"
+top = '''
+fn apply<T>(v: T, f: fn(T) -> Int) -> Int {
+    f(v)
+}
+
+'''
+call = '''
+    print(apply<{kind.type}>({kind.arg}, risky))'''
+
+[[axes.depth]]
+name = "through a function value"
+top = ""
+call = '''
+    const f: fn({kind.type}) -> Int = risky
+    print(f({kind.arg}))'''
+
+[[axes.depth]]
+name = "in a for loop"
+top = ""
+call = '''
+    const values: [{kind.type}] = [{kind.arg}]
+    for v in values {
+        print(risky(v))
+    }'''

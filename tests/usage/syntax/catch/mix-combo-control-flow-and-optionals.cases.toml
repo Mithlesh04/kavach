@@ -1,0 +1,134 @@
+schema = 1
+item = "catch"
+category = "mix"
+about = "catch {how}."
+spec = "5.1, 5.2, 5.3, 5.4, 2.7, 1.7, 1.8, 3.7, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6"
+since = "1.0.0"
+source = "ai"
+uses = "fail, try, error-type, for, while, break, continue, return, match, if let, template, lambda, list.map, list.sum, operator.default, optional"
+template = '''
+type Problem = TooBig(size: Int)
+
+fn check(n: Int) -> Int ! Problem {
+    if n > 9 {
+        fail Problem.TooBig(size: n)
+    }
+    n
+}
+
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["how", "top", "body", "out"]
+rows = [
+  ["with-a-handler-that-breaks-the-loop", "", '''let total = 0
+    for n in [3, 12, 5] {
+        const v = check(n) catch _ => {
+            break
+        }
+        total += v
+    }
+    print(total)''', "3"],
+  ["with-a-handler-that-skips-a-round", "", '''let total = 0
+    for n in [3, 12, 5] {
+        const v = check(n) catch _ => {
+            continue
+        }
+        total += v
+    }
+    print(total)''', "8"],
+  ["with-a-handler-that-returns-from-the-function", '''fn first_bad(values: [Int]) -> Int {
+    for n in values {
+        const _ = check(n) catch e => {
+            print(`stopped at {e}`)
+            return n
+        }
+    }
+    -1
+}
+
+''', "print(first_bad([3, 12, 5]))", "stopped at TooBig(size: 12)\n12"],
+  ["with-a-break-that-leaves-only-the-inner-loop", "", '''for row in [[1, 12, 2], [3, 4]] {
+        let total = 0
+        for n in row {
+            total += check(n) catch _ => {
+                break
+            }
+        }
+        print(total)
+    }''', "1\n7"],
+  ["in-a-while-loop", "", '''const values = [3, 12, 5]
+    let total = 0
+    let i = 0
+    while i < values.len() {
+        total += check(values[i]) catch 0
+        i += 1
+    }
+    print(total)''', "8"],
+  ["in-match-arms", "", '''for n in [3, 12] {
+        match n > 9 {
+            true => print(check(n) catch -1),
+            false => print(check(n * 2) catch -1),
+        }
+    }''', "6\n-1"],
+  ["beside-ok-arms-with-a-guard", "", '''for n in [3, 1, 12] {
+        match check(n) {
+            ok(v) if v > 2 => print(`big {v}`),
+            ok(v) => print(`small {v}`),
+            err(Problem.TooBig(size)) => print(`too big: {size}`),
+        }
+    }''', "big 3\nsmall 1\ntoo big: 12"],
+  ["giving-none-to-an-if-let", '''fn find(n: Int) -> Int? ! Problem {
+    if n > 9 {
+        fail Problem.TooBig(size: n)
+    }
+    if n == 0 {
+        return none
+    }
+    n
+}
+
+''', '''for n in [3, 0, 12] {
+        if let v = (find(n) catch none) {
+            print(v)
+        } else {
+            print("nothing")
+        }
+    }''', "3\nnothing\nnothing"],
+  ["giving-none-and-then-a-default", '''fn find(n: Int) -> Int? ! Problem {
+    if n > 9 {
+        fail Problem.TooBig(size: n)
+    }
+    if n == 0 {
+        return none
+    }
+    n
+}
+
+''', '''for n in [3, 0, 12] {
+        print((find(n) catch none) ?? 0)
+    }''', "3\n0\n0"],
+  ["after-try-and-a-default-in-a-function-that-can-fail", '''fn find(n: Int) -> Int? ! Problem {
+    if n > 9 {
+        fail Problem.TooBig(size: n)
+    }
+    if n == 0 {
+        return none
+    }
+    n
+}
+
+fn found_or_zero(n: Int) -> Int ! Problem {
+    try find(n) ?? 0
+}
+
+''', '''for n in [3, 0, 12] {
+        print(found_or_zero(n) catch -1)
+    }''', "3\n0\n-1"],
+  ["inside-a-template", "", '''for n in [3, 12] {
+        print(`got {check(n) catch -1}`)
+    }''', "got 3\ngot -1"],
+  ["inside-a-lambda-given-to-map", "", '''print([3, 12, 5].map(n => check(n) catch 0).sum(v => v))''', "8"],
+]

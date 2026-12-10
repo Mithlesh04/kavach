@@ -1,0 +1,71 @@
+schema = 1
+item = "catch"
+category = "mix"
+about = "catch handles {what}, a built-in error the spec gives, and the program goes on."
+spec = "5.2, 5.3, 5.7, 5.10, 2.1, 2.9, 2.2, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "try, context, error-type, int, string.repeat, string.starts_with, template"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["what", "top", "body", "out"]
+rows = [
+  ["parse-error-of-int", '''fn count(text: String) -> Int {
+    Int(text) catch -1
+}
+
+''', '''print(count("42"), count(" 7 "), count("4x2"))''', "42 7 -1"],
+  ["parse-error-of-bool", '''fn flag(text: String) -> Bool {
+    Bool(text) catch false
+}
+
+''', '''print(flag("true"), flag("yes"))''', "true false"],
+  ["parse-error-of-char", '''fn letter(text: String) -> Char {
+    Char(text) catch '?'
+}
+
+''', '''print(letter("k"), letter(" k "))''', "k ?"],
+  ["parse-error-of-text-past-int8", '''fn small(text: String) -> Int8 {
+    Int8(text) catch 0
+}
+
+''', '''print(small("100"), small("300"))''', "100 0"],
+  ["size-error-of-uint8", '''fn byte(n: Int) -> UInt8 {
+    UInt8(n) catch e => {
+        print(e)
+        0
+    }
+}
+
+''', '''print(byte(-1))''', "-1 doesn't fit in UInt8\n0"],
+  ["memory-error-of-a-range-list", '''fn numbers(n: Int) -> [Int] {
+    (0..n).to_list() catch _ => []
+}
+
+''', '''print(numbers(3), numbers(9223372036854775807).len())''', "[0, 1, 2] 0"],
+  ["memory-error-passed-on-with-try", '''fn many(text: String, n: Int) -> String ! MemoryError {
+    try text.repeat(n)
+}
+
+''', '''const small = many("ab", 2) catch "none"
+    const huge = many("ab", 1_000_000_000) catch "none"
+    print(small, huge)''', "abab none"],
+  ["memory-error-left-unhandled-when-it-is-the-only-error", '''fn twice(text: String) -> String {
+    text.repeat(2)
+}
+
+''', '''print(twice("ab"))''', "abab"],
+  ["parse-error-with-context", '''fn read_count(text: String) -> Int ! Error {
+    try Int(text) context "reading the count"
+}
+
+''', '''const count = read_count("4x2") catch e => {
+        print(String(e).starts_with("reading the count: "))
+        0
+    }
+    print(count)''', "true\n0"],
+]
