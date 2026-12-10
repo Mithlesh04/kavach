@@ -377,6 +377,7 @@ The tests are listed in eight files, by section:
 | 2.22 | [a-step-kept-in-a-value-is-read-later.kav](a-step-kept-in-a-value-is-read-later.kav) | Steps kept in a value, given or returned, still run item by item when the stream is read. | runs |
 | 2.22 | [an-endless-range-is-not-a-stream.kav](an-endless-range-is-not-a-stream.kav) | A range that never ends is not a stream, for now. | compile error |
 | 2.22 | [printing-comparing-or-indexing-a-stream-is-an-error.kav](printing-comparing-or-indexing-a-stream-is-an-error.kav) | Printing a stream, `==` on one and `s[i]` are compile errors that say to write `.to_list()`. | compile error |
+| 2.22 | [a-list-where-an-optional-stream-is-expected-is-a-stream.kav](a-list-where-an-optional-stream-is-expected-is-a-stream.kav) | A list, a range or a receiver given where an optional stream is expected (a field `Stream<T>?`) is a present stream, read item by item, as one given where a stream is expected is. | runs |
 | 2.6 | [enum-variants-carry-text.kav](enum-variants-carry-text.kav) | An enum's variants may carry text: `value()` gives it, `from(text)` gives the variant or `none`. | runs |
 | 2.6 | [variant-text-leaves-the-name-as-it-is.kav](variant-text-leaves-the-name-as-it-is.kav) | A variant with text still prints as its name; `name()` and `parse` stay by name. | runs |
 | 2.6 | [match-on-variants-with-text.kav](match-on-variants-with-text.kav) | A `match` on variants that carry text works as on any enum. | runs |
