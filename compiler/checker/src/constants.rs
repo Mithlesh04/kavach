@@ -118,6 +118,20 @@ impl Checker<'_> {
         Some(Ty::Prim(p))
     }
 
+    /// Whether `x`, after a minus, takes the type `expected` of its place:
+    /// `infinity` (spec 1.7), and a long whole literal where a `Decimal`
+    /// or a float is expected (2.1), as `-123456789012345678901234567890`.
+    pub(crate) fn typed_by_place(&self, x: &Expr, expected: Option<&Ty>) -> bool {
+        match x.kind {
+            ExprKind::Infinity => true,
+            ExprKind::BigInt(_) => expected.is_some_and(|t| {
+                matches!(self.inf.resolve(t), Ty::Prim(p)
+                    if p.is_decimal() || matches!(p, Prim::Float | Prim::Float32))
+            }),
+            _ => false,
+        }
+    }
+
     /// The type of `e` when it is a constant of whole-number literals the
     /// usual rules can't type: a `BigInt`, or an error for a value that
     /// doesn't fit the type `expected`. `None` leaves `e` to them.

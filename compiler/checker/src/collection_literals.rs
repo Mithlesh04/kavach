@@ -16,6 +16,8 @@ impl Checker<'_> {
     pub(crate) fn list_literal(&mut self, items: &[Expr], expected: Option<&Ty>) -> Ty {
         let item = match expected.map(|t| self.inf.shallow(t)) {
             Some(Ty::List(t)) => *t,
+            // A list given where a `Stream<T>` is expected is one (2.22).
+            Some(Ty::Builtin("Stream", args)) if args.len() == 1 => args[0].clone(),
             _ => self.fresh(),
         };
         // Only the first item that doesn't fit is reported: the others

@@ -1,0 +1,11 @@
+// Rule: A negative whole-number literal too long for `Int` takes the type its place expects: here a `Decimal`.
+// Spec: 2.1
+// expect output: -123456789012345678901234567890123456789 99999999999999999999999999999999999999
+
+fn keep(value: Decimal) -> Decimal {
+    value
+}
+
+fn main() {
+    print(keep(-123456789012345678901234567890123456789), keep(99999999999999999999999999999999999999))
+}

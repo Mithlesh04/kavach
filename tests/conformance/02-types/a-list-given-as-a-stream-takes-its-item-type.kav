@@ -1,0 +1,11 @@
+// Rule: A list literal given where a `Stream<T>` is expected has items of type `T`, so a literal too long for `Int` is a `UInt64` there.
+// Spec: 2.22, 2.1
+// expect output: [18000000000000000000, 1]
+
+fn all(s: Stream<UInt64>) -> [UInt64] {
+    s.to_list()
+}
+
+fn main() {
+    print(all([18000000000000000000, 1]))
+}

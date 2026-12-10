@@ -312,9 +312,9 @@ impl Checker<'_> {
             UnaryOp::Not => self.check_expect(x, &BOOL),
             UnaryOp::Deref => self.deref(x),
             UnaryOp::Neg | UnaryOp::BitNot => {
-                // `-infinity` is a `Float32` where one is expected (spec 1.7).
-                let infinity = matches!(x.kind, ExprKind::Infinity);
-                let t = self.value(x, expected.filter(|_| infinity));
+                // `-infinity` or a long literal takes its place's type (1.7, 2.1).
+                let typed = self.typed_by_place(x, expected);
+                let t = self.value(x, expected.filter(|_| typed));
                 let method = if op == UnaryOp::Neg { "neg" } else { "bit_not" };
                 if let Some(out) = self.user_unary(method, x, &t) {
                     return out;
