@@ -37,6 +37,7 @@ mod compare;
 mod find;
 mod gaps;
 mod index;
+mod known;
 mod layout;
 mod layout_lines;
 mod map;

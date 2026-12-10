@@ -18,11 +18,14 @@
 //! time limit. The result: one line per case that didn't pass, the
 //! counts, and in `--out` (`target/usage`) `run.json` and `report.txt`.
 //! The exit code is 1 when a case failed or a `Known-bug:` mark is stale.
+//! `Known-bug: native: <reason>` (or `interp:`) expects only that
+//! engine's stages to fail (`known.rs`).
 //! `--layouts` also runs each positive case's layout variants
 //! (`layout.rs`), each a stage `layout~<variant>`: per feature, never
 //! across the corpus.
 
 use super::case;
+use super::known::{self, Outcome};
 use super::runcase::{self, RunCase};
 use super::stages::{self, Ctx, Stage};
 use std::path::{Path, PathBuf};
@@ -280,7 +283,12 @@ fn run_all(
                     let dir = work.join(n.to_string());
                     note(format!("start {}\n", case.id));
                     let result = one(ctx, case, &dir);
-                    note(format!("{} {}  {}\n", result.status.word(), case.id, result.reason));
+                    note(format!(
+                        "{} {}  {}\n",
+                        result.status.word(),
+                        case.id,
+                        result.reason
+                    ));
                     let _ = std::fs::remove_dir_all(&dir);
                     let mut all = done.lock().unwrap_or_else(|e| e.into_inner());
                     all.push(result);
@@ -297,7 +305,7 @@ fn run_all(
 }
 
 fn one(ctx: &Ctx, case: &RunCase, dir: &Path) -> Done {
-    let known = !case.get("Known-bug").is_empty();
+    let mark = known::Mark::parse(case.get("Known-bug"));
     let mut done = Done {
         id: case.id.clone(),
         file: case.file.clone(),
@@ -308,25 +316,12 @@ fn one(ctx: &Ctx, case: &RunCase, dir: &Path) -> Done {
     match stages::run_case(ctx, case, dir) {
         Err(why) => done.reason = why,
         Ok(stages) => {
-            let failed: Vec<String> = (stages.iter())
-                .filter_map(|(name, s)| match s {
-                    Stage::Fail(why) => Some(format!("{name}: {why}")),
-                    _ => None,
-                })
-                .collect();
-            let passed = stages.iter().any(|(_, s)| matches!(s, Stage::Pass));
-            (done.status, done.reason) = match (failed.is_empty(), passed, known) {
-                (false, _, false) => (Status::Fail, failed.join("; ")),
-                (false, _, true) => (
-                    Status::Known,
-                    format!("{} ({})", failed.join("; "), case.get("Known-bug")),
-                ),
-                (true, true, true) => (
-                    Status::Stale,
-                    format!("passes: remove `Known-bug: {}`", case.get("Known-bug")),
-                ),
-                (true, true, false) => (Status::Pass, String::new()),
-                (true, false, _) => (Status::Skipped, skips(&stages)),
+            (done.status, done.reason) = match known::judge(&stages, mark.as_ref()) {
+                Outcome::Pass => (Status::Pass, String::new()),
+                Outcome::Fail(why) => (Status::Fail, why),
+                Outcome::Known(why) => (Status::Known, why),
+                Outcome::Stale(why) => (Status::Stale, why),
+                Outcome::Skipped => (Status::Skipped, skips(&stages)),
             };
             done.stages = stages;
         }

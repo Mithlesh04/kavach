@@ -18,7 +18,7 @@ struct AxisValue {
     name: String,
     /// `{axis}` and `{axis.field}`, as written.
     vars: BTreeMap<String, String>,
-    /// Its own `expect_` keys and `known_bug`: a bad value.
+    /// Its own `expect_` keys, `known_bug` and `known_bug_on`: a bad value.
     bad: Table,
     /// Its fields were written in the matrix, so they may name other axes.
     own: bool,
@@ -185,7 +185,10 @@ fn axis_values(axis: &str, value: &Value, values: &[Table]) -> Vec<AxisValue> {
                 let mut vars = BTreeMap::from([(axis.to_string(), name.clone())]);
                 let mut bad = Table::new();
                 for (field, v) in fields {
-                    if field.starts_with("expect_") || field == "known_bug" {
+                    if field.starts_with("expect_")
+                        || field == "known_bug"
+                        || field == "known_bug_on"
+                    {
                         bad.insert(field.clone(), v.clone());
                     } else {
                         vars.insert(format!("{axis}.{field}"), case::text(v));

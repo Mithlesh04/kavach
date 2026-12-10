@@ -18,6 +18,7 @@ Build it once with `cargo build -p kavach-usage-corpus`; it is `target/debug/kav
 | `src/run.rs` | `run`: picking the cases, running them in parallel, `run.json` and `report.txt` |
 | `src/runcase.rs` | A case read in full for running: every header and block, its `expect` lines and marked codes |
 | `src/matrix.rs` | A matrix's combinations: the covering array (in-parameter-order) and one per bad value |
+| `src/known.rs` | `Known-bug:` marks: plain (every engine) or `native:` / `interp:` (that engine's stages only), and what the stages come to under one |
 | `src/stages.rs` | One case through its stages (`check`, `run`, `build`, `release`, `fmt`, `fix`, `test`) or its `Command:` lines |
 | `src/compare.rs` | What the stages compare: output, exit, panic, stderr, error and warning codes, a `Fix:` |
 | `src/layout.rs` | `run --layouts`: the program as tokens, and the `spaces`, `tight` and `comments` variants |

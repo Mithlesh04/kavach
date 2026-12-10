@@ -133,14 +133,23 @@ pub(super) fn expand(table: &Table, row: &Row) -> String {
             out.push(format!("// {name}: {value}"));
         }
     }
-    match table.get("known_bug") {
-        Some(Value::Table(bugs)) => {
-            if let Some(bug) = bugs.get(&row.id) {
-                out.push(format!("// Known-bug: {}", case::text(bug)));
-            }
+    // `known_bug_on` names the engine (`native` or `interp`) of a row's
+    // bug, in the same shapes as `known_bug`: a table by row, or a text.
+    let engine = match table.get("known_bug_on") {
+        Some(Value::Table(on)) => on.get(&row.id).map(case::text),
+        Some(on) => Some(case::text(on)),
+        None => None,
+    };
+    let bug = match table.get("known_bug") {
+        Some(Value::Table(bugs)) => bugs.get(&row.id).map(case::text),
+        Some(bug) => Some(case::text(bug)),
+        None => None,
+    };
+    if let Some(bug) = bug {
+        match engine {
+            Some(engine) => out.push(format!("// Known-bug: {engine}: {bug}")),
+            None => out.push(format!("// Known-bug: {bug}")),
         }
-        Some(bug) => out.push(format!("// Known-bug: {}", case::text(bug))),
-        None => {}
     }
     if let Some(stages) = get("stages") {
         out.push(format!("// Stages: {stages}"));
@@ -296,5 +305,34 @@ fn main() {
         let second = expand(&table, &rows[1]);
         assert!(!second.contains("Known-bug"), "{second}");
         assert!(second.contains("// About: abs of -5 is 5.\n"), "{second}");
+    }
+
+    #[test]
+    fn a_rows_bug_may_name_its_engine() {
+        let with = |on: &str| {
+            let text = TABLE.replace(
+                "known_bug = { \"Int-zero\" = \"#12\" }",
+                &format!("known_bug = {{ \"Int-zero\" = \"#12\", \"Int-minus\" = \"#13\" }}\n{on}"),
+            );
+            let table = case::parse(&text).unwrap();
+            let rows = case::rows(&table, &[]);
+            (expand(&table, &rows[0]), expand(&table, &rows[1]))
+        };
+        // A table by row: only the named row is per-engine.
+        let (zero, minus) = with("known_bug_on = { \"Int-zero\" = \"native\" }");
+        assert!(zero.contains("// Known-bug: native: #12\n"), "{zero}");
+        assert!(minus.contains("// Known-bug: #13\n"), "{minus}");
+        // A text: every marked row.
+        let (zero, minus) = with("known_bug_on = \"interp\"");
+        assert!(zero.contains("// Known-bug: interp: #12\n"), "{zero}");
+        assert!(minus.contains("// Known-bug: interp: #13\n"), "{minus}");
+        // Without `known_bug` there is no mark: the reason lives there.
+        let text = TABLE.replace(
+            "known_bug = { \"Int-zero\" = \"#12\" }",
+            "known_bug_on = \"native\"",
+        );
+        let table = case::parse(&text).unwrap();
+        let rows = case::rows(&table, &[]);
+        assert!(!expand(&table, &rows[0]).contains("Known-bug"));
     }
 }

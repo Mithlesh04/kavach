@@ -49,7 +49,7 @@ The usage tests check every way of using every item of the language and the stan
 - **Each run is isolated** with its own time limit and memory limit. A case with `Needs:` runs only in a throwaway container with fakes, never against the host.
 - **Results are cached** by the hash of the compiler's binary and the hash of the case's expanded program. When neither changed, the case isn't run again.
 - **Order.** An item's `basic` cases run first. When one fails, the item's other cases are reported as blocked, not run.
-- **Known bugs.** A case with `Known-bug:` must fail. When it passes, the run fails and says to remove the line, so the marker can't go stale.
+- **Known bugs.** A case with `Known-bug:` must fail. When it passes, the run fails and says to remove the line, so the marker can't go stale. `Known-bug: native: <reason>` (or `interp:`) expects only that engine's stages to fail (`build` and `release`; `run`), and the other engine is checked as usual. A table or matrix says it with `known_bug_on` (a row's ID to engine, or one text), next to `known_bug` for the reason.
 
 ### `run`, as built
 
