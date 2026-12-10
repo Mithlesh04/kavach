@@ -15,7 +15,11 @@ pub(crate) fn kavach_name(recv: &Ty, name: &str) -> Option<&'static str> {
     let list = matches!(recv, Ty::List(_));
     let builder = matches!(recv, Ty::Builtin("TextBuilder", _));
     let sized = text || list || builder || matches!(recv, Ty::Map(..) | Ty::Set(_));
-    let walks = list || matches!(recv, Ty::Set(_));
+    // A stream reads its items once, in order, with a list's reading
+    // methods (2.22); a ring has `contains` (14.2).
+    let stream = matches!(recv, Ty::Builtin("Stream", _));
+    let ring = matches!(recv, Ty::Builtin("Ring", _));
+    let walks = list || stream || matches!(recv, Ty::Set(_));
     Some(match name {
         "length" | "size" | "count" | "Count" | "len" if sized => "len()",
         "append" | "push_back" | "add" if list || builder => "push(x)",
@@ -38,12 +42,12 @@ pub(crate) fn kavach_name(recv: &Ty, name: &str) -> Option<&'static str> {
         "endswith" | "endsWith" if text => "ends_with(part)",
         "some" if walks => "any(test)",
         "every" if walks => "all(test)",
-        "includes" if text || walks => "contains(x)",
+        "includes" if text || walks || ring => "contains(x)",
         "each" | "forEach" | "foreach" if walks => "for_each(f)",
-        "findIndex" | "findindex" | "find_first_index" if list => "find_index(test)",
+        "findIndex" | "findindex" | "find_first_index" if list || stream => "find_index(test)",
         "findLastIndex" if list => "find_last_index(test)",
         "find" | "indexOf" if text => "index_of(part)",
-        "indexOf" if list => "index_of(x)",
+        "indexOf" if list || stream => "index_of(x)",
         "reversed" | "reverse" if list || text => "xs[::-1]",
         "slice" | "substring" | "substr" if list || text => "a slice, `xs[a:b]`",
         "take" if list || text => "a slice, `xs[:n]`",

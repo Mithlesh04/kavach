@@ -59,6 +59,23 @@ fn habits_from_other_languages_get_clear_errors() {
             "fn one() -> Int {\n    return 1\n}\nfn main() {\n    const t = spawn one()\n    print(t.join())\n}\n".into(),
             "6: `Task<Int>` has no method `join`: Kavach's is `wait()`",
         ),
+        // A stream's and a ring's reading methods (2.22, 14.2).
+        (
+            "fn run(s: Stream<Int>) {\n    print(s.every(n => n > 0))\n}\nfn main() {\n    run([1, 2])\n}\n".into(),
+            "2: `Stream<Int>` has no method `every`: Kavach's is `all(test)`",
+        ),
+        (
+            "fn run(s: Stream<Int>) {\n    print(s.indexOf(2))\n}\nfn main() {\n    run([1, 2])\n}\n".into(),
+            "2: `Stream<Int>` has no method `indexOf`: Kavach's is `index_of(x)`",
+        ),
+        (
+            "fn run(s: Stream<Int>) {\n    s.forEach(n => print(n))\n}\nfn main() {\n    run([1, 2])\n}\n".into(),
+            "2: `Stream<Int>` has no method `forEach`: Kavach's is `for_each(f)`",
+        ),
+        (
+            main("const recent = Ring<Int, max: 2>([1, 2])\nprint(recent.includes(2))"),
+            "3: `Ring<Int>` has no method `includes`: Kavach's is `contains(x)`",
+        ),
         (
             "use std.log\n\nfn main() {\n    log.info(\"order placed\")\n}\n".into(),
             "4: `String` does not implement `LogEvent`: log events are records",
