@@ -226,3 +226,17 @@ impl Checker<'_> {
         })
     }
 }
+
+/// NumPy's and PyTorch's names for a function of `std.tensor` whose
+/// Kavach name differs (spec 14.33): `tensor.concat` is a `not-kavach`
+/// error that names `tensor.concatenate`.
+pub(crate) fn numpy_function(module: &str, name: &str) -> Option<String> {
+    let kavach = match (module, name) {
+        ("tensor", "concat" | "cat") => "concatenate",
+        ("tensor", "identity") => "eye",
+        _ => return None,
+    };
+    Some(format!(
+        "`tensor.{name}` is another library's name: Kavach's is `tensor.{kavach}` (spec 14.33)"
+    ))
+}

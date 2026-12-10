@@ -306,7 +306,8 @@ impl Checker<'_> {
                     _ => None,
                 };
                 // Now list methods (decision 0135).
-                let gone = crate::table_methods::now_a_method(&module, name);
+                let gone = crate::table_methods::now_a_method(&module, name)
+                    .or_else(|| crate::std_tensor::numpy_function(&module, name));
                 let (code, message) = match (renamed, gone) {
                     (Some(new), _) => (
                         Code::NotKavach,

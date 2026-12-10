@@ -76,6 +76,15 @@ fn habits_from_other_languages_get_clear_errors() {
             main("const recent = Ring<Int, max: 2>([1, 2])\nprint(recent.includes(2))"),
             "3: `Ring<Int>` has no method `includes`: Kavach's is `contains(x)`",
         ),
+        // NumPy's and PyTorch's function names (14.33).
+        (
+            "use std.tensor\n\nfn main() {\n    const a = tensor.of([1, 2])\n    print(tensor.concat([a, a]))\n}\n".into(),
+            "5: `tensor.concat` is another library's name: Kavach's is `tensor.concatenate`",
+        ),
+        (
+            "use std.tensor\n\nfn main() {\n    print(tensor.identity<Float>(2))\n}\n".into(),
+            "4: `tensor.identity` is another library's name: Kavach's is `tensor.eye`",
+        ),
         (
             "use std.log\n\nfn main() {\n    log.info(\"order placed\")\n}\n".into(),
             "4: `String` does not implement `LogEvent`: log events are records",
