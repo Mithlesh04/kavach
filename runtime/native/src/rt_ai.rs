@@ -92,6 +92,19 @@ impl ai::Side for Asking {
     }
 }
 
+/// What a native test that reaches a model is stopped with.
+pub(crate) const NO_MODEL_IN_TESTS: &str =
+    "a test never calls a real model: `kavach test` gives `ask` generated answers (spec 11.8)";
+
+/// A native test of `kavach test` never sends anything to a model (spec
+/// 11.5, 11.8): `kavach test` doesn't run one that uses `Ai` in native
+/// code, and this keeps it so whatever reaches here.
+pub(crate) fn refuse_under_test(line: i32) {
+    if crate::lists::under_test() {
+        crate::rt::panic_with(NO_MODEL_IN_TESTS, line);
+    }
+}
+
 /// `ask` with `pair` (owned: the prompt's text, then the closure `wire`
 /// gave for each model), the settings the compiler described in `request`
 /// (owned text: each model's, in the order they are tried, the schema,
@@ -101,6 +114,7 @@ impl ai::Side for Asking {
 pub fn ask(pair: i64, request: i64, templates: i64, code: i64, line: i32) -> i64 {
     crate::rt_tasks::turn();
     crate::rt_tasks::refuse_if_held(line);
+    refuse_under_test(line);
     let prompt = slots(pair)[0] as i64;
     let prompt_text = with_str(prompt, |s| s.to_string());
     let described = with_str(request, |s| json::parse(s, &json::Limits::default()));

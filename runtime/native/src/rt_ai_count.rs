@@ -97,6 +97,7 @@ pub fn count(pair: i64, request: i64, templates: i64, code: i64, line: i32) -> i
         full: false,
         plan: Vec::new(),
     };
+    crate::rt_ai::refuse_under_test(line);
     let counted = ai::count(&mut side, &model, &prompt);
     // The pair holds the closures: they go once the counting is done.
     release(pair);

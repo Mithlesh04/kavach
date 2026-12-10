@@ -155,7 +155,7 @@ pub fn try_room(p: i64, n: usize) -> bool {
 
 /// Whether this program is a native test of `kavach test`, which always
 /// gives it a seed (`rt_random`).
-fn under_test() -> bool {
+pub(crate) fn under_test() -> bool {
     static UNDER_TEST: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *UNDER_TEST.get_or_init(|| std::env::var_os("KAVACH_TEST_SEED").is_some())
 }

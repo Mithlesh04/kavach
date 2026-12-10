@@ -406,3 +406,28 @@ fn a_test_blocks_ask_gets_a_generated_answer() {
     assert!(out.contains("✓ test \"the answer is generated\""), "{out}");
     assert!(server.join().unwrap().is_empty());
 }
+
+/// A native program of `kavach test` (one given `KAVACH_TEST_SEED`)
+/// never sends to a model, whatever reaches its `ask` (spec 11.8): it
+/// stops first, and the fake server hears nothing. With the interpreter,
+/// `a_test_blocks_ask_gets_a_generated_answer` shows the same.
+#[test]
+fn a_native_test_never_reaches_a_model() {
+    let program = r#"type Yes {
+    ok: Bool
+}
+
+fn main() {
+    const y = ask<Yes>("Fine?") catch e => {
+        print(`failed: {e}`)
+        return
+    }
+    print(y.ok)
+}
+"#;
+    let (url, server) = fake_server(Vec::new());
+    let keys = [("ANTHROPIC_API_KEY", "sk-fake"), ("KAVACH_TEST_SEED", "7")];
+    let (out, _) = run_with(program, &url, &keys, true);
+    assert!(out.contains("a test never calls a real model"), "{out}");
+    assert!(server.join().unwrap().is_empty(), "{out}");
+}
