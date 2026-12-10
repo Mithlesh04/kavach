@@ -17,7 +17,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::io::{Error, ErrorKind, Result};
 
 /// What a file the case didn't write holds, when it is there.
-const CONTENTS: [&str; 5] = ["", "hello\nworld\n", "नमस्ते", "{\"a\": 1}", "1,2,3\n"];
+const CONTENTS: [&str; 5] = ["", "hello\nworld\n", "สวัสดี", "{\"a\": 1}", "1,2,3\n"];
 
 /// A path as the case sees it.
 #[derive(Clone, Debug)]

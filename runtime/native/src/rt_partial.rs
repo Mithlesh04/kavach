@@ -22,7 +22,7 @@ pub(crate) fn given<'f>(fields: &'f [FieldShape], items: &[u64]) -> Vec<(&'f Fie
         .collect()
 }
 
-/// How `print` shows a `partial` record: `(email: "asha@new.in")`.
+/// How `print` shows a `partial` record: `(email: "anna@new.eu")`.
 pub(crate) fn text(fields: &[FieldShape], items: &[u64]) -> String {
     let parts: Vec<String> = (given(fields, items).into_iter())
         .map(|(f, s)| match f.secret {

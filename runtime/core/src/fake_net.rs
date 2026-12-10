@@ -11,7 +11,7 @@
 //! is shrunk or replayed, in either engine.
 
 /// What the fake server answers with, besides HTTP's headers.
-const BODIES: [&str; 4] = ["", "hello", "{\"ok\": true}", "नमस्ते"];
+const BODIES: [&str; 4] = ["", "hello", "{\"ok\": true}", "สวัสดี"];
 
 /// How a call that would reach the network fails: the `NetError`
 /// variant, which also carries the address.

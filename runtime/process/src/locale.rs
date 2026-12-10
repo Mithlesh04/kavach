@@ -80,7 +80,7 @@ fn first_known(names: &[String], known: impl Fn(&str) -> bool) -> String {
     found.cloned().unwrap_or_else(|| "UTC".to_string())
 }
 
-/// The zone `TZ` names: `Asia/Kolkata`, `:Asia/Kolkata`, or a file in a
+/// The zone `TZ` names: `Europe/Lisbon`, `:Europe/Lisbon`, or a file in a
 /// `zoneinfo` folder. `None` for an empty one or another path.
 fn from_tz(tz: &str) -> Option<String> {
     let tz = tz.trim();
