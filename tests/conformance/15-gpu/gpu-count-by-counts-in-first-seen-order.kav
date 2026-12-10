@@ -1,0 +1,30 @@
+// Rule: `count_by` gives each key's count, keys in the order first seen; a `Float32` key of zero is the first item's own zero.
+// Spec: 15.5
+// expect output: {7: 2, 2: 1, 4294967295: 1}
+// expect output: {-0.0: 2, 1.0: 2}
+// expect output: {true: 3, false: 1}
+
+use std.table
+
+type Hit {
+    sensor: UInt32
+    energy: Int32
+    weight: Float32
+}
+
+gpu fn heavier(h: Hit) -> Hit {
+    Hit(sensor: h.sensor, energy: h.energy, weight: h.weight * 2.0)
+}
+
+fn main() {
+    let hits = [
+        Hit(sensor: 7, energy: 4, weight: -0.0),
+        Hit(sensor: 2, energy: -4, weight: 0.5),
+        Hit(sensor: 7, energy: 5, weight: 0.0),
+        Hit(sensor: 4294967295, energy: 1, weight: 0.5),
+    ]
+    hits = hits.map(heavier)
+    print(hits.count_by(.sensor))
+    print(hits.count_by(.weight))
+    print(table.of(hits).count_by(h => h.energy > 0))
+}

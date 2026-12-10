@@ -39,6 +39,10 @@ impl<'a> Lowerer<'a> {
         if let Some(sums) = self.grouped_sum(e, ty) {
             return sums;
         }
+        // A count per key on the GPU (spec 15.5).
+        if let Some(counts) = self.gpu_count_per_key(e, ty) {
+            return counts;
+        }
         let line = self.line(e.span);
         let res = &self.c.resolution;
         match &callee.kind {

@@ -2,25 +2,69 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! A sum per key on the GPU (spec 15.5, decision 0240): the runtime side
-//! of `GpuGroupSum`. Like `sum`, it runs only on rows already in GPU
-//! memory (unless `KAVACH_GPU=on`). It gives the dict, made here from
-//! the table the kernel filled (`compiler/backend/wgsl/src/grouped.rs`
-//! says its form), keys in the order first seen; or 0 for the CPU to
-//! work it out. The CPU also does a whole-number sum one of whose parts
-//! leaves its type, so a real overflow panics at the right item.
+//! Reductions per key on the GPU (spec 15.5, decisions 0240 and 0241):
+//! the runtime side of `GpuGroupSum`, and the table every such kernel
+//! fills (`compiler/backend/wgsl/src/grouped.rs` says its form), read
+//! here; `keyed.rs` makes counts and first rows from it. Like `sum`, they
+//! run only on rows already in GPU memory (unless `KAVACH_GPU=on`). A
+//! sum per key gives the dict, keys in the order first seen; or 0 for
+//! the CPU to work it out. The CPU also does a whole-number sum one of
+//! whose parts leaves its type, so a real overflow panics at the right
+//! item.
 
 use super::{captures_of, fetch, message, resident, slot, with_kernel_bytes};
 use crate::heap::{obj, release, shape, with_str};
 use crate::rt::{panic_with, type_of};
 use kavach_kir::{RtOp, Shape, Type};
 use kavach_runtime_core::math::exact::ExactSum;
-use kavach_runtime_gpu::{GpuError, Items, slot_words, sums_per_key};
+use kavach_runtime_gpu::{GpuError, Items, float_keys, slot_words, sums_per_key};
 
 /// The 16-bit pieces of each part of a `Float32` sum.
 const LIMBS: usize = 18;
 
-pub(super) fn group_sum(list: i64, closures: i64, text: i64, code: i64, line: i32) -> i64 {
+/// The table a kernel of keys filled: its words, and each slot's width.
+pub(super) struct Table {
+    words: Vec<u32>,
+    stride: usize,
+    float_keys: bool,
+}
+
+impl Table {
+    /// Each key's first place, its word and its slot's words after the
+    /// first two, in the order first seen. A `Float32` key of `0.0`
+    /// whose first item was `-0.0` is `-0.0`.
+    pub(super) fn keys(&self) -> Vec<(u32, u32, &[u32])> {
+        let mut found = Vec::new();
+        for (s, slot) in self.words.chunks_exact(self.stride).enumerate() {
+            let key = match (s, slot[0]) {
+                (_, 0) => continue,
+                (0, _) => u32::MAX,
+                (_, k) => k - 1,
+            };
+            let last = slot[self.stride - 1];
+            let key = match self.float_keys && key == 0 && last == slot[1] {
+                true => 0x8000_0000,
+                false => key,
+            };
+            found.push((!slot[1], key, &slot[2..]));
+        }
+        found.sort_unstable_by_key(|f| f.0);
+        found
+    }
+}
+
+/// The CPU does the call: it reads `list`'s rows, and lets go of it.
+pub(super) fn cpu(list: i64, line: i32) -> i64 {
+    fetch(list, line);
+    release(list);
+    0
+}
+
+/// The kernel `text` run over `list` with `closures`, or `None` for the
+/// CPU to do the call: no kernel, the list not in GPU memory, no GPU,
+/// or a key that found no slot. Lets go of `closures` and `text`;
+/// `list` stays the caller's. A kernel's panic is the CPU's.
+pub(super) fn table_of(list: i64, closures: i64, text: i64, line: i32) -> Option<Table> {
     let kernel = with_str(text, str::to_string);
     release(text);
     let n = crate::heap::list_len_items_pub(list);
@@ -30,27 +74,15 @@ pub(super) fn group_sum(list: i64, closures: i64, text: i64, code: i64, line: i3
         && n > 0
         && !matches!(mode.as_str(), "off" | "check")
         && (on_gpu.is_some() || mode == "on");
-    let captures = if wanted {
-        captures_of(closures)
-    } else {
-        Vec::new()
+    // `unique()` has no closure: 0.
+    let captures = match wanted && closures != 0 {
+        true => captures_of(closures),
+        false => Vec::new(),
     };
-    release(closures);
-    // The CPU reads the rows unless the GPU gives the dict.
-    let cpu = |list: i64| {
-        fetch(list, line);
-        release(list);
-        0
-    };
-    let map_ty = match shape(type_of(code)) {
-        Shape::Optional(t) => *t,
-        _ => type_of(code),
-    };
-    let (Shape::Map(key_ty, sum_ty), true, Some(stride)) =
-        (shape(map_ty), wanted, slot_words(&kernel))
-    else {
-        return cpu(list);
-    };
+    if closures != 0 {
+        release(closures);
+    }
+    let stride = slot_words(&kernel).filter(|_| wanted)?;
     let item = match shape(obj(list).ty()) {
         Shape::List(t) => *t,
         _ => Type::Unit,
@@ -69,20 +101,13 @@ pub(super) fn group_sum(list: i64, closures: i64, text: i64, code: i64, line: i3
     // It waited for the GPU: an earlier `map` that didn't is done too.
     super::finish_late();
     match res {
-        Ok(table) => match sums(&table, stride, *sum_ty) {
-            Some(pairs) => {
-                release(list);
-                let mut map = crate::rt_maps::kv_map_new(crate::rt::type_code(map_ty));
-                for (k, v) in pairs {
-                    let (k, v) = (slot(k, *key_ty) as i64, slot(v, *sum_ty) as i64);
-                    map = crate::rt_maps::map_or_shared(RtOp::MapInsert, map, k, v, 0, 0);
-                }
-                map
-            }
-            None => cpu(list),
-        },
+        Ok(words) => Some(Table {
+            words,
+            stride,
+            float_keys: float_keys(&kernel),
+        }),
         // Code 2: a key found no slot; the CPU does it.
-        Err(GpuError::Unavailable | GpuError::Stopped { code: 2, .. }) => cpu(list),
+        Err(GpuError::Unavailable | GpuError::Stopped { code: 2, .. }) => None,
         Err(GpuError::Stopped {
             code,
             a,
@@ -95,25 +120,52 @@ pub(super) fn group_sum(list: i64, closures: i64, text: i64, code: i64, line: i3
     }
 }
 
-/// Each key's word and its sum's word, in the order first seen, from the
-/// kernel's table of `stride`-word slots; `None` when a whole-number sum
-/// must be added on the CPU.
-fn sums(table: &[u32], stride: usize, sum_ty: Type) -> Option<Vec<(u32, u32)>> {
-    let mut found = Vec::new();
-    for (s, slot) in table.chunks_exact(stride).enumerate() {
-        let key = match (s, slot[0]) {
-            (_, 0) => continue,
-            (0, _) => u32::MAX,
-            (_, k) => k - 1,
-        };
-        let value = match sum_ty {
-            Type::F32 => float_sum(&slot[2..]).to_bits(),
-            _ => whole_sum(&slot[2..], sum_ty == Type::I32)?,
-        };
-        found.push((!slot[1], key, value));
+/// The dict type of a GPU op's result, code `code` (an optional dict),
+/// and its key's and value's types.
+pub(super) fn dict_type(code: i64) -> Option<(Type, Type, Type)> {
+    let map_ty = match shape(type_of(code)) {
+        Shape::Optional(t) => *t,
+        _ => type_of(code),
+    };
+    match shape(map_ty) {
+        Shape::Map(k, v) => Some((map_ty, *k, *v)),
+        _ => None,
     }
-    found.sort_unstable_by_key(|f| f.0);
-    Some(found.into_iter().map(|(_, k, v)| (k, v)).collect())
+}
+
+/// A new dict of type `map_ty` with `pairs` of key words and value slots,
+/// in their order.
+pub(super) fn dict_of(map_ty: Type, key_ty: Type, pairs: Vec<(u32, u64)>) -> i64 {
+    let mut map = crate::rt_maps::kv_map_new(crate::rt::type_code(map_ty));
+    for (k, v) in pairs {
+        let k = slot(k, key_ty) as i64;
+        map = crate::rt_maps::map_or_shared(RtOp::MapInsert, map, k, v as i64, 0, 0);
+    }
+    map
+}
+
+pub(super) fn group_sum(list: i64, closures: i64, text: i64, code: i64, line: i32) -> i64 {
+    let Some((map_ty, key_ty, sum_ty)) = dict_type(code) else {
+        release(closures);
+        release(text);
+        return cpu(list, line);
+    };
+    let Some(table) = table_of(list, closures, text, line) else {
+        return cpu(list, line);
+    };
+    let mut pairs = Vec::new();
+    for (_, k, w) in table.keys() {
+        let value = match sum_ty {
+            Type::F32 => float_sum(w).to_bits(),
+            _ => match whole_sum(w, sum_ty == Type::I32) {
+                Some(v) => v,
+                None => return cpu(list, line),
+            },
+        };
+        pairs.push((k, slot(value, sum_ty)));
+    }
+    release(list);
+    dict_of(map_ty, key_ty, pairs)
 }
 
 /// A 64-bit count: its low word, then its high one.

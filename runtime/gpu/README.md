@@ -31,7 +31,7 @@ GPU compute for `gpu fn` (spec [chapter 15](../../docs/spec/15-gpu/README.md), [
 | [src/ktx2.rs](src/ktx2.rs) | KTX2 files of compressed blocks (BC1 to BC7, ASTC 4×4) read with no library: the format, the size and each mip level's bytes, which `texture::compressed` uploads as they are (spec 14.24) |
 | [src/slice.rs](src/slice.rs) | `slice`: a slice of a list in GPU memory made there, item `start + i * step` copied into item `i` (spec 15.4) |
 | [src/filter.rs](src/filter.rs) | `filter`: the kernel's two runs over the same items, and where each workgroup's kept items (or their places) start |
-| [src/grouped.rs](src/grouped.rs) | A sum per key (spec 15.5): one run into a hash table of zeros, which comes back whole |
+| [src/grouped.rs](src/grouped.rs) | A reduction per key (spec 15.5): one run into a hash table of zeros, which comes back whole |
 | [src/late.rs](src/late.rs) | The stop flags of `map`s that didn't wait for the GPU, read later (decision 0061) |
 | [src/pipeline.rs](src/pipeline.rs) | Compiling each kernel into a pipeline once; a kernel whose loops surely end goes without `wgpu`'s loop counter ([decision 0077](../../docs/decisions/0077-kernels-whose-loops-end.md)); a kernel's WGSL checked with no GPU |
 | [src/run.rs](src/run.rs) | `gpu.run` (spec 15.7): a kernel run on its lists where they are, in place, its buffers bound as its header says |

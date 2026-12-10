@@ -100,6 +100,11 @@ impl<'a> Lowerer<'a> {
         self.ext.by_name.get(&(kind, name.to_string())).copied()
     }
 
+    /// Method `name` added to lists.
+    pub(crate) fn list_method(&self, name: &str) -> Option<(&'a ast::ExtendDecl, &'a ast::FnDecl)> {
+        self.ext.by_name.get(&("List", name.to_string())).copied()
+    }
+
     /// The call `call` of method `f`, added by `e`, on `receiver`: the
     /// copy made for the item types the receiver has.
     #[allow(clippy::too_many_arguments)]

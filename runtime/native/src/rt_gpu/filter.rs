@@ -100,7 +100,7 @@ pub(super) fn filter(list: i64, closure: i64, text: i64, code: i64, line: i32, s
 
 /// The rows of `list` at the `len` places in `at` (little-endian words),
 /// in order, as a new list of its type; lets go of `list`.
-fn take_rows(list: i64, at: &[u8], len: usize, line: i32) -> i64 {
+pub(super) fn take_rows(list: i64, at: &[u8], len: usize, line: i32) -> i64 {
     // The CPU reads the list's rows now.
     fetch(list, line);
     let ty = obj(list).ty();

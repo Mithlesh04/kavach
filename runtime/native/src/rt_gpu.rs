@@ -19,6 +19,7 @@ mod filter;
 mod grouped;
 mod groups;
 mod kept;
+mod keyed;
 pub(crate) mod later;
 mod range;
 mod reduce;
@@ -68,6 +69,8 @@ crate::rt_data::entry!(kv_rt_gpu, |op, a, b, c, code, line| match op {
     RtOp::GpuFilter => filter::filter(a, b, c, code, line, false),
     RtOp::GpuFilterStay => filter::filter(a, b, c, code, line, true),
     RtOp::GpuGroupSum => grouped::group_sum(a, b, c, code, line),
+    RtOp::GpuGroupCount => keyed::group_count(a, b, c, code, line),
+    RtOp::GpuUnique => keyed::unique(a, b, c, line),
     RtOp::GpuCheck => check::check(a, line),
     RtOp::GpuWarm => warm(a),
     RtOp::GpuPlace => choice::place(a, line),

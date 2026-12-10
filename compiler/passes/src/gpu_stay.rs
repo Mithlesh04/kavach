@@ -174,7 +174,9 @@ fn read_on_gpu(b: &Block) -> bool {
                         | RtOp::GpuSum
                         | RtOp::GpuMin
                         | RtOp::GpuMax
-                        | RtOp::GpuGroupSum,
+                        | RtOp::GpuGroupSum
+                        | RtOp::GpuGroupCount
+                        | RtOp::GpuUnique,
                     _
                 ),
                 ..

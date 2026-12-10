@@ -38,9 +38,12 @@ pub(crate) enum GpuCall {
     /// `filter(f)` of a list of one of the four types, or of records and
     /// tuples of them (spec 15.5).
     Filter,
-    /// `items.group_by(key).map_values(g => g.sum(f))` (spec 15.5): the
-    /// key's and the sum's types are checked when lowered.
+    /// `items.group_by(key).map_values(g => g.sum(f))`, `g.len()` or
+    /// `g.count(test)` (spec 15.5): the types are checked when lowered.
     GroupSum,
+    /// `count_by(key)`, `unique()` or `unique_by(key)` (spec 15.5): the
+    /// key's type is checked when the kernel is written.
+    Keyed,
 }
 
 /// Whether `t` is `Int32` or `UInt32`: a GPU `sum`, `min` or `max` gives
@@ -63,7 +66,7 @@ pub(crate) fn chosen_maps(
                 GpuCall::Map => gpu_item(c, &item),
                 GpuCall::Sum => gpu_item(c, &item) && expr_types.get(span).is_some_and(whole32),
                 GpuCall::MinMax => whole32(&item),
-                GpuCall::Filter | GpuCall::GroupSum => gpu_item(c, &item),
+                GpuCall::Filter | GpuCall::GroupSum | GpuCall::Keyed => gpu_item(c, &item),
             };
             fits && captures.iter().all(|d| {
                 let t = c.locals.get(d).map(|t| c.defaulted(t));
@@ -327,7 +330,7 @@ impl Checker<'_> {
     /// lambda may be any that fits (`x => x`), and `min` and `max` take
     /// none: they run on the GPU only when the list is there already.
     pub(crate) fn note_gpu_map(&mut self, call: Span, item: &Ty, args: &[Arg], kind: GpuCall) {
-        if kind == GpuCall::MinMax {
+        if kind == GpuCall::MinMax || (kind == GpuCall::Keyed && args.is_empty()) {
             if args.is_empty() {
                 self.gpu_candidates.push((
                     (call.start, call.end),

@@ -50,6 +50,14 @@ GpuFilterStay,
 /// 15.5): the rows, the key's and the value's closures as a pair, and
 /// the kernel's WGSL; gives the dict, or `none` for the CPU to do it.
 GpuGroupSum,
+/// `count_by(key)`, and `g.len()` or `g.count(test)` per key, on the GPU
+/// (spec 15.5): the rows, the key's closure (or it and the test's, as a
+/// pair) and the kernel's WGSL; gives the dict of counts, or `none`.
+GpuGroupCount,
+/// `unique()` or `unique_by(key)` on the GPU (spec 15.5): the rows, the
+/// key's closure (0 for `unique()`) and the kernel's WGSL; gives the
+/// first row with each key, in order, or `none` for the CPU to do it.
+GpuUnique,
 /// `xs[a:b:step]` of a list in a program with GPU `map`s (spec 15.4):
 /// the list and the slice's words, as `ListSlicePart`. Made on the GPU
 /// when the list's items are only in GPU memory, else on the CPU.

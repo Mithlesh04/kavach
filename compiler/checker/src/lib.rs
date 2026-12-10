@@ -167,7 +167,7 @@ pub use catalog::{changes_in_place, is_function, timed_wait};
 pub use checked::Checked;
 pub use embeds::{EmbedKind, EmbedUse};
 pub use frozen::{FrozenCall, WRONG_KEY};
-pub use grouped_sums::{GroupedSum, grouped_sum};
+pub use grouped_sums::{GroupedSum, PerKey, grouped_sum, per_key};
 pub use hooks::SITE_STEP;
 pub use inline_unions::{TypeTest, UnionFacts};
 pub use int_numbers::bits_type;

@@ -336,6 +336,8 @@ fn kernel_key(e: &Expr) -> Option<String> {
         RtOp::GpuMap | RtOp::GpuMapStay => "map",
         RtOp::GpuFilter | RtOp::GpuFilterStay => "filter",
         RtOp::GpuGroupSum => "group sum",
+        RtOp::GpuGroupCount => "group count",
+        RtOp::GpuUnique => "unique",
         RtOp::GpuSum | RtOp::GpuSumLater => "sum",
         RtOp::GpuMin | RtOp::GpuMinLater => "min",
         RtOp::GpuMax | RtOp::GpuMaxLater => "max",
@@ -372,9 +374,21 @@ fn kernel_of(program: &Program, e: &Expr) -> Option<String> {
             ty_name(program, item)?;
             filter::kernel(program, *func, captures.len() as u32)
         }
-        RtOp::GpuGroupSum => {
-            let arg = args.get(1)?;
-            grouped::kernel(program, &stages(arg)?, item, captured(arg)?)
+        RtOp::GpuGroupSum | RtOp::GpuGroupCount | RtOp::GpuUnique => {
+            let job = match op {
+                RtOp::GpuGroupSum => grouped::Job::Sum,
+                RtOp::GpuGroupCount => grouped::Job::Count,
+                _ => grouped::Job::First,
+            };
+            // `unique()` has no key's closure: its key is the item.
+            let (found, n) = match args.get(1)? {
+                Expr {
+                    kind: ExprKind::Int(_),
+                    ..
+                } => (Vec::new(), 0),
+                arg => (stages(arg)?, captured(arg)?),
+            };
+            grouped::kernel(program, &found, item, n, job)
         }
         RtOp::GpuSum | RtOp::GpuSumLater => reduce::kernel(
             program,

@@ -112,6 +112,7 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_gpu.rs` | `list.map(f)` that may run on the GPU (spec 15.2): the runtime's `GpuMap`, or the same `map` on the CPU |
 | `src/lower_gpu_range.rs` | `(a..b).map(f)` that may run on the GPU (spec 15.2): `GpuMap` gets the range's ends, not a list of its numbers |
 | `src/lower_gpu_tables.rs` | Grouping and tables on the GPU (spec 15.5): a table's `filter` through its rows, and `GpuGroupSum`, the GPU's try at a sum per key |
+| `src/lower_gpu_keys.rs` | Counts per key and first rows on the GPU (spec 15.5): `count_by`, `unique`, `unique_by` and `g.len()` or `g.count(test)` per key try `GpuGroupCount` or `GpuUnique`, then the CPU |
 | `src/passes.rs` | The passes after lowering, in order: files and tasks, inlining, dropping what no root reaches, then each function's own (tests of the lowering speedups' switches in `src/passes/tests.rs`) |
 | `src/library.rs` | What a library exports (`pub fn`s C can call) and its C header (spec 10.10) |
 | `src/library_json.rs` | What each export takes and gives, and the wrappers of exports whose values cross as JSON (decision 0221) |

@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! A sum per key on the GPU (spec 15.5, decision 0240): the kernel from
-//! `compiler/backend/wgsl/src/grouped.rs`, run once over the items into
-//! a table of zeros, which comes back whole for the CPU to read.
+//! A reduction per key on the GPU (spec 15.5, decisions 0240 and 0241):
+//! the kernel from `compiler/backend/wgsl/src/grouped.rs`, run once over
+//! the items into a table of zeros, which comes back whole for the CPU
+//! to read.
 
 use crate::{Gpu, GpuError, Items};
 
@@ -25,6 +26,12 @@ pub fn slot_words(wgsl: &str) -> Option<usize> {
     (wgsl.lines().take_while(|l| l.starts_with("//")))
         .find_map(|l| l.strip_prefix("// slots "))
         .and_then(|w| w.trim().parse().ok())
+}
+
+/// Whether kernel `wgsl` keeps `Float32` keys, with the place of the
+/// first `-0.0` last in each slot: its line `// float keys`.
+pub fn float_keys(wgsl: &str) -> bool {
+    (wgsl.lines().take_while(|l| l.starts_with("//"))).any(|l| l == "// float keys")
 }
 
 /// Runs kernel `wgsl` over `items` (`n` items of `width` words), with
@@ -90,7 +97,7 @@ fn sums_on(
 
 #[cfg(test)]
 mod tests {
-    use super::{slot_words, slots_for};
+    use super::{float_keys, slot_words, slots_for};
 
     #[test]
     fn tables_are_powers_of_two_with_room() {
@@ -99,5 +106,9 @@ mod tests {
         assert_eq!(slots_for(10_000_000), 1 << 14);
         assert_eq!(slot_words("// work 3\n// slots 75\nfn main() {}"), Some(75));
         assert_eq!(slot_words("// work 3\nfn main() {}"), None);
+        assert!(float_keys(
+            "// work 3\n// slots 3\n// float keys\nfn main() {}"
+        ));
+        assert!(!float_keys("// work 3\n// slots 2\nfn main() {}"));
     }
 }

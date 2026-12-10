@@ -1,0 +1,25 @@
+// Rule: `g.len()` and `g.count(test)` per key give each key's count, keys in the order first seen, and 0 for a key no row passes.
+// Spec: 15.5
+// expect output: {7: 2, 2: 1, 4294967295: 1}
+// expect output: {7: 1, 2: 0, 4294967295: 0}
+
+type Hit {
+    sensor: UInt32
+    energy: Int32
+}
+
+gpu fn stronger(h: Hit) -> Hit {
+    Hit(sensor: h.sensor, energy: h.energy * 2)
+}
+
+fn main() {
+    let hits = [
+        Hit(sensor: 7, energy: 2),
+        Hit(sensor: 2, energy: -2),
+        Hit(sensor: 7, energy: 3),
+        Hit(sensor: 4294967295, energy: 1),
+    ]
+    hits = hits.map(stronger)
+    print(hits.group_by(.sensor).map_values(g => g.len()))
+    print(hits.group_by(.sensor).map_values(g => g.count(h => h.energy > 4)))
+}

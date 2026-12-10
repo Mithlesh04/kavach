@@ -1,6 +1,6 @@
 # 0240. Grouping and filtering rows on the GPU
 
-- **Status:** Proposed (2026-12-10); first part built 2026-12-10
+- **Status:** Proposed (2026-12-10); first part built 2026-12-10; `Float32` keys and counts per key built 2026-12-10 ([decision 0241](0241-counts-and-first-rows-on-the-gpu.md))
 - **Date:** 2026-12-10
 - **Changes:** spec [15.5](../spec/15-gpu/05-grouping-and-tables.md), [14.34](../spec/14-standard-library/34-table.md#on-the-gpu); builds on [0135](0135-tables-and-grouping.md) and [0055](0055-gpu-results-stay-until-read.md)
 

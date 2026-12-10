@@ -60,7 +60,7 @@ impl<'a> Lowerer<'a> {
     /// the types are those the GPU's table holds.
     pub(crate) fn gpu_group_sum_fits(&self, span: ast::Span, key: Type, sum: Type) -> bool {
         self.c.gpu_maps.contains(&(span.start, span.end))
-            && matches!(key, Type::I32 | Type::U32 | Type::Bool)
+            && matches!(key, Type::I32 | Type::U32 | Type::Bool | Type::F32)
             && matches!(sum, Type::I32 | Type::U32 | Type::F32)
     }
 
@@ -90,43 +90,13 @@ impl<'a> Lowerer<'a> {
                 line,
             ));
         }
-        let maybe = self.shapes_intern(Shape::Optional(ty));
-        let got = self.new_local(maybe);
         // Both closures, as a pair: the kernel calls each on the item.
         let pair_ty = self.shapes_intern(Shape::Tuple(vec![k.ty, v.ty]));
         let pair = self.at(K::Tuple(vec![k, v]), pair_ty, line);
         let device = Some(self.kernel_device_line(key))
             .filter(|d| !d.is_empty())
             .unwrap_or_else(|| self.kernel_device_line(value));
-        let str_ty = self.str_type();
-        let text = self.at(K::Str(device), str_ty, line);
-        let gpu = self.at(
-            K::Rt(RtOp::GpuGroupSum, vec![list, pair, text]),
-            maybe,
-            line,
-        );
-        let on_gpu = self.at(
-            K::IsSome(Box::new(self.local_expr(got, line))),
-            Type::Bool,
-            line,
-        );
-        let taken = self.at(K::Unwrap(Box::new(self.local_expr(got, line))), ty, line);
-        let value_of = |e: ir::Expr| Block {
-            stmts: Vec::new(),
-            value: Some(Box::new(e)),
-        };
-        let choose = self.at(
-            K::If(Box::new(on_gpu), value_of(taken), value_of(cpu)),
-            ty,
-            line,
-        );
-        Ok(self.at(
-            K::Block(Block {
-                stmts: vec![hold, Stmt::Let(got, gpu)],
-                value: Some(Box::new(choose)),
-            }),
-            ty,
-            line,
-        ))
+        let op = RtOp::GpuGroupSum;
+        Ok(self.gpu_try(op, hold, vec![list, pair], device, cpu, ty, line))
     }
 }

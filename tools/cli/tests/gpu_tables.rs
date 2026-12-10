@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Grouping and tables on the GPU (spec 15.5), in native code: sums per
-//! key and `filter` of records, on lists and tables, forced on with
+//! Grouping and tables on the GPU (spec 15.5), in native code: sums and
+//! counts per key, `count_by`, `unique`, `unique_by` and `filter` of
+//! records, on lists and tables, forced on with
 //! `KAVACH_GPU=on` and compared with the interpreter's CPU. Without a
 //! GPU the runtime uses the CPU, so these pass either way.
 
@@ -45,6 +46,50 @@ fn main() {
     const strong = t.filter(.energy > 45)
     print(`{strong.len()} {strong[0]} {strong[#1]}`)
     print(t.group_by(.sensor).map_values(g => g.sum(.energy)))
+}
+";
+
+/// `count_by`, `unique`, `unique_by`, and `g.len()` and `g.count(test)`
+/// per key, on lists and a table, with keys of `UInt32`, `Int32`,
+/// `Bool` and `Float32` (`-0.0` first, then `0.0` first), a sum per
+/// `Float32` key, and more keys than the GPU's table holds.
+const KEYS: &str = "use std.table
+
+type Hit {
+    sensor: UInt32
+    energy: Int32
+    weight: Float32
+}
+
+fn main() {
+    let hits: [Hit] = []
+    for i in 0..5000 {
+        const w: Float32 = if i % 9 == 0 { -0.0 } else { Float32(i % 5) }
+        hits.push(Hit(sensor: UInt32(i * 7 % 13), energy: Int32(i % 101) - 50, weight: w))
+    }
+    hits.push(Hit(sensor: 4294967295, energy: 7, weight: 2.5))
+    print(hits.count_by(.sensor))
+    print(hits.count_by(.weight))
+    print(hits.count_by(h => h.energy > 0))
+    print(hits.unique_by(.weight))
+    print(hits.unique_by(h => h.energy % 7).len())
+    const flipped = hits.map(h => Hit(sensor: h.sensor, energy: h.energy, weight: -h.weight))
+    print(flipped.count_by(.weight))
+    print(flipped.group_by(.weight).map_values(g => g.sum(.energy)))
+    print(hits.map(h => h.energy).unique().len())
+    print(hits.map(h => h.weight).unique())
+    print(hits.group_by(.sensor).map_values(g => g.len()))
+    print(hits.group_by(.weight).map_values(g => g.count(h => h.energy > 40)))
+    const t = table.of(hits)
+    print(t.count_by(.sensor))
+    const firsts = t.unique_by(.sensor)
+    print(`{firsts.len()} {firsts[0]} {firsts[#1]}`)
+    print(t.group_by(.sensor).map_values(g => g.count(h => h.weight > 1.5)))
+    let many: [Int32] = []
+    for i in 0..40000 {
+        many.push(Int32(i * 3))
+    }
+    print(many.unique().len())
 }
 ";
 
@@ -100,6 +145,18 @@ fn sums_per_key_and_filters_give_the_cpus_answers() {
     assert!(cpu.contains("{false: "), "{cpu}");
     for mode in ["on", "", "off"] {
         let (got, err) = run(HITS, &format!("hits-{mode}"), true, mode);
+        assert_eq!(got, cpu, "KAVACH_GPU={mode}: {err}");
+        assert!(!err.contains("not freed"), "{err}");
+    }
+}
+
+#[test]
+fn counts_and_first_rows_give_the_cpus_answers() {
+    let (cpu, err) = run(KEYS, "keys-i", false, "off");
+    assert_eq!(cpu.lines().count(), 15, "{cpu}{err}");
+    assert!(cpu.contains("{-0.0: "), "{cpu}");
+    for mode in ["on", "", "off"] {
+        let (got, err) = run(KEYS, &format!("keys-{mode}"), true, mode);
         assert_eq!(got, cpu, "KAVACH_GPU={mode}: {err}");
         assert!(!err.contains("not freed"), "{err}");
     }

@@ -100,7 +100,8 @@ This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling 
 | `src/rt_draw.rs` | `std.gpu`'s drawing (spec 14.24): its own entry, by number |
 | `src/rt_gpu/check.rs` | `KAVACH_GPU=check` (spec 15.2): a `map`'s results on the GPU compared with the CPU's, floats with `near` |
 | `src/rt_gpu/choice.rs` | Choosing a GPU (spec 15.6): the `GpuPlace` scope runtime/gpu asks, and the start's check that every GPU the program names is there |
-| `src/rt_gpu/grouped.rs` | A sum per key on the GPU (spec 15.5): the dict made from the kernel's table, keys in the order first seen; the CPU does it when a whole-number part leaves its type |
+| `src/rt_gpu/grouped.rs` | A sum per key on the GPU (spec 15.5): the kernel's table, read with keys in the order first seen, and the dict made from it; the CPU does it when a whole-number part leaves its type |
+| `src/rt_gpu/keyed.rs` | Counts per key and first rows on the GPU (spec 15.5): the dict of counts, or the rows at each key's first place, from the kernel's table |
 | `src/rt_gpu/range.rs` | `(a..b).map(f)` on the GPU (spec 15.2): the range's ends `GpuMap` gets, its first number and its length |
 | `src/rt_gpu/slice.rs` | `xs[a:b:step]` of a list in GPU memory (spec 15.4): made there by the GPU when its items are only there or the slice stays there, else on the CPU |
 | `src/rt_gpu/kept.rs` | Lists kept in GPU memory while the program holds them (spec 15.7): brought back once when read, items set sent before the next GPU use, the one used longest ago let go when GPU memory is full |

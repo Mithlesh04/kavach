@@ -89,9 +89,79 @@ fn filters_of_records_give_places() {
 
 #[test]
 fn keys_the_table_cannot_hold_stay_on_the_cpu() {
-    // A `Float32` key, and a sum of `Int`s: the CPU's loop alone.
+    // A `Float32` key fits; a sum of `Int`s is the CPU's loop alone.
     let src = "type P {\n    x: Float32\n    n: Int32\n}\n\nfn main() {\n    const ps = [P(x: 1.0, n: 2)]\n    print(ps.group_by(.x).map_values(g => g.sum(.n)))\n    print(ps.group_by(.n).map_values(g => g.sum(p => Int(p.n))))\n}\n";
-    assert!(kernels(src, RtOp::GpuGroupSum).is_empty());
+    let sums = kernels(src, RtOp::GpuGroupSum);
+    assert_eq!(sums.len(), 1);
+    assert!(
+        sums[0].contains("\n// slots 7\n// float keys\n"),
+        "{}",
+        sums[0]
+    );
+}
+
+const KEYED: &str = "use std.table
+
+type Hit {
+    sensor: UInt32
+    energy: Int32
+    weight: Float32
+}
+
+fn main() {
+    const hits = [Hit(sensor: 3, energy: -2, weight: 0.5)]
+    const limit = Int32(hits.len())
+    print(hits.count_by(.sensor))
+    print(hits.group_by(.weight).map_values(g => g.len()))
+    print(hits.group_by(.sensor).map_values(g => g.count(h => h.energy > limit)))
+    print(hits.unique_by(.weight))
+    print(hits.map(h => h.energy).unique())
+    print(table.of(hits).unique_by(.sensor).len())
+    print(hits.count_by(h => 1))
+}
+";
+
+#[test]
+fn counts_and_first_rows_are_valid_kernels() {
+    let counts = kernels(KEYED, RtOp::GpuGroupCount);
+    // `count_by` of an `Int` key (`1`) has no kernel: the CPU does it.
+    assert_eq!(counts.iter().filter(|t| t.is_empty()).count(), 1);
+    let firsts = kernels(KEYED, RtOp::GpuUnique);
+    assert_eq!(firsts.len(), 3);
+    for text in counts.iter().chain(&firsts).filter(|t| !t.is_empty()) {
+        assert_eq!(crate::validate::refused(text), None, "{text}");
+    }
+    let slots = |t: &String| {
+        t.lines()
+            .find(|l| l.starts_with("// slots"))
+            .map(str::to_string)
+    };
+    let words: Vec<_> = counts.iter().filter_map(slots).collect();
+    assert_eq!(words, ["// slots 4", "// slots 5", "// slots 4"]);
+    assert!(counts[1].contains("// float keys") && counts[2].contains("if (v) {"));
+    let words: Vec<_> = firsts.iter().filter_map(slots).collect();
+    assert_eq!(words, ["// slots 3", "// slots 2", "// slots 2"]);
+}
+
+/// `count_by` of `Float32` keys runs on the GPU, when there is one:
+/// `0.0` and `-0.0` share a slot, which keeps where the first `-0.0` is.
+#[test]
+fn float_keys_share_a_slot_for_both_zeros() {
+    if !kavach_runtime_gpu::available() {
+        return;
+    }
+    let src = "fn main() {\n    const xs: [Float32] = [0.5]\n    print(xs.count_by(x => x))\n}\n";
+    let text = &kernels(src, RtOp::GpuGroupCount)[0];
+    let xs = [0.0f32, 0.5, -0.0, 0.5, -0.0];
+    let bytes: Vec<u8> = xs.iter().flat_map(|x| x.to_bits().to_le_bytes()).collect();
+    let items = kavach_runtime_gpu::Items::Bytes(&bytes);
+    let table = kavach_runtime_gpu::sums_per_key(text, items, (xs.len(), 1), &[]).expect("run");
+    let slots = table.as_chunks::<5>().0.iter();
+    let mut used: Vec<&[u32; 5]> = slots.filter(|s| s[0] != 0).collect();
+    used.sort_by_key(|s| !s[1]);
+    // Zero: first at 0, a count of 3, the first `-0.0` at 2.
+    assert_eq!(*used[0], [1, !0, 3, 0, !2]);
+    assert_eq!(*used[1], [0.5f32.to_bits() + 1, !1, 2, 0, 0]);
 }
 
 #[test]

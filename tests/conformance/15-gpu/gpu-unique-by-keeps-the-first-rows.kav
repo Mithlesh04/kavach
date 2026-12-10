@@ -1,0 +1,34 @@
+// Rule: `unique` and `unique_by` keep the first row with each key, in order, on a list or a table.
+// Spec: 15.5
+// expect output: [4, -4, 1]
+// expect output: [-0.0, 1.0]
+// expect output: [4, -4]
+
+use std.table
+
+type Hit {
+    sensor: UInt32
+    energy: Int32
+    weight: Float32
+}
+
+gpu fn heavier(h: Hit) -> Hit {
+    Hit(sensor: h.sensor, energy: h.energy, weight: h.weight * 2.0)
+}
+
+gpu fn weight(h: Hit) -> Float32 {
+    h.weight
+}
+
+fn main() {
+    let hits = [
+        Hit(sensor: 7, energy: 4, weight: -0.0),
+        Hit(sensor: 2, energy: -4, weight: 0.5),
+        Hit(sensor: 7, energy: 5, weight: 0.0),
+        Hit(sensor: 4294967295, energy: 1, weight: 0.5),
+    ]
+    hits = hits.map(heavier)
+    print(hits.unique_by(.sensor).map(h => h.energy))
+    print(hits.map(weight).unique())
+    print(table.of(hits).unique_by(.weight).map(h => h.energy))
+}

@@ -170,6 +170,12 @@ impl<'a> Lowerer<'a> {
         {
             return self.gpu_table_filter(receiver, &f.value, ty, span);
         }
+        // `count_by`, `unique` and `unique_by` on the GPU (spec 15.5).
+        if matches!(name.name.as_str(), "count_by" | "unique" | "unique_by")
+            && self.c.gpu_maps.contains(&(span.start, span.end))
+        {
+            return self.gpu_keyed(&name.name, receiver, args, ty, call);
+        }
         if let Some(m) = self.collection_method(base, &name.name) {
             return self.collection_method_call(m, receiver, args, ty, line, call);
         }
