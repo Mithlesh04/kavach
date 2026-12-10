@@ -18,7 +18,7 @@ type Customer {
 }
 
 fn main() {
-    const anna = Customer(name: "Anna", address: Address(city: "Oslo", pin: 411001))
+    const anna = Customer(name: "Anna", address: Address(city: "Oslo", pin: 1500))
     const moved = anna with { address: anna.address with { city: "Berlin" } }
     print(anna.address.city, moved.address.city)
 }
