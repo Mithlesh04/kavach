@@ -1,0 +1,55 @@
+schema = 1
+item = "timeout"
+category = "mix"
+about = "main calls outer, outer calls the leaf, and the leaf waits: {place}."
+spec = "9.6, 9.7, 5.2, 5.3, 5.5, 14.4"
+since = "1.0.0"
+source = "ai"
+uses = "fn, try, catch, fail, if, template, std.time.sleep, std.time.Duration"
+needs = "clock"
+template = '''
+use std.time
+
+fn caught(at: String, e: Error) -> Int {
+    print(`{{at}} caught: {{e}}`)
+    0
+}
+
+fn nap(hours: Int) -> Int ! Error {
+    if hours < 1 {
+        fail Error("nothing to wait for")
+    }
+    time.sleep(hours.hours)
+    hours
+}
+
+fn leaf() -> Int ! Error {
+    print("leaf starts")
+    const slept = {in_leaf}
+    print("leaf ends")
+    slept + 1
+}
+
+fn outer() -> Int ! Error {
+    const got = {leaf_call}
+    print(`outer got {{got}}`)
+    got + 10
+}
+
+fn main() {
+    const total = {outer_call}
+    print(`main got {{total}}`)
+}
+'''
+expect_output = ["{out}"]
+columns = ["place", "outer_call", "leaf_call", "in_leaf", "out"]
+rows = [
+  ["a-limit-around-the-outer-call", 'outer().timeout(20.ms) catch e => caught("main", e)', "try leaf()", "try nap(1)", "leaf starts\nmain caught: timed out after 20 ms\nmain got 0"],
+  ["a-limit-on-the-leaf-call-caught-by-outer", 'outer() catch e => caught("main", e)', 'leaf().timeout(20.ms) catch e => caught("outer", e)', "try nap(1)", "leaf starts\nouter caught: timed out after 20 ms\nouter got 0\nmain got 10"],
+  ["a-limit-on-the-leaf-call-passed-up-by-outer", 'outer() catch e => caught("main", e)', "try leaf().timeout(20.ms)", "try nap(1)", "leaf starts\nmain caught: timed out after 20 ms\nmain got 0"],
+  ["a-limit-inside-the-leaf-caught-there", 'outer() catch e => caught("main", e)', "try leaf()", 'nap(1).timeout(20.ms) catch e => caught("leaf", e)', "leaf starts\nleaf caught: timed out after 20 ms\nleaf ends\nouter got 1\nmain got 11"],
+  ["two-limits-the-inner-shorter", 'outer().timeout(1.hours) catch e => caught("main", e)', 'leaf().timeout(20.ms) catch e => caught("outer", e)', "try nap(1)", "leaf starts\nouter caught: timed out after 20 ms\nouter got 0\nmain got 10"],
+  ["two-limits-the-outer-shorter", 'outer().timeout(20.ms) catch e => caught("main", e)', 'leaf().timeout(1.hours) catch e => caught("outer", e)', "try nap(1)", "leaf starts\nmain caught: timed out after 20 ms\nmain got 0"],
+  ["two-equal-limits-passed-up", 'outer().timeout(20.ms) catch e => caught("main", e)', "try leaf().timeout(20.ms)", "try nap(1)", "leaf starts\nmain caught: timed out after 20 ms\nmain got 0"],
+  ["three-equal-limits-passed-up", 'outer().timeout(20.ms) catch e => caught("main", e)', "try leaf().timeout(20.ms)", "try nap(1).timeout(20.ms)", "leaf starts\nmain caught: timed out after 20 ms\nmain got 0"],
+]

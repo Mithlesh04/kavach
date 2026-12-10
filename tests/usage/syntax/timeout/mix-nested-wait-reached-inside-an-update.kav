@@ -1,0 +1,23 @@
+// Item: timeout
+// Category: mix
+// About: A .timeout one call down from the function given to Shared.update is a wait reached through another function, so it panics instead of being refused.
+// Spec: 9.6, 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: shared, shared.update, shared.get, catch, lambda, string.split, list.len
+// expect panic: can't wait inside
+
+fn count_words(text: String) -> Int {
+    text.split(" ").len()
+}
+
+fn words_in_time(text: String) -> Int {
+    count_words(text).timeout(1.seconds) catch _ => 0
+}
+
+fn main() {
+    const total = Shared(0)
+    total.update(n => n + words_in_time("soda and muffin"))
+    print(total.get())
+}

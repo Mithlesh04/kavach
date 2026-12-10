@@ -1,0 +1,48 @@
+schema = 1
+item = "within"
+category = "mix"
+about = "The tasks started under a limited task are cancelled with it, and their drop runs before its wait fails: {case}."
+spec = "9.6, 9.2, 9.7, 6.1, 14.4"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, task.cancel, catch, drop, record, template, std.time.sleep, std.time.Duration"
+needs = "clock"
+template = '''
+use std.time
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`{{self.name}} let go`)
+    }
+}
+
+fn hold(name: String) -> Int {
+    const _guard = Guard(name: name)
+    time.sleep(1.hours)
+    1
+}
+
+fn start_helper(name: String) -> Int {
+    const helper = spawn hold(name)
+    helper.wait() catch 0
+}
+
+fn main() {
+    {body}
+    print(job.wait() catch e => {
+        print(e)
+        0
+    })
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "body", "out"]
+rows = [
+  ["a-task-the-limited-call-spawned", 'const job = spawn start_helper("helper") within 20.ms', "helper let go\ntimed out after 20 ms\n0"],
+  ["a-task-two-levels-down", "const job = spawn {\n        const middle = spawn start_helper(\"deep\")\n        middle.wait() catch 0\n    } within 20.ms", "deep let go\ntimed out after 20 ms\n0"],
+  ["an-inner-limit-longer-than-the-outer", "const job = spawn {\n        const middle = spawn start_helper(\"deep\") within 1.hours\n        middle.wait() catch 0\n    } within 20.ms", "deep let go\ntimed out after 20 ms\n0"],
+  ["an-inner-limit-shorter-than-the-outer", "const job = spawn {\n        const middle = spawn start_helper(\"deep\") within 20.ms\n        middle.wait() catch e => {\n            print(e)\n            -1\n        }\n    } within 1.hours", "deep let go\ntimed out after 20 ms\n-1"],
+  ["the-parent-cancelled-while-the-inner-limit-waits", "const job = spawn {\n        const middle = spawn start_helper(\"deep\") within 1.hours\n        middle.wait() catch 0\n    }\n    time.sleep(20.ms)\n    job.cancel()", "deep let go\nthe task was cancelled\n0"],
+]

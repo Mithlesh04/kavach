@@ -1,0 +1,48 @@
+schema = 1
+item = "within"
+category = "mix"
+about = "A limited task inside a limited task inside a limited task, each level catching the wait below it: {nesting}."
+spec = "9.6, 9.2, 9.7, 5.3, 14.4"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, catch, template, std.time.sleep, std.time.Duration"
+needs = "clock"
+template = '''
+use std.time
+
+fn caught(at: String, e: Error) -> Int {
+    print(`{{at}} caught: {{e}}`)
+    0
+}
+
+fn leaf() -> Int {
+    print("leaf starts")
+    time.sleep(1.hours)
+    print("leaf ends")
+    1
+}
+
+fn main() {
+    const top = spawn {
+        const middle = spawn {
+            const inner = spawn leaf(){c}
+            const from_leaf = inner.wait() catch e => caught("middle", e)
+            from_leaf + 10
+        }{b}
+        const from_middle = middle.wait() catch e => caught("top", e)
+        from_middle + 100
+    }{a}
+    print(top.wait() catch e => caught("main", e))
+}
+'''
+expect_output = ["{out}"]
+columns = ["nesting", "a", "b", "c", "out"]
+rows = [
+  ["two-limits-the-inner-shorter", " within 1.hours", "", " within 20.ms", "leaf starts\nmiddle caught: timed out after 20 ms\n110"],
+  ["two-limits-the-outer-shorter", " within 20.ms", "", " within 1.hours", "leaf starts\nmain caught: timed out after 20 ms\n0"],
+  ["three-limits-the-innermost-shortest", " within 2.hours", " within 1.hours", " within 20.ms", "leaf starts\nmiddle caught: timed out after 20 ms\n110"],
+  ["three-limits-the-middle-shortest", " within 1.hours", " within 20.ms", " within 2.hours", "leaf starts\ntop caught: timed out after 20 ms\n100"],
+  ["three-limits-the-outermost-shortest", " within 20.ms", " within 1.hours", " within 2.hours", "leaf starts\nmain caught: timed out after 20 ms\n0"],
+  ["only-the-middle-limited", "", " within 20.ms", "", "leaf starts\ntop caught: timed out after 20 ms\n100"],
+  ["only-the-innermost-limited-in-seconds", "", "", " within 1.seconds", "leaf starts\nmiddle caught: timed out after 1000 ms\n110"],
+]

@@ -1,0 +1,75 @@
+schema = 1
+item = "timeout"
+category = "mix"
+about = "main calls f1, each fN calls the next down to f5, and f5 waits: {place}."
+spec = "9.6, 9.7, 5.2, 5.3, 5.5, 14.4"
+since = "1.0.0"
+source = "ai"
+uses = "fn, try, catch, fail, if, template, std.time.sleep, std.time.Duration"
+needs = "clock"
+template = '''
+use std.time
+
+fn caught(at: String, e: Error) -> Int {
+    print(`{{at}} caught: {{e}}`)
+    0
+}
+
+fn nap(hours: Int) -> Int ! Error {
+    if hours < 1 {
+        fail Error("nothing to wait for")
+    }
+    time.sleep(hours.hours)
+    hours
+}
+
+fn f5() -> Int ! Error {
+    print("f5 starts")
+    const slept = {s6}
+    print("f5 ends")
+    slept + 1
+}
+
+fn f4() -> Int ! Error {
+    const got = {s5}
+    print(`f4 got {{got}}`)
+    got + 10
+}
+
+fn f3() -> Int ! Error {
+    const got = {s4}
+    print(`f3 got {{got}}`)
+    got + 100
+}
+
+fn f2() -> Int ! Error {
+    const got = {s3}
+    print(`f2 got {{got}}`)
+    got + 1000
+}
+
+fn f1() -> Int ! Error {
+    const got = {s2}
+    print(`f1 got {{got}}`)
+    got + 10000
+}
+
+fn main() {
+    const total = {s1}
+    print(`main got {{total}}`)
+}
+'''
+expect_output = ["{out}"]
+columns = ["place", "s1", "s2", "s3", "s4", "s5", "s6", "out"]
+rows = [
+  ["a-limit-on-f1-caught-by-main", 'f1().timeout(20.ms) catch e => caught("main", e)', "try f2()", "try f3()", "try f4()", "try f5()", "try nap(1)", "f5 starts\nmain caught: timed out after 20 ms\nmain got 0"],
+  ["a-limit-on-f2-caught-by-f1", 'f1() catch e => caught("main", e)', 'f2().timeout(20.ms) catch e => caught("f1", e)', "try f3()", "try f4()", "try f5()", "try nap(1)", "f5 starts\nf1 caught: timed out after 20 ms\nf1 got 0\nmain got 10000"],
+  ["a-limit-on-f3-caught-by-f2", 'f1() catch e => caught("main", e)', "try f2()", 'f3().timeout(20.ms) catch e => caught("f2", e)', "try f4()", "try f5()", "try nap(1)", "f5 starts\nf2 caught: timed out after 20 ms\nf2 got 0\nf1 got 1000\nmain got 11000"],
+  ["a-limit-on-f4-passed-up-twice-then-caught-by-f1", 'f1() catch e => caught("main", e)', 'f2() catch e => caught("f1", e)', "try f3()", "try f4().timeout(20.ms)", "try f5()", "try nap(1)", "f5 starts\nf1 caught: timed out after 20 ms\nf1 got 0\nmain got 10000"],
+  ["a-limit-on-f5-passed-up-to-main", 'f1() catch e => caught("main", e)', "try f2()", "try f3()", "try f4()", "try f5().timeout(20.ms)", "try nap(1)", "f5 starts\nmain caught: timed out after 20 ms\nmain got 0"],
+  ["a-limit-inside-f5-caught-there", 'f1() catch e => caught("main", e)', "try f2()", "try f3()", "try f4()", "try f5()", 'nap(1).timeout(20.ms) catch e => caught("f5", e)', "f5 starts\nf5 caught: timed out after 20 ms\nf5 ends\nf4 got 1\nf3 got 11\nf2 got 111\nf1 got 1111\nmain got 11111"],
+  ["two-limits-the-inner-shorter", 'f1() catch e => caught("main", e)', 'f2().timeout(1.hours) catch e => caught("f1", e)', "try f3()", "try f4()", 'f5().timeout(20.ms) catch e => caught("f4", e)', "try nap(1)", "f5 starts\nf4 caught: timed out after 20 ms\nf4 got 0\nf3 got 10\nf2 got 110\nf1 got 1110\nmain got 11110"],
+  ["two-limits-the-outer-shorter", 'f1() catch e => caught("main", e)', 'f2().timeout(20.ms) catch e => caught("f1", e)', "try f3()", "try f4()", 'f5().timeout(1.hours) catch e => caught("f4", e)', "try nap(1)", "f5 starts\nf1 caught: timed out after 20 ms\nf1 got 0\nmain got 10000"],
+  ["every-call-limited-the-innermost-shortest", 'f1().timeout(5.hours) catch e => caught("main", e)', "try f2().timeout(4.hours)", "try f3().timeout(3.hours)", "try f4().timeout(2.hours)", "try f5().timeout(1.hours)", "try nap(1).timeout(20.ms)", "f5 starts\nmain caught: timed out after 20 ms\nmain got 0"],
+  ["every-call-limited-the-outermost-shortest", 'f1().timeout(20.ms) catch e => caught("main", e)', "try f2().timeout(1.hours)", "try f3().timeout(2.hours)", "try f4().timeout(3.hours)", "try f5().timeout(4.hours)", "try nap(1).timeout(5.hours)", "f5 starts\nmain caught: timed out after 20 ms\nmain got 0"],
+]

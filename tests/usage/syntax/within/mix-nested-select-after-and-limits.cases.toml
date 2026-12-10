@@ -1,0 +1,31 @@
+schema = 1
+item = "within"
+category = "mix"
+about = "A select with an after arm inside a task, with nothing to take: {case}."
+spec = "9.6, 9.10, 9.4, 14.4"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, select, receiver.take, channel, task.wait, catch, std.time.Duration"
+template = '''
+fn main() {
+    const (_keep_open, orders) = Channel<Int>(capacity: 1)
+    const job = spawn {
+        select {
+            Taken.Item(n) = orders.take() => n,
+            after {after} => -1,
+        }
+    }{limit}
+    print(job.wait() catch e => {
+        print(e)
+        0
+    })
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "after", "limit", "out"]
+rows = [
+  ["the-after-sooner-than-the-limit", "20.ms", " within 1.hours", "-1"],
+  ["the-limit-sooner-than-the-after", "1.hours", " within 20.ms", "timed out after 20 ms\n0"],
+  ["after-zero-in-a-limited-task", "0.ms", " within 20.ms", "-1"],
+  ["after-in-seconds-and-no-limit", "1.seconds", "", "-1"],
+]

@@ -1,0 +1,32 @@
+schema = 1
+item = "timeout"
+category = "mix"
+about = "A function that waits in a select with an after arm is called with .timeout, and nothing comes: {case}."
+spec = "9.6, 9.10, 9.4, 14.4"
+since = "1.0.0"
+source = "ai"
+uses = "select, receiver.take, channel, catch, fn, std.time.Duration"
+template = '''
+fn first_order(orders: Receiver<Int>) -> Int {
+    select {
+        Taken.Item(n) = orders.take() => n,
+        after {after} => -1,
+    }
+}
+
+fn main() {
+    const (_keep_open, orders) = Channel<Int>(capacity: 1)
+    const got = first_order(orders).timeout({limit}) catch e => {
+        print(e)
+        0
+    }
+    print(got)
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "after", "limit", "out"]
+rows = [
+  ["the-after-sooner-than-the-limit", "20.ms", "1.hours", "-1"],
+  ["the-limit-sooner-than-the-after", "1.hours", "20.ms", "timed out after 20 ms\n0"],
+  ["after-zero-under-a-long-limit", "0.ms", "1.hours", "-1"],
+]

@@ -1,0 +1,30 @@
+schema = 1
+item = "timeout"
+category = "mix"
+about = "A call given .timeout one call down is refused when {mistake}."
+spec = "9.6, 5.2, 13.6, 14.4"
+since = "1.0.0"
+source = "ai"
+uses = "try, catch, fn"
+template = '''
+fn leaf() -> Int {
+    1
+}
+
+fn middle() -> Int {
+    {line}    // error: {code}
+}
+
+fn main() {
+    print(middle())
+}
+'''
+expect_compile_error = true
+columns = ["mistake", "line", "code"]
+rows = [
+  ["its-error-is-not-handled", "leaf().timeout(20.ms)", "can-fail"],
+  ["try-is-in-a-function-that-cannot-fail", "try leaf().timeout(20.ms)", "can-fail"],
+  ["the-limit-is-a-bare-number", "leaf().timeout(20) catch 0", "type-mismatch"],
+  ["the-limit-is-text", 'leaf().timeout("20 ms") catch 0', "type-mismatch"],
+  ["the-limit-is-a-float", "leaf().timeout(0.5) catch 0", "type-mismatch"],
+]

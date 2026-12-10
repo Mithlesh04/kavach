@@ -1,0 +1,32 @@
+// Item: within
+// Category: recipes
+// About: A whole gathering of shipping quotes has one time limit, and each quote inside it a shorter one, so a source that never answers costs only its own quote.
+// Spec: 9.6, 9.1, 9.2, 9.7, 4.4, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, catch, for, list.push, list.map, if, std.time.sleep, std.time.Duration
+// Needs: clock
+// expect output: [6, -1, 5]
+
+use std.time
+
+fn quote(city: String) -> Int {
+    if city == "Lisbon" {
+        time.sleep(1.hours)     // this source never answers
+    }
+    city.len()
+}
+
+fn gather(cities: [String]) -> [Int] {
+    let jobs: [Task<Int>] = []
+    for city in cities {
+        jobs.push(spawn quote(city) within 20.ms)
+    }
+    jobs.map(job => job.wait() catch -1)
+}
+
+fn main() {
+    const all = spawn gather(["Berlin", "Lisbon", "Paris"]) within 1.hours
+    print(all.wait() catch [])
+}

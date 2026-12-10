@@ -1,0 +1,34 @@
+// Item: timeout
+// Category: recipes
+// About: A lookup that hangs on its first two tries is retried with the same time limit until it answers, and each timed-out try is reported.
+// Spec: 9.6, 9.7, 5.3, 4.5, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, while, if, template, std.time.sleep, std.time.Duration
+// Needs: clock
+// expect output: try 1: timed out after 20 ms
+// expect output: try 2: timed out after 20 ms
+// expect output: rate 108 after 3 tries
+
+use std.time
+
+fn fetch_rate(attempt: Int) -> Int {
+    if attempt < 3 {
+        time.sleep(1.hours)     // the first two tries hang
+    }
+    108
+}
+
+fn main() {
+    let rate = -1
+    let attempt = 0
+    while rate < 0 and attempt < 5 {
+        attempt += 1
+        rate = fetch_rate(attempt).timeout(20.ms) catch e => {
+            print(`try {attempt}: {e}`)
+            -1
+        }
+    }
+    print(`rate {rate} after {attempt} tries`)
+}

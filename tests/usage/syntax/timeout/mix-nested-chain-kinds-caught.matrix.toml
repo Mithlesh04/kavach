@@ -1,0 +1,263 @@
+schema = 1
+item = "timeout"
+category = "mix"
+about = "In a three-deep chain of {via.say}, a .timeout {cut.say} is caught there: the work below it is cut off, and that caller and those above it go on."
+spec = "9.6, 9.7, 3.3, 3.4, 3.8, 2.5, 2.9, 5.3, 14.4"
+since = "1.0.0"
+source = "ai"
+uses = "fn, catch, recursion, lambda, function-values, generics, record.methods, if, return, template, std.time.sleep, std.time.Duration"
+needs = "clock"
+strength = "full"
+template = '''
+use std.time
+
+fn caught(at: String, e: Error) -> Int {
+    print(`{{at}} caught: {{e}}`)
+    0
+}
+
+fn nap() -> Int {
+    time.sleep(1.hours)
+    0
+}
+
+{via.code}
+'''
+expect_output = ["{cut.out}"]
+
+[[axes.cut]]
+name = "around-the-outermost-call"
+say = "around the outermost call"
+top = '.timeout(20.ms) catch e => caught("main", e)'
+middle = ""
+leaf = ""
+in_leaf = ""
+out = "leaf starts\nmain caught: timed out after 20 ms\n0"
+
+[[axes.cut]]
+name = "on-the-middle-call"
+say = "on the call of the middle level"
+top = ""
+middle = '.timeout(20.ms) catch e => caught("top", e)'
+leaf = ""
+in_leaf = ""
+out = "leaf starts\ntop caught: timed out after 20 ms\ntop got 0\n100"
+
+[[axes.cut]]
+name = "on-the-leaf-call"
+say = "on the call of the leaf"
+top = ""
+middle = ""
+leaf = '.timeout(20.ms) catch e => caught("middle", e)'
+in_leaf = ""
+out = "leaf starts\nmiddle caught: timed out after 20 ms\nmiddle got 0\ntop got 10\n110"
+
+[[axes.cut]]
+name = "inside-the-leaf"
+say = "on the wait inside the leaf"
+top = ""
+middle = ""
+leaf = ""
+in_leaf = '.timeout(20.ms) catch e => caught("leaf", e)'
+out = "leaf starts\nleaf caught: timed out after 20 ms\nleaf ends\nmiddle got 1\ntop got 11\n111"
+
+[[axes.via]]
+name = "functions"
+say = "named functions"
+code = '''
+fn leaf() -> Int {{
+    print("leaf starts")
+    const slept = nap(){cut.in_leaf}
+    print("leaf ends")
+    1 + slept
+}}
+
+fn middle() -> Int {{
+    const got = leaf(){cut.leaf}
+    print(`middle got {{got}}`)
+    got + 10
+}}
+
+fn top() -> Int {{
+    const got = middle(){cut.middle}
+    print(`top got {{got}}`)
+    got + 100
+}}
+
+fn main() {{
+    const total = top(){cut.top}
+    print(total)
+}}'''
+
+[[axes.via]]
+name = "recursion"
+say = "one function calling itself"
+code = '''
+fn level(depth: Int) -> Int {{
+    if depth == 0 {{
+        print("leaf starts")
+        const slept = nap(){cut.in_leaf}
+        print("leaf ends")
+        return 1 + slept
+    }}
+    if depth == 1 {{
+        const from_leaf = level(0){cut.leaf}
+        print(`middle got {{from_leaf}}`)
+        return from_leaf + 10
+    }}
+    const from_middle = level(1){cut.middle}
+    print(`top got {{from_middle}}`)
+    from_middle + 100
+}}
+
+fn main() {{
+    const total = level(2){cut.top}
+    print(total)
+}}'''
+
+[[axes.via]]
+name = "closures"
+say = "lambdas kept in constants, each holding a copy of the one below and of a captured step"
+code = '''
+fn main() {{
+    const step = 10
+    const leaf = () => {{
+        print("leaf starts")
+        const slept = nap(){cut.in_leaf}
+        print("leaf ends")
+        1 + slept
+    }}
+    const middle = () => {{
+        const got = leaf(){cut.leaf}
+        print(`middle got {{got}}`)
+        got + step
+    }}
+    const top = () => {{
+        const got = middle(){cut.middle}
+        print(`top got {{got}}`)
+        got + step * 10
+    }}
+    const total = top(){cut.top}
+    print(total)
+}}'''
+
+[[axes.via]]
+name = "lambdas"
+say = "functions given lambdas written at the call"
+code = '''
+fn leaf() -> Int {{
+    print("leaf starts")
+    const slept = nap(){cut.in_leaf}
+    print("leaf ends")
+    1 + slept
+}}
+
+fn middle(next: fn() -> Int) -> Int {{
+    const got = next(){cut.leaf}
+    print(`middle got {{got}}`)
+    got + 10
+}}
+
+fn top(next: fn() -> Int) -> Int {{
+    const got = next(){cut.middle}
+    print(`top got {{got}}`)
+    got + 100
+}}
+
+fn main() {{
+    const total = top(() => middle(() => leaf())){cut.top}
+    print(total)
+}}'''
+
+[[axes.via]]
+name = "method"
+say = "methods of one record type"
+code = '''
+type Chain {{
+    base: Int
+
+    fn leaf(self) -> Int {{
+        print("leaf starts")
+        const slept = nap(){cut.in_leaf}
+        print("leaf ends")
+        self.base + slept
+    }}
+
+    fn middle(self) -> Int {{
+        const got = self.leaf(){cut.leaf}
+        print(`middle got {{got}}`)
+        got + self.base * 10
+    }}
+
+    fn top(self) -> Int {{
+        const got = self.middle(){cut.middle}
+        print(`top got {{got}}`)
+        got + self.base * 100
+    }}
+}}
+
+fn main() {{
+    const chain = Chain(base: 1)
+    const total = chain.top(){cut.top}
+    print(total)
+}}'''
+
+[[axes.via]]
+name = "generic"
+say = "calls that each go through a generic function"
+code = '''
+fn through<T>(next: fn() -> T) -> T {{
+    next()
+}}
+
+fn leaf() -> Int {{
+    print("leaf starts")
+    const slept = nap(){cut.in_leaf}
+    print("leaf ends")
+    1 + slept
+}}
+
+fn middle() -> Int {{
+    const got = through(leaf){cut.leaf}
+    print(`middle got {{got}}`)
+    got + 10
+}}
+
+fn top() -> Int {{
+    const got = through(middle){cut.middle}
+    print(`top got {{got}}`)
+    got + 100
+}}
+
+fn main() {{
+    const total = through(top){cut.top}
+    print(total)
+}}'''
+
+[[axes.via]]
+name = "function-values"
+say = "named functions passed as values"
+code = '''
+fn leaf() -> Int {{
+    print("leaf starts")
+    const slept = nap(){cut.in_leaf}
+    print("leaf ends")
+    1 + slept
+}}
+
+fn middle(next: fn() -> Int) -> Int {{
+    const got = next(){cut.leaf}
+    print(`middle got {{got}}`)
+    got + 10
+}}
+
+fn top(next: fn(fn() -> Int) -> Int) -> Int {{
+    const got = next(leaf){cut.middle}
+    print(`top got {{got}}`)
+    got + 100
+}}
+
+fn main() {{
+    const total = top(middle){cut.top}
+    print(total)
+}}'''

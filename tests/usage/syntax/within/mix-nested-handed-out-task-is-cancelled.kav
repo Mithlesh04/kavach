@@ -1,0 +1,39 @@
+// Item: within
+// Category: mix
+// About: A limited task that hands out the task it started ends in time, but its helper is cancelled as it ends, so the helper's wait fails.
+// Spec: 9.6, 9.2, 9.7, 6.1, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, try, catch, drop, record, std.time.sleep, std.time.Duration
+// Needs: clock
+// expect output: helper let go
+// expect output: the task was cancelled
+// expect output: 0
+
+use std.time
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`{self.name} let go`)
+    }
+}
+
+fn hold(name: String) -> Int {
+    const _guard = Guard(name: name)
+    time.sleep(1.hours)
+    1
+}
+
+fn main() ! Error {
+    const job = spawn {
+        spawn hold("helper")
+    } within 1.hours
+    const helper = try job.wait()
+    print(helper.wait() catch e => {
+        print(e)
+        0
+    })
+}

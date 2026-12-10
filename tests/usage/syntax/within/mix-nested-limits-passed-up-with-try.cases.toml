@@ -1,0 +1,46 @@
+schema = 1
+item = "within"
+category = "mix"
+about = "Limited tasks nested three deep pass the wait's error up with try, so main sees the time limit's error whichever level ran out: {nesting}."
+spec = "9.6, 9.1, 9.2, 9.7, 5.2, 14.4"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, try, catch, template, std.time.sleep, std.time.Duration"
+needs = "clock"
+template = '''
+use std.time
+
+fn caught(at: String, e: Error) -> Int {
+    print(`{{at}} caught: {{e}}`)
+    0
+}
+
+fn leaf() -> Int {
+    print("leaf starts")
+    time.sleep(1.hours)
+    print("leaf ends")
+    1
+}
+
+fn main() {
+    const top = spawn {
+        const middle = spawn {
+            const inner = spawn leaf(){c}
+            try inner.wait()
+        }{b}
+        try middle.wait()
+    }{a}
+    print(top.wait() catch e => caught("main", e))
+}
+'''
+expect_output = ["leaf starts", "main caught: timed out after 20 ms", "0"]
+columns = ["nesting", "a", "b", "c"]
+rows = [
+  ["all-three-equal", " within 20.ms", " within 20.ms", " within 20.ms"],
+  ["the-two-inner-equal", "", " within 20.ms", " within 20.ms"],
+  ["the-two-outer-equal", " within 20.ms", " within 20.ms", ""],
+  ["the-innermost-shortest", " within 2.hours", " within 1.hours", " within 20.ms"],
+  ["the-middle-shortest", " within 1.hours", " within 20.ms", " within 2.hours"],
+  ["the-outermost-shortest", " within 20.ms", " within 1.hours", " within 2.hours"],
+  ["only-the-innermost-limited", "", "", " within 20.ms"],
+]

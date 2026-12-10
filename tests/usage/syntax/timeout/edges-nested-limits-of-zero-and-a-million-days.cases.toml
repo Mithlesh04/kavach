@@ -1,0 +1,27 @@
+schema = 1
+item = "timeout"
+category = "edges"
+about = "Inside a task given within, .timeout at an edge: {edge}."
+spec = "9.6, 9.4, 9.1, 14.4"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, within, task.wait, channel, receiver.take, sender.put, receiver.try_take, operator.default, catch, std.time.Duration"
+template = '''
+fn main() {
+    const job = spawn {
+        {body}
+    } within 1.hours
+    job.wait() catch e => print(e)
+}
+'''
+expect_output = ["{out}"]
+columns = ["edge", "body", "out"]
+rows = [
+  ["a-take-at-zero-with-a-value-waiting", "const (send, receive) = Channel<Int>(capacity: 1)\n        send.put(4)\n        print(receive.take().timeout(0.ms) catch _ => Taken.Closed)", "Item(value: 4)"],
+  ["a-take-at-zero-on-an-empty-channel", "const (_keep_open, receive) = Channel<Int>(capacity: 1)\n        const _got = receive.take().timeout(0.ms) catch e => {\n            print(e)\n            Taken.Closed\n        }", "timed out after 0 ms"],
+  ["a-put-at-zero-with-room", "const (send, receive) = Channel<Int>(capacity: 1)\n        send.put(3).timeout(0.ms) catch e => print(e)\n        print(receive.try_take() ?? 0)", "3"],
+  ["a-put-at-zero-into-a-full-channel-puts-nothing", "const (send, receive) = Channel<Int>(capacity: 1)\n        send.put(1)\n        send.put(2).timeout(0.ms) catch e => print(e)\n        print(receive.try_take() ?? 0)\n        print(receive.try_take() ?? 0)", "timed out after 0 ms\n1\n0"],
+  ["a-second-wait-at-zero-on-an-ended-task", "const helper = spawn {\n            7\n        }\n        print(helper.wait() catch 0)\n        print(helper.wait().timeout(0.ms) catch 0)", "7\n7"],
+  ["a-wait-at-zero-on-a-task-that-never-ends", "const (_keep_open, receive) = Channel<Int>(capacity: 1)\n        const helper = spawn {\n            receive.take()\n        }\n        const _got = helper.wait().timeout(0.ms) catch e => {\n            print(e)\n            Taken.Closed\n        }", "timed out after 0 ms"],
+  ["a-take-under-a-million-day-limit", "const (send, receive) = Channel<Int>(capacity: 1)\n        send.put(9)\n        print(receive.take().timeout(1_000_000.days) catch _ => Taken.Closed)", "Item(value: 9)"],
+]

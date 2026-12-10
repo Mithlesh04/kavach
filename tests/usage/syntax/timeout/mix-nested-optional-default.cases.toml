@@ -1,0 +1,36 @@
+schema = 1
+item = "timeout"
+category = "mix"
+about = "A call that gives an optional is given .timeout one call down, and ?? gives a default for none: {case}."
+spec = "9.6, 2.7, 5.2, 5.3, 14.4"
+since = "1.0.0"
+source = "ai"
+uses = "optional, operator.default, catch, try, for, if, template, std.time.sleep, std.time.Duration"
+needs = "clock"
+template = '''
+use std.time
+
+fn stock(item: String) -> Int? {
+    if item == "soda" {
+        time.sleep(1.hours)     // this shelf never answers
+    }
+    if item == "muffin" { 3 } else { none }
+}
+
+fn count(item: String){sig} {
+    {count_body}
+}
+
+fn main() {
+    for item in ["muffin", "bread", "soda"] {
+        const n = {call}
+        print(`{{item}}: {{n}}`)
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "sig", "count_body", "call", "out"]
+rows = [
+  ["the-time-limit-caught-as-none", " -> Int", "(stock(item).timeout(20.ms) catch _ => none) ?? 0", "count(item)", "muffin: 3\nbread: 0\nsoda: 0"],
+  ["the-time-limit-passed-up-with-try", " -> Int ! Error", "(try stock(item).timeout(20.ms)) ?? 0", "count(item) catch -1", "muffin: 3\nbread: 0\nsoda: -1"],
+]

@@ -1,0 +1,45 @@
+schema = 1
+item = "timeout"
+category = "mix"
+about = "The tasks started inside a call given .timeout are cancelled with the call, and their drop runs first: {case}."
+spec = "9.6, 9.2, 9.7, 6.1, 14.4"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, within, task.wait, task.cancel, catch, drop, record, lambda, template, std.time.sleep, std.time.Duration"
+needs = "clock"
+template = '''
+use std.time
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`{{self.name}} let go`)
+    }
+}
+
+fn hold(name: String) -> Int {
+    const _guard = Guard(name: name)
+    time.sleep(1.hours)
+    1
+}
+
+fn start_helper(name: String) -> Int {
+    const helper = spawn hold(name)
+    helper.wait() catch 0
+}
+
+fn main() {
+    {body}
+    print(got)
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "body", "out"]
+rows = [
+  ["a-task-the-limited-call-spawned", "const got = start_helper(\"helper\").timeout(20.ms) catch e => {\n        print(e)\n        0\n    }", "helper let go\ntimed out after 20 ms\n0"],
+  ["a-task-spawned-two-calls-down-through-a-lambda", "const outer = () => start_helper(\"deep\")\n    const got = outer().timeout(20.ms) catch e => {\n        print(e)\n        0\n    }", "deep let go\ntimed out after 20 ms\n0"],
+  ["the-parent-cancelled-while-the-inner-limit-waits", "const parent = spawn {\n        start_helper(\"inner\").timeout(1.hours) catch 0\n    }\n    time.sleep(20.ms)\n    parent.cancel()\n    const got = parent.wait() catch e => {\n        print(e)\n        0\n    }", "inner let go\nthe task was cancelled\n0"],
+  ["the-parents-within-shorter-than-the-inner-limit", "const parent = spawn {\n        start_helper(\"inner\").timeout(1.hours) catch 0\n    } within 20.ms\n    const got = parent.wait() catch e => {\n        print(e)\n        0\n    }", "inner let go\ntimed out after 20 ms\n0"],
+  ["the-inner-limit-shorter-than-the-parents-within", "const parent = spawn {\n        start_helper(\"inner\").timeout(20.ms) catch e => {\n            print(e)\n            -1\n        }\n    } within 1.hours\n    const got = parent.wait() catch e => {\n        print(e)\n        0\n    }", "inner let go\ntimed out after 20 ms\n-1"],
+]

@@ -20,5 +20,13 @@
 | [fails-try-ends-main](fails-try-ends-main.kav) | fails | failure | the time limit's error ends `main` |
 | [recipes-price-or-cached](recipes-price-or-cached.kav) | recipes | positive | the cached price when the live one runs out of time |
 | [stages-stuck-task-of-every-kind.matrix.toml](stages-stuck-task-of-every-kind.matrix.toml) | stages | positive, matrix | a stuck plain, `thread` or `cores` task, with or without calls, stopped by its limit in run and build, on 1, 2 and all cores |
+| [mix-nested-limits-caught-at-each-level.cases.toml](mix-nested-limits-caught-at-each-level.cases.toml) | mix | positive, 7 rows | limited tasks two and three deep, each level catching: which level runs out and what each sees |
+| [mix-nested-limits-passed-up-with-try.cases.toml](mix-nested-limits-passed-up-with-try.cases.toml) | mix | positive, 7 rows | the same with `try` at each level: equal limits, any level shortest, main sees the one error |
+| [mix-nested-calls-under-one-limit.cases.toml](mix-nested-calls-under-one-limit.cases.toml) | mix | positive, 5 rows | three calls under one `within`, alone or with a shorter or longer `.timeout` or `within` in the middle |
+| [mix-nested-tasks-cancelled-with-the-cut.cases.toml](mix-nested-tasks-cancelled-with-the-cut.cases.toml) | mix | positive, 5 rows | tasks started one or two levels under a limited task, inner limits longer or shorter, the parent cancelled: each task's `drop` runs |
+| [mix-nested-handed-out-task-is-cancelled](mix-nested-handed-out-task-is-cancelled.kav) | mix | positive | a limited block hands out its helper, which is cancelled as the block ends |
+| [mix-nested-select-after-and-limits.cases.toml](mix-nested-select-after-and-limits.cases.toml) | mix | positive, 4 rows | a `select` with `after` in a limited task: `after` sooner, the limit sooner, `after 0.ms`, no limit |
+| [mix-nested-refused.cases.toml](mix-nested-refused.cases.toml) | mix | negative, 5 rows | one call down: the wait not handled, `try` where nothing may fail, a bare number, text or a float as the limit |
+| [recipes-gather-quotes-each-with-a-limit](recipes-gather-quotes-each-with-a-limit.kav) | recipes | positive | one limit for the whole gathering, a shorter one for each quote |
 
 Already in the conformance tests ([tests/conformance/09-concurrency](../../../conformance/09-concurrency/README.md)): `a-time-limit-stops-a-stuck-task`.

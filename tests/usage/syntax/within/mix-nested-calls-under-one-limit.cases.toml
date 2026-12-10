@@ -1,0 +1,48 @@
+schema = 1
+item = "within"
+category = "mix"
+about = "A task given within runs top, which calls middle, which calls the leaf that waits: {case}."
+spec = "9.6, 9.1, 9.7, 5.3, 14.4"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, timeout, catch, fn, template, std.time.sleep, std.time.Duration"
+needs = "clock"
+template = '''
+use std.time
+
+fn leaf() -> Int {
+    print("leaf starts")
+    time.sleep(1.hours)
+    print("leaf ends")
+    1
+}
+
+fn middle() -> Int {
+    const got = {leaf_call}
+    print(`middle got {{got}}`)
+    got + 10
+}
+
+fn top() -> Int {
+    const got = middle()
+    print(`top got {{got}}`)
+    got + 100
+}
+
+fn main() {
+    const job = spawn top() within {limit}
+    print(job.wait() catch e => {
+        print(e)
+        0
+    })
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "leaf_call", "limit", "out"]
+rows = [
+  ["the-whole-chain-under-one-limit", "leaf()", "20.ms", "leaf starts\ntimed out after 20 ms\n0"],
+  ["a-shorter-timeout-in-the-middle", "leaf().timeout(20.ms) catch _ => -1", "1.hours", "leaf starts\nmiddle got -1\ntop got 9\n109"],
+  ["a-longer-timeout-in-the-middle", "leaf().timeout(1.hours) catch _ => -1", "20.ms", "leaf starts\ntimed out after 20 ms\n0"],
+  ["a-shorter-within-in-the-middle", "(spawn leaf() within 20.ms).wait() catch _ => -1", "1.hours", "leaf starts\nmiddle got -1\ntop got 9\n109"],
+  ["a-longer-within-in-the-middle", "(spawn leaf() within 1.hours).wait() catch _ => -1", "20.ms", "leaf starts\ntimed out after 20 ms\n0"],
+]
