@@ -1,0 +1,9 @@
+// Rule: `with` copies a record; a number, even one whose type a literal still decides, is not one.
+// Spec: 2.4
+// expect compile error
+
+fn main() {
+    let count = 3
+    print(count with { value: 4 })           // error: `with` needs a record value
+    print(5 with { value: 4 })               // error: `with` needs a record value
+}

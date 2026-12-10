@@ -24,7 +24,7 @@ impl Checker<'_> {
             return self.with_anon(&t, shape, made, fields);
         }
         let Ty::Adt(def, args) = self.inf.resolve(&t) else {
-            if !matches!(self.inf.resolve(&t), Ty::Error | Ty::Var(_)) {
+            if !matches!(self.inf.resolve(&t), Ty::Error) && !self.inf.is_open(&t) {
                 self.error(base.span, Code::TypeMismatch, "`with` needs a record value");
             }
             return Ty::Error;

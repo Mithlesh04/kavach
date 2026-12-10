@@ -36,6 +36,12 @@ impl Infer {
         self.vars[var as usize].1
     }
 
+    /// Whether `ty` is not known yet: a variable nothing has decided, not
+    /// a number literal's, which is a number whatever it becomes.
+    pub(crate) fn is_open(&self, ty: &Ty) -> bool {
+        matches!(self.shallow(ty), Ty::Var(v) if self.kind(v) == VarKind::Any)
+    }
+
     /// Follows bound variables at the top level, and sees through a
     /// number in a collection's type (`[Int]<max: 2>` is a `[Int]` here).
     pub(crate) fn shallow(&self, ty: &Ty) -> Ty {

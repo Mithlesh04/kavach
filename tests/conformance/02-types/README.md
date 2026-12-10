@@ -209,6 +209,7 @@ The tests are listed in eight files, by section:
 | 2.4 | [record-refuses-an-unknown-field.kav](record-refuses-an-unknown-field.kav) | A record is made only from its own fields: a named argument the type has no field for is an error. | compile error |
 | 2.4 | [records-are-copied-into-calls-and-fields.kav](records-are-copied-into-calls-and-fields.kav) | Records are values: a record passed to a function, or stored in another record, is a copy, so changing it never changes the original. | runs |
 | 2.4 | [with-names-only-existing-fields.kav](with-names-only-existing-fields.kav) | `with` changes fields the record has: naming a field it doesn't have is an error. | compile error |
+| 2.4 | [with-needs-a-record.kav](with-needs-a-record.kav) | `with` copies a record; a number, even one a literal still decides, is not one. | compile error |
 | 2.5 | [extend-adds-methods-to-a-union.kav](extend-adds-methods-to-a-union.kav) | `extend` adds methods to a union, and they work on every variant. | runs |
 | 2.5 | [extend-names-only-the-types-parameters.kav](extend-names-only-the-types-parameters.kav) | The names after `extend<…>` stand for the type's own parameters: a name that isn't one of them is an error. | compile error |
 | 2.6 | [a-types-own-enum-helper-is-used.kav](a-types-own-enum-helper-is-used.kav) | A function or method an enum declares itself with a helper's name (`all`, `name`, `parse`, `value`, `from`) is used instead of the built-in one. | runs |

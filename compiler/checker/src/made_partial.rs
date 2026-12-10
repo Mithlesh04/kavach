@@ -180,7 +180,7 @@ impl Checker<'_> {
     }
 
     fn not_a_record_with(&mut self, base: &Expr, t: &Ty) -> Ty {
-        if !matches!(self.inf.resolve(t), Ty::Var(_)) {
+        if !self.inf.is_open(t) {
             self.error(base.span, Code::TypeMismatch, "`with` needs a record value");
         }
         Ty::Error
