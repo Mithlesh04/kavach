@@ -1,0 +1,22 @@
+// Rule: a `select` with `after 0.ms` tries each arm once and never waits: a `put` arm puts only where there is room, and `after` runs when none has.
+// Spec: 9.10
+// expect output: into slow
+// expect output: dropped
+// expect output: fast holds 0
+// expect output: slow holds 1
+
+fn main() {
+    const (send_fast, fast) = Channel<Int>(capacity: 1)
+    const (send_slow, slow) = Channel<Int>(capacity: 1)
+    send_fast.put(0)
+    for frame in 1..=2 {
+        select {
+            send_fast.put(frame) => print("into fast"),
+            send_slow.put(frame) => print("into slow"),
+            after 0.ms => print("dropped"),
+        }
+    }
+    const (f, s) = (fast.try_take() ?? -1, slow.try_take() ?? -1)
+    print(`fast holds {f}`)
+    print(`slow holds {s}`)
+}

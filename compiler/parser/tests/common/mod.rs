@@ -396,6 +396,21 @@ pub fn expr(e: &Expr) -> String {
                 None => format!("({} => {})", pattern(&a.pattern), expr(&a.body)),
             })
         ),
+        ExprKind::Select(arms) => format!(
+            "(select {})",
+            list(arms, |a| {
+                let wait = match &a.wait {
+                    SelectWait::Call {
+                        pattern: Some(p),
+                        call,
+                    } => format!("{} = {}", pattern(p), expr(call)),
+                    SelectWait::Call { call, .. } => expr(call),
+                    SelectWait::After(d) => format!("after {}", expr(d)),
+                    SelectWait::Else => "else".to_string(),
+                };
+                format!("({wait} => {})", expr(&a.body))
+            })
+        ),
         ExprKind::Block(b) => block(b),
         ExprKind::Lambda { params, body } => format!(
             "(fn ({}) {})",

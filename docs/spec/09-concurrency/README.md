@@ -15,9 +15,10 @@ Each section is a file of its own: new sections go at the end, with the next num
 | 9.7 Taking turns | [07-taking-turns.md](07-taking-turns.md) |
 | 9.8 How tasks run | [08-how-tasks-run.md](08-how-tasks-run.md) |
 | 9.9 A thread's priority | [09-thread-priority.md](09-thread-priority.md) |
+| 9.10 Waiting on several channels | [10-select.md](10-select.md) |
 
 ## Open questions
 
-- `select` over several channels: syntax and whether it is needed in v1.
+- `select` over waits other than a channel's, such as a task's `.wait()` or a socket's read (9.10 takes only channels).
 - `spawn process` of a generic function: refused for now, since the arguments and the result go between the processes as JSON. (`Bytes` go as base64 text, 2.12.)
 - Closing a channel when its last `Sender` is gone, instead of with `close()`: when that happens differs between the interpreter and native code, which frees a variable after its last use.

@@ -1,0 +1,13 @@
+// Rule: a `select`'s `else` runs only when every `Taken.Item(…)` arm is left out, so an `else` in a `select` with no such arm is a compile error, and so is a second `after`.
+// Spec: 9.10
+// expect compile error
+
+fn main() {
+    const (_send, receive) = Channel<Int>(capacity: 1)
+    select {
+        got = receive.take() => print(got),
+        after 1.seconds => print("late"),
+        after 2.seconds => print("later"),        // error: at most one `after`
+        else => print("never"),                   // error: this `else` never runs
+    }
+}

@@ -358,6 +358,21 @@ pub fn walk_expr<V: VisitMut + ?Sized>(v: &mut V, e: &mut Expr) {
                 v.expr(&mut arm.body);
             }
         }
+        ExprKind::Select(arms) => {
+            for arm in arms {
+                match &mut arm.wait {
+                    SelectWait::Call { pattern, call } => {
+                        v.expr(call);
+                        if let Some(p) = pattern {
+                            v.pattern(p);
+                        }
+                    }
+                    SelectWait::After(d) => v.expr(d),
+                    SelectWait::Else => {}
+                }
+                v.expr(&mut arm.body);
+            }
+        }
         ExprKind::Block(b) | ExprKind::Arena(b) | ExprKind::Unsafe(b) => walk_block(v, b),
         ExprKind::Scoped { call, body } => {
             v.expr(call);

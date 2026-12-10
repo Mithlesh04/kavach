@@ -1,0 +1,22 @@
+// Rule: a `break` in an arm of a `select` leaves the loop around the `select`.
+// Spec: 9.10
+// expect output: order 1
+// expect output: order 2
+// expect output: stopped
+
+fn main() {
+    const (send_orders, orders) = Channel<Int>(capacity: 4)
+    const (send_quit, quit) = Channel<Bool>(capacity: 1)
+    const _feed = spawn {
+        send_orders.put(1)
+        send_orders.put(2)
+        send_quit.put(true)
+    }
+    while true {
+        select {
+            Taken.Item(order) = orders.take() => print(`order {order}`),
+            quit.take() => break,
+        }
+    }
+    print("stopped")
+}

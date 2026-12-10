@@ -82,6 +82,7 @@ mod receivers;
 mod recorded;
 mod reflect;
 mod run;
+mod select;
 mod shared_update;
 mod shown;
 mod sizes;

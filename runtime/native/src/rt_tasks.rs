@@ -476,19 +476,7 @@ pub(crate) fn data_of(task: i64) -> Option<(u64, i64)> {
 
 // The group's runtime entry (`RtOp::entry`, decision 0024).
 crate::rt_data::entry!(kv_rt_tasks, |op, a, b, c, code, line| {
-    if matches!(
-        op,
-        RtOp::ChanNew
-            | RtOp::ChanPut
-            | RtOp::ChanClose
-            | RtOp::ChanTake
-            | RtOp::ChanTakeValue
-            | RtOp::ChanEnded
-            | RtOp::ChanTakeFor
-            | RtOp::ChanPutFor
-            | RtOp::ChanTryPut
-            | RtOp::ChanTryTake
-    ) {
+    if crate::rt_channels::is_chan_op(op) {
         crate::rt_channels::chan_op(op, a, b, c, code, line)
     } else {
         task_op(op, a, b, code, line)

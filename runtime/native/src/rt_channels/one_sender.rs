@@ -20,7 +20,7 @@ use crate::heap::{Data, release_slot};
 use crate::rt::panic_with;
 use crate::rt_tasks::Limit;
 use kavach_kir::{RtOp, Type};
-use kavach_runtime_core::tasks::many_workers;
+use kavach_runtime_core::tasks::{TaskId, many_workers};
 use std::sync::atomic::Ordering::{AcqRel, Acquire, Relaxed, SeqCst};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize};
 
@@ -121,14 +121,17 @@ struct Chan<'a> {
 impl Chan<'_> {
     /// The first task to put becomes the sender; any other panics.
     fn check_sender(&self, line: i32) {
+        if !self.claim_sender() {
+            panic_with(super::select::SECOND, line);
+        }
+    }
+
+    /// Whether this task is the sender, or becomes it now.
+    fn claim_sender(&self) -> bool {
         let me = crate::rt_tasks::me() + 1;
         match self.ring.sender.compare_exchange(0, me, AcqRel, Acquire) {
-            Ok(_) => {}
-            Err(s) if s == me => {}
-            Err(_) => panic_with(
-                "`put` from a second task into a channel made with `one_sender: true`",
-                line,
-            ),
+            Ok(_) => true,
+            Err(s) => s == me,
         }
     }
 
@@ -307,5 +310,94 @@ impl Chan<'_> {
         if let Some(w) = w {
             wake(self.many, w);
         }
+    }
+}
+
+/// For `select` (spec 9.10, `select.rs`): a value now (`Some(Some(v))`),
+/// the end of a closed, empty channel (`Some(None)`), or nothing yet.
+pub(super) fn poll(obj: &ChanObj, ring: &Ring, many: bool) -> Option<Option<u64>> {
+    let ch = Chan { obj, ring, many };
+    if let Some(v) = ch.pop() {
+        return Some(Some(v));
+    }
+    // A value put just before the close is still taken.
+    ring.closed.load(SeqCst).then(|| ch.pop())
+}
+
+/// For `select`: puts `value` (owned) when there is room, and says
+/// whether it did; the panic's message when it never could.
+pub(super) fn poll_put(
+    obj: &ChanObj,
+    ring: &Ring,
+    value: i64,
+    item: Type,
+    many: bool,
+) -> Result<bool, &'static str> {
+    let ch = Chan { obj, ring, many };
+    let refused = if !ch.claim_sender() {
+        Some(super::select::SECOND)
+    } else if ring.closed.load(SeqCst) {
+        Some(super::select::CLOSED)
+    } else if obj.receivers.load(Acquire) == 0 {
+        Some(super::select::GONE)
+    } else {
+        None
+    };
+    if refused.is_some() || !ring.room() {
+        release_slot(value, item);
+        return refused.map_or(Ok(false), Err);
+    }
+    ch.push(ch.sent(value, item));
+    Ok(true)
+}
+
+/// For `select`: notes `me` as waiting, then says whether the channel is
+/// ready already (the order `note` keeps, so no wake-up is lost).
+pub(super) fn watch(obj: &ChanObj, ring: &Ring, me: Waiter, putter: bool) -> bool {
+    let mut st = obj.lock();
+    let (list, count) = if putter {
+        (&mut st.putters, &ring.putters)
+    } else {
+        (&mut st.takers, &ring.takers)
+    };
+    list.push_back(me);
+    count.store(list.len(), SeqCst);
+    if putter {
+        ring.room() || ring.closed.load(SeqCst) || obj.receivers.load(SeqCst) == 0
+    } else {
+        ring.head.load(SeqCst) != ring.tail.load(SeqCst) || ring.closed.load(SeqCst)
+    }
+}
+
+/// For `select`: takes `me` off its list; whether it had been taken off
+/// already, by a wake-up.
+pub(super) fn forget_select(obj: &ChanObj, ring: &Ring, me: TaskId, putter: bool) -> bool {
+    let mut st = obj.lock();
+    let (list, count) = if putter {
+        (&mut st.putters, &ring.putters)
+    } else {
+        (&mut st.takers, &ring.takers)
+    };
+    let before = list.len();
+    list.retain(|w| w.0 != me);
+    count.store(list.len(), SeqCst);
+    list.len() == before
+}
+
+/// For `select`: a wake-up it didn't use goes to the next task waiting,
+/// when there is still room, or a value.
+pub(super) fn pass_on(obj: &ChanObj, ring: &Ring, putter: bool) {
+    let ch = Chan {
+        obj,
+        ring,
+        many: many_workers(),
+    };
+    let ready = if putter {
+        ring.room() && ring.putters.load(SeqCst) > 0
+    } else {
+        ring.head.load(SeqCst) != ring.tail.load(SeqCst) && ring.takers.load(SeqCst) > 0
+    };
+    if ready {
+        ch.wake_one(putter);
     }
 }

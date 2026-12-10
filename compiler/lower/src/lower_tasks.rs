@@ -27,6 +27,7 @@ mod body;
 mod channels;
 pub(crate) mod fields;
 mod parallel_map;
+mod select;
 
 fn at(kind: K, ty: Type, line: u32) -> ir::Expr {
     ir::Expr { kind, ty, line }

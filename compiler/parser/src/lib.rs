@@ -23,6 +23,7 @@ mod parser;
 mod patterns;
 mod places;
 mod primary;
+mod select;
 mod stmts;
 mod type_decls;
 mod types;

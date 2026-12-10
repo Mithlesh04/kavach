@@ -38,4 +38,6 @@ fn while(n: Int) -> Int {    // error: `while` is a keyword, so it can't name a 
 | `without`, `only` | In a type, after a record or union type, before field names, member types or variant names: `User without password`, `Item only Int` (2.24). `u.without(password)`, `u.only(id)` and a `partial` value's `has(nick)` are methods |
 | `partial` | In a type, before a record type: every field may be left out, `partial User` (2.24) |
 | `union` | Inside an `extern` block, before a name and `{`: a C union (10.7) |
+| `select` | At the start of an expression, before `{`: a wait on several channels, `select { … }` (9.10) |
+| `after` | At the start of an arm of a `select`, before a `Duration`: the arm that runs when the time passes, `after 5.seconds => …` (9.10) |
 | `test` | At the start of a line at a file's top level, followed by text in quotes: a test block, `test "adds two numbers" { … }` (11.8). Everywhere else it is an ordinary name: `fn test()`, `const test = …` (a maintainer, 2026-11-27) |

@@ -1,0 +1,13 @@
+// Rule: in a `select`, `take()` on a closed, empty channel can go on: an arm that keeps the whole `Taken` gets `Taken.Closed`.
+// Spec: 9.10, 9.4
+// expect output: Closed
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    const (_other_send, other) = Channel<Int>(capacity: 1)
+    send.close()
+    select {
+        Taken.Item(n) = other.take() => print(n),
+        got = receive.take() => print(got),
+    }
+}

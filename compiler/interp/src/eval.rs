@@ -358,6 +358,7 @@ impl<'a> Interp<'a> {
                 label.as_ref().map(|l| Rc::from(l.name.as_str())),
             )),
             ExprKind::Spawn(kind, x, within) => self.spawn_within(*kind, x, within.as_deref()),
+            ExprKind::Select(arms) => self.select(arms, e.span),
             ExprKind::Error => Err(self.panic("this code has a compile error", e.span)),
             // Only inside `[ ]`, where `index_form` reads them (spec 2.19).
             ExprKind::FromEnd(_)

@@ -1,0 +1,22 @@
+// Rule: an `after d` arm runs when `d` has passed since the `select` started and no other arm could go on first.
+// Spec: 9.10
+// expect output: nothing for 50 ms
+// expect output: then 1
+
+use std.time
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    const _late = spawn {
+        time.sleep_ms(200)
+        send.put(1)
+    }
+    select {
+        Taken.Item(n) = receive.take() => print(`got {n}`),
+        after 50.ms => print("nothing for 50 ms"),
+    }
+    select {
+        Taken.Item(n) = receive.take() => print(`then {n}`),
+        after 5.seconds => print("nothing for 5 s"),
+    }
+}

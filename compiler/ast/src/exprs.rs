@@ -255,6 +255,9 @@ pub enum ExprKind {
         scrutinee: Box<Expr>,
         arms: Vec<MatchArm>,
     },
+    /// `select { … }` (spec 9.10): runs the arm of the first channel wait
+    /// that can go on.
+    Select(Vec<SelectArm>),
     Block(Block),
     /// `sql"…"` or `pg.sql"…"` (spec 10.15): `args` holds the text, as
     /// one argument of the tag's type.
@@ -334,6 +337,26 @@ pub struct MatchArm {
     pub pattern: Pattern,
     pub guard: Option<Expr>,
     pub body: Expr,
+}
+
+/// An arm of a `select` (spec 9.10).
+#[derive(Clone, Debug, PartialEq)]
+pub struct SelectArm {
+    pub wait: SelectWait,
+    pub body: Expr,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum SelectWait {
+    /// `receive.take()` or `send.put(v)`, after `pattern =` when written.
+    Call {
+        pattern: Option<Pattern>,
+        call: Expr,
+    },
+    /// `after d`: the time limit.
+    After(Expr),
+    /// `else`: every other arm is left out.
+    Else,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

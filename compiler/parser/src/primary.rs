@@ -65,6 +65,10 @@ impl Parser<'_> {
             {
                 self.provide()
             }
+            // `select { … }` (spec 9.10): a word only before `{`.
+            TokenKind::Ident if self.at_word("select") && *self.nth(1) == TokenKind::LBrace => {
+                self.select_expr()
+            }
             // `await load()`, a habit (spec 13.6): read as `load()`.
             TokenKind::Ident if self.at_word("await") && *self.nth(1) == TokenKind::Ident => {
                 self.error_here(Code::NotKavach, "Kavach has no `await`: any function can wait, so call it, `load()`; `spawn` and `.wait()` run work at once (spec 9)");

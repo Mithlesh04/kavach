@@ -220,6 +220,7 @@ impl Resolver {
                     self.pop();
                 }
             }
+            ExprKind::Select(arms) => self.select(arms),
             ExprKind::Unsafe(b) => {
                 self.in_unsafe += 1;
                 self.block(b);

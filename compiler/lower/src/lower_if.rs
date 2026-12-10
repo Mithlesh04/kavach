@@ -76,6 +76,7 @@ impl<'a> Lowerer<'a> {
             ExprKind::Match { scrutinee, arms } => {
                 return self.match_expr(scrutinee, arms, ty, want_value, line);
             }
+            ExprKind::Select(arms) => return self.select(arms, want_value, ty, line),
             // An item `if`'s missing `else` (spec 2.2).
             ExprKind::NoItem => K::Block(Block::default()),
             _ => return Err(self.unsupported("this expression", e.span)),

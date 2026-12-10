@@ -1,0 +1,19 @@
+// Rule: when no arm of a `select` can go on, its task waits, and other tasks take their turns, until one can; then that arm runs.
+// Spec: 9.10, 9.7
+// expect output: waiting
+// expect output: sending
+// expect output: got 7
+
+fn main() {
+    const (send_a, a) = Channel<Int>(capacity: 1)
+    const (_send_b, b) = Channel<Int>(capacity: 1)
+    const _sender = spawn {
+        print("sending")
+        send_a.put(7)
+    }
+    print("waiting")
+    select {
+        Taken.Item(n) = b.take() => print(`b {n}`),
+        Taken.Item(n) = a.take() => print(`got {n}`),
+    }
+}

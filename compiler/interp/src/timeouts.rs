@@ -8,7 +8,8 @@
 //! `.timeout` on any other call is too.
 
 use crate::interp::Interp;
-use crate::value::{Eval, Value};
+use crate::tasks::Limit;
+use crate::value::{Eval, Flow, Value};
 use kavach_ast::{Expr, Span};
 use kavach_kir::RtOp;
 use kavach_kir::catalog::Builtin;
@@ -69,12 +70,7 @@ impl<'a> Interp<'a> {
                 }
                 return me.fake_conn_method(c, &name.name, &values);
             }
-            // In a durable handler the limit's end is journaled, so after a
-            // restart it ends when it would have (decision 0062).
-            let now = crate::std_time::wall_ms();
-            let due = me.journaled_time("time.timeout", now + ms as i128, span)?;
-            let left = (due - now).clamp(0, ms as i128) as u64;
-            let limit = Some((Instant::now() + std::time::Duration::from_millis(left), ms));
+            let limit = Some(me.limit_of(ms, span)?);
             match (target, wait.timed) {
                 (Value::Task(t), Some(RtOp::TaskWaitFor)) => me.wait_task(&t, limit, span),
                 (Value::Channel(c, Some(_)), Some(RtOp::ChanTakeFor)) => {
@@ -91,6 +87,16 @@ impl<'a> Interp<'a> {
             }
         };
         Some(run(self))
+    }
+
+    /// A limit of `ms` milliseconds from now. In a durable handler its end
+    /// is journaled, so after a restart it ends when it would have
+    /// (decision 0062).
+    pub(crate) fn limit_of(&mut self, ms: i64, span: Span) -> Result<Limit, Flow<'a>> {
+        let now = crate::std_time::wall_ms();
+        let due = self.journaled_time("time.timeout", now + ms as i128, span)?;
+        let left = (due - now).clamp(0, ms as i128) as u64;
+        Ok((Instant::now() + std::time::Duration::from_millis(left), ms))
     }
 
     /// The built-in `base.name(…)` calls, if it is a wait `.timeout`
@@ -137,7 +143,7 @@ impl<'a> Interp<'a> {
 }
 
 /// The milliseconds of a `Duration`.
-fn ms_of(d: &Value) -> i64 {
+pub(crate) fn ms_of(d: &Value) -> i64 {
     match d {
         Value::Record { fields, .. } => match fields.first().map(|f| &f.value) {
             Some(Value::Int(ms, _)) => (*ms).max(0) as i64,

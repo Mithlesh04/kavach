@@ -121,6 +121,7 @@ mod reflect;
 mod scoped;
 mod secret_flow;
 mod secrets;
+mod select;
 mod show;
 mod size_calls;
 mod size_checks;

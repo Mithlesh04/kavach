@@ -228,15 +228,21 @@ impl<'a> Interp<'a> {
         limit: Option<Limit>,
         span: Span,
     ) -> Eval<'a> {
-        let mut taken = match self.channel_next(c, limit, span)? {
+        let got = self.channel_next(c, limit, span)?;
+        Ok(self.taken(got, span))
+    }
+
+    /// `Taken.Item(value)`, or `Taken.Closed` for `None`: a `Taken<T>` of
+    /// the type the checker found at `span` (spec 2.15).
+    pub(crate) fn taken(&self, got: Option<Value<'a>>, span: Span) -> Value<'a> {
+        let mut taken = match got {
             Some(v) => self.builtin_variant("Taken", "Item", vec![("value", v)]),
             None => self.builtin_variant("Taken", "Closed", Vec::new()),
         };
-        // A `Taken<T>` of the channel's `T` (spec 2.15).
         if let Value::Variant { args, .. } = &mut taken {
             *args = self.type_args_at(span);
         }
-        Ok(taken)
+        taken
     }
 
     /// `send.close()`: every task waiting on the channel goes on.
@@ -260,9 +266,79 @@ impl<'a> Interp<'a> {
         }
     }
 
+    /// For `select` (spec 9.10): the next value now (`Some(Some(v))`),
+    /// the end of a closed, empty channel (`Some(None)`), or nothing yet.
+    pub(crate) fn poll_take(&mut self, c: &Channel<'a>) -> Option<Option<Value<'a>>> {
+        let mut st = c.borrow_mut();
+        let Some(v) = st.values.pop_front() else {
+            return st.closed.then_some(None);
+        };
+        let putter = st.putters.pop_front();
+        drop(st);
+        self.unpark(putter);
+        Some(Some(v))
+    }
+
+    /// For `select`: puts `v` when there is room, and says whether it
+    /// did; panics as `put` does when it never could (spec 9.4).
+    pub(crate) fn poll_put(
+        &mut self,
+        c: &Channel<'a>,
+        v: &Value<'a>,
+        span: Span,
+    ) -> Result<bool, Flow<'a>> {
+        self.check_sender(c, span)?;
+        let st = c.borrow();
+        let refused = if st.closed {
+            "`put` into a closed channel"
+        } else if st.no_receivers {
+            "`put` into a channel whose receivers are all gone"
+        } else {
+            drop(st);
+            return self.channel_try_put(c, v.clone(), span);
+        };
+        drop(st);
+        Err(self.panic(refused, span))
+    }
+
+    /// For `select`: notes this task as waiting on `c`, to take or to put.
+    pub(crate) fn watch(&mut self, c: &Channel<'a>, put: bool) {
+        let mut st = c.borrow_mut();
+        if put {
+            st.putters.push_back(self.task);
+            st.sched = self.tasks.as_ref().map(|t| Arc::clone(&t.sched));
+        } else {
+            st.takers.push_back(self.task);
+        }
+    }
+
+    /// For `select`: takes this task off the waiters of `c`. Whether a
+    /// wake-up had come to it from there: then it was off the list.
+    pub(crate) fn forget(&mut self, c: &Channel<'a>, put: bool) -> bool {
+        let me = self.task;
+        let mut st = c.borrow_mut();
+        let list = if put { &mut st.putters } else { &mut st.takers };
+        let before = list.len();
+        list.retain(|t| *t != me);
+        list.len() == before
+    }
+
+    /// For `select`: a wake-up it didn't use goes to the next task
+    /// waiting on `c`, when what woke it is still there.
+    pub(crate) fn pass_on(&mut self, c: &Channel<'a>, put: bool) {
+        let mut st = c.borrow_mut();
+        let next = match put {
+            true if st.values.len() < st.capacity => st.putters.pop_front(),
+            false if !st.values.is_empty() => st.takers.pop_front(),
+            _ => None,
+        };
+        drop(st);
+        self.unpark(next);
+    }
+
     /// Waits until another task wakes this one, or `limit` passes.
     /// Without a scheduler no other task could, so that is a deadlock.
-    fn park(&mut self, limit: Option<Limit>) -> Result<(), Stop> {
+    pub(crate) fn park(&mut self, limit: Option<Limit>) -> Result<(), Stop> {
         let Some(sched) = self.tasks.as_ref().map(|t| std::sync::Arc::clone(&t.sched)) else {
             return Err(Stop::Deadlock);
         };

@@ -32,6 +32,7 @@ fn waits(op: RtOp) -> bool {
             | RtOp::ChanTake
             | RtOp::ChanTakeValue
             | RtOp::ChanTakeFor
+            | RtOp::ChanSelectWait
             | RtOp::TimeSleepMs
             | RtOp::TimeWaitUntil
             | RtOp::AiAsk

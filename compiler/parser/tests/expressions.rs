@@ -157,6 +157,26 @@ fn control_flow_expressions() {
         ),
         ("provide(1)", "(call provide 1)"),
         ("provide + 1", "(+ provide 1)"),
+        // `select` is a word only before `{`, `after` only at an arm's
+        // start (spec 9.10).
+        (
+            "select {
+  Taken.Item(n) = a.take() => n
+  b.put(f(x)) => 0,
+  after 5.seconds => 1
+  else => 2
+}",
+            "(select ((Taken.Item n) = (call (. a take)) => n) ((call (. b put) (call f x)) => 0) (after (. 5 seconds) => 1) (else => 2))",
+        ),
+        (
+            "select {
+  after = r.take() => after
+  after.take() => 0
+}",
+            "(select (after = (call (. r take)) => after) ((call (. after take)) => 0))",
+        ),
+        ("select(1)", "(call select 1)"),
+        ("select + 1", "(+ select 1)"),
     ]);
 }
 

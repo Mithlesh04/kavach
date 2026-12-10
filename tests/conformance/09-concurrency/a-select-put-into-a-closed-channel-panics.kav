@@ -1,0 +1,13 @@
+// Rule: a `put` arm of a `select` on a closed channel panics, as `put` does.
+// Spec: 9.10, 9.4
+// expect panic: closed channel
+
+fn main() {
+    const (send, _receive) = Channel<Int>(capacity: 1)
+    const (_other, other) = Channel<Int>(capacity: 1)
+    send.close()
+    select {
+        Taken.Item(n) = other.take() => print(n),
+        send.put(1) => print("sent"),
+    }
+}

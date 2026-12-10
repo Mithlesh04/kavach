@@ -1,0 +1,42 @@
+// Rule: a `select` works out each arm's channel and value, in the order written, then `after`'s time, once, before it tries any arm; it gives the value of the arm that ran, and a `put` that didn't run puts nothing.
+// Spec: 9.10
+// expect output: channel a
+// expect output: channel b
+// expect output: value 5
+// expect output: time
+// expect output: 15
+// expect output: b holds -1
+
+fn from(name: String, r: Receiver<Int>) -> Receiver<Int> {
+    print(`channel {name}`)
+    r
+}
+
+fn into(name: String, s: Sender<Int>) -> Sender<Int> {
+    print(`channel {name}`)
+    s
+}
+
+fn five() -> Int {
+    print("value 5")
+    5
+}
+
+fn limit() -> Duration {
+    print("time")
+    1.seconds
+}
+
+fn main() {
+    const (send_a, a) = Channel<Int>(capacity: 1)
+    const (send_b, b) = Channel<Int>(capacity: 1)
+    send_a.put(10)
+    const total = select {
+        Taken.Item(n) = from("a", a).take() => n + 5,
+        into("b", send_b).put(five()) => 0,
+        after limit() => -1,
+    }
+    print(total)
+    const held = b.try_take() ?? -1
+    print(`b holds {held}`)
+}

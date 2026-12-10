@@ -1,0 +1,11 @@
+// Rule: a `select` whose arms are all left out, as their channels are closed and empty, panics when it has no `else`.
+// Spec: 9.10
+// expect panic: every channel of this select is closed
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    send.close()
+    select {
+        Taken.Item(n) = receive.take() => print(n),
+    }
+}

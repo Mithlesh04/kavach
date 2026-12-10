@@ -323,7 +323,7 @@ impl Checker<'_> {
     }
 
     /// Checks one branch: a block, or (in `match`) any expression.
-    fn branch(&mut self, e: &Expr, expected: Option<&Ty>, want_value: bool) -> Ty {
+    pub(crate) fn branch(&mut self, e: &Expr, expected: Option<&Ty>, want_value: bool) -> Ty {
         match (&e.kind, want_value) {
             (ExprKind::Block(b), false) => {
                 self.block_stmt(b, None);
@@ -430,6 +430,7 @@ impl Checker<'_> {
                 }
                 self.check_coverage(arms, &read, e.span);
             }
+            ExprKind::Select(arms) => self.select_arms(arms, e.span, expected, want_value, &mut types),
             _ => return Ty::Error,
         }
         if !want_value {

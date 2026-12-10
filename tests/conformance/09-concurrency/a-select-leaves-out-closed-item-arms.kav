@@ -1,0 +1,27 @@
+// Rule: an arm written `Taken.Item(…) = receive.take()` is left out once its channel is closed and empty; when every arm is left out, `else` runs.
+// Spec: 9.10
+// expect output: a 1
+// expect output: a 2
+// expect output: b 10
+// expect output: both closed
+
+fn main() {
+    const (send_a, a) = Channel<Int>(capacity: 4)
+    const (send_b, b) = Channel<Int>(capacity: 4)
+    send_a.put(1)
+    send_a.put(2)
+    send_a.close()
+    send_b.put(10)
+    send_b.close()
+    let more = true
+    while more {
+        select {
+            Taken.Item(n) = a.take() => print(`a {n}`),
+            Taken.Item(n) = b.take() => print(`b {n}`),
+            else => {
+                print("both closed")
+                more = false
+            },
+        }
+    }
+}

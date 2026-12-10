@@ -19,6 +19,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 mod one_sender;
+mod select;
 mod try_take;
 
 /// A channel: its state behind a lock, since with tasks on all cores
@@ -225,6 +226,13 @@ pub fn chan_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
         return ENDED.get() as i64;
     }
     crate::rt_tasks::turn();
+    if let Some(result) = select::op(op, a, b, code, line) {
+        // Only these have a channel to let go of (`a`).
+        if matches!(op, RtOp::ChanSelectTake | RtOp::ChanSelectPut | RtOp::ChanSelectWatch) {
+            release(a);
+        }
+        return result;
+    }
     if let Some(result) = one_sender::op(op, a, b, c, code, line) {
         release(a);
         return result;
@@ -263,6 +271,29 @@ pub fn chan_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
     };
     release(a);
     result
+}
+
+/// Whether `chan_op` carries out `op` (the runtime's entry for tasks).
+pub fn is_chan_op(op: RtOp) -> bool {
+    matches!(
+        op,
+        RtOp::ChanNew
+            | RtOp::ChanPut
+            | RtOp::ChanClose
+            | RtOp::ChanTake
+            | RtOp::ChanTakeValue
+            | RtOp::ChanEnded
+            | RtOp::ChanTakeFor
+            | RtOp::ChanPutFor
+            | RtOp::ChanTryPut
+            | RtOp::ChanTryTake
+            | RtOp::ChanSelectTake
+            | RtOp::ChanSelectPut
+            | RtOp::ChanSelectWatch
+            | RtOp::ChanSelectLimit
+            | RtOp::ChanSelectWait
+            | RtOp::ChanSelectEnd
+    )
 }
 
 /// `Channel<T>(capacity: n)`: a tuple (of type `code`) of both ends.

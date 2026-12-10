@@ -21,6 +21,7 @@ mod plain_strings;
 mod prelude;
 pub use prelude::{APART, cap_covers};
 mod resolver;
+mod select;
 mod std_names;
 mod types;
 mod unused;

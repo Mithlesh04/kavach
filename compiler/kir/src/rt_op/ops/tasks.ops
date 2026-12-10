@@ -55,3 +55,17 @@ ChanTryPut,
 /// `none`; it never waits.
 ChanTryTake,
     Receiver<T>.try_take() -> T?
+/// `select` (spec 9.10), a loop lowering makes: `ChanSelectTake` takes a
+/// value if there is one now, giving a `Taken<T>?` (`none`: nothing yet);
+/// `ChanSelectPut` puts if there is room, panicking as `put` does, and
+/// says whether it did; `ChanSelectWatch` notes the task as waiting on a
+/// channel (1: to put); `ChanSelectLimit` gives when `after d` ends;
+/// `ChanSelectWait` waits for a channel noted, or that time (-1: none),
+/// and says whether the time came; `ChanSelectEnd` passes on a wake-up
+/// the `select` didn't use.
+ChanSelectTake,
+ChanSelectPut,
+ChanSelectWatch,
+ChanSelectLimit,
+ChanSelectWait,
+ChanSelectEnd,

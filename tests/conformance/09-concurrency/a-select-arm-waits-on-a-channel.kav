@@ -1,0 +1,12 @@
+// Rule: each wait of a `select` is `receive.take()` or `send.put(v)` on a channel's end; any other call is a compile error, and so is a pattern on a `put`.
+// Spec: 9.10
+// expect compile error
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    select {
+        Taken.Item(n) = receive.take() => print(n),
+        _ = send.put(1) => print("sent"),            // error: gives nothing to take apart
+        receive.try_take() => print("tried"),        // error: waits with `receive.take()`
+    }
+}

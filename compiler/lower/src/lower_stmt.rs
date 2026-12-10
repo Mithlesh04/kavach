@@ -482,6 +482,7 @@ impl<'a> Lowerer<'a> {
             ExprKind::If { .. }
             | ExprKind::IfLet { .. }
             | ExprKind::Match { .. }
+            | ExprKind::Select(_)
             | ExprKind::Block(_)
             | ExprKind::Arena(_)
             | ExprKind::Unsafe(_) => out.push(Stmt::Expr(self.branching(e, false)?)),

@@ -255,6 +255,19 @@ impl<'a> Lowerer<'a> {
         Ok(())
     }
 
+    /// The conditions under which `p` matches the value in local `whole`,
+    /// and the names it binds (`select`'s arms, spec 9.10).
+    pub(crate) fn pattern_parts(
+        &mut self,
+        p: &'a ast::Pattern,
+        whole: ir::Local,
+        ty: Type,
+    ) -> Lowered<(Vec<ir::Expr>, Vec<(ir::Local, ir::Expr)>)> {
+        let (mut conds, mut binds) = (Vec::new(), Vec::new());
+        self.pattern(p, whole, &mut Vec::new(), ty, &mut conds, &mut binds)?;
+        Ok((conds, binds))
+    }
+
     /// Adds the conditions under which `p` matches, and the names it binds.
     fn pattern(
         &mut self,

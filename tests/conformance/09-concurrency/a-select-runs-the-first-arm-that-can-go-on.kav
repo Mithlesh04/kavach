@@ -1,0 +1,21 @@
+// Rule: `select` tries its arms in the order written and runs the first whose wait can go on; when several can, the one written first runs, and only that one takes.
+// Spec: 9.10
+// expect output: urgent fire
+// expect output: normal tidy up
+// expect output: sweep is left
+
+fn main() {
+    const (send_urgent, urgent) = Channel<String>(capacity: 4)
+    const (send_normal, normal) = Channel<String>(capacity: 4)
+    send_normal.put("tidy up")
+    send_normal.put("sweep")
+    send_urgent.put("fire")
+    for _ in 0..2 {
+        select {
+            Taken.Item(job) = urgent.take() => print(`urgent {job}`),
+            Taken.Item(job) = normal.take() => print(`normal {job}`),
+        }
+    }
+    const left = normal.try_take() ?? "nothing"
+    print(`{left} is left`)
+}

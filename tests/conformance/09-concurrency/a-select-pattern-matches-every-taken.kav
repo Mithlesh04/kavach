@@ -1,0 +1,11 @@
+// Rule: the pattern of a `select`'s `take` arm is a name, `_`, or `Taken.Item(p)` where every value matches `p`; one that may not match is a compile error.
+// Spec: 9.10
+// expect compile error
+
+fn main() {
+    const (_send, receive) = Channel<Int>(capacity: 1)
+    select {
+        Taken.Item(5) = receive.take() => print("five"),      // error: may not match
+        Taken.Closed = receive.take() => print("closed"),     // error: may not match
+    }
+}
