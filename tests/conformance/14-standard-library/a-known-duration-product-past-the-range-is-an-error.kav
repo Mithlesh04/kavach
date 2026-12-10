@@ -5,5 +5,5 @@
 use std.time
 
 fn main() {
-    print((1.seconds * 1_000_000_000_001).ms)    // error: this call always breaks `require other == 0 or self.ms.abs() <= 1_000_000_000_000_000 / other.abs()` of `Duration.mul`
+    print((1.seconds * 1_000_000_000_001).ms)    // error: from its known arguments
 }
