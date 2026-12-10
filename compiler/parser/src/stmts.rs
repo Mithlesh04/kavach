@@ -70,8 +70,10 @@ impl Parser<'_> {
 
     pub(crate) fn stmt(&mut self) -> Stmt {
         let start = self.span();
-        // Another language's habit (spec 13.6): refused, its line skipped.
-        if self.stmt_habit() {
+        // Another language's habit (spec 13.6): refused, its line skipped;
+        // so are a `fn` declared in a body (3.1) and a contract (7.8),
+        // read whole and dropped.
+        if self.stmt_habit() || self.nested_fn() || self.contract_in_body() {
             let span = self.span_from(start);
             let none = kavach_ast::Expr {
                 kind: ExprKind::None,
@@ -177,6 +179,44 @@ fn assign_op(kind: &TokenKind) -> Option<AssignOp> {
 }
 
 impl Parser<'_> {
+    /// At `fn name` inside a body: a function is declared only at the top
+    /// of a file (spec 3.1). Refused with the two ways that work, and read
+    /// whole, so its body gives no more messages. Whether it was one.
+    fn nested_fn(&mut self) -> bool {
+        if !self.at_kw(Keyword::Fn) || *self.nth(1) != TokenKind::Ident {
+            return false;
+        }
+        let name = self.nth_text(1).to_string();
+        self.error_here(
+            Code::WrongPlace,
+            format!(
+                "a `fn` can't be declared inside a function: write a lambda, `const {name} = (…) => …`, or move `fn {name}` to the top of the file (spec 3.1)"
+            ),
+        );
+        let _ = self.fn_decl(true);
+        true
+    }
+
+    /// At `require`, `ensure` or `invariant` inside a body: a contract
+    /// goes in a function's signature or a type's body (spec 7.8).
+    /// Refused, and its condition read and dropped. Whether it was one.
+    fn contract_in_body(&mut self) -> bool {
+        let message = match self.kind() {
+            TokenKind::Keyword(Keyword::Require | Keyword::Ensure) => format!(
+                "`{}` goes in the function's signature, before its `{{`: `fn half(n: Int) -> Int require n > 0 {{ … }}`; inside a body, write `assert` (spec 7.8)",
+                self.text()
+            ),
+            TokenKind::Keyword(Keyword::Invariant) => {
+                "`invariant` goes in a type's body, after its fields: `type Account { balance: Int  invariant balance >= 0 }` (spec 7.8)".to_string()
+            }
+            _ => return false,
+        };
+        self.error_here(Code::Contract, message);
+        self.bump();
+        let _ = self.expr();
+        true
+    }
+
     /// Whether a label comes next: a name, `:`, then `for`, `while` or
     /// `on cores`.
     fn at_loop_label(&self) -> bool {

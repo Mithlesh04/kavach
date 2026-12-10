@@ -1,0 +1,10 @@
+// Rule: a `fn` is declared only at the top of a file: one declared inside a function's body is a compile error that names a lambda or a top-level `fn` as the fix.
+// Spec: 3.1
+// expect compile error
+
+fn main() {
+    fn double(n: Int) -> Int {    // error: write a lambda, `const double = (…) => …`, or move `fn double` to the top of the file
+        n * 2
+    }
+    print(double(4))
+}

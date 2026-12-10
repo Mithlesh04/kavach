@@ -12,6 +12,7 @@ fn add(a: Int, b: Int) -> Int {
 - `return` exits early.
 - Parameters can't be reassigned, like `const` (1.4). To change a value, copy it: `let total = start`.
 - There are no rest parameters (`...args` in JavaScript, `*args` in Python): a function that takes any number of values takes a list, as in Rust, Zig and Haskell. `fn total(prices: [Int])` is called `total([4, 8, 15])`; `total(4, 8, 15)` is a compile error that says to put the values in a list.
+- A function is declared at the top of a file, or as a method in a type (2.4). A `fn` inside a function's body is a compile error (`wrong-place`, 13.6) that names the two ways that work: a lambda kept in a name, `const double = (n: Int) => n * 2` (3.3), or the `fn` moved to the top of the file.
 - A function with no `->` returns nothing, and a call to it can't be used as a value.
 - So a function without `->` must not end with a value. The compiler shows the fix:
 
