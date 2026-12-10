@@ -1,0 +1,8 @@
+// Rule: A literal with more digits than a `Decimal<digits: d, places: p>` holds, beside an operator, is one compile error: the literal's.
+// Spec: 2.1, 13.6
+// expect compile error
+
+fn main() {
+    const price: Decimal<digits: 10, places: 2> = 19.99
+    print(price + 100000000)   // error: digits before the point
+}

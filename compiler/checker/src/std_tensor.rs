@@ -128,7 +128,10 @@ impl Checker<'_> {
         let mut told: Vec<String> = Vec::new();
         for (span, item) in found {
             let shown = self.show(&item);
-            if told.contains(&shown) {
+            // `tensor.zeros<String>(…)`: its `Number` bound refused the
+            // type already (`not_a_number`); one mistake, one message.
+            let refused = format!("this is `{shown}`");
+            if told.contains(&shown) || self.errors.iter().any(|e| e.message.contains(&refused)) {
                 continue;
             }
             told.push(shown.clone());

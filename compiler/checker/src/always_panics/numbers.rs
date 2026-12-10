@@ -125,6 +125,11 @@ impl Known<'_, '_> {
         let (Some(a), Some(b)) = (self.exact(l), self.exact(r)) else {
             return true;
         };
+        // A side that doesn't fit the type has its own error (2.1): one
+        // mistake, one message (13.6).
+        if !fits_places(&a, digits, places) || !fits_places(&b, digits, places) {
+            return true;
+        }
         let scale = a.1.max(b.1);
         let up = |(m, s): &Exact| m * ten(scale - s);
         let (v, sign) = match op {

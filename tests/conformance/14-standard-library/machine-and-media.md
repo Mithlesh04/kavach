@@ -342,6 +342,8 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.33 | [tensor-shapes-that-dont-broadcast-panic.kav](tensor-shapes-that-dont-broadcast-panic.kav) | Shapes that don't broadcast are a panic naming both. | panic |
 | 14.33 | [tensor-number-on-the-right.kav](tensor-number-on-the-right.kav) | Each operator takes a tensor or a number on the right, a number used for every item: `/`, `%`, `**` and `-t` too. | runs |
 | 14.33 | [tensor-number-on-the-left-is-an-error.kav](tensor-number-on-the-left-is-an-error.kav) | The number goes on the right of a tensor's operator: `2.0 * m` is a compile error. | compile error |
+| 14.33, 13.6 | [tensor-number-on-the-left-is-one-message.kav](tensor-number-on-the-left-is-one-message.kav) | `2.0 * m` with a tensor `m` is one compile error: a method called on what it gives gets no other message. | compile error |
+| 14.33, 13.6 | [tensor-zeros-of-text-is-one-message.kav](tensor-zeros-of-text-is-one-message.kav) | `tensor.zeros<String>` is one compile error, where it is made: a tensor holds numbers or `Bool`s. | compile error |
 | 14.33 | [tensor-whole-numbers-and-floats-dont-mix.kav](tensor-whole-numbers-and-floats-dont-mix.kav) | Both operands have one item type: a `Tensor<Int>` and a `Tensor<Float>` don't mix. | compile error |
 | 14.33 | [tensor-clamp-limits-each-number.kav](tensor-clamp-limits-each-number.kav) | `t.clamp(lo, hi)` limits each number to `lo..=hi`; NumPy's `clip` is a compile error that names it. | compile error |
 | 14.33 | [tensor-clamp-gives-each-number-limited.kav](tensor-clamp-gives-each-number-limited.kav) | `t.clamp(lo, hi)` limits each number to `lo..=hi`, as a number's `clamp`. | runs |

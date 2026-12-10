@@ -493,8 +493,7 @@ impl Checker<'_> {
                 if self.fraction_for_number(&lt, r) {
                     return lt;
                 }
-                self.right_operand(op, r, &lt);
-                lt
+                self.right_operand(op, r, lt)
             }
         }
     }

@@ -337,8 +337,9 @@ impl Checker<'_> {
     }
 
     /// The right of `n op r` with `n` a number: as `check_expect`, but
-    /// `2.0 * v` with `v` of a program's own type says to swap them.
-    pub(crate) fn number_then_own(&mut self, op: BinaryOp, r: &Expr, lt: &Ty) {
+    /// `2.0 * v` with `v` of a program's own type says to swap them; then
+    /// `false`, as what `2.0 * v` gives is unknown.
+    pub(crate) fn number_then_own(&mut self, op: BinaryOp, r: &Expr, lt: &Ty) -> bool {
         // `p + 1` on a range: the result is checked, not the 1 (spec 2.1).
         self.range_operand = matches!(self.inf.resolve(lt), Ty::Prim(Prim::Ranged(..)))
             && crate::constants::const_int(r).is_some();
@@ -346,7 +347,7 @@ impl Checker<'_> {
         self.range_operand = false;
         let fits = self.fits(&rt, lt, crate::fits::Flow::Value(r));
         if fits {
-            return;
+            return true;
         }
         let own = match (self.inf.resolve(&rt), method_of(op)) {
             (Ty::Adt(def, _), Some(m)) => {
@@ -358,9 +359,10 @@ impl Checker<'_> {
         if own {
             let (ty, op) = (self.show(&rt), op.as_str());
             self.error(r.span, Code::Operators, format!("`{ty}` goes on the left of `{op}`: write `x {op} n`, not `n {op} x` (spec 2.16)"));
-        } else {
-            self.mismatch(r, lt, &rt);
+            return false;
         }
+        self.mismatch(r, lt, &rt);
+        true
     }
 
     /// `a & b`, `a | b` or `~a` on a `Bool`: an error naming `and`, `or`

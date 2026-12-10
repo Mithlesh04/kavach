@@ -1,0 +1,10 @@
+// Rule: `tensor.zeros<String>` is one compile error, where it is made: a tensor holds numbers or `Bool`s.
+// Spec: 14.33, 13.6
+// expect compile error
+
+use std.tensor
+
+fn main() {
+    const grid = tensor.zeros<String>([2, 2])   // error: must be a number type
+    print(grid.shape)
+}
