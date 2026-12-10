@@ -19,7 +19,7 @@ Which ports there are depends on the machine (`Needs: machine`), so no case prin
 | n/a | edges | | an empty list or a long one depends on the machine |
 | n/a | fails | | it never fails: with no ports it gives `[]` |
 | [misuse-a-path-given](misuse-a-path-given.kav) | misuse | negative | a path passed to it |
-| [misuse-try-where-nothing-fails](misuse-try-where-nothing-fails.kav) | misuse | negative | `try` on a call that can't fail |
+| [misuse-try-where-nothing-fails](misuse-try-where-nothing-fails.kav) | misuse | warning | `try` on a call that can't fail: a warning |
 | [recipes-is-the-board-plugged-in](recipes-is-the-board-plugged-in.kav) | recipes | positive | the board in the settings looked for among the ports |
 | [stages-test-needs-serial](stages-test-needs-serial.kav) | stages | negative | a `test` block without `uses Serial` is refused at check |
 | [conformance: serial-ports-need-the-serial-capability](../../../conformance/14-standard-library/serial-ports-need-the-serial-capability.kav) | misuse | conformance | `Serial` must be listed |

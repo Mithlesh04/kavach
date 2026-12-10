@@ -18,8 +18,10 @@ Every case that prints a zone sets `TZ` with `Env:`, so the result is the same o
 | [edges-tz-that-names-no-zone.cases.toml](edges-tz-that-names-no-zone.cases.toml) | edges | positive, 2 rows | a name the database lacks and a POSIX rule are passed over |
 | [conformance: time-local-zone-is-a-known-zone](../../../conformance/14-standard-library/time-local-zone-is-a-known-zone.kav) | edges | conformance | a zone the database has, with no `uses` |
 | n/a | fails | | it never fails: `UTC` stands in |
-| [misuse-try-where-nothing-fails](misuse-try-where-nothing-fails.kav) | misuse | negative | `try` on a call that can't fail |
+| [misuse-try-where-nothing-fails](misuse-try-where-nothing-fails.kav) | misuse | warning | `try` on a call that can't fail |
 | [misuse-a-zone-name-given](misuse-a-zone-name-given.kav) | misuse | negative | a name given, as to `time.zone` |
 | [recipes-a-meeting-on-the-person-s-clock](recipes-a-meeting-on-the-person-s-clock.kav) | recipes | positive | a meeting shown on New York's clocks |
+| [recipes-a-greeting-by-the-local-hour](recipes-a-greeting-by-the-local-hour.kav) | recipes | positive | a greeting by the local hour, `TZ=Asia/Kolkata` |
+| [recipes-file-names-in-local-time](recipes-file-names-in-local-time.kav) | recipes | positive | file names in local time, `TZ=Europe/Berlin` |
 | [stages-utc-under-a-frozen-clock](stages-utc-under-a-frozen-clock.kav) | stages | positive | `TZ`'s zone when run, `UTC` in a test on a frozen clock |
 | [conformance: time-local-zone-is-utc-on-a-test-clock](../../../conformance/14-standard-library/time-local-zone-is-utc-on-a-test-clock.kav) | stages | conformance | `UTC` on a frozen and on a fake clock |

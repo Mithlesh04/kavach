@@ -1,0 +1,33 @@
+// Item: std.http.h2.H2Client.going_away
+// Category: misuse
+// About: going_away gives a Bool and never fails, so try on it handles an error that can't happen: a warning, and the try does nothing.
+// Spec: 14.11, 5.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h2.connect, std.http.serve, std.http.text, std.net.listen, std.net.connect
+// Needs: net
+// Fix:
+//     if c.going_away() {
+// expect warning
+// expect output: keep it
+
+use std.http
+use std.http.h2
+use std.net
+
+fn hello(r: Request) -> Response {
+    http.text(200, `hello from {r.path}`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, hello)
+    const c = try h2.connect(try net.connect(listener.address()))
+    if try c.going_away() {     // warning: can-fail
+        print("replace it")
+    } else {
+        print("keep it")
+    }
+    c.close()
+}

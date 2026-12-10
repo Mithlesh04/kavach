@@ -13,7 +13,7 @@ fn label(name: String, count: Int = 1, unit: String = "kg") -> String {
 }
 
 fn main() {
-    {arg.setup}{at.open}label({style.args}){at.close}{style.mark}{arg.mark}{at.after}
+    {arg.setup}{at.open}label({style.args}){at.close}{style.mark}{at.after}
 }
 """
 expect_output = ["{at.show}"]
@@ -71,16 +71,25 @@ len = ""
 mark = "    // error: arguments"
 expect_compile_error = true
 
+# Bad: an argument must have its parameter's type, with no conversion (3.1).
+# Both bad values are on this axis, so no combination holds two.
+[[axes.style]]
+name = "a number where the name goes"
+args = "42, {arg.amount}, {arg.unit}"
+out = ""
+len = ""
+mark = "    // error: type-mismatch"
+expect_compile_error = true
+
 # How each argument's value is made. Every way gives "rice", 3 and "g".
-# Only the name is kept in a variable: every style passes it, so the
-# variable is always read.
+# Only the name is kept in a variable: every good style passes it, so the
+# variable is read in every case that compiles.
 [[axes.arg]]
 name = "a literal"
 setup = ""
 item = "\"rice\""
 amount = "3"
 unit = "\"g\""
-mark = ""
 
 [[axes.arg]]
 name = "a variable"
@@ -88,7 +97,6 @@ setup = "const item = \"rice\"\n    "
 item = "item"
 amount = "3"
 unit = "\"g\""
-mark = ""
 
 [[axes.arg]]
 name = "an expression"
@@ -96,7 +104,6 @@ setup = ""
 item = "\"ri\" + \"ce\""
 amount = "1 + 2"
 unit = "\"g\" + \"\""
-mark = ""
 
 [[axes.arg]]
 name = "a call's result"
@@ -104,18 +111,6 @@ setup = ""
 item = "\"RICE\".lower()"
 amount = "\"abc\".len()"
 unit = "\"G\".lower()"
-mark = ""
-
-# Bad: an argument must have its parameter's type, with no conversion (3.1).
-# It is the name, which every style passes.
-[[axes.arg]]
-name = "a number where text goes"
-setup = ""
-item = "42"
-amount = "3"
-unit = "\"g\""
-mark = "    // error: type-mismatch"
-expect_compile_error = true
 
 # Where the call stands.
 [[axes.at]]

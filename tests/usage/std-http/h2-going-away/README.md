@@ -19,6 +19,6 @@ Each case talks to a server the same program starts on `127.0.0.1:0`: `http.serv
 | [conformance: http2-connections-take-many-requests](../../../conformance/14-standard-library/http2-connections-take-many-requests.kav) | edges | conformance | `false` after many requests |
 | [conformance: a-cancelled-h2-request-never-hangs](../../../conformance/14-standard-library/a-cancelled-h2-request-never-hangs.kav) | edges | conformance | answered, or going away, after a cancelled request |
 | n/a | fails | | it never fails |
-| [misuse-try-on-a-bool](misuse-try-on-a-bool.kav) | misuse | negative | `try` where nothing fails |
+| [misuse-try-where-nothing-fails](misuse-try-where-nothing-fails.kav) | misuse | warning | `try` on a `Bool`: a warning |
 | [recipes-a-pool-replaces-a-broken-client](recipes-a-pool-replaces-a-broken-client.kav) | recipes | positive | keep a good client, replace a broken one |
 | n/a | stages | | no stage changes the result |
