@@ -21,5 +21,5 @@ Conformance: [advanced-regex-gives-up](../../../conformance/14-standard-library/
 | [fails-bad-pattern](fails-bad-pattern.kav) | fails | failure | An advanced pattern that isn't valid fails with a RegexError. |
 | [recipes-password-rules](recipes-password-rules.kav) | recipes | positive | Check a password has a digit and a letter, with two lookaheads, and is at least 8 long. |
 | [recipes-doubled-words](recipes-doubled-words.kav) | recipes | positive | Point to the lines of a draft that repeat a word, using a backreference. |
-| [recipes-rupee-amounts](recipes-rupee-amounts.kav) | recipes | positive | Add up the amounts in a note that follow a euro sign, leaving other numbers out, with a lookbehind. |
+| [recipes-euro-amounts](recipes-euro-amounts.kav) | recipes | positive | Add up the amounts in a note that follow a euro sign, leaving other numbers out, with a lookbehind. |
 | [stages-a-bad-literal-pattern](stages-a-bad-literal-pattern.kav) | stages | negative | a bad advanced pattern written in quotes is refused while compiling (7.7) |
