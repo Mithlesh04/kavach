@@ -138,6 +138,19 @@ impl<'a> Interp<'a> {
                 }
             }
             (Value::Decimal(d), "abs") => Value::Decimal(if d.mantissa < 0 { d.neg() } else { *d }),
+            // Past the 128-bit form: a `Decimal` has no smallest value (14.2).
+            (Value::BigDecimal(d), "abs")
+                if order(
+                    recv,
+                    &Value::Decimal(kavach_runtime_core::Decimal::from_int(0)),
+                )
+                .is_lt() =>
+            {
+                crate::bigint::decimal_value(
+                    kavach_runtime_core::AnyDecimal::Big((**d).clone()).neg(),
+                )
+            }
+            (Value::BigDecimal(_), "abs") => recv.clone(),
             (Value::BigInt(n), "abs") if **n < kavach_runtime_core::BigInt::from(0) => {
                 Value::BigInt(std::rc::Rc::new(-(**n).clone()))
             }
@@ -152,6 +165,7 @@ impl<'a> Interp<'a> {
                 | Value::Float(_)
                 | Value::Float32(_)
                 | Value::Decimal(_)
+                | Value::BigDecimal(_)
                 | Value::BigInt(_)
                 | Value::Wide(..),
                 "min" | "max" | "clamp",

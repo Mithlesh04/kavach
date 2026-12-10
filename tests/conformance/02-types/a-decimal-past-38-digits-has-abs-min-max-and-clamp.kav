@@ -1,0 +1,15 @@
+// Rule: `abs`, `min`, `max` and `clamp` work on a `Decimal` of any size, past the 38 digits of its fast form too.
+// Spec: 14.2, 2.1
+// expect output: 123456789012345678901234567890123456789.5
+// expect output: 100.5
+// expect output: 0
+// expect output: 123456789012345678901234567890123456789
+
+fn main() {
+    const big: Decimal = 123456789012345678901234567890123456789
+    const small: Decimal = -123456789012345678901234567890123456789.5
+    print(small.abs())
+    print(big.clamp(0, 100.5))
+    print(small.max(0))
+    print(big.min(big + 1))
+}

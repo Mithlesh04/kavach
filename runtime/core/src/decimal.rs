@@ -168,9 +168,38 @@ impl PartialEq for Decimal {
 
 impl PartialOrd for Decimal {
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
-        let (a, b, _) = self.aligned(*other)?;
-        Some(a.cmp(&b))
+        Some(match self.aligned(*other) {
+            Some((a, b, _)) => a.cmp(&b),
+            None => order_apart(*self, *other),
+        })
     }
+}
+
+/// The order of `x` and `y` when lining up their points doesn't fit in
+/// 128 bits (a 39-digit whole number and `100.5`): by sign, then the
+/// whole part, then the digits after the point.
+fn order_apart(x: Decimal, y: Decimal) -> Ordering {
+    let (sx, sy) = (x.mantissa.signum(), y.mantissa.signum());
+    if sx != sy {
+        return sx.cmp(&sy);
+    }
+    let parts = |d: Decimal| {
+        let m = d.mantissa.unsigned_abs();
+        match 10u128.checked_pow(d.scale) {
+            Some(p) => (m / p, m % p),
+            None => (0, m),
+        }
+    };
+    let ((wx, fx), (wy, fy)) = (parts(x), parts(y));
+    let width = x.scale.max(y.scale) as usize;
+    let after = |f: u128, scale: u32| {
+        let digits = format!("{f:0>w$}", w = scale as usize);
+        format!("{digits:0<width$}")
+    };
+    let order = wx
+        .cmp(&wy)
+        .then_with(|| after(fx, x.scale).cmp(&after(fy, y.scale)));
+    if sx < 0 { order.reverse() } else { order }
 }
 
 impl fmt::Display for Decimal {
@@ -183,5 +212,44 @@ impl fmt::Display for Decimal {
         let digits = format!("{digits:0>width$}", width = self.scale as usize + 1);
         let (int, frac) = digits.split_at(digits.len() - self.scale as usize);
         write!(f, "{sign}{int}.{frac}")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Decimal;
+    use std::cmp::Ordering;
+
+    /// Decimals whose points don't line up in 128 bits still compare
+    /// (spec 2.1): a 39-digit whole number against `100.5`.
+    #[test]
+    fn decimals_too_far_apart_to_line_up_compare() {
+        let d = |t: &str| Decimal::parse(t).unwrap();
+        let big = "123456789012345678901234567890123456789";
+        let negative = format!("-{big}");
+        let table = [
+            (big, "100.5", Ordering::Greater),
+            ("100.5", big, Ordering::Less),
+            (negative.as_str(), "-100.5", Ordering::Less),
+            (
+                "2.5",
+                "100000000000000000000000000000000000000",
+                Ordering::Less,
+            ),
+            (
+                "-2.5",
+                "-100000000000000000000000000000000000000",
+                Ordering::Greater,
+            ),
+            (
+                "2.5",
+                "-100000000000000000000000000000000000000",
+                Ordering::Greater,
+            ),
+            ("100", "100.0", Ordering::Equal),
+        ];
+        for (a, b, want) in table {
+            assert_eq!(d(a).partial_cmp(&d(b)), Some(want), "{a} vs {b}");
+        }
     }
 }

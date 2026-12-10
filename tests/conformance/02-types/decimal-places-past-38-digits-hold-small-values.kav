@@ -1,0 +1,17 @@
+// Rule: A `Decimal<digits: d, places: p>` with more than 38 digits holds small values too, and rounds each result to its places.
+// Spec: 2.1
+// expect output: 2.5
+// expect output: 1.5
+
+fn fit(value: Float) -> Decimal<digits: 40, places: 2> {
+    Decimal<digits: 40, places: 2>(value)
+}
+
+fn half(a: Decimal<digits: 40, places: 2>, b: Decimal<digits: 40, places: 2>) -> Decimal<digits: 40, places: 2> {
+    a / b
+}
+
+fn main() {
+    print(fit(2.5))
+    print(half(6, 4))
+}
