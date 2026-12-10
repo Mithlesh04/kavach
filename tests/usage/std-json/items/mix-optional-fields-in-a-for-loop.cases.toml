@@ -6,7 +6,6 @@ spec = "2.12, 2.22, 2.4, 2.7, 4.3, 4.4, 1.11"
 since = "1.0.0"
 source = "ai"
 uses = "record, for, match, operator.default, string.bytes, let"
-known_bug = { "two-pieces-split-in-a-word" = "not built (spec 2.22)", "a-null-user" = "not built (spec 2.22)", "an-empty-array" = "not built (spec 2.22)" }
 template = '''
 use std.json
 

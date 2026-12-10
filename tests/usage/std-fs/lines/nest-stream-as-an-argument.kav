@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: string.len, for
-// Known-bug: not built (spec 2.22)
 // Needs: files
 // expect output: 9
 
