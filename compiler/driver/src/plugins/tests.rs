@@ -203,3 +203,16 @@ fn a_load_granting_nothing_has_no_message() {
         assert_eq!(messages(p), Vec::new());
     }
 }
+
+#[test]
+fn a_generic_interface_is_refused_by_its_name() {
+    for written in ["Greeter<String>", "Greeter<[String]>"] {
+        let game = format!(
+            "use std.plugin\n\ninterface Greeter<T> {{\n    fn greet(self, who: T) -> String\n}}\n\nfn main() {{\n    const g = plugin.load<{written}>(\"m.kav\", \"\") catch e => return\n    print(g.greet(\"Anna\"))\n}}\n"
+        );
+        let mut sources = vec![Source::single("game.kav", &game)];
+        let problems = super::expand(&mut sources);
+        let texts: Vec<&str> = problems.iter().map(|p| p.text.as_str()).collect();
+        assert_eq!(texts, [super::glue::GENERIC], "{written}");
+    }
+}

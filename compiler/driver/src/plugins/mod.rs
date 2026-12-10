@@ -48,6 +48,8 @@ struct Site {
     /// From the start of `plugin` to just after the `>`.
     callee: (usize, usize),
     interface: String,
+    /// Whether type arguments follow the interface's name.
+    generic: bool,
     /// The granted capabilities' names, as written, and where each
     /// argument's name is.
     caps: Vec<(String, usize)>,
@@ -74,7 +76,17 @@ impl VisitMut for Finder {
         {
             let end = t.span.end as usize;
             let close = self.text[end..].find('>').map_or(end, |i| end + i + 1);
-            let interface = t.span.text(&self.text).trim().to_string();
+            // The interface's name, without type arguments: a generic one
+            // is refused by its name (`Greeter<String>` is `Greeter`).
+            let generic =
+                matches!(&t.kind, kavach_ast::TypeKind::Named { args, .. } if !args.is_empty());
+            let interface = match &t.kind {
+                kavach_ast::TypeKind::Named { path, .. } => (path.segments.iter())
+                    .map(|s| s.name.as_str())
+                    .collect::<Vec<_>>()
+                    .join("."),
+                _ => t.span.text(&self.text).trim().to_string(),
+            };
             let caps = (args.iter())
                 .filter_map(|a| a.name.as_ref())
                 .filter(|n| n.name.starts_with(|c: char| c.is_ascii_uppercase()))
@@ -83,6 +95,7 @@ impl VisitMut for Finder {
             self.sites.push(Site {
                 callee: (callee.span.start as usize, close),
                 interface,
+                generic,
                 caps,
             });
         }
@@ -117,7 +130,10 @@ pub(crate) fn expand(sources: &mut [Source]) -> Expanded {
         let mut made_at = Vec::new();
         for site in finder.sites {
             number += 1;
-            let decls = glue::Decls::find(&parsed, sources, &site.interface, &site.caps);
+            let decls = match site.generic {
+                true => Err(glue::GENERIC.to_string()),
+                false => glue::Decls::find(&parsed, sources, &site.interface, &site.caps),
+            };
             let made = match decls {
                 Ok(d) => glue::write(number, &d),
                 Err(why) => Err(why),

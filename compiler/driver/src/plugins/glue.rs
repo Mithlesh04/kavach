@@ -22,6 +22,9 @@ pub(super) struct Decls<'p> {
     uses: Vec<String>,
 }
 
+/// Why a generic interface is refused.
+pub(super) const GENERIC: &str = "a plugin's interface can't be generic yet (spec 8.10)";
+
 /// The standard library modules a plugin may use (spec 8.10, rule 5).
 pub(super) const PURE: &[&str] = &[
     "math",
@@ -50,7 +53,7 @@ impl<'p> Decls<'p> {
             return Err(format!("`{interface}` must be an interface (spec 8.10)"));
         };
         if !i.generics.is_empty() {
-            return Err("a plugin's interface can't be generic yet (spec 8.10)".into());
+            return Err(GENERIC.into());
         }
         let mut d = Decls {
             interface: interface.to_string(),
