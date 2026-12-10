@@ -41,7 +41,7 @@
 | `kavach lsp` | Language server for editors, on stdin and stdout: errors as you type, with the same messages as `kavach check` and quick fixes, checked file by file (13.12); the type of what is under the cursor (hover); where a name is declared (go to definition); and the names in scope, or after a `.` the fields and methods of the value (completion) |
 | `kavach <command> --help` | Print that command's usage (`-h` too); `kavach --help` prints them all |
 
-Not built yet: `api check`, `repl` and `eval` (Phase 3 tools, [roadmap](../../vision/roadmap.md)), and `build --release`: `kavach build` already optimizes. Until then they say they are not built. `kavach fix`'s edition upgrades wait for a second edition (10.8).
+Not built yet: `api check` and `repl` (Phase 3 tools, [roadmap](../../vision/roadmap.md)), and `build --release`: `kavach build` already optimizes. Until then they say they are not built. `kavach fix`'s edition upgrades wait for a second edition (10.8).
 
 `kavach new my-app` creates the folder `my-app` with the layout of 10.3: a `kavach.toml`, a `src/main.kav` that prints a greeting, and a `.gitignore` for `.kavach/`. The name must be lowercase `kebab-case`.
 

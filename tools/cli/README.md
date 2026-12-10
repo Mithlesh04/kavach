@@ -42,6 +42,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `src/project.rs` | `kavach new`, finding the project's entry file, and each member of a workspace |
 | `src/deps.rs` | `kavach add` and `kavach update` (spec 10.12); dependencies are fetched before a compile by `kavach_pipeline::check_file` |
 | `src/fix.rs` | `kavach fix`: the fixes with one right answer, applied to the files and folders given, or to every file of the project and its workspace members, with how many each file got |
+| `src/eval.rs` | `kavach eval`: one expression worked out in the interpreter and its value printed (spec 10.9) |
 | `src/fmt.rs` | `kavach fmt`: the layout of the files and folders given, or of the project; never a name (spec 1.5) |
 | `src/audit.rs` | `kavach audit`: unsafe code, revealed secrets, `audited fn` calls, capability use and each package's default capabilities; `--fail-on-unsafe` |
 | `src/approvals.rs` | `kavach approvals`, `approve` and `deny`: the requests a project's agents wait on, and a person's answer (spec 8.3) |

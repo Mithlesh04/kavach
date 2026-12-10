@@ -12,6 +12,7 @@ mod bundle;
 mod context;
 mod deps;
 mod env;
+mod eval;
 mod fix;
 mod fmt;
 mod help;
@@ -145,6 +146,8 @@ fn cli() -> ExitCode {
             Err(e) => fail(&format!("{path}: {e}")),
         },
         ["fmt", rest @ ..] => fmt::fmt(rest),
+        // One expression's value (spec 10.9).
+        ["eval", expression] => eval::eval(expression),
         // Running hot in native code (spec 10.5): either order.
         ["run", "--hot", "--native", path, rest @ ..]
         | ["run", "--native", "--hot", path, rest @ ..] => hot_native::hot_native(path, rest),
@@ -388,11 +391,14 @@ pub(crate) fn shown(compiled: Compiled) -> Result<Compiled, ExitCode> {
 }
 
 fn command(path: &str, run: impl FnOnce(&Compiled) -> kavach_interp::Output) -> ExitCode {
-    let compiled = match load(path) {
-        Ok(c) => c,
-        Err(code) => return code,
-    };
-    let output = run(&compiled);
+    match load(path) {
+        Ok(compiled) => finish(run(&compiled)),
+        Err(code) => code,
+    }
+}
+
+/// A run's output printed, and its exit code.
+fn finish(output: kavach_interp::Output) -> ExitCode {
     let _ = std::io::stdout().write_all(output.stdout.as_bytes());
     let _ = std::io::stderr().write_all(output.stderr.as_bytes());
     // A replay that never asked for some of the journal's answers (10.18).

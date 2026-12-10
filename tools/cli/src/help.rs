@@ -43,6 +43,7 @@ usage:
   kavach test <file.kav> --test <name>   only the `test` block of that name (spec 10.9)
   kavach test <file.kav> --keep   found cases that now pass become `example`s
   kavach check <file.kav>   only check it for errors
+  kavach eval \"<expression>\"   work out one expression and print its value (spec 10.9)
   kavach fmt [files or folders] [--check]   set the layout of these, or of every
                             file of the project; --check only lists what isn't (spec 12.7)
   kavach add <name> --path <folder>   add a dependency from a folder (spec 10.12)
@@ -79,14 +80,14 @@ tools for AI assistants (spec 13), which save reading whole files:
 
 /// The commands `kavach` takes, as `main.rs` matches them.
 const COMMANDS: &str = "new add update audit approvals approve deny proto svd fmt \
-    run build test check outline context query fix mcp lsp version help";
+    run eval build test check outline context query fix mcp lsp version help";
 
 fn commands() -> impl Iterator<Item = &'static str> {
     COMMANDS.split_whitespace()
 }
 
 /// Commands spec 10.5 lists that are not built yet.
-const NOT_BUILT: &[&str] = &["api", "repl", "eval"];
+const NOT_BUILT: &[&str] = &["api", "repl"];
 
 /// Arguments no command takes: an unknown command names the closest one;
 /// a known one shows its own usage. Exit code 2 (wrong usage).
